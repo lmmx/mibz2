@@ -72,9 +72,7 @@ def discover_pmu(repo_root: Path) -> dict:
         plan = json.loads(jout.read_text())
     passes = [p for p in plan.get("passes", []) if p.get("name") in WANTED_PASSES]
     available = bool(passes)
-    reason = (
-        "" if available else "no runnable HW passes discovered (check perf_event_paranoid / VM PMU)"
-    )
+    reason = "" if available else "no runnable HW passes discovered (check perf_event_paranoid / VM PMU)"
     return {
         "available": available,
         "reason": reason,

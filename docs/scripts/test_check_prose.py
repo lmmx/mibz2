@@ -1,6 +1,6 @@
 """Tests for check_prose.py's reader gate: shorthand and claims-match-state rules.
 
-python3 docs/scripts/test_check_prose.py
+    python3 docs/scripts/test_check_prose.py
 """
 
 import io
@@ -28,34 +28,15 @@ SHORTHAND = (
 SAMPLE_LEDGER = {
     1040: {"pr": "1040", "state": "default", "effect": "Prechecks dense blocks."},
     1129: {"pr": "1129", "state": "default", "effect": "Bounds peak memory on compressible files."},
-    1110: {
-        "pr": "1110",
-        "state": "experimental",
-        "effect": "Four-lane forward walk behind a feature flag.",
-    },
+    1110: {"pr": "1110", "state": "experimental", "effect": "Four-lane forward walk behind a feature flag."},
     2001: {"pr": "2001", "state": "prototype", "effect": "Prototype composed worker pipeline."},
-    2002: {
-        "pr": "2002",
-        "state": "target",
-        "effect": "Six gigabytes per second eight-worker target.",
-    },
-    2003: {
-        "pr": "2003",
-        "state": "awaiting-review",
-        "effect": "Batched move-to-front fold awaiting review.",
-    },
+    2002: {"pr": "2002", "state": "target", "effect": "Six gigabytes per second eight-worker target."},
+    2003: {"pr": "2003", "state": "awaiting-review", "effect": "Batched move-to-front fold awaiting review."},
 }
 
 
-def post(
-    title,
-    body,
-    companion=False,
-    dek="A plain subtitle describing the decoder result with no unsupported headline figures at all.",
-):
-    kicker = "[mibz2 · Research blog](index.md)" + (
-        " · Companion to [X](x.md)" if companion else ""
-    )
+def post(title, body, companion=False, dek="A plain subtitle describing the decoder result with no unsupported headline figures at all."):
+    kicker = "[mibz2 · Research blog](index.md)" + (" · Companion to [X](x.md)" if companion else "")
     return (
         f'---\ntitle: "{title}"\ndescription: "{dek}"\n---\n\n'
         f"{kicker}\n{{: .post-kicker }}\n\n"
@@ -83,31 +64,17 @@ class ReaderGate(unittest.TestCase):
         self.assertIn("PR or issue references 0.0/1k", summary)
 
     def test_list_title_fails_for_a_main_post_only(self):
-        self.assertIsNotNone(
-            cp.title_problem(post("An i9 rejection, a big input, and a bias", PLAIN))
-        )
-        self.assertIsNone(
-            cp.title_problem(post("Beneath it: laws, analysis and form, in short", PLAIN, True))
-        )
+        self.assertIsNotNone(cp.title_problem(post("An i9 rejection, a big input, and a bias", PLAIN)))
+        self.assertIsNone(cp.title_problem(post("Beneath it: laws, analysis and form, in short", PLAIN, True)))
         self.assertIsNone(cp.title_problem(post("Correctness is uniform, cost is not", PLAIN)))
 
 
 class ClaimsMatchState(unittest.TestCase):
     def test_headline_figure_detection_and_non_figures(self):
-        self.assertEqual(
-            cp.headline_figures("The architecture of a 6 GB/s bzip2 decoder"), ["6 GB/s"]
-        )
-        self.assertEqual(
-            cp.headline_figures("Peak memory drops 51.2% to 545 MiB in 140 ms"),
-            ["51.2%", "545 MiB", "140 ms"],
-        )
-        self.assertEqual(
-            cp.headline_figures("Zero-copy drops plumbing to 5 milliseconds and 20 bytes"),
-            ["5 milliseconds", "20 bytes"],
-        )
-        self.assertEqual(
-            cp.headline_figures("32 lanes, 8.6 chains in mibz2 0.5.8 from the 1990s"), []
-        )
+        self.assertEqual(cp.headline_figures("The architecture of a 6 GB/s bzip2 decoder"), ["6 GB/s"])
+        self.assertEqual(cp.headline_figures("Peak memory drops 51.2% to 545 MiB in 140 ms"), ["51.2%", "545 MiB", "140 ms"])
+        self.assertEqual(cp.headline_figures("Zero-copy drops plumbing to 5 milliseconds and 20 bytes"), ["5 milliseconds", "20 bytes"])
+        self.assertEqual(cp.headline_figures("32 lanes, 8.6 chains in mibz2 0.5.8 from the 1990s"), [])
         self.assertEqual(cp.headline_figures("A 64-byte record across ten cores"), [])
 
     def test_title_or_dek_figure_fails_when_changes_include_non_default(self):
@@ -143,19 +110,13 @@ class ClaimsMatchState(unittest.TestCase):
 
         # All changes in state default -> PASS for both title and dek figures.
         good_card = {"changes": [1040, 1129]}
-        self.assertEqual(
-            cp.headline_state_problems(title_post, card=good_card, ledger=SAMPLE_LEDGER), []
-        )
-        self.assertEqual(
-            cp.headline_state_problems(dek_post, card=good_card, ledger=SAMPLE_LEDGER), []
-        )
+        self.assertEqual(cp.headline_state_problems(title_post, card=good_card, ledger=SAMPLE_LEDGER), [])
+        self.assertEqual(cp.headline_state_problems(dek_post, card=good_card, ledger=SAMPLE_LEDGER), [])
 
         # Without a headline figure, non-default changes pass the headline gate.
         qualitative_post = post("Stages built to fit together", PLAIN)
         self.assertEqual(
-            cp.headline_state_problems(
-                qualitative_post, card={"changes": [1110, 2001]}, ledger=SAMPLE_LEDGER
-            ),
+            cp.headline_state_problems(qualitative_post, card={"changes": [1110, 2001]}, ledger=SAMPLE_LEDGER),
             [],
         )
 
@@ -193,9 +154,7 @@ class ClaimsMatchState(unittest.TestCase):
                 ledger=SAMPLE_LEDGER,
             )
         )
-        live_non_default = sorted(
-            pr for pr, row in real_ledger.items() if row.get("state") != "default"
-        )
+        live_non_default = sorted(pr for pr, row in real_ledger.items() if row.get("state") != "default")
         self.assertTrue(live_non_default, "expected frontier/ledger.tsv to hold a non-default row")
         self.assertTrue(
             cp.headline_state_problems(
@@ -204,9 +163,7 @@ class ClaimsMatchState(unittest.TestCase):
                 ledger=real_ledger,
             )
         )
-        live_default = sorted(
-            pr for pr, row in real_ledger.items() if row.get("state") == "default"
-        )
+        live_default = sorted(pr for pr, row in real_ledger.items() if row.get("state") == "default")
         self.assertEqual(
             cp.headline_state_problems(
                 six_gbs_post,
@@ -220,9 +177,7 @@ class ClaimsMatchState(unittest.TestCase):
         pre_posts = [
             p
             for p in sorted(BLOG_DIR.glob("*.md"))
-            if p.name != "index.md"
-            and cp._post_date(p) is not None
-            and cp._post_date(p) < cp.LEDGER_BOARD_START
+            if p.name != "index.md" and cp._post_date(p) is not None and cp._post_date(p) < cp.LEDGER_BOARD_START
         ]
         self.assertGreaterEqual(len(pre_posts), 40)
         for p in pre_posts:
@@ -258,9 +213,7 @@ class ClaimsMatchState(unittest.TestCase):
         )
         card = {"changes": [1040, 1110, 2001, 2002]}
         self.assertEqual(
-            cp.body_state_problems(
-                post("Stages built to fit together", good_body), card=card, ledger=SAMPLE_LEDGER
-            ),
+            cp.body_state_problems(post("Stages built to fit together", good_body), card=card, ledger=SAMPLE_LEDGER),
             [],
         )
 
@@ -279,9 +232,7 @@ class ClaimsMatchState(unittest.TestCase):
         labeled_card = {"changes": [1110], "change_labels": {"1110": "four-lane forward walk"}}
         self.assertEqual(
             cp.body_state_problems(
-                post(
-                    "Forward walk", "The four-lane forward walk is behind an experimental feature."
-                ),
+                post("Forward walk", "The four-lane forward walk is behind an experimental feature."),
                 card=labeled_card,
                 ledger=SAMPLE_LEDGER,
             ),
@@ -289,10 +240,7 @@ class ClaimsMatchState(unittest.TestCase):
         )
         self.assertTrue(
             cp.body_state_problems(
-                post(
-                    "Forward walk",
-                    "The four-lane forward walk cuts worker time.\n\nAn experimental flag exists.",
-                ),
+                post("Forward walk", "The four-lane forward walk cuts worker time.\n\nAn experimental flag exists."),
                 card=labeled_card,
                 ledger=SAMPLE_LEDGER,
             )
@@ -349,10 +297,7 @@ class ClaimsMatchState(unittest.TestCase):
     def test_skill_and_readme_document_the_rule(self):
         skill = SKILL_MD.read_text(encoding="utf-8")
         readme = FRONTIER_README.read_text(encoding="utf-8")
-        for doc_name, content in (
-            ("write-blog-post SKILL.md", skill),
-            ("frontier/README.md", readme),
-        ):
+        for doc_name, content in (("write-blog-post SKILL.md", skill), ("frontier/README.md", readme)):
             for needle in ("frontier/ledger.tsv", "default", "experimental", "prototype", "target"):
                 self.assertIn(needle, content, f"{doc_name} missing {needle!r}")
 

@@ -100,7 +100,8 @@ def sparse_length(first, forward, backward, cyclic, mark):
 
 def scalar(text):
     """Direct finite-text token parser, including the missing-count branch."""
-    candidates = {i for i in range(len(text) - 3) if text[i : i + 4] == bytes([text[i]]) * 4}
+    candidates = {i for i in range(len(text) - 3)
+                  if text[i:i + 4] == bytes([text[i]]) * 4}
     accepted = set()
     i = length = 0
     while i < len(text):
@@ -118,7 +119,8 @@ def scalar(text):
 
 def project(reference, ordered_rows):
     candidates, accepted, length = reference
-    return ({ordered_rows[i] for i in candidates}, {ordered_rows[i] for i in accepted}, length)
+    return ({ordered_rows[i] for i in candidates},
+            {ordered_rows[i] for i in accepted}, length)
 
 
 def exercise(last, stats):
@@ -134,7 +136,7 @@ def exercise(last, stats):
 
     for mark in range(len(last)):
         orbit = ordered_orbit(forward, mark)
-        ordered_rows = (orbit * ((len(last) + len(orbit) - 1) // len(orbit)))[: len(last)]
+        ordered_rows = (orbit * ((len(last) + len(orbit) - 1) // len(orbit)))[:len(last)]
         text = bytes(first[row] for row in ordered_rows)
         expected = project(scalar(text), ordered_rows)
         actual = sparse_length(first, forward, backward, cyclic, mark)
@@ -142,11 +144,8 @@ def exercise(last, stats):
         if full:
             stats["full_orbit_marks"] += 1
             if len(last) >= 4:
-                cyclic_ref = {
-                    ordered_rows[i]
-                    for i in range(len(text))
-                    if all(text[(i + k) % len(text)] == text[i] for k in (1, 2, 3))
-                }
+                cyclic_ref = {ordered_rows[i] for i in range(len(text))
+                              if all(text[(i + k) % len(text)] == text[i] for k in (1, 2, 3))}
                 assert cyclic == cyclic_ref
         else:
             stats["short_multicycle_marks"] += 1
@@ -172,26 +171,14 @@ def witnesses():
         rotated_last, start = bwt(rotated)
         assert last == rotated_last
         candidates, accepted, length = scalar(rotated)
-        blind = (
-            None
-            if len(rotated) - 4 in candidates
-            else (len(rotated) + sum(rotated[i + 4] - 1 for i in candidates))
-        )
+        blind = None if len(rotated) - 4 in candidates else (
+            len(rotated) + sum(rotated[i + 4] - 1 for i in candidates))
         rows = ordered_orbit(forward, start)
         assert bytes(first[row] for row in rows) == rotated
         assert sparse_length(first, forward, backward, cyclic, start) == project(
-            (candidates, accepted, length), rows
-        )
-        records.append(
-            dict(
-                mark=start,
-                encoded=rotated.hex(),
-                candidates=sorted(candidates),
-                accepted=sorted(accepted),
-                length=length,
-                blind_length=blind,
-            )
-        )
+            (candidates, accepted, length), rows)
+        records.append(dict(mark=start, encoded=rotated.hex(), candidates=sorted(candidates),
+                            accepted=sorted(accepted), length=length, blind_length=blind))
     assert [(r["length"], r["blind_length"]) for r in records] == [(5, 259), (6, 6), (5, None)]
 
     # Both marks have a one-row orbit, so treating every row as one visit fails.
@@ -200,24 +187,14 @@ def witnesses():
     assert forward == list(range(len(multi)))
     lengths = [scalar(bytes([first[start]]) * len(multi))[2] for start in (0, 1)]
     assert lengths == [5, 260]
-    return {
-        "full_cycle_column": last.hex(),
-        "rotations": records,
-        "multicycle_column": multi.hex(),
-        "multicycle_marks": [0, 1],
-        "multicycle_lengths": lengths,
-    }
+    return {"full_cycle_column": last.hex(), "rotations": records,
+            "multicycle_column": multi.hex(), "multicycle_marks": [0, 1],
+            "multicycle_lengths": lengths}
 
 
 def blank_stats():
-    return dict(
-        columns=0,
-        full_orbit_columns=0,
-        full_orbit_marks=0,
-        short_multicycle_marks=0,
-        error_marks=0,
-        marks_with_blocked_candidates=0,
-    )
+    return dict(columns=0, full_orbit_columns=0, full_orbit_marks=0,
+                short_multicycle_marks=0, error_marks=0, marks_with_blocked_candidates=0)
 
 
 def main():

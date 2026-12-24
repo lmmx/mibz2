@@ -6,12 +6,9 @@ under:
   (2) General bucket-split 2-coloring pair contraction
   (3) Lazard extreme-bucket deletion (when B_c has 0 self-edges and ALL entries in B_c contract)
 """
-
 import sys
-
 sys.path.insert(0, "/tmp/teamwork-b")
 from deep_analysis import bwt_forward, runs_from_seq, full_split_pair_step
-
 
 def one_step_r(L, p, in_L):
     uniq = sorted(set(L))
@@ -44,16 +41,13 @@ def one_step_r(L, p, in_L):
             cur_pos += take
             rem -= take
         pos += w
-    rules = [("base", c) for c in uniq]
+    rules = [('base', c) for c in uniq]
     sym_len = [1] * sigma
     sym_to_rule = list(range(sigma))
-    res = full_split_pair_step(
-        runs, sigma, n, p, 0, sym_len, sym_to_rule, rules, C, bucket_runs, in_L
-    )
+    res = full_split_pair_step(runs, sigma, n, p, 0, sym_len, sym_to_rule, rules, C, bucket_runs, in_L)
     if res is None:
         return r0, r0, []
     return r0, len(res[0]), res[0]
-
 
 # Search valid binary & ternary BWTs for smallest counterexample to r1 <= r0 under threshold cut!
 best_thresh_ex = None
@@ -63,7 +57,7 @@ best_ratio_gen = 1.0
 
 for base, max_n in [(2, 12), (3, 8)]:
     for n in range(3, max_n + 1):
-        for z in range(base**n):
+        for z in range(base ** n):
             T = []
             tmp = z
             for _ in range(n):
@@ -79,19 +73,10 @@ for base, max_n in [(2, 12), (3, 8)]:
             # Threshold cuts (asc & desc)
             for th in range(1, sigma):
                 for asc in (True, False):
-                    in_L = (
-                        [s < th for s in range(sigma)] if asc else [s >= th for s in range(sigma)]
-                    )
+                    in_L = [s < th for s in range(sigma)] if asc else [s >= th for s in range(sigma)]
                     r0, r1, out_runs = one_step_r(L, p, in_L)
                     if r1 > r0:
-                        if (
-                            best_thresh_ex is None
-                            or (len(T) < len(best_thresh_ex[0]))
-                            or (
-                                len(T) == len(best_thresh_ex[0])
-                                and r1 / r0 > best_thresh_ex[5] / best_thresh_ex[4]
-                            )
-                        ):
+                        if best_thresh_ex is None or (len(T) < len(best_thresh_ex[0])) or (len(T) == len(best_thresh_ex[0]) and r1 / r0 > best_thresh_ex[5] / best_thresh_ex[4]):
                             best_thresh_ex = (T, L, p, in_L, r0, r1, out_runs)
                         if r1 / r0 > best_ratio_thresh:
                             best_ratio_thresh = r1 / r0
@@ -100,11 +85,7 @@ for base, max_n in [(2, 12), (3, 8)]:
                 for mask in range(1, (1 << sigma) - 1):
                     in_L = [bool((mask >> s) & 1) for s in range(sigma)]
                     # Check if non-threshold
-                    is_th = any(
-                        in_L == [s < th for s in range(sigma)]
-                        or in_L == [s >= th for s in range(sigma)]
-                        for th in range(1, sigma)
-                    )
+                    is_th = any(in_L == [s < th for s in range(sigma)] or in_L == [s >= th for s in range(sigma)] for th in range(1, sigma))
                     if is_th:
                         continue
                     r0, r1, out_runs = one_step_r(L, p, in_L)
@@ -116,29 +97,11 @@ for base, max_n in [(2, 12), (3, 8)]:
 
 print("Smallest valid-BWT counterexample to r1 <= r0 under THRESHOLD cut:")
 print("  T=", best_thresh_ex[0], "L=", best_thresh_ex[1], "p=", best_thresh_ex[2])
-print(
-    "  in_L=",
-    best_thresh_ex[3],
-    "r0=",
-    best_thresh_ex[4],
-    "-> r1=",
-    best_thresh_ex[5],
-    "out_runs=",
-    best_thresh_ex[6],
-)
+print("  in_L=", best_thresh_ex[3], "r0=", best_thresh_ex[4], "-> r1=", best_thresh_ex[5], "out_runs=", best_thresh_ex[6])
 print(f"  Max r1/r0 seen (threshold): {best_ratio_thresh:.3f}")
 
 if best_gen_ex:
     print("\nSmallest valid-BWT counterexample to r1 <= r0 under NON-THRESHOLD 2-coloring:")
     print("  T=", best_gen_ex[0], "L=", best_gen_ex[1], "p=", best_gen_ex[2])
-    print(
-        "  in_L=",
-        best_gen_ex[3],
-        "r0=",
-        best_gen_ex[4],
-        "-> r1=",
-        best_gen_ex[5],
-        "out_runs=",
-        best_gen_ex[6],
-    )
+    print("  in_L=", best_gen_ex[3], "r0=", best_gen_ex[4], "-> r1=", best_gen_ex[5], "out_runs=", best_gen_ex[6])
     print(f"  Max r1/r0 seen (non-threshold): {best_ratio_gen:.3f}")

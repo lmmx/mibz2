@@ -1901,10 +1901,7 @@ def main():
             "recalibration, amended rule 4: a secondary corpus's growth trades on a primary gain",
             rcl({(*eight, "wikidata-x4"): 0.93}, {(*eight, "random"): 1.12}),
             0,
-            [
-                "ADOPTS BY TRADE (PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026)",
-                "['random']",
-            ],
+            ["ADOPTS BY TRADE (PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026)", "['random']"],
             args=amended,
             absent=["HELD ON MEMORY"],
         )
@@ -1954,9 +1951,7 @@ def main():
             "recalibration (default, absolute): the same text loss is a finding, not adopted",
             rcl({(*four, "wikidata-x4"): 0.67, (*four, "text"): 1.03}),
             0,
-            [
-                "VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['text']"
-            ],
+            ["VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['text']"],
             args=rcl_args(),
             absent=["workload-weighted"],
         )
@@ -1978,9 +1973,7 @@ def main():
             "recalibration (§2 rule 2 workload-weighted): a random loss is not weighed here",
             rcl({(*four, "wikidata-x4"): 0.67, (*four, "random"): 1.03}),
             0,
-            [
-                "VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['random']"
-            ],
+            ["VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['random']"],
             args=weighted,
             absent=["workload-weighted:"],
         )

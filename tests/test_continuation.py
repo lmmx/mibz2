@@ -1163,33 +1163,19 @@ class CooperativeLifecycle(unittest.TestCase):
     """bench/cooperative/LIFECYCLE.md section 1 and 5: investigation keys, receipts-first evidence."""
 
     ATT = "bench-x/20261203T170000Z-aaaaaaaaaaaa"
-    NOW = __import__("datetime").datetime(
-        2026, 12, 3, 18, 0, tzinfo=__import__("datetime").timezone.utc
-    )
+    NOW = __import__("datetime").datetime(2026, 12, 3, 18, 0, tzinfo=__import__("datetime").timezone.utc)
 
     def started(self, **kw):
-        rec = {
-            "recipe": "bench-x",
-            "pin": SHA_A,
-            "started_at": "2026-12-03T17:00:00Z",
-            "cooperative": True,
-            "registration": "c" * 64,
-            "batches": 2,
-            "batch_seconds": 300,
-            "roles": {"candidate": SHA_A, "baseline": SHA_B},
-        }
+        rec = {"recipe": "bench-x", "pin": SHA_A, "started_at": "2026-12-03T17:00:00Z",
+               "cooperative": True, "registration": "c" * 64, "batches": 2, "batch_seconds": 300,
+               "roles": {"candidate": SHA_A, "baseline": SHA_B}}
         rec.update(kw)
         return rec
 
     def batch(self, i, completeness="partial"):
-        return {
-            "index": i,
-            "registration": "c" * 64,
-            "completeness": completeness,
-            "effort_seconds": 100,
-            "active_started_at": "2026-12-03T17:00:00Z",
-            "active_ended_at": "2026-12-03T17:50:00Z",
-        }
+        return {"index": i, "registration": "c" * 64, "completeness": completeness,
+                "effort_seconds": 100, "active_started_at": "2026-12-03T17:00:00Z",
+                "active_ended_at": "2026-12-03T17:50:00Z"}
 
     def probe(self, attempts, bundles=()):
         return cont.evidence_probe_from(lambda r: list(bundles), lambda: attempts, now=self.NOW)
@@ -1205,22 +1191,13 @@ class CooperativeLifecycle(unittest.TestCase):
                 cont.make_key(claim, action)
         store = cont.MemoryStore()
         clock = FakeClock()
-        k = cont.declare(
-            store,
-            "decoder-composition--pool",
-            "readback",
-            "hold-free:decoder-composition--pool",
-            by="a",
-            clock=clock,
-        )
+        k = cont.declare(store, "decoder-composition--pool", "readback", "hold-free:decoder-composition--pool",
+                         by="a", clock=clock)
         self.assertEqual(store.get(k)[1]["claim"], "decoder-composition--pool")
-        self.assertEqual(
-            cont.parse_dep("hold-free:decoder-composition--pool")[1]["claim"],
-            "decoder-composition--pool",
-        )
-        r = cont.resume(
-            store, k, session="s", by="b", probe=lambda d: cont.Observation("ready"), clock=clock
-        )
+        self.assertEqual(cont.parse_dep("hold-free:decoder-composition--pool")[1]["claim"],
+                         "decoder-composition--pool")
+        r = cont.resume(store, k, session="s", by="b", probe=lambda d: cont.Observation("ready"),
+                        clock=clock)
         self.assertIn("claim decoder-composition --investigation pool", r.detail)
         rows = cont.view(store, clock=clock, claims={"decoder-composition": {"needs_louis": "x"}})
         self.assertEqual(rows[0]["class"], "owner-blocked")  # the programme card is consulted
@@ -1228,44 +1205,31 @@ class CooperativeLifecycle(unittest.TestCase):
 
     def test_partial_progress_waits_never_ready(self):
         o = self.probe({self.ATT: {"started": self.started(), "batch-0000": self.batch(0)}})(
-            ("evidence", {"recipe": "bench-x", "sha": SHA_A})
-        )
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
         self.assertEqual(o.state, "waiting")
         self.assertIn("yielded", o.detail)
 
     def test_partial_archive_never_ready_by_fallback(self):
-        bundles = [
-            {"pin": SHA_A, "rel": "x/p.tar.gz", "commit": "e" * 40, "at": T0, "partial": True}
-        ]
+        bundles = [{"pin": SHA_A, "rel": "x/p.tar.gz", "commit": "e" * 40, "at": T0, "partial": True}]
         o = self.probe({}, bundles)(("evidence", {"recipe": "bench-x", "sha": SHA_A}))
         self.assertEqual(o.state, "waiting")
 
     def test_final_ready_from_receipts_without_archives(self):
-        ev = {
-            "started": self.started(),
-            "batch-0000": self.batch(0),
-            "batch-0001": self.batch(1, "final"),
-            "evidence": {
-                "completeness": "final",
-                "run": "bench-x/s-batch-0001",
-                "evidence_commit": "f" * 40,
-                "roles": {"candidate": SHA_A, "baseline": SHA_B},
-                "published_at": "2026-12-03T17:55:00Z",
-            },
-        }
+        ev = {"started": self.started(), "batch-0000": self.batch(0), "batch-0001": self.batch(1, "final"),
+              "evidence": {"completeness": "final", "run": "bench-x/s-batch-0001", "evidence_commit": "f" * 40,
+                           "roles": {"candidate": SHA_A, "baseline": SHA_B},
+                           "published_at": "2026-12-03T17:55:00Z"}}
 
         def no_archives(recipe):
             raise AssertionError("archive discovery must not run for a receipted pin")
 
         o = cont.evidence_probe_from(no_archives, lambda: {self.ATT: ev}, now=self.NOW)(
-            ("evidence", {"recipe": "bench-x", "sha": SHA_A})
-        )
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
         self.assertEqual((o.state, o.value), ("ready", "f" * 40))
         self.assertIn("unread", o.detail)
         # the baseline SHA is not candidate evidence; with no receipt or bundle of its own it waits
         o = cont.evidence_probe_from(lambda r: [], lambda: {self.ATT: ev}, now=self.NOW)(
-            ("evidence", {"recipe": "bench-x", "sha": SHA_B})
-        )
+            ("evidence", {"recipe": "bench-x", "sha": SHA_B}))
         self.assertEqual(o.state, "waiting")
 
     def test_failed_attempt_terminates_the_wait(self):
@@ -1307,9 +1271,7 @@ class TestWatchDispositionFence(unittest.TestCase):
             )
             self.assertEqual(r.outcome, "acquired")
             if then_done:
-                cont.done(
-                    self.store, self.KEY, session="R", disposition="read it", clock=self.clock
-                )
+                cont.done(self.store, self.KEY, session="R", disposition="read it", clock=self.clock)
             return obs(final, at=T0, detail=f"{final} seen")
 
         return cont.watch(
@@ -1350,11 +1312,7 @@ class TestWatchDispositionFence(unittest.TestCase):
                 self.assertIn("disposed_at", rec)
                 self.assert_waiter_released(rec)
                 again = cont.resume(
-                    self.store,
-                    self.KEY,
-                    session="S",
-                    by="s",
-                    probe=self.ready_probe,
+                    self.store, self.KEY, session="S", by="s", probe=self.ready_probe,
                     clock=self.clock,
                 )
                 self.assertFalse(again.ok)
@@ -1362,55 +1320,28 @@ class TestWatchDispositionFence(unittest.TestCase):
 
     # (4) without an interleaved acquisition, outcomes and records are byte-identical to 4313d248
     BASE = {
-        "key": "c--gate",
-        "claim": "c",
-        "action": "gate",
-        "dep": f"pr:9@{SHA_A}",
-        "next": "",
-        "critical": False,
-        "priority": 3,
-        "by": "a",
-        "independent": False,
-        "declared_at": T0,
+        "key": "c--gate", "claim": "c", "action": "gate", "dep": f"pr:9@{SHA_A}", "next": "",
+        "critical": False, "priority": 3, "by": "a", "independent": False, "declared_at": T0,
     }
     EXPECTED = {
-        "ready": (
-            ("ready", "ready seen", 8),
-            {
-                "state": "ready",
-                "last_detail": "ready seen",
-                "ready_observed": T0 + 1193,
-                "ready_authoritative": T0 + 900,
-            },
-        ),
-        "failed": (
-            ("failed", "failed seen", 8),
-            {"state": "failed", "last_detail": "failed seen", "ended_observed": T0 + 1193},
-        ),
-        "superseded": (
-            ("superseded", "superseded seen", 8),
-            {"state": "superseded", "last_detail": "superseded seen", "ended_observed": T0 + 1193},
-        ),
-        None: (
-            ("timeout", "still waiting after 3600s; pin and next action kept", 17),
-            {"state": "waiting"},
-        ),
+        "ready": (("ready", "ready seen", 8), {
+            "state": "ready", "last_detail": "ready seen", "ready_observed": T0 + 1193,
+            "ready_authoritative": T0 + 900}),
+        "failed": (("failed", "failed seen", 8), {
+            "state": "failed", "last_detail": "failed seen", "ended_observed": T0 + 1193}),
+        "superseded": (("superseded", "superseded seen", 8), {
+            "state": "superseded", "last_detail": "superseded seen",
+            "ended_observed": T0 + 1193}),
+        None: (("timeout", "still waiting after 3600s; pin and next action kept", 17), {
+            "state": "waiting"}),
     }
 
     def plain(self, final, start):
-        steps = (
-            []
-            if final is None
-            else [(start + 900, obs(final, at=start + 900, detail=f"{final} seen"))]
-        )
+        steps = [] if final is None else [
+            (start + 900, obs(final, at=start + 900, detail=f"{final} seen"))]
         r = cont.watch(
-            self.store,
-            self.KEY,
-            session="W",
-            holder="w",
-            probe=Script(self.clock, steps),
-            clock=self.clock,
-            timeout=3600,
+            self.store, self.KEY, session="W", holder="w", probe=Script(self.clock, steps),
+            clock=self.clock, timeout=3600,
         )
         return (r.outcome, r.detail, r.polls), self.store.get(self.KEY)[1]
 
@@ -1423,34 +1354,17 @@ class TestWatchDispositionFence(unittest.TestCase):
 
     def test_acquisition_expired_before_the_watch_unchanged(self):
         cont.resume(
-            self.store,
-            self.KEY,
-            session="old",
-            by="old",
-            probe=self.ready_probe,
-            clock=self.clock,
-            ttl=60,
+            self.store, self.KEY, session="old", by="old", probe=self.ready_probe,
+            clock=self.clock, ttl=60,
         )
         self.clock.t += 61
         got = self.plain("ready", self.clock.t)
-        self.assertEqual(
-            got,
-            (
-                ("ready", "ready seen", 8),
-                {
-                    **self.BASE,
-                    "state": "ready",
-                    "last_detail": "ready seen",
-                    "ready_observed": T0,
-                    "ready_authoritative": T0,
-                    "first_acquired_at": T0,
-                    "acquired_at": T0,
-                    "acquired_by": "old",
-                    "acquired_session": "old",
-                    "acquired_until": T0 + 60,
-                },
-            ),
-        )
+        self.assertEqual(got, (("ready", "ready seen", 8), {
+            **self.BASE, "state": "ready", "last_detail": "ready seen",
+            "ready_observed": T0, "ready_authoritative": T0, "first_acquired_at": T0,
+            "acquired_at": T0, "acquired_by": "old", "acquired_session": "old",
+            "acquired_until": T0 + 60,
+        }))
 
 
 # Added with the fence (beyond the frozen clauses above): records a pre-fence watcher already
@@ -1462,15 +1376,8 @@ class TestReopenedDisposition(unittest.TestCase):
         clock = FakeClock()
         cont.declare(store, "c", "gate", f"pr:9@{SHA_A}", by="a", clock=clock)
         tok, rec = store.get("c--gate")
-        rec.update(
-            state="ready",
-            disposition="read it",
-            disposed_at=T0,
-            acquired_session="R",
-            acquired_by="r",
-            acquired_at=T0,
-            acquired_until=T0 + 1800,
-        )
+        rec.update(state="ready", disposition="read it", disposed_at=T0, acquired_session="R",
+                   acquired_by="r", acquired_at=T0, acquired_until=T0 + 1800)
         self.assertTrue(store.cas("c--gate", tok, rec)[0])
         clock.t += 3600
         ready = Script(clock, [(T0, obs("ready", at=T0))])

@@ -206,29 +206,12 @@ def routes(runs: Path) -> list[str]:
         r = json.loads(line)
         if r.get("termination") not in (None, "success"):
             continue
-        key = (
-            r.get("corpus"),
-            r.get("threads"),
-            str(r.get("arm", "")).split("@")[0],
-            "@" in str(r.get("arm", "")),
-        )
+        key = (r.get("corpus"), r.get("threads"), str(r.get("arm", "")).split("@")[0], "@" in str(r.get("arm", "")))
         cells.setdefault(key, []).append("mibz2-scan" in str(r.get("observed_threads", "")).split())
-    out = [
-        "route per cell (inferred from the observed thread names: pool = mibz2-N workers and mibz2-scan; direct = neither)"
-    ]
-    for (corpus, threads, arm, other), seen in sorted(
-        cells.items(), key=lambda kv: (str(kv[0][0]), kv[0][1] or 0, kv[0][3])
-    ):
-        route = (
-            "pool"
-            if all(seen)
-            else "direct"
-            if not any(seen)
-            else f"mixed ({sum(seen)}/{len(seen)} pool)"
-        )
-        out.append(
-            f"{corpus} {threads}T {'older release' if other else 'newer release'} ({arm}): {route}, {len(seen)} run(s)"
-        )
+    out = ["route per cell (inferred from the observed thread names: pool = mibz2-N workers and mibz2-scan; direct = neither)"]
+    for (corpus, threads, arm, other), seen in sorted(cells.items(), key=lambda kv: (str(kv[0][0]), kv[0][1] or 0, kv[0][3])):
+        route = "pool" if all(seen) else "direct" if not any(seen) else f"mixed ({sum(seen)}/{len(seen)} pool)"
+        out.append(f"{corpus} {threads}T {'older release' if other else 'newer release'} ({arm}): {route}, {len(seen)} run(s)")
     return out
 
 

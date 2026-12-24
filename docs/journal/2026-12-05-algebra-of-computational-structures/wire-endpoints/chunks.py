@@ -20,9 +20,8 @@ SOURCE_SHA256 = "3d8bee7b8b3548c2213f08f3609bf31ac222595678ac1b688f9f3ad7d6bebe0
 
 # Keep the checker's recorder, every operation in run<32>, and its assertions.
 # Only its outer driver changes: one capacity, two orders, same event triples.
-OLD_CALLS = (
-    "run<32>(id,r,text,decoded,crc);run<16>(id,r,text,decoded,crc);run<64>(id,r,text,decoded,crc);"
-)
+OLD_CALLS = ("run<32>(id,r,text,decoded,crc);run<16>(id,r,text,decoded,crc);"
+             "run<64>(id,r,text,decoded,crc);")
 NEW_CALLS = """
             run<32>(id,r,text,decoded,crc);
             std::sort(r.events.begin(),r.events.end(),
@@ -33,23 +32,11 @@ NEW_CALLS = """
 
 # All byte columns in the output describe the original indexed-RAM schedule.
 FIELDS = [
-    "tokens",
-    "groups",
-    "code_moves",
-    "component_births",
-    "peak_live_chunks",
-    "reserved_chunks",
-    "endpoint_logical_B",
-    "header_logical_B",
-    "builder_directory_B",
-    "code_initial_write_B",
-    "code_move_B",
-    "producer_length_B",
-    "acquisition_logical_B",
-    "delivery_logical_B",
-    "total_capacity_B",
-    "supplied_sparse_resident_B",
-    "crc32_bzip2",
+    "tokens", "groups", "code_moves", "component_births", "peak_live_chunks",
+    "reserved_chunks", "endpoint_logical_B", "header_logical_B",
+    "builder_directory_B", "code_initial_write_B", "code_move_B",
+    "producer_length_B", "acquisition_logical_B", "delivery_logical_B",
+    "total_capacity_B", "supplied_sparse_resident_B", "crc32_bzip2",
 ]
 
 
@@ -67,21 +54,9 @@ def build(tmp):
         raise ValueError("original_column source boundary missing")
     (tmp / "column.cpp").write_text(column + "\n")
     exe = tmp / "chunks"
-    subprocess.run(
-        [
-            os.environ.get("CXX", "c++"),
-            "-std=c++17",
-            "-O2",
-            "-Wall",
-            "-Wextra",
-            "-Werror",
-            tmp / "chunks.cpp",
-            tmp / "column.cpp",
-            "-o",
-            exe,
-        ],
-        check=True,
-    )
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2",
+                    "-Wall", "-Wextra", "-Werror", tmp / "chunks.cpp",
+                    tmp / "column.cpp", "-o", exe], check=True)
     return exe
 
 
@@ -91,9 +66,8 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as dirname:
         exe = build(Path(dirname))
-        raw = subprocess.check_output(
-            [exe, JOURNAL / "return-word-routing/open-word-counts.tsv", args.blocks]
-        )
+        raw = subprocess.check_output([exe, JOURNAL / "return-word-routing/open-word-counts.tsv",
+                                       args.blocks])
     prior = (ORIGINAL / "groups.tsv").read_bytes().splitlines(keepends=True)
     expected = [prior[0]] + [line for line in prior[1:] if line.split(b"\t", 2)[1] == b"32"]
     lines = raw.splitlines(keepends=True)

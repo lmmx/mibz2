@@ -5,7 +5,6 @@ The checker extracts small windows from the grammar and jumps over clean gaps.
 Only the independent comparison algorithm expands the text. The range extractor
 favours readability over the optimal per-rule construction of boundary contexts.
 """
-
 from random import Random
 
 
@@ -97,7 +96,7 @@ def compressed_spells(grammar, minimum):
             fragment = grammar.extract(new_lo, min(n, hi + k - 1))
             for p in range(new_lo, hi):
                 offset = p - new_lo
-                windows[p] = fragment[offset : offset + k]
+                windows[p] = fragment[offset:offset + k]
         covered_to = max(covered_to, hi)
 
     earliest = {}
@@ -181,10 +180,9 @@ def random_grammar(rng):
 def main():
     rng = Random(713)
     grammars = [random_grammar(rng) for _ in range(1000)]
-    grammars.extend(
-        Grammar([("lit", "a"), ("lit", "b"), ("cat", 0, 1), ("pow", 2, e), ("cat", 3, 2)])
-        for e in (20, 40, 80, 160)
-    )
+    grammars.extend(Grammar([("lit", "a"), ("lit", "b"), ("cat", 0, 1),
+                             ("pow", 2, e), ("cat", 3, 2)])
+                    for e in (20, 40, 80, 160))
     cases = jumped_cases = skipped_total = 0
     for grammar in grammars:
         text = grammar.expand_for_oracle()

@@ -11,7 +11,6 @@ Verifies:
   3. All 6 authenticated Wikidata blocks in /tmp/mibz2-blocks/ with exact byte-for-byte check
      and complete (W, D, B, Q, M) + SLP expansion analysis.
 """
-
 import hashlib
 import json
 import os
@@ -98,9 +97,7 @@ def ref_inverse_bwt(L, p):
     return out
 
 
-def self_run_contraction_step(
-    runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
-):
+def self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs):
     """
     Exact 1-Round Monotone Self-Run Contraction on ALL symbols c with self-edges (L[i] == F[i] == c).
     Works for EVERY arbitrary column L (BWT or non-BWT, multi-cycle, periodic)!
@@ -191,14 +188,14 @@ def self_run_contraction_step(
         assert off == Lc and t_cur == v
 
         # Check if p is inside B_c
-        p_in_this = C[c] <= p < C[c + 1]
+        p_in_this = (C[c] <= p < C[c + 1])
         p_rel = p - C[c] if p_in_this else -1
 
         # Fixed points: D_c intervals with delta == 0
         fps = [(l, r) for (l, r, d) in d_runs if d == 0]
         fixed_points_by_c[c] = fps
         if p_in_this:
-            for l, r in fps:
+            for (l, r) in fps:
                 if l <= p_rel < r:
                     # p IS a fixed point (1-cycle of symbol c)!
                     return (None, c, p_offset, 0, None, -1, c)
@@ -230,9 +227,9 @@ def self_run_contraction_step(
         # Let's build a sorted list of ALL intervals in [0, Lc): (l, r, type, delta) where type='S' or 'D'
         all_ivs = []
         for l, r in s_runs:
-            all_ivs.append((l, r, "S", 0))
+            all_ivs.append((l, r, 'S', 0))
         for l, r, d in d_runs:
-            all_ivs.append((l, r, "D", d))
+            all_ivs.append((l, r, 'D', d))
         all_ivs.sort()
         iv_ends = [iv[1] for iv in all_ivs]
 
@@ -255,7 +252,7 @@ def self_run_contraction_step(
             while True:
                 idx = bisect_right(iv_ends, cur_x)
                 l, r, tp, d = all_ivs[idx]
-                if tp == "S":
+                if tp == 'S':
                     new_p_old = C[c] + cur_x
                     new_p_offset += skip * sym_len[sym_to_rule[c]]
                     break
@@ -280,7 +277,7 @@ def self_run_contraction_step(
             while cur < hi:
                 l, r, tp, d = all_ivs[idx]
                 seg_hi = hi if hi < r else r
-                if tp == "S":
+                if tp == 'S':
                     landed.append((cur, seg_hi, k))
                 else:
                     assert d != 0, "E_c trajectory cannot hit a fixed point!"
@@ -375,7 +372,7 @@ def self_run_contraction_step(
                 l, r, tp, d = all_ivs[idx]
                 seg_hi = cur_hi if cur_hi < r else r
                 seg_w = seg_hi - cur
-                if tp == "S":
+                if tp == 'S':
                     # Look up block_id covering [cur, seg_hi) in y_blocks
                     y_idx = bisect_right(yb_ends, cur)
                     y_cur = cur
@@ -444,7 +441,7 @@ def self_run_contraction_step(
                     new_sym_to_rule.append(rc)
                 else:
                     rid = len(rules)
-                    rules.append(("run", rc, k))
+                    rules.append(('run', rc, k))
                     sym_len.append(sym_len[rc] * k)
                     new_sym_to_rule.append(rid)
 
@@ -510,20 +507,10 @@ def self_run_contraction_step(
 
     assert new_p != -1, f"new_p not found after self_run_contraction! new_p_old={new_p_old}"
     assert out_pos == n - total_deleted, f"out_pos={out_pos} != {n - total_deleted}"
-    return (
-        out_runs,
-        new_p,
-        new_p_offset,
-        total_deleted,
-        new_sym_to_rule,
-        len(new_sym_to_rule),
-        None,
-    )
+    return (out_runs, new_p, new_p_offset, total_deleted, new_sym_to_rule, len(new_sym_to_rule), None)
 
 
-def full_split_pair_step(
-    runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L
-):
+def full_split_pair_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L):
     """
     Exact Full Bucket-Split Pair Contraction for ANY 2-coloring in_L[0..sigma)!
     Zero contiguity restriction: EVERY pair (a, b) with a in Sigma_L, b in Sigma_R contracts!
@@ -605,7 +592,7 @@ def full_split_pair_step(
                     nid = len(new_sym_to_rule)
                     rb = sym_to_rule[b]
                     rid = len(rules)
-                    rules.append(("pair", rc, rb))
+                    rules.append(('pair', rc, rb))
                     sym_len.append(sym_len[rc] + sym_len[rb])
                     new_sym_to_rule.append(rid)
                     pair_to_id[(c, b)] = nid
@@ -788,7 +775,7 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
     remap = {c: i for i, c in enumerate(uniq)}
     runs = runs_from_seq([remap[b] for b in L_init])
     sigma = len(uniq)
-    rules = [("base", c) for c in uniq]
+    rules = [('base', c) for c in uniq]
     sym_len = [1] * sigma
     sym_to_rule = list(range(sigma))
 
@@ -864,12 +851,8 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
         # Trigger Self-Run Contraction if self-edges are significant (>= 10% of n, or when n is small and self_total > 0)
         # In Variant B, always contract self-edges if self_total >= 0.05 * n or (n - self_total) == 0;
         # even simpler: if self_total >= max(1, int(0.10 * n)), do 1 round of exact Self-Run Contraction!
-        if self_total > 0 and (
-            self_total >= 0.10 * n or (variant == "B" and self_total >= 0.05 * n)
-        ):
-            res = self_run_contraction_step(
-                runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
-            )
+        if self_total > 0 and (self_total >= 0.10 * n or (variant == "B" and self_total >= 0.05 * n)):
+            res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
             if res[6] is not None:
                 root = sym_to_rule[res[6]]
                 p_offset = res[2]
@@ -879,47 +862,45 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
             rounds += 1
             self_rounds += 1
             if collect_metrics:
-                round_trace.append((rounds, "self", n, len(runs), sigma, del_cnt, 0))
+                round_trace.append((rounds, 'self', n, len(runs), sigma, del_cnt, 0))
             continue
 
         # Pair contraction step!
         if variant == "B":
             # Compare best threshold (zero-split!) vs Greedy Max-Cut (full-split!)
             best_th_cnt = 0
-            best_dir = "asc"
+            best_dir = 'asc'
             best_th = -1
             acc = 0
             for th in range(1, sigma):
                 acc += diff_asc[th]
                 if acc > best_th_cnt:
                     best_th_cnt = acc
-                    best_dir = "asc"
+                    best_dir = 'asc'
                     best_th = th
             acc = 0
             for th in range(1, sigma):
                 acc += diff_desc[th]
                 if acc > best_th_cnt:
                     best_th_cnt = acc
-                    best_dir = "desc"
+                    best_dir = 'desc'
                     best_th = th
 
             in_L_mc, mc_cnt = greedy_max_cut_coloring(bucket_runs, sigma)
             # Use threshold if it achieves at least 80% of Max-Cut (keeps zero splits!), else full-split Max-Cut!
             if best_th_cnt >= 0.80 * mc_cnt and best_th_cnt > 0:
-                if best_dir == "asc":
+                if best_dir == 'asc':
                     in_L = [s < best_th for s in range(sigma)]
                 else:
                     in_L = [s >= best_th for s in range(sigma)]
-                kind = "thresh"
+                kind = 'thresh'
             else:
                 in_L = in_L_mc
-                kind = "maxcut"
+                kind = 'maxcut'
 
             indep_r = sum(1 for c, _ in runs if not in_L[c])
             total_indep_reads += indep_r
-            res = full_split_pair_step(
-                runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L
-            )
+            res = full_split_pair_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L)
             runs, p, p_offset, del_cnt, sym_to_rule, sigma = res
             n -= del_cnt
             rounds += 1
@@ -929,24 +910,24 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
             # Variant A: Contiguity-preserving (zero-split)
             # Pick best among asc/desc threshold, hash, parity
             best_th_cnt = 0
-            best_dir = "asc"
+            best_dir = 'asc'
             best_th = -1
             acc = 0
             for th in range(1, sigma):
                 acc += diff_asc[th]
                 if acc > best_th_cnt:
                     best_th_cnt = acc
-                    best_dir = "asc"
+                    best_dir = 'asc'
                     best_th = th
             acc = 0
             for th in range(1, sigma):
                 acc += diff_desc[th]
                 if acc > best_th_cnt:
                     best_th_cnt = acc
-                    best_dir = "desc"
+                    best_dir = 'desc'
                     best_th = th
             best_cnt = best_th_cnt
-            best_choice = ("thresh", best_dir, best_th)
+            best_choice = ('thresh', best_dir, best_th)
             if sigma >= 4:
                 mult = 2654435761
                 shift = (rounds % 16) + 8
@@ -960,10 +941,8 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                             if in_L_c[b]:
                                 for a, _ in bucket_runs[b]:
                                     if in_L_c[a]:
-                                        if b < u[a]:
-                                            u[a] = b
-                                        if b > v[a]:
-                                            v[a] = b
+                                        if b < u[a]: u[a] = b
+                                        if b > v[a]: v[a] = b
                         cnt = 0
                         for b in range(sigma):
                             if not in_L_c[b]:
@@ -972,14 +951,12 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                                         cnt += w
                         if cnt > best_cnt:
                             best_cnt = cnt
-                            best_choice = ("gen", in_L_c, u, v, mname)
+                            best_choice = ('gen', in_L_c, u, v, mname)
 
             if best_cnt == 0:
                 # Fall back to self-run contraction if any self-edges exist
                 if self_total > 0:
-                    res = self_run_contraction_step(
-                        runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
-                    )
+                    res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
                     if res[6] is not None:
                         root = sym_to_rule[res[6]]
                         p_offset = res[2]
@@ -993,16 +970,12 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                     root = sym_to_rule[p_F]
                     break
 
-            if best_choice[0] == "thresh":
+            if best_choice[0] == 'thresh':
                 _, d, th = best_choice
-                in_L = (
-                    [s < th for s in range(sigma)]
-                    if d == "asc"
-                    else [s >= th for s in range(sigma)]
-                )
-                u = [0] * sigma if d == "asc" else [th] * sigma
-                v = [th - 1] * sigma if d == "asc" else [sigma - 1] * sigma
-                kind = "thresh"
+                in_L = [s < th for s in range(sigma)] if d == 'asc' else [s >= th for s in range(sigma)]
+                u = [0] * sigma if d == 'asc' else [th] * sigma
+                v = [th - 1] * sigma if d == 'asc' else [sigma - 1] * sigma
+                kind = 'thresh'
             else:
                 _, in_L, u, v, kind = best_choice
 
@@ -1094,7 +1067,7 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                 else:
                     ra, rb = sym_to_rule[k1], sym_to_rule[k2]
                     rid = len(rules)
-                    rules.append(("pair", ra, rb))
+                    rules.append(('pair', ra, rb))
                     sym_len.append(sym_len[ra] + sym_len[rb])
                     new_sym_to_rule.append(rid)
             runs = [(key_to_id[k], w) for k, w in out_runs]
@@ -1112,9 +1085,9 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
     while stack:
         s = stack.pop()
         rl = rules[s]
-        if rl[0] == "base":
+        if rl[0] == 'base':
             out.append(rl[1])
-        elif rl[0] == "pair":
+        elif rl[0] == 'pair':
             stack.append(rl[2])
             stack.append(rl[1])
         else:
@@ -1145,9 +1118,9 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
         # Count rule usage (how many times each rule is expanded when stopping at len <= L)
         height = [0] * len(rules)
         for i, rl in enumerate(rules):
-            if rl[0] == "base":
+            if rl[0] == 'base':
                 height[i] = 0
-            elif rl[0] == "pair":
+            elif rl[0] == 'pair':
                 height[i] = 1 + max(height[rl[1]], height[rl[2]])
             else:
                 height[i] = 1 + height[rl[1]]
@@ -1162,10 +1135,10 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                 continue
             reach.add(s)
             rl = rules[s]
-            if rl[0] == "pair":
+            if rl[0] == 'pair':
                 stk.append(rl[1])
                 stk.append(rl[2])
-            elif rl[0] == "run":
+            elif rl[0] == 'run':
                 stk.append(rl[1])
         stats["reachable_rules"] = len(reach)
 
@@ -1185,10 +1158,10 @@ def decode_recomp(L_init, p_init, variant="A", collect_metrics=False):
                 else:
                     internal += 1
                     rl = rules[s]
-                    if rl[0] == "pair":
+                    if rl[0] == 'pair':
                         stk.append(rl[2])
                         stk.append(rl[1])
-                    elif rl[0] == "run":
+                    elif rl[0] == 'run':
                         _, a, k = rl
                         if sym_len[a] <= L_cut:
                             leaves += k
@@ -1215,7 +1188,7 @@ def test_exhaustive():
         total = 0
         for base, max_n in [(2, 8), (3, 5)]:
             for n in range(1, max_n + 1):
-                for z in range(base**n):
+                for z in range(base ** n):
                     L = []
                     tmp = z
                     for _ in range(n):
@@ -1226,9 +1199,7 @@ def test_exhaustive():
                         got, _ = decode_recomp(L, p, variant=var)
                         assert got == ref, f"FAIL var={var} L={L} p={p}: got {got} != {ref}"
                         total += 1
-        print(
-            f"[EXHAUSTIVE VERIFIED Variant {var}] {total} / {total} cases (binary n<=8, ternary n<=5, all p) PASSED!"
-        )
+        print(f"[EXHAUSTIVE VERIFIED Variant {var}] {total} / {total} cases (binary n<=8, ternary n<=5, all p) PASSED!")
 
 
 def test_adversarial():
@@ -1267,8 +1238,8 @@ def test_adversarial():
             assert got == T, f"MISMATCH on {name} variant {var}!"
             print(
                 f"  [{name:34s}] var={var}: r0={r0:5d}, rounds={st['rounds']:3d} (self={st['self_rounds']}), "
-                f"run_work={st['total_run_work']:7d} ({st['total_run_work'] / r0:5.2f}x r0), "
-                f"max_r={st['max_r']:5d} ({st['max_r'] / r0:.2f}x), rules={st['total_rules']:5d}"
+                f"run_work={st['total_run_work']:7d} ({st['total_run_work']/r0:5.2f}x r0), "
+                f"max_r={st['max_r']:5d} ({st['max_r']/r0:.2f}x), rules={st['total_rules']:5d}"
             )
 
 
@@ -1294,7 +1265,7 @@ def test_wikidata():
             tot += counts[c]
         F = bytearray(n_orig)
         for c in range(256):
-            F[C[c] : C[c] + counts[c]] = bytes([c]) * counts[c]
+            F[C[c]:C[c] + counts[c]] = bytes([c]) * counts[c]
         pos = C[:]
         FL = [0] * n_orig
         for i, b in enumerate(L):
@@ -1316,18 +1287,18 @@ def test_wikidata():
             e64 = st["expansion"][64]
             print(
                 f"  Var {var} [EXACT]: rounds={st['rounds']:2d} (self={st['self_rounds']}), "
-                f"run_work={st['total_run_work']:7d} ({st['total_run_work'] / st['r0']:5.2f}x r0, {st['total_run_work'] / n_orig:.2f}x n), "
-                f"indep_reads={st['total_indep_reads']:6d} ({st['total_indep_reads'] / n_orig:.2f}x n)"
+                f"run_work={st['total_run_work']:7d} ({st['total_run_work']/st['r0']:5.2f}x r0, {st['total_run_work']/n_orig:.2f}x n), "
+                f"indep_reads={st['total_indep_reads']:6d} ({st['total_indep_reads']/n_orig:.2f}x n)"
             )
             print(
-                f"         max_r={st['max_r']:6d} ({st['max_r'] / st['r0']:.2f}x r0), "
+                f"         max_r={st['max_r']:6d} ({st['max_r']/st['r0']:.2f}x r0), "
                 f"max_sigma={st['max_sigma']:5d}, rules={st['total_rules']:6d} (reach={st['reachable_rules']:6d}), "
                 f"slp_height={st['slp_height']:2d}"
             )
             print(
-                f"         SLP exp L<=16: nodes={e16['total_nodes']:6d} (leaves={e16['leaves']:6d}, small_buf={e16['small_buf_bytes'] // 1024:3d} KiB) | "
-                f"L<=32: nodes={e32['total_nodes']:6d} (leaves={e32['leaves']:6d}, small_buf={e32['small_buf_bytes'] // 1024:3d} KiB) | "
-                f"L<=64: nodes={e64['total_nodes']:6d} (leaves={e64['leaves']:6d}, small_buf={e64['small_buf_bytes'] // 1024:4d} KiB)"
+                f"         SLP exp L<=16: nodes={e16['total_nodes']:6d} (leaves={e16['leaves']:6d}, small_buf={e16['small_buf_bytes']//1024:3d} KiB) | "
+                f"L<=32: nodes={e32['total_nodes']:6d} (leaves={e32['leaves']:6d}, small_buf={e32['small_buf_bytes']//1024:3d} KiB) | "
+                f"L<=64: nodes={e64['total_nodes']:6d} (leaves={e64['leaves']:6d}, small_buf={e64['small_buf_bytes']//1024:4d} KiB)"
             )
 
 

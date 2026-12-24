@@ -8,7 +8,6 @@ A job's wait is started_at - created_at. A job cancelled before a runner took it
 counted apart, with how long it stood in the queue. Skipped jobs never queue and are left out.
 Superseded attempts are included (filter=all). Read-only; `gh` supplies the credentials.
 """
-
 import concurrent.futures as cf
 import csv
 import datetime as dt
@@ -19,21 +18,8 @@ import sys
 
 REPO = "lmmx/mibz2"
 LIGHT = {"frontier.yml", "no-ai-attribution.yml", "pre-commit.yml", "ready.yml"}
-FIELDS = [
-    "run",
-    "event",
-    "workflow",
-    "branch",
-    "head",
-    "run_created",
-    "job",
-    "conclusion",
-    "created",
-    "started",
-    "completed",
-    "runner",
-    "labels",
-]
+FIELDS = ["run", "event", "workflow", "branch", "head", "run_created", "job", "conclusion",
+          "created", "started", "completed", "runner", "labels"]
 
 
 def api(path):
@@ -74,24 +60,10 @@ def jobs(run):
         if len(out) >= got["total_count"] or not got["jobs"]:
             break
         page += 1
-    return [
-        [
-            run["id"],
-            run["event"],
-            run["path"].split("/")[-1],
-            run["head_branch"],
-            run["head_sha"],
-            run["created_at"],
-            j["name"],
-            j["conclusion"] or j["status"],
-            j["created_at"],
-            j["started_at"] or "",
-            j["completed_at"] or "",
-            j["runner_id"] or 0,
-            ",".join(j["labels"]),
-        ]
-        for j in out
-    ]
+    return [[run["id"], run["event"], run["path"].split("/")[-1], run["head_branch"], run["head_sha"],
+             run["created_at"], j["name"], j["conclusion"] or j["status"], j["created_at"],
+             j["started_at"] or "", j["completed_at"] or "", j["runner_id"] or 0,
+             ",".join(j["labels"])] for j in out]
 
 
 def fetch(start, end, out):
@@ -125,23 +97,16 @@ def merged(path):
     rows = [r for r in read(path) if r["event"] == "pull_request"]
     first, heads, page = min(r["created"] for r in rows), set(), 1
     while True:
-        got = api(
-            f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}"
-        )
+        got = api(f"repos/{REPO}/pulls?state=closed&sort=updated&direction=desc&per_page=100&page={page}")
         heads |= {p["head"]["sha"] for p in got if p["merged_at"]}
         if len(got) < 100 or got[-1]["updated_at"] < first:
             break
         page += 1
     light = lambda r: r["workflow"] in LIGHT or r["job"].startswith("pre-commit")
-    for name, take in (
-        ("light", light),
-        ("heavy, merged heads", lambda r: not light(r) and r["head"] in heads),
-        ("heavy, other heads", lambda r: not light(r) and r["head"] not in heads),
-    ):
+    for name, take in (("light", light), ("heavy, merged heads", lambda r: not light(r) and r["head"] in heads),
+                       ("heavy, other heads", lambda r: not light(r) and r["head"] not in heads)):
         got = [r for r in rows if take(r)]
-        print(
-            f"{name:22}{len({r['head'] for r in got}):5} heads{len(got):7} jobs{sum(map(work, got)):8.0f} runner min"
-        )
+        print(f"{name:22}{len({r['head'] for r in got}):5} heads{len(got):7} jobs{sum(map(work, got)):8.0f} runner min")
 
 
 def report(path):
@@ -153,16 +118,12 @@ def report(path):
         groups[event] = [r for r in rows if r["event"] == event]
     groups["run-signal.yml"] = [r for r in rows if r["workflow"] == "run-signal.yml"]
     groups["macOS jobs"] = [r for r in rows if "macos" in r["labels"]]
-    print(
-        f"{'':18}{'jobs':>7}{'no runner':>11}{'runner min':>12}{'wait p50':>10}{'p90':>8}{'p99':>8}{'max':>8}  (min)"
-    )
+    print(f"{'':18}{'jobs':>7}{'no runner':>11}{'runner min':>12}{'wait p50':>10}{'p90':>8}{'p99':>8}{'max':>8}  (min)")
     for name, got in groups.items():
         took = [r for r in got if r["runner"] != "0" and r["started"]]
         waits = [wait(r) for r in took]
-        print(
-            f"{name:18}{len(got):7}{len(got) - len(took):11}{sum(map(work, took)):12.0f}"
-            f"{q(waits, 0.5):10.1f}{q(waits, 0.9):8.1f}{q(waits, 0.99):8.1f}{max(waits, default=float('nan')):8.1f}"
-        )
+        print(f"{name:18}{len(got):7}{len(got) - len(took):11}{sum(map(work, took)):12.0f}"
+              f"{q(waits, .5):10.1f}{q(waits, .9):8.1f}{q(waits, .99):8.1f}{max(waits, default=float('nan')):8.1f}")
     marks = []
     for r in rows:
         end = r["started"] if r["runner"] != "0" else r["completed"]
@@ -174,9 +135,7 @@ def report(path):
         depth += d
         if depth > peak:
             peak, at = depth, t
-    print(
-        f"most jobs waiting at once: {peak} at {at:%Y-%m-%d %H:%M} UTC" if at else "nothing waited"
-    )
+    print(f"most jobs waiting at once: {peak} at {at:%Y-%m-%d %H:%M} UTC" if at else "nothing waited")
 
 
 if __name__ == "__main__":

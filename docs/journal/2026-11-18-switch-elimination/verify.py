@@ -1,5 +1,4 @@
 """Independent full-stream byte comparison and bzip2 error propagation."""
-
 import bz2
 import hashlib
 import subprocess
@@ -27,11 +26,8 @@ def verify(probe, frozen, wiki, prose, arm="switches"):
         # Includes the empty stream, periodic input, a long final RLE1 expansion
         # and concatenated streams with different block size settings.
         mixed = temp / "mixed.bz2"
-        mixed.write_bytes(
-            bz2.compress(b"")
-            + bz2.compress(b"abc" * 45000, 1)
-            + bz2.compress(b"x" * 340000 + bytes(range(256)) * 30, 9)
-        )
+        mixed.write_bytes(bz2.compress(b"") + bz2.compress(b"abc" * 45000, 1)
+                          + bz2.compress(b"x" * 340000 + bytes(range(256)) * 30, 9))
         samples["mixed"] = mixed
         for label, path in samples.items():
             subprocess.run([probe, "write", path, arm, out], check=True)

@@ -19,7 +19,6 @@ Every run ends: the port bounds `emit`'s walk by the retained rows and asserts t
 OOM killer stopped the test binary, which this scorer rightly does not count as a kill.)
 The exit is 0 only if the baseline passes and every mutant builds and is killed at run time.
 """
-
 import json
 import os
 import re
@@ -31,78 +30,33 @@ SELECTIONS = ["open::"]
 CARGO = ["rustup", "run", "1.99.1", "cargo"]
 # (name, file, the line as shipped, the mutant)
 MUTATIONS = [
-    (
-        "the primary's run loses its leading fragment",
-        "src/open.rs",
-        "            if pos < p {",
-        "            if pos + 1 < p {",
-    ),
-    (
-        "each byte's first row one place on",
-        "src/open.rs",
-        "        let start = total;",
-        "        let start = total + 1;",
-    ),
-    (
-        "the marked row's rank one place on",
-        "src/open.rs",
-        "mark = m + (p - x);",
-        "mark = m + (p - x) + 1;",
-    ),
-    (
-        "a band's destination one place on",
-        "src/open.rs",
-        "let dst = k.wrapping_add(b.delta) as usize;",
-        "let dst = k.wrapping_add(b.delta).wrapping_add(1) as usize;",
-    ),
-    (
-        "a short cycle over-repeated",
-        "src/open.rs",
-        "        let take = out.len().min(n - out.len());",
-        "        let take = out.len();",
-    ),
-    (
-        "the open kernel's block truncated in OpenCells",
-        "src/open.rs",
-        "            self.open.run::<true, true>(r.records(), n, p, LIMIT, out);",
-        "            self.open.run::<true, true>(r.records(), n, p, LIMIT, out);\n            out.pop();",
-    ),
-    (
-        "equal widths taken as the right side's cut",
-        "src/open/endpoint.rs",
-        "            if a.width <= b.width {",
-        "            if a.width < b.width {",
-    ),
-    (
-        "a rule expanded as a copy on its first visit",
-        "src/open/endpoint.rs",
-        "                if rule.first == u32::MAX {",
-        "                if rule.first != u32::MAX {",
-    ),
-    (
-        "a node's rows all placed at its first",
-        "src/open/endpoint.rs",
-        "let dst = e.bottom[id as usize] + in_node;",
-        "let dst = e.bottom[id as usize];",
-    ),
-    (
-        "a band past its node's end",
-        "src/open/endpoint.rs",
-        "let width = (end - k).min(node.width - in_node);",
-        "let width = (end - k).min(node.width - in_node + 1);",
-    ),
-    (
-        "the density line admitting r/n 0.15",
-        "src/cells_lazy.rs",
-        "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 >= n",
-        "records * LAZY_DENSITY.1 <= n * LAZY_DENSITY.0 && records * 64 >= n",
-    ),
-    (
-        "the sparse gate refusing exactly one record in 64 rows",
-        "src/cells_lazy.rs",
-        "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 >= n",
-        "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 > n",
-    ),
+    ("the primary's run loses its leading fragment", "src/open.rs",
+     "            if pos < p {", "            if pos + 1 < p {"),
+    ("each byte's first row one place on", "src/open.rs",
+     "        let start = total;", "        let start = total + 1;"),
+    ("the marked row's rank one place on", "src/open.rs",
+     "mark = m + (p - x);", "mark = m + (p - x) + 1;"),
+    ("a band's destination one place on", "src/open.rs",
+     "let dst = k.wrapping_add(b.delta) as usize;", "let dst = k.wrapping_add(b.delta).wrapping_add(1) as usize;"),
+    ("a short cycle over-repeated", "src/open.rs",
+     "        let take = out.len().min(n - out.len());", "        let take = out.len();"),
+    ("the open kernel's block truncated in OpenCells", "src/open.rs",
+     "            self.open.run::<true, true>(r.records(), n, p, LIMIT, out);",
+     "            self.open.run::<true, true>(r.records(), n, p, LIMIT, out);\n            out.pop();"),
+    ("equal widths taken as the right side's cut", "src/open/endpoint.rs",
+     "            if a.width <= b.width {", "            if a.width < b.width {"),
+    ("a rule expanded as a copy on its first visit", "src/open/endpoint.rs",
+     "                if rule.first == u32::MAX {", "                if rule.first != u32::MAX {"),
+    ("a node's rows all placed at its first", "src/open/endpoint.rs",
+     "let dst = e.bottom[id as usize] + in_node;", "let dst = e.bottom[id as usize];"),
+    ("a band past its node's end", "src/open/endpoint.rs",
+     "let width = (end - k).min(node.width - in_node);", "let width = (end - k).min(node.width - in_node + 1);"),
+    ("the density line admitting r/n 0.15", "src/cells_lazy.rs",
+     "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 >= n",
+     "records * LAZY_DENSITY.1 <= n * LAZY_DENSITY.0 && records * 64 >= n"),
+    ("the sparse gate refusing exactly one record in 64 rows", "src/cells_lazy.rs",
+     "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 >= n",
+     "records * LAZY_DENSITY.1 < n * LAZY_DENSITY.0 && records * 64 > n"),
 ]
 
 
@@ -131,14 +85,8 @@ def check(tag, logs):
     for sel in SELECTIONS:
         rc, out = cargo(["test", "--release", "--lib", sel], logs / f"{tag}-{sel}.log")
         ran, passed, failed, results, panic = tests(out)
-        rec["selections"][sel] = {
-            "exit": rc,
-            "ran": ran,
-            "passed": passed,
-            "failed": failed,
-            "results": results,
-            "panic": panic,
-        }
+        rec["selections"][sel] = {"exit": rc, "ran": ran, "passed": passed, "failed": failed,
+                                  "results": results, "panic": panic}
     return rec
 
 
@@ -150,21 +98,11 @@ def main():
     receipts = {"sources": sources, "selections": SELECTIONS, "mutants": []}
     base = check("baseline", out)
     receipts["baseline"] = base
-    ok = base["built"] and all(
-        s["exit"] == 0
-        and s["ran"] > 0
-        and not s["failed"]
-        and s["results"]
-        and all(r == "ok" for r in s["results"])
-        for s in base["selections"].values()
-    )
-    print(
-        f"baseline: {'PASS' if ok else 'FAIL'}: "
-        + "; ".join(
-            f"{k} ran {v['ran']}, passed {len(v['passed'])}" for k, v in base["selections"].items()
-        ),
-        flush=True,
-    )
+    ok = base["built"] and all(s["exit"] == 0 and s["ran"] > 0 and not s["failed"] and s["results"]
+                               and all(r == "ok" for r in s["results"]) for s in base["selections"].values())
+    print(f"baseline: {'PASS' if ok else 'FAIL'}: "
+          + "; ".join(f"{k} ran {v['ran']}, passed {len(v['passed'])}" for k, v in base["selections"].items()),
+          flush=True)
     if not ok:
         json.dump(receipts, open(out / "receipts.json", "w"), indent=1)
         return 1
@@ -175,31 +113,16 @@ def main():
             open(src, "w").write(origs[src].replace(old, new.replace("\\n", "\n")))
             rec = check(f"mutant-{i}", out)
             sels = rec["selections"].values()
-            kill = rec["built"] and any(
-                s["ran"] > 0 and s["failed"] and "FAILED" in s["results"] and s["exit"] != 0
-                for s in sels
-            )
-            verdict = (
-                "INVALID (did not build)" if not rec["built"] else "KILLED" if kill else "SURVIVED"
-            )
+            kill = rec["built"] and any(s["ran"] > 0 and s["failed"] and "FAILED" in s["results"]
+                                        and s["exit"] != 0 for s in sels)
+            verdict = "INVALID (did not build)" if not rec["built"] else "KILLED" if kill else "SURVIVED"
             failing = sorted({t for s in sels for t in s["failed"]})
             panic = next((s["panic"] for s in sels if s["panic"]), None)
             open(src, "w").write(origs[src])
-            receipts["mutants"].append(
-                {
-                    "name": name,
-                    "file": src,
-                    "verdict": verdict,
-                    "failing": failing,
-                    "panic": panic,
-                    **rec,
-                }
-            )
+            receipts["mutants"].append({"name": name, "file": src, "verdict": verdict, "failing": failing,
+                                        "panic": panic, **rec})
             killed += kill
-            print(
-                f"{verdict}: {name}" + (f": {', '.join(failing)}; {panic}" if kill else ""),
-                flush=True,
-            )
+            print(f"{verdict}: {name}" + (f": {', '.join(failing)}; {panic}" if kill else ""), flush=True)
     finally:
         for f, text in origs.items():
             open(f, "w").write(text)

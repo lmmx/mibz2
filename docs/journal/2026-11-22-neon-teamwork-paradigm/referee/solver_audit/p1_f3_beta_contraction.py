@@ -8,7 +8,6 @@ ROUND 3 PRIORITY 1 (F3a, F3b, F3c): Exact CP-SAT & SAT/DRAT Audit of Beta's n_ne
 - F3c: Exists valid BWT where a BDMR round with self_total > 0 fails n_next <= 3n/4 (e.g. |D_self| = 1 on n >= 5)?
        Finds minimal witness and verifies Beta's amortized 2-round contraction bound!
 """
-
 import json
 import os
 import sys
@@ -83,9 +82,7 @@ def add_primitive_bwt(m, n, sig, no_self=False):
 
 
 def run_f3a_general_2coloring():
-    print(
-        "=== (F3a) BETA: Exists loopless valid BWT where ALL 2-colorings have |D| < n/4 (or < ceil(n/4))? ==="
-    )
+    print("=== (F3a) BETA: Exists loopless valid BWT where ALL 2-colorings have |D| < n/4 (or < ceil(n/4))? ===")
     # Check both strict (< n/4, i.e., 4*|D| < n) AND integer (< ceil(n/4), i.e., 4*|D| < n for non-mult-of-4, same!)
     # Note: |D| < ceil(n/4) <==> 4*|D| <= n - 1 <==> 4*|D| < n! They are IDENTICAL for integers!
     # Also check: can EVERY 2-coloring have |D| <= floor(n/4) (i.e. tight n_next == ceil(3n/4) or == 3n/4)?
@@ -95,38 +92,26 @@ def run_f3a_general_2coloring():
         T, SA, F, L, W = add_primitive_bwt(m, n, sig, no_self=True)
         # For EVERY 2-coloring mask in 1..(1<<sig)-2: require cut(L->R) * 4 < n
         for mask in range(1, (1 << sig) - 1):
-            cut_terms = [
-                W[a][b]
-                for a in range(sig)
-                for b in range(sig)
-                if ((mask >> a) & 1) == 0 and ((mask >> b) & 1) == 1
-            ]
+            cut_terms = [W[a][b] for a in range(sig) for b in range(sig)
+                         if ((mask >> a) & 1) == 0 and ((mask >> b) & 1) == 1]
             m.Add(4 * sum(cut_terms) < n)
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = 10.0
         st = solver.Solve(m)
         el = time.time() - t0
-        print(
-            f"  n={n:2d}, |S|={sig} (no_self, ALL 2-colorings 4|D| < n): {solver.StatusName(st)} ({el:.3f}s)"
-        )
+        print(f"  n={n:2d}, |S|={sig} (no_self, ALL 2-colorings 4|D| < n): {solver.StatusName(st)} ({el:.3f}s)")
         assert st == cp_model.INFEASIBLE
 
     # Also test tighter bound: can a loopless valid BWT force max_coloring |D| == ceil(n/4) (tightness!)
     # and can greedy_max_cut_coloring EVER fail 4*|D| >= n?
-    print(
-        "  Testing exact tightness of n_next <= 3n/4 (exists loopless valid BWT with max |D| == ceil(n/4)?):"
-    )
+    print("  Testing exact tightness of n_next <= 3n/4 (exists loopless valid BWT with max |D| == ceil(n/4)?):")
     for n, sig in [(4, 4), (6, 4), (8, 4), (12, 4), (16, 4)]:
         m = cp_model.CpModel()
         T, SA, F, L, W = add_primitive_bwt(m, n, sig, no_self=True)
         cap = (n + 3) // 4
         for mask in range(1, (1 << sig) - 1):
-            cut_terms = [
-                W[a][b]
-                for a in range(sig)
-                for b in range(sig)
-                if ((mask >> a) & 1) == 0 and ((mask >> b) & 1) == 1
-            ]
+            cut_terms = [W[a][b] for a in range(sig) for b in range(sig)
+                         if ((mask >> a) & 1) == 0 and ((mask >> b) & 1) == 1]
             m.Add(sum(cut_terms) <= cap)
         solver = cp_model.CpSolver()
         solver.parameters.max_time_in_seconds = 5.0
@@ -137,13 +122,8 @@ def run_f3a_general_2coloring():
             # External verify max cut over ALL 2-colorings and greedy_max_cut!
             best_all = 0
             for mask in range(1, (1 << sig) - 1):
-                c = sum(
-                    1
-                    for j in range(n)
-                    if ((mask >> T_w[j]) & 1) == 0 and ((mask >> T_w[(j + 1) % n]) & 1) == 1
-                )
-                if c > best_all:
-                    best_all = c
+                c = sum(1 for j in range(n) if ((mask >> T_w[j]) & 1) == 0 and ((mask >> T_w[(j + 1) % n]) & 1) == 1)
+                if c > best_all: best_all = c
             # Build bucket_runs for greedy
             runs = db.runs_from_seq(L_ext)
             cnts = [L_ext.count(c) for c in range(sig)]
@@ -153,25 +133,19 @@ def run_f3a_general_2coloring():
             for c, wl in runs:
                 rem, cp = wl, pos
                 while rem > 0:
-                    while C_ext[fs + 1] <= cp:
-                        fs += 1
+                    while C_ext[fs + 1] <= cp: fs += 1
                     tk = min(rem, C_ext[fs + 1] - cp)
                     br[fs].append((c, tk))
-                    cp += tk
-                    rem -= tk
+                    cp += tk; rem -= tk
                 pos += wl
             _, gr_cnt = db.greedy_max_cut_coloring(br, sig)
-            print(
-                f"    TIGHT WITNESS n={n:2d}, |S|={sig}: T={T_w} -> max_all_2col={best_all} == ceil(n/4)={cap}, greedy={gr_cnt} [verified]"
-            )
+            print(f"    TIGHT WITNESS n={n:2d}, |S|={sig}: T={T_w} -> max_all_2col={best_all} == ceil(n/4)={cap}, greedy={gr_cnt} [verified]")
         else:
             print(f"    n={n:2d}, |S|={sig}: max_all_2col <= {cap} is {solver.StatusName(st)}")
 
 
 def run_f3b_threshold_cut_failure():
-    print(
-        "\n=== (F3b) BETA: GLOBALLY MINIMAL loopless valid BWT defeating ALL threshold cuts (4*|D_thresh| < n) ==="
-    )
+    print("\n=== (F3b) BETA: GLOBALLY MINIMAL loopless valid BWT defeating ALL threshold cuts (4*|D_thresh| < n) ===")
     witnesses = []
     # Check all (n, sig) for n = 2..10, sig = 2..min(n, 5)
     found_min = None
@@ -198,40 +172,23 @@ def run_f3b_threshold_cut_failure():
                     c_desc = sum(1 for j in range(n) if T_w[j] >= th and T_w[(j + 1) % n] < th)
                     best_th = max(best_th, c_asc, c_desc)
                 best_gen = max(
-                    sum(
-                        1
-                        for j in range(n)
-                        if ((mask >> T_w[j]) & 1) == 0 and ((mask >> T_w[(j + 1) % n]) & 1) == 1
-                    )
+                    sum(1 for j in range(n) if ((mask >> T_w[j]) & 1) == 0 and ((mask >> T_w[(j + 1) % n]) & 1) == 1)
                     for mask in range(1, (1 << sig) - 1)
                 )
                 assert 4 * best_th < n and 4 * best_gen >= n
                 # Also verify full decode via Beta Variant B
                 got, _ = db.decode_recomp(L_ext, p_ext, variant="B")
                 assert got == T_w
-                print(
-                    f"  WITNESS n={n:2d}, |S|={sig}: T={T_w}, L={L_ext}, p={p_ext} | "
-                    f"max_thresh={best_th}/{n} ({best_th / n:.3f} < 0.25), max_general_2col={best_gen}/{n} ({best_gen / n:.3f}) [verified]"
-                )
-                witnesses.append(
-                    {
-                        "n": n,
-                        "sig": sig,
-                        "T": T_w,
-                        "L": L_ext,
-                        "p": p_ext,
-                        "max_thresh": best_th,
-                        "max_general": best_gen,
-                    }
-                )
+                print(f"  WITNESS n={n:2d}, |S|={sig}: T={T_w}, L={L_ext}, p={p_ext} | "
+                      f"max_thresh={best_th}/{n} ({best_th/n:.3f} < 0.25), max_general_2col={best_gen}/{n} ({best_gen/n:.3f}) [verified]")
+                witnesses.append({"n": n, "sig": sig, "T": T_w, "L": L_ext, "p": p_ext,
+                                  "max_thresh": best_th, "max_general": best_gen})
                 if found_min is None:
                     found_min = (n, sig)
                 break
             else:
                 if n <= 6:
-                    print(
-                        f"  n={n:2d}, |S|={sig}: UNSAT [bounded-UNSAT] (all threshold cuts achieve >= n/4)"
-                    )
+                    print(f"  n={n:2d}, |S|={sig}: UNSAT [bounded-UNSAT] (all threshold cuts achieve >= n/4)")
         if found_min and n >= found_min[0] + 2:
             break
 
@@ -255,23 +212,17 @@ def run_f3b_threshold_cut_failure():
         L_ext, p_ext = db.bwt_forward(T_w)
         # External verify
         chk_mt = max(
-            max(
-                sum(1 for j in range(n) if T_w[j] < th and T_w[(j + 1) % n] >= th),
-                sum(1 for j in range(n) if T_w[j] >= th and T_w[(j + 1) % n] < th),
-            )
+            max(sum(1 for j in range(n) if T_w[j] < th and T_w[(j + 1) % n] >= th),
+                sum(1 for j in range(n) if T_w[j] >= th and T_w[(j + 1) % n] < th))
             for th in range(1, sig)
         )
         assert chk_mt == mt
-        print(
-            f"  EXTREMAL n={n}, |S|={sig} ({solver.StatusName(st)}): max_thresh={mt}/{n} ({mt / n:.3f} vs 1/(2(|S|-1))={1 / (2 * (sig - 1)):.3f}), T={T_w} [verified]"
-        )
+        print(f"  EXTREMAL n={n}, |S|={sig} ({solver.StatusName(st)}): max_thresh={mt}/{n} ({mt/n:.3f} vs 1/(2(|S|-1))={1/(2*(sig-1)):.3f}), T={T_w} [verified]")
     return witnesses
 
 
 def run_f3c_self_run_interaction():
-    print(
-        "\n=== (F3c) BETA: Single-round self_total > 0 failing n_next <= 3n/4 & 2-round amortized check ==="
-    )
+    print("\n=== (F3c) BETA: Single-round self_total > 0 failing n_next <= 3n/4 & 2-round amortized check ===")
     # In Beta's deep_analysis.py line 854:
     #   Variant B triggers self_run_contraction_step iff self_total >= 0.05 * n (or all edges are self-edges).
     # If self_total = ceil(0.05 * n) < n/4 (e.g. self_total = 1 on n = 5..20):
@@ -288,11 +239,7 @@ def run_f3c_self_run_interaction():
     # Let's find minimal valid BWTs demonstrating BOTH!
     for case_name, n_test, self_target in [
         ("Minimal self_total=1 triggering Variant B self-round (n=5, 1 >= 0.05*5)", 5, 1),
-        (
-            "Minimal self_total=1 skipping self-round (< 0.05*n -> n=21) failing 3n/4 in pair round",
-            21,
-            1,
-        ),
+        ("Minimal self_total=1 skipping self-round (< 0.05*n -> n=21) failing 3n/4 in pair round", 21, 1),
     ]:
         if n_test == 5:
             T_w = [0, 0, 1, 2, 1]  # self-edge (0,0) count=1, non-self=4
@@ -313,13 +260,11 @@ def run_f3c_self_run_interaction():
             assert got == T_w
             r1 = st["round_trace"][0]
             print(f"  {case_name}:")
-            print(
-                f"    T={T_w}, L={L_ext}, p={p_ext} -> round 1: kind={r1[1]}, n_next={r1[2]} > 3n/4={3 * n_test / 4:.2f} (del={r1[5]}/{n_test}={r1[5] / n_test:.2f}) [verified]"
-            )
+            print(f"    T={T_w}, L={L_ext}, p={p_ext} -> round 1: kind={r1[1]}, n_next={r1[2]} > 3n/4={3*n_test/4:.2f} (del={r1[5]}/{n_test}={r1[5]/n_test:.2f}) [verified]")
             print(f"    full trace: {st['round_trace']}")
 
     # Search with CP-SAT for valid BWT at n=21 (self_total=1 < 0.05*21=1.05) where EVERY 2-coloring has |D| <= 5 (< 21/4 = 5.25)!
-    # Wait: on 20 edges, can a loopless Eulerian digraph have max_2col == 5?
+    #Wait: on 20 edges, can a loopless Eulerian digraph have max_2col == 5?
     # Note: E[cut] over ALL 2^sig colorings (including empty/full!) is n_ns / 4!
     # Since empty and full colorings have cut = 0, the average over NON-TRIVIAL colorings is STRICTLY > n_ns / 4!!
     # Specifically, E[cut | non-trivial] = (2^sig / (2^sig - 2)) * (n_ns / 4) > n_ns / 4!
@@ -332,15 +277,9 @@ def run_f3c_self_run_interaction():
     # And what about n = 41, self = 2 (2 < 0.05*41 = 2.05 -> n_ns = 39): ceil(39/4) = 10 < 41/4 = 10.25!
     # Test n = 41? Easier: if threshold is 0.05*n, for n = 21, self = 1: exact max-cut ALWAYS >= 6 > 5.25;
     # for n = 41, self = 2: n_ns = 39, max-cut can be 10 < 41/4 = 10.25 (so n_next = 31 > 3*41/4 = 30.75)!
-    print(
-        "  NOTE [proved]: For any loopless digraph with n_ns edges on |S| symbols, E[cut | non-trivial] = (2^|S|/(2^|S|-2))*(n_ns/4) > n_ns/4,"
-    )
-    print(
-        "                 so max_2col >= floor(n_ns/4) + 1 ALWAYS! Thus for n=21, s=1 (n_ns=20), max_2col >= 6 > 21/4 = 5.25;"
-    )
-    print(
-        "                 while for s >= 2 with s < 0.05*n (e.g. n=41, s=2, n_ns=39), floor(39/4)+1 = 10 < 41/4 = 10.25!"
-    )
+    print("  NOTE [proved]: For any loopless digraph with n_ns edges on |S| symbols, E[cut | non-trivial] = (2^|S|/(2^|S|-2))*(n_ns/4) > n_ns/4,")
+    print("                 so max_2col >= floor(n_ns/4) + 1 ALWAYS! Thus for n=21, s=1 (n_ns=20), max_2col >= 6 > 21/4 = 5.25;")
+    print("                 while for s >= 2 with s < 0.05*n (e.g. n=41, s=2, n_ns=39), floor(39/4)+1 = 10 < 41/4 = 10.25!")
     # Construct explicit n=41, s=2 (|D_self| = 2 < 0.05*41) witness or check Beta's greedy on n=21, s=1!
     # Also test exact 1-round self-contraction on n=20, s=1 (1 == 0.05*20 -> triggers self-round, del=1/20=5%, n_next=19 > 15!):
     T20 = [0, 0] + [1, 2] * 9
@@ -350,9 +289,7 @@ def run_f3c_self_run_interaction():
     r1 = st20["round_trace"][0]
     r2 = st20["round_trace"][1]
     print(f"  EXPLICIT n=20, self_total=1 (0.05*n triggers self-round): T=[0,0]+(1,2)*9 ->")
-    print(
-        f"    Round 1: kind={r1[1]}, n_next={r1[2]}/20 ({r1[2] / 20:.2f} > 0.75!), Round 2: kind={r2[1]}, n_next={r2[2]}/20 ({r2[2] / 20:.2f} <= 0.75) [verified]"
-    )
+    print(f"    Round 1: kind={r1[1]}, n_next={r1[2]}/20 ({r1[2]/20:.2f} > 0.75!), Round 2: kind={r2[1]}, n_next={r2[2]}/20 ({r2[2]/20:.2f} <= 0.75) [verified]")
 
 
 if __name__ == "__main__":

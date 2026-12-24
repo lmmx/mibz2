@@ -66,8 +66,7 @@ def main():
     for family in FAMILIES:
         for held, split, count in (("0", "train", 117), ("1", "held", 116)):
             rows = [
-                row
-                for (_, name), row in sparse.items()
+                row for (_, name), row in sparse.items()
                 if name == family and row["held_out"] == held
             ]
             assert len(rows) == count

@@ -317,15 +317,8 @@ class SwarmTests(unittest.TestCase):
         m = module(a)
         before, data = m.read_ref(m.RUN_PREFIX + tag, "run.json")
         orphan = "20261130T120000Z-abcdef"
-        self.assertTrue(
-            m.write_ref(
-                m.RUN_PREFIX + orphan,
-                "run.json",
-                {**data, "mode": "pulse"},
-                "",
-                "unregistered start",
-            )[0]
-        )
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + orphan, "run.json",
+                                    {**data, "mode": "pulse"}, "", "unregistered start")[0])
         args = ["swarm.py", "run", "charge", tag, "--live", "0", "--spare", "2", *OBS]
         result = tool(a, *args)
         self.assertNotEqual(result.returncode, 0)
@@ -1306,6 +1299,8 @@ class RestStateTests(unittest.TestCase):
         self.assertIn("QUIET", r.stdout + r.stderr)
 
 
+
+
 class FlowRuleTests(unittest.TestCase):
     """The flux admission rule (sensate-flow-regulation) on the pure function and frozen traces."""
 
@@ -1509,12 +1504,9 @@ class RegulationTests(unittest.TestCase):
             f"integration-check:8:{self.head}", f"integration:8:{self.head}", "red"
         )
         with mock.patch.dict(self.pr.OBSERVED_ANCESTRY, {(self.head, self.head): True}):
-            out = self.frontier(
-                claims,
-                signals=[red, unrelated],
-                prs=prs,
-                holds={"reg-pr": (None, {"holder": "producer", "live": False, "base": self.head})},
-            )
+            out = self.frontier(claims, signals=[red, unrelated], prs=prs,
+                                holds={"reg-pr": (None, {"holder": "producer", "live": False,
+                                                        "base": self.head})})
         self.assertEqual(list(out["eligible"]), [f"integration:7:{self.head}"])
         self.assertEqual(
             len(out["eligible"][f"integration:7:{self.head}"]), 2
@@ -1569,16 +1561,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         cls.pr = cls.m._tool("pressure_relief")
 
     def card(self, cid, status="open", premises=("frontier/tools/frontier.py",), **kw):
-        return {
-            "id": cid,
-            "status": status,
-            "premises": list(premises),
-            "needs": ["shell"],
-            "needs_louis": "",
-            "owned_paths": [],
-            "mechanisms": [],
-            **kw,
-        }
+        return {"id": cid, "status": status, "premises": list(premises), "needs": ["shell"],
+                "needs_louis": "", "owned_paths": [], "mechanisms": [], **kw}
 
     def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None, deltas=()):
         from unittest import mock
@@ -1587,59 +1571,34 @@ class RegulatoryDemandTests(unittest.TestCase):
         obs = {
             "OBSERVED_ANCESTRY": {(self.BASE, self.H2003): True, (self.BASE, self.H2202): True},
             "OBSERVED_SHAPES": {(2003, self.H2003): True},
-            "OBSERVED_HEAD_CARDS": {
-                (2003, self.H2003): {"id": "preflight-scope-alignment", "status": "idea"}
-            },
+            "OBSERVED_HEAD_CARDS": {(2003, self.H2003): {"id": "preflight-scope-alignment",
+                                                         "status": "idea"}},
         }
         with mock.patch.multiple(self.pr, **{k: dict(v) for k, v in obs.items()}):
             return self.m.regulation_frontier(
-                self.pr,
-                [],
-                claims=claims,
-                all_holds=holds or {},
-                live=live,
-                prs=list(prs),
-                can={"shell", "repo-write"},
-                max_open=max_open,
-                open_count=open_count,
-                deltas=deltas,
-            )
+                self.pr, [], claims=claims, all_holds=holds or {}, live=live, prs=list(prs),
+                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count,
+                deltas=deltas)
 
     # --- classification: function, not location -------------------------------------------
 
     def test_vocabulary_is_closed_and_names_regulatory_functions(self):
-        for f in (
-            "ownership",
-            "admission",
-            "integration",
-            "reservation-liveness",
-            "contribution-terminality",
-            "preservation",
-            "custody",
-            "recruitment",
-            "pressure-sensing",
-            "recovery",
-        ):
+        for f in ("ownership", "admission", "integration", "reservation-liveness",
+                  "contribution-terminality", "preservation", "custody", "recruitment",
+                  "pressure-sensing", "recovery"):
             self.assertIn(f, self.m.REGULATORY_FUNCTIONS)
 
     def test_declared_function_is_regulatory_wherever_the_mechanism_lives(self):
-        c = self.card(
-            "take-review-parked-consolidation",
-            regulates=["ownership", "integration"],
-            premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"],
-        )
+        c = self.card("take-review-parked-consolidation", regulates=["ownership", "integration"],
+                      premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"])
         cls = self.m.regulatory_class(c)
         self.assertEqual(cls["functions"], ("integration", "ownership"))
         self.assertEqual(cls["source"], "declared")
         self.assertEqual(self.m.regulation_ids([c]), ["take-review-parked-consolidation"])
 
     def test_legacy_location_inference_is_kept_and_labelled(self):
-        c = self.card(
-            "pulse-local-custody-barrier",
-            status="review",
-            pr=1808,
-            premises=["frontier/tools/swarm.py", "frontier/SWARM.md"],
-        )
+        c = self.card("pulse-local-custody-barrier", status="review", pr=1808,
+                      premises=["frontier/tools/swarm.py", "frontier/SWARM.md"])
         cls = self.m.regulatory_class(c)
         self.assertEqual(cls["source"], "inferred")
         self.assertEqual(self.m.regulation_ids([c]), ["pulse-local-custody-barrier"])
@@ -1656,11 +1615,8 @@ class RegulatoryDemandTests(unittest.TestCase):
 
     def test_unadmitted_regulatory_claims_are_demand_but_not_admitted_scope(self):
         claims = [
-            self.card(
-                "finish-review-recurring-moved-head",
-                status="idea",
-                regulates=["contribution-terminality", "reservation-liveness"],
-            ),
+            self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality", "reservation-liveness"]),
             self.card("done-one", status="done", regulates=["ownership"]),
             self.card("dropped-one", status="dropped", regulates=["ownership"]),
         ]
@@ -1681,44 +1637,25 @@ class RegulatoryDemandTests(unittest.TestCase):
 
     def parked(self):
         claims = [
-            self.card(
-                "take-review-parked-consolidation",
-                status="review",
-                pr=2202,
-                regulates=["ownership", "integration"],
-                links=["https://github.com/lmmx/mibz2/pull/2003"],
-            ),
-            self.card("preflight-scope-alignment", status="idea", premises=["docs/RELEASING.md"]),
+            self.card("take-review-parked-consolidation", status="review", pr=2202,
+                      regulates=["ownership", "integration"],
+                      links=["https://github.com/lmmx/mibz2/pull/2003"]),
+            self.card("preflight-scope-alignment", status="idea",
+                      premises=["docs/RELEASING.md"]),
         ]
         prs = [
-            {
-                "number": 2202,
-                "head": {"sha": self.H2202},
-                "body": "Claim: take-review-parked-consolidation\n",
-            },
-            {
-                "number": 2003,
-                "head": {"sha": self.H2003},
-                "body": "Claim: preflight-scope-alignment\n",
-            },
+            {"number": 2202, "head": {"sha": self.H2202},
+             "body": "Claim: take-review-parked-consolidation\n"},
+            {"number": 2003, "head": {"sha": self.H2003},
+             "body": "Claim: preflight-scope-alignment\n"},
         ]
         holds = {
-            "take-review-parked-consolidation": (
-                None,
-                {"holder": "codex", "live": False, "released": True, "base": self.BASE},
-            ),
-            "preflight-scope-alignment": (
-                None,
-                {
-                    "holder": "codex",
-                    "live": True,
-                    "purpose": "consolidation",
-                    "phase": "parked",
-                    "pr": 2003,
-                    "base": self.BASE,
-                    "producer": "codex",
-                },
-            ),
+            "take-review-parked-consolidation": (None, {"holder": "codex", "live": False,
+                                                       "released": True, "base": self.BASE}),
+            "preflight-scope-alignment": (None, {"holder": "codex", "live": True,
+                                                 "purpose": "consolidation", "phase": "parked",
+                                                 "pr": 2003, "base": self.BASE,
+                                                 "producer": "codex"}),
         }
         return claims, prs, holds
 
@@ -1729,16 +1666,13 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertIn(f"integration:2202:{self.H2202}", out["eligible"])
         # done_when names #2003's disposition: operational verification follows the link.
         self.assertIn(f"integration:2003:{self.H2003}", out["eligible"])
-        self.assertIn(
-            "take-review preflight-scope-alignment --pr 2003",
-            out["actions"][f"integration:2003:{self.H2003}"].reason,
-        )
+        self.assertIn("take-review preflight-scope-alignment --pr 2003",
+                      out["actions"][f"integration:2003:{self.H2003}"].reason)
 
     def test_parked_dependency_with_an_active_integration_holder_stays_visible_and_held(self):
         claims, prs, holds = self.parked()
-        holds["preflight-scope-alignment"][1].update(
-            phase="integration", expires="2999-01-01T00:00:00+00:00"
-        )
+        holds["preflight-scope-alignment"][1].update(phase="integration",
+                                                     expires="2999-01-01T00:00:00+00:00")
         out = self.frontier(claims, prs=prs, holds=holds)
         self.assertNotIn(f"integration:2003:{self.H2003}", out["eligible"])
         why = dict(out["blocked"]).get("regulation:take-review-parked-consolidation", "")
@@ -1746,12 +1680,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         del why
 
     def test_a_linked_registration_pr_without_a_claim_names_its_actual_route(self):
-        c = self.card(
-            "stranded-lease-recovery",
-            status="idea",
-            regulates=["recovery"],
-            links=["https://github.com/lmmx/mibz2/pull/1816"],
-        )
+        c = self.card("stranded-lease-recovery", status="idea", regulates=["recovery"],
+                      links=["https://github.com/lmmx/mibz2/pull/1816"])
         prs = [{"number": 1816, "head": {"sha": self.H2202}, "body": "Claim: none\n"}]
         out = self.frontier([c], prs=prs, max_open=12, open_count=12)
         reasons = " ".join(w for _r, w in out["blocked"])
@@ -1759,12 +1689,9 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertNotIn("not on master", reasons)
 
     def test_moved_head_recurring_completion_waits_on_admission_with_exact_obstruction(self):
-        c = self.card(
-            "finish-review-recurring-moved-head",
-            status="idea",
-            regulates=["contribution-terminality", "reservation-liveness"],
-            links=["https://github.com/lmmx/mibz2/pull/2164"],
-        )
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality", "reservation-liveness"],
+                      links=["https://github.com/lmmx/mibz2/pull/2164"])
         at_cap = self.frontier([c], max_open=12, open_count=12)
         self.assertEqual(at_cap["eligible"], {})
         self.assertEqual(at_cap["demand"], ["finish-review-recurring-moved-head"])
@@ -1773,52 +1700,36 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertIn("12/12", reasons)
         below = self.frontier([c], max_open=12, open_count=11)
         self.assertIn("admit:finish-review-recurring-moved-head", below["eligible"])
-        self.assertIn(
-            "claim finish-review-recurring-moved-head --consolidate",
-            below["actions"]["admit:finish-review-recurring-moved-head"].reason,
-        )
+        self.assertIn("claim finish-review-recurring-moved-head --consolidate",
+                      below["actions"]["admit:finish-review-recurring-moved-head"].reason)
         unknown = self.frontier([c])
         self.assertEqual(unknown["eligible"], {})
         self.assertIn("unknown", " ".join(w for _r, w in unknown["blocked"]))
 
     def test_stranded_reservation_recovery_is_demand_and_a_live_consolidation_holds_it(self):
-        c = self.card(
-            "stranded-lease-recovery",
-            status="idea",
-            regulates=["reservation-liveness", "recovery", "preservation"],
-            premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"],
-        )
-        held = self.frontier(
-            [c],
-            max_open=12,
-            open_count=11,
-            holds={"stranded-lease-recovery": (None, {"holder": "x", "purpose": "consolidation"})},
-        )
+        c = self.card("stranded-lease-recovery", status="idea",
+                      regulates=["reservation-liveness", "recovery", "preservation"],
+                      premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"])
+        held = self.frontier([c], max_open=12, open_count=11,
+                             holds={"stranded-lease-recovery": (None, {"holder": "x",
+                                                                       "purpose": "consolidation"})})
         self.assertEqual(held["eligible"], {})
         self.assertIn("held", " ".join(w for _r, w in held["blocked"]))
         self.assertEqual(held["demand"], ["stranded-lease-recovery"])
 
     def test_interrupted_work_held_by_a_vanished_checkout_is_not_revoked_or_duplicated(self):
-        c = self.card(
-            "take-review-parked-consolidation",
-            regulates=["ownership", "integration"],
-            owned_paths=["frontier/tools/frontier.py"],
-        )
-        out = self.frontier(
-            [c],
-            holds={"take-review-parked-consolidation": (None, {"holder": "codex", "live": True})},
-        )
+        c = self.card("take-review-parked-consolidation", regulates=["ownership", "integration"],
+                      owned_paths=["frontier/tools/frontier.py"])
+        out = self.frontier([c], holds={"take-review-parked-consolidation":
+                                        (None, {"holder": "codex", "live": True})})
         self.assertEqual(out["eligible"], {})
         self.assertEqual(out["demand"], ["take-review-parked-consolidation"])
         self.assertIn("held by codex", " ".join(w for _r, w in out["blocked"]))
 
     def test_late_custody_evidence_after_a_stopped_run_is_regulatory_demand(self):
-        c = self.card(
-            "pulse-durable-terminal-receipts",
-            status="idea",
-            regulates=["custody", "preservation"],
-            premises=["frontier/SWARM.md", "frontier/tools/swarm.py"],
-        )
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"])
         out = self.frontier([c], max_open=12, open_count=12)
         self.assertEqual(out["demand"], ["pulse-durable-terminal-receipts"])
         self.assertEqual(out["eligible"], {})
@@ -1826,18 +1737,12 @@ class RegulatoryDemandTests(unittest.TestCase):
     # --- retention: an unchanged retained idea is obstructed, never silently re-admitted --------
 
     def retained(self, **kw):
-        c = self.card(
-            "pulse-durable-terminal-receipts",
-            status="idea",
-            regulates=["custody", "preservation"],
-            premises=["frontier/SWARM.md", "frontier/tools/swarm.py"],
-            **kw,
-        )
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"], **kw)
         name = "2026-12-06-pulse-durable-terminal-receipts.md"
-        body = (
-            f"claim: {c['id']}\nby: claude-code\noutcome: done\n\n"
-            f"**Retain obligations:** {self.m.fingerprint(c, [c])} | durable terminal event\n"
-        )
+        body = (f"claim: {c['id']}\nby: claude-code\noutcome: done\n\n"
+                f"**Retain obligations:** {self.m.fingerprint(c, [c])} | durable terminal event\n")
         return c, self.m.parse_delta(name, body)
 
     def test_retained_idea_at_its_fingerprint_is_obstructed_naming_the_delta(self):
@@ -1863,31 +1768,20 @@ class RegulatoryDemandTests(unittest.TestCase):
             changed = dict(c, **{key: "a materially new lever exists"})
             out = self.frontier([changed], max_open=12, open_count=0, deltas=[d])
             self.assertIn(f"admit:{c['id']}", out["eligible"], key)
-        succ = self.card(
-            "successor",
-            status="idea",
-            regulates=["custody"],
-            links=[f"frontier/claims/{c['id']}.toml"],
-        )
+        succ = self.card("successor", status="idea", regulates=["custody"],
+                         links=[f"frontier/claims/{c['id']}.toml"])
         out = self.frontier([c, succ], max_open=12, open_count=0, deltas=[d])
         self.assertIn(f"admit:{c['id']}", out["eligible"])
-        later = self.m.parse_delta(
-            "2026-12-07-pulse-durable-terminal-receipts-defer.md",
-            f"claim: {c['id']}\nby: x\noutcome: done\n",
-        )
+        later = self.m.parse_delta("2026-12-07-pulse-durable-terminal-receipts-defer.md",
+                                   f"claim: {c['id']}\nby: x\noutcome: done\n")
         out = self.frontier([c], max_open=12, open_count=0, deltas=[later, d])
         self.assertIn(f"admit:{c['id']}", out["eligible"])  # a later decision supersedes it
 
     def test_retention_never_suppresses_integration_or_verification_roots(self):
         c, d = self.retained(links=["https://github.com/lmmx/mibz2/pull/2202"])
-        prs = [
-            {"number": 2202, "head": {"sha": self.H2202}, "body": "Claim: other\n"},
-            {
-                "number": 2003,
-                "head": {"sha": self.H2003},
-                "body": "Claim: pulse-durable-terminal-receipts\n",
-            },
-        ]
+        prs = [{"number": 2202, "head": {"sha": self.H2202}, "body": "Claim: other\n"},
+               {"number": 2003, "head": {"sha": self.H2003},
+                "body": "Claim: pulse-durable-terminal-receipts\n"}]
         out = self.frontier([c], prs=prs, max_open=12, open_count=0, deltas=[d])
         self.assertIn(f"integration:2202:{self.H2202}", out["actions"])
         self.assertIn(f"integration:2003:{self.H2003}", out["actions"])
@@ -1899,13 +1793,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(out["eligible"], {})
         self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
         c, d = self.retained()
-        out = self.frontier(
-            [c],
-            max_open=12,
-            open_count=0,
-            deltas=[d],
-            holds={c["id"]: (None, {"holder": "x", "live": True})},
-        )
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d],
+                            holds={c["id"]: (None, {"holder": "x", "live": True})})
         reasons = " ".join(w for _r, w in out["blocked"])
         self.assertIn("held by x", reasons)
         self.assertNotIn("retained pending", reasons)
@@ -1918,11 +1807,8 @@ class RegulatoryDemandTests(unittest.TestCase):
     # --- reporting: empty eligibility is not health -------------------------------------------
 
     def test_report_separates_demand_eligibility_and_supply(self):
-        c = self.card(
-            "finish-review-recurring-moved-head",
-            status="idea",
-            regulates=["contribution-terminality"],
-        )
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality"])
         out = self.frontier([c], max_open=12, open_count=12)
         lines = "\n".join(self.m.regulation_report(out, 0))
         self.assertIn("Regulatory demand: 1", lines)
@@ -1940,9 +1826,8 @@ class RegulatoryDemandTests(unittest.TestCase):
             self.card("rust", regulates=["ownership"], needs=["rust"]),
             self.card("held", regulates=["ownership"]),
         ]
-        out = self.frontier(
-            claims, holds={"held": (None, {"holder": "x"})}, max_open=12, open_count=0
-        )
+        out = self.frontier(claims, holds={"held": (None, {"holder": "x"})},
+                            max_open=12, open_count=0)
         self.assertEqual(out["eligible"], {})
         self.assertEqual(sorted(out["demand"]), ["held", "owner", "rust"])
         self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
@@ -1954,16 +1839,12 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 0, 10)[0], 0)
         self.assertEqual(b({"consolidate:x": ["r"]}, 0, 40, 0, 10)[0], 0)
         self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 1, 10)[0], 1)
-        self.assertEqual(
-            b({"admit:x": ["r"], f"integration:2202:{self.H2202}": ["r"]}, 0, 40, 0, 10)[0], 1
-        )
+        self.assertEqual(b({"admit:x": ["r"], f"integration:2202:{self.H2202}": ["r"]},
+                           0, 40, 0, 10)[0], 1)
 
     def test_zero_max_open_reports_exact_cap_instead_of_unknown(self):
-        c = self.card(
-            "finish-review-recurring-moved-head",
-            status="idea",
-            regulates=["contribution-terminality"],
-        )
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality"])
         out = self.frontier([c], max_open=0, open_count=0)
         lines = "\n".join(self.m.regulation_report(out, 0))
         self.assertIn("open claims 0/0", lines)
@@ -1993,11 +1874,7 @@ class RegulatoryDemandTests(unittest.TestCase):
         # A claim: or take-review action still counts once on top of the shared slots.
         bound = self.m.regulatory_bound(
             dict(out["eligible"], **{"claim:x": ["r"], f"integration:7:{'a' * 40}": ["r"]}),
-            0,
-            40,
-            10,
-            free_slots=free,
-        )
+            0, 40, 10, free_slots=free)
         self.assertEqual(bound[0], 4)
 
     def test_at_the_cap_every_admit_stays_blocked(self):
@@ -2015,13 +1892,11 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(b(eligible, 0, 20, 10, free_slots=0), b(eligible, 0, 20, 10))
         out = self.admits(2, open_count=10)
         free = self.m.admit_slots(out["eligible"], out["admission"])[1]
-        self.assertEqual(
-            b(out["eligible"], 0, 40, 10, free_slots=free)[0], b(out["eligible"], 0, 40, 10)[0]
-        )
+        self.assertEqual(b(out["eligible"], 0, 40, 10, free_slots=free)[0],
+                         b(out["eligible"], 0, 40, 10)[0])
         self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
-        self.assertEqual(
-            self.m.admit_slots(out["eligible"], (None, 15)), (sorted(out["eligible"]), None)
-        )
+        self.assertEqual(self.m.admit_slots(out["eligible"], (None, 15)),
+                         (sorted(out["eligible"]), None))
 
     def test_a_retained_idea_takes_no_slot(self):
         c, d = self.retained()
@@ -2031,9 +1906,7 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertIn("2 admit actions share 1 free", "\n".join(self.m.regulation_report(out, 0)))
 
 
-PULSE = (
-    SETTINGS
-    + """\
+PULSE = SETTINGS + """\
 pulse_enabled = 1
 pulse_generations = 3
 pulse_wave_size = 2
@@ -2042,7 +1915,6 @@ pulse_minutes = 480
 pulse_reserve_minutes = 30
 pulse_check_minutes = 5
 """
-)
 QUEUE_HEAD = "# repo: lmmx/mibz2\n# channel: 145\n"
 
 
@@ -2074,29 +1946,13 @@ class PulseTests(unittest.TestCase):
         seed = self.sb.seed
         index = self.tmp / f"ev-index-{secrets_token()}"
         env = {**os.environ, **GIT_ENV, "GIT_INDEX_FILE": str(index)}
-        placeholder = (
-            subprocess.run(
-                ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
-                input=b"evidence\n",
-                capture_output=True,
-                check=True,
-                env=env,
-            )
-            .stdout.decode()
-            .strip()
-        )
+        placeholder = subprocess.run(
+            ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
+            input=b"evidence\n", capture_output=True, check=True, env=env,
+        ).stdout.decode().strip()
         subprocess.run(
-            [
-                "git",
-                "-C",
-                str(seed),
-                "update-index",
-                "--add",
-                "--cacheinfo",
-                f"100644,{placeholder},README.md",
-            ],
-            check=True,
-            env=env,
+            ["git", "-C", str(seed), "update-index", "--add", "--cacheinfo",
+             f"100644,{placeholder},README.md"], check=True, env=env,
         )
         for rel, pin in bundles.items():
             buf = io.BytesIO()
@@ -2105,35 +1961,16 @@ class PulseTests(unittest.TestCase):
                 ti = tarfile.TarInfo(name="run/commit.txt")
                 ti.size = len(data)
                 tf.addfile(ti, io.BytesIO(data))
-            blob = (
-                subprocess.run(
-                    ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
-                    input=buf.getvalue(),
-                    capture_output=True,
-                    check=True,
-                    env=env,
-                )
-                .stdout.decode()
-                .strip()
-            )
+            blob = subprocess.run(
+                ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
+                input=buf.getvalue(), capture_output=True, check=True, env=env,
+            ).stdout.decode().strip()
             subprocess.run(
-                [
-                    "git",
-                    "-C",
-                    str(seed),
-                    "update-index",
-                    "--add",
-                    "--cacheinfo",
-                    f"100644,{blob},{rel}",
-                ],
-                check=True,
-                env=env,
+                ["git", "-C", str(seed), "update-index", "--add", "--cacheinfo",
+                 f"100644,{blob},{rel}"], check=True, env=env,
             )
         tree = subprocess.run(
-            ["git", "-C", str(seed), "write-tree"],
-            capture_output=True,
-            text=True,
-            check=True,
+            ["git", "-C", str(seed), "write-tree"], capture_output=True, text=True, check=True,
             env=env,
         ).stdout.strip()
         sha = _git(seed, "commit-tree", tree, "-m", "evidence")
@@ -2156,35 +1993,17 @@ class PulseTests(unittest.TestCase):
 
     def open(self, tag, gen, unarchived=0, unhanded=0, uncertain=0, spare=5, repo=None):
         args = ["run", "open", tag, "--generation", str(gen), "--headroom", "5", "--arrivals", "0"]
-        for k, v in (
-            ("unarchived", unarchived),
-            ("unhanded", unhanded),
-            ("uncertain", uncertain),
-            ("spare", spare),
-        ):
+        for k, v in (("unarchived", unarchived), ("unhanded", unhanded),
+                     ("uncertain", uncertain), ("spare", spare)):
             if v is not None:
                 args += [f"--{k}", str(v)]
         return tool(repo or self.a, "swarm.py", *args)
 
     def charge(self, tag, repo=None):
         _, data = self.record(tag)
-        return tool(
-            repo or self.a,
-            "swarm.py",
-            "run",
-            "charge",
-            tag,
-            "--generation",
-            str(data["generation"]),
-            "--attempt",
-            str(data["attempts"] + 1),
-            "--spare",
-            "5",
-            "--headroom",
-            "5",
-            "--arrivals",
-            "0",
-        )
+        return tool(repo or self.a, "swarm.py", "run", "charge", tag,
+                    "--generation", str(data["generation"]), "--attempt", str(data["attempts"] + 1),
+                    "--spare", "5", "--headroom", "5", "--arrivals", "0")
 
     def record(self, tag):
         return module(self.a).read_ref(f"refs/heads/swarm/run/{tag}", "run.json")
@@ -2193,9 +2012,7 @@ class PulseTests(unittest.TestCase):
         m = module(self.a)
         sha, data = self.record(tag)
         data.update(changes)
-        self.assertTrue(
-            m.write_ref(f"refs/heads/swarm/run/{tag}", "run.json", data, sha, "edit")[0]
-        )
+        self.assertTrue(m.write_ref(f"refs/heads/swarm/run/{tag}", "run.json", data, sha, "edit")[0])
 
     def seed_sha(self):
         return _git(self.sb.seed, "rev-parse", "HEAD")
@@ -2210,60 +2027,19 @@ class PulseTests(unittest.TestCase):
 
         tag = run("start", "--mode", "pulse", "--custody", "terminal").split()[1]
         shared = ["--headroom", "2", "--spare", "2", "--arrivals", "0"]
-        run(
-            "open",
-            tag,
-            "--generation",
-            "1",
-            "--unarchived",
-            "0",
-            "--outstanding",
-            "0",
-            "--uncertain",
-            "0",
-            "--unhanded",
-            "0",
-            *shared,
-        )
+        run("open", tag, "--generation", "1", "--unarchived", "0", "--outstanding", "0",
+            "--uncertain", "0", "--unhanded", "0", *shared)
         workers = [self.sb.clone("worker-one"), self.sb.clone("worker-two")]
         for n, worker in enumerate(workers, 1):
-            run(
-                "charge",
-                tag,
-                "--generation",
-                "1",
-                "--attempt",
-                str(n),
-                "--peer",
-                f"private-peer-{n}",
-                "--repo",
-                str(worker),
-                *shared,
-            )
-        run(
-            "note",
-            tag,
-            "--state",
-            "draining",
-            "--started",
-            "2",
-            "--unarchived",
-            "2",
-            "--archived",
-            "0",
-            "--blocked",
-            "2",
-            "--reason",
-            "native inventory unavailable",
-        )
+            run("charge", tag, "--generation", "1", "--attempt", str(n),
+                "--peer", f"private-peer-{n}", "--repo", str(worker), *shared)
+        run("note", tag, "--state", "draining", "--started", "2", "--unarchived", "2",
+            "--archived", "0", "--blocked", "2", "--reason", "native inventory unavailable")
         return tag, workers
 
     def authorize_closure(self, tag, head):
-        self.sb.commit(
-            "frontier/claims/pulse-reconnect-drain-recovery.toml",
-            f'expired_pulse_closure = "{tag}@{head}"\n',
-            "authorise one expired pulse closure",
-        )
+        self.sb.commit("frontier/claims/pulse-reconnect-drain-recovery.toml",
+                       f'expired_pulse_closure = "{tag}@{head}"\n', "authorise one expired pulse closure")
 
     def test_reconnect_deadline_closure_and_custody_after_registry_pruning(self):
         tag, workers = self.draining_terminal_run()
@@ -2306,25 +2082,14 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(m.read_ref(m.FLUX_POINTER, "flux.json"), ptr)
         self.assertEqual(m.read_ref(hold, "ownership.json"), old_hold)
         self.assertEqual(dirty.read_text(), "work in progress")
-        self.assertEqual(
-            bindings, [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers]
-        )
+        self.assertEqual(bindings, [(p / ".git/pulse-terminal-binding").read_bytes() for p in workers])
         self.assertNotEqual(self.open(tag, 2).returncode, 0)
         self.assertNotEqual(self.charge(tag).returncode, 0)
         # Even after the stopped pointer can be replaced, unknown or shared custody admits nobody.
         independent = self.sb.clone("native-flux")
-
         def flux(repo, *args):
             return tool(repo, "swarm.py", "run", "start", "--mode", "flux", *args)
-
-        attestation = [
-            "--independent-run",
-            f"{tag}@{stopped}",
-            "--headroom",
-            "1",
-            "--arrivals",
-            "0",
-        ]
+        attestation = ["--independent-run", f"{tag}@{stopped}", "--headroom", "1", "--arrivals", "0"]
         self.assertNotEqual(flux(independent).returncode, 0)
         self.assertNotEqual(flux(independent, "--independent-run", f"{tag}@{head}").returncode, 0)
         self.assertNotEqual(flux(independent, *attestation[:2]).returncode, 0)
@@ -2348,19 +2113,10 @@ class PulseTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "head"):
             m.pulse_recover(tag, "0" * 40)
         real = m.write_ref
-
         def race(ref, name, record, parent, message):
-            self.assertTrue(
-                real(
-                    ref,
-                    name,
-                    {**before, "reason": "fresh checkpoint"},
-                    parent,
-                    "concurrent checkpoint",
-                )[0]
-            )
+            self.assertTrue(real(ref, name, {**before, "reason": "fresh checkpoint"},
+                                 parent, "concurrent checkpoint")[0])
             return real(ref, name, record, parent, message)
-
         m.write_ref = race
         with self.assertRaises((RuntimeError, SystemExit)):
             m.pulse_recover(tag, head)
@@ -2375,27 +2131,12 @@ class PulseTests(unittest.TestCase):
             m.pulse_recover(tag, revision)
         self.assertEqual(self.record(tag)[0], revision)
         m.write_ref = real
-        for changes in (
-            {"custody_deadline": before["deadline"]},
-            {"started": True},
-            {"attempts": 1},
-            {"custodian": "invalid"},
-            {
-                "terminal_peers": [
-                    {**before["terminal_peers"][0], "evidence": self.seed_sha()},
-                    before["terminal_peers"][1],
-                ]
-            },
-        ):
-            self.assertTrue(
-                real(
-                    m.RUN_PREFIX + tag,
-                    "run.json",
-                    {**before, **changes},
-                    revision,
-                    "malformed checkpoint",
-                )[0]
-            )
+        for changes in ({"custody_deadline": before["deadline"]}, {"started": True},
+                        {"attempts": 1}, {"custodian": "invalid"},
+                        {"terminal_peers": [{**before["terminal_peers"][0], "evidence": self.seed_sha()},
+                                            before["terminal_peers"][1]]}):
+            self.assertTrue(real(m.RUN_PREFIX + tag, "run.json", {**before, **changes},
+                                 revision, "malformed checkpoint")[0])
             with self.assertRaises((RuntimeError, ValueError)):
                 m.pulse_recover(tag)
             # Each corruption is independent, directly atop the same good hermetic checkpoint.
@@ -2410,10 +2151,7 @@ class PulseTests(unittest.TestCase):
         bound = m.pulse_recover(tag, attempt=1, handle="private-peer-1", repo=workers[0])
         self.assertEqual(bound["verified_clone_attempt"], 1)
         self.assertEqual(bound["outstanding"], 2)
-        for wrong_handle, wrong_clone in (
-            ("private-peer-2", workers[0]),
-            ("private-peer-1", workers[1]),
-        ):
+        for wrong_handle, wrong_clone in (("private-peer-2", workers[0]), ("private-peer-1", workers[1])):
             with self.assertRaises(RuntimeError):
                 m.pulse_recover(tag, attempt=1, handle=wrong_handle, repo=wrong_clone)
         for n, worker in enumerate(workers, 1):
@@ -2422,9 +2160,7 @@ class PulseTests(unittest.TestCase):
             m.pulse_retire(tag, n, f"private-peer-{n}", str(worker), self.seed_sha(), True)
             self.assertEqual(m.pulse_recover(tag)["outstanding"], 2 - n)
         (self.a / ".git/pulse-terminal-key").unlink()
-        self.assertEqual(
-            m.pulse_recover(tag)["local_binding"], "original checkout without matching key"
-        )
+        self.assertEqual(m.pulse_recover(tag)["local_binding"], "original checkout without matching key")
         m.run_note(tag, {}, "stopped", "complete custody")
         self.assertEqual(self.record(tag)[1]["state"], "stopped")
 
@@ -2434,12 +2170,10 @@ class PulseTests(unittest.TestCase):
         live = self.start()
         m = module(self.sb.clone("crashed-launcher"))
         real = m.write_ref
-
         def crash(ref, *args):
             if ref == m.FLUX_POINTER:
                 raise RuntimeError("simulated crash")
             return real(ref, *args)
-
         m.write_ref = crash
         with self.assertRaisesRegex(RuntimeError, "simulated crash"):
             m.run_start("pulse", None, "terminal")
@@ -2468,21 +2202,8 @@ class PulseTests(unittest.TestCase):
         recovery.pulse_recover(tag, head)
         closed = self.record(tag)[0]
         attest = ["--independent-run", f"{tag}@{closed}", "--headroom", "2", "--arrivals", "0"]
-        open_gen = [
-            "run",
-            "open",
-            other,
-            "--generation",
-            "1",
-            "--unarchived",
-            "0",
-            "--unhanded",
-            "0",
-            "--uncertain",
-            "0",
-            "--spare",
-            "1",
-        ]
+        open_gen = ["run", "open", other, "--generation", "1", "--unarchived", "0",
+                    "--unhanded", "0", "--uncertain", "0", "--spare", "1"]
         self.assertNotEqual(tool(independent, "swarm.py", *open_gen).returncode, 0)
         self.assertEqual(tool(independent, "swarm.py", *open_gen, *attest).returncode, 0)
         charge = ["run", "charge", other, "--generation", "1", "--attempt", "1", "--spare", "1"]
@@ -2493,10 +2214,8 @@ class PulseTests(unittest.TestCase):
 
     def test_terminal_custody_requires_preservation_and_recovered_capacity(self):
         repo = self.sb.clone("independent")
-
         def run(*args):
             return tool(self.a, "swarm.py", "run", *args)
-
         started = run("start", "--mode", "pulse", "--custody", "terminal")
         self.assertEqual(started.returncode, 0, started.stderr)
         tag = started.stdout.split()[1]
@@ -2510,36 +2229,14 @@ class PulseTests(unittest.TestCase):
         admitted = run(*charge, "--peer", "one", "--repo", str(repo))
         self.assertEqual(admitted.returncode, 0, admitted.stderr)
         self.assertEqual(run("seal", tag, "--reason", "bounded wave").returncode, 0)
-        note = [
-            "note",
-            tag,
-            "--started",
-            "1",
-            "--archived",
-            "0",
-            "--unarchived",
-            "1",
-            "--busy-headroom",
-            "1",
-            "--generation",
-            "1",
-        ]
+        note = ["note", tag, "--started", "1", "--archived", "0", "--unarchived", "1",
+                "--busy-headroom", "1", "--generation", "1"]
         self.assertEqual(run(*note).returncode, 0)
         self.assertNotEqual(run("note", tag, "--archived", "1").returncode, 0)
         second = ["open", tag, "--generation", "2", "--unarchived", "1", *local]
         self.assertNotEqual(run(*second, *shared).returncode, 0)
-        evidence = [
-            "retire",
-            tag,
-            "--attempt",
-            "1",
-            "--peer",
-            "one",
-            "--repo",
-            str(repo),
-            "--evidence",
-            self.seed_sha(),
-        ]
+        evidence = ["retire", tag, "--attempt", "1", "--peer", "one", "--repo", str(repo),
+                    "--evidence", self.seed_sha()]
         self.assertNotEqual(run(*evidence).returncode, 0)
         dirty = repo / "unpublished"
         dirty.write_text("preserve this")
@@ -2555,9 +2252,7 @@ class PulseTests(unittest.TestCase):
         done = run(*evidence, "--verified-terminal")
         self.assertEqual(done.returncode, 0, done.stderr)
         self.assertNotEqual(run(*evidence, "--verified-terminal").returncode, 0)
-        self.assertNotEqual(
-            run(*second, "--headroom", "1", "--spare", "2", "--arrivals", "0").returncode, 0
-        )
+        self.assertNotEqual(run(*second, "--headroom", "1", "--spare", "2", "--arrivals", "0").returncode, 0)
         self.assertNotEqual(run(*second[:-1], "1", *shared).returncode, 0)
         opened = run(*second, *shared)
         self.assertEqual(opened.returncode, 0, opened.stderr)
@@ -2576,46 +2271,15 @@ class PulseTests(unittest.TestCase):
         worker = self.sb.clone("worker")
         shared = ["--headroom", "2", "--arrivals", "0", "--spare", "2"]
         for launcher, expected in ((self.a, True), (other, False)):
-            result = tool(
-                launcher, "swarm.py", "run", "start", "--mode", "pulse", "--custody", "terminal"
-            )
+            result = tool(launcher, "swarm.py", "run", "start", "--mode", "pulse", "--custody", "terminal")
             self.assertEqual(result.returncode, 0, result.stderr)
             tag = result.stdout.split()[1]
-            result = tool(
-                launcher,
-                "swarm.py",
-                "run",
-                "open",
-                tag,
-                "--generation",
-                "1",
-                "--unarchived",
-                "0",
-                "--outstanding",
-                "0",
-                "--unhanded",
-                "0",
-                "--uncertain",
-                "0",
-                *shared,
-            )
+            result = tool(launcher, "swarm.py", "run", "open", tag, "--generation", "1",
+                          "--unarchived", "0", "--outstanding", "0", "--unhanded", "0",
+                          "--uncertain", "0", *shared)
             self.assertEqual(result.returncode, 0, result.stderr)
-            result = tool(
-                launcher,
-                "swarm.py",
-                "run",
-                "charge",
-                tag,
-                "--generation",
-                "1",
-                "--attempt",
-                "1",
-                "--peer",
-                "private-worker-handle",
-                "--repo",
-                str(worker),
-                *shared,
-            )
+            result = tool(launcher, "swarm.py", "run", "charge", tag, "--generation", "1",
+                          "--attempt", "1", "--peer", "private-worker-handle", "--repo", str(worker), *shared)
             self.assertEqual(result.returncode == 0, expected, result.stderr)
             data = self.record(tag)[1]
             self.assertNotIn("private-worker-handle", str(data))
@@ -2624,6 +2288,7 @@ class PulseTests(unittest.TestCase):
         frontier.git = lambda *args, **kwargs: (1, "unavailable")
         with self.assertRaisesRegex(SystemExit, "cannot enumerate fetched holds"):
             frontier.holds(fetch=False, strict=True)
+
 
     def test_terminal_retirement_refuses_unattributed_live_legacy_ownership(self):
         m = module(self.a)
@@ -2643,17 +2308,13 @@ class PulseTests(unittest.TestCase):
         tag = self.start()
         _, d = self.record(tag)
         t0 = module(self.a)._parse_time(d["started_at"])
-        self.assertEqual(
-            module(self.a)._parse_time(d["custody_deadline"]) - t0, dt.timedelta(hours=8)
-        )
+        self.assertEqual(module(self.a)._parse_time(d["custody_deadline"]) - t0, dt.timedelta(hours=8))
         self.assertEqual(module(self.a)._parse_time(d["deadline"]) - t0, dt.timedelta(minutes=450))
         self.assertEqual((d["generation"], d["phase"], d["attempts"]), (0, "barrier", 0))
         # Pulse and asynchronous flux share the one-at-a-time pointer, both ways.
         r = tool(self.a, "swarm.py", "run", "start", "--mode", "flux")
         self.assertIn("one at a time", r.stdout + r.stderr)
-        self.assertNotEqual(
-            tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
-        )
+        self.assertNotEqual(tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0)
         tool(self.a, "swarm.py", "run", "note", tag, "--state", "stopped", "--reason", "test")
         ftag = tool(self.a, "swarm.py", "run", "start", "--mode", "flux").stdout.split()[1]
         r = tool(self.a, "swarm.py", "run", "start", "--mode", "pulse")
@@ -2686,19 +2347,7 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(self.charge(first).returncode, 0)
         self.assertEqual(self.record(first)[1]["attempts"], 2)
         self.assertEqual(self.record(second)[1]["attempts"], 1)
-        report = tool(
-            b,
-            "swarm.py",
-            "run",
-            "barrier",
-            second,
-            "--spare",
-            "1",
-            "--headroom",
-            "1",
-            "--arrivals",
-            "0",
-        )
+        report = tool(b, "swarm.py", "run", "barrier", second, "--spare", "1", "--headroom", "1", "--arrivals", "0")
         self.assertEqual(report.returncode, 0, report.stdout + report.stderr)
         self.assertIn("concurrent pulse", report.stdout)
         self.assertNotIn("prior custody unfinished", report.stdout)
@@ -2749,7 +2398,9 @@ class PulseTests(unittest.TestCase):
             m.run_start("pulse", None)
         m.write_ref = real
         self.assertEqual(self.record(first)[1]["state"], "active")
-        self.assertEqual([d["state"] for tag, _, d in m.runs() if tag != first], ["stopped"])
+        self.assertEqual(
+            [d["state"] for tag, _, d in m.runs() if tag != first], ["stopped"]
+        )
         self.assertEqual(self.open(first, 1, spare=1).returncode, 0)
         self.assertEqual(self.charge(first).returncode, 0)
 
@@ -2774,9 +2425,9 @@ class PulseTests(unittest.TestCase):
         m = module(self.a)
         _, data = self.record(first)
         orphan = "20261130T120000Z-abcdef"
-        self.assertTrue(
-            m.write_ref(m.RUN_PREFIX + orphan, "run.json", data, "", "unregistered run")[0]
-        )
+        self.assertTrue(m.write_ref(
+            m.RUN_PREFIX + orphan, "run.json", data, "", "unregistered run"
+        )[0])
         self.assertNotEqual(
             tool(self.a, "swarm.py", "run", "start", "--mode", "pulse").returncode, 0
         )
@@ -2810,35 +2461,20 @@ class PulseTests(unittest.TestCase):
         config = PULSE.replace("pulse_generations = 3", "pulse_generations = 12")
         config = config.replace("pulse_max_launches = 5", "pulse_max_launches = 45")
         self.sb.commit("frontier/swarm.toml", config)
-        self.sb.commit(
-            "frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 80")
-        )
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 80"))
         tag = self.start()
         generations = [{"n": n, "planned": 8, "charged": 8, "sealed": "spent"} for n in range(1, 5)]
         self.edit(tag, generation=4, attempts=32, started=32, archived=32, generations=generations)
-        args = [
-            "--generation",
-            "5",
-            "--unarchived",
-            "0",
-            "--unhanded",
-            "0",
-            "--uncertain",
-            "0",
-            "--spare",
-            "4",
-        ]
+        args = ["--generation", "5", "--unarchived", "0", "--unhanded", "0",
+                "--uncertain", "0", "--spare", "4"]
         for state in ("launching", "active", "draining"):
             self.edit(batch, state=state, started=40, archived=5, unarchived=35)
             result = tool(self.a, "swarm.py", "run", "barrier", tag)
             self.assertNotEqual(result.returncode, 0)
             self.assertIn("shared admission unknown", result.stdout)
             self.assertIn("independent reswarm", result.stdout)
-            for capacity in (
-                [],
-                ["--headroom", "0", "--arrivals", "0"],
-                ["--headroom", "3", "--arrivals", "4"],
-            ):
+            for capacity in ([], ["--headroom", "0", "--arrivals", "0"],
+                             ["--headroom", "3", "--arrivals", "4"]):
                 result = tool(self.a, "swarm.py", "run", "open", tag, *args, *capacity)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertEqual(self.record(tag)[1]["generation"], 4)
@@ -2855,9 +2491,7 @@ class PulseTests(unittest.TestCase):
         self.assertEqual(self.record(tag)[1]["generations"][-1]["planned"], 1)
 
     def test_shared_reservations_and_transfers_bound_overlap(self):
-        self.sb.commit(
-            "frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 1")
-        )
+        self.sb.commit("frontier/config.toml", CONFIG.replace("max_live_holds = 3", "max_live_holds = 1"))
         other = self.sb.clone("holder")
         hold = tool(other, "frontier.py", "claim", "c1", "--by", "tester")
         self.assertEqual(hold.returncode, 0, hold.stderr)
@@ -2880,11 +2514,8 @@ class PulseTests(unittest.TestCase):
         other = self.sb.clone("observer")
         args = ["swarm.py", "run", "charge", tag, "--generation", "1", "--attempt", "1"]
         before = self.record(tag)[0]
-        for cmd in (
-            args,
-            ["swarm.py", "run", "seal", tag],
-            ["swarm.py", "run", "note", tag, "--state", "stopped"],
-        ):
+        for cmd in (args, ["swarm.py", "run", "seal", tag],
+                    ["swarm.py", "run", "note", tag, "--state", "stopped"]):
             self.assertNotEqual(tool(other, *cmd).returncode, 0)
         self.assertEqual(self.record(tag)[0], before)
         self.assertEqual(tool(self.a, *args).returncode, 0)
@@ -2911,18 +2542,7 @@ class PulseTests(unittest.TestCase):
         old.pop("custodian", None)
         self.assertTrue(m.write_ref(m.RUN_PREFIX + batch, "run.json", old, sha, "legacy")[0])
         pin = self.record(batch)[0]
-        report = [
-            "swarm.py",
-            "run",
-            "barrier",
-            tag,
-            "--headroom",
-            "1",
-            "--spare",
-            "1",
-            "--arrivals",
-            "0",
-        ]
+        report = ["swarm.py", "run", "barrier", tag, "--headroom", "1", "--spare", "1", "--arrivals", "0"]
         self.assertNotEqual(tool(self.a, *report).returncode, 0)
         args = ["--independent-run", f"{batch}@{pin}"]
         self.assertEqual(tool(self.a, *report, *args).returncode, 0)
@@ -2940,18 +2560,13 @@ class PulseTests(unittest.TestCase):
         _, original = self.record(tag)
         missing = dict(original)
         del missing["attempts"]
-        for invalid in (
-            missing,
-            {**original, "attempts": 0},
-            {**original, "generation": 2},
-            {**original, "generations": [{"n": 1, "planned": 1, "charged": -1}]},
-        ):
+        for invalid in (missing, {**original, "attempts": 0}, {**original, "generation": 2},
+                        {**original, "generations": [{"n": 1, "planned": 1, "charged": -1}]}):
             sha, _ = self.record(tag)
             self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", invalid, sha, "damage")[0])
             before = self.record(tag)[0]
-            replay = tool(
-                self.a, "swarm.py", "run", "charge", tag, "--generation", "1", "--attempt", "1"
-            )
+            replay = tool(self.a, "swarm.py", "run", "charge", tag,
+                          "--generation", "1", "--attempt", "1")
             self.assertNotEqual(replay.returncode, 0)
             self.assertNotEqual(tool(self.a, "swarm.py", "run", "barrier", tag).returncode, 0)
             self.assertEqual(self.record(tag)[0], before)
@@ -2963,16 +2578,8 @@ class PulseTests(unittest.TestCase):
         m = module(self.a)
         self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", old, sha, "legacy pulse")[0])
         batch = tool(self.a, "swarm.py", "run", "start", "--mode", "swarm").stdout.split()[1]
-        args = [
-            "--independent-run",
-            f"{batch}@{self.record(batch)[0]}",
-            "--headroom",
-            "2",
-            "--arrivals",
-            "0",
-            "--spare",
-            "2",
-        ]
+        args = ["--independent-run", f"{batch}@{self.record(batch)[0]}", "--headroom", "2",
+                "--arrivals", "0", "--spare", "2"]
         local = ["--generation", "1", "--unarchived", "0", "--unhanded", "0", "--uncertain", "0"]
         before = self.record(tag)[0]
         for sub, extra in (("barrier", []), ("open", local)):
@@ -3063,16 +2670,12 @@ class PulseTests(unittest.TestCase):
         r = self.charge(tag)
         self.assertIn("not admitting (no refill)", r.stdout + r.stderr)
         d = self.record(tag)[1]
-        self.assertEqual(
-            (d["attempts"], d["phase"], d["generations"][0]["sealed"]), (2, "barrier", "spent")
-        )
+        self.assertEqual((d["attempts"], d["phase"], d["generations"][0]["sealed"]), (2, "barrier", "spent"))
         # Fewer spare items than the wave: the generation starts only as many.
         r = self.open(tag, 2, spare=1)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         d = self.record(tag)[1]
-        self.assertEqual(
-            (d["generations"][1]["planned"], "closed_at" in d["generations"][0]), (1, True)
-        )
+        self.assertEqual((d["generations"][1]["planned"], "closed_at" in d["generations"][0]), (1, True))
 
     def test_seal_ends_admission(self):
         tag = self.start()
@@ -3105,15 +2708,11 @@ class PulseTests(unittest.TestCase):
 
     def test_lowered_current_limits_apply_and_owner_stop_drains(self):
         tag = self.start()
-        self.sb.commit(
-            "frontier/swarm.toml", PULSE.replace("pulse_wave_size = 2", "pulse_wave_size = 1")
-        )
+        self.sb.commit("frontier/swarm.toml", PULSE.replace("pulse_wave_size = 2", "pulse_wave_size = 1"))
         self.assertEqual(self.open(tag, 1).returncode, 0)
         self.assertEqual(self.record(tag)[1]["generations"][0]["planned"], 1)
         self.charge(tag)
-        self.sb.commit(
-            "frontier/swarm.toml", PULSE.replace("pulse_enabled = 1", "pulse_enabled = 0")
-        )
+        self.sb.commit("frontier/swarm.toml", PULSE.replace("pulse_enabled = 1", "pulse_enabled = 0"))
         r = self.open(tag, 2)
         self.assertIn("owner stop", r.stdout)
         self.assertEqual(self.record(tag)[1]["state"], "draining")
@@ -3195,6 +2794,8 @@ def secrets_token():
     return secrets.token_hex(4)
 
 
+
+
 class BootstrapRecoveryTests(unittest.TestCase):
     """Bootstrap recovery (SWARM.md): one bounded exception, frozen against the #1982 deadlock.
 
@@ -3206,11 +2807,8 @@ class BootstrapRecoveryTests(unittest.TestCase):
     """
 
     H, H2, BASE, EVIDENCE = "e" * 40, "f" * 40, "d" * 40, "9" * 40
-    CID, TAG, ROOT = (
-        "pulse-reconnect-drain-recovery",
-        "20261130T234200Z-81fbdd",
-        "regulation:pulse-reconnect-drain-recovery",
-    )
+    CID, TAG, ROOT = "pulse-reconnect-drain-recovery", "20261130T234200Z-81fbdd", \
+        "regulation:pulse-reconnect-drain-recovery"
     ME, OTHER = "1" * 16, "2" * 16
 
     @classmethod
@@ -3223,90 +2821,43 @@ class BootstrapRecoveryTests(unittest.TestCase):
         from unittest import mock
 
         head = head or self.H
-        card = {
-            "id": self.CID,
-            "status": "idea",
-            "premises": ["frontier/SWARM.md"],
-            "needs": ["shell", "repo-write"],
-            "needs_louis": "",
-            "owned_paths": [],
-            "mechanisms": [],
-            "regulates": ["recovery", "custody"],
-        }
-        lease = {
-            "holder": "producer",
-            "live": held,
-            "purpose": "consolidation",
-            "base": self.BASE,
-            "instance": "a" * 16,
-        }
+        card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                "needs": ["shell", "repo-write"], "needs_louis": "", "owned_paths": [],
+                "mechanisms": [], "regulates": ["recovery", "custody"]}
+        lease = {"holder": "producer", "live": held, "purpose": "consolidation",
+                 "base": self.BASE, "instance": "a" * 16}
         claims = ([card] if demand else []) + list(extra_claims)
-        prs = (
-            [{"number": 1982, "head": {"sha": head}, "body": f"Claim: {self.CID}\n"}]
-            if demand
-            else []
-        ) + list(extra_prs)
-        with mock.patch.multiple(
-            self.pr,
-            OBSERVED_ANCESTRY={(self.BASE, head): True},
-            OBSERVED_SHAPES={(1982, head): True},
-            OBSERVED_HEAD_CARDS={(1982, head): {"id": self.CID, "status": "open"}},
-        ):
+        prs = ([{"number": 1982, "head": {"sha": head},
+                 "body": f"Claim: {self.CID}\n"}] if demand else []) + list(extra_prs)
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, head): True},
+                                 OBSERVED_SHAPES={(1982, head): True},
+                                 OBSERVED_HEAD_CARDS={(1982, head): {"id": self.CID,
+                                                                     "status": "open"}}):
             return self.m.regulation_frontier(
-                self.pr,
-                [],
-                claims=claims,
-                all_holds={self.CID: (None, lease)} if demand else {},
-                live=lambda lease: lease.get("live", True),
-                prs=prs,
-                can=set(can or ("shell", "repo-write")),
-                max_open=12,
-                open_count=10,
-            )
+                self.pr, [], claims=claims, all_holds={self.CID: (None, lease)} if demand else {},
+                live=lambda lease: lease.get("live", True), prs=prs,
+                can=set(can or ("shell", "repo-write")), max_open=12, open_count=10)
 
     def record(self, state="draining", mode="pulse", minutes=60):
-        return {
-            "mode": mode,
-            "state": state,
-            "custodian": self.OTHER,
-            "custody_deadline": self.m.stamp(self.t + dt.timedelta(minutes=minutes)),
-        }
+        return {"mode": mode, "state": state, "custodian": self.OTHER,
+                "custody_deadline": self.m.stamp(self.t + dt.timedelta(minutes=minutes))}
 
     def verdict(self, reg=None, **kw):
-        args = dict(
-            tag=self.TAG,
-            record=self.record(),
-            registry={},
-            root=self.ROOT,
-            participants=0,
-            headroom=1,
-            arrivals=0,
-            lifecycle="native",
-            free_holds=1,
-            ledger=None,
-            custodian=self.ME,
-            t=self.t,
-            pr=self.pr,
-            history=[],
-        )
+        args = dict(tag=self.TAG, record=self.record(), registry={}, root=self.ROOT,
+                    participants=0, headroom=1, arrivals=0, lifecycle="native", free_holds=1,
+                    ledger=None, custodian=self.ME, t=self.t, pr=self.pr, history=[])
         args.update(kw)
         return self.m.bootstrap_verdict(self.reg() if reg is None else reg, **args)
 
     def receipt(self, attempt, lifecycle="native", at=None):
         """What `bootstrap_verify_retirement` returns after its checks: bound, dated, separate."""
         at = self.m.stamp(at or self.t)
-        return {
-            "evidence": self.EVIDENCE,
-            "evidence_at": at,
-            "instance": str(2 + attempt) * 16,
-            "retired_at": at,
-            "lifecycle": lifecycle,
-        }
+        return {"evidence": self.EVIDENCE, "evidence_at": at, "instance": str(2 + attempt) * 16,
+                "retired_at": at, "lifecycle": lifecycle}
 
     def charged(self, verdict, ledger=None, t=None, tag=None):
-        return self.m.bootstrap_apply(
-            ledger, verdict, tag=tag or self.TAG, custodian=self.ME, t=t or self.t, nonce="n"
-        )
+        return self.m.bootstrap_apply(ledger, verdict, tag=tag or self.TAG, custodian=self.ME,
+                                      t=t or self.t, nonce="n")
 
     # --- the motivating deadlock admits exactly one peer -----------------------------------
 
@@ -3340,67 +2891,36 @@ class BootstrapRecoveryTests(unittest.TestCase):
 
     def test_normal_recruitment_working_is_no_obstruction(self):
         self.assertRefused(self.verdict(record=self.record(state="active")), "not verified blocked")
-        self.assertRefused(
-            self.verdict(record=self.record(state="active", mode="swarm")), "not verified blocked"
-        )
+        self.assertRefused(self.verdict(record=self.record(state="active", mode="swarm")),
+                           "not verified blocked")
         held = {"other": {"mode": "pulse", "state": "active"}}
         v = self.verdict(record=self.record(state="active"), registry=held)
         self.assertTrue(v["admit"], v["reason"])
         self.assertIn("registry held by other", v["predicate"])
-        self.assertRefused(
-            self.verdict(record=self.record(state="active"), registry={self.TAG: {}, **held}),
-            "not verified blocked",
-        )
+        self.assertRefused(self.verdict(record=self.record(state="active"),
+                                        registry={self.TAG: {}, **held}), "not verified blocked")
 
     def test_unrelated_ordinary_p1_or_regulatory_work_charges_nothing(self):
-        other = {
-            "id": "pressure-convergence-refinement",
-            "status": "open",
-            "premises": ["frontier/SWARM.md"],
-            "needs": ["shell"],
-            "needs_louis": "",
-            "owned_paths": [],
-            "mechanisms": [],
-            "regulates": ["pressure-sensing"],
-        }
+        other = {"id": "pressure-convergence-refinement", "status": "open",
+                 "premises": ["frontier/SWARM.md"], "needs": ["shell"], "needs_louis": "",
+                 "owned_paths": [], "mechanisms": [], "regulates": ["pressure-sensing"]}
         reg = self.reg(held=True, extra_claims=[other])
         self.assertIn("claim:pressure-convergence-refinement", reg["eligible"])
         self.assertRefused(self.verdict(reg), "no eligible remedy")
-        self.assertRefused(
-            self.verdict(reg, root="regulation:pressure-convergence-refinement"),
-            "takeable by ordinary acquisition",
-        )
+        self.assertRefused(self.verdict(reg, root="regulation:pressure-convergence-refinement"),
+                           "takeable by ordinary acquisition")
 
     def test_held_external_unknown_and_no_demand_charge_nothing(self):
         self.assertRefused(self.verdict(self.reg(held=True)), "held")
         self.assertRefused(self.verdict(self.reg(can=("shell",))), "no eligible remedy")
-        self.assertRefused(
-            self.verdict(None or {"blocked": (("snapshot", "stale"),)}), "unknown or stale"
-        )
-        self.assertRefused(
-            self.m.bootstrap_verdict(
-                None,
-                **{
-                    k: v
-                    for k, v in dict(
-                        tag=self.TAG,
-                        record=self.record(),
-                        registry={},
-                        root=self.ROOT,
-                        participants=0,
-                        headroom=1,
-                        arrivals=0,
-                        lifecycle="native",
-                        free_holds=1,
-                        ledger=None,
-                        custodian=self.ME,
-                        t=self.t,
-                        pr=self.pr,
-                    ).items()
-                },
-            ),
-            "unknown or stale",
-        )
+        self.assertRefused(self.verdict(None or {"blocked": (("snapshot", "stale"),)}),
+                           "unknown or stale")
+        self.assertRefused(self.m.bootstrap_verdict(None, **{
+            k: v for k, v in dict(tag=self.TAG, record=self.record(), registry={},
+                                  root=self.ROOT, participants=0, headroom=1, arrivals=0,
+                                  lifecycle="native", free_holds=1, ledger=None,
+                                  custodian=self.ME, t=self.t, pr=self.pr).items()}),
+            "unknown or stale")
         self.assertRefused(self.verdict(self.reg(demand=False)), "no regulatory demand")
 
     def test_no_native_lifecycle_zero_headroom_arrivals_and_hold_cap(self):
@@ -3413,51 +2933,27 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertRefused(self.verdict(custodian=None), "cannot identify")
 
     def test_original_run_expired_or_missing_is_not_revived(self):
-        self.assertRefused(
-            self.verdict(record=self.record(minutes=-1)), "past its custody deadline"
-        )
+        self.assertRefused(self.verdict(record=self.record(minutes=-1)), "past its custody deadline")
         self.assertRefused(self.verdict(record=self.record(state="stopped")), "stopped")
         self.assertRefused(self.verdict(record=None), "no run record")
 
     def test_exact_review_transfer_in_flight_is_held(self):
         from unittest import mock
 
-        lease = {
-            "holder": "reviewer",
-            "live": True,
-            "phase": "integration",
-            "pr": 1982,
-            "base": self.BASE,
-            "producer": "producer",
-            "expires": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat(),
-        }
-        card = {
-            "id": self.CID,
-            "status": "idea",
-            "premises": ["frontier/SWARM.md"],
-            "needs": ["shell"],
-            "needs_louis": "",
-            "owned_paths": [],
-            "mechanisms": [],
-            "regulates": ["recovery"],
-        }
-        with mock.patch.multiple(
-            self.pr,
-            OBSERVED_ANCESTRY={(self.BASE, self.H): True},
-            OBSERVED_SHAPES={(1982, self.H): True},
-            OBSERVED_HEAD_CARDS={(1982, self.H): {"id": self.CID}},
-        ):
+        lease = {"holder": "reviewer", "live": True, "phase": "integration", "pr": 1982,
+                 "base": self.BASE, "producer": "producer",
+                 "expires": (dt.datetime.now(dt.timezone.utc) + dt.timedelta(hours=1)).isoformat()}
+        card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                "needs": ["shell"], "needs_louis": "", "owned_paths": [], "mechanisms": [],
+                "regulates": ["recovery"]}
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, self.H): True},
+                                 OBSERVED_SHAPES={(1982, self.H): True},
+                                 OBSERVED_HEAD_CARDS={(1982, self.H): {"id": self.CID}}):
             reg = self.m.regulation_frontier(
-                self.pr,
-                [],
-                claims=[card],
-                all_holds={self.CID: (None, lease)},
+                self.pr, [], claims=[card], all_holds={self.CID: (None, lease)},
                 live=lambda l: l.get("live", True),
                 prs=[{"number": 1982, "head": {"sha": self.H}, "body": f"Claim: {self.CID}\n"}],
-                can={"shell"},
-                max_open=12,
-                open_count=10,
-            )
+                can={"shell"}, max_open=12, open_count=10)
         self.assertRefused(self.verdict(reg), "active integration holder")
 
     # --- one episode per operation: no clone by head, launcher, harness or wording ----------
@@ -3467,180 +2963,102 @@ class BootstrapRecoveryTests(unittest.TestCase):
         moved = self.reg(head=self.H2)
         self.assertRefused(self.verdict(moved, ledger=led), "not verified retired")
         # A reworded root for the same operation is still that episode's, never a second one.
-        self.assertRefused(
-            self.verdict(moved, ledger=led, root=f"admission-deadlock:1982:{self.H2}"),
-            "is bound to regulation:pulse-reconnect-drain-recovery",
-        )
+        self.assertRefused(self.verdict(moved, ledger=led, root=f"admission-deadlock:1982:{self.H2}"),
+                           "is bound to regulation:pulse-reconnect-drain-recovery")
         self.assertEqual(len(led["episodes"]), 1)
 
     def test_launcher_or_harness_change_cannot_open_another_episode(self):
         led = self.charged(self.verdict())
-        led = self.m.bootstrap_settle_ledger(
-            led,
-            tag=self.TAG,
-            attempt=1,
-            outcome="retired",
-            receipt=self.receipt(1),
-            custodian=self.ME,
-        )
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             receipt=self.receipt(1), custodian=self.ME)
         self.assertRefused(self.verdict(ledger=led, custodian=self.OTHER), "another custodian")
         # A different run tag is a different operation; it waits for this one's discharge.
-        self.assertRefused(
-            self.verdict(ledger=led, tag="20261202T120000Z-abcdef"), "another episode is still open"
-        )
+        self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
+                           "another episode is still open")
 
     def test_one_outstanding_peer_repository_wide(self):
         led = self.charged(self.verdict())
-        led["episodes"][0].update(
-            state="closed", relieved=False
-        )  # even a (malformed-early) close keeps custody
-        self.assertRefused(
-            self.verdict(ledger=led, tag="20261202T120000Z-abcdef"), "outstanding for"
-        )
+        led["episodes"][0].update(state="closed", relieved=False)  # even a (malformed-early) close keeps custody
+        self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"),
+                           "outstanding for")
 
     def test_at_most_two_charges_and_second_only_after_retirement_and_new_dependency(self):
         led = self.charged(self.verdict())
         self.assertRefused(self.verdict(ledger=led), "not verified retired")
         with self.assertRaises(RuntimeError):  # retirement is verified, never asserted alone
-            self.m.bootstrap_settle_ledger(
-                led,
-                tag=self.TAG,
-                attempt=1,
-                outcome="retired",
-                receipt=self.receipt(1),
-                custodian=self.OTHER,
-            )
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           receipt=self.receipt(1), custodian=self.OTHER)
         with self.assertRaises(ValueError):
-            self.m.bootstrap_settle_ledger(
-                led, tag=self.TAG, attempt=1, outcome="retired", evidence="short", custodian=self.ME
-            )
-        led = self.m.bootstrap_settle_ledger(
-            led,
-            tag=self.TAG,
-            attempt=1,
-            outcome="retired",
-            receipt=self.receipt(1),
-            custodian=self.ME,
-        )
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           evidence="short", custodian=self.ME)
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             receipt=self.receipt(1), custodian=self.ME)
         # The same obligation at a new head is a retry, not a new dependency.
         self.assertRefused(self.verdict(self.reg(head=self.H2), ledger=led), "not a retry")
         # A distinct, newly necessary dependency under the same root may take the second charge.
         dep = {"number": 1990, "head": {"sha": self.H2}, "body": f"Claim: {self.CID}\n"}
         from unittest import mock
 
-        with mock.patch.multiple(
-            self.pr,
-            OBSERVED_ANCESTRY={(self.BASE, self.H): True, (self.BASE, self.H2): True},
-            OBSERVED_SHAPES={(1990, self.H2): True},
-            OBSERVED_HEAD_CARDS={(1990, self.H2): {"id": self.CID}},
-        ):
-            card = {
-                "id": self.CID,
-                "status": "idea",
-                "premises": ["frontier/SWARM.md"],
-                "needs": ["shell"],
-                "needs_louis": "",
-                "owned_paths": [],
-                "mechanisms": [],
-                "regulates": ["recovery"],
-            }
+        with mock.patch.multiple(self.pr, OBSERVED_ANCESTRY={(self.BASE, self.H): True,
+                                                             (self.BASE, self.H2): True},
+                                 OBSERVED_SHAPES={(1990, self.H2): True},
+                                 OBSERVED_HEAD_CARDS={(1990, self.H2): {"id": self.CID}}):
+            card = {"id": self.CID, "status": "idea", "premises": ["frontier/SWARM.md"],
+                    "needs": ["shell"], "needs_louis": "", "owned_paths": [], "mechanisms": [],
+                    "regulates": ["recovery"]}
             reg = self.m.regulation_frontier(
-                self.pr,
-                [],
-                claims=[card],
-                all_holds={
-                    self.CID: (
-                        None,
-                        {
-                            "holder": "p",
-                            "live": False,
-                            "base": self.BASE,
-                            "purpose": "consolidation",
-                            "instance": "a" * 16,
-                        },
-                    )
-                },
-                live=lambda l: l.get("live", True),
-                prs=[dep],
-                can={"shell"},
-                max_open=12,
-                open_count=10,
-            )
+                self.pr, [], claims=[card],
+                all_holds={self.CID: (None, {"holder": "p", "live": False, "base": self.BASE,
+                                             "purpose": "consolidation", "instance": "a" * 16})},
+                live=lambda l: l.get("live", True), prs=[dep], can={"shell"},
+                max_open=12, open_count=10)
         v = self.verdict(reg, ledger=led)
         self.assertTrue(v["admit"], v["reason"])
         self.assertEqual((v["attempt"], v["dependency"]), (2, "integration:1990"))
         led = self.charged(v, ledger=led)
-        led = self.m.bootstrap_settle_ledger(
-            led,
-            tag=self.TAG,
-            attempt=2,
-            outcome="retired",
-            receipt=self.receipt(2),
-            custodian=self.ME,
-        )
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=2, outcome="retired",
+                                             receipt=self.receipt(2), custodian=self.ME)
         self.assertRefused(self.verdict(reg, ledger=led), "both charged attempts")
 
     def test_refusal_or_uncertain_creation_consumes_and_stops_admission(self):
         for outcome in ("refused", "uncertain"):
             led = self.charged(self.verdict())
-            led = self.m.bootstrap_settle_ledger(
-                led, tag=self.TAG, attempt=1, outcome=outcome, evidence=None, custodian=self.ME
-            )
+            led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome=outcome,
+                                                 evidence=None, custodian=self.ME)
             self.assertEqual(len(led["episodes"][0]["charges"]), 1)  # never refunded
             v = self.verdict(ledger=led)
             self.assertFalse(v["admit"])
         # An uncertain peer stays outstanding custody until verified retired.
         self.assertRefused(self.verdict(ledger=led, tag="20261202T120000Z-abcdef"), "outstanding")
         with self.assertRaises(RuntimeError):  # no un-refusal, no refund
-            self.m.bootstrap_settle_ledger(
-                led, tag=self.TAG, attempt=1, outcome="refused", evidence=None, custodian=self.ME
-            )
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="refused",
+                                           evidence=None, custodian=self.ME)
 
     def test_crash_after_charge_keeps_the_attempt_outstanding(self):
         led = self.charged(self.verdict())  # charged, never settled: the launcher died
         self.assertEqual(led["episodes"][0]["charges"][0]["state"], "charged")
         self.assertRefused(self.verdict(ledger=led), "not verified retired")
         with self.assertRaises(RuntimeError):
-            self.m.bootstrap_close_ledger(
-                led,
-                tag=self.TAG,
-                reason="x",
-                relieved=True,
-                custodian=self.ME,
-                t=self.t + dt.timedelta(hours=3),
-            )
+            self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="x", relieved=True,
+                                          custodian=self.ME, t=self.t + dt.timedelta(hours=3))
 
     def test_fixed_window_and_final_reserve_never_rearm(self):
         led = self.charged(self.verdict(record=self.record(minutes=300)))
-        led = self.m.bootstrap_settle_ledger(
-            led,
-            tag=self.TAG,
-            attempt=1,
-            outcome="retired",
-            receipt=self.receipt(1),
-            custodian=self.ME,
-        )
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             receipt=self.receipt(1), custodian=self.ME)
         ep = led["episodes"][0]
         self.assertEqual(ep["custody_deadline"], self.m.stamp(self.t + dt.timedelta(minutes=120)))
         late = self.t + dt.timedelta(minutes=91)
-        self.assertRefused(
-            self.verdict(ledger=led, t=late, record=self.record(minutes=300)), "final reserve"
-        )
+        self.assertRefused(self.verdict(ledger=led, t=late, record=self.record(minutes=300)),
+                           "final reserve")
         with self.assertRaises(RuntimeError):  # not relieved and not yet at the deadline
-            self.m.bootstrap_close_ledger(
-                led, tag=self.TAG, reason="x", relieved=False, custodian=self.ME, t=late
-            )
-        closed = self.m.bootstrap_close_ledger(
-            led,
-            tag=self.TAG,
-            reason="deadline",
-            relieved=False,
-            custodian=self.ME,
-            t=self.t + dt.timedelta(minutes=121),
-        )
-        self.assertRefused(
-            self.verdict(ledger=closed, record=self.record(minutes=300)), "never rearms"
-        )
+            self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="x", relieved=False,
+                                          custodian=self.ME, t=late)
+        closed = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="deadline",
+                                               relieved=False, custodian=self.ME,
+                                               t=self.t + dt.timedelta(minutes=121))
+        self.assertRefused(self.verdict(ledger=closed, record=self.record(minutes=300)),
+                           "never rearms")
 
     def test_relief_needs_a_fresh_checkpoint_not_a_merge(self):
         self.assertFalse(self.m.bootstrap_relieved(self.reg(), self.ROOT))
@@ -3650,19 +3068,10 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertTrue(self.m.bootstrap_relieved(self.reg(demand=False), self.ROOT))
 
     def test_malformed_or_inconsistent_ledger_admits_nobody(self):
-        for led in (
-            {"episodes": "x"},
-            {"episodes": [{"operation": self.TAG}]},
-            [],
-            {
-                "episodes": [
-                    {
-                        **self.charged(self.verdict())["episodes"][0],
-                        "charges": [{"attempt": 2, "state": "charged", "dependency": "x"}],
-                    }
-                ]
-            },
-        ):
+        for led in ({"episodes": "x"}, {"episodes": [{"operation": self.TAG}]}, [],
+                    {"episodes": [{**self.charged(self.verdict())["episodes"][0],
+                                   "charges": [{"attempt": 2, "state": "charged",
+                                                "dependency": "x"}]}]}):
             self.assertRefused(self.verdict(ledger=led), "malformed")
 
     # --- the CAS charge on a real bare origin -----------------------------------------------
@@ -3692,56 +3101,30 @@ class BootstrapRecoveryTests(unittest.TestCase):
                 real(*args)
                 return False, "connection reset"
 
-            led = a.bootstrap_settle_ledger(
-                led,
-                tag=self.TAG,
-                attempt=1,
-                outcome="retired",
-                receipt=self.receipt(1),
-                custodian=self.ME,
-            )
+            led = a.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                            receipt=self.receipt(1), custodian=self.ME)
             ok, _ = a.write_ref(a.BOOTSTRAP_REF, "bootstrap.json", led, sha, "settle")
             self.assertTrue(ok)
             sha, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
-            v2 = dict(
-                v, attempt=2, dependency="integration:1990", remedy="integration:1990:" + self.H2
-            )
+            v2 = dict(v, attempt=2, dependency="integration:1990", remedy="integration:1990:" + self.H2)
             with mock.patch.object(a, "write_ref", lost_ack):
                 rc, words = a.bootstrap_charge(self.TAG, v2, sha, led, self.ME, self.t)
             self.assertEqual(rc, 1)
             self.assertIn("uncertain", words)
             _, led = a.read_ref(a.BOOTSTRAP_REF, "bootstrap.json")
-            self.assertEqual(
-                [c["state"] for c in led["episodes"][0]["charges"]], ["retired", "charged"]
-            )
+            self.assertEqual([c["state"] for c in led["episodes"][0]["charges"]],
+                             ["retired", "charged"])
             # An unreadable ledger after a failed push is uncertain too, never "lost".
-            with (
-                mock.patch.object(a, "write_ref", lambda *x: (False, "reset")),
-                mock.patch.object(a, "read_ref", side_effect=RuntimeError("unreachable")),
-            ):
+            with mock.patch.object(a, "write_ref", lambda *x: (False, "reset")), \
+                    mock.patch.object(a, "read_ref", side_effect=RuntimeError("unreachable")):
                 rc, words = a.bootstrap_charge(self.TAG, v2, sha, led, self.ME, self.t)
             self.assertIn("uncertain", words)
 
     def test_cli_refuses_without_the_live_adapter_and_writes_nothing(self):
         with tempfile.TemporaryDirectory() as tmp:
             a = Sandbox(pathlib.Path(tmp)).clone("a")
-            r = tool(
-                a,
-                "swarm.py",
-                "bootstrap",
-                self.TAG,
-                "--root",
-                self.ROOT,
-                "--participants",
-                "0",
-                "--headroom",
-                "1",
-                "--arrivals",
-                "0",
-                "--lifecycle",
-                "native",
-                "--charge",
-            )
+            r = tool(a, "swarm.py", "bootstrap", self.TAG, "--root", self.ROOT, "--participants",
+                     "0", "--headroom", "1", "--arrivals", "0", "--lifecycle", "native", "--charge")
             self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
             self.assertIn("refused; admit nobody", r.stdout)
             self.assertEqual(_git(a, "ls-remote", "origin", "refs/heads/swarm/bootstrap"), "")
@@ -3753,98 +3136,49 @@ class BootstrapRecoveryTests(unittest.TestCase):
 
     def test_review_r1_retirement_is_verified_never_asserted(self):
         led = self.charged(self.verdict())
-        with self.assertRaises(
-            ValueError
-        ):  # the reproducer's all-zero digest, and any digest alone
-            self.m.bootstrap_settle_ledger(
-                led,
-                tag=self.TAG,
-                attempt=1,
-                outcome="retired",
-                evidence="0" * 40,
-                custodian=self.ME,
-            )
-        bad = [
-            dict(self.receipt(1), instance=self.ME),  # custodian's own
-            self.receipt(1, at=self.t - dt.timedelta(seconds=1)),  # predates charge
-            self.receipt(1, lifecycle="terminal"),  # other lifecycle
-            dict(self.receipt(1), evidence="0" * 39),
-        ]  # incomplete
+        with self.assertRaises(ValueError):  # the reproducer's all-zero digest, and any digest alone
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                           evidence="0" * 40, custodian=self.ME)
+        bad = [dict(self.receipt(1), instance=self.ME),                         # custodian's own
+               self.receipt(1, at=self.t - dt.timedelta(seconds=1)),            # predates charge
+               self.receipt(1, lifecycle="terminal"),                           # other lifecycle
+               dict(self.receipt(1), evidence="0" * 39)]                        # incomplete
         for receipt in bad:
             with self.assertRaises(RuntimeError, msg=receipt):
-                self.m.bootstrap_settle_ledger(
-                    led,
-                    tag=self.TAG,
-                    attempt=1,
-                    outcome="retired",
-                    receipt=receipt,
-                    custodian=self.ME,
-                )
+                self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                               receipt=receipt, custodian=self.ME)
         # One peer checkout cannot retire two attempts.
-        led = self.m.bootstrap_settle_ledger(
-            led,
-            tag=self.TAG,
-            attempt=1,
-            outcome="retired",
-            receipt=self.receipt(1),
-            custodian=self.ME,
-        )
-        led["episodes"][0]["charges"].append(
-            {
-                **led["episodes"][0]["charges"][0],
-                "attempt": 2,
-                "dependency": "integration:1990",
-                "state": "charged",
-            }
-        )
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="retired",
+                                             receipt=self.receipt(1), custodian=self.ME)
+        led["episodes"][0]["charges"].append({**led["episodes"][0]["charges"][0], "attempt": 2,
+                                              "dependency": "integration:1990", "state": "charged"})
         with self.assertRaises(RuntimeError):
-            self.m.bootstrap_settle_ledger(
-                led,
-                tag=self.TAG,
-                attempt=2,
-                outcome="retired",
-                receipt=self.receipt(1),
-                custodian=self.ME,
-            )
+            self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=2, outcome="retired",
+                                           receipt=self.receipt(1), custodian=self.ME)
 
     def test_review_r1_cli_settle_cannot_retire_and_verification_reads_origin(self):
         with tempfile.TemporaryDirectory() as tmp:
             box = Sandbox(pathlib.Path(tmp))
             a = box.clone("a")
-            r = tool(
-                a,
-                "swarm.py",
-                "bootstrap",
-                "settle",
-                self.TAG,
-                "--attempt",
-                "1",
-                "--outcome",
-                "retired",
-                "--evidence",
-                "0" * 40,
-            )
+            r = tool(a, "swarm.py", "bootstrap", "settle", self.TAG, "--attempt", "1",
+                     "--outcome", "retired", "--evidence", "0" * 40)
             self.assertNotEqual(r.returncode, 0)
             self.assertIn("bootstrap retire", r.stdout + r.stderr)
             m = module(a)
             pushed = _git(a, "rev-parse", "HEAD")
-            got = m.bootstrap_verify_retirement(
-                lifecycle="native", evidence=pushed, instance="6" * 16, archived=True
-            )
-            self.assertEqual(
-                (got["evidence"], got["instance"], got["lifecycle"]), (pushed, "6" * 16, "native")
-            )
+            got = m.bootstrap_verify_retirement(lifecycle="native", evidence=pushed,
+                                                instance="6" * 16, archived=True)
+            self.assertEqual((got["evidence"], got["instance"], got["lifecycle"]),
+                             (pushed, "6" * 16, "native"))
             self.assertIsNotNone(m._parse_time(got["evidence_at"]))
             (a / "local.txt").write_text("x")
             _git(a, "add", "local.txt")
             _git(a, "commit", "-m", "never pushed")
             unpushed = _git(a, "rev-parse", "HEAD")
-            for kw in (
-                dict(evidence="0" * 40, instance="6" * 16, archived=True),
-                dict(evidence=unpushed, instance="6" * 16, archived=True),
-                dict(evidence=pushed, instance="6" * 16, archived=False),
-                dict(evidence=pushed, instance=None, archived=True),
-            ):
+            for kw in (dict(evidence="0" * 40, instance="6" * 16, archived=True),
+                       dict(evidence=unpushed, instance="6" * 16, archived=True),
+                       dict(evidence=pushed, instance="6" * 16, archived=False),
+                       dict(evidence=pushed, instance=None, archived=True)):
                 with self.assertRaises(RuntimeError, msg=kw):
                     m.bootstrap_verify_retirement(lifecycle="native", **kw)
             with self.assertRaises(RuntimeError):  # terminal custody needs the peer's own clone
@@ -3854,30 +3188,15 @@ class BootstrapRecoveryTests(unittest.TestCase):
         peer = {"handle_digest": "a" * 64, "instance": "5" * 16}
         if retired:
             peer.update(evidence=self.EVIDENCE, retired_at=self.m.stamp(self.t))
-        return {
-            **self.record(),
-            "custodian": custodian,
-            "custody_mode": "terminal",
-            "attempts": 1,
-            "archived": 0,
-            "terminal_peers": [peer],
-        }
+        return {**self.record(), "custodian": custodian, "custody_mode": "terminal",
+                "attempts": 1, "archived": 0, "terminal_peers": [peer]}
 
     def test_review_r2_unresolved_or_unknown_custody_refuses(self):
         # The reproducer's record: this custodian, an unreadable terminal peer.
-        record = dict(
-            self.record(),
-            custodian=self.ME,
-            custody_mode="terminal",
-            started=1,
-            archived=0,
-            unarchived=1,
-            terminal_peers=[{"attempt": 1}],
-        )
+        record = dict(self.record(), custodian=self.ME, custody_mode="terminal", started=1,
+                      archived=0, unarchived=1, terminal_peers=[{"attempt": 1}])
         self.assertRefused(self.verdict(record=record), "unknown custody")
-        self.assertRefused(
-            self.verdict(record=self.terminal(self.ME)), "uncertainty is not headroom"
-        )
+        self.assertRefused(self.verdict(record=self.terminal(self.ME)), "uncertainty is not headroom")
         self.assertRefused(self.verdict(record=self.terminal(self.OTHER)), "--independent-run")
         self.assertTrue(self.verdict(record=self.terminal(self.ME, retired=True))["admit"])
         # A stopped historical run, absent from the registry, still carries its custody.
@@ -3892,33 +3211,22 @@ class BootstrapRecoveryTests(unittest.TestCase):
 
     def test_review_r3_unrelieved_root_never_restarts_under_a_new_tag(self):
         led = self.charged(self.verdict())
-        led = self.m.bootstrap_settle_ledger(
-            led, tag=self.TAG, attempt=1, outcome="refused", custodian=self.ME
-        )
+        led = self.m.bootstrap_settle_ledger(led, tag=self.TAG, attempt=1, outcome="refused",
+                                             custodian=self.ME)
         later = self.t + dt.timedelta(hours=3)
-        closed = self.m.bootstrap_close_ledger(
-            led, tag=self.TAG, reason="deadline", relieved=False, custodian=self.ME, t=later
-        )
+        closed = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="deadline", relieved=False,
+                                               custodian=self.ME, t=later)
         self.assertIs(closed["episodes"][0]["relieved"], False)
         record = dict(self.record(), custody_deadline=self.m.stamp(later + dt.timedelta(hours=1)))
         new = "20261202T150000Z-abcdef"
-        self.assertRefused(
-            self.verdict(ledger=closed, tag=new, record=record, t=later), "closed unrelieved"
-        )
-        self.assertRefused(
-            self.verdict(
-                ledger=closed,
-                tag=new,
-                record=record,
-                t=later,
-                root=f"admission-deadlock:1982:{self.H}",
-            ),
-            "spent by an unrelieved closed episode",
-        )
+        self.assertRefused(self.verdict(ledger=closed, tag=new, record=record, t=later),
+                           "closed unrelieved")
+        self.assertRefused(self.verdict(ledger=closed, tag=new, record=record, t=later,
+                                        root=f"admission-deadlock:1982:{self.H}"),
+                           "spent by an unrelieved closed episode")
         # Verified relief, then a separately authorised operation, may open a distinct episode.
-        relieved = self.m.bootstrap_close_ledger(
-            led, tag=self.TAG, reason="relief", relieved=True, custodian=self.ME, t=self.t
-        )
+        relieved = self.m.bootstrap_close_ledger(led, tag=self.TAG, reason="relief", relieved=True,
+                                                 custodian=self.ME, t=self.t)
         v = self.verdict(ledger=relieved, tag=new, record=record, t=later)
         self.assertTrue(v["admit"], v["reason"])
         self.assertEqual(v["attempt"], 1)
@@ -3927,65 +3235,39 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertRefused(self.verdict(ledger=malformed), "malformed")
 
     def test_review_r4_window_frozen_at_first_checkpoint_inside_the_original_bounds(self):
-        self.assertRefused(
-            self.verdict(record=self.record(minutes=1 / 60)), "never extends its deadline"
-        )
+        self.assertRefused(self.verdict(record=self.record(minutes=1 / 60)),
+                           "never extends its deadline")
         self.assertRefused(self.verdict(record=self.record(minutes=30)), "final reserve")
         v = self.verdict(record=self.record(minutes=45))
         ep = self.charged(v)["episodes"][0]
         self.assertEqual(ep["custody_deadline"], self.m.stamp(self.t + dt.timedelta(minutes=45)))
         self.assertEqual(ep["original_deadline"], ep["custody_deadline"])
-        self.assertRefused(
-            self.verdict(
-                ledger=self.charged(v),
-                record=self.record(minutes=45),
-                t=self.t + dt.timedelta(minutes=16),
-            ),
-            "final reserve",
-        )
+        self.assertRefused(self.verdict(ledger=self.charged(v), record=self.record(minutes=45),
+                                        t=self.t + dt.timedelta(minutes=16)), "final reserve")
         # A checkpoint freezes the window without charging; a later charge never moves it.
         long = self.record(minutes=300)
-        cp = self.m.bootstrap_apply(
-            None,
-            self.verdict(record=long),
-            tag=self.TAG,
-            custodian=self.ME,
-            t=self.t,
-            nonce="n",
-            checkpoint=True,
-        )
+        cp = self.m.bootstrap_apply(None, self.verdict(record=long), tag=self.TAG, custodian=self.ME,
+                                    t=self.t, nonce="n", checkpoint=True)
         self.assertEqual(cp["episodes"][0]["charges"], [])
         with self.assertRaises(RuntimeError):
-            self.m.bootstrap_apply(
-                cp,
-                self.verdict(record=long, ledger=cp),
-                tag=self.TAG,
-                custodian=self.ME,
-                t=self.t,
-                nonce="n",
-                checkpoint=True,
-            )
+            self.m.bootstrap_apply(cp, self.verdict(record=long, ledger=cp), tag=self.TAG,
+                                   custodian=self.ME, t=self.t, nonce="n", checkpoint=True)
         at = self.t + dt.timedelta(minutes=60)
         v = self.verdict(record=long, ledger=cp, t=at)
         self.assertTrue(v["admit"], v["reason"])
         ep = self.charged(v, ledger=cp, t=at)["episodes"][0]
-        self.assertEqual(
-            (ep["opened_at"], ep["custody_deadline"]),
-            (self.m.stamp(self.t), self.m.stamp(self.t + dt.timedelta(minutes=120))),
-        )
-        self.assertRefused(
-            self.verdict(record=long, ledger=cp, t=self.t + dt.timedelta(minutes=91)),
-            "final reserve",
-        )
+        self.assertEqual((ep["opened_at"], ep["custody_deadline"]),
+                         (self.m.stamp(self.t), self.m.stamp(self.t + dt.timedelta(minutes=120))))
+        self.assertRefused(self.verdict(record=long, ledger=cp, t=self.t + dt.timedelta(minutes=91)),
+                           "final reserve")
         stretched = json.loads(json.dumps(cp))
         stretched["episodes"][0]["custody_deadline"] = self.m.stamp(self.t + dt.timedelta(hours=3))
         self.assertRefused(self.verdict(record=long, ledger=stretched), "malformed")
 
     def test_review_r5_direct_invocation_collects_every_bootstrap_test(self):
         source = pathlib.Path(__file__).read_text()
-        self.assertGreater(
-            source.index('if __name__ == "__main__":'), source.index("class BootstrapRecoveryTests")
-        )
+        self.assertGreater(source.index('if __name__ == "__main__":'),
+                           source.index("class BootstrapRecoveryTests"))
 
     def test_review_r6_charge_hands_the_peer_its_recovery_scope(self):
         v = self.verdict()
@@ -4024,24 +3306,11 @@ class InstructionContextTests(unittest.TestCase):
             "flux": {"path": "flux.md", "when": ["flux"]},
         }
         nodes.update(extra_nodes or {})
-        return {
-            "version": 1,
-            "nodes": nodes,
-            "scenarios": [
-                {
-                    "id": "swarm",
-                    "conditions": ["launcher"],
-                    "roots": list(roots),
-                    "budget_words": budget,
-                },
-                {
-                    "id": "flux",
-                    "conditions": ["launcher", "flux"],
-                    "roots": ["common", "flux"],
-                    "budget_words": budget,
-                },
-            ],
-        }
+        return {"version": 1, "nodes": nodes, "scenarios": [
+            {"id": "swarm", "conditions": ["launcher"], "roots": list(roots), "budget_words": budget},
+            {"id": "flux", "conditions": ["launcher", "flux"], "roots": ["common", "flux"],
+             "budget_words": budget},
+        ]}
 
     def run_(self, decl, files):
         return {s["id"]: s for s in self.m.instruction_context(decl, files.get)["scenarios"]}
@@ -4061,19 +3330,13 @@ class InstructionContextTests(unittest.TestCase):
     def test_unnecessary_transitive_import_is_pressure(self):
         extra = {"middle": {"path": "ref.md", "imports": ["flux"]}}
         r = self.run_(self.decl(common_imports=["middle"], extra_nodes=extra), self.files())
-        self.assertTrue(
-            any(p.startswith("irrelevant mandatory: flux") for p in r["swarm"]["pressures"])
-        )
+        self.assertTrue(any(p.startswith("irrelevant mandatory: flux") for p in r["swarm"]["pressures"]))
 
     def test_duplicated_rule_is_pressure_but_short_repeats_are_not(self):
-        files = self.files(
-            **{"COMMON.md": f"# Common\n\n{self.PARA}\n", "flux.md": f"# Flux\n\n{self.PARA}\n"}
-        )
+        files = self.files(**{"COMMON.md": f"# Common\n\n{self.PARA}\n", "flux.md": f"# Flux\n\n{self.PARA}\n"})
         r = self.run_(self.decl(), files)
         self.assertEqual(r["swarm"]["state"], "ok")  # flux.md is not in the ordinary closure
-        self.assertTrue(
-            any(p.startswith("duplicated rule in common, flux") for p in r["flux"]["pressures"])
-        )
+        self.assertTrue(any(p.startswith("duplicated rule in common, flux") for p in r["flux"]["pressures"]))
         short = self.files(**{"flux.md": "# Flux\n\nShared contract words here.\n"})
         self.assertEqual(self.run_(self.decl(), short)["flux"]["state"], "ok")
 
@@ -4092,33 +3355,15 @@ class InstructionContextTests(unittest.TestCase):
 
     def test_unknown_and_malformed_fail_closed(self):
         cases = {
-            "missing source": (
-                self.decl(),
-                {k: v for k, v in self.files().items() if k != "flux.md"},
-                "flux",
-            ),
-            "missing section": (
-                self.decl(
-                    extra_nodes={"depart": {"path": "COMMON.md", "section": "nope"}},
-                    roots=("common", "depart"),
-                ),
-                self.files(),
-                "swarm",
-            ),
-            "cycle": (
-                self.decl(
-                    common_imports=["loop"],
-                    extra_nodes={"loop": {"path": "ref.md", "imports": ["common"]}},
-                ),
-                self.files(),
-                "swarm",
-            ),
+            "missing source": (self.decl(), {k: v for k, v in self.files().items() if k != "flux.md"}, "flux"),
+            "missing section": (self.decl(extra_nodes={"depart": {"path": "COMMON.md", "section": "nope"}},
+                                          roots=("common", "depart")), self.files(), "swarm"),
+            "cycle": (self.decl(common_imports=["loop"],
+                                extra_nodes={"loop": {"path": "ref.md", "imports": ["common"]}}),
+                      self.files(), "swarm"),
             "unknown node": (self.decl(common_imports=["ghost"]), self.files(), "swarm"),
-            "malformed when": (
-                self.decl(extra_nodes={"flux": {"path": "flux.md", "when": "flux"}}),
-                self.files(),
-                "flux",
-            ),
+            "malformed when": (self.decl(extra_nodes={"flux": {"path": "flux.md", "when": "flux"}}),
+                               self.files(), "flux"),
         }
         for name, (decl, files, sid) in cases.items():
             with self.subTest(name):
@@ -4130,10 +3375,9 @@ class InstructionContextTests(unittest.TestCase):
         self.assertTrue(bad["unknown"])
         lines = self.m.instruction_context_lines(bad, quiet_when_ok=True)
         self.assertTrue(lines and lines[-1].startswith("- remedy:"))
-        noroot = self.m.instruction_context(
-            dict(self.decl(), scenarios=[{"id": "x", "roots": [], "budget_words": 1}]),
-            self.files().get,
-        )
+        noroot = self.m.instruction_context(dict(self.decl(), scenarios=[{"id": "x", "roots": [],
+                                                                          "budget_words": 1}]),
+                                            self.files().get)
         self.assertTrue(noroot["unknown"])
 
     def test_brief_display_is_silent_only_when_everything_is_in_budget(self):
@@ -4169,13 +3413,9 @@ class InstructionContextTests(unittest.TestCase):
             self.assertNotIn(node, ordinary["take-one"]["closure"])
 
     def test_premise_on_a_moved_procedure_is_still_inferred_regulatory(self):
-        cls = self.m.regulatory_class(
-            {"id": "x", "premises": ["frontier/swarm-procedures/custody.md"]}
-        )
+        cls = self.m.regulatory_class({"id": "x", "premises": ["frontier/swarm-procedures/custody.md"]})
         self.assertEqual(cls["source"], "inferred")
-        self.assertIsNone(
-            self.m.regulatory_class({"id": "x", "premises": ["frontier/OTHER.md"]})["source"]
-        )
+        self.assertIsNone(self.m.regulatory_class({"id": "x", "premises": ["frontier/OTHER.md"]})["source"])
 
 
 class StoppedRunDispositionTests(unittest.TestCase):
@@ -4195,57 +3435,33 @@ class StoppedRunDispositionTests(unittest.TestCase):
         cls.m = module(REPO_ROOT)
 
     def checks(self, refs=None, ancestors=(), paths=()):
-        refs = {
-            "refs/heads/master": self.MASTER,
-            "refs/heads/swarm/run/20261213T122305Z-21bb5a": "c" * 40,
-            **{f"refs/heads/preserve/r/{h}": f"{n:x}" * 40 for n, h in enumerate("pqrs", 1)},
-            **(refs or {}),
-        }
+        refs = {"refs/heads/master": self.MASTER,
+                "refs/heads/swarm/run/20261213T122305Z-21bb5a": "c" * 40,
+                **{f"refs/heads/preserve/r/{h}": f"{n:x}" * 40 for n, h in enumerate("pqrs", 1)},
+                **(refs or {})}
         anc = set(ancestors)
-        return {
-            "resolve": refs.get,
-            "contains": lambda commit, tip: commit == tip or (commit, tip) in anc,
-            "has_path": lambda commit, path: (commit, path) in set(paths),
-        }
+        return {"resolve": refs.get,
+                "contains": lambda commit, tip: commit == tip or (commit, tip) in anc,
+                "has_path": lambda commit, path: (commit, path) in set(paths)}
 
     def snapshot(self, started=4):
-        return {
-            "mode": "swarm",
-            "state": "stopped",
-            "started": started,
-            "archived": 0,
-            "unarchived": started,
-            "blocked": started,
-            "reason": "all own-clone depart --repo checks exited 1 (work NOT preserved)",
-        }
+        return {"mode": "swarm", "state": "stopped", "started": started, "archived": 0,
+                "unarchived": started, "blocked": started,
+                "reason": "all own-clone depart --repo checks exited 1 (work NOT preserved)"}
 
     def preserved(self, n, h):
-        return {
-            "ref": f"refs/heads/preserve/r/{h}",
-            "commit": f"{n:x}" * 40,
-            "depart": "exit 0",
-            "evidence": self.RECOVERY,
-        }
+        return {"ref": f"refs/heads/preserve/r/{h}", "commit": f"{n:x}" * 40, "depart": "exit 0",
+                "evidence": self.RECOVERY}
 
     def disposition(self, retired="not-retired", complete="unfinished", **over):
-        handles = {
-            h: {"preserved": self.preserved(n, h), "retired": retired, "complete": complete}
-            for n, h in enumerate("pqrs", 1)
-        }
-        return {
-            "run": "T",
-            "revision": self.REV,
-            "recorded_at": "2026-12-18T12:00:00Z",
-            "by": self.ME,
-            "evidence": [self.RECOVERY],
-            "handles": handles,
-            **over,
-        }
+        handles = {h: {"preserved": self.preserved(n, h), "retired": retired, "complete": complete}
+                   for n, h in enumerate("pqrs", 1)}
+        return {"run": "T", "revision": self.REV, "recorded_at": "2026-12-18T12:00:00Z",
+                "by": self.ME, "evidence": [self.RECOVERY], "handles": handles, **over}
 
     def view(self, disposition, record=None, checks=None):
-        return self.m.stopped_run_view(
-            "T", self.REV, record or self.snapshot(), disposition, "d" * 40, checks or self.checks()
-        )
+        return self.m.stopped_run_view("T", self.REV, record or self.snapshot(), disposition,
+                                       "d" * 40, checks or self.checks())
 
     def test_a_later_preservation_supersedes_the_snapshot_without_touching_it(self):
         record = self.snapshot()
@@ -4271,15 +3487,10 @@ class StoppedRunDispositionTests(unittest.TestCase):
         d = self.disposition()
         merge, verdict = "e" * 40, "9" * 40
         d["handles"]["p"]["complete"] = {"how": "merged", "pr": 3197, "commit": merge}
-        d["handles"]["q"]["complete"] = {
-            "how": "stop-verdict",
-            "path": "research/q/VERDICT.md",
-            "commit": verdict,
-        }
-        ok = self.checks(
-            ancestors={(merge, self.MASTER), (verdict, self.MASTER)},
-            paths={(verdict, "research/q/VERDICT.md")},
-        )
+        d["handles"]["q"]["complete"] = {"how": "stop-verdict", "path": "research/q/VERDICT.md",
+                                         "commit": verdict}
+        ok = self.checks(ancestors={(merge, self.MASTER), (verdict, self.MASTER)},
+                         paths={(verdict, "research/q/VERDICT.md")})
         f = self.view(d, checks=ok)["facts"]
         self.assertEqual((f["preserved"], f["complete"], f["unfinished"]), (4, 2, 2))
         # A merge that is not on master proves nothing: the snapshot governs.
@@ -4310,15 +3521,9 @@ class StoppedRunDispositionTests(unittest.TestCase):
                 self.assertTrue(v["problems"])
                 self.assertNotIn("facts", v)
                 self.assertIn("INVALID, snapshot governs", self.m.view_words(v))
-        self.assertTrue(
-            self.m.disposition_problems(
-                "T",
-                self.REV,
-                {**self.snapshot(), "state": "draining"},
-                self.disposition(),
-                self.checks(),
-            )
-        )
+        self.assertTrue(self.m.disposition_problems(
+            "T", self.REV, {**self.snapshot(), "state": "draining"}, self.disposition(),
+            self.checks()))
         lines = self.m.disposition_lines([self.view(cases["revision"])])
         self.assertEqual(len(lines), 1)
         self.assertIn("invalid, snapshot governs", lines[0])
@@ -4333,18 +3538,14 @@ class StoppedRunDispositionTests(unittest.TestCase):
         self.assertEqual((f["retirement_unknown"], f["completion_unknown"]), (2, 1))
         self.assertEqual(f["outstanding_custody"], 4)
         lines = self.m.disposition_lines(
-            [{"tag": "T", "problems": ["T: disposition 0123 unreadable"], "source": "snapshot"}]
-        )
+            [{"tag": "T", "problems": ["T: disposition 0123 unreadable"], "source": "snapshot"}])
         self.assertIn("unreadable", lines[0])
 
     def test_e_four_runs_reproduce_the_recovery_accounts(self):
         """50 clones preserved; fef7c5's 16 retired as 21bb5a records; 34 others not retired."""
-        runs = {
-            "fef7c5": (16, {"how": "physical-kill", "evidence": self.RECOVERY}, 4),
-            "e16abd": (16, "not-retired", 6),
-            "b6e122": (6, "not-retired", 3),
-            "fc222c": (12, "not-retired", 6),
-        }
+        runs = {"fef7c5": (16, {"how": "physical-kill", "evidence": self.RECOVERY}, 4),
+                "e16abd": (16, "not-retired", 6), "b6e122": (6, "not-retired", 3),
+                "fc222c": (12, "not-retired", 6)}
         views, refs, merged = [], {}, set()
         for tag, (n, retired, done) in runs.items():
             handles = {}
@@ -4356,38 +3557,18 @@ class StoppedRunDispositionTests(unittest.TestCase):
                     mc = f"{i:02d}{tag}".ljust(40, "e")
                     merged.add((mc, self.MASTER))
                     complete = {"how": "merged", "pr": 3186 + i, "commit": mc}
-                handles[f"h{i}"] = {
-                    "preserved": {
-                        "ref": ref,
-                        "commit": commit,
-                        "depart": "exit 0",
-                        "evidence": self.RECOVERY,
-                    },
-                    "retired": retired,
-                    "complete": complete,
-                }
-            views.append(
-                (
-                    {
-                        "run": tag,
-                        "revision": self.REV,
-                        "recorded_at": "2026-12-18T12:00:00Z",
-                        "by": self.ME,
-                        "evidence": [self.RECOVERY],
-                        "handles": handles,
-                    },
-                    self.snapshot(n),
-                )
-            )
+                handles[f"h{i}"] = {"preserved": {"ref": ref, "commit": commit, "depart": "exit 0",
+                                                  "evidence": self.RECOVERY},
+                                    "retired": retired, "complete": complete}
+            views.append(({"run": tag, "revision": self.REV, "recorded_at": "2026-12-18T12:00:00Z",
+                           "by": self.ME, "evidence": [self.RECOVERY], "handles": handles},
+                          self.snapshot(n)))
         ok = self.checks(refs, ancestors=merged)
         got = [self.m.stopped_run_view(d["run"], self.REV, r, d, "d" * 40, ok) for d, r in views]
         self.assertEqual([v["problems"] for v in got], [[]] * 4)
         line = self.m.disposition_lines(got)[0]
-        self.assertIn(
-            "of 50 handles preserved 50 (unknown 0), retired 16, outstanding custody 34 "
-            "(not retired 34, unknown 0), complete 19, unfinished 31",
-            line,
-        )
+        self.assertIn("of 50 handles preserved 50 (unknown 0), retired 16, outstanding custody 34 "
+                      "(not retired 34, unknown 0), complete 19, unfinished 31", line)
         self.assertEqual([v["facts"]["retired"] for v in got], [16, 0, 0, 0])
 
     def test_dispose_appends_on_origin_and_runs_reads_it_over_the_frozen_snapshot(self):
@@ -4397,46 +3578,20 @@ class StoppedRunDispositionTests(unittest.TestCase):
         a = sb.clone("a")
         m = module(a)
         tag, recovery = "20261212T163952Z-fef7c5", "20261213T122305Z-21bb5a"
-        self.assertTrue(
-            m.write_ref(m.RUN_PREFIX + tag, "run.json", self.snapshot(1), "", "stop")[0]
-        )
-        self.assertTrue(
-            m.write_ref(
-                m.RUN_PREFIX + recovery,
-                "run.json",
-                {**self.snapshot(1), "blocked": 0},
-                "",
-                "recovered",
-            )[0]
-        )
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + tag, "run.json", self.snapshot(1), "", "stop")[0])
+        self.assertTrue(m.write_ref(m.RUN_PREFIX + recovery, "run.json",
+                                    {**self.snapshot(1), "blocked": 0}, "", "recovered")[0])
         _git(a, "commit", "--allow-empty", "-m", "preserved prototype")
         work = _git(a, "rev-parse", "HEAD")
         _git(a, "push", "origin", f"{work}:refs/heads/preserve/{tag}/slug")
         run_sha = _git(a, "ls-remote", "origin", m.RUN_PREFIX + tag).split()[0]
         before = _git(a, "show", f"{run_sha}:run.json")
-        ev = (
-            f"swarm/run/{recovery}@"
-            + _git(a, "ls-remote", "origin", m.RUN_PREFIX + recovery).split()[0]
-        )
-        d = {
-            "run": tag,
-            "revision": run_sha,
-            "recorded_at": "2026-12-18T12:00:00Z",
-            "by": self.ME,
-            "evidence": [ev],
-            "handles": {
-                "slug": {
-                    "preserved": {
-                        "ref": f"refs/heads/preserve/{tag}/slug",
-                        "commit": work,
-                        "depart": "exit 0",
-                        "evidence": ev,
-                    },
-                    "retired": {"how": "physical-kill", "evidence": ev},
-                    "complete": "unfinished",
-                }
-            },
-        }
+        ev = f"swarm/run/{recovery}@" + _git(a, "ls-remote", "origin", m.RUN_PREFIX + recovery).split()[0]
+        d = {"run": tag, "revision": run_sha, "recorded_at": "2026-12-18T12:00:00Z", "by": self.ME,
+             "evidence": [ev], "handles": {"slug": {
+                 "preserved": {"ref": f"refs/heads/preserve/{tag}/slug", "commit": work,
+                               "depart": "exit 0", "evidence": ev},
+                 "retired": {"how": "physical-kill", "evidence": ev}, "complete": "unfinished"}}}
         path = pathlib.Path(tmp.name) / "d.json"
         path.write_text(json.dumps(d))
         r = tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path))
@@ -4455,15 +3610,11 @@ class StoppedRunDispositionTests(unittest.TestCase):
         r = tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path))
         self.assertEqual(r.returncode, 1)
         self.assertIn("nothing written", r.stderr)
-        self.assertEqual(
-            _git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0], first
-        )
+        self.assertEqual(_git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0], first)
         # A later valid disposition appends to the chain; the earlier one stays as history.
         d["handles"]["slug"]["complete"] = "unknown"
         path.write_text(json.dumps(d))
-        self.assertEqual(
-            tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path)).returncode, 0
-        )
+        self.assertEqual(tool(a, "swarm.py", "run", "dispose", tag, "--file", str(path)).returncode, 0)
         head = _git(a, "ls-remote", "origin", m.DISPOSITION_PREFIX + tag).split()[0]
         _git(a, "fetch", "-q", "origin", head)
         self.assertEqual(_git(a, "rev-parse", f"{head}^"), first)

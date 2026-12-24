@@ -5,7 +5,6 @@ suffix splits write only list boundaries. Interior member-to-header handles may
 be stale. The two front bands are always packet ends, and popping refreshes the
 new end before it can become a front. The verifier checks the scalar trace.
 """
-
 from argparse import ArgumentParser
 from collections import Counter
 from itertools import product
@@ -52,7 +51,7 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
 
     def refresh(packet):
         owner[packet.last] = packet
-        counts["endpoint handle writes"] += 1
+        counts['endpoint handle writes'] += 1
 
     def merge(left, right):
         assert left.next is right and left.word == right.word
@@ -62,7 +61,7 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
         left.mass += right.mass
         refresh(left)
         unlink(right)
-        counts["merges"] += 1
+        counts['merges'] += 1
         return left
 
     def coalesce(packet):
@@ -171,7 +170,7 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
             first_selected = loser
             band = previous[loser]
             while band >= 0:
-                counts["additional widths read for partial selection"] += 1
+                counts['additional widths read for partial selection'] += 1
                 if selected_mass + width[band] >= a:
                     break
                 selected_mass += width[band]
@@ -193,19 +192,12 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
                 refresh(old)
                 refresh(packet)
                 link(old, packet)
-                counts["partial splits"] += 1
+                counts['partial splits'] += 1
             if reference is not None:
                 remaining = a
                 band = packet.last
                 for _ in range(count):
-                    assert reference[0][logical] == (
-                        winner,
-                        band,
-                        remaining,
-                        width[band],
-                        left_word,
-                        right_word,
-                    )
+                    assert reference[0][logical] == (winner, band, remaining, width[band], left_word, right_word)
                     remaining -= width[band]
                     band = previous[band]
                     logical += 1
@@ -217,9 +209,9 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
             link(winner_packet, packet)
             packet.word = result
             coalesce(packet)
-            counts["batches"] += 1
-            counts["eliminated"] += count - 1
-            counts["max batch"] = max(counts["max batch"], count)
+            counts['batches'] += 1
+            counts['eliminated'] += count - 1
+            counts['max batch'] = max(counts['max batch'], count)
         else:
             if reference is not None:
                 assert reference[0][logical] == (winner, loser, a, b, left_word, right_word)
@@ -249,7 +241,7 @@ def run(labels, widths, primary, partial=False, reference=None, verify=False):
     if reference is not None:
         assert logical == len(reference[0])
         assert (winner, owner[winner].word) == reference[1:]
-    counts["elementary cuts"] = logical
+    counts['elementary cuts'] = logical
     return counts
 
 
@@ -266,13 +258,13 @@ def tests():
                 for partial in (False, True):
                     run(*args, partial=partial, reference=reference, verify=True)
                     count += 1
-    print(count, "endpoint-only packet/scalar comparisons", flush=True)
+    print(count, 'endpoint-only packet/scalar comparisons', flush=True)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("paths", nargs="*")
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('paths', nargs='*')
     options = parser.parse_args()
     if options.check:
         tests()
@@ -281,9 +273,4 @@ if __name__ == "__main__":
         args = initial(text)
         reference = compare_trace(*args)
         for partial in (False, True):
-            print(
-                Path(path).name,
-                "partial" if partial else "whole",
-                dict(run(*args, partial=partial, reference=reference)),
-                flush=True,
-            )
+            print(Path(path).name, 'partial' if partial else 'whole', dict(run(*args, partial=partial, reference=reference)), flush=True)

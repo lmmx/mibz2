@@ -31,18 +31,9 @@ JUST = (
 )
 SCALING = ("bench-release-scaling", ["v0.5.29", "py-0.5.28"])
 DECODE = ("bench-release-decode-parallel", ["v0.5.29", "v0.5.28"])
-OK = {
-    "check_runs": [
-        {
-            "id": 1,
-            "name": "ab-recipe-validation",
-            "head_sha": None,
-            "status": "completed",
-            "conclusion": "success",
-            "app": {"slug": "github-actions"},
-        }
-    ]
-}
+OK = {"check_runs": [{"id": 1, "name": "ab-recipe-validation", "head_sha": None,
+                      "status": "completed", "conclusion": "success",
+                      "app": {"slug": "github-actions"}}]}
 
 
 class Admission(unittest.TestCase):
@@ -77,13 +68,8 @@ class Admission(unittest.TestCase):
             self.assertIn("must succeed", self.refusal(recipe, args, checks=False))
 
     def test_arguments_no_queue_row_carries_are_refused(self):
-        for args in (
-            ["v0.5.30", "v0.5.29"],
-            ["v0.5.29"],
-            ["py-0.5.28", "v0.5.29"],
-            [],
-            ["v0.5.29", "py-0.5.28", "extra"],
-        ):
+        for args in (["v0.5.30", "v0.5.29"], ["v0.5.29"], ["py-0.5.28", "v0.5.29"], [],
+                     ["v0.5.29", "py-0.5.28", "extra"]):
             self.assertIn("no validated queue row", self.refusal(SCALING[0], args), args)
         # another recipe's row never admits this recipe's arguments
         self.assertIn("no validated queue row", self.refusal(DECODE[0], SCALING[1]))
@@ -109,7 +95,6 @@ class Admission(unittest.TestCase):
         self.git("commit", "-qm", "reader")
         self.pin = self.git("rev-parse", "HEAD")
         from unittest import mock
-
         with mock.patch.object(ab_recipe_ci, "LEGACY_RECIPES", legacy):
             self.assertIn("needs validate-bench-release-scaling", self.refusal(*SCALING))
 
@@ -118,10 +103,8 @@ class Admission(unittest.TestCase):
             ab_recipe_ci.queue_args(self.repo, self.pin, "bench-release-scaling"),
             [["v0.5.29", "py-0.5.28"]],
         )
-        self.assertEqual(
-            ab_recipe_ci.parameterised(self.repo, self.pin),
-            {"bench-release-scaling": 2, "bench-release-decode-parallel": 2},
-        )
+        self.assertEqual(ab_recipe_ci.parameterised(self.repo, self.pin),
+                         {"bench-release-scaling": 2, "bench-release-decode-parallel": 2})
 
 
 class SignalAncestry(unittest.TestCase):
@@ -140,9 +123,7 @@ class SignalAncestry(unittest.TestCase):
             self.sh("config", k, v)
         (self.repo / "bench").mkdir()
         (self.repo / "bench/workstation-queue.txt").write_text("# queue\n")
-        self.sh("add", ".")
-        self.sh("commit", "-qm", "base")
-        self.sh("push", "-q", "origin", "HEAD:master")
+        self.sh("add", "."); self.sh("commit", "-qm", "base"); self.sh("push", "-q", "origin", "HEAD:master")
         self.sh("checkout", "-qb", "queue-pr")
         (self.repo / "bench/workstation-queue.txt").write_text(QUEUE)
         self.sh("commit", "-qam", "queue rows")
@@ -159,25 +140,16 @@ class SignalAncestry(unittest.TestCase):
         return subprocess.check_output(["git", *args], cwd=cwd or self.repo, text=True).strip()
 
     def test_the_trees_match_but_only_the_merge_commit_is_on_the_branch(self):
-        self.assertEqual(
-            self.sh("rev-parse", f"{self.pr_head}^{{tree}}"),
-            self.sh("rev-parse", f"{self.merge}^{{tree}}"),
-        )
+        self.assertEqual(self.sh("rev-parse", f"{self.pr_head}^{{tree}}"), self.sh("rev-parse", f"{self.merge}^{{tree}}"))
         self.assertNotEqual(self.pr_head, self.merge)
 
     def test_a_squash_merged_pr_head_is_refused_and_its_merge_commit_admitted(self):
         for recipe in (SCALING[0], DECODE[0]):
-            why = ab_recipe_ci.ancestry_refusal(
-                self.repo, self.pr_head, recipe, queue_at="origin/master"
-            )
+            why = ab_recipe_ci.ancestry_refusal(self.repo, self.pr_head, recipe, queue_at="origin/master")
             self.assertIn("is not on master", why)
             self.assertIn("squash-merged", why)
             self.assertIn(self.merge[:12], why)  # the branch head to signal instead
-            self.assertIsNone(
-                ab_recipe_ci.ancestry_refusal(
-                    self.repo, self.merge, recipe, queue_at="origin/master"
-                )
-            )
+            self.assertIsNone(ab_recipe_ci.ancestry_refusal(self.repo, self.merge, recipe, queue_at="origin/master"))
 
     def test_an_untagged_candidate_is_resolved_by_its_own_commit_only_on_master(self):
         # a release candidate named by its full commit (0.5.32 candidate against 0.5.31)
@@ -190,32 +162,14 @@ class SignalAncestry(unittest.TestCase):
         # by the ready gate at full depth, so the validator accepts a present commit
         shallow = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(shallow, ignore_errors=True))
-        self.sh(
-            "clone",
-            "-q",
-            "--depth=1",
-            f"file://{self.repo.parent / 'origin.git'}",
-            str(shallow / "c"),
-            cwd=shallow,
-        )
+        self.sh("clone", "-q", "--depth=1", f"file://{self.repo.parent / 'origin.git'}", str(shallow / "c"), cwd=shallow)
         self.assertEqual(rpv.resolve(shallow / "c", self.merge), self.merge)
 
     def test_the_signal_command_refuses_the_head_before_the_tag_moves(self):
         env = {**os.environ, "GH": "false"}
         done = subprocess.run(
-            [
-                "python3",
-                str(Path(__file__).with_name("ab_recipe_ci.py")),
-                "signal",
-                self.pr_head,
-                SCALING[0],
-                "o/r",
-            ],
-            cwd=self.repo,
-            env=env,
-            capture_output=True,
-            text=True,
-        )
+            ["python3", str(Path(__file__).with_name("ab_recipe_ci.py")), "signal", self.pr_head, SCALING[0], "o/r"],
+            cwd=self.repo, env=env, capture_output=True, text=True)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("is not on master", done.stderr)
 
@@ -266,13 +220,8 @@ class SignalAfterUnrelatedPushes(unittest.TestCase):
 
     def verdict(self, recipe, checks):
         runs = {"total_count": len(checks), "check_runs": checks}
-        return ab_recipe_ci.ancestry_refusal(
-            self.repo, self.pin, recipe, queue_at="origin/master"
-        ) or (
-            ab_recipe_ci.signal_refusal(
-                self.repo, self.pin, recipe, lambda: runs, queue_at="origin/master"
-            )
-        )
+        return ab_recipe_ci.ancestry_refusal(self.repo, self.pin, recipe, queue_at="origin/master") or (
+            ab_recipe_ci.signal_refusal(self.repo, self.pin, recipe, lambda: runs, queue_at="origin/master"))
 
     def test_unrelated_pushes_leave_the_pin_signallable_on_its_own_check(self):
         for n in range(3):
@@ -289,9 +238,7 @@ class SignalAfterUnrelatedPushes(unittest.TestCase):
 
     def test_a_changed_row_blocks_the_old_pin(self):
         self.commit("unrelated")
-        self.commit(
-            "queue: the next release", "# queue\n" + self.ROWS.replace("v0.5.33", "v0.5.34")
-        )
+        self.commit("queue: the next release", "# queue\n" + self.ROWS.replace("v0.5.33", "v0.5.34"))
         for recipe in self.RECIPES:
             why = self.verdict(recipe, [self.check(self.pin, "success", 1)])
             self.assertIn("does not carry the default branch's queue row", why, recipe)
@@ -308,28 +255,15 @@ class SignalAfterUnrelatedPushes(unittest.TestCase):
         before = self.sh("rev-parse", f"{self.pin}~1")
         runs = {"check_runs": []}
         self.assertIsNone(
-            ab_recipe_ci.signal_refusal(
-                self.repo, before, "bench-release-in-memory", lambda: runs, queue_at="origin/master"
-            )
-        )
+            ab_recipe_ci.signal_refusal(self.repo, before, "bench-release-in-memory", lambda: runs, queue_at="origin/master"))
 
     def test_the_signal_command_refuses_the_old_pin_once_its_row_is_gone(self):
         self.commit("queue: retire the History runs", "# queue\n")
         env = {**os.environ, "GH": "false"}
         done = subprocess.run(
-            [
-                "python3",
-                str(Path(__file__).with_name("ab_recipe_ci.py")),
-                "signal",
-                self.pin,
-                "bench-release-in-memory",
-                "o/r",
-            ],
-            cwd=self.repo,
-            env=env,
-            capture_output=True,
-            text=True,
-        )
+            ["python3", str(Path(__file__).with_name("ab_recipe_ci.py")), "signal", self.pin,
+             "bench-release-in-memory", "o/r"],
+            cwd=self.repo, env=env, capture_output=True, text=True)
         self.assertNotEqual(done.returncode, 0)
         self.assertIn("no queue row on the default branch any more", done.stderr)
 
@@ -342,7 +276,6 @@ class ValidationWorkflow(unittest.TestCase):
 
     def workflow(self, name):
         import yaml
-
         return yaml.safe_load((self.ROOT / ".github/workflows" / name).read_text())
 
     # The workflow's two expressions, pinned verbatim and evaluated with GitHub's `a && b || c`
@@ -355,10 +288,8 @@ class ValidationWorkflow(unittest.TestCase):
 
     def group(self, text, event, ref, sha, label=""):
         self.assertEqual(text, self.GROUP)
-        return (
-            f"AB recipe validation-{ref if event == 'pull_request' else sha}"
-            f"-{'daily' if event == 'schedule' else 'commit'}-{label}"
-        )
+        return (f"AB recipe validation-{ref if event == 'pull_request' else sha}"
+                f"-{'daily' if event == 'schedule' else 'commit'}-{label}")
 
     def evaluate(self, text, event, ref, sha):
         self.assertEqual(text, self.CANCEL)
@@ -370,12 +301,8 @@ class ValidationWorkflow(unittest.TestCase):
         job = flow["jobs"]["ab-recipe-validation"]
         self.assertNotIn("name", job)  # the check run is named by the job id
         checkout = job["steps"][0]
-        self.assertEqual(
-            checkout["with"]["ref"], "${{ github.event.pull_request.head.sha || github.sha }}"
-        )
-        self.assertIn(
-            "ab_recipe_ci.py aggregate", job["steps"][-1]["run"]
-        )  # the aggregate of the matrix
+        self.assertEqual(checkout["with"]["ref"], "${{ github.event.pull_request.head.sha || github.sha }}")
+        self.assertIn("ab_recipe_ci.py aggregate", job["steps"][-1]["run"])  # the aggregate of the matrix
         on = flow[True]  # YAML 1.1 reads `on` as true
         self.assertEqual(on["push"]["branches"], ["main", "master"])
         self.assertNotIn("paths", on["push"])  # every default-branch commit gets its own check
@@ -390,9 +317,7 @@ class ValidationWorkflow(unittest.TestCase):
         q = self.group(conc["group"], "pull_request", "refs/pull/1/merge", "b" * 40, "ready")
         self.assertEqual(p, q)
         # adding another label must not cancel the run that `ready` asked for
-        self.assertNotEqual(
-            p, self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40, "bug")
-        )
+        self.assertNotEqual(p, self.group(conc["group"], "pull_request", "refs/pull/1/merge", "a" * 40, "bug"))
         self.assertTrue(self.evaluate(conc["cancel-in-progress"], "pull_request", "", ""))
 
 
@@ -410,13 +335,9 @@ class WikidataX4(unittest.TestCase):
         self.assertEqual(rpv.WHOLE[g], b"mibz2-whole")
 
     def test_x4_row_is_found_by_its_own_name_only(self):
-        row = (
-            f"bench-release-decode-parallel-x4    master    args=v0.5.29,v0.5.28    expect=90m    "
-            f"refs=v0.5.29@{NEW_COMMIT},v0.5.28@{OLD_COMMIT}    desc\n"
-        )
-        self.assertEqual(
-            len(list(rpv.queue_rows(QUEUE + row, "bench-release-decode-parallel-x4"))), 1
-        )
+        row = (f"bench-release-decode-parallel-x4    master    args=v0.5.29,v0.5.28    expect=90m    "
+               f"refs=v0.5.29@{NEW_COMMIT},v0.5.28@{OLD_COMMIT}    desc\n")
+        self.assertEqual(len(list(rpv.queue_rows(QUEUE + row, "bench-release-decode-parallel-x4"))), 1)
         self.assertEqual(len(list(rpv.queue_rows(QUEUE + row, "bench-release-decode-parallel"))), 1)
 
 
@@ -434,9 +355,7 @@ class Validator(unittest.TestCase):
         run("config", "user.name", "T")
         run("config", "user.email", "t@example.com")
         run("commit", "-qm", "x", "--allow-empty")
-        self.commit = subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], cwd=self.repo, text=True
-        ).strip()
+        self.commit = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=self.repo, text=True).strip()
         self.run_git = run
 
     def exes(self, new_marker=True, old_marker=False, whole=True):
@@ -474,18 +393,14 @@ class Validator(unittest.TestCase):
     def test_a_pair_that_both_speak_the_protocol_plans_as_current(self):
         self.tag_all()
         new, old = self.exes(old_marker=True)
-        self.assertEqual(
-            self.validate(*DECODE[:1], DECODE[1], new, old, self.pinned_to_head())[0], "current"
-        )
+        self.assertEqual(self.validate(*DECODE[:1], DECODE[1], new, old, self.pinned_to_head())[0], "current")
 
     def test_unqueued_or_unpinned_releases_are_refused(self):
         self.tag_all()
         new, old = self.exes()
         with self.assertRaisesRegex(rpv.Refused, "no queue row"):
             self.validate(SCALING[0], ["v0.5.30", "v0.5.29"], new, old, self.pinned_to_head())
-        bare = self.pin(
-            QUEUE.replace(f"refs=v0.5.29@{NEW_COMMIT},py-0.5.28@{OLD_COMMIT}", "refs=-")
-        )
+        bare = self.pin(QUEUE.replace(f"refs=v0.5.29@{NEW_COMMIT},py-0.5.28@{OLD_COMMIT}", "refs=-"))
         with self.assertRaisesRegex(rpv.Refused, "does not pin"):
             self.validate(*SCALING[:1], SCALING[1], new, old, bare)
 

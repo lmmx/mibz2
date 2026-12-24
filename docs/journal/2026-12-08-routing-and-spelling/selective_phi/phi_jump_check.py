@@ -93,13 +93,11 @@ def trial(m):
         assert all(runs[i][1] == 2 for i in diff)
         used.update(diff)
         shortest = min(shortest, d)
-    print(
-        f"m={m} N={2 * n} r={len(runs)} primary={y - 1} y={y} "
-        f"jump={end} variant_jump={alt_end} length={length} "
-        f"min_variant_length={shortest} disjoint_triples={len(used) // 3}"
-    )
+    print(f'm={m} N={2*n} r={len(runs)} primary={y-1} y={y} '
+          f'jump={end} variant_jump={alt_end} length={length} '
+          f'min_variant_length={shortest} disjoint_triples={len(used)//3}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     for size in (5, 25, 125):
         trial(size)

@@ -30,7 +30,8 @@ class Chunk:
         self.slots = [-1] * self.capacity
 
     def values(self):
-        return [self.slots[(self.lo + i) % self.capacity] for i in range(self.count)]
+        return [self.slots[(self.lo + i) % self.capacity]
+                for i in range(self.count)]
 
     def append(self, code):
         assert self.count < self.capacity
@@ -243,16 +244,14 @@ def check(p, order, cuts, lengths, capacity):
         output_length += off
         visited += len(expect)
         all_codes.extend(got)
-        adjacent += sum(abs(a - b) == 1 for a, b in zip(expect, expect[1:]))
+        adjacent += sum(abs(a-b) == 1 for a, b in zip(expect, expect[1:]))
         if closed and len(expect) > 1:
             adjacent += abs(expect[-1] - expect[0]) == 1
     assert visited == len(p) and sorted(all_codes) == list(range(len(p)))
     assert output_length == sum(lengths)
     assert chunk_count == built.live_chunks
     assert built.births - built.binary == len(cuts) + len(built.closed)
-    assert built.births + built.unary + built.binary + len(built.closed) - built.self_closed == len(
-        p
-    )
+    assert built.births + built.unary + built.binary + len(built.closed) - built.self_closed == len(p)
     assert capacity * (chunk_count - len(cuts) - len(built.closed)) < 2 * len(p)
     assert max(built.moves) <= capacity.bit_length() - 1
 
@@ -287,15 +286,8 @@ def check(p, order, cuts, lengths, capacity):
 
 
 def main():
-    totals = dict(
-        cases=0,
-        moved_members=0,
-        final_chunks=0,
-        implicit_spans=0,
-        max_n=0,
-        random_cases=0,
-        failures=0,
-    )
+    totals = dict(cases=0, moved_members=0, final_chunks=0, implicit_spans=0,
+                  max_n=0, random_cases=0, failures=0)
 
     def run(p, order, cuts, lengths, capacity):
         moved, chunks, spans = check(p, order, cuts, lengths, capacity)
@@ -315,14 +307,15 @@ def main():
                 for order in permutations(range(n)):
                     for capacity in (1, 2, 3, 4, 16, 32, 64):
                         # Lengths are deliberately unequal and include long words.
-                        lengths = [1 + ((t * 11 + p[order[t]] * 7) % 37) for t in range(n)]
+                        lengths = [1 + ((t * 11 + p[order[t]] * 7) % 37)
+                                   for t in range(n)]
                         run(p, order, cuts, lengths, capacity)
     # All n=5 permutations/event orders with canonical cuts, nonuniform lengths.
     n = 5
     for p in permutations(range(n)):
         cuts = {min(c) for c in cycles(p)}
         for order in permutations(range(n)):
-            lengths = [1 + (17 * t + order[t]) % 73 for t in range(n)]
+            lengths = [1 + (17*t + order[t]) % 73 for t in range(n)]
             for capacity in (2, 3, 32):
                 run(p, order, cuts, lengths, capacity)
     # Larger deterministic permutations exercise ring wrap and repeated merging.

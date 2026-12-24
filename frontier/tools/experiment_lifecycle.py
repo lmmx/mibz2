@@ -88,10 +88,7 @@ CONTINUATION = {
     "yielded": ("waiting", "partial progress archived; waiting for the remaining batches"),
     "stalled": ("waiting", "yielded and awaiting its next batch (scheduling delay)"),
     "complete": ("ready", "final evidence archived; read and judge it, a bundle is not a PASS"),
-    "recovery-required": (
-        "failed",
-        "ended without final evidence: recover publication, never rerun",
-    ),
+    "recovery-required": ("failed", "ended without final evidence: recover publication, never rerun"),
     "suspended": ("waiting", "suspended between batches; resumes only at the same pin"),
     "superseded": ("superseded", "attempt superseded or abandoned; history preserved"),
     "malformed": ("unknown", "receipts inconsistent"),
@@ -259,11 +256,7 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
     out = {"attempt": attempt, "cooperative": bool(st.get("cooperative")), "batches_done": 0}
     bad = [k for k, v in events.items() if isinstance(v, dict) and v.get("malformed")]
     if bad:
-        return {
-            **out,
-            "state": "malformed",
-            "detail": f"malformed receipt(s): {', '.join(sorted(bad))}",
-        }
+        return {**out, "state": "malformed", "detail": f"malformed receipt(s): {', '.join(sorted(bad))}"}
     if not st:
         return {**out, "state": "malformed", "detail": "no started receipt"}
     has_batch = any(EVENT.fullmatch(k) and k.startswith("batch-") for k in events)
@@ -279,11 +272,7 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
     out["batches_done"] = len(done)
     if evd:
         if evd.get("completeness") != "final" or len(done) != total:
-            return {
-                **out,
-                "state": "malformed",
-                "detail": "evidence receipt without a complete final grid",
-            }
+            return {**out, "state": "malformed", "detail": "evidence receipt without a complete final grid"}
         detail = f"{len(done)}/{total} batches; final {evd.get('run')}"
         if end and end.get("exit") not in (0, None):
             # A nonzero end with final evidence is a failed *publication* later recovered
@@ -296,11 +285,7 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
                 or done[-1].get("completeness") != "final"
                 or any(r.get("overran") for r in done)
             ):
-                return {
-                    **out,
-                    "state": "malformed",
-                    "detail": f"final evidence but exit {end.get('exit')}",
-                }
+                return {**out, "state": "malformed", "detail": f"final evidence but exit {end.get('exit')}"}
             detail += f"; publication recovered after exit {end.get('exit')}"
         return {**out, "state": "complete", "detail": detail}
     if end:
@@ -318,38 +303,18 @@ def interpret(events, now, attempt="", later_start=None, overrun_hours=12):
     sus = events.get("suspended")
     if sus:
         state = SUSPEND_REASONS.get(sus.get("reason"), "suspended")
-        return {
-            **out,
-            "state": state,
-            "detail": f"{sus.get('reason')}: {sus.get('note', '')}".strip(),
-        }
+        return {**out, "state": state, "detail": f"{sus.get('reason')}: {sus.get('note', '')}".strip()}
     if total is not None and len(done) >= total:
-        return {
-            **out,
-            "state": "recovery-required",
-            "detail": "all batches archived, final publication missing",
-        }
+        return {**out, "state": "recovery-required", "detail": "all batches archived, final publication missing"}
     if not done:
         start = ts(st.get("started_at"))
         bs = st.get("batch_seconds")
-        if (
-            start
-            and isinstance(bs, (int, float))
-            and now - start > dt.timedelta(seconds=2 * bs + 600)
-        ):
-            return {
-                **out,
-                "state": "overdue",
-                "detail": "first batch past twice its registered batch bound",
-            }
+        if start and isinstance(bs, (int, float)) and now - start > dt.timedelta(seconds=2 * bs + 600):
+            return {**out, "state": "overdue", "detail": "first batch past twice its registered batch bound"}
         return {**out, "state": "running", "detail": f"0/{total} batches; first batch in progress"}
     last = ts(done[-1].get("active_ended_at"))
     if last and now - last >= dt.timedelta(hours=STALL_HOURS):
-        return {
-            **out,
-            "state": "stalled",
-            "detail": f"{len(done)}/{total} batches; no progress since {last:%H:%MZ}",
-        }
+        return {**out, "state": "stalled", "detail": f"{len(done)}/{total} batches; no progress since {last:%H:%MZ}"}
     return {**out, "state": "yielded", "detail": f"{len(done)}/{total} batches archived; resumable"}
 
 
@@ -357,15 +322,9 @@ def _atomic(st, evd, end, now, later_start, overrun_hours):
     if evd:
         return {"state": "complete", "detail": f"evidence {evd.get('run')}"}
     if end:
-        return {
-            "state": "recovery-required",
-            "detail": f"ended exit {end.get('exit')} without evidence",
-        }
+        return {"state": "recovery-required", "detail": f"ended exit {end.get('exit')} without evidence"}
     if later_start:
-        return {
-            "state": "superseded",
-            "detail": f"no end receipt, and {later_start} started after it",
-        }
+        return {"state": "superseded", "detail": f"no end receipt, and {later_start} started after it"}
     overdue = ts(st.get("overdue_at"))
     if overdue and now >= overdue:
         return {"state": "overdue", "detail": "past overdue_at without an end"}
@@ -437,10 +396,7 @@ def clocks(events, ready_at=None):
     active = sum((b - a).total_seconds() for a, b in windows) if windows else None
     waiting = None
     if len(windows) > 1:
-        waiting = sum(
-            max(0.0, (windows[i + 1][0] - windows[i][1]).total_seconds())
-            for i in range(len(windows) - 1)
-        )
+        waiting = sum(max(0.0, (windows[i + 1][0] - windows[i][1]).total_seconds()) for i in range(len(windows) - 1))
     evd = events.get("evidence") or {}
     returned = ts(evd.get("published_at")) or ts((events.get("ended") or {}).get("ended_at"))
     ready = ts(ready_at) if isinstance(ready_at, str) else ready_at
@@ -448,9 +404,7 @@ def clocks(events, ready_at=None):
         "queue_delay": (start - ready).total_seconds() if ready and start else None,
         "active_execution": active,
         "yielded_waiting": waiting,
-        "feedback_latency": (returned - ready).total_seconds()
-        if ready and returned and evd
-        else None,
+        "feedback_latency": (returned - ready).total_seconds() if ready and returned and evd else None,
     }
 
 
@@ -481,9 +435,7 @@ def investigation_spend(attempts, investigation, strict=False):
                 effort = v.get("effort_seconds")
                 if not _finite(effort) or effort < 0:
                     if strict:
-                        raise LifecycleError(
-                            f"{attempt} {k}: effort_seconds {effort!r} is not a spend"
-                        )
+                        raise LifecycleError(f"{attempt} {k}: effort_seconds {effort!r} is not a spend")
                     continue
                 total += effort
         else:
@@ -499,9 +451,7 @@ def investigation_ceiling(attempts, investigation):
     first = None
     for attempt, events in attempts.items():
         st = events.get("started") or {}
-        if st.get("investigation") != investigation or not _finite(
-            st.get("investigation_budget_seconds")
-        ):
+        if st.get("investigation") != investigation or not _finite(st.get("investigation_budget_seconds")):
             continue
         start = _attempt_start(attempt)
         if start is not None and (first is None or start < first[0]):
@@ -556,9 +506,7 @@ def evidence_state(attempts, recipe, pin, now, role="candidate"):
         events = attempts[a]
         res = interpret(events, now, a, later_start=later.get(a))
         evd = events.get("evidence")
-        if res["state"] == "complete" and evidence_matches(
-            evd, events.get("started"), recipe, pin, role
-        ):
+        if res["state"] == "complete" and evidence_matches(evd, events.get("started"), recipe, pin, role):
             return "complete", a, evd
     newest = mine[-1]
     res = interpret(attempts[newest], now, newest, later_start=later.get(newest))

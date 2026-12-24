@@ -1,5 +1,4 @@
 """One uint32 per touched 64-byte line; bit 31 denotes a store."""
-
 import array
 import sys
 
@@ -18,14 +17,14 @@ class Trace:
         assert 0 <= a <= b < 1 << 31
         base = int(write) << 31
         if a == b:
-            self.buffer.append(base + a)
+            self.buffer.append(base+a)
         else:
-            self.buffer.extend(range(base + a, base + b + 1))
+            self.buffer.extend(range(base+a, base+b+1))
         if len(self.buffer) >= 65536:
             self.flush()
 
     def next_phase(self):
-        self.buffer.append(0xFFFFFFFF)
+        self.buffer.append(0xffffffff)
 
     def flush(self):
         self.buffer.tofile(self.file)

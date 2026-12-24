@@ -5,7 +5,6 @@ with an unread returned preflight, pending integration, a necessary regression r
 independent eligible preparation, held dependencies, externally pending evidence, unknown or
 stale inputs and a complete release. No live state, hold, launch or network is touched.
 """
-
 from __future__ import annotations
 
 import pathlib
@@ -29,16 +28,8 @@ def live(lease):
 
 
 def card(cid, status="open", kind="build", **kw):
-    return {
-        "id": cid,
-        "status": status,
-        "kind": kind,
-        "needs": ["shell"],
-        "needs_louis": "",
-        "owned_paths": [],
-        "mechanisms": [],
-        **kw,
-    }
+    return {"id": cid, "status": status, "kind": kind, "needs": ["shell"], "needs_louis": "",
+            "owned_paths": [], "mechanisms": [], **kw}
 
 
 def release(cid="release-0-6-0", status="open", deps=(), **kw):
@@ -46,34 +37,19 @@ def release(cid="release-0-6-0", status="open", deps=(), **kw):
 
 
 def item(rid, stage, action="", blockers=()):
-    return {
-        "id": rid,
-        "stage": stage,
-        "completion_stage": stage,
-        "action": action,
-        "blockers": list(blockers),
-    }
+    return {"id": rid, "stage": stage, "completion_stage": stage, "action": action,
+            "blockers": list(blockers)}
 
 
 def state(*items, fail_closed=None):
     return {"items": list(items), "fail_closed": fail_closed}
 
 
-def scope(
-    claims, rel_state, prs=(), holds=None, can=("shell",), fresh=True, open_count=5, max_open=25
-):
-    return rs.release_frontier(
-        pr,
-        rel_state,
-        claims=claims,
-        all_holds=holds or {},
-        live=live,
-        prs=list(prs),
-        can=set(can),
-        fresh=fresh,
-        open_count=open_count,
-        max_open=max_open,
-    )
+def scope(claims, rel_state, prs=(), holds=None, can=("shell",), fresh=True,
+          open_count=5, max_open=25):
+    return rs.release_frontier(pr, rel_state, claims=claims, all_holds=holds or {}, live=live,
+                               prs=list(prs), can=set(can), fresh=fresh,
+                               open_count=open_count, max_open=max_open)
 
 
 def pr_row(n, cid, draft=False):
@@ -120,12 +96,8 @@ class ReleaseScopeTests(unittest.TestCase):
         self.assertNotIn("claim:release-0-6-0", out["eligible"])
 
     def test_independent_preparation_is_parallel_and_met_dependencies_release_the_gate(self):
-        claims = [
-            release(deps=["prep-a", "prep-b", "done-c"]),
-            card("prep-a"),
-            card("prep-b"),
-            card("done-c", status="done"),
-        ]
+        claims = [release(deps=["prep-a", "prep-b", "done-c"]), card("prep-a"), card("prep-b"),
+                  card("done-c", status="done")]
         out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate")))
         self.assertEqual(sorted(out["eligible"]), ["claim:prep-a", "claim:prep-b"])
         claims = [release(deps=["done-c"]), card("done-c", status="done")]
@@ -136,56 +108,33 @@ class ReleaseScopeTests(unittest.TestCase):
         claims = [release(deps=["fix"]), card("fix", status="review", pr=7)]
         holds = {"fix": (None, {"holder": "producer", "live": False, "base": BASE})}
         with mock.patch.dict(pr.OBSERVED_ANCESTRY, {(BASE, HEAD): True}):
-            out = scope(
-                claims,
-                state(item("release-0-6-0", "blocked-on-named-gate")),
-                prs=[pr_row(7, "fix"), pr_row(8, "elsewhere")],
-                holds=holds,
-            )
+            out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate")),
+                        prs=[pr_row(7, "fix"), pr_row(8, "elsewhere")], holds=holds)
         key = f"integration:7:{HEAD}"
         self.assertEqual(list(out["eligible"]), [key])
         self.assertIn("take-review fix --pr 7", out["actions"][key].reason)
 
     def test_shared_dependency_counts_once_across_releases(self):
-        claims = [
-            release(deps=["shared"]),
-            release("release-0-6-1", deps=["shared"]),
-            card("shared"),
-        ]
-        out = scope(
-            claims,
-            state(
-                item("release-0-6-0", "blocked-on-named-gate"),
-                item("release-0-6-1", "blocked-on-named-gate"),
-            ),
-        )
-        self.assertEqual(
-            out["eligible"], {"claim:shared": ("release:release-0-6-0", "release:release-0-6-1")}
-        )
+        claims = [release(deps=["shared"]), release("release-0-6-1", deps=["shared"]),
+                  card("shared")]
+        out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate"),
+                                  item("release-0-6-1", "blocked-on-named-gate")))
+        self.assertEqual(out["eligible"], {"claim:shared": ("release:release-0-6-0",
+                                                            "release:release-0-6-1")})
         self.assertEqual(swarm.regulatory_bound(out["eligible"], 0, 49, 9)[0], 1)
 
     def test_duplicate_prs_fail_closed(self):
         claims = [release(deps=["fix"]), card("fix")]
-        out = scope(
-            claims,
-            state(item("release-0-6-0", "blocked-on-named-gate")),
-            prs=[pr_row(7, "fix"), {**pr_row(9, "fix"), "head": {"sha": "e" * 40}}],
-        )
+        out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate")),
+                    prs=[pr_row(7, "fix"), {**pr_row(9, "fix"), "head": {"sha": "e" * 40}}])
         self.assertEqual(out["eligible"], {})
         self.assertTrue(any("duplicate open PRs" in why for _, why in out["blocked"]))
 
     def test_held_external_and_capability_blocked_supply_nothing(self):
-        claims = [
-            release(deps=["held", "owner", "rust"]),
-            card("held"),
-            card("owner", needs_louis="decide"),
-            card("rust", needs=["rust"]),
-        ]
-        out = scope(
-            claims,
-            state(item("release-0-6-0", "blocked-on-named-gate")),
-            holds={"held": (None, {"holder": "x"})},
-        )
+        claims = [release(deps=["held", "owner", "rust"]), card("held"),
+                  card("owner", needs_louis="decide"), card("rust", needs=["rust"])]
+        out = scope(claims, state(item("release-0-6-0", "blocked-on-named-gate")),
+                    holds={"held": (None, {"holder": "x"})})
         self.assertEqual(out["eligible"], {})
         self.assertEqual(len(out["blocked"]), 3)
         claims = [release(needs_louis="decide")]
@@ -194,43 +143,26 @@ class ReleaseScopeTests(unittest.TestCase):
 
     def test_externally_pending_evidence_supplies_nothing(self):
         claims = [release()]
-        for it in (
-            item("release-0-6-0", "queued-exact-candidate"),
-            item(
-                "release-0-6-0",
-                "published-awaiting-reporting",
-                action="tagged v0.6.0: bench-release-scaling pinned at abcd awaiting i9 bundle",
-            ),
-        ):
+        for it in (item("release-0-6-0", "queued-exact-candidate"),
+                   item("release-0-6-0", "published-awaiting-reporting",
+                        action="tagged v0.6.0: bench-release-scaling pinned at abcd awaiting i9 bundle")):
             out = scope(claims, state(it))
             self.assertEqual(out["eligible"], {})
             self.assertTrue(any("workstation owes" in why for _, why in out["blocked"]))
-        out = scope(
-            claims,
-            state(
-                item(
-                    "release-0-6-0",
-                    "published-awaiting-reporting",
-                    action="tagged v0.6.0: verify SHA-256 and record",
-                )
-            ),
-        )
+        out = scope(claims, state(item("release-0-6-0", "published-awaiting-reporting",
+                                       action="tagged v0.6.0: verify SHA-256 and record")))
         self.assertEqual(list(out["eligible"]), ["claim:release-0-6-0"])
 
     def test_unknown_stale_and_malformed_inputs_fail_closed(self):
         claims = [release(deps=["prep"]), card("prep")]
         ok = state(item("release-0-6-0", "blocked-on-named-gate"))
-        for out in (
-            scope(claims, ok, fresh=False),
-            scope(claims, state(item("release-0-6-0", "unknown"), fail_closed="unknown (q)")),
-            scope(claims, None),
-        ):
+        for out in (scope(claims, ok, fresh=False),
+                    scope(claims, state(item("release-0-6-0", "unknown"), fail_closed="unknown (q)")),
+                    scope(claims, None)):
             self.assertEqual(out["eligible"], {})
             self.assertTrue(out["unavailable"])
             self.assertTrue(rs.release_report(out)[0].startswith("unavailable; launch nobody"))
-        out = scope(
-            claims, state(item("release-0-6-0", "unknown", blockers=["evidence unreadable"]))
-        )
+        out = scope(claims, state(item("release-0-6-0", "unknown", blockers=["evidence unreadable"])))
         self.assertEqual(out["eligible"], {})
         self.assertIn("evidence unreadable", out["blocked"][0][1])
         out = scope([release(deps=["missing"])], ok)
@@ -247,19 +179,14 @@ class ReleaseScopeTests(unittest.TestCase):
         self.assertEqual(scope(claims, ok, open_count=25, max_open=25)["eligible"], {})
 
     def test_complete_release_and_non_releases_launch_nobody(self):
-        claims = [
-            release(status="done"),
-            card("release-swarm-scope", kind="build"),
-            card("release-0-5-24-history", kind="write"),
-            card("release-scaling-x", kind="ops"),
-            card("unrelated-p1", priority=1),
-        ]
+        claims = [release(status="done"), card("release-swarm-scope", kind="build"),
+                  card("release-0-5-24-history", kind="write"), card("release-scaling-x", kind="ops"),
+                  card("unrelated-p1", priority=1)]
         out = scope(claims, state(item("release-swarm-scope", "gate-failed")))
         self.assertEqual(out["demand"], [])
         self.assertEqual(out["eligible"], {})
-        self.assertEqual(
-            out["excluded"], ["release-0-5-24-history", "release-scaling-x", "release-swarm-scope"]
-        )
+        self.assertEqual(out["excluded"],
+                         ["release-0-5-24-history", "release-scaling-x", "release-swarm-scope"])
         self.assertIn("no live release: launch nobody", rs.release_report(out))
 
     def test_worker_scope_agrees_with_launch_projection(self):
@@ -288,20 +215,17 @@ class SwarmReleaseCommand(unittest.TestCase):
     def test_forwards_flags_to_the_projection(self):
         with mock.patch.object(rs, "main", return_value=7) as main:
             with mock.patch.object(swarm, "_tool", return_value=rs):
-                rc = swarm.main(
-                    ["swarm.py", "release", "--arrivals", "0", "--headroom", "2", "--can", "shell"]
-                )
+                rc = swarm.main(["swarm.py", "release", "--arrivals", "0", "--headroom", "2",
+                                 "--can", "shell"])
         self.assertEqual(rc, 7)
         main.assert_called_once_with(["--arrivals", "0", "--headroom", "2", "--can", "shell"])
 
     def test_unknown_arrivals_refuse_through_the_command(self):
-        with (
-            mock.patch.object(swarm, "fetch_master", return_value=None),
-            mock.patch.object(swarm, "settings", return_value=({}, [])),
-            mock.patch.object(swarm, "tempo", return_value=("open", "")),
-            mock.patch.object(swarm, "drained", return_value=None),
-            mock.patch.object(rs, "_sense") as sense,
-        ):
+        with mock.patch.object(swarm, "fetch_master", return_value=None), \
+                mock.patch.object(swarm, "settings", return_value=({}, [])), \
+                mock.patch.object(swarm, "tempo", return_value=("open", "")), \
+                mock.patch.object(swarm, "drained", return_value=None), \
+                mock.patch.object(rs, "_sense") as sense:
             rc = rs.main([])
         self.assertEqual(rc, 1)
         sense.assert_not_called()

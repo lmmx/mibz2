@@ -33,7 +33,7 @@ def local_lpf(sa, lce, radius, disjoint=False):
     for rank, target in enumerate(sa):
         if target == n:
             continue
-        for source in sa[max(0, rank - radius) : rank + radius + 1]:
+        for source in sa[max(0, rank - radius):rank + radius + 1]:
             if source < target:
                 length = lce(target, source)
                 if disjoint:
@@ -73,17 +73,11 @@ def verify(text, counters):
         for threshold in range(1, min(n, 4) + 1):
             # Edge j lies between ranks j-1 and j. The local rank window
             # [rank-radius, rank+radius] contains all edges tested below.
-            long_join = {
-                j for j in range(1, len(sa)) if bwt[j - 1] != bwt[j] and lcp[j] >= threshold
-            }
-            halo = {
-                p
-                for p, rank in enumerate(isa)
-                if any(
-                    j in long_join
-                    for j in range(max(1, rank - radius + 1), min(n, rank + radius) + 1)
-                )
-            }
+            long_join = {j for j in range(1, len(sa)) if
+                         bwt[j - 1] != bwt[j] and lcp[j] >= threshold}
+            halo = {p for p, rank in enumerate(isa) if any(
+                j in long_join for j in range(max(1, rank - radius + 1),
+                                              min(n, rank + radius) + 1))}
             for p in range(1, n):
                 if p not in halo:
                     current = lpf[p] if lpf[p] >= threshold else 0
@@ -95,15 +89,12 @@ def verify(text, counters):
             clusters = {}
             for p in sa:
                 if p + threshold <= n:
-                    clusters.setdefault(text[p : p + threshold], []).append(p)
+                    clusters.setdefault(text[p:p + threshold], []).append(p)
             loss = 0
             for starts in clusters.values():
                 size = len(starts)
-                minima = {
-                    p
-                    for j, p in enumerate(starts)
-                    if p == min(starts[max(0, j - radius) : j + radius + 1])
-                }
+                minima = {p for j, p in enumerate(starts) if p == min(
+                    starts[max(0, j - radius):j + radius + 1])}
                 assert minima == {p for p in starts if lpf[p] < threshold}
                 assert len(minima) - 1 <= (size - 1) // (radius + 1)
                 loss += len(minima) - 1
@@ -125,7 +116,6 @@ def verify(text, counters):
 
 def sentinel_padding(counters):
     """Replacing a unique least marker by a long run isolates one long join."""
-
     def cyclic(text):
         rotations = [text[i:] + text[:i] for i in range(len(text))]
         order = sorted(range(len(text)), key=rotations.__getitem__)
@@ -147,7 +137,7 @@ def sentinel_padding(counters):
             for rank in range(1, len(padded)):
                 if new_column[rank - 1] == new_column[rank]:
                     continue
-                left, right = (rotations[i] for i in new_sa[rank - 1 : rank + 1])
+                left, right = (rotations[i] for i in new_sa[rank - 1:rank + 1])
                 lcp = next(j for j in range(len(padded)) if left[j] != right[j])
                 if lcp >= n + 1:
                     long_joins.append((rank, lcp))
@@ -176,7 +166,8 @@ def witnesses():
     text = "ababbabababb"
     sa, _, _, _, lce = suffix_data(text)
     for disjoint in (False, True):
-        scores = [sum(w for _, w in greedy(local_lpf(sa, lce, k, disjoint), 4)) for k in (1, 2)]
+        scores = [sum(w for _, w in greedy(local_lpf(sa, lce, k, disjoint), 4))
+                  for k in (1, 2)]
         assert scores == [5, 4]
 
 

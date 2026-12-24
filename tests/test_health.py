@@ -308,23 +308,18 @@ class States(unittest.TestCase):
         self.assertEqual(m["state"], "obstructed")
         self.assertIn("not a healthy regulatory system", m["conditions"][0]["summary"])
 
+
     def test_stopped_run_dispositions_are_reported_and_invalid_ones_stay_unknown(self):
         obs = clear_obs()
-        obs["flow"]["stopped_dispositions"] = {
-            "disposed_runs": 4,
-            "handles": 50,
-            "preserved": 50,
-            "retired": 16,
-            "outstanding_custody": 34,
-            "complete": 19,
-        }
+        obs["flow"]["stopped_dispositions"] = {"disposed_runs": 4, "handles": 50,
+                                               "preserved": 50, "retired": 16,
+                                               "outstanding_custody": 34, "complete": 19}
         m = H.assess_flow(obs["flow"], NOW)
         self.assertEqual(m["state"], "healthy")
         self.assertEqual(m["metrics"]["stopped_preserved_handles"], 50)
         self.assertEqual(m["metrics"]["stopped_outstanding_custody"], 34)
         obs["flow"]["issues"] = ["stopped-run disposition invalid, snapshot governs: T: x"]
         self.assertEqual(H.assess_flow(obs["flow"], NOW)["state"], "unknown")
-
 
 class Stale(unittest.TestCase):
     def test_consumer_marks_old_snapshot_stale(self):

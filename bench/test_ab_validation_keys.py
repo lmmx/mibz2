@@ -42,16 +42,8 @@ class Keys(unittest.TestCase):
         self.put("Justfile", JUST)
         self.put("bench/workstation-queue.txt", QUEUE)
         self.put("bench/ab-validation-inputs.json", json.dumps(SPEC))
-        for path in (
-            "research/a/validate.py",
-            "research/b/validate.py",
-            "research/dead/validate.py",
-            "examples/ab.rs",
-            "Cargo.lock",
-            "src/lib.rs",
-            "docs/index.md",
-            "research/other/x.md",
-        ):
+        for path in ("research/a/validate.py", "research/b/validate.py", "research/dead/validate.py",
+                     "examples/ab.rs", "Cargo.lock", "src/lib.rs", "docs/index.md", "research/other/x.md"):
             self.put(path, path + "\n")
         self.commit("base")
 
@@ -69,9 +61,7 @@ class Keys(unittest.TestCase):
         return self.git("rev-parse", "HEAD")
 
     def keys(self, pin="HEAD"):
-        return {
-            n: ci.validation_key(self.root, pin, n)[0] for n in ("bench-a", "bench-b", "bench-dead")
-        }
+        return {n: ci.validation_key(self.root, pin, n)[0] for n in ("bench-a", "bench-b", "bench-dead")}
 
     def changed(self, **edits):
         before = self.keys()
@@ -118,12 +108,7 @@ class Keys(unittest.TestCase):
 
     def test_a_called_recipe_is_part_of_the_definition(self):
         before = self.keys()
-        self.put(
-            "Justfile",
-            JUST.replace(
-                "python3 -B research/b/validate.py", "python3 -B research/b/validate.py --strict"
-            ),
-        )
+        self.put("Justfile", JUST.replace("python3 -B research/b/validate.py", "python3 -B research/b/validate.py --strict"))
         self.commit("helper")
         after = self.keys()
         self.assertEqual({n for n in before if before[n] != after[n]}, {"bench-b"})
@@ -132,13 +117,8 @@ class Keys(unittest.TestCase):
         self.put("bench/ab-validation-inputs.json", json.dumps(dict(SPEC, recipes={})))
         self.commit("no entries")
         before = self.keys()
-        for path, moved in (
-            ("docs/index.md", False),
-            ("src/lib.rs", True),
-            ("bench/other.py", True),
-            ("research/a/validate.py", True),
-            ("Cargo.lock", True),
-        ):
+        for path, moved in (("docs/index.md", False), ("src/lib.rs", True), ("bench/other.py", True),
+                            ("research/a/validate.py", True), ("Cargo.lock", True)):
             self.put(path, "changed\n")
             self.commit(path)
             after = self.keys()
@@ -167,9 +147,7 @@ class Keys(unittest.TestCase):
         self.git("commit", "-qm", "squash of the PR (#1)")
         squash = self.git("rev-parse", "HEAD")
         self.assertNotEqual(squash, head)
-        self.assertEqual(
-            self.git("rev-parse", f"{squash}^{{tree}}"), self.git("rev-parse", f"{head}^{{tree}}")
-        )
+        self.assertEqual(self.git("rev-parse", f"{squash}^{{tree}}"), self.git("rev-parse", f"{head}^{{tree}}"))
         self.assertEqual(self.keys(squash), self.keys(head))
         planned = ci.plan(self.root, store, False)
         self.assertEqual((planned["todo"], planned["reused"]), ([], ["bench-a", "bench-b"]))
@@ -182,20 +160,12 @@ class Keys(unittest.TestCase):
         pin = self.git("rev-parse", "HEAD")
         key = ci.validation_key(self.root, pin, "bench-a")[0]
         manifest = {"commit": pin, "recipes": {"bench-a": {"key": key, "status": "passed"}}}
-        gate = lambda m, recipe="bench-a", at=pin: ci.manifest_refusal(
-            self.root, at, recipe, lambda: m
-        )
+        gate = lambda m, recipe="bench-a", at=pin: ci.manifest_refusal(self.root, at, recipe, lambda: m)
         self.assertIsNone(gate(manifest))
         self.assertIn("wrote no manifest", gate(None))
         self.assertIn("wrote no manifest", gate(dict(manifest, commit="0" * 40)))
-        self.assertIn(
-            "not the key",
-            gate({"commit": pin, "recipes": {"bench-a": {"key": "x" * 64, "status": "passed"}}}),
-        )
-        self.assertIn(
-            "does not show",
-            gate({"commit": pin, "recipes": {"bench-a": {"key": key, "status": "failed"}}}),
-        )
+        self.assertIn("not the key", gate({"commit": pin, "recipes": {"bench-a": {"key": "x" * 64, "status": "passed"}}}))
+        self.assertIn("does not show", gate({"commit": pin, "recipes": {"bench-a": {"key": key, "status": "failed"}}}))
         self.assertIn("no live row", gate(manifest, "bench-dead"))
         # a commit that predates the inputs file keeps the check-run gate alone
         self.git("rm", "-q", "bench/ab-validation-inputs.json")
@@ -207,26 +177,15 @@ class Keys(unittest.TestCase):
         key = ci.validation_key(self.root, "HEAD", "bench-a")[0]
         self.assertEqual(ci.plan(self.root, store, False)["todo"], ["bench-a", "bench-b"])
         (store / "passed" / "bench-a").mkdir(parents=True)
-        (store / "passed" / "bench-a" / f"{key}.json").write_text(
-            json.dumps({"recipe": "bench-a", "key": key})
-        )
+        (store / "passed" / "bench-a" / f"{key}.json").write_text(json.dumps({"recipe": "bench-a", "key": key}))
         planned = ci.plan(self.root, store, False)
         self.assertEqual((planned["todo"], planned["reused"]), (["bench-b"], ["bench-a"]))
         self.assertEqual(ci.plan(self.root, store, True)["todo"], ["bench-a", "bench-b"])
 
     def leg(self, name, status="passed", **more):
         pin = self.git("rev-parse", "HEAD")
-        return dict(
-            recipe=name,
-            key=ci.validation_key(self.root, pin, name)[0],
-            commit=pin,
-            status=status,
-            uncovered=[],
-            tail="",
-            run_id="7",
-            run_url="https://example/run/7",
-            **more,
-        )
+        return dict(recipe=name, key=ci.validation_key(self.root, pin, name)[0], commit=pin, status=status,
+                    uncovered=[], tail="", run_id="7", run_url="https://example/run/7", **more)
 
     def test_aggregate_writes_keys_and_the_manifest_and_records_reuse(self):
         store, legs = self.tmp / "store", self.tmp / "legs"
@@ -265,19 +224,11 @@ class Keys(unittest.TestCase):
         legs.mkdir()
         key = ci.validation_key(self.root, "HEAD", "bench-a")[0]
         (store / "passed" / "bench-a").mkdir(parents=True)
-        (store / "passed" / "bench-a" / f"{key}.json").write_text(
-            json.dumps({"recipe": "bench-a", "key": key, "run_url": "https://example/run/1"})
-        )
-        (legs / "a.json").write_text(
-            json.dumps(
-                dict(self.leg("bench-a", "uncovered"), uncovered=["research/shared/data.txt"])
-            )
-        )
+        (store / "passed" / "bench-a" / f"{key}.json").write_text(json.dumps({"recipe": "bench-a", "key": key, "run_url": "https://example/run/1"}))
+        (legs / "a.json").write_text(json.dumps(dict(self.leg("bench-a", "uncovered"), uncovered=["research/shared/data.txt"])))
         (legs / "b.json").write_text(json.dumps(self.leg("bench-b")))
         issues = []
-        with mock.patch.object(
-            ci, "open_issue", lambda repo, title, body: issues.append((title, body))
-        ):
+        with mock.patch.object(ci, "open_issue", lambda repo, title, body: issues.append((title, body))):
             self.assertFalse(ci.aggregate(self.root, store, legs, True, "o/r"))
         self.assertEqual(len(issues), 1)  # one issue per run, however many recipes
         self.assertIn("bench-a", issues[0][0])
@@ -286,20 +237,14 @@ class Keys(unittest.TestCase):
 
     @unittest.skipUnless(shutil.which("strace") and shutil.which("just"), "needs strace and just")
     def test_trace_sees_an_undeclared_read(self):
-        self.put(
-            "research/a/validate.py",
-            "from pathlib import Path\nPath('research/shared/data.txt').read_text()\n",
-        )
+        self.put("research/a/validate.py", "from pathlib import Path\nPath('research/shared/data.txt').read_text()\n")
         self.put("research/shared/data.txt", "x\n")
         self.commit("reads shared")
         status, reads, builds, _ = ci.run_traced(self.root, "bench-a")
         self.assertEqual(status, "passed")
         self.assertIn("research/shared/data.txt", reads)
         spec = ci.inputs_spec(self.root, "HEAD")
-        self.assertEqual(
-            ci.uncovered_reads(reads, builds, spec, spec["recipes"]["bench-a"]),
-            ["research/shared/data.txt"],
-        )
+        self.assertEqual(ci.uncovered_reads(reads, builds, spec, spec["recipes"]["bench-a"]), ["research/shared/data.txt"])
 
 
 if __name__ == "__main__":

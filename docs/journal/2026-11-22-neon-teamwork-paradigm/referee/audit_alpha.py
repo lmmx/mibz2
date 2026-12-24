@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Adversarial Referee Audit of Investigator Alpha: Lazard-BWT."""
-
 import itertools
 import random
 import sys
@@ -44,9 +43,7 @@ def ref_cycle_word(L: bytes, p: int):
 
 
 def audit_alpha_exhaustive_arbitrary():
-    print(
-        "=== 1. AUDITING ALPHA: ALL ARBITRARY TERNARY COLUMNS n=1..6 x ALL p x {min, max, both} ==="
-    )
+    print("=== 1. AUDITING ALPHA: ALL ARBITRARY TERNARY COLUMNS n=1..6 x ALL p x {min, max, both} ===")
     for mode in ("min", "max", "both"):
         tested = 0
         crashes = []
@@ -66,17 +63,13 @@ def audit_alpha_exhaustive_arbitrary():
                         continue
                     # Check if got matches full_word (length n) or a power of cyc_word
                     if got != full_word:
-                        if len(got) % len(cyc_word) == 0 and got == cyc_word * (
-                            len(got) // len(cyc_word)
-                        ):
+                        if len(got) % len(cyc_word) == 0 and got == cyc_word * (len(got) // len(cyc_word)):
                             if len(wrong_len) < 5:
                                 wrong_len.append((L, p, cyc_word, full_word, got))
                         else:
                             if len(wrong_cycle) < 5:
                                 wrong_cycle.append((L, p, cyc_word, full_word, got))
-        print(
-            f"  mode={mode:4s}: tested={tested}, crashes={len(crashes)}, wrong_cycle={len(wrong_cycle)}, wrong_len_only={len(wrong_len)}"
-        )
+        print(f"  mode={mode:4s}: tested={tested}, crashes={len(crashes)}, wrong_cycle={len(wrong_cycle)}, wrong_len_only={len(wrong_len)}")
         for item in crashes[:3]:
             print("    CRASH:", item)
         for item in wrong_cycle[:3]:
@@ -106,17 +99,11 @@ def audit_alpha_quaternary_and_adversarial():
                 if first_fail is None:
                     first_fail = ("CRASH", L, p, repr(e))
                 continue
-            if not (
-                len(got) > 0
-                and len(got) % len(cyc_word) == 0
-                and got == cyc_word * (len(got) // len(cyc_word))
-            ):
+            if not (len(got) > 0 and len(got) % len(cyc_word) == 0 and got == cyc_word * (len(got) // len(cyc_word))):
                 wrong_cycle += 1
                 if first_fail is None:
                     first_fail = ("WRONG", L, p, cyc_word, got)
-        print(
-            f"  mode={mode:4s}: 2000 random multi-cycle arb columns -> crashes={crashes}, wrong_cycle={wrong_cycle}"
-        )
+        print(f"  mode={mode:4s}: 2000 random multi-cycle arb columns -> crashes={crashes}, wrong_cycle={wrong_cycle}")
         if first_fail:
             print("    FIRST FAIL:", first_fail)
 
@@ -141,7 +128,6 @@ def audit_alpha_quaternary_and_adversarial():
     # Construct valid BWTs where S_left and S_right have size 1 every round (e.g., Phi_BWT or balanced chains)
     sys.path.insert(0, "/tmp/teamwork-c")
     import verify_phi_bwt as vp
-
     M = 1000
     perm = list(range(M))
     rng.shuffle(perm)
@@ -155,12 +141,10 @@ def audit_alpha_quaternary_and_adversarial():
         got, st = va.lazard_decode(L_phi, p_phi, mode=mode, measure=True)
         assert got == T_bytes
         r = st["r"]
-        print(
-            f"  Phi_BWT (n={st['n']}, r={r}) [{mode:4s}]: rounds={st['rounds']}, steps={st['steps']}, "
-            f"fx={st['fx_runs'] / r:.2f}r (nonseq={st['fx_nonseq'] / r:.2f}r), "
-            f"ux={st['ux_runs'] / r:.2f}r (inplace={100 * st['ux_inplace'] / st['ux_runs']:.1f}%), "
-            f"tot_syms={st['tot_syms'] / r:.2f}r, h={st['slp_height']}"
-        )
+        print(f"  Phi_BWT (n={st['n']}, r={r}) [{mode:4s}]: rounds={st['rounds']}, steps={st['steps']}, "
+              f"fx={st['fx_runs']/r:.2f}r (nonseq={st['fx_nonseq']/r:.2f}r), "
+              f"ux={st['ux_runs']/r:.2f}r (inplace={100*st['ux_inplace']/st['ux_runs']:.1f}%), "
+              f"tot_syms={st['tot_syms']/r:.2f}r, h={st['slp_height']}")
 
     # Adversarial long-height SLP / O(r) rounds attack:
     # De Bruijn or alternating-alphabet BWT or random permutation on 200 symbols
@@ -170,9 +154,7 @@ def audit_alpha_quaternary_and_adversarial():
     for mode in ("min", "max", "both"):
         got, st = va.lazard_decode(L_pm, p_pm, mode=mode, measure=True)
         assert got == T_perm
-        print(
-            f"  Rand perm 256 [{mode:4s}]: rounds={st['rounds']}, steps={st['steps']}, h={st['slp_height']}, tot_syms={st['tot_syms']}"
-        )
+        print(f"  Rand perm 256 [{mode:4s}]: rounds={st['rounds']}, steps={st['steps']}, h={st['slp_height']}, tot_syms={st['tot_syms']}")
 
 
 if __name__ == "__main__":

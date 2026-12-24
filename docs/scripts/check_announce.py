@@ -51,7 +51,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from social_cards import KINDS  # noqa: E402  (the label -> kind table that colours the cards)
-
 INDEX_MD = ROOT / "docs/site/blog/index.md"
 PREFIX = " mibz2 blog ⠶ "
 EMOJI = {"result": "💡", "synthesis": "🧩", "progress": "🔬", "question": "❓", "meta": "🧭"}

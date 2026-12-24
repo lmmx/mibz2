@@ -5,7 +5,6 @@ Use Python 3 with assertions enabled. No decoder timings or production patches.
 The reference creates records from byte strings. The candidate uses handles and
 packed records only. Synthetic two-list states share the retained cut.
 """
-
 from collections import Counter
 from itertools import product
 import json
@@ -32,8 +31,8 @@ def reference(a, b, cursor):
     z = a[1] + b[1]
     n = len(z)
     if n < 16:
-        data = z.ljust(15, b"\0") + bytes([n])
-        rec = tuple(int.from_bytes(data[i : i + 4], "little") for i in range(0, 16, 4))
+        data = z.ljust(15, b'\0') + bytes([n])
+        rec = tuple(int.from_bytes(data[i:i + 4], 'little') for i in range(0, 16, 4))
     else:
         rec = (a[0] & MASK, b[0] & MASK, n, MAX)
     return ((min(n, SAT) << ID_BITS) | (257 + cursor), z), rec
@@ -42,10 +41,9 @@ def reference(a, b, cursor):
 def seed(n, salt, arena):
     # Internally valid existing records, built with the independent oracle.
     z = bytes((salt + 173 * j) % 256 for j in range(n))
-
     def build(i, j):
         if i == j:
-            return 0, b""
+            return 0, b''
         if j == i + 1:
             return (1 << ID_BITS) | (1 + z[i]), z[i:j]
         mid = (i + j) // 2
@@ -54,7 +52,6 @@ def seed(n, salt, arena):
         pair, rec = reference(left, right, len(arena))
         arena.append(rec)
         return pair
-
     return build(0, n)
 
 
@@ -69,7 +66,7 @@ def payload(h, arena):
         assert i
         return i - 1
     r = arena[i - 257]
-    return r[0] | r[1] << 32 | r[2] << 64 | (r[3] & 0xFFFFFF) << 96
+    return r[0] | r[1] << 32 | r[2] << 64 | (r[3] & 0xffffff) << 96
 
 
 class Fixed:
@@ -117,10 +114,9 @@ def join_tests():
             got = fix.join(y[0], arena)
             assert expect[0] == got
             assert arena[at:] == ([] if rec is None else [rec])
-            counts["join_cases"] += 1
-            counts[
-                "join_" + ("empty" if rec is None else "long" if rec[3] == MAX else "inline")
-            ] += 1
+            counts['join_cases'] += 1
+            counts['join_' + ('empty' if rec is None else
+                              'long' if rec[3] == MAX else 'inline')] += 1
         if i == 0 or i >= 15:
             assert fix.data is None
 
@@ -134,7 +130,6 @@ def check_cut(orders, widths, m, left):
         if left:
             assert 0 < widths[order[-1]] <= left
 
-
 def phase_tests():
     rng = Random(112051)
     for _ in range(2500):
@@ -147,23 +142,22 @@ def phase_tests():
         widths = aw + aw + [rng.randrange(1, 30) for _ in common]
         m = sum(aw)
         left = sum(widths) - m
-        orders = [pre0 + rng.sample(pre1 + common, t + n), pre1 + rng.sample(pre0 + common, t + n)]
+        orders = [pre0 + rng.sample(pre1 + common, t + n),
+                  pre1 + rng.sample(pre0 + common, t + n)]
         ref = []
-        spell = [
-            seed(0 if i < 2 * t else rng.choice([1, 1, 2, 7, 14, 15, 17]), rng.randrange(256), ref)
-            for i in range(len(widths))
-        ]
+        spell = [seed(0 if i < 2 * t else rng.choice([1, 1, 2, 7, 14, 15, 17]),
+                      rng.randrange(256), ref) for i in range(len(widths))]
         arena, handles = ref.copy(), [x[0] for x in spell]
         capacity = len(arena) + rng.choice([0, 1, 2, 4, 20, 100])
         while True:
             check_cut(orders, widths, m, left)
             assert ref == arena and handles == [x[0] for x in spell]
             if left == 0:
-                counts["done"] += 1
+                counts['done'] += 1
                 break
             if len(arena) == capacity:
                 capacity += rng.choice((1, 2, 12))
-                counts["growth"] += 1
+                counts['growth'] += 1
                 continue
             x, y = (order[-1] for order in orders)
             if widths[x] == widths[y]:
@@ -180,7 +174,7 @@ def phase_tests():
                     orders[0].pop()
                     orders[0][orders[0].index(y)] = x
                     orders[1].pop()
-                counts["scalar_boundaries"] += 1
+                counts['scalar_boundaries'] += 1
                 continue
             side = int(widths[x] > widths[y])
             w = x if side else y
@@ -193,7 +187,7 @@ def phase_tests():
             idx = len(active)
             j = active.index(w)
             floor = 0 if not fixed.h else max(0, W - S)
-            counts["whole_cert" if floor < 2 else "partial_cert"] += 1
+            counts['whole_cert' if floor < 2 else 'partial_cert'] += 1
             while idx > j + 1:
                 d = active[idx - 1]
                 b = widths[d]
@@ -205,7 +199,7 @@ def phase_tests():
                     if not S:
                         break
                     floor = max(0, a - S)
-                    counts["renewed"] += 1
+                    counts['renewed'] += 1
                 assert len(arena) < capacity
                 assert ref_order[-1] == d and widths[w] == a
                 assert b <= ref_left
@@ -225,43 +219,44 @@ def phase_tests():
                 assert a == widths[w] and 0 < a <= ref_left
                 assert ref_left == left - (W - a)
                 assert ref == arena and handles[d] == z[0]
-                counts["strict_steps"] += 1
+                counts['strict_steps'] += 1
             assert idx < len(active)
-            new = active[: j + 1] + active[idx:] + active[j + 1 : idx]
+            new = active[:j + 1] + active[idx:] + active[j + 1:idx]
             assert new == ref_order
             orders[side] = new
             left -= W - a
             assert left == ref_left and left > 0
             if capacity == len(arena):
-                reason = "room"
+                reason = 'room'
             elif idx == j + 1:
                 assert active == new
-                reason = "full_turn"
+                reason = 'full_turn'
             elif a == widths[new[-1]]:
-                reason = "tie"
+                reason = 'tie'
             else:
                 assert a < widths[new[-1]]
-                reason = "reverse"
-            counts["exit_" + reason] += 1
+                reason = 'reverse'
+            counts['exit_' + reason] += 1
 
 
 def census():
     from pathlib import Path
-
-    receipt = Path(__file__).resolve().parent.parent / "endpoint_phase_census" / "results.txt"
-    raw = receipt.read_text().split("histogram k = 1..62, >=63:")[1].split("|")[0]
+    receipt = Path(__file__).resolve().parent.parent / 'endpoint_phase_census' / 'results.txt'
+    raw = receipt.read_text().split('histogram k = 1..62, >=63:')[1].split('|')[0]
     hist = [int(i) for i in raw.split()]
     assert len(hist) == 62
     S = sum(i * v for i, v in enumerate(hist, 1)) + 121149
     P = sum(hist) + 1299
     assert (S, P) == (1682098, 657825)
     for first in (1, 2, 3, 4, 8):
-        hits = P - sum(hist[: first - 1])
-        cuts = S - sum(i * v for i, v in enumerate(hist[: first - 1], 1))
-        yield dict(min_length=first, entries=hits, steps=cuts, avoidable_commits=cuts - hits)
+        hits = P - sum(hist[:first - 1])
+        cuts = S - sum(i * v for i, v in enumerate(hist[:first - 1], 1))
+        yield dict(min_length=first, entries=hits, steps=cuts,
+                   avoidable_commits=cuts - hits)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     join_tests()
     phase_tests()
-    print(json.dumps(dict(checks=dict(sorted(counts.items())), census=list(census())), indent=2))
+    print(json.dumps(dict(checks=dict(sorted(counts.items())), census=list(census())),
+                     indent=2))

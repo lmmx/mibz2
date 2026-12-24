@@ -1,5 +1,6 @@
 """Shared primitive-block W16 reference routines from the earlier proxy and packet checkers."""
 
+
 from itertools import groupby
 
 import numpy as np
@@ -10,7 +11,7 @@ def rle1(data):
     for byte, run in groupby(data):
         count = sum((1 for _ in run))
         if count > 254:
-            raise ValueError("pass --encoded for input with long runs")
+            raise ValueError('pass --encoded for input with long runs')
         if count >= 4:
             out.extend([byte] * 4)
             out.append(count - 4)
@@ -20,6 +21,7 @@ def rle1(data):
 
 
 class BandList:
+
     def __init__(self, order):
         self.prev, self.next = ([-1] * len(order), [-1] * len(order))
         for a, b in zip(order, order[1:]):
@@ -64,7 +66,7 @@ def sa_doubling(t, cyclic):
             second = rank[(np.arange(n) + k) % n]
         else:
             second = np.full(n, -1, dtype=np.int64)
-            second[: n - k] = rank[k:] if k < n else second[:0]
+            second[:n - k] = rank[k:] if k < n else second[:0]
         order = np.lexsort((second, rank))
         r1 = rank[order]
         r2 = second[order]
@@ -130,7 +132,7 @@ def marked_grammar(t):
             bot.replace(a, z)
             word[z] = j
     root = word[top.last]
-    assert size[root] == n, "model requires a primitive block"
+    assert size[root] == n, 'model requires a primitive block'
     z = root
     pos = 0
     forest = []

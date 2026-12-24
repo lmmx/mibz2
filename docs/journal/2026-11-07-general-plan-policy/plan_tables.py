@@ -101,9 +101,7 @@ def l3_cliffs(rule):
             l3 = m * MIB
             q = rule(2 * phys, phys, l3)
             if prev and prev[0] == q[0] == "teams" and prev[2] == 3 and q[2] == 2:
-                out.append(
-                    (phys, m - 1, m, prev, q, score(q[1], q[2], l3) / score(prev[1], prev[2], l3))
-                )
+                out.append((phys, m - 1, m, prev, q, score(q[1], q[2], l3) / score(prev[1], prev[2], l3)))
             prev = q
     return out
 
@@ -144,9 +142,7 @@ def rule_b(n, phys, l3, tie=0.02):
         for t in range(1, room // k + 1):
             best.append((score(t, k, l3), t * k, t, k))
     top = max(q for q, *_ in best)
-    q, threads, t, k = min(
-        (b for b in best if b[0] >= top * (1 - tie)), key=lambda b: (b[1], -b[0])
-    )
+    q, threads, t, k = min((b for b in best if b[0] >= top * (1 - tie)), key=lambda b: (b[1], -b[0]))
     return ("teams", t, k, k >= 3)
 
 
@@ -188,37 +184,19 @@ def main():
         rows.append((n, show(today(*p)), show(rule_a(*p)), show(rule_b(*p))))
     print(table(rows, ["threads", "today (0.2.6)", "rule A", "rule B"]))
 
-    print(
-        "\n## CPU masks on the i9 (c cores; the L3 stays 20 MiB; the threads asked for = the CPUs in the mask)\n"
-    )
+    print("\n## CPU masks on the i9 (c cores; the L3 stays 20 MiB; the threads asked for = the CPUs in the mask)\n")
     rows = []
     for c in (4, 6, 8, 9):
         for sib in (False, True):
             n = 2 * c if sib else c
             p = (n, c, 20 * MIB)
-            rows.append(
-                (
-                    c,
-                    "both CPUs a core" if sib else "one CPU a core",
-                    n,
-                    show(today(*p)),
-                    show(rule_a(*p)),
-                    show(rule_b(*p)),
-                )
-            )
+            rows.append((c, "both CPUs a core" if sib else "one CPU a core", n, show(today(*p)), show(rule_a(*p)), show(rule_b(*p))))
     print(table(rows, ["cores", "mask", "threads", "today", "rule A", "rule B"]))
 
     print("\n## CI's runners (4 CPUs on 2 cores; macOS and Windows: topology unread)\n")
     rows = []
     for n in (1, 2, 4):
-        rows.append(
-            (
-                n,
-                show(today(n, 2, 32 * MIB)),
-                show(rule_a(n, 2, 32 * MIB)),
-                show(rule_b(n, 2, 32 * MIB)),
-            )
-        )
+        rows.append((n, show(today(n, 2, 32 * MIB)), show(rule_a(n, 2, 32 * MIB)), show(rule_b(n, 2, 32 * MIB))))
     print(table(rows, ["threads", "today", "rule A", "rule B"]))
 
     print("\n## Hypothetical parts, all their cores asked for (threads = 2 x cores)\n")
@@ -227,23 +205,13 @@ def main():
         for l3 in (8, 12, 16, 20, 32, 64):
             p = (2 * cores, cores, l3 * MIB)
             a, t, b = show(rule_a(*p)), show(today(*p)), show(rule_b(*p))
-            rows.append(
-                (cores, f"{l3} MiB", t, a + ("" if a == t else " ←"), b + ("" if b == t else " ←"))
-            )
+            rows.append((cores, f"{l3} MiB", t, a + ("" if a == t else " ←"), b + ("" if b == t else " ←")))
     print(table(rows, ["cores", "L3", "today", "rule A", "rule B"]))
 
-    print(
-        "\n## Monotonicity on a grid (1-64 cores, L3 2-128 MiB in 1 MiB steps, threads 1 to 2 x cores)\n"
-    )
+    print("\n## Monotonicity on a grid (1-64 cores, L3 2-128 MiB in 1 MiB steps, threads 1 to 2 x cores)\n")
     grid = [(p, m * MIB // 4) for p in range(1, 65) for m in range(8, 513, 4)]
     rows = []
-    for name, rule in (
-        ("today", today),
-        ("rule A, first version", rule_a_first),
-        ("rule A", rule_a),
-        ("rule A, partial variant", rule_a_partial),
-        ("rule B", rule_b),
-    ):
+    for name, rule in (("today", today), ("rule A, first version", rule_a_first), ("rule A", rule_a), ("rule A, partial variant", rule_a_partial), ("rule B", rule_b)):
         team, step = monotonicity(rule, grid)
         drops = fast = 0
         for phys, l3 in grid:
@@ -259,19 +227,7 @@ def main():
         below = [r for *_, r in cl if r < 1]
         span = f"{len(below)} ({min(below):.3f}-{max(below):.3f})" if below else "0"
         rows.append((name, team, step, drops, fast, span))
-    print(
-        table(
-            rows,
-            [
-                "rule",
-                "threads used fall (teams)",
-                "threads used fall (workers to teams)",
-                "modelled throughput falls > 2%",
-                "of which a width-3 plan is involved",
-                "L3 cliffs to a lower-scored width-2 plan",
-            ],
-        )
-    )
+    print(table(rows, ["rule", "threads used fall (teams)", "threads used fall (workers to teams)", "modelled throughput falls > 2%", "of which a width-3 plan is involved", "L3 cliffs to a lower-scored width-2 plan"]))
 
     print("\n## Rule A's one fitted constant: L3 per fast team\n")
     rows = []
@@ -280,19 +236,7 @@ def main():
         for cores, l3 in ((10, 20), (12, 20), (8, 16), (16, 32), (32, 64)):
             r.append(show(rule_a(2 * cores, cores, l3 * MIB, m_fast=m)))
         rows.append((f"{m / 1e6:.2f} MB", *r))
-    print(
-        table(
-            rows,
-            [
-                "L3 per fast team",
-                "10 c, 20 MiB",
-                "12 c, 20 MiB",
-                "8 c, 16 MiB",
-                "16 c, 32 MiB",
-                "32 c, 64 MiB",
-            ],
-        )
-    )
+    print(table(rows, ["L3 per fast team", "10 c, 20 MiB", "12 c, 20 MiB", "8 c, 16 MiB", "16 c, 32 MiB", "32 c, 64 MiB"]))
 
 
 if __name__ == "__main__":

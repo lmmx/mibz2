@@ -136,9 +136,7 @@ def load_ledger(path=LEDGER_PATH):
     if not p.is_file():
         return {}
     lines = [
-        ln
-        for ln in p.read_text(encoding="utf-8").splitlines()
-        if ln.strip() and not ln.lstrip().startswith("#")
+        ln for ln in p.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.lstrip().startswith("#")
     ]
     if not lines:
         return {}
@@ -245,15 +243,7 @@ def _card_change_labels(cards):
     return labels
 
 
-def _headline_state_issues(
-    text,
-    *,
-    path=None,
-    card=_UNSET,
-    ledger=_UNSET,
-    cards_dir=BLOG_CARDS_DIR,
-    ledger_path=LEDGER_PATH,
-):
+def _headline_state_issues(text, *, path=None, card=_UNSET, ledger=_UNSET, cards_dir=BLOG_CARDS_DIR, ledger_path=LEDGER_PATH):
     """Return list of (where, message) for headline figures unsupported by default ledger rows."""
     cards, led = _resolve_cards_and_ledger(path, card, ledger, cards_dir, ledger_path)
     if not cards:
@@ -276,15 +266,10 @@ def _headline_state_issues(
         fig_str = ", ".join(figs)
         if not cards:
             issues.append(
-                (
-                    where,
-                    f"{where} claims {fig_str}, but no blog card in frontier/blog/ names this post with default-state changes",
-                )
+                (where, f"{where} claims {fig_str}, but no blog card in frontier/blog/ names this post with default-state changes")
             )
         elif not changes:
-            issues.append(
-                (where, f"{where} claims {fig_str}, but the blog card lists no ledgered changes")
-            )
+            issues.append((where, f"{where} claims {fig_str}, but the blog card lists no ledgered changes"))
         else:
             bad = []
             for pr in changes:
@@ -294,23 +279,12 @@ def _headline_state_issues(
                 elif row.get("state") != "default":
                     bad.append(f"#{pr} is in state '{row.get('state', '')}', not 'default'")
             if bad:
-                issues.append(
-                    (
-                        where,
-                        f"{where} claims {fig_str}, but card changes are not all default ({'; '.join(bad)})",
-                    )
-                )
+                issues.append((where, f"{where} claims {fig_str}, but card changes are not all default ({'; '.join(bad)})"))
     return issues
 
 
 def headline_state_problems(
-    text,
-    *,
-    path=None,
-    card=_UNSET,
-    ledger=_UNSET,
-    cards_dir=BLOG_CARDS_DIR,
-    ledger_path=LEDGER_PATH,
+    text, *, path=None, card=_UNSET, ledger=_UNSET, cards_dir=BLOG_CARDS_DIR, ledger_path=LEDGER_PATH
 ):
     """Return error strings for title/dek figures unsupported by all-default ledgered changes."""
     return [
@@ -334,9 +308,7 @@ def _body_paragraphs(text):
         lines = [ln for ln in block.splitlines() if ln.strip()]
         if not lines:
             continue
-        if any(
-            ln.strip() in ("{: .post-dek }", "{: .post-kicker }", "{: .post-meta }") for ln in lines
-        ):
+        if any(ln.strip() in ("{: .post-dek }", "{: .post-kicker }", "{: .post-meta }") for ln in lines):
             continue
         if all(ln.lstrip().startswith(("<", "#", "{:")) for ln in lines):
             continue
@@ -345,13 +317,7 @@ def _body_paragraphs(text):
 
 
 def body_state_problems(
-    text,
-    *,
-    path=None,
-    card=_UNSET,
-    ledger=_UNSET,
-    cards_dir=BLOG_CARDS_DIR,
-    ledger_path=LEDGER_PATH,
+    text, *, path=None, card=_UNSET, ledger=_UNSET, cards_dir=BLOG_CARDS_DIR, ledger_path=LEDGER_PATH
 ):
     """Check that each non-default ledgered change on the card carries its state word at first mention."""
     cards, led = _resolve_cards_and_ledger(path, card, ledger, cards_dir, ledger_path)
@@ -371,9 +337,7 @@ def body_state_problems(
             continue
         state_re, hint = BODY_STATE_WORDS[state]
         pr_str = re.escape(str(pr))
-        cite_re = re.compile(
-            rf"(?:/pull/{pr_str}\b|(?<![\w&])#{pr_str}\b|\bPR\s+{pr_str}\b)", re.IGNORECASE
-        )
+        cite_re = re.compile(rf"(?:/pull/{pr_str}\b|(?<![\w&])#{pr_str}\b|\bPR\s+{pr_str}\b)", re.IGNORECASE)
         label = labels.get(pr)
         label_re = re.compile(re.escape(label), re.IGNORECASE) if label else None
         first_para = None
@@ -383,24 +347,14 @@ def body_state_problems(
                 break
         if first_para is not None:
             if not state_re.search(first_para):
-                problems.append(
-                    f"first mention of {state} change #{pr} omits its state word (expected {hint})"
-                )
+                problems.append(f"first mention of {state} change #{pr} omits its state word (expected {hint})")
         elif not state_re.search(full_body):
-            problems.append(
-                f"body reports {state} change #{pr} without naming its state (expected {hint})"
-            )
+            problems.append(f"body reports {state} change #{pr} without naming its state (expected {hint})")
     return problems
 
 
 def claim_state_problems(
-    text,
-    *,
-    path=None,
-    card=_UNSET,
-    ledger=_UNSET,
-    cards_dir=BLOG_CARDS_DIR,
-    ledger_path=LEDGER_PATH,
+    text, *, path=None, card=_UNSET, ledger=_UNSET, cards_dir=BLOG_CARDS_DIR, ledger_path=LEDGER_PATH
 ):
     """Combined headline and body state-claim problems for a post."""
     return headline_state_problems(
@@ -430,22 +384,14 @@ def shorthand(text):
     n = len(re.findall(r"[A-Za-z0-9]+", re.sub(r"<[^>]+>", " ", body)))
     per_k = 1000 / max(n, 1)
     code = re.findall(r"`[^`\n]+`", body)
-    numcode = [
-        c
-        for c in code
-        if re.fullmatch(r"`[~≈<>+−-]?[\d.,]+\s*(?:%|ms|s|MB|GB|MiB|KiB|GiB|×|x)?`", c)
-    ]
+    numcode = [c for c in code if re.fullmatch(r"`[~≈<>+−-]?[\d.,]+\s*(?:%|ms|s|MB|GB|MiB|KiB|GiB|×|x)?`", c)]
     plain = re.sub(r"`[^`\n]+`", " ", body)
-    refs = re.findall(r"(?<![\w&])#\d{3,5}\b", plain) + [
-        c for c in code if re.search(r"#\d{3,5}", c)
-    ]
+    refs = re.findall(r"(?<![\w&])#\d{3,5}\b", plain) + [c for c in code if re.search(r"#\d{3,5}", c)]
     refs += re.findall(r"\bPRs? \d{3,5}\b", plain)
     hashes = re.findall(r"\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b", body)
-    rates = (
-        ("inline code spans", len(code) * per_k, MAX_CODE),
-        ("numbers set as code", len(numcode) * per_k, MAX_NUMCODE),
-        ("PR or issue references", len(refs) * per_k, MAX_REFS),
-    )
+    rates = (("inline code spans", len(code) * per_k, MAX_CODE),
+             ("numbers set as code", len(numcode) * per_k, MAX_NUMCODE),
+             ("PR or issue references", len(refs) * per_k, MAX_REFS))
     problems = [f"{name} {r:.1f} per 1,000 words, over {lim}" for name, r, lim in rates if r > lim]
     summary = ", ".join(f"{name} {r:.1f}/1k" for name, r, _ in rates) + f", hashes {len(hashes)}"
     return problems, summary
@@ -462,11 +408,7 @@ def title_problem(text):
     t = title_of(text)
     if t is None or "Companion to" in text:
         return None
-    return (
-        f"the title lists {t.count(',') + 1} things; name one finding"
-        if t.count(",") >= 2
-        else None
-    )
+    return f"the title lists {t.count(',') + 1} things; name one finding" if t.count(",") >= 2 else None
 
 
 def prose_blocks(text):
@@ -557,21 +499,8 @@ def dek_check(dek):
 
 def changed_posts(base):
     import subprocess
-
-    out = subprocess.run(
-        [
-            "git",
-            "diff",
-            "--name-only",
-            "--diff-filter=d",
-            f"{base}...HEAD",
-            "--",
-            "docs/site/blog/",
-        ],
-        capture_output=True,
-        text=True,
-        check=True,
-    )
+    out = subprocess.run(["git", "diff", "--name-only", "--diff-filter=d", f"{base}...HEAD", "--",
+                          "docs/site/blog/"], capture_output=True, text=True, check=True)
     return [p for p in out.stdout.split() if p.endswith(".md") and not p.endswith("index.md")]
 
 
@@ -617,11 +546,9 @@ def check(path, show_all, base=None):
     share = len(flagged) / len(scored) if scored else 0.0
     mean = sum(x[0] for x in scored) / len(scored) if scored else 0.0
     print(path)
-    print(
-        f"  body: sentences {len(scored)}, mean {mean:.1f} words, flagged {len(flagged)} "
-        f"({share:.0%}; target at most {MAX_FLAGGED:.0%}), reading ease {flesch(sents):.0f}"
-        + ("" if share <= MAX_FLAGGED else "  [over target: reported, not yet a gate]")
-    )
+    print(f"  body: sentences {len(scored)}, mean {mean:.1f} words, flagged {len(flagged)} "
+          f"({share:.0%}; target at most {MAX_FLAGGED:.0%}), reading ease {flesch(sents):.0f}"
+          + ("" if share <= MAX_FLAGGED else "  [over target: reported, not yet a gate]"))
     ok = True
     if dek is None:
         print("  dek: none found")
@@ -631,22 +558,13 @@ def check(path, show_all, base=None):
         # reasons (front matter, a fix) keeps a dek written before the rule, reported not gated.
         unchanged = base is not None and old_dek == dek
         ok = dek_ok or unchanged
-        verdict = (
-            "PASS"
-            if dek_ok
-            else ("unchanged since " + base + ", reported, not gated" if unchanged else "FAIL")
-        )
+        verdict = "PASS" if dek_ok else ("unchanged since " + base + ", reported, not gated" if unchanged else "FAIL")
         print(f"  dek: {verdict} ({why})")
     sh_problems, sh_summary = shorthand(text)
-    print(
-        f"  reader gate: {'FAIL' if sh_problems else 'PASS'} ({sh_summary}"
-        + ("; " + "; ".join(sh_problems) if sh_problems else "")
-        + ")"
-    )
+    print(f"  reader gate: {'FAIL' if sh_problems else 'PASS'} ({sh_summary}"
+          + ("; " + "; ".join(sh_problems) if sh_problems else "") + ")")
     if sh_problems:
-        print(
-            "    dense shorthand belongs in the lab notebook (docs/notebook/); a post is written for a reader outside the project"
-        )
+        print("    dense shorthand belongs in the lab notebook (docs/notebook/); a post is written for a reader outside the project")
         ok = False
     tp = title_problem(text)
     if tp:
@@ -661,14 +579,15 @@ def check(path, show_all, base=None):
         print("  state gate: PASS")
     else:
         for where, msg in hl_issues:
-            unchanged = base is not None and (
-                (where == "title" and old_title is not None and old_title == title_of(text))
-                or (where == "dek" and old_dek is not None and old_dek == dek)
+            unchanged = (
+                base is not None
+                and (
+                    (where == "title" and old_title is not None and old_title == title_of(text))
+                    or (where == "dek" and old_dek is not None and old_dek == dek)
+                )
             )
             if unchanged:
-                print(
-                    f"  state gate ({where}): {msg} (unchanged since {base}, reported, not gated)"
-                )
+                print(f"  state gate ({where}): {msg} (unchanged since {base}, reported, not gated)")
             else:
                 print(f"  state gate ({where}): FAIL ({msg})")
                 ok = False
@@ -683,6 +602,5 @@ def check(path, show_all, base=None):
 
 if __name__ == "__main__":
     import signal
-
     signal.signal(signal.SIGPIPE, signal.SIG_DFL)
     sys.exit(main())

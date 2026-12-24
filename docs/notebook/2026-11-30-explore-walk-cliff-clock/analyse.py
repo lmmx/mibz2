@@ -4,7 +4,6 @@ Usage: python3 -I analyse.py PATH/TO/counters.jsonl
 Bundle: origin/evidence 93df8c47, text-walk-l3/run-20261130T065145Z.tar.gz,
 sha256 9bdebca00a7488c73b0def2fc9227e461962589dd1836b550eb0d3d87f0b8497.
 """
-
 import collections
 import json
 import statistics as st
@@ -44,10 +43,8 @@ for a in ("8-32", "6-24"):
         print(f"  occ-{a} group {g}: {x8 / 1e6:6.0f}M -> {x10 / 1e6:6.0f}M  {x10 / x8:.3f}")
 
 print("\n3. The four cells in absolute terms (medians; M = 1e6)")
-print(
-    "  cell            wall ms  task-clock ms  cycles M  instr M  L1D-miss M  LLC-miss M"
-    "  mem-stall M  L3-miss-stall M  non-L3 stall / L1D miss"
-)
+print("  cell            wall ms  task-clock ms  cycles M  instr M  L1D-miss M  LLC-miss M"
+      "  mem-stall M  L3-miss-stall M  non-L3 stall / L1D miss")
 for a, t in cells:
     wall = med([r["wall"] * 1e3 for g in range(4) for r in by[(a, t, g)]])
     tc = med([n(r, "task-clock") for r in by[(a, t, 3)]])
@@ -57,8 +54,6 @@ for a, t in cells:
     llc = med([n(r, "LLC-load-misses") for r in by[(a, t, 1)]])
     ms = med([n(r, "cycle_activity.stalls_mem_any") for r in by[(a, t, 2)]])
     l3 = med([n(r, "cycle_activity.stalls_l3_miss") for r in by[(a, t, 2)]])
-    print(
-        f"  occ-{a} {t:2d} cores  {wall:7.1f}  {tc:13.1f}  {cyc / 1e6:8.0f}  {ins / 1e6:7.0f}"
-        f"  {l1 / 1e6:10.1f}  {llc / 1e6:10.2f}  {ms / 1e6:11.0f}  {l3 / 1e6:15.0f}"
-        f"  {(ms - l3) / l1:23.1f}"
-    )
+    print(f"  occ-{a} {t:2d} cores  {wall:7.1f}  {tc:13.1f}  {cyc / 1e6:8.0f}  {ins / 1e6:7.0f}"
+          f"  {l1 / 1e6:10.1f}  {llc / 1e6:10.2f}  {ms / 1e6:11.0f}  {l3 / 1e6:15.0f}"
+          f"  {(ms - l3) / l1:23.1f}")

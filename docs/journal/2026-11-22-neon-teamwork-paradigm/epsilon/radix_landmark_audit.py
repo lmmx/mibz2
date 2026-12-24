@@ -7,7 +7,6 @@ Computes exact per-round active edges, total rounds, total join operations,
 and exact sequential byte traffic B (assuming packed 12-byte records per active edge),
 comparing against Open serial walk and Gamma's MF-BSE across all 6 Wikidata blocks.
 """
-
 import hashlib
 import json
 import os
@@ -89,12 +88,8 @@ def main():
     with open(manifest_path) as f:
         manifest = json.load(f)
 
-    print(
-        "=== Exact Batched Radix-Doubling Audit: Thick-Strip Anchors vs Thick-Strip + Dash ('-') Landmarks ==="
-    )
-    print(
-        f"{'Block':<12} {'m16':>7} | {'TS-only |A|':>11} {'maxL':>4} {'rds':>3} {'joins/m':>7} | {'TS+Dash |A|':>11} {'maxL':>4} {'rds':>3} {'joins/m':>7}"
-    )
+    print("=== Exact Batched Radix-Doubling Audit: Thick-Strip Anchors vs Thick-Strip + Dash ('-') Landmarks ===")
+    print(f"{'Block':<12} {'m16':>7} | {'TS-only |A|':>11} {'maxL':>4} {'rds':>3} {'joins/m':>7} | {'TS+Dash |A|':>11} {'maxL':>4} {'rds':>3} {'joins/m':>7}")
     print("-" * 92)
     for entry in manifest["blocks"]:
         path = os.path.join("/tmp/mibz2-blocks", entry["file"])
@@ -155,8 +150,8 @@ def main():
         r_b, j_b, ml_b, na_b = simulate_radix_doubling_on_chains(g_FL, w_FL, cut_dash)
 
         print(
-            f"{entry['file']:<12} {m16:7d} | {na_a:11d} {ml_a:4d} {r_a:3d} {j_a / m16:7.2f} | "
-            f"{na_b:11d} {ml_b:4d} {r_b:3d} {j_b / m16:7.2f}"
+            f"{entry['file']:<12} {m16:7d} | {na_a:11d} {ml_a:4d} {r_a:3d} {j_a/m16:7.2f} | "
+            f"{na_b:11d} {ml_b:4d} {r_b:3d} {j_b/m16:7.2f}"
         )
 
 

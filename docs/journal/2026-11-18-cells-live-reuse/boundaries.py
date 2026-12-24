@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Check forwarding the previous-link field during a same-winner run in the lazy slot model."""
-
 import argparse
 import csv
 import sys

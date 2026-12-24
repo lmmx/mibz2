@@ -129,24 +129,9 @@ class Routes(unittest.TestCase):
         pool = "ab ab mibz2-0 mibz2-1 mibz2-scan sampler"
         direct = "ab ab ab ab sampler"
         runs = [
-            {
-                "corpus": "wikidata-x4",
-                "threads": 10,
-                "arm": "mibz2-whole",
-                "observed_threads": direct,
-            },
-            {
-                "corpus": "wikidata-x4",
-                "threads": 10,
-                "arm": "mibz2-whole@/old/ab",
-                "observed_threads": pool,
-            },
-            {
-                "corpus": "wikidata-x4",
-                "threads": 10,
-                "arm": "mibz2-whole@/old/ab",
-                "observed_threads": pool,
-            },
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole", "observed_threads": direct},
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole@/old/ab", "observed_threads": pool},
+            {"corpus": "wikidata-x4", "threads": 10, "arm": "mibz2-whole@/old/ab", "observed_threads": pool},
         ]
         with tempfile.NamedTemporaryFile("w", suffix=".jsonl") as f:
             f.write("\n".join(json.dumps(r) for r in runs))

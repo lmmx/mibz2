@@ -23,8 +23,9 @@ def forward_chains(text, sa, rank, runs):
     successor = {}
     predecessors = set()
     for i in range(size):
-        p, q = sa[i : i + 2]
-        if max(p, q) < size and text[p] == text[q] and rank[q + 1] == rank[p + 1] + 1:
+        p, q = sa[i:i + 2]
+        if (max(p, q) < size and text[p] == text[q]
+                and rank[q + 1] == rank[p + 1] + 1):
             successor[i] = rank[p + 1]
             predecessors.add(rank[p + 1])
     assert len(predecessors) == len(successor) == len(sa) - runs
@@ -139,7 +140,7 @@ def check_thue(m):
     images = (bytes((0, 1, 2)), bytes((0, 2)), bytes((1,)))
     word = bytes((0,))
     while len(word) < m:
-        word = b"".join(images[c] for c in word)
+        word = b''.join(images[c] for c in word)
     word = bytes(c + 2 for c in word[:m])
     assert square_free(word)
     text = word + bytes((1,)) + word
@@ -208,10 +209,8 @@ def check_period_orbits():
                 assert actual == base[i] + cycles * drift + right[j] - left[j]
                 offsets_checked += 1
     assert min(transient, long_orbit, nonzero) > 0
-    print(
-        f"Pair orbits: 1000 machines, {offsets_checked} offsets, "
-        f"{transient} transients, {long_orbit} multi-lap cycles, {nonzero} nonzero drifts"
-    )
+    print(f'Pair orbits: 1000 machines, {offsets_checked} offsets, '
+          f'{transient} transients, {long_orbit} multi-lap cycles, {nonzero} nonzero drifts')
 
 
 def main():
@@ -225,16 +224,14 @@ def main():
     for _ in range(500):
         word = bytes(rng.choices((0, 1, 2, 3, 255), k=rng.randrange(1, 120)))
         samples += check_rle(word)
-        word = b"".join(
-            bytes((rng.choice((0, 1, 2, 9, 255)),)) * rng.randrange(1, 21)
-            for _ in range(rng.randrange(1, 15))
-        )
+        word = b''.join(bytes((rng.choice((0, 1, 2, 9, 255)),)) * rng.randrange(1, 21)
+                        for _ in range(rng.randrange(1, 15)))
         samples += check_rle(word)
-    print(f"RLE1: {exhaustive} exhaustive + 1000 seeded texts, {samples} segments checked")
+    print(f'RLE1: {exhaustive} exhaustive + 1000 seeded texts, {samples} segments checked')
     check_period_orbits()
     for m in (96, 192, 384, 768, 1536):
-        print(f"Thue: m={m}, r={check_thue(m)}, square-free chain edges={m}")
+        print(f'Thue: m={m}, r={check_thue(m)}, square-free chain edges={m}')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

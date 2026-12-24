@@ -15,26 +15,9 @@ import sys
 from collections import defaultdict
 
 # two-sided 95% Student t quantiles by degrees of freedom (larger: the normal's)
-T95 = {
-    1: 12.706,
-    2: 4.303,
-    3: 3.182,
-    4: 2.776,
-    5: 2.571,
-    6: 2.447,
-    7: 2.365,
-    8: 2.306,
-    9: 2.262,
-    10: 2.228,
-    12: 2.179,
-    15: 2.131,
-    20: 2.086,
-    25: 2.060,
-    30: 2.042,
-    40: 2.021,
-    60: 2.000,
-    120: 1.980,
-}
+T95 = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571, 6: 2.447, 7: 2.365, 8: 2.306,
+       9: 2.262, 10: 2.228, 12: 2.179, 15: 2.131, 20: 2.086, 25: 2.060, 30: 2.042,
+       40: 2.021, 60: 2.000, 120: 1.980}
 
 
 def t95(df):
@@ -52,9 +35,7 @@ def main(paths):
                 if arm.endswith("+" + route):
                     key = (arm[: -len(route) - 1], r.get("corpus"), r.get("threads"), r.get("cpus"))
                     cells[key].setdefault(r.get("round"), {})[route] = r
-    print(
-        "| arm | corpus | threads | CPUs | rounds | general / older wall | 95% interval | hashes |"
-    )
+    print("| arm | corpus | threads | CPUs | rounds | general / older wall | 95% interval | hashes |")
     print("|---|---|---|---|---|---|---|---|")
     for key in sorted(cells, key=lambda k: tuple(str(x) for x in k)):
         logs, same = [], True
@@ -71,10 +52,8 @@ def main(paths):
         sd = math.sqrt(sum((x - mean) ** 2 for x in logs) / (n - 1))
         half = t95(n - 1) * sd / math.sqrt(n)
         base, corpus, threads, cpus = key
-        print(
-            f"| {base} | {corpus} | {threads} | {cpus or 'all'} | {n} | {math.exp(mean):.4f} "
-            f"| [{math.exp(mean - half):.4f}, {math.exp(mean + half):.4f}] | {'same' if same else 'DIFFER'} |"
-        )
+        print(f"| {base} | {corpus} | {threads} | {cpus or 'all'} | {n} | {math.exp(mean):.4f} "
+              f"| [{math.exp(mean - half):.4f}, {math.exp(mean + half):.4f}] | {'same' if same else 'DIFFER'} |")
 
 
 if __name__ == "__main__":

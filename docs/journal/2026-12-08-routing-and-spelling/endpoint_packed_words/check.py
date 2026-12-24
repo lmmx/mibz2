@@ -5,7 +5,6 @@ Run: python3 check.py
 Only standard-library Python is required. The scalar oracle uses list edits.
 Counts concern packed link words only, not widths, handles, rules or spills.
 """
-
 from collections import Counter
 from itertools import permutations
 import json
@@ -29,9 +28,8 @@ def words(orders):
     for side, order in enumerate(orders):
         out[side, 0] = pack(order[-1] if order else 0, order[0] if order else 0)
         for i, node in enumerate(order):
-            out[side, node] = pack(
-                order[i - 1] if i else 0, order[i + 1] if i + 1 < len(order) else 0
-            )
+            out[side, node] = pack(order[i - 1] if i else 0,
+                                   order[i + 1] if i + 1 < len(order) else 0)
     return out
 
 
@@ -294,23 +292,17 @@ def main():
             for k in range(1, len(bottom) - bottom.index(x)):
                 phases[verify_phase(orders, k)] += 1
     window, peaks = check_window(random.Random(20261210))
-    print(
-        json.dumps(
-            {
-                "step_cases": sum(classes.values()),
-                "step_classes": dict(classes),
-                "phase_cases": sum(phases.values()),
-                "phase_write_histogram": dict(sorted(phases.items())),
-                "window_traces": 1000,
-                "window_steps": sum(window.values()),
-                "window_step_classes": window,
-                "window_max_link_reads_and_writebacks": peaks,
-                "all_checks_passed": True,
-            },
-            indent=2,
-            sort_keys=True,
-        )
-    )
+    print(json.dumps({
+        "step_cases": sum(classes.values()),
+        "step_classes": dict(classes),
+        "phase_cases": sum(phases.values()),
+        "phase_write_histogram": dict(sorted(phases.items())),
+        "window_traces": 1000,
+        "window_steps": sum(window.values()),
+        "window_step_classes": window,
+        "window_max_link_reads_and_writebacks": peaks,
+        "all_checks_passed": True,
+    }, indent=2, sort_keys=True))
 
 
 if __name__ == "__main__":

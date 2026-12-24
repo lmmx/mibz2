@@ -187,14 +187,14 @@ def induce(lengths, top, bottom, words):
 
 def state_table(alphabet):
     # state 0 is fresh, state 1 is pending, others are literal streaks.
-    states = [None, "pending"] + [(x, j) for x in alphabet if x >= 0 for j in (1, 2, 3)]
+    states = [None, 'pending'] + [(x, j) for x in alphabet if x >= 0 for j in (1, 2, 3)]
     table = {}
     for x in alphabet:
         action = []
         for s in states:
             if x < 0:
                 action.append((0, 0))
-            elif s == "pending":
+            elif s == 'pending':
                 action.append((0, x))
             elif s == (x, 3):
                 action.append((1, 1))
@@ -223,7 +223,8 @@ def psi_bands(records, mark_bits):
                 cut += 1
             lengths.append(hi - lo)
             destinations.append(dest + lo - source)
-            words.append(Word(1, mark_bits.get(lo, 0), actions[x], delta=dest - source))
+            words.append(Word(1, mark_bits.get(lo, 0),
+                              actions[x], delta=dest - source))
             lo = hi
         source = stop
     top = list(range(len(words)))
@@ -299,7 +300,8 @@ def spliced_rotors(k, a, b):
     # single-point P edges in a ring. Confirm the resulting exchange is cyclic.
     lengths = [size for _ in range(k) for size in (b, 1, a - 1)]
     top = list(range(3 * k))
-    bottom = [band for j in range(k) for band in (3 * ((j - 1) % k) + 1, 3 * j + 2, 3 * j)]
+    bottom = [band for j in range(k)
+              for band in (3 * ((j - 1) % k) + 1, 3 * j + 2, 3 * j)]
     perm = []
     pos, images = 0, {}
     for band in bottom:
@@ -331,26 +333,23 @@ def main():
                 samples += c
                 cases += c > 0
     for _ in range(300):
-        text = tuple(
-            x
-            for _ in range(rng.randrange(1, 8))
-            for x in [rng.choice((0, 1, 3, 9))] * rng.randrange(1, 13)
-        )
+        text = tuple(x for _ in range(rng.randrange(1, 8))
+                     for x in [rng.choice((0, 1, 3, 9))] * rng.randrange(1, 13))
         n = len(text) + 1
         c, hits = check(text, set(rng.choices(range(n), k=7)), True)
         samples += c
         extras += hits
         cases += 1
-    print(f"{cases} exchanges, {samples} anchored SA/decoded-offset samples verified")
+    print(f'{cases} exchanges, {samples} anchored SA/decoded-offset samples verified')
     assert extras > 0
-    print(f"{extras} additional weighted gaps and samples discovered")
+    print(f'{extras} additional weighted gaps and samples discovered')
     for a, b in [(55, 89), (6765, 10946), (1, 10**12)]:
         phases, ties, rotations = rotation_case(a, b)
-        print(f"({a}, {b}): {phases} strict phases, {ties} ties, {rotations} full loser rotations")
+        print(f'({a}, {b}): {phases} strict phases, {ties} ties, {rotations} full loser rotations')
     for a, b in [(8, 13), (55, 89), (377, 610)]:
         counts = [spliced_rotors(k, a, b) for k in (1, 4)]
-        print(f"rotors ({a}, {b}) for k=1,4: {counts} strict phases")
+        print(f'rotors ({a}, {b}) for k=1,4: {counts} strict phases')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

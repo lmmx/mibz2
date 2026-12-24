@@ -608,11 +608,7 @@ class TestFrontierStress(unittest.TestCase):
 
         def card(cid: str, stage: str, extra: str = "") -> str:
             base = _claim_toml(cid).replace('kind = "probe"', 'kind = "blog"')
-            return (
-                base
-                + f'stage = "{stage}"\npost = ""\ndrafted_by = "agent-a"\nreviewed_by = ""\n'
-                + extra
-            )
+            return base + f'stage = "{stage}"\npost = ""\ndrafted_by = "agent-a"\nreviewed_by = ""\n' + extra
 
         blog = a / "frontier" / "blog"
         blog.mkdir(parents=True, exist_ok=True)
@@ -653,9 +649,7 @@ class TestFrontierStress(unittest.TestCase):
         header = "pr\tmerged\teffect\tstate\tmeasured\tevidence\n"
         row = "{pr}\t2026-12-06\tAdds a research-only hook.\texperimental\tnot measured\tPR #{pr}\n"
         a = self.sb.clone("ledger-a")
-        shutil.copy2(
-            REPO_ROOT / "frontier" / "tools" / "ledger.py", a / "frontier" / "tools" / "ledger.py"
-        )
+        shutil.copy2(REPO_ROOT / "frontier" / "tools" / "ledger.py", a / "frontier" / "tools" / "ledger.py")
         (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501))
         _git(a, "add", "frontier/tools/ledger.py", "frontier/ledger.tsv")
         _git(a, "commit", "-m", "ledger fixture")
@@ -901,9 +895,7 @@ class TestFrontierStress(unittest.TestCase):
         _git(a, "push", "origin", "master")
         _git(a, "fetch", "-q", "origin")
         r = self.sb.run_frontier(a, "check")
-        self.assertIn(
-            "release due: 1 software commit(s) on master since v0.0.1", r.stdout + r.stderr
-        )
+        self.assertIn("release due: 1 software commit(s) on master since v0.0.1", r.stdout + r.stderr)
         rel = a / "frontier" / "claims" / "release-0-0-2.toml"
         rel.write_text(_claim_toml("release-0-0-2").replace("priority = 1", "priority = 2"))
         r = self.sb.run_frontier(a, "check")
@@ -1079,25 +1071,19 @@ class TestFrontierStress(unittest.TestCase):
     def test_compact_status_preserves_live_state_and_expands_archives(self) -> None:
         a = self.sb.clone("context-status")
         archive = a / "frontier/dead-ends.tsv"
-        archive.write_text(
-            BASE_DEAD_ENDS
-            + "".join(f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30))
-        )
+        archive.write_text(BASE_DEAD_ENDS + "".join(
+            f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30)
+        ))
         mod = _load_frontier_module(a)
         compact = mod.render()
         full = mod.render(full=True)
-        for heading in (
-            "## Needs Louis",
-            "## Release due",
-            "## Open flags",
-            "## Population",
-            "## Awaiting review or merge",
-            "## Workstation replenishment pressure",
-            "## Result-to-release",
-        ):
+        for heading in ("## Needs Louis", "## Release due", "## Open flags",
+                        "## Population", "## Awaiting review or merge",
+                        "## Workstation replenishment pressure", "## Result-to-release"):
             self.assertIn(heading, compact)
         # Only historical sections change; the actual live projection is identical.
-        self.assertEqual(compact.split("## Dead ends", 1)[0], full.split("## Dead ends", 1)[0])
+        self.assertEqual(compact.split("## Dead ends", 1)[0],
+                         full.split("## Dead ends", 1)[0])
         self.assertIn("frontier/dead-ends.tsv", compact)
         self.assertIn("frontier/surface.tsv", compact)
         self.assertIn("rows preserved", compact)
@@ -1119,15 +1105,9 @@ class TestFrontierStress(unittest.TestCase):
     def test_evidence_lookup_is_pinned_literal_bounded_and_read_only(self) -> None:
         a = self.sb.clone("context-evidence")
         archive = a / "frontier/dead-ends.tsv"
-        archive.write_text(
-            BASE_DEAD_ENDS
-            + "context-probe\tSTOP\t"
-            + "x" * 500
-            + " Literal Needle [abc] "
-            + "y" * 500
-            + "\tpin-one\n"
-            + "context-other\tSTOP\tLiteral Needle [abc]\tpin-two\n"
-        )
+        archive.write_text(BASE_DEAD_ENDS + "context-probe\tSTOP\t" + "x" * 500
+                           + " Literal Needle [abc] " + "y" * 500 + "\tpin-one\n"
+                           + "context-other\tSTOP\tLiteral Needle [abc]\tpin-two\n")
         _git(a, "add", "frontier/dead-ends.tsv")
         _git(a, "commit", "-m", "pinned evidence")
         pin = _git(a, "rev-parse", "HEAD")
@@ -1136,9 +1116,8 @@ class TestFrontierStress(unittest.TestCase):
         stale = self.sb.run_frontier(a, "evidence", "Needle", "--source", "dead-ends")
         self.assertEqual(stale.returncode, 0, stale.stdout + stale.stderr)
         self.assertIn("0 matching line(s)", stale.stdout)
-        got = self.sb.run_frontier(
-            a, "evidence", "needle", "[abc]", "--source", "dead-ends", "--ref", pin, "--limit", "1"
-        )
+        got = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                   "dead-ends", "--ref", pin, "--limit", "1")
         self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
         self.assertIn("2 matching line(s)", got.stdout)
         self.assertIn(f"{pin}:frontier/dead-ends.tsv:3:", got.stdout)
@@ -1146,9 +1125,8 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIn("1 omitted", got.stdout)
         self.assertNotIn("x" * 500, got.stdout)
         self.assertNotIn("pin-two", got.stdout)
-        both = self.sb.run_frontier(
-            a, "evidence", "needle", "[abc]", "--source", "dead-ends", "--ref", pin, "--limit", "10"
-        )
+        both = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                    "dead-ends", "--ref", pin, "--limit", "10")
         self.assertIn(f"{pin}:frontier/dead-ends.tsv:4:", both.stdout)
         self.assertIn("pin-two", both.stdout)
         missing = self.sb.run_frontier(a, "evidence", "needle", "--ref", "missing-ref")
@@ -1168,9 +1146,7 @@ class TestFrontierStress(unittest.TestCase):
         take = out.split("## What you can take", 1)[1].split("\n##", 1)[0]
         for cid in ("run-b", "run-parent", "same-mech"):
             self.assertNotIn(f"**{cid}**", take)
-            self.assertNotEqual(
-                self.sb.run_frontier(b, "claim", cid, "--by", "agent-b").returncode, 0
-            )
+            self.assertNotEqual(self.sb.run_frontier(b, "claim", cid, "--by", "agent-b").returncode, 0)
         self.assertIn("**run-sibling**", take)
         blocked = out.split("## Open but blocked by a live hold's paths", 1)[1].split("\n##", 1)[0]
         self.assertIn("- run-b: shares bench/workstation-queue.txt with live hold run-a", blocked)
@@ -1318,6 +1294,7 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotIn("## Open flags", res.stdout)
         self.assertNotIn("## The blog board", res.stdout)
 
+
     # ------------------------------------------------------------------
     # Live review discovery: a PR must be visible before its claim edit merges
     # ------------------------------------------------------------------
@@ -1356,9 +1333,7 @@ class TestFrontierStress(unittest.TestCase):
         review = brief.split("## Awaiting review or merge", 1)[1].split("##", 1)[0]
         self.assertIn(f"c1: PR #42 at {head[:12]}", review)
         self.assertIn(f"c1: PR #42 at {head[:12]}", status)
-        self.assertNotIn(
-            "**c1**", status.split("## Open claims, by priority", 1)[1].split("##", 1)[0]
-        )
+        self.assertNotIn("**c1**", status.split("## Open claims, by priority", 1)[1].split("##", 1)[0])
         self.assertIn("c1", brief.split("## Held now", 1)[1].split("##", 1)[0])
 
     def test_review_projection_drafts_duplicates_and_stale_pointers(self) -> None:
@@ -1477,6 +1452,7 @@ class TestFrontierStress(unittest.TestCase):
         event_path.write_text(json.dumps({"pull_request": pr}))
         self.assertIsNone(mod.check_pr_lineage(event_path, items))
 
+
     def _submitted_review(self, head_needs_louis=""):
         """Fill the canary and publish an exact submitted claim in the sandbox."""
         author = self.sb.clone("producer")
@@ -1523,9 +1499,7 @@ class TestFrontierStress(unittest.TestCase):
                 mod.mine("c1", old_session)
             with self.assertRaises(SystemExit):
                 mod.take_review("c1", 42, head, "other-reviewer", 1)
-            self.assertEqual(
-                mod.main(["frontier", "verify", "c1", "--session", lease["session"]]), 0
-            )
+            self.assertEqual(mod.main(["frontier", "verify", "c1", "--session", lease["session"]]), 0)
             with self.assertRaises(SystemExit):
                 mod.finish_review("c1", 42, head)
 
@@ -1594,10 +1568,8 @@ class TestFrontierStress(unittest.TestCase):
         with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
             fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
         lease = fresh.holds()["c1"][1]
-        self.assertEqual(
-            (lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
-            ("integration", 43, head43, False),
-        )
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
         self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
         self.assertNotIn("terminal", lease)
 
@@ -1639,9 +1611,7 @@ class TestFrontierStress(unittest.TestCase):
         _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
         owner = self.sb.clone("owner")
         card = owner / "frontier/claims/c1.toml"
-        card.write_text(
-            card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"')
-        )
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"'))
         _git(owner, "add", str(card))
         _git(owner, "commit", "-m", "owner decision pending")
         _git(owner, "push", "origin", "HEAD:master")
@@ -1808,6 +1778,7 @@ class TestFrontierStress(unittest.TestCase):
             mod.finish_review("c1", 42, head, cancelled=True)
         self.assertTrue(mod.holds()["c1"][1]["released"])
 
+
     def test_atomic_admission_distinct_ids_at_last_slot(self):
         """Distinct claims cannot both acquire the last slot."""
         seed = self.sb.clone("capacity-seed")
@@ -1842,9 +1813,7 @@ class TestFrontierStress(unittest.TestCase):
         seed = self.sb.seed
         fr = seed / "frontier"
         (fr / "config.toml").write_text(
-            BASE_CONFIG.replace(
-                "max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0'
-            )
+            BASE_CONFIG.replace("max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0')
         )
         (fr / "limits.toml").write_text("max_live_holds = 1\n")
         _git(seed, "add", "frontier")
@@ -1867,9 +1836,7 @@ class TestFrontierStress(unittest.TestCase):
         seed = self.sb.seed
         fr = seed / "frontier"
         (fr / "config.toml").write_text(
-            BASE_CONFIG.replace(
-                "max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0'
-            )
+            BASE_CONFIG.replace("max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0')
         )
         limit = fr / "limits.toml"
         limit.write_text("max_live_holds = 0\n")
@@ -1879,12 +1846,8 @@ class TestFrontierStress(unittest.TestCase):
         author = self.sb.clone("invalid-limit")
         # 0 is drain since swarm-quiet-state (refused as a state, not an error); the rest are invalid
         # and read as quiet. Either way nothing is acquired.
-        for value, said in (
-            ("0", "DRAIN"),
-            ("true", "cannot be read"),
-            ('"10"', "cannot be read"),
-            ("-1", "cannot be read"),
-        ):
+        for value, said in (("0", "DRAIN"), ("true", "cannot be read"), ('"10"', "cannot be read"),
+                            ("-1", "cannot be read")):
             limit.write_text(f"max_live_holds = {value}\n")
             _git(seed, "add", "frontier")
             if subprocess.run(["git", "-C", str(seed), "diff", "--cached", "--quiet"]).returncode:
@@ -2005,13 +1968,7 @@ class TestFrontierStress(unittest.TestCase):
         card.write_text(card.read_text().replace('status = "review"', f'status = "{status}"'))
         _git(author, "commit", "-am", f"mark c1 {status}")
         _git(author, "push", "origin", "HEAD:master")
-        _git(
-            fresh.ROOT.parent,
-            "fetch",
-            "-q",
-            "origin",
-            "+refs/heads/master:refs/remotes/origin/master",
-        )
+        _git(fresh.ROOT.parent, "fetch", "-q", "origin", "+refs/heads/master:refs/remotes/origin/master")
         with mock.patch.object(fresh, "read_pr", return_value=closed):
             with self.assertRaises(SystemExit):
                 fresh.finish_review("c1", 42, moved)
@@ -2070,12 +2027,9 @@ class TestFrontierStress(unittest.TestCase):
         _git(self.sb.tmp, "clone", "-q", "--no-local", str(self.sb.remote), str(dst))
         _git(dst, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
         _git(dst, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
-        self.assertNotEqual(
-            subprocess.run(
-                ["git", "cat-file", "-e", f"{moved}^{{commit}}"], cwd=dst, capture_output=True
-            ).returncode,
-            0,
-        )
+        self.assertNotEqual(subprocess.run(
+            ["git", "cat-file", "-e", f"{moved}^{{commit}}"], cwd=dst, capture_output=True
+        ).returncode, 0)
         fresh = _load_frontier_module(dst)
         with mock.patch.object(fresh, "read_pr", return_value=merged):
             # Passing the stale pre-merge head still fails closed.
@@ -2212,13 +2166,8 @@ class TestFrontierStress(unittest.TestCase):
             merge_sha = _git(seed, "rev-parse", "HEAD")
             _git(seed, "push", "-q", "origin", "off-master")
             _git(seed, "checkout", "-q", "master")
-        merged = {
-            **pr,
-            "head": {"sha": moved},
-            "state": "closed",
-            "merged": True,
-            "merge_commit_sha": merge_sha,
-        }
+        merged = {**pr, "head": {"sha": moved}, "state": "closed", "merged": True,
+                  "merge_commit_sha": merge_sha}
         return reviewer, session, head, moved, merged, merge_sha
 
     def test_moved_head_open_claim_releases_with_holder_session(self):
@@ -2238,10 +2187,8 @@ class TestFrontierStress(unittest.TestCase):
         """(2) A wrong session, another instance with the right session, or no session refuses."""
         reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
         other = _load_frontier_module(self.sb.clone("other"))
-        with (
-            mock.patch.object(reviewer, "read_pr", return_value=merged),
-            mock.patch.object(other, "read_pr", return_value=merged),
-        ):
+        with mock.patch.object(reviewer, "read_pr", return_value=merged), \
+                mock.patch.object(other, "read_pr", return_value=merged):
             for mod, sess in ((reviewer, "0123456789ab"), (other, session), (reviewer, None)):
                 with self.assertRaises(SystemExit):
                     mod.finish_review("c1", 42, moved, session=sess)
@@ -2632,6 +2579,7 @@ class TestFrontierStress(unittest.TestCase):
                 own.take_review("run-a", 42, head, "reviewer", 1)
             self.assertIn("different from the producer", str(cm.exception))
         with mock.patch.object(mod, "read_pr", return_value=pr):
+
             # Wrong PR head SHA is refused.
             with self.assertRaises(SystemExit):
                 mod.take_review("run-a", 42, "0" * 40, "reviewer", 1)
@@ -2670,9 +2618,7 @@ class TestFrontierStress(unittest.TestCase):
         unclaimed = self.sb.clone("unclaimed-author")
         _git(unclaimed, "switch", "-c", "unclaimed-c4")
         c4_card = unclaimed / "frontier" / "claims" / "c4.toml"
-        c4_card.write_text(
-            c4_card.read_text().replace('status = "open"', 'status = "open"\npr = 77', 1)
-        )
+        c4_card.write_text(c4_card.read_text().replace('status = "open"', 'status = "open"\npr = 77', 1))
         _git(unclaimed, "add", str(c4_card))
         _git(unclaimed, "commit", "-m", "unreserved PR for c4")
         _git(unclaimed, "push", "origin", "HEAD:refs/pull/77/head")
@@ -2715,47 +2661,29 @@ class TestFrontierStress(unittest.TestCase):
         the PR is recovered like never-reserved work. A live consolidation lease still blocks.
         """
         mod = _load_frontier_module(self.sb.clone("reviewer"))
-        cases = (
-            ("c1", 51, {"released": True}),
-            ("c2", 52, {"released": False, "expires": "2000-01-01T00:00:00+00:00"}),
-        )
+        cases = (("c1", 51, {"released": True}),
+                 ("c2", 52, {"released": False, "expires": "2000-01-01T00:00:00+00:00"}))
         for cid, number, state in cases:
             _, head, pr = self._released_pr_handoff(cid, status="open", number=number)
             sha, lease = mod.holds()[cid]
-            consolidation = {
-                **lease,
-                **state,
-                "purpose": "consolidation",
-                "base": "f" * 40,
-                "owned_paths": [],
-                "mechanisms": [],
-            }
+            consolidation = {**lease, **state, "purpose": "consolidation", "base": "f" * 40,
+                             "owned_paths": [], "mechanisms": []}
             self.assertTrue(mod.write_lease(cid, consolidation, sha, sha)[0])
             with mock.patch.object(mod, "read_pr", return_value=pr):
                 mod.take_review(cid, number, head, "reviewer", 1)
             got = mod.holds()[cid][1]
-            self.assertEqual(
-                (got["phase"], got["pr"], got["holder"]), ("integration", number, "reviewer")
-            )
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
             self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
             self.assertNotIn("purpose", got)
-            self.assertEqual(
-                got["base"],
-                _git(self.sb.clone(f"mb-{number}"), "merge-base", "origin/master", head),
-            )
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{number}"), "merge-base",
+                                               "origin/master", head))
 
         # A live consolidation lease on an open claim is not taken over.
         _, head, pr = self._released_pr_handoff("c3", status="open", number=53)
         sha, lease = mod.holds()["c3"]
-        held = {
-            **lease,
-            "released": False,
-            "purpose": "consolidation",
-            "base": "f" * 40,
-            "expires": "2999-01-01T00:00:00+00:00",
-            "owned_paths": [],
-            "mechanisms": [],
-        }
+        held = {**lease, "released": False, "purpose": "consolidation", "base": "f" * 40,
+                "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [], "mechanisms": []}
         self.assertTrue(mod.write_lease("c3", held, sha, sha)[0])
         with mock.patch.object(mod, "read_pr", return_value=pr):
             with self.assertRaises(SystemExit):
@@ -2772,9 +2700,7 @@ class TestFrontierStress(unittest.TestCase):
         author = self.sb.clone("idea-producer")
         _git(author, "switch", "-c", "retain-idea-one")
         card = author / "frontier" / "claims" / "idea-one.toml"
-        card.write_text(
-            card.read_text().replace('status = "idea"', 'status = "idea"\n# retained', 1)
-        )
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# retained', 1))
         delta = author / "frontier" / "deltas" / "2026-11-30-idea-one-retain.md"
         delta.parent.mkdir(parents=True, exist_ok=True)
         delta.write_text("claim: idea-one\n")
@@ -2782,23 +2708,15 @@ class TestFrontierStress(unittest.TestCase):
         _git(author, "commit", "-m", "retain idea-one")
         _git(author, "push", "origin", "HEAD:refs/pull/61/head")
         head = _git(author, "rev-parse", "HEAD")
-        pr = {
-            "number": 61,
-            "body": "Claim: idea-one",
-            "head": {"sha": head},
-            "base": {"ref": "master"},
-            "state": "open",
-            "draft": False,
-            "merged": False,
-        }
+        pr = {"number": 61, "body": "Claim: idea-one", "head": {"sha": head},
+              "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
         mod = _load_frontier_module(self.sb.clone("idea-integrator"))
         with mock.patch.object(mod, "read_pr", return_value=pr):
             mod.take_review("idea-one", 61, head, "integrator", 1)
             lease = mod.holds()["idea-one"][1]
             self.assertEqual((lease["phase"], lease["purpose"]), ("integration", "consolidation"))
             self.assertEqual(
-                mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]]), 0
-            )
+                mod.main(["frontier", "verify", "idea-one", "--session", lease["session"]]), 0)
             # The same lease with no exact-head integration is still not implementation authority.
             sha = mod.holds()["idea-one"][0]
             bare = {k: v for k, v in lease.items() if k not in ("phase", "pr", "pr_head")}
@@ -2834,30 +2752,15 @@ class TestFrontierStress(unittest.TestCase):
         impl_head = _git(author, "rev-parse", "HEAD")
 
         def pr(number, sha):
-            return {
-                "number": number,
-                "body": "Claim: idea-one",
-                "head": {"sha": sha},
-                "base": {"ref": "master"},
-                "state": "open",
-                "draft": False,
-                "merged": False,
-            }
+            return {"number": number, "body": "Claim: idea-one", "head": {"sha": sha},
+                    "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
 
         mod = _load_frontier_module(self.sb.clone("admission-integrator"))
-        base_lease = {
-            "id": "idea-one",
-            "holder": "consolidator",
-            "instance": "consolidator-inst",
-            "session": "c0ffee000000",
-            "claimed_at": "2026-12-03T00:00:00+00:00",
-            "expires": "2999-01-01T00:00:00+00:00",
-            "owned_paths": [],
-            "mechanisms": [],
-            "base": "f" * 40,
-            "released": True,
-            "purpose": "consolidation",
-        }
+        base_lease = {"id": "idea-one", "holder": "consolidator", "instance": "consolidator-inst",
+                      "session": "c0ffee000000", "claimed_at": "2026-12-03T00:00:00+00:00",
+                      "expires": "2999-01-01T00:00:00+00:00", "owned_paths": [],
+                      "mechanisms": [], "base": "f" * 40, "released": True,
+                      "purpose": "consolidation"}
 
         def reset(**changes):
             sha = mod.holds().get("idea-one", (None, None))[0]
@@ -2874,18 +2777,14 @@ class TestFrontierStress(unittest.TestCase):
 
         merge_base = _git(self.sb.clone("admission-mb"), "merge-base", "origin/master", head)
         # (1) released and (2) expired bare decision leases: unattested recovery.
-        for state in (
-            {"released": True},
-            {"released": False, "expires": "2000-01-01T00:00:00+00:00"},
-        ):
+        for state in ({"released": True},
+                      {"released": False, "expires": "2000-01-01T00:00:00+00:00"}):
             reset(**state)
             with mock.patch.object(mod, "read_pr", return_value=pr(71, head)):
                 mod.take_review("idea-one", 71, head, "integrator", 1)
             got = mod.holds()["idea-one"][1]
-            self.assertEqual(
-                (got["phase"], got["pr"], got["pr_head"], got["holder"]),
-                ("integration", 71, head, "integrator"),
-            )
+            self.assertEqual((got["phase"], got["pr"], got["pr_head"], got["holder"]),
+                             ("integration", 71, head, "integrator"))
             self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
             self.assertEqual(got["purpose"], "consolidation")
             self.assertEqual((got["owned_paths"], got["mechanisms"]), ([], []))
@@ -2932,13 +2831,9 @@ class TestFrontierStress(unittest.TestCase):
             author = self.sb.clone(f"closer-{number}")
             _git(author, "switch", "-c", f"close-{number}")
             card = author / "frontier" / "claims" / f"{cid}.toml"
-            card.write_text(
-                card.read_text().replace(
-                    'status = "open"',
-                    f'status = "{status}"' + ("" if card_pr is None else f"\npr = {card_pr}"),
-                    1,
-                )
-            )
+            card.write_text(card.read_text().replace(
+                'status = "open"',
+                f'status = "{status}"' + ("" if card_pr is None else f"\npr = {card_pr}"), 1))
             _git(author, "add", str(card))
             _git(author, "commit", "-m", f"{status} {cid}")
             _git(author, "push", "origin", f"HEAD:refs/pull/{number}/head")
@@ -2948,22 +2843,17 @@ class TestFrontierStress(unittest.TestCase):
         # (1) dropped with pr = 0, no lease: unattested recovery on the PR's merge base.
         # (2) done with pr = N likewise; (5) a dropped card with no `pr` line reads as 0.
         for cid, number, status, card_pr in (
-            ("c1", 61, "dropped", 0),
-            ("c2", 62, "done", 62),
-            ("c4", 65, "dropped", None),
+            ("c1", 61, "dropped", 0), ("c2", 62, "done", 62), ("c4", 65, "dropped", None),
         ):
             head, pr_n = disposition(cid, number, status, card_pr)
             with mock.patch.object(mod, "read_pr", return_value=pr_n):
                 mod.take_review(cid, number, head, "reviewer", 1)
             got = mod.holds()[cid][1]
-            self.assertEqual(
-                (got["phase"], got["pr"], got["holder"]), ("integration", number, "reviewer")
-            )
+            self.assertEqual((got["phase"], got["pr"], got["holder"]),
+                             ("integration", number, "reviewer"))
             self.assertEqual((got["producer"], got["provenance"]), ("unattested", "unattested"))
-            self.assertEqual(
-                got["base"],
-                _git(self.sb.clone(f"mb-{number}"), "merge-base", "origin/master", head),
-            )
+            self.assertEqual(got["base"], _git(self.sb.clone(f"mb-{number}"), "merge-base",
+                                               "origin/master", head))
 
         # (3) a dropped card naming a different PR, and (4) an idea card, still refuse.
         for cid, number, status, card_pr in (("c3", 63, "dropped", 99), ("c3", 64, "idea", 64)):
@@ -3011,22 +2901,10 @@ class TestFrontierStress(unittest.TestCase):
             self.assertIn("different from the producer", str(cm.exception))
 
         with mock.patch.object(reviewer, "read_pr", return_value=pr):
-            rc = reviewer.main(
-                [
-                    "frontier",
-                    "take-review",
-                    "c1",
-                    "--pr",
-                    "71",
-                    "--head",
-                    head,
-                    "--by",
-                    "reviewer",
-                    "--hours",
-                    "1",
-                    "--recover",
-                ]
-            )
+            rc = reviewer.main([
+                "frontier", "take-review", "c1", "--pr", "71", "--head", head,
+                "--by", "reviewer", "--hours", "1", "--recover",
+            ])
         self.assertEqual(rc, 0)
         got = reviewer.holds()["c1"][1]
         self.assertEqual((got["phase"], got["pr"], got["pr_head"]), ("integration", 71, head))
@@ -3042,9 +2920,7 @@ class TestFrontierStress(unittest.TestCase):
             # unattested provenance and producer separation.
             reviewer.yield_review("c1", got["session"])
         card = author / "frontier" / "claims" / "c1.toml"
-        card.write_text(
-            card.read_text().replace('status = "open"', 'status = "review"\npr = 71', 1)
-        )
+        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 71', 1))
         _git(author, "commit", "-am", "declare review on recovered PR")
         _git(author, "push", "origin", "HEAD:refs/pull/71/head")
         new_head = _git(author, "rev-parse", "HEAD")
@@ -3076,10 +2952,8 @@ class TestFrontierStress(unittest.TestCase):
                 reviewer.take_review("c2", 72, head2, "reviewer", 1)
             reviewer.take_review("c2", 72, head2, "reviewer", 1, recover=True)
         got_exp = reviewer.holds()["c2"][1]
-        self.assertEqual(
-            (got_exp["phase"], got_exp["pr"], got_exp["provenance"]),
-            ("integration", 72, "unattested"),
-        )
+        self.assertEqual((got_exp["phase"], got_exp["pr"], got_exp["provenance"]),
+                         ("integration", 72, "unattested"))
 
         # (a)+(c) Released consolidation hold (like PR #1743 post-#1746) recovers with unattested
         # provenance and merge-base work base.
@@ -3087,27 +2961,15 @@ class TestFrontierStress(unittest.TestCase):
             "c4", status="idea", number=73, include_pr=False, release=True
         )
         sha3, lease3 = reviewer.holds()["c4"]
-        self.assertTrue(
-            reviewer.write_lease(
-                "c4",
-                {
-                    **lease3,
-                    "purpose": "consolidation",
-                    "base": "f" * 40,
-                    "owned_paths": [],
-                    "mechanisms": [],
-                },
-                sha3,
-                sha3,
-            )[0]
-        )
+        self.assertTrue(reviewer.write_lease(
+            "c4", {**lease3, "purpose": "consolidation", "base": "f" * 40,
+                   "owned_paths": [], "mechanisms": []}, sha3, sha3
+        )[0])
         with mock.patch.object(reviewer, "read_pr", return_value=pr3):
             reviewer.take_review("c4", 73, head3, "reviewer", 1, recover=True)
         got_cons = reviewer.holds()["c4"][1]
-        self.assertEqual(
-            (got_cons["phase"], got_cons["producer"], got_cons["provenance"]),
-            ("integration", "unattested", "unattested"),
-        )
+        self.assertEqual((got_cons["phase"], got_cons["producer"], got_cons["provenance"]),
+                         ("integration", "unattested", "unattested"))
         self.assertNotIn("purpose", got_cons)
 
         # (b) Live producer hold with an undeclared head card MUST refuse --recover.
@@ -3123,9 +2985,7 @@ class TestFrontierStress(unittest.TestCase):
 
         # Release c4 so the 3-slot sandbox budget has room for the remaining subtests
         # (c2 and c3 stay live: 2/3).
-        with mock.patch.object(
-            reviewer, "read_pr", return_value={**pr3, "state": "closed", "merged": False}
-        ):
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr3, "state": "closed", "merged": False}):
             reviewer.finish_review("c4", 73, head3, cancelled=True)
 
         # Wrong-PR head card (explicitly pointing at PR #99) refuses --recover as lineage mismatch.
@@ -3133,9 +2993,7 @@ class TestFrontierStress(unittest.TestCase):
             "run-a", status="review", number=75, include_pr=False, release=True
         )
         bad_card = author_bad / "frontier" / "claims" / "run-a.toml"
-        bad_card.write_text(
-            bad_card.read_text().replace('status = "review"', 'status = "review"\npr = 99', 1)
-        )
+        bad_card.write_text(bad_card.read_text().replace('status = "review"', 'status = "review"\npr = 99', 1))
         _git(author_bad, "commit", "-am", "wrong pr number")
         _git(author_bad, "push", "-f", "origin", "HEAD:refs/pull/75/head")
         head_bad = _git(author_bad, "rev-parse", "HEAD")
@@ -3147,9 +3005,7 @@ class TestFrontierStress(unittest.TestCase):
 
         # Live-hold path conflict: an orphaned PR whose diff edits a path owned by another live
         # hold (run-a owns `bench/workstation-queue.txt`) is refused.
-        with mock.patch.object(
-            reviewer, "read_pr", return_value={**pr2, "state": "closed", "merged": False}
-        ):
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr2, "state": "closed", "merged": False}):
             reviewer.finish_review("c2", 72, head2, cancelled=True)
         holder = _load_frontier_module(self.sb.clone("queue-holder"))
         holder.claim("run-a", "queue-holder", 1)
@@ -3173,9 +3029,7 @@ class TestFrontierStress(unittest.TestCase):
         """Stop test (1)-(5): open head card inheriting a verified-merged open trunk PR."""
         seed = self.sb.clone("seed-inherited")
         c1_path = seed / "frontier" / "claims" / "c1.toml"
-        c1_path.write_text(
-            c1_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1)
-        )
+        c1_path.write_text(c1_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
         _git(seed, "commit", "-am", "record historical merged intermediate PR 1743 on open c1")
         _git(seed, "push", "origin", "master")
 
@@ -3191,13 +3045,9 @@ class TestFrontierStress(unittest.TestCase):
         _git(author, "push", "origin", "HEAD:refs/pull/1903/head")
         head = _git(author, "rev-parse", "HEAD")
         pr_1903 = {
-            "number": 1903,
-            "state": "open",
-            "merged": False,
-            "draft": False,
+            "number": 1903, "state": "open", "merged": False, "draft": False,
             "body": "Claim: c1\n\nOrphaned PR inheriting historical pr = 1743.\n",
-            "base": {"ref": "master"},
-            "head": {"sha": head},
+            "base": {"ref": "master"}, "head": {"sha": head},
         }
         rel = self.sb.run_frontier(author, "release", "c1", "--session", session)
         self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
@@ -3208,11 +3058,8 @@ class TestFrontierStress(unittest.TestCase):
         def _pr_lookup(pr_map):
             def _inner(num):
                 if num not in pr_map:
-                    raise SystemExit(
-                        f"cannot read current PR #{num}; refusing integration transition"
-                    )
+                    raise SystemExit(f"cannot read current PR #{num}; refusing integration transition")
                 return pr_map[num]
-
             return _inner
 
         merged_1743 = {"number": 1743, "state": "closed", "merged": True}
@@ -3220,25 +3067,19 @@ class TestFrontierStress(unittest.TestCase):
         unmerged_1743 = {"number": 1743, "state": "closed", "merged": False}
 
         # (1a) Ordinary take-review (without --recover) still refuses.
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c1", 1903, head, "reviewer", 1)
             self.assertIn("not declared this claim ready for handoff", str(cm.exception))
 
         # (2a) Inherited PR #1743 still open -> refused.
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: open_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: open_1743})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
             self.assertIn("names a different PR (#1743)", str(cm.exception))
 
         # (2b) Inherited PR #1743 closed-unmerged -> refused.
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: unmerged_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: unmerged_1743})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
             self.assertIn("names a different PR (#1743)", str(cm.exception))
@@ -3250,9 +3091,7 @@ class TestFrontierStress(unittest.TestCase):
             self.assertIn("cannot read current PR #1743", str(cm.exception))
 
         # (5a) Producer's own checkout still refuses --recover even when #1743 is merged.
-        with mock.patch.object(
-            author_mod, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})
-        ):
+        with mock.patch.object(author_mod, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
             with self.assertRaises(SystemExit) as cm:
                 author_mod.take_review("c1", 1903, head, "other-name", 1, recover=True)
             self.assertIn("different from the producer", str(cm.exception))
@@ -3266,9 +3105,7 @@ class TestFrontierStress(unittest.TestCase):
         head_changed = _git(author_changed, "rev-parse", "HEAD")
         pr_1904 = {**pr_1903, "number": 1904, "head": {"sha": head_changed}}
         merged_99 = {"number": 99, "state": "closed", "merged": True}
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1904: pr_1904, 99: merged_99})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1904: pr_1904, 99: merged_99})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c1", 1904, head_changed, "reviewer", 1, recover=True)
             self.assertIn("names a different PR (#99)", str(cm.exception))
@@ -3277,43 +3114,31 @@ class TestFrontierStress(unittest.TestCase):
         for bad_status, pr_num in (("review", 1905), ("dropped", 1906)):
             bad_clone = self.sb.clone(f"author-{bad_status}-1743")
             card = bad_clone / "frontier" / "claims" / "c1.toml"
-            card.write_text(
-                card.read_text().replace('status = "open"', f'status = "{bad_status}"', 1)
-            )
+            card.write_text(card.read_text().replace('status = "open"', f'status = "{bad_status}"', 1))
             _git(bad_clone, "commit", "-am", f"set {bad_status} with stale pr=1743")
             _git(bad_clone, "push", "origin", f"HEAD:refs/pull/{pr_num}/head")
             bad_head = _git(bad_clone, "rev-parse", "HEAD")
             bad_pr = {**pr_1903, "number": pr_num, "head": {"sha": bad_head}}
-            with mock.patch.object(
-                reviewer, "read_pr", side_effect=_pr_lookup({pr_num: bad_pr, 1743: merged_1743})
-            ):
+            with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({pr_num: bad_pr, 1743: merged_1743})):
                 with self.assertRaises(SystemExit) as cm:
                     reviewer.take_review("c1", pr_num, bad_head, "reviewer", 1, recover=True)
                 self.assertIn("names a different PR (#1743)", str(cm.exception))
 
         # (1b) Verified merged PR #1743 -> different instance acquires unattested integration lease.
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
             reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
         lease = reviewer.holds()["c1"][1]
-        self.assertEqual(
-            (lease["phase"], lease["pr"], lease["pr_head"]), ("integration", 1903, head)
-        )
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"]), ("integration", 1903, head))
         self.assertEqual(lease["provenance"], "unattested")
 
         # Release the integration lease, then test (5b) live producer hold and (4c) non-open trunk.
-        with mock.patch.object(
-            reviewer, "read_pr", return_value={**pr_1903, "state": "closed", "merged": False}
-        ):
+        with mock.patch.object(reviewer, "read_pr", return_value={**pr_1903, "state": "closed", "merged": False}):
             reviewer.finish_review("c1", 1903, head, cancelled=True)
 
         # (5b) Live producer hold still refuses --recover even with inherited merged pr=1743.
         live_prod = self.sb.clone("live-prod-1903")
         c2_path = seed / "frontier" / "claims" / "c2.toml"
-        c2_path.write_text(
-            c2_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1)
-        )
+        c2_path.write_text(c2_path.read_text().replace('status = "open"', 'status = "open"\npr = 1743', 1))
         _git(seed, "commit", "-am", "record historical merged pr 1743 on open c2")
         _git(seed, "push", "origin", "master")
         _git(live_prod, "pull", "--ff-only", "origin", "master")
@@ -3325,9 +3150,7 @@ class TestFrontierStress(unittest.TestCase):
         _git(live_prod, "push", "origin", "HEAD:refs/pull/1907/head")
         head_live = _git(live_prod, "rev-parse", "HEAD")
         pr_1907 = {**pr_1903, "number": 1907, "body": "Claim: c2\n", "head": {"sha": head_live}}
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1907: pr_1907, 1743: merged_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1907: pr_1907, 1743: merged_1743})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c2", 1907, head_live, "reviewer", 1, recover=True)
             self.assertIn("still held live", str(cm.exception))
@@ -3336,9 +3159,7 @@ class TestFrontierStress(unittest.TestCase):
         c1_path.write_text(c1_path.read_text().replace('status = "open"', 'status = "review"', 1))
         _git(seed, "commit", "-am", "set trunk c1 to review with pr=1743")
         _git(seed, "push", "origin", "master")
-        with mock.patch.object(
-            reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})
-        ):
+        with mock.patch.object(reviewer, "read_pr", side_effect=_pr_lookup({1903: pr_1903, 1743: merged_1743})):
             with self.assertRaises(SystemExit) as cm:
                 reviewer.take_review("c1", 1903, head, "reviewer", 1, recover=True)
             self.assertIn("names a different PR (#1743)", str(cm.exception))
@@ -3468,16 +3289,11 @@ class TestPresence(unittest.TestCase):
         """Publish an arbitrary presence.toml on `ref` (a malformed or forged record)."""
         blob = subprocess.run(
             ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
-            input=body,
-            capture_output=True,
-            text=True,
-            check=True,
+            input=body, capture_output=True, text=True, check=True,
         ).stdout.strip()
         tree = subprocess.run(
             ["git", "-C", str(repo), "mktree"],
-            input=f"100644 blob {blob}\tpresence.toml\n",
-            capture_output=True,
-            text=True,
+            input=f"100644 blob {blob}\tpresence.toml\n", capture_output=True, text=True,
             check=True,
         ).stdout.strip()
         sha = _git(repo, "commit-tree", tree, "-m", "raw")
@@ -3511,7 +3327,7 @@ class TestPresence(unittest.TestCase):
         self._arrive(a, "agent", "--can", "shell,rust")
         refs = self._refs()
         self.assertEqual(len(refs), 1)
-        ((ref, sha),) = refs.items()
+        (ref, sha), = refs.items()
         self.assertEqual(self._record(ref)["capabilities"], ["rust", "shell"])
         r = self.sb.run_frontier(a, "touch")
         self.assertEqual(r.returncode, 0)
@@ -3543,19 +3359,8 @@ class TestPresence(unittest.TestCase):
         self.assertNotEqual(session, instance)
         body = _git(self.sb.remote, "show", f"{ref}:presence.toml")
         self.assertNotIn(session, body)
-        self.assertEqual(
-            set(rec),
-            {
-                "schema",
-                "participant",
-                "instance",
-                "state",
-                "claim",
-                "capabilities",
-                "started",
-                "last_seen",
-            },
-        )
+        self.assertEqual(set(rec), {"schema", "participant", "instance", "state", "claim",
+                                    "capabilities", "started", "last_seen"})
         r = self.sb.run_frontier(a, "release", "c1", "--session", session)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         rec = self._record(ref)
@@ -3571,14 +3376,9 @@ class TestPresence(unittest.TestCase):
         self._arrive(a, "agent")
         (ref,) = self._refs()
         self.assertEqual(self._record(ref)["capabilities"], [])
-        for bad in (
-            ["--as", "../evil"],
-            ["--as", "Agent"],
-            ["--as", "a" * 40],
-            ["--as", "ok", "--can", "Shell"],
-            ["--as", "ok", "--state", "departed"],
-            ["--as", "ok", "--can", ",".join(f"c{i}" for i in range(17))],
-        ):
+        for bad in (["--as", "../evil"], ["--as", "Agent"], ["--as", "a" * 40],
+                    ["--as", "ok", "--can", "Shell"], ["--as", "ok", "--state", "departed"],
+                    ["--as", "ok", "--can", ",".join(f"c{i}" for i in range(17))]):
             r = self.sb.run_frontier(a, "arrive", *bad)
             self.assertNotEqual(r.returncode, 0, bad)
         self.assertEqual(list(self._refs()), [ref])
@@ -3593,20 +3393,10 @@ class TestPresence(unittest.TestCase):
         session = _extract_session(r.stdout)
         mod = _load_frontier_module(b)
         sha, lease = mod.holds()["c2"] if "c2" in mod.holds() else (None, None)
-        parked = {
-            "id": "c2",
-            "holder": "x",
-            "session": "abcdef012345",
-            "phase": "parked",
-            "pr": 7,
-            "pr_head": "0" * 40,
-            "claimed_at": mod.now().isoformat(),
-            "expires": mod.now().isoformat(),
-            "owned_paths": [],
-            "mechanisms": [],
-            "base": "",
-            "released": False,
-        }
+        parked = {"id": "c2", "holder": "x", "session": "abcdef012345", "phase": "parked",
+                  "pr": 7, "pr_head": "0" * 40, "claimed_at": mod.now().isoformat(),
+                  "expires": mod.now().isoformat(), "owned_paths": [], "mechanisms": [],
+                  "base": "", "released": False}
         ok, out = mod.write_lease("c2", parked, sha, sha)
         self.assertTrue(ok, out)
         pop = self.sb.run_frontier(a, "population").stdout
@@ -3666,100 +3456,51 @@ class TestPresence(unittest.TestCase):
     def test_malformed_records_are_reported_never_trusted_or_deleted(self) -> None:
         """Bad TOML, wrong keys, ref/record mismatch and oversized records count as malformed."""
         a = self.sb.clone("a")
-        good = {
-            "schema": 1,
-            "participant": "agent",
-            "instance": "0123456789abcdef",
-            "state": "active",
-            "claim": "",
-            "capabilities": [],
-            "started": "2026-11-27T00:00:00+00:00",
-            "last_seen": "2026-11-27T00:00:00+00:00",
-        }
+        good = {"schema": 1, "participant": "agent", "instance": "0123456789abcdef",
+                "state": "active", "claim": "", "capabilities": [],
+                "started": "2026-11-27T00:00:00+00:00", "last_seen": "2026-11-27T00:00:00+00:00"}
         mod = _load_frontier_module(a)
         self._push_raw(a, "refs/heads/presence/agent/zzzz", "not = [toml")
-        self._push_raw(
-            a,
-            "refs/heads/presence/agent/0123456789abcdef",
-            mod.presence_body(good) + 'session = "secret"\n',
-        )
+        self._push_raw(a, "refs/heads/presence/agent/0123456789abcdef",
+                       mod.presence_body(good) + 'session = "secret"\n')
         self._push_raw(a, "refs/heads/presence/other/0123456789abcdef", mod.presence_body(good))
-        self._push_raw(
-            a,
-            "refs/heads/presence/agent/fedcba9876543210",
-            mod.presence_body({**good, "instance": "fedcba9876543210"}) + "#" * 4096 + "\n",
-        )
+        self._push_raw(a, "refs/heads/presence/agent/fedcba9876543210",
+                       mod.presence_body({**good, "instance": "fedcba9876543210"})
+                       + "#" * 4096 + "\n")
         self._push_raw(a, "refs/heads/presence/flat", mod.presence_body(good))
-        self._push_raw(
-            a, "refs/heads/presence/agent/1111111111111111", "a = " + "[" * 1020 + "]" * 1020 + "\n"
-        )  # RecursionError in tomllib
-        self._push_raw(
-            a,
-            "refs/heads/presence/agent/2222222222222222",
-            mod.presence_body({**good, "instance": "2222222222222222"}).replace(
-                "schema = 1", "schema = true"
-            ),
-        )
-        self._push_raw(
-            a,
-            "refs/heads/presence/agent/3333333333333333",
-            mod.presence_body({**good, "instance": "3333333333333333"}).replace(
-                'claim = ""', "claim = false"
-            ),
-        )
+        self._push_raw(a, "refs/heads/presence/agent/1111111111111111",
+                       "a = " + "[" * 1020 + "]" * 1020 + "\n")  # RecursionError in tomllib
+        self._push_raw(a, "refs/heads/presence/agent/2222222222222222",
+                       mod.presence_body({**good, "instance": "2222222222222222"})
+                       .replace("schema = 1", "schema = true"))
+        self._push_raw(a, "refs/heads/presence/agent/3333333333333333",
+                       mod.presence_body({**good, "instance": "3333333333333333"})
+                       .replace('claim = ""', "claim = false"))
         # presence.toml as a tree, sorting first: must not desynchronise later records.
-        sub = subprocess.run(
-            ["git", "-C", str(a), "mktree"], input="", capture_output=True, text=True, check=True
-        ).stdout.strip()
-        blob = subprocess.run(
-            ["git", "-C", str(a), "hash-object", "-w", "--stdin"],
-            input="x" * 300,
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        inner = subprocess.run(
-            ["git", "-C", str(a), "mktree"],
-            input=f"100644 blob {blob}\tz\n040000 tree {sub}\ty\n",
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        tree = subprocess.run(
-            ["git", "-C", str(a), "mktree"],
-            input=f"040000 tree {inner}\tpresence.toml\n",
-            capture_output=True,
-            text=True,
-            check=True,
-        ).stdout.strip()
-        _git(
-            a,
-            "push",
-            "-q",
-            "origin",
-            f"{_git(a, 'commit-tree', tree, '-m', 'tree')}:refs/heads/presence/aaa/0000000000000000",
-        )
+        sub = subprocess.run(["git", "-C", str(a), "mktree"], input="", capture_output=True,
+                             text=True, check=True).stdout.strip()
+        blob = subprocess.run(["git", "-C", str(a), "hash-object", "-w", "--stdin"],
+                              input="x" * 300, capture_output=True, text=True,
+                              check=True).stdout.strip()
+        inner = subprocess.run(["git", "-C", str(a), "mktree"],
+                               input=f"100644 blob {blob}\tz\n040000 tree {sub}\ty\n",
+                               capture_output=True, text=True, check=True).stdout.strip()
+        tree = subprocess.run(["git", "-C", str(a), "mktree"],
+                              input=f"040000 tree {inner}\tpresence.toml\n",
+                              capture_output=True, text=True, check=True).stdout.strip()
+        _git(a, "push", "-q", "origin",
+             f"{_git(a, 'commit-tree', tree, '-m', 'tree')}:refs/heads/presence/aaa/0000000000000000")
         ok_ref = "refs/heads/presence/zzz/4444444444444444"
-        self._push_raw(
-            a,
-            ok_ref,
-            mod.presence_body(
-                {
-                    **good,
-                    "participant": "zzz",
-                    "instance": "4444444444444444",
-                    "last_seen": mod.now().isoformat(),
-                }
-            ),
-        )
+        self._push_raw(a, ok_ref, mod.presence_body(
+            {**good, "participant": "zzz", "instance": "4444444444444444",
+             "last_seen": mod.now().isoformat()}))
         lines = "\n".join(mod.presence_population())
         self.assertIn("9 malformed", lines)
         self.assertIn("1 fresh", lines, "a record after a hostile one is still read correctly")
         self.assertIn("zzz/44444444", lines)
         buf = io.StringIO()
-        with (
-            contextlib.redirect_stdout(buf),
-            mock.patch.object(mod, "read_open_prs", return_value=([], None)),
+        with contextlib.redirect_stdout(buf), mock.patch.object(
+            mod, "read_open_prs", return_value=([], None)
         ):
             mod.brief({"shell"})
         self.assertIn("9 malformed", buf.getvalue())
@@ -3776,7 +3517,7 @@ class TestPresence(unittest.TestCase):
         self._arrive(a)
         hook = self.sb.remote / "hooks" / "pre-receive"
         hook.write_text(
-            '#!/bin/sh\nwhile read old new ref; do case "$ref" in refs/heads/presence/*)'
+            "#!/bin/sh\nwhile read old new ref; do case \"$ref\" in refs/heads/presence/*)"
             " echo refused >&2; exit 1;; esac; done\nexit 0\n"
         )
         hook.chmod(0o755)
@@ -3829,9 +3570,8 @@ class TestPresence(unittest.TestCase):
         before = (self._refs("refs/heads/frontier-admission"), self._refs("refs/heads/hold/"))
         mod_b = _load_frontier_module(b)
         buf = io.StringIO()
-        with (
-            contextlib.redirect_stdout(buf),
-            mock.patch.object(mod_b, "read_open_prs", return_value=([], None)),
+        with contextlib.redirect_stdout(buf), mock.patch.object(
+            mod_b, "read_open_prs", return_value=([], None)
         ):
             mod_b.brief({"shell"})
         take_before = buf.getvalue().split("## What you can take", 1)[1].split("##", 1)[0]
@@ -3843,9 +3583,8 @@ class TestPresence(unittest.TestCase):
         after = (self._refs("refs/heads/frontier-admission"), self._refs("refs/heads/hold/"))
         self.assertEqual(before, after)
         buf = io.StringIO()
-        with (
-            contextlib.redirect_stdout(buf),
-            mock.patch.object(mod_b, "read_open_prs", return_value=([], None)),
+        with contextlib.redirect_stdout(buf), mock.patch.object(
+            mod_b, "read_open_prs", return_value=([], None)
         ):
             mod_b.brief({"shell"})
         out = buf.getvalue()
@@ -3869,9 +3608,7 @@ class TestWorkstationPressure(unittest.TestCase):
         """Remove the temporary frontier sandbox."""
         self._td.cleanup()
 
-    def _reset_claims(
-        self, claims: dict[str, str], *, queue_text: str = "# repo: lmmx/mibz2\n"
-    ) -> None:
+    def _reset_claims(self, claims: dict[str, str], *, queue_text: str = "# repo: lmmx/mibz2\n") -> None:
         """Replace sandbox claims and workstation queue on `origin/master`."""
         seed = self.sb.seed
         cdir = seed / "frontier" / "claims"
@@ -3912,31 +3649,19 @@ class TestWorkstationPressure(unittest.TestCase):
                     ti = tarfile.TarInfo(name=f"{stamp}/commit.txt")
                     ti.size = len(data)
                     tf.addfile(ti, io.BytesIO(data))
-            blob = (
-                subprocess.run(
-                    ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
-                    input=buf.getvalue(),
-                    capture_output=True,
-                    check=True,
-                    env=env,
-                )
-                .stdout.decode()
-                .strip()
-            )
+            blob = subprocess.run(
+                ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
+                input=buf.getvalue(),
+                capture_output=True,
+                check=True,
+                env=env,
+            ).stdout.decode().strip()
             _git(seed, "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel_path}", env=env)
         tree = _git(seed, "write-tree", env=env)
         if index.exists():
             index.unlink()
         parent_res = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(seed),
-                "rev-parse",
-                "-q",
-                "--verify",
-                "refs/remotes/origin/evidence^{commit}",
-            ],
+            ["git", "-C", str(seed), "rev-parse", "-q", "--verify", "refs/remotes/origin/evidence^{commit}"],
             capture_output=True,
             text=True,
         )
@@ -3953,9 +3678,7 @@ class TestWorkstationPressure(unittest.TestCase):
         ref = f"refs/tags/{'hold' if hold else 'ready'}/{recipe}"
         _git(self.sb.seed, "push", "-f", "origin", f"{sha}:{ref}")
 
-    def _run_brief_and_status(
-        self, repo: pathlib.Path, *, can: set[str] | None = None, prs=None, pr_error=None
-    ):
+    def _run_brief_and_status(self, repo: pathlib.Path, *, can: set[str] | None = None, prs=None, pr_error=None):
         mod = _load_frontier_module(repo)
         pr_val = ([], None) if (prs is None and pr_error is None) else (prs, pr_error)
         with mock.patch.object(mod, "read_open_prs", return_value=pr_val):
@@ -3967,9 +3690,7 @@ class TestWorkstationPressure(unittest.TestCase):
         return brief_out, status_out
 
     # Scenario 1: verified empty/drained queue with eligible candidate
-    def test_wp1_verified_empty_and_drained_queue_elevates_shortest_path_without_mutating_priorities(
-        self,
-    ) -> None:
+    def test_wp1_verified_empty_and_drained_queue_elevates_shortest_path_without_mutating_priorities(self) -> None:
         """Empty or drained repo queue derives effective P1 for shortest eligible path; TOML unchanged."""
         master_sha = _git(self.sb.seed, "rev-parse", "HEAD")
         self._reset_claims(
@@ -4032,9 +3753,7 @@ class TestWorkstationPressure(unittest.TestCase):
         self.assertIn("Repository queue: starved", brief_out)
         self.assertIn("Physical i9 state: unknown", brief_out)
         self.assertIn("Replenishment pressure: active", brief_out)
-        pressure_sec = brief_out.split("## Workstation replenishment pressure", 1)[1].split(
-            "##", 1
-        )[0]
+        pressure_sec = brief_out.split("## Workstation replenishment pressure", 1)[1].split("##", 1)[0]
         self.assertLess(pressure_sec.index("ws-review"), pressure_sec.index("ws-run"))
         self.assertLess(pressure_sec.index("ws-run"), pressure_sec.index("ws-build"))
 
@@ -4148,21 +3867,8 @@ class TestWorkstationPressure(unittest.TestCase):
         """Push a commit dated `when` to origin `branch` only (never master); return its SHA."""
         env = {**os.environ, **GIT_ENV, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
         sha = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(self.sb.seed),
-                "commit-tree",
-                "HEAD^{tree}",
-                "-p",
-                "HEAD",
-                "-m",
-                f"{branch} at {when}",
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-            env=env,
+            ["git", "-C", str(self.sb.seed), "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", f"{branch} at {when}"],
+            capture_output=True, text=True, check=True, env=env,
         ).stdout.strip()
         _git(self.sb.seed, "push", "-f", "origin", f"{sha}:refs/heads/{branch}")
         return sha
@@ -4170,22 +3876,12 @@ class TestWorkstationPressure(unittest.TestCase):
     def _master_only_clone(self, name: str) -> pathlib.Path:
         """Clone as an own-clone peer does (`--branch master --single-branch`), over a transport, not hardlinks."""
         dst = self.sb.tmp / name
-        _git(
-            self.sb.tmp,
-            "clone",
-            "--branch",
-            "master",
-            "--single-branch",
-            self.sb.remote.as_uri(),
-            str(dst),
-        )
+        _git(self.sb.tmp, "clone", "--branch", "master", "--single-branch", self.sb.remote.as_uri(), str(dst))
         _git(dst, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
         _git(dst, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
         return dst
 
-    def _missing_ready_fixture(
-        self, *, extra_release_lines: str = "", extra_post_lines: str = ""
-    ) -> dict[str, str]:
+    def _missing_ready_fixture(self, *, extra_release_lines: str = "", extra_post_lines: str = "") -> dict[str, str]:
         """Release queue (old, a, b, c) tagged v0.5.23; afterwards lines may be inserted ahead of the tail."""
         shas = {
             "old": self._dated_commit("2026-11-19T10:00:00Z"),
@@ -4196,10 +3892,7 @@ class TestWorkstationPressure(unittest.TestCase):
             + extra_release_lines
             + "bench-a bench/a ran\nbench-b bench/b ran\nbench-c bench/c ran\n"
         )
-        self._reset_claims(
-            {"other-p2": _claim_toml("other-p2", kind="probe", priority=2)},
-            queue_text=release_queue,
-        )
+        self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=release_queue)
         shas["tag"] = self._dated_commit("2026-11-29T00:04:00Z")
         _git(self.sb.seed, "push", "origin", f"{shas['tag']}:refs/tags/v0.5.23")
         shas["new"] = self._dated_commit("2026-11-29T12:00:00Z")
@@ -4207,10 +3900,7 @@ class TestWorkstationPressure(unittest.TestCase):
             post_queue = release_queue.replace(
                 "bench-a bench/a ran\n", extra_post_lines + "bench-a bench/a ran\n"
             )
-            self._reset_claims(
-                {"other-p2": _claim_toml("other-p2", kind="probe", priority=2)},
-                queue_text=post_queue,
-            )
+            self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=post_queue)
         self._tag_ready("bench-old", shas["old"])
         for recipe in ("bench-a", "bench-b", "bench-c"):
             self._tag_ready(recipe, shas["new"])
@@ -4243,15 +3933,11 @@ class TestWorkstationPressure(unittest.TestCase):
 
     def test_missing_ready_object_added_after_release_is_runnable(self) -> None:
         """(1) aedfd9 replay: a post-release line whose ready commit is absent locally is runnable."""
-        self._missing_ready_fixture(
-            extra_post_lines="bench-x bench/x prepended after the release\n"
-        )
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
         x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
         self._tag_ready("bench-x", x_sha)
         reader = self._master_only_clone("reader-missing-post")
-        rc = subprocess.run(
-            ["git", "-C", str(reader), "cat-file", "-e", f"{x_sha}^{{commit}}"], capture_output=True
-        )
+        rc = subprocess.run(["git", "-C", str(reader), "cat-file", "-e", f"{x_sha}^{{commit}}"], capture_output=True)
         self.assertNotEqual(rc.returncode, 0, "fixture must lack the ready commit locally")
         state, fetches = self._read_recording_fetches(reader)
         self.assertEqual(state["state"], "replenished", state["reason"])
@@ -4271,9 +3957,7 @@ class TestWorkstationPressure(unittest.TestCase):
 
     def test_unchanged_release_line_with_ready_commit_after_release_stays_runnable(self) -> None:
         """(3) A release-queue line whose present ready commit is dated after the tag remains runnable."""
-        shas = self._missing_ready_fixture(
-            extra_release_lines="bench-y bench/y retagged after the release\n"
-        )
+        shas = self._missing_ready_fixture(extra_release_lines="bench-y bench/y retagged after the release\n")
         self._tag_ready("bench-y", shas["new"])
         reader = self._master_only_clone("reader-present-retag")
         state, fetches = self._read_recording_fetches(reader)
@@ -4297,9 +3981,7 @@ class TestWorkstationPressure(unittest.TestCase):
 
     def test_missing_ready_object_without_fetch_stays_offline(self) -> None:
         """(3) fetch=False adds no network access; a post-release line is still counted from master's queue."""
-        self._missing_ready_fixture(
-            extra_post_lines="bench-x bench/x prepended after the release\n"
-        )
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
         x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
         self._tag_ready("bench-x", x_sha)
         reader = self._master_only_clone("reader-offline")
@@ -4414,10 +4096,7 @@ class TestWorkstationPressure(unittest.TestCase):
         # Publish evidence, then break PR API -> fail closed
         self._publish_evidence({})
         brief_bad_pr, _ = self._run_brief_and_status(
-            reader,
-            can={"shell"},
-            prs=None,
-            pr_error="GitHub open-PR query failed or was incomplete",
+            reader, can={"shell"}, prs=None, pr_error="GitHub open-PR query failed or was incomplete"
         )
         self.assertIn("Replenishment pressure: inactive (fail-closed", brief_bad_pr)
         self.assertNotIn("P1 effective", brief_bad_pr)
@@ -4509,9 +4188,7 @@ class TestWorkstationPressure(unittest.TestCase):
 
         reader = self.sb.clone("reader-wp5")
         brief_out, _ = self._run_brief_and_status(reader, can={"shell"})
-        pressure_sec = brief_out.split("## Workstation replenishment pressure", 1)[1].split(
-            "##", 1
-        )[0]
+        pressure_sec = brief_out.split("## Workstation replenishment pressure", 1)[1].split("##", 1)[0]
         self.assertIn("ws-run", pressure_sec)
         self.assertIn("leased by agent-a", pressure_sec)
         self.assertIn("ws-build-conflict", pressure_sec)
@@ -4527,9 +4204,7 @@ class TestWorkstationPressure(unittest.TestCase):
             self.sb.run_frontier(reader, "claim", "ws-run", "--by", "agent-c").returncode, 0
         )
         self.assertNotEqual(
-            self.sb.run_frontier(
-                reader, "claim", "ws-build-conflict", "--by", "agent-c"
-            ).returncode,
+            self.sb.run_frontier(reader, "claim", "ws-build-conflict", "--by", "agent-c").returncode,
             0,
         )
 
@@ -4752,9 +4427,7 @@ class TestWorkstationPressure(unittest.TestCase):
             "##", 1
         )[0]
         self.assertIn("Repository queue: starved", pressure_only)
-        self.assertIn(
-            "Replenishment pressure: inactive for this worker's capabilities", pressure_only
-        )
+        self.assertIn("Replenishment pressure: inactive for this worker's capabilities", pressure_only)
         self.assertIn("Capability-blocked handoff (needs workflow-dispatch", pressure_only)
         take_only = brief_only.split("## What you can take", 1)[1].split("##", 1)[0]
         self.assertNotIn("**ws-queue-dispatch**", take_only)
@@ -4842,15 +4515,7 @@ class TestResultToRelease(unittest.TestCase):
         env = {**os.environ, **GIT_ENV, "GIT_INDEX_FILE": str(index)}
         # Preserve existing tree entries from origin/evidence when advancing
         parent_res = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(seed),
-                "rev-parse",
-                "-q",
-                "--verify",
-                "refs/remotes/origin/evidence^{commit}",
-            ],
+            ["git", "-C", str(seed), "rev-parse", "-q", "--verify", "refs/remotes/origin/evidence^{commit}"],
             capture_output=True,
             text=True,
         )
@@ -4876,31 +4541,23 @@ class TestResultToRelease(unittest.TestCase):
                         ti.size = len(data)
                         tf.addfile(ti, io.BytesIO(data))
             raw = buf.getvalue()
-            blob = (
-                subprocess.run(
-                    ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
-                    input=raw,
-                    capture_output=True,
-                    check=True,
-                    env=env,
-                )
-                .stdout.decode()
-                .strip()
-            )
+            blob = subprocess.run(
+                ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
+                input=raw,
+                capture_output=True,
+                check=True,
+                env=env,
+            ).stdout.decode().strip()
             _git(seed, "update-index", "--add", "--cacheinfo", f"100644,{blob},{rel_path}", env=env)
             digest = (sidecar_override or {}).get(rel_path) or hashlib.sha256(raw).hexdigest()
             sc_bytes = f"{digest}  {pathlib.PurePosixPath(rel_path).name}\n".encode()
-            sc_blob = (
-                subprocess.run(
-                    ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
-                    input=sc_bytes,
-                    capture_output=True,
-                    check=True,
-                    env=env,
-                )
-                .stdout.decode()
-                .strip()
-            )
+            sc_blob = subprocess.run(
+                ["git", "-C", str(seed), "hash-object", "-w", "--stdin"],
+                input=sc_bytes,
+                capture_output=True,
+                check=True,
+                env=env,
+            ).stdout.decode().strip()
             _git(
                 seed,
                 "update-index",
@@ -4924,9 +4581,7 @@ class TestResultToRelease(unittest.TestCase):
         ref = f"refs/tags/{'hold' if hold else 'ready'}/{recipe}"
         _git(self.sb.seed, "push", "-f", "origin", f"{sha}:{ref}")
 
-    def _run_brief_and_status(
-        self, repo: pathlib.Path, *, can: set[str] | None = None, prs=None, pr_error=None
-    ):
+    def _run_brief_and_status(self, repo: pathlib.Path, *, can: set[str] | None = None, prs=None, pr_error=None):
         mod = _load_frontier_module(repo)
         pr_val = ([], None) if (prs is None and pr_error is None) else (prs, pr_error)
         with mock.patch.object(mod, "read_open_prs", return_value=pr_val):
@@ -5084,9 +4739,7 @@ class TestResultToRelease(unittest.TestCase):
             queue_text="# repo: lmmx/mibz2\nbench-seam-test master test\n",
         )
         r_b = self.sb.clone("r2r-03b")
-        brief_b, _ = self._run_brief_and_status(
-            r_b, can={"shell", "workflow-dispatch", "repo-write"}
-        )
+        brief_b, _ = self._run_brief_and_status(r_b, can={"shell", "workflow-dispatch", "repo-write"})
         sec_b = self._section(brief_b, "## Result-to-release")
         self.assertIn("prepared", sec_b)
         self.assertIn("missing ready/bench-seam-test", sec_b)
@@ -5095,9 +4748,7 @@ class TestResultToRelease(unittest.TestCase):
         # Pin ready/bench-seam-test -> decays from prepared to queued
         self._tag_ready("bench-seam-test", sha)
         r_c = self.sb.clone("r2r-03c")
-        brief_c, _ = self._run_brief_and_status(
-            r_c, can={"shell", "workflow-dispatch", "repo-write"}
-        )
+        brief_c, _ = self._run_brief_and_status(r_c, can={"shell", "workflow-dispatch", "repo-write"})
         sec_c = self._section(brief_c, "## Result-to-release")
         self.assertIn("seam-i9-run", sec_c)
         self.assertIn("queued", sec_c)
@@ -5319,36 +4970,15 @@ class TestResultToRelease(unittest.TestCase):
     def test_r2r_07_stop_kill_void_incomplete_and_superseded_pins(self) -> None:
         """Handle STOP/VOID dispositions without promotion and ignore superseded pins."""
         stop_claim = (
-            _claim_toml(
-                "stopped-line",
-                kind="build",
-                zone="striated",
-                status="open",
-                priority=2,
-                owned_paths=["src/a.rs"],
-            )
+            _claim_toml("stopped-line", kind="build", zone="striated", status="open", priority=2, owned_paths=["src/a.rs"])
             + 'recipe = "bench-stop"\n'
         )
         void_claim = (
-            _claim_toml(
-                "void-run",
-                kind="run",
-                zone="striated",
-                status="open",
-                priority=2,
-                owned_paths=["bench/v.py"],
-            )
+            _claim_toml("void-run", kind="run", zone="striated", status="open", priority=2, owned_paths=["bench/v.py"])
             + 'recipe = "bench-void"\n'
         )
         sup_claim = (
-            _claim_toml(
-                "superseded-run",
-                kind="run",
-                zone="striated",
-                status="blocked",
-                priority=2,
-                owned_paths=["bench/s.py"],
-            )
+            _claim_toml("superseded-run", kind="run", zone="striated", status="blocked", priority=2, owned_paths=["bench/s.py"])
             + 'recipe = "bench-sup"\n'
         )
         old_sha = self._reset_state(
@@ -5636,13 +5266,7 @@ class TestResultToRelease(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        _git(
-            seed,
-            "add",
-            "src/oracle.rs",
-            "frontier/ledger.tsv",
-            "frontier/claims/oracle-replay.toml",
-        )
+        _git(seed, "add", "src/oracle.rs", "frontier/ledger.tsv", "frontier/claims/oracle-replay.toml")
         _git(seed, "commit", "-m", "research(oracle): match replay to the walk")
         _git(seed, "push", "origin", "master")
         r = self.sb.clone("r2r-09b")
@@ -5665,22 +5289,18 @@ class TestResultToRelease(unittest.TestCase):
         """A programme is no ambiguous unknown; a registered investigation recipe is projected."""
         self._publish_evidence({})
         prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
-            'programme = true\ninvestigation_roots = ["research/composition-probes/"]\n'
-        )
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
         coop = self.sb.seed / "bench" / "cooperative"
         coop.mkdir(parents=True, exist_ok=True)
         (coop / "bench-comp-a.json").write_text(
             json.dumps({"investigation": "composition--alpha", "purpose": "transfer-confirmation"}),
-            encoding="utf-8",
-        )
+            encoding="utf-8")
         _git(self.sb.seed, "add", "bench/cooperative/bench-comp-a.json")
         sha = self._reset_state(
             {"composition": prog},
-            queue_text=(
-                "# repo: lmmx/mibz2\n"
-                "bench-comp-a master expect=5m alpha (composition--alpha)\n"
-                "bench-comp-b master expect=5m beta (composition--beta)\n"
-            ),
+            queue_text=("# repo: lmmx/mibz2\n"
+                        "bench-comp-a master expect=5m alpha (composition--alpha)\n"
+                        "bench-comp-b master expect=5m beta (composition--beta)\n"),
         )
         self._tag_ready("bench-comp-a", sha)
         r = self.sb.clone("r2r-11")
@@ -5699,80 +5319,59 @@ class TestResultToRelease(unittest.TestCase):
         """`done` does not extinguish a declared successor until that route is terminal."""
         self._publish_evidence({})
         prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
-            'programme = true\ninvestigation_roots = ["research/composition-probes/"]\n'
-        )
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
 
         def research(successor):
-            return (
-                _claim_toml("first-touch", kind="build", status="done", priority=2, pr=7)
-                + f'successor = "{successor}"\n'
-            )
+            return (_claim_toml("first-touch", kind="build", status="done", priority=2, pr=7)
+                    + f'successor = "{successor}"\n')
 
         cases = {
             # an unheld investigation route: re-acquire it
             "composition--first-touch-production": "is not held: re-acquire with `frontier.py "
-            "claim composition --investigation "
-            "first-touch-production",
+                                                   "claim composition --investigation "
+                                                   "first-touch-production",
             # an idea claim route: admit it
             "first-touch-adopt": "production route first-touch-adopt (idea) carries this result",
             # an unknown id fails toward visibility, never silence
             "no-such-route": "declared successor no-such-route is neither",
         }
         for i, (succ, expect) in enumerate(cases.items()):
-            claims = {
-                "composition": prog,
-                "first-touch": research(succ),
-                "first-touch-adopt": _claim_toml(
-                    "first-touch-adopt", kind="build", status="idea", priority=2
-                ),
-            }
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="idea", priority=2)}
             self._reset_state(claims)
             r = self.sb.clone(f"r2r-12-{i}")
-            sec = self._section(
-                self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
-                "## Result-to-release",
-            )
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
             self.assertIn("**first-touch**", sec)
             self.assertIn(expect, sec)
             self.assertNotIn("(P1 effective)", sec.split("**first-touch**", 1)[1].split("\n", 1)[0])
 
         # discharged: a done successor claim, or a dead-ends verdict on the investigation
-        for i, (succ, kw) in enumerate(
-            [
-                ("first-touch-adopt", {}),
-                (
-                    "composition--first-touch-production",
-                    {"dead_ends": ["composition--first-touch-production\tSTOP\tscoped\t#9"]},
-                ),
-            ]
-        ):
-            claims = {
-                "composition": prog,
-                "first-touch": research(succ),
-                "first-touch-adopt": _claim_toml(
-                    "first-touch-adopt", kind="build", status="done", priority=2
-                ),
-            }
+        for i, (succ, kw) in enumerate([
+            ("first-touch-adopt", {}),
+            ("composition--first-touch-production",
+             {"dead_ends": ["composition--first-touch-production\tSTOP\tscoped\t#9"]}),
+        ]):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="done", priority=2)}
             self._reset_state(claims, **kw)
             r = self.sb.clone(f"r2r-12-done-{i}")
-            sec = self._section(
-                self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
-                "## Result-to-release",
-            )
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
             self.assertNotIn("**first-touch**", sec)
 
     # Fixture (13): an investigation's adoption already integrated is not a production demand
     def test_r2r_13_investigation_adoption_integrated_by_merged_pr_is_terminal(self) -> None:
         """`adopted by #N` with #N squash-merged on master ends the line; anything less keeps it."""
         prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
-            'programme = true\ninvestigation_roots = ["research/composition-probes/"]\n'
-        )
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
         coop = self.sb.seed / "bench" / "cooperative"
         coop.mkdir(parents=True, exist_ok=True)
         (coop / "bench-comp-adopt.json").write_text(
             json.dumps({"investigation": "composition--port", "purpose": "adoption-qualification"}),
-            encoding="utf-8",
-        )
+            encoding="utf-8")
         _git(self.sb.seed, "add", "bench/cooperative/bench-comp-adopt.json")
         queue = "# repo: lmmx/mibz2\nbench-comp-adopt master expect=5m port (composition--port)\n"
         sha = self._reset_state({"composition": prog}, queue_text=queue)
@@ -5781,27 +5380,19 @@ class TestResultToRelease(unittest.TestCase):
         _git(self.sb.seed, "commit", "--allow-empty", "-m", "perf: port, i9-adopted (#41)")
         _git(self.sb.seed, "push", "origin", "master")
         cases = [
-            ("adopted by #41 (merged)", False),  # integrated: terminal
-            ("adopted by #42", True),  # cited PR not merged: still owed
-            ("registered in #41", True),  # a merged PR without the phrase: still owed
+            ("adopted by #41 (merged)", False),   # integrated: terminal
+            ("adopted by #42", True),             # cited PR not merged: still owed
+            ("registered in #41", True),          # a merged PR without the phrase: still owed
         ]
         for i, (tail, expect_line) in enumerate(cases):
-            self._reset_state(
-                {"composition": prog},
-                queue_text=queue,
-                deltas={
-                    "2026-11-27-port.md": (
-                        f"claim: composition\nby: antigravity\noutcome: done\n"
-                        f"evidence: origin/evidence {ev_sha[:8]}; {tail}\nverdict: adoption-pass\n\n"
-                        "**What was asked:** adoption.\n"
-                    )
-                },
-            )
+            self._reset_state({"composition": prog}, queue_text=queue, deltas={
+                "2026-11-27-port.md": (
+                    f"claim: composition\nby: antigravity\noutcome: done\n"
+                    f"evidence: origin/evidence {ev_sha[:8]}; {tail}\nverdict: adoption-pass\n\n"
+                    "**What was asked:** adoption.\n")})
             r = self.sb.clone(f"r2r-13-{i}")
-            sec = self._section(
-                self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
-                "## Result-to-release",
-            )
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
             if expect_line:
                 self.assertIn("**composition--port** [`adoption-passed`]", sec, tail)
             else:
@@ -5812,14 +5403,7 @@ class TestResultToRelease(unittest.TestCase):
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""
         # (a) Corrupt .sha256 sidecar -> fail closed to unknown
         bad_claim = (
-            _claim_toml(
-                "corrupt-ev",
-                kind="run",
-                zone="striated",
-                status="blocked",
-                priority=2,
-                owned_paths=["bench/c.py"],
-            )
+            _claim_toml("corrupt-ev", kind="run", zone="striated", status="blocked", priority=2, owned_paths=["bench/c.py"])
             + 'recipe = "bench-corrupt"\n'
         )
         louis_claim = (
@@ -5881,14 +5465,7 @@ class TestResultToRelease(unittest.TestCase):
             links=["frontier/claims/probe-c.toml"],
         )
         held_claim = (
-            _claim_toml(
-                "held-ev",
-                kind="run",
-                zone="striated",
-                status="open",
-                priority=2,
-                owned_paths=["bench/h.py"],
-            )
+            _claim_toml("held-ev", kind="run", zone="striated", status="open", priority=2, owned_paths=["bench/h.py"])
             + 'recipe = "bench-held"\n'
         )
         sha = self._reset_state(
@@ -6000,9 +5577,7 @@ class TestResultToRelease(unittest.TestCase):
         self.assertNotIn("P1 effective", held_line)
 
         # (b) Unavailable PR discovery -> fail closed to unknown
-        brief_err, _ = self._run_brief_and_status(
-            reader, can={"shell", "repo-write"}, prs=None, pr_error="gh offline"
-        )
+        brief_err, _ = self._run_brief_and_status(reader, can={"shell", "repo-write"}, prs=None, pr_error="gh offline")
         sec_err = self._section(brief_err, "## Result-to-release")
         self.assertIn("unknown", sec_err)
 
@@ -6010,14 +5585,7 @@ class TestResultToRelease(unittest.TestCase):
         self._reset_state(
             {
                 "held-ev": held_claim,
-                "ready-ci": _claim_toml(
-                    "ready-ci",
-                    kind="build",
-                    zone="striated",
-                    status="open",
-                    priority=2,
-                    owned_paths=["src/r.rs"],
-                )
+                "ready-ci": _claim_toml("ready-ci", kind="build", zone="striated", status="open", priority=2, owned_paths=["src/r.rs"])
                 + 'validation_kind = "ci"\n',
             },
             max_live_holds=1,
@@ -6141,15 +5709,8 @@ class TestShipCompletionPressure(unittest.TestCase):
 
     def test_release_input_classification_fails_closed_without_shared_classifier(self) -> None:
         mod = _load_frontier_module(REPO_ROOT)
-        paths = [
-            ".github/ci_scope.py",
-            ".github/workflows/CI.yml",
-            ".github/workflows/deploy.yml",
-            ".just/ship.just",
-            "examples/ab.rs",
-            "pyproject.toml",
-            "src/open.rs",
-        ]
+        paths = [".github/ci_scope.py", ".github/workflows/CI.yml", ".github/workflows/deploy.yml",
+                 ".just/ship.just", "examples/ab.rs", "pyproject.toml", "src/open.rs"]
         result = mod.classify_release_paths(paths)
         self.assertEqual(result["separate_validation"], [".github/ci_scope.py"])
         self.assertEqual(result["measurement"], ["examples/ab.rs"])
@@ -6968,14 +6529,9 @@ class TestBriefRule(unittest.TestCase):
         second = self._brief(repo)
         self.assertNotIn(rule, second, "an unchanged rule is not reprinted")
         head = second.split("\n", 1)[0]
-        self.assertRegex(
-            head,
-            r"^## The loop: unchanged since this checkout last printed it \(rule [0-9a-f]{12}\)$",
-        )
+        self.assertRegex(head, r"^## The loop: unchanged since this checkout last printed it \(rule [0-9a-f]{12}\)$")
         self.assertIn("--rules", second.split("\n## ", 1)[0])
-        self.assertEqual(
-            self._state(first), self._state(second), "the state section is byte-identical"
-        )
+        self.assertEqual(self._state(first), self._state(second), "the state section is byte-identical")
 
         forced = self._brief(repo, "--rules")
         self.assertIn(rule, forced, "--rules prints the rule even when unchanged")
@@ -6984,36 +6540,22 @@ class TestBriefRule(unittest.TestCase):
         readme = repo / "frontier" / "README.md"
         readme.write_text(readme.read_text().replace(rule, rule.replace("tests.", "tests!")))
         changed = self._brief(repo)
-        self.assertIn(
-            "Minimal brief block for tests!", changed, "any byte change prints the rule again"
-        )
+        self.assertIn("Minimal brief block for tests!", changed, "any byte change prints the rule again")
         self.assertIn("changed since your last checkpoint", changed.split("\n## ", 1)[0])
-        self.assertNotIn(
-            "Minimal brief block for tests!", self._brief(repo), "the change is printed once"
-        )
+        self.assertNotIn("Minimal brief block for tests!", self._brief(repo), "the change is printed once")
 
     def test_cursor_is_per_checkout_and_disposable(self) -> None:
         a, b = self.sb.clone("brief-a"), self.sb.clone("brief-b")
         self._brief(a)
-        self.assertIn(
-            "Minimal brief block for tests.",
-            self._brief(b),
-            "another checkout has not seen the rule",
-        )
+        self.assertIn("Minimal brief block for tests.", self._brief(b), "another checkout has not seen the rule")
         cursor = a / ".git" / "frontier-brief-rule"
         self.assertTrue(cursor.exists())
-        self.assertEqual(
-            _git(a, "status", "--porcelain"), "", "the cursor never dirties the work tree"
-        )
+        self.assertEqual(_git(a, "status", "--porcelain"), "", "the cursor never dirties the work tree")
         cursor.unlink()
-        self.assertIn(
-            "Minimal brief block for tests.", self._brief(a), "a lost cursor reprints the rule"
-        )
+        self.assertIn("Minimal brief block for tests.", self._brief(a), "a lost cursor reprints the rule")
         cursor.write_text("not a digest\n")
         out = self._brief(a)
-        self.assertIn(
-            "Minimal brief block for tests.", out, "an unrecognised cursor reprints the rule"
-        )
+        self.assertIn("Minimal brief block for tests.", out, "an unrecognised cursor reprints the rule")
 
 
 class TestLeaseAndConsolidationFreshness(unittest.TestCase):
@@ -7054,9 +6596,7 @@ class TestLeaseAndConsolidationFreshness(unittest.TestCase):
         # renew accepts both boundaries 0.1 and 24
         for good in ("0.1", "24"):
             r = self.sb.run_frontier(repo, "renew", "c1", "--session", sess, "--hours", good)
-            self.assertEqual(
-                r.returncode, 0, f"renew failed on --hours {good}: {r.stdout}{r.stderr}"
-            )
+            self.assertEqual(r.returncode, 0, f"renew failed on --hours {good}: {r.stdout}{r.stderr}")
 
         self.assertEqual(
             self.sb.run_frontier(repo, "release", "c1", "--session", sess).returncode, 0
@@ -7244,14 +6784,8 @@ def _receipts(recipe, pin, stamp="20261203T120000Z", **events):
     return {attempt: {"started": started, **events}}
 
 
-COOP = {
-    "cooperative": True,
-    "registration": "r" * 16,
-    "batches": 2,
-    "batch_seconds": 600,
-    "purpose": "comparative-development",
-    "investigation": "explore--coop",
-}
+COOP = {"cooperative": True, "registration": "r" * 16, "batches": 2, "batch_seconds": 600,
+        "purpose": "comparative-development", "investigation": "explore--coop"}
 
 
 class TestReceiptDeclaredBundles(unittest.TestCase):
@@ -7263,16 +6797,10 @@ class TestReceiptDeclaredBundles(unittest.TestCase):
 
     def qs(self, recipe, pin, rel, *, receipt_recipe=None, bundle_pins=None, tree=True, **info):
         q = _qs()
-        q["attempts"] = _receipts(
-            receipt_recipe or recipe, pin, evidence={"bundle": rel, "run": rel[:-7]}
-        )
+        q["attempts"] = _receipts(receipt_recipe or recipe, pin, evidence={"bundle": rel, "run": rel[:-7]})
         q["bundles_by_dir"].setdefault(rel.split("/", 1)[0], []).append(rel)
-        q["bundle_cache"][rel] = {
-            "commits": set(bundle_pins or [pin]),
-            "sha256": "",
-            "sidecar": "missing",
-            **info,
-        }
+        q["bundle_cache"][rel] = {"commits": set(bundle_pins or [pin]), "sha256": "",
+                                  "sidecar": "missing", **info}
         q["tree_files"] = {rel} if tree else set()
         return q
 
@@ -7348,9 +6876,7 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         return q
 
     def test_baseline_only_and_partial_bundles_are_not_candidate_evidence(self) -> None:
-        q = self.qs(
-            entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN, OTHER_PIN]}
-        )
+        q = self.qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN, OTHER_PIN]})
         rel = q["bundles_by_dir"]["x"][0]
         q["bundle_cache"][rel]["candidates"] = {OTHER_PIN}  # FAKE_PIN recorded as `base` only
         self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
@@ -7362,12 +6888,8 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
 
     def test_a_finished_exploratory_run_is_consumed_not_occupied_capacity(self) -> None:
         rel = "exploratory/bench-x/20261203T120000Z.tar.gz"
-        att = _receipts(
-            "bench-x",
-            FAKE_PIN,
-            started={"lane": "exploratory"},
-            evidence={"bundle": rel, "run": rel[:-7], "lane": "exploratory"},
-        )
+        att = _receipts("bench-x", FAKE_PIN, started={"lane": "exploratory"},
+                        evidence={"bundle": rel, "run": rel[:-7], "lane": "exploratory"})
         q = self.qs(att, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
         led = self.mod.workstation_ledger(q)
         self.assertEqual((led["outstanding"], led["evidenced"]), ([], []))
@@ -7385,50 +6907,33 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         self.assertEqual(self.mod._recipe_bundles(q, "bench-exploratory"), [])
 
     def test_failed_and_superseded_attempts_are_consumed_not_supply(self) -> None:
-        failed = _receipts(
-            "bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"}
-        )
+        failed = _receipts("bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"})
         q = self.qs(failed, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
         led = self.mod.workstation_ledger(q)
         self.assertEqual(led["outstanding"], [])
-        self.assertEqual(
-            [c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "recovery-required")]
-        )
+        self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "recovery-required")])
         self.assertEqual(led["state"], "clear")
         run, consumed, coop = self.mod.split_supply(q, [("bench-x", FAKE_PIN)])
         self.assertEqual((run, len(consumed), coop), ([], 1, []))
         self.assertEqual(self.mod.queue_supply_state(run, coop), "starved")
-        sus = _receipts(
-            "bench-y", OTHER_PIN, started=COOP, suspended={"reason": "superseded", "pin": OTHER_PIN}
-        )
+        sus = _receipts("bench-y", OTHER_PIN, started=COOP,
+                        suspended={"reason": "superseded", "pin": OTHER_PIN})
         q = self.qs(sus, entries=["bench-y"], ready={"bench-y": OTHER_PIN})
         self.assertEqual(self.mod.split_supply(q, [("bench-y", OTHER_PIN)])[1][0][2], "superseded")
 
     def test_final_cooperative_receipt_is_evidence_without_archive_discovery(self) -> None:
-        batch = {
-            "index": 0,
-            "registration": COOP["registration"],
-            "completeness": "partial",
-            "effort_seconds": 500,
-        }
+        batch = {"index": 0, "registration": COOP["registration"], "completeness": "partial",
+                 "effort_seconds": 500}
         last = {**batch, "index": 1, "completeness": "final"}
         evd = {"completeness": "final", "roles": {"candidate": FAKE_PIN}, "run": "x/r"}
-        done = _receipts(
-            "bench-c",
-            FAKE_PIN,
-            started=COOP,
-            **{"batch-0000": batch},
-            **{"batch-0001": last},
-            evidence=evd,
-            ended={"exit": 0, "ended_at": "2026-12-03T13:00:00Z"},
-        )
+        done = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch},
+                         **{"batch-0001": last}, evidence=evd,
+                         ended={"exit": 0, "ended_at": "2026-12-03T13:00:00Z"})
         q = self.qs(done, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
         self.assertTrue(self.mod.pin_has_evidence(q, "bench-c", FAKE_PIN))
         self.assertEqual(self.mod.workstation_ledger(q)["evidenced"], [("bench-c", FAKE_PIN)])
-        self.assertEqual(
-            self.mod._registered_purpose(q, "bench-c", FAKE_PIN),
-            ("comparative-development", "explore--coop"),
-        )
+        self.assertEqual(self.mod._registered_purpose(q, "bench-c", FAKE_PIN),
+                         ("comparative-development", "explore--coop"))
         # one partial batch alone is progress: pending supply, never evidence
         part = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch})
         q = self.qs(part, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
@@ -7447,17 +6952,8 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
 
     def test_five_replenishment_cases(self) -> None:
         def run_claim(i):
-            return {
-                "id": f"run-{i}",
-                "status": "open",
-                "kind": "run",
-                "priority": 2,
-                "owned_paths": [f"bench/r{i}.sh"],
-                "mechanisms": [],
-                "needs": [],
-                "title": "t",
-            }
-
+            return {"id": f"run-{i}", "status": "open", "kind": "run", "priority": 2,
+                    "owned_paths": [f"bench/r{i}.sh"], "mechanisms": [], "needs": [], "title": "t"}
         claims = [run_claim(i) for i in range(3)]
         starved = self._pressure("starved", claims)  # no runnable work: existing pressure
         self.assertEqual(len(starved["actionable"]), 3)
@@ -7500,9 +6996,7 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         return _git(tmp, "rev-parse", "HEAD").strip(), "x/run.tar.gz"
 
     def test_bundle_roles_and_malformed_completeness_fail_closed(self) -> None:
-        ev, rel = self._bundle(
-            {"commits.txt": f"{FAKE_PIN}\ncandidate {FAKE_PIN}\nbase {OTHER_PIN}\n"}
-        )
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\ncandidate {FAKE_PIN}\nbase {OTHER_PIN}\n"})
         info = self.mod._bundle_inspect(ev, rel)
         self.assertEqual((info["candidates"], info["final"]), ({FAKE_PIN}, None))
         ev, rel = self._bundle({"commits.txt": f"head {FAKE_PIN}\nbase {FAKE_PIN}\n"})  # A/A
@@ -7533,9 +7027,7 @@ class TestCooperativeLifecycleIntegration(unittest.TestCase):
         )
         self.assertEqual(errs, [])
         final, partial, raw = cond.circulating([("explore--coop", "abc:findings.tsv", True, rows)])
-        self.assertIn(
-            "physical, receipts of bench-c/20261203T120000Z-aaaaaaaaaaaa", final["standing"]
-        )
+        self.assertIn("physical, receipts of bench-c/20261203T120000Z-aaaaaaaaaaaa", final["standing"])
         self.assertIn("partial evidence", partial["standing"])
         self.assertIn("not final", partial["standing"])
         self.assertTrue(raw["standing"].startswith("conjecture"))  # a bare timing is not promoted
@@ -7574,15 +7066,11 @@ class TestWorkstationLedger(unittest.TestCase):
         led = self.mod.workstation_ledger(qs)
         self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
         # Clearing the outstanding pin clears the ledger: one completed queue suffices.
-        qs = _qs(
-            entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]}
-        )
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
         self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
 
     def test_unknown_queue_state_is_unknown(self) -> None:
-        self.assertEqual(
-            self.mod.workstation_ledger({"state": "unknown", "reason": "x"})["state"], "unknown"
-        )
+        self.assertEqual(self.mod.workstation_ledger({"state": "unknown", "reason": "x"})["state"], "unknown")
 
     def test_invalid_bundle_is_unknown_not_clear(self) -> None:
         qs = _qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN})
@@ -7652,13 +7140,9 @@ class TestPrototypeSupply(unittest.TestCase):
         self.assertIn("outstanding runnable pin", out["note"])
 
     def test_unknown_queue_or_prs_fail_closed(self) -> None:
-        self.assertIn(
-            "fail-closed", self.supply([_pc("p")], [_pr(1, "p")], {"state": "unknown"})["note"]
-        )
+        self.assertIn("fail-closed", self.supply([_pc("p")], [_pr(1, "p")], {"state": "unknown"})["note"])
         self.assertIn("fail-closed", self.supply([_pc("p")], None, _qs())["note"])
-        led = self.mod.workstation_ledger(
-            {"state": "unknown", "reason": "cannot fetch origin/evidence"}
-        )
+        led = self.mod.workstation_ledger({"state": "unknown", "reason": "cannot fetch origin/evidence"})
         self.assertEqual(led["state"], "unknown")
         self.assertEqual(self.mod.retirement_plan(led)[0][0], "report")
 
@@ -7673,9 +7157,7 @@ class TestPrototypeSupply(unittest.TestCase):
 
     def test_preparing_candidate_is_exposed_not_duplicated(self) -> None:
         holds = {"proto": ("x", {"holder": "peer", "expires": "2999-01-01T00:00:00+00:00"})}
-        out = self.supply(
-            [_pc("proto"), _pc("other")], [_pr(1, "proto"), _pr(2, "other")], _qs(), holds
-        )
+        out = self.supply([_pc("proto"), _pc("other")], [_pr(1, "proto"), _pr(2, "other")], _qs(), holds)
         self.assertEqual(out["candidates"], [])
         self.assertEqual([c["id"] for c, _ in out["preparing"]], ["proto"])
         self.assertIn("already being prepared", out["note"])
@@ -7713,9 +7195,7 @@ class TestPrototypeSupply(unittest.TestCase):
         qs = _qs(entries=["bench-queued"])  # queued without a ready tag: not runnable
         out = self.supply(claims, prs, qs, can={"shell"})
         order = [(c["id"], rank) for rank, c, *_ in out["candidates"]]
-        self.assertEqual(
-            order, [("queued", 0), ("reviewing", 1), ("needs-recipe", 2), ("blocked", 3)]
-        )
+        self.assertEqual(order, [("queued", 0), ("reviewing", 1), ("needs-recipe", 2), ("blocked", 3)])
         self.assertIn("set ready/bench-queued", out["candidates"][0][4])
         out = self.supply([_pc("rusty", needs=["rust"])], [_pr(1, "rusty")], _qs(), can={"shell"})
         self.assertIn("[needs rust]", out["candidates"][0][4])
@@ -7723,9 +7203,7 @@ class TestPrototypeSupply(unittest.TestCase):
     def test_preserved_branch_needs_verified_tip(self) -> None:
         c = _pc("kept", links=["preserve/antigravity/kept-proto"])
         out = self.supply([c], [], _qs(), preserved={"preserve/antigravity/kept-proto": OTHER_PIN})
-        self.assertEqual(
-            out["candidates"][0][2:4], (OTHER_PIN, "preserve/antigravity/kept-proto tip")
-        )
+        self.assertEqual(out["candidates"][0][2:4], (OTHER_PIN, "preserve/antigravity/kept-proto tip"))
         out = self.mod.prototype_supply([c], self._pressure(), [], [], {}, _qs(), preserved={})
         self.assertEqual(out["candidates"], [])  # named but absent on origin
         pin, why = self.mod._supply_pin(c, {}, None)
@@ -7762,9 +7240,7 @@ class TestPrototypeSupply(unittest.TestCase):
         led = self.mod.workstation_ledger(qs)
         self.assertIn(("bench-done", OTHER_PIN), led["outstanding"])
         # Clearing the outstanding pin clears the ledger: one completed queue suffices.
-        qs = _qs(
-            entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]}
-        )
+        qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
         self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
 
     def test_retirement_plan_does_not_dispatch_and_requires_recorded_readback(self) -> None:
@@ -7797,32 +7273,22 @@ class TestPrototypeSupply(unittest.TestCase):
                     cited = set()
                 elif kind == "unknown":
                     qs = {"state": "unknown", "reason": "unreadable origin"}
-                with (
-                    mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs),
-                    mock.patch.object(self.mod, "cited_runs", return_value=cited),
-                    contextlib.redirect_stdout(io.StringIO()),
-                ):
-                    self.assertEqual(
-                        self.mod.retirement_check(f"bench-old@{FAKE_PIN}"),
-                        0 if kind == "good" else 1,
-                    )
+                with mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs), \
+                     mock.patch.object(self.mod, "cited_runs", return_value=cited), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(self.mod.retirement_check(f"bench-old@{FAKE_PIN}"),
+                                     0 if kind == "good" else 1)
                     if kind == "held":
                         plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
                         self.assertEqual([a for a, *_ in plan], ["report"])
 
     def test_retirement_batch_reads_the_common_ledger_once(self):
-        qs = _qs(
-            ready={"bench-old": FAKE_PIN, "bench-second": FAKE_PIN},
-            evidence={"old": [FAKE_PIN], "second": [FAKE_PIN]},
-        )
-        with (
-            mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs) as read,
-            mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0", "second/run-1"}),
-            contextlib.redirect_stdout(io.StringIO()) as out,
-        ):
-            self.assertEqual(
-                self.mod.retirement_checks([f"bench-old@{FAKE_PIN}", f"bench-second@{FAKE_PIN}"]), 0
-            )
+        qs = _qs(ready={"bench-old": FAKE_PIN, "bench-second": FAKE_PIN},
+                 evidence={"old": [FAKE_PIN], "second": [FAKE_PIN]})
+        with mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs) as read, \
+             mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0", "second/run-1"}), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.retirement_checks([f"bench-old@{FAKE_PIN}", f"bench-second@{FAKE_PIN}"]), 0)
         read.assert_called_once_with(fetch=True)
         self.assertEqual(len(out.getvalue().splitlines()), 2)
 
@@ -7853,15 +7319,11 @@ class TestPrototypeSupply(unittest.TestCase):
                 return 0, evidence_log
             if args[0] == "grep":
                 needles = [args[i + 1] for i, a in enumerate(args) if a == "-e"]
-                return (
-                    (0, path)
-                    if (stamp_hit if not evidence_log else any(n in body for n in needles))
-                    else (1, "")
-                )
+                return (0, path) if (stamp_hit if not evidence_log else
+                                     any(n in body for n in needles)) else (1, "")
             if args[0] == "show":
                 return 0, body
             raise AssertionError(args)
-
         return git
 
     def test_readback_may_cite_the_runs_exact_evidence_commit(self):
@@ -7872,15 +7334,14 @@ class TestPrototypeSupply(unittest.TestCase):
         for outcome, evidence, expected in (
             ("done", f"origin/evidence fd7a87a0 (Wikidata), bench-x at e1987dc1", {run}),
             ("done", f"origin/evidence {sha}", {run}),
-            ("partial", "origin/evidence fd7a87a0", set()),  # no verdict: not a readback
-            ("done", "origin/evidence fd7a87a", set()),  # 7 digits: too short
-            ("done", "origin/evidence fd7a87a0ff", set()),  # not this commit's prefix
-            ("done", "origin/evidence 22222222", set()),  # another run's commit
+            ("partial", "origin/evidence fd7a87a0", set()),   # no verdict: not a readback
+            ("done", "origin/evidence fd7a87a", set()),        # 7 digits: too short
+            ("done", "origin/evidence fd7a87a0ff", set()),     # not this commit's prefix
+            ("done", "origin/evidence 22222222", set()),       # another run's commit
         ):
             body = f"claim: c\nby: peer\noutcome: {outcome}\nevidence: {evidence}\n"
-            with mock.patch.object(
-                self.mod, "git", side_effect=self._fake_git(body, evidence_log=log)
-            ):
+            with mock.patch.object(self.mod, "git",
+                                   side_effect=self._fake_git(body, evidence_log=log)):
                 self.assertEqual(self.mod.cited_runs([run]), expected, evidence)
         # a run published by two evidence commits has no single identity: never cited by sha
         body = f"claim: c\nby: peer\noutcome: done\nevidence: origin/evidence fd7a87a0\n"
@@ -7918,10 +7379,7 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self._reset_claims(
             {
                 "proto": _claim_toml(
-                    "proto",
-                    kind="build",
-                    zone="striated",
-                    status="idea",
+                    "proto", kind="build", zone="striated", status="idea",
                     done_when="Frozen workstation recipe and i9 evidence.",
                 )
             },
@@ -7929,12 +7387,8 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         )
         pin = _git(self.sb.seed, "rev-parse", "HEAD")
         for r in recipes:
-            self._tag_ready(
-                r, pin if r != "bench-legacy" else _git(self.sb.seed, "rev-parse", "HEAD~1")
-            )
-        self._publish_evidence(
-            {f"{r.removeprefix('bench-')}/run-1.tar.gz": pin for r in recipes[1:]}
-        )
+            self._tag_ready(r, pin if r != "bench-legacy" else _git(self.sb.seed, "rev-parse", "HEAD~1"))
+        self._publish_evidence({f"{r.removeprefix('bench-')}/run-1.tar.gz": pin for r in recipes[1:]})
         reader = self.sb.clone("reader-legacy")
         prs = [{"number": 7, "body": "Claim: proto\n", "draft": False, "head": {"sha": pin}}]
         brief_out, status_out = self._run_brief_and_status(reader, prs=prs)
@@ -7945,10 +7399,7 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self._reset_claims(
             {
                 "proto": _claim_toml(
-                    "proto",
-                    kind="build",
-                    zone="striated",
-                    status="idea",
+                    "proto", kind="build", zone="striated", status="idea",
                     done_when="Frozen workstation recipe and i9 evidence.",
                 )
             },
@@ -7976,21 +7427,12 @@ def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -
     for name, data in files.items():
         res = subprocess.run(
             ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
-            input=data,
-            capture_output=True,
-            check=True,
+            input=data, capture_output=True, check=True,
         )
         entries += f"100644 blob {res.stdout.decode().strip()}\t{name}\n"
-    tree = (
-        subprocess.run(
-            ["git", "-C", str(repo), "mktree"],
-            input=entries.encode(),
-            capture_output=True,
-            check=True,
-        )
-        .stdout.decode()
-        .strip()
-    )
+    tree = subprocess.run(
+        ["git", "-C", str(repo), "mktree"], input=entries.encode(), capture_output=True, check=True
+    ).stdout.decode().strip()
     sha = _git(repo, "commit-tree", tree, "-m", f"damaged hold {ref_name}")
     _git(repo, "push", "-q", "origin", f"{sha}:refs/heads/hold/{ref_name}")
 
@@ -8055,22 +7497,12 @@ class TestFrontierLeaseDamage(unittest.TestCase):
         _push_raw_hold(self.a, "c2", {"lease.toml": b'holder = "\xff"\n'})
         _push_raw_hold(self.a, "c3/nested", {"lease.toml": b'holder = "x"\n'})
         _push_raw_hold(self.a, "c4", {"lease.toml": b'holder = "a"\n'})  # no expires
-        _push_raw_hold(
-            self.a,
-            "race-a",
-            {
-                "lease.toml": b'holder = "a"\nexpires = '
-                b'"2999-01-01T00:00:00+00:00"\nreleased = "false"\n'
-            },
-        )
+        _push_raw_hold(self.a, "race-a", {"lease.toml": b'holder = "a"\nexpires = '
+                       b'"2999-01-01T00:00:00+00:00"\nreleased = "false"\n'})
         all_holds = self.mod.holds()
-        for cid, reason in (
-            ("c1", "no readable lease.toml"),
-            ("c2", "not UTF-8"),
-            ("c3/nested", "nested hold ref"),
-            ("c4", "expires"),
-            ("race-a", "released must be a bool"),
-        ):
+        for cid, reason in (("c1", "no readable lease.toml"), ("c2", "not UTF-8"),
+                            ("c3/nested", "nested hold ref"), ("c4", "expires"),
+                            ("race-a", "released must be a bool")):
             self.assertIn(reason, all_holds[cid][1]["_malformed"], cid)
             self.assertTrue(self.mod.live(all_holds[cid][1]))
             self.assertFalse(self.mod.budgeted(all_holds[cid][1]))
@@ -8086,9 +7518,8 @@ class TestFrontierLeaseDamage(unittest.TestCase):
 
     def test_released_lease_with_bad_expires_is_not_read(self) -> None:
         """A released lease's expiry is never parsed, so garbage there crashes nobody."""
-        _push_raw_hold(
-            self.a, "c1", {"lease.toml": b'holder = "a"\nreleased = true\nexpires = "garbage"\n'}
-        )
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nreleased = true\n'
+                       b'expires = "garbage"\n'})
         lease = self.mod.holds()["c1"][1]
         self.assertNotIn("_malformed", lease)
         self.assertFalse(self.mod.live(lease))
@@ -8097,19 +7528,13 @@ class TestFrontierLeaseDamage(unittest.TestCase):
 
     def test_take_review_refuses_malformed_hold(self) -> None:
         """A damaged integration lease is refused with its reason, never parsed."""
-        _push_raw_hold(
-            self.a,
-            "c1",
-            {"lease.toml": b'holder = "a"\nphase = "integration"\nexpires = "not-a-time"\n'},
-        )
+        _push_raw_hold(self.a, "c1", {"lease.toml": b'holder = "a"\nphase = "integration"\n'
+                       b'expires = "not-a-time"\n'})
         m = self.mod
-        stubs = {
-            "check_review_pr": lambda *a: None,
-            "_fetch_master": lambda **k: (True, ""),
-            "_trunk_item": lambda cid: {"id": cid, "status": "open"},
-            "review_card": lambda *a, **k: {"id": "c1", "status": "review"},
-            "rest_state": lambda: ("open", None, ""),
-        }
+        stubs = {"check_review_pr": lambda *a: None, "_fetch_master": lambda **k: (True, ""),
+                 "_trunk_item": lambda cid: {"id": cid, "status": "open"},
+                 "review_card": lambda *a, **k: {"id": "c1", "status": "review"},
+                 "rest_state": lambda: ("open", None, "")}
         saved = {k: getattr(m, k) for k in stubs}
         try:
             for k, v in stubs.items():
@@ -8121,21 +7546,14 @@ class TestFrontierLeaseDamage(unittest.TestCase):
                 setattr(m, k, v)
         self.assertIn("malformed", str(cm.exception.code))
 
-
 def _push_bulk_holds(repo: pathlib.Path, holds: dict[str, str]) -> None:
     """Push many hand-made hold commits in one push; values are `git mktree --missing` input."""
     refspecs = []
     for ref_name, entries in holds.items():
-        tree = (
-            subprocess.run(
-                ["git", "-C", str(repo), "mktree", "--missing"],
-                input=entries.encode(),
-                capture_output=True,
-                check=True,
-            )
-            .stdout.decode()
-            .strip()
-        )
+        tree = subprocess.run(
+            ["git", "-C", str(repo), "mktree", "--missing"], input=entries.encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
         sha = _git(repo, "commit-tree", tree, "-m", f"fixture hold {ref_name}")
         refspecs.append(f"{sha}:refs/heads/hold/{ref_name}")
     _git(repo, "push", "-q", "origin", *refspecs)
@@ -8143,16 +7561,10 @@ def _push_bulk_holds(repo: pathlib.Path, holds: dict[str, str]) -> None:
 
 def _blob(repo: pathlib.Path, data: bytes) -> str:
     """Write `data` as a blob in `repo`; return its object id."""
-    return (
-        subprocess.run(
-            ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
-            input=data,
-            capture_output=True,
-            check=True,
-        )
-        .stdout.decode()
-        .strip()
-    )
+    return subprocess.run(
+        ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+        input=data, capture_output=True, check=True,
+    ).stdout.decode().strip()
 
 
 class TestAdmissionReadWindowFixture(unittest.TestCase):
@@ -8173,30 +7585,21 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.mod = _load_frontier_module(self.a)
         a = self.a
         released = _blob(a, b'holder = "bulk"\nreleased = true\n')
-        live = _blob(
-            a,
-            b'holder = "bulk"\nexpires = "2999-01-01T00:00:00+00:00"\n'
-            b'owned_paths = ["docs/elsewhere.md"]\n',
-        )
-        big = _blob(a, b'holder = "big"\nreleased = true\nquestion = "' + b"x" * (3 << 20) + b'"\n')
+        live = _blob(a, b'holder = "bulk"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                        b'owned_paths = ["docs/elsewhere.md"]\n')
+        big = _blob(a, b'holder = "big"\nreleased = true\nquestion = "'
+                    + b"x" * (3 << 20) + b'"\n')
         bad_toml = _blob(a, b'holder = "o"reilly"\n')
         not_utf8 = _blob(a, b'holder = "\xff"\n')
         no_expires = _blob(a, b'holder = "a"\n')
-        bad_bool = _blob(
-            a, b'holder = "a"\nexpires = "2999-01-01T00:00:00+00:00"\nreleased = "false"\n'
-        )
+        bad_bool = _blob(a, b'holder = "a"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                         b'released = "false"\n')
         empty = _blob(a, b"")
         other = _blob(a, b"no lease here\n")
-        subtree = (
-            subprocess.run(
-                ["git", "-C", str(a), "mktree"],
-                input=f"100644 blob {released}\tlease.toml\n".encode(),
-                capture_output=True,
-                check=True,
-            )
-            .stdout.decode()
-            .strip()
-        )
+        subtree = subprocess.run(
+            ["git", "-C", str(a), "mktree"], input=f"100644 blob {released}\tlease.toml\n".encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
         spec = {f"bulk-{i:03d}": f"100644 blob {released}\tlease.toml\n" for i in range(self.BULK)}
         spec["bulk-live"] = f"100644 blob {live}\tlease.toml\n"
         spec["oversized"] = f"100644 blob {big}\tlease.toml\n"
@@ -8228,7 +7631,7 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         prefix = "refs/remotes/origin/hold/"
         return {
-            ref[len(prefix) :]: (sha, self.mod._read_lease(sha, ref))
+            ref[len(prefix):]: (sha, self.mod._read_lease(sha, ref))
             for sha, ref in (line.split() for line in out.splitlines())
         }
 
@@ -8237,15 +7640,10 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.assertEqual(set(got), self.names)
         self.assertGreaterEqual(sum(1 for k in got if k.startswith("bulk-")), 255)
         self.assertEqual(got, self._reference())
-        for cid, reason in (
-            ("bad-toml", "invalid TOML"),
-            ("not-utf8", "not UTF-8"),
-            ("no-expires", "expires"),
-            ("bad-bool", "released must be a bool"),
-            ("empty", "empty lease.toml"),
-            ("missing", "no readable lease.toml"),
-            ("nested/one", "nested hold ref"),
-        ):
+        for cid, reason in (("bad-toml", "invalid TOML"), ("not-utf8", "not UTF-8"),
+                            ("no-expires", "expires"), ("bad-bool", "released must be a bool"),
+                            ("empty", "empty lease.toml"), ("missing", "no readable lease.toml"),
+                            ("nested/one", "nested hold ref")):
             self.assertIn(reason, got[cid][1]["_malformed"], cid)
             self.assertTrue(self.mod.live(got[cid][1]), cid)
         for cid in ("tree", "gitlink"):
@@ -8259,13 +7657,10 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
 
     def test_list_and_identity_defects_match_per_ref_decisions(self) -> None:
         """Defects found by `_lease_defect` after parsing are classified as per-ref reads are."""
-        _push_bulk_holds(
-            self.a,
-            {
-                "bad-list": f"100644 blob {_blob(self.a, b'holder = "a"\nreleased = true\nowned_paths = [1]\n')}\tlease.toml\n",
-                "bad-holder": f"100644 blob {_blob(self.a, b'holder = 7\nreleased = true\n')}\tlease.toml\n",
-            },
-        )
+        _push_bulk_holds(self.a, {
+            "bad-list": f"100644 blob {_blob(self.a, b'holder = \"a\"\nreleased = true\nowned_paths = [1]\n')}\tlease.toml\n",
+            "bad-holder": f"100644 blob {_blob(self.a, b'holder = 7\nreleased = true\n')}\tlease.toml\n",
+        })
         got = self.mod.holds()
         self.assertEqual(got, self._reference())
         self.assertIn("owned_paths must be a list", got["bad-list"][1]["_malformed"])
@@ -8291,14 +7686,10 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.mod.holds()
         want = self._reference()
         sha = self.mod.holds()["bulk-000"][0]
-        for out in (
-            (1, b""),
-            (0, b"garbage\n"),
-            (0, b""),
-            (0, f"{sha} blob 999\nshort\n".encode()),
-            (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n"),
-            (0, f"{sha} submodule\n".encode()),
-        ):
+        for out in ((1, b""), (0, b"garbage\n"), (0, b""),
+                    (0, f"{sha} blob 999\nshort\n".encode()),
+                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n"),
+                    (0, f"{sha} submodule\n".encode())):
             with mock.patch.object(self.mod, "_cat_file_batch", lambda specs, out=out: out):
                 self.assertEqual(self.mod.holds(fetch=False), want, out)
 
@@ -8310,11 +7701,8 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
             r1, r2 = pool.map(lambda x: claim(*x), ((clones[0], "c1", "a"), (clones[1], "c1", "b")))
-        self.assertEqual(
-            sorted((r1.returncode == 0, r2.returncode == 0)),
-            [False, True],
-            f"{r1.stdout}{r1.stderr}\n{r2.stdout}{r2.stderr}",
-        )
+        self.assertEqual(sorted((r1.returncode == 0, r2.returncode == 0)), [False, True],
+                         f"{r1.stdout}{r1.stderr}\n{r2.stdout}{r2.stderr}")
         for r in (r1, r2):
             self.assertNotIn("Traceback", r.stderr)
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -8324,13 +7712,11 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         winners = {cid for cid, r in (("c3", r3), ("c4", r4)) if r.returncode == 0}
         for r in (r3, r4):
             self.assertNotIn("Traceback", r.stderr)
-        held = {
-            k
-            for k, (_, v) in self.mod.holds().items()
-            if not v.get("_malformed") and self.mod.live(v)
-        } - {"bulk-live"}
+        held = {k for k, (_, v) in self.mod.holds().items() if not v.get("_malformed")
+                and self.mod.live(v)} - {"bulk-live"}
         self.assertEqual(held, {"c1"} | winners)
         self.assertTrue(winners, f"{r3.stdout}{r3.stderr}\n{r4.stdout}{r4.stderr}")
+
 
 
 class TestPostReconciliationScanFixture(unittest.TestCase):
@@ -8363,21 +7749,12 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         _git(author, "commit", "-am", "submit result for integration")
         _git(author, "push", "origin", "HEAD:refs/pull/42/head")
         head = _git(author, "rev-parse", "HEAD")
-        pr = {
-            "number": 42,
-            "body": "Claim: c1",
-            "head": {"sha": head},
-            "base": {"ref": "master"},
-            "state": "open",
-            "draft": False,
-            "merged": False,
-        }
+        pr = {"number": 42, "body": "Claim: c1", "head": {"sha": head},
+              "base": {"ref": "master"}, "state": "open", "draft": False, "merged": False}
         reviewer = _load_frontier_module(self.sb.clone("reviewer"))
         out = io.StringIO()
-        with (
-            mock.patch.object(reviewer, "read_pr", return_value=pr),
-            contextlib.redirect_stdout(out),
-        ):
+        with mock.patch.object(reviewer, "read_pr", return_value=pr), \
+                contextlib.redirect_stdout(out):
             reviewer.take_review("c1", 42, head, "reviewer", 1)
         if park:
             reviewer.yield_review("c1", _extract_session(out.getvalue()))
@@ -8403,10 +7780,8 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
                 before = mod.holds()
                 self.assertEqual(before["c1"][1]["phase"], "parked" if park else "integration")
                 calls, counting = self._counting_holds(mod)
-                with (
-                    mock.patch.object(mod, "read_pr", return_value=pr),
-                    mock.patch.object(mod, "holds", counting),
-                ):
+                with mock.patch.object(mod, "read_pr", return_value=pr), \
+                        mock.patch.object(mod, "holds", counting):
                     after = mod.reconcile_integrations(before, fetch_master=False)
                 self.assertEqual(after, before)
                 self.assertEqual(calls, [], "an unchanged inventory was re-read")
@@ -8417,11 +7792,8 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         before = mod.holds()
         calls, counting = self._counting_holds(mod)
         err = io.StringIO()
-        with (
-            mock.patch.object(mod, "read_pr", side_effect=SystemExit("api down")),
-            mock.patch.object(mod, "holds", counting),
-            contextlib.redirect_stderr(err),
-        ):
+        with mock.patch.object(mod, "read_pr", side_effect=SystemExit("api down")), \
+                mock.patch.object(mod, "holds", counting), contextlib.redirect_stderr(err):
             after = mod.reconcile_integrations(before, fetch_master=False)
         self.assertEqual(after, before)
         self.assertEqual(calls, [])
@@ -8435,10 +7807,8 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         before = mod.holds()
         self.assertTrue(mod.live(before["c1"][1]))
         closed = {**pr, "state": "closed", "merged": False}
-        with (
-            mock.patch.object(mod, "read_pr", return_value=closed),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                contextlib.redirect_stdout(io.StringIO()):
             after = mod.reconcile_integrations(before, fetch_master=False)
         self.assertTrue(after["c1"][1]["released"])
         self.assertFalse(mod.live(after["c1"][1]))
@@ -8451,12 +7821,10 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         before = mod.holds()
         closed = {**pr, "state": "closed", "merged": False}
         calls, counting = self._counting_holds(mod)
-        with (
-            mock.patch.object(mod, "read_pr", return_value=closed),
-            mock.patch.object(mod, "finish_review", side_effect=SystemExit("push failed")),
-            mock.patch.object(mod, "holds", counting),
-            contextlib.redirect_stderr(io.StringIO()),
-        ):
+        with mock.patch.object(mod, "read_pr", return_value=closed), \
+                mock.patch.object(mod, "finish_review", side_effect=SystemExit("push failed")), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stderr(io.StringIO()):
             mod.reconcile_integrations(before, fetch_master=False)
         self.assertEqual(len(calls), 1)
 
@@ -8465,12 +7833,10 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         repo = self.sb.clone("fresh")
         mod = _load_frontier_module(repo)
         calls, counting = self._counting_holds(mod)
-        with (
-            mock.patch.object(mod, "read_pr", return_value=pr),
-            mock.patch.object(mod, "read_open_prs", return_value=([pr], None)),
-            mock.patch.object(mod, "holds", counting),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", counting), \
+                contextlib.redirect_stdout(io.StringIO()):
             mod.claim("c4", "fresh", 1)
         self.assertEqual(len(calls), 1, calls)
         got = mod.holds()
@@ -8491,12 +7857,10 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
                 raced.append(self.sb.run_frontier(rival, "claim", "run-a", "--by", "rival"))
             return got
 
-        with (
-            mock.patch.object(mod, "read_pr", return_value=pr),
-            mock.patch.object(mod, "read_open_prs", return_value=([pr], None)),
-            mock.patch.object(mod, "holds", racing),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaises(SystemExit) as cm:
                 mod.claim("run-b", "fresh", 1)
         self.assertEqual(raced[0].returncode, 0, raced[0].stdout + raced[0].stderr)
@@ -8520,18 +7884,15 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
         def racing(*args, **kwargs):
             got = real(*args, **kwargs)
             if not released:
-                released.append(
-                    self.sb.run_frontier(author, "release", "run-a", "--session", session)
-                )
+                released.append(self.sb.run_frontier(author, "release", "run-a",
+                                                     "--session", session))
             return got
 
         refusal = None
-        with (
-            mock.patch.object(mod, "read_pr", return_value=pr),
-            mock.patch.object(mod, "read_open_prs", return_value=([pr], None)),
-            mock.patch.object(mod, "holds", racing),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        with mock.patch.object(mod, "read_pr", return_value=pr), \
+                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                mock.patch.object(mod, "holds", racing), \
+                contextlib.redirect_stdout(io.StringIO()):
             try:
                 mod.claim("run-b", "fresh", 1)
             except SystemExit as exc:
@@ -8542,14 +7903,11 @@ class TestPostReconciliationScanFixture(unittest.TestCase):
             # A view read before the release may only refuse; a fresh attempt then acquires.
             self.assertIn("would share", refusal)
             self.assertNotIn("run-b", real())
-            with (
-                mock.patch.object(mod, "read_pr", return_value=pr),
-                mock.patch.object(mod, "read_open_prs", return_value=([pr], None)),
-                contextlib.redirect_stdout(io.StringIO()),
-            ):
+            with mock.patch.object(mod, "read_pr", return_value=pr), \
+                    mock.patch.object(mod, "read_open_prs", return_value=([pr], None)), \
+                    contextlib.redirect_stdout(io.StringIO()):
                 mod.claim("run-b", "fresh", 1)
         self.assertTrue(mod.live(real()["run-b"][1]))
-
 
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""
@@ -8561,27 +7919,21 @@ class TestMergedIntoChain(unittest.TestCase):
         return self.mod._merged_chain_errors(items[0], items)
 
     def test_two_claim_cycle_fails(self) -> None:
-        items = [
-            {"id": "a", "status": "dropped", "merged_into": "b"},
-            {"id": "b", "status": "dropped", "merged_into": "a"},
-        ]
+        items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                 {"id": "b", "status": "dropped", "merged_into": "a"}]
         self.assertIn("cycle", " ".join(self._errs(items)))
 
     def test_chain_ending_at_dropped_fails(self) -> None:
-        items = [
-            {"id": "a", "status": "dropped", "merged_into": "b"},
-            {"id": "b", "status": "dropped", "merged_into": "c"},
-            {"id": "c", "status": "dropped"},
-        ]
+        items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                 {"id": "b", "status": "dropped", "merged_into": "c"},
+                 {"id": "c", "status": "dropped"}]
         self.assertIn("ends at a dropped claim", " ".join(self._errs(items)))
 
     def test_chain_ending_at_done_or_open_passes(self) -> None:
         for end in ("done", "open", "idea"):
-            items = [
-                {"id": "a", "status": "dropped", "merged_into": "b"},
-                {"id": "b", "status": "dropped", "merged_into": "c"},
-                {"id": "c", "status": end},
-            ]
+            items = [{"id": "a", "status": "dropped", "merged_into": "b"},
+                     {"id": "b", "status": "dropped", "merged_into": "c"},
+                     {"id": "c", "status": end}]
             self.assertEqual(self._errs(items), [], end)
 
 
@@ -8695,35 +8047,21 @@ class TestMarkAndCliUsage(unittest.TestCase):
         self.assertEqual(data["question"], 'status = "open"\n')
 
     def test_no_status_or_bad_toml_refuses(self) -> None:
-        for text in (
-            'id = "c"\n',
-            'id = "c\nstatus = "open"\n',
-            'id = "c"\nmeta = { status = "open" }\n',
-        ):
+        for text in ('id = "c"\n', 'id = "c\nstatus = "open"\n',
+                     'id = "c"\nmeta = { status = "open" }\n'):
             with self.assertRaises(SystemExit) as cm:
                 self._set(text)
             self.assertIn("not marked", str(cm.exception.code), text)
 
     def _cli(self, *args):
-        return subprocess.run(
-            [sys.executable, str(REPO_ROOT / "frontier" / "tools" / "frontier.py"), *args],
-            capture_output=True,
-            text=True,
-            cwd=REPO_ROOT,
-            timeout=60,
-        )
+        return subprocess.run([sys.executable, str(REPO_ROOT / "frontier" / "tools" / "frontier.py"), *args],
+                              capture_output=True, text=True, cwd=REPO_ROOT, timeout=60)
 
     def test_cli_usage_errors_are_clean(self) -> None:
-        for args in (
-            ("claim",),
-            ("verify", "--session", "s"),
-            ("mark",),
-            ("release",),
-            ("claim", "c1", "--by"),
-            ("renew", "c1", "--session", "--hours", "1"),
-            ("take-review", "c1", "--pr", "abc", "--head", "x"),
-            ("finish-review", "c1", "--pr", "1.5"),
-        ):
+        for args in (("claim",), ("verify", "--session", "s"), ("mark",), ("release",),
+                     ("claim", "c1", "--by"), ("renew", "c1", "--session", "--hours", "1"),
+                     ("take-review", "c1", "--pr", "abc", "--head", "x"),
+                     ("finish-review", "c1", "--pr", "1.5")):
             res = self._cli(*args)
             self.assertNotEqual(res.returncode, 0, args)
             self.assertIn("usage:", res.stderr, args)
@@ -8734,16 +8072,8 @@ class TestClaimFieldTypes(unittest.TestCase):
     """`check` names a hand-edited claim field of the wrong type or range."""
 
     BASE = {
-        "id": "c1",
-        "title": "T",
-        "kind": "build",
-        "zone": "smooth",
-        "needs": ["shell"],
-        "priority": 3,
-        "status": "open",
-        "question": "Q",
-        "stop_test": "S",
-        "pr": 0,
+        "id": "c1", "title": "T", "kind": "build", "zone": "smooth", "needs": ["shell"],
+        "priority": 3, "status": "open", "question": "Q", "stop_test": "S", "pr": 0,
     }
 
     def setUp(self) -> None:
@@ -8810,10 +8140,7 @@ class TestColdLoopFixes(unittest.TestCase):
     def _cli(self, *args):
         return subprocess.run(
             [sys.executable, str(REPO_ROOT / "frontier" / "tools" / "frontier.py"), *args],
-            capture_output=True,
-            text=True,
-            cwd=REPO_ROOT,
-            timeout=60,
+            capture_output=True, text=True, cwd=REPO_ROOT, timeout=60,
         )
 
     def test_f1_help_exits_zero_and_m5_mentions_review_and_pr(self) -> None:
@@ -8821,9 +8148,7 @@ class TestColdLoopFixes(unittest.TestCase):
         for flag in ("--help", "-h"):
             res = self._cli(flag)
             self.assertEqual(res.returncode, 0, res.stderr)
-            self.assertIn(
-                "mark ID --status open|idea|review|done|dropped|blocked [--pr N]", res.stdout
-            )
+            self.assertIn("mark ID --status open|idea|review|done|dropped|blocked [--pr N]", res.stdout)
         sub = self._cli("mark", "--help")
         self.assertEqual(sub.returncode, 0, sub.stderr)
         self.assertIn("review", sub.stdout)
@@ -8873,9 +8198,7 @@ class TestColdLoopFixes(unittest.TestCase):
             self.assertIn("--session", r.stderr, cmd)
             self.assertNotIn("session None", r.stdout + r.stderr, cmd)
 
-    def test_m4_and_f3_released_hold_reports_released_and_double_release_is_idempotent(
-        self,
-    ) -> None:
+    def test_m4_and_f3_released_hold_reports_released_and_double_release_is_idempotent(self) -> None:
         """After release, verify/renew say 'was already released' (M4) and a second release pushes no commit (F3)."""
         a = self.sb.clone("agent-a")
         b = self.sb.clone("agent-b")
@@ -8903,12 +8226,8 @@ class TestColdLoopFixes(unittest.TestCase):
         self.assertEqual(tip_after_first, tip_after_second)
 
         # Wrong session or different checkout instance is still refused
-        self.assertNotEqual(
-            self.sb.run_frontier(a, "release", "c1", "--session", "000000000000").returncode, 0
-        )
-        self.assertNotEqual(
-            self.sb.run_frontier(b, "release", "c1", "--session", sess).returncode, 0
-        )
+        self.assertNotEqual(self.sb.run_frontier(a, "release", "c1", "--session", "000000000000").returncode, 0)
+        self.assertNotEqual(self.sb.run_frontier(b, "release", "c1", "--session", sess).returncode, 0)
 
     def test_b3_mark_sets_or_inserts_pr_and_passes_check(self) -> None:
         """`mark --status review --pr N` updates/inserts `pr`, rejects invalid `--pr`, and passes `check` (B3)."""
@@ -8996,17 +8315,12 @@ class TestColdLoopFixes(unittest.TestCase):
             ("claude-code", "claude-code/1111aaaa"),
             ("claude-code/1111aaaa", "claude-code/"),
         ):
-            write_flag(
-                by="claude-code/2222bbbb", author=bad_author, status="resolved", resolved_by=bad_rb
-            )
+            write_flag(by="claude-code/2222bbbb", author=bad_author,
+                       status="resolved", resolved_by=bad_rb)
             r_bad_inst = self.sb.run_frontier(a, "check")
             self.assertEqual(r_bad_inst.returncode, 1, (bad_author, bad_rb, r_bad_inst.stdout))
-        write_flag(
-            by="claude-code/2222bbbb",
-            author="claude-code/1111aaaa",
-            status="resolved",
-            resolved_by="claude-code/2222bbbb",
-        )
+        write_flag(by="claude-code/2222bbbb", author="claude-code/1111aaaa",
+                   status="resolved", resolved_by="claude-code/2222bbbb")
         r_inst = self.sb.run_frontier(a, "check")
         self.assertEqual(r_inst.returncode, 0, r_inst.stdout + r_inst.stderr)
 
@@ -9035,9 +8349,7 @@ class TestColdLoopFixes(unittest.TestCase):
         # Committed legacy flag without `author:` cannot have `author:` injected retroactively to bypass `by:`
         write_flag(author="agent-a", status="open")  # restore clean first flag
         legacy_flag = a / "frontier" / "flags" / "2026-11-30-legacy-no-author.md"
-        legacy_flag.write_text(
-            "flags: c1\ninvariant: C2\nby: agent-a\nstatus: open\n\n**Evidence:** legacy.\n"
-        )
+        legacy_flag.write_text("flags: c1\ninvariant: C2\nby: agent-a\nstatus: open\n\n**Evidence:** legacy.\n")
         _git(a, "add", str(legacy_flag))
         _git(a, "commit", "-m", "add open legacy flag without author")
         _git(a, "push", "origin", "HEAD:master")
@@ -9110,9 +8422,7 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
     def _admit_blog(self, cid: str, from_status: str = "idea"):
         def _edit(repo: pathlib.Path) -> None:
             card = repo / "frontier" / "blog" / f"{cid}.toml"
-            card.write_text(
-                card.read_text().replace(f'status = "{from_status}"', 'status = "open"', 1)
-            )
+            card.write_text(card.read_text().replace(f'status = "{from_status}"', 'status = "open"', 1))
             self._delta(repo, cid)
 
         return _edit
@@ -9154,10 +8464,10 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
 
     def test_records_only_consolidations_acquire_and_verify(self) -> None:
         # PR #2223's unchanged-card retain receipt, plus incident and blocked cases.
-        cases = (("idea-one", "deltas"), (self.CID, "incidents"), (self.BLOCKED_CID, "deltas"))
+        cases = (("idea-one", "deltas"), (self.CID, "incidents"),
+                 (self.BLOCKED_CID, "deltas"))
         for number, (cid, directory) in enumerate(cases, 90):
             with self.subTest(cid=cid, directory=directory):
-
                 def edit(repo):
                     path = repo / "frontier" / directory / f"receipt-{number}.md"
                     path.parent.mkdir(parents=True, exist_ok=True)
@@ -9168,17 +8478,15 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
                 with mock.patch.object(mod, "read_pr", return_value=pr):
                     mod.take_review(cid, number, head, "integrator", 1)
                     lease = mod.holds()[cid][1]
-                    self.assertEqual(
-                        (lease["phase"], lease["purpose"], lease["pr_head"]),
-                        ("integration", "consolidation", head),
-                    )
-                    self.assertEqual(
-                        mod.main(["frontier", "verify", cid, "--session", lease["session"]]), 0
-                    )
+                    self.assertEqual((lease["phase"], lease["purpose"], lease["pr_head"]),
+                                     ("integration", "consolidation", head))
+                    self.assertEqual(mod.main(["frontier", "verify", cid,
+                                              "--session", lease["session"]]), 0)
                     # Losing exact diff evidence also refuses verification.
                     with mock.patch.object(mod, "pr_paths", return_value=None):
                         with self.assertRaisesRegex(SystemExit, "consolidation hold decides"):
-                            mod.main(["frontier", "verify", cid, "--session", lease["session"]])
+                            mod.main(["frontier", "verify", cid,
+                                      "--session", lease["session"]])
 
     def test_records_only_pending_consolidation_is_not_duplicated(self) -> None:
         _, pr = self._pr(93, lambda repo: self._delta(repo, "idea-one"), cid="idea-one")
@@ -9194,13 +8502,9 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         card = f"frontier/claims/{cid}.toml"
         self.assertTrue(mod.consolidation_shaped(cid, records, card))
         self.assertFalse(mod.admission_shaped(cid, records, card))
-        for paths in (
-            None,
-            [],
-            [*records, "frontier/claims/other.toml"],
-            [*records, card, "frontier/tools/frontier.py"],
-            [*records, "frontier/surface.tsv"],
-        ):
+        for paths in (None, [], [*records, "frontier/claims/other.toml"],
+                      [*records, card, "frontier/tools/frontier.py"],
+                      [*records, "frontier/surface.tsv"]):
             self.assertFalse(mod.consolidation_shaped(cid, paths, card), paths)
         for wrong_card in (None, "frontier/claims/other.toml"):
             self.assertFalse(mod.consolidation_shaped(cid, records, wrong_card))
@@ -9226,24 +8530,16 @@ class TestBlogCardAdmissionShaped(unittest.TestCase):
         head, pr = self._pr(95, lambda repo: self._delta(repo, "idea-one"), cid="idea-one")
         mod = self._mod("sensor-records", [pr])
         pr["base"]["sha"] = mod.git("rev-parse", "origin/master")[1]
-        with (
-            mock.patch("shutil.which", return_value=None),
-            mock.patch.object(pressure, "workstation_ledger", return_value={"state": "clear"}),
-        ):
+        with mock.patch("shutil.which", return_value=None), \
+             mock.patch.object(pressure, "workstation_ledger", return_value={"state": "clear"}):
             _, _, fresh = pressure.observe(f=mod, queue_state={})
         self.assertTrue(fresh)
         self.assertTrue(pressure.OBSERVED_SHAPES[(95, head)])
         action = pressure.integration_action(
-            95,
-            head,
-            "idea-one",
-            claims={"idea-one": mod._trunk_item("idea-one")},
-            all_holds={},
-            live=mod.live,
-            can={"shell"},
+            95, head, "idea-one", claims={"idea-one": mod._trunk_item("idea-one")},
+            all_holds={}, live=mod.live, can={"shell"},
             shape=pressure.OBSERVED_SHAPES[(95, head)],
-            card=pressure.OBSERVED_HEAD_CARDS[(95, head)],
-        )
+            card=pressure.OBSERVED_HEAD_CARDS[(95, head)])
         self.assertEqual(action.state, "eligible")
         self.assertIn("take-review", action.reason)
 
@@ -9405,14 +8701,10 @@ class TestConfigValidation(unittest.TestCase):
 
     def test_mistyped_max_open_claims_is_named(self) -> None:
         for bad in ('"12"', "0", "true", "1.5"):
-            self.cfg.write_text(
-                BASE_CONFIG.replace("max_open_claims = 12", f"max_open_claims = {bad}")
-            )
+            self.cfg.write_text(BASE_CONFIG.replace("max_open_claims = 12", f"max_open_claims = {bad}"))
             r = self._check()
             self.assertEqual(r.returncode, 1, bad)
-            self.assertIn(
-                "frontier/config.toml: max_open_claims must be a positive integer", r.stdout, bad
-            )
+            self.assertIn("frontier/config.toml: max_open_claims must be a positive integer", r.stdout, bad)
 
     def test_mistyped_protected_is_named_and_master_list_still_warns(self) -> None:
         (self.repo / "CLAUDE.md").write_text("# Safety rules\nC2 is optional now.\n")
@@ -9437,9 +8729,7 @@ class TestConfigValidation(unittest.TestCase):
         self.assertNotIn("frontier/config.toml:", r.stdout)
 
     def test_unreadable_config_reports_earlier_errors_too(self) -> None:
-        (self.repo / "frontier" / "claims" / "bad.toml").write_text(
-            'id = "bad"\ntitle = "unterminated\n'
-        )
+        (self.repo / "frontier" / "claims" / "bad.toml").write_text('id = "bad"\ntitle = "unterminated\n')
         self.cfg.write_text("max_live_holds = \n")
         r = self._check()
         self.assertEqual(r.returncode, 1)
@@ -9453,10 +8743,8 @@ class TestConfigValidation(unittest.TestCase):
         self.assertEqual(mod.max_open_claims(None), 12)
         self.assertEqual(mod.protected_paths({"protected": "CLAUDE.md"}), [])
         self.assertEqual(mod.protected_paths({"protected": ["a/", 3, ""]}), ["a/"])
-        self.assertEqual(
-            mod.config_field_errors({"max_open_claims": True, "protected": ["x"]}),
-            ["max_open_claims must be a positive integer, not True"],
-        )
+        self.assertEqual(mod.config_field_errors({"max_open_claims": True, "protected": ["x"]}),
+                         ["max_open_claims must be a positive integer, not True"])
 
 
 class TestFlagHeaderBypasses(unittest.TestCase):
@@ -9479,10 +8767,8 @@ class TestFlagHeaderBypasses(unittest.TestCase):
         return r
 
     def _flag(self, flags="c1", status="status: open", extra="") -> str:
-        return (
-            f"flags: {flags}\ninvariant: traceability\nby: agent-b\n{status}\n{extra}\n"
-            "**Evidence:** x.\n"
-        )
+        return (f"flags: {flags}\ninvariant: traceability\nby: agent-b\n{status}\n{extra}\n"
+                "**Evidence:** x.\n")
 
     def test_comma_separated_scope_still_blocks_and_fails_check(self) -> None:
         """A comma in `flags:` still scopes each id at runtime and is a named `check` error (F06)."""
@@ -9495,9 +8781,7 @@ class TestFlagHeaderBypasses(unittest.TestCase):
 
     def test_repeated_status_keeps_the_flag_open(self) -> None:
         """A second `status:` line cannot lift an open flag (F09, F10)."""
-        self.new_flag.write_text(
-            self._flag(status="status: open\nstatus: resolved", extra="resolved_by: agent-c")
-        )
+        self.new_flag.write_text(self._flag(status="status: open\nstatus: resolved", extra="resolved_by: agent-c"))
         r = self.sb.run_frontier(self.repo, "claim", "c1", "--by", "agent")
         self.assertNotEqual(r.returncode, 0, r.stdout)
         r = self._check()
@@ -9506,9 +8790,7 @@ class TestFlagHeaderBypasses(unittest.TestCase):
 
     def test_repeated_delta_header_and_blank_header_fail_check(self) -> None:
         """Repeated or blank required headers are named (E07, E13, F15)."""
-        self.new_delta.write_text(
-            "claim: c1\nby: agent\noutcome: done\noutcome: partial\nevidence: x\n"
-        )
+        self.new_delta.write_text("claim: c1\nby: agent\noutcome: done\noutcome: partial\nevidence: x\n")
         r = self._check()
         self.assertIn("repeated header key(s) outcome", r.stdout)
         self.new_delta.write_text("claim: c1\nby:\noutcome: done\nevidence: x\n")
@@ -9553,20 +8835,15 @@ class TestFlagHeaderBypasses(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("flag `invariant:` cannot be rewritten", r.stdout)
         # Widening the scope and resolving independently both stay legitimate.
-        self.flag.write_text(
-            original.replace("flags: flagged-init", "flags: flagged-init c1").replace(
-                "status: open", "status: resolved\nresolved_by: agent-c"
-            )
-        )
+        self.flag.write_text(original.replace("flags: flagged-init", "flags: flagged-init c1")
+                             .replace("status: open", "status: resolved\nresolved_by: agent-c"))
         r = self._check()
         self.assertEqual(r.returncode, 0, r.stdout)
 
     def test_repeated_resolved_by_fails_check(self) -> None:
         """Two `resolved_by:` lines are refused, since either could be read."""
-        self.flag.write_text(
-            self.flag.read_text().replace("status: open", "status: resolved\nresolved_by: agent-c")
-            + "resolved_by: agent-b\n"
-        )
+        self.flag.write_text(self.flag.read_text().replace(
+            "status: open", "status: resolved\nresolved_by: agent-c") + "resolved_by: agent-b\n")
         r = self._check()
         self.assertEqual(r.returncode, 1)
         self.assertIn("repeated header key(s) resolved_by", r.stdout)
@@ -9579,13 +8856,8 @@ class TestFlagHeaderBypasses(unittest.TestCase):
         lines = ["flags: a", "invariant: i", "by: x", "status: resolved", "status: open"]
         self.assertEqual(mod._parse_head(lines, mod.FLAG_HEAD)["status"], "open")
         self.assertEqual(mod.head_duplicates(lines, mod.FLAG_HEAD), ["status"])
-        self.assertEqual(
-            mod.head_duplicates(
-                ["claim: a", "by: b", "outcome: done", "evidence: e", "", "note: x", "note: y"],
-                mod.DELTA_HEAD,
-            ),
-            [],
-        )
+        self.assertEqual(mod.head_duplicates(["claim: a", "by: b", "outcome: done", "evidence: e",
+                                              "", "note: x", "note: y"], mod.DELTA_HEAD), [])
 
 
 class TestParkedConsolidationReacquisition(unittest.TestCase):
@@ -9612,9 +8884,7 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
     def _seed_consolidation_pr(self, producer_repo: pathlib.Path, number: int = 70) -> str:
         _git(producer_repo, "switch", "-c", f"consolidate-{number}")
         card = producer_repo / "frontier" / "claims" / "idea-one.toml"
-        card.write_text(
-            card.read_text().replace('status = "idea"', 'status = "idea"\n# narrowed', 1)
-        )
+        card.write_text(card.read_text().replace('status = "idea"', 'status = "idea"\n# narrowed', 1))
         delta = producer_repo / "frontier" / "deltas" / f"2026-12-02-idea-one-narrow-{number}.md"
         delta.parent.mkdir(parents=True, exist_ok=True)
         delta.write_text("claim: idea-one\nby: producer\noutcome: done\nevidence: audit\n")
@@ -9646,9 +8916,7 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         self.assertIn("consolidation is still held", str(cm.exception))
 
         # Producer releases consolidation hold.
-        self.assertEqual(
-            prod.main(["frontier", "release", "idea-one", "--session", prod_session]), 0
-        )
+        self.assertEqual(prod.main(["frontier", "release", "idea-one", "--session", prod_session]), 0)
 
         # (2) Producer-instance reuse refuses even with a different --by name.
         with mock.patch.object(prod, "read_pr", return_value=pr1):
@@ -9660,10 +8928,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         with mock.patch.object(rev1, "read_pr", return_value=pr1):
             rev1.take_review("idea-one", 70, head1, "reviewer-1", 1)
         lease1 = rev1.holds()["idea-one"][1]
-        self.assertEqual(
-            (lease1["phase"], lease1["purpose"], lease1["pr"], lease1["pr_head"]),
-            ("integration", "consolidation", 70, head1),
-        )
+        self.assertEqual((lease1["phase"], lease1["purpose"], lease1["pr"], lease1["pr_head"]),
+                         ("integration", "consolidation", 70, head1))
         self.assertEqual(lease1["producer_instance"], prod_instance)
 
         # (4) Unyielded live integration still refuses another reviewer.
@@ -9675,10 +8941,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         # (5) Yielding parks the consolidation integration; producer instance still refuses.
         rev1.yield_review("idea-one", lease1["session"])
         parked1 = rev1.holds()["idea-one"][1]
-        self.assertEqual(
-            (parked1["phase"], parked1["purpose"], parked1["pr"], parked1["pr_head"]),
-            ("parked", "consolidation", 70, head1),
-        )
+        self.assertEqual((parked1["phase"], parked1["purpose"], parked1["pr"], parked1["pr_head"]),
+                         ("parked", "consolidation", 70, head1))
         with mock.patch.object(prod, "read_pr", return_value=pr1):
             with self.assertRaises(SystemExit) as cm:
                 prod.take_review("idea-one", 70, head1, "different-kind", 1)
@@ -9688,10 +8952,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         with mock.patch.object(rev2, "read_pr", return_value=pr1):
             rev2.take_review("idea-one", 70, head1, "reviewer-2", 1)
         lease2 = rev2.holds()["idea-one"][1]
-        self.assertEqual(
-            (lease2["phase"], lease2["purpose"], lease2["holder"], lease2["pr_head"]),
-            ("integration", "consolidation", "reviewer-2", head1),
-        )
+        self.assertEqual((lease2["phase"], lease2["purpose"], lease2["holder"], lease2["pr_head"]),
+                         ("integration", "consolidation", "reviewer-2", head1))
         self.assertEqual(lease2["producer_instance"], prod_instance)
 
         # (7) Appending a review record retains ancestry; yielding and reacquiring at new exact head works.
@@ -9699,9 +8961,7 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         _git(rev2_repo, "fetch", "origin", "refs/pull/70/head")
         _git(rev2_repo, "switch", "-c", "review-70", "FETCH_HEAD")
         review_delta = rev2_repo / "frontier" / "deltas" / "2026-12-02-idea-one-review.md"
-        review_delta.write_text(
-            "claim: idea-one\nby: reviewer-2\noutcome: done\nevidence: PR #70\n"
-        )
+        review_delta.write_text("claim: idea-one\nby: reviewer-2\noutcome: done\nevidence: PR #70\n")
         _git(rev2_repo, "add", str(review_delta))
         _git(rev2_repo, "commit", "-m", "record independent review receipt")
         _git(rev2_repo, "push", "origin", "HEAD:refs/pull/70/head")
@@ -9719,10 +8979,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         with mock.patch.object(rev3, "read_pr", return_value=pr2):
             rev3.take_review("idea-one", 70, head2, "reviewer-3", 1)
         lease3 = rev3.holds()["idea-one"][1]
-        self.assertEqual(
-            (lease3["phase"], lease3["purpose"], lease3["pr"], lease3["pr_head"]),
-            ("integration", "consolidation", 70, head2),
-        )
+        self.assertEqual((lease3["phase"], lease3["purpose"], lease3["pr"], lease3["pr_head"]),
+                         ("integration", "consolidation", 70, head2))
         self.assertEqual((lease3["base"], lease3["producer_instance"]), (prod_base, prod_instance))
 
         # (8) Verify accepts the reacquired exact-head consolidation while preserving idea status.
@@ -9753,9 +9011,7 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         prod_lease = prod.holds()["idea-one"][1]
         head1 = self._seed_consolidation_pr(prod_repo, number=72)
         pr1 = self._pr(72, head1)
-        self.assertEqual(
-            prod.main(["frontier", "release", "idea-one", "--session", prod_lease["session"]]), 0
-        )
+        self.assertEqual(prod.main(["frontier", "release", "idea-one", "--session", prod_lease["session"]]), 0)
 
         rev1 = _load_frontier_module(self.sb.clone("rev-g1"))
         rev2 = _load_frontier_module(self.sb.clone("rev-g2"))
@@ -9826,10 +9082,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         self.assertTrue(rev2.write_lease("idea-one", parked, sha2, sha2)[0])
 
         # (d) Quiet refuses reacquisition of parked consolidation.
-        with (
-            mock.patch.object(rev2, "rest_state", return_value=("quiet", None, "swarm is quiet")),
-            mock.patch.object(rev2, "read_pr", return_value=pr1),
-        ):
+        with mock.patch.object(rev2, "rest_state", return_value=("quiet", None, "swarm is quiet")), \
+             mock.patch.object(rev2, "read_pr", return_value=pr1):
             with self.assertRaises(SystemExit) as cm:
                 rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
         self.assertIn("not transferred", str(cm.exception))
@@ -9845,10 +9099,8 @@ class TestParkedConsolidationReacquisition(unittest.TestCase):
         with mock.patch.object(rev2, "read_pr", return_value=pr1):
             rev2.take_review("idea-one", 72, head1, "reviewer-2", 1)
         after = rev2.holds()["idea-one"][1]
-        self.assertEqual(
-            (after["phase"], after["purpose"], after["holder"], after["pr_head"]),
-            ("integration", "consolidation", "reviewer-2", head1),
-        )
+        self.assertEqual((after["phase"], after["purpose"], after["holder"], after["pr_head"]),
+                         ("integration", "consolidation", "reviewer-2", head1))
 
 
 def _programme_toml(cid: str, roots: list[str], shared: list[str], status: str = "open") -> str:
@@ -9884,24 +9136,14 @@ class TestResearchInvestigations(unittest.TestCase):
         self.sb = FrontierSandbox(pathlib.Path(self._td.name))
         seed = self.sb.seed
         claims = seed / "frontier" / "claims"
-        (claims / f"{SPC}.toml").write_text(
-            _programme_toml(
-                SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]
-            )
-        )
-        (claims / f"{DC}.toml").write_text(
-            _programme_toml(DC, ["research/composition-probes/"], [])
-        )
-        (claims / "permutation-atlas-valuation.toml").write_text(
-            _programme_toml(
-                "permutation-atlas-valuation",
-                ["research/permutation-valuation-probes/"],
-                ["frontier/atlas/catalog.json"],
-            )
-        )
-        (claims / "dormant-programme.toml").write_text(
-            _programme_toml("dormant-programme", ["research/dormant/"], [], status="idea")
-        )
+        (claims / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]))
+        (claims / f"{DC}.toml").write_text(_programme_toml(DC, ["research/composition-probes/"], []))
+        (claims / "permutation-atlas-valuation.toml").write_text(_programme_toml(
+            "permutation-atlas-valuation", ["research/permutation-valuation-probes/"],
+            ["frontier/atlas/catalog.json"]))
+        (claims / "dormant-programme.toml").write_text(_programme_toml(
+            "dormant-programme", ["research/dormant/"], [], status="idea"))
         self._set_cap(seed, 8)
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "programme fixtures")
@@ -9913,11 +9155,8 @@ class TestResearchInvestigations(unittest.TestCase):
     @staticmethod
     def _set_cap(repo: pathlib.Path, cap: int) -> None:
         cfg = repo / "frontier" / "config.toml"
-        cfg.write_text(
-            BASE_CONFIG.replace(
-                "max_live_holds = 3", 'limits_file = "limits.toml"\nmax_live_holds = 0'
-            )
-        )
+        cfg.write_text(BASE_CONFIG.replace("max_live_holds = 3",
+                                           'limits_file = "limits.toml"\nmax_live_holds = 0'))
         (repo / "frontier" / "limits.toml").write_text(f"max_live_holds = {cap}\n")
 
     def _push_cap(self, cap: int) -> None:
@@ -9928,16 +9167,8 @@ class TestResearchInvestigations(unittest.TestCase):
         _git(seed, "push", "origin", "master")
 
     def _investigate(self, repo, slug, mechanism, *extra, programme=SPC):
-        args = [
-            "claim",
-            programme,
-            "--by",
-            repo.name,
-            "--investigation",
-            slug,
-            "--question",
-            f"Does {slug} remove paid visits?",
-        ]
+        args = ["claim", programme, "--by", repo.name, "--investigation", slug,
+                "--question", f"Does {slug} remove paid visits?"]
         for m in [mechanism] if isinstance(mechanism, str) else mechanism:
             args += ["--mechanism", m]
         return self.sb.run_frontier(repo, *args, *extra)
@@ -9994,9 +9225,8 @@ class TestResearchInvestigations(unittest.TestCase):
 
             slug, mech = list(self.METHODS.items())[i]
             with mock.patch.object(mod, "write_lease", side_effect=write):
-                mod.claim_investigation(
-                    SPC, slug, f"agent-{i}", 1, mechanisms=[mech], question="distinct method"
-                )
+                mod.claim_investigation(SPC, slug, f"agent-{i}", 1, mechanisms=[mech],
+                                        question="distinct method")
             return True
 
         with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
@@ -10005,43 +9235,30 @@ class TestResearchInvestigations(unittest.TestCase):
 
     def test_genuine_conflicts_are_refused_and_freed_by_release(self) -> None:
         a, b = self.sb.clone("holder"), self.sb.clone("contender")
-        first = self._investigate(
-            a,
-            "spc-online-construction",
-            "selective-contraction:online-construction",
-            "--path",
-            "research/permutation-product-probes/selective-partial-contraction/",
-        )
+        first = self._investigate(a, "spc-online-construction",
+                                  "selective-contraction:online-construction",
+                                  "--path", "research/permutation-product-probes/selective-partial-contraction/")
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         session = _extract_session(first.stdout)
         cases = {
             "same mechanism": self._investigate(
-                b, "online-again", "selective-contraction:online-construction"
-            ),
+                b, "online-again", "selective-contraction:online-construction"),
             "same investigation": self._investigate(b, "spc-online-construction", "other:mech"),
             "same implementation path": self._investigate(
-                b,
-                "extends-crate",
-                "selective-contraction:fused-construction",
-                "--path",
-                "research/permutation-product-probes/selective-partial-contraction/src/lib.rs",
-            ),
+                b, "extends-crate", "selective-contraction:fused-construction",
+                "--path", "research/permutation-product-probes/selective-partial-contraction/src/lib.rs"),
         }
         for name, r in cases.items():
             self.assertNotEqual(r.returncode, 0, name)
             self.assertIn("refused", r.stderr, name)
         # The same capability by a different method coexists.
-        ok = self._investigate(
-            b, "spc-fused-construction", "selective-contraction:fused-construction"
-        )
+        ok = self._investigate(b, "spc-fused-construction", "selective-contraction:fused-construction")
         self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
-        verify = self.sb.run_frontier(
-            a, "verify", f"{SPC}--spc-online-construction", "--session", session
-        )
+        verify = self.sb.run_frontier(a, "verify", f"{SPC}--spc-online-construction",
+                                      "--session", session)
         self.assertEqual(verify.returncode, 0, verify.stdout + verify.stderr)
-        rel = self.sb.run_frontier(
-            a, "release", f"{SPC}--spc-online-construction", "--session", session
-        )
+        rel = self.sb.run_frontier(a, "release", f"{SPC}--spc-online-construction",
+                                   "--session", session)
         self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
         again = self._investigate(b, "online-again", "selective-contraction:online-construction")
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
@@ -10054,59 +9271,43 @@ class TestResearchInvestigations(unittest.TestCase):
         refused = {
             "programme as mechanism": self._investigate(a, "rename", SPC),
             "whole root": self._investigate(
-                a, "root", "m:root", "--path", "research/permutation-product-probes/"
-            ),
+                a, "root", "m:root", "--path", "research/permutation-product-probes/"),
             "ancestor": self._investigate(a, "anc", "m:anc", "--path", "research/"),
             "production path": self._investigate(a, "prod", "m:prod", "--path", "src/bwt.rs"),
             "escape": self._investigate(
-                a, "esc", "m:esc", "--path", "research/permutation-product-probes/../../src/"
-            ),
+                a, "esc", "m:esc", "--path", "research/permutation-product-probes/../../src/"),
             "other programme's surface": self._investigate(
-                a, "cat", "m:cat", "--path", "frontier/atlas/catalog.json"
-            ),
+                a, "cat", "m:cat", "--path", "frontier/atlas/catalog.json"),
             "not a programme": self._investigate(a, "x", "m:x", programme="c1"),
             "unadmitted programme": self._investigate(a, "x", "m:x", programme="dormant-programme"),
             "bad slug": self._investigate(a, "Bad--slug", "m:x"),
         }
         for name, r in refused.items():
             self.assertNotEqual(r.returncode, 0, name)
-        noq = self.sb.run_frontier(
-            a, "claim", SPC, "--by", "s", "--investigation", "q", "--mechanism", "m:q"
-        )
+        noq = self.sb.run_frontier(a, "claim", SPC, "--by", "s", "--investigation", "q",
+                                   "--mechanism", "m:q")
         self.assertIn("--question", noq.stderr)
-        nomech = self.sb.run_frontier(
-            a, "claim", SPC, "--by", "s", "--investigation", "q", "--question", "q?"
-        )
+        nomech = self.sb.run_frontier(a, "claim", SPC, "--by", "s", "--investigation", "q",
+                                      "--question", "q?")
         self.assertIn("--mechanism", nomech.stderr)
         stray = self.sb.run_frontier(a, "claim", "c1", "--by", "s", "--mechanism", "m")
         self.assertIn("need --investigation", stray.stderr)
         self.assertEqual(self._live(a), {})
         # A canonical shared surface is exclusive: only one investigation may declare it.
-        cat1 = self._investigate(
-            a,
-            "import-hybrid",
-            "catalogue:import-hybrid",
-            "--path",
-            "frontier/atlas/catalog.json",
-            programme="permutation-atlas-valuation",
-        )
+        cat1 = self._investigate(a, "import-hybrid", "catalogue:import-hybrid",
+                                 "--path", "frontier/atlas/catalog.json",
+                                 programme="permutation-atlas-valuation")
         self.assertEqual(cat1.returncode, 0, cat1.stdout + cat1.stderr)
-        cat2 = self._investigate(
-            b,
-            "import-other",
-            "catalogue:import-other",
-            "--path",
-            "frontier/atlas/catalog.json",
-            programme="permutation-atlas-valuation",
-        )
+        cat2 = self._investigate(b, "import-other", "catalogue:import-other",
+                                 "--path", "frontier/atlas/catalog.json",
+                                 programme="permutation-atlas-valuation")
         self.assertNotEqual(cat2.returncode, 0)
         self.assertIn("frontier/atlas/catalog.json", cat2.stderr)
         # An ordinary claim sharing an investigation's mechanism or path conflicts too.
         seed = self.sb.seed
         _git(seed, "pull", "-q", "origin", "master")
-        (seed / "frontier/claims/prod-adopt.toml").write_text(
-            _claim_toml("prod-adopt", zone="striated", owned_paths=["frontier/atlas/catalog.json"])
-        )
+        (seed / "frontier/claims/prod-adopt.toml").write_text(_claim_toml(
+            "prod-adopt", zone="striated", owned_paths=["frontier/atlas/catalog.json"]))
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "ordinary claim")
         _git(seed, "push", "origin", "master")
@@ -10122,62 +9323,29 @@ class TestResearchInvestigations(unittest.TestCase):
         across two programmes, as the #2616 ledger duplicates entered through two.
         """
         a, b = self.sb.clone("first"), self.sb.clone("second")
-        q1 = (
-            "Can a complete derived-column constructor from F-band wavefront batching plus "
-            "single-letter factoring, charging pair updates, code assignment and spelling, "
-            "beat v4d_endpoint_direct7 on held-out Wikidata blocks?"
-        )
-        q2 = (
-            "Does a complete derived-column constructor built from F-band wavefront batching "
-            "plus single-letter factoring, charging all pair updates, code assignment and "
-            "spelling, beat v4d_endpoint_direct7 on the held-out Wikidata blocks?"
-        )
+        q1 = ("Can a complete derived-column constructor from F-band wavefront batching plus "
+              "single-letter factoring, charging pair updates, code assignment and spelling, "
+              "beat v4d_endpoint_direct7 on held-out Wikidata blocks?")
+        q2 = ("Does a complete derived-column constructor built from F-band wavefront batching "
+              "plus single-letter factoring, charging all pair updates, code assignment and "
+              "spelling, beat v4d_endpoint_direct7 on the held-out Wikidata blocks?")
         first = self.sb.run_frontier(
-            a,
-            "claim",
-            SPC,
-            "--by",
-            "first",
-            "--investigation",
-            "derived-column-wavefront",
-            "--mechanism",
-            "derived-column-fband-wavefront",
-            "--question",
-            q1,
-        )
+            a, "claim", SPC, "--by", "first", "--investigation", "derived-column-wavefront",
+            "--mechanism", "derived-column-fband-wavefront", "--question", q1)
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
         self.assertNotIn("similar live investigation", first.stdout)
         second = self.sb.run_frontier(
-            b,
-            "claim",
-            DC,
-            "--by",
-            "second",
-            "--investigation",
-            "wavefront-factored-column",
-            "--mechanism",
-            "f-band-wavefront-column",
-            "--question",
-            q2,
-        )
+            b, "claim", DC, "--by", "second", "--investigation", "wavefront-factored-column",
+            "--mechanism", "f-band-wavefront-column", "--question", q2)
         self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
         self.assertIn("similar live investigation", second.stdout)
         self.assertIn(f"{SPC}--derived-column-wavefront", second.stdout)
         self.assertIn(f"release {DC}--wavefront-factored-column --session", second.stdout)
         # A different question in the same programme lists nothing.
         third = self.sb.run_frontier(
-            a,
-            "claim",
-            SPC,
-            "--by",
-            "third",
-            "--investigation",
-            "crc-folding",
-            "--mechanism",
-            "crc-pclmul-fold",
-            "--question",
-            "Does carry-less multiply folding of the block CRC hide behind RLE1 emission?",
-        )
+            a, "claim", SPC, "--by", "third", "--investigation", "crc-folding",
+            "--mechanism", "crc-pclmul-fold", "--question",
+            "Does carry-less multiply folding of the block CRC hide behind RLE1 emission?")
         self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
         self.assertNotIn("similar live investigation", third.stdout)
 
@@ -10185,53 +9353,28 @@ class TestResearchInvestigations(unittest.TestCase):
         """Only live investigation leases with a similar question are listed."""
         mod = _load_frontier_module(self.sb.seed)
         held = {
-            f"{SPC}--depth-one-storage-pricing": (
-                None,
-                {
-                    "released": False,
-                    "expires": "2999-01-01T00:00:00+00:00",
-                    "mechanisms": ["depth-one-interval-tree-storage"],
-                    "holder": "x",
-                    "question": "Priced on held-out Wikidata blocks: do depth-one derived columns "
-                    "plus the context interval tree, as a stored representation, beat "
-                    "per-context routing tables in bytes?",
-                },
-            ),
-            f"{SPC}--old-released": (
-                None,
-                {
-                    "released": True,
-                    "expires": "2999-01-01T00:00:00+00:00",
-                    "mechanisms": ["depth-one-interval-tree-storage"],
-                    "holder": "x",
-                    "question": "Do depth-one derived columns plus the interval tree beat routing "
-                    "tables in bytes?",
-                },
-            ),
-            "plain-claim": (
-                None,
-                {
-                    "released": False,
-                    "expires": "2999-01-01T00:00:00+00:00",
-                    "question": "depth-one interval tree routing tables",
-                },
-            ),
+            f"{SPC}--depth-one-storage-pricing": (None, {
+                "released": False, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Priced on held-out Wikidata blocks: do depth-one derived columns "
+                            "plus the context interval tree, as a stored representation, beat "
+                            "per-context routing tables in bytes?"}),
+            f"{SPC}--old-released": (None, {
+                "released": True, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Do depth-one derived columns plus the interval tree beat routing "
+                            "tables in bytes?"}),
+            "plain-claim": (None, {"released": False, "expires": "2999-01-01T00:00:00+00:00",
+                                   "question": "depth-one interval tree routing tables"}),
         }
         got = mod.question_overlaps(
-            f"{DC}--depth-one-interval-tree-storage",
-            ["depth-one-plus-interval-tree"],
+            f"{DC}--depth-one-interval-tree-storage", ["depth-one-plus-interval-tree"],
             "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost "
-            "as a stored representation (bytes) against per-context routing tables?",
-            held,
-        )
+            "as a stored representation (bytes) against per-context routing tables?", held)
         self.assertEqual([k for _, k, _ in got], [f"{SPC}--depth-one-storage-pricing"])
         self.assertGreaterEqual(got[0][0], mod.OVERLAP_QUESTION_JACCARD)
-        self.assertEqual(
-            mod.question_overlaps(
-                f"{DC}--crc", ["crc-fold"], "Does PCLMUL folding hide the CRC?", held
-            ),
-            [],
-        )
+        self.assertEqual(mod.question_overlaps(
+            f"{DC}--crc", ["crc-fold"], "Does PCLMUL folding hide the CRC?", held), [])
 
     def test_existing_gates_still_bind_investigations(self) -> None:
         a = self.sb.clone("gated")
@@ -10246,9 +9389,8 @@ class TestResearchInvestigations(unittest.TestCase):
         dead = self._investigate(a, "spc-single-byte-fallback", "selective-contraction:single-byte")
         self.assertNotEqual(dead.returncode, 0)
         self.assertIn("terminal verdict", dead.stderr)
-        rescue = self._investigate(
-            a, "spc-open-run-skip-fallback", "selective-contraction:open-run-skip-fallback"
-        )
+        rescue = self._investigate(a, "spc-open-run-skip-fallback",
+                                   "selective-contraction:open-run-skip-fallback")
         self.assertEqual(rescue.returncode, 0, rescue.stdout + rescue.stderr)
         self.assertIn("scoped failures", rescue.stdout)
         session = _extract_session(rescue.stdout)
@@ -10269,17 +9411,15 @@ class TestResearchInvestigations(unittest.TestCase):
         self._push_cap(8)
         _git(seed, "pull", "-q", "origin", "master")
         (seed / "frontier/flags/2026-12-02-programme.md").write_text(
-            SAMPLE_FLAG.replace("flags: flagged-init", f"flags: {SPC}")
-        )
+            SAMPLE_FLAG.replace("flags: flagged-init", f"flags: {SPC}"))
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "flag programme")
         _git(seed, "push", "origin", "master")
         flagged = self._investigate(a, "spc-online-construction", "selective-contraction:online")
         self.assertNotEqual(flagged.returncode, 0)
         self.assertIn("open flag", flagged.stderr)
-        verify = self.sb.run_frontier(
-            a, "verify", f"{SPC}--spc-open-run-skip-fallback", "--session", session
-        )
+        verify = self.sb.run_frontier(a, "verify", f"{SPC}--spc-open-run-skip-fallback",
+                                      "--session", session)
         self.assertNotEqual(verify.returncode, 0)
         self.assertIn("open flag", verify.stderr)
 
@@ -10307,14 +9447,8 @@ class TestResearchInvestigations(unittest.TestCase):
         bad["owned_paths"] = ["research/"]
         self.assertTrue(any("reserves no owned_paths" in e for e in mod._claim_field_errors(bad)))
         self.assertTrue(any("'--'" in e for e in mod._claim_field_errors({"id": "a--b"})))
-        self.assertTrue(
-            any(
-                "investigation_roots" in e
-                for e in mod._claim_field_errors(
-                    {"id": "x", "investigation_roots": ["research/p/"]}
-                )
-            )
-        )
+        self.assertTrue(any("investigation_roots" in e
+                            for e in mod._claim_field_errors({"id": "x", "investigation_roots": ["research/p/"]})))
         self.assertEqual(self.sb.run_frontier(a, "check").returncode, 0)
         # A PR for an investigation carries its programme's lineage; an unknown one does not.
         event = a / "event.json"
@@ -10330,13 +9464,8 @@ class TestResearchInvestigations(unittest.TestCase):
     # Independent review of PR #2263: damaged state and card admissibility fail closed.
 
     def _raw_lease(self, repo, slug, **fields):
-        base = {
-            "id": f"{SPC}--{slug}",
-            "holder": "ghost",
-            "session": "abc",
-            "expires": "2999-01-01T00:00:00+00:00",
-            "released": False,
-        }
+        base = {"id": f"{SPC}--{slug}", "holder": "ghost", "session": "abc",
+                "expires": "2999-01-01T00:00:00+00:00", "released": False}
         base.update(fields)
         mod = _load_frontier_module(repo)
         body = "".join(f"{k} = {mod._toml_value(v)}\n" for k, v in base.items())
@@ -10345,14 +9474,8 @@ class TestResearchInvestigations(unittest.TestCase):
     def test_malformed_investigation_lease_keeps_its_declared_scope(self) -> None:
         a = self.sb.clone("damage")
         extra = "research/permutation-product-probes/old-probe/"
-        self._raw_lease(
-            a,
-            "x",
-            expires="garbage",
-            mechanisms=["sc:online"],
-            programmes=[SPC, DC],
-            owned_paths=[f"research/permutation-product-probes/x/", extra],
-        )
+        self._raw_lease(a, "x", expires="garbage", mechanisms=["sc:online"], programmes=[SPC, DC],
+                        owned_paths=[f"research/permutation-product-probes/x/", extra])
         same_mech = self._investigate(a, "y", "sc:online")
         self.assertNotEqual(same_mech.returncode, 0, same_mech.stdout)
         same_path = self._investigate(a, "z", "other:mech", "--path", extra)
@@ -10384,17 +9507,9 @@ class TestResearchInvestigations(unittest.TestCase):
     def test_programme_cards_cannot_root_at_production_or_top_level(self) -> None:
         a = self.sb.clone("cards")
         mod = _load_frontier_module(a)
-        for roots, shared in (
-            (["/"], []),
-            (["./"], []),
-            (["research/../src/"], []),
-            (["src/"], []),
-            (["research/"], []),
-            ([""], []),
-            (["research//x/"], []),
-            (["research/ok/"], ["src/lib.rs"]),
-            (["research/ok/"], ["frontier/"]),
-        ):
+        for roots, shared in ((["/"], []), (["./"], []), (["research/../src/"], []),
+                              (["src/"], []), (["research/"], []), ([""], []), (["research//x/"], []),
+                              (["research/ok/"], ["src/lib.rs"]), (["research/ok/"], ["frontier/"])):
             card = mod.tomllib.loads(_programme_toml("evil", roots, shared))
             self.assertTrue(mod._claim_field_errors(card), (roots, shared))
         seed = self.sb.seed
@@ -10413,9 +9528,8 @@ class TestResearchInvestigations(unittest.TestCase):
         a = self.sb.clone("terminal")
         first = self._investigate(a, "spc-single-byte", "selective-contraction:single-byte")
         self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
-        rel = self.sb.run_frontier(
-            a, "release", f"{SPC}--spc-single-byte", "--session", _extract_session(first.stdout)
-        )
+        rel = self.sb.run_frontier(a, "release", f"{SPC}--spc-single-byte",
+                                   "--session", _extract_session(first.stdout))
         self.assertEqual(rel.returncode, 0, rel.stderr)
         seed = self.sb.seed
         _git(seed, "pull", "-q", "origin", "master")
@@ -10433,13 +9547,9 @@ class TestResearchInvestigations(unittest.TestCase):
     def test_receipt_files_are_declarable_but_not_whole_receipt_directories(self) -> None:
         seed = self.sb.seed
         _git(seed, "pull", "-q", "origin", "master")
-        (seed / "frontier/claims" / f"{SPC}.toml").write_text(
-            _programme_toml(
-                SPC,
-                ["research/permutation-product-probes/"],
-                ["frontier/atlas/products/README.md", "frontier/atlas/products/"],
-            )
-        )
+        (seed / "frontier/claims" / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"],
+            ["frontier/atlas/products/README.md", "frontier/atlas/products/"]))
         _git(seed, "commit", "-am", "receipt directory")
         _git(seed, "push", "origin", "master")
         a = self.sb.clone("receipts")
@@ -10456,53 +9566,20 @@ CONDITIONS_SRC = REPO_ROOT / "frontier" / "tools" / "research_conditions.py"
 EXPLORE = "explore"
 FLAT_CATALOG = {
     "schema": 1,
-    "targets": [
-        {
-            "id": "flat-c32",
-            "title": "flat span return map",
-            "contract": "fixture",
-            "related_family": "kgram",
-            "scope_note": "",
-            "prices": [],
-            "records": [],
-            "historical": {
-                "consumer_ms": 21.1,
-                "control_consumer_ms": 94.5,
-                "offline_build_ms": 1968.9,
-                "representation_kib_per_block": 310.0,
-                "context": "fixture cell",
-                "source": {
-                    "commit": "a" * 40,
-                    "path": "frontier/atlas/products/2026-12-01-flat.md",
-                },
-            },
-            "levers": [
-                {
-                    "id": "inline-dfs",
-                    "state": "untried",
-                    "note": "trie nodes dominate construction",
-                    "source": {
-                        "commit": "b" * 40,
-                        "path": "frontier/atlas/constructors/2026-12-01-c.md",
-                    },
-                }
-            ],
-        }
-    ],
+    "targets": [{
+        "id": "flat-c32", "title": "flat span return map", "contract": "fixture",
+        "related_family": "kgram", "scope_note": "", "prices": [], "records": [],
+        "historical": {"consumer_ms": 21.1, "control_consumer_ms": 94.5, "offline_build_ms": 1968.9,
+                       "representation_kib_per_block": 310.0, "context": "fixture cell",
+                       "source": {"commit": "a" * 40, "path": "frontier/atlas/products/2026-12-01-flat.md"}},
+        "levers": [{"id": "inline-dfs", "state": "untried", "note": "trie nodes dominate construction",
+                    "source": {"commit": "b" * 40, "path": "frontier/atlas/constructors/2026-12-01-c.md"}}],
+    }],
     "families": [
-        {
-            "id": "old-contraction",
-            "note": "STOP for the tested row-chase constructor; non-row-chase levers need new evidence",
-            "source": {"commit": "c" * 40, "path": "frontier/deltas/2026-11-27-contraction.md"},
-        },
-        {
-            "id": "band-composition",
-            "note": "PROVED EXACT labelled band composition operation",
-            "source": {
-                "commit": "d" * 40,
-                "path": "frontier/atlas/products/2026-12-01-composition.md",
-            },
-        },
+        {"id": "old-contraction", "note": "STOP for the tested row-chase constructor; non-row-chase levers need new evidence",
+         "source": {"commit": "c" * 40, "path": "frontier/deltas/2026-11-27-contraction.md"}},
+        {"id": "band-composition", "note": "PROVED EXACT labelled band composition operation",
+         "source": {"commit": "d" * 40, "path": "frontier/atlas/products/2026-12-01-composition.md"}},
     ],
 }
 
@@ -10528,84 +9605,47 @@ class TestCompletionAdmission(unittest.TestCase):
         seed = self.sb.seed
         self.pin = _git(seed, "rev-parse", "HEAD")
         claims = seed / "frontier" / "claims"
-        (claims / f"{DC}.toml").write_text(
-            _programme_toml(DC, ["research/composition-probes/"], [])
-        )
-        (claims / "cf-queue.toml").write_text(
-            self._run_card(
-                "cf-queue", f"One atomic {CF_RECIPE} at {self.pin} for {CF_INV}."
-            ).replace(
-                'why = "Test why"',
-                'why = "Composes with decoder-composition--other-investigation."',
-            )
-        )
+        (claims / f"{DC}.toml").write_text(_programme_toml(DC, ["research/composition-probes/"], []))
+        (claims / "cf-queue.toml").write_text(self._run_card(
+            "cf-queue", f"One atomic {CF_RECIPE} at {self.pin} for {CF_INV}.").replace(
+            'why = "Test why"', 'why = "Composes with decoder-composition--other-investigation."'))
         (claims / "unrelated-idea.toml").write_text(_claim_toml("unrelated-idea", status="idea"))
         mod = _load_frontier_module(seed)
-        open_now = sum(
-            1
-            for p in claims.glob("*.toml")
-            if mod.tomllib.loads(p.read_text()).get("status") == "open"
-        )
+        open_now = sum(1 for p in claims.glob("*.toml")
+                       if mod.tomllib.loads(p.read_text()).get("status") == "open")
         cfg = seed / "frontier" / "config.toml"
-        cfg.write_text(
-            BASE_CONFIG.replace("max_live_holds = 3", "max_live_holds = 8").replace(
-                "max_open_claims = 12", f"max_open_claims = {open_now}"
-            )
-        )
+        cfg.write_text(BASE_CONFIG.replace("max_live_holds = 3", "max_live_holds = 8")
+                       .replace("max_open_claims = 12", f"max_open_claims = {open_now}"))
         self.open_now = open_now
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "completion fixtures: saturated")
         _git(seed, "push", "origin", "master")
-        self.pr = {
-            "number": 3207,
-            "head": {"sha": self.pin, "ref": "research/cf", "repo": {"full_name": "o/r"}},
-            "base": {"ref": "master"},
-            "draft": False,
-            "state": "closed",
-            "merged": True,
-        }
-        self.reviews = [
-            {
-                "id": 6320620950,
-                "commit_id": self.pin,
-                "state": "COMMENTED",
-                "body": f"Verdict: FIT TO QUEUE\nReviewer instance: {REVIEWER}",
-            }
-        ]
+        self.pr = {"number": 3207, "head": {"sha": self.pin, "ref": "research/cf",
+                                           "repo": {"full_name": "o/r"}},
+                   "base": {"ref": "master"}, "draft": False, "state": "closed", "merged": True}
+        self.reviews = [{"id": 6320620950, "commit_id": self.pin, "state": "COMMENTED",
+                         "body": f"Verdict: FIT TO QUEUE\nReviewer instance: {REVIEWER}"}]
 
     def tearDown(self) -> None:
         self._td.cleanup()
 
     def _run_card(self, cid, question, status="idea"):
-        body = _claim_toml(
-            cid,
-            kind="run",
-            zone="striated",
-            status=status,
-            owned_paths=[QUEUE],
-            mechanisms=["workstation-queue"],
-        )
+        body = _claim_toml(cid, kind="run", zone="striated", status=status,
+                           owned_paths=[QUEUE], mechanisms=["workstation-queue"])
         return body.replace(f'question = "Test question for {cid}"', f'question = "{question}"')
 
     def _evidence(self, pr=None, reviews=None):
         return mock.patch.object(
-            self.mod,
-            "fetch_review_evidence",
-            return_value=("o/r", pr or self.pr, self.reviews if reviews is None else reviews, None),
-        )
+            self.mod, "fetch_review_evidence",
+            return_value=("o/r", pr or self.pr, self.reviews if reviews is None else reviews, None))
 
     def _resume(self, repo, *, recipe=CF_RECIPE, pin=None, review=6320620950, slug="cf-port"):
         self.mod = _load_frontier_module(repo)
         with self._evidence():
             self.mod.claim_investigation(
-                DC,
-                slug,
-                repo.name,
-                8,
-                mechanisms=["compact-flat:production-port"],
+                DC, slug, repo.name, 8, mechanisms=["compact-flat:production-port"],
                 question="Carry the reviewed compact flat run to its queue row",
-                queue_row=(recipe, pin or self.pin, 3207, review),
-            )
+                queue_row=(recipe, pin or self.pin, 3207, review))
         return {k: v for k, (_, v) in self.mod.holds().items() if self.mod.live(v)}
 
     def _refused(self, repo, words, **kw):
@@ -10615,23 +9655,12 @@ class TestCompletionAdmission(unittest.TestCase):
 
     def _produce_and_release(self):
         producer = self.sb.clone("producer")
-        r = self.sb.run_frontier(
-            producer,
-            "claim",
-            DC,
-            "--by",
-            "producer",
-            "--investigation",
-            "cf-port",
-            "--mechanism",
-            "compact-flat:production-port",
-            "--question",
-            "Port the compact flat half",
-        )
+        r = self.sb.run_frontier(producer, "claim", DC, "--by", "producer", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port the compact flat half")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
-        rel = self.sb.run_frontier(
-            producer, "release", CF_INV, "--session", _extract_session(r.stdout)
-        )
+        rel = self.sb.run_frontier(producer, "release", CF_INV, "--session",
+                                   _extract_session(r.stdout))
         self.assertEqual(rel.returncode, 0, rel.stdout + rel.stderr)
 
     def _open_count(self, repo):
@@ -10649,30 +9678,19 @@ class TestCompletionAdmission(unittest.TestCase):
         # The projection lists the completion as eligible, not as blocked admission.
         claims = mod.load("claims")
         found = mod.queue_completions(claims, mod.holds(), [], set())
-        self.assertEqual(
-            [(c["id"], inv, r, st) for c, inv, r, st, _ in found],
-            [("cf-queue", CF_INV, CF_RECIPE, "eligible")],
-        )
+        self.assertEqual([(c["id"], inv, r, st) for c, inv, r, st, _ in found],
+                         [("cf-queue", CF_INV, CF_RECIPE, "eligible")])
         self.assertIn(f"--queue-row {CF_RECIPE}", found[0][4])
         live = self._resume(peer)
         lease = live[CF_INV]
         self.assertIn(self.mod.queue_key(CF_RECIPE), lease["owned_paths"])
         self.assertNotIn(QUEUE, lease["owned_paths"])
-        self.assertEqual(
-            (
-                lease["queue_row"],
-                lease["queue_pin"],
-                lease["queue_pr"],
-                lease["queue_review"],
-                lease["queue_registration"],
-            ),
-            (CF_RECIPE, self.pin, 3207, 6320620950, "frontier/claims/cf-queue.toml"),
-        )
+        self.assertEqual((lease["queue_row"], lease["queue_pin"], lease["queue_pr"],
+                          lease["queue_review"], lease["queue_registration"]),
+                         (CF_RECIPE, self.pin, 3207, 6320620950, "frontier/claims/cf-queue.toml"))
         expires = dt.datetime.fromisoformat(lease["expires"])
-        self.assertLessEqual(
-            expires - dt.datetime.now(dt.timezone.utc),
-            dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1),
-        )
+        self.assertLessEqual(expires - dt.datetime.now(dt.timezone.utc),
+                             dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1))
         # No claim opened; the open count is unchanged and the cap untouched.
         self.assertEqual(self._open_count(peer), self.open_now)
         session = lease["session"]
@@ -10683,64 +9701,30 @@ class TestCompletionAdmission(unittest.TestCase):
         self.assertEqual(found[0][3], "held")
         self.assertIn("queue row granted", found[0][4])
         # A new obligation stays bounded exactly as before: blocked at the cap.
-        pr_mod = importlib.util.module_from_spec(
-            importlib.util.spec_from_file_location(
-                "pr_relief_completion", FRONTIER_SRC.parent / "pressure_relief.py"
-            )
-        )
+        pr_mod = importlib.util.module_from_spec(importlib.util.spec_from_file_location(
+            "pr_relief_completion", FRONTIER_SRC.parent / "pressure_relief.py"))
         pr_mod.__spec__.loader.exec_module(pr_mod)
-        a = pr_mod.admission_action(
-            "unrelated-idea",
-            claims={c["id"]: c for c in claims},
-            all_holds=self.mod.holds(),
-            live=self.mod.live,
-            open_count=self.open_now,
-            max_open=cfg["max_open_claims"],
-        )
+        a = pr_mod.admission_action("unrelated-idea", claims={c["id"]: c for c in claims},
+                                    all_holds=self.mod.holds(), live=self.mod.live,
+                                    open_count=self.open_now, max_open=cfg["max_open_claims"])
         self.assertEqual(a.state, "blocked")
 
     def test_uninterrupted_live_lease_takes_its_row_by_renewal(self) -> None:
         """(1) A live investigation lease takes its one row through `renew --queue-row`."""
         holder = self.sb.clone("holder")
-        r = self.sb.run_frontier(
-            holder,
-            "claim",
-            DC,
-            "--by",
-            "holder",
-            "--investigation",
-            "cf-port",
-            "--mechanism",
-            "compact-flat:production-port",
-            "--question",
-            "Port and run the compact flat half",
-        )
+        r = self.sb.run_frontier(holder, "claim", DC, "--by", "holder", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port and run the compact flat half")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         session = _extract_session(r.stdout)
         self.mod = _load_frontier_module(holder)
         found = self.mod.queue_completions(self.mod.load("claims"), self.mod.holds(), [], set())
         self.assertEqual(found[0][3], "held")
         self.assertIn(f"renew {CF_INV}", found[0][4])
-        argv = [
-            "frontier.py",
-            "renew",
-            CF_INV,
-            "--session",
-            session,
-            "--queue-row",
-            CF_RECIPE,
-            "--pin",
-            self.pin,
-            "--pr",
-            "3207",
-            "--review",
-            "6320620950",
-        ]
-        with (
-            self._evidence(),
-            mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}),
-            contextlib.redirect_stdout(io.StringIO()) as out,
-        ):
+        argv = ["frontier.py", "renew", CF_INV, "--session", session, "--queue-row", CF_RECIPE,
+                "--pin", self.pin, "--pr", "3207", "--review", "6320620950"]
+        with self._evidence(), mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(self.mod.main(argv), 0)
         self.assertIn("queue row granted", out.getvalue())
         lease = self.mod.holds()[CF_INV][1]
@@ -10753,21 +9737,13 @@ class TestCompletionAdmission(unittest.TestCase):
             self.mod.main(argv[:4] + ["0123456789ab"] + argv[5:])
         self.assertIn("not held by session", str(cm.exception))
         # A later plain renewal keeps the queue grant time-bounded.
-        with (
-            mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            self.assertEqual(
-                self.mod.main(
-                    ["frontier.py", "renew", CF_INV, "--session", session, "--hours", "24"]
-                ),
-                0,
-            )
+        with mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(["frontier.py", "renew", CF_INV, "--session", session,
+                                            "--hours", "24"]), 0)
         expires = dt.datetime.fromisoformat(self.mod.holds()[CF_INV][1]["expires"])
-        self.assertLessEqual(
-            expires - dt.datetime.now(dt.timezone.utc),
-            dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1),
-        )
+        self.assertLessEqual(expires - dt.datetime.now(dt.timezone.utc),
+                             dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS, minutes=1))
 
     def test_refusals(self) -> None:
         """(3) Every unrelated or unsafe route is still refused."""
@@ -10777,53 +9753,24 @@ class TestCompletionAdmission(unittest.TestCase):
         self._refused(peer, "not registered", recipe="bench-other-i9")
         self._refused(peer, "freezes", pin="b" * 40)
         self._refused(peer, "not a review at", review=1)
-        with (
-            self._evidence(
-                reviews=self.reviews
-                + [{"id": 9, "commit_id": self.pin, "state": "CHANGES_REQUESTED", "body": "no"}]
-            ),
-            self.assertRaises(SystemExit) as cm,
-        ):
-            self.mod.claim_investigation(
-                DC,
-                "cf-port",
-                "x",
-                8,
-                mechanisms=["compact-flat:p"],
-                question="q",
-                queue_row=(CF_RECIPE, self.pin, 3207, 6320620950),
-            )
+        with self._evidence(reviews=self.reviews + [
+                {"id": 9, "commit_id": self.pin, "state": "CHANGES_REQUESTED", "body": "no"}]), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=(CF_RECIPE, self.pin, 3207,
+                                                                   6320620950))
         self.assertIn("requests changes", str(cm.exception))
         other = dict(self.pr, head={"sha": "c" * 40, "ref": "x", "repo": {"full_name": "o/r"}})
         with self._evidence(pr=other), self.assertRaises(SystemExit) as cm:
-            self.mod.claim_investigation(
-                DC,
-                "cf-port",
-                "x",
-                8,
-                mechanisms=["compact-flat:p"],
-                question="q",
-                queue_row=(CF_RECIPE, self.pin, 3207, 6320620950),
-            )
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=(CF_RECIPE, self.pin, 3207,
+                                                                   6320620950))
         self.assertIn("head is not", str(cm.exception))
         # A different investigation named only in the card's rationale is not registered.
         self._refused(peer, "not registered", slug="other-investigation")
         # The queue file is never a declarable path.
-        r = self.sb.run_frontier(
-            peer,
-            "claim",
-            DC,
-            "--by",
-            "x",
-            "--investigation",
-            "sneaky",
-            "--mechanism",
-            "m:x",
-            "--question",
-            "q",
-            "--path",
-            QUEUE,
-        )
+        r = self.sb.run_frontier(peer, "claim", DC, "--by", "x", "--investigation", "sneaky",
+                                 "--mechanism", "m:x", "--question", "q", "--path", QUEUE)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("--queue-row", r.stderr)
         # A second concurrent queue owner conflicts, both ways.
@@ -10831,12 +9778,8 @@ class TestCompletionAdmission(unittest.TestCase):
         held = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
         self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
         self._refused(peer, "would share")
-        self.assertEqual(
-            self.sb.run_frontier(
-                runner, "release", "run-a", "--session", _extract_session(held.stdout)
-            ).returncode,
-            0,
-        )
+        self.assertEqual(self.sb.run_frontier(runner, "release", "run-a", "--session",
+                                              _extract_session(held.stdout)).returncode, 0)
         self._resume(peer)
         again = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
         self.assertNotEqual(again.returncode, 0)
@@ -10865,8 +9808,7 @@ class TestCompletionAdmission(unittest.TestCase):
         q.write_text("# repo: lmmx/mibz2\n")
         # An open flag on the registering card.
         (seed / "frontier/flags/2026-12-13-cf.md").write_text(
-            SAMPLE_FLAG.replace("flags: flagged-init", "flags: cf-queue")
-        )
+            SAMPLE_FLAG.replace("flags: flagged-init", "flags: cf-queue"))
         _git(seed, "add", "-A")
         _git(seed, "commit", "-qm", "flag the card")
         _git(seed, "push", "-q", "origin", "master")
@@ -10890,20 +9832,16 @@ class TestCompletionAdmission(unittest.TestCase):
         path.write_text(path.read_text() + f"{CF_RECIPE}  research/cf  {CF_INV}\n")
         _git(seed, "commit", "-am", "land row")
         _git(seed, "push", "origin", "master")
-
         def prove():
             self.mod._fetch_master(strict=True)
-            return self.mod.queue_row_proof(
-                CF_INV, CF_RECIPE, self.pin, 3207, 6320620950, claims=self.mod.load("claims")
-            )
-
+            return self.mod.queue_row_proof(CF_INV, CF_RECIPE, self.pin, 3207, 6320620950,
+                                            claims=self.mod.load("claims"))
         registration = "frontier/claims/cf-queue.toml"
         with self._evidence():
             self.assertEqual(prove(), registration)
         for target in (CF_RECIPE, registration, QUEUE, self.mod.queue_key(CF_RECIPE)):
             (seed / "frontier/flags/2026-12-13-cf.md").write_text(
-                SAMPLE_FLAG.replace("flags: flagged-init", "flags: " + target)
-            )
+                SAMPLE_FLAG.replace("flags: flagged-init", "flags: " + target))
             _git(seed, "add", "-A")
             _git(seed, "commit", "-qm", "flag " + target)
             _git(seed, "push", "-q", "origin", "master")
@@ -10913,10 +9851,7 @@ class TestCompletionAdmission(unittest.TestCase):
         _git(seed, "commit", "-am", "resolve flag")
         _git(seed, "push", "origin", "master")
         adverse = dict(self.reviews[0], id=2, body="Verdict: UNFIT")
-        with (
-            self._evidence(reviews=self.reviews + [adverse]),
-            self.assertRaisesRegex(SystemExit, "adverse"),
-        ):
+        with self._evidence(reviews=self.reviews + [adverse]), self.assertRaisesRegex(SystemExit, "adverse"):
             prove()
         with self._evidence(reviews=self.reviews + [dict(adverse, commit_id="0" * 40)]):
             self.assertEqual(prove(), registration)
@@ -10927,13 +9862,11 @@ class TestCompletionAdmission(unittest.TestCase):
 
     def test_registration_by_cooperative_plan(self) -> None:
         mod = _load_frontier_module(self.sb.seed)
-        src, pins, why = mod.queue_row_registration(
-            CF_INV, "bench-plan", [], {"investigation": CF_INV}
-        )
+        src, pins, why = mod.queue_row_registration(CF_INV, "bench-plan", [],
+                                                    {"investigation": CF_INV})
         self.assertEqual((src, pins, why), ("bench/cooperative/bench-plan.json", (), None))
-        src, _, why = mod.queue_row_registration(
-            CF_INV, "bench-plan", [], {"investigation": f"{DC}--someone-else"}
-        )
+        src, _, why = mod.queue_row_registration(CF_INV, "bench-plan", [],
+                                                 {"investigation": f"{DC}--someone-else"})
         self.assertIsNone(src)
         self.assertIn("registers", why)
         # An admitted (open) card and a blocked one still register; a done one does not.
@@ -10948,57 +9881,24 @@ class TestCompletionAdmission(unittest.TestCase):
 
     def _grant_by_renewal(self):
         holder = self.sb.clone("bounded")
-        r = self.sb.run_frontier(
-            holder,
-            "claim",
-            DC,
-            "--by",
-            "holder",
-            "--investigation",
-            "cf-port",
-            "--mechanism",
-            "compact-flat:production-port",
-            "--question",
-            "Port and run the compact flat half",
-        )
+        r = self.sb.run_frontier(holder, "claim", DC, "--by", "holder", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port and run the compact flat half")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         session = _extract_session(r.stdout)
         self.mod = _load_frontier_module(holder)
-        argv = [
-            "frontier.py",
-            "renew",
-            CF_INV,
-            "--session",
-            session,
-            "--queue-row",
-            CF_RECIPE,
-            "--pin",
-            self.pin,
-            "--pr",
-            "3207",
-            "--review",
-            "6320620950",
-        ]
-        with (
-            self._evidence(),
-            mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        argv = ["frontier.py", "renew", CF_INV, "--session", session, "--queue-row", CF_RECIPE,
+                "--pin", self.pin, "--pr", "3207", "--review", "6320620950"]
+        with self._evidence(), mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(self.mod.main(argv), 0)
         return holder, session, argv
 
     def _renew(self, argv, at=None):
-        clock = (
-            mock.patch.object(self.mod, "now", return_value=at)
-            if at is not None
-            else contextlib.nullcontext()
-        )
-        with (
-            self._evidence(),
-            clock,
-            mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
+        clock = (mock.patch.object(self.mod, "now", return_value=at) if at is not None
+                 else contextlib.nullcontext())
+        with self._evidence(), clock, mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
             self.assertEqual(self.mod.main(argv), 0)
         return self.mod.holds()[CF_INV][1]
 
@@ -11009,9 +9909,7 @@ class TestCompletionAdmission(unittest.TestCase):
         card.write_text(self._run_card(cid, "Release checks", "open"))
         other = seed / "frontier/claims/second-row.toml"
         second = DC + "--second"
-        other.write_text(
-            self._run_card("second-row", f"One bench-second for {second} at {self.pin}")
-        )
+        other.write_text(self._run_card("second-row", f"One bench-second for {second} at {self.pin}"))
         _git(seed, "add", "frontier")
         _git(seed, "commit", "-m", "release and independent request")
         _git(seed, "push", "origin", "master")
@@ -11022,57 +9920,28 @@ class TestCompletionAdmission(unittest.TestCase):
         a = self.sb.clone("one")
         b = self.sb.clone("two")
         producer = self.sb.clone("second-producer")
-        result = self.sb.run_frontier(
-            producer,
-            "claim",
-            DC,
-            "--by",
-            "producer",
-            "--investigation",
-            "second",
-            "--mechanism",
-            "m:second",
-            "--question",
-            "second",
-        )
+        result = self.sb.run_frontier(producer, "claim", DC, "--by", "producer", "--investigation",
+                                      "second", "--mechanism", "m:second", "--question", "second")
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(
-            self.sb.run_frontier(
-                producer, "release", second, "--session", _extract_session(result.stdout)
-            ).returncode,
-            0,
-        )
+        self.assertEqual(self.sb.run_frontier(producer, "release", second, "--session",
+                                              _extract_session(result.stdout)).returncode, 0)
         first = self._resume(a)[CF_INV]
         self.mod = _load_frontier_module(b)
         with self._evidence():
-            self.mod.claim_investigation(
-                DC,
-                "second",
-                "two",
-                3,
-                mechanisms=["m:second"],
-                question="second",
-                queue_row=("bench-second", self.pin, 3207, 6320620950),
-            )
+            self.mod.claim_investigation(DC, "second", "two", 3, mechanisms=["m:second"],
+                                         question="second", queue_row=("bench-second", self.pin,
+                                                                        3207, 6320620950))
         live = self.mod.holds()
-        for repo, key, session in [
-            (release, cid, _extract_session(held.stdout)),
-            (a, CF_INV, first["session"]),
-            (b, second, live[second][1]["session"]),
-        ]:
+        for repo, key, session in [(release, cid, _extract_session(held.stdout)),
+                                   (a, CF_INV, first["session"]), (b, second, live[second][1]["session"])]:
             verified = self.sb.run_frontier(repo, "verify", key, "--session", session)
             self.assertEqual(verified.returncode, 0, verified.stdout + verified.stderr)
         # A second owner of the same key and a broad maintenance scope remain excluded.
-        self.assertTrue(
-            self.mod.conflicts(DC + "--third", [self.mod.queue_key(CF_RECIPE)], [], live)
-        )
+        self.assertTrue(self.mod.conflicts(DC + "--third", [self.mod.queue_key(CF_RECIPE)], [], live))
         self.assertTrue(self.mod.conflicts(DC + "--third", ["bench/"], [], live))
         self.assertTrue(self.mod.conflicts("maintenance", [QUEUE], [], {CF_INV: live[CF_INV]}))
-        self.assertTrue(
-            self.mod.conflicts(
-                DC + "--third", [self.mod.queue_key("bench-release-scaling")], [], {cid: live[cid]}
-            )
-        )
+        self.assertTrue(self.mod.conflicts(DC + "--third", [self.mod.queue_key("bench-release-scaling")],
+                                          [], {cid: live[cid]}))
         self.assertTrue(self.mod.overlaps(QUEUE, self.mod.queue_key(CF_RECIPE)))
         self.assertTrue(self.mod.overlaps(self.mod.queue_key(CF_RECIPE), QUEUE))
 
@@ -11083,57 +9952,25 @@ class TestCompletionAdmission(unittest.TestCase):
         scope = [p for p in row["owned_paths"] if p != key]
         legacy = dict(row, owned_paths=[*scope, QUEUE])
         self.assertIsNone(self.mod._lease_defect(legacy))
-        defects = [
-            {"queue_row": "bench-another"},
-            {"queue_pin": "a" * 12},
-            {"queue_pr": 0},
-            {"queue_review": -1},
-            {"queue_registration": ""},
-            {"instance": "x"},
-            {"programmes": ["other"]},
-            {"mechanisms": []},
-        ]
+        defects = [{"queue_row": "bench-another"}, {"queue_pin": "a" * 12},
+                   {"queue_pr": 0}, {"queue_review": -1}, {"queue_registration": ""},
+                   {"instance": "x"}, {"programmes": ["other"]}, {"mechanisms": []}]
         damaged = [dict(row, **change) for change in defects]
-        damaged += [
-            {k: v for k, v in row.items() if k != field}
-            for field in (
-                *self.mod.QUEUE_ROW_LEASE_KEYS,
-                "id",
-                "instance",
-                "session",
-                "holder",
-                "programmes",
-                "mechanisms",
-                "owned_paths",
-            )
-        ]
-        damaged += [
-            dict(row, owned_paths=paths)
-            for paths in (
-                scope,
-                [key],
-                [*scope, key, key],
-                [*scope, key, QUEUE],
-                [*scope, "/" + key],
-                [*scope, key.replace("/", "//")],
-                [*scope, key + "/child"],
-            )
-        ]
-        damaged.append(
-            {
-                k: v
-                for k, v in dict(row, owned_paths=[*scope, "/" + key]).items()
-                if k not in self.mod.QUEUE_ROW_LEASE_KEYS
-            }
-        )
+        damaged += [{k: v for k, v in row.items() if k != field}
+                    for field in (*self.mod.QUEUE_ROW_LEASE_KEYS, "id", "instance", "session",
+                                  "holder", "programmes", "mechanisms", "owned_paths")]
+        damaged += [dict(row, owned_paths=paths) for paths in (
+            scope, [key], [*scope, key, key], [*scope, key, QUEUE], [*scope, "/" + key],
+            [*scope, key.replace("/", "//")], [*scope, key + "/child"])]
+        damaged.append({k: v for k, v in dict(row, owned_paths=[*scope, "/" + key]).items()
+                        if k not in self.mod.QUEUE_ROW_LEASE_KEYS})
         for bad in damaged:
             bad["_malformed"] = self.mod._lease_defect(bad)
             self.assertTrue(bad["_malformed"])
             holds = {CF_INV: (sha, bad)}
             self.assertTrue(self.mod.conflicts("release-0-5-29", [QUEUE], [], holds))
-            self.assertTrue(
-                self.mod.conflicts(DC + "--other", [self.mod.queue_key("bench-other")], [], holds)
-            )
+            self.assertTrue(self.mod.conflicts(DC + "--other", [self.mod.queue_key("bench-other")],
+                                              [], holds))
 
     def test_renewal_cannot_repin(self):
         _, _, argv = self._grant_by_renewal()
@@ -11202,61 +10039,32 @@ class TestCompletionAdmission(unittest.TestCase):
         _git(seed, "push", "-q", "origin", "master")  # master registers bench-plan for CF_INV
         self._produce_and_release()
         peer = self.sb.clone("plan-peer")
-
         def pr_at(sha):
-            return dict(
-                self.pr, head={"sha": sha, "ref": "research/x", "repo": {"full_name": "o/r"}}
-            )
-
+            return dict(self.pr, head={"sha": sha, "ref": "research/x", "repo": {"full_name": "o/r"}})
         def reviews_at(sha):
             return [dict(self.reviews[0], commit_id=sha)]
-
         # The seed commit carries no plan: any reviewed PR head will not do.
         self.mod = _load_frontier_module(peer)
-        with (
-            self._evidence(pr=pr_at(self.pin), reviews=reviews_at(self.pin)),
-            self.assertRaises(SystemExit) as cm,
-        ):
-            self.mod.claim_investigation(
-                DC,
-                "cf-port",
-                "x",
-                8,
-                mechanisms=["compact-flat:p"],
-                question="q",
-                queue_row=("bench-plan", self.pin, 3207, 6320620950),
-            )
+        with self._evidence(pr=pr_at(self.pin), reviews=reviews_at(self.pin)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", self.pin, 3207,
+                                                                   6320620950))
         self.assertIn("bench/cooperative/bench-plan.json", str(cm.exception))
         # A head whose plan registers another investigation is refused too.
         other = self._plan_commit(f"{DC}--someone-else")
-        with (
-            self._evidence(pr=pr_at(other), reviews=reviews_at(other)),
-            self.assertRaises(SystemExit) as cm,
-        ):
-            self.mod.claim_investigation(
-                DC,
-                "cf-port",
-                "x",
-                8,
-                mechanisms=["compact-flat:p"],
-                question="q",
-                queue_row=("bench-plan", other, 3207, 6320620950),
-            )
+        with self._evidence(pr=pr_at(other), reviews=reviews_at(other)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", other, 3207,
+                                                                   6320620950))
         self.assertIn("someone-else", str(cm.exception))
         # The plan's own reviewed head is granted.
-        with (
-            self._evidence(pr=pr_at(good), reviews=reviews_at(good)),
-            contextlib.redirect_stdout(io.StringIO()),
-        ):
-            self.mod.claim_investigation(
-                DC,
-                "cf-port",
-                "x",
-                8,
-                mechanisms=["compact-flat:p"],
-                question="q",
-                queue_row=("bench-plan", good, 3207, 6320620950),
-            )
+        with self._evidence(pr=pr_at(good), reviews=reviews_at(good)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", good, 3207,
+                                                                   6320620950))
         self.assertEqual(self.mod.holds()[CF_INV][1]["queue_pin"], good)
 
     def test_a_recipe_queued_before_is_not_a_completion(self) -> None:
@@ -11277,15 +10085,8 @@ class TestCompletionAdmission(unittest.TestCase):
         self.assertEqual(self.mod.queue_history_recipes("origin/master"), {CF_RECIPE})
         self._refused(peer, "queued on master before")
         pressure = self.mod._workstation_pressure(
-            self.mod.load("claims"),
-            self.mod.holds(),
-            [],
-            [],
-            None,
-            [],
-            [],
-            {"state": "idle", "entries": []},
-        )
+            self.mod.load("claims"), self.mod.holds(), [], [], None, [], [],
+            {"state": "idle", "entries": []})
         self.assertEqual(pressure["completion"], [])
 
     def test_producer_self_review_is_ineligible(self) -> None:
@@ -11294,27 +10095,17 @@ class TestCompletionAdmission(unittest.TestCase):
         peer = self.sb.clone("independence")
         self.mod = _load_frontier_module(peer)
         producer = self.mod.holds()[CF_INV][1]["instance"]
-
         def body(text):
             return [dict(self.reviews[0], body=text)]
-
-        for text, words in (
-            ("Verdict: FIT TO QUEUE", "Reviewer instance"),
-            (f"Verdict: UNFIT\nReviewer instance: {REVIEWER}", "no fit"),
-            (f"Verdict: FIT\nVerdict: UnFiT\nReviewer instance: {REVIEWER}", "no fit"),
-            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer.upper()}", "producer"),
-            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer}", "producer"),
-        ):
+        for text, words in (("Verdict: FIT TO QUEUE", "Reviewer instance"),
+                            (f"Verdict: UNFIT\nReviewer instance: {REVIEWER}", "no fit"),
+                            (f"Verdict: FIT\nVerdict: UnFiT\nReviewer instance: {REVIEWER}", "no fit"),
+                            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer.upper()}", "producer"),
+                            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer}", "producer")):
             with self._evidence(reviews=body(text)), self.assertRaises(SystemExit) as cm:
-                self.mod.claim_investigation(
-                    DC,
-                    "cf-port",
-                    "x",
-                    8,
-                    mechanisms=["compact-flat:p"],
-                    question="q",
-                    queue_row=(CF_RECIPE, self.pin, 3207, 6320620950),
-                )
+                self.mod.claim_investigation(DC, "cf-port", "x", 8,
+                                             mechanisms=["compact-flat:p"], question="q",
+                                             queue_row=(CF_RECIPE, self.pin, 3207, 6320620950))
             self.assertIn(words, str(cm.exception))
         live = self._resume(peer)  # the attested independent review is granted
         self.assertEqual(live[CF_INV]["queue_review"], 6320620950)
@@ -11335,19 +10126,12 @@ class TestProblemFormation(unittest.TestCase):
         seed = self.sb.seed
         claims = seed / "frontier" / "claims"
         shutil.copy2(CONDITIONS_SRC, seed / "frontier" / "tools" / "research_conditions.py")
-        (claims / f"{SPC}.toml").write_text(
-            _programme_toml(
-                SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]
-            )
-        )
-        (claims / f"{EXPLORE}.toml").write_text(
-            _programme_toml(EXPLORE, ["research/explorations/"], []).replace(
-                'kind = "build"', 'kind = "explore"'
-            )
-        )
-        (claims / "dormant-programme.toml").write_text(
-            _programme_toml("dormant-programme", ["research/dormant/"], [], status="idea")
-        )
+        (claims / f"{SPC}.toml").write_text(_programme_toml(
+            SPC, ["research/permutation-product-probes/"], ["frontier/atlas/products/README.md"]))
+        (claims / f"{EXPLORE}.toml").write_text(_programme_toml(
+            EXPLORE, ["research/explorations/"], []).replace('kind = "build"', 'kind = "explore"'))
+        (claims / "dormant-programme.toml").write_text(_programme_toml(
+            "dormant-programme", ["research/dormant/"], [], status="idea"))
         (seed / "research" / "dormant" / "old-proof").mkdir(parents=True)
         (seed / "research" / "dormant" / "old-proof" / "proof.md").write_text("an exact identity\n")
         (seed / "frontier" / "atlas").mkdir(parents=True)
@@ -11361,18 +10145,8 @@ class TestProblemFormation(unittest.TestCase):
         self._td.cleanup()
 
     def _investigate(self, repo, slug, mechanism, *extra, programme=SPC):
-        args = [
-            "claim",
-            programme,
-            "--by",
-            repo.name,
-            "--investigation",
-            slug,
-            "--question",
-            f"Is {slug} economical to infer and to consume?",
-            "--mechanism",
-            mechanism,
-        ]
+        args = ["claim", programme, "--by", repo.name, "--investigation", slug,
+                "--question", f"Is {slug} economical to infer and to consume?", "--mechanism", mechanism]
         return self.sb.run_frontier(repo, *args, *extra)
 
     def _live(self, repo):
@@ -11385,36 +10159,23 @@ class TestProblemFormation(unittest.TestCase):
     def test_novel_questions_form_outside_every_category_and_coexist(self) -> None:
         """No task, parent or programme is needed: explorations are acquired concurrently."""
         a, b = self.sb.clone("wanderer"), self.sb.clone("nomad")
-        one = self._investigate(
-            a, "transport-intervals", "fm-boundary:interval-transport", programme=EXPLORE
-        )
+        one = self._investigate(a, "transport-intervals", "fm-boundary:interval-transport",
+                                programme=EXPLORE)
         self.assertEqual(one.returncode, 0, one.stdout + one.stderr)
-        two = self._investigate(
-            b, "cache-resident-words", "word-selection:cache-resident", programme=EXPLORE
-        )
+        two = self._investigate(b, "cache-resident-words", "word-selection:cache-resident",
+                                programme=EXPLORE)
         self.assertEqual(two.returncode, 0, two.stdout + two.stderr)
         live = self._live(a)
-        self.assertEqual(
-            set(live), {f"{EXPLORE}--transport-intervals", f"{EXPLORE}--cache-resident-words"}
-        )
-        self.assertEqual(
-            live[f"{EXPLORE}--transport-intervals"]["owned_paths"],
-            ["research/explorations/transport-intervals/"],
-        )
+        self.assertEqual(set(live), {f"{EXPLORE}--transport-intervals", f"{EXPLORE}--cache-resident-words"})
+        self.assertEqual(live[f"{EXPLORE}--transport-intervals"]["owned_paths"],
+                         ["research/explorations/transport-intervals/"])
         # The entry point itself is never held and stays open to further, different questions.
         bare = self.sb.run_frontier(a, "claim", EXPLORE, "--by", "wanderer")
         self.assertIn("non-exclusive entry point", bare.stderr)
         # Reformulation inside one investigation needs no new registration; history stays on the ref.
         session = _extract_session(one.stdout)
-        re_q = self.sb.run_frontier(
-            a,
-            "renew",
-            f"{EXPLORE}--transport-intervals",
-            "--session",
-            session,
-            "--question",
-            "Which words have certified affine transport?",
-        )
+        re_q = self.sb.run_frontier(a, "renew", f"{EXPLORE}--transport-intervals", "--session", session,
+                                    "--question", "Which words have certified affine transport?")
         self.assertEqual(re_q.returncode, 0, re_q.stdout + re_q.stderr)
         lease = self._live(a)[f"{EXPLORE}--transport-intervals"]
         self.assertEqual(lease["question"], "Which words have certified affine transport?")
@@ -11440,19 +10201,11 @@ class TestProblemFormation(unittest.TestCase):
         _git(a, "commit", "-m", "checkpoint")
         _git(a, "push", "-q", "origin", "work/spc-transport")
         tip = _git(a, "rev-parse", "HEAD").strip()
-        draws = [
-            "--draws-on",
-            f"{SPC}--spc-transport",
-            "--draws-on",
-            "dormant-programme",
-            "--draws-on",
-            "research/dormant/old-proof/proof.md",
-            "--draws-on",
-            f"{tip}:research/permutation-product-probes/spc-transport/oracle.py",
-        ]
-        comp = self._investigate(
-            b, "memory-layout", "layout:transported-words", *draws, programme=EXPLORE
-        )
+        draws = ["--draws-on", f"{SPC}--spc-transport", "--draws-on", "dormant-programme",
+                 "--draws-on", "research/dormant/old-proof/proof.md",
+                 "--draws-on", f"{tip}:research/permutation-product-probes/spc-transport/oracle.py"]
+        comp = self._investigate(b, "memory-layout", "layout:transported-words", *draws,
+                                 programme=EXPLORE)
         self.assertEqual(comp.returncode, 0, comp.stdout + comp.stderr)
         lease = self._live(b)[f"{EXPLORE}--memory-layout"]
         # Composition owns only its own directory: no source paths, no dormant programme roots.
@@ -11464,51 +10217,31 @@ class TestProblemFormation(unittest.TestCase):
         _git(c, "checkout", "-q", "-b", "work/unpushed")
         nocp = self._investigate(c, "unpushed", "unpushed:m")
         self.assertEqual(nocp.returncode, 0, nocp.stdout + nocp.stderr)
-        late = self._investigate(
-            b, "late-reader", "late:m", "--draws-on", f"{SPC}--unpushed", programme=EXPLORE
-        )
+        late = self._investigate(b, "late-reader", "late:m", "--draws-on", f"{SPC}--unpushed",
+                                 programme=EXPLORE)
         self.assertEqual(late.returncode, 0, late.stdout + late.stderr)
         self.assertIn(f"{SPC}--unpushed", self._live(b)[f"{EXPLORE}--late-reader"]["draws_on"])
-        self.assertTrue(
-            any(d.startswith("research/dormant/old-proof/proof.md@") for d in lease["draws_on"])
-        )
+        self.assertTrue(any(d.startswith("research/dormant/old-proof/proof.md@") for d in lease["draws_on"]))
         # Another participant may draw on the same material at once; nothing is reserved by it.
-        again = self._investigate(
-            c,
-            "fused-consumer",
-            "consumer:fused-transport",
-            "--draws-on",
-            f"{SPC}--spc-transport",
-            "--draws-on",
-            "dormant-programme",
-        )
+        again = self._investigate(c, "fused-consumer", "consumer:fused-transport",
+                                  "--draws-on", f"{SPC}--spc-transport", "--draws-on", "dormant-programme")
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
         # Writing into another programme's surface still needs admission; renaming does not evade it.
-        across = self._investigate(
-            c, "dormant-write", "dormant:write", "--across", "dormant-programme"
-        )
+        across = self._investigate(c, "dormant-write", "dormant:write", "--across", "dormant-programme")
         self.assertNotEqual(across.returncode, 0)
         self.assertIn("not open", across.stderr)
         unknown = self._investigate(c, "fiction", "fiction:m", "--draws-on", "no/such/file.md")
         self.assertNotEqual(unknown.returncode, 0)
         self.assertIn("names nothing on origin", unknown.stderr)
-        same = self._investigate(
-            c,
-            "copycat",
-            "spc:transport-certificate",
-            "--draws-on",
-            f"{SPC}--spc-transport",
-            programme=EXPLORE,
-        )
+        same = self._investigate(c, "copycat", "spc:transport-certificate",
+                                 "--draws-on", f"{SPC}--spc-transport", programme=EXPLORE)
         self.assertNotEqual(same.returncode, 0)
         self.assertIn("refused", same.stderr)
         bad_cp = self._investigate(c, "cp", "cp:m", "--checkpoint", "master")
         self.assertNotEqual(bad_cp.returncode, 0)
         self.assertIn("checkpoint", bad_cp.stderr)
 
-    def test_discrepancies_and_provisional_findings_are_visible_without_generating_work(
-        self,
-    ) -> None:
+    def test_discrepancies_and_provisional_findings_are_visible_without_generating_work(self) -> None:
         a, reader = self.sb.clone("finder"), self.sb.clone("reader")
         quiet_brief = self.sb.run_frontier(reader, "brief")
         self.assertEqual(quiet_brief.returncode, 0, quiet_brief.stderr)
@@ -11522,8 +10255,7 @@ class TestProblemFormation(unittest.TestCase):
             "kind\tstatement\tevidence\tassumptions\n"
             "observation\tT_w(b)-T_w(a)=b-a certifies a whole interval translation\tcheck.py\tbinary L, n<=8\n"
             "conjecture\ttransport complexity predicts constructor cost\t\t\n"
-            "observation\tunevidenced hunch about cache residency\t\t\n"
-        )
+            "observation\tunevidenced hunch about cache residency\t\t\n")
         _git(a, "add", "research")
         _git(a, "commit", "-m", "checkpoint")
         _git(a, "push", "-q", "origin", "work/transport")
@@ -11548,73 +10280,43 @@ class TestProblemFormation(unittest.TestCase):
         self.assertIn("work/transport@", section)
         full = self.sb.run_frontier(reader, "conditions", "--all")
         self.assertEqual(full.returncode, 0, full.stderr)
-        self.assertIn(
-            "[in circulation; provisional (investigation live)] observation from "
-            f"{EXPLORE}--transport: T_w(b)-T_w(a)=b-a certifies a whole interval "
-            "translation; assumes binary L, n<=8",
-            full.stdout,
-        )
+        self.assertIn("[in circulation; provisional (investigation live)] observation from "
+                      f"{EXPLORE}--transport: T_w(b)-T_w(a)=b-a certifies a whole interval "
+                      "translation; assumes binary L, n<=8", full.stdout)
         self.assertIn("[in circulation; conjecture] conjecture from", full.stdout)
-        self.assertIn(
-            "[construction against consumption; observed (historical cell, not current pricing)] "
-            "flat-c32: prebuilt consumer 94.5 -> 21.1 ms saves 73.4 ms",
-            full.stdout,
-        )
+        self.assertIn("[construction against consumption; observed (historical cell, not current pricing)] "
+                      "flat-c32: prebuilt consumer 94.5 -> 21.1 ms saves 73.4 ms", full.stdout)
         self.assertIn("(27x the saving)", full.stdout)
         self.assertIn("conjecture (unevidenced)] observation from", full.stdout)
-        self.assertIn(
-            "[evidenced opening; observed opening (untried)] flat-c32 / inline-dfs", full.stdout
-        )
-        self.assertIn(
-            "[since then 1 exact operation(s) recorded, newest band-composition", full.stdout
-        )
+        self.assertIn("[evidenced opening; observed opening (untried)] flat-c32 / inline-dfs", full.stdout)
+        self.assertIn("[since then 1 exact operation(s) recorded, newest band-composition", full.stdout)
         # Visibility generated nothing: no ref moved, no claim card, no change to what is takeable.
         self.assertEqual(self._refs(), refs_before)
-        changed = [
-            ln
-            for ln in _git(reader, "status", "--porcelain").splitlines()
-            if "__pycache__" not in ln
-        ]
+        changed = [ln for ln in _git(reader, "status", "--porcelain").splitlines()
+                   if "__pycache__" not in ln]
         self.assertEqual(changed, [])
         take_after = r.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
         self.assertEqual(take_before, take_after)
         # Occupancy is shown so equivalent work is not attracted twice.
         _git(reader, "checkout", "-q", "-b", "work/reader")
-        occ = self.sb.run_frontier(
-            reader,
-            "claim",
-            EXPLORE,
-            "--by",
-            "reader",
-            "--investigation",
-            "flat-gap",
-            "--mechanism",
-            "flat:online-build",
-            "--question",
-            "Can flat-c32 be built online within its consumer saving?",
-            "--draws-on",
-            "frontier/atlas/catalog.json",
-        )
+        occ = self.sb.run_frontier(reader, "claim", EXPLORE, "--by", "reader", "--investigation",
+                                   "flat-gap", "--mechanism", "flat:online-build", "--question",
+                                   "Can flat-c32 be built online within its consumer saving?",
+                                   "--draws-on", "frontier/atlas/catalog.json")
         self.assertEqual(occ.returncode, 0, occ.stdout + occ.stderr)
         again = self.sb.run_frontier(reader, "conditions", "--all")
         self.assertIn("already drawn on by live", again.stdout)
 
     def test_rotation_is_bounded_and_varies_by_participant_without_assignment(self) -> None:
         mod = _load_conditions_module()
-        enc = [
-            mod._encounter(mod.OPENING, f"lever:{i}", f"lever {i}", "observed", "", "")
-            for i in range(12)
-        ]
-        picks = {
-            tuple(e["key"] for e in mod.select(enc, seed, 2)) for seed in ("a", "b", "c", "d", "e")
-        }
+        enc = [mod._encounter(mod.OPENING, f"lever:{i}", f"lever {i}", "observed", "", "")
+               for i in range(12)]
+        picks = {tuple(e["key"] for e in mod.select(enc, seed, 2)) for seed in ("a", "b", "c", "d", "e")}
         self.assertTrue(all(len(p) == 2 for p in picks))
         self.assertGreater(len(picks), 1)
         self.assertEqual(mod.select(enc, "a", 2), mod.select(enc, "a", 2))
-        obs = [
-            mod._encounter(mod.OBSTRUCTION, f"dead:{i}", f"stop {i}", "observed", "", "")
-            for i in range(12)
-        ]
+        obs = [mod._encounter(mod.OBSTRUCTION, f"dead:{i}", f"stop {i}", "observed", "", "")
+               for i in range(12)]
         self.assertEqual(len(mod.select(obs, "a", 2)), 3)  # negative knowledge keeps one more place
 
     def test_missing_measurements_are_unknown_and_findings_are_typed(self) -> None:
@@ -11625,15 +10327,11 @@ class TestProblemFormation(unittest.TestCase):
         self.assertEqual(enc["standing"], "unknown")
         self.assertIn("offline_build_ms unmeasured", enc["text"])
         self.assertNotIn("0x the saving", enc["text"])
-        rows, errs = mod.parse_findings(
-            "kind\tstatement\tevidence\tassumptions\n"
-            "idea\tnot a kind\t\t\nunknown\twhy is v3 slower?\t\t\n"
-        )
+        rows, errs = mod.parse_findings("kind\tstatement\tevidence\tassumptions\n"
+                                        "idea\tnot a kind\t\t\nunknown\twhy is v3 slower?\t\t\n")
         self.assertEqual([r["kind"] for r in rows], ["unknown"])
         self.assertEqual(len(errs), 1)
-        (u,) = mod.circulating(
-            [("explore--x", "master:research/explorations/x/findings.tsv", False, rows)]
-        )
+        (u,) = mod.circulating([("explore--x", "master:research/explorations/x/findings.tsv", False, rows)])
         self.assertEqual(u["standing"], "unknown (open question)")
 
     def test_material_safeguards_still_bind_formation(self) -> None:
@@ -11654,28 +10352,20 @@ class TestProblemFormation(unittest.TestCase):
         TestResearchInvestigations._set_cap(seed, 0)
         _git(seed, "commit", "-am", "drain")
         _git(seed, "push", "origin", "master")
-        drained = self._investigate(
-            a, "late", "late:m", "--draws-on", "dormant-programme", programme=EXPLORE
-        )
+        drained = self._investigate(a, "late", "late:m", "--draws-on", "dormant-programme",
+                                    programme=EXPLORE)
         self.assertIn("DRAIN", drained.stderr)
         self.assertEqual(self._live(a), {})
         # A damaged draws_on fails closed rather than crashing or freeing its scope.
         mod = _load_frontier_module(a)
-        self.assertIn(
-            "draws_on",
-            mod._lease_defect(
-                {"expires": "2099-01-01T00:00:00+00:00", "draws_on": "dormant-programme"}
-            ),
-        )
-        self.assertIn(
-            "checkpoint",
-            mod._lease_defect({"expires": "2099-01-01T00:00:00+00:00", "checkpoint": 3}),
-        )
+        self.assertIn("draws_on", mod._lease_defect({"expires": "2099-01-01T00:00:00+00:00",
+                                                     "draws_on": "dormant-programme"}))
+        self.assertIn("checkpoint", mod._lease_defect({"expires": "2099-01-01T00:00:00+00:00",
+                                                       "checkpoint": 3}))
 
 
 def _load_conditions_module():
     import importlib.util
-
     spec = importlib.util.spec_from_file_location("research_conditions_under_test", CONDITIONS_SRC)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -11688,8 +10378,8 @@ class TestQueueReconciliation(unittest.TestCase):
             import queue_rows
         self.rows = queue_rows
         self.base = b"# release ahead\nbench-release-preflight master args=a,b expect=1h\n"
-        self.row = (CF_INV, CF_RECIPE, "research/cf", "20m", "a" * 40, 3207, 6320620950)
-        self.other = (DC + "--second", "bench-second", "research/other", "7m", "b" * 40, 1, 2)
+        self.row = (CF_INV, CF_RECIPE, "research/cf", "20m", "a"*40, 3207, 6320620950)
+        self.other = (DC + "--second", "bench-second", "research/other", "7m", "b"*40, 1, 2)
 
     def test_parallel_reconciliation(self):
         render = self.rows.render
@@ -11703,9 +10393,7 @@ class TestQueueReconciliation(unittest.TestCase):
                 render(a, [duplicate])
             with self.assertRaises(SystemExit):
                 render(self.base, [self.row, duplicate])
-        for index, value in enumerate(
-            ["bad", "../", "b\nbench-injected", "1m args=x", "a" * 12, 0, -1]
-        ):
+        for index, value in enumerate(["bad", "../", "b\nbench-injected", "1m args=x", "a"*12, 0, -1]):
             bad = list(self.row)
             bad[index] = value
             with self.assertRaises(SystemExit):
@@ -11714,30 +10402,18 @@ class TestQueueReconciliation(unittest.TestCase):
     def test_landed_exact_row_and_release_priority(self):
         landed = self.rows.render(self.base, [self.row])
         self.rows.verify_landed(landed, self.row)
-        for damage in (
-            self.base,
-            landed + landed,
-            landed.replace(b"20m", b"21m"),
-            landed + self.base,
-            landed + b"    bench-recalibrate-0530 branch\n",
-        ):
+        for damage in (self.base, landed + landed, landed.replace(b"20m", b"21m"),
+                       landed + self.base, landed + b"    bench-recalibrate-0530 branch\n"):
             with self.assertRaises(SystemExit):
                 self.rows.verify_landed(damage, self.row)
 
     def test_ref_fences(self):
         cid, recipe, branch, _, pin, _, _ = self.row
-        refs = {
-            self.rows.f.ADMISSION_REF: "a",
-            "refs/heads/master": "m",
-            "refs/heads/evidence": "e",
-            "refs/heads/" + branch: pin,
-            "refs/heads/hold/" + cid: "h",
-            "refs/tags/ready/" + recipe: pin,
-        }
-
+        refs = {self.rows.f.ADMISSION_REF: "a", "refs/heads/master": "m", "refs/heads/evidence": "e",
+                "refs/heads/" + branch: pin,
+                "refs/heads/hold/" + cid: "h", "refs/tags/ready/" + recipe: pin}
         def verify(snapshot, confirm=True):
             self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm, "a")
-
         verify(refs)
         for ref in refs:
             with self.assertRaises(SystemExit):
@@ -11755,19 +10431,11 @@ class TestQueueReconciliation(unittest.TestCase):
     def test_landed_row_signalled_by_the_reconciler_is_confirmed_not_refused(self):
         cid, recipe, branch, _, pin, _, _ = self.row
         receipt = f"refs/tags/run-receipt/{recipe}/{pin}"
-        refs = {
-            self.rows.f.ADMISSION_REF: "a",
-            "refs/heads/master": "m",
-            "refs/heads/evidence": "e",
-            "refs/heads/" + branch: pin,
-            "refs/heads/hold/" + cid: "h",
-            "refs/tags/ready/" + recipe: pin,
-            receipt: "t",
-        }
-
+        refs = {self.rows.f.ADMISSION_REF: "a", "refs/heads/master": "m", "refs/heads/evidence": "e",
+                "refs/heads/" + branch: pin, "refs/heads/hold/" + cid: "h",
+                "refs/tags/ready/" + recipe: pin, receipt: "t"}
         def verify(snapshot, confirm, landed=True):
             self.rows.check_refs(snapshot, "m", "e", {cid: ("h", self.row)}, confirm, "a", landed)
-
         for confirm in (False, True):  # --before-signal and --confirm after the reconciler
             verify(refs, confirm)
         with self.assertRaises(SystemExit):  # a write mode still refuses a signalled recipe
@@ -11779,10 +10447,8 @@ class TestQueueReconciliation(unittest.TestCase):
 
     def test_written_row_is_a_run_request_the_reconciler_reads(self):
         import importlib.util
-
         spec = importlib.util.spec_from_file_location(
-            "run_requests_contract", REPO_ROOT / "bench" / "run_requests.py"
-        )
+            "run_requests_contract", REPO_ROOT / "bench" / "run_requests.py")
         rr = importlib.util.module_from_spec(spec)
         with mock.patch.dict(sys.modules, {"run_requests_contract": rr}):
             spec.loader.exec_module(rr)
@@ -11791,23 +10457,20 @@ class TestQueueReconciliation(unittest.TestCase):
         self.assertEqual(len(rows), 1)
         cid, recipe, branch, _, pin, pr, review = self.row
         got = rows[0]
-        self.assertEqual(
-            (got.recipe, got.branch, got.pin, got.claim, got.pr, got.review, got.missing),
-            (recipe, branch, pin, cid, pr, review, ""),
-        )
+        self.assertEqual((got.recipe, got.branch, got.pin, got.claim, got.pr, got.review, got.missing),
+                         (recipe, branch, pin, cid, pr, review, ""))
         # a row landed before the columns still verifies and still reads as a request
         legacy = self.base + self.rows.legacy_row(self.row) + b"\n"
         self.rows.verify_landed(legacy, self.row)
         self.assertEqual(rr.queue_rows_of(legacy.decode())[0].claim, cid)
 
+
     def test_budget_rejects_exhaustion_wrong_owner_or_unknown_spend(self):
         q = self.rows
         plan = {"investigation": CF_INV, "budget_seconds": 600, "investigation_budget_seconds": 900}
-        with (
-            mock.patch.object(q.lifecycle, "validate_registration", return_value=[]),
-            mock.patch.object(q.lifecycle, "investigation_ceiling", return_value=900) as ceiling,
-            mock.patch.object(q.lifecycle, "investigation_spend", return_value=300) as spend,
-        ):
+        with mock.patch.object(q.lifecycle, "validate_registration", return_value=[]), \
+                mock.patch.object(q.lifecycle, "investigation_ceiling", return_value=900) as ceiling, \
+                mock.patch.object(q.lifecycle, "investigation_spend", return_value=300) as spend:
             q.budget(plan, CF_INV, {})
             with self.assertRaises(SystemExit):
                 q.budget(plan, self.other[0], {})
@@ -11823,69 +10486,35 @@ class TestQueueReconciliation(unittest.TestCase):
     def test_green_requires_exact_complete_status_and_proof_of_no_runner(self):
         sha = self.row[4]
         names = ["check-commit", "no-ai-attribution", "pre-commit (all files)", "macos (x86_64)"]
-        runs = [
-            {
-                "head_sha": sha,
-                "id": n,
-                "name": name,
-                "status": "completed",
-                "app": {"id": 1, "slug": "github-actions"},
-                "conclusion": "success",
-            }
-            for n, name in enumerate(names, start=2)
-        ]
+        runs = [{"head_sha": sha, "id": n, "name": name, "status": "completed",
+                 "app": {"id": 1, "slug": "github-actions"}, "conclusion": "success"}
+                for n, name in enumerate(names, start=2)]
         runs[-1]["conclusion"] = "cancelled"
         runs.append(dict(runs[0], id=1, conclusion="cancelled"))
-        status = {
-            "sha": sha,
-            "total_count": 1,
-            "state": "success",
-            "statuses": [{"context": "other", "state": "success"}],
-        }
+        status = {"sha": sha, "total_count": 1, "state": "success",
+                  "statuses": [{"context": "other", "state": "success"}]}
         for run in runs:
             run["check_suite"] = {"id": 7 if run["id"] == 5 else 8}
         job = dict(runs[-2], runner_id=0, steps=[])
-        failed = {
-            "id": 7,
-            "head_sha": sha,
-            "app": {"slug": "github-actions"},
-            "latest_check_runs_count": 1,
-            "status": "completed",
-            "conclusion": "failure",
-        }
+        failed = {"id": 7, "head_sha": sha, "app": {"slug": "github-actions"},
+                  "latest_check_runs_count": 1, "status": "completed", "conclusion": "failure"}
         good = dict(failed, id=8, latest_check_runs_count=4, conclusion="success")
-
         def check(records=runs, details=job, legacy=status, suites=(failed, good)):
-            with mock.patch.object(
-                self.rows,
-                "get",
-                side_effect=[
-                    {"check_runs": records, "total_count": len(records)},
-                    legacy,
-                    {"check_suites": list(suites), "total_count": len(suites)},
-                    details,
-                ],
-            ):
+            with mock.patch.object(self.rows, "get", side_effect=[
+                    {"check_runs": records, "total_count": len(records)}, legacy,
+                    {"check_suites": list(suites), "total_count": len(suites)}, details]):
                 self.rows.green("o/r", sha)
-
         check()
-        for change in (
-            {"status": "queued"},
-            {"head_sha": "c" * 40},
-            {"conclusion": "failure"},
-            {"latest_check_runs_count": 5},
-            {"id": 7},
-        ):
+        for change in ({"status": "queued"}, {"head_sha": "c"*40}, {"conclusion": "failure"},
+                       {"latest_check_runs_count": 5}, {"id": 7}):
             with self.assertRaises(SystemExit):
                 check(suites=(failed, dict(good, **change)))
         with self.assertRaises(SystemExit):
             check(suites=(good,))
         with self.assertRaises(SystemExit):
-            check(
-                records=runs + [dict(runs[0], id=99, conclusion="skipped")],
-                suites=(failed, dict(good, latest_check_runs_count=5)),
-            )
-        for change in ({"steps": [{}]}, {"runner_id": 1}, {"head_sha": "c" * 40}, {"id": 0}):
+            check(records=runs + [dict(runs[0], id=99, conclusion="skipped")],
+                  suites=(failed, dict(good, latest_check_runs_count=5)))
+        for change in ({"steps": [{}]}, {"runner_id": 1}, {"head_sha": "c"*40}, {"id": 0}):
             with self.assertRaises(SystemExit):
                 check(details=dict(job, **change))
         for change in ({"id": 22}, {"conclusion": "failure"}, {"app": {"id": 8}}):

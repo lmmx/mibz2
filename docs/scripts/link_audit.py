@@ -26,46 +26,9 @@ from pathlib import Path
 
 BLOG = Path(__file__).resolve().parents[1] / "site" / "blog"
 STOP = {
-    "the",
-    "a",
-    "an",
-    "and",
-    "or",
-    "of",
-    "in",
-    "on",
-    "to",
-    "for",
-    "with",
-    "by",
-    "is",
-    "are",
-    "it",
-    "what",
-    "how",
-    "why",
-    "where",
-    "when",
-    "this",
-    "that",
-    "from",
-    "at",
-    "as",
-    "be",
-    "not",
-    "its",
-    "our",
-    "we",
-    "one",
-    "two",
-    "three",
-    "new",
-    "first",
-    "next",
-    "more",
-    "less",
-    "faster",
-    "slower",
+    "the", "a", "an", "and", "or", "of", "in", "on", "to", "for", "with", "by", "is", "are", "it",
+    "what", "how", "why", "where", "when", "this", "that", "from", "at", "as", "be", "not", "its",
+    "our", "we", "one", "two", "three", "new", "first", "next", "more", "less", "faster", "slower",
 }
 
 
@@ -122,10 +85,8 @@ def index_other_posts(skip, here):
             continue
         t = p.read_text()
         title = re.search(r'^title: "(.*)"$', t, re.M)
-        names = {
-            re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(1)).strip(" .,:;")
-            for m in re.finditer(r"\*\*([^*\n]{2,60}?)\*\*", t)
-        }
+        names = {re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", m.group(1)).strip(" .,:;")
+                 for m in re.finditer(r"\*\*([^*\n]{2,60}?)\*\*", t)}
         if title:
             names.add(title.group(1).split(":")[0])
         for n in names:
@@ -160,14 +121,7 @@ def main(path):
     for t in sorted(terms_defined(text)):
         if len(t) < 3 or len(t.split()) > 5:
             continue
-        defn = next(
-            (
-                n
-                for n, l in joined
-                if f"**{t}" in l or re.match(rf"#+ (\d+\.\s*)?{re.escape(t)}", l)
-            ),
-            None,
-        )
+        defn = next((n for n, l in joined if f"**{t}" in l or re.match(rf"#+ (\d+\.\s*)?{re.escape(t)}", l)), None)
         use, _ = first_use(t)
         if defn and use and use < defn:
             hits += 1
@@ -196,26 +150,21 @@ def main(path):
     print("\n## 3. Outside work named but not linked in its paragraph\n")
     hits = outside_unlinked(joined)
     for n, found, head in hits:
-        print(f'- line {n}: {", ".join(found)}: "{head}…"')
+        print(f"- line {n}: {', '.join(found)}: \"{head}…\"")
     if not hits:
         print("- none")
 
 
 OUTSIDE = [
     # a kind of outside work, named
-    re.compile(
-        r"\b(?:project|paper|preprint|essay|repository|notebook|treatise|dialogue|challenge)\b",
-        re.I,
-    ),
+    re.compile(r"\b(?:project|paper|preprint|essay|repository|notebook|treatise|dialogue|challenge)\b", re.I),
     # an italic title, *Like This*
     re.compile(r"(?<![*\w])\*[A-Z][^*\n]{2,60}\*(?!\*)"),
     # an author in parentheses, (Bach, Black ...)
     re.compile(r"\((?:[A-Z][a-zà-ÿ’'-]+(?:,| and)\s?){2,}"),
     # names that stand for their work
-    re.compile(
-        r"\b(?:Hilbert|Archimedes|Euclid|Plato|Pythagoras|Aristotle|Gödel|Turing|Poincaré|"
-        r"Brouwer|Thurston|Theaetetus|Theodorus|Riemann|Mario)\b"
-    ),
+    re.compile(r"\b(?:Hilbert|Archimedes|Euclid|Plato|Pythagoras|Aristotle|Gödel|Turing|Poincaré|"
+               r"Brouwer|Thurston|Theaetetus|Theodorus|Riemann|Mario)\b"),
 ]
 
 

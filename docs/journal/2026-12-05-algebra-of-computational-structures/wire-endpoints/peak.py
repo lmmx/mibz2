@@ -81,26 +81,24 @@ def main():
         for order in totals:
             expected = endpoints[block, order]
             counts, last_is_anchor = profile(m, sources, destinations, is_anchor, order)
-            if int(expected["m"]) != m or any(int(expected[k]) != x for k, x in counts.items()):
+            if int(expected["m"]) != m or any(
+                int(expected[k]) != x for k, x in counts.items()
+            ):
                 raise ValueError(f"interval census differs on {block} {order}")
             paths = int(counts["peak_paths"])
             peak_chunks = int(chunks[block, order]["peak_live_chunks"])
             if paths > peak_chunks:
                 raise ValueError("more nonempty paths than allocated nonempty chunks")
             totals[order].append((m, paths, peak_chunks, last_is_anchor))
-    print(
-        "order\tblocks\tpeak\tmin_over_m\tmedian_over_m\tmax_over_m\t"
-        "within_m_over_32\tfinal_source_is_anchor"
-    )
+    print("order\tblocks\tpeak\tmin_over_m\tmedian_over_m\tmax_over_m\t"
+          "within_m_over_32\tfinal_source_is_anchor")
     for order, rows in totals.items():
         for name, column in (("paths", 1), ("chunks", 2)):
             ratios = [r[column] / r[0] for r in rows]
             within = sum(32 * r[column] <= r[0] for r in rows)
-            print(
-                f"{order}\t{len(rows)}\t{name}\t{min(ratios):.9f}\t"
-                f"{median(ratios):.9f}\t{max(ratios):.9f}\t{within}\t"
-                f"{sum(r[3] for r in rows)}"
-            )
+            print(f"{order}\t{len(rows)}\t{name}\t{min(ratios):.9f}\t"
+                  f"{median(ratios):.9f}\t{max(ratios):.9f}\t{within}\t"
+                  f"{sum(r[3] for r in rows)}")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,4 @@
 """Regenerate all aggregate counts and phase ratios quoted in the journal."""
-
 import csv
 import statistics as st
 import sys
@@ -46,15 +45,9 @@ def report(d):
         if name == "wikidata":
             stats("first remaining sites", select, lambda v: v[0]["left_vertices"])
             stats("first remaining rows / n", select, lambda v: v[0]["left_rows"] / v[0][size])
-            stats(
-                "local splice rules / n", select, lambda v: sum(r["joins"] for r in v) / v[0][size]
-            )
+            stats("local splice rules / n", select, lambda v: sum(r["joins"] for r in v) / v[0][size])
         else:
-            stats(
-                "two-list band visits / n",
-                select,
-                lambda v: sum(r["bands"] for r in v) / v[0][size],
-            )
+            stats("two-list band visits / n", select, lambda v: sum(r["bands"] for r in v) / v[0][size])
     for name, timing in [("frozen-time", "total_seconds"), ("stream-time", "seconds")]:
         by_lap = defaultdict(dict)
         with (d / (name + ".csv")).open() as f:

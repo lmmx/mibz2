@@ -168,12 +168,7 @@ class Relabel(unittest.TestCase):
         self.runs = Path(t.name) / "runs.jsonl"
 
     def write(self, rows):
-        self.runs.write_text(
-            "".join(
-                r if isinstance(r, str) else json.dumps(r, separators=(",", ":")) + "\n"
-                for r in rows
-            )
-        )
+        self.runs.write_text("".join(r if isinstance(r, str) else json.dumps(r, separators=(",", ":")) + "\n" for r in rows))
 
     def test_only_the_named_arm_is_renamed_and_nothing_else_changes(self):
         keep = '{"arm":"mibz2-whole@/o/ab","wall":1e-05,"threads":4}\n'

@@ -20,7 +20,7 @@ def native(text):
     assert bz2.decompress(compressed) == bytes(text)
     flags_and_primary = int.from_bytes(compressed[14:18], "big")
     assert flags_and_primary >> 31 == 0  # present-day nonrandomised block
-    stored_primary = (flags_and_primary >> 7) & 0xFFFFFF
+    stored_primary = (flags_and_primary >> 7) & 0xffffff
     rotations = sorted((text[i:] + text[:i], i) for i in range(n))
     last = bytes(text[(i - 1) % n] for _, i in rotations)
     primary = next(r for r, (_, i) in enumerate(rotations) if i == 0)
@@ -68,18 +68,8 @@ def view(text, order, edge):
     previous_v = visits[pos - 1]
     # Both observations include the complete previous and current forward
     # words, the committed first successor word, origins, and both weights.
-    observation = (
-        pos,
-        pred[previous_v],
-        packed[pred[previous_v]],
-        u,
-        v,
-        packed[u],
-        packed[v],
-        head,
-        weight,
-        len(path) - 1,
-    )
+    observation = (pos, pred[previous_v], packed[pred[previous_v]], u, v,
+                   packed[u], packed[v], head, weight, len(path) - 1)
     return observation, path, last.hex()
 
 
@@ -112,22 +102,14 @@ def roots(text):
 
 
 def main():
-    check_local(
-        "queued",
-        (9, 3),
-        [
-            [0, 1, 2, 4, 6, 7, 8, 9, 3, 5, a, 10, 12, b, *range(14, 32)]
-            for a, b in [(11, 13), (13, 11)]
-        ],
-    )
-    check_local(
-        "row",
-        (15, 9),
-        [
-            [0, 1, 2, 4, 6, 8, 10, 12, 14, 15, 9, 3, a, 11, 13, b, *range(16, 32)]
-            for a, b in [(5, 7), (7, 5)]
-        ],
-    )
+    check_local("queued", (9, 3), [
+        [0, 1, 2, 4, 6, 7, 8, 9, 3, 5, a, 10, 12, b, *range(14, 32)]
+        for a, b in [(11, 13), (13, 11)]
+    ])
+    check_local("row", (15, 9), [
+        [0, 1, 2, 4, 6, 8, 10, 12, 14, 15, 9, 3, a, 11, 13, b, *range(16, 32)]
+        for a, b in [(5, 7), (7, 5)]
+    ])
     a, b = [roots([0, i, j, 2, *range(4, 32)]) for i, j in [(1, 3), (3, 1)]]
     assert a[0] == b[0] and a[2] == b[2]
     assert [sorted(x) for x in a[1]] == [sorted(x) for x in b[1]]

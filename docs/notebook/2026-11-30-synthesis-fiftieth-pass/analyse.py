@@ -7,7 +7,6 @@ Prints the geometric-mean candidate/base wall ratio per (corpus, threads) with a
 half-width on the log scale, the base median wall, the ratio with the single worst round
 dropped, and the familywise false-fail probability of the frozen per-cell rule.
 """
-
 import collections
 import json
 import math
@@ -28,7 +27,5 @@ for c, t in cells:
     drop = math.exp(st.mean(sorted(lr)[:-1]))
     print(f"{c:8} {t:2}  {math.exp(st.mean(lr)):.3f}  {half:.3f}  {base:7.1f}  {drop:.3f}")
 primary = sum(1 for c, _ in cells if c in ("wikidata", "text"))
-print(
-    f"primary cells judged: {primary}; P(>=1 false FAIL | exact null, independent cells, "
-    f"one-sided 2.5% each) = {1 - 0.975**primary:.2f}"
-)
+print(f"primary cells judged: {primary}; P(>=1 false FAIL | exact null, independent cells, "
+      f"one-sided 2.5% each) = {1 - 0.975 ** primary:.2f}")

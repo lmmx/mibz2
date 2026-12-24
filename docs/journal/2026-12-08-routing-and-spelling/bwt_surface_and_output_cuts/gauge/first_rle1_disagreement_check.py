@@ -99,7 +99,7 @@ def check(word):
     traces = [direct(word, s) for s in range(5)]
     classes = canonical(traces)
     assert partition_from_runs(word) == classes
-    if not any(word[i : i + 4] == (1, 1, 1, 1) for i in range(len(word) - 3)):
+    if not any(word[i:i + 4] == (1, 1, 1, 1) for i in range(len(word) - 3)):
         assert classes == canonical([trace[:4] for trace in traces])
     skips = next_nonone(word)
     for s, t in combinations(range(5), 2):
@@ -117,9 +117,7 @@ def main():
             total += 1
     rng = Random(528)
     for _ in range(1000):
-        word = tuple(
-            x for _ in range(8) for x in [rng.choice((0, 1, 2, 9, 255))] * rng.randrange(1, 130)
-        )
+        word = tuple(x for _ in range(8) for x in [rng.choice((0, 1, 2, 9, 255))] * rng.randrange(1, 130))
         seen.add(check(word))
         total += 1
     assert len(seen) == 9

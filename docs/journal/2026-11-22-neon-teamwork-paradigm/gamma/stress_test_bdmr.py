@@ -4,7 +4,6 @@ Adversarial stress test of Investigator Beta's BDMR (/tmp/teamwork-b/deep_analys
 using Phi_BWT(pi, b, K), Phi_BWT_bin(pi, K), and classic BWT-sensitive valid BWT families.
 Measures exact max_r/r_0, sum_r/r_0, max_sigma, rounds, and byte-exact recovery.
 """
-
 import math
 import random
 import sys
@@ -110,8 +109,8 @@ def run_case(name, L, p, expected_T=None):
     q_ind = metrics["total_indep_reads"]
     print(
         f"{name:<32} n={n:6d} r0={r0:5d} rds={rounds:2d} "
-        f"max_r={max_r:5d} ({max_r / r0:5.2f}x) "
-        f"sum_r/r0={sum_r / r0:5.2f}x max_sig={max_sig:5d} ({max_sig / r0:4.2f}x) Q={q_ind:6d}"
+        f"max_r={max_r:5d} ({max_r/r0:5.2f}x) "
+        f"sum_r/r0={sum_r/r0:5.2f}x max_sig={max_sig:5d} ({max_sig/r0:4.2f}x) Q={q_ind:6d}"
     )
     return max_r / r0, sum_r / r0, max_sig / r0
 

@@ -3,7 +3,6 @@
 The base tape and candidate overlays are given. Costs belong to concrete
 operations. The oracle tests every overlay subset on each small instance.
 """
-
 from dataclasses import dataclass
 from math import inf
 from random import Random
@@ -28,11 +27,11 @@ def emit(out, event, start, end):
     offset = start - event.start
     width = end - start
     if event.kind == "spell":
-        out.extend(event.arg[offset : offset + width])
+        out.extend(event.arg[offset:offset + width])
     elif event.kind == "copy":
         src = event.arg + offset
         assert src + width <= start
-        out.extend(out[src : src + width])
+        out.extend(out[src:src + width])
     else:
         motif = event.arg
         out.extend(motif[(offset + i) % len(motif)] for i in range(width))
@@ -59,9 +58,8 @@ def splice(base, chosen):
 
 
 def best_cost(base, overlays):
-    ends = merge(
-        (0,), (b.end for b in base), (o.start for o in overlays), (o.end for o in overlays)
-    )
+    ends = merge((0,), (b.end for b in base),
+                 (o.start for o in overlays), (o.end for o in overlays))
     points = []
     for p in ends:
         if not points or points[-1] != p:

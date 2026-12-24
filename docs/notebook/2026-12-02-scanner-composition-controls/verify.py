@@ -21,11 +21,8 @@ def blob(path):
 
 
 sources = {}
-summary = {
-    "source_commit": subprocess.check_output(
-        ["git", "rev-parse", "43340e7d"], cwd=ROOT, text=True
-    ).strip()
-}
+summary = {"source_commit": subprocess.check_output(
+    ["git", "rev-parse", "43340e7d"], cwd=ROOT, text=True).strip()}
 groups = collections.defaultdict(list)
 reported = {}
 parallel = []
@@ -38,29 +35,11 @@ for build in ("default", "jcc32"):
         elif fields[0] == build and len(fields) == 23:
             reported[tuple(fields[:3])] = [float(v) for v in fields[3:]]
         elif fields[0] == build and len(fields) == 14:
-            parallel.append(
-                dict(
-                    zip(
-                        (
-                            "build",
-                            "corpus",
-                            "ship_ms",
-                            "seg_ms",
-                            "v3_ms",
-                            "ship_ratio",
-                            "ship_lo",
-                            "ship_hi",
-                            "seg_ratio",
-                            "seg_lo",
-                            "seg_hi",
-                            "finder_ms",
-                            "decode_ms",
-                            "join_ms",
-                        ),
-                        fields[:2] + [float(v) for v in fields[2:]],
-                    )
-                )
-            )
+            parallel.append(dict(zip(
+                ("build", "corpus", "ship_ms", "seg_ms", "v3_ms", "ship_ratio",
+                 "ship_lo", "ship_hi", "seg_ratio", "seg_lo", "seg_hi",
+                 "finder_ms", "decode_ms", "join_ms"),
+                fields[:2] + [float(v) for v in fields[2:]])))
 
 errors = []
 primary = []
@@ -72,35 +51,25 @@ for key, rows in sorted(groups.items()):
         mean = statistics.mean(logs)
         radius = 2.228139 * statistics.stdev(logs) / math.sqrt(len(logs))
         triple = [math.exp(mean), math.exp(mean - radius), math.exp(mean + radius)]
-        error = max(abs(a - b) for a, b in zip(triple, observed[offset : offset + 3]))
+        error = max(abs(a - b) for a, b in zip(triple, observed[offset:offset + 3]))
         errors.append(error)
         # Archived sample timers round to 0.0001 ms: tiny onebyte timers lose
         # substantial relative precision. Primary timers are >1 ms.
         if key[2] in ("keyed_r08", "keyed_r13", "text"):
             assert error < 0.0002, (key, arm, error)
-            primary.append(
-                {
-                    "cell": list(key),
-                    "arm": arm,
-                    "ratio": triple[0],
-                    "hi": triple[2],
-                    "clears_0_95_upper": triple[2] <= 0.95,
-                }
-            )
+            primary.append({"cell": list(key), "arm": arm, "ratio": triple[0],
+                            "hi": triple[2], "clears_0_95_upper": triple[2] <= 0.95})
         else:
             assert error < 0.01, (key, arm, error)
 
-summary["sm_audit"] = {
-    "raw_rows": sum(map(len, groups.values())),
-    "ratio_triples": len(errors),
-    "primary_triples": len(primary),
-    "max_absolute_rounding_difference": max(errors),
-    "primary": primary,
-}
+summary["sm_audit"] = {"raw_rows": sum(map(len, groups.values())),
+                       "ratio_triples": len(errors),
+                       "primary_triples": len(primary),
+                       "max_absolute_rounding_difference": max(errors),
+                       "primary": primary}
 summary["parallel_summary_rows_only"] = parallel
 summary["v3_scanner_bound_summary"] = [
-    row for row in parallel if row["corpus"] in ("records", "random", "text")
-]
+    row for row in parallel if row["corpus"] in ("records", "random", "text")]
 assert len(parallel) == 16
 assert any(row["corpus"] == "text" and row["ship_ratio"] >= 1 for row in parallel)
 

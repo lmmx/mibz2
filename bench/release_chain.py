@@ -89,7 +89,6 @@ def show(repo: Path, ref: str, path: str, binary: bool = False):
 
 # --- the declaration ----------------------------------------------------------------------
 
-
 @dataclass
 class Declaration:
     version: str
@@ -128,23 +127,18 @@ def parse_declaration(text: str | None) -> Declaration | None:
         v = list(map(int, m.groups()))
         i = {"major": 0, "minor": 1, "patch": 2}[data["bump"]]
         v[i] += 1
-        v[i + 1 :] = [0] * (2 - i)
+        v[i + 1:] = [0] * (2 - i)
         if ".".join(map(str, v)) != version:
-            problems.append(
-                f"{data['base_tag']} with a {data['bump']} bump is {'.'.join(map(str, v))}, not {version}"
-            )
+            problems.append(f"{data['base_tag']} with a {data['bump']} bump is {'.'.join(map(str, v))}, not {version}")
     run = data.get("paired_bench_run")
     if not isinstance(run, int) or isinstance(run, bool) or run <= 0:
         problems.append("paired_bench_run must be the Benchmark run's id")
     if problems:
         raise ChainError("bench/release-chain.toml: " + "; ".join(problems))
-    return Declaration(
-        version, data["claim"], data["candidate"], data["base_tag"], data["bump"], sweep, run
-    )
+    return Declaration(version, data["claim"], data["candidate"], data["base_tag"], data["bump"], sweep, run)
 
 
 # --- evidence receipts --------------------------------------------------------------------
-
 
 @dataclass
 class Attempt:
@@ -158,14 +152,12 @@ def attempts(repo: Path, recipe: str, ref: str = "refs/remotes/origin/evidence")
     r = git(repo, "ls-tree", "-d", "--name-only", ref, f"receipts/{recipe}/", check=False)
     out = []
     for d in sorted(r.stdout.split()) if r.returncode == 0 else []:
-
         def j(name):
             t = show(repo, ref, f"{d}/{name}")
             try:
                 return json.loads(t) if t else None
             except json.JSONDecodeError:
                 return None
-
         started = j("started.json")
         if started:
             out.append(Attempt(d, started, j("evidence.json"), j("ended.json")))
@@ -177,11 +169,7 @@ def bundle_bytes(repo: Path, ev: dict, ref: str = "refs/remotes/origin/evidence"
     import hashlib
 
     commit, path, digest = ev.get("evidence_commit", ""), ev.get("bundle", ""), ev.get("sha256", "")
-    if (
-        not (rp.SHA40_RE.fullmatch(commit) and rp.SHA64_RE.fullmatch(digest))
-        or ".." in path
-        or path.startswith("/")
-    ):
+    if not (rp.SHA40_RE.fullmatch(commit) and rp.SHA64_RE.fullmatch(digest)) or ".." in path or path.startswith("/"):
         raise ChainError(f"malformed evidence receipt {ev!r}")
     if git(repo, "merge-base", "--is-ancestor", commit, ref, check=False).returncode != 0:
         raise ChainError(f"evidence commit {commit[:8]} is not on the evidence branch")
@@ -208,15 +196,12 @@ def members(tar: bytes) -> dict[str, bytes]:
 
 # --- the sweep ----------------------------------------------------------------------------
 
-
 def sweep_verdict(files: dict[str, bytes]) -> list[str]:
     """Problems with a §5c sweep bundle's mechanical verdict (empty: no adoption anywhere)."""
     problems = []
     if "finished.txt" not in files:
         problems.append("the sweep did not finish (no finished.txt)")
-    verdicts = {
-        k: v.decode("utf-8", "replace") for k, v in files.items() if k.endswith("-verdict.txt")
-    }
+    verdicts = {k: v.decode("utf-8", "replace") for k, v in files.items() if k.endswith("-verdict.txt")}
     if not verdicts:
         problems.append("the sweep has no verdict files")
     for name, text in sorted(verdicts.items()):
@@ -252,34 +237,20 @@ def sweep_evidence(repo: Path, decl: Declaration) -> tuple[dict | None, list[str
         if not rp.SHA40_RE.fullmatch(commit):
             return None, [f"{a.path}: no measured commit (commit.txt)"], True
         try:
-            stale = rp.classify_paths(rp._changed_paths(repo, commit, decl.candidate))[
-                "worker_cost"
-            ]
+            stale = rp.classify_paths(rp._changed_paths(repo, commit, decl.candidate))["worker_cost"]
         except rp.PreflightError as e:
             return None, [f"{a.path}: {e}"], True
         if stale:
-            return (
-                None,
-                [
-                    f"{a.path}: measured {commit[:8]}; worker-cost inputs changed since "
-                    f"({', '.join(stale[:3])}): a new §5c sweep is needed"
-                ],
-                True,
-            )
+            return None, [f"{a.path}: measured {commit[:8]}; worker-cost inputs changed since "
+                          f"({', '.join(stale[:3])}): a new §5c sweep is needed"], True
         problems = sweep_verdict(files)
         if problems:
-            return (
-                None,
-                [f"{a.path}: " + p for p in problems]
-                + ["the sweep's verdict is not a plain no-adoption; an agent reads it"],
-                True,
-            )
+            return None, [f"{a.path}: " + p for p in problems] + ["the sweep's verdict is not a plain no-adoption; an agent reads it"], True
         return {"commit": commit, **a.evidence}, [], False
     return None, why or [f"no {decl.sweep} attempt yet"], False
 
 
 # --- GitHub reads (injectable for tests) ----------------------------------------------------
-
 
 def gh_api(path: str) -> dict:
     r = subprocess.run(["gh", "api", path], capture_output=True, text=True)
@@ -312,14 +283,11 @@ def ci_problems(decl: Declaration, repo_slug: str, api=gh_api) -> list[str]:
             f"not success at the candidate"
         )
     elif "bench" not in str(run.get("path", "")) and "Bench" not in str(run.get("name", "")):
-        problems.append(
-            f"run {decl.paired_bench_run} is {run.get('name')!r}, not the Benchmark workflow"
-        )
+        problems.append(f"run {decl.paired_bench_run} is {run.get('name')!r}, not the Benchmark workflow")
     return problems
 
 
 # --- the plan -----------------------------------------------------------------------------
-
 
 @dataclass
 class Plan:
@@ -351,16 +319,12 @@ def preflight_attempts(repo: Path, decl: Declaration) -> list[Attempt]:
     out = []
     for a in attempts(repo, PREFLIGHT):
         args = str(a.started.get("args", "")).replace(",", " ").split()
-        if decl.candidate in args or any(
-            decl.candidate.startswith(x) and len(x) >= 12 for x in args
-        ):
+        if decl.candidate in args or any(decl.candidate.startswith(x) and len(x) >= 12 for x in args):
             out.append(a)
     return out
 
 
-def receipt_text(
-    decl: Declaration, base_sha: str, ev: dict, sweep: dict | None, attempt: str
-) -> str:
+def receipt_text(decl: Declaration, base_sha: str, ev: dict, sweep: dict | None, attempt: str) -> str:
     if sweep:
         recal = [
             "- `preflight_recalibration`: `completed`",
@@ -370,34 +334,30 @@ def receipt_text(
         ]
     else:
         recal = ["- `preflight_recalibration`: `not required`"]
-    return "\n".join(
-        [
-            f"claim: {decl.claim}",
-            "by: release-chain",
-            "outcome: partial",
-            "verdict: preflight-pass",
-            f"evidence: [i9 preflight]({ev['evidence_commit']}:{ev['bundle']})",
-            "",
-            f"# {decl.version} physical release gate (release chain)",
-            "",
-            f"- `preflight_candidate`: `{decl.candidate}`",
-            f"- `preflight_base`: `{base_sha}`",
-            f"- `preflight_evidence_commit`: `{ev['evidence_commit']}`",
-            f"- `preflight_bundle`: `{ev['bundle']}`",
-            f"- `preflight_sha256`: `{ev['sha256']}`",
-            *recal,
-            "",
-            f"Written by bench/release_chain.py from attempt {attempt}. Deploy Release's own verifier",
-            "(`release_preflight.py verify`) re-judged the archive from the evidence branch and allowed",
-            "the release before this receipt was pushed; the agent's readback (the release delta) follows.",
-            "",
-        ]
-    )
+    return "\n".join([
+        f"claim: {decl.claim}",
+        "by: release-chain",
+        "outcome: partial",
+        "verdict: preflight-pass",
+        f"evidence: [i9 preflight]({ev['evidence_commit']}:{ev['bundle']})",
+        "",
+        f"# {decl.version} physical release gate (release chain)",
+        "",
+        f"- `preflight_candidate`: `{decl.candidate}`",
+        f"- `preflight_base`: `{base_sha}`",
+        f"- `preflight_evidence_commit`: `{ev['evidence_commit']}`",
+        f"- `preflight_bundle`: `{ev['bundle']}`",
+        f"- `preflight_sha256`: `{ev['sha256']}`",
+        *recal,
+        "",
+        f"Written by bench/release_chain.py from attempt {attempt}. Deploy Release's own verifier",
+        "(`release_preflight.py verify`) re-judged the archive from the evidence branch and allowed",
+        "the release before this receipt was pushed; the agent's readback (the release delta) follows.",
+        "",
+    ])
 
 
-def plan(
-    repo: Path, repo_slug: str, master_ref: str = "refs/remotes/origin/master", api=gh_api
-) -> Plan:
+def plan(repo: Path, repo_slug: str, master_ref: str = "refs/remotes/origin/master", api=gh_api) -> Plan:
     master = git(repo, "rev-parse", "--verify", f"{master_ref}^{{commit}}").stdout.strip()
     try:
         decl = parse_declaration(show(repo, master, DECLARATION))
@@ -413,18 +373,9 @@ def plan(
     blocked = []
     if not base_sha:
         blocked.append(f"no tag {decl.base_tag}")
-    if (
-        git(repo, "merge-base", "--is-ancestor", decl.candidate, master, check=False).returncode
-        != 0
-    ):
+    if git(repo, "merge-base", "--is-ancestor", decl.candidate, master, check=False).returncode != 0:
         blocked.append("the candidate is not on master")
-    elif (
-        base_sha
-        and git(
-            repo, "merge-base", "--is-ancestor", base_sha, decl.candidate, check=False
-        ).returncode
-        != 0
-    ):
+    elif base_sha and git(repo, "merge-base", "--is-ancestor", base_sha, decl.candidate, check=False).returncode != 0:
         blocked.append(f"the candidate does not contain {decl.base_tag}")
     if base_sha:
         tags, conflicts = rp._release_inventory(repo)
@@ -445,19 +396,12 @@ def plan(
     sweep = None
     if not decl.sweep:
         try:
-            cost = rp.classify_paths(rp._changed_paths(repo, base_sha, decl.candidate))[
-                "worker_cost"
-            ]
+            cost = rp.classify_paths(rp._changed_paths(repo, base_sha, decl.candidate))["worker_cost"]
         except rp.PreflightError as e:
             cost = [str(e)]
         if cost:
-            p.action, p.reasons = (
-                "blocked",
-                [
-                    f"no sweep declared, but worker-cost inputs changed since {decl.base_tag} "
-                    f"({', '.join(cost[:3])}): §5c requires one"
-                ],
-            )
+            p.action, p.reasons = "blocked", [f"no sweep declared, but worker-cost inputs changed since {decl.base_tag} "
+                                              f"({', '.join(cost[:3])}): §5c requires one"]
             return p
     if decl.sweep:
         sweep, why, stop = sweep_evidence(repo, decl)
@@ -470,23 +414,16 @@ def plan(
     started = preflight_attempts(repo, decl)
     if not started:
         if not queue_row(repo, master, decl):
-            p.action, p.reasons = (
-                "blocked",
-                [f"no {PREFLIGHT} row with args={decl.candidate},{decl.base_tag} in the queue"],
-            )
-        elif marked := remote_tag(repo, f"chain/{decl.version}/preflight"):
+            p.action, p.reasons = "blocked", [f"no {PREFLIGHT} row with args={decl.candidate},{decl.base_tag} in the queue"]
+        elif (marked := remote_tag(repo, f"chain/{decl.version}/preflight")):
             if remote_tag(repo, f"ready/{PREFLIGHT}") == marked:
                 p.reasons = ["the preflight is signalled; waiting for the workstation to start it"]
             else:
                 # the marker went up but the signal did not land at it (check-refs or signal
                 # refused, or the push failed): nothing will start it (review of #3631, C3)
-                p.action, p.reasons = (
-                    "blocked",
-                    [
-                        f"chain/{decl.version}/preflight is at {marked[:12]} but ready/{PREFLIGHT} is not: "
-                        f"the signal failed; an agent signals the preflight by hand"
-                    ],
-                )
+                p.action, p.reasons = "blocked", [
+                    f"chain/{decl.version}/preflight is at {marked[:12]} but ready/{PREFLIGHT} is not: "
+                    f"the signal failed; an agent signals the preflight by hand"]
         else:
             p.action, p.reasons = "ready-preflight", ["prerequisites pass"]
         return p
@@ -498,54 +435,31 @@ def plan(
     a = evidenced[-1]
     if remote_tag(repo, f"chain/{decl.version}/deploy"):
         try:
-            runs = api(
-                f"repos/{repo_slug}/actions/workflows/deploy.yml/runs?event=workflow_dispatch&per_page=1"
-            )
+            runs = api(f"repos/{repo_slug}/actions/workflows/deploy.yml/runs?event=workflow_dispatch&per_page=1")
         except ChainError as e:
-            p.action, p.reasons = (
-                "blocked",
-                [f"Deploy Release is dispatched, but its runs are unreadable: {e}"],
-            )
+            p.action, p.reasons = "blocked", [f"Deploy Release is dispatched, but its runs are unreadable: {e}"]
             return p
         run = (runs.get("workflow_runs") or [None])[0]
         if run and run.get("status") != "completed":
-            p.reasons = [
-                f"Deploy Release run {run.get('id')} is {run.get('status')}; waiting for its tag"
-            ]
+            p.reasons = [f"Deploy Release run {run.get('id')} is {run.get('status')}; waiting for its tag"]
         else:
             # dispatched, no release tag, and no Deploy run in flight: the dispatch or the
             # release failed, and every later pass would otherwise wait in silence (C3)
-            seen = (
-                f"its latest run {run.get('id')} concluded {run.get('conclusion')}"
-                if run
-                else "no Deploy Release run"
-            )
-            p.action, p.reasons = (
-                "blocked",
-                [
-                    f"chain/{decl.version}/deploy is set but {decl.version} is not tagged and "
-                    f"{seen}: an agent finishes the release by hand"
-                ],
-            )
+            seen = f"its latest run {run.get('id')} concluded {run.get('conclusion')}" if run else "no Deploy Release run"
+            p.action, p.reasons = "blocked", [f"chain/{decl.version}/deploy is set but {decl.version} is not tagged and "
+                                              f"{seen}: an agent finishes the release by hand"]
         return p
     started_at = str(a.started.get("started_at", ""))
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T.*", started_at):
-        p.action, p.reasons = (
-            "blocked",
-            [f"{a.path}: started.json has no started_at to date the receipt"],
-        )
+        p.action, p.reasons = "blocked", [f"{a.path}: started.json has no started_at to date the receipt"]
         return p
     p.receipt = receipt_text(decl, base_sha, a.evidence, sweep, a.path)
     p.receipt_path = f"frontier/deltas/{started_at[:10]}-{decl.claim}-chain-receipt.md"
-    p.action, p.reasons = (
-        "release",
-        [f"preflight {a.path}: {a.evidence.get('outcome', '')}; verify decides"],
-    )
+    p.action, p.reasons = "release", [f"preflight {a.path}: {a.evidence.get('outcome', '')}; verify decides"]
     return p
 
 
 # --- applying a plan ----------------------------------------------------------------------
-
 
 def verify_with_receipt(repo: Path, p: Plan) -> dict:
     """Commit the receipt on top of master locally and run Deploy Release's own verifier
@@ -553,28 +467,13 @@ def verify_with_receipt(repo: Path, p: Plan) -> dict:
     git(repo, "checkout", "-q", "--detach", p.master)
     (repo / p.receipt_path).write_text(p.receipt)
     git(repo, "add", p.receipt_path)
-    git(
-        repo,
-        "-c",
-        "user.name=github-actions",
-        "-c",
-        "user.email=github-actions@users.noreply.github.com",
-        "commit",
-        "-q",
-        "-m",
-        f"frontier: {p.decl.version} preflight receipt (release chain)",
-    )
+    git(repo, "-c", "user.name=github-actions", "-c", "user.email=github-actions@users.noreply.github.com",
+        "commit", "-q", "-m", f"frontier: {p.decl.version} preflight receipt (release chain)")
     head = git(repo, "rev-parse", "HEAD").stdout.strip()
     git(repo, "update-ref", "refs/remotes/origin/master", head)
     try:
-        res = rp.verify_release(
-            repo,
-            expected_head=head,
-            candidate=p.decl.candidate,
-            bump=p.decl.bump,
-            base_tag=p.decl.base_tag,
-            fetch=False,
-        )
+        res = rp.verify_release(repo, expected_head=head, candidate=p.decl.candidate, bump=p.decl.bump,
+                                base_tag=p.decl.base_tag, fetch=False)
     finally:
         git(repo, "update-ref", "refs/remotes/origin/master", p.master)
     res["receipt_commit"] = head
@@ -590,9 +489,7 @@ def create_marker(repo: Path, name: str, sha: str) -> None:
     r = git(repo, "push", "--porcelain", "origin", f"{sha}:refs/tags/{name}", check=False)
     flags = [ln.split("\t", 1)[0] for ln in r.stdout.splitlines() if f":refs/tags/{name}\t" in ln]
     if r.returncode != 0 or flags != ["*"]:
-        raise ChainError(
-            f"{name} was not created on origin (it exists, or the push failed): {r.stdout.strip()} {r.stderr.strip()}"
-        )
+        raise ChainError(f"{name} was not created on origin (it exists, or the push failed): {r.stdout.strip()} {r.stderr.strip()}")
 
 
 def apply(repo: Path, repo_slug: str) -> int:
@@ -600,20 +497,10 @@ def apply(repo: Path, repo_slug: str) -> int:
     print(json.dumps({"action": p.action, "reasons": p.reasons, "master": p.master}))
     if p.action == "ready-preflight":
         create_marker(repo, f"chain/{p.decl.version}/preflight", p.master)
-        subprocess.run(
-            ["python3", "bench/run_requests.py", "check-refs", "--recipe", PREFLIGHT],
-            cwd=repo,
-            check=True,
-        )
-        subprocess.run(
-            ["python3", "bench/ab_recipe_ci.py", "signal", p.master, PREFLIGHT, repo_slug],
-            cwd=repo,
-            check=True,
-        )
+        subprocess.run(["python3", "bench/run_requests.py", "check-refs", "--recipe", PREFLIGHT], cwd=repo, check=True)
+        subprocess.run(["python3", "bench/ab_recipe_ci.py", "signal", p.master, PREFLIGHT, repo_slug], cwd=repo, check=True)
         git(repo, "push", "-f", "origin", f"{p.master}:refs/tags/ready/{PREFLIGHT}")
-        got = git(
-            repo, "ls-remote", "--tags", "origin", f"refs/tags/ready/{PREFLIGHT}"
-        ).stdout.split()
+        got = git(repo, "ls-remote", "--tags", "origin", f"refs/tags/ready/{PREFLIGHT}").stdout.split()
         if not got or got[0] != p.master:
             print(f"::error::ready/{PREFLIGHT} is not at {p.master}")
             return 1
@@ -625,42 +512,18 @@ def apply(repo: Path, repo_slug: str) -> int:
             print(f"release-chain: verify does not allow {p.decl.version}: {res.get('reason')}")
             return 0 if "VALID FAIL" in str(res.get("reason")) else 1
         # the receipt lands only on the master it was verified on
-        git(
-            repo,
-            "push",
-            f"--force-with-lease=refs/heads/master:{p.master}",
-            "origin",
-            f"{res['receipt_commit']}:refs/heads/master",
-        )
+        git(repo, "push", f"--force-with-lease=refs/heads/master:{p.master}", "origin",
+            f"{res['receipt_commit']}:refs/heads/master")
         create_marker(repo, f"chain/{p.decl.version}/deploy", p.decl.candidate)
-        subprocess.run(
-            [
-                "gh",
-                "workflow",
-                "run",
-                "deploy.yml",
-                "--repo",
-                repo_slug,
-                "--ref",
-                "master",
-                "-f",
-                f"candidate={p.decl.candidate}",
-                "-f",
-                f"bump={p.decl.bump}",
-            ],
-            check=True,
-        )
-        print(
-            f"release-chain: {p.decl.version}: receipt {res['receipt_commit'][:8]} pushed, Deploy Release dispatched"
-        )
+        subprocess.run(["gh", "workflow", "run", "deploy.yml", "--repo", repo_slug, "--ref", "master",
+                        "-f", f"candidate={p.decl.candidate}", "-f", f"bump={p.decl.bump}"], check=True)
+        print(f"release-chain: {p.decl.version}: receipt {res['receipt_commit'][:8]} pushed, Deploy Release dispatched")
         return 0
     return 1 if p.action == "blocked" else 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("cmd", choices=("plan", "apply"))
     ap.add_argument("--repo", type=Path, default=REPO)
     ap.add_argument("--slug", default="lmmx/mibz2")

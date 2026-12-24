@@ -22,31 +22,13 @@ def raw_lines(file, ratio_by_c, par_ms=100.0, sweep_ms=None, rounds=ss.ROUNDS, d
                     continue
                 out.append(
                     json.dumps(
-                        {
-                            "file": file + ".bz2",
-                            "kind": kind,
-                            "threads": c,
-                            "parallel_threads": c - 1,
-                            "round": r,
-                            "ms": ms,
-                        }
+                        {"file": file + ".bz2", "kind": kind, "threads": c, "parallel_threads": c - 1, "round": r, "ms": ms}
                     )
                 )
     for k in ss.SWEEP:
         for r in range(rounds):
             ms = (sweep_ms or {}).get(k, 100.0 + k)
-            out.append(
-                json.dumps(
-                    {
-                        "file": file + ".bz2",
-                        "kind": "sweep",
-                        "threads": k,
-                        "parallel_threads": k,
-                        "round": r,
-                        "ms": ms,
-                    }
-                )
-            )
+            out.append(json.dumps({"file": file + ".bz2", "kind": "sweep", "threads": k, "parallel_threads": k, "round": r, "ms": ms}))
     return out
 
 
@@ -92,18 +74,7 @@ class Verdict(unittest.TestCase):
                 for r in range(ss.ROUNDS):
                     ms = 50.0 + 10 * r
                     for kind in ("parallel", "split"):
-                        lines.append(
-                            json.dumps(
-                                {
-                                    "file": f + ".bz2",
-                                    "kind": kind,
-                                    "threads": c,
-                                    "parallel_threads": c - 1,
-                                    "round": r,
-                                    "ms": ms,
-                                }
-                            )
-                        )
+                        lines.append(json.dumps({"file": f + ".bz2", "kind": kind, "threads": c, "parallel_threads": c - 1, "round": r, "ms": ms}))
             lines += [x for x in raw_lines(f, {}) if '"sweep"' in x]
         res = ss.analyse(lines, FILES)
         self.assertEqual(res[FILES[0]]["cells"]["10"]["ratio"]["median"], 1.0)
@@ -125,17 +96,7 @@ class Analyse(unittest.TestCase):
 class Attribution(unittest.TestCase):
     def test_lifecycle_term(self):
         occ = {
-            "results": [
-                {
-                    "threads": 9,
-                    "timeline": {
-                        "complete_rounds": 1,
-                        "span_s": 0.1,
-                        "s.reading": 0.3,
-                        "w.decoding": 0.5,
-                    },
-                }
-            ],
+            "results": [{"threads": 9, "timeline": {"complete_rounds": 1, "span_s": 0.1, "s.reading": 0.3, "w.decoding": 0.5}}],
             "runs": [
                 {"threads": 9, "mode": "off", "line": "wall=0.120 cpu=1 plan=teams2"},
                 {"threads": 9, "mode": "off", "line": "wall=0.110 cpu=1 plan=teams2"},

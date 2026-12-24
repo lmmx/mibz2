@@ -5,7 +5,6 @@ Sums of peak/capacity fields across block visits are not simultaneous memory.
 The x1 supplied_sparse_resident_B sum does name a distinct-block oracle image.
 No logical byte count is converted to DRAM bytes or elapsed time.
 """
-
 import csv
 import statistics
 import sys
@@ -22,21 +21,6 @@ for capacity in (32, 16, 64):
     assert len({r["block"] for r in selected}) == 233
     for field in fields:
         values = [int(row[field]) for row in selected]
-        print(
-            "\t".join(
-                map(
-                    str,
-                    (
-                        capacity,
-                        field,
-                        sum(values[:117]),
-                        sum(values[117:]),
-                        sum(values),
-                        4 * sum(values),
-                        min(values),
-                        int(statistics.median(values)),
-                        max(values),
-                    ),
-                )
-            )
-        )
+        print("\t".join(map(str, (capacity, field, sum(values[:117]), sum(values[117:]),
+                                  sum(values), 4 * sum(values), min(values),
+                                  int(statistics.median(values)), max(values)))))

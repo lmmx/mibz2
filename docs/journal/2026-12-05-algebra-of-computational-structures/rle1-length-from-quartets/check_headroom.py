@@ -54,11 +54,11 @@ def reference(data):
     i = 0
     changes = []
     while i < len(data):
-        c = data[i : i + 1]
+        c = data[i:i+1]
         if data.startswith(c * 4, i):
             if i + 4 == len(data):
                 return bytes(out), "RunUnfinished", changes
-            x = data[i + 4]
+            x = data[i+4]
             changes.append(x - 1)
             out.extend(c * (4 + x))
             i += 5
@@ -97,16 +97,12 @@ def guarded(data, hint, layout_limit=(1 << 32) - 1):
     used = 0
     while pos < source_end:
         c = source[pos]
-        is_run = (
-            source_end - pos >= 4
-            and source[pos + 1] == c
-            and source[pos + 2] == c
-            and source[pos + 3] == c
-        )
+        is_run = (source_end - pos >= 4 and
+                  source[pos+1] == c and source[pos+2] == c and source[pos+3] == c)
         if is_run:
             if source_end - pos == 4:
                 return bytes(arena[:dst]), "RunUnfinished", fallback, copied
-            width = 4 + source[pos + 4]
+            width = 4 + source[pos+4]
             consumed = 5
         else:
             width = consumed = 1
@@ -158,11 +154,9 @@ def exercise(data, stats):
 def witnesses():
     word = b"AAAA\x00BBBB\x02"
     swap = word[5:] + word[:5]
-
     def bwt(data):
         starts = sorted(range(len(data)), key=lambda i: data[i:] + data[:i])
-        return bytes(data[i - 1] for i in starts), starts.index(0)
-
+        return bytes(data[i-1] for i in starts), starts.index(0)
     column, mark = bwt(word)
     other_column, other_mark = bwt(swap)
     assert column == other_column and mark != other_mark
@@ -190,13 +184,8 @@ def witnesses():
         # Tiny layout limit exercises checked hint+n admission without allocating
         # a large arena. The ordinary fallback can still deliver larger output.
         assert guarded(adversary, hint, layout_limit=20) == (out, err, "invalid_hint", 0)
-    return dict(
-        column=column.hex(),
-        marks=[mark, other_mark],
-        rotations=entries,
-        damaged_suffix_copy_bytes=copied,
-        invalid_hint_trials=len(invalid),
-    )
+    return dict(column=column.hex(), marks=[mark, other_mark], rotations=entries,
+                damaged_suffix_copy_bytes=copied, invalid_hint_trials=len(invalid))
 
 
 def compact_at_late_origin(slot, pad):
@@ -211,10 +200,10 @@ def compact_at_late_origin(slot, pad):
     growth = peak = 0
     while src < len(slot):
         byte = slot[src]
-        if src + 3 < len(slot) and all(slot[src + k] == byte for k in (1, 2, 3)):
+        if src + 3 < len(slot) and all(slot[src+k] == byte for k in (1, 2, 3)):
             if src + 4 == len(slot):
                 return "RunUnfinished", None, 0
-            count = slot[src + 4]
+            count = slot[src+4]
             runs.append((src, byte, count))
             growth += count - 1
             peak = max(peak, growth)
@@ -250,9 +239,8 @@ def compact_at_late_origin(slot, pad):
 
 def check_late_origin():
     pad = 256
-    stats = dict(
-        trials=0, valid_views=0, malformed=0, prewrite_declines=0, exact_cap=0, borrow_at_pad=0
-    )
+    stats = dict(trials=0, valid_views=0, malformed=0, prewrite_declines=0,
+                 exact_cap=0, borrow_at_pad=0)
 
     def check(data):
         stats["trials"] += 1
@@ -283,7 +271,7 @@ def check_late_origin():
         # the result at 0. Equal-address literals remain equal-address literals.
         eager = bytearray(peak) + data
         assert compact_at_late_origin(eager, peak) == ("ok", (0, len(out)), moved)
-        assert eager[: len(out)] == out
+        assert eager[:len(out)] == out
         stats["valid_views"] += 1
         stats["exact_cap"] += peak == pad
         stats["borrow_at_pad"] += peak == 0
@@ -292,9 +280,8 @@ def check_late_origin():
         for word in product((0, 255), repeat=size):
             check(bytes(word))
     for counts in product((0, 1, 2, 3, 255), repeat=3):
-        body = b"".join(
-            bytes([letter]) * 4 + bytes([count]) for letter, count in zip(b"ABC", counts)
-        )
+        body = b"".join(bytes([letter]) * 4 + bytes([count])
+                        for letter, count in zip(b"ABC", counts))
         for prefix, suffix in ((b"xy", b"z"), (b"", b""), (b"a", b"zqqqq")):
             check(prefix + body + suffix)
     # Peak 254+2=256 exercises a view starting at byte 0. Two maxima exceed P.
@@ -307,33 +294,22 @@ def check_late_origin():
 def main():
     if not __debug__:
         raise RuntimeError("Run without -O so the differential checks execute.")
-    stats = dict(
-        words=0, hint_trials=0, unfinished_words=0, underhint_detaches=0, detaches_before_error=0
-    )
+    stats = dict(words=0, hint_trials=0, unfinished_words=0, underhint_detaches=0,
+                 detaches_before_error=0)
     for alphabet, max_size in (((0, 255), 10), ((0, 2, 255), 7)):
         for size in range(max_size + 1):
             for word in product(alphabet, repeat=size):
                 exercise(bytes(word), stats)
     # Force multiple positive/negative corrections with dependent source hazards.
     for counts in product((0, 1, 2, 255), repeat=3):
-        word = b"".join(
-            bytes([letter]) * 4 + bytes([count]) for letter, count in zip(b"ABC", counts)
-        )
+        word = b"".join(bytes([letter]) * 4 + bytes([count])
+                        for letter, count in zip(b"ABC", counts))
         for suffix in (b"", b"q", b"xyzzzz"):
             exercise(word + suffix, stats)
     assert stats["detaches_before_error"] > 0
-    print(
-        json.dumps(
-            dict(
-                minimax=check_minimax(),
-                writer=stats,
-                witnesses=witnesses(),
-                late_origin=check_late_origin(),
-            ),
-            sort_keys=True,
-            indent=2,
-        )
-    )
+    print(json.dumps(dict(minimax=check_minimax(), writer=stats, witnesses=witnesses(),
+                          late_origin=check_late_origin()),
+                     sort_keys=True, indent=2))
 
 
 if __name__ == "__main__":

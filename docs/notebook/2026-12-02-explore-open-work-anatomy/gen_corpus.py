@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Generate deterministic OpenCells-regime .bz2 fixtures matching real Wikidata geometry."""
-
 import bz2
 import hashlib
 import json
@@ -24,78 +23,22 @@ class Lcg:
 
 
 LANGS = [
-    "en",
-    "fr",
-    "de",
-    "es",
-    "it",
-    "pt",
-    "ru",
-    "nl",
-    "pl",
-    "sv",
-    "ja",
-    "zh",
-    "ar",
-    "uk",
-    "cs",
-    "ca",
-    "fi",
-    "no",
-    "da",
-    "hu",
+    "en", "fr", "de", "es", "it", "pt", "ru", "nl", "pl", "sv",
+    "ja", "zh", "ar", "uk", "cs", "ca", "fi", "no", "da", "hu",
 ]
 PROPS = ["P31", "P279", "P17", "P131", "P625", "P569", "P570", "P106", "P27", "P21"]
 WORDS = [
-    "municipality",
-    "village",
-    "commune",
-    "river",
-    "mountain",
-    "species",
-    "album",
-    "film",
-    "journal",
-    "article",
-    "scholar",
-    "politician",
-    "writer",
-    "painter",
-    "district",
-    "province",
-    "region",
-    "republic",
-    "kingdom",
-    "station",
-    "church",
-    "bridge",
-    "museum",
-    "university",
-    "institute",
-    "society",
-    "northern",
-    "southern",
-    "eastern",
-    "western",
-    "central",
-    "upper",
-    "lower",
-    "national",
-    "historic",
+    "municipality", "village", "commune", "river", "mountain", "species", "album",
+    "film", "journal", "article", "scholar", "politician", "writer", "painter",
+    "district", "province", "region", "republic", "kingdom", "station", "church",
+    "bridge", "museum", "university", "institute", "society", "northern", "southern",
+    "eastern", "western", "central", "upper", "lower", "national", "historic",
 ]
 DESCS = [
-    "municipality in France",
-    "village in Poland",
-    "human settlement in Germany",
-    "scientific article published in 2018",
-    "species of insect",
-    "commune in Italy",
-    "wikimedia disambiguation page",
-    "association football player",
-    "river in Russia",
-    "mountain in Switzerland",
-    "taxon of flowering plants",
-    "railway station in Japan",
+    "municipality in France", "village in Poland", "human settlement in Germany",
+    "scientific article published in 2018", "species of insect", "commune in Italy",
+    "wikimedia disambiguation page", "association football player", "river in Russia",
+    "mountain in Switzerland", "taxon of flowering plants", "railway station in Japan",
 ]
 SN_HASHES = [f"{i:040x}" for i in range(1000, 1120)]
 
@@ -121,27 +64,25 @@ def make_entity(rng: Lcg, qid: int, high_entropy_hash: bool) -> bytes:
             if high_entropy_hash
             else rng.pick(SN_HASHES)
         )
-        claims[prop] = [
-            {
-                "mainsnak": {
-                    "snaktype": "value",
-                    "property": prop,
-                    "hash": h,
-                    "datavalue": {
-                        "value": {
-                            "entity-type": "item",
-                            "numeric-id": target_q,
-                            "id": f"Q{target_q}",
-                        },
-                        "type": "wikibase-entityid",
+        claims[prop] = [{
+            "mainsnak": {
+                "snaktype": "value",
+                "property": prop,
+                "hash": h,
+                "datavalue": {
+                    "value": {
+                        "entity-type": "item",
+                        "numeric-id": target_q,
+                        "id": f"Q{target_q}",
                     },
-                    "datatype": "wikibase-item",
+                    "type": "wikibase-entityid",
                 },
-                "type": "statement",
-                "id": f"Q{qid}${prop}-{idx:02d}",
-                "rank": "normal",
-            }
-        ]
+                "datatype": "wikibase-item",
+            },
+            "type": "statement",
+            "id": f"Q{qid}${prop}-{idx:02d}",
+            "rank": "normal",
+        }]
     obj = {
         "type": "item",
         "id": f"Q{qid}",
@@ -174,9 +115,7 @@ def write_fixture(path: str, data: bytes):
     h = hashlib.sha256(data).hexdigest()
     dec = bz2.decompress(data)
     dh = hashlib.sha256(dec).hexdigest()
-    print(
-        f"{os.path.basename(path):26s}: comp={len(data):8d} raw={len(dec):9d} ratio={len(dec) / len(data):5.2f}x comp_sha256={h[:16]} raw_sha256={dh[:16]}"
-    )
+    print(f"{os.path.basename(path):26s}: comp={len(data):8d} raw={len(dec):9d} ratio={len(dec)/len(data):5.2f}x comp_sha256={h[:16]} raw_sha256={dh[:16]}")
 
 
 def main():
@@ -193,7 +132,7 @@ def main():
     pos = 0
     r_idx = 0
     while pos < len(raw_low):
-        blk = raw_low[pos : pos + 900_000]
+        blk = raw_low[pos:pos + 900_000]
         pos += 900_000
         parts.append(bz2.compress(blk, compresslevel=9))
         if pos < len(raw_low):

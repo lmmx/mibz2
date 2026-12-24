@@ -49,12 +49,10 @@ class SettlePolicy(unittest.TestCase):
         p = policy(0, 0, unpinned_at={"20": 2, "1": 2})
         self.assertEqual(sp.ab_args(p, "pinned", self.gated, [1, 4]), ["--settle", "0"])
         self.assertEqual(
-            sp.ab_args(p, "unpinned", self.gated, None),
-            ["--settle", "0", "--settle-at", "1=2,20=2"],
+            sp.ab_args(p, "unpinned", self.gated, None), ["--settle", "0", "--settle-at", "1=2,20=2"]
         )
         self.assertEqual(
-            sp.ab_args(p, "unpinned", self.gated, [10, 20]),
-            ["--settle", "0", "--settle-at", "20=2"],
+            sp.ab_args(p, "unpinned", self.gated, [10, 20]), ["--settle", "0", "--settle-at", "20=2"]
         )
         self.assertFalse(sp.settle_free(p, "unpinned", self.gated, [10, 20]))
         self.assertTrue(sp.settle_free(p, "unpinned", self.gated, [10, 12]))
@@ -81,22 +79,9 @@ class SettlePolicy(unittest.TestCase):
         f = self.d / "p.json"
         f.write_text(json.dumps(policy(0, 0, unpinned_at={"20": 2})))
         out = subprocess.run(
-            [
-                sys.executable,
-                str(ROOT / "bench/settle_policy.py"),
-                "args",
-                "--policy",
-                str(f),
-                "--driver",
-                str(self.gated),
-                "--family",
-                "unpinned",
-                "--threads",
-                "10,20",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
+            [sys.executable, str(ROOT / "bench/settle_policy.py"), "args", "--policy", str(f),
+             "--driver", str(self.gated), "--family", "unpinned", "--threads", "10,20"],
+            check=True, capture_output=True, text=True,
         ).stdout.split()
         self.assertEqual(out, ["--settle", "0", "--settle-at", "20=2"])
 
@@ -107,11 +92,7 @@ class RecipesReadThePolicy(unittest.TestCase):
 
     def test_history_and_screen_recipes(self):
         text = (ROOT / ".just/bench.just").read_text()
-        for recipe in (
-            "bench-release-scaling",
-            "bench-release-decode-parallel",
-            "bench-release-in-memory",
-        ):
+        for recipe in ("bench-release-scaling", "bench-release-decode-parallel", "bench-release-in-memory"):
             body = re.search(rf"^{recipe} [^\n]*:\n(.*?)(?=^\S)", text, re.M | re.S).group(1)
             self.assertIn("settle_policy.py args", body, recipe)
             self.assertIn('"${settle[@]}"', body, recipe)
@@ -125,9 +106,7 @@ class RecipesReadThePolicy(unittest.TestCase):
         text = "".join(p.read_text() for p in sorted((ROOT / ".just").glob("*.just")))
         for m in re.finditer(r"^bench-recalibrate-(\d{4})[^\n]*:\n(.*?)(?=^\S)", text, re.M | re.S):
             if int(m.group(1)) > 533:
-                self.assertIn(
-                    "settle_policy.py args", m.group(2), f"bench-recalibrate-{m.group(1)}"
-                )
+                self.assertIn("settle_policy.py args", m.group(2), f"bench-recalibrate-{m.group(1)}")
 
 
 if __name__ == "__main__":

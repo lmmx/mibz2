@@ -61,8 +61,8 @@ def construct(rules, roots, bound):
     def write(destination, data):
         nonlocal touched
         assert data and None not in data
-        assert all(old is None for old in out[destination : destination + len(data)])
-        out[destination : destination + len(data)] = data
+        assert all(old is None for old in out[destination:destination+len(data)])
+        out[destination:destination+len(data)] = data
         touched += len(data)
 
     def supply(i, width, destination):
@@ -70,7 +70,7 @@ def construct(rules, roots, bound):
         source = owner[i]
         if source != destination:
             assert source + width <= destination or destination + width <= source
-            write(destination, out[source : source + width])
+            write(destination, out[source:source + width])
             later_sources += source > destination
 
     for i, rule in enumerate(rules):
@@ -84,7 +84,8 @@ def construct(rules, roots, bound):
                 supply(child, width, start + relative)
             if rule[0] == "power" and demand[i] > lengths[rule[1]]:
                 period = lengths[rule[1]]
-                write(start + period, [out[start + j % period] for j in range(demand[i] - period)])
+                write(start + period,
+                      [out[start + j % period] for j in range(demand[i] - period)])
     for i, width, destination in root_slots:
         supply(i, width, destination)
     assert touched == len(out) and None not in out
@@ -113,10 +114,10 @@ def test(rng):
     bound = rng.randint(1, min(64, n))
     ring, starts, later = construct(rules, roots, bound)
     assert ring == b"".join(word[:bound] for word in intervals)
-    doubled = ring + ring[: bound - 1]
-    cyclic = text + text[: bound - 1]
+    doubled = ring + ring[:bound-1]
+    cyclic = text + text[:bound-1]
     for p, s in zip(accumulate(map(len, intervals), initial=0), starts):
-        assert cyclic[p : p + bound] == doubled[s : s + bound]
+        assert cyclic[p:p+bound] == doubled[s:s+bound]
     return len(roots), len(ring), later
 
 
@@ -128,7 +129,5 @@ if __name__ == "__main__":
         for j, x in enumerate(test(rng)):
             counts[j] += x
     assert counts[-1] > 0
-    print(
-        f"{cases:,} forests, {counts[0]:,} windows, {counts[1]:,} ring bytes written once, "
-        f"{counts[2]:,} copies from later ring addresses; all checks pass"
-    )
+    print(f"{cases:,} forests, {counts[0]:,} windows, {counts[1]:,} ring bytes written once, "
+          f"{counts[2]:,} copies from later ring addresses; all checks pass")

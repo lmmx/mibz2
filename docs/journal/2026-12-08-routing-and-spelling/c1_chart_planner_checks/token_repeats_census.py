@@ -5,7 +5,6 @@ baseline calls as the committed tape_overlay_census.py. Token names can be
 raw rules, structurally interned rules, or ideal exact event-spelling IDs.
 Reproduces the journal's 200k root-order experiments from raw files.
 """
-
 import argparse
 from collections import deque
 from itertools import accumulate, product
@@ -30,7 +29,6 @@ def rle1(raw):
         i = j
     return bytes(out)
 
-
 def cyclic_sa(t):
     n = len(t)
     ranks = np.frombuffer(t, np.uint8)
@@ -41,17 +39,16 @@ def cyclic_sa(t):
         a, b = ranks[order], following[order]
         changed = np.r_[True, (a[1:] != a[:-1]) | (b[1:] != b[:-1])]
         ranks = np.empty(n, dtype=np.int64)
-        ranks[order] = np.cumsum(changed) - 1
-        if ranks.max() == n - 1:
+        ranks[order] = np.cumsum(changed)-1
+        if ranks.max() == n-1:
             return order
         if jump >= n:
             raise ValueError("expected a primitive block")
         jump *= 2
 
-
 class BandList:
     def __init__(self, order):
-        self.prev, self.next = [-1] * len(order), [-1] * len(order)
+        self.prev, self.next = [-1]*len(order), [-1]*len(order)
         for a, b in zip(order, order[1:]):
             self.next[a], self.prev[b] = b, a
         self.last = order[-1]
@@ -83,53 +80,51 @@ class BandList:
         else:
             self.last = new
 
-
 def build(last):
-    starts = np.r_[0, np.nonzero(last[1:] != last[:-1])[0] + 1]
-    widths = np.diff(np.r_[starts, len(last)]).tolist()
+    starts = np.r_[0, np.nonzero(last[1:] != last[:-1])[0]+1]
+    widths = np.diff(np.r_[starts,len(last)]).tolist()
     labels = last[starts].tolist()
     r = len(labels)
     bottom = BandList(list(range(r)))
-    top = BandList(sorted(range(r), key=labels.__getitem__))
+    top = BandList(sorted(range(r),key=labels.__getitem__))
     word = list(range(r))
-    rules = [None] * r
-    sizes = [1] * r
+    rules = [None]*r
+    sizes = [1]*r
     while top.last != bottom.last:
-        a, z = top.last, bottom.last
+        a,z = top.last,bottom.last
         rule = len(rules)
-        children = (word[z], word[a])
+        children = (word[z],word[a])
         sizes.append(sum(sizes[i] for i in children))
         rules.append(children)
         if widths[a] > widths[z]:
             widths[a] -= widths[z]
             word[z] = rule
             bottom.remove(z)
-            bottom.insert_after(z, a)
+            bottom.insert_after(z,a)
         elif widths[a] < widths[z]:
             widths[z] -= widths[a]
             word[a] = rule
             top.remove(a)
-            top.insert_after(a, z)
+            top.insert_after(a,z)
         else:
             top.remove(a)
             bottom.remove(z)
-            bottom.replace(a, z)
+            bottom.replace(a,z)
             word[z] = rule
-    root = word[top.last]
+    root=word[top.last]
     assert sizes[root] == len(last)
-    return rules, sizes, root, labels, starts
+    return rules,sizes,root,labels,starts
 
-
-def expand(roots, labels, rules):
-    data = bytearray()
-    stack = list(reversed(roots))
+def expand(roots,labels,rules):
+    data=bytearray()
+    stack=list(reversed(roots))
     while stack:
-        v = stack.pop()
+        v=stack.pop()
         if rules[v] is None:
             data.append(labels[v])
         else:
-            a, b = rules[v]
-            stack.extend([b, a])
+            a,b=rules[v]
+            stack.extend([b,a])
     return bytes(data)
 
 
@@ -140,7 +135,7 @@ def suffix_order(symbols):
     while n:
         other = np.full(n, -1, dtype=np.int64)
         if step < n:
-            other[: n - step] = rank[step:]
+            other[:n-step] = rank[step:]
         order = np.lexsort((other, rank))
         a, b = rank[order], other[order]
         boundaries = (a[1:] != a[:-1]) | (b[1:] != b[:-1])
@@ -164,13 +159,13 @@ def longest_previous_factors(symbols, with_sources=False):
         if x == 0:
             h = 0
             continue
-        q = sa[x - 1]
-        while p + h < n and q + h < n and symbols[p + h] == symbols[q + h]:
+        q = sa[x-1]
+        while p+h < n and q+h < n and symbols[p+h] == symbols[q+h]:
             h += 1
         lcp[x] = h
-        h = max(0, h - 1)
+        h = max(0, h-1)
     left = list(range(-1, n))
-    right = list(range(1, n + 1))
+    right = list(range(1, n+1))
     extent = [0] * n
     sources = [-1] * n
     for p in reversed(range(n)):
@@ -189,11 +184,11 @@ def longest_previous_factors(symbols, with_sources=False):
 def min_events(widths, extent, threshold, run_starts, return_plan=False):
     n = len(widths)
     offsets = [0, *accumulate(widths)]
-    best = [0] * (n + 1)
+    best = [0] * (n+1)
     choices = deque()
     insert = 0
-    previous = [None] * (n + 1) if return_plan else None
-    for j in range(1, n + 1):
+    previous = [None] * (n+1) if return_plan else None
+    for j in range(1, n+1):
         while insert < j and offsets[insert] + threshold <= offsets[j]:
             while choices and best[choices[-1]] >= best[insert]:
                 choices.pop()
@@ -201,8 +196,8 @@ def min_events(widths, extent, threshold, run_starts, return_plan=False):
             insert += 1
         while choices and choices[0] + extent[choices[0]] < j:
             choices.popleft()
-        if run_starts[j - 1] == j - 1 or best[j - 1] < best[base]:
-            base = j - 1
+        if run_starts[j-1] == j-1 or best[j-1] < best[base]:
+            base = j-1
         start, overlay = base, False
         if choices and best[choices[0]] < best[base]:
             start, overlay = choices[0], True
@@ -223,19 +218,20 @@ def min_events(widths, extent, threshold, run_starts, return_plan=False):
 
 def brute(symbols, w, L, runs):
     n = len(w)
-    cost = [0] + [n + 1] * n
+    cost = [0] + [n+1] * n
     max_match = []
     for i in range(n):
         M = 0
         for p in range(i):
             match = 0
-            while i + match < n and symbols[i + match] == symbols[p + match]:
+            while i+match < n and symbols[i+match] == symbols[p+match]:
                 match += 1
             M = max(match, M)
         max_match.append(M)
-        for j in range(i + 1, n + 1):
-            if (j - i <= M and sum(w[i:j]) >= L) or runs[j - 1] <= i:
-                cost[j] = min(cost[j], 1 + cost[i])
+        for j in range(i+1,n+1):
+            if ((j-i <= M and sum(w[i:j]) >= L)
+                    or runs[j-1] <= i):
+                cost[j] = min(cost[j], 1+cost[i])
     return max_match, cost[-1]
 
 
@@ -243,10 +239,10 @@ def test():
     cases = 0
     for n in range(1, 10):
         for symbols in product(range(2), repeat=n):
-            width = [2 + x for x in symbols]
+            width = [2+x for x in symbols]
             lpf = longest_previous_factors(symbols)
             for pipe in (1, 2, 3):
-                runs = [i - i % pipe for i in range(n)]
+                runs = [i-i%pipe for i in range(n)]
                 for L in (1, 3, 5, 7):
                     ref, cost = brute(symbols, width, L, runs)
                     assert ref == lpf and min_events(width, lpf, L, runs) == cost
@@ -278,7 +274,7 @@ def replay(plan, widths, events, sources, root_text):
 def census(path):
     raw = Path(path).read_bytes()[:200000]
     encoded = rle1(raw)
-    bwt = np.frombuffer(encoded, dtype=np.uint8)[(cyclic_sa(encoded) - 1) % len(encoded)]
+    bwt = np.frombuffer(encoded, dtype=np.uint8)[(cyclic_sa(encoded)-1) % len(encoded)]
     rules, sizes, root, labels, _ = build(bwt)
     text = expand([root], labels, rules)
     first = {}
@@ -288,14 +284,14 @@ def census(path):
     while tasks:
         v = tasks.pop()
         if v in first:
-            events.append((v, first[v] - p))
+            events.append((v, first[v]-p))
         else:
             first[v] = p
             if rules[v] is not None:
-                a, b = rules[v]
-                tasks += [b, a]
+                a,b = rules[v]
+                tasks += [b,a]
                 continue
-            events.append((v, None))
+            events.append((v,None))
         p += sizes[v]
     assert p == len(text)
     structural = []
@@ -303,45 +299,34 @@ def census(path):
     for i, children in enumerate(rules):
         key = labels[i] if children is None else tuple(structural[v] for v in children)
         structural.append(interner.setdefault(key, len(interner)))
-    raw_ids = [v for v, _ in events]
+    raw_ids = [v for v,_ in events]
     widths = [sizes[v] for v in raw_ids]
     byte_table = {}
     spelling = []
-    offsets = [0, *accumulate(widths)]
-    for a, b in zip(offsets, offsets[1:]):
+    offsets = [0,*accumulate(widths)]
+    for a,b in zip(offsets, offsets[1:]):
         key = text[a:b]
         spelling.append(byte_table.setdefault(key, len(byte_table)))
     peephole = []
-    for i, (_, delta) in enumerate(events):
-        peephole.append(i if i == 0 or delta != events[i - 1][1] else peephole[-1])
+    for i, (_,delta) in enumerate(events):
+        peephole.append(i if i==0 or delta!=events[i-1][1] else peephole[-1])
     print(path, "events", len(events), "peepholed", len(set(peephole)))
-    for name, ids in (
-        ("raw", raw_ids),
-        ("struct", [structural[v] for v in raw_ids]),
-        ("bytes", spelling),
-    ):
+    for name, ids in (("raw", raw_ids),("struct", [structural[v] for v in raw_ids]),("bytes", spelling)):
         lpf, sources = longest_previous_factors(ids, with_sources=True)
-        for L in (8, 16):
+        for L in (8,16):
             line = []
-            for run_starts in (range(len(events)), peephole):
+            for run_starts in (range(len(events)),peephole):
                 plan = min_events(widths, lpf, L, run_starts, return_plan=True)
                 replay(plan, widths, events, sources, text)
                 line.append(len(plan))
-            print(
-                name,
-                L,
-                "raw/peepholed costs",
-                *line,
-                "fractions",
-                *(round(x / len(events), 4) for x in line),
-            )
+            print(name, L, "raw/peepholed costs", *line, "fractions", *(round(x/len(events),4) for x in line))
 
 
 if __name__ == "__main__":
-    a = argparse.ArgumentParser(description=__doc__)
-    a.add_argument("--test", action="store_true")
-    a.add_argument("paths", nargs="*")
-    args = a.parse_args()
+    a=argparse.ArgumentParser(description=__doc__)
+    a.add_argument("--test",action="store_true")
+    a.add_argument("paths",nargs="*")
+    args=a.parse_args()
     if args.test:
         test()
     for p in args.paths:

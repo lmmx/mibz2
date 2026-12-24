@@ -58,42 +58,10 @@ EVIDENCE_BUNDLES = {
 # Exact scale-8 BWT row counts measured by scanning pinned v0.5.22 ab gen 8 corpora
 # (matching 485aec45 references.json output lengths and SHA-256 digests).
 SCALE8_BWT_ROWS = {
-    "pattern": {
-        "blocks": 44,
-        "tot_bwt": 39_200_000,
-        "r_over_n": 0.00001,
-        "tt_dbl8": 0,
-        "base_8w_hwm_mib": 2.48,
-        "base_8w_tch_mib": 1.44,
-        "base_8w_pages": 646,
-    },
-    "text": {
-        "blocks": 30,
-        "tot_bwt": 26_541_110,
-        "r_over_n": 0.22026,
-        "tt_dbl8": 3,
-        "base_8w_hwm_mib": 2.68,
-        "base_8w_tch_mib": 1.72,
-        "base_8w_pages": 691,
-    },
-    "records": {
-        "blocks": 22,
-        "tot_bwt": 19_200_003,
-        "r_over_n": 0.99684,
-        "tt_dbl8": 0,
-        "base_8w_hwm_mib": 2.44,
-        "base_8w_tch_mib": 1.47,
-        "base_8w_pages": 648,
-    },
-    "random": {
-        "blocks": 18,
-        "tot_bwt": 16_000_004,
-        "r_over_n": 0.99220,
-        "tt_dbl8": 0,
-        "base_8w_hwm_mib": 2.33,
-        "base_8w_tch_mib": 1.34,
-        "base_8w_pages": 623,
-    },
+    "pattern": {"blocks": 44, "tot_bwt": 39_200_000, "r_over_n": 0.00001, "tt_dbl8": 0, "base_8w_hwm_mib": 2.48, "base_8w_tch_mib": 1.44, "base_8w_pages": 646},
+    "text": {"blocks": 30, "tot_bwt": 26_541_110, "r_over_n": 0.22026, "tt_dbl8": 3, "base_8w_hwm_mib": 2.68, "base_8w_tch_mib": 1.72, "base_8w_pages": 691},
+    "records": {"blocks": 22, "tot_bwt": 19_200_003, "r_over_n": 0.99684, "tt_dbl8": 0, "base_8w_hwm_mib": 2.44, "base_8w_tch_mib": 1.47, "base_8w_pages": 648},
+    "random": {"blocks": 18, "tot_bwt": 16_000_004, "r_over_n": 0.99220, "tt_dbl8": 0, "base_8w_hwm_mib": 2.33, "base_8w_tch_mib": 1.34, "base_8w_pages": 623},
 }
 
 
@@ -168,24 +136,13 @@ def audit_485aec45(raw: bytes) -> dict:
             if (rnd % 2 == 0 and bp < hp) or (rnd % 2 == 1 and hp < bp):
                 order_ok += 1
 
-        wall_ci = paired_gm_ci(
-            [(rmap[i]["base"]["wall"], rmap[i]["head"]["wall"]) for i in range(16)]
-        )
-        rss_ci = paired_gm_ci(
-            [(rmap[i]["base"]["rss_kb"], rmap[i]["head"]["rss_kb"]) for i in range(16)]
-        )
-        cyc_ci = paired_gm_ci(
-            [(rmap[i]["base"]["cycles"], rmap[i]["head"]["cycles"]) for i in range(16)]
-        )
-        ins_ci = paired_gm_ci(
-            [(rmap[i]["base"]["instructions"], rmap[i]["head"]["instructions"]) for i in range(16)]
-        )
+        wall_ci = paired_gm_ci([(rmap[i]["base"]["wall"], rmap[i]["head"]["wall"]) for i in range(16)])
+        rss_ci = paired_gm_ci([(rmap[i]["base"]["rss_kb"], rmap[i]["head"]["rss_kb"]) for i in range(16)])
+        cyc_ci = paired_gm_ci([(rmap[i]["base"]["cycles"], rmap[i]["head"]["cycles"]) for i in range(16)])
+        ins_ci = paired_gm_ci([(rmap[i]["base"]["instructions"], rmap[i]["head"]["instructions"]) for i in range(16)])
 
         want_cell = summ["cells"][f"{corp}/{th}"]
-        for got, want in [
-            (wall_ci, want_cell["wall_ratio_ci"]),
-            (rss_ci, want_cell["rss_ratio_ci"]),
-        ]:
+        for got, want in [(wall_ci, want_cell["wall_ratio_ci"]), (rss_ci, want_cell["rss_ratio_ci"])]:
             for a, b in zip(got, want):
                 max_ci_diff = max(max_ci_diff, abs(a - b))
 
@@ -193,15 +150,9 @@ def audit_485aec45(raw: bytes) -> dict:
         head_cycs = statistics.median(rmap[i]["head"]["cycles"] for i in range(16))
         base_inss = statistics.median(rmap[i]["base"]["instructions"] for i in range(16))
         head_inss = statistics.median(rmap[i]["head"]["instructions"] for i in range(16))
-        drss_kib = statistics.median(
-            rmap[i]["head"]["rss_kb"] - rmap[i]["base"]["rss_kb"] for i in range(16)
-        )
-        dcyc = statistics.median(
-            rmap[i]["head"]["cycles"] - rmap[i]["base"]["cycles"] for i in range(16)
-        )
-        dins = statistics.median(
-            rmap[i]["head"]["instructions"] - rmap[i]["base"]["instructions"] for i in range(16)
-        )
+        drss_kib = statistics.median(rmap[i]["head"]["rss_kb"] - rmap[i]["base"]["rss_kb"] for i in range(16))
+        dcyc = statistics.median(rmap[i]["head"]["cycles"] - rmap[i]["base"]["cycles"] for i in range(16))
+        dins = statistics.median(rmap[i]["head"]["instructions"] - rmap[i]["base"]["instructions"] for i in range(16))
         saved_pages = -drss_kib / 4.0
         cyc_per_saved_page = (-dcyc / saved_pages) if saved_pages > 50 else None
 
@@ -215,9 +166,7 @@ def audit_485aec45(raw: bytes) -> dict:
             "drss_mib_med": round(drss_kib / 1024.0, 3),
             "dcyc_m_med": round(dcyc / 1e6, 2),
             "dins_m_med": round(dins / 1e6, 2),
-            "cyc_per_saved_4k_page": round(cyc_per_saved_page, 1)
-            if cyc_per_saved_page is not None
-            else None,
+            "cyc_per_saved_4k_page": round(cyc_per_saved_page, 1) if cyc_per_saved_page is not None else None,
         }
         if th == 1 and corp in SCALE8_BWT_ROWS:
             bwt_rows = SCALE8_BWT_ROWS[corp]["tot_bwt"]
@@ -253,14 +202,7 @@ def random_rows(n: int, m: int) -> list[int]:
     return out
 
 
-def sim_room_segments(
-    mode: str,
-    seg_chunk: int = 512,
-    n: int = 900_000,
-    ns_req: int = 511,
-    lanes_n: int = 32,
-    tile: int = 256,
-) -> dict:
+def sim_room_segments(mode: str, seg_chunk: int = 512, n: int = 900_000, ns_req: int = 511, lanes_n: int = 32, tile: int = 256) -> dict:
     """Exact discrete replay of src/bwt.rs::room_segments on an n-row cycle."""
     starts = sorted(set(random_rows(n, ns_req) + [0]))
     ns = len(starts)
@@ -396,16 +338,12 @@ def main() -> int:
         "decoupled_chunk512_tile256": sim_room_segments("decoupled", 512),
     }
 
-    extra_flushes_per_block = (
-        sim["head_chunk512_coupled"]["flush_calls"] - sim["base_cap3579"]["flush_calls"]
-    )
+    extra_flushes_per_block = sim["head_chunk512_coupled"]["flush_calls"] - sim["base_cap3579"]["flush_calls"]
     insns_per_extra_flush = {}
     for corp, meta in SCALE8_BWT_ROWS.items():
         cell = audit["cells"][f"{corp}/1"]
         block_equiv = meta["tot_bwt"] / 900_000.0
-        insns_per_extra_flush[corp] = round(
-            (cell["dins_m_med"] * 1e6) / (block_equiv * extra_flushes_per_block), 1
-        )
+        insns_per_extra_flush[corp] = round((cell["dins_m_med"] * 1e6) / (block_equiv * extra_flushes_per_block), 1)
 
     out = {
         "evidence_bundles": digests,
@@ -436,12 +374,8 @@ def main() -> int:
 
     SUMMARY_PATH.write_text(payload)
     print(f"Wrote {SUMMARY_PATH.relative_to(ROOT)} ({len(payload)} bytes)")
-    print(
-        f"485aec45 parity={audit['parity_exact']} timed={audit['timed_exact']} max_ci_diff={audit['max_ci_recompute_abs_diff']:.2e}"
-    )
-    print(
-        f"room_segments flushes/900k: base={sim['base_cap3579']['flush_calls']} head={sim['head_chunk512_coupled']['flush_calls']} decoupled={sim['decoupled_chunk512_tile256']['flush_calls']}"
-    )
+    print(f"485aec45 parity={audit['parity_exact']} timed={audit['timed_exact']} max_ci_diff={audit['max_ci_recompute_abs_diff']:.2e}")
+    print(f"room_segments flushes/900k: base={sim['base_cap3579']['flush_calls']} head={sim['head_chunk512_coupled']['flush_calls']} decoupled={sim['decoupled_chunk512_tile256']['flush_calls']}")
     print(f"insns/extra_flush (1T): {insns_per_extra_flush}")
     return 0
 

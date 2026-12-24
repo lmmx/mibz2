@@ -26,7 +26,6 @@ T[pos(x)], the byte L[x]; "fwd" is the next m bytes in decoder output order, T[p
 i.e. L[x], L[Psi x], ...; "bwd" (diagnostic) is the LF direction, L[x], L[LF x], ...
 Windows wrap cyclically at the block's end (at most 15 rows per block are affected).
 """
-
 import hashlib, json, sys
 import numpy as np
 
@@ -143,10 +142,8 @@ def main():
         pos, T = text_positions(L, b["primary_index"])
         c = census(L, pos, T)
         name = b["file"][:-2]
-        print(
-            f"\n## {name}: n {c['n']}, runs {c['runs']}, retained {c['retained']} "
-            f"({c['retained'] / c['n'] * 100:.1f}% of rows); first bytes {bytes(T[:24])!r}"
-        )
+        print(f"\n## {name}: n {c['n']}, runs {c['runs']}, retained {c['retained']} "
+              f"({c['retained']/c['n']*100:.1f}% of rows); first bytes {bytes(T[:24])!r}")
         for k in KS:
             cid = ids(c["cfgs"][k])
             pooled["cfgs"][k].append(c["cfgs"][k])
@@ -172,11 +169,9 @@ def report(rows):
     print("| k | dir | m | configs | top | det | det2 | det (no cap) | rel95 | modal2 |")
     print("|---|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for o in rows:
-        print(
-            f"| {o['k']} | {o['dir']} | {o['m']} | {o['configs']} | {o['top'] * 100:.1f}% | "
-            f"{o['det'] * 100:.1f}% | {o['det2'] * 100:.1f}% | {o['det_all'] * 100:.1f}% | "
-            f"{o['rel95'] * 100:.1f}% | {o['modal2'] * 100:.1f}% |"
-        )
+        print(f"| {o['k']} | {o['dir']} | {o['m']} | {o['configs']} | {o['top']*100:.1f}% | "
+              f"{o['det']*100:.1f}% | {o['det2']*100:.1f}% | {o['det_all']*100:.1f}% | "
+              f"{o['rel95']*100:.1f}% | {o['modal2']*100:.1f}% |")
 
 
 if __name__ == "__main__":

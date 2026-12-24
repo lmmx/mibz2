@@ -11,7 +11,6 @@ with constant r_0 = 4:
    (constant) and sum_r = O(r_0 log n).
 4. Cross-checks Alpha's Lazard-BWT on Fib_{2m}+$ (max_r = 4 constant by proved r_t <= r_0 invariant).
 """
-
 import sys
 
 sys.path.insert(0, "/tmp/teamwork-b")
@@ -114,9 +113,7 @@ def run_bdmr_from_runs(runs_init, p_init, use_thresh_shortcut=True):
                     best_dir = "desc"
                     best_th = th
             if best_th_cnt >= 0.9 * mc_cnt and best_th != -1:
-                in_L = [
-                    (c < best_th) if best_dir == "asc" else (c >= best_th) for c in range(sigma)
-                ]
+                in_L = [(c < best_th) if best_dir == "asc" else (c >= best_th) for c in range(sigma)]
             else:
                 in_L = in_L_mc
         else:
@@ -144,14 +141,10 @@ def main():
         # Also verify Alpha's Lazard-BWT on exact bytes
         T_a, st_a = alpha.lazard_decode(bytes(L), p, mode="both", measure=True)
         assert list(T_a) == T and st_a["max_live_r"] == 4
-    print(
-        "[VERIFIED] Closed form L(Fib_{2m}+$) = [(1, F_{2m-2}-1), (2,1), (0, F_{2m-1}), (1,1)] and Alpha max_r=4 PASSED for 2m=8..20.\n"
-    )
+    print("[VERIFIED] Closed form L(Fib_{2m}+$) = [(1, F_{2m-2}-1), (2,1), (0, F_{2m-1}), (1,1)] and Alpha max_r=4 PASSED for 2m=8..20.\n")
 
     print("=== 2. Scaling up to k=80 (n=3.79e16): Beta Variant B (thresh) vs Pure Max-Cut ===")
-    print(
-        f"{'k':>3} {'n':>18} | {'VarB rds':>8} {'VarB max_r':>10} {'VarB sum_r':>10} {'sr/k^2':>7} | {'MC max_r':>8} {'MC sum_r':>8}"
-    )
+    print(f"{'k':>3} {'n':>18} | {'VarB rds':>8} {'VarB max_r':>10} {'VarB sum_r':>10} {'sr/k^2':>7} | {'MC max_r':>8} {'MC sum_r':>8}")
     print("-" * 86)
     for k in [8, 12, 16, 20, 24, 30, 40, 50, 60, 80]:
         f_km2, f_km1 = F[k - 2], F[k - 1]
@@ -159,9 +152,7 @@ def main():
         n = f_km2 + f_km1 + 1
         rds_b, mr_b, sr_b, _ = run_bdmr_from_runs(runs, f_km2 - 1, use_thresh_shortcut=True)
         rds_m, mr_m, sr_m, _ = run_bdmr_from_runs(runs, f_km2 - 1, use_thresh_shortcut=False)
-        print(
-            f"{k:3d} {n:18d} | {rds_b:8d} {mr_b:10d} {sr_b:10d} {sr_b / (k * k):7.3f} | {mr_m:8d} {sr_m:8d}"
-        )
+        print(f"{k:3d} {n:18d} | {rds_b:8d} {mr_b:10d} {sr_b:10d} {sr_b/(k*k):7.3f} | {mr_m:8d} {sr_m:8d}")
 
 
 if __name__ == "__main__":

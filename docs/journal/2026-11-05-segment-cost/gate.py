@@ -11,12 +11,10 @@ Inputs (all files under segcost/out):
   (docs/journal/2026-11-05-binding-census/walk.md:111, :125, :129; refit by
   census/C/scripts/fit.py on docs/journal/2026-11-05-coresident-walk/).
 """
-
 import re
 import sys
 
 import os
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from cgparse import parse  # noqa: E402
 
@@ -58,13 +56,8 @@ def main():
         w, _ = ir(f"{O}/cg-lean{bits}-w2-512K.out", ["lean_walk"])
         j, _ = ir(f"{O}/cg-lean{bits}-w2-512K.out", ["lean_join", "memcpy", "memmove"])
         lean[bits] = (t, w, j, bcm)
-        print(
-            f"lean K={1 << bits}: Ir {t:,} = {t / N:.2f} Ir/B (walk {w / N:.2f}, join + copies {(t - w) / N:.2f}), Bcm {bcm:,}"
-        )
-    for l2, path in [
-        ("1 MiB (Zen 4/5)", "sim-smt-1M-b1b233.txt"),
-        ("512 KiB (Zen 3)", "sim-smt-512K-b1b233.txt"),
-    ]:
+        print(f"lean K={1 << bits}: Ir {t:,} = {t / N:.2f} Ir/B (walk {w / N:.2f}, join + copies {(t - w) / N:.2f}), Bcm {bcm:,}")
+    for l2, path in [("1 MiB (Zen 4/5)", "sim-smt-1M-b1b233.txt"), ("512 KiB (Zen 3)", "sim-smt-512K-b1b233.txt")]:
         ms = sim(f"{O}/{path}", r"mfull L32 S512 ")
         print(f"\nSMT pair, L2 {l2}: master (mfull S512) {ms['all']:.4f} L2 misses/B")
         for kind in ("lean", "lean2"):

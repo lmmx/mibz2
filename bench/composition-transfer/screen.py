@@ -322,12 +322,8 @@ def main() -> int:
     smoke = "--smoke" in sys.argv[2:]
     crossover = "--crossover" in sys.argv[2:]
     (out / "raw").mkdir(parents=True, exist_ok=False)
-    meta = {
-        "registration": (CROSSOVER_REGISTRATION if crossover else REGISTRATION),
-        "smoke": smoke,
-        "seed": SEED,
-        "architecture_crossover": crossover,
-    }
+    meta = {"registration": (CROSSOVER_REGISTRATION if crossover else REGISTRATION),
+            "smoke": smoke, "seed": SEED, "architecture_crossover": crossover}
     try:
         check_baseline_env()
         cores = None
@@ -444,13 +440,10 @@ def crossover_arms(t):
 def crossover_cells(smoke=False):
     if smoke:
         return [("text", 1, "unpinned", 3), ("text", 2, "unpinned", 3)]
-    return [
-        (c, t, placement, ROUNDS.get(c, GUARD_ROUNDS))
-        for c in (*PRIMARY, *GUARDS)
-        for t in (CROSSOVER_THREADS if c in PRIMARY else CROSSOVER_THREADS[:8])
-        for placement in ("unpinned", "pinned")
-        if placement != "pinned" or t <= 10
-    ]
+    return [(c, t, placement, ROUNDS.get(c, GUARD_ROUNDS))
+            for c in (*PRIMARY, *GUARDS)
+            for t in (CROSSOVER_THREADS if c in PRIMARY else CROSSOVER_THREADS[:8])
+            for placement in ("unpinned", "pinned") if placement != "pinned" or t <= 10]
 
 
 def crossover_cell(rows, corpus, t, rounds, status):
@@ -460,13 +453,8 @@ def crossover_cell(rows, corpus, t, rounds, status):
     valid = status == "ok"
     for row in rows:
         a, r = row["arm"], row["round"]
-        if (
-            a not in by_arm
-            or row["corpus"] != corpus
-            or row["t"] != t
-            or r in by_arm.get(a, {})
-            or row["wall_ns"] <= 0
-        ):
+        if (a not in by_arm or row["corpus"] != corpus or row["t"] != t
+                or r in by_arm.get(a, {}) or row["wall_ns"] <= 0):
             valid = False
             continue
         by_arm[a][r] = row["wall_ns"] / 1e6
@@ -476,23 +464,11 @@ def crossover_cell(rows, corpus, t, rounds, status):
     ci = paired_ratio_ci(cand, base, SEED + t + sum(map(ord, corpus)))
     valid = max(iqr_ratio(base), iqr_ratio(cand)) <= MAX_IQR
     # Unlike the historical transfer decision, report *every* credible primary loss.
-    classification = (
-        "INVALID"
-        if not valid
-        else "FASTER"
-        if ci["hi"] < 1
-        else "SLOWER"
-        if ci["lo"] > 1
-        else "UNRESOLVED"
-    )
-    return {
-        **ci,
-        "class": classification,
-        "base_ms": statistics.median(base),
-        "cand_ms": statistics.median(cand),
-        "base_iqr": iqr_ratio(base),
-        "cand_iqr": iqr_ratio(cand),
-    }
+    classification = ("INVALID" if not valid else "FASTER" if ci["hi"] < 1
+                      else "SLOWER" if ci["lo"] > 1 else "UNRESOLVED")
+    return {**ci, "class": classification, "base_ms": statistics.median(base),
+            "cand_ms": statistics.median(cand), "base_iqr": iqr_ratio(base),
+            "cand_iqr": iqr_ratio(cand)}
 
 
 def run_crossover(driver, out, files, refs, cores, smoke):
@@ -504,69 +480,38 @@ def run_crossover(driver, out, files, refs, cores, smoke):
         (cell_out / "raw").mkdir(parents=True, exist_ok=True)
         cpus = [core[0] for core in cores[:t]] if placement == "pinned" else None
         time.sleep(SETTLE_S)
-        rows, status = run_cell(
-            driver,
-            cell_out,
-            corpus,
-            files[corpus],
-            refs[corpus],
-            t,
-            rounds,
-            SEED % 2,
-            arms_override=crossover_arms(t),
-            cpus=cpus,
-            plans=True,
-        )
+        rows, status = run_cell(driver, cell_out, corpus, files[corpus], refs[corpus],
+                                t, rounds, SEED % 2, arms_override=crossover_arms(t),
+                                cpus=cpus, plans=True)
         plan_rows = {}
         raw_path = cell_out / "raw" / f"{corpus}-t{t}.tsv"
         for line in raw_path.read_text().splitlines():
             f = line.split("\t")
             if f[0] == "PLAN" and len(f) >= 8:
-                plan_rows[f[2]] = {
-                    "workers": int(f[4]),
-                    "decoder_threads": int(f[5]),
-                    "window": int(f[6]),
-                    "built": f[7],
-                }
+                plan_rows[f[2]] = {"workers": int(f[4]), "decoder_threads": int(f[5]),
+                                   "window": int(f[6]), "built": f[7]}
         if set(plan_rows) != set(crossover_arms(t)):
             status = "missing execution plan"
-        cell = {
-            "corpus": corpus,
-            "requested_threads": t,
-            "placement": placement,
-            "plans": plan_rows,
-            "cpus": cpus,
-            "arms": crossover_arms(t),
-            **crossover_cell(rows, corpus, t, rounds, status),
-        }
+        cell = {"corpus": corpus, "requested_threads": t, "placement": placement,
+                "plans": plan_rows,
+                "cpus": cpus, "arms": crossover_arms(t),
+                **crossover_cell(rows, corpus, t, rounds, status)}
         results.append(cell)
-        save(
-            out / "crossover.json",
-            {"cells": results, "complete": False, "adoption": "NOT EVALUATED", "smoke": smoke},
-        )
+        save(out / "crossover.json", {"cells": results, "complete": False,
+                                      "adoption": "NOT EVALUATED", "smoke": smoke})
     # No single crossing is assumed; retain all cells, including holes/reversals.
     complete = all(c["class"] != "INVALID" for c in results)
-    save(
-        out / "crossover.json",
-        {"cells": results, "complete": complete, "adoption": "NOT EVALUATED", "smoke": smoke},
-    )
-    lines = [
-        "| corpus | requested T | placement | wall ratio [95% CI] | result |",
-        "|---|---:|---|---|---|",
-    ]
+    save(out / "crossover.json", {"cells": results, "complete": complete,
+                                  "adoption": "NOT EVALUATED", "smoke": smoke})
+    lines = ["| corpus | requested T | placement | wall ratio [95% CI] | result |",
+             "|---|---:|---|---|---|"]
     for c in sorted(results, key=lambda x: (x["corpus"], x["placement"], x["requested_threads"])):
-        ratio = f"{c['median']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}]" if "median" in c else "missing"
-        lines.append(
-            f"| {c['corpus']} | {c['requested_threads']} | {c['placement']} | {ratio} | {c['class']} |"
-        )
+        ratio = (f"{c['median']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}]"
+                 if "median" in c else "missing")
+        lines.append(f"| {c['corpus']} | {c['requested_threads']} | {c['placement']} | {ratio} | {c['class']} |")
     (out / "summary.md").write_text("\n".join(lines) + "\n")
-    outcome = (
-        "SMOKE (not evidence)"
-        if smoke
-        else "CROSSOVER MEASURED (not adoption)"
-        if complete
-        else "INCOMPLETE"
-    )
+    outcome = ("SMOKE (not evidence)" if smoke else
+               "CROSSOVER MEASURED (not adoption)" if complete else "INCOMPLETE")
     (out / "outcome.txt").write_text(outcome + "\n")
     return 0 if complete else 1
 

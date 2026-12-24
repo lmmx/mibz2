@@ -172,9 +172,7 @@ class Submit(unittest.TestCase):
             [c["path"] for c in self.comments()], ["repos/lmmx/mibz2/issues/7/comments"]
         )
 
-    def test_a_queue_file_declaring_neither_receipts_nor_channel_is_refused_and_the_bundle_kept(
-        self,
-    ):
+    def test_a_queue_file_declaring_neither_receipts_nor_channel_is_refused_and_the_bundle_kept(self):
         self.queue.write_text("# repo: lmmx/mibz2\n")
         tarball = self.bundle("VALID PASS")
         r = self.submit(tarball)
@@ -200,10 +198,8 @@ class Receipts(Submit):
 
     def setUp(self):
         super().setUp()
-        self.queue.write_text(
-            "# the queue\n# repo: lmmx/mibz2\n# receipts: evidence\n"
-            "bench-three-team  master  expect=25m  what\n"
-        )
+        self.queue.write_text("# the queue\n# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-three-team  master  expect=25m  what\n")
         gh = self.tmp / "gh"
         gh.write_text(NO_GH)
         self.env["FAKE_GH_CALLS"] = str(self.tmp / "gh-calls")
@@ -213,13 +209,8 @@ class Receipts(Submit):
         return json.loads(git(self.remote, "show", f"evidence:receipts/{attempt}/{event}.json"))
 
     def receipt_sh(self, *args, **env):
-        return subprocess.run(
-            ["bash", str(RECEIPT), *args],
-            cwd=self.work,
-            env={**self.env, **env},
-            capture_output=True,
-            text=True,
-        )
+        return subprocess.run(["bash", str(RECEIPT), *args], cwd=self.work,
+                              env={**self.env, **env}, capture_output=True, text=True)
 
     def test_archives_and_publishes_the_evidence_receipt_once(self):
         tarball = self.bundle("VALID PASS")
@@ -268,18 +259,13 @@ class Receipts(Submit):
         attempt, started = r.stdout.split()[-2:]
         self.assertRegex(attempt, r"^bench-three-team/\d{8}T\d{6}Z-cccccccccccc$")
         rec = self.receipt(attempt, "started")
-        self.assertEqual(
-            (rec["pin"], rec["branch"], rec["args"], rec["started_at"]),
-            (pin, "master", "x y", started),
-        )
+        self.assertEqual((rec["pin"], rec["branch"], rec["args"], rec["started_at"]),
+                         (pin, "master", "x y", started))
         self.assertEqual(rec["expect_seconds"], 1500)
         from datetime import datetime, timedelta
-
         t0 = datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ")
         self.assertEqual(rec["eta"], (t0 + timedelta(minutes=25)).strftime("%Y-%m-%dT%H:%M:%SZ"))
-        self.assertEqual(
-            rec["overdue_at"], (t0 + timedelta(minutes=50)).strftime("%Y-%m-%dT%H:%M:%SZ")
-        )
+        self.assertEqual(rec["overdue_at"], (t0 + timedelta(minutes=50)).strftime("%Y-%m-%dT%H:%M:%SZ"))
         r = self.receipt_sh("end", attempt, "bench-three-team", pin, "3", started, "/state/log")
         self.assertEqual(r.returncode, 0, r.stderr)
         end = self.receipt(attempt, "ended")
@@ -288,11 +274,9 @@ class Receipts(Submit):
     # The exploratory lane (owner sign-off, 21 December 2026): the label comes from the trusted
     # queue's lane= column, and every record of the run carries it; nothing else changes.
     def lane_queue(self, lane="lane=exploratory"):
-        self.queue.write_text(
-            "# repo: lmmx/mibz2\n# receipts: evidence\n"
-            f"bench-three-team  master  expect=25m  {lane}  what\n"
-            f"three-team-policy  master  expect=25m  pin={'a' * 40}  {lane}  what\n"
-        )
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              f"bench-three-team  master  expect=25m  {lane}  what\n"
+                              f"three-team-policy  master  expect=25m  pin={'a' * 40}  {lane}  what\n")
 
     def test_an_exploratory_runs_start_and_end_receipts_are_labelled(self):
         self.lane_queue()
@@ -304,20 +288,10 @@ class Receipts(Submit):
         r = self.receipt_sh("end", attempt, "bench-three-team", pin, "0", started, "/state/log")
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(self.receipt(attempt, "ended")["lane"], "exploratory")
-        r = self.receipt_sh(
-            "interrupted",
-            attempt.replace("-cccccccccccc", "-dddddddddddd"),
-            "bench-three-team",
-            "d" * 40,
-            started,
-            "/state/log",
-            "power loss",
-        )
+        r = self.receipt_sh("interrupted", attempt.replace("-cccccccccccc", "-dddddddddddd"),
+                            "bench-three-team", "d" * 40, started, "/state/log", "power loss")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(
-            self.receipt(attempt.replace("-cccccccccccc", "-dddddddddddd"), "ended")["lane"],
-            "exploratory",
-        )
+        self.assertEqual(self.receipt(attempt.replace("-cccccccccccc", "-dddddddddddd"), "ended")["lane"], "exploratory")
 
     def test_a_production_runs_receipts_carry_no_lane(self):
         pin = "c" * 40
@@ -328,11 +302,9 @@ class Receipts(Submit):
             self.assertNotIn("lane", self.receipt(attempt, event))
 
     def test_a_label_in_the_description_or_another_recipes_row_is_not_the_lane(self):
-        self.queue.write_text(
-            "# repo: lmmx/mibz2\n# receipts: evidence\n"
-            "bench-three-team  master  expect=25m  what lane=exploratory\n"
-            "bench-other  master  lane=exploratory  what\n"
-        )
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-three-team  master  expect=25m  what lane=exploratory\n"
+                              "bench-other  master  lane=exploratory  what\n")
         r = self.receipt_sh("start", "bench-three-team", "c" * 40, "master", "/state/log")
         self.assertNotIn("lane", self.receipt(r.stdout.split()[-2], "started"))
 
@@ -347,10 +319,7 @@ class Receipts(Submit):
         self.assertIn(f"exploratory/{run}.tar.gz.sha256", tree)
         self.assertNotIn(f"{run}.tar.gz", tree, "nothing under the recipe's own directory")
         rec = self.receipt(ATTEMPT, "evidence")
-        self.assertEqual(
-            (rec["lane"], rec["run"], rec["bundle"]),
-            ("exploratory", run, f"exploratory/{run}.tar.gz"),
-        )
+        self.assertEqual((rec["lane"], rec["run"], rec["bundle"]), ("exploratory", run, f"exploratory/{run}.tar.gz"))
         git(self.remote, "cat-file", "-e", f"{rec['evidence_commit']}:exploratory/{run}.tar.gz")
         again = self.submit(tarball)  # still once
         self.assertEqual(again.returncode, 0, again.stderr)
@@ -364,9 +333,7 @@ class Receipts(Submit):
         self.assertFalse([t for t in tree if t.startswith("exploratory/")], tree)
         self.assertNotIn("lane", self.receipt(ATTEMPT, "evidence"))
 
-    def test_a_cooperative_bundle_is_refused_in_the_exploratory_lane_before_anything_is_archived(
-        self,
-    ):
+    def test_a_cooperative_bundle_is_refused_in_the_exploratory_lane_before_anything_is_archived(self):
         self.lane_queue()
         tarball = self.bundle("VALID PASS")
         run = tarball.parent / tarball.name.removesuffix(".tar.gz")
@@ -376,21 +343,12 @@ class Receipts(Submit):
         r = self.submit(tarball)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("not part of the exploratory lane", r.stderr)
-        self.assertEqual(
-            subprocess.run(
-                ["git", "rev-parse", "-q", "--verify", "evidence"],
-                cwd=self.remote,
-                capture_output=True,
-            ).returncode,
-            1,
-            "nothing was archived",
-        )
+        self.assertEqual(subprocess.run(["git", "rev-parse", "-q", "--verify", "evidence"], cwd=self.remote,
+                                        capture_output=True).returncode, 1, "nothing was archived")
 
     def test_an_unestimated_or_malformed_expect_has_no_eta(self):
-        self.queue.write_text(
-            "# repo: lmmx/mibz2\n# receipts: evidence\n"
-            "bench-a  master  what\nbench-b  master  expect=soon  what\n"
-        )
+        self.queue.write_text("# repo: lmmx/mibz2\n# receipts: evidence\n"
+                              "bench-a  master  what\nbench-b  master  expect=soon  what\n")
         for recipe, declared in (("bench-a", ""), ("bench-b", "malformed")):
             r = self.receipt_sh("start", recipe, "d" * 40, "master", "")
             self.assertEqual(r.returncode, 0, r.stderr)
@@ -402,18 +360,14 @@ class Receipts(Submit):
         f = self.tmp / "r.json"
         f.write_text('{"a": 1}\n')
         self.assertEqual(self.receipt_sh("publish", ATTEMPT, "ended", str(f)).returncode, 0)
-        self.assertIn(
-            "already published", self.receipt_sh("publish", ATTEMPT, "ended", str(f)).stdout
-        )
+        self.assertIn("already published",
+                      self.receipt_sh("publish", ATTEMPT, "ended", str(f)).stdout)
         f.write_text('{"a": 2}\n')
         r = self.receipt_sh("publish", ATTEMPT, "ended", str(f))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("different contents", r.stderr)
-        for bad in (
-            ("publish", "x/y", "ended", str(f)),
-            ("publish", ATTEMPT, "note", str(f)),
-            ("start", "bench-a", "abc", "master", ""),
-        ):
+        for bad in (("publish", "x/y", "ended", str(f)), ("publish", ATTEMPT, "note", str(f)),
+                    ("start", "bench-a", "abc", "master", "")):
             self.assertNotEqual(self.receipt_sh(*bad).returncode, 0, bad)
 
     # the inherited channel tests do not apply to a repository without a channel
@@ -452,12 +406,8 @@ class BundleRecordsCommit(unittest.TestCase):
 
     def bundle(self, d, cwd):
         subprocess.run(
-            ["bash", str(BUNDLE), str(d)],
-            cwd=cwd,
-            env=self.env,
-            check=True,
-            capture_output=True,
-            text=True,
+            ["bash", str(BUNDLE), str(d)], cwd=cwd, env=self.env, check=True,
+            capture_output=True, text=True,
         )
         with tarfile.open(f"{d}.tar.gz") as t:
             return {m.name: t.extractfile(m).read().decode() for m in t.getmembers() if m.isfile()}

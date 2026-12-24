@@ -1,5 +1,4 @@
 """Dense, independent structural controls. The timed decoder never calls these."""
-
 import argparse
 from collections import Counter, deque
 from itertools import accumulate
@@ -42,7 +41,7 @@ def copy_screen(column, primary):
         a, b = (a + 1) % n, (b + 1) % n
         while length:
             size = min(length, n - a, n - b)
-            assert text[a : a + size] == text[b : b + size]
+            assert text[a:a + size] == text[b:b + size]
             arcs.append((a, b, size, node))
             length -= size
             a, b = (a + size) % n, (b + size) % n
@@ -101,10 +100,8 @@ def twins():
                 z = f[z]
                 height += 1
             walks.append(height)
-        print(
-            f"L={''.join(map(str, column))} primary=0 displacement={f[longest] - longest} "
-            f"entries={entering} heights={walks} literal_work_per_parallel_band={walks[0]}"
-        )
+        print(f"L={''.join(map(str,column))} primary=0 displacement={f[longest]-longest} "
+              f"entries={entering} heights={walks} literal_work_per_parallel_band={walks[0]}")
         assert len(walks) == entering and 3 == sum(walks) and len(set(walks)) == 1
 
 

@@ -38,7 +38,9 @@ def make(raw, arms, out):
         mode = conf[1:]
         if mode in ("t1", "t4"):
             blocks = [v for k, v in rows.items() if k != "pass"]
-            rows["sum of block times"] = [sum(pair[i] for pair in blocks) for i in range(2)]
+            rows["sum of block times"] = [
+                sum(pair[i] for pair in blocks) for i in range(2)
+            ]
         for key, (ref, cand) in rows.items():
             stage = "wall"
             unit = "us"
@@ -85,7 +87,9 @@ def make(raw, arms, out):
         arm, base = arms[a]
         writer.writerow(
             [
-                {"s": "admitted" if block != "stream" else "wikidata", "d": "dense"}[ds],
+                {"s": "admitted" if block != "stream" else "wikidata", "d": "dense"}[
+                    ds
+                ],
                 w,
                 mode,
                 block,

@@ -503,7 +503,9 @@ def score(rows, refs, aligned_exe=None, rounds=ROUNDS):
                 f"wikidata/8 95% CI upper bound {hi:.4f} exceeds 0.985 (requires >= 1.5% gain)"
             )
         if (cell == ("wikidata", 10) or corpus in GUARD_CORPORA) and ratio > 1.010:
-            findings.append(f"{corpus}/{k} regressed by {(ratio - 1.0) * 100:.2f}% (> 1.0% limit)")
+            findings.append(
+                f"{corpus}/{k} regressed by {(ratio - 1.0) * 100:.2f}% (> 1.0% limit)"
+            )
         if rss_ratio > 1.020:
             findings.append(f"{corpus}/{k} peak RSS ratio {rss_ratio:.4f} exceeds 1.020")
         cells[f"{corpus}/{k}"] = detail

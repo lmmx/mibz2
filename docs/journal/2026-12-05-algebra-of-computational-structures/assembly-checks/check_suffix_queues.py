@@ -253,10 +253,10 @@ def shared_exterior():
     lower, upper, mark = 2, 5, 2
     assert a[:lower] == b[:lower] and a[upper:] == b[upper:] and Counter(a) == Counter(b)
     low, direct, high, *_ = build_queues(a[:lower], a[upper:], Counter(a))
-    assert [
-        (byte, [w for w, _, _ in low[byte]], direct[byte], [w for w, _, _ in high[byte]])
-        for byte in sorted(low)
-    ] == [(ord("0"), [b"100"], 1, []), (ord("1"), [], 0, [b"01"])]
+    assert [(byte, [w for w, _, _ in low[byte]], direct[byte],
+             [w for w, _, _ in high[byte]]) for byte in sorted(low)] == [
+        (ord("0"), [b"100"], 1, []), (ord("1"), [], 0, [b"01"])
+    ]
     for column, expected, text in [
         (a, [b"100", b"0", b"01"], b"001100"),
         (b, [b"01", b"100", b"0"], b"010001"),

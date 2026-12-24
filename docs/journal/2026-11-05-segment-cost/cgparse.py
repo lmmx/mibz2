@@ -2,7 +2,6 @@
 
 usage: python3 -I cgparse.py OUT [--lines FILESUBSTR] [--top N]
 """
-
 import re
 import sys
 from collections import defaultdict

@@ -6,7 +6,6 @@ selected heads. Python lists and slices model endpoint edits, offset-linked
 mark lists and contiguous subranges of two external port arrays. Work counts
 are logical contraction counts, independent of Python list costs.
 """
-
 from dataclasses import dataclass, field
 from itertools import product
 import json
@@ -34,7 +33,7 @@ class Arrow:
             if lane < w:
                 self.marks.append((rank, lane, t))
             else:
-                out.marks.append((rank, lane - w, t))
+                out.marks.append((rank, lane-w, t))
         return out
 
 
@@ -55,7 +54,7 @@ def initial(records, primary, selected):
     res = {x: (1, x, end[x]) for x in unit}
     targets = heads if selected is None else set(selected)
     assert targets <= heads
-    wanted = {(h - 1) % n for h in targets} | {primary}
+    wanted = {(h-1) % n for h in targets} | {primary}
     # A mark in a start port already has its exact membership.
     own = {x: (x, 0) for x in wanted.intersection(heads)}
     top, bot = [], []
@@ -67,14 +66,14 @@ def initial(records, primary, selected):
             bot.append((h, Arrow(1, 1, start=[h])))
         if w > 1:
             b += 1
-            a = Arrow(w - 1, 1)
-            last = h + w - 1
+            a = Arrow(w-1, 1)
+            last = h+w-1
             if last in wanted:
-                a.marks.append((last, w - 2, 0))
+                a.marks.append((last, w-2, 0))
             if h < primary < last:
-                a.marks.append((primary, primary - h - 1, 0))
-            top.append((e + 1, a))
-            bot.append((h + 1, a))
+                a.marks.append((primary, primary-h-1, 0))
+            top.append((e+1, a))
+            bot.append((h+1, a))
 
     def grouped(order):
         out = []
@@ -89,7 +88,7 @@ def initial(records, primary, selected):
                 out.append(a)
         return out
 
-    return grouped(top), grouped(bot), end, res, own, wanted, b, len(heads) - len(unit)
+    return grouped(top), grouped(bot), end, res, own, wanted, b, len(heads)-len(unit)
 
 
 def paths(records, primary, selected=None):
@@ -97,7 +96,7 @@ def paths(records, primary, selected=None):
     top, bot, end, result, owner, wanted, b, s = initial(records, primary, selected)
     z = strict_internal = revisits = scalar = distinct = phases = 0
     while top:
-        x, y = top[-1], bot[-1]  # outgoing (domain), incoming (image)
+        x, y = top[-1], bot[-1]     # outgoing (domain), incoming (image)
         assert x is not y
         domain_wins = x.width > y.width
         win, active = (x, bot) if domain_wins else (y, top)
@@ -108,32 +107,32 @@ def paths(records, primary, selected=None):
             moved, D, turns = [], 0, 0
             for item in reversed(active):
                 if item is win:
-                    turns = (win.width - 1) // D
+                    turns = (win.width-1)//D
                     break
                 if D + item.width >= win.width:
                     break
                 moved.append(item)
                 D += item.width
             assert moved
-            extra = win.width - turns * D
+            extra = win.width-turns*D
             prefix = d = 0
             for item in moved:
                 if d + item.width >= extra:
                     break
                 prefix += 1
                 d += item.width
-            debit = turns * D + d
+            debit = turns*D + d
             assert 0 < debit < win.width
             transfer, old_width = win.marks, win.width
             win.width -= debit
             win.marks = []
             todo = []
             for rank, lane, t in transfer:
-                assert rank == primary or lane == old_width - 1
+                assert rank == primary or lane == old_width-1
                 if lane < win.width:
                     win.marks.append((rank, lane, t))
                 else:
-                    lap, depth = divmod(old_width - 1 - lane, D)
+                    lap, depth = divmod(old_width-1-lane, D)
                     todo.append((rank, lap, depth, t))
             before = 0
             for j, item in enumerate(moved):
@@ -141,25 +140,27 @@ def paths(records, primary, selected=None):
                 assert times > 0
                 strict_internal += times
                 distinct += 1
-                revisits += times - 1
+                revisits += times-1
                 scalar += times * (item.width if item.port() else 1)
                 u, w = item.time, item.width
                 # New path is Y X^times for a domain winner X,
                 # or X^times Y for an image winner X.
                 if not domain_wins:
-                    item.marks = [(r, lane, t + times * win.time) for r, lane, t in item.marks]
+                    item.marks = [(r, lane, t+times*win.time)
+                                  for r, lane, t in item.marks]
                 for rank, lap, depth, t in todo:
-                    if before <= depth < before + w:
+                    if before <= depth < before+w:
                         assert lap < times
-                        lane = w - 1 - (depth - before)
-                        off = u + lap * win.time if domain_wins else (times - 1 - lap) * win.time
-                        item.marks.append((rank, lane, t + off))
-                item.time += times * win.time
+                        lane = w-1-(depth-before)
+                        off = (u+lap*win.time if domain_wins
+                               else (times-1-lap)*win.time)
+                        item.marks.append((rank, lane, t+off))
+                item.time += times*win.time
                 before += w
             if prefix:
                 tail = active[-prefix:]
                 del active[-prefix:]
-                at = active.index(win) + 1
+                at = active.index(win)+1
                 active[at:at] = tail
             continue
 
@@ -174,13 +175,8 @@ def paths(records, primary, selected=None):
             top.pop()
         if not y.width:
             bot.pop()
-        joined = Arrow(
-            take,
-            yi.time + xo.time,
-            yi.start,
-            xo.stop,
-            yi.marks + [(r, lane, t + yi.time) for r, lane, t in xo.marks],
-        )
+        joined = Arrow(take, yi.time+xo.time, yi.start, xo.stop,
+                       yi.marks + [(r, lane, t + yi.time) for r, lane, t in xo.marks])
         if not joined.start:
             assert not y.width
             top[top.index(y)] = joined
@@ -194,36 +190,22 @@ def paths(records, primary, selected=None):
                 h, e = joined.start[i], joined.stop[i]
                 result[h] = (joined.time, e, end[e])
             for rank, lane, t in joined.marks:
-                assert rank not in owner and (lane == take - 1 or rank == primary)
+                assert rank not in owner and (lane == take-1 or rank == primary)
                 owner[rank] = (joined.start[lane], t)
     assert not bot and set(result) == set(end.values()) and set(owner) == wanted
     assert z <= s and distinct + revisits == b + z + strict_internal <= scalar
-    return (
-        result,
-        owner,
-        dict(
-            b=b,
-            s=s,
-            z=z,
-            K_i=strict_internal,
-            steps=distinct + revisits,
-            revisits=revisits,
-            distinct=distinct,
-            phases=phases,
-            scalar=scalar,
-        ),
-    )
+    return result, owner, dict(b=b, s=s, z=z, K_i=strict_internal,
+                               steps=distinct+revisits, revisits=revisits,
+                               distinct=distinct, phases=phases, scalar=scalar)
 
 
 def tests():
     from phi_paths import paths as scalar_paths
     from selective_phi import oracle, runs
-
-    counters = dict(
-        cases=0, strict_savings=0, turn_savings=0, scalar_steps=0, grouped_steps=0, distinct_steps=0
-    )
+    counters = dict(cases=0, strict_savings=0, turn_savings=0,
+                    scalar_steps=0, grouped_steps=0, distinct_steps=0)
     for sigma, size in ((2, 10), (3, 7)):
-        for n in range(2, size + 1):
+        for n in range(2, size+1):
             for col in product(range(sigma), repeat=n):
                 truth = oracle(col, 0)
                 if truth is None:
@@ -233,15 +215,15 @@ def tests():
                     res, own, cost = paths(rec, primary)
                     original, allmarks, stats = scalar_paths(rec, primary)
                     assert (res, own) == (original, allmarks)
-                    assert cost["scalar"] == stats["ties"] + stats["strict"]
-                    counters["cases"] += 1
-                    counters["strict_savings"] += cost["steps"] < cost["scalar"]
-                    counters["turn_savings"] += cost["revisits"] > 0
-                    counters["scalar_steps"] += cost["scalar"]
-                    counters["grouped_steps"] += cost["steps"]
-                    counters["distinct_steps"] += cost["distinct"]
+                    assert cost['scalar'] == stats['ties'] + stats['strict']
+                    counters['cases'] += 1
+                    counters['strict_savings'] += cost['steps'] < cost['scalar']
+                    counters['turn_savings'] += cost['revisits'] > 0
+                    counters['scalar_steps'] += cost['scalar']
+                    counters['grouped_steps'] += cost['steps']
+                    counters['distinct_steps'] += cost['distinct']
     print(json.dumps(counters, indent=2))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     tests()

@@ -5,7 +5,6 @@
    AND whether landed_pieces (actual output runs!) can ALSO be Omega(r^2)!
 3. Measure all 6 Wikidata blocks on Variant B (greedy) and Variant B-Parallel and check claimed numbers.
 """
-
 import random
 import sys
 from bisect import bisect_right
@@ -93,26 +92,20 @@ def test_bdmr_max_r_attack():
             if ratio > best_ratio:
                 best_ratio = ratio
                 best_small = (T, r0, st["max_r"], st["rounds"], st["total_run_work"] / r0)
-    print(
-        f"  Exhaustive binary n<=12 worst max_r/r0 = {best_ratio:.2f}x: T={best_small[0]} (r0={best_small[1]}, max_r={best_small[2]}, rounds={best_small[3]}, sum_r/r0={best_small[4]:.2f}x)"
-    )
+    print(f"  Exhaustive binary n<=12 worst max_r/r0 = {best_ratio:.2f}x: T={best_small[0]} (r0={best_small[1]}, max_r={best_small[2]}, rounds={best_small[3]}, sum_r/r0={best_small[4]:.2f}x)")
 
     for name, T in candidates:
         L, p = db.bwt_forward(T)
         r0 = len(db.runs_from_seq(L))
         got, st = db.decode_recomp(L, p, variant="B", collect_metrics=True)
         assert got == T, f"MISMATCH on {name}"
-        print(
-            f"  {name:30s} | r0={r0:5d} | rnd={st['rounds']:2d}(s={st['self_rounds']:2d}) | "
-            f"max_r/r0={st['max_r'] / r0:5.2f}x | sum_r/r0={st['total_run_work'] / r0:6.2f}x | "
-            f"max_sig={st['max_sigma']:4d} | rules/r0={st['total_rules'] / r0:5.2f}x | h={st['slp_height']:2d}"
-        )
+        print(f"  {name:30s} | r0={r0:5d} | rnd={st['rounds']:2d}(s={st['self_rounds']:2d}) | "
+              f"max_r/r0={st['max_r']/r0:5.2f}x | sum_r/r0={st['total_run_work']/r0:6.2f}x | "
+              f"max_sig={st['max_sigma']:4d} | rules/r0={st['total_rules']/r0:5.2f}x | h={st['slp_height']:2d}")
 
 
 def test_self_run_valid_bwt_quadratic():
-    print(
-        "\n=== 2. TESTING SELF-RUN CONTRACTION ON VALID BWT WITH MANY SELF-RUNS (Nested a^k b_i) ==="
-    )
+    print("\n=== 2. TESTING SELF-RUN CONTRACTION ON VALID BWT WITH MANY SELF-RUNS (Nested a^k b_i) ===")
     # Construct a VALID BWT where symbol 0 has MANY self-runs inside B_0!
     # Take T = 0^1 1 0^2 2 0^3 3 ... 0^q q (or over binary alphabet: T = 0^1 1 0^2 1 0^3 1 ... 0^q 1)!
     # In binary T = 0^1 1 0^2 1 0^3 1 ... 0^q 1:
@@ -150,15 +143,11 @@ def test_self_run_valid_bwt_quadratic():
                 else:
                     s_runs.append((off, off + w))
                 off += w
-            all_ivs = sorted(
-                [(l, r, "S", 0) for l, r in s_runs] + [(l, r, "D", d) for l, r, d in d_runs]
-            )
+            all_ivs = sorted([(l, r, 'S', 0) for l, r in s_runs] + [(l, r, 'D', d) for l, r, d in d_runs])
             iv_ends = [iv[1] for iv in all_ivs]
             stack = []
-            if u > 0:
-                stack.append((0, u, 1))
-            if v < Lc:
-                stack.append((v, Lc, 1))
+            if u > 0: stack.append((0, u, 1))
+            if v < Lc: stack.append((v, Lc, 1))
             pops = 0
             landed = 0
             while stack:
@@ -169,7 +158,7 @@ def test_self_run_valid_bwt_quadratic():
                 while cur < hi:
                     l, r, tp, d = all_ivs[idx]
                     seg_hi = hi if hi < r else r
-                    if tp == "S":
+                    if tp == 'S':
                         landed += 1
                     else:
                         if d > 0:
@@ -195,9 +184,7 @@ def test_self_run_valid_bwt_quadratic():
                     idx += 1
             tot_pops += pops
             tot_landed += landed
-        print(
-            f"  Valid BWT nested-0^k q={q:3d}: n={n:5d}, r0={r0:4d}, stack_pops={tot_pops:6d} (pops/r0={tot_pops / r0:6.2f}), landed={tot_landed:4d}"
-        )
+        print(f"  Valid BWT nested-0^k q={q:3d}: n={n:5d}, r0={r0:4d}, stack_pops={tot_pops:6d} (pops/r0={tot_pops/r0:6.2f}), landed={tot_landed:4d}")
 
     # Also test: Can a VALID BWT achieve quadratic stack_pops on a MIDDLE symbol (c = 1 in {0, 1, 2})?
     # Build T with symbol '1' having runs 1^k preceded by '0' (for some) and '2' (for others) so u > 0 AND v < Lc!
@@ -214,7 +201,7 @@ def test_self_run_valid_bwt_quadratic():
         n = len(L)
         cnts = [L.count(0), L.count(1), L.count(2)]
         C = [0, cnts[0], cnts[0] + cnts[1], n]
-        bucket_runs = [db.runs_from_seq(L[C[c] : C[c + 1]]) for c in range(3)]
+        bucket_runs = [db.runs_from_seq(L[C[c]:C[c+1]]) for c in range(3)]
         c = 1
         Lc = C[2] - C[1]
         u = sum(w for a, w in bucket_runs[0] if a == 1)
@@ -229,15 +216,11 @@ def test_self_run_valid_bwt_quadratic():
             else:
                 s_runs.append((off, off + w))
             off += w
-        all_ivs = sorted(
-            [(l, r, "S", 0) for l, r in s_runs] + [(l, r, "D", d) for l, r, d in d_runs]
-        )
+        all_ivs = sorted([(l, r, 'S', 0) for l, r in s_runs] + [(l, r, 'D', d) for l, r, d in d_runs])
         iv_ends = [iv[1] for iv in all_ivs]
         stack = []
-        if u > 0:
-            stack.append((0, u, 1))
-        if v < Lc:
-            stack.append((v, Lc, 1))
+        if u > 0: stack.append((0, u, 1))
+        if v < Lc: stack.append((v, Lc, 1))
         pops = 0
         landed = 0
         while stack:
@@ -248,7 +231,7 @@ def test_self_run_valid_bwt_quadratic():
             while cur < hi:
                 l, r, tp, d = all_ivs[idx]
                 seg_hi = hi if hi < r else r
-                if tp == "S":
+                if tp == 'S':
                     landed += 1
                 else:
                     if d > 0:
@@ -272,9 +255,7 @@ def test_self_run_valid_bwt_quadratic():
                             stack.append((split - q_hi * ad, seg_hi - q_hi * ad, k + q_hi))
                 cur = seg_hi
                 idx += 1
-        print(
-            f"    Valid BWT mid-1^k q={q:3d}: n={n:5d}, r0={r0:4d}, B_1_runs={len(bucket_runs[1]):4d}, stack_pops={pops:6d} (pops/B1r={pops / len(bucket_runs[1]):6.2f}), landed={landed:4d}"
-        )
+        print(f"    Valid BWT mid-1^k q={q:3d}: n={n:5d}, r0={r0:4d}, B_1_runs={len(bucket_runs[1]):4d}, stack_pops={pops:6d} (pops/B1r={pops/len(bucket_runs[1]):6.2f}), landed={landed:4d}")
 
 
 def test_wikidata_beta():

@@ -144,15 +144,7 @@ class Fixture(unittest.TestCase):
 class Spans(unittest.TestCase):
     def test_spans_carried_when_present_and_absent_otherwise(self):
         cell = (3, "corpora/x.bz2", 4, "mibz2-whole", 1)
-        rec = {
-            "wall": 1.0,
-            "cpu": 2.0,
-            "rss_kb": 10,
-            "hash": "h",
-            "read_s": 0.1,
-            "api_s": 0.7,
-            "verify_s": 0.2,
-        }
+        rec = {"wall": 1.0, "cpu": 2.0, "rss_kb": 10, "hash": "h", "read_s": 0.1, "api_s": 0.7, "verify_s": 0.2}
         s = cm.sample_of(rec, cell)
         self.assertEqual((s["read_s"], s["api_s"], s["verify_s"]), (0.1, 0.7, 0.2))
         self.assertNotIn("last_byte_s", s)
@@ -366,12 +358,8 @@ class Prepare(unittest.TestCase):
         self.assertEqual(cm.validate_measure(self.plan(ab="/opt/ab")), [])
 
     def test_only_the_registrable_build_runs(self):
-        for bad in (
-            ["cargo", "build"],
-            cm.PREPARE + ["--target-dir", "/tmp"],
-            ["sh", "-c", "true"],
-            cm.PREPARE + ["--features"],
-        ):
+        for bad in (["cargo", "build"], cm.PREPARE + ["--target-dir", "/tmp"],
+                    ["sh", "-c", "true"], cm.PREPARE + ["--features"]):
             self.assertTrue(cm.validate_measure(self.plan(prepare=bad)), bad)
             with self.assertRaises(cm.MeasureError):
                 cm.prepare_batch(self.plan(prepare=bad))
@@ -392,15 +380,9 @@ class Prepare(unittest.TestCase):
     def fake_cargo(self, d, executable):
         """A cargo that records its arguments and environment and reports `executable`."""
         record = Path(d) / "artifact.json"
-        record.write_text(
-            json.dumps(
-                {
-                    "reason": "compiler-artifact",
-                    "target": {"name": "ab"},
-                    "executable": str(executable),
-                }
-            )
-        )
+        record.write_text(json.dumps(
+            {"reason": "compiler-artifact", "target": {"name": "ab"}, "executable": str(executable)}
+        ))
         fake = Path(d) / "cargo"
         fake.write_text(
             "#!/bin/sh\n"
@@ -431,9 +413,8 @@ class Prepare(unittest.TestCase):
     def test_redirected_target_dir_is_forced_back_to_the_measured_path(self):
         with tempfile.TemporaryDirectory() as d:
             want = Path(cm.AB).resolve()
-            self.run_prepare(
-                d, want, CARGO_TARGET_DIR=f"{d}/elsewhere", CARGO_BUILD_TARGET_DIR=f"{d}/elsewhere"
-            )
+            self.run_prepare(d, want, CARGO_TARGET_DIR=f"{d}/elsewhere",
+                             CARGO_BUILD_TARGET_DIR=f"{d}/elsewhere")
             args = (Path(d) / "args").read_text().split()
             self.assertEqual(args[-3:], ["--target-dir", "target", "--message-format=json"])
             env = (Path(d) / "env").read_text()

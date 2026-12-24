@@ -89,22 +89,13 @@ def resolve(repo: Path, tag: str) -> str:
         # only the commit itself; the ready gate (run_requests.check_release_refs, full depth)
         # is where the ancestry is enforced before any run.
         def present():
-            return (
-                subprocess.run(
-                    ["git", "cat-file", "-e", f"{tag}^{{commit}}"], cwd=repo, capture_output=True
-                ).returncode
-                == 0
-            )
+            return subprocess.run(
+                ["git", "cat-file", "-e", f"{tag}^{{commit}}"], cwd=repo, capture_output=True
+            ).returncode == 0
 
-        shallow = (
-            subprocess.run(
-                ["git", "rev-parse", "--is-shallow-repository"],
-                cwd=repo,
-                capture_output=True,
-                text=True,
-            ).stdout.strip()
-            == "true"
-        )
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"], cwd=repo, capture_output=True, text=True
+        ).stdout.strip() == "true"
         if shallow:
             if not present():
                 subprocess.run(
@@ -119,9 +110,7 @@ def resolve(repo: Path, tag: str) -> str:
             ["git", "fetch", "-q", "--no-tags", "origin", "master"], cwd=repo, capture_output=True
         )
         done = subprocess.run(
-            ["git", "merge-base", "--is-ancestor", tag, "origin/master"],
-            cwd=repo,
-            capture_output=True,
+            ["git", "merge-base", "--is-ancestor", tag, "origin/master"], cwd=repo, capture_output=True
         )
         if done.returncode:
             raise Refused(f"candidate {tag[:12]} is not on master")
@@ -195,9 +184,7 @@ def main(argv=None):
     ap.add_argument("--ab-old")
     a = ap.parse_args(argv)
     if ARMS.get(a.recipe) != a.arm:
-        print(
-            f"refused: {a.recipe} compares arm {ARMS.get(a.recipe)}, not {a.arm}", file=sys.stderr
-        )
+        print(f"refused: {a.recipe} compares arm {ARMS.get(a.recipe)}, not {a.arm}", file=sys.stderr)
         return 1
     work = Path(tempfile.mkdtemp(prefix="release-plan-"))
     try:
@@ -211,9 +198,7 @@ def main(argv=None):
         if not (a.ab_new and a.ab_old):
             for tree in work.glob("build-*"):
                 subprocess.run(
-                    ["git", "worktree", "remove", "--force", str(tree)],
-                    cwd=REPO,
-                    capture_output=True,
+                    ["git", "worktree", "remove", "--force", str(tree)], cwd=REPO, capture_output=True
                 )
         shutil.rmtree(work, ignore_errors=True)
     print(f"{a.recipe} {a.new} against {a.old}: {mode} plan, arms {arms}")

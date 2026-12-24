@@ -19,44 +19,22 @@ ANCHOR = "lbzip2 2.5"
 NOISE = [0.01, -0.01, 0.02, -0.02, 0.0, 0.015, -0.015, 0.005, -0.005, 0.0]
 
 
-def write_run(
-    root: Path, name: str, new: str, old: str, walls: dict, cpu="CPU A", date="2026-11-01"
-):
+def write_run(root: Path, name: str, new: str, old: str, walls: dict, cpu="CPU A", date="2026-11-01"):
     """A run of three arms; walls maps an arm's label to its wall time per thread count."""
     d = root / name
     d.mkdir()
     old_arm = f"mibz2@/build-v{old}/ab"
     arms = {"mibz2": new, old_arm: old, "lbzip2": ANCHOR}
-    meta = {
-        "date": date,
-        "cpu": cpu,
-        "cpus": 4,
-        "cores": 4,
-        "ref": "mibz2",
-        "arms": arms,
-        "rounds": len(NOISE),
-        "threads": sorted(walls[new]),
-    }
+    meta = {"date": date, "cpu": cpu, "cpus": 4, "cores": 4, "ref": "mibz2", "arms": arms,
+            "rounds": len(NOISE), "threads": sorted(walls[new])}
     (d / "meta.json").write_text(json.dumps(meta))
     lines = []
     for k, (arm, label) in enumerate(arms.items()):
         for t, w in walls[label].items():
             for i, e in enumerate(NOISE):
                 wall = w * math.exp(NOISE[(i + 3 * k) % len(NOISE)])
-                lines.append(
-                    json.dumps(
-                        {
-                            "round": i,
-                            "corpus": "c",
-                            "threads": t,
-                            "arm": arm,
-                            "wall": wall,
-                            "out": 1e8,
-                            "hash": "h",
-                            "err": "",
-                        }
-                    )
-                )
+                lines.append(json.dumps({"round": i, "corpus": "c", "threads": t, "arm": arm,
+                                         "wall": wall, "out": 1e8, "hash": "h", "err": ""}))
     (d / "runs.jsonl").write_text("\n".join(lines) + "\n")
     return d
 
@@ -77,30 +55,10 @@ class Lineage(unittest.TestCase):
         # 0.2.0 drifts by 2% between its two runs, at 1 thread only
         drifted = {1: walls("0.2.0")[1] * 1.02, 2: walls("0.2.0")[2]}
         dirs = [
-            write_run(
-                self.root,
-                "a",
-                "0.2.0",
-                "0.1.0",
-                {"0.2.0": walls("0.2.0"), "0.1.0": walls("0.1.0"), ANCHOR: lb},
-            ),
-            write_run(
-                self.root,
-                "b",
-                "0.3.0",
-                "0.2.0",
-                {"0.3.0": walls("0.3.0"), "0.2.0": drifted, ANCHOR: lb},
-                date="2026-11-02",
-            ),
+            write_run(self.root, "a", "0.2.0", "0.1.0", {"0.2.0": walls("0.2.0"), "0.1.0": walls("0.1.0"), ANCHOR: lb}),
+            write_run(self.root, "b", "0.3.0", "0.2.0", {"0.3.0": walls("0.3.0"), "0.2.0": drifted, ANCHOR: lb}, date="2026-11-02"),
             # another machine: never combined with the first
-            write_run(
-                self.root,
-                "c",
-                "0.3.0",
-                "0.2.0",
-                {"0.3.0": walls("0.3.0"), "0.2.0": walls("0.2.0"), ANCHOR: lb},
-                cpu="CPU B",
-            ),
+            write_run(self.root, "c", "0.3.0", "0.2.0", {"0.3.0": walls("0.3.0"), "0.2.0": walls("0.2.0"), ANCHOR: lb}, cpu="CPU B"),
         ]
         out = brs.lineage(dirs)
         self.assertEqual(len(out), 1, "a machine with only two releases makes no lineage")
@@ -133,18 +91,14 @@ class Lineage(unittest.TestCase):
                 write_run(root, f"2026-11-21-cpu-{new}", new, old, walls, date="2026-11-21")
             write_run(root, "2026-11-19-cpu-0.5.8", "0.5.8", "0.5.9", walls, date="2026-11-19")
             names = [d.name for d in brs.newest_first(list(root.iterdir()))]
-            self.assertEqual(
-                names, ["2026-11-21-cpu-0.5.10", "2026-11-21-cpu-0.5.9", "2026-11-19-cpu-0.5.8"]
-            )
+            self.assertEqual(names, ["2026-11-21-cpu-0.5.10", "2026-11-21-cpu-0.5.9", "2026-11-19-cpu-0.5.8"])
 
     def test_a_run_recovered_late_does_not_displace_the_newest_release(self):
         # 0.5.29's runs were recorded on 16 December, after 0.5.30's on the 15th: the view
         # opens on the newest release, never on the most recently dated run
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            walls = {v: {1: 1.0} for v in ("0.5.27", "0.5.28", "0.5.29", "0.5.30")} | {
-                ANCHOR: {1: 2.0}
-            }
+            walls = {v: {1: 1.0} for v in ("0.5.27", "0.5.28", "0.5.29", "0.5.30")} | {ANCHOR: {1: 2.0}}
             write_run(root, "2026-12-15-cpu-0.5.30", "0.5.30", "0.5.29", walls, date="2026-12-15")
             write_run(root, "2026-12-16-cpu-0.5.29", "0.5.29", "0.5.28", walls, date="2026-12-16")
             write_run(root, "2026-12-15-cpu-0.5.28", "0.5.28", "0.5.27", walls, date="2026-12-15")
@@ -164,10 +118,7 @@ class Lineage(unittest.TestCase):
         dirs = sorted(
             p for p in brs.RUNS.glob("*/") if (p / "meta.json").exists() and p.name <= upto
         )
-        g = next(
-            (g for g in brs.lineage(dirs) if "i9-10900K" in g["cpu"] and g["corpus"] == "wikidata"),
-            None,
-        )
+        g = next((g for g in brs.lineage(dirs) if "i9-10900K" in g["cpu"] and g["corpus"] == "wikidata"), None)
         if g is None or not {"0.2.1", "0.3.0"} <= set(g["releases"]):
             self.skipTest("the i9 runs are not recorded here")
         i, j = g["releases"].index("0.2.1"), g["releases"].index("0.3.0")
@@ -179,6 +130,7 @@ class Lineage(unittest.TestCase):
             self.assertAlmostEqual(math.exp(p["chain"][j] - p["chain"][i]), chain[t], places=3)
 
 
+
 class DecodeParallel(unittest.TestCase):
     """The whole-output decode_parallel record, kept apart from the streaming reader's runs."""
 
@@ -187,12 +139,9 @@ class DecodeParallel(unittest.TestCase):
         if not d.exists():
             self.skipTest("the 0.5.26 decode_parallel record is not here")
         import json
-
         meta = json.loads((d / "meta.json").read_text())
-        self.assertEqual(
-            meta["source"]["sha256"],
-            "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91",
-        )
+        self.assertEqual(meta["source"]["sha256"],
+                         "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91")
         cells = {(c["corpus"], c["threads"]): c for c in json.loads((d / "cells.json").read_text())}
         self.assertEqual(len(cells), 18)
         # the scorer's figures (frontier/deltas/2026-12-14-release-0-5-26-decode-parallel-fail.md)
@@ -218,10 +167,8 @@ class DecodeParallel(unittest.TestCase):
         self.assertEqual(w["change"]["10"], [-21.54, -23.76, -19.25])
         self.assertTrue(w["same_bytes"])
         self.assertNotIn("api", w)  # recorded before the harness's spans
-        self.assertEqual(
-            r["source"]["sha256"],
-            "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91",
-        )
+        self.assertEqual(r["source"]["sha256"],
+                         "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91")
 
     def test_release_run_record_chains_onto_an_ab_record(self):
         """A release-against-release run (runs.jsonl) reads like a scored A/B and chains onto it."""
@@ -229,46 +176,25 @@ class DecodeParallel(unittest.TestCase):
         if not src.exists():
             self.skipTest("the 0.5.26 decode_parallel record is not here")
         import shutil
-
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(src, root / src.name)
             d = root / "2026-12-20-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.27"
             d.mkdir()
             old_arm = "mibz2-whole@/build-v0.5.26/ab"
-            meta = {
-                "date": "2026-12-20",
-                "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
-                "cpus": 20,
-                "cores": 10,
-                "ref": "mibz2-whole",
-                "arms": {"mibz2-whole": "0.5.27", old_arm: "0.5.26"},
-                "rounds": len(NOISE),
-            }
+            meta = {"date": "2026-12-20", "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz", "cpus": 20,
+                    "cores": 10, "ref": "mibz2-whole", "arms": {"mibz2-whole": "0.5.27", old_arm: "0.5.26"},
+                    "rounds": len(NOISE)}
             (d / "meta.json").write_text(json.dumps(meta))
             lines = []
             for t in (2, 10):
                 for i, e in enumerate(NOISE):
                     for k, (arm, wall) in enumerate(((old_arm, 0.1), ("mibz2-whole", 0.08))):
                         w = wall * math.exp(NOISE[(i + 3 * k) % len(NOISE)])
-                        lines.append(
-                            json.dumps(
-                                {
-                                    "round": i,
-                                    "corpus": "wikidata",
-                                    "threads": t,
-                                    "arm": arm,
-                                    "wall": w,
-                                    "cpu": w * t,
-                                    "rss_kb": 300000 + 1024 * k,
-                                    "api_s": w - 0.03,
-                                    "verify_s": 0.02,
-                                    "out": 2e8,
-                                    "hash": "h",
-                                    "err": "",
-                                }
-                            )
-                        )
+                        lines.append(json.dumps({"round": i, "corpus": "wikidata", "threads": t, "arm": arm,
+                                                 "wall": w, "cpu": w * t, "rss_kb": 300000 + 1024 * k,
+                                                 "api_s": w - 0.03, "verify_s": 0.02,
+                                                 "out": 2e8, "hash": "h", "err": ""}))
             (d / "runs.jsonl").write_text("\n".join(lines) + "\n")
             saved = brs.DP_RUNS
             brs.DP_RUNS = root
@@ -305,34 +231,12 @@ class DecodeParallel(unittest.TestCase):
 
     def test_gap_ends_the_chain(self):
         """Records that do not follow on (a release missing between them) are not chained."""
-        a = {
-            "id": "a",
-            "cpu": "X",
-            "new": "0.3.0",
-            "old": "0.2.0",
-            "rounds": 10,
-            "corpora": {
-                "c": {
-                    "threads": [1],
-                    "mbps": {"0.3.0": {"1": 2.0}, "0.2.0": {"1": 1.0}},
-                    "change": {"1": [-50.0, -51.0, -49.0]},
-                }
-            },
-        }
-        b = {
-            "id": "b",
-            "cpu": "X",
-            "new": "0.1.5",
-            "old": "0.1.0",
-            "rounds": 10,
-            "corpora": {
-                "c": {
-                    "threads": [1],
-                    "mbps": {"0.1.5": {"1": 1.0}, "0.1.0": {"1": 1.0}},
-                    "change": {"1": [0.0, -1.0, 1.0]},
-                }
-            },
-        }
+        a = {"id": "a", "cpu": "X", "new": "0.3.0", "old": "0.2.0", "rounds": 10,
+             "corpora": {"c": {"threads": [1], "mbps": {"0.3.0": {"1": 2.0}, "0.2.0": {"1": 1.0}},
+                               "change": {"1": [-50.0, -51.0, -49.0]}}}}
+        b = {"id": "b", "cpu": "X", "new": "0.1.5", "old": "0.1.0", "rounds": 10,
+             "corpora": {"c": {"threads": [1], "mbps": {"0.1.5": {"1": 1.0}, "0.1.0": {"1": 1.0}},
+                               "change": {"1": [0.0, -1.0, 1.0]}}}}
         g = brs.dp_lineage([a, b])
         self.assertEqual([x["releases"] for x in g], [["0.2.0", "0.3.0"]])
         self.assertAlmostEqual(g[0]["per_thread"]["1"][1]["since"][0], 100.0)

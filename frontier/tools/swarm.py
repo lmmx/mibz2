@@ -101,16 +101,16 @@ RECOVERY_PER_WINDOW = 1
 # validates it). Regulatory demand is an evidenced defect in the swarm's ability to organise,
 # regulate, integrate, recover and discharge its own work (owner direction, 2 December 2026).
 REGULATORY_FUNCTIONS = (
-    "ownership",  # exclusive acquisition, leases, independence of review
-    "admission",  # claim admission, open-claim cap, consolidation
-    "integration",  # take-review, exact-head merge, review handoff
-    "reservation-liveness",  # expiry, parking, stranded or fenced reservations
+    "ownership",                 # exclusive acquisition, leases, independence of review
+    "admission",                 # claim admission, open-claim cap, consolidation
+    "integration",               # take-review, exact-head merge, review handoff
+    "reservation-liveness",      # expiry, parking, stranded or fenced reservations
     "contribution-terminality",  # a contribution's terminal disposition apart from its claim
-    "preservation",  # durable preservation of interrupted or unpushed work
-    "custody",  # launcher custody, retirement and archive evidence
-    "recruitment",  # launch, flux/pulse admission and native capacity
-    "pressure-sensing",  # recovery, backpressure and supply projections
-    "recovery",  # independent recovery of obstructed obligations
+    "preservation",              # durable preservation of interrupted or unpushed work
+    "custody",                   # launcher custody, retirement and archive evidence
+    "recruitment",               # launch, flux/pulse admission and native capacity
+    "pressure-sensing",          # recovery, backpressure and supply projections
+    "recovery",                  # independent recovery of obstructed obligations
 )
 REGULATORY_STATUSES = ("idea", "open", "review", "blocked")  # not yet terminal
 ADMITTED_STATUSES = ("open", "review", "blocked")
@@ -365,9 +365,8 @@ def runs():
         raise RuntimeError(f"cannot list run records: {out}")
     refs = [line.split() for line in out.splitlines()]
     if refs:
-        rc, why = git(
-            "fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *(sha for sha, _ in refs)
-        )
+        rc, why = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin",
+                      *(sha for sha, _ in refs))
         if rc:
             raise RuntimeError(f"cannot fetch run snapshot: {why}")
     found = []
@@ -376,11 +375,8 @@ def runs():
         if rc:
             raise RuntimeError(f"cannot read run record at {ref}")
         data = json.loads(body)
-        if (
-            not isinstance(data, dict)
-            or data.get("state") not in RUN_STATES
-            or data.get("mode") not in MODES
-        ):
+        if (not isinstance(data, dict) or data.get("state") not in RUN_STATES
+                or data.get("mode") not in MODES):
             raise RuntimeError(f"invalid run record at {ref}; shared state unknown")
         found.append((ref[len(RUN_PREFIX) :], sha, data))
     return sorted(found, key=lambda r: r[2].get("started_at", ""), reverse=True)
@@ -438,25 +434,18 @@ def _fact_problem(handle, fact, value, checks):
     if fact == "retired":
         if value in ("unknown", "not-retired"):
             return None
-        if (
-            not isinstance(value, dict)
-            or set(value) != {"how", "evidence"}
-            or value["how"] not in RETIRE_HOW
-        ):
-            return (
-                f"{where}: expected unknown, not-retired or "
-                f"{{how: {'|'.join(RETIRE_HOW)}, evidence}}"
-            )
+        if (not isinstance(value, dict) or set(value) != {"how", "evidence"}
+                or value["how"] not in RETIRE_HOW):
+            return (f"{where}: expected unknown, not-retired or "
+                    f"{{how: {'|'.join(RETIRE_HOW)}, evidence}}")
         return _pin_problem(value["evidence"], checks)
     if value in ("unknown", "unfinished"):
         return None
     shape = {"merged": {"how", "pr", "commit"}, "stop-verdict": {"how", "path", "commit"}}
     how = value.get("how") if isinstance(value, dict) else None
     if how not in shape or set(value) != shape[how]:
-        return (
-            f"{where}: expected unknown, unfinished, {{how: merged, pr, commit}} or "
-            "{how: stop-verdict, path, commit}"
-        )
+        return (f"{where}: expected unknown, unfinished, {{how: merged, pr, commit}} or "
+                "{how: stop-verdict, path, commit}")
     if not _full_sha(value["commit"]):
         return f"{where}: needs the 40-hex master commit"
     if how == "merged" and type(value["pr"]) is not int:
@@ -485,15 +474,11 @@ def disposition_problems(tag, revision, record, disposition, checks):
     if disposition["run"] != tag:
         out.append(f"{tag}: disposition names run {disposition['run']!r}")
     if disposition["revision"] != revision:
-        out.append(
-            f"{tag}: disposition names revision {str(disposition['revision'])[:12]}, "
-            f"snapshot is {str(revision)[:12]}"
-        )
-    if (
-        not isinstance(disposition["recorded_at"], str)
-        or _parse_time(disposition["recorded_at"]) is None
-        or not valid_custodian(disposition["by"])
-    ):
+        out.append(f"{tag}: disposition names revision {str(disposition['revision'])[:12]}, "
+                   f"snapshot is {str(revision)[:12]}")
+    if (not isinstance(disposition["recorded_at"], str)
+            or _parse_time(disposition["recorded_at"]) is None
+            or not valid_custodian(disposition["by"])):
         out.append(f"{tag}: recorded_at must be a timestamp and by a 16-hex instance")
     ev = disposition["evidence"]
     if not isinstance(ev, list) or not ev:
@@ -509,9 +494,8 @@ def disposition_problems(tag, revision, record, disposition, checks):
         if not isinstance(facts, dict) or set(facts) != set(FACTS):
             out.append(f"{tag}: handle {handle!r} must give exactly {', '.join(FACTS)}")
             continue
-        out += [
-            f"{tag}: {p}" for p in (_fact_problem(handle, k, facts[k], checks) for k in FACTS) if p
-        ]
+        out += [f"{tag}: {p}" for p in (_fact_problem(handle, k, facts[k], checks) for k in FACTS)
+                if p]
     return out
 
 
@@ -522,14 +506,8 @@ def stopped_run_view(tag, revision, record, disposition=None, disposition_sha=No
     Handles a disposition omits stay unknown, never zero. An invalid disposition leaves the
     snapshot governing and is reported.
     """
-    view = {
-        "tag": tag,
-        "revision": revision,
-        "source": "snapshot",
-        "disposition": None,
-        "problems": [],
-        "snapshot": {k: (record or {}).get(k) for k in COUNTS},
-    }
+    view = {"tag": tag, "revision": revision, "source": "snapshot", "disposition": None,
+            "problems": [], "snapshot": {k: (record or {}).get(k) for k in COUNTS}}
     if disposition is None:
         return view
     problems = disposition_problems(tag, revision, record, disposition, checks)
@@ -570,14 +548,12 @@ def view_words(view):
             return f"disposition INVALID, snapshot governs ({snap}): {view['problems'][0]}"
         return f"snapshot governs ({snap})"
     f = view["facts"]
-    return (
-        f"disposition {view['disposition'][:12]} supersedes snapshot {view['revision'][:12]} "
-        f"({snap}): of {f['handles']} handles preserved {f['preserved']} (not "
-        f"{f['not_preserved']}, unknown {f['preservation_unknown']}); retired {f['retired']} "
-        f"(not {f['not_retired']}, unknown {f['retirement_unknown']}); complete "
-        f"{f['complete']} (unfinished {f['unfinished']}, unknown {f['completion_unknown']}); "
-        f"outstanding custody {f['outstanding_custody']}"
-    )
+    return (f"disposition {view['disposition'][:12]} supersedes snapshot {view['revision'][:12]} "
+            f"({snap}): of {f['handles']} handles preserved {f['preserved']} (not "
+            f"{f['not_preserved']}, unknown {f['preservation_unknown']}); retired {f['retired']} "
+            f"(not {f['not_retired']}, unknown {f['retirement_unknown']}); complete "
+            f"{f['complete']} (unfinished {f['unfinished']}, unknown {f['completion_unknown']}); "
+            f"outstanding custody {f['outstanding_custody']}")
 
 
 def origin_checks():
@@ -608,9 +584,8 @@ def origin_checks():
         if tip in deepened or git("rev-parse", "--is-shallow-repository")[1] != "true":
             return False
         deepened.add(tip)
-        if git(
-            "fetch", "-q", "--no-tags", "--no-write-fetch-head", f"--deepen={DEEPEN}", "origin", tip
-        )[0]:
+        if git("fetch", "-q", "--no-tags", "--no-write-fetch-head", f"--deepen={DEEPEN}",
+               "origin", tip)[0]:
             return False
         return git("merge-base", "--is-ancestor", commit, tip)[0] == 0
 
@@ -627,9 +602,8 @@ def dispositions():
         raise RuntimeError(f"cannot list disposition records: {out}")
     refs = [line.split() for line in out.splitlines() if line.strip()]
     if refs:
-        rc, why = git(
-            "fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *(sha for sha, _ in refs)
-        )
+        rc, why = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin",
+                      *(sha for sha, _ in refs))
         if rc:
             raise RuntimeError(f"cannot fetch disposition records: {why}")
     found = {}
@@ -639,7 +613,7 @@ def dispositions():
             data = None if rc else json.loads(body)
         except ValueError:
             data = None
-        found[ref[len(DISPOSITION_PREFIX) :]] = (sha, data)
+        found[ref[len(DISPOSITION_PREFIX):]] = (sha, data)
     return found
 
 
@@ -661,16 +635,9 @@ def stopped_run_views(history=None, found=None, checks=None):
             view = stopped_run_view(tag, revision, record, data, sha, checks)
         views.append(view)
     for tag in sorted(set(found) - {t for t, _, _ in history}):
-        views.append(
-            {
-                "tag": tag,
-                "revision": None,
-                "source": "snapshot",
-                "disposition": None,
-                "problems": [f"{tag}: disposition names no run record on origin"],
-                "snapshot": dict.fromkeys(COUNTS),
-            }
-        )
+        views.append({"tag": tag, "revision": None, "source": "snapshot", "disposition": None,
+                      "problems": [f"{tag}: disposition names no run record on origin"],
+                      "snapshot": dict.fromkeys(COUNTS)})
     return views
 
 
@@ -689,13 +656,9 @@ def disposition_lines(views=None):
             f"handles preserved {t['preserved']} (unknown {t['preservation_unknown']}), retired "
             f"{t['retired']}, outstanding custody {t['outstanding_custody']} (not retired "
             f"{t['not_retired']}, unknown {t['retirement_unknown']}), complete {t['complete']}, "
-            f"unfinished {t['unfinished']}; `swarm.py runs` per run"
-        )
-    out += [
-        f"- stopped-run disposition invalid, snapshot governs: {v['problems'][0]}"
-        for v in views
-        if v["problems"]
-    ]
+            f"unfinished {t['unfinished']}; `swarm.py runs` per run")
+    out += [f"- stopped-run disposition invalid, snapshot governs: {v['problems'][0]}"
+            for v in views if v["problems"]]
     return out
 
 
@@ -717,17 +680,10 @@ def dispose(tag, path):
     parent = out.split()[0] if out else ""
     if parent and git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", parent)[0]:
         raise RuntimeError(f"cannot fetch {DISPOSITION_PREFIX + tag}")
-    ok, out = write_ref(
-        DISPOSITION_PREFIX + tag,
-        "disposition.json",
-        data,
-        parent,
-        f"disposition {tag}@{sha[:12]}: supersedes the stopped snapshot in sensing",
-    )
+    ok, out = write_ref(DISPOSITION_PREFIX + tag, "disposition.json", data, parent,
+                        f"disposition {tag}@{sha[:12]}: supersedes the stopped snapshot in sensing")
     if not ok:
-        raise RuntimeError(
-            f"not written (another writer moved it first, or the push failed): {out}"
-        )
+        raise RuntimeError(f"not written (another writer moved it first, or the push failed): {out}")
     new = git("ls-remote", "origin", DISPOSITION_PREFIX + tag)[1].split()[0]
     print(f"{tag}: {view_words(stopped_run_view(tag, sha, record, data, new, checks))}")
 
@@ -742,9 +698,7 @@ def _recruiting_tags(ptr):
     if not isinstance(primary, str) or not primary or not isinstance(extra, list):
         raise RuntimeError("malformed recruitment registry; admit nobody")
     tags = [primary, *extra]
-    if any(not isinstance(t, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", t) for t in tags) or len(
-        set(tags)
-    ) != len(tags):
+    if any(not isinstance(t, str) or not re.fullmatch(r"[a-zA-Z0-9_-]+", t) for t in tags) or len(set(tags)) != len(tags):
         raise RuntimeError("malformed or duplicate recruitment registry tags; admit nobody")
     return tags
 
@@ -754,28 +708,17 @@ def _validate_pulse_ledger(tag, record):
     generations = record.get("generations")
     generation, attempts = record.get("generation"), record.get("attempts")
     phase = record.get("phase")
-    if (
-        not isinstance(generations, list)
-        or type(generation) is not int
-        or generation != len(generations)
-        or type(attempts) is not int
-        or phase not in ("admitting", "barrier")
-        or (not generations and phase != "barrier")
-    ):
+    if (not isinstance(generations, list) or type(generation) is not int
+            or generation != len(generations) or type(attempts) is not int
+            or phase not in ("admitting", "barrier") or (not generations and phase != "barrier")):
         raise RuntimeError(f"invalid pulse ledger for {tag}; admit nobody")
     total = 0
     for n, entry in enumerate(generations, start=1):
         if not isinstance(entry, dict):
             raise RuntimeError(f"invalid generation {n} for {tag}; admit nobody")
         planned, charged = entry.get("planned"), entry.get("charged")
-        if (
-            type(entry.get("n")) is not int
-            or entry["n"] != n
-            or type(planned) is not int
-            or type(charged) is not int
-            or planned <= 0
-            or not 0 <= charged <= planned
-        ):
+        if (type(entry.get("n")) is not int or entry["n"] != n or type(planned) is not int
+                or type(charged) is not int or planned <= 0 or not 0 <= charged <= planned):
             raise RuntimeError(f"invalid generation {n} counts for {tag}; admit nobody")
         if n < generation and not entry.get("sealed"):
             raise RuntimeError(f"unsealed prior generation {n} for {tag}; admit nobody")
@@ -787,9 +730,7 @@ def _validate_pulse_ledger(tag, record):
     if generations:
         last = generations[-1]
         if bool(last.get("sealed")) != (phase == "barrier"):
-            raise RuntimeError(
-                f"generation {generation} seal disagrees with phase for {tag}; admit nobody"
-            )
+            raise RuntimeError(f"generation {generation} seal disagrees with phase for {tag}; admit nobody")
         if phase == "admitting" and last["charged"] == last["planned"]:
             raise RuntimeError(f"generation {generation} already spent for {tag}; admit nobody")
 
@@ -833,20 +774,11 @@ def _stopped_custody(tag, revision, record, owner, independent_runs, headroom, a
     if owner is None:  # flux does not store a custodian id on its record
         frontier = _frontier()
         owner = frontier.checkout_instance() if frontier else None
-    if (
-        not valid_custodian(owner)
-        or owner == record["custodian"]
-        or pin not in independent_runs
-        or type(headroom) is not int
-        or headroom <= 0
-        or type(arrivals) is not int
-        or arrivals < 0
-    ):
-        raise RuntimeError(
-            f"{pin}: {outstanding} unresolved custody exception(s); only an "
-            "independently observed separate custodian with fresh positive native "
-            "headroom, known arrivals and exact --independent-run may recruit"
-        )
+    if (not valid_custodian(owner) or owner == record["custodian"] or pin not in independent_runs
+            or type(headroom) is not int or headroom <= 0 or type(arrivals) is not int or arrivals < 0):
+        raise RuntimeError(f"{pin}: {outstanding} unresolved custody exception(s); only an "
+                           "independently observed separate custodian with fresh positive native "
+                           "headroom, known arrivals and exact --independent-run may recruit")
     return f"independent stopped pulse {pin} with {outstanding} custody exception(s)"
 
 
@@ -870,9 +802,8 @@ def _pulse_other_runs(tag, data, independent_runs, headroom=None, arrivals=None)
         if other == tag:
             continue
         if record["state"] == "stopped":
-            exception = _stopped_custody(
-                other, revision, record, native_owner, independent_runs, headroom, arrivals
-            )
+            exception = _stopped_custody(other, revision, record, native_owner, independent_runs,
+                                         headroom, arrivals)
             if exception:
                 concurrent.append(exception)
             continue
@@ -925,12 +856,8 @@ def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=No
     if custody is not None:
         if mode != "pulse" or custody != "terminal":
             raise ValueError("--custody terminal applies only to a new pulse")
-        record.update(
-            custody_mode="terminal",
-            terminal_peers=[],
-            archived=0,
-            custody_key=hashlib.sha256(_terminal_key(create=True)).hexdigest(),
-        )
+        record.update(custody_mode="terminal", terminal_peers=[], archived=0,
+                      custody_key=hashlib.sha256(_terminal_key(create=True)).hexdigest())
     custodian = None
     if mode != "flux":
         frontier = _frontier()
@@ -967,16 +894,16 @@ def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=No
         registered = _registered_recruiting(ptr)
         for other, revision, current in runs():
             if current["state"] == "stopped":
-                _stopped_custody(
-                    other, revision, current, custodian, independent_runs, headroom, arrivals
-                )
+                _stopped_custody(other, revision, current, custodian, independent_runs, headroom, arrivals)
             elif current["mode"] in RECRUITING and other not in registered:
                 sys.exit(
                     f"not started: unresolved unregistered {current.get('mode')} run {other}; "
                     "account for its custody before another start"
                 )
         active = {
-            other: current for other, current in registered.items() if current["state"] != "stopped"
+            other: current
+            for other, current in registered.items()
+            if current["state"] != "stopped"
         }
         for other, current in active.items():
             if mode == "flux" or current["mode"] == "flux":
@@ -988,7 +915,9 @@ def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=No
                 sys.exit(f"not started: this checkout already has pulse {other} in custody")
         cap = values.get("pulse_max_concurrent", 1)
         if mode == "pulse" and len(active) >= cap:
-            sys.exit(f"not started: {len(active)} unfinished pulse run(s), concurrent cap {cap}")
+            sys.exit(
+                f"not started: {len(active)} unfinished pulse run(s), concurrent cap {cap}"
+            )
         record["bounds"] = bounds
         if mode == "flux":
             record["deadline"] = stamp(t + dt.timedelta(minutes=bounds["minutes"]))
@@ -1020,15 +949,11 @@ def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=No
         if not ok:
             _, latest = read_ref(FLUX_POINTER, "flux.json")
             if tag in _recruiting_tags(latest):
-                sys.exit(
-                    f"registry write acknowledgement uncertain for {tag}; admit nobody, "
-                    "inspect this same run at a fresh checkpoint"
-                )
+                sys.exit(f"registry write acknowledgement uncertain for {tag}; admit nobody, "
+                         "inspect this same run at a fresh checkpoint")
             rsha, rec = read_ref(RUN_PREFIX + tag, "run.json")
             if rec != record:
-                sys.exit(
-                    f"start outcome uncertain and run {tag} changed; preserve custody, admit nobody"
-                )
+                sys.exit(f"start outcome uncertain and run {tag} changed; preserve custody, admit nobody")
             rec.update(
                 state="stopped",
                 reason="lost the start race; never admitted anyone",
@@ -1085,40 +1010,22 @@ def run_note(tag, counts, state, reason, *, busy_headroom=None, generation=None)
         peers = _terminal_peers(data)
         if counts.get("archived") not in (None, 0):
             raise RuntimeError("terminal retirement cannot be counted as native archival")
-        started = (
-            counts.get("started") if counts.get("started") is not None else data.get("started")
-        )
-        raw = (
-            counts.get("unarchived")
-            if counts.get("unarchived") is not None
-            else data.get("unarchived")
-        )
+        started = counts.get("started") if counts.get("started") is not None else data.get("started")
+        raw = counts.get("unarchived") if counts.get("unarchived") is not None else data.get("unarchived")
         if started != raw or (started is not None and not 0 <= started <= len(peers)):
-            raise RuntimeError(
-                "started and raw unarchived counts must agree within charged attempts"
-            )
+            raise RuntimeError("started and raw unarchived counts must agree within charged attempts")
         if state == "stopped" and any("evidence" not in peer for peer in peers):
             deadline = _parse_time(data.get("custody_deadline", ""))
             if deadline is None or now() < deadline:
-                raise RuntimeError(
-                    "outstanding terminal custody; drain until verified or the custody deadline"
-                )
+                raise RuntimeError("outstanding terminal custody; drain until verified or the custody deadline")
         if busy_headroom is not None:
             if not data["generations"] or generation != data["generation"] or busy_headroom < 0:
-                raise RuntimeError(
-                    "native occupied-slot observation requires the current generation"
-                )
+                raise RuntimeError("native occupied-slot observation requires the current generation")
             gen = data["generations"][-1]
             first = len(peers) - gen["charged"]
-            if (
-                "busy_headroom" in gen
-                or started is None
-                or started <= first
-                or all("evidence" in peer for peer in peers[first:started])
-            ):
-                raise RuntimeError(
-                    "capacity baseline needs a freshly observed running generation peer"
-                )
+            if ("busy_headroom" in gen or started is None or started <= first
+                    or all("evidence" in peer for peer in peers[first:started])):
+                raise RuntimeError("capacity baseline needs a freshly observed running generation peer")
             gen["busy_headroom"] = busy_headroom
     elif busy_headroom is not None:
         raise ValueError("busy-headroom observations require terminal pulse custody")
@@ -1235,9 +1142,7 @@ def flow_decide(flow, obs, window, ceiling):
     return flow, True, f"admitted {flow['admitted']} of rate {flow['rate']} this window"
 
 
-def run_charge(
-    tag, live_count, spare, obs=None, *, generation=None, attempt=None, independent_runs=()
-):
+def run_charge(tag, live_count, spare, obs=None, *, generation=None, attempt=None, independent_runs=()):
     """Charge one creation attempt, before calling the harness. Refuse unless every gate is open.
 
     Exit 1 with "not charged; admit nobody" is a refusal: stop recruitment. Exit 3 with "deferred"
@@ -1257,20 +1162,11 @@ def run_charge(
         )
     for other, revision, record in runs():
         if record["state"] == "stopped":
-            _stopped_custody(
-                other,
-                revision,
-                record,
-                None,
-                independent_runs,
-                obs.get("headroom"),
-                obs.get("arrivals"),
-            )
+            _stopped_custody(other, revision, record, None, independent_runs,
+                             obs.get("headroom"), obs.get("arrivals"))
         if other != tag and record["mode"] in RECRUITING and record["state"] != "stopped":
-            sys.exit(
-                f"not charged; admit nobody: unresolved {record['mode']} run {other}; "
-                "asynchronous flux requires exclusive recruitment"
-            )
+            sys.exit(f"not charged; admit nobody: unresolved {record['mode']} run {other}; "
+                     "asynchronous flux requires exclusive recruitment")
     values, problems = settings()
     t = now()
     deadline = _parse_time(data.get("deadline", ""))
@@ -1405,14 +1301,9 @@ def sense_recovery(can=SIBLING_CAN):
             can=caps,
         )
         projected, _claims, _holds, prs, signals = pr.live_projection(
-            f,
-            claims=claims,
-            all_holds=all_holds,
-            prs=prs,
-            pressure=pressure,
+            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
             release_ids=r2r["release_state"].get("release_critical_ids") or (),
-            queue_state=queue_state,
-            can=caps,
+            queue_state=queue_state, can=caps,
         )
         projected["observation"] = {"claims": list(_claims.values()), "holds": _holds}
         return projected, f, prs, signals
@@ -1450,26 +1341,19 @@ def regulatory_class(claim):
     declared = claim.get("regulates")
     if declared is not None:
         if not (isinstance(declared, list) and all(isinstance(x, str) for x in declared)):
-            return {
-                "functions": (),
-                "source": "declared",
-                "error": f"regulates must be a list of strings, not {declared!r}",
-            }
+            return {"functions": (), "source": "declared",
+                    "error": f"regulates must be a list of strings, not {declared!r}"}
         unknown = sorted(set(declared) - set(REGULATORY_FUNCTIONS))
         if unknown:
-            return {
-                "functions": tuple(sorted(set(declared))),
-                "source": "declared",
-                "error": f"unknown regulatory function(s): {', '.join(unknown)} "
-                f"(known: {', '.join(REGULATORY_FUNCTIONS)})",
-            }
+            return {"functions": tuple(sorted(set(declared))), "source": "declared",
+                    "error": f"unknown regulatory function(s): {', '.join(unknown)} "
+                             f"(known: {', '.join(REGULATORY_FUNCTIONS)})"}
         if not declared:
             return {"functions": (), "source": None, "error": None}
         return {"functions": tuple(sorted(set(declared))), "source": "declared", "error": None}
     premises = set(claim.get("premises") or ())
     if premises & set(REGULATION_PREMISES) or any(
-        p.startswith(REGULATION_PREMISE_DIRS) for p in premises if isinstance(p, str)
-    ):
+            p.startswith(REGULATION_PREMISE_DIRS) for p in premises if isinstance(p, str)):
         return {"functions": (), "source": "inferred", "error": None}
     return {"functions": (), "source": None, "error": None}
 
@@ -1481,36 +1365,21 @@ def _is_regulatory(claim):
 
 def regulation_ids(claims):
     """Admitted regulatory claims (open, review or blocked): the scope peers may take."""
-    return sorted(
-        c["id"] for c in claims if c.get("status") in ADMITTED_STATUSES and _is_regulatory(c)
-    )
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in ADMITTED_STATUSES and _is_regulatory(c))
 
 
 def regulatory_demand(claims):
     """Every unterminated regulatory claim, admitted or not: demand, not eligibility."""
-    return sorted(
-        c["id"] for c in claims if c.get("status") in REGULATORY_STATUSES and _is_regulatory(c)
-    )
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in REGULATORY_STATUSES and _is_regulatory(c))
 
 
 _PR_LINK = re.compile(r"github\.com/[^/\s]+/[^/\s]+/pull/(\d+)/?$")
 
 
-def regulation_frontier(
-    pr,
-    signals,
-    *,
-    claims,
-    all_holds,
-    live,
-    prs,
-    can,
-    fresh=True,
-    conflicts=None,
-    max_open=None,
-    open_count=None,
-    deltas=(),
-):
+def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
+                        conflicts=None, max_open=None, open_count=None, deltas=()):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
     Demand is every unterminated regulatory claim (`regulatory_demand`). Its roots follow
@@ -1544,24 +1413,15 @@ def regulation_frontier(
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
     headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
     reg = set(demand)
-    roots = [
-        sig
-        for sig in signals
-        if sig.action.startswith("integration:")
-        and headers.get(int(sig.action.split(":")[1])) in reg
-    ]
+    roots = [sig for sig in signals if sig.action.startswith("integration:")
+             and headers.get(int(sig.action.split(":")[1])) in reg]
     used = set()
     for cid in demand:
         c = by_id[cid]
         prn = sorted(n for n, h in headers.items() if h == cid)
         for n in prn:
-            roots.append(
-                pr.Signal(
-                    f"regulation:{cid}",
-                    f"integration:{n}:{heads[n]}",
-                    f"regulatory mechanism awaiting integration (#{n})",
-                )
-            )
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"regulatory mechanism awaiting integration (#{n})"))
         used.update(prn)
         linked = []
         for link in c.get("links") or ():
@@ -1570,13 +1430,8 @@ def regulation_frontier(
             if n in heads and n not in prn:
                 linked.append(n)
         for n in sorted(set(linked)):
-            roots.append(
-                pr.Signal(
-                    f"regulation:{cid}",
-                    f"integration:{n}:{heads[n]}",
-                    f"operational verification dependency (#{n})",
-                )
-            )
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"operational verification dependency (#{n})"))
         used.update(linked)
         if prn:
             continue
@@ -1584,37 +1439,19 @@ def regulation_frontier(
             kept = retains.get((cid, fingerprint(c, claims)))
             lease = pr._lease(cid, all_holds)
             if kept and not release_critical(c) and not (lease is not None and live(lease)):
-                retained.append(
-                    (
-                        f"regulation:{cid}",
-                        f"retained pending named lever ({kept}); a changed question, "
-                        "stop test, done_when or successor restores admission",
-                    )
-                )
+                retained.append((f"regulation:{cid}",
+                                 f"retained pending named lever ({kept}); a changed question, "
+                                 "stop test, done_when or successor restores admission"))
                 continue
-            roots.append(
-                pr.Signal(
-                    f"regulation:{cid}", f"admit:{cid}", "regulatory mechanism not yet admitted"
-                )
-            )
+            roots.append(pr.Signal(f"regulation:{cid}", f"admit:{cid}",
+                                   "regulatory mechanism not yet admitted"))
         else:
-            roots.append(
-                pr.Signal(
-                    f"regulation:{cid}", f"claim:{cid}", "regulatory mechanism not yet operational"
-                )
-            )
+            roots.append(pr.Signal(f"regulation:{cid}", f"claim:{cid}",
+                                   "regulatory mechanism not yet operational"))
     out = pr.sensed_frontier(
-        roots,
-        claims=by_id,
-        all_holds=all_holds,
-        live=live,
+        roots, claims=by_id, all_holds=all_holds, live=live,
         prs=[row for row in ready_prs if headers[row["number"]] in reg or row["number"] in used],
-        can=can,
-        fresh=fresh,
-        conflicts=conflicts,
-        open_count=open_count,
-        max_open=max_open,
-    )
+        can=can, fresh=fresh, conflicts=conflicts, open_count=open_count, max_open=max_open)
     if retained:
         out["blocked"] = tuple(sorted(set(out.get("blocked") or ()) | set(retained)))
     out["demand"] = demand
@@ -1634,11 +1471,9 @@ def regulation_report(reg, arrivals, bound=None):
     """
     demand = reg.get("demand") or []
     open_count, max_open = reg.get("admission") or (None, None)
-    cap = (
-        f"open claims {open_count}/{max_open}"
-        if type(open_count) is int and type(max_open) is int
-        else "open-claim count unknown"
-    )
+    cap = (f"open claims {open_count}/{max_open}"
+           if type(open_count) is int and type(max_open) is int
+           else "open-claim count unknown")
     lines = [f"Regulatory demand: {len(demand)} unterminated regulatory claim(s); {cap}"]
     for cid in demand:
         cls = reg["classes"][cid]
@@ -1652,11 +1487,9 @@ def regulation_report(reg, arrivals, bound=None):
         lines.append(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
     admits, free = admit_slots(eligible, reg.get("admission"))
     if free is not None and len(admits) > free:
-        lines.append(
-            f"- {len(admits)} admit actions share {free} free open-claim slot(s): at "
-            f"most {free} count toward supply; each command above stays listed and the "
-            "first acquisitions take the slots"
-        )
+        lines.append(f"- {len(admits)} admit actions share {free} free open-claim slot(s): at "
+                     f"most {free} count toward supply; each command above stays listed and the "
+                     "first acquisitions take the slots")
     blocked = reg.get("blocked") or ()
     if blocked:
         lines.append(f"Obstructed (visible, not takeable; do not duplicate): {len(blocked)}")
@@ -1668,11 +1501,9 @@ def regulation_report(reg, arrivals, bound=None):
     if not demand:
         lines.append("no regulatory demand: launch nobody")
     elif not eligible:
-        lines.append(
-            f"launch nobody: {len(demand)} regulatory obligation(s) unmet and no "
-            "eligible action; the blockers above are the work (not a healthy "
-            "regulatory system)"
-        )
+        lines.append(f"launch nobody: {len(demand)} regulatory obligation(s) unmet and no "
+                     "eligible action; the blockers above are the work (not a healthy "
+                     "regulatory system)")
     return lines
 
 
@@ -1760,28 +1591,14 @@ def regulate(arrivals, headroom, can):
         max_open = None  # unknown: admissions are reported unknown, never eligible
     open_count = sum(1 for c in claims if c.get("status") == "open")
     reg = regulation_frontier(
-        pr,
-        signals,
-        claims=claims,
-        all_holds=all_holds,
-        live=f.live,
-        prs=prs,
-        can=caps,
-        conflicts=getattr(f, "conflicts", None),
-        max_open=max_open,
-        open_count=open_count,
+        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
+        conflicts=getattr(f, "conflicts", None), max_open=max_open, open_count=open_count,
         deltas=load_deltas(),
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
-    n, bounds = regulatory_bound(
-        eligible,
-        arrivals,
-        launch_target(values),
-        free,
-        headroom,
-        free_slots=admit_slots(eligible, reg.get("admission"))[1],
-    )
+    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom,
+                                 free_slots=admit_slots(eligible, reg.get("admission"))[1])
     print(f"Admitted regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
     for line in regulation_report(reg, arrivals, (n, bounds)):
         print(line)
@@ -1789,10 +1606,8 @@ def regulate(arrivals, headroom, can):
         print("(native headroom not given: launches are also bounded by it)")
     if n == 0:
         if eligible:
-            print(
-                "launch nobody: eligible actions are consumed by pending arrivals, the launch "
-                "target, free holds or native headroom"
-            )
+            print("launch nobody: eligible actions are consumed by pending arrivals, the launch "
+                  "target, free holds or native headroom")
     else:
         print(
             f"launch at most {n} fresh sibling(s), each told only: take one, within regulation "
@@ -1810,10 +1625,10 @@ def regulate(arrivals, headroom, can):
 # head, launcher, harness or reworded root finds the same episode and can never open another.
 
 BOOTSTRAP_REF = "refs/heads/swarm/bootstrap"
-BOOTSTRAP_MINUTES = 120  # at most two hours from the first qualifying recorded checkpoint,
-# never beyond the original operation's custody deadline
-BOOTSTRAP_RESERVE_MINUTES = 30  # no charge in the final reserve
-BOOTSTRAP_CHARGES = 2  # at most two charged creation attempts per episode
+BOOTSTRAP_MINUTES = 120           # at most two hours from the first qualifying recorded checkpoint,
+                                  # never beyond the original operation's custody deadline
+BOOTSTRAP_RESERVE_MINUTES = 30    # no charge in the final reserve
+BOOTSTRAP_CHARGES = 2             # at most two charged creation attempts per episode
 BOOTSTRAP_OUTCOMES = ("refused", "uncertain", "retired")
 BOOTSTRAP_LIFECYCLES = ("native", "terminal")  # verified archive, or verified terminal retirement
 _HEAD = re.compile(r":[0-9a-f]{40}(?=:|$)")
@@ -1850,16 +1665,13 @@ def recruitment_block(tag, record, registry):
 
 def _bootstrap_receipt_ok(ch, custodian):
     """A retired charge carries a complete verified receipt bound to a separate peer checkout."""
-    return (
-        re.fullmatch(r"[0-9a-f]{40}", str(ch.get("evidence", ""))) is not None
-        and valid_custodian(ch.get("instance"))
-        and ch["instance"] != custodian
-        and ch.get("lifecycle") in BOOTSTRAP_LIFECYCLES
-        and _parse_time(ch.get("retired_at", "")) is not None
-        and _parse_time(ch.get("evidence_at", "")) is not None
-        and _parse_time(ch.get("charged_at", "")) is not None
-        and _parse_time(ch["evidence_at"]) >= _parse_time(ch["charged_at"])
-    )
+    return (re.fullmatch(r"[0-9a-f]{40}", str(ch.get("evidence", ""))) is not None
+            and valid_custodian(ch.get("instance")) and ch["instance"] != custodian
+            and ch.get("lifecycle") in BOOTSTRAP_LIFECYCLES
+            and _parse_time(ch.get("retired_at", "")) is not None
+            and _parse_time(ch.get("evidence_at", "")) is not None
+            and _parse_time(ch.get("charged_at", "")) is not None
+            and _parse_time(ch["evidence_at"]) >= _parse_time(ch["charged_at"]))
 
 
 def _bootstrap_episodes(ledger):
@@ -1871,31 +1683,22 @@ def _bootstrap_episodes(ledger):
         raise RuntimeError("malformed bootstrap ledger; admit nobody")
     seen, peers = set(), set()
     for ep in eps:
-        ok = (
-            isinstance(ep, dict)
-            and isinstance(ep.get("operation"), str)
-            and ep["operation"] not in seen
-            and ep.get("state") in ("open", "closed")
-            and isinstance(ep.get("charges"), list)
-            and len(ep["charges"]) <= BOOTSTRAP_CHARGES
-            and _parse_time(ep.get("opened_at", "")) is not None
-            and _parse_time(ep.get("custody_deadline", "")) is not None
-            and _parse_time(ep.get("original_deadline", "")) is not None
-            and _parse_time(ep["custody_deadline"]) <= _parse_time(ep["original_deadline"])
-            and _parse_time(ep["custody_deadline"]) - _parse_time(ep["opened_at"])
-            <= dt.timedelta(minutes=BOOTSTRAP_MINUTES)
-            and isinstance(ep.get("root"), str)
-            and valid_custodian(ep.get("custodian"))
-            and (ep["state"] == "open" or type(ep.get("relieved")) is bool)
-        )
+        ok = (isinstance(ep, dict) and isinstance(ep.get("operation"), str)
+              and ep["operation"] not in seen and ep.get("state") in ("open", "closed")
+              and isinstance(ep.get("charges"), list) and len(ep["charges"]) <= BOOTSTRAP_CHARGES
+              and _parse_time(ep.get("opened_at", "")) is not None
+              and _parse_time(ep.get("custody_deadline", "")) is not None
+              and _parse_time(ep.get("original_deadline", "")) is not None
+              and _parse_time(ep["custody_deadline"]) <= _parse_time(ep["original_deadline"])
+              and _parse_time(ep["custody_deadline"]) - _parse_time(ep["opened_at"])
+              <= dt.timedelta(minutes=BOOTSTRAP_MINUTES)
+              and isinstance(ep.get("root"), str) and valid_custodian(ep.get("custodian"))
+              and (ep["state"] == "open" or type(ep.get("relieved")) is bool))
         for n, ch in enumerate(ep.get("charges") or [] if ok else [], 1):
-            ok = ok and (
-                isinstance(ch, dict)
-                and ch.get("attempt") == n
-                and ch.get("state") in ("charged", *BOOTSTRAP_OUTCOMES)
-                and isinstance(ch.get("dependency"), str)
-                and (ch["state"] != "retired" or _bootstrap_receipt_ok(ch, ep["custodian"]))
-            )
+            ok = ok and (isinstance(ch, dict) and ch.get("attempt") == n
+                         and ch.get("state") in ("charged", *BOOTSTRAP_OUTCOMES)
+                         and isinstance(ch.get("dependency"), str)
+                         and (ch["state"] != "retired" or _bootstrap_receipt_ok(ch, ep["custodian"])))
             if ok and ch["state"] == "retired":
                 ok = ch["instance"] not in peers  # one checkout retires one attempt, repo-wide
                 peers.add(ch["instance"])
@@ -1944,37 +1747,17 @@ def bootstrap_custody(tag, record, history, custodian, independent_runs=()):
         if not outstanding:
             continue
         if owner == custodian:
-            blocks.append(
-                f"{pin}: {outstanding} unresolved custody exception(s) of this custodian; "
-                "uncertainty is not headroom"
-            )
+            blocks.append(f"{pin}: {outstanding} unresolved custody exception(s) of this custodian; "
+                          "uncertainty is not headroom")
         elif revision is None or pin not in independent_runs:
-            blocks.append(
-                f"{pin}: {outstanding} unresolved custody exception(s); another custodian "
-                "needs the exact --independent-run attestation of separate custody"
-            )
+            blocks.append(f"{pin}: {outstanding} unresolved custody exception(s); another custodian "
+                          "needs the exact --independent-run attestation of separate custody")
     return blocks
 
 
-def bootstrap_verdict(
-    reg,
-    *,
-    tag,
-    record,
-    registry,
-    root,
-    participants,
-    headroom,
-    arrivals,
-    lifecycle,
-    free_holds,
-    ledger,
-    custodian,
-    t,
-    pr=None,
-    history=None,
-    independent_runs=(),
-):
+def bootstrap_verdict(reg, *, tag, record, registry, root, participants, headroom, arrivals,
+                      lifecycle, free_holds, ledger, custodian, t, pr=None, history=None,
+                      independent_runs=()):
     """{"admit", "reason", ...}: may one recovery peer be charged now? Pure; fails closed.
 
     Order: unknown state, the original operation and its bounds, existing run custody, the
@@ -1985,7 +1768,6 @@ def bootstrap_verdict(
     independent participant), then actual capacity (no existing eligible participant, a
     qualified lifecycle, positive headroom less pending arrivals, a free hold).
     """
-
     def no(reason, **kw):
         return {"admit": False, "reason": reason, **kw}
 
@@ -2009,22 +1791,14 @@ def bootstrap_verdict(
     mine = next((ep for ep in eps if ep["operation"] == tag), None)
     elsewhere = [ep for ep in eps if ep is not mine and _outstanding(ep)]
     if elsewhere:
-        return no(
-            f"a recovery peer is outstanding for {elsewhere[0]['operation']}: one repository-wide"
-        )
+        return no(f"a recovery peer is outstanding for {elsewhere[0]['operation']}: one repository-wide")
     if mine is None and any(ep["state"] == "open" for ep in eps):
-        return no(
-            "another episode is still open; a distinct episode needs its relief and discharge"
-        )
-    unrelieved = [
-        ep for ep in eps if ep is not mine and ep["state"] == "closed" and not ep["relieved"]
-    ]
+        return no("another episode is still open; a distinct episode needs its relief and discharge")
+    unrelieved = [ep for ep in eps if ep is not mine and ep["state"] == "closed" and not ep["relieved"]]
     spent = next((ep for ep in unrelieved if ep["root"] == rid), None)
     if spent is not None:
-        return no(
-            f"{rid} closed unrelieved under {spent['operation']}; a new operation tag never "
-            "resets its spent budget"
-        )
+        return no(f"{rid} closed unrelieved under {spent['operation']}; a new operation tag never "
+                  "resets its spent budget")
     spent_deps = {ch["dependency"] for ep in unrelieved for ch in ep["charges"]}
     first = None
     if mine is not None:
@@ -2048,70 +1822,43 @@ def bootstrap_verdict(
         window = None
     else:
         if t >= end - dt.timedelta(minutes=BOOTSTRAP_RESERVE_MINUTES):
-            return no(
-                f"operation {tag} is inside its final reserve; the allowance never extends "
-                "its deadline"
-            )
-        window = {
-            "opened_at": stamp(t),
-            "original_deadline": stamp(end),
-            "custody_deadline": stamp(min(t + dt.timedelta(minutes=BOOTSTRAP_MINUTES), end)),
-        }
+            return no(f"operation {tag} is inside its final reserve; the allowance never extends "
+                      "its deadline")
+        window = {"opened_at": stamp(t), "original_deadline": stamp(end),
+                  "custody_deadline": stamp(min(t + dt.timedelta(minutes=BOOTSTRAP_MINUTES), end))}
     block = recruitment_block(tag, record, registry)
     if block is None:
-        return no(
-            f"ordinary recruitment for {tag} is not verified blocked by a regulatory predicate"
-        )
+        return no(f"ordinary recruitment for {tag} is not verified blocked by a regulatory predicate")
     if not reg.get("demand"):
         return no("no regulatory demand")
-    remedies = sorted(
-        k
-        for k, origins in (reg.get("eligible") or {}).items()
-        if rid in {bootstrap_identity(o) for o in origins}
-    )
+    remedies = sorted(k for k, origins in (reg.get("eligible") or {}).items()
+                      if rid in {bootstrap_identity(o) for o in origins})
     if not remedies:
         why = [w for r, w in reg.get("blocked") or () if bootstrap_identity(r) == rid]
-        return no(
-            f"no eligible remedy for {rid}"
-            + (f" ({why[0]})" if why else "")
-            + ": held, external and unknown remedies supply nothing",
-            predicate=block,
-        )
+        return no(f"no eligible remedy for {rid}" + (f" ({why[0]})" if why else "")
+                  + ": held, external and unknown remedies supply nothing", predicate=block)
     independent = [k for k in remedies if _needs_independence(k)]
     if not independent:
-        return no(
-            f"{remedies[0]} is takeable by ordinary acquisition: an existing participant takes it",
-            predicate=block,
-        )
+        return no(f"{remedies[0]} is takeable by ordinary acquisition: an existing participant "
+                  "takes it", predicate=block)
     independent = [k for k in independent if bootstrap_identity(k) not in spent_deps]
     if not independent:
-        return no(
-            "its dependency was spent by an unrelieved closed episode; a new operation tag "
-            "or reworded root never resets it",
-            predicate=block,
-        )
+        return no("its dependency was spent by an unrelieved closed episode; a new operation tag "
+                  "or reworded root never resets it", predicate=block)
     if first is not None:
-        independent = [
-            k
-            for k in independent
-            if bootstrap_identity(k) != bootstrap_identity(first["dependency"])
-        ]
+        independent = [k for k in independent
+                       if bootstrap_identity(k) != bootstrap_identity(first["dependency"])]
         if not independent:
-            return no(
-                "a second attempt needs a newly necessary dependency, not a retry", predicate=block
-            )
+            return no("a second attempt needs a newly necessary dependency, not a retry",
+                      predicate=block)
     if type(participants) is not int or participants < 0:
-        return no(
-            "existing eligible participants unobserved; absent presence is not an empty inventory",
-            predicate=block,
-        )
+        return no("existing eligible participants unobserved; absent presence is not an empty inventory",
+                  predicate=block)
     if participants:
         return no(f"{participants} existing eligible participant(s): they take it", predicate=block)
     if lifecycle not in BOOTSTRAP_LIFECYCLES:
-        return no(
-            "no qualified native lifecycle (archive or verified terminal retirement)",
-            predicate=block,
-        )
+        return no("no qualified native lifecycle (archive or verified terminal retirement)",
+                  predicate=block)
     if type(arrivals) is not int or arrivals < 0:
         return no("pending arrivals unknown", predicate=block)
     if type(headroom) is not int or headroom <= 0:
@@ -2119,23 +1866,16 @@ def bootstrap_verdict(
     if type(free_holds) is not int or free_holds <= 0:
         return no("shared hold capacity exhausted or unknown", predicate=block)
     supply = (pr or _tool("pressure_relief")).recovery_supply(
-        {"eligible": {k: () for k in independent}}, ordinary=0, pending=arrivals, remaining=headroom
-    )
+        {"eligible": {k: () for k in independent}}, ordinary=0, pending=arrivals,
+        remaining=headroom)
     if supply < 1:
         return no("pending arrivals already cover the remedy", predicate=block)
     dep = bootstrap_identity(independent[0])
-    return {
-        "admit": True,
-        "reason": f"{block}; independent remedy {independent[0]}",
-        "predicate": block,
-        "remedy": independent[0],
-        "dependency": dep,
-        "root": rid,
-        "lifecycle": lifecycle,
-        "window": window,
-        "scope": f"recovery root {rid}; necessary dependency {dep} (remedy {independent[0]})",
-        "attempt": (len(mine["charges"]) if mine else 0) + 1,
-    }
+    return {"admit": True, "reason": f"{block}; independent remedy {independent[0]}",
+            "predicate": block, "remedy": independent[0], "dependency": dep, "root": rid,
+            "lifecycle": lifecycle, "window": window,
+            "scope": f"recovery root {rid}; necessary dependency {dep} (remedy {independent[0]})",
+            "attempt": (len(mine["charges"]) if mine else 0) + 1}
 
 
 def bootstrap_apply(ledger, verdict, *, tag, custodian, t, nonce, checkpoint=False):
@@ -2152,39 +1892,20 @@ def bootstrap_apply(ledger, verdict, *, tag, custodian, t, nonce, checkpoint=Fal
         window = verdict.get("window")
         if not isinstance(window, dict):
             raise RuntimeError("verdict carries no frozen window for a new episode")
-        ep: dict = {
-            "operation": tag,
-            "root": verdict["root"],
-            "custodian": custodian,
-            **window,
-            "predicate": verdict["predicate"],
-            "state": "open",
-            "charges": [],
-        }
+        ep: dict = {"operation": tag, "root": verdict["root"], "custodian": custodian, **window,
+                    "predicate": verdict["predicate"], "state": "open", "charges": []}
         data["episodes"].append(ep)
     elif checkpoint:
-        raise RuntimeError(
-            f"episode for {tag} already recorded its first checkpoint at {ep['opened_at']}"
-        )
+        raise RuntimeError(f"episode for {tag} already recorded its first checkpoint at {ep['opened_at']}")
     if not checkpoint:
-        ep["charges"].append(
-            {
-                "attempt": verdict["attempt"],
-                "dependency": verdict["dependency"],
-                "remedy": verdict["remedy"],
-                "scope": verdict["scope"],
-                "lifecycle": verdict["lifecycle"],
-                "charged_at": stamp(t),
-                "state": "charged",
-                "nonce": nonce,
-            }
-        )
+        ep["charges"].append({"attempt": verdict["attempt"], "dependency": verdict["dependency"],
+                              "remedy": verdict["remedy"], "scope": verdict["scope"],
+                              "lifecycle": verdict["lifecycle"], "charged_at": stamp(t),
+                              "state": "charged", "nonce": nonce})
     return data
 
 
-def bootstrap_settle_ledger(
-    ledger, *, tag, attempt, outcome, custodian, evidence=None, receipt=None
-):
+def bootstrap_settle_ledger(ledger, *, tag, attempt, outcome, custodian, evidence=None, receipt=None):
     """Record a charged attempt's outcome. Nothing is refunded; only an outstanding peer moves.
 
     `retired` needs the receipt `bootstrap_verify_retirement` returns, bound to the attempt's
@@ -2204,27 +1925,16 @@ def bootstrap_settle_ledger(
         raise RuntimeError(f"attempt {attempt} is {ch['state']}; it cannot become {outcome}")
     if outcome == "retired":
         if not isinstance(receipt, dict):
-            raise ValueError(
-                "retirement needs a verified receipt (`swarm.py bootstrap retire`); "
-                "an evidence digest alone is never accepted"
-            )
+            raise ValueError("retirement needs a verified receipt (`swarm.py bootstrap retire`); "
+                             "an evidence digest alone is never accepted")
         if receipt.get("lifecycle") != ch.get("lifecycle"):
-            raise RuntimeError(
-                f"attempt {attempt} was charged for {ch.get('lifecycle')} custody, "
-                f"not {receipt.get('lifecycle')}"
-            )
-        candidate = {
-            **ch,
-            **{
-                k: receipt.get(k)
-                for k in ("evidence", "evidence_at", "instance", "retired_at", "lifecycle")
-            },
-        }
+            raise RuntimeError(f"attempt {attempt} was charged for {ch.get('lifecycle')} custody, "
+                               f"not {receipt.get('lifecycle')}")
+        candidate = {**ch, **{k: receipt.get(k) for k in
+                              ("evidence", "evidence_at", "instance", "retired_at", "lifecycle")}}
         if not _bootstrap_receipt_ok(candidate, ep["custodian"]):
-            raise RuntimeError(
-                "retirement receipt is incomplete, predates the charge or names the "
-                "custodian's own checkout"
-            )
+            raise RuntimeError("retirement receipt is incomplete, predates the charge or names the "
+                               "custodian's own checkout")
         ch.update(candidate)
     ch["state"] = outcome
     _bootstrap_episodes(data)  # a reused peer checkout across attempts is refused here
@@ -2255,33 +1965,19 @@ def bootstrap_relieved(reg, root):
     if reg is None or any(r == "snapshot" for r, _ in reg.get("blocked") or ()):
         return False
     rid = bootstrap_identity(root)
-    sensed = {
-        bootstrap_identity(o) for origins in (reg.get("eligible") or {}).values() for o in origins
-    }
+    sensed = {bootstrap_identity(o) for origins in (reg.get("eligible") or {}).values() for o in origins}
     sensed |= {bootstrap_identity(r) for r, _ in reg.get("blocked") or ()}
     return rid not in sensed
 
 
 def _evidence_on_live_origin(path, evidence):
     """The commit time of `evidence` if it is reachable from a live origin head in `path`, else None."""
-    rc, refs = git(
-        "-C",
-        str(path),
-        "for-each-ref",
-        "--contains",
-        evidence,
-        "--format=%(objectname) %(refname:strip=3)",
-        "refs/remotes/origin",
-    )
+    rc, refs = git("-C", str(path), "for-each-ref", "--contains", evidence,
+                   "--format=%(objectname) %(refname:strip=3)", "refs/remotes/origin")
     rc_live, live = git("-C", str(path), "ls-remote", "--heads", "origin")
     live_tips = {tuple(row.split()) for row in live.splitlines()}
-    if (
-        rc
-        or rc_live
-        or not any(
-            (sha, f"refs/heads/{name}") in live_tips
-            for sha, name in (row.split() for row in refs.splitlines())
-        )
+    if rc or rc_live or not any(
+        (sha, f"refs/heads/{name}") in live_tips for sha, name in (row.split() for row in refs.splitlines())
     ):
         return None
     rc, when = git("-C", str(path), "show", "-s", "--format=%ct", evidence)
@@ -2324,10 +2020,8 @@ def bootstrap_verify_retirement(*, lifecycle, evidence, repo=None, instance=None
         when = _verify_peer_disposition(path, instance, evidence)
     elif lifecycle == "native":
         if not archived or not valid_custodian(instance):
-            raise RuntimeError(
-                "native retirement needs the peer checkout --instance and the "
-                "custodian's verified --archived observation"
-            )
+            raise RuntimeError("native retirement needs the peer checkout --instance and the "
+                               "custodian's verified --archived observation")
         if not re.fullmatch(r"[0-9a-f]{40}", evidence or ""):
             raise RuntimeError("retirement needs the full verified integration or handoff commit")
         unknown = fetch_master()
@@ -2339,13 +2033,8 @@ def bootstrap_verify_retirement(*, lifecycle, evidence, repo=None, instance=None
         _verify_terminal_ownership(_frontier(), instance)
     else:
         raise RuntimeError(f"unknown lifecycle {lifecycle!r}; nothing retires")
-    return {
-        "evidence": evidence,
-        "evidence_at": stamp(when),
-        "instance": instance,
-        "retired_at": stamp(now()),
-        "lifecycle": lifecycle,
-    }
+    return {"evidence": evidence, "evidence_at": stamp(when), "instance": instance,
+            "retired_at": stamp(now()), "lifecycle": lifecycle}
 
 
 def _bootstrap_registry():
@@ -2377,17 +2066,9 @@ def _bootstrap_inputs(tag, root, can):
     except (SystemExit, OSError, ValueError, AttributeError) as exc:
         return f"limits unknown ({exc})"
     reg = regulation_frontier(
-        pr,
-        signals,
-        claims=claims,
-        all_holds=all_holds,
-        live=f.live,
-        prs=prs,
-        can=caps,
-        conflicts=getattr(f, "conflicts", None),
-        max_open=max_open,
-        open_count=sum(1 for c in claims if c.get("status") == "open"),
-    )
+        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
+        conflicts=getattr(f, "conflicts", None), max_open=max_open,
+        open_count=sum(1 for c in claims if c.get("status") == "open"))
     try:
         history = runs()
         registry = _bootstrap_registry()
@@ -2395,25 +2076,16 @@ def _bootstrap_inputs(tag, root, can):
         return f"run custody unknown ({exc})"
     record = next((r for t, _, r in history if t == tag), None)
     free = limit - sum(1 for _, v in all_holds.values() if f.budgeted(v))
-    return {
-        "reg": reg,
-        "record": record,
-        "registry": registry,
-        "free_holds": free,
-        "history": history,
-        "custodian": f.checkout_instance(),
-        "pr": pr,
-    }
+    return {"reg": reg, "record": record, "registry": registry, "free_holds": free,
+            "history": history, "custodian": f.checkout_instance(), "pr": pr}
 
 
 def bootstrap_prompt(tag, verdict):
     """The exact text for the one recovery peer: `take one`, bounded to the evidenced scope."""
-    return (
-        f"take one\n\nBootstrap recovery scope ({tag}, attempt {verdict['attempt']}): "
-        f"{verdict['scope']}. Choose and acquire independently within this root and its "
-        "necessary dependencies, or depart; no unrelated work. A recovery peer never launches "
-        "a recovery peer."
-    )
+    return (f"take one\n\nBootstrap recovery scope ({tag}, attempt {verdict['attempt']}): "
+            f"{verdict['scope']}. Choose and acquire independently within this root and its "
+            "necessary dependencies, or depart; no unrelated work. A recovery peer never launches "
+            "a recovery peer.")
 
 
 def bootstrap_charge(tag, verdict, sha, ledger, custodian, t, *, checkpoint=False):
@@ -2423,53 +2095,34 @@ def bootstrap_charge(tag, verdict, sha, ledger, custodian, t, *, checkpoint=Fals
     is (or might be) on origin is consumed, and admits nobody at this checkpoint.
     """
     nonce = secrets.token_hex(8)
-    data = bootstrap_apply(
-        ledger, verdict, tag=tag, custodian=custodian, t=t, nonce=nonce, checkpoint=checkpoint
-    )
+    data = bootstrap_apply(ledger, verdict, tag=tag, custodian=custodian, t=t, nonce=nonce,
+                           checkpoint=checkpoint)
     what = "first qualifying checkpoint" if checkpoint else f"attempt {verdict['attempt']} charged"
     ok, out = write_ref(BOOTSTRAP_REF, "bootstrap.json", data, sha, f"bootstrap {tag}: {what}")
     if ok and checkpoint:
         window = verdict["window"]
-        return 0, (
-            f"recorded the first qualifying checkpoint for {tag}: window {window['opened_at']} "
-            f"to {window['custody_deadline']}; nobody was charged or created"
-        )
+        return 0, (f"recorded the first qualifying checkpoint for {tag}: window {window['opened_at']} "
+                   f"to {window['custody_deadline']}; nobody was charged or created")
     if ok:
-        return 0, (
-            f"charged attempt {verdict['attempt']} for {tag} ({verdict['remedy']}). Create "
-            "exactly one peer with this prompt, then settle or retire it:\n"
-            + bootstrap_prompt(tag, verdict)
-        )
+        return 0, (f"charged attempt {verdict['attempt']} for {tag} ({verdict['remedy']}). Create "
+                   "exactly one peer with this prompt, then settle or retire it:\n"
+                   + bootstrap_prompt(tag, verdict))
     if checkpoint:
         return 1, f"checkpoint not recorded ({out.strip()}); refresh and re-run the diagnostic"
     try:
         _, latest = read_ref(BOOTSTRAP_REF, "bootstrap.json")
-        landed = any(
-            ch.get("nonce") == nonce for ep in _bootstrap_episodes(latest) for ch in ep["charges"]
-        )
+        landed = any(ch.get("nonce") == nonce for ep in _bootstrap_episodes(latest)
+                     for ch in ep["charges"])
     except (RuntimeError, ValueError):
         landed = None
     if landed is False:
         return 1, f"refused; admit nobody: another writer moved the ledger first ({out.strip()})"
-    return 1, (
-        f"charge acknowledgement uncertain for {tag}; the attempt counts as consumed: create "
-        "nobody now, inspect `swarm.py bootstrap status` at a fresh checkpoint"
-    )
+    return 1, (f"charge acknowledgement uncertain for {tag}; the attempt counts as consumed: create "
+               "nobody now, inspect `swarm.py bootstrap status` at a fresh checkpoint")
 
 
-def bootstrap(
-    tag,
-    root,
-    *,
-    participants,
-    headroom,
-    arrivals,
-    lifecycle,
-    can=None,
-    charge=False,
-    checkpoint=False,
-    independent_runs=(),
-):
+def bootstrap(tag, root, *, participants, headroom, arrivals, lifecycle, can=None, charge=False,
+              checkpoint=False, independent_runs=()):
     """Print the verdict (read-only), or record it: `checkpoint` freezes the first qualifying
     checkpoint without a charge; `charge` writes the charge before any creation. 0 = admit."""
     got = _bootstrap_inputs(tag, root, can)
@@ -2479,36 +2132,20 @@ def bootstrap(
     sha, ledger = read_ref(BOOTSTRAP_REF, "bootstrap.json")
     t = now()
     verdict = bootstrap_verdict(
-        got["reg"],
-        tag=tag,
-        record=got["record"],
-        registry=got["registry"],
-        root=root,
-        participants=participants,
-        headroom=headroom,
-        arrivals=arrivals,
-        lifecycle=lifecycle,
-        free_holds=got["free_holds"],
-        ledger=ledger,
-        custodian=got["custodian"],
-        t=t,
-        pr=got["pr"],
-        history=got["history"],
-        independent_runs=independent_runs,
-    )
+        got["reg"], tag=tag, record=got["record"], registry=got["registry"], root=root,
+        participants=participants, headroom=headroom, arrivals=arrivals, lifecycle=lifecycle,
+        free_holds=got["free_holds"], ledger=ledger, custodian=got["custodian"], t=t, pr=got["pr"],
+        history=got["history"], independent_runs=independent_runs)
     if not verdict["admit"]:
         print(f"refused; admit nobody: {verdict['reason']}")
         return 1
     if not charge and not checkpoint:
-        print(
-            f"would admit attempt {verdict['attempt']} for {tag}: {verdict['reason']}; scope: "
-            f"{verdict['scope']} (read-only; `--checkpoint` freezes the window, `--charge` "
-            "records the charge before creation)"
-        )
+        print(f"would admit attempt {verdict['attempt']} for {tag}: {verdict['reason']}; scope: "
+              f"{verdict['scope']} (read-only; `--checkpoint` freezes the window, `--charge` "
+              "records the charge before creation)")
         return 0
-    rc, words = bootstrap_charge(
-        tag, verdict, sha, ledger, got["custodian"], t, checkpoint=checkpoint and not charge
-    )
+    rc, words = bootstrap_charge(tag, verdict, sha, ledger, got["custodian"], t,
+                                 checkpoint=checkpoint and not charge)
     print(words)
     return rc
 
@@ -2535,20 +2172,12 @@ def bootstrap_retire(tag, attempt, *, evidence, repo=None, instance=None, archiv
     ep = next((e for e in _bootstrap_episodes(ledger) if e["operation"] == tag), None)
     if ep is None or not 0 < (attempt or 0) <= len(ep["charges"]):
         raise ValueError(f"no charged attempt {attempt} for {tag}")
-    receipt = bootstrap_verify_retirement(
-        lifecycle=ep["charges"][attempt - 1].get("lifecycle"),
-        evidence=evidence,
-        repo=repo,
-        instance=instance,
-        archived=archived,
-    )
-    return bootstrap_write(
-        tag,
-        lambda led, me: bootstrap_settle_ledger(
-            led, tag=tag, attempt=attempt, outcome="retired", custodian=me, receipt=receipt
-        ),
-        f"attempt {attempt} verified retired ({receipt['lifecycle']}, {evidence[:12]})",
-    )
+    receipt = bootstrap_verify_retirement(lifecycle=ep["charges"][attempt - 1].get("lifecycle"),
+                                          evidence=evidence, repo=repo, instance=instance,
+                                          archived=archived)
+    return bootstrap_write(tag, lambda led, me: bootstrap_settle_ledger(
+        led, tag=tag, attempt=attempt, outcome="retired", custodian=me, receipt=receipt),
+        f"attempt {attempt} verified retired ({receipt['lifecycle']}, {evidence[:12]})")
 
 
 def bootstrap_status():
@@ -2558,17 +2187,11 @@ def bootstrap_status():
     if not eps:
         print("no bootstrap recovery episodes")
     for ep in eps:
-        states = ", ".join(
-            f"#{c['attempt']} {c['state']} ({c['dependency']})" for c in ep["charges"]
-        )
-        relief = (
-            "" if ep["state"] == "open" else (", relieved" if ep["relieved"] else ", unrelieved")
-        )
-        print(
-            f"{ep['operation']}: {ep['state']}{relief}, root {ep['root']}, window {ep['opened_at']} "
-            f"to {ep['custody_deadline']} (original {ep['original_deadline']}), outstanding "
-            f"{len(_outstanding(ep))}; {states or 'no charges'}"
-        )
+        states = ", ".join(f"#{c['attempt']} {c['state']} ({c['dependency']})" for c in ep["charges"])
+        relief = "" if ep["state"] == "open" else (", relieved" if ep["relieved"] else ", unrelieved")
+        print(f"{ep['operation']}: {ep['state']}{relief}, root {ep['root']}, window {ep['opened_at']} "
+              f"to {ep['custody_deadline']} (original {ep['original_deadline']}), outstanding "
+              f"{len(_outstanding(ep))}; {states or 'no charges'}")
     return 0
 
 
@@ -2736,33 +2359,21 @@ def _terminal_peers(data):
     peers = data.get("terminal_peers")
     if data.get("custody_mode") != "terminal" or not isinstance(peers, list):
         raise RuntimeError("invalid terminal custody ledger")
-    if (
-        not valid_custodian(data.get("custodian"))
-        or len(peers) != data["attempts"]
-        or type(data.get("archived")) is not int
-        or data["archived"] != 0
-    ):
+    if (not valid_custodian(data.get("custodian")) or len(peers) != data["attempts"]
+            or type(data.get("archived")) is not int or data["archived"] != 0):
         raise RuntimeError("terminal custody ledger disagrees with attempts or native archives")
     handles, instances = set(), set()
     for peer in peers:
         if not isinstance(peer, dict):
             raise RuntimeError("unreadable terminal peer binding")
         handle, instance = peer.get("handle_digest"), peer.get("instance")
-        if (
-            not isinstance(handle, str)
-            or not re.fullmatch(r"[0-9a-f]{64}", handle)
-            or not valid_custodian(instance)
-            or handle in handles
-            or instance in instances
-            or instance == data["custodian"]
-        ):
+        if (not isinstance(handle, str) or not re.fullmatch(r"[0-9a-f]{64}", handle) or not valid_custodian(instance)
+                or handle in handles or instance in instances or instance == data["custodian"]):
             raise RuntimeError("invalid or reused terminal peer binding")
         if "retired_at" in peer or "evidence" in peer:
-            if (
-                not isinstance(peer.get("evidence"), str)
-                or not re.fullmatch(r"[0-9a-f]{40}", peer["evidence"])
-                or _parse_time(peer.get("retired_at")) is None
-            ):
+            if (not isinstance(peer.get("evidence"), str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", peer["evidence"])
+                    or _parse_time(peer.get("retired_at")) is None):
                 raise RuntimeError("incomplete or invalid terminal retirement receipt")
         handles.add(handle)
         instances.add(instance)
@@ -2801,9 +2412,8 @@ def _handle_digest(tag, data, handle):
     key = _terminal_key()
     if hashlib.sha256(key).hexdigest() != data.get("custody_key"):
         raise RuntimeError("launcher custody key changed")
-    return hashlib.blake2b(
-        f"{tag}:{handle}".encode(), key=key, digest_size=32, person=b"pulse-handle"
-    ).hexdigest()
+    return hashlib.blake2b(f"{tag}:{handle}".encode(), key=key, digest_size=32,
+                           person=b"pulse-handle").hexdigest()
 
 
 def _bind_clone(path, tag, attempt, digest, create=False):
@@ -2840,13 +2450,8 @@ def _peer_checkout(repo, *, readonly=False):
     local = git("rev-parse", "--path-format=absolute", "--git-common-dir")
     other = git("-C", str(path), "rev-parse", "--path-format=absolute", "--git-common-dir")
     remote = git("remote", "get-url", "origin")
-    if (
-        local[0]
-        or other[0]
-        or pathlib.Path(local[1]).resolve() == pathlib.Path(other[1]).resolve()
-        or remote[0]
-        or git("-C", str(path), "remote", "get-url", "origin") != remote
-    ):
+    if (local[0] or other[0] or pathlib.Path(local[1]).resolve() == pathlib.Path(other[1]).resolve()
+            or remote[0] or git("-C", str(path), "remote", "get-url", "origin") != remote):
         raise RuntimeError("terminal peer needs a separate clone of the same origin")
     rc, trees = git("-C", str(path), "worktree", "list", "--porcelain")
     if rc or sum(line.startswith("worktree ") for line in trees.splitlines()) != 1:
@@ -2881,9 +2486,7 @@ def pulse_retire(tag, attempt, handle, repo, evidence, verified):
     sha, data = _mine(tag)
     peers = _terminal_peers(data)
     if data["state"] == "stopped" or not verified or not attempt or not 1 <= attempt <= len(peers):
-        raise RuntimeError(
-            "retirement needs an outstanding charged attempt and verified terminal observation"
-        )
+        raise RuntimeError("retirement needs an outstanding charged attempt and verified terminal observation")
     peer = peers[attempt - 1]
     path, instance = _peer_checkout(repo)
     digest = _handle_digest(tag, data, handle)
@@ -2902,10 +2505,8 @@ def _terminal_barrier(data, unarchived, outstanding, headroom):
     retired = sum("evidence" in peer for peer in peers)
     blocked = []
     if unarchived != len(peers) or retired != len(peers) or outstanding != 0:
-        blocked.append(
-            f"terminal custody: {len(peers)} charged, {retired} independently retired; "
-            "fresh --unarchived must account for every creation and --outstanding must be zero"
-        )
+        blocked.append(f"terminal custody: {len(peers)} charged, {retired} independently retired; "
+                       "fresh --unarchived must account for every creation and --outstanding must be zero")
     if headroom is None or headroom <= 0:
         blocked.append("fresh positive native headroom required")
     recovered = None
@@ -2923,42 +2524,22 @@ def _validate_pulse_birth(tag, root, record):
     rc, commit = git("cat-file", "-p", root)
     headers, _, message = commit.partition("\n\n")
     start = _parse_time(record.get("started_at"))
-    if (
-        rc
-        or any(h.startswith("parent ") for h in headers.splitlines())
-        or message != f"run {tag}: pulse started"
-        or not start
-        or tag.split("-")[0] != start.strftime("%Y%m%dT%H%M%SZ")
-        or record.get("state") != "active"
-        or record["generation"]
-        or record["attempts"]
-    ):
+    if (rc or any(h.startswith("parent ") for h in headers.splitlines())
+            or message != f"run {tag}: pulse started" or not start
+            or tag.split("-")[0] != start.strftime("%Y%m%dT%H%M%SZ")
+            or record.get("state") != "active" or record["generation"] or record["attempts"]):
         raise RuntimeError("original tagged pulse creation could not be established")
     bounds = record.get("bounds")
-    required = (
-        "minutes",
-        "reserve_minutes",
-        "check_minutes",
-        "max_launches",
-        "generations",
-        "wave_size",
-        "claude_ceiling",
-    )
-    if (
-        not isinstance(bounds, dict)
-        or any(type(bounds.get(k)) is not int or bounds[k] <= 0 for k in required)
-        or bounds["reserve_minutes"] >= bounds["minutes"]
-        or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("custody_key", "")))
-    ):
+    required = ("minutes", "reserve_minutes", "check_minutes", "max_launches",
+                "generations", "wave_size", "claude_ceiling")
+    if (not isinstance(bounds, dict) or any(type(bounds.get(k)) is not int or bounds[k] <= 0 for k in required)
+            or bounds["reserve_minutes"] >= bounds["minutes"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("custody_key", "")))):
         raise RuntimeError("invalid original pulse bounds or key binding")
     end = _parse_time(record.get("custody_deadline"))
     cutoff = _parse_time(record.get("deadline"))
-    if (
-        not end
-        or not cutoff
-        or (end - start).total_seconds() != 60 * bounds["minutes"]
-        or (end - cutoff).total_seconds() != 60 * bounds["reserve_minutes"]
-    ):
+    if (not end or not cutoff or (end - start).total_seconds() != 60 * bounds["minutes"]
+            or (end - cutoff).total_seconds() != 60 * bounds["reserve_minutes"]):
         raise RuntimeError("original custody deadline disagrees with the launch window")
 
 
@@ -2967,16 +2548,8 @@ def _recovery_lineage(tag, head):
     rc, history = git("rev-list", "--reverse", "--parents", head)
     if rc or not history:
         raise RuntimeError("cannot read pulse lineage")
-    fixed = (
-        "mode",
-        "custody_mode",
-        "custody_key",
-        "custodian",
-        "bounds",
-        "started_at",
-        "deadline",
-        "custody_deadline",
-    )
+    fixed = ("mode", "custody_mode", "custody_key", "custodian", "bounds",
+             "started_at", "deadline", "custody_deadline")
     previous = None
     parent = None
     root = None
@@ -2986,49 +2559,28 @@ def _recovery_lineage(tag, head):
             raise RuntimeError("pulse lineage is not a single record chain")
         rc, body = git("show", f"{revision}:run.json")
         record = json.loads(body) if not rc else None
-        if (
-            not isinstance(record, dict)
-            or record.get("mode") != "pulse"
-            or record.get("custody_mode") != "terminal"
-        ):
+        if (not isinstance(record, dict) or record.get("mode") != "pulse"
+                or record.get("custody_mode") != "terminal"):
             raise RuntimeError("recovery requires the original terminal pulse ledger")
         _validate_pulse_ledger(tag, record)
         if previous is None:
             root = revision
             _validate_pulse_birth(tag, root, record)
         else:
-            if (
-                any(record.get(k) != previous.get(k) for k in fixed)
-                or previous.get("state") == "stopped"
-                or record["attempts"] < previous["attempts"]
-            ):
-                raise RuntimeError(
-                    "pulse authority, deadline, final state or charge lineage changed"
-                )
+            if (any(record.get(k) != previous.get(k) for k in fixed)
+                    or previous.get("state") == "stopped" or record["attempts"] < previous["attempts"]):
+                raise RuntimeError("pulse authority, deadline, final state or charge lineage changed")
             for old, new in zip(previous["terminal_peers"], record["terminal_peers"]):
-                if any(
-                    new.get(k) != old[k]
-                    for k in old.keys() & {"instance", "handle_digest", "evidence", "retired_at"}
-                ):
+                if any(new.get(k) != old[k] for k in old.keys() & {"instance", "handle_digest", "evidence", "retired_at"}):
                     raise RuntimeError("a charged peer binding or completed receipt changed")
         if "administrative_closure" in record:
             audit = record["administrative_closure"]
-            remaining = [
-                n for n, p in enumerate(record["terminal_peers"], 1) if "evidence" not in p
-            ]
-            if (
-                record.get("state") != "stopped"
-                or not isinstance(audit, dict)
-                or not parent
-                or audit.get("source_head") != parent
-                or audit.get("root") != root
-                or audit.get("outstanding_attempts") != remaining
-                or audit.get("outstanding") != len(remaining)
-                or audit.get("retired") != record["attempts"] - len(remaining)
-            ):
-                raise RuntimeError(
-                    "administrative closure disagrees with its parent or custody ledger"
-                )
+            remaining = [n for n, p in enumerate(record["terminal_peers"], 1) if "evidence" not in p]
+            if (record.get("state") != "stopped" or not isinstance(audit, dict) or not parent
+                    or audit.get("source_head") != parent or audit.get("root") != root
+                    or audit.get("outstanding_attempts") != remaining or audit.get("outstanding") != len(remaining)
+                    or audit.get("retired") != record["attempts"] - len(remaining)):
+                raise RuntimeError("administrative closure disagrees with its parent or custody ledger")
         previous, parent = record, revision
     return root, previous
 
@@ -3054,75 +2606,36 @@ def pulse_recover(tag, close_head=None, *, attempt=None, handle=None, repo=None)
         raise RuntimeError(f"no run record for {tag}")
     root, record = _recovery_lineage(tag, head)
     state = record.get("state")
-    total, started, raw, blocked = (
-        record.get(k) for k in ("attempts", "started", "unarchived", "blocked")
-    )
-    if (
-        state not in ("active", "draining", "stopped")
-        or any(k not in record for k in COUNTS)
-        or raw != started
-        or any(
-            v is not None and (type(v) is not int or not 0 <= v <= total)
-            for v in (started, raw, blocked)
-        )
-        or (blocked is not None and started is not None and blocked > started)
-    ):
+    total, started, raw, blocked = (record.get(k) for k in ("attempts", "started", "unarchived", "blocked"))
+    if (state not in ("active", "draining", "stopped") or any(k not in record for k in COUNTS)
+            or raw != started or any(v is not None and (type(v) is not int or not 0 <= v <= total)
+                                     for v in (started, raw, blocked))
+            or (blocked is not None and started is not None and blocked > started)):
         raise RuntimeError("malformed pulse state or custody counts")
     registry, pointer = read_ref(FLUX_POINTER, "flux.json")
     members = _registered_recruiting(pointer)
     registered = tag in members
     if registered and members[tag] != record:
         raise RuntimeError("run changed during registry read; repeat diagnosis")
-    outstanding = [
-        n for n, peer in enumerate(record["terminal_peers"], 1) if "evidence" not in peer
-    ]
+    outstanding = [n for n, peer in enumerate(record["terminal_peers"], 1) if "evidence" not in peer]
     receipts = total - len(outstanding)
     current_time = now()
     expired = current_time >= _parse_time(record["custody_deadline"])
     report = {
-        "tag": tag,
-        "head": head,
-        "root": root,
-        "state": state,
-        "registered": registered,
-        "unfinished_member": registered and state != "stopped",
-        "registry_head": registry,
-        "custody_deadline": record["custody_deadline"],
-        "deadline": record["deadline"],
-        "expired": expired,
-        "local_binding": _recovery_binding(record),
-        "attempts": total,
-        "started": started,
-        "archived": record["archived"],
-        "unarchived": raw,
-        "blocked": blocked,
-        "retired": receipts,
-        "outstanding": len(outstanding),
-        "outstanding_attempts": outstanding,
-        "native_headroom": None,
-        "charges": [
-            {
-                "attempt": n,
-                "instance": peer["instance"],
-                "handle_digest": peer["handle_digest"],
-                "receipt": peer.get("evidence"),
-                "retired_at": peer.get("retired_at"),
-            }
-            for n, peer in enumerate(record["terminal_peers"], 1)
-        ],
+        "tag": tag, "head": head, "root": root, "state": state, "registered": registered,
+        "unfinished_member": registered and state != "stopped", "registry_head": registry,
+        "custody_deadline": record["custody_deadline"], "deadline": record["deadline"], "expired": expired,
+        "local_binding": _recovery_binding(record), "attempts": total, "started": started,
+        "archived": record["archived"], "unarchived": raw, "blocked": blocked, "retired": receipts,
+        "outstanding": len(outstanding), "outstanding_attempts": outstanding, "native_headroom": None,
+        "charges": [{"attempt": n, "instance": peer["instance"], "handle_digest": peer["handle_digest"],
+                     "receipt": peer.get("evidence"), "retired_at": peer.get("retired_at")}
+                    for n, peer in enumerate(record["terminal_peers"], 1)],
     }
     if any(value is not None for value in (attempt, handle, repo)):
-        if (
-            close_head is not None
-            or report["local_binding"] != "original checkout and key"
-            or not handle
-            or not repo
-            or attempt is None
-            or not 1 <= attempt <= total
-        ):
-            raise RuntimeError(
-                "checking a clone requires its original launcher, key, attempt, handle and checkout"
-            )
+        if (close_head is not None or report["local_binding"] != "original checkout and key"
+                or not handle or not repo or attempt is None or not 1 <= attempt <= total):
+            raise RuntimeError("checking a clone requires its original launcher, key, attempt, handle and checkout")
         path, instance = _peer_checkout(repo, readonly=True)
         digest = _handle_digest(tag, record, handle)
         _bind_clone(path, tag, attempt, digest)
@@ -3132,26 +2645,17 @@ def pulse_recover(tag, close_head=None, *, attempt=None, handle=None, repo=None)
         report["verified_clone_attempt"] = attempt
     if close_head is None:
         return report
-    if (
-        state == "stopped"
-        and record.get("administrative_closure", {}).get("source_head") == close_head
-    ):
+    if state == "stopped" and record.get("administrative_closure", {}).get("source_head") == close_head:
         return report  # acknowledged late or delivered twice
     if close_head != head or state == "stopped":
         raise RuntimeError("stale run head or already final; repeat diagnosis")
     if not expired:
-        raise RuntimeError(
-            f"original custody deadline {record['custody_deadline']} has not elapsed"
-        )
+        raise RuntimeError(f"original custody deadline {record['custody_deadline']} has not elapsed")
     orphan = not registered and head == root and total == 0
     if not orphan and not (registered and state == "draining" and record["phase"] == "barrier"):
-        raise RuntimeError(
-            "requires a sealed registered draining pulse or its exact unregistered birth"
-        )
+        raise RuntimeError("requires a sealed registered draining pulse or its exact unregistered birth")
     if receipts and started is not None and receipts > started:
-        raise RuntimeError(
-            "receipt count exceeds recorded starts; custody counts need reconciliation"
-        )
+        raise RuntimeError("receipt count exceeds recorded starts; custody counts need reconciliation")
     unknown = fetch_master()
     if unknown:
         raise RuntimeError(unknown)
@@ -3160,47 +2664,21 @@ def pulse_recover(tag, close_head=None, *, attempt=None, handle=None, repo=None)
         raise RuntimeError("cannot pin the owner authorisation")
     rc, card = git("show", f"{master}:frontier/claims/pulse-reconnect-drain-recovery.toml")
     if rc or tomllib.loads(card).get("expired_pulse_closure") != f"{tag}@{head}":
-        raise RuntimeError(
-            "no matching owner authorisation on current master for this tag and head"
-        )
+        raise RuntimeError("no matching owner authorisation on current master for this tag and head")
     starts = "unknown" if started is None else str(started)
-    summary = (
-        f"expired pulse administratively closed: {total} charged, {starts} recorded starts, "
-        f"0 native archives, {receipts} verified terminal retirements, {len(outstanding)} "
-        "outstanding custody; native headroom unknown"
-    )
-    record.update(
-        state="stopped",
-        updated_at=stamp(current_time),
-        reason=summary,
-        administrative_closure={
-            "source_head": head,
-            "authority_master": master,
-            "root": root,
-            "registry_head": registry,
-            "retired": receipts,
-            "outstanding": len(outstanding),
-            "outstanding_attempts": outstanding,
-        },
-    )
+    summary = (f"expired pulse administratively closed: {total} charged, {starts} recorded starts, "
+               f"0 native archives, {receipts} verified terminal retirements, {len(outstanding)} "
+               "outstanding custody; native headroom unknown")
+    record.update(state="stopped", updated_at=stamp(current_time), reason=summary,
+                  administrative_closure={"source_head": head, "authority_master": master, "root": root,
+                                          "registry_head": registry, "retired": receipts,
+                                          "outstanding": len(outstanding), "outstanding_attempts": outstanding})
     _pulse_write(tag, head, record, summary)
     return pulse_recover(tag)  # read the durable result, including its exact new head
 
 
-def pulse_open(
-    tag,
-    generation,
-    unarchived,
-    unhanded,
-    uncertain,
-    spare,
-    *,
-    headroom=None,
-    arrivals=None,
-    transfers=0,
-    independent_runs=(),
-    outstanding=None,
-):
+def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
+               headroom=None, arrivals=None, transfers=0, independent_runs=(), outstanding=None):
     """Pass the barrier and open the next generation, by compare-and-swap. No other path opens one.
 
     Every observation is the custodian's fresh native count; None is unknown and admits nobody.
@@ -3315,9 +2793,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
     if (generation, attempt) != (data.get("generation"), data.get("attempts", 0) + 1):
         refused.append("stale or missing --generation and --attempt; no retry")
     if not refused:
-        blocking, concurrent = _pulse_other_runs(
-            tag, data, independent_runs, obs.get("headroom"), obs.get("arrivals")
-        )
+        blocking, concurrent = _pulse_other_runs(tag, data, independent_runs, obs.get("headroom"), obs.get("arrivals"))
         refused.extend(blocking)
         available, why = _pulse_capacity(
             concurrent, spare, obs.get("headroom"), obs.get("arrivals"), obs.get("transfers", 0)
@@ -3357,11 +2833,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
 def pulse_seal(tag, reason):
     """End the open generation's admission early (a harness refusal, doubt): no refill after."""
     sha, data = _mine(tag)
-    if (
-        data.get("mode") != "pulse"
-        or data.get("state") == "stopped"
-        or data.get("phase") != "admitting"
-    ):
+    if data.get("mode") != "pulse" or data.get("state") == "stopped" or data.get("phase") != "admitting":
         sys.exit(f"nothing to seal: run {tag} is not a pulse run with an admitting generation")
     gen = data["generations"][-1]
     gen["sealed"] = reason
@@ -3381,19 +2853,8 @@ def pulse_words(d):
     return f" generation {d.get('generation')}/{(d.get('bounds') or {}).get('generations')} ({d.get('phase')})"
 
 
-def pulse_barrier(
-    tag,
-    independent_runs=(),
-    spare=None,
-    headroom=None,
-    arrivals=None,
-    transfers=0,
-    *,
-    unarchived=None,
-    outstanding=None,
-    unhanded=None,
-    uncertain=None,
-):
+def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=None, transfers=0,
+                  *, unarchived=None, outstanding=None, unhanded=None, uncertain=None):
     """Read-only: the run's position and the shared parts of the next barrier. Changes nothing."""
     unknown = fetch_master()
     if unknown:
@@ -3431,26 +2892,19 @@ def pulse_barrier(
         print(f"  - held, excluded: {', '.join(ws['held'])}")
     if data.get("custody_mode") == "terminal":
         reasons, recovered = _terminal_barrier(data, unarchived, outstanding, headroom)
-        reasons += [
-            f"{key} must be observed zero"
-            for key, value in (("unhanded", unhanded), ("uncertain", uncertain))
-            if value != 0
-        ]
+        reasons += [f"{key} must be observed zero" for key, value in
+                    (("unhanded", unhanded), ("uncertain", uncertain)) if value != 0]
         if arrivals is None or spare is None:
             reasons.append("fresh eligible supply and pending arrivals required")
         limits.extend(reasons)
         retired = sum("evidence" in p for p in data["terminal_peers"])
-        print(
-            f"- native archives 0; verified terminal retirements {retired}; "
-            f"observed recovered capacity {recovered}"
-        )
+        print(f"- native archives 0; verified terminal retirements {retired}; "
+              f"observed recovered capacity {recovered}")
         for reason in reasons:
             print(f"- {reason}")
     else:
-        print(
-            "- sessions: fresh unarchived, unhanded and uncertain counts must each be 0, "
-            "and spare work known, for `run open`"
-        )
+        print("- sessions: fresh unarchived, unhanded and uncertain counts must each be 0, "
+              "and spare work known, for `run open`")
     return 0 if ws["state"] == "clear" and not others and not limits else 1
 
 
@@ -3483,7 +2937,8 @@ def incident_snapshot():
     if data is None and not sha:
         return sha, {}
     if not isinstance(data, dict) or any(
-        not isinstance(body, str) or not INCIDENT_NAME.fullmatch(name.removeprefix("review-"))
+        not isinstance(body, str)
+        or not INCIDENT_NAME.fullmatch(name.removeprefix("review-"))
         for name, body in data.items()
     ):
         raise RuntimeError("malformed incident snapshot; shared state unknown")
@@ -3517,10 +2972,7 @@ def record_incident(path):
             return 0
         raise ValueError("immutable incident name already published")
     ok, why = write_ref(
-        INCIDENT_REF,
-        "incidents.json",
-        {**data, name: body},
-        sha,
+        INCIDENT_REF, "incidents.json", {**data, name: body}, sha,
         f"record incident {name}",
     )
     print(f"published: {name}" if ok else f"incident NOT published: {why}")
@@ -3759,10 +3211,7 @@ def feedback(advance=False, init=False):
         incident_base = (cur or {}).get("incidents_reviewed_through", "")
         previous = {}
         if incident_base:
-            if (
-                not incident_head
-                or git("merge-base", "--is-ancestor", incident_base, incident_head)[0]
-            ):
+            if not incident_head or git("merge-base", "--is-ancestor", incident_base, incident_head)[0]:
                 raise RuntimeError("incident feedback cursor is not an ancestor")
             rc, previous_body = git("show", f"{incident_base}:incidents.json")
             if rc:
@@ -3937,13 +3386,7 @@ def retain_rebinds(claims, deltas, ref="origin/master"):
     if not stale:
         return set()
     rc, log = git(
-        "log",
-        ref,
-        "--first-parent",
-        "--diff-filter=A",
-        "--format=@%H",
-        "--name-only",
-        "--",
+        "log", ref, "--first-parent", "--diff-filter=A", "--format=@%H", "--name-only", "--",
         "frontier/deltas",
     )
     if rc:
@@ -4309,27 +3752,16 @@ def instruction_context(declaration, read):
     unknown = []
     nodes = declaration.get("nodes")
     scenarios = declaration.get("scenarios")
-    if (
-        declaration.get("version") != 1
-        or not isinstance(nodes, dict)
-        or not isinstance(scenarios, list)
-    ):
-        return {
-            "scenarios": [],
-            "unknown": ["declaration: version 1 with [nodes] and [[scenarios]] required"],
-        }
+    if declaration.get("version") != 1 or not isinstance(nodes, dict) or not isinstance(scenarios, list):
+        return {"scenarios": [], "unknown": ["declaration: version 1 with [nodes] and [[scenarios]] required"]}
     texts, node_problem = {}, {}
     for nid, node in nodes.items():
         if not isinstance(node, dict) or not isinstance(node.get("path"), str):
             node_problem[nid] = "malformed node (path required)"
             continue
         when, imports = node.get("when", []), node.get("imports", [])
-        if not (
-            isinstance(when, list)
-            and all(isinstance(w, str) for w in when)
-            and isinstance(imports, list)
-            and all(isinstance(i, str) for i in imports)
-        ):
+        if not (isinstance(when, list) and all(isinstance(w, str) for w in when)
+                and isinstance(imports, list) and all(isinstance(i, str) for i in imports)):
             node_problem[nid] = "malformed `when` or `imports`"
             continue
         body = read(node["path"])
@@ -4345,22 +3777,10 @@ def instruction_context(declaration, read):
     out = []
     for sc in scenarios:
         sid = sc.get("id") if isinstance(sc, dict) else None
-        conds, roots, budget = (
-            (sc.get("conditions", []), sc.get("roots"), sc.get("budget_words"))
-            if sid
-            else (None, None, None)
-        )
-        if not (
-            isinstance(sid, str)
-            and isinstance(conds, list)
-            and isinstance(roots, list)
-            and roots
-            and isinstance(budget, int)
-            and budget > 0
-        ):
-            unknown.append(
-                f"scenario {sid!r}: id, conditions, non-empty roots and a positive budget_words required"
-            )
+        conds, roots, budget = (sc.get("conditions", []), sc.get("roots"), sc.get("budget_words")) if sid else (None, None, None)
+        if not (isinstance(sid, str) and isinstance(conds, list) and isinstance(roots, list) and roots
+                and isinstance(budget, int) and budget > 0):
+            unknown.append(f"scenario {sid!r}: id, conditions, non-empty roots and a positive budget_words required")
             continue
         closure, problems, state = [], [], {}
 
@@ -4371,9 +3791,7 @@ def instruction_context(declaration, read):
                 problems.append("import cycle " + " -> ".join(trail + [nid]))
                 return
             if nid not in nodes:
-                problems.append(
-                    f"unknown node {nid!r}" + (f" (imported by {trail[-1]})" if trail else "")
-                )
+                problems.append(f"unknown node {nid!r}" + (f" (imported by {trail[-1]})" if trail else ""))
                 return
             if nid in node_problem:
                 problems.append(f"{nid}: {node_problem[nid]}")
@@ -4404,51 +3822,33 @@ def instruction_context(declaration, read):
         for nid in closure:
             when = nodes[nid].get("when", [])
             if when and not set(when) & set(conds):
-                pressures.append(
-                    f"irrelevant mandatory: {nid} applies only when "
-                    f"{' or '.join(when)}, not to {sid}"
-                )
+                pressures.append(f"irrelevant mandatory: {nid} applies only when "
+                                 f"{' or '.join(when)}, not to {sid}")
         for para, where in sorted(owners.items()):
             if len(where) > 1 and len(para.split()) >= DUPLICATE_MIN_WORDS:
-                pressures.append(
-                    "duplicated rule in "
-                    + ", ".join(sorted(n for _, n in where))
-                    + f": {para[:60]!r}"
-                )
+                pressures.append("duplicated rule in " + ", ".join(sorted(n for _, n in where))
+                                 + f": {para[:60]!r}")
         if words > budget:
-            pressures.append(
-                f"over budget: {words} words > {budget} without a reviewed budget change"
-            )
-        rec.update(
-            state="pressure" if pressures else "ok", words=words, bytes=size, pressures=pressures
-        )
+            pressures.append(f"over budget: {words} words > {budget} without a reviewed budget change")
+        rec.update(state="pressure" if pressures else "ok", words=words, bytes=size,
+                   pressures=pressures)
         out.append(rec)
     return {"scenarios": out, "unknown": unknown}
 
 
 def instruction_context_at(rev=None, declaration_path=None):
     """instruction_context over the working tree, or over git revision `rev`."""
-
     def read(rel):
         if rev is None:
             p = REPO / rel
             return p.read_text() if p.is_file() else None
-        r = subprocess.run(
-            ["git", "-C", str(REPO), "show", f"{rev}:{rel}"], capture_output=True, text=True
-        )
+        r = subprocess.run(["git", "-C", str(REPO), "show", f"{rev}:{rel}"],
+                           capture_output=True, text=True)
         return r.stdout if r.returncode == 0 else None
-
     rel = declaration_path or f"frontier/{APPLICABILITY}"
     # An explicit declaration file is read from the working tree, even with --rev.
-    raw = (
-        read(rel)
-        if declaration_path is None
-        else (
-            pathlib.Path(declaration_path).read_text()
-            if pathlib.Path(declaration_path).is_file()
-            else None
-        )
-    )
+    raw = read(rel) if declaration_path is None else (
+        pathlib.Path(declaration_path).read_text() if pathlib.Path(declaration_path).is_file() else None)
     if raw is None:
         return {"scenarios": [], "unknown": [f"declaration {rel} unreadable"]}
     try:
@@ -4458,12 +3858,9 @@ def instruction_context_at(rev=None, declaration_path=None):
     return instruction_context(declaration, read)
 
 
-CONTEXT_REMEDY = (
-    "restore conditional applicability in frontier/"
-    + APPLICABILITY
-    + " (or the routing it declares), retire the redundancy, or review a justified "
-    "budget change, through ordinary claim and integration of the owning paths"
-)
+CONTEXT_REMEDY = ("restore conditional applicability in frontier/" + APPLICABILITY
+                  + " (or the routing it declares), retire the redundancy, or review a justified "
+                  "budget change, through ordinary claim and integration of the owning paths")
 
 
 def instruction_context_lines(report, *, quiet_when_ok=False):
@@ -4476,10 +3873,8 @@ def instruction_context_lines(report, *, quiet_when_ok=False):
         if s["state"] == "unknown":
             lines.append(f"- UNKNOWN {s['id']}: " + "; ".join(s["problems"]))
         elif not quiet_when_ok or s["state"] != "ok":
-            lines.append(
-                f"- {s['id']}: {s['words']} words, {s['bytes']} bytes "
-                f"(budget {s['budget_words']}) {s['state']}"
-            )
+            lines.append(f"- {s['id']}: {s['words']} words, {s['bytes']} bytes "
+                         f"(budget {s['budget_words']}) {s['state']}")
             lines.extend(f"    {p}" for p in s["pressures"])
     lines.extend(f"- UNKNOWN {u}" for u in report["unknown"])
     if bad or report["unknown"]:
@@ -4560,20 +3955,12 @@ def _main(argv):
         return int(any(v["problems"] for v in views))
     if cmd == "run" and len(argv) > 2:
         sub = argv[2]
-        independent_runs = [
-            argv[n + 1] for n, word in enumerate(argv) if word == "--independent-run"
-        ]
+        independent_runs = [argv[n + 1] for n, word in enumerate(argv) if word == "--independent-run"]
         if sub == "start":
             if opt("--mode") not in MODES:
                 sys.exit(f"--mode must be one of {MODES}")
-            run_start(
-                opt("--mode"),
-                num("--requested"),
-                opt("--custody"),
-                independent_runs=independent_runs,
-                headroom=num("--headroom"),
-                arrivals=num("--arrivals"),
-            )
+            run_start(opt("--mode"), num("--requested"), opt("--custody"),
+                      independent_runs=independent_runs, headroom=num("--headroom"), arrivals=num("--arrivals"))
         elif sub == "recover":
             parser = argparse.ArgumentParser(prog="swarm.py run recover", allow_abbrev=False)
             parser.add_argument("tag")
@@ -4582,18 +3969,8 @@ def _main(argv):
             parser.add_argument("--peer")
             parser.add_argument("--repo")
             args = parser.parse_args(argv[3:])
-            print(
-                json.dumps(
-                    pulse_recover(
-                        args.tag,
-                        args.close_expired,
-                        attempt=args.attempt,
-                        handle=args.peer,
-                        repo=args.repo,
-                    ),
-                    indent=2,
-                )
-            )
+            print(json.dumps(pulse_recover(args.tag, args.close_expired, attempt=args.attempt,
+                                           handle=args.peer, repo=args.repo), indent=2))
         elif sub == "dispose":
             if len(argv) != 6 or argv[4] != "--file":
                 raise ValueError("usage: swarm.py run dispose TAG --file DISPOSITION.json")
@@ -4604,27 +3981,15 @@ def _main(argv):
                 {k: num(f"--{k}") for k in COUNTS},
                 opt("--state"),
                 opt("--reason", "checkpoint"),
-                busy_headroom=num("--busy-headroom"),
-                generation=num("--generation"),
+                busy_headroom=num("--busy-headroom"), generation=num("--generation"),
             )
         elif sub == "charge":
             obs = {k: num("--" + k.replace("_", "-")) for k in FLOW_OBSERVATIONS}
             obs.update(reliable=num("--reliable"), arrivals=num("--arrivals"), can=opt("--can"))
-            obs.update(
-                peer=opt("--peer"),
-                repo=opt("--repo"),
-                headroom=num("--headroom"),
-                transfers=num("--transfers") or 0,
-            )
-            return run_charge(
-                argv[3],
-                num("--live"),
-                num("--spare"),
-                obs,
-                generation=num("--generation"),
-                attempt=num("--attempt"),
-                independent_runs=independent_runs,
-            )
+            obs.update(peer=opt("--peer"), repo=opt("--repo"), headroom=num("--headroom"), transfers=num("--transfers") or 0)
+            return run_charge(argv[3], num("--live"), num("--spare"), obs,
+                              generation=num("--generation"), attempt=num("--attempt"),
+                              independent_runs=independent_runs)
         elif sub == "open":
             if num("--generation") is None:
                 raise ValueError("--generation is required")
@@ -4635,36 +4000,20 @@ def _main(argv):
                 num("--unhanded"),
                 num("--uncertain"),
                 num("--spare"),
-                headroom=num("--headroom"),
-                arrivals=num("--arrivals"),
-                independent_runs=independent_runs,
-                transfers=num("--transfers") or 0,
+                headroom=num("--headroom"), arrivals=num("--arrivals"),
+                independent_runs=independent_runs, transfers=num("--transfers") or 0,
                 outstanding=num("--outstanding"),
             )
         elif sub == "retire":
-            pulse_retire(
-                argv[3],
-                num("--attempt"),
-                opt("--peer"),
-                opt("--repo"),
-                opt("--evidence"),
-                "--verified-terminal" in argv,
-            )
+            pulse_retire(argv[3], num("--attempt"), opt("--peer"), opt("--repo"),
+                         opt("--evidence"), "--verified-terminal" in argv)
         elif sub == "seal":
             pulse_seal(argv[3], opt("--reason", "sealed by the custodian"))
         elif sub == "barrier":
-            return pulse_barrier(
-                argv[3],
-                independent_runs,
-                num("--spare"),
-                num("--headroom"),
-                num("--arrivals"),
-                num("--transfers") or 0,
-                unarchived=num("--unarchived"),
-                outstanding=num("--outstanding"),
-                unhanded=num("--unhanded"),
-                uncertain=num("--uncertain"),
-            )
+            return pulse_barrier(argv[3], independent_runs, num("--spare"), num("--headroom"),
+                                 num("--arrivals"), num("--transfers") or 0,
+                                 unarchived=num("--unarchived"), outstanding=num("--outstanding"),
+                                 unhanded=num("--unhanded"), uncertain=num("--uncertain"))
         else:
             print(__doc__)
             return 2
@@ -4708,68 +4057,37 @@ def _main(argv):
         if sub == "status":
             return bootstrap_status()
         if sub == "retire":
-            return bootstrap_retire(
-                argv[3],
-                num("--attempt"),
-                evidence=opt("--evidence"),
-                repo=opt("--repo"),
-                instance=opt("--instance"),
-                archived="--archived" in argv,
-            )
+            return bootstrap_retire(argv[3], num("--attempt"), evidence=opt("--evidence"),
+                                    repo=opt("--repo"), instance=opt("--instance"),
+                                    archived="--archived" in argv)
         if sub == "settle":
             tag = argv[3]
             if opt("--outcome") == "retired":
-                raise RuntimeError(
-                    "retirement is verified, never asserted: use `swarm.py bootstrap retire`"
-                )
-            return bootstrap_write(
-                tag,
-                lambda led, me: bootstrap_settle_ledger(
-                    led, tag=tag, attempt=num("--attempt"), outcome=opt("--outcome"), custodian=me
-                ),
-                f"attempt {num('--attempt')} {opt('--outcome')}",
-            )
+                raise RuntimeError("retirement is verified, never asserted: use `swarm.py bootstrap retire`")
+            return bootstrap_write(tag, lambda led, me: bootstrap_settle_ledger(
+                led, tag=tag, attempt=num("--attempt"), outcome=opt("--outcome"),
+                custodian=me), f"attempt {num('--attempt')} {opt('--outcome')}")
         if sub == "close":
             tag, relieved = argv[3], False
             if "--relieved" in argv:  # verified at this fresh checkpoint, never asserted
                 _, led = read_ref(BOOTSTRAP_REF, "bootstrap.json")
                 ep = next((e for e in _bootstrap_episodes(led) if e["operation"] == tag), None)
                 got = _bootstrap_inputs(tag, ep["root"] if ep else "", opt("--can"))
-                relieved = (
-                    ep is not None
-                    and not isinstance(got, str)
-                    and bootstrap_relieved(got["reg"], ep["root"])
-                )
+                relieved = ep is not None and not isinstance(got, str) and \
+                    bootstrap_relieved(got["reg"], ep["root"])
                 if not relieved:
                     raise RuntimeError("relief not observed at a fresh checkpoint; still open")
-            return bootstrap_write(
-                tag,
-                lambda led, me: bootstrap_close_ledger(
-                    led,
-                    tag=tag,
-                    reason=opt("--reason", "closed"),
-                    relieved=relieved,
-                    custodian=me,
-                    t=t,
-                ),
-                "closed",
-            )
+            return bootstrap_write(tag, lambda led, me: bootstrap_close_ledger(
+                led, tag=tag, reason=opt("--reason", "closed"), relieved=relieved,
+                custodian=me, t=t), "closed")
         if opt("--root") is None:
             raise ValueError("--root is required")
-        return bootstrap(
-            sub,
-            opt("--root"),
-            participants=num("--participants"),
-            headroom=num("--headroom"),
-            arrivals=num("--arrivals"),
-            lifecycle=opt("--lifecycle"),
-            can=opt("--can"),
-            charge="--charge" in argv,
-            checkpoint="--checkpoint" in argv,
-            independent_runs=[
-                argv[n + 1] for n, w in enumerate(argv[:-1]) if w == "--independent-run"
-            ],
-        )
+        return bootstrap(sub, opt("--root"), participants=num("--participants"),
+                         headroom=num("--headroom"), arrivals=num("--arrivals"),
+                         lifecycle=opt("--lifecycle"), can=opt("--can"), charge="--charge" in argv,
+                         checkpoint="--checkpoint" in argv,
+                         independent_runs=[argv[n + 1] for n, w in enumerate(argv[:-1])
+                                           if w == "--independent-run"])
     if cmd == "consolidation":
         claims = [
             {**tomllib.loads(p.read_text(encoding="utf-8")), "id": p.stem}

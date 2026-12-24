@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Independent small finite checks for Open wiring and whole-word FIFO emission."""
-
 from collections import Counter
 from functools import lru_cache
 from itertools import combinations, product
@@ -82,15 +81,9 @@ def matched_cuts(data, dictionary):
 
 @lru_cache(None)
 def decreasing_width(s):
-    return max(
-        (
-            len(q)
-            for k in range(1, len(s) + 1)
-            for q in combinations(s, k)
-            if all(a > b for a, b in zip(q, q[1:]))
-        ),
-        default=0,
-    )
+    return max((len(q) for k in range(1, len(s) + 1)
+                for q in combinations(s, k)
+                if all(a > b for a, b in zip(q, q[1:]))), default=0)
 
 
 @lru_cache(None)
@@ -104,9 +97,8 @@ def check_parses(data, dictionary):
     require(local == forced == intersection, "cut certificate mismatch")
     bound = decreasing_width(tuple(data[i - 1] for i in sorted(forced)))
     for ends in parses:
-        require(
-            bound <= decreasing_width(tuple(data[i - 1] for i in ends)), "forced width too high"
-        )
+        require(bound <= decreasing_width(tuple(data[i - 1] for i in ends)),
+                "forced width too high")
     return len(parses), tuple(sorted(forced)), bound
 
 
@@ -124,15 +116,10 @@ def cyclic_certificate(data, dictionary):
             if periodic.startswith(word, i):
                 forced.difference_update((i + j) % n for j in range(1, len(word)))
     # Independent circular cross-cut test with modular backward/forward reads.
-    direct = {
-        cut
-        for cut in range(n)
-        if not any(
-            all(c == data[(cut - phase + k) % n] for k, c in enumerate(word))
-            for word in dictionary
-            for phase in range(1, len(word))
-        )
-    }
+    direct = {cut for cut in range(n) if not any(
+        all(c == data[(cut - phase + k) % n] for k, c in enumerate(word))
+        for word in dictionary for phase in range(1, len(word))
+    )}
     require(forced == direct, "cyclic no-straddling implementation disagreement")
     # Compare with every circular factorization, allowing each dictionary word
     # repeatedly, every literal, and the first boundary at any phase. Singles
@@ -151,10 +138,8 @@ def cyclic_certificate(data, dictionary):
         # The production corpus has full marked laps. For an arbitrary multicycle
         # input longer words from another cycle can match across several laps.
         short_words = tuple(w for w in allowed if len(w) <= n)
-        require(
-            set(cyclic_certificate(data, short_words)) == all_parses,
-            "one-lap exactness when an off-cycle dictionary word is longer",
-        )
+        require(set(cyclic_certificate(data, short_words)) == all_parses,
+                "one-lap exactness when an off-cycle dictionary word is longer")
     return tuple(sorted(forced))
 
 
@@ -164,28 +149,28 @@ def check_sections():
         for n in range(1, max_n + 1):
             for column in product(range(sigma), repeat=n):
                 last = bytes(column)
-                totals["columns"] += 1
+                totals['columns'] += 1
                 for size in range(1, n + 1):
                     for ranks in combinations(range(n), size):
                         section = set(ranks)
                         edges = return_graph(last, section)
                         dictionary = tuple(sorted({word for word, row in edges.values()}))
-                        totals["sections"] += 1
+                        totals['sections'] += 1
                         for mark in ranks:
                             words = marked_lap(edges, mark)
-                            data = b"".join(words)
+                            data = b''.join(words)
                             count, _, _ = check_parses(data, dictionary)
                             cyclic_certificate(data, dictionary)
-                            totals["marked_laps"] += 1
-                            totals["laps_shorter_than_column"] += len(data) < n
-                            totals["multiple_parses"] += count > 1
+                            totals['marked_laps'] += 1
+                            totals['laps_shorter_than_column'] += len(data) < n
+                            totals['multiple_parses'] += count > 1
                             # Any positive prefix of this lap ending at a retained row
                             # can also be an anchor-to-anchor segment.
-                            prefix = b""
+                            prefix = b''
                             for word in words:
                                 prefix += word
                                 check_parses(prefix, dictionary)
-                                totals["segments"] += 1
+                                totals['segments'] += 1
     return dict(sorted(totals.items()))
 
 
@@ -197,22 +182,20 @@ def fifo_outputs(records, lanes):
         queues = [[] for _ in range(lanes)]
         for lane, word in zip(writes, records):
             queues[lane].append(word)
-
         def pop(prefix, offsets):
             if len(prefix) == sum(map(len, records)):
                 outputs.add(prefix)
                 return
             for k, i in enumerate(offsets):
                 if i < len(queues[k]):
-                    new = offsets[:k] + (i + 1,) + offsets[k + 1 :]
+                    new = offsets[:k] + (i + 1,) + offsets[k + 1:]
                     pop(prefix + queues[k][i], new)
-
-        pop(b"", (0,) * lanes)
+        pop(b'', (0,) * lanes)
     return outputs
 
 
 def check_fifos():
-    words = (b"a", b"aa", b"b", b"ab", b"c")
+    words = (b'a', b'aa', b'b', b'ab', b'c')
     cases = 0
     for n in range(1, 5):
         # Enumerate all producer orders that are nondecreasing by terminal byte.
@@ -229,37 +212,29 @@ def check_fifos():
 
 
 def check_witness():
-    edges = return_graph(b"100020", {0, 1, 2, 4, 5})
+    edges = return_graph(b'100020', {0, 1, 2, 4, 5})
     native = marked_lap(edges, 1)
-    alternate = (b"00", b"0", b"2", b"1", b"0")
-    rotated = (b"00", b"0", b"0", b"2", b"1")
-    require(native == (b"0", b"00", b"2", b"1", b"0"), "native words")
-    require(
-        Counter(native) == Counter(alternate) == Counter(rotated),
-        "all three factorizations use the same token inventory",
-    )
-    data = b"".join(native)
-    require(data == b"000210" == b"".join(alternate), "moving an internal cut")
-    require(data[-1:] + data[:-1] == b"".join(rotated), "straddling the marked origin")
+    alternate = (b'00', b'0', b'2', b'1', b'0')
+    rotated = (b'00', b'0', b'0', b'2', b'1')
+    require(native == (b'0', b'00', b'2', b'1', b'0'), "native words")
+    require(Counter(native) == Counter(alternate) == Counter(rotated),
+            "all three factorizations use the same token inventory")
+    data = b''.join(native)
+    require(data == b'000210' == b''.join(alternate), "moving an internal cut")
+    require(data[-1:] + data[:-1] == b''.join(rotated), "straddling the marked origin")
     dictionary = tuple(sorted(set(native)))
     finite = check_parses(data, dictionary)
     ring = cyclic_certificate(data, dictionary)
-    require(
-        finite == (3, (3, 4, 5, 6), 3) and ring == (3, 4, 5),
-        "spurious forced terminal at linear endpoint",
-    )
-    wiring = tuple(
-        w for w, target in sorted(edges.values(), key=lambda pair: (pair[0][-1], pair[1]))
-    )
-    require(wiring == (b"0", b"0", b"00", b"1", b"2"), "native wiring")
-    require(
-        data not in fifo_outputs(wiring, 2) and data in fifo_outputs(wiring, 3),
-        "exact linear FIFO width",
-    )
+    require(finite == (3, (3, 4, 5, 6), 3) and ring == (3, 4, 5),
+            "spurious forced terminal at linear endpoint")
+    wiring = tuple(w for w, target in sorted(edges.values(), key=lambda pair: (pair[0][-1], pair[1])))
+    require(wiring == (b'0', b'0', b'00', b'1', b'2'), "native wiring")
+    require(data not in fifo_outputs(wiring, 2) and data in fifo_outputs(wiring, 3),
+            "exact linear FIFO width")
     return finite, ring
 
 
-if __name__ == "__main__":
-    print("witness (linear parses/cuts/width, circular cuts)", check_witness())
-    print("BWT sections", check_sections())
-    print("direct FIFO output cases", check_fifos())
+if __name__ == '__main__':
+    print('witness (linear parses/cuts/width, circular cuts)', check_witness())
+    print('BWT sections', check_sections())
+    print('direct FIFO output cases', check_fifos())

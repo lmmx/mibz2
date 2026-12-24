@@ -8,7 +8,7 @@ from math import factorial, prod
 
 def factor_counts(word, k):
     text = word * (2 + k // len(word))
-    return Counter(text[i : i + k] for i in range(len(word)))
+    return Counter(text[i:i + k] for i in range(len(word)))
 
 
 def exits(word, k):
@@ -28,11 +28,10 @@ def capacity(data):
 
 def boundary_profile(word):
     rotations = sorted(word[i:] + word[:i] for i in range(len(word)))
-    last = "".join(row[-1] for row in rotations)
+    last = ''.join(row[-1] for row in rotations)
     n = len(word)
-    gaps = [0] + [
-        next((h for h in range(n) if a[h] != b[h]), n) for a, b in zip(rotations, rotations[1:])
-    ]
+    gaps = [0] + [next((h for h in range(n) if a[h] != b[h]), n)
+                  for a, b in zip(rotations, rotations[1:])]
     # First context length at which the preceding byte is forced for each row.
     thresholds = [0] * n
     for _, group in groupby(range(n), key=last.__getitem__):
@@ -105,7 +104,8 @@ def profile_check(word):
             both = len(table) > 1 and len(row) > 1
             bispecial |= both
             bilateral += sum(map(len, table)) - len(table) - len(row) + 1
-            split_ratio *= Fraction(prod(ways(cell.values()) for cell in table), ways(row.values()))
+            split_ratio *= Fraction(prod(ways(cell.values()) for cell in table),
+                                    ways(row.values()))
         assert split_ratio == Fraction(capacity(next_data), capacity(data))
         assert (split_ratio < 1) == bispecial
         assert len(two_sided) - 2 * len(left) + len(data) == bilateral
@@ -126,7 +126,8 @@ def profile_check(word):
             inside += sum(last[j] != last[j - 1] for j in rows[1:])
         assert direct_intervals == intervals
         intervals = next_intervals
-        census = sum(last[j] != last[j - 1] and gaps[j] >= k for j in range(1, len(word)))
+        census = sum(last[j] != last[j - 1] and gaps[j] >= k
+                     for j in range(1, len(word)))
         assert inside == census and len(left) - len(contexts) <= inside
 
 
@@ -159,9 +160,8 @@ def rooted_count(edges, root):
     for u in others:
         degree = sum(data[u].values())
         minor.append([degree * (u == v) - data[u][v] for v in others])
-    number = Fraction(
-        capacity(data) * determinant(minor), prod(sum(data[u].values()) for u in others)
-    )
+    number = Fraction(capacity(data) * determinant(minor),
+                      prod(sum(data[u].values()) for u in others))
     assert number.denominator == 1
     return number.numerator
 
@@ -170,7 +170,7 @@ def labelled_matchings(word, k):
     """Enumerate edge-copy matchings independently of both trees and exit queues."""
     n = len(word)
     text = word * (2 + (k + 1) // n)
-    edges = [text[i : i + k + 1] for i in range(n)]
+    edges = [text[i:i + k + 1] for i in range(n)]
     incoming, outgoing = defaultdict(list), defaultdict(list)
     for i, e in enumerate(edges):
         incoming[e[1:]].append(i)
@@ -190,21 +190,20 @@ def labelled_matchings(word, k):
         single += len(seen) == n
     counts = tuple(sorted(Counter(edges).items()))
     root = vertices[0]
-    proportion = Fraction(
-        rooted_count(counts, root), capacity(exits(word, k)) * len(outgoing[root])
-    )
+    proportion = Fraction(rooted_count(counts, root),
+                          capacity(exits(word, k)) * len(outgoing[root]))
     assert Fraction(single, universe) == proportion
     return single, universe
 
 
 def main():
-    for alphabet, limit in [("ab", 9), ("abc", 6)]:
+    for alphabet, limit in [('ab', 9), ('abc', 6)]:
         word_count = neck_count = order_count = type_count = 0
         for n in range(1, limit + 1):
             counts = Counter()
             necklaces = set()
             for letters in product(alphabet, repeat=n):
-                word = "".join(letters)
+                word = ''.join(letters)
                 word_count += 1
                 representative = min(word[i:] + word[:i] for i in range(n))
                 if representative not in necklaces:
@@ -213,43 +212,25 @@ def main():
                     order_count += n + 1
                     profile_check(representative)
                 for k in range(1, n + 1):
-                    counts[(tuple(sorted(factor_counts(word, k + 1).items())), word[:k])] += 1
+                    counts[(tuple(sorted(factor_counts(word, k + 1).items())),
+                            word[:k])] += 1
             for (edges, root), actual in counts.items():
                 assert rooted_count(edges, root) == actual
             type_count += len(counts)
-        print(
-            alphabet,
-            limit,
-            "linear words",
-            word_count,
-            "necklaces",
-            neck_count,
-            "profile/order pairs",
-            order_count,
-            "rooted types",
-            type_count,
-        )
-    for word in ["aabb", "abab", "abacbc", "aaaaab"]:
+        print(alphabet, limit, 'linear words', word_count, 'necklaces', neck_count,
+              'profile/order pairs', order_count, 'rooted types', type_count)
+    for word in ['aabb', 'abab', 'abacbc', 'aaaaab']:
         for k in [1, 2]:
-            print(word, "k", k, "one circuit/labelled matchings", *labelled_matchings(word, k))
-    word = "aaababbb"
+            print(word, 'k', k, 'one circuit/labelled matchings', *labelled_matchings(word, k))
+    word = 'aaababbb'
     rotations, last, gaps, thresholds = boundary_profile(word)
-    print(word, "L", last, "LCP", gaps[1:], "forcing lengths", thresholds)
+    print(word, 'L', last, 'LCP', gaps[1:], 'forcing lengths', thresholds)
     for k in range(4):
         data = exits(word, k)
-        print(
-            "k",
-            k,
-            "contexts",
-            len(data),
-            "right special",
-            sum(len(r) > 1 for r in data.values()),
-            "mass",
-            sum(sum(r.values()) for r in data.values() if len(r) > 1),
-            "U",
-            capacity(data),
-        )
+        print('k', k, 'contexts', len(data), 'right special', sum(len(r) > 1 for r in data.values()),
+              'mass', sum(sum(r.values()) for r in data.values() if len(r) > 1),
+              'U', capacity(data))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     main()

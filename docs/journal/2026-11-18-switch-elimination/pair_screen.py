@@ -2,7 +2,6 @@
 
 A structural count. The native decoders separately verify complete inversion.
 """
-
 from collections import Counter
 from itertools import accumulate, groupby
 from pathlib import Path
@@ -10,9 +9,9 @@ import sys
 
 
 def colour(word, generation):
-    x = (word + generation * 62327) & 0xFFFFFFFF
-    x = ((x ^ (x >> 16)) * 0x85EBCA6B) & 0xFFFFFFFF
-    x = ((x ^ (x >> 13)) * 0xC2B2AE35) & 0xFFFFFFFF
+    x = (word + generation * 62327) & 0xffffffff
+    x = ((x ^ (x >> 16)) * 0x85ebca6b) & 0xffffffff
+    x = ((x ^ (x >> 13)) * 0xc2b2ae35) & 0xffffffff
     return (x ^ (x >> 16)) & 1
 
 

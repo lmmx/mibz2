@@ -6,7 +6,6 @@
    lazard_both, 1cut_thresh, and the TRUE global multi-step optimum of sum(Q_con) and sum(r_t).
 2. Also inspects exact CP-SAT structural patterns on why Fib_21+$ forces r_next > r_0.
 """
-
 import heapq
 import random
 import sys
@@ -49,23 +48,19 @@ def enumerate_valid_moves(L):
     # 1. Self-run contraction if any self-edges
     self_cnt = sum(1 for i in range(n) if L[i] == F[i])
     if self_cnt > 0 and self_cnt < n:
-        rules = [("base", c) for c in range(sigma)]
+        rules = [('base', c) for c in range(sigma)]
         sym_len = [1] * sigma
         sym_to_rule = list(range(sigma))
-        res = self_run_contraction_step(
-            runs, sigma, n, 0, 0, sym_len, sym_to_rule, rules, C, bucket_runs
-        )
+        res = self_run_contraction_step(runs, sigma, n, 0, 0, sym_len, sym_to_rule, rules, C, bucket_runs)
         if res[6] is None:
             out_runs = res[0]
             L_next = tuple(c for c, w in out_runs for _ in range(w))
-            q_self = sum(
-                len(bucket_runs[c]) for c in range(sigma) if any(a == c for a, _ in bucket_runs[c])
-            )
+            q_self = sum(len(bucket_runs[c]) for c in range(sigma) if any(a == c for a, _ in bucket_runs[c]))
             seen_next[L_next] = (q_self, len(runs), "self")
 
     # 2. All 3-way colorings (0=Idle, 1=L, 2=R) when sigma <= 7; else all threshold + 2-colorings + single-symbol Lazard
     if sigma <= 7:
-        for code in range(3**sigma):
+        for code in range(3 ** sigma):
             tmp = code
             in_L = [False] * sigma
             in_R = [False] * sigma
@@ -74,11 +69,9 @@ def enumerate_valid_moves(L):
                 v = tmp % 3
                 tmp //= 3
                 if v == 1:
-                    in_L[s] = True
-                    has_l = True
+                    in_L[s] = True; has_l = True
                 elif v == 2:
-                    in_R[s] = True
-                    has_r = True
+                    in_R[s] = True; has_r = True
             if not (has_l and has_r):
                 continue
             # Maximal contiguity-preserving take_pairs for this 3-way coloring:
@@ -89,10 +82,8 @@ def enumerate_valid_moves(L):
                 if not in_R[b]:
                     for a, _ in bucket_runs[b]:
                         if in_L[a]:
-                            if b < u[a]:
-                                u[a] = b
-                            if b > v_hi[a]:
-                                v_hi[a] = b
+                            if b < u[a]: u[a] = b
+                            if b > v_hi[a]: v_hi[a] = b
             take_pairs = set()
             for b in range(sigma):
                 if in_R[b]:
@@ -101,12 +92,10 @@ def enumerate_valid_moves(L):
                             take_pairs.add((a, b))
             if not take_pairs:
                 continue
-            rules = [("base", c) for c in range(sigma)]
+            rules = [('base', c) for c in range(sigma)]
             sym_len = [1] * sigma
             sym_to_rule = list(range(sigma))
-            res = apply_selective_forward(
-                list(L), 0, 0, sym_len, sym_to_rule, rules, in_L, in_R, take_pairs
-            )
+            res = apply_selective_forward(list(L), 0, 0, sym_len, sym_to_rule, rules, in_L, in_R, take_pairs)
             if res is None:
                 continue
             L_next = tuple(res[0])
@@ -162,9 +151,7 @@ def main():
     ]
 
     print("=== EXACT GLOBAL MULTI-STEP OPTIMUM (DIJKSTRA OVER ALL 3-WAY ZERO-SPLIT MOVES) ===")
-    print(
-        f"{'Instance':16s} | {'r0':>2s} | {'BDMR Q/R':>10s} | {'CPSAT_Q Q/R':>11s} | {'GLOBAL_Q* (rnd)':>15s} | {'GLOBAL_R* (rnd)':>15s} | {'Q gap':>6s} | {'R gap':>6s}"
-    )
+    print(f"{'Instance':16s} | {'r0':>2s} | {'BDMR Q/R':>10s} | {'CPSAT_Q Q/R':>11s} | {'GLOBAL_Q* (rnd)':>15s} | {'GLOBAL_R* (rnd)':>15s} | {'Q gap':>6s} | {'R gap':>6s}")
     for name, T in cases:
         L, p = bwt_forward(T)
         r0 = len(runs_from_seq(L))
@@ -174,8 +161,8 @@ def main():
         gr, gr_r, _, exp_r, ok_r = solve_global_opt(L, objective="sum_r", max_states=6000)
         q_str = f"{gq:3d} ({gq_r:2d})" if ok_q else "BOUNDED"
         r_str = f"{gr:3d} ({gr_r:2d})" if ok_r else "BOUNDED"
-        q_gap = f"{(s_bdmr['sum_q_con'] / gq - 1) * 100:+5.1f}%" if ok_q and gq > 0 else "  n/a"
-        r_gap = f"{(s_bdmr['sum_r'] / gr - 1) * 100:+5.1f}%" if ok_r and gr > 0 else "  n/a"
+        q_gap = f"{(s_bdmr['sum_q_con']/gq - 1)*100:+5.1f}%" if ok_q and gq > 0 else "  n/a"
+        r_gap = f"{(s_bdmr['sum_r']/gr - 1)*100:+5.1f}%" if ok_r and gr > 0 else "  n/a"
         print(
             f"{name:16s} | {r0:2d} | {s_bdmr['sum_q_con']:4d}/{s_bdmr['sum_r']:4d} | "
             f"{s_cpq['sum_q_con']:4d}/{s_cpq['sum_r']:5d} | {q_str:>15s} | {r_str:>15s} | {q_gap:>6s} | {r_gap:>6s}"

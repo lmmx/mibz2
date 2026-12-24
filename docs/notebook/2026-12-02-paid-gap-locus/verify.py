@@ -10,7 +10,6 @@
 
 Verifies each receipt's SHA-256 manifest first. Run from the repository root.
 """
-
 import csv, hashlib, json, os, statistics as st, sys
 
 ROOT = os.getcwd()
@@ -37,11 +36,7 @@ def load_raw(path):
             hdr = line.strip().split(",")
         elif line.startswith("RAW,"):
             r = line.strip().split(",")
-            rec = {
-                h: int(r[i]) / 1e6
-                for i, h in enumerate(hdr)
-                if h.endswith("_ns") and h != "qdec_ns"
-            }
+            rec = {h: int(r[i]) / 1e6 for i, h in enumerate(hdr) if h.endswith("_ns") and h != "qdec_ns"}
             out.setdefault((r[1], r[2]), {}).setdefault(r[3], []).append(rec)
     return out
 
@@ -63,20 +58,13 @@ for f in ["v9/baseline.txt", "v9/native.txt", "v10/train-baseline.txt", "v10/tra
                 if arm.startswith("ctrl") or not arm.endswith("lit_only" + lane):
                     continue
                 zero = st.median(sum(r.values()) - sum(r[b] for b in BAND) for r in rs)
-                summary["bandbipartite"].append(
-                    {
-                        "file": f,
-                        "label": label,
-                        "regime": regime,
-                        "arm": arm,
-                        "ctrl_ce_ms": round(c_ce, 3),
-                        "arm_ce_ms": round(st.median(sum(r.values()) for r in rs), 3),
-                        "zero_band_ce_ms": round(zero, 3),
-                        "residual_ms": round(zero - c_ce, 3),
-                        "emit_saving_ms": round(c_e - st.median(r["emit_ns"] for r in rs), 3),
-                        "wire_excess_ms": round(st.median(r["wire_ns"] for r in rs) - c_w, 3),
-                    }
-                )
+                summary["bandbipartite"].append({
+                    "file": f, "label": label, "regime": regime, "arm": arm,
+                    "ctrl_ce_ms": round(c_ce, 3), "arm_ce_ms": round(st.median(sum(r.values()) for r in rs), 3),
+                    "zero_band_ce_ms": round(zero, 3), "residual_ms": round(zero - c_ce, 3),
+                    "emit_saving_ms": round(c_e - st.median(r["emit_ns"] for r in rs), 3),
+                    "wire_excess_ms": round(st.median(r["wire_ns"] for r in rs) - c_w, 3),
+                })
 
 STEPS = None
 for line in open(f"{TG}/data/heldout_native.txt"):
@@ -96,26 +84,16 @@ for f in ["heldout_baseline_repeats.tsv", "heldout_native_repeats.tsv"]:
         prop = st.median(float(r["prop_ms"]) for r in v2)
         e = st.median(float(r["E_ms"]) for r in v2)
         budget = ce - nonprop - e
-        summary["top3gram"].append(
-            {
-                "file": f,
-                "regime": regime,
-                "ctrl_ce_ms": round(ce, 3),
-                "ctrl_c_ms": round(st.median(float(r["C_ms"]) for r in ctrl), 3),
-                "v2_nonprop_c_ms": round(nonprop, 3),
-                "v2_prop_ms": round(prop, 3),
-                "v2_e_ms": round(e, 3),
-                "prop_budget_ms": round(budget, 3),
-                "steps": STEPS,
-                "singleton_steps": SING,
-                "budget_ns_per_step": round(budget / STEPS * 1e6, 3),
-                "measured_ns_per_step": round(prop / STEPS * 1e6, 3),
-                "ctrl_ns_per_visit": round(
-                    st.median(float(r["E_ms"]) for r in ctrl) / CTRL_VISITS * 1e6, 3
-                ),
-                "gap_factor": round(prop / budget, 3),
-            }
-        )
+        summary["top3gram"].append({
+            "file": f, "regime": regime, "ctrl_ce_ms": round(ce, 3),
+            "ctrl_c_ms": round(st.median(float(r["C_ms"]) for r in ctrl), 3),
+            "v2_nonprop_c_ms": round(nonprop, 3), "v2_prop_ms": round(prop, 3), "v2_e_ms": round(e, 3),
+            "prop_budget_ms": round(budget, 3), "steps": STEPS, "singleton_steps": SING,
+            "budget_ns_per_step": round(budget / STEPS * 1e6, 3),
+            "measured_ns_per_step": round(prop / STEPS * 1e6, 3),
+            "ctrl_ns_per_visit": round(st.median(float(r["E_ms"]) for r in ctrl) / CTRL_VISITS * 1e6, 3),
+            "gap_factor": round(prop / budget, 3),
+        })
 
 res = [c["residual_ms"] for c in summary["bandbipartite"]]
 summary["bandbipartite_cells"] = len(res)

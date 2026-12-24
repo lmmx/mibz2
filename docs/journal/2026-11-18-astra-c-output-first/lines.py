@@ -1,5 +1,4 @@
 """Independent cold, fully associative, write-allocate LRU models, 64-byte lines."""
-
 from collections import Counter, OrderedDict
 
 # Disjoint aligned regions. Each append-array generation has its own origin.
@@ -46,22 +45,14 @@ class Traffic:
                 cache.touch(line, write)
 
     def report(self):
-        result = dict(
-            read_bytes=self.bytes[False],
-            write_bytes=self.bytes[True],
-            distinct_lines=len(self.lines),
-        )
+        result = dict(read_bytes=self.bytes[False], write_bytes=self.bytes[True],
+                      distinct_lines=len(self.lines))
         for k, cache in self.caches.items():
             result[f"fills{k}"], result[f"dirty{k}"] = cache.result()
             result[f"read_fills{k}"] = cache.read_fills
             if k == "_share7":
                 continue
-            for name, region in (
-                ("base", BASE),
-                ("dir", DIRECTORY),
-                ("head", HEAD),
-                ("node", NODE),
-                ("out", OUT),
-            ):
+            for name, region in (("base", BASE), ("dir", DIRECTORY), ("head", HEAD),
+                                 ("node", NODE), ("out", OUT)):
                 result[f"{name}_fills{k}"] = cache.fills[region >> 30]
         return result

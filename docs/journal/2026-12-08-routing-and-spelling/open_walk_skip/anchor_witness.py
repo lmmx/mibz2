@@ -4,7 +4,6 @@
 Python 3, standard library. Pass an existing directory to also export .bz2
 fixtures and the corresponding last columns for an independent parser.
 """
-
 import bz2
 import hashlib
 import itertools
@@ -44,7 +43,7 @@ def cycles(n, f):
 def conflict(a, pattern):
     # One digit contributes a sweep of sets 0..99. Sets are visited in
     # doubling order so the incoming labels alternate in the last column.
-    (sweep,) = cycles(100, lambda x: (2 * (x + 1)) % 101 - 1)
+    sweep, = cycles(100, lambda x: (2 * (x + 1)) % 101 - 1)
     assert sweep[0] == 0 and sweep[-1] == 50
     count = [0] * 5
     for h in map(int, pattern):
@@ -71,7 +70,7 @@ def build(patterns):
     for a, anchor in enumerate(ANCHORS):
         mid = list(conflict(a, patterns[a])) if a < 2 else []
         q = p + SEG - 1 - len(mid)
-        paths.append([anchor, tape[p], *mid, *tape[p + 1 : q]])
+        paths.append([anchor, tape[p], *mid, *tape[p+1:q]])
         p = q
     tour = list(itertools.chain.from_iterable(paths))
     assert p == len(tape) and sorted(tour) == list(range(M))
@@ -102,7 +101,7 @@ def build(patterns):
             symbol += 1
             prev = key
         else:
-            assert f[x - 1] < y
+            assert f[x-1] < y
         first[x] = last[y] = symbol
     assert sorted(range(M), key=last.__getitem__) == f
     assert max(len(list(g)) for _, g in itertools.groupby(last)) <= 16
@@ -137,7 +136,7 @@ def verify(name, paths, first, last, f):
         flags.append(0)
         flags.extend([1] * (w.bit_length() - 1))
     step = len(flags) // 64
-    sampled = sum(sum(flags[i * step : i * step + 64]) for i in range(64))
+    sampled = sum(sum(flags[i*step:i*step+64]) for i in range(64))
     assert 4096 < len(flags) <= 450000 and sampled >= 128
     assert records * 64 >= N and records * 10 < N
     packed = bz2.compress(raw, compresslevel=9)
@@ -148,14 +147,8 @@ def verify(name, paths, first, last, f):
         out = Path(sys.argv[1])
         (out / (name + ".bz2")).write_bytes(packed)
         (out / (name + ".L")).write_bytes(col)
-    return dict(
-        column_sha256=hashlib.sha256(col).hexdigest(),
-        records=records,
-        symbols=len(flags),
-        sample=sampled,
-        alphabet=max(first) + 1,
-    )
-
+    return dict(column_sha256=hashlib.sha256(col).hexdigest(), records=records,
+                symbols=len(flags), sample=sampled, alphabet=max(first)+1)
 
 def misses(trace):
     sets = [[] for _ in range(SETS)]
@@ -177,17 +170,17 @@ def edges(paths, order):
     assert sorted(order) == list(range(16))
     yield from ANCHORS
     for k in range(0, 16, 4):
-        wave = order[k : k + 4]
+        wave = order[k:k+4]
         if k == 0:
             for a in wave:
                 yield from paths[a][:2]
         for i in range(1, SEG):
             for a in wave:
                 yield paths[a][i]
-        end = [ANCHORS[(a + 1) % 16] for a in wave]
+        end = [ANCHORS[(a+1) % 16] for a in wave]
         if k < 12:
             yield from end
-            for x, a in zip(end, order[k + 4 : k + 8]):
+            for x, a in zip(end, order[k+4:k+8]):
                 yield x
                 yield from paths[a][:2]
         else:
@@ -203,25 +196,21 @@ def evaluate(paths, patterns):
         if a >= 2:
             assert all(x // WIDTH % SETS >= 100 for x in path)
     x, y = patterns
-    traces = [
-        x + y,
-        y + x,
-        "".join(i + j for i, j in zip(x, y)),
-        "".join(j + i for i, j in zip(x, y)),
-    ]
+    traces = [x+y, y+x, "".join(i+j for i, j in zip(x, y)),
+              "".join(j+i for i, j in zip(x, y))]
     cases = ["0_then_1", "1_then_0", "0_left", "1_left"]
     result = {}
-    for key, word, prefix in zip(cases, traces, ([0, 2, 3, 4, 1], [1, 2, 3, 4, 0], [0, 1], [1, 0])):
+    for key, word, prefix in zip(cases, traces, ([0,2,3,4,1], [1,2,3,4,0], [0,1], [1,0])):
         order = prefix + [i for i in range(16) if i not in prefix]
         per_set = misses(int(c) * SETS for c in word)
         total = misses(x // WIDTH for x in edges(paths, order))
-        assert total == 4 * (SETS - 100) + 100 * per_set
+        assert total == 4 * (SETS-100) + 100 * per_set
         result[key] = total
     return result
 
 
 def main():
-    report = dict(n=N, m=M, primary=MARK, cold=M // WIDTH, segment_rows=SEG)
+    report = dict(n=N, m=M, primary=MARK, cold=M//WIDTH, segment_rows=SEG)
     for name, patterns in CASES.items():
         paths, first, last, f = build(patterns)
         r = verify(name, paths, first, last, f)
@@ -236,7 +225,7 @@ def main():
         report[name] = r
     a, b = (list(report[k]["fills"].values()) for k in CASES)
     assert min(a[:2]) > max(a[2:]) and max(b[:2]) < min(b[2:])
-    report["minimax_regret"] = min(max(i - min(a), j - min(b)) for i, j in zip(a, b))
+    report["minimax_regret"] = min(max(i-min(a), j-min(b)) for i, j in zip(a,b))
     print(json.dumps(report, indent=2))
 
 

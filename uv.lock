@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.10"
 
 [[package]]
@@ -71,9 +71,8 @@ wheels = [
 
 [[package]]
 name = "mibz2"
-version = "0.5.35"
+version = "0.5.12"
 source = { editable = "." }
-default-groups = ["build", "dev", "test", "typing"]
 
 [package.dev-dependencies]
 build = [

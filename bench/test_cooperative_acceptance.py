@@ -33,21 +33,14 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 TOOLS = ROOT / "frontier" / "tools"
-SCRIPTS = (
-    "run-queue.sh",
-    "await-submit.sh",
-    "submit.sh",
-    "bundle.sh",
-    "receipt.sh",
-    "cooperative.py",
-)
+SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh", "receipt.sh", "cooperative.py")
 LONG, SHORT = "bench-coop-long", "bench-coop-short"
 INV_LONG, INV_SHORT = "explore--coop-long", "explore--coop-short"
 
 # The measurement fixture: one balanced round per batch over the plan's arms. It logs each batch,
 # and while the shorter experiment measures it kills the runner (SIGKILL, once): the batch's own
 # waiter and driver carry on, as they would if the runner died on the workstation.
-FIXTURE = r"""
+FIXTURE = r'''
 import json, os, signal
 
 def _log(plan, index):
@@ -88,7 +81,7 @@ def verify_grid(plan, batches):
     want = [g for g in range(plan["batches"] * plan["rounds_per_batch"]) for _ in range(n)]
     if got != want:
         raise ValueError("incomplete or reordered global grid")
-"""
+'''
 
 
 def git(cwd, *args, env=None):
@@ -109,17 +102,10 @@ def load(name, path):
 
 def plan(investigation, purpose, batches, candidate, **over):
     p = {
-        "schema": 2,
-        "investigation": investigation,
-        "purpose": purpose,
-        "batches": batches,
-        "rounds_per_batch": 1,
-        "warmups": 1,
-        "batch_seconds": 300,
-        "budget_seconds": 300 * batches,
-        "investigation_budget_seconds": 3600,
-        "roles": {"candidate": candidate},
-        "measure": {"arms": ["mibz2", "workers"]},
+        "schema": 2, "investigation": investigation, "purpose": purpose, "batches": batches,
+        "rounds_per_batch": 1, "warmups": 1, "batch_seconds": 300,
+        "budget_seconds": 300 * batches, "investigation_budget_seconds": 3600,
+        "roles": {"candidate": candidate}, "measure": {"arms": ["mibz2", "workers"]},
     }
     p.update(over)
     return p
@@ -144,29 +130,15 @@ class Acceptance(unittest.TestCase):
         self.log, self.killed = self.tmp / "batches.log", self.tmp / "killed"
         self.env = {
             **os.environ,
-            "HOME": str(self.tmp / "home"),
-            "XDG_STATE_HOME": str(state),
-            "XDG_CONFIG_HOME": str(config),
-            "AWAIT_SUBMIT_NOTICES": "1",
+            "HOME": str(self.tmp / "home"), "XDG_STATE_HOME": str(state),
+            "XDG_CONFIG_HOME": str(config), "AWAIT_SUBMIT_NOTICES": "1",
             "COOP_MEASURE_MODULE": str(self.tmp / "measure.py"),
-            "ACCEPT_LOG": str(self.log),
-            "ACCEPT_KILLED": str(self.killed),
-            "GIT_AUTHOR_NAME": "T",
-            "GIT_AUTHOR_EMAIL": "t@example.com",
-            "GIT_COMMITTER_NAME": "T",
-            "GIT_COMMITTER_EMAIL": "t@example.com",
+            "ACCEPT_LOG": str(self.log), "ACCEPT_KILLED": str(self.killed),
+            "GIT_AUTHOR_NAME": "T", "GIT_AUTHOR_EMAIL": "t@example.com",
+            "GIT_COMMITTER_NAME": "T", "GIT_COMMITTER_EMAIL": "t@example.com",
         }
-        for k in (
-            "GH",
-            "EVIDENCE_REPO",
-            "EVIDENCE_CHANNEL",
-            "EVIDENCE_REMOTE",
-            "WORKSTATION_LOCK_FD",
-            "WORKSTATION_ATTEMPT",
-            "XDG_CACHE_HOME",
-            "RUN_QUEUE_COPY",
-            "AWAIT_SUBMIT_COPY",
-        ):
+        for k in ("GH", "EVIDENCE_REPO", "EVIDENCE_CHANNEL", "EVIDENCE_REMOTE", "WORKSTATION_LOCK_FD",
+                  "WORKSTATION_ATTEMPT", "XDG_CACHE_HOME", "RUN_QUEUE_COPY", "AWAIT_SUBMIT_COPY"):
             self.env.pop(k, None)
         self.origin = self.tmp / "lmmx" / "mibz2.git"
         self.origin.parent.mkdir()
@@ -192,9 +164,7 @@ class Acceptance(unittest.TestCase):
     def register(self, plans, queue):
         for recipe, p in plans.items():
             (self.dev / "bench" / "cooperative" / f"{recipe}.json").write_text(json.dumps(p))
-        lines = ["# repo: lmmx/mibz2", "# receipts: evidence"] + [
-            f"{r}  master  {r}" for r in queue
-        ]
+        lines = ["# repo: lmmx/mibz2", "# receipts: evidence"] + [f"{r}  master  {r}" for r in queue]
         (self.dev / "bench" / "workstation-queue.txt").write_text("\n".join(lines) + "\n")
         pin = self.commit("register")
         for recipe in plans:
@@ -205,25 +175,15 @@ class Acceptance(unittest.TestCase):
     def runner(self):
         return subprocess.run(
             ["bash", str(HERE / "run-queue.sh"), "--no-suspend", "--repo", str(self.ws)],
-            cwd=self.tmp,
-            env=self.env,
-            capture_output=True,
-            text=True,
-            timeout=600,
+            cwd=self.tmp, env=self.env, capture_output=True, text=True, timeout=600,
         )
 
     def batches(self):
         return self.log.read_text().split() if self.log.exists() else []
 
     def attempts(self):
-        git(
-            self.dev,
-            "fetch",
-            "-q",
-            "origin",
-            "+refs/heads/evidence:refs/remotes/origin/evidence",
-            env=self.env,
-        )
+        git(self.dev, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence",
+            env=self.env)
         attempts, err = self.wr.read(cwd=str(self.dev), days=None)
         self.assertIsNone(err)
         return attempts
@@ -241,10 +201,8 @@ class Acceptance(unittest.TestCase):
 
     def test_two_investigations_yield_restart_evidence_and_circulation(self):
         pin = self.register(
-            {
-                LONG: plan(INV_LONG, "comparative-development", 3, self.variant),
-                SHORT: plan(INV_SHORT, "mechanism", 1, self.variant),
-            },
+            {LONG: plan(INV_LONG, "comparative-development", 3, self.variant),
+             SHORT: plan(INV_SHORT, "mechanism", 1, self.variant)},
             [LONG, SHORT],
         )
 
@@ -274,10 +232,8 @@ class Acceptance(unittest.TestCase):
         self.assertEqual((state, again), ("complete", attempt))
         self.assertEqual(evd["completeness"], "final")
         events = done[attempt]
-        self.assertEqual(
-            sorted(k for k in events if k.startswith("batch-")),
-            ["batch-0000", "batch-0001", "batch-0002"],
-        )
+        self.assertEqual(sorted(k for k in events if k.startswith("batch-")),
+                         ["batch-0000", "batch-0001", "batch-0002"])
         self.assertEqual(events["ended"]["exit"], 0)
 
         # 3. Continuations recognise both exact pins without archive discovery; a baseline or
@@ -296,49 +252,28 @@ class Acceptance(unittest.TestCase):
 
         # 5. The frontier reads the same: both pins evidenced, nothing consumed, and each result
         #    returns where its registered purpose says (no C6 adoption implied).
-        qs = {
-            "entries": [(r, "master", r) for r in (LONG, SHORT)],
-            "ready_tags": {LONG: pin, SHORT: pin},
-            "hold_tags": set(),
-            "ev_sha": "0" * 40,
-            "tree_files": set(),
-            "bundles_by_dir": {},
-            "bundle_cache": {},
-            "attempts": done,
-            "state": "starved",
-        }
+        qs = {"entries": [(r, "master", r) for r in (LONG, SHORT)],
+              "ready_tags": {LONG: pin, SHORT: pin}, "hold_tags": set(), "ev_sha": "0" * 40,
+              "tree_files": set(), "bundles_by_dir": {}, "bundle_cache": {}, "attempts": done,
+              "state": "starved"}
         led = self.fr.workstation_ledger(qs)
         self.assertEqual(sorted(led["evidenced"]), [(LONG, pin), (SHORT, pin)])
         self.assertEqual((led["outstanding"], led["consumed"]), ([], []))
-        self.assertEqual(
-            self.fr._registered_purpose(qs, LONG, pin), ("comparative-development", INV_LONG)
-        )
-        self.assertEqual(
-            self.lc.disposition("comparative-development"),
-            "select or refine the next variant within the investigation",
-        )
-        self.assertEqual(
-            self.lc.disposition("mechanism"), "update understanding within the investigation"
-        )
+        self.assertEqual(self.fr._registered_purpose(qs, LONG, pin),
+                         ("comparative-development", INV_LONG))
+        self.assertEqual(self.lc.disposition("comparative-development"),
+                         "select or refine the next variant within the investigation")
+        self.assertEqual(self.lc.disposition("mechanism"),
+                         "update understanding within the investigation")
 
         # 6. An evidence-informed variant of the comparison: a new registration (a new
         #    experiment) admitted against what the investigation has left, and run to evidence.
-        variant = plan(
-            INV_LONG,
-            "comparative-development",
-            1,
-            pin,
-            investigation_budget_seconds=spent + 300,
-            note="refined after the first result",
-        )
+        variant = plan(INV_LONG, "comparative-development", 1, pin,
+                       investigation_budget_seconds=spent + 300, note="refined after the first result")
         self.assertEqual(self.lc.validate_registration(variant), [])
-        self.assertNotEqual(
-            self.lc.registration_digest(variant),
-            self.lc.registration_digest(plan(INV_LONG, "comparative-development", 3, self.variant)),
-        )
-        self.assertLessEqual(
-            spent + variant["budget_seconds"], variant["investigation_budget_seconds"]
-        )
+        self.assertNotEqual(self.lc.registration_digest(variant),
+                            self.lc.registration_digest(plan(INV_LONG, "comparative-development", 3, self.variant)))
+        self.assertLessEqual(spent + variant["budget_seconds"], variant["investigation_budget_seconds"])
         over = dict(variant, investigation_budget_seconds=spent + 299)
         self.assertGreater(spent + over["budget_seconds"], over["investigation_budget_seconds"])
         pin2 = self.register({LONG + "-v2": variant}, [LONG, SHORT, LONG + "-v2"])
@@ -359,9 +294,7 @@ class Acceptance(unittest.TestCase):
             "observation\t1.1 s\t\t\n"
         )
         self.assertEqual(errs, [])
-        found, raw = self.conditions.circulating(
-            [(INV_SHORT, f"{pin[:12]}:findings.tsv", True, rows)]
-        )
+        found, raw = self.conditions.circulating([(INV_SHORT, f"{pin[:12]}:findings.tsv", True, rows)])
         self.assertIn(f"physical, receipts of {short_attempt}", found["standing"])
         self.assertTrue(raw["standing"].startswith("conjecture"))
 

@@ -114,17 +114,12 @@ def check(word):
 
 
 def main():
-    checked = sum(
-        check(word)
-        for alphabet, depth in [((0, 2), 10), ((0, 1, 2), 7)]
-        for size in range(1, depth + 1)
-        for word in product(alphabet, repeat=size)
-    )
+    checked = sum(check(word) for alphabet, depth in [((0, 2), 10), ((0, 1, 2), 7)]
+                  for size in range(1, depth + 1) for word in product(alphabet, repeat=size))
     rng = Random(6157)
     for _ in range(600):
-        word = tuple(
-            x for _ in range(8) for x in [rng.choice((0, 1, 2, 7, 255))] * rng.randint(1, 20)
-        )
+        word = tuple(x for _ in range(8) for x in [rng.choice((0, 1, 2, 7, 255))]
+                     * rng.randint(1, 20))
         seam = rng.randrange(len(word))
         checked += check(word[seam:] + word[:seam])
     print(f"{checked} anchored blocks: every long interval and every prefix offset matched.")

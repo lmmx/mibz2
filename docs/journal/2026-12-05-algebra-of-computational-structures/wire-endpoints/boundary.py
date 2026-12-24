@@ -2,7 +2,6 @@
 
 Usage: python3 boundary.py RECOVERED_BLOCKS > boundary.tsv
 """
-
 import argparse
 import csv
 import hashlib
@@ -28,34 +27,17 @@ def build(tmp):
             for (U32 j=0;j<r.m;++j) need(r.events[j].dst==j,"row rank mismatch");
             boundary_run(id,"row",r,text,decoded,crc);"""
     here = Path(__file__).resolve().parent
-    (tmp / "census.cpp").write_text(
-        prefix
-        + (here / "boundary.cpp").read_text()
-        + "\n"
-        + main
-        + driver.replace(OLD_CALLS, calls)
-    )
+    (tmp / "census.cpp").write_text(prefix + (here / "boundary.cpp").read_text()
+                                   + "\n" + main + driver.replace(OLD_CALLS, calls))
     census = (JOURNAL / "assembly-checks/assembly_open_census.cpp").read_text()
     column, marker, _ = census.partition("\nstruct Retained {")
     if not marker:
         raise ValueError("original_column source boundary missing")
     (tmp / "column.cpp").write_text(column + "\n")
     exe = tmp / "boundary"
-    subprocess.run(
-        [
-            os.environ.get("CXX", "c++"),
-            "-std=c++17",
-            "-O2",
-            "-Wall",
-            "-Wextra",
-            "-Werror",
-            tmp / "census.cpp",
-            tmp / "column.cpp",
-            "-o",
-            exe,
-        ],
-        check=True,
-    )
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-Wall",
+                    "-Wextra", "-Werror", tmp / "census.cpp", tmp / "column.cpp",
+                    "-o", exe], check=True)
     return exe
 
 
@@ -65,9 +47,8 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as dirname:
         exe = build(Path(dirname))
-        raw = subprocess.check_output(
-            [exe, JOURNAL / "return-word-routing/open-word-counts.tsv", args.blocks]
-        )
+        raw = subprocess.check_output([exe, JOURNAL / "return-word-routing/open-word-counts.tsv",
+                                       args.blocks])
     rows = list(csv.DictReader(raw.decode().splitlines(), delimiter="\t"))
     with Path(__file__).with_name("chunks.tsv").open() as file:
         prior = list(csv.DictReader(file, delimiter="\t"))
@@ -80,11 +61,11 @@ def main():
         # Old versus near-only Cid: halve the initialization and both near reads;
         # delete the two far mate writes. Unchanged arena operations are also
         # checked individually by field in the C++ binary.
-        if int(p["acquisition_logical_B"]) - int(r["acquisition_logical_B"]) != 20 * m + 64:
+        if int(p["acquisition_logical_B"]) - int(r["acquisition_logical_B"]) != 20*m + 64:
             raise ValueError("acquisition delta failed")
         if int(p["delivery_logical_B"]) - int(r["delivery_logical_B"]) != 64:
             raise ValueError("delivery delta failed")
-        if int(p["total_capacity_B"]) - int(r["producer_capacity_excl_F_B"]) != 4 * (m + 16):
+        if int(p["total_capacity_B"]) - int(r["producer_capacity_excl_F_B"]) != 4*(m+16):
             raise ValueError("producer allocation delta failed")
     sys.stdout.buffer.write(raw)
 

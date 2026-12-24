@@ -147,11 +147,7 @@ def validate_kernel_bench(plan: dict) -> list[str]:
         if has_tracks == has_flat:
             errs.append(f"targets[{idx}] must declare either (baseline + variants) or tracks")
             continue
-        tracks = (
-            t["tracks"]
-            if has_tracks
-            else [{"id": "default", "baseline": t.get("baseline"), "variants": t.get("variants")}]
-        )
+        tracks = t["tracks"] if has_tracks else [{"id": "default", "baseline": t.get("baseline"), "variants": t.get("variants")}]
         if not isinstance(tracks, list) or not tracks:
             errs.append(f"targets[{idx}].tracks must be a non-empty list")
             continue
@@ -342,7 +338,6 @@ def _inject_counter_hook(main_rs: Path, kind: str) -> bool:
 
 # ------------------------------------------------------------------ build & prepare
 
-
 def _build_root() -> Path:
     return Path.cwd() / "target" / "kernel-bench-builds"
 
@@ -386,9 +381,7 @@ def _cargo_build(crate_dir: Path, target_dir: Path, build_name: str, timeout: fl
     return _find_release_binary(crate_dir, target_dir)
 
 
-def _export_crate_at_pin(
-    repo_root: Path, pin: str, branch: str, crate_rel: str, dest: Path
-) -> Path:
+def _export_crate_at_pin(repo_root: Path, pin: str, branch: str, crate_rel: str, dest: Path) -> Path:
     """Export the exact crate tree at `pin` via git archive (no worktree lock needed)."""
     kb_dumps._ensure_commit(repo_root, pin, ref_hint=branch)
     if dest.exists():
@@ -401,9 +394,7 @@ def _export_crate_at_pin(
         check=False,
     )
     if arch.returncode != 0:
-        raise KernelBenchError(
-            f"git archive {pin}:{crate_rel} failed: {arch.stderr.decode(errors='replace')}"
-        )
+        raise KernelBenchError(f"git archive {pin}:{crate_rel} failed: {arch.stderr.decode(errors='replace')}")
     subprocess.run(["tar", "-x", "-C", str(dest)], input=arch.stdout, check=True)
     crate_dir = dest / crate_rel
     if not (crate_dir / "Cargo.toml").is_file():
@@ -471,7 +462,6 @@ def prepare_batch(plan: dict, timeout: float = 1800) -> dict:
 
 # ------------------------------------------------------------------ output parsers
 
-
 def parse_elim_output(stdout: str, stderr: str, expected_blocks: int) -> dict:
     """Parse icr3-elim-screen stdout/stderr -> exactness + per-arm timing + paired ratios."""
     combined = stderr + "\n" + stdout
@@ -480,9 +470,7 @@ def parse_elim_output(stdout: str, stderr: str, expected_blocks: int) -> dict:
         raise KernelBenchError("elim-screen did not print exactness confirmation")
     n_blocks = int(m_ex.group(1))
     if n_blocks != expected_blocks:
-        raise KernelBenchError(
-            f"elim-screen exactness checked {n_blocks} blocks, expected {expected_blocks}"
-        )
+        raise KernelBenchError(f"elim-screen exactness checked {n_blocks} blocks, expected {expected_blocks}")
 
     arms: dict[str, dict] = {}
     paired: dict[str, dict] = {}
@@ -518,19 +506,13 @@ def parse_elim_output(stdout: str, stderr: str, expected_blocks: int) -> dict:
 def parse_spell_output(stdout: str, stderr: str, expected_blocks: int) -> dict:
     """Parse spell-screen stdout -> Track P and Track T exactness + per-arm timing."""
     tracks_exact: dict[str, int] = {}
-    for m in re.finditer(
-        r"Track ([PT]) exactness: ALL \d+ arms byte-exact on (\d+)/(\d+) blocks", stdout
-    ):
+    for m in re.finditer(r"Track ([PT]) exactness: ALL \d+ arms byte-exact on (\d+)/(\d+) blocks", stdout):
         tr, got, tot = m.group(1), int(m.group(2)), int(m.group(3))
         if got != expected_blocks or tot != expected_blocks:
-            raise KernelBenchError(
-                f"spell-screen Track {tr} exactness {got}/{tot} != {expected_blocks}"
-            )
+            raise KernelBenchError(f"spell-screen Track {tr} exactness {got}/{tot} != {expected_blocks}")
         tracks_exact[tr] = got
     if set(tracks_exact) != {"P", "T"}:
-        raise KernelBenchError(
-            f"spell-screen missing Track P/T exactness confirmation: {tracks_exact}"
-        )
+        raise KernelBenchError(f"spell-screen missing Track P/T exactness confirmation: {tracks_exact}")
 
     tracks: dict[str, dict[str, dict]] = {"P": {}, "T": {}}
     cur_track: str | None = None
@@ -559,7 +541,6 @@ def parse_spell_output(stdout: str, stderr: str, expected_blocks: int) -> dict:
 
 # ------------------------------------------------------------------ measurement & verification
 
-
 def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
     """Run one complete copied-kernel batch (exactness, paired medians, per-variant HW counters)."""
     repo_root = Path.cwd().resolve()
@@ -579,14 +560,10 @@ def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
     else:
         manifest = json.loads(manifest_path.read_text())
 
-    pmu_plan = (
-        kb_counters.discover_pmu(repo_root)
-        if want_counters
-        else {
-            "available": False,
-            "reason": "counters disabled in plan",
-        }
-    )
+    pmu_plan = kb_counters.discover_pmu(repo_root) if want_counters else {
+        "available": False,
+        "reason": "counters disabled in plan",
+    }
 
     samples: list[dict] = []
     executables: dict[str, str] = {}
@@ -643,9 +620,7 @@ def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
                     hw = dict(hw_by_arm[arm])
                     if hw.get("available") and base_hw.get("available"):
                         if hw.get("cycles") and base_hw.get("cycles"):
-                            hw["cycles_ratio_vs_baseline"] = round(
-                                hw["cycles"] / base_hw["cycles"], 4
-                            )
+                            hw["cycles_ratio_vs_baseline"] = round(hw["cycles"] / base_hw["cycles"], 4)
                         if hw.get("instructions") and base_hw.get("instructions"):
                             hw["insns_ratio_vs_baseline"] = round(
                                 hw["instructions"] / base_hw["instructions"], 4
@@ -701,10 +676,7 @@ def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
                                 pin_cpu=cnt_pin,
                             )
                         else:
-                            hw_by_arm[arm] = {
-                                "available": False,
-                                "reason": pmu_plan.get("reason", ""),
-                            }
+                            hw_by_arm[arm] = {"available": False, "reason": pmu_plan.get("reason", "")}
                     base_hw = hw_by_arm.get(base_arm, {})
                     tr_rows = parsed["tracks"].get(tr_id, {})
                     for arm in tr["variants"]:
@@ -805,7 +777,9 @@ def measure_batch(plan: dict, index: int, remaining_seconds: float) -> dict:
                                     hw["instructions"] / base_hw["instructions"], 4
                                 )
                             if hw.get("ipc") is not None and base_hw.get("ipc") is not None:
-                                hw["ipc_delta_vs_baseline"] = round(hw["ipc"] - base_hw["ipc"], 4)
+                                hw["ipc_delta_vs_baseline"] = round(
+                                    hw["ipc"] - base_hw["ipc"], 4
+                                )
                         samples.append(
                             {
                                 "batch": index,

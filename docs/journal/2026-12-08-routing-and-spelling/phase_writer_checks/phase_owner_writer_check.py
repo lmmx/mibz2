@@ -5,7 +5,6 @@ binary descriptor rule. A strict long winner's command destination overwrites
 the processed loser slot. Singleton ties and marked cuts remain separate.
 Use --check for primitive small texts or pass raw proxy paths.
 """
-
 from __future__ import annotations
 
 import argparse
@@ -96,14 +95,14 @@ def emit(text):
             pos[word] = dest
         else:
             assert dest + len(word) <= len(out)
-            out[dest : dest + len(word)] = word
+            out[dest:dest + len(word)] = word
 
     for group in reversed(phases):
         size = len(group.entries)
         if size >= 2:
-            counts["multi-entry headers"] += 1
-            counts["retained entries in those headers"] += size
-            counts["winner descriptors saved"] += size - 1
+            counts['multi-entry headers'] += 1
+            counts['retained entries in those headers'] += size
+            counts['winner descriptors saved'] += size - 1
         for i in reversed(range(size)):
             loser = group.entries[i]
             winner = group.winner
@@ -117,11 +116,9 @@ def emit(text):
                 winner_pos, loser_pos = right_pos, left_pos
             else:
                 winner_pos, loser_pos = left_pos, right_pos
-            reference = [
-                (child, dest)
-                for side, (child, dest) in enumerate(((left, left_pos), (right, right_pos)))
-                if isinstance(child, int) and child == later[side]
-            ]
+            reference = [(child, dest) for side, (child, dest) in enumerate(
+                ((left, left_pos), (right, right_pos)))
+                         if isinstance(child, int) and child == later[side]]
             own(loser, loser_pos)
             if group.side != "tie" and isinstance(winner, int):
                 assert reference == [(winner, winner_pos)]
@@ -134,15 +131,15 @@ def emit(text):
 
     for group in phases:
         if group.side != "tie" and isinstance(group.winner, int):
-            counts["command phases"] += 1
+            counts['command phases'] += 1
             for dest in group.entries:
                 winner, src = group.winner, pos[group.winner]
                 assert commands.pop() == (winner, dest)
                 size = sizes[winner]
-                assert 0 <= src <= len(out) - size and 0 <= dest <= len(out) - size
-                assert src + size <= dest or dest + size <= src
-                out[dest : dest + size] = out[src : src + size]
-                counts["commands"] += 1
+                assert 0 <= src <= len(out)-size and 0 <= dest <= len(out)-size
+                assert src+size <= dest or dest+size <= src
+                out[dest:dest+size] = out[src:src+size]
+                counts['commands'] += 1
     assert not commands and out == text
     return counts
 
@@ -163,13 +160,13 @@ def tests():
         text = motif * random.randint(3, 24) + bytes([8])
         emit(text)
         trials += 1
-    print(count, "small and", trials, "repetitive marked phase-writer replays")
+    print(count, 'small and', trials, 'repetitive marked phase-writer replays')
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("paths", nargs="*")
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('paths', nargs='*')
     options = parser.parse_args()
     if options.check:
         tests()

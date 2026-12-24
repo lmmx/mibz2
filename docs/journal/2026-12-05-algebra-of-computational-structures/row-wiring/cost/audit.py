@@ -4,7 +4,6 @@
 
 Set RUSTC to an absolute compiler path if needed. No cargo dependencies or clock.
 """
-
 import csv
 import io
 import os
@@ -17,23 +16,16 @@ import tempfile
 
 PIN = "1bd18fe41251f8a65ab1bb5f1e3752c9e8f38a4b"
 HERE = Path(__file__).resolve().parent
-REPO = Path(
-    subprocess.check_output(
-        ["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], text=True
-    ).strip()
-)
+REPO = Path(subprocess.check_output(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"],
+                                    text=True).strip())
 
 # Observe actual visits to the two band-index expressions in the pinned unqueued loop.
 INSERTIONS = [
     ("let mut stream = starts(thin);", "let (mut intersections, mut previous) = (0u32, 0u32);"),
     ("let ci = cursors[a];", "intersections += 1; previous += u32::from(ci != 0);"),
-    (
-        "stream[a] = end;\n            });",
-        'println!("{}\\t{}\\t{}\\t{}\\t{}", m, records.len(), self.bands.len(), intersections, previous);',
-    ),
-    (
-        "let res = self.construct_capped::<INDUCE, QUEUE>(records, n, p, limit, cap, out);",
-        """
+    ("stream[a] = end;\n            });",
+     'println!("{}\\t{}\\t{}\\t{}\\t{}", m, records.len(), self.bands.len(), intersections, previous);'),
+    ("let res = self.construct_capped::<INDUCE, QUEUE>(records, n, p, limit, cap, out);", """
         if let Some((ref stats, mark, bits)) = res {
             assert!(INDUCE && QUEUE);
             assert!(self.predecessor.is_none() && self.extra.is_empty());
@@ -48,8 +40,7 @@ INSERTIONS = [
             assert_eq!((&self.lens, &self.spelling, &self.inline16),
                        (&alternate.lens, &alternate.spelling, &alternate.inline16));
             check_routing(self, records, n as usize, p, limit, stats.retained, bits);
-        }""",
-    ),
+        }"""),
 ]
 
 
@@ -64,34 +55,10 @@ def build(tmp):
         source = source.replace(anchor, anchor + "\n" + addition)
     path.write_text(source + "\n" + (HERE / "check.rs").read_text())
     rust = os.environ.get("RUSTC", "rustc")
-    subprocess.run(
-        [
-            rust,
-            "--edition=2021",
-            "-O",
-            "--crate-type=rlib",
-            "--crate-name=mibz2",
-            "src/lib.rs",
-            "-o",
-            "libmibz2.rlib",
-        ],
-        cwd=tmp,
-        check=True,
-    )
-    subprocess.run(
-        [
-            rust,
-            "--edition=2021",
-            "-O",
-            HERE / "driver.rs",
-            "--extern",
-            "mibz2=libmibz2.rlib",
-            "-o",
-            "cost",
-        ],
-        cwd=tmp,
-        check=True,
-    )
+    subprocess.run([rust, "--edition=2021", "-O", "--crate-type=rlib", "--crate-name=mibz2",
+                    "src/lib.rs", "-o", "libmibz2.rlib"], cwd=tmp, check=True)
+    subprocess.run([rust, "--edition=2021", "-O", HERE / "driver.rs",
+                    "--extern", "mibz2=libmibz2.rlib", "-o", "cost"], cwd=tmp, check=True)
 
 
 def main():

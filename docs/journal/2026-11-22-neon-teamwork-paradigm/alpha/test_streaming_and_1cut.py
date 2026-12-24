@@ -42,7 +42,7 @@ def measure_streaming_lazard(L: bytes, cursor_cap: int = 256):
         while j < n and L[j] == c:
             j += 1
         runs.append((c, j - i))
-        sym_freq[c] += j - i
+        sym_freq[c] += (j - i)
         i = j
     r0 = len(runs)
 
@@ -52,8 +52,8 @@ def measure_streaming_lazard(L: bytes, cursor_cap: int = 256):
     next_sym = 256
 
     rounds = 0
-    total_runs_read = 0  # sum |runs_t|
-    total_runs_written = 0  # sum |runs_{t+1}|
+    total_runs_read = 0      # sum |runs_t|
+    total_runs_written = 0   # sum |runs_{t+1}|
     total_fx_runs_streamed = 0  # sum of F_S runs read+written to exit_buf
     max_exit_buf_runs = 0
     max_active_syms = len(active_syms)
@@ -166,7 +166,7 @@ def measure_streaming_lazard(L: bytes, cursor_cap: int = 256):
         # Pop prefix runs for S_L and build exit streams
         exit_streams = {}  # x -> list of (new_sid, length)
         insert_before = defaultdict(list)  # y -> list of new_sids (in lex order!)
-        insert_after = defaultdict(list)  # y -> list of new_sids (in lex order!)
+        insert_after = defaultdict(list)   # y -> list of new_sids (in lex order!)
 
         # Consume left prefix of `runs`
         left_ptr = 0
@@ -476,7 +476,7 @@ def onecut_bwt_decode(L: bytes, p: int, measure: bool = False):
             j += 1
         po = (p - i) if (i <= p < j) else -1
         runs.append([c, j - i, po])
-        sym_freq[c] += j - i
+        sym_freq[c] += (j - i)
         i = j
 
     r0 = len(runs)
@@ -619,23 +619,13 @@ def onecut_bwt_decode(L: bytes, p: int, measure: bool = False):
                     else:
                         # b in Sigma_R, a in Sigma_R: SURVIVES! And mask[b] keeps uncontracted `b`
                         mask[b].append([b, tk, -1, 0])
-                        if (
-                            surviving_runs
-                            and surviving_runs[-1][0] == a
-                            and sub_po == -1
-                            and surviving_runs[-1][2] == -1
-                        ):
+                        if surviving_runs and surviving_runs[-1][0] == a and sub_po == -1 and surviving_runs[-1][2] == -1:
                             surviving_runs[-1][1] += tk
                         else:
                             surviving_runs.append([a, tk, sub_po])
                 else:
                     # b in Sigma_L: SURVIVES untouched!
-                    if (
-                        surviving_runs
-                        and surviving_runs[-1][0] == a
-                        and sub_po == -1
-                        and surviving_runs[-1][2] == -1
-                    ):
+                    if surviving_runs and surviving_runs[-1][0] == a and sub_po == -1 and surviving_runs[-1][2] == -1:
                         surviving_runs[-1][1] += tk
                     else:
                         surviving_runs.append([a, tk, sub_po])
@@ -679,12 +669,7 @@ def onecut_bwt_decode(L: bytes, p: int, measure: bool = False):
                     elif mpo != -1 and cur[1] <= mpo < cur[1] + tk:
                         out_po = mpo - cur[1]
                         p_byte_shift += blen
-                    if (
-                        new_runs
-                        and new_runs[-1][0] == ns
-                        and out_po == -1
-                        and new_runs[-1][2] == -1
-                    ):
+                    if new_runs and new_runs[-1][0] == ns and out_po == -1 and new_runs[-1][2] == -1:
                         new_runs[-1][1] += tk
                     else:
                         new_runs.append([ns, tk, out_po])
@@ -739,7 +724,7 @@ def onecut_bwt_decode(L: bytes, p: int, measure: bool = False):
         elif s in first_pos:
             src = first_pos[s]
             slen = sym_len[s]
-            buf[pos : pos + slen] = buf[src : src + slen]
+            buf[pos:pos + slen] = buf[src:src + slen]
             pos += slen
             slp_cpy += 1
             slp_cpy_bytes += slen
@@ -760,21 +745,11 @@ def onecut_bwt_decode(L: bytes, p: int, measure: bool = False):
         # Streaming bytes (2 reads + 2 writes per round of r_t 8-byte runs, roughly 4 * 8 * sum_rt)
         bytes_streamed_MB = (32 * sum_rt) / 1e6
         stats = {
-            "n": n,
-            "r0": r0,
-            "rounds": rounds,
-            "sum_rt": sum_rt,
-            "sum_rt_over_r0": sum_rt / r0,
-            "max_rt_over_r0": max_rt / r0,
-            "max_sigma": max_sigma,
-            "max_sigma_R": max_sigma_R,
-            "tot_syms": total_syms_created,
-            "slp_height": sym_height[root_sym],
-            "q_indep_mask": q_indep_mask_reads,
-            "bytes_streamed_MB": bytes_streamed_MB,
-            "slp_exp": slp_exp,
-            "slp_cpy": slp_cpy,
-            "slp_cpy_pct": 100.0 * slp_cpy_bytes / n,
+            "n": n, "r0": r0, "rounds": rounds, "sum_rt": sum_rt, "sum_rt_over_r0": sum_rt / r0,
+            "max_rt_over_r0": max_rt / r0, "max_sigma": max_sigma, "max_sigma_R": max_sigma_R,
+            "tot_syms": total_syms_created, "slp_height": sym_height[root_sym],
+            "q_indep_mask": q_indep_mask_reads, "bytes_streamed_MB": bytes_streamed_MB,
+            "slp_exp": slp_exp, "slp_cpy": slp_cpy, "slp_cpy_pct": 100.0 * slp_cpy_bytes / n,
         }
     return T_out, stats
 
@@ -784,7 +759,7 @@ def verify_1cut_exhaustive():
     c_bin = 0
     for n in range(1, 9):
         for mask in range(1 << n):
-            T = bytes(((mask >> i) & 1) + ord("a") for i in range(n))
+            T = bytes(((mask >> i) & 1) + ord('a') for i in range(n))
             L, p = bwt_encode(T)
             for pt in range(n):
                 ref = bwt_decode_reference(L, pt)
@@ -793,11 +768,11 @@ def verify_1cut_exhaustive():
                 c_bin += 1
     c_ter = 0
     for n in range(1, 6):
-        for code in range(3**n):
+        for code in range(3 ** n):
             tmp = code
             arr = []
             for _ in range(n):
-                arr.append((tmp % 3) + ord("a"))
+                arr.append((tmp % 3) + ord('a'))
                 tmp //= 3
             T = bytes(arr)
             L, p = bwt_encode(T)
@@ -806,9 +781,7 @@ def verify_1cut_exhaustive():
                 got, _ = onecut_bwt_decode(L, pt)
                 assert got == ref, f"1Cut ter FAIL n={n} T={T} p={pt}: {ref} vs {got}"
                 c_ter += 1
-    print(
-        f"[verified] 1Cut-BWT passed ALL binary n<=8 ({c_bin}) + ternary n<=5 ({c_ter}) = {c_bin + c_ter} cases!\n"
-    )
+    print(f"[verified] 1Cut-BWT passed ALL binary n<=8 ({c_bin}) + ternary n<=5 ({c_ter}) = {c_bin + c_ter} cases!\n")
 
 
 def main():
@@ -827,7 +800,7 @@ def main():
         r0 = st["r0"]
         print(
             f"  {entry['file']:12s} | r={r0:6d} | rounds={st['rounds']:4d} (passes={st['passes']:4d}) | "
-            f"sum_r={st['sum_runs_read'] / 1e6:5.2f}M ({st['sum_runs_read'] / r0:5.1f}r) | "
+            f"sum_r={st['sum_runs_read']/1e6:5.2f}M ({st['sum_runs_read']/r0:5.1f}r) | "
             f"streamed={st['bytes_streamed_MB']:6.1f} MB | max_exit={st['max_exit_buf_runs']:5d} | max_sig={st['max_active_syms']:5d}"
         )
 
@@ -845,8 +818,8 @@ def main():
         print(
             f"  {entry['file']:12s} | EXACT! rounds={st['rounds']:3d} | sum_rt={st['sum_rt_over_r0']:4.2f}r | "
             f"max_r={st['max_rt_over_r0']:4.2f}r | peak_sig={st['max_sigma']:5d} (sigR={st['max_sigma_R']:5d}) | "
-            f"tot_syms={st['tot_syms'] / r0:4.2f}r h={st['slp_height']:2d} | "
-            f"Q_mask={st['q_indep_mask']:6d} ({st['q_indep_mask'] / r0:4.2f}r) | streamed={st['bytes_streamed_MB']:5.1f} MB | cpy={st['slp_cpy_pct']:.1f}%"
+            f"tot_syms={st['tot_syms']/r0:4.2f}r h={st['slp_height']:2d} | "
+            f"Q_mask={st['q_indep_mask']:6d} ({st['q_indep_mask']/r0:4.2f}r) | streamed={st['bytes_streamed_MB']:5.1f} MB | cpy={st['slp_cpy_pct']:.1f}%"
         )
 
 

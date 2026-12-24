@@ -41,7 +41,6 @@ smallest existing `remedy`), and owner-decision (visible, not takeable). A chang
 exposition alone cannot discharge a finding; a justified research change does not wait
 for publication.
 """
-
 import hashlib
 import json
 import re
@@ -52,17 +51,8 @@ SETTLING = {"aligned", "route-obstruction", "reframing", "dormancy"}
 FINDINGS = {"drift", "characterisation-needed", "unknown"}
 OWNER = {"owner-decision"}
 DISPOSITIONS = SETTLING | FINDINGS | OWNER
-MATERIAL_FIELDS = (
-    "status",
-    "title",
-    "question",
-    "why",
-    "stop_test",
-    "done_when",
-    "premises",
-    "mechanisms",
-    "needs_louis",
-)
+MATERIAL_FIELDS = ("status", "title", "question", "why", "stop_test", "done_when",
+                   "premises", "mechanisms", "needs_louis")
 PURPOSE_RECORD = "docs/journal/"
 MODEL = "frontier/MODEL.md"
 CATALOG = "frontier/atlas/catalog.json"
@@ -76,9 +66,8 @@ OPEN_STATUSES = ("idea", "open", "blocked", "review")
 
 
 def digest(value):
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
-    ).hexdigest()
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
 
 
 def normalise(value):
@@ -122,7 +111,6 @@ def _groups(cards):
             parent[p] = parent[parent[p]]
             p = parent[p]
         return p
-
     owner = {}
     for path, records in programmes.items():
         for r in records:
@@ -153,9 +141,8 @@ def build(cards, blobs, read, posts):
     candidates = {}
     for group in groups:
         programme_ids = sorted(cards[p]["id"] for p in group)
-        purpose_records = sorted(
-            {r for p in group for r in _paths(cards[p], "premises") if r.startswith(PURPOSE_RECORD)}
-        )
+        purpose_records = sorted({r for p in group for r in _paths(cards[p], "premises")
+                                  if r.startswith(PURPOSE_RECORD)})
         key = digest([KIND, purpose_records[0]])[:24]
         member_paths = set(group)
         for p in group:
@@ -165,14 +152,9 @@ def build(cards, blobs, read, posts):
         members = {p: cards[p] for p in member_paths if p in cards}
         member_ids = sorted(c.get("id") for c in members.values() if isinstance(c.get("id"), str))
 
-        purpose_sources = sorted(
-            {
-                r
-                for p in group
-                for r in _paths(cards[p], "premises")
-                if not CLAIM.fullmatch(r) and r != CATALOG and not r.startswith(VALUATIONS)
-            }
-        )
+        purpose_sources = sorted({r for p in group for r in _paths(cards[p], "premises")
+                                  if not CLAIM.fullmatch(r) and r != CATALOG
+                                  and not r.startswith(VALUATIONS)})
         referenced = sorted({r for c in members.values() for r in _paths(c, "premises", "links")})
         model_sources = [MODEL] if MODEL in referenced else []
         value_sources = set()
@@ -210,13 +192,9 @@ def build(cards, blobs, read, posts):
         observations = {}
         for p, (topic, r) in receipts.items():
             obs = r.get("research_intent")
-            if (
-                topic == key
-                or r.get("kind") == KIND
-                or not isinstance(obs, dict)
-                or not isinstance(obs.get("observation"), str)
-                or not obs["observation"].strip()
-            ):
+            if (topic == key or r.get("kind") == KIND or not isinstance(obs, dict)
+                    or not isinstance(obs.get("observation"), str)
+                    or not obs["observation"].strip()):
                 continue
             named = obs.get("programmes")
             if isinstance(named, list) and set(named) & set(member_ids):
@@ -224,13 +202,9 @@ def build(cards, blobs, read, posts):
 
         inputs = {
             "purpose": role(purpose_sources),
-            "targets": digest(
-                {
-                    c.get("id", p): normalise({f: c.get(f) for f in MATERIAL_FIELDS})
-                    for p, c in members.items()
-                }
-                | {p: "missing" for p in missing if CLAIM.fullmatch(p)}
-            ),
+            "targets": digest({c.get("id", p): normalise({f: c.get(f) for f in MATERIAL_FIELDS})
+                               for p, c in members.items()} | {p: "missing" for p in missing
+                                                                 if CLAIM.fullmatch(p)}),
             "model": role(model_sources),
             "value": role(value_sources),
             "exposition": digest(exposition),
@@ -238,65 +212,34 @@ def build(cards, blobs, read, posts):
         }
         notes = []
         if not exposition:
-            notes.append(
-                "exposition gap: no published post cites the purpose record or a "
-                "programme card (ordinary editorial coverage decides; not a second queue)"
-            )
+            notes.append("exposition gap: no published post cites the purpose record or a "
+                         "programme card (ordinary editorial coverage decides; not a second queue)")
         for c in members.values():
             if MODEL in _paths(c, "premises") and c.get("status") in OPEN_STATUSES:
-                notes.append(
-                    f"model renewal outstanding: {c.get('id')} is {c.get('status')} "
-                    "(current matched price or model may be stale; not a disproof)"
-                )
+                notes.append(f"model renewal outstanding: {c.get('id')} is {c.get('status')} "
+                             "(current matched price or model may be stale; not a disproof)")
         if observations:
-            notes.append(
-                f"{len(observations)} editorial intent observation(s): "
-                + ", ".join(sorted(observations))
-            )
-        route = sorted(
-            {
-                r
-                for r in referenced
-                if r.startswith(
-                    ("frontier/atlas/products/", "frontier/atlas/constructors/", "frontier/deltas/")
-                )
-            }
-        )
-        sources = sorted(
-            {
-                p
-                for p in purpose_sources
-                + model_sources
-                + value_sources
-                + list(members)
-                + list(observations)
-                if p in blobs
-            }
-        )
+            notes.append(f"{len(observations)} editorial intent observation(s): "
+                         + ", ".join(sorted(observations)))
+        route = sorted({r for r in referenced if r.startswith(("frontier/atlas/products/",
+                                                               "frontier/atlas/constructors/",
+                                                               "frontier/deltas/"))})
+        sources = sorted({p for p in purpose_sources + model_sources + value_sources
+                          + list(members) + list(observations) if p in blobs})
         fingerprint = digest(inputs)
         candidates[key] = {
-            "key": key,
-            "kind": KIND,
+            "key": key, "kind": KIND,
             "finding": "Research-intent assessment: " + ", ".join(programme_ids),
-            "scope": (
-                "Compare the programme's purpose and previous account with its current "
-                "targets, value/model evidence and exposition; record a bounded disposition "
-                "with its evidence. Route STOPs are scoped; missing price is not disproof; "
-                "an article edit cannot discharge research drift."
-            ),
-            "users": programme_ids,
-            "members": member_ids,
-            "sources": sources,
-            "purpose_sources": purpose_sources,
-            "purpose_records": purpose_records,
-            "exposition": exposition,
-            "route_evidence": route,
-            "missing": missing,
+            "scope": ("Compare the programme's purpose and previous account with its current "
+                      "targets, value/model evidence and exposition; record a bounded disposition "
+                      "with its evidence. Route STOPs are scoped; missing price is not disproof; "
+                      "an article edit cannot discharge research drift."),
+            "users": programme_ids, "members": member_ids, "sources": sources,
+            "purpose_sources": purpose_sources, "purpose_records": purpose_records,
+            "exposition": exposition, "route_evidence": route, "missing": missing,
             "evidence_paths": sorted({p for p in referenced + sources if p in blobs}),
-            "notes": notes,
-            "inputs": inputs,
-            "evidence_fingerprint": fingerprint,
-            "legacy_fingerprint": fingerprint,
+            "notes": notes, "inputs": inputs,
+            "evidence_fingerprint": fingerprint, "legacy_fingerprint": fingerprint,
         }
     return candidates, {"unrecorded": unrecorded, "programmes": len(candidates)}
 
@@ -308,8 +251,7 @@ def _well_formed(candidate, receipt):
     if receipt.get("kind") != KIND or receipt.get("topic") != candidate["key"]:
         return "malformed research-intent receipt (kind/topic)"
     if not isinstance(receipt.get("evidence_fingerprint"), str) or not FINGERPRINT.fullmatch(
-        receipt["evidence_fingerprint"]
-    ):
+            receipt["evidence_fingerprint"]):
         return "malformed research-intent receipt (fingerprint)"
     if not isinstance(receipt.get("inputs"), dict):
         return "malformed research-intent receipt (inputs)"
@@ -324,11 +266,8 @@ def _well_formed(candidate, receipt):
             return f"{disposition} must name its smallest existing remedy"
     if disposition == "reframing":
         cited = receipt.get("evidence")
-        if (
-            not isinstance(cited, list)
-            or not cited
-            or any(p not in candidate.get("evidence_paths", ()) for p in cited)
-        ):
+        if (not isinstance(cited, list) or not cited
+                or any(p not in candidate.get("evidence_paths", ()) for p in cited)):
             return "reframing must cite durable programme evidence"
     return None
 
@@ -345,10 +284,8 @@ def intent_state(candidate, receipt):
         changed = [r for r in ROLES if before.get(r) != candidate["inputs"].get(r)]
         if changed == ["exposition"] and disposition in FINDINGS | OWNER:
             state = "owner" if disposition in OWNER else "finding"
-            return state, (
-                f"{disposition} stands: an article-only change cannot discharge it. "
-                f"Remedy: {receipt['remedy']}"
-            )
+            return state, (f"{disposition} stands: an article-only change cannot discharge it. "
+                           f"Remedy: {receipt['remedy']}")
         return "check", "material input changed: " + ", ".join(changed or ["identity"])
     if missing:
         words = "unknown inputs (not absence): " + ", ".join(missing)

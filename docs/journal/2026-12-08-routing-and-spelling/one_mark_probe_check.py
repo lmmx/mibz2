@@ -56,8 +56,10 @@ def dense(k):
     n = alphabet * m
     vertices = euler(range(m), 0, m // alphabet, alphabet)
     assert len(set(vertices)) == m
-    hamilton = [alphabet * vertices[(i + 1) % m] + v % alphabet for i, v in enumerate(vertices)]
-    residual = euler(sorted(set(range(n)) - set(hamilton)), hamilton[0] % m, m, alphabet)
+    hamilton = [alphabet * vertices[(i + 1) % m] + v % alphabet
+                for i, v in enumerate(vertices)]
+    residual = euler(sorted(set(range(n)) - set(hamilton)),
+                     hamilton[0] % m, m, alphabet)
     tour = hamilton + residual
     assert len(set(tour)) == n
     column = [0] * n
@@ -75,7 +77,8 @@ def dense(k):
         if a % alphabet not in (1, 2, 3):
             continue
         start = a - a % alphabet
-        b, c = sorted(({start + 1, start + 2, start + 3} - {a}), key=residual_rank.__getitem__)
+        b, c = sorted(({start + 1, start + 2, start + 3} - {a}),
+                      key=residual_rank.__getitem__)
         variant = column[:]
         variant[a], variant[b], variant[c] = column[b], column[c], column[a]
         changed = record_support(base, records(variant))
@@ -86,13 +89,10 @@ def dense(k):
 
         # A largest-symbol run before the last row stretches one orbit edge.
         padding = 14 * (len(base) + 1) - n
-
         def padded(word):
             return word[:-1] + [alphabet] * padding + word[-1:]
-
         def new_row(x):
             return x if x < n - 1 else x + padding
-
         padded_records = records(padded(variant))
         assert record_support(records(padded(column)), padded_records) == changed
         assert len(padded(variant)) == 14 * len(padded_records)
@@ -100,7 +100,7 @@ def dense(k):
             assert lf_ranks(padded(word), new_row(anchor))[new_row(query)] % padding == rank
         cases += 1
     assert cases == 3 * m // 5
-    print(f"dense k={k}: {n} rows, {len(base)} runs, {cases} disjoint triples")
+    print(f'dense k={k}: {n} rows, {len(base)} runs, {cases} disjoint triples')
 
 
 def binary_case(k, change, sentinel):
@@ -115,9 +115,9 @@ def binary_case(k, change, sentinel):
         lengths[change + 1] -= 1
     before = list(range(2, k - 1, 4))
     indices = [1] + before + [k] + [i for i in range(2, k) if i not in before]
-    text = "".join("0" * lengths[i] + "1" for i in indices)
+    text = ''.join('0' * lengths[i] + '1' for i in indices)
     if sentinel:
-        text += "$"
+        text += '$'
         order = sorted(range(len(text)), key=lambda i: text[i:])
     else:
         order = sorted(range(len(text)), key=lambda i: text[i:] + text[:i])
@@ -133,7 +133,7 @@ def binary_checks(k, sentinel):
         assert answer2 == answer + 1 and primary == primary2
         assert len(diff) == 3 and used.isdisjoint(diff)
         used.update(diff)
-    print(f"binary k={k} sentinel={sentinel}: {len(used) // 3} disjoint triples")
+    print(f'binary k={k} sentinel={sentinel}: {len(used) // 3} disjoint triples')
 
 
 def fibonacci_splice(k, a, b):
@@ -149,7 +149,7 @@ def fibonacci_splice(k, a, b):
     assert (j, x) == (0, 0)
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     for order in (1, 2, 3):
         dense(order)
     for pair_count in (1, 2, 3, 4):
@@ -158,4 +158,4 @@ if __name__ == "__main__":
     for modules in (1, 4, 7):
         for widths in ((8, 13), (55, 89), (377, 610)):
             fibonacci_splice(modules, *widths)
-    print("All checks passed, including 9 Fibonacci splices.")
+    print('All checks passed, including 9 Fibonacci splices.')

@@ -14,9 +14,7 @@ import tempfile
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-spec = importlib.util.spec_from_file_location(
-    "research_flow", ROOT / "frontier/tools/research_flow.py"
-)
+spec = importlib.util.spec_from_file_location("research_flow", ROOT / "frontier/tools/research_flow.py")
 rf = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(rf)
 
@@ -25,13 +23,8 @@ DEC = json.loads((ROOT / "frontier/flow/december.json").read_text())
 
 
 def snap(runs=(), admissions=(), availability=(), cutoff="2026-12-01T12:00:00Z"):
-    return {
-        "schema": rf.SCHEMA,
-        "cutoff": cutoff,
-        "runs": list(runs),
-        "admissions": list(admissions),
-        "availability": list(availability),
-    }
+    return {"schema": rf.SCHEMA, "cutoff": cutoff, "runs": list(runs),
+            "admissions": list(admissions), "availability": list(availability)}
 
 
 def run(recipe, start, end=None, pin="aaaa"):
@@ -61,14 +54,8 @@ class Determinism(unittest.TestCase):
             self.assertEqual(rf.canonical(rf.replay(shuffled)), base)
 
     def test_cli_replay_is_reproducible(self):
-        cmd = [
-            sys.executable,
-            str(ROOT / "frontier/tools/research_flow.py"),
-            "replay",
-            str(ROOT / "frontier/flow/november.json"),
-            "--since",
-            "2026-11-28T00:00:00Z",
-        ]
+        cmd = [sys.executable, str(ROOT / "frontier/tools/research_flow.py"), "replay",
+               str(ROOT / "frontier/flow/november.json"), "--since", "2026-11-28T00:00:00Z"]
         outs = {subprocess.run(cmd, capture_output=True, check=True).stdout for _ in range(2)}
         self.assertEqual(len(outs), 1)
 
@@ -102,9 +89,7 @@ class NoFutureLeakage(unittest.TestCase):
                     self.assertEqual(rf.forecast(snapn, t_s, h), rf.forecast(mutated, t_s, h), t)
 
     def test_running_job_outcome_is_invisible(self):
-        s = rf.normalise(
-            snap(HISTORY + [run("r", "2026-12-01T09:50:00Z", "2026-12-01T11:00:00Z", "p4")])
-        )
+        s = rf.normalise(snap(HISTORY + [run("r", "2026-12-01T09:50:00Z", "2026-12-01T11:00:00Z", "p4")]))
         pre = rf.prefix(s, rf.ts(T))
         live = [r for r in pre["runs"] if r["pin"] == "p4"][0]
         self.assertIsNone(live["end_s"])
@@ -142,12 +127,7 @@ class SupplyAccounting(unittest.TestCase):
         self.assertEqual((f["gap"], f["reactive"]), (90.0, True))
 
     def test_withdrawn_admission_gets_no_credit(self):
-        a = {
-            "recipe": "r",
-            "pin": "p9",
-            "at": "2026-12-01T09:00:00Z",
-            "until": "2026-12-01T09:30:00Z",
-        }
+        a = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:00:00Z", "until": "2026-12-01T09:30:00Z"}
         self.assertEqual(self.fc([a])["gap"], 90.0)
 
     def test_candidates_are_marginal_not_supply(self):
@@ -178,19 +158,15 @@ class UnknownIsNotZero(unittest.TestCase):
 
     def test_availability_states(self):
         for state in ("offline", "unknown"):
-            s = rf.normalise(
-                snap(HISTORY, availability=[{"from": "2026-12-01T09:00:00Z", "state": state}])
-            )
+            s = rf.normalise(snap(HISTORY, availability=[{"from": "2026-12-01T09:00:00Z", "state": state}]))
             f = rf.forecast(s, rf.ts(T), 60)
             self.assertEqual((f["state"], f["gap"]), (state, None))
         s = rf.normalise(snap(HISTORY))
         self.assertEqual(rf.forecast(s, rf.ts(T), 60)["availability"], "assumed")
 
     def test_superseded_unended_run(self):
-        runs = HISTORY + [
-            run("r", "2026-12-01T09:00:00Z", None, "p4"),
-            run("r", "2026-12-01T09:20:00Z", "2026-12-01T09:45:00Z", "p5"),
-        ]
+        runs = HISTORY + [run("r", "2026-12-01T09:00:00Z", None, "p4"),
+                          run("r", "2026-12-01T09:20:00Z", "2026-12-01T09:45:00Z", "p5")]
         s = rf.normalise(snap(runs, cutoff="2026-12-01T12:00:00Z"))
         f = rf.forecast(s, rf.ts(T), 60)
         self.assertEqual((f["state"], f["gap"]), ("ok", 60.0))
@@ -206,12 +182,8 @@ class Refusals(unittest.TestCase):
             snap([run("r", "2026-12-01T10:00:00Z", "2026-12-01T09:00:00Z")]),
             snap([run("r", "2026-12-01 10:00", None)]),
             snap([run("r", "2026-12-02T10:00:00Z", None)]),
-            snap(
-                [
-                    run("r", "2026-12-01T09:00:00Z", "2026-12-01T09:10:00Z"),
-                    run("r", "2026-12-01T09:00:00Z", "2026-12-01T09:20:00Z"),
-                ]
-            ),
+            snap([run("r", "2026-12-01T09:00:00Z", "2026-12-01T09:10:00Z"),
+                  run("r", "2026-12-01T09:00:00Z", "2026-12-01T09:20:00Z")]),
             snap(availability=[{"from": "2026-12-01T09:00:00Z", "state": "idle"}]),
         ]
         for b in bad:
@@ -221,11 +193,8 @@ class Refusals(unittest.TestCase):
     def test_cli_refuses_with_exit_2(self):
         with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as f:
             json.dump({"schema": "nope"}, f)
-        p = subprocess.run(
-            [sys.executable, str(ROOT / "frontier/tools/research_flow.py"), "replay", f.name],
-            capture_output=True,
-            text=True,
-        )
+        p = subprocess.run([sys.executable, str(ROOT / "frontier/tools/research_flow.py"),
+                            "replay", f.name], capture_output=True, text=True)
         self.assertEqual(p.returncode, 2)
         self.assertIn("refused", p.stderr)
 
@@ -245,16 +214,8 @@ class Reproduction(unittest.TestCase):
 
     def test_no_side_effects(self):
         src = (ROOT / "frontier/tools/research_flow.py").read_text()
-        for forbidden in (
-            "git push",
-            '"push"',
-            "git tag",
-            '"tag"',
-            "update-ref",
-            "claim(",
-            'workstation-queue.txt", "w',
-            "write_text",
-        ):
+        for forbidden in ("git push", '"push"', "git tag", '"tag"', "update-ref", "claim(",
+                          "workstation-queue.txt\", \"w", "write_text"):
             self.assertNotIn(forbidden, src)
 
 
@@ -262,14 +223,10 @@ class LiveParity(unittest.TestCase):
     """The shadow credits exactly the frontier's runnable projection, and nothing when unknown."""
 
     def base(self):
-        return snap(
-            HISTORY,
-            [
-                {"recipe": "r", "pin": None, "at": "2026-12-01T09:00:00Z"},
-                {"recipe": "stale", "pin": None, "at": "2026-12-01T09:00:00Z"},
-            ],
-            cutoff=T,
-        )
+        return snap(HISTORY, [
+            {"recipe": "r", "pin": None, "at": "2026-12-01T09:00:00Z"},
+            {"recipe": "stale", "pin": None, "at": "2026-12-01T09:00:00Z"},
+        ], cutoff=T)
 
     def test_runnable_only(self):
         live = rf.with_live_supply(self.base(), {"state": "ready", "runnable": [("r", "p9" * 20)]})
@@ -290,6 +247,7 @@ class LiveParity(unittest.TestCase):
     def test_shadow_lines_never_raise(self):
         lines = rf.shadow_lines("/nonexistent", queue_state={"state": "starved", "runnable": []})
         self.assertTrue(lines[0].startswith("- unknown:"))
+
 
 
 class Prospective(unittest.TestCase):
@@ -319,9 +277,7 @@ class Prospective(unittest.TestCase):
         rec = rf.prospective(self.raw([], T), self.STATE)
         early = rf.iso(rf.ts(T) + (90 + rf.READBACK_GRACE) * 60 - 60)
         back = rf.readback(rec, self.raw([], early))
-        self.assertEqual(
-            {w["H"]: w["readback"] for w in back["windows"]}, {60: "observed", 90: "pending"}
-        )
+        self.assertEqual({w["H"]: w["readback"] for w in back["windows"]}, {60: "observed", 90: "pending"})
 
     def test_actual_gap_and_censoring(self):
         rec = rf.prospective(self.raw([], T), self.STATE)
@@ -336,13 +292,8 @@ class Prospective(unittest.TestCase):
     def test_readback_cannot_change_the_record(self):
         rec = rf.prospective(self.raw([], T), self.STATE)
         frozen = rf.canonical(rec)
-        rf.readback(
-            rec,
-            self.raw(
-                [run("r", "2026-12-01T10:05:00Z", "2026-12-01T10:35:00Z", "p7")],
-                "2026-12-01T14:00:00Z",
-            ),
-        )
+        rf.readback(rec, self.raw([run("r", "2026-12-01T10:05:00Z", "2026-12-01T10:35:00Z", "p7")],
+                                  "2026-12-01T14:00:00Z"))
         self.assertEqual(rf.canonical(rec), frozen)
 
     def test_score_keeps_disjoint_windows_and_counts_all(self):
@@ -350,9 +301,7 @@ class Prospective(unittest.TestCase):
         backs = []
         for minute in (0, 30, 95, 200):  # 10:30 is within 90 min of 10:00 and is skipped
             at = rf.iso(rf.ts(T) + minute * 60)
-            backs.append(
-                rf.readback(rf.prospective(self.raw([], at), self.STATE), self.raw([], later))
-            )
+            backs.append(rf.readback(rf.prospective(self.raw([], at), self.STATE), self.raw([], later)))
         res = {s["H"]: s for s in rf.score(backs)["summary"]}
         self.assertEqual((res[90]["records"], res[90]["spaced"], res[90]["scored"]), (4, 3, 3))
         self.assertEqual(res[90]["verdict"], "INSUFFICIENT")  # fewer than 10 scored
@@ -393,81 +342,41 @@ class AdversarialStressTests(unittest.TestCase):
     def test_01_stale_and_repinned_jobs(self):
         # (a) Withdrawn re-pin must not resurrect stale older pin.
         old = {"recipe": "r", "pin": "p8", "at": "2026-12-01T09:00:00Z"}
-        withdrawn_new = {
-            "recipe": "r",
-            "pin": "p9",
-            "at": "2026-12-01T09:30:00Z",
-            "until": "2026-12-01T09:45:00Z",
-        }
+        withdrawn_new = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:30:00Z", "until": "2026-12-01T09:45:00Z"}
         f = rf.forecast(rf.normalise(snap(HISTORY, [old, withdrawn_new])), rf.ts(T), 90)
         self.assertEqual((f["state"], f["gap"], f["supply"]), ("ok", 90.0, []))
 
         # (b) Live running pin still present in frontier runnable projection is counted once.
         running_now = run("r", "2026-12-01T09:50:00Z", None, "p9" * 20)
-        base = snap(
-            HISTORY + [running_now],
-            [{"recipe": "r", "pin": None, "at": "2026-12-01T09:45:00Z"}],
-            cutoff=T,
-        )
+        base = snap(HISTORY + [running_now], [{"recipe": "r", "pin": None, "at": "2026-12-01T09:45:00Z"}], cutoff=T)
         live = rf.with_live_supply(base, {"state": "replenished", "runnable": [("r", "p9" * 20)]})
         f_live = rf.forecast(rf.normalise(live), rf.ts(T), 90)
         self.assertEqual((f_live["state"], f_live["gap"], f_live["reactive"]), ("ok", 70.0, True))
         self.assertEqual([(i["kind"], i["service"]) for i in f_live["supply"]], [("running", 20.0)])
 
         # (c) Re-pinned ready tag while older pin runs counts both once (running + pending).
-        live_repin = rf.with_live_supply(
-            base, {"state": "replenished", "runnable": [("r", "ab" * 20)]}
-        )
+        live_repin = rf.with_live_supply(base, {"state": "replenished", "runnable": [("r", "ab" * 20)]})
         f_repin = rf.forecast(rf.normalise(live_repin), rf.ts(T), 90)
-        self.assertEqual(
-            (f_repin["state"], f_repin["gap"], f_repin["reactive"]), ("ok", 40.0, False)
-        )
-        self.assertEqual(
-            [(i["kind"], i["service"]) for i in f_repin["supply"]],
-            [("running", 20.0), ("pending", 30.0)],
-        )
+        self.assertEqual((f_repin["state"], f_repin["gap"], f_repin["reactive"]), ("ok", 40.0, False))
+        self.assertEqual([(i["kind"], i["service"]) for i in f_repin["supply"]], [("running", 20.0), ("pending", 30.0)])
 
     def test_02_missing_and_corrupt_timestamps(self):
         base_receipts = {}
         for i, h in enumerate(("06", "07", "08")):
             d = f"receipts/r/20261201T{h}0000Z-aaaa0000000{i}"
-            base_receipts[f"{d}/started.json"] = {
-                "recipe": "r",
-                "pin": f"aaaa0000000{i}",
-                "started_at": f"2026-12-01T{h}:00:00Z",
-            }
+            base_receipts[f"{d}/started.json"] = {"recipe": "r", "pin": f"aaaa0000000{i}", "started_at": f"2026-12-01T{h}:00:00Z"}
             base_receipts[f"{d}/ended.json"] = {"ended_at": f"2026-12-01T{h}:30:00Z", "exit": 0}
 
         cases = [
-            (
-                "corrupt_started",
-                {"receipts/r/20261201T093000Z-bbbb00000001/started.json": "{bad json"},
-            ),
-            (
-                "inverted_end",
-                {
-                    "receipts/r/20261201T094000Z-cccc00000001/started.json": {
-                        "recipe": "r",
-                        "pin": "cccc00000001",
-                        "started_at": "2026-12-01T09:40:00Z",
-                    },
-                    "receipts/r/20261201T094000Z-cccc00000001/ended.json": {
-                        "ended_at": "2026-12-01T09:35:00Z",
-                        "exit": 0,
-                    },
-                },
-            ),
-            (
-                "corrupt_ended",
-                {
-                    "receipts/r/20261201T095000Z-dddd00000001/started.json": {
-                        "recipe": "r",
-                        "pin": "dddd00000001",
-                        "started_at": "2026-12-01T09:50:00Z",
-                    },
-                    "receipts/r/20261201T095000Z-dddd00000001/ended.json": "{bad end",
-                },
-            ),
+            ("corrupt_started", {"receipts/r/20261201T093000Z-bbbb00000001/started.json": "{bad json"}),
+            ("inverted_end", {
+                "receipts/r/20261201T094000Z-cccc00000001/started.json": {"recipe": "r", "pin": "cccc00000001", "started_at": "2026-12-01T09:40:00Z"},
+                "receipts/r/20261201T094000Z-cccc00000001/ended.json": {"ended_at": "2026-12-01T09:35:00Z", "exit": 0},
+            }),
+            ("corrupt_ended", {
+                "receipts/r/20261201T095000Z-dddd00000001/started.json": {"recipe": "r", "pin": "dddd00000001", "started_at": "2026-12-01T09:50:00Z"},
+                "receipts/r/20261201T095000Z-dddd00000001/ended.json": "{bad end",
+            }),
         ]
         for label, extra in cases:
             with self.subTest(case=label), tempfile.TemporaryDirectory() as td:
@@ -497,28 +406,17 @@ class AdversarialStressTests(unittest.TestCase):
         # Exact overrun boundary: elapsed == est is ok (0m left); elapsed == est + 1s is unknown.
         exact = run("r", "2026-12-01T09:30:00Z", None, "p5")
         over = run("r", "2026-12-01T09:29:59Z", None, "p6")
-        self.assertEqual(
-            rf.forecast(rf.normalise(snap(HISTORY + [exact])), rf.ts(T), 60)["state"], "ok"
-        )
-        self.assertEqual(
-            rf.forecast(rf.normalise(snap(HISTORY + [over])), rf.ts(T), 60)["state"], "unknown"
-        )
+        self.assertEqual(rf.forecast(rf.normalise(snap(HISTORY + [exact])), rf.ts(T), 60)["state"], "ok")
+        self.assertEqual(rf.forecast(rf.normalise(snap(HISTORY + [over])), rf.ts(T), 60)["state"], "unknown")
 
         # Scoped sensitivity: 0s failed runs yield est=0s, so a real run immediately overruns at +1s.
         crashes = [
-            {
-                "recipe": "ff",
-                "pin": f"c{i}",
-                "start": f"2026-12-01T0{6 + i}:00:00Z",
-                "end": f"2026-12-01T0{6 + i}:00:00Z",
-                "outcome": "failed",
-            }
+            {"recipe": "ff", "pin": f"c{i}", "start": f"2026-12-01T0{6+i}:00:00Z",
+             "end": f"2026-12-01T0{6+i}:00:00Z", "outcome": "failed"}
             for i in range(3)
         ]
         live = run("ff", "2026-12-01T09:59:59Z", None, "c4")
-        self.assertEqual(
-            rf.forecast(rf.normalise(snap(crashes + [live])), rf.ts(T), 60)["state"], "unknown"
-        )
+        self.assertEqual(rf.forecast(rf.normalise(snap(crashes + [live])), rf.ts(T), 60)["state"], "unknown")
 
     def test_04_sparse_demand(self):
         t0 = rf.ts("2026-12-01T00:00:00Z")
@@ -535,9 +433,7 @@ class AdversarialStressTests(unittest.TestCase):
 
     def test_05_bursts(self):
         # Burst of 10 queued recipes caps uncovered at 0.0 and sums coverage.
-        adms = [
-            {"recipe": f"q{i}", "pin": f"p{i}", "at": "2026-12-01T09:00:00Z"} for i in range(10)
-        ]
+        adms = [{"recipe": f"q{i}", "pin": f"p{i}", "at": "2026-12-01T09:00:00Z"} for i in range(10)]
         f = rf.forecast(rf.normalise(snap(HISTORY, adms)), rf.ts(T), 90)
         self.assertEqual((f["state"], f["gap"], f["coverage"]), ("ok", 0.0, 300.0))
 
@@ -546,28 +442,17 @@ class AdversarialStressTests(unittest.TestCase):
             run("a", "2026-12-01T09:00:00Z", "2026-12-01T09:30:00Z", "p4"),
             run("b", "2026-12-01T09:00:00Z", "2026-12-01T09:30:00Z", "p5"),
         ]
-        rep = rf.replay(
-            snap(sim, cutoff="2026-12-01T12:00:00Z"), since="2026-12-01T09:00:00Z", horizons=(60,)
-        )
+        rep = rf.replay(snap(sim, cutoff="2026-12-01T12:00:00Z"), since="2026-12-01T09:00:00Z", horizons=(60,))
         self.assertEqual(len(rep["points"]), 2)
         self.assertTrue(all(p["actual"] == 30.0 for p in rep["points"]))
 
     def test_06_saturated_hardware(self):
         t0 = rf.ts("2026-12-01T00:00:00Z")
-        runs = [
-            run("r", rf.iso(t0 + i * 1800), rf.iso(t0 + (i + 1) * 1800), f"p{i:02d}")
-            for i in range(20)
-        ]
+        runs = [run("r", rf.iso(t0 + i * 1800), rf.iso(t0 + (i + 1) * 1800), f"p{i:02d}") for i in range(20)]
         adms = [{"recipe": f"q{i}", "pin": f"qp{i}", "at": rf.iso(t0)} for i in range(4)]
-        rep = rf.replay(
-            snap(runs, adms, cutoff=rf.iso(t0 + 20 * 1800)),
-            since=rf.iso(t0 + 3 * 1800),
-            horizons=(60,),
-        )
+        rep = rf.replay(snap(runs, adms, cutoff=rf.iso(t0 + 20 * 1800)), since=rf.iso(t0 + 3 * 1800), horizons=(60,))
         s = rep["summary"][0]
-        self.assertEqual(
-            (s["actual_mean"], s["coverage_gap"]["mae"], s["one_run_gap"]["mae"]), (0.0, 0.0, 30.0)
-        )
+        self.assertEqual((s["actual_mean"], s["coverage_gap"]["mae"], s["one_run_gap"]["mae"]), (0.0, 0.0, 30.0))
         self.assertIsNone(s["coverage_gap"]["f1"])  # scoped: 0 positive gap events => F1 undefined
 
     def test_07_availability_outage(self):
@@ -577,19 +462,14 @@ class AdversarialStressTests(unittest.TestCase):
             {"from": "2026-12-01T09:00:00Z", "to": "2026-12-01T11:00:00Z", "state": "available"},
         ]
         f = rf.forecast(rf.normalise(snap(HISTORY, availability=av)), rf.ts(T), 60)
-        self.assertEqual(
-            (f["state"], f["availability"], f["gap"], f["reactive"]),
-            ("offline", "offline", None, None),
-        )
+        self.assertEqual((f["state"], f["availability"], f["gap"], f["reactive"]), ("offline", "offline", None, None))
         # Overlapping unknown + available fails closed to unknown.
         av2 = [
             {"from": "2026-12-01T08:00:00Z", "to": "2026-12-01T12:00:00Z", "state": "unknown"},
             {"from": "2026-12-01T09:00:00Z", "to": "2026-12-01T11:00:00Z", "state": "available"},
         ]
         f2 = rf.forecast(rf.normalise(snap(HISTORY, availability=av2)), rf.ts(T), 60)
-        self.assertEqual(
-            (f2["state"], f2["availability"], f2["reactive"]), ("unknown", "unknown", None)
-        )
+        self.assertEqual((f2["state"], f2["availability"], f2["reactive"]), ("unknown", "unknown", None))
 
     def test_08_ci_review_queueing_and_candidates(self):
         s = rf.normalise(snap(HISTORY))
@@ -603,52 +483,31 @@ class AdversarialStressTests(unittest.TestCase):
     def test_09_held_and_owner_blocked_work(self):
         # Duplicate (recipe, pin, at) with conflicting blocked status is order-independent and fails closed.
         a_unblk = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:00:00Z", "ref": "z"}
-        a_blk = {
-            "recipe": "r",
-            "pin": "p9",
-            "at": "2026-12-01T09:00:00Z",
-            "blocked": "owner",
-            "ref": "a",
-        }
+        a_blk = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:00:00Z", "blocked": "owner", "ref": "a"}
         s1 = rf.normalise(snap(HISTORY, [a_unblk, a_blk]))
         s2 = rf.normalise(snap(HISTORY, [a_blk, a_unblk]))
-        self.assertEqual(
-            rf.canonical(rf.snapshot_canonical(s1)), rf.canonical(rf.snapshot_canonical(s2))
-        )
+        self.assertEqual(rf.canonical(rf.snapshot_canonical(s1)), rf.canonical(rf.snapshot_canonical(s2)))
         self.assertEqual(rf.forecast(s1, rf.ts(T), 90)["gap"], 90.0)
 
         # Same-timestamp different-pin tie-break: blocked beats unblocked regardless of pin hex order.
         b_low = {"recipe": "r", "pin": "0000", "at": "2026-12-01T09:00:00Z", "blocked": "held"}
         u_high = {"recipe": "r", "pin": "ffff", "at": "2026-12-01T09:00:00Z"}
-        self.assertEqual(
-            rf.forecast(rf.normalise(snap(HISTORY, [b_low, u_high])), rf.ts(T), 90)["gap"], 90.0
-        )
+        self.assertEqual(rf.forecast(rf.normalise(snap(HISTORY, [b_low, u_high])), rf.ts(T), 90)["gap"], 90.0)
 
     def test_10_duplicate_roots(self):
         # Identical duplicate runnable entry deduplicates cleanly.
-        live_same = rf.with_live_supply(
-            snap(HISTORY, cutoff=T),
-            {"state": "replenished", "runnable": [("r", "aaaa"), ("r", "aaaa")]},
-        )
+        live_same = rf.with_live_supply(snap(HISTORY, cutoff=T),
+                                        {"state": "replenished", "runnable": [("r", "aaaa"), ("r", "aaaa")]})
         f = rf.forecast(rf.normalise(live_same), rf.ts(T), 90)
         self.assertEqual((f["gap"], len(f["supply"])), (60.0, 1))
         # Conflicting pins for the same recipe fail closed.
         with self.assertRaises(rf.SnapshotError):
-            rf.with_live_supply(
-                snap(HISTORY, cutoff=T),
-                {"state": "replenished", "runnable": [("r", "aaaa"), ("r", "bbbb")]},
-            )
+            rf.with_live_supply(snap(HISTORY, cutoff=T),
+                                {"state": "replenished", "runnable": [("r", "aaaa"), ("r", "bbbb")]})
 
     def test_11_conflicting_paths(self):
-        a = {
-            "recipe": "r",
-            "pin": "p9",
-            "at": "2026-12-01T09:00:00Z",
-            "blocked": "path overlap: src/lib.rs",
-        }
-        f = rf.forecast(
-            rf.normalise(snap(HISTORY, [a])), rf.ts(T), 90, candidates=[(0, 30), (0, 30)]
-        )
+        a = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:00:00Z", "blocked": "path overlap: src/lib.rs"}
+        f = rf.forecast(rf.normalise(snap(HISTORY, [a])), rf.ts(T), 90, candidates=[(0, 30), (0, 30)])
         self.assertEqual((f["gap"], f["supply"]), (90.0, []))
         self.assertEqual([m["avoided"] for m in f["marginal"]], [30.0, 30.0])
 
@@ -663,10 +522,8 @@ class AdversarialStressTests(unittest.TestCase):
         # Late evidence pushed after READBACK_GRACE changes actual only at the newer evidence pin.
         early_pin = snap(HISTORY, cutoff="2026-12-01T12:10:00Z")
         early_pin["source"] = {"evidence": "ev1", "since": "2026-12-01T00:00:00Z"}
-        late_pin = snap(
-            HISTORY + [run("r", "2026-12-01T10:15:00Z", "2026-12-01T10:45:00Z", "p9")],
-            cutoff="2026-12-01T13:00:00Z",
-        )
+        late_pin = snap(HISTORY + [run("r", "2026-12-01T10:15:00Z", "2026-12-01T10:45:00Z", "p9")],
+                        cutoff="2026-12-01T13:00:00Z")
         late_pin["source"] = {"evidence": "ev2", "since": "2026-12-01T00:00:00Z"}
         b1 = {w["H"]: w["actual"] for w in rf.readback(rec, early_pin)["windows"]}
         b2 = {w["H"]: w["actual"] for w in rf.readback(rec, late_pin)["windows"]}
@@ -686,68 +543,27 @@ class AdversarialStressTests(unittest.TestCase):
         self.assertNotIn("expect_s", s_bool["runs"][0])
         # Malformed observed readback row raises SnapshotError in score() and readback().
         with self.assertRaises(rf.SnapshotError):
-            rf.score(
-                [
-                    {
-                        "at": T,
-                        "windows": [
-                            {
-                                "H": 60,
-                                "state": "ok",
-                                "readback": "observed",
-                                "actual": 30.0,
-                                "coverage_gap": 30.0,
-                                "one_run_gap": None,
-                                "reactive": True,
-                            }
-                        ],
-                    }
-                ]
-            )
-        bad_rec = {
-            "schema": rf.PROSPECTIVE,
-            "at": T,
-            "forecasts": [
-                {
-                    "H": 60,
-                    "state": "ok",
-                    "coverage_gap": 30.0,
-                    "one_run_gap": None,
-                    "reactive": True,
-                }
-            ],
-        }
+            rf.score([{"at": T, "windows": [{"H": 60, "state": "ok", "readback": "observed",
+                                             "actual": 30.0, "coverage_gap": 30.0,
+                                             "one_run_gap": None, "reactive": True}]}])
+        bad_rec = {"schema": rf.PROSPECTIVE, "at": T,
+                   "forecasts": [{"H": 60, "state": "ok", "coverage_gap": 30.0, "one_run_gap": None, "reactive": True}]}
         with self.assertRaises(rf.SnapshotError):
             rf.readback(bad_rec, snap(HISTORY, cutoff="2026-12-01T14:00:00Z"))
         # A completed STOP run still consumes its admission.
         a = {"recipe": "r", "pin": "p9", "at": "2026-12-01T09:00:00Z"}
-        stop_run = {
-            "recipe": "r",
-            "pin": "p9",
-            "start": "2026-12-01T09:10:00Z",
-            "end": "2026-12-01T09:35:00Z",
-            "outcome": "STOP",
-        }
-        self.assertEqual(
-            rf.forecast(rf.normalise(snap(HISTORY + [stop_run], [a])), rf.ts(T), 90)["gap"], 90.0
-        )
+        stop_run = {"recipe": "r", "pin": "p9", "start": "2026-12-01T09:10:00Z",
+                    "end": "2026-12-01T09:35:00Z", "outcome": "STOP"}
+        self.assertEqual(rf.forecast(rf.normalise(snap(HISTORY + [stop_run], [a])), rf.ts(T), 90)["gap"], 90.0)
 
     def test_14_pulse_barrier(self):
         # Current generation running (30m remaining); next generation blocked behind pulse drain barrier
         # and needs L=45m prep for B=30m service -> exposes unavoidable 15m gap [30, 45).
         running = run("r", "2026-12-01T10:00:00Z", None, "g1")
-        blocked_next = {
-            "recipe": "next_gen",
-            "pin": "g2",
-            "at": "2026-12-01T09:50:00Z",
-            "blocked": "pulse drain barrier",
-        }
-        f = rf.forecast(
-            rf.normalise(snap(HISTORY + [running], [blocked_next])),
-            rf.ts(T),
-            90,
-            candidates=[(45, 30)],
-        )
+        blocked_next = {"recipe": "next_gen", "pin": "g2", "at": "2026-12-01T09:50:00Z",
+                        "blocked": "pulse drain barrier"}
+        f = rf.forecast(rf.normalise(snap(HISTORY + [running], [blocked_next])), rf.ts(T), 90,
+                        candidates=[(45, 30)])
         self.assertEqual((f["gap"], f["coverage"]), (60.0, 30.0))
         self.assertEqual(f["marginal"][0]["avoided"], 30.0)
 

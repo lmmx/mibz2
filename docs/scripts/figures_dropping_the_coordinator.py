@@ -183,15 +183,7 @@ def topology():
     arrow(o, 78, 212, 72, 243, "var(--bf-vz-axis)")
     arrow(o, 126, 212, 174, 243, "var(--bf-vz-axis)")
     arrow(o, 264, 212, 286, 243, "var(--bf-vz-axis)")
-    text(
-        o,
-        180,
-        308,
-        "Lossy summaries · stale context · single routing bottleneck",
-        10,
-        "bf-tm",
-        "middle",
-    )
+    text(o, 180, 308, "Lossy summaries · stale context · single routing bottleneck", 10, "bf-tm", "middle")
 
     # Right panel: Shared frontier
     rect(o, 372, 12, 336, 306, "var(--bf-surface)", rx=8, stroke="var(--bf-frame)", sw=1.2)
@@ -214,46 +206,10 @@ def topology():
     text(o, 540, 88, "Shared repository state (frontier/)", 11.5, "bf-t-strong", "middle")
 
     files = [
-        (
-            398,
-            98,
-            136,
-            38,
-            "surface.tsv",
-            "measured headroom",
-            "var(--bf-green-tint)",
-            "var(--bf-green)",
-        ),
-        (
-            546,
-            98,
-            136,
-            38,
-            "hold/<id> (CAS)",
-            "atomic git lease",
-            "var(--bf-surface)",
-            "var(--bf-blue)",
-        ),
-        (
-            398,
-            146,
-            136,
-            38,
-            "claims/ & flags/",
-            "disjoint paths & vetoes",
-            "var(--bf-surface)",
-            "var(--bf-blue)",
-        ),
-        (
-            546,
-            146,
-            136,
-            38,
-            "deltas/ & dead-ends",
-            "<=40-line memory",
-            "var(--bf-surface)",
-            "var(--bf-steel)",
-        ),
+        (398, 98, 136, 38, "surface.tsv", "measured headroom", "var(--bf-green-tint)", "var(--bf-green)"),
+        (546, 98, 136, 38, "hold/<id> (CAS)", "atomic git lease", "var(--bf-surface)", "var(--bf-blue)"),
+        (398, 146, 136, 38, "claims/ & flags/", "disjoint paths & vetoes", "var(--bf-surface)", "var(--bf-blue)"),
+        (546, 146, 136, 38, "deltas/ & dead-ends", "<=40-line memory", "var(--bf-surface)", "var(--bf-steel)"),
     ]
     for fx, fy, fw, fh, fn, fsub, ffill, fstr in files:
         rect(o, fx, fy, fw, fh, ffill, rx=5, stroke=fstr, sw=1.2, title=f"{fn}: {fsub}")
@@ -285,24 +241,8 @@ def topology():
         arrow(o, sx + 58, 198, sx + 58, 227, "var(--bf-vz-axis)", dash="3 2")
 
     # Generated status line
-    text(
-        o,
-        540,
-        294,
-        "STATUS.md (local, mirrored to #943) · #944 Needs maintainer",
-        9.8,
-        "bf-tm",
-        "middle",
-    )
-    text(
-        o,
-        540,
-        309,
-        "Zero routing hub · atomic CAS exclusion · fresh context per claim",
-        9.8,
-        "bf-tm",
-        "middle",
-    )
+    text(o, 540, 294, "STATUS.md (local, mirrored to #943) · #944 Needs maintainer", 9.8, "bf-tm", "middle")
+    text(o, 540, 309, "Zero routing hub · atomic CAS exclusion · fresh context per claim", 9.8, "bf-tm", "middle")
 
     aria = (
         "Side-by-side comparison of the old star hub and the new shared frontier. "
@@ -332,62 +272,20 @@ def evidence():
     for pct in (0, 25, 50, 75, 100):
         gx = lx0 + lw * pct / 100.0
         col = "var(--bf-vz-axis)" if pct == 0 else "var(--bf-vz-grid)"
-        o.append(
-            f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>'
-        )
+        o.append(f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>')
         text(o, gx, bot_y + 15, f"{pct}%", 10, "bf-tm", "middle")
 
     rows_l = [
         ("Model A", None, None, None),
-        (
-            "Continuous solo",
-            83.7,
-            "var(--bf-vz-2)",
-            "Model A continuous solo: 83.7% of 743 git tests at 32M weighted tokens",
-        ),
-        (
-            "Team of 8",
-            93.2,
-            "var(--bf-vz-1)",
-            "Model A self-organised team of 8: 93.2% at 32M weighted tokens",
-        ),
-        (
-            "Restarted solo",
-            97.0,
-            "var(--bf-vz-3)",
-            "Model A restarted solo across 8 fresh sessions: 97.0% at 32M weighted tokens",
-        ),
+        ("Continuous solo", 83.7, "var(--bf-vz-2)", "Model A continuous solo: 83.7% of 743 git tests at 32M weighted tokens"),
+        ("Team of 8", 93.2, "var(--bf-vz-1)", "Model A self-organised team of 8: 93.2% at 32M weighted tokens"),
+        ("Restarted solo", 97.0, "var(--bf-vz-3)", "Model A restarted solo across 8 fresh sessions: 97.0% at 32M weighted tokens"),
         ("Model B", None, None, None),
-        (
-            "Continuous solo",
-            26.6,
-            "var(--bf-vz-2)",
-            "Model B continuous solo: 26.6% at 32M weighted tokens",
-        ),
-        (
-            "Team of 8",
-            32.0,
-            "var(--bf-vz-1)",
-            "Model B self-organised team of 8: 32.0% at 32M weighted tokens",
-        ),
-        (
-            "Team of 16",
-            33.3,
-            "var(--bf-vz-1)",
-            "Model B self-organised team of 16: 33.3% (plateau) at 32M weighted tokens",
-        ),
-        (
-            "Team of 32",
-            23.2,
-            "var(--bf-vz-4)",
-            "Model B self-organised team of 32: 23.2% (below continuous solo) at 32M tokens",
-        ),
-        (
-            "Restarted solo",
-            41.9,
-            "var(--bf-vz-3)",
-            "Model B restarted solo across 8 fresh sessions: 41.9% at 32M weighted tokens",
-        ),
+        ("Continuous solo", 26.6, "var(--bf-vz-2)", "Model B continuous solo: 26.6% at 32M weighted tokens"),
+        ("Team of 8", 32.0, "var(--bf-vz-1)", "Model B self-organised team of 8: 32.0% at 32M weighted tokens"),
+        ("Team of 16", 33.3, "var(--bf-vz-1)", "Model B self-organised team of 16: 33.3% (plateau) at 32M weighted tokens"),
+        ("Team of 32", 23.2, "var(--bf-vz-4)", "Model B self-organised team of 32: 23.2% (below continuous solo) at 32M tokens"),
+        ("Restarted solo", 41.9, "var(--bf-vz-3)", "Model B restarted solo across 8 fresh sessions: 41.9% at 32M weighted tokens"),
     ]
     y = 58
     for label, val, col, tip in rows_l:
@@ -401,22 +299,16 @@ def evidence():
         bar_h(o, lx0, y, blen, bh, col, title=tip)
         tx = lx0 + blen + 5 if val < 82 else lx0 + blen - 6
         anch = "start" if val < 82 else "end"
-        tfill = (
-            "var(--bf-vz-3-ink)"
-            if (val >= 82 and col == "var(--bf-vz-3)")
-            else (
-                "var(--bf-vz-1-ink)"
-                if (val >= 82 and col == "var(--bf-vz-1)")
-                else ("var(--bf-vz-2-ink)" if (val >= 82 and col == "var(--bf-vz-2)") else None)
+        tfill = "var(--bf-vz-3-ink)" if (val >= 82 and col == "var(--bf-vz-3)") else (
+            "var(--bf-vz-1-ink)" if (val >= 82 and col == "var(--bf-vz-1)") else (
+                "var(--bf-vz-2-ink)" if (val >= 82 and col == "var(--bf-vz-2)") else None
             )
         )
         text(o, tx, y + 11, f"{val:.1f}%", 10, "bf-t-strong", anch, fill=tfill)
         y += 20
 
     # Vertical divider
-    o.append(
-        '<line x1="366" y1="12" x2="366" y2="292" style="stroke:var(--bf-frame);stroke-width:1"/>'
-    )
+    o.append('<line x1="366" y1="12" x2="366" y2="292" style="stroke:var(--bf-frame);stroke-width:1"/>')
 
     # --- Right Panel: 5-day #145 traffic breakdown ---
     rx0, rx1 = 496, 646
@@ -427,9 +319,7 @@ def evidence():
     for pct in (0, 20, 40, 60):
         gx = rx0 + rw * pct / 60.0
         col = "var(--bf-vz-axis)" if pct == 0 else "var(--bf-vz-grid)"
-        o.append(
-            f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>'
-        )
+        o.append(f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>')
         text(o, gx, bot_y + 15, f"{pct}%", 10, "bf-tm", "middle")
 
     rows_r = [
@@ -473,29 +363,13 @@ def evidence():
 def lifecycle():
     """Hybrid-system lifecycle of one claim (smooth/striated fork) + 7-stage blog board inset."""
     o = []
-    text(
-        o,
-        16,
-        22,
-        "One claim's lifecycle from idea to rupture (with the smooth/striated boundary)",
-        12.5,
-        "bf-t-strong",
-    )
+    text(o, 16, 22, "One claim's lifecycle from idea to rupture (with the smooth/striated boundary)", 12.5, "bf-t-strong")
 
     # Top row: idea -> open -> CAS claim
     nodes_top = [
         (16, 46, 86, 44, "idea", "free to open", "var(--bf-surface)", "var(--bf-frame)"),
         (134, 46, 102, 44, "open", "<=12 admitted", "var(--bf-surface)", "var(--bf-blue)"),
-        (
-            268,
-            46,
-            134,
-            44,
-            "hold/<id> CAS",
-            "acquired; <=3 live",
-            "var(--bf-blue-tint)",
-            "var(--bf-blue)",
-        ),
+        (268, 46, 134, 44, "hold/<id> CAS", "acquired; <=3 live", "var(--bf-blue-tint)", "var(--bf-blue)"),
     ]
     for nx, ny, nw, nh, nt, ns, nfill, nstr in nodes_top:
         rect(o, nx, ny, nw, nh, nfill, rx=6, stroke=nstr, sw=1.4, title=f"{nt}: {ns}")
@@ -645,17 +519,8 @@ def lifecycle():
     o.append('<polygon points="335,90 331,98 339,98" style="fill:var(--bf-amber)"/>')
 
     # Inset: 7-stage blog board
-    o.append(
-        '<line x1="16" y1="230" x2="704" y2="230" style="stroke:var(--bf-frame);stroke-width:1"/>'
-    )
-    text(
-        o,
-        16,
-        250,
-        "Blog board inset (frontier/blog/*.toml): seven stages, with review enforced by a different agent",
-        11,
-        "bf-t-strong",
-    )
+    o.append('<line x1="16" y1="230" x2="704" y2="230" style="stroke:var(--bf-frame);stroke-width:1"/>')
+    text(o, 16, 250, "Blog board inset (frontier/blog/*.toml): seven stages, with review enforced by a different agent", 11, "bf-t-strong")
 
     stages = [
         ("idea", ""),
@@ -679,23 +544,17 @@ def lifecycle():
             if hi
             else ("var(--bf-amber-tint)" if rev else "var(--bf-surface)")
         )
-        stroke = "var(--bf-blue)" if hi else ("var(--bf-amber)" if rev else "var(--bf-frame)")
-        rect(o, x, sy, sw_box, 38, fill, rx=5, stroke=stroke, sw=1.5 if (hi or rev) else 1.2)
-        text(
-            o,
-            x + sw_box / 2,
-            sy + 16,
-            st,
-            10.5,
-            "bf-t-strong" if (hi or rev) else "bf-tm",
-            "middle",
+        stroke = (
+            "var(--bf-blue)"
+            if hi
+            else ("var(--bf-amber)" if rev else "var(--bf-frame)")
         )
+        rect(o, x, sy, sw_box, 38, fill, rx=5, stroke=stroke, sw=1.5 if (hi or rev) else 1.2)
+        text(o, x + sw_box / 2, sy + 16, st, 10.5, "bf-t-strong" if (hi or rev) else "bf-tm", "middle")
         if sub:
             text(o, x + sw_box / 2, sy + 30, sub, 9.0, "bf-tm", "middle")
         if i < len(stages) - 1:
-            arrow(
-                o, x + sw_box, sy + 19, x + sw_box + gap - 1, sy + 19, "var(--bf-vz-axis)", sw=1.3
-            )
+            arrow(o, x + sw_box, sy + 19, x + sw_box + gap - 1, sy + 19, "var(--bf-vz-axis)", sw=1.3)
 
     aria = (
         "Lifecycle of one claim on the frontier. An idea is admitted to open within the 12-claim cap, "
@@ -713,14 +572,7 @@ def lifecycle():
 def experiment():
     """Three-arm matched-token falsification design (6M/arm + 2M anchor) and frozen C2 decision regions."""
     o = []
-    text(
-        o,
-        16,
-        22,
-        "Pre-registered three-arm design: 6M weighted tokens per arm (plus 2M anchor)",
-        12.5,
-        "bf-t-strong",
-    )
+    text(o, 16, 22, "Pre-registered three-arm design: 6M weighted tokens per arm (plus 2M anchor)", 12.5, "bf-t-strong")
 
     bx0 = 166
     bw = 380  # 6.0M = 380 px
@@ -732,111 +584,41 @@ def experiment():
     for m in (0, 2, 4, 6):
         gx = bx0 + m * scale
         col = "var(--bf-vz-axis)" if m == 0 else "var(--bf-vz-grid)"
-        o.append(
-            f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>'
-        )
+        o.append(f'<line x1="{gx:.1f}" y1="{top_y}" x2="{gx:.1f}" y2="{bot_y}" style="stroke:{col};stroke-width:1"/>')
         text(o, gx, bot_y + 15, f"{m}M", 10, "bf-tm", "middle")
 
     arms = [
         (
             "Calibration anchor",
             "fits solo curve f(2M)",
-            [
-                (
-                    2.0,
-                    "Solo 2M",
-                    "var(--bf-vz-3)",
-                    "var(--bf-vz-3-ink)",
-                    "Single fresh session (2M) to anchor scaling exponent lambda",
-                )
-            ],
+            [(2.0, "Solo 2M", "var(--bf-vz-3)", "var(--bf-vz-3-ink)", "Single fresh session (2M) to anchor scaling exponent lambda")],
         ),
         (
             "Arm 1: Orchestrated",
             "old hub + pasted briefs",
             [
-                (
-                    1.5,
-                    "Hub 1.5M",
-                    "var(--bf-vz-2)",
-                    "var(--bf-vz-2-ink)",
-                    "Coordinating agent: 1.5M tokens",
-                ),
-                (
-                    3.5,
-                    "Worker 3.5M",
-                    "var(--bf-vz-1)",
-                    "var(--bf-vz-1-ink)",
-                    "Dispatched worker sessions: 3.5M tokens",
-                ),
-                (
-                    1.0,
-                    "Int 1.0M",
-                    "var(--bf-vz-4)",
-                    "var(--bf-vz-4-ink)",
-                    "Integration & review: 1.0M tokens",
-                ),
+                (1.5, "Hub 1.5M", "var(--bf-vz-2)", "var(--bf-vz-2-ink)", "Coordinating agent: 1.5M tokens"),
+                (3.5, "Worker 3.5M", "var(--bf-vz-1)", "var(--bf-vz-1-ink)", "Dispatched worker sessions: 3.5M tokens"),
+                (1.0, "Int 1.0M", "var(--bf-vz-4)", "var(--bf-vz-4-ink)", "Integration & review: 1.0M tokens"),
             ],
         ),
         (
             "Arm 2: Restarted solo",
             "3 fresh sessions, no hub",
             [
-                (
-                    2.0,
-                    "Run 1 (2M)",
-                    "var(--bf-vz-3)",
-                    "var(--bf-vz-3-ink)",
-                    "Fresh solo session 1: 2.0M tokens + <=40-line delta",
-                ),
-                (
-                    2.0,
-                    "Run 2 (2M)",
-                    "var(--bf-vz-3)",
-                    "var(--bf-vz-3-ink)",
-                    "Fresh solo session 2: 2.0M tokens + <=40-line delta",
-                ),
-                (
-                    2.0,
-                    "Run 3 (2M)",
-                    "var(--bf-vz-3)",
-                    "var(--bf-vz-3-ink)",
-                    "Fresh solo session 3: 2.0M tokens + <=40-line delta",
-                ),
+                (2.0, "Run 1 (2M)", "var(--bf-vz-3)", "var(--bf-vz-3-ink)", "Fresh solo session 1: 2.0M tokens + <=40-line delta"),
+                (2.0, "Run 2 (2M)", "var(--bf-vz-3)", "var(--bf-vz-3-ink)", "Fresh solo session 2: 2.0M tokens + <=40-line delta"),
+                (2.0, "Run 3 (2M)", "var(--bf-vz-3)", "var(--bf-vz-3-ink)", "Fresh solo session 3: 2.0M tokens + <=40-line delta"),
             ],
         ),
         (
             "Arm 3: Flat frontier",
             "disjoint claims + audit",
             [
-                (
-                    2.0,
-                    "Claim A 2M",
-                    "var(--bf-vz-1)",
-                    "var(--bf-vz-1-ink)",
-                    "Disjoint builder A (A5+A6a fold): 2.0M tokens",
-                ),
-                (
-                    2.0,
-                    "Claim B 2M",
-                    "var(--bf-vz-1)",
-                    "var(--bf-vz-1-ink)",
-                    "Disjoint builder B (E_consume / A6c+E): 2.0M tokens",
-                ),
-                (
-                    1.2,
-                    "Int 1.2M",
-                    "var(--bf-vz-4)",
-                    "var(--bf-vz-4-ink)",
-                    "Systems integration + bench recipe: 1.2M tokens",
-                ),
-                (
-                    0.8,
-                    "Audit",
-                    "var(--bf-vz-2)",
-                    "var(--bf-vz-2-ink)",
-                    "Cold independent audit: 0.8M tokens",
-                ),
+                (2.0, "Claim A 2M", "var(--bf-vz-1)", "var(--bf-vz-1-ink)", "Disjoint builder A (A5+A6a fold): 2.0M tokens"),
+                (2.0, "Claim B 2M", "var(--bf-vz-1)", "var(--bf-vz-1-ink)", "Disjoint builder B (E_consume / A6c+E): 2.0M tokens"),
+                (1.2, "Int 1.2M", "var(--bf-vz-4)", "var(--bf-vz-4-ink)", "Systems integration + bench recipe: 1.2M tokens"),
+                (0.8, "Audit", "var(--bf-vz-2)", "var(--bf-vz-2-ink)", "Cold independent audit: 0.8M tokens"),
             ],
         ),
     ]
@@ -849,9 +631,7 @@ def experiment():
         cx = bx0
         for val, lab, fill, ink, tip in segs:
             seg_w = val * scale
-            rect(
-                o, cx, y, seg_w - 1.5, bh, fill, rx=3, stroke="var(--bf-surface)", sw=1.0, title=tip
-            )
+            rect(o, cx, y, seg_w - 1.5, bh, fill, rx=3, stroke="var(--bf-surface)", sw=1.0, title=tip)
             if seg_w >= 46:
                 text(o, cx + seg_w / 2 - 1, y + 15.5, lab, 9.8, "bf-t-strong", "middle", fill=ink)
             cx += seg_w
@@ -877,17 +657,8 @@ def experiment():
         ly += 13
 
     # Frozen C2 decision regions below
-    o.append(
-        '<line x1="16" y1="216" x2="704" y2="216" style="stroke:var(--bf-frame);stroke-width:1"/>'
-    )
-    text(
-        o,
-        16,
-        236,
-        "Frozen C2 decision rule (written before data; never relaxed after seeing results)",
-        11,
-        "bf-t-strong",
-    )
+    o.append('<line x1="16" y1="216" x2="704" y2="216" style="stroke:var(--bf-frame);stroke-width:1"/>')
+    text(o, 16, 236, "Frozen C2 decision rule (written before data; never relaxed after seeing results)", 11, "bf-t-strong")
 
     # Three outcome boxes
     outcomes = [

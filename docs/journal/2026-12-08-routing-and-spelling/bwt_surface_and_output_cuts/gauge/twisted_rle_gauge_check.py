@@ -77,7 +77,7 @@ def check_chain(choices, values, index):
     pair = (f, 3), PENDING
     assert (states[left], states[right]) == pair
     sums = [0]
-    for a, b in zip(weights[left : left + len(shared)], weights[right:]):
+    for a, b in zip(weights[left:left + len(shared)], weights[right:]):
         sums.append(sums[-1] + a - b)
 
     lf, rows = cyclic_lf(text)

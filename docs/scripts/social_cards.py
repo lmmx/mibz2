@@ -150,16 +150,7 @@ def render(chrome, out, **fields):
         dek_px, dek_lines = 33, 4
     else:
         dek_px, dek_lines = 28, 3
-    page = PAGE.format(
-        w=W,
-        h=H,
-        bar=bar,
-        title_px=title_px,
-        dek_px=dek_px,
-        dek_lines=dek_lines,
-        hero=HERO.resolve().as_uri(),
-        **fields,
-    )
+    page = PAGE.format(w=W, h=H, bar=bar, title_px=title_px, dek_px=dek_px, dek_lines=dek_lines, hero=HERO.resolve().as_uri(), **fields)
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "card.html"
         src.write_text(page)
@@ -218,9 +209,7 @@ def cards(root=Path(".")):
     # A technical companion's kicker names its main post: the index chains the pair, the
     # companion's card naming its main post in data-companion-of (check_site.py check_companions).
     index = (root / SITE / "blog" / "index.md").read_text()
-    companion_of = dict(
-        re.findall(r'<a class="post-card" href="([^"]+)" data-companion-of="([^"]+)">', index)
-    )
+    companion_of = dict(re.findall(r'<a class="post-card" href="([^"]+)" data-companion-of="([^"]+)">', index))
     for post in sorted((root / SITE / "blog").glob("*.md")):
         meta, title = front_matter(post)
         image = meta.get("image")

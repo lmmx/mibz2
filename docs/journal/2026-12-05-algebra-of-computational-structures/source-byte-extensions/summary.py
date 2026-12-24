@@ -1,5 +1,4 @@
 """Check the new ledger against wiring-order/by-block.tsv and print the frozen split."""
-
 import csv
 import sys
 from pathlib import Path
@@ -31,60 +30,36 @@ def checked_by_arm(path, original):
     by_arm = {arm: {} for arm in ARMS}
     for record in read(path):
         block, arm = record.pop("block"), record.pop("arm")
-        require(
-            arm in by_arm and block in prior and block not in by_arm[arm],
-            f"unexpected or duplicate {block}/{arm}",
-        )
+        require(arm in by_arm and block in prior and block not in by_arm[arm],
+                f"unexpected or duplicate {block}/{arm}")
         row = {name: int(value) for name, value in record.items()}
         prefix = f"{block}/{arm}"
         require(all(value >= 0 for value in row.values()), f"{prefix} negative count")
         for field, old_field in BASE_FIELDS.items():
-            require(
-                row[field] == int(prior[block][old_field]), f"{prefix} {field} control mismatch"
-            )
+            require(row[field] == int(prior[block][old_field]), f"{prefix} {field} control mismatch")
         require(row["bridged"] + row["ends"] == row["old_ends"], f"{prefix} gap accounting")
-        require(
-            row["old_windows_lost"] <= row["old_windows"]
-            and row["old_windows_with_pair_witness"] <= row["old_windows"],
-            f"{prefix} old intervals",
-        )
-        require(
-            row["old_windows"] - row["old_windows_lost"] <= row["windows"] <= row["old_windows"],
-            f"{prefix} repacked single-gap windows",
-        )
-        require(
-            row["pair_windows_after_16_cuts"] == max(0, row["pair_windows"] - 16),
-            f"{prefix} cut accounting",
-        )
-        require(
-            row["added_offsets_B"] == 4 * row["added_words"]
-            and row["added_payload_B"] >= 2 * row["added_words"],
-            f"{prefix} dictionary layout",
-        )
+        require(row["old_windows_lost"] <= row["old_windows"] and
+                row["old_windows_with_pair_witness"] <= row["old_windows"], f"{prefix} old intervals")
+        require(row["old_windows"] - row["old_windows_lost"] <= row["windows"] <= row["old_windows"],
+                f"{prefix} repacked single-gap windows")
+        require(row["pair_windows_after_16_cuts"] == max(0, row["pair_windows"] - 16),
+                f"{prefix} cut accounting")
+        require(row["added_offsets_B"] == 4 * row["added_words"] and
+                row["added_payload_B"] >= 2 * row["added_words"], f"{prefix} dictionary layout")
         require(row["ends"] <= row["returns"] <= row["lap"], f"{prefix} cyclic extents")
         by_arm[arm][block] = row
     require(all(set(group) == set(ids) for group in by_arm.values()), "incomplete ledger")
     for block in ids:
         native, rules, source, bigrams, union = (by_arm[arm][block] for arm in ARMS)
-        require(
-            native["bridged"]
-            == native["old_windows_lost"]
-            == native["added_words"]
-            == native["added_payload_B"]
-            == 0,
-            f"{block} native baseline",
-        )
-        require(
-            native["pair_windows"] == source["pair_windows"] == bigrams["pair_windows"]
-            and rules["pair_windows"] == union["pair_windows"],
-            f"{block} pair basis",
-        )
+        require(native["bridged"] == native["old_windows_lost"] == native["added_words"] ==
+                native["added_payload_B"] == 0, f"{block} native baseline")
+        require(native["pair_windows"] == source["pair_windows"] == bigrams["pair_windows"] and
+                rules["pair_windows"] == union["pair_windows"], f"{block} pair basis")
         for field in ["added_words", "added_payload_B"]:
             parts = [r[field] for r in (rules, source, bigrams)]
             require(max(parts) <= union[field] <= sum(parts), f"{block} union {field}")
-        require(
-            union["ends"] <= min(r["ends"] for r in (rules, source, bigrams)), f"{block} union gaps"
-        )
+        require(union["ends"] <= min(r["ends"] for r in (rules, source, bigrams)),
+                f"{block} union gaps")
     return ids, by_arm
 
 

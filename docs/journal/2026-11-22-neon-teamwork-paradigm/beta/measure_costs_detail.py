@@ -4,7 +4,6 @@ Detailed cost-vector (W, D, B, Q, M) and O(1)-depth parallel 2-coloring analysis
 for BWT-Direct Monotone Recompression (Variant B-Parallel: O(1)-depth hash/threshold
 full-split pair contraction + exact self-run contraction) on all 6 authenticated Wikidata blocks.
 """
-
 import hashlib
 import json
 import os
@@ -12,7 +11,6 @@ import time
 
 # Reuse exact primitives from deep_analysis.py
 import sys
-
 sys.path.insert(0, "/tmp/teamwork-b")
 from deep_analysis import (
     BLOCKS_DIR,
@@ -33,21 +31,21 @@ def parallel_o1_depth_coloring(bucket_runs, sigma, diff_asc, diff_desc, round_id
     """
     # Best threshold
     best_th_cnt = 0
-    best_dir = "asc"
+    best_dir = 'asc'
     best_th = -1
     acc = 0
     for th in range(1, sigma):
         acc += diff_asc[th]
         if acc > best_th_cnt:
             best_th_cnt = acc
-            best_dir = "asc"
+            best_dir = 'asc'
             best_th = th
     acc = 0
     for th in range(1, sigma):
         acc += diff_desc[th]
         if acc > best_th_cnt:
             best_th_cnt = acc
-            best_dir = "desc"
+            best_dir = 'desc'
             best_th = th
 
     # O(1)-depth parallel hash colorings
@@ -83,16 +81,12 @@ def parallel_o1_depth_coloring(bucket_runs, sigma, diff_asc, diff_desc, round_id
 
     # Prefer zero-split threshold if >= 85% of best hash cut (minimizes bucket splits!)
     if best_th_cnt >= 0.85 * best_gen_cnt and best_th_cnt > 0:
-        in_L = (
-            [s < best_th for s in range(sigma)]
-            if best_dir == "asc"
-            else [s >= best_th for s in range(sigma)]
-        )
-        return in_L, best_th_cnt, "thresh"
+        in_L = [s < best_th for s in range(sigma)] if best_dir == 'asc' else [s >= best_th for s in range(sigma)]
+        return in_L, best_th_cnt, 'thresh'
     elif best_gen_cnt > 0:
         return best_gen_inL, best_gen_cnt, best_gen_name
     else:
-        return None, 0, "done"
+        return None, 0, 'done'
 
 
 def analyze_block_detailed(entry, print_rounds=False):
@@ -107,7 +101,7 @@ def analyze_block_detailed(entry, print_rounds=False):
     remap = {c: i for i, c in enumerate(uniq)}
     runs = runs_from_seq([remap[b] for b in L])
     sigma = len(uniq)
-    rules = [("base", c) for c in uniq]
+    rules = [('base', c) for c in uniq]
     sym_len = [1] * sigma
     sym_to_rule = list(range(sigma))
 
@@ -188,9 +182,7 @@ def analyze_block_detailed(entry, print_rounds=False):
             break
 
         if self_total > 0 and self_total >= 0.05 * n:
-            res = self_run_contraction_step(
-                runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
-            )
+            res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
             if res[6] is not None:
                 root = sym_to_rule[res[6]]
                 p_offset = res[2]
@@ -200,14 +192,10 @@ def analyze_block_detailed(entry, print_rounds=False):
             rounds += 1
             continue
 
-        in_L, del_cnt, kind = parallel_o1_depth_coloring(
-            bucket_runs, sigma, diff_asc, diff_desc, rounds
-        )
+        in_L, del_cnt, kind = parallel_o1_depth_coloring(bucket_runs, sigma, diff_asc, diff_desc, rounds)
         if del_cnt == 0:
             if self_total > 0:
-                res = self_run_contraction_step(
-                    runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs
-                )
+                res = self_run_contraction_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs)
                 if res[6] is not None:
                     root = sym_to_rule[res[6]]
                     p_offset = res[2]
@@ -258,12 +246,10 @@ def analyze_block_detailed(entry, print_rounds=False):
         if print_rounds and (rounds < 12 or rounds % 5 == 0 or n <= 50):
             print(
                 f"    r{rounds:02d} [{kind:9s}]: n={n:7d}, r={r_cur:6d}, f_runs={f_runs_cnt:6d}, "
-                f"sigma={sigma:5d}, splits={split_syms:4d}, q_indep={q_this:6d}, ws_lookup={ws_lookup // 1024:4d} KiB"
+                f"sigma={sigma:5d}, splits={split_syms:4d}, q_indep={q_this:6d}, ws_lookup={ws_lookup//1024:4d} KiB"
             )
 
-        res = full_split_pair_step(
-            runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L
-        )
+        res = full_split_pair_step(runs, sigma, n, p, p_offset, sym_len, sym_to_rule, rules, C, bucket_runs, in_L)
         runs, p, p_offset, del_cnt, sym_to_rule, sigma = res
         n -= del_cnt
         rounds += 1
@@ -274,9 +260,9 @@ def analyze_block_detailed(entry, print_rounds=False):
     while stack:
         s = stack.pop()
         rl = rules[s]
-        if rl[0] == "base":
+        if rl[0] == 'base':
             out.append(rl[1])
-        elif rl[0] == "pair":
+        elif rl[0] == 'pair':
             stack.append(rl[2])
             stack.append(rl[1])
         else:
@@ -284,11 +270,7 @@ def analyze_block_detailed(entry, print_rounds=False):
             for _ in range(k):
                 stack.append(a)
     d = len(out)
-    decoded = (
-        bytes(out[p_offset:] + out[:p_offset])
-        if d == n_orig
-        else bytes(out[(p_offset + t) % d] for t in range(n_orig))
-    )
+    decoded = bytes(out[p_offset:] + out[:p_offset]) if d == n_orig else bytes(out[(p_offset + t) % d] for t in range(n_orig))
 
     # Reference verify
     counts = [0] * 256
@@ -301,7 +283,7 @@ def analyze_block_detailed(entry, print_rounds=False):
         tot += counts[c]
     F = bytearray(n_orig)
     for c in range(256):
-        F[C[c] : C[c] + counts[c]] = bytes([c]) * counts[c]
+        F[C[c]:C[c] + counts[c]] = bytes([c]) * counts[c]
     pos = C[:]
     FL = [0] * n_orig
     for i, b in enumerate(L):
@@ -317,9 +299,9 @@ def analyze_block_detailed(entry, print_rounds=False):
     # SLP height & expansion stats at L=32 and L=64
     height = [0] * len(rules)
     for i, rl in enumerate(rules):
-        if rl[0] == "base":
+        if rl[0] == 'base':
             height[i] = 0
-        elif rl[0] == "pair":
+        elif rl[0] == 'pair':
             height[i] = 1 + max(height[rl[1]], height[rl[2]])
         else:
             height[i] = 1 + height[rl[1]]
@@ -340,32 +322,25 @@ def analyze_block_detailed(entry, print_rounds=False):
                 internal += 1
                 used_internal.add(s)
                 rl = rules[s]
-                if rl[0] == "pair":
+                if rl[0] == 'pair':
                     stk.append(rl[2])
                     stk.append(rl[1])
-                elif rl[0] == "run":
+                elif rl[0] == 'run':
                     _, a, k = rl
                     for _ in range(k):
                         stk.append(a)
         leaf_buf = sum(sym_len[s] for s in used_leaves)
         internal_tbl = len(used_internal) * 8
-        exp_summary[L_cut] = (
-            internal,
-            leaves,
-            len(used_internal),
-            internal_tbl // 1024,
-            len(used_leaves),
-            leaf_buf // 1024,
-        )
+        exp_summary[L_cut] = (internal, leaves, len(used_internal), internal_tbl // 1024, len(used_leaves), leaf_buf // 1024)
 
     print(
-        f"  [{entry['file']}] EXACT | rounds={rounds:2d}, sum_r={total_r:6d} ({total_r / r0:.2f}x r0, {total_r / n_orig:.2f}x n), "
-        f"sum_fruns={total_f_runs:6d}, max_r={peak_r:6d} ({peak_r / r0:.2f}x), max_sigma={peak_sigma:5d}"
+        f"  [{entry['file']}] EXACT | rounds={rounds:2d}, sum_r={total_r:6d} ({total_r/r0:.2f}x r0, {total_r/n_orig:.2f}x n), "
+        f"sum_fruns={total_f_runs:6d}, max_r={peak_r:6d} ({peak_r/r0:.2f}x), max_sigma={peak_sigma:5d}"
     )
     print(
         f"    Q_dep=0 | Q_indep={total_indep_R_reads + total_indep_L_split_reads:6d} "
         f"(R={total_indep_R_reads:6d}, L_split={total_indep_L_split_reads:5d}) | "
-        f"by ws_lookup: L1(<=32K)={q_l1:5d}, L2(<=512K)={q_l2:6d}, L3(>512K)={q_l3:6d} | peak_M={peak_mem_bytes // 1024:4d} KiB"
+        f"by ws_lookup: L1(<=32K)={q_l1:5d}, L2(<=512K)={q_l2:6d}, L3(>512K)={q_l3:6d} | peak_M={peak_mem_bytes//1024:4d} KiB"
     )
     i32, l32, ui32, it32, ul32, lb32 = exp_summary[32]
     i64, l64, ui64, it64, ul64, lb64 = exp_summary[64]
@@ -379,9 +354,7 @@ def analyze_block_detailed(entry, print_rounds=False):
 def main():
     with open(os.path.join(BLOCKS_DIR, "manifest.json")) as f:
         manifest = json.load(f)
-    print(
-        "=== VARIANT B-PARALLEL (O(1)-DEPTH 2-COLORING + FULL BUCKET-SPLIT) DETAILED COST AUDIT ==="
-    )
+    print("=== VARIANT B-PARALLEL (O(1)-DEPTH 2-COLORING + FULL BUCKET-SPLIT) DETAILED COST AUDIT ===")
     for idx, entry in enumerate(manifest["blocks"]):
         analyze_block_detailed(entry, print_rounds=(idx in (0, 4)))
 

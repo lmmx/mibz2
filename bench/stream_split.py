@@ -132,9 +132,7 @@ def build(checkout, tmp):
         cmd = ["cargo", "build", "--release", "--locked", *extra]
         for n in names:
             cmd += ["--example", n]
-        subprocess.run(
-            cmd, cwd=checkout, env={**os.environ, "CARGO_TARGET_DIR": str(target)}, check=True
-        )
+        subprocess.run(cmd, cwd=checkout, env={**os.environ, "CARGO_TARGET_DIR": str(target)}, check=True)
         for n in names:
             dst = Path(tmp) / "bin" / n
             dst.parent.mkdir(exist_ok=True)
@@ -168,16 +166,10 @@ def analyse(raw_lines, files, rounds=ROUNDS):
         rows = by.get(f + ".bz2", [])
         cells = {}
         for c in THREADS:
-            split = {
-                r["round"]: r["ms"] for r in rows if r["kind"] == "split" and r["threads"] == c
-            }
-            par = {
-                r["round"]: r["ms"] for r in rows if r["kind"] == "parallel" and r["threads"] == c
-            }
+            split = {r["round"]: r["ms"] for r in rows if r["kind"] == "split" and r["threads"] == c}
+            par = {r["round"]: r["ms"] for r in rows if r["kind"] == "parallel" and r["threads"] == c}
             if sorted(split) != list(range(rounds)) or sorted(par) != list(range(rounds)):
-                raise InvalidRun(
-                    f"{f} c={c}: missing paired rounds (split {sorted(split)}, parallel {sorted(par)})"
-                )
+                raise InvalidRun(f"{f} c={c}: missing paired rounds (split {sorted(split)}, parallel {sorted(par)})")
             ratios = [split[i] / par[i] for i in range(rounds)]
             cells[str(c)] = {
                 "split_ms": median(split.values()),
@@ -205,19 +197,11 @@ def analyse(raw_lines, files, rounds=ROUNDS):
 def verdict(results):
     gate = results[GATE_FILE]["cells"][str(GATE_C)]["ratio"]
     if gate["hi"] <= PASS_HI:
-        return (
-            "PASS",
-            f"{GATE_FILE} c={GATE_C}: split/decode_parallel(9) upper bound {gate['hi']:.3f} <= {PASS_HI}",
-        )
+        return "PASS", f"{GATE_FILE} c={GATE_C}: split/decode_parallel(9) upper bound {gate['hi']:.3f} <= {PASS_HI}"
     los = {f: results[f]["cells"][str(GATE_C)]["ratio"]["lo"] for f in STOP_FILES}
     if all(lo >= STOP_LO for lo in los.values()):
-        return "STOP", "lower bounds " + ", ".join(
-            f"{f} {lo:.3f}" for f, lo in los.items()
-        ) + f" all >= {STOP_LO}"
-    return (
-        "NARROW",
-        f"{GATE_FILE} c={GATE_C} interval [{gate['lo']:.3f}, {gate['hi']:.3f}]; neither PASS nor STOP",
-    )
+        return "STOP", "lower bounds " + ", ".join(f"{f} {lo:.3f}" for f, lo in los.items()) + f" all >= {STOP_LO}"
+    return "NARROW", f"{GATE_FILE} c={GATE_C} interval [{gate['lo']:.3f}, {gate['hi']:.3f}]; neither PASS nor STOP"
 
 
 def occupancy_attribution(path, cells_parallel_ms):
@@ -247,9 +231,7 @@ def occupancy_attribution(path, cells_parallel_ms):
             "W_over_k_ms": wk_ms,
             "occupancy_off_wall_ms": off,
             "L_occupancy_ms": off - max(s_ms, wk_ms),
-            "plan": next(
-                (x["line"].split("plan=")[1] for x in d["runs"] if x["threads"] == t), None
-            ),
+            "plan": next((x["line"].split("plan=")[1] for x in d["runs"] if x["threads"] == t), None),
         }
         par = cells_parallel_ms.get(t)
         if par is not None:
@@ -295,9 +277,7 @@ def run(out, smoke=False):
                 n = multistream(raw, spec["piece"], p, jobs)
                 digest = sha256_file(p)
                 if digest != spec["sha256"] or p.stat().st_size != spec["bytes"]:
-                    raise InvalidRun(
-                        f"{name} SHA-256 {digest} differs from registered {spec['sha256']}"
-                    )
+                    raise InvalidRun(f"{name} SHA-256 {digest} differs from registered {spec['sha256']}")
                 files[name] = {"path": p, "streams": n, "sha256": digest}
             del raw, text
             wd = materialize_wikidata(tmp, ROOT, bins["windows"])
@@ -324,17 +304,12 @@ def run(out, smoke=False):
                     [
                         str(bins["stream_split_oracle"]),
                         "--open",
-                        "--per-thread",
-                        str(PER_THREAD),
-                        "--rounds",
-                        str(rounds),
-                        "--threads",
-                        ",".join(map(str, THREADS)),
+                        "--per-thread", str(PER_THREAD),
+                        "--rounds", str(rounds),
+                        "--threads", ",".join(map(str, THREADS)),
                         "--compute-matched",
-                        "--sweep",
-                        ",".join(map(str, SWEEP)),
-                        "--raw",
-                        str(raw_path),
+                        "--sweep", ",".join(map(str, SWEEP)),
+                        "--raw", str(raw_path),
                         str(f["path"]),
                     ],
                     stdout=tsv,
@@ -354,12 +329,9 @@ def run(out, smoke=False):
                     [
                         str(bins["occupancy"]),
                         str(files[name]["path"]),
-                        "--threads",
-                        ",".join(map(str, OCC_THREADS)),
-                        "--rounds",
-                        str(1 if smoke else OCC_ROUNDS),
-                        "--out",
-                        str(occ),
+                        "--threads", ",".join(map(str, OCC_THREADS)),
+                        "--rounds", str(1 if smoke else OCC_ROUNDS),
+                        "--out", str(occ),
                     ],
                     stdout=log,
                     stderr=subprocess.STDOUT,
@@ -381,23 +353,17 @@ def run(out, smoke=False):
         label, why = verdict(results)
     lines = [f"{label}: {why}", ""]
     for name, r in results.items():
-        lines.append(
-            f"{name}: best shipped k={r['best_shipped']['k']} {r['best_shipped']['ms']:.1f} ms; "
-            f"split(c=10)/best = {r['split_c10_over_best_shipped']:.3f}"
-        )
+        lines.append(f"{name}: best shipped k={r['best_shipped']['k']} {r['best_shipped']['ms']:.1f} ms; "
+                     f"split(c=10)/best = {r['split_c10_over_best_shipped']:.3f}")
         for c, cell in r["cells"].items():
             ratio = cell["ratio"]
             band = f" [{ratio['lo']:.3f}, {ratio['hi']:.3f}]" if "lo" in ratio else ""
-            lines.append(
-                f"  c={c}: split {cell['split_ms']:.1f} ms / decode_parallel({cell['parallel_threads']}) "
-                f"{cell['parallel_ms']:.1f} ms = {ratio['median']:.3f}{band}"
-            )
+            lines.append(f"  c={c}: split {cell['split_ms']:.1f} ms / decode_parallel({cell['parallel_threads']}) "
+                         f"{cell['parallel_ms']:.1f} ms = {ratio['median']:.3f}{band}")
         for a in r.get("attribution", []):
             if a.get("complete"):
-                lines.append(
-                    f"  traced t={a['threads']}: S {a['S_ms']:.1f}, W/k {a['W_over_k_ms']:.1f}, "
-                    f"L(decode_parallel) {a.get('L_decode_parallel_ms', float('nan')):.1f} ms"
-                )
+                lines.append(f"  traced t={a['threads']}: S {a['S_ms']:.1f}, W/k {a['W_over_k_ms']:.1f}, "
+                             f"L(decode_parallel) {a.get('L_decode_parallel_ms', float('nan')):.1f} ms")
     (out / "verdict.md").write_text("\n".join(lines) + "\n")
     (out / "outcome.txt").write_text(f"{label}\n")
     print("\n".join(lines))

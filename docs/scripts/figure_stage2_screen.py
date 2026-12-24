@@ -13,12 +13,8 @@ from that run instead, with the scanner pinned to its own core and narrower inte
 import csv
 import sys
 
-ROWS = [
-    ("A3", "scanner: Huffman decode"),
-    ("A6a", "workers: construction, first pass"),
-    ("A6b", "workers: construction, setup"),
-    ("A7", "workers: emission"),
-]
+ROWS = [("A3", "scanner: Huffman decode"), ("A6a", "workers: construction, first pass"),
+        ("A6b", "workers: construction, setup"), ("A7", "workers: emission")]
 KS = ["6", "8", "10"]
 
 
@@ -44,42 +40,26 @@ def main(path, pinned=None):
     a = o.append
     for j, k in enumerate(KS):
         top = j * (panel + gap) + head
-        a(
-            f'<text class="bf-t-strong" x="{L}" y="{top - 10}" style="font-size:15px">{k} workers{" (scanner pinned)" if pinned and k != "6" else ""}</text>'
-        )
+        a(f'<text class="bf-t-strong" x="{L}" y="{top - 10}" style="font-size:15px">{k} workers{" (scanner pinned)" if pinned and k != "6" else ""}</text>')
         for v in (-1.0, 0.0, 1.0):
-            a(
-                f'<line class="bf-rule" x1="{x(v):.1f}" x2="{x(v):.1f}" y1="{top}" y2="{top + rowh * len(ROWS)}" opacity="{0.9 if v == 0 else 0.35}"/>'
-            )
+            a(f'<line class="bf-rule" x1="{x(v):.1f}" x2="{x(v):.1f}" y1="{top}" y2="{top + rowh * len(ROWS)}" opacity="{0.9 if v == 0 else 0.35}"/>')
         for i, (c, name) in enumerate(ROWS):
             C, lo, hi, label = data[(k, c)]
             y = top + rowh * i + rowh / 2
             strong = label.startswith("CONTROLS")
             colour = "var(--bf-amber)" if c == "A3" else "var(--bf-blue)"
             op = 1 if strong else 0.35
-            a(
-                f'<text class="bf-tm" style="font-size:14px" x="{L - 12}" y="{y + 5:.1f}" text-anchor="end">{name}</text>'
-            )
-            a(
-                f'<line x1="{x(max(lo, lo_v)):.1f}" x2="{x(min(hi, hi_v)):.1f}" y1="{y:.1f}" y2="{y:.1f}" style="stroke:{colour};stroke-width:2;opacity:{op}"/>'
-            )
-            a(
-                f'<circle cx="{x(C):.1f}" cy="{y:.1f}" r="{5 if strong else 4}" style="fill:{colour};opacity:{op}"/>'
-            )
+            a(f'<text class="bf-tm" style="font-size:14px" x="{L - 12}" y="{y + 5:.1f}" text-anchor="end">{name}</text>')
+            a(f'<line x1="{x(max(lo, lo_v)):.1f}" x2="{x(min(hi, hi_v)):.1f}" y1="{y:.1f}" y2="{y:.1f}" style="stroke:{colour};stroke-width:2;opacity:{op}"/>')
+            a(f'<circle cx="{x(C):.1f}" cy="{y:.1f}" r="{5 if strong else 4}" style="fill:{colour};opacity:{op}"/>')
     base = len(KS) * (panel + gap) - gap
     for v, s in ((-1.0, "\u22121"), (0.0, "0"), (1.0, "1")):
-        a(
-            f'<text class="bf-tm" style="font-size:13px" x="{x(v):.1f}" y="{base + 16}" text-anchor="middle">{s}</text>'
-        )
-    a(
-        f'<text class="bf-tm" style="font-size:13px" x="{W - R}" y="{H - 4}" text-anchor="end">elasticity of the wall, with 95% intervals</text>'
-    )
+        a(f'<text class="bf-tm" style="font-size:13px" x="{x(v):.1f}" y="{base + 16}" text-anchor="middle">{s}</text>')
+    a(f'<text class="bf-tm" style="font-size:13px" x="{W - R}" y="{H - 4}" text-anchor="end">elasticity of the wall, with 95% intervals</text>')
     c8, c10 = data[("8", "A3")][0], data[("10", "A3")][0]
-    aria = (
-        "Stage 2's screen at 6, 8 and 10 workers. At 6, construction (0.14, 0.15) and emission "
-        "(0.37) control the wall and the scanner's Huffman decode does not; at 8 and 10 only "
-        f"the scanner's Huffman decode controls it ({c8:.2f}, {c10:.2f})."
-    )
+    aria = ("Stage 2's screen at 6, 8 and 10 workers. At 6, construction (0.14, 0.15) and emission "
+            "(0.37) control the wall and the scanner's Huffman decode does not; at 8 and 10 only "
+            f"the scanner's Huffman decode controls it ({c8:.2f}, {c10:.2f}).")
     print(f'<svg viewBox="0 0 {W} {H}" role="img" aria-label="{aria}">' + "".join(o) + "</svg>")
 
 

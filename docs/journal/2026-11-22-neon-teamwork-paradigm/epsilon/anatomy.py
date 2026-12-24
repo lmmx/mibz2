@@ -11,7 +11,6 @@ Measures:
   5. Exact decomposition of m_16 into isolated random segments bounded by thick-strip anchors
      or format landmarks.
 """
-
 import hashlib
 import json
 import os
@@ -133,12 +132,8 @@ def percentiles(vals):
 
 # Regexes matching Wikidata JSON statement GUIDs and hashes
 # Standard UUID inside Wikidata GUID: e.g. Q12345$A1B2C3D4-E5F6-4789-ABCD-EF0123456789 (upper or lower hex)
-UUID_RE = re.compile(
-    rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-)
-GUID_FULL_RE = re.compile(
-    rb"[QPLMqplm]\d+\$[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-)
+UUID_RE = re.compile(rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+GUID_FULL_RE = re.compile(rb"[QPLMqplm]\d+\$[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 SHA1_RE = re.compile(rb'"[0-9a-fA-F]{40}"')
 
 
@@ -362,32 +357,16 @@ def analyze_block(entry, L):
         e = min(n, m.end() + 15)
         samples.append(T[s:e].decode("utf-8", errors="replace"))
 
-    print(
-        f"\n==================== {name} (n={n}, r={r_total}, r/n={r_total / n:.4f}) ===================="
-    )
-    print(f"  m_16 = {m_16} ({100 * m_16 / n:.2f}% of n), p_split={p_split}")
-    print(
-        f"  m_1  = {m_1} ({100 * m_1 / m_16:.1f}% of m_16, {100 * r_w1 / r_total:.1f}% of r), m_2..16 = {m_2_16}"
-    )
-    print(
-        f"  In g_FL: w==1 transitions = {n_w_eq_1} ({100 * n_w_eq_1 / m_16:.1f}% of m_16), thick-strip bridges (w>1) = {n_thick_exits} ({100 * n_thick_exits / m_16:.1f}%)"
-    )
+    print(f"\n==================== {name} (n={n}, r={r_total}, r/n={r_total/n:.4f}) ====================")
+    print(f"  m_16 = {m_16} ({100*m_16/n:.2f}% of n), p_split={p_split}")
+    print(f"  m_1  = {m_1} ({100*m_1/m_16:.1f}% of m_16, {100*r_w1/r_total:.1f}% of r), m_2..16 = {m_2_16}")
+    print(f"  In g_FL: w==1 transitions = {n_w_eq_1} ({100*n_w_eq_1/m_16:.1f}% of m_16), thick-strip bridges (w>1) = {n_thick_exits} ({100*n_thick_exits/m_16:.1f}%)")
     print(f"  UUIDs={len(uuid_matches)}, full GUIDs={len(guid_matches)}, SHA1s={len(sha1_matches)}")
-    print(
-        f"    UUID owns: {uuid_m1}/{m_1} ({100 * uuid_m1 / m_1:.1f}%) of m_1; {uuid_m16}/{m_16} ({100 * uuid_m16 / m_16:.1f}%) of m_16"
-    )
-    print(
-        f"    GUID owns: {guid_m1}/{m_1} ({100 * guid_m1 / m_1:.1f}%) of m_1; {guid_m16}/{m_16} ({100 * guid_m16 / m_16:.1f}%) of m_16"
-    )
-    print(
-        f"    SHA1 owns: {sha1_m1}/{m_1} ({100 * sha1_m1 / m_1:.1f}%) of m_1; {sha1_m16}/{m_16} ({100 * sha1_m16 / m_16:.1f}%) of m_16"
-    )
-    print(
-        f"  UUID pre={pre_chars.most_common(4)}, post={post_chars.most_common(4)}, case={dict(hex_case)}"
-    )
-    print(
-        f"  UUID version nibbles (off 14)={ver_nibbles.most_common(5)}, variant (off 19)={var_nibbles.most_common(5)}"
-    )
+    print(f"    UUID owns: {uuid_m1}/{m_1} ({100*uuid_m1/m_1:.1f}%) of m_1; {uuid_m16}/{m_16} ({100*uuid_m16/m_16:.1f}%) of m_16")
+    print(f"    GUID owns: {guid_m1}/{m_1} ({100*guid_m1/m_1:.1f}%) of m_1; {guid_m16}/{m_16} ({100*guid_m16/m_16:.1f}%) of m_16")
+    print(f"    SHA1 owns: {sha1_m1}/{m_1} ({100*sha1_m1/m_1:.1f}%) of m_1; {sha1_m16}/{m_16} ({100*sha1_m16/m_16:.1f}%) of m_16")
+    print(f"  UUID pre={pre_chars.most_common(4)}, post={post_chars.most_common(4)}, case={dict(hex_case)}")
+    print(f"  UUID version nibbles (off 14)={ver_nibbles.most_common(5)}, variant (off 19)={var_nibbles.most_common(5)}")
     print(f"  Dash '-' in L: w1={dash_in_L_w1}, w2..16={dash_in_L_thin}, thick={dash_in_L_thick}")
     print(f"  Dash '-' in F: w1={dash_in_F_w1}, w2..16={dash_in_F_thin}, thick={dash_in_F_thick}")
     print(f"  Consecutive S_16 chains (bounded by thick strips): {percentiles(ret_chains)}")
@@ -396,9 +375,7 @@ def analyze_block(entry, L):
     print(f"    Row share by chain length: {chain_row_hist(w1_chains)}")
     print(f"  Unique right-context len (1+max LCP) on all w1:    {percentiles(uniq_len_w1)}")
     print(f"  Unique right-context len on UUID w1:               {percentiles(uniq_len_uuid_w1)}")
-    print(
-        f"  Unique right-context len on non-UUID w1:           {percentiles(uniq_len_nonuuid_w1)}"
-    )
+    print(f"  Unique right-context len on non-UUID w1:           {percentiles(uniq_len_nonuuid_w1)}")
     if name == "block-0.L":
         print("  Sample UUID contexts:")
         for s in samples:
@@ -421,9 +398,7 @@ def main():
             agg_thick[i] += othick[i]
         agg_uuids += nu
 
-    print(
-        f"\n==================== AGGREGATE UUID PER-OFFSET RETENTION (total UUIDs = {agg_uuids}) ===================="
-    )
+    print(f"\n==================== AGGREGATE UUID PER-OFFSET RETENTION (total UUIDs = {agg_uuids}) ====================")
     print("off  role        w1%    thin(2-16)%  thick(>16)%")
     for off in range(-1, 37):
         idx = off + 1

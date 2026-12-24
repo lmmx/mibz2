@@ -14,7 +14,6 @@ Compares solver-optimal schedules against:
   - CP-SAT Optimal: StrictR (max |D| s.t. r_next <= r_cur), MinRnext, MinQperDel
   - Plus Global Multi-Step Exact Optimum on small instances (n <= 18)!
 """
-
 import hashlib
 import json
 import os
@@ -31,7 +30,6 @@ from deep_analysis import bwt_forward, runs_from_seq, ref_inverse_bwt, self_run_
 # ---------------------------------------------------------------------------
 # 1. Exact Generalized Selective BWT-Space Contraction (Forward & Dual)
 # ---------------------------------------------------------------------------
-
 
 def compute_C_and_LF(L, sigma):
     n = len(L)
@@ -142,7 +140,7 @@ def apply_selective_forward(L, p, p_offset, sym_len, sym_to_rule, rules, in_L, i
                     nid = len(new_sym_to_rule)
                     rb = sym_to_rule[b]
                     rid = len(rules)
-                    rules.append(("pair", rc, rb))
+                    rules.append(('pair', rc, rb))
                     sym_len.append(sym_len[rc] + sym_len[rb])
                     new_sym_to_rule.append(rid)
                     pair_to_id[(c, b)] = nid
@@ -288,7 +286,7 @@ def apply_selective_dual(L, p, p_offset, sym_len, sym_to_rule, rules, in_L, in_R
                 ra = sym_to_rule[key[1]]
                 rb = sym_to_rule[key[2]]
                 rid = len(rules)
-                rules.append(("pair", ra, rb))
+                rules.append(('pair', ra, rb))
                 sym_len.append(sym_len[ra] + sym_len[rb])
                 new_sym_to_rule.append(rid)
             else:
@@ -354,32 +352,16 @@ def verify_polarity_and_selective():
     # Dual D*=LF(D)={0} gives S={1,2,3}, F'=[1, 1, X_{0,1}], LF_S(1)=2, LF_S(3)=1 -> L'=[1, X_{0,1}, 1],
     # inverting LF_S on fiber 1 (LF_S(1)=2 > LF_S(3)=1), breaking BWT monotonicity!
     L_w = [1, 1, 1, 0]
-    res = apply_selective_dual(
-        L_w,
-        0,
-        0,
-        [1, 1],
-        [0, 1],
-        [("base", 0), ("base", 1)],
-        [True, False],
-        [False, True],
-        {(0, 1)},
-    )
+    res = apply_selective_dual(L_w, 0, 0, [1, 1], [0, 1], [('base', 0), ('base', 1)], [True, False], [False, True], {(0, 1)})
     L_next_w = res[0]
-    assert L_next_w == [
-        0,
-        1,
-        0,
-    ]  # 0=uncon '1', 1=X_{0,1} -> standard LF' maps 0->0 (1-cycle!) instead of 1->2, 3->1!
-    print(
-        "[PROVED & WITNESSED] Dual-Polarity (R absorbs L) breaks LF-fiber monotonicity on n=4: L=[1,1,1,0] -> L'=[1, X_{0,1}, 1] (LF_S(1)=2 > LF_S(3)=1)."
-    )
+    assert L_next_w == [0, 1, 0]  # 0=uncon '1', 1=X_{0,1} -> standard LF' maps 0->0 (1-cycle!) instead of 1->2, 3->1!
+    print("[PROVED & WITNESSED] Dual-Polarity (R absorbs L) breaks LF-fiber monotonicity on n=4: L=[1,1,1,0] -> L'=[1, X_{0,1}, 1] (LF_S(1)=2 > LF_S(3)=1).")
+
 
 
 # ---------------------------------------------------------------------------
 # 2. Exact CP-SAT Single-Step Optimizer over Generalized Move Space
 # ---------------------------------------------------------------------------
-
 
 def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_limit=1.0):
     """
@@ -423,10 +405,7 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
         return None
 
     # Precompute followers per symbol a in increasing b order (including self-loops for contiguity!)
-    followers_of = [
-        sorted({a_b[1] for a_b in [(c, b) for b in range(sigma) for (c, _) in f_runs[b] if c == a]})
-        for a in range(sigma)
-    ]
+    followers_of = [sorted({a_b[1] for a_b in [(c, b) for b in range(sigma) for (c, _) in f_runs[b] if c == a]}) for a in range(sigma)]
     runs_per_sym = Counter(c for c, _ in runs)
 
     def build_base_model():
@@ -437,7 +416,7 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
             m.Add(is_L[s] + is_R[s] <= 1)
 
         take = {}
-        for a, b in bigram_w:
+        for (a, b) in bigram_w:
             t = m.NewBoolVar(f"t_{a}_{b}")
             m.Add(t <= is_L[a])
             m.Add(t <= is_R[b])
@@ -466,7 +445,7 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
                         else:
                             left_uncon.append(1)
                     right_uncon = []
-                    for d2 in foll[idx_b + 1 :]:
+                    for d2 in foll[idx_b + 1:]:
                         if (a, d2) in take:
                             right_uncon.append(1 - take[(a, d2)])
                         else:
@@ -483,9 +462,7 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
         # Exact r_next encoding (exact when not allow_splits; exact upper bound when allow_splits=True,
         # and exact if we track same-symbol merges!).
         # For each row i, del_row[i] == take[(L[i], F[i])] (or 0 if L[i]==F[i]).
-        del_row = [
-            take[(L[i], F[i])] if (L[i], F[i]) in take else m.NewConstant(0) for i in range(n)
-        ]
+        del_row = [take[(L[i], F[i])] if (L[i], F[i]) in take else m.NewConstant(0) for i in range(n)]
 
         # Contracted flag of row i's outgoing LF edge: out_con[i] == del_row[LF[i]]
         # Two surviving rows i1 < i2 merge iff:
@@ -585,9 +562,7 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
         lam_num, lam_den = 1000, 1
         best_sol = None
         for _ in range(6):
-            m, is_L, is_R, take, del_expr, r_next_expr, q_con_expr, new_pairs_expr = (
-                build_base_model()
-            )
+            m, is_L, is_R, take, del_expr, r_next_expr, q_con_expr, new_pairs_expr = build_base_model()
             # Prefer larger |D| on exact tie via tiny epsilon
             m.Minimize((lam_den * q_con_expr - lam_num * del_expr) * 1000 - del_expr)
             status = solver.Solve(m)
@@ -611,7 +586,6 @@ def solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_li
 # 3. Run Full Schedule Comparison Across Baselines & CP-SAT Oracles
 # ---------------------------------------------------------------------------
 
-
 def run_schedule(L_init, p_init, strategy):
     """
     Execute a full contraction schedule from (L_init, p_init) to n=1 (or fixed point),
@@ -622,7 +596,7 @@ def run_schedule(L_init, p_init, strategy):
     uniq = sorted(set(L_init))
     mp = {c: i for i, c in enumerate(uniq)}
     L = [mp[c] for c in L_init]
-    rules = [("base", c) for c in uniq]
+    rules = [('base', c) for c in uniq]
     sym_len = [1] * len(uniq)
     sym_to_rule = list(range(len(uniq)))
     p = p_init
@@ -672,14 +646,10 @@ def run_schedule(L_init, p_init, strategy):
             pos += w
 
         # Trigger self-run contraction when all non-self gone or >= 15% self-edges
-        if self_cnt > 0 and (
-            self_cnt == n or self_cnt >= 0.15 * n or strategy.startswith("lazard")
-        ):
+        if self_cnt > 0 and (self_cnt == n or self_cnt >= 0.15 * n or strategy.startswith("lazard")):
             # Wait: for lazard, only eliminate self-runs of min/max or all self-runs when needed
             if self_cnt >= 0.15 * n or all(L[i] == F[i] for i in range(n)):
-                res = self_run_contraction_step(
-                    runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs
-                )
+                res = self_run_contraction_step(runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs)
                 if res[6] is not None:
                     root = sym_to_rule[res[6]]
                     p_off = res[2]
@@ -690,11 +660,7 @@ def run_schedule(L_init, p_init, strategy):
                     L.extend([c] * w)
                 rounds += 1
                 # Count self-run work ~ runs in buckets with self-edges
-                sum_q_con += sum(
-                    len(bucket_runs[c])
-                    for c in range(sigma)
-                    if any(a == c for a, _ in bucket_runs[c])
-                )
+                sum_q_con += sum(len(bucket_runs[c]) for c in range(sigma) if any(a == c for a, _ in bucket_runs[c]))
                 continue
 
         # Choose move according to strategy!
@@ -704,13 +670,9 @@ def run_schedule(L_init, p_init, strategy):
         if strategy == "lazard_min":
             # Eliminate min(Sigma) = 0 (forward: 0 absorbs right; if 0 has self-edges, contract self-runs first)
             if any(a == 0 for a, _ in bucket_runs[0]):
-                res = self_run_contraction_step(
-                    runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs
-                )
+                res = self_run_contraction_step(runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs)
                 if res[6] is not None:
-                    root = sym_to_rule[res[6]]
-                    p_off = res[2]
-                    break
+                    root = sym_to_rule[res[6]]; p_off = res[2]; break
                 out_runs, p, p_off, _, sym_to_rule, _, _ = res
                 L = [c for c, w in out_runs for _ in range(w)]
                 rounds += 1
@@ -722,35 +684,21 @@ def run_schedule(L_init, p_init, strategy):
                 # 0 never precedes anything >0 -> eliminate max instead
                 in_L = [s == sigma - 1 for s in range(sigma)]
                 in_R = [s < sigma - 1 for s in range(sigma)]
-                take_pairs = {
-                    (sigma - 1, b)
-                    for b in range(sigma - 1)
-                    if any(a == sigma - 1 for a, _ in bucket_runs[b])
-                }
+                take_pairs = {(sigma - 1, b) for b in range(sigma - 1) if any(a == sigma - 1 for a, _ in bucket_runs[b])}
 
         elif strategy == "lazard_both":
             # Alpha's bidirectional extreme wavefront: eliminate {0} and {sigma-1} (or best of min/max if they interact)
-            if any(a == 0 for a, _ in bucket_runs[0]) or any(
-                a == sigma - 1 for a, _ in bucket_runs[sigma - 1]
-            ):
-                res = self_run_contraction_step(
-                    runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs
-                )
+            if any(a == 0 for a, _ in bucket_runs[0]) or any(a == sigma - 1 for a, _ in bucket_runs[sigma - 1]):
+                res = self_run_contraction_step(runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs)
                 if res[6] is not None:
-                    root = sym_to_rule[res[6]]
-                    p_off = res[2]
-                    break
+                    root = sym_to_rule[res[6]]; p_off = res[2]; break
                 out_runs, p, p_off, _, sym_to_rule, _, _ = res
                 L = [c for c, w in out_runs for _ in range(w)]
                 rounds += 1
                 continue
             # Check if (0, sigma-1) or (sigma-1, 0) interact
             p0 = {(0, b) for b in range(1, sigma) if any(a == 0 for a, _ in bucket_runs[b])}
-            pmax = {
-                (sigma - 1, b)
-                for b in range(sigma - 1)
-                if any(a == sigma - 1 for a, _ in bucket_runs[b])
-            }
+            pmax = {(sigma - 1, b) for b in range(sigma - 1) if any(a == sigma - 1 for a, _ in bucket_runs[b])}
             # Non-interacting if 0 and sigma-1 don't share endpoints -> both can be in Sigma_L!
             if sigma >= 3 and (0, sigma - 1) not in p0 and (sigma - 1, 0) not in pmax:
                 in_L = [s == 0 or s == sigma - 1 for s in range(sigma)]
@@ -775,19 +723,11 @@ def run_schedule(L_init, p_init, strategy):
                 for asc in (True, False):
                     il = [s < th for s in range(sigma)] if asc else [s >= th for s in range(sigma)]
                     ir = [not x for x in il]
-                    w_tot = sum(
-                        w for b in range(sigma) if ir[b] for a, w in bucket_runs[b] if il[a]
-                    )
+                    w_tot = sum(w for b in range(sigma) if ir[b] for a, w in bucket_runs[b] if il[a])
                     if w_tot > best_w:
                         best_w = w_tot
                         in_L, in_R = il, ir
-                        take_pairs = {
-                            (a, b)
-                            for b in range(sigma)
-                            if ir[b]
-                            for a, _ in bucket_runs[b]
-                            if il[a]
-                        }
+                        take_pairs = {(a, b) for b in range(sigma) if ir[b] for a, _ in bucket_runs[b] if il[a]}
 
         elif strategy in ("bdmr_greedy", "bdmr_maxcut"):
             # Greedy Max-Cut (for bdmr_greedy, prefer threshold if >= 80% of maxcut)
@@ -799,100 +739,60 @@ def run_schedule(L_init, p_init, strategy):
                         if a == b:
                             continue
                         if b == s and a < s:
-                            if col[a] == 0:
-                                w0 += w
-                            else:
-                                w1 += w
+                            if col[a] == 0: w0 += w
+                            else: w1 += w
                         elif a == s and b < s:
-                            if col[b] == 0:
-                                w0 += w
-                            else:
-                                w1 += w
+                            if col[b] == 0: w0 += w
+                            else: w1 += w
                 col[s] = 1 if w0 >= w1 else 0
-            c01 = sum(
-                w
-                for b in range(sigma)
-                if col[b] == 1
-                for a, w in bucket_runs[b]
-                if a != b and col[a] == 0
-            )
-            c10 = sum(
-                w
-                for b in range(sigma)
-                if col[b] == 0
-                for a, w in bucket_runs[b]
-                if a != b and col[a] == 1
-            )
+            c01 = sum(w for b in range(sigma) if col[b] == 1 for a, w in bucket_runs[b] if a != b and col[a] == 0)
+            c10 = sum(w for b in range(sigma) if col[b] == 0 for a, w in bucket_runs[b] if a != b and col[a] == 1)
             if c01 >= c10:
-                il_mc = [c == 0 for c in col]
-                ir_mc = [c == 1 for c in col]
-                mc_w = c01
+                il_mc = [c == 0 for c in col]; ir_mc = [c == 1 for c in col]; mc_w = c01
             else:
-                il_mc = [c == 1 for c in col]
-                ir_mc = [c == 0 for c in col]
-                mc_w = c10
+                il_mc = [c == 1 for c in col]; ir_mc = [c == 0 for c in col]; mc_w = c10
             best_th_w = 0
             il_th = ir_th = None
             if strategy == "bdmr_greedy":
                 for th in range(1, sigma):
                     for asc in (True, False):
-                        il = (
-                            [s < th for s in range(sigma)]
-                            if asc
-                            else [s >= th for s in range(sigma)]
-                        )
+                        il = [s < th for s in range(sigma)] if asc else [s >= th for s in range(sigma)]
                         ir = [not x for x in il]
-                        wt = sum(
-                            w for b in range(sigma) if ir[b] for a, w in bucket_runs[b] if il[a]
-                        )
+                        wt = sum(w for b in range(sigma) if ir[b] for a, w in bucket_runs[b] if il[a])
                         if wt > best_th_w:
                             best_th_w, il_th, ir_th = wt, il, ir
             if strategy == "bdmr_greedy" and best_th_w >= 0.80 * mc_w and best_th_w > 0:
                 in_L, in_R = il_th, ir_th
             else:
                 in_L, in_R = il_mc, ir_mc
-            take_pairs = {
-                (a, b) for b in range(sigma) if in_R[b] for a, _ in bucket_runs[b] if in_L[a]
-            }
+            take_pairs = {(a, b) for b in range(sigma) if in_R[b] for a, _ in bucket_runs[b] if in_L[a]}
 
         elif strategy == "cpsat_strict_r":
-            sol = solve_cpsat_step(
-                L, sigma, objective="strict_r", allow_splits=False, time_limit=0.5
-            )
+            sol = solve_cpsat_step(L, sigma, objective="strict_r", allow_splits=False, time_limit=0.5)
             if sol is not None:
                 in_L, in_R, take_pairs, _ = sol
             else:
                 # Fallback to self-run or min_rnext if no strict_r pair move exists
-                sol2 = solve_cpsat_step(
-                    L, sigma, objective="min_rnext", allow_splits=False, time_limit=0.5
-                )
+                sol2 = solve_cpsat_step(L, sigma, objective="min_rnext", allow_splits=False, time_limit=0.5)
                 if sol2 is not None:
                     in_L, in_R, take_pairs, _ = sol2
 
         elif strategy == "cpsat_min_rnext":
-            sol = solve_cpsat_step(
-                L, sigma, objective="min_rnext", allow_splits=False, time_limit=0.5
-            )
+            sol = solve_cpsat_step(L, sigma, objective="min_rnext", allow_splits=False, time_limit=0.5)
             if sol is not None:
                 in_L, in_R, take_pairs, _ = sol
 
         elif strategy == "cpsat_min_q_ratio":
-            sol = solve_cpsat_step(
-                L, sigma, objective="min_q_ratio", allow_splits=False, time_limit=0.5
-            )
+            sol = solve_cpsat_step(L, sigma, objective="min_q_ratio", allow_splits=False, time_limit=0.5)
             if sol is not None:
                 in_L, in_R, take_pairs, _ = sol
 
         if not take_pairs:
             # Must have self-edges left
             if self_cnt > 0:
-                res = self_run_contraction_step(
-                    runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs
-                )
+                res = self_run_contraction_step(runs, sigma, n, p, p_off, sym_len, sym_to_rule, rules, C, bucket_runs)
                 if res[6] is not None:
-                    root = sym_to_rule[res[6]]
-                    p_off = res[2]
-                    break
+                    root = sym_to_rule[res[6]]; p_off = res[2]; break
                 out_runs, p, p_off, _, sym_to_rule, _, _ = res
                 L = [c for c, w in out_runs for _ in range(w)]
                 rounds += 1
@@ -904,9 +804,7 @@ def run_schedule(L_init, p_init, strategy):
         # Record structural diagnostics (idle fraction & partial selectivity!)
         idle_cnt = sum(1 for s in range(sigma) if not in_L[s] and not in_R[s])
         idle_fracs.append(idle_cnt / sigma)
-        full_bipartite = {
-            (a, b) for b in range(sigma) if in_R[b] for a, _ in bucket_runs[b] if in_L[a]
-        }
+        full_bipartite = {(a, b) for b in range(sigma) if in_R[b] for a, _ in bucket_runs[b] if in_L[a]}
         if full_bipartite:
             partial_sel_fracs.append(len(take_pairs) / len(full_bipartite))
 
@@ -923,11 +821,10 @@ def run_schedule(L_init, p_init, strategy):
     stk, out = [root], []
     while stk:
         rl = rules[stk.pop()]
-        if rl[0] == "base":
+        if rl[0] == 'base':
             out.append(rl[1])
-        elif rl[0] == "pair":
-            stk.append(rl[2])
-            stk.append(rl[1])
+        elif rl[0] == 'pair':
+            stk.append(rl[2]); stk.append(rl[1])
         else:
             stk.extend([rl[1]] * rl[2])
     d = len(out)
@@ -997,21 +894,18 @@ def build_benchmark_suite():
     C = [0] * 256
     tot = 0
     for c in range(256):
-        C[c] = tot
-        tot += counts[c]
+        C[c] = tot; tot += counts[c]
     F = bytearray(len(raw_L))
     for c in range(256):
-        F[C[c] : C[c] + counts[c]] = bytes([c]) * counts[c]
+        F[C[c]:C[c] + counts[c]] = bytes([c]) * counts[c]
     pos = C[:]
     FL = [0] * len(raw_L)
     for i, x in enumerate(raw_L):
-        FL[pos[x]] = i
-        pos[x] += 1
+        FL[pos[x]] = i; pos[x] += 1
     txt = bytearray()
     cur = b0["primary_index"]
     for _ in range(4000):
-        txt.append(F[cur])
-        cur = FL[cur]
+        txt.append(F[cur]); cur = FL[cur]
     # Extract 3 authentic JSON slices of lengths 28, 36, 48!
     s1 = list(txt[0:28])
     s2 = list(txt[120:156])
@@ -1039,13 +933,8 @@ def main():
         "cpsat_min_q_ratio",
     ]
 
-    print(
-        f"\n=== CP-SAT OPTIMAL SCHEDULE DISCOVERY ({len(suite)} DIVERSE VALID BWTs, n=14..48) ==="
-    )
-    agg = {
-        s: {"rounds": 0, "sum_r": 0, "sum_q": 0, "rules": 0, "r_viol": 0, "idle": [], "sel": []}
-        for s in strategies
-    }
+    print(f"\n=== CP-SAT OPTIMAL SCHEDULE DISCOVERY ({len(suite)} DIVERSE VALID BWTs, n=14..48) ===")
+    agg = {s: {"rounds": 0, "sum_r": 0, "sum_q": 0, "rules": 0, "r_viol": 0, "idle": [], "sel": []} for s in strategies}
 
     for name, T in suite:
         L, p = bwt_forward(T)
@@ -1063,15 +952,13 @@ def main():
             agg[strat]["idle"].append(st["avg_idle"])
             agg[strat]["sel"].append(st["avg_sel"])
             print(
-                f"  {strat:18s}: rnd={st['rounds']:2d}, sum_r={st['sum_r']:3d} ({st['sum_r'] / r0:4.2f}x), "
-                f"max_r={st['max_r']:2d} ({st['max_r'] / r0:.2f}x), max_sig={st['max_sigma']:2d}, "
+                f"  {strat:18s}: rnd={st['rounds']:2d}, sum_r={st['sum_r']:3d} ({st['sum_r']/r0:4.2f}x), "
+                f"max_r={st['max_r']:2d} ({st['max_r']/r0:.2f}x), max_sig={st['max_sigma']:2d}, "
                 f"Q_con={st['sum_q_con']:3d}, rules={st['rules']:2d}, idle={st['avg_idle']:.2f}, sel={st['avg_sel']:.2f}"
             )
 
     print("\n=== AGGREGATE SUMMARY ACROSS ALL 14 BENCHMARK INSTANCES ===")
-    print(
-        f"{'Strategy':18s} | {'TotRnd':>6s} | {'TotSumR':>7s} | {'TotQcon':>7s} | {'TotRules':>8s} | {'r>r0':>4s} | {'AvgIdle':>7s} | {'AvgSel':>6s}"
-    )
+    print(f"{'Strategy':18s} | {'TotRnd':>6s} | {'TotSumR':>7s} | {'TotQcon':>7s} | {'TotRules':>8s} | {'r>r0':>4s} | {'AvgIdle':>7s} | {'AvgSel':>6s}")
     for strat in strategies:
         a = agg[strat]
         ai = sum(a["idle"]) / len(a["idle"])

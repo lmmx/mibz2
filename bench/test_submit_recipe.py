@@ -162,19 +162,14 @@ class Submit(unittest.TestCase):
 
     def receipts(self):
         tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
-        return {
-            t.rsplit("/", 1)[1]: json.loads(git(self.remote, "show", f"evidence:{t}"))
-            for t in tree
-            if t.startswith("receipts/")
-        }
+        return {t.rsplit("/", 1)[1]: json.loads(git(self.remote, "show", f"evidence:{t}"))
+                for t in tree if t.startswith("receipts/")}
 
     def test_a_manual_run_publishes_its_own_receipts_and_posts_nothing(self):
         for recipe, rc in (("stray", 0), ("failing", 3)):
             with self.subTest(recipe=recipe):
                 git(self.remote, "update-ref", "-d", "refs/heads/evidence")
-                subprocess.run(
-                    ["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work
-                )
+                subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work)
                 r = self.submit(recipe)
                 self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
                 recs = self.receipts()
@@ -190,9 +185,7 @@ class Submit(unittest.TestCase):
         for var in ("AWAIT_SUBMIT_NOTICES", "WORKSTATION_NO_RECEIPTS"):
             with self.subTest(var=var):
                 git(self.remote, "update-ref", "-d", "refs/heads/evidence")
-                subprocess.run(
-                    ["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work
-                )
+                subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work)
                 self.env[var] = "0" if var == "AWAIT_SUBMIT_NOTICES" else "1"
                 r = self.submit("stray")
                 del self.env[var]

@@ -48,7 +48,7 @@ def check(h):
     for first in (0, 1):
         for direction in (wire, wire[::-1]):
             source = iter(direction)
-            assert not all(any(v == w for v in source) for w in demand[first : first + 3])
+            assert not all(any(v == w for v in source) for w in demand[first:first + 3])
     alternate = lap[:2] + ["00", "0"] + lap[4:]
     assert "".join(alternate) == text and Counter(alternate) == Counter(lap)
     other = {i % n for i in accumulate(map(len, alternate))}

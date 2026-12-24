@@ -4,7 +4,6 @@ Diagnostic measurements on the 6 authenticated Wikidata BWT blocks in /tmp/mibz2
 Verifies SHA-256 against manifest.json, builds exact Open retained permutation G (LIMIT=16),
 and measures exact Multi-Frontal Bucket-Order Schur Elimination (MF-BSE) statistics.
 """
-
 import hashlib
 import json
 import os
@@ -297,7 +296,7 @@ def main():
         )
         assert r == entry["r"]
         print(
-            f"{entry['file']:<12} {entry['n']:>7} {r:>7} {w1 / r:>6.3f} {m:>7} {m / entry['n']:>6.3f} {thick_r:>7}"
+            f"{entry['file']:<12} {entry['n']:>7} {r:>7} {w1/r:>6.3f} {m:>7} {m/entry['n']:>6.3f} {thick_r:>7}"
         )
         open_data.append((entry, data, LF, m, p_idx, G, W))
 
@@ -312,8 +311,8 @@ def main():
         print(
             f"{entry['file']:<12} {st['m']:>7} {st['S']:>5} {st['initial_intra']:>9} "
             f"{st['total_intra_contracted']:>8} {st['total_shortcuts_emitted']:>9} "
-            f"{st['total_shortcuts_emitted'] / st['m']:>6.4f} {st['max_bucket_edges']:>7} "
-            f"{2 * st['S']:>5} {st['max_chain_len']:>5}"
+            f"{st['total_shortcuts_emitted']/st['m']:>6.4f} {st['max_bucket_edges']:>7} "
+            f"{2*st['S']:>5} {st['max_chain_len']:>5}"
         )
 
     print("\n=== MF-BSE Scaling Across K on block-0.L (Open Retained G) ===")
@@ -321,10 +320,10 @@ def main():
     for K in [16, 32, 64, 128, 256]:
         st = simulate_mfbse(G0, W0, p0, K=K)
         print(
-            f"K={K:>3} S={st['S']:>5} L1_state~{st['S'] * 16 // 1024:>3}KiB "
-            f"Sc/m={st['total_shortcuts_emitted'] / st['m']:.4f} "
-            f"TotRead/m={st['total_bucket_edges_read'] / st['m']:.4f} "
-            f"MaxBktE/2S={st['max_bucket_edges'] / (2 * st['S']):.3f} "
+            f"K={K:>3} S={st['S']:>5} L1_state~{st['S']*16//1024:>3}KiB "
+            f"Sc/m={st['total_shortcuts_emitted']/st['m']:.4f} "
+            f"TotRead/m={st['total_bucket_edges_read']/st['m']:.4f} "
+            f"MaxBktE/2S={st['max_bucket_edges']/(2*st['S']):.3f} "
             f"MaxCh={st['max_chain_len']}"
         )
 

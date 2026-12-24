@@ -4,7 +4,6 @@
 2. Test whether BOTH mode can be forced to Omega(n) steps & symbols even when r << n (middle-delimiter attack).
 3. Verify exactness and stats on all 6 Wikidata blocks.
 """
-
 import itertools
 import random
 import sys
@@ -92,12 +91,10 @@ def test_middle_delimiter_blowup():
             got, st = va.lazard_decode(L, p, mode=mode, measure=True)
             assert got == T
             r = st["r"]
-            print(
-                f"    [{mode:4s}] r={r:4d} (r/n={r / len(T):.4f}) | rounds={st['rounds']:4d} steps={st['steps']:5d} "
-                f"tot_syms={st['tot_syms']:5d} ({st['tot_syms'] / r:5.2f}r) "
-                f"max_live_r={st['max_live_r']:4d} ({st['max_live_r'] / r:.2f}r) "
-                f"ux={st['ux_runs']:5d} ({st['ux_runs'] / r:5.2f}r) h={st['slp_height']:4d}"
-            )
+            print(f"    [{mode:4s}] r={r:4d} (r/n={r/len(T):.4f}) | rounds={st['rounds']:4d} steps={st['steps']:5d} "
+                  f"tot_syms={st['tot_syms']:5d} ({st['tot_syms']/r:5.2f}r) "
+                  f"max_live_r={st['max_live_r']:4d} ({st['max_live_r']/r:.2f}r) "
+                  f"ux={st['ux_runs']:5d} ({st['ux_runs']/r:5.2f}r) h={st['slp_height']:4d}")
 
 
 def test_wikidata_alpha():

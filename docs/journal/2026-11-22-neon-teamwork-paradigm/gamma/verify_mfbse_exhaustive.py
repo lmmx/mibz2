@@ -11,7 +11,6 @@ Covers:
 Checks exact byte-for-byte text recovery AND exact Zero-Fill Schur invariants
 (max_bucket_edges <= 2*S, shortcuts_emitted <= m - 1, zero random reads in backward pass).
 """
-
 import itertools
 import random
 
@@ -296,21 +295,11 @@ def main():
                     assert rec == ref, f"Ternary arb mismatch: L={L}, p={p}, K={K}"
                     tern_all_col_cases += 1
 
-    print(
-        f"[VERIFIED] MF-BSE Binary BWTs (n=1..8, all strings, multiple K):          {bin_bwt_cases} cases PASSED"
-    )
-    print(
-        f"[VERIFIED]   of which periodic binary BWT cases:                          {periodic_cases} cases PASSED"
-    )
-    print(
-        f"[VERIFIED] MF-BSE Arbitrary Binary (L, p) (n=1..8, all L x all p x K):   {bin_all_col_cases} cases PASSED ({multicycle_cases} multi-cycle columns)"
-    )
-    print(
-        f"[VERIFIED] MF-BSE Ternary BWTs (n=1..5, all strings, multiple K):         {tern_bwt_cases} cases PASSED"
-    )
-    print(
-        f"[VERIFIED] MF-BSE Arbitrary Ternary (L, p) (n=1..5, all L x all p x K):  {tern_all_col_cases} cases PASSED"
-    )
+    print(f"[VERIFIED] MF-BSE Binary BWTs (n=1..8, all strings, multiple K):          {bin_bwt_cases} cases PASSED")
+    print(f"[VERIFIED]   of which periodic binary BWT cases:                          {periodic_cases} cases PASSED")
+    print(f"[VERIFIED] MF-BSE Arbitrary Binary (L, p) (n=1..8, all L x all p x K):   {bin_all_col_cases} cases PASSED ({multicycle_cases} multi-cycle columns)")
+    print(f"[VERIFIED] MF-BSE Ternary BWTs (n=1..5, all strings, multiple K):         {tern_bwt_cases} cases PASSED")
+    print(f"[VERIFIED] MF-BSE Arbitrary Ternary (L, p) (n=1..5, all L x all p x K):  {tern_all_col_cases} cases PASSED")
 
 
 if __name__ == "__main__":

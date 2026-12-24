@@ -108,9 +108,7 @@ class BuildLeanDocsTests(unittest.TestCase):
             conn = sqlite3.connect(str(db_path))
             imports = list(conn.execute("SELECT importer, imported FROM module_imports"))
             self.assertEqual(imports, [("LeanBwt", "LeanBwt.BWT")])
-            ext_rows = dict(
-                conn.execute("SELECT name, module_name FROM name_info WHERE render = 0")
-            )
+            ext_rows = dict(conn.execute("SELECT name, module_name FROM name_info WHERE render = 0"))
             self.assertEqual(
                 ext_rows,
                 {
@@ -156,11 +154,7 @@ class BuildLeanDocsTests(unittest.TestCase):
             anchors_by_file: dict[str, set[str]] = {}
             for st in meta["stages"]:
                 for sym in st["lean_symbols"]:
-                    rel = (
-                        Path(sym["file"].removeprefix("research/lean-bwt/"))
-                        .with_suffix(".html")
-                        .as_posix()
-                    )
+                    rel = Path(sym["file"].removeprefix("research/lean-bwt/")).with_suffix(".html").as_posix()
                     anchors_by_file.setdefault(rel, set()).add(sym["name"])
             for _mod, rel_lean in modules:
                 rel_html = rel_lean.with_suffix(".html").as_posix()

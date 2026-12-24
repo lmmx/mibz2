@@ -115,9 +115,7 @@ def describe(data: dict, family: str, driver: Path | None, threads: list[int] | 
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(
-        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
-    )
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     for name in ("args", "describe", "settle-free"):
         p = sub.add_parser(name)

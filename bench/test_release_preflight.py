@@ -829,8 +829,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(ok_elsewhere["pass"], ok_elsewhere)
         self.assertEqual(len(ok_elsewhere["memory_reports"]), 3, ok_elsewhere)
         self.assertTrue(
-            all("wikidata @ 10T wall 0.81" in r for r in ok_elsewhere["memory_reports"]),
-            ok_elsewhere,
+            all("wikidata @ 10T wall 0.81" in r for r in ok_elsewhere["memory_reports"]), ok_elsewhere
         )
 
         # A gain below 5% does not carry growth by rule
@@ -848,7 +847,9 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
     def test_04c_primary_loss_is_workload_weighted(self) -> None:
         """PERFORMANCE-POLICY §2 rule 2 (owner #3336): Wikidata precedence, a delegated envelope."""
         # pinned-4-shaped: Wikidata 4T -33%, text 4T +3% -> delegated, reported, PASS
-        ok = rp.judge_runs(make_paired_rows(wall_ratios={("wikidata", 4): 0.67, ("text", 4): 1.03}))
+        ok = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 4): 0.67, ("text", 4): 1.03})
+        )
         self.assertTrue(ok["pass"], ok)
         self.assertEqual(ok["regressions"], [])
         self.assertIn("inside the delegated envelope", "\n".join(ok["primary_reports"]))
@@ -1065,29 +1066,18 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         candidate = self.repo.commit("perf: qualify decoder")
         control = self.repo.commit("ops: dispatch control")
         tar_bytes, digest = build_tarball_bytes(
-            rows=make_paired_rows(),
-            candidate_sha=candidate,
-            base_sha=self.repo.v0517_sha,
+            rows=make_paired_rows(), candidate_sha=candidate, base_sha=self.repo.v0517_sha,
         )
         bundle = "release-preflight/20261128T010910Z.tar.gz"
         evidence, _ = self.repo.publish_evidence(bundle, tar_bytes)
         self.repo.write_preflight_delta(
-            "2026-11-28-pin.md",
-            candidate_sha=candidate,
-            base_sha=self.repo.v0517_sha,
-            ev_commit=evidence,
-            bundle_path=bundle,
-            sha256=digest,
-            recalibration="completed",
-            recalibration_commit=candidate,
+            "2026-11-28-pin.md", candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            ev_commit=evidence, bundle_path=bundle, sha256=digest,
+            recalibration="completed", recalibration_commit=candidate,
         )
         for path in (
-            ".github/ci_scope.py",
-            ".github/workflows/deploy.yml",
-            ".github/workflows/bench.yml",
-            "bench/workstation-queue.txt",
-            "examples/ab.rs",
-            "src/open/dense.rs",
+            ".github/ci_scope.py", ".github/workflows/deploy.yml", ".github/workflows/bench.yml",
+            "bench/workstation-queue.txt", "examples/ab.rs", "src/open/dense.rs",
         ):
             self.repo.write(path, "# concurrent change\n")
         latest = self.repo.commit("infra and decoder advance during qualification")
@@ -1097,37 +1087,22 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertEqual(result["head"], candidate)
         self.assertEqual(result["candidate_sha"], candidate)
         cli = subprocess.run(
-            [
-                sys.executable,
-                str(REPO_ROOT / "bench/release_preflight.py"),
-                "verify",
-                "--repo",
-                str(self.repo.work),
-                "--expected-head",
-                control,
-                "--candidate",
-                candidate,
-                "--json",
-                "--no-fetch",
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
+            [sys.executable, str(REPO_ROOT / "bench/release_preflight.py"), "verify",
+             "--repo", str(self.repo.work), "--expected-head", control, "--candidate", candidate,
+             "--json", "--no-fetch"],
+            check=True, capture_output=True, text=True,
         )
         self.assertEqual(json.loads(cli.stdout)["head"], candidate)
         replacement = rp.verify_release(self.repo.work, expected_head=control, candidate=latest)
         self.assertFalse(replacement["allowed"], replacement)
         self.assertIn("examples/ab.rs", replacement["reason"])
-        self.assertFalse(
-            rp.verify_release(self.repo.work, expected_head=latest, candidate=candidate)["allowed"]
-        )
+        self.assertFalse(rp.verify_release(self.repo.work, expected_head=latest, candidate=candidate)["allowed"])
 
         # A new pin supersedes the old candidate without invalidating its physical bundle.
         git(self.repo.work, "checkout", "master")
         claim = "frontier/claims/release-0-5-18.toml"
         self.repo.write(
-            claim,
-            f'id = "release-0-5-18"\nstatus = "open"\ncandidate_pin = "{latest}"\n',
+            claim, f'id = "release-0-5-18"\nstatus = "open"\ncandidate_pin = "{latest}"\n',
         )
         self.repo.commit("frontier: supersede the earlier release candidate")
         git(self.repo.work, "checkout", "--detach", control)
@@ -1150,24 +1125,18 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.repo.write("src/open/dense.rs", "// decoder under test\n")
         candidate = self.repo.commit("perf: qualify decoder")
         tar_bytes, digest = build_tarball_bytes(
-            rows=make_paired_rows(),
-            candidate_sha=candidate,
-            base_sha=self.repo.v0517_sha,
-            inputs_txt=DEFAULT_INPUTS_TXT
-            + (f"measurement_contract={rp.MEASUREMENT_CONTRACT}\nrunner_commit={candidate}\n"),
+            rows=make_paired_rows(), candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            inputs_txt=DEFAULT_INPUTS_TXT + (
+                f"measurement_contract={rp.MEASUREMENT_CONTRACT}\nrunner_commit={candidate}\n"
+            ),
             extra_files={"outcome.txt": b"VALID FAIL: frozen verdict\n"},
         )
         bundle = "release-preflight/20261128T010911Z.tar.gz"
         evidence, _ = self.repo.publish_evidence(bundle, tar_bytes)
         head = self.repo.write_preflight_delta(
-            "2026-11-28-frozen-fail.md",
-            candidate_sha=candidate,
-            base_sha=self.repo.v0517_sha,
-            ev_commit=evidence,
-            bundle_path=bundle,
-            sha256=digest,
-            recalibration="completed",
-            recalibration_commit=candidate,
+            "2026-11-28-frozen-fail.md", candidate_sha=candidate, base_sha=self.repo.v0517_sha,
+            ev_commit=evidence, bundle_path=bundle, sha256=digest,
+            recalibration="completed", recalibration_commit=candidate,
         )
         result = rp.verify_release(self.repo.work, expected_head=head, candidate=candidate)
         self.assertTrue(result["verdict"]["valid"])
@@ -1175,12 +1144,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertFalse(result["allowed"])
 
     def test_release_tag_and_version_sync_keep_concurrent_master_commits(self) -> None:
-        for name in (
-            "release_preflight.py",
-            "release_inputs.py",
-            "primary_tradeoff.py",
-            "sync_release_version.sh",
-        ):
+        for name in ("release_preflight.py", "release_inputs.py", "primary_tradeoff.py", "sync_release_version.sh"):
             self.repo.write(f"bench/{name}", (REPO_ROOT / "bench" / name).read_bytes())
         self.repo.write("src/open/dense.rs", "// qualified decoder\n")
         candidate = self.repo.commit("perf: qualify decoder")
@@ -1204,29 +1168,17 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.repo.tag("py-0.5.18", versioned)
         self.assertEqual(git(self.repo.origin, "rev-parse", "master"), latest)
         self.assertEqual(git(self.repo.origin, "rev-parse", "py-0.5.18^"), candidate)
-        self.assertEqual(
-            git(self.repo.origin, "show", "py-0.5.18:src/open/dense.rs"), "// qualified decoder"
-        )
+        self.assertEqual(git(self.repo.origin, "show", "py-0.5.18:src/open/dense.rs"), "// qualified decoder")
 
         for _ in range(2):
             subprocess.run(
-                ["bash", "bench/sync_release_version.sh", "py-0.5.18"],
-                cwd=self.repo.work,
-                env={**os.environ, **TEST_GIT_ENV},
-                check=True,
-                capture_output=True,
-                text=True,
+                ["bash", "bench/sync_release_version.sh", "py-0.5.18"], cwd=self.repo.work,
+                env={**os.environ, **TEST_GIT_ENV}, check=True, capture_output=True, text=True,
             )
         self.assertEqual(git(self.repo.origin, "rev-parse", "master^1"), latest)
         self.assertEqual(git(self.repo.origin, "rev-parse", "master^2"), versioned)
-        self.assertEqual(
-            git(self.repo.origin, "show", "master:src/open/dense.rs"),
-            "// concurrent work for the next release",
-        )
-        self.assertEqual(
-            git(self.repo.origin, "show", "master:.github/workflows/test.yml"),
-            "# concurrent validation change",
-        )
+        self.assertEqual(git(self.repo.origin, "show", "master:src/open/dense.rs"), "// concurrent work for the next release")
+        self.assertEqual(git(self.repo.origin, "show", "master:.github/workflows/test.yml"), "# concurrent validation change")
 
     def test_native_recalibration_ignores_python_packaging_and_ci_routing(self) -> None:
         measured = self.repo.commit("measure native worker cost")
@@ -1235,20 +1187,18 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
             "preflight_recalibration_commit": measured,
             "preflight_recalibration_evidence": "archived sweep",
         }
-        self.repo.write("pyproject.toml", '[project]\nname = "mibz2"\nversion = "0.5.17"\n')
+        self.repo.write("pyproject.toml", "[project]\nname = \"mibz2\"\nversion = \"0.5.17\"\n")
         self.repo.write(".github/ci_scope.py", "# tag routing invariant\n")
         candidate = self.repo.commit("packaging and routing")
         kwargs = dict(worker_cost_paths=["src/open.rs"], remote="origin", fetch=False)
-        self.assertEqual(
-            rp._check_recalibration_5c(self.repo.work, receipt, candidate_sha=candidate, **kwargs),
-            [],
-        )
+        self.assertEqual(rp._check_recalibration_5c(
+            self.repo.work, receipt, candidate_sha=candidate, **kwargs
+        ), [])
         self.repo.write(".cargo/config.toml", "[build]\nrustflags = []\n")
         changed = self.repo.commit("compiler inputs change")
-        self.assertIn(
-            ".cargo/config.toml",
-            rp._check_recalibration_5c(self.repo.work, receipt, candidate_sha=changed, **kwargs)[0],
-        )
+        self.assertIn(".cargo/config.toml", rp._check_recalibration_5c(
+            self.repo.work, receipt, candidate_sha=changed, **kwargs
+        )[0])
 
     # ------------------------------------------------------------------
     # 7. Non-performance metadata-only changes (whole release & post-preflight reuse)
@@ -1557,21 +1507,13 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         res_valid = rp.verify_release(self.repo.work, expected_head=head3)
         self.assertTrue(res_valid["allowed"], res_valid)
 
-        self.repo.write(
-            "src/parallel.rs", "pub const TRIMMED_WORKERS: usize = 8;\nfn changed_worker() {}\n"
-        )
+        self.repo.write("src/parallel.rs", "pub const TRIMMED_WORKERS: usize = 8;\nfn changed_worker() {}\n")
         worker_change = self.repo.commit("perf: change work inside parallel.rs")
         problems = rp._check_recalibration_5c(
-            self.repo.work,
-            {
-                "preflight_recalibration": "completed",
-                "preflight_recalibration_commit": cand2,
-                "preflight_recalibration_evidence": "archived sweep",
-            },
-            worker_cost_paths=["src/parallel.rs"],
-            candidate_sha=worker_change,
-            remote="origin",
-            fetch=False,
+            self.repo.work, {"preflight_recalibration": "completed",
+                             "preflight_recalibration_commit": cand2,
+                             "preflight_recalibration_evidence": "archived sweep"},
+            worker_cost_paths=["src/parallel.rs"], candidate_sha=worker_change, remote="origin", fetch=False,
         )
         self.assertIn("src/parallel.rs", problems[0])
 
@@ -1755,9 +1697,7 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
             m_pos = ship_text.index(mutator, r_start)
             g_pos = ship_text.find("bench/release_preflight.py verify", r_start, m_pos)
             self.assertNotEqual(
-                g_pos
-                if g_pos != -1
-                else ship_text.find('bench/release_preflight.py" verify', r_start, m_pos),
+                g_pos if g_pos != -1 else ship_text.find('bench/release_preflight.py" verify', r_start, m_pos),
                 -1,
                 f".just/ship.just recipe {recipe_name!r} must run release_preflight.py verify before {mutator!r}",
             )
@@ -1863,13 +1803,9 @@ class PythonOnlyReleaseBase(unittest.TestCase):
 
     def test_explicit_python_base_tag_accepted(self) -> None:
         self.tag("py-0.5.24", self.shas[1])
-        tag, sha, err = rp.resolve_previous_release_tag(
-            self.repo, self.shas[3], base_tag="py-0.5.24"
-        )
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="py-0.5.24")
         self.assertEqual((tag, sha, err), ("py-0.5.24", self.shas[1], None))
-        self.assertIsNotNone(
-            rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="0.5.24")[2]
-        )
+        self.assertIsNotNone(rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="0.5.24")[2])
 
 
 if __name__ == "__main__":

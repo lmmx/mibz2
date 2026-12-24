@@ -1,5 +1,4 @@
 """Summarize the two registered block ledgers; x4 repeats each row four times."""
-
 import csv
 from pathlib import Path
 from statistics import median
@@ -19,17 +18,8 @@ def summarize(rows, fields):
     for field in fields:
         values = [int(r[field]) for r in rows]
         first, second = sum(values[:117]), sum(values[117:])
-        print(
-            field,
-            first,
-            second,
-            first + second,
-            4 * (first + second),
-            min(values),
-            int(median(values)),
-            max(values),
-            sep="\t",
-        )
+        print(field, first, second, first + second, 4 * (first + second),
+              min(values), int(median(values)), max(values), sep="\t")
 
 
 def main():

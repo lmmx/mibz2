@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Adversarial Referee Audit of Investigator Beta: BDMR (Pair + Self-Run Contraction)."""
-
 import itertools
 import random
 import sys
@@ -40,9 +39,7 @@ def audit_self_run_adversarial():
         for var in ("A", "B"):
             got, _ = db.decode_recomp(L_mix, p, variant=var)
             assert got == ref, f"FAIL L_mix p={p} var={var}: {got} != {ref}"
-    print(
-        "[PASS] Mixed-sign + middle-fixed-point bucket (delta > 0, delta == 0, delta < 0 in same B_c): all 14 p PASSED!"
-    )
+    print("[PASS] Mixed-sign + middle-fixed-point bucket (delta > 0, delta == 0, delta < 0 in same B_c): all 14 p PASSED!")
 
     # 1b. Test ALL 1000 random multi-cycle columns with heavy self-runs (alphabet 3, 4, 5)
     rng = random.Random(999)
@@ -55,9 +52,7 @@ def audit_self_run_adversarial():
         for var in ("A", "B"):
             got, _ = db.decode_recomp(L, p, variant=var)
             assert got == ref, f"FAIL random arb L={L} p={p} var={var}"
-    print(
-        "[PASS] 1000 random multi-cycle arbitrary columns (|Sigma| in 2..5) PASSED Variants A and B!"
-    )
+    print("[PASS] 1000 random multi-cycle arbitrary columns (|Sigma| in 2..5) PASSED Variants A and B!")
 
     # 1c. QUADRATIC BLOW-UP ATTACK on self_run_contraction_step!
     # Construct a column with ONE bucket B_1 having r_B runs where self_run_contraction_step
@@ -105,8 +100,8 @@ def audit_self_run_adversarial():
         sigma = 2
         n = len(L_quad)
         C = [0, 2 * q, n]
-        bucket_runs = [db.runs_from_seq(L_quad[: 2 * q]), db.runs_from_seq(B1)]
-        rules = [("base", 0), ("base", 1)]
+        bucket_runs = [db.runs_from_seq(L_quad[:2 * q]), db.runs_from_seq(B1)]
+        rules = [('base', 0), ('base', 1)]
         sym_len = [1, 1]
         sym_to_rule = [0, 1]
 
@@ -124,12 +119,9 @@ def audit_self_run_adversarial():
             else:
                 s_runs.append((off, off + w))
             off += w
-        all_ivs = sorted(
-            [(l, r, "S", 0) for l, r in s_runs] + [(l, r, "D", d) for l, r, d in d_runs]
-        )
+        all_ivs = sorted([(l, r, 'S', 0) for l, r in s_runs] + [(l, r, 'D', d) for l, r, d in d_runs])
         iv_ends = [iv[1] for iv in all_ivs]
         from bisect import bisect_right
-
         stack = [(0, u, 1)]
         pops = 0
         landed = []
@@ -141,7 +133,7 @@ def audit_self_run_adversarial():
             while cur < hi:
                 l, r, tp, d = all_ivs[idx]
                 seg_hi = hi if hi < r else r
-                if tp == "S":
+                if tp == 'S':
                     landed.append((cur, seg_hi, k))
                 else:
                     q_lo = (r - 1 - cur) // d + 1
@@ -156,16 +148,12 @@ def audit_self_run_adversarial():
                 idx += 1
 
         # Also run Beta's actual self_run_contraction_step and verify exactness!
-        res = db.self_run_contraction_step(
-            runs, sigma, n, 0, 0, sym_len, sym_to_rule, rules, C, bucket_runs
-        )
+        res = db.self_run_contraction_step(runs, sigma, n, 0, 0, sym_len, sym_to_rule, rules, C, bucket_runs)
         out_runs = res[0]
         got, _ = db.decode_recomp(L_quad, 0, variant="B")
         assert got == db.ref_inverse_bwt(L_quad, 0)
-        print(
-            f"  q={q:2d}: n={n:5d}, r0={r0:3d}, stack_pops={pops:5d} (pops/r0={pops / r0:5.2f}, pops/q^2={pops / (q * q):.3f}), "
-            f"landed_pieces={len(landed)}, out_runs={len(out_runs)}"
-        )
+        print(f"  q={q:2d}: n={n:5d}, r0={r0:3d}, stack_pops={pops:5d} (pops/r0={pops/r0:5.2f}, pops/q^2={pops/(q*q):.3f}), "
+              f"landed_pieces={len(landed)}, out_runs={len(out_runs)}")
 
 
 def audit_max_r_blowup():
@@ -193,7 +181,6 @@ def audit_max_r_blowup():
     # 3d. Gamma's Phi_BWT (single-cycle random permutation)
     sys.path.insert(0, "/tmp/teamwork-c")
     import verify_phi_bwt as vp
-
     rng = random.Random(777)
     for M, b_base, K in [(500, 4, 16), (1000, 16, 32)]:
         perm = list(range(M))
@@ -208,21 +195,18 @@ def audit_max_r_blowup():
     def debruijn_bin(k):
         a = [0] * (2 * k)
         seq = []
-
         def db_rec(t, p):
             if t > k:
                 if k % p == 0:
-                    seq.extend(a[1 : p + 1])
+                    seq.extend(a[1:p + 1])
             else:
                 a[t] = a[t - p]
                 db_rec(t + 1, p)
                 for j in range(a[t - p] + 1, 2):
                     a[t] = j
                     db_rec(t + 1, t)
-
         db_rec(1, 1)
         return seq
-
     db13 = debruijn_bin(13)
     cases.append((f"DeBruijn(2,13) (n={len(db13)})", db13))
 
@@ -252,11 +236,9 @@ def audit_max_r_blowup():
         for var in ("B",):
             got, st = db.decode_recomp(L, p, variant=var, collect_metrics=True)
             assert got == T, f"MISMATCH on {name}!"
-            print(
-                f"  {name:34s} | r0={r0:5d} | rounds={st['rounds']:2d} (self={st['self_rounds']:2d}) | "
-                f"max_r/r0={st['max_r'] / r0:5.2f}x | sum_r/r0={st['total_run_work'] / r0:6.2f}x | "
-                f"max_sig={st['max_sigma']:5d} | rules/r0={st['total_rules'] / r0:5.2f}x | h={st['slp_height']:2d}"
-            )
+            print(f"  {name:34s} | r0={r0:5d} | rounds={st['rounds']:2d} (self={st['self_rounds']:2d}) | "
+                  f"max_r/r0={st['max_r']/r0:5.2f}x | sum_r/r0={st['total_run_work']/r0:6.2f}x | "
+                  f"max_sig={st['max_sigma']:5d} | rules/r0={st['total_rules']/r0:5.2f}x | h={st['slp_height']:2d}")
 
 
 if __name__ == "__main__":

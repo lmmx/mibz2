@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Structural audit of representative choices on a finished Cells grammar."""
-
 import argparse
 import csv
 import sys
@@ -14,7 +13,6 @@ from census import irec
 
 class Grammar:
     """Reachable, birth-ordered W16 rules for one full period and its marked rotation."""
-
     def __init__(self, arena, rules, root):
         self.arena, self.rules, self.root = arena, rules, root
         self.period = study5.size(root)
@@ -42,7 +40,8 @@ def path_cost(g, owners, weighted):
     cost = [0] * len(g.rules)
     for k in reversed(range(len(cost) - 1)):
         weight = g.length[k] if weighted else 1
-        cost[k] = max(cost[e // 2] + (0 if e == owners[k] else weight) for e in g.incoming[k])
+        cost[k] = max(cost[e // 2] + (0 if e == owners[k] else weight)
+                      for e in g.incoming[k])
     return max(cost, default=0)
 
 
@@ -67,7 +66,6 @@ def representatives(g, name):
 
 class LineCache:
     """Fixed, fully associative 32 KiB LRU of 64-byte lines, cold and write-allocate."""
-
     def __init__(self):
         self.lines = OrderedDict()
         self.misses = 0
@@ -115,14 +113,10 @@ def locality_limits(g):
                 counts = Counter(b for e in edges for b in cells[e])
                 limit += max(counts.values()) - 1
         bounds.append(limit)
-    return dict(
-        unfolded=visits,
-        line_bound=bounds[0],
-        page_bound=bounds[1],
-        many=sum(len(edges) >= 3 for edges in g.incoming),
-        many_offers=sum(len(edges) for edges in g.incoming if len(edges) >= 3),
-        max_offers=max(map(len, g.incoming), default=0),
-    )
+    return dict(unfolded=visits, line_bound=bounds[0], page_bound=bounds[1],
+                many=sum(len(edges) >= 3 for edges in g.incoming),
+                many_offers=sum(len(edges) for edges in g.incoming if len(edges) >= 3),
+                max_offers=max(map(len, g.incoming), default=0))
 
 
 def wave_control(g, owner, short, commands, expected):
@@ -160,7 +154,8 @@ def independent_span(g, commands):
     rounds, weights = [], []
     for j, (k, src, _) in enumerate(commands):
         end = src + g.length[k]
-        before = [i for i, (c, _, d) in enumerate(commands) if d < end and src < d + g.length[c]]
+        before = [i for i, (c, _, d) in enumerate(commands)
+                  if d < end and src < d + g.length[c]]
         assert all(i < j for i in before)
         rounds.append(1 + max((rounds[i] for i in before), default=0))
         weights.append(g.length[k] + max((weights[i] for i in before), default=0))
@@ -238,18 +233,14 @@ def measure(g, name, expected=None, prescribed=None):
         cache.touch(dst, g.length[k])
         if i:
             c, s, d = commands[i - 1]
-            adjacent += (s + g.length[c], d + g.length[c]) == (src, dst) or (
-                src + g.length[k],
-                dst + g.length[k],
-            ) == (s, d)
+            adjacent += ((s + g.length[c], d + g.length[c]) == (src, dst)
+                         or (src + g.length[k], dst + g.length[k]) == (s, d))
     ends = {(s + g.length[k], d + g.length[k]) for k, s, d in commands}
     aligned = sum((s, d) in ends for k, s, d in commands)
     copies = sum(len(edges) - 1 for edges in g.incoming if edges)
     distinct = sum(len(edges) > 1 for edges in g.incoming)
     assert len(commands) == copies
-    assert amount == sum(
-        (len(edges) - 1) * length for edges, length in zip(g.incoming, g.length) if edges
-    )
+    assert amount == sum((len(edges) - 1) * length for edges, length in zip(g.incoming, g.length) if edges)
     assert amount + sum(study5.size(w) for w, _ in short) == g.period
     assert len(ends) == len(commands)
     # Every reverse-scan suffix has enough spent slots even with a double defer.
@@ -276,38 +267,19 @@ def measure(g, name, expected=None, prescribed=None):
         for k, s, d in commands:
             audit.copy(((study5.BASE + k) << 32) | g.length[k], d, s)
         audit.finish()
-    return dict(
-        policy=name,
-        rules=n,
-        copies=copies,
-        copy_bytes=amount,
-        literals=literal_edges,
-        sources=distinct,
-        rounds=debt,
-        span_bytes=weighted_debt,
-        changed=moved,
-        early=unknown,
-        double=double,
-        source_runs=source_runs,
-        distance=distance,
-        same_line=line_near,
-        same_page=page_near,
-        line_spans=spans,
-        aligned=aligned,
-        adjacent=adjacent,
-        short_misses=short_misses,
-        output_misses=cache.misses,
-        wave_misses=wave_misses,
-        wave_adjacent=wave_adjacent,
-    )
+    return dict(policy=name, rules=n, copies=copies, copy_bytes=amount,
+                literals=literal_edges, sources=distinct, rounds=debt,
+                span_bytes=weighted_debt, changed=moved, early=unknown,
+                double=double, source_runs=source_runs, distance=distance, same_line=line_near,
+                same_page=page_near, line_spans=spans, aligned=aligned,
+                adjacent=adjacent, short_misses=short_misses, output_misses=cache.misses,
+                wave_misses=wave_misses, wave_adjacent=wave_adjacent)
 
 
 def recorded(rec, check):
     a = rec.a
     assert rec.n == rec.period
-    ar, ru, root, _ = study5.grammar(
-        a["l_byte"], rec.row_letter, a["s_a"], a["s_b"], a["s_type"], rec.final
-    )
+    ar, ru, root, _ = study5.grammar(a["l_byte"], rec.row_letter, a["s_a"], a["s_b"], a["s_type"], rec.final)
     g = Grammar(ar, ru, root)
     expected = None
     if check:
@@ -321,11 +293,7 @@ def recorded(rec, check):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("records", nargs="+")
-    p.add_argument(
-        "--check",
-        action="store_true",
-        help="validate coverage, copied bytes and the independent dense LF",
-    )
+    p.add_argument("--check", action="store_true", help="validate coverage, copied bytes and the independent dense LF")
     opts = p.parse_args()
     writer = None
     for arg in opts.records:
@@ -335,8 +303,8 @@ def main():
             bounds = locality_limits(g)
             for policy in ("last", "first", "rounds", "bytes", "median"):
                 row = dict(block=rec.block, **measure(g, policy, expected), **bounds)
-                assert row["same_line"] <= bounds["line_bound"]
-                assert row["same_page"] <= bounds["page_bound"]
+                assert row['same_line'] <= bounds['line_bound']
+                assert row['same_page'] <= bounds['page_bound']
                 if writer is None:
                     writer = csv.DictWriter(sys.stdout, fieldnames=row, lineterminator="\n")
                     writer.writeheader()

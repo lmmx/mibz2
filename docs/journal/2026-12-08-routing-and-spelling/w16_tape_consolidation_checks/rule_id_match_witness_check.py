@@ -2,7 +2,6 @@
 
 Pure Python 3. All symbols are original bytes in the fixed-alphabet family.
 """
-
 from itertools import groupby
 
 
@@ -61,14 +60,14 @@ def check_frontier(text, w, period_family):
     order = rotation_order(text)
     source, dest = 1, len(w) + 2
     assert abs(order.index(source) - order.index(dest)) == 1
-    assert text[source : source + len(w)] == text[dest : dest + len(w)] == w
+    assert text[source:source + len(w)] == text[dest:dest + len(w)] == w
     assert source + len(w) < dest
     n = len(text)
     assert text[source - 1] != text[dest - 1]
     assert text[(source + len(w)) % n] != text[(dest + len(w)) % n]
     labels, widths, rules, root = grammar([text[(i - 1) % n] for i in order])
     lengths = [1] * len(labels)
-    for left, right in rules[len(labels) :]:
+    for left, right in rules[len(labels):]:
         lengths.append(lengths[left] + lengths[right])
     seen, events, decoded = {}, [], []
     pending = [root]
@@ -78,7 +77,7 @@ def check_frontier(text, w, period_family):
         if key in seen:
             loc = seen[key]
             assert loc + lengths[key] <= p
-            decoded.extend(decoded[loc : loc + lengths[key]])
+            decoded.extend(decoded[loc:loc + lengths[key]])
             events.append((p, p + lengths[key], key, loc))
         elif rules[key] is None:
             decoded.append(labels[key])
@@ -90,11 +89,8 @@ def check_frontier(text, w, period_family):
     assert decoded == text
 
     def relative(start):
-        return [
-            (a - start, b - start, key, loc)
-            for a, b, key, loc in events
-            if start <= a < b <= start + len(w)
-        ]
+        return [(a-start, b-start, key, loc)
+                for a, b, key, loc in events if start <= a < b <= start+len(w)]
 
     first, second = relative(source), relative(dest)
     aligned = {x[:3] for x in first} & {x[:3] for x in second}
@@ -102,40 +98,30 @@ def check_frontier(text, w, period_family):
     if period_family:
         j = len(w) // 4
         assert labels == [1, 2, 1, 3, 0, 1, 2, 1]
-        assert widths == [1, 2 * j - 1, j - 1, 1, 1, j - 1, 2 * j + 1, 2 * j + 1]
-        assert rules[8:18] == [
-            (7, 3),
-            (7, 6),
-            (9, 6),
-            (9, 1),
-            (10, 8),
-            (5, 12),
-            (5, 11),
-            (4, 11),
-            (13, 11),
-            (2, 11),
-        ]
-        assert len(first) == j + 6 and len(second) == j + 2
+        assert widths == [1, 2*j-1, j-1, 1, 1, j-1, 2*j+1, 2*j+1]
+        assert rules[8:18] == [(7,3),(7,6),(9,6),(9,1),(10,8),
+                                (5,12),(5,11),(4,11),(13,11),(2,11)]
+        assert len(first) == j+6 and len(second) == j+2
         assert aligned == {(4, 7, 11)}
         assert 17 not in earlier_ids
         repeated = [x for x in second if x[2] == 17]
-        assert len(repeated) == j - 2 and len({x[3] for x in repeated}) == 1
-        middle = [(14, 16)] + [(14, v) for v in range(18, 18 + j - 3)]
-        assert rules[18 : 18 + j - 2] == middle
+        assert len(repeated) == j-2 and len({x[3] for x in repeated}) == 1
+        middle = [(14, 16)] + [(14, v) for v in range(18, 18+j-3)]
+        assert rules[18:18+j-2] == middle
     else:
         m = len(w) // 2
-        assert len(first) == 2 * m and all(b - a == 1 for a, b, k, loc in first)
-        assert len(second) == m + 1
-        assert sum(b - a for a, b, k in aligned) == 1
+        assert len(first) == 2*m and all(b-a == 1 for a,b,k,loc in first)
+        assert len(second) == m+1
+        assert sum(b-a for a,b,k in aligned) == 1
         missing = second[1:-1]
-        assert len({k for a, b, k, loc in missing}) == m - 1
-        assert all(b - a == 2 and k not in earlier_ids for a, b, k, loc in missing)
+        assert len({k for a,b,k,loc in missing}) == m-1
+        assert all(b-a == 2 and k not in earlier_ids for a,b,k,loc in missing)
 
 
 if __name__ == "__main__":
     for m in list(range(2, 128)) + [255, 511]:
-        w = [x for j in range(1, m + 1) for x in (2 * j, 2 * j - 1)]
-        check_frontier([0] + w + [2 * m + 1] + w, w, False)
+        w = [x for j in range(1,m+1) for x in (2*j,2*j-1)]
+        check_frontier([0] + w + [2*m+1] + w, w, False)
     for j in list(range(3, 130)) + [255, 512, 1024, 2048]:
         w = [1, 2, 2, 1] * j
         check_frontier([0] + w + [3] + w, w, True)

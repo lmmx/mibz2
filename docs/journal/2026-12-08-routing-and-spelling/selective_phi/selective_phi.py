@@ -5,7 +5,6 @@ Only 'oracle' and 'tests' expand the original row permutation. The constructor
 uses rank predecessor queries, sorted deleted coordinates and a weighted
 two-list contraction. List indexing here prioritises clarity over speed.
 """
-
 from bisect import bisect_left, bisect_right
 from itertools import groupby, product
 import json
@@ -65,7 +64,8 @@ def contract(pieces, keep):
         b, g, h = right
         if l and g:
             link(l, g, a)
-        return (a + b, f or (g and (g[0], g[1] + a)), (h and (h[0], h[1] + a)) or l)
+        return (a + b, f or (g and (g[0], g[1] + a)),
+                (h and (h[0], h[1] + a)) or l)
 
     steps = 0
     while len(top) > 1:
@@ -174,7 +174,6 @@ def select(records, primary, B, detail=False):
         return rank(e), dist + off
 
     origin, displacement = lift(primary)
-
     def flank(h):
         z = h - 1
         if z in removed or z in by_head:
@@ -232,25 +231,13 @@ def select(records, primary, B, detail=False):
             h = tail_next[back[j]]
         src = (src + duration) % n
     assert h == anchor and src == (pos[mark] + offset) % n
-    stats = dict(
-        short=len(short),
-        probes=probes,
-        internal=continuations,
-        marks=len(marks),
-        pieces=len(pieces),
-        refined=nbands,
-        steps=steps,
-    )
+    stats = dict(short=len(short), probes=probes, internal=continuations,
+                 marks=len(marks), pieces=len(pieces), refined=nbands, steps=steps)
     if detail:
-        stats.update(
-            deleted_primary=primary in removed,
-            packed=sorted(pieces),
-            via=sorted(via.items()),
-            origin=lift(primary),
-            succ=sorted(succ.items()),
-        )
+        stats.update(deleted_primary=primary in removed,
+                     packed=sorted(pieces), via=sorted(via.items()),
+                     origin=lift(primary), succ=sorted(succ.items()))
     return result, stats
-
 
 def oracle(col, primary):
     n = len(col)
@@ -290,19 +277,11 @@ def tests():
                         assert out == {h: a for h, a in truth.items() if a[2] >= B}
                         cases += 1
                         answers += len(out)
-                        primary_deleted += bool(out and census["deleted_primary"])
-    print(
-        json.dumps(
-            dict(
-                cases=cases,
-                answers=answers,
-                selected_with_deleted_primary=primary_deleted,
-                example=select(runs("1010011100"), 0, 4, True),
-            ),
-            indent=2,
-        )
-    )
+                        primary_deleted += bool(out and census['deleted_primary'])
+    print(json.dumps(dict(cases=cases, answers=answers,
+                          selected_with_deleted_primary=primary_deleted,
+                          example=select(runs('1010011100'), 0, 4, True)), indent=2))
 
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     tests()

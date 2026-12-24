@@ -559,9 +559,8 @@ def _fenced(store, key, session, o, polls):
     rec = rec or {}
     unrecorded = f"{o.state} observation not recorded"
     if settled(rec):
-        return Result(
-            settled(rec), f"{rec.get('last_detail', '')}; {unrecorded}".lstrip("; "), polls, rec
-        )
+        return Result(settled(rec), f"{rec.get('last_detail', '')}; {unrecorded}".lstrip("; "),
+                      polls, rec)
     return Result(
         "held",
         f"acquired by {rec.get('acquired_by')} until {iso(rec.get('acquired_until'))} while "
@@ -1127,7 +1126,6 @@ def _live_read_checks(sha):
     payload = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100")
     sys.path.insert(0, str(REPO / "frontier" / "tools"))
     from ci_checks import complete_items
-
     try:
         runs = complete_items(payload, "check_runs")
         status = _gh_json(f"repos/{repo}/commits/{sha}/status?per_page=100")
@@ -1154,11 +1152,7 @@ def _bundle_identity(ev_sha, rel):
     with tarfile.open(fileobj=io.BytesIO(rc.stdout), mode="r:gz") as tf:
         for member in tf.getmembers():
             name = pathlib.PurePosixPath(member.name).name
-            if not member.isfile() or name not in (
-                "commit.txt",
-                "commits.txt",
-                "completeness.json",
-            ):
+            if not member.isfile() or name not in ("commit.txt", "commits.txt", "completeness.json"):
                 continue
             fh = tf.extractfile(member)
             text = fh.read().decode("utf-8", errors="replace") if fh else ""
@@ -1211,21 +1205,11 @@ def _live_bundles(recipe):
 def _live_attempts():
     """Every receipt on origin's evidence branch (fetched), read by workstation_receipts."""
     subprocess.run(
-        [
-            "git",
-            "-C",
-            str(REPO),
-            "fetch",
-            "-q",
-            "origin",
-            "+refs/heads/evidence:refs/remotes/origin/evidence",
-        ],
+        ["git", "-C", str(REPO), "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence"],
         capture_output=True,
         check=False,
     )
-    spec = importlib.util.spec_from_file_location(
-        "workstation_receipts", HERE / "workstation_receipts.py"
-    )
+    spec = importlib.util.spec_from_file_location("workstation_receipts", HERE / "workstation_receipts.py")
     wr = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(wr)
     attempts, err = wr.read(cwd=str(REPO), days=None)

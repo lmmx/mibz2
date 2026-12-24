@@ -23,7 +23,9 @@ if mode == "dense":
                 sha256=hashlib.sha256(column).hexdigest(),
             )
         )
-    (directory / "manifest.json").write_text(json.dumps({"blocks": blocks}, indent=2) + "\n")
+    (directory / "manifest.json").write_text(
+        json.dumps({"blocks": blocks}, indent=2) + "\n"
+    )
 elif mode != "auth":
     sys.exit("usage: prepare_blocks.py auth DIRECTORY | dense DIRECTORY PARITY_LOG")
 

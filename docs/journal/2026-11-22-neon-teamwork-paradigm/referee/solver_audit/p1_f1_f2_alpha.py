@@ -7,7 +7,6 @@ ROUND 3 PRIORITY 1 (F1 & F2): Exact SAT (CaDiCaL 1.9.5 + DRAT) & CP-SAT Audit of
       (ii) Minimal valid BWT where kappa > 1 forces bucket splits a^(0), a^(1).
       (iii) Bounded SAT/CP-SAT check of Alpha's primary-mark transport p_byte_shift.
 """
-
 import json
 import os
 import sys
@@ -20,7 +19,6 @@ from ortools.sat.python import cp_model
 
 sys.path.insert(0, "/tmp/teamwork-a")
 import verify_full_and_falsify as va
-
 sys.path.insert(0, "/tmp/teamwork-b")
 import deep_analysis as db
 
@@ -245,17 +243,10 @@ def encode_lazard_r_increase_sat(n, sig, require_valid_bwt=True):
 def run_f1_sat_drat():
     print("=== (F1) ALPHA r_next <= r: EXACT SAT + DRAT UNSAT CERTIFICATES (CaDiCaL 1.9.5) ===")
     results = []
-    for n, sig, valid in [
-        (5, 3, True),
-        (6, 3, True),
-        (7, 3, True),
-        (8, 3, True),
-        (6, 4, True),
-        (7, 4, True),
-        (7, 3, False),
-        (8, 3, False),
-        (9, 3, False),
-        (10, 3, False),
+    for (n, sig, valid) in [
+        (5, 3, True), (6, 3, True), (7, 3, True), (8, 3, True),
+        (6, 4, True), (7, 4, True),
+        (7, 3, False), (8, 3, False), (9, 3, False), (10, 3, False),
     ]:
         t0 = time.time()
         cnf, _ = encode_lazard_r_increase_sat(n, sig, require_valid_bwt=valid)
@@ -275,24 +266,13 @@ def run_f1_sat_drat():
                         pf.write(line + "\n")
                 proof_info = {"cnf": cnf_path, "drat": drat_path, "drat_lines": len(proof)}
             status = "SAT (COUNTEREXAMPLE!)" if sat else "UNSAT [bounded-UNSAT]"
-            print(
-                f"  n={n:2d}, |S|={sig}, {'valid-BWT' if valid else 'arb-col  '}: "
-                f"vars={cnf.nvars:5d}, clauses={len(cnf.clauses):6d} -> {status} ({elapsed:.3f}s)"
-                + (f" [DRAT: {proof_info['drat_lines']} lines saved]" if proof_info else "")
-            )
+            print(f"  n={n:2d}, |S|={sig}, {'valid-BWT' if valid else 'arb-col  '}: "
+                  f"vars={cnf.nvars:5d}, clauses={len(cnf.clauses):6d} -> {status} ({elapsed:.3f}s)"
+                  + (f" [DRAT: {proof_info['drat_lines']} lines saved]" if proof_info else ""))
             assert not sat, f"UNEXPECTED SAT for F1 n={n}, sig={sig}!"
-            results.append(
-                {
-                    "n": n,
-                    "sig": sig,
-                    "valid_bwt": valid,
-                    "vars": cnf.nvars,
-                    "clauses": len(cnf.clauses),
-                    "status": "UNSAT",
-                    "sec": round(elapsed, 4),
-                    "proof": proof_info,
-                }
-            )
+            results.append({"n": n, "sig": sig, "valid_bwt": valid, "vars": cnf.nvars,
+                            "clauses": len(cnf.clauses), "status": "UNSAT", "sec": round(elapsed, 4),
+                            "proof": proof_info})
     return results
 
 
@@ -403,7 +383,7 @@ def encode_f2_fixed_point_sat(n, sig, region="min_interior", require_valid_bwt=F
 def run_f2_checks():
     print("\n=== (F2) FIXED POINTS, BUCKET SPLITS (kappa > 1), AND PRIMARY-MARK TRANSPORT ===")
     # F2(i): Interior fixed points in F_min (UNSAT + DRAT), F_mid (SAT on arb col, UNSAT on valid BWT!)
-    for label, n, sig, reg, vbwt, save_drat in [
+    for (label, n, sig, reg, vbwt, save_drat) in [
         ("F_min interior fixed point (arb col, n=10, |S|=3)", 10, 3, "min_interior", False, True),
         ("F_mid fixed point (arb col, n=3, |S|=3)", 3, 3, "mid_any", False, False),
         ("ANY fixed point (valid BWT, n=8, |S|=3)", 8, 3, "any_valid_bwt", True, True),
@@ -424,12 +404,9 @@ def run_f2_checks():
                 occ = Cs[:]
                 lf_arr = []
                 for x in L_wit:
-                    lf_arr.append(occ[x])
-                    occ[x] += 1
+                    lf_arr.append(occ[x]); occ[x] += 1
                 fps = [(i, L_wit[i]) for i in range(n) if lf_arr[i] == i]
-                print(
-                    f"  {label}: SAT witness L={L_wit}, LF={lf_arr}, fixed_points={fps} ({el:.3f}s) [verified]"
-                )
+                print(f"  {label}: SAT witness L={L_wit}, LF={lf_arr}, fixed_points={fps} ({el:.3f}s) [verified]")
             else:
                 extra = ""
                 if save_drat:
@@ -447,9 +424,7 @@ def run_f2_checks():
     # i.e. there exist b1 < b2 < b3 with in_L[b1]=1, in_L[b2]=0, in_L[b3]=1 and symbol a occurs in B_{b1}, B_{b2}, B_{b3}!
     # Notice: needs >= 3 distinct followers of a, so |Sigma| >= 3 (Wait: b1, b2, b3 all distinct; can a == b1 or b3? Yes!
     # Wait: if a in {b1, b3} then a has a self-run! Check BOTH with and without self-runs!)
-    print(
-        "\n  F2(ii) CP-SAT search for minimal valid BWT forcing bucket splits a^(0), a^(1) (kappa > 1):"
-    )
+    print("\n  F2(ii) CP-SAT search for minimal valid BWT forcing bucket splits a^(0), a^(1) (kappa > 1):")
     for allow_self in (True, False):
         found = None
         for n in range(3, 12):
@@ -517,17 +492,8 @@ def run_f2_checks():
                         for b2 in range(b1 + 1, sig):
                             for b3 in range(b2 + 1, sig):
                                 w = m.NewBoolVar(f"sp_{a}_{b1}_{b2}_{b3}")
-                                m.AddBoolAnd(
-                                    [
-                                        inL[a],
-                                        inL[b1],
-                                        inL[b2].Not(),
-                                        inL[b3],
-                                        has_edge[a][b1],
-                                        has_edge[a][b2],
-                                        has_edge[a][b3],
-                                    ]
-                                ).OnlyEnforceIf(w)
+                                m.AddBoolAnd([inL[a], inL[b1], inL[b2].Not(), inL[b3],
+                                              has_edge[a][b1], has_edge[a][b2], has_edge[a][b3]]).OnlyEnforceIf(w)
                                 split_wits.append(w)
                 if not split_wits:
                     continue
@@ -548,18 +514,15 @@ def run_f2_checks():
                     for c, w_len in runs:
                         rem, cp = w_len, pos
                         while rem > 0:
-                            while C_ext[fs + 1] <= cp:
-                                fs += 1
+                            while C_ext[fs + 1] <= cp: fs += 1
                             tk = min(rem, C_ext[fs + 1] - cp)
                             br[fs].append((c, tk))
-                            cp += tk
-                            rem -= tk
+                            cp += tk; rem -= tk
                         pos += w_len
                     # Count uncontracted blocks for each a in Sigma_L
                     splits = {}
                     for a in range(sig):
-                        if not inL_w[a]:
-                            continue
+                        if not inL_w[a]: continue
                         blks, prev_t = 0, -1
                         for b in range(sig):
                             for sym, _ in br[b]:
@@ -577,10 +540,8 @@ def run_f2_checks():
                     break
             if found:
                 break
-        print(
-            f"    allow_self={str(allow_self):5s}: minimal valid BWT n={found[0]}, |S|={found[1]}, T={found[2]}, "
-            f"L={found[3]}, p={found[4]}, in_L={found[5]}, split_blocks={found[6]} [verified]"
-        )
+        print(f"    allow_self={str(allow_self):5s}: minimal valid BWT n={found[0]}, |S|={found[1]}, T={found[2]}, "
+              f"L={found[3]}, p={found[4]}, in_L={found[5]}, split_blocks={found[6]} [verified]")
 
     # F2(iii): Primary-mark transport p_byte_shift check on ALL valid BWTs & arbitrary columns up to n=7 (sig=3)
     # and SAT check for single-step p_byte_shift consistency on n=8, |S|=3
@@ -594,9 +555,7 @@ def run_f2_checks():
                 got, _ = va.lazard_decode(L, p, mode=mode)
                 assert got == T, f"p_byte_shift mismatch mode={mode} T={T}"
                 checked += 1
-    print(
-        f"    Exact primary-mark transport on ALL ternary valid BWTs n=1..7 x {{min, max, both}}: {checked} cases PASSED [verified]"
-    )
+    print(f"    Exact primary-mark transport on ALL ternary valid BWTs n=1..7 x {{min, max, both}}: {checked} cases PASSED [verified]")
 
 
 if __name__ == "__main__":

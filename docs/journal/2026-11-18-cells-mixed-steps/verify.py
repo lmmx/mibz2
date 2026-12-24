@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Structural transducer for the two ending orders of lazy Cells. No entropy or output decoder."""
-
 import argparse
 import hashlib
 import itertools
@@ -18,7 +17,6 @@ SMALL = 16
 
 class Recipes:
     """Literal handles are canonical. Each other call constructs a fresh arena word or rule."""
-
     def __init__(self, costs):
         self.costs = costs
         self.length = [1] * 256 + [MARK + 1] * 256
@@ -107,14 +105,8 @@ class Machine:
 
     def literal(self, x, side):
         pending = -1 - x  # the shipped ENTRY tag, shared across orders
-        return Front(
-            0,
-            self.width[x],
-            self.byte[x] + 256 * (x == self.marked),
-            pending if side == "top" else 0,
-            pending if side == "bottom" else 0,
-            x,
-        )
+        return Front(0, self.width[x], self.byte[x] + 256 * (x == self.marked),
+                     pending if side == "top" else 0, pending if side == "bottom" else 0, x)
 
     def settle_top(self, a):
         if a.other < 0:
@@ -297,7 +289,6 @@ class Machine:
 
 class Audit:
     """Assertions only. No result of these methods is read by either machine."""
-
     def __init__(self, rec):
         self.rec, self.closed = rec, 0
 
@@ -309,13 +300,8 @@ class Audit:
     def cell(self, step, a, b, kind, fresh, recipes, width=None):
         log = self.rec.a
         assert (a.letter, b.letter, a.width if width is None else width, b.width, kind, fresh) == (
-            log["s_a"][step],
-            log["s_b"][step],
-            log["s_ra"][step],
-            log["s_rb"][step],
-            log["s_type"][step],
-            log["s_fresh"][step],
-        )
+            log["s_a"][step], log["s_b"][step], log["s_ra"][step], log["s_rb"][step],
+            log["s_type"][step], log["s_fresh"][step])
         for f in (a, b):
             length = recipes.length[f.word]
             assert length & ~MARK == log["w_len"][f.letter]
@@ -331,26 +317,11 @@ def compare(inputs, rec=None):
     p, j = plain.cost, joint.cost
     saved = j["short_TE"] + j["short_TB"]
     assert plain.step == joint.step == j["width_decisions"] == p["width_decisions"]
-    for key in (
-        "top_read",
-        "bottom_read",
-        "top_header",
-        "bottom_header",
-        "top_slot",
-        "bottom_slot",
-        "take",
-        "give",
-        "closures",
-        "rules",
-    ):
+    for key in ("top_read", "bottom_read", "top_header", "bottom_header", "top_slot",
+                "bottom_slot", "take", "give", "closures", "rules"):
         assert p[key] == j[key], key
     assert len(plain.tops) == len(joint.tops)
-    assert (plain.kt, plain.kb, plain.tag, plain.free) == (
-        joint.kt,
-        joint.kb,
-        joint.tag,
-        joint.free,
-    )
+    assert (plain.kt, plain.kb, plain.tag, plain.free) == (joint.kt, joint.kb, joint.tag, joint.free)
     assert j["equal_tests"] == j["eligible"]
     assert saved <= j["short_tests"] <= j["equal_tests"]
     assert p["joins"] - j["joins"] == saved
@@ -409,7 +380,7 @@ def exhaustive():
             for column in itertools.product(range(size), repeat=n):
                 for p in range(n):
                     (word, mark), counts = compare(letters(column, p))
-                    assert word[mark + 1 :] + word[: mark + 1] == lf_output(column, p)
+                    assert word[mark + 1:] + word[:mark + 1] == lf_output(column, p)
                     stats["marked_columns"] += 1
                     stats["TE"] += counts["eligible"] - counts["fresh_TB"]
                     stats["TB"] += counts["fresh_TB"]
@@ -428,33 +399,11 @@ def main():
         for path in irec.paths(group):
             rec = irec.load(path)
             a = rec.a
-            (word, mark), cost = compare(
-                (a["l_lam"], a["l_byte"], a["l_bottom"], rec.row_letter), rec
-            )
-            evidence = {
-                key: cost[key]
-                for key in (
-                    "fresh",
-                    "eligible",
-                    "short_TE",
-                    "short_TB",
-                    "bytes_saved",
-                    "width_decisions",
-                )
-            }
-            print(
-                json.dumps(
-                    dict(
-                        corpus=rec.corpus,
-                        block=rec.block,
-                        period=len(word),
-                        mark=mark,
-                        word_sha256=hashlib.sha256(word).hexdigest(),
-                        **evidence,
-                    )
-                ),
-                flush=True,
-            )
+            (word, mark), cost = compare((a["l_lam"], a["l_byte"], a["l_bottom"], rec.row_letter), rec)
+            evidence = {key: cost[key] for key in ("fresh", "eligible", "short_TE", "short_TB",
+                                                    "bytes_saved", "width_decisions")}
+            print(json.dumps(dict(corpus=rec.corpus, block=rec.block, period=len(word), mark=mark,
+                                  word_sha256=hashlib.sha256(word).hexdigest(), **evidence)), flush=True)
 
 
 if __name__ == "__main__":

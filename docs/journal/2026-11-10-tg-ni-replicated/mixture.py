@@ -14,7 +14,6 @@ stated limitation. 40,000 draws a scenario and cell; binomial SE about 0.11 poin
 
     python -I mixture.py links.jsonl out.json
 """
-
 import json, math, sys
 import numpy as np
 from scipy import stats
@@ -27,43 +26,21 @@ B = math.log(1.02)
 
 
 def model(cpu):
-    return (
-        "7763"
-        if "7763" in cpu
-        else "9V74"
-        if "9V74" in cpu
-        else "9V45"
-        if "9V45" in cpu
-        else "Intel"
-        if "ntel" in cpu or "NTEL" in cpu
-        else cpu
-    )
+    return "7763" if "7763" in cpu else "9V74" if "9V74" in cpu else "9V45" if "9V45" in cpu else "Intel" if "ntel" in cpu or "NTEL" in cpu else cpu
 
 
 def main():
     links = [json.loads(l) for l in open(sys.argv[1]) if l.strip()]
-    S = [
-        x
-        for x in links
-        if str(x["bench"]).startswith("3.")
-        and x["balanced"]
-        and x["decoder"] is False
-        and x["rounds"] == 10
-        and x["cores"] == 4
-        and x["pr"] not in HARNESS
-    ]
+    S = [x for x in links if str(x["bench"]).startswith("3.") and x["balanced"] and x["decoder"] is False
+         and x["rounds"] == 10 and x["cores"] == 4 and x["pr"] not in HARNESS]
     tags = [model(x["cpu"]) for x in S]
     models = sorted(set(tags))
     counts = {m: tags.count(m) for m in models}
-    scen = {
-        "as observed": {m: counts[m] / len(S) for m in models},
-        "equal model weights": {m: 1 / len(models) for m in models},
-    }
+    scen = {"as observed": {m: counts[m] / len(S) for m in models},
+            "equal model weights": {m: 1 / len(models) for m in models}}
     for m in models:
         scen[f"without {m}"] = {o: (counts[o] if o != m else 0) for o in models}
-        scen[f"{m} at 80%"] = {
-            o: (0.8 if o == m else 0.2 * counts[o] / (len(S) - counts[m])) for o in models
-        }
+        scen[f"{m} at 80%"] = {o: (0.8 if o == m else 0.2 * counts[o] / (len(S) - counts[m])) for o in models}
     rng = np.random.default_rng(6763089509)
     out = {"links": len(S), "models": counts, "scenarios": {}}
     for name, w in scen.items():
@@ -81,24 +58,13 @@ def main():
                     m_, sd = draw.mean(1), draw.std(1, ddof=1)
                     sizes[f"{c}/{th}/{metric}"] = float((m_ + TQ * sd / math.sqrt(K) <= B).mean())
                     z = B + math.sqrt(var) * rng.standard_normal((N, K))
-                    normal[f"{c}/{th}/{metric}"] = float(
-                        (z.mean(1) + TQ * z.std(1, ddof=1) / math.sqrt(K) <= B).mean()
-                    )
+                    normal[f"{c}/{th}/{metric}"] = float((z.mean(1) + TQ * z.std(1, ddof=1) / math.sqrt(K) <= B).mean())
         v = sorted(sizes.values())
-        out["scenarios"][name] = {
-            "weights": w,
-            "size": sizes,
-            "normal": normal,
-            "median": v[21],
-            "max": v[-1],
-            "argmax": max(sizes, key=sizes.get),
-            "cells_over_6pct": sum(x > 0.06 for x in v),
-            "normal_max": max(normal.values()),
-        }
-        print(
-            f"{name:22s} median {v[21]:.4f} max {v[-1]:.4f} ({max(sizes, key=sizes.get)}) cells>6%: "
-            f"{sum(x > 0.06 for x in v)}  [iid normal, same variance: max {max(normal.values()):.4f}]"
-        )
+        out["scenarios"][name] = {"weights": w, "size": sizes, "normal": normal,
+                                  "median": v[21], "max": v[-1], "argmax": max(sizes, key=sizes.get),
+                                  "cells_over_6pct": sum(x > 0.06 for x in v), "normal_max": max(normal.values())}
+        print(f"{name:22s} median {v[21]:.4f} max {v[-1]:.4f} ({max(sizes, key=sizes.get)}) cells>6%: "
+              f"{sum(x > 0.06 for x in v)}  [iid normal, same variance: max {max(normal.values()):.4f}]")
     json.dump(out, open(sys.argv[2], "w"), indent=1)
     print(counts)
 

@@ -7,20 +7,18 @@ The program models W16 on all inputs, even if production would decline them.
 It does not time the shipped owner writer or account for packing literal bytes.
 Raw input runs above 254 bytes are refused to avoid packetization ambiguity.
 """
-
 from bisect import bisect_left, bisect_right
 from itertools import groupby
 from pathlib import Path
 import argparse
 import numpy as np
 
-
 def rle1(data):
     out = bytearray()
     for byte, run in groupby(data):
         count = sum((1 for _ in run))
         if count > 254:
-            raise ValueError("pass --encoded for input with long runs")
+            raise ValueError('pass --encoded for input with long runs')
         if count >= 4:
             out.extend([byte] * 4)
             out.append(count - 4)
@@ -28,8 +26,8 @@ def rle1(data):
             out.extend([byte] * count)
     return bytes(out)
 
-
 class BandList:
+
     def __init__(self, order):
         self.prev, self.next = ([-1] * len(order), [-1] * len(order))
         for a, b in zip(order, order[1:]):
@@ -63,7 +61,6 @@ class BandList:
         else:
             self.last = new
 
-
 def sa_doubling(t, cyclic):
     a = np.frombuffer(t, dtype=np.uint8).astype(np.int64)
     n = len(a)
@@ -74,7 +71,7 @@ def sa_doubling(t, cyclic):
             second = rank[(np.arange(n) + k) % n]
         else:
             second = np.full(n, -1, dtype=np.int64)
-            second[: n - k] = rank[k:] if k < n else second[:0]
+            second[:n - k] = rank[k:] if k < n else second[:0]
         order = np.lexsort((second, rank))
         r1 = rank[order]
         r2 = second[order]
@@ -85,7 +82,6 @@ def sa_doubling(t, cyclic):
         if rank.max() == n - 1 or k >= n:
             return order
         k *= 2
-
 
 def expand(roots, labels, rules):
     data = bytearray()
@@ -98,7 +94,6 @@ def expand(roots, labels, rules):
             a, b = rules[v]
             stack.extend([b, a])
     return bytes(data)
-
 
 def marked_grammar(t):
     n = len(t)
@@ -140,7 +135,7 @@ def marked_grammar(t):
             bot.replace(a, z)
             word[z] = j
     root = word[top.last]
-    assert size[root] == n, "model requires a primitive block"
+    assert size[root] == n, 'model requires a primitive block'
     z = root
     pos = 0
     forest = []
@@ -159,7 +154,6 @@ def marked_grammar(t):
     assert expand(roots, labels, rules) == t
     return (len(raw_starts), roots, rules, size, labels, mark)
 
-
 def tape(roots, rules, size, labels, threshold):
     first = {}
     stack = list(reversed(roots))
@@ -168,11 +162,11 @@ def tape(roots, rules, size, labels, threshold):
     while stack:
         a = stack.pop()
         if size[a] <= threshold:
-            ev.append((pos, size[a], "arena", a))
+            ev.append((pos, size[a], 'arena', a))
         elif a in first:
-            ev.append((pos, size[a], "copy", first[a]))
+            ev.append((pos, size[a], 'copy', first[a]))
         elif rules[a] is None:
-            ev.append((pos, 1, "arena", a))
+            ev.append((pos, 1, 'arena', a))
             first[a] = pos
         else:
             first[a] = pos
@@ -181,7 +175,6 @@ def tape(roots, rules, size, labels, threshold):
             continue
         pos += size[a]
     return ev
-
 
 def overlays(t):
     n = len(t)
@@ -206,9 +199,7 @@ def overlays(t):
         while i < n:
             x = rank[i]
             best = 0
-            for j, h in ([(sa[x - 1], lcp[x])] if x > 0 else []) + (
-                [(sa[x + 1], lcp[x + 1])] if x < n - 1 else []
-            ):
+            for j, h in ([(sa[x - 1], lcp[x])] if x > 0 else []) + ([(sa[x + 1], lcp[x + 1])] if x < n - 1 else []):
                 if i > j:
                     best = max(best, min(h, i - j))
             if best < L:
@@ -218,18 +209,16 @@ def overlays(t):
                 i += best
         yield (L, ov)
 
-
 def coal(events, packed):
     out = []
     for p, w, k, s in events:
         if out:
             P, W, K, S = out[-1]
-            if P + W == p and K == k and (s == S + W or (k == "arena" and packed)):
+            if P + W == p and K == k and (s == S + W or (k == 'arena' and packed)):
                 out[-1] = (P, W + w, K, S)
                 continue
         out.append((p, w, k, s))
     return out
-
 
 def best_subset(coalesced, overlays, n):
     """Each overlay kept meets the next at most once, at their shared end."""
@@ -244,7 +233,6 @@ def best_subset(coalesced, overlays, n):
         take, skip = max(skip, take + reuse) + saved - new, max(skip, take)
         prior_end = end
     return len(coalesced) - max(skip, take)
-
 
 def price(t):
     n = len(t)
@@ -263,19 +251,17 @@ def price(t):
     check = bytearray()
     for pos, length, kind, source in ev:
         assert len(check) == pos
-        if kind == "arena":
+        if kind == 'arena':
             if source not in chunks:
                 chunks[source] = expand([source], lab, rules)
             check.extend(chunks[source])
         else:
             assert source + length <= pos
-            check.extend(check[source : source + length])
+            check.extend(check[source:source + length])
     assert check == t
-    ev = [(p, w, k, arena[s] if k == "arena" else s) for p, w, k, s in ev]
+    ev = [(p, w, k, arena[s] if k == 'arena' else s) for p, w, k, s in ev]
     bounds = [p for p, w, k, s in ev] + [n]
-    print(
-        f"n={n} r={r} raw W16 events={len(ev)} contiguous={len(coal(ev, False))} packed={len(coal(ev, True))}"
-    )
+    print(f'n={n} r={r} raw W16 events={len(ev)} contiguous={len(coal(ev, False))} packed={len(coal(ev, True))}')
     for L, ov in overlays(t):
         fr = []
         j = 0
@@ -296,10 +282,7 @@ def price(t):
         u = len({e for pair in ov for e in pair} - set(bounds))
         v = sum((bisect_left(bounds, en) - bisect_right(bounds, st) for st, en in ov))
         assert len(ev) + u - v == len(ov) + len(fr)
-        print(
-            f"L={L}: z={len(ov)} u={u} v={v} total={len(ov) + len(fr)} contiguous={len(coal(fr, False)) + len(ov)} packed={len(coal(fr, True)) + len(ov)} packed_best={best_subset(coal(ev, True), ov, n)} contiguous_best={best_subset(coal(ev, False), ov, n)}"
-        )
-
+        print(f'L={L}: z={len(ov)} u={u} v={v} total={len(ov) + len(fr)} contiguous={len(coal(fr, False)) + len(ov)} packed={len(coal(fr, True)) + len(ov)} packed_best={best_subset(coal(ev, True),ov,n)} contiguous_best={best_subset(coal(ev,False),ov,n)}')
 
 def check_primitive(text):
     """Induce the explicit LF permutation after every suffix deletion.
@@ -310,12 +293,7 @@ def check_primitive(text):
     """
     n = len(text)
     sa = sorted(range(n), key=lambda p: text[p:] + text[:p])
-    if any(
-        (
-            text[sa[j] :] + text[: sa[j]] == text[sa[j - 1] :] + text[: sa[j - 1]]
-            for j in range(1, n)
-        )
-    ):
+    if any((text[sa[j]:] + text[:sa[j]] == text[sa[j - 1]:] + text[:sa[j - 1]] for j in range(1, n))):
         return 0
     _, roots, rules, size, labels, marked = marked_grammar(text)
     primary = sa.index(0)
@@ -369,34 +347,30 @@ def check_primitive(text):
     events = []
     for p, v in places + owned_children:
         if size[v] <= 16:
-            events.append((p, size[v], "arena", v))
+            events.append((p, size[v], 'arena', v))
         elif p != first[v]:
-            events.append((p, size[v], "copy", first[v]))
+            events.append((p, size[v], 'copy', first[v]))
     assert sorted(events) == tape(roots, rules, size, labels, 16)
     return 1
-
 
 def self_check():
     from itertools import product
     from random import Random
-
     rng = Random(913285)
     population = [bytes(word) for n in range(1, 9) for word in product(range(2), repeat=n)]
     population += [bytes((rng.randrange(4) for _ in range(n))) for n in range(20, 101)]
     count = sum((check_primitive(t) for t in population))
-    print(f"Direct row induction and independent writer agree on {count} primitive blocks.")
-
-
-if __name__ == "__main__":
+    print(f'Direct row induction and independent writer agree on {count} primitive blocks.')
+if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true")
-    parser.add_argument("--encoded", action="store_true")
-    parser.add_argument("paths", nargs="*")
+    parser.add_argument('--check', action='store_true')
+    parser.add_argument('--encoded', action='store_true')
+    parser.add_argument('paths', nargs='*')
     args = parser.parse_args()
     if args.check:
         self_check()
     if not args.check and (not args.paths):
-        price(b"abc" * 16 + b"dabc" * 8 + b"$")
+        price(b'abc' * 16 + b'dabc' * 8 + b'$')
     for path in args.paths:
         data = Path(path).read_bytes()[:200000]
         print(path)

@@ -3,7 +3,6 @@
 Dense arrays supply a favourable counting oracle. Production inputs do not supply them.
 Each output span used for the greedy parse is checked against pinned Plain.
 """
-
 import argparse
 import csv
 import sys
@@ -22,7 +21,7 @@ def reverse_gaps(column, lf, starts, words):
     advances = 0
     for boundary in starts[1:-1]:
         gap, depth = int(boundary), 0
-        while column[gap - 1] == column[gap]:
+        while column[gap-1] == column[gap]:
             gap = int(lf[gap])
             depth += 1
             assert gap > 0 and distance[gap] == -1
@@ -31,8 +30,8 @@ def reverse_gaps(column, lf, starts, words):
     # A component with no boundary is a cycle. After n letters the block is complete.
     distance[distance < 0] = n
     for low, high, word in zip(starts[:-1], starts[1:], words):
-        if high - low > 1:
-            assert int(distance[low + 1 : high].min()) == len(word)
+        if high-low > 1:
+            assert int(distance[low+1:high].min()) == len(word)
     return advances
 
 
@@ -61,36 +60,30 @@ def census(column, primary, expected):
             word = bytes(letters)
             eager_steps += len(word)
         words.append(word)
-        shifts.append(row - low)
+        shifts.append(row-low)
 
     used = set()
     row, pos, visits, one_byte, first_extra, wide_used = primary, 0, 0, 0, 0, 0
     while pos < n:
         root = int(atom[row])
         word = words[root]
-        take = min(len(word), n - pos)
-        assert expected[pos : pos + take] == word[:take]
+        take = min(len(word), n-pos)
+        assert expected[pos:pos+take] == word[:take]
         visits += 1
         one_byte += take == 1
         if widths[root] > 1 and root not in used:
             used.add(root)
             wide_used += 1
-            first_extra += take - 1
+            first_extra += take-1
         pos += take
         row += shifts[root]
 
     gap_steps = reverse_gaps(column, lf, starts, words)
-    return dict(
-        wide=int((widths > 1).sum()),
-        max_word=max(map(len, words)),
-        eager_steps=eager_steps,
-        reverse_gap_steps=gap_steps,
-        greedy_visits=visits,
-        one_byte_visits=one_byte,
-        wide_first_uses=wide_used,
-        first_extra_steps=first_extra,
-        direct_on_demand_visits=visits + first_extra,
-    )
+    return dict(wide=int((widths > 1).sum()), max_word=max(map(len, words)),
+                eager_steps=eager_steps, reverse_gap_steps=gap_steps,
+                greedy_visits=visits, one_byte_visits=one_byte,
+                wide_first_uses=wide_used, first_extra_steps=first_extra,
+                direct_on_demand_visits=visits+first_extra)
 
 
 if __name__ == "__main__":

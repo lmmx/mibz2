@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 """Offline census of the shipped steps. verify.py chooses its steps without this oracle."""
-
 import argparse
 import csv
 import sys
@@ -49,27 +48,10 @@ def census(rec):
             counts["bytes_saved"] += lengths[x]
         else:
             counts["equal_rule"] += 1
-    base = dict(
-        corpus=rec.corpus,
-        block=rec.block,
-        index=rec.index,
-        n=rec.n,
-        r=rec.r,
-        steps=rec.steps,
-        admitted=int(rec.admitted),
-    )
-    fields = PAIR_NAMES + [
-        "mixed_child",
-        "single_child",
-        "fresh",
-        "eligible",
-        "fresh_TB",
-        "different",
-        "equal_rule",
-        "short_TE",
-        "short_TB",
-        "bytes_saved",
-    ]
+    base = dict(corpus=rec.corpus, block=rec.block, index=rec.index, n=rec.n, r=rec.r,
+                steps=rec.steps, admitted=int(rec.admitted))
+    fields = PAIR_NAMES + ["mixed_child", "single_child", "fresh", "eligible", "fresh_TB",
+                           "different", "equal_rule", "short_TE", "short_TB", "bytes_saved"]
     return {**base, **{k: counts[k] for k in fields}}
 
 

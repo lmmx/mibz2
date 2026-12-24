@@ -4,7 +4,6 @@ Negative links are complemented owner vertices, non-negative links are chunk
 IDs. Contents are small Python lists in physical order. Only the reference
 has the whole permutation. No opposite-vertex entry exists in the builder.
 """
-
 from collections import Counter
 from dataclasses import dataclass
 from itertools import permutations
@@ -218,15 +217,8 @@ def main():
         (4, [3, 6, 9, 0, 2, 8, 7, 5, 10, 4, 1]),
     ]:
         assert trial(p, order, 1, cap, counts) == "accepted"
-    assert all(
-        counts[k]
-        for k in (
-            "repair_head_owner",
-            "repair_tail_owner",
-            "repair_prev_neighbor",
-            "repair_next_neighbor",
-        )
-    )
+    assert all(counts[k] for k in ("repair_head_owner", "repair_tail_owner",
+                                   "repair_prev_neighbor", "repair_next_neighbor"))
     print("long_paths", dict(sorted(counts.items())))
     # A split singleton plus a separate unanchored cycle in three chunks.
     p = (0, 2, 3, 1)

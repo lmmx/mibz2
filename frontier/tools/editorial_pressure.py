@@ -5,7 +5,6 @@ published corpus, not only the blog board. Exact citation overlap suggests
 coverage but never proves semantic equivalence or absence. A participant
 records the semantic disposition in the ordinary shared medium.
 """
-
 import argparse
 import datetime as dt
 import hashlib
@@ -27,43 +26,28 @@ LEASE_MINUTES = 30
 BATCH_MAX = 8
 # Shared multi-writer files: only the entries/sections/rows that name the work are
 # relevant evidence. Unmatched, unreadable or malformed content fails closed to the blob.
-SCOPED = {
-    "frontier/atlas/catalog.json": "entries",
-    "docs/journal/decisions.md": "sections",
-    "frontier/dead-ends.tsv": "rows",
-}
+SCOPED = {"frontier/atlas/catalog.json": "entries", "docs/journal/decisions.md": "sections",
+          "frontier/dead-ends.tsv": "rows"}
 # Shared implementation cited by a contribution record. A later change is its own
 # contribution with its own record, mined separately; it does not re-open this one.
 MINING_CONTEXT = ("frontier/tools/", "tests/", "src/", ".github/")
 RECEIPT = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z")
 PUBLICATION = re.compile(r"frontier/editorial/[0-9a-f]{24}\.json\Z|docs/site/blog/|frontier/blog/")
 HEADING = re.compile(r"#{1,6} ")
-PER_TOPIC_REFUSALS = {
-    "settled",
-    "pending",
-    "handoff",
-    "in-progress",
-    "gap",
-    "update",
-    "deferred",
-    "topic not in fresh observed frontier",
-    "open flag on assessment",
-    "receipt path overlaps another live reservation",
-    "acquisition lost or refused; refresh and choose other work",
-}
+PER_TOPIC_REFUSALS = {"settled", "pending", "handoff", "in-progress", "gap", "update", "deferred",
+                      "topic not in fresh observed frontier", "open flag on assessment",
+                      "receipt path overlaps another live reservation",
+                      "acquisition lost or refused; refresh and choose other work"}
 PR_HEAD = re.compile(r"#(\d+)\b[^;#]*?\b([0-9a-f]{40})\b")
-
 
 def _research_intent():
     """The research-intent projection shares this module's reservation and receipts."""
     import importlib.util
     from pathlib import Path
-
     mod = sys.modules.get("frontier_research_intent")
     if mod is None:
         spec = importlib.util.spec_from_file_location(
-            "frontier_research_intent", Path(__file__).with_name("research_intent.py")
-        )
+            "frontier_research_intent", Path(__file__).with_name("research_intent.py"))
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         sys.modules["frontier_research_intent"] = mod
@@ -110,14 +94,9 @@ def new_work(blobs, baseline):
     The baseline is an explicit migration boundary, not an editorial verdict.
     No newest-date cursor: late arrivals and edited old-named deltas still count.
     """
-    return sorted(
-        p
-        for p, sha in blobs.items()
-        if p.startswith("frontier/deltas/")
-        and p.endswith(".md")
-        and p != "frontier/deltas/README.md"
-        and baseline.get(p) != sha
-    )
+    return sorted(p for p, sha in blobs.items()
+                  if p.startswith("frontier/deltas/") and p.endswith(".md")
+                  and p != "frontier/deltas/README.md" and baseline.get(p) != sha)
 
 
 def mine_work(candidates, paths, deltas, blobs, cards=(), stats=None):
@@ -151,13 +130,10 @@ def mine_work(candidates, paths, deltas, blobs, cards=(), stats=None):
         if identity:
             seen[identity] = key
         candidates[key] = {
-            "key": key,
-            "finding": "Unmined research contribution: " + path.rsplit("/", 1)[-1],
-            "sources": sources,
-            "kind": "mining",
+            "key": key, "finding": "Unmined research contribution: " + path.rsplit("/", 1)[-1],
+            "sources": sources, "kind": "mining",
             "scope": "Assess actual work, including whether it is speculative, negative, already covered or news.",
-            "users": [d.get("claim") or "unclaimed contribution"],
-            "mining": True,
+            "users": [d.get("claim") or "unclaimed contribution"], "mining": True,
             "evidence_fingerprint": digest({p: blobs[p] for p in sources}),
         }
     return candidates
@@ -170,11 +146,9 @@ def editorial_record(delta, sources, cards=()):
     Its underlying research was mined through its own topic."""
     claim = delta.get("claim") or "none"
     card_ids = {c.get("id") for c in cards}
-    return (
-        (claim == "none" or claim in card_ids)
-        and bool(others := [p for p in sources if not p.startswith("frontier/deltas/")])
-        and all(PUBLICATION.match(p) for p in others)
-    )
+    return ((claim == "none" or claim in card_ids)
+            and bool(others := [p for p in sources if not p.startswith("frontier/deltas/")])
+            and all(PUBLICATION.match(p) for p in others))
 
 
 def receipt_identity(delta):
@@ -235,12 +209,10 @@ def relevant_map(candidate, blobs, read):
     is exactly the legacy whole-blob map, so existing receipts keep their meaning."""
     sources = candidate["sources"]
     mining = candidate.get("kind") == "mining"
-    anchors = [
-        p for p in sources if p not in SCOPED and not (mining and p.startswith(MINING_CONTEXT))
-    ]
-    terms = set(anchors) | {
-        PurePosixPath(p).stem for p in anchors if p.startswith("frontier/deltas/")
-    }
+    anchors = [p for p in sources if p not in SCOPED
+               and not (mining and p.startswith(MINING_CONTEXT))]
+    terms = set(anchors) | {PurePosixPath(p).stem for p in anchors
+                            if p.startswith("frontier/deltas/")}
     terms |= {u for u in candidate.get("users", []) if u not in ("none", "unclaimed contribution")}
     result = {}
     for p in sources:
@@ -273,11 +245,8 @@ def migrate_receipt(f, pin, candidate, receipt):
     if old == candidate["evidence_fingerprint"]:
         return receipt
     if old == candidate.get("legacy_fingerprint"):
-        return {
-            **receipt,
-            "evidence_fingerprint": candidate["evidence_fingerprint"],
-            "migrated_from": old,
-        }
+        return {**receipt, "evidence_fingerprint": candidate["evidence_fingerprint"],
+                "migrated_from": old}
     if candidate.get("legacy_fingerprint") == candidate["evidence_fingerprint"]:
         return receipt  # no shared or context evidence: a mismatch is a material change
     rc, commit = f.git("log", "-1", "--format=%H", pin, "--", receipt_path(candidate["key"]))
@@ -295,13 +264,11 @@ def migrate_receipt(f, pin, candidate, receipt):
                 then[path] = parts[2]
         if set(then) != set(candidate["sources"]) or digest(then) != old:
             continue
-
         def read_then(path, ref=ref):
             rc, body = f.git("show", f"{ref}:{path}")
             if rc:
                 raise ValueError(f"{path} unavailable at {ref}")
             return body
-
         try:
             relevant = digest(relevant_map(candidate, then, read_then))
         except ValueError:
@@ -313,15 +280,15 @@ def migrate_receipt(f, pin, candidate, receipt):
 
 
 def digest(value):
-    return hashlib.sha256(
-        json.dumps(value, sort_keys=True, ensure_ascii=False, separators=(",", ":")).encode()
-    ).hexdigest()
+    return hashlib.sha256(json.dumps(value, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":")).encode()).hexdigest()
 
 
 def refs(value):
     """Extract existing repository-relative references, not fuzzy topic labels."""
     values = value if isinstance(value, list) else [value]
-    return {m.group().rstrip(".") for v in values if isinstance(v, str) for m in PATH.finditer(v)}
+    return {m.group().rstrip(".") for v in values if isinstance(v, str)
+            for m in PATH.finditer(v)}
 
 
 def parse_delta(text):
@@ -351,9 +318,8 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
         cid = c.get("id")
         if not isinstance(cid, str):
             continue
-        if c.get("status") in ACTIVE or (
-            c.get("status") == "idea" and (cid in pending or cid in held)
-        ):
+        if c.get("status") in ACTIVE or (c.get("status") == "idea" and
+                (cid in pending or cid in held)):
             active.append(c)
 
     def add(finding, sources, users, kind, scope, anchor):
@@ -361,18 +327,11 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
         if not sources or any(p not in blobs for p in sources):
             return
         key = work_key(anchor) if isinstance(anchor, str) else digest([anchor, finding])[:24]
-        item = candidates.setdefault(
-            key,
-            {
-                "key": key,
-                "finding": finding,
-                "sources": sources,
-                "kind": kind,
-                "scope": scope,
-                "users": set(),
-                "evidence_fingerprint": digest({p: blobs[p] for p in sources}),
-            },
-        )
+        item = candidates.setdefault(key, {
+            "key": key, "finding": finding, "sources": sources,
+            "kind": kind, "scope": scope, "users": set(),
+            "evidence_fingerprint": digest({p: blobs[p] for p in sources}),
+        })
         item["users"].update(users)
 
     for path, d in deltas.items():
@@ -384,21 +343,14 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
             continue
         cid = d.get("claim")
         related = proof | {path, f"frontier/claims/{cid}.toml"}
-        users = {
-            c["id"]
-            for c in active
-            if c["id"] == cid or related & (refs(c.get("premises", [])) | refs(c.get("links", [])))
-        }
+        users = {c["id"] for c in active
+                 if c["id"] == cid or related & (refs(c.get("premises", []))
+                                                 | refs(c.get("links", [])))}
         if users:
             # Same source cited by several current claims remains one candidate.
-            add(
-                "Positive result used in current research",
-                proof | {path},
-                users,
-                "review",
-                "Read the actual result and its use; a positive verdict is not a publication decision.",
-                path,
-            )
+            add("Positive result used in current research", proof | {path}, users,
+                "review", "Read the actual result and its use; a positive verdict is not a publication decision.",
+                path)
 
     for c in claims:
         cid = c.get("id")
@@ -412,19 +364,12 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
                 continue
             finding, kind, scope = r.get("finding"), r.get("kind"), r.get("scope")
             evidence, use, activity = (r.get(k) for k in ("evidence", "use", "activity"))
-            if (
-                not isinstance(finding, str)
-                or not finding.strip()
-                or kind not in ("discovery", "advance", "methodology")
-                or not isinstance(scope, str)
-                or not scope.strip()
-                or any(
-                    not isinstance(v, list)
-                    or not v
-                    or any(not isinstance(p, str) or p not in blobs for p in v)
-                    for v in (evidence, use, activity)
-                )
-            ):
+            if (not isinstance(finding, str) or not finding.strip()
+                    or kind not in ("discovery", "advance", "methodology")
+                    or not isinstance(scope, str) or not scope.strip()
+                    or any(not isinstance(v, list) or not v
+                           or any(not isinstance(p, str) or p not in blobs for p in v)
+                           for v in (evidence, use, activity))):
                 continue
             # A dormant idea must point to actual ongoing material work distinct
             # from its prior demonstration. A mere registration is not activity.
@@ -432,14 +377,8 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
                 continue
             # Methodological news is evidence of the approach and its actual use,
             # not a positive verdict on its intended outcome. Semantic review still decides.
-            add(
-                " ".join(finding.split()),
-                set(evidence) | set(use),
-                {cid},
-                kind,
-                scope,
-                sorted(set(evidence)),
-            )
+            add(" ".join(finding.split()), set(evidence) | set(use), {cid},
+                kind, scope, sorted(set(evidence)))
 
     for item in candidates.values():
         item["users"] = sorted(item["users"])
@@ -447,13 +386,9 @@ def discover(claims, deltas, blobs, *, pending=(), held=()):
 
 
 def valid_receipt(candidate, receipt):
-    return (
-        isinstance(receipt, dict)
-        and receipt.get("topic") == candidate["key"]
-        and receipt.get("evidence_fingerprint") == candidate["evidence_fingerprint"]
-        and isinstance(receipt.get("reason"), str)
-        and bool(receipt["reason"].strip())
-    )
+    return (isinstance(receipt, dict) and receipt.get("topic") == candidate["key"]
+            and receipt.get("evidence_fingerprint") == candidate["evidence_fingerprint"]
+            and isinstance(receipt.get("reason"), str) and bool(receipt["reason"].strip()))
 
 
 def coverage_state(candidate, receipt, posts, blog_tree, cards):
@@ -463,11 +398,8 @@ def coverage_state(candidate, receipt, posts, blog_tree, cards):
     key = candidate["key"]
     # Active cards carry an explicit finding identity; old cards/links are hints.
     for card in cards:
-        if (
-            card.get("status") in ACTIVE | {"idea"}
-            and card.get("stage") != "published"
-            and key in (card.get("editorial_topics") or [])
-        ):
+        if (card.get("status") in ACTIVE | {"idea"} and card.get("stage") != "published"
+                and key in (card.get("editorial_topics") or [])):
             return "in-progress", card["id"]
     if not valid_receipt(candidate, receipt):
         return "check", "no current semantic coverage assessment"
@@ -476,20 +408,15 @@ def coverage_state(candidate, receipt, posts, blog_tree, cards):
         return "settled", receipt["reason"]
     if disposition == "covered":
         cited = receipt.get("posts")
-        if (
-            isinstance(cited, dict)
-            and cited
-            and all(posts.get(p) == sha for p, sha in cited.items() if isinstance(sha, str))
-            and all(isinstance(sha, str) and p in posts for p, sha in cited.items())
-        ):
+        if (isinstance(cited, dict) and cited
+                and all(posts.get(p) == sha for p, sha in cited.items() if isinstance(sha, str))
+                and all(isinstance(sha, str) and p in posts for p, sha in cited.items())):
             return "settled", receipt["reason"]
     if disposition in ("gap", "update") and receipt.get("blog_tree") == blog_tree and blog_tree:
         if disposition == "update":
             cited = receipt.get("posts")
-            if (
-                not isinstance(cited, dict)
-                or not cited
-                or not all(p in posts and posts[p] == sha for p, sha in cited.items())
+            if not isinstance(cited, dict) or not cited or not all(
+                p in posts and posts[p] == sha for p, sha in cited.items()
             ):
                 return "check", "existing coverage moved or is unreadable"
         return disposition, receipt["reason"]
@@ -508,7 +435,9 @@ def _pin_blobs(f, blobs, paths):
     cat_batch = getattr(f, "_cat_file_batch", None)
     if cat_batch is None:
         return {}
-    order = list(dict.fromkeys(blobs[p] for p in paths if p in blobs and PIN.fullmatch(blobs[p])))
+    order = list(dict.fromkeys(
+        blobs[p] for p in paths if p in blobs and PIN.fullmatch(blobs[p])
+    ))
     if not order:
         return {}
     rc, out = cat_batch(order)
@@ -521,16 +450,12 @@ def _pin_blobs(f, blobs, paths):
             return {}
         head = out[pos:nl].split(b" ")
         pos = nl + 1
-        if (
-            len(head) != 3
-            or head[0] != sha.encode("ascii")
-            or head[1] != b"blob"
-            or not head[2].isdigit()
-        ):
+        if (len(head) != 3 or head[0] != sha.encode("ascii")
+                or head[1] != b"blob" or not head[2].isdigit()):
             return {}
         size = int(head[2])
         end = pos + size
-        if out[end : end + 1] != b"\n":
+        if out[end:end + 1] != b"\n":
             return {}
         raw[sha] = out[pos:end]
         pos = end + 1
@@ -594,13 +519,13 @@ def prepare_snapshot(f, *, pin=None):
         r'^status[[:space:]]*=[[:space:]]*"(open|review|blocked)"|^\[\[public_findings\]\]',
         "frontier/claims/",
     )
-    delta_paths = grep(
-        r"^verdict:[[:space:]]*(probe-pass|diagnostic-pass|adoption-pass|ci-pass)[[:space:]]*$",
-        "frontier/deltas/",
-    ) | set(unmined_paths)
-    blog_card_paths = [
-        p for p in sorted(blobs) if p.startswith("frontier/blog/") and p.endswith(".toml")
-    ]
+    delta_paths = (
+        grep(r"^verdict:[[:space:]]*(probe-pass|diagnostic-pass|adoption-pass|ci-pass)[[:space:]]*$",
+             "frontier/deltas/")
+        | set(unmined_paths)
+    )
+    blog_card_paths = [p for p in sorted(blobs)
+                       if p.startswith("frontier/blog/") and p.endswith(".toml")]
     posts = {p: sha for p, sha in blobs.items() if POST.fullmatch(p)}
     rc, blog_tree = f.git("rev-parse", f"{pin}:docs/site/blog")
     if rc or not posts or not PIN.fullmatch(blog_tree):
@@ -611,12 +536,8 @@ def prepare_snapshot(f, *, pin=None):
     all_claim_paths = [p for p in blobs if p.startswith("frontier/claims/") and p.endswith(".toml")]
     receipt_paths = [p for p in blobs if RECEIPT.fullmatch(p)]
     wanted = sorted(
-        set(all_claim_paths)
-        | set(delta_paths)
-        | set(blog_card_paths)
-        | set(posts)
-        | set(receipt_paths)
-        | (set(SCOPED) & blobs.keys())
+        set(all_claim_paths) | set(delta_paths) | set(blog_card_paths)
+        | set(posts) | set(receipt_paths) | (set(SCOPED) & blobs.keys())
     )
     cache = _pin_blobs(f, blobs, wanted)
     cache[CONFIG] = config_body
@@ -631,12 +552,8 @@ def prepare_snapshot(f, *, pin=None):
         return body
 
     import tomllib
-
-    static_claims = {
-        p: tomllib.loads(read(p))
-        for p in sorted(static_claim_paths)
-        if p in blobs and p.endswith(".toml")
-    }
+    static_claims = {p: tomllib.loads(read(p)) for p in sorted(static_claim_paths)
+                     if p in blobs and p.endswith(".toml")}
     deltas = {p: parse_delta(read(p)) for p in sorted(delta_paths) if p in blobs}
     cards = [tomllib.loads(read(p)) for p in blog_card_paths]
 
@@ -665,15 +582,9 @@ def prepare_snapshot(f, *, pin=None):
                 base_receipts[key] = res
                 base_stats["migrated"] = base_stats.get("migrated", 0) + ("migrated_from" in res)
                 if isinstance(raw_r, dict):
-                    mk = (
-                        key,
-                        cand.get("kind"),
-                        tuple(cand.get("users", ())),
-                        tuple(cand["sources"]),
-                        cand["evidence_fingerprint"],
-                        cand.get("legacy_fingerprint"),
-                        raw_r.get("evidence_fingerprint"),
-                    )
+                    mk = (key, cand.get("kind"), tuple(cand.get("users", ())),
+                          tuple(cand["sources"]), cand["evidence_fingerprint"],
+                          cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
                     migrated[mk] = res
             except ValueError:
                 pass
@@ -681,19 +592,11 @@ def prepare_snapshot(f, *, pin=None):
     if f.git("rev-parse", "origin/master")[1] != pin:
         raise ValueError("master moved")
     return {
-        "pin": pin,
-        "blobs": blobs,
-        "blog_tree": blog_tree,
-        "posts": posts,
-        "cards": cards,
-        "deltas": deltas,
-        "unmined_paths": unmined_paths,
-        "static_claims": static_claims,
-        "routine_mining": routine_mining,
-        "read": read,
-        "migrated": migrated,
-        "base_candidates": base_candidates,
-        "base_receipts": base_receipts,
+        "pin": pin, "blobs": blobs, "blog_tree": blog_tree, "posts": posts,
+        "cards": cards, "deltas": deltas, "unmined_paths": unmined_paths,
+        "static_claims": static_claims, "routine_mining": routine_mining,
+        "read": read, "migrated": migrated,
+        "base_candidates": base_candidates, "base_receipts": base_receipts,
         "base_stats": base_stats,
     }
 
@@ -713,22 +616,15 @@ def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
 
     blobs = prepared["blobs"]
     read = prepared["read"]
-    pending = {
-        f.claim_header(p.get("body"))
-        for p in prs
-        if not p.get("draft") and PIN.fullmatch((p.get("head") or {}).get("sha") or "")
-    }
+    pending = {f.claim_header(p.get("body")) for p in prs
+               if not p.get("draft") and PIN.fullmatch((p.get("head") or {}).get("sha") or "")}
     held = {cid for cid, (_, lease) in all_holds.items() if f.live(lease)}
     static_claims = prepared["static_claims"]
     dyn_paths = {f"frontier/claims/{cid}.toml" for cid in pending | held if cid}
-    extra_paths = {
-        p for p in dyn_paths - static_claims.keys() if p in blobs and p.endswith(".toml")
-    }
+    extra_paths = {p for p in dyn_paths - static_claims.keys() if p in blobs and p.endswith(".toml")}
     dynamic_ideas = {
-        c.get("id")
-        for c in static_claims.values()
-        if isinstance(c.get("id"), str)
-        and c.get("status") == "idea"
+        c.get("id") for c in static_claims.values()
+        if isinstance(c.get("id"), str) and c.get("status") == "idea"
         and c.get("id") in (pending | held)
     }
     if not extra_paths and not dynamic_ideas:
@@ -738,22 +634,14 @@ def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
     else:
         paths = set(static_claims) | extra_paths
         import tomllib
-
         claims = [
             static_claims[path] if path in static_claims else tomllib.loads(read(path))
-            for path in sorted(paths)
-            if path in blobs and path.endswith(".toml")
+            for path in sorted(paths) if path in blobs and path.endswith(".toml")
         ]
         candidates = discover(claims, prepared["deltas"], blobs, pending=pending, held=held)
         stats = {}
-        mine_work(
-            candidates,
-            prepared["unmined_paths"],
-            prepared["deltas"],
-            blobs,
-            prepared["cards"],
-            stats,
-        )
+        mine_work(candidates, prepared["unmined_paths"], prepared["deltas"], blobs,
+                  prepared["cards"], stats)
         refine_fingerprints(candidates, blobs, read)
         for key, cand in prepared["base_candidates"].items():
             if cand.get("kind") == "research-intent":
@@ -770,40 +658,23 @@ def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
                     raw_r = json.loads(read(path))
                     cand = candidates[key]
                     mk = (
-                        (
-                            key,
-                            cand.get("kind"),
-                            tuple(cand.get("users", ())),
-                            tuple(cand["sources"]),
-                            cand["evidence_fingerprint"],
-                            cand.get("legacy_fingerprint"),
-                            raw_r.get("evidence_fingerprint"),
-                        )
-                        if isinstance(raw_r, dict)
-                        else None
+                        (key, cand.get("kind"), tuple(cand.get("users", ())),
+                         tuple(cand["sources"]), cand["evidence_fingerprint"],
+                         cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
+                        if isinstance(raw_r, dict) else None
                     )
                     if mk is not None and mk in migrated:
                         receipts[key] = copy.deepcopy(migrated[mk])
                     else:
                         receipts[key] = migrate_receipt(f, pin, cand, raw_r)
-                    stats["migrated"] = stats.get("migrated", 0) + (
-                        "migrated_from" in receipts[key]
-                    )
+                    stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
                 except ValueError:
                     pass
     if f.git("rev-parse", "origin/master")[1] != pin:
         raise ValueError("master moved")
-    return {
-        "pin": pin,
-        "blog_tree": prepared["blog_tree"],
-        "posts": prepared["posts"],
-        "cards": prepared["cards"],
-        "candidates": candidates,
-        "receipts": receipts,
-        "read": read,
-        "routine_mining": prepared["routine_mining"],
-        "stats": stats,
-    }
+    return {"pin": pin, "blog_tree": prepared["blog_tree"], "posts": prepared["posts"],
+            "cards": prepared["cards"], "candidates": candidates, "receipts": receipts,
+            "read": read, "routine_mining": prepared["routine_mining"], "stats": stats}
 
 
 _READ_SNAPSHOT = read_snapshot
@@ -815,20 +686,16 @@ def pending_prs(key, prs):
     result = []
     for pr in prs:
         head = pr.get("head") or {}
-        if (
-            isinstance(head.get("ref"), str)
-            and head["ref"].startswith(prefix)
-            and PIN.fullmatch(head.get("sha") or "")
-            and pr.get("state", "open") == "open"
-            and (pr.get("base") or {}).get("ref", "master") == "master"
-        ):
+        if (isinstance(head.get("ref"), str) and head["ref"].startswith(prefix)
+                and PIN.fullmatch(head.get("sha") or "")
+                and pr.get("state", "open") == "open"
+                and (pr.get("base") or {}).get("ref", "master") == "master"):
             result.append(pr)
     return result
 
 
-def assessment_state(
-    candidate, receipt, posts, blog_tree, cards, *, lease=None, live=False, handoffs=()
-):
+def assessment_state(candidate, receipt, posts, blog_tree, cards, *, lease=None,
+                     live=False, handoffs=()):
     """The missing mark, ownership and publication are distinct conditions."""
     # Validate the mark independently of any blog card. A malformed or stale
     # receipt must not be hidden behind a draft.
@@ -840,14 +707,10 @@ def assessment_state(
     if state != "check":
         return state, reason
     if live:
-        return (
-            "pending",
-            f"held by {lease.get('holder')} (instance {lease.get('instance', '')[:8]}) until {lease.get('expires')}",
-        )
+        return "pending", f"held by {lease.get('holder')} (instance {lease.get('instance', '')[:8]}) until {lease.get('expires')}"
     if handoffs:
         return "handoff", "assessment PR awaiting disposition: " + ", ".join(
-            f"#{p['number']} at {p['head']['sha'][:12]}" for p in handoffs
-        )
+            f"#{p['number']} at {p['head']['sha'][:12]}" for p in handoffs)
     if lease and not lease.get("released"):
         return "recover", f"expired assessment by {lease.get('holder')}; no completed mark"
     return "check", reason
@@ -881,14 +744,10 @@ def exact_hold(f, key, holds):
         raise ValueError("editorial reservation snapshot moved or unreadable")
     if found:
         lease = found[1]
-        if (
-            lease.get("id") != cid
-            or lease.get("purpose") != "editorial-assessment"
-            or lease.get("topic") != key
-            or not isinstance(lease.get("holder"), str)
-            or not isinstance(lease.get("instance"), str)
-            or not isinstance(lease.get("expires"), str)
-        ):
+        if (lease.get("id") != cid or lease.get("purpose") != "editorial-assessment"
+                or lease.get("topic") != key or not isinstance(lease.get("holder"), str)
+                or not isinstance(lease.get("instance"), str)
+                or not isinstance(lease.get("expires"), str)):
             raise ValueError("malformed editorial reservation")
     return found or (None, None)
 
@@ -898,29 +757,17 @@ def available(f, key, snap, holds, prs, *, exact=False):
     if candidate is None:
         raise ValueError("topic not in fresh observed frontier")
     sha, lease = exact_hold(f, key, holds) if exact else holds.get(lease_id(key), (None, None))
-    state, reason = assessment_state(
-        candidate,
-        snap["receipts"].get(key),
-        snap["posts"],
-        snap["blog_tree"],
-        snap["cards"],
-        lease=lease,
-        live=bool(lease and f.live(lease)),
-        handoffs=pending_prs(key, prs) + batch_handoffs(key, lease, prs),
-    )
+    state, reason = assessment_state(candidate, snap["receipts"].get(key), snap["posts"],
+                                     snap["blog_tree"], snap["cards"], lease=lease,
+                                     live=bool(lease and f.live(lease)),
+                                     handoffs=pending_prs(key, prs) + batch_handoffs(key, lease, prs))
     # Keep existing owners, handoffs and all exact evidence intact. Deferral
     # is not a receipt or a terminal finding. Known publication gaps survive.
     receipt = snap["receipts"].get(key)
-    prior_publication_obligation = isinstance(receipt, dict) and receipt.get("disposition") in (
-        "gap",
-        "update",
-    )
-    if (
-        not snap.get("routine_mining", True)
-        and candidate.get("kind") == "mining"
-        and state in ("check", "recover")
-        and not prior_publication_obligation
-    ):
+    prior_publication_obligation = (isinstance(receipt, dict)
+                                    and receipt.get("disposition") in ("gap", "update"))
+    if (not snap.get("routine_mining", True) and candidate.get("kind") == "mining"
+            and state in ("check", "recover") and not prior_publication_obligation):
         state, reason = "deferred", "routine delta mining deferred to protect substantive research"
     return candidate, state, reason, sha, lease
 
@@ -947,9 +794,7 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=No
     prs, error = f.read_open_prs()
     if prs is None:
         raise ValueError(error or "PR discovery unavailable")
-    snap = (
-        read_snapshot(f, holds, prs) if prepared is None else read_snapshot(f, holds, prs, prepared)
-    )
+    snap = read_snapshot(f, holds, prs) if prepared is None else read_snapshot(f, holds, prs, prepared)
     candidate, state, reason, sha, _lease = available(f, key, snap, holds, prs, exact=True)
     if state not in ("check", "recover"):
         raise ValueError(f"{state}: {reason}")
@@ -957,12 +802,8 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=No
         raise ValueError("batch boundary: published corpus changed")
     cid = lease_id(key)
     owned = [receipt_path(key)]
-    if f.open_flags(
-        cid,
-        claim_data={"owned_paths": owned, "premises": candidate["sources"]},
-        fetch=False,
-        strict=True,
-    ):
+    if f.open_flags(cid, claim_data={"owned_paths": owned, "premises": candidate["sources"]},
+                    fetch=False, strict=True):
         raise ValueError("open flag on assessment")
     if sum(f.live(v) for _, v in holds.values()) >= f.reservation_limit():
         raise ValueError("live hold capacity reached")
@@ -977,22 +818,12 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=No
         expires = min(expires, deadline)
     if expires <= now or f.git("rev-parse", "origin/master")[1] != snap["pin"]:
         raise ValueError("quiet boundary or snapshot moved")
-    lease = {
-        "id": cid,
-        "purpose": "editorial-assessment",
-        "topic": key,
-        "evidence_fingerprint": candidate["evidence_fingerprint"],
-        "blog_tree": snap["blog_tree"],
-        "holder": by,
-        "instance": instance,
-        "session": session or secrets.token_hex(6),
-        "claimed_at": now.isoformat(),
-        "expires": expires.isoformat(),
-        "owned_paths": owned,
-        "mechanisms": [],
-        "base": snap["pin"],
-        "released": False,
-    }
+    lease = {"id": cid, "purpose": "editorial-assessment", "topic": key,
+             "evidence_fingerprint": candidate["evidence_fingerprint"],
+             "blog_tree": snap["blog_tree"], "holder": by, "instance": instance,
+             "session": session or secrets.token_hex(6), "claimed_at": now.isoformat(),
+             "expires": expires.isoformat(), "owned_paths": owned, "mechanisms": [],
+             "base": snap["pin"], "released": False}
     if batch:
         lease["batch"] = batch
     ok, message = f.write_lease(cid, lease, sha, sha, epoch)
@@ -1030,16 +861,8 @@ def acquire_batch(f, keys, by):
                     raise ValueError(words)
                 prepared = prepare_snapshot(f)
             extra = {"prepared": prepared} if prepared is not None else {}
-            lease = acquire(
-                f,
-                key,
-                by,
-                session=session,
-                deadline=deadline,
-                blog_tree=tree,
-                batch=leases[0]["topic"] if leases else key,
-                **extra,
-            )
+            lease = acquire(f, key, by, session=session, deadline=deadline, blog_tree=tree,
+                            batch=leases[0]["topic"] if leases else key, **extra)
         except SystemExit as exc:  # transient frontier failure: stop, report what is held
             skipped.append((key, f"stopped: {exc}"))
             break
@@ -1079,12 +902,9 @@ def verify_owner(f, key, session, *, finish=False):
     else:
         if lease["blog_tree"] != snap["blog_tree"]:
             raise ValueError("published corpus changed; release and reassess")
-        if f.open_flags(
-            lease_id(key),
-            claim_data={"owned_paths": lease["owned_paths"], "premises": candidate["sources"]},
-            fetch=False,
-            strict=True,
-        ):
+        if f.open_flags(lease_id(key), claim_data={"owned_paths": lease["owned_paths"],
+                                                   "premises": candidate["sources"]},
+                        fetch=False, strict=True):
             raise ValueError("open flag on assessment")
     return sha, lease, snap
 
@@ -1097,11 +917,7 @@ def format_editorial(f, all_holds, prs, *, limit=12):
         candidates = snap["candidates"]
         posts = snap["posts"]
         texts = {p: snap["read"](p) for p in posts} if candidates else {}
-        out = [
-            "",
-            title,
-            f"- Coverage snapshot: {snap['blog_tree'][:12]}; {len(posts)} published source posts.",
-        ]
+        out = ["", title, f"- Coverage snapshot: {snap['blog_tree'][:12]}; {len(posts)} published source posts."]
         actionable, deferred, deferred_mining = [], [], []
         settled = 0
         for key, candidate in sorted(candidates.items()):
@@ -1109,9 +925,8 @@ def format_editorial(f, all_holds, prs, *, limit=12):
             if state == "settled":
                 settled += 1
                 continue
-            hints = sorted(
-                p for p, text in texts.items() if any(s in text for s in candidate["sources"])
-            )
+            hints = sorted(p for p, text in texts.items()
+                           if any(s in text for s in candidate["sources"]))
             entry = (state, key, candidate, reason, hints)
             if state == "deferred":
                 deferred_mining.append(entry)
@@ -1121,68 +936,44 @@ def format_editorial(f, all_holds, prs, *, limit=12):
                 actionable.append(entry)
         order = {"gap": 0, "update": 0, "finding": 0, "recover": 1, "check": 2}
         actionable.sort(key=lambda x: (order[x[0]], x[1]))
-        out.append(
-            f"- {len(candidates)} work/finding records; {settled} settled; "
-            f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board; "
-            f"{len(deferred_mining)} routine mining deferred (not settled)."
-        )
+        out.append(f"- {len(candidates)} work/finding records; {settled} settled; "
+                   f"{len(actionable)} unresolved without a pending owner; {len(deferred)} pending/handoff/board; "
+                   f"{len(deferred_mining)} routine mining deferred (not settled).")
         stats = snap.get("stats") or {}
-        out.append(
-            f"- Administrative demand removed: {stats.get('self_records', 0)} editorial/publication "
-            f"records not self-mined; {stats.get('duplicates', 0)} duplicate integration receipts "
-            f"collapsed; {stats.get('migrated', 0)} receipts kept valid across irrelevant shared-file "
-            f"changes (relevant evidence proven equal). Batch: take up to {BATCH_MAX} topics in one "
-            f"{LEASE_MINUTES}-minute window (frontier/EDITORIAL.md)."
-        )
+        out.append(f"- Administrative demand removed: {stats.get('self_records', 0)} editorial/publication "
+                   f"records not self-mined; {stats.get('duplicates', 0)} duplicate integration receipts "
+                   f"collapsed; {stats.get('migrated', 0)} receipts kept valid across irrelevant shared-file "
+                   f"changes (relevant evidence proven equal). Batch: take up to {BATCH_MAX} topics in one "
+                   f"{LEASE_MINUTES}-minute window (frontier/EDITORIAL.md).")
         for state, key, c, reason, hints in actionable[:limit]:
-            out.append(
-                f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}"
-            )
+            out.append(f"- {state.upper()} {key}: {c['finding']} (source: {', '.join(c['users'])}). {reason}")
             if c.get("kind") == "research-intent":
                 out.extend(format_intent(state, key, c))
                 continue
-            out.append(
-                f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}."
-            )
+            out.append(f"  Evidence: {', '.join(c['sources'][:4])}; evidence fingerprint {c['evidence_fingerprint']}.")
             out.append(f"  Scope: {c['scope']}")
-            out.append(
-                "  Citation leads: "
-                + (
-                    ", ".join(hints[:6])
-                    if hints
-                    else "no exact source link; search the actual posts before declaring a gap"
-                )
-            )
+            out.append("  Citation leads: " + (", ".join(hints[:6]) if hints else
+                       "no exact source link; search the actual posts before declaring a gap"))
             if state in ("check", "recover"):
-                out.append(
-                    f"  Acquire before mining: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT"
-                )
+                out.append(f"  Acquire before mining: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT")
         for state, key, c, reason, _ in deferred[:limit]:
             out.append(f"- {state.upper()} {key}: {reason}; do not duplicate.")
         if limit is None:
             for state, key, c, reason, _ in deferred_mining:
                 out.append(f"- DEFERRED {key}: {reason}. {c['finding']}")
         elif deferred_mining:
-            out.append(
-                "- Deferred routine items remain inspectable via editorial_pressure.py list."
-            )
+            out.append("- Deferred routine items remain inspectable via editorial_pressure.py list.")
         if limit is not None and (len(actionable) > limit or len(deferred) > limit):
             out.append("- Additional records: run editorial_pressure.py list.")
         if stats.get("research_intent_error"):
-            out.append(
-                f"- Research intent: UNKNOWN ({stats['research_intent_error']}); "
-                "no absence of research-intent pressure asserted."
-            )
+            out.append(f"- Research intent: UNKNOWN ({stats['research_intent_error']}); "
+                       "no absence of research-intent pressure asserted.")
         if stats.get("research_intent_unrecorded"):
-            out.append(
-                "- Research intent: programme cards without a docs/journal purpose record "
-                "(reported, not assessed): " + ", ".join(stats["research_intent_unrecorded"]) + "."
-            )
+            out.append("- Research intent: programme cards without a docs/journal purpose record "
+                       "(reported, not assessed): " + ", ".join(stats["research_intent_unrecorded"]) + ".")
         if actionable:
-            out.append(
-                "- CHECK/RECOVER: acquire before semantic assessment. GAP/UPDATE: existing blog board. "
-                "FINDING: research-intent remedy stands until research inputs change. See frontier/EDITORIAL.md."
-            )
+            out.append("- CHECK/RECOVER: acquire before semantic assessment. GAP/UPDATE: existing blog board. "
+                       "FINDING: research-intent remedy stands until research inputs change. See frontier/EDITORIAL.md.")
         return out
     except (Exception, SystemExit) as exc:
         return ["", title, f"- UNKNOWN: {exc}; no absence of coverage asserted."]
@@ -1190,35 +981,27 @@ def format_editorial(f, all_holds, prs, *, limit=12):
 
 def format_intent(state, key, c):
     """Research-intent detail: material roles, notes and the existing acquisition path."""
-    lines = [
-        f"  Programme members: {', '.join(c['members'])}; purpose: {', '.join(c['purpose_records'])}; "
-        f"evidence fingerprint {c['evidence_fingerprint']}.",
-        "  Exposition: "
-        + (", ".join(c["exposition"][:4]) or "none cites the purpose record")
-        + f"; route evidence (scoped, not reopening): {len(c['route_evidence'])} receipts/deltas.",
-    ]
+    lines = [f"  Programme members: {', '.join(c['members'])}; purpose: {', '.join(c['purpose_records'])}; "
+             f"evidence fingerprint {c['evidence_fingerprint']}.",
+             "  Exposition: " + (", ".join(c["exposition"][:4]) or "none cites the purpose record") +
+             f"; route evidence (scoped, not reopening): {len(c['route_evidence'])} receipts/deltas."]
     if c.get("missing"):
         lines.append("  Note: unknown inputs (not absence): " + ", ".join(c["missing"][:6]))
     lines.extend(f"  Note: {n}" for n in c["notes"][:4])
     lines.append(f"  Scope: {c['scope']}")
     if state in ("check", "recover"):
-        lines.append(
-            f"  Acquire before assessing: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT "
-            f"(receipt {receipt_path(key)}; schema in frontier/tools/research_intent.py)"
-        )
+        lines.append(f"  Acquire before assessing: python3 frontier/tools/editorial_pressure.py take {key} --by AGENT "
+                     f"(receipt {receipt_path(key)}; schema in frontier/tools/research_intent.py)")
     return lines
 
 
 def main():
     import frontier as f
-
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list")
     take = sub.add_parser("take")
-    take.add_argument(
-        "key", nargs="+", help=f"one topic, or up to {BATCH_MAX} related topics as one batch"
-    )
+    take.add_argument("key", nargs="+", help=f"one topic, or up to {BATCH_MAX} related topics as one batch")
     take.add_argument("--by", required=True)
     for cmd in ("verify", "finish", "abandon"):
         p = sub.add_parser(cmd)
@@ -1239,35 +1022,24 @@ def main():
             else:
                 leases, skipped = acquire_batch(f, args.key, args.by)
             for lease in leases:
-                print(
-                    f"acquired {lease['id']} until {lease['expires']}; session {lease['session']}"
-                )
-                print(
-                    f"receipt {receipt_path(lease['topic'])}; evidence {lease['evidence_fingerprint']}; blog tree {lease['blog_tree']}"
-                )
+                print(f"acquired {lease['id']} until {lease['expires']}; session {lease['session']}")
+                print(f"receipt {receipt_path(lease['topic'])}; evidence {lease['evidence_fingerprint']}; blog tree {lease['blog_tree']}")
             for key, why in skipped:
                 print(f"skipped {key}: {why}")
             if not leases:
                 raise ValueError("nothing acquired")
             first = leases[0]["topic"]
-            print(
-                f"branch {branch_prefix(first)}{leases[0]['session']}; one PR may carry every receipt above; PR first line Claim: none"
-            )
+            print(f"branch {branch_prefix(first)}{leases[0]['session']}; one PR may carry every receipt above; PR first line Claim: none")
         elif args.command == "abandon":
             # The standard release path checks the checkout instance and CAS tip.
-            failed = [
-                k
-                for k in args.key
-                if f.main(["frontier", "release", lease_id(k), "--session", args.session])
-            ]
+            failed = [k for k in args.key
+                      if f.main(["frontier", "release", lease_id(k), "--session", args.session])]
             if failed:
                 raise ValueError("not released: " + ", ".join(failed))
         else:
             # Check every topic before releasing any, so a batch never ends half-finished.
-            checked = [
-                (key, *verify_owner(f, key, args.session, finish=args.command == "finish"))
-                for key in args.key
-            ]
+            checked = [(key, *verify_owner(f, key, args.session, finish=args.command == "finish"))
+                       for key in args.key]
             for key, sha, lease, _ in checked:
                 if args.command == "finish":
                     ok, msg = f.write_lease(lease["id"], {**lease, "released": True}, sha, sha)

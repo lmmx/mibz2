@@ -18,7 +18,6 @@ Verifies on Hairpin-Closed Phi_BWT^(2) for:
   4. Verifies Gamma's zero-communication split (L = L_bob || L_alice, zero seam merge, constant C, p=0)
      directly on the solver instances.
 """
-
 import itertools
 import json
 import math
@@ -78,7 +77,7 @@ def verify_zero_comm_split_sample(N, t, b=2, K=2, max_samples=16):
     perms = list(itertools.permutations(range(N)))
     M_side = (t + 1) * N
     L_dig = max(1, math.ceil(math.log(M_side, b)))
-    while b**L_dig < M_side:
+    while b ** L_dig < M_side:
         L_dig += 1
     ref_C = None
     checked = 0
@@ -97,7 +96,7 @@ def verify_zero_comm_split_sample(N, t, b=2, K=2, max_samples=16):
         # Verify v_t sits at public offset in T
         off = (t // 2) * 2 * (K + L_dig) + K
         DIG_A = b + 4
-        got_digits = [sym - DIG_A for sym in T[off : off + L_dig]]
+        got_digits = [sym - DIG_A for sym in T[off:off + L_dig]]
         assert got_digits == vp.digits_base_b((t // 2) * N + v_t, b, L_dig)
         checked += 1
         if checked >= max_samples:
@@ -148,10 +147,7 @@ def exact_1round_bob_to_alice(M, label, save_drat_tag=None):
     if S_min >= 1 and K_min <= 8:
         K_test = 1 << (S_min - 1)
         nvars = nB * K_test
-
-        def vid(b, c):
-            return b * K_test + c + 1
-
+        def vid(b, c): return b * K_test + c + 1
         clauses = []
         for b in range(nB):
             clauses.append([vid(b, c) for c in range(K_test)])
@@ -177,24 +173,10 @@ def exact_1round_bob_to_alice(M, label, save_drat_tag=None):
                 with open(os.path.join(OUT_DIR, f"{save_drat_tag}.drat"), "w") as pf:
                     for ln in pr:
                         pf.write(ln + "\n")
-    proof_note = (
-        f", DRAT={drat_lines} lines"
-        if drat_lines
-        else f", exact PHP({K_min} > {1 << (S_min - 1)}) [proved]"
-    )
-    print(
-        f"  [1-round B->A] {label:32s}: |A|={nA:2d}, |B|={nB:2d}, distinct_cols={K_min:2d} -> "
-        f"exact S_min={S_min} bits (S={S_min - 1} impossible{proof_note})",
-        flush=True,
-    )
-    return {
-        "label": label,
-        "nA": nA,
-        "nB": nB,
-        "K_min": K_min,
-        "S_min": S_min,
-        "drat_lines": drat_lines,
-    }
+    proof_note = f", DRAT={drat_lines} lines" if drat_lines else f", exact PHP({K_min} > {1<<(S_min-1)}) [proved]"
+    print(f"  [1-round B->A] {label:32s}: |A|={nA:2d}, |B|={nB:2d}, distinct_cols={K_min:2d} -> "
+          f"exact S_min={S_min} bits (S={S_min-1} impossible{proof_note})", flush=True)
+    return {"label": label, "nA": nA, "nB": nB, "K_min": K_min, "S_min": S_min, "drat_lines": drat_lines}
 
 
 def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_s=8.0):
@@ -207,7 +189,6 @@ def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_
     Row/column deduplication is exact (identical rows/cols are information-theoretically indistinguishable).
     """
     import threading
-
     t0 = time.time()
     M_row_dedup = sorted(set(tuple(row) for row in M))
     nA0, nB0 = len(M_row_dedup), len(M_row_dedup[0])
@@ -216,14 +197,11 @@ def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_
     Mr = [[cols[b][a] for b in range(nB)] for a in range(nA)]
 
     nvars = 0
-
     def nv():
         nonlocal nvars
         nvars += 1
         return nvars
-
     clauses = []
-
     def one_hot(vs):
         clauses.append(list(vs))
         for i in range(len(vs)):
@@ -273,22 +251,13 @@ def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_
             timer.cancel()
         el = time.time() - t0
         if sat is None:
-            print(
-                f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): TIMEOUT ({el:.2f}s)",
-                flush=True,
-            )
+            print(f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): TIMEOUT ({el:.2f}s)", flush=True)
             return None
         if sat:
             mod = set(s.get_model())
             f1 = [next(c for c in range(K1) if m1[b][c] in mod) for b in range(nB)]
-            f2 = [
-                [next(c for c in range(K2) if m2[a][c1][c] in mod) for c1 in range(K1)]
-                for a in range(nA)
-            ]
-            f3 = [
-                [next(c for c in range(K3) if m3[b][c2][c] in mod) for c2 in range(K2)]
-                for b in range(nB)
-            ]
+            f2 = [[next(c for c in range(K2) if m2[a][c1][c] in mod) for c1 in range(K1)] for a in range(nA)]
+            f3 = [[next(c for c in range(K3) if m3[b][c2][c] in mod) for c2 in range(K2)] for b in range(nB)]
             table = {}
             for a in range(nA):
                 for b in range(nB):
@@ -300,10 +269,7 @@ def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_
                         assert table[key] == Mr[a][b]
                     else:
                         table[key] = Mr[a][b]
-            print(
-                f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): SAT (exact protocol verified! {el:.3f}s)",
-                flush=True,
-            )
+            print(f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): SAT (exact protocol verified! {el:.3f}s)", flush=True)
             return True
         else:
             drat_lines = 0
@@ -317,35 +283,23 @@ def exact_3round_protocol_sat(M, K1, K2, K3, label, save_drat_tag=None, timeout_
                 with open(os.path.join(OUT_DIR, f"{save_drat_tag}.drat"), "w") as pf:
                     for ln in pr:
                         pf.write(ln + "\n")
-            print(
-                f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): UNSAT ({el:.3f}s)"
-                + (f" [DRAT: {drat_lines} lines saved]" if drat_lines else ""),
-                flush=True,
-            )
+            print(f"  [3-round B->A->B->A] {label:28s} (red {nA}x{nB}, K=({K1},{K2},{K3})): UNSAT ({el:.3f}s)"
+                  + (f" [DRAT: {drat_lines} lines saved]" if drat_lines else ""), flush=True)
             return False
 
 
 def main():
-    print(
-        "=== PRIORITY 3: BOUNDED-MODEL EXACT COMMUNICATION COMPLEXITY ON HAIRPIN-CLOSED Phi_BWT^(2) ===",
-        flush=True,
-    )
-    print(
-        "Model: Exact deterministic (2p-1)-round 2-party comm (subsumes p-pass READ-ONLY streaming, 0 error).\n",
-        flush=True,
-    )
+    print("=== PRIORITY 3: BOUNDED-MODEL EXACT COMMUNICATION COMPLEXITY ON HAIRPIN-CLOSED Phi_BWT^(2) ===", flush=True)
+    print("Model: Exact deterministic (2p-1)-round 2-party comm (subsumes p-pass READ-ONLY streaming, 0 error).\n", flush=True)
 
     print("1. Verifying Gamma's Zero-Communication Split on Solver Instances:", flush=True)
-    for N, t in [(2, 2), (3, 2), (2, 4), (3, 4)]:
+    for (N, t) in [(2, 2), (3, 2), (2, 4), (3, 4)]:
         chk, mside, ldig = verify_zero_comm_split_sample(N, t, b=2, K=2, max_samples=12)
-        print(
-            f"  Hairpin(N={N}, t={t}): {chk} instances verified (M_side={mside}, L_dig={ldig}, L=L_bob||L_alice, 0 seam merge, const C, p=0) [verified]",
-            flush=True,
-        )
+        print(f"  Hairpin(N={N}, t={t}): {chk} instances verified (M_side={mside}, L_dig={ldig}, L=L_bob||L_alice, 0 seam merge, const C, p=0) [verified]", flush=True)
 
     print("\n2. Exact 1-Round (p=1 pass) Communication Complexity (Bob -> Alice):", flush=True)
     res_1r = []
-    for N, t, pred, tag in [
+    for (N, t, pred, tag) in [
         (2, 2, "full", "p3_1r_N2_t2_full"),
         (3, 2, "full", "p3_1r_N3_t2_full"),
         (3, 2, "bit0", "p3_1r_N3_t2_bit0"),
@@ -359,10 +313,7 @@ def main():
         r = exact_1round_bob_to_alice(M, f"N={N}, t={t}, pred={pred}", save_drat_tag=tag)
         res_1r.append(r)
 
-    print(
-        "\n3. Exact 3-Round (p=2 passes: B->A->B->A) Protocol Synthesis via CaDiCaL 1.9.5:",
-        flush=True,
-    )
+    print("\n3. Exact 3-Round (p=2 passes: B->A->B->A) Protocol Synthesis via CaDiCaL 1.9.5:", flush=True)
     # N=2, t=4: S_2 is Abelian (Z_2), so pi_4 o pi_3 o pi_2 o pi_1 is XOR -> 1 bit in 1 round!
     _, _, M_2_4 = build_comm_matrix(2, 4, predicate="full")
     exact_3round_protocol_sat(M_2_4, 2, 1, 1, "N=2, t=4, full (S_2 abelian)")
@@ -370,39 +321,19 @@ def main():
     # N=3, t=2 (non-Abelian S_3!): 1-round needs S=3 bits (6 cols) full / S=2 bits bit0;
     # In 3 rounds, check S=1 bit/msg K=(2,2,2) vs K=(1,3,3) / K=(1,3,2)!
     _, _, M_3_2 = build_comm_matrix(3, 2, predicate="full")
-    exact_3round_protocol_sat(
-        M_3_2, 2, 2, 2, "N=3, t=2, full S=1bit/msg", save_drat_tag="p3_3r_N3_t2_full_1b"
-    )
+    exact_3round_protocol_sat(M_3_2, 2, 2, 2, "N=3, t=2, full S=1bit/msg", save_drat_tag="p3_3r_N3_t2_full_1b")
     exact_3round_protocol_sat(M_3_2, 1, 3, 3, "N=3, t=2, full K=(1,3,3)")
 
     _, _, M_3_2_b0 = build_comm_matrix(3, 2, predicate="bit0")
-    exact_3round_protocol_sat(
-        M_3_2_b0, 2, 2, 2, "N=3, t=2, bit0 S=1bit/msg", save_drat_tag="p3_3r_N3_t2_bit0_1b"
-    )
+    exact_3round_protocol_sat(M_3_2_b0, 2, 2, 2, "N=3, t=2, bit0 S=1bit/msg", save_drat_tag="p3_3r_N3_t2_bit0_1b")
     exact_3round_protocol_sat(M_3_2_b0, 1, 3, 2, "N=3, t=2, bit0 K=(1,3,2)")
 
     # N=3, t=4, p=2 (3 rounds B->A->B->A, t=2p=4!):
     _, _, M_3_4_b0 = build_comm_matrix(3, 4, predicate="bit0")
-    exact_3round_protocol_sat(
-        M_3_4_b0,
-        2,
-        2,
-        2,
-        "N=3, t=4, bit0 S=1bit/msg",
-        save_drat_tag="p3_3r_N3_t4_bit0_1b",
-        timeout_s=8.0,
-    )
+    exact_3round_protocol_sat(M_3_4_b0, 2, 2, 2, "N=3, t=4, bit0 S=1bit/msg", save_drat_tag="p3_3r_N3_t4_bit0_1b", timeout_s=8.0)
 
     _, _, M_3_4_full = build_comm_matrix(3, 4, predicate="full")
-    exact_3round_protocol_sat(
-        M_3_4_full,
-        2,
-        2,
-        2,
-        "N=3, t=4, full S=1bit/msg",
-        save_drat_tag="p3_3r_N3_t4_full_1b",
-        timeout_s=8.0,
-    )
+    exact_3round_protocol_sat(M_3_4_full, 2, 2, 2, "N=3, t=4, full S=1bit/msg", save_drat_tag="p3_3r_N3_t4_full_1b", timeout_s=8.0)
     exact_3round_protocol_sat(M_3_4_full, 1, 3, 6, "N=3, t=4, full K=(1,3,6)", timeout_s=8.0)
 
     with open(os.path.join(OUT_DIR, "p3_comm_results.json"), "w") as f:

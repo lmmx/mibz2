@@ -44,14 +44,7 @@ class FixtureCases(unittest.TestCase):
             with self.subTest(case=case["name"], chain=cid):
                 self.assertIn(cid, by_id)
                 got = by_id[cid]
-                for key in (
-                    "state",
-                    "pressure",
-                    "accepted",
-                    "verdict",
-                    "next_kind",
-                    "required_open",
-                ):
+                for key in ("state", "pressure", "accepted", "verdict", "next_kind", "required_open"):
                     if key in want:
                         self.assertEqual(got[key], want[key], f"{key}: {got}")
                 if "opportunities" in want:
@@ -110,29 +103,15 @@ class Invariants(unittest.TestCase):
         for case in cases("fixtures.json") + cases("replay.json"):
             out = self.conv.sense(case["chains"], case["env"])
             for c in out["chains"]:
-                if c["state"] in (
-                    "owner-gate",
-                    "dispositioned",
-                    "unknown",
-                    "held",
-                    "moving",
-                    "capability-blocked",
-                    "immature",
-                ):
+                if c["state"] in ("owner-gate", "dispositioned", "unknown", "held", "moving",
+                                  "capability-blocked", "immature"):
                     self.assertFalse(c["pressure"], (case["name"], c))
 
     def test_source_writes_nothing(self):
         """The sensor is read-only: no file writes, pushes, dispatches or claim edits."""
         src = SRC.read_text(encoding="utf-8")
-        for pat in (
-            r"write_text\(",
-            r"open\([^)]*['\"][wa]",
-            r"\bpush\b",
-            r"\bdispatch\b\s*\(",
-            r"update-ref",
-            r"commit-tree",
-            r"gh\s+api\s+-X\s+(POST|PATCH|PUT|DELETE)",
-        ):
+        for pat in (r"write_text\(", r"open\([^)]*['\"][wa]", r"\bpush\b", r"\bdispatch\b\s*\(",
+                    r"update-ref", r"commit-tree", r"gh\s+api\s+-X\s+(POST|PATCH|PUT|DELETE)"):
             self.assertIsNone(re.search(pat, src), pat)
 
     def test_format_lines(self):
@@ -185,9 +164,7 @@ class ReviewRegressionTests(unittest.TestCase):
         }
         out2 = self.conv.sense([chain], env_mixed)
         self.assertTrue(out2["chains"][0]["pressure"])
-        self.assertTrue(
-            any("passed over by 2 acquisitions" in r for r in out2["chains"][0]["reasons"])
-        )
+        self.assertTrue(any("passed over by 2 acquisitions" in r for r in out2["chains"][0]["reasons"]))
 
     def test_acquisitions_fails_closed_when_holds_exist_but_refs_missing(self):
         class FakeFrontier:

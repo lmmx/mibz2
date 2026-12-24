@@ -1,5 +1,4 @@
 """Judge cells.jsonl by rule.txt: medians, floors, 900 KiB-bin histograms, walls, verdict."""
-
 import json, statistics as st, sys
 from collections import Counter
 
@@ -17,11 +16,9 @@ for (a, d), rs in sorted(cell.items()):
     med[a, d] = st.median(rss)
     lo = rss[0]
     hist = Counter((x - lo) // 900 for x in rss)
-    print(
-        f"{a:5} {d:4} n={len(rs)} rss median {st.median(rss):8.0f} min {lo} max {rss[-1]}"
-        f" | modes above floor (900 KiB bins) {dict(sorted(hist.items()))}"
-        f" | wall median {st.median(r['wall'] for r in rs):.3f} s"
-    )
+    print(f"{a:5} {d:4} n={len(rs)} rss median {st.median(rss):8.0f} min {lo} max {rss[-1]}"
+          f" | modes above floor (900 KiB bins) {dict(sorted(hist.items()))}"
+          f" | wall median {st.median(r['wall'] for r in rs):.3f} s")
 p3 = med["base", "slow"] - med["base", "fast"]
 p2 = med["lanes", "slow"] - med["base", "slow"]
 fast = med["lanes", "fast"] - med["base", "fast"]

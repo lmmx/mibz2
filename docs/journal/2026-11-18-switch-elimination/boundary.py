@@ -3,7 +3,6 @@
 The interval index computes one record for each actual matching pair. No loop in
 it ranges over heights, over slabs, or over the interiors of the tree paths.
 """
-
 import argparse
 import heapq
 from bisect import bisect_right
@@ -65,10 +64,8 @@ class OverlapIndex:
                 return self.maximum[node]
             mid = (a + b) // 2
             heap = self.heaps[node]
-            return self.newer(
-                -heap[0][1] if heap else -1, query(2 * node, a, mid), query(2 * node + 1, mid, b)
-            )
-
+            return self.newer(-heap[0][1] if heap else -1,
+                              query(2 * node, a, mid), query(2 * node + 1, mid, b))
         return query(1, 0, self.size)
 
 
@@ -140,7 +137,7 @@ def initial(column):
         v = bisect_right(starts, y) - 1
         k = 0
         while k < w:
-            h = min(w - k, starts[v + 1] - y - k)
+            h = min(w - k, starts[v+1] - y - k)
             arcs.append((u, v, k, y + k - starts[v], h))
             k += h
             v += 1
@@ -173,8 +170,8 @@ def dyadic_counts(adj, arcs, chords, new):
         key = u, exponent, reverse
         if exponent and key not in seen:
             seen.add(key)
-            query(u, exponent - 1, reverse)
-            query(up[exponent - 1][u], exponent - 1, reverse)
+            query(u, exponent-1, reverse)
+            query(up[exponent-1][u], exponent-1, reverse)
 
     joins = recipes = 0
     for u, v, _, _, _ in new:
@@ -223,16 +220,16 @@ def section(arcs, num, mark, products=False):
                 a, b = b, a
             parent[b] = a
             sizes[a] += sizes[b]
-            adj[u].append((v, x - y, False))
-            adj[v].append((u, y - x, True))
+            adj[u].append((v, x-y, False))
+            adj[v].append((u, y-x, True))
     chords.sort()
     if len(chords) == len(arcs):
         return None
     sites = [[] for _ in adj]
     for j, i in enumerate(chords):
         u, v, x, y, w = arcs[i]
-        sites[u].append((2 * j, x, w))
-        sites[v].append((2 * j + 1, y, w))
+        sites[u].append((2*j, x, w))
+        sites[v].append((2*j+1, y, w))
     # Emitting the signed stubs in an in-order traversal is enough. The two
     # matchers below receive neither the tree nor any interior edge rectangle.
     seen = set()
@@ -246,15 +243,14 @@ def section(arcs, num, mark, products=False):
             u, par, z, visit = stack.pop()
             if visit:
                 for port, x, w in sorted(sites[u], key=lambda a: (a[0] % 2 == 0, a[0])):
-                    ports.append((port, z + x, z + x + w))
+                    ports.append((port, z+x, z+x+w))
                 continue
             seen.add(u)
             for incoming in [False, True]:
                 if incoming:
                     stack.append((u, par, z, True))
-                stack.extend(
-                    (v, u, z + d, False) for v, d, flag in adj[u] if v != par and flag == incoming
-                )
+                stack.extend((v, u, z+d, False) for v, d, flag in adj[u]
+                             if v != par and flag == incoming)
         if ports:
             components.append(ports)
     offsets = {p: lo for ports in components for p, lo, _ in ports}
@@ -266,10 +262,8 @@ def section(arcs, num, mark, products=False):
         assert sorted(result) == sorted(slabs)
         matches.extend(result)
         tests += j
-    new = sorted(
-        ((a // 2, b // 2, l - offsets[a], l - offsets[b], h - l) for a, b, l, h in matches),
-        key=lambda e: (e[0], e[2]),
-    )
+    new = sorted(((a//2, b//2, l-offsets[a], l-offsets[b], h-l)
+                  for a, b, l, h in matches), key=lambda e: (e[0], e[2]))
     new_mark = (chords.index(marked_arc), mark[1] - arcs[marked_arc][2])
     extra = dyadic_counts(adj, arcs, chords, new) if products else ()
     return chords, new, new_mark, tests, extra
@@ -297,26 +291,15 @@ def run(column, p, products=False):
         keep = bytearray(n)
         for base, i in zip(bases, chords):
             w = arcs[i][4]
-            keep[base : base + w] = bytes([1]) * w
+            keep[base:base+w] = bytes([1]) * w
         for u, v, x, y, w in new:
             for k in range(w):
                 row = lf[bases[u] + x + k]
                 while not keep[row]:
                     row = lf[row]
                 assert row == bases[v] + y + k
-        print(
-            level,
-            len(row_map),
-            len(arcs),
-            sum(e[4] for e in arcs),
-            len(chords),
-            sum(keep),
-            tests,
-            len(new),
-            *extra,
-            sep=",",
-            flush=True,
-        )
+        print(level, len(row_map), len(arcs), sum(e[4] for e in arcs), len(chords),
+              sum(keep), tests, len(new), *extra, sep=",", flush=True)
         row_map, arcs = bases, new
         level += 1
 

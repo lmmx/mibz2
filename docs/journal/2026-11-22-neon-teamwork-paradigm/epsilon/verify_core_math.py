@@ -16,7 +16,6 @@ Exact mathematical verification & empirical measurements for Investigator Epsilo
        - Exact Batched Radix-Doubling (with & without UUID dash landmarks) pass counts and traffic
        - Inter-UUID spacing K in text order
 """
-
 import hashlib
 import itertools
 import json
@@ -225,9 +224,7 @@ def verify_exhaustive_small():
                 assert rd_out == ref, f"RadixDoubling fail tern n={n} col={col} p={p}"
                 tern_cases += 1
 
-    print(
-        f"[VERIFIED] Exhaustive BSAC(B) & Radix-Doubling: {bin_cases} binary (n<=8) + {tern_cases} ternary (n<=5) cases PASSED (all marks, periodic & multi-cycle)"
-    )
+    print(f"[VERIFIED] Exhaustive BSAC(B) & Radix-Doubling: {bin_cases} binary (n<=8) + {tern_cases} ternary (n<=5) cases PASSED (all marks, periodic & multi-cycle)")
 
 
 def naive_bwt(seq):
@@ -335,13 +332,11 @@ def verify_theorem_E1():
         cases += 1
         print(
             f"  [Thm E1 3-arc witness M={M:2d}, K={K}, L={L_dig}, n={n:3d}]: "
-            f"ALL {M - 3}/{M} non-edited tokens keep BIT-FOR-BIT IDENTICAL BWT row indices; "
-            f"total L diffs = {len(diff_rows)}/{n} (<= 3(L+1)={3 * (L_dig + 1)}); "
+            f"ALL {M-3}/{M} non-edited tokens keep BIT-FOR-BIT IDENTICAL BWT row indices; "
+            f"total L diffs = {len(diff_rows)}/{n} (<= 3(L+1)={3*(L_dig+1)}); "
             f"mid_B={mid_B}, mid_C={mid_C} flip global order while {rad_bytes}-byte LF/FL radius is IDENTICAL!"
         )
-    print(
-        f"[VERIFIED] Theorem E1 exact 3-arc witness family passed on {cases} scales (M=15, 24, 36)"
-    )
+    print(f"[VERIFIED] Theorem E1 exact 3-arc witness family passed on {cases} scales (M=15, 24, 36)")
 
 
 def analyze_wikidata_blocks():
@@ -349,12 +344,8 @@ def analyze_wikidata_blocks():
     with open(manifest_path) as f:
         manifest = json.load(f)
 
-    UUID_RE = re.compile(
-        rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
-    )
-    print(
-        "\n=== Wikidata 6-Block Core Analysis: 2-gram Ambiguity, Inter-UUID Spacing, BSAC(B) & TSAC ==="
-    )
+    UUID_RE = re.compile(rb"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+    print("\n=== Wikidata 6-Block Core Analysis: 2-gram Ambiguity, Inter-UUID Spacing, BSAC(B) & TSAC ===")
     for entry in manifest["blocks"]:
         path = os.path.join("/tmp/mibz2-blocks", entry["file"])
         L = open(path, "rb").read()
@@ -486,12 +477,10 @@ def analyze_wikidata_blocks():
                 is_tsac[g_FL[u]] = 1
         tsac_Q = sum(is_tsac)
 
-        print(
-            f"  {entry['file']:<12} m16={m16:6d} | UUIDs={len(matches):4d} gap(min/med)={min_gap:3d}/{med_gap:4d} | "
-            f"2-gram mult(avg/max)={avg_bg_mult:5.1f}/{max_bg_mult:4d} (uniq={uniq_bg_rows}/{uuid_rows}) | "
-            f"TSAC |A|={tsac_Q:5d} ({100 * tsac_Q / m16:4.1f}%) | "
-            + " ".join(f"BSAC({B}):|A|={Q}(max={mx})" for B, Q, _, mx in bsac_stats)
-        )
+        print(f"  {entry['file']:<12} m16={m16:6d} | UUIDs={len(matches):4d} gap(min/med)={min_gap:3d}/{med_gap:4d} | "
+              f"2-gram mult(avg/max)={avg_bg_mult:5.1f}/{max_bg_mult:4d} (uniq={uniq_bg_rows}/{uuid_rows}) | "
+              f"TSAC |A|={tsac_Q:5d} ({100*tsac_Q/m16:4.1f}%) | "
+              + " ".join(f"BSAC({B}):|A|={Q}(max={mx})" for B, Q, _, mx in bsac_stats))
 
 
 if __name__ == "__main__":

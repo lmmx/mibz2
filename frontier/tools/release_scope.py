@@ -16,7 +16,6 @@ shared state fail closed: they are reported as obstructed roots and supply nothi
 This module grants nothing. It does not launch, acquire, dispatch, merge or relax a gate;
 the launch bound is `swarm.regulatory_bound`'s ceiling, never a target.
 """
-
 import argparse
 import re
 import sys
@@ -56,21 +55,8 @@ def _awaiting_workstation(item):
     return stage == "queued-exact-candidate" or "awaiting i9 bundle" in str(item.get("action"))
 
 
-def release_frontier(
-    pr,
-    rel_state,
-    *,
-    claims,
-    all_holds,
-    live,
-    prs,
-    can,
-    fresh=True,
-    conflicts=None,
-    open_count=None,
-    max_open=None,
-    dependencies=None,
-):
+def release_frontier(pr, rel_state, *, claims, all_holds, live, prs, can, fresh=True,
+                     conflicts=None, open_count=None, max_open=None, dependencies=None):
     """The release scope, through the same projection and acquisition paths as recovery.
 
     `rel_state` is `release_completion_state`'s result for the same snapshot. Returns
@@ -80,20 +66,16 @@ def release_frontier(
     """
     by_id = {c["id"]: c for c in claims} if not isinstance(claims, dict) else dict(claims)
     deps_of = dependencies or _declared_dependencies
-    ready = [
-        p for p in prs or () if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))
-    ]
+    ready = [p for p in prs or () if not p.get("draft")
+             and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready}
     headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready}
 
     def prs_of(cid):
         return sorted(n for n, h in headers.items() if h == cid)
 
-    live_rel = [
-        c
-        for c in by_id.values()
-        if str(c.get("id", "")).startswith("release-") and c.get("status") not in TERMINAL
-    ]
+    live_rel = [c for c in by_id.values()
+                if str(c.get("id", "")).startswith("release-") and c.get("status") not in TERMINAL]
     demand = sorted(c["id"] for c in live_rel if is_version_release(c))
     excluded = sorted(c["id"] for c in live_rel if not is_version_release(c))
     items = {it.get("id"): it for it in (rel_state or {}).get("items") or ()}
@@ -125,13 +107,8 @@ def release_frontier(
             continue
         unmet = [d for d in present if by_id[d].get("status") not in TERMINAL]
         if not unmet and _awaiting_workstation(item):
-            blocked.add(
-                (
-                    root,
-                    "external; the workstation owes this release's exact-pin bundle "
-                    f"({item.get('completion_stage')})",
-                )
-            )
+            blocked.add((root, "external; the workstation owes this release's exact-pin bundle "
+                         f"({item.get('completion_stage')})"))
             continue
         targets = unmet or [rid]
         for cid in targets:
@@ -150,19 +127,12 @@ def release_frontier(
                 roots.append(pr.Signal(root, f"admit:{cid}", f"{why} not yet admitted"))
             else:
                 roots.append(pr.Signal(root, f"claim:{cid}", why))
-    in_scope = [row for row in ready if headers[row["number"]] in scope - duplicated]
+    in_scope = [row for row in ready
+                if headers[row["number"]] in scope - duplicated]
     out = pr.sensed_frontier(
-        roots,
-        claims=by_id,
-        all_holds=all_holds,
-        live=live,
-        prs=in_scope,
-        can=can,
-        fresh=unavailable is None,
-        conflicts=conflicts,
-        open_count=open_count,
-        max_open=max_open,
-    )
+        roots, claims=by_id, all_holds=all_holds, live=live, prs=in_scope, can=can,
+        fresh=unavailable is None, conflicts=conflicts, open_count=open_count,
+        max_open=max_open)
     if unavailable is not None:
         out["eligible"] = {}
     out["blocked"] = tuple(sorted(set(out.get("blocked") or ()) | blocked))
@@ -183,11 +153,9 @@ def release_report(rel, bound=None):
     for rid in demand:
         lines.append(f"- {rid} [{rel['stages'].get(rid) or 'unrendered'}]")
     if rel.get("excluded"):
-        lines.append(
-            "Not releases (non-version `release-*` cards; release_completion_state "
-            "still renders them until significant-release-initiation (c)): "
-            + ", ".join(rel["excluded"])
-        )
+        lines.append("Not releases (non-version `release-*` cards; release_completion_state "
+                     "still renders them until significant-release-initiation (c)): "
+                     + ", ".join(rel["excluded"]))
     eligible = rel.get("eligible") or {}
     lines.append(f"Eligible release actions: {len(eligible)}")
     for key, origins in eligible.items():
@@ -203,10 +171,8 @@ def release_report(rel, bound=None):
     if not demand:
         lines.append("no live release: launch nobody")
     elif not eligible:
-        lines.append(
-            f"launch nobody: {len(demand)} release(s) unmet and no eligible action; "
-            "the obstructions above are the work"
-        )
+        lines.append(f"launch nobody: {len(demand)} release(s) unmet and no eligible action; "
+                     "the obstructions above are the work")
     return lines
 
 
@@ -223,38 +189,15 @@ def _sense(swarm, caps):
             return None, f"open PRs unknown: {pr_error}"
         review_lines, pending = f.review_projection(claims, prs, pr_error)
         queue_state = f.read_workstation_queue_state(fetch=True)
-        pressure = f.workstation_pressure(
-            claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=caps
-        )
-        r2r = f.result_to_release(
-            claims,
-            all_holds,
-            flags,
-            prs,
-            pr_error,
-            review_lines,
-            pending,
-            queue_state,
-            pressure,
-            can=caps,
-        )
+        pressure = f.workstation_pressure(claims, all_holds, flags, prs, pr_error, review_lines,
+                                          pending, queue_state, can=caps)
+        r2r = f.result_to_release(claims, all_holds, flags, prs, pr_error, review_lines, pending,
+                                  queue_state, pressure, can=caps)
         _projected, observed, holds, prs, _signals = pr.live_projection(
-            f,
-            claims=[c for c in claims if "id" in c],
-            all_holds=all_holds,
-            prs=prs,
-            pressure=pressure,
-            queue_state=queue_state,
-            can=caps,
-        )
-        return {
-            "pr": pr,
-            "f": f,
-            "claims": list(observed.values()),
-            "holds": holds,
-            "prs": prs,
-            "rel_state": r2r["release_state"],
-        }, None
+            f, claims=[c for c in claims if "id" in c], all_holds=all_holds, prs=prs,
+            pressure=pressure, queue_state=queue_state, can=caps)
+        return {"pr": pr, "f": f, "claims": list(observed.values()), "holds": holds,
+                "prs": prs, "rel_state": r2r["release_state"]}, None
     except SystemExit as exc:
         return None, f"shared state unknown ({exc})"
     except Exception as exc:  # the sensor must never authorise on failure
@@ -264,12 +207,8 @@ def _sense(swarm, caps):
 def main(argv=None):
     """Print the release scope and its launch bound. 0, or 1 when unavailable."""
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument(
-        "--arrivals",
-        type=int,
-        default=None,
-        help="siblings started but not yet holding (0 if none); required",
-    )
+    ap.add_argument("--arrivals", type=int, default=None,
+                    help="siblings started but not yet holding (0 if none); required")
     ap.add_argument("--headroom", type=int, default=None, help="actual native headroom")
     ap.add_argument("--can", default=None, help="peer execution abilities, comma-separated")
     args = ap.parse_args(argv)
@@ -290,10 +229,8 @@ def main(argv=None):
         print(f"launch nobody: {drain}")
         return 1
     if args.arrivals is None or args.arrivals < 0:
-        print(
-            "unavailable; launch nobody: pending arrivals unknown or negative "
-            "(pass --arrivals N, 0 if none)"
-        )
+        print("unavailable; launch nobody: pending arrivals unknown or negative "
+              "(pass --arrivals N, 0 if none)")
         return 1
     if args.headroom is not None and args.headroom < 0:
         print("unavailable; launch nobody: native headroom cannot be negative")
@@ -313,41 +250,27 @@ def main(argv=None):
     claims = seen["claims"]
     open_count = sum(1 for c in claims if c.get("status") == "open")
     rel = release_frontier(
-        seen["pr"],
-        seen["rel_state"],
-        claims=claims,
-        all_holds=seen["holds"],
-        live=f.live,
-        prs=seen["prs"],
-        can=caps,
-        conflicts=getattr(f, "conflicts", None),
-        open_count=open_count,
-        max_open=max_open,
-        dependencies=f._release_dependency_ids,
-    )
+        seen["pr"], seen["rel_state"], claims=claims, all_holds=seen["holds"], live=f.live,
+        prs=seen["prs"], can=caps, conflicts=getattr(f, "conflicts", None),
+        open_count=open_count, max_open=max_open, dependencies=f._release_dependency_ids)
     if rel.get("unavailable"):
         print(release_report(rel)[0])
         return 1
     free = max(0, limit - sum(1 for _, v in seen["holds"].values() if f.budgeted(v)))
-    bound = swarm.regulatory_bound(
-        rel["eligible"], args.arrivals, swarm.launch_target(values), free, args.headroom
-    )
+    bound = swarm.regulatory_bound(rel["eligible"], args.arrivals, swarm.launch_target(values),
+                                   free, args.headroom)
     for line in release_report(rel, bound):
         print(line)
     if args.headroom is None:
         print("(native headroom not given: launches are also bounded by it)")
     n = bound[0]
     if n:
-        print(
-            f"launch at most {n} fresh sibling(s), each told only: take one within release "
-            "(the actions above; acquire atomically before substantive work; a lost "
-            "acquisition means choose another in scope or depart)"
-        )
+        print(f"launch at most {n} fresh sibling(s), each told only: take one within release "
+              "(the actions above; acquire atomically before substantive work; a lost "
+              "acquisition means choose another in scope or depart)")
     elif rel["eligible"]:
-        print(
-            "launch nobody: eligible actions are consumed by pending arrivals, the launch "
-            "target, free holds or native headroom"
-        )
+        print("launch nobody: eligible actions are consumed by pending arrivals, the launch "
+              "target, free holds or native headroom")
     return 0
 
 

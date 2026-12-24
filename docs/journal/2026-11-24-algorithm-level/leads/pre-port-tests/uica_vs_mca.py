@@ -37,13 +37,7 @@ def disassemble_fn(obj: Path, exact_demangled: str) -> list[tuple[int, str, str]
     """Return [(addr, hex_bytes, att_insn), ...] for exact_demangled in obj."""
     mangled = find_mangled(obj, exact_demangled)
     out = subprocess.check_output(
-        [
-            "objdump",
-            "-d",
-            "--no-show-raw-insn=no" if False else "--wide",
-            "--disassemble=" + mangled,
-            str(obj),
-        ],
+        ["objdump", "-d", "--no-show-raw-insn=no" if False else "--wide", "--disassemble=" + mangled, str(obj)],
         text=True,
     )
     insns: list[tuple[int, str, str]] = []
@@ -132,7 +126,9 @@ def assemble_and_measure(
         ".text\n"
         ".globl loop_fn\n"
         ".p2align 6\n"
-        "loop_fn:\n" + "\n".join(f"  {l}" for l in asm_lines) + "\n.Lcold:\n"
+        "loop_fn:\n"
+        + "\n".join(f"  {l}" for l in asm_lines)
+        + "\n.Lcold:\n"
     )
     s_obj.write_text(obj_text)
     subprocess.check_call(["as", "--64", "-o", str(o_file), str(s_obj)])
@@ -141,9 +137,7 @@ def assemble_and_measure(
     # For llvm-mca: wrap ONLY the hot body with LLVM-MCA-BEGIN/END (exclude .Lcold target label from body)
     mca_text = (
         ".text\n"
-        "# LLVM-MCA-BEGIN "
-        + name
-        + "\n"
+        "# LLVM-MCA-BEGIN " + name + "\n"
         + "\n".join(f"  {l}" for l in asm_lines)
         + "\n# LLVM-MCA-END\n"
         ".Lcold:\n"
@@ -156,7 +150,6 @@ def assemble_and_measure(
         ["llvm-mca", "-mcpu=skylake", "-iterations=500", "-bottleneck-analysis", str(s_mca)],
         text=True,
     )
-
     # Parse llvm-mca summary
     def grab(pat: str, text: str) -> float:
         m = re.search(pat, text)
@@ -183,17 +176,7 @@ def assemble_and_measure(
     uica_aligns = []
     for off in (0, 16, 32, 48):
         out_o = subprocess.check_output(
-            [
-                sys.executable,
-                str(uica_py),
-                "-arch",
-                "CFL",
-                "-raw",
-                "-TPonly",
-                "-alignmentOffset",
-                str(off),
-                str(bin_file),
-            ],
+            [sys.executable, str(uica_py), "-arch", "CFL", "-raw", "-TPonly", "-alignmentOffset", str(off), str(bin_file)],
             text=True,
         ).strip()
         try:

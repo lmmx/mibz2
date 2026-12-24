@@ -73,32 +73,17 @@ def main():
                 rank_free = total - fields[5]
                 joint_free = rank_free - fields[2] - fields[3]
                 rows.append((total, ctrl, rank_free, joint_free))
-                detail.append(
-                    [
-                        build,
-                        mode,
-                        arm,
-                        repeat,
-                        total,
-                        ctrl,
-                        rank_free,
-                        joint_free,
-                        rank_free - ctrl,
-                        joint_free - ctrl,
-                    ]
-                )
+                detail.append([
+                    build, mode, arm, repeat, total, ctrl, rank_free,
+                    joint_free, rank_free - ctrl, joint_free - ctrl,
+                ])
             med = [statistics.median(row[i] for row in rows) for i in range(4)]
             gaps = [[row[i] - row[1] for row in rows] for i in (2, 3)]
-            summaries.append(
-                [
-                    build,
-                    mode,
-                    arm,
-                    *med,
-                    *[f(x) for x in gaps for f in (min, statistics.median, max)],
-                    min(row[2] for row in rows) - max(row[1] for row in rows),
-                ]
-            )
+            summaries.append([
+                build, mode, arm, *med,
+                *[f(x) for x in gaps for f in (min, statistics.median, max)],
+                min(row[2] for row in rows) - max(row[1] for row in rows),
+            ])
             if arm.startswith("v7_") and "4l" not in arm:
                 prior = cells[mode, arm.replace("v7_", "v6_", 1)]
                 phase = statistics.median(v[2] + v[3] for v in values.values())
@@ -111,16 +96,8 @@ def main():
     print("Held-out cells: 40 complete; candidate repeats: 224; summaries: 32.")
     print("Frozen v7 primary gates reproduced: phase 1/8; full cost 5/8.")
     for name, header, rows in (
-        (
-            "repeats.csv",
-            "build,mode,arm,repeat,total,control4,rank_free,joint_free,rank_gap,joint_gap",
-            detail,
-        ),
-        (
-            "summary.csv",
-            "build,mode,arm,total,control4,rank_free,joint_free,rank_gap_min,rank_gap_median,rank_gap_max,joint_gap_min,joint_gap_median,joint_gap_max,rank_free_min_minus_control_max",
-            summaries,
-        ),
+        ("repeats.csv", "build,mode,arm,repeat,total,control4,rank_free,joint_free,rank_gap,joint_gap", detail),
+        ("summary.csv", "build,mode,arm,total,control4,rank_free,joint_free,rank_gap_min,rank_gap_median,rank_gap_max,joint_gap_min,joint_gap_median,joint_gap_max,rank_free_min_minus_control_max", summaries),
     ):
         with (HERE / name).open("w", newline="") as stream:
             writer = csv.writer(stream, lineterminator="\n")

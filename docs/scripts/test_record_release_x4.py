@@ -18,10 +18,8 @@ import record_release_x4 as x4
 def rewrite_archive(archive, source, edits):
     """Change selected members and resign the fixture to exercise validation beyond the digest."""
     modified = io.BytesIO()
-    with (
-        tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as original,
-        tarfile.open(fileobj=modified, mode="w:gz") as result,
-    ):
+    with (tarfile.open(fileobj=io.BytesIO(archive), mode="r:gz") as original,
+          tarfile.open(fileobj=modified, mode="w:gz") as result):
         for member in original:
             data = original.extractfile(member).read()
             key = member.name.split("/", 1)[1]
@@ -77,7 +75,6 @@ class ArchiveTest(unittest.TestCase):
                 rows = [json.loads(line) for line in raw.splitlines()]
                 mutate(rows)
                 return b"\n".join(json.dumps(r).encode() for r in rows)
-
             return edit
 
         for reason, mutate in [
@@ -90,9 +87,7 @@ class ArchiveTest(unittest.TestCase):
             with self.subTest(reason=reason):
                 source = copy.deepcopy(self.source)
                 edit = rows_edit(mutate)
-                payload = rewrite_archive(
-                    self.archive, source, {"runs.jsonl": edit, "recorded/runs.jsonl": edit}
-                )
+                payload = rewrite_archive(self.archive, source, {"runs.jsonl": edit, "recorded/runs.jsonl": edit})
                 with self.assertRaisesRegex(ValueError, reason):
                     x4.validate(payload, source)
 
@@ -104,15 +99,11 @@ class ArchiveTest(unittest.TestCase):
         def newer(raw):
             return raw.replace(b"0.5.32", b"0.5.100")
 
-        archive = rewrite_archive(
-            self.archive, source, {"recorded/meta.json": newer, "console.log": newer}
-        )
+        archive = rewrite_archive(self.archive, source, {"recorded/meta.json": newer, "console.log": newer})
         attempt = self.fixture.parent.name
         base = f"origin/evidence:receipts/{x4.RECIPE}/{attempt}"
-        contents = {
-            f"{base}/{event}.json": json.dumps(source[event]).encode()
-            for event in ("started", "ended", "evidence")
-        }
+        contents = {f"{base}/{event}.json": json.dumps(source[event]).encode()
+                    for event in ("started", "ended", "evidence")}
         origin = f"{evidence['evidence_commit']}:{evidence['bundle']}"
         contents[origin] = archive
         contents[origin + ".sha256"] = evidence["sha256"].encode()
@@ -133,11 +124,8 @@ class ArchiveTest(unittest.TestCase):
                 return b""
             return contents[args[-1]]
 
-        with (
-            tempfile.TemporaryDirectory() as temp,
-            patch.object(x4, "git", git),
-            patch.object(x4, "RECORDS", Path(temp)),
-        ):
+        with (tempfile.TemporaryDirectory() as temp, patch.object(x4, "git", git),
+              patch.object(x4, "RECORDS", Path(temp))):
             self.assertEqual(x4.ingest("origin/evidence"), [])
             self.assertEqual(x4.ingest("origin/evidence"), [])
             shutil.copytree(Path(temp) / attempt, Path(temp) / "copied")

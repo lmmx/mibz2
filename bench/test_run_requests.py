@@ -520,9 +520,8 @@ class Investigation(Fixture):
 
     def with_plan(self, **over):
         plan = json.loads((HERE / "cooperative/plans/coop-policy-paired.json").read_text())
-        plan.update(
-            investigation=self.INV, roles={"candidate": "c" * 40}, investigation_budget_seconds=3600
-        )
+        plan.update(investigation=self.INV, roles={"candidate": "c" * 40},
+                    investigation_budget_seconds=3600)
         plan.update(over)
         plan = {k: v for k, v in plan.items() if v is not None}
         w = self.work
@@ -542,34 +541,17 @@ class Investigation(Fixture):
         """A cooperative attempt of the investigation with `seconds` of archived batch effort."""
         w = self.work
         attempt = f"receipts/{RECIPE}/20261126T100000Z-{'d' * 12}"
-        started = {
-            "recipe": RECIPE,
-            "pin": "d" * 40,
-            "cooperative": True,
-            "investigation": self.INV,
-            "registration": "r",
-            "batches": 4,
-            "started_at": "2026-11-26T10:00:00Z",
-            "investigation_budget_seconds": ceiling,
-        }
-        batch = {
-            "index": 0,
-            "registration": "r",
-            "completeness": "partial",
-            "effort_seconds": seconds,
-        }
-        files = (
-            ("started.json", raw_started or json.dumps(started)),
-            ("batch-0000.json", raw_batch or json.dumps(batch)),
-        )
-        tree = git(
-            w,
-            "mktree",
-            input="".join(
-                f"100644 blob {git(w, 'hash-object', '-w', '--stdin', input=text)}\t{name}\n"
-                for name, text in files
-            ),
-        )
+        started = {"recipe": RECIPE, "pin": "d" * 40, "cooperative": True,
+                   "investigation": self.INV, "registration": "r", "batches": 4,
+                   "started_at": "2026-11-26T10:00:00Z", "investigation_budget_seconds": ceiling}
+        batch = {"index": 0, "registration": "r", "completeness": "partial",
+                 "effort_seconds": seconds}
+        files = (("started.json", raw_started or json.dumps(started)),
+                 ("batch-0000.json", raw_batch or json.dumps(batch)))
+        tree = git(w, "mktree", input="".join(
+            f"100644 blob {git(w, 'hash-object', '-w', '--stdin', input=text)}\t{name}\n"
+            for name, text in files
+        ))
         for part in reversed(attempt.split("/")):
             tree = git(w, "mktree", input=f"040000 tree {tree}\t{part}\n")
         commit = git(w, "commit-tree", tree, "-m", "receipts")
@@ -646,9 +628,7 @@ class Investigation(Fixture):
     def test_open_flag_on_the_programme_holds_its_investigations(self):
         flags = self.work / "frontier" / "flags"
         flags.mkdir(parents=True, exist_ok=True)
-        (flags / "2026-12-03-prog.md").write_text(
-            "flags: demo-prog\ninvariant: t\nby: a\nstatus: open\n"
-        )
+        (flags / "2026-12-03-prog.md").write_text("flags: demo-prog\ninvariant: t\nby: a\nstatus: open\n")
         git(self.work, "add", "-A")
         git(self.work, "commit", "-qm", "flag the programme")
         git(self.work, "push", "-q", "origin", "master")
@@ -679,17 +659,11 @@ class ExactHeadEquivalence(Fixture):
 
     def equivalent(self, head=None):
         runs = self.api.checks[self.sha]
-        runs["check_runs"].append(
-            {
-                "id": 50,
-                "name": "pre-commit (all files)",
-                "head_sha": head or self.sha,
-                "app": {"slug": "github-actions"},
-                "status": "completed",
-                "conclusion": "success",
-                "check_suite": {"id": 1},
-            }
-        )
+        runs["check_runs"].append({
+            "id": 50, "name": "pre-commit (all files)", "head_sha": head or self.sha,
+            "app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success",
+            "check_suite": {"id": 1},
+        })
         runs["total_count"] = len(runs["check_runs"])
 
     def outcome(self):
@@ -702,24 +676,16 @@ class ExactHeadEquivalence(Fixture):
         self.assertEqual(self.outcome().outcome, "activated")
 
     def test_equivalent_precommit_replaces_a_failed_external_status(self):
-        self.api.statuses[self.sha] = {
-            "state": "failure",
-            "total_count": 1,
-            "statuses": [{"context": "pre-commit.ci - pr", "state": "failure"}],
-        }
+        self.api.statuses[self.sha] = {"state": "failure", "total_count": 1, "statuses": [
+            {"context": "pre-commit.ci - pr", "state": "failure"}]}
         self.equivalent()
         self.publish()
         self.assertEqual(self.outcome().outcome, "activated")
 
     def test_other_failed_status_still_refuses(self):
-        self.api.statuses[self.sha] = {
-            "state": "failure",
-            "total_count": 2,
-            "statuses": [
-                {"context": "pre-commit.ci - pr", "state": "failure"},
-                {"context": "other", "state": "error"},
-            ],
-        }
+        self.api.statuses[self.sha] = {"state": "failure", "total_count": 2, "statuses": [
+            {"context": "pre-commit.ci - pr", "state": "failure"},
+            {"context": "other", "state": "error"}]}
         self.equivalent()
         self.publish()
         self.assertIn("commit status is failure", self.outcome().reason)
@@ -1231,7 +1197,9 @@ class ReleaseRefGate(Fixture):
     def test_untagged_candidate_pinned_to_itself_must_be_on_the_default_branch(self):
         self.push_tag(self.TAG, self.sha, annotated=True)
         head = git(self.work, "rev-parse", "master")
-        self.queue_row(args=f"{head},{self.TAG}", refs=f"{head}@{head},{self.TAG}@{self.sha}")
+        self.queue_row(
+            args=f"{head},{self.TAG}", refs=f"{head}@{head},{self.TAG}@{self.sha}"
+        )
         self.publish()
         self.assertEqual([d.outcome for d in self.reconcile()], ["activated"])
 
@@ -1266,6 +1234,7 @@ class ReleaseRefGate(Fixture):
             os.chdir(cwd)
 
 
+
 class QueueRows(Fixture):
     """Owner direction 19 December 2026 (claim queue-row-signal): a merged queue row carrying
     pin=, claim=, pr= and review= is itself a run request, under the same gates, with no
@@ -1284,10 +1253,7 @@ class QueueRows(Fixture):
         git(w, "push", "-q", "origin", self.OTHER_BRANCH)
         git(w, "checkout", "-q", "master")
         self.api.prs[8] = {
-            "state": "closed",
-            "draft": False,
-            "merged": True,
-            "base": {"ref": "master"},
+            "state": "closed", "draft": False, "merged": True, "base": {"ref": "master"},
             "head": {"sha": self.sha2, "ref": self.OTHER_BRANCH, "repo": {"full_name": "o/r"}},
         }
         self.api.reviews[8] = [
@@ -1296,46 +1262,31 @@ class QueueRows(Fixture):
         self.make_green(self.sha2)
 
     def row(self, recipe, branch, pin, pr, review, claim=CLAIM, extra=""):
-        return (
-            f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} pr={pr} "
-            f"review={review}{extra} the {recipe} run\n"
-        )
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} pr={pr} "
+                f"review={review}{extra} the {recipe} run\n")
 
     def merge(self, *rows, minutes_ago=30):
         """Merge rows onto master as one commit made `minutes_ago` before NOW."""
         q = self.work / "bench" / "workstation-queue.txt"
         q.write_text(q.read_text() + "".join(rows))
         when = (NOW - dt.timedelta(minutes=minutes_ago)).isoformat()
-        env = dict(
-            os.environ,
-            GIT_AUTHOR_DATE=when,
-            GIT_COMMITTER_DATE=when,
-            GIT_CONFIG_GLOBAL="/dev/null",
-            GIT_CONFIG_SYSTEM="/dev/null",
-        )
+        env = dict(os.environ, GIT_AUTHOR_DATE=when, GIT_COMMITTER_DATE=when,
+                   GIT_CONFIG_GLOBAL="/dev/null", GIT_CONFIG_SYSTEM="/dev/null")
         subprocess.run(["git", "commit", "-qam", "queue rows"], cwd=self.work, env=env, check=True)
         git(self.work, "push", "-q", "origin", "master")
 
     def both(self, **kw):
-        self.merge(
-            self.row(RECIPE, BRANCH, self.sha, 7, 99),
-            self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199),
-            **kw,
-        )
+        self.merge(self.row(RECIPE, BRANCH, self.sha, 7, 99),
+                   self.row(self.OTHER, self.OTHER_BRANCH, self.sha2, 8, 199), **kw)
 
     def rows_report(self, apply=True):
-        return [
-            d
-            for d in rr.reconcile(self.world(), now=NOW, apply=apply)
-            if d.ref.startswith("queue-row:")
-        ]
+        return [d for d in rr.reconcile(self.world(), now=NOW, apply=apply)
+                if d.ref.startswith("queue-row:")]
 
     def ready_tags(self):
         out = git(self.work, "ls-remote", str(self.origin), "refs/tags/ready/*")
-        return {
-            line.split("\t")[1][len("refs/tags/ready/") :]: line.split("\t")[0]
-            for line in out.splitlines()
-        }
+        return {line.split("\t")[1][len("refs/tags/ready/"):]: line.split("\t")[0]
+                for line in out.splitlines()}
 
     def watch(self, apply=True):
         world = self.world()
@@ -1385,9 +1336,8 @@ class QueueRows(Fixture):
         self.publish()
         report = rr.reconcile(self.world(), now=NOW, apply=True)
         self.assertEqual([d.outcome for d in report if d.ref.startswith("refs/")], ["activated"])
-        self.assertEqual(
-            [d.outcome for d in report if d.ref.startswith("queue-row:")], ["done", "activated"]
-        )
+        self.assertEqual([d.outcome for d in report if d.ref.startswith("queue-row:")],
+                         ["done", "activated"])
         self.assertEqual(self.ready_tags(), {RECIPE: self.sha, self.OTHER: self.sha2})
 
     def test_a_row_without_a_pin_is_not_a_request(self):
@@ -1400,9 +1350,8 @@ class QueueRows(Fixture):
         self.api.checks[self.sha2]["check_runs"][0]["conclusion"] = "failure"
         self.both()
         report = self.rows_report(apply=False)
-        self.assertEqual(
-            [(d.outcome, d.gate) for d in report], [("eligible", ""), ("refused", "ci")], report
-        )
+        self.assertEqual([(d.outcome, d.gate) for d in report],
+                         [("eligible", ""), ("refused", "ci")], report)
         entries, note = self.watch()
         self.assertEqual(note, "")
         self.assertEqual([(e["recipe"], e["gate"]) for e in entries], [(self.OTHER, "ci")])
@@ -1415,17 +1364,14 @@ class QueueRows(Fixture):
 
     def test_each_gate_is_named(self):
         cases = {
-            "hold": lambda: git(
-                self.work, "push", "-q", "origin", f"{self.sha2}:refs/tags/hold/{self.OTHER}"
-            ),
+            "hold": lambda: git(self.work, "push", "-q", "origin",
+                                f"{self.sha2}:refs/tags/hold/{self.OTHER}"),
             "lease": lambda: self.set_lease(released=True),
             "review": lambda: self.api.reviews[8].append(
-                {"id": 200, "commit_id": self.sha2, "state": "CHANGES_REQUESTED", "body": "no"}
-            ),
+                {"id": 200, "commit_id": self.sha2, "state": "CHANGES_REQUESTED", "body": "no"}),
             "pr": lambda: self.api.prs[8]["head"].update(sha="f" * 40),
-            "ready-moved": lambda: git(
-                self.work, "push", "-q", "origin", f"{self.sha}:refs/tags/ready/{self.OTHER}"
-            ),
+            "ready-moved": lambda: git(self.work, "push", "-q", "origin",
+                                       f"{self.sha}:refs/tags/ready/{self.OTHER}"),
         }
         for gate, breakit in cases.items():
             with self.subTest(gate=gate):
@@ -1519,36 +1465,27 @@ class QueueRows(Fixture):
         self.assertEqual(self.brief(), [])
 
     def test_a_row_missing_request_columns_is_named_by_the_brief(self):
-        self.merge(
-            f"{self.OTHER:<28} {self.OTHER_BRANCH:<24} expect=5m pin={self.sha2} "
-            "a hand-written row with no review named\n"
-        )
+        self.merge(f"{self.OTHER:<28} {self.OTHER_BRANCH:<24} expect=5m pin={self.sha2} "
+                   "a hand-written row with no review named\n")
         d = self.rows_report()[0]
         self.assertEqual((d.outcome, d.gate), ("refused", "row-fields"), d)
         self.assertIn("gate row-fields", self.brief()[0])
 
     def test_hand_written_and_queue_rows_shapes_without_columns_are_read(self):
-        hand = rr.parse_row(
-            f"{self.OTHER} {self.OTHER_BRANCH} pin={self.sha2} V6 run "
-            f"(claim {CLAIM}, #8 at {self.sha2[:8]}, review 199): rule frozen"
-        )
+        hand = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} pin={self.sha2} V6 run "
+                            f"(claim {CLAIM}, #8 at {self.sha2[:8]}, review 199): rule frozen")
         self.assertEqual((hand.claim, hand.pr, hand.review, hand.missing), (CLAIM, 8, 199, ""))
-        tool = rr.parse_row(
-            f"{self.OTHER} {self.OTHER_BRANCH} expect=7m pin={self.sha2} "
-            "prog--slug (#8, review 199)"
-        )
+        tool = rr.parse_row(f"{self.OTHER} {self.OTHER_BRANCH} expect=7m pin={self.sha2} "
+                            "prog--slug (#8, review 199)")
         self.assertEqual((tool.claim, tool.pr, tool.review), ("prog--slug", 8, 199))
-        wrong_prefix = rr.parse_row(
-            f"{self.OTHER} b pin={self.sha2} (claim {CLAIM}, #8 at {'0' * 8}, review 199)"
-        )
+        wrong_prefix = rr.parse_row(f"{self.OTHER} b pin={self.sha2} "
+                                    f"(claim {CLAIM}, #8 at {'0' * 8}, review 199)")
         self.assertTrue(wrong_prefix.missing)
-        for bad in (
-            f"r b pin={self.sha2} claim={CLAIM} pr=8 desc",  # partial columns
-            f"r b pin={self.sha2} pin={self.sha2} claim=c pr=1 review=2",
-            f"r b pin={self.sha2[:12]} claim=c pr=1 review=2",
-            f"r b pin={self.sha2} claim=C! pr=1 review=2",
-            f"r b pin={self.sha2} claim=c pr=0 review=2",
-        ):
+        for bad in (f"r b pin={self.sha2} claim={CLAIM} pr=8 desc",  # partial columns
+                    f"r b pin={self.sha2} pin={self.sha2} claim=c pr=1 review=2",
+                    f"r b pin={self.sha2[:12]} claim=c pr=1 review=2",
+                    f"r b pin={self.sha2} claim=C! pr=1 review=2",
+                    f"r b pin={self.sha2} claim=c pr=0 review=2"):
             self.assertTrue(rr.parse_row(bad).missing, bad)
         self.assertIsNone(rr.parse_row(f"# r b pin={self.sha2} claim=c pr=1 review=2"))
         self.assertIsNone(rr.parse_row("r b expect=5m args=v0.5.1 a release row"))
@@ -1560,13 +1497,7 @@ class QueueRows(Fixture):
         tree = git(w, "mktree", input=f"100644 blob {blob}\tstarted.json\n")
         for part in reversed(attempt.split("/")):
             tree = git(w, "mktree", input=f"040000 tree {tree}\t{part}\n")
-        git(
-            w,
-            "push",
-            "-qf",
-            "origin",
-            f"{git(w, 'commit-tree', tree, '-m', 'r')}:refs/heads/evidence",
-        )
+        git(w, "push", "-qf", "origin", f"{git(w, 'commit-tree', tree, '-m', 'r')}:refs/heads/evidence")
         self.both()
         report = self.rows_report()
         self.assertEqual([d.outcome for d in report], ["activated", "done"], report)
@@ -1578,9 +1509,7 @@ class QueueRows(Fixture):
         self.watch()
         tip = git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0]
         self.watch()
-        self.assertEqual(
-            git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0], tip
-        )
+        self.assertEqual(git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0], tip)
         self.make_green(self.sha2)
         self.watch()
         new = git(self.work, "ls-remote", str(self.origin), rr.WATCH_REF).split()[0]
@@ -1598,10 +1527,7 @@ class ExploratoryRows(Fixture):
     JUSTFILE = f"{RECIPE}:\n    echo run\n\nvalidate-{RECIPE}:\n    echo validate\n"
     # the queue-row fixtures' helpers, without their tests
     merge, rows_report, ready_tags, row = (
-        QueueRows.merge,
-        QueueRows.rows_report,
-        QueueRows.ready_tags,
-        QueueRows.row,
+        QueueRows.merge, QueueRows.rows_report, QueueRows.ready_tags, QueueRows.row,
     )
 
     def candidate(self, name, **files):
@@ -1621,37 +1547,21 @@ class ExploratoryRows(Fixture):
         return head
 
     def xrow(self, branch, pin, claim=CLAIM, recipe=RECIPE, extra=""):
-        return (
-            f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} "
-            f"lane=exploratory{extra} exploratory probe\n"
-        )
+        return (f"{recipe:<28} {branch:<24} expect=20m pin={pin} claim={claim} "
+                f"lane=exploratory{extra} exploratory probe\n")
 
     def merge_row(self, pin, branch="exp/probe", **kw):
         self.merge(self.xrow(branch, pin, **kw))
         # the queue names the recipe on this branch: the fixture's own row for it is replaced
         q = self.work / "bench" / "workstation-queue.txt"
-        lines = [
-            l
-            for l in q.read_text().splitlines(keepends=True)
-            if not (l.startswith(f"{RECIPE} ") and "pin=" not in l)
-        ]
+        lines = [l for l in q.read_text().splitlines(keepends=True)
+                 if not (l.startswith(f"{RECIPE} ") and "pin=" not in l)]
         q.write_text("".join(lines))
-        git(
-            self.work,
-            "commit",
-            "-qam",
-            "drop the plain row",
-        )
+        git(self.work, "commit", "-qam", "drop the plain row", )
         git(self.work, "push", "-q", "origin", "master")
 
     def attest(self, pin, recipe=RECIPE, at=None):
-        git(
-            self.work,
-            "push",
-            "-q",
-            "origin",
-            f"{at or pin}:refs/tags/exploratory-ok/{recipe}/{pin}",
-        )
+        git(self.work, "push", "-q", "origin", f"{at or pin}:refs/tags/exploratory-ok/{recipe}/{pin}")
 
     def one(self, apply=True):
         report = self.rows_report(apply=apply)
@@ -1677,13 +1587,7 @@ class ExploratoryRows(Fixture):
         self.merge_row(pin)
         self.attest(pin)
         self.one()
-        git(
-            self.work,
-            "fetch",
-            "-q",
-            "origin",
-            f"+refs/tags/run-receipt/{RECIPE}/{pin}:refs/tags/rr",
-        )
+        git(self.work, "fetch", "-q", "origin", f"+refs/tags/run-receipt/{RECIPE}/{pin}:refs/tags/rr")
         body = git(self.work, "cat-file", "-p", "refs/tags/rr")
         self.assertIn('"lane": "exploratory"', body)
 
@@ -1719,14 +1623,12 @@ class ExploratoryRows(Fixture):
         self.assertEqual(self.one().gate, "exploratory-check")
 
     def test_a_diff_touching_src_or_cargo_files_is_refused_even_when_attested(self):
-        for i, files in enumerate(
-            (
-                {"src__lib.rs": "pub fn f() {}\n"},
-                {"Cargo.toml": "[package]\n"},
-                {"Cargo.lock": "# lock\n"},
-                {"bench__ok.py": "fine\n", "research__lab__Cargo.toml": "[package]\n"},
-            )
-        ):
+        for i, files in enumerate((
+            {"src__lib.rs": "pub fn f() {}\n"},
+            {"Cargo.toml": "[package]\n"},
+            {"Cargo.lock": "# lock\n"},
+            {"bench__ok.py": "fine\n", "research__lab__Cargo.toml": "[package]\n"},
+        )):
             with self.subTest(files=sorted(files)):
                 pin = self.candidate(f"exp/touch{i}", **files)
                 self.merge_row(pin, branch=f"exp/touch{i}")
@@ -1774,16 +1676,10 @@ class ExploratoryRows(Fixture):
         self.assertEqual(self.one(apply=False).gate, "lease")
         self.set_lease()
         self.write_claim(needs_louis="decide")
-        (
-            git(self.work, "commit", "-qam", "claim needs louis"),
-            git(self.work, "push", "-q", "origin", "master"),
-        )
+        git(self.work, "commit", "-qam", "claim needs louis"), git(self.work, "push", "-q", "origin", "master")
         self.assertEqual(self.one(apply=False).gate, "claim")
         self.write_claim(status="closed")
-        (
-            git(self.work, "commit", "-qam", "claim closed"),
-            git(self.work, "push", "-q", "origin", "master"),
-        )
+        git(self.work, "commit", "-qam", "claim closed"), git(self.work, "push", "-q", "origin", "master")
         self.assertEqual(self.one(apply=False).gate, "claim")
         self.assertNotIn(RECIPE, self.ready_tags())
 
@@ -1819,38 +1715,23 @@ class ExploratoryRows(Fixture):
         self.assertIn("unknown lane", row.missing)
         row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory the run\n")
         self.assertIn("expect", row.missing)
-        row = parse(
-            f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory expect=30m the run\n"
-        )
-        self.assertEqual(
-            (row.missing, row.lane, row.claim, row.pr, row.review), ("", "exploratory", CLAIM, 0, 0)
-        )
+        row = parse(f"{RECIPE} exp/probe pin={pin} claim={CLAIM} lane=exploratory expect=30m the run\n")
+        self.assertEqual((row.missing, row.lane, row.claim, row.pr, row.review), ("", "exploratory", CLAIM, 0, 0))
 
     def test_a_production_row_is_still_gated_by_review_and_ci(self):
-        self.api.prs[7] = {
-            "state": "open",
-            "draft": False,
-            "merged": False,
-            "base": {"ref": "master"},
-            "head": {"sha": self.sha, "ref": BRANCH, "repo": {"full_name": "o/r"}},
-        }
-        self.api.reviews[7] = [
-            {"id": 99, "commit_id": self.sha, "state": "COMMENTED", "body": "ok"}
-        ]
+        self.api.prs[7] = {"state": "open", "draft": False, "merged": False, "base": {"ref": "master"},
+                           "head": {"sha": self.sha, "ref": BRANCH, "repo": {"full_name": "o/r"}}}
+        self.api.reviews[7] = [{"id": 99, "commit_id": self.sha, "state": "COMMENTED", "body": "ok"}]
         self.merge(self.row(RECIPE, BRANCH, self.sha, 7, 99))
         self.attest(self.sha)  # the exploratory tag buys a production row nothing
         d = self.one()
-        self.assertEqual(
-            (d.outcome, d.gate), ("refused", "unavailable"), d
-        )  # no CI to read: not green
+        self.assertEqual((d.outcome, d.gate), ("refused", "unavailable"), d)  # no CI to read: not green
 
     def test_the_lane_is_also_required_by_the_reconciler_for_the_tag_namespace(self):
         pin = self.candidate("exp/probe")
         self.merge_row(pin)
         self.attest(pin)
-        self.assertEqual(
-            rr.exploratory.attestation_tag(RECIPE, pin), f"exploratory-ok/{RECIPE}/{pin}"
-        )
+        self.assertEqual(rr.exploratory.attestation_tag(RECIPE, pin), f"exploratory-ok/{RECIPE}/{pin}")
 
 
 parse = rr.parse_row

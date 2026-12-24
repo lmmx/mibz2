@@ -5,7 +5,6 @@ or:    python context_union_census.py --files FILE [FILE ...]
 Reads the first 200,000 decoded bytes per proxy, as in the journal.
 Requires NumPy. Uses explicit cyclic rotations by prefix doubling as an oracle.
 """
-
 import argparse
 import bz2
 from pathlib import Path
@@ -72,9 +71,9 @@ def pool_bitmap(marks, width, n):
     result = np.zeros(n, dtype=bool)
     for p in marks:
         end = p + width
-        result[p : min(end, n)] = True
+        result[p:min(end, n)] = True
         if end > n:
-            result[: end - n] = True
+            result[:end-n] = True
     return result
 
 
@@ -87,15 +86,15 @@ def adjacent_limits(text, sa, last, clip, available=None):
     lf = inverse[(sa - 1) % n]
     first = text[sa]
     stops = np.flatnonzero((first[1:] != first[:-1]) | (psi[1:] != psi[:-1] + 1)) + 1
-    ends = stops[first[stops] == first[stops - 1]]
+    ends = stops[first[stops] == first[stops-1]]
     residual = np.zeros(n, dtype=int)
     residual[ends] = 1
     active = ends
     for d in range(1, clip):
         if available is not None:
-            ready = available[(sa[active] + d) % n] & available[(sa[active - 1] + d) % n]
+            ready = available[(sa[active]+d) % n] & available[(sa[active-1]+d) % n]
             active = active[ready]
-        same = text[(sa[active] + d) % n] == text[(sa[active - 1] + d) % n]
+        same = text[(sa[active]+d) % n] == text[(sa[active-1]+d) % n]
         active = active[same]
         residual[active] += 1
         if not len(active):
@@ -107,7 +106,7 @@ def adjacent_limits(text, sa, last, clip, available=None):
         while True:
             assert heights[x] == -1
             heights[x] = h
-            if last[x - 1] != last[x]:
+            if last[x-1] != last[x]:
                 break
             x = lf[x]
             h += 1
@@ -125,9 +124,9 @@ def greedy_spell_mask(sa, h, threshold, ordinary, radius):
             extent = np.minimum(extent[:-1], h[distance:])
         a, b = sa[:-distance], sa[distance:]
         later = np.maximum(a, b)
-        length = np.minimum(extent, n - later)
+        length = np.minimum(extent, n-later)
         if ordinary:
-            length = np.minimum(length, np.abs(b - a))
+            length = np.minimum(length, np.abs(b-a))
         np.maximum.at(limits, later, length)
         attained = length == limits[later]
         sources[later[attained]] = np.minimum(a, b)[attained]
@@ -137,7 +136,7 @@ def greedy_spell_mask(sa, h, threshold, ordinary, radius):
     while p < n:
         extent = limits[p]
         if extent >= threshold:
-            spelled[p : p + extent] = False
+            spelled[p:p+extent] = False
             plan.append((p, sources[p], extent))
             p += extent
         else:
@@ -152,10 +151,10 @@ def verify_hole_emission(text, pool, spelled, plan):
     recovered[known] = text[known]
     for p, q, width in plan:
         assert 0 <= q < p
-        for d in np.flatnonzero(~pool[p : p + width]):
-            assert known[q + d]
-            recovered[p + d] = recovered[q + d]
-            known[p + d] = True
+        for d in np.flatnonzero(~pool[p:p+width]):
+            assert known[q+d]
+            recovered[p+d] = recovered[q+d]
+            known[p+d] = True
     assert np.all(known) and np.array_equal(recovered, text)
 
 
@@ -164,14 +163,12 @@ def census(name, raw):
     n = len(text)
     r, p, q, sa, column = residual_ends(text)
     marks = np.unique(np.r_[p, q])
-    gap = np.diff(np.r_[marks, marks[0] + n]) if len(marks) else np.array([], dtype=int)
+    gap = np.diff(np.r_[marks, marks[0] + n]) if len(marks) else np.array([],dtype=int)
     print(f"{name}: n={n}, r={r}, pairs={len(p)}, marks={len(marks)}")
     one_terminal_letter = adjacent_limits(text, sa, column, 1)
     spelled, plan = greedy_spell_mask(sa, one_terminal_letter, 8, True, 1)
-    print(
-        f"  no context pool, terminal first-letter credit, L=8, k=1, "
-        f"ordinary copies={len(plan)}, coverage={1 - spelled.mean():.5f}"
-    )
+    print(f"  no context pool, terminal first-letter credit, L=8, k=1, "
+          f"ordinary copies={len(plan)}, coverage={1-spelled.mean():.5f}")
     for clip in (16, 64, 128):
         budget = min(clip - 1, n)
         active = np.ones(len(p), dtype=bool)
@@ -180,18 +177,16 @@ def census(name, raw):
             width = min(8, budget - start)
             a, b = p[active], q[active]
             probes += len(a)
-            staged += union((np.r_[a, b] + start) % n, width, n)
+            staged += union((np.r_[a,b] + start) % n, width, n)
             same = np.ones(len(a), dtype=bool)
             for s in range(start, start + width):
-                same &= text[(a + s) % n] == text[(b + s) % n]
+                same &= text[(a+s) % n] == text[(b+s) % n]
             active[active] = same
         retained = union(marks, budget, n)
         assert retained == np.minimum(gap, budget).sum()
-        print(
-            f"  clip={clip:3d}, uniform_U={retained}, U/n={retained / n:.4f}, "
-            f"eight_byte_stage_union/n={staged / n:.4f}, word_pairs/n={probes / n:.4f}, "
-            f"gaps_gt_B={np.count_nonzero(gap > budget)}"
-        )
+        print(f"  clip={clip:3d}, uniform_U={retained}, U/n={retained/n:.4f}, "
+              f"eight_byte_stage_union/n={staged/n:.4f}, word_pairs/n={probes/n:.4f}, "
+              f"gaps_gt_B={np.count_nonzero(gap>budget)}")
         pooled = pool_bitmap(marks, budget, n)
         assert pooled.sum() == retained
         heights = adjacent_limits(text, sa, column, clip)
@@ -208,19 +203,16 @@ def census(name, raw):
                     verify_hole_emission(text, pooled, spelled, plan)
                     if plan:
                         dest, _, widths = np.asarray(plan).T
-                        starts_inside = np.searchsorted(
-                            hole_starts, dest + widths
-                        ) - np.searchsorted(hole_starts, dest, side="right")
+                        starts_inside = (np.searchsorted(hole_starts, dest + widths)
+                                         - np.searchsorted(hole_starts, dest, side="right"))
                         hole_copies = int((starts_inside + ~pooled[dest]).sum())
                     else:
                         hole_copies = 0
-                    print(
-                        f"    L={threshold}, k={radius}, ordinary={ordinary}, copies={len(plan)}, "
-                        f"hole_copy_fragments={hole_copies}, "
-                        f"spelled/n={spelled.mean():.5f}, "
-                        f"spelled_outside_pool/n={(spelled & ~pooled).mean():.5f}, "
-                        f"copied_outside_pool/n={(~spelled & ~pooled).mean():.5f}"
-                    )
+                    print(f"    L={threshold}, k={radius}, ordinary={ordinary}, copies={len(plan)}, "
+                          f"hole_copy_fragments={hole_copies}, "
+                          f"spelled/n={spelled.mean():.5f}, "
+                          f"spelled_outside_pool/n={(spelled & ~pooled).mean():.5f}, "
+                          f"copied_outside_pool/n={(~spelled & ~pooled).mean():.5f}")
         for max_clip in (64, 128):
             if max_clip <= clip:
                 continue
@@ -228,12 +220,10 @@ def census(name, raw):
             for radius in (1, 2):
                 spelled, plan = greedy_spell_mask(sa, extended, 8, False, radius)
                 verify_hole_emission(text, pooled, spelled, plan)
-                print(
-                    f"    reuse pool {clip} up to {max_clip}, L=8, k={radius}, "
-                    f"copies={len(plan)}, spelled/n={spelled.mean():.5f}, "
-                    f"spelled_outside_pool/n={(spelled & ~pooled).mean():.5f}, "
-                    f"copied_outside_pool/n={(~spelled & ~pooled).mean():.5f}"
-                )
+                print(f"    reuse pool {clip} up to {max_clip}, L=8, k={radius}, "
+                      f"copies={len(plan)}, spelled/n={spelled.mean():.5f}, "
+                      f"spelled_outside_pool/n={(spelled & ~pooled).mean():.5f}, "
+                      f"copied_outside_pool/n={(~spelled & ~pooled).mean():.5f}")
 
 
 def main():
@@ -241,23 +231,13 @@ def main():
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--repo", type=Path)
     group.add_argument("--files", nargs="+", type=Path)
-    parser.add_argument(
-        "--price-grammar",
-        action="store_true",
-        help="also reproduce the elementary right-end grammar and its pool cover",
-    )
+    parser.add_argument("--price-grammar", action="store_true",
+                        help="also reproduce the elementary right-end grammar and its pool cover")
     args = parser.parse_args()
     if args.repo is not None:
         tests = [
-            (
-                "JSON",
-                args.repo
-                / "docs/journal/2026-10-29-cooperative-decoder/coop-decoder-20261029T174657Z.jsonl",
-            ),
-            (
-                "JSONL",
-                args.repo / "docs/notebook/2026-12-02-segmented-scratch-decoupled-flush/runs.jsonl",
-            ),
+            ("JSON", args.repo / "docs/journal/2026-10-29-cooperative-decoder/coop-decoder-20261029T174657Z.jsonl"),
+            ("JSONL", args.repo / "docs/notebook/2026-12-02-segmented-scratch-decoupled-flush/runs.jsonl"),
             ("Rust", args.repo / "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2"),
         ]
     else:
@@ -270,15 +250,12 @@ def main():
         if args.price_grammar:
             from grammar_prefix_price import price
             from context_hole_cover_check import price_text
-
             encoded = rle1(raw)
             order = cyclic_sa(np.frombuffer(encoded, dtype=np.uint8))
             r, g, terms = price(encoded, order, (15, 63), 8)
             for b, (compact, nonalias, joins) in terms.items():
-                print(
-                    f"  grammar B={b}, r={r}, g={g}, compact_words={compact}, "
-                    f"nonalias_words={nonalias}, nonalias_joins={joins}"
-                )
+                print(f"  grammar B={b}, r={r}, g={g}, compact_words={compact}, "
+                      f"nonalias_words={nonalias}, nonalias_joins={joins}")
             price_text(encoded, name)
 
 

@@ -4,7 +4,6 @@ records are checked, the report reads a complete run, and every defect leaves no
 
     python3 bench/test_counters.py
 """
-
 import io
 import json
 import os
@@ -19,7 +18,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import counters  # noqa: E402
 
-PERF = r"""#!/usr/bin/env python3
+PERF = r'''#!/usr/bin/env python3
 import os, subprocess, sys
 a = sys.argv[1:]
 out = a[a.index("-o") + 1]
@@ -42,13 +41,13 @@ with open(out, "w") as f:
         else:
             f.write(f"{v},,{e},1000,100.00,,\n")
 sys.exit(p.returncode)
-"""
-CHILD = r"""#!/usr/bin/env python3
+'''
+CHILD = r'''#!/usr/bin/env python3
 import json, os, sys
 if os.environ.get("STUB_CHILD") == "fail" and "stop" in sys.argv[2]:
     sys.exit(3)
 print(json.dumps({"wall": 0.5, "out": 209700196, "hash": "h", "err": ""}))
-"""
+'''
 
 
 def setup():
@@ -63,51 +62,17 @@ def setup():
 def go(d, env, reps=2, report_reps=None):
     out = d / "c.jsonl"
     e = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}", **env}
-    subprocess.run(
-        [
-            sys.executable,
-            str(HERE / "counters.py"),
-            "run",
-            "--ab",
-            str(d / "ab"),
-            "--arm",
-            "mibz2-workers-lazy",
-            "--arm",
-            "mibz2-workers-stop15",
-            "--threads",
-            "1",
-            "--reps",
-            str(reps),
-            "--file",
-            "x.bz2",
-            "--out",
-            str(out),
-        ],
-        env=e,
-        capture_output=True,
-        check=True,
-    )
+    subprocess.run([sys.executable, str(HERE / "counters.py"), "run", "--ab", str(d / "ab"),
+                    "--arm", "mibz2-workers-lazy", "--arm", "mibz2-workers-stop15", "--threads", "1",
+                    "--reps", str(reps), "--file", "x.bz2", "--out", str(out)], env=e, capture_output=True, check=True)
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = counters.main(
-            [
-                "counters.py",
-                "report",
-                str(out),
-                "--ref",
-                "mibz2-workers-lazy",
-                "--cand",
-                "mibz2-workers-stop15",
-                "--threads",
-                "1",
-                "--reps",
-                str(report_reps or reps),
-            ]
-        )
+        code = counters.main(["counters.py", "report", str(out), "--ref", "mibz2-workers-lazy",
+                              "--cand", "mibz2-workers-stop15", "--threads", "1", "--reps", str(report_reps or reps)])
     return code, buf.getvalue()
 
 
-WALK_PERF = r"""#!/usr/bin/env python3
+WALK_PERF = r'''#!/usr/bin/env python3
 import os, subprocess, sys
 a = sys.argv[1:]
 out = a[a.index("-o") + 1]
@@ -134,7 +99,7 @@ with open(out, "w") as f:
         unit = "msec" if e == "task-clock" else ""
         f.write(f"{v if e == 'task-clock' else int(v)},{unit},{e},1000,100.00,,\n")
 sys.exit(p.returncode)
-"""
+'''
 
 
 def walk_cases(d):
@@ -147,66 +112,20 @@ def walk_cases(d):
     for mode, verdict in (("pass", "PASS"), ("nocliff", "NO-CLIFF"), ("notl3", "NOT-L3")):
         out = w / f"{mode}.jsonl"
         e = {**os.environ, "PATH": f"{w}:{os.environ['PATH']}", "STUB_WALK": mode}
-        subprocess.run(
-            [
-                sys.executable,
-                str(HERE / "counters.py"),
-                "run",
-                "--ab",
-                str(d / "ab"),
-                "--arm",
-                "mibz2-occ-8-32",
-                "--arm",
-                "mibz2-occ-6-24",
-                "--threads",
-                "8,10",
-                "--reps",
-                "3",
-                "--file",
-                "x.bz2",
-                "--out",
-                str(out),
-                "--events",
-                "walk",
-                "--settle",
-                "0.01",
-            ],
-            env=e,
-            capture_output=True,
-            check=True,
-        )
+        subprocess.run([sys.executable, str(HERE / "counters.py"), "run", "--ab", str(d / "ab"),
+                        "--arm", "mibz2-occ-8-32", "--arm", "mibz2-occ-6-24", "--threads", "8,10", "--reps", "3",
+                        "--file", "x.bz2", "--out", str(out), "--events", "walk", "--settle", "0.01"],
+                       env=e, capture_output=True, check=True)
         recs = [json.loads(line) for line in open(out)]
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = counters.main(
-                [
-                    "counters.py",
-                    "cores",
-                    str(out),
-                    "--primary",
-                    "mibz2-occ-8-32",
-                    "--control",
-                    "mibz2-occ-6-24",
-                    "--low",
-                    "8",
-                    "--high",
-                    "10",
-                    "--reps",
-                    "3",
-                ]
-            )
+            code = counters.main(["counters.py", "cores", str(out), "--primary", "mibz2-occ-8-32",
+                                  "--control", "mibz2-occ-6-24", "--low", "8", "--high", "10", "--reps", "3"])
         text = buf.getvalue()
-        ok = (
-            code == 0
-            and len(recs) == 2 * 2 * 3 * 4
-            and all("rusage" in r for r in recs)
-            and f"Verdict (registration docs/journal/2026-11-30-text-walk-l3/registration.md): {verdict}\n"
-            in text
-        )
+        ok = (code == 0 and len(recs) == 2 * 2 * 3 * 4 and all("rusage" in r for r in recs)
+              and f"Verdict (registration docs/journal/2026-11-30-text-walk-l3/registration.md): {verdict}\n" in text)
         results.append(ok)
-        print(
-            f"{'ok  ' if ok else 'FAIL'} cores on stub counts ({mode}): exit {code}, wants {verdict}"
-        )
+        print(f"{'ok  ' if ok else 'FAIL'} cores on stub counts ({mode}): exit {code}, wants {verdict}")
         if not ok:
             print(text)
     # a record with no resource usage, and the wrong event set, leave no verdict
@@ -216,34 +135,13 @@ def walk_cases(d):
     (w / "norusage.jsonl").write_text("\n".join([json.dumps(r)] + lines[1:]) + "\n")
     for name, path, extra, phrase in (
         ("no resource usage", w / "norusage.jsonl", [], "no resource usage"),
-        (
-            "the default events",
-            w / "pass.jsonl",
-            ["--events", "default"],
-            "cores needs --events walk or snoop",
-        ),
+        ("the default events", w / "pass.jsonl", ["--events", "default"], "cores needs --events walk or snoop"),
         ("a missing rep", w / "pass.jsonl", ["--reps", "4"], "runs missing"),
     ):
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = counters.main(
-                [
-                    "counters.py",
-                    "cores",
-                    str(path),
-                    "--primary",
-                    "mibz2-occ-8-32",
-                    "--control",
-                    "mibz2-occ-6-24",
-                    "--low",
-                    "8",
-                    "--high",
-                    "10",
-                    "--reps",
-                    "3",
-                    *extra,
-                ]
-            )
+            code = counters.main(["counters.py", "cores", str(path), "--primary", "mibz2-occ-8-32",
+                                  "--control", "mibz2-occ-6-24", "--low", "8", "--high", "10", "--reps", "3", *extra])
         text = buf.getvalue()
         ok = code == 1 and text.startswith("VOID") and phrase in text and "Verdict" not in text
         results.append(ok)
@@ -258,14 +156,8 @@ def walk_cases(d):
     results.append(ok)
     print(f"{'ok  ' if ok else 'FAIL'} parse_perf keeps task-clock's fraction")
     # the frozen rule's thresholds, as the registration states them
-    ok = counters.VERDICT_RULE == {
-        "cliff_min": 1.15,
-        "l3_time_min": 1.5,
-        "l3_reps_above_one": 10 / 12,
-        "instructions_band": (0.98, 1.02),
-        "over_control_min": 1.3,
-        "explained_min": 0.5,
-    }
+    ok = counters.VERDICT_RULE == {"cliff_min": 1.15, "l3_time_min": 1.5, "l3_reps_above_one": 10 / 12,
+                                   "instructions_band": (0.98, 1.02), "over_control_min": 1.3, "explained_min": 0.5}
     results.append(ok)
     print(f"{'ok  ' if ok else 'FAIL'} the frozen rule is the registration's")
     return results
@@ -323,128 +215,52 @@ def snoop_cases(d):
 
     def cell(mode, names="name", reps=3):
         out = w / f"{mode}-{names}.jsonl"
-        e = {
-            **os.environ,
-            "PATH": f"{w}:{os.environ['PATH']}",
-            "STUB_SNOOP": mode,
-            "STUB_NAMES": names,
-        }
-        subprocess.run(
-            [
-                sys.executable,
-                str(HERE / "counters.py"),
-                "run",
-                "--ab",
-                str(d / "ab"),
-                "--arm",
-                "mibz2-occ-8-32",
-                "--arm",
-                "mibz2-occ-6-24",
-                "--threads",
-                "8,10",
-                "--reps",
-                str(reps),
-                "--file",
-                "x.bz2",
-                "--out",
-                str(out),
-                "--events",
-                "snoop",
-            ],
-            env=e,
-            capture_output=True,
-            check=True,
-        )
+        e = {**os.environ, "PATH": f"{w}:{os.environ['PATH']}", "STUB_SNOOP": mode, "STUB_NAMES": names}
+        subprocess.run([sys.executable, str(HERE / "counters.py"), "run", "--ab", str(d / "ab"),
+                        "--arm", "mibz2-occ-8-32", "--arm", "mibz2-occ-6-24", "--threads", "8,10", "--reps", str(reps),
+                        "--file", "x.bz2", "--out", str(out), "--events", "snoop"],
+                       env=e, capture_output=True, check=True)
         buf = io.StringIO()
         with redirect_stdout(buf):
-            code = counters.main(
-                [
-                    "counters.py",
-                    "cores",
-                    str(out),
-                    "--primary",
-                    "mibz2-occ-8-32",
-                    "--control",
-                    "mibz2-occ-6-24",
-                    "--low",
-                    "8",
-                    "--high",
-                    "10",
-                    "--reps",
-                    str(reps),
-                    "--events",
-                    "snoop",
-                ]
-            )
+            code = counters.main(["counters.py", "cores", str(out), "--primary", "mibz2-occ-8-32",
+                                  "--control", "mibz2-occ-6-24", "--low", "8", "--high", "10", "--reps", str(reps),
+                                  "--events", "snoop"])
         return out, code, buf.getvalue()
 
-    for mode, names, verdict in (
-        ("sharing", "name", "SHARING"),
-        ("contention", "name", "CONTENTION"),
-        ("incore", "name", "IN-CORE"),
-        ("shifted", "name", "SHIFTED"),
-        ("nocliff", "name", "NO-CLIFF"),
-        ("unlocated", "name", "UNLOCATED"),
-        ("sharing", "raw", "SHARING"),
-    ):
+    for mode, names, verdict in (("sharing", "name", "SHARING"), ("contention", "name", "CONTENTION"),
+                                 ("incore", "name", "IN-CORE"), ("shifted", "name", "SHIFTED"),
+                                 ("nocliff", "name", "NO-CLIFF"), ("unlocated", "name", "UNLOCATED"),
+                                 ("sharing", "raw", "SHARING")):
         out, code, text = cell(mode, names)
         recs = [json.loads(line) for line in open(out)]
         by = {r.get("counts_by") for r in recs}
-        ok = (
-            code == 0
-            and len(recs) == 2 * 2 * 3 * 8
-            and f"Verdict (registration {reg}): {verdict}\n" in text
-            and by == ({"name"} if names == "name" else {"name", "order"})
-            and all(
-                {"xsnp_hit", "xsnp_hitm", "xsnp_miss"} <= set(r["counts"])
-                for r in recs
-                if r["group"] == 5
-            )
-        )
+        ok = (code == 0 and len(recs) == 2 * 2 * 3 * 8 and f"Verdict (registration {reg}): {verdict}\n" in text
+              and by == ({"name"} if names == "name" else {"name", "order"})
+              and all({"xsnp_hit", "xsnp_hitm", "xsnp_miss"} <= set(r["counts"]) for r in recs if r["group"] == 5))
         results.append(ok)
-        print(
-            f"{'ok  ' if ok else 'FAIL'} cores --events snoop on stub counts ({mode}, perf prints {names}): "
-            f"exit {code}, wants {verdict}"
-        )
+        print(f"{'ok  ' if ok else 'FAIL'} cores --events snoop on stub counts ({mode}, perf prints {names}): "
+              f"exit {code}, wants {verdict}")
         if not ok:
             print(text)
     out, code, text = cell("unsupported")
-    ok = (
-        code == 1
-        and text.startswith("VOID")
-        and "xsnp_hitm not counted" in text
-        and "Verdict" not in text
-    )
+    ok = code == 1 and text.startswith("VOID") and "xsnp_hitm not counted" in text and "Verdict" not in text
     results.append(ok)
-    print(
-        f"{'ok  ' if ok else 'FAIL'} cores --events snoop VOID on an unsupported event: exit {code}"
-    )
+    print(f"{'ok  ' if ok else 'FAIL'} cores --events snoop VOID on an unsupported event: exit {code}")
     if not ok:
         print(text)
     # the encodings, and their names in the counts
-    ok = (
-        counters.raw("xsnp_hitm", 0xD2, 0x04) == "cpu/event=0xd2,umask=0x04,name=xsnp_hitm/"
-        and counters.raw("offcore_ddr_cycles", 0x60, 0x01, cmask=1)
-        == "cpu/event=0x60,umask=0x01,cmask=1,name=offcore_ddr_cycles/"
-        and counters.label(counters.raw("l2_miss", 0x24, 0x3F)) == "l2_miss"
-        and counters.label("cycles:u") == "cycles:u"
-        and all(len(g) == 4 and g[0] == "cycles" for g in counters.EVENT_SETS["snoop"])
-    )
+    ok = (counters.raw("xsnp_hitm", 0xD2, 0x04) == "cpu/event=0xd2,umask=0x04,name=xsnp_hitm/"
+          and counters.raw("offcore_ddr_cycles", 0x60, 0x01, cmask=1)
+          == "cpu/event=0x60,umask=0x01,cmask=1,name=offcore_ddr_cycles/"
+          and counters.label(counters.raw("l2_miss", 0x24, 0x3F)) == "l2_miss" and counters.label("cycles:u") == "cycles:u"
+          and all(len(g) == 4 and g[0] == "cycles" for g in counters.EVENT_SETS["snoop"]))
     results.append(ok)
     print(f"{'ok  ' if ok else 'FAIL'} the snoop encodings and labels")
     # the frozen rule's thresholds, as the registration states them
     ok = counters.SNOOP_RULE == {
-        "cliff_min": 1.15,
-        "replicated_min": 1.3,
-        "offcore_explained_min": 0.4,
-        "snoop_min": 1.5,
-        "snoop_share_min": 0.10,
-        "latency_min": 1.2,
-        "reps_above_one": 10 / 12,
-        "over_control_snoop_min": 1.3,
-        "over_control_latency_min": 1.15,
-        "traffic_band": (0.9, 1.1),
-    }
+        "cliff_min": 1.15, "replicated_min": 1.3, "offcore_explained_min": 0.4, "snoop_min": 1.5,
+        "snoop_share_min": 0.10, "latency_min": 1.2, "reps_above_one": 10 / 12, "over_control_snoop_min": 1.3,
+        "over_control_latency_min": 1.15, "traffic_band": (0.9, 1.1)}
     results.append(ok)
     print(f"{'ok  ' if ok else 'FAIL'} the frozen (3) rule is the registration's")
     return results
@@ -454,21 +270,9 @@ def main():
     d = setup()
     cases = [
         ("a complete run", {}, 0, "IPC", None),
-        (
-            "an unsupported event",
-            {"STUB_PERF": "unsupported"},
-            1,
-            "ld_blocks.store_forward not counted",
-            None,
-        ),
+        ("an unsupported event", {"STUB_PERF": "unsupported"}, 1, "ld_blocks.store_forward not counted", None),
         ("an event not counted", {"STUB_PERF": "notcounted"}, 1, "branch-misses not counted", None),
-        (
-            "a multiplexed event",
-            {"STUB_PERF": "multiplexed"},
-            1,
-            "multiplexed (50.0% enabled)",
-            None,
-        ),
+        ("a multiplexed event", {"STUB_PERF": "multiplexed"}, 1, "multiplexed (50.0% enabled)", None),
         ("a decode failed", {"STUB_CHILD": "fail"}, 1, "the run failed", None),
         ("runs missing", {}, 1, "runs missing", 3),
     ]
@@ -477,9 +281,7 @@ def main():
         got, out = go(d, env, report_reps=rr)
         ok = got == code and phrase in out
         results.append(ok)
-        print(
-            f"{'ok  ' if ok else 'FAIL'} {name}: exit {got}, {'found' if phrase in out else 'missing'} {phrase!r}"
-        )
+        print(f"{'ok  ' if ok else 'FAIL'} {name}: exit {got}, {'found' if phrase in out else 'missing'} {phrase!r}")
         if not ok:
             print(out)
     got, out = go(d, {})
@@ -490,68 +292,20 @@ def main():
     out_file = d / "l2.jsonl"
     ref = f"mibz2-workers-lazy@{d / 'ab2'}"
     e = {**os.environ, "PATH": f"{d}:{os.environ['PATH']}"}
-    subprocess.run(
-        [
-            sys.executable,
-            str(HERE / "counters.py"),
-            "run",
-            "--ab",
-            str(d / "ab"),
-            "--arm",
-            ref,
-            "--arm",
-            "mibz2-workers-stop15",
-            "--threads",
-            "10",
-            "--reps",
-            "2",
-            "--file",
-            "x.bz2",
-            "--out",
-            str(out_file),
-            "--events",
-            "l2",
-        ],
-        env=e,
-        capture_output=True,
-        check=True,
-    )
+    subprocess.run([sys.executable, str(HERE / "counters.py"), "run", "--ab", str(d / "ab"), "--arm", ref,
+                    "--arm", "mibz2-workers-stop15", "--threads", "10", "--reps", "2", "--file", "x.bz2",
+                    "--out", str(out_file), "--events", "l2"], env=e, capture_output=True, check=True)
     recs = [json.loads(line) for line in open(out_file)]
     buf = io.StringIO()
     with redirect_stdout(buf):
-        code = counters.main(
-            [
-                "counters.py",
-                "report",
-                str(out_file),
-                "--ref",
-                ref,
-                "--cand",
-                "mibz2-workers-stop15",
-                "--threads",
-                "10",
-                "--reps",
-                "2",
-                "--events",
-                "l2",
-            ]
-        )
+        code = counters.main(["counters.py", "report", str(out_file), "--ref", ref, "--cand", "mibz2-workers-stop15",
+                              "--threads", "10", "--reps", "2", "--events", "l2"])
     out = buf.getvalue()
-    ok = (
-        code == 0
-        and len(recs) == 4
-        and {r["arm"] for r in recs} == {ref, "mibz2-workers-stop15"}
-        and all(
-            set(r["counts"]) == {"cycles", "instructions", "l2_rqsts.miss", "l2_rqsts.references"}
-            for r in recs
-        )
-        and "L2 misses" in out
-        and "2.0000" in out
-    )
+    ok = (code == 0 and len(recs) == 4 and {r["arm"] for r in recs} == {ref, "mibz2-workers-stop15"}
+          and all(set(r["counts"]) == {"cycles", "instructions", "l2_rqsts.miss", "l2_rqsts.references"} for r in recs)
+          and "L2 misses" in out and "2.0000" in out)
     results.append(ok)
-    print(
-        f"{'ok  ' if ok else 'FAIL'} the L2 events, the reference another build's: exit {code}, {len(recs)} records"
-    )
+    print(f"{'ok  ' if ok else 'FAIL'} the L2 events, the reference another build's: exit {code}, {len(recs)} records")
     if not ok:
         print(out)
     results += walk_cases(d)

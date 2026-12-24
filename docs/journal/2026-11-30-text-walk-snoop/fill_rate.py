@@ -6,7 +6,6 @@ code + L1/software prefetch misses) per output byte from group 7, and their prod
 64-byte lines filled into L2 over the decode's wall time. Derived: wall includes the serial
 prefix and the reader, so the rate understates the walks' own rate by the same factor in every cell.
 """
-
 import json, statistics, sys
 from collections import defaultdict
 
@@ -24,4 +23,4 @@ for key in sorted(wall):
     w = statistics.median(wall[key])
     m = statistics.median(l2m[key])
     gbs = m * 64 * out[key] / w / 1e9
-    print(f"{key[0]:16} {key[1]:>5} {w * 1e3:8.2f} {m:7.3f} {gbs:6.1f}")
+    print(f"{key[0]:16} {key[1]:>5} {w*1e3:8.2f} {m:7.3f} {gbs:6.1f}")

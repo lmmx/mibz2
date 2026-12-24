@@ -34,57 +34,30 @@ def instrument(tmp):
     path = tmp / "census.cpp"
     src = path.read_text()
     hook = "explicit Arena(U32 m,Counters &count):moved(m),c(count) {"
-    src = insert(
-        src,
-        hook,
-        """
+    src = insert(src, hook, """
     std::vector<U8> dirty;
     void note_write(U32 id,U32 offset) {
         dirty.at((U64(id)*sizeof(Storage)+offset)/64)=1;
     }
-    """
-        + hook
-        + """
+    """ + hook + """
         static_assert(sizeof(Storage)*page_chunks % 64 == 0);
         dirty.resize((U64(m)*sizeof(Storage)+63)/64);
-    """,
-    )
+    """)
     # A new or reused chunk writes its 20-byte header and first 4-byte code.
     # Later header/neighbor/free-list writes are subsets of those same bytes.
-    src = insert(
-        src,
-        "address(id).code[0]=code;",
-        "note_write(id,0);note_write(id,20);address(id).code[0]=code;",
-    )
-    src = insert(
-        src, "address(id).code[pos]=code;", "note_write(id,20+4*pos);address(id).code[pos]=code;"
-    )
-    src = insert(
-        src, "dst.code[di]=src.code[si];", "note_write(to,20+4*di);dst.code[di]=src.code[si];", 2
-    )
+    src = insert(src, "address(id).code[0]=code;",
+                 "note_write(id,0);note_write(id,20);address(id).code[0]=code;")
+    src = insert(src, "address(id).code[pos]=code;",
+                 "note_write(id,20+4*pos);address(id).code[pos]=code;")
+    src = insert(src, "dst.code[di]=src.code[si];",
+                 "note_write(to,20+4*di);dst.code[di]=src.code[si];", 2)
     field = '{"peak_chunks",arena.peak},'
-    src = insert(
-        src,
-        field,
-        field + '{"arena_written_lines",std::count(arena.dirty.begin(),arena.dirty.end(),1)},',
-    )
+    src = insert(src, field, field +
+                 '{"arena_written_lines",std::count(arena.dirty.begin(),arena.dirty.end(),1)},')
     path.write_text(src)
     exe = tmp / "line-census"
-    subprocess.run(
-        [
-            os.environ.get("CXX", "c++"),
-            "-std=c++17",
-            "-O2",
-            "-Wall",
-            "-Wextra",
-            "-Werror",
-            path,
-            tmp / "column.cpp",
-            "-o",
-            exe,
-        ],
-        check=True,
-    )
+    subprocess.run([os.environ.get("CXX", "c++"), "-std=c++17", "-O2", "-Wall",
+                    "-Wextra", "-Werror", path, tmp / "column.cpp", "-o", exe], check=True)
     return exe
 
 
@@ -98,29 +71,17 @@ def main():
     args = parser.parse_args()
     with tempfile.TemporaryDirectory() as dirname:
         exe = instrument(Path(dirname))
-        raw = subprocess.check_output(
-            [exe, JOURNAL / "return-word-routing/open-word-counts.tsv", args.blocks], text=True
-        )
+        raw = subprocess.check_output([exe, JOURNAL / "return-word-routing/open-word-counts.tsv",
+                                       args.blocks], text=True)
     rows = list(csv.DictReader(io.StringIO(raw), delimiter="\t"))
     with Path(__file__).with_name("chunks.tsv").open() as stream:
         prior = list(csv.DictReader(stream, delimiter="\t"))
     if len(rows) != 466 or len(prior) != len(rows):
         raise ValueError("incomplete population")
     writer = csv.writer(sys.stdout, delimiter="\t", lineterminator="\n")
-    writer.writerow(
-        [
-            "block",
-            "order",
-            "m",
-            "peak_chunks",
-            "used_pages",
-            "cid_lines",
-            "page_pointer_lines",
-            "arena_first24_lines",
-            "arena_lines",
-            "added_cold_resident_B",
-        ]
-    )
+    writer.writerow(["block", "order", "m", "peak_chunks", "used_pages", "cid_lines",
+                     "page_pointer_lines", "arena_first24_lines", "arena_lines",
+                     "added_cold_resident_B"])
     for r, p in zip(rows, prior):
         if any(r[k] != p[k] for k in ("block", "order", "groups", "crc32_bzip2")):
             raise ValueError("tagged chunk population or CRC differs")
@@ -134,20 +95,8 @@ def main():
             raise ValueError("touched-line count exceeds layout bounds")
         cid = lines(4 * (m + 16))
         directory = lines(8 * pages)
-        writer.writerow(
-            [
-                r["block"],
-                r["order"],
-                m,
-                peak,
-                pages,
-                cid,
-                directory,
-                mandatory,
-                arena,
-                128 * (cid + directory + arena),
-            ]
-        )
+        writer.writerow([r["block"], r["order"], m, peak, pages, cid, directory, mandatory, arena,
+                         128 * (cid + directory + arena)])
 
 
 if __name__ == "__main__":

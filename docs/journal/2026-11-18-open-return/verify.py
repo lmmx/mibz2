@@ -1,5 +1,4 @@
 """Full-stream byte and CRC controls against Python's independent libbz2."""
-
 import bz2
 import hashlib
 from pathlib import Path

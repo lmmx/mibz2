@@ -7,7 +7,6 @@ Exact verification of the BWT Permutation-Universality Constructions:
 3. Phi_BWT_2party(f_A, f_B, b, K): two-party contiguous-split embedding where
    L[0..n/2) depends ONLY on f_B and L[n/2..n) depends ONLY on f_A (zero communication!).
 """
-
 import itertools
 import math
 import random
@@ -375,9 +374,7 @@ def main():
         b, K = 4, 3
         L_dig = max(1, math.ceil(math.log(M_side, b)))
         for _ in range(15):
-            pis = [
-                rng.sample(range(N), N) for _ in range(t)
-            ]  # pi_1..pi_t (0-indexed: pis[0]..pis[t-1])
+            pis = [rng.sample(range(N), N) for _ in range(t)]  # pi_1..pi_t (0-indexed: pis[0]..pis[t-1])
             invs = []
             for p in pis:
                 inv = [0] * N
@@ -404,9 +401,7 @@ def main():
                 f_A[half * N + x] = half * N + x
             # Backward Alice: A((t-1-2k)') [idx half+1+k] --pi_{t-1-2k}^{-1}--> B((t-2-2k)') [idx half+1+k] for k=0..half-1
             for k in range(half):
-                layer_idx = (
-                    t - 2 - 2 * k
-                )  # 0-based index into pis: t-2, t-4, ..., 0 (i.e. pi_{t-1}, ..., pi_1)
+                layer_idx = t - 2 - 2 * k  # 0-based index into pis: t-2, t-4, ..., 0 (i.e. pi_{t-1}, ..., pi_1)
                 inv_map = invs[layer_idx]
                 for x in range(N):
                     f_A[(half + 1 + k) * N + x] = (half + 1 + k) * N + inv_map[x]
@@ -484,12 +479,10 @@ def main():
     print(f"[VERIFIED] Phi_BWT (single-cycle, alphabet b+2): {cases_phi} exhaustive cases PASSED")
     print(f"[VERIFIED] Phi_BWT_bin (binary |Sigma|=2):       {cases_bin} exhaustive cases PASSED")
     print(f"[VERIFIED] Phi_BWT_2party (zero-comm split):     {cases_2p} exhaustive cases PASSED")
-    print(
-        f"[VERIFIED] Hairpin PermPC single-cycle 2-party:  {cases_hairpin} cases PASSED (t in {{2,4,6}})"
-    )
+    print(f"[VERIFIED] Hairpin PermPC single-cycle 2-party:  {cases_hairpin} cases PASSED (t in {{2,4,6}})")
     print(
         f"[VERIFIED] Large Wikidata-regime Phi_BWT (M={M_big}, b={b_big}, L={L_big}, K={K_big}): "
-        f"n={n_big}, r={runs}, r/n={runs / n_big:.4f}, w1/r={w1 / runs:.4f}, exact LF recovery OK"
+        f"n={n_big}, r={runs}, r/n={runs/n_big:.4f}, w1/r={w1/runs:.4f}, exact LF recovery OK"
     )
 
 

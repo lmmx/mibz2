@@ -41,12 +41,15 @@ harness = source(
     "docs/journal/2026-11-21-open-memory-diet/diet_harness.rs",
 )
 harness = (
-    harness[: harness.index('        "scratch" =>')] + harness[harness.index('        "t1" =>') :]
+    harness[: harness.index('        "scratch" =>')]
+    + harness[harness.index('        "t1" =>') :]
 )
 setup = (
     harness[: harness.index("fn decode(")]
     .replace("use super::*;", "use crate::runs::Runs;\nuse std::time::Instant;")
-    .replace("use std::time::Instant;\nuse std::time::Instant;", "use std::time::Instant;")
+    .replace(
+        "use std::time::Instant;\nuse std::time::Instant;", "use std::time::Instant;"
+    )
 )
 harness = (
     harness[harness.index("fn decode(") :]
@@ -65,9 +68,9 @@ fn corpus<K: crate::bwt::InverseBwt+'static>(data: &'static [u8], workers: usize
 }
 """
 plain = source("8ff1187af6a920f7d57fd338680db3a5633a3ac5", "src/open/b5.rs")
-mem = plain[plain.index("fn scratch(k:") : plain.index("/// Worst-case scratch")].replace(
-    "fn scratch(", "pub(crate) fn scratch("
-)
+mem = plain[
+    plain.index("fn scratch(k:") : plain.index("/// Worst-case scratch")
+].replace("fn scratch(", "pub(crate) fn scratch(")
 for arm, rev in arms.items():
     for profile in [False, True]:
         name = (arm + "s" if arm != "a" else "aas") if profile else arm

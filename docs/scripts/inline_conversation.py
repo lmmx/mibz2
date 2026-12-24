@@ -38,17 +38,13 @@ def scope_selector(sel: str) -> str:
     for pat in (r':root\[data-theme="dark"\]', r':root:not\(\[data-theme="light"\]\)'):
         if re.match(pat, s):
             rest = re.sub("^" + pat, "", s)
-            return (
-                DARK + rest
-                if rest.startswith((" ", ".", ":", "[", ">")) or not rest
-                else DARK + " " + rest
-            )
+            return DARK + rest if rest.startswith((" ", ".", ":", "[", ">")) or not rest else DARK + " " + rest
     if re.match(r':root\[data-theme="light"\]', s):
         rest = re.sub(r'^:root\[data-theme="light"\]', "", s)
         return '[data-md-color-scheme="default"] .convo' + rest
     m = re.match(r"(:root|html|body)(?![\w-])", s)
     if m:
-        return SCOPE + s[m.end() :]
+        return SCOPE + s[m.end():]
     if s.startswith("*"):
         return f"{SCOPE} {s}, {SCOPE}"
     return f"{SCOPE} {s}"
@@ -87,17 +83,13 @@ def scope_rules(rules, in_dark_media=False) -> str:
             kw = r.at_keyword.lower()
             prelude = tinycss2.serialize(r.prelude).strip()
             if kw == "media" and r.content is not None:
-                inner = tinycss2.parse_rule_list(
-                    r.content, skip_comments=True, skip_whitespace=True
-                )
+                inner = tinycss2.parse_rule_list(r.content, skip_comments=True, skip_whitespace=True)
                 if "prefers-color-scheme" in prelude and "dark" in prelude:
                     out.append(scope_rules(inner, in_dark_media=True))
                 else:
                     out.append(f"@media {prelude}{{{scope_rules(inner)}}}")
             elif kw in ("supports", "layer", "container") and r.content is not None:
-                inner = tinycss2.parse_rule_list(
-                    r.content, skip_comments=True, skip_whitespace=True
-                )
+                inner = tinycss2.parse_rule_list(r.content, skip_comments=True, skip_whitespace=True)
                 out.append(f"@{kw} {prelude}{{{scope_rules(inner)}}}")
             else:  # keyframes, font-face, import: global by nature, left as they are
                 out.append(tinycss2.serialize([r]))
@@ -120,13 +112,7 @@ RESET = (
 )
 
 
-EXT = {
-    "image/png": "png",
-    "image/jpeg": "jpg",
-    "image/webp": "webp",
-    "image/gif": "gif",
-    "image/svg+xml": "svg",
-}
+EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg"}
 
 
 class _Fake:
@@ -157,12 +143,10 @@ def main(src: str, dst: str, name: str) -> None:
     t = open(src, encoding="utf-8").read()
     head, body = t.split("<body>", 1)
     body = body.rsplit("</body>", 1)[0]
-    links = "".join(re.findall(r"<link[^>]+fonts\.googleapis[^>]*>", head))
+    links = "".join(re.findall(r'<link[^>]+fonts\.googleapis[^>]*>', head))
     css = "".join(re.findall(r"<style>(.*?)</style>", head, flags=re.S))
     rules = tinycss2.parse_stylesheet(css, skip_comments=True, skip_whitespace=True)
-    open(f"{site}/{adir}/convo.css", "w", encoding="utf-8").write(
-        RESET + scope_rules(rules) + LAST + "\n"
-    )
+    open(f"{site}/{adir}/convo.css", "w", encoding="utf-8").write(RESET + scope_rules(rules) + LAST + "\n")
     scripts = re.findall(r"<script>(.*?)</script>", body, flags=re.S)
     open(f"{site}/{adir}/convo.js", "w", encoding="utf-8").write("\n".join(scripts) + "\n")
     body = re.sub(r"<script>.*?</script>", "", body, flags=re.S)
@@ -186,17 +170,13 @@ def main(src: str, dst: str, name: str) -> None:
     # navigation, so it would resolve against the previous page's URL and break.
     body = re.sub(r'(<image\b[^>]*?)\shref="(data:[^"]+)"', r'\1 xlink:href="\2"', body)
     # the same for every other SVG element with an href (<use href="#...">, <textPath>, ...)
-    body = re.sub(r"(<(?:use|textPath|feImage|mpath)\b[^>]*?)\shref=", r"\1 xlink:href=", body)
+    body = re.sub(r'(<(?:use|textPath|feImage|mpath)\b[^>]*?)\shref=', r'\1 xlink:href=', body)
     # the post's own hero carries the title and byline
     body = re.sub(r"<header>.*?</header>", "", body, count=1, flags=re.S)
     body = body.replace("<main>", "", 1).replace("</main>", "", 1)
     # links written for the standalone page's location, rewritten for the post's (Markdown-relative)
     body = body.replace('src="../../assets/', 'src="../assets/')
-    body = re.sub(
-        r'href="\.\./([\w-]+)/(#[^"]*)?"',
-        lambda m: f'href="{m.group(1)}.md{m.group(2) or ""}"',
-        body,
-    )
+    body = re.sub(r'href="\.\./([\w-]+)/(#[^"]*)?"', lambda m: f'href="{m.group(1)}.md{m.group(2) or ""}"', body)
     frag = (
         links
         + f'<link rel="stylesheet" href="../{adir}/convo.css">'

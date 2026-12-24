@@ -11,11 +11,9 @@ windows with mean + t(0.95, 23) * sd/sqrt(24) <= 0.
 
     python -I hetero.py ARTIFACTS_DIR out.json
 """
-
 import json, math, os, sys
 import numpy as np
 from scipy import stats as st
-
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import residual as R
 
@@ -28,9 +26,7 @@ def main():
     tq = st.t.ppf(0.95, B - 1)
     res = {}
     for sid, (corpus, threads) in R.SHARDS.items():
-        rows = [
-            json.loads(l) for l in open(os.path.join(root, f"tg-ni-{sid}-a1", sid, "runs.jsonl"))
-        ]
+        rows = [json.loads(l) for l in open(os.path.join(root, f"tg-ni-{sid}-a1", sid, "runs.jsonl"))]
         for t in threads:
             for metric in ("wall", "cpu"):
                 c = R.series(rows, corpus, t, metric).reshape(-1, R.CYC).mean(1)
@@ -42,17 +38,11 @@ def main():
                 y = resid[pick[..., None], draw].mean(-1)
                 mu, se = y.mean(1), y.std(1, ddof=1) / math.sqrt(B)
                 size = float((mu + tq * se <= 0).mean())
-                res[f"{corpus}/{t}/{metric}"] = {
-                    "size": size,
-                    "block_var_max_over_min": float(v.max() / v.min()),
-                }
+                res[f"{corpus}/{t}/{metric}"] = {"size": size, "block_var_max_over_min": float(v.max() / v.min())}
     json.dump(res, open(out, "w"), indent=1)
     s = sorted((x["size"], k) for k, x in res.items())
     vr = sorted(x["block_var_max_over_min"] for x in res.values())
-    print(
-        "size: median %.4f, max %.4f (%s), min %.4f; MC SE ~%.4f"
-        % (s[21][0], s[-1][0], s[-1][1], s[0][0], math.sqrt(0.05 * 0.95 / N))
-    )
+    print("size: median %.4f, max %.4f (%s), min %.4f; MC SE ~%.4f" % (s[21][0], s[-1][0], s[-1][1], s[0][0], math.sqrt(.05 * .95 / N)))
     print("cells with size > 6%:", [k for v_, k in s if v_ > 0.06])
     print("block variance max/min: median %.1f, max %.1f" % (vr[21], vr[-1]))
 

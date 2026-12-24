@@ -62,7 +62,9 @@ EXTERNAL_ROOTS = (
 )
 
 EXTERNAL_HREF_RE = re.compile(
-    r'href="(?:\.\./|\./)*((?:' + "|".join(EXTERNAL_ROOTS) + r")/[^\"#]+\.html(?:#[^\"]*)?)\""
+    r'href="(?:\.\./|\./)*((?:'
+    + "|".join(EXTERNAL_ROOTS)
+    + r")/[^\"#]+\.html(?:#[^\"]*)?)\""
 )
 
 
@@ -138,9 +140,7 @@ def ensure_doc_gen4_binary(tag: str, cache_root: Path) -> Path:
 def build_lean_bwt(lean_dir: Path = LEAN_DIR, skip_cache_get: bool = False) -> None:
     """Fetch Mathlib oleans (unless cached/skipped) and compile `LeanBwt`."""
     if not skip_cache_get:
-        mathlib_olean_dir = (
-            lean_dir / ".lake" / "packages" / "mathlib" / ".lake" / "build" / "lib" / "lean"
-        )
+        mathlib_olean_dir = lean_dir / ".lake" / "packages" / "mathlib" / ".lake" / "build" / "lib" / "lean"
         if not mathlib_olean_dir.exists() or not any(mathlib_olean_dir.rglob("*.olean")):
             run(["lake", "exe", "cache", "get"], cwd=lean_dir)
     run(["lake", "build", "LeanBwt"], cwd=lean_dir)
@@ -321,17 +321,13 @@ def verify_lean_docs(
         # Ensure no unrewritten relative links to Mathlib/Init/Std/Lean remain.
         leftover = EXTERNAL_HREF_RE.findall(text)
         if leftover:
-            errors.append(
-                f"{rel_html}: {len(leftover)} unrewritten external links (e.g. {leftover[0]})"
-            )
+            errors.append(f"{rel_html}: {len(leftover)} unrewritten external links (e.g. {leftover[0]})")
         collector = _IdCollector()
         collector.feed(text)
         ids_by_rel[rel_html] = collector.ids
 
     if require_mathlib_links and mathlib_link_count == 0:
-        errors.append(
-            f"expected Mathlib online doc links ({MATHLIB_DOCS_BASE}/...) in generated HTML, found 0"
-        )
+        errors.append(f"expected Mathlib online doc links ({MATHLIB_DOCS_BASE}/...) in generated HTML, found 0")
 
     # Confirm every Lean declaration linked by stage-pages-data.json has an anchor in out_dir.
     if stage_data_path.exists():
@@ -392,25 +388,14 @@ def build_docs(
         index_cache = cache / f"mathlib4-declaration-data-{tag}.json"
         external_decls = fetch_mathlib_index(index_cache)
         seeded = seed_mathlib_links_in_db(db_path, external_decls)
-        print(
-            f"Seeded {seeded:,} external Mathlib/core declarations into {db_path.name}", flush=True
-        )
+        print(f"Seeded {seeded:,} external Mathlib/core declarations into {db_path.name}", flush=True)
     else:
         # Still trim non-LeanBwt imports so fromDb targets only LeanBwt modules.
         seed_mathlib_links_in_db(db_path, {})
 
     mod_names = [m for m, _ in modules]
     run(
-        [
-            "lake",
-            "env",
-            str(dg_bin),
-            "fromDb",
-            "-b",
-            ".lake/build",
-            f".lake/build/{db_name}",
-            *mod_names,
-        ],
+        ["lake", "env", str(dg_bin), "fromDb", "-b", ".lake/build", f".lake/build/{db_name}", *mod_names],
         cwd=lean_dir,
     )
 
