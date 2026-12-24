@@ -98,7 +98,7 @@ pub(super) fn pair(
                 let b = product.paths.len();
                 let u = product.bytes_used() - b;
                 println!(
-                    "{index} {n} {} {ns} {b} {u} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    "{index} {n} {} {ns} {b} {u} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
                     stats.retained,
                     check.gaps,
                     check.actions,
@@ -118,7 +118,8 @@ pub(super) fn pair(
                     tail.len(),
                     check.promoted,
                     check.escaped,
-                    check.gaps_read
+                    check.gaps_read,
+                    check.ticks
                 );
                 cursors
             }

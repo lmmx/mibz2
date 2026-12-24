@@ -196,4 +196,31 @@ fn main() {
         "all {} short-area {} max_height {} max_boundary_cuts {} failures {}",
         s.cases, s.missed, s.longest, s.max_cuts, s.failures
     );
+    // Exact chunk boundaries, simultaneous retirements and long drains.
+    let before = s.cases;
+    for n in [
+        1, 15, 16, 17, 47, 48, 49, 63, 64, 65, 79, 80, 81, 127, 128, 129, 255, 256,
+    ] {
+        let mut v: Vec<u8> = (0..n).map(|i| i as u8).collect();
+        s.check(&v, 0, 16);
+        v.reverse();
+        s.check(&v, n - 1, 16);
+    }
+    let mut x = 5u32;
+    let mut v = Vec::new();
+    for _ in 0..3500 {
+        x = x.wrapping_mul(1664525).wrapping_add(1013904223);
+        let count = [1, 2, 16, 17, 18, 47, 64, 211][x as usize % 8];
+        v.resize(v.len() + count, (x >> 16) as u8);
+    }
+    for cut in [1, 3, 16] {
+        for mark in [0, 1, 127, 128, 2077, 40781, v.len() / 2, v.len() - 1] {
+            s.check(&v, mark, cut);
+        }
+    }
+    println!(
+        "cross-chunk additional {} failures {}",
+        s.cases - before,
+        s.failures
+    );
 }

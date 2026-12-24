@@ -171,11 +171,16 @@ pub use inline::Chart;
 pub struct Chart {
     pub cells: Vec<Action>,
     pub cuts: Vec<Action>,
+    #[cfg(multi_cells)]
+    pub schedule: lanes::Schedule,
 }
 #[cfg(not(inline_cells))]
 impl Chart {
     pub fn allocated(&self) -> usize {
-        (self.cells.capacity() + self.cuts.capacity()) * std::mem::size_of::<Action>()
+        let chart = (self.cells.capacity() + self.cuts.capacity()) * std::mem::size_of::<Action>();
+        #[cfg(multi_cells)]
+        let chart = chart + self.schedule.allocated();
+        chart
     }
 
     /// Cover exactly the cell origins contained in [lo,hi). An interval
@@ -214,6 +219,13 @@ impl Chart {
     }
 }
 
+#[cfg(multi_cells)]
+#[path = "lanes.rs"]
+mod lanes;
+#[cfg(multi_cells)]
+pub use lanes::trace;
+
+#[cfg(not(multi_cells))]
 /// Every successful translation contributes one byte. A terminal
 /// contributes the very first root's letter, written before the walk.
 /// No dense edge array, per-row walk, sort or linked interval exchange.

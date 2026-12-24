@@ -17,6 +17,7 @@ pub struct Census {
     pub promoted: usize,
     pub escaped: usize,
     pub gaps_read: usize,
+    pub ticks: usize,
 }
 
 pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
@@ -91,6 +92,7 @@ pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
     let mut landed = vec![false; m as usize];
     let mut seen = vec![false; n];
     let mut path = Vec::new();
+    let mut chunk_costs = Vec::new();
     for i in 0..n {
         if image[i] {
             continue;
@@ -100,6 +102,9 @@ pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
             a += 1;
         }
         if i == 0 || last != a || image[i - 1] {
+            if c.gaps % 16 == 0 {
+                chunk_costs.push(0usize);
+            }
             c.gaps += 1;
         }
         let desc = out.paths[band];
@@ -130,6 +135,9 @@ pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
             path.push(letter[x] as u8);
             x = next[x] as usize;
         }
+        if k == band_start {
+            *chunk_costs.last_mut().unwrap() += path.len();
+        }
         let end = next[x] as usize;
         assert!(!std::mem::replace(&mut landed[end], true));
         assert_eq!(end, desc.dst as usize + k - band_start);
@@ -149,6 +157,16 @@ pub fn dense(g: Input<'_>, out: &Product, chart: &Chart) -> Census {
     assert_eq!((band, k), (out.paths.len(), m as usize));
     assert_eq!(seen.iter().filter(|&&x| x).count(), k + c.area);
     assert!(landed.iter().all(|&x| x));
+    // Independent list schedule from complete per-chunk length sums.
+    let mut done = [0usize; 4];
+    for work in chunk_costs {
+        assert!(work > 0);
+        *done.iter_mut().min().unwrap() += work;
+    }
+    assert_eq!(done.iter().sum::<usize>(), out.bytes_used());
+    c.ticks = *done.iter().min().unwrap();
+    #[cfg(multi_cells)]
+    assert_eq!(c.ticks, chart.schedule.ticks);
     #[cfg(not(inline_cells))]
     {
         assert_eq!(c.repairs, out.repairs);

@@ -10,6 +10,7 @@ echo "$w"
 case "${1:-a}" in
     a) arm=() ;;
     b) arm=(--cfg inline_cells) ;;
+    c) arm=(--cfg multi_cells) ;;
     *) exit 2 ;;
 esac
 git archive "$rev" Cargo.toml Cargo.lock src tests examples benches | tar -x -C "$w"
@@ -23,7 +24,7 @@ for mode in default jcc32; do
         flags+=(-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp)
     fi
     echo "$mode" "${flags[@]}" >> "$w/rustc"
-    (cd "$w"; cargo +1.99.1 rustc --locked --release --lib -- "${flags[@]}" '--check-cfg=cfg(inline_cells)' "${arm[@]}")
+    (cd "$w"; cargo +1.99.1 rustc --locked --release --lib -- "${flags[@]}" '--check-cfg=cfg(inline_cells)' '--check-cfg=cfg(multi_cells)' "${arm[@]}")
     rustc +1.99.1 -O -C target-cpu=skylake --edition 2021 --extern "mibz2=$CARGO_TARGET_DIR/release/libmibz2.rlib" \
        -L "dependency=$CARGO_TARGET_DIR/release/deps" "$d/main.rs" -o "$w/$mode"
     objdump -Cd "$w/$mode" > "$w/$mode.s"

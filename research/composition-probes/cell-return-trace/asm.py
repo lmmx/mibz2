@@ -34,7 +34,8 @@ def check(file):
     bm = take("::eliminate_narrow_bm8_avx2")
     assert "%ymm" in bm
     print(next(x for x in bm.splitlines() if "%ymm" in x))
-    take("::cells::trace::<false>")
+    lanes = any(n.endswith("::cells::lanes::trace::<false>") for n in fns)
+    take("::cells::lanes::trace::<false>" if lanes else "::cells::trace::<false>")
     pair = any(n.endswith("::cells::inline::Chart>::compile") for n in fns)
     if pair:
         take("::cells::inline::Chart>::compile")
@@ -43,6 +44,16 @@ def check(file):
         chart = take("::cells::Chart>::compile")
     assert "vpbroadcastq" in chart and "%ymm" in chart
     print(next(x for x in chart.splitlines() if "vpbroadcastq" in x))
+    if lanes:
+        walk = take("::cells::lanes::Schedule>::walk::<false>")
+        take("::cells::lanes::Lane>::reassemble")
+        take("::cells::lanes::Lane>::exit")
+        rows = walk.splitlines()
+        j = next(i for i, x in enumerate(rows) if "$0x31," in x)
+        loads = [x for x in rows[j - 20 : j] if re.search(r"\bmov\s+\(.*?,8\)", x)]
+        assert len(loads) == 4 and "$0x14," in walk
+        print("\n".join(rows[rows.index(loads[0]) : j + 4]))
+        return
     walk = take("::cells::trace::<false>::{closure#0}")
     assert "$0x14," in walk and "$0xfffff," in walk
     assert "$0x31," in walk
