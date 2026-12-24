@@ -520,3 +520,49 @@ i9 planner. CI records are the corresponding whole.jsonl lines taken
 from both digest-checked artifacts and excerpts from the job logs.
 The signed artifact redirect failed in the shell. The GitHub connector
 recovered both ZIPs, SHA-256 in data/ci-artifacts.jsonl.
+
+## L. A clock set by run lengths, and a policy-independent check
+
+The last distinct acquisition question under the entry budget. The
+phase response in I and J lets us choose a different clock. Charge a
+step using just its run length, and jump until a budget is reached
+or a raw cap intervenes. The inverse comparison is still exact,
+with the same weights on the reversed steps. Try unit charges on
+runs of length at most 1, 4, 16, and the fractional charge
+ceil(16/length)/16 on every run. Budgets 1,2,4,8. Raw caps
+8,16,32,64,128. Also include the corresponding pure fixed steps.
+This is motivated by D's concentration in thin runs. It lets width
+regain credit after an isolated narrow edge. There is no alignment to
+a character or requirement to return to a section. In the limit of
+one charge without a cap the thin version would be a first return
+after the first query (Open). Contrast #4005 (layers in the already
+induced graph), delimiter forest, return-aware band doubling,
+connection-halving and heights, which use different events or
+construct another product.
+
+Measure all contenders by the same direct discovery and window
+tariff. Include 0.294 ns per input run for base metadata, 1.33 per
+base probe including all seeds, 0.294 per final record, 4.45 per
+dependent query and 0.10 per row for stores. Also show base probes
+at 4.45, all other prices held. No credit for MLP on serial queries.
+Select by aggregate first tariff, ties by shorter cap, then lower
+rule number (fixed,1,4,16,fractional), then smaller budget. Predict
+a thin charge beats the best fixed horizon, but neither fits at
+4.45. If the first tariff fits 0.9192 ns/B, implement the winning
+builder from records alone. Check the reverse schedule and forward
+times including periods. No 4.45 tariff claim from a structural win.
+
+In parallel derive a lower bound for *any* monotone stopping policy
+implemented by the cut-and-seed procedure on a primitive lap, counting
+work in interior occupied tiles, choosing every start and length free,
+shortened final tile allowed. It should distinguish broad timing
+freedom from roughly regular spacing (horizon bounded above and below).
+Scope only the stated builder and price assumptions. Compare 1.33 and
+4.45, caps above, also [H/2,H]. Check against small columns and
+fixed schedules. Predict flexible coverage still has room at 1.33,
+while regular coverage with H=32 fails at 4.45. Keep all policy
+selection and lower-bound calibration on train. Score choices without
+change on both reserved sets. At most 65 CPU minutes on L, including
+all oracle, correctness and diagnostic passes. Advance to fresh pairs
+only at the same <1 ns/B threshold. Otherwise record where a different
+mechanism would need to save, subject to the common budget.
