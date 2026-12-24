@@ -30,7 +30,8 @@ jobs:
           python-version: '3.12'
       - uses: dtolnay/rust-toolchain@1.99.1
         with:
-          components: rustfmt
+          # all that rust-toolchain.toml lists, or rustup fetches the rest in the middle of a hook
+          components: rustfmt, clippy
       - name: Install pre-commit
         run: python -m pip install pre-commit==4.5.1
       - name: Configured hooks, all files

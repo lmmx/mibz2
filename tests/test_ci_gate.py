@@ -155,6 +155,12 @@ class TableMatchesWorkflows(unittest.TestCase):
         step = next(s for s in workflow("site.yml")[0]["jobs"]["preview"]["steps"] if "pr-preview-action" in s.get("uses", ""))
         self.assertEqual(step["with"]["action"], "${{ github.event.action == 'closed' && 'remove' || 'deploy' }}")
 
+    def test_the_hooks_find_the_whole_toolchain_installed(self):
+        # a component missing here is installed by rustup inside a hook, where it can collide
+        step = next(s for s in workflow("pre-commit.yml")[0]["jobs"]["pre-commit"]["steps"] if "rust-toolchain" in s.get("uses", ""))
+        listed = re.search(r"^components = (\[.*\])$", (ROOT / "rust-toolchain.toml").read_text(), re.M)[1]
+        self.assertLessEqual(set(json.loads(listed)), set(step["with"]["components"].replace(",", " ").split()))
+
     def test_path_filter_semantics(self):
         reaches = gate.reaches
         self.assertTrue(reaches(["src/a/b.rs"], ["src/**"]))
@@ -411,6 +417,12 @@ class Judgement(unittest.TestCase):
             self.facts["runs"].pop()
         self.facts["runs"].append(run_of("pmu.yml", [], 900, event="workflow_dispatch", conclusion="startup_failure"))
         self.assertFalse(passes(self.facts))
+
+    def test_a_failure_at_another_head_is_not_this_ones(self):
+        late = run_of("test.yml", ["rust"], 900, conclusion="failure", head_sha=OTHER)
+        late["history"] = [job_of("rust", "failure", completed_at=stamp(20))]
+        self.facts["runs"].append(late)
+        self.assertTrue(passes(self.facts))
 
     def test_what_ended_last_decides_not_what_started_last(self):
         old = run_of("test.yml", ["rust"], 1, conclusion="failure", created_at=stamp(-3))
