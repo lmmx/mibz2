@@ -1,11 +1,5 @@
 [
  {
-  "id": "cell-format",
-  "kind": "cell",
-  "priority": 0.87,
-  "cell": "format"
- },
- {
   "id": "seed-dyn-rope-elim-fused-sealwire",
   "kind": "seed",
   "title": "Rope word joins in elimination, fused seal+wire materialisation",
@@ -76,16 +70,6 @@
   "priority": 0.5025
  },
  {
-  "id": "seed-words-chainfold-nodebuild",
-  "kind": "seed",
-  "title": "Exact-chain strip fold fused into node build",
-  "sig": "Strips+ThinQ->Links",
-  "brief": "Strips+ThinQ->Links (budget 55.98; replaces arena+eliminate+seal+wire 66.563). A strip y whose LF-image is exactly strip x (to_y==from_x, w_y==w_x) is a unary run-graph node (CDAWG-edge analogue; lf_const_run_translate BWT.lean:140): drop x before node build, y carries the word. Found by one compare per element in node build's existing two-order walk. x1: 36.09% of strips are exact images; nodes -37.1%, steps -20.4%, puts -22.0%. lb 49.5 / est 58.5 (misses ~2.5). Record: precollapse M1 neutral (+85.3 VM ms discovery). Kill 1 (build-free): removed node emissions on 16 captures (~37%). p 0.05.",
-  "prior": "automata-context",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-words.md",
-  "priority": 0.525
- },
- {
   "id": "seed-words-chainfold-merge-pass",
   "kind": "seed",
   "title": "Exact-chain strip fold as a separate branch-free merge pass",
@@ -136,16 +120,6 @@
   "priority": 0.51
  },
  {
-  "id": "seed-sys-output-l3-evict",
-  "kind": "seed",
-  "title": "Evict finished output lines from L3 after the CRC pass (CLFLUSHOPT)",
-  "sig": "RawRuns->Output",
-  "brief": "RawRuns->Output (budget 335.11): after Finish's 32 KiB CRC tile pass, one CLFLUSHOPT per 64 B output line (3,276,526 lines x1; no CLWB/CLDEMOTE on Comet Lake) keeps the destination's L3 footprint at 1-2 tiles a worker. EvictOutput est 9.8 (3 ns/line, UNKNOWN) / lb 0.8; recovered memory est 8.6 / lb 27.2 (L194: 4.5-5.6 IMC B/B with the whole-output destination vs 1.1-1.3). est 346.9 fails, lb 319.3. Decisive: IMC B/B readback on the current direct x4 call; if 4.5-5.6 holds, 10 GB/s exceeds the 33.9 GB/s ceiling (3.39 B/B) for any CPU-only body. New to record. p 0.05.",
-  "prior": "memory-locality",
-  "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
-  "priority": 0.525
- },
- {
   "id": "seed-sys-chase-huff-coschedule",
   "kind": "seed",
   "title": "Co-schedule next block's Huffman decode inside the chase's idle issue slots",
@@ -184,15 +158,5 @@
   "prior": "words-repetitions",
   "source": "research/explorations/paid-inversion-climb/synth/W00/seed-seed-systems.md",
   "priority": 0.51
- },
- {
-  "id": "feed-feed-scratch-residency",
-  "kind": "feed",
-  "title": "Per-worker scratch footprint and residency: cut the induced DRAM traffic and stage stalls by shrinking, aliasing or reordering the ~1.2 MB scratch (output eviction is E1, Links-over-Syms aliasing is W...",
-  "sig": "RawRuns->Output",
-  "brief": "Shipped call moves 4.121 B/B; 2.709 B/B is induced by a ~1.2 MB per-worker scratch evicted and refetched each block (vocab/prices.md). Bound E2 caps traffic-neutral bodies at 8.23 GB/s; 10 GB/s needs <=3.39 B/B. Attribute the 1.2 MB (links 4 B/row, page tape 2m + ~285 KB dictionary, arena, Syms/Runs, ThinQ); find exact narrower or aliased forms, cross-block placement (first-touched = previous block's last-touched lines), live-range-shortening stage orders. Price B/B removed and ms x1 stall per stage (wiring +7.63 ms). Read dead-ends.tsv:175 first; sub-additive with E1, W2. Plausibility 0.6.",
-  "prior": "memory-locality",
-  "source": "research/explorations/paid-inversion-climb/synth/FEED/scratch-residency.md",
-  "priority": 0.8
  }
 ]

@@ -1,6 +1,6 @@
-# Climb ranking (checkpoint 2)
+# Climb ranking (checkpoint 3)
 
-Tasks done 13 of 120; search effort: inventors 13, checkers 7, feed polls 7 (search effort is never charged to the decoder).
+Tasks done 17 of 120; search effort: inventors 17, checkers 11, feed polls 9 (search effort is never charged to the decoder).
 Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured prices; none is a measured wall time. Native implementation and timing stay held until the blind calibration in ../synth/CAL passes.
 
 ## Shortlist (realistic saving >= bar, reproduced, semantics checked or proved)
@@ -16,7 +16,7 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - c9 Pre-paired literals on the exact-chain fold, one shared two-order walk: ceiling 10.4, est 2.6 (research/explorations/paid-inversion-climb/synth/INV1/bands.md)
 - c6 One-YMM recency head: vperm2i128 + 2 vpshufb + vpor on lane-regrouped STEPS rows, one-regi...: ceiling 3.81, est 1.5 (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
 
-## Pruned (13)
+## Pruned (17)
 
 - c1 STOP for Syms -> Runs: AVX2 slot floor caps any exact MTF/RLE2 body at 8.53 ms x...: inventor STOP: Every exact body for Syms -> Runs on the AVX2 i9 has a charged ceiling of at most 8.53 ms x1, below the 10.58 bar, even with free bitmaps, a trimmed walk and mispredicts granted. The bi... (research/explorations/paid-inversion-climb/synth/INV1/mtf.md)
 - c2 STOP: two-loop joint-front levers on #3940 (LUT shape, handoff, MTF list, carrie...: inventor STOP: Every two-loop lever's free-oracle ceiling is below the 10.58 bar: the largest is MTF moves free at 10.35, and that oracle is unattainable by rigidity. The one oracle over the bar, ever... (research/explorations/paid-inversion-climb/synth/INV1/front-joint.md)
@@ -31,10 +31,14 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - c13 STOP for cross-block reuse: no content-keyed body is worth more than 4.94 ms x1 ...: inventor STOP: Bzip2 blocks are independent BWT instances, so only content-keyed work can be reused across them, and all of it is small at the measured prices. The largest body, XB-SLP on BM8, can sav... (research/explorations/paid-inversion-climb/synth/INV1/cross-block.md)
 - c14 STOP (duplicate): another climb instance, w, already covers the cell-composition...: inventor STOP: A principal redirect assigns this cell to climb instance w, which has completed it. Inventing here would produce a duplicate rather than a distinct inventor. The redirect only narrows t... (research/explorations/paid-inversion-climb/synth/INV1/composition.md)
 - c15 STOP (duplicate): another climb instance, w, already covers the cell-distinct qu...: inventor STOP: The principal's redirect (f10c0d257a) gives the distinct cell to instance w, which has completed it and is checking it. A second instance-a inventor would duplicate an owned cell, so th... (research/explorations/paid-inversion-climb/synth/INV1/distinct.md)
+- c16 STOP (duplicate): climb instance w already covers the algebra cell (alg-five-fam...: inventor STOP: Principal redirect: INV1/algebra.md (f10c0d257a) assigns the algebra cell to climb instance w. w's alg-five-families-stop builds and charges every direction this cell names. Its largest... (research/explorations/paid-inversion-climb/synth/INV1/algebra.md)
+- c17 Links tail aliased over the dead Syms + Runs scratch (AliasedLinks): refuted: Any Program-route block (n >= 65,536) that try_program refuses after wiring, with Runs where wiring writes. At X = 256 KiB, Runs sit at X + nsym < 4m on all 16 captures. Examples:
+- the test ... (research/explorations/paid-inversion-climb/synth/INV1/wiring.md)
+- c18 STOP (duplicate): climb instance w already covers the cell-format question; its ...: inventor STOP: The principal redirect gives this cell to instance w, which completed it as a STOP; both its sub-bar pieces are checked STOPs. The independent re-verification confirms the STOP. w's wit... (research/explorations/paid-inversion-climb/synth/INV1/format.md)
+- c19 STOP (duplicate): climb instance b already covers the seed pick seed-words-chain...: inventor STOP: The principal's redirect (f10c0d257a) assigns this seed pick to climb instance b, and that file tells an instance-a inventor to return exactly this STOP. Instance b's record is complete... (research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-nodebuild.md)
 
 ## Queue
 
-- cell-format (cell, priority 0.87)
 - seed-dyn-rope-elim-fused-sealwire (seed, priority 0.52)
 - seed-dyn-rope-elim-materialize-strips (seed, priority 0.51)
 - seed-dyn-class-string-matching-prune (seed, priority 0.50)
@@ -42,17 +46,14 @@ Savings are charged decoder CPU in x1 ms (bar 10.58), from counts and measured p
 - seed-dyn-rope-elim-materialize-arena (seed, priority 0.51)
 - seed-dyn-links-tour-chase-prunes (seed, priority 0.50)
 - seed-dyn-bands-tour-chase-prunes (seed, priority 0.50)
-- seed-words-chainfold-nodebuild (seed, priority 0.53)
 - seed-words-chainfold-merge-pass (seed, priority 0.52)
 - seed-words-chainfold-pairedgap (seed, priority 0.52)
 - seed-words-rankcut-level-composition (seed, priority 0.52)
 - seed-words-chainfold-strips-bands (seed, priority 0.51)
 - seed-words-aa-interval-fused-sealwire (seed, priority 0.51)
-- seed-sys-output-l3-evict (seed, priority 0.53)
 - seed-sys-chase-huff-coschedule (seed, priority 0.52)
 - seed-sys-wire-run-contract (seed, priority 0.52)
 - seed-sys-chase-mtf-coschedule (seed, priority 0.51)
 - seed-sys-copy-phrase-spell (seed, priority 0.51)
-- feed-feed-scratch-residency (feed, priority 0.80)
 
 Resume: rebuild args.state from pool.jsonl (one JSON object per candidate) and queue.json, then relaunch synth/workflow/pic-climb.js. Replay a candidate: read its file and check file; rerun its witness command from /home/user/mibz2.

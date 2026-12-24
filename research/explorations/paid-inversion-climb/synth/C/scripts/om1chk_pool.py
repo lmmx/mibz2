@@ -73,8 +73,8 @@ def load_blocks(chase_ms=TABLE["chase"]):
 class Sim:
     """One epoch of the direct route's pool, condvar semantics. policy: ("shipped",) or ("affine", E)."""
 
-    def __init__(self, seq, workers, window, policy, late=False):
-        self.seq, self.W, self.win, self.pol, self.late = seq, workers, window, policy, late
+    def __init__(self, seq, workers, window, policy, late=False, mode="condvar"):
+        self.seq, self.W, self.win, self.pol, self.late, self.mode = seq, workers, window, policy, late, mode
         self.N = len(seq)
         self.front = self.next = 0
         self.ready = [False] * self.N
@@ -119,9 +119,9 @@ class Sim:
             busy += d
             rec = dict(w=w, kind=kind, i=i, t0=t, t1=t + d, buf=b)
             jobs.append(rec)
-            heapq.heappush(ev, (t + d, 1, next(seqno), w, rec))
+            heapq.heappush(ev, (t + d, 0, next(seqno), w, rec))
             if kind == "P" and self.late:
-                heapq.heappush(ev, (t + CHASE_FRAC * d, 0, next(seqno), w, rec))   # late bind at the chase
+                heapq.heappush(ev, (t + CHASE_FRAC * d, 1, next(seqno), w, rec))   # late bind at the chase
 
         def dispatch(order, t):
             # each worker in `order` calls take(); a worker that gets None waits; any notify wakes all waiters
@@ -135,7 +135,7 @@ class Sim:
                     waiting.append(w)
                     continue
                 start(w, j, t)
-                if j[3]:
+                if j[3] and self.mode == "condvar":
                     notified = True
                 if notified and waiting:
                     pend.extend(x for x in waiting if x not in pend)
@@ -146,18 +146,18 @@ class Sim:
         t = 0.0
         while ev:
             t, typ, _, w, rec = heapq.heappop(ev)
-            if typ == 0:                       # LateBuffer pop at the chase start (frees at the same t first)
+            if typ == 1:                       # LateBuffer pop at the chase start (frees at the same t first)
                 rec["buf"] = self.pop()
                 self.buf_of[rec["i"]] = rec["buf"]
                 continue
             done = [w]
             notify = self.complete(rec)
-            while ev and ev[0][0] == t and ev[0][1] == 1:
+            while ev and ev[0][0] == t and ev[0][1] == 0:
                 _, _, _, w2, r2 = heapq.heappop(ev)
                 notify |= self.complete(r2)
                 done.append(w2)
             order = done
-            if notify:
+            if notify or self.mode == "onepass":
                 order = done + [x for x in waiting if x not in done]
                 waiting.clear()
             dispatch(order, t)
@@ -218,43 +218,11 @@ def stats(jobs, mk, busy, sim, seq):
                 open_jobs_by_worker=per_w)
 
 
-def replay(B, workers, window, policy, late, copies=4):
+def replay(B, workers, window, policy, late, copies=4, mode="condvar"):
     seq = [g for _ in range(copies) for g in B]
-    s = Sim(seq, workers, window, policy, late)
+    s = Sim(seq, workers, window, policy, late, mode)
     jobs, mk, busy = s.run()
     return stats(jobs, mk, busy, s, seq), jobs
-
-
-# ------------------------------------------------------------------ 1. reproduction
-B = load_blocks()
-opn = [g for g in B if g["open"]]
-res["mean_open_P_us"] = round(float(np.mean([g["P"] for g in opn])), 1)
-res["mean_open_F_us"] = round(float(np.mean([g["F"] for g in opn])), 1)
-say("1. mean Open P / F us x1:", res["mean_open_P_us"], res["mean_open_F_us"])
-arms = {
-    "shipped": (10, 40, ("shipped",)),
-    "affine_4_W40": (10, 40, ("affine", 4)),
-    "affine_4_W24 (OM1 order)": (10, 24, ("affine", 4)),
-    "shipped_8w_W32": (8, 32, ("shipped",)),
-}
-res["replay"] = {}
-for name, (wk, win, pol) in arms.items():
-    for late in (False, True):
-        st, _ = replay(B, wk, win, pol, late)
-        key = name + (" +late" if late else "")
-        res["replay"][key] = st
-        say("  ", key, json.dumps({k: v for k, v in st.items() if k != "open_jobs_by_worker"}))
-say("   OM1 +late jobs by worker (Open P, F):",
-    {w: (v["P"], v["F"]) for w, v in res["replay"]["affine_4_W24 (OM1 order) +late"]["open_jobs_by_worker"].items()})
-
-# ------------------------------------------------------------------ 2. corrected chase price
-B2 = load_blocks(chase_ms=29.2)
-res["corrected_chase"] = {}
-for name, (wk, win, pol) in (("shipped", arms["shipped"]), ("OM1", arms["affine_4_W24 (OM1 order)"])):
-    st, _ = replay(B2, wk, win, pol, True)
-    res["corrected_chase"][name] = {k: v for k, v in st.items() if k != "open_jobs_by_worker"}
-res["corrected_chase"]["mean_open_P_us"] = round(float(np.mean([g["P"] for g in B2 if g["open"]])), 1)
-say("2. chase 29.2 ms x1:", json.dumps(res["corrected_chase"]))
 
 
 # ------------------------------------------------------------------ 3. exhaustive protocol check
@@ -295,12 +263,13 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
 
     def key(st):
         return (st["front"], st["next"], tuple(st["ready"]), st["need"], st["tail"], tuple(st["running"]),
-                tuple(st["waiting"]), tuple(st["free"]), tuple(tuple(sorted(b.items())) for b in st["bufs"]),
-                tuple(st["owner"]), st["epoch"], tuple(st["fin_order"]))
+                tuple(sorted(st["waiting"])), tuple(st["free"]), tuple(tuple(sorted(b.items())) for b in st["bufs"]),
+                tuple(st["owner"]), st["epoch"], tuple(st["planned"]), tuple(st["finished"]),
+                tuple(st["pend_buf"]))
 
     def clone(st):
         c = dict(st)
-        for k in ("ready", "running", "waiting", "free", "owner", "fin_order", "planned", "finished"):
+        for k in ("ready", "running", "waiting", "free", "owner", "fin_order", "planned", "finished", "pend_buf"):
             c[k] = list(st[k])
         c["bufs"] = [dict(b) for b in st["bufs"]]
         return c
@@ -392,7 +361,7 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
                         b = bind(s2, w, i, True, True)       # take() pops (:333); plan() resets at :139-143
                         s2["running"][w] = ("P2", i, b)       # one phase: bound from the start
                     else:
-                        if kinds[i] == "decl_early":
+                        if kinds[i] in ("decl_early", "crc"):
                             # the decline path binds at its own start
                             rp = impl == "late_all"
                             b = bind(s2, w, i, rp, rp)
@@ -400,8 +369,6 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
                         else:
                             s2["running"][w] = ("P1", i, None)   # no Buffer until the capture
                 rec(s2, p2)
-                if len(pend) > 1 and len(results) > 20000:
-                    return
 
         rec(st, list(order))
         return results
@@ -429,7 +396,7 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
                 # epoch joined: carry plans and pending Buffers, grow the destination, respawn all workers
                 s2 = clone(st)
                 s2["need"] = 0
-                s2["tail"] += cap
+                s2["tail"] = max(s2["tail"] + cap, lens[s2["front"]])
                 s2["epoch"] += 1
                 s2["waiting"] = []
                 out["epochs_max"] = max(out["epochs_max"], s2["epoch"])
@@ -467,6 +434,8 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
             # Finish: Buffer::finish, then push the Buffer back (:358-362)
             if not finish_path_ok(s2, i, b):
                 out["wrong_paths"] += 1
+            if b in s2["free"]:
+                out["violations"].append(("buffer freed twice", b))
             s2["owner"][b] = -1
             s2["free"].append(b)
             s2["running"][w] = None
@@ -480,47 +449,86 @@ def proto_check(N, W, win, E, impl, kinds, lens, cap, late):
     return out
 
 
-say("3. exhaustive protocol check")
-res["protocol"] = {}
-cases = [
-    # (N, workers, window, E finishers, lens, cap)
-    (5, 3, 2, 1, [1, 1, 1, 1, 1], 99),
-    (5, 3, 3, 1, [1, 1, 1, 1, 1], 99),
-    (5, 3, 2, 2, [1, 1, 1, 1, 1], 99),
-    (6, 3, 2, 1, [1, 2, 1, 1, 2, 1], 3),       # destination too short: need -> epoch joins and regrows
-    (5, 4, 2, 2, [1, 1, 1, 1, 1], 99),
-]
-kind_sets = {
-    "prog-then-early-decline": ["prog", "decl_early", "prog", "decl_early", "prog", "decl_early"],
-    "mixed": ["prog", "crc", "decl_early", "decl_cap", "prog", "decl_early"],
-}
-for (N, W, win, E, lens, cap) in cases:
-    for kname, ks in kind_sets.items():
-        for impl in ("shipped", "late_all", "late_capture_only"):
-            for pol_E in (0, E):
-                r = proto_check(N, W, win, pol_E, impl, ks[:N], lens, cap, impl != "shipped")
-                key = f"N{N} W{W} win{win} E{pol_E} cap{cap} {kname} {impl}"
-                res["protocol"][key] = r
-                say("  ", key, json.dumps({k: v for k, v in r.items() if k != "violations"}),
-                    r["violations"][:1])
 
-# ------------------------------------------------------------------ 4. heavy-tailed block times (W 24 vs 40)
-rng = random.Random(7)
-res["heavy_tail"] = {}
-for label, every, mult in (("1 in 50 Plans x10", 50, 10.0), ("1 in 20 Plans x6", 20, 6.0), ("1 in 200 x30", 200, 30.0)):
-    Bh = [dict(g) for g in B]
-    for k, g in enumerate(Bh):
-        if g["open"] and rng.random() < 1.0 / every:
-            g["P"] *= mult
-    row = {}
-    for name, (wk, win, pol) in (("shipped", arms["shipped"]), ("affine_4_W40", arms["affine_4_W40"]),
-                                  ("OM1", arms["affine_4_W24 (OM1 order)"])):
-        st, _ = replay(Bh, wk, win, pol, True)
-        row[name] = dict(makespan_ms=st["makespan_ms"], idle_share=st["idle_share"], waits=st["condvar_waits"])
-    res["heavy_tail"][label] = row
-    say("4.", label, json.dumps(row))
+def main():
+    # ------------------------------------------------------------------ 1. reproduction
+    B = load_blocks()
+    opn = [g for g in B if g["open"]]
+    res["mean_open_P_us"] = round(float(np.mean([g["P"] for g in opn])), 1)
+    res["mean_open_F_us"] = round(float(np.mean([g["F"] for g in opn])), 1)
+    say("1. mean Open P / F us x1:", res["mean_open_P_us"], res["mean_open_F_us"])
+    arms = {
+        "shipped": (10, 40, ("shipped",)),
+        "affine_4_W40": (10, 40, ("affine", 4)),
+        "affine_4_W24 (OM1 order)": (10, 24, ("affine", 4)),
+        "shipped_8w_W32": (8, 32, ("shipped",)),
+    }
+    res["replay"] = {}
+    for mode in ("onepass", "condvar"):
+        for name, (wk, win, pol) in arms.items():
+            for late in (False, True):
+                st, _ = replay(B, wk, win, pol, late, mode=mode)
+                key = f"{mode}: " + name + (" +late" if late else "")
+                res["replay"][key] = st
+                say("  ", key, json.dumps({k: v for k, v in st.items() if k != "open_jobs_by_worker"}))
+    say("   OM1 +late jobs by worker (Open P, F):",
+        {w: (v["P"], v["F"]) for w, v in res["replay"]["condvar: affine_4_W24 (OM1 order) +late"]["open_jobs_by_worker"].items()})
 
-os.makedirs(OUT, exist_ok=True)
-with open(os.path.join(OUT, "om1chk_pool.json"), "w") as f:
-    json.dump(res, f, indent=1)
-say("wrote", os.path.join(OUT, "om1chk_pool.json"))
+    # ------------------------------------------------------------------ 2. corrected chase price
+    B2 = load_blocks(chase_ms=29.2)
+    res["corrected_chase"] = {}
+    for name, (wk, win, pol) in (("shipped", arms["shipped"]), ("OM1", arms["affine_4_W24 (OM1 order)"])):
+        st, _ = replay(B2, wk, win, pol, True)
+        res["corrected_chase"][name] = {k: v for k, v in st.items() if k != "open_jobs_by_worker"}
+    res["corrected_chase"]["mean_open_P_us"] = round(float(np.mean([g["P"] for g in B2 if g["open"]])), 1)
+    say("2. chase 29.2 ms x1:", json.dumps(res["corrected_chase"]))
+
+
+    say("3. exhaustive protocol check")
+    res["protocol"] = {}
+    cases = [
+        # (N, workers, window, E finishers, lens, cap)
+        (5, 3, 2, 1, [1, 1, 1, 1, 1], 99),
+        (5, 3, 3, 1, [1, 1, 1, 1, 1], 99),
+        (5, 3, 2, 2, [1, 1, 1, 1, 1], 99),
+        (6, 3, 2, 1, [1, 2, 1, 1, 2, 1], 3),       # destination too short: need -> epoch joins and regrows
+        (5, 4, 2, 2, [1, 1, 1, 1, 1], 99),
+    ]
+    kind_sets = {
+        "prog-then-early-decline": ["prog", "decl_early", "prog", "decl_early", "prog", "decl_early"],
+        "mixed": ["prog", "crc", "decl_early", "decl_cap", "prog", "decl_early"],
+    }
+    for (N, W, win, E, lens, cap) in cases:
+        for kname, ks in kind_sets.items():
+            for impl in ("shipped", "late_all", "late_capture_only"):
+                for pol_E in (0, E):
+                    r = proto_check(N, W, win, pol_E, impl, ks[:N], lens, cap, impl != "shipped")
+                    key = f"N{N} W{W} win{win} E{pol_E} cap{cap} {kname} {impl}"
+                    res["protocol"][key] = r
+                    say("  ", key, json.dumps({k: v for k, v in r.items() if k != "violations"}),
+                        r["violations"][:1])
+
+    # ------------------------------------------------------------------ 4. heavy-tailed block times (W 24 vs 40)
+    rng = random.Random(7)
+    res["heavy_tail"] = {}
+    for label, every, mult in (("1 in 50 Plans x10", 50, 10.0), ("1 in 20 Plans x6", 20, 6.0), ("1 in 200 x30", 200, 30.0)):
+        Bh = [dict(g) for g in B]
+        for k, g in enumerate(Bh):
+            if g["open"] and rng.random() < 1.0 / every:
+                g["P"] *= mult
+        row = {}
+        for name, (wk, win, pol) in (("shipped", arms["shipped"]), ("affine_4_W40", arms["affine_4_W40"]),
+                                      ("OM1", arms["affine_4_W24 (OM1 order)"])):
+            st, _ = replay(Bh, wk, win, pol, True)
+            row[name] = dict(makespan_ms=st["makespan_ms"], idle_share=st["idle_share"], waits=st["condvar_waits"])
+        res["heavy_tail"][label] = row
+        say("4.", label, json.dumps(row))
+
+    os.makedirs(OUT, exist_ok=True)
+    with open(os.path.join(OUT, "om1chk_pool.json"), "w") as f:
+        json.dump(res, f, indent=1)
+    say("wrote", os.path.join(OUT, "om1chk_pool.json"))
+
+
+if __name__ == "__main__":
+    main()

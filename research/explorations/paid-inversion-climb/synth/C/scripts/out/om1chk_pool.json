@@ -1,0 +1,1370 @@
+{
+ "mean_open_P_us": 935.0,
+ "mean_open_F_us": 548.6,
+ "replay": {
+  "onepass: shipped": {
+   "makespan_ms": 139.24,
+   "idle_share": 0.0049,
+   "buffers": 28,
+   "own_finish_open": 548,
+   "finishes_open": 932,
+   "cold_plans_open": 739,
+   "pending_mean": 6.41,
+   "pending_p90": 11,
+   "pending_max": 18,
+   "finish_wait_us_mean": 138.1,
+   "condvar_waits": 69,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 95,
+     "F": 89
+    },
+    "1": {
+     "P": 91,
+     "F": 93
+    },
+    "2": {
+     "P": 92,
+     "F": 94
+    },
+    "3": {
+     "P": 97,
+     "F": 97
+    },
+    "4": {
+     "P": 93,
+     "F": 91
+    },
+    "5": {
+     "P": 94,
+     "F": 93
+    },
+    "6": {
+     "P": 95,
+     "F": 90
+    },
+    "7": {
+     "P": 93,
+     "F": 93
+    },
+    "8": {
+     "P": 95,
+     "F": 92
+    },
+    "9": {
+     "P": 87,
+     "F": 100
+    }
+   }
+  },
+  "onepass: shipped +late": {
+   "makespan_ms": 139.24,
+   "idle_share": 0.0049,
+   "buffers": 25,
+   "own_finish_open": 548,
+   "finishes_open": 932,
+   "cold_plans_open": 739,
+   "pending_mean": 6.41,
+   "pending_p90": 11,
+   "pending_max": 18,
+   "finish_wait_us_mean": 138.1,
+   "condvar_waits": 69,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 95,
+     "F": 89
+    },
+    "1": {
+     "P": 91,
+     "F": 93
+    },
+    "2": {
+     "P": 92,
+     "F": 94
+    },
+    "3": {
+     "P": 97,
+     "F": 97
+    },
+    "4": {
+     "P": 93,
+     "F": 91
+    },
+    "5": {
+     "P": 94,
+     "F": 93
+    },
+    "6": {
+     "P": 95,
+     "F": 90
+    },
+    "7": {
+     "P": 93,
+     "F": 93
+    },
+    "8": {
+     "P": 95,
+     "F": 92
+    },
+    "9": {
+     "P": 87,
+     "F": 100
+    }
+   }
+  },
+  "onepass: affine_4_W40": {
+   "makespan_ms": 139.15,
+   "idle_share": 0.0043,
+   "buffers": 41,
+   "own_finish_open": 13,
+   "finishes_open": 932,
+   "cold_plans_open": 47,
+   "pending_mean": 14.99,
+   "pending_p90": 23,
+   "pending_max": 31,
+   "finish_wait_us_mean": 782.7,
+   "condvar_waits": 76,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 12,
+     "F": 231
+    },
+    "1": {
+     "P": 10,
+     "F": 232
+    },
+    "2": {
+     "P": 11,
+     "F": 231
+    },
+    "3": {
+     "P": 12,
+     "F": 232
+    },
+    "4": {
+     "P": 149,
+     "F": 1
+    },
+    "5": {
+     "P": 147,
+     "F": 1
+    },
+    "6": {
+     "P": 150,
+     "F": 1
+    },
+    "7": {
+     "P": 148,
+     "F": 1
+    },
+    "8": {
+     "P": 149,
+     "F": 1
+    },
+    "9": {
+     "P": 144,
+     "F": 1
+    }
+   }
+  },
+  "onepass: affine_4_W40 +late": {
+   "makespan_ms": 139.15,
+   "idle_share": 0.0043,
+   "buffers": 36,
+   "own_finish_open": 13,
+   "finishes_open": 932,
+   "cold_plans_open": 47,
+   "pending_mean": 14.99,
+   "pending_p90": 23,
+   "pending_max": 31,
+   "finish_wait_us_mean": 782.7,
+   "condvar_waits": 76,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 12,
+     "F": 231
+    },
+    "1": {
+     "P": 10,
+     "F": 232
+    },
+    "2": {
+     "P": 11,
+     "F": 231
+    },
+    "3": {
+     "P": 12,
+     "F": 232
+    },
+    "4": {
+     "P": 149,
+     "F": 1
+    },
+    "5": {
+     "P": 147,
+     "F": 1
+    },
+    "6": {
+     "P": 150,
+     "F": 1
+    },
+    "7": {
+     "P": 148,
+     "F": 1
+    },
+    "8": {
+     "P": 149,
+     "F": 1
+    },
+    "9": {
+     "P": 144,
+     "F": 1
+    }
+   }
+  },
+  "onepass: affine_4_W24 (OM1 order)": {
+   "makespan_ms": 139.1,
+   "idle_share": 0.004,
+   "buffers": 29,
+   "own_finish_open": 31,
+   "finishes_open": 932,
+   "cold_plans_open": 100,
+   "pending_mean": 10.99,
+   "pending_p90": 16,
+   "pending_max": 19,
+   "finish_wait_us_mean": 475.0,
+   "condvar_waits": 85,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 17,
+     "F": 222
+    },
+    "1": {
+     "P": 11,
+     "F": 230
+    },
+    "2": {
+     "P": 17,
+     "F": 219
+    },
+    "3": {
+     "P": 17,
+     "F": 219
+    },
+    "4": {
+     "P": 146,
+     "F": 5
+    },
+    "5": {
+     "P": 149,
+     "F": 7
+    },
+    "6": {
+     "P": 143,
+     "F": 7
+    },
+    "7": {
+     "P": 144,
+     "F": 7
+    },
+    "8": {
+     "P": 144,
+     "F": 7
+    },
+    "9": {
+     "P": 144,
+     "F": 9
+    }
+   }
+  },
+  "onepass: affine_4_W24 (OM1 order) +late": {
+   "makespan_ms": 139.1,
+   "idle_share": 0.004,
+   "buffers": 26,
+   "own_finish_open": 31,
+   "finishes_open": 932,
+   "cold_plans_open": 100,
+   "pending_mean": 10.99,
+   "pending_p90": 16,
+   "pending_max": 19,
+   "finish_wait_us_mean": 475.0,
+   "condvar_waits": 85,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 17,
+     "F": 222
+    },
+    "1": {
+     "P": 11,
+     "F": 230
+    },
+    "2": {
+     "P": 17,
+     "F": 219
+    },
+    "3": {
+     "P": 17,
+     "F": 219
+    },
+    "4": {
+     "P": 146,
+     "F": 5
+    },
+    "5": {
+     "P": 149,
+     "F": 7
+    },
+    "6": {
+     "P": 143,
+     "F": 7
+    },
+    "7": {
+     "P": 144,
+     "F": 7
+    },
+    "8": {
+     "P": 144,
+     "F": 7
+    },
+    "9": {
+     "P": 144,
+     "F": 9
+    }
+   }
+  },
+  "onepass: shipped_8w_W32": {
+   "makespan_ms": 173.85,
+   "idle_share": 0.0038,
+   "buffers": 25,
+   "own_finish_open": 615,
+   "finishes_open": 932,
+   "cold_plans_open": 770,
+   "pending_mean": 4.68,
+   "pending_p90": 8,
+   "pending_max": 17,
+   "finish_wait_us_mean": 100.0,
+   "condvar_waits": 56,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 119,
+     "F": 117
+    },
+    "1": {
+     "P": 114,
+     "F": 125
+    },
+    "2": {
+     "P": 124,
+     "F": 104
+    },
+    "3": {
+     "P": 115,
+     "F": 112
+    },
+    "4": {
+     "P": 114,
+     "F": 120
+    },
+    "5": {
+     "P": 117,
+     "F": 116
+    },
+    "6": {
+     "P": 114,
+     "F": 119
+    },
+    "7": {
+     "P": 115,
+     "F": 119
+    }
+   }
+  },
+  "onepass: shipped_8w_W32 +late": {
+   "makespan_ms": 173.85,
+   "idle_share": 0.0038,
+   "buffers": 22,
+   "own_finish_open": 615,
+   "finishes_open": 932,
+   "cold_plans_open": 770,
+   "pending_mean": 4.68,
+   "pending_p90": 8,
+   "pending_max": 17,
+   "finish_wait_us_mean": 100.0,
+   "condvar_waits": 56,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 119,
+     "F": 117
+    },
+    "1": {
+     "P": 114,
+     "F": 125
+    },
+    "2": {
+     "P": 124,
+     "F": 104
+    },
+    "3": {
+     "P": 115,
+     "F": 112
+    },
+    "4": {
+     "P": 114,
+     "F": 120
+    },
+    "5": {
+     "P": 117,
+     "F": 116
+    },
+    "6": {
+     "P": 114,
+     "F": 119
+    },
+    "7": {
+     "P": 115,
+     "F": 119
+    }
+   }
+  },
+  "condvar: shipped": {
+   "makespan_ms": 139.24,
+   "idle_share": 0.0049,
+   "buffers": 28,
+   "own_finish_open": 548,
+   "finishes_open": 932,
+   "cold_plans_open": 739,
+   "pending_mean": 6.41,
+   "pending_p90": 11,
+   "pending_max": 18,
+   "finish_wait_us_mean": 138.1,
+   "condvar_waits": 18,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 95,
+     "F": 89
+    },
+    "1": {
+     "P": 91,
+     "F": 93
+    },
+    "2": {
+     "P": 92,
+     "F": 94
+    },
+    "3": {
+     "P": 97,
+     "F": 97
+    },
+    "4": {
+     "P": 93,
+     "F": 91
+    },
+    "5": {
+     "P": 94,
+     "F": 93
+    },
+    "6": {
+     "P": 95,
+     "F": 90
+    },
+    "7": {
+     "P": 93,
+     "F": 93
+    },
+    "8": {
+     "P": 95,
+     "F": 92
+    },
+    "9": {
+     "P": 87,
+     "F": 100
+    }
+   }
+  },
+  "condvar: shipped +late": {
+   "makespan_ms": 139.24,
+   "idle_share": 0.0049,
+   "buffers": 25,
+   "own_finish_open": 548,
+   "finishes_open": 932,
+   "cold_plans_open": 739,
+   "pending_mean": 6.41,
+   "pending_p90": 11,
+   "pending_max": 18,
+   "finish_wait_us_mean": 138.1,
+   "condvar_waits": 18,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 95,
+     "F": 89
+    },
+    "1": {
+     "P": 91,
+     "F": 93
+    },
+    "2": {
+     "P": 92,
+     "F": 94
+    },
+    "3": {
+     "P": 97,
+     "F": 97
+    },
+    "4": {
+     "P": 93,
+     "F": 91
+    },
+    "5": {
+     "P": 94,
+     "F": 93
+    },
+    "6": {
+     "P": 95,
+     "F": 90
+    },
+    "7": {
+     "P": 93,
+     "F": 93
+    },
+    "8": {
+     "P": 95,
+     "F": 92
+    },
+    "9": {
+     "P": 87,
+     "F": 100
+    }
+   }
+  },
+  "condvar: affine_4_W40": {
+   "makespan_ms": 139.15,
+   "idle_share": 0.0043,
+   "buffers": 41,
+   "own_finish_open": 13,
+   "finishes_open": 932,
+   "cold_plans_open": 47,
+   "pending_mean": 14.99,
+   "pending_p90": 23,
+   "pending_max": 31,
+   "finish_wait_us_mean": 782.7,
+   "condvar_waits": 22,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 12,
+     "F": 231
+    },
+    "1": {
+     "P": 10,
+     "F": 232
+    },
+    "2": {
+     "P": 11,
+     "F": 231
+    },
+    "3": {
+     "P": 12,
+     "F": 232
+    },
+    "4": {
+     "P": 149,
+     "F": 1
+    },
+    "5": {
+     "P": 147,
+     "F": 1
+    },
+    "6": {
+     "P": 150,
+     "F": 1
+    },
+    "7": {
+     "P": 148,
+     "F": 1
+    },
+    "8": {
+     "P": 149,
+     "F": 1
+    },
+    "9": {
+     "P": 144,
+     "F": 1
+    }
+   }
+  },
+  "condvar: affine_4_W40 +late": {
+   "makespan_ms": 139.15,
+   "idle_share": 0.0043,
+   "buffers": 36,
+   "own_finish_open": 13,
+   "finishes_open": 932,
+   "cold_plans_open": 47,
+   "pending_mean": 14.99,
+   "pending_p90": 23,
+   "pending_max": 31,
+   "finish_wait_us_mean": 782.7,
+   "condvar_waits": 22,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 12,
+     "F": 231
+    },
+    "1": {
+     "P": 10,
+     "F": 232
+    },
+    "2": {
+     "P": 11,
+     "F": 231
+    },
+    "3": {
+     "P": 12,
+     "F": 232
+    },
+    "4": {
+     "P": 149,
+     "F": 1
+    },
+    "5": {
+     "P": 147,
+     "F": 1
+    },
+    "6": {
+     "P": 150,
+     "F": 1
+    },
+    "7": {
+     "P": 148,
+     "F": 1
+    },
+    "8": {
+     "P": 149,
+     "F": 1
+    },
+    "9": {
+     "P": 144,
+     "F": 1
+    }
+   }
+  },
+  "condvar: affine_4_W24 (OM1 order)": {
+   "makespan_ms": 139.1,
+   "idle_share": 0.004,
+   "buffers": 29,
+   "own_finish_open": 31,
+   "finishes_open": 932,
+   "cold_plans_open": 100,
+   "pending_mean": 10.99,
+   "pending_p90": 16,
+   "pending_max": 19,
+   "finish_wait_us_mean": 475.0,
+   "condvar_waits": 28,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 17,
+     "F": 222
+    },
+    "1": {
+     "P": 11,
+     "F": 230
+    },
+    "2": {
+     "P": 17,
+     "F": 219
+    },
+    "3": {
+     "P": 17,
+     "F": 219
+    },
+    "4": {
+     "P": 146,
+     "F": 5
+    },
+    "5": {
+     "P": 149,
+     "F": 7
+    },
+    "6": {
+     "P": 143,
+     "F": 7
+    },
+    "7": {
+     "P": 144,
+     "F": 7
+    },
+    "8": {
+     "P": 144,
+     "F": 7
+    },
+    "9": {
+     "P": 144,
+     "F": 9
+    }
+   }
+  },
+  "condvar: affine_4_W24 (OM1 order) +late": {
+   "makespan_ms": 139.1,
+   "idle_share": 0.004,
+   "buffers": 26,
+   "own_finish_open": 31,
+   "finishes_open": 932,
+   "cold_plans_open": 100,
+   "pending_mean": 10.99,
+   "pending_p90": 16,
+   "pending_max": 19,
+   "finish_wait_us_mean": 475.0,
+   "condvar_waits": 28,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 17,
+     "F": 222
+    },
+    "1": {
+     "P": 11,
+     "F": 230
+    },
+    "2": {
+     "P": 17,
+     "F": 219
+    },
+    "3": {
+     "P": 17,
+     "F": 219
+    },
+    "4": {
+     "P": 146,
+     "F": 5
+    },
+    "5": {
+     "P": 149,
+     "F": 7
+    },
+    "6": {
+     "P": 143,
+     "F": 7
+    },
+    "7": {
+     "P": 144,
+     "F": 7
+    },
+    "8": {
+     "P": 144,
+     "F": 7
+    },
+    "9": {
+     "P": 144,
+     "F": 9
+    }
+   }
+  },
+  "condvar: shipped_8w_W32": {
+   "makespan_ms": 173.85,
+   "idle_share": 0.0038,
+   "buffers": 25,
+   "own_finish_open": 615,
+   "finishes_open": 932,
+   "cold_plans_open": 770,
+   "pending_mean": 4.68,
+   "pending_p90": 8,
+   "pending_max": 17,
+   "finish_wait_us_mean": 100.0,
+   "condvar_waits": 19,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 119,
+     "F": 117
+    },
+    "1": {
+     "P": 114,
+     "F": 125
+    },
+    "2": {
+     "P": 124,
+     "F": 104
+    },
+    "3": {
+     "P": 115,
+     "F": 112
+    },
+    "4": {
+     "P": 114,
+     "F": 120
+    },
+    "5": {
+     "P": 117,
+     "F": 116
+    },
+    "6": {
+     "P": 114,
+     "F": 119
+    },
+    "7": {
+     "P": 115,
+     "F": 119
+    }
+   }
+  },
+  "condvar: shipped_8w_W32 +late": {
+   "makespan_ms": 173.85,
+   "idle_share": 0.0038,
+   "buffers": 22,
+   "own_finish_open": 615,
+   "finishes_open": 932,
+   "cold_plans_open": 770,
+   "pending_mean": 4.68,
+   "pending_p90": 8,
+   "pending_max": 17,
+   "finish_wait_us_mean": 100.0,
+   "condvar_waits": 19,
+   "open_jobs_by_worker": {
+    "0": {
+     "P": 119,
+     "F": 117
+    },
+    "1": {
+     "P": 114,
+     "F": 125
+    },
+    "2": {
+     "P": 124,
+     "F": 104
+    },
+    "3": {
+     "P": 115,
+     "F": 112
+    },
+    "4": {
+     "P": 114,
+     "F": 120
+    },
+    "5": {
+     "P": 117,
+     "F": 116
+    },
+    "6": {
+     "P": 114,
+     "F": 119
+    },
+    "7": {
+     "P": 115,
+     "F": 119
+    }
+   }
+  }
+ },
+ "corrected_chase": {
+  "shipped": {
+   "makespan_ms": 133.78,
+   "idle_share": 0.0045,
+   "buffers": 24,
+   "own_finish_open": 546,
+   "finishes_open": 932,
+   "cold_plans_open": 747,
+   "pending_mean": 6.16,
+   "pending_p90": 11,
+   "pending_max": 18,
+   "finish_wait_us_mean": 121.5,
+   "condvar_waits": 20
+  },
+  "OM1": {
+   "makespan_ms": 133.83,
+   "idle_share": 0.0049,
+   "buffers": 25,
+   "own_finish_open": 25,
+   "finishes_open": 932,
+   "cold_plans_open": 62,
+   "pending_mean": 11.36,
+   "pending_p90": 16,
+   "pending_max": 19,
+   "finish_wait_us_mean": 483.0,
+   "condvar_waits": 29
+  },
+  "mean_open_P_us": 877.3
+ },
+ "protocol": {
+  "N5 W3 win2 E0 cap99 prog-then-early-decline shipped": {
+   "states": 894,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 54
+  },
+  "N5 W3 win2 E1 cap99 prog-then-early-decline shipped": {
+   "states": 1768,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 156
+  },
+  "N5 W3 win2 E0 cap99 prog-then-early-decline late_all": {
+   "states": 2033,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 92
+  },
+  "N5 W3 win2 E1 cap99 prog-then-early-decline late_all": {
+   "states": 3285,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 216
+  },
+  "N5 W3 win2 E0 cap99 prog-then-early-decline late_capture_only": {
+   "states": 2033,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 267,
+   "epochs_max": 1,
+   "finished_runs": 92
+  },
+  "N5 W3 win2 E1 cap99 prog-then-early-decline late_capture_only": {
+   "states": 3285,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 295,
+   "epochs_max": 1,
+   "finished_runs": 216
+  },
+  "N5 W3 win2 E0 cap99 mixed shipped": {
+   "states": 894,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 54
+  },
+  "N5 W3 win2 E1 cap99 mixed shipped": {
+   "states": 1768,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 156
+  },
+  "N5 W3 win2 E0 cap99 mixed late_all": {
+   "states": 1431,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 54
+  },
+  "N5 W3 win2 E1 cap99 mixed late_all": {
+   "states": 2607,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 160
+  },
+  "N5 W3 win2 E0 cap99 mixed late_capture_only": {
+   "states": 1431,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 54
+  },
+  "N5 W3 win2 E1 cap99 mixed late_capture_only": {
+   "states": 2607,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 160
+  },
+  "N5 W3 win3 E0 cap99 prog-then-early-decline shipped": {
+   "states": 2169,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 144
+  },
+  "N5 W3 win3 E1 cap99 prog-then-early-decline shipped": {
+   "states": 1973,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 162
+  },
+  "N5 W3 win3 E0 cap99 prog-then-early-decline late_all": {
+   "states": 6623,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 344
+  },
+  "N5 W3 win3 E1 cap99 prog-then-early-decline late_all": {
+   "states": 8875,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 608
+  },
+  "N5 W3 win3 E0 cap99 prog-then-early-decline late_capture_only": {
+   "states": 6623,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 705,
+   "epochs_max": 1,
+   "finished_runs": 344
+  },
+  "N5 W3 win3 E1 cap99 prog-then-early-decline late_capture_only": {
+   "states": 8875,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 489,
+   "epochs_max": 1,
+   "finished_runs": 608
+  },
+  "N5 W3 win3 E0 cap99 mixed shipped": {
+   "states": 2169,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 144
+  },
+  "N5 W3 win3 E1 cap99 mixed shipped": {
+   "states": 1973,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 162
+  },
+  "N5 W3 win3 E0 cap99 mixed late_all": {
+   "states": 3078,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 144
+  },
+  "N5 W3 win3 E1 cap99 mixed late_all": {
+   "states": 3243,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 200
+  },
+  "N5 W3 win3 E0 cap99 mixed late_capture_only": {
+   "states": 3078,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 144
+  },
+  "N5 W3 win3 E1 cap99 mixed late_capture_only": {
+   "states": 3243,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 200
+  },
+  "N5 W3 win2 E2 cap99 prog-then-early-decline shipped": {
+   "states": 1634,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 156
+  },
+  "N5 W3 win2 E2 cap99 prog-then-early-decline late_all": {
+   "states": 3071,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 216
+  },
+  "N5 W3 win2 E2 cap99 prog-then-early-decline late_capture_only": {
+   "states": 3071,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 305,
+   "epochs_max": 1,
+   "finished_runs": 216
+  },
+  "N5 W3 win2 E2 cap99 mixed shipped": {
+   "states": 1634,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 156
+  },
+  "N5 W3 win2 E2 cap99 mixed late_all": {
+   "states": 2371,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 160
+  },
+  "N5 W3 win2 E2 cap99 mixed late_capture_only": {
+   "states": 2371,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 160
+  },
+  "N6 W3 win2 E0 cap3 prog-then-early-decline shipped": {
+   "states": 506,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 8
+  },
+  "N6 W3 win2 E1 cap3 prog-then-early-decline shipped": {
+   "states": 950,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 32
+  },
+  "N6 W3 win2 E0 cap3 prog-then-early-decline late_all": {
+   "states": 2017,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 46
+  },
+  "N6 W3 win2 E1 cap3 prog-then-early-decline late_all": {
+   "states": 2600,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 90
+  },
+  "N6 W3 win2 E0 cap3 prog-then-early-decline late_capture_only": {
+   "states": 2017,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 285,
+   "epochs_max": 3,
+   "finished_runs": 46
+  },
+  "N6 W3 win2 E1 cap3 prog-then-early-decline late_capture_only": {
+   "states": 2600,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 337,
+   "epochs_max": 3,
+   "finished_runs": 90
+  },
+  "N6 W3 win2 E0 cap3 mixed shipped": {
+   "states": 506,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 8
+  },
+  "N6 W3 win2 E1 cap3 mixed shipped": {
+   "states": 950,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 32
+  },
+  "N6 W3 win2 E0 cap3 mixed late_all": {
+   "states": 1373,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 32
+  },
+  "N6 W3 win2 E1 cap3 mixed late_all": {
+   "states": 1913,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 3,
+   "finished_runs": 64
+  },
+  "N6 W3 win2 E0 cap3 mixed late_capture_only": {
+   "states": 1373,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 54,
+   "epochs_max": 3,
+   "finished_runs": 32
+  },
+  "N6 W3 win2 E1 cap3 mixed late_capture_only": {
+   "states": 1913,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 90,
+   "epochs_max": 3,
+   "finished_runs": 64
+  },
+  "N5 W4 win2 E0 cap99 prog-then-early-decline shipped": {
+   "states": 4006,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 126
+  },
+  "N5 W4 win2 E2 cap99 prog-then-early-decline shipped": {
+   "states": 5530,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 222
+  },
+  "N5 W4 win2 E0 cap99 prog-then-early-decline late_all": {
+   "states": 13600,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 328
+  },
+  "N5 W4 win2 E2 cap99 prog-then-early-decline late_all": {
+   "states": 16684,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 520
+  },
+  "N5 W4 win2 E0 cap99 prog-then-early-decline late_capture_only": {
+   "states": 13600,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 724,
+   "epochs_max": 1,
+   "finished_runs": 328
+  },
+  "N5 W4 win2 E2 cap99 prog-then-early-decline late_capture_only": {
+   "states": 16684,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 724,
+   "epochs_max": 1,
+   "finished_runs": 520
+  },
+  "N5 W4 win2 E0 cap99 mixed shipped": {
+   "states": 4006,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 126
+  },
+  "N5 W4 win2 E2 cap99 mixed shipped": {
+   "states": 5530,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 222
+  },
+  "N5 W4 win2 E0 cap99 mixed late_all": {
+   "states": 9742,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 222
+  },
+  "N5 W4 win2 E2 cap99 mixed late_all": {
+   "states": 11284,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 318
+  },
+  "N5 W4 win2 E0 cap99 mixed late_capture_only": {
+   "states": 9742,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 222
+  },
+  "N5 W4 win2 E2 cap99 mixed late_capture_only": {
+   "states": 11284,
+   "deadlocks": 0,
+   "violations": [],
+   "wrong_paths": 0,
+   "epochs_max": 1,
+   "finished_runs": 318
+  }
+ },
+ "heavy_tail": {
+  "1 in 50 Plans x10": {
+   "shipped": {
+    "makespan_ms": 209.92,
+    "idle_share": 0.2971,
+    "waits": 121
+   },
+   "affine_4_W40": {
+    "makespan_ms": 204.06,
+    "idle_share": 0.277,
+    "waits": 118
+   },
+   "OM1": {
+    "makespan_ms": 217.16,
+    "idle_share": 0.3206,
+    "waits": 122
+   }
+  },
+  "1 in 20 Plans x6": {
+   "shipped": {
+    "makespan_ms": 243.5,
+    "idle_share": 0.3115,
+    "waits": 254
+   },
+   "affine_4_W40": {
+    "makespan_ms": 236.03,
+    "idle_share": 0.2898,
+    "waits": 240
+   },
+   "OM1": {
+    "makespan_ms": 262.87,
+    "idle_share": 0.3623,
+    "waits": 314
+   }
+  },
+  "1 in 200 x30": {
+   "shipped": {
+    "makespan_ms": 401.08,
+    "idle_share": 0.5602,
+    "waits": 157
+   },
+   "affine_4_W40": {
+    "makespan_ms": 400.6,
+    "idle_share": 0.5596,
+    "waits": 152
+   },
+   "OM1": {
+    "makespan_ms": 412.75,
+    "idle_share": 0.5726,
+    "waits": 165
+   }
+  }
+ }
+}

@@ -20,18 +20,18 @@ B. Pass-1 local pair rule (open question 3 of map/theory-data.md)
  dev: ceiling (UB 0.3086, 1.457 ns a deletion, classification at the 4-wide floor 5.69, thin bitmap 0.71): 1.35; free classification 7.75
      realistic (greedy 0.2531, 1.167 ns, classification 12.26): -7.88; L249's whole wiring classification for comparison 6.83
 
-C. RankCert16 window-certified 16-entry head (vs shipped 14-slot move; composed with c1's 8.53 floor body)
- x1 W4   f 0.6474 t 0.1216: standalone ceiling 0.97, realistic -2.99; composed with c1 7.01 (free move and gate 9.66)
- x1 W8   f 0.4926 t 0.0617: standalone ceiling 1.90, realistic -0.27; composed with c1 8.53 (free move and gate 10.24)
- x1 W16  f 0.3388 t 0.0230: standalone ceiling 1.95, realistic 1.00; composed with c1 9.17 (free move and gate 10.25)
- x1 W32  f 0.2270 t 0.0070: standalone ceiling 1.52, realistic 1.11; composed with c1 9.17 (free move and gate 9.91)
- x1 W64  f 0.1607 t 0.0023: standalone ceiling 1.12, realistic 0.91; composed with c1 9.03 (free move and gate 9.58)
- x1 W128 f 0.1143 t 0.0009: standalone ceiling 0.78, realistic 0.65; composed with c1 8.87 (free move and gate 9.30)
-   best composed (free move and gate) W16 10.25 against the bar 10.58
- dev W4   f 0.6075 t 0.1279: standalone ceiling 0.65, realistic -5.14; composed with c1 9.40 (free move and gate 13.02)
- dev W8   f 0.4443 t 0.0609: standalone ceiling 2.13, realistic -0.83; composed with c1 11.76 (free move and gate 14.03)
- dev W16  f 0.2925 t 0.0213: standalone ceiling 2.27, realistic 1.05; composed with c1 12.73 (free move and gate 14.09)
- dev W32  f 0.1907 t 0.0059: standalone ceiling 1.75, realistic 1.27; composed with c1 12.77 (free move and gate 13.70)
- dev W64  f 0.1365 t 0.0019: standalone ceiling 1.31, realistic 1.06; composed with c1 12.62 (free move and gate 13.32)
- dev W128 f 0.1021 t 0.0007: standalone ceiling 0.97, realistic 0.81; composed with c1 12.47 (free move and gate 13.03)
-   best composed (free move and gate) W16 14.09 against the bar 10.58
+C. RankCert16 window-certified 16-entry head (standalone vs the shipped 14-slot move; increment over c1's floor body)
+ x1 W4   f 0.6474 t 0.1216: standalone ceiling 0.97, realistic -2.99; increment over c1 -1.52 (free move and gate 1.13); composed with c1 8.53 -> 7.01 (free move and gate 9.66); digit-free variant f 0.3464 increment -0.88
+ x1 W8   f 0.4926 t 0.0617: standalone ceiling 1.90, realistic -0.27; increment over c1 -0.00 (free move and gate 1.71); composed with c1 8.53 -> 8.53 (free move and gate 10.24); digit-free variant f 0.1726 increment 0.01
+ x1 W16  f 0.3388 t 0.0230: standalone ceiling 1.95, realistic 1.00; increment over c1 0.64 (free move and gate 1.72); composed with c1 8.53 -> 9.17 (free move and gate 10.25); digit-free variant f 0.0640 increment 0.04
+ x1 W32  f 0.2270 t 0.0070: standalone ceiling 1.52, realistic 1.11; increment over c1 0.64 (free move and gate 1.38); composed with c1 8.53 -> 9.17 (free move and gate 9.91); digit-free variant f 0.0153 increment -0.12
+ x1 W64  f 0.1607 t 0.0023: standalone ceiling 1.12, realistic 0.91; increment over c1 0.50 (free move and gate 1.05); composed with c1 8.53 -> 9.03 (free move and gate 9.58); digit-free variant f 0.0024 increment -0.16
+ x1 W128 f 0.1143 t 0.0009: standalone ceiling 0.78, realistic 0.65; increment over c1 0.34 (free move and gate 0.77); composed with c1 8.53 -> 8.87 (free move and gate 9.30); digit-free variant f 0.0006 increment -0.16
+   largest increment over c1 (free move and gate) W16 1.72; c1 + it = 10.25 against the bar 10.58
+ dev W4   f 0.6075 t 0.1279: standalone ceiling 0.65, realistic -5.14; increment over c1 -2.66 (free move and gate 0.96); digit-free variant f 0.2149 increment -2.14
+ dev W8   f 0.4443 t 0.0609: standalone ceiling 2.13, realistic -0.83; increment over c1 -0.29 (free move and gate 1.98); digit-free variant f 0.0696 increment -0.58
+ dev W16  f 0.2925 t 0.0213: standalone ceiling 2.27, realistic 1.05; increment over c1 0.67 (free move and gate 2.04); digit-free variant f 0.0161 increment -0.30
+ dev W32  f 0.1907 t 0.0059: standalone ceiling 1.75, realistic 1.27; increment over c1 0.71 (free move and gate 1.64); digit-free variant f 0.0027 increment -0.28
+ dev W64  f 0.1365 t 0.0019: standalone ceiling 1.31, realistic 1.06; increment over c1 0.56 (free move and gate 1.27); digit-free variant f 0.0002 increment -0.25
+ dev W128 f 0.1021 t 0.0007: standalone ceiling 0.97, realistic 0.81; increment over c1 0.41 (free move and gate 0.97); digit-free variant f 0.0000 increment -0.23
+   largest increment over c1 (free move and gate) W16 2.04

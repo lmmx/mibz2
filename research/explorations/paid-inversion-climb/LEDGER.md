@@ -49,3 +49,7 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb-w | R01 | w7 | feed-w-format | pruned | ceiling 1.25 est 0.9 p 0.00 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-format.md |
 | climb-w | R01 | w8 | feed-w-composition | pruned | ceiling 45.2 est 5.67 p 0.01 | research/explorations/paid-inversion-climb/synth/C/w-feed-w-composition.md |
 | 2026-12-24T19:00Z | principal | route STOP (10 GB/s unreachable on 10t_direct, fresh, ten workers) verified by three lenses: **stands**; corrections (#3940 realisation 1.16-1.29x on the call, c robust ~0.88, held-out call x1.65 a byte, output-page first touch ~55.0) broadcast to vocab/prices.md; owner levers (reuse lane; page size; SMT first-touch helpers) recorded as pending decisions | synth/C/w-route-stop--verify-{accounting,mechanisms,factor-heldout}.md |
+| climb | R01 | c16 | cell-algebra | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/algebra.md |
+| climb | R01 | c17 | cell-wiring | pruned | ceiling 6.34 est 2.15 p 0.02 | research/explorations/paid-inversion-climb/synth/INV1/wiring.md |
+| climb | R01 | c18 | cell-format | pruned | ceiling 9.4 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/format.md |
+| climb | R01 | c19 | seed-words-chainfold-nodebuild | pruned | ceiling 0 est 0 p 0.00 | research/explorations/paid-inversion-climb/synth/C/seed-words-chainfold-nodebuild.md |

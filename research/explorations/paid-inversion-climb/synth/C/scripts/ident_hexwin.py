@@ -80,6 +80,7 @@ def block_stats(b):
         pad[:len(s)] = s
         win = pad.reshape(nw, W)
         cert = (win < 17).all(axis=1)
+        pure = ((win >= 2) & (win < 17)).all(axis=1)   # also digit-free: every symbol a rank<=15 literal (run 1)
         litw = np.zeros(nw * W, bool)
         litw[:len(s)] = islit
         idw = np.zeros(nw * W, bool)
@@ -87,8 +88,10 @@ def block_stats(b):
         lit_per = litw.reshape(nw, W).sum(axis=1)
         id_per = idw.reshape(nw, W).sum(axis=1)
         trans = int((cert[1:] != cert[:-1]).sum())
+        ptrans = int((pure[1:] != pure[:-1]).sum())
         out[f"W{W}"] = dict(windows=int(nw), cert_windows=int(cert.sum()), cert_lits=int(lit_per[cert].sum()),
-                            cert_ident_lits=int(id_per[cert].sum()), transitions=trans)
+                            cert_ident_lits=int(id_per[cert].sum()), transitions=trans,
+                            pure_lits=int(lit_per[pure].sum()), pure_transitions=ptrans)
     return out
 
 
@@ -115,6 +118,9 @@ def main():
             print(f"  W{W:<3d} certified windows {cw/nw:.4f}; literals in certified windows f = {cl/lits:.4f}; "
                   f"of identifier literals {ci/max(1,idl):.4f}; transitions per literal {tr/lits:.4f} "
                   f"(per certified literal {tr/max(1,cl):.4f})")
+            pl = sum(r[f"W{W}"]["pure_lits"] for r in R)
+            pt = sum(r[f"W{W}"]["pure_transitions"] for r in R)
+            print(f"        digit-free certified (all symbols 2..16): literals {pl/lits:.4f}; transitions per literal {pt/lits:.4f}")
     if "--json" in sys.argv:
         Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps(rows) + "\n")
 

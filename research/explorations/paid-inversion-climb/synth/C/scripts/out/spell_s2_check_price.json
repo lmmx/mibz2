@@ -1,0 +1,596 @@
+{
+ "pmu_default": {
+  "x1": {
+   "short_cyc": 2.976610177264011,
+   "short_uops": 9.621109079697002,
+   "short_instr": 11.549032085481906,
+   "short_stall_l1d": 0.27921578565644645,
+   "short_l1_miss": 0.05246943928545713,
+   "short_fe_slots": 0.05116552082843079,
+   "floor_cyc": 19.440642814529543,
+   "floor_uops": 49.72212972563466,
+   "order_cyc": 20.493911423019572,
+   "order_misp": 0.8247580429389989,
+   "order_recovery": 4.935048777817524,
+   "order_stall_mem": 3.434256237079572,
+   "len_misp": 0.20566107218109997,
+   "bytes_cyc": 6.877381003260441,
+   "visit_cyc": 46.811935240809554,
+   "visit_misp": 1.096635873284814,
+   "long_bytes": 99.79532929637347
+  },
+  "c00": {
+   "short_cyc": 3.020809217214184,
+   "short_uops": 9.620460322221309,
+   "short_instr": 11.548222617630033,
+   "short_stall_l1d": 0.271237148277356,
+   "short_l1_miss": 0.053064826696032116,
+   "short_fe_slots": 0.049655531188810394,
+   "floor_cyc": 20.5912922795442,
+   "floor_uops": 49.73477175196997,
+   "order_cyc": 22.1591005601704,
+   "order_misp": 0.9088168728055688,
+   "order_recovery": 5.390471801856542,
+   "order_stall_mem": 3.472533027761126,
+   "len_misp": 0.1270109247501254,
+   "bytes_cyc": 2.9363497034671844,
+   "visit_cyc": 45.686742543181786,
+   "visit_misp": 1.11799654464168,
+   "long_bytes": 54.566476907413524
+  },
+  "c07": {
+   "short_cyc": 3.009740680527022,
+   "short_uops": 9.620493554450572,
+   "short_instr": 11.548286539212528,
+   "short_stall_l1d": 0.46976115499780013,
+   "short_l1_miss": 0.050691065044059944,
+   "short_fe_slots": 0.049103489090856066,
+   "floor_cyc": 20.664350890205398,
+   "floor_uops": 49.72972930788302,
+   "order_cyc": 22.667186861034057,
+   "order_misp": 0.9303904766721046,
+   "order_recovery": 5.5320108708885325,
+   "order_stall_mem": 3.522952671178098,
+   "len_misp": 0.12933210714305782,
+   "bytes_cyc": 2.930975851418703,
+   "visit_cyc": 46.26251360265816,
+   "visit_misp": 1.1405346414361162,
+   "long_bytes": 51.96645520503412
+  }
+ },
+ "pmu_jcc32": {
+  "x1": {
+   "short_cyc": 2.953958481918202,
+   "short_uops": 9.633330099161167,
+   "short_instr": 11.560843604042393,
+   "short_stall_l1d": 0.35297820192095347,
+   "short_l1_miss": 0.027129660134362958,
+   "short_fe_slots": 0.06601823123767826,
+   "floor_cyc": 19.976949224584043,
+   "floor_uops": 50.721468387068064,
+   "order_cyc": 21.36439725745894,
+   "order_misp": 0.8504393604172241,
+   "order_recovery": 5.1169280074189825,
+   "order_stall_mem": 3.419309962056168,
+   "len_misp": 0.2244736252020578,
+   "bytes_cyc": 6.939057498868594,
+   "visit_cyc": 48.28040398091158,
+   "visit_misp": 1.1410596053630717,
+   "long_bytes": 99.79532929637347
+  },
+  "c00": {
+   "short_cyc": 3.027538755542373,
+   "short_uops": 9.632297896618482,
+   "short_instr": 11.559990121207287,
+   "short_stall_l1d": 0.26988933804439463,
+   "short_l1_miss": 0.05306637004678341,
+   "short_fe_slots": 0.0661104268810455,
+   "floor_cyc": 20.742758563973744,
+   "floor_uops": 50.7456999003628,
+   "order_cyc": 22.76094615921019,
+   "order_misp": 0.9261585033486527,
+   "order_recovery": 5.60228730583999,
+   "order_stall_mem": 3.403120153221082,
+   "len_misp": 0.13829358040096837,
+   "bytes_cyc": 2.9311616365512205,
+   "visit_cyc": 46.43486635973515,
+   "visit_misp": 1.1466849901246348,
+   "long_bytes": 54.566476907413524
+  },
+  "c07": {
+   "short_cyc": 3.016724400365699,
+   "short_uops": 9.632192191349962,
+   "short_instr": 11.560062662462297,
+   "short_stall_l1d": 0.2663630350681286,
+   "short_l1_miss": 0.0758847987029877,
+   "short_fe_slots": 0.06574405881808792,
+   "floor_cyc": 20.78690879554276,
+   "floor_uops": 50.742182756043704,
+   "order_cyc": 23.066526503878045,
+   "order_misp": 0.9463393163177581,
+   "order_recovery": 5.674815337867241,
+   "order_stall_mem": 3.472630296764269,
+   "len_misp": 0.14554129370566063,
+   "bytes_cyc": 3.133460947025958,
+   "visit_cyc": 46.98689624644676,
+   "visit_misp": 1.1726731884505863,
+   "long_bytes": 51.96645520503412
+  }
+ },
+ "regimes": {
+  "x1": {
+   "m": 26567581,
+   "long": 1707792,
+   "short": 24859789,
+   "codes": 428515,
+   "long_codes": 106866,
+   "n": 209697662
+  },
+  "heldout_map": {
+   "m": 47119065,
+   "long": 2420718,
+   "short": 44698347,
+   "n": 209697662,
+   "codes": 759995,
+   "long_codes": 189543
+  },
+  "heldout_dev_captures": {
+   "m": 48882335,
+   "long": 2165275,
+   "short": 46717060,
+   "n": 209697662,
+   "codes": 788435,
+   "long_codes": 196636
+  }
+ },
+ "prices": {
+  "x1": {
+   "ceiling": {
+    "case": "ceiling",
+    "saving_ms": 4.528,
+    "shl_cyc": 0.3093832688733796,
+    "long_uops_cyc": 3.5188715024119497,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -1.576,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -1.443,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -1.231,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.432,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      0.0,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.154,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "realistic": {
+    "case": "realistic",
+    "saving_ms": 2.58,
+    "shl_cyc": 0.25,
+    "long_uops_cyc": 2.25,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -1.273,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -1.154,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -0.787,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.288,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      0.567,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.301,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.054,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "pessimistic": {
+    "case": "pessimistic",
+    "saving_ms": -0.791,
+    "shl_cyc": 0.15,
+    "long_uops_cyc": 1.5,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -0.764,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -0.577,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -0.525,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.072,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      1.89,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.567,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.272,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   }
+  },
+  "heldout_map": {
+   "ceiling": {
+    "case": "ceiling",
+    "saving_ms": 7.111,
+    "shl_cyc": 0.31342260557324897,
+    "long_uops_cyc": 3.7329980502723807,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -2.87,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -2.28,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -1.851,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.381,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      0.0,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.272,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "realistic": {
+    "case": "realistic",
+    "saving_ms": 3.848,
+    "shl_cyc": 0.25,
+    "long_uops_cyc": 2.25,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -2.289,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -1.824,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -1.116,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.254,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      1.006,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.534,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.097,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "pessimistic": {
+    "case": "pessimistic",
+    "saving_ms": -1.746,
+    "shl_cyc": 0.15,
+    "long_uops_cyc": 1.5,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -1.374,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -0.912,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -0.744,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.064,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      3.352,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      1.005,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.483,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   }
+  },
+  "heldout_dev_captures": {
+   "ceiling": {
+    "case": "ceiling",
+    "saving_ms": 6.754,
+    "shl_cyc": 0.31342260557324897,
+    "long_uops_cyc": 3.7329980502723807,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -3.0,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -2.04,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -1.656,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.341,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      0.0,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.283,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.0,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "realistic": {
+    "case": "realistic",
+    "saving_ms": 3.553,
+    "shl_cyc": 0.25,
+    "long_uops_cyc": 2.25,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -2.393,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -1.632,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -0.998,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.227,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      1.043,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      0.554,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.1,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   },
+   "pessimistic": {
+    "case": "pessimistic",
+    "saving_ms": -2.047,
+    "shl_cyc": 0.15,
+    "long_uops_cyc": 1.5,
+    "items": [
+     [
+      "shl removed: 1 fused uop a short code (24.86 M x1)",
+      -1.436,
+      "PRICED"
+     ],
+     [
+      "entry branch resolves one indexed L1 load earlier: mispredicts x cycles",
+      -0.816,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "LONG path: long_word decode (9 fused uops) removed by pre-validated src/adv",
+      -0.665,
+      "PRICED"
+     ],
+     [
+      "length-class branches resolve on adv (already loaded): length mispredicts x cycles",
+      -0.057,
+      "UNKNOWN (bound PRICED)"
+     ],
+     [
+      "chase: pi load on every lane-step (idle lanes included, 1.39 a hop)",
+      3.477,
+      "UNKNOWN slack"
+     ],
+     [
+      "capture: pi (and the stop entry), adv u16, LONG descriptors at negative i, slot' copy",
+      1.043,
+      "PRICED"
+     ],
+     [
+      "L1 pressure: adv u16 (+1.8 KB a block on a ~31 KB dictionary set)",
+      0.501,
+      "UNKNOWN"
+     ],
+     [
+      "fallback (i16 tape, u16 LONG advance): no x1 block",
+      0.0,
+      "PROVED (chase_side check)"
+     ]
+    ]
+   }
+  }
+ },
+ "bounds": {
+  "mechanism_ms": 4.681548315139892,
+  "all_spelling_mispredicts_free_ms": 8.958563350369852,
+  "bar": 10.58,
+  "inventor": {
+   "ceiling": 3.0,
+   "realistic": 1.2,
+   "pessimistic": -1.1
+  }
+ }
+}

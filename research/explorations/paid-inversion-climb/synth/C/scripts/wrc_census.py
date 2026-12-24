@@ -19,6 +19,7 @@ compared byte for byte with the block text (exactness on the captures).
     python3 wrc_census.py                 # 16 blocks, K = 1, 2, 3; one line a block and K, then totals
     python3 wrc_census.py --noexcl        # the same without the RLE1 band exclusions (loss measurement)
     python3 wrc_census.py --refined       # the body's rule: only quartet-ending suffix bands excluded
+    python3 wrc_census.py --refined --litsrc   # literal sources only (literal pairs; the L249-shaped variant)
 Writes out/wrc_census.json and prints the totals.
 """
 import json
@@ -83,8 +84,9 @@ def decoder_rows(B):
                 text=text.tobytes())
 
 
-def contract(R, bands, rk, K, excl=True, inline_cap=16):
-    """One descending-rank sweep. Returns per-d current word/next, dead mask and counters."""
+def contract(R, bands, rk, K, excl=True, inline_cap=16, src="all"):
+    """One descending-rank sweep. Returns per-d current word/next, dead mask and counters.
+    src="lit" restricts sources to literal bands (literal pairs "ac" only; the L249-shaped variant)."""
     m, F, tgt, word, mark = R["m"], R["F"], R["tgt"], R["word"], R["mark"]
     lit = np.fromiter((len(w) == 1 for w in word), dtype=bool, count=m)
     lo1 = np.searchsorted(F, np.arange(256), "left")
@@ -102,7 +104,7 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
     c = dict(bands=len(bands), excl_suffix=0, excl_aa=0, excl_len=0, rows_excl=0, seg_total=0, seg_elig=0,
              rows_elig=0, rows_elig_bands=0, pulled=0, runs=0, mint_pairs=0, lines_pulled=0, bands_with_pull=0,
              pulled_by_depth=[0, 0, 0, 0], lost_len=0, rows_band_multi_seg=0, bands_multi_seg=0,
-             bands_elig=0, lit_bands=0, g_l1=0, g_l2=0, g_miss=0)
+             bands_elig=0, lit_bands=0, g_l1=0, g_l2=0, g_miss=0, elig_lit_blocked=0)
     # LRU screen of the links lines wiring touches (band writes, then the pull gathers), UNKNOWN class:
     # capacities 512 lines (L1d) and 3,000 lines (about 3/4 of a 256 KiB L2; the queue and P compete)
     l1 = OrderedDict(); l2 = OrderedDict()
@@ -159,6 +161,8 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
                 c["excl_len"] += 1
                 c["rows_excl"] += span
                 continue
+            if src == "lit" and len(wd) != 1:
+                continue
             elig = rk[fs] > ra
             ne = int(elig.sum())
             if ne == 0:
@@ -179,6 +183,10 @@ def contract(R, bands, rk, K, excl=True, inline_cap=16):
                         pull = True
                     else:
                         c["lost_len"] += 1
+                elif elig[i] and lit[t]:
+                    # the P bit is set (literal at seal) but t is merged (depth >= K) or the mark: the kernel
+                    # gathers edges[t] for this lane and keeps the plain entry
+                    c["elig_lit_blocked"] += 1
                 if pull:
                     c["pulled"] += 1
                     c["pulled_by_depth"][int(depth[t])] += 1
@@ -309,6 +317,7 @@ def main():
         excl = None
     if "--refined" in sys.argv:
         excl = "refined"
+    src = "lit" if "--litsrc" in sys.argv else "all"
     rk = rank_table()
     res = []
     for b in blocks():
@@ -324,7 +333,7 @@ def main():
             k0 = kend
         lit_frac = float(np.mean([len(w) == 1 for w in R["word"]]))
         for K in (1, 2, 3):
-            cur_w, cur_n, dead, c, mw = contract(R, bands, rk, K, excl=excl)
+            cur_w, cur_n, dead, c, mw = contract(R, bands, rk, K, excl=excl, src=src)
             ok, hops, retained = chase_check(R, cur_w, cur_n, dead)
             lim = codes_and_limits(R, bands, c["mint_words"])
             lim_nd = codes_and_limits(R, bands, c["mint_pairs"])
@@ -336,7 +345,7 @@ def main():
                 row["spell"] = spell_l1(R, cur_w, cur_n, dead, bands, sorted(mw))
             res.append(row)
             print(json.dumps(row), flush=True)
-    tag = {"full": "", None: "_noexcl", "refined": "_refined"}[excl]
+    tag = {"full": "", None: "_noexcl", "refined": "_refined"}[excl] + ("_litsrc" if src == "lit" else "")
     (HERE / "out").mkdir(exist_ok=True)
     (HERE / "out" / f"wrc_census{tag}.json").write_text(json.dumps(res, indent=0) + "\n")
     # totals

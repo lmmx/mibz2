@@ -1,0 +1,87 @@
+{
+ "B": {
+  "schedule_identical_to_inventor": true,
+  "makespan_ms": 139.241,
+  "own_finish_open": 548,
+  "buffers": {
+   "shipped": 28,
+   "late": 25
+  },
+  "buffers_waiters_first": {
+   "shipped": 28,
+   "late": 25
+  },
+  "buffers_corrected_chase": {
+   "shipped": 28,
+   "late": 24
+  },
+  "chase_start_frac": {
+   "mean": 0.8092,
+   "p10": 0.7524,
+   "p90": 0.8413,
+   "corrected_mean": 0.8607
+  },
+  "ownership_violations": {
+   "shipped": 0,
+   "late": 0
+  },
+  "dead_interval_us": {
+   "shipped_mean": 1760.9,
+   "shipped_p50": 1007.0,
+   "late_mean": 1285.1,
+   "late_p50": 230.4,
+   "shrink_over_P": 0.509
+  }
+ },
+ "F": {
+  "shipped": {
+   "finishes_checked": 18056,
+   "wrong_dispatch": 0,
+   "shortest_counterexample": null
+  },
+  "late_full": {
+   "finishes_checked": 18056,
+   "wrong_dispatch": 0,
+   "shortest_counterexample": null
+  },
+  "late_prog_at_capture_only": {
+   "finishes_checked": 18056,
+   "wrong_dispatch": 957,
+   "shortest_counterexample": {
+    "sequence": [
+     "PROG_OK",
+     "PROG_REF_INV_pre"
+    ],
+    "at": "PROG_REF_INV_pre",
+    "intended": "runs",
+    "dispatched": "program"
+   }
+  },
+  "late_no_settled": {
+   "finishes_checked": 18056,
+   "wrong_dispatch": 4785,
+   "shortest_counterexample": {
+    "sequence": [
+     "PROG_REF_FIN_pre",
+     "PROG_OK"
+    ],
+    "at": "PROG_OK",
+    "intended": "program",
+    "dispatched": "settled"
+   }
+  },
+  "late_literal": {
+   "finishes_checked": 18056,
+   "wrong_dispatch": 5367,
+   "shortest_counterexample": {
+    "sequence": [
+     "PROG_OK",
+     "PROG_REF_INV_pre"
+    ],
+    "at": "PROG_REF_INV_pre",
+    "intended": "runs",
+    "dispatched": "program"
+   }
+  }
+ }
+}

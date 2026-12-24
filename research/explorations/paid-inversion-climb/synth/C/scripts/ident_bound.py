@@ -14,6 +14,9 @@
    edges can add): UB_exact = max_top + residual.
 2. Repeats. Identifier streak strings that occur more than once in a block: visits removable if every copy after
    the first were free (sum (count - 1) * length), the upper limit of any copy/twin mechanism for identifiers.
+4. A 2-gram De Bruijn rule (debruijn2Elim, research/lean-bwt/LeanBwt/TwoStepSelection.lean:689, exact for disjoint
+   A2, B2 by :696): x deleted iff L x < F x > F2 x in byte order (A2 = {(a,b): a < b}, B2 = {(a,b): a > b}), plus
+   the same side conditions; F2 of visit i is text[off[i] + 2]. A concrete lower bound for 2-gram rules.
 3. Classes of the streak strings: GUID (holds an uppercase hex 4-4-4 fragment), SHA-1 (30+ lowercase hex once quotes are\n   stripped), other.
 
 Usage: python3 ident_bound.py [--json out.json]
@@ -118,6 +121,9 @@ def main():
             Wp_id += Wi
             t, r = exact_cut_ub(Wi)
             ex_top_id += t; ex_res_id += r
+            nid = int(P["ident"].sum())
+            print(f"    {P['b'][0]}-b{P['b'][1]}: identifier share of m {nid/P['m']:.4f}; identifier local-rule exact UB "
+                  f"{(t+r)/nid:.4f} of its identifier visits")
         pt, pr = exact_cut_ub(Wp_id)
         elig = int(sum(int((P["prev_lit"] & P["self_lit"]).sum()) for P in R))
         print(f"{tag}: m {m}; eligible visits (u literal and v literal) {elig} ({elig/m:.4f} m)")
@@ -129,6 +135,14 @@ def main():
               f"{ex_top_id+ex_res_id} ({(ex_top_id+ex_res_id)/idv:.4f} of identifier visits; top part alone {ex_top_id/idv:.4f})")
         print(f"  exact top-22 enumeration, one rule for all blocks, identifier visits: {pt} + {pr} = {pt+pr} "
               f"({(pt+pr)/idv:.4f} of identifier visits)")
+        d2 = d2i = 0
+        for P in R:
+            n = len(P["text"])
+            F2 = P["text"][(P["off"] + 2) % n]
+            Lb, Fb = P["Lb"].astype(np.int16), P["Fb"].astype(np.int16)
+            ok = P["prev_lit"] & P["self_lit"] & (Lb < Fb) & (Fb > F2.astype(np.int16))
+            d2 += int(ok.sum()); d2i += int((ok & P["ident"]).sum())
+        print(f"  2-gram rule L < F > F2: valid deletions {d2} ({d2/m:.4f} m), identifier {d2i} ({d2i/idv:.4f} of identifier visits)")
         # repeats and classes
         rem = 0
         rep_streaks = 0
@@ -153,7 +167,7 @@ def main():
               ", ".join(f"{k} {cls_vis[k]/idv:.4f} ({cls[k]} streaks)" for k in ("guid", "sha1", "other")))
         out[tag] = dict(m=m, ident=idv, eligible=elig, greedy_blk=greedy_blk, ub_blk=ub_blk, ub_blk_id=ub_blk_id,
                         exact_top=ex_top, exact_res=ex_res, exact_top_id=ex_top_id, exact_res_id=ex_res_id,
-                        pool_id_top=pt, pool_id_res=pr,
+                        pool_id_top=pt, pool_id_res=pr, d2=d2, d2_ident=d2i,
                         ub_pool=ub_pool, repeat_removable=rem, repeat_streaks=rep_streaks, streaks=nstreak,
                         classes={k: [cls[k], cls_vis[k]] for k in cls})
     if "--json" in sys.argv:

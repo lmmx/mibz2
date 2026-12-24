@@ -97,7 +97,7 @@ def main():
               f"{ms(loc_gr*idv, net_r) - cls_real - bitmap:.2f}; L249's whole wiring classification for comparison "
               f"{ms(m, L249_CLS):.2f}")
 
-    print("\nC. RankCert16 window-certified 16-entry head (vs shipped 14-slot move; composed with c1's 8.53 floor body)")
+    print("\nC. RankCert16 window-certified 16-entry head (standalone vs the shipped 14-slot move; increment over c1's floor body)")
     for tag in ("x1", "dev"):
         idv, m, lit = reg[tag]
         slot = SLOT * lit / LIT
@@ -107,18 +107,24 @@ def main():
         for W in (4, 8, 16, 32, 64, 128):
             f = sum(r[f"W{W}"]["cert_lits"] for r in R) / lits
             t = sum(r[f"W{W}"]["transitions"] for r in R) / lits
+            fp = sum(r[f"W{W}"]["pure_lits"] for r in R) / lits
+            tp = sum(r[f"W{W}"]["pure_transitions"] for r in R) / lits
             gate = (4 + 2 * max(0, W // 16 - 1)) * 1.497 / W   # uops a literal: load, compare, mask, branch per 16
             tr_floor = ms(0.5 * t * lit, MISS)
             tr_real = ms(t * lit, MISS)
             ceil_sa = (14 - 3) * f * slot - gate * slot - tr_floor
             real_sa = (14 - 4) * f * slot - gate * slot - tr_real - 0.2 * slot * f
-            comp = 8.53 * lit / LIT + (9 - 3) * f * slot - gate * slot - tr_floor
-            comp_free = 8.53 * lit / LIT + 9 * f * slot - tr_floor
+            inc = (9 - 3) * f * slot - gate * slot - tr_floor
+            inc_free = 9 * f * slot - tr_floor
+            inc_pure = (9 - 3 + 4) * fp * slot - gate * slot - ms(0.5 * tp * lit, MISS)
+            comp = f"; composed with c1 8.53 -> {8.53 + inc:.2f} (free move and gate {8.53 + inc_free:.2f})" if tag == "x1" else ""
             print(f" {tag} W{W:<3d} f {f:.4f} t {t:.4f}: standalone ceiling {ceil_sa:.2f}, realistic {real_sa:.2f}; "
-                  f"composed with c1 {comp:.2f} (free move and gate {comp_free:.2f})")
-            if best is None or comp_free > best[1]:
-                best = (W, comp_free)
-        print(f"   best composed (free move and gate) W{best[0]} {best[1]:.2f} against the bar {BAR}")
+                  f"increment over c1 {inc:.2f} (free move and gate {inc_free:.2f}){comp}; digit-free variant f {fp:.4f} "
+                  f"increment {inc_pure:.2f}")
+            if best is None or inc_free > best[1]:
+                best = (W, inc_free)
+        print(f"   largest increment over c1 (free move and gate) W{best[0]} {best[1]:.2f}"
+              + (f"; c1 + it = {8.53 + best[1]:.2f} against the bar {BAR}" if tag == "x1" else ""))
 
 
 if __name__ == "__main__":

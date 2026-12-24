@@ -1,0 +1,9 @@
+[B] own replay identical to the inventor's schedule: True; makespan 139.241 ms; own finishes 548/932
+[B] Buffers shipped 28 -> late 25 (waiters-first ties 28 -> 25; corrected chase 28 -> 24); chase start at {'mean': 0.8092, 'p10': 0.7524, 'p90': 0.8413, 'corrected_mean': 0.8607}
+[B] ownership violations {'shipped': 0, 'late': 0}; dead interval of a recycled Buffer {'shipped_mean': 1760.9, 'shipped_p50': 1007.0, 'late_mean': 1285.1, 'late_p50': 230.4, 'shrink_over_P': 0.509}
+[F] shipped: {'finishes_checked': 18056, 'wrong_dispatch': 0, 'shortest_counterexample': None}
+[F] late_full: {'finishes_checked': 18056, 'wrong_dispatch': 0, 'shortest_counterexample': None}
+[F] late_prog_at_capture_only: {'finishes_checked': 18056, 'wrong_dispatch': 957, 'shortest_counterexample': {'sequence': ['PROG_OK', 'PROG_REF_INV_pre'], 'at': 'PROG_REF_INV_pre', 'intended': 'runs', 'dispatched': 'program'}}
+[F] late_no_settled: {'finishes_checked': 18056, 'wrong_dispatch': 4785, 'shortest_counterexample': {'sequence': ['PROG_REF_FIN_pre', 'PROG_OK'], 'at': 'PROG_OK', 'intended': 'program', 'dispatched': 'settled'}}
+[F] late_literal: {'finishes_checked': 18056, 'wrong_dispatch': 5367, 'shortest_counterexample': {'sequence': ['PROG_OK', 'PROG_REF_INV_pre'], 'at': 'PROG_REF_INV_pre', 'intended': 'runs', 'dispatched': 'program'}}
+total 0 s

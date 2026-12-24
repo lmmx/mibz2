@@ -30,6 +30,7 @@
 "g_l1": 1813,
 "g_l2": 9231,
 "g_miss": 1019,
+"elig_lit_blocked": 9157,
 "mint_words": 841,
 "pulled_by_depth": [
 27791,
@@ -94,6 +95,7 @@
 "g_l1": 2032,
 "g_l2": 10994,
 "g_miss": 1923,
+"elig_lit_blocked": 2198,
 "mint_words": 2305,
 "pulled_by_depth": [
 25999,
@@ -150,6 +152,7 @@
 "g_l1": 2090,
 "g_l2": 11474,
 "g_miss": 2015,
+"elig_lit_blocked": 434,
 "mint_words": 3234,
 "pulled_by_depth": [
 25596,
@@ -214,6 +217,7 @@
 "g_l1": 1990,
 "g_l2": 15262,
 "g_miss": 8948,
+"elig_lit_blocked": 20764,
 "mint_words": 1380,
 "pulled_by_depth": [
 57846,
@@ -278,6 +282,7 @@
 "g_l1": 1916,
 "g_l2": 13689,
 "g_miss": 17198,
+"elig_lit_blocked": 5212,
 "mint_words": 3995,
 "pulled_by_depth": [
 53411,
@@ -334,6 +339,7 @@
 "g_l1": 2019,
 "g_l2": 14008,
 "g_miss": 18375,
+"elig_lit_blocked": 942,
 "mint_words": 6139,
 "pulled_by_depth": [
 52651,
@@ -398,6 +404,7 @@
 "g_l1": 1738,
 "g_l2": 9505,
 "g_miss": 1601,
+"elig_lit_blocked": 10717,
 "mint_words": 963,
 "pulled_by_depth": [
 31257,
@@ -462,6 +469,7 @@
 "g_l1": 1993,
 "g_l2": 11216,
 "g_miss": 2761,
+"elig_lit_blocked": 2347,
 "mint_words": 2567,
 "pulled_by_depth": [
 29278,
@@ -518,6 +526,7 @@
 "g_l1": 2061,
 "g_l2": 11201,
 "g_miss": 3383,
+"elig_lit_blocked": 442,
 "mint_words": 3530,
 "pulled_by_depth": [
 28916,
@@ -582,6 +591,7 @@
 "g_l1": 1840,
 "g_l2": 11462,
 "g_miss": 4635,
+"elig_lit_blocked": 16684,
 "mint_words": 1147,
 "pulled_by_depth": [
 46377,
@@ -646,6 +656,7 @@
 "g_l1": 2000,
 "g_l2": 13559,
 "g_miss": 6908,
+"elig_lit_blocked": 4068,
 "mint_words": 3137,
 "pulled_by_depth": [
 43092,
@@ -702,6 +713,7 @@
 "g_l1": 2074,
 "g_l2": 14192,
 "g_miss": 7262,
+"elig_lit_blocked": 897,
 "mint_words": 4645,
 "pulled_by_depth": [
 42332,
@@ -766,6 +778,7 @@
 "g_l1": 1723,
 "g_l2": 10159,
 "g_miss": 1121,
+"elig_lit_blocked": 9498,
 "mint_words": 732,
 "pulled_by_depth": [
 27951,
@@ -830,6 +843,7 @@
 "g_l1": 1850,
 "g_l2": 12108,
 "g_miss": 2212,
+"elig_lit_blocked": 2364,
 "mint_words": 2143,
 "pulled_by_depth": [
 26026,
@@ -886,6 +900,7 @@
 "g_l1": 1902,
 "g_l2": 12105,
 "g_miss": 2921,
+"elig_lit_blocked": 522,
 "mint_words": 3286,
 "pulled_by_depth": [
 25600,
@@ -950,6 +965,7 @@
 "g_l1": 1301,
 "g_l2": 8633,
 "g_miss": 32328,
+"elig_lit_blocked": 22225,
 "mint_words": 809,
 "pulled_by_depth": [
 67195,
@@ -1014,6 +1030,7 @@
 "g_l1": 1702,
 "g_l2": 9403,
 "g_miss": 41693,
+"elig_lit_blocked": 5166,
 "mint_words": 2781,
 "pulled_by_depth": [
 62851,
@@ -1070,6 +1087,7 @@
 "g_l1": 1764,
 "g_l2": 9431,
 "g_miss": 44102,
+"elig_lit_blocked": 946,
 "mint_words": 5571,
 "pulled_by_depth": [
 62040,
@@ -1134,6 +1152,7 @@
 "g_l1": 1739,
 "g_l2": 9691,
 "g_miss": 1964,
+"elig_lit_blocked": 11689,
 "mint_words": 1026,
 "pulled_by_depth": [
 34555,
@@ -1198,6 +1217,7 @@
 "g_l1": 2006,
 "g_l2": 11088,
 "g_miss": 3532,
+"elig_lit_blocked": 2866,
 "mint_words": 2701,
 "pulled_by_depth": [
 32186,
@@ -1254,6 +1274,7 @@
 "g_l1": 2088,
 "g_l2": 11410,
 "g_miss": 3891,
+"elig_lit_blocked": 553,
 "mint_words": 3805,
 "pulled_by_depth": [
 31696,
@@ -1318,6 +1339,7 @@
 "g_l1": 1866,
 "g_l2": 15280,
 "g_miss": 7634,
+"elig_lit_blocked": 20300,
 "mint_words": 1566,
 "pulled_by_depth": [
 57563,
@@ -1382,6 +1404,7 @@
 "g_l1": 2126,
 "g_l2": 15749,
 "g_miss": 13079,
+"elig_lit_blocked": 4977,
 "mint_words": 4274,
 "pulled_by_depth": [
 53446,
@@ -1438,6 +1461,7 @@
 "g_l1": 2189,
 "g_l2": 14959,
 "g_miss": 15247,
+"elig_lit_blocked": 974,
 "mint_words": 6341,
 "pulled_by_depth": [
 52589,
@@ -1502,6 +1526,7 @@
 "g_l1": 1959,
 "g_l2": 11215,
 "g_miss": 15523,
+"elig_lit_blocked": 22167,
 "mint_words": 1354,
 "pulled_by_depth": [
 63345,
@@ -1566,6 +1591,7 @@
 "g_l1": 2047,
 "g_l2": 12422,
 "g_miss": 21136,
+"elig_lit_blocked": 5688,
 "mint_words": 3671,
 "pulled_by_depth": [
 58569,
@@ -1622,6 +1648,7 @@
 "g_l1": 2054,
 "g_l2": 12185,
 "g_miss": 22961,
+"elig_lit_blocked": 1051,
 "mint_words": 5851,
 "pulled_by_depth": [
 57665,
@@ -1686,6 +1713,7 @@
 "g_l1": 1940,
 "g_l2": 11002,
 "g_miss": 17304,
+"elig_lit_blocked": 23008,
 "mint_words": 1650,
 "pulled_by_depth": [
 68835,
@@ -1750,6 +1778,7 @@
 "g_l1": 2080,
 "g_l2": 12883,
 "g_miss": 22510,
+"elig_lit_blocked": 5532,
 "mint_words": 4278,
 "pulled_by_depth": [
 64169,
@@ -1806,6 +1835,7 @@
 "g_l1": 2136,
 "g_l2": 12899,
 "g_miss": 24106,
+"elig_lit_blocked": 968,
 "mint_words": 6539,
 "pulled_by_depth": [
 63314,
@@ -1870,6 +1900,7 @@
 "g_l1": 1787,
 "g_l2": 12315,
 "g_miss": 13091,
+"elig_lit_blocked": 21074,
 "mint_words": 1374,
 "pulled_by_depth": [
 60637,
@@ -1934,6 +1965,7 @@
 "g_l1": 1992,
 "g_l2": 12172,
 "g_miss": 19754,
+"elig_lit_blocked": 5243,
 "mint_words": 3834,
 "pulled_by_depth": [
 56226,
@@ -1990,6 +2022,7 @@
 "g_l1": 2060,
 "g_l2": 12582,
 "g_miss": 20819,
+"elig_lit_blocked": 925,
 "mint_words": 5965,
 "pulled_by_depth": [
 55403,
@@ -2054,6 +2087,7 @@
 "g_l1": 2031,
 "g_l2": 11064,
 "g_miss": 15960,
+"elig_lit_blocked": 21717,
 "mint_words": 1525,
 "pulled_by_depth": [
 64267,
@@ -2118,6 +2152,7 @@
 "g_l1": 2243,
 "g_l2": 12658,
 "g_miss": 21084,
+"elig_lit_blocked": 5439,
 "mint_words": 4107,
 "pulled_by_depth": [
 59638,
@@ -2174,6 +2209,7 @@
 "g_l1": 2250,
 "g_l2": 13105,
 "g_miss": 22324,
+"elig_lit_blocked": 912,
 "mint_words": 6381,
 "pulled_by_depth": [
 58839,
@@ -2238,6 +2274,7 @@
 "g_l1": 2045,
 "g_l2": 11229,
 "g_miss": 16894,
+"elig_lit_blocked": 23917,
 "mint_words": 1618,
 "pulled_by_depth": [
 69562,
@@ -2302,6 +2339,7 @@
 "g_l1": 2182,
 "g_l2": 12992,
 "g_miss": 22257,
+"elig_lit_blocked": 5972,
 "mint_words": 4460,
 "pulled_by_depth": [
 64642,
@@ -2358,6 +2396,7 @@
 "g_l1": 2227,
 "g_l2": 13497,
 "g_miss": 23422,
+"elig_lit_blocked": 1150,
 "mint_words": 6783,
 "pulled_by_depth": [
 63619,
@@ -2422,6 +2461,7 @@
 "g_l1": 2027,
 "g_l2": 12280,
 "g_miss": 16069,
+"elig_lit_blocked": 23882,
 "mint_words": 1648,
 "pulled_by_depth": [
 68959,
@@ -2486,6 +2526,7 @@
 "g_l1": 2141,
 "g_l2": 13470,
 "g_miss": 22171,
+"elig_lit_blocked": 5779,
 "mint_words": 4412,
 "pulled_by_depth": [
 64142,
@@ -2542,6 +2583,7 @@
 "g_l1": 2144,
 "g_l2": 13944,
 "g_miss": 23454,
+"elig_lit_blocked": 1082,
 "mint_words": 6757,
 "pulled_by_depth": [
 63191,
@@ -2606,6 +2648,7 @@
 "g_l1": 1897,
 "g_l2": 14563,
 "g_miss": 5608,
+"elig_lit_blocked": 16934,
 "mint_words": 1308,
 "pulled_by_depth": [
 46796,
@@ -2670,6 +2713,7 @@
 "g_l1": 2145,
 "g_l2": 16945,
 "g_miss": 8423,
+"elig_lit_blocked": 4197,
 "mint_words": 3697,
 "pulled_by_depth": [
 43210,
@@ -2726,6 +2770,7 @@
 "g_l1": 2193,
 "g_l2": 15799,
 "g_miss": 10796,
+"elig_lit_blocked": 694,
 "mint_words": 5588,
 "pulled_by_depth": [
 42617,
@@ -2790,6 +2835,7 @@
 "g_l1": 1898,
 "g_l2": 12023,
 "g_miss": 16579,
+"elig_lit_blocked": 23779,
 "mint_words": 1565,
 "pulled_by_depth": [
 69291,
@@ -2854,6 +2900,7 @@
 "g_l1": 1979,
 "g_l2": 13850,
 "g_miss": 21955,
+"elig_lit_blocked": 5742,
 "mint_words": 4259,
 "pulled_by_depth": [
 64485,
@@ -2910,6 +2957,7 @@
 "g_l1": 1988,
 "g_l2": 14286,
 "g_miss": 23248,
+"elig_lit_blocked": 1048,
 "mint_words": 6579,
 "pulled_by_depth": [
 63571,

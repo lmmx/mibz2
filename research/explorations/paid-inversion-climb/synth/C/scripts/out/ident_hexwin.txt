@@ -17,15 +17,27 @@ dev-b375 lits 93376 rank<16 0.8213 ident 0.5291 W4:0.580/t12313 W8:0.412/t5823 W
 dev-b126 lits 132672 rank<16 0.8377 ident 0.4593 W4:0.621/t16873 W8:0.459/t8083 W16:0.308/t2893 W32:0.204/t847 W64:0.146/t267 W128:0.109/t95
 x1: literals 686039, rank<16 0.8512, identifier literals 0.6228
   W4   certified windows 0.6937; literals in certified windows f = 0.6474; of identifier literals 0.6210; transitions per literal 0.1216 (per certified literal 0.1879)
+        digit-free certified (all symbols 2..16): literals 0.3464; transitions per literal 0.0868
   W8   certified windows 0.5313; literals in certified windows f = 0.4926; of identifier literals 0.4495; transitions per literal 0.0617 (per certified literal 0.1252)
+        digit-free certified (all symbols 2..16): literals 0.1726; transitions per literal 0.0271
   W16  certified windows 0.3662; literals in certified windows f = 0.3388; of identifier literals 0.2839; transitions per literal 0.0230 (per certified literal 0.0678)
+        digit-free certified (all symbols 2..16): literals 0.0640; transitions per literal 0.0061
   W32  certified windows 0.2431; literals in certified windows f = 0.2270; of identifier literals 0.1699; transitions per literal 0.0070 (per certified literal 0.0308)
+        digit-free certified (all symbols 2..16): literals 0.0153; transitions per literal 0.0008
   W64  certified windows 0.1690; literals in certified windows f = 0.1607; of identifier literals 0.1121; transitions per literal 0.0023 (per certified literal 0.0142)
+        digit-free certified (all symbols 2..16): literals 0.0024; transitions per literal 0.0001
   W128 certified windows 0.1204; literals in certified windows f = 0.1143; of identifier literals 0.0761; transitions per literal 0.0009 (per certified literal 0.0078)
+        digit-free certified (all symbols 2..16): literals 0.0006; transitions per literal 0.0000
 dev: literals 969672, rank<16 0.8315, identifier literals 0.4919
   W4   certified windows 0.6683; literals in certified windows f = 0.6075; of identifier literals 0.5277; transitions per literal 0.1279 (per certified literal 0.2106)
+        digit-free certified (all symbols 2..16): literals 0.2149; transitions per literal 0.0730
   W8   certified windows 0.5013; literals in certified windows f = 0.4443; of identifier literals 0.3346; transitions per literal 0.0609 (per certified literal 0.1372)
+        digit-free certified (all symbols 2..16): literals 0.0696; transitions per literal 0.0134
   W16  certified windows 0.3424; literals in certified windows f = 0.2925; of identifier literals 0.1676; transitions per literal 0.0213 (per certified literal 0.0729)
+        digit-free certified (all symbols 2..16): literals 0.0161; transitions per literal 0.0017
   W32  certified windows 0.2316; literals in certified windows f = 0.1907; of identifier literals 0.0730; transitions per literal 0.0059 (per certified literal 0.0311)
+        digit-free certified (all symbols 2..16): literals 0.0027; transitions per literal 0.0002
   W64  certified windows 0.1696; literals in certified windows f = 0.1365; of identifier literals 0.0422; transitions per literal 0.0019 (per certified literal 0.0138)
+        digit-free certified (all symbols 2..16): literals 0.0002; transitions per literal 0.0000
   W128 certified windows 0.1301; literals in certified windows f = 0.1021; of identifier literals 0.0269; transitions per literal 0.0007 (per certified literal 0.0067)
+        digit-free certified (all symbols 2..16): literals 0.0000; transitions per literal 0.0000
