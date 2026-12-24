@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-preflight/20261224T060611Z-db4638be15ee",
+ "bundle": "release-preflight/20261224T060616Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "59c7d4b6549b3d435b35dc4fdd3588e2ec3be7ac",
+ "head": "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b",
+ "outcome": "VALID FAIL: primary wall regression: Wikidata wall loss beyond noise (never delegated; Wikidata has precedence): wikidata 8T 1.0182 [1.0078, 1.0287]",
+ "repo": "lmmx/mibz2",
+ "run": "release-preflight/20261224T060616Z",
+ "schema": 1,
+ "sha256": "1486e3253fed090c2641cbb827e92436d69bf9519d8b827d0bf31ce7d106fe82",
+ "size": 9238456
+}
