@@ -5,11 +5,11 @@
   "custodian": "3c41ae9228bdf4a2",
   "custody_deadline": "2026-12-24T09:38:43Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2, both started, no refill. Peer 1 awaiting checks on its PR; peer 2 started 07:56Z with the identical brief; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2, both started, no refill. Both peers recorded their verdicts and opened PRs (#3976, #3983), awaiting checks with holds live; native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-24T07:38:43Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-24T08:03:37Z"
+  "updated_at": "2026-12-24T08:18:34Z"
 }
