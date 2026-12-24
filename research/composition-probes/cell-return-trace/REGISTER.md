@@ -138,3 +138,34 @@ visits against the entire method, leaving all candidate conversions
 and RLE metadata for a survivor. Include the warm pair in the raw
 observations for audit, omit it in scoring. Use alternating wall time
 within one pinned thread for this kernel.
+
+## Arm B registration after A
+
+[A](a/scores) misses on held blocks at 2.009247 and 1.928977.
+Holding its stock comparator constant, the new path must remove
+at least 53.12 and 46.46 ms, respectively, on ×1 held blocks.
+Charging the entire change to A's 864,711 correction reads would
+require over 61 and 53 ns per read. A cheap cache hit alone will
+not do it. The changed premise is to remove the data-dependent
+loop, its conditional branch and the indexed load together by
+selecting two fields on the same line. Charge the larger directory.
+
+Freeze a 16-byte pair for each 16 rows, with exactly the same action
+format in the low 49 bits of each side. Select the left or right
+record by the first end. If the cell straddles a terminal gap between
+two strips, store the gap translation and its four-bit end residue
+in the spare bits. Detect it with a single unsigned comparison on
+the selected action, sharing that test with escapes. Promote arbitrary
+more complex cells to 16 explicit slots on the first offending cut.
+Any promotion needs a whole nonterminal strip strictly inside a
+16-row cell. On the shipped threshold this requires a short fragment
+of the primary run. There are at most two such fragments. Preserve
+the exact escape even for smaller thresholds in the oracle.
+
+Keep A's freeze otherwise, including controls and the 0.762307 gate.
+Require independent row-level checks of every action, exact counts
+of middle and promoted hits at representative positions, no omitted
+construction, no extra admission check on the panel. Compare entire
+stock products before any timing. One measurement per toolchain
+layout. Reject if either misses the held threshold, with the same
+optimistic free downstream conversion.
