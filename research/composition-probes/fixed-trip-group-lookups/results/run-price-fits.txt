@@ -1,0 +1,14 @@
+## 431 blocks of more than 0 groups (ns each, then ns a block)
+symbols, runs	plain	1.41	43.12	-752.21	R2 0.9812
+symbols, runs	relative	2.47	-101.69	373.68	R2 0.9668
+lookups, runs	plain	3.19	25.01	-11.23	R2 0.9810
+lookups, runs	relative	4.60	-67.84	301.11	R2 0.9762
+lookups, runs, slow entries	plain	2.44	30.99	48.35	-705.46	R2 0.9834
+lookups, runs, slow entries	relative	4.69	-52.00	-23.38	283.73	R2 0.9751
+## 233 blocks of more than 200 groups (ns each, then ns a block)
+symbols, runs	plain	1.77	19.54	-21622.34	R2 0.8942
+symbols, runs	relative	1.68	23.58	-17107.63	R2 0.8913
+lookups, runs	plain	3.34	20.71	-4292.32	R2 0.8865
+lookups, runs	relative	3.36	16.20	-4307.82	R2 0.8841
+lookups, runs, slow entries	plain	2.82	15.55	60.25	-17691.31	R2 0.9056
+lookups, runs, slow entries	relative	3.00	12.42	41.07	-12577.79	R2 0.9016
