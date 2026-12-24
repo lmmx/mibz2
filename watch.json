@@ -1,7 +1,16 @@
 {
- "at": "2026-12-24T02:08:28+00:00",
- "blocked": [],
- "default_head": "23a0ab852a4261e532cfc3663108f765fa16d79d",
+ "at": "2026-12-24T06:03:05+00:00",
+ "blocked": [
+  {
+   "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
+   "gate": "unavailable",
+   "pin": "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b",
+   "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b -> run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b (Unable to determine if workflow can ",
+   "recipe": "bench-par-fused-lowt-i9",
+   "since": "2026-12-24T02:07:54+00:00"
+  }
+ ],
+ "default_head": "db4638be15ee5cee4122905204b29fad7bcfbc4f",
  "rows": [
   {
    "gate": "",
@@ -88,7 +97,7 @@
    "recipe": "bench-width-queue-i9"
   },
   {
-   "gate": "lease",
+   "gate": "unavailable",
    "outcome": "refused",
    "pin": "06f2cce2d3761bfaf1ba151aa2fd870a1956e42b",
    "recipe": "bench-par-fused-lowt-i9"
