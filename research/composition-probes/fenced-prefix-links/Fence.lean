@@ -131,4 +131,60 @@ theorem cost_partition {n : ℕ} {α ι : Type*} [DecidableEq ι]
   rw [visits, balance, Fintype.card_fin]
   exact ⟨rfl, mass⟩
 
+section
+variable {α β : Type*} (π : Equiv.Perm α) (layer : α → ℕ) (pins : Set α)
+
+/-- Uncontracted command stream, with arbitrary command words. -/
+def expand (L : α → List β) (x : α) : ℕ → List β
+  | 0 => []
+  | k + 1 => L x ++ expand L (π x) k
+
+/-- The local equation solved in increasing layer order, also at
+nodes that will eventually be hidden. The underlying arrow must be
+the true successor in command order. -/
+def satisfies (L W : α → List β) (J : α → α) : Prop :=
+  ∀ x, (W x, J x) = if takes π layer pins x then
+    (L x ++ W (π x), J (π x)) else (L x, π x)
+
+/-- Follow the local equations until the first visible destination.
+The induction does not assume that the *current* command is visible. -/
+theorem solve_until {L W : α → List β} {J : α → α}
+    (hw : satisfies π layer pins L W J) {k : ℕ} {x : α}
+    (pos : 0 < k) (stop : π^[k] x ∈ heads π layer pins)
+    (interior : ∀ j, 0 < j → j < k → π^[j] x ∉ heads π layer pins) :
+    (W x, J x) = (expand π L x k, π^[k] x) := by
+  induction k generalizing x with
+  | zero => omega
+  | succ k ih =>
+    rw [hw x, expand, Function.iterate_succ_apply]
+    cases k with
+    | zero =>
+      change π x ∈ heads π layer pins at stop
+      have h : ¬takes π layer pins x := mt (hidden π layer pins x).mpr (by simpa)
+      simp [h, expand]
+    | succ k =>
+      have yes : takes π layer pins x := (hidden π layer pins x).mp
+        (interior 1 (by omega) (by omega))
+      rw [ite_eq_left yes]
+      rw [Function.iterate_succ_apply] at stop
+      have t := ih (x := π x) (by omega) stop (by
+        intro j hj lt
+        have step := interior (j + 1) (by omega) (by omega)
+        rwa [Function.iterate_succ_apply] at step)
+      obtain ⟨a, b⟩ := Prod.mk.inj t
+      rw [a, b]
+
+/-- Every surviving command spells exactly its old excursion and
+lands at the first return. No connectedness or single-byte condition. -/
+theorem live_step [Fintype α] {L W : α → List β} {J : α → α}
+    (hw : satisfies π layer pins L W J) {x : α}
+    (hx : x ∈ heads π layer pins) :
+    (W x, J x) = (expand π L x (firstReturnTime π (heads π layer pins) x hx),
+      (firstReturn π (heads π layer pins) ⟨x, hx⟩).val) := by
+  apply solve_until π layer pins hw (firstReturnTime_pos π _ x hx)
+    (iterate_firstReturnTime_mem π _ x hx)
+  intro j hj lt
+  exact iterate_notMem_of_lt_firstReturnTime π _ hx hj lt
+
+end
 end Fenced
