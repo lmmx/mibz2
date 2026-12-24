@@ -106,8 +106,14 @@ both statistics, both builds and the rerun. These are translations, not i9 measu
 
 The contract would have closed run-boundary work as a whole if A:S's ceiling were under 2% and OR's
 under 1%. OR's is; A:S's straddles 2%, so that closure is **not** made. What is bounded is narrower:
-schemes that overshoot and then recover the boundary, before paying for the recovery. Two live
-investigations hold that mechanism, and this gives them a ceiling, not a verdict.
+schemes that overshoot and then recover the boundary, before paying for the recovery. The
+mechanism itself belongs to other investigations.
+
+One has since finished. [huff-run-end-rewind](../../composition-probes/huff-run-end-rewind/README.md)
+built the paid rewind and stopped at 0.996 and 1.006 of production, inside the OD ceiling here. Its
+oracle, given every run's batch count but paying for its rewind, reached 0.973–0.974, where OC,
+which is given both, reaches 0.85–0.89. The difference is consistent with the rewind's own latency
+taking back most of the gain, but the two harnesses have not been run side by side.
 
 ## Verdicts
 

@@ -1,0 +1,46 @@
+== target
+/tmp/hlc/wikidata.dump: blocks 431 (outside the representation 198), symbols 24979299, runs 189117, bits/symbol 3.749, >8 bits 0.0188, >10 bits 0.0068, symbols/lookup 2.092
+exact: A,O1,O2,D1,D2,D4,P0,P
+arm	median_ms	paired_vs_A	min	max
+A	37.209	1.0000	1.000	1.000
+O1	31.292	0.8407	0.821	0.881
+O2	19.873	0.5375	0.523	0.550
+D1	14.364	0.3858	0.374	0.409
+D2	17.833	0.4807	0.463	0.506
+D4	22.962	0.6186	0.592	0.651
+P0	57.595	1.5449	1.501	1.627
+P	71.418	1.9121	1.864	2.012
+/tmp/hlc/text.dump: blocks 52 (outside the representation 0), symbols 18443756, runs 212277, bits/symbol 3.567, >8 bits 0.0361, >10 bits 0.0102, symbols/lookup 2.166
+exact: A,O1,O2,D1,D2,D4,P0,P
+arm	median_ms	paired_vs_A	min	max
+A	26.900	1.0000	1.000	1.000
+O1	25.830	0.9607	0.935	0.995
+O2	16.578	0.6172	0.597	0.633
+D1	11.400	0.4227	0.413	0.430
+D2	13.670	0.5071	0.495	0.511
+D4	17.283	0.6413	0.625	0.655
+P0	46.880	1.7422	1.719	1.783
+P	56.206	2.0916	2.023	2.117
+== target-jcc
+/tmp/hlc/wikidata.dump: blocks 431 (outside the representation 198), symbols 24979299, runs 189117, bits/symbol 3.749, >8 bits 0.0188, >10 bits 0.0068, symbols/lookup 2.092
+exact: A,O1,O2,D1,D2,D4,P0,P
+arm	median_ms	paired_vs_A	min	max
+A	36.840	1.0000	1.000	1.000
+O1	31.480	0.8531	0.798	0.876
+O2	19.445	0.5328	0.510	0.566
+D1	14.335	0.3830	0.362	0.410
+D2	17.619	0.4724	0.441	0.493
+D4	22.846	0.6139	0.571	0.657
+P0	57.339	1.5430	1.434	1.651
+P	70.528	1.9166	1.793	2.012
+/tmp/hlc/text.dump: blocks 52 (outside the representation 0), symbols 18443756, runs 212277, bits/symbol 3.567, >8 bits 0.0361, >10 bits 0.0102, symbols/lookup 2.166
+exact: A,O1,O2,D1,D2,D4,P0,P
+arm	median_ms	paired_vs_A	min	max
+A	26.718	1.0000	1.000	1.000
+O1	25.965	0.9719	0.940	0.992
+O2	16.437	0.6159	0.607	0.625
+D1	11.403	0.4269	0.412	0.438
+D2	13.600	0.5093	0.499	0.516
+D4	17.335	0.6484	0.639	0.653
+P0	46.896	1.7552	1.693	1.774
+P	56.025	2.0967	2.068	2.112
