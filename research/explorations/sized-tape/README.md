@@ -1,5 +1,7 @@
 # A tape and arena sized in their types, in safe Rust: priced, and it does not pay
 
+**Closed as STOP by the owner, 24 December 2026. No further sized-tape or separate-arena experiment, and no i9 run.**
+
 24 December 2026. Research only: nothing in `src/`, CI or the workstation queue changed, and no production change is
 proposed. A VM screen, not an acceptance result.
 
@@ -71,9 +73,8 @@ records a per-worker 512 KiB tape on the i9 at 9 workers, level in time and 19% 
 
 ## What is left
 
-* The kernel is safe Rust at about the shipped kernel's speed when its arena is 2^16 nodes. That is an argument about
-  unsafe code, not speed. It would need an arena of its own (1 MiB of addresses a worker, about 0.2 MiB touched) and a
-  registration that asks for *no slower*, on the i9, with memory traffic measured. Nothing is queued.
+* Nothing is queued or planned. The remaining argument for this kernel would be safety, not speed: it is safe Rust at
+  about the shipped speed, but only with an arena of its own (1 MiB of addresses a worker, about 0.2 MiB touched).
 * Any later claim about this kernel of under about 3% should use more than one link or alignment.
 
 ## Limits

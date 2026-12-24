@@ -1,5 +1,7 @@
 # Induction in Blood: does the language help with a mutable interval exchange?
 
+**Closed as STOP by the owner, 24 December 2026. No further Blood experiment is planned.**
+
 24 December 2026. Research only: nothing in `src/`, CI or the workstation queue changed. Lightweight exploratory record;
 it qualifies no production change. No frontier claim or hold was taken.
 
