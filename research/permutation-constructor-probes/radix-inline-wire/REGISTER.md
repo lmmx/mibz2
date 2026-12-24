@@ -41,3 +41,20 @@ differentials, guardrails and registration before physical testing. No
 mechanism claim about counters. At most 75 minutes from acquisition,
 three variants, two builds per variant and one measurement per valid build
 (excluding compile repairs). No production change or workstation spend here.
+
+## Rescue R, frozen before its code and measurements
+
+The stock build at 5b293cf29 gave only 8.70% fewer held-out visits
+with triples and 7.41% with pairs. Even free construction cannot clear
+3%. Both branches drop eligibility on a whole band at any chunk/epoch
+crossing. Use the third and last arm to remove that restriction and
+test a single-add encoding. Use all ASCII codes 32..127 in production
+order. A committed literal d in 0..95 can be prepended to an active
+literal link g by adding (96 + 96*d) << bits to g. Each pair is final,
+no unpack/repack in the candidate arithmetic. Reserve 9408 codes for
+short words and use the remainder for old codes. Preserve 96 protected
+anchors. Feed every fragment from the actual OutQ reader. Exactness
+checks, primary gate, repeat count and pricing unchanged. Balance
+two-arm orders 6/6. The input and split remain fixed. As the earlier
+arm totals are known this is an exploratory rescue, no claim of fresh
+confirmation. No further arm if the paid upper screen fails.
