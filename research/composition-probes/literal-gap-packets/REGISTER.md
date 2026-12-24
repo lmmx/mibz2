@@ -57,3 +57,11 @@ AVX2 only: the workstation (Comet Lake) has no AVX-512, so no arm may use it eve
 - `O / S` = 0.75. `C / S` on the sum = 0.95.
 - Ceiling: 21.7 M one-byte codes at the i9's 0.52 ns are 11.3 ms of 267 ms CPU, 4.2% of a decode if they
   were free. I expect at most 1-2% to survive, so gate 3 is the likeliest place to stop.
+
+## Amendment 1 (before any whole-decoder timing of the packet arm)
+
+`decode_parallel` reached `Program` on 0 of 233 blocks here: the direct route needs more physical cores than
+this VM has. Those two runs compared the shipped path with itself (4 threads 0.9988 [0.984, 1.008]; 1 thread
+1.037 [0.956, 1.091]). Gate 3 therefore calls the route's own entry, `placed::contiguous::budget::
+attempt_budget`, at 1 and 4 workers and requires 233 packet blocks. Thresholds are unchanged. Units are
+S C C S in one binary; the interval is the order-statistic 95% interval of the median unit.
