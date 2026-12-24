@@ -22,3 +22,4 @@ where its record is. Rejected candidates keep only the minimum reproducible evid
 | climb | R01 | c8 | cell-front-joint | pruned | ceiling 11.1 est 0.7 p 0.01 | research/explorations/paid-inversion-climb/synth/INV1/front-joint.md |
 | climb | R01 | c9 | cell-bands | sub-bar | ceiling 10.4 est 2.6 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |
 | climb | R01 | c10 | cell-bands | pruned | ceiling 2.96 est -1.39 p 0.00 | research/explorations/paid-inversion-climb/synth/INV1/bands.md |
+| 2026-12-24T18:15Z | R01 | CAL | blind calibration (rule 8) | PASS at the checked stage; single pricer fails bookkeeping (0.41x) | C1 rejected (book 55.6/52.5 vs 71.7), C2 kept (saving ~21.0; realised ~14.1 x4, 0.67x), C3 rejected; native lane open for checked shortlist | synth/CAL/VERDICT.md |

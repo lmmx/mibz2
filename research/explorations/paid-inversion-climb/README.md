@@ -101,3 +101,5 @@ blocks, `direct` route) the whole call is **352.7 ms**; the materiality bar is *
 - `bundles/`: raw timing records and commands for screens that reached a verdict.
 - `harness/`: staging, the one-call timer, the paired screen.
 - `handoffs/`: exact reviewable handoffs for qualifying prototypes.
+
+**Rule 8 status (2026-12-24T18:15Z):** the blind calibration passed at the checked stage (synth/CAL/VERDICT.md). Native implementation and serial timing are open for candidates the climb shortlists; a single unchecked price never admits a body.

@@ -151,3 +151,13 @@ repetition.
   Links tail (synth/INV1/wiring.md s1). Other stages' share of the scratch stall is not yet attributed (UNKNOWN).
 - Elimination joins after BM8: copy work 5.51-7.44 ms x1 (16.9-22.8% of the stale stage); any join deferral pays
   >= 1.08 ns a join, bound 9.11 ms x1 (synth/C/b-seed-dyn-rope-elim-fused-sealwire.md).
+
+## Calibration (rule 8, 2026-12-24; synth/CAL/VERDICT.md)
+
+- The screen passes at the checked stage only. A single pricer underprices copy/skip bookkeeping by about 2.4x
+  (twin copies 29.44 against measured 71.7); checked prices still sit at 0.73-0.78x: read checked bookkeeping
+  with a 1.3x margin.
+- Realisation factor (one point, #3940 front ranks): checked est about 21.0 ms x1 against about 14.1 realised on x4
+  (0.67x) and about 4.6 on held-out. A checked est near the bar is not yet a likely wall win; say so explicitly.
+- Structural pre-filter: for a body that saves work in one stage and adds it in another, price both sides with
+  free bookkeeping first; if the net is below the bar, stop there.
