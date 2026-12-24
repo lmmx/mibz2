@@ -1,0 +1,6 @@
+   e839d:	c5 fc 10 44 3d 00    	vmovups 0x0(%rbp,%rdi,1),%ymm0
+   e83a3:	c5 fc 11 84 24 90 00 	vmovups %ymm0,0x90(%rsp)
+   e83b9:	c5 fc 10 44 05 00    	vmovups 0x0(%rbp,%rax,1),%ymm0
+   e83bf:	c5 fc 11 84 24 b0 00 	vmovups %ymm0,0xb0(%rsp)
+   e840d:	e8 ce fa fe ff       	call   d7ee0 <core::slice::copy_from_slice_impl::<core::mem::maybe_uninit::MaybeUninit<u8>>>
+   e8452:	e8 89 fa fe ff       	call   d7ee0 <core::slice::copy_from_slice_impl::<core::mem::maybe_uninit::MaybeUninit<u8>>>
