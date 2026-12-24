@@ -1960,6 +1960,16 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
             return;
         }
         if !wide {
+            #[cfg(all(feature = "program-wire-avx2", target_arch = "x86_64", not(miri)))]
+            if crate::Kernels::detect().avx2 {
+                // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
+                unsafe {
+                    wire_fwd_edges_aa_avx2::<CHUNK, STRIDE>(
+                        out, spill, heads, bands, cursors, bits, edges, rle_meta,
+                    );
+                }
+                return;
+            }
             wire_fwd_edges_aa::<CHUNK, STRIDE>(
                 out, spill, heads, bands, cursors, bits, edges, rle_meta,
             );
@@ -2194,6 +2204,72 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
             k = bend;
         }
     }
+}
+
+/// Specialized `!wide && collect_aa` AVX2 forward wiring loop (for `10t_direct` `Program::capture`).
+/// Reuses Rank 7a [`wire_band_avx2`] via safe `ReaderOf::wire_with` and records `aa_bands` after
+/// each band write.
+///
+/// # Safety (B5)
+/// - Caller has verified `avx2` is available on the running x86-64 CPU.
+/// - `ReaderOf::wire_with` guarantees `cur.len() >= 2 * span` before invoking the fast closure.
+/// - Delegates per-band stores to [`wire_band_avx2`] with exact `edges_len = edges.len()`.
+#[cfg(all(
+    feature = "program-wire-avx2",
+    feature = "wire-branchless",
+    target_arch = "x86_64",
+    not(miri)
+))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn wire_fwd_edges_aa_avx2<const CHUNK: usize, const STRIDE: usize>(
+    out: &[u8],
+    spill: &outq::Spill,
+    heads: &outq::Heads,
+    bands: &[Band],
+    cursors: &[usize; 256],
+    bits: u32,
+    edges: &mut [u32],
+    rle_meta: &mut interval_rle::RleMeta,
+) {
+    let edges_len = edges.len();
+    let mask = (1u32 << bits) - 1;
+    let mut k = 0;
+    for a in 0..256 {
+        rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
+        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
+        let bslice = &bands[cursors[a]..end];
+        if bslice.is_empty() {
+            continue;
+        }
+        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
+        let lo1 = rle_meta.ret_start[a];
+        let hi1 = rle_meta.ret_start[a + 1];
+        for &b in bslice {
+            let bend = b.end();
+            let span = (bend - k) as usize;
+            let dst = b.dst() as usize;
+            let pack = b.code() << bits;
+            queue.wire_with(edges, dst, span, pack, |edges, cur, hi| {
+                wire_band_avx2(edges, cur, dst, span, hi, edges_len);
+            });
+            if lo1 < hi1 {
+                let y_first = edges[dst] & mask;
+                let y_last = edges[dst + span - 1] & mask;
+                if y_last >= lo1 && y_first < hi1 {
+                    rle_meta.aa_bands.push(interval_rle::AaBand {
+                        dst: dst as u32,
+                        span: span as u32,
+                        y_first,
+                        y_last,
+                    });
+                }
+            }
+            k = bend;
+        }
+    }
+    rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
 }
 
 /// Specialized `!wide && collect_aa` forward wiring loop (for `10t_direct` `Program::capture`).

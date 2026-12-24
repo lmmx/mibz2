@@ -104,6 +104,9 @@ program-ranks = ["retained-ranks"]
 # Research (same investigation): the front queues a Program's retained ranks and lists its strips
 # itself (src/runs/ranks.rs), so the route has no run records and no first pass. Same retention
 front-ranks = ["program-ranks"]
+# Research (same investigation): the AVX2 wiring of `wire-branchless` on a Program's bands too, from
+# #3925 (its M3). Apart from `front-ranks` so that the two can be priced together. Same retention
+program-wire-avx2 = ["wire-branchless"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing

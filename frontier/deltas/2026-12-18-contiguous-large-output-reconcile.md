@@ -1,0 +1,12 @@
+claim: contiguous-large-output
+by: claude-code
+outcome: partial
+evidence: PR #3628 at b28a03e7 (recovered integration, session 3d03fca63099); failing ab-recipe-validation job 154651154094 at b5b62158; local `just validate-bench-contiguous-large-output-i9` exit 0 at the fix; closed duplicate registration PR #3702
+
+**What was asked:** take one; the brief's CODE RED listed #3628 as blocked ("claim not on master") with a terminal `ab-recipe-validation` failure, and v0.5.33, its only merge precondition, is now tagged.
+**What I found:** two independent obstructions. (1) The claim lived only on the PR branch; #3701 registered an expanded version on master while my own byte-for-byte registration (#3702) was in flight, so #3702 was closed unmerged as redundant. (2) `ab-recipe-validation` refused the i9 plan with `invalid registration: bad role 'base'`: the registered roles are candidate, baseline, reference and recovery_base, and the PR's own `validate-bench-contiguous-large-output-i9` recipe already reads `roles.baseline`. The source pin is unchanged (`git diff --quiet b8e37952 HEAD -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs` holds), so the code reviewed at 5da77bbb (review 6398222482, FIT TO RUN) is the code at this head.
+**What changed:** on #3628, `roles.base` renamed to `roles.baseline` (same pin c85b6d2c, same measure; no data existed under the old digest, so this is the experiment's first valid registration, not a moved rule), and the branch's claim file set byte-for-byte to master's (#3701), so the PR no longer creates a competing claim. Recovered the integration with `take-review --recover`.
+**What's next:** exact-head CI green; then an independent exact-head review at the new head (the registration digest changed, so 6398222482 at 5da77bbb no longer covers the ready signal; it must carry `Verdict: FIT TO RUN` and a `Reviewer instance:` line naming no instance on hold/contiguous-large-output's history, which includes 8b027422856d746d). Then the queue row via `renew contiguous-large-output --session S --queue-row bench-contiguous-large-output-i9 --pin <head> --pr 3628 --review <id>` and the queue-only PR; the i9 read-back with `api_s` and `rss_kb`; then merge master and integrate. Do not merge master into #3628 before the run.
+**Caveats:** no physical result; the 1.60 s to 0.79 s figure at x8 remains a 4 vCPU lead.
+**Incidents:** none
+**Utility:** 2 | removes both blockers between #3628 and its >1 GiB i9 comparison except the independent registration review
