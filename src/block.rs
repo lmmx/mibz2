@@ -151,9 +151,8 @@ pub enum Item {
 /// `Huff` tables + `1 KiB` L1d-hot symbol staging chunk of bytes + its `2 KiB` cold list of
 /// symbol-`256` positions).
 pub struct ScanScratch {
-    /// the block's selectors as runs (see [`run`]), adjacent runs of different groups, then
-    /// an end mark
-    runs: Box<[u32; RUNS_LEN]>,
+    /// the block's selectors as `(group, count)` runs, adjacent runs of different groups
+    runs: Box<[(u8, u16); MAX_SELECTORS]>,
     tables: Box<[Huff; MAX_GROUPS]>,
     chunk: Box<[u8; CHUNK_LEN]>,
     patches: Box<Patches>,
@@ -162,7 +161,7 @@ pub struct ScanScratch {
 impl Default for ScanScratch {
     fn default() -> Self {
         Self {
-            runs: Box::new([0; RUNS_LEN]),
+            runs: Box::new([(0u8, 0u16); MAX_SELECTORS]),
             tables: Box::new(std::array::from_fn(|_| Huff::default())),
             chunk: Box::new([0u8; CHUNK_LEN]),
             patches: Box::default(),
@@ -207,7 +206,7 @@ pub(crate) fn read_item_compact(
 #[inline(always)]
 fn decode_runs_inner<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
-    runs: &[u32],
+    runs: &[(u8, u16)],
     mut r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
@@ -217,10 +216,9 @@ fn decode_runs_inner<S: SymSink>(
     let data_len = data.len();
     let mut ck = 0usize;
     patches.clear();
-    for w in runs.windows(2) {
-        let mut rem = ((w[1] >> 16) - (w[0] >> 16)) as usize;
-        // (a one-hot group is never 0; `min` only bounds the index)
-        let t = &tables[((w[0] & 0xff).trailing_zeros() as usize).min(MAX_GROUPS - 1)];
+    for &(g, n) in runs {
+        let mut rem = n as usize;
+        let t = &tables[g as usize];
         while rem > 0 {
             // Each symbol consumes at most 20 bits (125 B per 50-symbol group); leaving 16 B of
             // refill/lookahead margin makes input overrun mathematically impossible across
@@ -257,7 +255,7 @@ fn decode_runs_inner<S: SymSink>(
 #[target_feature(enable = "bmi2")]
 unsafe fn decode_runs_bmi2<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
-    runs: &[u32],
+    runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
@@ -269,7 +267,7 @@ unsafe fn decode_runs_bmi2<S: SymSink>(
 
 fn decode_runs_scalar<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
-    runs: &[u32],
+    runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
@@ -281,7 +279,7 @@ fn decode_runs_scalar<S: SymSink>(
 
 fn decode_runs<S: SymSink>(
     tables: &[Huff; MAX_GROUPS],
-    runs: &[u32],
+    runs: &[(u8, u16)],
     r: Reg,
     data: &[u8],
     chunk: &mut [u8; CHUNK_LEN],
@@ -301,20 +299,6 @@ fn decode_runs<S: SymSink>(
 /// `LOW_MASK[j]`: the MTF list's bytes below position `j`
 const LOW_MASK: [u64; MAX_GROUPS] = [0, 0xff, 0xffff, 0xff_ffff, 0xffff_ffff, 0xff_ffff_ffff];
 
-/// Room for every selector its own run, the end mark, and a whole four-run store
-const RUNS_LEN: usize = MAX_SELECTORS + 4;
-
-/// A run of selectors naming one group: the group as a one-hot byte in bits `0..8`, the index
-/// of its first selector in bits `16..32`. A run ends where the next one (or the end mark, of
-/// group 0) starts, so a reader can append runs without knowing their lengths.
-#[inline(always)]
-fn run(one_hot: u8, first: usize) -> u32 {
-    one_hot as u32 | (first as u32) << 16
-}
-
-/// The groups `0..6` in order, one-hot, one a byte: the MTF list's start
-const MTF_START: u64 = 0x2010_0804_0201;
-
 /// Move MTF position `j`'s group to the front, returning it
 #[inline(always)]
 fn mtf_take(mtf: &mut u64, j: usize) -> u8 {
@@ -324,208 +308,30 @@ fn mtf_take(mtf: &mut u64, j: usize) -> u8 {
     v as u8
 }
 
-/// The bytes of a [`SEL_LUT`] entry
-const SEL_LIST: usize = 4;
-const SEL_OFFS: usize = 10;
-const SEL_BITS: usize = 14;
-const SEL_COUNT: usize = 15;
-/// Whole [`SEL_LUT`] steps a refill's 56 bits allow
-#[cfg(target_arch = "x86_64")]
-const SEL_STEPS: usize = 7;
-
-/// An 8-bit prefix's whole selectors, six groups in use, as one shuffle of the MTF list (held in
-/// a register's bytes `4..10`):
-/// - bytes `0..4`: where the list holds the group of each run that opens (at most 4: a selector
-///   that opens one takes 2 bits or more), `0x80` (a zero byte) past the last;
-/// - bytes `4..10`: where the list after them comes from;
-/// - bytes `10..14`: each opening run's first selector, counted from the step's first;
-/// - byte `14`: the bits they take; byte `15`: how many selectors (`0..4`), runs (`4..8`).
-///
-/// A prefix that starts with a bad selector (6 `1`s) takes nothing, leaving it to be reported.
-const fn build_sel_lut() -> [[u8; 16]; 256] {
-    let mut lut = [[0u8; 16]; 256];
-    let mut p = 0usize;
-    while p < 256 {
-        let mut e = [0x80u8; 16];
-        let mut list = [0u8; MAX_GROUPS];
-        let mut i = 0;
-        while i < MAX_GROUPS {
-            list[i] = (SEL_LIST + i) as u8;
-            i += 1;
-        }
-        let (mut bits, mut count, mut opened) = (0usize, 0u8, 0usize);
-        loop {
-            let mut j = 0usize;
-            while bits + j < 8 && (p >> (7 - bits - j)) & 1 == 1 {
-                j += 1;
-            }
-            if bits + j >= 8 || j >= MAX_GROUPS {
-                break;
-            }
-            if j > 0 {
-                let v = list[j];
-                let mut i = j;
-                while i > 0 {
-                    list[i] = list[i - 1];
-                    i -= 1;
-                }
-                list[0] = v;
-                e[opened] = v;
-                e[SEL_OFFS + opened] = count;
-                opened += 1;
-            }
-            count += 1;
-            bits += j + 1;
-        }
-        let mut i = 0;
-        while i < MAX_GROUPS {
-            e[SEL_LIST + i] = list[i];
-            i += 1;
-        }
-        e[SEL_BITS] = bits as u8;
-        e[SEL_COUNT] = count | (opened as u8) << 4;
-        lut[p] = e;
-        p += 1;
-    }
-    lut
-}
-
-/// `4 KiB`
-#[cfg_attr(not(target_arch = "x86_64"), allow(dead_code))]
-#[repr(align(64))]
-struct SelLut([[u8; 16]; 256]);
-static SEL_LUT: SelLut = SelLut(build_sel_lut());
-
-/// Where a selector reader is: `at` selectors read of the block's, `n` runs opened, the MTF
-/// list, the groups used (one-hot, so a mask).
-struct Sel {
-    at: usize,
-    n: usize,
-    mtf: u64,
-    used: u8,
-}
-
-/// Whole steps of [`SEL_LUT`] while `SEL_STEPS` of them cannot pass `n_sel`, stopping early at a
-/// bad selector. The caller has checked that six groups are in use, the first selector is read
-/// and the input cannot run out.
-///
-/// # Safety
-/// The CPU must have AVX and BMI2.
-#[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx,bmi2")]
-unsafe fn read_selectors_avx(
-    mut r: Reg,
-    data: &[u8],
-    n_sel: usize,
-    runs: &mut [u32; RUNS_LEN],
-    s: &mut Sel,
-) -> Reg {
-    use std::arch::x86_64::*;
-    let (mut at, mut n) = (s.at, s.n);
-    // SAFETY: (all below) the caller vouches for AVX (and so SSSE3 and SSE4.1); each load reads
-    // a 16-byte array and each store writes a bounds-checked 16-byte slice
-    unsafe {
-        let mut list = _mm_slli_si128::<{ SEL_LIST as i32 }>(_mm_cvtsi64_si128(s.mtf as i64));
-        let mut used = _mm_setzero_si128();
-        let mut first = _mm_set1_epi32((at << 16) as i32);
-        let z = -1i8;
-        // bytes `0..4` to the low byte of each lane; the offsets, and the count, to its byte 2
-        let to_group = _mm_setr_epi8(0, z, z, z, 1, z, z, z, 2, z, z, z, 3, z, z, z);
-        let to_first = _mm_setr_epi8(z, z, 10, z, z, z, 11, z, z, z, 12, z, z, z, 13, z);
-        let to_count = _mm_setr_epi8(z, z, 15, z, z, z, 15, z, z, z, 15, z, z, z, 15, z);
-        let low4 = _mm_set1_epi32(0x000f_0000);
-        while at + 8 * SEL_STEPS <= n_sel {
-            r.refill(data);
-            let mut count = 0;
-            for _ in 0..SEL_STEPS {
-                let e = &SEL_LUT.0[(r.buf >> 56) as usize];
-                let m = _mm_loadu_si128(e.as_ptr().cast());
-                list = _mm_shuffle_epi8(list, m);
-                let groups = _mm_shuffle_epi8(list, to_group);
-                used = _mm_or_si128(used, groups);
-                let firsts = _mm_add_epi32(first, _mm_shuffle_epi8(m, to_first));
-                let out = &mut runs[n..n + 4];
-                _mm_storeu_si128(out.as_mut_ptr().cast(), _mm_or_si128(groups, firsts));
-                first = _mm_add_epi32(first, _mm_and_si128(_mm_shuffle_epi8(m, to_count), low4));
-                count = e[SEL_COUNT] as usize;
-                n += count >> 4;
-                at += count & 15;
-                r.skip_short(e[SEL_BITS] as u32);
-            }
-            if count == 0 {
-                break;
-            }
-        }
-        let used = _mm_or_si128(used, _mm_srli_si128::<8>(used));
-        let used = _mm_or_si128(used, _mm_srli_si128::<4>(used));
-        s.used |= _mm_cvtsi128_si32(used) as u8;
-        s.mtf = _mm_cvtsi128_si64(_mm_srli_si128::<{ SEL_LIST as i32 }>(list)) as u64
-            & 0xffff_ffff_ffff;
-    }
-    s.at = at;
-    s.n = n;
-    r
-}
-
-/// A block's `n_sel` MTF-coded selectors into `runs` (see [`run`]), adjacent runs of different
-/// groups, then an end mark. Returns the run count and the mask of groups used. Every `0` bit is
-/// a selector repeating the front group. Where the input cannot be overrun, whole 8-bit prefixes
-/// are taken by table where the CPU can, and the rest a run of repeats at a time, counted with
-/// one `leading_zeros`; otherwise one selector at a time, with libbzip2's overrun check after
-/// each. All read exactly the same bits, and fail at the same bit with the same error.
+/// A block's `n_sel` MTF-coded selectors into `runs` as `(group, count)` runs, adjacent runs
+/// of different groups (so the decode never rescans selectors to coalesce them). Returns the
+/// run count and the mask of groups used. Every `0` bit is a selector repeating the front
+/// group, so where the input cannot be overrun a run of them is counted with one
+/// `leading_zeros`, one iteration per run; otherwise one selector at a time, with
+/// libbzip2's overrun check after each. Both read exactly the same bits, and fail at the
+/// same bit with the same error.
 #[inline(always)]
 fn read_selectors(
     r: &mut Reg,
     data: &[u8],
     n_groups: usize,
     n_sel: usize,
-    runs: &mut [u32; RUNS_LEN],
+    runs: &mut [(u8, u16); MAX_SELECTORS],
 ) -> Result<(usize, u8), ErrorKind> {
     let data_len = data.len();
-    let mut s = Sel {
-        at: 0,
-        n: 0,
-        mtf: MTF_START,
-        used: 0,
-    };
+    let mut mtf: u64 = 0x0000_0504_0302_0100;
+    let mut n_runs = 0usize;
+    let mut used = 0u8;
     // a selector takes at most `n_groups <= 6` bits, so `n_sel` bytes past the reader's
     // position (plus a refill's 8) cannot run out: no overrun check is needed
-    let ample = n_sel <= MAX_SELECTORS && r.pos.saturating_add(n_sel + 8) <= data_len;
-    let end = n_sel.min(MAX_SELECTORS);
-    let mut i = 0usize;
-    while i < n_sel {
+    if n_sel <= MAX_SELECTORS && r.pos.saturating_add(n_sel + 8) <= data_len {
         if r.live < 8 {
             r.refill(data);
-        }
-        if ample && i > 0 {
-            #[cfg(target_arch = "x86_64")]
-            if i == 1
-                && n_groups == MAX_GROUPS
-                && n_sel > 8 * SEL_STEPS
-                && std::is_x86_feature_detected!("avx")
-                && std::is_x86_feature_detected!("bmi2")
-            {
-                s.at = i;
-                // SAFETY: AVX and BMI2 are checked above
-                *r = unsafe { read_selectors_avx(*r, data, n_sel, runs, &mut s) };
-                i = s.at;
-                if r.live < 8 {
-                    r.refill(data);
-                }
-            }
-            // the `0` bits: selectors repeating the front group (`live` caps the bits counted
-            // to real ones)
-            let k = r.buf.leading_zeros().min(r.live).min((n_sel - i) as u32);
-            r.skip_short(k);
-            i += k as usize;
-            if i == n_sel {
-                break;
-            }
-            if r.live < 8 {
-                // (with fewer than 8 bits left the count may have stopped at `live`, not at
-                // a `1`: refill and count on)
-                continue;
-            }
         }
         let j = (!r.buf).leading_zeros() as usize;
         if j >= n_groups {
@@ -533,19 +339,76 @@ fn read_selectors(
             return Err(ErrorKind::BadSelector);
         }
         r.skip_short((j + 1) as u32);
-        if i < MAX_SELECTORS && (j > 0 || i == 0) {
-            let v = mtf_take(&mut s.mtf, j);
-            s.used |= v;
-            runs[s.n] = run(v, i);
-            s.n += 1;
+        let mut g = mtf_take(&mut mtf, j);
+        let mut run = 1usize;
+        let mut rem = n_sel - 1;
+        while rem > 0 {
+            if r.live < 8 {
+                r.refill(data);
+            }
+            // the `0` bits: selectors repeating `g` (`live` caps the bits counted to real ones)
+            let k = r.buf.leading_zeros().min(r.live).min(rem as u32);
+            r.skip_short(k);
+            run += k as usize;
+            rem -= k as usize;
+            if rem == 0 || r.live < 8 {
+                // (with fewer than 8 bits left the count may have stopped at `live`, not at
+                // a `1`: refill and count on)
+                continue;
+            }
+            // a `1` bit, with 8 or more live as libbzip2's reader has: a selector naming
+            // another group (MTF position `j >= 1`)
+            let j = (!r.buf).leading_zeros() as usize;
+            if j >= n_groups {
+                r.skip_short(n_groups as u32);
+                return Err(ErrorKind::BadSelector);
+            }
+            r.skip_short((j + 1) as u32);
+            rem -= 1;
+            runs[n_runs] = (g, run as u16);
+            n_runs += 1;
+            used |= 1u8 << g;
+            g = mtf_take(&mut mtf, j);
+            run = 1;
         }
-        i += 1;
-        if !ample && r.pos > data_len && r.overran(data) {
+        runs[n_runs] = (g, run as u16);
+        n_runs += 1;
+        used |= 1u8 << g;
+        return Ok((n_runs, used));
+    }
+    let mut cur: Option<(u8, usize)> = None;
+    for i in 0..n_sel {
+        if r.live < 8 {
+            r.refill(data);
+        }
+        let j = (!r.buf).leading_zeros() as usize;
+        if j >= n_groups {
+            r.skip_short(n_groups as u32);
+            return Err(ErrorKind::BadSelector);
+        }
+        r.skip_short((j + 1) as u32);
+        if i < MAX_SELECTORS {
+            let v = mtf_take(&mut mtf, j);
+            used |= 1u8 << v;
+            cur = match cur {
+                Some((g, n)) if g == v => Some((g, n + 1)),
+                Some((g, n)) => {
+                    runs[n_runs] = (g, n as u16);
+                    n_runs += 1;
+                    Some((v, 1))
+                }
+                None => Some((v, 1)),
+            };
+        }
+        if r.pos > data_len && r.overran(data) {
             return Err(ErrorKind::Truncated);
         }
     }
-    runs[s.n] = run(0, end);
-    Ok((s.n, s.used))
+    if let Some((g, n)) = cur {
+        runs[n_runs] = (g, n as u16);
+        n_runs += 1;
+    }
+    Ok((n_runs, used))
 }
 
 /// An 8-bit prefix's run of complete delta-coded code lengths (`0`: same, `10`: +1,
@@ -820,7 +683,7 @@ pub fn read_item_with_scratch(
     let data = br.parts().0;
     let (res, r) = decode_runs(
         &scratch.tables,
-        &scratch.runs[..=n_runs],
+        &scratch.runs[..n_runs],
         r,
         data,
         &mut scratch.chunk,
@@ -871,7 +734,7 @@ pub(crate) fn read_item_compact_with_scratch(
     let data = br.parts().0;
     let (res, r) = decode_runs(
         &scratch.tables,
-        &scratch.runs[..=n_runs],
+        &scratch.runs[..n_runs],
         r,
         data,
         &mut scratch.chunk,
@@ -999,15 +862,15 @@ mod tests {
         None
     }
 
-    /// Selectors as the runs the decode takes, and their end mark
-    fn runs_of(selectors: &[u8]) -> Vec<u32> {
-        let mut runs = Vec::new();
-        for (i, &g) in selectors.iter().enumerate() {
-            if i == 0 || selectors[i - 1] != g {
-                runs.push(run(1 << g, i));
+    /// Selectors as the `(group, count)` runs the decode takes
+    fn runs_of(selectors: &[u8]) -> Vec<(u8, u16)> {
+        let mut runs: Vec<(u8, u16)> = Vec::new();
+        for &g in selectors {
+            match runs.last_mut() {
+                Some((h, n)) if *h == g => *n += 1,
+                _ => runs.push((g, 1)),
             }
         }
-        runs.push(run(0, selectors.len()));
         runs
     }
 
@@ -1018,7 +881,7 @@ mod tests {
         data: &[u8],
         n_groups: usize,
         n_sel: usize,
-    ) -> Result<(Vec<u32>, u8), ErrorKind> {
+    ) -> Result<(Vec<(u8, u16)>, u8), ErrorKind> {
         let mut mtf: u64 = 0x0000_0504_0302_0100;
         let mut sel = Vec::new();
         let mut used = 0u8;
@@ -1102,94 +965,9 @@ mod tests {
         readers_match_reference(0x0dd1_7e55_a2b9_4c03, 24, 300);
     }
 
-    /// Selector lists as an encoder writes them (every selector good, so read to the end), long
-    /// enough for whole table steps, the last ones bad in some
-    fn long_selector_lists(seed: u64, cases: usize, max_sel: u64) {
-        let mut rng = Rng(seed);
-        let mut runs = Box::new([0u32; RUNS_LEN]);
-        for case in 0..cases {
-            let n_groups = if case % 4 == 3 { 5 } else { MAX_GROUPS };
-            let n_sel = 1 + rng.below(max_sel) as usize;
-            let stay = rng.below(16);
-            let mut w = Writer::default();
-            let start = rng.below(8);
-            w.put(0, start as u32);
-            let bad = (case % 5 == 0).then(|| rng.below(n_sel as u64) as usize);
-            for i in 0..n_sel {
-                let j = if bad == Some(i) {
-                    n_groups as u32
-                } else if rng.below(16) < stay {
-                    0
-                } else {
-                    rng.below(n_groups as u64) as u32
-                };
-                w.put((1 << (j + 1)) - 2, j + 1);
-            }
-            let mut data = w.out;
-            // input to spare (whole steps), or not (one selector at a time)
-            if case % 3 != 0 {
-                data.resize(data.len() + n_sel + 16, 0);
-            }
-            let (_, r0) = Bits::at(&data, start).parts();
-            let (mut ra, mut rb) = (r0, r0);
-            let got = read_selectors(&mut ra, &data, n_groups, n_sel, &mut runs)
-                .map(|(n, used)| (runs[..=n].to_vec(), used));
-            let want = selectors_reference(&mut rb, &data, n_groups, n_sel);
-            assert_eq!(got, want, "case {case}: groups {n_groups} n_sel {n_sel}");
-            assert_eq!(ra.bit_pos(), rb.bit_pos(), "case {case}");
-            assert_eq!(got.is_err(), bad.is_some(), "case {case}");
-        }
-    }
-
-    #[test]
-    fn long_selector_lists_read_as_reference() {
-        long_selector_lists(0x3b1d_77c0_5e2a_9f13, 3000, MAX_SELECTORS as u64);
-    }
-
-    #[test]
-    fn miri_compact_selector_lists_read_as_reference() {
-        long_selector_lists(0x64a0_1f8b_c7d2_3e59, 24, 400);
-    }
-
-    #[test]
-    fn selector_lut_steps_as_the_bits_do() {
-        for (p, e) in SEL_LUT.0.iter().enumerate() {
-            let (mut mtf, mut bits, mut opened) = (MTF_START, 0usize, Vec::new());
-            let mut count = 0u8;
-            loop {
-                let j = (!((p as u64) << 56 << bits)).leading_zeros() as usize;
-                if bits + j >= 8 || j >= MAX_GROUPS {
-                    break;
-                }
-                let v = mtf_take(&mut mtf, j);
-                if j > 0 {
-                    opened.push((v, count));
-                }
-                count += 1;
-                bits += j + 1;
-            }
-            assert_eq!(e[SEL_BITS] as usize, bits, "{p:#010b}");
-            assert_eq!(e[SEL_COUNT], count | (opened.len() as u8) << 4, "{p:#010b}");
-            let list = MTF_START.to_le_bytes();
-            for i in 0..MAX_GROUPS {
-                let from = e[SEL_LIST + i] as usize - SEL_LIST;
-                assert_eq!(list[from], mtf.to_le_bytes()[i], "{p:#010b}");
-            }
-            for i in 0..4 {
-                match opened.get(i) {
-                    Some(&(v, at)) => {
-                        assert_eq!(list[e[i] as usize - SEL_LIST], v, "{p:#010b}");
-                        assert_eq!(e[SEL_OFFS + i], at, "{p:#010b}");
-                    }
-                    None => assert_eq!(e[i], 0x80, "{p:#010b}"),
-                }
-            }
-        }
-    }
-
     fn readers_match_reference(seed: u64, cases: usize, max_len: u64) {
         let mut rng = Rng(seed);
-        let mut runs = Box::new([0u32; RUNS_LEN]);
+        let mut runs = Box::new([(0u8, 0u16); MAX_SELECTORS]);
         for case in 0..cases {
             let len = match case % 4 {
                 0 => 1 + rng.below(16) as usize,
@@ -1208,7 +986,7 @@ mod tests {
                 };
                 let (mut ra, mut rb) = (r0, r0);
                 let got = read_selectors(&mut ra, &data, n_groups, n_sel, &mut runs)
-                    .map(|(n, used)| (runs[..=n].to_vec(), used));
+                    .map(|(n, used)| (runs[..n].to_vec(), used));
                 let want = selectors_reference(&mut rb, &data, n_groups, n_sel);
                 let ctx =
                     format!("case {case}: len {len} start {start} groups {n_groups} n_sel {n_sel}");

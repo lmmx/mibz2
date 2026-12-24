@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	A bzip2 selector prefix of 8 bits is one permutation of the six-group list plus up to 4 opened runs: one pshufb consumes it, exact against the shipped reader, 0.50x its time on Wikidata	research/composition-probes/selector-shuffle-front/README.md	six groups in use, input to spare, x86-64 AVX and BMI2; VM timing
+obstruction	Making selector parsing free shortens the Wikidata scan by at most 3% (1.12 of 37.4 ms)	research/composition-probes/selector-shuffle-front/results/v1-sel.txt	VM, one pinned CPU
+observation	Two copies of mibz2 linked into one binary collide on libmibz2.rlib (cdylib crate type) and silently compare one copy with itself	research/composition-probes/selector-shuffle-front/library/README.md	cargo path dependencies, rustc 1.99.1

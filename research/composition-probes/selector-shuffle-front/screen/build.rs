@@ -2,7 +2,11 @@
 //! lifted out (an `include!` cannot hold them) and `read_selectors` made visible, nothing else.
 use std::{env, fs, path::Path};
 fn main() {
-    for (from, to) in [("../../../../src/block.rs", "ref_block.rs"), ("src/cand_block.rs", "cand_block.rs"), ("src/cand_block.rs", "toggle_block.rs")] {
+    for (from, to) in [
+        ("../../../../src/block.rs", "ref_block.rs"),
+        ("src/cand_block.rs", "cand_block.rs"),
+        ("src/cand_block.rs", "toggle_block.rs"),
+    ] {
         println!("cargo:rerun-if-changed={from}");
         let s = fs::read_to_string(from).unwrap();
         let s = s.split("#[cfg(test)]\nmod tests {").next().unwrap();
