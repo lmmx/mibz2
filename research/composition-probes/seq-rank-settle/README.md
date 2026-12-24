@@ -61,6 +61,16 @@ Cargo features, Open and runs support (including `program-ranks`) into temporary
 trees. It omits `src/placed` and never calls a Program or the parallel route.
 The proposal's default feature setting is local to those trees.
 
+[The subsequent four-worker comparison](../chunk-congruent-placement/README.md)
+puts the direct / pooled ratio with resident output at 1.082–1.088 on
+8cc3954e, 1.005–1.019 on the proposal. Fresh pages still cost 9–15% on
+that route. The pooled control drained without copying. This caller copies
+every returned byte, retains just the reader block for the next attempt
+and has no direct-versus-pooled gap to collect. The separate
+[unit-price check](../unit-price-drift/README.md) found an admission
+cost on dense blocks. We retain the row cap, charge every admission and
+replay, and import neither of that study's patches.
+
 **Constructor bound.** In [the proposal's two-worker diagnostic](https://github.com/lmmx/mibz2/blob/c92ce3b1f27f572753a54b6eeae244112be843b9/docs/journal/2026-12-23-front-writes-the-first-pass.md#2-what-each-step-was-worth)
 the moved work costs 96.2 − 69.0 = 27.2 M cycles against 70.8 − 0.5 = 70.3 M
 removed per x1. That leaves at most 43.1 M from these terms alone, excluding

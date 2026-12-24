@@ -177,3 +177,32 @@ The instruction-count ratios were 1.0000734 / 1.0000722. This is well
 inside the predicted half percent. It rules out an extra pass of substantial
 instruction cost on this input. It cannot rule out code placement, cache
 effects or a regression in elapsed time. No new timing or score substituted.
+
+## Matched control. How much does finishing in the reader add?
+
+[Question](MARGINAL.md), [checks](results/matched-checks.txt),
+[raw groups](results/matched.tsv), [summary](results/matched-summary.tsv).
+This compares two finishes in the same binary, with the same constructor
+and literal test, on the same public reader. The control walks ranks into
+scratch, then separately expands, checks and writes the output. Ratios
+are in-place / plain. Savings and margins are medians of paired differences
+per call, so subtracting the two marginal times does not reproduce them.
+
+| Input and layout | Groups | Ratio [95%] | Saved, ms | Margin at 0.97, ms |
+|---|---:|---:|---:|---:|
+| x1 default | 32 | 0.9571 [0.9085, 1.0227] | 17.10 | +4.95 |
+| x1 aligned | 32 | 0.9424 [0.9111, 1.0128] | 21.57 | +10.32 |
+| Distinct default | 12 | 0.9952 [0.9638, 1.0403] | 35.52 | −185.42 |
+| Distinct aligned | 12 | 0.9479 [0.9042, 0.9868] | 452.56 | +197.56 |
+
+**Increment unresolved** by the registered rule. All four points favour
+in-place settlement. Only the last interval excludes one. Peak and minor
+fault ratios are within 0.1% of one. This comparison cannot apportion the
+whole stock gain between the producer and consumer. It does rule out
+crediting the proposed route's entire saving to a memory allocation refund.
+Neither arm needs a second expanded allocation on this workload.
+
+Both modes in both layouts agreed with bzip2 on mixed members, x1 and
+distinct and with the stock reader on all 1,024 edits and the source fault.
+The [two producer microtests](CONTRACT.md) also passed Miri with the lazy
+box. No changes to the candidate or earlier verdicts.

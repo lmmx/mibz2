@@ -12,8 +12,9 @@ The reader runs on the calling thread, with the normal detected kernels.
   the old initialized length can be kept until the scanner returns a block.
   A scanner error or EOF leaves the old cursor exhausted. A retry cannot
   expose any consumed bytes.
-* On a complete block, set the cursor to zero. Compute the stock symbol
-  route exactly once. The proposed writer can decline on CPU features,
+* On a complete block, set the cursor to zero. Set the stock symbol
+  route once. The writer keeps its own eligibility checks, including the
+  symbol-count bound. The proposed writer can decline on CPU features,
   symbol characteristics, row or strip bounds, or a later failure. The
   original compact symbols are borrowed immutably throughout. The output
   is exclusively borrowed as a workspace. A refusal clears the length and
@@ -50,6 +51,26 @@ distinct, and no destination growth or exchange occurs between those
 stores and the end of construction. The box is not a new place to keep a
 pointer across calls. Coverage and storage assertions are in
 [the check log](results/lazy-checks.txt).
+
+## What Miri checked
+
+Both of the imported writer's [focused tests](results/miri.txt) passed
+under Miri with the lazy storage in place. They exercise chunk splits,
+strip bounds, list depths, a crossing of 65,536 retained rows and several
+refusals. The positive test rejects a disabled writer in this build. This
+covers individual producer calls. It does not exercise whole-reader state
+transitions under Miri. To reproduce after building the lazy overlay, with
+the nightly Miri and rust-src components installed, use
+
+```sh
+(
+    cd "$work/lazy"
+    export RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq'
+    export CARGO_TARGET_DIR="$work/lazy-miri"
+    cargo +nightly-2026-12-24 miri setup
+    cargo +nightly-2026-12-24 miri test --lib --locked -j2 -- miri_front_ranks
+)
+```
 
 ## Limits
 
