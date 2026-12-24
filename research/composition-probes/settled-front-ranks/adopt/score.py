@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Judge bench-settled-front-ranks-adopt-i9 by README.md's rule: `score.py judge RUN_DIR [--rounds N]`.
+`grid` prints each `ab run` for run.sh, `machine-code base|cand DISASSEMBLY` checks a build,
+`self-test` checks the rule offline.
+"""
+
+import argparse
+import json
+import math
+import re
+import statistics
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "bench"))
+from primary_tradeoff import assess  # noqa: E402
+
+READER, OPEN = "mibz2", "mibz2-workers-lazy"
+SECONDARY = ("runs", "pattern", "records", "random")
+SMALL = ("wikidata-b1", "wikidata-b2")
+BIG = ("wikidata-x4", "wikidata-distinct")
+# (build, placement, decoder, threads, corpora)
+GRID = (
+    ("default", "spread", READER, (1, 2, 3, 4, 6, 8, 10, 12, 16, 20), ("wikidata",)),
+    ("default", "spread", OPEN, (2, 3), ("wikidata",)),
+    ("default", "spread", READER, (1, 4, 10), BIG),
+    ("default", "spread", OPEN, (2,), BIG),
+    ("default", "unpinned", READER, (4, 10), BIG),
+    ("default", "spread", READER, (1, 4), (*SMALL, "text", *SECONDARY)),
+    ("default", "spread", READER, (10,), ("text",)),
+    ("jcc32", "spread", READER, (1, 4, 10), ("wikidata",)),
+    ("jcc32", "spread", OPEN, (2,), ("wikidata",)),
+    ("jcc32", "spread", READER, (1, 4), ("text", "runs")),
+)
+CELLS = [(b, p, d, t, c) for b, p, d, ts, cs in GRID for t in ts for c in cs]
+WIKI = [x for x in CELLS if x[4].startswith("wikidata")]
+# the public reader's cells on the release-scaling corpus and placement
+CONTRACT = [x for x in CELLS if x[:3] == ("default", "spread", READER) and x[4] == "wikidata"]
+LOSS, RSS, RSS_MIB, SUBSTANTIAL = 1.05, 1.10, 64, 0.95
+FRONT = re.compile(r"^[0-9a-f]+ <mibz2::runs::ranks::front(?:::h[0-9a-f]+)?>:$", re.M)
+ROUTE = re.compile(r"^[0-9a-f]+ <mibz2::queue_ranks[^\n]*>:$", re.M)
+
+
+def t_quantile(p: float, df: int) -> float:
+    """The `p` quantile of Student's t (p > 0.5), by bisection on its integral."""
+    c = math.exp(math.lgamma((df + 1) / 2) - math.lgamma(df / 2)) / math.sqrt(df * math.pi)
+
+    def below(x: float) -> float:
+        n = 2000
+        f = lambda u: c * (1 + u * u / df) ** (-(df + 1) / 2)  # noqa: E731
+        s = f(0) + f(x) + sum((4 if i % 2 else 2) * f(i * x / n) for i in range(1, n))
+        return 0.5 + s * x / n / 3
+
+    lo, hi = 0.0, 60.0
+    for _ in range(60):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if below(mid) < p else (lo, mid)
+    return hi
+
+
+def name(x: tuple) -> str:
+    build, place, decoder, threads, corpus = x
+    kind = "Open workers" if decoder == OPEN else "reader"
+    return f"{corpus}, {kind}, {threads} threads, {place}, {build}"
+
+
+def cells(rows: dict, rounds: int) -> tuple:
+    """Each cell's paired geometric-mean ratio, with its 95% interval and the one that holds for
+    every Wikidata cell at once (Bonferroni); and what makes the run void."""
+    one = t_quantile(0.975, rounds - 1)
+    all_ = t_quantile(1 - 0.025 / len(WIKI), rounds - 1)
+    pairs, seen, bad = {}, {}, []
+    for (build, place), rs in rows.items():
+        for r in rs:
+            decoder, _, exe = r["arm"].partition("@")
+            x = (build, place, decoder, r["threads"], r["corpus"])
+            if x not in CELLS:
+                continue
+            if r.get("err"):
+                bad.append(f"{name(x)}: {r['err']}")
+                continue
+            seen.setdefault(r["corpus"], set()).add((r["hash"], r["out"]))
+            side = "cand" if f"{build}-cand/" in exe else "base"
+            pairs.setdefault(x, {}).setdefault(r["round"], {})[side] = r
+    bad += [f"{c}: outputs that differ" for c, h in seen.items() if len(h) != 1]
+    out = {}
+    for x in CELLS:
+        ps = [p for p in pairs.get(x, {}).values() if len(p) == 2]
+        if len(ps) != rounds:
+            bad.append(f"{name(x)}: {len(ps)} paired rounds, {rounds} asked")
+            continue
+        logs = [math.log(p["cand"]["wall"] / p["base"]["wall"]) for p in ps]
+        m, se = statistics.mean(logs), statistics.stdev(logs) / math.sqrt(rounds)
+        med = lambda s, k: statistics.median(p[s][k] for p in ps)  # noqa: E731
+        out[x] = {
+            "base_ms": med("base", "wall") * 1e3,
+            "cand_ms": med("cand", "wall") * 1e3,
+            "ratio": math.exp(m),
+            "lo": math.exp(m - one * se),
+            "hi": math.exp(m + one * se),
+            "lo_all": math.exp(m - all_ * se),
+            "hi_all": math.exp(m + all_ * se),
+            "cpu": med("cand", "cpu") / med("base", "cpu"),
+            "rss": med("cand", "rss_kb") / med("base", "rss_kb"),
+            "rss_mib": (med("cand", "rss_kb") - med("base", "rss_kb")) / 1024,
+        }
+    return out, bad
+
+
+def judge(rows: dict, rounds: int) -> dict:
+    table, bad = cells(rows, rounds)
+    if bad:
+        return {"verdict": "VOID", "notes": bad, "table": table}
+    say = lambda x: (
+        f"{name(x)}: {table[x]['ratio']:.4f} [{table[x]['lo']:.4f}, {table[x]['hi']:.4f}]"
+    )  # noqa: E731
+    owner, notes = [], []
+    for x in WIKI:
+        if table[x]["lo_all"] > 1:
+            owner.append(f"Wikidata loss: {say(x)}")
+        elif table[x]["lo"] > 1:
+            notes.append(f"above 1 alone, not among {len(WIKI)} cells: {say(x)}")
+    # `text` against the policy's envelope, each layout by itself. Wikidata's losses are judged
+    # above, so its cells enter with the interval that holds for all of them.
+    for build in ("default", "jcc32"):
+        status, lines = assess(
+            [
+                {
+                    "corpus": "text" if x[4] == "text" else "wikidata",
+                    "threads": f"{x[3]} {x[1]} {x[2]}",
+                    "point": v["ratio"],
+                    "lo": v["lo"] if x[4] == "text" else min(v["lo_all"], 1),
+                    "hi": v["hi"] if x[4] == "text" else v["hi_all"],
+                }
+                for x, v in table.items()
+                if x[0] == build and x[4] not in SECONDARY
+            ]
+        )
+        (owner if status == "owner" else notes).extend(f"{build}: {s}" for s in lines)
+    substantial = any(table[x]["hi_all"] < 1 and table[x]["ratio"] <= SUBSTANTIAL for x in WIKI)
+    for x, v in table.items():
+        if x[4] in SECONDARY and v["lo"] > 1:
+            (owner if v["ratio"] > LOSS else notes).append(f"secondary loss: {say(x)}")
+        if v["rss"] > RSS:
+            # section 2 rule 4: a bounded growth is accepted with a substantial primary gain
+            fine = substantial and v["rss_mib"] <= RSS_MIB
+            (notes if fine else owner).append(
+                f"peak RSS {v['rss']:.3f} (+{v['rss_mib']:.1f} MiB): {name(x)}"
+            )
+    gains = [x for x in CONTRACT if table[x]["hi_all"] < 1]
+    notes += [f"gain on the release-scaling cell: {say(x)}" for x in gains]
+    if owner:
+        verdict = "OWNER OR REPAIR"
+    else:
+        verdict = "ACCEPT" if gains else "NO GAIN"
+    return {"verdict": verdict, "notes": owner + notes, "table": table}
+
+
+def show(j: dict) -> str:
+    out = [f"settled-ranks, BzReader: {j['verdict']}", *(f"- {n}" for n in j["notes"]), ""]
+    out += [
+        "| cell | base ms | candidate ms | wall [95%] | CPU | peak RSS |",
+        "|---|--:|--:|---|--:|--:|",
+    ]
+    out += [
+        f"| {name(x)} | {v['base_ms']:.2f} | {v['cand_ms']:.2f} "
+        f"| {v['ratio']:.4f} [{v['lo']:.4f}, {v['hi']:.4f}] | {v['cpu']:.3f} | {v['rss']:.3f} |"
+        for x, v in j["table"].items()
+    ]
+    return "\n".join(out)
+
+
+def machine_code(side: str, text: str) -> list:
+    """The front is in both builds (#3940's route has it); its new caller only in the candidate."""
+    front = FRONT.search(text)
+    bad = []
+    if not front or "%ymm" not in text[front.end() :].split("\n\n", 1)[0]:
+        bad.append("no AVX2 front")
+    if bool(ROUTE.search(text)) != (side == "cand"):
+        bad.append("the new route is missing" if side == "cand" else "the base has the new route")
+    return bad
+
+
+def self_test() -> None:
+    assert abs(t_quantile(0.975, 11) - 2.20099) < 1e-4
+    assert abs(t_quantile(0.975, 9) - 2.26216) < 1e-4
+
+    def rows(scale, rounds: int = 10, rss: float = 100, kb: float = 100) -> dict:
+        out = {(b, p): [] for b, p, *_ in CELLS}
+        for x in CELLS:
+            b, p, d, t, c = x
+            for r in range(rounds):
+                for s in ("base", "cand"):
+                    f = scale(x) if s == "cand" else 1
+                    out[b, p].append(
+                        dict(
+                            arm=f"{d}@/w/{b}-{s}/release/examples/ab",
+                            corpus=c,
+                            threads=t,
+                            round=r,
+                            hash=c,
+                            out=1,
+                            wall=(0.25 + 0.0002 * math.sin(7 * r + (s == "base"))) * f,
+                            cpu=1,
+                            rss_kb=(rss if s == "cand" else 100) * kb,
+                        )
+                    )
+        return out
+
+    few = lambda x: 0.96 if x in WIKI and x[3] <= 4 else 1  # noqa: E731
+    but = lambda f, v: lambda x: v if f(x) else few(x)  # noqa: E731
+    cases = [
+        (rows(few), "ACCEPT"),
+        (rows(lambda x: 1), "NO GAIN"),
+        # a gain only where the public reader does not run
+        (rows(lambda x: 0.9 if x[2] == OPEN else 1), "NO GAIN"),
+        (rows(but(lambda x: x == CONTRACT[-1], 1.01)), "OWNER OR REPAIR"),
+        (
+            rows(but(lambda x: x[0] == "jcc32" and x[4] == "wikidata" and x[3] == 10, 1.02)),
+            "OWNER OR REPAIR",
+        ),
+        (rows(but(lambda x: x[4] == "wikidata-b1", 1.02)), "OWNER OR REPAIR"),
+        (rows(but(lambda x: x[4] == "text", 1.01)), "ACCEPT"),
+        (rows(but(lambda x: x[4] == "text", 1.04)), "OWNER OR REPAIR"),
+        (rows(but(lambda x: x[4] == "runs", 1.04)), "ACCEPT"),
+        (rows(but(lambda x: x[4] == "runs", 1.06)), "OWNER OR REPAIR"),
+        # memory: over 10% needs a gain of 5% somewhere, and at most 64 MiB
+        (rows(few, rss=111), "OWNER OR REPAIR"),
+        (rows(but(lambda x: x == CONTRACT[1], 0.94), rss=111), "ACCEPT"),
+        (rows(but(lambda x: x == CONTRACT[1], 0.94), rss=170, kb=1024), "OWNER OR REPAIR"),
+        (rows(few, rounds=9), "VOID"),
+    ]
+    for i, (data, want) in enumerate(cases):
+        got = judge(data, 10)
+        assert got["verdict"] == want, (i, got["verdict"], want, got["notes"])
+    wrong = rows(few)
+    wrong["default", "spread"][0]["hash"] = "other"
+    assert judge(wrong, 10)["verdict"] == "VOID"
+    print(f"score.py: the rule holds on {len(cases) + 1} made-up runs of {len(CELLS)} cells")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    j = sub.add_parser("judge")
+    j.add_argument("run", type=Path)
+    j.add_argument("--rounds", type=int, default=10)
+    m = sub.add_parser("machine-code")
+    m.add_argument("side", choices=("base", "cand"))
+    m.add_argument("file", type=Path)
+    sub.add_parser("grid")
+    sub.add_parser("self-test")
+    a = ap.parse_args()
+    if a.cmd == "grid":
+        for b, p, d, ts, cs in GRID:
+            print(b, p, d, ",".join(map(str, ts)), *cs)
+        return 0
+    if a.cmd == "self-test":
+        self_test()
+        return 0
+    if a.cmd == "machine-code":
+        bad = machine_code(a.side, a.file.read_text())
+        print(f"{a.side}: {'; '.join(bad) or 'as registered'}")
+        return 1 if bad else 0
+    rows = {}
+    for b, p in {x[:2] for x in CELLS}:
+        files = sorted(a.run.glob(f"runs-{b}-{p}-*.jsonl"))
+        rows[b, p] = [json.loads(x) for f in files for x in f.read_text().splitlines()]
+    v = judge(rows, a.rounds)
+    print(show(v))
+    v["table"] = {name(x): c for x, c in v["table"].items()}
+    (a.run / "verdict.json").write_text(json.dumps(v, indent=2) + "\n")
+    return 2 if v["verdict"] == "VOID" else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

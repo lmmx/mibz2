@@ -1,0 +1,79 @@
+# `bench-settled-front-ranks-adopt-i9`: may `settled-ranks` be a default?
+
+Frozen before any i9 run (24 December 2026). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
+that release scaling uses. It replaces the exploratory `bench-settled-front-ranks-i9` of #3994, which never ran.
+
+**Question.** `front-ranks` (#3940) lets the MTF front write Open's first pass itself, on `decode_parallel`'s fresh output only.
+`settled-ranks` runs the same front on the routes that decode into recycled buffers. Is the public streaming reader faster for it on
+the i9-10900K at few threads, at a cost elsewhere that the policy accepts?
+
+## The change
+
+- `decode_owned` (the streaming reader's workers, the in-memory pool, and #3923's pool) and `decode_block_compact` (`decode`,
+  `BzReader::new`) queue a block's ranks in a buffer of the worker's own, build its table from them and take the output buffer only
+  then. No dispatch, worker count, window, buffering or error path changes. Anything the front or the constructor declines is decoded
+  by the shipped path from its untouched symbols. No `unsafe` is added; the front's own is #3940's.
+- Where the settling walk gives up part way, the shipped route starts again from its run records. Here the table is built again from
+  the same queues.
+- The open kernel's row cap is known only near a block's end, so a late refusal costs the front's whole pass. After two in a row a
+  worker asks for one block in 15.
+
+**Unlike the prototype in #3994,** the queues are not in the output buffer: a refused block has taken no buffer, and symbols go
+back to the scanner when the walk starts, as shipped. The price is about 1 MB a worker.
+
+## VM evidence (4 vCPU, other tenants; whole process, paired, 95% t interval; not acceptance evidence)
+
+| cell | wall |
+|---|--:|
+| x1, 1 thread (`BzReader::new`) | 0.949 [0.911, 0.990] |
+| x1, 2 threads, Open workers | 0.955 [0.916, 0.996] |
+| x1, 4 threads | 0.971 [0.942, 1.001] |
+| held-out c07 (372 distinct blocks), 2 threads, Open workers | 0.943 [0.902, 0.985] |
+| x1 recompressed at `-1`, 1 and 4 threads | 0.812 [0.757, 0.870], 0.864 [0.836, 0.893] |
+| the same at `-2` | 0.816 [0.759, 0.878], 0.877 [0.825, 0.932] |
+| `text`, 1 thread | 0.963 [0.921, 1.008] |
+| `runs`, 1 and 4 threads | **1.042** [1.017, 1.069], **1.029** [1.007, 1.051] |
+
+- Instructions: one window of x1 0.934, `text` 1.006, `runs` 1.118. **`runs` is a real cost:** 5.2 million instructions, once.
+  It and `text` each have one block the front reads whole and the kernel then refuses, the stream's short last one (508,269 and 441,643 rows).
+  `max_len` does not say that a block is short.
+- An earlier 12 to 16 round sitting read x1 at 0.962 [0.908, 1.019] (1 thread) and c07 at 1.000 [0.929, 1.077] (1 thread) and 1.010 [0.934, 1.091]
+  (2 threads, Open workers). This machine cannot resolve 5% reliably.
+- The rehearsal of this runner (2 rounds) read peak RSS at 1.11 to 1.17 of the base's on x1 from 8 threads, 1.02 to 1.08 below.
+
+## The run
+
+**Arms.** One source, this commit's default build, without and with `settled-ranks`, each also with branches aligned to 32 bytes. One
+decode a process, reading a file, so the reuse of output pages between calls (#4004) does not arise.
+
+**Cells.** 47 (`score.py grid`), 10 paired rounds, about 50 minutes.
+- **The contract:** Wikidata x1 through the harness's `mibz2` arm at 1, 2, 3, 4, 6, 8, 10, 12, 16 and 20 threads, placed as
+  `bench-release-scaling` places it (one CPU a core, one other CPU held busy up to 10 threads). That arm is `BzReader::new` at one
+  thread and `BzReader::parallel` above.
+- **Open workers** at 2 and 3 threads. At those counts production still runs the eager kernel, which this change does not touch, so the reader's own
+  cells there should not move. #3402 proposes the Open kernel there. This arm is what `settled-ranks` would add on top of it.
+- **Checks:** x4 and 3,532 distinct blocks, pinned (1, 2, 4, 10) and unrestricted (4, 10); x1 in 100 and 200 kB blocks; `text`;
+  `runs`, `pattern`, `records`, `random`; and x1, `text` and `runs` in the aligned layout.
+
+**Rule** (`score.py`; paired geometric mean of wall, 95% t interval):
+
+| verdict | when |
+|---|---|
+| ACCEPT | at least one contract cell is faster, and nothing in the next row |
+| OWNER OR REPAIR | a Wikidata cell slower, in either layout; `text` outside `bench/primary_tradeoff.py`'s envelope; a secondary corpus wholly above 1 with its point over 1.05; peak RSS over 1.10, unless some Wikidata cell gains 5% or more and the growth is at most 64 MiB (section 2, rule 4) |
+| NO GAIN | anything else |
+| VOID | an error, a missing round, or outputs that differ |
+
+**"Faster" and "slower" on Wikidata** hold for all its cells at once (Bonferroni), for gains and losses alike. Most of these
+cells are expected to be exactly 1, and with a plain 95% interval on each, chance alone would show a loss in some cell of a build that changes nothing about
+as often as not. A cell wholly above 1 by its own interval is still printed.
+
+**Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 1.00; 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
+because the serial scanner is the longest station there. Open workers 0.95 to 0.98. `b1`, `b2` 0.80 to 0.92. `text` 1.00 to 1.01, `runs` 1.01 to 1.04.
+Peak RSS up to 1.17 from 8 threads.
+
+**What this does not claim.** Nothing from 8 threads up while the reader has its serial scanner. #3923's pool has none, so there the same saving could reach
+every thread count; that is the composition's question, to be measured with both on, never by multiplying the two results.
+
+**After.** ACCEPT: once #3940 has merged, `settled-ranks` joins the defaults. OWNER OR REPAIR: diagnose the named cell; no re-run to chase a
+pass. NO GAIN: record it and leave the feature off.
