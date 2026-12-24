@@ -12,7 +12,8 @@ include!("lookup.rs");
 pub(super) fn fits(bits: u32, m: usize, ncodes: usize) -> bool {
     (16..=18).contains(&bits)
         && m >= 96
-        && PREFIX + ncodes <= (u32::MAX >> bits).min(u16::MAX as u32) as usize
+        && ncodes >= 256
+        && (PREFIX - 256) + ncodes <= (u32::MAX >> bits).min(u16::MAX as u32) as usize
 }
 #[inline(always)]
 fn pull(
@@ -80,7 +81,10 @@ pub(super) fn wire<const C: usize, const S: usize>(
     let mut spans = [(0usize, 0usize); 256];
     edges.fill(STOP);
     groups.clear();
-    for (layer, letters) in ORDER.iter().copied().enumerate() {
+    // Unclassified items use identity bytes only after the last
+    // gather. All earlier nonliteral keys are above every threshold.
+    for layer in [1usize, 2, 3, 4, 0] {
+        let letters = ORDER[layer];
         for &a in letters {
             let first = cursors[a];
             let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
@@ -103,6 +107,7 @@ pub(super) fn wire<const C: usize, const S: usize>(
                 let span = (band.end() - k) as usize;
                 let dst = band.dst() as usize;
                 let raw = band.code();
+                debug_assert!(raw >= 256 || raw == a as u32);
                 let mut first_rank = 0;
                 let mut last_rank = 0;
                 if layer > 1 && raw == a as u32 {
@@ -130,8 +135,11 @@ pub(super) fn wire<const C: usize, const S: usize>(
                 } else {
                     let tag = if layer == 1 && raw == a as u32 {
                         base + (256 << bits)
+                    } else if raw < 256 {
+                        debug_assert_eq!(layer, 0);
+                        raw << bits
                     } else {
-                        (raw + PREFIX as u32) << bits
+                        (raw + (PREFIX - 256) as u32) << bits
                     };
                     q.wire(&mut edges[dst..dst + span], tag);
                     first_rank = edges[dst] & mask;
@@ -172,7 +180,7 @@ pub(super) fn wire<const C: usize, const S: usize>(
     let removed = census.iter().sum::<u32>() + tail;
     meta.visits = m - removed as usize;
     for ib in &mut meta.interior_bands {
-        ib.code += PREFIX as u32;
+        ib.code += (PREFIX - 256) as u32;
     }
     #[cfg(observe)]
     eprintln!(

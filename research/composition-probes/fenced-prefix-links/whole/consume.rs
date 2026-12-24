@@ -26,7 +26,8 @@ impl Program {
         let v = o.rle_meta.visits;
         if !(N..=m).contains(&v)
             || !(16..=18).contains(&bits)
-            || o.lens.len() + PREFIX > stop as usize
+            || o.lens.len() < 256
+            || o.lens.len() + (PREFIX - 256) > stop as usize
             || o.lens.len() != o.inline16.len()
         {
             return None;
@@ -43,7 +44,7 @@ impl Program {
         // Even a maximal legal edit suffix must fit. Roll back to
         // the existing run decoder on reservation failure. Avoid implicit
         // doubling of this larger dictionary at the first edit.
-        let cap = (PREFIX + o.lens.len() + 4095).min(stop as usize);
+        let cap = (PREFIX - 256 + o.lens.len() + 4095).min(stop as usize);
         self.slots
             .try_reserve_exact(cap.saturating_sub(self.slots.len()))
             .ok()?;
@@ -59,8 +60,8 @@ impl Program {
         }
         self.slots.truncate(PREFIX);
         self.widths.truncate(PREFIX);
-        self.slots.extend_from_slice(&o.inline16);
-        self.widths.extend_from_slice(&o.lens);
+        self.slots.extend_from_slice(&o.inline16[256..]);
+        self.widths.extend_from_slice(&o.lens[256..]);
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
         // Same validation and edits, in the dictionary that will be emitted.

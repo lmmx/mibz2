@@ -180,3 +180,24 @@ live memory and wall. The graph remains m packed slots, but the
 allocation can now grow to the next power of two. Report it and
 the dictionary/AA buffers. Diagnostic exports count charges without
 timing. All original eligibility gates applying to input remain.
+## Code-space repair, still before any whole-call timing
+
+[Untimed placement](whole/first/trace-totals) consumed 256 identity
+codes twice. With 18 address bits the stop is 16,383. In three blocks
+the existing prefix occupied 16,370, 16,373 and 16,329 slots before
+52, 68 and 56 hit positions respectively. All three ran out while
+adding edits. Fall back correctly, then change this assumption.
+
+Write layer zero **last**. Its ordinary literals can now keep their
+original codes 0..255 without ever being observed as eligible suffixes.
+Original nonliteral codes shift by 11,739. This restores the planned
+reservation, retains every productive code, and changes no success
+decision. Check full fresh dispatch including the repaired memory
+bounds and rerun all comparisons on this sole timed implementation.
+Reductions in retries are an observed property of this validation
+panel. The distinct blocks have informed this repair.
+
+The ordinary Wikidata benchmark edited no merged words. Add an explicit
+adversary reconstructed by `whole/probe.py`. The first diagnostic
+found 36 internal count-byte edits there. Verify this independently
+on the final layout.

@@ -90,6 +90,17 @@ def active(root):
         == "fc3ac235cf13db943d9d5d8ed4c670ec36cc5d025000099eab921d1e5d20e52a"
     )
     yield "active", a, 160
+    # A sparse quartet followed by a descending sequence of layers.
+    # When the count belongs to a jump it is at command offset one.
+    x = bytearray(bz2.decompress(raw)[:845000])
+    for letter in b"$:Ee12ibo":
+        for j, seq in enumerate([b"C54", b"DtB", b"c9", b"4"]):
+            m = 1000 + (letter * 4 + j) * 1234
+            z = b"~/" + bytes([letter]) * (seq[0] + 4) + seq[1:] + b"~:"
+            x[m : m + len(z)] = z
+    f = root / "isolated.bz2"
+    f.write_bytes(bz2.compress(x))
+    yield "isolated", f, 16
     plain = bz2.decompress(raw)
     # A count byte '4' can be prepended to by a '1' literal. The
     # interrupted run guard must still reject a count equal to '1'.
