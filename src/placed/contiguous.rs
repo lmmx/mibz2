@@ -27,6 +27,9 @@ const MAX_BLOCKS: usize = 16_384;
 /// Only the research arm estimates space. A caller with storage supplies its
 /// actual bound. The estimate is a capacity limit, never an output length.
 pub(crate) const MAX_OUTPUT: usize = 1 << 30;
+/// `MAX_OUTPUT`, for benchmarks
+#[doc(hidden)]
+pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
 /// Budget one production assembly piece per block. The format's 900,000
 /// rows limit the inverted input to RLE1, not the number of output bytes.
 const PER_BLOCK: usize = 1 << 20;
@@ -889,3 +892,5 @@ mod pooled_contiguous_tests {
 
 pub(crate) mod budget;
 pub(crate) mod kept;
+#[doc(hidden)]
+pub use budget::decode_direct_within;

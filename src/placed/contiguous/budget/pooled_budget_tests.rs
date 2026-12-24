@@ -83,7 +83,9 @@ fn accepted_level_transitions_and_limit_refusal() {
     let (blocks, cap, workers) = projected(&z, 10).unwrap();
     assert_eq!((blocks, workers), (9, 8));
     assert!(cap >= raw.len());
-    assert_eq!(parity(&z, 10, cap - 1), Some(0));
+    // a hard limit refuses only an output that does not fit, wherever the estimate lies
+    assert_eq!(parity(&z, 10, raw.len() - 1), Some(0));
+    assert_eq!(parity(&z, 10, raw.len()), Some(workers));
     for w in [1, 4, 10, 20] {
         let (out, width) = attempt_budget(&z, w, cap).unwrap();
         assert_eq!(width, w.min(workers));
@@ -98,10 +100,13 @@ fn refuse_after_writing_a_prefix_and_on_late_checksum_damage() {
     let mut z = good.repeat(4);
     assert!(attempt_budget(&z, 3, MAX_OUTPUT).is_some());
     // The prefix is larger than any task window at a single worker
-    // once repeated, and the last block will not fit.
+    // once repeated, and the last block will not fit its estimate: the
+    // destination grows for it, or, under a hard limit, the attempt is
+    // refused whole after writing the prefix.
     let mut short = good.repeat(25);
     short.extend(bzip2(&vec![23; 4 << 20], "-9"));
-    assert_eq!(parity(&short, 1, MAX_OUTPUT), Some(0));
+    assert_eq!(parity(&short, 1, MAX_OUTPUT), Some(1));
+    assert_eq!(parity(&short, 1, 25 * 75_000 + (4 << 20) - 1), Some(0));
     let n = z.len();
     z[n - 2] ^= 0x80;
     assert!(attempt_budget(&z, 4, MAX_OUTPUT).is_none());
