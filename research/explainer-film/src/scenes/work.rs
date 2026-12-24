@@ -6,7 +6,7 @@
 use crate::kit::act::Act;
 use crate::kit::bar::{Bar, Part};
 use crate::kit::caption::Cue;
-use crate::kit::frame::{BLOCK, REAL, counter, heading, source, tag, thousands};
+use crate::kit::frame::{BLOCK, REAL, SMALL, counter, heading, source, tag, thousands};
 use crate::kit::look::{Anchor, CELL, GOLD, HAIR, INK, PAPER, RED, SLATE, mono, rich};
 use crate::kit::ribbon::{curve, follow, stroke};
 use crate::kit::stage::{ONE_BLOCK, World, one_block};
@@ -43,14 +43,14 @@ const CUES: &[Cue] = &[
     Cue {
         from: 17.2,
         to: 22.4,
-        text: "On one thread, building the map costs more than following it.",
-        say: "Building the map takes 29 per cent of one thread's time; following it and writing, 26.",
+        text: "On one thread, building the map cost more than following it.",
+        say: "Building the map took 29 per cent of one thread's time; following it and writing, 26.",
     },
     Cue {
-        from: 22.8,
+        from: 22.6,
         to: 29.6,
-        text: "Ten times fewer steps is not ten times faster:\nevery byte is still unpacked, written and checked.",
-        say: "A tenth of the steps is not a tenth of the time. Every byte is still unpacked, written and checked.",
+        text: "Ten times fewer steps is not ten times faster:\nbuilding the map takes time, and the rest stays.",
+        say: "A tenth of the steps is not a tenth of the time: the map must be built, and unpacking, expanding and checking stay.",
     },
 ];
 
@@ -71,11 +71,10 @@ const TURN: (f32, f32) = (16.2, 17.1);
 const RUN: (f32, f32) = (17.3, 19.5);
 /// The outline of `follow it and write` is laid over `build the map`.
 const COMPARE: (f32, f32) = (20.1, 21.4);
-/// The shares have been read, and leave with their source. Following and writing are cut apart.
+/// The shares have been read, and leave.
 const READ: f32 = 22.4;
-const CUT: (f32, f32) = (23.0, 23.4);
-/// What the kept rows changed is lifted out, the rest closes up, and it is set down behind.
-const SORT: (f32, f32) = (23.7, 25.3);
+/// What does not depend on the walk comes together: expanding and checking is lifted over the map's three parts.
+const SORT: (f32, f32) = (22.9, 24.5);
 /// The bar becomes one piece, and then a small square.
 const MERGE: (f32, f32) = (28.7, 29.05);
 const FOLD: (f32, f32) = (29.0, 29.8);
@@ -88,6 +87,9 @@ const TIME: Bar = Bar { x: 92.0, y: 396.0, width: 1736.0, height: 160.0 };
 /// The rows run down the block's bar in columns this wide, one column after another. So every
 /// stretch of kept rows stands at its true place and covers its true share of the bar.
 const GRAIN: f32 = 2.0;
+
+/// What the shares of time were measured on.
+const CORPUS: &str = "The whole Wikidata file, four times over";
 
 /// Bytes of an entry, in the table of all rows and in that of the kept rows.
 const ENTRY: usize = 4;
@@ -123,8 +125,10 @@ impl Act for Work {
         }
         fframes::svgr!(<g>
             {heading(t, "Where the work goes")}
+            {tag(SMALL, 1.0 - linear(ease(t, BACK.0, BACK.1), 0.0, 0.3))}
             {tag(REAL, window(t, BACK.1 - 0.4, HOPS.0, 0.4))}
             {tag(BLOCK, window(t, HOPS.0, TURN.0 + 0.4, 0.4))}
+            {tag(CORPUS, window(t, TURN.0 + 0.4, MERGE.1, 0.4))}
             {self.miniature(t)}
             {vessel(t)}
             {self.tables(t)}
@@ -183,15 +187,17 @@ impl Work {
         let flecks = flecks(b);
         let near = 40.0_f32.powf(1.0 - away);
         let sunk = self.sunk(away) - self.sunk(1.0);
-        let transform = format!("translate({x} {sunk:.2}) scale({near:.4} 1) translate(-{x} 0)", x = ALL.x);
-        let shown = linear(away, 0.3, 0.75) * (1.0 - ease(t, HOPS.0, HOPS.0 + 0.6));
+        // The same movement brings the short table close: both tables grow alike, and the long one leaves the picture
+        let close = (b.n as f32 / b.open.m as f32).powf(ease(t, HOPS.0, HOPS.1));
+        let transform = format!("translate({x} {sunk:.2}) scale({:.4} 1) translate(-{x} 0)", near * close, x = ALL.x);
+        let shown = linear(away, 0.3, 0.75) * (1.0 - ease(t, HOPS.0 + 0.2, HOPS.0 + 0.8));
         // The entries of the first rows set out first
         let closing = |f: &Fleck| {
             let start = CLOSE.0 + 0.6 * f.row as f32 / b.n as f32;
             ease(t, start, start + CLOSE.1 - CLOSE.0 - 0.6)
         };
         let kept = if t >= CLOSE.1 {
-            gold(lerp(FEW.width * b.open.m as f32 / b.n as f32, FEW.width, ease(t, HOPS.0, HOPS.1)))
+            gold(FEW.width * b.open.m as f32 / b.n as f32 * close)
         } else if t > CLOSE.0 {
             fframes::svgr!(<path d={scatter(b, &flecks, closing)} fill={GOLD} />)
         } else {
@@ -259,8 +265,8 @@ impl Work {
             <path d={strands} fill="none" stroke={SLATE} stroke-width="1.7" stroke-opacity="0.65" />
             <path d={places} fill={INK} />
             <rect x={plate.x} y={plate.y} width={plate.width} height={plate.height} rx={6.0 * grown} fill={SLATE} />
+            <g opacity={ease(t, WORD.1 - 0.1, WORD.1 + 0.15)}>{letters}</g>
             <g opacity={ease(t, WORD.1 - 0.05, WORD.1 + 0.3)}>
-                {letters}
                 {rich(plate.x + plate.width + 28.0, plate.y + plate.height / 2.0 + 12.0, 38.0, Anchor::Start, "stored once")}
             </g>
             {below("the text, from its first letter to its last", ease(t, WORD.0 + 0.4, WORD.0 + 0.8))}
@@ -296,23 +302,24 @@ impl Work {
 
     /// One thread's time, in the order in which it is spent; then sorted by what it depends on.
     fn time<'a>(&'a self, t: f32) -> Svgr<'a> {
-        if t <= TURN.1 - 0.2 {
+        if t <= TURN.1 - 0.4 {
             return Svgr::empty();
         }
         if t >= MERGE.1 {
             return folded(ease(t, FOLD.0, FOLD.1));
         }
         let tasks = tasks(&self.0.trace.bench);
-        let each: Vec<Svgr<'a>> = pieces(t).iter().map(|&p| piece(t, &tasks, p)).collect();
+        // The part that is lifted passes over the others
+        let each: Vec<Svgr<'a>> = [0, 1, 2, 4, 3].map(|i| piece(t, &tasks, i)).into();
         let merged = ease(t, MERGE.0, MERGE.1);
         fframes::svgr!(<g>
-            <g opacity={window(t, TURN.1 - 0.2, READ + 0.4, 0.4)}>
+            <g opacity={window(t, TURN.1 - 0.4, READ + 0.4, 0.4)}>
                 {rich(TIME.x, TIME.y - 102.0, 38.0, Anchor::Start, "one thread’s time")}
             </g>
             {each}{shares(t, &tasks)}{now(t, &tasks)}
             <g opacity={1.0 - merged}>{names(t, &tasks)}{groups(t, &tasks)}</g>
             <g opacity={merged}>{folded(0.0)}</g>
-            {source(&measured(&self.0.trace.bench), window(t, RUN.0, READ + 0.4, 0.4))}
+            {source(&measured(&self.0.trace.bench), window(t, RUN.0, MERGE.1, 0.4))}
         </g>)
     }
 }
@@ -435,53 +442,55 @@ fn kind<'a>(t: f32, kinds: &[Kind; 3], i: usize) -> Svgr<'a> {
     let (a, z) = (FEW.span(&kinds.map(Kind::above), i), ALL.span(&kinds.map(Kind::below), i));
     let (top, foot, end) = (FEW.y + EDGE, FEW.y + FEW.height, ALL.y + ALL.height);
     let share = |of: fn(&Kind) -> usize| format!("{:.1}%", 100.0 * of(&k) as f32 / kinds.iter().map(of).sum::<usize>() as f32);
-    // Once the long words are written, they are what the caption speaks of
-    let quiet = if i < 2 { 1.0 - 0.4 * ease(t, KINDS[2].0, KINDS[2].0 + 0.5) } else { 1.0 };
     let (over, under) = ((a.0 + a.1) / 2.0, (z.0 + z.1) / 2.0);
+    // One cell is so narrow that its figure has to be smaller
+    let size = |(x0, x1): (f32, f32)| if x1 - x0 < 110.0 { 28.0 } else { 34.0 };
     fframes::svgr!(<g>
         {slab(a, (top, lerp(top, foot, linear(down, 0.0, 0.16))), k.fill, 1.0)}
         {fan((a, foot), (z, ALL.y), linear(down, 0.16, 0.84), k.sash)}
         {slab(z, (ALL.y, lerp(ALL.y, end, linear(down, 0.84, 1.0))), k.fill, 1.0)}
-        <g opacity={linear(down, 0.05, 0.3) * quiet}>
+        <g opacity={linear(down, 0.05, 0.3)}>
             {rich(over - k.aside, FEW.y - 18.0, 36.0, Anchor::Middle, k.name)}
-            {mono(over, (top + foot) / 2.0 + 12.0, 34.0, true, k.ink, Anchor::Middle, share(|k| k.hops))}
+            {mono(over, (top + foot) / 2.0 + 12.0, size(a), true, k.ink, Anchor::Middle, share(|k| k.hops))}
         </g>
-        <g opacity={linear(down, 0.86, 1.0) * quiet}>
-            {mono(under, (ALL.y + end) / 2.0 + 12.0, 34.0, true, k.ink, Anchor::Middle, share(|k| k.letters))}
+        <g opacity={linear(down, 0.86, 1.0)}>
+            {mono(under, (ALL.y + end) / 2.0 + 12.0, size(z), true, k.ink, Anchor::Middle, share(|k| k.letters))}
         </g>
     </g>)
 }
 
-/// A stretch of the thread's work: its share in per cent, and whether it is there for every byte, whatever the walk.
+/// A stretch of the thread's work: its share in per cent, and whether it is the same whatever the walk.
 #[derive(Clone, Copy)]
 struct Task {
     name: &'static str,
     share: f32,
-    bytes: bool,
+    same: bool,
 }
 
 /// In the order in which one thread does them.
-fn tasks(b: &Bench) -> [Task; 6] {
+fn tasks(b: &Bench) -> [Task; 5] {
     let s = &b.costs.share;
     [
-        Task { name: "unpack", share: s.huffman + s.mtf, bytes: true },
-        Task { name: "build the map", share: s.pass1 + s.induction + s.wiring, bytes: false },
-        Task { name: "follow it", share: s.chase, bytes: false },
-        Task { name: "write", share: s.spelling, bytes: true },
-        Task { name: "expand and check", share: s.settle, bytes: true },
-        Task { name: "other", share: s.other, bytes: false },
+        Task { name: "unpack", share: s.huffman + s.mtf, same: true },
+        Task { name: "build the map", share: s.pass1 + s.induction + s.wiring, same: false },
+        Task { name: "follow it and write", share: s.chase + s.spelling, same: false },
+        Task { name: "expand and check", share: s.settle, same: true },
+        Task { name: "other", share: s.other, same: false },
     ]
 }
 
+/// The one task that has to move for the two groups to stand together, and the group behind it.
+const LAST: usize = 3;
+const MAP: (usize, usize) = (1, 2);
+
 /// What was measured, and where.
 fn measured(b: &Bench) -> String {
-    const NUMBER: [&str; 5] = ["no", "one", "two", "three", "four"];
     let chip = b.machine.split([' ', ',']).find(|w| w.starts_with("i9")).expect("the processor's name");
-    format!("One thread, {} copies, {chip}, {}", NUMBER[b.costs.copies], b.costs.version)
+    format!("mibz2 {}, one thread, {chip}. Shares of its time, rounded", b.costs.version.trim_start_matches('v'))
 }
 
 /// Left edge of the first and right edge of the last of these tasks, in the order of the work.
-fn span(tasks: &[Task; 6], first: usize, last: usize) -> (f32, f32) {
+fn span(tasks: &[Task; 5], first: usize, last: usize) -> (f32, f32) {
     let parts = tasks.map(|k| Part { share: k.share, fill: SLATE });
     (TIME.span(&parts, first).0, TIME.span(&parts, last).1)
 }
@@ -495,113 +504,89 @@ fn reached(x: f32) -> f32 {
     lerp(RUN.0, RUN.1, (x - TIME.x) / TIME.width)
 }
 
-/// How far task `i` has moved from its first place, right and up: over the others, and down behind them.
-fn moved(t: f32, tasks: &[Task; 6], i: usize) -> (f32, f32) {
+/// How far task `i` has moved from its first place, right and up: over the others, and down before them.
+fn moved(t: f32, tasks: &[Task; 5], i: usize) -> (f32, f32) {
     let width = |first, last| span(tasks, first, last).1 - span(tasks, first, last).0;
     let across = ease(t, SORT.0 + 0.4, SORT.1 - 0.4);
     match i {
-        1 | 2 => (across * width(3, 4), 240.0 * (ease(t, SORT.0, SORT.0 + 0.5) - ease(t, SORT.1 - 0.5, SORT.1))),
-        3 | 4 => (-across * width(1, 2), 0.0),
+        LAST => (-across * width(MAP.0, MAP.1), 240.0 * (ease(t, SORT.0, SORT.0 + 0.5) - ease(t, SORT.1 - 0.5, SORT.1))),
+        _ if (MAP.0..=MAP.1).contains(&i) => (across * width(LAST, LAST), 0.0),
         _ => (0.0, 0.0),
     }
 }
 
 /// How dark task `i` is printed: first those that are compared stand out, then those that no walk can shorten.
-fn tone(t: f32, tasks: &[Task; 6], i: usize) -> f32 {
-    let compared = lerp(1.0, f32::from((1..4).contains(&i)), ease(t, COMPARE.0 - 0.3, COMPARE.0 + 0.2));
-    lerp(compared, f32::from(tasks[i].bytes), ease(t, SORT.0, SORT.1))
-}
-
-/// The pieces of the bar, each with its first and its last task. Following and writing are one until they are cut.
-fn pieces(t: f32) -> &'static [(usize, usize)] {
-    if t < CUT.0 { &[(0, 0), (1, 1), (2, 3), (4, 4), (5, 5)] } else { &[(0, 0), (1, 1), (2, 2), (3, 3), (4, 4), (5, 5)] }
+fn tone(t: f32, tasks: &[Task; 5], i: usize) -> f32 {
+    let compared = lerp(1.0, f32::from((MAP.0..=MAP.1).contains(&i)), ease(t, COMPARE.0 - 0.3, COMPARE.0 + 0.2));
+    lerp(compared, f32::from(tasks[i].same), ease(t, SORT.0, SORT.1))
 }
 
 /// One piece, as far as the time has run.
-fn piece<'a>(t: f32, tasks: &[Task; 6], (first, last): (usize, usize)) -> Svgr<'a> {
-    let (a, z) = span(tasks, first, last);
-    let (dx, up) = moved(t, tasks, first);
+fn piece<'a>(t: f32, tasks: &[Task; 5], i: usize) -> Svgr<'a> {
+    let (a, z) = span(tasks, i, i);
+    let (dx, up) = moved(t, tasks, i);
     let (x, y) = ((a + dx, z.min(front(t)) + dx), (TIME.y - up, TIME.y - up + TIME.height));
-    fframes::svgr!(<g>{slab(x, y, PALE, 1.0)}{slab(x, y, SLATE, tone(t, tasks, first))}</g>)
+    fframes::svgr!(<g>{slab(x, y, PALE, 1.0)}{slab(x, y, SLATE, tone(t, tasks, i))}</g>)
 }
 
-/// What each piece is called. `follow it and write` is one name until the two are cut apart.
-fn names<'a>(t: f32, tasks: &[Task; 6]) -> Svgr<'a> {
-    let apart = ease(t, CUT.0, CUT.1);
-    let pair = span(tasks, 2, 3);
-    let set = |x: f32, up: f32, since: f32, text: &str| {
-        let shown = ease(t, reached(since), reached(since) + 0.35);
-        fframes::svgr!(<g opacity={shown}>{rich(x, TIME.y - 34.0 - up, 40.0, Anchor::Middle, text)}</g>)
-    };
-    let middle = (pair.0 + pair.1) / 2.0;
-    let each: Vec<Svgr<'a>> = (0..5)
+/// What each piece is called. The last one is too narrow for a name above it.
+fn names<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
+    let each: Vec<Svgr<'a>> = (0..=LAST)
         .map(|i| {
             let (a, z) = span(tasks, i, i);
             let (dx, up) = moved(t, tasks, i);
-            let own = (a + z) / 2.0 + dx;
-            match i {
-                2 => set(lerp(middle - 80.0, own, apart), up, pair.0, tasks[i].name),
-                3 => set(lerp(middle + 108.0, own, apart), up, pair.0, tasks[i].name),
-                _ => set(own, up, a, tasks[i].name),
-            }
+            let shown = ease(t, reached(a), reached(a) + 0.35);
+            fframes::svgr!(<g opacity={shown}>{rich((a + z) / 2.0 + dx, TIME.y - 34.0 - up, 40.0, Anchor::Middle, tasks[i].name)}</g>)
         })
         .collect();
-    fframes::svgr!(<g>{each}<g opacity={1.0 - ease(t, CUT.0, CUT.0 + 0.25)}>{set(middle + 28.0, 0.0, pair.0, "and")}</g></g>)
+    fframes::svgr!(<g>{each}</g>)
 }
 
 /// The share of each part, inside it, while nothing moves.
-fn shares<'a>(t: f32, tasks: &[Task; 6]) -> Svgr<'a> {
+fn shares<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
     let gone = 1.0 - ease(t, READ, READ + 0.4);
-    if gone <= 0.0 {
-        return Svgr::empty();
-    }
-    let each: Vec<Svgr<'a>> = pieces(t)[..4]
-        .iter()
-        .map(|&(first, last)| {
-            let (a, z) = span(tasks, first, last);
-            let dark = linear(tone(t, tasks, first), 0.4, 0.8);
-            let share: f32 = tasks[first..=last].iter().map(|k| k.share).sum();
+    // The last part's name makes room for the rules under the groups, and stands beside their names
+    let other = lerp(44.0, 82.0, ease(t, SORT.0, SORT.1));
+    let each: Vec<Svgr<'a>> = (0..=LAST)
+        .filter(|_| gone > 0.0)
+        .map(|i| {
+            let (a, z) = span(tasks, i, i);
+            let dark = linear(tone(t, tasks, i), 0.4, 0.8);
             let (x, y) = ((a + z) / 2.0, TIME.y + TIME.height / 2.0 + 15.0);
-            let set = |ink| mono(x, y, 42.0, true, ink, Anchor::Middle, format!("{share:.1}%"));
+            let set = |ink| mono(x, y, 42.0, true, ink, Anchor::Middle, format!("{:.0}%", tasks[i].share));
             fframes::svgr!(<g opacity={ease(t, reached(z) - 0.1, reached(z) + 0.2)}>
                 <g opacity={1.0 - dark}>{set(INK)}</g><g opacity={dark}>{set("#FFFFFF")}</g>
             </g>)
         })
         .collect();
-    // The last part is too narrow for its figure
-    let (right, y) = (TIME.x + TIME.width, TIME.y + TIME.height + 44.0);
-    fframes::svgr!(<g opacity={gone}>
-        {each}
-        <g opacity={ease(t, RUN.1, RUN.1 + 0.3)}>
-            {rich(right - 82.0, y, 34.0, Anchor::End, tasks[5].name)}
-            {mono(right, y, 30.0, true, INK, Anchor::End, format!("{:.1}%", tasks[5].share))}
+    fframes::svgr!(<g>
+        <g opacity={gone}>{each}</g>
+        <g opacity={window(t, RUN.1, MERGE.1, 0.3)}>
+            {rich(TIME.x + TIME.width, TIME.y + TIME.height + other, 34.0, Anchor::End, tasks[LAST + 1].name)}
         </g>
     </g>)
 }
 
-/// In red, what happens now: the time that runs, the outline of one part laid over another, the cut.
-fn now<'a>(t: f32, tasks: &[Task; 6]) -> Svgr<'a> {
-    let (map, pair, write) = (span(tasks, 1, 1), span(tasks, 2, 3), span(tasks, 3, 3));
-    let line = |x: f32, shown: f32| {
-        let (y, height) = (TIME.y - 14.0, TIME.height + 28.0);
-        fframes::svgr!(<rect x={x - 2.5} y={y} width="5" height={height} fill={RED} opacity={shown} />)
-    };
-    let x = lerp(pair.0, map.0, ease(t, COMPARE.0 + 0.5, COMPARE.1));
+/// In red, what happens now: the time that runs, and the outline of one part laid over another.
+fn now<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
+    let (map, follow) = (span(tasks, MAP.0, MAP.0), span(tasks, MAP.1, MAP.1));
+    let x = lerp(follow.0, map.0, ease(t, COMPARE.0 + 0.5, COMPARE.1));
     fframes::svgr!(<g>
-        {line(front(t), window(t, RUN.0 - 0.3, RUN.1 + 0.3, 0.25))}
-        <rect x={x} y={TIME.y - 7.0} width={pair.1 - pair.0} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
+        <rect x={front(t) - 2.5} y={TIME.y - 14.0} width="5" height={TIME.height + 28.0} fill={RED}
+            opacity={window(t, RUN.0 - 0.3, RUN.1 + 0.3, 0.25)} />
+        <rect x={x} y={TIME.y - 7.0} width={follow.1 - follow.0} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
             stroke-width="5" opacity={window(t, COMPARE.0, READ + 0.3, 0.3)} />
-        {line(write.0, window(t, CUT.0 - 0.2, CUT.1 + 0.3, 0.2))}
     </g>)
 }
 
-/// Under the sorted bar, what each of its two groups depends on.
-fn groups<'a>(t: f32, tasks: &[Task; 6]) -> Svgr<'a> {
+/// Under the sorted bar, what each of its two groups depends on, and its share.
+fn groups<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
     if t < SORT.1 {
         return Svgr::empty();
     }
-    let (first, last) = span(tasks, 0, 4);
-    let middle = first + (span(tasks, 0, 0).1 - span(tasks, 0, 0).0) + (span(tasks, 3, 4).1 - span(tasks, 3, 4).0);
+    let (first, last) = span(tasks, 0, LAST);
+    let share = |same: bool| tasks[..=LAST].iter().filter(|k| k.same == same).map(|k| k.share).sum::<f32>();
+    let middle = first + TIME.width * share(true) / 100.0;
     let group = |x0: f32, x1: f32, start: f32, fill: &'static str, text: &str| {
         let y = TIME.y + TIME.height + 24.0;
         let width = (x1 - x0 - 2.0) * ease(t, start, start + 0.6);
@@ -611,8 +596,8 @@ fn groups<'a>(t: f32, tasks: &[Task; 6]) -> Svgr<'a> {
         </g>)
     };
     fframes::svgr!(<g>
-        {group(first, middle, SORT.1 + 0.1, SLATE, "every byte, whatever the walk")}
-        {group(middle, last, SORT.1 + 0.9, GOLD, "a map, and a tenth of the steps")}
+        {group(first, middle, SORT.1 + 0.1, SLATE, &format!("`{:.0}%` the same, whatever the walk", share(true)))}
+        {group(middle, last, SORT.1 + 0.9, HALF, &format!("`{:.0}%` the map, its hops and their words", share(false)))}
     </g>)
 }
 
@@ -680,6 +665,9 @@ mod tests {
         let b = Trace::load().bench;
         assert_eq!(b.costs.threads, 1);
         assert!((tasks(&b).iter().map(|k| k.share).sum::<f32>() - 100.0).abs() < 0.05);
-        assert_eq!(measured(&b), "One thread, four copies, i9-10900K, v0.5.33");
+        assert_eq!(measured(&b), "mibz2 0.5.33, one thread, i9-10900K. Shares of its time, rounded");
+        assert_eq!((b.costs.copies, CORPUS), (4, "The whole Wikidata file, four times over"));
+        assert!(CUES[3].say.contains("29 per cent") && CUES[3].say.ends_with("26."));
+        assert_eq!(tasks(&b).map(|k| k.share.round() as usize), [21, 29, 26, 20, 3]);
     }
 }

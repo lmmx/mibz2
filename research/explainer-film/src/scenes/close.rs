@@ -4,7 +4,7 @@ use super::opening::Walks;
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
 use crate::kit::frame::source;
-use crate::kit::look::GOLD_PALE;
+use crate::kit::look::PAPER;
 use crate::kit::stage::World;
 use crate::kit::time::{arrive, ease};
 use crate::kit::whole::WholeLook;
@@ -14,27 +14,28 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Close(pub Arc<World>);
 
-const SECONDS: f32 = 6.0;
+const SECONDS: f32 = 7.0;
 
 const CUES: &[Cue] = &[
     Cue {
         from: 0.5,
-        to: 5.8,
-        text: "A [return word] is the text between two kept rows.",
-        say: "A return word: the text between two kept rows.",
+        to: 7.0,
+        text: "A _return word_ is the text from one kept row to the next.",
+        say: "A return word: the text from one kept row to the next.",
     },
 ];
 
 /// The letters come in, and both walks run over them once more, faster than in the opening: two steps a frame.
 const LETTERS: (f32, f32) = (0.05, 0.4);
 const WALKS: Walks = Walks { steps: (0.45, 1.0), hops: (1.35, 2.6), rest: 0.04 };
-/// One word is marked while the sentence stands. The last line comes when it is still again.
-const WORD: (f32, f32) = (3.2, 5.6);
-const LAST: f32 = 3.8;
+/// All but the first word steps back. That picture and its sentence stay: a player stops on the last frame.
+const WORD: (f32, f32) = (2.9, 3.5);
+const LAST: f32 = 3.5;
 
 impl Act for Close {
     const NAME: &'static str = "Close";
     const CHAPTER: Option<&'static str> = None;
+    const STAYS: bool = true;
 
     fn seconds(&self) -> f32 {
         SECONDS
@@ -54,22 +55,21 @@ impl Act for Close {
             fframes::svgr!(<g>{WALKS.draw(w, w.middle(), t)}{w.draw(w.middle(), letters)}</g>)
         };
         fframes::svgr!(<g>
-            {self.word(t)}{text}
-            {source("mibz2 0.5.36. Every diagram is drawn from recorded data.", arrive(t, LAST, LAST + 0.4))}
+            {text}{self.rest(t)}
+            {source("mibz2 0.5.36. Texts, counts and speeds come from recorded runs. The lanes are a model.", arrive(t, LAST, LAST + 0.4))}
         </g>)
     }
 }
 
 impl Close {
-    /// A wash behind the first word, from its post to the next one.
-    fn word<'a>(&'a self, t: f32) -> Option<Svgr<'a>> {
+    /// Paper over everything behind the second post: what is left in ink is the first word, between its two posts.
+    fn rest<'a>(&'a self, t: f32) -> Option<Svgr<'a>> {
         let w = &self.0.stage.whole;
         let p = w.middle();
-        let grown = ease(t, WORD.0, WORD.0 + 0.5);
-        let (x0, x1) = (p.at(w.hops[0]) + 5.0, p.at(w.hops[1]) - 5.0);
-        (grown > 0.0).then(|| {
-            fframes::svgr!(<rect x={x0} y={p.y - 33.0} width={(x1 - x0) * grown} height="66" rx="4" fill={GOLD_PALE}
-                opacity={1.0 - ease(t, WORD.1 - 0.4, WORD.1)} />)
+        let gone = 0.74 * ease(t, WORD.0, WORD.1);
+        let from = p.at(w.hops[1]) + 4.5;
+        (gone > 0.0).then(|| {
+            fframes::svgr!(<rect x={from} y={p.y - 140.0} width={1920.0 - from} height="280" fill={PAPER} opacity={gone} />)
         })
     }
 }
@@ -79,7 +79,7 @@ mod tests {
     use crate::kit::whole::Whole;
     use crate::trace::Trace;
 
-    /// The marked letters, from the first post to the second, are a return word: the first one of the tour.
+    /// The letters that stay in ink, from the first post to the second, are a return word: the first one of the tour.
     #[test]
     fn the_marked_word_is_the_first_of_the_tour() {
         let t = Trace::load().mini;

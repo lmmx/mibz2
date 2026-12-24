@@ -24,6 +24,9 @@ const NONE: u16 = 256;
 struct Snapshot {
     step: usize,
     size: usize,
+    /// Steps that the walk through the text still has: one for each kept row, and one for each row of
+    /// a long run that no join has taken yet.
+    steps: usize,
     pieces: Vec<Piece>,
 }
 
@@ -69,10 +72,13 @@ impl Loom {
         let mut tally = Tally::default();
         let mut snapshots = Vec::with_capacity(SNAPSHOTS + 1);
         let every = b.open.steps as f32 / SNAPSHOTS as f32;
+        // Joins take the rows from the last one down
+        let long = |rows: usize| b.strips.iter().map(|&(row, wide, _)| rows.saturating_sub(row).min(wide)).sum::<usize>();
         let mut step = 0;
         loop {
             if step as f32 >= every * snapshots.len() as f32 || remaining == 0 {
-                snapshots.push(Self::snapshot(step, b.open.m + remaining, &lands, &leaves, &width, &letter));
+                let now = Self::snapshot(step, b.open.m + remaining, &lands, &leaves, &width, &letter);
+                snapshots.push(Snapshot { steps: b.open.m + long(remaining), ..now });
             }
             if remaining == 0 {
                 break;
@@ -131,13 +137,13 @@ impl Loom {
                 p
             })
             .collect();
-        Snapshot { step, size, pieces }
+        Snapshot { step, size, steps: size, pieces }
     }
 
-    /// The recorded state nearest to `progress` (0 to 1 of the steps): its step and rows left.
+    /// The recorded state nearest to `progress` (0 to 1 of the joins): joins made, and steps left in the walk.
     pub fn counts(&self, progress: f32) -> (usize, usize) {
         let s = self.at(progress);
-        (s.step, s.size - self.m)
+        (s.step, s.steps)
     }
 
     fn at(&self, progress: f32) -> &Snapshot {

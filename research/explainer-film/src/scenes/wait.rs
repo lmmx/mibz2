@@ -1,9 +1,9 @@
-//! What the walk is in memory, why each step waits, and what lbzip2 does about it.
+//! What the walk is in memory, why each step waits, and what bzip2 and lbzip2 do about it.
 
 use super::walk::{climb, flying};
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::frame::{BLOCK, counter, source, tag};
+use crate::kit::frame::{BLOCK, SMALL, counter, source, tag};
 use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CELL, INK, INK2, PAPER, RED, SLATE, mono, rich};
@@ -24,20 +24,20 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.3,
         to: 5.7,
-        text: "In memory, each row is one number: the next row, and a letter.",
+        text: "In memory, each row holds the next row's number and a letter.",
         say: "In memory, the diagram is one table. An entry packs the next row's number with this row's letter.",
     },
     Cue {
         from: 6.1,
         to: 10.9,
-        text: "The next address is inside the answer, so each step waits.",
+        text: "Each entry names the next row, so every step must wait.",
         say: "The walk jumps all over the table, and each load has to wait for the last.",
     },
     Cue {
-        from: 11.3,
-        to: 16.4,
-        text: "lbzip2 works during the wait, and decodes many blocks at once.",
-        say: "lbzip2 expands counts and updates the checksum during that wait, and decodes a block on every thread.",
+        from: 11.2,
+        to: 16.5,
+        text: "bzip2 works during the wait. lbzip2 does so on many blocks at once.",
+        say: "bzip2 expands counts and updates the checksum during that wait. lbzip2 does so on every thread.",
     },
     Cue {
         from: 16.8,
@@ -75,7 +75,7 @@ const BACK: (f32, f32) = (16.4, 17.4);
 const COUNT: usize = 15;
 const SLOW: usize = 3;
 const LOADS: (f32, f32, f32) = (7.25, 8.95, 10.1);
-/// lbzip2: the lane goes up, work fills in, first in one wait and then in all, and more lanes join it.
+/// bzip2: the lane goes up, work fills in, first in one wait and then in all. lbzip2: more lanes join it.
 const CLEAR: (f32, f32) = (11.1, 11.4);
 const LIFT: (f32, f32) = (11.35, 12.0);
 const WORK: f32 = 12.1;
@@ -109,9 +109,11 @@ impl Act for Wait {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         fframes::svgr!(<g>
+            {tag(SMALL, (1.0 - ease(t, OUT.0, OUT.0 + 0.3)).max(ease(t, BACK.1 - 0.3, BACK.1)))}
+            {tag(BLOCK, window(t, OUT.0 + 0.2, CLEAR.1, 0.3))}
             {(t > OUT.0 && t < CLEAR.1).then(|| self.real(t))}
             {(t < OUT.1).then(|| self.words(t))}
-            {(t > FIRST[0].come.0 && t < OUT.0 + 0.3).then(|| self.first_loads(t))}
+            {(t > FIRST[0].come.0 && t < OUT.0).then(|| self.first_loads(t))}
             {(t > LOADS.0 && t < BACK.0 + 0.3).then(|| self.lanes(t))}
             {(t > BACK.0).then(|| self.visits(t))}
         </g>)
@@ -167,7 +169,11 @@ impl Wait {
         let (start, end) = if row == w.walk[0] {
             NUMBER
         } else {
-            let late = (OTHERS.1 - OTHERS.0 - 0.55) * row as f32 / w.n as f32;
+            // Lines of one run are so close that their numbers have to go one behind another
+            let breaks = |row: usize| row > 0 && w.psi[row] != w.psi[row - 1] + 1;
+            let run = (0..=row).filter(|&q| breaks(q)).count();
+            let place = (0..row).rev().take_while(|&q| !breaks(q + 1)).count();
+            let late = 0.045 * place as f32 + 0.012 * run as f32;
             (OTHERS.0 + late, OTHERS.0 + late + 0.55)
         };
         let p = ease(t, start, end);
@@ -190,7 +196,8 @@ impl Wait {
             .map(|(k, load)| {
                 let row = w.walk[k];
                 let p = ease(t, load.come.0, load.come.1);
-                let replaced = FIRST.get(k + 1).map_or(1.0, |next| 1.0 - ease(t, next.come.0 + 0.1, next.come.1));
+                // It is gone before the next one gets there
+                let replaced = FIRST.get(k + 1).map_or(1.0, |next| 1.0 - ease(t, next.come.0, lerp(next.come.0, next.come.1, 0.5)));
                 let hot = window(t, load.come.0, load.lead.1 + 0.1, 0.2);
                 let high = r.head + r.tile + 11.0;
                 fframes::svgr!(<g>
@@ -203,7 +210,8 @@ impl Wait {
             })
             .collect();
         let named = ease(t, NAMED, NAMED + 0.35);
-        fframes::svgr!(<g opacity={1.0 - ease(t, OUT.0, OUT.0 + 0.3)}>
+        // All of this belongs to the table where it stands: it leaves before the table moves
+        fframes::svgr!(<g opacity={1.0 - ease(t, OUT.0 - 0.35, OUT.0)}>
             <g opacity={named}>
                 {rich(WORD.0 + PARTS.0 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "next row, 24 bits")}
                 {rich(WORD.0 + PARTS.0 + PARTS.1 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "letter, 8 bits")}
@@ -296,7 +304,6 @@ impl Wait {
                 <rect x={LEFT} y={ny} width={RIGHT - LEFT} height={nh} fill={CELL} stroke={INK2} stroke-width="1.6" />
                 <rect x={LEFT} y={ly} width={RIGHT - LEFT} height={lh} fill={INK2} opacity="0.6" />
             </g>
-            {tag(BLOCK, known)}
             <g opacity={known}>{rich(LEFT, TABLE - 24.0, 38.0, Anchor::Start, &size)}</g>
             {each}
         </g>)
@@ -338,8 +345,8 @@ impl Wait {
         </g>)
     }
 
-    /// The lane of time. Then what lbzip2 makes of it: work inside the waits, and such a lane on every
-    /// thread, each with a block of its own.
+    /// The lane of time. Then what decoders make of it: work inside the waits, and in lbzip2 such a lane
+    /// on every thread, each with a block of its own.
     fn lanes<'a>(&'a self, t: f32) -> Svgr<'a> {
         let up = ease(t, LIFT.0, LIFT.1);
         let (x0, y0) = (lerp(LEFT, 250.0, up), lerp(LANE, 250.0, up));
@@ -405,14 +412,14 @@ fn lane_labels<'a>(t: f32, piece: f32) -> Svgr<'a> {
     fframes::svgr!(<g>
         <g opacity={told}>
             <path d={first} fill="none" stroke={INK} stroke-width="3" />
-            {rich(LEFT, foot + 44.0, 38.0, Anchor::Start, "each wait: about 60 cycles")}
+            {rich(LEFT, foot + 44.0, 38.0, Anchor::Start, "one wait: about 60 cycles")}
             {rich(RIGHT - 74.0, foot + 44.0, 38.0, Anchor::End, "time")}
             <path d={arrow} fill="none" stroke={INK} stroke-width="3" />
         </g>
-        {source("i9-10900K: random reads over 4 MiB", told)}
+        {source("Rows: this block's own walk. Cycles: a memory probe, random reads over 4 MiB, i9-10900K", told)}
         <g opacity={work}>
             <path d={format!("M{piece:.1} 258V222H{:.1}", piece + 26.0)} fill="none" stroke={INK} stroke-width="3" />
-            {rich(piece + 38.0, 233.0, 38.0, Anchor::Start, "expand counts, update the checksum")}
+            {rich(piece + 38.0, 233.0, 38.0, Anchor::Start, "write, expand counts, update the checksum")}
         </g>
         {source("Schematic: the pieces of work are not to scale", work)}
         <g opacity={more}>{dots}</g>

@@ -2,7 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::frame::bracket;
+use crate::kit::frame::{SMALL, bracket, tag};
 use crate::kit::lane::waits;
 use crate::kit::line::{LineLook, LinePose};
 use crate::kit::look::{Anchor, CELL, GOLD, HAIR, INK, INK2, PAPER, RED, hue, letter, mono, rich};
@@ -22,26 +22,26 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.4,
         to: 6.0,
-        text: "A copy writes 16 bytes. The next one covers the spare ones.",
+        text: "A short word takes a 16-byte copy.\nThe next one covers the spare bytes.",
         say: "A short word is copied as a full sixteen bytes. The next copy covers the spare ones.",
     },
     Cue {
         from: 6.2,
         to: 11.7,
-        text: "The last word is a count: the run goes on across the seam.",
-        say: "The last word is a count, two more of the same. The run crosses a seam.",
+        text: "The last word is a count: two more of the letter before it.",
+        say: "The last word is a count: two more exclamation marks. It belongs to the letter before it.",
     },
     Cue {
         from: 12.0,
         to: 16.0,
-        text: "The checksum covers the finished text, and it matches.",
-        say: "The stored checksum is that of the finished text. It matches.",
+        text: "The finished text must have the stored checksum.",
+        say: "A checksum of the finished text must equal the stored one. It does.",
     },
     Cue {
         from: 16.4,
         to: 23.7,
-        text: "The same bytes, by another path:\n14 joins and six hops, not 33 steps that wait.",
-        say: "Both decoders give the same bytes. One took 33 steps, each waiting for the last; the other, fourteen joins and six hops.",
+        text: "The same bytes, by another path:\n14 joins, then six waits instead of 33.",
+        say: "Both decoders give the same bytes. One waited thirty-three times. The other made fourteen joins, and waited six times.",
     },
 ];
 
@@ -61,9 +61,11 @@ const SUM: (f32, f32) = (12.6, 15.1);
 const SET: (f32, f32) = (16.1, 16.7);
 /// The text goes up, to make room for what each walk took.
 const RISE: (f32, f32) = (16.2, 17.0);
-/// Both walks, once more: they start and end together. The joins are done `JOINED` of the way.
-const WALKS: (f32, f32) = (17.0, 21.5);
-const JOINED: f32 = 0.37;
+/// Both walks, once more, one after the other: side by side they would look like a race. The joins come
+/// before the hops.
+const STEPS: (f32, f32) = (17.0, 19.3);
+const JOINS: (f32, f32) = (19.5, 20.9);
+const HOPS: (f32, f32) = (21.0, 22.4);
 /// The share of waiting in a step and in a hop: drawn alike for all, because the scene counts and does not measure.
 const WAIT: f32 = 0.4;
 const GONE: f32 = 23.5;
@@ -90,11 +92,12 @@ impl Act for Settle {
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
-        if t < OPENS.0 {
+        let drawn = if t < OPENS.0 {
             fframes::svgr!(<g>{self.places(t)}{self.line(t)}{self.copies(t)}{self.run(t)}</g>)
         } else {
             fframes::svgr!(<g>{self.text(t)}{self.run(t)}{self.checksum(t)}{self.paths(t)}</g>)
-        }
+        };
+        fframes::svgr!(<g>{tag(SMALL, ease(t, 0.2, 0.6))}{drawn}</g>)
     }
 }
 
@@ -294,10 +297,16 @@ impl Settle {
         tiles.push(fframes::svgr!(<g opacity={shut}>{sized(middle(count), p.y, TEXT, run.count)}</g>));
         tiles.extend(w.hops[..w.hops.len() - 1].iter().map(|&k| post(p.at(k), p.y - 36.0, p.y + 36.0, 1.0)));
         let walks = (open >= 1.0).then(|| {
-            let dots = window(t, WALKS.0 - 0.4, WALKS.1 + 0.5, 0.3);
-            // Both walkers stand at the start before they set out; the lower one until the joins are done
-            let ready = if dots > 0.0 { 0.001 } else { 0.0 };
-            w.draw(p, WholeLook { above: self.steps(t).0.max(ready), below: self.hops(t).0.max(ready), dots, ..WholeLook::DONE })
+            // Each walker stands at the start before it sets out
+            let dots = |(from, to): (f32, f32)| window(t, from - 0.4, to + 0.5, 0.3);
+            let ready = |done: f32, dots: f32| if dots > 0.0 { done.max(0.001) } else { done };
+            let (up, down) = (dots(STEPS), dots(HOPS));
+            let none = WholeLook { letters: 0.0, ..WholeLook::LETTERS };
+            fframes::svgr!(<g>
+                {w.draw(p, WholeLook { above: ready(self.steps(t).0, up), dots: up, ..none })}
+                {w.draw(p, WholeLook { below: ready(self.hops(t).0, down), dots: down, ..none })}
+                {w.draw(p, WholeLook { posts: 1.0, ..WholeLook::LETTERS })}
+            </g>)
         });
         fframes::svgr!(<g>{walks}<g opacity={1.0 - ease(t, SET.0, SET.1)}>{tiles}</g></g>)
     }
@@ -328,24 +337,27 @@ impl Settle {
             <rect x={head - 3.0} y={p.y - 46.0} width="6" height="93" fill={RED} opacity={mark} />
             {value(x, p.y + 104.0, "computed", hex(crc32(&w.letters[..read as usize])))}
             {value(stored, p.y + 170.0, "stored", self.0.trace.mini.crc.clone())}
+            <g opacity={arrive(t, SUM.1, SUM.1 + 0.25)}>
+                <path d={format!("M{x0:.1} {:.1}h34m-34 13h34", p.y + 116.0, x0 = p.at(n) + 22.0)} stroke={INK} stroke-width="5" />
+            </g>
         </g>)
     }
 
     /// The ordinary walk: steps made so far, the next one's arc under way; and how much of its wait is over.
     fn steps(&self, t: f32) -> (f32, f32) {
         let n = self.0.stage.whole.steps.len() - 1;
-        waited(n as f32 * linear(t, WALKS.0, WALKS.1))
+        waited(n as f32 * linear(t, STEPS.0, STEPS.1))
     }
 
     /// The same for the hops, when the joins are done.
     fn hops(&self, t: f32) -> (f32, f32) {
         let n = self.0.stage.whole.hops.len() - 1;
-        waited(n as f32 * linear(t, lerp(WALKS.0, WALKS.1, JOINED + 0.05), WALKS.1))
+        waited(n as f32 * linear(t, HOPS.0, HOPS.1))
     }
 
     /// What each path took: above, the steps with their waits; below, the joins, then the hops with their waits.
     fn paths<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let shown = window(t, WALKS.0 - 0.4, GONE, 0.4);
+        let shown = window(t, STEPS.0 - 0.4, GONE, 0.4);
         if shown <= 0.0 {
             return Svgr::empty();
         }
@@ -357,7 +369,7 @@ impl Settle {
             each.map(|(k, &at)| waits(p.at(at), p.at(at) + p.col * (over - k as f32).clamp(0.0, 1.0), y, 30.0)).collect()
         };
         let joins = &self.0.trace.mini.open.steps;
-        let joined = joins.len() as f32 * linear(t, WALKS.0, lerp(WALKS.0, WALKS.1, JOINED));
+        let joined = joins.len() as f32 * linear(t, JOINS.0, JOINS.1);
         let floor = p.y + 306.0;
         let marks: Vec<Svgr<'a>> = joins
             .iter()
@@ -377,7 +389,9 @@ impl Settle {
         fframes::svgr!(<g opacity={shown}>
             {boxes(&w.steps, self.steps(t).1, p.y - 116.0)}{boxes(&w.hops, self.hops(t).1, p.y + 148.0)}{marks}
             {rich(p.x, p.y - 138.0, 38.0, Anchor::Start, &above)}
-            {rich(p.at(joins.len()) + 24.0, floor + 2.0, 38.0, Anchor::Start, &below)}
+            <g opacity={ease(t, JOINS.0 - 0.2, JOINS.0 + 0.2)}>
+                {rich(p.at(joins.len()) + 24.0, floor + 2.0, 38.0, Anchor::Start, &below)}
+            </g>
         </g>)
     }
 }

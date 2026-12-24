@@ -4,7 +4,7 @@ use crate::kit::act::Act;
 use crate::kit::caption::Cue;
 use crate::kit::exchange::{Play, playing};
 use crate::kit::frame::{MINIATURE, counter, tag};
-use crate::kit::look::{Anchor, INK, INK2, RED, mono, rich};
+use crate::kit::look::{Anchor, INK, INK2, RED, SLATE, mono, rich};
 use crate::kit::rails::Rails;
 use crate::kit::stage::World;
 use crate::kit::time::{arrive, ease, window};
@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Joins(pub Arc<World>);
 
-const SECONDS: f32 = 64.0;
+const SECONDS: f32 = 65.5;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -44,8 +44,8 @@ const CUES: &[Cue] = &[
     Cue {
         from: 25.2,
         to: 30.6,
-        text: "Three of these follow a `b`, and three follow an `n`.",
-        say: "The text gives the reason: three of these an's come after a b, and three after an n.",
+        text: "Three of the six `an` follow a `b`, and three follow an `n`.",
+        say: "The text gives the reason: three of the an's come after a b, and three after an n.",
     },
     Cue {
         from: 32.4,
@@ -54,28 +54,40 @@ const CUES: &[Cue] = &[
         say: "When the widths agree, both are used up.",
     },
     Cue {
-        from: 36.6,
-        to: 41.8,
+        from: 36.1,
+        to: 39.4,
         text: "",
         say: "Each block carries its word along, and the words grow.",
     },
     Cue {
+        from: 39.5,
+        to: 42.4,
+        text: "",
+        say: "These three rows are kept, so their steps stay.",
+    },
+    Cue {
         from: 43.2,
         to: 48.2,
-        text: "Two are followed by a comma, one by an exclamation mark.",
+        text: "Two bananas are followed by a comma, one by an exclamation mark.",
         say: "Now the block is wider. Two bananas are followed by a comma, one by an exclamation mark.",
     },
     Cue {
-        from: 49.8,
-        to: 54.8,
-        text: "A join costs the same for one row or for many.",
-        say: "A join costs the same for one row as for thousands. That is why long runs are joined, and short ones kept.",
+        from: 49.6,
+        to: 54.9,
+        text: "",
+        say: "The rest go the same way. A ribbon is one entry, however many rows it has.",
     },
     Cue {
-        from: 59.6,
-        to: 63.8,
-        text: "14 joins, and 33 steps have become [six].",
-        say: "Fourteen joins, and six kept rows are left, each with its whole word.",
+        from: 55.2,
+        to: 59.7,
+        text: "Six rows or one: each join costs the same.",
+        say: "So each join costs the same. That is why long runs are joined, and short ones kept.",
+    },
+    Cue {
+        from: 61.0,
+        to: 65.3,
+        text: "14 joins make this map: six hops, not 33.",
+        say: "Fourteen joins, and this is the map: six kept rows, each with its word.",
     },
 ];
 
@@ -99,7 +111,10 @@ fn plays() -> [Play; 14] {
     ]
 }
 
-const SPREAD: (f32, f32) = (58.4, 59.9);
+/// The chart of all joins comes with the last quick ones, and gets its second row when the caption says why.
+const CHART: f32 = 48.7;
+const COST: f32 = 55.4;
+const SPREAD: (f32, f32) = (59.8, 61.3);
 
 impl Act for Joins {
     const NAME: &'static str = "Joins";
@@ -125,10 +140,10 @@ impl Act for Joins {
             {tag(MINIATURE, 1.0)}
             {s.line_during(k, now)}
             {counter(156.0, 61.0, &done.to_string(), joins, shown)}
-            {counter(424.0, 61.0, &x.stops(k, now).to_string(), "stops left", shown)}
-            {counter(712.0, 61.0, &x.n.to_string(), "letters", shown)}
+            {counter(396.0, 61.0, &x.stops(k, now).to_string(), "steps left", shown)}
+            {counter(732.0, 61.0, &x.n.to_string(), "bytes, none lost", shown)}
             {x.draw(&rails, k, now)}
-            {self.places(t)}{self.widths(t)}{self.reason(t)}{self.followed(t)}{self.tally(t)}
+            {self.places(t)}{self.widths(t)}{self.reason(t)}{self.stay(t)}{self.followed(t)}{self.tally(t)}
         </g>)
     }
 }
@@ -195,35 +210,71 @@ impl Joins {
         fframes::svgr!(<g>{each}</g>)
     }
 
-    /// The rows each join moved, one box a join: they all cost the same.
+    /// Joins 6 and 14 take kept rows from the diagram, and nothing from the text.
+    fn stay<'a>(&'a self, t: f32) -> Svgr<'a> {
+        let (r, x) = (&self.0.stage.docked, &self.0.stage.exchange);
+        let y = r.floor + 27.0;
+        let each: Vec<Svgr<'a>> = plays()
+            .iter()
+            .zip(&x.steps)
+            .enumerate()
+            .filter(|(k, (_, step))| (0..step.rows).all(|j| x.is_kept(x.states[*k].size - step.rows + j - x.m)))
+            .enumerate()
+            .map(|(again, (k, (play, step)))| {
+                let from = x.states[k].size - step.rows;
+                let (a, b) = (r.column(from) + 3.0, r.column(from + step.rows - 1) + r.col - 3.0);
+                let words = if again == 0 { "kept rows: their steps stay" } else { "kept rows again" };
+                let foot = format!("M{a:.1} {:.1}V{y:.1}H{b:.1}V{:.1}", y - 11.0, y - 11.0);
+                fframes::svgr!(<g opacity={window(t, play.start + 0.1, play.ends(), 0.25)}>
+                    <path d={foot} fill="none" stroke={RED} stroke-width="4" />
+                    {rich(b + 16.0, y + 7.0, 38.0, Anchor::Start, words)}
+                </g>)
+            })
+            .collect();
+        fframes::svgr!(<g>{each}</g>)
+    }
+
+    /// All joins in a row: how many rows each has moved, and then what it has cost.
     fn tally<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let shown = window(t, 48.9, SPREAD.0 + 0.1, 0.5);
+        let shown = window(t, CHART, SPREAD.0 + 0.1, 0.5);
         if shown <= 0.0 {
             return Svgr::empty();
         }
-        let (x0, col, floor) = (940.0, 63.4, 790.0);
+        let (x0, col, floor) = (1040.0, 56.0, 742.0);
         let each: Vec<Svgr<'a>> = plays()
             .iter()
             .zip(&self.0.stage.exchange.steps)
             .enumerate()
             .map(|(i, (play, step))| {
                 let x = x0 + i as f32 * col;
-                let landed = arrive(t, play.lands().max(49.0 + 0.09 * i as f32), play.lands().max(49.0 + 0.09 * i as f32) + 0.35);
+                let from = play.lands().max(CHART + 0.1 + 0.09 * i as f32);
+                let landed = arrive(t, from, from + 0.35);
                 let rows: Vec<Svgr<'a>> = (0..step.rows)
                     .map(|j| {
-                        let y = floor - 38.0 * (j + 1) as f32 + 4.0 - 14.0 * (1.0 - landed);
-                        fframes::svgr!(<rect x={x + 6.0} y={y} width={col - 12.0} height="34" rx="3" fill={INK2} />)
+                        let y = floor - 38.0 * (j + 1) as f32 - 14.0 * (1.0 - landed);
+                        fframes::svgr!(<rect x={x + 5.0} y={y} width={col - 10.0} height="34" rx="3" fill={INK2} />)
                     })
                     .collect();
+                // A piece of work, as in the waits of the ordinary walk
+                let paid = play.lands().max(COST + 0.07 * i as f32);
+                let side = 28.0 * arrive(t, paid, paid + 0.3);
+                let work = (side > 0.5).then(|| {
+                    let (x, y) = (x + (col - side) / 2.0, floor + 36.0 - side / 2.0);
+                    fframes::svgr!(<rect x={x} y={y} width={side} height={side} rx="3" fill={SLATE} />)
+                });
                 fframes::svgr!(<g>
-                    <rect x={x + 6.0} y={floor + 4.0} width={col - 12.0} height="5" fill={INK} />
-                    {mono(x + col / 2.0, floor + 42.0, 28.0, true, INK, Anchor::Middle, (i + 1).to_string())}
-                    <g opacity={landed}>{rows}</g>
+                    <g opacity={landed}>{rows}</g>{work}
+                    {mono(x + col / 2.0, floor + 98.0, 28.0, true, INK, Anchor::Middle, (i + 1).to_string())}
                 </g>)
             })
             .collect();
+        let name = |y: f32, words: &str, shown: f32| {
+            fframes::svgr!(<g opacity={shown}>{rich(x0 - 16.0, y, 38.0, Anchor::End, words)}</g>)
+        };
         fframes::svgr!(<g opacity={shown}>
-            {rich(x0 + 7.0 * col, floor - 262.0, 38.0, Anchor::Middle, "rows moved by each join")}
+            {name(floor - 10.0, "rows moved", 1.0)}
+            {name(floor + 48.0, "cost", ease(t, COST - 0.2, COST + 0.2))}
+            {name(floor + 98.0, "join", 1.0)}
             {each}
         </g>)
     }

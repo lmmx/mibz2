@@ -3,7 +3,7 @@
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
 use crate::kit::exchange::{Moment, Standing};
-use crate::kit::frame::{MINIATURE, REAL, heading, tag, thousands};
+use crate::kit::frame::{BLOCK, MINIATURE, heading, source, tag, thousands};
 use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, hue, letter, mono, rich};
@@ -52,9 +52,8 @@ const CUES: &[Cue] = &[
 const PLACES: (f32, f32) = (0.3, 4.5);
 const PAIR: (f32, f32) = (0.9, 3.9);
 const SLIDE: (f32, f32) = (1.6, 3.6);
-/// How far below the rail those letters stand, and how high a word is lifted over another.
+/// How far below the rail those letters stand.
 const BELOW: f32 = 28.0;
-const LIFT: f32 = 54.0;
 /// When each of the six hops starts, and when the last one ends.
 const HOPS: [f32; 7] = [4.8, 7.1, 8.2, 8.62, 8.97, 9.38, 9.7];
 /// The written tiles become text again; then the diagram steps back behind the two walks.
@@ -70,6 +69,7 @@ const ALL: (f32, f32) = (17.0, 20.0);
 /// those that have finished their part take the next one.
 const WALKERS: usize = 12;
 const QUANTUM: usize = 32;
+const TOLD: &str = "mibz2 0.5.36, `src/open/out_tail_tour.rs`";
 /// Single hops in the first two turns.
 const TWO: f32 = 2.0 * WALKERS as f32;
 
@@ -206,20 +206,19 @@ impl Tour {
         Rails { tile: lerp(r.tile, 34.0, p), floor: lerp(r.floor, 853.0, p), ..r }
     }
 
-    /// Centre of tower `k`, and how far its foot is off the rail, `u` of the way to its row. The tall words move as a
-    /// group, high enough for the short ones to pass below; the last goes over those that have arrived.
-    fn place(&self, rails: &Rails, u: f32, k: usize) -> Point {
+    /// Centre of tower `k`, `u` of the way to its row. The tall words move as a group, and the short ones pass
+    /// behind them, the last one last.
+    fn place(&self, rails: &Rails, u: f32, k: usize) -> f32 {
         let (word, to) = self.link(k);
         let (a, b) = (rails.mid(k, 1), rails.mid(to, 1));
-        if word.len() > 1 {
-            (lerp(a, b, ease(u, 0.12, 0.8)), LIFT * ease(u, 0.0, 0.2) * (1.0 - ease(u, 0.76, 1.0)))
+        let part = if word.len() > 1 {
+            ease(u, 0.12, 0.8)
         } else if to < self.0.stage.exchange.m - 1 {
-            (lerp(a, b, ease(u, 0.14, 0.52)), 0.0)
+            ease(u, 0.14, 0.52)
         } else {
-            let x = lerp(a, b, ease(u, 0.36, 0.96));
-            let (up, down) = (rails.mid(to - 2, 1), rails.mid(to - 1, 1));
-            (x, LIFT * ease(x, up - 130.0, up - 55.0) * (1.0 - ease(x, down + 55.0, down + 130.0)))
-        }
+            ease(u, 0.36, 0.96)
+        };
+        lerp(a, b, part)
     }
 
     /// Six heads, six lines, six words.
@@ -228,30 +227,32 @@ impl Tour {
         let m = self.0.stage.exchange.m;
         let u = linear(t, SLIDE.0, SLIDE.1);
         let w = rails.tile_w();
-        let (mut short, mut tall, mut towers) = (Vec::new(), Vec::new(), Vec::new());
+        let (mut short, mut tall, mut words) = (Vec::new(), Vec::new(), Vec::new());
         for k in 0..m {
             let (word, _) = self.link(k);
             let h = word.len();
-            let (x, lift) = self.place(&rails, u, k);
-            let top = rails.lower_edge(h) - PLATE - lift;
+            let x = self.place(&rails, u, k);
+            let top = rails.lower_edge(h) - PLATE;
             let line = threads((rails.mid(k, 1), rails.upper_edge()), (x, top), rails.col, w, 1, 1.0, 0.12);
+            let tiles: Vec<Svgr<'a>> = word.iter().rev().enumerate().map(|(i, &b)| rails.stand(x, i as f32, b)).collect();
+            let tower = fframes::svgr!(<g>{tiles}{rails.plate(x, h as f32)}</g>);
             if h > 1 {
-                // Lines that pass a tall word pass behind it
-                let (left, high) = (x - w / 2.0 - 7.0, rails.floor - lift - top + 5.0);
-                tall.push(fframes::svgr!(<g>
-                    <rect x={left} y={top - 5.0} width={w + 14.0} height={high} fill={PAPER} />{line}
-                </g>));
+                // Whatever passes a tall word passes behind it
+                let left = x - w / 2.0 - 7.0;
+                let rim = |o: f32| {
+                    fframes::svgr!(<rect x={left} y={top - 5.0} width={w + 14.0} height={rails.floor - top + 5.0} fill={PAPER} opacity={o} />)
+                };
+                tall.push(fframes::svgr!(<g>{rim(1.0)}{line}</g>));
+                words.push(fframes::svgr!(<g>{rim(f32::from(u < 1.0))}{tower}</g>));
             } else {
                 short.push(line);
+                words.insert(0, tower);
             }
-            let tiles: Vec<Svgr<'a>> = word.iter().rev().enumerate().map(|(i, &b)| rails.stand(x, i as f32, b)).collect();
-            let lifted = format!("translate(0 {:.1})", -lift);
-            towers.push(fframes::svgr!(<g transform={lifted}>{tiles}{rails.plate(x, h as f32)}</g>));
         }
         fframes::svgr!(<g>
             {short}{tall}{self.trail(t, &rails)}
             {self.0.stage.exchange.heads(&rails, 0..m)}
-            {self.places(t, &rails)}{towers}{self.pair(t, &rails, u)}{self.walker(t, &rails)}
+            {self.places(t, &rails)}{words}{self.pair(t, &rails, u)}{self.walker(t, &rails)}
         </g>)
     }
 
@@ -286,10 +287,7 @@ impl Tour {
         let m = self.0.stage.exchange.m;
         let feet: Vec<Svgr<'a>> = (0..m)
             .filter(|&k| foot(k) == b)
-            .map(|k| {
-                let (x, lift) = self.place(rails, u, k);
-                frame(x, rails.floor - rails.tile / 2.0 - lift)
-            })
+            .map(|k| frame(self.place(rails, u, k), rails.floor - rails.tile / 2.0))
             .collect();
         let rows: Vec<Svgr<'a>> =
             (0..m).filter(|&k| self.last(k) == b).map(|k| frame(rails.mid(k, 1), rails.floor + BELOW)).collect();
@@ -479,7 +477,7 @@ impl<'p> Page<'p> {
             let u = legs.get(i + 1).map_or(t, |next| t.min(self.when(next.slot)));
             let hop = (leg.from + (self.slot(u) - leg.slot) / WALKERS as f32).clamp(leg.from, leg.to);
             let (x, y) = self.at(leg.line, hop);
-            let p = if i == 0 { 1.0 } else { arrive(u, begin, begin + 0.15) };
+            let p = if i == 0 { 1.0 } else { arrive(u, begin, begin + 0.07) };
             at = (lerp(at.0, x, p), lerp(at.1, y, p));
         }
         at
@@ -524,9 +522,14 @@ impl Tour {
         // A kept row's post where a part starts: there the part before it ends
         let stops = page.start.iter().map(|&hop| page.at((hop as f32 / page.per) as usize, hop as f32));
         let posts: Vec<Svgr<'a>> = stops.filter(|p| p.0 < 1829.0).map(|(x, y)| post(x, y - 20.0, y + 20.0, 1.0)).collect();
+        let parts = page.hops.len();
+        let whole = format!("the whole walk, from the text’s first word to its last, in `{parts}` parts");
+        let told = format!("Each part starts at a kept row. In the end the parts are put in the text’s order. {TOLD}");
         fframes::svgr!(<g opacity={linear(away, 0.35, 0.8)}>
-            {tag(REAL, 1.0)}
-            {rich(92.0, 62.0, 36.0, Anchor::Start, &format!("the whole walk, in `{}` parts", page.hops.len()))}
+            {tag(BLOCK, 1.0)}
+            {rich(92.0, 62.0, 36.0, Anchor::Start, &whole)}
+            {rich(1828.0, FIRST + 48.0, 30.0, Anchor::End, &format!("a line: `{}` hops", thousands(page.per as usize)))}
+            {source(&told, 1.0)}
             {lines}<path d={page.filled(page.slot(t))} fill={SLATE} />{posts}
             {walkers(t, &page)}
             {thread(t, &page)}
@@ -542,9 +545,13 @@ fn walkers<'a>(t: f32, page: &Page) -> Svgr<'a> {
             let (x, y) = page.walker(k, t);
             let ring = if now == Some(k) { (RED, "6") } else { (PAPER, "2.5") };
             let shown = window(t, OUT.1 + 0.03 * k as f32, BACK.0 - 0.02, 0.3);
+            // At full pace nobody can read a number: a small dot stays clear of its neighbours
+            let small = ease(t, TURNS.1, ALL.0 + 0.35);
             fframes::svgr!(<g opacity={shown}>
-                <circle cx={x} cy={y} r="20" fill={INK} stroke={ring.0} stroke-width={ring.1} />
-                {mono(x, y + 10.0, 28.0, true, "#FFFFFF", Anchor::Middle, (k + 1).to_string())}
+                <circle cx={x} cy={y} r={lerp(20.0, 9.0, small)} fill={INK} stroke={ring.0} stroke-width={ring.1} />
+                <g opacity={1.0 - linear(small, 0.0, 0.4)}>
+                    {mono(x, y + 10.0, 28.0, true, "#FFFFFF", Anchor::Middle, (k + 1).to_string())}
+                </g>
             </g>)
         })
         .collect();

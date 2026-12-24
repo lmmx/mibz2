@@ -17,7 +17,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Tape(pub Arc<World>);
 
-const SECONDS: f32 = 26.0;
+const SECONDS: f32 = 26.4;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -29,26 +29,26 @@ const CUES: &[Cue] = &[
     Cue {
         from: 5.6,
         to: 10.0,
-        text: "Then a word is only a start and a length.",
-        say: "A word is then two numbers, a start and a length, and rows can share it.",
+        text: "Each word is a start, a length and one letter.",
+        say: "A word is then two numbers and one letter, and rows can share it.",
     },
     Cue {
         from: 10.6,
         to: 14.7,
-        text: "A real block: 899,931 rows go in 11,215 joins.",
-        say: "On the real block, eleven thousand joins do for nine hundred thousand rows.",
+        text: "Here 11,215 joins turn 899,931 steps into 89,874 hops.",
+        say: "In a real block, eleven thousand joins leave a tenth of the steps.",
     },
     Cue {
         from: 15.0,
-        to: 18.4,
-        text: "Joins follow the runs, not the rows.",
-        say: "Their number follows the runs. One join can move thousands of rows.",
+        to: 18.7,
+        text: "Joins depend on long runs, not on rows.",
+        say: "Each long run takes about three joins, however many rows it has.",
     },
     Cue {
-        from: 18.7,
-        to: 24.8,
-        text: "This map is not free. Where it would not pay,\nmibz2 takes the ordinary walk.",
-        say: "Building this map is not free. Where it would not pay, as in prose, mibz2 walks the ordinary table.",
+        from: 18.9,
+        to: 25.2,
+        text: "This map is not free. With many short runs, as in prose,\nmibz2 visits every row instead.",
+        say: "This map is not free. Where it would not pay, as in prose, mibz2 visits every row, in thirty-two places at once.",
     },
 ];
 
@@ -63,13 +63,15 @@ const EACH: [f32; 10] = [1.0, 0.8, 0.27, 0.26, 0.25, 0.24, 0.23, 0.23, 0.22, 0.2
 const ENTRY: [(f32, f32); 4] = [(7.75, 0.8), (7.75, 0.8), (6.85, 0.8), (5.7, 1.1)];
 /// When the picture pulls back to the real block, and when it returns.
 const OUT: (f32, f32) = (10.0, 10.9);
-const BACK: (f32, f32) = (24.95, 25.9);
+const BACK: (f32, f32) = (25.35, 26.3);
 /// All joins of the real block.
 const RUN: (f32, f32) = (11.2, 14.3);
 /// Joins, runs and rows to one scale. Then the scale is stretched, and the rows are a ruler with three answers.
 const BARS: f32 = 15.1;
-const RULER: (f32, f32) = (18.6, 19.5);
-const ANSWERS: [f32; 3] = [19.5, 20.1, 20.8];
+const RULER: (f32, f32) = (18.8, 19.6);
+const ANSWERS: [f32; 3] = [19.5, 20.1, 20.7];
+/// What the first copy is worth: it serves every row of its ribbon.
+const ONCE: (f32, f32) = (1.9, 5.3);
 
 /// The gate, in runs for every 100 rows: at least 1 in 64, below 10 outright, and below 21 if few enough rows are kept
 /// (at most 27 in 100, and at most 256,000). mibz2 0.5.36, `src/open.rs`: `OPEN_OUTRIGHT` and `OPEN_BAND` in lines 2213
@@ -77,9 +79,9 @@ const ANSWERS: [f32; 3] = [19.5, 20.1, 20.8];
 const GATE: [f32; 3] = [100.0 / 64.0, 10.0, 21.0];
 /// The gate counts a run once for every so many rows: `CAP` in `src/runs.rs`, line 30.
 const CUT: usize = 127;
-/// Where the ruler ends.
-const MOST: f32 = 30.0;
-/// The ordinary walk of a refused block goes on in so many places at once: `FLAGGED_LANES` in `src/bwt.rs`, line 864.
+/// Where the ruler ends: the miniature is still on it.
+const MOST: f32 = 36.0;
+/// The walk of a refused block goes on in so many places at once: `FLAGGED_LANES` in `src/bwt.rs`, line 864.
 const PLACES: usize = 32;
 
 /// A stretch of the tape: where it starts, and its length.
@@ -227,6 +229,11 @@ fn widened<'a>(k: f32, drawn: Svgr<'a>) -> Svgr<'a> {
     fframes::svgr!(<g transform={format!("translate(92 0) scale({k:.4} 1) translate(-92 0)")}>{drawn}</g>)
 }
 
+/// The miniature from so far away that it is `k` times its size, at the left end of the other block.
+fn distant<'a>(k: f32, drawn: Svgr<'a>) -> Svgr<'a> {
+    fframes::svgr!(<g transform={format!("translate(92 591) scale({k:.4}) translate(-92 -591)")}>{drawn}</g>)
+}
+
 /// The miniature: six words on a tape.
 impl Tape {
     fn miniature<'a>(&'a self, t: f32, away: f32) -> Svgr<'a> {
@@ -236,12 +243,11 @@ impl Tape {
             return s.six();
         }
         let done = s.exchange.steps.len();
-        // Seen from further away it is narrower; what must be read stays behind
-        let (read, near) = (1.0 - linear(away, 0.0, 0.25), 1.0 - linear(away, 0.4, 0.8));
+        let (read, near) = (1.0 - linear(away, 0.0, 0.25), 1.0 - linear(away, 0.15, 0.45));
         let words = if towers { s.exchange.draw(&s.spread, done, Moment::default()) } else { self.stored(t) };
         fframes::svgr!(<g>
             {seen(read, || fframes::svgr!(<g>{tag(MINIATURE, 1.0)}{s.line_during(done, Moment::default())}</g>))}
-            {seen(near, || widened(0.02_f32.powf(away), words))}
+            {seen(near, || distant(0.02_f32.powf(away), words))}
         </g>)
     }
 
@@ -250,9 +256,17 @@ impl Tape {
         let (s, open) = (&self.0.stage, &self.0.trace.mini.open);
         let (reel, entries) = (Reel::new(open), entries(open));
         let rows: Vec<Svgr<'a>> = entries.iter().zip(ENTRY).map(|(e, time)| self.rows(t, e, time, &reel)).collect();
-        // Only the numbers of the dock: its floor moves with the letters on it
-        let numbers = Rails { floor: 1200.0, ..s.spread };
-        fframes::svgr!(<g>{tape(t, &reel, &entries)}{s.exchange.heads(&numbers, 0..s.exchange.m)}{rows}</g>)
+        // Only the numbers of the dock: its floor moves with the letters on it. This one is out of sight,
+        // even from far away
+        let numbers = Rails { floor: 60_000.0, ..s.spread };
+        let first = &open.steps[0];
+        let once = seen(window(t, ONCE.0, ONCE.1, 0.35), || {
+            let (x0, x1, y) = reel.span(reel.puts[0].to);
+            let label = rich(x0, y - 92.0, 38.0, Anchor::Start, &format!("one copy, for {} rows", spelled(first.rows)));
+            fframes::svgr!(<g>{label}<path d={format!("M{x0:.1} {:.1}V{:.1}H{x1:.1}V{:.1}", y - 66.0, y - 78.0, y - 66.0)}
+                fill="none" stroke={INK} stroke-width="3" /></g>)
+        });
+        fframes::svgr!(<g>{tape(t, &reel, &entries)}{s.exchange.heads(&numbers, 0..s.exchange.m)}{rows}{once}</g>)
     }
 
     /// Neighbouring kept rows with the same word: first their towers, then the one entry they share.
@@ -322,7 +336,7 @@ fn tape<'a>(t: f32, reel: &Reel, entries: &[Entry]) -> Svgr<'a> {
         .flat_map(|x| [x - 13.0, *x, x + 13.0])
         .map(|x| fframes::svgr!(<circle cx={x} cy={LINES[0] + 9.0} r="3" fill={INK2} />))
         .collect();
-    let label = rich((92.0 + reel.start) / 2.0, LINES[0] + 61.0, 32.0, Anchor::Middle, &format!("{SINGLE} single letters"));
+    let label = rich((92.0 + reel.start) / 2.0, LINES[0] + 61.0, 32.0, Anchor::Middle, &format!("`0` to `{}`: single letters", SINGLE - 1));
 
     let turns = Beats::new(&EACH);
     let (mut copies, mut now) = (Vec::new(), Vec::new());
@@ -500,6 +514,11 @@ fn count<'a>(x: f32, y: f32, n: usize, what: &str, fills: [&'a str; 2], opacity:
     })
 }
 
+/// The first join's rows, in words.
+fn spelled(n: usize) -> &'static str {
+    ["no", "one", "two", "three", "four", "five", "six"][n]
+}
+
 /// The real block: all its joins, their number, and what it says about other blocks.
 impl Tape {
     fn real<'a>(&'a self, t: f32, away: f32) -> Svgr<'a> {
@@ -512,7 +531,7 @@ impl Tape {
         // The count of the joins goes to the bar that stands for it
         let (go, foot) = (ease(t, BARS, BARS + 0.5), BAR.0 + BAR.1 * self.share(joins) + APART);
         let (x, y) = (lerp(242.0, foot, go), lerp(270.0, TOPS[0] + 31.0, go));
-        // The words stand still while the figures before them change. No letter of the text is written before the last join
+        // The words stand still while the figures before them change
         let wait = |most: usize, now: usize| (thousands(most).len() as f32 - thousands(now).len() as f32) * FIGURE;
         let drawn = fframes::svgr!(<g>
             {seen(block, || self.0.loom.draw(frame, progress))}
@@ -520,10 +539,9 @@ impl Tape {
         </g>);
         fframes::svgr!(<g>
             {tag(REAL, window(t, OUT.1 - 0.2, BACK.0 + 0.3, 0.4))}
-            {seen(linear(away, 0.3, 0.75), || widened(40.0_f32.powf(1.0 - away), drawn))}
+            {seen(linear(away, 0.45, 0.85), || widened(40.0_f32.powf(1.0 - away), drawn))}
             {count(x + wait(b.open.steps, joins), y, joins, "joins", [INK, INK2], own)}
-            {count(737.0 + wait(b.n, left), 270.0, left, "rows left", [INK, INK2], others)}
-            {count(1350.0, 270.0, 0, "letters of the text written", [INK, INK2], others)}
+            {count(560.0 + wait(b.n, left), 270.0, left, "steps left", [INK, INK2], others)}
         </g>)
     }
 
@@ -540,14 +558,21 @@ impl Tape {
         // The length that stands for all rows, as far as there is room for it
         let whole = all * (100.0 / MOST).powf(zoom);
         let edge = |share: f32| x0 + (whole * share).min(all);
-        let bar = |y: f32, h: f32, share: f32, shown: f32, fill: &'a str| {
-            let w = (edge(share) - x0) * shown;
-            (w > 0.3).then(|| fframes::svgr!(<rect x={x0} y={y} width={w} height={h} fill={fill} />))
+        let piece = |y: f32, h: f32, from: f32, to: f32, fill: &'a str| {
+            (to - from > 0.3).then(|| fframes::svgr!(<rect x={from} y={y} width={to - from} height={h} fill={fill} />))
+        };
+        let bar = |y: f32, h: f32, share: f32, shown: f32, fill: &'a str| piece(y, h, x0, lerp(x0, edge(share), shown), fill);
+        // What belongs to long runs, and then what belongs to short ones: the rows of those are kept
+        let split = |y: f32, h: f32, long: f32, share: f32, shown: f32| {
+            let end = lerp(x0, edge(share), shown);
+            let turn = edge(long).min(end);
+            fframes::svgr!(<g>{piece(y, h, x0, turn, SLATE)}{piece(y, h, turn, end, GOLD)}</g>)
         };
         let from = |s: f32, long: f32| arrive(t, BARS + s, BARS + s + long);
         let label = |s: f32| ease(t, BARS + s, BARS + s + 0.3) * labelled(t);
-        // All runs, and then as the gate counts them
+        // All runs, and then as the gate counts them: only a long one can count more than once
         let runs = lerp(self.share(b.runs.all), self.share(b.runs.records), zoom);
+        let long = runs - self.share(b.runs.thin);
         let (above, rows, tall) = (lerp(TOPS[1], RULED[0], zoom), lerp(TOPS[2], RULED[1], zoom), lerp(56.0, 108.0, zoom));
         let tenths: Vec<Svgr<'a>> = (1..10)
             .map(|i| edge(0.1 * i as f32))
@@ -557,20 +582,26 @@ impl Tape {
         let largest = format!("the largest takes `{}` rows at once", thousands(b.open.removed_max));
         fframes::svgr!(<g>
             <g opacity={label(0.0)}>{bar(TOPS[0], 40.0, self.share(b.open.steps), from(0.4, 0.15), INK)}</g>
-            {bar(above, 40.0, runs, from(0.7, 0.25), SLATE)}
-            {count(edge(runs) + APART, above + 31.0, b.runs.all, "runs", [INK, INK2], label(0.75))}
-            {bar(rows, tall, 1.0, from(1.1, 0.6), SLATE).filter(|_| zoom < 1.0)}
+            {split(above, 40.0, long, runs, from(0.7, 0.25))}
+            {count(edge(runs) + APART, above + 31.0, b.runs.all, &format!("runs, {} of them long", thousands(b.runs.thick)), [INK, INK2], label(0.75))}
+            {(zoom < 1.0).then(|| split(rows, tall, self.share(b.runs.thick_rows), 1.0, from(1.1, 0.6)))}
             <g opacity={zoom}>{bar(rows, tall, 1.0, 1.0, HAIR)}</g>
             {count(x0 + APART, rows + 39.0, b.n, "rows", ["#FFFFFF"; 2], label(1.35))}
             {seen(label(1.85), || rich(690.0, TOPS[0] + 31.0, 36.0, Anchor::Start, &largest))}
             <g opacity={window(t, RULER.0, RULER.1 + 0.4, 0.3)}>{tenths}</g>
-            {(t > RULER.0).then(|| ruler(t, whole / 100.0, (rows, tall), 100.0 * runs, above))}
+            {(t > RULER.0).then(|| ruler(t, whole / 100.0, (rows, tall), [100.0 * runs, self.runs_of_the_miniature()], above))}
         </g>)
+    }
+
+    /// For every hundred of its rows, counted as the gate counts them. None is long enough to count twice.
+    fn runs_of_the_miniature(&self) -> f32 {
+        let last = &self.0.trace.mini.last;
+        100.0 * (1 + last.windows(2).filter(|w| w[0] != w[1]).count()) as f32 / last.len() as f32
     }
 }
 
 /// Which blocks get a map, by their runs for every hundred rows. One of them is `unit` long.
-fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), runs: f32, above: f32) -> Svgr<'a> {
+fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], above: f32) -> Svgr<'a> {
     let x = |u: f32| (BAR.0 + unit * u).min(1828.0);
     let mid = |a: f32, b: f32| (x(a) + x(b)) / 2.0;
     let [few, some, many] = GATE;
@@ -590,6 +621,8 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), runs: f32, above: f32) ->
     };
     let foot = y + tall + 100.0;
     let here = format!("this block: `{runs:.1}` runs for every 100 rows");
+    let there = format!("the miniature: `{small:.1}`");
+    let counted = format!("mibz2 0.5.36, `src/open.rs`. A run counts once for every {CUT} rows: 56,386 here, not 51,184.");
     fframes::svgr!(<g>
         {zone(few, some, SLATE, shown[0])}{zone(some, many, PAPER, shown[1])}{zone(some, many, SLATE, 0.45 * shown[1])}
         {number(0.0, read[0])}{number(few, read[0])}{number(some, read[0])}{number(many, read[1])}
@@ -597,14 +630,17 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), runs: f32, above: f32) ->
             {serif(mid(few, some), y + 67.0, 42.0, "#FFFFFF", Anchor::Middle, "the map")}
             <rect x={x(runs) - 3.0} y={above} width="3" height={y - above} fill={INK} />
             {rich(x(runs) + APART, above + 32.0, 38.0, Anchor::Start, &here)}
+            <rect x={x(small) - 1.5} y={above} width="3" height={y - above} fill={INK} />
+            {rich(x(small) - APART, above + 32.0, 38.0, Anchor::End, &there)}
             {serif(BAR.0, foot, 36.0, INK2, Anchor::Start, "longer runs")}
             {serif(1828.0, foot, 36.0, INK2, Anchor::End, "shorter runs")}
-            {source(&format!("mibz2 0.5.36, `src/open.rs`. A run counts once for every {CUT} rows."), 1.0)}
+            {source(&counted, 1.0)}
         </g>))}
         {seen(read[1], || two(mid(some, many), "the map, if it keeps", "few enough rows"))}
         {seen(read[2], || fframes::svgr!(<g>
-            {two(mid(many, MOST), "the ordinary walk,", &format!("in {PLACES} places at once"))}
-            {rich(BAR.0 - APART, y + 66.0, 38.0, Anchor::End, "the ordinary walk")}
+            {two(mid(many, MOST), "every row,", &format!("in {PLACES} places at once"))}
+            {rich(BAR.0 - APART, y + 46.0, 38.0, Anchor::End, "mere repeats:")}
+            {rich(BAR.0 - APART, y + 87.0, 38.0, Anchor::End, "every row")}
         </g>))}
     </g>)
 }

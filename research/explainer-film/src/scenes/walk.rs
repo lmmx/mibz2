@@ -3,7 +3,7 @@
 use crate::kit::act::Act;
 use crate::kit::caption::{Cue, FADE as FADE_IN};
 use crate::kit::exchange::Standing;
-use crate::kit::frame::heading;
+use crate::kit::frame::{SMALL, heading, tag};
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CAPTION, CELL, HAIR, INK, INK2, PAPER, RED, hue, letter, mono, rich};
 use crate::kit::rails::{Rails, tile};
@@ -18,7 +18,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Walk(pub Arc<World>);
 
-const SECONDS: f32 = 33.0;
+const SECONDS: f32 = 35.5;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -28,27 +28,33 @@ const CUES: &[Cue] = &[
         say: "Sort the column's letters once more and you have the first letter of every row. Equal letters keep their order.",
     },
     Cue {
-        from: 7.0,
-        to: 12.0,
-        text: "Move each `b` to the front: the rows are still in order.",
-        say: "These three rows end in b and are in order. Move the b to the front: they still are.",
+        from: 6.0,
+        to: 10.1,
+        text: "These rows end in `b`, and are in order.",
+        say: "These three rows end in b. Where they first differ decides their order.",
     },
     Cue {
-        from: 13.2,
-        to: 18.2,
+        from: 10.4,
+        to: 14.5,
+        text: "Put `b` in front: the same letters still decide.",
+        say: "Put the b in front, and the same letters still decide. So they stay in order.",
+    },
+    Cue {
+        from: 15.7,
+        to: 20.7,
         text: "Start at row 14. Follow the line down, and write the letter.",
         say: "Start at row fourteen, the text's own row. Follow its line down to the same letter.",
     },
     Cue {
-        from: 18.7,
-        to: 22.4,
-        text: "Then straight up, and down the next line.",
-        say: "That letter belongs to the next row. Go straight up, and follow the next line. Every step writes one letter.",
+        from: 21.2,
+        to: 25.2,
+        text: "Straight above stands the next letter of the text.",
+        say: "Above each letter stands the one that follows it in the text. Go straight up, and down the next line. Every step writes one letter.",
     },
     Cue {
-        from: 28.6,
-        to: 32.8,
-        text: "33 steps write the 33 letters, in order.",
+        from: 31.1,
+        to: 35.3,
+        text: "33 steps write all 33 bytes, in order.",
         say: "Thirty-three steps visit every row once, and write the text in reading order.",
     },
 ];
@@ -61,18 +67,18 @@ const RISE: f32 = 0.95;
 const LETTER: u8 = b'b';
 /// The other lines step back, and come back.
 const ASIDE: (f32, f32) = (6.0, 6.6);
-const RETURN: (f32, f32) = (11.9, 12.5);
+const RETURN: (f32, f32) = (14.4, 15.0);
 /// The strips come out of their tiles, the last letter of each goes to the front, and that letter
 /// goes on to its upper cell.
 const COME: f32 = 6.2;
 const LATER: f32 = 0.14;
-const TURN: [(f32, f32); 3] = [(8.6, 9.45), (9.4, 10.1), (9.4, 10.1)];
-const LEAVE: f32 = 11.35;
+const TURN: [(f32, f32); 3] = [(10.7, 11.55), (11.5, 12.2), (11.5, 12.2)];
+const LEAVE: f32 = 13.85;
 
 /// The start: row 14 is outlined, the walker appears.
-const START: f32 = 13.2;
+const START: f32 = 15.7;
 /// The trail fades, and the lines are as bright as before.
-const FADE: (f32, f32) = (30.7, 31.8);
+const FADE: (f32, f32) = (33.2, 34.3);
 
 /// One step of the walk: down the line, the letter's flight to the text, and straight up.
 #[derive(Debug, Clone, Copy)]
@@ -84,16 +90,16 @@ struct Step {
 
 /// The first three, each part by itself, then with fewer pauses.
 const SLOW: [Step; 3] = [
-    Step { down: (14.3, 15.8), write: (16.2, 17.4), up: (18.7, 19.2) },
-    Step { down: (19.2, 19.9), write: (19.9, 20.6), up: (20.25, 20.65) },
-    Step { down: (20.65, 21.25), write: (21.25, 21.95), up: (23.4, 23.65) },
+    Step { down: (16.8, 18.3), write: (18.7, 19.9), up: (21.2, 21.7) },
+    Step { down: (21.7, 22.4), write: (22.4, 23.1), up: (22.75, 23.15) },
+    Step { down: (23.15, 23.75), write: (23.75, 24.45), up: (25.9, 26.15) },
 ];
 /// The other thirty.
-const FAST: (f32, f32) = (23.65, 28.2);
+const FAST: (f32, f32) = (26.15, 30.7);
 /// Where their number ends and "steps" begins, and how far to the left the last caption has the same
 /// two words: measured in the caption's type.
 const COUNT: (f32, f32) = (930.0, 941.3);
-const ASIDE_BY: f32 = 296.1;
+const ASIDE_BY: f32 = 276.8;
 
 fn steps(n: usize) -> Vec<Step> {
     // Each a little shorter than the one before, down to a tenth of a second; the last one takes its time
@@ -125,7 +131,7 @@ impl Act for Walk {
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         fframes::svgr!(<g>
-            {heading(t, "The ordinary way back")}
+            {heading(t, "The ordinary way back")}{tag(SMALL, 1.0)}
             {self.diagram(t)}
             {self.rising(t)}
             {self.strips(t)}
@@ -298,12 +304,12 @@ impl Walk {
             })
             .collect();
 
-        // It becomes another row when the last letter has arrived in front
+        // They become three other rows, together, when every last letter has arrived in front
         let number = |r: usize, shown: f32| {
             let text = mono(left - 26.0, y + 12.0, 34.0, true, INK, Anchor::Middle, r.to_string());
             fframes::svgr!(<g opacity={shown}>{text}</g>)
         };
-        let turned = TURN[i].1;
+        let turned = TURN[TURN.len() - 1].1;
         let before = linear(open, 0.05, 0.3) * (1.0 - ease(t, turned - 0.25, turned - 0.05));
         let after = ease(t, turned, turned + 0.25) * (1.0 - linear(close, 0.4, 0.9));
         fframes::svgr!(<g>
@@ -359,7 +365,14 @@ impl Walk {
                 let (y0, y1) = (strip_at(i), strip_at(i + 1));
                 let d = format!("M{x0:.1} {:.1}L{x1:.1} {:.1}", y0 + 24.0, y1 - 24.0);
                 let ring = |x: f32, y: f32| fframes::svgr!(<rect x={x - 14.0} y={y - 24.0} width="28" height="48" rx="6" />);
-                fframes::svgr!(<g>{ring(x0, y0)}{ring(x1, y1)}<path d={d} /></g>)
+                // The first pair says what the rings are about
+                let named = (i == 0).then(|| {
+                    fframes::svgr!(<g>
+                        <path d={format!("M{x0:.1} {:.1}V{:.1}", y0 - 42.0, y0 - 24.0)} />
+                        <g stroke="none">{rich(x0, y0 - 54.0, 36.0, Anchor::Middle, "first difference")}</g>
+                    </g>)
+                });
+                fframes::svgr!(<g>{ring(x0, y0)}{ring(x1, y1)}<path d={d} />{named}</g>)
             })
             .collect();
         fframes::svgr!(<g fill="none" stroke={INK} stroke-width="2.6" opacity={shown}>{each}</g>)
@@ -458,7 +471,7 @@ impl Walk {
 
 /// The steps taken. In the end "33 steps" makes room for the rest of the sentence, and the caption takes over.
 fn counted<'a>(t: f32, hops: f32) -> Svgr<'a> {
-    let said = CUES[4].from;
+    let said = CUES[5].from;
     let shown = ease(t, SLOW[2].up.0, SLOW[2].up.0 + 0.3) * f32::from(t < said + FADE_IN);
     let aside = ASIDE_BY * ease(t, said - 0.45, said);
     let steps = (hops + 0.25).floor() as usize;

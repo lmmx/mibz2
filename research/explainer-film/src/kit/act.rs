@@ -9,6 +9,8 @@ pub trait Act: Debug + Send + Sync {
     const NAME: &'static str;
     /// Set on the scene that opens a chapter.
     const CHAPTER: Option<&'static str> = None;
+    /// The last caption stays up to the last frame: only the film's end does that.
+    const STAYS: bool = false;
 
     fn seconds(&self) -> f32;
     fn cues(&self) -> &[Cue];
@@ -27,7 +29,7 @@ impl<A: Act> Scene for Shot<A> {
 
     fn render_frame<'a>(&'a self, frame: Frame, _ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {
         let t = frame.seconds();
-        fframes::svgr!(<g>{self.0.draw(t)}{captions(self.0.cues(), t)}</g>)
+        fframes::svgr!(<g>{self.0.draw(t)}{captions(self.0.cues(), t, A::STAYS)}</g>)
     }
 
     fn name(&self) -> &'static str {

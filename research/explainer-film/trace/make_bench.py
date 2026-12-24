@@ -68,6 +68,7 @@ BUNDLES = {
 STAGES = "research/cost-map/results/i9-stage-counters.json"
 COPY = 209_700_196  # decoded bytes of one copy of the corpus
 THREADS = [1, 2, 4, 8, 10]
+WIDE = THREADS + [12, 16, 20]  # beyond one thread a core the readers ran on all CPUs, unpinned
 
 
 def bundle(key: str) -> dict[str, bytes]:
@@ -141,6 +142,10 @@ def make() -> dict:
         (count,) = {len(re.findall(r"\bmibz2-\d+=", r["thread_cpu"])) for r in b["wikidata-x4", threads, "mibz2-mem-lent"]}
         return count
 
+    def pinned(threads):  # every arm of a thread count ran on the same CPUs
+        (cpus,) = {r["cpus"] for (corpus, n, _), v in b.items() if (corpus, n) == ("wikidata-x4", threads) for r in v}
+        return cpus != "all"
+
     def busy(arm):
         v = b["wikidata-x4", 10, arm]
         cpu, read, span = (st.median(map(f, v)) for f in (lambda r: r["cpu"], lambda r: r["read_s"], drained))
@@ -198,13 +203,14 @@ def make() -> dict:
         "bundles": {k: {"path": p, "sha256": h, "what": w} for k, (p, h, w) in BUNDLES.items()} | {"stages": {"path": STAGES, "sha256": hashlib.sha256((REPO / STAGES).read_bytes()).hexdigest(), "what": "stage counters, v0.5.33"}},
         "copy_bytes": COPY,
         "copy_compressed": 11_854_933,
-        # Four copies of the corpus, bytes already in memory, blocks lent, one thread a core
+        # Four copies of the corpus, bytes already in memory, blocks lent; pinned to a core each up to ten threads
         "readers": {
             "copies": 4,
-            "threads": THREADS,
-            "stream": [rate(b["wikidata-x4", t, "mibz2-mem-lent"], drained) for t in THREADS],
-            "stream_workers": [stream_workers(t) for t in THREADS],
-            "in_memory": [rate(b["wikidata-x4", t, "mibz2-inmem-lent"], drained) for t in THREADS],
+            "threads": WIDE,
+            "pinned": max(t for t in WIDE if pinned(t)),
+            "stream": [rate(b["wikidata-x4", t, "mibz2-mem-lent"], drained) for t in WIDE],
+            "stream_workers": [stream_workers(t) for t in WIDE],
+            "in_memory": [rate(b["wikidata-x4", t, "mibz2-inmem-lent"], drained) for t in WIDE],
             "in_memory_read_10": rate(b["wikidata-x4", 10, "mibz2-inmem"], drained),
             "stream_megabytes": megabytes(b["wikidata-x4", 10, "mibz2-mem-lent"]),
             "in_memory_megabytes": megabytes(b["wikidata-x4", 10, "mibz2-inmem-lent"]),

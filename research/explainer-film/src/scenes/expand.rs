@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Expand(pub Arc<World>);
 
-const SECONDS: f32 = 21.0;
+const SECONDS: f32 = 20.0;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -37,9 +37,9 @@ const CUES: &[Cue] = &[
     },
     Cue {
         from: 16.2,
-        to: 20.8,
-        text: "This is _first-return induction_.",
-        say: "It is called first-return induction. Each join is proved, in Lean, to change no return.",
+        to: 19.8,
+        text: "This method is called _first-return induction_.",
+        say: "This is first-return induction. Proved in Lean, for a model: no join changes a return.",
     },
 ];
 
@@ -50,7 +50,7 @@ const WALK: (f32, f32) = (6.9, 10.9);
 /// The rest of the lap, with the other five words.
 const REST: (f32, f32) = (12.0, 15.6);
 /// Everything goes back to the six words.
-const HOME: (f32, f32) = (19.7, 20.7);
+const HOME: (f32, f32) = (18.8, 19.8);
 
 impl Act for Expand {
     const NAME: &'static str = "Expand";
@@ -94,7 +94,7 @@ impl Act for Expand {
             {self.chosen(t, letters[0].slot, word)}
             {s.text.walker(s.pose, 0.0, steps, back)}
             {copies}
-            {source("The proof: `step_eval_wordAt` in `research/lean-bwt`", window(t, 16.6, 20.3, 0.4))}
+            {source("Proved in Lean, for a model: no join changes a return. `step_represents` in `research/lean-bwt`", window(t, 16.4, 19.6, 0.4))}
         </g>)
     }
 }

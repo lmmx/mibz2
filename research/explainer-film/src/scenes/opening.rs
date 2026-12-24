@@ -26,8 +26,8 @@ const CUES: &[Cue] = &[
     Cue {
         from: 4.6,
         to: 8.9,
-        text: "mibz2 crosses it in [six hops]. This is how.",
-        say: "mibz2 makes the same journey in six hops. Here is how.",
+        text: "mibz2's method joins steps first, then makes six hops.",
+        say: "mibz2's method joins steps first, and then makes the same journey in six hops.",
     },
 ];
 

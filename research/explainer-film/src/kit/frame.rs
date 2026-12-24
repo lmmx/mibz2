@@ -1,7 +1,7 @@
 //! What stands around a diagram: the chapter's name, which data is shown, and brackets.
 
-use super::look::{Anchor, INK, INK2, MONO, SERIF, rich};
-use super::time::window;
+use super::look::{Anchor, INK, INK2, MONO, PAPER, RED, SERIF, rich};
+use super::time::{linear, window};
 use fframes::Svgr;
 
 /// The chapter's name, for its first seconds.
@@ -21,8 +21,23 @@ pub fn tag<'a>(text: &str, opacity: f32) -> Svgr<'a> {
 
 pub const MINIATURE: &str = "Miniature: 33 rows. A long run is 3 or more";
 pub const REAL: &str = "A real block: 899,931 rows. A long run is 17 or more";
-/// The same, before the film has said what a long run is.
+/// The same two, where long runs are not the matter: before the film has said what they are, and after.
+pub const SMALL: &str = "Miniature: 33 rows";
 pub const BLOCK: &str = "A real block: 899,931 rows";
+
+/// The miniature's tag while it learns what a long run is: the first words move over and the rest
+/// comes in behind them, `p` of the way from [`SMALL`] to [`MINIATURE`].
+pub fn tag_told<'a>(p: f32, opacity: f32) -> Svgr<'a> {
+    let (head, rest) = MINIATURE.split_at(SMALL.len());
+    let (head, rest) = (head.to_owned(), rest.to_owned());
+    fframes::svgr!(<g opacity={0.92 * opacity}>
+        {rich(1828.0 - TOLD * p, 60.0, 30.0, Anchor::End, &head)}
+        <g opacity={linear(p, 0.6, 1.0)}>{rich(1828.0 - TOLD, 60.0, 30.0, Anchor::Start, &rest)}</g>
+    </g>)
+}
+
+/// How wide the words are by which the two differ, measured in the tag's type.
+const TOLD: f32 = 297.4;
 
 /// Where a figure on screen comes from: machine, version, corpus.
 pub fn source<'a>(text: &str, opacity: f32) -> Svgr<'a> {
@@ -36,6 +51,12 @@ pub fn bracket<'a>(x0: f32, x1: f32, y: f32, label: &str, opacity: f32) -> Svgr<
         <path d={d} fill="none" stroke={INK} stroke-width="3" />
         {rich((x0 + x1) / 2.0, y - 16.0, 36.0, Anchor::Middle, label)}
     </g>)
+}
+
+/// The frame around the number of the text's own row, whose digits are set at `x`, `y` in `size`.
+pub fn numbered<'a>(x: f32, y: f32, size: f32, opacity: f32) -> Svgr<'a> {
+    fframes::svgr!(<rect x={x - size * 0.84} y={y - size} width={size * 1.68} height={size * 1.3} rx={size * 0.35} fill={PAPER}
+        stroke={RED} stroke-width="4" opacity={opacity} />)
 }
 
 /// A hairline rule under a plate that shows another block's data.

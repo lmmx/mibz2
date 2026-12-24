@@ -38,8 +38,11 @@ pub struct WeaveLook<'f> {
     pub upper: f32,
     pub lower: f32,
     pub numbers: f32,
-    /// How far the kept rows' tiles have moved to the dock. The rails must be open by as much.
+    /// How far the kept rows' tiles have moved to the dock. The rails must be open.
     pub dock: f32,
+    /// How far the dock's own lines have come down, each to the row where its walk starts. The tiles
+    /// must have left those rows.
+    pub starts: f32,
 }
 
 impl WeaveLook<'_> {
@@ -52,6 +55,7 @@ impl WeaveLook<'_> {
         lower: 1.0,
         numbers: 1.0,
         dock: 0.0,
+        starts: 0.0,
     };
 
     pub const RIBBONS: WeaveLook<'static> = WeaveLook { fuse: &|_| 1.0, gold: 1.0, ..Self::LINES };
@@ -138,11 +142,16 @@ impl Weave {
             }
         }
         // The lines by which the dock sends the kept rows on their way
-        if look.dock > 0.0 {
+        if look.starts > 0.0 {
             for (k, &row) in self.kept.iter().enumerate() {
                 let from = (rails.slot(k) + rails.col / 2.0, rails.upper_edge());
                 let to = (rails.row(row) + rails.col / 2.0, rails.floor - super::rails::PLATE);
-                over.push(threads(from, to, rails.col, rails.tile_w(), 1, look.dock, 0.12));
+                over.push(if look.starts < 1.0 {
+                    let d = stroke(|s| curve(from, to, s), 0.0, look.starts, &[]);
+                    fframes::svgr!(<path d={d} fill="none" stroke={GOLD} stroke-width="3" />)
+                } else {
+                    threads(from, to, rails.col, rails.tile_w(), 1, 1.0, 0.12)
+                });
             }
         }
         fframes::svgr!(<g>{under}{over}{self.cells(rails, look)}</g>)
@@ -163,9 +172,7 @@ impl Weave {
                 };
                 let (tx, ty) = self.tile_at(rails, r, look.dock);
                 let at = (rails.floor - ty) / rails.tile - 0.5;
-                let start = (kept && look.dock > 0.0).then(|| {
-                    fframes::svgr!(<g opacity={look.dock}>{rails.plate(x, 0.0)}</g>)
-                });
+                let start = (kept && look.starts > 0.9).then(|| rails.plate(x, 0.0));
                 fframes::svgr!(<g>
                     {(gold < 1.0).then(|| head(false, 1.0))}
                     {(gold > 0.0).then(|| head(true, gold))}

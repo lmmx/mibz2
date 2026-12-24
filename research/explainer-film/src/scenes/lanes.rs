@@ -6,11 +6,12 @@
 
 use crate::kit::act::Act;
 use crate::kit::caption::Cue;
-use crate::kit::frame::{bracket, heading, source, thousands};
+use crate::kit::frame::{bracket, heading, source, tag, thousands};
 use crate::kit::lane::{busy, waits};
-use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, TEAL, mono, rich};
+use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, TEAL, mono, rich, serif};
 use crate::kit::stage::{CALLS, ONE_BLOCK, World, calls, one_block};
 use crate::kit::time::{arrive, ease, lerp, linear, window};
+use crate::trace::Bench;
 use fframes::Svgr;
 use std::f32::consts::PI;
 use std::fmt::Write;
@@ -19,57 +20,63 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Lanes(pub Arc<World>);
 
-const SECONDS: f32 = 38.0;
+const SECONDS: f32 = 44.2;
 
 const CUES: &[Cue] = &[
     Cue {
         from: 0.5,
         to: 4.6,
-        text: "One decoder, three calls. Each waits for something else.",
+        text: "One decoder, three calls. Each waits for something different.",
         say: "The same decoder can be called in three ways. Each has its own wait.",
     },
     Cue {
         from: 5.0,
         to: 10.1,
-        text: "A stream has one reader: it must find every block in order.",
-        say: "In a stream, one thread reads the codes in order: nothing says where the next block starts.",
+        text: "In this call, one thread finds every block, in order.",
+        say: "One thread reads the stream's codes in order: a block's end is known only once they are read.",
     },
     Cue {
         from: 10.6,
-        to: 15.6,
-        text: "From eight threads on, the workers wait for it.",
-        say: "The workers catch up with it, and the curve goes flat. Version 0.5.36 left that reader alone.",
+        to: 15.5,
+        text: "From eight threads on, the workers wait for that one thread.",
+        say: "The workers catch up with it, and the curve goes flat. Version 0.5.36 changed nothing there.",
     },
     Cue {
-        from: 16.2,
+        from: 16.0,
         to: 21.4,
-        text: "In memory, every thread can look for a block of its own.",
-        say: "If the whole file is in memory, every thread searches for its own block, and the curve climbs.",
+        text: "In memory, the threads first find every block;\nthen each takes its own.",
+        say: "All threads first search the file for the marks that begin blocks; then each takes its own.",
     },
     Cue {
-        from: 22.0,
-        to: 27.2,
+        from: 21.8,
+        to: 25.8,
+        text: "With few threads, 0.5.35 still took the stream’s way.",
+        say: "With few threads, 0.5.35 still read memory as a stream. 0.5.36 does not.",
+    },
+    Cue {
+        from: 26.2,
+        to: 30.7,
         text: "One large result also needs new memory, page by page.",
-        say: "One large result needs new memory, touched page by page. A reader reuses a few small buffers.",
+        say: "One large result needs new memory, page by page. The first two reuse small buffers.",
     },
     Cue {
-        from: 27.8,
-        to: 33.0,
-        text: "×1, ×4, ×8: the same file, once, four and eight times over.",
-        say: "These are sizes, not thread counts: one, four and eight copies of the same file.",
+        from: 31.1,
+        to: 36.8,
+        text: "×1, ×4, ×8: one file of Wikidata JSON,\nonce, four and eight times over.",
+        say: "These are sizes, not thread counts: one, four and eight copies of one file of Wikidata JSON.",
     },
     Cue {
-        from: 33.1,
-        to: 37.9,
-        text: "Past 1 GiB, 0.5.35 had to start again. 0.5.36 does not.",
-        say: "Past one gibibyte, the old version started again. The new one does not.",
+        from: 37.2,
+        to: 43.5,
+        text: "Past 1 GiB of result, 0.5.35 had to start again. 0.5.36 does not.",
+        say: "Past one gibibyte, the old version started again: three gigabytes a second in all. The new one does six.",
     },
 ];
 
 /// When each name arrives, and under it what the call is given.
 const ARRIVES: [f32; 3] = [0.25, 1.9, 2.95];
 /// Then the page belongs to one call after another.
-const TURNS: [(f32, f32); 3] = [(-1.0, 15.8), (15.8, 21.4), (21.4, SECONDS)];
+const TURNS: [(f32, f32); 3] = [(-1.0, 15.8), (15.8, 25.6), (25.6, SECONDS)];
 /// Blocks go through the decoder: a stream's as they come; a file's in order; a file's into one long piece.
 const COME: [f32; 3] = [0.8, 1.22, 1.64];
 const IN_ORDER: f32 = 2.3;
@@ -82,9 +89,13 @@ const LIE_DOWN: (f32, f32) = (4.7, 5.2);
 /// Block 1 goes to a worker, and time waits for it.
 const HAND_OVER: (f32, f32) = (5.95, 6.35);
 /// Time runs through the lanes three times: with few workers, with more, in memory. In between it goes back.
-const RUNS: [(f32, f32); 3] = [(5.3, 8.0), (11.2, 12.85), (17.85, 19.2)];
+const RUNS: [(f32, f32); 3] = [(5.3, 8.0), (11.2, 12.85), (18.5, 19.9)];
 const MORE: (f32, f32) = (10.45, 11.05);
-const OWN: (f32, f32) = (17.15, 17.75);
+/// Then the workers' lanes empty, and the blocks are one file. Every thread searches a part of it for the marks
+/// where blocks begin; and each block goes to a thread.
+const CLEAR: (f32, f32) = (15.6, 15.95);
+const SEARCH: (f32, f32) = (16.5, 17.3);
+const OWN: (f32, f32) = (17.5, 18.15);
 const CLOCK: [(f32, f32); 13] = [
     (RUNS[0].0, 0.0),
     (HAND_OVER.0, 1.0),
@@ -95,13 +106,12 @@ const CLOCK: [(f32, f32); 13] = [
     (MORE.1, 0.0),
     (RUNS[1].0, 0.0),
     (RUNS[1].1, SPAN),
-    (OWN.0, SPAN),
-    (OWN.1, 0.0),
+    // Back to nought unseen, while nothing runs
+    (CLEAR.1, SPAN),
+    (CLEAR.1 + 0.001, 0.0),
     (RUNS[2].0, 0.0),
     (RUNS[2].1, SPAN),
 ];
-/// The reader's work falls into the lanes of those who had to wait for it.
-const FALL: (f32, f32) = (16.2, 16.9);
 
 /// The chart, and the stream's curve: as far as four threads, and flat from the moment the gaps open.
 const CHART: f32 = 9.0;
@@ -109,27 +119,31 @@ const CLIMB: (f32, f32) = (9.3, 10.0);
 const FLAT: (f32, f32) = (11.92, 12.85);
 const CEILING: f32 = 13.05;
 const UNCHANGED: f32 = 13.7;
-const FASTER: f32 = 19.7;
+/// What is said about one to three threads: of the stream, and of the file in memory.
+const OLDER: (f32, f32) = (10.1, CLEAR.0 + 0.3);
+const FASTER: f32 = 21.9;
 
 /// Text goes from the lanes into a reader's few buffers, and they go round.
-const HAND_IN: (f32, f32) = (21.35, 22.0);
-const ROUND: (f32, f32) = (22.0, 23.3);
-/// One large result: pages one by one; whole blocks; all of it.
-const PAGES: (f32, f32) = (23.05, 23.85);
-const WIDER: (f32, f32) = (23.85, 24.5);
-const WIDEST: (f32, f32) = (24.95, 25.35);
-const FULL: f32 = 25.9;
+const HAND_IN: (f32, f32) = (25.4, 26.2);
+const ROUND: (f32, f32) = (26.2, 27.4);
+/// One large result: pages one by one; then the look widens to all of it, and it fills.
+const PAGES: (f32, f32) = (26.8, 27.6);
+const WIDER: (f32, f32) = (27.6, 28.7);
+const FULL: f32 = 29.1;
 
 /// The result becomes four copies of the file; one copy, eight copies, and the limit.
-const COPIES: (f32, f32) = (27.4, 28.15);
-const ONE: f32 = 28.3;
-const EIGHT: (f32, f32) = (28.95, 29.55);
-const LIMIT: (f32, f32) = (30.8, 31.5);
+const COPIES: (f32, f32) = (31.0, 31.75);
+const ONE: f32 = 31.9;
+const EIGHT: (f32, f32) = (32.5, 33.1);
+const LIMIT: (f32, f32) = (36.9, 37.5);
 /// Both versions over eight copies, on one clock: how long the new one takes in the film.
-const SPLIT: (f32, f32) = (33.0, 33.4);
-const RACE: f32 = 33.7;
-const NEW_TAKES: f32 = 0.9;
-const LEAVE: (f32, f32) = (37.4, 37.85);
+const SPLIT: (f32, f32) = (37.4, 37.8);
+const RACE: f32 = 38.1;
+const NEW_TAKES: f32 = 1.2;
+const LEAVE: (f32, f32) = (43.6, 44.05);
+
+/// How strongly something is printed that time has not come to.
+const PALE: f32 = 0.45;
 
 impl Act for Lanes {
     const NAME: &'static str = "Lanes";
@@ -146,6 +160,7 @@ impl Act for Lanes {
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         fframes::svgr!(<g>
             {heading(t, "Three ways to call it")}{names(t)}
+            {tag(&self.data(), window(t, CHART, LEAVE.1, 0.4))}
             {given(t)}{self.lanes(t)}{pipe(t)}{self.marks(t)}{self.chart(t)}
             {self.pages(t)}{self.sizes(t)}{self.sources(t)}
         </g>)
@@ -399,6 +414,12 @@ impl Lanes {
         s.work_cpu_s / s.scan_cpu_s
     }
 
+    /// What all the speeds were measured on.
+    fn data(&self) -> String {
+        let b = &self.0.trace.bench;
+        format!("Speeds: Wikidata JSON, packed {:.0} to 1", b.copy_bytes as f32 / b.copy_compressed as f32)
+    }
+
     /// How many lanes beside the reader's there are at `t`, and who takes which block in them.
     fn crew(&self, t: f32) -> (usize, Vec<Turn>) {
         let bench = &self.0.trace.bench;
@@ -407,7 +428,7 @@ impl Lanes {
         // The blocks are given out anew while time stands at nought
         let turns = if t < MORE.1 {
             stream(FEW, BLOCKS, work)
-        } else if t < OWN.1 {
+        } else if t < CLEAR.1 {
             stream(many, BLOCKS, work)
         } else {
             in_memory(threads, BLOCKS, work)
@@ -446,32 +467,58 @@ impl Lanes {
                     waits(x_at(from), x_at(to.min(now)), y, h)
                 })
                 .collect();
-            // The work's own numbers go once every lane reads for itself: then the block's is right before it
-            let named = 1.0 - ease(t, FALL.1, FALL.1 + 0.2);
+            // Where every lane reads for itself, the block's number is right before the work on it
+            let streams = t < CLEAR.1;
             let worked: Vec<Svgr<'a>> = turns
                 .iter()
                 .enumerate()
-                .map(|(k, q)| numbered((q.work, q.work + work), now, self.lane(q.lane, t), TEAL, k, named))
-                .collect();
-            // With more workers the one reader is no faster: its lane stays, pale where it has not come to again
-            let again = (MORE.0..RUNS[1].1).contains(&t);
-            let read: Vec<Svgr<'a>> = turns
-                .iter()
-                .enumerate()
-                .map(|(k, q)| {
-                    let falls = ease(t, FALL.0 + 0.015 * k as f32, FALL.0 + 0.015 * k as f32 + 0.48);
-                    let lane = between(READER, self.lane(q.lane, t), falls);
-                    let bar = |now: f32| numbered((q.read, q.read + 1.0), now, lane, SLATE, k, 1.0);
-                    fframes::svgr!(<g>{again.then(|| at(0.45, || bar(SPAN)))}{bar(now)}</g>)
-                })
+                .map(|(k, q)| numbered((q.work, q.work + work), now, self.lane(q.lane, t), TEAL, k, f32::from(streams)))
                 .collect();
             let (y, h) = opened(READER, t);
             fframes::svgr!(<g>
-                {at(1.0 - ease(t, FALL.1 - 0.3, FALL.1), || slab(X0, x_at(SPAN), y, h, CELL))}
-                {empty}{waiting}{worked}{read}
+                {at(1.0 - ease(t, OWN.0, OWN.0 + 0.3), || slab(X0, x_at(SPAN), y, h, CELL))}
+                {empty}
+                {at(if streams { 1.0 - ease(t, CLEAR.0, CLEAR.1) } else { 1.0 }, || fframes::svgr!(<g>{waiting}{worked}</g>))}
+                {if streams { queue(t, &turns) } else { self.shared(t, &turns) }}
                 {self.titles(t)}
             </g>)
         })
+    }
+
+    /// In memory the blocks are one file, and every thread searches its part of it for the marks where blocks
+    /// begin. Then each block goes to the lane of the thread that will take it, and time comes to it there.
+    fn shared<'a>(&'a self, t: f32, turns: &[Turn]) -> Svgr<'a> {
+        let (goes, now) = (ease(t, OWN.0, OWN.1), clock(t));
+        let blocks: Vec<Svgr<'a>> = turns
+            .iter()
+            .enumerate()
+            .map(|(k, q)| {
+                // The picture has the file's first blocks. The ones after them join in at their places.
+                let here = (k as f32) < SPAN;
+                let from = if here { lerp(k as f32, q.read, goes) } else { q.read };
+                let lane = if here { between(READER, self.lane(q.lane, t), goes) } else { self.lane(q.lane, t) };
+                let seen = if here { lerp(1.0, PALE, goes) } else { PALE * goes };
+                fframes::svgr!(<g>
+                    {at(seen, || numbered((from, from + 1.0), SPAN, lane, SLATE, k, 1.0))}
+                    {numbered((q.read, q.read + 1.0), now, lane, SLATE, k, 1.0)}
+                </g>)
+            })
+            .collect();
+        // Where no thread has looked yet, the file is all of a piece
+        let threads = self.0.trace.bench.whole.threads;
+        let (y, h) = READER;
+        let part = |i: usize, p: f32| x_at(SPAN * (i as f32 + p) / threads as f32);
+        let looked = linear(t, SEARCH.0, SEARCH.1);
+        let plain: String =
+            (0..threads).map(|i| format!("M{:.1} {y}H{:.1}v{h}H{:.1}Z", part(i, looked), part(i, 1.0), part(i, looked))).collect();
+        let looks: Vec<Svgr<'a>> = (0..threads)
+            .map(|i| fframes::svgr!(<rect x={part(i, looked) - 1.8} y={y - 9.0} width="3.6" height={h + 18.0} fill={RED} />))
+            .collect();
+        fframes::svgr!(<g>
+            {blocks}
+            {at(if looked < 1.0 { ease(t, CLEAR.1, CLEAR.1 + 0.3) } else { 0.0 }, || fframes::svgr!(<path d={plain} fill={SLATE} />))}
+            {at(window(t, SEARCH.0 - 0.2, SEARCH.1 + 0.2, 0.2), || fframes::svgr!(<g>{looks}</g>))}
+        </g>)
     }
 
     /// Who the lanes belong to.
@@ -482,11 +529,12 @@ impl Lanes {
         };
         // How many threads were asked for, and how many workers the decoder starts for them
         let r = &bench.readers;
-        let behind = |k: usize| format!("{} threads: {} workers", COUNT[r.threads[k]], COUNT[r.stream_workers[k]]);
+        let (few, many) = ((COUNT[r.threads[2]], COUNT[r.stream_workers[2]]), (COUNT[r.threads[4]], COUNT[r.stream_workers[4]]));
         fframes::svgr!(<g>
-            {title(262.0, LIE_DOWN.1 - 0.1, FALL.0 + 0.05, "one reader".to_owned())}
-            {title(396.0, HAND_OVER.1, MORE.0 + 0.2, behind(2))}
-            {title(396.0, MORE.0 + 0.2, FALL.0 + 0.05, behind(4))}
+            {title(262.0, LIE_DOWN.1 - 0.1, CLEAR.1, "one thread reads".to_owned())}
+            {title(396.0, HAND_OVER.1, MORE.0 + 0.2, format!("{} threads asked for: {} workers", few.0, few.1))}
+            {title(396.0, MORE.0 + 0.2, CLEAR.1, format!("{} threads asked for: mibz2 starts {} workers", many.0, many.1))}
+            {title(262.0, CLEAR.1 + 0.05, OWN.0 + 0.1, "the whole file, in memory".to_owned())}
             {title(262.0, OWN.1 - 0.2, SECONDS, format!("{} threads", COUNT[bench.whole.threads]))}
         </g>)
     }
@@ -494,7 +542,7 @@ impl Lanes {
     /// The moment that time has come to, cut across the lanes; block 1, read in one unit and worked on for five
     /// and a half; and the blocks that wait because the reader is far ahead.
     fn marks<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let runs = [(RUNS[0].0, RUNS[0].1), (MORE.0, RUNS[1].1), (OWN.0, RUNS[2].1)];
+        let runs = [(RUNS[0].0, RUNS[0].1), (MORE.0, RUNS[1].1), RUNS[2]];
         let shown = runs.iter().map(|&(a, b)| window(t, a - 0.1, b + 0.25, 0.2)).fold(0.0, f32::max);
         let x = x_at(clock(t));
         let cut = |top: f32, bottom: f32| {
@@ -507,7 +555,7 @@ impl Lanes {
         let (from, to) = (x_at(slide), x_at(1.0 + self.work() * slide));
         fframes::svgr!(<g>
             {at(shown, || cut(first.0, last.0 + last.1))}
-            {at(if t < FALL.0 { shown } else { 0.0 }, || cut(READER.0, READER.0 + READER.1))}
+            {at(if t < CLEAR.0 { shown } else { 0.0 }, || cut(READER.0, READER.0 + READER.1))}
             {at(window(t, RUNS[0].0 - 0.1, CLOCK[3].0 + 0.35, 0.3), || fframes::svgr!(
                 <rect x={from - 2.0} y={y - 4.0} width={to - from + 4.0} height={h + 8.0} rx="7"
                     fill="none" stroke={RED} stroke-width="5" />
@@ -522,6 +570,32 @@ impl Lanes {
         let first = turns.iter().position(|q| q.work >= SPAN).expect("the reader is ahead");
         bracket(x_at(first as f32) + 3.0, x_at(SPAN) - 3.0, READER.0 - 18.0, "waiting for a worker", 1.0)
     }
+}
+
+/// The lane of the one thread that reads. A block that has been read is hatched until a worker takes it: it waits.
+fn queue<'a>(t: f32, turns: &[Turn]) -> Svgr<'a> {
+    let now = clock(t);
+    // With more workers the one thread is no faster: its lane stays, pale where it has not come to again
+    let again = (MORE.0..RUNS[1].1).contains(&t);
+    let each: Vec<Svgr<'a>> = turns
+        .iter()
+        .enumerate()
+        .take_while(|(_, q)| q.read < SPAN)
+        .map(|(k, q)| {
+            let (y, h) = READER;
+            if t < MORE.0 && now >= q.read + 1.0 && now < q.work {
+                let x = x_at(q.read) + UNIT / 2.0;
+                return fframes::svgr!(<g>
+                    {waits(x_at(q.read), x_at(q.read + 1.0), y, h)}
+                    <rect x={x - 21.0} y={y + 9.0} width="42" height={h - 18.0} rx="3" fill={CELL} />
+                    {mono(x, y + h / 2.0 + 10.8, 30.0, true, INK, Anchor::Middle, (k + 1).to_string())}
+                </g>);
+            }
+            let bar = |now: f32| numbered((q.read, q.read + 1.0), now, READER, SLATE, k, 1.0);
+            fframes::svgr!(<g>{again.then(|| at(PALE, || bar(SPAN)))}{bar(now)}</g>)
+        })
+        .collect();
+    fframes::svgr!(<g>{each}</g>)
 }
 
 /// A lane as it opens out of the decoder's line.
@@ -547,7 +621,7 @@ fn numbered<'a>((from, to): (f32, f32), now: f32, (y, h): (f32, f32), fill: &'a 
 
 /// The chart beside the lanes: threads to the right, GB/s upwards.
 fn plot(threads: f32, rate: f32) -> (f32, f32) {
-    (1262.0 + 44.0 * (threads - 1.0), 816.0 - 66.0 * rate)
+    (1262.0 + 29.0 * (threads - 1.0), 816.0 - 66.0 * rate)
 }
 
 /// A measured curve as far as `threads`, straight from point to point, and where it has come to.
@@ -576,24 +650,29 @@ impl Lanes {
             let far = lerp(lerp(1.0, 4.0, linear(t, CLIMB.0, CLIMB.1)), most.0, linear(t, FLAT.0, FLAT.1));
             let second = lerp(1.0, last.0, linear(t, RUNS[2].0, RUNS[2].1));
             // The stream's curve steps back for the other's; its name less, to stay readable
-            let behind = ease(t, FALL.0, FALL.0 + 0.5);
-            let name = |(threads, rate): (f32, f32), text: &str| {
+            let behind = ease(t, CLEAR.0, CLEAR.0 + 0.5);
+            // Names stand at the flat ends, over and under them
+            let name = |(threads, rate): (f32, f32), down: f32, text: &str| {
                 let (x, y) = plot(threads, rate);
-                rich(x + 24.0, y + 12.0, 32.0, Anchor::Start, text)
+                rich(x + 8.0, y + down, 32.0, Anchor::End, text)
             };
             fframes::svgr!(<g>
                 {axes(&r.threads)}
-                {self.ceiling(t)}
                 <g opacity={lerp(1.0, 0.42, behind)}>
+                    {self.ceiling(t)}
                     {at(ease(t, CLIMB.0 - 0.15, CLIMB.0), || line(&stream, far))}
-                    {at(window(t, UNCHANGED, FALL.0 + 0.3, 0.3), || {
-                        rich(1828.0, plot(most.0, most.1).1 + 52.0, 32.0, Anchor::End, "0.5.36: unchanged")
-                    })}
                 </g>
-                {at(ease(t, UNCHANGED, UNCHANGED + 0.3) * lerp(1.0, 0.72, behind), || name(most, "a stream"))}
+                {at(ease(t, UNCHANGED, UNCHANGED + 0.3) * lerp(1.0, 0.72, behind), || name(most, 44.0, "a stream"))}
+                {at(window(t, UNCHANGED, CLEAR.1, 0.3), || name(most, 86.0, "0.5.36: unchanged"))}
+                {at(window(t, OLDER.0, OLDER.1, 0.3), || few_threads(INK2, "up to three threads:", "an older method, without the map"))}
                 {at(ease(t, RUNS[2].0 - 0.15, RUNS[2].0), || line(&memory, second))}
-                {at(ease(t, RUNS[2].1 + 0.1, RUNS[2].1 + 0.4), || name(last, "in memory"))}
-                {at(ease(t, FASTER, FASTER + 0.3), || self.faster())}
+                {at(ease(t, RUNS[2].1 + 0.1, RUNS[2].1 + 0.4), || fframes::svgr!(<g>
+                    {name(last, -22.0, "in memory")}{name(last, 44.0, "all ten cores busy")}
+                </g>))}
+                {at(ease(t, FASTER, FASTER + 0.3), || {
+                    let times = format!("0.5.36: {} as fast", times(&self.0.trace.bench));
+                    few_threads(INK, &times, "as 0.5.35, up to three threads")
+                })}
             </g>)
         })
     }
@@ -602,36 +681,33 @@ impl Lanes {
     fn ceiling<'a>(&'a self, t: f32) -> Svgr<'a> {
         let rate = self.0.trace.bench.scanner.ceiling;
         let (from, y) = plot(0.3, rate);
-        let to = lerp(from, plot(10.0, rate).0, ease(t, CEILING, CEILING + 0.4));
+        let end = plot(20.0, rate).0 + 8.0;
+        let to = lerp(from, end, ease(t, CEILING, CEILING + 0.4));
         at(ease(t, CEILING, CEILING + 0.1), || fframes::svgr!(<g>
             <path d={format!("M{from:.1} {y:.1}H{to:.1}")} fill="none" stroke={SLATE} stroke-width="2.6"
                 stroke-dasharray="11 8" />
-            {at(ease(t, CEILING + 0.2, CEILING + 0.5), || fframes::svgr!(<g>
-                {rich(from, y - 52.0, 34.0, Anchor::Start, "one reader:")}
-                {rich(from, y - 14.0, 34.0, Anchor::Start, &format!("at most {rate:.1} GB/s"))}
+            {at(window(t, CEILING + 0.2, CLEAR.1, 0.3), || fframes::svgr!(<g>
+                {rich(end, y - 60.0, 34.0, Anchor::End, "one thread reads:")}
+                {rich(end, y - 22.0, 34.0, Anchor::End, &format!("at most {rate:.1} GB/s"))}
             </g>))}
         </g>))
     }
+}
 
-    /// How many times as fast 0.5.36 is in memory at one to three threads, least to most.
-    fn times(&self) -> String {
-        let times = self.0.trace.bench.changed.in_memory[..3].iter().map(|r| 1.0 / r);
-        let (least, most) = times.fold((f32::MAX, 0.0_f32), |(a, b), x| (a.min(x), b.max(x)));
-        format!("{least:.1} to {most:.1} times")
-    }
-
-    /// What 0.5.36 changed for the reader in memory: at few threads it had gone the stream's way.
-    fn faster<'a>(&'a self) -> Svgr<'a> {
-        fframes::svgr!(<g>
-            {rich(1440.0, 710.0, 32.0, Anchor::Start, &format!("0.5.36: {} as fast", self.times()))}
-            {rich(1440.0, 750.0, 32.0, Anchor::Start, "at one to three threads")}
-        </g>)
-    }
+/// A bracket over one, two and three threads, and what is said about them.
+fn few_threads<'a>(ink: &'a str, first: &str, second: &str) -> Svgr<'a> {
+    let (x0, x1, y) = (plot(1.0, 0.0).0 - 9.0, plot(3.0, 0.0).0 + 9.0, 793.0);
+    let d = format!("M{x0:.1} {:.1}V{y}H{:.1}M{x1:.1} {:.1}V{y}", y - 9.0, x1 + 22.0, y - 9.0);
+    fframes::svgr!(<g>
+        <path d={d} fill="none" stroke={ink} stroke-width="2.6" />
+        {serif(x1 + 32.0, y - 32.0, 32.0, ink, Anchor::Start, first)}
+        {serif(x1 + 32.0, y + 8.0, 32.0, ink, Anchor::Start, second)}
+    </g>)
 }
 
 /// Three quiet marks, and the thread counts that were measured, at their true distances.
 fn axes<'a>(threads: &[usize]) -> Svgr<'a> {
-    let (left, right) = (plot(0.3, 0.0).0, plot(10.4, 0.0).0);
+    let (left, right) = (plot(0.3, 0.0).0, plot(20.4, 0.0).0);
     let marks: Vec<Svgr<'a>> = [(4.0, "4"), (8.0, "8 GB/s")]
         .into_iter()
         .map(|(rate, text)| {
@@ -656,7 +732,7 @@ fn axes<'a>(threads: &[usize]) -> Svgr<'a> {
     fframes::svgr!(<g>
         {marks}{counts}
         <rect x={left} y={y - 1.2} width={right - left} height="2.4" fill={INK2} />
-        {rich(right + 16.0, y + 40.0, 32.0, Anchor::Start, "threads")}
+        {rich(left - 4.0, y + 40.0, 32.0, Anchor::End, "threads")}
     </g>)
 }
 
@@ -682,17 +758,16 @@ fn line<'a>(points: &[(f32, f32)], threads: f32) -> Svgr<'a> {
 const TRACK: (f32, f32, f32, f32) = (440.0, 356.0, 240.0, 62.0);
 const BUFFERS: usize = 5;
 const BOX: (f32, f32) = (72.0, 54.0);
-/// The first buffers filled, and the blocks whose text goes into them.
-const FIRST: [usize; 3] = [1, 0, 10];
+/// The first buffers filled, and the blocks whose text goes into them: the first block is the furthest on.
+const FIRST: [usize; 3] = [2, 1, 0];
 
 /// The result: one long piece of memory, from margin to margin; and under its few buffers a reader's, to the same
 /// scale.
 const RESULT: (f32, f32, f32, f32) = (92.0, 1736.0, 680.0, 64.0);
 const REUSED: f32 = 492.0;
-/// Pages one by one at first, and how wide they are then; and how wide a whole block is when ten are being written.
+/// Pages one by one at first, and how wide they are then.
 const ONE_BY_ONE: f32 = 3.0;
 const PAGE: f32 = 62.0;
-const BLOCK: f32 = 52.0;
 
 /// Where on the track a buffer is, and which part of it is full: it fills on the left and empties on the right.
 fn on_track(lap: f32) -> ((f32, f32), (f32, f32)) {
@@ -765,9 +840,9 @@ impl Lanes {
             {at(1.0 - ease(t, COPIES.0 - 0.15, COPIES.0 + 0.1), || fframes::svgr!(<g>
                 {self.round(t)}
                 {at(ease(t, ROUND.0, ROUND.0 + 0.3), || rich(x, y - 18.0, 36.0, Anchor::Start, "one large result"))}
-                {at(ease(t, WIDER.1 - 0.1, WIDER.1 + 0.2), || {
-                    let count = format!("`{}` new pages", thousands(written.touched(each)));
-                    rich(x + width, y - 18.0, 36.0, Anchor::End, &count)
+                {at(ease(t, WIDER.0 + 0.3, WIDER.0 + 0.6), || {
+                    let (pages, by) = (thousands(written.touched(each)), COUNT[written.threads]);
+                    rich(x + width, y - 18.0, 36.0, Anchor::End, &format!("`{pages}` new pages, by {by} threads"))
                 })}
                 {at(ease(t, FULL + 0.05, FULL + 0.35), || fframes::svgr!(<g>
                     {slab(x, x + few, REUSED, h, TEAL)}
@@ -803,36 +878,42 @@ impl Lanes {
                 fframes::svgr!(<g>{at(ease(come, 0.5, 1.0), || buffer(x, y, w, h))}{text}</g>)
             })
             .collect();
-        let label = "a reader: the same few buffers";
+        let label = |k: usize| ["the first two calls:", "the same few buffers"][k];
         fframes::svgr!(<g>
             <path d={track} fill="none" stroke={HAIR} stroke-width="3" opacity={ease(come, 0.5, 1.0)} />
-            {at(ease(t, ROUND.0, ROUND.0 + 0.3), || rich(cx, cy + 11.0, 32.0, Anchor::Middle, label))}
+            {at(ease(t, ROUND.0, ROUND.0 + 0.3), || fframes::svgr!(<g>
+                {rich(cx, cy - 7.0, 32.0, Anchor::Middle, label(0))}{rich(cx, cy + 29.0, 32.0, Anchor::Middle, label(1))}
+            </g>))}
             {each}
         </g>)
     }
 
-    /// Pages that every thread has written. Only a few more while the look widens, so that it is all that moves.
-    fn each(&self, t: f32) -> f32 {
-        let w = self.written();
-        along(&[
-            (PAGES.0, 0.0),
-            (PAGES.1, ONE_BY_ONE),
-            (WIDER.1, 0.05 * w.block),
-            (WIDEST.0, 1.5 * w.block),
-            (WIDEST.1, 2.0 * w.block),
-            (FULL, w.each()),
-        ], t)
+    /// How wide a page is on screen: the look widens from a few of them to all.
+    fn page(&self, t: f32) -> f32 {
+        let end = RESULT.1 / self.0.trace.bench.touch.output_pages as f32;
+        PAGE * (end / PAGE).powf(ease(t, WIDER.0, WIDER.1))
     }
 
-    /// The result: pages one by one; then the look widens to whole blocks, ten being written at a time, each where
-    /// it belongs; then to all of it.
+    /// Pages that every thread has written. While the look widens, the part of it that is written grows evenly.
+    fn each(&self, t: f32) -> f32 {
+        let w = self.written();
+        let wide = |t: f32| {
+            let shown = lerp(ONE_BY_ONE * PAGE, 0.4 * RESULT.1, linear(t, WIDER.0, WIDER.1));
+            (shown / self.page(t) / w.threads as f32).max(ONE_BY_ONE)
+        };
+        if t < WIDER.0 {
+            along(&[(PAGES.0, 0.0), (PAGES.1, ONE_BY_ONE)], t)
+        } else if t < WIDER.1 {
+            wide(t)
+        } else {
+            along(&[(WIDER.1, wide(WIDER.1)), (FULL, w.each())], t)
+        }
+    }
+
+    /// The result: pages one by one, then all of it, written by ten threads at a time, each at a block of its own.
     fn result<'a>(&'a self, t: f32) -> Svgr<'a> {
         let (x, width, y, h) = RESULT;
-        let (w, each) = (self.written(), self.each(t));
-        // How wide a page is on screen
-        let (whole, end) = (BLOCK / w.block, width / self.0.trace.bench.touch.output_pages as f32);
-        let wider = (whole / PAGE).powf(ease(t, WIDER.0, WIDER.1));
-        let page = PAGE * wider * (end / whole).powf(ease(t, WIDEST.0, WIDEST.1));
+        let (w, each, page) = (self.written(), self.each(t), self.page(t));
         let block = w.block * page;
         let here = |pages: f32| (x + pages * page).min(x + width);
         // One by one, a page is brought in when it is touched for the first time; then it is written
@@ -856,7 +937,6 @@ impl Lanes {
             {(slowly && each > 0.0).then(|| waits(here(each.floor()), here(each.floor() + 1.0), y, h))}
             {slab(x, here(full as f32 * w.block), y, h, TEAL)}{writing}
             {at(linear(page, 5.0, 14.0), || grid(page))}
-            {at(linear(block, 14.0, 40.0) * blocks, || grid(block))}
             <rect x={x} y={y} width={width} height={h} rx="3" fill="none" stroke={INK2} stroke-width="2.5" />
         </g>)
     }
@@ -926,11 +1006,11 @@ impl Lanes {
             // Two versions need room, and eight copies two rows
             let middle = if i == 2 { lerp(y, (ROWS[2] + ROWS[3] + TALL) / 2.0, split) } else { y };
             let name = format!("×{}", size.copies);
+            // What is counted is the result, not the file: said once
+            let amount = format!("`{}`{}", amount(size.bytes), if i == 0 { " decoded" } else { "" });
             fframes::svgr!(<g>
                 {mono(lerp(COPY.0 - 18.0, 140.0, split), middle + 14.0, 40.0, true, INK, Anchor::End, name)}
-                {at(1.0 - split, || {
-                    mono(copy_at(size.copies as f32) + 20.0, y + 10.0, 28.0, false, INK, Anchor::Start, amount(size.bytes))
-                })}
+                {at(1.0 - split, || rich(copy_at(size.copies as f32) + 20.0, y + 11.0, 36.0, Anchor::Start, &amount))}
             </g>)
         })
     }
@@ -973,7 +1053,7 @@ impl Lanes {
             let (dropped, done, limit) = (RACE + dropped, RACE + done, self.limit_copies());
             let new = 8.0 * linear(t, RACE, RACE + NEW_TAKES);
             let old = if t < dropped { limit * linear(t, RACE, dropped) } else { 8.0 * linear(t, dropped, done) };
-            let falls = linear(t, dropped, dropped + 0.45);
+            let falls = ease(t, dropped, dropped + 0.55);
             let filled = |y: f32, to: f32| -> Vec<Svgr<'a>> { (0..8).map(|k| copy(k as f32, to, y)).collect() };
             let row = |y: f32, to: f32| {
                 let empty: Vec<Svgr<'a>> = (0..8)
@@ -987,64 +1067,85 @@ impl Lanes {
             };
             fframes::svgr!(<g>
                 {row(lerp(ROWS[2], ROWS[3], split), new)}{row(ROWS[2], old)}
-                {at(if t < dropped { 0.0 } else { 1.0 - falls }, || {
-                    let down = format!("translate(0 {:.1})", 62.0 * ease(falls, 0.0, 1.0));
-                    fframes::svgr!(<g transform={down}>{filled(ROWS[2], limit)}</g>)
+                // What it drops stays below, thin and pale: the reason for its speed
+                {at(if t < dropped { 0.0 } else { lerp(1.0, 0.4, falls) }, || {
+                    let (y, high) = between((ROWS[2], TALL), (ROWS[2] + TALL + 26.0, 14.0), falls);
+                    slab(copy_at(0.0) + 1.5, copy_at(limit) - 4.0, y, high, TEAL)
+                })}
+                {at(ease(t, dropped + 0.4, dropped + 0.7), || {
+                    rich(copy_at(limit) + 16.0, ROWS[2] + TALL + 43.0, 34.0, Anchor::Start, "thrown away")
                 })}
                 {at(ease(t, SPLIT.1 - 0.1, SPLIT.1 + 0.15), || fframes::svgr!(<g>
-                    {mono(COPY.0 - 18.0, ROWS[2] + TALL / 2.0 + 10.0, 28.0, false, INK, Anchor::End, "0.5.35")}
-                    {mono(COPY.0 - 18.0, ROWS[3] + TALL / 2.0 + 10.0, 28.0, true, INK, Anchor::End, "0.5.36")}
+                    {mono(COPY.0 - 14.0, ROWS[2] + TALL / 2.0 + 12.0, 34.0, false, INK, Anchor::End, "0.5.35")}
+                    {mono(COPY.0 - 14.0, ROWS[3] + TALL / 2.0 + 12.0, 34.0, true, INK, Anchor::End, "0.5.36")}
                 </g>))}
                 {at(window(t, dropped + 0.1, done, 0.25), || {
-                    rich(BESIDE, ROWS[2] + TALL / 2.0 + 11.0, 36.0, Anchor::Start, "again, as a stream")
+                    rich(BESIDE, ROWS[2] + TALL / 2.0 + 12.0, 36.0, Anchor::Start, "again, as a stream")
                 })}
             </g>)
         })
     }
 
-    /// Before and after, for each size.
+    /// The speeds: of eight copies as each version is done, at the end of its row; of the others when both are.
     fn figures<'a>(&'a self, t: f32) -> Svgr<'a> {
         let done = RACE + self.old_takes().1;
-        let pair = |y: f32, size: f32, before: String, after: String| {
-            // One space between the two
-            let x = BESIDE + 0.6 * size * (before.chars().count() + 1) as f32;
-            fframes::svgr!(<g>
-                {mono(BESIDE, y, size, false, INK, Anchor::Start, before)}{mono(x, y, size, true, INK, Anchor::Start, after)}
-            </g>)
+        let set = |row: f32, from: f32, text: String| {
+            at(ease(t, from, from + 0.3), || rich(BESIDE, row + TALL / 2.0 + 12.0, 36.0, Anchor::Start, &text))
         };
-        let middles = [ROWS[0], ROWS[1], (ROWS[2] + ROWS[3]) / 2.0].map(|y| y + TALL / 2.0 + 12.0);
-        let each: Vec<Svgr<'a>> = (self.0.trace.bench.whole.sizes.iter().zip(middles).enumerate())
-            .map(|(i, (s, y))| {
-                let from = done + 0.1 + 0.2 * i as f32;
-                let (before, after) = (format!("{:.1} →", s.before), format!("{:.1} GB/s", s.after));
-                at(ease(t, from, from + 0.3), || pair(y, 32.0, before, after))
-            })
-            .collect();
+        let [one, four, eight] = &self.0.trace.bench.whole.sizes[..] else { panic!("three sizes") };
         fframes::svgr!(<g>
-            {at(ease(t, done + 0.1, done + 0.4), || pair(TOP - 14.0, 28.0, "0.5.35 →".to_owned(), "0.5.36".to_owned()))}
-            {each}
+            {set(ROWS[3], RACE + NEW_TAKES, speed(eight.after))}{set(ROWS[2], done + 0.1, speed(eight.before))}
+            {set(ROWS[0], done + 0.5, as_before(one.before, one.after))}
+            {set(ROWS[1], done + 0.7, as_before(four.before, four.after))}
         </g>)
     }
 
     /// Where the figures come from.
     fn sources<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let b = &self.0.trace.bench;
-        let on = b.machine.split([' ', ',']).find(|w| w.contains('-')).unwrap_or(&b.machine);
-        let curves = format!("{} copies in memory, blocks lent, pinned threads, {on}", COUNT[b.readers.copies]);
-        let limit = format!("{curves}; the reader’s limit: {}", b.scanner.version.trim_start_matches('v'));
-        // The curves are of four copies; at one to three threads both versions were timed on one copy alone
-        let faster = format!("{limit}; {}: {} copy", self.times(), COUNT[b.changed.copies]);
-        let pages = format!("{} copies, 4 KiB a page, {on}", COUNT[b.touch.copies]);
-        let call = format!("the call alone, {} threads, {on}", COUNT[b.whole.threads]);
         let line = |text: &str, shown: f32| (shown > 0.0).then(|| source(text, shown));
+        let [curves, limit, faster, pages, call] = sources(&self.0.trace.bench);
         fframes::svgr!(<g>
-            {line(&curves, window(t, CHART, MORE.0, 0.3))}
-            {line(&limit, window(t, MORE.0, FASTER, 0.3))}
+            {line(&curves, window(t, CHART, CEILING, 0.3))}
+            {line(&limit, window(t, CEILING, FASTER, 0.3))}
             {line(&faster, window(t, FASTER, HAND_IN.0 + 0.15, 0.3))}
             {line(&pages, window(t, WIDER.1 - 0.1, COPIES.0 + 0.1, 0.3))}
             {line(&call, window(t, RACE - 0.3, LEAVE.1, 0.4))}
         </g>)
     }
+}
+
+/// What was measured, and how: the curves; with the one thread's limit; with what 0.5.36 gained at few threads; the
+/// pages; the call for one result.
+pub(crate) fn sources(b: &Bench) -> [String; 5] {
+    let on = b.machine.split([' ', ',']).find(|w| w.contains('-')).unwrap_or(&b.machine);
+    let capital = |n: usize| COUNT[n][..1].to_uppercase() + &COUNT[n][1..];
+    let curves = format!(
+        "Lanes: a model, every block alike. Curves: {} copies in memory, blocks lent, {on}, pinned up to {} threads",
+        COUNT[b.readers.copies], COUNT[b.readers.pinned]
+    );
+    let limit = format!("{curves}. One thread’s limit: {}", b.scanner.version.trim_start_matches('v'));
+    // The curves are of four copies; at one to three threads both versions were timed on one copy alone
+    let faster = format!("{curves}. {}: {} copy", times(b), COUNT[b.changed.copies]);
+    let pages = format!("{} copies, 4 KiB a page, {on}. The small buffers with four threads", capital(b.touch.copies));
+    let call = format!("The call alone, {} threads, not pinned, {on}. Not the clock of the curves", COUNT[b.whole.threads]);
+    [curves, limit, faster, pages, call]
+}
+
+/// A speed, and one that both versions have, but for noise.
+pub(crate) fn speed(rate: f32) -> String {
+    format!("`{rate:.1}` GB/s")
+}
+
+pub(crate) fn as_before(before: f32, after: f32) -> String {
+    assert!((after / before - 1.0).abs() < 0.02, "{before} and {after} are not the same speed");
+    format!("{}, as before", speed(after))
+}
+
+/// How many times as fast 0.5.36 is in memory at one to three threads, least to most.
+pub(crate) fn times(b: &Bench) -> String {
+    let times = b.changed.in_memory[..3].iter().map(|r| 1.0 / r);
+    let (least, most) = times.fold((f32::MAX, 0.0_f32), |(a, b), x| (a.min(x), b.max(x)));
+    format!("{least:.1} to {most:.1} times")
 }
 
 /// The result, four copies long, becomes the row of four copies.
@@ -1121,7 +1222,18 @@ mod tests {
         let s = scene();
         let changed = &s.0.trace.bench.changed;
         assert!((changed.stream_10 - 1.0).abs() < 0.01);
-        assert_eq!(s.times(), "1.7 to 1.9 times");
+        assert_eq!(times(&s.0.trace.bench), "1.7 to 1.9 times");
+        assert_eq!(s.data(), "Speeds: Wikidata JSON, packed 18 to 1");
+    }
+
+    /// Both curves have gone flat before the axis ends: one at the one thread's limit, one with every core busy.
+    #[test]
+    fn both_curves_end_flat() {
+        let r = &scene().0.trace.bench.readers;
+        let ten = r.threads.iter().position(|&n| n == r.pinned).expect("ten threads");
+        let flat = |rates: &[f32], from: usize| rates[from..].iter().all(|x| (x / rates[ten] - 1.0).abs() < 0.025);
+        assert!(flat(&r.stream, ten - 1) && flat(&r.in_memory, ten) && !flat(&r.in_memory, ten - 1));
+        assert!(r.in_memory_cores_busy > 9.5);
     }
 
     #[test]

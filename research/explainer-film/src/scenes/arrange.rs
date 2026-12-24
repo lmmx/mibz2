@@ -3,9 +3,9 @@
 use crate::kit::act::Act;
 use crate::kit::bits::{BitLook, BitPose, CODE_HEIGHT};
 use crate::kit::caption::Cue;
-use crate::kit::frame::{bracket, counter, heading};
+use crate::kit::frame::{SMALL, bracket, counter, heading, numbered, tag};
 use crate::kit::line::LinePose;
-use crate::kit::look::{Anchor, INK, INK2, MONO, PAPER, RED, SERIF, hue, letter, mono, rich};
+use crate::kit::look::{Anchor, INK, INK2, MONO, RED, SERIF, hue, letter, mono, rich};
 use crate::kit::rails::tile;
 use crate::kit::ribbon::{Point, stroke};
 use crate::kit::stage::World;
@@ -20,7 +20,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Arrange(pub Arc<World>);
 
-const SECONDS: f32 = 26.0;
+const SECONDS: f32 = 27.0;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -32,22 +32,27 @@ const CUES: &[Cue] = &[
     Cue {
         from: 5.3,
         to: 9.8,
-        text: "Write out every rotation, then sort them.",
-        say: "Then it writes out every rotation of the text and sorts them, like words in a dictionary.",
+        text: "Take every rotation, and sort them.",
+        say: "Then it sorts every rotation of the text, like words in a dictionary. It stores only where each one starts.",
     },
     Cue {
         from: 12.3,
         to: 17.0,
-        text: "Rows that begin alike often have the same letter before them.",
-        say: "Rows that begin alike stand together. These six begin with n, and each follows an a.",
+        text: "Rows that begin alike often end in the same letter.",
+        say: "Rows that begin alike stand together. These six begin with n, and in the text each follows an a.",
     },
     Cue {
         from: 17.4,
         to: 21.6,
-        text: "Keep only the last column, and row number 14.",
-        say: "Only the last column is kept, and the number of the text's own row: fourteen.",
+        text: "Store only the last column, and the number 14.",
+        say: "Only the last column is stored, and the number of the text's own row: fourteen.",
     },
-    Cue { from: 22.0, to: 25.8, text: "Its runs pack into 66 bits.", say: "Its runs are cheap to write: sixty-six bits in all." },
+    Cue {
+        from: 22.0,
+        to: 26.8,
+        text: "Runs of equal letters pack into 66 bits.",
+        say: "Runs of equal letters are cheap to write: sixty-six bits. The fourteen goes into the block's header.",
+    },
 ];
 
 /// The bracket lets go of two letters, they become a count, and the line closes up.
@@ -75,10 +80,14 @@ const ROUND: (f32, f32) = (14.6, 15.5);
 const FORWARD: (f32, f32) = (17.0, 17.4);
 const LEAVE: f32 = 17.4;
 const FALL: (f32, f32) = (18.7, 20.8);
-/// The codes take their tiles, one code after another. Then the whole file is named.
+/// The codes take their tiles, one code after another. Then the whole file is named, and the number of
+/// the text's own row goes to its place in those words: it is in the file too.
 const PACK: f32 = 21.9;
 const FLIGHT: f32 = 0.7;
-const FILE: (f32, f32) = (23.6, 25.8);
+const FILE: (f32, f32) = (23.3, 26.8);
+const FILED: (f32, f32) = (23.15, 23.9);
+/// The middle of its place there, measured in the words' type, and their base line.
+const HEADER: (f32, f32) = (399.0, 246.0);
 
 /// A group's letter stands this far to the left of its first cells.
 const TAB: f32 = 50.0;
@@ -238,8 +247,8 @@ impl Act for Arrange {
             self.pack(t)
         };
         fframes::svgr!(<g>
-            {heading(t, "How bzip2 arranges a text")}{self.length(t)}
-            {picture}{self.own_row(t)}{self.alike(t)}
+            {heading(t, "How bzip2 arranges a text")}{tag(SMALL, ease(t, CUES[1].from, CUES[1].from + 0.4))}
+            {self.length(t)}{picture}{self.own_row(t)}{self.alike(t)}
         </g>)
     }
 }
@@ -424,9 +433,10 @@ impl Arrange {
         fframes::svgr!(<g>{each.collect::<Vec<Svgr<'a>>>()}</g>)
     }
 
-    /// The text's own row, outlined, and its number, which stays with the last column.
+    /// The text's own row, outlined, and its number, which stays with the last column and goes into the
+    /// file.
     fn own_row<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let shown = window(t, OWN, PACK + 0.2, 0.3);
+        let shown = window(t, OWN, FILE.1, 0.35);
         if shown <= 0.0 {
             return Svgr::empty();
         }
@@ -438,17 +448,18 @@ impl Arrange {
         // On the rails the numbers stand above. It goes up first, clear of the falling column
         let (up, across) = (ease(t, FALL.0 + 0.55, FALL.0 + 1.2), ease(t, FALL.0 + 0.6, FALL.0 + 1.35));
         let over = (rails.row(m.primary) + rails.col / 2.0, rails.above());
+        let filed = ease(t, FILED.0, FILED.1);
         let at = (lerp(x + 24.0, over.0, across), lerp(y + 13.0, over.1, up));
+        let at = (lerp(at.0, HEADER.0, filed), lerp(at.1, HEADER.1, filed));
         let size = lerp(36.0, 30.0, across);
         fframes::svgr!(<g>
             {plate.frame(0.0..m.n as f32, row..row + 1.0, own)}
             <g opacity={own}>{rich(x + 56.0, y + 12.0, 36.0, Anchor::Start, "the text’s own row")}</g>
-            <rect x={at.0 - size * 0.84} y={at.1 - size} width={size * 1.68} height={size * 1.3} rx={size * 0.35} fill={PAPER}
-                stroke={RED} stroke-width="4" opacity={shown * forward} />
+            {numbered(at.0, at.1, size, shown * forward)}
             <g opacity={shown * lerp(1.0, 0.4, back * (1.0 - forward))}>
                 {mono(at.0, at.1, size, true, INK, Anchor::Middle, (row.round() as usize).to_string())}
             </g>
-            <g opacity={shown * ease(t, FALL.1 - 0.3, FALL.1 + 0.1)}>
+            <g opacity={window(t, FALL.1 - 0.3, PACK + 0.3, 0.35)}>
                 {rich(over.0, over.1 + 60.0, 36.0, Anchor::Middle, "the text’s own row")}
             </g>
         </g>)
@@ -593,11 +604,16 @@ impl Arrange {
         }
         let numbers: Vec<Svgr<'a>> =
             (0..m.n).filter(|&q| q != m.primary).map(|q| r.number(r.row(q) + r.col / 2.0, q, false)).collect();
-        let words = format!("with headers and tables, the file is {} bytes", m.stream.len() / 2);
+        let words = format!(", headers and tables: {} bytes", m.stream.len() / 2);
         fframes::svgr!(<g>
             <g opacity={1.0 - ease(t, PACK, PACK + 0.35)}>{numbers}</g>
             {codes}{tiles}
-            <g opacity={window(t, FILE.0, FILE.1, 0.35)}>{rich(pose.x, 246.0, 36.0, Anchor::Start, &words)}</g>
+            <g opacity={window(t, FILE.0, FILE.1, 0.35)}>
+                {rich(pose.x, HEADER.1, 36.0, Anchor::Start, "with row number")}
+                <g opacity={ease(t, FILED.1 - 0.15, FILED.1 + 0.2)}>
+                    {rich(HEADER.0 + 30.0, HEADER.1, 36.0, Anchor::Start, &words)}
+                </g>
+            </g>
         </g>)
     }
 }

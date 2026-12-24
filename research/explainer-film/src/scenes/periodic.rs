@@ -20,14 +20,14 @@ const CUES: &[Cue] = &[
     Cue {
         from: 0.8,
         to: 5.7,
-        text: "If a text repeats exactly, one ribbon ends where it began.",
+        text: "If a text repeats, a ribbon can end where it began.",
         say: "In a text that repeats exactly, a ribbon can land just where it started.",
     },
     Cue {
         from: 5.8,
         to: 9.45,
-        text: "No walk ever enters it. It is dropped.",
-        say: "Nothing leads into it, so it goes. One word remains, written three times.",
+        text: "The loop is dropped. One word stays.",
+        say: "No walk ever enters that loop, so it goes. One word remains, written three times.",
     },
 ];
 
@@ -97,7 +97,10 @@ impl Loop {
         let s = &self.0.cycle;
         let long = self.0.trace.cycle.open.limit + 1;
         let (k, mut now) = playing(&self.plays(), 0, t);
-        if t >= FALLS {
+        if k + 1 < s.exchange.steps.len() {
+            // One steady picture: at this pace, outlines that come and go would only flicker
+            now = Moment { focus: 0.0, cut: 0.0, ..now };
+        } else if t >= FALLS {
             // The outline and the two rows go with it, and what stays comes forward
             now.focus *= 1.0 - ease(now.go, 0.0, 0.5);
             now.leave = now.leave.max(ease(now.go, 0.4, 1.0));
@@ -125,9 +128,16 @@ impl Loop {
             let label = rich(x, y + 13.0, 40.0, Anchor::Start, &format!("{what} rows {first} and {last}"));
             (shown > 0.0).then(|| fframes::svgr!(<g opacity={shown}>{label}</g>))
         };
+        // Every run is long here: the one row that is kept is kept for another reason
+        let own = window(t, FALLS + 0.5, BACK.0, 0.3);
+        let own = (own > 0.0).then(|| {
+            let at = r.slot(0) - 30.0;
+            fframes::svgr!(<g opacity={own}>{rich(at, r.top + 13.0, 40.0, Anchor::End, "the text's own row: always kept")}</g>)
+        });
         fframes::svgr!(<g>
             {end(0, r.top, "leaves")}
             {end(1, r.lower_edge(step.into_word.len() / 2), "lands on")}
+            {own}
         </g>)
     }
 

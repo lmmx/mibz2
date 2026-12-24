@@ -4,11 +4,9 @@ use crate::kit::act::Act;
 use crate::kit::caption::Cue;
 use crate::kit::frame::{MINIATURE, heading, tag};
 use crate::kit::line::LineLook;
-use crate::kit::look::{Anchor, GOLD_PALE, INK, rich};
 use crate::kit::rails::Rails;
-use crate::kit::ribbon::stroke;
 use crate::kit::stage::World;
-use crate::kit::time::{ease, lerp, linear, window};
+use crate::kit::time::{ease, linear, window};
 use crate::kit::weave::WeaveLook;
 use fframes::Svgr;
 use std::sync::Arc;
@@ -16,32 +14,45 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Return(pub Arc<World>);
 
-const SECONDS: f32 = 13.0;
+const SECONDS: f32 = 17.0;
 
 const CUES: &[Cue] = &[
     Cue {
-        from: 0.5,
-        to: 5.0,
-        text: "From one kept row to the next: a [return word].",
-        say: "Read from one kept row until the next. What you read is its return word.",
+        from: 0.4,
+        to: 5.1,
+        text: "Read until you return to a kept row: one _return word_.",
+        say: "Start on a kept row, and read until you return to one: a return word.",
     },
     Cue {
-        from: 5.3,
+        from: 5.4,
         to: 9.1,
+        text: "The decoder does not have this text yet.",
+        say: "The text is shown for us. The decoder does not have it yet.",
+    },
+    Cue {
+        from: 9.4,
+        to: 13.0,
         text: "mibz2 finds all six words without this walk.",
         say: "Six kept rows, six words. mibz2 finds them all without this walk.",
     },
     Cue {
-        from: 9.6,
-        to: 12.8,
-        text: "They will be collected here.",
+        from: 13.2,
+        to: 16.8,
+        text: "Six places open, one for each kept row.",
         say: "They will be collected here, one place for each kept row.",
     },
 ];
 
-/// The walker's nine steps from row 14 to the next kept row.
+/// The walker's nine steps from row 14 to the next kept row; then the word gets its arc.
 const WALK: (f32, f32) = (0.8, 3.8);
-const OPEN: (f32, f32) = (9.3, 11.9);
+/// The text is what the decoder is after: it goes, and comes back for us.
+const UNKNOWN: (f32, f32) = (5.5, 9.0);
+/// The six words, one after another.
+const WORDS: f32 = 9.5;
+/// Six places open; the letters on the kept rows go there; and each place gets a line to its own row.
+const OPEN: (f32, f32) = (13.1, 14.2);
+const ARRIVE: (f32, f32) = (14.2, 15.3);
+const START: (f32, f32) = (15.3, 16.2);
 
 impl Act for Return {
     const NAME: &'static str = "Return";
@@ -60,66 +71,49 @@ impl Act for Return {
         // The first return: how many letters the walker reads before it meets a kept row again
         let word = (1..s.text.len()).find(|&k| s.text.is_kept(k)).expect("another kept row");
         let steps = word as f32 * linear(t, WALK.0, WALK.1);
-        let there = 1.0 - ease(t, 5.6, 6.6);
+        let there = 1.0 - ease(t, 5.1, 5.7);
 
         let open = ease(t, OPEN.0, OPEN.1);
         let rails = Rails::between(s.plain, s.docked, open);
-        let light = |_: usize| 1.0 - 0.6 * ease(t, 0.3, 0.9) * (1.0 - ease(t, 5.4, 6.2));
-        let look = WeaveLook { light: &light, dock: open, ..WeaveLook::RIBBONS };
+        let light = |_: usize| 1.0 - 0.6 * ease(t, 0.3, 0.9) * (1.0 - ease(t, 5.1, 5.7));
+        let look = WeaveLook {
+            light: &light,
+            dock: ease(t, ARRIVE.0, ARRIVE.1),
+            starts: linear(t, START.0, START.1),
+            ..WeaveLook::RIBBONS
+        };
         let dock = (open > 0.0).then(|| s.exchange.heads(&rails, 0..s.exchange.m));
-        let line = LineLook { below: ease(t, 11.6, 12.6), ..LineLook::FULL };
+        let line = LineLook { below: ease(t, START.0, START.1 + 0.3), ..LineLook::FULL };
+        let known = 1.0 - 0.8 * ease(t, UNKNOWN.0, UNKNOWN.0 + 0.7) * (1.0 - ease(t, UNKNOWN.1 - 0.6, UNKNOWN.1));
 
         fframes::svgr!(<g>
             {heading(t, "First return")}
             {tag(MINIATURE, 1.0)}
-            {for_us(t)}
-            {self.words(t)}
-            {s.text.draw(s.pose, line)}
+            <g opacity={known}>{s.text.draw(s.pose, line)}</g>
             {s.text.tiles(s.pose, 0, steps.floor() as usize, there)}
             {s.text.walker(s.pose, 0.0, steps, there)}
             {s.weave.draw(&rails, look)}{dock}
             {s.weave.trail(&rails, 0.0, steps, there)}
-            {self.span(t, word)}
+            {self.words(t)}
         </g>)
     }
 }
 
-/// The decoder has no such line: it is what it is about to find.
-fn for_us<'a>(t: f32) -> Svgr<'a> {
-    let shown = window(t, 5.0, 12.7, 0.4);
-    fframes::svgr!(<g opacity={0.92 * shown}>
-        {rich(92.0, 60.0, 30.0, Anchor::Start, "The text is shown for us. The decoder does not have it yet")}
-    </g>)
-}
-
 impl Return {
-    /// The arc over the first word, drawn once the walker has arrived.
-    fn span<'a>(&'a self, t: f32, word: usize) -> Svgr<'a> {
-        let (a, b) = (ease(t, WALK.1, WALK.1 + 0.6), window(t, WALK.1, 9.4, 0.3));
-        if b <= 0.0 {
-            return Svgr::empty();
-        }
-        let p = self.0.stage.pose;
-        let (x0, x1, y) = (p.at(0), p.at(word), p.y + 42.0);
-        // The same sag that the present walk will have over these letters
-        let arc = |s: f32| (lerp(x0, x1, s), y + 160.0 * s * (1.0 - s));
-        fframes::svgr!(<path d={stroke(arc, 0.0, a, &[])} fill="none" stroke={INK} stroke-width="4" opacity={b} />)
-    }
-
-    /// A wash behind each of the six words, one after another.
+    /// The arcs that the words will have in the present walk: the first once the walker has arrived, and
+    /// then all six, one after another.
     fn words<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let text = &self.0.stage.text;
-        let p = self.0.stage.pose;
-        let stops: Vec<usize> = (0..text.len()).filter(|&k| text.is_kept(k)).chain([text.len()]).collect();
+        let s = &self.0.stage;
+        let stops: Vec<usize> = (0..s.text.len()).filter(|&k| s.text.is_kept(k)).chain([s.text.len()]).collect();
+        let first = s.text.span(s.pose, stops[0], stops[1], ease(t, WALK.1, WALK.1 + 0.6), window(t, WALK.1, 5.7, 0.4));
         let each: Vec<Svgr<'a>> = stops
             .windows(2)
             .enumerate()
             .map(|(i, w)| {
-                let shown = window(t, 6.0 + 0.3 * i as f32, 9.6, 0.35);
-                let (x0, x1) = (p.at(w[0]) + 5.0, p.at(w[1]) - 5.0);
-                fframes::svgr!(<rect x={x0} y={p.y - 33.0} width={x1 - x0} height="66" rx="4" fill={GOLD_PALE} opacity={shown} />)
+                let from = WORDS + 0.35 * i as f32;
+                s.text.span(s.pose, w[0], w[1], ease(t, from, from + 0.4), 1.0 - ease(t, OPEN.0 - 0.1, OPEN.0 + 0.4))
             })
             .collect();
-        fframes::svgr!(<g>{each}</g>)
+        fframes::svgr!(<g>{first}{each}</g>)
     }
 }

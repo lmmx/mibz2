@@ -4,7 +4,7 @@
 use crate::kit::act::Act;
 use crate::kit::bits::{BitLook, BitPose, CODE_HEIGHT, CodeLook, code_cell};
 use crate::kit::caption::Cue;
-use crate::kit::frame::{BLOCK, tag, thousands};
+use crate::kit::frame::{BLOCK, SMALL, numbered, tag, thousands};
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, RED, mono, rich, serif};
 use crate::kit::rails::tile;
 use crate::kit::ribbon::Point;
@@ -18,7 +18,7 @@ use std::sync::Arc;
 #[derive(Debug)]
 pub struct Unpack(pub Arc<World>);
 
-const SECONDS: f32 = 28.0;
+const SECONDS: f32 = 29.0;
 
 const CUES: &[Cue] = &[
     Cue {
@@ -40,14 +40,20 @@ const CUES: &[Cue] = &[
         say: "Two codes, A and B, are digits of a count: write the front letter again, that many times.",
     },
     Cue {
-        from: 18.3,
-        to: 23.3,
+        from: 15.6,
+        to: 19.0,
+        text: "",
+        say: "The next digit counts double, so this B stands for four.",
+    },
+    Cue {
+        from: 19.3,
+        to: 24.3,
         text: "In a real block, the code table can change every 50 codes.",
         say: "A real block has several code tables. A list says which one serves each fifty codes.",
     },
     Cue {
-        from: 23.5,
-        to: 27.9,
+        from: 24.5,
+        to: 28.9,
         text: "This is the last column again, not yet the text.",
         say: "And here is the last column again. It is not the text yet.",
     },
@@ -59,13 +65,16 @@ type Span = (f32, f32);
 const WALLS: Span = (0.2, 0.8);
 const TABLE_IN: Span = (0.35, 0.95);
 const LIST_IN: Span = (2.45, 2.85);
-/// From the sixth code on they hurry, each a little faster than the one before. The last one stays.
+/// From the sixth code on they hurry, each a little faster than the one before, but for the first count
+/// of two digits. The last code stays.
 const HURRY: f32 = 14.7;
+const PACE: [f32; 17] = [0.24, 0.21, 0.19, 0.17, 0.15, 0.14, 0.13, 0.3, 0.5, 1.0, 0.2, 0.18, 0.16, 0.14, 0.13, 0.12, 0.12];
 const LAST: f32 = 0.5;
 /// Table and list go, and a real block takes their place for a while.
-const REAL: Span = (18.5, 23.4);
-/// The bits leave, and the rows get their numbers.
-const HOME: Span = (23.4, 24.8);
+const REAL: Span = (19.5, 24.4);
+/// The bits leave, and the rows get their numbers. One of them is the text's own row.
+const HOME: Span = (24.4, 25.8);
+const OWN: Span = (25.4, 28.7);
 
 /// Left edge of the digits in the table, centre of its first line, and from one line to the next.
 const TABLE: (f32, f32, f32) = (102.0, 316.0, 47.0);
@@ -185,15 +194,13 @@ fn turns(codes: usize) -> Vec<Turn> {
         Turn::slow(12.35, [0.15, 0.25, 0.3, 0.1, 0.25, 0.25, 0.0]),
         Turn::slow(13.65, [0.1, 0.2, 0.25, 0.0, 0.45, 0.0, 0.0]),
     ];
-    let (slowest, fastest) = (0.25_f32, 0.1_f32);
-    let left = codes - all.len();
     let mut at = HURRY;
-    for i in 1..left {
-        let seconds = slowest * (fastest / slowest).powf((i - 1) as f32 / (left - 2) as f32);
+    for seconds in PACE {
         all.push(Turn::quick(at, seconds));
         at += seconds;
     }
     all.push(Turn { fade: 0.12, ..Turn::quick(at, LAST) });
+    assert_eq!(all.len(), codes, "a turn for every code");
     all
 }
 
@@ -259,13 +266,16 @@ impl Act for Unpack {
         let turns = turns(self.symbols().len());
         // The code that has its turn: there is only ever one
         let k = turns.iter().take_while(|u| t >= u.read.0).count().saturating_sub(1);
+        let small = (1.0 - ease(t, REAL.0, REAL.0 + 0.4)).max(ease(t, REAL.1 + 0.1, REAL.1 + 0.5));
         fframes::svgr!(<g>
+            {tag(SMALL, small)}
             {self.strip(t, &turns, k)}
             {self.table(t, &turns, k)}
             {self.column(t, &turns)}
             {self.list(t, &turns, k)}
             {self.counted(t, &turns)}
             {self.real(t)}
+            {self.own(t)}
         </g>)
     }
 }
@@ -388,8 +398,7 @@ impl Unpack {
     /// they stand over the place they name. They leave when its letter does.
     fn told<'a>(&'a self, t: f32, s: &Symbol, u: &Turn) -> Option<Told<'a>> {
         let leave = if u.front.1 > u.front.0 { u.front.0 } else { u.done };
-        let shown = f32::from(t >= u.tell.0) * (1.0 - ease(t, leave, leave + 0.25));
-        if u.is_quick() || shown <= 0.0 {
+        if u.is_quick() || t < u.tell.0 || t >= leave + 0.25 {
             return None;
         }
         let lines = canonical(&self.0.trace.mini.codebooks[0]);
@@ -398,6 +407,8 @@ impl Unpack {
         let p = along(t, u.tell);
         let to = LIST.0 + LIST.1 * s.symbol.saturating_sub(1) as f32 - half;
         let x = lerp(words_at(name), to, ease(p, 0.0, 1.0));
+        // The copy is not seen before it is clear of the line it comes from
+        let shown = linear(x - words_at(name), 1.7 * half, 2.3 * half) * (1.0 - ease(t, leave, leave + 0.25));
         let y = lerp(TABLE.1 + i as f32 * TABLE.2 + 12.0, PLACES, ease(p, 0.28, 0.62));
         let words = rich(x, y, 38.0, Anchor::Start, &words);
         Some(Told { middle: x + half, y, half, shown, words: fframes::svgr!(<g opacity={shown}>{words}</g>) })
@@ -438,13 +449,28 @@ impl Unpack {
         fframes::svgr!(<g><g opacity={ease(t, TABLE_IN.0, TABLE_IN.1)}>{floor}</g>{standing}{flying}</g>)
     }
 
-    /// In a run of digits the second counts double: under the first such run, what each digit wrote. It
-    /// leaves before the real block's caption comes.
+    /// The text's own row: its number is in the block's header, before the codes.
+    fn own<'a>(&'a self, t: f32) -> Svgr<'a> {
+        let shown = window(t, OWN.0, OWN.1, 0.4);
+        if shown <= 0.0 {
+            return Svgr::empty();
+        }
+        let (r, row) = (&self.0.stage.plain, self.0.trace.mini.primary);
+        let (x, y) = (r.row(row) + r.col / 2.0, r.above());
+        fframes::svgr!(<g opacity={shown}>
+            {numbered(x, y, 30.0, 1.0)}{mono(x, y, 30.0, true, INK, Anchor::Middle, row.to_string())}
+            {rich(x, y + 60.0, 36.0, Anchor::Middle, "the text’s own row, from the header")}
+        </g>)
+    }
+
+    /// In a run of digits the second counts double: under the first such run, what each digit wrote, as
+    /// it is written. It leaves before the real block's caption comes.
     fn counted<'a>(&'a self, t: f32, turns: &[Turn]) -> Svgr<'a> {
         let symbols = self.symbols();
         let k = (1..symbols.len()).find(|&k| symbols[k - 1].symbol < 2 && symbols[k].symbol < 2).expect("a run of two digits");
-        let shown = window(t, turns[k].done, CUES[3].from, 0.25);
-        if shown <= 0.0 {
+        let left = 1.0 - ease(t, CUES[4].from - 0.25, CUES[4].from);
+        let (first, second) = (ease(t, turns[k - 1].write.1, turns[k - 1].write.1 + 0.25), ease(t, turns[k].write.1, turns[k].write.1 + 0.25));
+        if first * left <= 0.0 {
             return Svgr::empty();
         }
         let r = &self.0.stage.plain;
@@ -455,11 +481,18 @@ impl Unpack {
         };
         let (one, two) = (foot(&symbols[k - 1]), foot(&symbols[k]));
         let set = |x: f32, text: String| mono(x, y + 41.0, 36.0, true, INK, Anchor::Middle, text);
-        fframes::svgr!(<g opacity={shown}>
-            <path d={one.0 + &two.0} fill="none" stroke={INK} stroke-width="3.5" />
-            {set(one.1, symbols[k - 1].rows.to_string())}
-            {set((one.1 + two.1) / 2.0, "+".to_owned())}
-            {set(two.1, symbols[k].rows.to_string())}
+        let under = |d: String| fframes::svgr!(<path d={d} fill="none" stroke={INK} stroke-width="3.5" />);
+        // Digits `A` and `B` are one and two; this is the second place of the count, where each weighs double
+        let digit = symbols[k].symbol + 1;
+        assert_eq!(symbols[k].rows, 2 * digit);
+        let end = r.row(symbols[k].row + symbols[k].rows);
+        let words = ease(t, turns[k].read.0 + 0.1, turns[k].read.0 + 0.4);
+        fframes::svgr!(<g opacity={left}>
+            <g opacity={first}>{under(one.0)}{set(one.1, symbols[k - 1].rows.to_string())}</g>
+            <g opacity={second}>
+                {under(two.0)}{set((one.1 + two.1) / 2.0 - 20.0, "+".to_owned())}{set(two.1, format!("2×{digit}"))}
+            </g>
+            <g opacity={words}>{rich(end + 26.0, y + 40.0, 40.0, Anchor::Start, "the second digit counts double")}</g>
         </g>)
     }
 
@@ -508,8 +541,8 @@ impl Unpack {
     /// serve, each to its place at its time.
     fn tables<'a>(&'a self, t: f32, roll: Span, serve: [(f32, f32); 2]) -> Svgr<'a> {
         let b = &self.0.trace.block;
-        let (y, down) = (306.0, 428.0);
-        let (at, room) = (|i: usize| 118.0 + 52.0 * i as f32, 29);
+        let (y, down) = (312.0, 428.0);
+        let (at, room) = (|i: usize| 118.0 + 52.0 * i as f32, 24);
         let each: Vec<Svgr<'a>> = b
             .selectors_first
             .iter()
@@ -536,11 +569,11 @@ impl Unpack {
                 </g>)
             })
             .collect();
+        let all = format!("… {} in all, from {} tables", thousands(b.selectors), b.codebooks.len());
         fframes::svgr!(<g>
+            {serif(TABLE.0, TITLES - 4.0, 38.0, INK2, Anchor::Start, "Table for each 50 codes")}
             {each}{serving}
-            <g opacity={swept(t, roll, 1828.0)}>
-                {rich(1828.0, y, 38.0, Anchor::End, &format!("… {} in all", thousands(b.selectors)))}
-            </g>
+            <g opacity={swept(t, roll, 1828.0)}>{rich(1828.0, y, 38.0, Anchor::End, &all)}</g>
         </g>)
     }
 }

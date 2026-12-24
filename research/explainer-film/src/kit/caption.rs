@@ -1,7 +1,7 @@
 //! What the film says, with its times: on screen, and in the narration script.
 
 use super::look::{Anchor, CAPTION, rich};
-use super::time::window;
+use super::time::{arrive, window};
 use fframes::Svgr;
 
 /// One thing said. `text` is on screen (see [`rich`] for its marks, `\n` breaks the line) and
@@ -16,8 +16,9 @@ pub struct Cue {
 
 pub const FADE: f32 = 0.3;
 
-/// The captions of a scene at time `t`, centred under the diagram.
-pub fn captions<'a>(cues: &[Cue], t: f32) -> Svgr<'a> {
+/// The captions of a scene at time `t`, centred under the diagram. The last one leaves too, unless it `stays`.
+pub fn captions<'a>(cues: &[Cue], t: f32, stays: bool) -> Svgr<'a> {
+    let last = cues.last().map_or(0.0, |c| c.from);
     let now: Vec<Svgr<'a>> = cues
         .iter()
         .filter(|c| !c.text.is_empty() && t >= c.from && t < c.to)
@@ -29,7 +30,8 @@ pub fn captions<'a>(cues: &[Cue], t: f32) -> Svgr<'a> {
                 .enumerate()
                 .map(|(i, l)| rich(960.0, first + i as f32 * 60.0, CAPTION, Anchor::Middle, l))
                 .collect();
-            fframes::svgr!(<g opacity={window(t, c.from, c.to, FADE)}>{set}</g>)
+            let shown = if stays && c.from >= last { arrive(t, c.from, c.from + FADE) } else { window(t, c.from, c.to, FADE) };
+            fframes::svgr!(<g opacity={shown}>{set}</g>)
         })
         .collect();
     fframes::svgr!(<g>{now}</g>)

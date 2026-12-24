@@ -4,7 +4,7 @@
 //! just before the stop and its first letter just after. The original walk is drawn above the
 //! letters, one arc a letter. Below them is the walk over the stops that are left.
 
-use super::look::{Anchor, GOLD, GOLD_INK, INK, INK2, PAPER, RED, hue, letter, mono};
+use super::look::{Anchor, GOLD, INK, INK2, PAPER, RED, hue, letter, mono};
 use super::rails::{post, tile};
 use super::ribbon::stroke;
 use super::time::lerp;
@@ -18,6 +18,28 @@ pub struct TextLine {
     /// The row that stands before each letter.
     pub rows: Vec<usize>,
     kept: Vec<bool>,
+}
+
+/// Where the arcs below the text begin and end.
+const BELOW: f32 = 42.0;
+
+/// How far the arc from stop `a` to stop `b` hangs down at `x`: more for a longer word.
+fn sag(a: usize, b: usize, x: f32) -> f32 {
+    let u = (x - a as f32) / (b - a) as f32;
+    let depth = (13.0 + 4.6 * (b - a) as f32).min(35.0);
+    4.0 * u * (1.0 - u) * depth
+}
+
+/// The number of a kept row, on a plate that hangs from the row's post at `x`: the plate it has on the
+/// dock's upper rail. The post where the walk ends is open, and so is its plate.
+fn hung<'a>(x: f32, y: f32, row: usize, solid: bool) -> Svgr<'a> {
+    let (top, half, high) = (y + 86.0, 20.0, 31.0);
+    let fill = if solid { GOLD } else { PAPER };
+    fframes::svgr!(<g>
+        <path d={format!("M{x:.1} {:.1}V{top:.1}", y + 38.0)} stroke={GOLD} stroke-width="2.4" />
+        <rect x={x - half} y={top} width={2.0 * half} height={high} fill={fill} stroke={GOLD} stroke-width="2.4" />
+        {mono(x, top + 25.0, 27.0, true, INK, Anchor::Middle, row.to_string())}
+    </g>)
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -125,19 +147,17 @@ impl TextLine {
                 let x = pose.at(k);
                 let shown = if k == 0 { 1.0 } else { written(k - 1) };
                 if self.kept[k] && look.gold >= 1.0 {
-                    let label = mono(x, y + 114.0, 28.0, true, GOLD_INK, Anchor::Middle, self.rows[k].to_string());
                     fframes::svgr!(<g opacity={shown}>
                         {post(x, y - 38.0, y + 38.0, 1.0)}
-                        <g opacity={look.numbers}>{label}</g>
+                        <g opacity={look.numbers}>{hung(x, y, self.rows[k], true)}</g>
                     </g>)
                 } else if self.kept[k] {
                     // From a stop like any other to a post
                     let half = lerp(25.0, 38.0, look.gold);
-                    let label = mono(x, y + 114.0, 28.0, true, GOLD_INK, Anchor::Middle, self.rows[k].to_string());
                     fframes::svgr!(<g opacity={shown}>
                         <rect x={x - 1.5} y={y - 25.0} width="3" height="50" fill={INK2} opacity={1.0 - look.gold} />
                         {post(x, y - half, y + half, look.gold)}
-                        <g opacity={look.numbers * look.gold}>{label}</g>
+                        <g opacity={look.numbers * look.gold}>{hung(x, y, self.rows[k], true)}</g>
                     </g>)
                 } else {
                     let p = presence[k].max((look.again)(self.rows[k]));
@@ -155,10 +175,9 @@ impl TextLine {
         // The walk ends where it began: the first row's post again, open.
         let (xe, ye) = (pose.at(n), y - 38.0);
         let end = (look.letters >= n as f32).then(|| {
-            let label = mono(xe, y + 114.0, 28.0, true, GOLD_INK, Anchor::Middle, self.rows[0].to_string());
             fframes::svgr!(<g opacity={look.gold}>
                 <rect x={xe - 3.0} y={ye} width="6" height="76" fill="none" stroke={GOLD} stroke-width="2" />
-                <g opacity={look.numbers}>{label}</g>
+                <g opacity={look.numbers}>{hung(xe, y, self.rows[0], false)}</g>
             </g>)
         });
 
@@ -205,6 +224,16 @@ impl TextLine {
         self.letters.windows(word.len()).enumerate().filter(|(_, w)| *w == word).map(|(i, _)| i).collect()
     }
 
+    /// The arc below the letters `from..to`, as the present walk will have it, `shown` of the way.
+    pub fn span<'a>(&self, pose: LinePose, from: usize, to: usize, shown: f32, opacity: f32) -> Svgr<'a> {
+        if shown <= 0.0 || opacity <= 0.0 {
+            return Svgr::empty();
+        }
+        let arc = |x: f32| (pose.x + x * pose.col, pose.y + BELOW + sag(from, to, x));
+        let d = stroke(arc, from as f32, lerp(from as f32, to as f32, shown), &[]);
+        fframes::svgr!(<path d={d} fill="none" stroke={INK} stroke-width="4" opacity={opacity} />)
+    }
+
     /// An outline around the letters `from..to`.
     pub fn frame<'a>(&self, pose: LinePose, from: usize, to: usize, dashed: bool, opacity: f32) -> Svgr<'a> {
         let dashes = if dashed { "9 6" } else { "none" };
@@ -216,12 +245,7 @@ impl TextLine {
     /// the two arcs beside it sink into the one that replaces them.
     fn present_walk(&self, pose: LinePose, presence: &[f32], letters: f32) -> String {
         let n = self.len();
-        let base = pose.y + 42.0;
-        let sag = |a: usize, b: usize, x: f32| {
-            let u = (x - a as f32) / (b - a) as f32;
-            let depth = (13.0 + 4.6 * (b - a) as f32).min(35.0);
-            4.0 * u * (1.0 - u) * depth
-        };
+        let base = pose.y + BELOW;
         let hard: Vec<usize> = (0..n).filter(|&k| presence[k] >= 1.0).chain([n]).collect();
         let mut d = String::new();
         for pair in hard.windows(2) {

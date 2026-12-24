@@ -290,6 +290,8 @@ pub struct Bench {
 pub struct Readers {
     pub copies: usize,
     pub threads: Vec<usize>,
+    /// Up to so many threads, each was pinned to a core of its own; with more, none was.
+    pub pinned: usize,
     pub stream: Vec<f32>,
     /// Workers behind the stream's one reader.
     pub stream_workers: Vec<usize>,
