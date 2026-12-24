@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--open-word-slack"
+critical = false
+declared_at = 1798099873
+dep = "pr:3982@a2ebc873ece29684a85656f18dd24c2e7ea618dc"
+independent = false
+key = "decoder-composition--open-word-slack--integrate"
+next = "Ready requested once. Re-acquire decoder-composition--open-word-slack with mechanism open-bm8-private-word-ends and checkpoint research/open-word-slack. Verify, resolve any failed checks, then integrate PR #3982 at a2ebc873ece29684a85656f18dd24c2e7ea618dc under normal exact-head gates. STOP only, no production or workstation change."
+priority = 2
+state = "waiting"
