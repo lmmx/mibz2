@@ -131,3 +131,23 @@ Screening rule (from C-huff-3): a cache keyed on block content (tables, dictiona
 x4's repeated copies when no x1 block repeats it (0 of 1,398 x1 and 0 of 1,962 held-out table vectors repeat), so
 it is a phantom winner on x4. Price every cross-block reuse on x1 order and on the held-out blocks, never on x4
 repetition.
+
+## Memory traffic of the shipped call (2026-12-24, principal broadcast from the climb; MEASURED unless marked)
+
+- In-situ IMC traffic of the 0.5.35 direct x4 call at 10 workers: **4.121 B per output byte** (reads 1.80, writes
+  2.31; 3 reps 4.114-4.138) at 25.45 GB/s, **75.1% of the 33.9 GB/s** whole-machine ceiling. Source: bundle
+  `origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz` (sha256 6239a09c...), uncore_imc rows the
+  scorer never reported; read with `synth/C/scripts/l3evict_imc.py` (synth/C/b-seed-sys-output-l3-evict.md s2).
+- Floor 1.407 B/B: fresh pages (1.061 KiB read + 4.115 KiB written a 4 KiB page) plus the compressed input read
+  twice (scan and Huffman).
+- **Induced 2.709 B/B (65.7% of the traffic)**: 1,282 KB read and 1,156 KB written a block, about one 1.2 MB
+  per-worker scratch evicted by the output stream and fetched again every block (live 886-941 KB, HWM 1,564 KB).
+- **Bound E2 (PRICED from MEASURED):** every body that leaves B/B unchanged is capped at 4.121 x 838.8 MB / 33.9
+  GB/s = 102.0 ms wall = **8.23 GB/s**. 10 GB/s needs <= 3.39 B/B (<= 2.88 B/B at 85% sustained): every 10 GB/s
+  composition must remove at least 0.73 B/B, realistically 1.24 B/B.
+- The cold scratch also costs CPU stall: wiring on the direct route runs scalar `wire_fwd_edges_aa` and measures
+  **20.42 ms x1** on the i9 (#3718 counters, v0.5.33; range 13.3-20.7), not the table's 13.312 (a paper discount
+  for an AVX2 kernel this route does not run); +7.63 ms of it is backend stall (9.22 ns a band) from the cold
+  Links tail (synth/INV1/wiring.md s1). Other stages' share of the scratch stall is not yet attributed (UNKNOWN).
+- Elimination joins after BM8: copy work 5.51-7.44 ms x1 (16.9-22.8% of the stale stage); any join deferral pays
+  >= 1.08 ns a join, bound 9.11 ms x1 (synth/C/b-seed-dyn-rope-elim-fused-sealwire.md).
