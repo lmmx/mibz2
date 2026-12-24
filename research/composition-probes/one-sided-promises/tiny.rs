@@ -219,7 +219,39 @@ impl Tests {
     }
 }
 
+fn witnesses() {
+    // The rightmost strip goes 1→0. Its product with the image gap
+    // replaces the B cell which the very next comparison must use.
+    let immediate = [None, Some((0, 1))];
+    let mut a = Tests::default();
+    a.check(&immediate);
+    assert_eq!(a.fast, 1);
+    assert_eq!(plain(&immediate), vec![(0, vec![1])]);
+    println!("B passive at birth, first product is next B, original 1->0");
+    // Both terminal orders split. A forward list must put the original
+    // left remainder first, even though the right suffix was born earlier.
+    let split = [Some((2, 1)), None, None];
+    let mut b = Tests::default();
+    b.check(&split);
+    assert_eq!(b.split, 1);
+    let exits = plain(&split);
+    assert_eq!(exits, vec![(1, vec![1]), (0, vec![])]);
+    assert!(!exits.iter().eq(exits.iter().rev()));
+    println!("reversed output would swap ranks on 0->2: {exits:?}");
+    // A owns this diagonal. B still contains the poison.
+    let mut d = Tests::default();
+    d.check(&[None, Some((1, 0))]);
+    assert_eq!(d.same, 1);
+    println!("diagonal ignores unowned B on 1->1");
+    let (s, h) = header(&immediate);
+    let mut r = vec![[0; 4]; slots(s).unwrap()];
+    let mut state =
+        acquire::<true>(2, 1, s, &h, &mut r, &[0; 256], &mut [0; 257], u32::from).unwrap();
+    assert!(run::<true, false>(&mut state, &mut r, |_, _| None).is_none());
+}
+
 fn main() {
+    witnesses();
     assert_eq!(slots(13106), Some(65534));
     assert_eq!(slots(13107), None);
     for w in [CERT, CERT + 1] {
