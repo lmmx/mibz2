@@ -21,6 +21,7 @@ def load(path):
     rows = {"main": [], "held": []}
     ns = {}
     for line in path.read_text().splitlines():
+        line = line.removeprefix("test coordinates::real ... ")
         if line.startswith("rows "):
             _, panel, i, *raw = line.split()
             assert int(i) == len(rows[panel])
@@ -48,9 +49,10 @@ def main():
     target = costs["baseline"]["total_cpu_ms"] * 0.03
     charge = sum(costs["stages"][stage]["base_ms"] for stage in STAGES)
     print(f"Required CPU saving {target:.3f} ms of {charge:.3f} ms = {target / charge:.4%}")
+    results = Path(sys.argv[1]) if len(sys.argv) > 1 else HERE / "results"
     records = None
     for build in ["default", "jcc32"]:
-        rows, ns = load(HERE / f"results/coordinates-{build}.txt")
+        rows, ns = load(results / f"coordinates-{build}.txt")
         if records is None:
             records = rows
             for ours, stock in zip(rows["main"], base, strict=True):

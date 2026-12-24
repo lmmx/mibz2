@@ -10,3 +10,9 @@ Exact verification and constructor-cost probe for the Schur-complement strip-onl
 - `results/` — raw stdout logs from `deep_probe` and `peel_and_price` on both corpora.
 
 Verdict: **STOP** (exact laws retained; see `docs/journal/2026-12-23-schur-strip-complement.md` and `frontier/atlas/products/2026-12-23-schur-strip-complement.md`).
+
+[Terminal coordinates, 24 December](COORDINATES.md) adds a validated
+per-block split identity, two rank-carrying alternatives without a
+pre-sweep and a 0.5.35 cost-map replay. Both alternatives stopped at
+the constructor test. The earlier rolling hashes check fingerprints.
+The new direct row oracle compares every terminal byte in both layouts.

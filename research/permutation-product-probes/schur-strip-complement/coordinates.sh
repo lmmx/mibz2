@@ -25,6 +25,5 @@ for build in default jcc32; do
     args=(test --release --manifest-path "$dir/harness/Cargo.toml" --bin deep_probe)
     cargo "${args[@]}"
     SCHUR_TIME=1 taskset -c "${CPU:-3}" cargo "${args[@]}" -- --ignored --nocapture >"target/coordinates-$build.txt"
-    cp "target/coordinates-$build.txt" "$dir/results/coordinates-$build.txt"
 done
-python3 "$dir/replay_coordinates.py"
+python3 "$dir/replay_coordinates.py" target
