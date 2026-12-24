@@ -87,3 +87,52 @@ tokens here.
   this research hold. Only a survivor with a paid reference and
   feasible consumer goes forward to complete validation and the
   applicable reviewed physical registration. No changes to acceptance.
+## Selection and constructor test A, before held blocks or timing
+
+Training at 634dd0404, one release model, script in the same commit
+as this entry. Pick `a+`. The initial reduction guesses missed on both
+`a+` (39.72%) and `d+` (17.79%). Predict a held retained reduction
+of 32–44%, band growth of 25–65%, and under 4.2 ns per original
+maximal run allowed for added translation at the 3% screen.
+The one-tier control already matches every structural induction
+count and all routes in training. Width-weighted LONG visits exceed
+the historical hook by 145 on 14 blocks. Require 1,708,051 total
+visits per x1 in the new control, the reconciliation probe's count.
+On guards use the same arm, validate its semantics on every
+block and price the unchanged route on non-Open. No timing on
+the five inputs if the paid Open constructor fails.
+
+Do **not** time the reference hash table. First test a direct
+run transducer. Consume existing counts and capped records,
+construct prefix spans with two cursors per letter, one at the
+kept prefix and one at the deleted suffix. Use packed ancestry
+references to represent bytes without hashing, sorting or an LF
+table. Produce every token fragment in last-column order.
+Check all labels and widths against the reference, and transfer
+the marked start and skip. Give downstream coalescence, ranking,
+dictionary, tape changes, memory pressure and edits away in this
+optimistic test. Include any new count or position discovery. Pay
+normal post-translation Pass1. Also try the more generous ceiling
+with **all** Open Pass1 loop work gone. Predict the first
+constructor costs over 6 ns per maximal run transferred, enough
+to lose even the latter screen. A similar but more expensive
+general interval intersection is 7.4 ns per join in the catalogue,
+already above the training 3.33 ns per join. This is motivation to
+test a real specialized constructor, not a bound.
+
+Local screen only, no physical claim or changed acceptance. One
+pinned VM CPU, default release and JCC32 code layout. For each
+of 233 Open blocks, warm both kernels before 12 alternating paired
+rounds, sum per-block medians. The control is the actual
+`construct_first_slot8` on validated records and hot output, no
+zeroing, preflight or allocation charge, in an export of the
+registered pin. Transfer the candidate/control time ratio to the
+**loop** portion of the direct profile (2.084 ns per capped input
+record). Report raw ns per maximal run too. As sensitivity show
+the scale ratio needed for a reversal, low row-price and high
+wire-price envelopes. Match all counters before interpreting time.
+A failed test is local evidence about this constructor and model,
+not a hardware lower bound. If both builds fail on held, at most
+two changed mechanisms as registered above. Retain any failed
+assumptions. A positive needs both layouts, all missing charges
+and the normal production process.
