@@ -23,4 +23,4 @@ for exe,keep in [
         print(title,hashlib.sha256(fn.encode()).hexdigest(),len(ops),"ops",
             "vector",sum(x.startswith("v") for x in ops),"pclmul",sum("pclmul" in x for x in ops),
             "popcnt",ops.count("popcnt"),"shifts",sum(op.startswith(("shr","shl","sal")) for op in ops),
-            "calls",",".join(targets)[:500])
+            "calls",",".join(targets)[:500] or "-")

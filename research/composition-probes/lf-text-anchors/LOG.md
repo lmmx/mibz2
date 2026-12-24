@@ -154,3 +154,47 @@ comparison, including complete byte checks and direct use witness.
 For training-only tuning use a training prefix and reserve the full grid
 for the locked arms. Keep reports of VM timings descriptive. Any mismatch
 voids the instrument, investigate and repair. No physical claims.
+
+## C. Readback and E. Adaptive extension
+
+885a702ae, training. All marked periods n. Counting aligned keys,
+perfect memoisation of uniform binary splits gives 0.353108 probes/B.
+For every parse of the separate ≤32-byte segments, including different
+choices on different occurrences, even a fractional relaxation requires
+0.226184 probes/B (lower.py). At 4.45 ns/probe these alone cost 1.5713
+and ≥1.0065 ns/B. Stop serial binary discovery at that price. At 1.33 ns
+they are 0.470 and ≥0.301 ns/B. This is not a bound on a batched builder,
+a packed multiple lookup or a variable-length covering parse.
+
+D initial screen at d3cb7dcf5 and harness 0ad7681bf. Controls vary
+substantially with the VM. The supplied-address writer (4) is promising
+but noisy (median 0.8795, 8/10 wins, second to ninth 0.6696–1.3145).
+Restoring just rank queries (3) loses all ten pairs, median 1.9369.
+Supplying addresses at 256 retained codes after edits (5) loses 9/10,
+median 1.1641. Keep those controls and all thresholds unchanged. This
+points to variable-step queries and removing the dependent rank.
+
+E, freeze before adaptive data. Do long extensions only on repeated
+pieces. Split an interval's translated image at run boundaries and
+continue a child if its width is at least w. Merge consecutive narrower
+siblings into a single jump on their parent, omitting the last step.
+Allow a second policy granting each narrow child the next step at the
+price of a record. A row is never duplicated, decisions use no knowledge
+of phase. Contrast #2576 and monochromatic-composed-jumps (section hits
+and derived-column spelling), the delimiter-return containment forest,
+and selective-partial-contraction (fixed context). Here the consumer
+is a variable stride, time-ordered sample path directly on raw rows.
+Also test the dual direction (backward on closed marked tours only).
+Horizons 8, 32, 128; widths 2, 4, 8, 16, 32, 64 and unbounded (one
+action per base run). Oracle first. Estimate at 4.45 ns per serial
+jump, 0.294 per built record, 0.294 per examined child (optimistic
+provisional lower scenarios, not proofs) plus 0.10 ns/B as optimistic
+store charge. Include the entire history of construction, even work
+discarded before output. Predict narrow-child extension lowers probes
+but fails at 4.45. Compare free construction and a 1.33 ns alternative.
+A cheaper point earns a run-fed implementation with arbitrary-mark checks.
+If both fail, test nonuniform covering or a move-table consumer before
+shelving the opportunity. Choose per direction by least total training
+cost (ties smaller horizon, larger w, prefer merging). Freeze before
+held-out. Cap at 30 CPU minutes for this census, and 40 for related
+paid kernels. Full calls remain the decisive test.
