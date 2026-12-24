@@ -133,6 +133,7 @@ def main():
     B, _ = P.blocks()
     seq = [g for _ in range(P.COPIES) for g in B]
     res = []
+    name = "om_cache" + (f"-{tag}" if tag else "") + ".json"
     for arm in arms:
         J = np.load(os.path.join(P.OUT, f"om_pool-{arm}.npz"))["jobs"]
         for pol in pols:
@@ -142,10 +143,9 @@ def main():
                 res.append(r)
                 print(f"{arm:10s} {pol:6s} kappa {kp:4.2f} | induced R {r['induced_read_KB_block']:7.1f} "
                       f"W {r['induced_write_KB_block']:7.1f} KB/block | {r['by_kind_KB_block']}", flush=True)
-    name = "om_cache" + (f"-{tag}" if tag else "") + ".json"
-    with open(os.path.join(OUT, name), "w") as f:
-        json.dump(dict(scale=E.SCALE, sets=E.SETS, ways=E.WAYS, plan_split=PLAN_SPLIT,
-                       measured_induced_KB_block=[MEAS_R, MEAS_W], results=res), f, indent=1)
+                with open(os.path.join(OUT, name), "w") as f:      # after every run: resumable, readable
+                    json.dump(dict(scale=E.SCALE, sets=E.SETS, ways=E.WAYS, plan_split=PLAN_SPLIT,
+                                   measured_induced_KB_block=[MEAS_R, MEAS_W], results=res), f, indent=1)
 
 
 if __name__ == "__main__":
