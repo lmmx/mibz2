@@ -204,6 +204,8 @@ def main():
     for r in out["holes"]:
         if r["budget_pf"] > 0 and (r["minimal"] or not r["possible"]):
             print(f'{"+".join(r["reads"]):18} -> {"+".join(r["writes"]):14} {"yes" if r["possible"] else "NO ":3} pf {r["budget_pf"]:7.2f} direct {r["budget_direct"]:7.2f} ms  {r["ns_per_unit"]:7.2f} ns/{r["unit"]}')
+    if not (out["control_3940"]["affordable"] and all(a["rejected"] for a in c.values())):
+        sys.exit("a control failed: no budget above can be used")
 
 
 if __name__ == "__main__":
