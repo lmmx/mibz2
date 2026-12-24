@@ -1,0 +1,479 @@
+{
+ "bundle": "origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz",
+ "sha256": "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
+ "measured": {
+  "reps_time": 7,
+  "reps_count": 3,
+  "call_ms_time_phase": 135.885,
+  "call_ms_range": [
+   134.905,
+   141.329
+  ],
+  "rusage_user_ms_x1": 265.7845,
+  "rusage_sys_ms_x1": 62.069,
+  "minflt": 218127,
+  "ghz": 4.897720646721064,
+  "task_clock_ms_x1": 329.3825,
+  "cpu_ms_x1": 329.36321425967014,
+  "user_ms_x1": 269.8739686970304,
+  "kernel_ms_x1": 59.19195426021013,
+  "kernel_cycles_per_fault": 5308.363512350539,
+  "instructions_x1": 2903913368.25,
+  "ipc": 1.800174283456208,
+  "stall_mem_any_ms_x1": 78.97265496531458,
+  "store_buffer_full_ms_x1": 27.394268105067212,
+  "imc_B_per_B": 4.116031980055946,
+  "imc_read_B_per_B": 1.8027414765029595,
+  "imc_write_B_per_B": 2.3132905035529867,
+  "imc_GBs": 25.39447212215717
+ },
+ "serial_idle_ms": 4.154714296131942,
+ "conv_ms_wall_per_ms_x1": 0.41261438471649226,
+ "ledger": {
+  "model": 352.677,
+  "corrected": [
+   321.081,
+   328.78100000000006
+  ],
+  "residual": [
+   0.5822142596700814,
+   8.282214259670127
+  ],
+  "residual_if_p6": [
+   14.482214259670082,
+   22.182214259670126
+  ],
+  "kernel_vs_model_ft_kernel": 27.21128815675253
+ },
+ "requirement_ms_x1": [
+  126.07413102125125,
+  130.05
+ ],
+ "compose": {
+  "stack_vs_registered": 1.051032806804374,
+  "model_alpha": 0.8359,
+  "stack_vs_individual": 0.6227501799856007
+ },
+ "need": {
+  "stack_vs_registered": [
+   119.95261252079746,
+   123.7354335260116
+  ],
+  "model_alpha": [
+   150.82441801800604,
+   155.58081110180646
+  ],
+  "stack_vs_individual": [
+   202.44736183643712,
+   208.83173410404643
+  ]
+ },
+ "traffic_cap_B_per_B": 3.3899968314764948,
+ "fault_cells": [
+  {
+   "cell": "micro-w1-separate-fresh-p0",
+   "W": 1,
+   "kappa": 3490.940512059224,
+   "ghz": 5.296490099180187,
+   "GBs": 5.791031229816142
+  },
+  {
+   "cell": "micro-w1-separate-fresh-p4500",
+   "W": 1,
+   "kappa": 3589.9796660823026,
+   "ghz": 5.295419663584676,
+   "GBs": 0.9630973633500998
+  },
+  {
+   "cell": "micro-w1-shared-fresh-p0",
+   "W": 1,
+   "kappa": 3514.8459078034966,
+   "ghz": 5.273680786744939,
+   "GBs": 5.869146568720809
+  },
+  {
+   "cell": "micro-w1-shared-fresh-p4500",
+   "W": 1,
+   "kappa": 3725.075793534525,
+   "ghz": 5.292793144627466,
+   "GBs": 0.9615173885927408
+  },
+  {
+   "cell": "micro-w10-separate-fresh-p0",
+   "W": 10,
+   "kappa": 6215.714886344214,
+   "ghz": 4.91432804693414,
+   "GBs": 32.41206566010734
+  },
+  {
+   "cell": "micro-w10-separate-fresh-p4500",
+   "W": 10,
+   "kappa": 3920.14344870693,
+   "ghz": 4.903594686306408,
+   "GBs": 9.524621888851959
+  },
+  {
+   "cell": "micro-w10-shared-fresh-p0",
+   "W": 10,
+   "kappa": 6373.804550160169,
+   "ghz": 4.913317081632027,
+   "GBs": 32.15199389236843
+  },
+  {
+   "cell": "micro-w10-shared-fresh-p4500",
+   "W": 10,
+   "kappa": 4270.285900547414,
+   "ghz": 4.903639919814234,
+   "GBs": 9.419803281784256
+  },
+  {
+   "cell": "micro-w4-separate-fresh-p0",
+   "W": 4,
+   "kappa": 3772.6714684740996,
+   "ghz": 4.918816005336759,
+   "GBs": 20.185951703317755
+  },
+  {
+   "cell": "micro-w4-separate-fresh-p4500",
+   "W": 4,
+   "kappa": 3634.0159094460505,
+   "ghz": 4.983047292850464,
+   "GBs": 3.79945632818043
+  },
+  {
+   "cell": "micro-w4-shared-fresh-p0",
+   "W": 4,
+   "kappa": 4251.7182717568585,
+   "ghz": 4.922125065640562,
+   "GBs": 19.042055522764535
+  },
+  {
+   "cell": "micro-w4-shared-fresh-p4500",
+   "W": 4,
+   "kappa": 3847.7508741087995,
+   "ghz": 4.977827204544644,
+   "GBs": 3.744659334524721
+  }
+ ],
+ "fault_slopes": [
+  64.98273123381333,
+  157.66742217632853
+ ],
+ "fault_ms_per_GBs": [
+  0.7235247392747668,
+  1.7554860861695185
+ ],
+ "fault_loss_per_ms_saved": [
+  0.055807993009251274,
+  0.13540678004042803
+ ],
+ "pool": [
+  {
+   "id": "P3940",
+   "family": "front",
+   "realistic": 13.2,
+   "ceiling": 23.8,
+   "kept": 1.0,
+   "realistic_kept": 13.2,
+   "ceiling_kept": 23.8,
+   "source": "map/live.md:20 (x4 0.960 [0.952, 0.967] -> 5.44 ms wall / 0.4126); INV1/front-joint.md:18 (CPU 0.934 = 23.8)"
+  },
+  {
+   "id": "FJ1",
+   "family": "front",
+   "realistic": 1.7,
+   "ceiling": 23.4,
+   "kept": 1.0,
+   "realistic_kept": 1.7,
+   "ceiling_kept": 23.4,
+   "source": "INV1/front-joint.md:160-162 (on #3940 only)"
+  },
+  {
+   "id": "MTF-LS",
+   "family": "front",
+   "realistic": 2.5,
+   "ceiling": 3.81,
+   "kept": 0.7,
+   "realistic_kept": 1.75,
+   "ceiling_kept": 2.67,
+   "source": "INV1/mtf--2--check.md:4 (kept 0.7 under FJ1's fused stream; UNKNOWN)"
+  },
+  {
+   "id": "MAGIC-S",
+   "family": "front",
+   "realistic": 0.7,
+   "ceiling": 3.6,
+   "kept": 1.0,
+   "realistic_kept": 0.7,
+   "ceiling_kept": 3.6,
+   "source": "INV1/huffman--2--check.md:16-23 (inventor 1.5, checker -0.1; family 3.60)"
+  },
+  {
+   "id": "FOLD",
+   "family": "construction",
+   "realistic": 5.74,
+   "ceiling": 11.68,
+   "kept": 1.0,
+   "realistic_kept": 5.74,
+   "ceiling_kept": 11.68,
+   "source": "C/b-seed-words-chainfold-nodebuild.md:13 (1a-bf 5.74); INV1/bands.md:162 (C2 ceiling 11.68 at atlas step price)"
+  },
+  {
+   "id": "PES-W",
+   "family": "construction",
+   "realistic": 2.5,
+   "ceiling": 5.8,
+   "kept": 0.72,
+   "realistic_kept": 1.8,
+   "ceiling_kept": 4.18,
+   "source": "INV1/induction.md:4 (kept 0.72: the fold removes 27.7% of steps)"
+  },
+  {
+   "id": "AAI",
+   "family": "construction",
+   "realistic": 5.4,
+   "ceiling": 7.6,
+   "kept": 0.82,
+   "realistic_kept": 4.43,
+   "ceiling_kept": 6.23,
+   "source": "W00/seed-seed-words.md:200 (3.2 at the 0.65 wire price .. 7.6 real; kept 0.82: fold removes 18.2% of bands)"
+  },
+  {
+   "id": "ROPE-V4",
+   "family": "construction",
+   "realistic": 0.81,
+   "ceiling": 8.07,
+   "kept": 0.6,
+   "realistic_kept": 0.49,
+   "ceiling_kept": 4.84,
+   "source": "C/b-seed-dyn-rope-elim-fused-sealwire.md:12,294 (kept 0.6: fold puts)"
+  },
+  {
+   "id": "E1",
+   "family": "output-memory",
+   "realistic": 10.67,
+   "ceiling": 25.15,
+   "kept": 0.783,
+   "realistic_kept": 8.36,
+   "ceiling_kept": 19.7,
+   "source": "C/b-seed-sys-output-l3-evict.md:215-216 (recovered term shrinks with Pass 1 and steps removed: see below)"
+  }
+ ],
+ "families": {
+  "front": [
+   17.349999999999998,
+   53.467000000000006
+  ],
+  "construction": [
+   12.454,
+   26.93
+  ],
+  "output-memory": [
+   8.359373686440678,
+   19.703678370570106
+  ],
+  "visits": [
+   0.0,
+   0.0
+  ],
+  "scheduling": [
+   0.0,
+   2.5
+  ],
+  "crc": [
+   0.0,
+   4.9
+  ]
+ },
+ "e1_kept": 0.7834464560862866,
+ "stack": {
+  "stack_vs_registered|realistic": [
+   40.11095776278393,
+   119.3496418423197,
+   7.028096365033021
+  ],
+  "stack_vs_registered|ceiling": [
+   112.98673972119455,
+   89.28004590881686,
+   9.39516524058109
+  ],
+  "model_alpha|realistic": [
+   31.900764064495764,
+   122.7372858635421,
+   6.834115469463526
+  ],
+  "model_alpha|ceiling": [
+   89.85981704995956,
+   98.82254687719438,
+   8.48794946605017
+  ],
+  "stack_vs_individual|realistic": [
+   23.76624783208867,
+   126.09370427374307,
+   6.652201938480654
+  ],
+  "stack_vs_individual|ceiling": [
+   66.9460668038467,
+   108.2770898365416,
+   7.746798378736252
+  ]
+ },
+ "min_set": {
+  "stack_vs_registered|S proportional": {
+   "gap": 81.78923883435678,
+   "min_set": [
+    "front",
+    "visits"
+   ],
+   "visits_needed_with_all_else_at_ceiling": 12.451934150227345,
+   "feasible": true
+  },
+  "stack_vs_registered|S fixed": {
+   "gap": 85.57205983957093,
+   "min_set": [
+    "front",
+    "visits"
+   ],
+   "visits_needed_with_all_else_at_ceiling": 16.23475515544149,
+   "feasible": true
+  },
+  "model_alpha|S proportional": {
+   "gap": 112.66104433156536,
+   "min_set": [
+    "front",
+    "construction",
+    "visits"
+   ],
+   "visits_needed_with_all_else_at_ceiling": 43.32373964743593,
+   "feasible": true
+  },
+  "model_alpha|S fixed": {
+   "gap": 117.41743741536578,
+   "min_set": [
+    "front",
+    "construction",
+    "visits"
+   ],
+   "visits_needed_with_all_else_at_ceiling": 48.08013273123635,
+   "feasible": true
+  },
+  "stack_vs_individual|S proportional": {
+   "gap": 164.28398814999645,
+   "min_set": null,
+   "visits_needed_with_all_else_at_ceiling": 94.94668346586701,
+   "feasible": false
+  },
+  "stack_vs_individual|S fixed": {
+   "gap": 170.66836041760575,
+   "min_set": null,
+   "visits_needed_with_all_else_at_ceiling": 101.33105573347632,
+   "feasible": false
+  }
+ },
+ "stage_counters": {
+  "huffman_scan": {
+   "ipc": 1.9250250613972026,
+   "ms_x1": 35.6043515,
+   "cyc_direct": 6.984585070068027,
+   "direct_over_stream": 0.9870718297132859,
+   "direct_over_1t": 1.038108206303175,
+   "insns_x1": 335853402.25
+  },
+  "mtf_rle2": {
+   "ipc": 2.678943251797465,
+   "ms_x1": 32.536791,
+   "cyc_direct": 9.793844889867394,
+   "direct_over_stream": 1.0560711451801224,
+   "direct_over_1t": 1.0997543853762737,
+   "insns_x1": 428372817.5
+  },
+  "pass1": {
+   "ipc": 2.541142892515063,
+   "ms_x1": 34.534316000000004,
+   "cyc_direct": 10.377617757115013,
+   "direct_over_stream": 1.1218876788582524,
+   "direct_over_1t": 1.0639629304733422,
+   "insns_x1": 430558260.75
+  },
+  "induction": {
+   "ipc": 2.465032187599069,
+   "ms_x1": 53.25090625,
+   "cyc_direct": 97.61696515884405,
+   "direct_over_stream": 1.1254897401671304,
+   "direct_over_1t": 1.1594114408553176,
+   "insns_x1": 642231478.5
+  },
+  "wiring": {
+   "ipc": 1.017733594162042,
+   "ms_x1": 20.4806345,
+   "cyc_direct": 3.7587132038855926,
+   "direct_over_stream": 1.6973599737311826,
+   "direct_over_1t": 1.8084856813467058,
+   "insns_x1": 101630792.75
+  },
+  "chase_or_walk": {
+   "ipc": 1.1243587447026249,
+   "ms_x1": 42.6437245,
+   "cyc_direct": 7.82495202517685,
+   "direct_over_stream": 1.1486615359349635,
+   "direct_over_1t": 1.095286882922001,
+   "insns_x1": 233742992.0
+  },
+  "spelling": {
+   "ipc": 1.0631057926383498,
+   "ms_x1": 111.449012,
+   "cyc_direct": 20.460783416826697,
+   "direct_over_stream": null,
+   "direct_over_1t": 2.716405046075346,
+   "insns_x1": 577897420.75
+  },
+  "spell_settle": {
+   "ipc": 0.0,
+   "ms_x1": 0.0,
+   "cyc_direct": 0.0,
+   "direct_over_stream": 0.0,
+   "direct_over_1t": null,
+   "insns_x1": 0.0
+  },
+  "rle1": {
+   "ipc": 1.0773776266182717,
+   "ms_x1": 3.62800725,
+   "cyc_direct": 0.08405425262454214,
+   "direct_over_stream": 25.39943235211101,
+   "direct_over_1t": 0.06950882202983073,
+   "insns_x1": 18990066.25
+  },
+  "crc": {
+   "ipc": 1.9826254026433126,
+   "ms_x1": 12.75191375,
+   "cyc_direct": 0.30303154676116756,
+   "direct_over_stream": 512.9012710385226,
+   "direct_over_1t": 1.1689540937208671,
+   "insns_x1": 125987467.25
+  },
+  "magic_scan": {
+   "ipc": 2.75141561092324,
+   "ms_x1": 5.98137,
+   "cyc_direct": 0.1395301330571956,
+   "direct_over_stream": null,
+   "direct_over_1t": null,
+   "insns_x1": 80505034.75
+  },
+  "fallback_bwt": {
+   "ipc": 1.3665634932716115,
+   "ms_x1": 0.19465824999999998,
+   "cyc_direct": 0.004581594430174018,
+   "direct_over_stream": 0.8758960136941764,
+   "direct_over_1t": 1.222928738425193,
+   "insns_x1": 1312941.25
+  },
+  "other_overhead": {
+   "ipc": 1.6196148225560723,
+   "ms_x1": 17.821597750000002,
+   "cyc_direct": 0.4045423758211461,
+   "direct_over_stream": 2.4309841108256443,
+   "direct_over_1t": 1.6576466979791613,
+   "insns_x1": 137396161.5
+  }
+ }
+}

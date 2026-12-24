@@ -1,0 +1,19 @@
+default 1t         ms_x1= 10.45 ret= 4.15 bad= 4.39 fe= 0.58 be= 1.33 insns_x1=  91.1M brm_x1= 1.36M ipc=1.65
+default 10t_stream ms_x1= 12.06 ret= 4.45 bad= 4.74 fe= 0.66 be= 2.21 insns_x1=  91.2M brm_x1= 1.37M ipc=1.55
+default 10t_direct ms_x1= 20.42 ret= 4.84 bad= 5.08 fe= 0.66 be= 9.84 insns_x1= 101.6M brm_x1= 1.47M ipc=1.02
+jcc32   1t         ms_x1= 10.39 ret= 4.16 bad= 4.27 fe= 0.55 be= 1.40 insns_x1=  92.1M brm_x1= 1.37M ipc=1.68
+jcc32   10t_stream ms_x1= 12.05 ret= 4.51 bad= 4.74 fe= 0.63 be= 2.18 insns_x1=  92.1M brm_x1= 1.37M ipc=1.56
+jcc32   10t_direct ms_x1= 20.69 ret= 4.99 bad= 5.12 fe= 0.65 be= 9.94 insns_x1= 104.7M brm_x1= 1.46M ipc=1.03
+
+in-situ direct wiring 20.42 ms x1 vs table 13.312 (x1.534); direct-stream: total +8.37, backend +7.63, bad_spec +0.34, insns +10.4M x1
+per band: total 24.67 ns, backend 11.89 ns, excess 9.22 ns, mispredicts 1.78; per row 0.769 ns
+corrected cell budgets (stage - bar): Bands+ThinQ->Links 9.84, Induced+ThinQ->Links 20.61
+
+W1 dst-order: queue L2-missing lines/band 1.369 (k-order 1.319 compulsory, sequential); Links L1-missing lines/band shipped 2.893 -> dst-order 2.577 sequential
+  W1 ceiling: charged 3.22 ms x1, saving +4.41 ms x1
+  W1 realistic: charged 9.42 ms x1, saving -5.61 ms x1
+
+W2 alias at X=256 KiB: tail 0.540 of Links, covered 0.755 of tail; saving ceiling 6.76, realistic 2.32 ms x1 (0 added instructions)
+  DRAM round trip removed if the scratch is refetched each block: 86.7 MB x1 = 0.413 B/B of the 4.121 B/B call (-> 3.708); E2 traffic bound 91.7 ms wall (shipped 102.0)
+
+M3 (AVX2 AA wiring, #3925 draft, recombination) bound for composition: retiring x0.402 and bad_spec x0.608 (r7a Ir -59.8%, Bcm -39.2%): 4.88 ms x1

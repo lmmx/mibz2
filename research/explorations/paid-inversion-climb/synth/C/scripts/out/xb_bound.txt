@@ -1,0 +1,57 @@
+x1-b1: n 899931 m 89874 strips 3448 steps 11215 joins 7334 (cold 805, 0.110) join_bytes 150255 distinct inline words 466 LONG 273 LONG bytes 30902
+x1-b51: n 899979 m 186686 strips 2611 steps 12079 joins 6713 (cold 484, 0.072) join_bytes 105634 distinct inline words 668 LONG 259 LONG bytes 22797
+x1-b106: n 900000 m 103485 strips 3644 steps 12719 joins 7896 (cold 842, 0.107) join_bytes 157385 distinct inline words 612 LONG 329 LONG bytes 31201
+x1-b160: n 900000 m 145151 strips 1520 steps 6254 joins 3276 (cold 378, 0.115) join_bytes 68167 distinct inline words 381 LONG 128 LONG bytes 13175
+x1-b216: n 900000 m 92290 strips 3155 steps 9774 joins 6387 (cold 663, 0.104) join_bytes 129060 distinct inline words 429 LONG 221 LONG bytes 26557
+x1-b270: n 900000 m 199189 strips 568 steps 3557 joins 2366 (cold 592, 0.250) join_bytes 70780 distinct inline words 108 LONG 60 LONG bytes 3885
+x1-b325: n 900000 m 115129 strips 2819 steps 10408 joins 6104 (cold 635, 0.104) join_bytes 123418 distinct inline words 616 LONG 278 LONG bytes 29568
+x1-b379: n 899975 m 191138 strips 4192 steps 18482 joins 10600 (cold 583, 0.055) join_bytes 143519 distinct inline words 863 LONG 386 LONG bytes 24916
+dev-b25: n 899965 m 204729 strips 2579 steps 12229 joins 6776 (cold 579, 0.085) join_bytes 119264 distinct inline words 545 LONG 269 LONG bytes 24140
+dev-b75: n 899995 m 231807 strips 3485 steps 16009 joins 8417 (cold 414, 0.049) join_bytes 103640 distinct inline words 925 LONG 290 LONG bytes 16545
+dev-b175: n 899990 m 194873 strips 2394 steps 10665 joins 5773 (cold 471, 0.082) join_bytes 96906 distinct inline words 584 LONG 220 LONG bytes 16512
+dev-b225: n 900000 m 209678 strips 3191 steps 14370 joins 7702 (cold 584, 0.076) join_bytes 120166 distinct inline words 798 LONG 282 LONG bytes 22066
+dev-b275: n 899907 m 227945 strips 3079 steps 14127 joins 7355 (cold 498, 0.068) join_bytes 101613 distinct inline words 807 LONG 251 LONG bytes 15796
+dev-b325: n 899979 m 228783 strips 3402 steps 15719 joins 8402 (cold 414, 0.049) join_bytes 99671 distinct inline words 866 LONG 310 LONG bytes 16675
+dev-b375: n 899977 m 148615 strips 2768 steps 11585 joins 6557 (cold 719, 0.110) join_bytes 166470 distinct inline words 627 LONG 263 LONG bytes 29205
+dev-b126: n 899989 m 231906 strips 3571 steps 16054 joins 8654 (cold 389, 0.045) join_bytes 98110 distinct inline words 868 LONG 311 LONG bytes 15881
+
+# cross-capture reuse (same tag; each block against the union of the other 7 captures)
+block | joins: struct / string / cold-struct | inline words: count / bytes | LONG words: count / bytes / visits | strips exact | strip shifts
+x1-b1 | 0.8617 / 0.8621 / 0.6559 | 0.7124 / 0.6217 | 0.5861 / 0.4066 / 0.6954 | 0.00000 | 0.00000
+x1-b51 | 0.7299 / 0.7307 / 0.3409 | 0.6018 / 0.5036 | 0.3436 / 0.1547 / 0.6426 | 0.00000 | 0.00000
+x1-b106 | 0.8444 / 0.8447 / 0.6948 | 0.6471 / 0.5343 | 0.5562 / 0.4282 / 0.7352 | 0.00000 | 0.00000
+x1-b160 | 0.7131 / 0.7131 / 0.3492 | 0.6483 / 0.5382 | 0.4141 / 0.2007 / 0.5700 | 0.00000 | 0.00000
+x1-b216 | 0.7262 / 0.7265 / 0.3967 | 0.7156 / 0.6068 | 0.4118 / 0.2433 / 0.5717 | 0.00000 | 0.00000
+x1-b270 | 0.7405 / 0.7405 / 0.4459 | 0.6667 / 0.6224 | 0.3167 / 0.2435 / 0.3048 | 0.00000 | 0.00000
+x1-b325 | 0.8573 / 0.8581 / 0.6661 | 0.7062 / 0.6280 | 0.5683 / 0.3840 / 0.7563 | 0.00000 | 0.00000
+x1-b379 | 0.8014 / 0.8016 / 0.4099 | 0.5203 / 0.4378 | 0.3212 / 0.2066 / 0.5714 | 0.00000 | 0.00000
+POOL x1 | 0.7961 / 0.7965 / 0.5217 | 0.6372 / 0.5381 | 0.4535 / 0.3060 / 0.5984 | 0.00000 | 0.00000
+     x1 pooled joins 50676 cold 4982 (0.0983); distinct LONG words 1934 bytes 183001; inline 4143 bytes 22069
+dev-b25 | 0.8313 / 0.8315 / 0.5337 | 0.6697 / 0.6150 | 0.5279 / 0.3451 / 0.8261 | 0.00000 | 0.00000
+dev-b75 | 0.8363 / 0.8370 / 0.6763 | 0.5914 / 0.5259 | 0.5414 / 0.4729 / 0.8356 | 0.00000 | 0.00000
+dev-b175 | 0.8195 / 0.8199 / 0.5478 | 0.7021 / 0.6437 | 0.5727 / 0.4051 / 0.7688 | 0.00000 | 0.00042
+dev-b225 | 0.8424 / 0.8426 / 0.7620 | 0.6441 / 0.5963 | 0.5851 / 0.5264 / 0.8640 | 0.00000 | 0.00000
+dev-b275 | 0.8872 / 0.8872 / 0.8333 | 0.6543 / 0.6141 | 0.6454 / 0.6370 / 0.8787 | 0.00000 | 0.00032
+dev-b325 | 0.8746 / 0.8748 / 0.7923 | 0.6501 / 0.5870 | 0.6097 / 0.6092 / 0.8536 | 0.00000 | 0.00118
+dev-b375 | 0.6906 / 0.6907 / 0.3964 | 0.5710 / 0.5034 | 0.5095 / 0.2609 / 0.7301 | 0.00000 | 0.00000
+dev-b126 | 0.8679 / 0.8682 / 0.7609 | 0.6221 / 0.5530 | 0.6045 / 0.5810 / 0.8190 | 0.00000 | 0.00056
+POOL dev | 0.8351 / 0.8354 / 0.6431 | 0.6354 / 0.5768 | 0.5751 / 0.4561 / 0.8264 | 0.00000 | 0.00033
+     dev pooled joins 59636 cold 4068 (0.0682); distinct LONG words 2196 bytes 156820; inline 6020 bytes 33761
+
+# bound (x1 ms; positive = saving)
+join copy work, free identification, 100% reuse (G_copy)                             7.44     7.18
+  less identification floor: one L2-MLP probe a join                                -2.19    -2.19
+  -> XB-SLP charged ceiling at 100% reuse                                            5.25     4.99
+  -> at rho 0.9116 with miss inserts                                                 4.00     3.76
+  -> realistic: probes at L3 MLP (persistent table +564-896 KiB a worker)           -1.14    -1.38
+seal dictionary copies (LONG 0.24 + inline slots), free                              0.43     0.43
+Huffman table builds, free, 100% reuse (phantom on x4 only)                          3.06     3.06
+  credited on x1 order / held out (0 exact repeats)                                  0.00     0.00
+per-block constant resets (<= 8 KiB a block)                                         0.03     0.03
+tiny blocks' table builds (198 x 2 tables), free                                     0.87     0.87
+content-keyed total, x1 order, free identification                                   8.77
+content-keyed total, x1 order, identification at the L2-MLP floor                    6.58
+  + phantom table reuse (not credited; x4 only)                                     11.83
+non-stage residue of the call (tiny blocks + overhead), whole                        6.98
+identification floor 2.19  realistic 7.33  miss inserts 0.59
+bar 10.58

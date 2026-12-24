@@ -1,0 +1,644 @@
+{
+ "counts_x1": {
+  "n": 209697662,
+  "m": 26567581,
+  "open_out_bytes": 209691304,
+  "lines": 3276526,
+  "tiles_lo": 6400,
+  "tiles_hi": 6633,
+  "dz_pages": 51196,
+  "tape_pages_formula": 103780,
+  "tape_pages_measured": 115382,
+  "out_bytes_per_tape_page_measured": 1817.4,
+  "lines_per_tape_page_measured": 28.4
+ },
+ "inventor_recomputed": {
+  "cost_floor_real_pess": [
+   0.81,
+   3.94,
+   12.54
+  ],
+  "route_excess_x1": 25.961,
+  "route_excess_no_wiring_x1": 17.503,
+  "recovered": {
+   "ceiling": 25.96,
+   "realistic": 14.61,
+   "low": 9.18
+  },
+  "saving": {
+   "ceiling": 25.15,
+   "realistic": 10.67,
+   "low": -3.36
+  }
+ },
+ "route_excess_decomposition": {
+  "per_stage": {
+   "mtf_rle2": {
+    "extra_insns_M": 14.3,
+    "extra_insns_pct": 0.84,
+    "extra_cycles_M": 34.0,
+    "ins_part_M": 5.1,
+    "cpi_part_M": 28.9,
+    "ipc_stream": 2.806,
+    "ipc_direct": 2.679,
+    "cpi_part_ms_x1": 1.47,
+    "ins_part_ms_x1": 0.26
+   },
+   "pass1": {
+    "extra_insns_M": 25.6,
+    "extra_insns_pct": 1.51,
+    "extra_cycles_M": 73.6,
+    "ins_part_M": 9.1,
+    "cpi_part_M": 64.5,
+    "ipc_stream": 2.809,
+    "ipc_direct": 2.541,
+    "cpi_part_ms_x1": 3.29,
+    "ins_part_ms_x1": 0.46
+   },
+   "induction": {
+    "extra_insns_M": 172.0,
+    "extra_insns_pct": 7.18,
+    "extra_cycles_M": 116.2,
+    "ins_part_M": 66.4,
+    "cpi_part_M": 49.7,
+    "ipc_stream": 2.589,
+    "ipc_direct": 2.465,
+    "cpi_part_ms_x1": 2.54,
+    "ins_part_ms_x1": 3.4
+   },
+   "wiring": {
+    "extra_insns_M": 41.8,
+    "extra_insns_pct": 11.46,
+    "extra_cycles_M": 164.1,
+    "ins_part_M": 27.0,
+    "cpi_part_M": 137.1,
+    "ipc_stream": 1.55,
+    "ipc_direct": 1.018,
+    "cpi_part_ms_x1": 7.03,
+    "ins_part_ms_x1": 1.38
+   },
+   "chase_or_walk": {
+    "extra_insns_M": 17.8,
+    "extra_insns_pct": 1.94,
+    "extra_cycles_M": 107.6,
+    "ins_part_M": 14.1,
+    "cpi_part_M": 93.5,
+    "ipc_stream": 1.267,
+    "ipc_direct": 1.124,
+    "cpi_part_ms_x1": 4.8,
+    "ins_part_ms_x1": 0.72
+   }
+  },
+  "extra_cycles_M": 495.5,
+  "extra_insns_M": 271.5,
+  "ins_part_M": 121.7,
+  "cpi_part_M": 373.8,
+  "cpi_part_ms_x1": 19.13,
+  "ins_part_ms_x1": 6.22,
+  "cpi_part_without_wiring_ms_x1": 12.1,
+  "direct_10t_vs_1t_extra_insns_pct": {
+   "mtf_rle2": 0.86,
+   "pass1": 1.82,
+   "induction": 7.19,
+   "wiring": 11.51,
+   "chase_or_walk": 1.99
+  },
+  "threads": {
+   "direct": 19,
+   "stream_workers": 8,
+   "stream_other": [
+    "scanner (Huffman)",
+    "feeder"
+   ]
+  }
+ },
+ "imc": {
+  "cells": {
+   "insitu-10": {
+    "read": 1.803,
+    "write": 2.313,
+    "switches": [
+     118,
+     101,
+     114
+    ]
+   },
+   "insitu-10-drop": {
+    "read": 0.064,
+    "write": 0.015,
+    "switches": [
+     89,
+     94,
+     85
+    ]
+   },
+   "insitu-8": {
+    "read": 2.265,
+    "write": 2.334,
+    "switches": [
+     2710,
+     2768,
+     2634
+    ]
+   },
+   "micro-w1-separate-fresh-p0": {
+    "read": 0.896,
+    "write": 4.088,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-separate-fresh-p4500": {
+    "read": 0.975,
+    "write": 4.106,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-separate-populated-p0": {
+    "read": 3.976,
+    "write": 3.966,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-separate-populated-p4500": {
+    "read": 4.02,
+    "write": 3.997,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-shared-fresh-p0": {
+    "read": 0.846,
+    "write": 4.092,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-shared-fresh-p4500": {
+    "read": 0.94,
+    "write": 4.101,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-shared-populated-p0": {
+    "read": 3.961,
+    "write": 3.955,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w1-shared-populated-p4500": {
+    "read": 4.022,
+    "write": 4.001,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-separate-fresh-p0": {
+    "read": 1.06,
+    "write": 4.115,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-separate-fresh-p4500": {
+    "read": 1.076,
+    "write": 4.117,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-separate-populated-p0": {
+    "read": 4.004,
+    "write": 3.988,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-separate-populated-p4500": {
+    "read": 4.006,
+    "write": 3.994,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-shared-fresh-p0": {
+    "read": 1.046,
+    "write": 4.119,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-shared-fresh-p4500": {
+    "read": 1.061,
+    "write": 4.115,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-shared-populated-p0": {
+    "read": 4.006,
+    "write": 3.992,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w10-shared-populated-p4500": {
+    "read": 4.007,
+    "write": 3.993,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-separate-fresh-p0": {
+    "read": 0.938,
+    "write": 4.087,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-separate-fresh-p4500": {
+    "read": 0.945,
+    "write": 4.112,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-separate-populated-p0": {
+    "read": 3.977,
+    "write": 3.967,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-separate-populated-p4500": {
+    "read": 4.007,
+    "write": 3.991,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-shared-fresh-p0": {
+    "read": 0.946,
+    "write": 4.097,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-shared-fresh-p4500": {
+    "read": 0.953,
+    "write": 4.083,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-shared-populated-p0": {
+    "read": 3.985,
+    "write": 3.975,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   },
+   "micro-w4-shared-populated-p4500": {
+    "read": 3.991,
+    "write": 3.982,
+    "switches": [
+     null,
+     null,
+     null
+    ]
+   }
+  },
+  "floor_read": 0.378,
+  "floor_write": 1.029,
+  "induced": {
+   "insitu-10": {
+    "read_KB_block": 1282.2,
+    "write_KB_block": 1155.8,
+    "induced_B_per_B": 2.709
+   },
+   "insitu-8": {
+    "read_KB_block": 1698.0,
+    "write_KB_block": 1174.7,
+    "induced_B_per_B": 3.192
+   }
+  }
+ },
+ "bookkeeping_check": {
+  "checked": {
+   "x1_blocks": 466,
+   "x1_lines": 3276197,
+   "capture_blocks": 48,
+   "random": 20000
+  },
+  "result": "all invariants hold",
+  "capture_blocks": [
+   {
+    "block": "x1-b1",
+    "m": 89874,
+    "n": 899931,
+    "pages": 384,
+    "lines_per_page": 36.62,
+    "end_burst": 2093,
+    "backlog_max": 1978,
+    "pages_over_32_lines": 204
+   },
+   {
+    "block": "x1-b51",
+    "m": 186686,
+    "n": 899979,
+    "pages": 768,
+    "lines_per_page": 18.31,
+    "end_burst": 462,
+    "backlog_max": 700,
+    "pages_over_32_lines": 43
+   },
+   {
+    "block": "x1-b106",
+    "m": 103485,
+    "n": 900000,
+    "pages": 480,
+    "lines_per_page": 29.3,
+    "end_burst": 703,
+    "backlog_max": 707,
+    "pages_over_32_lines": 204
+   },
+   {
+    "block": "x1-b160",
+    "m": 145151,
+    "n": 900000,
+    "pages": 576,
+    "lines_per_page": 24.41,
+    "end_burst": 458,
+    "backlog_max": 505,
+    "pages_over_32_lines": 35
+   },
+   {
+    "block": "x1-b216",
+    "m": 92290,
+    "n": 900000,
+    "pages": 384,
+    "lines_per_page": 36.62,
+    "end_burst": 2158,
+    "backlog_max": 2161,
+    "pages_over_32_lines": 243
+   },
+   {
+    "block": "x1-b270",
+    "m": 199189,
+    "n": 900000,
+    "pages": 864,
+    "lines_per_page": 16.28,
+    "end_burst": 264,
+    "backlog_max": 490,
+    "pages_over_32_lines": 0
+   },
+   {
+    "block": "x1-b325",
+    "m": 115129,
+    "n": 900000,
+    "pages": 480,
+    "lines_per_page": 29.3,
+    "end_burst": 499,
+    "backlog_max": 643,
+    "pages_over_32_lines": 215
+   },
+   {
+    "block": "x1-b379",
+    "m": 191138,
+    "n": 899975,
+    "pages": 768,
+    "lines_per_page": 18.31,
+    "end_burst": 391,
+    "backlog_max": 544,
+    "pages_over_32_lines": 41
+   },
+   {
+    "block": "dev-b25",
+    "m": 204729,
+    "n": 899965,
+    "pages": 864,
+    "lines_per_page": 16.28,
+    "end_burst": 466,
+    "backlog_max": 651,
+    "pages_over_32_lines": 57
+   },
+   {
+    "block": "dev-b75",
+    "m": 231807,
+    "n": 899995,
+    "pages": 960,
+    "lines_per_page": 14.65,
+    "end_burst": 456,
+    "backlog_max": 497,
+    "pages_over_32_lines": 4
+   },
+   {
+    "block": "dev-b175",
+    "m": 194873,
+    "n": 899990,
+    "pages": 768,
+    "lines_per_page": 18.31,
+    "end_burst": 506,
+    "backlog_max": 502,
+    "pages_over_32_lines": 36
+   },
+   {
+    "block": "dev-b225",
+    "m": 209678,
+    "n": 900000,
+    "pages": 864,
+    "lines_per_page": 16.28,
+    "end_burst": 501,
+    "backlog_max": 557,
+    "pages_over_32_lines": 41
+   },
+   {
+    "block": "dev-b275",
+    "m": 227945,
+    "n": 899907,
+    "pages": 960,
+    "lines_per_page": 14.65,
+    "end_burst": 416,
+    "backlog_max": 538,
+    "pages_over_32_lines": 27
+   },
+   {
+    "block": "dev-b325",
+    "m": 228783,
+    "n": 899979,
+    "pages": 960,
+    "lines_per_page": 14.65,
+    "end_burst": 480,
+    "backlog_max": 502,
+    "pages_over_32_lines": 5
+   },
+   {
+    "block": "dev-b375",
+    "m": 148615,
+    "n": 899977,
+    "pages": 672,
+    "lines_per_page": 20.93,
+    "end_burst": 1088,
+    "backlog_max": 2477,
+    "pages_over_32_lines": 76
+   },
+   {
+    "block": "dev-b126",
+    "m": 231906,
+    "n": 899989,
+    "pages": 960,
+    "lines_per_page": 14.65,
+    "end_burst": 483,
+    "backlog_max": 503,
+    "pages_over_32_lines": 13
+   }
+  ]
+ },
+ "pacing": {
+  "end_burst_lines_x1_total": 203373,
+  "end_burst_lines_median": 497,
+  "end_burst_lines_max": 4621,
+  "end_burst_share_of_lines": 0.0621,
+  "blocks_producing_over_32_lines_a_page": 100,
+  "lines_per_page_median": 31.38,
+  "lines_per_page_max": 45.96,
+  "held_out_lines_per_full_page": 17.8
+ },
+ "checker_cost_items_ms_x1": [
+  {
+   "what": "CLFLUSHOPT issue + writeback occupancy a finished line (0.3 / 1.5 / 6 ns)",
+   "floor": 0.983,
+   "realistic": 4.915,
+   "pessimistic": 19.659,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "flush-loop exit and pacing test a tape page (0 / 0.5 / 1 mispredict at 3.65 ns + 1 ns)",
+   "floor": 0.115,
+   "realistic": 0.326,
+   "pessimistic": 0.537,
+   "cls": "PRICED"
+  },
+  {
+   "what": "tile-end branch, one mispredict a tile",
+   "floor": 0.024,
+   "realistic": 0.024,
+   "pessimistic": 0.024,
+   "cls": "PRICED"
+  },
+  {
+   "what": "superqueue occupancy of each 32-line burst delays the speller's own misses (0 / 0.5 / 1.5 RT a page)",
+   "floor": 0.0,
+   "realistic": 1.731,
+   "pessimistic": 10.817,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "demand-zero fault: the handler's first locked RMW drains outstanding flushes (0 / 20 / 100 ns a fault)",
+   "floor": 0.0,
+   "realistic": 1.024,
+   "pessimistic": 5.12,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "block-end burst as specified, drained by the State mutex (SQ 16, RT 60 / 120 / 250 ns)",
+   "floor": 0.767,
+   "realistic": 1.534,
+   "pessimistic": 3.197,
+   "cls": "PRICED (model)"
+  },
+  {
+   "what": "in-call write-back of the ~21 MB the shipped call leaves in L3 (bandwidth share, 0 / 0.3 / 0.6 ms)",
+   "floor": 0.0,
+   "realistic": 0.3,
+   "pessimistic": 0.6,
+   "cls": "UNKNOWN"
+  },
+  {
+   "what": "fallback copy paths, feature bit, B5 safe wrapper (program.rs is #![forbid(unsafe_code)])",
+   "floor": 0.0,
+   "realistic": 0.0,
+   "pessimistic": 0.0,
+   "cls": "PRICED"
+  }
+ ],
+ "checker_cost_ms_x1": {
+  "floor": 1.89,
+  "realistic": 9.85,
+  "pessimistic": 39.95
+ },
+ "checker_recovered_ms_x1": {
+  "cpi_type_route_excess": 19.13,
+  "attribution": {
+   "ceiling": 1.0,
+   "real": 0.5,
+   "low": 0.25
+  },
+  "removed": {
+   "ceiling": 1.0,
+   "real": 0.835,
+   "low": 0.707
+  },
+  "recovered": {
+   "ceiling": 19.13,
+   "real": 7.99,
+   "low": 3.38
+  }
+ },
+ "checker_saving_ms_x1": {
+  "ceiling": 17.24,
+  "realistic": -1.86,
+  "low": -36.57,
+  "bar": 10.58
+ }
+}
