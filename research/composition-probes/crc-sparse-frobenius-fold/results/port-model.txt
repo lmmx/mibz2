@@ -1,0 +1,9 @@
+shipped skylake cycles a byte 0.1879
+shipped sapphirerapids cycles a byte 0.1255
+shipped znver3 cycles a byte 0.2607
+five skylake cycles a byte 0.0784
+five sapphirerapids cycles a byte 0.0658
+five znver3 cycles a byte 0.094
+six skylake cycles a byte 0.094
+six sapphirerapids cycles a byte 0.0762
+six znver3 cycles a byte 0.1096
