@@ -1,0 +1,14 @@
+id = "decoder-composition--prefix-group-decoder"
+holder = "claude-code"
+instance = "fc81d849d54a0999"
+session = "3111407939a8"
+claimed_at = "2026-12-24T13:02:34+00:00"
+expires = "2026-12-24T21:02:34+00:00"
+owned_paths = ["research/composition-probes/prefix-group-decoder/"]
+mechanisms = ["prefix-group-ordered-queue-decoder"]
+programmes = ["decoder-composition"]
+question = "Does an executable decoder for #4020's minimum variable-length prefix groups (run DP cores, lifted cuts, cell forest, ordered-queue zipper, one command per terminal visit, reverse-prefix book) invert the 233 Open Wikidata blocks exactly, and what do its construction and emission cost against Open's invert_runs on one VM core, replacing the 7.40 ns/contact proxy with a measured zipper?"
+draws_on = ["6e9428151782acc7547c50de33596a1636491f32:research/composition-probes/run-text-fold", "decoder-composition--run-text-fold@6e9428151782acc7547c50de33596a1636491f32"]
+checkpoint = "claude/project-thread-jgmied"
+base = "371555799c7d587f57388020af37941104d6e313"
+released = false
