@@ -1,0 +1,196 @@
+{
+ "wikidata.bz2": {
+  "blocks": 431,
+  "tables": 1796,
+  "rep_any": 190,
+  "rep_prev": 1,
+  "rep_same": 0,
+  "big_blocks": 233,
+  "rep_big": 0,
+  "tables_big": 1398,
+  "captured": {
+   "x1-b1": {
+    "exact": true,
+    "syms": 89730,
+    "lookups": 42456,
+    "batch": 39580,
+    "runs": 691,
+    "slow": 643,
+    "bits": 328437
+   },
+   "x1-b51": {
+    "exact": true,
+    "syms": 164876,
+    "lookups": 83246,
+    "batch": 76572,
+    "runs": 1467,
+    "slow": 964,
+    "bits": 657151
+   },
+   "x1-b106": {
+    "exact": true,
+    "syms": 96415,
+    "lookups": 45499,
+    "batch": 42400,
+    "runs": 753,
+    "slow": 664,
+    "bits": 350480
+   },
+   "x1-b160": {
+    "exact": true,
+    "syms": 114190,
+    "lookups": 54589,
+    "batch": 51624,
+    "runs": 690,
+    "slow": 675,
+    "bits": 430321
+   },
+   "x1-b216": {
+    "exact": true,
+    "syms": 92727,
+    "lookups": 44285,
+    "batch": 42012,
+    "runs": 559,
+    "slow": 499,
+    "bits": 344018
+   },
+   "x1-b270": {
+    "exact": true,
+    "syms": 199450,
+    "lookups": 104691,
+    "batch": 94612,
+    "runs": 2004,
+    "slow": 452,
+    "bits": 863202
+   },
+   "x1-b325": {
+    "exact": true,
+    "syms": 97143,
+    "lookups": 46233,
+    "batch": 43624,
+    "runs": 626,
+    "slow": 718,
+    "bits": 354166
+   },
+   "x1-b379": {
+    "exact": true,
+    "syms": 172529,
+    "lookups": 84161,
+    "batch": 77864,
+    "runs": 1453,
+    "slow": 1457,
+    "bits": 660861
+   }
+  },
+  "pool": {
+   "syms": 1027060,
+   "batch": 468288,
+   "tail3": 24899,
+   "single": 11973,
+   "runs": 8243,
+   "slow": 6072,
+   "groups": 20576,
+   "bits": 3988636,
+   "exact": 8,
+   "n": 8,
+   "lookups": 505160
+  }
+ },
+ "pic-distinct-dev.bz2": {
+  "blocks": 400,
+  "tables": 2109,
+  "rep_any": 54,
+  "rep_prev": 0,
+  "rep_same": 0,
+  "big_blocks": 327,
+  "rep_big": 0,
+  "tables_big": 1962,
+  "captured": {
+   "dev-b25": {
+    "exact": true,
+    "syms": 180031,
+    "lookups": 89866,
+    "batch": 81576,
+    "runs": 1811,
+    "slow": 1072,
+    "bits": 715975
+   },
+   "dev-b75": {
+    "exact": true,
+    "syms": 203244,
+    "lookups": 99452,
+    "batch": 92068,
+    "runs": 1680,
+    "slow": 1138,
+    "bits": 794348
+   },
+   "dev-b175": {
+    "exact": true,
+    "syms": 168946,
+    "lookups": 84803,
+    "batch": 78128,
+    "runs": 1466,
+    "slow": 1100,
+    "bits": 673871
+   },
+   "dev-b225": {
+    "exact": true,
+    "syms": 187267,
+    "lookups": 93918,
+    "batch": 85432,
+    "runs": 1861,
+    "slow": 1261,
+    "bits": 744257
+   },
+   "dev-b275": {
+    "exact": true,
+    "syms": 199589,
+    "lookups": 99134,
+    "batch": 90752,
+    "runs": 1851,
+    "slow": 1274,
+    "bits": 782936
+   },
+   "dev-b325": {
+    "exact": true,
+    "syms": 199613,
+    "lookups": 99678,
+    "batch": 91464,
+    "runs": 1800,
+    "slow": 1226,
+    "bits": 789928
+   },
+   "dev-b375": {
+    "exact": true,
+    "syms": 140514,
+    "lookups": 71303,
+    "batch": 64520,
+    "runs": 1447,
+    "slow": 833,
+    "bits": 563736
+   },
+   "dev-b126": {
+    "exact": true,
+    "syms": 204068,
+    "lookups": 100851,
+    "batch": 92564,
+    "runs": 1831,
+    "slow": 1148,
+    "bits": 799130
+   }
+  },
+  "pool": {
+   "syms": 1483272,
+   "batch": 676504,
+   "tail3": 42905,
+   "single": 19596,
+   "runs": 13747,
+   "slow": 9052,
+   "groups": 29698,
+   "bits": 5864181,
+   "exact": 8,
+   "n": 8,
+   "lookups": 739005
+  }
+ }
+}

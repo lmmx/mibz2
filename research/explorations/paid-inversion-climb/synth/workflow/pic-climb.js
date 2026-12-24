@@ -176,7 +176,7 @@ function merge(t, inv, path, cand, k, ver) {
 async function runTask(t) {
   S.effort.tasks++; S.effort.inventors++
   const dir = (t.kind === 'cell') ? INV + '/synth/INV1/' : INV + '/synth/C/'
-  const path = dir + (t.kind === 'cell' ? t.cell.id : normKey(t.id))
+  const path = dir + (t.kind === 'cell' ? t.cell.id : (TAG ? TAG + '-' : '') + normKey(t.id))
   const inv = await agent(taskPrompt(t, path), { label: 'inv:' + cut(t.id, 48), phase: 'Invent', schema: INVENT })
   if (!inv || !inv.candidates || !inv.candidates.length) { S.pruned.push({ id: 'task:' + t.id, task: t.id, title: t.id, reason: 'inventor returned nothing', file: path + '.md' }); return }
   const cands = inv.candidates.slice(0, 3)
@@ -268,7 +268,7 @@ phase('Invent')
 log('climb starts: ' + S.queue.length + ' queued tasks, ' + LANES + ' lanes, up to ' + MAXT + ' tasks; feed watches the seed files and ' + INV + '/synth/FEED/')
 const thunks = []
 for (let i = 0; i < LANES; i++) thunks.push(() => lane(i))
-thunks.push(() => feeder())
+if (A.no_feed) feedDone = true; else thunks.push(() => feeder())
 thunks.push(() => checkpointer())
 await parallel(thunks)
 const pool = Object.values(S.pool)

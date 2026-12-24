@@ -83,45 +83,93 @@ print(f"  master: Huffman {H['ms']:.2f} + MTF {M['ms']:.2f} + Pass 1 {P['ms']:.2
 print(f"  #3940:  Huffman {H['ms']:.2f} + front-ranks {FR:.2f} = {J_3940:.2f}; bar {BAR}")
 
 # ---- lever 1: one instruction stream (Huffman batches interleaved with front-ranks literals) ----
-print("== lever 1: Huffman and front-ranks in one instruction stream (fusion)")
+print("== lever 1: Huffman and the literal step in one instruction stream, one batch behind (co-issue)")
 lookups = SYMS / 2.08
 batches = 0.932 * lookups / 4
 for ipc_max in (3.3, 3.5, 4.0):
     slack = 29 - 74 / ipc_max                     # cycles a batch the chain leaves to other uops
     print(f"  PRICED batch-chain slack at IPC {ipc_max}: {slack:.1f} cycles x {batches/1e6:.2f}M batches "
-          f"= {ms(slack*batches):.2f} ms")
+          f"= {ms(slack*batches):.2f} ms (the chain's idle issue slots alone)")
 # overhead floor: loop-carried scalars beyond the 15 usable GPRs, one reload + one spill each per
-# fused iteration (one batch + ~5 literals); plus one fixed-rate control uop a literal
+# fused iteration (one batch + ~5 literals); plus one fixed-rate control uop a literal (ring mask,
+# lag test, incremental MAX_LITERALS count)
 carried_h, carried_f = 14, 8
 excess = carried_h + carried_f - 15
 ovh_uops = (2 * excess / 5.08 + 1.0) * LIT
 print(f"  overhead floor: {excess} loop-carried GPRs over 15 -> {2*excess/5.08:.2f} uops/literal + 1 control "
       f"= {ovh_uops/1e6:.1f}M uops")
-miss_all = H["miss"] + fr_miss
-for ipc_max in (3.3, 3.5, 4.0):
-    for fr_ms in (FR_LO, FR, FR_HI):
-        sep = H["cycles"] + fr_ms * GHZ * 1e6
-        fused = (H["insns"] + FR_INSNS + ovh_uops) / ipc_max + miss_all * MISS_CYC
-        print(f"  ceiling (all non-mispredict stalls overlap) IPC {ipc_max} front-ranks {fr_ms:4.1f}: "
-              f"separate {ms(sep):5.1f} fused >= {ms(fused):5.1f} -> {ms(sep - fused):5.1f} ms")
-# realistic: the batch slack at IPC 3.3 plus half the front's own stall, less the overhead at 3.3
-fr_stall = FR * GHZ * 1e6 - FR_INSNS / 3.3 - fr_miss * MISS_CYC
-real = ms((29 - 74 / 3.3) * batches) + 0.5 * ms(max(fr_stall, 0)) * 0.5 - ms(ovh_uops / 3.3)
-print(f"  front-ranks stall outside mispredicts at IPC 3.3: {ms(fr_stall):.1f} ms (UNKNOWN type)")
-print(f"  realistic: batch slack {ms((29-74/3.3)*batches):.2f} + 1/4 of the front stall {0.25*ms(fr_stall):.2f} "
-      f"- overhead {ms(ovh_uops/3.3):.2f} = {real:.2f} ms")
+
+
+SF = 0.25   # Huffman cycles outside the batch (boundaries 14-19%, table builds 8.6%): kept serial
+
+
+def fused(partner_insns, partner_cycles, partner_miss, ipc, extra_miss=0.0, l1_ms=0.0, sf=SF):
+    """separate cycles - fused cycles, in x1 ms. The batch part of Huffman (1 - sf of its cycles,
+    instructions and mispredicts) and the partner issue as one stream at `ipc` outside mispredicts;
+    the boundary, slow and table-build part keeps its measured cycles; every mispredict is charged."""
+    sep = H["cycles"] + partner_cycles
+    miss = ((1 - sf) * H["miss"] + partner_miss) * (1 + extra_miss)
+    fz = sf * H["cycles"] + ((1 - sf) * H["insns"] + partner_insns + ovh_uops) / ipc + miss * MISS_CYC
+    return ms(sep - fz) - l1_ms
+
+
+partners = {
+    "#3940 front-ranks": (FR_INSNS, FR * GHZ * 1e6, fr_miss),
+    "master MTF front (records; Pass 1 unchanged)": (M["insns"], M["cycles"], M["miss"]),
+}
+IPCS = (2.7, 2.9, 3.0, 3.2, 3.4, 3.6, 4.0)
+for nm, (pi, pc, pm) in partners.items():
+    tot = ((1 - SF) * H["insns"] + pi + ovh_uops) / LIT
+    room = (H["cycles"] * (1 - SF) + pc - ((1 - SF) * H["miss"] + pm) * MISS_CYC) / LIT
+    be = tot / room
+    bar = tot / (room - BAR * GHZ * 1e6 / LIT)
+    print(f"  {nm}: {tot:.1f} fused uops/literal into {room:.2f} cycles/literal of fusable time; "
+          f"break-even IPC {be:.2f}, bar-clearing IPC {bar:.2f} (outside mispredicts)")
+    print("    IPC          " + "  ".join(f"{x:5.2f}" for x in IPCS))
+    print("    ms (sf 0.25) " + "  ".join(f"{fused(pi, pc, pm, x):5.1f}" for x in IPCS))
+    print("    ms (sf 0)    " + "  ".join(f"{fused(pi, pc, pm, x, sf=0.0):5.1f}" for x in IPCS))
+# ceiling: the 4-wide issue floor with every other cost at its floor (L1d and predictor charges 0),
+# the literal step also placed in the boundary path (sf 0)
+ceil_lo = fused(FR_INSNS, FR_LO * GHZ * 1e6, fr_miss, 4.0, sf=0.0)
+ceil = fused(FR_INSNS, FR * GHZ * 1e6, fr_miss, 4.0, sf=0.0)
+ceil_hi = fused(FR_INSNS, FR_HI * GHZ * 1e6, fr_miss, 4.0, sf=0.0)
+ceil_b = fused(FR_INSNS, FR * GHZ * 1e6, fr_miss, 4.0)
+print(f"  CEILING (#3940, 4-wide issue floor, sf 0): {ceil:.1f} ms [{ceil_lo:.1f}, {ceil_hi:.1f}] over front-ranks "
+      f"[{FR_LO}, {FR_HI}] ms; batch-only body (sf 0.25): {ceil_b:.1f} ms")
+# realistic: sustained IPC 2.9 [2.7, 3.2]; L1d overrun (24 KiB roots + ~16 KiB front set > 32 KiB)
+# 0.5 [0, 1] ms; predictor sharing +5% [0, 10%] mispredicts; MAX_LITERALS abort waste on
+# blocks above 16% literals (x1-b270 has 20.0%; ~2 of 233 blocks) 0.75 ms
+WASTE = 0.45   # ~1 b270-sized block (Pass 1 residual 0.5 of 70.8 Mcycles) x 80% x 0.47 ms; 0.75 conservative
+for lab, x, xm, l1 in (("low", 2.7, 0.10, 1.0), ("central", 2.9, 0.05, 0.5), ("high", 3.2, 0.0, 0.0)):
+    v = fused(FR_INSNS, FR * GHZ * 1e6, fr_miss, x, xm, l1) - WASTE
+    print(f"  realistic {lab:7s} IPC {x} +{xm:.0%} mispredicts, L1d {l1} ms, gate waste {WASTE} ms: {v:5.1f} ms")
+# held-out regime: the joint front scales with literals and symbols a byte (dev captures)
+print("  held-out (dev captures): literals a byte 0.1347 vs 0.0953 (x1 captures), symbols 0.2060 vs 0.1426:"
+      " the joint front and this saving both scale ~1.41-1.44x a byte; break-even IPC unchanged")
 
 # ---- lever 2: every mispredict in the joint front removed free ----
 print("== lever 2: all mispredicts of the joint front free (PRICED: counts x 3.65 ns)")
 print(f"  master: Huffman {H['miss']*MISS_NS/1e6:.2f} + MTF {M['miss']*MISS_NS/1e6:.2f} + Pass 1 "
       f"{P['miss']*MISS_NS/1e6:.2f} = {(H['miss']+M['miss']+P['miss'])*MISS_NS/1e6:.2f} ms")
-print(f"  #3940: Huffman {H['miss']*MISS_NS/1e6:.2f} + front-ranks ~{fr_miss*MISS_NS/1e6:.2f} = "
-      f"{(H['miss']+fr_miss)*MISS_NS/1e6:.2f} ms (below the bar even free)")
+fr_miss_hi = M["miss"] + 0.75e6     # shipped MTF misses + the thick branch that moved from Pass 1
+print(f"  #3940: Huffman {H['miss']*MISS_NS/1e6:.2f} + front-ranks {fr_miss*MISS_NS/1e6:.2f}..{fr_miss_hi*MISS_NS/1e6:.2f} "
+      f"(0.08 a literal .. MTF's {M['miss']/1e6:.2f}M + 0.75M thick-branch) = "
+      f"{(H['miss']+fr_miss)*MISS_NS/1e6:.2f}..{(H['miss']+fr_miss_hi)*MISS_NS/1e6:.2f} ms; clearing the bar needs "
+      f">= {BAR/((H['miss']+fr_miss_hi)*MISS_NS/1e6):.0%} of them removed at zero cost")
+# the cheapest removal on record: branch-free strip dispatch (both the thin store and the strip
+# append on every literal; flag-advanced cursors): +4 uops a literal at IPC 3.3 against the thick
+# branch's misses
+bf_cost = 4 * LIT / 3.3
+bf_gain = 0.75e6 * MISS_CYC
+print(f"  branch-free strip dispatch: +4 uops x {LIT/1e6:.2f}M literals / IPC 3.3 = {ms(bf_cost):.2f} ms against "
+      f"0.75M misses x {MISS_NS} ns = {ms(bf_gain):.2f} ms -> net {ms(bf_gain-bf_cost):+.2f} ms")
+print(f"  lever 1 sensitivity: front-ranks misses at the high end cost the co-issue body "
+      f"{ms((fr_miss_hi-fr_miss)*MISS_CYC):.1f} ms of every row above")
 
 # ---- lever 3: the recorded free-oracle ceilings, converted to x1 ms ----
 print("== lever 3: recorded free oracles (VM ratios; each a ceiling, they overlap)")
 rows = [
-    ("every MTF list move free (L196, #3704 VM; 0.4% on a two-shuffle-port VM)", 0.318 * M["ms"]),
+    ("every MTF list move free: 32% of the front on a one-shuffle-port core (L196, #3704 VM; 0.4% on Golden Cove)", 0.318 * M["ms"]),
     ("finished (rank, run) pairs or bitmaps handed over free (L252, i9 stage prices)", 2.3),
     ("symbols and bitmaps with no copy (L258 / #3978, on #3940's front)", 0.01 * (H["ms"] + FR) / 0.30),
     ("every selector-run boundary free, 14-19% of Huffman (#3976)", 0.19 * H["ms"]),
