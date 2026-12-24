@@ -1,0 +1,25 @@
+C1 train
+open           median   146.45 ms (freq   69.01 quarter   36.61) 147.85 174.91 146.45 141.79 138.13
+prepare        median   124.34 ms (freq   58.59 quarter   31.09) 120.62 174.6 124.34 118.17 138.62
+geometry       median   621.30 ms (freq  292.77 quarter  155.33) 625.77 621.3 615.31 620.43 622.64
+forest         median   732.41 ms (freq  345.12 quarter  183.10) 732.41 726.54 735.1 817.54 721.5
+C1 test
+open           median   145.91 ms (freq   68.76 quarter   36.48) 143.7 145.91 149.84 150.98 142.99
+prepare        median   124.27 ms (freq   58.56 quarter   31.07) 124.82 123.83 124.27 123.62 132.75
+geometry       median   622.71 ms (freq  293.43 quarter  155.68) 612.84 622.71 628.28 665.06 618.17
+forest         median   740.47 ms (freq  348.92 quarter  185.12) 850.93 735.08 740.47 825.07 737.88
+C1 c00
+open           median   186.53 ms (freq   87.90 quarter   46.63) 193.83 201.27 186.53 175.66 180.84
+prepare        median   201.36 ms (freq   94.88 quarter   50.34) 194.22 241.75 215.14 195.52 201.36
+geometry       median  1183.84 ms (freq  557.84 quarter  295.96) 1243.62 1315.81 1183.84 1165.64 1162.88
+forest         median  1377.00 ms (freq  648.86 quarter  344.25) 1350.23 1434.93 1377.0 1485.73 1347.4
+C1 c07
+open           median   200.08 ms (freq   94.28 quarter   50.02) 195.77 200.08 206.21 207.82 192.59
+prepare        median   227.76 ms (freq  107.32 quarter   56.94) 222.55 257.46 223.47 233.79 227.76
+geometry       median  1290.83 ms (freq  608.26 quarter  322.71) 1238.17 1290.83 1332.21 1267.37 1343.83
+forest         median  1549.92 ms (freq  730.35 quarter  387.48) 1555.88 1487.89 1576.93 1549.92 1481.93
+C1 primary
+open           median   292.77 ms (freq  137.96 quarter   73.19) 291.55 320.83 296.29 292.77 281.11
+prepare        median   248.61 ms (freq  117.15 quarter   62.15) 245.45 298.43 248.61 241.79 271.37
+geometry       median  1243.59 ms (freq  586.00 quarter  310.90) 1238.61 1244.02 1243.59 1285.49 1240.81
+forest         median  1475.57 ms (freq  695.31 quarter  368.89) 1583.34 1461.62 1475.57 1642.61 1459.39
