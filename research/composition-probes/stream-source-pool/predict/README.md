@@ -51,7 +51,7 @@ The last column is composed from arms already timed, not measured. It needs no h
 - One choice a stream. Wikidata followed by text goes to the pool and pays text's loss there; the reverse gives up the gain.
 - A dump cut to begin at one of its densest blocks goes to the old reader (3 of the 948 distinct blocks have `x` of 1/4 or more).
 - It does nothing for the gains under 5% at 4 threads and at 6 pinned.
-- The uncapped pool was timed on the i9 at 10 threads unrestricted only.
+- Of the judged placements, the uncapped pool has not been timed on the i9 at 20 threads. On the guards it was timed at 10 unrestricted and 6 pinned only (`../results/i9-summary.txt`).
 
 ## i9 registration (frozen before any i9 data)
 
