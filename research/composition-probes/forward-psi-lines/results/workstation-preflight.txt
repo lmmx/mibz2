@@ -1,0 +1,87 @@
+Local checks on the Xeon VM only. No submission or physical measurement.
+Isolated Justfile import
+# Activate under the forward-psi-i9-queue run claim.
+bench-forward-psi-i9:
+    bash research/composition-probes/forward-psi-lines/i9/run.sh
+bash research/composition-probes/forward-psi-lines/i9/run.sh
+validate-bench-forward-psi-i9:
+    python3 research/composition-probes/forward-psi-lines/i9/cells.py validate
+python3 research/composition-probes/forward-psi-lines/i9/cells.py validate
+Release builds and validator smoke test
+dbe33f1ca16b4d37a1170ff4b40151f21439f473861e617fedf6c82435dc061d base src/bwt.rs
+5a29ab61bddc41f5e3eac55e11c646c416f456524780c85d2180ac12c19aa53b base src/runs.rs
+e6b31da2bff4944c378ffd9e7a027ce9a1b0edcd87ed375da8e3dff687a5bfa9 base examples/links.rs
+9e42edd7a17ca2c96a71958a7b69b4b882fa73419302b5ca48eb09a0a249df8f base examples/links_errors.rs
+9f91818dec3fb2a9bfe9f229307035db3c267bb76e92eba28bfead23aca0ce43 strip src/bwt.rs
+6cf9e2717fbc868635470d467c6f25d66fc9b9dff8c20e424e0a4c1d8e9a0c13 strip src/runs.rs
+e6b31da2bff4944c378ffd9e7a027ce9a1b0edcd87ed375da8e3dff687a5bfa9 strip examples/links.rs
+9e42edd7a17ca2c96a71958a7b69b4b882fa73419302b5ca48eb09a0a249df8f strip examples/links_errors.rs
+7399263f24b46fa5c3fabf2690d7e558f4019d640c6f892b0b54b3538e53502e strip src/bwt/forward.rs
+d7bf6f377f0cfb57c08e1793fdb0be864a0b54efd43e2f684de2e3b3cb3bfd7e strip-check src/bwt.rs
+6cf9e2717fbc868635470d467c6f25d66fc9b9dff8c20e424e0a4c1d8e9a0c13 strip-check src/runs.rs
+e6b31da2bff4944c378ffd9e7a027ce9a1b0edcd87ed375da8e3dff687a5bfa9 strip-check examples/links.rs
+9e42edd7a17ca2c96a71958a7b69b4b882fa73419302b5ca48eb09a0a249df8f strip-check examples/links_errors.rs
+7399263f24b46fa5c3fabf2690d7e558f4019d640c6f892b0b54b3538e53502e strip-check src/bwt/forward.rs
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+base a1f1bb785877063b161dad367ec32b4135929bdf69ffec2334ae3a0cc4bc1857
+00000000000408b0 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     41618 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000052ed0 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+strip 42af4d66e3493ade31e9201be19f7555bdd309d120abc5e993711b6b519addfb
+0000000000041cc0 <mibz2::bwt::room_segments::<32, 1, true>>: 1362 {'shr': 16, 'prefetcht0': 11, 'cmovb': 1, 'tzcnt': 1}
+   test   %edx,%edx | js     42a28 <mibz2::bwt::room_segments::<32, 1, true>+0xd68> | mov    %dl,-0x300(%rax) | shr    $0x8,%edx | mov    %edx,0x80(%rsp,%rcx,4) | prefetcht0 (%r14,%rdx,4) | mov    0x84(%rsp,%rcx,4),%edx
+0000000000054570 <mibz2::runs::fill_avx2_trusted>: 67 {'vpbroadcastd': 2, 'movzwl': 1, 'movzbl': 1, 'shr': 1, 'vpaddd': 2, 'vmovdqu': 1}
+   vmovd  %ebx,%xmm2 | vpbroadcastd %xmm2,%ymm2 | vpaddd %ymm0,%ymm2,%ymm2 | vmovdqu %ymm2,(%rax,%rsi,4) | add    $0x8,%rsi | vpaddd %ymm1,%ymm2,%ymm2 | cmp    %r9,%rsi
+000000000006f2b0 <<mibz2::bwt::Segmented as mibz2::bwt::InverseBwt>::invert_runs>: 89 {'movzbl': 1}
+000000000008bd60 <<mibz2::bwt::forward::Forward>::build::<false>>: 549 {'shr': 4, 'cmovb': 1, 'movzwl': 1, 'movzbl': 1}
+000000000008c640 <<mibz2::bwt::forward::Forward>::walk>: 1271 {'shr': 19, 'movzwl': 12, 'movzbl': 4, 'imul': 2}
+000000000008df30 <mibz2::bwt::forward::steps>: 55 {'shr': 1, 'movzwl': 1, 'prefetcht0': 1}
+   mov    %r11b,(%rcx,%rax,1) | shr    $0x8,%r11d | movzwl (%rdi,%rbx,2),%ebx | add    %r11d,%ebx | mov    %ebx,(%rsi,%r10,1) | prefetcht0 (%rdi,%rbx,2) | add    $0x4,%r10
+000000000008e100 <<mibz2::bwt::forward::Forward>::plan>: 175 {'movzwl': 1, 'imul': 3, 'shr': 1}
+000000000008e3a0 <<mibz2::bwt::forward::Forward>::scatter>: 173 {'movzwl': 2, 'movzbl': 1, 'shr': 1}
+000000000008e680 <<mibz2::bwt::forward::Forward>::expand>: 173 {'movzbl': 2, 'imul': 1, 'shr': 3}
+000000000008e940 <<mibz2::bwt::forward::Forward>::exits>: 419 {'movzbl': 1, 'imul': 6, 'shr': 11}
+000000000008f040 <<alloc::raw_vec::RawVec<mibz2::bwt::forward::Mark>>::grow_one>: 40 {}
+000000000008f0b0 <<alloc::raw_vec::RawVec<mibz2::bwt::forward::Piece>>::grow_one>: 40 {}
+
+verified phase w10 10 1047438 2
+verified text 10 10 90000 0
+verified text w10 10 90000 0
+verified text w6 6 90000 0
+Separate local input reconstruction
+text 13615744 951ab61762d067e614294d248b269e256afdaf19127cfee8980de206b953833e
+pattern 114043 c0d7a6d4cccdb34571d9bcd4bfd47527708d278aaaa0f2f3ce778a2292e29691
+phase 93079 bd27eba3cf42b0804e262bb114da8df9232e9d885a985231adc8c0a012f80532
+109 blocks, 97200000 bytes, 0 windows failed
+wiki 21806087 a090c844dc6b2f6a011b18b201c5bc6cbf4c964d9c9536fc2a9617090aacb653
+951ab61762d067e614294d248b269e256afdaf19127cfee8980de206b953833e text.bz2 1060139ff66222c8eed256e279a4bdb4c27b243c8e4a9923b1784821a55fe324 text.out
+c0d7a6d4cccdb34571d9bcd4bfd47527708d278aaaa0f2f3ce778a2292e29691 pattern.bz2 5c183959805d0223d2fe74fc0faac18b49e7e0a73045529abdc82395a0aa47b8 pattern.out
+bd27eba3cf42b0804e262bb114da8df9232e9d885a985231adc8c0a012f80532 phase.bz2 76fde58263e97e03fcdcf84a71fcd3cf76675c523b3305848ce07bf8d27d09f3 phase.out
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 wikidata.bz2 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf wikidata.out
+Route and error checks with the original VM binaries
+verified text 10 10 48968936 56
+verified text w10 10 48968936 56
+verified text w6 6 48968936 56
+verified wiki w10 10 97200000 107
+verified wiki w6 6 97200000 107
+verified pattern w10 10 100400000 112
+verified wikidata 10 10 209700196 0
+verified wikidata w10 10 209700196 0
+verified phase w10 10 52360000 88
+base 150 195127494 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+strip 150 195127494 64836b3e1d61f2414d48eb777351f17ad27ebcfbcc8e558bfb719336df21e123
+Scorer checks passed on generated rows
