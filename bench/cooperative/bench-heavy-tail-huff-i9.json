@@ -1,0 +1,67 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--heavy-tail-huff-tables",
+  "investigation_budget_seconds": 1500,
+  "roles": {
+    "candidate": "2c28efeaa368d126c66422f93ccc001d8b0260f0",
+    "baseline": "db20935fbd58a85f7134feb48366f389027abe8d"
+  },
+  "note": "Registered, frozen before data, 24 December 2026: research/composition-probes/heavy-tail-huff-tables/README.md, i9 registration. StreamDecoder (ab's mibz2) with a per-table 11-bit Huffman root for tables holding 4% of their Kraft mass past 10 bits, against the base db20935f built by child.sh. Two executables of the pinned Rust toolchain (made by child.sh from the .tool descriptors), Wikidata and text, 1 and 10 threads, unpinned. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs and the directory's child.sh, score.py and two .tool descriptors holds.",
+  "batches": 1,
+  "rounds_per_batch": 16,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "wide@research/composition-probes/heavy-tail-huff-tables/child.sh",
+      "narrow@research/composition-probes/heavy-tail-huff-tables/child.sh"
+    ],
+    "threads": [
+      1,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/heavy-tail-huff-tables/cargo-x3.tool": "1a8592f4481b640a92414601392d6ba08f5f06396b1e3c1aa15469bb7e6d132d",
+      "research/composition-probes/heavy-tail-huff-tables/clippy-driver-x6.tool": "f7cf8299ee19811cfec15aa2bcd7d1942c9a54127122862b4607e20b429f20d4"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
