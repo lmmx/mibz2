@@ -1,0 +1,14 @@
+id = "decoder-composition--one-sided-promises"
+holder = "codex"
+instance = "9c193c0d297f552c"
+session = "de1aab024baf"
+claimed_at = "2026-12-24T10:54:49+00:00"
+expires = "2026-12-24T18:54:49+00:00"
+owned_paths = ["research/composition-probes/one-sided-promises/", "research/permutation-constructor-probes/one-sided-promises/"]
+mechanisms = ["open-directed-promised-slots"]
+programmes = ["decoder-composition", "permutation-constructor-golf"]
+question = "Can a source-ordered promised-slot induction on unchanged Open strips dispense with all active successor links and one whole terminal order at once? Price acquisition through ordered dictionary handoff, using terminal destination arithmetic, original meetings, joins, retained set, pins, malformed fallback and production comparison. Distinct from changing elimination order, word geometry or selected rows."
+draws_on = ["src/cells.rs@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "research/permutation-product-probes/schur-strip-complement/COORDINATES.md@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "decoder-composition--paired-gap-endpoint@5fc66cab6e9fccaa8c1d83e8ce701d8cf98f420d", "research/cost-map@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504", "src/open/endpoint/out_scratch_flat.rs@3930efbd0a4510b46a3a2f3afe5f8cee68fbe504"]
+checkpoint = "research/one-sided-promises"
+base = "3930efbd0a4510b46a3a2f3afe5f8cee68fbe504"
+released = false
