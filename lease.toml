@@ -1,0 +1,13 @@
+id = "decoder-composition--flush-bitmap-handoff"
+holder = "claude-code"
+instance = "5d0d8bdb3f5e0e15"
+session = "76e0afb2b33d"
+claimed_at = "2026-12-24T07:51:37+00:00"
+expires = "2026-12-24T13:51:37+00:00"
+owned_paths = ["research/composition-probes/flush-bitmap-handoff/"]
+mechanisms = ["symbol-bitmaps-built-at-chunk-flush"]
+programmes = ["decoder-composition"]
+question = "Can Huffman's staged-chunk flush build the front's literal and digit bitmaps, so the front never rereads the symbols, and what is the free-handoff ceiling on the front-ranks route (#3940)?"
+checkpoint = "claude/project-thread-mfej2m"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
