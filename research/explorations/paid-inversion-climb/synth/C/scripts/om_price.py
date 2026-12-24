@@ -171,7 +171,7 @@ def main():
             if arm == "shipped" or arm.startswith("h-"):
                 continue
             ks = sorted(pts)
-            if min(abs(k - k3) for k in ks) > 0.12:
+            if min(abs(k - k3) for k in ks) > 0.06:
                 continue
             a3 = interp([(k, v[0] + v[1]) for k, v in pts.items()], k3)
             f3 = 1 - a3 / s3

@@ -21,7 +21,8 @@ om_pool.footprint (block-costs.tsv counts; code.md section 7). kappa is the one 
 calibrated so that the SHIPPED schedule reproduces the measured in-situ induced read traffic (1,282.2 KB a block,
 witness 1 of synth/C/b-seed-sys-output-l3-evict.md), and every other schedule is read at that kappa.
 
-Usage (repository root; uses out/om_pool-*.npz from om_pool.py):
+Usage (repository root; run om_pool.py first: it writes the job files out/om_pool-*.npz in under a second, and
+they are not kept in the repository):
   python3 -I research/explorations/paid-inversion-climb/synth/C/scripts/om_cache.py \
       [--policies LRU,QLRU,QLRU-A,SRRIP] [--kappas 0.6,0.8,1.0,1.2] [--arms shipped,affine4,...] [--tag NAME]
 Output: out/om_cache[-TAG].json (per cache policy, schedule arm and kappa: induced KB read/written a block, by kind).
