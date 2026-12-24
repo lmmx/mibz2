@@ -1,0 +1,14 @@
+id = "decoder-composition--huff-stride-table"
+holder = "claude"
+instance = "44a6f589295b9b24"
+session = "049bcdebd262"
+claimed_at = "2026-12-24T07:50:26+00:00"
+expires = "2026-12-24T15:50:26+00:00"
+owned_paths = ["research/composition-probes/huff-stride-table/"]
+mechanisms = ["huffman-byte-stride-table-off-chain-spelling"]
+programmes = ["decoder-composition"]
+question = "Can the serial Huffman chain step through a wider window using a separate one-byte-per-entry stride table (total bits and symbol count of up to 4 whole codes in 11 or 12 bits, 2-4 KiB a book), while the symbols are spelled off the chain by two reads of the unchanged 4 KiB 10-bit root, so that fewer 7-cycle chain steps repay the stride table's construction, its cache lines and the second read on Wikidata without a loss on text and breadth inputs?"
+draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b", "research/composition-probes/combined-operand-direct-u8-decode/README.md@1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"]
+checkpoint = "claude/project-thread-j1dqm6"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
