@@ -1,0 +1,23 @@
+id = "settled-front-ranks-i9-queue"
+title = "Run the front that writes Open's first pass on the pooled, streaming and one-thread routes (exploratory)"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 3
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-settled-front-ranks-i9 record for decoder-composition--settled-front-ranks (PR #3994, pin 1e897a96430bda6f4f8515b7da4a8fce010b82ed; cells, rule and predictions frozen in research/composition-probes/settled-front-ranks/i9/README.md at the pin)? It builds #3940's c92ce3b1 plus a research patch in its own worktree and compares one binary with the front on and off: the pooled in-memory reader at 10 threads, the streaming reader at 10 and 4, decode on one thread, and text.
+"""
+why = """
+On a 4-CPU VM the front takes the pooled reader to 0.918 [0.885, 0.952] of its time on held-out Wikidata blocks. #3940's own gain went from about 0.92 on a VM to 0.96 on the i9, so the VM cannot say whether this one is material there. The streaming reader is predicted to gain nothing at 10 threads, where its scanner is the longest station.
+"""
+stop_test = """
+One attempt at the exact pin, lane=exploratory, expect=35m, behind the live release rows and never displacing them. Not before the queue's present holder releases it and open claims are within max_open_claims. Superseded, not run, if #3940's i9 acceptance run returns NO GAIN. The registration is applied without alteration. The result is never acceptance or adoption evidence.
+"""
+done_when = """
+The row is added in a queue-only pull request as `bench-settled-front-ranks-i9 research/settled-front-ranks expect=35m pin=1e897a96430bda6f4f8515b7da4a8fce010b82ed claim=settled-front-ranks-i9-queue lane=exploratory <what it measures>`, exploratory-check.yml passes at the pin, the receipt and bundle are read, the bundle's SHA-256 is checked, i9/score.py is rerun offline, and the result is recorded with its missed predictions.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3994", "https://github.com/lmmx/mibz2/pull/3940"]
