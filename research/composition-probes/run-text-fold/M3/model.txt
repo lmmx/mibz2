@@ -1,0 +1,24 @@
+['train'] {'n': 105298817, 'm': 12769441, 'steps': 2172527, 'batches': 226168, 'seed': 16031, 'over': 16684135, 'positive': 2289983, 'long': 804469, 'deep': 85445287, 'blocks': 117, 'cold': 327948} peak {'bytes': 3164700, 'reader': 707720, 'output': 1800072, 'combined': 5672492}
+command loads, padded fraction 14474752 0.1335 cuts 3744 traffic MB command+text, writing, zero 249.142 121.999 105.317
+machine C / cumulative walk / full; E query+cold+copy / extra sensitivity 140.188 173.039 229.646 38.581 1.193
+paired medians ratio to Open 1.5151
+['test'] {'n': 104398845, 'm': 13173669, 'steps': 2301621, 'batches': 236369, 'seed': 12425, 'over': 18422139, 'positive': 2465071, 'long': 849199, 'deep': 83793363, 'blocks': 116, 'cold': 357315} peak {'bytes': 2820448, 'reader': 979048, 'output': 1800212, 'combined': 5599708}
+command loads, padded fraction 15127616 0.1483 cuts 3712 traffic MB command+text, writing, zero 256.398 122.833 104.413
+machine C / cumulative walk / full; E query+cold+copy / extra sensitivity 157.037 197.829 256.561 40.354 1.221
+paired medians ratio to Open 1.608
+['c00'] {'n': 80096753, 'm': 18724723, 'steps': 1540676, 'batches': 332395, 'seed': 2396, 'over': 42579973, 'positive': 4489580, 'long': 852085, 'deep': 45752083, 'blocks': 89, 'cold': 813582} peak {'bytes': 3305304, 'reader': 732056, 'output': 1800034, 'combined': 5837394}
+command loads, padded fraction 21273280 0.1361 cuts 2848 traffic MB command+text, writing, zero 322.953 122.679 80.101
+machine C / cumulative walk / full; E query+cold+copy / extra sensitivity 155.569 213.654 318.337 54.91 1.498
+paired medians ratio to Open 1.6357
+['c07'] {'n': 89994844, 'm': 20420858, 'steps': 1800785, 'batches': 357611, 'seed': 2774, 'over': 41095037, 'positive': 4543645, 'long': 1048846, 'deep': 54752239, 'blocks': 100, 'cold': 875537} peak {'bytes': 3414980, 'reader': 854152, 'output': 1799950, 'combined': 6069082}
+command loads, padded fraction 22887104 0.1208 cuts 3200 traffic MB command+text, writing, zero 343.398 131.093 89.999
+machine C / cumulative walk / full; E query+cold+copy / extra sensitivity 177.695 237.05 371.939 60.109 1.582
+paired medians ratio to Open 1.8921
+['train', 'test'] {'n': 209697662, 'm': 25943110, 'steps': 4474148, 'batches': 462537, 'seed': 28456, 'over': 35106274, 'positive': 4755054, 'long': 1653668, 'deep': 169238650, 'blocks': 233, 'cold': 685263} peak {'bytes': 3164700, 'reader': 979048, 'output': 1800212, 'combined': 5672492}
+command loads, padded fraction 29602368 0.141 cuts 7456 traffic MB command+text, writing, zero 505.54 244.832 209.73
+machine C / cumulative walk / full; E query+cold+copy / extra sensitivity 289.848 370.868 517.114 78.935 2.415
+paired medians ratio to Open 1.6878
+quarter C + projected E      C=   72.46 E=   81.35 wall=  125.92 save=   20.89 shifted138=  117.11
+all VM quarter               C=   72.46 E=   56.82 wall=  117.38 save=   29.43 shifted138=  108.57
+all VM freq                  C=  136.58 E=  107.09 wall=  159.22 save=  -12.41 shifted138=  150.41
+required transfer, measured reader vs VM Open remaining 3.307 227.267 17.027

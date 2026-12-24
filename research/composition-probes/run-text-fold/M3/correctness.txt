@@ -1,0 +1,38 @@
+
+running 2 tests
+test readers_on_short_reads_and_failing_sources ... ok
+test every_entry_point ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 17.90s
+
+
+running 14 tests
+test bad_header_fields ... ok
+test block_size_levels ... ok
+test block_ranges ... ok
+test corrupted_tables_and_selectors ... ok
+test corrupted_symbols ... ok
+test crc_errors ... ok
+test every_level_and_shape ... ok
+test multi_stream ... ok
+test oversized_runs ... ok
+test parallel_any_chunking ... ok
+test randomised_blocks_refused ... ok
+test reader_stops_early ... ok
+test truncation_and_trailing_bytes ... ok
+test crafted_blocks_match_libbzip2 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.53s
+
+
+running 7 tests
+test a_kernel_that_falls_back_changes_nothing ... ok
+test a_scratch_reused_after_an_error_decodes_exactly ... ok
+test errors_end_as_the_separate_buffer_path_does ... ok
+test a_scratch_reused_across_levels_and_short_blocks ... ok
+test segmented_in_place_equals_segmented_into_its_own_buffer ... ok
+test every_sample_decodes_exactly_in_place ... ok
+test the_parallel_decoder_in_place ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.83s
+

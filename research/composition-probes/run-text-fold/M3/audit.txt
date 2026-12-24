@@ -1,0 +1,3 @@
+breadth and concatenation, cases 22, errors 0, direct accepted 19, cases exercising new path 4, attempts/built/accepted [30, 30, 30]
+crafted columns, cases 66, errors 16, direct accepted 50, cases exercising new path 0, attempts/built/accepted [24, 22, 0]
+corruption and truncation, cases 392, errors 389, direct accepted 3, cases exercising new path 171, attempts/built/accepted [666, 664, 410]
