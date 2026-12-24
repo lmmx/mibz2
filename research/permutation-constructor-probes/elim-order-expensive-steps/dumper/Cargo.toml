@@ -1,0 +1,11 @@
+[package]
+name = "eox-dumper"
+version = "0.0.0"
+edition = "2021"
+publish = false
+[workspace]
+[dependencies]
+# a scratch worktree of the pin with dump.patch applied (never pushed)
+mibz2 = { path = "WORKTREE" }
+[profile.release]
+debug = true

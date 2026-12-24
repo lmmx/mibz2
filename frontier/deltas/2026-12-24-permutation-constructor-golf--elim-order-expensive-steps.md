@@ -1,0 +1,12 @@
+claim: permutation-constructor-golf--elim-order-expensive-steps
+by: claude-code
+outcome: done
+evidence: research/permutation-constructor-probes/elim-order-expensive-steps/README.md (results/frozen-verdict.txt); frontier/dead-ends.tsv row; pin 1ac3b8100e
+
+**What was asked:** find exact equivalent elimination paths that avoid the expensive bot-win/equal steps and intermediate word writes, refreshing the stage's prices against V6b/BM8, with all selection and construction charged and a test on held-out blocks.
+**What I found:** The ~30 vs ~6 ns case prices reproduce on both current kernels across blocks, but they are not causal. Within a block, across exact schedules, the labels price at 12–18 / 4–8 ns plus 8–10 a put, and explain only half the variance. A step is expensive when its kind or the emptiness of a word is mispredicted (53% and 35% of modelled mispredicts), and the kind sequence is the interleaving of the two lists' boundaries. E has about 3,100 interval-compatible blocks between common cuts, so block permutations and reflection with the prefix are exact conjugations (left-end reproduces the census to the step). The best is (1,1) blocks first: 67% of blocks are one piece on each side, one equal step with no fill. It gives steps −3.3%, puts −5.5%, mispredicts −15%, BM8 kernel 0.954–0.960 and held-out 0.955. Finding the cuts costs 0.49× the kernel, so every charged total is 1.13–1.58×. Two confluent fronts are exact but 1.21× (0.977× when run in sequence). (1,1) pre-contraction is exact but 1.58×. Frozen rule (≤ 0.97× charged on both sets): STOP.
+**What changed:** new research/permutation-constructor-probes/elim-order-expensive-steps/ (dump patch, verbatim copied-kernel screen, Python model, raw TSVs); the induction stage page's explanation of the case prices corrected and a Stopped lever added (stage-pages-data.json, re-rendered); dead-ends row.
+**What's next:** the open question is a constructor that emits the (1,1) path contractions while building the lists for under ~6 µs a block. The lever's ceiling is about 0.5% of a decode even then, so it is not worth an i9 slot by itself.
+**Caveats:** VM only (no counters; mispredicts are Callgrind's model). The held-out set is 15 non-spiral blocks from three fresh real corpora; their 42 spiral blocks run the general loop with power and were not priced. `sig` was selected on all 233 Wikidata blocks.
+**Incidents:** none
+**Utility:** 2 | closes the order/confluence family for the Narrow loop with a charged bound and corrects the stage page's causal story for the case prices.
