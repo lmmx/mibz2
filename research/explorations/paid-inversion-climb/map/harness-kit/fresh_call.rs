@@ -1,4 +1,4 @@
-//! `fresh_call FILE WORKERS [CALLS] [--stdout]`: the campaign's whole-call child (map/harness.md).
+//! `fresh_call FILE WORKERS [CALLS] [--stdout]`: an optional v2 whole-call child (map/harness.md 3.4).
 //!
 //! Runs the direct route of `decode_parallel` (the cost map's `10t_direct`) at WORKERS workers,
 //! CALLS times (default 1) in this process, through the crate's public benchmark entry

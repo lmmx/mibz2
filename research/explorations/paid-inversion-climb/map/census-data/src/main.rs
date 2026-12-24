@@ -11,8 +11,9 @@
 //!
 //! Exactness: the text rebuilt by LF is RLE1-decoded and checked against the block's stored CRC; the
 //! tour is checked to be one cycle; the word lengths sum to `n`; every band's exits are asserted
-//! adjacent; on wikidata x1, `m`, strips and bands are asserted equal to the shipped construction's
-//! counts in research/cost-map/results/block-costs.tsv.
+//! adjacent; on wikidata x1, `m`, strips and bands (non-literal bands plus literal pieces: the shipped
+//! seal's pushes) are asserted equal to the shipped construction's counts in
+//! research/cost-map/results/block-costs.tsv.
 //!
 //! Usage (from the repository root):
 //!   census x1 corpora/wikidata.bz2 OUT.tsv
@@ -156,7 +157,7 @@ struct Agg {
     lit_streaks: [u64; PB],
     lit_streak_vis: [u64; PB],
     lit_pairable: u64,
-    lit_byte: [u64; 256],
+    lit_byte: Vec<u64>,
     // words
     distinct_all: u64,
     distinct_nonlit: u64,
@@ -205,6 +206,9 @@ macro_rules! addarr {
 }
 
 impl Agg {
+    fn new() -> Agg {
+        Agg { lit_byte: vec![0; 256], ..Default::default() }
+    }
     fn add(&mut self, o: &Agg) {
         self.blocks += o.blocks;
         self.n += o.n;
@@ -593,7 +597,7 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
         for y in 0..n {
             let j = entry_vis[y];
             if j == u32::MAX {
-                close(&mut cur, a, &mut bands, &mut lpieces);
+                close(&mut cur, &mut *a, &mut bands, &mut lpieces);
                 continue;
             }
             let j = j as usize;
@@ -627,11 +631,11 @@ fn block(l: &[u8], p: u32, stored: u32, k: Kernels, a: &mut Agg, g: &mut Global)
                     c.2 = j;
                 }
             } else {
-                close(&mut cur, a, &mut bands, &mut lpieces);
+                close(&mut cur, &mut *a, &mut bands, &mut lpieces);
                 cur = Some((litj, 1, j));
             }
         }
-        close(&mut cur, a, &mut bands, &mut lpieces);
+        close(&mut cur, &mut *a, &mut bands, &mut lpieces);
     }
     a.bands += bands;
     a.lpieces += lpieces;
@@ -968,7 +972,8 @@ fn report(a: &Agg, g: &Global, label: &str) -> String {
         let mut line = format!("LRU stack distance of link lines ({name}):");
         for b in 0..PB {
             if hh[b] > 0 {
-                write!(line, " {}:{}", if b == 0 { "0".into() } else { p2_label(b) }, pct(hh[b], tot)).unwrap();
+                let lab = if b == 0 { "0".to_string() } else if b == 1 { "1".to_string() } else { format!("{}-{}", 1u64 << (b - 1), (1u64 << b) - 1) };
+                write!(line, " {}:{}", lab, pct(hh[b], tot)).unwrap();
             }
         }
         write!(line, " first-touch:{}", pct(hh[PB], tot)).unwrap();
@@ -1004,7 +1009,7 @@ fn main() {
     let data = std::fs::read(&path).unwrap();
     let mut sc = Scanner::new(SliceSource(&data));
     let (mut syms, mut l, mut counts, mut idx) = (Vec::new(), Vec::new(), [0u32; 256], 0usize);
-    let mut a = Agg::default();
+    let mut a = Agg::new();
     let mut g = Global::default();
     let mut rows = String::from("block\tn\tm\tstrips\tbands\tlit_pieces\tlit_frac\tbytes_per_visit\tdistinct_words\tdistinct_nonlit\tlong_visits\tclasses1_over_m\tclasses4_over_m\trep4_words\trep4_state_end\trep4_state_all\tlane_reuse_32k\tlane_reuse_256k\tlane_first_touch\tback_pieces_over_m\n");
     let (mut skipped, mut checked) = (0u64, 0u64);
@@ -1040,11 +1045,17 @@ fn main() {
                 }
             }
             if ok {
-                let mut one = Agg::default();
+                let mut one = Agg::new();
                 match block(&l, b.orig_ptr, b.crc, k, &mut one, &mut g) {
                     Some(row) => {
                         if let Some(&(em, es, eb)) = expect.get(&idx) {
-                            assert_eq!((one.m, one.strips, one.bands), (em, es, eb), "block {idx}: m, strips, bands against the shipped construction");
+                            if std::env::var("DIAG").is_ok() {
+                                eprintln!("DIAG block {idx} m {} strips {} bands {} lpieces {} sum {} expected m {em} strips {es} bands {eb}", one.m, one.strips, one.bands, one.lpieces, one.bands + one.lpieces);
+                                if idx > 6 { std::process::exit(0); }
+                            } else {
+                                // the shipped seal pushes a band for every piece: non-literal bands and literal pieces
+                                assert_eq!((one.m, one.strips, one.bands + one.lpieces), (em, es, eb), "block {idx}: m, strips, bands against the shipped construction");
+                            }
                             checked += 1;
                         }
                         a.add(&one);

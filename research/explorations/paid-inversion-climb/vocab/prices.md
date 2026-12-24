@@ -63,3 +63,17 @@ about 14.5-14.8 ms x1: an open pricing conflict, UNKNOWN until resolved).
 
 ## Corrections learnt from measurement (append-only)
 
+- 2026-12-24 (principal, derived; UNKNOWN until measured): **byte-proportional spelling time is not removable
+  by visit changes.** spell+check 127.829 - first touch 41.34 - CRC 10.09 - stores 3.56 = 72.84 ms x1. The
+  i9 PMU readback (frontier/deltas/2026-12-22-long-visit-pmu-readback.md; stops-c L257) puts all visit work,
+  control flow and bytes, at 4.1-4.2% of the call, about 14.5-14.8 ms x1. The other ~58 ms x1 (0.277 ns per
+  output byte) is memory-system time of writing 209.7 MB of fresh output (write-back bandwidth, TLB, LONG
+  sources), consistent with `seq_write_dram_byte` (0.62 ns/B at ten threads saturated, 0.06 at one). A body
+  that removes visits or copies phrases still writes every output byte, so its saving is bounded by the
+  chase (42.6), the visit work (~14.8), Program::record and wiring, about 60-70 ms x1, not the 112.8 ms
+  `copies(..., oracle=True)` credits (#4010 C_lz77_oracle `saved`). Charge Output-writing bodies the ~58 ms
+  byte-proportional term unless they change the output's memory behaviour, and say so.
+- 2026-12-24 (principal, callgrind, deterministic counts): shipped direct route instruction and simulated
+  mispredict counts per stage on three capture blocks are in [../captures/callgrind.md](../captures/callgrind.md):
+  Program::record about 11-12 Ir a visit, the 12-lane chase about 8-10, Program::emit 16-20 (CRC 2-5),
+  elimination's FlatSliceElim 5-11 Ir and 0.05-0.11 simulated mispredicts a visit.

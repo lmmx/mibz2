@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """paired_calls.py OUT.jsonl FILE WORKERS ROUNDS REF=EXE ARM=EXE [ARM=EXE ...] [options]
 
-The campaign's whole-call driver (map/harness.md). One fresh process per call (`fresh_call`,
+An optional v2 whole-call driver (map/harness.md 3.4), beside the frozen harness/screen.py. One fresh process per call (`fresh_call`,
 first call of the process unless --calls), every arm once a round, the arms' order rotated a step
 each round and reversed in every other cycle of len(arms) rounds (examples/ab.rs `arm_order`), so
 over 2 x arms rounds each arm runs in each position equally often. The first arm is the reference;
