@@ -49,6 +49,7 @@ import ".just/factorial-v5-i9.just"
 import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
 import ".just/one-construction-i9.just"
+import ".just/settled-front-ranks-i9.just"
 
 default: clippy
 
