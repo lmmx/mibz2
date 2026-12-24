@@ -14,12 +14,15 @@ for arm in paired-clock six-clock cursor-clock staged-clock; do
     "$S/paired-test"
 done
 python3 "$D/corrupt.py" "$S/errors"
-for arm in base guarded paired-clock six-clock cursor-clock staged-clock; do
+for arm in base guarded laps-count paired-clock six-clock cursor-clock staged-clock; do
     if [[ -x $S/$arm-errors ]]; then
         "$S/$arm-errors" "$S"/errors/*.bz2 > "$S/$arm.errors" 2> "$S/$arm-errors.diag"
         cmp "$S/base.errors" "$S/$arm.errors"
         (cd "$S"; sha256sum "$arm.errors")
     fi
 done
+if [[ -f $S/laps-count-errors.diag ]]; then
+    awk '$1=="L" {n[$3]++}END{print "eligible results", n["true"], n["false"]}' "$S/laps-count-errors.diag"
+fi
 (cd "$S"; sha256sum -c "$D/results/errors.sha256")
 (cd "$S/data"; sha256sum -c "$D/results/corpora.sha256")

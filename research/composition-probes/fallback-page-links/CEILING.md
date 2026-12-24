@@ -39,3 +39,9 @@ The remaining sparse controls will also be measured with the existing block-work
 ### Check the direct streaming alternative
 
 The five-pair text C+E interval for the last version is especially wide at [0.936, 2.268]. Preserve its C+E failure. Close PLAN's direct 5% alternative on the unchanged staged design using the same new reader harness on training only, 6 paired fresh calls plus A/A at explicit six and ten workers on text and e. Require 0.95 or lower on both inputs at ten for this route. Do not combine it with a result under the different original stage predicate. No refit.
+
+## Where a different constructor could still matter
+
+The paired family above is closed. The existing 16-bit product in [#3513](../tiled-lf16/README.md) poses a separate constructor problem. Its fixed-address [prepared walk](../tiled-lf16/data/bounded.txt) was 0.919 [0.798, 1.058] of stock thread CPU on text and 0.832 of the distance walker. Its [paid run](../tiled-lf16/data/paid2-packed-train/results.txt) was 1.181 of stock with a 1.912 build ratio. Those were different inputs and a different build. Use the first as a sensitivity, never subtract medians of disjoint samples as a speed claim.
+
+At our 159.18 ms baseline E that point estimate would free 12.97 ms. A 5% serial whole-call target requires 24.95 ms, so the new C would have to cost at most 51.26 ms at that E. A constructor with another pass may still merit investigation for contention if it stays close to current C. For example, at 0.50 ns per record to count, 3 ns per directory entry and 5 ns per boundary-crossing row, extra work would cost 10.08 + 2.41 + 0.95 ms over a fill at parity. That nearly consumes the prepared advantage. A 5% high-pressure CPU gain would then need about 34 of the 360 ms excess to disappear. This is not a time prediction for any actual machine. A 16-bit constructor needs its own scope, pin, charged prior comparison and fresh evidence. No additional paid page-link version follows.
