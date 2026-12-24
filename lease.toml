@@ -1,0 +1,13 @@
+id = "decoder-composition--symbol-counted-jumps"
+holder = "claude-code"
+instance = "a23016730d442e6d"
+session = "843ab17f28e0"
+claimed_at = "2026-12-24T07:50:14+00:00"
+expires = "2026-12-24T13:50:14+00:00"
+owned_paths = ["research/composition-probes/symbol-counted-jumps/"]
+mechanisms = ["huffman-symbol-counted-position-jumps"]
+programmes = ["decoder-composition"]
+question = "Can AVX2-computed jumps of exactly k codewords from every bit position (lengths by threshold compares, composed by shuffles) replace the serial shift-load-shift chain, and what is free-boundary payload decoding through the shipped root table worth as a ceiling?"
+checkpoint = "claude/project-thread-tji003"
+base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
+released = false
