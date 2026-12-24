@@ -1,0 +1,79 @@
+# Operation-level synthesis search (paid-inversion-climb, rounds from R01)
+
+A proof-and-cost-guided search for exact bodies of missing operations, inspired by bias-optimal program
+search: effort is allocated to partial constructions in proportion to an explicit weight, and each
+partial is pruned as soon as a justified bound exceeds its budget. It makes no claim of bias-optimality
+and uses no token probabilities: the weights are reviewers' stated plausibilities, the bounds are counts
+times measured prices, and the semantics are checked by #4010's enumerator, the exhaustive small-block
+suite, the captures and the Lean library.
+
+## Objects
+
+- **Artefact types.** #4010's `RawRuns, Syms, Runs, ThinQ, Strips, Arena, Induced, Bands, Links, Tour,
+  Output`, plus new types registered in [types.md](types.md). A new type is defined as a function of
+  the reference artefacts of a block (so `tools.possible(..., extra={X: fn})` can test signatures through
+  it), with a count unit and its x1 count (captures scaled by block-costs.tsv, or an x1 aggregate).
+- **Missing operation (root).** A signature `reads -> writes` from #4010's 234-row table (`tools.HOLES`),
+  with its paid budget (`budget_direct`, x1 CPU ms on `10t_direct`, already net of the 3% bar) and
+  per-unit allowance. Impossible signatures (36, refuted on the exhaustive suite) are never roots.
+- **Body.** A sequence of typed steps that writes the root's outputs from its inputs. A step is an
+  *existing* stage (priced at its stage cost), a *library* sub-construction (by id), a *new* operation
+  (with its own semantics and cost), or an *open* sub-hole (a signature still to be filled). A body with
+  open steps is a **partial construction**.
+- **Node.** One partial or complete body: `id, parent, root, signature, steps, lb_ms, est_ms,
+  uncertainty, plausibility, status, proved[], priced[], unknown[], counterexamples[], falsifier, files[]`.
+- **Library.** Verified sub-constructions (semantics checked, priced), reusable by id in any body.
+- **Incumbent.** Per root, the cheapest complete body whose semantics are checked and whose cost is priced
+  (or measured). The **ratchet**: the root's effective budget becomes `min(budget, incumbent - 0.5 ms)`.
+
+## Evidence classes, never mixed
+
+- **PROVED**: a Lean theorem cited by `file:line` (research/lean-bwt, zero sorry), or a finite claim
+  checked exhaustively (the small-block suite; `possible` refutations are proofs of impossibility).
+- **PRICED**: a count (captures, block-costs.tsv, x1 aggregates) times a measured price
+  ([../vocab/prices.md](../vocab/prices.md)), with the derivation written down; or a lane measurement.
+  A lower bound is PRICED only if each term is a floor (the work cannot be avoided by the body as stated).
+- **UNKNOWN**: everything else, including cost-map forecasts used as estimates.
+
+## The loop (one wave)
+
+1. **Select.** Score `= plausibility x max(0, budget_eff - lb) / (1 + uncertainty)`. Expansion slots (at
+   most 16 a wave) go to the highest-scoring open nodes, in proportion to score, at most 4 a node, each slot
+   with a mathematical prior not yet applied to that node.
+2. **Expand (build-free).** A worker fills one open step of its node, or proposes an alternative
+   decomposition of the root, under its prior. No decoder compile, no corpus rebuild, no implementation;
+   Python on the captures, `tools`, Lean citations and prices only. It writes its file under `Wnn/` at first
+   meaningful progress and keeps it current.
+3. **Check (cheap, independent).** Checkers reproduce each child's counts and lower bound with their own
+   code on the captures, test new signatures with `tools.possible`, run any Python reference body against
+   the captures' ground truth (text, tour, words, rows), and look the mechanism up in the map's STOPs.
+4. **Prune** a child when a PRICED lower bound exceeds `budget_eff`, when its semantics are refuted
+   (`possible` false, a capture counterexample, a contradicted Lean law), or when it repeats a STOPped
+   mechanism without removing the binding cost. The reason and the minimum evidence are recorded.
+5. **Deduplicate.** Canonical key: sorted signature, canonical intermediate types, mechanism key. Equal keys,
+   or equal outputs on the exhaustive suite and captures for the same signature, merge; the cheaper body is
+   kept, the other is linked to it.
+6. **Review.** Adversarial reviewers attack the top survivors (hidden or free intermediates, mispredicts,
+   per-visit bookkeeping, first touch, RLE1, CRC, fallback) and restate plausibility and estimate.
+7. **Reuse and ratchet.** Checked sub-constructions enter the library; incumbents ratchet budgets.
+8. **Finalists** (complete, semantics checked, `lb + reviewed estimate <= 0.8 x budget_eff`) go to the
+   narrow lane: a minimal standalone constructor/replay harness in `/home/user/scratch/pic/lane/<id>/`,
+   exact on all 16 captures, with callgrind instruction and mispredict counts as noise-free proxies while
+   other agents run, and wall time only serially. Only a lane survivor is staged into the decoder for the
+   whole-call screen ([../harness/README.md](../harness/README.md)).
+9. **Checkpoint.** `state.json`, the round manifest and ledger lines are written, committed locally and
+   pushed to the dev branch `claude/kind-davinci-g6kqat` (no PR; every CI push trigger is master-only),
+   then verified by a fresh fetch.
+
+## Files
+
+- `state.json`: the frontier, library, incumbents and pruned set (resume input).
+- `Wnn/`: each worker's, checker's and reviewer's durable file for wave nn.
+- `types.md`: registered artefact types. `../rounds/R01/MANIFEST.md`: completed, running, rejected and
+  untested mechanisms with source pins and replay commands.
+
+## Resume
+
+Read `state.json` and the latest `../rounds/Rnn/MANIFEST.md` on the dev branch, then relaunch the
+synthesis workflow with `args.state` set to `state.json` and `args.wave_start` to the next wave.
+Pins: decoder origin/master `10ffe9de12b6`; captures per [../captures/MANIFEST.json](../captures/MANIFEST.json).

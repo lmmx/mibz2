@@ -1,0 +1,597 @@
+{
+ "pin": "10ffe9de12b672823eb9a4553def8b89d1656371",
+ "wave": 0,
+ "roots": [
+  {
+   "sig": "RawRuns->Output",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 335.11,
+   "unit": "syms",
+   "ns_per_unit": 10.17
+  },
+  {
+   "sig": "Syms->Output",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 293.53,
+   "unit": "syms",
+   "ns_per_unit": 8.53
+  },
+  {
+   "sig": "Runs->Output",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 260.99,
+   "unit": "runs",
+   "ns_per_unit": 11.08
+  },
+  {
+   "sig": "Strips+ThinQ->Output",
+   "reads": [
+    "Strips",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 226.46,
+   "unit": "m",
+   "ns_per_unit": 5.55
+  },
+  {
+   "sig": "Arena+ThinQ->Output",
+   "reads": [
+    "Arena",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 216.64,
+   "unit": "m",
+   "ns_per_unit": 5.22
+  },
+  {
+   "sig": "RawRuns->Tour",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 207.28,
+   "unit": "syms",
+   "ns_per_unit": 7.75
+  },
+  {
+   "sig": "Induced+ThinQ->Output",
+   "reads": [
+    "Induced",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 183.97,
+   "unit": "m",
+   "ns_per_unit": 4.11
+  },
+  {
+   "sig": "Bands+ThinQ->Output",
+   "reads": [
+    "Bands",
+    "ThinQ"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 173.2,
+   "unit": "m",
+   "ns_per_unit": 3.75
+  },
+  {
+   "sig": "Syms->Tour",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 165.7,
+   "unit": "syms",
+   "ns_per_unit": 6.11
+  },
+  {
+   "sig": "RawRuns->Links",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 164.64,
+   "unit": "syms",
+   "ns_per_unit": 6.22
+  },
+  {
+   "sig": "Links->Output",
+   "reads": [
+    "Links"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 159.89,
+   "unit": "m",
+   "ns_per_unit": 3.41
+  },
+  {
+   "sig": "RawRuns->Bands+ThinQ",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Bands",
+    "ThinQ"
+   ],
+   "budget": 151.33,
+   "unit": "syms",
+   "ns_per_unit": 5.86
+  },
+  {
+   "sig": "Runs->Tour",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 133.16,
+   "unit": "runs",
+   "ns_per_unit": 7.37
+  },
+  {
+   "sig": "Syms->Links",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 123.05,
+   "unit": "syms",
+   "ns_per_unit": 4.58
+  },
+  {
+   "sig": "Tour->Output",
+   "reads": [
+    "Tour"
+   ],
+   "writes": [
+    "Output"
+   ],
+   "budget": 117.25,
+   "unit": "m",
+   "ns_per_unit": 1.98
+  },
+  {
+   "sig": "Syms->Bands+ThinQ",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Bands",
+    "ThinQ"
+   ],
+   "budget": 109.74,
+   "unit": "syms",
+   "ns_per_unit": 4.22
+  },
+  {
+   "sig": "RawRuns->Arena+ThinQ",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Arena",
+    "ThinQ"
+   ],
+   "budget": 107.9,
+   "unit": "syms",
+   "ns_per_unit": 4.3
+  },
+  {
+   "sig": "Strips+ThinQ->Tour",
+   "reads": [
+    "Strips",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 98.63,
+   "unit": "m",
+   "ns_per_unit": 3.27
+  },
+  {
+   "sig": "RawRuns->Strips+ThinQ",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Strips",
+    "ThinQ"
+   ],
+   "budget": 98.08,
+   "unit": "syms",
+   "ns_per_unit": 3.95
+  },
+  {
+   "sig": "Runs->Links",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 90.52,
+   "unit": "runs",
+   "ns_per_unit": 5.04
+  },
+  {
+   "sig": "Arena+ThinQ->Tour",
+   "reads": [
+    "Arena",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 88.81,
+   "unit": "m",
+   "ns_per_unit": 2.94
+  },
+  {
+   "sig": "Runs->Bands+ThinQ",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Bands",
+    "ThinQ"
+   ],
+   "budget": 77.2,
+   "unit": "runs",
+   "ns_per_unit": 4.49
+  },
+  {
+   "sig": "Syms->Arena+ThinQ",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Arena",
+    "ThinQ"
+   ],
+   "budget": 66.31,
+   "unit": "syms",
+   "ns_per_unit": 2.66
+  },
+  {
+   "sig": "RawRuns->Runs",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Runs"
+   ],
+   "budget": 63.54,
+   "unit": "syms",
+   "ns_per_unit": 2.61
+  },
+  {
+   "sig": "Syms->Strips+ThinQ",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Strips",
+    "ThinQ"
+   ],
+   "budget": 56.49,
+   "unit": "syms",
+   "ns_per_unit": 2.31
+  },
+  {
+   "sig": "Induced+ThinQ->Tour",
+   "reads": [
+    "Induced",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 56.14,
+   "unit": "m",
+   "ns_per_unit": 1.83
+  },
+  {
+   "sig": "Strips+ThinQ->Links",
+   "reads": [
+    "Strips",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 55.98,
+   "unit": "m",
+   "ns_per_unit": 1.84
+  },
+  {
+   "sig": "Arena+ThinQ->Links",
+   "reads": [
+    "Arena",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 46.16,
+   "unit": "m",
+   "ns_per_unit": 1.5
+  },
+  {
+   "sig": "Bands+ThinQ->Tour",
+   "reads": [
+    "Bands",
+    "ThinQ"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 45.38,
+   "unit": "m",
+   "ns_per_unit": 1.47
+  },
+  {
+   "sig": "RawRuns->Bands",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59
+  },
+  {
+   "sig": "Syms->Bands",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 42.67,
+   "unit": "syms",
+   "ns_per_unit": 1.59
+  },
+  {
+   "sig": "Runs->Bands",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 42.67,
+   "unit": "runs",
+   "ns_per_unit": 2.44
+  },
+  {
+   "sig": "Strips->Bands",
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 42.67,
+   "unit": "strips",
+   "ns_per_unit": 52.71
+  },
+  {
+   "sig": "Runs->Arena+ThinQ",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Arena",
+    "ThinQ"
+   ],
+   "budget": 33.77,
+   "unit": "runs",
+   "ns_per_unit": 2.09
+  },
+  {
+   "sig": "Arena->Bands",
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 32.85,
+   "unit": "strips",
+   "ns_per_unit": 41.02
+  },
+  {
+   "sig": "Links->Tour",
+   "reads": [
+    "Links"
+   ],
+   "writes": [
+    "Tour"
+   ],
+   "budget": 32.06,
+   "unit": "m",
+   "ns_per_unit": 1.13
+  },
+  {
+   "sig": "RawRuns->Induced",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "budget": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21
+  },
+  {
+   "sig": "Syms->Induced",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "budget": 31.9,
+   "unit": "syms",
+   "ns_per_unit": 1.21
+  },
+  {
+   "sig": "Runs->Induced",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "budget": 31.9,
+   "unit": "runs",
+   "ns_per_unit": 1.85
+  },
+  {
+   "sig": "Strips->Induced",
+   "reads": [
+    "Strips"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "budget": 31.9,
+   "unit": "strips",
+   "ns_per_unit": 39.89
+  },
+  {
+   "sig": "RawRuns->Syms",
+   "reads": [
+    "RawRuns"
+   ],
+   "writes": [
+    "Syms"
+   ],
+   "budget": 31.01,
+   "unit": "syms",
+   "ns_per_unit": 1.31
+  },
+  {
+   "sig": "Runs->Strips+ThinQ",
+   "reads": [
+    "Runs"
+   ],
+   "writes": [
+    "Strips",
+    "ThinQ"
+   ],
+   "budget": 23.95,
+   "unit": "runs",
+   "ns_per_unit": 1.55
+  },
+  {
+   "sig": "Arena->Induced",
+   "reads": [
+    "Arena"
+   ],
+   "writes": [
+    "Induced"
+   ],
+   "budget": 22.09,
+   "unit": "strips",
+   "ns_per_unit": 28.21
+  },
+  {
+   "sig": "Syms->Runs",
+   "reads": [
+    "Syms"
+   ],
+   "writes": [
+    "Runs"
+   ],
+   "budget": 21.96,
+   "unit": "syms",
+   "ns_per_unit": 0.97
+  },
+  {
+   "sig": "Induced+ThinQ->Links",
+   "reads": [
+    "Induced",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 13.5,
+   "unit": "m",
+   "ns_per_unit": 0.4
+  },
+  {
+   "sig": "Bands+ThinQ->Links",
+   "reads": [
+    "Bands",
+    "ThinQ"
+   ],
+   "writes": [
+    "Links"
+   ],
+   "budget": 2.73,
+   "unit": "m",
+   "ns_per_unit": 0.04
+  },
+  {
+   "sig": "Induced->Bands",
+   "reads": [
+    "Induced"
+   ],
+   "writes": [
+    "Bands"
+   ],
+   "budget": 0.19,
+   "unit": "bands",
+   "ns_per_unit": 1.96
+  }
+ ],
+ "nodes": {},
+ "library": {},
+ "incumbents": {},
+ "pruned": [],
+ "seen_keys": [],
+ "priors_used": {}
+}

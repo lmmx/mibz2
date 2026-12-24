@@ -1,0 +1,65 @@
+# Measured primitive prices (i9 atlas, research/cost-map/results/i9-prices.json)
+
+Read with `tools.atlas()`. ns at ten threads (`ns_10t`, the objective's) and one thread. These are measured
+or calibrated primitive prices, not bounds; each row's source and confidence are the atlas's own. A body's
+PRICED cost is counts (captures or x1 aggregates) times these, plus a stated mispredict count times
+`branch_miss`. Corrections learnt from measurement are appended below the table, never edited in.
+
+| primitive | ns 10t | ns 1t | unit | source | confidence |
+|---|---:|---:|---|---|---|
+| `branch_miss` | 3.65 | 3.36 | one mispredicted branch pipeline flush | origin/evidence:bench-branch-misprediction-i9 (P6->PB6: -726.7k misses saved -2.44 ms) | HIGH |
+| `conjugate_row_4b_l3` | 6.1 | 4.2 | row conjugation new_edges[sigma[i]] = code | sigma[next[i]] (456 KiB gather+scatter) | Measured in research/atlas-pricing/search-harness across 233 Open blocks (247-348 ms VM x 0.45 i9/VM) | MEDIUM |
+| `crc_unfused_byte` | 0.0608 | 0.0481 | byte checksummed by separate L3/DRAM CRC-32 pass (1T direct) | stage-counters-i9 1t / 10t_direct crc 21-run median (#3759 Table 1.1) | HIGH |
+| `direct_bigram_contract_row` | 4.46 | 4.01 | post-wiring direct literal-bigram contract+compact pass per retained row (is_elim + new_id + compact) | Measured in rank3_row_search.rs across 233 Open blocks (277.6 ms VM for Max-Cut A->B, scaled via matched 8L-chase VM/i9 ratio 0.384x 1T / 0.427x 10T) | MEDIUM |
+| `elim_construct_strip` | 11.543 | 10.337 | thick strip arena init | stage-counters-i9 induction x 18.44% elim_construct share / strips (#3759 Table 1.1) | HIGH |
+| `elim_seal_band` | 9.3 | 8.6 | surviving band sealed out of elimination arena | cost-map VM elim_seal regression (20.0 ns/band, R2=0.986) x 0.43 i9/VM, cross-checked against #3759 elim_seal | MEDIUM |
+| `elim_seal_long_band` | 18.5 | 17.0 | long band (> 16 B) copy surcharge in elim_seal | cost-map VM elim_seal regression (39.6 ns/long_band, R2=0.986) x 0.43 i9/VM | MEDIUM |
+| `elim_step_l2_prod` | 6.19 | 5.7 | L2 WordIET.step link update + branch (excl. put) | #3733 kernel bench A (9.617 ns/step total) decomposed via cost-map steps/puts split (59.3% step, 40.7% put) | HIGH |
+| `elim_step_l2_v6` | 4.5 | 4.15 | L2 WordIET.step reg-hoist V6 (excl. put) | #3733 kernel bench V6 (7.026 ns/step total; BM11 reaches 6.36 ns/step) | HIGH |
+| `elim_step_l3_v4d` | 18.0 | 9.39 | L3 WordIET.step in 24B/node 1.56 MiB arena (top-3gram v4d) | wavefront-column-runs/run-20261207T015325Z (data/i9/): v4d prop 160.89 ms x 70% / 12.00M steps (1T); 10T scaled by m2 2 MiB L3 contention | HIGH |
+| `fbucket_1hop_wire_row_k10` | 4.05 | 3.49 | extra scalar super-interval F-bucket 1-hop skip wiring surcharge per retained row (K=10 peak -12.5% m) | Measured in fbucket_1hop_kernel.rs across 233 Open blocks (+316.4 ms VM over 35.3 ms AVX2 wire_baseline, scaled via matched wire VM/i9 ratio 0.293x 1T / 0.340x 10T) | MEDIUM |
+| `hash_intern_word` | 75.0 | 65.0 | word DAG materialisation + hash-table interning | wavefront-column-runs/run-20261207T015325Z (data/i9/): v4d mat (~48.3 ms / 741.5k bands) | MEDIUM |
+| `huff_sym` | 1.449 | 1.2702 | Huffman symbol decoded | stage-counters-i9 huffman_scan 21-run median (#3759 Table 1.1) | HIGH |
+| `interval_isect` | 7.4 | 6.4 | L-order thin-run vs dst-band interval intersection + pair count | BandBipartite v2_B2/v2_B4 (7.184M isect, 100-133 ms Haswell VM) x 0.417 i9/Haswell-VM | MEDIUM |
+| `mtf_run` | 1.88 | 1.6833 | MTF+RLE2 run decoded | stage-counters-i9 mtf_rle2 21-run median (#3759 Table 1.1) | HIGH |
+| `pass1_out_zero_byte` | 0.045 | 0.045 | byte actually zeroed in pass1 out.resize(n+16, 0) (count is path-specific; NOT full out_bytes on pooled 10T) | 0.045 ns/B came from a 1T OLS intercept where runt blocks shrink Scratch::ll (decode-1t refills 0.815 B/B = 170.96 MB x1); does NOT apply as a full-buffer fill to 10t_par_fused where pooled buffers keep their length (0.037 B/B cold+warm, 0.0016 B/B steady state; #3840, research/explorations/pass1-out-zero-audit/REPORT.md) | HIGH |
+| `pass1_thick_strip` | 12.1 | 11.2 | thick strip call boundary + recording in pass1 | stage-counters-i9 pass1 minus thin runs & out.resize floor / 755k strips | MEDIUM |
+| `pass1_thin_run` | 0.86 | 0.8 | thin run processed in pass1 (AVX2 Slot8 OutQ push) | hot-loop-chain-pass1 (4.2 cyc/iter = 0.793 ns at 5.294 GHz) + stage-counters-i9 pass1 | HIGH |
+| `put_byte` | 0.095 | 0.085 | byte copied to flat word tape during elimination | cost-map VM elimination regression (0.187 ns/put_byte) x 0.446 i9/VM ratio | MEDIUM |
+| `put_cold_gt16` | 13.8 | 12.5 | cold FlatSlice::put (> 16 B out-of-line tape concat) | #3733 B->V1 cold-outlining delta (-3.27 ms) + cost-map put_bytes slope | MEDIUM |
+| `put_inline_le16` | 5.55 | 5.13 | non-empty FlatSlice::put concat (<= 16 B inline) | #3733 kernel bench A + cost-map VM regression (11.5 ns/put x 0.446 i9/VM) | HIGH |
+| `radix_pass_4b` | 2.9 | 2.1 | one 8-to-11-bit counting/radix scatter pass over 4B records (L2/L3) | sort-gather-vs-chase sort-floor + BandBipartite bsort scaled to i9 | MEDIUM |
+| `radix_pass_8b` | 4.1 | 2.85 | one 8-to-11-bit counting/radix scatter pass over 8B records (L2/L3) | sort-gather-vs-chase sort-floor (12.19 ns/elem at m=116k) scaled to i9 / 2 passes | MEDIUM |
+| `rand_hop_dram_4lane` | 46.55 | 21.55 | 4-lane DRAM line chase (64 B) | origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: chase4 2.97 GB/s 1T, 13.75 GB/s 10T | HIGH |
+| `rand_hop_dram_64m` | 87.83 | 78.71 | 1-lane dependent load (W = 64 MiB DRAM) | origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 64 MiB); i9-bw-budget chase1 81.0 ns | HIGH |
+| `rand_hop_l1_32k` | 1.024 | 0.944 | 1-lane dependent load (W <= 32 KiB L1d) | Skylake 5-cycle L1d load-to-use (bench/moonshot/calibration.json) at 5.294/4.881 GHz | MEDIUM |
+| `rand_hop_l2_128k` | 3.91 | 2.27 | 1-lane dependent load (W = 128 KiB L2) | origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 128 KiB, k=1 and k=10) | HIGH |
+| `rand_hop_l3_1m` | 21.27 | 10.32 | 1-lane dependent load (W = 1 MiB L3) | origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 1 MiB, k=1 and k=10) | HIGH |
+| `rand_hop_l3_2m` | 24.55 | 11.02 | 1-lane dependent load (W = 2 MiB L3) | origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 2 MiB, k=1 and k=10) | HIGH |
+| `rand_hop_l3_4m` | 33.5 | 11.34 | 1-lane dependent load (W = 4 MiB L3) | origin/evidence:distillate-i9/run-20261218T105848Z (i9-l3-curve.tsv m2, 4 MiB, k=1 and k=10) | HIGH |
+| `rand_hop_mlp_open_l1` | 0.67 | 0.6 | Open 8-lane interleaved hop (L1 hit <= 32 KiB) | Decomposed from stage-counters-i9 chase_or_walk 21-run median + footprint-233.tsv L1/L2/L3 split | HIGH |
+| `rand_hop_mlp_open_l2` | 1.33 | 1.15 | Open 8-lane interleaved hop (L2 hit 32..256 KiB) | Decomposed from stage-counters-i9 chase_or_walk + m2 L2 latency / ~3.15 effective MLP lanes | HIGH |
+| `rand_hop_mlp_open_l3` | 4.45 | 4.05 | Open 8-lane interleaved hop (L2 miss -> L3 > 256 KiB) | Decomposed from stage-counters-i9 chase_or_walk + m2 L3 latency / ~3.15 effective MLP lanes | HIGH |
+| `rank_wavefront_op` | 5.2 | 3.7 | BWT wavelet/bitvector rank + F-band shift (native POPCNT; base=5.05 ns 1T) | wavefront-column-runs/run-20261207T015325Z (data/i9/): wf1 166.5 ms nat / 214.2 ms base / 44.6M ops | HIGH |
+| `rle1_unfused_byte` | 0.25 | 0.2274 | byte expanded by separate L3/DRAM RLE1 pass (1T direct) | stage-counters-i9 1t rle1 21-run median (#3759 Table 1.1) | HIGH |
+| `seq_memcpy_dram_byte` | 0.3069 | 0.0282 | byte (DRAM memcpy) | origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T memcpy 35.42 GB/s, 10T 32.58 GB/s | HIGH |
+| `seq_read_dram_byte` | 0.3035 | 0.0475 | byte (DRAM stream) | origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T read 21.07 GB/s, 10T 32.95 GB/s | HIGH |
+| `seq_read_l1l2_byte` | 0.006 | 0.005 | byte (L1/L2 scan) | Skylake 2x32 B/cyc L1/L2 load ports; cross-checked by settle-crc & i9 CRC 0.0481 ns/B | MEDIUM |
+| `seq_write_dram_byte` | 0.6196 | 0.0596 | byte (DRAM store) | origin/evidence:i9-bandwidth-budget/run-20261207T025937Z: 1T write 16.79 GB/s, 10T 16.14 GB/s | HIGH |
+| `settle_l1_byte` | 0.095 | 0.088 | byte settled by L1-tiled fused RLE1+CRC (spell_settle) | stage-counters-i9 10t_stream spell_settle minus spelling / 209.7 MB | HIGH |
+| `wire_band` | 8.65 | 7.5 | band dispatch + branch misprediction in wiring | stage-counters-i9 wiring (42% BadSpec, 12.5% BrMiss) decomposed via cost-map m+bands OLS | HIGH |
+| `wire_row` | 0.214 | 0.185 | retained row wired into links/codes table | stage-counters-i9 wiring decomposed via cost-map m+bands OLS (R2=0.9843) | HIGH |
+| `word_copy_chunk32_byte` | 0.017 | 0.015 | byte (32B AVX2 unaligned chunk copy in hot L1/L2 spelling) | llvm-mca copy_long_avx2 + L2/L3 latency; cross-checked by v4d/top-3gram i9 E (11.14 ms / 104.4 MB) | MEDIUM |
+| `word_copy_le16` | 0.52 | 0.48 | short word emission (<= 16 B inline copy + slot lookup) | Decomposed from stage-counters-i9 spelling & #3733 T0/T5 minus long_spells; llvm-mca 1.85 cyc RThroughput | HIGH |
+| `word_copy_le32_avx2` | 0.72 | 0.66 | 32B inline slot copy (1x AVX2 vmovdqu; SSE2=0.85 ns 1T) | Measured in research/atlas-pricing/search-harness inline_width_kernel (233 blocks, 15 rounds): +0.18 ns/word over le16 in AVX2 (50% 64B store splits + 2.15x dict L1d misses) | MEDIUM |
+| `word_copy_le64_avx2` | 1.02 | 0.9 | 64B inline slot copy (2x AVX2 vmovdqu; SSE2=1.35 ns 1T) | Measured in research/atlas-pricing/search-harness inline_width_kernel (233 blocks, 15 rounds): +0.42 ns/word over le16 in AVX2 (100% 64B store splits + 9.4x dict L1d misses) | MEDIUM |
+| `word_copy_long_exit` | 14.11 | 15.67 | LONG word emission (> 16 B branch/lookup + copy, mean 99.8 B) | distillate-i9 m3 3-term OLS (R2=0.9883 1T, R2=0.9838 10T) in i9-prices.json | HIGH |
+
+Stage prices (direct route, x1 CPU ms, 0.5.35): scan+huffman 41.586, mtf 32.537, pass1 34.534, arena 9.819, eliminate 32.666, seal 10.766, wire 13.312, chase 42.644, spell+check 127.829; total 352.677, bar 10.58.
+Floors every Output writer pays (x1 ms): first touch 41.34, CRC 10.09, stores 3.56 (#4010 `floors`).
+Per-visit context: chase 42.644 ms / m 26,567,581 = 1.605 ns a visit; spell+check minus floors = 72.8 ms = 2.74 ns a visit
+(cost-map weights; the i9 PMU readback long-visit-pmu-readback.md puts all visit work at 4.1-4.2% of the call,
+about 14.5-14.8 ms x1: an open pricing conflict, UNKNOWN until resolved).
+
+## Corrections learnt from measurement (append-only)
+
