@@ -1,0 +1,20 @@
+tag=x1-b1 m=89874 ns=3448 hot_kb=297.2 links_kb=351.1 tail_kb=53.9 syms_kb=87.6 runs_kb=100.0 tail=55144 dead=192098 cov128=18818 cov192=55144 cov256=55144 cov320=31816 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b51 m=186686 ns=2611 hot_kb=258.7 links_kb=729.2 tail_kb=470.6 syms_kb=161.0 runs_kb=220.5 tail=481864 dead=390628 cov128=256820 cov192=322356 cov256=387892 cov320=390628 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b106 m=103485 ns=3644 hot_kb=329.2 links_kb=404.2 tail_kb=75.1 syms_kb=94.2 runs_kb=105.1 tail=76852 dead=204069 cov128=0 cov192=63589 cov256=76852 cov320=76852 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b160 m=145151 ns=1520 hot_kb=147.1 links_kb=567.0 tail_kb=419.9 syms_kb=111.5 runs_kb=139.7 tail=429948 dead=257242 cov128=237658 cov192=257242 cov256=257242 cov320=252924 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b216 m=92290 ns=3155 hot_kb=265.5 links_kb=360.5 tail_kb=95.1 syms_kb=90.6 runs_kb=112.3 tail=97336 dead=207739 cov128=66987 cov192=97336 cov256=97336 cov320=41480 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b270 m=199189 ns=568 hot_kb=53.5 links_kb=778.1 tail_kb=724.6 syms_kb=194.8 runs_kb=351.5 tail=742004 dead=559394 cov128=559394 cov192=559394 cov256=534612 cov320=469076 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b325 m=115129 ns=2819 hot_kb=261.8 links_kb=449.7 tail_kb=188.0 syms_kb=94.9 runs_kb=105.6 tail=192468 dead=205327 cov128=68351 cov192=133887 cov256=192468 cov320=132836 safe128=1 safe192=1 safe256=1 safe320=1
+tag=x1-b379 m=191138 ns=4192 hot_kb=404.9 links_kb=746.6 tail_kb=341.7 syms_kb=168.5 runs_kb=205.2 tail=349896 dead=382641 cov128=99057 cov192=164593 cov256=230129 cov320=295665 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b25 m=204729 ns=2579 hot_kb=256.5 links_kb=799.7 tail_kb=543.3 syms_kb=175.8 runs_kb=233.3 tail=556308 dead=418923 cov128=287387 cov192=352923 cov256=418459 cov320=418923 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b75 m=231807 ns=3485 hot_kb=343.1 links_kb=905.5 tail_kb=562.4 syms_kb=198.5 runs_kb=256.1 tail=575916 dead=465440 cov128=245200 cov192=310736 cov256=376272 cov320=441808 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b175 m=194873 ns=2394 hot_kb=237.8 links_kb=761.2 tail_kb=523.4 syms_kb=165.0 runs_kb=216.8 tail=536004 dead=390990 cov128=278574 cov192=344110 cov256=390990 cov320=390990 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b225 m=209678 ns=3191 hot_kb=319.9 links_kb=819.1 tail_kb=499.1 syms_kb=182.9 runs_kb=241.2 tail=511112 dead=434261 cov128=237733 cov192=303269 cov256=368805 cov320=434261 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b275 m=227945 ns=3079 hot_kb=306.2 links_kb=890.4 tail_kb=584.2 syms_kb=194.9 runs_kb=249.6 tail=598260 dead=455143 cov128=272695 cov192=338231 cov256=403767 cov320=455143 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b325 m=228783 ns=3402 hot_kb=336.6 links_kb=893.7 tail_kb=557.1 syms_kb=194.9 runs_kb=255.4 tail=570460 dead=461181 cov128=247581 cov192=313117 cov256=378653 cov320=444189 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b375 m=148615 ns=2768 hot_kb=274.6 links_kb=580.5 tail_kb=305.9 syms_kb=137.2 runs_kb=182.4 tail=313244 dead=327266 cov128=177122 cov192=242658 cov256=308194 cov320=266780 safe128=1 safe192=1 safe256=1 safe320=1
+tag=dev-b126 m=231906 ns=3571 hot_kb=349.2 links_kb=905.9 tail_kb=556.6 syms_kb=199.3 runs_kb=259.1 tail=570008 dead=469412 cov128=242868 cov192=308404 cov256=373940 cov320=439476 safe128=1 safe192=1 safe256=1 safe320=1
+TOTAL x1 m=1122942 tail=2425512 dead=2399138 cov128=1307085 cov192=1653541 cov256=1831675 cov320=1691277 safe128=8 safe192=8 safe256=8 safe320=8 blocks=8
+RATIO x1 tail_per_links=0.5400 dead_per_tail=0.9891 cov128=0.5389 cov192=0.6817 cov256=0.7552 cov320=0.6973
+TOTAL de m=1678336 tail=4231312 dead=3422616 cov128=1989160 cov192=2513448 cov256=3019080 cov320=3291570 safe128=8 safe192=8 safe256=8 safe320=8 blocks=8
+RATIO de tail_per_links=0.6303 dead_per_tail=0.8089 cov128=0.4701 cov192=0.5940 cov256=0.7135 cov320=0.7779

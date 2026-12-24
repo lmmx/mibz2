@@ -87,7 +87,7 @@ def run(b):
     brk = np.ones(len(jr), bool)
     brk[1:] = (jr[1:] != jr[:-1] + 1) | fstart[jr[1:]] | (dom[jr[1:]] != dom[jr[:-1]])
     st = np.flatnonzero(brk); en = np.concatenate([st[1:], [len(jr)]])
-    bands = []; jumps = 0; locates = 0; splits = 0; entries = 0; segs = 0; wbytes = 0
+    bands = []; jumps = 0; locates = 0; splits = 0; entries = 0; segs = 0; wbytes = 0; wgt16 = 0; wgt32 = 0
     for s0, e0 in zip(st.tolist(), en.tolist()):
         a, z = int(jr[s0]), int(jr[e0 - 1]) + 1
         j = int(dom[a])
@@ -114,7 +114,7 @@ def run(b):
                         if kk[pi] < 0:
                             out.append((pk, pl, px + int(kd[pi]), wd))
                         else:
-                            jumps += 1; wbytes += len(Wst[pi])
+                            jumps += 1; wbytes += len(Wst[pi]); wgt16 += len(Wst[pi]) > 16; wgt32 += len(Wst[pi]) > 32
                             nx = px + int(D[pi]); nw = Wst[pi] + wd
                             if endk[pi] >= 0:
                                 t = int(endk[pi]); out.append((pk, pl, nx + int(kd[t]), nw))
@@ -124,7 +124,7 @@ def run(b):
                     break
                 if kk[i] < 0:
                     out.append((k0, ln, x + int(kd[i]), wd)); break
-                jumps += 1; wbytes += len(Wst[i])
+                jumps += 1; wbytes += len(Wst[i]); wgt16 += len(Wst[i]) > 16; wgt32 += len(Wst[i]) > 32
                 x = x + int(D[i]); wd = Wst[i] + wd
                 if endk[i] >= 0:
                     t = int(endk[i]); out.append((k0, ln, x + int(kd[t]), wd)); break
@@ -157,7 +157,7 @@ def run(b):
                 kid_roots=int((p2 == -1).sum()), kid_to_thin=int(((p2 >= 0) & dk & np.isin(p2, np.flatnonzero(~dk))).sum()),
                 kid_depth_mean=float(depth[dk].mean()), kid_depth_max=int(depth[dk].max()), kid_notdone=notdone,
                 wst_bytes=int(wst_len[dk].sum()), wst_max=int(wst_len.max()), entries=entries, segments=segs,
-                jumps=jumps, locates=locates, splits=splits, jump_word_bytes=wbytes, bands=len(bands), exact=bool(ok))
+                jumps=jumps, locates=locates, splits=splits, jump_word_bytes=wbytes, w_gt16=int(wgt16), w_gt32=int(wgt32), bands=len(bands), exact=bool(ok))
 
 
 def main():
@@ -175,6 +175,7 @@ def main():
         print("  per strip:", {k: round(t[k] / ns, 3) for k in ("kids", "dom_kids", "kid_roots", "entries", "segments",
                                                                  "jumps", "locates", "splits", "jump_word_bytes",
                                                                  "wst_bytes")},
+              "W*>16 share", round(t["w_gt16"] / t["jumps"], 4), "W*>32 share", round(t["w_gt32"] / t["jumps"], 4),
               "kid depth max", max(r["kid_depth_max"] for r in sel), "wst_max", max(r["wst_max"] for r in sel))
 
 

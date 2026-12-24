@@ -17,6 +17,8 @@
   "locates": 6168,
   "splits": 250,
   "jump_word_bytes": 39222,
+  "w_gt16": 492,
+  "w_gt32": 58,
   "bands": 3204,
   "exact": true
  },
@@ -38,6 +40,8 @@
   "locates": 5841,
   "splits": 501,
   "jump_word_bytes": 36655,
+  "w_gt16": 335,
+  "w_gt32": 28,
   "bands": 4345,
   "exact": true
  },
@@ -59,6 +63,8 @@
   "locates": 6432,
   "splits": 350,
   "jump_word_bytes": 41959,
+  "w_gt16": 330,
+  "w_gt32": 53,
   "bands": 3904,
   "exact": true
  },
@@ -80,6 +86,8 @@
   "locates": 3654,
   "splits": 190,
   "jump_word_bytes": 19851,
+  "w_gt16": 167,
+  "w_gt32": 3,
   "bands": 2337,
   "exact": true
  },
@@ -101,6 +109,8 @@
   "locates": 5221,
   "splits": 205,
   "jump_word_bytes": 34046,
+  "w_gt16": 257,
+  "w_gt32": 65,
   "bands": 2733,
   "exact": true
  },
@@ -122,6 +132,8 @@
   "locates": 3898,
   "splits": 147,
   "jump_word_bytes": 22759,
+  "w_gt16": 189,
+  "w_gt32": 0,
   "bands": 1072,
   "exact": true
  },
@@ -143,6 +155,8 @@
   "locates": 6069,
   "splits": 305,
   "jump_word_bytes": 39886,
+  "w_gt16": 329,
+  "w_gt32": 34,
   "bands": 3492,
   "exact": true
  },
@@ -164,6 +178,8 @@
   "locates": 8524,
   "splits": 690,
   "jump_word_bytes": 38175,
+  "w_gt16": 139,
+  "w_gt32": 9,
   "bands": 6148,
   "exact": true
  },
@@ -185,6 +201,8 @@
   "locates": 6794,
   "splits": 509,
   "jump_word_bytes": 34872,
+  "w_gt16": 136,
+  "w_gt32": 16,
   "bands": 4373,
   "exact": true
  },
@@ -206,6 +224,8 @@
   "locates": 6966,
   "splits": 753,
   "jump_word_bytes": 32198,
+  "w_gt16": 204,
+  "w_gt32": 10,
   "bands": 6109,
   "exact": true
  },
@@ -227,6 +247,8 @@
   "locates": 6240,
   "splits": 457,
   "jump_word_bytes": 32257,
+  "w_gt16": 161,
+  "w_gt32": 18,
   "bands": 4001,
   "exact": true
  },
@@ -248,6 +270,8 @@
   "locates": 7743,
   "splits": 704,
   "jump_word_bytes": 37834,
+  "w_gt16": 102,
+  "w_gt32": 14,
   "bands": 5401,
   "exact": true
  },
@@ -269,6 +293,8 @@
   "locates": 6670,
   "splits": 685,
   "jump_word_bytes": 32793,
+  "w_gt16": 154,
+  "w_gt32": 6,
   "bands": 5546,
   "exact": true
  },
@@ -290,6 +316,8 @@
   "locates": 7512,
   "splits": 731,
   "jump_word_bytes": 32568,
+  "w_gt16": 45,
+  "w_gt32": 8,
   "bands": 5929,
   "exact": true
  },
@@ -311,6 +339,8 @@
   "locates": 7471,
   "splits": 427,
   "jump_word_bytes": 44998,
+  "w_gt16": 388,
+  "w_gt32": 40,
   "bands": 4086,
   "exact": true
  },
@@ -332,6 +362,8 @@
   "locates": 6751,
   "splits": 751,
   "jump_word_bytes": 30861,
+  "w_gt16": 42,
+  "w_gt32": 9,
   "bands": 5995,
   "exact": true
  }
