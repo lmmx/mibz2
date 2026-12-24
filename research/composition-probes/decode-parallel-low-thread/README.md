@@ -8,7 +8,7 @@ low-thread improvement separately from the parked output-buffer API (#3899), whi
 ## Question
 
 From 0.5.36's candidate on, `BzReader::parallel_in_memory` decodes on the whole-block pool at pinned 1
-to 4 threads and unpinned 2 and 3 (#3910). `decode_parallel` still runs the stream decoder there. A
+to 5 threads and unpinned 2 and 3 (#3910). `decode_parallel` still runs the stream decoder there. A
 caller who wants the whole output in one `Vec` is therefore better served by the reader and
 `read_to_end`. Does `decode_parallel` gain as much from the same pool, and at which placements?
 
@@ -115,7 +115,7 @@ the reader's.
 | u6, u7 | 0.91 (0.82-1.02) | 0.96 (0.87-1.07) | 0.80 (0.72-0.92) |
 
 - `p1`-`p4`, `u2` and `u3` pass. `p5` probably does. `u4` to `u7` are open, x4 the likeliest to fail.
-- `pool / reader` is 0.96 to 1.04 where the reader has the pool (`p1`-`p4`, `u2`, `u3`).
+- `pool / reader` is 0.96 to 1.04 where the reader has the pool (`p1`-`p5`, `u2`, `u3`).
 - Peak RSS is at or below the shipped route's on Wikidata. CPU on text rises, by up to 1.6 times at
   `u3`; the rule reports it and does not judge it.
 - Late errors take 1.4 to 1.65 times as long at `p1`-`p3`, `u2` and `u3`, and 1.75 to 1.98 above.
