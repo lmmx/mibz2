@@ -100,3 +100,31 @@ one visit and one emission. Inactive commands still use stock wire.
    No VM comparison alone qualifies a decoder for adoption.
    Record a scoped obstruction or a complete proposal. No
    physical run without review and the standard acceptance process.
+
+## Training lock
+
+Input `training.sha256` from the unedited source. 13,042,101
+commands, inserting 96 breaks per block *before* the protected
+addresses. 110 literal types, 5,075 unequal directed pair types,
+43,897 distinct-letter ordered triple types. No held census of
+this operation or constructor timing before this lock.
+
+For fixed layer sizes and numbers of publishable compounds,
+[fit.rs](fit.rs) exchanges letters to improve `8(P₁−P₂)−2Q`,
+where Q is all lookup sources and Pⱼ counts strictly descending
+literal paths with j arrows, no incoming protected arrow and
+every interior letter terminal for compound use. The lower
+bound avoids repeated rescans for longer interactions. Exactly
+24 profiles, four starts each with fixed seed. Rank the four
+best profiles by the exact alternating sum D in `8D−2Q`.
+No global optimality claim.
+
+Lock **17**, first line of [tables.txt](tables.txt), for all
+further tests. Tier sizes (12,8,8,8,10,11), publishable
+compound heads (0,4,2,1,0,0). Total extra slots 11,575.
+D = 3,614,050, Q = 6,212,337, exact score 16,487,726 versus
+lower bound 16,465,734. For comparison the closed-layer table
+C had D = 3,560,059 and Q = 6,956,829. Train only. No new
+table after testing. The reserved slots are above the original
+identity alphabet. Unassigned letters use original codes only
+after all gathers are done.
