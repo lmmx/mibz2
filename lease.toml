@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does bench-stream-pool-predict-i9 at 919fae35 (#3923) earn an i9 run, and is it fit to queue: predictor cost and misses, dispatch exactness, scorer against the frozen rule?"
 checkpoint = "claude/project-thread-ca9zp3"
 base = "949a97918d6c11f68548c8fe8b02be0c0da538fc"
-released = false
+released = true
