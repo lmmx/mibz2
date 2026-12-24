@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-24T09:04:15Z",
+ "commit": "60cb1b75fe68255f605a67f841d1ea45b03bdf99",
+ "components": {
+  "bench": "4a50e0c16f48d4e7770cd482a9f778f1aa251f36cc3e6ab64b65674d24818284",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "705e9e68b2d67a259e2289e29399ae4bdc3d360c",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "7631574f989f1cbbebc91a89c6731e08ad9a3ad8",
+   "tests": "1ea5cf33d7bfe2c45e45ff0e52eea25f7ea88bfe"
+  },
+  "definition": "d44f09bc338f840659ac6dc483043b0aa603889a760643d4d2781ed3d5a269ec",
+  "entry": "fbb679e24a96d6554a21576c35afb9a5573d0bce686d2b0b27c0685236a20312",
+  "paths": {
+   "research/composition-probes/cross-stage-whole-output-survival": "bb591b1cfb350c6c9a4d96197c1959da1bbddace"
+  },
+  "plan": "6a4d4c09f77a28519f0e4c47797771cab6418f43",
+  "preamble": "313796fc2defb26ceaebb268269910f95e2bfc9de5157990f0fdbc595c3f922d",
+  "queue_rows": "94f2ab9c5160f7a9a9efba63b0a471f6fadbeaebbf483a6b4e53b62fd0441c4b",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "e49461680ca9317680f8ba4415e9489978871104f5fcdc0fb18c4155fc1924c9",
+ "recipe": "bench-cross-stage-spell-direct-i9",
+ "run_id": "51539513165",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51539513165"
+}

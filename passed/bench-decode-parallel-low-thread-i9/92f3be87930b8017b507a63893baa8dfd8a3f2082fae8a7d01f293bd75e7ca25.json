@@ -1,0 +1,39 @@
+{
+ "at": "2026-12-24T09:04:15Z",
+ "commit": "60cb1b75fe68255f605a67f841d1ea45b03bdf99",
+ "components": {
+  "bench": "4a50e0c16f48d4e7770cd482a9f778f1aa251f36cc3e6ab64b65674d24818284",
+  "build": {
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "705e9e68b2d67a259e2289e29399ae4bdc3d360c",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "7631574f989f1cbbebc91a89c6731e08ad9a3ad8",
+   "tests": "1ea5cf33d7bfe2c45e45ff0e52eea25f7ea88bfe"
+  },
+  "definition": "752b7989ecc7073456411f07299e45071e96cfa8fe93e59ae618ea865d870984",
+  "entry": "aba6db8bf0491458ba83fefbd4ebe524dcb2eb8c70213f141733348f1ea0fb9c",
+  "paths": {
+   "research/composition-probes/decode-parallel-low-thread": "17a64c9ec3ef6568edd6d22b62052b0120e981d7"
+  },
+  "plan": "absent",
+  "preamble": "313796fc2defb26ceaebb268269910f95e2bfc9de5157990f0fdbc595c3f922d",
+  "queue_rows": "b4fc97c2350b0633dfaa49b978cbb73f3dced826ca7ef951fb8c4f7b9a2bb3fc",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "69939a4d12f828bb4e58f321e4d0ae2a0934189b",
+   "Cargo.toml": "f5297701117754d9798073b9434da3544c1f1c44",
+   "bench/ab_recipe_ci.py": "30ae62990e4933aba510a39167952c4b7d2f34f5",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "92f3be87930b8017b507a63893baa8dfd8a3f2082fae8a7d01f293bd75e7ca25",
+ "recipe": "bench-decode-parallel-low-thread-i9",
+ "run_id": "51539513165",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51539513165"
+}
