@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-decode-parallel-low-thread-i9/20261224T095802Z-60cb1b75fe68",
+ "branch": "claude/decode-parallel-low-thread-pool",
+ "eta": "2026-12-24T11:08:02Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 4200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-decode-parallel-low-thread-i9-20261224T095751Z.log",
+ "overdue_at": "2026-12-24T12:18:02Z",
+ "overrun_factor": 2,
+ "pin": "60cb1b75fe68255f605a67f841d1ea45b03bdf99",
+ "recipe": "bench-decode-parallel-low-thread-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-24T09:58:02Z"
+}
