@@ -71,3 +71,13 @@ how much is the addresses and how much the packet. The rule is unchanged: arm ch
 `c07`, 0.970 in both builds on both. No further repair.
 
 Prediction: `T` 0.97 to 1.00, `CMT` 0.94 to 0.98.
+
+## Addendum 2 (before any whole-call timing)
+
+Round 2 (`results/t2-*`): exact; `CMT`, best on `wikidata` in both builds, passes rule 2 on all four cells:
+0.926 and 0.936 (default), 0.917 and 0.953 (JCC-32B). `T` alone gives 0.950, 0.967, 0.944, 0.981.
+
+`front.patch` is `CMT` written into #3940's `front` as it would ship. Rule 4 is run on it: `pair.py` of
+`program-retained-ranks`, `examples/fresh_call`, four workers, 40 rounds of six calls a process, the mean
+of the calls after the first, one timing at a time. At a 7% shorter front, near 16% of the worker by the
+#3978 figures (41 of 259 ms), I predict a whole call of 0.985 to 0.995, close to what this VM can resolve.

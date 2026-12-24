@@ -1,0 +1,11 @@
+blocks 133 finished 133 taken 127 damaged 0 finished 0: exact
+literals 15659292
+A     45.037 ms 2.876 ns/lit  /A median 1.0000 [1.0000, 1.0000]  minima 1.0000
+C     44.021 ms 2.811 ns/lit  /A median 0.9777 [0.9642, 0.9909]  minima 0.9874
+M     43.801 ms 2.797 ns/lit  /A median 0.9738 [0.9493, 0.9945]  minima 0.9764
+CM    43.497 ms 2.778 ns/lit  /A median 0.9673 [0.9435, 0.9912]  minima 0.9704
+A2    44.901 ms 2.867 ns/lit  /A median 0.9993 [0.9763, 1.0226]  minima 1.0042
+T     44.113 ms 2.817 ns/lit  /A median 0.9814 [0.9549, 0.9926]  minima 0.9822
+CT    43.389 ms 2.771 ns/lit  /A median 0.9638 [0.9386, 0.9774]  minima 0.9654
+MT    43.542 ms 2.781 ns/lit  /A median 0.9688 [0.9502, 0.9821]  minima 0.9502
+CMT   42.819 ms 2.734 ns/lit  /A median 0.9534 [0.9407, 0.9643]  minima 0.9445

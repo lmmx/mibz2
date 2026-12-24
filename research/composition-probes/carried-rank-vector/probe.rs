@@ -5,7 +5,7 @@ use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
 use std::hint::black_box;
 use std::time::Instant;
 
-const ARMS: [&str; 5] = ["A", "C", "M", "CM", "A2"];
+const ARMS: [&str; 9] = ["A", "C", "M", "CM", "A2", "T", "CT", "MT", "CMT"];
 
 fn blocks(data: &[u8]) -> Vec<CompactSymbols> {
     let (mut v, mut sc, mut w) = (Vec::new(), ScanScratch::default(), 0u64);

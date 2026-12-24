@@ -19,12 +19,33 @@ def function(t, head):
 ranks = out / "src/runs/ranks.rs"
 k = ranks.read_text()
 g = function(k, "unsafe fn front(")
-g = sub(g, "unsafe fn front(", "pub(crate) unsafe fn front_x<const C: bool, const M: bool>(")
-g = sub(g, "    let steps = STEPS.as_ptr();\n", "    let steps = STEPS.as_ptr();\n    let steps3 = STEPS3.as_ptr();\n    let inc = INC.as_ptr();\n    let mut packet = iota16;\n")
+g = sub(g, "unsafe fn front(", "pub(crate) unsafe fn front_x<const C: bool, const M: bool, const T: bool>(")
+g = sub(g, "    let steps = STEPS.as_ptr();\n", """    // `T`: the tables in the frame, `black_box`ed so that they stay there
+    let mut own = MaybeUninit::<[Step; 32]>::uninit();
+    let mut own3 = MaybeUninit::<[Step3; 32]>::uninit();
+    let mut own_inc = MaybeUninit::<[u32; 17]>::uninit();
+    if T {
+        if M {
+            own3.as_mut_ptr().copy_from_nonoverlapping(&STEPS3, 1);
+            std::hint::black_box(&mut own3);
+        } else {
+            own.as_mut_ptr().copy_from_nonoverlapping(&STEPS, 1);
+            std::hint::black_box(&mut own);
+        }
+        if C {
+            own_inc.as_mut_ptr().copy_from_nonoverlapping(&INC, 1);
+            std::hint::black_box(&mut own_inc);
+        }
+    }
+    let steps: *const Step = if T { own.as_ptr().cast() } else { STEPS.as_ptr() };
+    let steps3: *const Step3 = if T { own3.as_ptr().cast() } else { STEPS3.as_ptr() };
+    let inc: *const u32 = if T { own_inc.as_ptr().cast() } else { INC.as_ptr() };
+    let mut packet = iota16;
+""")
 # the packet starts as the ranks 0..16, so its constant is made before it
 iota = "    let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);\n"
 g = sub(g, iota, "")
-g = sub(g, "    let steps = STEPS.as_ptr();\n", iota + "    let steps = STEPS.as_ptr();\n")
+g = sub(g, "    // `T`: the tables", iota + "    // `T`: the tables")
 g = sub(g, "let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);",
         "let ranks = if C { packet } else { _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16) };")
 g = sub(g, "            low = l;\n", "            low = l;\n            if C {\n                // SAFETY: a packet has 1 to 16 ranks\n                packet = _mm256_add_epi16(packet, _mm256_set1_epi32(*inc.add(w as usize) as i32));\n            }\n")
@@ -41,7 +62,7 @@ g = g[:a] + """            if s < 33 && M {
                 f1 = _mm_blendv_epi8(f1, _mm_alignr_epi8::<15>(f1, f0), z);
                 f0 = nf0;
 """ + near.replace("            if s < 33 {", "            } else if s < 33 {") + g[b:]
-ranks.write_text(k + """
+ranks.write_text(k.replace("use super::{seq_is_injective, Runs, CAP, STEPS};", "use super::{seq_is_injective, Runs, Step, CAP, STEPS};") + """
 /// `STEPS`' first half, and which bytes of the second half move
 #[repr(C, align(64))]
 struct Step3 {
@@ -100,10 +121,14 @@ pub(crate) fn raw_arm(arm: usize, b: &crate::block::CompactSymbols, r: &mut Runs
     unsafe {
         match arm {
             0 => front(b, s, r, out),
-            1 => front_x::<true, false>(b, s, r, out),
-            2 => front_x::<false, true>(b, s, r, out),
-            3 => front_x::<true, true>(b, s, r, out),
-            _ => front_x::<false, false>(b, s, r, out),
+            1 => front_x::<true, false, false>(b, s, r, out),
+            2 => front_x::<false, true, false>(b, s, r, out),
+            3 => front_x::<true, true, false>(b, s, r, out),
+            4 => front_x::<false, false, false>(b, s, r, out),
+            5 => front_x::<false, false, true>(b, s, r, out),
+            6 => front_x::<true, false, true>(b, s, r, out),
+            7 => front_x::<false, true, true>(b, s, r, out),
+            _ => front_x::<true, true, true>(b, s, r, out),
         }
     }
 }

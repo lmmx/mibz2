@@ -1,9 +1,9 @@
-"""hotpath.py BIN C M: one arm's straight hot path (near list move, next literal in the same word, a
+"""hotpath.py BIN C M T: one arm's straight hot path (near list move, next literal in the same word, a
 packet that fits its chunk) from its disassembly, as llvm-mca input on stdout."""
 import re, subprocess, sys
 
-b, c, m = sys.argv[1:]
-sym = f"mibz2::runs::ranks::front_x::<{c}, {m}>"
+b, c, m, t = sys.argv[1:]
+sym = f"mibz2::runs::ranks::front_x::<{c}, {m}, {t}>"
 d = subprocess.run(["objdump", "-d", "--no-show-raw-insn", "-M", "intel", "-C", b], capture_output=True, text=True).stdout
 body = d[d.index(f"<{sym}>:\n"):].split("\n\n")[0].splitlines()[1:]
 ins = []
