@@ -1,0 +1,139 @@
+"""Build only in an empty directory. The PR is a source dependency, never the base."""
+
+import pathlib, subprocess, sys
+
+here = pathlib.Path(__file__).resolve().parent
+root = here.parents[2]
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+proposal = "c92ce3b1f27f572753a54b6eeae244112be843b9"
+out = pathlib.Path(sys.argv[1]).resolve()
+variant = sys.argv[2] if len(sys.argv) > 2 else "screen"
+assert variant in ("base", "screen", "candidate", "rank")
+out.mkdir(parents=True, exist_ok=False)
+
+
+def git(*args):
+    """Read exact sources from the repository."""
+    return subprocess.check_output(["git", *args], cwd=root)
+
+
+subprocess.run(
+    ["tar", "xf", "-"],
+    input=git(
+        "archive",
+        base,
+        "src",
+        "Cargo.toml",
+        "Cargo.lock",
+        "examples",
+        "tests",
+        "benches",
+        "README.md",
+        "rust-toolchain.toml",
+    ),
+    cwd=out,
+    check=True,
+)
+
+
+def change(path, old, new):
+    """Replace one unique source fragment, rejecting drift."""
+    path = out / path
+    s = path.read_text()
+    assert s.count(old) == 1, (path, old)
+    path.write_text(s.replace(old, new))
+
+
+if variant != "base":
+    diff = git(
+        "diff",
+        base + "..." + proposal,
+        "--",
+        "Cargo.toml",
+        "src/open.rs",
+        "src/open",
+        "src/runs.rs",
+        "src/runs",
+    )
+    subprocess.run(["git", "apply", "-"], input=diff, cwd=out, check=True)
+    change(
+        "src/open.rs",
+        "impl SeqRouted {",
+        """impl SeqRouted {
+    // The caller can replay on untouched symbols on any refusal, including after the walk.
+    pub(crate) fn rank_finish(&mut self, runs: &Runs, n: usize, out: &mut Vec<u8>,
+        edits: &mut Vec<crate::rle::Run>, k: Kernels, settle: bool) -> Option<Option<u32>> {
+        let kernel = &mut self.open.open;
+        let (stats, root, bits) = kernel.construct_ranks(&runs.ranks, out, k.avx2)?;
+        if !settle {
+            kernel.walk(n, stats.retained, root, bits, out);
+            return Some(None);
+        }
+        match kernel.tour.try_walk_settle(
+            &mut kernel.edges[..stats.retained],
+            kernel.predecessor.is_none() && kernel.extra.is_empty(),
+            root, bits, &kernel.inline16, &kernel.lens, &kernel.spelling, n, out, edits, k,
+        ) {
+            out_tail_tour::SettleOutcome::Finished(crc) => Some(Some(crc)),
+            _ => None,
+        }
+    }
+""",
+    )
+    change(
+        "src/lib.rs",
+        "    s.inverse.route_block_compact(b);",
+        """    let mode = seq_mode();
+    if mode >= 2 && runs::takes_runs_compact(b) {
+        if let Some(n) = runs::ranks::try_front(b, &mut s.runs, &mut s.ll, k) {
+            match s.inverse.rank_finish(&s.runs, n, &mut s.ll, &mut s.rle_runs, k, mode == 3) {
+                Some(Some(computed)) => {
+                    if computed != b.crc {
+                        return Err(ErrorKind::BlockCrc { stored: b.crc, computed });
+                    }
+                    if out.is_empty() {
+                        std::mem::swap(out, &mut s.ll);
+                    } else {
+                        out.extend_from_slice(&s.ll);
+                    }
+                    return Ok(computed);
+                }
+                Some(None) => return finish(&s.ll, b.crc, k, out),
+                None => {}
+            }
+        }
+    }
+    s.inverse.route_block_compact(b);""",
+    )
+    change(
+        "src/read.rs",
+        "            self.out.clear();\n            self.at = 0;\n            match self.scanner",
+        """            // Consumed bytes are initialized. Keep their length for the queue and walk.
+            if crate::seq_mode() == 3 && !self.out.is_empty() {
+                std::mem::swap(&mut self.out, &mut self.scratch.ll);
+            }
+            self.out.clear();
+            self.at = 0;
+            match self.scanner""",
+    )
+    if variant == "screen":
+        prior = here.parent.parent / "explorations/single-thread-fused-settle"
+        subprocess.run([sys.executable, prior / "overlay.py", out, prior], check=True)
+        change(
+            "src/lib.rs",
+            "if FUSED_1T.load(std::sync::atomic::Ordering::Relaxed) {",
+            "if seq_mode() == 1 {",
+        )
+        mode = "MODE.load(std::sync::atomic::Ordering::Relaxed)"
+    else:
+        mode = "3" if variant == "candidate" else "2"
+    with (out / "src/lib.rs").open("a") as f:
+        f.write(f"""
+#[doc(hidden)]
+pub static MODE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(3);
+fn seq_mode() -> usize {{ {mode} }}
+""")
+probe = (here / "probe.rs").read_text()
+if variant == "base":
+    probe = probe.replace("mibz2::MODE.store(a, Ordering::Relaxed);", "assert_eq!(a, 0);")
+(out / "examples/seqprobe.rs").write_text(probe)
