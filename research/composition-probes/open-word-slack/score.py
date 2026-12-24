@@ -41,3 +41,41 @@ for i, stage in enumerate(["through seal", "full"]):
         matched = [t[r] / timing[r, 1][i] for r in range(12)]
         print(stage, arm, "ns", median(t), "vs BM8", median(ratios),
               "wins", sum(x < 1 for x in ratios), "vs checked", median(matched))
+
+# The same split in a separate untimed allocation census. Includes the
+# stock inline-short retry (four u32 words per nonempty grammar rule).
+path = Path(sys.argv[1])
+memory = [list(map(int, line.split())) for line in
+          path.with_name(path.stem + "-memory.txt").read_text().splitlines()]
+for arm in (0, 2):
+    m = [row for row in memory if row[0] == arm]
+    assert len(m) == len(counts)
+    assert [r[10:] for r in m] == [r[:2] for r in seal]
+    print("arm", arm, "selected capacities peak bytes", max(sum(r[3:9]) for r in m))
+    print("arm", arm, "sum sealed storage", sum(r[9] for r in m))
+    print("arm", arm, "max capacity vector", [max(c) for c in list(zip(*m))[3:9]])
+    print("arm", arm, "steps", sum(r[1] for r in m))
+rebuilds = [row for row in m if row[2]]
+assert len(rebuilds) == len(failures)
+retry_rules = sum(r[2] for r in rebuilds)
+retry_steps = sum(r[1] for r in rebuilds)
+print("rebuild rule count and bytes", retry_rules, retry_rules*16)
+print("candidate nonempty joins including rebuild", totals["joins"] + retry_rules)
+print("candidate steps including rebuild", totals["steps"] + retry_steps)
+print("descriptor writes including rebuild bytes", 4*(totals["steps"]-totals["closed"] + retry_steps))
+for c in counts:
+    assert c[15] == 256 + c[8] - c[10] - c[11] + 34 * c[7]
+    assert c[4] == c[5] + c[7]
+    assert c[15] <= c[16]
+
+# Complete blocks can be compared byte for byte. For the two refused
+# attempts the denominator is only the work up to the attempted join.
+complete = [r for r in counts if r[14] == r[8] + 256]
+assert len(complete) + len(failures) == len(counts)
+print("complete blocks", len(complete))
+print("complete totals", dict(zip(names, map(sum, zip(*complete)))))
+print("received ordinary fallback", [i+1 for i,r in enumerate(m) if r[2]])
+print("observed paired full ratios", sorted(round(timing[r,2][1]/timing[r,0][1], 3) for r in range(12)))
+for i in range(12):
+    for arm in range(3):
+        assert timing[i,arm][1] > timing[i,arm][0] > 0
