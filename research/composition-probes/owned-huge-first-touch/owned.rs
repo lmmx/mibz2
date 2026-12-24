@@ -12,7 +12,7 @@ fn usage() -> [f64; 4] {
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let data = std::fs::read(&a[1]).unwrap();
-    let arm = ["P", "H", "O", "V", "R"].iter().position(|x| a[2].starts_with(x)).unwrap();
+    let arm = ["P", "H", "O", "V", "R", "G"].iter().position(|x| a[2].starts_with(x)).unwrap();
     extent::ARM.store(arm as u8, Relaxed);
     let workers: usize = a[3].parse().unwrap();
     let u0 = usage();
@@ -31,6 +31,7 @@ fn main() {
     let t = std::time::Instant::now();
     drop(out);
     let free = t.elapsed().as_secs_f64() * 1e3;
-    println!("{{\"arm\":\"{}\",\"workers\":{workers},\"ms\":{ms:.3},\"free\":{free:.3},\"user\":{:.1},\"sys\":{:.1},\"flt\":{},\"rss\":{:.1},\"waits\":{},\"wait_ms\":{:.3},\"out\":\"{ok}\"}}",
-        a[2], u1[0]-u0[0], u1[1]-u0[1], u1[2]-u0[2], u1[3], extent::WAITS.load(Relaxed), extent::WAIT_NS.load(Relaxed) as f64/1e6);
+    println!("{{\"arm\":\"{}\",\"workers\":{workers},\"ms\":{ms:.3},\"free\":{free:.3},\"user\":{:.1},\"sys\":{:.1},\"flt\":{},\"rss\":{:.1},\"waits\":{},\"wait_ms\":{:.3},\"slowest_ms\":{:.3},\"gave_up\":{},\"out\":\"{ok}\"}}",
+        a[2], u1[0]-u0[0], u1[1]-u0[1], u1[2]-u0[2], u1[3], extent::WAITS.load(Relaxed), extent::WAIT_NS.load(Relaxed) as f64/1e6,
+        extent::SLOWEST_NS.load(Relaxed) as f64/1e6, extent::GAVE_UP.load(Relaxed) as i64);
 }

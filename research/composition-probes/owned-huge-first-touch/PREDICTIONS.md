@@ -50,3 +50,15 @@ and the finish stays at the front of the queue for the next worker. It waits onl
 
 Prediction: waits under 40 a call; R/P 0.91 on x4 and 0.93 on distinct. Same rule, applied to R, with
 O kept as a control. No third variant of the ownership mechanism follows if R fails.
+
+## Round 2 read: R ADVANCES. Fragmentation gate, frozen before its first run
+
+R/P, 16 fresh rounds a cell: default x4 0.875 [0.850, 0.900], distinct 0.927 [0.893, 0.963]; aligned
+0.893 [0.874, 0.913] and 0.920 [0.903, 0.937]. Waits fell to 3 a call. Rule met.
+
+Before any i9 registration the recorded hazard has to be bounded. `frag.c` holds memory so that the free
+part has no order-9 block and every 2 MiB page needs compaction. Arm G is R plus a guard: a first touch
+that takes over 1 ms puts every extent not yet handed out back on 4 KiB pages (`MADV_NOHUGEPAGE` on the
+unassigned tail), once. Rule: with memory fragmented, G/P at most 1.05 (point, x4, 8 rounds) and no single
+call above 1.25 x P's median; without fragmentation G/R within 0.98 to 1.02. Fail means no i9 run of G
+or R as a default. Prediction: R/P 1.5 fragmented, G/P 1.03.

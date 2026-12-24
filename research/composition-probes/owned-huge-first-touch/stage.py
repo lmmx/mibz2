@@ -40,6 +40,7 @@ once(src / "placed" / "contiguous.rs", "                    if buf.finish(dst, k
      "                    crate::extent::own(dst);\n                    if buf.finish(dst, k)? != stored {")
 c = src / "placed" / "contiguous.rs"
 once(c, "            if st.pending[i].is_some() {\n", """            let planned = st.next == st.pending.len() || st.next - i >= self.window;
+            crate::extent::guard(st.tail);
             if st.pending[i].is_some() && (planned || crate::extent::ready(st.tail)) {
 """)
 once(c, "                st.tail = tail;\n", "                st.tail = tail;\n                crate::extent::assign(dst);\n")
