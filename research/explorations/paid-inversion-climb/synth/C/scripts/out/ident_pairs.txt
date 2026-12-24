@@ -1,0 +1,17 @@
+fitted split for identifier visits: A = b'\x01!"$,-.1257:?@CDFGHJKLMNPQRSTVWXZbcdfgjlmnpqrstvwxy|'  B = b"\x00 %&')+034689=ABEIOUY\\]_aehikouz"
+x1: m 1122942, identifier visits 532502 (0.4742 m), streaks 13545, perfect pairing 264351 (0.4964 of identifier visits, 0.2354 m)
+  identifier-fitted local rule: hits 277762 (0.2474 m), valid 223038 (0.1986 m; identifier 136049 = 0.2555 of identifier visits), LF-side failures 39050, psi-side failures 15674 (failures / hits 0.1970)
+  global-fitted local rule: hits 288476 (0.2569 m), valid 227234 (0.2024 m; identifier 0.2558 of identifier visits), failures / hits 0.2123
+  chunks K=2 : removed 264351 (0.4964 of identifier visits), words 268151, distinct words 5402 (0.0201 of words; 675 a block)
+  chunks K=4 : removed 395683 (0.7431 of identifier visits), words 136819, distinct words 98684 (0.7213 of words; 12336 a block)
+  chunks K=8 : removed 461071 (0.8659 of identifier visits), words 71431, distinct words 60972 (0.8536 of words; 7622 a block)
+  chunks K=16: removed 491832 (0.9236 of identifier visits), words 40670, distinct words 36229 (0.8908 of words; 4529 a block)
+  chunks K=40: removed 515301 (0.9677 of identifier visits), words 17201, distinct words 12991 (0.7552 of words; 1624 a block)
+dev: m 1678336, identifier visits 615240 (0.3666 m), streaks 15871, perfect pairing 305849 (0.4971 of identifier visits, 0.1822 m)
+  identifier-fitted local rule: hits 403718 (0.2405 m), valid 287275 (0.1712 m; identifier 155702 = 0.2531 of identifier visits), LF-side failures 83650, psi-side failures 32793 (failures / hits 0.2884)
+  global-fitted local rule: hits 437897 (0.2609 m), valid 303365 (0.1808 m; identifier 0.2528 of identifier visits), failures / hits 0.3072
+  chunks K=2 : removed 305849 (0.4971 of identifier visits), words 309391, distinct words 6420 (0.0208 of words; 802 a block)
+  chunks K=4 : removed 455988 (0.7412 of identifier visits), words 159252, distinct words 113371 (0.7119 of words; 14171 a block)
+  chunks K=8 : removed 535113 (0.8698 of identifier visits), words 80127, distinct words 67415 (0.8414 of words; 8427 a block)
+  chunks K=16: removed 567579 (0.9225 of identifier visits), words 47661, distinct words 40317 (0.8459 of words; 5040 a block)
+  chunks K=40: removed 598660 (0.9731 of identifier visits), words 16580, distinct words 13726 (0.8279 of words; 1716 a block)

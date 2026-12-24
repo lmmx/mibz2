@@ -106,8 +106,9 @@ fetches it again. Fixing four workers to finishing does two things:
 - It lets the six planners plan back to back, so a planner's scratch is reused every P = 935 us instead of every
   P + F = 1,485 us.
 
-The live set falls from about 23-25 MB to about 13-15 MB, under the L3. No data path gains an instruction, and every
-core stays busy because the fallbacks keep the pool work-conserving.
+The live set falls from about 24.6 MB (10 x 1.34 MB scratch, 8.95 MB of output in P + F, 2.2 MB of pending tapes) to
+about 17.8 MB (6 x 1.34 MB, 5.64 MB of output in P, 3.85 MB of pending tapes, 0.3 MB of input), under the 21 MB L3.
+No data path gains an instruction, and every core stays busy because the fallbacks keep the pool work-conserving.
 
 LateBuffer gives each chase the Buffer freed most recently before the chase, rather than before the Plan. The page
 tape's dead interval shrinks by 0.8 P.
@@ -168,7 +169,7 @@ rise, but scratch fills fall by more.
 | item | count | price | ms x1 |
 |---|---|---|---|
 | hand-off: extra cross-worker finishes | 642 - 31 = 611 x4 = 152.75 x1 | the planner's L2-resident tail of tape and dictionary, read by snoop instead of an L2 hit: 0.3 / 2 / 6 us per block (argued below) | 0.046 / 0.306 / 0.917 |
-| extra Buffers | 26 vs 25 (late) | one first touch of 285 KB, at 5,308 cycles per 4 KiB page and 4.9 GHz | 0.025 / 0.025 / 0.025 |
+| extra Buffers | 26 vs 25 (late) | one first touch of 285 KB, at 5,308 cycles per 4 KiB page and 4.9 GHz | 0.019 / 0.019 / 0.019 |
 | take() role test | 2 x 932 takes x4 | 0 / 20 / 50 ns: a branch fixed per worker (always predicted), under the lock already held | 0 / 0.009 / 0.023 |
 | LateBuffer pop at chase start | 932 Plans x4 | one more lock round trip, 60 / 150 / 400 ns | 0.014 / 0.035 / 0.093 |
 | **total** | | | **0.08 / 0.37 / 1.05** |
@@ -177,7 +178,7 @@ Hand-off price:
 - On the VM (2 MiB L2) the whole tape stays in the planner's L2, so L263's own-finish effect is the upper end.
 - On the i9 the chase reads links at random over 445 KiB (about 7,100 lines, each touched about 16 times) while it
   writes the tape once (about 3,900 lines). An LRU 256 KiB L2 at the end of the chase holds the last 4,096 distinct
-  lines. In the final 5% of the chase, 63% of the link lines are touched again (3,911 lines), against 195 tape lines.
+  lines. In the final 5% of the chase, 55% of the link lines are touched again (3,910 lines), against 195 tape lines.
 - So an own-worker finish on the i9 gains at most a few hundred L2 hits of tape, plus the L2-resident part of the
   dictionary: 0.3-6 us per block.
 - L189's 15-20 us priced the whole 230-285 KiB transfer. On the i9 an own-worker finish also pays that from L3.
@@ -199,7 +200,7 @@ No subset is identified, and no store, random access or data-dependent branch is
 
 | case | how it is computed | ms x1 |
 |---|---|---:|
-| **ceiling** | footprint-consistent policies (LRU, QLRU, QLRU-A), best removed 0.493, attribution 1, cost floor 0.08 | **12.72** |
+| **ceiling** | footprint-consistent policies (LRU, QLRU, QLRU-A), best removed 0.493, attribution 1, cost floor 0.08 | **12.73** |
 | ceiling, SRRIP calibration (1.62 MB scratch, outside the hot set) | | 14.17 |
 | **realistic** | QLRU-A 0.493 x 17.5 ms (attribution 0.674) - 0.37 | **8.27** |
 | low | LRU 0.486 x 12.98 ms (attribution 0.5) - 1.05 | 5.26 |
@@ -274,7 +275,7 @@ Inputs: block-costs.tsv and stage-times-vm.tsv (cost-map), `l3evict_sim.Cache` (
 induced read of 1,282.2 KB per block. Key outputs are in `out/om_pool.json`, `out/om_pool-h.json`,
 `out/om_cache-*.json` and `out/om_price.json`:
 - removed 0.486 / 0.492 / 0.493 / 0.549;
-- ceiling 12.72, realistic 8.27;
+- ceiling 12.73, realistic 8.27;
 - on #3940, pool 21.3-21.5 and removed 0.485-0.531;
 - held-out removed 0.093-0.144.
 
@@ -312,7 +313,7 @@ traffic in a calibrated shared-L3 model on the target's shape:
 
 | | ms x1 |
 |---|---:|
-| ceiling on master | 12.72 |
+| ceiling on master | 12.73 |
 | ceiling on #3940's head | 10.3-10.5 |
 | realistic, master / #3940 | 8.27 / 6.8 |
 | held-out shape, at most | about 8 at attribution 1 |
