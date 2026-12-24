@@ -174,6 +174,23 @@ def one(i, rng):
                        phrases_meeting_I=int(len(np.unique(ph))),
                        phrases_meeting_I_ge8=int(len(np.unique(ph[plen >= 8]))),
                        I_bytes_not_in_ge8=int((plen < 8).sum()), I_bytes_not_in_ge16=int((plen < 16).sum()))
+    lcp = b.lcp.astype(np.int64)
+    xv = tr[vis]
+    nbl = np.maximum(lcp[xv], lcp[(xv + 1) % n])
+    out["uniq_share"] = {str(k): float((nbl < k).mean()) for k in (4, 8, 16, 32)}
+    # same-unit fractions restricted to steps whose source is unique (no other occurrence of its next 8 bytes)
+    xs = tr[src_v]
+    uq = np.maximum(lcp[xs], lcp[(xs + 1) % n]) < 8
+    su = {}
+    for name, c, d in TABLES:
+        cs2, ct2 = coord(srow[uq], c), coord(trow[uq], c)
+        ok = (cs2 >= 0) & (ct2 >= 0)
+        cs2, ct2 = cs2[ok], ct2[ok]
+        cn2 = ct2[rng.permutation(len(ct2))]
+        su[name] = {un: dict(obs=float((np.floor(cs2 * d / U) == np.floor(ct2 * d / U)).mean()),
+                             null=float((np.floor(cs2 * d / U) == np.floor(cn2 * d / U)).mean()))
+                    for un, U in UNITS.items()}
+    out["same_unit_uniq8"] = su
     out["secs"] = round(time.time() - t0, 1)
     return out
 

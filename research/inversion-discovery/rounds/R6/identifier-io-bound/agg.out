@@ -1,0 +1,180 @@
+# R6 identifier-io-bound: aggregate
+
+blocks: [26, 85, 145, 56, 237, 291, 342, 270, 162, 53, 268, 388]  fit: 26 85 145 56 162 53; held-out: 237 291 342 270 268 388
+NI per block: [43823, 40747, 39259, 109731, 35129, 47892, 37900, 161015, 69573, 84618, 72184, 86878]  sum 828749  = 7.23% of x1 I
+W (#streaks >= 32) per block: [1137, 1060, 1027, 2704, 924, 1221, 980, 4233, 1735, 2061, 1773, 2106]
+
+corpus (233): NI sum 11,467,407; strata shares of I [np.float64(0.717), np.float64(0.224), np.float64(0.059)]
+sample strata: [[26, 85, 145, 237, 291, 342], [162, 53, 268, 388], [56, 270]]
+
+## M1. Same-unit fractions of identifier steps x_t -> x_{t+1} (NI-weighted over the 12 blocks), obs / null
+
+all steps:
+| table | line64 | page4k | l1_32k | l2_256k |
+|---|---:|---:|---:|---:|
+| row@1B | 0.0006 / 0.0007 | 0.0288 / 0.0244 | 0.1318 / 0.1068 | 0.5005 / 0.4965 |
+| R@4B | 0.0001 / 0.0002 | 0.0118 / 0.0099 | 0.0904 / 0.0711 | 0.4610 / 0.4337 |
+| K@3B | 0.0002 / 0.0003 | 0.0154 / 0.0141 | 0.1205 / 0.1028 | 0.7090 / 0.6902 |
+| I@2B | 0.0006 / 0.0005 | 0.0419 / 0.0296 | 0.2540 / 0.2247 | 0.9550 / 0.9409 |
+| I@0.5B | 0.0030 / 0.0018 | 0.1445 / 0.1155 | 0.7474 / 0.7141 | 1.0000 / 1.0000 |
+
+unique-source steps:
+| table | line64 | page4k | l1_32k | l2_256k |
+|---|---:|---:|---:|---:|
+| row@1B | 0.0006 / 0.0009 | 0.0310 / 0.0302 | 0.1325 / 0.1174 | 0.5036 / 0.5119 |
+| R@4B | 0.0001 / 0.0003 | 0.0117 / 0.0119 | 0.0880 / 0.0809 | 0.4615 / 0.4472 |
+| K@3B | 0.0002 / 0.0003 | 0.0156 / 0.0164 | 0.1202 / 0.1124 | 0.7231 / 0.7107 |
+| I@2B | 0.0005 / 0.0006 | 0.0351 / 0.0318 | 0.2519 / 0.2371 | 0.9549 / 0.9411 |
+| I@0.5B | 0.0023 / 0.0020 | 0.1339 / 0.1231 | 0.7586 / 0.7355 | 1.0000 / 1.0000 |
+
+footprint of the identifier probes (lines touched x 64 B), per block KiB:
+  row@1B   117.9  110.2  115.8  217.9  104.2  118.1  119.6  171.8  131.0  170.5  195.5  192.1   (>32K: 12/12, >256K: 0/12)
+  R@4B     262.7  230.2  255.9  660.0  227.9  285.2  254.4  658.8  393.4  457.4  472.3  509.2   (>32K: 12/12, >256K: 8/12)
+  K@4B     248.4  227.6  240.7  579.0  215.1  267.4  235.8  656.8  382.6  425.9  407.7  438.8   (>32K: 12/12, >256K: 7/12)
+  K@3B     190.9  176.8  188.0  443.2  168.1  206.1  184.2  494.7  294.1  325.1  315.2  336.4   (>32K: 12/12, >256K: 6/12)
+  I@4B     171.2  159.2  153.4  428.7  137.2  187.1  148.1  629.0  271.8  330.6  282.0  339.4   (>32K: 12/12, >256K: 6/12)
+  I@2B      85.6   79.6   76.7  214.4   68.6   93.6   74.1  314.5  135.9  165.3  141.0  169.7   (>32K: 12/12, >256K: 1/12)
+  I@0.5B    21.4   19.9   19.2   53.6   17.2   23.4   18.6   78.6   34.0   41.4   35.2   42.4   (>32K: 6/12, >256K: 0/12)
+
+step structure (I coordinates):
+   26: log2|d| obs 13.09 null 13.26 (log2 NI 15.42); MI bits 16/64/1024 bins: 0.22/1.81/1.93 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/7
+   85: log2|d| obs 13.14 null 13.15 (log2 NI 15.31); MI bits 16/64/1024 bins: 0.17/1.91/1.63 (excess over null) of H 4.00/6.00/9.98; monotone 1.000; bucket gap src/tgt med 1/10
+  145: log2|d| obs 12.93 null 13.10 (log2 NI 15.26); MI bits 16/64/1024 bins: 0.24/1.88/1.71 (excess over null) of H 4.00/6.00/9.98; monotone 1.000; bucket gap src/tgt med 1/9
+   56: log2|d| obs 14.30 null 14.58 (log2 NI 16.74); MI bits 16/64/1024 bins: 0.18/1.71/2.67 (excess over null) of H 4.00/6.00/10.00; monotone 1.000; bucket gap src/tgt med 1/9
+  237: log2|d| obs 12.80 null 12.94 (log2 NI 15.10); MI bits 16/64/1024 bins: 0.25/1.93/1.57 (excess over null) of H 4.00/6.00/9.98; monotone 1.000; bucket gap src/tgt med 1/10
+  291: log2|d| obs 13.16 null 13.40 (log2 NI 15.55); MI bits 16/64/1024 bins: 0.22/1.77/2.01 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/6
+  342: log2|d| obs 12.86 null 13.05 (log2 NI 15.21); MI bits 16/64/1024 bins: 0.26/1.83/1.67 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/9
+  270: log2|d| obs 15.00 null 15.13 (log2 NI 17.30); MI bits 16/64/1024 bins: 0.17/1.74/3.03 (excess over null) of H 4.00/6.00/10.00; monotone 1.000; bucket gap src/tgt med 1/12
+  162: log2|d| obs 13.75 null 13.93 (log2 NI 16.09); MI bits 16/64/1024 bins: 0.21/1.76/2.38 (excess over null) of H 4.00/6.00/10.00; monotone 1.000; bucket gap src/tgt med 1/5
+   53: log2|d| obs 14.05 null 14.21 (log2 NI 16.37); MI bits 16/64/1024 bins: 0.20/1.81/2.35 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/11
+  268: log2|d| obs 13.74 null 13.97 (log2 NI 16.14); MI bits 16/64/1024 bins: 0.19/1.74/2.21 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/10
+  388: log2|d| obs 13.98 null 14.25 (log2 NI 16.41); MI bits 16/64/1024 bins: 0.23/1.73/2.38 (excess over null) of H 4.00/6.00/9.99; monotone 1.000; bucket gap src/tgt med 1/10
+
+repeats and copies (share of identifier bytes):
+   26: unique8 0.644 (unique4 0.403, unique32 0.651); in LZ77 phrase >=8 0.308, >=4 0.493; hex share 0.982; I rows in K 0.982
+   85: unique8 0.882 (unique4 0.486, unique32 0.888); in LZ77 phrase >=8 0.100, >=4 0.418; hex share 0.999; I rows in K 0.999
+  145: unique8 0.776 (unique4 0.462, unique32 0.783); in LZ77 phrase >=8 0.205, >=4 0.442; hex share 0.978; I rows in K 0.978
+   56: unique8 0.721 (unique4 0.362, unique32 0.753); in LZ77 phrase >=8 0.243, >=4 0.520; hex share 0.955; I rows in K 0.955
+  237: unique8 0.815 (unique4 0.491, unique32 0.827); in LZ77 phrase >=8 0.181, >=4 0.424; hex share 0.978; I rows in K 0.978
+  291: unique8 0.613 (unique4 0.380, unique32 0.632); in LZ77 phrase >=8 0.317, >=4 0.499; hex share 0.971; I rows in K 0.971
+  342: unique8 0.748 (unique4 0.465, unique32 0.765); in LZ77 phrase >=8 0.220, >=4 0.430; hex share 0.974; I rows in K 0.974
+  270: unique8 0.935 (unique4 0.289, unique32 0.967); in LZ77 phrase >=8 0.052, >=4 0.522; hex share 0.999; I rows in K 0.999
+  162: unique8 0.591 (unique4 0.302, unique32 0.598); in LZ77 phrase >=8 0.355, >=4 0.567; hex share 0.993; I rows in K 0.993
+   53: unique8 0.901 (unique4 0.407, unique32 0.926); in LZ77 phrase >=8 0.107, >=4 0.476; hex share 0.983; I rows in K 0.983
+  268: unique8 0.768 (unique4 0.431, unique32 0.803); in LZ77 phrase >=8 0.212, >=4 0.465; hex share 0.961; I rows in K 0.961
+  388: unique8 0.809 (unique4 0.411, unique32 0.844); in LZ77 phrase >=8 0.170, >=4 0.469; hex share 0.962; I rows in K 0.962
+x1 estimate: unique8 share 0.754 -> 8,646,180 bytes; LZ77 >= 8 coverage 0.216
+
+## M2. L1 (512 lines) / L2 (4096 lines) miss fraction per probe, dedicated cache (x1-stratified)
+
+R@4B: F lines per block [4203, 3683, 4095, 10560, 3647, 4564, 4071, 10540, 6294, 7319, 7557, 8148]
+| order | LRU L1 | OPT L1 | LRU L1 unique | OPT L1 unique | LRU L2 | OPT L2 | LRU L1 / L2 typical stratum | heavier strata |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| tour | 0.723 | 0.460 | 0.812 | 0.503 | 0.161 | 0.116 | 0.700 / 0.101 | 0.779 / 0.312 |
+| lanes12 | 0.722 | 0.458 | 0.811 | 0.500 | 0.161 | 0.115 | 0.700 / 0.101 | 0.779 / 0.312 |
+| lockstep | 0.546 | 0.323 | 0.639 | 0.358 | 0.136 | 0.108 | 0.528 / 0.100 | 0.591 / 0.227 |
+| lockstep_unsorted | 0.535 | 0.329 | 0.621 | 0.365 | 0.136 | 0.108 | 0.494 / 0.100 | 0.638 / 0.229 |
+| sorted | 0.097 | 0.097 | 0.094 | 0.094 | 0.097 | 0.097 | 0.099 / 0.099 | 0.090 / 0.090 |
+| random | 0.872 | 0.562 | 0.865 | 0.543 | 0.198 | 0.127 | 0.851 / 0.105 | 0.925 / 0.433 |
+
+K@3B: F lines per block [3279, 2854, 3224, 8146, 2863, 3535, 3221, 7958, 4864, 5659, 5940, 6338]
+| order | LRU L1 | OPT L1 | LRU L1 unique | OPT L1 unique | LRU L2 | OPT L2 | LRU L1 / L2 typical stratum | heavier strata |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| tour | 0.677 | 0.405 | 0.759 | 0.439 | 0.111 | 0.085 | 0.649 / 0.078 | 0.747 / 0.195 |
+| lanes12 | 0.676 | 0.402 | 0.758 | 0.435 | 0.111 | 0.085 | 0.649 / 0.078 | 0.747 / 0.195 |
+| lockstep | 0.502 | 0.276 | 0.588 | 0.303 | 0.097 | 0.081 | 0.484 / 0.078 | 0.549 / 0.145 |
+| lockstep_unsorted | 0.485 | 0.282 | 0.562 | 0.310 | 0.096 | 0.081 | 0.441 / 0.078 | 0.597 / 0.143 |
+| sorted | 0.075 | 0.075 | 0.073 | 0.073 | 0.075 | 0.075 | 0.078 / 0.078 | 0.070 / 0.070 |
+| random | 0.831 | 0.503 | 0.821 | 0.480 | 0.131 | 0.090 | 0.804 / 0.078 | 0.901 / 0.266 |
+
+I@2B: F lines per block [1370, 1274, 1227, 3430, 1098, 1497, 1185, 5032, 2175, 2645, 2256, 2715]
+| order | LRU L1 | OPT L1 | LRU L1 unique | OPT L1 unique | LRU L2 | OPT L2 | LRU L1 / L2 typical stratum | heavier strata |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| tour | 0.529 | 0.263 | 0.595 | 0.288 | 0.037 | 0.033 | 0.479 / 0.031 | 0.655 / 0.052 |
+| lanes12 | 0.530 | 0.262 | 0.596 | 0.286 | 0.037 | 0.033 | 0.480 / 0.031 | 0.656 / 0.052 |
+| lockstep | 0.368 | 0.165 | 0.430 | 0.181 | 0.034 | 0.032 | 0.332 / 0.031 | 0.459 / 0.039 |
+| lockstep_unsorted | 0.349 | 0.171 | 0.402 | 0.189 | 0.033 | 0.032 | 0.289 / 0.031 | 0.503 / 0.039 |
+| sorted | 0.031 | 0.031 | 0.033 | 0.033 | 0.031 | 0.031 | 0.031 / 0.031 | 0.031 / 0.031 |
+| random | 0.669 | 0.331 | 0.669 | 0.331 | 0.038 | 0.033 | 0.611 / 0.031 | 0.816 / 0.054 |
+
+I@0.5B: F lines per block [343, 319, 307, 858, 275, 375, 297, 1258, 544, 662, 564, 679]
+| order | LRU L1 | OPT L1 | LRU L1 unique | OPT L1 unique | LRU L2 | OPT L2 | LRU L1 / L2 typical stratum | heavier strata |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| tour | 0.053 | 0.024 | 0.054 | 0.025 | 0.008 | 0.008 | 0.008 / 0.008 | 0.167 / 0.008 |
+| lanes12 | 0.053 | 0.024 | 0.054 | 0.025 | 0.008 | 0.008 | 0.008 / 0.008 | 0.167 / 0.008 |
+| lockstep | 0.037 | 0.015 | 0.040 | 0.016 | 0.008 | 0.008 | 0.008 / 0.008 | 0.110 / 0.008 |
+| lockstep_unsorted | 0.035 | 0.017 | 0.037 | 0.018 | 0.008 | 0.008 | 0.008 / 0.008 | 0.102 / 0.008 |
+| sorted | 0.008 | 0.008 | 0.008 | 0.008 | 0.008 | 0.008 | 0.008 / 0.008 | 0.008 / 0.008 |
+| random | 0.075 | 0.029 | 0.075 | 0.029 | 0.008 | 0.008 | 0.008 / 0.008 | 0.244 / 0.008 |
+
+compulsory F/N per probe: {'R@4B': np.float64(0.0966), 'K@3B': np.float64(0.0754), 'I@2B': np.float64(0.0313), 'I@0.5B': np.float64(0.0078)}
+
+## Deferral lemma (any legal order, frontier W, cache C, random targets): misses/probe >= 1 - (C + W - 1)/F
+  R@4B: W=12 bound 0.857-0.950;  W=#streaks bound 0.550-0.698
+  K@3B: W=12 bound 0.817-0.936;  W=#streaks bound 0.404-0.615
+  I@2B: W=12 bound 0.524-0.896;  W=#streaks bound 0.000-0.063
+  I@0.5B: W=12 bound 0.000-0.584;  W=#streaks bound 0.000-0.000
+
+## AV / ideal-cache lower bound, all 233 blocks (per-block N = identifier visits; B = 64 B lines)
+T(N; M, s) = F * max(1, log_{M/B} F) if N*s > M else F (compulsory), F = ceil(N*s/64) lines
+| item s | level M | transfers x1 | per probe | blocks over M | ms at 1.33 ns/line (L2 MLP) | ms at 0.384 ns/line (seq L1/L2) |
+|---:|---|---:|---:|---:|---:|---:|
+| 0.5 | L1 32K | 90,796 | 0.0079 | 31 | 0.121 | 0.035 |
+| 0.5 | L2 256K | 89,706 | 0.0078 | 0 | 0.119 | 0.034 |
+| 0.5 | L3 2M | 89,706 | 0.0078 | 0 | 0.119 | 0.034 |
+| 2.0 | L1 32K | 424,742 | 0.0370 | 233 | 0.565 | 0.163 |
+| 2.0 | L2 256K | 358,594 | 0.0313 | 1 | 0.477 | 0.138 |
+| 2.0 | L3 2M | 358,469 | 0.0313 | 0 | 0.477 | 0.138 |
+| 3.0 | L1 32K | 671,982 | 0.0586 | 233 | 0.894 | 0.258 |
+| 3.0 | L2 256K | 538,963 | 0.0470 | 13 | 0.717 | 0.207 |
+| 3.0 | L3 2M | 537,646 | 0.0469 | 0 | 0.715 | 0.206 |
+| 4.0 | L1 32K | 928,982 | 0.0810 | 233 | 1.236 | 0.357 |
+| 4.0 | L2 256K | 723,355 | 0.0631 | 31 | 0.962 | 0.278 |
+| 4.0 | L3 2M | 716,825 | 0.0625 | 0 | 0.953 | 0.275 |
+
+## Price ladder for the identifier core (x1 ms over 11,467,407 probes; probe = (1-f1)*L1 + (f1-f2)*L2 + f2*L3,
+##   identifier-core C2 model calibrated to Open's chase within 2%; 'warm' removes compulsory L2 misses)
+| strategy | f1 | f2 | ns/probe cold | ms cold | ns warm | ms warm | Links room (15.07 - ms warm) | per other visit ns | TQ+B room (21.59 - ms warm) | per other visit ns |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| P6 as used (every probe an L2 MLP hop) | 1.000 | 0.000 | 1.330 | 15.25 | 1.330 | 15.25 | -0.18 | -0.012 | +6.34 | 0.420 |
+| R@4B lanes12 LRU | 0.722 | 0.161 | 1.648 | 18.90 | 1.346 | 15.44 | -0.37 | -0.024 | +6.16 | 0.408 |
+| R@4B lanes12 OPT | 0.458 | 0.115 | 1.332 | 15.28 | 1.031 | 11.82 | +3.25 | 0.215 | +9.77 | 0.647 |
+| R@4B lockstep_unsorted LRU | 0.535 | 0.136 | 1.447 | 16.60 | 1.146 | 13.14 | +1.93 | 0.128 | +8.45 | 0.560 |
+| R@4B lockstep_unsorted OPT | 0.329 | 0.108 | 1.226 | 14.06 | 0.924 | 10.60 | +4.47 | 0.296 | +10.99 | 0.728 |
+| R@4B lockstep LRU | 0.546 | 0.136 | 1.453 | 16.67 | 1.152 | 13.21 | +1.86 | 0.123 | +8.38 | 0.555 |
+| R@4B lockstep OPT | 0.323 | 0.108 | 1.221 | 14.00 | 0.919 | 10.54 | +4.53 | 0.300 | +11.05 | 0.732 |
+| K@3B lanes12 LRU | 0.676 | 0.111 | 1.462 | 16.76 | 1.227 | 14.07 | +1.00 | 0.067 | +7.53 | 0.499 |
+| K@3B lanes12 OPT | 0.402 | 0.085 | 1.200 | 13.76 | 0.964 | 11.06 | +4.01 | 0.266 | +10.53 | 0.698 |
+| K@3B lockstep_unsorted LRU | 0.485 | 0.096 | 1.290 | 14.79 | 1.055 | 12.09 | +2.98 | 0.197 | +9.50 | 0.629 |
+| K@3B lockstep_unsorted OPT | 0.282 | 0.081 | 1.108 | 12.71 | 0.873 | 10.01 | +5.06 | 0.335 | +11.58 | 0.767 |
+| K@3B lockstep LRU | 0.502 | 0.097 | 1.303 | 14.94 | 1.067 | 12.24 | +2.83 | 0.187 | +9.35 | 0.619 |
+| K@3B lockstep OPT | 0.276 | 0.081 | 1.104 | 12.66 | 0.868 | 9.96 | +5.11 | 0.338 | +11.63 | 0.770 |
+| I@2B lanes12 LRU | 0.530 | 0.037 | 1.136 | 13.03 | 1.039 | 11.91 | +3.16 | 0.209 | +9.68 | 0.641 |
+| I@2B lanes12 OPT | 0.262 | 0.033 | 0.945 | 10.83 | 0.847 | 9.71 | +5.36 | 0.355 | +11.88 | 0.787 |
+| I@2B lockstep_unsorted LRU | 0.349 | 0.033 | 1.005 | 11.53 | 0.908 | 10.41 | +4.66 | 0.309 | +11.19 | 0.741 |
+| I@2B lockstep_unsorted OPT | 0.171 | 0.032 | 0.882 | 10.12 | 0.785 | 9.00 | +6.07 | 0.402 | +12.60 | 0.834 |
+| I@2B lockstep LRU | 0.368 | 0.034 | 1.018 | 11.67 | 0.920 | 10.55 | +4.52 | 0.299 | +11.04 | 0.731 |
+| I@2B lockstep OPT | 0.165 | 0.032 | 0.878 | 10.07 | 0.780 | 8.95 | +6.12 | 0.405 | +12.65 | 0.838 |
+| typical stratum only: R@4B lanes12 LRU | 0.700 | 0.101 | 1.446 | 16.58 | 1.137 | 13.04 | +2.03 | 0.135 | +8.56 | 0.567 |
+| typical stratum only: R@4B lockstep_unsorted LRU | 0.494 | 0.100 | 1.307 | 14.98 | 0.997 | 11.44 | +3.63 | 0.241 | +10.16 | 0.673 |
+| typical stratum only: K@3B lanes12 LRU | 0.649 | 0.078 | 1.340 | 15.37 | 1.098 | 12.59 | +2.48 | 0.164 | +9.00 | 0.596 |
+| typical stratum only: K@3B lockstep_unsorted LRU | 0.441 | 0.078 | 1.203 | 13.79 | 0.961 | 11.02 | +4.05 | 0.268 | +10.58 | 0.700 |
+| typical stratum only: I@2B lanes12 LRU | 0.480 | 0.031 | 1.085 | 12.44 | 0.987 | 11.32 | +3.75 | 0.248 | +10.27 | 0.680 |
+| typical stratum only: I@2B lockstep_unsorted LRU | 0.289 | 0.031 | 0.958 | 10.99 | 0.861 | 9.87 | +5.20 | 0.344 | +11.72 | 0.776 |
+| I@2B lockstep OPT, L1 hit at chase_k4 0.450 | 0.165 | 0.032 | 0.694 | 7.96 | 0.597 | 6.84 | +8.23 | 0.545 | +14.75 | 0.977 |
+| I@0.5B (L1-resident) probe at L1 price only | 0.053 | 0.008 | 0.729 | 8.36 | 0.705 | 8.08 | +6.99 | 0.463 | +13.51 | 0.895 |
+
+## Non-probe strategies (cited rows; x1 ms for 11,467,407 identifier items)
+  I/O floor, AV at L1 for s=2 B, priced 1.33 ns/line: 0.56 ms  (Links room +14.51)
+  I/O floor, AV at L1 for s=0.5 B, priced 1.33 ns/line: 0.12 ms  (Links room +14.95)
+  distribution pass at seq rows (read+write 4 B items, 0.006 ns/B), 1 pass: 0.55 ms  (Links room +14.52)
+  distribution pass at radix_pass_4b 2.9 ns/item (10T), 1 pass: 33.26 ms  (Links room -18.19)
+  distribution pass at radix_pass_4b 2.1 ns/item (1T), 1 pass: 24.08 ms  (Links room -9.01)
+  L1-resident select per step: sel64_ref 0.745 + L1 probe 0.67: 16.23 ms  (Links room -1.16)
+  L1-resident rank per step: rank512 5.07: 58.14 ms  (Links room -43.07)
+  list ranking, VM sort-floor 12.19 ns/elem (reject-only): 139.79 ms  (Links room -124.72)
+
+## Thresholds
+  Links->Output: identifier core must be > 15.07 ms alone = 1.314 ns/probe to close it by itself
+  ThinQ+Bands->Output: > 21.59 ms (after identifier wiring at the 10T floor 2.47) = 1.883 ns/probe
+  other visits: 15,100,174; at the L1 probe price 0.67 they need 10.12 ms, at chase_k4 0.450 6.80 ms

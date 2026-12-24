@@ -1,0 +1,5 @@
+block 89 n 900000 runs 60042 p 351809; inversion convention check T(L1,p) == captured T: True; T1 RLE1-valid: True
+  W=1 LIT: FOUND x=764810 run 59372, psi(x) 82 runs ahead, swaps 770577,765766; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=1 PIDX: FOUND strip run 2419 (width 19), f_s=500629 lies 53472 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=1 CTHIN: FOUND group run 54169 (w 15), G_1 at 444848 lies 985 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=1 sealed band start flipped: True

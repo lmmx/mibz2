@@ -1,0 +1,8 @@
+blocks [2, 59, 93, 157] m 417790 scale x1 63.59  s = 0.0
+inventor L2.85/R2.85                   | VV 3.38 (inventor/check)   | net   8.20 = credit  19.49 - ex  5.46 - sel  5.26 - gate 0.58 | acc 783 | lit 0.814 inl 0.156 long 0.031
+inventor L2.85/R2.85                   | lambda 1.121 stale         | net   6.70 = credit  17.94 - ex  5.40 - sel  5.26 - gate 0.58 | acc 725 | lit 0.806 inl 0.153 long 0.041
+inventor L2.85/R2.85                   | lambda 0.67 VM top         | net   4.16 = credit  15.04 - ex  5.04 - sel  5.26 - gate 0.58 | acc 670 | lit 0.807 inl 0.151 long 0.042
+inventor L2.85/R2.85                   | lambda 0.52 le16 10T       | net   3.33 = credit  14.08 - ex  4.91 - sel  5.26 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+inventor L2.85/R2.85                   | lambda 0.48 le16 1T        | net   3.11 = credit  13.86 - ex  4.90 - sel  5.26 - gate 0.58 | acc 650 | lit 0.808 inl 0.150 long 0.042
+check links+L2 gather / dep. L2 read   | VV 3.38 (inventor/check)   | net   9.98 = credit  19.49 - ex  5.46 - sel  3.48 - gate 0.58 | acc 783 | lit 0.814 inl 0.156 long 0.031
+check links+L2 gather / dep. L2 read   | lambda 1.121 stale         | net   8.48 = credit  17.94 - ex  5.40 - sel  3.48 - gate 0.58 | acc 725 | lit 0.806 inl 0.153 long 0.041

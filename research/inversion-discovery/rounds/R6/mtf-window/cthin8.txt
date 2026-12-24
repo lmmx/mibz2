@@ -1,0 +1,27 @@
+block 12: thin groups 13734, selected lf2.85 137, lf1.43 169
+block 30: thin groups 13698, selected lf2.85 119, lf1.43 151
+block 89: thin groups 12078, selected lf2.85 102, lf1.43 126
+block 130: thin groups 10333, selected lf2.85 66, lf1.43 81
+block 225: thin groups 11901, selected lf2.85 146, lf1.43 177
+block 287: thin groups 15203, selected lf2.85 151, lf1.43 194
+block 344: thin groups 13770, selected lf2.85 142, lf1.43 172
+block 393: thin groups 16835, selected lf2.85 174, lf1.43 234
+
+thin groups 107552; selected lf2.85 1037 (0.9642%); lf1.43 1304 (1.2124%)
+all groups         chain l mean 88.01; max run distance along the chain <= W: 0:0.0000% 1:0.0019% 2:0.0037% 4:0.0112% 8:0.0195% 16:0.0381% 32:0.0679% 64:0.1237% 128:0.2483% 256:0.4723% 1024:1.7712% 4096:6.4704% 16384:24.3017%
+selected lf2.85    chain l mean 71.67; max run distance along the chain <= W: 0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0000% 64:0.0000% 128:0.0000% 256:0.0000% 1024:0.0000% 4096:0.6750% 16384:5.0145%
+selected lf1.43    chain l mean 75.37; max run distance along the chain <= W: 0:0.0000% 1:0.0000% 2:0.0000% 4:0.0000% 8:0.0000% 16:0.0000% 32:0.0000% 64:0.0000% 128:0.0000% 256:0.0000% 1024:0.0000% 4096:0.5368% 16384:4.0644%
+
+W	label	N	base	bayes_err	unique_key	held_cov	held_TP	held_FP	held_FN	held_precision	held_recall
+0	y285	107552	0.0096	0.0083	0.0552	0.8841	3	91	610	0.0319	0.0049
+0	y143	107552	0.0121	0.0105	0.0552	0.8841	2	103	775	0.0190	0.0026
+1	y285	107552	0.0096	0.0000	0.9539	0.0294	0	2	613	0.0000	0.0000
+1	y143	107552	0.0121	0.0001	0.9539	0.0294	1	1	776	0.5000	0.0013
+2	y285	107552	0.0096	0.0000	0.9887	0.0057	0	1	613	0.0000	0.0000
+2	y143	107552	0.0121	0.0000	0.9887	0.0057	0	1	777	0.0000	0.0000
+
+single MTF features on held-out (lf2.85 labels): feature, rule, selected, precision, recall
+rank	>=16	10008	0.0140	0.2284
+rank_prev	>=16	10853	0.0126	0.2235
+rank_next	>=16	10805	0.0127	0.2235
+w	>=12	4701	0.0285	0.2186

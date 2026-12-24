@@ -1,0 +1,44 @@
+== 1. FT (R3 forward-band-sim) tiers, Strips->Bands, replaced 47.84 / budget 39.79 (holes-output.txt:196)
+  Tier B fixed part 18.75 ms; events+drain 3,326,044
+  B         @A-ev 6.19:  39.34 ms, saving vs 47.84  8.50 (1.06 bar), break-even event 6.33 ns (V6 budget 35.28: 4.97 ns)
+  B-seq     @A-ev 6.19:  38.22 ms, saving vs 47.84  9.62 (1.20 bar), break-even event 6.66 ns (V6 budget 35.28: 5.31 ns)
+  B+M3      @A-ev 6.19:  36.31 ms, saving vs 47.84 11.53 (1.43 bar), break-even event 7.24 ns (V6 budget 35.28: 5.88 ns)
+  B-seq+M3  @A-ev 6.19:  35.19 ms, saving vs 47.84 12.65 (1.57 bar), break-even event 7.57 ns (V6 budget 35.28: 6.22 ns)
+  event-price ladder (ms): B@2.85=28.23; B@4.5=33.72; B@6.19=39.34; B@7.9=45.03; B-seq@2.85=27.11; B-seq@4.5=32.60; B-seq@6.19=38.22; B-seq@7.9=43.91; B+M3@2.85=25.20; B+M3@4.5=30.69; B+M3@6.19=36.31; B+M3@7.9=42.00; B-seq+M3@2.85=24.08; B-seq+M3@4.5=29.57; B-seq+M3@6.19=35.19; B-seq+M3@7.9=40.88
+  M3 credit 3.03 ms (CONDITIONAL: per-byte segments in F order, directory as FT's idx6)
+  V6 repricing (R2 RANKING-2 K2): Open replaced 43.33, budget 35.28
+  B         vs V6: FT at its own A-ev 39.34 (margin -4.06); FT with a V6-like event 4.50 33.72 (margin +1.56)
+  B-seq+M3  vs V6: FT at its own A-ev 35.19 (margin +0.09); FT with a V6-like event 4.50 29.57 (margin +5.71)
+  Open at floors (prices.md s3): 25.01 ms; FT at 2.85 ns/event with B-seq+M3 fixed: 24.08
+
+== 2. LIMIT knee under FT (does a cheaper constructor move it?)  sample -> x1 by m(16)
+  blocks [11, 38, 97, 166, 225, 274, 342, 409]; all FT==Open, text==T, CRC: True; x1 factor 26.38
+  x1 at 16 (sanity): strips 653,074 (755,021), events 2,746,171 (3,204,281), bands 737,435 (827,858), steps 2,334,257 (2,668,970)
+  LIMIT  4: m  17.25M  strips  1.66M  events  9.35M steps  5.68M  FT/Open 1.646  bands  1.54M long visits  1.27M  events per removed visit vs 16: 0.709
+  LIMIT  8: m  19.89M  strips  1.24M  events  5.92M steps  4.14M  FT/Open 1.431  bands  1.17M long visits  1.40M  events per removed visit vs 16: 0.476
+  LIMIT 12: m  24.40M  strips  0.80M  events  3.63M steps  2.86M  FT/Open 1.269  bands  0.87M long visits  1.58M  events per removed visit vs 16: 0.406
+  LIMIT 16: m  26.57M  strips  0.65M  events  2.75M steps  2.33M  FT/Open 1.176  bands  0.74M long visits  1.64M  events per removed visit vs 16: -
+  net saving vs LIMIT 16 (ms x1; + = saving), FT B-seq rows, lam = spell m-share (0.52 le16 / 1.121 stale):
+    event 0.00 ns, lam 0.520: L4  -13.46  L8   -3.69  L12   -0.33
+    event 0.00 ns, lam 1.121: L4   -7.86  L8   +0.33  L12   +0.98
+    event 2.85 ns, lam 0.520: L4  -33.00  L8  -13.09  L12   -2.94
+    event 2.85 ns, lam 1.121: L4  -27.40  L8   -9.07  L12   -1.63
+    event 6.19 ns, lam 0.520: L4  -55.89  L8  -24.11  L12   -6.00
+    event 6.19 ns, lam 1.121: L4  -50.29  L8  -20.09  L12   -4.69
+    free events, lam 0.52: LIMIT 8 clears the bar only if a narrow strip costs <= -8.65 ns more than a thin run in Pass 1 (cited increment 11.24)
+    free events, lam 1.121: LIMIT 8 clears the bar only if a narrow strip costs <= -1.85 ns more than a thin run in Pass 1 (cited increment 11.24)
+
+== 3. Visit-contraction union (M2, RIF, C-thin, lazy claims act on wide thin runs)
+  blocks [11, 38, 97, 166, 225, 274, 342, 409], m 1,007,135; rows in thin runs w=1 0.412, w2-5 0.260, w6-7 0.045, w8-16 0.283
+  twins (oracle, parallel paths) 0.452 m; literal visits 0.823 m; long 0.0618 m
+  rows in runs w>=6: 0.328 m; RIF static6 removes 0.301 m (its 12 blocks); M2 removes rows of w 8-16 (0.283 m here, 0.266 claimed); overlap >= 0.256 m
+  gross ceiling w>=6 rows: 8.72M visits x RIF reuse-adjusted 2.80 = 24.4 ms (free construction)
+  gross ceiling w>=6 rows: 8.72M visits x floor 0.933+0.830 = 15.4 ms (free construction)
+  gross ceiling all twins: 12.00M visits x RIF reuse-adjusted 2.80 = 33.6 ms (free construction)
+  gross ceiling all twins: 12.00M visits x floor 0.933+0.830 = 21.2 ms (free construction)
+
+== 4. Composition of compatible survivors (plausible central, x1 ms)
+  FT B-seq+M3 (construction)                                    12.65
+  RIF static6 + A1, check-corrected (visit V-wide)               6.50
+  literal-streaks at lam 0.5-1.12 (visit V-lit, distinct rows)   2.50
+  sum 21.65 ms = 2.69 bars = 31% of the 69.74 ms 10 GB/s requirement

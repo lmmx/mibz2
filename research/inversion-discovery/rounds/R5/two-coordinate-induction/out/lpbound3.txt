@@ -1,0 +1,25 @@
+hybrid LP (Open visits at 3.500 ns + itinerary-built pieces); all-Open = 107.65 ms (ThinQ+Bands->Output replaced 107.65); budget 99.6
+
+REALISED: TILE 2.84 (P9.3), PIECE 15 (P10.2), Vn = Open chase+spell 3.162
+  LP min body = 80.24 ms x1 (budget 99.6; margin +19.36; saving vs Open 27.41); Open-visit share 0.4899, |S| 0.5258 m, pieces 0.4926 m [244 pivots]
+  optimal mix (start space, w, l, share of points): [('D', 1, 2, 0.4899), ('I', 5, 127, 0.0823), ('I', 11, 63, 0.068), ('I', 2, 2047, 0.0424), ('I', 7, 95, 0.0338), ('I', 2, 257, 0.0325), ('I', 11, 31, 0.0275), ('I', 3, 255, 0.0264), ('I', 3, 129, 0.0263), ('D', 15, 17, 0.0235)]
+
+TILE 2.84, PIECE seal floor 5.92, Vn 3.162
+  LP min body = 79.53 ms x1 (budget 99.6; margin +20.07; saving vs Open 28.12); Open-visit share 0.4704, |S| 0.5161 m, pieces 0.4737 m [234 pivots]
+  optimal mix (start space, w, l, share of points): [('D', 1, 2, 0.4704), ('I', 5, 127, 0.0823), ('I', 11, 63, 0.0581), ('I', 7, 95, 0.0517), ('I', 2, 2047, 0.0424), ('I', 2, 255, 0.0419), ('I', 3, 129, 0.0364), ('I', 11, 31, 0.0354), ('D', 23, 5, 0.0291), ('D', 15, 17, 0.029)]
+
+TILE 2.84, PIECE 5.92, Vn = L1 MLP 0.67 + word_copy_le16 0.52
+  LP min body = 76.03 ms x1 (budget 99.6; margin +23.57; saving vs Open 31.62); Open-visit share 0.4359, |S| 0.5161 m, pieces 0.4411 m [213 pivots]
+  optimal mix (start space, w, l, share of points): [('D', 1, 2, 0.4359), ('I', 2, 511, 0.1045), ('I', 5, 127, 0.0862), ('I', 11, 31, 0.0667), ('D', 23, 3, 0.0452), ('I', 3, 127, 0.0398), ('I', 15, 7, 0.0389), ('I', 7, 63, 0.0372), ('I', 7, 127, 0.0262), ('D', 15, 9, 0.0239)]
+
+ALLOWANCE: TILE 1.33 = one L2 MLP hop (P9.3 rejects), PIECE 5.92, Vn 3.162
+  LP min body = 60.11 ms x1 (budget 99.6; margin +39.49; saving vs Open 47.54); Open-visit share 0.0, |S| 0.0456 m, pieces 0.0033 m [221 pivots]
+  optimal mix (start space, w, l, share of points): [('I', 1, 1999999, 0.4705), ('I', 5, 127, 0.0823), ('I', 11, 63, 0.0535), ('I', 7, 95, 0.0517), ('D', 15, 15, 0.0466), ('I', 2, 2047, 0.0424), ('I', 11, 31, 0.0422), ('I', 2, 255, 0.0419), ('I', 3, 127, 0.0353), ('D', 23, 5, 0.0292)]
+
+ALLOWANCE: TILE 1.33, PIECE 5 (P10.2 record-only), Vn 1.19
+  LP min body = 56.88 ms x1 (budget 99.6; margin +42.72; saving vs Open 50.77); Open-visit share 0.0, |S| 0.0802 m, pieces 0.0053 m [237 pivots]
+  optimal mix (start space, w, l, share of points): [('I', 1, 1999999, 0.4359), ('I', 11, 31, 0.0871), ('I', 5, 127, 0.0862), ('I', 15, 5, 0.0487), ('D', 23, 3, 0.0435), ('I', 2, 2047, 0.0424), ('I', 2, 255, 0.0419), ('I', 3, 127, 0.0398), ('I', 7, 95, 0.0391), ('D', 15, 11, 0.0272)]
+break-even TILE (hybrid LP body = 99.6) at PIECE 15.0, Vn 3.162: 11.69 ns per piece-step
+break-even TILE (hybrid LP body = 99.6) at PIECE 20.0, Vn 3.162: 11.59 ns per piece-step
+break-even TILE (hybrid LP body = 99.6) at PIECE 5.92, Vn 3.162: 11.93 ns per piece-step
+break-even TILE (hybrid LP body = 99.6) at PIECE 5.92, Vn 1.19: 13.52 ns per piece-step

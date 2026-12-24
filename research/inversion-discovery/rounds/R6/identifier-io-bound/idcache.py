@@ -143,12 +143,17 @@ def one(i, rng):
     keep = l_ >= 32
     ss, ll = s_[keep], l_[keep]
     vis = np.concatenate([np.arange(a, a + k) for a, k in zip(ss, ll)])
-    # repeated (copy-coverable) identifier bytes: inside an LZ77 phrase of >= 8 B
+    # repeated identifier bytes: LZ77 (>= 8 B phrase, copy-coverable) and the symmetric test below
     LPF, _, _ = ct.lpf(b.sa, b.lcp)
     st, ln = ct.greedy(LPF)
     rep_of_visit = np.zeros(len(tr), bool)
     ph = np.searchsorted(st, tt[vis], side="right") - 1
-    rep_of_visit[vis] = ln[ph] >= 8
+    lz8 = ln[ph] >= 8
+    # symmetric repeat test: the 8 bytes starting at this visit occur elsewhere in the block
+    lcp = b.lcp.astype(np.int64)
+    x = tr[vis]
+    nb = np.maximum(lcp[x], lcp[(x + 1) % n])
+    rep_of_visit[vis] = nb >= 8
     I_rows_sorted = np.sort(tr[vis])
     Fbyte_R = b.T[b.sa[R].astype(np.int64)]
     Kmask_R = A_ID[Fbyte_R]
@@ -160,7 +165,7 @@ def one(i, rng):
         "I@2B": (lambda v: np.searchsorted(I_rows_sorted, tr[v]), 2.0),
         "I@0.5B": (lambda v: np.searchsorted(I_rows_sorted, tr[v]), 0.5),
     }
-    out = dict(id=i, NI=int(len(vis)), W=int(len(ss)), rep=int(rep_of_visit[vis].sum()), res={})
+    out = dict(id=i, NI=int(len(vis)), W=int(len(ss)), rep8=int(rep_of_visit[vis].sum()), lz8=int(lz8.sum()), res={})
     for tname, (coordf, d) in tables.items():
         line_of_visit = lambda v, coordf=coordf, d=d: np.floor(coordf(v) * d / 64).astype(np.int64)  # noqa: E731
         F = int(len(np.unique(line_of_visit(vis))))

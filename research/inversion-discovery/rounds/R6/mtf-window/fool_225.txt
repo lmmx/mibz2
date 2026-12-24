@@ -1,0 +1,17 @@
+block 225 n 900000 runs 49209 p 294130; inversion convention check T(L1,p) == captured T: True; T1 RLE1-valid: True
+  W=1 LIT: FOUND x=487089 run 45413, psi(x) 675 runs ahead, swaps 542947,496479; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=1 PIDX: FOUND strip run 45300 (width 17), f_s=575527 lies 1447 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=1 CTHIN: FOUND group run 32168 (w 4), G_1 at 330075 lies 1573 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=1 sealed band start flipped: True
+  W=16 LIT: FOUND x=252 run 130, psi(x) 14725 runs ahead, swaps 231603,332; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=16 PIDX: FOUND strip run 45596 (width 17), f_s=546944 lies 672 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=16 CTHIN: FOUND group run 14514 (w 13), G_1 at 311304 lies 15834 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=16 sealed band start flipped: True
+  W=256 LIT: FOUND x=553851 run 46364, psi(x) 1235 runs ahead, swaps 658390,574134; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=256 PIDX: FOUND strip run 44529 (width 17), f_s=485442 lies 819 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=256 CTHIN: FOUND group run 2023 (w 6), G_1 at 260562 lies 17643 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=256 sealed band start flipped: True
+  W=4096 LIT: FOUND x=332117 run 34435, psi(x) 11698 runs ahead, swaps 543508,383284; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=4096 PIDX: FOUND strip run 2826 (width 17), f_s=750214 lies 45609 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=4096 CTHIN: FOUND group run 18171 (w 16), G_1 at 312774 lies 12392 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=4096 sealed band start flipped: True

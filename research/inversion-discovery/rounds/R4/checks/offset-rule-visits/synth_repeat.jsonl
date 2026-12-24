@@ -1,0 +1,8 @@
+{"case": "A_valid_u^6_libbzip2_origPtr_offset5", "n": 5760, "p": 2003, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "A_valid_u^6_offset0", "n": 5760, "p": 1998, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "A_valid_u^6_offset1", "n": 5760, "p": 1999, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "A_valid_u^6_offset2", "n": 5760, "p": 2000, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "A_valid_u^6_offset3", "n": 5760, "p": 2001, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "A_valid_u^6_offset4", "n": 5760, "p": 2002, "rif_accept": true, "rif_out_len": 960, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "B_malformed_LA+stretch6(LB)", "n": 20120, "p": 0, "rif_accept": true, "rif_out_len": 20000, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}
+{"case": "B_malformed_LA+stretch6(LB)", "n": 20120, "p": 291, "rif_accept": true, "rif_out_len": 20000, "out_is_ref_prefix": true, "repeat_n_equals_reference": true}

@@ -1,0 +1,2 @@
+{"id": 63, "m": 90620, "m_tsv": 90620, "bands": 3340, "bands_tsv": 3340, "short": 941, "short_tsv": 941, "long": 430, "long_tsv": 430, "steps": 13109, "steps_tsv": 13109, "ok_succ": true, "ok_ell": true, "word_bad": 0, "n_codes": 1504, "secs": 0.1}
+{"id": 248, "m": 87894, "m_tsv": 87894, "bands": 3413, "bands_tsv": 3413, "short": 875, "short_tsv": 875, "long": 526, "long_tsv": 526, "steps": 11939, "steps_tsv": 11939, "ok_succ": true, "ok_ell": true, "word_bad": 0, "n_codes": 1450, "secs": 0.1}

@@ -1,0 +1,13 @@
+block 393 n 900000 runs 59712 p 639257
+  W=2 LIT: FOUND x=503090 run 53967, psi(x) 2087 runs ahead, swaps 584975,503129; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=2 PIDX: FOUND strip run 31487 (width 18), f_s=335153 lies 8395 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=2 CTHIN: FOUND group run 30860 (w 8), G_1 at 335005 lies 8986 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=2 sealed band start flipped: True
+  W=32 LIT: FOUND x=700043 run 58000, psi(x) 202 runs ahead, swaps 726109,703608; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=32 PIDX: FOUND strip run 23372 (width 18), f_s=512067 lies 30901 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=32 CTHIN: FOUND group run 32932 (w 7), G_1 at 439380 lies 19336 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=32 sealed band start flipped: True
+  W=512 LIT: FOUND x=240850 run 20232, psi(x) 12771 runs ahead, swaps 301521,243417; literal(x) False->True; literal(x-1) True->True; maximal-band break at D(x) True->False; Open sealed band start at D(x) True->False
+  W=512 PIDX: FOUND strip run 31487 (width 18), f_s=335153 lies 8395 runs ahead; f_s unchanged True; piece holding f_s strip->R-block (run width 17->16)
+  W=512 CTHIN: FOUND group run 2821 (w 9), G_1 at 215092 lies 12697 runs ahead; G_1 inside one run True->False (chain l >= 2 vs l = 1)
+  W=512 sealed band start flipped: True

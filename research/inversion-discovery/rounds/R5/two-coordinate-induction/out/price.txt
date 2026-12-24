@@ -46,9 +46,10 @@ body = tiles x TILE + P_S x PIECE + |S| x (chase 1.433 + one word copy 0.52) + f
   composed (Psi^2 strip-map) rows 0.0336 m -> saving ceiling with FREE composition and FREE words = 3.02 ms < bar 8.05
   even all successor-deterministic rows (0.0974 m, not translations) = 8.75 ms ceiling (needs per-row composition anyway)
 
-== D. Depth coordinates: doubled tour through D -> I_2 (Psi^2 has 0.1121 m pieces there) ==
-  saving ceiling: m/2 visits x (chase 1.433 + spell 1.73) = 42.0 ms (links2 must still be wired on all m rows)
-  costs >= I_2 order 16.2 (0.4777 m key runs x pass1_thin_run 0.86, i9p:5167, + m x 0.2 merge) .. 108.9 (radix_pass_8b 4.1, i9p:5118)
-        + G' bands of the shifted retained set LF(R) (0.1026 m pieces x seal floor 5.92) 16.1 + its elimination (uncharged)
-        + two-step band records (0.1121 m x 5.92) 17.6 + second wiring 8.99
-  = >= 59.0 ms vs ceiling 42.0: net <= -17.0 ms, below the 8.05 bar before G' elimination and the 2-step dictionary.
+== D. Depth coordinates: doubled tour links2 = C_2 o G_2, G_2 = Psi^2 D -> I_2 = G' o G (0.1121 m pieces) ==
+  saving ceiling: m/2 visits x (chase 1.433 + spell 1.73) = 42.0 ms (links2 replaces links: wiring itself nets 0)
+  costs >= C_2 = I_2 order 16.2 (0.4777 m I->I2 conversion pieces x pass1_thin_run 0.86, i9p:5167, + m x 0.2) .. 108.9 (radix_pass_8b 4.1, i9p:5118)
+        + G' = band map of LF(R) (Psi in I -> I2, 0.1026 m pieces) records at seal floor 5.92: 16.1 (its elimination uncharged)
+        + G_2 records 0.1121 m x 5.92 = 17.6 (realised per-band control 15 ns, P10.2: 44.7)
+        + extra wire_band 8.65 (i9p:5082) on the (0.1121 - 0.0232) m additional bands: 20.4
+  = >= 70.4 ms vs ceiling 42.0: net <= -28.4 ms (G_2 records alone at the realised price 44.7 > ceiling).

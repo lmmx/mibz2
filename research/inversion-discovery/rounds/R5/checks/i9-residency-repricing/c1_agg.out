@@ -1,0 +1,24 @@
+blocks [30, 89, 157, 210, 261, 319, 346, 415]
+bands 28,313  P8 lookups 395,987  P10 native own 166,437 (ratio 0.4203; native x1 0.4110)  native lane-steps 151,678
+P10 own with cache reset at every comp start: 209,966 = 1.262 x native
+  block 30: comps 2511 bands 3609 P8 59814 native 24671 (0.412) comp-reset 1.296x fresh 2418 full 186
+  block 89: comps 2954 bands 4226 P8 52603 native 22697 (0.431) comp-reset 1.222x fresh 2704 full 229
+  block 157: comps 1213 bands 2212 P8 21378 native 9435 (0.441) comp-reset 1.287x fresh 1488 full 298
+  block 210: comps 2316 bands 3234 P8 44201 native 18555 (0.420) comp-reset 1.244x fresh 2146 full 168
+  block 261: comps 2389 bands 3575 P8 53541 native 22908 (0.428) comp-reset 1.305x fresh 2306 full 214
+  block 319: comps 2214 bands 3535 P8 51607 native 19270 (0.373) comp-reset 1.251x fresh 2168 full 286
+  block 346: comps 2465 bands 3590 P8 54323 native 25289 (0.466) comp-reset 1.211x fresh 2416 full 188
+  block 415: comps 2932 bands 4332 P8 58520 native 23612 (0.403) comp-reset 1.287x fresh 2771 full 247
+
+chunked dynamic schedules: paid / native lane-steps (pooled, weights = native lane-steps)
+    X  own/nat   waste   saved |  K8 W1  K8 W2 K16 W1 K16 W2
+   64    1.020   0.699   0.249 |  1.530  1.507  1.669  1.551
+  128    1.010   0.345   0.129 |  1.295  1.263  1.513  1.318
+  256    1.005   0.172   0.063 |  1.217  1.153  1.488  1.228
+  512    1.004   0.079   0.029 |  1.225  1.121  1.940  1.281
+ 1024    1.004   0.037   0.014 |  1.377  1.154  2.678  1.597
+ 4096    1.003   0.007   0.001 |  2.556  1.536  5.111  3.071
+best per (K, W): {'K8 W1': (1.217, 'X=256'), 'K8 W2': (1.121, 'X=512'), 'K16 W1': (1.488, 'X=256'), 'K16 W2': (1.228, 'X=256')}
+per-comp dynamic, K8 W1: paid/native 1.420
+per-comp dynamic, K16 W1: paid/native 2.486
+inventor applies to 4,961,365 own lookups: F x1.016 (K-T8 W2 X=256), M x1.052 (K-T16 W2 X=128), R x1.177 (K-T8 W1 X=64)
