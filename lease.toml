@@ -1,0 +1,13 @@
+id = "decoder-composition--long-pair-replay"
+holder = "codex"
+instance = "db0cae2932c94140"
+session = "8df6508343c9"
+claimed_at = "2026-12-24T09:17:54+00:00"
+expires = "2026-12-24T17:17:54+00:00"
+owned_paths = ["research/composition-probes/long-pair-replay/"]
+mechanisms = ["unedited-long-pair-gap-replay"]
+programmes = ["decoder-composition"]
+question = "Can repeated unedited pairs of LONG Program codes with identical bridges of up to two short codes reuse one earlier contiguous result and one combined CRC action for material fresh Wikidata x4 savings after all costs?"
+checkpoint = "research/long-pair-replay"
+base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
+released = false
