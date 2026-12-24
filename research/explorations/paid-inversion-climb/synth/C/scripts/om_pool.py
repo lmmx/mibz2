@@ -12,9 +12,9 @@ ten workers and the shipped window (4 a worker = 40), under job-take policies:
               to Finish), or the window is full (then a ready Finish, else wait).
   split:E     workers 0..E-1 only finish (they plan only when the window is empty of ready Finishes and
               no Plan is pending?  no: they wait), workers E..9 only plan (L189's fixed split, for contrast)
-  affine:E[:R] E finisher identities take a ready Finish, else a fallback Plan; the other workers plan, and
-              finish only when the window is full, or when at least R Finishes are ready in a row from front
-              (the candidate's schedule: L189's split without its idle)
+  affine:E[:R[:W]] E finisher identities take a ready Finish, else a fallback Plan; the other workers plan,
+              and finish only when the window is full, or when at least R (0 = never) Finishes are ready in a
+              row from front; W is the in-flight window (default 40). The candidate's schedule.
   lazy        Plans take precedence; a Finish only when the window is full (a batch-phase contrast)
 
 Job durations are x1 CPU us per block on the 10t_direct route: each stage's per-block shape is the VM
@@ -24,8 +24,9 @@ spell+check). Runts keep their VM shape at the Open blocks' scale factors. Lock 
 
 It prints per policy: makespan, idle share, own-worker finishes, role switches and cold Plans (a Plan whose
 worker did any Finish since its previous Plan), the pending (planned, unfinished) Buffer count over time, and
-the Plan-to-Plan interval of a worker (the scratch reuse interval). It writes out/om_pool-<policy>.npz with
-every job (worker, kind, block, t0, t1, buffer id) for om_cache.py.
+the Plan-to-Plan interval of a worker (the scratch reuse interval). It writes out/om_pool-<policy, : as _>.npz with
+every job (worker, kind, block, t0, t1, buffer id) for om_cache.py, and out/om_pool-<policy>-late.npz with
+the same jobs under LateBuffer (the Buffer popped from the LIFO free list at the Plan's chase start).
 
 Usage (repository root):
   python3 -I research/explorations/paid-inversion-climb/synth/C/scripts/om_pool.py [--policies shipped,sticky:3,...]
@@ -99,6 +100,7 @@ class Pool:
         a = [int(x) for x in arg.split(":")] if arg else [0]
         self.kind, self.arg = kind, a[0]
         self.help = a[1] if len(a) > 1 else 0      # affine: planners help when >= help Finishes are ready
+        self.window = a[2] if len(a) > 2 and a[2] else WINDOW   # affine: in-flight window (shipped 40)
 
     def ready_run(self):
         k, i = 0, self.front
@@ -108,7 +110,7 @@ class Pool:
         return k
 
     def can_plan(self):
-        return self.next < self.N and self.next - self.front < WINDOW
+        return self.next < self.N and self.next - self.front < self.window
 
     def take_finish(self):
         i = self.front
@@ -226,6 +228,34 @@ def simulate(B, policy, copies=COPIES):
     return J, t, busy, pool.nbuf
 
 
+def late_bind(J, frac=0.8):
+    """LateBuffer: re-assign Buffers as if each Plan popped the free list at its chase start
+    (t0 + frac (t1 - t0), where the page tape is first written) instead of at take(). LIFO, as shipped.
+    Exactness does not depend on which free Buffer a block gets (Plan resets the Program it is given)."""
+    ev = []
+    for k, j in enumerate(J):
+        if j["kind"] == 0:
+            ev.append((j["t0"] + frac * (j["t1"] - j["t0"]), 1, k))
+        else:
+            ev.append((j["t1"], 0, k))           # a Finish frees its Buffer at its end; frees sort first
+    ev.sort()
+    fin_of = {int(j["blk"]): k for k, j in enumerate(J) if j["kind"] == 1}
+    J2 = J.copy()
+    free, nbuf, buf_of = [], 0, {}
+    for t, typ, k in ev:
+        blk = int(J[k]["blk"])
+        if typ == 1:
+            b = free.pop() if free else nbuf
+            if b == nbuf:
+                nbuf += 1
+            buf_of[blk] = b
+            J2[k]["buf"] = b
+            J2[fin_of[blk]]["buf"] = b
+        else:
+            free.append(buf_of[blk])
+    return J2, nbuf
+
+
 def stats(J, makespan, busy, nbuf, seq):
     out = dict(makespan_ms=round(makespan / 1e3, 3), busy_ms=round(busy / 1e3, 3),
                idle_share=round(1 - busy / (WORKERS * makespan), 4), buffers=nbuf)
@@ -299,7 +329,7 @@ def stats(J, makespan, busy, nbuf, seq):
 
 
 def main():
-    pols = "shipped,sticky:3,split:4,affine:4,affine:4:4,affine:4:6,affine:4:8,affine:5:4,affine:5:6,affine:3:6,lazy"
+    pols = "shipped,sticky:3,split:4,affine:3,affine:4,affine:5,affine:4:0:16,affine:4:0:24,affine:4:6,affine:3:6,lazy"
     if "--policies" in sys.argv:
         pols = sys.argv[sys.argv.index("--policies") + 1]
     B, scale = blocks()
@@ -315,7 +345,10 @@ def main():
         J, mk, busy, nbuf = simulate(B, p)
         s = stats(J, mk, busy, nbuf, seq)
         res["policies"][p] = s
-        np.savez_compressed(os.path.join(OUT, f"om_pool-{p.replace(':', '')}.npz"), jobs=J)
+        np.savez_compressed(os.path.join(OUT, f"om_pool-{p.replace(':', '_')}.npz"), jobs=J)
+        J2, nb2 = late_bind(J)
+        s["late_bind_buffers"] = nb2
+        np.savez_compressed(os.path.join(OUT, f"om_pool-{p.replace(':', '_')}-late.npz"), jobs=J2)
         print(p, json.dumps(s), flush=True)
     with open(os.path.join(OUT, "om_pool.json"), "w") as f:
         json.dump(res, f, indent=1)

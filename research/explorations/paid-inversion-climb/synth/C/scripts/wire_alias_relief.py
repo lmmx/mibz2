@@ -20,8 +20,18 @@ E1's non-wiring route excess (mtf 7.37 + pass1 15.85 + induction 23.96 + chase 2
 over the non-wiring induced read lines (E1: 4.67 M induced read lines x1, less the 1.02 M lines of the true
 Links tail). Every cliff line is credited as a removed DRAM round trip at that average.
 
+Cross-check (UNKNOWN by transfer, measured inputs): the only in-situ price for capacity traffic in the record,
+L194's res:2/res:0 pair, 1.8 to 9.0 ms x1 per B/B (geometric mean 4.05; E1 check section 4.4,
+synth/C/b-seed-sys-output-l3-evict--1--check.md:178-195), applied to the removed traffic in B/B: the overlap's
+own round trip (2 dW a block) and the model's whole removal.
+
+Held-out scaling (PRICED counts, UNKNOWN stall): covered bytes per output byte on the 8 distinct captures against
+the 233 x1 blocks, at each variant's x1 X.
+
     python3 wire_alias_relief.py          # about three minutes
 """
+import contextlib
+import io
 import json
 import sys
 from pathlib import Path
@@ -37,6 +47,8 @@ SEEDS = (1, 2, 3)
 EXCESS_WIRE = 7.63                                   # ms x1, wiring backend direct - stream (part D)
 NONWIRE_MS = (7.37 + 15.85 + 23.96 + 22.83) / 4      # E1 route excess without wiring, ms x1
 READ_LINES_X1 = 4.67e6                               # E1 induced read lines x1
+L194 = (1.8, 4.05, 9.0)                              # ms x1 per B/B: low, geometric mean, high
+N_X1 = 209_697_662
 
 
 def induced(policy, W):
@@ -65,6 +77,19 @@ def main():
         cov, arena, _ = C.cover(pop, dead, X)
         dW = (cov + arena) * tail_pop / len(pop)          # bytes a block that stop being separate lines
         variants[name] = dict(X=X, cov=cov, arena=arena, dW=dW, direct=(cov + arena) * EXCESS_WIRE)
+    with contextlib.redirect_stdout(io.StringIO()):
+        caps = C.capture_rows()
+    dev = [r for r in caps if r["tag"].startswith("dev")]
+    print("held-out scaling: covered bytes per output byte, 8 distinct captures against the 233 x1 blocks")
+    for name, v in variants.items():
+        d = C.VARIANTS[name]
+        cov_dev = sum(C.overlap(v["X"], v["X"] + d(r), 16 * r["ns"], r["links"]) for r in dev)
+        per_dev = cov_dev / sum(r["n"] for r in dev)
+        per_x1 = v["dW"] * len(pop) / N_X1
+        bb = 2 * per_x1
+        print(f"   {name:52s} x1 {per_x1:.4f} B/B covered (round trip {bb:.3f} B/B -> L194 {L194[0]*bb:.2f} /"
+              f" {L194[1]*bb:.2f} / {L194[2]*bb:.2f} ms x1); distinct {per_dev:.4f} B/B = {per_dev/per_x1:.2f}x x1")
+    print()
     base = {p: induced(p, CAL[p]["W_KB"] * 1000) for p in POLICIES}
     for p in POLICIES:
         print(f"{p:6s} calibrated W {CAL[p]['W_KB']} KB: shipped induced R/W {base[p][0]:7.1f} / {base[p][1]:7.1f}"
@@ -81,10 +106,12 @@ def main():
             cliff_lines_x1 = cliff * 1e3 * 233 / 64
             extra = cliff_lines_x1 * per_line_ns / 1e6
             share = (r0 + w0 - r1 - w1) / (r0 + w0)
+            bb = (r0 + w0 - r1 - w1) * 1e3 * 233 / N_X1
             print(f"   {p:6s} W {W/1e3:6.0f} -> {(W - v['dW'])/1e3:6.0f} KB: induced R/W {r1:7.1f} / {w1:7.1f};"
                   f" removed reads {removed_r:6.1f} KB (overlap {v['dW']/1e3:5.1f}, cliff {cliff:6.1f});"
                   f" removed share of induced traffic {share:.3f}; generous ceiling {v['direct']:.2f} + {extra:.2f}"
-                  f" = {v['direct'] + extra:.2f} ms x1 (bar {C.BAR})", flush=True)
+                  f" = {v['direct'] + extra:.2f} ms x1 (bar {C.BAR}); model removal {bb:.3f} B/B -> L194"
+                  f" {L194[0]*bb:.2f} / {L194[1]*bb:.2f} / {L194[2]*bb:.2f} ms x1", flush=True)
 
 
 if __name__ == "__main__":

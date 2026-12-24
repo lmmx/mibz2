@@ -158,7 +158,7 @@
    "saving_share_of_chase": 0.18866035574045853,
    "compact_share_of_chase": 0.04255759369055697,
    "nsym": 89730,
-   "seconds": 13.0
+   "seconds": 12.6
   },
   "x1-b51": {
    "useful": 186686,
@@ -171,7 +171,7 @@
    "saving_share_of_chase": 0.21173961057937857,
    "compact_share_of_chase": 0.019821540584904783,
    "nsym": 164876,
-   "seconds": 19.8
+   "seconds": 28.0
   },
   "x1-b106": {
    "useful": 103485,
@@ -184,7 +184,7 @@
    "saving_share_of_chase": 0.016667667341407347,
    "compact_share_of_chase": 0.014259615054722613,
    "nsym": 96415,
-   "seconds": 7.7
+   "seconds": 11.9
   },
   "x1-b160": {
    "useful": 145151,
@@ -197,7 +197,7 @@
    "saving_share_of_chase": 0.1962499173486463,
    "compact_share_of_chase": 0.026294574510831142,
    "nsym": 114190,
-   "seconds": 16.2
+   "seconds": 16.5
   },
   "x1-b216": {
    "useful": 92290,
@@ -210,7 +210,7 @@
    "saving_share_of_chase": 0.011127192368146662,
    "compact_share_of_chase": 0.013326693330428333,
    "nsym": 92727,
-   "seconds": 7.8
+   "seconds": 8.5
   },
   "x1-b270": {
    "useful": 199189,
@@ -223,7 +223,7 @@
    "saving_share_of_chase": 0.10945063987197123,
    "compact_share_of_chase": 0.005824185184983806,
    "nsym": 199450,
-   "seconds": 18.0
+   "seconds": 18.9
   },
   "x1-b325": {
    "useful": 115129,
@@ -236,7 +236,7 @@
    "saving_share_of_chase": 0.13319865341684137,
    "compact_share_of_chase": 0.019510227357411553,
    "nsym": 97143,
-   "seconds": 11.9
+   "seconds": 11.8
   },
   "x1-b379": {
    "useful": 191138,
@@ -249,7 +249,7 @@
    "saving_share_of_chase": 0.12473825043009183,
    "compact_share_of_chase": 0.012444083414115934,
    "nsym": 172529,
-   "seconds": 17.9
+   "seconds": 18.9
   },
   "dev-b25": {
    "useful": 204729,
@@ -262,7 +262,7 @@
    "saving_share_of_chase": 0.18250701867692998,
    "compact_share_of_chase": 0.011436653969341891,
    "nsym": 180031,
-   "seconds": 20.9
+   "seconds": 26.4
   },
   "dev-b75": {
    "useful": 231807,
@@ -275,7 +275,7 @@
    "saving_share_of_chase": 0.22678094996587417,
    "compact_share_of_chase": 0.01289227839120336,
    "nsym": 203244,
-   "seconds": 32.3
+   "seconds": 35.9
   },
   "dev-b175": {
    "useful": 194873,
@@ -288,7 +288,7 @@
    "saving_share_of_chase": 0.17218697397384436,
    "compact_share_of_chase": 0.007813026026155639,
    "nsym": 168946,
-   "seconds": 24.1
+   "seconds": 25.3
   },
   "dev-b225": {
    "useful": 209678,
@@ -301,7 +301,7 @@
    "saving_share_of_chase": 0.13821294037603093,
    "compact_share_of_chase": 0.009321949519589784,
    "nsym": 187267,
-   "seconds": 20.7
+   "seconds": 29.5
   },
   "dev-b275": {
    "useful": 227945,
@@ -314,7 +314,7 @@
    "saving_share_of_chase": 0.10889321749970782,
    "compact_share_of_chase": 0.007309205656628618,
    "nsym": 199589,
-   "seconds": 18.6
+   "seconds": 27.5
   },
   "dev-b325": {
    "useful": 228783,
@@ -327,33 +327,7 @@
    "saving_share_of_chase": 0.164305913552188,
    "compact_share_of_chase": 0.011076728709599758,
    "nsym": 199613,
-   "seconds": 26.2
-  },
-  "dev-b375": {
-   "useful": 148615,
-   "chase_alone": 740414,
-   "compact_alone": 734398,
-   "batches": 5120,
-   "fused": 900431,
-   "huff_alone": 208254,
-   "saving_cycles": 48237,
-   "saving_share_of_chase": 0.06514868708587358,
-   "compact_share_of_chase": 0.008125184018670635,
-   "nsym": 140514,
-   "seconds": 13.2
-  },
-  "dev-b126": {
-   "useful": 231906,
-   "chase_alone": 1267405,
-   "compact_alone": 1260422,
-   "batches": 7104,
-   "fused": 1449174,
-   "huff_alone": 289031,
-   "saving_cycles": 107262,
-   "saving_share_of_chase": 0.08463119523751288,
-   "compact_share_of_chase": 0.005509683171519759,
-   "nsym": 204068,
-   "seconds": 20.1
+   "seconds": 42.2
   }
  },
  "pool_x1": {

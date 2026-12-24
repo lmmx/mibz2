@@ -1,0 +1,272 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "plan_split": 0.8,
+ "measured_induced_KB_block": [
+  1282.2,
+  1155.8
+ ],
+ "results": [
+  {
+   "policy": "QLRU-A",
+   "kappa": 0.9,
+   "accesses": 4815420,
+   "induced_read_KB_block": 794.0,
+   "induced_write_KB_block": 795.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     542.8,
+     555.0
+    ],
+    "tape": [
+     251.2,
+     240.4
+    ],
+    "output": [
+     0.0,
+     889.8
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 925.9,
+   "induced_write_KB_block": 926.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     662.3,
+     676.3
+    ],
+    "tape": [
+     263.6,
+     250.1
+    ],
+    "output": [
+     0.0,
+     890.0
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.1,
+   "accesses": 5216284,
+   "induced_read_KB_block": 1062.8,
+   "induced_write_KB_block": 1062.5,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     788.0,
+     803.7
+    ],
+    "tape": [
+     274.8,
+     258.8
+    ],
+    "output": [
+     0.0,
+     890.2
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.2,
+   "accesses": 5416720,
+   "induced_read_KB_block": 1208.6,
+   "induced_write_KB_block": 1207.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     922.7,
+     940.3
+    ],
+    "tape": [
+     285.9,
+     266.8
+    ],
+    "output": [
+     0.0,
+     890.2
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.3,
+   "accesses": 5617168,
+   "induced_read_KB_block": 1360.2,
+   "induced_write_KB_block": 1357.6,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     1062.5,
+     1082.1
+    ],
+    "tape": [
+     297.7,
+     275.5
+    ],
+    "output": [
+     0.0,
+     890.2
+    ]
+   },
+   "arm": "shipped"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 0.9,
+   "accesses": 4815420,
+   "induced_read_KB_block": 535.9,
+   "induced_write_KB_block": 474.6,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     194.8,
+     207.8
+    ],
+    "tape": [
+     341.1,
+     266.8
+    ],
+    "output": [
+     0.0,
+     888.6
+    ]
+   },
+   "arm": "affine4"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.0,
+   "accesses": 5015820,
+   "induced_read_KB_block": 599.2,
+   "induced_write_KB_block": 526.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     236.1,
+     250.7
+    ],
+    "tape": [
+     363.1,
+     276.2
+    ],
+    "output": [
+     0.0,
+     888.9
+    ]
+   },
+   "arm": "affine4"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.1,
+   "accesses": 5216284,
+   "induced_read_KB_block": 668.9,
+   "induced_write_KB_block": 586.1,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     284.7,
+     301.1
+    ],
+    "tape": [
+     384.2,
+     285.0
+    ],
+    "output": [
+     0.0,
+     889.1
+    ]
+   },
+   "arm": "affine4"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.2,
+   "accesses": 5416720,
+   "induced_read_KB_block": 752.6,
+   "induced_write_KB_block": 657.9,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     345.9,
+     364.0
+    ],
+    "tape": [
+     406.7,
+     293.9
+    ],
+    "output": [
+     0.0,
+     889.3
+    ]
+   },
+   "arm": "affine4"
+  },
+  {
+   "policy": "QLRU-A",
+   "kappa": 1.3,
+   "accesses": 5617168,
+   "induced_read_KB_block": 847.3,
+   "induced_write_KB_block": 738.4,
+   "by_kind_KB_block": {
+    "input": [
+     51.3,
+     0.0
+    ],
+    "scratch": [
+     416.4,
+     436.2
+    ],
+    "tape": [
+     430.9,
+     302.2
+    ],
+    "output": [
+     0.0,
+     889.6
+    ]
+   },
+   "arm": "affine4"
+  }
+ ]
+}

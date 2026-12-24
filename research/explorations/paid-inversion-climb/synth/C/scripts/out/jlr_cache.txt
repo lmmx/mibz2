@@ -1,0 +1,22 @@
+x1-b1: chain1 miss 54->57 l2hit 4486->3783 | link1 miss 55->46 | chain3 miss 412->791 l2hit 2028->1737 | tape3 miss 129->225
+x1-b51: chain1 miss 27->17 l2hit 3919->3527 | link1 miss 39->24 | chain3 miss 283->650 l2hit 3169->2921 | tape3 miss 93->106
+x1-b106: chain1 miss 134->110 l2hit 5116->4395 | link1 miss 119->159 | chain3 miss 636->994 l2hit 2479->2235 | tape3 miss 285->246
+x1-b160: chain1 miss 0->0 l2hit 1230->954 | link1 miss 0->0 | chain3 miss 0->96 l2hit 1524->1543 | tape3 miss 0->16
+x1-b216: chain1 miss 18->6 l2hit 3762->3194 | link1 miss 34->8 | chain3 miss 195->472 l2hit 1846->1634 | tape3 miss 24->55
+x1-b270: chain1 miss 0->0 l2hit 192->32 | link1 miss 0->0 | chain3 miss 0->0 l2hit 339->486 | tape3 miss 0->0
+x1-b325: chain1 miss 21->4 l2hit 3575->3060 | link1 miss 28->6 | chain3 miss 296->677 l2hit 2506->2241 | tape3 miss 74->102
+x1-b379: chain1 miss 474->452 l2hit 7034->6568 | link1 miss 247->236 | chain3 miss 1247->1879 l2hit 3976->3409 | tape3 miss 477->494
+dev-b25: chain1 miss 25->3 l2hit 3721->3293 | link1 miss 21->12 | chain3 miss 292->847 l2hit 3073->2601 | tape3 miss 103->116
+dev-b75: chain1 miss 209->168 l2hit 5180->4899 | link1 miss 133->137 | chain3 miss 508->1434 l2hit 4363->3581 | tape3 miss 310->420
+dev-b175: chain1 miss 10->0 l2hit 3107->2808 | link1 miss 9->0 | chain3 miss 219->320 l2hit 2836->2823 | tape3 miss 54->32
+dev-b225: chain1 miss 84->162 l2hit 4913->4381 | link1 miss 86->127 | chain3 miss 566->1279 l2hit 3785->3158 | tape3 miss 205->386
+dev-b275: chain1 miss 63->142 l2hit 4504->4128 | link1 miss 77->133 | chain3 miss 420->1077 l2hit 3938->3370 | tape3 miss 172->206
+dev-b325: chain1 miss 214->149 l2hit 5260->5005 | link1 miss 112->116 | chain3 miss 478->1307 l2hit 4274->3587 | tape3 miss 206->354
+dev-b375: chain1 miss 44->3 l2hit 3987->3470 | link1 miss 47->20 | chain3 miss 580->1034 l2hit 2666->2252 | tape3 miss 242->341
+dev-b126: chain1 miss 178->178 l2hit 5546->5215 | link1 miss 158->139 | chain3 miss 524->1356 l2hit 4297->3611 | tape3 miss 249->401
+[x1] steps 84488 (scale 31.59) counts shipped->v4: chain1.l1 81175->85058, chain1.l2 29314->25513, chain1.miss 728->646, link1.l1 263107->264415, link1.l2 16638->15373, link1.miss 522->479, chain3.l1 32704->31875, chain3.l2 17867->16206, chain3.miss 3069->5559, tape3.l1 8495->8494, tape3.l2 5795->5634, tape3.miss 1082->1244
+   loop chain: L2 misses removed 82 (0.0010/step), L1 misses removed 3883 (0.0460/step) -> gain 0.09 (MLP) .. 0.39 (exposed) ms x1-equivalent
+   seal walks: L2 misses added 2490, L1 misses added 829 -> loss 0.21 (MLP) .. 1.21 (exposed) ms
+[dev] steps 110758 (scale 29.12) counts shipped->v4: chain1.l1 98173->101214, chain1.l2 36218->33199, chain1.miss 827->805, link1.l1 338232->339004, link1.l2 17899->17086, link1.miss 643->684, chain3.l1 48868->48050, chain3.l2 29232->24983, chain3.miss 3587->8654, tape3.l1 17137->17137, tape3.l2 7610->6895, tape3.miss 1541->2256
+   loop chain: L2 misses removed 22 (0.0002/step), L1 misses removed 3041 (0.0275/step) -> gain 0.06 (MLP) .. 0.26 (exposed) ms x1-equivalent
+   seal walks: L2 misses added 5067, L1 misses added 818 -> loss 0.38 (MLP) .. 2.20 (exposed) ms

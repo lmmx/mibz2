@@ -1,0 +1,15 @@
+{
+ "stats": {
+  "cases": 199528,
+  "fails": 0,
+  "with_links": 85343,
+  "guard": 61866,
+  "absorbed": 18981,
+  "err_parity_ok": 0,
+  "fold_errors": 0,
+  "stock_errors": 0,
+  "collisions_shift": 97796,
+  "seconds": 45.5
+ },
+ "fails": []
+}

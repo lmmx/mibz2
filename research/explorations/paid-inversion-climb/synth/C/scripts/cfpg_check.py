@@ -76,6 +76,13 @@ def links_tile(frm, to, w, n, shift=4, seed=0):
     return [int(cc[y]) if ok[y] else -1 for y in range(ns)]
 
 
+def cnt_hops_of(h, succ):
+    k = 0
+    while succ[h] >= 0:
+        h = succ[h]; k += 1
+    return k
+
+
 def chains_of(succ):
     """Heads (no predecessor) walked to tails; strips not reached from any head lie on closed exact cycles."""
     ns = len(succ)
@@ -96,6 +103,29 @@ def chains_of(succ):
         chains.append(ch)
     cyc = [i for i in range(ns) if not seen[i]]
     return chains, cyc
+
+
+# ------------------------------------------------------------------ branch predictors (screening proxies only)
+class Pred:
+    """Per-site 2-bit bimodal and a 14-bit gshare, fed (site, outcome); mispredict counts per site."""
+    def __init__(self):
+        self.bi = {}
+        self.gs = [1] * (1 << 14)
+        self.h = 0
+        self.mb = Counter()
+        self.mg = Counter()
+
+    def see(self, site, taken):
+        c = self.bi.get(site, 1)
+        if (c >= 2) != taken:
+            self.mb[site] += 1
+        self.bi[site] = min(3, c + 1) if taken else max(0, c - 1)
+        i = ((site * 0x9E3779B1) >> 18 ^ self.h) & 0x3FFF
+        g = self.gs[i]
+        if (g >= 2) != taken:
+            self.mg[site] += 1
+        self.gs[i] = min(3, g + 1) if taken else max(0, g - 1)
+        self.h = ((self.h << 1) | int(taken)) & 0x3FFF
 
 
 # ------------------------------------------------------------------ arena (shipped list structure)
@@ -138,7 +168,7 @@ class Arena:
         self.p[s][0] = prev
 
 
-def build(frm, to, w, c, n, first=None, succ=None, mode="stock"):
+def build(frm, to, w, c, n, first=None, succ=None, mode="stock", pred=None, alt=None):
     """Shipped classic build (mode 'stock'), or the 1a-bf fused fold (image pass first, domain pass second) on the
     links `succ`. mode 'raw': strips on closed exact cycles stay unfolded; 'del': cycles are deleted (M1); the
     returned dict says whether the 1a-bf cycle guard (hits == strips reached from heads) would fall back."""
@@ -191,10 +221,23 @@ def build(frm, to, w, c, n, first=None, succ=None, mode="stock"):
                         while fb < 256 and first[fb] < frm[i]:
                             ret[fb] = cum + (first[fb] - x); fb += 1
                         cum += frm[i] - x
+                if pred is not None:          # stock: `x < s.from` (101); fold: survivor with a carried gap (104)
+                    pred.see(101 if mode == "stock" else 104, (frm[i] > x) if mode == "stock"
+                             else (not absorbed[i] and gap + frm[i] - x > 0))
                 gap += frm[i] - x
                 x = frm[i] + w[i]
                 if absorbed[i]:
                     continue
+                if pred is not None and mode != "stock":   # head walk `while succ >= 0` (105), one test a hop + exit
+                    hk = cnt_hops_of(i, succ)
+                    for _ in range(hk):
+                        pred.see(105, True)
+                    pred.see(105, False)
+                    if alt is not None:        # the inventor's survivor-only model: walk, then the gap test (106)
+                        for _ in range(hk):
+                            alt.see(105, True)
+                        alt.see(105, False)
+                        alt.see(106, gap > 0)
                 if gap:
                     g = A.node(gap, b""); A.append(order[0], g, 0); A.append(term[1], g, 1); cnt["dgaps"] += 1
                 gap = 0
@@ -218,10 +261,15 @@ def build(frm, to, w, c, n, first=None, succ=None, mode="stock"):
             img = sorted(range(ns), key=lambda i: to[i])
             x = gap = 0
             for i in img:
+                if pred is not None:          # stock: `x < s.to` (102); fold: tail with a carried gap (103)
+                    pred.see(102 if mode == "stock" else 103, (to[i] > x) if mode == "stock"
+                             else (not hassucc[i] and gap + to[i] - x > 0))
                 gap += to[i] - x
                 x = to[i] + w[i]
                 if hassucc[i]:
                     continue
+                if alt is not None and mode != "stock":
+                    alt.see(107, gap > 0)
                 if gap:
                     g = A.node(gap, b""); A.append(order[1], g, 1); A.append(term[0], g, 0); cnt["igaps"] += 1
                 gap = 0
@@ -243,7 +291,7 @@ def build(frm, to, w, c, n, first=None, succ=None, mode="stock"):
     return A, cnt
 
 
-def bm8(A, left):
+def bm8(A, left, pred=None):
     """eliminate_narrow_bm8_avx2 (out_scratch_flat.rs:2060) on the Python arena; counts every step class."""
     P0, X0, P1, X1, W, WD = A.p[0], A.x[0], A.p[1], A.x[1], A.width, A.word
     st = Counter()
@@ -256,6 +304,8 @@ def bm8(A, left):
             break
         left -= wm
         st["steps"] += 1
+        if pred is not None:
+            pred.see(1, x == y)
         if x == y:
             st["sc"] += 1
             px, py = P0[x], P1[x]
@@ -263,6 +313,15 @@ def bm8(A, left):
             x, y = px, py
             aw, bw, wx, wy = W[x], W[y], WD[x], WD[y]
             continue
+        if pred is not None:
+            pred.see(2, not wx)
+            if wx:
+                pred.see(3, not wy)
+                if wy:
+                    pred.see(4, len(wx) <= 32 and len(wy) <= 32)
+            pred.see(5, aw < bw)
+            if aw >= bw:
+                pred.see(6, aw > bw)
         if not wx:
             wd = wy
         elif not wy:
@@ -279,6 +338,8 @@ def bm8(A, left):
             P0[x] = y; X0[x] = ny; X0[y] = x; P0[ny] = x
             W[x] = aw; WD[x] = wd
             bw -= aw
+            if pred is not None:
+                pred.see(7, ny == 0)
             if ny == 0:
                 wx = wd
             else:
@@ -289,6 +350,8 @@ def bm8(A, left):
             P1[y] = x; X1[y] = nx; X1[x] = y; P1[nx] = y
             W[y] = bw; WD[y] = wd
             aw -= bw
+            if pred is not None:
+                pred.see(8, nx == 0)
             if nx == 0:
                 wy = wd
             else:
@@ -300,6 +363,8 @@ def bm8(A, left):
             P0[x] = py0; X0[x] = ny0; X0[py0] = x; P0[ny0] = x
             py1 = P1[y]; X1[py1] = 0
             W[x] = aw; WD[x] = wd
+            if pred is not None:
+                pred.see(9, ny0 == 0)
             if ny0 == 0:
                 wx = wd
             else:
@@ -448,16 +513,20 @@ def part_a(log):
                  tile_collisions=ns - len(set(f >> 4 for f in frm)),
                  narrow=sum(1 for v in w if v < 17))
         for arm, succ, mode in (("stock", None, "stock"), ("fold", tl, "raw")):
-            A, bc = build(frm, to, w, c, n, first, succ, mode)
-            es = bm8(A, bc["interior"])
+            pb, pe, pa = Pred(), Pred(), Pred()
+            A, bc = build(frm, to, w, c, n, first, succ, mode, pb, pa)
+            es = bm8(A, bc["interior"], pe)
             bands, final = seal(A, thin_cnt)
             ok = check_rows(bands, ref_d, ref_w)
+            misp = dict(elim_mb=sum(pe.mb.values()), elim_mg=sum(pe.mg.values()),
+                        **{f"b{k}_mb": v for k, v in pb.mb.items()}, **{f"b{k}_mg": v for k, v in pb.mg.items()},
+                        **{f"alt{k}_mb": v for k, v in pa.mb.items()}, **{f"alt{k}_mg": v for k, v in pa.mg.items()})
             fl, fp, cov = aa_flags(bands, ref_y, bc["ret_start"])
             r[arm] = dict(exact=ok, init=bc["init_nodes"], dgaps=bc["dgaps"], igaps=bc["igaps"], final=final,
                           widest=bc["widest"], left=es["left"], ret_ok=bc["ret_start"] == ret_ref,
                           chain_words=bc["chain_words"], chain_bytes=bc["chain_bytes"], hops=bc["hops"],
                           cycles=bc["cycle_strips"], guard=bc["guard_fallback"],
-                          aa_flagged=fl, aa_fp=fp, aa_rows=cov,
+                          aa_flagged=fl, aa_fp=fp, aa_rows=cov, **misp,
                           **{k: es[k] for k in ("steps", "sc", "lt", "gt", "eq", "puts", "put_bytes", "cold")},
                           **band_classes(bands))
             r[arm + "_nonlit"] = sorted((b_[0], b_[1], b_[2], b_[3], b_[4]) for b_ in bands if b_[3])

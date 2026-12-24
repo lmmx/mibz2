@@ -1,0 +1,422 @@
+{
+ "x1": {
+  "counts": {
+   "cap_ns": 21957,
+   "cap_abs": 7033,
+   "ns": 755021.0,
+   "ab": 272487.0,
+   "rm_nodes": 669031.0,
+   "rm_steps": 545245.0,
+   "rm_puts": 362561.0,
+   "steps": 2668970.0,
+   "puts": 1647746.0,
+   "nodes": 1802974.0,
+   "chains2": 113746.0,
+   "gaps_all": 1047953.0,
+   "k_step": 36.628039768910384,
+   "k_ns": 34.386346039987245,
+   "rm_bands": 187968.93015854977,
+   "p_scale": 1.1267281395541897,
+   "rm_gaps": 396544.0,
+   "word_bytes": 386233.0,
+   "frac_nodes": 0.6289292025287109,
+   "frac_steps": 0.7957095808495412,
+   "frac_final": 0.8144156909538369,
+   "frac_bands": 0.8184688819533689,
+   "misp_step": 0.745608843859483,
+   "rm_misp": 301045.85886067443,
+   "stock_build_mb": 11446,
+   "m_inv": [
+    0.13972764949674363,
+    0.08480211322129617
+   ],
+   "m_sel": [
+    0.5905178303046864,
+    0.34913694949218926
+   ],
+   "lines_seq_delta": -48897.384068861866,
+   "lines_scat": 181044.11190053285,
+   "aa_delta": 7461.8370906772325
+  },
+  "reproduce": {
+   "S1": [
+    2.3531257249624824,
+    2.75640772
+   ],
+   "S2": [
+    4.3350332689417606,
+    6.673350831968886
+   ],
+   "S3": [
+    1.2405949390464286,
+    2.443596092061147
+   ],
+   "S4": [
+    0.7048834880945616,
+    2.182807198491387
+   ],
+   "gross": [
+    8.633637421045233,
+    14.056161842521421
+   ],
+   "cost": [
+    2.832922374121996,
+    1.414426703224985
+   ],
+   "net": 5.800715046923237,
+   "ceil": 12.641735139296436,
+   "c1_net": 7.373366463542112,
+   "c1_ceil": 15.681735139296435,
+   "c1_free": 10.206288837664108,
+   "share": 0.14630709096893602,
+   "link": 2.244866682134268
+  },
+  "mine": {
+   "sav": [
+    [
+     "arena: removed node emissions (inventor's model, 4.12 ns a node net of the misp share)",
+     2.3531257249624824,
+     2.75640772
+    ],
+    [
+     "eliminate: puts + link work + misp at the corrected 22.4 (range 3.48-4.78); ceiling 24.6 x step share",
+     4.3350332689417606,
+     5.025544311101286
+    ],
+    [
+     "seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
+     1.2405949390464286,
+     1.748111050474513
+    ],
+    [
+     "wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65",
+     0.7048834880945616,
+     1.6259312458714557
+    ],
+    [
+     "RLE1: 7462 fewer aa bands flagged (hits identical); ceiling ~30 ns a flagged band",
+     0.0,
+     0.22385511272031697
+    ]
+   ],
+   "cost": [
+    [
+     "tile fill, L order (inventor 0.40 / 0.20 ns a strip)",
+     0.3020084,
+     0.1510042
+    ],
+    [
+     "probe + validate fused in the image pass (inventor 1.0 / 0.5)",
+     0.7550209999999999,
+     0.37751049999999997
+    ],
+    [
+     "selects for the skip, both passes (inventor 0.40 / 0.20)",
+     0.3020084,
+     0.1510042
+    ],
+    [
+     "build misp, consistent select model: gap branch on every strip (bimodal 0.591, gshare 0.349 a strip; inventor's survivor-only 0.140)",
+     1.4588457281103369,
+     0.962160909910279
+    ],
+    [
+     "head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)",
+     0.4087305,
+     0.279026688
+    ],
+    [
+     "chain words: one put a chain >= 2 (census 113746 chains)",
+     0.6312902999999999,
+     0.070815935
+    ],
+    [
+     "first-touch order: table + survivors' slots first written scattered in image order, minus the stock's sequential slot/gap lines (seq 2.22 / 0.67 ns, scattered 4.85 / 2.22 ns a line)",
+     0.769511750084711,
+     0.3691566810930455
+    ],
+    [
+     "chain-node writes off the sequential stream (L2, 1.33 / 0.5 ns)",
+     0.15128218,
+     0.056873
+    ],
+    [
+     "invariant I for never-written absorbed slots (B5; zero 2 link words, if the proof needs it)",
+     0.10082019,
+     0.0
+    ]
+   ],
+   "gross": [
+    8.633637421045233,
+    11.379849440167572
+   ],
+   "costs": [
+    4.879518448195047,
+    2.4175521140033247
+   ],
+   "fold": [
+    3.7541189728501854,
+    8.962297326164247
+   ],
+   "p0": [
+    {
+     "build": 1.3892559036208663,
+     "elim": 0.0,
+     "seal": -0.815767193239771,
+     "wire": -0.1505807412153519
+    },
+    {
+     "build": 1.5121965022417398,
+     "elim": 0.9848829698133644,
+     "seal": -0.815767193239771,
+     "wire": 0.0
+    },
+    0.42290796916574336,
+    1.6813122788153332
+   ],
+   "c1": [
+    4.177026942015929,
+    10.64360960497958
+   ],
+   "free": 9.056545390210976,
+   "link": 2.244866682134268
+  },
+  "ev": {
+   "ratios": {
+    "build_r": 0.22496410624551322,
+    "build_c": 0.24487204532135176,
+    "elim": 0.05031470532138078,
+    "seal": 0.093039148686908,
+    "wire": 0.013820506176038772
+   },
+   "m1p_vm": {
+    "build": 28.370000000000005,
+    "elim": 15.320000000000022,
+    "seal": -9.090000000000003,
+    "wire": -8.08999999999999
+   },
+   "p0_vm": {
+    "build": 25.069999999999993,
+    "elim": 13.18999999999997,
+    "seal": -9.529999999999987,
+    "wire": -1.6000000000000085
+   },
+   "m1p_x1": {
+    "build": 2.4996861988514008,
+    "elim": 1.3090520694259031,
+    "seal": -0.9554128673240264,
+    "wire": -0.9302416861017522
+   }
+  }
+ },
+ "dev": {
+  "counts": {
+   "cap_ns": 24469,
+   "cap_abs": 5760,
+   "ns": 712671.2778320848,
+   "ab": 167762.74307543458,
+   "rm_nodes": 469240.54751533445,
+   "rm_steps": 391679.40431917435,
+   "rm_puts": 253275.1412819408,
+   "steps": 3225879.496102254,
+   "puts": 1736926.9003553153,
+   "nodes": 1902505.2327136218,
+   "chains2": 83706.61868034705,
+   "gaps_all": 1189833.954881537,
+   "k_step": 29.12547622837406,
+   "k_ns": 29.12547622837406,
+   "rm_bands": 145044.87161730282,
+   "p_scale": 1.0,
+   "rm_gaps": 301477.80443989986,
+   "word_bytes": 251469.36175578163,
+   "frac_nodes": 0.7533565009721223,
+   "frac_steps": 0.8785821340219216,
+   "frac_final": 0.8775740065130628,
+   "frac_bands": 0.8798262548262549,
+   "misp_step": 0.7444789541161813,
+   "rm_misp": 294997.3859790866,
+   "stock_build_mb": 8393,
+   "m_inv": [
+    0.16764068821774492,
+    0.1662103069189587
+   ],
+   "m_sel": [
+    0.62143937226695,
+    0.5829416813110466
+   ],
+   "lines_seq_delta": -25135.28598508681,
+   "lines_scat": 173558.71284488103,
+   "aa_delta": 6436.730246470667
+  },
+  "reproduce": {
+   "S1": [
+    1.651013481621754,
+    1.933271055763178
+   ],
+   "S2": [
+    3.3633008618495994,
+    4.904713658624063
+   ],
+   "S3": [
+    0.9572961526741985,
+    1.8855833310249366
+   ],
+   "S4": [
+    0.5439182685648856,
+    1.684347458930871
+   ],
+   "gross": [
+    6.515528764710437,
+    10.407915504343048
+   ],
+   "cost": [
+    2.4350995161209155,
+    1.2982701416631097
+   ],
+   "net": 4.080429248589521,
+   "ceil": 9.109645362679938,
+   "c1_net": 5.9693827881959045,
+   "c1_ceil": 12.149645362679937,
+   "c1_free": 8.40448230431682,
+   "share": 0.146,
+   "link": 2.2489907796973205
+  },
+  "mine": {
+   "sav": [
+    [
+     "arena: removed node emissions (inventor's model, 4.12 ns a node net of the misp share)",
+     1.651013481621754,
+     1.933271055763178
+    ],
+    [
+     "eliminate: puts + link work + misp at the corrected 22.4 (range 2.75-3.69); ceiling 24.6 x step share",
+     3.3633008618495994,
+     2.986879503060727
+    ],
+    [
+     "seal: removed literal bands, M1 measured 6.6 ns; ceiling elim_seal_band 9.3",
+     0.9572961526741985,
+     1.3489173060409163
+    ],
+    [
+     "wire: removed literal bands, measured coalescing 3.75 (dead-ends.tsv:251); ceiling wire_band 8.65",
+     0.5439182685648856,
+     1.2546381394896693
+    ],
+    [
+     "RLE1: 6437 fewer aa bands flagged (hits identical); ceiling ~30 ns a flagged band",
+     0.0,
+     0.19310190739412003
+    ]
+   ],
+   "cost": [
+    [
+     "tile fill, L order (inventor 0.40 / 0.20 ns a strip)",
+     0.28506851113283393,
+     0.14253425556641697
+    ],
+    [
+     "probe + validate fused in the image pass (inventor 1.0 / 0.5)",
+     0.7126712778320847,
+     0.35633563891604236
+    ],
+    [
+     "selects for the skip, both passes (inventor 0.40 / 0.20)",
+     0.28506851113283393,
+     0.14253425556641697
+    ],
+    [
+     "build misp, consistent select model: gap branch on every strip (bimodal 0.621, gshare 0.583 a strip; inventor's survivor-only 0.168)",
+     1.5664482066215848,
+     1.5163771441635754
+    ],
+    [
+     "head-walk hops (dependent, L1; inventor 1.5 / 1.024 ns)",
+     0.2516441146131519,
+     0.171789048909245
+    ],
+    [
+     "chain words: one put a chain >= 2 (census 83707 chains)",
+     0.4645717336759261,
+     0.04900157497090337
+    ],
+    [
+     "first-touch order: table + survivors' slots first written scattered in image order, minus the stock's sequential slot/gap lines (seq 2.22 / 0.67 ns, scattered 4.85 / 2.22 ns a line)",
+     0.7859594224107802,
+     0.36845970090562774
+    ],
+    [
+     "chain-node writes off the sequential stream (L2, 1.33 / 0.5 ns)",
+     0.11132980284486158,
+     0.04185330934017352
+    ],
+    [
+     "invariant I for never-written absorbed slots (B5; zero 2 link words, if the proof needs it)",
+     0.0620722149379108,
+     0.0
+    ]
+   ],
+   "gross": [
+    6.515528764710438,
+    7.71680791174861
+   ],
+   "costs": [
+    4.524833795201968,
+    2.788884928338401
+   ],
+   "fold": [
+    1.9906949695084695,
+    4.927922983410209
+   ],
+   "p0": [
+    {
+     "build": 1.6641061701359012,
+     "elim": 0.0,
+     "seal": -0.8790303184297569,
+     "wire": -0.16186918343953932
+    },
+    {
+     "build": 1.8113693260397035,
+     "elim": 1.0874577888789945,
+     "seal": -0.8790303184297569,
+     "wire": 0.0
+    },
+    0.6232066682666051,
+    2.019796796488941
+   ],
+   "c1": [
+    2.613901637775075,
+    6.94771977989915
+   ],
+   "free": 7.138735432977043,
+   "link": 2.2489907796973205
+  },
+  "ev": {
+   "ratios": {
+    "build_r": 0.22496410624551322,
+    "build_c": 0.24487204532135176,
+    "elim": 0.05031470532138078,
+    "seal": 0.093039148686908,
+    "wire": 0.013820506176038772
+   },
+   "m1p_vm": {
+    "build": 28.370000000000005,
+    "elim": 15.320000000000022,
+    "seal": -9.090000000000003,
+    "wire": -8.08999999999999
+   },
+   "p0_vm": {
+    "build": 25.069999999999993,
+    "elim": 13.18999999999997,
+    "seal": -9.529999999999987,
+    "wire": -1.6000000000000085
+   },
+   "m1p_x1": {
+    "build": 2.4996861988514008,
+    "elim": 1.3090520694259031,
+    "seal": -0.9554128673240264,
+    "wire": -0.9302416861017522
+   }
+  }
+ }
+}

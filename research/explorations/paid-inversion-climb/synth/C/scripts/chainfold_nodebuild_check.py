@@ -783,6 +783,34 @@ def screen_build(st, n, succ_hit, first):
 
 
 # ----------------------------------------------------------------------------- one capture block
+def band_partition_check(sb, fb):
+    """Non-literal bands identical (same k range, dst, word, in order) and every fold literal band the union
+    of consecutive stock literal bands (same letter, contiguous k and dst)."""
+    def split(bands):
+        k0, out = 0, []
+        for kend, dst, wd, a in bands:
+            out.append((k0, kend, dst, wd, a))
+            k0 = kend
+        return out
+    S, F = split(sb), split(fb)
+    nonlit_ok = [b for b in S if len(b[3]) > 1] == [b for b in F if len(b[3]) > 1]
+    lit_s = {b[0]: b for b in S if len(b[3]) == 1}
+    ok, merged = True, 0
+    for k0, kend, dst, _wd, a in (b for b in F if len(b[3]) == 1):
+        k, d, parts = k0, dst, 0
+        while k < kend:
+            b = lit_s.get(k)
+            if b is None or b[2] != d or b[4] != a:
+                ok = False
+                break
+            d += b[1] - b[0]
+            k = b[1]
+            parts += 1
+        ok = ok and k == kend
+        merged += parts - 1
+    return dict(nonlit_identical=nonlit_ok, lit_union_ok=ok, lit_merges=merged)
+
+
 def costs():
     lines = COSTS.read_text().splitlines()
     hdr = lines[0].split("\t")
@@ -872,6 +900,7 @@ def run_capture(b, C, tdir):
     res["aa_s0s1_violations"] = viol
     res["aa_letters_only_fold"] = sum(1 for a in f["aa"] if a not in s["aa"])
     res["rows_identical"] = rows_equal(band_rows(s["bands"]), band_rows(f["bands"]))
+    res.update(band_partition_check(s["bands"], f["bands"]))
     # removed band classes
     res["removed_lit"] = s["seal"]["lit"] - f["seal"]["lit"]
     res["removed_short"] = s["seal"]["short"] - f["seal"]["short"]
@@ -921,15 +950,17 @@ def cmd_captures():
               f" guard={f['guard']} init {s['init_nodes']}->{f['init_nodes']} steps {s['steps']}->{f['steps']}"
               f" eq {s['eq']}->{f['eq']} puts {s['puts']}->{f['puts']} bands {s['bands']}->{f['bands']}"
               f" lit {s['lit']}->{f['lit']} widest {s['widest']}->{f['widest']} aa {s['aa_bands']}->{f['aa_bands']}"
-              f" aa_eq={r['aa_hitseq_equal']} viol={r['aa_s0s1_violations']}", flush=True)
+              f" aa_eq={r['aa_hitseq_equal']} viol={r['aa_s0s1_violations']} nonlit_id={r['nonlit_identical']}"
+              f" lit_union={r['lit_union_ok']} merges={r['lit_merges']}", flush=True)
     tot = {}
     for r in rows:
         t = tot.setdefault("x1" if r["tag"].startswith("x1") else "dev", {})
         for k in ("n", "m", "ns", "links", "tile_missed", "lines_fill", "lines_probe", "lines_table", "lines_union",
                   "probe_current_tile", "probe_stale_valid_c", "chains", "removed_lit", "removed_short",
-                  "removed_long", "aa_letters_only_fold", "aa_s0s1_violations"):
+                  "removed_long", "aa_letters_only_fold", "aa_s0s1_violations", "lit_merges"):
             t[k] = t.get(k, 0) + r[k]
-        for k in ("strips_ok", "thin_ok", "ret_start_ok", "tile_ok", "aa_hitseq_equal", "rows_identical"):
+        for k in ("strips_ok", "thin_ok", "ret_start_ok", "tile_ok", "aa_hitseq_equal", "rows_identical",
+                  "nonlit_identical", "lit_union_ok"):
             t[k] = t.get(k, 0) + int(r[k])
         if "prod_match" in r:
             t["prod_match"] = t.get("prod_match", 0) + int(r["prod_match"])
@@ -1087,5 +1118,42 @@ def cmd_small():
                                                               indent=1))
 
 
+def cmd_bwt():
+    """Exhaustive valid BWT blocks: every text over {0,1} of length <= 12 and {0,1,2} of length <= 7 (periodic
+    texts included: their LF has several cycles), the true primary and every other p, LIMIT 0..3, tile shift
+    floor(log2(LIMIT+1)) with a stale random table; counts fold-active cases separately."""
+    t0 = __import__("time").time()
+    rng = random.Random(4012)
+    st = dict(cases=0, fails=0, fold_active=0, absorbed=0, guard=0, periodic_texts=0, primary_cases=0)
+    fails = []
+    for sigma, nmax in ((2, 12), (3, 7)):
+        for n in range(2, nmax + 1):
+            for t in product(range(sigma), repeat=n):
+                per = any(n % q == 0 and t[:q] * (n // q) == t for q in range(1, n))
+                st["periodic_texts"] += int(per)
+                L, p0 = bwt_rotations(list(t))
+                ps = (p0,) if n > 9 else tuple(range(n))
+                for p in ps:
+                    for limit in (0, 1, 2, 3):
+                        tdir = TileDir(64, shift=(limit + 1).bit_length() - 1, seed=rng.randrange(1 << 30))
+                        r = check_block(L, p, limit, tdir)
+                        if r is None:
+                            continue
+                        st["cases"] += 1
+                        st["primary_cases"] += int(p == p0)
+                        if r["stock"] is not True or r["fold"] is not True:
+                            st["fails"] += 1
+                            fails.append((t, p, limit, r))
+                        st["guard"] += int(r["guard"])
+                        st["absorbed"] += r["absorbed"]
+                        st["fold_active"] += int(r["absorbed"] > 0)
+    st["seconds"] = round(__import__("time").time() - t0, 1)
+    print("BWT", " ".join(f"{k}={v}" for k, v in st.items()))
+    for f in fails[:10]:
+        print("FAIL", f)
+    (HERE / "out").mkdir(exist_ok=True)
+    (HERE / "out/cnb_check.bwt.json").write_text(json.dumps(dict(stats=st, fails=[str(f) for f in fails[:50]]), indent=1))
+
+
 if __name__ == "__main__":
-    {"captures": cmd_captures, "small": cmd_small}[sys.argv[1] if len(sys.argv) > 1 else "captures"]()
+    {"captures": cmd_captures, "small": cmd_small, "bwt": cmd_bwt}[sys.argv[1] if len(sys.argv) > 1 else "captures"]()

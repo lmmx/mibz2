@@ -49,11 +49,9 @@ def pool():
     from cosched_cache import chase_program_order
     from load import load
     res = json.loads(OUT.read_text()) if OUT.exists() else {}
-    rows = res.get("pool", {})
+    rows = {}
     for tag, idx in blocks():
         name = f"{tag}-b{idx}"
-        if name in rows:
-            continue
         t0 = time.time()
         lv = np.load(HERE / f"out/drainchk_levels_{name}.npz")
         LEVELS, LIVE = lv["levels"], lv["live"]
