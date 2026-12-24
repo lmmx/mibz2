@@ -5,11 +5,11 @@
   "custodian": "b6ad4375c4e11fcc",
   "custody_deadline": "2026-12-24T08:32:08Z",
   "mode": "swarm",
-  "reason": "Preference for new decoder algorithms with >=3% whole-decoder upside on Wikidata x4. PR 3915 merged, PR 3918 handed off at b23fd2498a08. Both releases and preservation independently verified. One active. Bounded join. native archives=0; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Preference for new decoder algorithms with >=3% whole-decoder upside on Wikidata x4. Three started, zero refused. PR 3915 merged, 3918 and 3963 handed off at b23fd2498a08 and fa9bbc413dcf. All hold releases, preservation and idle states verified. Bounded join. native archives=0; verified terminal retirements=3; outstanding custody=0",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T06:32:08Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-24T07:01:49Z"
+  "updated_at": "2026-12-24T07:07:01Z"
 }
