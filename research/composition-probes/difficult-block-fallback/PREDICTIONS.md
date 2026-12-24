@@ -33,3 +33,11 @@ where the fallback does carry weight. No prediction; described, not judged.
 - At 1% or more: build the cheapest fallback and carry on.
 - **Blocks that barely pass** (0.20 n and up): price every cost that only they pay (scan, capped first pass,
   replay). Under 1% of the windows' block time: STOP that too. Otherwise prototype its removal.
+
+## Round 2, added after round 1 was read and before its download
+
+Round 1 read 0 blocks over the cap in 72 windows (P1 to P4 all inside their intervals). The frozen bound counts
+blocks as independent, and neighbouring blocks are not. So: 192 more windows of 1 MB at `(2k + 1)/384`, shifted
+past any earlier window they touch. Prediction: 0 windows with a block over the cap (0 to 2). Read as a bound on
+the share of *windows* that hold one. It changes no verdict by itself: if 3 or more windows hold one, the
+independence reading fails and the STOP is withdrawn.
