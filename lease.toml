@@ -11,4 +11,4 @@ question = "In the front of #3940 each run rebuilds its 16-rank packet in a regi
 draws_on = ["decoder-composition--program-retained-ranks@c92ce3b1f27f572753a54b6eeae244112be843b9"]
 checkpoint = "claude/project-thread-5a5okj"
 base = "9eaca3b5eb0c9f0ec3ef2b393d567b31a6f7b3ab"
-released = false
+released = true
