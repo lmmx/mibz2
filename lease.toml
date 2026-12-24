@@ -11,4 +11,4 @@ question = "Can sparse LF interval jumps acquire spaced text coordinates directl
 draws_on = ["ecaa416b42f140911c8e5e1849ad7215b77502ec:research/explorations/reimagined-decoder", "research/cost-map@b48edda38aa1e0ad51d221862831153ac2708dcf"]
 checkpoint = "research/lf-text-anchors"
 base = "b48edda38aa1e0ad51d221862831153ac2708dcf"
-released = false
+released = true
