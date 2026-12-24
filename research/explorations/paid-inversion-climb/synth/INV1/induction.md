@@ -164,7 +164,7 @@ stages at 0.5.33, so the simulated rates are a fair aggregate proxy; the i9 spli
 | 1. fewer steps (orders, pre-contraction, Schur-T, C3, SLP) | U_E share × eliminate; U_E = 1 − r2_E/steps = 0.3139 (233 blocks; captures 0.336 x1, 0.349 held-out) | 5.7-7.7 corrected, 10.25 stale | PROVED floor (census README:80; steps >= r2_E checked on 16/16 captures) × PRICED |
 | 2. fewer mispredicts | all simulated elimination Bcm 0.867-0.892 a step × 3.65 ns | 8.45-8.69 | PRICED (callgrind rate; i9 split UNKNOWN) |
 | 3. fewer instructions | eliminate − class 2 − a 1.5 ms uop floor (about 16 uops a step at IPC 6) | 8.3-14.4 | not killed by arithmetic: killed by records L192 (−35.6% Ir, 0.999 time), L237, L16 (binding is join ALU + throughput) |
-| 4. cheaper arena | whole stage less a write-once floor (1.8 M nodes, 4 words each, 2 stores a cycle, about 1.5 ms) | 8.3 stale (8.1-11.0 from callgrind Ir at IPC 4-3, UNKNOWN) | PRICED; L246 arena-free about 2.2 realistic (the stores are the cost) |
+| 4. cheaper arena | whole stage less a write-once floor (1.8 M nodes, 4 words each, 2 stores a cycle, about 1.5 ms) | 8.3 stale (8.3-11.9 if the stage is priced from callgrind, 208-249 Ir and 0.42-0.64 Bcm a strip, at IPC 4-3; UNKNOWN) | PRICED; L246 arena-free about 2.2 realistic (the stores are the cost) |
 
   Classes 1 and 2 are below 10.58 by arithmetic (class 1 even on the stale 32.666: 10.25); classes 3 and 4 have
   arithmetic ceilings that can pass the bar at the dear end of the price range, and are closed by measurement records
