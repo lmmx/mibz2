@@ -18,7 +18,8 @@ pub struct Block {
 }
 pub fn blocks(mut f: impl FnMut(&Block)) {
     let a: Vec<_> = std::env::args().collect();
-    let split = a[1].as_str();
+    let tail = a[1] == "tail";
+    let split = if tail { "distinct" } else { a[1].as_str() };
     let raw = std::fs::read(&a[2]).unwrap();
     let mut expected = BufReader::new(std::fs::File::open(&a[3]).unwrap());
     let mut scan = Scanner::new(SliceSource(&raw));
@@ -41,7 +42,7 @@ pub fn blocks(mut f: impl FnMut(&Block)) {
     let mut open = 0;
     let mut selected = 0;
     let mut pos = 0;
-    let mut id = 0;
+    let mut id = if tail { 3276 } else { 0 };
     let mut ll = vec![];
     let mut counts = [0; 256];
     let mut syms = vec![];

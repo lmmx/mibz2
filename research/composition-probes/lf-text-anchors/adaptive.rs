@@ -54,11 +54,15 @@ impl Measure {
         }
     }
 }
-fn census(b: &corpus::Block, dir: usize, map: &[Step]) {
+fn census(b: &corpus::Block, dir: usize, map: &[Step], choices: &[[u32; 4]]) {
     let mut table = vec![Action::default(); b.n];
     for cap in [8, 32, 128] {
         for w in [2, 4, 8, 16, 32, 64, u32::MAX] {
             for extra in [false, true] {
+                if !choices.is_empty() && !choices.contains(&[dir as u32, cap, w, u32::from(extra)])
+                {
+                    continue;
+                }
                 let mut m = Measure {
                     w,
                     cap,
@@ -107,6 +111,22 @@ fn census(b: &corpus::Block, dir: usize, map: &[Step]) {
     }
 }
 fn main() {
+    let choices: Vec<[u32; 4]> = std::env::args()
+        .nth(4)
+        .map(|p| {
+            std::fs::read_to_string(p)
+                .unwrap()
+                .lines()
+                .map(|s| {
+                    s.split_whitespace()
+                        .map(|x| x.parse::<u32>().unwrap())
+                        .collect::<Vec<_>>()
+                        .try_into()
+                        .unwrap()
+                })
+                .collect()
+        })
+        .unwrap_or_default();
     println!("id\tn\tm\tback\tcap\tw\textra\tentries\tchildren\tbytes\tqueries");
     corpus::blocks(|b| {
         let mut freq = [0u32; 256];
@@ -145,7 +165,7 @@ fn main() {
             y += width;
         }
         assert_eq!(b.p, (0..b.n).fold(b.p, |x, _| psi[x as usize].to));
-        census(b, 0, &psi);
-        census(b, 1, &lf);
+        census(b, 0, &psi, &choices);
+        census(b, 1, &lf, &choices);
     });
 }

@@ -284,7 +284,13 @@ mod overlap;
 fn main() {
     overlap::bench()
 }
-#[cfg(not(overlap))]
+#[cfg(pruned)]
+mod pruned;
+#[cfg(pruned)]
+fn main() {
+    pruned::bench()
+}
+#[cfg(not(any(overlap, pruned)))]
 fn main() {
     println!("id\tn\tm\tt\tlabelled\tseeds\tloops\tqueries\tused\tbase_ns\tlayer_ns\tquery_ns\temit_ns\tsettle_ns\tcrc_ns\tbytes\tr");
     corpus::blocks(|b| {

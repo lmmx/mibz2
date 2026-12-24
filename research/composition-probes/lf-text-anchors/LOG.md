@@ -312,3 +312,31 @@ primary blocks are reserved for per-block predictions. They participated
 in D's aggregate whole-call grid. The distinct tail has never been used
 to design or time an arm in this study. E evaluates only the winning
 training policies on unseen blocks to keep its CPU cap.
+
+## E, H training and unseen protocol
+
+E used 584.5 CPU seconds at c7b8a0fbd. At 4.45 the training charge
+passes on both orientations, a failed prediction. For P the selected
+policy is 32,8,extra. The charge is 0.8303 ns/B for 0.11676 probes,
+0.21208 records, 0.50456 examined children per row. At 1.33 choose
+8,4,extra. With free setup choose 128,2,extra. The reverse selections
+are identical. Freeze those six plus H's third P check (128,16,extra)
+in data/choices.tsv. Retain the same budgets, thresholds and input
+ordinals. E's reverse arm is still closure-conditioned.
+
+H passed all marks of all binary columns up to length ten and ternary
+up to seven including nonclosing examples, and bit-directory boundaries.
+It matches E's counts exactly on all three policies on every training
+block. H needs only 0.230 and 0.312 base probes at caps 32 and 128.
+Including all work after receiving runs, the 32 diagnostic costs 26.79
+ns/B. Even query alone is 4.92 and emission 1.65. Stop this implementation.
+Narrow records are still costly and the table is larger than B's table
+of *used* entries. Do not promote. The next question is avoiding the
+run-partition posting requirement itself.
+
+Lock A-H. Start the held and distinct checks in the background. The
+future designs do not use their counts or timing for design decisions.
+Raw times of these concurrent assertion passes are particularly noisy.
+Only correctness and counts are predictions. D on the second dump is
+a validation call per arm, no wall claim. The dense oracle, arbitrary
+binary bound and cover DP may run independently with no pairing.

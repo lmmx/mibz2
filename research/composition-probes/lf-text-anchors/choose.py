@@ -10,7 +10,10 @@ def read_e(name):
         for row in csv.DictReader(f,delimiter="\t"):
             key=tuple(int(row[k]) for k in ("back","cap","w","extra"))
             data[key].update({k:int(row[k]) for k in ("n","entries","children","bytes","queries")})
-    assert len(data)==84
+    if name=="train":
+        assert len(data)==84
+    else:
+        assert set(data)==choices(read_e("train"))
     return data
 
 def price(row,q=4.45,setup=0.294):
@@ -19,8 +22,15 @@ def price(row,q=4.45,setup=0.294):
 def choose(data,back,q=4.45,setup=0.294):
     return min((k for k in data if k[0]==back),key=lambda k:(price(data[k],q,setup),k[1],-k[2],k[3]))
 
+def choices(train):
+    return {choose(train,d,q,s) for d in (0,1) for q,s in ((4.45,.294),(1.33,.294),(4.45,0))} | {(0,128,16,1)}
+
 if __name__=="__main__":
     train=read_e("train")
+    if sys.argv[1:]==["--freeze"]:
+        for option in sorted(choices(train)):
+            print(*option)
+        sys.exit(0)
     print("policy split backward horizon width extend entries/n children/n token_B/n probes/n full fast free")
     for name in sys.argv[1:]:
         d=read_e(name)
