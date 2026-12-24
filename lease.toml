@@ -1,0 +1,14 @@
+id = "decoder-composition--chase-lane-drain"
+holder = "claude-code"
+instance = "18e28d0df59018fd"
+session = "fa6890b14cef"
+claimed_at = "2026-12-24T07:41:06+00:00"
+expires = "2026-12-24T13:41:06+00:00"
+owned_paths = ["research/composition-probes/chase-lane-drain/"]
+mechanisms = ["anchor-surplus-against-lane-drain"]
+programmes = ["decoder-composition"]
+question = "Open's shipped 12-lane chase starts 96 segments and refills a finished lane. Once no segment is left, lanes go idle while the longest residual finishes, and a lane whose segment ends inside a 32-step quantum spins on its sentinel. What share of lane-steps on held-out Wikidata Open blocks does no work, and does changing the segment supply or quantum remove enough of it, after paying for every extra anchor, page tail and spelling boundary, to shorten a fresh decode_parallel?"
+draws_on = ["research/explorations/wide-lane-chase@db20935fbd58a85f7134feb48366f389027abe8d", "docs/journal/2026-12-08-exchange/2026-12-10-anchor-cost-claude.md@db20935fbd58a85f7134feb48366f389027abe8d"]
+checkpoint = "claude/project-thread-fo7hzv"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
