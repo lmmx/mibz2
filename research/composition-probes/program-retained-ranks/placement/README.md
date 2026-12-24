@@ -73,3 +73,26 @@ By the rule. All eight jobs succeeded and none drew that CPU (`results/second-te
   same: how the build is laid out moves `random` by that much there, with no feature involved.
 - None of this says what happens on an EPYC 9V45. The rule allows one more dispatch, because none was drawn. It waits until the 0.5.36 History
   charts are published, so as not to take their runners.
+
+# Last dispatch, read back (run 51644712078): Unresolved, no EPYC 9V45
+
+By the rule, and the rule allows no further dispatch, so this diagnostic closes unresolved. All eight jobs succeeded and none drew that CPU
+(`results/last-dispatch.txt`, every round). `random`, `head/base` as built, then `head64/base64`:
+
+| job | CPU | 1 thread | aligned | 2 threads | aligned |
+|---|---|--:|--:|--:|--:|
+| 1 | EPYC 7763 | 1.004 [1.000, 1.008] | 1.000 [0.997, 1.003] | 0.983 [0.962, 1.004] | 1.001 [0.983, 1.019] |
+| 2 | EPYC 9V74 | 1.002 [0.990, 1.014] | 0.999 [0.990, 1.009] | 0.994 [0.967, 1.021] | 1.004 [0.982, 1.025] |
+| 3 | EPYC 9V74 | 0.993 [0.979, 1.007] | 0.997 [0.988, 1.005] | 0.990 [0.964, 1.016] | 1.003 [0.979, 1.027] |
+| 4 | EPYC 9V74 | 1.004 [0.993, 1.015] | 1.003 [0.995, 1.010] | 1.014 [0.993, 1.036] | 0.993 [0.970, 1.016] |
+| 6 | EPYC 9V74 | 0.999 [0.993, 1.006] | 1.001 [0.991, 1.011] | 0.995 [0.971, 1.019] | 0.994 [0.974, 1.014] |
+| 7 | EPYC 9V74 | 1.002 [0.995, 1.010] | 0.995 [0.980, 1.009] | 1.000 [0.971, 1.030] | 0.990 [0.968, 1.012] |
+| 5 | Xeon 8573C | 0.978 [0.974, 0.983] | 0.999 [0.991, 1.007] | 0.976 [0.955, 0.998] | 0.990 [0.970, 1.011] |
+| 8 | Xeon 8370C | 0.992 [0.989, 0.996] | 1.001 [0.997, 1.004] | 0.992 [0.966, 1.018] | 0.999 [0.973, 1.026] |
+
+- No job here is slower beyond noise at either thread count, as built or aligned. Both dispatches together: sixteen jobs on five CPUs. At 1 thread
+  `head/base` is at most 0.4% slower, and at 2 threads no as-built job is slower beyond noise.
+- The cause of CI's loss on the EPYC 9V45 is **not known**. These jobs cannot say whether it is placement or the feature there, and the CPUs above
+  are not evidence about that one.
+- CI's 2-thread figures time the streaming decoder. Pull request 4028 changes that decoder's kernel at 2 and 3 threads, so once it merges they
+  need measuring again at the head that would merge. The 1-thread figures are not affected by it.
