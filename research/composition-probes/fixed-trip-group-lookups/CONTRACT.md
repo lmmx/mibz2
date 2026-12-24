@@ -35,3 +35,14 @@ text <= 1.000 in both builds. Otherwise STOP.
 
 **Scale.** Huffman is 139 of 994 core-ms in the i9 per-block profile of the 0.5.35 cost map (14%),
 so 0.970 of it is 0.4% of a decode. VM cycles are not i9 cycles.
+
+## Addendum (after step 1 and the first timings)
+
+- *Scale, corrected.* The cost map's 0.5.35 stages sum to 1,093 core-ms, not 994, so Huffman is
+  12.7% and the bar is 0.38% of a decode.
+- *Step 1's fitted X was inflated.* It used one screen reading (67.4 ms for Wikidata) from a slow
+  spell of a noisy VM; the sum of per-block minima is 43.0 ms. The rule passes on either (0.633 and
+  0.946 with a 10-bit root), so step 2 went ahead. Both tables are kept.
+- *Variants used: two of three.* F handles an overflow out of line, G inline. Thresholds of the
+  selection rule were swept on the even blocks. The third was not spent: the per-group fit shows no
+  wider root could pass.
