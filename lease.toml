@@ -1,0 +1,13 @@
+id = "decoder-composition--difficult-block-fallback"
+holder = "claude-code"
+instance = "edad981916bf56fe"
+session = "6410fedbe221"
+claimed_at = "2026-12-24T07:46:40+00:00"
+expires = "2026-12-24T13:46:40+00:00"
+owned_paths = ["research/composition-probes/difficult-block-fallback/"]
+mechanisms = ["refused-block-fallback-inversion"]
+programmes = ["decoder-composition"]
+question = "On distinct Wikidata sampled across the whole dump, what do blocks refused by or barely inside Open admission cost on fresh decode_parallel, and can a cheaper fallback inversion or construction remove that cost without widening the retained-row cap?"
+checkpoint = "claude/project-thread-00mibe"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
