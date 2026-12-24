@@ -1,0 +1,11 @@
+action = "integrate-4017"
+by = "codex"
+claim = "decoder-composition--suffix-quota-links"
+critical = false
+declared_at = 1798114250
+dep = "pr:4017@0cc498d5a8bc08e74d4b4a2b3ea8027bf5f4a35e"
+independent = false
+key = "decoder-composition--suffix-quota-links--integrate-4017"
+next = "Integration only. Ready requested once at 0cc498d5a8bc08e74d4b4a2b3ea8027bf5f4a35e on #4017, still pending at handoff. Do not request it twice. Check for an existing merge or superseding head before acting. Reacquire decoder-composition--suffix-quota-links with its exact saved question and mechanism from origin/hold/decoder-composition--suffix-quota-links and checkpoint research/suffix-quota-links. Verify ownership and read frontier/deltas/2026-12-24-suffix-quota-links.md and research/composition-probes/suffix-quota-links/README.md. Rerun coord.py head-sha and checks --pr 4017 --sha 0cc498d5a8bc08e74d4b4a2b3ea8027bf5f4a35e. Resolve any actual CI failure per policy. When admissible squash with this exact expected head and an explicit message under frontier/OPERATIONS.md, confirm head-sha --merged, record disposition and release. Preserve the scoped STOP. No further constructor, hardware run or release work."
+priority = 2
+state = "waiting"
