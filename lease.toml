@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can Huffman's staged-chunk flush build the front's literal and digit bitmaps, so the front never rereads the symbols, and what is the free-handoff ceiling on the front-ranks route (#3940)?"
 checkpoint = "claude/project-thread-mfej2m"
 base = "1ac3b8100e6567a20608ca68c8df80f3dc0d3c1b"
-released = false
+released = true
