@@ -975,3 +975,14 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** (1) English Wikipedia articles are a secondary target, measured on pinned windows and reported apart from Wikidata. The acceptance rules do not change: a gain there is not a primary gain. (2) The front for blocks that use all 256 byte values is kept, and validated if its gain on binaries holds end to end with no Wikidata or breadth loss; its i9 time comes after the existing candidates. (3) Open's 0.27 n cap is not widened on #3973's evidence. (4) Existing STOPs stay closed.
 - **Applies:** `PERFORMANCE-POLICY.md` section 2, `CAPABILITIES.md`, `open-build-once` (its cap arm), #3935 (its cap commit), `decoder-composition--enwiki-fallback-route`.
+
+## 2026-12-24: #3992 may be promoted on binaries and source code, after an i9 comparison
+
+- **Source:** Louis, in direct session on 24 December 2026 (RULES D), answering the independent reviewer's question: may #3992 become a default although PERFORMANCE-POLICY §2 rule 1 asks for a gain on Wikidata or `text`, and it shows none?
+- **Observed:** 2026-12-24, 09:28 UTC.
+- **Owner's words, verbatim:**
+
+> Accept binaries and source code as secondary performance targets for #3992. No Wikidata or text speedup is required, but retain their non-regression guards. Finish independent B5 review and CI, then run a registered end-to-end i9 comparison after 0.5.36's release work. If the measured gain survives and the guards pass, promote it by default. Keep Wikidata ×4 as the primary objective; no general waiver of acceptance safeguards.
+
+- **Decision:** (1) For #3992 alone, a gain on binaries and source code stands in for rule 1's primary gain. (2) #3992 changes the default route, so its merge is the promotion and waits for the i9 comparison. (3) That comparison is registered and queued behind 0.5.36's i9 work. (4) No Wikidata or `text` cell may lose beyond noise: rule 2's allowances need a Wikidata gain, which #3992 does not claim. (5) The rule is unchanged for every other change.
+- **Applies:** #3992, `wide-symbol-front`, `wide-symbol-front-i9` (`research/composition-probes/wide-symbol-front-i9/README.md`).
