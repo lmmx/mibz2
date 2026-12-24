@@ -197,3 +197,9 @@ bash "$d/matched_check.sh" "$work" "$work/data"
 python3 "$d/owned.py" "$work" "$work/data" "$work/matched.tsv"
 python3 "$d/owned.py" "$work/matched.tsv"
 ```
+
+The [pattern instruction-count diagnostic](PATTERN.md) is reproducible with
+`python3 "$d/pattern.py" "$work" "$work/data"` on the exact VM binaries and
+Valgrind 3.24.0. It refuses an unmatched executable digest, even if the
+difference is a different build path. The raw profile identities, whole
+process instruction counts and active SIMD symbols are archived.

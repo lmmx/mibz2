@@ -124,3 +124,56 @@ The repair removes about 31 MiB of peak and 8,103 minor faults. The
 both layouts, and 335 passing tests. These results establish that ownership
 matters even where construction never starts. They do not justify changing
 the default. The [last mechanism](LAZY.md) targets remaining work on refusals.
+
+## Repair 2. Paid Wikidata gain, one auxiliary guard miss
+
+[Full table](results/lazy-summary.tsv), [6,464 raw fresh-process calls](results/lazy.tsv),
+[checks](results/lazy-checks.txt). The reference is the separately linked
+unmodified decoder. Each number is the median ratio over complete four-call
+brackets, not the ratio of the two timing columns. Negative margin means an
+overrun of the local budget. The decision uses API wall without a correction
+for steal. Whole-process user time and memory are diagnostic.
+
+| Input | Groups per layout | Default [95%] | Aligned [95%] | Margin in ms, default / aligned |
+|---|---:|---:|---:|---:|
+| Wikidata x1 | 32 | 0.9140 [0.8938, 0.9577] | 0.9159 [0.8640, 0.9659] | +25.81 / +26.00 |
+| Distinct prefix | 8 | 0.9280 [0.9092, 1.0532] | 0.9442 [0.8707, 0.9700] | +352.40 / +212.54 |
+| text | 128 | 0.9880 [0.9669, 1.0054] | 0.9901 [0.9692, 1.0049] | +5.35 / +4.35 |
+| records | 128 | 1.0064 [0.9720, 1.0181] | 1.0116 [0.9910, 1.0300] | +7.08 / +2.60 |
+| random | 128 | 1.0086 [0.9749, 1.0255] | 1.0021 [0.9801, 1.0254] | +4.43 / +8.48 |
+| runs | 128 | 1.0035 [0.9893, 1.0194] | 0.9963 [0.9833, 1.0138] | +0.47 / +0.77 |
+| onebyte | 128 | 0.9886 [0.9743, 1.0018] | 0.9970 [0.9830, 1.0191] | +1.58 / +1.04 |
+| pattern | 128 | 1.0131 [0.9967, 1.0303] | **1.0156** [0.9973, 1.0288] | +0.30 / **−0.095** |
+
+Both x1 results clear the cost bound with the constructor, allocation,
+delivery and scratch destruction inside the clock. Process user time ratios
+0.911 / 0.900 move in the same direction. Peak ratios are 1.014 / 1.014
+on x1, 1.001 / 1.001 on distinct. The default distinct interval still includes
+a tie. Both distinct points meet the registered median test. Across all
+cells, CPU 4 reported 29,338 / 28,775 steal ticks during stock / trial
+processes (100 ticks/s). The count covers process startup and input too.
+
+The lazy field replaces 4,248 inline bytes with eight. Neither runs, onebyte,
+pattern, records nor random acquired it. Both Wikidata and text did.
+Onebyte required 13,141 minor faults against 13,135 in stock in both builds.
+The expanded-buffer penalty of X is absent. The reader, including the
+fallback, passed 336 library tests with seven ignored, both byte checks and
+both 1,024-edit error-transcript checks.
+
+**Local screen verdict** remains a miss. One of 12 guard points is over
+the registered 1.015 limit. Every guard interval spans one. No evidence of
+a resolved guard regression and no claim of equivalence. This is the second
+and last repair. It does not change the STOPs above. The standing
+[policy](../../../docs/team/PERFORMANCE-POLICY.md) distinguishes auxiliary
+targets from production criteria. Neither a local win nor a missed local
+point threshold can decide adoption.
+
+### Pattern diagnostics
+
+[Counter test](PATTERN.md), [results for the original executables](results/pattern-ir.txt).
+All four profiles reached the same AVX2 stock front, fill, reverse copy and
+RLE1 kernels and the carry-less multiply CRC. None entered the rank writer.
+The instruction-count ratios were 1.0000734 / 1.0000722. This is well
+inside the predicted half percent. It rules out an extra pass of substantial
+instruction cost on this input. It cannot rule out code placement, cache
+effects or a regression in elapsed time. No new timing or score substituted.
