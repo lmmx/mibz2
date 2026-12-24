@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-decode-parallel-low-thread-i9/20261224T095802Z-60cb1b75fe68",
+ "bundle": "decode-parallel-low-thread/run-20261224T095858Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5030932c763ebb0dcf208008f8b69e6325b915ca",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "decode-parallel-low-thread/run-20261224T095858Z",
+ "schema": 1,
+ "sha256": "0f6a99ef6cb4d5a9e523ca74759618344137819ce8716adfa329eaa53a77b20a",
+ "size": 860721
+}
