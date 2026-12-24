@@ -1262,6 +1262,24 @@ class DepartBatchTests(unittest.TestCase):
         fetches = [c for c in calls if c[0] == "fetch"]
         self.assertEqual([c[-2:] for c in fetches], [("origin", "refs/heads/master")])
 
+    def test_a_clone_that_fetches_into_its_own_branches_keeps_its_unpushed_work(self):
+        mine = self.grow(self.a, "origin/master")
+        _git(self.a, "branch", "mine", mine)
+        moved = self.grow(self.sb.seed, "origin/master", name="moved")
+        self.publish(self.sb.seed, mine=moved)
+        _git(self.a, "config", "remote.origin.fetch", "+refs/heads/*:refs/heads/*")
+        rc, out, _ = self.depart()
+        self.assertEqual(rc, 1, out)
+        self.assertEqual(_git(self.a, "rev-parse", "mine"), mine)
+
+    def test_a_branch_name_with_unicode_spaces_is_read_whole(self):
+        sha = self.grow(self.a, "origin/master")
+        for i, space in enumerate(("\u00a0", "\u2028", "\u0085")):
+            self.publish(self.a, **{f"a{space}b{i}": sha})
+        _git(self.a, "branch", "x\u2028y", sha)
+        rc, out, _ = self.depart()
+        self.assertEqual(rc, 0, out)
+
     def corrupt(self, repo, sha):
         path = repo / ".git" / "objects" / sha[:2] / sha[2:]
         path.chmod(0o644)
@@ -1475,6 +1493,8 @@ class DepartBatchTests(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertIn("local-only: renamed (1 commit)", out)
         self.assertEqual(self.per_ref(c)[1], 1)
+        _git(c, "branch", "-m", "renamed", "mine")
+        self.assertEqual(self.depart(repo=c)[0], 0)  # found by its name; the old check missed it
 
     def test_retirement_still_fetches_the_evidence_it_reads(self):
         m = self.load(self.a)

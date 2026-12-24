@@ -32,7 +32,7 @@ The incident reports do not say whether the other checkouts were partial or how 
 `depart` lists origin's live branches and asks, in one `rev-list`, which of those commits are already in the clone. A second `rev-list` walks from every local tip at once and lists what none of them reaches. If it lists no tip, every tip is on a branch that origin has now, and no fetch could change that. Otherwise it fetches the live branches named like the local ones, and `master`, and asks again. Only then does it fetch everything. A partial clone asks for all absent tips in one request. Each step reads origin and the local refs anew.
 
 - **Unchanged:** the evidence (reachable from a branch origin lists at that moment, never a tracking ref), the `--prune` conditions and the output lines. The per-ref check is kept in the tests as an oracle and agrees on random histories with merges and unrelated roots.
-- **Changed on purpose:** if origin can be listed but not fetched, work already confirmed by the listing now passes. It used to be `UNKNOWN`. Anything unsettled is still `UNKNOWN`. A local branch that names a tree or a blob used to pass and is now refused.
+- **Changed on purpose:** if origin can be listed but not fetched, work already confirmed by the listing now passes. It used to be `UNKNOWN`. Anything unsettled is still `UNKNOWN`. A local branch that names a tree or a blob used to pass and is now refused. In a full single-branch clone, work that origin holds under a branch of the same name that has since moved on used to be reported as unpreserved, and now passes.
 - **Moved:** retiring a peer reads evidence from tracking refs that `depart` used to refresh. That path now does its own fetch, and refuses if it fails.
 - **Not batched:** `--prune` still deletes one branch per process. `update-ref --stdin` is one transaction, so one branch that moved would keep all the others.
 - **Holds:** `depart` never read them. Retirement checks them separately, and that code is untouched.
@@ -46,7 +46,11 @@ The first version (15f1864e) was found not fit. Three states that the old check 
 2. **A commit made while the fetch ran.** Local refs were read once, before it.
 3. **A branch whose tip is a tag object.** The walk lists the commit under the tag, and the code looked for the tag. `--prune` could then delete the only branch holding a unique commit.
 
-Each is now a test. Testing the repair turned up a slow case too: once `master` moved on, a fresh clone went back to fetching everything. That is why the step in between exists.
+Each is now a test. The second review (2f9f16a5) closed them and found that the step in between could itself overwrite a local branch, in a clone whose refspec fetches into its own branches, and then call it preserved. That step now writes no refs. It also found that a Unicode space in an origin branch's name crashed the check. Both are fixed and tested.
+
+The full fetch has the same flaw under such a refspec with a detached HEAD, before and after this change. It is left as it was.
+
+Testing the first repair turned up a slow case too: once `master` moved on, a fresh clone went back to fetching everything. That is why the step in between exists.
 
 The reviewer's random comparison, run again on 180 new repositories after the repair, found no false "preserved" and no lost commit in either version. Two repositories differed, both with commit dates far out of order: one in a count, one in which branches were called redundant.
 

@@ -3095,7 +3095,8 @@ FETCH_QUIETLY = ("-q", "--no-tags", "--no-write-fetch-head")
 def _live_heads():
     """{branch: tip} on origin now, or None if it cannot be listed."""
     rc, out = git("ls-remote", "--heads", "origin")
-    rows = [line.split() for line in out.splitlines() if line.strip()]
+    # A branch name may hold characters that `split()` and `splitlines()` take for whitespace.
+    rows = [line.split("\t") for line in out.split("\n") if line.strip()]
     return None if rc else {ref.removeprefix("refs/heads/"): sha for sha, ref in rows}
 
 
@@ -3105,7 +3106,7 @@ def _local_tips():
     # A damaged ref is left out of that list, and of `stash list`, with only a warning.
     if rc or git("rev-list", "--no-walk", "--quiet", "--all")[0]:
         return "local refs unreadable", {}, None, None
-    heads = dict(line.rsplit(" ", 1) for line in filter(None, refs.splitlines()))
+    heads = dict(line.rsplit(" ", 1) for line in filter(None, refs.split("\n")))
     rc_h, current = git("symbolic-ref", "-q", "--short", "HEAD")
     if rc_h == 0:
         return None, heads, current, None
@@ -3173,7 +3174,8 @@ def depart(prune=False):
     Read-only by default. The live origin branches are read with ls-remote; a local branch is
     *redundant* only if its tip is reachable from one of them (a cached tracking ref or a squash
     merge proves nothing). The live branches whose commits are already here are asked first; if they
-    leave anything unsettled, origin is fetched and listed again before the answer. Anything else on
+    leave anything unsettled, the likeliest few branches are fetched, then all of them, with origin
+    and the local refs read again each time. Anything else on
     a local branch, on a detached HEAD, in a stash or uncommitted is unpreserved and is reported,
     never removed. `--prune` removes redundant branches, except the checked-out one, and only with a
     clean worktree, no stash and a single worktree; each deletion is compare-and-swap on the tip
@@ -3190,7 +3192,9 @@ def depart(prune=False):
             near = [n for n in sorted({*heads, "master"}) if live.get(n, "") in absent]
             if not near:
                 continue
-            git("fetch", *FETCH_QUIETLY, "origin", *(f"refs/heads/{name}" for name in near))
+            # `--refmap=`: a clone configured to fetch into its own branches must not do so here.
+            wanted = [f"refs/heads/{name}" for name in near]
+            git("fetch", *FETCH_QUIETLY, "--refmap=", "origin", *wanted)
         elif step == "all":
             rc = git("fetch", "-q", "--no-tags", "--prune", "origin")[0]
         live = _live_heads()
