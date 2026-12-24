@@ -57,9 +57,9 @@ What the change's own last heads showed, before it landed. They ran under the ne
 | | what ran | runner min | the gate |
 |---|---|---:|---|
 | pushed | frontier, attribution, pre-commit, `ready.yml` | 6.7 | refused: 6 checks never requested, 23 omitted as out of reach |
-| labelled | `check-commit`, `ledger`, `scope`, `changelog-policy`, recipe validation | 4.9 | passed: 9 validated, 23 omitted |
+| labelled | `check-commit`, `ledger`, `scope`, `changelog-policy`, recipe validation, `ready.yml` | 5.2 | passed: 9 validated, 23 omitted |
 
-The decoder's tests, the wheels, the fuzzers and Python were all skipped. `check` failed once, because the description lacked its claim line. The gate called it failed until the same check passed. On 23 December a pull request head cost 69 runner minutes on average (8,739 over 126 heads).
+The decoder's tests, the wheels, the fuzzers and Python were all skipped. `check` failed once, because the description lacked its claim line. The gate called it failed until the same check passed. That repeat, set off by editing the description, cost another 4.7 minutes and is not in the table. On 23 December a pull request head cost 69 runner minutes on average (8,739 over 126 heads).
 
 The queue itself cannot be compared yet. In the three and a half hours before the merge it was already quiet: the median wait of all jobs was 0.1 minutes and the 90th percentile 4.7. A quiet night after the merge would prove nothing.
 
