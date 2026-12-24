@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is #3992 at 27a820d6 memory-safe and exact (B5): front_avx2_u8 and finish_neon with the symbol-256 side list, find_runs_avx2 with 62-byte windows, Buffer::finish with fixed-width short pieces?"
 checkpoint = "claude/project-thread-j7oc33"
 base = "fa7fb0c8735fed3dbbba0ab0c6a1f0f6d20e7bbf"
-released = false
+released = true
