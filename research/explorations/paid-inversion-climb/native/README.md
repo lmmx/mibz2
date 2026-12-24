@@ -1,0 +1,14 @@
+# Native lane (narrow): one checked climb body at a time
+
+Admission (principal, 2026-12-24T19:10Z): a climb body enters when its checked or inventor realistic saving clears
+the 10.58 ms x1 bar with a charged ceiling at least 1.3x the bar, rule 8 has passed (synth/CAL/VERDICT.md), and
+its build can overlap its own adversarial check; timing waits for that check. Script:
+synth/workflow/pic-native.js (build -> independent review -> gated serial screen). Each body gets
+native/<key>/{BUILD,REVIEW,SCREEN}.md, its PATCH.py (cand_kernel.py) and small logs; the scratch tree is
+/home/user/scratch/pic/kernel/cand-<key>. Timings hold /home/user/scratch/pic/timing.lock, wait for a one-minute
+load below 1.0 and pin one core. No CPU-cycle counters exist on this VM (msr PMU: tsc and smi only), so kernel
+decisions are paired tier ratios.
+
+| key | body | tier | run | admitted on | status |
+|---|---|---|---|---|---|
+| csp | S1 class-split page spelling (synth/INV1/spelling.md s2) | L | wf_5b9581d1-ba6 | est 10.93 / ceiling 16.05 (inventor; check running) | build |
