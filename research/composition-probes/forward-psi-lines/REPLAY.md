@@ -42,3 +42,102 @@ python3 "$P/price.py" "$V/results"
 For offline replay before the inputs step, put the e00 through e11 raw 2 MB ranges in the data directory. If Wikimedia has rotated the 20261201 dump, check the [original manifest](../enwiki-fallback-route/results/windows.tsv) against stored copies. The measured readers also verify the full output of every invocation. The archived readings stay fixed across later reproduction attempts.
 
 The [identity log](results/identity.txt) records the two actual binaries. Addresses and executable digests can depend on directory and toolchain. The stock AVX2 fill and 32-lane room walk remain present for ordinary paths in the historical build. The in-reader dispatch plus the ordered keys and the separate historical constructor and room-walk symbols identify the exercised path.
+
+## Complete the structural and paid comparisons
+
+The fixed observations require only Python with assertions to rescore. Use a temporary directory for output. The last command uses the archived uninstrumented comparisons.
+
+```sh
+set -eu
+P=$PWD/research/composition-probes/forward-psi-lines
+R=$P/results
+T=$(mktemp -d)
+python3 "$P/price.py" > "$T/price.txt"
+python3 "$P/relay_price.py" > "$T/relay.txt"
+python3 "$P/repair_price.py" > "$T/repair-price.txt"
+for b in relay strip; do
+    python3 "$P/score.py" "$R" "$b" > "$T/$b-paid.txt"
+done
+python3 "$P/stream.py" report train "$R/train.tsv" > "$T/train.txt"
+for file in "$T"/*.txt; do cmp "$file" "$R/${file##*/}"; done
+```
+
+For new measurements continue in the original disposable V from above. Build the diagnostic and paid versions separately. GNU patch, gcc-compatible binutils and rustfmt were available here. The first decision stopped the direct exits and used only their counts. The next decision used the original observations plus the per-tile count log. The scorer for the final intervention, repair_price.py, deliberately reads the original observations in its own results directory.
+
+```sh
+python3 "$P/relay_count.py" "$V" "$V/results"
+python3 "$P/relay_price.py" "$V/results"
+for b in relay strip; do
+    m=$V/tests-$b
+    mkdir "$m"
+    cp "$P/exercise.rs" "$m/"
+    if [ "$b" = strip ]; then
+        patch --fuzz=0 -s -o "$m/forward.rs" "$P/forward.rs" "$P/strip.patch"
+    else
+        cp "$P/forward.rs" "$m/"
+    fi
+    rustc --edition 2021 -O --test -Coverflow-checks=yes -Cdebug-assertions=yes "$m/exercise.rs" -o "$m/verify"
+    "$m/verify" --test-threads=1 --nocapture
+    for kind in check clock; do
+        python3 "$P/paid.py" "$V" "$b-$kind"
+        cmp "$m/forward.rs" "$V/copy-$b-$kind/src/bwt/forward.rs"
+    done
+    python3 "$P/checks.py" "$V" train "$b" > "$V/results/$b-checks.txt"
+    python3 "$P/checks.py" "$V" corrupt "$b" >> "$V/results/$b-checks.txt"
+    python3 "$P/identity.py" "$V/$b-clock"
+    objdump -Cd --no-show-raw-insn "$V/$b-clock" > "$V/$b.asm"
+    python3 "$P/study.py" "$V" "$V/results" "$b"
+    python3 "$P/score.py" "$V/results" "$b"
+done
+for b in base strip; do python3 "$P/paid.py" "$V" "$b"; done
+cmp "$V/copy-base/examples/links.rs" "$V/copy-strip/examples/links.rs"
+python3 "$P/identity.py" "$V/base" "$V/strip"
+getconf CLK_TCK
+python3 "$P/stream.py" run train "$V/results/train.tsv" "$V"
+```
+
+The streaming log reuses the pinned panel.py on the same release tree. It does not call the kernel microbenchmark. The independent output must be present for every invocation. In the archive, relay-loop.txt is the full batch backedge in Forward::walk. Strip has its own steps symbol. Both scatter excerpts are the corresponding complete functions, as emitted by objdump.
+
+## Held controls
+
+The first streaming decision uses commit 15b6e2424f6a7ed401617882d0c21e93ba2fdb5e. The v04 overlap and v12 supplement were fixed there, before training calls or any v download. The ranges and decoded files are listed in [reserved.txt](results/reserved.txt). With an offline mirror, put v00 through v12 in V/data first. The e, h, u and v manifests refer to **compressed** byte offsets. Avoid assuming independence of the two highly overlapping v aggregates. The vclean control uses only ranges disjoint from the three earlier sets.
+
+Generate the known controls as in [the original input construction](https://github.com/lmmx/mibz2/blob/dfc94dbf99bd9d6e934581fbe691a8509b0b6546/research/composition-probes/fallback-page-links/REPLAY.md), or reuse the already checked phase, random and Wikidata. The held script from that study also fetches the h windows. Supply those from the original manifest if using offline inputs. They do not enter this panel. Use the earlier pinned e corpus checkout, with no local changes in src, for the windows binary.
+
+```sh
+set -eo pipefail
+D=$V/corpus/research/composition-probes/fallback-page-links
+git fetch origin bench-data:refs/remotes/origin/bench-data
+git archive origin/bench-data windows/wikidata-20261019 | tar -xf - -C "$V"
+(
+    cd "$V/corpus"
+    python3 "$D/inputs.py" "$V/data" held
+    python3 bench/wikidata.py build bench/wikidata.json "$V/windows/wikidata-20261019" \
+        target/release/examples/windows "$V/data/wikidata.bz2"
+    for x in phase random wikidata; do
+        lbzip2 -dc -n2 "$V/data/$x.bz2" > "$V/data/$x.out"
+    done
+)
+python3 "$P/reserved.py" "$V/data" "$V/corpus/target/release/examples/windows"
+(
+    cd "$V/data"
+    grep -E '  (random|wikidata|phase)\.' "$D/results/corpora.sha256" | sha256sum -c -
+    sed -nE 's/^([0-9a-f]{64}) ([^ ]+)$/\1  \2/p' "$P/results/reserved.txt" | sha256sum -c - > "$V/verified"
+    test "$(wc -l < "$V/verified")" = 32
+)
+python3 "$P/unclocked.py" "$V"
+python3 "$P/checks.py" "$V" held relay strip
+```
+
+The v manifest has one space between each final hash and its filename. An initial two-space grep found no checksums. The transformation above verifies all 32 of them without altering the captured manifest.
+
+The synthetic checks also passed on rustc 1.80.0, the crate's minimum Rust version. [The log](results/msrv.txt) gives relay first, then strip. Repeat the two isolated test compiles with rustc +1.80.0 and the exact same flags. This checks the new module on that version. The decoder measurements all used 1.99.1.
+
+```sh
+python3 "$P/stream.py" run held "$V/results/held.tsv" "$V"
+python3 "$P/resources.py" "$V/results"
+python3 "$P/stream.py" report held "$R/held.tsv" > "$T/held.txt"
+cmp "$T/held.txt" "$R/held.txt"
+python3 "$P/resources.py" "$R" > "$T/all-resources.txt"
+cmp "$T/all-resources.txt" "$R/all-resources.txt"
+```
