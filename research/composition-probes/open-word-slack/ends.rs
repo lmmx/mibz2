@@ -17,6 +17,7 @@ struct Count {
     logical: usize,
     vectors: usize,
     spared: usize,
+    used: usize,
     saved: usize,
     hot: usize,
     aliases: usize,
@@ -105,6 +106,7 @@ fn cold<const R: usize, const AUDIT: bool>(
             if AUDIT {
                 c.extended += 1;
                 c.spared += m;
+                c.used += n;
                 c.saved += vector_bytes(m);
             }
             return TAG | len | a as u32;
@@ -119,6 +121,7 @@ fn cold<const R: usize, const AUDIT: bool>(
                 c.extended += 1;
                 c.prefix += 1;
                 c.spared += n;
+                c.used += m;
                 c.saved += vector_bytes(n);
             }
             return TAG | len | (b - m) as u32;
@@ -161,6 +164,10 @@ impl<L: Links> FlatSliceElim<'_, '_, L> {
         match ARM.get() {
             1 => self.checked::<0, false>(remaining, steps, &mut c),
             2 => self.checked::<ROOM, false>(remaining, steps, &mut c),
+            4 => {
+                self.tape.limit = self.tape.limit.min(4096);
+                self.checked::<ROOM, false>(remaining, steps, &mut c);
+            }
             3 => {
                 let mut nodes = self.a.to_vec();
                 let mut tape = self.tape.v.to_vec();
@@ -178,7 +185,7 @@ impl<L: Links> FlatSliceElim<'_, '_, L> {
                 assert_eq!((left, taken), (*remaining, *steps));
                 assert_eq!(
                     self.tape.stop,
-                    256 + c.logical - c.spared + 2 * (ROOM + 1) * c.fresh
+                    256 + c.logical - c.spared - c.used + 2 * (ROOM + 1) * c.fresh
                 );
                 assert_eq!(reference.tape.stop, 256 + c.logical);
                 assert_eq!(c.joins, c.hot + c.cold);
@@ -199,7 +206,7 @@ impl<L: Links> FlatSliceElim<'_, '_, L> {
                     }
                 }
                 println!(
-                    "counts {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
+                    "counts {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {} {}",
                     taken,
                     self.nodes,
                     c.closed,
@@ -211,6 +218,7 @@ impl<L: Links> FlatSliceElim<'_, '_, L> {
                     c.logical,
                     c.vectors,
                     c.spared,
+                    c.used,
                     c.saved,
                     c.aliases,
                     reference.tape.stop,

@@ -24,6 +24,13 @@ pub fn driver() {
             );
         }
     }
+    ARM.set(4);
+    RETRIES.set(0);
+    assert_eq!(
+        crate::decode(&data).unwrap().as_slice(),
+        expected.as_slice()
+    );
+    println!("fallbacks {}", RETRIES.get());
     ARM.set(3);
     assert_eq!(
         crate::decode(&data).unwrap().as_slice(),
