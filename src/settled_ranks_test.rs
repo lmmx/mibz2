@@ -159,7 +159,7 @@ fn settled_ranks_build_again_after_a_spent_walk() {
     }
 }
 
-/// A worker whose blocks the open kernel keeps refusing late asks for one block in 15
+/// A worker whose blocks the open kernel keeps refusing late asks for one block in 14
 #[test]
 fn settled_ranks_pause_after_refusals() {
     if !ready() {
@@ -183,6 +183,43 @@ fn settled_ranks_pause_after_refusals() {
     let asked: Vec<bool> = (0..15).map(|_| crate::queue_ranks(&b, k, &mut s)).collect();
     assert_eq!(asked.iter().filter(|&&x| x).count(), 2, "{asked:?}");
     assert!(asked[13] && asked[14], "{asked:?}");
+}
+
+/// Blocks the front queues and the constructor then declines (more nodes than its links can name)
+/// count as refusals: after two, the worker stops reading them twice
+#[test]
+fn settled_ranks_pause_after_the_constructor_declines() {
+    if !ready() {
+        return;
+    }
+    let k = Kernels::detect();
+    let mut rng = Rng(5);
+    let lines: Vec<Vec<u8>> = (0..700)
+        .map(|_| (0..40).map(|_| b' ' + rng.below(90) as u8).collect())
+        .collect();
+    let data: Vec<u8> = (0..22_000)
+        .flat_map(|_| lines[rng.below(700)].clone())
+        .collect();
+    let packed = bz2(&data, 9);
+    let mut s = Scratch::<OpenCells>::default();
+    let queued: Vec<bool> = (0..4)
+        .map(|_| {
+            let mut br = crate::bits::Bits::at(&packed, 32);
+            let Ok((CompactItem::Block(b), _)) =
+                block::read_item_compact(&mut br, 9, SymBuf::default())
+            else {
+                panic!("a block");
+            };
+            let queued = crate::queue_ranks(&b, k, &mut s);
+            if queued {
+                let mut take = |_| -> Vec<u8> { panic!("declined before it takes a buffer") };
+                assert!(crate::invert_queued(&mut s, k, true, &mut take).is_none());
+            }
+            queued
+        })
+        .collect();
+    assert_eq!(queued, [true, true, false, false]);
+    same(&packed, 9, k);
 }
 
 #[test]

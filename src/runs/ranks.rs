@@ -57,15 +57,9 @@ impl Default for Table {
     }
 }
 
-/// The block's rows once its queues are in `out` and `r.ranks` is filled, or `None`: the
-/// shipped front decides
-pub(crate) fn try_front(
-    b: &crate::block::CompactSymbols,
-    r: &mut Runs,
-    out: &mut Vec<u8>,
-    k: Kernels,
-) -> Option<usize> {
-    if !k.avx2
+/// `try_front`'s checks that read only the block's header and tables, before any pass over it
+pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
+    !(!k.avx2
         || !(std::is_x86_feature_detected!("bmi2")
             && std::is_x86_feature_detected!("lzcnt")
             && std::is_x86_feature_detected!("popcnt"))
@@ -74,8 +68,18 @@ pub(crate) fn try_front(
         || b.syms.bytes.len().saturating_mul(MIN_SHARE) < b.max_len
         || !b.syms.pos256.is_empty()
         || !open::sym_open_compact(b)
-        || !seq_is_injective(&b.seq_to_unseq, b.eob)
-    {
+        || !seq_is_injective(&b.seq_to_unseq, b.eob))
+}
+
+/// The block's rows once its queues are in `out` and `r.ranks` is filled, or `None`: the
+/// shipped front decides
+pub(crate) fn try_front(
+    b: &crate::block::CompactSymbols,
+    r: &mut Runs,
+    out: &mut Vec<u8>,
+    k: Kernels,
+) -> Option<usize> {
+    if !admits(b, k) {
         return None;
     }
     // SAFETY: the CPU has every feature the front enables

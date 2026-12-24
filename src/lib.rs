@@ -728,7 +728,7 @@ fn queue_ranks<I: bwt::InverseBwt>(
     s: &mut Scratch<I>,
 ) -> bool {
     /// Refusals in a row after which a worker stops asking, and the count at which it asks again:
-    /// one block in 15 on a file the open kernel keeps refusing
+    /// one block in 14 on a file the open kernel keeps refusing
     const PAUSE: u8 = 2;
     const RESUME: u8 = 16;
     #[cfg(test)]
@@ -744,12 +744,13 @@ fn queue_ranks<I: bwt::InverseBwt>(
     )) || !s.inverse.takes_ranks()
         || b.max_len < 65_536
         || !runs::takes_runs_compact(b)
-        || !open::sym_open_compact(b)
+        || !runs::ranks::admits(b, k)
     {
         return false;
     }
     // The open kernel's row cap is known only near a block's end, so its refusal costs the front's
-    // whole pass. Blocks of one file tend to be refused together.
+    // whole pass, and a block the constructor then declines (`invert_queued`) is read twice too.
+    // Blocks of one file tend to be refused together.
     if s.refused >= PAUSE {
         s.refused += 1;
         if s.refused < RESUME {
@@ -763,7 +764,9 @@ fn queue_ranks<I: bwt::InverseBwt>(
     }
     let queued =
         runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k).is_some_and(|n| n >= 65_536);
-    s.refused = if queued { 0 } else { s.refused + 1 };
+    if !queued {
+        s.refused += 1;
+    }
     queued
 }
 
@@ -787,6 +790,8 @@ fn invert_queued<I: bwt::InverseBwt>(
         .invert_ranks(&s.runs, &mut s.queues, &mut s.rle_runs, k, settle, take);
     #[cfg(feature = "trace")]
     trace::mark(trace::Kind::InvertEnd, trace::NONE);
+    // only a block built from its queues ends a row of refusals (`queue_ranks`)
+    s.refused = if done.is_some() { 0 } else { s.refused + 1 };
     done
 }
 

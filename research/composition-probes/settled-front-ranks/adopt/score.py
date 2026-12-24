@@ -7,6 +7,7 @@
 import argparse
 import json
 import math
+import random
 import re
 import statistics
 import sys
@@ -27,7 +28,7 @@ GRID = (
     ("default", "spread", OPEN, (2,), BIG),
     ("default", "unpinned", READER, (4, 10), BIG),
     ("default", "spread", READER, (1, 4), (*SMALL, "text", *SECONDARY)),
-    ("default", "spread", READER, (10,), ("text",)),
+    ("default", "spread", READER, (10,), ("text", "runs")),
     ("jcc32", "spread", READER, (1, 4, 10), ("wikidata",)),
     ("jcc32", "spread", OPEN, (2,), ("wikidata",)),
     ("jcc32", "spread", READER, (1, 4), ("text", "runs")),
@@ -36,6 +37,14 @@ CELLS = [(b, p, d, t, c) for b, p, d, ts, cs in GRID for t in ts for c in cs]
 WIKI = [x for x in CELLS if x[4].startswith("wikidata")]
 # the public reader's cells on the release-scaling corpus and placement
 CONTRACT = [x for x in CELLS if x[:3] == ("default", "spread", READER) and x[4] == "wikidata"]
+# the cells of the reader production uses, on its own corpora: only their gains can excuse a cost
+SHIPPED = [x for x in CELLS if x[2] == READER and x[4] in ("wikidata", *BIG)]
+# a small loss spread over many cells hides from a test of each: these are also tested as one
+POOLS = {
+    "x1, 1 to 6 threads": [x for x in CONTRACT if x[3] <= 6],
+    "x1, 8 to 20 threads": [x for x in CONTRACT if x[3] >= 8],
+    "x4 and distinct": [x for x in SHIPPED if x[4] in BIG],
+}
 LOSS, RSS, RSS_MIB, SUBSTANTIAL = 1.05, 1.10, 64, 0.95
 FRONT = re.compile(r"^[0-9a-f]+ <mibz2::runs::ranks::front(?:::h[0-9a-f]+)?>:$", re.M)
 ROUTE = re.compile(r"^[0-9a-f]+ <mibz2::queue_ranks[^\n]*>:$", re.M)
@@ -93,6 +102,7 @@ def cells(rows: dict, rounds: int) -> tuple:
         m, se = statistics.mean(logs), statistics.stdev(logs) / math.sqrt(rounds)
         med = lambda s, k: statistics.median(p[s][k] for p in ps)  # noqa: E731
         out[x] = {
+            "logs": logs,
             "base_ms": med("base", "wall") * 1e3,
             "cand_ms": med("cand", "wall") * 1e3,
             "ratio": math.exp(m),
@@ -105,6 +115,14 @@ def cells(rows: dict, rounds: int) -> tuple:
             "rss_mib": (med("cand", "rss_kb") - med("base", "rss_kb")) / 1024,
         }
     return out, bad
+
+
+def pooled(table: dict, group: list, rounds: int) -> tuple:
+    """The cells' geometric-mean ratio, each round one sample, with its 95% interval."""
+    means = [statistics.mean(rs) for rs in zip(*(table[x]["logs"] for x in group))]
+    m = statistics.mean(means)
+    e = t_quantile(0.975, rounds - 1) * statistics.stdev(means) / math.sqrt(rounds)
+    return math.exp(m), math.exp(m - e), math.exp(m + e)
 
 
 def judge(rows: dict, rounds: int) -> dict:
@@ -120,6 +138,11 @@ def judge(rows: dict, rounds: int) -> dict:
             owner.append(f"Wikidata loss: {say(x)}")
         elif table[x]["lo"] > 1:
             notes.append(f"above 1 alone, not among {len(WIKI)} cells: {say(x)}")
+    for label, group in POOLS.items():
+        m, lo, hi = pooled(table, group, rounds)
+        (owner if lo > 1 else notes).append(
+            f"{'Wikidata loss, ' if lo > 1 else ''}pooled over {label}: {m:.4f} [{lo:.4f}, {hi:.4f}]"
+        )
     # `text` against the policy's envelope, each layout by itself. Wikidata's losses are judged
     # above, so its cells enter with the interval that holds for all of them.
     for build in ("default", "jcc32"):
@@ -133,27 +156,30 @@ def judge(rows: dict, rounds: int) -> dict:
                     "hi": v["hi"] if x[4] == "text" else v["hi_all"],
                 }
                 for x, v in table.items()
-                if x[0] == build and x[4] not in SECONDARY
+                if x[0] == build and (x[4] == "text" or x in SHIPPED)
             ]
         )
         (owner if status == "owner" else notes).extend(f"{build}: {s}" for s in lines)
-    substantial = any(table[x]["hi_all"] < 1 and table[x]["ratio"] <= SUBSTANTIAL for x in WIKI)
+    substantial = any(table[x]["hi_all"] < 1 and table[x]["ratio"] <= SUBSTANTIAL for x in SHIPPED)
+    weigh = []
     for x, v in table.items():
         if x[4] in SECONDARY and v["lo"] > 1:
             (owner if v["ratio"] > LOSS else notes).append(f"secondary loss: {say(x)}")
         if v["rss"] > RSS:
-            # section 2 rule 4: a bounded growth is accepted with a substantial primary gain
+            # section 2 rule 4: accepted by rule with a substantial primary gain, else weighed
             fine = substantial and v["rss_mib"] <= RSS_MIB
-            (notes if fine else owner).append(
+            (notes if fine else weigh).append(
                 f"peak RSS {v['rss']:.3f} (+{v['rss_mib']:.1f} MiB): {name(x)}"
             )
     gains = [x for x in CONTRACT if table[x]["hi_all"] < 1]
     notes += [f"gain on the release-scaling cell: {say(x)}" for x in gains]
     if owner:
         verdict = "OWNER OR REPAIR"
+    elif not gains:
+        verdict = "NO GAIN"
     else:
-        verdict = "ACCEPT" if gains else "NO GAIN"
-    return {"verdict": verdict, "notes": owner + notes, "table": table}
+        verdict = "WEIGH MEMORY" if weigh else "ACCEPT"
+    return {"verdict": verdict, "notes": owner + weigh + notes, "table": table}
 
 
 def show(j: dict) -> str:
@@ -224,15 +250,29 @@ def self_test() -> None:
         (rows(but(lambda x: x[4] == "text", 1.04)), "OWNER OR REPAIR"),
         (rows(but(lambda x: x[4] == "runs", 1.04)), "ACCEPT"),
         (rows(but(lambda x: x[4] == "runs", 1.06)), "OWNER OR REPAIR"),
-        # memory: over 10% needs a gain of 5% somewhere, and at most 64 MiB
-        (rows(few, rss=111), "OWNER OR REPAIR"),
+        # a gain only in small blocks or in the Open workers excuses nothing
+        (
+            rows(lambda x: 1.04 if x[4] == "text" else 0.85 if x[4] in SMALL else few(x)),
+            "OWNER OR REPAIR",
+        ),
+        (rows(lambda x: 0.85 if x[4] in SMALL or x[2] == OPEN else few(x), rss=116), "WEIGH MEMORY"),
+        # memory: over 10% is accepted by rule with a gain of 5% somewhere and at most 64 MiB
+        (rows(few, rss=111), "WEIGH MEMORY"),
+        (rows(lambda x: 1, rss=111), "NO GAIN"),
         (rows(but(lambda x: x == CONTRACT[1], 0.94), rss=111), "ACCEPT"),
-        (rows(but(lambda x: x == CONTRACT[1], 0.94), rss=170, kb=1024), "OWNER OR REPAIR"),
+        (rows(but(lambda x: x == CONTRACT[1], 0.94), rss=170, kb=1024), "WEIGH MEMORY"),
         (rows(few, rounds=9), "VOID"),
     ]
     for i, (data, want) in enumerate(cases):
         got = judge(data, 10)
         assert got["verdict"] == want, (i, got["verdict"], want, got["notes"])
+    # a 1% loss from 8 threads, too small to show in any one cell once noise is added
+    rng = random.Random(1)
+    noisy = rows(lambda x: 1.01 if x in POOLS["x1, 8 to 20 threads"] else few(x))
+    for rs in noisy.values():
+        for x in rs:
+            x["wall"] *= math.exp(rng.gauss(0, 0.004 if x["threads"] >= 8 else 0))
+    assert judge(noisy, 10)["verdict"] == "OWNER OR REPAIR"
     wrong = rows(few)
     wrong["default", "spread"][0]["hash"] = "other"
     assert judge(wrong, 10)["verdict"] == "VOID"
