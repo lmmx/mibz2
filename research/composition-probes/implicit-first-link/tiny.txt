@@ -1,0 +1,9 @@
+outgoing instead of incoming (4, 1) wanted (257, 1)
+origin in zero tier unmasked loses the primary
+H H unshielded miss would return 0 instead of 1
+empty collides if stop = 23
+query [1,2) true rank 1, shortened rank 2
+1 12 0 0
+2 288 144 32
+3 10368 6912 2304
+4 497664 373248 159744
