@@ -73,6 +73,8 @@ outcome. Files: synth/CAL/.
 | forest-compressed lane walk | FCLW2 | 27.26 / -1.38 | kid-forest cycles (186/4,476 small blocks, periodic LIMIT-16); 5.06 ms of uncharged work | a terminating cycle-safe construction |
 | co-scheduling into the chase | Huffman or MTF of the next block in the chase | 7.8 / -6.8 | ROB span, not idle issue slots | - |
 | output eviction (E1 EvictOutput) | paced CLFLUSHOPT after tile CRC | 17.24 / -1.86 checked | credit unpriced; 6.22 ms of the credited excess is extra instructions at ten threads; the 8-vs-10-thread cell contradicts the cache model | an i9 oracle (handoff H2) |
+| shared-L3 schedule (role-affine order OM1) | four finishers, six planners, a 24-block window | 9.36 / 5.0 checked | credit base 19.13 CPI-type, not 25.96 (6.22 ms is extra instructions); implied 9.7-14.3 cycles a removed line against about 3 measured; model contradicted out of sample (+32% measured against -37% predicted at 8 workers) | handoffs H2, H3 |
+| dead-line claim (ClaimDead CD1, CD2) | no-RFO fast-string claim of write-first scratch | CD1 9.06 / 1.54; CD2 12.58 / -1.4 checked | the claim only acts where `record()` has not already zero-filled; implied 20-37 cycles a removed line; every added region loses CPU at realistic prices; the user-mode no-RFO premise is unmeasured | handoff H1 (traffic floor only: CD2 could lower E2's floor to 82.0 ms at its corrected ceiling, not reopen the route) |
 | cross-block reuse | content-keyed tables | 4.94 | x4 phantom: 0/1,398 x1 and 0/1,962 held-out vectors repeat | - |
 | format invariants | RLE1, used-byte map, selectors, CRCs | 8.28 | each invariant's work is small | - |
 | alternative algebras | Lyndon/bijective, cycle leaders, exit-map, S-adic level 2, batch | 7.16 (every new band free) | per-band construction, type-branch Bayes floor | - |
@@ -85,7 +87,31 @@ outcome. Files: synth/CAL/.
 
 ## 7. Handoffs (exact; nothing requested during the campaign)
 
-[[HANDOFFS]]
+Recorded for an eligible later session; none was requested, and every i9 item needs the normal workstation queue.
+
+- **H1 (i9 micro, decides the traffic-floor premise).** One added arm in the existing contended-first-touch W = 10
+  micro (bundle 6239a09c): populated pages, a user-mode `rep stosb` of each 4 KiB page (and a 64 KiB variant)
+  immediately before the same copies, at W = 1 and W = 10, reading IMC bytes and user cycles a page. Kill the
+  ClaimDead traffic form if reads exceed 1.1 KiB a page or the claim costs more than 0.68 ns a line at W = 10
+  (synth/C/feed-feed-scratch-residency--2--check.md). Only the kernel's CPL0 `clear_page` is measured today
+  (0.731-0.786 of reads avoided, never 1.0).
+- **H2 (i9, decides every output-residency body at once).** A 10t_direct x4 arm with stage counters and IMC in which
+  Finish spells each block into a 64 KiB per-worker ring that keeps the CRC fold and discards the output
+  (non-exact, measurement only), against shipped. Kill condition: if mtf, pass1, induction, wiring and chase fall by
+  less than about 207 M cycles x4 (10.58 ms x1) plus the flush cost, no output-residency body (EvictOutput, NT
+  emission, smaller destinations, role-affine order) can clear the bar (synth/C/b-seed-sys-output-l3-evict--1--check.md s7).
+- **H3 (i9, validates the shared-L3 capacity model out of sample).** Rerun the contended-first-touch in-situ cell at 8
+  threads without core pinning, with IMC and per-stage cycles: the model predicts induced reads 1,282 -> about 810 KB
+  a block; above about 1,100 the live-set mechanism behind role-affine order and EvictOutput is dead. First read
+  #3936's queued `bench-output-residency-i9` result, which needs no new spend (synth/INV1/output-memory--1--check.md).
+- **H4 (i9, measures c on the direct route).** EvictOutput x #3940 2x2 with the IMC and cycles groups of the
+  contended-first-touch harness: one run measures a direct-route stack composition factor, the DRAM-rate coupling of
+  the fault cost at lower traffic and Pass-1 interference (synth/C/w-feed-w-composition.md).
+- **Owner decisions (Louis), with the evidence in README.md "Pending owner decisions":** (c) decoding into reused
+  output memory, which changes the fresh objective; (d) the fresh output's page size (16-64 KiB folios PRICED
+  27.9-47.9 ms x1; 2 MiB owned 17.9-34.9; the i9 runs mTHP never under the 4 KiB contract #3906) and first-touch
+  helpers on the idle SMT siblings (PRICED 42.0-53.5 ms x1). Neither (d) lever reopens 10 GB/s alone.
+[[CSP_HANDOFF]]
 
 ## 8. Reproduction
 
@@ -101,4 +127,13 @@ outcome. Files: synth/CAL/.
 
 ## 9. Cancelled and unfinished work
 
-[[CANCELLED]]
+- Round 2 (synth/workflow/pic-round2.js) was cancelled about two minutes after launch on the owner's instruction;
+  its seven planners had written only skeletons (synth/R02/CANCELLED.md). Nothing was priced.
+- Climb instance b was stopped with two seed inventors in flight (wire-run contraction, phrase-copy spelling):
+  untested skeletons, recorded as such.
+- Climb instance a was stopped once its two decisive checks (class-split spelling, role-affine order) returned. In
+  flight and discarded: a refinement of a graph-contraction survivor, two redirect seed tasks that would have
+  returned duplicate STOPs, the feeder, and the check of OM2 LateBuffer (inventor ceiling 1.66, below the bar, so
+  unchecked by design). The ClaimDead checks it had started were rerun to completion separately
+  (synth/workflow/pic-claimdead-checks.js).
+- Not attempted: native builds of any other body (none earned one), whole-call screens, i9 runs.
