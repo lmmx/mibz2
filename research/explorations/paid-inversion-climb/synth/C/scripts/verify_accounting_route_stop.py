@@ -140,6 +140,39 @@ def front_ranks():
 
 
 # ------------------------------------------------------------------------------------------------------------------
+# 2b. The composition factor c: the 0.5.35 par_fused stack bench (bench-worker-kernel-stack-i9)
+WKS = ("origin/evidence:worker-kernel-stack-i9/run-20261219T230725Z.tar.gz",
+       "ad3175cab36d9871edaff31cc8f60699010bb28887d5a28c702a1916dbc4df09")
+
+
+def stack_bench():
+    tf = bundle(*WKS)
+    rows = jsonl(tf, "run-20261219T230725Z/ab_par_fused.jsonl")
+    summ = json.loads(tf.extractfile("run-20261219T230725Z/summary.json").read())
+    out = {}
+    for build in ("default", "jcc32"):
+        cell = {}
+        for r in rows:
+            if r["build"] == build and r["cell"] == "10t_par_fused":
+                cell.setdefault(r["arm"], {})[r["round"]] = r
+        base = cell["pf_base"]
+        rep = summ["builds"][build]["10t_par_fused"]
+        res = {"base_rounds": [(base[k]["wall_s"] * 1e3, base[k]["order_pos"]) for k in sorted(base)],
+               "minflt": med([r["minflt"] for r in base.values()]), "rss_mb": med([r["rss_kb"] for r in base.values()]) / 1e3}
+        for arm, a in cell.items():
+            if arm == "pf_base":
+                continue
+            ks = sorted(set(base) & set(a))
+            pr = [a[k]["wall_s"] / base[k]["wall_s"] for k in ks]
+            pr2 = [a[k]["wall_s"] / base[k]["wall_s"] for k in ks if k >= 2]
+            res[arm] = dict(report=rep[arm]["ratio"], pred=rep[arm]["pred_ratio"], geomean=gmean(pr),
+                            paired_median=med(pr), ratio_of_medians=med([a[k]["wall_s"] for k in ks]) /
+                            med([base[k]["wall_s"] for k in ks]), geomean_r2=gmean(pr2))
+        out[build] = res
+    return out
+
+
+# ------------------------------------------------------------------------------------------------------------------
 def main():
     M, micro = measured_call()
     say("== 1. Measured call (bundle %s, sha256 asserted)" % CFT[1][:12])
@@ -169,6 +202,14 @@ def main():
     pts = sorted([v for v in micro.values()] + [(M["kpf"], med(M["gbs_rep"]))], key=lambda x: x[1])
     say("  kappa points (cycles/fault @ GB/s): " + "; ".join("%.0f @ %.2f" % p for p in pts) +
         "  [the call's point divides ALL kernel cycles by faults]")
+    g_win = M["bpb_sum_of_medians"] * OUT_B / (M["wall"] * 1e6)
+    for g in (g_win, med(M["gbs_rep"])):
+        lo_s = (pts[1][0] - pts[0][0]) / (g - pts[0][1])
+        hi_s = (pts[2][0] - pts[1][0]) / (pts[2][1] - g)
+        dg = g * conv / M["wall"]                                  # GB/s gained per real ms x1 saved at fixed traffic
+        tax = [s_ * dg * M["faults"] / (M["ghz"] * 1e9) / 4 * 1e3 for s_ in (lo_s, hi_s)]
+        say("  coupling at %.2f GB/s: slope %.1f below, %.1f above (cycles a fault per GB/s); tax %.3f .. %.3f ms x1 "
+            "per real ms x1 saved" % (g, lo_s, hi_s, *tax))
 
     # ---- 2. ledger --------------------------------------------------------------------------------------------
     st = json.load(open(os.path.join(REPO, "research/explorations/synth-operation-holes/results/holes.json")))[
@@ -250,7 +291,7 @@ def main():
                       d["api_s"]["base"] * (1 - d["api_s"]["paired_geomean"]), api_save])
     cpu_save_x1 = (d["cpu"]["base"] - d["cpu"]["cand"]) / 4
     pred_ratio = 0.9500                         # map/prices.md:387 (plan.py run K: 139.47 of 146.81, -7.34 model wall)
-    model_call, run_k_wall = 146.81, 7.34       # map/prices.md:387 and :442 (decode_parallel model 146.81)
+    model_call, run_k_wall = 146.81, 7.34       # map/prices.md:387 and :443 (decode_parallel model 146.81)
     naive_cpu = 32.537 * 0.4058 - 34.534 * (1 - 0.00706)    # run K's stage deltas before the +1.44 overlap
     naive_wall = -naive_cpu * model_call / MODEL_TOTAL
     r_claim = (1 - 0.960) / (1 - pred_ratio)
@@ -276,6 +317,37 @@ def main():
         dd["api_s"]["base"] - dd["api_s"]["cand"], dd["api_s"]["base"], dd["api_s"]["ratio_of_medians"],
         (dd["api_s"]["base"] - dd["api_s"]["cand"]) * OUT_B / dd["out"], dd["wall"]["paired_geomean"]))
 
+    # ---- 3b. c from the par_fused stack bench -------------------------------------------------------------------
+    SB = stack_bench()
+    say("")
+    say("== 3b. Composition factor from bench-worker-kernel-stack-i9 (bundle %s, sha256 asserted), cell 10t_par_fused"
+        % WKS[1][:12])
+    c_rob = []
+    for build, res in SB.items():
+        say("  %s: pf_base rounds (ms/order position) %s; median minflt %d, RSS %.0f MB (output not fresh)" % (
+            build, " ".join("%.1f/%d" % x for x in res["base_rounds"]), res["minflt"], res["rss_mb"]))
+        sums = {k: 0.0 for k in ("report", "geomean", "paired_median", "ratio_of_medians", "geomean_r2")}
+        for arm in ("pf_v6b", "pf_p6", "pf_r7a", "pf_r7b", "pf_v6b_p6", "pf_stack"):
+            x = res[arm]
+            sp = 1 - x["pred"]
+            say("    %-10s pred %.4f | report %.4f (geomean %.4f) -> %.2fx; paired median %.4f -> %.2fx; ratio of "
+                "medians %.4f -> %.2fx; geomean without rounds 0-1 %.4f -> %.2fx" % (
+                    arm, x["pred"], x["report"], x["geomean"], (1 - x["report"]) / sp, x["paired_median"],
+                    (1 - x["paired_median"]) / sp, x["ratio_of_medians"], (1 - x["ratio_of_medians"]) / sp,
+                    x["geomean_r2"], (1 - x["geomean_r2"]) / sp))
+            if arm in ("pf_v6b", "pf_p6", "pf_r7a", "pf_r7b"):
+                for k in sums:
+                    sums[k] += 1 - x[k]
+        st_ = res["pf_stack"]
+        say("    stack saving against the sum of the four measured arms: report statistic %.3f; paired median %.3f; "
+            "ratio of medians %.3f; without rounds 0-1 %.3f" % tuple(
+                (1 - st_[k]) / sums[k] for k in ("report", "paired_median", "ratio_of_medians", "geomean_r2")))
+        c_rob += [(1 - st_["paired_median"]) / (1 - st_["pred"]), (1 - st_["ratio_of_medians"]) / (1 - st_["pred"])]
+    c_robust = med(c_rob)
+    say("  robust c (paired median, ratio of medians; both builds): %s -> central %.3f. The claim's 1.051 is the "
+        "default build's paired geomean, which carries pf_base's two cold first runs" % (
+            ", ".join("%.3f" % x for x in c_rob), c_robust))
+
     # ---- 4. requirement --------------------------------------------------------------------------------------
     anchor = M["wall"] / MODEL_TOTAL
     dwall = M["wall"] - TARGET
@@ -292,9 +364,10 @@ def main():
     need_rest = {"real S-prop": rest_wall / conv, "real S-fixed": rest_wall / 0.4, "anchor": rest_wall / anchor}
     say("  after #3940's measured %.2f ms: %.2f ms wall -> realised %.1f (real S-prop) / %.1f (S fixed) / %.1f (anchor)" % (
         api_save, rest_wall, *need_rest.values()))
-    for c in (1.051, 0.836):
-        say("    c %.3f: priced savings needed from the other bodies %.1f / %.1f / %.1f" % (
-            c, *[v / c for v in need_rest.values()]))
+    CS = (1.051, c_robust, 0.836)
+    for c in CS:
+        say("    c %.3f: priced savings needed, all bodies %.1f / %.1f / %.1f; from the others after #3940's measured "
+            "saving %.1f / %.1f / %.1f" % (c, *[v / c for v in need.values()], *[v / c for v in need_rest.values()]))
 
     # ---- 5. stacks ---------------------------------------------------------------------------------------------
     say("")
@@ -324,11 +397,14 @@ def main():
     sc = sum(v[2] for v in claim.values()) + c_e1
     say("  claim: E1 under the stack %.2f / %.2f; realistic %.1f; ceiling %.1f without visits, %.1f with the visit "
         "oracle %.2f" % (r_e1, c_e1, sr, sc, sc + vis_claim, vis_claim))
-    for lbl, s in (("realistic", sr), ("ceiling w/o visits", sc), ("ceiling + visits", sc + vis_claim)):
-        say("    %-19s c needed %.2f (real) .. %.2f (anchor); c=1.051 wall: real conv %.1f ms (%.2f GB/s), anchor "
-            "%.1f ms (%.2f GB/s)" % (lbl, need["real S-prop"] / s, need["anchor"] / s, M["wall"] - conv * 1.051 * s,
-                                    OUT_B / (M["wall"] - conv * 1.051 * s) / 1e6, M["wall"] - anchor * 1.051 * s,
-                                    OUT_B / (M["wall"] - anchor * 1.051 * s) / 1e6))
+    def gbs(credit, a, b, c):
+        """GB/s range: anchor conversion on the low sum, real conversion on the high sum; credit = ms wall fixed"""
+        return OUT_B / (M["wall"] - credit - anchor * c * a) / 1e6, OUT_B / (M["wall"] - credit - conv * c * b) / 1e6
+
+    for lbl, s_ in (("realistic", sr), ("ceiling w/o visits", sc), ("ceiling + visits", sc + vis_claim)):
+        say("    %-19s c needed %.2f (real) .. %.2f (anchor); GB/s (anchor .. real conv): " % (
+            lbl, need["real S-prop"] / s_, need["anchor"] / s_) + "; ".join(
+            "c %.3f %.2f .. %.2f" % (c, *gbs(0.0, s_, s_, c)) for c in CS + (c_claim["0.669"],)))
     # corrected E1 (checker: CPI part only, attribution 0.5 x removal 0.835 realistic, cost 9.85; floor cost 1.89)
     cpi = {k: v[2] for k, v in zip(("mtf", "pass1", "induction", "wiring", "chase"), e1x.values())}
 
@@ -376,36 +452,31 @@ def main():
     say("  corrected (other bodies; #3940 measured separately): realistic %.1f .. %.1f; ceiling %.1f .. %.1f without "
         "visits, %.1f .. %.1f with the corrected visit oracle %.2f (E1's chase term dropped)" % (
             rr_lo, rr_hi, cc_lo, cc_hi, cv_lo, cv_hi, vis_corr))
-    for lbl, a, b in (("realistic", rr_lo, rr_hi), ("ceiling w/o visits", cc_lo, cc_hi), ("ceiling + visits", cv_lo, cv_hi)):
-        cn = (need_rest["real S-prop"] / b, need_rest["anchor"] / a)
-        w = [M["wall"] - api_save - conv * 1.051 * b, M["wall"] - api_save - anchor * 1.051 * a]
-        w836 = [M["wall"] - api_save - conv * 0.836 * b, M["wall"] - api_save - anchor * 0.836 * a]
-        say("    %-19s c needed %.2f .. %.2f; c=1.051 wall %.1f .. %.1f ms (%.2f .. %.2f GB/s); c=0.836 %.1f .. %.1f ms "
-            "(%.2f .. %.2f GB/s)" % (lbl, *cn, *w, OUT_B / w[1] / 1e6, OUT_B / w[0] / 1e6, *w836,
-                                    OUT_B / w836[1] / 1e6, OUT_B / w836[0] / 1e6))
-    for c in (1.051, 0.836):
+    T1 = (("realistic", rr_lo, rr_hi), ("ceiling w/o visits", cc_lo, cc_hi), ("ceiling + visits", cv_lo, cv_hi))
+    for lbl, a, b in T1:
+        say("    T1 %-19s c needed %.2f .. %.2f; GB/s: " % (lbl, need_rest["real S-prop"] / b, need_rest["anchor"] / a) +
+            "; ".join("c %.3f %.2f .. %.2f" % (c, *gbs(api_save, a, b, c)) for c in CS))
+    for c in CS:
         nr, na = need_rest["real S-prop"] / c, need_rest["anchor"] / c
-        say("  visit body needed at c %.3f: others realistic %.1f .. %.1f; others at ceiling %.1f .. %.1f "
-            "(free oracle %.1f, %.1f net of E1's chase; claim's stale-chase oracle %.1f)" % (
-                c, nr - rr_hi, na - rr_lo, nr - cc_hi, na - cc_lo, vis_corr, vis_corr - (e1_lo[1] - e1_vis[1]),
-                vis_claim))
-    # T2: #3940 kept at its planner value inside the stack (par_fused evidence: single arms realised 1.39-2.23x
-    # their registered savings, the stack 1.05x, map/prices.md:441); ceiling at least its measured CPU saving
+        say("    T1 visit body needed at c %.3f: others realistic %.1f .. %.1f; others at ceiling %.1f .. %.1f" % (
+            c, nr - rr_hi, na - rr_lo, nr - cc_hi, na - cc_lo))
+    say("    free visit oracle: corrected %.2f (%.2f net of E1's chase term); the claim's %.2f uses the stale chase price"
+        % (vis_corr, vis_corr - (e1_lo[1] - e1_vis[1]), vis_claim))
+    # T2: #3940 kept at its planner value inside the stack; ceiling at least its measured CPU saving
     k_r, k_c = claim["#3940"][1], max(claim["#3940"][2], cpu_save_x1 * MODEL_TOTAL / M["cpu"])
-    say("  T2 (#3940 at its planner value %.2f inside the stack, ceiling %.2f-%.2f):" % (k_r, claim["#3940"][2], k_c))
     t2 = (("realistic", k_r + rr_lo, k_r + rr_hi), ("ceiling w/o visits", claim["#3940"][2] + cc_lo, k_c + cc_hi),
           ("ceiling + visits", claim["#3940"][2] + cv_lo, k_c + cv_hi))
+    say("  T2 (#3940 at its planner value %.2f inside the stack; ceiling %.2f .. %.2f):" % (k_r, claim["#3940"][2], k_c))
     for lbl, a, b in t2:
-        cn = (need["real S-prop"] / b, need["anchor"] / a)
-        w = [M["wall"] - conv * 1.051 * b, M["wall"] - anchor * 1.051 * a]
-        w836 = [M["wall"] - conv * 0.836 * b, M["wall"] - anchor * 0.836 * a]
-        say("    %-19s %.1f .. %.1f; c needed %.2f .. %.2f; c=1.051 wall %.1f .. %.1f ms (%.2f .. %.2f GB/s); c=0.836 "
-            "%.1f .. %.1f ms (%.2f .. %.2f GB/s)" % (lbl, a, b, *cn, *w, OUT_B / w[1] / 1e6, OUT_B / w[0] / 1e6, *w836,
-                                                    OUT_B / w836[1] / 1e6, OUT_B / w836[0] / 1e6))
-    for c in (1.051, 0.836):
+        say("    T2 %-19s %.1f .. %.1f; c needed %.2f .. %.2f; GB/s: " % (
+            lbl, a, b, need["real S-prop"] / b, need["anchor"] / a) +
+            "; ".join("c %.3f %.2f .. %.2f" % (c, *gbs(0.0, a, b, c)) for c in CS))
+    for c in CS:
         nr, na = need["real S-prop"] / c, need["anchor"] / c
-        say("  T2 visit body needed at c %.3f: others realistic %.1f .. %.1f; others at ceiling %.1f .. %.1f" % (
+        say("    T2 visit body needed at c %.3f: others realistic %.1f .. %.1f; others at ceiling %.1f .. %.1f" % (
             c, nr - t2[0][2], na - t2[0][1], nr - t2[1][2], na - t2[1][1]))
+    say("  E2 caps every composition that leaves %.3f B/B unchanged at %.2f GB/s; no checked body cuts traffic" % (
+        M["bpb_sum_of_medians"], OUT_B / (M["bpb_sum_of_medians"] * OUT_B / CEIL_GBS)))
 
     # ---- 6. enumeration --------------------------------------------------------------------------------------
     say("")
@@ -434,7 +505,7 @@ def main():
             tot += vis_corr
         return tot
 
-    for c, cl in ((1.051, "1.051"), (0.836, "0.836"), (c_claim["0.669"], "0.669")):
+    for c, cl in ((1.051, "1.051"), (c_robust, "%.3f" % c_robust), (0.836, "0.836"), (c_claim["0.669"], "0.669")):
         for nk in ("real S-prop", "anchor"):
             needc = need[nk] / c
             best = max(claim_union(s, vis_claim) for s in with_om)
@@ -445,7 +516,7 @@ def main():
                     break
             say("  claim values  c %s %-11s need %6.1f max union %6.1f -> %s" % (
                 cl, nk, needc, best, "; ".join("+".join(x) for x in mins) or "NONE"))
-    for c in (1.051, 0.836):
+    for c in CS:
         for nk in ("real S-prop", "anchor"):
             needc = need_rest[nk] / c
             for hi in (False, True):
@@ -455,9 +526,9 @@ def main():
                     mins = [s for s in with_om if len(s) == n and corr_union(s, hi) >= needc]
                     if mins:
                         break
-                say("  corrected %-4s c %.3f %-11s need %6.1f (after #3940) max union %6.1f -> %s" % (
+                say("  T1 corrected %-4s c %.3f %-11s need %6.1f (after #3940) max union %6.1f -> %s" % (
                     "high" if hi else "low", c, nk, needc, best, "; ".join("+".join(x) for x in mins) or "NONE"))
-    for c in (1.051, 0.836):
+    for c in CS:
         for nk in ("real S-prop", "anchor"):
             needc = need[nk] / c
             for hi in (False, True):
