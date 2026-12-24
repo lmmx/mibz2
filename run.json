@@ -5,11 +5,11 @@
   "custodian": "57aa4aaeb29817d2",
   "custody_deadline": "2026-12-24T14:39:29Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3 reached, no refill; preference: genuinely different exact BWT inversion constructions from run structure. Peer 1 preflight passed 13:13Z: fresh context and checkout, identical prompt, own atomic hold decoder-composition--prefix-group-decoder, frozen PLAN pushed at 31063aa2. Peers 2 and 3 started 13:14Z from the same poke-only fresh-session task, then disabled (cannot fire again). CI-hold note relayed for the 0.5.36 History priority. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "13:22Z sweep: all 3 peers running. Peer 1 opened PR #4024 (prefix-group decoder record), awaiting CI before merge, hold live. Peers 2 and 3 choosing mechanisms. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-24T12:39:29Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-24T13:15:12Z"
+  "updated_at": "2026-12-24T13:22:52Z"
 }
