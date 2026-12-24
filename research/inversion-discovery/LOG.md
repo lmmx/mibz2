@@ -42,3 +42,4 @@
   (paired VM ratio, reject-only), and R10 = W8-1 (resume-acquisition lower bound).
 - 2026-12-24 ~21:20Z: P11.2 done. The realised F2 consumer K was measured natively (exact 233/233): K = 42.0-47.3 ms at the i9 by the cycle transfer, above R7's 38.6 kill line. The last F2 window is closed at measured realisation.
 - 2026-12-24 ~21:25Z: R8 arrivals: intra-block-chains STOP (95.3 central vs 72.0); link-decoder-residency IMPOSSIBILITY scoped, check confirmed (Links->Output closed by probe count x price; the residency law is false).
+- 2026-12-24 ~21:35Z: R8 complete. The intra-block-chains check confirms and strengthens the STOP (the realisable hint costs 2.76 ns per select; central 110.2 before acquisition).

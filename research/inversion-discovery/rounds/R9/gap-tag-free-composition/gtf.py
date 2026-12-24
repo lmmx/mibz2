@@ -35,7 +35,7 @@ import blocks as B  # noqa: E402
 COSTS = "/home/user/mibz2/research/cost-map/results/block-costs.tsv"
 LIMIT = 16
 HB = 1000003
-MASK = (1 << 61) - 1
+MASK = (1 << 64) - 1
 
 
 def cost_row(i):
@@ -203,7 +203,7 @@ def open_replay(n, strips, m, thin_base):
 
 
 # ------------------------------------------------------------------------------------------------ B. implicit holes
-def implicit_hole(n, strips, lf_of_start):
+def implicit_hole(n, strips, lf_of_start, hid):
     """Right-end induction with only strip-word pieces listed. Returns counts and the final band records
     (lo, w, t, hash, len) with domain [lo, lo+w) = J positions, exit rows [lo+t, lo+t+w) = R rows."""
     ns = len(strips)
@@ -215,7 +215,7 @@ def implicit_hole(n, strips, lf_of_start):
     for j, (s, c, w, tb) in enumerate(strips):
         u = j + 1
         lo[u] = s; wd[u] = w; tr[u] = lf_of_start[j] - s
-        hsh[u] = u; hl[u] = 1; pw[u] = HB; fs[u] = u; ls[u] = u
+        hsh[u] = int(hid[j]); hl[u] = 1; pw[u] = HB; fs[u] = u; ls[u] = u
     N0 = ns + 1
     prv = [[0] * N0, [0] * N0]
     nxt = [[0] * N0, [0] * N0]
@@ -391,7 +391,8 @@ def oracle_cells(b, R):
     same[1:] = (J[1:] == J[:-1] + 1) & (h[1:] == h[:-1]) & (L_[1:] == L_[:-1]) & (t[1:] == t[:-1])
     starts = np.flatnonzero(~same)
     ends = np.append(starts[1:], len(J))
-    cells = list(zip(J[starts].tolist(), (ends - starts).tolist(), t[starts].tolist(), L_[starts].tolist()))
+    cells = list(zip(J[starts].tolist(), (ends - starts).tolist(), t[starts].tolist(), L_[starts].tolist(),
+                     [int(v) for v in h[starts].tolist()]))
     # bucket cuts (I order = position order on J; F bucket starts = C[a])
     Cb = b.C()
     bnd = np.unique(Cb[Cb > 0])
@@ -419,19 +420,18 @@ def analyse(i):
                                                          "init_nodes") if A[k] != int(cr[k])}
     out["puts_costs"] = int(cr["puts"])
     out["bands_costs"] = int(cr["bands"])
-    Bc, finals, lits = implicit_hole(n, strips, lf_start)
-    out.update({"ih_" + k: v for k, v in Bc.items()})
-    # C. oracle check
     cells, cuts, p8, comp, inJ = oracle_cells(b, R)
-    ih_cells = sorted([(lo_, w_, t_, l_) for (lo_, w_, t_, h_, l_) in finals] + [(a, w_, 0, 0) for (a, w_) in lits])
+    hid = [int(comp[s]) + 1 for (s, c, w, tb) in strips]      # same atom ids as the oracle's hash
+    Bc, finals, lits = implicit_hole(n, strips, lf_start, hid)
+    out.update({"ih_" + k: v for k, v in Bc.items()})
+    # C. oracle check: IH final pieces + literal records == oracle cells, exactly (domain, width, translation,
+    # word length, word hash)
+    ih_cells = sorted([(lo_, w_, t_, l_, h_) for (lo_, w_, t_, h_, l_) in finals] +
+                      [(a, w_, 0, 0, 0) for (a, w_) in lits])
     out["oracle_cells"] = len(cells)
     out["oracle_bands"] = len(cells) + cuts
     out["ih_cells_equal_oracle"] = ih_cells == sorted(cells)
     out["p8_strip_visits"] = p8
-    # word hash cross-check: oracle uses comp ids + 1 in the same polynomial, IH uses strip index (1-based)
-    # (strip index order = comp order restricted to thick components, so compare via lengths and translations
-    # above; exact hash equality needs a relabel, done here)
-    comp_of_strip = np.array([comp[s] + 1 for (s, c, w, tb) in strips], np.int64)
     # D. static tag structure (dss.py method)
     psi = b.psi()
     runidx = np.repeat(np.arange(len(st), dtype=np.int64), ln)

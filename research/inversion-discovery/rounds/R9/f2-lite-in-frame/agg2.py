@@ -2,7 +2,7 @@ import json, sys, glob
 fit = {53, 101, 137, 165}
 print("| mode | theta | split | copies | per 1K visits | skipped/m | long skipped | cov of >=64B set | outside set | regs | walked/m | h mean | B/copy | copies >=64 B | reversed | bad | taken==m |")
 for mode in ('text', 'lanes'):
-    for th in (2, 4, 8, 16):
+    for th in (2, 4, 8, 16, 32, 64):
         rs = [json.loads(l) for l in open(f'c2_{mode}_t{th}.jsonl')]
         for name, sel in (('all8', lambda r: True), ('fit', lambda r: r['id'] in fit), ('held', lambda r: r['id'] not in fit)):
             R = [r for r in rs if sel(r)]

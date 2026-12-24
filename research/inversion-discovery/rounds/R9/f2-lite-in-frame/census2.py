@@ -255,6 +255,17 @@ def main():
             xb = T[(tb + np.arange(nb)) % b.n]
             bad_bytes += int(not np.array_equal(xa, xb))
             bad_resume += int(order[(i0 + h) % m] != rrow)
+        dists = []
+        for c in copies:
+            dists.append(abs(int(t_ret[c[0] % m]) - int(t_ret[c[2] % m])))
+        L1, L2, LONG_REF = 32 * 1024, 256 * 1024, 99.8
+        bb = np.array(byts if byts else [0]); dd = np.array(dists if dists else [0])
+        lc = np.select([bb <= 16, bb <= 32, bb <= 64], [0, 1, 2], 3)
+        dc = np.select([dd <= L1, dd <= L2], [0, 1], 2)
+        hist = np.zeros((4, 3), np.int64)
+        if copies:
+            np.add.at(hist, (lc, dc), 1)
+        long_excess = float(np.maximum(bb[bb > 64] - LONG_REF, 0).sum()) if copies else 0.0
         hs = np.array(hs if hs else [0])
         byts = np.array(byts if byts else [0])
         # chain census (pairs and maximal twin chains along the tour, before simulation)
@@ -266,7 +277,7 @@ def main():
                    walked=int(sim.walked.sum()), h_mean=float(hs.mean()), h_med=float(np.median(hs)),
                    bytes_per_copy_mean=float(byts.mean()),
                    copies_bytes_ge64=int((byts >= 64).sum()), copies_reversed=rev,
-                   bad_bytes=bad_bytes, bad_resume=bad_resume,
+                   bad_bytes=bad_bytes, bad_resume=bad_resume, hist=hist.tolist(), long_excess=long_excess,
                    h_hist=np.histogram(hs, bins=[0, 2, 4, 8, 16, 32, 64, 128, 1 << 30])[0].tolist(), **extra)
         print(json.dumps(out), flush=True)
 

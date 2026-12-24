@@ -164,6 +164,19 @@ P(f"RLE1 candidates (8 blocks): quartet starts {t['rle1_quartets']:,} ({t['rle1_
   f"visits with an interior quartet {t['visits_with_interior_quartet']:,} ({t['visits_with_interior_quartet'] / c8m:.5f}/visit)")
 P("L4 settle algebra (word-level CRC terms on the deduplicated LONG dictionary): STOP at every price row (R2 check,")
 P("   break-even 0.1019 ns/B > 0.095); CRC bytes N fixed. No lever.")
+# L5 RLE1 by exception: per-byte work = CRC only; RLE1 found from seal-time word flags (interior quartet; prefix/suffix
+# runs) + one test per seam (literal|literal seams 16 per vector compare on the u16 codes; other seams one table compare)
+lit_lit = LIT - LIT_STREAKS_X1
+other = m - 1 - lit_lit
+exc = (t["rle1_quartets_spanning_seam"] + t["visits_with_interior_quartet"]) / c8m * m
+l5_cost = ms(lit_lit, OP / 16) + ms(other, OP) + ms(exc, MISS + 64 * SETTLE["atlas"]) + ms(6_788_630, CHUNK)
+P(f"L5 RLE1 by exception (8-block quartets {t['rle1_quartets'] / t['n'] * 1e3:.3f}/kB): seams lit|lit {lit_lit:,} x OP/16 + other "
+  f"{other:,} x OP + exceptions {exc:,.0f} x (miss + 64 B rescan) + seal flags over distinct dictionary bytes 6.79M x chunk "
+  f"= {l5_cost:.2f} ms; settle becomes crc10t {ms(N, SETTLE['crc10t']):.2f} + {l5_cost:.2f} = {ms(N, SETTLE['crc10t']) + l5_cost:.2f} ms "
+  f"(a lever only against a fused settle above {(ms(N, SETTLE['crc10t']) + l5_cost) * 1e6 / N:.4f} ns/B: atlas row saves "
+  f"{ms(N, SETTLE['atlas']) - ms(N, SETTLE['crc10t']) - l5_cost:.2f}, pf model {ms(N, SETTLE['pfmodel']) - ms(N, SETTLE['crc10t']) - l5_cost:+.2f}) "
+  "[LABEL: Track P already removes RLE1 from the per-byte path via interval_rle::edited_length]")
+L5_SETTLE = SETTLE["crc10t"] + l5_cost * 1e6 / N
 best_lit = max(v[0] for k, v in levers.items() if k.startswith("L1"))
 best_long = max(v[0] for k, v in levers.items() if k.startswith("L2"))
 comb = best_lit + best_long
@@ -190,6 +203,14 @@ P("cells: gap today / gap after central count levers, x1 ms; negative = inside t
 P(f"stale stage today {cyc(STALE):.2f} cyc ({ms(m, STALE):.2f} ms): gap to T2 {ms(m, STALE - BUD['T2 uniform']):.2f}, after central "
   f"levers {ms(m, STALE - BUD['T2 uniform']) - comb:.2f}; to T1 {ms(m, STALE - BUD['T1 uniform']):.2f} / {ms(m, STALE - BUD['T1 uniform']) - comb:.2f}")
 # thresholds on the settle price
+P("\nwith L5 applied where it lowers the settle (settle_eff = min(basis, crc10t + L5)) and L1 + L2 central:")
+P("| spelling basis | settle basis | settle_eff ns/B | cyc/visit | T2 7.45 gap ms | T1 6.76 gap ms |")
+P("|---|---|---:|---:|---:|---:|")
+for sb, sp in (("H rows", spell_H + evac), ("PMU cycles", spell_PMU + evac)):
+    for kb, kv in SETTLE.items():
+        se = min(kv, L5_SETTLE)
+        tot = sp + ms(N, se) - comb
+        P(f"| {sb} | {kb} | {se:.4f} | {cyc(tot * 1e6 / m):.2f} | {tot - ms(m, BUD['T2 uniform']):+.2f} | {tot - ms(m, BUD['T1 uniform']):+.2f} |")
 P("\nsettle price that meets each budget (ns/B), with spelling at H rows / PMU cycles, without / with central levers:")
 for bk in ("T2 uniform", "T1 uniform", "T1 rest-at-floors"):
     b = ms(m, BUD[bk])
