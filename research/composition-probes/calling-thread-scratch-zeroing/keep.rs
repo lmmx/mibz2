@@ -5,7 +5,9 @@ fn hash(h: u64, b: &[u8]) -> u64 {
     b.chunks(8).fold(h, |h, c| {
         let mut w = [0; 8];
         w[..c.len()].copy_from_slice(c);
-        (h ^ u64::from_le_bytes(w)).wrapping_mul(0x9E37_79B9_7F4A_7C15).rotate_left(29)
+        (h ^ u64::from_le_bytes(w))
+            .wrapping_mul(0x9E37_79B9_7F4A_7C15)
+            .rotate_left(29)
     })
 }
 fn run(route: &str, d: &[u8]) -> (usize, u64) {
@@ -26,7 +28,10 @@ fn run(route: &str, d: &[u8]) -> (usize, u64) {
 }
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    let (rounds, d) = (a[1].parse::<usize>().unwrap(), std::fs::read(&a[3]).unwrap());
+    let (rounds, d) = (
+        a[1].parse::<usize>().unwrap(),
+        std::fs::read(&a[3]).unwrap(),
+    );
     let mut want = None;
     let (mut q, mut t) = (vec![], [vec![], vec![]]);
     let mut z = [(0, 0); 2];

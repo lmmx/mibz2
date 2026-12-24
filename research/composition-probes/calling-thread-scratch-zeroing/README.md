@@ -79,3 +79,32 @@ most of the gap: about 0.955 there, and 0.92 to 0.93 for the same wiring on the 
 **One extension, fixed after the first look and before it ran.** The first 24 rounds (`results/pool-replication.txt`) give intervals 4 to 6% to a
 side, too wide to separate anything. Eight more passes over all 15 cells, 24 rounds a cell a pass, cells interleaved. A cell's figure is the
 geometric mean of its eight passes and the interval is over passes. These passes alone are read, by the 0.02 rule above.
+
+## Replication result: the route explains most of the gap
+
+`results/pool-replication-ext-read.txt`, by `read_ext.py`; eight passes, 4 threads, x1, `c03` and `c04` together:
+
+| wiring | route run | consumer | front on / off |
+|---|---|---|--:|
+| #3994 | pool | none | 0.912 [0.903, 0.921] |
+| #3994 | pool | reads | **0.917 [0.907, 0.928]** |
+| #3989 | pool | none | 0.924 [0.911, 0.937] |
+| #3989 | pool | reads | 0.933 [0.920, 0.947] |
+| #3989 | streaming, as it was timed | reads | 0.947 [0.937, 0.957] |
+
+By the 0.02 rule, only the route counts: 0.025 on x1, 0.021 on `c03`, nothing on `c04`. The consumer moves one input of three by that
+much, and so does the wiring. The evidence for the route's size is weaker than for its existence: over the three inputs its effect is 1.015
+[0.995, 1.035], which includes no change. That the wrong route ran is certain, from the dispatch and the threads.
+
+- **#3994's pooled figure stands**, on two held-out chunks it had not used and with a consumer that reads every byte.
+- **#3989's candidate A never timed the pool.** Its verdict describes the streaming route. Its own wiring on the real pool is 0.933, with every
+  per-input upper bound but one below 0.97 (`c04`, 0.977), in one build. That is not its frozen test, so it is not a pass.
+- #3989's candidate B (`BzReader::new`) does not use this dispatch and is unaffected.
+- The predictions: the route, right in direction, smaller than expected (0.947 and 0.933 against 0.955 and 0.92 to 0.93). The separate-binary
+  base was not tested, and what is left of the gap may be that or the host.
+
+**For the i9 run.** None of this says how much survives at ten threads. `settled_ab` times a consumer that never touches the output. That costs little
+here and is untested there, so a cell that reads the output would be worth adding.
+
+`pool.rs` is the driver. The two patches are #3994's `settled-ranks.patch` on `c92ce3b1`, and #3989's `candidate.patch` on its merge with
+`db20935f`, with `settles_ranks` also reading a static switch.
