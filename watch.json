@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T15:12:14+00:00",
+ "at": "2026-12-24T16:36:35+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": "2026-12-24T02:07:54+00:00"
   }
  ],
- "default_head": "9792490c7f94240b51c7a316b13448cb53027104",
+ "default_head": "8b618a6e442efca27286394741d6dfae364aa1f8",
  "rows": [
   {
    "gate": "",
@@ -81,12 +81,6 @@
   {
    "gate": "",
    "outcome": "done",
-   "pin": "745539e9462a413eace0f83a652de7183b0f61a9",
-   "recipe": "bench-worker-kernel-stack-i9"
-  },
-  {
-   "gate": "",
-   "outcome": "done",
    "pin": "2f939084a13dd0a2a54f767e7465065bff2cfdbf",
    "recipe": "bench-retained-rank-i9"
   },
@@ -131,6 +125,12 @@
    "outcome": "done",
    "pin": "51ec555ab35d71d2bc43a6a87ed1ec205a912a2b",
    "recipe": "bench-stream-pool-gate-i9"
+  },
+  {
+   "gate": "",
+   "outcome": "done",
+   "pin": "79c7d5587375e935f5a33a41297c9b1825e9d239",
+   "recipe": "bench-low-thread-worker-only-i9"
   }
  ],
  "version": 1
