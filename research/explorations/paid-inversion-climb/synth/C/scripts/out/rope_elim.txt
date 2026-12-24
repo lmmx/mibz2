@@ -1,0 +1,36 @@
+x1-b1: steps 11215 puts 7334 (inline 6529 cold 805) put_bytes 150255 bands 3204 long 485 word_bytes 50709 | pure visits 99783 | ops<=32 rope 805 visits 4303 leaves 2660 | exact True/True/True | production exact
+x1-b51: steps 12079 puts 6713 (inline 6229 cold 484) put_bytes 105634 bands 4345 long 510 word_bytes 44813 | pure visits 86782 | ops<=32 rope 484 visits 4012 leaves 2952 | exact True/True/True | production exact
+x1-b106: steps 12719 puts 7896 (inline 7054 cold 842) put_bytes 157385 bands 3904 long 546 word_bytes 52296 | pure visits 102471 | ops<=32 rope 842 visits 4391 leaves 2848 | exact True/True/True | production exact
+x1-b160: steps 6254 puts 3276 (inline 2898 cold 378) put_bytes 68167 bands 2337 long 266 word_bytes 28560 | pure visits 55667 | ops<=32 rope 378 visits 2371 leaves 1529 | exact True/True/True | production exact
+x1-b216: steps 9774 puts 6387 (inline 5724 cold 663) put_bytes 129060 bands 2733 long 324 word_bytes 38237 | pure visits 75076 | ops<=32 rope 663 visits 3304 leaves 2092 | exact True/True/True | production exact
+x1-b270: steps 3557 puts 2366 (inline 1774 cold 592) put_bytes 70780 bands 1072 long 406 word_bytes 31202 | pure visits 61586 | ops<=32 rope 592 visits 2962 leaves 1778 | exact True/True/True | production exact
+x1-b325: steps 10408 puts 6104 (inline 5469 cold 635) put_bytes 123418 bands 3492 long 439 word_bytes 47590 | pure visits 93160 | ops<=32 rope 635 visits 4180 leaves 2694 | exact True/True/True | production exact
+x1-b379: steps 18482 puts 10600 (inline 10017 cold 583) put_bytes 143519 bands 6148 long 711 word_bytes 50824 | pure visits 97592 | ops<=32 rope 583 visits 4796 leaves 3730 | exact True/True/True | production exact
+dev-b25: steps 12229 puts 6776 (inline 6197 cold 579) put_bytes 119264 bands 4373 long 601 word_bytes 47613 | pure visits 92223 | ops<=32 rope 579 visits 4087 leaves 3001 | exact True/True/True | 
+dev-b75: steps 16009 puts 8417 (inline 8003 cold 414) put_bytes 103640 bands 6109 long 621 word_bytes 44322 | pure visits 84290 | ops<=32 rope 414 visits 4332 leaves 3583 | exact True/True/True | 
+dev-b175: steps 10665 puts 5773 (inline 5302 cold 471) put_bytes 96906 bands 4001 long 463 word_bytes 39638 | pure visits 76629 | ops<=32 rope 471 visits 3565 leaves 2620 | exact True/True/True | 
+dev-b225: steps 14370 puts 7702 (inline 7118 cold 584) put_bytes 120166 bands 5401 long 606 word_bytes 48134 | pure visits 92581 | ops<=32 rope 584 visits 4341 leaves 3329 | exact True/True/True | 
+dev-b275: steps 14127 puts 7355 (inline 6857 cold 498) put_bytes 101613 bands 5546 long 580 word_bytes 43425 | pure visits 82933 | ops<=32 rope 498 visits 4133 leaves 3317 | exact True/True/True | 
+dev-b325: steps 15719 puts 8402 (inline 7988 cold 414) put_bytes 99671 bands 5929 long 667 word_bytes 42915 | pure visits 81689 | ops<=32 rope 414 visits 3917 leaves 3301 | exact True/True/True | 
+dev-b375: steps 11585 puts 6557 (inline 5838 cold 719) put_bytes 166470 bands 4086 long 482 word_bytes 52920 | pure visits 103313 | ops<=32 rope 719 visits 4747 leaves 3132 | exact True/True/True | 
+dev-b126: steps 16054 puts 8654 (inline 8265 cold 389) put_bytes 98110 bands 5995 long 640 word_bytes 41978 | pure visits 79749 | ops<=32 rope 389 visits 3981 leaves 3382 | exact True/True/True | 
+pooled x1: steps 84488 puts 50676 put_bytes 948218 bands 27235 band_word_bytes 344231 | any-rope UB 0.3108 ms (45074 nodes with positive gain) paths 330935 unreferenced joins 0
+  pure      rope_nodes    50676 flat_bytes         0 visits(all bands)    672117 leaves    341182 visits(long)    602797 rope-root bands   10247 reach    50676
+  len<=16   rope_nodes    11520 flat_bytes    206719 visits(all bands)     68039 leaves     39143 visits(long)     61479 rope-root bands    3578 reach    11520
+  ops<=16   rope_nodes     8645 flat_bytes    265320 visits(all bands)     48573 leaves     29410 visits(long)     42013 rope-root bands    3059 reach     8645
+  len<=32   rope_nodes     6698 flat_bytes    315526 visits(all bands)     38829 leaves     24538 visits(long)     32269 rope-root bands    2454 reach     6698
+  ops<=32   rope_nodes     4982 flat_bytes    384502 visits(all bands)     30319 leaves     20283 visits(long)     23759 rope-root bands    1953 reach     4982
+  len<=64   rope_nodes     3319 flat_bytes    470988 visits(all bands)     21275 leaves     15761 visits(long)     14715 rope-root bands    1351 reach     3319
+  ops<=64   rope_nodes     2295 flat_bytes    553233 visits(all bands)     17393 leaves     13820 visits(long)     10833 rope-root bands    1044 reach     2295
+  len<=128  rope_nodes     1230 flat_bytes    662943 visits(all bands)     13987 leaves     12117 visits(long)      7427 rope-root bands     580 reach     1230
+  ops<=128  rope_nodes      821 flat_bytes    724605 visits(all bands)     12497 leaves     11372 visits(long)      5937 rope-root bands     437 reach      821
+pooled dev: steps 110758 puts 59636 put_bytes 905840 bands 41440 band_word_bytes 360945 | any-rope UB 0.3402 ms (54220 nodes with positive gain) paths 337590 unreferenced joins 0
+  pure      rope_nodes    59636 flat_bytes         0 visits(all bands)    693407 leaves    355817 visits(long)    561108 rope-root bands   18227 reach    59636
+  len<=16   rope_nodes    11641 flat_bytes    251486 visits(all bands)     69823 leaves     44025 visits(long)     56256 rope-root bands    4504 reach    11641
+  ops<=16   rope_nodes     8582 flat_bytes    313959 visits(all bands)     52135 leaves     35181 visits(long)     38568 rope-root bands    3843 reach     8582
+  len<=32   rope_nodes     6117 flat_bytes    379649 visits(all bands)     41095 leaves     29661 visits(long)     27528 rope-root bands    2830 reach     6117
+  ops<=32   rope_nodes     4068 flat_bytes    462513 visits(all bands)     33103 leaves     25665 visits(long)     19536 rope-root bands    1926 reach     4068
+  len<=64   rope_nodes     2517 flat_bytes    541930 visits(all bands)     26161 leaves     22194 visits(long)     12594 rope-root bands     974 reach     2517
+  ops<=64   rope_nodes     1713 flat_bytes    606694 visits(all bands)     23313 leaves     20770 visits(long)      9746 rope-root bands     780 reach     1713
+  len<=128  rope_nodes      988 flat_bytes    678453 visits(all bands)     20981 leaves     19604 visits(long)      7414 rope-root bands     438 reach      988
+  ops<=128  rope_nodes      639 flat_bytes    731592 visits(all bands)     19903 leaves     19065 visits(long)      6336 rope-root bands     359 reach      639

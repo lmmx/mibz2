@@ -1,0 +1,217 @@
+{
+ "chase": [
+  {
+   "block": "x1-b1",
+   "m": 89874,
+   "quanta": 389,
+   "exec_over_m": 1.6620602176380266,
+   "full_quanta": 147,
+   "drain_quanta": 174,
+   "drain_share_of_quanta": 0.4473007712082262,
+   "drain_useful_share": 0.09751429779469034,
+   "drain_mean_live": 1.5739942528735633,
+   "syms": 89730
+  },
+  {
+   "block": "x1-b51",
+   "m": 186686,
+   "quanta": 644,
+   "exec_over_m": 1.3246628027811405,
+   "full_quanta": 316,
+   "drain_quanta": 256,
+   "drain_share_of_quanta": 0.39751552795031053,
+   "drain_useful_share": 0.20946401979794949,
+   "drain_mean_live": 4.7734375,
+   "syms": 164876
+  },
+  {
+   "block": "x1-b106",
+   "m": 103485,
+   "quanta": 310,
+   "exec_over_m": 1.1503116393680244,
+   "full_quanta": 187,
+   "drain_quanta": 52,
+   "drain_share_of_quanta": 0.16774193548387098,
+   "drain_useful_share": 0.05471324346523651,
+   "drain_mean_live": 3.402644230769231,
+   "syms": 96415
+  },
+  {
+   "block": "x1-b160",
+   "m": 145151,
+   "quanta": 523,
+   "exec_over_m": 1.3836074157256926,
+   "full_quanta": 241,
+   "drain_quanta": 209,
+   "drain_share_of_quanta": 0.39961759082217974,
+   "drain_useful_share": 0.1782075218221025,
+   "drain_mean_live": 3.8676734449760763,
+   "syms": 114190
+  },
+  {
+   "block": "x1-b216",
+   "m": 92290,
+   "quanta": 277,
+   "exec_over_m": 1.152540903673204,
+   "full_quanta": 154,
+   "drain_quanta": 52,
+   "drain_share_of_quanta": 0.18772563176895307,
+   "drain_useful_share": 0.07866507747318235,
+   "drain_mean_live": 4.362980769230769,
+   "syms": 92727
+  },
+  {
+   "block": "x1-b270",
+   "m": 199189,
+   "quanta": 597,
+   "exec_over_m": 1.150906927591383,
+   "full_quanta": 408,
+   "drain_quanta": 115,
+   "drain_share_of_quanta": 0.19262981574539365,
+   "drain_useful_share": 0.07755950378785977,
+   "drain_mean_live": 4.198097826086957,
+   "syms": 199450
+  },
+  {
+   "block": "x1-b325",
+   "m": 115129,
+   "quanta": 399,
+   "exec_over_m": 1.3308202103727123,
+   "full_quanta": 191,
+   "drain_quanta": 129,
+   "drain_share_of_quanta": 0.3233082706766917,
+   "drain_useful_share": 0.11122306282517871,
+   "drain_mean_live": 3.101986434108527,
+   "syms": 97143
+  },
+  {
+   "block": "x1-b379",
+   "m": 191138,
+   "quanta": 622,
+   "exec_over_m": 1.2496102292584415,
+   "full_quanta": 386,
+   "drain_quanta": 160,
+   "drain_share_of_quanta": 0.2572347266881029,
+   "drain_useful_share": 0.07865521246429281,
+   "drain_mean_live": 2.936328125,
+   "syms": 172529
+  },
+  {
+   "block": "dev-b25",
+   "m": 204729,
+   "quanta": 687,
+   "exec_over_m": 1.28857172164178,
+   "full_quanta": 398,
+   "drain_quanta": 214,
+   "drain_share_of_quanta": 0.31149927219796214,
+   "drain_useful_share": 0.1190256387712537,
+   "drain_mean_live": 3.558411214953271,
+   "syms": 180031
+  },
+  {
+   "block": "dev-b75",
+   "m": 231807,
+   "quanta": 867,
+   "exec_over_m": 1.4362292769415936,
+   "full_quanta": 437,
+   "drain_quanta": 351,
+   "drain_share_of_quanta": 0.40484429065743943,
+   "drain_useful_share": 0.15117317423546311,
+   "drain_mean_live": 3.119925213675214,
+   "syms": 203244
+  },
+  {
+   "block": "dev-b175",
+   "m": 194873,
+   "quanta": 663,
+   "exec_over_m": 1.306450868001211,
+   "full_quanta": 393,
+   "drain_quanta": 195,
+   "drain_share_of_quanta": 0.29411764705882354,
+   "drain_useful_share": 0.08465000282235097,
+   "drain_mean_live": 2.6435897435897435,
+   "syms": 168946
+  },
+  {
+   "block": "dev-b225",
+   "m": 209678,
+   "quanta": 666,
+   "exec_over_m": 1.2196987762187737,
+   "full_quanta": 433,
+   "drain_quanta": 163,
+   "drain_share_of_quanta": 0.24474474474474475,
+   "drain_useful_share": 0.08456299659477866,
+   "drain_mean_live": 3.3993481595092025,
+   "syms": 187267
+  },
+  {
+   "block": "dev-b275",
+   "m": 227945,
+   "quanta": 679,
+   "exec_over_m": 1.1438548772730264,
+   "full_quanta": 473,
+   "drain_quanta": 128,
+   "drain_share_of_quanta": 0.18851251840942562,
+   "drain_useful_share": 0.07721599508653403,
+   "drain_mean_live": 4.297119140625,
+   "syms": 199589
+  },
+  {
+   "block": "dev-b325",
+   "m": 228783,
+   "quanta": 738,
+   "exec_over_m": 1.2386934343897928,
+   "full_quanta": 449,
+   "drain_quanta": 214,
+   "drain_share_of_quanta": 0.2899728997289973,
+   "drain_useful_share": 0.12642547741746546,
+   "drain_mean_live": 4.223714953271028,
+   "syms": 199613
+  },
+  {
+   "block": "dev-b375",
+   "m": 148615,
+   "quanta": 443,
+   "exec_over_m": 1.144648925074858,
+   "full_quanta": 286,
+   "drain_quanta": 80,
+   "drain_share_of_quanta": 0.18058690744920994,
+   "drain_useful_share": 0.07024190021195707,
+   "drain_mean_live": 4.077734375,
+   "syms": 140514
+  },
+  {
+   "block": "dev-b126",
+   "m": 231906,
+   "quanta": 667,
+   "exec_over_m": 1.104447491656102,
+   "full_quanta": 478,
+   "drain_quanta": 111,
+   "drain_share_of_quanta": 0.1664167916041979,
+   "drain_useful_share": 0.08518106474174882,
+   "drain_mean_live": 5.561373873873874,
+   "syms": 204068
+  }
+ ],
+ "pairing": {
+  "corrected_29.2": {
+   "sum_Tc": 29.200000000000003,
+   "sum_Th": 35.604,
+   "perfect_pairing": 29.200000000000003,
+   "adjacent_open": 28.626368767681484,
+   "random_pairs": 27.149576402796242,
+   "share_of_blocks_Tc_gt_Th_next": 0.07725321888412018
+  },
+  "stale_42.644": {
+   "sum_Tc": 42.644000000000005,
+   "sum_Th": 35.604,
+   "perfect_pairing": 35.604,
+   "adjacent_open": 35.00938483674428,
+   "random_pairs": 33.14954107450592,
+   "share_of_blocks_Tc_gt_Th_next": 0.9141630901287554
+  },
+  "stream_open_followed_by_tiny": 0.8111587982832618,
+  "n_open": 233,
+  "n_tiny": 198
+ }
+}

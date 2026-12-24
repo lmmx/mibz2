@@ -34,6 +34,12 @@
    "tape_amplification": 2.963083476305981,
    "rules": {
     "pure": {
+     "rope_from_inline": 6529,
+     "rope_from_cold": 805,
+     "rope_bytes_from_inline": 56307,
+     "rope_bytes_from_cold": 93948,
+     "visits_rope_root_bands": 99783,
+     "leaves_rope_root_bands": 50400,
      "rope_nodes": 7334,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -46,6 +52,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1003,
+     "rope_from_cold": 805,
+     "rope_bytes_from_inline": 27674,
+     "rope_bytes_from_cold": 93948,
+     "visits_rope_root_bands": 9794,
+     "leaves_rope_root_bands": 5137,
      "rope_nodes": 1808,
      "flat_joins": 5526,
      "flat_tape_bytes": 28633,
@@ -58,6 +70,12 @@
      "reachable_flat_leaves": 1514
     },
     "ops<=16": {
+     "rope_from_inline": 572,
+     "rope_from_cold": 805,
+     "rope_bytes_from_inline": 18796,
+     "rope_bytes_from_cold": 93948,
+     "visits_rope_root_bands": 6757,
+     "leaves_rope_root_bands": 3594,
      "rope_nodes": 1377,
      "flat_joins": 5957,
      "flat_tape_bytes": 37511,
@@ -70,6 +88,12 @@
      "reachable_flat_leaves": 1397
     },
     "len<=32": {
+     "rope_from_inline": 275,
+     "rope_from_cold": 805,
+     "rope_bytes_from_inline": 11189,
+     "rope_bytes_from_cold": 93948,
+     "visits_rope_root_bands": 5041,
+     "leaves_rope_root_bands": 2709,
      "rope_nodes": 1080,
      "flat_joins": 6254,
      "flat_tape_bytes": 45118,
@@ -82,6 +106,12 @@
      "reachable_flat_leaves": 1280
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 805,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 93948,
+     "visits_rope_root_bands": 3583,
+     "leaves_rope_root_bands": 1940,
      "rope_nodes": 805,
      "flat_joins": 6529,
      "flat_tape_bytes": 56307,
@@ -94,6 +124,12 @@
      "reachable_flat_leaves": 1202
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 534,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 79792,
+     "visits_rope_root_bands": 2026,
+     "leaves_rope_root_bands": 1117,
      "rope_nodes": 534,
      "flat_joins": 6800,
      "flat_tape_bytes": 70463,
@@ -106,6 +142,12 @@
      "reachable_flat_leaves": 1136
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 375,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 66424,
+     "visits_rope_root_bands": 1344,
+     "leaves_rope_root_bands": 748,
      "rope_nodes": 375,
      "flat_joins": 6959,
      "flat_tape_bytes": 83831,
@@ -118,6 +160,12 @@
      "reachable_flat_leaves": 1089
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 222,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 50362,
+     "visits_rope_root_bands": 775,
+     "leaves_rope_root_bands": 439,
      "rope_nodes": 222,
      "flat_joins": 7112,
      "flat_tape_bytes": 99893,
@@ -130,6 +178,12 @@
      "reachable_flat_leaves": 1049
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 144,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 38665,
+     "visits_rope_root_bands": 489,
+     "leaves_rope_root_bands": 283,
      "rope_nodes": 144,
      "flat_joins": 7190,
      "flat_tape_bytes": 111590,
@@ -142,6 +196,11 @@
      "reachable_flat_leaves": 1028
     }
    },
+   "ub_any_rope_ns": 47499.334999999344,
+   "ub_general_atlas_ns": 53698.455,
+   "ub_positive_nodes": 6533,
+   "paths_total": 49383,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -178,6 +237,12 @@
    "tape_amplification": 2.3572177716287683,
    "rules": {
     "pure": {
+     "rope_from_inline": 6229,
+     "rope_from_cold": 484,
+     "rope_bytes_from_inline": 50305,
+     "rope_bytes_from_cold": 55329,
+     "visits_rope_root_bands": 86782,
+     "leaves_rope_root_bands": 44337,
      "rope_nodes": 6713,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -190,6 +255,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 763,
+     "rope_from_cold": 484,
+     "rope_bytes_from_inline": 21043,
+     "rope_bytes_from_cold": 55329,
+     "visits_rope_root_bands": 7095,
+     "leaves_rope_root_bands": 3787,
      "rope_nodes": 1247,
      "flat_joins": 5466,
      "flat_tape_bytes": 29262,
@@ -202,6 +273,12 @@
      "reachable_flat_leaves": 2045
     },
     "ops<=16": {
+     "rope_from_inline": 434,
+     "rope_from_cold": 484,
+     "rope_bytes_from_inline": 14303,
+     "rope_bytes_from_cold": 55329,
+     "visits_rope_root_bands": 4645,
+     "leaves_rope_root_bands": 2513,
      "rope_nodes": 918,
      "flat_joins": 5795,
      "flat_tape_bytes": 36002,
@@ -214,6 +291,12 @@
      "reachable_flat_leaves": 1982
     },
     "len<=32": {
+     "rope_from_inline": 198,
+     "rope_from_cold": 484,
+     "rope_bytes_from_inline": 7973,
+     "rope_bytes_from_cold": 55329,
+     "visits_rope_root_bands": 3393,
+     "leaves_rope_root_bands": 1849,
      "rope_nodes": 682,
      "flat_joins": 6031,
      "flat_tape_bytes": 42332,
@@ -226,6 +309,12 @@
      "reachable_flat_leaves": 1940
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 484,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 55329,
+     "visits_rope_root_bands": 2359,
+     "leaves_rope_root_bands": 1299,
      "rope_nodes": 484,
      "flat_joins": 6229,
      "flat_tape_bytes": 50305,
@@ -238,6 +327,12 @@
      "reachable_flat_leaves": 1913
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 296,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 45505,
+     "visits_rope_root_bands": 1350,
+     "leaves_rope_root_bands": 735,
      "rope_nodes": 296,
      "flat_joins": 6417,
      "flat_tape_bytes": 60129,
@@ -250,6 +345,12 @@
      "reachable_flat_leaves": 1881
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 196,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 37578,
+     "visits_rope_root_bands": 920,
+     "leaves_rope_root_bands": 506,
      "rope_nodes": 196,
      "flat_joins": 6517,
      "flat_tape_bytes": 68056,
@@ -262,6 +363,12 @@
      "reachable_flat_leaves": 1859
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 128,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 30782,
+     "visits_rope_root_bands": 513,
+     "leaves_rope_root_bands": 289,
      "rope_nodes": 128,
      "flat_joins": 6585,
      "flat_tape_bytes": 74852,
@@ -274,6 +381,12 @@
      "reachable_flat_leaves": 1844
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 79,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 23134,
+     "visits_rope_root_bands": 285,
+     "leaves_rope_root_bands": 161,
      "rope_nodes": 79,
      "flat_joins": 6634,
      "flat_tape_bytes": 82500,
@@ -286,6 +399,11 @@
      "reachable_flat_leaves": 1833
     }
    },
+   "ub_any_rope_ns": 37325.36,
+   "ub_general_atlas_ns": 44035.340000000004,
+   "ub_positive_nodes": 5770,
+   "paths_total": 42445,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -322,6 +440,12 @@
    "tape_amplification": 3.0095035949212177,
    "rules": {
     "pure": {
+     "rope_from_inline": 7054,
+     "rope_from_cold": 842,
+     "rope_bytes_from_inline": 60769,
+     "rope_bytes_from_cold": 96616,
+     "visits_rope_root_bands": 102471,
+     "leaves_rope_root_bands": 51888,
      "rope_nodes": 7896,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -334,6 +458,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1079,
+     "rope_from_cold": 842,
+     "rope_bytes_from_inline": 29673,
+     "rope_bytes_from_cold": 96616,
+     "visits_rope_root_bands": 9701,
+     "leaves_rope_root_bands": 5121,
      "rope_nodes": 1921,
      "flat_joins": 5975,
      "flat_tape_bytes": 31096,
@@ -346,6 +476,12 @@
      "reachable_flat_leaves": 1744
     },
     "ops<=16": {
+     "rope_from_inline": 617,
+     "rope_from_cold": 842,
+     "rope_bytes_from_inline": 20203,
+     "rope_bytes_from_cold": 96616,
+     "visits_rope_root_bands": 6548,
+     "leaves_rope_root_bands": 3516,
      "rope_nodes": 1459,
      "flat_joins": 6437,
      "flat_tape_bytes": 40566,
@@ -358,6 +494,12 @@
      "reachable_flat_leaves": 1620
     },
     "len<=32": {
+     "rope_from_inline": 289,
+     "rope_from_cold": 842,
+     "rope_bytes_from_inline": 11805,
+     "rope_bytes_from_cold": 96616,
+     "visits_rope_root_bands": 4805,
+     "leaves_rope_root_bands": 2591,
      "rope_nodes": 1131,
      "flat_joins": 6765,
      "flat_tape_bytes": 48964,
@@ -370,6 +512,12 @@
      "reachable_flat_leaves": 1506
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 842,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 96616,
+     "visits_rope_root_bands": 3388,
+     "leaves_rope_root_bands": 1845,
      "rope_nodes": 842,
      "flat_joins": 7054,
      "flat_tape_bytes": 60769,
@@ -382,6 +530,12 @@
      "reachable_flat_leaves": 1447
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 593,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 83384,
+     "visits_rope_root_bands": 1897,
+     "leaves_rope_root_bands": 1064,
      "rope_nodes": 593,
      "flat_joins": 7303,
      "flat_tape_bytes": 74001,
@@ -394,6 +548,12 @@
      "reachable_flat_leaves": 1403
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 385,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 65718,
+     "visits_rope_root_bands": 1156,
+     "leaves_rope_root_bands": 650,
      "rope_nodes": 385,
      "flat_joins": 7511,
      "flat_tape_bytes": 91667,
@@ -406,6 +566,12 @@
      "reachable_flat_leaves": 1362
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 228,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 49113,
+     "visits_rope_root_bands": 692,
+     "leaves_rope_root_bands": 395,
      "rope_nodes": 228,
      "flat_joins": 7668,
      "flat_tape_bytes": 108272,
@@ -418,6 +584,12 @@
      "reachable_flat_leaves": 1327
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 148,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 37303,
+     "visits_rope_root_bands": 447,
+     "leaves_rope_root_bands": 264,
      "rope_nodes": 148,
      "flat_joins": 7748,
      "flat_tape_bytes": 120082,
@@ -430,6 +602,11 @@
      "reachable_flat_leaves": 1305
     }
    },
+   "ub_any_rope_ns": 51090.96999999919,
+   "ub_general_atlas_ns": 57193.195,
+   "ub_positive_nodes": 7195,
+   "paths_total": 50583,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -466,6 +643,12 @@
    "tape_amplification": 2.3867997198879554,
    "rules": {
     "pure": {
+     "rope_from_inline": 2898,
+     "rope_from_cold": 378,
+     "rope_bytes_from_inline": 25725,
+     "rope_bytes_from_cold": 42442,
+     "visits_rope_root_bands": 55667,
+     "leaves_rope_root_bands": 28177,
      "rope_nodes": 3276,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -478,6 +661,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 464,
+     "rope_from_cold": 378,
+     "rope_bytes_from_inline": 12976,
+     "rope_bytes_from_cold": 42442,
+     "visits_rope_root_bands": 5249,
+     "leaves_rope_root_bands": 2755,
      "rope_nodes": 842,
      "flat_joins": 2434,
      "flat_tape_bytes": 12749,
@@ -490,6 +679,12 @@
      "reachable_flat_leaves": 778
     },
     "ops<=16": {
+     "rope_from_inline": 262,
+     "rope_from_cold": 378,
+     "rope_bytes_from_inline": 8811,
+     "rope_bytes_from_cold": 42442,
+     "visits_rope_root_bands": 3541,
+     "leaves_rope_root_bands": 1889,
      "rope_nodes": 640,
      "flat_joins": 2636,
      "flat_tape_bytes": 16914,
@@ -502,6 +697,12 @@
      "reachable_flat_leaves": 741
     },
     "len<=32": {
+     "rope_from_inline": 145,
+     "rope_from_cold": 378,
+     "rope_bytes_from_inline": 5787,
+     "rope_bytes_from_cold": 42442,
+     "visits_rope_root_bands": 2649,
+     "leaves_rope_root_bands": 1428,
      "rope_nodes": 523,
      "flat_joins": 2753,
      "flat_tape_bytes": 19938,
@@ -514,6 +715,12 @@
      "reachable_flat_leaves": 727
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 378,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 42442,
+     "visits_rope_root_bands": 1834,
+     "leaves_rope_root_bands": 992,
      "rope_nodes": 378,
      "flat_joins": 2898,
      "flat_tape_bytes": 25725,
@@ -526,6 +733,12 @@
      "reachable_flat_leaves": 709
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 211,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 33840,
+     "visits_rope_root_bands": 1054,
+     "leaves_rope_root_bands": 578,
      "rope_nodes": 211,
      "flat_joins": 3065,
      "flat_tape_bytes": 34327,
@@ -538,6 +751,12 @@
      "reachable_flat_leaves": 699
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 150,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 29153,
+     "visits_rope_root_bands": 799,
+     "leaves_rope_root_bands": 441,
      "rope_nodes": 150,
      "flat_joins": 3126,
      "flat_tape_bytes": 39014,
@@ -550,6 +769,12 @@
      "reachable_flat_leaves": 681
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 110,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 24933,
+     "visits_rope_root_bands": 464,
+     "leaves_rope_root_bands": 266,
      "rope_nodes": 110,
      "flat_joins": 3166,
      "flat_tape_bytes": 43234,
@@ -562,6 +787,12 @@
      "reachable_flat_leaves": 672
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 77,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 19968,
+     "visits_rope_root_bands": 313,
+     "leaves_rope_root_bands": 184,
      "rope_nodes": 77,
      "flat_joins": 3199,
      "flat_tape_bytes": 48199,
@@ -574,6 +805,11 @@
      "reachable_flat_leaves": 663
     }
    },
+   "ub_any_rope_ns": 20313.435000000296,
+   "ub_general_atlas_ns": 24238.085,
+   "ub_positive_nodes": 2775,
+   "paths_total": 27490,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -610,6 +846,12 @@
    "tape_amplification": 3.375264795878338,
    "rules": {
     "pure": {
+     "rope_from_inline": 5724,
+     "rope_from_cold": 663,
+     "rope_bytes_from_inline": 45447,
+     "rope_bytes_from_cold": 83613,
+     "visits_rope_root_bands": 75076,
+     "leaves_rope_root_bands": 37978,
      "rope_nodes": 6387,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -622,6 +864,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 718,
+     "rope_from_cold": 663,
+     "rope_bytes_from_inline": 19726,
+     "rope_bytes_from_cold": 83613,
+     "visits_rope_root_bands": 7137,
+     "leaves_rope_root_bands": 3723,
      "rope_nodes": 1381,
      "flat_joins": 5006,
      "flat_tape_bytes": 25721,
@@ -634,6 +882,12 @@
      "reachable_flat_leaves": 1324
     },
     "ops<=16": {
+     "rope_from_inline": 406,
+     "rope_from_cold": 663,
+     "rope_bytes_from_inline": 13313,
+     "rope_bytes_from_cold": 83613,
+     "visits_rope_root_bands": 4923,
+     "leaves_rope_root_bands": 2600,
      "rope_nodes": 1069,
      "flat_joins": 5318,
      "flat_tape_bytes": 32134,
@@ -646,6 +900,12 @@
      "reachable_flat_leaves": 1204
     },
     "len<=32": {
+     "rope_from_inline": 200,
+     "rope_from_cold": 663,
+     "rope_bytes_from_inline": 8024,
+     "rope_bytes_from_cold": 83613,
+     "visits_rope_root_bands": 3688,
+     "leaves_rope_root_bands": 1963,
      "rope_nodes": 863,
      "flat_joins": 5524,
      "flat_tape_bytes": 37423,
@@ -658,6 +918,12 @@
      "reachable_flat_leaves": 1141
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 663,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 83613,
+     "visits_rope_root_bands": 2621,
+     "leaves_rope_root_bands": 1409,
      "rope_nodes": 663,
      "flat_joins": 5724,
      "flat_tape_bytes": 45447,
@@ -670,6 +936,12 @@
      "reachable_flat_leaves": 1069
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 478,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 74238,
+     "visits_rope_root_bands": 1638,
+     "leaves_rope_root_bands": 888,
      "rope_nodes": 478,
      "flat_joins": 5909,
      "flat_tape_bytes": 54822,
@@ -682,6 +954,12 @@
      "reachable_flat_leaves": 1024
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 359,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 65027,
+     "visits_rope_root_bands": 1170,
+     "leaves_rope_root_bands": 643,
      "rope_nodes": 359,
      "flat_joins": 6028,
      "flat_tape_bytes": 64033,
@@ -694,6 +972,12 @@
      "reachable_flat_leaves": 979
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 225,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 51014,
+     "visits_rope_root_bands": 718,
+     "leaves_rope_root_bands": 406,
      "rope_nodes": 225,
      "flat_joins": 6162,
      "flat_tape_bytes": 78046,
@@ -706,6 +990,12 @@
      "reachable_flat_leaves": 937
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 157,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 40954,
+     "visits_rope_root_bands": 453,
+     "leaves_rope_root_bands": 263,
      "rope_nodes": 157,
      "flat_joins": 6230,
      "flat_tape_bytes": 88106,
@@ -718,6 +1008,11 @@
      "reachable_flat_leaves": 908
     }
    },
+   "ub_any_rope_ns": 40369.499999999694,
+   "ub_general_atlas_ns": 46280.340000000004,
+   "ub_positive_nodes": 5631,
+   "paths_total": 37098,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -754,6 +1049,12 @@
    "tape_amplification": 2.268444330491635,
    "rules": {
     "pure": {
+     "rope_from_inline": 1774,
+     "rope_from_cold": 592,
+     "rope_bytes_from_inline": 19058,
+     "rope_bytes_from_cold": 51722,
+     "visits_rope_root_bands": 61586,
+     "leaves_rope_root_bands": 31090,
      "rope_nodes": 2366,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -766,6 +1067,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 443,
+     "rope_from_cold": 592,
+     "rope_bytes_from_inline": 11065,
+     "rope_bytes_from_cold": 51722,
+     "visits_rope_root_bands": 5908,
+     "leaves_rope_root_bands": 3157,
      "rope_nodes": 1035,
      "flat_joins": 1331,
      "flat_tape_bytes": 7993,
@@ -778,6 +1085,12 @@
      "reachable_flat_leaves": 498
     },
     "ops<=16": {
+     "rope_from_inline": 204,
+     "rope_from_cold": 592,
+     "rope_bytes_from_inline": 6476,
+     "rope_bytes_from_cold": 51722,
+     "visits_rope_root_bands": 3908,
+     "leaves_rope_root_bands": 2129,
      "rope_nodes": 796,
      "flat_joins": 1570,
      "flat_tape_bytes": 12582,
@@ -790,6 +1103,12 @@
      "reachable_flat_leaves": 515
     },
     "len<=32": {
+     "rope_from_inline": 91,
+     "rope_from_cold": 592,
+     "rope_bytes_from_inline": 3715,
+     "rope_bytes_from_cold": 51722,
+     "visits_rope_root_bands": 3407,
+     "leaves_rope_root_bands": 1847,
      "rope_nodes": 683,
      "flat_joins": 1683,
      "flat_tape_bytes": 15343,
@@ -802,6 +1121,12 @@
      "reachable_flat_leaves": 538
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 592,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 51722,
+     "visits_rope_root_bands": 2643,
+     "leaves_rope_root_bands": 1459,
      "rope_nodes": 592,
      "flat_joins": 1774,
      "flat_tape_bytes": 19058,
@@ -814,6 +1139,12 @@
      "reachable_flat_leaves": 531
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 478,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 45475,
+     "visits_rope_root_bands": 1548,
+     "leaves_rope_root_bands": 910,
      "rope_nodes": 478,
      "flat_joins": 1888,
      "flat_tape_bytes": 25305,
@@ -826,6 +1157,12 @@
      "reachable_flat_leaves": 525
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 332,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 34194,
+     "visits_rope_root_bands": 979,
+     "leaves_rope_root_bands": 613,
      "rope_nodes": 332,
      "flat_joins": 2034,
      "flat_tape_bytes": 36586,
@@ -838,6 +1175,12 @@
      "reachable_flat_leaves": 524
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 0,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 0,
+     "visits_rope_root_bands": 0,
+     "leaves_rope_root_bands": 0,
      "rope_nodes": 0,
      "flat_joins": 2366,
      "flat_tape_bytes": 70780,
@@ -850,6 +1193,12 @@
      "reachable_flat_leaves": 543
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 0,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 0,
+     "visits_rope_root_bands": 0,
+     "leaves_rope_root_bands": 0,
      "rope_nodes": 0,
      "flat_joins": 2366,
      "flat_tape_bytes": 70780,
@@ -862,6 +1211,11 @@
      "reachable_flat_leaves": 543
     }
    },
+   "ub_any_rope_ns": 20080.555000000117,
+   "ub_general_atlas_ns": 22184.120000000003,
+   "ub_positive_nodes": 2131,
+   "paths_total": 30496,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -898,6 +1252,12 @@
    "tape_amplification": 2.5933599495692374,
    "rules": {
     "pure": {
+     "rope_from_inline": 5469,
+     "rope_from_cold": 635,
+     "rope_bytes_from_inline": 45165,
+     "rope_bytes_from_cold": 78253,
+     "visits_rope_root_bands": 93160,
+     "leaves_rope_root_bands": 47184,
      "rope_nodes": 6104,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -910,6 +1270,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 759,
+     "rope_from_cold": 635,
+     "rope_bytes_from_inline": 21062,
+     "rope_bytes_from_cold": 78253,
+     "visits_rope_root_bands": 8844,
+     "leaves_rope_root_bands": 4636,
      "rope_nodes": 1394,
      "flat_joins": 4710,
      "flat_tape_bytes": 24103,
@@ -922,6 +1288,12 @@
      "reachable_flat_leaves": 1477
     },
     "ops<=16": {
+     "rope_from_inline": 432,
+     "rope_from_cold": 635,
+     "rope_bytes_from_inline": 14351,
+     "rope_bytes_from_cold": 78253,
+     "visits_rope_root_bands": 5980,
+     "leaves_rope_root_bands": 3178,
      "rope_nodes": 1067,
      "flat_joins": 5037,
      "flat_tape_bytes": 30814,
@@ -934,6 +1306,12 @@
      "reachable_flat_leaves": 1391
     },
     "len<=32": {
+     "rope_from_inline": 218,
+     "rope_from_cold": 635,
+     "rope_bytes_from_inline": 8818,
+     "rope_bytes_from_cold": 78253,
+     "visits_rope_root_bands": 4528,
+     "leaves_rope_root_bands": 2426,
      "rope_nodes": 853,
      "flat_joins": 5251,
      "flat_tape_bytes": 36347,
@@ -946,6 +1324,12 @@
      "reachable_flat_leaves": 1338
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 635,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 78253,
+     "visits_rope_root_bands": 3228,
+     "leaves_rope_root_bands": 1742,
      "rope_nodes": 635,
      "flat_joins": 5469,
      "flat_tape_bytes": 45165,
@@ -958,6 +1342,12 @@
      "reachable_flat_leaves": 1291
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 452,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 68701,
+     "visits_rope_root_bands": 1842,
+     "leaves_rope_root_bands": 1009,
      "rope_nodes": 452,
      "flat_joins": 5652,
      "flat_tape_bytes": 54717,
@@ -970,6 +1360,12 @@
      "reachable_flat_leaves": 1263
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 330,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 59231,
+     "visits_rope_root_bands": 1210,
+     "leaves_rope_root_bands": 676,
      "rope_nodes": 330,
      "flat_joins": 5774,
      "flat_tape_bytes": 64187,
@@ -982,6 +1378,12 @@
      "reachable_flat_leaves": 1235
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 207,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 47148,
+     "visits_rope_root_bands": 758,
+     "leaves_rope_root_bands": 434,
      "rope_nodes": 207,
      "flat_joins": 5897,
      "flat_tape_bytes": 76270,
@@ -994,6 +1396,12 @@
      "reachable_flat_leaves": 1207
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 144,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 37595,
+     "visits_rope_root_bands": 440,
+     "leaves_rope_root_bands": 261,
      "rope_nodes": 144,
      "flat_joins": 5960,
      "flat_tape_bytes": 85823,
@@ -1006,6 +1414,11 @@
      "reachable_flat_leaves": 1186
     }
    },
+   "ub_any_rope_ns": 37392.63000000022,
+   "ub_general_atlas_ns": 44248.340000000004,
+   "ub_positive_nodes": 5298,
+   "paths_total": 45976,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -1042,6 +1455,12 @@
    "tape_amplification": 2.823843066267905,
    "rules": {
     "pure": {
+     "rope_from_inline": 10017,
+     "rope_from_cold": 583,
+     "rope_bytes_from_inline": 81726,
+     "rope_bytes_from_cold": 61793,
+     "visits_rope_root_bands": 97592,
+     "leaves_rope_root_bands": 50128,
      "rope_nodes": 10600,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1054,6 +1473,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1309,
+     "rope_from_cold": 583,
+     "rope_bytes_from_inline": 34564,
+     "rope_bytes_from_cold": 61793,
+     "visits_rope_root_bands": 7642,
+     "leaves_rope_root_bands": 4158,
      "rope_nodes": 1892,
      "flat_joins": 8708,
      "flat_tape_bytes": 47162,
@@ -1066,6 +1491,12 @@
      "reachable_flat_leaves": 3201
     },
     "ops<=16": {
+     "rope_from_inline": 736,
+     "rope_from_cold": 583,
+     "rope_bytes_from_inline": 22929,
+     "rope_bytes_from_cold": 61793,
+     "visits_rope_root_bands": 5083,
+     "leaves_rope_root_bands": 2803,
      "rope_nodes": 1319,
      "flat_joins": 9281,
      "flat_tape_bytes": 58797,
@@ -1078,6 +1509,12 @@
      "reachable_flat_leaves": 3049
     },
     "len<=32": {
+     "rope_from_inline": 300,
+     "rope_from_cold": 583,
+     "rope_bytes_from_inline": 11665,
+     "rope_bytes_from_cold": 61793,
+     "visits_rope_root_bands": 3525,
+     "leaves_rope_root_bands": 1932,
      "rope_nodes": 883,
      "flat_joins": 9717,
      "flat_tape_bytes": 70061,
@@ -1090,6 +1527,12 @@
      "reachable_flat_leaves": 2897
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 583,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 61793,
+     "visits_rope_root_bands": 2369,
+     "leaves_rope_root_bands": 1303,
      "rope_nodes": 583,
      "flat_joins": 10017,
      "flat_tape_bytes": 81726,
@@ -1102,6 +1545,12 @@
      "reachable_flat_leaves": 2815
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 277,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 46295,
+     "visits_rope_root_bands": 1024,
+     "leaves_rope_root_bands": 564,
      "rope_nodes": 277,
      "flat_joins": 10323,
      "flat_tape_bytes": 97224,
@@ -1114,6 +1563,12 @@
      "reachable_flat_leaves": 2703
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 168,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 37660,
+     "visits_rope_root_bands": 612,
+     "leaves_rope_root_bands": 340,
      "rope_nodes": 168,
      "flat_joins": 10432,
      "flat_tape_bytes": 105859,
@@ -1126,6 +1581,12 @@
      "reachable_flat_leaves": 2655
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 110,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 31923,
+     "visits_rope_root_bands": 400,
+     "leaves_rope_root_bands": 221,
      "rope_nodes": 110,
      "flat_joins": 10490,
      "flat_tape_bytes": 111596,
@@ -1138,6 +1599,12 @@
      "reachable_flat_leaves": 2628
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 72,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 25994,
+     "visits_rope_root_bands": 260,
+     "leaves_rope_root_bands": 146,
      "rope_nodes": 72,
      "flat_joins": 10528,
      "flat_tape_bytes": 117525,
@@ -1150,6 +1617,11 @@
      "reachable_flat_leaves": 2610
     }
    },
+   "ub_any_rope_ns": 56773.239999999074,
+   "ub_general_atlas_ns": 65826.055,
+   "ub_positive_nodes": 9741,
+   "paths_total": 47464,
+   "paths_zero_nodes": 0,
    "production_match": true
   },
   {
@@ -1186,6 +1658,12 @@
    "tape_amplification": 2.504862117488921,
    "rules": {
     "pure": {
+     "rope_from_inline": 6197,
+     "rope_from_cold": 579,
+     "rope_bytes_from_inline": 56934,
+     "rope_bytes_from_cold": 62330,
+     "visits_rope_root_bands": 92223,
+     "leaves_rope_root_bands": 47069,
      "rope_nodes": 6776,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1198,6 +1676,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1027,
+     "rope_from_cold": 579,
+     "rope_bytes_from_inline": 28967,
+     "rope_bytes_from_cold": 62330,
+     "visits_rope_root_bands": 8052,
+     "leaves_rope_root_bands": 4312,
      "rope_nodes": 1606,
      "flat_joins": 5170,
      "flat_tape_bytes": 27967,
@@ -1210,6 +1694,12 @@
      "reachable_flat_leaves": 2054
     },
     "ops<=16": {
+     "rope_from_inline": 624,
+     "rope_from_cold": 579,
+     "rope_bytes_from_inline": 20765,
+     "rope_bytes_from_cold": 62330,
+     "visits_rope_root_bands": 5491,
+     "leaves_rope_root_bands": 2995,
      "rope_nodes": 1203,
      "flat_joins": 5573,
      "flat_tape_bytes": 36169,
@@ -1222,6 +1712,12 @@
      "reachable_flat_leaves": 2020
     },
     "len<=32": {
+     "rope_from_inline": 306,
+     "rope_from_cold": 579,
+     "rope_bytes_from_inline": 12303,
+     "rope_bytes_from_cold": 62330,
+     "visits_rope_root_bands": 3757,
+     "leaves_rope_root_bands": 2078,
      "rope_nodes": 885,
      "flat_joins": 5891,
      "flat_tape_bytes": 44631,
@@ -1234,6 +1730,12 @@
      "reachable_flat_leaves": 1997
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 579,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 62330,
+     "visits_rope_root_bands": 2435,
+     "leaves_rope_root_bands": 1349,
      "rope_nodes": 579,
      "flat_joins": 6197,
      "flat_tape_bytes": 56934,
@@ -1246,6 +1748,12 @@
      "reachable_flat_leaves": 1946
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 364,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 51328,
+     "visits_rope_root_bands": 1328,
+     "leaves_rope_root_bands": 742,
      "rope_nodes": 364,
      "flat_joins": 6412,
      "flat_tape_bytes": 67936,
@@ -1258,6 +1766,12 @@
      "reachable_flat_leaves": 1921
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 232,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 40900,
+     "visits_rope_root_bands": 843,
+     "leaves_rope_root_bands": 477,
      "rope_nodes": 232,
      "flat_joins": 6544,
      "flat_tape_bytes": 78364,
@@ -1270,6 +1784,12 @@
      "reachable_flat_leaves": 1895
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 135,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 31071,
+     "visits_rope_root_bands": 466,
+     "leaves_rope_root_bands": 265,
      "rope_nodes": 135,
      "flat_joins": 6641,
      "flat_tape_bytes": 88193,
@@ -1282,6 +1802,12 @@
      "reachable_flat_leaves": 1855
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 86,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 23549,
+     "visits_rope_root_bands": 291,
+     "leaves_rope_root_bands": 174,
      "rope_nodes": 86,
      "flat_joins": 6690,
      "flat_tape_bytes": 95715,
@@ -1293,7 +1819,12 @@
      "reachable_rope_nodes": 86,
      "reachable_flat_leaves": 1834
     }
-   }
+   },
+   "ub_any_rope_ns": 40219.93999999997,
+   "ub_general_atlas_ns": 46395.55,
+   "ub_positive_nodes": 6034,
+   "paths_total": 45154,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b75",
@@ -1329,6 +1860,12 @@
    "tape_amplification": 2.338342132575245,
    "rules": {
     "pure": {
+     "rope_from_inline": 8003,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 63345,
+     "rope_bytes_from_cold": 40295,
+     "visits_rope_root_bands": 84290,
+     "leaves_rope_root_bands": 43562,
      "rope_nodes": 8417,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1341,6 +1878,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1004,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 27094,
+     "rope_bytes_from_cold": 40295,
+     "visits_rope_root_bands": 6149,
+     "leaves_rope_root_bands": 3371,
      "rope_nodes": 1418,
      "flat_joins": 6999,
      "flat_tape_bytes": 36251,
@@ -1353,6 +1896,12 @@
      "reachable_flat_leaves": 2950
     },
     "ops<=16": {
+     "rope_from_inline": 586,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 18594,
+     "rope_bytes_from_cold": 40295,
+     "visits_rope_root_bands": 4001,
+     "leaves_rope_root_bands": 2248,
      "rope_nodes": 1000,
      "flat_joins": 7417,
      "flat_tape_bytes": 44751,
@@ -1365,6 +1914,12 @@
      "reachable_flat_leaves": 2865
     },
     "len<=32": {
+     "rope_from_inline": 238,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 9569,
+     "rope_bytes_from_cold": 40295,
+     "visits_rope_root_bands": 2702,
+     "leaves_rope_root_bands": 1510,
      "rope_nodes": 652,
      "flat_joins": 7765,
      "flat_tape_bytes": 53776,
@@ -1377,6 +1932,12 @@
      "reachable_flat_leaves": 2815
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 40295,
+     "visits_rope_root_bands": 1708,
+     "leaves_rope_root_bands": 959,
      "rope_nodes": 414,
      "flat_joins": 8003,
      "flat_tape_bytes": 63345,
@@ -1389,6 +1950,12 @@
      "reachable_flat_leaves": 2780
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 239,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 31384,
+     "visits_rope_root_bands": 779,
+     "leaves_rope_root_bands": 437,
      "rope_nodes": 239,
      "flat_joins": 8178,
      "flat_tape_bytes": 72256,
@@ -1401,6 +1968,12 @@
      "reachable_flat_leaves": 2747
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 159,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 24773,
+     "visits_rope_root_bands": 489,
+     "leaves_rope_root_bands": 287,
      "rope_nodes": 159,
      "flat_joins": 8258,
      "flat_tape_bytes": 78867,
@@ -1413,6 +1986,12 @@
      "reachable_flat_leaves": 2733
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 94,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 18393,
+     "visits_rope_root_bands": 295,
+     "leaves_rope_root_bands": 171,
      "rope_nodes": 94,
      "flat_joins": 8323,
      "flat_tape_bytes": 85247,
@@ -1425,6 +2004,12 @@
      "reachable_flat_leaves": 2713
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 56,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 12652,
+     "visits_rope_root_bands": 175,
+     "leaves_rope_root_bands": 106,
      "rope_nodes": 56,
      "flat_joins": 8361,
      "flat_tape_bytes": 90988,
@@ -1436,7 +2021,12 @@
      "reachable_rope_nodes": 56,
      "reachable_flat_leaves": 2702
     }
-   }
+   },
+   "ub_any_rope_ns": 44715.59999999982,
+   "ub_general_atlas_ns": 50885.29,
+   "ub_positive_nodes": 7745,
+   "paths_total": 40728,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b175",
@@ -1472,6 +2062,12 @@
    "tape_amplification": 2.444775215702104,
    "rules": {
     "pure": {
+     "rope_from_inline": 5302,
+     "rope_from_cold": 471,
+     "rope_bytes_from_inline": 44416,
+     "rope_bytes_from_cold": 52490,
+     "visits_rope_root_bands": 76629,
+     "leaves_rope_root_bands": 39152,
      "rope_nodes": 5773,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1484,6 +2080,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 725,
+     "rope_from_cold": 471,
+     "rope_bytes_from_inline": 20284,
+     "rope_bytes_from_cold": 52490,
+     "visits_rope_root_bands": 6588,
+     "leaves_rope_root_bands": 3519,
      "rope_nodes": 1196,
      "flat_joins": 4577,
      "flat_tape_bytes": 24132,
@@ -1496,6 +2098,12 @@
      "reachable_flat_leaves": 1759
     },
     "ops<=16": {
+     "rope_from_inline": 416,
+     "rope_from_cold": 471,
+     "rope_bytes_from_inline": 14084,
+     "rope_bytes_from_cold": 52490,
+     "visits_rope_root_bands": 4538,
+     "leaves_rope_root_bands": 2464,
      "rope_nodes": 887,
      "flat_joins": 4886,
      "flat_tape_bytes": 30332,
@@ -1508,6 +2116,12 @@
      "reachable_flat_leaves": 1722
     },
     "len<=32": {
+     "rope_from_inline": 208,
+     "rope_from_cold": 471,
+     "rope_bytes_from_inline": 8476,
+     "rope_bytes_from_cold": 52490,
+     "visits_rope_root_bands": 3144,
+     "leaves_rope_root_bands": 1728,
      "rope_nodes": 679,
      "flat_joins": 5094,
      "flat_tape_bytes": 35940,
@@ -1520,6 +2134,12 @@
      "reachable_flat_leaves": 1697
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 471,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 52490,
+     "visits_rope_root_bands": 2120,
+     "leaves_rope_root_bands": 1175,
      "rope_nodes": 471,
      "flat_joins": 5302,
      "flat_tape_bytes": 44416,
@@ -1532,6 +2152,12 @@
      "reachable_flat_leaves": 1663
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 273,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 42507,
+     "visits_rope_root_bands": 1199,
+     "leaves_rope_root_bands": 653,
      "rope_nodes": 273,
      "flat_joins": 5500,
      "flat_tape_bytes": 54399,
@@ -1544,6 +2170,12 @@
      "reachable_flat_leaves": 1633
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 193,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 35971,
+     "visits_rope_root_bands": 856,
+     "leaves_rope_root_bands": 469,
      "rope_nodes": 193,
      "flat_joins": 5580,
      "flat_tape_bytes": 60935,
@@ -1556,6 +2188,12 @@
      "reachable_flat_leaves": 1625
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 118,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 28314,
+     "visits_rope_root_bands": 398,
+     "leaves_rope_root_bands": 225,
      "rope_nodes": 118,
      "flat_joins": 5655,
      "flat_tape_bytes": 68592,
@@ -1568,6 +2206,12 @@
      "reachable_flat_leaves": 1601
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 87,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 23514,
+     "visits_rope_root_bands": 254,
+     "leaves_rope_root_bands": 149,
      "rope_nodes": 87,
      "flat_joins": 5686,
      "flat_tape_bytes": 73392,
@@ -1579,7 +2223,12 @@
      "reachable_rope_nodes": 87,
      "reachable_flat_leaves": 1588
     }
-   }
+   },
+   "ub_any_rope_ns": 34281.69000000036,
+   "ub_general_atlas_ns": 38897.13,
+   "ub_positive_nodes": 5110,
+   "paths_total": 37477,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b225",
@@ -1615,6 +2264,12 @@
    "tape_amplification": 2.496488968296838,
    "rules": {
     "pure": {
+     "rope_from_inline": 7118,
+     "rope_from_cold": 584,
+     "rope_bytes_from_inline": 59698,
+     "rope_bytes_from_cold": 60468,
+     "visits_rope_root_bands": 92581,
+     "leaves_rope_root_bands": 47449,
      "rope_nodes": 7702,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1627,6 +2282,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 978,
+     "rope_from_cold": 584,
+     "rope_bytes_from_inline": 27498,
+     "rope_bytes_from_cold": 60468,
+     "visits_rope_root_bands": 7610,
+     "leaves_rope_root_bands": 4102,
      "rope_nodes": 1562,
      "flat_joins": 6140,
      "flat_tape_bytes": 32200,
@@ -1639,6 +2300,12 @@
      "reachable_flat_leaves": 2456
     },
     "ops<=16": {
+     "rope_from_inline": 594,
+     "rope_from_cold": 584,
+     "rope_bytes_from_inline": 19598,
+     "rope_bytes_from_cold": 60468,
+     "visits_rope_root_bands": 5103,
+     "leaves_rope_root_bands": 2807,
      "rope_nodes": 1178,
      "flat_joins": 6524,
      "flat_tape_bytes": 40100,
@@ -1651,6 +2318,12 @@
      "reachable_flat_leaves": 2390
     },
     "len<=32": {
+     "rope_from_inline": 266,
+     "rope_from_cold": 584,
+     "rope_bytes_from_inline": 10784,
+     "rope_bytes_from_cold": 60468,
+     "visits_rope_root_bands": 3468,
+     "leaves_rope_root_bands": 1924,
      "rope_nodes": 850,
      "flat_joins": 6852,
      "flat_tape_bytes": 48914,
@@ -1663,6 +2336,12 @@
      "reachable_flat_leaves": 2347
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 584,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 60468,
+     "visits_rope_root_bands": 2294,
+     "leaves_rope_root_bands": 1282,
      "rope_nodes": 584,
      "flat_joins": 7118,
      "flat_tape_bytes": 59698,
@@ -1675,6 +2354,12 @@
      "reachable_flat_leaves": 2311
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 402,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 51065,
+     "visits_rope_root_bands": 1264,
+     "leaves_rope_root_bands": 708,
      "rope_nodes": 402,
      "flat_joins": 7300,
      "flat_tape_bytes": 69101,
@@ -1687,6 +2372,12 @@
      "reachable_flat_leaves": 2290
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 273,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 40572,
+     "visits_rope_root_bands": 808,
+     "leaves_rope_root_bands": 467,
      "rope_nodes": 273,
      "flat_joins": 7429,
      "flat_tape_bytes": 79594,
@@ -1699,6 +2390,12 @@
      "reachable_flat_leaves": 2274
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 157,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 29487,
+     "visits_rope_root_bands": 447,
+     "leaves_rope_root_bands": 262,
      "rope_nodes": 157,
      "flat_joins": 7545,
      "flat_tape_bytes": 90679,
@@ -1711,6 +2408,12 @@
      "reachable_flat_leaves": 2237
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 89,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 19058,
+     "visits_rope_root_bands": 265,
+     "leaves_rope_root_bands": 164,
      "rope_nodes": 89,
      "flat_joins": 7613,
      "flat_tape_bytes": 101108,
@@ -1722,7 +2425,12 @@
      "reachable_rope_nodes": 89,
      "reachable_flat_leaves": 2220
     }
-   }
+   },
+   "ub_any_rope_ns": 45091.164999999426,
+   "ub_general_atlas_ns": 50661.71,
+   "ub_positive_nodes": 7084,
+   "paths_total": 45132,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b275",
@@ -1758,6 +2466,12 @@
    "tape_amplification": 2.3399654576856648,
    "rules": {
     "pure": {
+     "rope_from_inline": 6857,
+     "rope_from_cold": 498,
+     "rope_bytes_from_inline": 55873,
+     "rope_bytes_from_cold": 45740,
+     "visits_rope_root_bands": 82933,
+     "leaves_rope_root_bands": 42717,
      "rope_nodes": 7355,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1770,6 +2484,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 878,
+     "rope_from_cold": 498,
+     "rope_bytes_from_inline": 25006,
+     "rope_bytes_from_cold": 45740,
+     "visits_rope_root_bands": 6469,
+     "leaves_rope_root_bands": 3516,
      "rope_nodes": 1376,
      "flat_joins": 5979,
      "flat_tape_bytes": 30867,
@@ -1782,6 +2502,12 @@
      "reachable_flat_leaves": 2508
     },
     "ops<=16": {
+     "rope_from_inline": 541,
+     "rope_from_cold": 498,
+     "rope_bytes_from_inline": 18027,
+     "rope_bytes_from_cold": 45740,
+     "visits_rope_root_bands": 4375,
+     "leaves_rope_root_bands": 2428,
      "rope_nodes": 1039,
      "flat_joins": 6316,
      "flat_tape_bytes": 37846,
@@ -1794,6 +2520,12 @@
      "reachable_flat_leaves": 2467
     },
     "len<=32": {
+     "rope_from_inline": 260,
+     "rope_from_cold": 498,
+     "rope_bytes_from_inline": 10474,
+     "rope_bytes_from_cold": 45740,
+     "visits_rope_root_bands": 2940,
+     "leaves_rope_root_bands": 1655,
      "rope_nodes": 758,
      "flat_joins": 6597,
      "flat_tape_bytes": 45399,
@@ -1806,6 +2538,12 @@
      "reachable_flat_leaves": 2454
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 498,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 45740,
+     "visits_rope_root_bands": 1886,
+     "leaves_rope_root_bands": 1070,
      "rope_nodes": 498,
      "flat_joins": 6857,
      "flat_tape_bytes": 55873,
@@ -1818,6 +2556,12 @@
      "reachable_flat_leaves": 2437
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 298,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 35424,
+     "visits_rope_root_bands": 954,
+     "leaves_rope_root_bands": 535,
      "rope_nodes": 298,
      "flat_joins": 7057,
      "flat_tape_bytes": 66189,
@@ -1830,6 +2574,12 @@
      "reachable_flat_leaves": 2414
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 209,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 28263,
+     "visits_rope_root_bands": 647,
+     "leaves_rope_root_bands": 374,
      "rope_nodes": 209,
      "flat_joins": 7146,
      "flat_tape_bytes": 73350,
@@ -1842,6 +2592,12 @@
      "reachable_flat_leaves": 2400
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 109,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 18682,
+     "visits_rope_root_bands": 325,
+     "leaves_rope_root_bands": 192,
      "rope_nodes": 109,
      "flat_joins": 7246,
      "flat_tape_bytes": 82931,
@@ -1854,6 +2610,12 @@
      "reachable_flat_leaves": 2378
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 61,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 11543,
+     "visits_rope_root_bands": 195,
+     "leaves_rope_root_bands": 121,
      "rope_nodes": 61,
      "flat_joins": 7294,
      "flat_tape_bytes": 90070,
@@ -1865,7 +2627,12 @@
      "reachable_rope_nodes": 61,
      "reachable_flat_leaves": 2369
     }
-   }
+   },
+   "ub_any_rope_ns": 41387.874999999825,
+   "ub_general_atlas_ns": 46638.585,
+   "ub_positive_nodes": 6784,
+   "paths_total": 40216,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b325",
@@ -1901,6 +2668,12 @@
    "tape_amplification": 2.3225212629616685,
    "rules": {
     "pure": {
+     "rope_from_inline": 7988,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 65852,
+     "rope_bytes_from_cold": 33819,
+     "visits_rope_root_bands": 81689,
+     "leaves_rope_root_bands": 42187,
      "rope_nodes": 8402,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -1913,6 +2686,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1063,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 29658,
+     "rope_bytes_from_cold": 33819,
+     "visits_rope_root_bands": 5886,
+     "leaves_rope_root_bands": 3262,
      "rope_nodes": 1477,
      "flat_joins": 6925,
      "flat_tape_bytes": 36194,
@@ -1925,6 +2704,12 @@
      "reachable_flat_leaves": 2796
     },
     "ops<=16": {
+     "rope_from_inline": 631,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 20779,
+     "rope_bytes_from_cold": 33819,
+     "visits_rope_root_bands": 3836,
+     "leaves_rope_root_bands": 2182,
      "rope_nodes": 1045,
      "flat_joins": 7357,
      "flat_tape_bytes": 45073,
@@ -1937,6 +2722,12 @@
      "reachable_flat_leaves": 2742
     },
     "len<=32": {
+     "rope_from_inline": 285,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 11446,
+     "rope_bytes_from_cold": 33819,
+     "visits_rope_root_bands": 2500,
+     "leaves_rope_root_bands": 1438,
      "rope_nodes": 699,
      "flat_joins": 7703,
      "flat_tape_bytes": 54406,
@@ -1949,6 +2740,12 @@
      "reachable_flat_leaves": 2704
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 414,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 33819,
+     "visits_rope_root_bands": 1460,
+     "leaves_rope_root_bands": 844,
      "rope_nodes": 414,
      "flat_joins": 7988,
      "flat_tape_bytes": 65852,
@@ -1961,6 +2758,12 @@
      "reachable_flat_leaves": 2660
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 211,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 23517,
+     "visits_rope_root_bands": 614,
+     "leaves_rope_root_bands": 352,
      "rope_nodes": 211,
      "flat_joins": 8191,
      "flat_tape_bytes": 76154,
@@ -1973,6 +2776,12 @@
      "reachable_flat_leaves": 2618
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 130,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 16964,
+     "visits_rope_root_bands": 363,
+     "leaves_rope_root_bands": 218,
      "rope_nodes": 130,
      "flat_joins": 8272,
      "flat_tape_bytes": 82707,
@@ -1985,6 +2794,12 @@
      "reachable_flat_leaves": 2599
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 54,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 9421,
+     "visits_rope_root_bands": 140,
+     "leaves_rope_root_bands": 84,
      "rope_nodes": 54,
      "flat_joins": 8348,
      "flat_tape_bytes": 90250,
@@ -1997,6 +2812,12 @@
      "reachable_flat_leaves": 2571
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 26,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 5096,
+     "visits_rope_root_bands": 75,
+     "leaves_rope_root_bands": 49,
      "rope_nodes": 26,
      "flat_joins": 8376,
      "flat_tape_bytes": 94575,
@@ -2008,7 +2829,12 @@
      "reachable_rope_nodes": 26,
      "reachable_flat_leaves": 2562
     }
-   }
+   },
+   "ub_any_rope_ns": 45135.02499999938,
+   "ub_general_atlas_ns": 50441.185,
+   "ub_positive_nodes": 7782,
+   "paths_total": 39502,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b375",
@@ -2044,6 +2870,12 @@
    "tape_amplification": 3.1456916099773244,
    "rules": {
     "pure": {
+     "rope_from_inline": 5838,
+     "rope_from_cold": 719,
+     "rope_bytes_from_inline": 50697,
+     "rope_bytes_from_cold": 115773,
+     "visits_rope_root_bands": 103313,
+     "leaves_rope_root_bands": 52415,
      "rope_nodes": 6557,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -2056,6 +2888,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 859,
+     "rope_from_cold": 719,
+     "rope_bytes_from_inline": 24416,
+     "rope_bytes_from_cold": 115773,
+     "visits_rope_root_bands": 9748,
+     "leaves_rope_root_bands": 5112,
      "rope_nodes": 1578,
      "flat_joins": 4979,
      "flat_tape_bytes": 26281,
@@ -2068,6 +2906,12 @@
      "reachable_flat_leaves": 1760
     },
     "ops<=16": {
+     "rope_from_inline": 520,
+     "rope_from_cold": 719,
+     "rope_bytes_from_inline": 17546,
+     "rope_bytes_from_cold": 115773,
+     "visits_rope_root_bands": 6707,
+     "leaves_rope_root_bands": 3562,
      "rope_nodes": 1239,
      "flat_joins": 5318,
      "flat_tape_bytes": 33151,
@@ -2080,6 +2924,12 @@
      "reachable_flat_leaves": 1692
     },
     "len<=32": {
+     "rope_from_inline": 244,
+     "rope_from_cold": 719,
+     "rope_bytes_from_inline": 10211,
+     "rope_bytes_from_cold": 115773,
+     "visits_rope_root_bands": 4849,
+     "leaves_rope_root_bands": 2594,
      "rope_nodes": 963,
      "flat_joins": 5594,
      "flat_tape_bytes": 40486,
@@ -2092,6 +2942,12 @@
      "reachable_flat_leaves": 1647
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 719,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 115773,
+     "visits_rope_root_bands": 3489,
+     "leaves_rope_root_bands": 1874,
      "rope_nodes": 719,
      "flat_joins": 5838,
      "flat_tape_bytes": 50697,
@@ -2104,6 +2960,12 @@
      "reachable_flat_leaves": 1594
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 528,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 105668,
+     "visits_rope_root_bands": 2180,
+     "leaves_rope_root_bands": 1175,
      "rope_nodes": 528,
      "flat_joins": 6029,
      "flat_tape_bytes": 60802,
@@ -2116,6 +2978,12 @@
      "reachable_flat_leaves": 1567
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 397,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 94969,
+     "visits_rope_root_bands": 1522,
+     "leaves_rope_root_bands": 830,
      "rope_nodes": 397,
      "flat_joins": 6160,
      "flat_tape_bytes": 71501,
@@ -2128,6 +2996,12 @@
      "reachable_flat_leaves": 1551
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 268,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 81876,
+     "visits_rope_root_bands": 978,
+     "leaves_rope_root_bands": 532,
      "rope_nodes": 268,
      "flat_joins": 6289,
      "flat_tape_bytes": 84594,
@@ -2140,6 +3014,12 @@
      "reachable_flat_leaves": 1521
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 205,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 72363,
+     "visits_rope_root_bands": 702,
+     "leaves_rope_root_bands": 385,
      "rope_nodes": 205,
      "flat_joins": 6352,
      "flat_tape_bytes": 94107,
@@ -2151,7 +3031,12 @@
      "reachable_rope_nodes": 205,
      "reachable_flat_leaves": 1502
     }
-   }
+   },
+   "ub_any_rope_ns": 43687.51499999972,
+   "ub_general_atlas_ns": 51056.19,
+   "ub_positive_nodes": 5616,
+   "paths_total": 50898,
+   "paths_zero_nodes": 0
   },
   {
    "block": "dev-b126",
@@ -2187,6 +3072,12 @@
    "tape_amplification": 2.337176616322836,
    "rules": {
     "pure": {
+     "rope_from_inline": 8265,
+     "rope_from_cold": 389,
+     "rope_bytes_from_inline": 65698,
+     "rope_bytes_from_cold": 32412,
+     "visits_rope_root_bands": 79749,
+     "leaves_rope_root_bands": 41266,
      "rope_nodes": 8654,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -2199,6 +3090,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 1039,
+     "rope_from_cold": 389,
+     "rope_bytes_from_inline": 28104,
+     "rope_bytes_from_cold": 32412,
+     "visits_rope_root_bands": 5598,
+     "leaves_rope_root_bands": 3108,
      "rope_nodes": 1428,
      "flat_joins": 7226,
      "flat_tape_bytes": 37594,
@@ -2211,6 +3108,12 @@
      "reachable_flat_leaves": 2937
     },
     "ops<=16": {
+     "rope_from_inline": 602,
+     "rope_from_cold": 389,
+     "rope_bytes_from_inline": 19161,
+     "rope_bytes_from_cold": 32412,
+     "visits_rope_root_bands": 3700,
+     "leaves_rope_root_bands": 2111,
      "rope_nodes": 991,
      "flat_joins": 7663,
      "flat_tape_bytes": 46537,
@@ -2223,6 +3126,12 @@
      "reachable_flat_leaves": 2843
     },
     "len<=32": {
+     "rope_from_inline": 242,
+     "rope_from_cold": 389,
+     "rope_bytes_from_inline": 9601,
+     "rope_bytes_from_cold": 32412,
+     "visits_rope_root_bands": 2338,
+     "leaves_rope_root_bands": 1337,
      "rope_nodes": 631,
      "flat_joins": 8023,
      "flat_tape_bytes": 56097,
@@ -2235,6 +3144,12 @@
      "reachable_flat_leaves": 2782
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 389,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 32412,
+     "visits_rope_root_bands": 1410,
+     "leaves_rope_root_bands": 811,
      "rope_nodes": 389,
      "flat_joins": 8265,
      "flat_tape_bytes": 65698,
@@ -2247,6 +3162,12 @@
      "reachable_flat_leaves": 2730
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 202,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 23017,
+     "visits_rope_root_bands": 590,
+     "leaves_rope_root_bands": 339,
      "rope_nodes": 202,
      "flat_joins": 8452,
      "flat_tape_bytes": 75093,
@@ -2259,6 +3180,12 @@
      "reachable_flat_leaves": 2696
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 120,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 16734,
+     "visits_rope_root_bands": 338,
+     "leaves_rope_root_bands": 201,
      "rope_nodes": 120,
      "flat_joins": 8534,
      "flat_tape_bytes": 81376,
@@ -2271,6 +3198,12 @@
      "reachable_flat_leaves": 2676
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 53,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 10143,
+     "visits_rope_root_bands": 143,
+     "leaves_rope_root_bands": 84,
      "rope_nodes": 53,
      "flat_joins": 8601,
      "flat_tape_bytes": 87967,
@@ -2283,6 +3216,12 @@
      "reachable_flat_leaves": 2655
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 29,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 6473,
+     "visits_rope_root_bands": 78,
+     "leaves_rope_root_bands": 49,
      "rope_nodes": 29,
      "flat_joins": 8625,
      "flat_tape_bytes": 91637,
@@ -2294,7 +3233,12 @@
      "reachable_rope_nodes": 29,
      "reachable_flat_leaves": 2645
     }
-   }
+   },
+   "ub_any_rope_ns": 45717.43499999955,
+   "ub_general_atlas_ns": 51213.08,
+   "ub_positive_nodes": 8065,
+   "paths_total": 38483,
+   "paths_zero_nodes": 0
   }
  ],
  "pooled": {
@@ -2325,8 +3269,19 @@
    "long_band_bytes": 303242,
    "final_node_word_bytes": 344213,
    "tape_amplification": 21.777516704951037,
+   "ub_any_rope_ns": 310845.0249999979,
+   "ub_general_atlas_ns": 357703.93,
+   "ub_positive_nodes": 45074,
+   "paths_total": 330935,
+   "paths_zero_nodes": 0,
    "rules": {
     "pure": {
+     "rope_from_inline": 45694,
+     "rope_from_cold": 4982,
+     "rope_bytes_from_inline": 384502,
+     "rope_bytes_from_cold": 563716,
+     "visits_rope_root_bands": 672117,
+     "leaves_rope_root_bands": 341182,
      "rope_nodes": 50676,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -2339,6 +3294,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 6538,
+     "rope_from_cold": 4982,
+     "rope_bytes_from_inline": 177783,
+     "rope_bytes_from_cold": 563716,
+     "visits_rope_root_bands": 61370,
+     "leaves_rope_root_bands": 32474,
      "rope_nodes": 11520,
      "flat_joins": 39156,
      "flat_tape_bytes": 206719,
@@ -2351,6 +3312,12 @@
      "reachable_flat_leaves": 12581
     },
     "ops<=16": {
+     "rope_from_inline": 3663,
+     "rope_from_cold": 4982,
+     "rope_bytes_from_inline": 119182,
+     "rope_bytes_from_cold": 563716,
+     "visits_rope_root_bands": 41385,
+     "leaves_rope_root_bands": 22222,
      "rope_nodes": 8645,
      "flat_joins": 42031,
      "flat_tape_bytes": 265320,
@@ -2363,6 +3330,12 @@
      "reachable_flat_leaves": 11899
     },
     "len<=32": {
+     "rope_from_inline": 1716,
+     "rope_from_cold": 4982,
+     "rope_bytes_from_inline": 68976,
+     "rope_bytes_from_cold": 563716,
+     "visits_rope_root_bands": 31036,
+     "leaves_rope_root_bands": 16745,
      "rope_nodes": 6698,
      "flat_joins": 43978,
      "flat_tape_bytes": 315526,
@@ -2375,6 +3348,12 @@
      "reachable_flat_leaves": 11367
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 4982,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 563716,
+     "visits_rope_root_bands": 22025,
+     "leaves_rope_root_bands": 11989,
      "rope_nodes": 4982,
      "flat_joins": 45694,
      "flat_tape_bytes": 384502,
@@ -2387,6 +3366,12 @@
      "reachable_flat_leaves": 10977
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 3319,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 477230,
+     "visits_rope_root_bands": 12379,
+     "leaves_rope_root_bands": 6865,
      "rope_nodes": 3319,
      "flat_joins": 47357,
      "flat_tape_bytes": 470988,
@@ -2399,6 +3384,12 @@
      "reachable_flat_leaves": 10634
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 2295,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 394985,
+     "visits_rope_root_bands": 8190,
+     "leaves_rope_root_bands": 4617,
      "rope_nodes": 2295,
      "flat_joins": 48381,
      "flat_tape_bytes": 553233,
@@ -2411,6 +3402,12 @@
      "reachable_flat_leaves": 10384
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 1230,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 285275,
+     "visits_rope_root_bands": 4320,
+     "leaves_rope_root_bands": 2450,
      "rope_nodes": 1230,
      "flat_joins": 49446,
      "flat_tape_bytes": 662943,
@@ -2423,6 +3420,12 @@
      "reachable_flat_leaves": 10207
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 821,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 223613,
+     "visits_rope_root_bands": 2687,
+     "leaves_rope_root_bands": 1562,
      "rope_nodes": 821,
      "flat_joins": 49855,
      "flat_tape_bytes": 724605,
@@ -2463,8 +3466,19 @@
    "long_band_bytes": 282884,
    "final_node_word_bytes": 360941,
    "tape_amplification": 19.9298233810106,
+   "ub_any_rope_ns": 340236.2449999981,
+   "ub_general_atlas_ns": 386188.72,
+   "ub_positive_nodes": 54220,
+   "paths_total": 337590,
+   "paths_zero_nodes": 0,
    "rules": {
     "pure": {
+     "rope_from_inline": 55568,
+     "rope_from_cold": 4068,
+     "rope_bytes_from_inline": 462513,
+     "rope_bytes_from_cold": 443327,
+     "visits_rope_root_bands": 693407,
+     "leaves_rope_root_bands": 355817,
      "rope_nodes": 59636,
      "flat_joins": 0,
      "flat_tape_bytes": 0,
@@ -2477,6 +3491,12 @@
      "reachable_flat_leaves": 0
     },
     "len<=16": {
+     "rope_from_inline": 7573,
+     "rope_from_cold": 4068,
+     "rope_bytes_from_inline": 211027,
+     "rope_bytes_from_cold": 443327,
+     "visits_rope_root_bands": 56100,
+     "leaves_rope_root_bands": 30302,
      "rope_nodes": 11641,
      "flat_joins": 47995,
      "flat_tape_bytes": 251486,
@@ -2489,6 +3509,12 @@
      "reachable_flat_leaves": 19220
     },
     "ops<=16": {
+     "rope_from_inline": 4514,
+     "rope_from_cold": 4068,
+     "rope_bytes_from_inline": 148554,
+     "rope_bytes_from_cold": 443327,
+     "visits_rope_root_bands": 37751,
+     "leaves_rope_root_bands": 20797,
      "rope_nodes": 8582,
      "flat_joins": 51054,
      "flat_tape_bytes": 313959,
@@ -2501,6 +3527,12 @@
      "reachable_flat_leaves": 18741
     },
     "len<=32": {
+     "rope_from_inline": 2049,
+     "rope_from_cold": 4068,
+     "rope_bytes_from_inline": 82864,
+     "rope_bytes_from_cold": 443327,
+     "visits_rope_root_bands": 25698,
+     "leaves_rope_root_bands": 14264,
      "rope_nodes": 6117,
      "flat_joins": 53519,
      "flat_tape_bytes": 379649,
@@ -2513,6 +3545,12 @@
      "reachable_flat_leaves": 18443
     },
     "ops<=32": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 4068,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 443327,
+     "visits_rope_root_bands": 16802,
+     "leaves_rope_root_bands": 9364,
      "rope_nodes": 4068,
      "flat_joins": 55568,
      "flat_tape_bytes": 462513,
@@ -2525,6 +3563,12 @@
      "reachable_flat_leaves": 18121
     },
     "len<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 2517,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 363910,
+     "visits_rope_root_bands": 8908,
+     "leaves_rope_root_bands": 4941,
      "rope_nodes": 2517,
      "flat_joins": 57119,
      "flat_tape_bytes": 541930,
@@ -2537,6 +3581,12 @@
      "reachable_flat_leaves": 17886
     },
     "ops<=64": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 1713,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 299146,
+     "visits_rope_root_bands": 5866,
+     "leaves_rope_root_bands": 3323,
      "rope_nodes": 1713,
      "flat_joins": 57923,
      "flat_tape_bytes": 606694,
@@ -2549,6 +3599,12 @@
      "reachable_flat_leaves": 17753
     },
     "len<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 988,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 227387,
+     "visits_rope_root_bands": 3192,
+     "leaves_rope_root_bands": 1815,
      "rope_nodes": 988,
      "flat_joins": 58648,
      "flat_tape_bytes": 678453,
@@ -2561,6 +3617,12 @@
      "reachable_flat_leaves": 17531
     },
     "ops<=128": {
+     "rope_from_inline": 0,
+     "rope_from_cold": 639,
+     "rope_bytes_from_inline": 0,
+     "rope_bytes_from_cold": 174248,
+     "visits_rope_root_bands": 2035,
+     "leaves_rope_root_bands": 1197,
      "rope_nodes": 639,
      "flat_joins": 58997,
      "flat_tape_bytes": 731592,

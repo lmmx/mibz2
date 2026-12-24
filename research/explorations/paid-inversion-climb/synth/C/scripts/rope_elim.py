@@ -103,7 +103,7 @@ class Ropes:
     bytes of every handle are kept in F for the exactness check (tape semantics of FlatSlice::put)."""
 
     def __init__(self):
-        self.L = {}; self.R = {}; self.N = {}; self.F = {}
+        self.L = {}; self.R = {}; self.N = {}; self.F = {}; self.cold = {}
         self.next = 257
 
     def length(self, h):
@@ -160,6 +160,7 @@ def eliminate(prev, nxt, width, word, n, R, census):
         else:
             lx, ly = R.length(wx), R.length(wy)
             wd = R.join(wx, wy)
+            R.cold[wd] = not (lx <= BM8_INLINE and ly <= BM8_INLINE)
             c["puts"] += 1
             c["put_bytes"] += lx + ly
             if lx <= BM8_INLINE and ly <= BM8_INLINE:
@@ -334,7 +335,14 @@ def run_block(b):
         flat_joins = len(R.N) - rope_nodes
         flat_bytes = sum(R.N[h] for h in R.N if pred(h))
         rr, rl = reach(R, roots_all, pred)
+        rope_ids = [h for h in R.N if not pred(h)]
+        v_root = [visits(R, h, pred, memo) for h in roots_all if not pred(h)]
         rv[name] = dict(
+            rope_from_inline=sum(1 for h in rope_ids if not R.cold[h]),
+            rope_from_cold=sum(1 for h in rope_ids if R.cold[h]),
+            rope_bytes_from_inline=sum(R.N[h] for h in rope_ids if not R.cold[h]),
+            rope_bytes_from_cold=sum(R.N[h] for h in rope_ids if R.cold[h]),
+            visits_rope_root_bands=sum(v for v, _l in v_root), leaves_rope_root_bands=sum(lv for _v, lv in v_root),
             rope_nodes=rope_nodes, flat_joins=flat_joins, flat_tape_bytes=flat_bytes,
             # per-band expansion (the seal visits each band; a node split by a byte boundary twice)
             visits_all_bands=sum(v for v, _l in v_all), leaves_all_bands=sum(lv for _v, lv in v_all),
@@ -343,6 +351,35 @@ def run_block(b):
             rope_root_bands=sum(1 for h in roots_all if not pred(h)),
             reachable_rope_nodes=rr, reachable_flat_leaves=rl)
     out["rules"] = rv
+    # Design-independent bound. paths(v) = occurrences of join v in the full expansion of all band words
+    # (a rope node must be visited once per root path, since a rope child forces rope ancestors in any
+    # down-closed flat set). g(v) = the shipped put work v removes at atlas prices (pre-BM8 FlatSlice::put:
+    # 5.55 ns inline, 13.8 ns cold, 0.095 ns/B). Relaxed optimum over all rope/flat choices, leaf costs
+    # dropped: UB = sum_v max(0, g(v) - 0.205 (node store) - 0.67 x paths(v) (L1 MLP hop floor)).
+    cnt = Counter()
+    for _n, _w, h, _a in bands:
+        if h > 256:
+            cnt[h] += 1
+    ub = 0.0
+    ub_nodes = 0
+    ubg_atlas_terms = []
+    for v in sorted(R.N, reverse=True):
+        c = cnt.get(v, 0)
+        for ch in (R.L[v], R.R[v]):
+            if ch > 256:
+                cnt[ch] += c
+        g = (13.8 if R.cold[v] else 5.55) + 0.095 * R.N[v]
+        gain = g - 0.205 - 0.67 * c
+        if gain > 0:
+            ub += gain; ub_nodes += 1
+        # any design (a flat consumer may expand rope operands once at its own creation): every join has
+        # >= 1 consumer event, which pays >= one L1 MLP visit (0.67) + one extra copy op (0.205)
+        ubg_atlas_terms.append(max(0.0, g - 0.205 - 0.875))
+    out["ub_any_rope_ns"] = ub
+    out["ub_general_atlas_ns"] = sum(ubg_atlas_terms)
+    out["ub_positive_nodes"] = ub_nodes
+    out["paths_total"] = sum(cnt.values())
+    out["paths_zero_nodes"] = sum(1 for v in R.N if cnt.get(v, 0) == 0)
     return out
 
 
@@ -387,7 +424,9 @@ def main():
         (HERE / "out/rope_elim.json").write_text(json.dumps({"blocks": res, "pooled": pooled}, indent=1) + "\n")
     for tag, agg in pooled.items():
         print(f"pooled {tag}: steps {agg['steps']} puts {agg['puts']} put_bytes {agg['put_bytes']} "
-              f"bands {agg['bands']} band_word_bytes {agg['band_word_bytes']}")
+              f"bands {agg['bands']} band_word_bytes {agg['band_word_bytes']} | any-rope UB "
+              f"{agg['ub_any_rope_ns'] / 1e6:.4f} ms ({agg['ub_positive_nodes']} nodes with positive gain) "
+              f"paths {agg['paths_total']} unreferenced joins {agg['paths_zero_nodes']}")
         for name, rv in agg["rules"].items():
             print(f"  {name:9s} rope_nodes {rv['rope_nodes']:8d} flat_bytes {rv['flat_tape_bytes']:9d} "
                   f"visits(all bands) {rv['visits_all_bands']:9d} leaves {rv['leaves_all_bands']:9d} "

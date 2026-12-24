@@ -1,0 +1,152 @@
+{
+ "bundle": "origin/evidence:contended-first-touch/run-20261223T164557Z.tar.gz",
+ "sha256": "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
+ "insitu_imc": {
+  "insitu-10": {
+   "reps": 3,
+   "read_B_per_B": [
+    1.801,
+    1.827,
+    1.803
+   ],
+   "write_B_per_B": [
+    2.313,
+    2.311,
+    2.318
+   ],
+   "total_B_per_B": [
+    4.114,
+    4.138,
+    4.121
+   ],
+   "GBs": [
+    25.45,
+    25.5,
+    25.36
+   ],
+   "window_ms": [
+    135.6,
+    136.1,
+    136.3
+   ]
+  },
+  "insitu-10-drop": {
+   "reps": 3,
+   "read_B_per_B": [
+    0.064,
+    0.049,
+    0.064
+   ],
+   "write_B_per_B": [
+    0.015,
+    0.013,
+    0.016
+   ],
+   "total_B_per_B": [
+    0.079,
+    0.062,
+    0.08
+   ],
+   "GBs": [
+    2.37,
+    2.21,
+    2.28
+   ],
+   "window_ms": [
+    27.9,
+    23.5,
+    29.6
+   ]
+  },
+  "insitu-8": {
+   "reps": 3,
+   "read_B_per_B": [
+    2.266,
+    2.216,
+    2.265
+   ],
+   "write_B_per_B": [
+    2.334,
+    2.316,
+    2.343
+   ],
+   "total_B_per_B": [
+    4.6,
+    4.533,
+    4.608
+   ],
+   "GBs": [
+    20.3,
+    20.1,
+    20.33
+   ],
+   "window_ms": [
+    190.0,
+    189.2,
+    190.1
+   ]
+  }
+ },
+ "bound": {
+  "B_per_B": 4.121,
+  "GBs": 25.45,
+  "share_of_ceiling": 0.751,
+  "min_wall_ms_at_this_traffic": 102.0,
+  "max_output_GBs_at_this_traffic": 8.23,
+  "affordable_B_per_B_at_10GBs": 3.39,
+  "affordable_B_per_B_at_10GBs_85pct": 2.881
+ },
+ "floor": {
+  "fresh_page_KiB_read_write_paced": [
+   1.061,
+   4.115
+  ],
+  "fresh_cells": {
+   "micro-w10-shared-fresh-p0": [
+    1.046,
+    4.119
+   ],
+   "micro-w10-shared-fresh-p4500": [
+    1.061,
+    4.115
+   ]
+  },
+  "input_bytes_x4": 47419732,
+  "input_B_per_B_one_pass": 0.0565,
+  "floor_read_B_per_B": 0.378,
+  "floor_write_B_per_B": 1.029,
+  "floor_total_B_per_B": 1.407
+ },
+ "induced": {
+  "read_B_per_B": 1.425,
+  "write_B_per_B": 1.284,
+  "total_B_per_B": 2.709,
+  "bytes_x4": 2272256348,
+  "bytes_x1": 568064087,
+  "read_KB_per_block": 1282.2,
+  "write_KB_per_block": 1155.8,
+  "read_lines_x1": 4668072,
+  "write_lines_x1": 4207929,
+  "share_of_traffic": 0.657
+ },
+ "pmu_insitu_10": {
+  "ghz": 4.897,
+  "cycles": 6452516059.0,
+  "cpu_ms_x1": 329.38,
+  "user_ms_x1": 269.89,
+  "kernel_ms_x1": 59.2,
+  "store_buffer_full_ms_x1": 27.4,
+  "stalls_mem_any_ms_x1": 78.98,
+  "stalls_l1d_miss_ms_x1": 48.63,
+  "store_buffer_full_share": 0.0803,
+  "stalls_mem_any_share": 0.2315,
+  "llc_miss_lines_x4": 54805063.0,
+  "llc_miss_B_per_B": 4.182,
+  "offcore_demand_rfo_x4": 26855188.0,
+  "l2_rfo_miss_x4": 22988347.0,
+  "l2_all_rfo_x4": 43916508.0,
+  "l2_miss_x4": 180432046.0,
+  "output_lines_x4": 13106262,
+  "dtlb_store_walk_ms_x1": 3.96
+ }
+}

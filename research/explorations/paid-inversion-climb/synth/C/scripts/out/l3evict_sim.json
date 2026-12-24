@@ -1,0 +1,130 @@
+{
+ "scale": 8,
+ "sets": 2560,
+ "ways": 16,
+ "O_B": 900000,
+ "I_B": 50880,
+ "T_B": 284896,
+ "tile_lines": 64,
+ "workers": 10,
+ "warm": 10,
+ "meas": 10,
+ "results": [
+  {
+   "policy": "LRU",
+   "W_KB": 1000.0,
+   "shipped": {
+    "policy": "LRU",
+    "W_KB": 1000.0,
+    "evict": false,
+    "read_KB_block": 1334.8,
+    "write_KB_block": 2032.9,
+    "induced_read_KB_block": 1286.0,
+    "induced_write_KB_block": 1134.1,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      822.4,
+      860.8
+     ],
+     "tape": [
+      463.6,
+      273.3
+     ],
+     "output": [
+      0.0,
+      898.8
+     ]
+    }
+   },
+   "evict": {
+    "policy": "LRU",
+    "W_KB": 1000.0,
+    "evict": true,
+    "read_KB_block": 275.6,
+    "write_KB_block": 1144.4,
+    "induced_read_KB_block": 226.8,
+    "induced_write_KB_block": 205.4,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      129.0,
+      132.9
+     ],
+     "tape": [
+      97.8,
+      72.5
+     ],
+     "output": [
+      0.0,
+      939.0
+     ]
+    }
+   }
+  },
+  {
+   "policy": "DRRIP",
+   "W_KB": 1000.0,
+   "shipped": {
+    "policy": "DRRIP",
+    "W_KB": 1000.0,
+    "evict": false,
+    "read_KB_block": 147.7,
+    "write_KB_block": 987.4,
+    "induced_read_KB_block": 98.9,
+    "induced_write_KB_block": 53.2,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      4.5,
+      4.5
+     ],
+     "tape": [
+      94.5,
+      48.7
+     ],
+     "output": [
+      0.0,
+      934.2
+     ]
+    }
+   },
+   "evict": {
+    "policy": "DRRIP",
+    "W_KB": 1000.0,
+    "evict": true,
+    "read_KB_block": 88.6,
+    "write_KB_block": 960.9,
+    "induced_read_KB_block": 39.8,
+    "induced_write_KB_block": 21.9,
+    "by_kind_KB_block": {
+     "input": [
+      48.8,
+      0.0
+     ],
+     "scratch": [
+      1.4,
+      1.4
+     ],
+     "tape": [
+      38.4,
+      20.4
+     ],
+     "output": [
+      0.0,
+      939.0
+     ]
+    }
+   }
+  }
+ ]
+}
