@@ -5,7 +5,7 @@ root=../../..
 cargo build --manifest-path "$root/Cargo.toml" --locked --release --features moonshot --lib
 rustc --edition=2021 -C opt-level=2 -C debug-assertions=yes -L dependency=$root/target/release/deps --extern mibz2=$root/target/release/libmibz2.rlib check.rs -o "$root/target/forest-tests"
 "$root/target/forest-tests"
-for x in fold forests ports ray; do
+for x in fold forests ports ray factor; do
  python3 "$x.py" > "$root/target/$x.txt"
  tail -1 "$root/target/$x.txt"
 done

@@ -2,10 +2,10 @@
 //! smaller equation in rank order gives the nearest eligible donor on each side.
 use super::Run;
 #[derive(Clone, Copy)]
-struct Point {
-    row: u32,
-    id: u32,
-    eq: u32,
+pub struct Point {
+    pub row: u32,
+    pub id: u32,
+    pub eq: u32,
 }
 fn parse(points: &[Point], order: &[usize], selfcopy: bool) -> [usize; 4] {
     let mut donor = vec![[usize::MAX; 2]; points.len()];
@@ -54,7 +54,7 @@ fn parse(points: &[Point], order: &[usize], selfcopy: bool) -> [usize; 4] {
     }
     stats
 }
-fn profile(r: &[Run], rev: bool, n: usize) -> Vec<usize> {
+fn profile(r: &[Run], rev: bool, n: usize, sparse: bool) -> Vec<usize> {
     let mut field = Vec::new();
     let mut incoming = Vec::new();
     for x in r {
@@ -122,6 +122,9 @@ fn profile(r: &[Run], rev: bool, n: usize) -> Vec<usize> {
         }
         end = b;
     }
+    if sparse {
+        return super::anchors::count(&points, &field, n);
+    }
     let mut order: Vec<_> = (0..points.len()).collect();
     order.sort_unstable_by_key(|&i| points[i].row);
     let a = parse(&points, &order, false);
@@ -132,15 +135,19 @@ fn profile(r: &[Run], rev: bool, n: usize) -> Vec<usize> {
     v.extend(b);
     v
 }
-pub fn stats(r: &[Run], id: usize, open: bool) {
+pub fn stats(r: &[Run], id: usize, open: bool, sparse: bool) {
     if !open {
         return;
     }
     let n = r.iter().map(|x| x.w).sum();
-    let mut a = profile(r, false, n);
-    let b = profile(r, true, n);
-    assert_eq!(&a[..4], &b[..4]);
-    a.extend(&b[4..]);
+    let mut a = profile(r, false, n, sparse);
+    let b = profile(r, true, n, sparse);
+    if sparse {
+        a.extend(b)
+    } else {
+        assert_eq!(&a[..4], &b[..4]);
+        a.extend(&b[4..]);
+    }
     print!("{id}");
     for x in a {
         print!(",{x}")
