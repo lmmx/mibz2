@@ -1,0 +1,14 @@
+id = "explore--huffman-overshoot-rewind"
+holder = "claude"
+instance = "44a6f589295b9b24"
+session = "a888ed84eb4a"
+claimed_at = "2026-12-24T07:44:02+00:00"
+expires = "2026-12-24T15:44:02+00:00"
+owned_paths = ["research/explorations/huffman-overshoot-rewind/"]
+mechanisms = ["huffman-run-end-overshoot-rewind"]
+programmes = ["explore"]
+question = "Does letting the four-lookup Huffman batch run past the end of a selector run under the old table, then recovering the exact boundary bit position branch-free from the batch's recorded entries, remove enough of the 43-59 ns per-run price (tail loops and their mispredicts) to cut the paid Huffman stage on Wikidata and text without adding any live value or test to the hot batch?"
+draws_on = ["docs/journal/2026-12-19-hot-loop-chain-huffman.md@db20935fbd58a85f7134feb48366f389027abe8d"]
+checkpoint = "claude/project-thread-j1dqm6"
+base = "db20935fbd58a85f7134feb48366f389027abe8d"
+released = false
