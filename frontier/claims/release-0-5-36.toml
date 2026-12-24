@@ -28,6 +28,7 @@ The holder's next steps:
 4. Register the section 5c sweep at the new pin before its data, then run it. The sweep at 06f2cce2 adopted nothing, but #3628 changes the source, so check with bench/release_inputs.py before relying on any part of it.
 5. Decide from the source diff whether the low-thread repeat at 06f2cce2 carries over: #3628 changes src/placed, not the in-memory reader's pool.
 6. Run the section 3.5 preflight against v0.5.35, one attempt. The queue row on master still names 06f2cce2 and must be replaced first. The release chain publishes on a pass, so arm bench/release-chain.toml only when every other gate has passed.
+7. If the combined candidate also fails, stop and investigate the mechanism (code placement, the changed routes, the machine), then report. Do not build candidate after candidate until one passes.
 
 The release notes disclose #3910's text CPU cost at 4 pinned threads and at 3 unpinned threads (+57% CPU for 11% less wall, frontier/deltas/2026-12-24-release-0536-sweep-and-lowt-readback.md).
 """
@@ -35,7 +36,7 @@ why = """
 On the i9-10900K, one Wikidata copy takes 0.68, 0.63, 0.58 and 0.85 of the stream decoder's time at 1 to 4 pinned threads, and 0.48 and 0.51 at 2 and 3 unpinned (bench-par-fused-lowt-i9, on 0.5.34's kernels).
 """
 stop_test = """
-A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or an admitted low-thread placement failing the repeat's frozen rule. Record it. If the combined candidate fails, investigate the mechanism (code placement, the changed routes, the machine) and report; do not build candidate after candidate until one passes, and never re-run to chase a pass.
+A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or an admitted low-thread placement failing the repeat's frozen rule. Record it and repair or revert; never re-run to chase a pass.
 """
 done_when = """
 0.5.36 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
