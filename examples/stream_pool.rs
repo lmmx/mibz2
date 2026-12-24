@@ -4,7 +4,8 @@
 //! bytes, and with `check` the output's CRC-32 (its blocks', in order; outside any timing).
 //!
 //! Arms: `serial` (production's `BzReader::parallel` over the file), `pool` (`StreamPool` over
-//! the file), `mem` (the file read whole, then the in-memory pool on the same threads). A pool's
+//! the file), `mem` (the file read whole, then the in-memory pool on the same threads), `route` (`pool`
+//! or `serial`, as the first block's header says, src/pooled/predict.rs). A pool's
 //! arm may end in `-wN` (N decoding threads in place of THREADS, the caller among them) and
 //! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs), the
 //! latter as `-cNt` (they share N sets of buffers), `-cNs` (held from the first block), `-cNf`
@@ -112,6 +113,19 @@ fn main() {
                 sink(b);
             }
             note = format!("{:?}", p.stats());
+        }
+        "route" => {
+            let mut sink = sink;
+            let (suits, r) = mibz2::pooled::predict::look(open());
+            if suits {
+                let mut p = StreamPool::held(r, workers, mibz2::Kernels::detect(), hold);
+                while let Some(b) = p.next_block().expect("decode") {
+                    sink(b);
+                }
+            } else {
+                drain(mibz2::BzReader::parallel(r, threads), sink);
+            }
+            note = format!("suits the pool: {suits}");
         }
         _ => panic!("arm {arm}"),
     }
