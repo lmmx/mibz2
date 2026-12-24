@@ -2,6 +2,7 @@
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 
 out = Path("target/terminal/src-tree")
 out.mkdir(parents=True, exist_ok=True)
@@ -67,3 +68,24 @@ with (root / "lib.rs").open("a") as f:
     f.write("\nextern crate self as mibz2;\npub use open::probe::driver;\n")
 (root / "bin").mkdir(exist_ok=True)
 (root / "bin/terminal.rs").write_text("fn main() { mibz2::driver(); }\n")
+
+# Extra untimed check. The timed counter reports payload only. Capture
+# actual high water marks and the escaped length fields independently.
+if "--audit" in sys.argv:
+    text = path.read_text()
+    site = "let live_nodes_words = L::STRIDE * e.nodes as usize;"
+    assert site in text
+    path.write_text(text.replace(site, """
+        if mode>=4 {
+            assert!(!collect_meta);
+            println!("stop {} {} {} {}",mode,e.tape.stop,e.tape.limit,e.nodes);
+        }
+        """ + site, 1))
+    file = path.with_suffix("") / "probe.rs"
+    text = file.read_text()
+    site = "let splice = PAIR && last && total >= 33;"
+    assert site in text
+    file.write_text(text.replace(site, site + """
+        if AUDIT && total>=FLAT_ESC {
+            println!("escape {} {} {}",NS.with_borrow(Vec::len)+1,total,splice);
+        }"""))

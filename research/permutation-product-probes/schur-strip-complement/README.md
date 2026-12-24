@@ -16,3 +16,7 @@ per-block split identity, two rank-carrying alternatives without a
 pre-sweep and a 0.5.35 cost-map replay. Both alternatives stopped at
 the constructor test. The earlier rolling hashes check fingerprints.
 The new direct row oracle compares every terminal byte in both layouts.
+
+[Two terminal coordinates also certify a final join](terminal/README.md).
+The one-bit implementation avoids 58,313 intermediate copies before seal.
+It missed both the held-out constructor and whole-decode gates.
