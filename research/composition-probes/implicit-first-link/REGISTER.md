@@ -111,4 +111,3 @@ for no suffix. Require L+F strictly below the stop code. Reject a
 non-fitting book. Protect pins after every earlier layer, including
 zero. The side code is the original unshifted command. Never assume
 the current letter is recoverable from the ending letter of a queue.
-
