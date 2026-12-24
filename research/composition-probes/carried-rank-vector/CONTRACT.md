@@ -54,3 +54,20 @@ One repair is allowed, for a compiled-code defect seen in the disassembly, recor
 This VM is a Golden Cove-class Xeon: `vpshufb` has two ports there, `vmovd` and the word broadcast one.
 
 Prediction: `C` 0.95 to 0.99 here, `M` 1.00, `CM` as `C`; the model at least 15% for `CM`.
+
+## Addendum 1 (after round 1, before the repair is built)
+
+Round 1 (`results/t1-*`): exact, and no arm passes. `C` 0.996 and 1.000 (default), 0.983 and 0.977
+(JCC-32B), on `wikidata` and `c07`. The disassembly shows why, and corrects the question's premise: the hot
+path is 36 instructions and 42 micro-ops, bound by issue (`llvm-mca` block throughput 7.0), not by port 5.
+`C` removes `vmovd`, `vpbroadcastw` and one constant and adds `vpbroadcastd` **and a `lea` that rebuilds the
+table's address for every literal**. The list move's table has the same rebuilt `lea` in every arm,
+`A` included, and the queue buffer's pointer is reloaded from the stack for want of a register.
+
+This is the compiled-code defect the one repair is spent on. Both tables (68 bytes and 2 KiB) are copied into
+the function's frame once a block, so an entry's address is `rsp` plus a displacement and both `lea` go. The
+copy is inside every timing. New arms: `T` (tables in the frame, nothing else), `CT`, `MT`, `CMT`; `T` tells
+how much is the addresses and how much the packet. The rule is unchanged: arm chosen on `wikidata`, verdict on
+`c07`, 0.970 in both builds on both. No further repair.
+
+Prediction: `T` 0.97 to 1.00, `CMT` 0.94 to 0.98.
