@@ -1,0 +1,166 @@
+{
+ "counts": {
+  "master": {
+   "W_lines_block": 4382.051502145922,
+   "W_lines_x1": 1021018,
+   "X_touch_block": 3625.6137339055795,
+   "X_claim_block": 3989.6137339055795,
+   "page_takes_x1": 115382
+  },
+  "pr3940": {
+   "W_lines_block": 4179.56652360515,
+   "W_lines_x1": 973839,
+   "X_touch_block": 3625.6137339055795,
+   "X_claim_block": 3989.6137339055795,
+   "page_takes_x1": 115382
+  }
+ },
+ "cpi": {
+  "wiring": {
+   "route_excess_ms_x1": 8.414464202029018,
+   "insn_part_ms_x1": 1.382678337816103,
+   "cpi_part_ms_x1": 7.031785864212916
+  },
+  "chase_or_walk": {
+   "route_excess_ms_x1": 5.519016162578609,
+   "insn_part_ms_x1": 0.7219252938936823,
+   "cpi_part_ms_x1": 4.797090868684927
+  }
+ },
+ "lat_10t_ns": {
+  "rand_hop_l2_128k": 3.91,
+  "rand_hop_l3_1m": 21.27,
+  "rand_hop_l3_2m": 24.55,
+  "rand_hop_l3_4m": 33.5,
+  "rand_hop_dram_64m": 87.83
+ },
+ "inventor_reproduced": {
+  "ceil_cost": 0.523,
+  "ceil": 11.905,
+  "real_cost": 2.298,
+  "real_stall": 7.379,
+  "real": 5.081,
+  "W_ceil": 7.205,
+  "W_real": 4.715,
+  "dBpB_ceil": -0.358,
+  "dBpB_real": -0.194
+ },
+ "cases": {
+  "ceiling, CPI base 7.03, L278 re-zero, X per-line": {
+   "W": 6.607,
+   "X": 1.176,
+   "WX": 7.783,
+   "W_gross": 7.032,
+   "X_gross": 1.273,
+   "cost": 0.523
+  },
+  "ceiling, CPI base 7.03, model re-zero, X per-line": {
+   "W": 6.607,
+   "X": 2.454,
+   "WX": 9.061,
+   "W_gross": 7.032,
+   "X_gross": 2.658,
+   "cost": 0.628
+  },
+  "ceiling, backend 7.63, model re-zero, X per-line": {
+   "W": 7.205,
+   "X": 2.454,
+   "WX": 9.659,
+   "W_gross": 7.63,
+   "X_gross": 2.658,
+   "cost": 0.628
+  },
+  "ceiling, backend 7.63, no re-zero, whole chase pool": {
+   "W": 7.205,
+   "X": 4.314,
+   "WX": 11.519,
+   "W_gross": 7.63,
+   "X_gross": 4.797,
+   "cost": 0.908
+  },
+  "realistic central": {
+   "W": 1.643,
+   "X": -0.1,
+   "WX": 1.543,
+   "W_gross": 3.74,
+   "X_gross": 0.339,
+   "cost": 2.536
+  },
+  "realistic high": {
+   "W": 3.963,
+   "X": 1.32,
+   "WX": 5.283,
+   "W_gross": 5.329,
+   "X_gross": 1.919,
+   "cost": 1.964
+  },
+  "realistic low (wiring half route confound)": {
+   "W": -1.253,
+   "X": -0.375,
+   "WX": -1.629,
+   "W_gross": 1.605,
+   "X_gross": 0.204,
+   "cost": 3.438
+  }
+ },
+ "ladder": [
+  [
+   "inventor parameters",
+   5.09
+  ],
+  [
+   "+ CPI-type base 7.03",
+   4.57
+  ],
+  [
+   "+ no-RFO share on the stall too (0.738)",
+   2.77
+  ],
+  [
+   "+ L3-hit residual 0.28",
+   2.01
+  ],
+  [
+   "+ cold claim price 2.05 ns",
+   1.77
+  ],
+  [
+   "+ chase attribution 0.5 on non-re-zeroed blocks, residual 0.05",
+   1.54
+  ]
+ ],
+ "per_line": {
+  "l194": [
+   2.7,
+   6.1,
+   13.4
+  ],
+  "m3666": 3
+ },
+ "route_ceiling": {
+  "dBpB": -0.358,
+  "fault_credit": 1.6,
+  "tax": 0.51,
+  "e2_bpb": 3.763,
+  "e2_wall": 93.1,
+  "share_of_073": 0.491
+ },
+ "route_realistic": {
+  "dBpB": -0.194,
+  "fault_credit": 0.87,
+  "tax": 0.09,
+  "e2_bpb": 3.927,
+  "e2_wall": 97.2,
+  "share_of_073": 0.266
+ },
+ "heldout_nps_2.67": {
+  "tail_lines": 9497,
+  "ceil": 14.34,
+  "real": 3.58
+ },
+ "heldout_nps_2.39": {
+  "tail_lines": 9738,
+  "ceil": 14.7,
+  "real": 3.67
+ }
+}

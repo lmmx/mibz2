@@ -1,0 +1,28 @@
+{
+ "w4": {
+  "workers": 4,
+  "window": 16,
+  "buffers": 12,
+  "open_blocks": 932,
+  "rezero_full": 486,
+  "rezero_partial": 155,
+  "rezero_none": 291,
+  "fresh_buffer": 9,
+  "share_full": 0.5215,
+  "zeroed_byte_share": 0.5491,
+  "makespan_ms": 347.13
+ },
+ "w10": {
+  "workers": 10,
+  "window": 40,
+  "buffers": 28,
+  "open_blocks": 932,
+  "rezero_full": 497,
+  "rezero_partial": 157,
+  "rezero_none": 278,
+  "fresh_buffer": 17,
+  "share_full": 0.5333,
+  "zeroed_byte_share": 0.579,
+  "makespan_ms": 139.24
+ }
+}
