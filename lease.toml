@@ -1,0 +1,14 @@
+id = "explore--paid-inversion-climb"
+holder = "claude-code"
+instance = "2624f0ab256f0504"
+session = "3c4e87b80f87"
+claimed_at = "2026-12-24T14:50:56+00:00"
+expires = "2026-12-25T14:50:56+00:00"
+owned_paths = ["research/explorations/paid-inversion-climb/"]
+mechanisms = ["paid-hole-climb-rounds"]
+programmes = ["explore"]
+question = "Which exact bzip2 inversion operations or representations, absent from the decoder's current vocabulary, make fresh decode_parallel on Wikidata x4 materially cheaper (>= the 3% whole-call bar each, toward 10 GB/s) once acquisition, construction, allocation, branches, instruction and memory traffic, downstream work, fallback, RLE1, CRC and first touch are all charged? Each climbing round names a missing operation with an optimistic whole-call ceiling, invents many independent mechanisms locally, eliminates impossible or unpayable ones by exactness oracles, proofs and paid counts, builds only bodies with credible paid budgets, and times survivors serially on held-out blocks in default and JCC-32B layouts against the best current implementation. Local scratch only; no push, PR, dispatch or i9 request during rounds."
+draws_on = ["explore--synth-operation-holes@e7c6cb4505c36389274c01db9250f5cde0119a56", "research/cost-map/plan.py@10ffe9de12b672823eb9a4553def8b89d1656371", "research/lean-bwt/LeanBwt@10ffe9de12b672823eb9a4553def8b89d1656371"]
+checkpoint = "claude/kind-davinci-g6kqat"
+base = "10ffe9de12b672823eb9a4553def8b89d1656371"
+released = false
