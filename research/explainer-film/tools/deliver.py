@@ -1,0 +1,109 @@
+"""Make everything that is handed over, from the compiled film.
+
+    python3 tools/deliver.py OUT              # film, chapters, stills, poster
+    python3 tools/deliver.py OUT --master M   # the same, from a master rendered earlier
+    python3 tools/deliver.py OUT --stills     # only the still pictures
+
+fframes draws and encodes every frame (`film render`). ffmpeg then makes one smaller encode of that master, with a
+key frame at the start of each chapter, and copies the chapters out of it without encoding again.
+"""
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+CRATE = HERE.parent
+BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
+
+
+def programs():
+    target = Path(os.environ.get("CARGO_TARGET_DIR", CRATE / "target")) / "release"
+    return target / "film", target / "words"
+
+
+def run(*command, **more):
+    return subprocess.run([str(c) for c in command], check=True, **more)
+
+
+def ffmpeg(*command):
+    run("ffmpeg", "-hide_banner", "-loglevel", "error", "-y", *command)
+
+
+def slug(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def seconds(path):
+    shown = ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=nb_frames", "-of", "csv=p=0"]
+    return int(run(*shown, path, capture_output=True, text=True).stdout) / 30
+
+
+def film_and_chapters(master, out, words):
+    chapters = json.loads(run(words, "json", capture_output=True, text=True).stdout)["chapters"]
+    marks = out / "chapters.ffmetadata"
+    marks.write_text(run(words, "chapters", capture_output=True, text=True).stdout)
+    # Two scenes may share a chapter name in a file name, so the number comes first
+    starts = ",".join(f"{c['start']:.3f}" for c in chapters)
+    film = out / "film.mp4"
+    ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
+           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
+           "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "23", "-g", "150",
+           "-force_key_frames", starts, "-movflags", "+faststart", film)
+    marks.unlink()
+    folder = out / "chapters"
+    folder.mkdir(exist_ok=True)
+    total = 0.0
+    for k, c in enumerate(chapters, 1):
+        part = folder / f"{k}-{slug(c['name'])}.mp4"
+        length = c["end"] - c["start"]
+        ffmpeg("-ss", f"{c['start']:.3f}", "-i", film, "-t", f"{length:.3f}", "-map", "0:v:0", "-c", "copy",
+               "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
+        found = seconds(part)
+        if abs(found - length) > 1e-3:
+            sys.exit(f"{part.name} is {found:.3f} s long, not {length:.3f}")
+        total += found
+    if abs(total - seconds(film)) > 1e-3:
+        sys.exit(f"the chapters add up to {total:.3f} s, the film is {seconds(film):.3f} s")
+
+
+def stills(film, out):
+    folder = out / "stills"
+    folder.mkdir(exist_ok=True)
+    shots = json.loads((HERE / "stills.json").read_text())
+    for s in shots:
+        spare = folder / "spare"
+        crop = ["--crop", s["crop"], "--zoom", "1"] if "crop" in s else []
+        run(film, "frame", s["at"], *crop, "-o", spare, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        made = list(spare.glob("*.png"))
+        if len(made) != 1:
+            sys.exit(f"{s['name']}: expected one picture at {s['at']}, found {len(made)}")
+        ffmpeg("-i", made[0], "-c:v", "libwebp", "-lossless", "1", "-compression_level", "6", folder / f"{s['name']}.webp")
+        made[0].rename(folder / f"{s['name']}.png")
+        spare.rmdir()
+
+
+def main():
+    ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ask.add_argument("out", type=Path)
+    ask.add_argument("--master", type=Path, help="a full render made earlier; otherwise it is made now")
+    ask.add_argument("--stills", action="store_true", help="only the still pictures")
+    given = ask.parse_args()
+    given.out.mkdir(parents=True, exist_ok=True)
+    film, words = programs()
+    stills(film, given.out)
+    if given.stills:
+        return
+    master = given.master
+    if master is None:
+        master = given.out / "master.mp4"
+        run(film, "render", "-o", master)
+    film_and_chapters(master, given.out, words)
+
+
+if __name__ == "__main__":
+    main()

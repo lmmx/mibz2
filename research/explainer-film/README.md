@@ -1,0 +1,68 @@
+# First return: how mibz2 undoes bzip2
+
+A silent, seven-minute animated film of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
+decoder walks it back, how mibz2 finds the same walk in far fewer steps, and why its three ways to call it differ in speed.
+
+Every frame is computed from the recorded traces in `fixtures/` and the time. There is no video editing: the crate *is*
+the film, drawn with [fframes](https://fframes.studio) on the CPU. It is a workspace of its own, so nothing in mibz2
+builds it or depends on it.
+
+| | |
+|---|---|
+| [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
+| [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions, with times |
+| [`EVIDENCE.md`](EVIDENCE.md) | where every figure comes from, what is illustrative, and where the picture simplifies |
+| [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
+| `trace/` | the Python that writes and checks them; it uses only the standard library |
+| `src/kit/` | the shared parts: rails, ribbons, the exchange, the text line, captions, the pictures scenes hand over |
+| `src/scenes/` | one file for each scene, with its captions, times and narration |
+| `player/` | the same film as a WebAssembly player for the browser (optional) |
+
+## Build
+
+    cargo build --release                       # some minutes the first time, then seconds
+
+`rust-toolchain.toml` at the top of the repository selects a compiler that is new enough (1.99.1). On Debian or Ubuntu
+the renderer also needs
+
+    sudo apt-get install -y clang libclang-dev yasm nasm ninja-build libx264-dev libx265-dev libopus-dev \
+        libvpx-dev libasound2-dev libmp3lame-dev libfontconfig1-dev
+
+fframes brings a compiled FFmpeg that expects **x264 build 163**, the one in Ubuntu 22.04. With a newer x264 the linker
+stops at `x264_encoder_open_163`. Then unpack 22.04's `libx264-163` package into a folder, add a link `libx264.so`, and
+point both `LIBRARY_PATH` and `LD_LIBRARY_PATH` at it. No GPU is used.
+
+## Look at it
+
+    film=target/release/film
+    $film timeline                              # the scenes and their frames
+    $film frame Joins@14s Tour@3s -o shots      # single frames
+    $film strip Joins                           # a contact sheet
+    $film inspect Joins --pops                  # anything that jumps between two frames
+    $film render Joins --draft -o joins.mp4     # one scene, small and quick
+    $film render -o film.mp4                    # all of it
+
+A scene is one file. Change it, build, look at single frames.
+
+## Check
+
+    python3 trace/check_fixtures.py             # the traces against libbz2, brute force and each other
+    python3 trace/make_bench.py --check         # the benchmark figures against the raw runs they come from
+    cargo test --release                        # captions can be read; the film's replays end where the traces do
+
+`make_bench.py` reads the repository's `evidence` branch (`git fetch origin evidence`). `trace/make_fixtures.py` writes the
+traces again. For the genuine block it needs the benchmark corpus: `bash bench/corpus.sh`, at the top of the repository,
+builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
+
+## Deliver
+
+    python3 tools/deliver.py OUT                # the film, its chapters, the stills and the poster
+
+writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.
+It needs `ffmpeg` for the last step only: fframes renders the whole film, and ffmpeg makes the smaller file and cuts it
+at the chapters.
+
+## Licences
+
+The fonts are EB Garamond and JetBrains Mono, both under the SIL Open Font License (`licences/`). fframes is MIT. The
+compiled `film` program links x264, which is under the GPL; the film and this source are not.

@@ -22,6 +22,10 @@ doctest = false
 name = "film"
 path = "src/main.rs"
 
+[[bin]]
+name = "words"
+path = "src/bin/words.rs"
+
 [profile.dev]
 opt-level = 1
 

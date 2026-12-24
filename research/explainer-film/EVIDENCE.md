@@ -1,0 +1,71 @@
+# Evidence ledger
+
+What the film depicts, where its figures come from, and where a picture is simpler than the program.
+
+## The release
+
+mibz2 **0.5.36**, commit `8915673701f3867c67e6155d46f53c3b4095dbf7`. Line numbers below are that commit's.
+The other decoders were read as source: libbzip2 1.0.8 and lbzip2 2.5.
+
+## The three texts
+
+| | miniature | periodic text | real block |
+|---|---|---|---|
+| data | `a banana, a banana, a banana!!!!!!` | `bananabananabanana` | block 1 of `wikidata.bz2`, 899,931 rows |
+| status | **illustrative** | **illustrative** | **genuine** |
+| compressed by | libbzip2, for this film | libbzip2, for this film | the corpus's own encoder |
+| a long run is | 3 rows or more | 3 rows or more | 17 rows or more, as shipped |
+| does mibz2 build this map for it | no: too small a block | no | yes: `bwt::OpenCells` |
+| used for | every step of the method | what happens to a cycle | every count, share and size |
+| file | `fixtures/mini.json` | `fixtures/loop.json` | `fixtures/block.json` |
+
+Blocks are counted from 0; block 0 of the corpus holds 13 bytes. The corner of the picture always names the block.
+No speed, share or saving is ever quoted from the miniature.
+
+`trace/check_fixtures.py` does not import the code that wrote the traces. Among its 1,743 comparisons: after **every** join,
+every column's word and landing place equal the first return found by walking the ordinary table; texts and
+checksums equal libbzip2's; the block's 19 counts equal its row in `research/cost-map/results/block-costs.tsv`, which
+came from the instrumented decoder.
+
+## The benchmarks
+
+All on one machine, an Intel Core i9-10900K, under Linux. Nothing was measured for the film. `trace/make_bench.py`
+recomputes each figure from the raw runs on the repository's `evidence` branch and checks the hash of each bundle.
+
+| figure | version | what is timed | bundle |
+|---|---|---|---|
+| both readers at 1 to 10 threads, their memory and busy cores | 0.5.36 | from building the reader to its last byte, on 4 copies of the corpus already in memory; blocks lent, every byte hashed | `release-scaling/in-memory-20261224T140039Z` |
+| `decode_parallel` on 1, 4 and 8 copies, before and after | 0.5.35; the commit whose `src/placed` became 0.5.36's | **the call alone** | `bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb-batch-0000` |
+| peak memory of `decode_parallel` | 0.5.36 | the process, compressed input included | `release-scaling/decode-parallel-20261224T142615Z` |
+| in-memory reader at 1 to 4 threads, new against old | 0.5.36's and 0.5.35's routes | from building the reader to the last block lent | `par-fused-lowt-i9/run-20261224T032225Z` |
+| streaming reader, new against old | 0.5.36 and 0.5.35 | the whole process, reading the file and hashing | `release-scaling/run-20261224T134153Z` |
+| page faults | 0.5.35, the same route | one call | `contended-first-touch/run-20261223T164557Z` |
+| one scanner's time, the 1 : 5.5 of reading and working, the shares of one thread's cycles | **0.5.33** | cycle counters around each stage | `research/cost-map/results/i9-stage-counters.json` |
+
+Two clocks are never put on one axis. For the smallest file the project's own page gives 2.88 GB/s for `decode_parallel`
+because it times the whole process; the film's 5.38 GB/s is the call alone, and says so.
+
+The stage shares are 0.5.33's, the last published. Some kernels have changed since, so the film gives them as rounded
+groups, with the version beside them.
+
+## What is proved, and of what
+
+The picture's join is the Lean model's step: `WordIET.step` in `research/lean-bwt/LeanBwt/Elimination.lean:162`. The
+theorem the film cites, `step_eval_wordAt` (`:912`), says that following a column, and the word met on the way, are the
+same before and after a step. `FirstReturn.lean:116` defines the return and `:126` its word. That equal letters in
+neighbouring rows move together is `lf_const_run_translate`, `BWT.lean:140`.
+
+The proofs are about the model. That the shipped Rust performs exactly this step is tested, not proved; repeat
+counts and checksums are outside the proofs. The film does not say otherwise.
+
+## Where the picture is simpler than the program
+
+| in the film | in the program |
+|---|---|
+| a long run is 3 rows or more | 17 or more (`src/open.rs`, `LIMIT` 16). With that limit the miniature would keep every row |
+| a kept row's own letter stands in the dock from the start | it is added last, when the words are sealed |
+| words are towers of tiles that move | bytes on a tape; a join copies both words to its end, and a word is a start and a length. Tape says so |
+| each join finds its two ribbons at a glance | two queues for each letter, in one buffer that is reused |
+| the text line at the top | not there: the decoder has no text until the tour. Return says so |
+| the ordinary walk's step waits for memory | in the miniature nothing would: the wait belongs to a real block's 3.6 MB table |
+| Lanes: a queue with one reader and equal blocks | a simulation with the measured ratio 1 : 5.5. The real file also has 198 very small blocks in each copy |

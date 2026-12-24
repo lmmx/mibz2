@@ -5,6 +5,7 @@ use mibz2_film::kit::caption::{FADE, plain};
 use mibz2_film::kit::exchange::{Exchange, Moment};
 use mibz2_film::kit::loom::{Loom, Tally};
 use mibz2_film::trace::{Miniature, Trace};
+use mibz2_film::words::script;
 
 fn words(text: &str) -> usize {
     text.split_whitespace().count()
@@ -85,4 +86,11 @@ fn the_real_block_replays_to_its_counts() {
     let o = &t.block.open;
     let tally = Tally { equal: o.equal, cut_out: o.cut_out, cut_in: o.cut_in, loops: o.loops, left: o.ribbons - o.equal - o.loops };
     assert_eq!(Loom::new(&t.block).tally, tally);
+}
+
+#[test]
+fn the_written_script_is_the_films() {
+    let now = script(&Film::new(Trace::load()).entries());
+    let kept = include_str!("../SCRIPT.md");
+    assert!(now == kept, "SCRIPT.md is out of date: cargo run --release --bin words script > SCRIPT.md");
 }

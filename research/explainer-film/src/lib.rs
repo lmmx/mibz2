@@ -5,6 +5,7 @@
 pub mod kit;
 pub mod scenes;
 pub mod trace;
+pub mod words;
 
 use fframes::{AudioMap, Color, Duration, FFramesContext, Frame, Scene, Scenes, Svgr, Video, include_media_dir};
 use kit::act::{Entry, Shot};
