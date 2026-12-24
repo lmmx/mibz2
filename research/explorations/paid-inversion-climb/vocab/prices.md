@@ -161,3 +161,16 @@ repetition.
   (0.67x) and about 4.6 on held-out. A checked est near the bar is not yet a likely wall win; say so explicitly.
 - Structural pre-filter: for a body that saves work in one stage and adds it in another, price both sides with
   free bookkeeping first; if the net is below the bar, stop there.
+
+## Whole-call reconciliation (2026-12-24, from the composition cell; synth/C/w-feed-w-composition.md)
+
+- The measured 0.5.35 call is **329.4 ms x1 of CPU** at 135.9 ms wall, kernel time 59.2 ms x1; the 352.677 stage
+  model is 23.3 ms high. The corrected stage table (321.1-328.8) comes within +0.6 to +8.3 of the measured call.
+- **Contended first touch is 70.2 ms x1 in situ** (218,452 faults x 5,308 cycles = kernel 59.2, plus 11.0 of
+  fresh-line user work), not the 41.34 priced: the 28.9 excess is the unattributed spelling pool.
+- The per-fault kernel cost rises **65-158 cycles a fault per GB/s of DRAM traffic**: a saving that leaves traffic
+  unchanged pays a 5.6-13.6% tax, and a traffic cut earns a first-touch credit (UNKNOWN transfer; price it).
+- All ten workers are busy; serial work plus idle is 4.15 ms of the wall. The fresh-output path (first touch,
+  CRC, RLE1, stores, byte memory) is about 120.2 model ms x1, 37% of the call, untouched by inversion bodies.
+- Added capacity traffic costs 1.8-9.0 ms x1 per B/B in situ (geometric mean 4.05; from L194 res:2/res:0 and the
+  8-against-10-thread cell; synth/C/b-seed-sys-output-l3-evict--1--check.md s4.4).
