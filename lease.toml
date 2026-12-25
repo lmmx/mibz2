@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3923-stream-dispatch-r2"
+holder = "claude-code"
+instance = "e6afde874d1b1b31"
+session = "9b6a636c0343"
+claimed_at = "2026-12-25T01:59:17+00:00"
+expires = "2026-12-25T04:59:17+00:00"
+owned_paths = ["research/composition-probes/review-3923-stream-dispatch-r2/"]
+mechanisms = ["review-3923-dispatch-registration-r2"]
+programmes = ["decoder-composition"]
+question = "Is #3923 at 9ca16902 correct and is bench-stream-dispatch-i9 fit to queue?"
+checkpoint = "claude/project-thread-ca9zp3"
+base = "ee2302ad70705966c456418713286c9837d89420"
+released = false
