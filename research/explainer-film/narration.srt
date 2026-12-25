@@ -995,7 +995,7 @@ mibz2 does this on Linux, with an Intel or AMD processor that has, as a rule, at
 Elsewhere, this call works like the first one.
 
 250
-00:19:16,367 --> 00:19:23,633
+00:19:16,367 --> 00:19:23,067
 On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy.
 
 251

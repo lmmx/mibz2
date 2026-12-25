@@ -360,7 +360,7 @@ itself, `cargo run --release --bin words script` and `words srt`, and a test com
 | 19:02.73 | 34282 | 1.8 | 1.5 | Nobody has to wait for a single reader. |  |
 | 19:06.03 | 34381 | 6.4 | 0.7 | mibz2 does this on Linux, with an Intel or AMD processor that has, as a rule, at least eight cores. | On Linux, with an Intel or AMD processor and, as a rule, at least eight cores. |
 | 19:13.17 | 34595 | 2.4 | 0.8 | Elsewhere, this call works like the first one. |  |
-| 19:16.37 | 34691 | 7.3 | 5.2 | On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy. |  |
+| 19:16.37 | 34691 | 6.7 | 5.8 | On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy. |  |
 
 ## 16. Choosing a call (19:26.53 to 20:18.47)
 

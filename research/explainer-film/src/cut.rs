@@ -937,8 +937,8 @@ pub const PARTS: &[Part] = &[
             ),
             beat(2.42, 0.76, "Elsewhere, this call works like the first one.", "", &[shot(Lanes, 19.95, 19.95, 0.0)]),
             beat(
-                7.28,
-                2.9,
+                6.7,
+                3.48,
                 "On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy.",
                 "",
                 &[shot(Lanes, 19.95, 21.8, 0.0)],
