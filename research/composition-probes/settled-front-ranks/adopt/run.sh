@@ -73,7 +73,7 @@ sha256sum "$C"/*.bz2 > "$O/inputs.sha256"
 "$(ab default-base)" env > "$O/env.json"
 lscpu > "$O/lscpu.txt"
 n=0
-while read -r b place decoder threads corpora; do
+while read -r b place decoder threads times corpora; do
   # as bench-release-scaling: one CPU a core, one other CPU held busy up to 10 threads
   how=(--spread --hold-cpu auto --hold-max-threads 10)
   [ "$place" = spread ] || how=(--unpinned --prespin-ms 100)
@@ -81,7 +81,7 @@ while read -r b place decoder threads corpora; do
   for c in $corpora; do files+=("$C/$c.bz2"); done
   n=$((n + 1))
   "$(ab "$b-base")" run "$O/runs-$b-$place-$n.jsonl" --arms "$(arms "$b" "$decoder")" --threads "$threads" \
-    --rounds "$rounds" --settle 2 "${how[@]}" "${files[@]}" < /dev/null
+    --rounds "$((rounds * times))" --settle 2 "${how[@]}" "${files[@]}" < /dev/null
 done < <(python3 $here/score.py grid)
 python3 $here/score.py judge "$O" --rounds "$rounds" | tee "$O/verdict.txt" || echo "VOID: verdict.txt says why; the bundle is kept"
 date -u +%FT%TZ > "$O/finished.txt"

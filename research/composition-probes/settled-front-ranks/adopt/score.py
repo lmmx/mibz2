@@ -20,17 +20,24 @@ READER = "mibz2"
 SECONDARY = ("runs", "pattern", "records", "random")
 SMALL = ("wikidata-b1", "wikidata-b2")
 BIG = ("wikidata-x4", "wikidata-distinct")
-# (build, placement, decoder, threads, corpora)
+# (build, placement, decoder, threads, times the asked rounds, corpora). `text` decodes in some 20 ms
+# and is noisy from 2 threads, where it falls into two groups of times a fifth apart (README.md)
 GRID = (
-    ("default", "spread", READER, (1, 2, 3, 4, 6, 8, 10, 12, 16, 20), ("wikidata",)),
-    ("default", "spread", READER, (1, 2, 4, 10), BIG),
-    ("default", "unpinned", READER, (4, 10), BIG),
-    ("default", "spread", READER, (1, 4), (*SMALL, "text", *SECONDARY)),
-    ("default", "spread", READER, (2, 10), ("text", "runs")),
-    ("jcc32", "spread", READER, (1, 2, 4, 10), ("wikidata",)),
-    ("jcc32", "spread", READER, (1, 4), ("text", "runs")),
+    ("default", "spread", READER, (1, 2, 3, 4, 6, 8, 10, 12, 16, 20), 1, ("wikidata",)),
+    ("default", "spread", READER, (1, 2, 4, 10), 1, BIG),
+    ("default", "unpinned", READER, (4, 10), 1, BIG),
+    ("default", "spread", READER, (1, 4), 1, (*SMALL, *SECONDARY)),
+    ("default", "spread", READER, (2, 10), 1, ("runs",)),
+    ("default", "spread", READER, (1,), 1, ("text",)),
+    ("default", "spread", READER, (2,), 20, ("text",)),
+    ("default", "spread", READER, (4, 10), 6, ("text",)),
+    ("jcc32", "spread", READER, (1, 2, 4, 10), 1, ("wikidata",)),
+    ("jcc32", "spread", READER, (1, 4), 1, ("runs",)),
+    ("jcc32", "spread", READER, (1,), 1, ("text",)),
+    ("jcc32", "spread", READER, (4,), 6, ("text",)),
 )
-CELLS = [(b, p, d, t, c) for b, p, d, ts, cs in GRID for t in ts for c in cs]
+TIMES = {(b, p, d, t, c): n for b, p, d, ts, n, cs in GRID for t in ts for c in cs}
+CELLS = list(TIMES)
 WIKI = [x for x in CELLS if x[4].startswith("wikidata")]
 # the public reader's cells on the release-scaling corpus and placement
 CONTRACT = [x for x in CELLS if x[:3] == ("default", "spread", READER) and x[4] == "wikidata"]
@@ -74,7 +81,7 @@ def name(x: tuple) -> str:
 def cells(rows: dict, rounds: int) -> tuple:
     """Each cell's paired geometric-mean ratio, with its 95% interval and the one that holds for
     every Wikidata cell at once (Bonferroni); and what makes the run void."""
-    one = t_quantile(0.975, rounds - 1)
+    ones = {n: t_quantile(0.975, rounds * n - 1) for n in set(TIMES.values())}
     all_ = t_quantile(1 - 0.025 / len(WIKI), rounds - 1)
     pairs, seen, bad = {}, {}, []
     for (build, place), rs in rows.items():
@@ -93,11 +100,12 @@ def cells(rows: dict, rounds: int) -> tuple:
     out = {}
     for x in CELLS:
         ps = [p for p in pairs.get(x, {}).values() if len(p) == 2]
-        if len(ps) != rounds:
-            bad.append(f"{name(x)}: {len(ps)} paired rounds, {rounds} asked")
+        asked, one = rounds * TIMES[x], ones[TIMES[x]]
+        if len(ps) != asked:
+            bad.append(f"{name(x)}: {len(ps)} paired rounds, {asked} asked")
             continue
         logs = [math.log(p["cand"]["wall"] / p["base"]["wall"]) for p in ps]
-        m, se = statistics.mean(logs), statistics.stdev(logs) / math.sqrt(rounds)
+        m, se = statistics.mean(logs), statistics.stdev(logs) / math.sqrt(asked)
         med = lambda s, k: statistics.median(p[s][k] for p in ps)  # noqa: E731
         out[x] = {
             "logs": logs,
@@ -213,7 +221,7 @@ def self_test() -> None:
         out = {(b, p): [] for b, p, *_ in CELLS}
         for x in CELLS:
             b, p, d, t, c = x
-            for r in range(rounds):
+            for r in range(rounds * TIMES[x]):
                 for s in ("base", "cand"):
                     f = scale(x) if s == "cand" else 1
                     out[b, p].append(
@@ -275,10 +283,16 @@ def self_test() -> None:
         flagged = [n for n in got["notes"] if n.startswith("Wikidata loss, pooled")]
         assert got["verdict"] == "OWNER OR REPAIR"
         assert [label in n for n in flagged] == [True], flagged
+    short = rows(few)
+    drop = next(
+        r for r in short["default", "spread"] if (r["corpus"], r["threads"]) == ("text", 2)
+    )
+    short["default", "spread"].remove(drop)
+    assert judge(short, 10)["verdict"] == "VOID"
     wrong = rows(few)
     wrong["default", "spread"][0]["hash"] = "other"
     assert judge(wrong, 10)["verdict"] == "VOID"
-    print(f"score.py: the rule holds on {len(cases) + 1} made-up runs of {len(CELLS)} cells")
+    print(f"score.py: the rule holds on {len(cases) + 2} made-up runs of {len(CELLS)} cells")
 
 
 def main() -> int:
@@ -294,8 +308,8 @@ def main() -> int:
     sub.add_parser("self-test")
     a = ap.parse_args()
     if a.cmd == "grid":
-        for b, p, d, ts, cs in GRID:
-            print(b, p, d, ",".join(map(str, ts)), *cs)
+        for b, p, d, ts, n, cs in GRID:
+            print(b, p, d, ",".join(map(str, ts)), n, *cs)
         return 0
     if a.cmd == "self-test":
         self_test()

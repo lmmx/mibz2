@@ -1,6 +1,6 @@
 # `bench-settled-front-ranks-adopt-i9`: may `settled-ranks` be a default?
 
-Frozen before any i9 run (24 December 2026; the rule was tightened the same day after reviews 6497429956 and 6498431998, and the cells at 2 and 3 threads were redone for #4028. After review 6500868979 the source was changed to decline short last blocks. All of this was still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
+Frozen before any i9 run (24 December 2026; the rule was tightened the same day after reviews 6497429956 and 6498431998, and the cells at 2 and 3 threads were redone for #4028. After review 6500868979 the source was changed to decline short last blocks. On 25 December the rounds of `text` were raised (below). All of this was still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
 that release scaling uses. It replaces the exploratory `bench-settled-front-ranks-i9` of #3994, which never ran.
 
 **Question.** `front-ranks` (#3940) lets the MTF front write Open's first pass itself, on `decode_parallel`'s fresh output only.
@@ -57,7 +57,7 @@ back to the scanner when the walk starts, as shipped. The price is about 1 MB a 
 **Arms.** One source, this commit's default build, without and with `settled-ranks`, each also with branches aligned to 32 bytes. One
 decode a process, reading a file, so the reuse of output pages between calls (#4004) does not arise.
 
-**Cells.** 48 (`score.py grid`), 10 paired rounds, about 50 minutes.
+**Cells.** 48 (`score.py grid`), 10 paired rounds, about 85 minutes. `text` has 200 rounds at 2 threads and 60 at 4 and 10 (below).
 - **The contract:** Wikidata x1 through the harness's `mibz2` arm at 1, 2, 3, 4, 6, 8, 10, 12, 16 and 20 threads, placed as
   `bench-release-scaling` places it (one CPU a core, one other CPU held busy up to 10 threads). That arm is `BzReader::new` at one
   thread and `BzReader::parallel` above.
@@ -79,6 +79,20 @@ decode a process, reading a file, so the reuse of output pages between calls (#4
 **Only the shipped reader's gains can excuse a cost.** For `text` and for memory, the gain must be the public reader's on x1, x4 or the distinct blocks.
 Small blocks are measured, and their losses count, but their gains excuse nothing.
 
+**Why `text` has more rounds.** Changed on 25 December 2026, before any i9 data on this change, after #4025's i9 run (`bench-scanner-input-window-i9` at f6ae4608).
+There the unchanged reader's `text` decodes at 2 threads fell into two groups, 11 of 16 at 16.3 to 17.2 ms and 5 at 19.7 to 21.0 ms, and at 4 and 10 threads
+they varied by several per cent. The envelope reads the worst `text` point even where that cell is unresolved, so chance could decide the verdict.
+The whole rule, simulated 300 to 400 times on that run's own times of the unchanged reader, with the gains predicted below (secondary corpora were given 1.2% noise):
+
+| true `text` loss, every cell | OWNER OR REPAIR, 10 rounds everywhere | with the added rounds |
+|---|--:|--:|
+| none | not run | 7% |
+| 0.5% | 64% | 26% |
+| 1% | not run | 59% |
+| 2% | not run | 100% |
+
+The rule itself is unchanged.
+
 **A gain** on a cell holds for all the Wikidata cells at once (Bonferroni).
 
 **A Wikidata loss** is either of two things:
@@ -93,7 +107,7 @@ A cell above 1 by its own interval alone is printed. In simulation at 2% noise a
 | 2% | 99% | 97% |
 | 1% | 62% | 57% |
 
-With no loss anywhere, a change with the predicted gains is still flagged 5% of the time, and one that does nothing 11%. That is the price of the pools.
+With no loss anywhere, a change with the predicted gains is still flagged for a Wikidata loss 5% of the time, and one that does nothing 11%. That is the price of the pools.
 
 **Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 0.96 (0.94 to 0.985); 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
 because the serial scanner is the longest station there. `b1`, `b2` 0.80 to 0.92. `text` and `runs` 1.00 to 1.01.
