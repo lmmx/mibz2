@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ba6fc415218f">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5079,7 +5079,7 @@
 <ul>
 <li><strong>Single-threaded (<code>decode</code>, <code>BzReader::new</code>, <code>decode_blocks</code>).</strong> All eight stages run sequentially on the calling thread through <code>decode_block_compact</code>. Open runs <code>try_run</code> → <code>try_walk_direct</code> (<code>spell_direct_no_settle</code>), followed by separate <code>rle::unrle</code> and <code>crc::crc32</code> passes (<code>finish</code>).</li>
 <li><strong>Streaming parallel (<code>StreamDecoder</code>, <code>BzReader::parallel</code>).</strong> One dedicated <strong>scanner</strong> thread decodes each block's header and compact Huffman stream in order—finding block boundaries exactly without searching for block magic, so an accidental magic inside payload data is never mistaken for a block—and hands <code>SymBuf</code> items to a pool of independent <strong>workers</strong> (eight workers plus one scanner on a ten-core i9-10900K, chosen by <code>Plan::for_threads</code> from live topology and L3 cache size). Each worker runs stages 2 through 8 with fused L1-hot <code>spell_settle</code>, and the <strong>reader</strong> consumes finished blocks in order, surfacing any block error only once every earlier block has been read. Memory stays bounded by <code>SLOTS_PER_THREAD = 4</code> in-flight slots, recycled output pools, and a <code>READY_BYTES</code> (12 MiB) unread cap.</li>
-<li><strong>Direct whole-output parallel (<code>decode_parallel</code> on high thread counts, v0.5.31–v0.5.33).</strong> When decoding an entire in-memory <code>.bz2</code> slice with ten or more unpinned threads on desktop hardware (outputs up to 1 GiB), <code>placed::contiguous::budget::attempt_budget</code> locates candidate 48-bit block magics in parallel (<code>magic_scan</code>), letting every worker decode Huffman streams concurrently. For admissible Open blocks, workers run the <strong>deferred interval tour</strong> (<code>Program::record</code> → <code>interval_rle::edited_length</code> → <code>Program::emit</code>, v0.5.33) to learn each block's exact post-RLE1 length early and spell directly into the caller's contiguous output slice with CRC folded in 32 KiB tiles. Any speculative mismatch or refusal falls back seamlessly to the verified streaming path.</li>
+<li><strong>Direct whole-output parallel (<code>decode_parallel</code> on high thread counts, v0.5.31–v0.5.33).</strong> When decoding an entire in-memory <code>.bz2</code> slice with ten or more unpinned threads on desktop hardware (outputs up to 1 GiB before v0.5.36, which decodes larger ones once too), <code>placed::contiguous::budget::attempt_budget</code> locates candidate 48-bit block magics in parallel (<code>magic_scan</code>), letting every worker decode Huffman streams concurrently. For admissible Open blocks, workers run the <strong>deferred interval tour</strong> (<code>Program::record</code> → <code>interval_rle::edited_length</code> → <code>Program::emit</code>, v0.5.33) to learn each block's exact post-RLE1 length early and spell directly into the caller's contiguous output slice with CRC folded in 32 KiB tiles. Any speculative mismatch or refusal falls back seamlessly to the verified streaming path.</li>
 </ul>
 <h2 id="fallback-bwt-walks">Fallback BWT walks<a class="headerlink" href="#fallback-bwt-walks" title="Permanent link">&para;</a></h2>
 <p>Not every bzip2 block benefits from Open's thick-strip elimination. mibz2 routes every block behind <code>bwt::InverseBwt</code>, preserving exact parity on arbitrary and multi-cycle inputs:</p>
@@ -5261,23 +5261,23 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/bench.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/blog.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/announce.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/health.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/health.js?v=ba6fc415218f"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/katex.js?v=ba6fc415218f"></script>
       
     
   </body>

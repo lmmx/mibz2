@@ -1437,7 +1437,7 @@
     if (compact) el("summary", { text: `Measurement details · ${run.date}` }, metadata);
     const note = el("p", { class: "bh-hero-note" }, metadata);
     note.textContent = `${run.date} · ${run.cpu} · ${cores} · ${run.rounds} paired rounds · ${(c.bytes / 1e6).toFixed(c.bytes < 1e7 ? 1 : 0)} MB of output · ${run.kind === "screen" ? `the frozen research screen at ${(run.pin || "").slice(0, 8)}, released in ${run.release}` : `release ${run.release}`}. ${run.method} ` +
-      "The in-memory reader runs the whole-block pool where BzReader::parallel would run its measured ten-thread plan (ten or more threads, unpinned), and is BzReader::parallel elsewhere. These figures are not the streaming reader's (Release scaling) or decode_parallel's (Whole-output) and are never chained with them." + src;
+      "Where the in-memory reader runs the whole-block pool depends on the release: at first ten or more unpinned threads, from 0.5.34 also 8 or more unpinned threads and one CPU a core from 6 cores, and from 0.5.36 also one CPU a core at 1 to 5 threads and 2 or 3 unpinned threads. It is BzReader::parallel elsewhere. These figures are not the streaming reader's (Release scaling) or decode_parallel's (Whole-output) and are never chained with them." + src;
   }
 
   // The whole-output histories share an axis and interaction, while their measurements

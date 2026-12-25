@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ba6fc415218f">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -13047,9 +13047,10 @@ matched reference, <code>BzReader::parallel</code> over the same bytes in memory
   delivering every byte: in a release run, ab's <code>last_byte_s − read_s</code>, every byte hashed as it
   is delivered; in the frozen research screen, to the last byte after the reader is dropped,
   with hashing outside the clock.</li>
-<li><strong>Where the gain is.</strong> The in-memory reader runs the whole-block pool where <code>BzReader::parallel</code>
-  would run its measured plan from ten threads (unpinned), and is <code>BzReader::parallel</code> elsewhere,
-  so below ten threads its curves meet the reference's.</li>
+<li><strong>Where the gain is.</strong> Where the in-memory reader runs the whole-block pool depends on the
+  release. Up to 0.5.33 that is ten or more unpinned threads. 0.5.34 adds 8 or more unpinned
+  threads, and one CPU a core from 6 cores. 0.5.36 adds one CPU a core from 1 to 5 threads, and
+  2 or 3 unpinned threads. Elsewhere it is <code>BzReader::parallel</code>, and its curves meet the reference's.</li>
 </ul>
 <p>The first record is the frozen research screen that qualified the reader, at the pin 0.5.27
 shipped; each release from 0.5.27 on adds a release run (<code>just bench-release-in-memory</code>,
@@ -15572,23 +15573,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/bench.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/blog.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/announce.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/health.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/health.js?v=ba6fc415218f"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/katex.js?v=ba6fc415218f"></script>
       
     
   </body>

@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ba6fc415218f">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=10c215e47aab">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ba6fc415218f">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5298,6 +5298,7 @@ no CPU quota, on a processor with the
 vector instructions they need, when at least as many threads as cores are requested. We have measured
 them only on the i9. They also stop at 1 GiB of output: a larger result is abandoned part-way and
 decoded again by the 0.5.27 method. Elsewhere, 0.5.27's method is what runs.</p>
+<p><em>Update (24 December 2026).</em> <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.36">mibz2 0.5.36</a> removes the 1 GiB limit: the buffer grows and the decoding carries on, so a large output is decoded once. On the i9, eight copies of the Wikidata file, a 1.68 GB output, took 0.64 of 0.5.35's time for the whole run at ten threads (0.633 to 0.647) and 0.49 for the call alone (0.483 to 0.491). The 839 MB output, which already fitted, is unchanged. The same fault had been costing smaller files that expand more than the call first allows for, and two highly repetitive test files now take 0.60 and 0.53 of the time (<a href="https://github.com/lmmx/mibz2/blob/d652c00752d669ac548e3b5a5b9dbfed803ae370/frontier/deltas/2026-12-24-contiguous-large-output-landed.md">the comparison</a>).</p>
 <p>Python callers had one more copy to lose, because the result must be a Python <code>bytes</code> object. Since
 0.5.28 the decoded output is moved into that object a piece at a time, and its old memory is released
 as it goes. Peak memory for the 210 MB output fell from 436 to 241 MiB on one thread. Since 0.5.29 up
@@ -5382,7 +5383,8 @@ one thread does the writing, adding threads to the computation will not help.</p
 on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to
 4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the
 gain across files of rising size. The third is what giving up at 1 GiB costs
-on real files larger than that.</p>
+on real files larger than that. (0.5.36 has since removed that limit; the update in section 3 gives what
+it had cost on eight copies of this file. A single real file that large has still not been measured.)</p>
 <hr />
 <p><strong>Sources:</strong></p>
 <ul>
@@ -5555,23 +5557,23 @@ on real files larger than that.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/bench.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/blog.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/announce.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ba6fc415218f"></script>
       
-        <script src="../../assets/javascripts/health.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/health.js?v=ba6fc415218f"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=10c215e47aab"></script>
+        <script src="../../assets/javascripts/katex.js?v=ba6fc415218f"></script>
       
     
   </body>
