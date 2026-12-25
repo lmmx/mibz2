@@ -1009,7 +1009,9 @@ impl Chapter {
     }
 
     pub fn entry(&self) -> Entry {
-        Entry { name: self.part.name, chapter: Some(self.part.chapter), start: 0.0, seconds: self.seconds(), cues: self.cues.clone() }
+        // Whole frames, as the renderer counts them, so that the starts of later chapters do not drift
+        let seconds = (self.seconds() * Film::FPS as f32).round() / Film::FPS as f32;
+        Entry { name: self.part.name, chapter: Some(self.part.chapter), start: 0.0, seconds, cues: self.cues.clone() }
     }
 
     /// The scene on screen at `t`, and its picture without the caption.

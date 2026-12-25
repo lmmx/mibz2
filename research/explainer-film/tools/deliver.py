@@ -27,6 +27,9 @@ CRATE = HERE.parent
 # From -24 LUFS to about -16, with the peaks held below full scale
 LOUDER = "volume=8dB,alimiter=limit=0.84:level=false,apad"
 AAC = ["-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
+# GitHub takes videos of up to 10 MB in a comment
+MOST = 9_900_000
+COLOURS = "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p"
 BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
 
 
@@ -63,7 +66,7 @@ def film_and_chapters(master, out, words, voice):
     starts = ",".join(f"{max(0, c['start'] - 0.01):.3f}" for c in chapters)
     film = out / "film.mp4"
     ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
-           "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
+           "-vf", COLOURS, *BT709,
            "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "20", "-g", "150",
            "-force_key_frames", starts, "-movflags", "+faststart", film)
     marks.unlink()
@@ -78,11 +81,18 @@ def film_and_chapters(master, out, words, voice):
     for k, c in enumerate(chapters, 1):
         part = folder / f"{k}-{slug(c['name'])}.mp4"
         length = c["end"] - c["start"]
+        frames = round(length * 30)
         # Counted in frames: cut by time, a copy also takes the first frames of the next chapter, which are stored early
         start = ["-ss", f"{c['start']:.6f}"]
         sound = [*start, "-i", voice, "-map", "1:a:0", "-af", LOUDER, *AAC, "-t", f"{length:.3f}"] if voice else []
-        ffmpeg(*start, "-i", film, *sound, "-frames:v", round(length * 30), "-map", "0:v:0", "-c:v", "copy",
+        ffmpeg(*start, "-i", film, *sound, "-frames:v", frames, "-map", "0:v:0", "-c:v", "copy",
                "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
+        if part.stat().st_size > MOST:
+            again = [*start, "-i", master, *sound, "-frames:v", frames, "-map", "0:v:0", "-vf", COLOURS, *BT709]
+            ffmpeg(*again, "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "24", "-g", "300",
+                   "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
+        if part.stat().st_size > MOST:
+            sys.exit(f"{part.name} is larger than {MOST} bytes")
         found = seconds(part)
         if abs(found - length) > 1e-3:
             sys.exit(f"{part.name} is {found:.3f} s long, not {length:.3f}")
