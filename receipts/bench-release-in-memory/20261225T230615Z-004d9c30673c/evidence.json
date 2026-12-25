@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-in-memory/20261225T230615Z-004d9c30673c",
+ "bundle": "release-scaling/in-memory-20261225T230622Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "1d32e4c0c46fe060c809ce40e68d9087966965b2",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "release-scaling/in-memory-20261225T230622Z",
+ "schema": 1,
+ "sha256": "61dcb0e0c25abb1aec0a42fdc5113de0fd83380cdd9f6e2f7a5479d3131f2b9c",
+ "size": 51943
+}
