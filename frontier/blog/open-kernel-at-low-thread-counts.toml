@@ -1,25 +1,29 @@
 id = "open-kernel-at-low-thread-counts"
-title = "The Open kernel reaches one thread and four to seven workers"
+title = "The Open kernel reaches every thread count below eight"
 kind = "blog"
 zone = "smooth"
 needs = ["long-context"]
 priority = 4
-status = "idea"
+status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "idea"
+stage = "review"
 rank = 4
 form = "update"
 post = "docs/site/blog/2026-11-19-open-returns.md"
+drafted_by = "claude-code"
+reviewed_by = ""
 news_kind = "advance"
-news = "The Open kernel, which decodes a run-heavy block from about a tenth of its rows, now also serves one-thread decoding block by block and four to seven workers, where on Wikidata it cuts wall time by 12 to 35% and peak memory by 40 to 60% on the measured ten-core workstation."
-changes = [3047, 3468, 3312, 3334, 3337]
+news = "The Open kernel, which decodes a run-heavy block from about a tenth of its rows, now also serves every thread count below eight, where on Wikidata it cuts wall time by 12 to 48% and peak memory by 40 to 60% on the measured ten-core workstation."
+changes = [3047, 3468, 3312, 3334, 3337, 4028]
 evidence = [
   "research/u10-one-thread-port-production/ADOPTION.md",
   "frontier/deltas/2026-12-15-u10-one-thread-port-production-integrate.md",
   "frontier/deltas/2026-12-15-release-0-5-30-pin.md",
   "frontier/deltas/2026-12-14-release-0-5-25-osf-readback.md",
   "frontier/deltas/2026-12-14-release-0-5-26-owner-admission.md",
+  "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md",
+  "frontier/deltas/2026-12-25-release-0-5-37-scaling-readback.md",
   "src/open.rs",
   "src/parallel.rs",
 ]
@@ -34,6 +38,7 @@ Disposition: candidate (c) split. Its Python changes (the uninitialised result h
 Checked figures:
 - One thread (0.5.28), any machine: each block is routed by its record and symbol shares, so run-heavy blocks take Open. Wikidata wall 0.8825 [0.8732, 0.8919] in the i9 adoption screen and 0.738-0.740 against 0.5.27 in two i9 release checks, peak memory 0.591 (16 against 27 MB); CI's AMD EPYC 17% faster with 40% less peak memory; text at four threads 5% slower in CI's paired bench (about 1.5 ms).
 - Four to seven requested workers (0.5.30), any machine when the plan keeps one worker per thread: Open at full count. Measured only on the i9 at five pinned threads: 72 against 111 ms, wall 0.649 [0.638, 0.660], CPU 0.611, peak memory 0.407.
+- Two and three threads (0.5.37): on the released tags, 2 threads 0.606 [0.590, 0.624] of 0.5.36's wall and 0.54 of its peak memory; 3 threads 0.525 [0.503, 0.548] and 0.444 in the i9 test of #4028. Text at 2 threads 1.015 [1.001, 1.030]; CI flagged `pattern` at 4 threads 5.1% slower (0.6% to 9.8%), accepted by Louis for #4028 alone.
 - Exactly four threads pinned to four cores of the measured i9 (0.5.26): three lazy workers instead of three eager ones. Wikidata x4 wall 0.670, peak memory 0.49 to 0.54; text 3.2% slower (1.0316 [1.0105, 1.0532]), admitted by the owner. This four-thread retune was merged, reverted and restored in one day; only its final state is news, and only as part of this update, never a post by itself.
 """
 unproven = """
