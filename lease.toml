@@ -1,0 +1,10 @@
+id = "release-0538-text-8t-i9-queue"
+holder = "claude-code"
+instance = "aa6bd71e77332157"
+session = "8d013da00331"
+claimed_at = "2026-12-25T19:32:59+00:00"
+expires = "2026-12-26T03:32:59+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "bab423978d3488a2c2ac175af64ec4c19e4ca978"
+released = false
