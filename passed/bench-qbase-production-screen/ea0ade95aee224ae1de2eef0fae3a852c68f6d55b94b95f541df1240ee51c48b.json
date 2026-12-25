@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-25T02:30:03Z",
+ "commit": "592d8a24f2810b41ca372aa09fdb09d4799ed381",
+ "components": {
+  "bench": "73bf92488bd5647cd567990de9e497c2b00cee12b0e059d6612434274f7eaf73",
+  "build": {
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "b824c6c799b11d3bbbe3b6ddf7a9f43d527ae1f1",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "174592c8f53ef58728fd23f7f877b7c706523219",
+   "tests": "2f5cb00de355c455b45ed27c49341e4542d83b65"
+  },
+  "definition": "f517be3c9b1e9be2184e4491d6667bd7abba71a9b798605dfc90cc8a910fe57e",
+  "entry": "e534acae70a076b6ee4da69f3b91e8d6b8250d11b5127f23dfa8577673949834",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {},
+  "plan": "absent",
+  "preamble": "384f61547f2d1678a8238e7548cbd201751f01aaef2dc7692457e613594a4f90",
+  "queue_rows": "4e421c4fbd188a88922938029d069de99883e94784703f75b500d3dcd981f098",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "8197f25b363934745a158670505ef2e63fd54d2a",
+   "Cargo.toml": "b824c6c799b11d3bbbe3b6ddf7a9f43d527ae1f1",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "ea0ade95aee224ae1de2eef0fae3a852c68f6d55b94b95f541df1240ee51c48b",
+ "recipe": "bench-qbase-production-screen",
+ "run_id": "51708197158",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51708197158"
+}
