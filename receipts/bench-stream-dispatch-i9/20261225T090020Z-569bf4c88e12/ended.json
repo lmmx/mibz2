@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-stream-dispatch-i9/20261225T090020Z-569bf4c88e12",
+ "ended_at": "2026-12-25T09:00:37Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-dispatch-i9-20261225T090009Z.log",
+ "outcome": "failed",
+ "pin": "569bf4c88e127fbc572d76065821e7718a24a332",
+ "recipe": "bench-stream-dispatch-i9",
+ "schema": 1,
+ "started_at": "2026-12-25T09:00:20Z"
+}
