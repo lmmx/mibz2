@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Is #3923 at e2c010193958 fit to queue as bench-stream-placement-i9?"
 checkpoint = "claude/project-thread-ca9zp3"
 base = "91dd1522fa419a57d384633d6d1709c0f4bc8540"
-released = false
+released = true
