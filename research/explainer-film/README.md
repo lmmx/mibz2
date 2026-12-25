@@ -78,7 +78,8 @@ at the chapters.
 
 ## Publish
 
-`YOUTUBE.md` has what to enter on YouTube: title, description, tags and settings. `thumbnail/` has the picture for it and
+`YOUTUBE.md` has the film's address on YouTube, with its title, description, tags and settings, and `SOCIAL.md` the thread
+that goes with the chapter videos. `thumbnail/` has the picture for it and
 `thumbnail.py`, which draws it again (an SVG in Chromium, not an fframes scene).
 
 ## Licences

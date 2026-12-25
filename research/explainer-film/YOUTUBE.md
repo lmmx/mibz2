@@ -1,6 +1,6 @@
 # The film on YouTube
 
-What to enter when the film is uploaded. The chapter times are those of `SCRIPT.md`; if the film is cut again, take them
+The film is at <https://youtu.be/0XoUkFxZjSo>. This is what is entered there. The chapter times are those of `SCRIPT.md`; if the film is cut again, take them
 from the chapter list that `tools/page.py` writes.
 
 | field | value |
