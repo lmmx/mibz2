@@ -5,22 +5,24 @@ zone = "striated"
 needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-candidate_pin = "fbc959009975b558292b758d7c287ce168fe9512"
+candidate_pin = "24c75b11588908ac39a310ca4069f28cc2302273"
 previous_release = "8915673701f3867c67e6155d46f53c3b4095dbf7"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0537"]
 needs_louis = ""
 question = """
-Release mibz2 0.5.37 by docs/RELEASING.md, from #4028's merge commit fbc959009975b558292b758d7c287ce168fe9512 (owner direction, 24 December 2026: "proceed with the focused 0.5.37 release").
+Release mibz2 0.5.37 by docs/RELEASING.md (owner direction, 24 December 2026: "proceed with the focused 0.5.37 release"), from 24c75b11588908ac39a310ca4069f28cc2302273, the merge of #4052.
 
-#4028 is the only change to src/, Cargo.toml or Cargo.lock since v0.5.36: BzReader::parallel's default takes the Open workers at 2 and 3 threads, as it already did at 4 to 7. "Focused" is read as that change alone: #3923, #3940, #3992, #4025 and #4027 are not waited for.
+Three changes to src/ since v0.5.36:
+- #4028: BzReader::parallel's default takes the Open workers at 2 and 3 threads, as it already did at 4 to 7.
+- #4046: 7 lazy workers instead of 8 at exactly 12 unpinned threads on ten cores. The section 5c sweep at the first candidate, fbc959009975b558292b758d7c287ce168fe9512 (#4028's merge), adopted it (frontier/deltas/2026-12-25-release-0537-sweep-adopts.md), and section 5c ships it in the same release.
+- #4052: 6 lazy workers instead of 7 at exactly 10 threads pinned one CPU a core on ten cores. The sweep at the second candidate, 6ea9d4e0bc38cecf38baa075ea9140d6bd8f2e3d (#4046's merge), adopted it (frontier/deltas/2026-12-25-release-0537-second-sweep-adopts.md).
+"Focused" is read as #4028 and whatever its gates require: #3923, #3940, #3992, #4025 and #4027 are not waited for.
 
-State, 25 December: the section 5c sweep at fbc95900 adopted lazy 7/28 at exactly 12 unpinned threads (frontier/deltas/2026-12-25-release-0537-sweep-adopts.md). The retune ships in this release, so fbc95900 is superseded by the retune's merge commit. candidate_pin is updated once that commit exists, and steps 1 to 4 run again on it, with the sweep registered in docs/journal/2026-12-25-recalibration-0537-retuned-registration.md.
-
-The holder's steps (state in frontier/deltas/2026-12-24-release-0537-candidate-fbc95900.md):
+The holder's steps (state in frontier/deltas/2026-12-25-release-0537-candidate-24c75b11.md):
 1. Every check on the candidate finishes without failure.
-2. Read the paired Benchmark of v0.5.36 against it, run 51658498283.
-3. Run the section 5c sweep registered in docs/journal/2026-12-24-recalibration-0537-registration.md, one attempt.
+2. Read the paired Benchmark of v0.5.36 against it, run 51720749760.
+3. Run the section 5c sweep registered in docs/journal/2026-12-25-recalibration-0537-r3-registration.md, one attempt.
 4. Arm bench/release-chain.toml in a PR of its own once steps 1 and 2 have passed. The chain signals the section 3.5 preflight after a sweep that adopts nothing, one attempt, and publishes only on a pass.
 5. After publication: the History runs, the release-reader review and the claim's close.
 
@@ -35,5 +37,5 @@ A failed or missing section 3 gate. In particular: an adoption or VOID in the sw
 done_when = """
 0.5.37 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
 """
-premises = ["docs/RELEASING.md", "docs/journal/2026-12-24-recalibration-0537-registration.md", "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md"]
-links = ["https://github.com/lmmx/mibz2/pull/4028"]
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-25-recalibration-0537-r3-registration.md", "frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/4028", "https://github.com/lmmx/mibz2/pull/4046", "https://github.com/lmmx/mibz2/pull/4052"]
