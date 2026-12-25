@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T21:11:20+00:00",
+ "at": "2026-12-25T21:39:00+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -8,17 +8,9 @@
    "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b -> run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b (Unable to determine if workflow can ",
    "recipe": "bench-par-fused-lowt-i9",
    "since": "2026-12-24T02:07:54+00:00"
-  },
-  {
-   "fix": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
-   "gate": "lease",
-   "pin": "fe666e4b2a33bc1944b55e6282aece2dbbcf7784",
-   "reason": "no live lease on hold/stream-placement-i9-queue",
-   "recipe": "bench-stream-placement-i9",
-   "since": "2026-12-25T20:36:42+00:00"
   }
  ],
- "default_head": "004d9c30673c9481c5c61aa607afa5068c3df702",
+ "default_head": "5a439052e5f5413b1c53ad2dba677c4467877449",
  "rows": [
   {
    "gate": "",
@@ -129,10 +121,16 @@
    "recipe": "bench-stream-source-pool-i9"
   },
   {
-   "gate": "lease",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "fe666e4b2a33bc1944b55e6282aece2dbbcf7784",
    "recipe": "bench-stream-placement-i9"
+  },
+  {
+   "gate": "",
+   "outcome": "done",
+   "pin": "0a90f48941d6d591290a96fa698d1802145f380c",
+   "recipe": "bench-settled-front-ranks-adopt-i9"
   }
  ],
  "version": 1
