@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-scanner-input-window-text-i9/20261225T105628Z-83eb821b261f",
+ "ended_at": "2026-12-25T12:47:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-scanner-input-window-text-i9-20261225T124356Z.log",
+ "outcome": "passed",
+ "pin": "83eb821b261fc825aeee821c439e61539ff4f65f",
+ "recipe": "bench-scanner-input-window-text-i9",
+ "schema": 1,
+ "started_at": "2026-12-25T10:56:28Z"
+}
