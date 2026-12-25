@@ -3585,8 +3585,8 @@ fn window(plan: Plan, threads: usize, slots: usize, trimmed: bool) -> usize {
 /// asked (`trim_cell`), in place of the plan's ten: lazy whatever `LAZY_FROM_THREADS` says.
 /// 7 (window 28) to 0.5.36. The second 0.5.37 §5c sweep (`bench-recalibrate-0537-retuned` at
 /// 6ea9d4e0, pinned family, the frozen design) adopted lazy 6/24 over 7/28: Wikidata x4
-/// 0.9946 [0.9924, 0.9969] (Holm over 14 cells; the five sweeps before it lie between 0.9944
-/// and 1.0016), text 0.9066 [0.8767, 0.9376], random inconclusive, peak memory 0.89 to 0.96
+/// 0.9946 [0.9924, 0.9969] (Holm over 14 cells; the six sweeps before it lie between 0.9944
+/// and 1.0016, so level), text 0.9066 [0.8767, 0.9376], random inconclusive, peak memory 0.89 to 0.96
 /// of 7/28's
 pub const TRIMMED_WORKERS: usize = 6;
 

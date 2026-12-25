@@ -18,16 +18,17 @@ evidence: origin/evidence c8b2d680cf108315153cb739ce75057e783c9e1e recalibrate-0
 |---|---|---|---|
 | 8f0c0224 | 1.0008 [0.9970, 1.0045] | 0.9310 | 0.9980 |
 | 7dd82f53 | 1.0003 [0.9897, 1.0109] | 0.9203 | 1.0014 |
+| f90814c8 | 0.9978 [0.9898, 1.0059] | 0.9195 | 1.0073 |
 | 06f2cce2 | 0.9944 [0.9904, 0.9984] | 0.9345 | 0.9982 |
 | 8cc3954e | 1.0016 [0.9929, 1.0103] | 0.9400 | 1.0125 [1.0056, 1.0195], slower |
 | fbc95900 | 0.9991 [0.9928, 1.0055] | 0.9201 | 1.0034 |
 | 6ea9d4e0, this run | 0.9946 [0.9924, 0.9969] | 0.9066 | 0.9936 |
 
-Text is faster beyond noise in all six, and peak memory lower in all six. On Wikidata x4 the two counts are within about 0.6% everywhere. The adoption rests on the frozen rule applied to this run; the user-visible benefit is on text and in memory.
+Text is faster beyond noise in all seven, and peak memory lower in all seven. On Wikidata x4 the two counts are level: taking each sweep as one observation, the seven give 0.9984 [0.9957, 1.0011] (computed in #4052's independent review, 6503579041). The adoption rests on the frozen rule applied to this run; the user-visible benefit is on text and in memory.
 
 ## Disposition
 
-RELEASING §5c: the retune ships in this release as a C6 adoption with one independent review. `TRIMMED_WORKERS` goes from 7 to 6, the only change to code that ships. The streaming reader and the stream-decoder fallbacks change where that constant applies: pinned one CPU a core on exactly the threads asked, from 10. Only 10 cores are measured. On more pinned cores the constant already extrapolated the 10-core cell, and still does. 9 pinned threads keep 7 workers, unmeasured.
+RELEASING §5c: the retune ships in this release as a C6 adoption with one independent review. `TRIMMED_WORKERS` goes from 7 to 6, the only change to code that ships. The streaming reader and the stream-decoder fallbacks change at exactly 10 threads pinned one CPU a core on 10 cores, and nowhere else: from 11 pinned cores the plan is teams, which this trim does not touch. 9 pinned threads keep 7 workers, unmeasured.
 
 `6ea9d4e0` is superseded as the candidate and its paired Benchmark, 51701333026, flagged no wall-time loss (Wikidata at 2 threads −29.3% (−30.4%, −28.2%), `pattern` at 4 threads +1.0% (−10.1%, +13.4%), on a 4-core AMD EPYC 9V45). The release chain is disarmed until the new candidate has its own checks.
 

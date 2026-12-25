@@ -18,5 +18,5 @@ One attempt. An adoption or a VOID family stops the release for an agent; it is 
 
 At 10 threads pinned, 7/28 comes out level with 6/24 on Wikidata x4 (within 0.6%) and 6% to 10% slower on text, and does not adopt back. Every other count keeps its reference. Two cells could still adopt, because their true ratios look close to the rule's edge:
 
-- **4/16 at 6 pinned threads.** It was 3.4% to 4.5% faster on Wikidata x4 in all six sweeps since 21 December, and was refused each time for a loss on random (at most 0.8%), on text (at most 4.4%) or both.
+- **4/16 at 6 pinned threads.** It was 3.4% to 4.5% faster on Wikidata x4 in all seven sweeps since 21 December, and was refused each time for a loss on random (at most 0.8%), on text (at most 4.4%) or both.
 - **7/28 at 8, 16 and 20 unpinned threads.** Text is 9% to 14% faster, but Wikidata x4 has not resolved under Holm.

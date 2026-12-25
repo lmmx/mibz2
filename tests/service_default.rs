@@ -179,7 +179,7 @@ fn custom_windows_scale_to_the_teams() {
 /// target unpinned (workers, 4, 6 and 8 included), 10, 11 and 20 (from its 10 cores: eight
 /// lazy workers unpinned, from journal §76, the window scaled to them, `trims_from_ten`),
 /// pinned one CPU a core on exactly the threads asked (`Machine::pinned_i9`) three and five eager workers at 4 and
-/// 6, six lazy at 8 and seven at 10, the window scaled to them (`trimmed_workers`),
+/// 6, six lazy at 8 and at 10, the window scaled to them (`trimmed_workers`),
 /// and never under fewer or more cores than the threads asked or two CPUs of a core, 6, 8, 10
 /// and 20 threads off it (a CPU of the same shape but another model, an unknown quota or a
 /// cpu.max limit, a smaller machine: workers, the window as asked), and a plan forced on
