@@ -19,6 +19,41 @@
 
 use super::flat_atom;
 
+/// The retained rank of each byte's first row (`interval_rle::RleMeta::ret_start`), read off as
+/// the domain nodes are written: a deferred program's RLE1 edit asks for it
+#[cfg(feature = "program-ranks")]
+pub(super) struct Starts<'a> {
+    first: &'a [u32; 256],
+    to: &'a mut [u32; 257],
+    b: usize,
+    /// `first[b]`, or past every row once all are done
+    next: u32,
+}
+
+#[cfg(feature = "program-ranks")]
+impl<'a> Starts<'a> {
+    pub(super) fn new(first: &'a [u32; 256], to: &'a mut [u32; 257]) -> Self {
+        let next = first[0];
+        Starts {
+            first,
+            to,
+            b: 0,
+            next,
+        }
+    }
+
+    /// Every first row before the strip `[from, from + w)` ends, `kept` rows retained before
+    /// it. A first row inside the strip has the rank of the next retained row.
+    #[inline(always)]
+    fn before(&mut self, from: u32, w: u32, kept: u32) {
+        while self.next < from + w {
+            self.to[self.b] = kept - from.saturating_sub(self.next);
+            self.b += 1;
+            self.next = self.first.get(self.b).copied().unwrap_or(u32::MAX);
+        }
+    }
+}
+
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 pub(super) fn rank_nodes_from_edges(
@@ -31,6 +66,7 @@ pub(super) fn rank_nodes_from_edges(
     image: &mut [u32],
     a: &mut [u32],
     tape_limit: usize,
+    #[cfg(feature = "program-ranks")] mut starts: Option<Starts<'_>>,
 ) -> (u32, u32) {
     let most = 3 * ns + 3;
     assert!(strips_raw.len() == 3 * ns && image.len() >= 2 * ns && most <= 65536);
@@ -40,6 +76,9 @@ pub(super) fn rank_nodes_from_edges(
     let mut write = crate::open::starts(*thick);
     let (mut last, mut prev, mut tail) = (0u32, 0u32, 0u32);
     let (mut x, mut widest) = (0u32, 0u32);
+    // the retained rows before the current strip
+    #[cfg(feature = "program-ranks")]
+    let mut kept = 0u32;
     a[..4].fill(0);
     // Write both neighbours when the successor arrives. This also writes the
     // head to the sentinel on the very first append.
@@ -72,6 +111,13 @@ pub(super) fn rank_nodes_from_edges(
         let c = (wb & 255) as usize;
         let w = wb >> 8;
         assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
+        #[cfg(feature = "program-ranks")]
+        {
+            kept += from - x;
+            if let Some(s) = starts.as_mut() {
+                s.before(from, w, kept);
+            }
+        }
         if x < from {
             emit!(from - x, 0);
             bottom!(last);
@@ -83,8 +129,17 @@ pub(super) fn rank_nodes_from_edges(
         x = from + w;
     }
     if x < n {
+        #[cfg(feature = "program-ranks")]
+        {
+            kept += n - x;
+        }
         emit!(n - x, 0);
         bottom!(last);
+    }
+    #[cfg(feature = "program-ranks")]
+    if let Some(s) = starts.as_mut() {
+        s.before(n, 1, kept);
+        s.to[256] = m;
     }
     let domain_end = last;
     x = 0;
@@ -233,6 +288,23 @@ mod tests {
         let inp = build_edges(runs, p);
         let mut image = vec![u32::MAX; 2 * inp.ns];
         let mut a = vec![u32::MAX; 4 * (3 * inp.ns + 3)];
+        #[cfg(feature = "program-ranks")]
+        let (first, before) = {
+            // each byte's first row, and by counting how many retained rows come before it
+            let mut kept = vec![true; inp.n as usize];
+            for s in inp.strips_raw.chunks_exact(3) {
+                kept[s[0] as usize..(s[0] + (s[2] >> 8)) as usize].fill(false);
+            }
+            let mut rows = [0u32; 256];
+            for &(c, w) in runs {
+                rows[usize::from(c)] += w;
+            }
+            let first = crate::open::starts(rows);
+            let before = move |x: u32| kept[..x as usize].iter().filter(|&&k| k).count() as u32;
+            (first, before)
+        };
+        #[cfg(feature = "program-ranks")]
+        let mut ret_start = [u32::MAX; 257];
         let (nodes, widest) = rank_nodes_from_edges(
             inp.ns,
             inp.n,
@@ -243,7 +315,16 @@ mod tests {
             &mut image,
             &mut a,
             4096,
+            #[cfg(feature = "program-ranks")]
+            Some(super::Starts::new(&first, &mut ret_start)),
         );
+        #[cfg(feature = "program-ranks")]
+        {
+            for (c, &x) in first.iter().enumerate() {
+                assert_eq!(ret_start[c], before(x), "byte {c}");
+            }
+            assert_eq!(ret_start[256], inp.m);
+        }
         let (top, bot) = model(runs, p);
         assert_eq!(nodes as usize, top.len() + 1);
         assert_eq!(widest, top.iter().map(|x| x.1).max().unwrap());
@@ -375,6 +456,8 @@ mod tests {
             &mut image,
             &mut a,
             4096,
+            #[cfg(feature = "program-ranks")]
+            None,
         );
     }
 

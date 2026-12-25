@@ -179,7 +179,7 @@ fn custom_windows_scale_to_the_teams() {
 /// target unpinned (workers, 4, 6 and 8 included), 10, 11 and 20 (from its 10 cores: eight
 /// lazy workers unpinned, from journal §76, the window scaled to them, `trims_from_ten`),
 /// pinned one CPU a core on exactly the threads asked (`Machine::pinned_i9`) three and five eager workers at 4 and
-/// 6, six lazy at 8 and seven at 10, the window scaled to them (`trimmed_workers`),
+/// 6, six lazy at 8 and at 10, the window scaled to them (`trimmed_workers`),
 /// and never under fewer or more cores than the threads asked or two CPUs of a core, 6, 8, 10
 /// and 20 threads off it (a CPU of the same shape but another model, an unknown quota or a
 /// cpu.max limit, a smaller machine: workers, the window as asked), and a plan forced on
@@ -231,9 +231,11 @@ fn the_existing_plan_otherwise() {
         (i9.clone(), 7, false, 7, false),
         (i9.clone(), 8, false, 8, false),
         (i9.clone(), 9, false, 9, false),
-        // (exactly 10 threads: lazy 6/24, the 0.5.35 §5c sweep; 8/32 from 11, journal §76)
+        // (exactly 10 threads: lazy 6/24, the 0.5.35 §5c sweep; exactly 12, 7/28, the 0.5.37
+        // one; 8/32 at every other count from 11, journal §76)
         (i9.clone(), 10, false, 6, true),
         (i9.clone(), 11, false, 8, true),
+        (i9.clone(), 12, false, 7, true),
         (i9.clone(), 20, false, 8, true),
         (limited.clone(), 6, false, 6, false),
         (limited.clone(), 8, false, 8, false),
@@ -250,7 +252,7 @@ fn the_existing_plan_otherwise() {
         (small, 10, false, 10, false),
         // pinned one CPU a core on exactly the threads asked, as the sweeps measured: the
         // machine is the i9's whatever the mask, so the cells trim (lazy 3/12 at 4 from 0.5.26,
-        // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
+        // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8 and, from 0.5.37, at 10)
         (Machine::of(10, 2, 20 << 20).pinned(4), 4, false, 3, true),
         (Machine::of(10, 2, 20 << 20).pinned(6), 6, false, 5, true),
         // one CPU a core on more cores than the threads asked: never trimmed
@@ -258,7 +260,7 @@ fn the_existing_plan_otherwise() {
         (Machine::of(10, 2, 20 << 20).pinned(8), 6, false, 6, false),
         (Machine::of(10, 2, 20 << 20).pinned(10), 8, false, 8, false),
         (Machine::of(10, 2, 20 << 20).pinned(8), 8, false, 6, true),
-        (Machine::of(10, 2, 20 << 20).pinned(10), 10, false, 7, true),
+        (Machine::of(10, 2, 20 << 20).pinned(10), 10, false, 6, true),
         (Machine::of(10, 2, 20 << 20).pinned(7), 7, false, 6, true),
         (Machine::of(10, 2, 20 << 20).pinned(9), 9, false, 7, true),
         // fewer cores than the threads asked: never trimmed

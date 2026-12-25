@@ -528,7 +528,13 @@ fn find_runs_scalar(rle: &[u8], runs: &mut Vec<Run>, mut i: usize) -> Result<(),
     Ok(())
 }
 
-/// `find_runs` with a test for 4 equal bytes at 32 positions at once (4 overlapping loads)
+/// `find_runs` with a test for 4 equal bytes at 62 positions at once: `unrle_avx2_2load`'s
+/// bitmap of the bytes that equal their next, its runs of 3 the places where 4 are equal. Every
+/// run that starts in a window is taken from that window's bitmap, so close runs cost no reload.
+///
+/// # Safety
+///
+/// AVX2 and BMI1 must be available.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1")]
 unsafe fn find_runs_avx2(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKind> {
@@ -536,27 +542,31 @@ unsafe fn find_runs_avx2(rle: &[u8], runs: &mut Vec<Run>) -> Result<(), ErrorKin
     let n = rle.len();
     let p = rle.as_ptr();
     let mut i = 0;
-    // whole 32-position windows while 35 bytes remain (SAFETY: every load is below i + 35)
-    while i + 35 <= n {
-        let v0 = _mm256_loadu_si256(p.add(i) as *const __m256i);
-        let v1 = _mm256_loadu_si256(p.add(i + 1) as *const __m256i);
-        let v2 = _mm256_loadu_si256(p.add(i + 2) as *const __m256i);
-        let v3 = _mm256_loadu_si256(p.add(i + 3) as *const __m256i);
-        let eq = _mm256_and_si256(
-            _mm256_cmpeq_epi8(v0, v1),
-            _mm256_and_si256(_mm256_cmpeq_epi8(v0, v2), _mm256_cmpeq_epi8(v0, v3)),
-        );
-        let m = _mm256_movemask_epi8(eq) as u32;
-        if m == 0 {
-            i += 32;
-            continue;
-        }
-        let j = i + m.trailing_zeros() as usize; // the first run's start
-        let Some(&extra) = rle.get(j + 4) else {
-            return Err(ErrorKind::RunUnfinished);
+    while i + 65 <= n {
+        // SAFETY: the furthest load ends at `i + 65 <= n`
+        let equal = |at: usize| {
+            let v = _mm256_loadu_si256(p.add(at) as *const __m256i);
+            let next = _mm256_loadu_si256(p.add(at + 1) as *const __m256i);
+            u64::from(_mm256_movemask_epi8(_mm256_cmpeq_epi8(v, next)) as u32)
         };
-        runs.push((j as u32, rle[j], extra));
-        i = j + 5;
+        let m = equal(i) | equal(i + 32) << 32;
+        // bit k (below 62): the bytes i + k .. i + k + 4 are equal
+        let mut starts = m & (m >> 1) & (m >> 2);
+        i += 62;
+        while starts != 0 {
+            let k = starts.trailing_zeros() as usize;
+            let j = i - 62 + k;
+            let Some(&extra) = rle.get(j + 4) else {
+                return Err(ErrorKind::RunUnfinished);
+            };
+            runs.push((j as u32, rle[j], extra));
+            // the run's five bytes are taken whole
+            if k + 5 >= 62 {
+                i = j + 5;
+                break;
+            }
+            starts &= u64::MAX << (k + 5);
+        }
     }
     find_runs_scalar(rle, runs, i)
 }

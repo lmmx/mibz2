@@ -1,0 +1,24 @@
+
+=== Pinned-core bench: wikidata-held-116 (116 blocks, m=13525480, overflow_u32=0) ===
+  EXACT OK on all 116/116 blocks | dag_all3 cut=45.18% (m'=7415291) | dag_lit3 cut=35.97% (m'=8660137)
+  A0_base       : wire= 15.08 ms (+0.000 ns/m) | chase1= 81.91 ms (+0.000 ns/m) | chase+emit=126.66 ms (+0.000 ns/m) | tot=141.73 ms (1.000x, +0.000 ns/m)
+  A1_dag_all3   : wire= 67.83 ms (+3.900 ns/m) | chase1= 65.07 ms (-1.245 ns/m) | chase+emit=126.20 ms (-0.033 ns/m) | tot=194.03 ms (1.369x, +3.866 ns/m)
+  A2_dag_lit3   : wire= 70.76 ms (+4.117 ns/m) | chase1= 72.43 ms (-0.701 ns/m) | chase+emit=130.75 ms (+0.303 ns/m) | tot=202.23 ms (1.427x, +4.473 ns/m)
+  A3_dag_all3_cp: wire=173.83 ms (+11.737 ns/m) | chase1= 54.42 ms (-2.033 ns/m) | chase+emit=110.77 ms (-1.175 ns/m) | tot=284.60 ms (2.008x, +10.563 ns/m)
+  avg working set/block: base 4B=455.5 KiB (6B=683.2 KiB) | dag_all3 uncomp 8B=910.9 KiB | dag_all3 compact 8B=499.4 KiB
+
+=== Pinned-core bench: distinct-c00-100 (100 blocks, m=21804097, overflow_u32=0) ===
+  EXACT OK on all 100/100 blocks | dag_all3 cut=44.50% (m'=12100838) | dag_lit3 cut=32.24% (m'=14774152)
+  A0_base       : wire= 22.73 ms (+0.000 ns/m) | chase1=187.89 ms (+0.000 ns/m) | chase+emit=268.06 ms (+0.000 ns/m) | tot=290.79 ms (1.000x, +0.000 ns/m)
+  A1_dag_all3   : wire=108.66 ms (+3.941 ns/m) | chase1=146.21 ms (-1.911 ns/m) | chase+emit=258.30 ms (-0.448 ns/m) | tot=367.92 ms (1.265x, +3.537 ns/m)
+  A2_dag_lit3   : wire=110.86 ms (+4.042 ns/m) | chase1=191.48 ms (+0.165 ns/m) | chase+emit=285.96 ms (+0.821 ns/m) | tot=398.50 ms (1.370x, +4.940 ns/m)
+  A3_dag_all3_cp: wire=338.19 ms (+14.468 ns/m) | chase1=122.18 ms (-3.014 ns/m) | chase+emit=238.99 ms (-1.333 ns/m) | tot=577.17 ms (1.985x, +13.134 ns/m)
+  avg working set/block: base 4B=851.7 KiB (6B=1277.6 KiB) | dag_all3 uncomp 8B=1703.4 KiB | dag_all3 compact 8B=945.4 KiB
+
+=== Pinned-core bench: distinct-c07-100 (100 blocks, m=20709531, overflow_u32=0) ===
+  EXACT OK on all 100/100 blocks | dag_all3 cut=45.25% (m'=11337953) | dag_lit3 cut=33.39% (m'=13795019)
+  A0_base       : wire= 22.47 ms (+0.000 ns/m) | chase1=177.51 ms (+0.000 ns/m) | chase+emit=268.35 ms (+0.000 ns/m) | tot=291.30 ms (1.000x, +0.000 ns/m)
+  A1_dag_all3   : wire=115.86 ms (+4.510 ns/m) | chase1=152.75 ms (-1.196 ns/m) | chase+emit=267.01 ms (-0.065 ns/m) | tot=383.76 ms (1.317x, +4.465 ns/m)
+  A2_dag_lit3   : wire=111.54 ms (+4.301 ns/m) | chase1=180.89 ms (+0.163 ns/m) | chase+emit=275.19 ms (+0.330 ns/m) | tot=386.74 ms (1.328x, +4.608 ns/m)
+  A3_dag_all3_cp: wire=347.48 ms (+15.694 ns/m) | chase1=131.61 ms (-2.217 ns/m) | chase+emit=237.08 ms (-1.510 ns/m) | tot=586.62 ms (2.014x, +14.260 ns/m)
+  avg working set/block: base 4B=809.0 KiB (6B=1213.4 KiB) | dag_all3 uncomp 8B=1617.9 KiB | dag_all3 compact 8B=885.8 KiB

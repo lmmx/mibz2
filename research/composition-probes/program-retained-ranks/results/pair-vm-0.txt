@@ -1,0 +1,8 @@
+def wd.bz2 workers=4 rounds=20 hash=7c8f9ec6cf35f47a
+  base             median    74.68 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    73.42 ms  later 0.9822 [0.9760, 0.9885]  first 0.9835 [0.9734, 0.9937]
+  program-split    median    72.22 ms  later 0.9682 [0.9595, 0.9770]  first 0.9755 [0.9658, 0.9852]
+jcc wd.bz2 workers=4 rounds=20 hash=7c8f9ec6cf35f47a
+  base             median    74.14 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    72.73 ms  later 0.9827 [0.9778, 0.9877]  first 0.9805 [0.9739, 0.9872]
+  program-split    median    71.59 ms  later 0.9685 [0.9627, 0.9744]  first 0.9697 [0.9612, 0.9782]

@@ -20,7 +20,7 @@
         "role": "None",
         "permutations": "No permutation lives here. The stage unpacks canonical Huffman codes from the bit stream into 1-byte move-to-front indices (plus a sparse escape list for symbol 256) and ends at the block boundary."
       },
-      "substage_note": "From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols).",
+      "substage_note": "From the 19 December critical-path screen of `Huff::decode_run` on 431 Wikidata blocks (24,978,868 symbols, 12.0M root lookups) and 52 text blocks (18,443,704 symbols); the boundary price is from the 24 December regrouping control on the same corpora.",
       "substage_rows": [
         {
           "part": "4-lookup pipelined batch (`decode_run` hot loop)",
@@ -30,9 +30,9 @@
         },
         {
           "part": "Selector-run boundaries (entry, 12-sym guard, two scalar tail loops)",
-          "share_or_count": "Mean 132 symbols per coalesced run; 22–30% of Wikidata Huffman time",
-          "price_or_metric": "43–59 ns per coalesced run beyond symbol time (per-block fit R² = 0.995)",
-          "source": "docs/journal/2026-12-19-hot-loop-chain-huffman.md"
+          "share_or_count": "Mean 132 symbols per coalesced run; 14–19% of Wikidata Huffman time",
+          "price_or_metric": "About 30 ns per coalesced run on a VM (27.5–30.3 ns by block minima), mostly the loop exit waiting for the lookup chain. Replaces the fitted 43–59 ns.",
+          "source": "docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
         },
         {
           "part": "Slow table entries & run tails",
@@ -164,6 +164,46 @@
           "outcome": "On the split worker, 6,688 crossover roots cost more than the saved lookups. No full signature matched at either stride. Tags and rebasing also lost on paper.",
           "record_label": "Handoff screen",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-codesign.md#c16--rank-the-full-set-and-the-24-less-explored-designs"
+        },
+        {
+          "lever": "Overrun a run's end, then rewind or bridge it",
+          "status": "Stopped",
+          "change": "Whole batches past the run's end with an exact rewind (#3971); branch-free saturating steps over the end (#3976).",
+          "outcome": "Rewind 0.996x / 1.006x, bridge 1.055x / 1.053x (default / JCC-32B). With the run's batch count supplied free the rewind reaches only 0.973x.",
+          "record_label": "Reconciled ceilings",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+        },
+        {
+          "lever": "Exactly two symbols a lookup",
+          "status": "Stopped",
+          "change": "Each 50-symbol group takes 25 lookups: no count, tail or run-end branch.",
+          "outcome": "1.033x / 1.037x: 2.98 pairs a group miss the 10-bit root, at about 23 ns each.",
+          "record_label": "PR #3983",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3983"
+        },
+        {
+          "lever": "Finding positions off the root-table chain",
+          "status": "Stopped",
+          "change": "Four-codeword jumps by byte shuffle (#3974), a one-byte stride table (#3977), a byte-stepped boundary automaton (#3986).",
+          "outcome": "1.91x, 1.064x and 1.110x (default build). Free lookup positions would save 46–47% of Huffman time; the automaton gains only on runs far longer than Wikidata's.",
+          "record_label": "Reconciled ceilings",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+        },
+        {
+          "lever": "Selectors several to a byte shuffle",
+          "status": "Stopped",
+          "change": "One `pshufb` of the group list opens up to four runs.",
+          "outcome": "Reader 0.50x, whole scan 0.988x / 0.983x against a 0.98 bar; decode level.",
+          "record_label": "PR #3984",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3984"
+        },
+        {
+          "lever": "11-bit root for tables with many long codes",
+          "status": "Candidate",
+          "change": "A table with at least 4% of its Kraft mass past 10 bits, and at least 256 selectors, gets an 11-bit root.",
+          "outcome": "VM scan 0.89–0.98x on executables and libraries, level on Wikidata and text. Not adopted: safety review and i9 run outstanding.",
+          "record_label": "PR #3988",
+          "record_url": "https://github.com/lmmx/mibz2/pull/3988"
         }
       ]
     },
@@ -257,19 +297,19 @@
         {
           "name": "runs::front_compact",
           "file": "src/runs.rs",
-          "line": 925,
+          "line": 930,
           "role": "Dispatches compact 1-byte symbol streams directly to run records `(byte, run_len)` plus symbol counts."
         },
         {
           "name": "runs::front_avx2_u8",
           "file": "src/runs.rs",
-          "line": 1121,
+          "line": 1126,
           "role": "AVX2 hot loop: 2-register 32-byte MTF front, `RUNA`/`RUNB` decoding via 64-bit masks, and run-record emission."
         },
         {
           "name": "runs::front_scalar_compact_with_syms",
           "file": "src/runs.rs",
-          "line": 998,
+          "line": 1003,
           "role": "Portable scalar twin for non-AVX2/NEON hosts and Miri verification."
         },
         {
@@ -463,7 +503,7 @@
         {
           "name": "Kernel::construct_first_slot8",
           "file": "src/open.rs",
-          "line": 774,
+          "line": 843,
           "role": "Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`)."
         },
         {
@@ -481,7 +521,7 @@
         {
           "name": "OutQMeta::push_slow",
           "file": "src/open/outq.rs",
-          "line": 491,
+          "line": 532,
           "role": "Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills."
         },
         {
@@ -723,7 +763,7 @@
         {
           "name": "FlatSliceElim::eliminate",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 1701,
+          "line": 1706,
           "role": "Production four-case elimination loop with spiral contraction (`power`) and inline-16 tape joins."
         },
         {
@@ -735,7 +775,7 @@
         {
           "name": "FlatSliceElim::assign_bottom",
           "file": "src/open/endpoint/out_scratch_flat.rs",
-          "line": 1444,
+          "line": 1449,
           "role": "Walks the surviving bottom list after elimination to assign sealed band coordinates."
         },
         {
@@ -973,31 +1013,31 @@
         {
           "name": "wire_fwd_edges",
           "file": "src/open.rs",
-          "line": 1858,
+          "line": 1933,
           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
         },
         {
           "name": "wire_xor_edges",
           "file": "src/open.rs",
-          "line": 1816,
+          "line": 1891,
           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
         },
         {
           "name": "Reader::wire",
           "file": "src/open/outq.rs",
-          "line": 1114,
+          "line": 1155,
           "role": "Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches."
         },
         {
           "name": "XorReader::wire_xor",
           "file": "src/open/outq.rs",
-          "line": 1032,
+          "line": 1073,
           "role": "4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations."
         },
         {
           "name": "fill_fwd_8",
           "file": "src/open/outq.rs",
-          "line": 651,
+          "line": 692,
           "role": "Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches."
         },
         {
@@ -1219,7 +1259,7 @@
         {
           "name": "Program::record",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 92,
+          "line": 99,
           "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
         },
         {
@@ -1415,7 +1455,7 @@
         {
           "name": "Program::spell",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 182,
+          "line": 189,
           "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
         },
         {

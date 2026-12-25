@@ -1,0 +1,8 @@
+== base
+wall 140.5 huff 90.93 front 68.99 gate 1.67 pass1 70.83 strips 3.65 nodes 28.04 elim 57.78 seal 27.72 wire 31.17 edit 8.37 chase 55.08 emit 184.88 
+== front-ranks
+wall 129.7 huff 90.89 front 96.19 gate 0.34 pass1 0.51 strips 2.61 nodes 18.09 elim 58.28 seal 28.59 wire 31.15 edit 8.26 chase 56.80 emit 187.41 
+== base
+wall 141.3 huff 91.02 front 69.74 gate 1.68 pass1 70.25 strips 4.04 nodes 28.01 elim 57.99 seal 27.90 wire 31.27 edit 8.17 chase 55.64 emit 186.15 
+== front-ranks
+wall 129.7 huff 90.81 front 97.63 gate 0.34 pass1 0.50 strips 2.42 nodes 18.36 elim 57.98 seal 28.15 wire 30.86 edit 8.19 chase 54.92 emit 188.06 

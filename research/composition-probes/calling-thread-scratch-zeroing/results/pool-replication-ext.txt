@@ -1,0 +1,120 @@
+3994 consumer=0 x1.bz2           n=24 off   73.1 on   67.1 ms ratio 0.9288 [0.8744, 0.9866] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   67.0 on   66.2 ms ratio 0.9646 [0.9226, 1.0085] counts 
+3994 consumer=1 x1.bz2           n=24 off   76.3 on   69.8 ms ratio 0.9424 [0.9008, 0.9858] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   66.5 on   63.0 ms ratio 0.9622 [0.9295, 0.9961] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   85.9 on   80.3 ms ratio 0.9297 [0.9069, 0.9531] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   66.3 on   57.9 ms ratio 0.9096 [0.8463, 0.9776] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   75.1 on   66.6 ms ratio 0.9032 [0.8548, 0.9543] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   76.0 on   66.4 ms ratio 0.8968 [0.8526, 0.9432] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   71.0 on   69.2 ms ratio 0.9524 [0.8956, 1.0128] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   84.8 on   79.9 ms ratio 0.9488 [0.9221, 0.9763] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   68.6 on   63.7 ms ratio 0.9138 [0.8506, 0.9817] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   71.6 on   66.3 ms ratio 0.9194 [0.8785, 0.9623] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   77.3 on   68.5 ms ratio 0.9101 [0.8728, 0.9490] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   74.6 on   73.8 ms ratio 0.9607 [0.9079, 1.0165] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   87.2 on   80.0 ms ratio 0.9266 [0.9000, 0.9541] counts 
+3994 consumer=0 x1.bz2           n=24 off   81.4 on   76.6 ms ratio 0.9176 [0.8678, 0.9703] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   81.0 on   75.4 ms ratio 0.9032 [0.8683, 0.9396] counts 
+3994 consumer=1 x1.bz2           n=24 off   85.7 on   81.5 ms ratio 0.9316 [0.9000, 0.9642] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   84.0 on   78.3 ms ratio 0.9213 [0.8816, 0.9628] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off  100.5 on   95.4 ms ratio 0.9367 [0.9157, 0.9582] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   74.7 on   67.9 ms ratio 0.9222 [0.8696, 0.9780] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   77.6 on   68.5 ms ratio 0.9047 [0.8525, 0.9600] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   79.9 on   74.7 ms ratio 0.9173 [0.8840, 0.9519] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   82.6 on   73.4 ms ratio 0.8985 [0.8724, 0.9254] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   88.6 on   84.2 ms ratio 0.9420 [0.9202, 0.9644] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   74.0 on   71.9 ms ratio 0.9309 [0.8925, 0.9711] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   71.2 on   68.3 ms ratio 0.9339 [0.8806, 0.9905] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   70.5 on   63.7 ms ratio 0.9044 [0.8550, 0.9567] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   68.9 on   68.7 ms ratio 0.9800 [0.9268, 1.0363] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   81.9 on   77.7 ms ratio 0.9276 [0.8914, 0.9654] counts 
+3994 consumer=0 x1.bz2           n=24 off   75.5 on   67.4 ms ratio 0.9011 [0.8597, 0.9444] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   76.6 on   69.1 ms ratio 0.9055 [0.8575, 0.9562] counts 
+3994 consumer=1 x1.bz2           n=24 off   87.3 on   78.1 ms ratio 0.9320 [0.8956, 0.9700] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   81.6 on   74.5 ms ratio 0.9267 [0.8853, 0.9700] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   90.9 on   88.6 ms ratio 0.9662 [0.9377, 0.9956] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   71.7 on   64.8 ms ratio 0.9000 [0.8427, 0.9613] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   76.3 on   67.6 ms ratio 0.9059 [0.8649, 0.9488] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   75.4 on   64.5 ms ratio 0.8885 [0.8345, 0.9460] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   73.3 on   66.6 ms ratio 0.9299 [0.8704, 0.9934] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   79.9 on   79.5 ms ratio 0.9611 [0.9247, 0.9989] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   71.5 on   62.3 ms ratio 0.8716 [0.8255, 0.9204] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   75.1 on   66.1 ms ratio 0.9001 [0.8524, 0.9505] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   71.5 on   70.2 ms ratio 0.9384 [0.8892, 0.9902] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   76.2 on   74.7 ms ratio 0.9677 [0.9145, 1.0241] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   83.6 on   77.7 ms ratio 0.9237 [0.8903, 0.9583] counts 
+3994 consumer=0 x1.bz2           n=24 off   78.1 on   70.7 ms ratio 0.8898 [0.8452, 0.9369] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   74.3 on   63.1 ms ratio 0.8760 [0.8368, 0.9171] counts 
+3994 consumer=1 x1.bz2           n=24 off   77.6 on   71.3 ms ratio 0.9351 [0.8979, 0.9737] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   72.1 on   64.3 ms ratio 0.9310 [0.8893, 0.9747] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   83.8 on   80.0 ms ratio 0.9608 [0.9331, 0.9893] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   72.9 on   62.4 ms ratio 0.8670 [0.8117, 0.9262] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   69.6 on   62.4 ms ratio 0.8943 [0.8429, 0.9489] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   75.7 on   69.3 ms ratio 0.9068 [0.8507, 0.9665] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   70.8 on   66.3 ms ratio 0.9080 [0.8479, 0.9724] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   81.2 on   78.9 ms ratio 0.9558 [0.9302, 0.9822] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   68.0 on   64.9 ms ratio 0.9549 [0.8961, 1.0176] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   60.4 on   60.1 ms ratio 0.9789 [0.9128, 1.0499] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   61.8 on   62.2 ms ratio 0.9516 [0.8942, 1.0127] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   58.5 on   63.1 ms ratio 0.9800 [0.9260, 1.0371] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   78.1 on   74.1 ms ratio 0.9540 [0.9210, 0.9882] counts 
+3994 consumer=0 x1.bz2           n=24 off   75.7 on   68.2 ms ratio 0.8839 [0.8356, 0.9350] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   69.8 on   65.5 ms ratio 0.9306 [0.8840, 0.9796] counts 
+3994 consumer=1 x1.bz2           n=24 off   75.3 on   64.8 ms ratio 0.8993 [0.8575, 0.9432] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   78.8 on   73.9 ms ratio 0.9329 [0.8881, 0.9799] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   86.6 on   83.4 ms ratio 0.9555 [0.9296, 0.9820] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   57.4 on   52.7 ms ratio 0.9146 [0.8774, 0.9534] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   67.4 on   62.1 ms ratio 0.9094 [0.8733, 0.9469] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   72.0 on   70.5 ms ratio 0.9734 [0.9132, 1.0376] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   69.6 on   64.2 ms ratio 0.9297 [0.8806, 0.9815] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   81.0 on   75.4 ms ratio 0.9374 [0.9111, 0.9643] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   64.1 on   59.5 ms ratio 0.9593 [0.9031, 1.0191] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   64.3 on   58.5 ms ratio 0.9350 [0.8824, 0.9908] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   75.6 on   64.1 ms ratio 0.8852 [0.8302, 0.9439] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   67.9 on   62.7 ms ratio 0.9089 [0.8569, 0.9641] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   81.5 on   76.6 ms ratio 0.9438 [0.9124, 0.9763] counts 
+3994 consumer=0 x1.bz2           n=24 off   76.5 on   68.4 ms ratio 0.9085 [0.8714, 0.9473] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   77.3 on   78.1 ms ratio 0.9740 [0.9237, 1.0271] counts 
+3994 consumer=1 x1.bz2           n=24 off   78.9 on   77.5 ms ratio 0.9484 [0.9078, 0.9908] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   74.0 on   62.0 ms ratio 0.9016 [0.8534, 0.9525] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   92.1 on   87.8 ms ratio 0.9569 [0.9294, 0.9852] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   71.8 on   68.2 ms ratio 0.9257 [0.8695, 0.9855] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   59.6 on   74.0 ms ratio 1.0234 [0.9555, 1.0962] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   65.6 on   55.5 ms ratio 0.9038 [0.8589, 0.9511] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   70.3 on   67.9 ms ratio 0.9615 [0.9092, 1.0169] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   84.1 on   79.6 ms ratio 0.9541 [0.9235, 0.9856] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   65.5 on   59.7 ms ratio 0.8999 [0.8407, 0.9632] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   65.8 on   60.1 ms ratio 0.8728 [0.8332, 0.9141] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   60.2 on   55.1 ms ratio 0.8893 [0.8227, 0.9611] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   67.7 on   63.9 ms ratio 0.9713 [0.8948, 1.0543] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   78.7 on   72.7 ms ratio 0.9377 [0.8998, 0.9772] counts 
+3994 consumer=0 x1.bz2           n=24 off   63.0 on   57.1 ms ratio 0.9119 [0.8695, 0.9563] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   69.0 on   60.9 ms ratio 0.9097 [0.8695, 0.9518] counts 
+3994 consumer=1 x1.bz2           n=24 off   79.2 on   69.8 ms ratio 0.8887 [0.8489, 0.9305] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   76.1 on   65.8 ms ratio 0.9106 [0.8664, 0.9571] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   88.1 on   84.8 ms ratio 0.9623 [0.9321, 0.9936] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   67.2 on   61.8 ms ratio 0.9278 [0.8611, 0.9996] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   60.1 on   55.3 ms ratio 0.8970 [0.8570, 0.9389] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   60.2 on   56.3 ms ratio 0.9670 [0.9034, 1.0350] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   58.8 on   55.6 ms ratio 0.9416 [0.8888, 0.9975] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   78.3 on   75.4 ms ratio 0.9727 [0.9468, 0.9993] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   65.4 on   60.2 ms ratio 0.9067 [0.8536, 0.9632] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   58.6 on   59.6 ms ratio 0.9390 [0.8721, 1.0111] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   68.8 on   62.8 ms ratio 0.9380 [0.8875, 0.9914] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   72.7 on   66.9 ms ratio 0.8897 [0.8524, 0.9287] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   76.7 on   74.5 ms ratio 0.9738 [0.9501, 0.9981] counts 
+3994 consumer=0 x1.bz2           n=24 off   74.2 on   63.1 ms ratio 0.8652 [0.8222, 0.9105] counts [5800, 25, 0, 0]
+3989 consumer=0 x1.bz2           n=24 off   61.9 on   56.6 ms ratio 0.9044 [0.8645, 0.9462] counts 
+3994 consumer=1 x1.bz2           n=24 off   67.8 on   59.7 ms ratio 0.8913 [0.8585, 0.9253] counts [5800, 25, 0, 0]
+3989 consumer=1 x1.bz2           n=24 off   77.5 on   72.3 ms ratio 0.9351 [0.8718, 1.0031] counts 
+3989-as-timed consumer=1 x1.bz2           n=24 off   88.9 on   83.7 ms ratio 0.9512 [0.9230, 0.9804] counts 
+3994 consumer=0 c03.blocks.bz2   n=24 off   61.1 on   60.2 ms ratio 0.9151 [0.8403, 0.9965] counts [3325, 50, 0, 0]
+3989 consumer=0 c03.blocks.bz2   n=24 off   70.1 on   65.9 ms ratio 0.9334 [0.8851, 0.9843] counts 
+3994 consumer=1 c03.blocks.bz2   n=24 off   69.1 on   59.7 ms ratio 0.8882 [0.8378, 0.9416] counts [3325, 50, 0, 0]
+3989 consumer=1 c03.blocks.bz2   n=24 off   75.5 on   66.1 ms ratio 0.8944 [0.8537, 0.9370] counts 
+3989-as-timed consumer=1 c03.blocks.bz2   n=24 off   87.5 on   77.6 ms ratio 0.9144 [0.8850, 0.9446] counts 
+3994 consumer=0 c04.blocks.bz2   n=24 off   65.7 on   62.4 ms ratio 0.9669 [0.9198, 1.0164] counts [3425, 25, 0, 0]
+3989 consumer=0 c04.blocks.bz2   n=24 off   64.6 on   60.4 ms ratio 0.9606 [0.9073, 1.0171] counts 
+3994 consumer=1 c04.blocks.bz2   n=24 off   74.1 on   64.3 ms ratio 0.8917 [0.8321, 0.9556] counts [3425, 25, 0, 0]
+3989 consumer=1 c04.blocks.bz2   n=24 off   69.2 on   64.1 ms ratio 0.9046 [0.8538, 0.9585] counts 
+3989-as-timed consumer=1 c04.blocks.bz2   n=24 off   79.6 on   73.4 ms ratio 0.9364 [0.8995, 0.9747] counts 

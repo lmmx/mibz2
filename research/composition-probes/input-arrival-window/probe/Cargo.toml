@@ -1,0 +1,18 @@
+[package]
+edition = "2021"
+name = "input-arrival-probe"
+publish = false
+version = "0.0.0"
+
+[workspace]
+
+[features]
+trace = ["mibz2/trace"]
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+codegen-units = 1
+debug = 1
+lto = "fat"
