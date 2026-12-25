@@ -76,7 +76,12 @@ given. `tools/page.py` writes that page's chapter list, transcript and subtitles
 It needs `ffmpeg` for the last step only: fframes renders the whole film, and ffmpeg makes the smaller file and cuts it
 at the chapters.
 
+## Publish
+
+`YOUTUBE.md` has what to enter on YouTube: title, description, tags and settings. `thumbnail/` has the picture for it and
+`thumbnail.py`, which draws it again (an SVG in Chromium, not an fframes scene).
+
 ## Licences
 
-The fonts are EB Garamond and JetBrains Mono, both under the SIL Open Font License (`licences/`). fframes is MIT. The
+The fonts are EB Garamond, JetBrains Mono and, for the thumbnail, Inter, all under the SIL Open Font License (`licences/`). fframes is MIT. The
 compiled `film` program links x264, which is under the GPL; the film and this source are not.
