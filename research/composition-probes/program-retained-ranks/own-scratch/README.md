@@ -34,3 +34,23 @@ flag CI raised: that is for the policy's reader and the owner. NOT FIXED: the lo
 either case `85303eb5` stays, because the front should not change decoders that never use it.
 
 **Prediction.** `head/base` 1.05 to 1.08. For the fix I have no better than even odds: `fix/head` 0.93 to 1.00.
+
+# Read back (run 51763957522, 25 December 2026): FIXED
+
+Two of the eight jobs drew an EPYC 9V45 and agree. The other six stopped at once: two EPYC 9V74, one EPYC 7763, two Xeon 8573C, one Xeon 6975P-C. Both jobs pooled, wall time,
+`score.py` over `results/`:
+
+| cell | `head/base` | `fix/base` | `fix/head` |
+|---|---|---|---|
+| **`random`, 2 threads (decides)** | **1.028 [1.020, 1.035]** | **0.994 [0.987, 1.001]** | **0.967 [0.960, 0.974]** |
+| `random`, 1 | 1.036 [1.032, 1.041] | 1.001 [0.997, 1.006] | 0.966 [0.962, 0.970] |
+| `records`, 2 | 1.022 [1.014, 1.030] | 0.996 [0.988, 1.003] | 0.974 [0.967, 0.982] |
+| `records`, 1 | 1.020 [1.016, 1.025] | 1.004 [0.998, 1.010] | 0.984 [0.979, 0.989] |
+
+- The old head loses in all four cells, in both jobs. With the front's data out of `Runs` none loses, and `fix/base` is within 1% in each. CPU time says the same.
+- **A missed prediction.** `head/base` at 2 threads was to be 1.05 to 1.08, as CI's bench had it three times. Here it is 1.028. The loss is real and smaller in this
+  harness. The two differ in rounds (200 against 10), in the pause before each decode and in what runs around it. This test does not explain CI's larger figure.
+- **What it shows:** `85303eb5` removes the loss that this harness sees. **What it does not:** which of the two things that commit restores matters, the
+  layout of the scratch or the workers' code, nor how the processor makes either cost time. The commit moves every function's address as well.
+- `text` and Wikidata were not timed. CI's bench had them 4.0% and 3.3% slower once on this CPU at 2 threads, at `21115bc3`, and level in a later run of
+  the same source (51749575432).
