@@ -8,4 +8,4 @@ candidate = "24c75b11588908ac39a310ca4069f28cc2302273"
 claim = "release-0-5-37"
 paired_bench_run = 51720749760
 sweep = "bench-recalibrate-0537-r3"
-version = "0.5.37"
+version = ""
