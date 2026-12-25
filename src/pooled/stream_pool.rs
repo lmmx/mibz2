@@ -1064,12 +1064,9 @@ mod tests {
         let z = mixed();
         agrees(&z, "mixed");
         for t in [1, 2, 5] {
-            // (at the first that walks, or later by as many as were begun before the feeder had read `RUN` ahead)
-            let st = pool(&z, t, 1 << 16, None, Some(t)).2;
-            assert!(
-                st.handed_over.is_some_and(|n| (4..=20).contains(&n)),
-                "{st:?}"
-            );
+            // (read whole, so that no thread can start a block before those after it are known)
+            let st = pool(&z, t, z.len() + 1, None, Some(t)).2;
+            assert_eq!(st.handed_over, Some(5), "{t} threads: {st:?}");
             assert_eq!(pool(&z, t, 1 << 16, None, None).2.handed_over, None);
         }
         // (the end, damage and the source's error, each met by the decoder that took over)
@@ -1083,7 +1080,8 @@ mod tests {
             let r = Slow(Cursor::new(z[..z.len() * 9 / 10].to_vec()), 0, end);
             let over = Some(3);
             let k = Kernels::detect();
-            let mut p = StreamPool::build(r, 3, k, 8192, over, None);
+            // (the first chunk has the run that hands over, and the source fails in the second)
+            let mut p = StreamPool::build(r, 3, k, z.len() * 4 / 5, over, None);
             let e = loop {
                 match p.next_block() {
                     Ok(b) => assert!(b.is_some(), "the source fails first"),
