@@ -37,9 +37,7 @@ release that is shown.
 | Tour | +2 | mini: rle1, the count byte |
 | Tour | 0 to 32, as labels | mini: rows, in order |
 | Tour | Miniature: 33 rows. A long run is 3 or more | mini: n, open.limit |
-| Settle | +2 | mini: rle1, the count byte |
 | Settle | 0 to 32, as labels | mini: rows, in order |
-| Settle | Miniature: 33 rows | mini: n |
 | Opening | 1 to 33 steps, counted | mini: walk |
 | Opening | 1 to 6 hops, counted | mini: open.tour |
 | Arrange | 34 letters | mini: text |
@@ -56,6 +54,7 @@ release that is shown.
 | Unpack | place 6 | mini: codebooks, alphabet |
 | Unpack | once more | mini: symbols |
 | Unpack | twice more | mini: symbols |
+| Unpack | 2×2 | a count's second digit, B: bzip2 1.0.8, decompress.c:385-402 |
 | Walk | 1 to 33, as labels | mini: walk, the steps taken |
 | Walk | 33 steps write all 33 bytes, in order. | mini: walk, block |
 | Wait | next row, 24 bits | bzip2 1.0.8, decompress.c:565-572; lbzip2 2.5, decode.c:924 |
@@ -88,9 +87,11 @@ release that is shown.
 | Tape | in 32 places at once | src/bwt.rs:864, FLAGGED_LANES |
 | Tape | the miniature: 33.3 | mini: runs / n |
 | Tape | mibz2 0.5.36, src/open.rs. A run counts once for every 127 rows: 56,386 here, not 51,184 | src/open.rs:2272-2292; src/runs.rs:30, CAP; block: runs.records, runs.all |
-| Settle | 33 steps, one after another | mini: walk |
-| Settle | 14 joins, then 6 hops | mini: open.steps, open.tour |
-| Settle | The same bytes, by another path: 14 joins, then six waits instead of 33. | mini: open.steps, open.tour, walk |
+| Tour | A real block: 899,931 rows | block: n |
+| Tour | the whole walk, from the text’s first word to its last, in 96 parts | block: parts.hops, parts.order |
+| Tour | A line is 11,234 hops. Each part starts at a kept row. In the end the parts are put in the text’s order. mibz2 0.5.36, src/open/out_tail_tour.rs | block: open.hops, over the eight lines of the picture; src/open/out_tail_tour.rs |
+| Tour | 1 waits, the others go | the first walker's number |
+| Tour | 0 to 89,874 hops, counted | block: parts.hops, open.hops |
 | Work | Miniature: 33 rows | mini: n |
 | Work | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
 | Work | A real block: 899,931 rows | block: n |

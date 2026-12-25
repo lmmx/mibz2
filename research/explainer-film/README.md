@@ -18,8 +18,9 @@ builds it or depends on it.
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
 | `trace/` | the Python that writes and checks them; it uses only the standard library |
 | `src/kit/` | the shared parts: rails, ribbons, the exchange, the text line, captions, the pictures scenes hand over |
-| [`narration-voice.txt`](narration-voice.txt) | the next narration, to generate the voice from; the film is not yet cut to it |
+| [`narration-voice.txt`](narration-voice.txt) | the narration as it is given to the voice: whole paragraphs, no times |
 | `src/cut.rs` | the edit: each line of the narration, the silence after it, the caption, and which stretch of a scene is shown |
+| `tools/silences.tsv` | where the cut adds silence to the recordings, and how much |
 | `src/left_out.tsv` | figures that the scenes can draw and the cut leaves out |
 | `src/scenes/` | one file for each scene, drawn on its own clock |
 | `player/` | the same film as a WebAssembly player for the browser (optional) |
@@ -64,6 +65,7 @@ builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
 ## Deliver
 
     python3 tools/deliver.py OUT                # the film, its chapters, the stills and the poster
+    python3 tools/voice.py RECORDINGS V         # one voice track from a recording of each chapter
     python3 tools/deliver.py OUT --master M --voice V   # film and chapters with a recording of narration.srt
 
 writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.

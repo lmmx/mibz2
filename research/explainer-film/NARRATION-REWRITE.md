@@ -382,4 +382,10 @@ longest chapter about a minute and a half.
 - It brings back drawn passages that the second cut left out: the rows that end in b, the count codes and the twelve walkers.
 - For the voice, "bzip2" is spelled "beezip two" and "mibz2" is spelled "mibbs two".
 
-**Not done yet:** the film, `SCRIPT.md` and `narration.srt` still have draft 2. They change once draft 3 has a voice.
+**The first recording of draft 3** (transcribed with two models)
+
+- Chapters 4, 5, 6, 7 and 11 match the script. The film is cut to them, sentence by sentence.
+- Chapters 1, 2, 3, 8, 9 and 12 are garbled speech, and chapter 10 lacks two and a half sentences. They have to be recorded
+  again. Until then `src/cut.rs`, `SCRIPT.md` and `narration.srt` have estimated times for these seven.
+- In "The joins" the cut of the ribbon now comes before its reason, as in the picture.
+- The longest pause within a chapter is 1.7 seconds.

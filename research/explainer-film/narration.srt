@@ -1,260 +1,436 @@
 1
-00:00:00,300 --> 00:00:04,600
-bzip2 makes files small by scrambling them first.
+00:00:00,400 --> 00:00:09,800
+When bzip2 compresses a file, it first shuffles the letters, so that equal ones end up side by side, where they pack into very little space.
 
 2
-00:00:05,500 --> 00:00:17,600
-To get your text back, a decoder has to unscramble it, and the usual way is one letter at a time, each step waiting for the last.
+00:00:10,300 --> 00:00:21,800
+To get the file back, that shuffle has to be undone, and the ordinary way is to follow a trail through memory, where each letter tells you where to find the next.
 
 3
-00:00:20,400 --> 00:00:29,100
-mibz2 does most of that work in groups, so far fewer steps are left to wait for.
+00:00:22,533 --> 00:00:27,667
+For this little text, that takes thirty-three steps, each waiting for the one before.
 
 4
-00:00:31,900 --> 00:00:41,900
-We'll see how that works, and then what it means for your program: what speed to expect, and which call to use.
+00:00:28,167 --> 00:00:35,100
+But some stretches of the trail run side by side, and mibz2 joins those together before it sets off.
 
 5
-00:00:43,700 --> 00:00:52,400
-Here is our text. The long repeat at the end is shortened first, to four letters and a count.
+00:00:35,600 --> 00:00:37,900
+After that, six hops are enough.
 
 6
-00:00:53,700 --> 00:01:01,900
-Now write the text out again and again, each time moving the first letter round to the end.
+00:00:39,200 --> 00:00:46,100
+We'll see how it works, when it pays, and which of mibz2's calls will suit your own program best.
 
 7
-00:01:03,200 --> 00:01:07,500
-Then sort the rows, like words in a dictionary.
+00:00:47,300 --> 00:00:50,000
+This is the text we'll use throughout.
 
 8
-00:01:10,300 --> 00:01:23,700
-Look at the rows that begin with n. In this text, an n always follows an a. And because each row wraps around, that a is at the far end.
+00:00:50,500 --> 00:00:57,400
+bzip2 begins by shortening long repeats, so these six exclamation marks become four, and a count of two more.
 
 9
-00:01:26,500 --> 00:01:38,200
-So the sort has gathered six a's in the last column. bzip2 keeps only that column, and the number of the row we started from.
+00:00:58,133 --> 00:01:00,100
+Next, picture a square table.
 
 10
-00:01:40,500 --> 00:01:46,600
-This is cheap to store, because the same few letters keep coming back.
+00:01:00,600 --> 00:01:03,267
+The first row is the text itself.
 
 11
-00:01:48,400 --> 00:01:56,600
-To read it back, bzip2 keeps a list of letters, with the most recent at the front.
+00:01:03,767 --> 00:01:10,700
+The second is the text rotated by one place, so its first letter has gone round to the back.
 
 12
-00:01:57,900 --> 00:02:06,100
-Each code names a place in that list. The letter there is written, and moves to the front.
+00:01:11,200 --> 00:01:17,733
+Each new row is rotated by one more, until every letter has had its turn at the front.
 
 13
-00:02:08,900 --> 00:02:16,300
-That gives us the column again. It has all the right letters, in the wrong order.
+00:01:18,233 --> 00:01:21,967
+Then the rows are sorted, like words in a dictionary.
 
 14
-00:02:18,600 --> 00:02:24,700
-To put them in order, we need to know which letter follows which.
+00:01:23,200 --> 00:01:28,700
+This is the Burrows-Wheeler transform, and the reason for doing it is the last column.
 
 15
-00:02:25,600 --> 00:02:33,400
-Sort the column, and we have the first letter of every row, as well as the last.
+00:01:29,200 --> 00:01:32,933
+Look at the rows that start with the letter N.
 
 16
-00:02:35,200 --> 00:02:43,900
-Equal letters keep their order, so we can link each letter at the top to the same letter below.
+00:01:33,433 --> 00:01:44,933
+Because every row is a rotation, the letter at its end is the one that comes just before its start in the text, and in the word banana, that's always an A.
 
 17
-00:02:45,700 --> 00:02:51,800
-Now start at row fourteen. Follow its line down, and write the letter.
+00:01:45,433 --> 00:01:52,333
+So all six of these rows end in A, and the column has six of them in a run.
 
 18
-00:02:53,100 --> 00:03:00,500
-Straight above is the letter that comes next. So go up, and follow that line down.
+00:01:53,100 --> 00:02:00,000
+bzip2 keeps only that last column, and the number of the row where the original text ended up: fourteen.
 
 19
-00:03:03,800 --> 00:03:07,200
-Keep going, and the text comes back.
+00:02:00,500 --> 00:02:03,167
+Remarkably, that's enough to rebuild everything else.
 
 20
-00:03:12,500 --> 00:03:19,400
-But the number of the next row is stored in the row we are visiting.
+00:02:05,167 --> 00:02:07,133
+Runs are cheap to store.
 
 21
-00:03:20,700 --> 00:03:30,200
-Until that arrives from memory, we don't know where to go. So every step has to wait for the one before.
+00:02:07,633 --> 00:02:13,100
+These thirty-three bytes pack into just sixty-six bits, plus the tables needed to read them.
 
 22
-00:03:32,000 --> 00:03:38,900
-A real block can have nine hundred thousand rows. That is a lot of waiting.
+00:02:13,867 --> 00:02:21,467
+To unpack them, the decoder keeps a list of the letters in use, with the latest one always at the front.
 
 23
-00:03:41,200 --> 00:03:51,600
-Must we really take every step? Look again at the six n's. They start side by side, and they land side by side.
+00:02:21,967 --> 00:02:25,000
+Most codes give a place in that list.
 
 24
-00:03:53,400 --> 00:03:57,300
-So we can treat them as one ribbon.
+00:02:25,500 --> 00:02:31,700
+This one says place two, so the letter there is written out, and moves to the front.
 
 25
-00:04:00,100 --> 00:04:11,400
-Joining a ribbon to the next one costs the same, whether it is six rows wide or six thousand. Everything that follows depends on that.
+00:02:32,200 --> 00:02:38,033
+The next says place three: that's a comma, and now the comma goes to the front.
 
 26
-00:04:13,700 --> 00:04:23,200
-It only pays when the ribbon is wide. So where a run of letters is short, we leave its rows alone.
+00:02:38,800 --> 00:02:46,767
+A letter that repeats is already at the front, so two special codes simply count how many more of it to write.
 
 27
-00:04:24,500 --> 00:04:30,600
-Those are the gold ones, along with the row where the text starts.
+00:02:47,267 --> 00:02:51,333
+That's how a run of six N's takes only three codes.
 
 28
-00:04:32,900 --> 00:04:39,400
-In this real block, a few wide ribbons hold nine tenths of the rows.
+00:02:52,333 --> 00:02:59,233
+By the end, we have the last column again: all the right letters, but still in the shuffled order.
 
 29
-00:04:42,700 --> 00:04:50,100
-Start at a gold row, and read until you first come back to a gold row.
+00:03:01,233 --> 00:03:03,733
+So how can one column give back the whole text?
 
 30
-00:04:52,900 --> 00:04:57,200
-That stretch of text is called a return word.
+00:03:04,600 --> 00:03:08,200
+If we sort its letters, we get the first column of the table as well.
 
 31
-00:04:59,500 --> 00:05:05,600
-Six gold rows give six words, and together they make the whole text.
+00:03:08,833 --> 00:03:11,867
+Now we know how every row starts, and how it ends.
 
 32
-00:05:07,900 --> 00:05:13,100
-With those words, we could cross the text in six hops.
+00:03:12,767 --> 00:03:15,600
+To connect them, take the three rows that end in B.
 
 33
-00:05:14,400 --> 00:05:22,600
-But the decoder doesn't have the text yet, so it has to build the words from the ribbons.
+00:03:16,400 --> 00:03:25,200
+They're already in order, and if we rotate each one, so that its B moves round to the front, what follows the B hasn't changed, so they stay in order.
 
 34
-00:05:23,900 --> 00:05:29,100
-Each word gets a place of its own, on the left.
+00:03:25,967 --> 00:03:30,733
+The first B in one column is the first B in the other, and the same goes for every letter.
 
 35
-00:05:31,400 --> 00:05:43,100
-Take the last six rows. They end in a, and begin with n. So in the text, each of these a's is followed by an n.
+00:03:31,467 --> 00:03:36,267
+That gives us these lines, each linking a letter at the top to the very same letter below.
 
 36
-00:05:44,400 --> 00:05:51,800
-That means we can pick up all six a's, and set them down on their n's.
+00:03:36,933 --> 00:03:37,933
+Now we can walk.
 
 37
-00:05:55,100 --> 00:05:59,800
-One move, and six steps of the walk are gone.
+00:03:38,700 --> 00:03:44,267
+Start at row fourteen, follow its line down, and write the letter: an A.
 
 38
-00:06:02,100 --> 00:06:07,700
-The same again. Each of these spaces is followed by a b.
+00:03:45,000 --> 00:03:50,700
+Straight above it is the letter that comes next in the text, so go up, and follow that line down.
 
 39
-00:06:10,500 --> 00:06:15,200
-Now three rows meet a ribbon that is six wide.
+00:03:51,300 --> 00:03:52,100
+It's a space.
 
 40
-00:06:17,000 --> 00:06:24,400
-Only half of it belongs to them, so we cut the ribbon, and join that half.
+00:03:52,933 --> 00:03:55,800
+Up again, and down, and we have a B.
 
 41
-00:06:26,700 --> 00:06:37,100
-The text shows why. The letters a, n appear together six times: three times after a b, and three times after an n.
+00:03:56,533 --> 00:04:02,033
+After thirty-three steps, every row has been visited once, and the text is back in order.
 
 42
-00:06:39,400 --> 00:06:45,000
-From here on, it's the same few moves. Watch the words grow.
+00:04:05,233 --> 00:04:12,700
+In memory, this is a single table, where each row holds one letter, and the number of the row to visit next.
 
 43
-00:06:52,300 --> 00:06:58,800
-The chart shows how many rows each join moved. Every join cost the same.
+00:04:13,433 --> 00:04:16,633
+But a real block has around nine hundred thousand rows.
 
 44
-00:07:01,600 --> 00:07:10,700
-Fourteen joins, and only the gold rows are left, each with its word. This is our map of the text.
+00:04:17,367 --> 00:04:23,133
+Its table is too big for the fastest memory in a processor, and the trail jumps about all over it.
 
 45
-00:07:13,000 --> 00:07:21,700
-Lay one word back on the text, and it is exactly the stretch the old walk would have written.
+00:04:23,867 --> 00:04:28,367
+On our desktop, each jump took about sixty clock cycles to bring back an answer.
 
 46
-00:07:24,000 --> 00:07:27,000
-The others fill in the rest.
+00:04:29,100 --> 00:04:33,400
+A processor can often hide a delay like that by starting the next piece of work early.
 
 47
-00:07:30,300 --> 00:07:32,900
-This is called first-return induction.
+00:04:34,133 --> 00:04:38,800
+Here it can't, because the place to look next is part of the answer it's still waiting for.
 
 48
-00:07:35,700 --> 00:07:45,200
-Now we take the walk again, by the same rule. But this time, each line has a whole word on it.
+00:04:39,533 --> 00:04:42,867
+So the way to speed this up is to have fewer steps that wait.
 
 49
-00:07:46,500 --> 00:07:49,900
-Six hops, and the text is whole.
+00:04:45,267 --> 00:04:47,000
+Look again at the six N's.
 
 50
-00:07:54,200 --> 00:07:59,400
-It took fourteen joins, and then six waits instead of thirty-three.
+00:04:47,500 --> 00:04:52,133
+They start side by side at the top, and they land side by side below.
 
 51
-00:08:02,200 --> 00:08:10,000
-On the real block, eleven thousand joins turn nine hundred thousand steps into about ninety thousand hops.
+00:04:52,933 --> 00:04:58,900
+That's no accident: equal letters keep their order, so a run of the same letter always travels together.
 
 52
-00:08:12,800 --> 00:08:25,800
-That's a tenth of the steps, but it isn't ten times faster. Building the map takes time too, and the rest of the decoding is still there to do.
+00:04:59,667 --> 00:05:06,333
+Instead of six lines, we can draw one ribbon, and one ribbon would do just as well for six thousand rows.
 
 53
-00:08:28,600 --> 00:08:35,100
-So the data matters. Long runs, as in this Wikidata file, repay the cost.
+00:05:07,767 --> 00:05:10,167
+This only saves work where the runs are long.
 
 54
-00:08:36,400 --> 00:08:45,100
-Where runs are short, as in prose, mibz2 visits every row instead, in many places at once.
+00:05:10,533 --> 00:05:19,100
+So the long runs become ribbons, and the rows in short runs are kept as they are, together with row fourteen, where the text starts.
 
 55
-00:08:47,400 --> 00:08:57,800
-Now, your program. A large file has many blocks, so threads can share them. There are three ways to hand the file over.
+00:05:20,000 --> 00:05:22,967
+Those are the rows in gold, and there are six of them.
 
 56
-00:08:59,600 --> 00:09:10,000
-If your data arrives as a stream, use the parallel reader. One thread reads ahead, in order, and the others do the rest.
+00:05:24,500 --> 00:05:28,100
+Here is a real block, from a large file of Wikidata.
 
 57
-00:09:11,800 --> 00:09:23,500
-More threads help until they catch up with that one. On a ten-core desktop, that was at about eight threads, and nearly six gigabytes a second.
+00:05:28,833 --> 00:05:34,100
+Only about seven runs in a hundred are long, yet they hold ninety per cent of the rows.
 
 58
-00:09:26,300 --> 00:09:35,400
-If the whole file is already in memory, use the in-memory reader. The threads can find the blocks for themselves.
+00:05:34,900 --> 00:05:38,067
+So the question is whether we can follow a whole ribbon at once.
 
 59
-00:09:37,200 --> 00:09:43,300
-That kept all ten cores busy, and reached nearly eight gigabytes a second.
+00:05:40,867 --> 00:05:44,367
+Suppose for a moment that we could already read the text.
 
 60
-00:09:46,100 --> 00:09:55,600
-Both hand you the output a piece at a time. If you need it all in one piece, use decode parallel.
+00:05:45,133 --> 00:05:49,633
+Start at a gold row, and read until you next arrive at a gold row.
 
 61
-00:09:56,900 --> 00:10:07,700
-It needs memory for the entire result, and you wait until all of it is done. That ran at roughly six gigabytes a second.
+00:05:51,300 --> 00:05:56,767
+That's called a first return, and the letters you pass on the way are its return word.
 
 62
-00:10:10,000 --> 00:10:17,800
-These speeds are for highly repetitive data. Prose is several times slower, so measure with your own.
+00:05:57,500 --> 00:06:02,600
+Each of the six gold rows has one, and between them they spell out the entire text.
 
 63
-00:10:19,600 --> 00:10:23,900
-What you have tells you which one to use.
+00:06:03,300 --> 00:06:06,900
+With those six words, we could cross it in six hops.
 
 64
-00:10:32,200 --> 00:10:40,000
-bzip2 scrambles a text to make it small. The usual way back waits at every row.
+00:06:07,633 --> 00:06:13,133
+The trouble is that the decoder doesn't have the text, because that's the very thing it's trying to find.
 
 65
-00:10:41,300 --> 00:10:48,200
-Join the rows that travel together, and there is much less left to wait for.
+00:06:14,033 --> 00:06:18,800
+So it has to build the words from the ribbons alone, and we'll clear a space for them on the left.
+
+66
+00:06:21,500 --> 00:06:24,167
+We begin with the last six rows.
+
+67
+00:06:24,667 --> 00:06:32,267
+They end in A and start with N, so in the text, each of these A's is followed by an N.
+
+68
+00:06:32,767 --> 00:06:41,433
+The ribbon shows us where those N's are, so we can pick up all six A's at once, and set them down on top.
+
+69
+00:06:41,933 --> 00:06:48,133
+That was one join, and it has saved a step in six different places in the text.
+
+70
+00:06:48,900 --> 00:06:56,500
+The next three rows end in a space and start with B, so the spaces go on top of the B's.
+
+71
+00:06:57,233 --> 00:07:03,433
+The third join is a little different, because three rows meet a ribbon that is six wide.
+
+72
+00:07:03,933 --> 00:07:08,033
+So we cut the ribbon, and join the half that fits.
+
+73
+00:07:08,533 --> 00:07:16,500
+The text shows us why: the pair A N turns up six times, but only three of those come after a B.
+
+74
+00:07:18,033 --> 00:07:24,933
+Those are all the moves we need, and with every join, the stacks hold longer pieces of the text.
+
+75
+00:07:27,433 --> 00:07:30,833
+This chart counts the rows that each join moved.
+
+76
+00:07:31,333 --> 00:07:37,533
+They all cost about the same, because a ribbon is a single entry however wide it is.
+
+77
+00:07:38,033 --> 00:07:43,167
+In our real block, the largest join moved almost twelve thousand rows at once.
+
+78
+00:07:43,900 --> 00:07:49,067
+After fourteen joins, only the gold rows are left, each with its finished word.
+
+79
+00:07:51,767 --> 00:07:53,700
+Are they the right words?
+
+80
+00:07:54,200 --> 00:08:04,300
+If we unroll one along the text, it matches the nine letters that the original walk wrote one by one, and the other words fill in the rest.
+
+81
+00:08:04,800 --> 00:08:12,067
+This method is called first-return induction, and a model of it has been proved correct in Lean, a proof checker.
+
+82
+00:08:12,800 --> 00:08:22,900
+Now we can take the walk again, by the same rules as before, only this time there are just six lines, and each one carries a whole word.
+
+83
+00:08:23,400 --> 00:08:26,067
+Six hops, and the text is complete.
+
+84
+00:08:28,300 --> 00:08:34,500
+In the real block, about eleven thousand joins turn nine hundred thousand steps into ninety thousand hops.
+
+85
+00:08:35,000 --> 00:08:45,100
+Those still have to wait for memory, so mibz2 sends out twelve walkers from different places in the text, and while one is waiting, the others move on.
+
+86
+00:08:47,800 --> 00:08:51,867
+So does ten times fewer steps make it ten times faster?
+
+87
+00:08:52,367 --> 00:09:02,100
+No, because the map of words has to be built first, and on one thread that takes slightly longer than following it and writing out the text.
+
+88
+00:09:02,600 --> 00:09:08,100
+The rest of the job, unpacking and checking, takes as long as it ever did.
+
+89
+00:09:08,833 --> 00:09:11,867
+It also depends on what's in the file.
+
+90
+00:09:12,367 --> 00:09:16,433
+Wikidata has long runs, so there the map earns its keep.
+
+91
+00:09:16,933 --> 00:09:25,267
+Ordinary prose has short ones, so mibz2 visits every row after all, but in thirty-two places at once, so that the waits overlap.
+
+92
+00:09:25,767 --> 00:09:28,767
+It decides that for you, block by block.
+
+93
+00:09:30,967 --> 00:09:33,533
+What you do choose is how to hand over the file.
+
+94
+00:09:34,267 --> 00:09:40,267
+A large file has many blocks, and each can be decoded separately, so there's work for every core.
+
+95
+00:09:41,000 --> 00:09:44,567
+If your data arrives as a stream, use the parallel reader.
+
+96
+00:09:45,300 --> 00:09:52,600
+You can't tell where one block ends without reading its codes, so a single thread reads ahead, and passes the blocks to the others.
+
+97
+00:09:53,333 --> 00:09:55,967
+Adding threads helps until they catch up with that one.
+
+98
+00:09:56,700 --> 00:10:02,433
+On our ten-core desktop, that happened at about eight threads, and just under six gigabytes a second.
+
+99
+00:10:03,167 --> 00:10:06,567
+If you have the whole file in memory, use the in-memory reader.
+
+100
+00:10:07,200 --> 00:10:12,467
+Every block starts with a recognisable mark, so all the threads can search for those marks together.
+
+101
+00:10:13,300 --> 00:10:16,700
+With ten threads, that reached nearly eight gigabytes a second.
+
+102
+00:10:17,433 --> 00:10:19,967
+Both of those hand you the output piece by piece.
+
+103
+00:10:20,633 --> 00:10:23,867
+If you need it all in one piece, use decode parallel.
+
+104
+00:10:24,600 --> 00:10:32,800
+Nothing comes back until everything is done, and it needs new memory for the entire output, so it ran at about six gigabytes a second.
+
+105
+00:10:33,533 --> 00:10:37,200
+Those speeds are for Wikidata, which packs down eighteen to one.
+
+106
+00:10:37,400 --> 00:10:41,767
+Prose is several times slower, so do measure with your own files.
+
+107
+00:10:42,600 --> 00:10:44,133
+This table brings it all together.
+
+108
+00:10:47,333 --> 00:10:56,700
+So bzip2 shuffles a text to make it small, and the usual way back takes a step for every byte, each one waiting for the last.
+
+109
+00:10:57,200 --> 00:11:05,533
+mibz2 first joins up the rows that travel together, and where the runs are long, that leaves far fewer steps to wait for.
 

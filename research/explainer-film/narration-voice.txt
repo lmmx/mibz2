@@ -56,7 +56,7 @@ We begin with the last six rows. They end in A and start with N, so in the text,
 
 The next three rows end in a space and start with B, so the spaces go on top of the B's.
 
-The third join is a little different, because three rows meet a ribbon that is six wide. The text shows us why. The pair A N turns up six times, but only three of those come after a B. So we cut the ribbon, and join the half that fits.
+The third join is a little different, because three rows meet a ribbon that is six wide. So we cut the ribbon, and join the half that fits. The text shows us why: the pair A N turns up six times, but only three of those come after a B.
 
 Those are all the moves we need, and with every join, the stacks hold longer pieces of the text. This chart counts the rows that each join moved. They all cost about the same, because a ribbon is a single entry however wide it is. In our real block, the largest join moved almost twelve thousand rows at once.
 
