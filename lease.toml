@@ -1,0 +1,10 @@
+id = "settled-front-ranks-adopt-i9-queue"
+holder = "claude-code"
+instance = "bec08a07ea7747c5"
+session = "7f0d4c23ed9d"
+claimed_at = "2026-12-25T21:15:13+00:00"
+expires = "2026-12-26T03:15:13+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "004d9c30673c9481c5c61aa607afa5068c3df702"
+released = false
