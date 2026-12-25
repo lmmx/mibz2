@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-25T08:14:32Z",
+ "commit": "b724b27297737d14a699e5867d8d3b67bdacb871",
+ "components": {
+  "bench": "ad757324a8549503443789d11b23bd1fc7988a46ab378bfbb5f4aa55c3e88a57",
+  "build": {
+   "Cargo.lock": "8db910a44973f8eb8cb5a20edbce275c426299b6",
+   "Cargo.toml": "fff9f9cb622e1ef4533465142e5ac4732d85f831",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "903306fde609e52ab306c488d52fd7289472da09",
+   "tests": "9fbd7d1a4fb47b19e2b6d6dc8fed0f07b723400d"
+  },
+  "definition": "aee701922c350492cae465171d4d956dd487e78042faac75b69ffdbee15012cb",
+  "entry": "606acc389509c2ee8cc2c46ea1a34d276b075a123cd4723e03e4140973984938",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/settled-front-ranks/adopt": "2eeecf09fb01e247bc8bc2490210a2d881ef5b2b"
+  },
+  "plan": "absent",
+  "preamble": "94fcb03db452b4b3e06ace82ea00e4aad31e1c8bc9afad19a0e0cb17ed98f274",
+  "queue_rows": "4e775657dd971041a4f46f681c753e6c04d91fbef22fe723c580a4953c5a828c",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "8db910a44973f8eb8cb5a20edbce275c426299b6",
+   "Cargo.toml": "fff9f9cb622e1ef4533465142e5ac4732d85f831",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "e7adca4f72de6ff54744e3006c1f6ec2528e4b6117cc3a72c3e69ca5a0b52f39",
+ "recipe": "bench-settled-front-ranks-adopt-i9",
+ "run_id": "51749575338",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51749575338"
+}
