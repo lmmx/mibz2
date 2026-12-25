@@ -70,7 +70,7 @@ Margins are 92 px. `Rails::plain`, `docked` and `spread` in `src/kit/rails.rs` a
 ## Scenes
 
 Each scene starts on exactly the last picture of the one before. The shared ones are methods of `Stage`. These lengths are
-the first cut's. The present film has fifteen chapters, and each is cut to its own recording.
+the first cut's. The present film has seventeen chapters, and each is cut to its own recording.
 
 | starts | scene | chapter | ends on |
 |---|---|---|---|
@@ -213,9 +213,22 @@ The third cut shows the way back before it shows the shortcut, so it needs more 
   outer columns stay, which is what a decoder has.
 - **Shuffle**: the letters of the text move into the stored order, and back.
 - **Groups**: equal letters side by side in the last column stay side by side; the twelve a's need three ribbons.
-- **Words**: the six first-return words of the small text, each from one kept row to the next.
-- **Pairs**: the third join, slowly: three rows meet a ribbon of six.
 - **Blocks**: a large file is cut into blocks; the small text is a block of its own.
+
+### Added for the fourth cut
+The middle was too fast, and nothing said what a kept row was kept *in*. It is now told through the list that a decoder has in
+memory, and the small text is finished before the real block comes on.
+
+- **Bundle**: the lines of six n's close up into one ribbon, then the other letters'. Runs of one or two stay thin lines.
+  With Groups it takes the place of Ribbons.
+- **Shorter**: the list with an entry for each row. One entry that writes nine letters makes eight others needless, and the list
+  gets shorter. The rows with an entry are the kept ones. Rows 2 and 5 then show which rows those are: row 5 lies in ribbons, row
+  2 does not.
+- **Words**: from row 14 the walk writes nine letters before it meets a gold row again. That is a first-return word, and it goes
+  into the entry. The next one is a single space.
+- **Joins**, for longer: one path through both ribbons, then six, then the third join, where three rows meet a ribbon of six.
+- **Large**: the real block. Its ribbons to scale, which rows are kept, why a ribbon takes 17 there, and one row in ten.
+- **Gain**: how much faster the release that brought the method was than the one before it.
 
 ### Guide
 The three names move into a table that builds row by row: what you have, the call, the memory, when the first bytes come, what

@@ -1,7 +1,6 @@
 //! What stands around a diagram: the chapter's name, which data is shown, and brackets.
 
 use super::look::{Anchor, HAIR, INK, INK2, MONO, PAPER, RED, SERIF, rich};
-use super::time::linear;
 use fframes::Svgr;
 
 /// A chapter's number and name, alone on the paper before its first picture.
@@ -44,28 +43,17 @@ pub fn progress<'a>(k: usize, all: usize, p: f32, name: &'a str) -> Svgr<'a> {
 
 /// What the numbers in the picture are about. The miniature and the real block never share one.
 pub fn tag<'a>(text: &str, opacity: f32) -> Svgr<'a> {
+    if opacity <= 0.0 {
+        return Svgr::empty();
+    }
     fframes::svgr!(<g opacity={0.92 * opacity}>{rich(1828.0, 60.0, 30.0, Anchor::End, text)}</g>)
 }
 
-pub const MINIATURE: &str = "Our small text: 33 rows. A long run is 3 or more";
-pub const REAL: &str = "A real block: 899,931 rows. A long run is 17 or more";
-/// The same two, where long runs are not the matter: before the film has said what they are, and after.
+pub const MINIATURE: &str = "Our small text: 33 rows. A ribbon takes 3 or more";
+pub const REAL: &str = "A real block: 899,931 rows. A ribbon takes 17 or more";
+/// The same two, where ribbons are not the matter.
 pub const SMALL: &str = "Our small text: 33 rows";
 pub const BLOCK: &str = "A real block: 899,931 rows";
-
-/// The miniature's tag while it learns what a long run is: the first words move over and the rest
-/// comes in behind them, `p` of the way from [`SMALL`] to [`MINIATURE`].
-pub fn tag_told<'a>(p: f32, opacity: f32) -> Svgr<'a> {
-    let (head, rest) = MINIATURE.split_at(SMALL.len());
-    let (head, rest) = (head.to_owned(), rest.to_owned());
-    fframes::svgr!(<g opacity={0.92 * opacity}>
-        {rich(1828.0 - TOLD * p, 60.0, 30.0, Anchor::End, &head)}
-        <g opacity={linear(p, 0.6, 1.0)}>{rich(1828.0 - TOLD, 60.0, 30.0, Anchor::Start, &rest)}</g>
-    </g>)
-}
-
-/// How wide the words are by which the two differ, measured in the tag's type.
-const TOLD: f32 = 297.4;
 
 /// Where a figure on screen comes from: machine, version, corpus.
 pub fn source<'a>(text: &str, opacity: f32) -> Svgr<'a> {

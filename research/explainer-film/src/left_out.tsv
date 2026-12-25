@@ -4,7 +4,6 @@ Loop	Another miniature: 18 rows. A long run is 3 or more
 Loop	lands on rows 0 and 1
 Loop	leaves rows 0 and 1
 Tape	+2
-Tape	Our small text: 33 rows. A long run is 3 or more
 Settle	+2
 Opening	An ordinary decoder walks this text in 33 steps.
 Opening	mibz2's method joins steps first, then makes six hops.
@@ -20,8 +19,6 @@ Wait	block 3
 Wait	block 4
 Wait	block 5
 Wait	33 visits
-Ribbons	Six equal letters, side by side, land side by side.
-Ribbons	One shift moves them all: 12 places to the left.
 Return	mibz2 finds all six words without this walk.
 Return	Six places open, one for each kept row.
 Joins	Six times, a is followed by n.
@@ -94,9 +91,21 @@ Arrange	Runs of equal letters pack into 66 bits.
 Walk	33 steps write all 33 bytes, in order.
 Wait	next row, 24 bits
 Wait	letter, 8 bits
-Ribbons	In a real block, 6.7% of the runs hold 90% of the rows.
 Joins	One join. Six places in the text.
 Joins	14 joins make this map: six hops, not 33.
 Tape	Here 11,215 joins turn 899,931 steps into 89,874 hops.
 Work	41% the same, whatever the walk
 Work	55% the joins, the hops and their words
+Tape	Our small text: 33 rows. A ribbon takes 3 or more
+Joins	3 rows
+Joins	a ribbon of 6
+Joins	One join: in six places, two steps have become one.
+Tape	11,215 joins turn 899,931 steps into 89,874 hops.
+Tape	11,215 joins
+Tape	89,874 steps left
+Tape	51,184 runs, 3,448 of them long
+Tape	899,931 rows
+Tape	the largest takes 11,904 rows at once
+Work	Our small text: 33 rows
+Work	A real block: 899,931 rows. A ribbon takes 17 or more
+Work	A real block: 899,931 rows

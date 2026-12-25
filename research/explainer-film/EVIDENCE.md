@@ -40,11 +40,12 @@ recomputes each figure from the raw runs on the repository's `evidence` branch a
 | peak memory of `decode_parallel` | 0.5.36 | the process, compressed input included | `release-scaling/decode-parallel-20261224T142615Z` |
 | in-memory reader at 1 to 4 threads, new against old | 0.5.36's and 0.5.35's routes | from building the reader to the last block lent | `par-fused-lowt-i9/run-20261224T032225Z` |
 | streaming reader, new against old | 0.5.36 and 0.5.35 | the whole process, reading the file and hashing | `release-scaling/run-20261224T134153Z` |
+| Gain: 7 to 11% faster, by thread count | 0.5.7 against 0.5.6: the release that brought the method, and the one before | the whole decode of one copy, ten paired rounds; one less than the ratio of the two versions' speeds | `release-scaling/run-20261119T203443Z` |
 | page faults | 0.5.35, the same route | one call | `contended-first-touch/run-20261223T164557Z` |
 | the wait for one row, 60 cycles | none: a memory probe | loads that each need the last one's answer, over 4 MiB, the other cores idle: 11.34 ns at 5.294 GHz | `distillate-i9/run-20261218T105848Z` |
 | what one thread can read, 5.8 GB/s, and the shares of one thread's cycles | **0.5.33** | cycle counters around each stage | `research/cost-map/results/i9-stage-counters.json` |
 
-The three bundles named `release-scaling/` are the runs that the release's History records were made from:
+The three 0.5.36 bundles named `release-scaling/` are the runs that the release's History records were made from:
 `bench/release-in-memory/`, `bench/release-scaling/` and `bench/release-decode-parallel-x4/`, entries for 0.5.36. The
 16 points of the film's two curves equal the in-memory record's.
 
@@ -69,9 +70,11 @@ counts and checksums are outside the proofs. The film does not say otherwise.
 
 | in the film | in the program |
 |---|---|
-| a long run is 3 rows or more | 17 or more (`src/open.rs`, `LIMIT` 16). With that limit the miniature would keep every row |
+| a ribbon takes 3 rows or more | 17 or more (`src/open.rs`, `LIMIT` 16). With that limit the miniature would keep every row |
 | Arrange: the sorted rotations stand there as a square | bzip2 sorts the places where they start, four bytes each, and writes no rotation out. For the real block the square would hold 8.1 × 10¹¹ letters |
 | Wait: one kind of walk | bzip2 and lbzip2 hold the next row of the text and walk forwards. mibz2's own walk of every row, the fallback, holds the row *before* and walks backwards from the ends of 512 parts, 32 at a time, which are then put in order (`src/bwt.rs:219-221, 490, 864-876, 1067-1090`) |
+| Shorter, Words: an entry holds the next row and the letters themselves | it holds the next row and the number of a word; the words lie apart (`src/open/out_tail_tour.rs`) |
+| Shorter: entries fall out of the list one after another | the list of the kept rows is built once, after the joins |
 | "steps left" | the kept rows, and the rows that no join has taken yet |
 | a kept row's own letter stands in the dock from the start | it is added last, when the words are sealed |
 | words are towers of tiles that move | bytes on a tape; joining two words copies both to its end, and a word is a start and a length. Tape says so |

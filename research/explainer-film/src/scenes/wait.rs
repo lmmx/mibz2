@@ -89,6 +89,11 @@ impl Act for Wait {
 
 /// The miniature: its words in memory, one after the other.
 impl Wait {
+    /// The picture at `t`, for a scene that goes on from it.
+    pub fn still(&self, t: f32) -> Svgr<'_> {
+        self.draw(t)
+    }
+
     /// The diagram becomes a table of 33 words, each a number over a letter; then it is seen from afar.
     fn words<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;

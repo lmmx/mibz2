@@ -1,6 +1,6 @@
 # First return: how mibz2 undoes bzip2
 
-A narrated, eighteen-minute animated film, in fifteen chapters, of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
+A narrated, twenty-one-minute animated film, in seventeen chapters, of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
 decoder walks it back, how mibz2 finds the same walk in far fewer steps, and why its three ways to call it differ in speed.
 
 Every frame is computed from the recorded traces in `fixtures/` and the time. There is no video editing: the crate *is*
@@ -12,7 +12,7 @@ builds it or depends on it.
 | [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
 | [`SCRIPT.md`](SCRIPT.md) | the narration beside the captions: every line's start, to the frame, how long it is spoken, and the silence after it |
 | [`narration.srt`](narration.srt) | the narrator's lines alone, as subtitles, to record a voice against |
-| [`NARRATION-THIRD-CUT.md`](NARRATION-THIRD-CUT.md) | the narration of this cut as it was written, with what each pause is for |
+| [`NARRATION-THIRD-CUT.md`](NARRATION-THIRD-CUT.md) | the narration as it was written, with what each pause is for: of the third cut, and of the present one |
 | [`NARRATION-REWRITE.md`](NARRATION-REWRITE.md) | history: what was wrong with the first narration, the second draft, and a journal of decisions |
 | [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
 | [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
@@ -24,6 +24,7 @@ builds it or depends on it.
 | `tools/silences.tsv` | where the cut adds silence to the recordings, and how much |
 | `src/left_out.tsv` | figures that the scenes can draw and the cut leaves out |
 | `src/scenes/` | one file for each scene, drawn on its own clock |
+| `src/bin/scenes.rs` | the same commands as `film`, for one scene on its own clock |
 | `player/` | the same film as a WebAssembly player for the browser (optional) |
 
 ## Build

@@ -282,7 +282,17 @@ pub struct Bench {
     pub touch: Touch,
     pub load: Load,
     pub process: Process,
+    pub first: First,
     pub costs: Costs,
+}
+
+/// The first release with the shorter walk against the one before it: how many times as fast, by thread count.
+#[derive(Debug, Clone, Deserialize)]
+pub struct First {
+    pub version: String,
+    pub before: String,
+    pub threads: Vec<usize>,
+    pub ratio: Vec<f32>,
 }
 
 /// The two readers over the same four copies in memory, blocks lent: GB/s by thread count.

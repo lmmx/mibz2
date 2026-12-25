@@ -55,13 +55,21 @@ impl Act for Expand {
             {x.draw(&s.spread, done, Moment::default())}
             {self.chosen(t, letters[0].slot, word)}
             {s.text.walker(s.pose, 0.0, steps, back)}
-            {copies}
+            {copies}{self.lands(t, word)}
             {source("Proved in Lean, for a model: no join changes a return. `step_represents` in `research/lean-bwt`", window(t, 16.4, 19.6, 0.4))}
         </g>)
     }
 }
 
 impl Expand {
+    /// The kept row that the first word leads to.
+    fn lands<'a>(&'a self, t: f32, word: usize) -> Svgr<'a> {
+        let pose = self.0.stage.pose;
+        let (x, y) = (pose.at(word), pose.y + 102.0);
+        fframes::svgr!(<rect x={x - 25.0} y={y - 23.0} width="50" height="46" rx="7" fill="none" stroke={RED} stroke-width="4.5"
+            opacity={window(t, 2.9, 11.6, 0.3)} />)
+    }
+
     /// The tower that is opened first.
     fn chosen<'a>(&'a self, t: f32, slot: usize, word: usize) -> Svgr<'a> {
         let r = &self.0.stage.spread;

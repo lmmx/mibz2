@@ -23,32 +23,33 @@ release that is shown.
 | Wait | +2 | mini: rle1, the count byte |
 | Wait | 0 to 32, as labels | mini: rows, in order |
 | Wait | Our small text: 33 rows | mini: n |
-| Ribbons | +2 | mini: rle1, the count byte |
-| Ribbons | 0 to 32, as labels | mini: rows, in order |
-| Ribbons | Our small text: 33 rows | mini: n |
-| Ribbons | . A long run is 3 or more | mini: open.limit |
+| Bundle | +2 | mini: rle1, the count byte |
+| Bundle | 0 to 32, as labels | mini: rows, in order |
+| Bundle | Our small text: 33 rows | mini: n |
+| Bundle | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Groups | +2 | mini: rle1, the count byte |
 | Groups | 0 to 32, as labels | mini: rows, in order |
 | Groups | Our small text: 33 rows | mini: n |
+| Shorter | +2 | mini: rle1, the count byte |
+| Shorter | 0 to 32, as labels | mini: rows, in order |
+| Shorter | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
+| Shorter | Our small text: 33 rows | mini: n, open.limit |
 | Return | +2 | mini: rle1, the count byte |
 | Return | 0 to 32, as labels | mini: rows, in order |
-| Return | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
+| Return | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Words | +2 | mini: rle1, the count byte |
 | Words | 0 to 32, as labels | mini: rows, in order |
-| Words | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
+| Words | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Joins | +2 | mini: rle1, the count byte |
 | Joins | 0 to 32, as labels | mini: rows, in order |
-| Joins | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
-| Pairs | +2 | mini: rle1, the count byte |
-| Pairs | 0 to 32, as labels | mini: rows, in order |
-| Pairs | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
+| Joins | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Expand | +2 | mini: rle1, the count byte |
 | Expand | 0 to 32, as labels | mini: rows, in order |
-| Expand | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
+| Expand | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Tape | 0 to 32, as labels | mini: rows, in order |
 | Tour | +2 | mini: rle1, the count byte |
 | Tour | 0 to 32, as labels | mini: rows, in order |
-| Tour | Our small text: 33 rows. A long run is 3 or more | mini: n, open.limit |
+| Tour | Our small text: 33 rows. A ribbon takes 3 or more | mini: n, open.limit |
 | Settle | 0 to 32, as labels | mini: rows, in order |
 | Settle | Our small text: 33 rows | mini: n |
 | Opening | 1 to 33 steps, counted | mini: walk |
@@ -64,7 +65,8 @@ release that is shown.
 | Square | row number 26 | mini: walk |
 | Square | 12 of them: which one is ours? | mini: last |
 | Groups | 12 together | mini: first |
-| Words | 9 steps, 1 hop | mini: walk, open.retained |
+| Words | 9 characters | mini: walk, open.retained |
+| Words | 1 character | mini: open.links, the word of row 2 |
 | Unpack | place 1 | mini: codebooks, alphabet |
 | Unpack | place 2 | mini: codebooks, alphabet |
 | Unpack | place 3 | mini: codebooks, alphabet |
@@ -79,30 +81,39 @@ release that is shown.
 | Wait | one wait: about 60 cycles | bench: load.cycles |
 | Wait | Rows: this block's own walk. Cycles: a memory probe, random reads over 4 MiB, i9-10900K | block: walk_first; bench: load.bytes, machine |
 | Wait | block 1 | a name, not a measurement |
-| Ribbons | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
-| Ribbons | 51,184 runs | block: runs.all |
-| Ribbons | 899,931 rows | block: n |
-| Ribbons | 6.7% are long | block: runs.thick / runs.all |
-| Ribbons | 90% are in long runs | block: runs.thick_rows / n |
+| Shorter | 3 together | mini: open.strips |
+| Shorter | only 2 | mini: last |
+| Large | A real block: 899,931 rows | block: n |
+| Large | A real block: 899,931 rows. A ribbon takes 17 or more | block: n, open.limit |
+| Large | 899,931 rows | block: n |
+| Large | 899,931 steps | block: n |
+| Large | 89,874 hops | block: open.hops |
+| Large | 11,215 joins | block: open.steps |
+| Large | the widest one passes over 11,904 rows at once | block: open.removed_max |
+| Large | one row in ten keeps its own entry | block: open.m / n |
+| Large | nine rows in ten belong to ribbons | block: open.m / n |
+| Large | 3 or more | mini: open.limit |
+| Large | 17 or more | block: open.limit |
+| Large | The longest run in our small text is 6, so it would have none. | mini: open.strips; block: open.limit |
+| Gain | 8 | bench: first.threads |
+| Gain | 11% | bench: first.ratio |
+| Gain | 10 | bench: first.threads |
+| Gain | 7% | bench: first.ratio |
+| Gain | 12 | bench: first.threads |
+| Gain | 8% | bench: first.ratio |
+| Gain | 16 | bench: first.threads |
+| Gain | 7% | bench: first.ratio |
+| Gain | 20 | bench: first.threads |
+| Gain | 9% | bench: first.ratio |
+| Gain | mibz2 0.5.7 against 0.5.6, i9-10900K. Whole decode, ten paired rounds | bench: first |
 | Joins | 0 to 14 joins, counted | mini: open.steps |
 | Joins | 33 to 6 steps left, counted | mini: n, less the rows of each of open.steps |
 | Joins | 33 bytes, none lost | mini: block; tests/film.rs, replay |
-| Joins | 3 rows | mini: open.steps[2].rows |
-| Joins | a ribbon of 6 | mini: open.steps[2].out_width |
-| Joins | One join: in six places, two steps have become one. | mini: open.steps[0].rows |
-| Pairs | 2 joins | mini: open.steps, before the third |
-| Pairs | 24 steps left | mini: n, less the rows of the first two of open.steps |
-| Pairs | 33 bytes, none lost | mini: block; tests/film.rs, replay |
-| Pairs | 3 rows | mini: open.steps[2].rows |
-| Pairs | a ribbon of 6 | mini: open.steps[2].out_width |
+| Joins | 6 paths | mini: open.steps[0].rows |
+| Joins | 3 paths | mini: open.steps[2].rows |
+| Joins | One join gives six shortcuts. | mini: open.steps[0].rows |
 | Tape | 256, 258, 260, 264, 270, 277, 285, 294, 304, 312 | mini: open.steps[].tape, where each copy starts |
-| Tape | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
-| Tape | 11,215 joins turn 899,931 steps into 89,874 hops. | block: open.steps, n, open.hops |
-| Tape | 0 to 11,215 joins, counted | block: open.steps, counted as they go |
-| Tape | 899,931 to 89,874 steps left, counted | block: n, less the rows of every join so far |
-| Tape | 51,184 runs, 3,448 of them long | block: runs.all, runs.thick |
-| Tape | 899,931 rows | block: n |
-| Tape | the largest takes 11,904 rows at once | block: open.removed_max |
+| Tape | A real block: 899,931 rows. A ribbon takes 17 or more | block: n, open.limit |
 | Tape | this block: 6.3 runs for every 100 rows | block: runs.records / n |
 | Tape | 1.6 | src/open.rs:2287, one in 64; 10 and 21 are OPEN_OUTRIGHT and OPEN_BAND, src/open.rs:2213-2214 |
 | Tape | in 32 places at once | src/bwt.rs:864, FLAGGED_LANES |
@@ -119,9 +130,6 @@ release that is shown.
 | Settle | 34 letters of the text | mini: text |
 | Settle | 33 steps, one after another | mini: walk |
 | Settle | 14 joins, then 6 hops | mini: open.steps, open.tour |
-| Work | Our small text: 33 rows | mini: n |
-| Work | A real block: 899,931 rows. A long run is 17 or more | block: n, open.limit |
-| Work | A real block: 899,931 rows | block: n |
 | Work | The whole Wikidata file, four times over | bench: costs.copies |
 | Work | mibz2 0.5.33, one thread, i9-10900K. Shares of its time, rounded | bench: costs |
 | Work | 21% | bench: costs.share, huffman + mtf |

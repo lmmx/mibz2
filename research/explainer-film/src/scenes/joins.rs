@@ -3,10 +3,11 @@
 use crate::kit::act::Act;
 use crate::kit::exchange::{Play, playing};
 use crate::kit::frame::{MINIATURE, counter, tag};
-use crate::kit::look::{Anchor, INK, INK2, RED, SLATE, mono, rich};
+use crate::kit::look::{Anchor, RED, rich};
 use crate::kit::rails::Rails;
+use crate::kit::ribbon::{curve, stroke};
 use crate::kit::stage::World;
-use crate::kit::time::{arrive, ease, window};
+use crate::kit::time::{ease, linear, window};
 use fframes::Svgr;
 use std::sync::Arc;
 
@@ -35,10 +36,10 @@ fn plays() -> [Play; 14] {
     ]
 }
 
-/// The chart of all joins comes with the last quick ones, and gets its second row when the caption says why.
-const CHART: f32 = 48.7;
-const COST: f32 = 55.4;
+/// The kept rows move apart for their finished words.
 const SPREAD: (f32, f32) = (59.8, 61.3);
+/// Join 1: the line that is followed down.
+const DOWN: (f32, f32) = (0.9, 1.2);
 /// Three rows and the ribbon of six stand side by side, just before the cut.
 pub const MET: f32 = 21.4;
 
@@ -56,16 +57,16 @@ impl Act for Joins {
         let rails = Rails::between(s.docked, s.spread, ease(t, SPREAD.0, SPREAD.1));
         let done = k + usize::from(now.closed() > 0.5);
         let joins = if done == 1 { "join" } else { "joins" };
-        // The chapter's name stands here first
-        let shown = window(t, 2.8, SECONDS - 0.1, 0.5);
+        // The tally comes with the first join
+        let shown = window(t, 5.4, SECONDS - 0.1, 0.5);
         fframes::svgr!(<g>
             {tag(MINIATURE, 1.0)}
-            {s.line_during(k, now)}
+            <g opacity={1.0 - 0.72 * window(t, 0.1, 7.9, 0.5)}>{s.line_during(k, now)}</g>
             {counter(156.0, 61.0, &done.to_string(), joins, shown)}
             {counter(396.0, 61.0, &x.stops(k, now).to_string(), "steps left", shown)}
             {counter(732.0, 61.0, &x.n.to_string(), "bytes, none lost", shown)}
             {x.draw(&rails, k, now)}
-            {self.places(t)}{self.widths(t)}{self.reason(t)}{self.stay(t)}{self.followed(t)}{self.tally(t)}
+            {self.places(t)}{self.widths(t)}{self.reason(t)}{self.stay(t)}{self.arrives(t)}{self.down(t)}
         </g>)
     }
 }
@@ -108,33 +109,34 @@ impl Joins {
         fframes::svgr!(<g>
             <g opacity={shown}>
                 <path d={rows.2} fill="none" stroke={RED} stroke-width="4" />
-                {rich(rows.1 + 16.0, y + 7.0, 38.0, Anchor::Start, &format!("{} rows", step.rows))}
+                {rich(rows.1 + 16.0, y + 7.0, 38.0, Anchor::Start, &format!("`{}` paths", step.rows))}
             </g>
             <g opacity={wide}>
                 <path d={ribbon.2} fill="none" stroke={RED} stroke-width="4" />
-                {rich(ribbon.0 - 16.0, y + 7.0, 38.0, Anchor::End, &format!("a ribbon of {}", out.width))}
+                {rich(ribbon.0 - 16.0, y + 7.0, 38.0, Anchor::End, &format!("`{}` paths", out.width))}
             </g>
         </g>)
     }
 
-    /// Join 3, afterwards: the same two letters after a `b`, and after an `n`.
+    /// Join 3, afterwards: what its three paths write, in the diagram and in the text.
     fn reason<'a>(&'a self, t: f32) -> Svgr<'a> {
-        if t < 25.0 || t > 31.2 {
+        if !(25.0..31.2).contains(&t) {
             return Svgr::empty();
         }
         let s = &self.0.stage;
         let (x, step) = (&s.exchange, &s.exchange.steps[2]);
-        let mut each: Vec<Svgr<'a>> = Vec::new();
-        for (before, start, end, id) in [(b'b', 25.3, 28.1, step.into), (b'n', 28.2, 31.1, step.out)] {
-            let dashed = before == b'n';
-            each.push(x.frame(&s.docked, 3, id, dashed, window(t, start, end, 0.3)));
-            for (i, at) in s.text.find(b"an").into_iter().filter(|&at| s.text.letters[at - 1] == before).enumerate() {
-                let shown = window(t, start + 0.3 * i as f32, end, 0.3);
-                each.push(s.text.tiles(s.pose, at - 1, at, shown));
-                each.push(s.text.frame(s.pose, at, at + 2, dashed, shown));
-            }
-        }
-        fframes::svgr!(<g>{each}</g>)
+        let word = b" ban";
+        let each: Vec<Svgr<'a>> = s
+            .text
+            .find(word)
+            .into_iter()
+            .enumerate()
+            .map(|(i, at)| {
+                let shown = window(t, 26.0 + 0.5 * i as f32, 31.1, 0.3);
+                fframes::svgr!(<g>{s.text.tiles(s.pose, at, at + word.len(), shown)}{s.text.frame(s.pose, at, at + word.len(), false, shown)}</g>)
+            })
+            .collect();
+        fframes::svgr!(<g>{x.frame(&s.docked, 3, step.into, false, window(t, 25.3, 31.1, 0.3))}{each}</g>)
     }
 
     /// Joins 6 and 14 take kept rows from the diagram, and nothing from the text.
@@ -150,7 +152,7 @@ impl Joins {
             .map(|(again, (k, (play, step)))| {
                 let from = x.states[k].size - step.rows;
                 let (a, b) = (r.column(from) + 3.0, r.column(from + step.rows - 1) + r.col - 3.0);
-                let words = if again == 0 { "kept rows: their steps stay" } else { "kept rows again" };
+                let words = if again == 0 { "[kept rows]: hops start here" } else { "[kept rows] again" };
                 let foot = format!("M{a:.1} {:.1}V{y:.1}H{b:.1}V{:.1}", y - 11.0, y - 11.0);
                 fframes::svgr!(<g opacity={window(t, play.start + 0.1, play.ends(), 0.25)}>
                     <path d={foot} fill="none" stroke={RED} stroke-width="4" />
@@ -161,67 +163,33 @@ impl Joins {
         fframes::svgr!(<g>{each}</g>)
     }
 
-    /// All joins in a row: how many rows each has moved, and then what it has cost.
-    fn tally<'a>(&'a self, t: f32) -> Svgr<'a> {
-        let shown = window(t, CHART, SPREAD.0 + 0.1, 0.5);
+    /// Join 7: its paths reach kept rows, which are outlined under the diagram.
+    fn arrives<'a>(&'a self, t: f32) -> Svgr<'a> {
+        let shown = window(t, 43.3, 48.6, 0.3);
         if shown <= 0.0 {
             return Svgr::empty();
         }
-        let (x0, col, floor) = (1040.0, 56.0, 742.0);
-        let each: Vec<Svgr<'a>> = plays()
-            .iter()
-            .zip(&self.0.stage.exchange.steps)
-            .enumerate()
-            .map(|(i, (play, step))| {
-                let x = x0 + i as f32 * col;
-                let from = play.lands().max(CHART + 0.1 + 0.09 * i as f32);
-                let landed = arrive(t, from, from + 0.35);
-                let rows: Vec<Svgr<'a>> = (0..step.rows)
-                    .map(|j| {
-                        let y = floor - 38.0 * (j + 1) as f32 - 14.0 * (1.0 - landed);
-                        fframes::svgr!(<rect x={x + 5.0} y={y} width={col - 10.0} height="34" rx="3" fill={INK2} />)
-                    })
-                    .collect();
-                // A piece of work, as in the waits of the ordinary walk
-                let paid = play.lands().max(COST + 0.07 * i as f32);
-                let side = 28.0 * arrive(t, paid, paid + 0.3);
-                let work = (side > 0.5).then(|| {
-                    let (x, y) = (x + (col - side) / 2.0, floor + 36.0 - side / 2.0);
-                    fframes::svgr!(<rect x={x} y={y} width={side} height={side} rx="3" fill={SLATE} />)
-                });
-                fframes::svgr!(<g>
-                    <g opacity={landed}>{rows}</g>{work}
-                    {mono(x + col / 2.0, floor + 98.0, 28.0, true, INK, Anchor::Middle, (i + 1).to_string())}
-                </g>)
-            })
-            .collect();
-        let name = |y: f32, words: &str, shown: f32| fframes::svgr!(<g opacity={shown}>{rich(x0 - 16.0, y, 38.0, Anchor::End, words)}</g>);
+        let (r, x) = (&self.0.stage.docked, &self.0.stage.exchange);
+        let y = r.floor + 27.0;
+        let (a, b) = (r.column(0) + 3.0, r.column(x.m - 1) + r.col - 3.0);
+        let foot = format!("M{a:.1} {:.1}V{y:.1}H{b:.1}V{:.1}", y - 11.0, y - 11.0);
         fframes::svgr!(<g opacity={shown}>
-            {name(floor - 10.0, "rows moved", 1.0)}
-            {name(floor + 48.0, "cost", ease(t, COST - 0.2, COST + 0.2))}
-            {name(floor + 98.0, "join", 1.0)}
-            {each}
+            <path d={foot} fill="none" stroke={RED} stroke-width="4" />
+            {rich(b + 16.0, y + 7.0, 38.0, Anchor::Start, "[kept rows]: hops end here")}
         </g>)
     }
 
-    /// Join 7: what follows each of the three words.
-    fn followed<'a>(&'a self, t: f32) -> Svgr<'a> {
-        if t < 43.0 || t > 47.0 {
+    /// Join 1: one line of the first ribbon, followed down to its letter. The guide goes on from there.
+    fn down<'a>(&'a self, t: f32) -> Svgr<'a> {
+        let shown = window(t, DOWN.0, 5.7, 0.2);
+        if shown <= 0.0 {
             return Svgr::empty();
         }
-        let s = &self.0.stage;
-        let word = &s.exchange.steps[6].into_word;
-        let each: Vec<Svgr<'a>> = s
-            .text
-            .find(word)
-            .into_iter()
-            .enumerate()
-            .map(|(i, at)| {
-                let shown = window(t, 43.3 + 0.7 * i as f32, 46.9, 0.3);
-                let end = at + word.len();
-                fframes::svgr!(<g>{s.text.frame(s.pose, at, end, false, shown)}{s.text.tiles(s.pose, end, end + 1, shown)}</g>)
-            })
-            .collect();
-        fframes::svgr!(<g>{each}</g>)
+        let (r, x) = (&self.0.stage.docked, &self.0.stage.exchange);
+        let into = x.states[0].ribbons.iter().find(|q| q.id == x.steps[0].into).expect("the ribbon that comes in");
+        let at = |column: usize| r.column(column) + r.col / 2.0;
+        let (a, b) = ((at(into.up + into.width - 1), r.upper_edge()), (at(into.down + into.width - 1), r.lower_edge(1)));
+        let d = stroke(|p| curve(a, b, p), 0.0, linear(t, DOWN.0, DOWN.1), &[]);
+        fframes::svgr!(<path d={d} fill="none" stroke={RED} stroke-width="5.5" stroke-linejoin="round" opacity={shown} />)
     }
 }

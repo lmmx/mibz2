@@ -23,6 +23,10 @@ name = "film"
 path = "src/main.rs"
 
 [[bin]]
+name = "scenes"
+path = "src/bin/scenes.rs"
+
+[[bin]]
 name = "words"
 path = "src/bin/words.rs"
 

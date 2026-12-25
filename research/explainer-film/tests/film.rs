@@ -41,8 +41,8 @@ fn captions_can_be_read() {
 fn length_and_chapters() {
     let entries = Film::new(Trace::load()).entries();
     let total: f32 = entries.iter().map(|e| e.seconds).sum();
-    assert!((960.0..=1140.0).contains(&total), "{total} s");
-    assert_eq!(entries.len(), 15);
+    assert!((1140.0..=1320.0).contains(&total), "{total} s");
+    assert_eq!(entries.len(), 17);
     for e in &entries {
         assert!(e.seconds <= 120.0, "{} is {} s long", e.name, e.seconds);
     }

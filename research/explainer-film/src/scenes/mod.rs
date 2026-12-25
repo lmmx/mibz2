@@ -2,19 +2,21 @@
 
 pub mod arrange;
 pub mod blocks;
+pub mod bundle;
 pub mod close;
 pub mod expand;
 pub mod first_return;
 pub mod front;
+pub mod gain;
 pub mod groups;
 pub mod guide;
 pub mod joins;
 pub mod lanes;
+pub mod large;
 pub mod opening;
-pub mod pairs;
 pub mod periodic;
-pub mod ribbons;
 pub mod settle;
+pub mod shorter;
 pub mod shuffle;
 pub mod square;
 pub mod tape;

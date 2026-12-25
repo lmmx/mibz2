@@ -26,7 +26,11 @@ That is why beezip two sorts the rows. It collects equal letters in the last col
 
 The last column is easy to pack, because the same few letters keep coming back. Beezip two keeps a list of the letters in use, and it stores each letter's place in that list. Whenever a letter is used, it moves to the front, so a letter that was used a moment ago has a small number.
 
-The decoder keeps the same list, so it can turn the numbers back into letters. Counting from zero, the first number is two, and in place two there is an exclamation mark. So the decoder writes an exclamation mark at the start of the last column, and moves it to the front of the list. The next number is three, and now that means the comma.
+The decoder keeps the same list, so it can turn the numbers back into letters. Counting from zero, the first number is two, and in place two there is an exclamation mark. So the decoder writes an exclamation mark at the start of the last column, and moves it to the front of the list.
+
+The next number is three. Look at the punctuation mark in place three. Where will it go once we've written it?
+
+Straight to the front. So if we need the same mark again, we already know where to find it.
 
 When a letter repeats, beezip two only stores how many more of it there are. So a run of six N's takes up hardly any space.
 
@@ -64,67 +68,137 @@ A processor can often hide a delay like that by starting the next piece of work 
 
 === CHAPTER 7 ===
 
-There is a run of six N's in the last column. Equal letters keep their order, so the same six N's also stand side by side in the first column. Their six lines all go the same way, and we can draw them as one ribbon.
+Look along the bottom of the diagram. This is the last column of our sorted table. Can you find six N's standing side by side?
 
-Would that work for the A's too? In the first column, all twelve stand together. But in the last column, they are in three groups, of three, three and six. Each group stays together, but the groups come from different places. So the A's need three ribbons, one for each run in the last column.
+Follow their lines back up to the top. The six N's are neighbours there too, and they're in the same order. We can draw all six lines together as one ribbon.
 
-A ribbon helps most when the run is long, because one ribbon takes the place of many lines. So mibbs two makes ribbons only from long runs. In this small example, three letters are enough. In a real file, it takes seventeen.
+Now try the letter A. All twelve A's sit together at the top. Where do their lines land?
 
-The rows that end in a short run are kept as they are. We'll colour them gold, and call them the kept rows. Row fourteen would be kept in any case, because the text starts there. In our example, there are six gold rows.
+At the bottom, we have three A's together, then another three, and finally six. So we'll need three ribbons.
 
-This is a real block, from a large file of Wikidata. Nine out of ten of its rows are in long runs, so only one row in ten is gold. Could we walk through this block and stop only at the gold rows?
+It takes work to make a ribbon. We want enough lines in each one to make that work worthwhile. For our little example, we'll make a ribbon whenever we find three or more matching characters together along the bottom.
+
+Six lines are still on their own. What happens to the rows where those lines land?
 
 === CHAPTER 8 ===
 
-Let's go back to our small text. Start at row fourteen, which is gold, and take ordinary steps. We write the letter A, a space, the word banana and a comma, and then we arrive at row two, which is gold again. That is the first time we have returned to a gold row, so these nine letters are called the first-return word of row fourteen.
+Remember the list in memory? At the moment, there's an entry for every row. Each entry holds one letter, and the number of the row to visit next.
 
-If we knew this word in advance, and we knew that it leads to row two, we could write all nine letters at once and go straight there. The text would be the same, and we would be standing in the same row, but we would have made one hop in place of nine steps.
+What would a shorter list look like? Let's try a shortcut, starting at row fourteen.
 
-Row two has a first-return word as well. What it writes is a single space, and then we are at row thirteen, which is gold too. So a first-return word doesn't have to be a word in the usual sense. It is whatever the walk writes between one gold row and the next.
+Suppose we put the first nine characters together in one entry. That takes us all the way to row two.
 
-Each of the six gold rows has its own first-return word, and one after another, they make up the whole text.
+We'd still look up row fourteen to begin the hop. Then we'd look up row two to start the next one. We could skip the eight lookups in between, because we've already got all their characters.
 
-But we found these words by walking, and walking is what we want to avoid. Mibbs two has to find them in another way, before it has read any of the text.
+A row that still has its own entry in the shorter list is called a kept row. We'll mark those rows in gold.
+
+So why keep row two and skip row five? They both start with a space.
+
+Look at the bottom of row five. The letter A belongs to a group of three. That gives us a ribbon coming into row five. We can join it to the path out, and go straight through.
+
+Now look at the punctuation mark at the bottom of row two. There are only two of those marks together. A join costs about the same however many lines are in the ribbon, and for two lines it isn't worth it. So row two keeps its own entry.
+
+In our example, we keep every row where the bottom character stands alone or comes in a pair. The starting row always gets an entry of its own, whatever is at the bottom.
+
+That leaves six stops. Now let's see exactly what goes into the first entry.
 
 === CHAPTER 9 ===
 
-It can do that with the ribbons. Look at the last six rows, which end in A and start with N. When a walk comes down to one of these A's, it writes the A, goes straight up, and finds an N. None of these rows is gold, so it never has to stop here. Every walk that comes this way writes an A and then an N.
+Let's check that shortcut. Starting at row fourteen, follow the ordinary walk, one step at a time. Watch for the first gold row we reach after we leave.
 
-So we don't need to visit these rows one by one. Mibbs two takes the ribbon that comes in with the A's and the ribbon that goes out with the N's, and joins them into one ribbon that writes both letters. Six rows are gone, and in six places in the text, two steps have become one.
+We've reached row two. Look at what we've written. It's the phrase "a banana", including the punctuation mark immediately after it. That's nine characters in all.
 
-Now look at the next three rows. They end in a space and start with B. What will this join write?
+This is our first return to a gold row. We started at fourteen and arrived at two. Returning just means we've reached one of the gold rows again.
 
-It writes a space and then a B, and three more rows are gone.
+We call the piece of text we wrote on the way a first-return word.
 
-At the next three rows, something is different. The ribbon that comes in is three rows wide, and it writes a space and a B. But the ribbon that goes out is six rows wide. It writes an A and an N, and that pair appears six times in our text, three times after a B and three times after an N. Only the three after a B belong here. So mibbs two cuts the wide ribbon, joins the half that belongs here, and leaves the other half for later.
+So the entry for row fourteen gives us two things. It holds the nine characters to write, and the number of the next row to visit, which is row two.
+
+What about the space that comes next? Which hop writes it?
+
+The hop from row two writes that space and takes us to row thirteen. A single space can be a whole first-return word.
+
+We found that first word by taking all nine steps. If the decoder has to do that anyway, where's the saving?
 
 === CHAPTER 10 ===
 
-From here on, mibbs two repeats these moves, and you can watch the words grow.
+The decoder can build several pieces of text at once. Let's see how it does that using just the two outside columns.
 
-After fourteen joins, only the six gold rows are left. Each one has its first-return word, and the number of the gold row that comes next.
+Look at the six rows on the far right. Each ends with the letter A. If we follow a line down to one of those A's, what will we write next?
 
-A ribbon is a single entry in memory, however wide it is, so a join costs about the same for six rows as for six thousand. In the Wikidata block, one join removes about seventy rows on average, and so it takes the place of about seventy steps.
+At the top of that row is the letter N. So we'll write the A and then the N. Now look at the other five rows. Every one of them gives us the same pair.
 
-This method is called first-return induction. A mathematical model of it has been proved correct with Lean, which is a program that checks proofs.
+We can pass straight through all six rows because none of them is a gold stop. One ribbon brings us in, and another takes us out. We can join the two ribbons.
+
+One join has given us six shortcuts. Each shortcut writes two letters.
+
+Now look at the three rows just to the left. They end in a space and start with the letter B. What will the next join write?
+
+A space followed by the letter B.
+
+Follow those three paths down to the B's, and straight up. They lead into the ribbon that writes the A and the N. That ribbon has six paths. How many of the six do we need?
+
+Only three. We split the wide ribbon down the middle. We join the three paths that line up, and leave the other three for later.
+
+Each of the three new paths now writes a space followed by the first three letters of banana.
 
 === CHAPTER 11 ===
 
-Now we can read the text. The rule is the same as before. Start at row fourteen, follow the line down, and write what you find there. This time it is a whole first-return word, and it brings us to row two. That was one hop.
+Every time we join two paths, we keep the characters from both, in the order the ordinary walk would have written them. The three paths that we left for later are joined in the same way.
 
-The sixth word is the count that beezip two wrote at the beginning. It says that two more exclamation marks belong here, so we put them back, and the text is complete.
+Watch what happens when a path reaches a gold row. That's where one hop ends and the next begins.
 
-We needed thirty-three steps before, and now it was fourteen joins and six hops. In the Wikidata block, eleven thousand joins turn almost nine hundred thousand steps into ninety thousand hops.
+Now all six entries are ready. It took fourteen joins, and we never had to follow the walk to make them. Let's check the entry for our starting row.
 
-Each of those hops can still mean a wait. So mibbs two sets off from twelve gold rows at once, and while one walk is waiting, the others move on. When all of them are done, it puts their pieces in the right order.
+It gives us the nine characters we found earlier, and it sends us to row two. Both answers agree with the ordinary walk.
+
+This way of building a shorter walk is called first-return induction. There is a mathematical proof that a join never changes what the walk writes, or where it goes next. A program called Lean has checked that proof. It is about the method, and not about every line of the decoder.
 
 === CHAPTER 12 ===
 
-With ten times fewer steps, is mibbs two ten times faster? No, because the walk is only one part of the work. This bar shows how one thread spends its time on the Wikidata file. The codes have to be unpacked first, and at the end, the result has to be checked. The joins don't make any of that shorter. And preparing and making the joins takes time as well, even a little more than following the hops and writing out the words.
+Let's read our text using just the six gold rows. The first hop starts at row fourteen and takes us to row two. The second writes a single space.
 
-So it depends on the file. Wikidata has many long runs, so the joins are worth their time. In ordinary written text, far more of the rows are in short runs, and there the joins would cost more than they save. In that case mibbs two visits every row after all, but it walks from thirty-two rows at once, so that the waits overlap. It makes this choice for you, block by block.
+Now follow the remaining four hops. Watch for the count that beezip two wrote when it shortened the exclamation marks.
+
+There's the count. It tells us to write two more exclamation marks. That gives us all six, and our original text is back.
+
+The ordinary walk took thirty-three steps. We did some work in advance, making fourteen joins. Then the walk itself took just six hops.
 
 === CHAPTER 13 ===
+
+How much of the walk can we save on a much larger block?
+
+This is one block from a Wikidata file. It has nearly nine hundred thousand rows. As before, gold marks the rows that keep their own entries.
+
+For the banana example, we made ribbons as soon as we found three matching characters together. We chose three so we could see the method at work.
+
+For real files, mibbs two asks for more. It only makes a ribbon where at least seventeen matching characters stand together. With that rule, our little example wouldn't have had any ribbons at all.
+
+But in this block, about nine out of every ten rows belong to ribbons. That leaves just one in ten as a separate stop.
+
+So the walk goes from nearly nine hundred thousand steps to about ninety thousand hops.
+
+It took about eleven thousand joins to prepare those hops. A single join can help thousands of paths at once when the ribbons are wide enough.
+
+Each hop can still leave the processor waiting for the next row. But a walk doesn't have to begin at the start of the text. It can set off from any gold row, and write a different piece of the text from there.
+
+So on this block, one thread takes turns with twelve walks. While one of them waits for a reply from memory, the others can move ahead. At the end, their pieces are put in the right order.
+
+=== CHAPTER 14 ===
+
+On the Wikidata block, the shorter walk needs about a tenth as many steps. Does that make the whole decoder ten times faster?
+
+No. The decoder still has to unpack the data and check the result. And there's a cost to building the shorter walk in the first place.
+
+This bar shows where one thread spent its time decoding the Wikidata file. Find the part where it prepares the shortcuts. Now compare it with the time spent following the hops and writing the text.
+
+On this test, preparing the shortcuts actually took a little longer than using them. Even so, it was worth it. When mibbs two first began to use this method, it decoded the Wikidata file seven to eleven percent faster, on eight threads or more.
+
+So when is it worth doing? On Wikidata, long runs let each join help many paths. In ordinary prose, the runs are often much shorter. Too many rows would still need their own entries.
+
+In that case, mibbs two can visit every row and overlap the waits by following several paths at once. It chooses how to handle each block for you.
+
+=== CHAPTER 15 ===
 
 What you do choose is how to hand over the file. A large file has many blocks, and several threads can share them, once they know where each block starts. We'll compare three of mibbs two's calls, which are the parallel reader, the in-memory reader, and decode parallel.
 
@@ -132,13 +206,14 @@ The parallel reader is made for a stream, where the file arrives piece by piece.
 
 The in-memory reader is made for a compressed file that is already in memory as a whole. Every block begins with the same mark, so all the threads can search for those marks at the same time, and then each one reads its own blocks. Nobody has to wait for a single reader. Mibbs two does this on Linux, with an Intel or AMD processor that has, as a rule, at least eight cores. Elsewhere, this call works like the first one. On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy.
 
-=== CHAPTER 14 ===
+=== CHAPTER 16 ===
 
 Both of these readers give you the text piece by piece, and they use the same few pieces of memory again and again. The third call, decode parallel, gives you the whole text in one piece. For that it needs new memory for the whole text, and preparing new memory takes time. It ran at about six gigabytes a second, and nothing comes back until everything is done.
 
 So if your file arrives as a stream, use the parallel reader. If the whole file is already in memory, use the in-memory reader. And if it is in memory and you need the whole text at once, use decode parallel. These speeds are for Wikidata. Ordinary written text is several times slower, so do measure with your own files.
 
-=== CHAPTER 15 ===
+=== CHAPTER 17 ===
 
-So beezip two sorts the rotations of a text to bring equal letters together, and an ordinary decoder has to find its way back one letter at a time. Mibbs two looks for the rows that travel together, and joins their ribbons until it knows everything that is written between one gold row and the next. Where runs are long, that leaves far fewer steps to wait for.
+Remember the first nine characters of our little text? The ordinary walk needed nine steps to write them. With the shorter list, one hop wrote all nine and left us in exactly the same place, ready to write the space.
 
+That's what mibbs two gains when long runs let it join many paths at once. We get every character back, with fewer trips to memory to find out what comes next.

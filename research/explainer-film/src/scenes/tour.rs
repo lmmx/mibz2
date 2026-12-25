@@ -5,7 +5,7 @@ use crate::kit::exchange::{Moment, Standing};
 use crate::kit::frame::{BLOCK, MINIATURE, source, tag, thousands};
 use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
-use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, hue, letter, mono, rich};
+use crate::kit::look::{Anchor, HAIR, INK, INK2, PAPER, RED, SLATE, mono, rich};
 use crate::kit::rails::{PLATE, Rails, post};
 use crate::kit::ribbon::{Point, curve, stroke, threads};
 use crate::kit::stage::World;
@@ -20,12 +20,8 @@ pub struct Tour(pub Arc<World>);
 
 const SECONDS: f32 = 22.0;
 
-/// The rows' own last letters stand below the rail; two of them are matched; the words move to their letters.
-const PLACES: (f32, f32) = (0.3, 4.5);
-const PAIR: (f32, f32) = (0.9, 3.9);
+/// Each word moves below the row that it leads to.
 const SLIDE: (f32, f32) = (1.6, 3.6);
-/// How far below the rail those letters stand.
-const BELOW: f32 = 28.0;
 /// When each of the six hops starts, and when the last one ends.
 const HOPS: [f32; 7] = [4.8, 7.1, 8.2, 8.62, 8.97, 9.38, 9.7];
 /// The written tiles become text again; then the diagram steps back behind the two walks.
@@ -100,12 +96,6 @@ impl Tour {
         let o = &self.0.trace.mini.open;
         let (to, band) = o.links[k];
         (&o.bands[band].word, to)
-    }
-
-    /// The last letter of the kept row of rank `k`.
-    fn last(&self, k: usize) -> u8 {
-        let mini = &self.0.trace.mini;
-        mini.last[mini.open.retained[k]]
     }
 
     /// The six hops, in the order of the tour.
@@ -217,43 +207,8 @@ impl Tour {
         fframes::svgr!(<g>
             {short}{tall}{self.trail(t, &rails)}
             {self.0.stage.exchange.heads(&rails, 0..m)}
-            {self.places(t, &rails)}{words}{self.pair(t, &rails, u)}{self.walker(t, &rails)}
+            {words}{self.walker(t, &rails)}
         </g>)
-    }
-
-    /// The kept rows' last letters, each below its row's column: the letters at which the words arrive.
-    fn places<'a>(&'a self, t: f32, rails: &Rails) -> Svgr<'a> {
-        let w = rails.tile_w();
-        let each: Vec<Svgr<'a>> = (0..self.0.stage.exchange.m)
-            .map(|k| {
-                let (x, y, b) = (rails.mid(k, 1), rails.floor + BELOW, self.last(k));
-                fframes::svgr!(<g>
-                    <rect x={x - w / 2.0} y={y - 16.0} width={w} height="32" fill={CELL} stroke={INK2} stroke-width="1.2" />
-                    {letter(x, y, 28.0, hue(b), b)}
-                </g>)
-            })
-            .collect();
-        fframes::svgr!(<g opacity={window(t, PLACES.0, PLACES.1, 0.4)}>{each}</g>)
-    }
-
-    /// The letter that ends the first word of the walk, outlined wherever a word ends in it and wherever a row does.
-    fn pair<'a>(&'a self, t: f32, rails: &Rails, u: f32) -> Svgr<'a> {
-        let shown = window(t, PAIR.0, PAIR.1, 0.35);
-        if shown <= 0.0 {
-            return Svgr::empty();
-        }
-        let foot = |k: usize| *self.link(k).0.last().expect("a word has letters");
-        let b = foot(self.0.trace.mini.open.tour[0].0);
-        let w = rails.tile_w() + 12.0;
-        let frame = |x: f32, y: f32| {
-            fframes::svgr!(<rect x={x - w / 2.0} y={y - 21.0} width={w} height="42" rx="7" fill="none" stroke={RED}
-                stroke-width="4.5" />)
-        };
-        let m = self.0.stage.exchange.m;
-        let feet: Vec<Svgr<'a>> =
-            (0..m).filter(|&k| foot(k) == b).map(|k| frame(self.place(rails, u, k), rails.floor - rails.tile / 2.0)).collect();
-        let rows: Vec<Svgr<'a>> = (0..m).filter(|&k| self.last(k) == b).map(|k| frame(rails.mid(k, 1), rails.floor + BELOW)).collect();
-        fframes::svgr!(<g opacity={shown}>{feet}{rows}</g>)
     }
 
     /// Where the walker is in part `u` of a hop: until 1 down the line, until 2 down the word, until 3 round its foot,
@@ -578,7 +533,7 @@ mod tests {
         let written: Vec<u8> = hops.iter().flat_map(|h| tour.link(h.from).0.to_vec()).collect();
         assert_eq!(written, mini.block);
         // Each word ends in its row's last letter, and the walk closes
-        assert!((0..hops.len()).all(|k| tour.link(k).0.last() == Some(&tour.last(tour.link(k).1))));
+        assert!((0..hops.len()).all(|k| tour.link(k).0.last() == Some(&mini.last[mini.open.retained[tour.link(k).1]])));
         assert!((0..hops.len()).all(|i| hops[i].to == hops[(i + 1) % hops.len()].from));
     }
 

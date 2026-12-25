@@ -47,8 +47,8 @@ const MERGE: (f32, f32) = (28.7, 29.05);
 const FOLD: (f32, f32) = (29.0, 29.8);
 
 /// The few and the whole, from margin to margin; and the whole again, once it is time.
-const FEW: Bar = Bar { x: 92.0, y: 250.0, width: 1736.0, height: 84.0 };
-const ALL: Bar = Bar { x: 92.0, y: 640.0, width: 1736.0, height: 84.0 };
+pub(super) const FEW: Bar = Bar { x: 92.0, y: 250.0, width: 1736.0, height: 84.0 };
+pub(super) const ALL: Bar = Bar { x: 92.0, y: 640.0, width: 1736.0, height: 84.0 };
 const TIME: Bar = Bar { x: 92.0, y: 396.0, width: 1736.0, height: 160.0 };
 
 /// The rows run down the block's bar in columns this wide, one column after another. So every
@@ -300,8 +300,8 @@ fn gold<'a>(width: f32) -> Svgr<'a> {
 }
 
 /// Kept rows that lie side by side in one column of the grain: the first, its rank, how many.
-struct Fleck {
-    row: usize,
+pub(super) struct Fleck {
+    pub row: usize,
     rank: usize,
     rows: usize,
 }
@@ -325,7 +325,7 @@ fn column(b: &Block) -> f32 {
 }
 
 /// The kept rows, divided wherever a column of the grain ends, before or after they have closed up.
-fn flecks(b: &Block) -> Vec<Fleck> {
+pub(super) fn flecks(b: &Block) -> Vec<Fleck> {
     let column = column(b);
     let left = |at: usize| (((at as f32 / column).floor() + 1.0) * column).ceil() as usize - at;
     let mut all = Vec::new();
@@ -343,7 +343,7 @@ fn flecks(b: &Block) -> Vec<Fleck> {
 }
 
 /// The flecks as one path: at 0 in the table of all rows, at 1 closed up in their own.
-fn scatter(b: &Block, flecks: &[Fleck], closed: impl Fn(&Fleck) -> f32) -> String {
+pub(super) fn scatter(b: &Block, flecks: &[Fleck], closed: impl Fn(&Fleck) -> f32) -> String {
     let column = column(b);
     let place = |bar: Bar, at: usize| {
         let k = at as f32 / column;
@@ -544,6 +544,8 @@ fn now<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
         {same}
         <rect x={front(t) - 2.5} y={TIME.y - 14.0} width="5" height={TIME.height + 28.0} fill={RED}
             opacity={window(t, RUN.0 - 0.3, RUN.1 + 0.06, 0.05)} />
+        <rect x={map.0} y={TIME.y - 7.0} width={map.1 - map.0} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
+            stroke-width="5" opacity={window(t, COMPARE.0 - 0.4, COMPARE.0 + 0.05, 0.12)} />
         <rect x={x} y={TIME.y - 7.0} width={follow.1 - follow.0} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
             stroke-width="5" opacity={window(t, COMPARE.0, READ + 0.3, 0.3)} />
     </g>)

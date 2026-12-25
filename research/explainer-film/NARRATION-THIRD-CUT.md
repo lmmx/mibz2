@@ -1,6 +1,6 @@
 # Third cut: the narration
 
-The first 15 chapters below are the film as it is now. The next cut follows them, with 17 chapters. The words are timed first and the picture is
+The first 15 chapters below are the third cut. The present one follows them, with 17 chapters. The words are timed first and the picture is
 cut to the recording. `[LOOK 3 | ...]` is about three seconds of silence, with what the viewer should be looking for. It is
 added in the edit and is not spoken. For the voice, "bzip2" is spelled "beezip two" and "mibz2" is spelled "mibbs two".
 
@@ -204,11 +204,11 @@ So bzip2 sorts the rotations of a text to bring equal letters together, and an o
 
 [LOOK 3 | the thirty-three steps and the six hops, both ending in the same text]
 
-# The next cut, 17 chapters
+# The present cut, 17 chapters
 
-This takes the place of everything above once it is recorded. The small text is finished before the real block appears,
+This takes the place of everything above. The small text is finished before the real block appears,
 and "kept" is explained through the list in memory: a kept row still has its own entry. Chapters 1, 2, 4, 5, 6, 15 and 16
-keep their recordings (the last two are 13 and 14 above). Chapters 3, 7 to 14 and 17 are to be recorded.
+keep their recordings (the last two are 13 and 14 above). Chapters 3, 7 to 14 and 17 were recorded for it.
 
 ### 1. The promise
 

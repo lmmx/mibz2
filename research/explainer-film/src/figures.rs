@@ -154,11 +154,11 @@ impl Rows {
 
 /// Rows of the miniature are numbered in these.
 const NUMBERED: [&str; 16] = [
-    "Arrange", "Square", "Unpack", "Walk", "Wait", "Ribbons", "Groups", "Return", "Words", "Joins", "Pairs", "Expand", "Loop", "Tape",
+    "Arrange", "Square", "Unpack", "Walk", "Wait", "Bundle", "Groups", "Shorter", "Return", "Words", "Joins", "Expand", "Loop", "Tape",
     "Tour", "Settle",
 ];
 /// And these say which text it is, and what counts as long in it.
-const TAGGED: [&str; 8] = ["Return", "Words", "Joins", "Pairs", "Expand", "Loop", "Tape", "Tour"];
+const TAGGED: [&str; 8] = ["Shorter", "Return", "Words", "Joins", "Expand", "Loop", "Tape", "Tour"];
 
 pub fn figures(t: &Trace) -> Vec<Figure> {
     let (mini, cycle, block, bench) = (&t.mini, &t.cycle, &t.block, &t.bench);
@@ -170,7 +170,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let (rows, kept, hops) = (grouped(block.n), block.open.m, block.open.hops);
     let small = format!("Our small text: {n} rows");
     let real = format!("A real block: {rows} rows");
-    let real_long = format!("{real}. A long run is {} or more", block.open.limit + 1);
+    let real_long = format!("{real}. A ribbon takes {} or more", block.open.limit + 1);
     let machine = "i9-10900K";
     assert!(bench.machine.contains(machine));
     let megabytes = |bytes: usize| bytes as f64 / 1e6;
@@ -180,14 +180,15 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
         f.scene = scene;
         f.line(format!("+{}", mini.rle1[0].count), "mini: rle1, the count byte");
         f.add(Shown::Numbers((0..n).collect()), "mini: rows, in order");
-        let long = format!(". A long run is {} or more", mini.open.limit + 1);
+        let long = format!(". A ribbon takes {} or more", mini.open.limit + 1);
         if TAGGED.contains(&scene) {
             f.line(format!("{small}{long}"), "mini: n, open.limit");
         } else {
             f.line(small.clone(), "mini: n");
         }
-        if scene == "Ribbons" {
-            f.line(long, "mini: open.limit");
+        if scene == "Shorter" || scene == "Bundle" {
+            // Told only in the course of the scene
+            f.line(if scene == "Shorter" { small.clone() } else { format!("{small}{long}") }, "mini: n, open.limit");
         }
     }
 
@@ -224,7 +225,8 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line(format!("{twelve} together"), "mini: first");
     f.scene = "Words";
     let nine_steps = (1..n).find(|&k| mini.open.retained.contains(&mini.walk[k])).expect("a second kept row");
-    f.line(format!("{nine_steps} steps, 1 hop"), "mini: walk, open.retained");
+    f.line(format!("{nine_steps} characters"), "mini: walk, open.retained");
+    f.line("1 character", "mini: open.links, the word of row 2");
 
     f.scene = "Unpack";
     for place in 1..mini.alphabet.len() {
@@ -259,17 +261,39 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     }
     f.count(0, n, "visit", "visits", "mini: walk");
 
-    f.scene = "Ribbons";
-    let long = &mini.open.strips[3];
-    f.fact("Six equal letters, side by side, land side by side.", "mini: open.strips[3]", long.width == 6 && long.byte == b'n');
-    f.line(format!("One shift moves them all: {} places to the left.", long.from - long.row), "mini: open.strips[3]");
-    let (thick, thick_rows) = (percent(block.runs.thick, block.runs.all), percent(block.runs.thick_rows, block.n));
+    f.scene = "Shorter";
+    let strip = |row: usize| mini.open.strips.iter().find(|s| (s.row..s.row + s.width).contains(&row));
+    let passed = mini.walk[1];
+    f.line(format!("{} together", strip(passed).expect("a ribbon into row 5").width), "mini: open.strips");
+    let kept_two = mini.walk[(1..n).find(|&k| mini.open.retained.contains(&mini.walk[k])).expect("a second kept row")];
+    let run_two = mini.last.iter().skip(kept_two - 1).take_while(|&&b| b == mini.last[kept_two]).count();
+    f.fact("only 2", "mini: last", run_two == 2 && strip(kept_two).is_none());
+
+    f.scene = "Large";
+    f.line(real.clone(), "block: n");
     f.line(real_long.clone(), "block: n, open.limit");
-    f.line(format!("{} runs", grouped(block.runs.all)), "block: runs.all");
     f.line(format!("{rows} rows"), "block: n");
-    f.line(format!("{thick:.1}% are long"), "block: runs.thick / runs.all");
-    f.line(format!("{thick_rows:.0}% are in long runs"), "block: runs.thick_rows / n");
-    f.line(format!("In a real block, {thick:.1}% of the runs hold {thick_rows:.0}% of the rows."), "block: runs");
+    f.line(format!("{rows} steps"), "block: n");
+    f.line(format!("{} hops", grouped(hops)), "block: open.hops");
+    f.line(format!("{} joins", grouped(block.open.steps)), "block: open.steps");
+    f.line(format!("the widest one passes over {} rows at once", grouped(block.open.removed_max)), "block: open.removed_max");
+    let one_in_ten = (0.095..0.105).contains(&(kept as f64 / block.n as f64));
+    f.fact("one row in ten keeps its own entry", "block: open.m / n", one_in_ten);
+    f.fact("nine rows in ten belong to ribbons", "block: open.m / n", one_in_ten);
+    f.line(format!("{} or more", mini.open.limit + 1), "mini: open.limit");
+    f.line(format!("{} or more", block.open.limit + 1), "block: open.limit");
+    let longest = mini.open.strips.iter().map(|s| s.width).max().expect("a run");
+    let none = format!("The longest run in our small text is {longest}, so it would have none.");
+    f.fact(&none, "mini: open.strips; block: open.limit", longest <= block.open.limit);
+
+    f.scene = "Gain";
+    let first = &bench.first;
+    for (threads, ratio) in first.threads.iter().zip(&first.ratio) {
+        f.line(threads.to_string(), "bench: first.threads");
+        f.line(format!("{:.0}%", 100.0 * (ratio - 1.0)), "bench: first.ratio");
+    }
+    let against = format!("mibz2 {} against {}, {machine}. Whole decode, ten paired rounds", bare(&first.version), bare(&first.before));
+    f.line(against, "bench: first");
 
     f.scene = "Return";
     f.line(format!("mibz2 finds all {six} words without this walk."), "mini: open.links");
@@ -284,6 +308,8 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.fact("Six times, a is followed by n.", "mini: text; open.steps[0]", followed("an") == 6 && step(1).rows == 6);
     f.fact("One join. Six places in the text.", "mini: open.steps[0].rows", step(1).rows == 6);
     let split = step(3);
+    f.line(format!("{} paths", step(1).rows), "mini: open.steps[0].rows");
+    f.line(format!("{} paths", split.rows), "mini: open.steps[2].rows");
     f.line(format!("{} rows", split.rows), "mini: open.steps[2].rows");
     f.line(format!("a ribbon of {}", split.out_width), "mini: open.steps[2].out_width");
     f.line(format!("{} rows meet a ribbon of {}.", capital(split.rows), word(split.out_width)), "mini: open.steps[2]");
@@ -293,22 +319,15 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.fact("Two bananas are followed by a comma, one by an exclamation mark.", "mini: text; open.steps[6]", commas);
     f.line(format!("{joins} joins make this map: {six} hops, not {n}."), "mini: open.steps, n, open.m");
 
+    f.fact("One join gives six shortcuts.", "mini: open.steps[0].rows", step(1).rows == 6);
     f.fact("One join: in six places, two steps have become one.", "mini: open.steps[0].rows", step(1).rows == 6);
-    f.scene = "Pairs";
-    f.line("2 joins", "mini: open.steps, before the third");
-    let left = n - step(1).rows - step(2).rows;
-    f.line(format!("{left} steps left"), "mini: n, less the rows of the first two of open.steps");
-    f.line(format!("{n} bytes, none lost"), "mini: block; tests/film.rs, replay");
-    f.line(format!("{} rows", split.rows), "mini: open.steps[2].rows");
-    f.line(format!("a ribbon of {}", split.out_width), "mini: open.steps[2].out_width");
-
     f.scene = "Expand";
     // The kept row's own letter comes after its ribbon's word
     let nine = mini.open.final_leaves.iter().any(|&id| mini.open.final_word[id].len() + 1 == 9);
     f.fact("Nine steps, one word, no kept row between.", "mini: open.final_leaves, final_word", nine);
 
     f.scene = "Loop";
-    let another = format!("Another miniature: {} rows. A long run is {} or more", cycle.n, cycle.open.limit + 1);
+    let another = format!("Another miniature: {} rows. A ribbon takes {} or more", cycle.n, cycle.open.limit + 1);
     f.line(another, "loop: n, open.limit");
     let last = cycle.open.steps.last().expect("a join");
     let ends = format!("rows {} and {}", last.first_row, last.first_row as usize + last.rows - 1);

@@ -59,6 +59,11 @@ BUNDLES = {
         "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
         "page faults of one decode_parallel call, v0.5.35, whose route is v0.5.36's at this size",
     ),
+    "first": (
+        "release-scaling/run-20261119T203443Z.tar.gz",
+        "06862e3e9d02a5cd3beca83eae18ce8b42ead6870462d89932437a60dc53f5a6",
+        "v0.5.7, the first release with the shorter walk, and v0.5.6",
+    ),
     "load": (
         "distillate-i9/run-20261218T105848Z.tar.gz",
         "b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e",
@@ -123,6 +128,7 @@ def make() -> dict:
     a = cells(runs(bundle("stream")))
     b = cells(runs(bundle("readers")))
     d = cells(runs(bundle("whole")))
+    first = cells(runs(bundle("first")))
 
     def drained(r):  # reader built, every byte delivered and hashed; reading the file taken off
         return r["last_byte_s"] - r["read_s"]
@@ -256,6 +262,16 @@ def make() -> dict:
             "threads": THREADS,
             "mibz2_ms": [round(1e3 * st.median(r["wall"] for r in a["wikidata", t, "mibz2"])) for t in THREADS],
             "lbzip2_ms": [round(1e3 * st.median(r["wall"] for r in a["wikidata", t, "lbzip2"])) for t in THREADS],
+        },
+        # How much faster the first release with the shorter walk was than the one before it, whole process, one copy
+        "first": {
+            "version": "v0.5.7",
+            "before": "v0.5.6",
+            "threads": WIDE[3:],
+            "ratio": [
+                ratio(pick(first, "wikidata", t, "mibz2@"), first["wikidata", t, "mibz2"], lambda r: r["wall"])
+                for t in WIDE[3:]
+            ],
         },
         "costs": {
             "version": s["source"]["decoder_version"],

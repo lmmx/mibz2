@@ -20,9 +20,9 @@ use std::sync::Arc;
 include_media_dir!(pub struct FilmMedia, "media");
 
 /// The scenes, in the order of [`cut::Which`].
-fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
+pub fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
     macro_rules! acts {
-        ($($module:ident::$scene:ident),+ $(,)?) => { vec![Box::new(scenes::pairs::Pairs::new(Arc::clone(world))), $(Box::new(scenes::$module::$scene(Arc::clone(world)))),+] };
+        ($($module:ident::$scene:ident),+ $(,)?) => { vec![Box::new(scenes::shorter::Shorter::new(Arc::clone(world))), $(Box::new(scenes::$module::$scene(Arc::clone(world)))),+] };
     }
     acts![
         opening::Opening,
@@ -30,7 +30,7 @@ fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
         unpack::Unpack,
         walk::Walk,
         wait::Wait,
-        ribbons::Ribbons,
+        bundle::Bundle,
         first_return::Return,
         joins::Joins,
         expand::Expand,
@@ -47,6 +47,8 @@ fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
         groups::Groups,
         words::Words,
         blocks::Blocks,
+        large::Large,
+        gain::Gain,
     ]
 }
 
