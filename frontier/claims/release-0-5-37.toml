@@ -15,6 +15,8 @@ Release mibz2 0.5.37 by docs/RELEASING.md, from #4028's merge commit fbc95900997
 
 #4028 is the only change to src/, Cargo.toml or Cargo.lock since v0.5.36: BzReader::parallel's default takes the Open workers at 2 and 3 threads, as it already did at 4 to 7. "Focused" is read as that change alone: #3923, #3940, #3992, #4025 and #4027 are not waited for.
 
+State, 25 December: the section 5c sweep at fbc95900 adopted lazy 7/28 at exactly 12 unpinned threads (frontier/deltas/2026-12-25-release-0537-sweep-adopts.md). The retune ships in this release, so fbc95900 is superseded by the retune's merge commit. candidate_pin is updated once that commit exists, and steps 1 to 4 run again on it, with the sweep registered in docs/journal/2026-12-25-recalibration-0537-retuned-registration.md.
+
 The holder's steps (state in frontier/deltas/2026-12-24-release-0537-candidate-fbc95900.md):
 1. Every check on the candidate finishes without failure.
 2. Read the paired Benchmark of v0.5.36 against it, run 51658498283.
