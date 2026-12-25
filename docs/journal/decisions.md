@@ -999,3 +999,16 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 - **What it was weighed against:** the i9 readback, Wikidata x1 wall 0.582 and 0.525 of 0.5.36 at 2 and 3 threads (`frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md`), and the independent reading in review 6500110540 of #4028, which finds that no decoding code changed at 4 threads and recommends accepting.
 - **Decision:** (1) #4028 merges with this one flag accepted, once its other gates pass; it merged as `fbc95900`. (2) The flag is neither rescored nor measured again to remove it. (3) Rule 3 is unchanged for every other change, including later flags on this cell. (4) A focused 0.5.37 release follows.
 - **Applies:** #4028, `low-thread-open-unification`, the 0.5.37 release.
+
+## 2026-12-25: the `pattern` 4-thread CI flag on #4025 is accepted, for that change alone
+
+- **Source:** Louis, in the project chat on 25 December 2026 (RULES A4, D), answering whether #4025 may merge with a secondary loss that PERFORMANCE-POLICY section 2 rule 3 does not accept.
+- **Observed:** 2026-12-25, 13:35 UTC.
+- **Owner's words, verbatim:**
+
+> I accept the specific CI pattern regression at four threads for #4025 at head 83eb821b (+5.4%, 95% interval +1.3% to +9.7%, about 1 ms), given the verified Wikidata gains and CLEARED text recheck. Record this decision without changing the general performance policy. Proceed with independent integration review and the focused 0.5.38 release once its normal qualification gates pass.
+
+- **The flagged result, which stands:** CI's paired bench at `83eb821b` against `f97f3b68` (run 51764056432, 10 rounds, Xeon 6975P-C) reads `pattern` at 4 threads +5.4% (+1.3%, +9.7%) wall, about 1 ms, with CPU −1.0% (−4.3%, +2.5%) and peak memory +5.0%. Neither Wikidata nor `text` gains at 4 threads there. Three earlier heads read that cell +0.1%, +0.7% and +0.8%. The i9 runs did not include `pattern`.
+- **What it was weighed against:** on the i9, Wikidata x4 wall 0.926 to 0.958 of master from 8 to 20 threads, and the re-run of `text` at 2 threads, 1.0015 [0.9878, 1.0155] (`frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md`, `frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md`).
+- **Decision:** (1) #4025 may merge with this one flag accepted, once it has an independent integration review and its other gates pass. (2) Rule 3 is unchanged for every other change, including later flags on this cell. (3) A focused 0.5.38 release follows, under its normal gates.
+- **Applies:** #4025, `scanner-adaptive-seam-composed`, the 0.5.38 release.
