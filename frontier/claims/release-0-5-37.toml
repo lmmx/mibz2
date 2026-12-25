@@ -9,7 +9,7 @@ candidate_pin = "24c75b11588908ac39a310ca4069f28cc2302273"
 previous_release = "8915673701f3867c67e6155d46f53c3b4095dbf7"
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0537"]
-needs_louis = ""
+needs_louis = "Workstation queue not picking up work since 05:51 UTC on 25 December 2026: ready/bench-release-scaling was set at 72dc6885 by 08:19 UTC and had no started.json receipt at 08:33. On the i9, start `just workstation-queue --wait 8` (recommended: four History runs, about 280 minutes, are still to run, one signalled at a time). 0.5.37 is already published; only its History charts wait on this."
 question = """
 Release mibz2 0.5.37 by docs/RELEASING.md (owner direction, 24 December 2026: "proceed with the focused 0.5.37 release"), from 24c75b11588908ac39a310ca4069f28cc2302273, the merge of #4052.
 
