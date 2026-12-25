@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.37](https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37) - 2026-12-25
+
+### Performance
+
+- `BzReader::parallel` runs 6 workers instead of 7 when asked for 10 threads pinned one per core on a ten-core machine. On an i9-10900K, *text* takes about 9% less time and peak memory is 4% to 11% lower; Wikidata is level.
+- `BzReader::parallel` runs 7 workers instead of 8 when asked for exactly 12 threads on a ten-core machine with its threads unpinned. On an i9-10900K, Wikidata takes about 2% less time and *text* about 12% less, with 6% to 9% less peak memory.
+- `BzReader::parallel` is much faster with 2 or 3 threads. On an i9-10900K one Wikidata copy takes 0.58 of 0.5.36's time at 2 threads and 0.52 at 3, with 0.54 and 0.44 of its peak memory; four copies take 0.58 and 0.56, and 1,200 distinct blocks 0.67 and 0.61. **Trade-off:** *text* at 2 threads takes about 1.5% longer (0.3 ms on a 16 ms call).
 ## [0.5.36](https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36) - 2026-12-24
 
 ### Performance

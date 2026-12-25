@@ -42,9 +42,9 @@ def run(*argv):
 def data(name):
     if name == "source":
         tar = run("git", "-C", run("git", "rev-parse", "--show-toplevel").decode().strip(),
-                  "archive", "--format=tar", V0535, "--", ":(glob)**/*.rs")
+                  "archive", "--format=tar", V0535)
         with tarfile.open(fileobj=io.BytesIO(tar)) as t:
-            return b"".join(t.extractfile(m).read() for m in t if m.isfile())[:LIMIT]
+            return b"".join(t.extractfile(m).read() for m in t if m.isfile() and m.name.endswith(".rs"))[:LIMIT]
     root = Path(run("rustc", "--print", "sysroot").decode().strip())
     if name == "exe":
         return (root / "bin/cargo").read_bytes()
