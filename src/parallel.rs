@@ -626,8 +626,8 @@ impl StreamDecoder {
     /// physical cores, the kernels and an unlimited quota, never the CPU's identity), fewer
     /// workers than the plan's, the window scaled to them (`window`: 4 blocks a worker at 4
     /// a thread asked), the very decoder the measured arms built:
-    /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 7/28 (`workers(7,
-    ///   28, k, true)`); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before); at 4,
+    /// - pinned one CPU a core on exactly the threads asked: at 10, lazy 6/24 (`workers(6,
+    ///   24, k, true)`, from 0.5.37; 7/28 before); at 8, lazy 6/24; at 6, lazy 5/20 (from 0.5.7; eager before); at 4,
     ///   lazy 3/12 (`workers(3, 12, k, true)`, from 0.5.26; eager 3/12 before);
     /// - on an affinity of whole cores (every core's SMT siblings, `shared_cores`) of at
     ///   least `SHARED_FROM_CORES` physical cores, at least as many threads asked as cores:
@@ -758,7 +758,7 @@ impl StreamDecoder {
     /// (`Plan::for_threads`), the same window, the same threads, so that a bench arm built
     /// this way differs from production in the kernel alone (the 12-byte rules arm,
     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
-    /// (`trimmed`: 7 pinned from 10 threads, 6 unpinned at 10, 7 at 12 and 8 elsewhere from 11, 6 pinned at 8, 5 pinned at 6, the
+    /// (`trimmed`: 6 pinned from 10 threads, 6 unpinned at 10, 7 at 12 and 8 elsewhere from 11, 6 pinned at 8, 5 pinned at 6, the
     /// plan's own 2 to 7 unpinned at 2 to 7, 3 pinned at 4 from 0.5.26). Where production's
     /// decoder is not lazy workers, this is `new`.
     #[doc(hidden)]
@@ -3111,7 +3111,7 @@ pub const LAZY_FROM_THREADS: usize = 8;
 /// A full block's T-vector: 900,000 rows × 4 bytes
 const FULL_TABLE: f64 = 3.6e6;
 
-/// The fewest threads asked at which the pinned cell trims (`trim_cell`: lazy 7/28 where
+/// The fewest threads asked at which the pinned cell trims (`trim_cell`: lazy 6/24 where
 /// the plan is ten workers) and from which a shared affinity's cells hold
 /// (`shared_trims`)
 const TRIM_FROM_THREADS: usize = 10;
@@ -3582,8 +3582,13 @@ fn window(plan: Plan, threads: usize, slots: usize, trimmed: bool) -> usize {
 }
 
 /// The lazy workers the default decoder runs pinned one CPU a core on exactly 10 threads
-/// asked (`trim_cell`), in place of the plan's ten: lazy whatever `LAZY_FROM_THREADS` says
-pub const TRIMMED_WORKERS: usize = 7;
+/// asked (`trim_cell`), in place of the plan's ten: lazy whatever `LAZY_FROM_THREADS` says.
+/// 7 (window 28) to 0.5.36. The second 0.5.37 §5c sweep (`bench-recalibrate-0537-retuned` at
+/// 6ea9d4e0, pinned family, the frozen design) adopted lazy 6/24 over 7/28: Wikidata x4
+/// 0.9946 [0.9924, 0.9969] (Holm over 14 cells; the five sweeps before it lie between 0.9944
+/// and 1.0016), text 0.9066 [0.8767, 0.9376], random inconclusive, peak memory 0.89 to 0.96
+/// of 7/28's
+pub const TRIMMED_WORKERS: usize = 6;
 
 /// The fewest cores (and threads asked) one CPU a core (`pinned_one_a_core`) at which the
 /// default decoder takes `trim_cell`'s cells. Measured on the i9-10900K pinned within its
@@ -3901,7 +3906,9 @@ pub fn trimmed(threads: usize, plan: Plan, k: Kernels, m: &Machine) -> Option<(u
 /// **Pinned** one CPU on each of exactly the threads asked, no two on a core
 /// (`pinned_one_a_core`):
 /// - 10 threads, lazy 7/28 over lazy 10/40: 0.881 to 0.889 (`TRIMMED_WORKERS`; #515, LOG
-///   6943194948, and `bench-unpinned`'s pinned rows);
+///   6943194948, and `bench-unpinned`'s pinned rows); from 0.5.37, lazy 6/24 over lazy 7/28:
+///   0.9946 [0.9924, 0.9969] on Wikidata x4 and 0.9066 [0.8767, 0.9376] on text (the second
+///   0.5.37 §5c sweep, recalibrate-0537-retuned/run-20261225T012817Z);
 /// - 8 threads, lazy 6/24 over lazy 8/32: 0.925 [0.918, 0.933] (`TRIMMED_AT_EIGHT`;
 ///   `bench-workers-sweep-low`, LOG 6945639925, REVIEW 6946555118);
 /// - 6 threads, eager 5/20 over eager 6/24: 0.938 (`TRIMMED_AT_SIX`; `bench-eager-trim`, LOG
@@ -6005,7 +6012,7 @@ mod plan_tests {
         assert_eq!(pin(8, w(8), 8), on.then_some(6));
         assert_eq!(pin(6, w(6), 6), on.then_some(5));
         assert_eq!(pin(4, w(4), 4), on.then_some(3));
-        assert_eq!(pin(10, w(10), 10), on.then_some(7));
+        assert_eq!(pin(10, w(10), 10), on.then_some(6));
         let kind =
             |t: usize| trimmed(t, w(t), both, &Machine::of(10, 2, 20 << 20).pinned(t)).map(|c| c.1);
         assert_eq!(kind(10), on.then_some(true));
@@ -6029,7 +6036,7 @@ mod plan_tests {
             assert_eq!(cell(t, w(t)), None, "{t}");
         }
         // from 10, 8 lazy workers unpinned (`shared_workers(10)`; 7 before §76), 6 at exactly
-        // 10 and 7 at exactly 12 (`shared_workers_at`, the 0.5.35 and 0.5.37 §5c sweeps), 7 pinned
+        // 10 and 7 at exactly 12 (`shared_workers_at`, the 0.5.35 and 0.5.37 §5c sweeps), 6 pinned
         for t in [10, 11, 12, 16, 20, 64] {
             assert_eq!(
                 cell(t, w(10)),
@@ -6100,7 +6107,7 @@ mod plan_tests {
     /// core on exactly the threads asked (`Machine::pinned`), the default decoder at 4
     /// a thread asked is, through each public entry point, the very decoder the bench arm
     /// measured, its kernel, threads and window:
-    /// - at 10 threads, lazy 7/28, and at 8, lazy 6/24: `ab`'s `mibz2-occ-N-S`,
+    /// - at 10 threads, lazy 6/24 (7/28 to 0.5.36), and at 8, lazy 6/24: `ab`'s `mibz2-occ-N-S`,
     ///   `workers(n, 4n, k, true)`. The lazy letters are this dispatch's own:
     ///   `Plan::Workers(7)` and `Plan::Workers(6)` are not lazy, since `LAZY_FROM_THREADS`
     ///   stays 8;
@@ -6470,7 +6477,7 @@ mod plan_tests {
     /// and 6948628221; `Machine::pinned`). The cells read the affinity's shape, not the CPU:
     /// - pinned one CPU on each of exactly the threads asked, no two on a core
     ///   (`pinned_one_a_core`), as every sweep measured them: lazy 3/12 at 4 (pinned 0-3;
-    ///   eager to 0.5.25), lazy 5/20 at 6 (0-5), lazy 6/24 at 8 (0-7), lazy 7/28 at 10 (0-9);
+    ///   eager to 0.5.25), lazy 5/20 at 6 (0-5), lazy 6/24 at 8 (0-7), lazy 6/24 at 10 (0-9; 7/28 to 0.5.36);
     /// - every SMT sibling of ten cores (`shared_cores`, unpinned), from 10 threads: lazy
     ///   8/32 (`shared_workers(10)`, journal §76; lazy 7/28 before, measured unpinned at 0.873
     ///   of 10/40); below 10 threads no cell (the plan's own workers, lazy at 2 to 7 by
@@ -6507,7 +6514,7 @@ mod plan_tests {
             (4, 3, true, None),
             (6, 5, true, None),
             (8, 6, true, None),
-            (10, 7, true, Some((shared_workers_at(10, 10), true))),
+            (10, 6, true, Some((shared_workers_at(10, 10), true))),
         ] {
             for (what, m, cell) in [
                 (
@@ -7411,7 +7418,7 @@ mod plan_tests {
             assert_eq!(at("0-3", 4), Some((TRIMMED_AT_FOUR, true)));
             assert_eq!(at("0-7", 8), Some((TRIMMED_AT_EIGHT, true)));
             // (unpinned at 10: 6 lazy workers, the 0.5.35 §5c sweep; from 11, 8 but for 12's 7;
-            // pinned 0-9: 7)
+            // pinned 0-9: 6)
             assert_eq!(at("0-19", 10), Some((SHARED_AT_CORES_WORKERS, true)));
             assert_eq!(at("0-9", 10), Some((TRIMMED_WORKERS, true)));
             // (unpinned at 4: no cell; the untrimmed default's own lazy workers)

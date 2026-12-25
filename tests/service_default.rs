@@ -252,7 +252,7 @@ fn the_existing_plan_otherwise() {
         (small, 10, false, 10, false),
         // pinned one CPU a core on exactly the threads asked, as the sweeps measured: the
         // machine is the i9's whatever the mask, so the cells trim (lazy 3/12 at 4 from 0.5.26,
-        // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
+        // lazy 5/20 at 6 from 0.5.7, lazy 6/24 at 8 and, from 0.5.37, at 10)
         (Machine::of(10, 2, 20 << 20).pinned(4), 4, false, 3, true),
         (Machine::of(10, 2, 20 << 20).pinned(6), 6, false, 5, true),
         // one CPU a core on more cores than the threads asked: never trimmed
@@ -260,7 +260,7 @@ fn the_existing_plan_otherwise() {
         (Machine::of(10, 2, 20 << 20).pinned(8), 6, false, 6, false),
         (Machine::of(10, 2, 20 << 20).pinned(10), 8, false, 8, false),
         (Machine::of(10, 2, 20 << 20).pinned(8), 8, false, 6, true),
-        (Machine::of(10, 2, 20 << 20).pinned(10), 10, false, 7, true),
+        (Machine::of(10, 2, 20 << 20).pinned(10), 10, false, 6, true),
         (Machine::of(10, 2, 20 << 20).pinned(7), 7, false, 6, true),
         (Machine::of(10, 2, 20 << 20).pinned(9), 9, false, 7, true),
         // fewer cores than the threads asked: never trimmed

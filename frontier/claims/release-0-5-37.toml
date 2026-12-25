@@ -18,6 +18,8 @@ Two changes to src/ since v0.5.36:
 - #4046: 7 lazy workers instead of 8 at exactly 12 unpinned threads on ten cores. The section 5c sweep at the first candidate, fbc959009975b558292b758d7c287ce168fe9512 (#4028's merge), adopted it (frontier/deltas/2026-12-25-release-0537-sweep-adopts.md), and section 5c ships it in the same release.
 "Focused" is read as #4028 and whatever its gates require: #3923, #3940, #3992, #4025 and #4027 are not waited for.
 
+State, 25 December: the section 5c sweep at 6ea9d4e0 adopted lazy 6/24 at 10 threads pinned one a core (frontier/deltas/2026-12-25-release-0537-second-sweep-adopts.md). The retune ships in this release, so 6ea9d4e0 is superseded by the retune's merge commit. candidate_pin is updated once that commit exists, and steps 1 to 4 run again on it, with the sweep registered in docs/journal/2026-12-25-recalibration-0537-r3-registration.md.
+
 The holder's steps (state in frontier/deltas/2026-12-25-release-0537-candidate-6ea9d4e0.md):
 1. Every check on the candidate finishes without failure.
 2. Read the paired Benchmark of v0.5.36 against it, run 51701333026.
