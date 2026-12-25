@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-dispatch-i9/20261225T110540Z-30e6b3e34668",
+ "bundle": "stream-dispatch-i9/run-20261225T110545Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "4459bdae2afdea72cb57b1a56f3e570c425219d3",
+ "head": "",
+ "outcome": "CONTRACT PASS; CELLS REJECT pinned=8,10",
+ "repo": "lmmx/mibz2",
+ "run": "stream-dispatch-i9/run-20261225T110545Z",
+ "schema": 1,
+ "sha256": "12ec2e841eb5d8efd25f4471843cd96175c03e0f1bc39f95031371f0741ba5d3",
+ "size": 9487242
+}
