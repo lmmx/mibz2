@@ -1,0 +1,60 @@
+pair.py, 4-vCPU VM, 4 workers, default builds, 24 December 2026. logT = 40 MB of log lines drawn from T made-up templates, bzip2 -9; lN as small-blocks-vm.txt.
+once2 = the base-features build; fixed2 = 3e28f5db's front; fixed3 = the check inside the loop's function; fixed5 = three functions.
+
+First rounds:
+def log300.bz2 workers=4 rounds=24 hash=c89a5e40c71c4115
+  once2            median    21.12 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed2           median    17.43 ms  later 0.8369 [0.8137, 0.8607]  first 0.8621 [0.8385, 0.8863]
+  fixed3           median    17.75 ms  later 0.8352 [0.8124, 0.8587]  first 0.8707 [0.8430, 0.8994]
+def log450.bz2 workers=4 rounds=24 hash=98bd0a2a24f22fd4
+  once2            median    29.85 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed2           median    34.59 ms  later 1.1371 [1.1081, 1.1668]  first 1.1476 [1.1106, 1.1857]
+  fixed3           median    30.54 ms  later 1.0086 [0.9854, 1.0324]  first 1.0185 [0.9780, 1.0606]
+def log700.bz2 workers=4 rounds=24 hash=ab59f413d256c17a
+  once2            median    42.83 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed2           median    44.13 ms  later 1.0371 [1.0111, 1.0636]  first 1.0351 [1.0096, 1.0612]
+  fixed3           median    42.10 ms  later 0.9797 [0.9606, 0.9992]  first 0.9872 [0.9551, 1.0205]
+def wikidata.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  fixed2           median    93.95 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed3           median    95.37 ms  later 1.0111 [0.9829, 1.0402]  first 1.0208 [0.9845, 1.0583]
+
+The extension:
+def log450.bz2 workers=4 rounds=100 hash=98bd0a2a24f22fd4
+  once2            median    29.27 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed3           median    30.29 ms  later 1.0398 [1.0267, 1.0531]  first 1.0329 [1.0123, 1.0540]
+def wikidata.bz2 workers=4 rounds=100 hash=7c8f9ec6cf35f47a
+  fixed2           median    94.74 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed3           median    95.17 ms  later 1.0080 [0.9974, 1.0187]  first 0.9959 [0.9791, 1.0130]
+
+fixed5:
+def log300.bz2 workers=4 rounds=24 hash=c89a5e40c71c4115
+  once2            median    20.03 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    16.04 ms  later 0.8292 [0.7843, 0.8766]  first 0.8667 [0.8263, 0.9091]
+def log700.bz2 workers=4 rounds=24 hash=ab59f413d256c17a
+  once2            median    36.71 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    36.74 ms  later 0.9906 [0.9391, 1.0450]  first 0.9760 [0.9201, 1.0353]
+def log450.bz2 workers=4 rounds=100 hash=98bd0a2a24f22fd4
+  once2            median    28.63 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    29.60 ms  later 1.0377 [1.0248, 1.0507]  first 1.0349 [1.0144, 1.0559]
+def wikidata.bz2 workers=4 rounds=100 hash=7c8f9ec6cf35f47a
+  fixed2           median    92.75 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    92.89 ms  later 1.0050 [0.9961, 1.0140]  first 1.0048 [0.9850, 1.0250]
+def l1.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    74.45 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    50.71 ms  later 0.6873 [0.6625, 0.7130]  first 0.6940 [0.6641, 0.7252]
+def l2.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    55.15 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    38.63 ms  later 0.7011 [0.6804, 0.7224]  first 0.6913 [0.6676, 0.7158]
+def l4.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    37.05 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed5           median    32.94 ms  later 0.8965 [0.8817, 0.9115]  first 0.9163 [0.8911, 0.9421]
+
+callgrind, 2 workers, instructions of a call, and of the front's functions on Wikidata x1 (fixed2 598,242,572; fixed5 598,659,658):
+wikidata fixed2 3115871333
+wikidata fixed3 3130214570
+wikidata once2 3487400742
+log450 fixed3 967342160
+log450 once2 958068049
+log450 fixed2 1109384000
+log450 fixed5 966246816
+wikidata fixed5 3123228303

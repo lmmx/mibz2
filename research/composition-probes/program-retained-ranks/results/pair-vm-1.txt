@@ -1,0 +1,20 @@
+def wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    76.32 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    74.99 ms  later 0.9909 [0.9638, 1.0187]  first 1.0239 [0.9506, 1.1028]
+  program-split    median    74.99 ms  later 0.9795 [0.9485, 1.0114]  first 0.9835 [0.9279, 1.0424]
+  front-ranks      median    70.34 ms  later 0.9330 [0.9139, 0.9525]  first 0.9777 [0.9328, 1.0247]
+def h05.blocks.bz2 workers=4 rounds=16 hash=cc6d4144672cfe07
+  base             median    72.20 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    70.69 ms  later 0.9801 [0.9688, 0.9914]  first 0.9824 [0.9612, 1.0040]
+  program-split    median    69.22 ms  later 0.9570 [0.9406, 0.9737]  first 0.9577 [0.9290, 0.9873]
+  front-ranks      median    66.45 ms  later 0.9135 [0.8998, 0.9274]  first 0.9206 [0.8963, 0.9457]
+jcc wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    74.18 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    73.15 ms  later 0.9795 [0.9726, 0.9865]  first 0.9826 [0.9757, 0.9895]
+  program-split    median    72.31 ms  later 0.9696 [0.9618, 0.9774]  first 0.9710 [0.9630, 0.9791]
+  front-ranks      median    68.69 ms  later 0.9294 [0.9225, 0.9364]  first 0.9379 [0.9298, 0.9462]
+jcc h05.blocks.bz2 workers=4 rounds=16 hash=cc6d4144672cfe07
+  base             median    71.36 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  program-ranks    median    70.17 ms  later 0.9830 [0.9752, 0.9908]  first 0.9891 [0.9634, 1.0155]
+  program-split    median    68.38 ms  later 0.9575 [0.9501, 0.9649]  first 0.9656 [0.9559, 0.9754]
+  front-ranks      median    64.59 ms  later 0.9106 [0.9003, 0.9209]  first 0.9249 [0.9136, 0.9363]

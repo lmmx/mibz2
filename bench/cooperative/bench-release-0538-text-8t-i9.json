@@ -1,0 +1,65 @@
+{
+ "schema": 2,
+ "purpose": "comparative-development",
+ "investigation": "release-0-5-38",
+ "investigation_budget_seconds": 3600,
+ "roles": {
+  "candidate": "1167b7d6c46f031a12facd7c44b9ec3266155620",
+  "baseline": "726072171020517853f96e9714f7ac6af80faf56"
+ },
+ "note": "Registered, frozen before its data: research/composition-probes/release-0538-text-8t/README.md. The one re-run PERFORMANCE-POLICY section 2 allows a flagged primary loss: text at eight threads, which failed 0.5.38's release preflight (1.0310 [1.0010, 1.0619] over 12 rounds). Runs only if Louis chooses it. Same pair, file, placement, settle and held spinner as the preflight, 640 paired rounds. Scored by score.py there. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds.",
+ "batches": 8,
+ "rounds_per_batch": 80,
+ "warmups": 1,
+ "batch_seconds": 480,
+ "budget_seconds": 3600,
+ "measure": {
+  "ab": "target/release/examples/ab",
+  "prepare": [
+   "cargo",
+   "build",
+   "--release",
+   "--example",
+   "ab",
+   "--locked"
+  ],
+  "arms": [
+   "candidate@research/composition-probes/release-0538-text-8t/child.sh",
+   "base@research/composition-probes/release-0538-text-8t/child.sh"
+  ],
+  "threads": [
+   8
+  ],
+  "files": {
+   "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c"
+  },
+  "args": [
+   "--settle",
+   "2",
+   "--spread",
+   "--hold-cpu",
+   "auto",
+   "--hold-max-threads",
+   "10",
+   "--sysfs-state"
+  ],
+  "settle": {
+   "seconds": 60,
+   "interval": 1
+  },
+  "telemetry": false,
+  "regime": {
+   "equal": [
+    "env.cpus_allowed",
+    "env.cores",
+    "env.core_cpus",
+    "env.cpu_quota.state",
+    "env.cpu_quota.cpus",
+    "env.machine.cpufreq_driver",
+    "env.machine.governor",
+    "env.machine.epp",
+    "env.machine.turbo"
+   ]
+  }
+ }
+}

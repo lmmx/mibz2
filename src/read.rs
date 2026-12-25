@@ -255,7 +255,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
     ///
-    /// From eight threads on eight or more physical cores with their SMT siblings, and no CPU quota
+    /// From eight threads on eight or more physical cores, with their SMT siblings or with one CPU for each thread, and no CPU quota
     /// (`parallel::stream_pool_plan`), a pool of threads reads and decodes whole blocks instead,
     /// while the blocks' headers say that suits them: the same bytes, and the same errors at the same place.
     pub fn parallel(r: R, threads: usize) -> Self {
@@ -1162,9 +1162,20 @@ mod in_memory_tests {
         let mixed = [bzip2(&suits, "-1"), walks.clone()].concat();
         for (z, start) in [(&walks, true), (&mixed, false)] {
             for cores in [8, 9, 10, 12, 16] {
-                for threads in [8, cores, cores + 2, 2 * cores] {
-                    let m = Machine::of(cores, 2, 20 << 20);
-                    let what = format!("{cores} cores, {threads} threads, from the start: {start}");
+                for (threads, pinned) in [
+                    (8, false),
+                    (cores, false),
+                    (cores + 2, false),
+                    (2 * cores, false),
+                    (cores, true),
+                ] {
+                    let mut m = Machine::of(cores, 2, 20 << 20);
+                    if pinned {
+                        m = m.pinned(cores);
+                    }
+                    let what = format!(
+                        "{cores} cores, {threads} threads, pinned: {pinned}, from the start: {start}"
+                    );
                     let planned = stream_pool_plan(threads, k, &m).is_some();
                     let (got, built) = with_machine(m.clone(), || {
                         observe_builds(|| {

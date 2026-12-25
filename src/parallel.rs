@@ -14,7 +14,7 @@
 //! before it reads the next. A slot holds a block's symbols (1.8 MB at most) and its
 //! decoded bytes (about 1 MB of JSON; at most ~46 MB for a block of runs only); each
 //! worker keeps ~7 MB of buffers; the input held is the chunks queued (`INPUT_QUEUE`) and
-//! the scanner's window (its lookahead, 2 MB, from the block being read on). Buffers are
+//! the scanner's window (a chunk, and the one after it at a chunk's end). Buffers are
 //! reused from block to block, not allocated each time. The plain workers' decoder also
 //! caps the decoded bytes waiting for the reader (`READY_BYTES`): past them, both the
 //! scanner and the workers stay within `Cap::floor` blocks (`threads + 2`) ahead of the
@@ -1159,8 +1159,8 @@ impl StreamDecoder {
     /// A buffer for the next `write`, reusing an input chunk the scanner is done with where
     /// there is one (its length and contents are whatever they were: a caller resizes it
     /// and overwrites it), else an empty Vec, which a caller replaces with a zeroed one
-    /// (`vec![0; n]`, which a short input faults in only as far as it reaches). At most one
-    /// chunk is kept spare. Saves a writer allocating, and faulting in, every chunk.
+    /// (`vec![0; n]`, which a short input faults in only as far as it reaches). At most
+    /// `SPARE_CHUNKS` are kept. Saves a writer allocating, and faulting in, every chunk.
     #[doc(hidden)]
     pub fn spare(&self) -> Vec<u8> {
         self.shared.lock().free_in.pop().unwrap_or_default()
@@ -1251,57 +1251,142 @@ impl Drop for StreamDecoder {
     }
 }
 
-/// The scanner's input: chunks from the channel, held from the block being read on
+/// The input chunks kept for the writer (`StreamDecoder::spare`): as many as can be queued,
+/// and the one it fills. A chunk freed instead returns its pages on the scanner's thread, in
+/// the middle of its work
+const SPARE_CHUNKS: usize = INPUT_QUEUE + 1;
+/// Bytes copied into the seam past those asked for, so that the blocks up to the next chunk's
+/// start are read without copying again
+const SEAM_EXTRA: usize = 128 << 10;
+
+/// The scanner's input: chunks from the channel, held from the block being read on.
+///
+/// A chunk is read where the writer put it. A view that runs past its end takes the next
+/// chunk (`next`) and copies only the bytes on either side of the boundary, those held and
+/// those asked for, into a buffer kept for it (`seam`). Once every byte before `next` is
+/// released, `next` becomes the window, uncopied.
 struct ChannelSource<'a> {
     rx: Receiver<Vec<u8>>,
+    /// the window: a writer's chunk, or the seam (`in_seam`)
     buf: Vec<u8>,
     /// the absolute offset of buf[0]
     base: u64,
     released: u64,
     eof: bool,
+    /// the chunk taken after the window's (empty: none), and the absolute offset of next[0].
+    /// In the seam, the window's last bytes are the first of `next`
+    next: Vec<u8>,
+    next_base: u64,
+    /// the seam's buffer, while it is not the window
+    seam: Vec<u8>,
+    in_seam: bool,
     shared: &'a Shared,
+}
+
+impl ChannelSource<'_> {
+    fn new(rx: Receiver<Vec<u8>>, shared: &Shared) -> ChannelSource<'_> {
+        ChannelSource {
+            rx,
+            buf: Vec::new(),
+            base: 0,
+            released: 0,
+            eof: false,
+            next: Vec::new(),
+            next_base: 0,
+            seam: Vec::new(),
+            in_seam: false,
+            shared,
+        }
+    }
+
+    /// The absolute offset of the window's end
+    fn end(&self) -> u64 {
+        self.base + self.buf.len() as u64
+    }
+
+    /// A chunk done with, for the writer's next (`StreamDecoder::spare`)
+    fn recycle(&self, chunk: Vec<u8>) {
+        if chunk.capacity() > 0 {
+            let mut st = self.shared.lock();
+            if st.free_in.len() < SPARE_CHUNKS {
+                st.free_in.push(chunk);
+            }
+        }
+    }
+
+    /// `next`, nothing before it held, as the window
+    fn enter_next(&mut self) {
+        let old = std::mem::replace(&mut self.buf, std::mem::take(&mut self.next));
+        self.base = self.next_base;
+        if self.in_seam {
+            self.seam = old;
+            self.in_seam = false;
+        } else {
+            self.recycle(old);
+        }
+    }
+
+    /// The window lengthened from `next`, to `need` and a little past it (or to `next`'s
+    /// end), in the seam
+    fn extend_from_next(&mut self, need: u64) {
+        let held = (self.released - self.base) as usize;
+        let from = (self.end() - self.next_base) as usize;
+        let upto = (need + SEAM_EXTRA as u64 - self.next_base).min(self.next.len() as u64) as usize;
+        if !self.in_seam {
+            let mut seam = std::mem::take(&mut self.seam);
+            seam.clear();
+            seam.reserve(self.buf.len() - held + upto - from);
+            seam.extend_from_slice(&self.buf[held..]);
+            let chunk = std::mem::replace(&mut self.buf, seam);
+            self.base = self.released;
+            self.in_seam = true;
+            self.recycle(chunk);
+        } else if held >= COMPACT || self.buf.len() + (upto - from) > self.buf.capacity() {
+            // (chunks shorter than a view: the seam runs over several)
+            self.buf.drain(..held);
+            self.base = self.released;
+        }
+        self.buf.extend_from_slice(&self.next[from..upto]);
+        if upto == self.next.len() {
+            let spent = std::mem::take(&mut self.next);
+            self.recycle(spent);
+        }
+    }
 }
 
 impl Source for ChannelSource<'_> {
     fn view(&mut self, from: u64, want: usize) -> Result<(&[u8], bool), ErrorKind> {
-        while !self.eof && self.base + (self.buf.len() as u64) < from + want as u64 {
-            mark!(InputWait);
-            match self.rx.recv() {
-                Ok(mut chunk) => {
-                    mark!(InputGot);
-                    let drop_n = (self.released - self.base) as usize;
-                    if drop_n == self.buf.len() {
-                        // (nothing held: the chunk is the window, the window's buffer spare)
-                        std::mem::swap(&mut self.buf, &mut chunk);
-                        self.base = self.released;
-                    } else {
-                        if drop_n >= COMPACT {
-                            self.buf.drain(..drop_n);
-                            self.base = self.released;
-                        }
-                        self.buf.extend_from_slice(&chunk);
+        let need = from + want as u64;
+        while !self.eof && self.end() < need {
+            if self.next.is_empty() {
+                mark!(InputWait);
+                match self.rx.recv() {
+                    Ok(chunk) => {
+                        mark!(InputGot);
+                        self.next = chunk;
+                        self.next_base = self.end();
                     }
-                    // (the chunk's buffer, done with, for the writer's next: `spare`; one kept)
-                    if chunk.capacity() > 0 {
-                        let mut st = self.shared.lock();
-                        if st.free_in.is_empty() {
-                            st.free_in.push(chunk);
-                        }
+                    Err(_) => {
+                        mark!(InputEnd);
+                        self.eof = true;
                     }
-                    mark!(
-                        Window,
-                        crate::trace::NONE,
-                        self.base + self.buf.len() as u64 - self.released,
-                        self.buf.capacity()
-                    );
                 }
-                Err(_) => {
-                    mark!(InputEnd);
-                    self.eof = true;
+                if self.shared.lock().cancelled {
+                    return Err(ErrorKind::Cancelled);
                 }
             }
-            if self.shared.lock().cancelled {
-                return Err(ErrorKind::Cancelled);
+            if !self.next.is_empty() {
+                if self.released >= self.next_base {
+                    self.enter_next();
+                } else {
+                    self.extend_from_next(need);
+                }
+                mark!(
+                    Window,
+                    crate::trace::NONE,
+                    self.end() - self.released,
+                    self.buf.capacity()
+                );
             }
         }
         let i = (from - self.base) as usize;
@@ -1310,6 +1395,219 @@ impl Source for ChannelSource<'_> {
 
     fn release(&mut self, upto: u64) {
         self.released = self.released.max(upto);
+    }
+}
+
+#[cfg(test)]
+mod channel_source_tests {
+    use super::*;
+
+    /// Randomized parity across chunk boundaries (empty chunks, tiny chunks, multi-MiB chunks),
+    /// varying lookahead requests (64 KiB to 3 MiB), seam entries, compactions, swaps, and
+    /// lock-free cancellation.
+    #[test]
+    fn views_are_the_input() {
+        let mut x = 0x9e37_79b9_7f4a_7c15u64;
+        let mut rng = move |n: u64| {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            x % n.max(1)
+        };
+        let (mut seams, mut swaps) = (0usize, 0usize);
+        for case in 0..96 {
+            let len = 1 + rng(if case % 2 == 0 { 9_000_000 } else { 400_000 }) as usize;
+            let data: Vec<u8> = (0..len)
+                .map(|i| ((i as u64).wrapping_mul(251) ^ (case as u64)) as u8)
+                .collect();
+            let shared = Shared::new(4, None);
+            let (tx, rx) = channel();
+            let mut pos = 0usize;
+            while pos < len {
+                if rng(7) == 0 {
+                    tx.send(Vec::new()).unwrap();
+                }
+                let chunk_len = match rng(5) {
+                    0 => 1 + rng(64) as usize,
+                    1 => 1 + rng(65_536) as usize,
+                    2 => 1 + rng(512 << 10) as usize,
+                    _ => (1 << 20) + rng(4 << 20) as usize,
+                }
+                .min(len - pos);
+                tx.send(data[pos..pos + chunk_len].to_vec()).unwrap();
+                pos += chunk_len;
+            }
+            if rng(2) == 0 {
+                tx.send(Vec::new()).unwrap();
+            }
+            drop(tx);
+            let mut src = ChannelSource::new(rx, &shared);
+            let mut from = 0usize;
+            while from < len {
+                let want = match rng(4) {
+                    0 => 64 << 10,
+                    1 => 128 << 10,
+                    2 => 1 << 20,
+                    _ => 3 << 20,
+                };
+                let was_in_seam = src.in_seam;
+                let (got, eof) = src.view(from as u64, want).unwrap();
+                assert_eq!(got, &data[from..from + got.len()]);
+                assert!(eof || got.len() >= want);
+                if src.in_seam {
+                    seams += 1;
+                } else if was_in_seam {
+                    swaps += 1;
+                }
+                // Exercise growing retry without advancing `from` on 1 in 6 steps.
+                if rng(6) == 0 && !eof {
+                    let bigger = want + (256 << 10);
+                    let (got2, eof2) = src.view(from as u64, bigger).unwrap();
+                    assert_eq!(got2, &data[from..from + got2.len()]);
+                    assert!(eof2 || got2.len() >= bigger);
+                }
+                let step = (1 + rng(400_000) as usize).min(len - from);
+                from += step;
+                src.release(from as u64);
+            }
+            let (tail, eof) = src.view(len as u64, 16).unwrap();
+            assert!(eof && tail.is_empty());
+        }
+        assert!(seams > 0 && swaps > 0, "seams={seams} swaps={swaps}");
+
+        // Lock-free cancellation via `cancel_locked` returns `Err(ErrorKind::Cancelled)`.
+        let shared_c = Shared::new(4, None);
+        let (tx_c, rx_c) = channel();
+        tx_c.send(vec![1u8; 64]).unwrap();
+        {
+            let mut st = shared_c.lock();
+            shared_c.cancel_locked(&mut st);
+        }
+        let mut src_c = ChannelSource::new(rx_c, &shared_c);
+        assert_eq!(src_c.view(0, 128), Err(ErrorKind::Cancelled));
+        drop(tx_c);
+    }
+
+    /// End-to-end parallel decode parity against `crate::decode` across single-chunk,
+    /// mid-seam EOF, multi-chunk boundary straddling, empty chunks, sudden compressible ->
+    /// incompressible transition (forcing overrun retry across a seam), and malformed inputs
+    /// straddling seams.
+    #[test]
+    fn stream_decoder_seam_and_error_parity() {
+        use bzip2::write::BzEncoder;
+        use bzip2::Compression;
+        use std::io::Write;
+
+        // Prefix with small highly-compressible streams (drives adaptive lookahead down to the
+        // 64 KiB floor), followed by multi-MiB incompressible-ish level-9 blocks (forcing
+        // overrun retry growth and crossing multiple chunk seams).
+        let mut bz = Vec::new();
+        for _ in 0..20 {
+            let mut enc = BzEncoder::new(&mut bz, Compression::new(1));
+            enc.write_all(&vec![b'a'; 20_000]).unwrap();
+            enc.finish().unwrap();
+        }
+        let mut x = 0x517c_c1b7_2722_0a95u64;
+        let mut raw = vec![0u8; 5_200_000];
+        for b in &mut raw {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            *b = (x & 0x3f) as u8;
+        }
+        {
+            let mut enc = BzEncoder::new(&mut bz, Compression::new(9));
+            enc.write_all(&raw).unwrap();
+            enc.finish().unwrap();
+        }
+        assert!(
+            bz.len() > (2 << 20),
+            "compressed fixture must exceed 2 MiB (got {})",
+            bz.len()
+        );
+        let ref_bytes = crate::decode(&bz).unwrap();
+
+        let decode_chunks = |chunks: Vec<Vec<u8>>| -> Result<Vec<u8>, Error> {
+            let dec = Arc::new(StreamDecoder::new(4, 8, Kernels::detect()));
+            let dec_w = Arc::clone(&dec);
+            let feed = std::thread::spawn(move || {
+                for c in chunks {
+                    if dec_w.write(c).is_err() {
+                        break;
+                    }
+                }
+                dec_w.close();
+            });
+            let mut out = Vec::new();
+            let mut tmp = vec![0u8; 65_536];
+            let res = loop {
+                match dec.read(&mut tmp) {
+                    Ok(0) => break Ok(out),
+                    Ok(n) => out.extend_from_slice(&tmp[..n]),
+                    Err(e) => break Err(e),
+                }
+            };
+            let _ = feed.join();
+            res
+        };
+
+        // 1. Single-chunk input (no seam allocated).
+        assert_eq!(decode_chunks(vec![bz.clone()]).unwrap(), ref_bytes);
+
+        // 2. Two-chunk input ending mid-seam.
+        let split_mid = bz.len() - 400_000;
+        assert_eq!(
+            decode_chunks(vec![bz[..split_mid].to_vec(), bz[split_mid..].to_vec()]).unwrap(),
+            ref_bytes
+        );
+
+        // 3. Multi-chunk boundaries smaller than lookahead, with empty chunks interspersed.
+        let mut small_chunks = Vec::new();
+        for (idx, c) in bz.chunks(350_000).enumerate() {
+            if idx % 2 == 0 {
+                small_chunks.push(Vec::new());
+            }
+            small_chunks.push(c.to_vec());
+        }
+        small_chunks.push(Vec::new());
+        assert_eq!(decode_chunks(small_chunks).unwrap(), ref_bytes);
+
+        // 4. Exact error parity (`kind`, `block`, `bit`) on malformed inputs straddling a seam.
+        let trunc = &bz[..bz.len() - 17];
+        assert_eq!(
+            decode_chunks(vec![
+                trunc[..trunc.len() - 300_000].to_vec(),
+                trunc[trunc.len() - 300_000..].to_vec(),
+            ])
+            .unwrap_err(),
+            crate::decode(trunc).unwrap_err(),
+            "truncated mid-seam error parity"
+        );
+
+        let mut trailing = bz.clone();
+        trailing.extend_from_slice(b"NOTBZ2");
+        assert_eq!(
+            decode_chunks(vec![
+                trailing[..trailing.len() - 250_000].to_vec(),
+                trailing[trailing.len() - 250_000..].to_vec(),
+            ])
+            .unwrap_err(),
+            crate::decode(&trailing).unwrap_err(),
+            "trailing garbage mid-seam error parity"
+        );
+
+        let mut bad_crc = bz.clone();
+        let n = bad_crc.len();
+        bad_crc[n - 2] ^= 0xff;
+        assert_eq!(
+            decode_chunks(vec![
+                bad_crc[..n - 250_000].to_vec(),
+                bad_crc[n - 250_000..].to_vec(),
+            ])
+            .unwrap_err(),
+            crate::decode(&bad_crc).unwrap_err(),
+            "corrupted CRC mid-seam error parity"
+        );
     }
 }
 
@@ -1329,14 +1627,11 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             return scan(shared, *sc, jobs);
         }
     }
-    let src = ChannelSource {
-        rx,
-        eof: first.is_err(),
-        buf: first.unwrap_or_default(),
-        base: 0,
-        released: 0,
-        shared,
-    };
+    let mut src = ChannelSource::new(rx, shared);
+    match first {
+        Ok(chunk) => src.next = chunk,
+        Err(_) => src.eof = true,
+    }
     scan(shared, Scanner::new(src), jobs)
 }
 
@@ -3798,9 +4093,9 @@ pub const STREAM_POOL_FROM_THREADS: usize = 8;
 
 /// The threads that decode, the caller among them, where `BzReader::parallel` runs the
 /// whole-block pool over its source (`pooled::stream_pool`) on machine `m`: from `STREAM_POOL_FROM_THREADS`
-/// threads, a core each at most, on a shared affinity (`shared_cores`) of at least
-/// `DIRECT_FROM_CORES` physical cores. `None`, the stream decoder, everywhere else: fewer threads or
-/// cores, another affinity, a CPU quota, missing kernels, a forced plan, or `with_general_from(usize::MAX)`.
+/// threads, a core each at most, on at least `DIRECT_FROM_CORES` physical cores, with an affinity that is
+/// shared (`shared_cores`) or one CPU for each thread, on cores of their own (`pinned_one_a_core`).
+/// `None`, the stream decoder, everywhere else: fewer threads or cores, another affinity, a CPU quota, missing kernels, a forced plan, or `with_general_from(usize::MAX)`.
 #[cfg(feature = "par-fused")]
 #[doc(hidden)]
 pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
@@ -3812,7 +4107,8 @@ pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize
         return None;
     }
     let t = m.target.as_ref()?;
-    (shared_cores(t) && t.phys >= from_cores(DIRECT_FROM_CORES).max(2)).then(|| threads.min(t.phys))
+    let placed = shared_cores(t) || pinned_one_a_core(threads, t);
+    (placed && t.phys >= from_cores(DIRECT_FROM_CORES).max(2)).then(|| threads.min(t.phys))
 }
 
 /// `stream_pool_plan` on this machine (`Machine::here`), cheap checks before reading affinity
@@ -5407,7 +5703,7 @@ mod plan_tests {
         }
 
         // `BzReader::parallel`'s pool: the shared affinities of eight cores or more, from eight
-        // threads, a core each at most
+        // threads, a core each at most; and eight cores or more with one CPU for each thread
         #[cfg(feature = "par-fused")]
         {
             for (t, m, want) in [
@@ -5417,6 +5713,8 @@ mod plan_tests {
                 (20, &ten, 10),
                 (8, &eight, 8),
                 (16, &eight, 8),
+                (8, &ten.clone().pinned(8), 8),
+                (10, &ten.clone().pinned(10), 10),
             ] {
                 assert_eq!(stream_pool_plan(t, both, m), on.then_some(want), "{t}T");
                 assert_eq!(stream_pool_plan(t, Kernels::scalar(), m), None);
@@ -5424,7 +5722,7 @@ mod plan_tests {
             for t in 0..8 {
                 assert_eq!(stream_pool_plan(t, both, &ten), None);
             }
-            for m in [&six, &four, &ten.clone().pinned(10), &ten.clone().pinned(4)] {
+            for m in [&six, &four, &ten.clone().pinned(9), &ten.clone().pinned(4)] {
                 for t in [4, 8, 10, 20] {
                     assert_eq!(stream_pool_plan(t, both, m), None);
                 }
