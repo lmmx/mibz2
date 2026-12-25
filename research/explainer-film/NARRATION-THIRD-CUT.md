@@ -295,7 +295,7 @@ But we found these words by walking, and walking is what we want to avoid. mibz2
 
 ### 11. The joins
 
-It can do that with the ribbons. Look at the last six rows, which end in A and start with N. When a walk comes down to one of these A's, it writes the A, goes straight up, and finds an N. None of these rows is gold, so it never has to stop here. Every walk that comes this way writes an A and then an N.
+mibz2 can find the first-return words without walking, by joining ribbons. Look at the last six rows, which end in A and start with N. When a walk comes down to one of these A's, it writes the A, goes straight up, and finds an N. None of these rows is gold, so it never has to stop here. Every walk that comes this way writes an A and then an N.
 
 [LOOK 2 | follow one path down to an A, straight up, and out along the N]
 
