@@ -1,0 +1,44 @@
+{
+ "at": "2026-12-25T07:54:56Z",
+ "commit": "569bf4c88e127fbc572d76065821e7718a24a332",
+ "components": {
+  "bench": "ad757324a8549503443789d11b23bd1fc7988a46ab378bfbb5f4aa55c3e88a57",
+  "build": {
+   "Cargo.lock": "8db910a44973f8eb8cb5a20edbce275c426299b6",
+   "Cargo.toml": "0f5ea3b2a6d0720f0f1618f8af62d9da83152afb",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "2c55e781d21c1e14157248fa89036f231ee37ddb",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "3de6da59122e45951faea1bd7c9edeb85eee63cd",
+   "tests": "b833354c81a42de3979722162a8924502f369ab6"
+  },
+  "definition": "a56053080e0799411f60e8215b567b5fbde73b0a4cc580ef73e93a1408b9ec4e",
+  "entry": "10e94feadeaca60cbce93be7a8c2485a2d34668f31e8d4e58afdd54944d53a50",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/par-fused-lowt": "d192b74d0f933c3cd48a2fb1d2502b2c718fd119"
+  },
+  "plan": "absent",
+  "preamble": "77216047b0d637ad40c9bc4e3e8a39ec8a64b95d0a8a9f5316c2b696d0e257a6",
+  "queue_rows": "baf96d027871168a51e2b38fdcdf77bae1164228c5d801a552a4ecc9e148d9d0",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "8db910a44973f8eb8cb5a20edbce275c426299b6",
+   "Cargo.toml": "0f5ea3b2a6d0720f0f1618f8af62d9da83152afb",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "3c83349a2ba01ae3e57090e7c4a989a288583c3c152d7dae8843e28d8549e12f",
+ "recipe": "bench-par-fused-lowt-i9",
+ "run_id": "51742620897",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51742620897"
+}
