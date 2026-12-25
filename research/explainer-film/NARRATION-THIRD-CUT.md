@@ -203,3 +203,122 @@ So if your file arrives as a stream, use the parallel reader. If the whole file 
 So bzip2 sorts the rotations of a text to bring equal letters together, and an ordinary decoder has to find its way back one letter at a time. mibz2 looks for the rows that travel together, and joins their ribbons until it knows everything that is written between one gold row and the next. Where runs are long, that leaves far fewer steps to wait for.
 
 [LOOK 3 | the thirty-three steps and the six hops, both ending in the same text]
+
+# New chapters 7 to 11, to be recorded
+
+These take the place of chapters 7, 8 and 9 above, once they are recorded. The old 7 said too much at once: "kept" came
+before any reason to keep a row, and the real block followed within a second. It is now three chapters, one for the
+ribbons, one for the kept rows and one for the real block. The third join is explained from the rows themselves, not from
+the text, which the decoder has not read yet. The film then has 17 chapters.
+
+### 7. Rows that travel together
+
+Along the bottom, in the last column, there is a run of six N's. Equal letters keep their order, so the same six N's also stand side by side in the first column, along the top. Their six lines all go the same way, and we can draw them as one ribbon.
+
+[LOOK 1.5 | the six lines become one ribbon]
+
+Would that work for the A's too? Along the top, all twelve stand together. But along the bottom, they are in three groups, of three, three and six. Each group stays together on the way down, but the three groups go to different places. So the A's need three ribbons, one for each run in the last column.
+
+[LOOK 2.5 | the three groups of A's below, and the place where they meet above]
+
+With a ribbon, mibz2 can deal with all of its lines at once, and that saves work. But making one takes a little work too, so we'll only do it where at least three equal letters stand side by side. Then most of the lines become ribbons, and six lines are left on their own.
+
+[LOOK 2 | the six single lines]
+
+### 8. Where to stop
+
+An ordinary decoder stops at every row, because each row tells it where to go next.
+
+But the rows in a ribbon all go the same way. So mibz2 can work out, just once, where the whole ribbon leads. And when one ribbon leads into another, it can join the two. If it does all of that before the decoder sets off, then the decoder can pass over those rows without stopping. We'll see how in a moment.
+
+[LOOK 1.5 | the ribbons and their rows]
+
+That leaves the six rows that have no ribbon. To find them, look at the letters along the bottom. Here is a single exclamation mark. Here are two commas. Here are two spaces. And this is the count that bzip2 wrote after the exclamation marks. None of these runs has three letters, so none of these rows has a ribbon, and the decoder will still have to stop at each of them.
+
+[LOOK 2 | the six rows, everything else dimmed]
+
+We'll colour them gold, and call them the kept rows, because they are the only stops that we keep. The decoder won't stop at any of the other rows. We'll still need their letters, of course, and we'll come to that.
+
+[LOOK 2.5 | six gold rows with their numbers]
+
+One of the gold rows is row fourteen, where our text begins. It starts with an A, but the letter at its bottom end is the count, and that is why it has no ribbon. We would keep that one in any case, because the decoder has to start there.
+
+So this is the plan. We stop at six rows, we pass over the other twenty-seven, and we still have to write exactly the same text.
+
+[LOOK 2 | the gold rows among the ribbons]
+
+### 9. A real block
+
+Our text is very short. Would the same plan help with a real file?
+
+[LOOK 1.5 | the small picture shrinks away and a wide one takes its place]
+
+This is one block of a large file from Wikidata. It has about nine hundred thousand rows, and each of these bands is a ribbon.
+
+[LOOK 2.5 | the ribbons of the real block]
+
+For our small text, three rows were enough to make a ribbon. In a real file, a ribbon that thin isn't worth the work, so mibz2 only makes one where at least seventeen equal letters stand side by side.
+
+[LOOK 1.5 | the thinnest ribbons]
+
+Even so, nine out of ten rows are in a ribbon. Only one row in ten is gold.
+
+[LOOK 2.5 | one bar, nine tenths dark and one tenth gold]
+
+An ordinary decoder has to stop at all nine hundred thousand rows. With our plan, it would only stop at the gold ones, and that is about ninety thousand stops.
+
+[LOOK 2 | the long bar and the short one]
+
+But then, on the way from one gold row to the next, we would have to know what to write. That is what we need to find out.
+
+### 10. First return
+
+Here is our small text again, with its six gold rows. Start at row fourteen, which is gold, and take ordinary steps. We write the letter A, a space, the word banana and a comma, and then we arrive at row two, which is gold again.
+
+[LOOK 1 | row two]
+
+This is the first time since we set out that we are back on a gold row. It isn't the same one, but it is one of the six that we kept. So these nine letters are called the first-return word of row fourteen.
+
+[LOOK 2.5 | the nine letters lie between two gold rows]
+
+If we knew this word in advance, and we knew that it leads to row two, we could write all nine letters at once and go straight there. The text would be the same, and we would be standing in the same row, but we would have made one hop in place of nine steps.
+
+[LOOK 2 | nine short steps, and one long hop]
+
+Row two has a first-return word as well. What it writes is a single space, and then we are at row thirteen, which is gold too. So a first-return word doesn't have to be a word in the usual sense. It is whatever the walk writes between one gold row and the next.
+
+Each of the six gold rows has its own first-return word, and one after another, they make up the whole text.
+
+[LOOK 3 | read the six words in the order of the text]
+
+But we found these words by walking, and walking is what we want to avoid. mibz2 has to find them in another way, before it has read any of the text.
+
+### 11. The joins
+
+It can do that with the ribbons. Look at the last six rows, which end in A and start with N. When a walk comes down to one of these A's, it writes the A, goes straight up, and finds an N. None of these rows is gold, so it never has to stop here. Every walk that comes this way writes an A and then an N.
+
+[LOOK 2 | follow one path down to an A, straight up, and out along the N]
+
+One ribbon comes down to the A's, and another ribbon sets out from the N's. mibz2 joins them into one ribbon that writes both letters.
+
+[LOOK 2 | the two ribbons become one]
+
+Six rows are gone, and in six places in the text, two steps have become one. mibz2 goes on like this until only the gold rows are left, and by then, each of them has its whole first-return word.
+
+[LOOK 2.5 | the six places in the text]
+
+Now look at the next three rows. They end in a space and start with B. What will this join write?
+
+[LOOK 2 | try to answer]
+
+It writes a space and then a B, and three more rows are gone.
+
+[LOOK 1.5 | the three rows leave]
+
+At the next three rows, something is different. They end in B and start with A. The ribbon that comes down here is three rows wide. But the ribbon that sets out from here is six rows wide, because it also sets out from the three rows next door. It is the first one that we made, so it already writes an A and an N.
+
+[LOOK 2.5 | the narrow ribbon, the wide one, and the three rows next door]
+
+The three rows next door end in N. A walk that comes through those rows has just written an N, and not a B, so they need a join of their own. That is why mibz2 cuts the wide ribbon in two. It joins the half that starts here, and leaves the other half for later.
+
+[LOOK 3 | the ribbon is cut, and one half is joined]
