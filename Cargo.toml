@@ -108,7 +108,7 @@ program-ranks = ["retained-ranks"]
 # 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
 # 0.5.35 route
 front-ranks = ["program-ranks"]
-# Candidate (off by default until its i9 run, bench-settled-front-ranks-i9): the same front on the
+# Candidate (off by default until its i9 run, bench-settled-front-ranks-adopt-i9): the same front on the
 # routes that decode into recycled buffers: the streaming reader's workers, the in-memory pool and
 # the calling thread. Investigation decoder-composition--settled-front-ranks
 settled-ranks = ["front-ranks"]

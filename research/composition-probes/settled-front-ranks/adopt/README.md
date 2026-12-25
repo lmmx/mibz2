@@ -62,6 +62,7 @@ decode a process, reading a file, so the reuse of output pages between calls (#4
   `bench-release-scaling` places it (one CPU a core, one other CPU held busy up to 10 threads). That arm is `BzReader::new` at one
   thread and `BzReader::parallel` above.
   At 2 and 3 threads that is the Open decoder from #4028 on, so this change now reaches the reader there. The base has #4028 too: none of its gain is counted here.
+  Both arms have #4025's scanner, which reads the compressed input where it arrived.
   Both arms have 0.5.37's worker counts: 6 workers and a 24-block window at 10 threads (#4052), and 7 and 28 at 12, where the run is unpinned (#4046).
 - **Checks:** x4 and 3,532 distinct blocks, pinned (1, 2, 4, 10) and unrestricted (4, 10); x1 in 100 and 200 kB blocks; `text`;
   `runs`, `pattern`, `records`, `random`; and x1, `text` and `runs` in the aligned layout.

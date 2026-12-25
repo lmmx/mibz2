@@ -78,7 +78,7 @@ pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
         || !seq_is_injective(&b.seq_to_unseq, b.eob))
 }
 
-/// The block's rows once its queues are in `out` and `r.ranks` is filled, or `None`: the
+/// The block's rows once its queues are in `out` and `r` is filled, or `None`: the
 /// shipped front decides.
 ///
 /// With `short`, a block that may be short of its bound has its rows estimated from the bitmaps, so

@@ -4,7 +4,8 @@
 lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7 to 10% shorter
 on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. Its
 first i9 run was a small gain (section 8). The second, on top of #3628, says ACCEPT for #3940's default (`front-ranks`): 4 to 5% less
-time on Wikidata at 10 threads (section 10). CI's bench showed losses on one CPU model that are not explained there.
+time on Wikidata at 10 threads (section 10). A side effect on other
+decoders, found through CI's bench, was removed before it merged (section 11).
 
 Files, frozen rule and raw results:
 [research/composition-probes/program-retained-ranks](../../research/composition-probes/program-retained-ranks/README.md).
@@ -157,4 +158,28 @@ decide. The full table and the missed predictions are in the [readback](../../fr
 
 **The losses in CI's bench.** CI has at most 4 threads and never runs the front. On an EPYC 9V45 it had `random` at 2 threads 7.4% and 6.5% slower
 at two heads, and at the second also Wikidata 3.3% [0.2, 6.5] and `text` 4.0% [0.6, 7.5]. An EPYC 9V74 and, at the head with master merged, an
-EPYC 7763 did not show them. Sixteen placement jobs never drew a 9V45, so the cause is unknown.
+EPYC 7763 did not show them. Sixteen placement jobs never drew a 9V45. Section 11 has what it was.
+
+## 11. The front slowed decoders that never use it (25 December)
+
+A third CI bench of this source on an EPYC 9V45 had `random` 7.5% [4.3, 10.7] slower at 2 threads. Three in a row is no accident of one build, so the
+two builds were compared function by function. The front kept its queues, totals and tables in `runs::Runs`, and every decoder's scratch holds a `Runs`. That
+struct had grown from 1,112 to 5,344 bytes and the scratch from 6,096 to 10,328. The per-symbol count table had moved, and the streaming workers had
+compiled to other code: 84 functions differed from master's, though the four hottest did not.
+
+`85303eb5` keeps all of it in the one decoder that uses it. Then 22 functions differ, none on the streaming route `random` takes. The front's own loop is
+the same instructions, but for memory offsets and padding. A test with its rule committed first timed the three builds side by side on two EPYC 9V45 runners:
+
+| | before, over master | after, over master |
+|---|---|---|
+| `random`, 2 threads | 1.028 [1.020, 1.035] | 0.994 [0.987, 1.001] |
+| `random`, 1 | 1.036 [1.032, 1.041] | 1.001 [0.997, 1.006] |
+| `records`, 2 | 1.022 [1.014, 1.030] | 0.996 [0.988, 1.003] |
+| `records`, 1 | 1.020 [1.016, 1.025] | 1.004 [0.998, 1.010] |
+
+**What is not known.** The loss before was 2.8% there and 6.5% to 7.5% in CI's bench. Nothing explains the difference, and CI's bench has not run the merged source
+on that CPU. Nor is it known whether the scratch's layout or the workers' code cost the time. Rule, harness and every round:
+`research/composition-probes/program-retained-ranks/own-scratch/` on the branch `research/random-placement-zen5`, at `842b6057`.
+
+**What to take from it.** "The hot functions are identical and no instruction is added" had been read as "so it must be placement, by chance". A struct that
+every route shares had changed, and a count of instructions cannot see that. Compare the sizes of shared types as well.
