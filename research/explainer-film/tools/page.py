@@ -1,6 +1,6 @@
 """Write the film's chapter list and transcript into its documentation page.
 
-    python3 tools/page.py            # rewrites the two marked regions
+    python3 tools/page.py            # rewrites the two marked regions and the subtitles
     python3 tools/page.py --check    # says whether they are up to date, writes nothing
 
 Both come from `words json`, which reads the cues that the pictures use.
@@ -16,7 +16,9 @@ import sys
 from pathlib import Path
 
 CRATE = Path(__file__).resolve().parent.parent
-PAGE = CRATE.parents[1] / "docs" / "site" / "concepts" / "film.md"
+SITE = CRATE.parents[1] / "docs" / "site"
+PAGE = SITE / "concepts" / "film.md"
+SUBTITLES = SITE / "assets" / "film" / "narration.vtt"
 
 
 def words():
@@ -38,12 +40,18 @@ def chapter_list(chapters, ids):
 
 
 def transcript(chapters):
-    out = ["<details markdown>", "<summary>What a narrator would say, and the caption on screen</summary>", ""]
+    out = ["<details markdown>", "<summary>What the narrator says</summary>", ""]
     for c in chapters:
-        out += [f"**{c['name']}**", "", "| time | narrator | on screen |", "|---|---|---|"]
-        out += [f"| {clock(q['from'])} | {q['say']} | {q['text']} |" for q in c["cues"]]
+        out += [f"**{c['name']}**", "", "| time | narrator |", "|---|---|"]
+        out += [f"| {clock(q['from'])} | {q['say']} |" for q in c["cues"]]
         out.append("")
     return "\n".join([*out, "</details>"])
+
+
+def subtitles():
+    """The film's subtitles as the page's player needs them: WebVTT, which writes the decimal comma as a point."""
+    lines = (CRATE / "narration.srt").read_text().splitlines()
+    return "\n".join(["WEBVTT", "", *(x.replace(",", ".") if " --> " in x else x for x in lines), ""])
 
 
 def main():
@@ -65,10 +73,11 @@ def main():
         a, b = new.index(begin) + len(begin), new.index(end)
         new = f"{new[:a]}\n{body}\n{new[b:]}"
     if check:
-        if new != old:
+        if new != old or not SUBTITLES.exists() or SUBTITLES.read_text() != subtitles():
             sys.exit(f"{PAGE} is out of date: python3 tools/page.py")
     else:
         PAGE.write_text(new)
+        SUBTITLES.write_text(subtitles())
 
 
 if __name__ == "__main__":

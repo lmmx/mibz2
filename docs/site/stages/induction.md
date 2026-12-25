@@ -20,7 +20,7 @@ Induction is the algorithmic heart of [Open](../blog/2026-11-19-open-returns.md)
 
 ## What the stage does
 
-The [film's centrepiece](../concepts/film.md#first-return) shows every elimination step on a block of 33 rows, with the words growing as rows go.
+[The film](../concepts/film.md#joining) shows elimination steps on a block of 33 rows, with the words growing as rows go.
 
 Induction runs in three consecutive sub-stages inside `induced_out_scratch_flat_with`:
 

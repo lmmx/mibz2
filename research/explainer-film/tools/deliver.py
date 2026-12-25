@@ -101,13 +101,15 @@ def film_and_chapters(master, out, words, voice):
         sys.exit(f"the chapters add up to {total:.3f} s, the film is {seconds(film):.3f} s")
 
 
-def page_copy(master, out, words):
+def page_copy(master, out, words, voice):
     """A 1280 x 720 copy, small enough to keep in the repository: docs/site/assets/film/film.mp4."""
     marks = out / "chapters.ffmetadata"
     marks.write_text(run(words, "chapters", capture_output=True, text=True).stdout)
-    ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
+    sound = ["-i", voice, "-map", "2:a:0", "-af", LOUDER, "-c:a", "aac", "-b:a", "48k", "-ac", "1", "-ar", "48000",
+             "-t", f"{seconds(master):.3f}"] if voice else []
+    ffmpeg("-i", master, "-i", marks, *sound, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
            "-vf", "scale=1280:720:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
-           "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "30", "-g", "300",
+           "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "34", "-g", "300",
            "-movflags", "+faststart", out / "page.mp4")
     marks.unlink()
 
@@ -152,7 +154,7 @@ def main():
         master = given.out / "master.mp4"
         run(film, "render", "-o", master)
     if given.page:
-        return page_copy(master, given.out, words)
+        return page_copy(master, given.out, words, given.voice)
     film_and_chapters(master, given.out, words, given.voice)
 
 

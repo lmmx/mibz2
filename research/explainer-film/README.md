@@ -71,7 +71,8 @@ builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
     python3 tools/deliver.py OUT --master M --voice V   # film and chapters with that voice track
 
 writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.
-With `--page` it writes only `page.mp4`, the 1280 × 720 copy that the documentation page plays.
+With `--page` it writes only `page.mp4`, the 1280 × 720 copy that the documentation page plays, with the voice track if one is
+given. `tools/page.py` writes that page's chapter list, transcript and subtitles.
 It needs `ffmpeg` for the last step only: fframes renders the whole film, and ffmpeg makes the smaller file and cuts it
 at the chapters.
 
