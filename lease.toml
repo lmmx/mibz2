@@ -1,0 +1,10 @@
+id = "scanner-input-window-i9-queue"
+holder = "claude"
+instance = "09d9ee7a0a6c5e88"
+session = "fab3dd954b56"
+claimed_at = "2026-12-25T08:41:25+00:00"
+expires = "2026-12-25T20:41:25+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "090a254d642e716858dedc4c32fcf72db94f0542"
+released = false
