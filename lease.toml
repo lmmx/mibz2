@@ -1,10 +1,10 @@
-id = "scanner-input-window-i9-queue"
-holder = "claude"
-instance = "09d9ee7a0a6c5e88"
-session = "fab3dd954b56"
-claimed_at = "2026-12-25T08:41:25+00:00"
-expires = "2026-12-25T20:41:25+00:00"
+id = "stream-dispatch-i9-queue"
+holder = "claude-code"
+instance = "de03f41b6a313751"
+session = "2d0fbb5cbe7d"
+claimed_at = "2026-12-25T08:46:45+00:00"
+expires = "2026-12-25T16:46:45+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "090a254d642e716858dedc4c32fcf72db94f0542"
+base = "6cd1563969b96a41ee6cffbf6f7a44bb6ba0dd95"
 released = false
