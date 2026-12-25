@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-release-preflight/20261225T163929Z-bfca5ad95a3c",
+ "bundle": "release-preflight/20261225T163934Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "0243d7358f1bf2fd9e3fcebbff215733754477f2",
+ "head": "1167b7d6c46f031a12facd7c44b9ec3266155620",
+ "outcome": "VALID FAIL: primary wall regression: text wall loss beyond noise: text 8T 1.0310 [1.0010, 1.0619]; primary wall regression: outside the delegated envelope (\u00a72 rule 2): Wikidata's conservative gain 2.4% (wikidata 16T 0.9358 [0.8972, 0.9760]) is under 3x the worst text loss 3.1%",
+ "repo": "lmmx/mibz2",
+ "run": "release-preflight/20261225T163934Z",
+ "schema": 1,
+ "sha256": "e617387bf23fabb4a6b493eaf526b3b0fde2713c98166c45fffa87ca659a3a51",
+ "size": 9285602
+}
