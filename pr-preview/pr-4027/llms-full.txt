@@ -12593,7 +12593,7 @@ Shipped in mibz2 [0.5.7](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/benchm
 
 **What Open does.** mibz2 0.5.7 adds a third kernel, Open. It keeps only the rows that sit in *short* runs, about a tenth of a Wikidata block, and for each kept row works out its **return**: the next kept row the walk will reach, and the bytes it spells on the way. Decoding then jumps from kept row to kept row, writing whole words at a time. The rows it drops are the ones in long runs, whose neighbouring rows move together under LF like a convoy. Open therefore traces one member of each convoy and the rest of it comes for free: on Wikidata, one traced letter spells about sixteen bytes.
 
-**What it bought.** 0.5.7 decodes Wikidata 7–11% faster than 0.5.6 from 8 to 20 threads on a ten-core i9, with 23% less peak memory, and Open alone is the cause. The release's only other decoder change affects 6 threads, which this comparison doesn't run, and a test of Open alone against 0.5.6 found the same gain. Below 8 threads nothing changes, because Open runs only on the parallel workers' route.
+**What it bought.** 0.5.7 decodes Wikidata 7–11% faster than 0.5.6 from 8 to 20 threads on a ten-core i9, with 23% less peak memory, and Open alone is the cause. The release's only other decoder change affects 6 threads, which this comparison doesn't run, and a test of Open alone against 0.5.6 found the same gain. Below 8 threads nothing changes in this release, because Open runs only on the parallel workers' route; later releases brought it to every lower thread count ([update](<#open-at-low-thread-counts>)).
 
 The gain depends on using Open only where it pays. Open has fixed setup costs, and on text, where runs are short, it is up to 5× slower. Each block is therefore checked first: Open runs only if its run records are between 1/64 and 15% of its rows, the range the existing LazyCells kernel already used. The check is two integer comparisons and adds no new tuned constant.
 
@@ -12682,6 +12682,19 @@ Measured on the i9-10900K, 10 paired rounds (release-scaling/run-20261119T203443
 **Update, 1 December 2026.** Release 0.5.23 replaced Open's two-ended walk with a safe-Rust four-lane forward walk in an 80 KiB arena ([four lanes forward](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/blog/2026-11-28-four-lanes-forward/index.md>); [shrinking worker scratch](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner/index.md>)). On the same workstation, Wikidata used 12.0% less wall time at 8 threads and 10.5% less at 10 threads ([release history](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/benchmarks/history/index.md>)).
 
 **Update, 22 December 2026.** Since release 0.5.25 Open keeps its temporary words and the record of its walk in the part of the block's own output buffer that is still unwritten ([using a block's unwritten output as its own scratch space](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>)).
+
+**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
+
+| threads | since release | time against before | peak memory against before |
+| --- | --- | --- | --- |
+| 1 | 0.5.28 | 0.74 | 0.59 |
+| 4 to 7 (measured at 5) | 0.5.30 | 0.65 | 0.41 |
+| 2 | 0.5.37 | 0.61 | 0.54 |
+| 3 | 0.5.37 | 0.52 | 0.44 |
+
+Both falls are what the design above predicts, since Open keeps about a tenth of a block's rows and makes that many fewer dependent jumps, though nobody has measured the cause separately at these counts. The figures at 2 threads come from the [comparison of the two published releases](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/benchmarks/history/index.md>); those at 3 and 5 come from the tests that chose the change, and have not been repeated on another physical machine.
+
+It is not free everywhere. Ordinary text, which mostly fails the check in [section 4](<#4-why-not-use-open-everywhere>), takes about 1.5% longer at 2 threads. In continuous integration, a small and highly repetitive test file measured 5.1% slower at 4 threads (between 0.6% and 9.8%) when the last step was merged. The change was accepted with that cost on record, and the release's own comparison did not settle whether it is real.
 
 [mibz2 · Research blog](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/blog/index.md>)
 
