@@ -40,6 +40,13 @@
    ],
    "builds": true
   },
+  "bench-scanner-input-window-text-i9": {
+   "paths": [
+    "bench/primary_tradeoff.py",
+    "research/composition-probes/scanner-input-window"
+   ],
+   "builds": true
+  },
   "bench-scanner-window-composition-i9": {
    "paths": [
     "research/composition-probes/scanner-input-window",

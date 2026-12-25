@@ -128,3 +128,24 @@ a larger share; level at 4 threads, where the workers set the time; peak RSS 0.8
 If the whole-block pool of #3923 becomes the default where it wins, the in-place window no longer
 runs there, because the pool has its own feeder. The new lookahead still does: the pool calls
 `Scanner::next_compact` for a block it does not hold whole.
+
+## i9 result, 25 December 2026: STOP
+
+The run at f6ae4608 is complete and valid: 16 rounds, both bundles' SHA-256 checked, `score.py` rerun
+offline. Window over copied, wall time:
+
+| threads | Wikidata x4 | Wikidata x1 | text | random |
+|---|---|---|---|---|
+| 1 | 0.995 [0.991, 0.999] | 0.995 [0.993, 0.997] | 1.000 [0.997, 1.002] | 1.004 [0.992, 1.015] |
+| 2 | 0.987 [0.979, 0.995] | 0.992 [0.980, 1.004] | **1.096 [1.013, 1.186]** | 0.973 [0.932, 1.015] |
+| 4 | 0.973 [0.963, 0.983] | 0.975 [0.960, 0.990] | 1.009 [0.982, 1.037] | 0.993 [0.981, 1.006] |
+| 8 | 0.947 [0.943, 0.951] | 0.957 [0.948, 0.966] | 1.013 [0.989, 1.038] | 0.994 [0.978, 1.010] |
+| 10 | 0.945 [0.942, 0.948] | 0.956 [0.951, 0.962] | 1.004 [0.984, 1.025] | 0.997 [0.984, 1.011] |
+| 12 | 0.935 [0.912, 0.959] | 0.960 [0.955, 0.965] | 1.000 [0.980, 1.020] | 0.990 [0.972, 1.008] |
+| 16 | 0.926 [0.907, 0.946] | 0.946 [0.925, 0.968] | 1.001 [0.977, 1.025] | 0.998 [0.981, 1.016] |
+| 20 | 0.958 [0.920, 0.997] | 0.955 [0.902, 1.010] | 0.979 [0.953, 1.005] | 0.994 [0.980, 1.008] |
+
+Text at two threads refuses it. Peak memory on Wikidata x4 is 11% to 18% lower. The prediction for x4 at
+10 threads (0.94 to 0.98) held; the one for four threads (level) did not, because Wikidata gains there
+too. The one re-run that the policy allows that cell is registered in
+[`text-recheck/`](text-recheck/README.md).
