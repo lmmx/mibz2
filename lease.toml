@@ -1,10 +1,10 @@
-id = "stream-placement-i9-queue"
+id = "settled-front-ranks-adopt-i9-queue"
 holder = "claude-code"
-instance = "de03f41b6a313751"
-session = "aeee7a4bfaf1"
-claimed_at = "2026-12-25T20:57:54+00:00"
-expires = "2026-12-26T02:57:54+00:00"
+instance = "bec08a07ea7747c5"
+session = "7f0d4c23ed9d"
+claimed_at = "2026-12-25T21:15:13+00:00"
+expires = "2026-12-26T03:15:13+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "a7c558f8b18d3ca2d961ac53d110a48a571685bd"
+base = "004d9c30673c9481c5c61aa607afa5068c3df702"
 released = false
