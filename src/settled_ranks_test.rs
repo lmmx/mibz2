@@ -149,7 +149,11 @@ fn settled_ranks_walk_short_cycles() {
 /// and the table is built again from the same queues
 #[test]
 fn settled_ranks_build_again_after_a_spent_walk() {
-    let data = short_records(&mut Rng(9), 18_000, 259);
+    // (enough fixed text that the block's literals are few for its rows)
+    let data = String::from_utf8(short_records(&mut Rng(9), 15_000, 259))
+        .unwrap()
+        .replace("type", "snaktype\":\"value\",\"type")
+        .into_bytes();
     let packed = bz2(&data, 9);
     let built = same(&packed, 9, Kernels::detect());
     assert_eq!(decode(&packed).unwrap(), data);

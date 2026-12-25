@@ -1,6 +1,6 @@
 # `bench-settled-front-ranks-adopt-i9`: may `settled-ranks` be a default?
 
-Frozen before any i9 run (24 December 2026; the rule was tightened the same day after reviews 6497429956 and 6498431998, and the cells at 2 and 3 threads were redone for #4028, still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
+Frozen before any i9 run (24 December 2026; the rule was tightened the same day after reviews 6497429956 and 6498431998, and the cells at 2 and 3 threads were redone for #4028. After review 6500868979 the source was changed to decline short last blocks. All of this was still before any i9 data). It decides a production default under PERFORMANCE-POLICY section 2, on the contract
 that release scaling uses. It replaces the exploratory `bench-settled-front-ranks-i9` of #3994, which never ran.
 
 **Question.** `front-ranks` (#3940) lets the MTF front write Open's first pass itself, on `decode_parallel`'s fresh output only.
@@ -12,9 +12,12 @@ the i9-10900K at few threads, at a cost elsewhere that the policy accepts?
 - `decode_owned` (the streaming reader's workers, the in-memory pool, and #3923's pool) and `decode_block_compact` (`decode`,
   `BzReader::new`) queue a block's ranks in a buffer of the worker's own, build its table from them and take the output buffer only
   then. No dispatch, worker count, window, buffering or error path changes. Anything the front or the constructor declines is decoded
-  by the shipped path from its untouched symbols. No `unsafe` is added; the front's own is #3940's.
+  by the shipped path from its untouched symbols. The front's `unsafe` is #3940's; the one check added to it (below) is `unsafe` only for its CPU features and reads slices with their bounds checked.
 - Where the settling walk gives up part way, the shipped route starts again from its run records. Here the table is built again from
   the same queues.
+- A stream's last block is mostly short, and its bound does not say so: `runs` and `text` each end in one that the front read whole and the
+  kernel then refused. Now, where a block's literals pass 8% of its bound, one word of the bitmaps in eight says whether the block may be short. If so its rows
+  are counted from the bitmaps, and one past the front's own limit of 16% literals is declined before its runs are read. `decode_parallel` does not ask for this check.
 - The open kernel's row cap is known only near a block's end, so a late refusal costs the front's whole pass. So does a block
   the constructor then declines. After two in a row a worker asks for one block in 14. Refusals the block's header already decides are free, and are not counted.
 
@@ -39,8 +42,11 @@ back to the scanner when the walk starts, as shipped. The price is about 1 MB a 
   Open workers) and 0.987 [0.944, 1.031] (4 threads). None of these resolves a gain.
 - **The reader itself at 2 and 3 threads,** with #4028's `src/` change in both builds (29 rounds): x1 0.943 [0.910, 0.976] at 2 threads and
   0.962 [0.938, 0.987] at 3, and c07 0.943 [0.891, 0.997] at 2.
-- Instructions, before that change: one window of x1 0.934, `text` 1.006, `runs` 1.118. **`runs` is a real cost:** 5.2 million instructions, once.
-  It and `text` each have one block the front reads whole and the kernel then refuses, the stream's short last one (508,269 and 441,643 rows).
+- **With the short-block check, the source this run measures:** `runs` 1.017 [0.970, 1.066], 0.974 [0.908, 1.044] and 0.983 [0.926, 1.045] at 1, 2 and 4 threads (60 rounds; the
+  base against itself read 1.013 [0.975, 1.053]). Review 6500868979 had read 1.054, 1.036 and 1.035 without it. x1 0.929 [0.879, 0.983], 0.928 [0.887, 0.971] and 0.957 [0.932, 0.982] at
+  1, 2 and 4 (29 rounds); `text` 1.027 [0.974, 1.083] at 1, unresolved. Instructions at 1 thread: x1 0.928, c07 0.913, `b1` 0.847, `text` 1.001, `runs` 1.005.
+- Instructions, before those changes: one window of x1 0.934, `text` 1.006, `runs` 1.118. `runs` paid 5.2 million instructions, once.
+  It and `text` each had one block the front reads whole and the kernel then refuses, the stream's short last one (508,269 and 441,643 rows).
   `max_len` does not say that a block is short.
 - An earlier 12 to 16 round sitting read x1 at 0.962 [0.908, 1.019] (1 thread) and c07 at 1.000 [0.929, 1.077] (1 thread) and 1.010 [0.934, 1.091]
   (2 threads, Open workers). This machine cannot resolve 5% reliably.
@@ -89,7 +95,7 @@ A cell above 1 by its own interval alone is printed. In simulation at 2% noise a
 With no loss anywhere, a change with the predicted gains is still flagged 5% of the time, and one that does nothing 11%. That is the price of the pools.
 
 **Predictions.** Contract: 1 thread 0.96 (0.94 to 0.985); 2 and 3 threads 0.96 (0.94 to 0.985); 4 threads 0.96 (0.94 to 0.98); 6 threads 0.98; 8 and more 1.00 (0.985 to 1.01),
-because the serial scanner is the longest station there. `b1`, `b2` 0.80 to 0.92. `text` 1.00 to 1.01, `runs` 1.01 to 1.04.
+because the serial scanner is the longest station there. `b1`, `b2` 0.80 to 0.92. `text` and `runs` 1.00 to 1.01.
 Peak RSS up to 1.17 from 8 threads, about 1 MB a worker, so the likeliest good outcome is WEIGH MEMORY and not ACCEPT.
 
 **What this does not claim.** Nothing from 8 threads up while the reader has its serial scanner. #3923's pool has none, so there the same saving could reach

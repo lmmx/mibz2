@@ -763,7 +763,7 @@ fn queue_ranks<I: bwt::InverseBwt>(
         s.queues = vec![0; runs::ranks::ROOM];
     }
     let queued =
-        runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k).is_some_and(|n| n >= 65_536);
+        runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k, true).is_some_and(|n| n >= 65_536);
     if !queued {
         s.refused += 1;
     }
