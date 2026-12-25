@@ -54,10 +54,13 @@ def seconds(path):
 
 def film_and_chapters(master, out, words, voice):
     chapters = json.loads(run(words, "json", capture_output=True, text=True).stdout)["chapters"]
+    for c in chapters:
+        # The list is rounded to hundredths of a second; every chapter starts on a frame
+        c["start"], c["end"] = round(c["start"] * 30) / 30, round(c["end"] * 30) / 30
     marks = out / "chapters.ffmetadata"
     marks.write_text(run(words, "chapters", capture_output=True, text=True).stdout)
     # Two scenes may share a chapter name in a file name, so the number comes first
-    starts = ",".join(f"{c['start']:.3f}" for c in chapters)
+    starts = ",".join(f"{max(0, c['start'] - 0.01):.3f}" for c in chapters)
     film = out / "film.mp4"
     ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
@@ -76,7 +79,7 @@ def film_and_chapters(master, out, words, voice):
         part = folder / f"{k}-{slug(c['name'])}.mp4"
         length = c["end"] - c["start"]
         # Counted in frames: cut by time, a copy also takes the first frames of the next chapter, which are stored early
-        start = ["-ss", f"{c['start']:.3f}"]
+        start = ["-ss", f"{c['start']:.6f}"]
         sound = [*start, "-i", voice, "-map", "1:a:0", "-af", LOUDER, *AAC, "-t", f"{length:.3f}"] if voice else []
         ffmpeg(*start, "-i", film, *sound, "-frames:v", round(length * 30), "-map", "0:v:0", "-c:v", "copy",
                "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
