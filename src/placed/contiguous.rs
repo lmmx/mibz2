@@ -786,7 +786,7 @@ mod pooled_contiguous_tests {
                 };
                 let wide = matches!(i, 1 | 2 | 4);
                 assert_eq!(!b.syms.pos256.is_empty(), wide, "stream {i}");
-                let taken = runs::ranks::try_front(&b, &mut got, &mut out, k);
+                let taken = runs::ranks::try_front(&b, &mut got, &mut out, k, false);
                 assert_eq!(taken.is_some(), on && !wide, "stream {i}");
                 let n = runs::front_compact(&b, &mut got, k).unwrap();
                 assert!(n >= 65_536 && taken.is_none_or(|t| t == n), "stream {i}");
