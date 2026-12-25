@@ -4,10 +4,10 @@
   "investigation": "scanner-adaptive-seam-composed",
   "investigation_budget_seconds": 3600,
   "roles": {
-    "candidate": "7237dd825b1faf821de1a453b4657dbfafd50a28",
-    "baseline": "fbc959009975b558292b758d7c287ce168fe9512"
+    "candidate": "d807e27018b20cb26499e4c62fec885c23e32c07",
+    "baseline": "6ea9d4e0bc38cecf38baa075ea9140d6bd8f2e3d"
   },
-  "note": "Registered, frozen before i9 data, 24 December 2026: research/composition-probes/scanner-input-window/README.md, i9 registration. BzReader::parallel (ab's mibz2) reading input chunks in place, with a lookahead that follows the recent blocks, against the base fbc95900 built by child.sh, which copies every chunk into one window. Wikidata x4 and x1, text and random at the thread counts release-scaling runs (1, 2, 4, 8, 10, 12, 16 and 20), placed as it places them; one thread is BzReader::new. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds, and where child.sh and score.py have the registered SHA-256 in README.md.",
+  "note": "Registered, frozen before i9 data, 24 December 2026: research/composition-probes/scanner-input-window/README.md, i9 registration. BzReader::parallel (ab's mibz2) reading input chunks in place, with a lookahead that follows the recent blocks, against the base 6ea9d4e0 built by child.sh, which copies every chunk into one window. Wikidata x4 and x1, text and random at the thread counts release-scaling runs (1, 2, 4, 8, 10, 12, 16 and 20), placed as it places them; one thread is BzReader::new. Scored by that directory's score.py. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock build.rs rust-toolchain.toml examples/ab.rs holds, and where child.sh and score.py have the registered SHA-256 in README.md.",
   "batches": 2,
   "rounds_per_batch": 8,
   "warmups": 1,

@@ -4,7 +4,7 @@
 # window: the pin's ab, `mibz2`. copied: ab at the base commit, built once into a cache keyed by
 # both commits and the compiler. Both read the same files.
 set -euo pipefail
-BASE=fbc959009975b558292b758d7c287ce168fe9512
+BASE=6ea9d4e0bc38cecf38baa075ea9140d6bd8f2e3d
 case ${1:-} in
     validate) [[ $# == 3 && $2 == --arms ]] || exit 2; name=$3 ;;
     child) [[ $# == 4 ]] || exit 2; name=$2; t=$3; file=$4 ;;

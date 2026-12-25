@@ -21,7 +21,7 @@ build() {
     tree=$W/tree-$name
     rm -rf "$tree"
     mkdir -p "$tree"
-    git archive "$commit" | tar -x -C "$tree"
+    git archive "$commit" -- src examples benches tests Cargo.toml Cargo.lock rust-toolchain.toml README.md | tar -x -C "$tree"
     patch -s -p1 -d "$tree" < "$HERE/pool.patch"
     (cd "$tree" && CARGO_TARGET_DIR="$B/$name" cargo build -q --release --locked --features stream-pool --example stream_pool)
     cp "$B/$name/release/examples/stream_pool" "$out/stream_pool-$name"
