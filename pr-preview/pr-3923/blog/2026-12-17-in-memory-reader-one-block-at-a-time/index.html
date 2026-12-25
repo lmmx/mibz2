@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=736ce84a4a81">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=b74d5a11d6c7">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=736ce84a4a81">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5351,6 +5351,7 @@ and twenty alike. The research screen's 6.30 GB/s at ten threads was measured un
 why that ten-thread figure exceeds the release run's.</p>
 <p><em>Update (21 December 2026).</em> <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.34">mibz2 0.5.34</a> no longer identifies the processor. The whole-block decoder is now chosen from the AVX2 and carry-less-multiply instruction sets, the physical cores and simultaneous-multithreading siblings in the process's CPU affinity, and the CPU quota. It runs on six or more cores pinned one CPU per core, or on eight or more cores with both of each core's CPUs available at eight or more threads; anywhere else the reader still falls through as described above. The release benchmark's pinned ten-thread runs now take the pool, so the step at twelve threads is gone. In <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory/2026-12-21-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.34">0.5.34's release record</a> on the same machine, Wikidata ×4 lent at ten pinned threads went from 5.61 GB/s in 0.5.33 to 7.10 GB/s. That is 20% less time than the ordinary reader in the same run (19.97% to 20.79%), and 7.06 to 7.11 GB/s from twelve to twenty threads. Where 0.5.33 already used the pool, with ten unrestricted threads, the paired per-API release gate found Wikidata ×4 unchanged (148.4 to 148.1 ms) and the single copy 8.5% faster. That gate also found one cost, accepted for the release: lent text 2.5% slower at ten threads. These cross-release throughputs are each release's median in its own run, not paired ratios.</p>
 <p><em>Update (24 December 2026).</em> <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.36">mibz2 0.5.36</a> extends the whole-block decoder to low thread counts, where the reader had until then been the ordinary one. It now also runs at one to five threads when the process has exactly that many CPUs, one per core, and at two or three threads when it may use eight or more cores with both of each core's CPUs. In <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory/2026-12-24-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.36">0.5.36's release record</a>, on the same machine, Wikidata ×4 lent took 38% less time than the ordinary reader in the same run at one pinned thread (37% to 39%), 44% less at two (44% to 45%) and 11% less at four (11% to 12%), where in 0.5.35's record the two readers were level. The gain at one and two threads is not extra parallelism, because processor time fell with it, to 0.63 and 0.57 of the ordinary reader's. Text gains less and can pay for it: an earlier comparison of the two decoders on that machine, on 0.5.35's kernels, found text finishing 11% sooner at three unrestricted threads for 57% more processor time, and 13% sooner at four pinned threads for 37% more. Five pinned threads were not measured but interpolated, and beyond this machine only a virtual machine has been timed.</p>
+<p><em>Update (25 December 2026).</em> The lead at two threads has since shrunk, because the ordinary reader caught up. <a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.37">mibz2 0.5.37</a> gives it the <a href="../2026-11-19-open-returns/#open-at-low-thread-counts">Open kernel</a> at two and three threads, and in that release's record Wikidata ×4 lent takes 9% less time than the ordinary reader at two pinned threads (8% to 9%), where 0.5.36's took 44% less. The in-memory reader's own speed is unchanged, and so is its lead at one thread (38%) and four (12%).</p>
 <p>Falling through is not quite free. At ten pinned threads, where both readers run the same decoder,
 the in-memory reader was measurably slower on the single copy in every release. In 0.5.32 it took
 1.3% more time lent (0.7% to 1.9%) and 1.8% more through <code>Read</code> (0.9% to 2.6%). Releases 0.5.27
@@ -5631,23 +5632,23 @@ already present, the work can be divided by a different rule.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/bench.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/couriers.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/blog.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/announce.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/frontier.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/observatory.js?v=736ce84a4a81"></script>
       
-        <script src="../../assets/javascripts/health.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/health.js?v=736ce84a4a81"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=b74d5a11d6c7"></script>
+        <script src="../../assets/javascripts/katex.js?v=736ce84a4a81"></script>
       
     
   </body>
