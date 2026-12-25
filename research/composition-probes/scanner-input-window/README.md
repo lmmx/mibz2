@@ -149,3 +149,13 @@ Text at two threads refuses it. Peak memory on Wikidata x4 is 11% to 18% lower. 
 10 threads (0.94 to 0.98) held; the one for four threads (level) did not, because Wikidata gains there
 too. The one re-run that the policy allows that cell is registered in
 [`text-recheck/`](text-recheck/README.md).
+
+## The re-run of text at two threads, 25 December 2026: CLEARED
+
+640 rounds at 83eb821b on the same pair: 1.0015 [0.9878, 1.0155]. Late decodes were as common in both
+builds, 234 of 640 with the change and 254 without. The STOP above stays as recorded
+([delta](../../../frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md)).
+
+CI's paired bench at 83eb821b flags `pattern` at four threads, +5.4% (+1.3%, +9.7%), about 1 ms. The owner
+accepted it for this change alone ([decisions](../../../docs/journal/decisions.md)). The i9 runs did not
+include `pattern`, and neither i9 build has #3940, which changes no `src/` file that this change does.

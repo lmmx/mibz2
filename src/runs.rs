@@ -2297,6 +2297,8 @@ unsafe fn fill_share_avx2(
 #[doc(hidden)]
 pub mod fold;
 
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) mod ranks;
 #[cfg(feature = "split-flatq")]
 pub(crate) mod split16;
 

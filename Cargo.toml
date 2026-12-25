@@ -61,6 +61,7 @@ default = [
   "atlas-elim-bm8",
   "atlas-magic-avx2",
   "atlas-settle-v6",
+  "front-ranks",
   "out-scratch-flat",
   "par-fused",
   "retained-ranks",
@@ -97,6 +98,16 @@ out-scratch-flat = []
 # merged worker stack (post-OpenCells::cap, no split-flatq; src/open/endpoint/out_scratch_flat/retained.rs),
 # selected by bench-factorial-v5-i9. Turning it off builds the previous Pass 1 + elim_construct
 retained-ranks = ["out-scratch-flat"]
+# Shipped (default) as part of front-ranks: the deferred Program of decode_parallel's fresh
+# whole-output route takes the retained-rank constructor, its RLE1 metadata (`ret_start`) written
+# as the nodes are. The blocks front-ranks declines still use it
+program-ranks = ["retained-ranks"]
+# Shipped (default): on the same route the MTF front queues a block's retained ranks and lists its
+# strips itself (src/runs/ranks.rs, AVX2), so it writes no run records and has no first pass.
+# Investigation decoder-composition--program-retained-ranks; docs/journal/
+# 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
+# 0.5.35 route
+front-ranks = ["program-ranks"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing

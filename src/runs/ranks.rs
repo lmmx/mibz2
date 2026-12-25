@@ -1,0 +1,899 @@
+//! The MTF/RLE2 front that writes Open's first pass itself (`front-ranks`).
+//!
+//! The shipped decoder writes a record for each run, and Open's first pass reads it back to
+//! queue the run's retained ranks under its byte, or to list it as a strip. The front knows the
+//! byte, the width and the rows so far when it writes the record, so here it queues the ranks
+//! and lists the strips, in the retained constructor's coordinates, and there is no record and
+//! no first pass. The queues are `outq`'s, read by the shipped wiring.
+//!
+//! Only a block that passes the symbol-share test is attempted. Whatever this declines, the
+//! shipped front and first pass decide from the untouched symbols.
+
+use super::{seq_is_injective, CAP, STEPS};
+use crate::open::{self, OpenCells, RankQueues, LIMIT};
+use crate::Kernels;
+
+/// The least symbols worth an attempt: one for every `MIN_SHARE` rows the block may have. What
+/// the front saves grows with its runs, and a block of a few long runs would pay for the queues'
+/// buffer and then be refused. (Wikidata's full blocks have 7% and more; `runs` has 1.8%.)
+const MIN_SHARE: usize = 25;
+
+/// The most literals worth an attempt, in percent of the rows the block may have. A block has a
+/// run for each, and the open kernel refuses one that keeps too many rows (`Cap::dense`), which
+/// is known only near its end. The bitmaps give the count before the runs are read and before
+/// the queues' buffer is touched. (Chosen on `runs`, whose one large block has 17.7%.)
+const MAX_LITERALS: usize = 16;
+
+/// Room beyond the block's length for a part-filled chunk of every byte. A small block's own length
+/// holds fewer chunks than it may have bytes in use (48 at 100,000 rows), and running out costs the
+/// whole attempt. With this room a block that keeps at most 27% of its rows (`Cap::dense`) cannot
+/// run out: its full chunks hold `CHUNK` ranks each, so the block's own length has room for them.
+const SPARE: usize = 256 * 2 * open::STRIDE;
+
+/// A block's strips and totals beside its queues
+#[derive(Default)]
+pub(crate) struct Ranks {
+    /// `Runs`' bitmaps, for this front alone (`bitmaps`). Nothing of this front is kept in `Runs`:
+    /// every decoder's scratch holds one, and 4 KiB more there changed routes that never come here.
+    lit: Vec<u64>,
+    one: Vec<u64>,
+    /// three words a strip: first row, retained rows of its byte before it, `width << 8 | byte`
+    pub(crate) strips: Vec<u32>,
+    pub(crate) queues: RankQueues,
+    pub(crate) rows: Table,
+    pub(crate) thin: Table,
+    pub(crate) thick: Table,
+    pub(crate) m: u32,
+    pub(crate) n: usize,
+    pub(crate) mark: u32,
+    pub(crate) runs: usize,
+}
+
+pub(crate) struct Table(pub(crate) [u32; 256]);
+
+impl Default for Table {
+    fn default() -> Self {
+        Table([0; 256])
+    }
+}
+
+/// The block's rows once its queues are in `out` and `r` is filled, or `None`: the
+/// shipped front decides
+pub(crate) fn try_front(
+    b: &crate::block::CompactSymbols,
+    r: &mut Ranks,
+    out: &mut Vec<u8>,
+    k: Kernels,
+) -> Option<usize> {
+    if !k.avx2
+        || !(std::is_x86_feature_detected!("bmi2")
+            && std::is_x86_feature_detected!("lzcnt")
+            && std::is_x86_feature_detected!("popcnt"))
+        || b.max_len == 0
+        || b.max_len > 900_000
+        || b.syms.bytes.len().saturating_mul(MIN_SHARE) < b.max_len
+        || !b.syms.pos256.is_empty()
+        || !open::sym_open_compact(b)
+        || !seq_is_injective(&b.seq_to_unseq, b.eob)
+    {
+        return None;
+    }
+    // SAFETY: the CPU has every feature this enables
+    let records = unsafe { attempt(b, r, out) }?;
+    let t = &*r;
+    let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
+    (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
+}
+
+/// Whether the block has more strips than any construction here takes, which is otherwise known
+/// only when every run has been read: past the dense cap's where the literals alone, a record
+/// each at least, hold the block to that cap, and past what narrow links hold anywhere.
+#[inline]
+fn too_many_strips(
+    b: &crate::block::CompactSymbols,
+    literals: usize,
+    lit: &[u64],
+    one: &[u64],
+) -> bool {
+    let most = if literals * open::DENSE_FROM >= b.max_len {
+        open::DENSE_STRIPS
+    } else {
+        open::NARROW_STRIPS
+    };
+    // (a strip has four run symbols at least, so most blocks need no count)
+    b.syms.bytes.len() - literals >= 4 * most && strip_runs(lit, one) > most
+}
+
+/// Runs of more than `LIMIT` rows, a few of the last left out: never more than there are.
+///
+/// `lit` marks the literals and `one` every symbol but `RUNA`. A literal and the run symbols after
+/// it stand for one row and `d_0 + 2 d_1 + 4 d_2 + ..`, with `RUNA` 1 and `RUNB` 2. So three run symbols
+/// give at most 15 rows, four give 16 if all are `RUNA` and more if not, and five at least 32.
+/// Symbols past the last read as run symbols, which can only add the last literal's run: it is
+/// taken off. (The run before the first literal is not counted.)
+#[inline]
+fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
+    const { assert!(LIMIT == 16) };
+    let mut n = 0;
+    for (l, o) in lit.windows(2).zip(one.windows(2)) {
+        let at = |w: &[u64], k: u32| w[0] >> k | w[1] << (64 - k);
+        let four = !(at(l, 1) | at(l, 2) | at(l, 3) | at(l, 4));
+        let more = !at(l, 5) | at(o, 1) | at(o, 2) | at(o, 3) | at(o, 4);
+        n += (l[0] & four & more).count_ones() as usize;
+    }
+    n.saturating_sub(1)
+}
+
+/// The bitmaps, what they can decline, and the runs
+///
+/// # Safety
+/// The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn attempt(
+    b: &crate::block::CompactSymbols,
+    r: &mut Ranks,
+    out: &mut Vec<u8>,
+) -> Option<usize> {
+    let syms = &b.syms.bytes;
+    bitmaps(syms, r);
+    let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
+    if literals * 100 > b.max_len * MAX_LITERALS || too_many_strips(b, literals, &r.lit, &r.one) {
+        return None;
+    }
+    front(b, syms, literals, r, out)
+}
+
+/// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
+/// every symbol but `RUNA`, with a bit of `one` after the last symbol. Apart from `front` so that
+/// a block can be declined by them, and `front` holds its loop alone.
+///
+/// # Safety
+/// The CPU has AVX2. (`m / 64 + 3` words are reserved and written.)
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline(never)]
+unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+    use std::arch::x86_64::*;
+    let m_syms = syms.len();
+    let sp = syms.as_ptr();
+    // ---- Pass 1: 64-symbol `u8` bitmaps (identical to `front_avx2_u8`) ----
+    let words = m_syms / 64 + 3;
+    f.lit.clear();
+    f.lit.reserve(words);
+    f.one.clear();
+    f.one.reserve(words);
+    let lit_base = f.lit.as_mut_ptr();
+    let one_base = f.one.as_mut_ptr();
+    let v0 = _mm256_setzero_si256();
+    let v1 = _mm256_set1_epi8(1);
+    let n64 = m_syms >> 6;
+    let mut wi = 0usize;
+    while wi < n64 {
+        let p0 = sp.add(wi * 64);
+        let x0 = _mm256_loadu_si256(p0 as *const __m256i);
+        let x1 = _mm256_loadu_si256(p0.add(32) as *const __m256i);
+        let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x0), v0)) as u32;
+        let r1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_andnot_si256(v1, x1), v0)) as u32;
+        let a0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x0, v0)) as u32;
+        let a1 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x1, v0)) as u32;
+        *lit_base.add(wi) = !((r0 as u64) | ((r1 as u64) << 32));
+        *one_base.add(wi) = !((a0 as u64) | ((a1 as u64) << 32));
+        wi += 1;
+    }
+    let rem = m_syms & 63;
+    let (mut l64, mut o64) = (0u64, 0u64);
+    let tail_p = sp.add(wi * 64);
+    for t in 0..rem {
+        let s = *tail_p.add(t);
+        o64 |= ((s != 0) as u64) << t;
+        l64 |= ((s > 1) as u64) << t;
+    }
+    o64 |= 1u64 << rem;
+    *lit_base.add(wi) = l64;
+    *one_base.add(wi) = o64;
+    *lit_base.add(wi + 1) = 0;
+    *one_base.add(wi + 1) = 0;
+    *lit_base.add(wi + 2) = 0;
+    *one_base.add(wi + 2) = 0;
+    f.lit.set_len(wi + 3);
+    f.one.set_len(wi + 3);
+}
+
+/// `runs::front_avx2_u8`'s second pass over the bitmaps, each run queued or listed. Returns the records the
+/// shipped front would have written, which the open kernel's admission reads.
+///
+/// # Safety
+/// - The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
+/// - Bitmaps: `bitmaps` has filled `f` from `syms`; a length other than `m / 64 + 3` words is refused.
+/// - Queues: a chunk is `open::STRIDE` ranks of `out`, `open::CHUNK` of them used, and only
+///   chunks below `in_out = out.len() / (2 * STRIDE)` are taken. A byte's cursor is in its last
+///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
+///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
+///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
+/// - `next` holds `in_out` links, and a link is written only for a chunk taken. `cuts` holds
+///   `EPOCHS` rows of 256, and a crossing with `epoch == EPOCHS` returns before it writes one: thin
+///   runs are not held to `max_len` as they come, only at the end.
+/// - Strips: each push checks the reserved end. (A strip has more than `LIMIT` rows and all of them
+///   fit `max_len`, but for the pieces the primary row cuts, so the reserve is enough.)
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline(never)]
+unsafe fn front(
+    b: &crate::block::CompactSymbols,
+    syms: &[u8],
+    literals: usize,
+    f: &mut Ranks,
+    dst: &mut Vec<u8>,
+) -> Option<usize> {
+    use std::arch::x86_64::*;
+    use std::mem::MaybeUninit;
+    const CHUNK: u32 = open::CHUNK as u32;
+    const STRIDE: u32 = open::STRIDE as u32;
+    const NONE: u32 = u32::MAX;
+    const EPOCHS: usize = 900_000 / open::EPOCH as usize + 1;
+    // what the queue store and the 16-bit ranks below rest on
+    const {
+        assert!(open::CHUNK + 16 <= open::STRIDE);
+        assert!(LIMIT <= 16);
+        assert!(open::EPOCH == 1 << 16);
+    }
+    #[derive(Clone, Copy)]
+    #[repr(C)]
+    struct Slot {
+        cur: u32,
+        end: u32,
+    }
+
+    let m_syms = syms.len();
+    let sp = syms.as_ptr();
+    if b.max_len > 900_000 || m_syms >= (1 << 24) {
+        return None;
+    }
+
+    let words = m_syms / 64 + 3;
+    if f.lit.len() != words || f.one.len() != words {
+        return None;
+    }
+
+    // ---- Pass 2: 2-cycle `(f0, f1)` MTF + direct `LIMIT = 16` split ----
+    let s2u = &b.seq_to_unseq;
+    let mut f0 = _mm_loadu_si128(s2u.as_ptr() as *const __m128i);
+    let mut f1 = _mm_loadu_si128(s2u.as_ptr().add(16) as *const __m128i);
+    #[repr(align(64))]
+    struct AlignedRows {
+        _data: [u8; 224],
+    }
+    let mut rows = MaybeUninit::<AlignedRows>::uninit();
+    let tail = rows.as_mut_ptr() as *mut u8;
+    std::ptr::copy_nonoverlapping(s2u.as_ptr().add(32), tail, 224);
+    let idx = _mm256_setr_epi8(
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
+        25, 26, 27, 28, 29, 30, 31,
+    );
+    let steps = STEPS.as_ptr();
+
+    if dst.len() < b.max_len + 16 + SPARE {
+        dst.resize(b.max_len + 16 + SPARE, 0);
+    }
+    // (by the block's bound, not its symbols: one size for every block of a file, so the list is
+    // allocated once)
+    let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
+    f.strips.clear();
+    f.strips.reserve(3 * strip_cap);
+    let strip0 = f.strips.as_mut_ptr();
+    let mut sout = strip0;
+    let strip_end = strip0.add(3 * strip_cap);
+
+    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
+    let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
+    // (byte offsets: `dst` is not known to be aligned for `u16`)
+    let q = dst.as_mut_ptr();
+    let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+    let mut slots = [Slot { cur: 0, end: 0 }; 256];
+    // a byte's retained rows so far are `done[a] + slots[a].cur`
+    let mut done = [0u32; 256];
+    let (mut heads, mut tails) = ([NONE; 256], [NONE; 256]);
+    let mut chunks = 0u32;
+    let mut thick = [0u32; 256];
+    let mut thick_rows = [0u32; 256];
+    // the retained rows so far are `epoch << 16 | low`
+    let (mut low, mut epoch) = (0u16, 0usize);
+    let mut strip_rows = 0u32;
+    let mut strip_rows_before_p = 0u32;
+    let mut mark = NONE;
+    let mut strip_records = 0usize;
+    let mut strip_runs = 0usize;
+    let p = b.orig_ptr;
+    let max_len = b.max_len as u64;
+    let litp = f.lit.as_ptr();
+    let onep = f.one.as_ptr();
+
+    // the `w` ranks from here, 1 to 16 of them, under byte `a`
+    macro_rules! queue {
+        ($a:expr, $w:expr) => {{
+            let (a, w): (usize, u32) = ($a, $w);
+            let s = slots.as_mut_ptr().add(a);
+            let cur = (*s).cur;
+            let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);
+            if cur + w <= (*s).end {
+                _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
+                (*s).cur = cur + w;
+            } else {
+                // the chunk's last ranks, then the rest in a new one
+                let k = (*s).end - cur;
+                if k > 0 {
+                    _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
+                }
+                if chunks == in_out {
+                    return None;
+                }
+                let id = chunks;
+                chunks += 1;
+                *next.add(id as usize) = NONE;
+                if heads[a] == NONE {
+                    heads[a] = id;
+                } else {
+                    *next.add(tails[a] as usize) = id;
+                }
+                tails[a] = id;
+                let base = id * STRIDE;
+                done[a] = done[a].wrapping_add(cur + k).wrapping_sub(base);
+                let rest = _mm256_add_epi16(ranks, _mm256_set1_epi16(k as i16));
+                _mm256_storeu_si256(q.add(2 * base as usize).cast(), rest);
+                *s = Slot {
+                    cur: base + w - k,
+                    end: base + CHUNK,
+                };
+            }
+            let (l, crossed) = low.overflowing_add(w as u16);
+            low = l;
+            if crossed {
+                // every queue's length when the retained rows reached the multiple of 2^16
+                if epoch == EPOCHS {
+                    return None;
+                }
+                let row = cuts.add(256 * epoch);
+                for j in 0..256 {
+                    *row.add(j) = done[j].wrapping_add(slots[j].cur);
+                }
+                *row.add(a) -= u32::from(l);
+                epoch += 1;
+            }
+        }};
+    }
+    macro_rules! strip {
+        ($a:expr, $from:expr, $w:expr) => {{
+            let (a, w): (usize, u32) = ($a, $w);
+            if sout == strip_end {
+                return None;
+            }
+            *sout = $from;
+            *sout.add(1) = done[a].wrapping_add(slots[a].cur);
+            *sout.add(2) = (w << 8) | a as u32;
+            sout = sout.add(3);
+            thick[a] += 1;
+            thick_rows[a] += w;
+            strip_rows += w;
+        }};
+    }
+    macro_rules! emit {
+        ($c:expr, $total:expr, $span:expr) => {{
+            let (c, total): (u64, u64) = ($c, $total);
+            let a = c as usize;
+            if total <= LIMIT as u64 {
+                queue!(a, total as u32);
+            } else {
+                let from = ((epoch as u32) << 16 | u32::from(low)) + strip_rows;
+                if $span > 22 || u64::from(from) + total > max_len {
+                    return None;
+                }
+                let w = total as u32;
+                strip_records += w.div_ceil(CAP) as usize;
+                strip_runs += 1;
+                if p.wrapping_sub(from) >= w {
+                    strip!(a, from, w);
+                    if from < p {
+                        strip_rows_before_p = strip_rows;
+                    }
+                } else {
+                    // the primary row is kept: a run of one between what is left of the strip
+                    if from < p {
+                        strip!(a, from, p - from);
+                    }
+                    mark = (epoch as u32) << 16 | u32::from(low);
+                    queue!(a, 1u32);
+                    if p + 1 < from + w {
+                        strip!(a, p + 1, from + w - p - 1);
+                    }
+                }
+            }
+        }};
+    }
+
+    let last = m_syms / 64;
+    let (mut wi, mut w) = (0usize, *litp);
+    macro_rules! seek {
+        () => {{
+            loop {
+                if w != 0 {
+                    let t = w.trailing_zeros() as usize;
+                    w &= w - 1;
+                    break Some(t);
+                }
+                if wi == last {
+                    break None;
+                }
+                wi += 1;
+                w = *litp.add(wi);
+            }
+        }};
+    }
+    macro_rules! count {
+        ($q:expr, $q2:expr) => {{
+            let from = $q + 1;
+            let bits =
+                ((onep as *const u8).add(from >> 3) as *const u64).read_unaligned() >> (from & 7);
+            _bzhi_u64(bits, ($q2 - $q) as u32)
+        }};
+    }
+
+    let first = seek!();
+    let q = first.map_or(m_syms, |t| wi * 64 + t);
+    if q > 21 {
+        return None;
+    }
+    let open_len = _bzhi_u64(*onep, q as u32 + 1) - 1;
+    if open_len > 0 {
+        emit!(*s2u.as_ptr() as u64, open_len, q);
+    }
+    if let Some(mut tz) = first {
+        let mut after = *onep.add(wi) >> 1;
+        let mut spw = sp.add(wi * 64);
+        loop {
+            let s = *spw.add(tz) as usize;
+            if s < 33 {
+                let t = steps.add(s - 1);
+                let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                let b_ = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                let c_ = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                let d_ = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, b_));
+                f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c_), _mm_shuffle_epi8(f0, d_));
+                f0 = nf0;
+            } else {
+                let v = super::second(tail, s - 33, f1, idx);
+                f1 = _mm_alignr_epi8::<15>(f1, f0);
+                f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+            }
+            let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+            if w != 0 {
+                let t2 = w.trailing_zeros() as usize;
+                w &= w - 1;
+                emit!(c, _bzhi_u64(after, t2 as u32) >> tz, t2 - tz);
+                tz = t2;
+            } else {
+                let q = wi * 64 + tz;
+                let next = seek!();
+                let q2 = next.map_or(m_syms, |t| wi * 64 + t);
+                if q2 - q > 22 {
+                    return None;
+                }
+                emit!(c, count!(q, q2), q2 - q);
+                match next {
+                    Some(t) => (tz, after, spw) = (t, *onep.add(wi) >> 1, sp.add(wi * 64)),
+                    None => break,
+                }
+            }
+        }
+    }
+
+    let m = (epoch as u32) << 16 | u32::from(low);
+    let n = (m + strip_rows) as usize;
+    if n > b.max_len || p as usize >= n {
+        return None;
+    }
+    f.strips.set_len(sout.offset_from(strip0) as usize);
+    f.queues.finish(heads, in_out, chunks, epoch);
+    for a in 0..256 {
+        f.thin.0[a] = done[a].wrapping_add(slots[a].cur);
+        f.rows.0[a] = f.thin.0[a] + thick_rows[a];
+    }
+    f.thick.0 = thick;
+    f.m = m;
+    f.n = n;
+    f.mark = if mark == NONE {
+        p - strip_rows_before_p
+    } else {
+        mark
+    };
+    f.runs = literals + usize::from(open_len > 0);
+    Some(f.runs - strip_runs + strip_records)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::super::Runs;
+    use super::*;
+    use crate::block::{CompactSymbols, SymBuf};
+
+    const N9: usize = 900_000;
+
+    /// The symbols a bzip2 encoder writes for these maximal runs, the list starting as 0..=255
+    fn symbols(runs: &[(u8, u32)], p: u32, max_len: usize) -> CompactSymbols {
+        let mut list: Vec<u8> = (0..=255).collect();
+        let mut bytes = Vec::new();
+        let digits = |bytes: &mut Vec<u8>, mut left: u32| {
+            while left > 0 {
+                let d = if left % 2 == 1 { 1 } else { 2 };
+                bytes.push(d as u8 - 1);
+                left = (left - d) / 2;
+            }
+        };
+        for (i, &(c, w)) in runs.iter().enumerate() {
+            let at = list.iter().position(|&x| x == c).unwrap();
+            if at == 0 {
+                assert_eq!(i, 0, "maximal runs");
+                digits(&mut bytes, w);
+            } else {
+                bytes.push(u8::try_from(at + 1).unwrap());
+                list[..=at].rotate_right(1);
+                digits(&mut bytes, w - 1);
+            }
+        }
+        CompactSymbols {
+            syms: SymBuf {
+                bytes,
+                pos256: Vec::new(),
+            },
+            eob: 257,
+            seq_to_unseq: std::array::from_fn(|i| i as u8),
+            orig_ptr: p,
+            crc: 0,
+            max_len,
+        }
+    }
+
+    /// Every output against a row-by-row model, and the record count against the shipped front's
+    fn check(runs: &[(u8, u32)], p: u32) {
+        check_in(runs, p, N9, vec![0xA5u8; N9 + 16 + SPARE]);
+    }
+
+    fn check_in(runs: &[(u8, u32)], p: u32, max_len: usize, mut out: Vec<u8>) {
+        let b = symbols(runs, p, max_len);
+        let mut r = Ranks::default();
+        // SAFETY: `on` has checked the CPU's features
+        let records = unsafe { attempt(&b, &mut r, &mut out) }.expect("taken");
+        let n: u32 = runs.iter().map(|r| r.1).sum();
+        let (mut strips, mut queues) = (Vec::new(), vec![Vec::new(); 256]);
+        let (mut thick, mut rows) = ([0u32; 256], [0u32; 256]);
+        let (mut x, mut m, mut mark) = (0u32, 0u32, None);
+        for &(c, w) in runs {
+            let a = usize::from(c);
+            let inside = (x..x + w).contains(&p);
+            let pieces = match (w <= LIMIT, inside) {
+                (true, _) => vec![(x, w, true)],
+                (false, false) => vec![(x, w, false)],
+                (false, true) => vec![
+                    (x, p - x, false),
+                    (p, 1, true),
+                    (p + 1, x + w - p - 1, false),
+                ],
+            };
+            for (from, w, kept) in pieces.into_iter().filter(|q| q.1 > 0) {
+                if kept {
+                    if (from..from + w).contains(&p) {
+                        mark = Some(m + p - from);
+                    }
+                    queues[a].extend(m..m + w);
+                    m += w;
+                } else {
+                    strips.extend([from, queues[a].len() as u32, (w << 8) | u32::from(c)]);
+                    thick[a] += 1;
+                }
+            }
+            rows[a] += w;
+            x += w;
+        }
+        let t = &r;
+        assert_eq!(
+            (t.n as u32, t.m, Some(t.mark), t.runs),
+            (n, m, mark, runs.len())
+        );
+        assert_eq!(t.strips, strips);
+        assert_eq!((t.thick.0, t.rows.0), (thick, rows));
+        for (a, queue) in queues.iter().enumerate() {
+            assert_eq!(t.thin.0[a] as usize, queue.len());
+            assert_eq!(&t.queues.ranks(&out, a, queue.len()), queue, "byte {a}");
+        }
+        let mut shipped = Runs::default();
+        assert_eq!(
+            super::super::front_compact(&b, &mut shipped, Kernels::detect()),
+            Ok(n as usize)
+        );
+        assert_eq!(records, shipped.records().len());
+    }
+
+    fn on() -> bool {
+        Kernels::detect().avx2
+            && std::is_x86_feature_detected!("bmi2")
+            && std::is_x86_feature_detected!("lzcnt")
+            && std::is_x86_feature_detected!("popcnt")
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_is_the_first_pass_at_every_primary_row() {
+        if !on() {
+            return;
+        }
+        let runs = [
+            (0, 3),
+            (7, 16),
+            (0, 17),
+            (9, 1),
+            (7, 40),
+            (200, 2),
+            (7, 300),
+            (255 - 1, 18),
+            (0, 1),
+        ];
+        let n: u32 = runs.iter().map(|r| r.1).sum();
+        for p in 0..n {
+            check(&runs, p);
+        }
+        for w in [1, 15, 16, 17, 126, 127, 128, 254, 255, 381, 5000] {
+            for p in [0, w / 2, w - 1, w] {
+                check(&[(5, w), (0, 1)], p);
+                check(&[(0, w), (5, 1)], p);
+            }
+        }
+    }
+
+    /// The loop's raw reads and writes under Miri (`miri.yml` has a step built with the CPU
+    /// features the front needs; without them there is nothing to run): symbol counts on both
+    /// sides of 32 and 64, a list step from each depth, strips on both sides of the primary row, a
+    /// chunk filled to its last rank and a run split across two, and one crossing of 2^16
+    /// retained rows
+    #[test]
+    fn miri_front_ranks_stays_inside_its_buffers() {
+        if !on() {
+            if cfg!(target_feature = "avx2") {
+                panic!("built for the front, yet it is off");
+            }
+            return;
+        }
+        let two = |k: u32, w: u32| (0..k).map(move |i| ((i % 2) as u8, w));
+        for tail in [0, 1, 7, 8, 30, 31, 32, 33, 61, 62, 63, 64, 65, 69] {
+            check(&two(tail + 1, 3).collect::<Vec<_>>(), tail);
+        }
+        // a byte first seen at each depth of the list: both registers and the rows past them
+        let deep: Vec<(u8, u32)> = (0..=253).map(|c| (c, 1 + u32::from(c % 16))).collect();
+        check(&deep, 1000);
+        for p in [0, 5, 39, 40] {
+            check(&[(9, 40), (7, 2), (9, 17)], p);
+        }
+        // 63 runs of 16 fill a chunk of 1008; 15 leaves the next run to be split
+        for first in [16, 15] {
+            let mut runs = vec![(0, first), (1, 1)];
+            runs.extend(two(130, 16));
+            check(&runs, 3);
+        }
+        let mut epoch: Vec<(u8, u32)> = two(4095, 16).collect();
+        epoch.extend([(5, 14), (6, 9), (5, 16)]);
+        check(&epoch, 65_530);
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_is_the_first_pass_across_chunks_and_epochs() {
+        if !on() {
+            return;
+        }
+        let mut seed = 0x9E37_79B9_7F4A_7C15u64;
+        let mut next = |k: u32| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 33) as u32 % k
+        };
+        // few bytes fill chunks and carry one queue across several epochs; many leave queues
+        // empty across them
+        for (alphabet, wide, target) in [
+            (3, 0, 200_000),
+            (4, 20, 300_000),
+            (250, 9, 230_000),
+            (2, 0, 140_000),
+        ] {
+            for _ in 0..4 {
+                let (mut runs, mut n, mut last) = (Vec::new(), 0, 256);
+                while n < target {
+                    let mut c = next(alphabet);
+                    if c == last {
+                        c = (c + 1) % alphabet;
+                    }
+                    let w = if next(100) < wide {
+                        17 + next(900)
+                    } else {
+                        1 + next(16)
+                    };
+                    runs.push((c as u8, w));
+                    (last, n) = (c, n + w);
+                }
+                for p in [0, n / 2, 65_535, 65_536, n - 1] {
+                    check(&runs, p);
+                }
+            }
+        }
+        // a run that ends exactly on, one row before and one row after a multiple of 2^16
+        for extra in [15, 16, 14] {
+            let mut runs: Vec<(u8, u32)> = (0..4095).map(|i| ((i % 2) as u8, 16)).collect();
+            runs.extend([(5, extra), (6, 3), (5, 16)]);
+            check(&runs, 65_530);
+        }
+    }
+
+    /// A small block with most byte values in use, in a buffer the front sizes itself: more queues
+    /// than its own length has chunks. And a block that keeps nearly every row, the only kind left
+    /// that runs out of them
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_has_a_chunk_for_every_byte_of_a_small_block() {
+        if !on() {
+            return;
+        }
+        for max_len in [65_536, 100_000, 200_000] {
+            let own = max_len / (2 * open::STRIDE);
+            // thin runs of every byte value in turn, then one strip to fill the block
+            let mut runs: Vec<(u8, u32)> = (0..max_len as u32 / 50)
+                .map(|i| ((i % 251) as u8, 1 + i % 16))
+                .collect();
+            let thin: u32 = runs.iter().map(|r| r.1).sum();
+            runs.push((252, max_len as u32 - thin));
+            assert!(251 > own);
+            for p in [0, thin, max_len as u32 - 1] {
+                check_in(&runs, p, max_len, Vec::new());
+            }
+        }
+        let kept: Vec<(u8, u32)> = (0..N9 as u32 / 16).map(|i| ((i % 2) as u8, 16)).collect();
+        let b = symbols(&kept, 0, N9);
+        const { assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE)) };
+        // SAFETY: `on` has checked the CPU's features
+        assert!(unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new()) }.is_none());
+    }
+
+    /// The strips counted from the bitmaps against the runs themselves, and a block just over and
+    /// just at the limit
+    #[test]
+    fn miri_front_ranks_counts_strips_before_it_reads_the_runs() {
+        let mut seed = 0xA076_1D64_78BD_642Fu64;
+        let mut next = move |k: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            ((seed >> 20) % k) as u32
+        };
+        for case in 0..if cfg!(miri) { 8 } else { 400 } {
+            let mut c = 0;
+            let runs: Vec<(u8, u32)> = (0..1 + next(400))
+                .map(|_| {
+                    c = (c + 1 + next(200)) % 250;
+                    let w = [1 + next(18), 14 + next(5), 1 + next(70), 1 + next(5000)];
+                    (c as u8, w[next(4) as usize])
+                })
+                .collect();
+            let b = symbols(&runs, 0, N9);
+            let words = b.syms.bytes.len() / 64 + 3;
+            let (mut lit, mut one) = (vec![0u64; words], vec![0u64; words]);
+            for (i, &s) in b.syms.bytes.iter().enumerate() {
+                lit[i / 64] |= u64::from(s > 1) << (i % 64);
+                one[i / 64] |= u64::from(s != 0) << (i % 64);
+            }
+            one[b.syms.bytes.len() / 64] |= 1 << (b.syms.bytes.len() % 64);
+            let strips = runs.iter().filter(|r| r.1 > LIMIT).count();
+            let got = strip_runs(&lit, &one);
+            // short of the truth by the first run and the last at most, never over it
+            assert!(
+                got <= strips && strips <= got + 2,
+                "case {case}: {got}, {strips}"
+            );
+        }
+    }
+
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_declines_only_what_the_constructor_would() {
+        if !on() {
+            return;
+        }
+        // (strips of 20 rows and thin runs of one: outright by its records, then dense by them)
+        for (most, thin, max_len) in [
+            (open::NARROW_STRIPS, 0, N9),
+            (open::DENSE_STRIPS, 40_000, 400_000),
+        ] {
+            for (strips, taken) in [(most, true), (most + 3, false)] {
+                let mut runs: Vec<(u8, u32)> =
+                    (0..strips).map(|i| ((i % 2) as u8 + 1, 20)).collect();
+                runs.extend((0..thin).map(|i| ((i % 2) as u8 + 3, 1)));
+                let b = symbols(&runs, 0, max_len);
+                // SAFETY: `on` has checked the CPU's features
+                let got = unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new()) };
+                assert_eq!(got.is_some(), taken, "{strips} strips, {thin} thin");
+            }
+        }
+    }
+
+    /// Symbols no encoder writes: whenever this front finishes, so does the shipped one, with the
+    /// same rows and records
+    #[cfg(not(miri))]
+    #[test]
+    fn front_ranks_agrees_on_arbitrary_symbols() {
+        if !on() {
+            return;
+        }
+        let mut seed = 0xD1B5_4A32_D192_ED03u64;
+        let mut next = move |k: u64| {
+            seed ^= seed << 13;
+            seed ^= seed >> 7;
+            seed ^= seed << 17;
+            (seed >> 20) % k
+        };
+        let (mut taken, mut out) = (0, vec![0u8; N9 + 16]);
+        for _ in 0..4000 {
+            let (len, runs, top) = (next(3000) as usize, next(100), 2 + next(253));
+            let mut b = symbols(&[(0, 1)], next(200) as u32, 1 + next(60_000) as usize);
+            b.syms.bytes = (0..len)
+                .map(|_| {
+                    (if next(100) < runs {
+                        next(2)
+                    } else {
+                        2 + next(top)
+                    }) as u8
+                })
+                .collect();
+            let (mut r, mut shipped) = (Ranks::default(), Runs::default());
+            // SAFETY: `on` has checked the CPU's features
+            let got = unsafe { attempt(&b, &mut r, &mut out) };
+            if let Some(records) = got {
+                taken += 1;
+                let n = super::super::front_compact(&b, &mut shipped, Kernels::detect());
+                assert_eq!(n, Ok(r.n));
+                assert_eq!(records, shipped.records().len());
+            }
+        }
+        assert!(taken > 500, "{taken}");
+    }
+
+    #[test]
+    fn miri_front_ranks_declines_what_it_cannot_finish() {
+        if !on() {
+            return;
+        }
+        let run = |b: &CompactSymbols, out: usize| {
+            // SAFETY: `on` has checked the CPU's features
+            unsafe { attempt(b, &mut Ranks::default(), &mut vec![0; out]) }
+        };
+        let runs = [(3u8, 200u32), (4, 9), (3, 5)];
+        assert!(run(&symbols(&runs, 0, 214), N9).is_some());
+        // one row past the block's bound, by a strip or by a thin run; the primary past the end
+        assert!(run(&symbols(&runs, 0, 213), N9).is_none());
+        assert!(run(&symbols(&runs, 0, 199), N9).is_none());
+        assert!(run(&symbols(&runs, 214, 900), N9).is_none());
+        // strips of 2^32 rows and a little: the total wraps to a length that fits, so each strip
+        // has to be held to the bound as it comes
+        let mut wraps: Vec<(u8, u32)> = (0..2048).map(|i| (3 + (i % 2) as u8, 1 << 21)).collect();
+        wraps.push((9, 100));
+        assert!(run(&symbols(&wraps, 5, N9), N9).is_none());
+        // more literals than the front takes on
+        let thin: Vec<(u8, u32)> = (0..1700).map(|i| (3 + (i % 2) as u8, 5)).collect();
+        assert!(run(&symbols(&thin, 0, 11_000), N9).is_some());
+        assert!(run(&symbols(&thin, 0, 10_000), N9).is_none());
+        // 22 run symbols and more
+        for digits in [22, 23, 64, 65, 200] {
+            let mut b = symbols(&runs, 0, N9);
+            b.syms.bytes.extend(vec![0; digits]);
+            assert!(run(&b, N9).is_none(), "{digits}");
+        }
+        // an empty block has no row
+        let mut b = symbols(&runs, 0, N9);
+        b.syms.bytes.clear();
+        assert!(run(&b, N9).is_none());
+    }
+}

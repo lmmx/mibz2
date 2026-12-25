@@ -1,0 +1,64 @@
+pair.py, 4-vCPU VM, 4 workers, default builds, 24 December 2026. lN = Wikidata x1's first 60 MB recompressed by bzip2 -N.
+once2 = the base-features build; old = 9ffaf980; fixed = with SPARE chunks; fixed2 = and the strip list sized by the block's bound.
+
+First repair:
+def l1.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    52.69 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  old              median    53.75 ms  later 1.0260 [1.0203, 1.0318]  first 1.0130 [1.0001, 1.0260]
+  fixed            median    36.61 ms  later 0.6960 [0.6907, 0.7012]  first 0.7050 [0.6869, 0.7237]
+def l2.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    39.68 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  old              median    45.47 ms  later 1.1430 [1.1350, 1.1511]  first 1.0886 [1.0685, 1.1090]
+  fixed            median    28.78 ms  later 0.7258 [0.7192, 0.7324]  first 0.6940 [0.6816, 0.7067]
+def l3.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    28.30 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  old              median    29.41 ms  later 1.0387 [1.0276, 1.0499]  first 0.9706 [0.9460, 0.9958]
+  fixed            median    27.71 ms  later 0.9846 [0.9715, 0.9980]  first 0.9133 [0.8896, 0.9376]
+def l4.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    24.54 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  old              median    25.40 ms  later 1.0273 [1.0112, 1.0437]  first 0.9226 [0.8947, 0.9513]
+  fixed            median    25.00 ms  later 1.0117 [0.9982, 1.0253]  first 0.8879 [0.8648, 0.9116]
+def wikidata.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  old              median    67.91 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed            median    68.02 ms  later 0.9936 [0.9851, 1.0022]  first 0.9887 [0.9635, 1.0145]
+
+Peak RSS, KiB, one call:
+l1 fixed 78252
+l1 fixed 78784
+l1 fixed 78924
+l1 old 74928
+l1 old 74972
+l1 old 75312
+l1 once2 74788
+l1 once2 75060
+l1 once2 75620
+wd4 fixed 892824
+wd4 fixed 892844
+wd4 fixed 893236
+wd4 old 890808
+wd4 old 891488
+wd4 old 892392
+wd4 once2 890640
+wd4 once2 891260
+wd4 once2 892808
+
+Second repair, fresh rounds:
+def l1.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    52.41 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed            median    35.90 ms  later 0.6841 [0.6780, 0.6902]  first 0.6820 [0.6725, 0.6917]
+  fixed2           median    35.94 ms  later 0.6836 [0.6782, 0.6892]  first 0.6872 [0.6723, 0.7024]
+def l2.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    39.62 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed            median    28.69 ms  later 0.7161 [0.7041, 0.7283]  first 0.6769 [0.6520, 0.7027]
+  fixed2           median    26.86 ms  later 0.6862 [0.6741, 0.6986]  first 0.6827 [0.6556, 0.7110]
+def l3.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    27.51 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed            median    26.42 ms  later 0.9532 [0.9403, 0.9662]  first 0.8837 [0.8543, 0.9140]
+  fixed2           median    24.36 ms  later 0.8777 [0.8661, 0.8895]  first 0.8909 [0.8649, 0.9177]
+def l4.bz2 workers=4 rounds=24 hash=04bb796ea4e3fc6c
+  once2            median    24.50 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed            median    24.96 ms  later 1.0139 [1.0026, 1.0253]  first 0.8944 [0.8732, 0.9162]
+  fixed2           median    22.35 ms  later 0.9100 [0.8980, 0.9221]  first 0.8946 [0.8811, 0.9083]
+def wikidata.bz2 workers=4 rounds=40 hash=7c8f9ec6cf35f47a
+  old              median    67.43 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  fixed2           median    67.55 ms  later 1.0049 [0.9958, 1.0141]  first 0.9915 [0.9767, 1.0065]

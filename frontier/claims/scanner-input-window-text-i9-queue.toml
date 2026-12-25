@@ -1,0 +1,23 @@
+id = "scanner-input-window-text-i9-queue"
+title = "Run the one re-run of text at two threads for the scanner's in-place window on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-scanner-input-window-text-i9 record (PR #4025; rule in research/composition-probes/scanner-input-window/text-recheck/README.md at the pin)? It measures text at two threads, the one cell that refused bench-scanner-input-window-i9, over 640 paired rounds.
+"""
+why = """
+PERFORMANCE-POLICY section 2 allows a flagged primary regression one re-run; "if it shows again, it stands". The first run gave 1.096 [1.013, 1.186] over 16 rounds, beside Wikidata gains of 4% to 7% at 8 to 20 threads.
+"""
+stop_test = """
+One attempt at the exact reviewed pin, repeated only if the run itself fails for a named, fixed cause. The first run's STOP stays as recorded, and the registered rule is applied unchanged. There is no third run of this cell.
+"""
+done_when = """
+The exact-pin receipt and bundles are read, their SHA-256 are checked, the scorer is rerun offline, the result is recorded by its registered rule, and the row is retired. STANDS or UNRESOLVED goes to the owner with its size.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4025"]

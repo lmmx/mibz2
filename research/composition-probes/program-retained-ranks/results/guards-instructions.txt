@@ -1,0 +1,6 @@
+callgrind --branch-sim, scale-3 generated corpora, 2 workers, one direct-route call, 32-byte-aligned builds without and with front-ranks:
+corpus build instructions conditional-branches mispredicted
+random once 648436504 67797801 3965706
+random ranks 648511857 67857951 3965902
+records once 866409527 82908163 2531466
+records ranks 866401534 82928074 2531355
