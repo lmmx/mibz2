@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dry run of bench-stream-dispatch-i9: the rule and the slow decodes' reasons on made-up rows, the
 script's syntax, and one real decode of each arm (output compared) on a small input of three streams."""
-import bz2, contextlib, importlib.util, io, json, os, subprocess, tempfile
+import bz2, contextlib, importlib.util, io, json, os, subprocess, sys, tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -54,6 +54,12 @@ try:
 except SystemExit as e:
     assert "incomplete" in str(e)
 subprocess.run(["bash", "-n", str(HERE / "run.sh")], check=True)
+# (the contract's runner refuses a build override: nothing run.sh exports may be one)
+sys.path.insert(0, str(ROOT / "bench"))
+import release_preflight
+exports = "\n".join(l for l in (HERE / "run.sh").read_text().splitlines() if l.startswith("export "))
+env = subprocess.run(["bash", "-c", exports + "\nenv -0"], env={"PATH": os.environ["PATH"]}, check=True, capture_output=True, text=True).stdout
+assert not release_preflight._disallowed_build_env(dict(v.split("=", 1) for v in env.split("\0") if v)), exports
 subprocess.run(["cargo", "build", "-q", "--example", "stream_pool"], cwd=ROOT, check=True)
 exe = str(ROOT / os.environ.get("CARGO_TARGET_DIR", "target") / "debug/examples/stream_pool")
 data = b"".join(b"%d %d\n" % (i, i * 2654435761 % 977) for i in range(40_000))

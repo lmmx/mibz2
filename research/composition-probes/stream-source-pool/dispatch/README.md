@@ -25,7 +25,8 @@ Whether the i9 had the cost was not measured.
 A single short text file has a small fixed cost on those VMs: 1.021 [1.009, 1.032] here at 10 threads over 350 rounds, 1.035 [1.023, 1.048] on the reviewer's, 1.5 to 2.5 ms, and level with eight copies joined. Growing the
 window is not the cause (reserving it once changed nothing); the one copy into it is not ruled out. The contract times such a file at 12, 16 and 20 unrestricted threads.
 
-**Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there.
+**Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there. Blocks that hardly compress never hand over either: the feeder
+stops at 8 MiB held, fewer than 16 of them. Random data is faster in the pool on the i9, so that costs nothing seen.
 
 ## Registration (`bench-stream-dispatch-i9`, about 110 minutes)
 

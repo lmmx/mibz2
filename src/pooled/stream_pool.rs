@@ -1064,10 +1064,10 @@ mod tests {
         let z = mixed();
         agrees(&z, "mixed");
         for t in [1, 2, 5] {
-            // (at the first that walks, or a few later if the feeder had not read so far ahead)
+            // (at the first that walks, or later by as many as were begun before the feeder had read `RUN` ahead)
             let st = pool(&z, t, 1 << 16, None, Some(t)).2;
             assert!(
-                st.handed_over.is_some_and(|n| (4..=12).contains(&n)),
+                st.handed_over.is_some_and(|n| (4..=20).contains(&n)),
                 "{st:?}"
             );
             assert_eq!(pool(&z, t, 1 << 16, None, None).2.handed_over, None);

@@ -3,7 +3,7 @@
 # release-scaling contract on BzReader::parallel's whole-block pool against its merge base, then
 # the files and thread counts that contract does not have. README.md here holds the rule.
 set -euo pipefail
-export RUSTUP_TOOLCHAIN=1.99.1
+# (rust-toolchain.toml pins the compiler; release_preflight.py refuses any RUSTUP_, CARGO_ or RUST override)
 ROOT=$PWD
 HERE=$ROOT/research/composition-probes/stream-source-pool
 W=$ROOT/target/stream-dispatch-i9
