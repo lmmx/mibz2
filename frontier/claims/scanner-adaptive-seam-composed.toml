@@ -7,7 +7,7 @@ priority = 2
 status = "blocked"
 owned_paths = ["src/stream.rs", "src/parallel.rs", "src/trace.rs", "tests/adaptive_seam_trace.rs", "bench/scanner_adaptive_seam_composed.py", "bench/test_scanner_adaptive_seam_composed.py", ".just/scanner-adaptive-seam-composed.just"]
 mechanisms = ["scanner-adaptive-lookahead", "scanner-oneshot-seam"]
-needs_louis = ""
+needs_louis = "PR #4025: accept, for that change alone, CI's flag on pattern at 4 threads (+5.4% [+1.3%, +9.7%], about 1 ms, at 83eb821b)? PERFORMANCE-POLICY section 2 rule 3 does not accept it. Recommended: accept, against i9 Wikidata x4 at 0.926 to 0.958 from 8 to 20 threads; the i9 re-run of text at 2 threads cleared (1.0015 [0.9878, 1.0155]). Delta 2026-12-25-scanner-input-window-text-i9-readback."
 question = """
 PR #1144's adaptive 16-block-peak lookahead and one-shot seam window removed 96% of the scanner's window maintenance on the i9 (traced in_maint 10.358 -> 0.413 ms at 8 workers) and cut peak RSS 7-9% at every count, with the same bytes. It was NOT ADOPTED only because both judged counts (10T, 12T) run 8 workers, where Wikidata is worker-bound on today's decoder; it was FASTER (0.966 [0.943, 0.989]) at 9 workers, where the scanner binds. The forward-lanes trace (origin/evidence e98948b6) shows 8-worker Wikidata becomes scanner-bound once the lanes are the default. Rebased on master with the lanes as default, does the same seam code turn into a paid 8-worker wall gain on the i9, paired against its merge base?
 
