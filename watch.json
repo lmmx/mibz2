@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T00:29:26+00:00",
+ "at": "2026-12-25T01:24:28+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": "2026-12-24T02:07:54+00:00"
   }
  ],
- "default_head": "272dd9e475b71cabcda062291ec2548b5a8f9399",
+ "default_head": "6ea9d4e0bc38cecf38baa075ea9140d6bd8f2e3d",
  "rows": [
   {
    "gate": "",
@@ -127,8 +127,8 @@
    "recipe": "bench-stream-pool-predict-i9"
   },
   {
-   "gate": "registration",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "21115bc3d4400290bd5f465c7b2c7987d012da1b",
    "recipe": "bench-front-ranks-adopt-i9"
   }
