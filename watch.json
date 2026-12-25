@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T20:57:37+00:00",
+ "at": "2026-12-25T21:11:20+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,15 +10,15 @@
    "since": "2026-12-24T02:07:54+00:00"
   },
   {
-   "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
-   "gate": "ci",
+   "fix": "renew hold/<claim> (frontier.py renew <claim> --session S) or reacquire it",
+   "gate": "lease",
    "pin": "fe666e4b2a33bc1944b55e6282aece2dbbcf7784",
-   "reason": "check 'macos (macos-15, x86_64)' is completed/cancelled",
+   "reason": "no live lease on hold/stream-placement-i9-queue",
    "recipe": "bench-stream-placement-i9",
    "since": "2026-12-25T20:36:42+00:00"
   }
  ],
- "default_head": "a7c558f8b18d3ca2d961ac53d110a48a571685bd",
+ "default_head": "004d9c30673c9481c5c61aa607afa5068c3df702",
  "rows": [
   {
    "gate": "",
@@ -129,7 +129,7 @@
    "recipe": "bench-stream-source-pool-i9"
   },
   {
-   "gate": "ci",
+   "gate": "lease",
    "outcome": "refused",
    "pin": "fe666e4b2a33bc1944b55e6282aece2dbbcf7784",
    "recipe": "bench-stream-placement-i9"
