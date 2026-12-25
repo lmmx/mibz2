@@ -34,6 +34,8 @@
 //! error, so a bad input can only ever end the decode with an error.
 
 use super::block::{CompactSymbols, SymBuf};
+#[cfg(feature = "par-fused")]
+use super::pooled::stream_pool::Segments;
 use super::stream::{CompactEvent, Scanner, Source};
 use super::{Error, ErrorKind, Kernels, Scratch};
 use std::collections::{BTreeMap, VecDeque};
@@ -289,6 +291,9 @@ struct State {
     /// the number of places once the scanner has ended (its last perhaps an error)
     end: Option<u64>,
     cancelled: bool,
+    /// a chain to scan in place of the input (`StreamDecoder::over`)
+    #[cfg(feature = "par-fused")]
+    over: Option<Box<Scanner<Segments>>>,
     /// buffers to reuse: decoded blocks' and symbols', and the input's chunks the scanner is
     /// done with (`StreamDecoder::spare`)
     free_out: Vec<Vec<u8>>,
@@ -352,6 +357,8 @@ impl State {
             taken: 0,
             end: None,
             cancelled: false,
+            #[cfg(feature = "par-fused")]
+            over: None,
             free_out: Vec::new(),
             free_out_bytes: 0,
             free_syms: Vec::new(),
@@ -958,6 +965,29 @@ impl StreamDecoder {
             kernel: "",
             hub: None,
         }
+    }
+
+    /// The decoder `new(threads, ..)` builds, taking over a chain part way: it scans from
+    /// where `sc` is, and its first block is `sc`'s next. `spare` are output buffers to begin with.
+    #[cfg(feature = "par-fused")]
+    pub(crate) fn over(
+        sc: Scanner<Segments>,
+        threads: usize,
+        k: Kernels,
+        spare: Vec<Vec<u8>>,
+    ) -> StreamDecoder {
+        let dec = Self::new(threads, SLOTS_PER_THREAD * threads.max(1), k);
+        {
+            let mut st = dec.shared.lock();
+            (st.issued, st.taken) = (sc.index(), sc.index());
+            st.over = Some(Box::new(sc));
+        }
+        // (the scanner waits for its first input, and takes the chain where that ends without any)
+        dec.close();
+        for v in spare {
+            dec.recycle(v);
+        }
+        dec
     }
 
     /// The threads decoding blocks: the workers, or the teams' threads in all
@@ -1589,10 +1619,26 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             return replay_scanner(shared, rx, jobs);
         }
     }
+    let first = rx.recv();
+    #[cfg(feature = "par-fused")]
+    if first.is_err() {
+        let over = shared.lock().over.take();
+        if let Some(sc) = over {
+            return scan(shared, *sc, jobs);
+        }
+    }
+    let mut src = ChannelSource::new(rx, shared);
+    match first {
+        Ok(chunk) => src.next = chunk,
+        Err(_) => src.eof = true,
+    }
+    scan(shared, Scanner::new(src), jobs)
+}
+
+/// `scanner`'s loop, from wherever `sc` is
+fn scan<S: Source>(shared: &Shared, mut sc: Scanner<S>, jobs: impl JobSink) {
     #[cfg(feature = "scan-oracle")]
     let recording = crate::scan_oracle::mode() == crate::scan_oracle::Mode::Record;
-    let src = ChannelSource::new(rx, shared);
-    let mut sc = Scanner::new(src);
     let finish = |res: Option<Error>| {
         let mut st = shared.lock();
         let at = st.issued;
@@ -4042,6 +4088,42 @@ pub fn pool_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
     }
 }
 
+/// The fewest threads asked at which `BzReader::parallel` runs the whole-block pool
+pub const STREAM_POOL_FROM_THREADS: usize = 8;
+
+/// The threads that decode, the caller among them, where `BzReader::parallel` runs the
+/// whole-block pool over its source (`pooled::stream_pool`) on machine `m`: from `STREAM_POOL_FROM_THREADS`
+/// threads, a core each at most, on at least `DIRECT_FROM_CORES` physical cores, with an affinity that is
+/// shared (`shared_cores`) or one CPU for each thread, on cores of their own (`pinned_one_a_core`).
+/// `None`, the stream decoder, everywhere else: fewer threads or cores, another affinity, a CPU quota, missing kernels, a forced plan, or `with_general_from(usize::MAX)`.
+#[cfg(feature = "par-fused")]
+#[doc(hidden)]
+pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+    if threads < STREAM_POOL_FROM_THREADS
+        || FORCED.with(|c| c.get()).is_some()
+        || !general_kernels(k)
+        || m.quota != Quota::Unlimited
+    {
+        return None;
+    }
+    let t = m.target.as_ref()?;
+    let placed = shared_cores(t) || pinned_one_a_core(threads, t);
+    (placed && t.phys >= from_cores(DIRECT_FROM_CORES).max(2)).then(|| threads.min(t.phys))
+}
+
+/// `stream_pool_plan` on this machine (`Machine::here`), cheap checks before reading affinity
+#[cfg(feature = "par-fused")]
+pub(crate) fn stream_pool_here(threads: usize, k: Kernels) -> Option<usize> {
+    if cfg!(feature = "scan-oracle")
+        || threads < STREAM_POOL_FROM_THREADS
+        || FORCED.with(|c| c.get()).is_some()
+        || !general_kernels(k)
+    {
+        return None;
+    }
+    stream_pool_plan(threads, k, &Machine::here())
+}
+
 /// `pool_workers` on this machine (`Machine::here`), cheap checks before reading affinity
 pub(crate) fn pool_workers_here(threads: usize, k: Kernels) -> Option<usize> {
     #[cfg(feature = "par-fused")]
@@ -5620,6 +5702,42 @@ mod plan_tests {
             assert_eq!(pool_workers(8, both, &four), None);
         }
 
+        // `BzReader::parallel`'s pool: the shared affinities of eight cores or more, from eight
+        // threads, a core each at most; and eight cores or more with one CPU for each thread
+        #[cfg(feature = "par-fused")]
+        {
+            for (t, m, want) in [
+                (8, &ten, 8),
+                (9, &ten, 9),
+                (10, &ten, 10),
+                (20, &ten, 10),
+                (8, &eight, 8),
+                (16, &eight, 8),
+                (8, &ten.clone().pinned(8), 8),
+                (10, &ten.clone().pinned(10), 10),
+            ] {
+                assert_eq!(stream_pool_plan(t, both, m), on.then_some(want), "{t}T");
+                assert_eq!(stream_pool_plan(t, Kernels::scalar(), m), None);
+            }
+            for t in 0..8 {
+                assert_eq!(stream_pool_plan(t, both, &ten), None);
+            }
+            for m in [&six, &four, &ten.clone().pinned(9), &ten.clone().pinned(4)] {
+                for t in [4, 8, 10, 20] {
+                    assert_eq!(stream_pool_plan(t, both, m), None);
+                }
+            }
+            for (what, m) in general_misses() {
+                assert_eq!(stream_pool_plan(10, both, &m), None, "{what}");
+            }
+            with_plan(Plan::Workers(10), || {
+                assert_eq!(stream_pool_plan(10, both, &ten), None)
+            });
+            with_general_from(usize::MAX, || {
+                assert_eq!(stream_pool_plan(10, both, &ten), None)
+            });
+        }
+
         // Fallbacks on missing kernels, quota/unread machine facts, forced plan, and override
         for k in [
             Kernels::scalar(),
@@ -6119,7 +6237,12 @@ mod plan_tests {
             };
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
-                    let mut r = crate::BzReader::parallel(service_tests::Z, t);
+                    let mut r = crate::BzReader::parallel_with(
+                        service_tests::Z,
+                        t,
+                        SLOTS_PER_THREAD * t,
+                        Kernels::detect(),
+                    );
                     let dec = r.parallel_decoder().unwrap();
                     assert!(dec.is_lazy(), "{t}");
                     assert_eq!(shape(dec), shape(arm), "{t}");
@@ -6484,7 +6607,12 @@ mod plan_tests {
             // through the reader and the whole-input entry point too, decoding
             let (out, b) = observe_builds(|| {
                 with_machine(i9.clone(), || {
-                    let mut r = crate::BzReader::parallel(service_tests::Z, t);
+                    let mut r = crate::BzReader::parallel_with(
+                        service_tests::Z,
+                        t,
+                        SLOTS_PER_THREAD * t,
+                        Kernels::detect(),
+                    );
                     let dec = r.parallel_decoder().unwrap();
                     assert_eq!(dec.kernel, kernel, "{t}");
                     assert_eq!(shape(dec), shape(&arm), "{t}");
@@ -6614,7 +6742,12 @@ mod plan_tests {
             arm.close();
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
-                    let mut r = crate::BzReader::parallel(service_tests::Z, 6);
+                    let mut r = crate::BzReader::parallel_with(
+                        service_tests::Z,
+                        6,
+                        SLOTS_PER_THREAD * 6,
+                        Kernels::detect(),
+                    );
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
@@ -6719,7 +6852,12 @@ mod plan_tests {
             arm.close();
             let (out, b) = observe_builds(|| {
                 with_machine(m.clone(), || {
-                    let mut r = crate::BzReader::parallel(service_tests::Z, 4);
+                    let mut r = crate::BzReader::parallel_with(
+                        service_tests::Z,
+                        4,
+                        SLOTS_PER_THREAD * 4,
+                        Kernels::detect(),
+                    );
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                     out
@@ -6849,7 +6987,12 @@ mod plan_tests {
                 let (wn, ww) = if trims { (n, 4 * n) } else { (t, 4 * t) };
                 let (out, b) = observe_builds(|| {
                     with_machine(m.clone(), || {
-                        let mut r = crate::BzReader::parallel(service_tests::Z, t);
+                        let mut r = crate::BzReader::parallel_with(
+                            service_tests::Z,
+                            t,
+                            SLOTS_PER_THREAD * t,
+                            Kernels::detect(),
+                        );
                         let mut out = Vec::new();
                         std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                         out
@@ -7909,7 +8052,12 @@ mod plan_tests {
             assert!(dec.service_counts().is_none());
             dec.close();
             let (out, b) = observe_builds(|| {
-                let mut r = crate::BzReader::parallel(service_tests::Z, t);
+                let mut r = crate::BzReader::parallel_with(
+                    service_tests::Z,
+                    t,
+                    SLOTS_PER_THREAD * t,
+                    Kernels::detect(),
+                );
                 let mut out = Vec::new();
                 std::io::Read::read_to_end(&mut r, &mut out).unwrap();
                 out

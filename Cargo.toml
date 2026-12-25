@@ -322,6 +322,10 @@ overflow-checks = true
 [lints.rust]
 unexpected_cfgs = { check-cfg = ["cfg(mibz2_alternatives)"], level = "warn" }
 
+[[example]]
+name = "stream_pool"
+required-features = ["par-fused"]
+
 # The block census needs its recorder
 [[example]]
 name = "pooled_division"

@@ -103,22 +103,18 @@ fn shipped_routes_and_their_sstar_kernels() {
     assert_eq!(got, want);
     let lent = report("BzReader::parallel_in_memory, lent (par_fused pool)");
 
-    // BzReader::parallel through fill_buf: the stream decoder's 6 lazy OpenCells workers
+    // BzReader::parallel through fill_buf: the whole-block pool over the source
     kernel_hits::reset();
     let got = with_machine(i9.clone(), || {
         let r = BzReader::parallel(Cursor::new(data.clone()), THREADS);
-        let d = r
-            .parallel_decoder()
-            .expect("the streaming reader built no stream decoder");
-        // (6 lazy workers at exactly 10 unpinned threads: the 0.5.35 §5c sweep's retune)
         assert!(
-            d.is_lazy() && d.threads() == 6,
-            "streaming route is not 6 lazy workers"
+            r.parallel_decoder().is_none(),
+            "the streaming reader is not the whole-block pool"
         );
         drain_lent(r)
     });
     assert_eq!(got, want);
-    let stream = report("BzReader::parallel, lent (stream decoder)");
+    let stream = report("BzReader::parallel, lent (whole-block pool over the source)");
 
     let get = |s: &[(&str, u64)], site: Site| {
         let name = kernel_hits::SITES
@@ -133,9 +129,8 @@ fn shipped_routes_and_their_sstar_kernels() {
     // (placed::contiguous). R builds them (`program-ranks`), from ranks the MTF front queued
     // (`front-ranks`); without those features R is skipped there (RankSkipProgram). Program::emit
     // checks its CRC per tile with crc::update_with, not settle-v6, so S does not run; B builds
-    // the blocks' inverse BWT and M finds the block boundaries. The
-    // streaming reader finds blocks with its sequential scanner (stream::Scanner): it has no
-    // magic scan for M to replace. A routing change must update this table.
+    // the blocks' inverse BWT and M finds the block boundaries. A routing change must
+    // update this table.
     type Row<'a> = (&'a str, &'a [(&'static str, u64)], [bool; 4]);
     let ranks = cfg!(feature = "program-ranks");
     let expect: [Row; 4] = [
@@ -145,7 +140,7 @@ fn shipped_routes_and_their_sstar_kernels() {
         (
             "parallel (streaming) lent",
             &stream,
-            [true, true, true, false],
+            [true, true, true, true],
         ),
     ];
     let kernels = [

@@ -7,11 +7,16 @@ use common::{compress, craft, oracle, Rng, Spec};
 use mibz2::{BzReader, ErrorKind};
 use std::io::{self, BufRead, Cursor, Read};
 
-fn readers(z: &[u8]) -> [(&'static str, BzReader<Cursor<Vec<u8>>>); 3] {
-    [
+fn readers(z: &[u8]) -> Vec<(&'static str, BzReader<Cursor<Vec<u8>>>)> {
+    vec![
         ("seq", BzReader::new(Cursor::new(z.to_vec()))),
         ("par1", BzReader::parallel(Cursor::new(z.to_vec()), 1)),
         ("par4", BzReader::parallel(Cursor::new(z.to_vec()), 4)),
+        #[cfg(feature = "par-fused")]
+        (
+            "pool3",
+            BzReader::parallel_pooled(Cursor::new(z.to_vec()), 3, 3),
+        ),
     ]
 }
 

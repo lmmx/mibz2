@@ -778,7 +778,12 @@ impl Pipelined {
             }
             PipeShape::Reader { read } => {
                 let mut r = with_plan(PIPELINED_PLAN, || {
-                    mibz2::BzReader::parallel(std::io::Cursor::new(data.to_vec()), 10)
+                    mibz2::BzReader::parallel_with(
+                        std::io::Cursor::new(data.to_vec()),
+                        10,
+                        40,
+                        mibz2::Kernels::detect(),
+                    )
                 });
                 let mut out = Vec::new();
                 let mut buf = vec![0u8; read.max(1)];
@@ -1022,7 +1027,12 @@ impl Serviced {
                 }
                 SvcShape::Reader { read } => {
                     let mut r = with_machine(target(), || {
-                        mibz2::BzReader::parallel(std::io::Cursor::new(data.to_vec()), 10)
+                        mibz2::BzReader::parallel_with(
+                            std::io::Cursor::new(data.to_vec()),
+                            10,
+                            40,
+                            mibz2::Kernels::detect(),
+                        )
                     });
                     let mut out = Vec::new();
                     let mut buf = vec![0u8; read.max(1)];

@@ -1,0 +1,52 @@
+diff --git a/src/pooled/par_fused.rs b/src/pooled/par_fused.rs
+index ce69e21d26..ebc5d99eb1 100644
+--- a/src/pooled/par_fused.rs
++++ b/src/pooled/par_fused.rs
+@@ -193,6 +193,39 @@ pub(super) fn decode_candidate(
+             }
+         };
+         let crc = b.crc;
++        // TEMP census
++        let census = {
++            let t0 = std::time::Instant::now();
++            let syms = &b.syms.bytes;
++            let lit = syms.iter().filter(|&&x| x > 1).count();
++            let mut rows = 0u64;
++            let (mut w, mut run) = (1u64, 0u64);
++            for &x in syms.iter() {
++                if x > 1 { rows += run + 1; run = 0; w = 1; } else { run += w << x; w <<= 1; }
++            }
++            rows += run;
++            let _ = t0;
++            let get = |at: u64, n: u32| -> u64 { let mut v = 0; for i in 0..n as u64 { let q = at + i; v = v << 1 | u64::from(data[(q / 8) as usize] >> (7 - q % 8) & 1); } v };
++            let mut at = bit + 48 + 32 + 1 + 24;
++            let top = get(at, 16); at += 16;
++            let mut used = 0u32;
++            for i in 0..16 { if top >> (15 - i) & 1 == 1 { used += (get(at, 16) as u32).count_ones(); at += 16; } }
++            let ng = get(at, 3) as usize; let ns = get(at + 3, 15) as usize; at += 18;
++            let mut mtf: Vec<usize> = (0..ng).collect();
++            let mut cnt = [0u64; 6];
++            for _ in 0..ns { let mut j = 0; while get(at, 1) == 1 { j += 1; at += 1; } at += 1; let g = mtf.remove(j); mtf.insert(0, g); cnt[g] += 1; }
++            let alpha = used as usize + 2;
++            let (mut elit, mut erows) = (0f64, 0f64);
++            for g in 0..ng {
++                let mut l = get(at, 5) as i32; at += 5;
++                let mut ls = [0i32; 2];
++                for i in 0..alpha { while get(at, 1) == 1 { l += if get(at + 1, 1) == 0 { 1 } else { -1 }; at += 2; } at += 1; if i < 2 { ls[i] = l; } }
++                let (pa, pb) = (0.5f64.powi(ls[0]), 0.5f64.powi(ls[1]));
++                let m = 50.0 * cnt[g] as f64;
++                elit += m * (1.0 - pa - pb).max(0.0); erows += m;
++            }
++            (ns, ng, used, syms.len(), lit, rows, elit, at - bit)
++        };
+         #[cfg(feature = "stream-pool")]
+         let mut permit = gate.as_deref().map(|g| g.back(dec.order));
+         #[cfg(feature = "stream-pool")]
+@@ -214,6 +247,7 @@ pub(super) fn decode_candidate(
+         #[cfg(feature = "stream-pool")]
+         let walked = !crate::bwt::InverseBwt::took_cells(&scratch.inverse);
+         #[cfg(feature = "stream-pool")]
++        eprintln!("B\t{bit}\t{level}\t{}\t{}\t{}\t{}\t{}\t{}\t{:.0}\t{}\t{}\t{}", census.0, census.1, census.2, census.3, census.4, census.5, census.6, census.7, u8::from(walked), bytes.as_ref().map_or(0, |v| v.len()));
+         if let (Some(p), Ok(v)) = (&mut permit, &bytes) {
+             p.decoded(v.len(), walked);
+         }

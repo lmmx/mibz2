@@ -57,6 +57,8 @@ import ".just/factorial-sstar-confirm-i9.just"
 import ".just/factorial-sstar-guardrail-followup-i9.just"
 import ".just/one-construction-i9.just"
 import ".just/low-thread-worker-only-i9.just"
+import ".just/stream-dispatch-i9.just"
+import ".just/stream-placement-i9.just"
 
 default: clippy
 

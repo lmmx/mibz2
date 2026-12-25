@@ -57,6 +57,8 @@ fn a_panicking_source() {
     for (z, ok) in cases {
         for reader in [
             "workers",
+            #[cfg(feature = "par-fused")]
+            "whole blocks",
             "teams",
             "pipelined",
             "service",
@@ -67,7 +69,9 @@ fn a_panicking_source() {
                 let src = Panicky { data: z, at: 0, ok };
                 let k = Kernels::detect();
                 let mut r = match reader {
-                    "workers" => BzReader::parallel(src, 3),
+                    "workers" => BzReader::parallel_with(src, 3, 12, k),
+                    #[cfg(feature = "par-fused")]
+                    "whole blocks" => BzReader::parallel_pooled(src, 4, 4),
                     "teams" => {
                         BzReader::parallel_planned(src, Plan::Teams { teams: 2, k: 2 }, 8, k)
                     }
@@ -77,11 +81,10 @@ fn a_panicking_source() {
                     "service" => BzReader::parallel_service(src, 2, 3, 2, 8, k),
                     _ => {
                         let r = with_machine(Machine::of(10, 2, 20 << 20), || {
-                            BzReader::parallel(src, 10)
+                            BzReader::parallel_with(src, 10, 40, k)
                         });
                         let dec = r.parallel_decoder().unwrap();
                         // (lazy workers, not the service core, at 10 threads on the target)
-                        let _ = k;
                         assert!(!dec.is_service(), "{reader}");
                         r
                     }
