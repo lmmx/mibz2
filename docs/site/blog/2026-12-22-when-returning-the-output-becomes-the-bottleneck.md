@@ -185,6 +185,8 @@ vector instructions they need, when at least as many threads as cores are reques
 them only on the i9. They also stop at 1 GiB of output: a larger result is abandoned part-way and
 decoded again by the 0.5.27 method. Elsewhere, 0.5.27's method is what runs.
 
+*Update (24 December 2026).* [mibz2 0.5.36](https://github.com/lmmx/mibz2/releases/tag/v0.5.36) removes the 1 GiB limit: the buffer grows and the decoding carries on, so a large output is decoded once. On the i9, eight copies of the Wikidata file, a 1.68 GB output, took 0.64 of 0.5.35's time for the whole run at ten threads (0.633 to 0.647) and 0.49 for the call alone (0.483 to 0.491). The 839 MB output, which already fitted, is unchanged. The same fault had been costing smaller files that expand more than the call first allows for, and two highly repetitive test files now take 0.60 and 0.53 of the time ([the comparison](https://github.com/lmmx/mibz2/blob/d652c00752d669ac548e3b5a5b9dbfed803ae370/frontier/deltas/2026-12-24-contiguous-large-output-landed.md)).
+
 Python callers had one more copy to lose, because the result must be a Python `bytes` object. Since
 0.5.28 the decoded output is moved into that object a piece at a time, and its old memory is released
 as it goes. Peak memory for the 210 MB output fell from 436 to 241 MiB on one thread. Since 0.5.29 up
@@ -288,7 +290,8 @@ Three things are still unknown. The first is the matched cost on the i9. An expe
 on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to
 4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the
 gain across files of rising size. The third is what giving up at 1 GiB costs
-on real files larger than that.
+on real files larger than that. (0.5.36 has since removed that limit; the update in section 3 gives what
+it had cost on eight copies of this file. A single real file that large has still not been measured.)
 
 ---
 

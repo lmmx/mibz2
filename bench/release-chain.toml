@@ -4,8 +4,8 @@
 # (the preflight row without a ready signal: the chain sets it when the sweep passes).
 base_tag = "v0.5.36"
 bump = "patch"
-candidate = "fbc959009975b558292b758d7c287ce168fe9512"
+candidate = "6ea9d4e0bc38cecf38baa075ea9140d6bd8f2e3d"
 claim = "release-0-5-37"
-paired_bench_run = 51658498283
-sweep = "bench-recalibrate-0535-retuned"
-version = "0.5.37"
+paired_bench_run = 51701333026
+sweep = "bench-recalibrate-0537-retuned"
+version = ""
