@@ -36,10 +36,9 @@ not separated these causes, and neither number predicts the i9.
 
 ## i9 measurements
 
-**Outcome, 24 December 2026.** `bench-stream-pool-gate-i9` returned `NONE` (#4036): no placement is
-admitted, so there is no eligible composition and run 2 below is not registered. Text took 1.07 to
-1.24 of the stream decoder's time at 8, 10 and 20 threads. The current scanner is the only case for
-#4025. If a later pool is admitted, run 2 applies to it with its own rule.
+**Update, 25 December 2026.** `bench-stream-pool-gate-i9` returned `NONE` (#4036). Its successor, which
+chooses the reader from the first block's header, was admitted at 8, 10 and 20 unrestricted threads
+(#4047). Run 2 below is registered for those three in [`i9/`](i9/README.md), which replaces its sketch.
 
 1. **The current scanner:** `bench-scanner-input-window-i9`, registered in #4025. It alone
    decides whether #4025 is adopted.
