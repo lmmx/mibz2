@@ -21,7 +21,7 @@ Wall over `BzReader::parallel` on the same file, 12 paired rounds, default build
 
 **10 pinned is not admitted.** Wikidata x4 is 0.871 [0.719, 1.054] there. Two of its 12 rounds took 249 and 243 ms where the others took 104 to 130.
 
-**Those slow rounds are the pool's, and unexplained.** Counting decodes over 1.3 times their cell's median in this run and the last: 5 of the pool's 1,068 (4 of 252 pinned, 1 of 816 unrestricted) and none of the stream decoder's 972. Wall and CPU both roughly double, so the threads were running, not waiting. No counter was read, so the cause is not known. It has to be found, or shown to be harmless, before the pool becomes a default.
+**Those slow rounds are the pool's, and unexplained.** Counting decodes over 1.3 times their cell's median in this run and the last: 5 of the pool's 1,068 (4 of 252 pinned, 1 of 816 unrestricted) and none of the stream decoder's 972. Wall and CPU both roughly double, so the threads were running, not waiting. The excess is much the same whatever the input: 110 to 130 ms of wall and 1.1 to 1.3 s of CPU, on decodes of 114 to 202 ms. That looks like one event of fixed length, not work that grows with the input. No counter was read, so the cause is not known. It has to be found, or shown to be harmless, before the pool becomes a default.
 
 **Missed predictions:** `mixed` 0.92 (0.84 to 1.05), measured 1.155. The pool saves about 5 ms on the Wikidata part and loses about 20 on the text part. Everything else at 10 unrestricted, 8 and 20 fell inside its range.
 
