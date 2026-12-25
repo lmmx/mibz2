@@ -1,0 +1,11 @@
+action = "integrate-admission"
+by = "codex"
+claim = "forward-psi-i9-queue"
+critical = false
+declared_at = 1798206683
+dep = "pr:4077@5ffdff5b6876f20584e08b2c956c549c4c50a5de"
+independent = true
+key = "forward-psi-i9-queue--integrate-admission"
+next = "Independently take-review forward-psi-i9-queue --pr 4077 --head 5ffdff5b6876f20584e08b2c956c549c4c50a5de --by KIND after release of the consolidation hold. Admission only. Require a free slot (fewer than 25 open at current ceiling), verify and recheck checks and head-sha, squash under the ordinary gates, confirm merged head and finish-review. Ready requested at this exact head. Then forward-psi-i9-queue--check-forward-reader waits for the ordinary run hold behind existing work. No production acceptance."
+priority = 2
+state = "waiting"
