@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-decode-parallel/20261225T225916Z-004d9c30673c",
+ "ended_at": "2026-12-25T23:05:51Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-decode-parallel-20261225T225906Z.log",
+ "outcome": "passed",
+ "pin": "004d9c30673c9481c5c61aa607afa5068c3df702",
+ "recipe": "bench-release-decode-parallel",
+ "schema": 1,
+ "started_at": "2026-12-25T22:59:16Z"
+}
