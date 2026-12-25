@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-stream-placement-i9/20261225T211413Z-fe666e4b2a33",
+ "ended_at": "2026-12-25T22:47:15Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-placement-i9-20261225T211402Z.log",
+ "outcome": "passed",
+ "pin": "fe666e4b2a33bc1944b55e6282aece2dbbcf7784",
+ "recipe": "bench-stream-placement-i9",
+ "schema": 1,
+ "started_at": "2026-12-25T21:14:13Z"
+}
