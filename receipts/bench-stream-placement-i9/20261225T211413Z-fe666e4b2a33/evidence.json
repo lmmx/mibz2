@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-placement-i9/20261225T211413Z-fe666e4b2a33",
+ "bundle": "stream-placement-i9/run-20261225T211418Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "92eb25217eea332d489555fee05ec63cbafc4aa9",
+ "head": "",
+ "outcome": "CONTRACT FAIL; CELLS PARTIAL all",
+ "repo": "lmmx/mibz2",
+ "run": "stream-placement-i9/run-20261225T211418Z",
+ "schema": 1,
+ "sha256": "ec0887f7ce738461ec5497395d79ef90c548b11901b227bff1f6c1bbb20109e4",
+ "size": 9610392
+}
