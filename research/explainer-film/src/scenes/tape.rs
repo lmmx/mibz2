@@ -600,12 +600,12 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], 
     let two = |x: f32, a: &str, b: &str| fframes::svgr!(<g>{rich(x, y + 46.0, 38.0, Anchor::Middle, a)}{rich(x, y + 87.0, 38.0, Anchor::Middle, b)}</g>);
     let foot = y + tall + 100.0;
     let here = format!("this block: `{runs:.1}` runs for every 100 rows");
-    let there = format!("the miniature: `{small:.1}`");
+    let there = format!("our small text: `{small:.1}`");
     fframes::svgr!(<g>
         {zone(few, some, SLATE, shown[0])}{zone(some, many, PAPER, shown[1])}{zone(some, many, SLATE, 0.45 * shown[1])}
         {number(0.0, read[0])}{number(few, read[0])}{number(some, read[0])}{number(many, read[1])}
         {seen(read[0], || fframes::svgr!(<g>
-            {serif(mid(few, some), y + 67.0, 42.0, "#FFFFFF", Anchor::Middle, "the map")}
+            {serif(mid(few, some), y + 67.0, 42.0, "#FFFFFF", Anchor::Middle, "join")}
             <rect x={x(runs) - 3.0} y={above} width="3" height={y - above} fill={INK} />
             {rich(x(runs) + APART, above + 32.0, 38.0, Anchor::Start, &here)}
             <rect x={x(small) - 1.5} y={above} width="3" height={y - above} fill={INK} />
@@ -613,7 +613,7 @@ fn ruler<'a>(t: f32, unit: f32, (y, tall): (f32, f32), [runs, small]: [f32; 2], 
             {serif(BAR.0, foot, 36.0, INK2, Anchor::Start, "longer runs")}
             {serif(1828.0, foot, 36.0, INK2, Anchor::End, "shorter runs")}
         </g>))}
-        {seen(read[1], || two(mid(some, many), "the map, if it keeps", "few enough rows"))}
+        {seen(read[1], || two(mid(some, many), "join, if few", "rows are kept"))}
         {seen(read[2], || fframes::svgr!(<g>
             {two(mid(many, MOST), "every row,", &format!("in {PLACES} places at once"))}
             {rich(BAR.0 - APART, y + 46.0, 38.0, Anchor::End, "mere repeats:")}

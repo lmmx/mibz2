@@ -3,7 +3,7 @@
 > This describes the scenes as they are drawn, each on its own clock, with the times of the first, silent cut. What the film
 > now shows of them, in which order and for how long, is in [`src/cut.rs`](src/cut.rs) and [`SCRIPT.md`](SCRIPT.md).
 
-One film of about seven minutes, silent, 1920×1080 at 30 frames a second. It has to make three things
+The first cut was one film of about seven minutes, silent, 1920×1080 at 30 frames a second. It has to make three things
 explainable: what a first-return word is, why the induced walk is cheaper on the right blocks, and why the public
 calls have different throughput curves.
 
@@ -70,7 +70,7 @@ Margins are 92 px. `Rails::plain`, `docked` and `spread` in `src/kit/rails.rs` a
 ## Scenes
 
 Each scene starts on exactly the last picture of the one before. The shared ones are methods of `Stage`. These lengths are
-final: the narration in `SCRIPT.md` is timed to them, frame by frame.
+the first cut's. The present film has fifteen chapters, and each is cut to its own recording.
 
 | starts | scene | chapter | ends on |
 |---|---|---|---|
@@ -204,6 +204,18 @@ The three names stay across the top, the present one in full ink.
 4. New memory against buffers that go round.
 5. ×1, ×4, ×8 as lengths, with the mark at 1 GiB of result. Then `decode_parallel` over ×8 in 0.5.35, which starts again at the
    mark, and in 0.5.36, which does not.
+
+### Added for the third cut
+The third cut shows the way back before it shows the shortcut, so it needs more pictures of the ordinary walk.
+
+- **Front**: codes become places in the list of letters or counts, the used letter goes to the front, and the last column fills.
+- **Square**: all 33 sorted rotations. A row, its first letter moved to the back, and the row that makes. Then only the two
+  outer columns stay, which is what a decoder has.
+- **Shuffle**: the letters of the text move into the stored order, and back.
+- **Groups**: equal letters side by side in the last column stay side by side; the twelve a's need three ribbons.
+- **Words**: the six first-return words of the small text, each from one kept row to the next.
+- **Pairs**: the third join, slowly: three rows meet a ribbon of six.
+- **Blocks**: a large file is cut into blocks; the small text is a block of its own.
 
 ### Guide
 The three names move into a table that builds row by row: what you have, the call, the memory, when the first bytes come, what

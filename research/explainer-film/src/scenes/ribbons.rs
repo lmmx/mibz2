@@ -62,7 +62,7 @@ impl Ribbons {
         let light = |row: usize| if FROM.contains(&row) { 1.0 } else { lerp(1.0, 0.13, alone) };
         let order = |row: usize| s.weave.strips.iter().position(|q| (q.3..q.3 + q.1).contains(&row)).unwrap_or(0) as f32;
         let fuse = |row: usize| {
-            let start = CLOSE + 0.12 * order(row);
+            let start = CLOSE + 0.03 * order(row);
             if FROM.contains(&row) { ease(t, 3.5, 4.9) } else { ease(t, start, start + 1.1) }
         };
         let gold = ease(t, RISE.1 - 0.3, RISE.1 + 0.5);
@@ -143,9 +143,9 @@ impl Ribbons {
         let (y, tail, tip) = (r.floor + 36.0, from + width / 2.0, x + width / 2.0);
         let arrow = format!("M{tail:.1} {y}H{tip:.1}M{:.1} {:.1}L{tip:.1} {y}L{:.1} {:.1}", tip + 14.0, y - 9.0, tip + 14.0, y + 9.0);
         fframes::svgr!(<g opacity={shown}>
-            <rect x={from - 3.0} y={above.0} width={width + 6.0} height={above.1} rx="7" fill="none" stroke={RED} stroke-width="5" />
+            <rect x={from - 3.0} y={above.0} width={width + 6.0} height={above.1} rx="7" fill="none" stroke={RED} stroke-width="5" opacity={ease(t, 1.9, 2.3)} />
             {(seen > 0.01).then(|| fframes::svgr!(<path d={line} fill="none" stroke={RED} stroke-width="3" stroke-dasharray="3 10" opacity={1.0 - ease(t, 3.3, 3.9)} />))}
-            <rect x={to - 3.0} y={below.0} width={width + 6.0} height={below.1} rx="7" fill="none" stroke={RED} stroke-width="5" opacity={ease(t, 2.5, 3.0)} />
+            <rect x={to - 3.0} y={below.0} width={width + 6.0} height={below.1} rx="7" fill="none" stroke={RED} stroke-width="5" />
             <g opacity={ghost}>
                 <g opacity={moved}>{six}
                     <rect x={x - 3.0} y={middle - high / 2.0 - 7.0} width={width + 6.0} height={high + 14.0} rx="7" fill="none"

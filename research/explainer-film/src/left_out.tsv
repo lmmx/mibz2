@@ -1,12 +1,11 @@
 Loop	+2
-Loop	Miniature: 33 rows. A long run is 3 or more
+Loop	Our small text: 33 rows. A long run is 3 or more
 Loop	Another miniature: 18 rows. A long run is 3 or more
 Loop	lands on rows 0 and 1
 Loop	leaves rows 0 and 1
 Tape	+2
-Tape	Miniature: 33 rows. A long run is 3 or more
+Tape	Our small text: 33 rows. A long run is 3 or more
 Settle	+2
-Settle	Miniature: 33 rows
 Opening	An ordinary decoder walks this text in 33 steps.
 Opening	mibz2's method joins steps first, then makes six hops.
 Arrange	First, long repeats: four equal letters, then a count.
@@ -36,22 +35,13 @@ Tape	one copy, for six rows
 Tape	length 0
 Tape	312,
 Tape	304,
-Tape	51,184 runs, 3,448 of them long
-Tape	899,931 rows
-Tape	the largest takes 11,904 rows at once
 Tour	Six hops
 Tour	Match the letters once more, now only six.
 Tour	Six hops instead of 33 steps.
 Tour	On the real block, 89,874 hops: twelve walkers take turns on one thread.
 Settle	A short word takes a 16-byte copy. The next one covers the spare bytes.
-Settle	16 bytes
-Settle	7 spare
 Settle	The last word is a count: two more of the letter before it.
-Settle	33 bytes of the block
-Settle	34 letters of the text
 Settle	59c87301
-Settle	33 steps, one after another
-Settle	14 joins, then 6 hops
 Settle	The same bytes, by another path: 14 joins, then six waits instead of 33.
 Work	A real block: of 899,931 rows, 89,874 are kept.
 Work	a table of all rows, four bytes each: 3.6 MB
@@ -99,3 +89,14 @@ Lanes	1 GiB of result
 Lanes	0.5.35
 Lanes	0.5.36
 Lanes	Past 1 GiB of result, 0.5.35 had to start again. 0.5.36 does not.
+Arrange	Store only the last column, and the number 14.
+Arrange	Runs of equal letters pack into 66 bits.
+Walk	33 steps write all 33 bytes, in order.
+Wait	next row, 24 bits
+Wait	letter, 8 bits
+Ribbons	In a real block, 6.7% of the runs hold 90% of the rows.
+Joins	One join. Six places in the text.
+Joins	14 joins make this map: six hops, not 33.
+Tape	Here 11,215 joins turn 899,931 steps into 89,874 hops.
+Work	41% the same, whatever the walk
+Work	55% the joins, the hops and their words

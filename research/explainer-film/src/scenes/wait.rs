@@ -180,8 +180,8 @@ impl Wait {
         // All of this belongs to the table where it stands: it leaves before the table moves
         fframes::svgr!(<g opacity={1.0 - ease(t, OUT.0 - 0.35, OUT.0)}>
             <g opacity={named}>
-                {rich(WORD.0 + PARTS.0 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "next row, 24 bits")}
-                {rich(WORD.0 + PARTS.0 + PARTS.1 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "letter, 8 bits")}
+                {rich(WORD.0 + PARTS.0 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "the row to visit next")}
+                {rich(WORD.0 + PARTS.0 + PARTS.1 / 2.0, WORD.1 - 84.0, 38.0, Anchor::Middle, "the letter")}
             </g>
             {each}
         </g>)

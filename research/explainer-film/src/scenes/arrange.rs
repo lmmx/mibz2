@@ -83,10 +83,10 @@ fn written(t: f32, r: usize, n: usize) -> (f32, f32) {
 
 /// All rotations, 33 cells by 33: the left and upper edge, and the side of a cell.
 #[derive(Debug, Clone, Copy)]
-struct Plate {
-    x: f32,
-    y: f32,
-    cell: f32,
+pub(super) struct Plate {
+    pub x: f32,
+    pub y: f32,
+    pub cell: f32,
 }
 
 impl Plate {
@@ -100,12 +100,12 @@ impl Plate {
     }
 
     /// Centre of the cell in a column and a row. Both may lie between two places.
-    fn mid(&self, column: f32, row: f32) -> Point {
+    pub(super) fn mid(&self, column: f32, row: f32) -> Point {
         (self.x + (column + 0.5) * self.cell, self.y + (row + 0.5) * self.cell)
     }
 
     /// An outline around columns and rows.
-    fn frame<'a>(&self, columns: Range<f32>, rows: Range<f32>, opacity: f32) -> Svgr<'a> {
+    pub(super) fn frame<'a>(&self, columns: Range<f32>, rows: Range<f32>, opacity: f32) -> Svgr<'a> {
         let (x, y) = (self.x + columns.start * self.cell - 3.0, self.y + rows.start * self.cell - 3.0);
         let (w, h) = ((columns.end - columns.start) * self.cell + 6.0, (rows.end - rows.start) * self.cell + 6.0);
         fframes::svgr!(<rect x={x} y={y} width={w} height={h} rx="5" fill="none" stroke={RED} stroke-width="4.5"
@@ -113,7 +113,7 @@ impl Plate {
     }
 
     /// Cells at the given places, column and row: flat colour, the letter in white.
-    fn cells<'a>(&self, each: impl Iterator<Item = (Point, u8)>, opacity: f32) -> Svgr<'a> {
+    pub(super) fn cells<'a>(&self, each: impl Iterator<Item = (Point, u8)>, opacity: f32) -> Svgr<'a> {
         if opacity <= 0.0 {
             return Svgr::empty();
         }
@@ -415,13 +415,13 @@ impl Arrange {
         let size = lerp(36.0, 30.0, across);
         fframes::svgr!(<g>
             {plate.frame(0.0..m.n as f32, row..row + 1.0, own)}
-            <g opacity={own}>{rich(x + 56.0, y + 12.0, 36.0, Anchor::Start, "the text’s own row")}</g>
+            <g opacity={own}>{rich(x + 56.0, y + 12.0, 36.0, Anchor::Start, "the text itself")}</g>
             {numbered(at.0, at.1, size, shown * forward)}
             <g opacity={shown * lerp(1.0, 0.4, back * (1.0 - forward))}>
                 {mono(at.0, at.1, size, true, INK, Anchor::Middle, (row.round() as usize).to_string())}
             </g>
             <g opacity={window(t, FALL.1 - 0.3, PACK + 0.3, 0.35)}>
-                {rich(over.0, over.1 + 60.0, 36.0, Anchor::Middle, "the text’s own row")}
+                {rich(over.0, over.1 + 60.0, 36.0, Anchor::Middle, "the row number of the text")}
             </g>
         </g>)
     }

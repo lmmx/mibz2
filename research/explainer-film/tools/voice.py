@@ -3,19 +3,21 @@
     python3 tools/voice.py RECORDINGS OUT.wav            # the whole film
     python3 tools/voice.py RECORDINGS OUT.wav --only 4   # one chapter
 
-RECORDINGS holds one file for each chapter, with the chapter's number as the first two digits after "V3-". Each chapter
-starts after a short lead (LEAD in src/cut.rs) and gets the silences of silences.tsv, at times counted in its recording.
+RECORDINGS holds one file for each chapter, with the chapter's number as the first two digits after
+"First-Return-". Each recording starts after a short lead, and gets the silences of silences.tsv, at times counted in it.
 """
 
 import argparse
 import json
+import os
 import subprocess
 import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent.parent
 RATE = 48000
-LEAD = 0.4
+# Before the first recording, and before each of the others, whose chapters open with a title
+LEAD = (0.6, 2.3)
 
 
 def samples(path):
@@ -34,15 +36,16 @@ def main():
     ask.add_argument("out", type=Path)
     ask.add_argument("--only", type=int)
     given = ask.parse_args()
-    words = json.loads(subprocess.run([HERE / "target/release/words", "json"], check=True, capture_output=True).stdout)
+    target = Path(os.environ.get("CARGO_TARGET_DIR", HERE / "target"))
+    words = json.loads(subprocess.run([target / "release/words", "json"], check=True, capture_output=True).stdout)
     rows = [line.split("\t") for line in (HERE / "tools/silences.tsv").read_text().splitlines()[1:]]
     track = b""
     for k, chapter in enumerate(words["chapters"], 1):
         if given.only not in (None, k):
             continue
-        found = list(given.recordings.glob(f"V3-{k:02d}*"))
+        found = list(given.recordings.glob(f"First-Return-{k:02d}*"))
         assert len(found) == 1, f"chapter {k}: {found}"
-        voice, done, made = samples(found[0]), 0, silence(LEAD)
+        voice, done, made = samples(found[0]), 0, silence(LEAD[k > 1])
         for at, added in sorted((float(r[1]), float(r[2])) for r in rows if int(r[0]) == k):
             cut = min(2 * round(at * RATE), len(voice))
             made += voice[done:cut] + silence(added)

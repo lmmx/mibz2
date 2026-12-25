@@ -186,8 +186,8 @@ fn canonical(lengths: &[u8]) -> Vec<(usize, String)> {
 /// words when they are set.
 fn meaning(symbol: usize, symbols: usize) -> (&'static str, String, f32) {
     match symbol {
-        0 => ("A", "once more".to_owned(), 79.0),
-        1 => ("B", "twice more".to_owned(), 85.0),
+        0 => ("", "one more".to_owned(), 79.0),
+        1 => ("", "two more".to_owned(), 85.0),
         s if s + 1 == symbols => ("", "end".to_owned(), 28.0),
         s => ("", format!("place `{}`", s - 1), 52.0),
     }
@@ -413,7 +413,7 @@ impl Unpack {
         let (x, y) = (r.row(row) + r.col / 2.0, r.above());
         fframes::svgr!(<g opacity={shown}>
             {numbered(x, y, 30.0, 1.0)}{mono(x, y, 30.0, true, INK, Anchor::Middle, row.to_string())}
-            {rich(x, y + 60.0, 36.0, Anchor::Middle, "the text’s own row, from the header")}
+            {rich(x, y + 60.0, 36.0, Anchor::Middle, "the row number of the text")}
         </g>)
     }
 

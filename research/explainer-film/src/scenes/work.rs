@@ -36,6 +36,7 @@ const COPIES: (f32, f32) = (13.2, 15.2);
 const TURN: (f32, f32) = (16.2, 17.1);
 const RUN: (f32, f32) = (17.3, 19.5);
 /// The outline of `follow it and write` is laid over `build the map`.
+const SAME: (f32, f32) = (19.56, 19.78);
 const COMPARE: (f32, f32) = (20.1, 21.4);
 /// The shares have been read, and leave.
 const READ: f32 = 22.4;
@@ -432,8 +433,8 @@ fn tasks(b: &Bench) -> [Task; 5] {
     let s = &b.costs.share;
     [
         Task { name: "unpack", share: s.huffman + s.mtf, same: true },
-        Task { name: "build the map", share: s.pass1 + s.induction + s.wiring, same: false },
-        Task { name: "follow it and write", share: s.chase + s.spelling, same: false },
+        Task { name: "prepare and join", share: s.pass1 + s.induction + s.wiring, same: false },
+        Task { name: "hop and write", share: s.chase + s.spelling, same: false },
         Task { name: "expand and check", share: s.settle, same: true },
         Task { name: "other", share: s.other, same: false },
     ]
@@ -531,9 +532,18 @@ fn shares<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
 fn now<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
     let (map, follow) = (span(tasks, MAP.0, MAP.0), span(tasks, MAP.1, MAP.1));
     let x = lerp(follow.0, map.0, ease(t, COMPARE.0 + 0.5, COMPARE.1));
+    let same: Vec<Svgr<'a>> = (0..tasks.len())
+        .filter(|&i| tasks[i].same)
+        .map(|i| {
+            let (a, z) = span(tasks, i, i);
+            fframes::svgr!(<rect x={a} y={TIME.y - 7.0} width={z - a} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
+                stroke-width="5" opacity={window(t, SAME.0, SAME.1, 0.05)} />)
+        })
+        .collect();
     fframes::svgr!(<g>
+        {same}
         <rect x={front(t) - 2.5} y={TIME.y - 14.0} width="5" height={TIME.height + 28.0} fill={RED}
-            opacity={window(t, RUN.0 - 0.3, RUN.1 + 0.3, 0.25)} />
+            opacity={window(t, RUN.0 - 0.3, RUN.1 + 0.06, 0.05)} />
         <rect x={x} y={TIME.y - 7.0} width={follow.1 - follow.0} height={TIME.height + 14.0} rx="7" fill="none" stroke={RED}
             stroke-width="5" opacity={window(t, COMPARE.0, READ + 0.3, 0.3)} />
     </g>)
@@ -557,7 +567,7 @@ fn groups<'a>(t: f32, tasks: &[Task; 5]) -> Svgr<'a> {
     };
     fframes::svgr!(<g>
         {group(first, middle, SORT.1 + 0.1, SLATE, &format!("`{:.0}%` the same, whatever the walk", share(true)))}
-        {group(middle, last, SORT.1 + 0.9, HALF, &format!("`{:.0}%` the map, its hops and their words", share(false)))}
+        {group(middle, last, SORT.1 + 0.9, HALF, &format!("`{:.0}%` the joins, the hops and their words", share(false)))}
     </g>)
 }
 

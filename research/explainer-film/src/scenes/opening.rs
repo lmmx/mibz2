@@ -2,7 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::line::LinePose;
-use crate::kit::look::{Anchor, INK, INK2, MONO, SERIF, serif};
+use crate::kit::look::{Anchor, INK, INK2, MONO, RED, SERIF, serif};
 use crate::kit::rails::post;
 use crate::kit::stage::World;
 use crate::kit::time::{arrive, ease, lerp, linear, window};
@@ -33,18 +33,32 @@ impl Act for Opening {
         let (from, to, up) = (w.middle(), w.top(), ease(t, UP.0, UP.1));
         let pose = LinePose { x: lerp(from.x, to.x, up), col: lerp(from.col, to.col, up), y: lerp(from.y, to.y, up) };
         let there = 1.0 - ease(t, GONE.0, GONE.1);
-        let around = (there > 0.0).then(|| fframes::svgr!(<g opacity={there}>{title()}{WALKS.draw(w, from, t)}{counts(w, from, t)}</g>));
+        let around = (there > 0.0)
+            .then(|| fframes::svgr!(<g opacity={there}>{title()}{WALKS.draw(w, from, t)}{counts(w, from, t)}{alike(w, from, t)}</g>));
         fframes::svgr!(<g>{around}{w.draw(pose, WholeLook::LETTERS)}</g>)
     }
 }
 
 /// The film's name, and what it explains.
-fn title<'a>() -> Svgr<'a> {
+pub(super) fn title<'a>() -> Svgr<'a> {
     fframes::svgr!(<g>
         <text x="960" y="272" font-family={SERIF} font-size="112" font-weight="600" font-style="italic" fill={INK}
             text-anchor="middle">{"How mibz2 undoes bzip2"}</text>
         {serif(960.0, 356.0, 50.0, INK2, Anchor::Middle, "What a decoder waits for, and how to wait less")}
     </g>)
+}
+
+/// Steps that always go the same way: an `n` follows here wherever an `a` stands before it.
+fn alike<'a>(w: &Whole, pose: LinePose, t: f32) -> Svgr<'a> {
+    let shown = ease(t, 4.22, 4.32) - ease(t, 4.4, 4.5);
+    let each: Vec<Svgr<'a>> = (0..w.letters.len() - 1)
+        .filter(|&k| shown > 0.0 && w.letters[k..].starts_with(b"an"))
+        .map(|k| {
+            let x = pose.at(k) + 1.0;
+            fframes::svgr!(<rect x={x} y={pose.y - 36.0} width={2.0 * pose.col - 2.0} height="72" rx="8" fill="none" stroke={RED} stroke-width="4.5" />)
+        })
+        .collect();
+    fframes::svgr!(<g opacity={shown}>{each}</g>)
 }
 
 /// Steps and hops made so far, at the right end of the line, each in the ink of its walk and on its side.

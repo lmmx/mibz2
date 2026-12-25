@@ -153,10 +153,12 @@ impl Rows {
 }
 
 /// Rows of the miniature are numbered in these.
-const NUMBERED: [&str; 12] =
-    ["Arrange", "Unpack", "Walk", "Wait", "Ribbons", "Return", "Joins", "Expand", "Loop", "Tape", "Tour", "Settle"];
+const NUMBERED: [&str; 16] = [
+    "Arrange", "Square", "Unpack", "Walk", "Wait", "Ribbons", "Groups", "Return", "Words", "Joins", "Pairs", "Expand", "Loop", "Tape",
+    "Tour", "Settle",
+];
 /// And these say which text it is, and what counts as long in it.
-const TAGGED: [&str; 6] = ["Return", "Joins", "Expand", "Loop", "Tape", "Tour"];
+const TAGGED: [&str; 8] = ["Return", "Words", "Joins", "Pairs", "Expand", "Loop", "Tape", "Tour"];
 
 pub fn figures(t: &Trace) -> Vec<Figure> {
     let (mini, cycle, block, bench) = (&t.mini, &t.cycle, &t.block, &t.bench);
@@ -166,7 +168,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let six = word(m);
     let text = mini.text.as_str();
     let (rows, kept, hops) = (grouped(block.n), block.open.m, block.open.hops);
-    let small = format!("Miniature: {n} rows");
+    let small = format!("Our small text: {n} rows");
     let real = format!("A real block: {rows} rows");
     let real_long = format!("{real}. A long run is {} or more", block.open.limit + 1);
     let machine = "i9-10900K";
@@ -206,12 +208,30 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line(format!("Store only the last column, and the number {}.", mini.primary), "mini: primary");
     f.line(format!("Runs of equal letters pack into {} bits.", mini.payload_bits), "mini: payload_bits");
 
+    f.scene = "Front";
+    f.line(format!("+{}", run.count), "mini: rle1, the count byte");
+    f.add(Shown::Numbers((0..mini.alphabet.len()).collect()), "mini: alphabet, symbols: places in the list, and how many more");
+
+    f.scene = "Square";
+    let next = |row: usize| mini.walk[(mini.walk.iter().position(|&r| r == row).expect("a row") + 1) % n];
+    let (second, third) = (next(mini.primary), next(next(mini.primary)));
+    f.line(format!("row number {}", mini.primary), "mini: primary");
+    f.line(format!("row number {second}"), "mini: walk");
+    f.line(format!("row number {third}"), "mini: walk");
+    let twelve = mini.last.iter().filter(|&&b| b == b'a').count();
+    f.line(format!("{twelve} of them: which one is ours?"), "mini: last");
+    f.scene = "Groups";
+    f.line(format!("{twelve} together"), "mini: first");
+    f.scene = "Words";
+    let nine_steps = (1..n).find(|&k| mini.open.retained.contains(&mini.walk[k])).expect("a second kept row");
+    f.line(format!("{nine_steps} steps, 1 hop"), "mini: walk, open.retained");
+
     f.scene = "Unpack";
     for place in 1..mini.alphabet.len() {
         f.line(format!("place {place}"), "mini: codebooks, alphabet");
     }
-    f.fact("once more", "mini: symbols", true);
-    f.fact("twice more", "mini: symbols", true);
+    f.fact("one more", "mini: symbols", true);
+    f.fact("two more", "mini: symbols", true);
     f.line("2×2", "a count's second digit, B: bzip2 1.0.8, decompress.c:385-402");
     f.line(real.clone(), "block: n");
     let tables = block.codebooks.len();
@@ -273,6 +293,15 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.fact("Two bananas are followed by a comma, one by an exclamation mark.", "mini: text; open.steps[6]", commas);
     f.line(format!("{joins} joins make this map: {six} hops, not {n}."), "mini: open.steps, n, open.m");
 
+    f.fact("One join: in six places, two steps have become one.", "mini: open.steps[0].rows", step(1).rows == 6);
+    f.scene = "Pairs";
+    f.line("2 joins", "mini: open.steps, before the third");
+    let left = n - step(1).rows - step(2).rows;
+    f.line(format!("{left} steps left"), "mini: n, less the rows of the first two of open.steps");
+    f.line(format!("{n} bytes, none lost"), "mini: block; tests/film.rs, replay");
+    f.line(format!("{} rows", split.rows), "mini: open.steps[2].rows");
+    f.line(format!("a ribbon of {}", split.out_width), "mini: open.steps[2].out_width");
+
     f.scene = "Expand";
     // The kept row's own letter comes after its ribbon's word
     let nine = mini.open.final_leaves.iter().any(|&id| mini.open.final_word[id].len() + 1 == 9);
@@ -299,6 +328,8 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     let turned = format!("Here {} joins turn {rows} steps into {} hops.", grouped(block.open.steps), grouped(hops));
     f.line(turned, "block: open.steps, n, open.hops");
     f.line(real_long.clone(), "block: n, open.limit");
+    let turn = format!("{} joins turn {rows} steps into {} hops.", grouped(block.open.steps), grouped(hops));
+    f.line(turn, "block: open.steps, n, open.hops");
     f.fact("length 0", "mini: open.bands, the words of one letter", mini.open.bands.iter().any(|b| b.word.len() == 1));
     for band in mini.open.bands.iter().filter(|b| b.word.len() > 1) {
         let made = mini.open.steps.iter().rev().filter(|s| s.joined == band.word[..band.word.len() - 1]).find_map(|s| s.tape);
@@ -314,7 +345,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line("1.6", "src/open.rs:2287, one in 64; 10 and 21 are OPEN_OUTRIGHT and OPEN_BAND, src/open.rs:2213-2214");
     f.line("in 32 places at once", "src/bwt.rs:864, FLAGGED_LANES");
     let equal = mini.runs.len();
-    f.line(format!("the miniature: {:.1}", percent(equal, n)), "mini: runs / n");
+    f.line(format!("our small text: {:.1}", percent(equal, n)), "mini: runs / n");
     let counted = format!("{} here, not {}", grouped(runs.records), grouped(runs.all));
     let gate = "src/open.rs:2272-2292; src/runs.rs:30, CAP; block: runs.records, runs.all";
     f.line(format!("mibz2 {RELEASE}, src/open.rs. A run counts once for every 127 rows: {counted}"), gate);
@@ -405,7 +436,7 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
         f.line(format!("{share:.0}%"), source);
     }
     f.line(format!("{:.0}% the same, whatever the walk", unpack + settle), "bench: costs.share, huffman + mtf + settle");
-    f.line(format!("{:.0}% the map, its hops and their words", map + follow), "bench: costs.share, the other five");
+    f.line(format!("{:.0}% the joins, the hops and their words", map + follow), "bench: costs.share, the other five");
     let tenth = (9.5..10.5).contains(&(block.n as f64 / hops as f64));
     f.fact(
         "Ten times fewer steps is not ten times faster: building the map takes time, and the rest stays.",
@@ -445,6 +476,9 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.line(format!("{RELEASE}: {times} as fast"), "bench: changed.in_memory");
     f.line(format!("as {BEFORE}, up to three threads"), "bench: changed.in_memory, its first three");
     f.line(format!("{model}. {times}: {} copy", word(bench.changed.copies)), "bench: readers; changed");
+    f.line("On Linux, with an Intel or AMD processor and, as a rule, at least eight cores.", "src/parallel.rs:3565-3747; src/lib.rs:1262");
+    let whole = bench.whole.sizes.iter().find(|s| s.copies == 4).expect("four copies").after;
+    f.line(format!("About {whole:.0} GB/s, and nothing until the end."), "bench: whole.sizes, four copies, after");
     f.fact("the first two calls:", "src/read.rs, src/parallel.rs", true);
     let ten = (bench.whole.threads, "new page, by ten threads", "new pages, by ten threads");
     assert_eq!(word(ten.0), "ten");

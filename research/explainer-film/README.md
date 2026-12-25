@@ -1,6 +1,6 @@
 # First return: how mibz2 undoes bzip2
 
-A narrated, eleven-minute animated film of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
+A narrated, eighteen-minute animated film, in fifteen chapters, of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
 decoder walks it back, how mibz2 finds the same walk in far fewer steps, and why its three ways to call it differ in speed.
 
 Every frame is computed from the recorded traces in `fixtures/` and the time. There is no video editing: the crate *is*
@@ -12,7 +12,8 @@ builds it or depends on it.
 | [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
 | [`SCRIPT.md`](SCRIPT.md) | the narration beside the captions: every line's start, to the frame, how long it is spoken, and the silence after it |
 | [`narration.srt`](narration.srt) | the narrator's lines alone, as subtitles, to record a voice against |
-| [`NARRATION-REWRITE.md`](NARRATION-REWRITE.md) | work in progress: what is wrong with the narration, the new draft with its pauses, and a journal of decisions |
+| [`NARRATION-THIRD-CUT.md`](NARRATION-THIRD-CUT.md) | the narration of this cut as it was written, with what each pause is for |
+| [`NARRATION-REWRITE.md`](NARRATION-REWRITE.md) | history: what was wrong with the first narration, the second draft, and a journal of decisions |
 | [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
 | [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
@@ -43,7 +44,7 @@ point both `LIBRARY_PATH` and `LD_LIBRARY_PATH` at it. No GPU is used.
 
     film=target/release/film
     $film timeline                              # the scenes and their frames
-    $film frame Joining@14s Gain@30s -o shots      # single frames
+    $film frame Joining@14s Save@30s -o shots      # single frames
     $film strip Joining                           # a contact sheet
     $film inspect Joining --pops                  # anything that jumps between two frames
     $film render Joining --draft -o joins.mp4     # one scene, small and quick
@@ -66,7 +67,7 @@ builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
 
     python3 tools/deliver.py OUT                # the film, its chapters, the stills and the poster
     python3 tools/voice.py RECORDINGS V         # one voice track from a recording of each chapter
-    python3 tools/deliver.py OUT --master M --voice V   # film and chapters with a recording of narration.srt
+    python3 tools/deliver.py OUT --master M --voice V   # film and chapters with that voice track
 
 writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.
 With `--page` it writes only `page.mp4`, the 1280 × 720 copy that the documentation page plays.

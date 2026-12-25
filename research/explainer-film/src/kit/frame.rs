@@ -1,17 +1,45 @@
 //! What stands around a diagram: the chapter's name, which data is shown, and brackets.
 
-use super::look::{Anchor, INK, INK2, MONO, PAPER, RED, SERIF, rich};
-use super::time::{linear, window};
+use super::look::{Anchor, HAIR, INK, INK2, MONO, PAPER, RED, SERIF, rich};
+use super::time::linear;
 use fframes::Svgr;
 
-/// The chapter's name, for its first seconds.
-pub fn heading<'a>(t: f32, text: &'a str) -> Svgr<'a> {
-    let shown = window(t, 0.15, 4.2, 0.45);
-    if shown <= 0.0 {
-        return Svgr::empty();
-    }
-    fframes::svgr!(<text x="92" y="62" font-family={SERIF} font-size="46" font-weight="600" font-style="italic"
-        fill={INK} opacity={shown}>{text}</text>)
+/// A chapter's number and name, alone on the paper before its first picture.
+pub fn card<'a>(number: usize, name: &'a str, shown: f32) -> Svgr<'a> {
+    fframes::svgr!(<g opacity={shown} text-anchor="middle" font-family={SERIF} font-weight="600">
+        <text x="960" y="420" font-size="60" fill={INK2}>{format!("Chapter {number}")}</text>
+        <text x="960" y="560" font-size="118" font-style="italic" fill={INK}>{name}</text>
+    </g>)
+}
+
+/// Where we are: the chapter's number and name, and one mark for each chapter, the present one filling as it runs.
+pub fn progress<'a>(k: usize, all: usize, p: f32, name: &'a str) -> Svgr<'a> {
+    let (x0, x1, y) = (900.0, 1828.0, 1052.0);
+    let step = (x1 - x0) / all as f32;
+    let marks: Vec<Svgr<'a>> = (0..all)
+        .map(|i| {
+            let (x, w) = (x0 + i as f32 * step, step - 8.0);
+            let full = if i < k {
+                1.0
+            } else if i == k {
+                p.clamp(0.0, 1.0)
+            } else {
+                0.0
+            };
+            // The present one is taller, so it is found without colour
+            let h = if i == k { 14.0 } else { 7.0 };
+            fframes::svgr!(<g>
+                <rect x={x} y={y - h / 2.0} width={w} height={h} rx="3" fill={HAIR} />
+                <rect x={x} y={y - h / 2.0} width={w * full} height={h} rx="3" fill={INK2} />
+            </g>)
+        })
+        .collect();
+    let number = format!("{} of {all}", k + 1);
+    fframes::svgr!(<g>
+        <text x="92" y={y + 11.0} font-family={SERIF} font-size="32" font-weight="600" fill={INK2}>
+            <tspan fill={INK}>{number}</tspan><tspan dx="18" font-style="italic">{name}</tspan></text>
+        {marks}
+    </g>)
 }
 
 /// What the numbers in the picture are about. The miniature and the real block never share one.
@@ -19,10 +47,10 @@ pub fn tag<'a>(text: &str, opacity: f32) -> Svgr<'a> {
     fframes::svgr!(<g opacity={0.92 * opacity}>{rich(1828.0, 60.0, 30.0, Anchor::End, text)}</g>)
 }
 
-pub const MINIATURE: &str = "Miniature: 33 rows. A long run is 3 or more";
+pub const MINIATURE: &str = "Our small text: 33 rows. A long run is 3 or more";
 pub const REAL: &str = "A real block: 899,931 rows. A long run is 17 or more";
 /// The same two, where long runs are not the matter: before the film has said what they are, and after.
-pub const SMALL: &str = "Miniature: 33 rows";
+pub const SMALL: &str = "Our small text: 33 rows";
 pub const BLOCK: &str = "A real block: 899,931 rows";
 
 /// The miniature's tag while it learns what a long run is: the first words move over and the rest

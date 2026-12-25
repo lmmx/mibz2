@@ -66,6 +66,8 @@ const CHART: f32 = 9.0;
 const CLIMB: (f32, f32) = (9.3, 10.0);
 const FLAT: (f32, f32) = (11.92, 12.85);
 const CEILING: f32 = 13.05;
+/// The curve of the file in memory is drawn after its lanes have run.
+const IN_MEMORY: (f32, f32) = (20.1, 21.3);
 const UNCHANGED: f32 = 13.7;
 /// What is said about one to three threads: of the stream, and of the file in memory.
 const OLDER: (f32, f32) = (10.1, CLEAR.0 + 0.3);
@@ -591,7 +593,7 @@ impl Lanes {
             let (stream, memory) = (points(&r.stream), points(&r.in_memory));
             let (most, last) = (stream[stream.len() - 1], memory[memory.len() - 1]);
             let far = lerp(lerp(1.0, 4.0, linear(t, CLIMB.0, CLIMB.1)), most.0, linear(t, FLAT.0, FLAT.1));
-            let second = lerp(1.0, last.0, linear(t, RUNS[2].0, RUNS[2].1));
+            let second = lerp(1.0, last.0, linear(t, IN_MEMORY.0, IN_MEMORY.1));
             // The stream's curve steps back for the other's; its name less, to stay readable
             let behind = ease(t, CLEAR.0, CLEAR.0 + 0.5);
             // Names stand at the flat ends, over and under them
@@ -607,9 +609,9 @@ impl Lanes {
                 </g>
                 {at(ease(t, UNCHANGED, UNCHANGED + 0.3) * lerp(1.0, 0.72, behind), || name(most, 44.0, "a stream"))}
                 {at(window(t, UNCHANGED, CLEAR.1, 0.3), || name(most, 86.0, "0.5.36: unchanged"))}
-                {at(window(t, OLDER.0, OLDER.1, 0.3), || few_threads(INK2, "up to three threads:", "an older method, without the map"))}
-                {at(ease(t, RUNS[2].0 - 0.15, RUNS[2].0), || line(&memory, second))}
-                {at(ease(t, RUNS[2].1 + 0.1, RUNS[2].1 + 0.4), || fframes::svgr!(<g>
+                {at(window(t, OLDER.0, OLDER.1, 0.3), || few_threads(INK2, "up to three threads:", "an older method, without joins"))}
+                {at(ease(t, IN_MEMORY.0 - 0.15, IN_MEMORY.0), || line(&memory, second))}
+                {at(ease(t, IN_MEMORY.1 + 0.1, IN_MEMORY.1 + 0.4), || fframes::svgr!(<g>
                     {name(last, -22.0, "in memory")}{name(last, 44.0, "all ten cores busy")}
                 </g>))}
                 {at(ease(t, FASTER, FASTER + 0.3), || {

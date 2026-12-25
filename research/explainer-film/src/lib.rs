@@ -22,7 +22,7 @@ include_media_dir!(pub struct FilmMedia, "media");
 /// The scenes, in the order of [`cut::Which`].
 fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
     macro_rules! acts {
-        ($($module:ident::$scene:ident),+ $(,)?) => { vec![$(Box::new(scenes::$module::$scene(Arc::clone(world)))),+] };
+        ($($module:ident::$scene:ident),+ $(,)?) => { vec![Box::new(scenes::pairs::Pairs::new(Arc::clone(world))), $(Box::new(scenes::$module::$scene(Arc::clone(world)))),+] };
     }
     acts![
         opening::Opening,
@@ -41,6 +41,12 @@ fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
         lanes::Lanes,
         guide::Guide,
         close::Close,
+        shuffle::Shuffle,
+        front::Front,
+        square::Square,
+        groups::Groups,
+        words::Words,
+        blocks::Blocks,
     ]
 }
 

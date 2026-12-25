@@ -39,6 +39,8 @@ fn plays() -> [Play; 14] {
 const CHART: f32 = 48.7;
 const COST: f32 = 55.4;
 const SPREAD: (f32, f32) = (59.8, 61.3);
+/// Three rows and the ribbon of six stand side by side, just before the cut.
+pub const MET: f32 = 21.4;
 
 impl Act for Joins {
     const NAME: &'static str = "Joins";
@@ -69,6 +71,11 @@ impl Act for Joins {
 }
 
 impl Joins {
+    /// The picture at `t`, for a scene that goes on from it.
+    pub fn still(&self, t: f32) -> Svgr<'_> {
+        self.draw(t)
+    }
+
     /// Join 1: the six places it closed.
     fn places<'a>(&'a self, t: f32) -> Svgr<'a> {
         let s = &self.0.stage;
