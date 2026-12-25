@@ -352,3 +352,34 @@ Decisions, and what is still open. Comments on the drafts go here, not on the pu
   signed off.
 - `tools/stills.json` still names the scenes of the old cut, so `tools/deliver.py` without `--voice` cannot take the page's
   pictures until it is updated with the page.
+
+## Review of the second cut, 25 December
+
+**Louis, on chapters 1 and 2:** far too slow, with gaps so long that the narrator seems to have finished; too little content;
+the rotation of the text is described too vaguely; "bzip2" is said as three words; one phrase is unintelligible; "that a is" is
+heard as "a, i". The length is fine, but it has to be filled with content.
+
+**What the recording shows** (word times from a transcript, silences below -45 dB)
+
+- 323 of its 648 seconds are silent: 146 between the lines and 177 inside them. 39 of the 65 lines have a gap of more than
+  1.5 seconds in the middle.
+- While the voice speaks, it runs at about 197 words a minute. So it is hurried and slow at once.
+- Both come from the subtitles. Each line had a fixed slot, longer than the line needed, and the voice filled it with
+  silence, or with words that are not in the script: "tick a better" at 0:58, and "to make the law of the walker gone" at 5:57.
+
+**What was wrong with the script**
+
+- It named what happens and left out why. The rotations, the reason that equal letters keep their order, and the memory table
+  were each reduced to a phrase, though the scenes draw them.
+- Short lines, each timed alone, cannot carry an argument from one sentence to the next.
+- A single letter such as "a" is ambiguous when spoken. Letters are now capitals, and never stand before "is".
+
+**Draft 3** is [`narration-voice.txt`](narration-voice.txt): 1,696 words in twelve chapters, an estimated 11 to 12 minutes, the
+longest chapter about a minute and a half.
+
+- It has no time slots. The voice reads whole paragraphs at its own pace, and the picture is cut to the result.
+- A pause is at most about two seconds, only where something moves that has to be watched, and it is added in the cut.
+- It brings back drawn passages that the second cut left out: the rows that end in b, the count codes and the twelve walkers.
+- For the voice, "bzip2" is spelled "beezip two" and "mibz2" is spelled "mibbs two".
+
+**Not done yet:** the film, `SCRIPT.md` and `narration.srt` still have draft 2. They change once draft 3 has a voice.

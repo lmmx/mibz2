@@ -1,0 +1,93 @@
+## 1. The promise
+
+When bzip2 compresses a file, it first shuffles the letters, so that equal ones end up side by side, where they pack into very little space. To get the file back, that shuffle has to be undone, and the ordinary way is to follow a trail through memory, where each letter tells you where to find the next.
+
+For this little text, that takes thirty-three steps, each waiting for the one before. But some stretches of the trail run side by side, and mibz2 joins those together before it sets off. After that, six hops are enough. We'll see how it works, when it pays, and which of mibz2's calls will suit your own program best.
+
+## 2. Sorting the rotations
+
+This is the text we'll use throughout. bzip2 begins by shortening long repeats, so these six exclamation marks become four, and a count of two more.
+
+Next, picture a square table. The first row is the text itself. The second is the text rotated by one place, so its first letter has gone round to the back. Each new row is rotated by one more, until every letter has had its turn at the front. Then the rows are sorted, like words in a dictionary.
+
+This is the Burrows-Wheeler transform, and the reason for doing it is the last column. Look at the rows that start with the letter N. Because every row is a rotation, the letter at its end is the one that comes just before its start in the text, and in the word banana, that's always an A. So all six of these rows end in A, and the column has six of them in a run.
+
+bzip2 keeps only that last column, and the number of the row where the original text ended up: fourteen. Remarkably, that's enough to rebuild everything else.
+
+## 3. Packing the column
+
+Runs are cheap to store. These thirty-three bytes pack into just sixty-six bits, plus the tables needed to read them.
+
+To unpack them, the decoder keeps a list of the letters in use, with the latest one always at the front. Most codes give a place in that list. This one says place two, so the letter there is written out, and moves to the front. The next says place three: that's a comma, and now the comma goes to the front.
+
+A letter that repeats is already at the front, so two special codes simply count how many more of it to write. That's how a run of six N's takes only three codes. By the end, we have the last column again: all the right letters, but still in the shuffled order.
+
+## 4. Following the trail
+
+So how can one column give back the whole text? If we sort its letters, we get the first column of the table as well. Now we know how every row starts, and how it ends.
+
+To connect them, take the three rows that end in B. They're already in order, and if we rotate each one, so that its B moves round to the front, what follows the B hasn't changed, so they stay in order. The first B in one column is the first B in the other, and the same goes for every letter.
+
+That gives us these lines, each linking a letter at the top to the very same letter below. Now we can walk. Start at row fourteen, follow its line down, and write the letter: an A. Straight above it is the letter that comes next in the text, so go up, and follow that line down. It's a space. Up again, and down, and we have a B. After thirty-three steps, every row has been visited once, and the text is back in order.
+
+## 5. Why it's slow
+
+In memory, this is a single table, where each row holds one letter, and the number of the row to visit next. But a real block has around nine hundred thousand rows. Its table is too big for the fastest memory in a processor, and the trail jumps about all over it. On our desktop, each jump took about sixty clock cycles to bring back an answer.
+
+A processor can often hide a delay like that by starting the next piece of work early. Here it can't, because the place to look next is part of the answer it's still waiting for. So the way to speed this up is to have fewer steps that wait.
+
+## 6. Rows that travel together
+
+Look again at the six N's. They start side by side at the top, and they land side by side below. That's no accident: equal letters keep their order, so a run of the same letter always travels together. Instead of six lines, we can draw one ribbon, and one ribbon would do just as well for six thousand rows.
+
+This only saves work where the runs are long. So the long runs become ribbons, and the rows in short runs are kept as they are, together with row fourteen, where the text starts. Those are the rows in gold, and there are six of them.
+
+Here is a real block, from a large file of Wikidata. Only about seven runs in a hundred are long, yet they hold ninety per cent of the rows. So the question is whether we can follow a whole ribbon at once.
+
+## 7. First return
+
+Suppose for a moment that we could already read the text. Start at a gold row, and read until you next arrive at a gold row. That's called a first return, and the letters you pass on the way are its return word. Each of the six gold rows has one, and between them they spell out the entire text. With those six words, we could cross it in six hops.
+
+The trouble is that the decoder doesn't have the text, because that's the very thing it's trying to find. So it has to build the words from the ribbons alone, and we'll clear a space for them on the left.
+
+## 8. The joins
+
+We begin with the last six rows. They end in A and start with N, so in the text, each of these A's is followed by an N. The ribbon shows us where those N's are, so we can pick up all six A's at once, and set them down on top. That was one join, and it has saved a step in six different places in the text.
+
+The next three rows end in a space and start with B, so the spaces go on top of the B's.
+
+The third join is a little different, because three rows meet a ribbon that is six wide. The text shows us why. The pair A N turns up six times, but only three of those come after a B. So we cut the ribbon, and join the half that fits.
+
+Those are all the moves we need, and with every join, the stacks hold longer pieces of the text. This chart counts the rows that each join moved. They all cost about the same, because a ribbon is a single entry however wide it is. In our real block, the largest join moved almost twelve thousand rows at once.
+
+After fourteen joins, only the gold rows are left, each with its finished word.
+
+## 9. Six hops
+
+Are they the right words? If we unroll one along the text, it matches the nine letters that the original walk wrote one by one, and the other words fill in the rest. This method is called first-return induction, and a model of it has been proved correct in Lean, a proof checker.
+
+Now we can take the walk again, by the same rules as before, only this time there are just six lines, and each one carries a whole word. Six hops, and the text is complete.
+
+In the real block, about eleven thousand joins turn nine hundred thousand steps into ninety thousand hops. Those still have to wait for memory, so mibz2 sends out twelve walkers from different places in the text, and while one is waiting, the others move on.
+
+## 10. What does it save?
+
+So does ten times fewer steps make it ten times faster? No, because the map of words has to be built first, and on one thread that takes slightly longer than following it and writing out the text. The rest of the job, unpacking and checking, takes as long as it ever did.
+
+It also depends on what's in the file. Wikidata has long runs, so there the map earns its keep. Ordinary prose has short ones, so mibz2 visits every row after all, but in thirty-two places at once, so that the waits overlap. It decides that for you, block by block.
+
+## 11. Which call should you use?
+
+What you do choose is how to hand over the file. A large file has many blocks, and each can be decoded separately, so there's work for every core.
+
+If your data arrives as a stream, use the parallel reader. You can't tell where one block ends without reading its codes, so a single thread reads ahead, and passes the blocks to the others. Adding threads helps until they catch up with that one. On our ten-core desktop, that happened at about eight threads, and just under six gigabytes a second.
+
+If you have the whole file in memory, use the in-memory reader. Every block starts with a recognisable mark, so all the threads can search for those marks together. With ten threads, that reached nearly eight gigabytes a second.
+
+Both of those hand you the output piece by piece. If you need it all in one piece, use decode parallel. Nothing comes back until everything is done, and it needs new memory for the entire output, so it ran at about six gigabytes a second.
+
+Those speeds are for Wikidata, which packs down eighteen to one. Prose is several times slower, so do measure with your own files. This table brings it all together.
+
+## 12. Less to wait for
+
+So bzip2 shuffles a text to make it small, and the usual way back takes a step for every byte, each one waiting for the last. mibz2 first joins up the rows that travel together, and where the runs are long, that leaves far fewer steps to wait for.

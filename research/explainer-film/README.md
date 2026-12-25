@@ -18,6 +18,7 @@ builds it or depends on it.
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
 | `trace/` | the Python that writes and checks them; it uses only the standard library |
 | `src/kit/` | the shared parts: rails, ribbons, the exchange, the text line, captions, the pictures scenes hand over |
+| [`narration-voice.txt`](narration-voice.txt) | the next narration, to generate the voice from; the film is not yet cut to it |
 | `src/cut.rs` | the edit: each line of the narration, the silence after it, the caption, and which stretch of a scene is shown |
 | `src/left_out.tsv` | figures that the scenes can draw and the cut leaves out |
 | `src/scenes/` | one file for each scene, drawn on its own clock |
