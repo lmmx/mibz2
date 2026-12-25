@@ -32,6 +32,13 @@ fn selectors(head: &[u8], bit: u64) -> Option<u32> {
     bits(at + 16 + 16 * rows + 3, 15)
 }
 
+/// Whether the block whose magic is at `bit` suits the pool, if its header is there and says:
+/// between 1/64 and 1/4 of a symbol for each byte a block of its level may hold
+pub(crate) fn suits(head: &[u8], bit: u64, level: u32) -> Option<bool> {
+    let (symbols, rows) = (50 * selectors(head, bit)?, 100_000 * level);
+    (rows <= 64 * symbols).then_some(4 * symbols < rows)
+}
+
 /// Whether the stream `head` starts (its first `HEAD` bytes, or all it has) suits the pool: its
 /// first block with 1/64 of a symbol or more for each byte a block of its level may hold has
 /// less than 1/4
@@ -44,12 +51,10 @@ pub fn suits_pool(head: &[u8]) -> bool {
     let mut level = 9;
     for bit in found {
         level = header_level(head, bit).unwrap_or(level);
-        let Some(n) = selectors(head, bit) else {
-            return false;
-        };
-        let (symbols, rows) = (50 * n, 100_000 * level);
-        if rows <= 64 * symbols {
-            return 4 * symbols < rows;
+        match suits(head, bit, level) {
+            Some(suits) => return suits,
+            None if selectors(head, bit).is_none() => return false,
+            None => {}
         }
     }
     false

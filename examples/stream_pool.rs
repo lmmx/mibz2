@@ -83,6 +83,7 @@ fn main() {
     let mut parts = arm.split('-');
     let arm = parts.next().expect("an arm");
     let (mut workers, mut hold) = (threads, None);
+    let mut over = None;
     for p in parts {
         match p.split_at(1) {
             ("w", n) => workers = n.parse().expect("the threads"),
@@ -95,6 +96,8 @@ fn main() {
                 h.fronts = n.contains('f').then_some(1);
                 hold = Some(h);
             }
+            // the stream decoder takes over where a run of blocks walks
+            ("h", _) => over = Some(threads),
             _ => panic!("arm option {p}"),
         }
     }
@@ -108,7 +111,7 @@ fn main() {
         }
         "pool" => {
             let mut sink = sink;
-            let mut p = StreamPool::held(open(), workers, mibz2::Kernels::detect(), hold);
+            let mut p = StreamPool::held(open(), workers, mibz2::Kernels::detect(), hold, over);
             while let Some(b) = p.next_block().expect("decode") {
                 sink(b);
             }
@@ -119,7 +122,7 @@ fn main() {
             let (suits, r) = mibz2::pooled::predict::look(open());
             note = format!("suits the pool: {suits}");
             if suits {
-                let mut p = StreamPool::held(r, workers, mibz2::Kernels::detect(), hold);
+                let mut p = StreamPool::held(r, workers, mibz2::Kernels::detect(), hold, over);
                 while let Some(b) = p.next_block().expect("decode") {
                     sink(b);
                 }
