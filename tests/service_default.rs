@@ -231,9 +231,11 @@ fn the_existing_plan_otherwise() {
         (i9.clone(), 7, false, 7, false),
         (i9.clone(), 8, false, 8, false),
         (i9.clone(), 9, false, 9, false),
-        // (exactly 10 threads: lazy 6/24, the 0.5.35 §5c sweep; 8/32 from 11, journal §76)
+        // (exactly 10 threads: lazy 6/24, the 0.5.35 §5c sweep; exactly 12, 7/28, the 0.5.37
+        // one; 8/32 at every other count from 11, journal §76)
         (i9.clone(), 10, false, 6, true),
         (i9.clone(), 11, false, 8, true),
+        (i9.clone(), 12, false, 7, true),
         (i9.clone(), 20, false, 8, true),
         (limited.clone(), 6, false, 6, false),
         (limited.clone(), 8, false, 8, false),

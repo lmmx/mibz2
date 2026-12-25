@@ -2,10 +2,10 @@
 # is armed. The release holder fills it, in a PR of its own, once every §3 gate other than
 # the §5c sweep and the §3.5 preflight has passed, with the queue rows for both on master
 # (the preflight row without a ready signal: the chain sets it when the sweep passes).
-base_tag = "v0.5.35"
+base_tag = "v0.5.36"
 bump = "patch"
-candidate = "8cc3954e253cae5d514de5836eddbbcaa769ce29"
-claim = "release-0-5-36"
-paired_bench_run = 51537713388
+candidate = "fbc959009975b558292b758d7c287ce168fe9512"
+claim = "release-0-5-37"
+paired_bench_run = 51658498283
 sweep = "bench-recalibrate-0535-retuned"
-version = "0.5.36"
+version = ""

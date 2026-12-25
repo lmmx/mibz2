@@ -63,6 +63,10 @@ The decoder's tests, the wheels, the fuzzers and Python were all skipped. `check
 
 The queue itself cannot be compared yet. In the three and a half hours before the merge it was already quiet: the median wait of all jobs was 0.1 minutes and the 90th percentile 4.7. A quiet night after the merge would prove nothing.
 
+## What a request still ran for nothing
+
+*24 December.* Asked for, two small heads still ran far more than they could reach: #3999, one line of release declaration, ran 48 jobs, 20 of them recipe validation; #4000, a documentation update, ran 33. The causes and the repair are in the delta `2026-12-24-recipe-key-unread-paths.md`. `validator-reads.tsv` holds what it rests on: the files that each of the 18 validators with a live queue row at 37155579 opened, from an `strace` of the whole run (each passed), and which of the paths now left out of the key it touched. Only the one that copies the checkout touched any.
+
 ## Limits
 
 One day, an unusually busy one. The comparison will not be controlled: the number of pushes and merges differs from day to day, so the "after" table must report them beside the waits. "Merged" is by exact head, so a head that was tested, reviewed and then rebased before merging counts among the others.

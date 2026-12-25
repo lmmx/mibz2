@@ -5,8 +5,41 @@
   "Cargo.toml",
   "examples/ab.rs",
   "rust-toolchain.toml",
+  "frontier/tools/experiment_lifecycle.py",
   "bench/ab_recipe_ci.py",
   ".github/workflows/ab-recipe-validation.yml"
  ],
- "recipes": {}
+ "listed": [
+  "frontier/tools"
+ ],
+ "unread": [
+  "bench/release-chain.toml",
+  "bench/release-decode-parallel",
+  "bench/release-decode-parallel-x4",
+  "bench/release-in-memory",
+  "bench/release-scaling",
+  "research/cost-map/results/stage-pages-data.json"
+ ],
+ "recipes": {
+  "bench-contiguous-large-output-i9": {
+   "paths": [
+    "research/composition-probes/contiguous-large-output"
+   ],
+   "builds": true
+  },
+  "bench-par-fused-lowt-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/par-fused-lowt"
+   ],
+   "builds": true
+  },
+  "bench-width-queue-i9": {
+   "paths": [
+    "research/retained-rank-transfer",
+    "research/width-queue-transfer"
+   ],
+   "builds": true
+  }
+ }
 }
