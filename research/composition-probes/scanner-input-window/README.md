@@ -1,6 +1,6 @@
 # Reading compressed input where it arrived
 
-Claim: `scanner-adaptive-seam-composed`. Base: master at 6ea9d4e0, which has #4028 and #4046 (designed on 37155579).
+Claim: `scanner-adaptive-seam-composed`. Base: master at 24c75b11, 0.5.37's candidate, which has #4028, #4046 and #4052 (designed on 37155579).
 
 ## The cost
 
@@ -104,10 +104,11 @@ An independent review before any i9 data widened the grid from 4, 8, 10 and 20 t
 the scorer read the archived form and refuse repeated, unregistered or non-finite runs. The
 thresholds did not change.
 
-Before any i9 data the pair moved twice: from 37155579 to fbc95900, because #4028 changed the
-default decoder at two and three threads, then to 6ea9d4e0, because #4046 runs 7 workers instead of 8
-at 12 unpinned threads. The change to `src/` is otherwise the same. The thread counts and thresholds
-stay.
+Before any i9 data the pair moved three times: from 37155579 to fbc95900, because #4028 changed the
+default decoder at two and three threads; to 6ea9d4e0, because #4046 runs 7 workers instead of 8 at
+12 unpinned threads; and to 24c75b11, because #4052 runs 6 workers with a window of 24 at 10 threads
+pinned one a core. These are 0.5.37's final settings. The change to `src/` is otherwise the same. The
+thread counts and thresholds stay.
 
 **ADMIT** needs a Wikidata cell faster beyond noise at 8 or more threads, no Wikidata cell slower
 beyond noise, no `text` cell slower beyond noise by more than 1.5%, no `random` cell more than 5%
