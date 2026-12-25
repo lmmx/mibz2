@@ -1,0 +1,23 @@
+id = "stream-pool-predict-i9-queue"
+title = "Queue the i9 run of choosing the reader from the first block's header"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-stream-pool-predict-i9 record for decoder-composition--stream-source-pool (PR #3923; cells, rule and predictions frozen in research/composition-probes/stream-source-pool/predict/README.md)? The selector count in the first full block's header decides, before any thread starts, between the whole-block pool and today's stream decoder. The choice is compared with BzReader::parallel over the same file on Wikidata x4, 1,200 distinct blocks and the guards.
+"""
+why = """
+The second run (bench-stream-pool-gate-i9, verdict NONE) keeps Wikidata at about 0.80 of the streaming reader's time at 10 threads, but the pool loses 18 to 45% on text. The header tells the two apart on every input of that run before any cost, so text need never enter the pool. The expected result is composed from arms already timed; only the target machine shows it whole.
+"""
+stop_test = """
+One attempt at the exact reviewed head of #3923, expect=35m, no same-pin retry, behind the live release rows and never displacing them. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, validate SHA-256, rerun predict/i9.py score offline, publish the result with its missed predictions, and retire the row by the normal procedure. ADMIT hands decoder-composition--stream-source-pool the registration of the dispatch change on the release-scaling contract.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3923"]
