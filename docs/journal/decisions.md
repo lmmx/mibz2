@@ -1027,3 +1027,20 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 - **Not chosen:** accepting the loss without a recheck, and holding to investigate.
 - **Decision:** (1) `bench-release-0538-text-8t-i9` runs once, under the rule frozen in `research/composition-probes/release-0538-text-8t/README.md`. (2) If it reads CLEARED, 0.5.38 is published at that candidate, and its notes report both runs. (3) If it reads anything else, 0.5.38 stays held. (4) PERFORMANCE-POLICY and the release gate are unchanged for every other candidate. This entry carries no waiver line: one is added only after a CLEARED result.
 - **Applies:** `release-0-5-38`, candidate `1167b7d6` against v0.5.37.
+
+## 2026-12-25: 0.5.38 is published past its recorded preflight failure, because the recheck cleared
+
+- **Source:** Louis, in the 0.5.38 release thread on 25 December 2026 (RULES A4, D): his choice on the decision card in the entry above. Its condition was met by the run below. The words are the card's, which he chose; he did not type them.
+- **Observed:** 2026-12-25, 19:26 UTC (the choice); 20:36 UTC (the run that met its condition).
+- **The question and the chosen option, verbatim:**
+
+> Allow one i9 recheck of text at 8 threads for 0.5.38?
+>
+> Recheck once, publish if it clears: Text at 8 threads runs about 640 rounds under a rule fixed first; 0.5.38 publishes only if it clears, otherwise it stays held.
+
+- **The condition:** `bench-release-0538-text-8t-i9` read **CLEARED**: `text` at 8 threads 0.9975 [0.9942, 1.0007] over 640 paired rounds (`frontier/deltas/2026-12-25-release-0538-text-8t-cleared.md`).
+- **What stands:** the preflight's VALID FAIL on that cell, 1.0310 [1.0010, 1.0619] over 12 rounds, stays as recorded. The recheck does not turn it into a pass. The preflight is still the release gate; publication rests on this RELEASING §3.5 exception, not on the recheck's plan.
+
+release-preflight-waiver: 1167b7d6c46f031a12facd7c44b9ec3266155620 726072171020517853f96e9714f7ac6af80faf56
+
+- **Applies:** 0.5.38 only, for that candidate against that base and that one cell. PERFORMANCE-POLICY and the gate are unchanged.
