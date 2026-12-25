@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-pool-predict-i9/20261225T001804Z-5b0a6b6660b5",
+ "bundle": "stream-pool-predict-i9/run-20261225T001810Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "24e53061e2642b2b0777eb94895b5f6a72e8aa3c",
+ "head": "",
+ "outcome": "VERDICT ADMIT all_10,all_8,all_20",
+ "repo": "lmmx/mibz2",
+ "run": "stream-pool-predict-i9/run-20261225T001810Z",
+ "schema": 1,
+ "sha256": "4d6ae09a2557ec5dda0c3dafdd5e30195e141a9ffd7a4f6897c973ee9fa80485",
+ "size": 17417
+}
