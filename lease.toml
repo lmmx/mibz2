@@ -1,10 +1,10 @@
 id = "stream-dispatch-i9-queue"
 holder = "claude-code"
 instance = "de03f41b6a313751"
-session = "08b830964877"
-claimed_at = "2026-12-25T10:29:00+00:00"
-expires = "2026-12-25T18:29:00+00:00"
+session = "eb9ae61df72e"
+claimed_at = "2026-12-25T10:56:22+00:00"
+expires = "2026-12-25T18:56:22+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "bfdeed5e5cbdf53863823280d700566532ce0287"
-released = true
+base = "3111801ef2f611951ee5da962894013c2dce4225"
+released = false
