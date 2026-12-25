@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-front-ranks-adopt-i9/20261225T004234Z-21115bc3d440",
+ "ended_at": "2026-12-25T01:12:03Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-front-ranks-adopt-i9-20261225T004222Z.log",
+ "outcome": "passed",
+ "pin": "21115bc3d4400290bd5f465c7b2c7987d012da1b",
+ "recipe": "bench-front-ranks-adopt-i9",
+ "schema": 1,
+ "started_at": "2026-12-25T00:42:34Z"
+}
