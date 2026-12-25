@@ -2730,16 +2730,14 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     fn invert_ranks(
         &mut self,
-        r: &Runs,
+        r: &crate::runs::ranks::Ranks,
         queues: &mut [u8],
         rle_runs: &mut Vec<crate::rle::Run>,
         k: Kernels,
         settle: bool,
         take: &mut dyn FnMut(usize) -> Vec<u8>,
     ) -> Option<(Vec<u8>, Option<u32>)> {
-        let done = self
-            .open
-            .run_ranks(&r.ranks, queues, rle_runs, k, settle, take)?;
+        let done = self.open.run_ranks(r, queues, rle_runs, k, settle, take)?;
         #[cfg(any(test, feature = "trace"))]
         {
             self.took = true;
@@ -3069,7 +3067,7 @@ impl InverseBwt for SeqRouted {
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     fn invert_ranks(
         &mut self,
-        r: &Runs,
+        r: &crate::runs::ranks::Ranks,
         queues: &mut [u8],
         rle_runs: &mut Vec<crate::rle::Run>,
         k: Kernels,
@@ -3815,7 +3813,7 @@ impl OpenCellsOf<false> {
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     pub(crate) fn try_program_ranks(
         &mut self,
-        runs: &Runs,
+        ranks: &crate::runs::ranks::Ranks,
         n: usize,
         work: &mut [u8],
         scratch: &mut Vec<u8>,
@@ -3823,7 +3821,7 @@ impl OpenCellsOf<false> {
         k: Kernels,
     ) -> Option<usize> {
         self.open.rle_meta.enabled = true;
-        let built = self.open.construct_ranks(&runs.ranks, work, k.avx2);
+        let built = self.open.construct_ranks(ranks, work, k.avx2);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);

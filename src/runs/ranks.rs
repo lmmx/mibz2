@@ -9,7 +9,7 @@
 //! Only a block that passes the symbol-share test is attempted. Whatever this declines, the
 //! shipped front and first pass decide from the untouched symbols.
 
-use super::{seq_is_injective, Runs, CAP, STEPS};
+use super::{seq_is_injective, CAP, STEPS};
 use crate::open::{self, OpenCells, RankQueues, LIMIT};
 use crate::Kernels;
 
@@ -39,7 +39,11 @@ pub(crate) const ROOM: usize = 900_000 + 16 + SPARE;
 
 /// A block's strips and totals beside its queues
 #[derive(Default)]
-pub(crate) struct Ranks {
+pub struct Ranks {
+    /// `Runs`' bitmaps, for this front alone (`bitmaps`). Nothing of this front is kept in `Runs`:
+    /// every decoder's scratch holds one, and 4 KiB more there changed routes that never come here.
+    lit: Vec<u64>,
+    one: Vec<u64>,
     /// three words a strip: first row, retained rows of its byte before it, `width << 8 | byte`
     pub(crate) strips: Vec<u32>,
     pub(crate) queues: RankQueues,
@@ -82,7 +86,7 @@ pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
 /// a stream's last block is mostly the short one, and the bound does not say so.
 pub(crate) fn try_front(
     b: &crate::block::CompactSymbols,
-    r: &mut Runs,
+    r: &mut Ranks,
     out: &mut Vec<u8>,
     k: Kernels,
     short: bool,
@@ -92,7 +96,7 @@ pub(crate) fn try_front(
     }
     // SAFETY: the CPU has every feature this enables
     let records = unsafe { attempt(b, r, out, short) }?;
-    let t = &r.ranks;
+    let t = &*r;
     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
 }
@@ -145,7 +149,7 @@ fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
 /// The CPU has POPCNT and the rest. (The bitmaps are read as slices, with their bounds checked.)
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
-unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Runs) -> bool {
+unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Ranks) -> bool {
     let of = |step: usize| {
         let (l, n) = rows_in(&r.lit, &r.one, b.syms.bytes.len(), step);
         (literals * n) / l.max(1)
@@ -188,7 +192,7 @@ unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usiz
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn attempt(
     b: &crate::block::CompactSymbols,
-    r: &mut Runs,
+    r: &mut Ranks,
     out: &mut Vec<u8>,
     short: bool,
 ) -> Option<usize> {
@@ -212,7 +216,7 @@ unsafe fn attempt(
 /// The CPU has AVX2. (`m / 64 + 3` words are reserved and written.)
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
-unsafe fn bitmaps(syms: &[u8], f: &mut Runs) {
+unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
     use std::arch::x86_64::*;
     let m_syms = syms.len();
     let sp = syms.as_ptr();
@@ -281,7 +285,7 @@ unsafe fn front(
     b: &crate::block::CompactSymbols,
     syms: &[u8],
     literals: usize,
-    f: &mut Runs,
+    f: &mut Ranks,
     dst: &mut Vec<u8>,
 ) -> Option<usize> {
     use std::arch::x86_64::*;
@@ -334,18 +338,17 @@ unsafe fn front(
     if dst.len() < b.max_len + 16 + SPARE {
         dst.resize(b.max_len + 16 + SPARE, 0);
     }
-    let sr = &mut f.ranks;
     // (by the block's bound, not its symbols: one size for every block of a file, so the list is
     // allocated once)
     let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
-    sr.strips.clear();
-    sr.strips.reserve(3 * strip_cap);
-    let strip0 = sr.strips.as_mut_ptr();
+    f.strips.clear();
+    f.strips.reserve(3 * strip_cap);
+    let strip0 = f.strips.as_mut_ptr();
     let mut sout = strip0;
     let strip_end = strip0.add(3 * strip_cap);
 
     let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
-    let (next, cuts) = sr.queues.begin(in_out as usize, EPOCHS);
+    let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
     // (byte offsets: `dst` is not known to be aligned for `u16`)
     let q = dst.as_mut_ptr();
     let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
@@ -552,26 +555,27 @@ unsafe fn front(
     if n > b.max_len || p as usize >= n {
         return None;
     }
-    sr.strips.set_len(sout.offset_from(strip0) as usize);
-    sr.queues.finish(heads, in_out, chunks, epoch);
+    f.strips.set_len(sout.offset_from(strip0) as usize);
+    f.queues.finish(heads, in_out, chunks, epoch);
     for a in 0..256 {
-        sr.thin.0[a] = done[a].wrapping_add(slots[a].cur);
-        sr.rows.0[a] = sr.thin.0[a] + thick_rows[a];
+        f.thin.0[a] = done[a].wrapping_add(slots[a].cur);
+        f.rows.0[a] = f.thin.0[a] + thick_rows[a];
     }
-    sr.thick.0 = thick;
-    sr.m = m;
-    sr.n = n;
-    sr.mark = if mark == NONE {
+    f.thick.0 = thick;
+    f.m = m;
+    f.n = n;
+    f.mark = if mark == NONE {
         p - strip_rows_before_p
     } else {
         mark
     };
-    sr.runs = literals + usize::from(open_len > 0);
-    Some(sr.runs - strip_runs + strip_records)
+    f.runs = literals + usize::from(open_len > 0);
+    Some(f.runs - strip_runs + strip_records)
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::Runs;
     use super::*;
     use crate::block::{CompactSymbols, SymBuf};
 
@@ -619,7 +623,7 @@ mod tests {
 
     fn check_in(runs: &[(u8, u32)], p: u32, max_len: usize, mut out: Vec<u8>) {
         let b = symbols(runs, p, max_len);
-        let mut r = Runs::default();
+        let mut r = Ranks::default();
         // SAFETY: `on` has checked the CPU's features
         let records = unsafe { attempt(&b, &mut r, &mut out, false) }.expect("taken");
         let n: u32 = runs.iter().map(|r| r.1).sum();
@@ -653,7 +657,7 @@ mod tests {
             rows[a] += w;
             x += w;
         }
-        let t = &r.ranks;
+        let t = &r;
         assert_eq!(
             (t.n as u32, t.m, Some(t.mark), t.runs),
             (n, m, mark, runs.len())
@@ -817,7 +821,7 @@ mod tests {
         let b = symbols(&kept, 0, N9);
         const { assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE)) };
         // SAFETY: `on` has checked the CPU's features
-        assert!(unsafe { attempt(&b, &mut Runs::default(), &mut Vec::new(), false) }.is_none());
+        assert!(unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new(), false) }.is_none());
     }
 
     /// The strips counted from the bitmaps against the runs themselves, and a block just over and
@@ -878,7 +882,7 @@ mod tests {
                 .collect();
             let n: u32 = runs.iter().map(|r| r.1).sum();
             let b = symbols(&runs, 0, n as usize * 2);
-            let mut r = Runs::default();
+            let mut r = Ranks::default();
             // SAFETY: `on` has checked the CPU's features
             unsafe {
                 bitmaps(&b.syms.bytes, &mut r);
@@ -910,7 +914,7 @@ mod tests {
                 runs.extend((0..thin).map(|i| ((i % 2) as u8 + 3, 1)));
                 let b = symbols(&runs, 0, max_len);
                 // SAFETY: `on` has checked the CPU's features
-                let got = unsafe { attempt(&b, &mut Runs::default(), &mut Vec::new(), false) };
+                let got = unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new(), false) };
                 assert_eq!(got.is_some(), taken, "{strips} strips, {thin} thin");
             }
         }
@@ -944,13 +948,13 @@ mod tests {
                     }) as u8
                 })
                 .collect();
-            let (mut r, mut shipped) = (Runs::default(), Runs::default());
+            let (mut r, mut shipped) = (Ranks::default(), Runs::default());
             // SAFETY: `on` has checked the CPU's features
             let got = unsafe { attempt(&b, &mut r, &mut out, false) };
             if let Some(records) = got {
                 taken += 1;
                 let n = super::super::front_compact(&b, &mut shipped, Kernels::detect());
-                assert_eq!(n, Ok(r.ranks.n));
+                assert_eq!(n, Ok(r.n));
                 assert_eq!(records, shipped.records().len());
             }
         }
@@ -964,7 +968,7 @@ mod tests {
         }
         let run = |b: &CompactSymbols, out: usize| {
             // SAFETY: `on` has checked the CPU's features
-            unsafe { attempt(b, &mut Runs::default(), &mut vec![0; out], false) }
+            unsafe { attempt(b, &mut Ranks::default(), &mut vec![0; out], false) }
         };
         let runs = [(3u8, 200u32), (4, 9), (3, 5)];
         assert!(run(&symbols(&runs, 0, 214), N9).is_some());

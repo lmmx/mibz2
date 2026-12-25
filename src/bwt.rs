@@ -176,7 +176,7 @@ pub trait InverseBwt: Default + Send {
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
     fn invert_ranks(
         &mut self,
-        r: &crate::runs::Runs,
+        r: &crate::runs::ranks::Ranks,
         queues: &mut [u8],
         rle_runs: &mut Vec<crate::rle::Run>,
         k: crate::Kernels,

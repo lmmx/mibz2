@@ -98,6 +98,9 @@ struct Decoder {
     scratch: Scratch<OpenCells>,
     scan: ScanScratch,
     syms: SymBuf,
+    /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    ranks: runs::ranks::Ranks,
 }
 
 /// Match the 64 MiB limit in stream::Scanner even for a Huffman table
@@ -144,11 +147,11 @@ impl Decoder {
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             if b.max_len >= 65_536 {
-                if let Some(n) = runs::ranks::try_front(&b, &mut s.runs, &mut s.rle, k, false) {
+                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
                     if n >= 65_536 {
                         let program = buf.program.get_or_insert_with(Box::default);
                         if let Some(len) = s.inverse.try_program_ranks(
-                            &s.runs,
+                            &self.ranks,
                             n,
                             &mut s.rle,
                             &mut buf.pre,
@@ -772,6 +775,7 @@ mod pooled_contiguous_tests {
                 && std::is_x86_feature_detected!("bmi2")
                 && std::is_x86_feature_detected!("lzcnt")
                 && std::is_x86_feature_detected!("popcnt");
+            let mut ranks = runs::ranks::Ranks::default();
             let (mut got, mut out) = (runs::Runs::default(), Vec::new());
             for (i, enc) in encs.iter().enumerate() {
                 let mut br = Bits::at(enc, 32);
@@ -786,7 +790,7 @@ mod pooled_contiguous_tests {
                 };
                 let wide = matches!(i, 1 | 2 | 4);
                 assert_eq!(!b.syms.pos256.is_empty(), wide, "stream {i}");
-                let taken = runs::ranks::try_front(&b, &mut got, &mut out, k, false);
+                let taken = runs::ranks::try_front(&b, &mut ranks, &mut out, k, false);
                 assert_eq!(taken.is_some(), on && !wide, "stream {i}");
                 let n = runs::front_compact(&b, &mut got, k).unwrap();
                 assert!(n >= 65_536 && taken.is_none_or(|t| t == n), "stream {i}");

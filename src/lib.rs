@@ -470,15 +470,24 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
     runs: runs::Runs,
     /// the runs `decode_owned`'s in-place RLE1 found in a block (`rle::unrle_in_place`)
     rle_runs: Vec<rle::Run>,
-    /// `settled-ranks`: the retained ranks the front queues (`runs::ranks`), apart from the
-    /// block's output buffer, so that a block it declines has taken none
+    /// What `settled-ranks` keeps, from the first block it tries. Boxed: its totals take 4 KiB,
+    /// and every route's scratch would otherwise be laid out around them.
     #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-    queues: Vec<u8>,
-    /// `settled-ranks`: the late refusals in a row, then the blocks let past (`queue_ranks`)
-    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-    refused: u8,
+    settled: Option<Box<Settled>>,
     #[cfg(any(test, feature = "trace"))]
     allocation_history: Vec<trace::AllocationSample>,
+}
+
+/// `settled-ranks`: a worker's own state (`queue_ranks`)
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+struct Settled {
+    ranks: runs::ranks::Ranks,
+    /// the retained ranks the front queues (`runs::ranks`), apart from the block's output buffer,
+    /// so that a block it declines has taken none
+    queues: Vec<u8>,
+    /// the late refusals in a row, then the blocks let past
+    refused: u8,
 }
 
 impl<I: bwt::InverseBwt> Scratch<I> {
@@ -545,8 +554,8 @@ impl<I: bwt::InverseBwt> Scratch<I> {
             v.push(trace::Buffer::of("rle_runs", &self.rle_runs));
         }
         #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-        if self.queues.capacity() > 0 {
-            v.push(trace::Buffer::of("queues", &self.queues));
+        if let Some(q) = &self.settled {
+            v.push(trace::Buffer::of("queues", &q.queues));
         }
         v.extend(self.inverse.buffers());
         v
@@ -564,9 +573,7 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
             runs: runs::Runs::default(),
             rle_runs: Vec::new(),
             #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-            queues: Vec::new(),
-            #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
-            refused: 0,
+            settled: None,
             #[cfg(any(test, feature = "trace"))]
             allocation_history: Vec::new(),
         }
@@ -751,21 +758,22 @@ fn queue_ranks<I: bwt::InverseBwt>(
     // The open kernel's row cap is known only near a block's end, so its refusal costs the front's
     // whole pass, and a block the constructor then declines (`invert_queued`) is read twice too.
     // Blocks of one file tend to be refused together.
-    if s.refused >= PAUSE {
-        s.refused += 1;
-        if s.refused < RESUME {
+    let q = s.settled.get_or_insert_with(Box::default);
+    if q.refused >= PAUSE {
+        q.refused += 1;
+        if q.refused < RESUME {
             return false;
         }
-        s.refused = PAUSE - 1;
+        q.refused = PAUSE - 1;
     }
-    if s.queues.is_empty() {
+    if q.queues.is_empty() {
         // zeroed by the allocator: only the pages the queues reach are ever touched
-        s.queues = vec![0; runs::ranks::ROOM];
+        q.queues = vec![0; runs::ranks::ROOM];
     }
-    let queued =
-        runs::ranks::try_front(b, &mut s.runs, &mut s.queues, k, true).is_some_and(|n| n >= 65_536);
+    let queued = runs::ranks::try_front(b, &mut q.ranks, &mut q.queues, k, true)
+        .is_some_and(|n| n >= 65_536);
     if !queued {
-        s.refused += 1;
+        q.refused += 1;
     }
     queued
 }
@@ -778,20 +786,21 @@ fn invert_queued<I: bwt::InverseBwt>(
     settle: bool,
     take: &mut dyn FnMut(usize) -> Vec<u8>,
 ) -> Option<(Vec<u8>, Option<u32>)> {
+    let q = s.settled.as_mut().expect("queued");
     #[cfg(feature = "trace")]
     trace::mark_sized(
         trace::Kind::InvertStart,
         trace::NONE,
-        s.runs.ranks.n as u64,
+        q.ranks.n as u64,
         trace::UNREAD,
     );
     let done = s
         .inverse
-        .invert_ranks(&s.runs, &mut s.queues, &mut s.rle_runs, k, settle, take);
+        .invert_ranks(&q.ranks, &mut q.queues, &mut s.rle_runs, k, settle, take);
     #[cfg(feature = "trace")]
     trace::mark(trace::Kind::InvertEnd, trace::NONE);
     // only a block built from its queues ends a row of refusals (`queue_ranks`)
-    s.refused = if done.is_some() { 0 } else { s.refused + 1 };
+    q.refused = if done.is_some() { 0 } else { q.refused + 1 };
     done
 }
 
@@ -914,7 +923,8 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     let take = {
         let mut take = Some(take);
         if queue_ranks(b, k, s) {
-            let n = s.runs.ranks.n;
+            #[cfg(any(test, feature = "trace"))]
+            let rows = s.settled.as_ref().map_or(0, |q| q.ranks.n);
             let done = invert_queued(s, k, true, &mut |n| {
                 (take.take().expect("taken once"))(n, std::mem::take(&mut b.syms))
             });
@@ -929,10 +939,8 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
                 {
                     let staged = s.ll.as_ptr() != ll_before;
                     let route = trace::OutputRoute::Runs;
-                    s.record_owned(route, n, b.max_len, k, Some(&out), staged);
+                    s.record_owned(route, rows, b.max_len, k, Some(&out), staged);
                 }
-                #[cfg(not(any(test, feature = "trace")))]
-                let _ = n;
                 let computed = computed?;
                 if computed != crc {
                     return Err(ErrorKind::BlockCrc {

@@ -216,7 +216,7 @@ fn settled_ranks_pause_on_too_many_strips() {
     let b = block(&packed, 9);
     for refused in 1..5 {
         assert!(!crate::queue_ranks(&b, k, &mut s));
-        assert_eq!(s.refused, refused);
+        assert_eq!(s.settled.as_ref().unwrap().refused, refused);
     }
     assert_eq!(same(&packed, 9, k), [0, 0]);
 
@@ -225,10 +225,11 @@ fn settled_ranks_pause_on_too_many_strips() {
     for refused in 1..3 {
         assert!(crate::queue_ranks(&b, k, &mut s));
         // as if the front had let through more strips than the constructor's links can name
-        s.runs.ranks.strips.resize(3 * 70_000, 0);
+        let q = s.settled.as_mut().unwrap();
+        q.ranks.strips.resize(3 * 70_000, 0);
         let mut take = |_| -> Vec<u8> { panic!("declined before it takes a buffer") };
         assert!(crate::invert_queued(&mut s, k, true, &mut take).is_none());
-        assert_eq!(s.refused, refused);
+        assert_eq!(s.settled.as_ref().unwrap().refused, refused);
     }
     assert!(!crate::queue_ranks(&b, k, &mut s));
 }
