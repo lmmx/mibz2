@@ -10,6 +10,7 @@ Settle	Miniature: 33 rows
 Opening	An ordinary decoder walks this text in 33 steps.
 Opening	mibz2's method joins steps first, then makes six hops.
 Arrange	First, long repeats: four equal letters, then a count.
+Unpack	2×2
 Unpack	A real block: 899,931 rows
 Unpack	… 1,795 in all, from 6 tables
 Unpack	Table for each 50 codes

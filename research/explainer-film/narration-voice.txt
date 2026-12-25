@@ -10,7 +10,7 @@ This is the text we'll use throughout. bzip2 begins by shortening long repeats, 
 
 Next, picture a square table. The first row is the text itself. The second is the text rotated by one place, so its first letter has gone round to the back. Each new row is rotated by one more, until every letter has had its turn at the front. Then the rows are sorted, like words in a dictionary.
 
-This is the Burrows-Wheeler transform, and the reason for doing it is the last column. Look at the rows that start with the letter N. Because every row is a rotation, the letter at its end is the one that comes just before its start in the text, and in the word banana, that's always an A. So all six of these rows end in A, and the column has six of them in a run.
+This is the Burrows-Wheeler transform. Look at the rows that start with the letter N. Because every row is a rotation, the letter at its end is the one that comes just before its start in the text, and in the word banana, that's always an A. So all six of these rows end in A, and the column has six of them in a run.
 
 bzip2 keeps only that last column, and the number of the row where the original text ended up: fourteen. Remarkably, that's enough to rebuild everything else.
 
@@ -20,7 +20,9 @@ Runs are cheap to store. These thirty-three bytes pack into just sixty-six bits,
 
 To unpack them, the decoder keeps a list of the letters in use, with the latest one always at the front. Most codes give a place in that list. This one says place two, so the letter there is written out, and moves to the front. The next says place three: that's a comma, and now the comma goes to the front.
 
-A letter that repeats is already at the front, so two special codes simply count how many more of it to write. That's how a run of six N's takes only three codes. By the end, we have the last column again: all the right letters, but still in the shuffled order.
+A letter that repeats is already at the front.
+
+That gives us the column again. It has all the right letters, in the wrong order.
 
 ## 4. Following the trail
 

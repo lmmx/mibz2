@@ -385,7 +385,19 @@ longest chapter about a minute and a half.
 **The first recording of draft 3** (transcribed with two models)
 
 - Chapters 4, 5, 6, 7 and 11 match the script. The film is cut to them, sentence by sentence.
-- Chapters 1, 2, 3, 8, 9 and 12 are garbled speech, and chapter 10 lacks two and a half sentences. They have to be recorded
-  again. Until then `src/cut.rs`, `SCRIPT.md` and `narration.srt` have estimated times for these seven.
+- Chapters 1, 2, 3, 8, 9 and 12 were garbled speech, and chapter 10 lacked two and a half sentences.
 - In "The joins" the cut of the ribbon now comes before its reason, as in the picture.
-- The longest pause within a chapter is 1.7 seconds.
+
+**The second recording of those seven**
+
+- Chapters 8, 9 and 10 match the script.
+- Nonsense was cut from the recordings: the first 5.05 seconds of chapter 1 and 1.6 of chapter 12, 33.78 to 42.6 in chapter 2,
+  6.78 to 11.55 and everything after 33.75 in chapter 3.
+- Two passages were lost with it. Chapter 2 said, after "This is the Burrows-Wheeler transform", "and the reason for doing it is
+  the last column". Chapter 3 said "so two special codes simply count how many more of it to write. That's how a run of six N's
+  takes only three codes." A caption stands in for the second.
+- Chapter 3 ends with two sentences from the recording of draft 2 (128.45 to 134.4 seconds), by the same voice.
+- [`narration-voice.txt`](narration-voice.txt) has the words as they are heard in the film.
+- The film is 10 minutes 8 seconds. The longest chapter is 1 minute 20 seconds.
+
+**Waiting for Louis to watch the film.** The website still has the first cut.

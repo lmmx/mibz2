@@ -54,7 +54,6 @@ release that is shown.
 | Unpack | place 6 | mini: codebooks, alphabet |
 | Unpack | once more | mini: symbols |
 | Unpack | twice more | mini: symbols |
-| Unpack | 2×2 | a count's second digit, B: bzip2 1.0.8, decompress.c:385-402 |
 | Walk | 1 to 33, as labels | mini: walk, the steps taken |
 | Walk | 33 steps write all 33 bytes, in order. | mini: walk, block |
 | Wait | next row, 24 bits | bzip2 1.0.8, decompress.c:565-572; lbzip2 2.5, decode.c:924 |
