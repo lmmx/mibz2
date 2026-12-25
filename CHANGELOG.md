@@ -10,9 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Performance
 
-- `BzReader::parallel` runs 6 workers instead of 7 when asked for 10 threads pinned one per core on a ten-core machine. On an i9-10900K, *text* takes about 9% less time and peak memory is 4% to 11% lower; Wikidata is level.
-- `BzReader::parallel` runs 7 workers instead of 8 when asked for exactly 12 threads on a ten-core machine with its threads unpinned. On an i9-10900K, Wikidata takes about 2% less time and *text* about 12% less, with 6% to 9% less peak memory.
-- `BzReader::parallel` is much faster with 2 or 3 threads. On an i9-10900K one Wikidata copy takes 0.58 of 0.5.36's time at 2 threads and 0.52 at 3, with 0.54 and 0.44 of its peak memory; four copies take 0.58 and 0.56, and 1,200 distinct blocks 0.67 and 0.61. **Trade-off:** *text* at 2 threads takes about 1.5% longer (0.3 ms on a 16 ms call).
+- `BzReader::parallel` runs 6 workers instead of 7 when asked for 10 threads pinned one per core on a ten-core machine. On an i9-10900K, *text* takes 3% to 9% less time, varying by run, and peak memory is 4% to 12% lower; four Wikidata copies take about the same time.
+- `BzReader::parallel` runs 7 workers instead of 8 when asked for exactly 12 threads on a ten-core machine with its threads unpinned. On an i9-10900K, in the sweep that chose it, four Wikidata copies take about 2% less time and *text* about 12% less, with 6% to 9% less peak memory. **Not resolved:** in the release's comparison with 0.5.36 at 12 threads, one Wikidata copy takes 1.06 of the time, with a 95% interval of 1.00 to 1.13, and *text* 0.97 (0.94 to 1.00).
+- `BzReader::parallel` is much faster with 2 or 3 threads. On an i9-10900K one Wikidata copy takes 0.58 of 0.5.36's time at 2 threads and 0.52 at 3, with 0.54 and 0.44 of its peak memory; four copies take 0.58 and 0.56, and 1,200 distinct blocks 0.67 and 0.61. **Trade-off:** *text* at 2 threads takes about 1.5% longer (0.3 ms on a 16 ms call). **Flagged by CI:** the benchmark on this change measured `pattern`, a small repetitive corpus, 5.1% slower at 4 threads (0.6% to 9.8%). The maintainer accepted that for this change alone, given the gains at 2 and 3 threads. The release's own CI comparison measured 3.8% slower there and did not resolve it (2.0% faster to 10.0% slower).
 ## [0.5.36](https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36) - 2026-12-24
 
 ### Performance
