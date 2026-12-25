@@ -6,7 +6,7 @@ evidence: [ready signal run 51753865687](https://github.com/lmmx/mibz2/actions/r
 
 # 0.5.37 History runs: the first is signalled, the workstation has not started it
 
-The four History rows are on master at 72dc6885 (#4062) and `ab-recipe-validation` passed there. `ready/bench-release-scaling` was confirmed on origin at that commit by 08:19 UTC. No `started.json` receipt had appeared by 08:35 UTC, past the 10 minutes RELEASING section 5 allows, and the evidence branch has nothing new since 05:51 UTC. The likely reason is that the queue runner's `--wait` period ran out and the machine suspended; that is not confirmed.
+The four History rows are on master at 72dc6885 (#4062) and `ab-recipe-validation` passed there. `ready/bench-release-scaling` was confirmed on origin at that commit by 08:19 UTC. No `started.json` receipt had appeared by 08:33 UTC, past the 10 minutes RELEASING section 5 allows, and the evidence branch has nothing new since 05:51 UTC. The likely reason is that the queue runner's `--wait` period ran out and the machine suspended; that is not confirmed.
 
 The claim's `needs_louis` asks for the queue to be started. The tag stays set, so the run starts by itself once the queue is running: do not set it again. `bench-release-decode-parallel`, `bench-release-in-memory` and `bench-release-decode-parallel-x4` are not signalled yet; they follow one at a time so that other claims' runs can go between them.
 
