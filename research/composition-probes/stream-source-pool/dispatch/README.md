@@ -17,7 +17,8 @@ The stream decoder is the one `parallel_with` builds for the same threads on the
 So nothing is read, or waited for, on the caller's thread, a failing or panicking source is reported as before, and what the header says is only ever a choice of speed.
 
 On a 4-CPU VM at 10 threads `mixed` took 0.983 [0.962, 1.005] of the stream decoder, and its parts timed alone add up to the same. That machine does not show text's loss, so only the
-i9 can say the loss is gone. `pattern` took 1.08 [1.05, 1.12] there at 10 threads and 1.02 at 4. The VM's stream decoder is planned otherwise than the i9's, and the cause is not established.
+i9 can say the loss is gone. `pattern` took 1.06 [1.04, 1.07] there at 10 threads, from a fixed cost of about 4 ms: the pool kept its read buffer to the end, where the stream decoder's reader frees one at once.
+That first free is what has glibc reuse the blocks' buffers; without it 53 blocks were each mapped and unmapped. With the buffer freed early `pattern` takes 1.018 [1.002, 1.032]. Whether the i9 had the cost was not measured.
 
 **Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there.
 

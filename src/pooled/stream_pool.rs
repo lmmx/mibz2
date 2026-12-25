@@ -377,6 +377,12 @@ impl Shared {
                 }
                 next[..carry].copy_from_slice(&buf[from..len]);
             }
+            if last && len <= chunk / 4 {
+                // (the little that is left in a buffer of its own, and the large one freed now, not
+                // at the end: its first freed mapping is what has glibc reuse blocks' buffers in place
+                // of mapping each anew, as the stream decoder's reader has it do)
+                buf = buf[..len].to_vec();
+            }
             let seg = Arc::new(Segment {
                 base,
                 bytes: std::mem::replace(&mut buf, next),
