@@ -3,6 +3,9 @@
     latency.py fetch START END OUT.tsv     every job of every run created in [START, END] (UTC, ISO)
     latency.py report FILE.tsv[.gz] [...]  per window: runs, jobs, runner minutes and waits
     latency.py merged FILE.tsv[.gz]        pull request minutes: light, and heavy at merged and other heads
+    latency.py repeats FILE.tsv[.gz]       heavy minutes that passed again on a branch, and how many
+                                           .github/ci_scope.py proves redundant (from the root;
+                                           fetches the heads)
 
 A job's wait is started_at - created_at. A job cancelled before a runner took it has no wait: it is
 counted apart, with how long it stood in the queue. Skipped jobs never queue and are left out.
@@ -13,6 +16,7 @@ import csv
 import datetime as dt
 import gzip
 import json
+import os
 import subprocess
 import sys
 
@@ -93,6 +97,34 @@ def work(r):
     return (when(r["completed"]) - when(r["started"])).total_seconds() / 60
 
 
+def is_light(r):
+    return r["workflow"] in LIGHT or r["job"].startswith("pre-commit")
+
+
+def repeats(path):
+    """A pass counts as redundant if nothing between the two heads can reach the decoder suite."""
+    sys.path.insert(0, ".github")
+    import ci_scope
+    last, again = {}, []
+    for r in sorted(read(path), key=lambda r: r["created"]):
+        if r["event"] != "pull_request" or is_light(r) or r["conclusion"] != "success":
+            continue
+        key = (r["branch"], r["workflow"], r["job"])
+        if last.get(key, r["head"]) != r["head"]:
+            again.append((last[key], r["head"], work(r)))
+        last[key] = r["head"]
+    subprocess.run(["git", "fetch", "-q", "--no-tags", "origin", *{h for a, b, _ in again for h in (a, b)}], check=True)
+    live, unread = ci_scope.live_recipe_inputs("HEAD", os.getcwd()), ci_scope.unread_inputs(("HEAD",), os.getcwd())
+    full = {}
+    for a, b, _ in again:
+        if (a, b) not in full:
+            raw = subprocess.run(["git", "diff", "--name-only", "--no-renames", "-z", a, b], capture_output=True, check=True)
+            paths = [os.fsdecode(x) for x in raw.stdout.split(b"\0") if x]
+            full[a, b] = bool(paths) and ci_scope.select(paths, live, unread)[0]
+    print(f"passed again at a later head: {len(again)} jobs, {sum(m for *_, m in again):.0f} runner min")
+    print(f"of which provably redundant: {sum(m for a, b, m in again if not full[a, b]):.0f} runner min")
+
+
 def merged(path):
     rows = [r for r in read(path) if r["event"] == "pull_request"]
     first, heads, page = min(r["created"] for r in rows), set(), 1
@@ -102,9 +134,8 @@ def merged(path):
         if len(got) < 100 or got[-1]["updated_at"] < first:
             break
         page += 1
-    light = lambda r: r["workflow"] in LIGHT or r["job"].startswith("pre-commit")
-    for name, take in (("light", light), ("heavy, merged heads", lambda r: not light(r) and r["head"] in heads),
-                       ("heavy, other heads", lambda r: not light(r) and r["head"] not in heads)):
+    for name, take in (("light", is_light), ("heavy, merged heads", lambda r: not is_light(r) and r["head"] in heads),
+                       ("heavy, other heads", lambda r: not is_light(r) and r["head"] not in heads)):
         got = [r for r in rows if take(r)]
         print(f"{name:22}{len({r['head'] for r in got}):5} heads{len(got):7} jobs{sum(map(work, got)):8.0f} runner min")
 
@@ -146,5 +177,7 @@ if __name__ == "__main__":
             report(p)
     elif sys.argv[1:2] == ["merged"] and len(sys.argv) == 3:
         merged(sys.argv[2])
+    elif sys.argv[1:2] == ["repeats"] and len(sys.argv) == 3:
+        repeats(sys.argv[2])
     else:
         raise SystemExit(__doc__)
