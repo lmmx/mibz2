@@ -1,0 +1,11 @@
+id = "forward-psi-i9-queue"
+holder = "codex"
+instance = "0ac96f28d5755843"
+session = "ddbde9af0a70"
+claimed_at = "2026-12-25T13:49:20+00:00"
+expires = "2026-12-25T15:49:20+00:00"
+owned_paths = []
+mechanisms = []
+base = "7b6ec34bf6b55ee939e5836c60bb234035fd2392"
+released = false
+purpose = "consolidation"
