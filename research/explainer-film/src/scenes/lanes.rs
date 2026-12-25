@@ -5,8 +5,7 @@
 //! reading to working. The curves beside them, the pages and the sizes are measured or counted.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
-use crate::kit::frame::{bracket, heading, source, tag, thousands};
+use crate::kit::frame::{bracket, source, tag, thousands};
 use crate::kit::lane::{busy, waits};
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, TEAL, mono, rich, serif};
 use crate::kit::stage::{CALLS, ONE_BLOCK, World, calls, one_block};
@@ -21,57 +20,6 @@ use std::sync::Arc;
 pub struct Lanes(pub Arc<World>);
 
 const SECONDS: f32 = 44.2;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.6,
-        text: "One decoder, three calls. Each waits for something different.",
-        say: "The same decoder has three calls, and each has its own wait.",
-    },
-    Cue {
-        from: 5.0,
-        to: 10.1,
-        text: "In this call, one thread finds every block, in order.",
-        say: "Here one thread reads the codes in order, to find where each block ends.",
-    },
-    Cue {
-        from: 10.6,
-        to: 15.5,
-        text: "From eight threads on, the workers wait for that one thread.",
-        say: "The workers catch up, and the curve goes flat. This release changed nothing there.",
-    },
-    Cue {
-        from: 16.0,
-        to: 21.4,
-        text: "In memory, the threads first find every block;\nthen each takes its own.",
-        say: "All threads first search the file for the blocks' marks; then each takes its own.",
-    },
-    Cue {
-        from: 21.8,
-        to: 25.8,
-        text: "With few threads, 0.5.35 still took the stream’s way.",
-        say: "With few threads, the previous release still read memory as a stream.",
-    },
-    Cue {
-        from: 26.2,
-        to: 30.7,
-        text: "One large result also needs new memory, page by page.",
-        say: "One large result needs new memory. The first two calls reuse small buffers.",
-    },
-    Cue {
-        from: 31.1,
-        to: 36.8,
-        text: "×1, ×4, ×8: one file of Wikidata JSON,\nonce, four and eight times over.",
-        say: "These are sizes, not thread counts: one, four and eight copies of the same file.",
-    },
-    Cue {
-        from: 37.2,
-        to: 43.5,
-        text: "Past 1 GiB of result, 0.5.35 had to start again. 0.5.36 does not.",
-        say: "Past one gibibyte, the old version started again: three gigabytes a second in all. The new one does six.",
-    },
-];
 
 /// When each name arrives, and under it what the call is given.
 const ARRIVES: [f32; 3] = [0.25, 1.9, 2.95];
@@ -147,19 +95,14 @@ const PALE: f32 = 0.45;
 
 impl Act for Lanes {
     const NAME: &'static str = "Lanes";
-    const CHAPTER: Option<&'static str> = Some("Three ways to call it");
 
     fn seconds(&self) -> f32 {
         SECONDS
     }
 
-    fn cues(&self) -> &[Cue] {
-        CUES
-    }
-
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         fframes::svgr!(<g>
-            {heading(t, "Three ways to call it")}{names(t)}
+            {names(t)}
             {tag(&self.data(), window(t, CHART, LEAVE.1, 0.4))}
             {given(t)}{self.lanes(t)}{pipe(t)}{self.marks(t)}{self.chart(t)}
             {self.pages(t)}{self.sizes(t)}{self.sources(t)}

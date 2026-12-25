@@ -58,7 +58,7 @@ fn json(entries: &[Entry]) -> String {
                 .scenes
                 .iter()
                 .flat_map(|e| e.cues.iter().map(move |q| (e, q)))
-                .map(|(e, q)| serde_json::json!({ "from": e.start + q.from, "to": e.start + q.to, "text": plain(q.text), "say": q.say }))
+                .map(|(e, q)| serde_json::json!({ "from": e.start + q.spoken.0, "to": e.start + q.spoken.1, "text": plain(q.text), "say": q.say }))
                 .collect();
             serde_json::json!({ "name": c.name, "start": c.start, "end": c.end, "cues": cues })
         })

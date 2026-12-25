@@ -3,7 +3,6 @@
 
 use crate::kit::act::Act;
 use crate::kit::bits::{BitLook, BitPose, CODE_HEIGHT, CodeLook, code_cell};
-use crate::kit::caption::Cue;
 use crate::kit::frame::{BLOCK, SMALL, numbered, tag, thousands};
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, RED, mono, rich, serif};
 use crate::kit::rails::tile;
@@ -19,40 +18,6 @@ use std::sync::Arc;
 pub struct Unpack(pub Arc<World>);
 
 const SECONDS: f32 = 29.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.5,
-        text: "To decode, read one code at a time.",
-        say: "Decoding begins with those bits. A table says where each code ends.",
-    },
-    Cue {
-        from: 5.0,
-        to: 10.75,
-        text: "A code picks a letter from the list.\nThe letter moves to the front.",
-        say: "Most codes name places in a list. The letter is written, and moves to the front.",
-    },
-    Cue {
-        from: 10.95,
-        to: 15.25,
-        text: "Codes `A` and `B` count repeats of the front letter.",
-        say: "A and B are digits: they count repeats of the front letter.",
-    },
-    Cue { from: 15.6, to: 19.0, text: "", say: "The second digit counts double: this B means four." },
-    Cue {
-        from: 19.3,
-        to: 24.3,
-        text: "In a real block, the code table can change every 50 codes.",
-        say: "A real block has several code tables, and may change every fifty codes.",
-    },
-    Cue {
-        from: 24.5,
-        to: 28.9,
-        text: "This is the last column again, not yet the text.",
-        say: "And here is the last column again. It is not the text yet.",
-    },
-];
 
 type Span = (f32, f32);
 
@@ -247,14 +212,9 @@ impl Told<'_> {
 
 impl Act for Unpack {
     const NAME: &'static str = "Unpack";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -268,7 +228,6 @@ impl Act for Unpack {
             {self.table(t, &turns, k)}
             {self.column(t, &turns)}
             {self.list(t, &turns, k)}
-            {self.counted(t, &turns)}
             {self.real(t)}
             {self.own(t)}
         </g>)
@@ -455,40 +414,6 @@ impl Unpack {
         fframes::svgr!(<g opacity={shown}>
             {numbered(x, y, 30.0, 1.0)}{mono(x, y, 30.0, true, INK, Anchor::Middle, row.to_string())}
             {rich(x, y + 60.0, 36.0, Anchor::Middle, "the text’s own row, from the header")}
-        </g>)
-    }
-
-    /// In a run of digits the second counts double: under the first such run, what each digit wrote, as
-    /// it is written. It leaves before the real block's caption comes.
-    fn counted<'a>(&'a self, t: f32, turns: &[Turn]) -> Svgr<'a> {
-        let symbols = self.symbols();
-        let k = (1..symbols.len()).find(|&k| symbols[k - 1].symbol < 2 && symbols[k].symbol < 2).expect("a run of two digits");
-        let left = 1.0 - ease(t, CUES[4].from - 0.25, CUES[4].from);
-        let (first, second) =
-            (ease(t, turns[k - 1].write.1, turns[k - 1].write.1 + 0.25), ease(t, turns[k].write.1, turns[k].write.1 + 0.25));
-        if first * left <= 0.0 {
-            return Svgr::empty();
-        }
-        let r = &self.0.stage.plain;
-        let y = r.floor + 27.0;
-        let foot = |s: &Symbol| {
-            let (a, b) = (r.row(s.row) + 3.0, r.row(s.row + s.rows) - 3.0);
-            (format!("M{a:.1} {:.1}V{y:.1}H{b:.1}V{:.1}", y - 11.0, y - 11.0), (a + b) / 2.0)
-        };
-        let (one, two) = (foot(&symbols[k - 1]), foot(&symbols[k]));
-        let set = |x: f32, text: String| mono(x, y + 41.0, 36.0, true, INK, Anchor::Middle, text);
-        let under = |d: String| fframes::svgr!(<path d={d} fill="none" stroke={INK} stroke-width="3.5" />);
-        // Digits `A` and `B` are one and two; this is the second place of the count, where each weighs double
-        let digit = symbols[k].symbol + 1;
-        assert_eq!(symbols[k].rows, 2 * digit);
-        let end = r.row(symbols[k].row + symbols[k].rows);
-        let words = ease(t, turns[k].read.0 + 0.1, turns[k].read.0 + 0.4);
-        fframes::svgr!(<g opacity={left}>
-            <g opacity={first}>{under(one.0)}{set(one.1, symbols[k - 1].rows.to_string())}</g>
-            <g opacity={second}>
-                {under(two.0)}{set((one.1 + two.1) / 2.0 - 20.0, "+".to_owned())}{set(two.1, format!("2×{digit}"))}
-            </g>
-            <g opacity={words}>{rich(end + 26.0, y + 40.0, 40.0, Anchor::Start, "the second digit counts double")}</g>
         </g>)
     }
 

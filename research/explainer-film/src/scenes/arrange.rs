@@ -2,8 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::bits::{BitLook, BitPose, CODE_HEIGHT};
-use crate::kit::caption::Cue;
-use crate::kit::frame::{SMALL, bracket, counter, heading, numbered, tag};
+use crate::kit::frame::{SMALL, bracket, counter, numbered, tag};
 use crate::kit::line::LinePose;
 use crate::kit::look::{Anchor, INK, INK2, MONO, RED, SERIF, hue, letter, mono, rich};
 use crate::kit::rails::tile;
@@ -21,39 +20,6 @@ use std::sync::Arc;
 pub struct Arrange(pub Arc<World>);
 
 const SECONDS: f32 = 27.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.9,
-        text: "First, long repeats: four equal letters, then a count.",
-        say: "First, bzip2 shortens repeats: six exclamation marks become four, and a count.",
-    },
-    Cue {
-        from: 5.3,
-        to: 9.8,
-        text: "Take every rotation, and sort them.",
-        say: "Then it sorts every rotation of the text like words in a dictionary, without writing them out.",
-    },
-    Cue {
-        from: 12.3,
-        to: 17.0,
-        text: "Rows that begin alike often end in the same letter.",
-        say: "These six begin with n, and all end in a, the letter before.",
-    },
-    Cue {
-        from: 17.4,
-        to: 21.6,
-        text: "Store only the last column, and the number 14.",
-        say: "It stores only the last column, and the text's own row: fourteen.",
-    },
-    Cue {
-        from: 22.0,
-        to: 26.8,
-        text: "Runs of equal letters pack into 66 bits.",
-        say: "Runs of equal letters are cheap: sixty-six bits. The fourteen goes into the header.",
-    },
-];
 
 /// The bracket lets go of two letters, they become a count, and the line closes up.
 const BRACKET: f32 = 0.8;
@@ -222,14 +188,9 @@ fn about<'a>(x: f32, y: f32, text: &str) -> Svgr<'a> {
 
 impl Act for Arrange {
     const NAME: &'static str = "Arrange";
-    const CHAPTER: Option<&'static str> = Some("How bzip2 arranges a text");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -247,7 +208,7 @@ impl Act for Arrange {
             self.pack(t)
         };
         fframes::svgr!(<g>
-            {heading(t, "How bzip2 arranges a text")}{tag(SMALL, ease(t, CUES[1].from, CUES[1].from + 0.4))}
+            {tag(SMALL, ease(t, 5.3, 5.7))}
             {self.length(t)}{picture}{self.own_row(t)}{self.alike(t)}
         </g>)
     }

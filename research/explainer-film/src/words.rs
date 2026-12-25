@@ -6,7 +6,7 @@ use crate::kit::caption::plain;
 use fframes::Video;
 use std::fmt::Write;
 
-pub const TITLE: &str = "First return: how mibz2 undoes bzip2";
+pub const TITLE: &str = "How mibz2 undoes bzip2";
 
 #[derive(Debug, Clone)]
 pub struct Chapter<'e> {
@@ -59,8 +59,9 @@ fn subtitle(frame: usize) -> String {
 pub struct Line {
     pub scene: &'static str,
     pub from: usize,
-    /// Where the next line starts, or the film ends.
+    /// Where the voice stops. Silence follows, until the next line starts or the film ends.
     pub to: usize,
+    pub next: usize,
     pub say: &'static str,
     /// The caption on screen, without its marks.
     pub caption: String,
@@ -70,15 +71,15 @@ pub fn lines(entries: &[Entry]) -> Vec<Line> {
     let mut out: Vec<Line> = Vec::new();
     for e in entries {
         for q in &e.cues {
-            let from = frame(e.start + q.from);
+            let from = frame(e.start + q.spoken.0);
             if let Some(before) = out.last_mut() {
-                before.to = from;
+                before.next = from;
             }
-            out.push(Line { scene: e.name, from, to: from, say: q.say, caption: plain(q.text) });
+            out.push(Line { scene: e.name, from, to: frame(e.start + q.spoken.1), next: from, say: q.say, caption: plain(q.text) });
         }
     }
     if let (Some(line), Some(e)) = (out.last_mut(), entries.last()) {
-        line.to = frame(e.start + e.seconds);
+        line.next = frame(e.start + e.seconds);
     }
     out
 }
@@ -86,12 +87,12 @@ pub fn lines(entries: &[Entry]) -> Vec<Line> {
 /// The narration script, as Markdown.
 pub fn script(entries: &[Entry]) -> String {
     let lines = lines(entries);
-    let end = lines.last().map_or(0, |l| l.to);
+    let end = lines.last().map_or(0, |l| l.next);
     let mut out = format!(
         "# Narration script\n\n\
-         The film is silent, {} long: {end} frames at {} a second. This is what a narrator would say, with the caption that is on\n\
-         screen at the same time. A line starts at its time and has its room, in seconds, until the next one starts. Times are\n\
-         minutes, seconds and hundredths, each the time of a frame, and frames count from 0.\n\n\
+         The film is {} long: {end} frames at {} a second. The picture is cut to a recording of these lines. A line starts at\n\
+         its time and is spoken for so many seconds; then the narrator is silent for as long as the next column says, while\n\
+         the viewer looks. Times are minutes, seconds and hundredths, each the time of a frame, and frames count from 0.\n\n\
          [`narration.srt`](narration.srt) has the same lines and times for a program to read. Both are written by the film\n\
          itself, `cargo run --release --bin words script` and `words srt`, and a test compares them with it.\n",
         stamp(end),
@@ -102,17 +103,17 @@ pub fn script(entries: &[Entry]) -> String {
         for e in c.scenes {
             let (a, b) = (frame(e.start), frame(e.start + e.seconds));
             let _ = write!(out, "\n### {}: {} to {}, frames {a} to {}\n\n", e.name, stamp(a), stamp(b), b - 1);
-            out.push_str("| starts | frame | room | narrator | on screen |\n|---|---|---|---|---|\n");
+            out.push_str("| starts | frame | spoken | then silent | narrator | on screen |\n|---|---|---|---|---|---|\n");
             for l in lines.iter().filter(|l| l.scene == e.name) {
-                let room = (l.to - l.from) as f32 / Film::FPS as f32;
-                let _ = writeln!(out, "| {} | {} | {room:.2} | {} | {} |", stamp(l.from), l.from, l.say, l.caption);
+                let (spoken, silent) = ((l.to - l.from) as f32 / Film::FPS as f32, (l.next - l.to) as f32 / Film::FPS as f32);
+                let _ = writeln!(out, "| {} | {} | {spoken:.1} | {silent:.1} | {} | {} |", stamp(l.from), l.from, l.say, l.caption);
             }
         }
     }
     out
 }
 
-/// The narrator's lines as a subtitle file, each up to where the next one starts.
+/// The narrator's lines as a subtitle file, each for as long as it is spoken.
 pub fn srt(entries: &[Entry]) -> String {
     lines(entries).iter().enumerate().fold(String::new(), |mut out, (k, l)| {
         let _ = write!(out, "{}\n{} --> {}\n{}\n\n", k + 1, subtitle(l.from), subtitle(l.to), l.say);

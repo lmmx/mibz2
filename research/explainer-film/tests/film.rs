@@ -30,10 +30,7 @@ fn captions_can_be_read() {
             if c.to > next + 1e-3 {
                 faults.push(format!("{} {:.1}: runs into what follows", e.name, c.from));
             }
-            // Spoken at an even pace, until the next line starts
-            if words(c.say) as f32 / 2.9 > next - c.from + 0.6 {
-                faults.push(format!("{} {:.1}: {} words to say in {:.1} s", e.name, c.from, words(c.say), next - c.from));
-            }
+            assert!(c.spoken.1 <= next + 1e-3, "{} {:.1}: no room for the voice", e.name, c.from);
         }
     }
     assert!(faults.is_empty(), "\n{}", faults.join("\n"));
@@ -44,10 +41,12 @@ fn captions_can_be_read() {
 fn length_and_chapters() {
     let entries = Film::new(Trace::load()).entries();
     let total: f32 = entries.iter().map(|e| e.seconds).sum();
-    // Five to seven minutes, and the words a voice still needs
-    assert!((300.0..=435.0).contains(&total), "{total} s");
-    assert_eq!(entries.iter().filter(|e| e.chapter.is_some()).count(), 8);
-    assert!(entries[0].chapter.is_some());
+    // As long as the recorded voice
+    assert!((648.2..=652.0).contains(&total), "{total} s");
+    assert_eq!(entries.len(), 9);
+    for e in &entries {
+        assert!(e.seconds <= 120.0, "{} is {} s long", e.name, e.seconds);
+    }
 }
 
 /// The picture's exchange, joined step by step, ends in the words and places the trace ends in.

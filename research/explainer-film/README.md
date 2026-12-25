@@ -1,6 +1,6 @@
 # First return: how mibz2 undoes bzip2
 
-A silent, seven-minute animated film of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
+A narrated, eleven-minute animated film of the mibz2 decoder, version 0.5.36: how bzip2 arranges a text, how an ordinary
 decoder walks it back, how mibz2 finds the same walk in far fewer steps, and why its three ways to call it differ in speed.
 
 Every frame is computed from the recorded traces in `fixtures/` and the time. There is no video editing: the crate *is*
@@ -10,16 +10,17 @@ builds it or depends on it.
 | | |
 |---|---|
 | [`STORYBOARD.md`](STORYBOARD.md) | the picture language, and what happens in every scene |
-| [`SCRIPT.md`](SCRIPT.md) | the narration script beside the captions: every scene's and every line's start, to the frame, and the room each line has |
+| [`SCRIPT.md`](SCRIPT.md) | the narration beside the captions: every line's start, to the frame, how long it is spoken, and the silence after it |
 | [`narration.srt`](narration.srt) | the narrator's lines alone, as subtitles, to record a voice against |
 | [`NARRATION-REWRITE.md`](NARRATION-REWRITE.md) | work in progress: what is wrong with the narration, the new draft with its pauses, and a journal of decisions |
-| [`narration-v2.srt`](narration-v2.srt) | the rewritten narration, to generate the new voice from; the film is not yet cut to it |
 | [`EVIDENCE.md`](EVIDENCE.md) | the release shown, what is illustrative, where the benchmarks come from, and where the picture simplifies |
 | [`FIGURES.md`](FIGURES.md) | every number on screen, and its source |
 | [`trace/SCHEMA.md`](trace/SCHEMA.md) | the traces: fields, conventions, checks |
 | `trace/` | the Python that writes and checks them; it uses only the standard library |
 | `src/kit/` | the shared parts: rails, ribbons, the exchange, the text line, captions, the pictures scenes hand over |
-| `src/scenes/` | one file for each scene, with its captions, times and narration |
+| `src/cut.rs` | the edit: each line of the narration, the silence after it, the caption, and which stretch of a scene is shown |
+| `src/left_out.tsv` | figures that the scenes can draw and the cut leaves out |
+| `src/scenes/` | one file for each scene, drawn on its own clock |
 | `player/` | the same film as a WebAssembly player for the browser (optional) |
 
 ## Build
@@ -40,10 +41,10 @@ point both `LIBRARY_PATH` and `LD_LIBRARY_PATH` at it. No GPU is used.
 
     film=target/release/film
     $film timeline                              # the scenes and their frames
-    $film frame Joins@14s Tour@3s -o shots      # single frames
-    $film strip Joins                           # a contact sheet
-    $film inspect Joins --pops                  # anything that jumps between two frames
-    $film render Joins --draft -o joins.mp4     # one scene, small and quick
+    $film frame Joining@14s Gain@30s -o shots      # single frames
+    $film strip Joining                           # a contact sheet
+    $film inspect Joining --pops                  # anything that jumps between two frames
+    $film render Joining --draft -o joins.mp4     # one scene, small and quick
     $film render -o film.mp4                    # all of it
 
 A scene is one file. Change it, build, look at single frames.
@@ -62,6 +63,7 @@ builds `corpora/wikidata.bz2`; give that path to both scripts with `--corpus`.
 ## Deliver
 
     python3 tools/deliver.py OUT                # the film, its chapters, the stills and the poster
+    python3 tools/deliver.py OUT --master M --voice V   # film and chapters with a recording of narration.srt
 
 writes `film.mp4` with chapter markers, one MP4 for each chapter, and the still pictures named in `tools/stills.json`.
 With `--page` it writes only `page.mp4`, the 1280 × 720 copy that the documentation page plays.

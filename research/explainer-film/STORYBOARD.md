@@ -1,5 +1,8 @@
 # Storyboard
 
+> This describes the scenes as they are drawn, each on its own clock, with the times of the first, silent cut. What the film
+> now shows of them, in which order and for how long, is in [`src/cut.rs`](src/cut.rs) and [`SCRIPT.md`](SCRIPT.md).
+
 One film of about seven minutes, silent, 1920×1080 at 30 frames a second. It has to make three things
 explainable: what a first-return word is, why the induced walk is cheaper on the right blocks, and why the public
 calls have different throughput curves.

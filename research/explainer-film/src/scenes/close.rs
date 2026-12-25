@@ -2,7 +2,6 @@
 
 use super::opening::Walks;
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::frame::source;
 use crate::kit::look::PAPER;
 use crate::kit::stage::World;
@@ -16,13 +15,6 @@ pub struct Close(pub Arc<World>);
 
 const SECONDS: f32 = 7.0;
 
-const CUES: &[Cue] = &[Cue {
-    from: 0.5,
-    to: 7.0,
-    text: "A _return word_ is the text from one kept row to the next.",
-    say: "A return word: the text from one kept row to the next.",
-}];
-
 /// The letters come in, and both walks run over them once more, faster than in the opening: two steps a frame.
 const LETTERS: (f32, f32) = (0.05, 0.4);
 const WALKS: Walks = Walks { steps: (0.45, 1.0), hops: (1.35, 2.6), rest: 0.04 };
@@ -32,15 +24,9 @@ const LAST: f32 = 3.5;
 
 impl Act for Close {
     const NAME: &'static str = "Close";
-    const CHAPTER: Option<&'static str> = None;
-    const STAYS: bool = true;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

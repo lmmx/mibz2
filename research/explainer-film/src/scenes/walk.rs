@@ -1,9 +1,9 @@
 //! The conventional inverse: sort the column again, then follow it from row 14.
 
 use crate::kit::act::Act;
-use crate::kit::caption::{Cue, FADE as FADE_IN};
+use crate::kit::caption::FADE as FADE_IN;
 use crate::kit::exchange::Standing;
-use crate::kit::frame::{SMALL, heading, tag};
+use crate::kit::frame::{SMALL, tag};
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CAPTION, CELL, HAIR, INK, INK2, PAPER, RED, hue, letter, mono, rich};
 use crate::kit::rails::{Rails, tile};
@@ -19,45 +19,6 @@ use std::sync::Arc;
 pub struct Walk(pub Arc<World>);
 
 const SECONDS: f32 = 35.5;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 5.0,
-        text: "Sort these letters. Equal letters keep their order.",
-        say: "Sorting this column gives every row's first letter. Equal letters keep their order.",
-    },
-    Cue {
-        from: 6.0,
-        to: 10.1,
-        text: "These rows end in `b`, and are in order.",
-        say: "These three end in b. Their first difference decides their order.",
-    },
-    Cue {
-        from: 10.4,
-        to: 14.5,
-        text: "Put `b` in front: the same letters still decide.",
-        say: "Put the b in front, and the same letters decide: they stay in order.",
-    },
-    Cue {
-        from: 15.7,
-        to: 20.7,
-        text: "Start at row 14. Follow the line down, and write the letter.",
-        say: "Start at row fourteen, the text's own. Follow its line down to the letter.",
-    },
-    Cue {
-        from: 21.2,
-        to: 25.2,
-        text: "Straight above stands the next letter of the text.",
-        say: "Above each letter stands the one that follows it in the text. Go straight up, and down the next line. Every step writes one letter.",
-    },
-    Cue {
-        from: 31.1,
-        to: 35.3,
-        text: "33 steps write all 33 bytes, in order.",
-        say: "Thirty-three steps visit every row, and write the text in order.",
-    },
-];
 
 /// The copies rise to their sorted places, and how long one of them is on its way.
 const SORT: (f32, f32) = (0.6, 5.1);
@@ -119,19 +80,14 @@ fn steps(n: usize) -> Vec<Step> {
 
 impl Act for Walk {
     const NAME: &'static str = "Walk";
-    const CHAPTER: Option<&'static str> = Some("The ordinary way back");
 
     fn seconds(&self) -> f32 {
         SECONDS
     }
 
-    fn cues(&self) -> &[Cue] {
-        CUES
-    }
-
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         fframes::svgr!(<g>
-            {heading(t, "The ordinary way back")}{tag(SMALL, 1.0)}
+            {tag(SMALL, 1.0)}
             {self.diagram(t)}
             {self.rising(t)}
             {self.strips(t)}
@@ -471,7 +427,7 @@ impl Walk {
 
 /// The steps taken. In the end "33 steps" makes room for the rest of the sentence, and the caption takes over.
 fn counted<'a>(t: f32, hops: f32) -> Svgr<'a> {
-    let said = CUES[5].from;
+    let said = 31.1;
     let shown = ease(t, SLOW[2].up.0, SLOW[2].up.0 + 0.3) * f32::from(t < said + FADE_IN);
     let aside = ASIDE_BY * ease(t, said - 0.45, said);
     let steps = (hops + 0.25).floor() as usize;

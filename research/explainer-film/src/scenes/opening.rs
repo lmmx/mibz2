@@ -1,7 +1,6 @@
 //! What the film is about: the same text, in 33 steps and in six hops.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::line::LinePose;
 use crate::kit::look::{Anchor, INK, INK2, MONO, SERIF, serif};
 use crate::kit::rails::post;
@@ -16,21 +15,6 @@ pub struct Opening(pub Arc<World>);
 
 const SECONDS: f32 = 9.0;
 
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.5,
-        text: "An ordinary decoder walks this text in 33 steps.",
-        say: "Undoing bzip2's sort means walking the text, step by step.",
-    },
-    Cue {
-        from: 4.6,
-        to: 8.9,
-        text: "mibz2's method joins steps first, then makes six hops.",
-        say: "mibz2's method joins steps first, then makes the journey in six hops.",
-    },
-];
-
 /// The two walks, one after the other, and the time in which both stand complete.
 const WALKS: Walks = Walks { steps: (0.7, 4.2), hops: (4.8, 7.0), rest: 0.1 };
 /// Everything but the letters leaves; then the letters go up to their place.
@@ -39,14 +23,9 @@ const UP: (f32, f32) = (7.95, 8.85);
 
 impl Act for Opening {
     const NAME: &'static str = "Opening";
-    const CHAPTER: Option<&'static str> = Some("Two ways through a text");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -62,9 +41,9 @@ impl Act for Opening {
 /// The film's name, and what it explains.
 fn title<'a>() -> Svgr<'a> {
     fframes::svgr!(<g>
-        <text x="960" y="272" font-family={SERIF} font-size="132" font-weight="600" font-style="italic" fill={INK}
-            text-anchor="middle">{"First return"}</text>
-        {serif(960.0, 356.0, 50.0, INK2, Anchor::Middle, "How mibz2 undoes bzip2")}
+        <text x="960" y="272" font-family={SERIF} font-size="112" font-weight="600" font-style="italic" fill={INK}
+            text-anchor="middle">{"How mibz2 undoes bzip2"}</text>
+        {serif(960.0, 356.0, 50.0, INK2, Anchor::Middle, "What a decoder waits for, and how to wait less")}
     </g>)
 }
 

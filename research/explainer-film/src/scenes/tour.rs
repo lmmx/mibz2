@@ -1,9 +1,8 @@
 //! The links between the kept rows and the short walk over them; then a real block's walk, shared by twelve walkers.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::exchange::{Moment, Standing};
-use crate::kit::frame::{BLOCK, MINIATURE, heading, source, tag, thousands};
+use crate::kit::frame::{BLOCK, MINIATURE, source, tag, thousands};
 use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CELL, HAIR, INK, INK2, PAPER, RED, SLATE, hue, letter, mono, rich};
@@ -20,28 +19,6 @@ use std::sync::Arc;
 pub struct Tour(pub Arc<World>);
 
 const SECONDS: f32 = 22.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.3,
-        text: "Match the letters once more, now only six.",
-        say: "Match the letters once more, now for the kept rows alone.",
-    },
-    Cue {
-        from: 4.8,
-        to: 8.6,
-        text: "Then take the same walk, word by word.",
-        say: "Then the walk is the old one: down, write, straight up, and on.",
-    },
-    Cue { from: 10.0, to: 13.4, text: "Six hops instead of 33 steps.", say: "Six hops, and the text is whole." },
-    Cue {
-        from: 14.2,
-        to: 21.2,
-        text: "On the real block, 89,874 hops:\ntwelve walkers take turns on one thread.",
-        say: "The real block takes almost ninety thousand hops. They still wait, so twelve walkers take turns on one thread.",
-    },
-];
 
 /// The rows' own last letters stand below the rail; two of them are matched; the words move to their letters.
 const PLACES: (f32, f32) = (0.3, 4.5);
@@ -70,21 +47,16 @@ const TWO: f32 = 2.0 * WALKERS as f32;
 
 impl Act for Tour {
     const NAME: &'static str = "Tour";
-    const CHAPTER: Option<&'static str> = Some("Six hops");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let away = ease(t, OUT.0, OUT.1) - ease(t, BACK.0, BACK.1);
         let near = (away < 1.0).then(|| self.miniature(t, away));
         let far = (away > 0.0).then(|| self.real(t, away));
-        fframes::svgr!(<g>{heading(t, "Six hops")}{near}{far}</g>)
+        fframes::svgr!(<g>{near}{far}</g>)
     }
 }
 

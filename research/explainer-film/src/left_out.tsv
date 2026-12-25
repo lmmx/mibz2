@@ -1,0 +1,101 @@
+Loop	+2
+Loop	Miniature: 33 rows. A long run is 3 or more
+Tape	+2
+Tape	Miniature: 33 rows. A long run is 3 or more
+Opening	An ordinary decoder walks this text in 33 steps.
+Opening	mibz2's method joins steps first, then makes six hops.
+Arrange	First, long repeats: four equal letters, then a count.
+Unpack	2×2
+Unpack	A real block: 899,931 rows
+Unpack	… 1,795 in all, from 6 tables
+Unpack	Table for each 50 codes
+Unpack	In a real block, the code table can change every 50 codes.
+Walk	Start at row 14. Follow the line down, and write the letter.
+Wait	block 2
+Wait	block 3
+Wait	block 4
+Wait	block 5
+Wait	33 visits
+Ribbons	Six equal letters, side by side, land side by side.
+Ribbons	One shift moves them all: 12 places to the left.
+Return	mibz2 finds all six words without this walk.
+Return	Six places open, one for each kept row.
+Joins	Six times, a is followed by n.
+Joins	Three rows meet a ribbon of six.
+Joins	Three of the six an follow a b, and three follow an n.
+Joins	Two bananas are followed by a comma, one by an exclamation mark.
+Expand	Nine steps, one word, no kept row between.
+Loop	Another miniature: 18 rows. A long run is 3 or more
+Loop	lands on rows 0 and 1
+Loop	leaves rows 0 and 1
+Tape	0 to 255: single letters
+Tape	Joining two words copies both to the end of a tape.
+Tape	one copy, for six rows
+Tape	length 0
+Tape	312,
+Tape	304,
+Tape	51,184 runs, 3,448 of them long
+Tape	899,931 rows
+Tape	the largest takes 11,904 rows at once
+Tour	Six hops
+Tour	Match the letters once more, now only six.
+Tour	Six hops instead of 33 steps.
+Tour	A real block: 899,931 rows
+Tour	the whole walk, from the text’s first word to its last, in 96 parts
+Tour	A line is 11,234 hops. Each part starts at a kept row. In the end the parts are put in the text’s order. mibz2 0.5.36, src/open/out_tail_tour.rs
+Tour	1 waits, the others go
+Tour	89,874 hops
+Tour	On the real block, 89,874 hops: twelve walkers take turns on one thread.
+Settle	A short word takes a 16-byte copy. The next one covers the spare bytes.
+Settle	16 bytes
+Settle	7 spare
+Settle	The last word is a count: two more of the letter before it.
+Settle	33 bytes of the block
+Settle	34 letters of the text
+Settle	59c87301
+Work	A real block: of 899,931 rows, 89,874 are kept.
+Work	a table of all rows, four bytes each: 3.6 MB
+Work	a table of the kept rows: 0.36 MB
+Work	89,874 hops, one for each kept row
+Work	2 to 16
+Work	17 or more
+Work	83.0%
+Work	9.5%
+Work	7.5%
+Work	8.3%
+Work	5.4%
+Work	86.3%
+Work	Most hops write one letter. 7.5% of them write 86% of the text.
+Work	These 320 letters are written 161 times.
+Work	161 places
+Work	stored once
+Work	","type":"string"},"datatype":"external-id"}],"P813":[{"snaktype
+Work	":"value","property":"P813","datavalue":{"value":{"time":"+2017-
+Work	09-04T00:00:00Z","timezone":0,"before":0,"after":0,"precision":1
+Work	1,"calendarmodel":"http:\/\/www.wikidata.org\/entity\/Q1985727"}
+Work	,"type":"time"},"datatype":"time"}]},"snaks-order":["P248","P698
+Work	Ten times fewer steps is not ten times faster: building the map takes time, and the rest stays.
+Lanes	Three ways to call it
+Lanes	One decoder, three calls. Each waits for something different.
+Lanes	From eight threads on, the workers wait for that one thread.
+Lanes	0.5.36: unchanged
+Lanes	With few threads, 0.5.35 still took the stream’s way.
+Lanes	0.5.36: 1.7 to 1.9 times as fast
+Lanes	as 0.5.35, up to three threads
+Lanes	Lanes: a model, every block alike. Curves: four copies in memory, blocks lent, i9-10900K, pinned up to ten threads. 1.7 to 1.9 times: one copy
+Lanes	×1, ×4, ×8: one file of Wikidata JSON, once, four and eight times over.
+Lanes	×1
+Lanes	210 MB decoded
+Lanes	5.4 GB/s, as before
+Lanes	×4
+Lanes	839 MB
+Lanes	6.1 GB/s, as before
+Lanes	×8
+Lanes	1.68 GB
+Lanes	3.0 GB/s
+Lanes	6.3 GB/s
+Lanes	The call alone, ten threads, not pinned, i9-10900K. Not the clock of the curves
+Lanes	1 GiB of result
+Lanes	0.5.35
+Lanes	0.5.36
+Lanes	Past 1 GiB of result, 0.5.35 had to start again. 0.5.36 does not.

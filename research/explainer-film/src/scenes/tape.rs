@@ -1,7 +1,6 @@
 //! How the shipped decoder stores the words, what the map costs, and which blocks are not worth it.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::exchange::Moment;
 use crate::kit::frame::{MINIATURE, REAL, source, tag, thousands};
 use crate::kit::look::{Anchor, CELL, GOLD, GOLD_INK, HAIR, INK, INK2, MONO, PAPER, RED, SERIF, SLATE, mono, rich, serif};
@@ -18,39 +17,6 @@ use std::sync::Arc;
 pub struct Tape(pub Arc<World>);
 
 const SECONDS: f32 = 26.4;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 5.3,
-        text: "Joining two words copies both to the end of a tape.",
-        say: "In memory, joining two words copies both to the end of a tape.",
-    },
-    Cue {
-        from: 5.6,
-        to: 10.0,
-        text: "Each word is a start, a length and one letter.",
-        say: "A word is then two numbers and a letter. Rows can share it.",
-    },
-    Cue {
-        from: 10.6,
-        to: 14.7,
-        text: "Here 11,215 joins turn 899,931 steps into 89,874 hops.",
-        say: "In a real block, eleven thousand joins leave one step in ten.",
-    },
-    Cue {
-        from: 15.0,
-        to: 18.7,
-        text: "Joins depend on long runs, not on rows.",
-        say: "A long run takes about three joins, whatever its length.",
-    },
-    Cue {
-        from: 18.9,
-        to: 25.2,
-        text: "This map is not free. With short runs, as in prose,\nmibz2 visits every row instead.",
-        say: "This map is not free. Where runs are short, as in prose, mibz2 visits every row, in thirty-two places at once.",
-    },
-];
 
 /// The towers' letters go to the tape's first letters, one kind after another, and the tape unrolls in two lines.
 const DOWN: (f32, f32) = (0.25, 1.2);
@@ -201,14 +167,9 @@ impl<'t> Reel<'t> {
 
 impl Act for Tape {
     const NAME: &'static str = "Tape";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

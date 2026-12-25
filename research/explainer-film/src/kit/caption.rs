@@ -5,13 +5,15 @@ use super::time::{arrive, window};
 use fframes::Svgr;
 
 /// One thing said. `text` is on screen (see [`rich`] for its marks, `\n` breaks the line) and
-/// `say` is the narrator's line for the same seconds. Either may be empty.
+/// `say` is the narrator's line. Either may be empty.
 #[derive(Debug, Clone, Copy)]
 pub struct Cue {
     pub from: f32,
     pub to: f32,
     pub text: &'static str,
     pub say: &'static str,
+    /// When the narrator speaks: the first word, and the end of the last.
+    pub spoken: (f32, f32),
 }
 
 pub const FADE: f32 = 0.3;

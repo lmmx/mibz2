@@ -1,7 +1,6 @@
 //! One word opened again: exactly the original steps, in their order.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::exchange::{Moment, Standing};
 use crate::kit::frame::{MINIATURE, source, tag};
 use crate::kit::line::LineLook;
@@ -16,33 +15,6 @@ pub struct Expand(pub Arc<World>);
 
 const SECONDS: f32 = 20.0;
 
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.4,
-        to: 3.8,
-        text: "Open one word, and check it.",
-        say: "Is it really the same walk? Open one word, and put it back into the text.",
-    },
-    Cue {
-        from: 7.0,
-        to: 11.7,
-        text: "Nine steps, one word, no kept row between.",
-        say: "The original walk took nine steps here, past eight rows not kept.",
-    },
-    Cue {
-        from: 12.1,
-        to: 15.9,
-        text: "Every letter is back, once, in its place.",
-        say: "The other words fill the rest: every letter once, in place.",
-    },
-    Cue {
-        from: 16.2,
-        to: 19.8,
-        text: "This method is called _first-return induction_.",
-        say: "This is first-return induction. A model of it is proved in Lean.",
-    },
-];
-
 /// The first word leaves its tower, its stops open again, and the original walk retraces it.
 const FLY: f32 = 1.0;
 const OPEN: f32 = 3.7;
@@ -54,14 +26,9 @@ const HOME: (f32, f32) = (18.8, 19.8);
 
 impl Act for Expand {
     const NAME: &'static str = "Expand";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

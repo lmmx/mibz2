@@ -1,7 +1,6 @@
 //! Words become bytes: copies that overlap, a count across a seam, the checksum; and both walks once more.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::frame::{SMALL, bracket, tag};
 use crate::kit::lane::waits;
 use crate::kit::line::{LineLook, LinePose};
@@ -17,33 +16,6 @@ use std::sync::Arc;
 pub struct Settle(pub Arc<World>);
 
 const SECONDS: f32 = 24.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.4,
-        to: 6.1,
-        text: "A short word takes a 16-byte copy.\nThe next one covers the spare bytes.",
-        say: "A short word is copied as sixteen bytes. The next copy covers the spare ones.",
-    },
-    Cue {
-        from: 6.2,
-        to: 11.7,
-        text: "The last word is a count: two more of the letter before it.",
-        say: "The last word is a count for the letter before it: two more exclamation marks.",
-    },
-    Cue {
-        from: 12.0,
-        to: 16.0,
-        text: "The finished text must have the stored checksum.",
-        say: "The finished text's checksum must equal the stored one. It does.",
-    },
-    Cue {
-        from: 16.4,
-        to: 23.7,
-        text: "The same bytes, by another path:\n14 joins, then six waits instead of 33.",
-        say: "Both decoders give the same bytes. One waited thirty-three times. The other made fourteen joins, and waited six times.",
-    },
-];
 
 /// What a copy writes for every word that is not longer: `INLINE` in `src/open.rs`.
 const COPY: usize = 16;
@@ -81,14 +53,9 @@ const TEXT: [f32; 3] = [45.0, 54.0, 40.0];
 
 impl Act for Settle {
     const NAME: &'static str = "Settle";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

@@ -1,7 +1,6 @@
 //! The centrepiece: fourteen joins, until only the kept rows are left.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::exchange::{Play, playing};
 use crate::kit::frame::{MINIATURE, counter, tag};
 use crate::kit::look::{Anchor, INK, INK2, RED, SLATE, mono, rich};
@@ -15,56 +14,6 @@ use std::sync::Arc;
 pub struct Joins(pub Arc<World>);
 
 const SECONDS: f32 = 65.5;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 1.2,
-        to: 5.6,
-        text: "Six times, `a` is followed by `n`.",
-        say: "The last six rows end in a. The letter above, next in the text, is n.",
-    },
-    Cue {
-        from: 8.0,
-        to: 12.2,
-        text: "One join. Six places in the text.",
-        say: "Six a's moved at once. That closed six steps across the text.",
-    },
-    Cue { from: 12.6, to: 17.0, text: "", say: "Again: this space is always followed by b." },
-    Cue {
-        from: 18.2,
-        to: 21.9,
-        text: "Three rows meet a ribbon of six.",
-        say: "Now three rows meet a ribbon of six. Only half of it is theirs, so it is cut.",
-    },
-    Cue {
-        from: 25.2,
-        to: 30.6,
-        text: "Three of the six `an` follow a `b`, and three follow an `n`.",
-        say: "The text gives the reason: three of the an's come after a b, and three after an n.",
-    },
-    Cue { from: 32.4, to: 36.0, text: "Equal widths: nothing is left over.", say: "When the widths agree, both are used up." },
-    Cue { from: 36.1, to: 39.4, text: "", say: "Each block carries its word, and the words grow." },
-    Cue { from: 39.5, to: 42.4, text: "", say: "These three rows are kept, so their steps stay." },
-    Cue {
-        from: 43.2,
-        to: 48.2,
-        text: "Two bananas are followed by a comma, one by an exclamation mark.",
-        say: "Now the block is wider. Two bananas are followed by a comma, one by an exclamation mark.",
-    },
-    Cue { from: 49.6, to: 54.9, text: "", say: "The rest go the same way. A ribbon is one entry, whatever its width." },
-    Cue {
-        from: 55.2,
-        to: 59.7,
-        text: "What a join costs does not depend on its rows.",
-        say: "So a long run costs no more than a short one. That is the gain.",
-    },
-    Cue {
-        from: 61.0,
-        to: 65.3,
-        text: "14 joins make this map: six hops, not 33.",
-        say: "Fourteen joins make this map: six kept rows, each with its word.",
-    },
-];
 
 /// The fourteen joins. The first of each kind takes its time; the rest keep an even pace.
 fn plays() -> [Play; 14] {
@@ -93,14 +42,9 @@ const SPREAD: (f32, f32) = (59.8, 61.3);
 
 impl Act for Joins {
     const NAME: &'static str = "Joins";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -110,7 +54,8 @@ impl Act for Joins {
         let rails = Rails::between(s.docked, s.spread, ease(t, SPREAD.0, SPREAD.1));
         let done = k + usize::from(now.closed() > 0.5);
         let joins = if done == 1 { "join" } else { "joins" };
-        let shown = window(t, 0.6, SECONDS - 0.1, 0.5);
+        // The chapter's name stands here first
+        let shown = window(t, 2.8, SECONDS - 0.1, 0.5);
         fframes::svgr!(<g>
             {tag(MINIATURE, 1.0)}
             {s.line_during(k, now)}

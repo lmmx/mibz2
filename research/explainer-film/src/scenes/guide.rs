@@ -1,7 +1,6 @@
 //! Which call to use, and what it costs in memory and waiting.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::frame::source;
 use crate::kit::look::{Anchor, INK, INK2, mono, rich, serif};
 use crate::kit::stage::{CALLS, World, calls};
@@ -15,14 +14,6 @@ pub struct Guide(pub Arc<World>);
 const SECONDS: f32 = 16.0;
 
 /// The table is up soon, and stands. The narrator goes through it. Nothing is on screen but the table.
-const CUES: &[Cue] = &[
-    Cue { from: 1.0, to: 3.9, text: "", say: "A pipe or a file: BzReader parallel." },
-    Cue { from: 4.0, to: 6.5, text: "", say: "A file in memory: parallel in memory." },
-    Cue { from: 6.6, to: 10.5, text: "", say: "One result, in one piece: decode parallel, all at the end." },
-    Cue { from: 10.6, to: 12.5, text: "", say: "One thread: BzReader new." },
-    Cue { from: 12.6, to: 15.9, text: "", say: "If your program pushes the data in: StreamDecoder." },
-];
-
 /// The names come down from the top into their column; at the end the whole table leaves.
 const MOVE: (f32, f32) = (0.1, 1.1);
 const GONE: (f32, f32) = (15.4, 15.9);
@@ -83,14 +74,9 @@ const PYTHON: f32 = 6.8;
 
 impl Act for Guide {
     const NAME: &'static str = "Guide";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

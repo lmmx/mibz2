@@ -2,6 +2,7 @@
 //!
 //! Every frame is a function of the recorded traces in `fixtures/` and the scene's clock.
 
+pub mod cut;
 pub mod figures;
 pub mod kit;
 pub mod scenes;
@@ -9,69 +10,65 @@ pub mod seen;
 pub mod trace;
 pub mod words;
 
+use cut::Chapter;
 use fframes::{AudioMap, Color, Duration, FFramesContext, Frame, Scene, Scenes, Svgr, Video, include_media_dir};
-use kit::act::{Act, Entry, Shot};
+use kit::act::{Entry, Picture};
 use kit::look::PAPER;
 use kit::stage::World;
 use std::sync::Arc;
 
 include_media_dir!(pub struct FilmMedia, "media");
 
-macro_rules! film {
-    ($($field:ident: $module:ident::$scene:ident),+ $(,)?) => {
-        /// The scenes in the order they are shown.
-        #[derive(Debug)]
-        pub struct Film {
-            $($field: Shot<scenes::$module::$scene>,)+
-        }
-
-        impl Film {
-            pub fn new(trace: trace::Trace) -> Self {
-                let world = World::new(trace);
-                Self { $($field: Shot(scenes::$module::$scene(Arc::clone(&world))),)+ }
-            }
-
-            fn shots(&self) -> Vec<&dyn Scene> {
-                vec![$(&self.$field),+]
-            }
-
-            /// The pictures at `t` seconds into each scene, without the captions; none past a scene's end.
-            pub fn drawn(&self, t: f32) -> Vec<Option<Svgr<'_>>> {
-                vec![$((t < self.$field.0.seconds()).then(|| self.$field.0.draw(t))),+]
-            }
-
-            /// Every scene's name, times and words, for the transcript and the chapter list.
-            pub fn entries(&self) -> Vec<Entry> {
-                let mut start = 0.0;
-                let mut all = vec![$(self.$field.entry()),+];
-                for e in &mut all {
-                    e.start = start;
-                    start += e.seconds;
-                }
-                all
-            }
-        }
-    };
+/// The scenes, in the order of [`cut::Which`].
+fn acts(world: &Arc<World>) -> Vec<Box<dyn Picture>> {
+    macro_rules! acts {
+        ($($module:ident::$scene:ident),+ $(,)?) => { vec![$(Box::new(scenes::$module::$scene(Arc::clone(world)))),+] };
+    }
+    acts![
+        opening::Opening,
+        arrange::Arrange,
+        unpack::Unpack,
+        walk::Walk,
+        wait::Wait,
+        ribbons::Ribbons,
+        first_return::Return,
+        joins::Joins,
+        expand::Expand,
+        tape::Tape,
+        tour::Tour,
+        settle::Settle,
+        work::Work,
+        lanes::Lanes,
+        guide::Guide,
+        close::Close,
+    ]
 }
 
-film! {
-    opening: opening::Opening,
-    arrange: arrange::Arrange,
-    unpack: unpack::Unpack,
-    walk: walk::Walk,
-    wait: wait::Wait,
-    ribbons: ribbons::Ribbons,
-    first_return: first_return::Return,
-    joins: joins::Joins,
-    expand: expand::Expand,
-    periodic: periodic::Loop,
-    tape: tape::Tape,
-    tour: tour::Tour,
-    settle: settle::Settle,
-    work: work::Work,
-    lanes: lanes::Lanes,
-    guide: guide::Guide,
-    close: close::Close,
+/// The chapters in the order they are shown.
+#[derive(Debug)]
+pub struct Film {
+    chapters: Vec<Chapter>,
+}
+
+impl Film {
+    pub fn new(trace: trace::Trace) -> Self {
+        Self { chapters: cut::chapters(&Arc::new(acts(&World::new(trace)))) }
+    }
+
+    pub fn chapters(&self) -> &[Chapter] {
+        &self.chapters
+    }
+
+    /// Every chapter's name, times and words, for the transcript and the chapter list.
+    pub fn entries(&self) -> Vec<Entry> {
+        let mut start = 0.0;
+        let mut all: Vec<Entry> = self.chapters.iter().map(Chapter::entry).collect();
+        for e in &mut all {
+            e.start = start;
+            start += e.seconds;
+        }
+        all
+    }
 }
 
 impl Video for Film {
@@ -89,7 +86,7 @@ impl Video for Film {
     }
 
     fn define_scenes(&self) -> Scenes<'_> {
-        Scenes::from(self.shots())
+        Scenes::from(self.chapters.iter().map(|c| c as &dyn Scene).collect::<Vec<_>>())
     }
 
     fn render_frame<'a>(&'a self, frame: Frame, ctx: &FFramesContext<'a, '_>) -> Svgr<'a> {

@@ -1,7 +1,7 @@
 # Narration rewrite: working copy
 
-This is the one document we edit, and it stays on this branch with the film. The film, [`SCRIPT.md`](SCRIPT.md) and
-[`narration.srt`](narration.srt) are untouched. Old times are given
+This is the one document we edit, and it stays on this branch with the film. The film has
+since been cut again; see the journal at the end. Old times are given
 only to find the matching picture; they do not limit the new script.
 
 ## What went wrong
@@ -339,6 +339,16 @@ Decisions, and what is still open. Comments on the drafts go here, not on the pu
 **Later the same evening**
 
 - Louis asked for new subtitles, no chapter over two minutes, and a new video.
-- [`narration-v2.srt`](narration-v2.srt) is draft 2 and replaces the wording of draft 1 above. Its gaps are the pauses.
-- Draft 1's part 5 was about 2 minutes 26 seconds, so it is now two chapters, "First return" and "The joins".
-- The voice is generated first. The picture is then cut to the real recording. `narration.srt` still belongs to the old cut.
+- Draft 2 replaces the wording of draft 1 above. It is now [`narration.srt`](narration.srt) and [`SCRIPT.md`](SCRIPT.md).
+- Draft 1's part 5 was about 2 minutes 26 seconds. It is now shared between "First return", "The joins" and the start of
+  "What did we gain?". The longest chapter is 1 minute 45 seconds.
+- Louis generated the voice from draft 2, and the picture is cut to it in [`src/cut.rs`](src/cut.rs): 10 minutes 51 seconds.
+- The videos and the recording stay out of git. `tools/deliver.py --master M --voice V` makes the film and one file for
+  each chapter.
+
+**Waiting for Louis to watch the film**
+
+- `docs/site/concepts/film.md`, its pictures and its small copy of the film still show the old cut. They change once he has
+  signed off.
+- `tools/stills.json` still names the scenes of the old cut, so `tools/deliver.py` without `--voice` cannot take the page's
+  pictures until it is updated with the page.

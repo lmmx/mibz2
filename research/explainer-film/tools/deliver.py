@@ -7,6 +7,11 @@
 
 fframes draws and encodes every frame (`film render`). ffmpeg then makes one smaller encode of that master, with a
 key frame at the start of each chapter, and copies the chapters out of it without encoding again.
+
+    python3 tools/deliver.py OUT --master M --voice V   # with a recording of narration.srt
+
+The recording starts with the film. It is raised to the loudness that video sites expect, and each chapter gets its part.
+The videos and the recording are not kept in git.
 """
 
 import argparse
@@ -19,6 +24,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CRATE = HERE.parent
+# From -24 LUFS to about -16, with the peaks held below full scale
+LOUDER = "volume=8dB,alimiter=limit=0.84:level=false,apad"
+AAC = ["-c:a", "aac", "-b:a", "160k", "-ar", "48000"]
 BT709 = ["-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv"]
 
 
@@ -44,7 +52,7 @@ def seconds(path):
     return int(run(*shown, path, capture_output=True, text=True).stdout) / 30
 
 
-def film_and_chapters(master, out, words):
+def film_and_chapters(master, out, words, voice):
     chapters = json.loads(run(words, "json", capture_output=True, text=True).stdout)["chapters"]
     marks = out / "chapters.ffmetadata"
     marks.write_text(run(words, "chapters", capture_output=True, text=True).stdout)
@@ -53,9 +61,14 @@ def film_and_chapters(master, out, words):
     film = out / "film.mp4"
     ffmpeg("-i", master, "-i", marks, "-map", "0:v:0", "-map_metadata", "1", "-map_chapters", "1",
            "-vf", "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p", *BT709,
-           "-c:v", "libx264", "-preset", "slow", "-tune", "animation", "-crf", "23", "-g", "150",
+           "-c:v", "libx264", "-preset", "medium", "-tune", "animation", "-crf", "20", "-g", "150",
            "-force_key_frames", starts, "-movflags", "+faststart", film)
     marks.unlink()
+    if voice:
+        silent = film.rename(out / "silent.mp4")
+        ffmpeg("-i", silent, "-i", voice, "-map", "0", "-map", "1:a:0", "-map_chapters", "0", "-c:v", "copy", "-af", LOUDER, *AAC,
+               "-t", f"{seconds(silent):.3f}", "-movflags", "+faststart", film)
+        silent.unlink()
     folder = out / "chapters"
     folder.mkdir(exist_ok=True)
     total = 0.0
@@ -63,7 +76,9 @@ def film_and_chapters(master, out, words):
         part = folder / f"{k}-{slug(c['name'])}.mp4"
         length = c["end"] - c["start"]
         # Counted in frames: cut by time, a copy also takes the first frames of the next chapter, which are stored early
-        ffmpeg("-ss", f"{c['start']:.3f}", "-i", film, "-frames:v", round(length * 30), "-map", "0:v:0", "-c", "copy",
+        start = ["-ss", f"{c['start']:.3f}"]
+        sound = [*start, "-i", voice, "-map", "1:a:0", "-af", LOUDER, *AAC, "-t", f"{length:.3f}"] if voice else []
+        ffmpeg(*start, "-i", film, *sound, "-frames:v", round(length * 30), "-map", "0:v:0", "-c:v", "copy",
                "-map_chapters", "-1", "-metadata", f"title={c['name']}", "-movflags", "+faststart", part)
         found = seconds(part)
         if abs(found - length) > 1e-3:
@@ -109,12 +124,13 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ask.add_argument("out", type=Path)
     ask.add_argument("--master", type=Path, help="a full render made earlier; otherwise it is made now")
+    ask.add_argument("--voice", type=Path, help="a recording of narration.srt; without it the videos are silent")
     ask.add_argument("--stills", action="store_true", help="only the still pictures")
     ask.add_argument("--page", action="store_true", help="only the small copy for the documentation page")
     given = ask.parse_args()
     given.out.mkdir(parents=True, exist_ok=True)
     film, words = programs()
-    if not given.page:
+    if not given.page and not given.voice:
         stills(film, given.out)
     if given.stills:
         return
@@ -124,7 +140,7 @@ def main():
         run(film, "render", "-o", master)
     if given.page:
         return page_copy(master, given.out, words)
-    film_and_chapters(master, given.out, words)
+    film_and_chapters(master, given.out, words, given.voice)
 
 
 if __name__ == "__main__":

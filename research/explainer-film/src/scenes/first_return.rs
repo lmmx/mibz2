@@ -1,8 +1,7 @@
 //! What a return word is, and the dock where the words will be collected.
 
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
-use crate::kit::frame::{MINIATURE, heading, tag};
+use crate::kit::frame::{MINIATURE, tag};
 use crate::kit::line::LineLook;
 use crate::kit::rails::Rails;
 use crate::kit::stage::World;
@@ -15,28 +14,6 @@ use std::sync::Arc;
 pub struct Return(pub Arc<World>);
 
 const SECONDS: f32 = 17.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.4,
-        to: 5.1,
-        text: "Read until you return to a kept row: one _return word_.",
-        say: "Read from a kept row until you return to one: a return word.",
-    },
-    Cue { from: 5.4, to: 9.1, text: "The decoder does not have this text yet.", say: "But the decoder does not have this text yet." },
-    Cue {
-        from: 9.4,
-        to: 13.1,
-        text: "mibz2 finds all six words without this walk.",
-        say: "mibz2 finds all six words without taking this walk.",
-    },
-    Cue {
-        from: 13.2,
-        to: 16.9,
-        text: "Six places open, one for each kept row.",
-        say: "They will be collected here, one place for each kept row.",
-    },
-];
 
 /// The walker's nine steps from row 14 to the next kept row; then the word gets its arc.
 const WALK: (f32, f32) = (0.8, 3.8);
@@ -51,14 +28,9 @@ const START: (f32, f32) = (15.3, 16.2);
 
 impl Act for Return {
     const NAME: &'static str = "Return";
-    const CHAPTER: Option<&'static str> = Some("First return");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -78,7 +50,6 @@ impl Act for Return {
         let known = 1.0 - 0.8 * ease(t, UNKNOWN.0, UNKNOWN.0 + 0.7) * (1.0 - ease(t, UNKNOWN.1 - 0.6, UNKNOWN.1));
 
         fframes::svgr!(<g>
-            {heading(t, "First return")}
             {tag(MINIATURE, 1.0)}
             <g opacity={known}>{s.text.draw(s.pose, line)}</g>
             {s.text.tiles(s.pose, 0, steps.floor() as usize, there)}

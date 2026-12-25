@@ -8,19 +8,22 @@ use std::collections::BTreeMap;
 /// A scene's name, and every line on screen in it with the times of its first and last picture.
 pub type Said = (&'static str, BTreeMap<String, (f32, f32)>);
 
-/// Everything the film shows in words, captions included, read off one picture every `step` seconds.
+/// Everything the film shows in words, captions included, read off one picture every `step` seconds. The times count from
+/// the start of the chapter.
 pub fn said(film: &Film, step: f32) -> Vec<Said> {
-    let entries = film.entries();
-    let longest = entries.iter().map(|e| e.seconds).fold(0.0, f32::max);
-    let mut all: Vec<Said> = entries
-        .iter()
-        .map(|e| (e.name, e.cues.iter().map(|c| (plain(c.text), (c.from, c.to))).filter(|(text, _)| !text.is_empty()).collect()))
-        .collect();
-    for i in 0..(longest / step).ceil() as usize {
-        let t = i as f32 * step;
-        for (picture, (_, said)) in film.drawn(t).iter().zip(&mut all) {
-            for line in picture.iter().flat_map(lines) {
-                said.entry(line).or_insert((t, t)).1 = t;
+    let mut all: Vec<Said> = Vec::new();
+    for c in film.chapters() {
+        let cues = c.entry().cues;
+        for i in 0..(c.seconds() / step).ceil() as usize {
+            let t = i as f32 * step;
+            let (scene, picture) = c.drawn(t);
+            let caption = cues.iter().filter(|q| t >= q.from && t < q.to).map(|q| plain(q.text)).filter(|text| !text.is_empty());
+            let k = all.iter().position(|(name, _)| *name == scene).unwrap_or_else(|| {
+                all.push((scene, BTreeMap::new()));
+                all.len() - 1
+            });
+            for line in lines(&picture).into_iter().chain(caption) {
+                all[k].1.entry(line).or_insert((t, t)).1 = t;
             }
         }
     }

@@ -5,6 +5,7 @@
 //! A sentence that states a number is held against the data here. `words figures` prints the table for the evidence ledger.
 
 use crate::trace::Trace;
+use std::collections::BTreeSet;
 
 /// The release that is shown.
 pub const RELEASE: &str = "0.5.36";
@@ -482,5 +483,13 @@ pub fn figures(t: &Trace) -> Vec<Figure> {
     f.scene = "Close";
     let recorded = "Texts, counts and speeds come from recorded runs. The lanes are a model.";
     f.line(format!("mibz2 {RELEASE}. {recorded}"), "Cargo.toml of the release; fixtures/");
+    let mut left = left_out();
+    f.all.retain(|f| f.needs().is_none_or(|line| !left.remove(&(f.scene, line))) && f.scene != "Loop");
+    assert!(left.iter().all(|(scene, _)| *scene == "Loop"), "left out, but not a figure: {left:?}");
     f.all
+}
+
+/// What the scenes can draw or once said, and [`crate::cut`] does not show: a scene and a line, with a tab between.
+fn left_out() -> BTreeSet<(&'static str, String)> {
+    include_str!("left_out.tsv").lines().filter_map(|l| l.split_once('\t')).map(|(scene, line)| (scene, line.to_owned())).collect()
 }

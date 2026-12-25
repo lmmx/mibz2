@@ -2,7 +2,6 @@
 
 use super::walk::{climb, flying};
 use crate::kit::act::Act;
-use crate::kit::caption::Cue;
 use crate::kit::frame::{BLOCK, SMALL, counter, source, tag};
 use crate::kit::lane::waits;
 use crate::kit::line::LineLook;
@@ -19,33 +18,6 @@ use std::sync::Arc;
 pub struct Wait(pub Arc<World>);
 
 const SECONDS: f32 = 21.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.3,
-        to: 5.7,
-        text: "In memory, each row holds the next row's number and a letter.",
-        say: "In memory, this is a table: the next row's number, packed with this row's letter.",
-    },
-    Cue {
-        from: 6.1,
-        to: 10.9,
-        text: "Each entry names the next row, so every step must wait.",
-        say: "It jumps all over the table, and each load waits for the last.",
-    },
-    Cue {
-        from: 11.2,
-        to: 16.5,
-        text: "bzip2 works during the wait; the parallel lbzip2, on many blocks.",
-        say: "bzip2 uses that wait to expand counts and update the checksum; lbzip2, on every thread.",
-    },
-    Cue {
-        from: 16.8,
-        to: 20.9,
-        text: "Still, every row gets a visit of its own.",
-        say: "But in each block, every row still gets its own visit.",
-    },
-];
 
 /// The number of the row it leads to goes up each line: first row 14's, then the others'.
 const NUMBER: (f32, f32) = (0.3, 0.95);
@@ -97,14 +69,9 @@ const LANE_HEIGHT: f32 = 56.0;
 
 impl Act for Wait {
     const NAME: &'static str = "Wait";
-    const CHAPTER: Option<&'static str> = None;
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {

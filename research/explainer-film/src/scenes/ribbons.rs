@@ -2,8 +2,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::bar::{Bar, Part};
-use crate::kit::caption::Cue;
-use crate::kit::frame::{REAL, heading, tag, tag_told, thousands};
+use crate::kit::frame::{REAL, tag, tag_told, thousands};
 use crate::kit::line::LineLook;
 use crate::kit::look::{Anchor, CELL, GOLD, INK, RED, SLATE, hue, letter, rich};
 use crate::kit::loom::Frame;
@@ -19,39 +18,6 @@ use std::sync::Arc;
 pub struct Ribbons(pub Arc<World>);
 
 const SECONDS: f32 = 26.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 4.9,
-        text: "Six equal letters, side by side, land side by side.",
-        say: "Six n's start side by side, and land side by side.",
-    },
-    Cue {
-        from: 5.1,
-        to: 9.4,
-        text: "One shift moves them all: 12 places to the left.",
-        say: "One shift moves all six rows: one ribbon, not six lines.",
-    },
-    Cue {
-        from: 9.7,
-        to: 14.1,
-        text: "Long runs become ribbons. Rows of short runs are [kept].",
-        say: "Long runs become ribbons. Rows of short runs are kept, and the text's own row.",
-    },
-    Cue {
-        from: 15.2,
-        to: 20.7,
-        text: "In a real block, 6.7% of the runs hold 90% of the rows.",
-        say: "In a real block, about seven per cent of runs hold ninety per cent of the rows.",
-    },
-    Cue {
-        from: 21.6,
-        to: 25.8,
-        text: "Can whole ribbons be joined, without walking the rows?",
-        say: "Can we work out where whole ribbons lead, without walking a single row?",
-    },
-];
 
 /// The rows that begin with `n`, and those that end in it.
 const FROM: std::ops::Range<usize> = 27..33;
@@ -71,21 +37,16 @@ const BACK: (f32, f32) = (20.8, 22.2);
 
 impl Act for Ribbons {
     const NAME: &'static str = "Ribbons";
-    const CHAPTER: Option<&'static str> = Some("Rows that travel together");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
         let away = ease(t, OUT.0, OUT.1) - ease(t, BACK.0, BACK.1);
         let near = (away < 1.0).then(|| self.miniature(t, away));
         let far = (away > 0.0).then(|| self.real(t, away));
-        fframes::svgr!(<g>{heading(t, "Rows that travel together")}{near}{far}</g>)
+        fframes::svgr!(<g>{near}{far}</g>)
     }
 }
 

@@ -5,8 +5,7 @@
 
 use crate::kit::act::Act;
 use crate::kit::bar::{Bar, Part};
-use crate::kit::caption::Cue;
-use crate::kit::frame::{BLOCK, REAL, SMALL, counter, heading, source, tag, thousands};
+use crate::kit::frame::{BLOCK, REAL, SMALL, counter, source, tag, thousands};
 use crate::kit::look::{Anchor, CELL, GOLD, HAIR, INK, PAPER, RED, SLATE, mono, rich};
 use crate::kit::ribbon::{curve, follow, stroke};
 use crate::kit::stage::{ONE_BLOCK, World, one_block};
@@ -20,39 +19,6 @@ use std::sync::Arc;
 pub struct Work(pub Arc<World>);
 
 const SECONDS: f32 = 30.0;
-
-const CUES: &[Cue] = &[
-    Cue {
-        from: 0.5,
-        to: 5.2,
-        text: "A real block: of 899,931 rows, 89,874 are [kept].",
-        say: "In the real block, one row in ten is kept, and the table shrinks.",
-    },
-    Cue {
-        from: 5.8,
-        to: 11.5,
-        text: "Most hops write one letter.\n7.5% of them write 86% of the text.",
-        say: "Most hops write one letter. One hop in thirteen writes a long word: most of the text.",
-    },
-    Cue {
-        from: 12.0,
-        to: 16.2,
-        text: "These 320 letters are written 161 times.",
-        say: "This long word is stored once, and written a hundred and sixty-one times.",
-    },
-    Cue {
-        from: 17.2,
-        to: 22.4,
-        text: "On one thread, building the map cost more than following it.",
-        say: "Building the map cost this thread more than following it and writing the text.",
-    },
-    Cue {
-        from: 22.6,
-        to: 29.6,
-        text: "Ten times fewer steps is not ten times faster:\nbuilding the map takes time, and the rest stays.",
-        say: "A tenth of the steps is not a tenth of the time: the map must be built, and the rest remains.",
-    },
-];
 
 /// The picture pulls back from the miniature to the real block, as in Ribbons.
 const BACK: (f32, f32) = (0.3, 1.7);
@@ -109,14 +75,9 @@ const RIM: f32 = 24.0;
 
 impl Act for Work {
     const NAME: &'static str = "Work";
-    const CHAPTER: Option<&'static str> = Some("Where the work goes");
 
     fn seconds(&self) -> f32 {
         SECONDS
-    }
-
-    fn cues(&self) -> &[Cue] {
-        CUES
     }
 
     fn draw<'a>(&'a self, t: f32) -> Svgr<'a> {
@@ -124,7 +85,6 @@ impl Act for Work {
             return one_block();
         }
         fframes::svgr!(<g>
-            {heading(t, "Where the work goes")}
             {tag(SMALL, 1.0 - linear(ease(t, BACK.0, BACK.1), 0.0, 0.3))}
             {tag(REAL, window(t, BACK.1 - 0.4, HOPS.0, 0.4))}
             {tag(BLOCK, window(t, HOPS.0, TURN.0 + 0.4, 0.4))}
@@ -657,7 +617,6 @@ mod tests {
         let w = &b.words[0];
         assert_eq!((w.bytes, w.links), (w.text.len(), w.at.len()));
         assert!(w.at.windows(2).all(|p| p[0] + w.bytes <= p[1]) && w.at.iter().all(|at| at + w.bytes <= b.n));
-        assert!(CUES[2].text.contains(&format!("{} letters are written {} times", w.bytes, w.links)));
     }
 
     #[test]
@@ -668,7 +627,7 @@ mod tests {
         assert_eq!(measured(&b), "mibz2 0.5.33, one thread, i9-10900K. Shares of its time, rounded");
         assert_eq!((b.costs.copies, CORPUS), (4, "The whole Wikidata file, four times over"));
         let [_, map, follow, ..] = tasks(&b).map(|k| k.share);
-        assert!(map > follow && CUES[3].say.contains("cost this thread more than following it and writing"));
+        assert!(map > follow);
         assert_eq!(tasks(&b).map(|k| format!("{:.0}", k.share)), ["21", "29", "26", "20", "3"]);
     }
 }
