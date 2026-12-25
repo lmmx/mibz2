@@ -3,7 +3,8 @@
 **Result.** On `decode_parallel`'s fresh-output route, the MTF front now queues Open's retained ranks and
 lists its strips directly. The run records and the whole of Pass 1 are gone. On a 4-core VM the call is 7 to 10% shorter
 on Wikidata and on held-out Wikidata chunks, in both code layouts. Output is exact. Its
-first i9 run is a small gain (section 8). #3940 puts it on by default (`front-ranks`), which a second i9 run decides (section 9).
+first i9 run was a small gain (section 8). The second, on top of #3628, says ACCEPT for #3940's default (`front-ranks`): 4 to 5% less
+time on Wikidata at 10 threads (section 10). CI's bench showed losses on one CPU model that are not explained there.
 
 Files, frozen rule and raw results:
 [research/composition-probes/program-retained-ranks](../../research/composition-probes/program-retained-ranks/README.md).
@@ -136,5 +137,24 @@ On top of #3628 the call takes 0.941 [0.922, 0.961] of the time on 1,832 distinc
 #3936 supply the same `ret_start` table, so their 2% is already in that figure. #3925's AVX2 wiring is separate, and on top of this
 front no whole call shows it, so it is left out. `records` and `random` run the same instructions with and without the front.
 
-The loop now runs under Miri, which section 6 lists as not done. `bench-front-ranks-adopt-i9` decides the default; its rule is in
+The loop now runs under Miri, which section 6 lists as not done. `bench-front-ranks-adopt-i9` was registered to decide the default (its result is in section 10); its rule is in
 [adopt/README.md](../../research/composition-probes/program-retained-ranks/adopt/README.md), frozen before its data.
+
+## 10. The second i9 run: ACCEPT (25 December)
+
+`bench-front-ranks-adopt-i9` at `21115bc3`, i9-10900K, whole process, 12 paired rounds, against the same source without the front:
+
+| input | 10 threads | 20 threads |
+|---|---|---|
+| Wikidata x4 | 0.961 [0.949, 0.973] | 0.960 [0.952, 0.969] |
+| 3,532 distinct blocks | 0.953 [0.948, 0.959] | 0.944 [0.935, 0.953] |
+| Wikidata x1 in 100 kB blocks | 0.802 [0.784, 0.821] | not run |
+| `text` | 0.997 [0.966, 1.028] | 1.038 [0.998, 1.080] |
+| `random` | 1.022 [0.996, 1.048] | not run |
+
+`text` at 20 threads and `random` are not resolved, and `records` is 2.6% slower in the branch-aligned build, which the rule does not let
+decide. The full table and the missed predictions are in the [readback](../../frontier/deltas/2026-12-25-front-ranks-adopt-readback.md).
+
+**The losses in CI's bench.** CI has at most 4 threads and never runs the front. On an EPYC 9V45 it had `random` at 2 threads 7.4% and 6.5% slower
+at two heads, and at the second also Wikidata 3.3% [0.2, 6.5] and `text` 4.0% [0.6, 7.5]. An EPYC 9V74 and, at the head with master merged, an
+EPYC 7763 did not show them. Sixteen placement jobs never drew a 9V45, so the cause is unknown.
