@@ -3705,7 +3705,7 @@ impl OpenCellsOf<false> {
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
     pub(crate) fn try_program_ranks(
         &mut self,
-        runs: &Runs,
+        ranks: &crate::runs::ranks::Ranks,
         n: usize,
         work: &mut [u8],
         scratch: &mut Vec<u8>,
@@ -3713,7 +3713,7 @@ impl OpenCellsOf<false> {
         k: Kernels,
     ) -> Option<usize> {
         self.open.rle_meta.enabled = true;
-        let built = self.open.construct_ranks(&runs.ranks, work, k.avx2);
+        let built = self.open.construct_ranks(ranks, work, k.avx2);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
