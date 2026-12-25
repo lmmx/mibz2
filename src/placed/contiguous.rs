@@ -215,6 +215,9 @@ impl Decoder {
     }
 }
 
+/// The width at which `Buffer::finish` writes a piece of at most as many bytes
+const SHORT: usize = 32;
+
 impl Buffer {
     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
         if let Some(sum) = self.settled_crc {
@@ -242,6 +245,9 @@ impl Buffer {
         }
         // We own the complete range. No ring boundary can interrupt
         // a run or require resuming a partial literal in the next piece.
+        // Source text has some 20,000 runs a block, nearly all pieces short:
+        // those are written at a fixed width, while that stays inside `dst`.
+        // The next piece, or the rest below, writes over what was too much.
         let (mut src, mut end, mut at) = (0, 0, 0);
         let mut sum = !0;
         for &(offset, byte, extra) in &self.runs {
@@ -249,11 +255,20 @@ impl Buffer {
             let literal = self.pre.get(src..from)?;
             if !literal.is_empty() {
                 let stop = end + literal.len();
-                dst.get_mut(end..stop)?.copy_from_slice(literal);
+                match (
+                    self.pre.get(src..src + SHORT),
+                    dst.get_mut(end..end + SHORT),
+                ) {
+                    (Some(piece), Some(to)) if literal.len() <= SHORT => to.copy_from_slice(piece),
+                    _ => dst.get_mut(end..stop)?.copy_from_slice(literal),
+                }
                 end = stop;
             }
             let stop = end + 4 + extra as usize;
-            dst.get_mut(end..stop)?.fill(byte);
+            match dst.get_mut(end..end + SHORT) {
+                Some(to) if stop - end <= SHORT => to.fill(byte),
+                _ => dst.get_mut(end..stop)?.fill(byte),
+            }
             end = stop;
             src = from + 5;
             // CRC only complete tiles, up to the latest written byte.
@@ -877,6 +892,39 @@ mod pooled_contiguous_tests {
             assert_eq!(&actual[15 + total..], &[0x5d; 17]);
             assert!(buf.finish(&mut actual[..total - 1], k).is_none());
             assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
+    }
+
+    /// Literal and fill pieces around the fixed 32-byte width, ending from
+    /// zero to forty bytes before the end of both the source and the output.
+    #[test]
+    fn linear_finish_is_exact_around_the_short_piece_width() {
+        let k = Kernels::detect();
+        for lit in [0usize, 1, 27, 28, 29, 31, 32, 33, 34, 64] {
+            for count in [0u8, 1, 27, 28, 29, 31, 32, 33, 34, 255] {
+                for tail in 0..=40usize {
+                    let mut buf = Buffer::default();
+                    for c in *b"xy" {
+                        buf.pre.extend((0..lit).map(|i| (i % 31) as u8));
+                        buf.pre.extend_from_slice(&[c, c, c, c, count]);
+                    }
+                    buf.pre.extend((0..tail).map(|i| 100 + (i % 31) as u8));
+                    let mut expected = Vec::new();
+                    for c in *b"xy" {
+                        expected.extend((0..lit).map(|i| (i % 31) as u8));
+                        expected.resize(expected.len() + 4 + usize::from(count), c);
+                    }
+                    expected.extend((0..tail).map(|i| 100 + (i % 31) as u8));
+                    let total = rle::plan(&buf.pre, &mut buf.runs, k).unwrap();
+                    assert_eq!(total, expected.len());
+                    let mut actual = vec![0x5d; total + 80];
+                    let crc = buf.finish(&mut actual[40..40 + total], k);
+                    assert_eq!(crc, Some(crate::crc::crc32(&expected, k)));
+                    assert!(actual[40..40 + total] == expected);
+                    assert!(actual[..40].iter().all(|&b| b == 0x5d));
+                    assert!(actual[40 + total..].iter().all(|&b| b == 0x5d));
+                }
+            }
         }
     }
 }

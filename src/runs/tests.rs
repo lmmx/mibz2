@@ -1272,6 +1272,89 @@ fn compact_front_against_scalar_column() {
     }
 }
 
+/// Blocks that use all 256 byte values, whose symbol 256 is a place in `pos256`: the vector
+/// front takes them (it alone writes the bitmaps) and gives the column's runs, wherever the
+/// symbol falls in a bitmap word, beside an ordinary 255, and in a run of its own
+#[test]
+fn miri_compact_front_takes_symbol_256() {
+    let k = Kernels::detect();
+    let mut rng = Rng(0x5bd1_e995_9e37_79b9);
+    let mut s2u: [u8; 256] = std::array::from_fn(|i| i as u8);
+    for i in (1..256).rev() {
+        s2u.swap(i, rng.below(i as u64 + 1) as usize);
+    }
+    let (mut col, mut counts) = (Vec::new(), [0; 256]);
+    let mut got = Runs::default();
+    let mut check = |syms: Vec<u16>, max_len: usize, what: &str| {
+        let b = Symbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms,
+            eob: 257,
+            max_len,
+        };
+        let compact = crate::block::CompactSymbols {
+            crc: 0,
+            orig_ptr: 0,
+            seq_to_unseq: s2u,
+            syms: crate::block::SymBuf::from_u16_slice(&b.syms, b.eob),
+            eob: b.eob,
+            max_len,
+        };
+        let want = mtf::mtf_scalar(&b, &mut col, &mut counts);
+        assert_eq!(front_compact(&compact, &mut got, k), want, "{what}");
+        if want.is_ok() {
+            let (runs, per) = runs_of_column(&col);
+            assert_eq!(got.runs, runs, "{what}");
+            assert_eq!((got.per, got.counts), (per, counts), "{what}");
+            #[cfg(target_arch = "x86_64")]
+            assert_eq!(
+                !got.lit.is_empty(),
+                front_fast(k),
+                "{what}: the front taken"
+            );
+        } else {
+            assert!(!got.trusted, "{what}");
+        }
+    };
+    // every place in two bitmap words and past them, before and after a 255
+    let nears = [255u16, 256, 254, 0, 1, 2, 33];
+    for at in 0..130 {
+        for (i, near) in nears.into_iter().enumerate() {
+            // one case in 41 under Miri: 22 cases, spread over the places and the neighbours
+            if cfg!(miri) && (at * nears.len() + i) % 41 != 0 {
+                continue;
+            }
+            let mut syms: Vec<u16> = (0..131).map(|i| [0, 2, 255, 1, 40][i % 5]).collect();
+            syms[at] = 256;
+            syms[at + 1] = near;
+            syms.push(257);
+            check(syms, 10_000, &format!("256 at {at}, then {near}"));
+        }
+    }
+    // mixes, with bounds that some of them pass
+    for case in 0..if cfg!(miri) { 12 } else { 600 } {
+        let len = 1 + rng.below(if cfg!(miri) { 150 } else { 900 }) as usize;
+        let mut syms: Vec<u16> = (0..len)
+            .map(|_| match rng.below(8) {
+                0 | 1 => 256,
+                2 => 255,
+                3 | 4 => rng.below(2) as u16,
+                5 => 2 + rng.below(31) as u16,
+                _ => 33 + rng.below(224) as u16,
+            })
+            .collect();
+        syms.push(257);
+        let max_len = if case % 4 == 0 {
+            rng.below(1500) as usize
+        } else {
+            1 << 20
+        };
+        check(syms, max_len, &format!("case {case}"));
+    }
+}
+
 /// Check the last bitmap word, both slack words and the unaligned count across
 /// word boundaries. A fresh allocation for each call exposes undersized reserves.
 #[test]

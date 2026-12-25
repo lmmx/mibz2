@@ -22,8 +22,8 @@ freed. The stream decoder's reader frees its 4 MiB early; the pool freed nothing
 1.06 [1.03, 1.08] and 1.07 [1.05, 1.10] for the reviewer. The hand-over now frees an untouched 4 MiB first. Mappings of 1 MB and over are then the stream decoder's 22 (31 before), and `pattern` takes 1.006 [0.991, 1.019] here.
 Whether the i9 had the cost was not measured.
 
-A single short text file has a small fixed cost on those VMs: 1.021 [1.009, 1.032] here at 10 threads over 350 rounds, 1.035 [1.023, 1.048] on the reviewer's, 1.5 to 2.5 ms, and level with eight copies joined. The copy of
-the input into the window is not the cause (one allocation for it changed nothing); it is not established. The contract times such a file at 12, 16 and 20 unrestricted threads.
+A single short text file has a small fixed cost on those VMs: 1.021 [1.009, 1.032] here at 10 threads over 350 rounds, 1.035 [1.023, 1.048] on the reviewer's, 1.5 to 2.5 ms, and level with eight copies joined. Growing the
+window is not the cause (reserving it once changed nothing); the one copy into it is not ruled out. The contract times such a file at 12, 16 and 20 unrestricted threads.
 
 **Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there.
 

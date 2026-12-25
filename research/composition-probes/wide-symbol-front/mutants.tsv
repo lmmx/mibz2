@@ -1,0 +1,10 @@
+fault	result	first_failing_tests
+wide-ignored	caught	['runs::tests::compact_front_against_scalar_column', 'runs::tests::miri_compact_front_takes_symbol_256', 'runs::tests::miri_compact_runs_front_parity']
+wide-not-consumed	caught	['runs::tests::compact_front_against_scalar_column', 'runs::tests::miri_compact_front_takes_symbol_256', 'runs::tests::miri_compact_runs_front_parity']
+dispatch-swapped	caught	['runs::tests::compact_front_against_scalar_column', 'runs::tests::miri_compact_front_takes_symbol_256', 'runs::tests::miri_compact_runs_front_parity']
+fill-width	caught	['placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries', 'placed::contiguous::pooled_contiguous_tests::linear_finish_is_exact_around_the_short_piece_width']
+runs-window	caught	['placed::contiguous::pooled_contiguous_tests::linear_finish_matches_the_ring_at_run_and_tile_boundaries', 'rle::tests::edge_runs_at_every_offset', 'rle::tests::miri_rle_seams_carry_and_unfinished']
+wide-off-by-one	caught	['runs::tests::compact_front_against_scalar_column', 'runs::tests::miri_compact_front_takes_symbol_256', 'runs::tests::miri_compact_runs_front_parity']
+runs-mask	caught	['rle::tests::low_alphabet_interference', 'rle::tests::miri_edge_runs', 'rle::tests::miri_rle_seams_carry_and_unfinished']
+literal-width	caught	['placed::contiguous::pooled_contiguous_tests::linear_finish_is_exact_around_the_short_piece_width']
+literal-width	caught	['placed::contiguous::pooled_contiguous_tests::linear_finish_is_exact_around_the_short_piece_width']

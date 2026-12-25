@@ -1,0 +1,27 @@
+id = "wide-symbol-front"
+title = "Independent B5 review and integration of #3992: the vector front takes blocks that use all 256 byte values"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust"]
+priority = 2
+status = "review"
+pr = 3992
+owned_paths = ["research/composition-probes/wide-symbol-front/"]
+mechanisms = []
+needs_louis = ""
+question = """
+Is #3992 safe and exact, so that it can be merged? It was built under decoder-composition--wide-symbol-front. It changes unsafe code in src/runs.rs (front_avx2_u8 and finish_neon read the side list of symbol 256) and src/rle.rs (find_runs_avx2), and safe code in src/placed/contiguous.rs (Buffer::finish).
+"""
+why = """
+A block that uses all 256 byte values went whole to the scalar move-to-front loop. On one VM, executables decode in 0.68 to 0.70 of the time, shared libraries 0.76 to 0.80, Rust source shows no resolved gain (an earlier 0.80 to 0.84 was a tar with compressed fixtures in it); Wikidata's instructions are unchanged. Louis, 24 December 2026: preserve this candidate and pursue validation if the binary gain transfers end to end with no Wikidata or breadth regression, without spending release-critical i9 time on it before the existing candidates.
+"""
+stop_test = """
+A different agent from the author reviews the exact head. Points to attack: the far-move index s - 33 with s = 256 against the 224-byte shuffle table; pos256 ascending and every entry a 255 in the byte stream, on damaged input too; loads in find_runs_avx2 ending at i + 65 <= n, and RunUnfinished where the scalar search gives it; the overwrite past a short piece in Buffer::finish staying in dst and being rewritten before the CRC reads it. An unresolved safety or exactness objection stops the merge.
+"""
+done_when = """
+#3992 is merged by default after its registered end-to-end i9 comparison, run after 0.5.36's release work, shows the binary gain survives and the Wikidata and text guards pass (Louis, 24 December 2026, quoted in review 6494128175); or it is closed with the reason. The B5 review passed at 27a820d6 and carries while src/ is unchanged.
+"""
+premises = [
+    "research/composition-probes/wide-symbol-front/README.md",
+    "research/composition-probes/wide-symbol-front/PREDICTIONS.md",
+]
