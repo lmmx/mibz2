@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "bench-front-ranks-i9 returned SMALL GAIN (x4 0.960, distinct 0.987, two unresolved jcc32 guards). Reconcile the shared ret_start supply of #3925, #3936 and #3940 into one implementation, price the composition with #3628 (single decode above 1 GiB) and the disjoint parts of #3925 rather than adding isolated gains, settle the guard risk, and carry the composed stack to a reviewed production-acceptance registration."
 checkpoint = "research/program-retained-ranks"
 base = "647239ea4de5198a69b59f7e03e6248426ace169"
-released = false
+released = true
