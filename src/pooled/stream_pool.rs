@@ -18,8 +18,9 @@
 //!
 //! A block the open kernel refuses is inverted by a walk over a table, and ten of those at once
 //! cost more on a shared cache than the stream decoder's six. Headers tell such blocks apart
-//! (predict.rs), so the feeder looks at them, and where a run starts, from the first block or
-//! later, the chain passes to a stream decoder that reads on from the same feeder. It never passes back.
+//! (predict.rs), so the feeder looks at them. Where the first blocks are such, the source goes back, with
+//! the bytes read, to the stream decoder's own reader. Where a run of them starts later, the
+//! chain passes to a stream decoder that reads on from the same feeder. It never passes back.
 #![forbid(unsafe_code)]
 
 use std::collections::VecDeque;
@@ -31,8 +32,9 @@ use std::thread::JoinHandle;
 
 use super::par_fused::{decode_candidate, Decoder, Done};
 use super::predict;
-use crate::parallel::StreamDecoder;
+use crate::parallel::{StreamDecoder, SLOTS_PER_THREAD};
 use crate::pooled::{find_blocks, header_level, last_probe};
+use crate::read::Par;
 use crate::stream::{CompactEvent, Scanner, Source};
 use crate::{decode_owned, Error, ErrorKind, Kernels};
 
@@ -122,6 +124,8 @@ struct State {
     eof: bool,
     source_error: Option<io::Error>,
     source_failed: bool,
+    /// the source and the bytes read of it, where the stream decoder's own reader is to have it all
+    back: Option<Box<dyn Read + Send>>,
     ready_bytes: usize,
     free_out: Vec<Vec<u8>>,
     free_in: Vec<Vec<u8>>,
@@ -280,14 +284,14 @@ impl Shared {
     }
 
     /// Read `r` to its end, or its error, or the decode's
-    fn feed(self: &Arc<Self>, mut r: impl Read, workers: usize, k: Kernels) {
+    fn feed(self: &Arc<Self>, mut r: impl Read + Send + 'static, workers: usize, k: Kernels) {
         let mut buf: Vec<u8> = Vec::new();
         let (mut base, mut len, mut scanned) = (0u64, 0usize, 0usize);
         // the segment's candidates (absolute bits), the last of them perhaps cut
         let mut found: Vec<(u64, u32)> = Vec::new();
         let mut fresh: Vec<u64> = Vec::new();
         let mut level = 9;
-        let mut first = true;
+        let (mut first, mut told) = (true, self.hand_over.is_none());
         let mut filled = false;
         let chunk = self.chunk;
         loop {
@@ -326,6 +330,21 @@ impl Shared {
             // (a source that gives nothing once may give more, and what it gave is not kept waiting)
             let last = n == 0;
             filled = n == chunk;
+            if !told {
+                if len < predict::HEAD && !last {
+                    continue;
+                }
+                told = true;
+                if !predict::suits_pool(&buf[..len.min(predict::HEAD)]) {
+                    buf.truncate(len);
+                    let mut st = self.lock();
+                    st.stats.handed_over = Some(0);
+                    st.back = Some(Box::new(io::Cursor::new(buf).chain(r)));
+                    drop(st);
+                    self.caller_cv.notify_all();
+                    return;
+                }
+            }
             let passing = self.lock().passing;
             if passing {
                 found.clear();
@@ -395,13 +414,8 @@ impl Shared {
                     .collect(),
                 None => vec![false; found.len()],
             };
-            // (the stream decoder may have the input from its first block on)
-            let leaves = self.hand_over.is_some()
-                && first
-                && !predict::suits_pool(&seg.data()[..seg.len.min(predict::HEAD)]);
             let mut st = self.lock();
-            st.closing |= leaves;
-            if first && !st.closing && !self.stop.load(Ordering::Acquire) {
+            if first && !self.stop.load(Ordering::Acquire) {
                 // (one that can't be spawned is one fewer: the caller decodes whatever is left)
                 st.workers = (0..workers)
                     .map_while(|_| {
@@ -622,6 +636,9 @@ pub struct StreamPool {
     /// (none once the stream decoder has it)
     chain: Option<Scanner<Segments>>,
     after: Option<StreamDecoder>,
+    /// today's reader, where the first blocks do not suit the pool: it has the source from its first byte
+    whole: Option<Par>,
+    asked: bool,
     k: Kernels,
     dec: Decoder,
     cur: Vec<u8>,
@@ -680,6 +697,7 @@ impl StreamPool {
                 eof: false,
                 source_error: None,
                 source_failed: false,
+                back: None,
                 ready_bytes: 0,
                 free_out: Vec::new(),
                 free_in: Vec::new(),
@@ -709,6 +727,8 @@ impl StreamPool {
                 window: None,
             })),
             after: None,
+            whole: None,
+            asked: false,
             shared,
             k,
             dec,
@@ -731,6 +751,16 @@ impl StreamPool {
     /// The next block (never empty), or none at the end. Errors as `StreamDecoder::read`'s:
     /// after every byte before them, and the same one every time after
     pub fn next_block(&mut self) -> io::Result<Option<&[u8]>> {
+        if !std::mem::replace(&mut self.asked, true) {
+            self.whole = self.whole();
+        }
+        if let Some(par) = &self.whole {
+            let next = par.next_block(std::mem::take(&mut self.cur))?;
+            return Ok(next.map(|v| {
+                self.cur = v;
+                &self.cur[..]
+            }));
+        }
         if self.after.is_none() && self.cur.capacity() > 0 {
             let spent = std::mem::take(&mut self.cur);
             self.shared.recycle(&mut self.shared.lock(), spent);
@@ -757,6 +787,27 @@ impl StreamPool {
             Some(e) => Err(e.clone().into()),
             None => Ok(None),
         }
+    }
+
+    /// The stream decoder's own reader, built as `BzReader::parallel_with` builds it, if the first
+    /// header read says it is to have the whole input. So such an input is decoded by the threads, and
+    /// through the buffers, that it was without the pool, once the feeder's first chunk is read.
+    fn whole(&mut self) -> Option<Par> {
+        let threads = self.shared.hand_over?;
+        let mut st = self.shared.lock();
+        while st.segs.is_empty() && st.back.is_none() && !st.source_failed {
+            st.caller_waits = true;
+            st = self
+                .shared
+                .caller_cv
+                .wait(st)
+                .unwrap_or_else(|e| e.into_inner());
+            st.caller_waits = false;
+        }
+        let r = st.back.take()?;
+        drop(st);
+        let slots = SLOTS_PER_THREAD * threads.max(1);
+        Some(Par::new(r, StreamDecoder::new(threads, slots, self.k)))
     }
 
     /// The next block into `cur`, or false at the input's end
@@ -926,7 +977,7 @@ impl StreamPool {
 impl Drop for StreamPool {
     fn drop(&mut self) {
         self.shared.halt();
-        self.after = None;
+        (self.after, self.whole) = (None, None);
         // (the feeder spawns none once it is halted)
         let workers = std::mem::take(&mut self.shared.lock().workers);
         for h in workers {
@@ -1101,6 +1152,46 @@ mod tests {
             for _ in 0..n {
                 let _ = p.next_block();
             }
+        }
+    }
+
+    /// An input whose first block walks goes back whole: the pool publishes and decodes nothing
+    #[test]
+    fn goes_back() {
+        let walks = mixed();
+        let from = (0..walks.len() - 10)
+            .filter(|&i| walks[i..].starts_with(b"BZh1\x31\x41\x59"))
+            .nth(1)
+            .expect("its second stream");
+        let z = &walks[from..];
+        for (t, chunk) in [(1, 64), (3, 5000), (4, CHUNK)] {
+            let st = pool(z, t, chunk, None, Some(t)).2;
+            assert_eq!((st.handed_over, st.segments, st.blocks), (Some(0), 0, 0));
+        }
+        agrees(z, "walks");
+        for at in [10, 5000, z.len() / 2, z.len() - 3] {
+            agrees(&z[..at], "walks, cut");
+            let mut bad = z.to_vec();
+            bad[at] ^= 16;
+            agrees(&bad, "walks, damaged");
+        }
+        for (end, want) in [(1, "gone"), (2, "the input's reader panicked")] {
+            for n in [2000, z.len() / 2] {
+                let r = Slow(Cursor::new(z[..n].to_vec()), 0, end);
+                let mut p = StreamPool::build(r, 3, Kernels::detect(), 8192, Some(3), None);
+                let e = loop {
+                    match p.next_block() {
+                        Ok(b) => assert!(b.is_some(), "the source fails first"),
+                        Err(e) => break e.to_string(),
+                    }
+                };
+                assert!(e.contains(want), "{e}");
+                assert!(p.next_block().is_err());
+            }
+        }
+        for n in 0..4 {
+            let mut p = StreamPool::new(Cursor::new(z.to_vec()), 4, Kernels::detect(), Some(4));
+            (0..n).for_each(|_| drop(p.next_block().map(|_| ())));
         }
     }
 

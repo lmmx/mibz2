@@ -155,7 +155,7 @@ struct Seq<R> {
     failed: Option<Error>,
 }
 
-struct Par {
+pub(crate) struct Par {
     dec: Arc<StreamDecoder>,
     feeder: Option<JoinHandle<()>>,
     read_error: Arc<Mutex<Option<io::Error>>>,
@@ -402,53 +402,9 @@ impl<R: Read + Send + 'static> BzReader<R> {
         )
     }
 
-    fn on(mut r: R, dec: StreamDecoder) -> Self {
-        let dec = Arc::new(dec);
-        let read_error = Arc::new(Mutex::new(None));
-        let (d, e) = (dec.clone(), read_error.clone());
-        let feeder = std::thread::Builder::new()
-            .name("mibz2-read".into())
-            .spawn(move || {
-                // (a panic in `r`'s read unwinds this thread: the guard then records it as
-                // the read's error and cancels the decode, so the reader is not left
-                // waiting for input that will never come)
-                let _unwind = CancelOnUnwind(&d, &e);
-                loop {
-                    // (a chunk the scanner is done with, where there is one: its bytes are
-                    // overwritten, so it is not zeroed again unless it grows; else a new one,
-                    // zeroed by the allocator, so that a short input touches only its pages)
-                    let mut buf = d.spare();
-                    if buf.capacity() < CHUNK {
-                        buf = vec![0u8; CHUNK];
-                    }
-                    buf.resize(CHUNK, 0);
-                    let n = match read_full(&mut r, &mut buf) {
-                        Ok(n) => n,
-                        Err(err) => {
-                            *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
-                            d.cancel();
-                            return;
-                        }
-                    };
-                    if n == 0 {
-                        break;
-                    }
-                    buf.truncate(n);
-                    if d.write(buf).is_err() {
-                        return;
-                    }
-                }
-                d.close();
-            })
-            .expect("spawn the bz2 reader thread");
+    fn on(r: R, dec: StreamDecoder) -> Self {
         BzReader {
-            inner: Inner::Par(Par {
-                dec,
-                feeder: Some(feeder),
-                read_error,
-                cur: Vec::new(),
-                at: 0,
-            }),
+            inner: Inner::Par(Par::new(r, dec)),
         }
     }
 }
@@ -613,6 +569,61 @@ impl<R: Read> BufRead for BzReader<R> {
 }
 
 impl Par {
+    /// `dec` over `r`, which a thread of its own reads
+    pub(crate) fn new(mut r: impl Read + Send + 'static, dec: StreamDecoder) -> Self {
+        let dec = Arc::new(dec);
+        let read_error = Arc::new(Mutex::new(None));
+        let (d, e) = (dec.clone(), read_error.clone());
+        let feeder = std::thread::Builder::new()
+            .name("mibz2-read".into())
+            .spawn(move || {
+                // (a panic in `r`'s read unwinds this thread: the guard then records it as
+                // the read's error and cancels the decode, so the reader is not left
+                // waiting for input that will never come)
+                let _unwind = CancelOnUnwind(&d, &e);
+                loop {
+                    // (a chunk the scanner is done with, where there is one: its bytes are
+                    // overwritten, so it is not zeroed again unless it grows; else a new one,
+                    // zeroed by the allocator, so that a short input touches only its pages)
+                    let mut buf = d.spare();
+                    if buf.capacity() < CHUNK {
+                        buf = vec![0u8; CHUNK];
+                    }
+                    buf.resize(CHUNK, 0);
+                    let n = match read_full(&mut r, &mut buf) {
+                        Ok(n) => n,
+                        Err(err) => {
+                            *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
+                            d.cancel();
+                            return;
+                        }
+                    };
+                    if n == 0 {
+                        break;
+                    }
+                    buf.truncate(n);
+                    if d.write(buf).is_err() {
+                        return;
+                    }
+                }
+                d.close();
+            })
+            .expect("spawn the bz2 reader thread");
+        Par {
+            dec,
+            feeder: Some(feeder),
+            read_error,
+            cur: Vec::new(),
+            at: 0,
+        }
+    }
+
+    /// The next block, in the buffer `spent` or another, or none at the end
+    #[cfg(feature = "par-fused")]
+    pub(crate) fn next_block(&self, spent: Vec<u8>) -> io::Result<Option<Vec<u8>>> {
+        self.dec.read_block(spent).map_err(|e| self.error(e))
+    }
+
     /// Drain whole decoded blocks directly into `buf` without `default_read_to_end`'s
     /// spare-capacity zero-initialization or intermediate chunking.
     fn read_to_end(&mut self, buf: &mut Vec<u8>) -> io::Result<usize> {
@@ -764,16 +775,14 @@ impl<R: Read> Seq<R> {
     }
 }
 
-impl<R> Drop for BzReader<R> {
+impl Drop for Par {
     fn drop(&mut self) {
-        if let Inner::Par(p) = &mut self.inner {
-            p.dec.cancel();
-            if let Some(h) = p.feeder.take() {
-                // (the feeder's next write fails once the decoder is cancelled; a feeder
-                // blocked in its source's read is left to finish that read)
-                if h.is_finished() {
-                    let _ = h.join();
-                }
+        self.dec.cancel();
+        if let Some(h) = self.feeder.take() {
+            // (the feeder's next write fails once the decoder is cancelled; a feeder
+            // blocked in its source's read is left to finish that read)
+            if h.is_finished() {
+                let _ = h.join();
             }
         }
     }
