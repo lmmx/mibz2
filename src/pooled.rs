@@ -24,11 +24,9 @@
 #[doc(hidden)]
 pub mod par_fused;
 
-#[cfg(feature = "stream-pool")]
-mod gate;
-#[cfg(feature = "stream-pool")]
-pub mod predict;
-#[cfg(feature = "stream-pool")]
+#[cfg(feature = "par-fused")]
+mod predict;
+#[cfg(feature = "par-fused")]
 #[doc(hidden)]
 pub mod stream_pool;
 

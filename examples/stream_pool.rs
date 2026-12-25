@@ -1,18 +1,14 @@
-//! Research only (`stream-pool`): one decode of a .bz2 file, an arm a process, for
+//! One decode of a .bz2 file by a reader, an arm a process, for
 //! research/composition-probes/stream-source-pool/. `stream_pool ARM FILE THREADS [check]` prints
 //! wall seconds (open to the last block lent, threads joined), process CPU seconds, peak RSS KiB,
 //! bytes, and with `check` the output's CRC-32 (its blocks', in order; outside any timing).
 //!
-//! Arms: `serial` (production's `BzReader::parallel` over the file), `pool` (`StreamPool` over
-//! the file), `mem` (the file read whole, then the in-memory pool on the same threads), `route` (`pool`
-//! or `serial`, as the first block's header says, src/pooled/predict.rs). A pool's
-//! arm may end in `-wN` (N decoding threads in place of THREADS, the caller among them) and
-//! `-cN` (at most N of them past a block's symbols while blocks walk, src/pooled/gate.rs), the
-//! latter as `-cNt` (they share N sets of buffers), `-cNs` (held from the first block), `-cNf`
-//! (one thread at a time reads symbols) or any of the three together, as `-cNtsf`.
+//! Arms: `api` (`BzReader::parallel`, as this machine is planned), `serial` (the stream decoder,
+//! `BzReader::parallel_with`), `pool` (the whole-block pool, `BzReader::parallel_pooled`, whatever the
+//! machine; `pool-wN` decodes on N threads in place of THREADS, the caller among them).
 
-use mibz2::pooled::stream_pool::{Hold, StreamPool};
-use std::io::{BufRead, Read};
+use mibz2::{BzReader, Kernels};
+use std::io::BufRead;
 use std::time::Instant;
 
 fn cpu() -> f64 {
@@ -77,65 +73,27 @@ fn main() {
             c = crc(c, b);
         }
     };
-    let mut note = String::new();
     let (t, c0) = (Instant::now(), cpu());
-    let open = || std::fs::File::open(file).expect("open");
-    let mut parts = arm.split('-');
-    let arm = parts.next().expect("an arm");
-    let (mut workers, mut hold) = (threads, None);
-    let mut over = None;
-    for p in parts {
-        match p.split_at(1) {
-            ("w", n) => workers = n.parse().expect("the threads"),
-            ("c", n) => {
-                let n: String = n.into();
-                let digits = n.trim_end_matches(['t', 's', 'f']);
-                let mut h = Hold::at(digits.parse().expect("the cap"));
-                h.share = n.contains('t');
-                h.from_start = n.contains('s');
-                h.fronts = n.contains('f').then_some(1);
-                hold = Some(h);
-            }
-            // the stream decoder takes over where a run of blocks walks
-            ("h", _) => over = Some(threads),
-            _ => panic!("arm option {p}"),
+    let r = std::fs::File::open(file).expect("open");
+    match arm.split_once("-w") {
+        Some(("pool", n)) => {
+            let n = n.parse().expect("the threads");
+            drain(BzReader::parallel_pooled(r, n, threads), sink)
         }
-    }
-    match arm {
-        "serial" => drain(mibz2::BzReader::parallel(open(), threads), sink),
-        "mem" => {
-            let mut v = Vec::new();
-            open().read_to_end(&mut v).expect("read");
-            let r = mibz2::BzReader::parallel_in_memory_held(v, threads, workers - 1, hold);
-            drain(r, sink);
-        }
-        "pool" => {
-            let mut sink = sink;
-            let mut p = StreamPool::held(open(), workers, mibz2::Kernels::detect(), hold, over);
-            while let Some(b) = p.next_block().expect("decode") {
-                sink(b);
-            }
-            note = format!("{:?}", p.stats());
-        }
-        "route" => {
-            let mut sink = sink;
-            let (suits, r) = mibz2::pooled::predict::look(open());
-            note = format!("suits the pool: {suits}");
-            if suits {
-                let mut p = StreamPool::held(r, workers, mibz2::Kernels::detect(), hold, over);
-                while let Some(b) = p.next_block().expect("decode") {
-                    sink(b);
-                }
-                note = format!("{note} {:?}", p.stats());
-            } else {
-                drain(mibz2::BzReader::parallel(r, threads), sink);
-            }
+        None if arm == "pool" => drain(BzReader::parallel_pooled(r, threads, threads), sink),
+        None if arm == "api" => drain(BzReader::parallel(r, threads), sink),
+        None if arm == "serial" => {
+            let slots = mibz2::parallel::SLOTS_PER_THREAD * threads;
+            drain(
+                BzReader::parallel_with(r, threads, slots, Kernels::detect()),
+                sink,
+            )
         }
         _ => panic!("arm {arm}"),
     }
     let wall = t.elapsed().as_secs_f64();
     println!(
-        "{}\t{threads}\t{wall:.6}\t{:.2}\t{}\t{n}\t{:08x}\t{note}",
+        "{}\t{threads}\t{wall:.6}\t{:.2}\t{}\t{n}\t{:08x}",
         a[1],
         cpu() - c0,
         hwm(),

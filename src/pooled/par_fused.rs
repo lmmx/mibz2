@@ -78,12 +78,6 @@ pub(super) struct Decoder {
     pub(super) scratch: Scratch<OpenCells>,
     scan: ScanScratch,
     pub(super) syms: SymBuf,
-    /// Research: the pool's hold on back halves
-    #[cfg(feature = "stream-pool")]
-    pub(super) gate: Option<Arc<super::gate::Gate>>,
-    /// The next block's place among those the gate orders (no two at once have the same)
-    #[cfg(feature = "stream-pool")]
-    pub(super) order: u64,
 }
 
 /// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
@@ -153,14 +147,6 @@ pub(super) fn decode_candidate(
     take_buf: impl FnOnce(usize) -> Vec<u8>,
 ) -> Option<Done> {
     let res = catch_unwind(AssertUnwindSafe(|| {
-        #[cfg(feature = "stream-pool")]
-        let gate = dec.gate.clone();
-        #[cfg(feature = "stream-pool")]
-        let mut front = gate.as_deref().and_then(|g| g.front(dec.order));
-        #[cfg(feature = "stream-pool")]
-        if let Some(s) = front.as_mut().and_then(|f| f.syms.take()) {
-            dec.syms = s;
-        }
         let mut br = Bits::at(item_window(data, bit), bit);
         let item = block::read_item_compact_with_scratch(
             &mut br,
@@ -168,8 +154,6 @@ pub(super) fn decode_candidate(
             mem::take(&mut dec.syms),
             &mut dec.scan,
         );
-        #[cfg(feature = "stream-pool")]
-        drop(front);
         if br.overran() {
             if let Ok((CompactItem::Block(b), _)) = item {
                 dec.syms = b.syms;
@@ -193,32 +177,10 @@ pub(super) fn decode_candidate(
             }
         };
         let crc = b.crc;
-        #[cfg(feature = "stream-pool")]
-        let mut permit = gate.as_deref().map(|g| g.back(dec.order));
-        #[cfg(feature = "stream-pool")]
-        let scratch = permit
-            .as_mut()
-            .and_then(|p| p.scratch.as_mut())
-            .unwrap_or(&mut dec.scratch);
-        #[cfg(not(feature = "stream-pool"))]
-        let scratch = &mut dec.scratch;
-        let bytes = decode_owned(&mut b, k, scratch, |n, s| {
-            #[cfg(feature = "stream-pool")]
-            let s = match &gate {
-                Some(g) => g.keep(s).unwrap_or_default(),
-                None => s,
-            };
+        let bytes = decode_owned(&mut b, k, &mut dec.scratch, |n, s| {
             dec.syms = s;
             take_buf(n)
         });
-        #[cfg(feature = "stream-pool")]
-        let walked = !crate::bwt::InverseBwt::took_cells(&scratch.inverse);
-        #[cfg(feature = "stream-pool")]
-        if let (Some(p), Ok(v)) = (&mut permit, &bytes) {
-            p.decoded(v.len(), walked);
-        }
-        #[cfg(feature = "stream-pool")]
-        drop(permit);
         if dec.syms.bytes.capacity() == 0 {
             dec.syms = mem::take(&mut b.syms);
         }
@@ -268,9 +230,6 @@ struct Pool<D> {
     front_cv: Condvar,
     /// Woken only when `workers_waiting > 0` and the window/ready cap opens or `stop` is set.
     work_cv: Condvar,
-    /// Research: the hold on back halves
-    #[cfg(feature = "stream-pool")]
-    gate: Option<Arc<super::gate::Gate>>,
 }
 
 impl<D: AsRef<[u8]>> Pool<D> {
@@ -320,8 +279,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }),
             front_cv: Condvar::new(),
             work_cv: Condvar::new(),
-            #[cfg(feature = "stream-pool")]
-            gate: None,
         })
     }
 
@@ -510,16 +467,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     fn worker_loop(&self, k: Kernels) {
-        #[allow(unused_mut)]
         let mut dec = Decoder::default();
-        #[cfg(feature = "stream-pool")]
-        dec.gate.clone_from(&self.gate);
         let data = self.data.as_ref();
         while let Some(i) = self.claim_work_blocking() {
-            #[cfg(feature = "stream-pool")]
-            {
-                dec.order = i as u64;
-            }
             let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
                 self.take_buf(n)
             });
@@ -788,21 +738,6 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
 
 impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
     pub(crate) fn new(data: D, workers: usize) -> Self {
-        Self::held(
-            data,
-            workers,
-            #[cfg(feature = "stream-pool")]
-            None,
-        )
-    }
-
-    /// `new`; under `stream-pool`, with at most `hold` threads past a block's symbols while
-    /// blocks walk (gate.rs)
-    pub(crate) fn held(
-        data: D,
-        workers: usize,
-        #[cfg(feature = "stream-pool")] hold: Option<super::gate::Hold>,
-    ) -> Self {
         let k = Kernels::detect();
         let total_cores = workers.saturating_add(1);
         let Some(pool) = Pool::new(data.clone(), total_cores, &[]) else {
@@ -817,11 +752,6 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 delivered: 0,
                 fell_back: true,
             };
-        };
-        #[cfg(feature = "stream-pool")]
-        let pool = Pool {
-            gate: hold.map(|h| Arc::new(super::gate::Gate::new(h))),
-            ..pool
         };
         let pool = Arc::new(pool);
         let mut handles = Vec::with_capacity(workers);
@@ -892,10 +822,6 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 }
                 NextStep::Waiting(need_i) => {
                     if let Some(j) = pool.try_claim_work() {
-                        #[cfg(feature = "stream-pool")]
-                        {
-                            self.decoder.order = j as u64;
-                        }
                         let res = decode_candidate(
                             pool.data.as_ref(),
                             pool.cands[j],

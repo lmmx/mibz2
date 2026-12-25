@@ -1,7 +1,5 @@
-//! Research only (`stream-pool`, never default; investigation
-//! `decoder-composition--stream-source-pool`, research/composition-probes/stream-source-pool/):
-//! the whole-block pool over any `Read`, without the serial Huffman scanner that
-//! `BzReader::parallel` puts in front of its workers.
+//! The whole-block pool over any `Read` (`BzReader::parallel` where `parallel::stream_pool_plan`
+//! holds), without the serial Huffman scanner that the stream decoder puts in front of its workers.
 //!
 //! Three owners, one direction of flow:
 //!
@@ -17,6 +15,11 @@
 //!   A candidate is only ever a cache of the chain's next answer. So a missing or refused one costs
 //!   one block's decode, not a fallback decoder, and every error is raised by production's code
 //!   at production's place. While the next block is being decoded the caller decodes another.
+//!
+//! A block the open kernel refuses is inverted by a walk over a table, and ten of those at once
+//! cost more on a shared cache than the stream decoder's six. Headers tell such blocks apart
+//! (predict.rs), so the feeder looks at them, and where a run starts, from the first block or
+//! later, the chain passes to a stream decoder that reads on from the same feeder. It never passes back.
 #![forbid(unsafe_code)]
 
 use std::collections::VecDeque;
@@ -26,8 +29,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
-use super::gate::Gate;
-pub use super::gate::Hold;
 use super::par_fused::{decode_candidate, Decoder, Done};
 use super::predict;
 use crate::parallel::StreamDecoder;
@@ -103,8 +104,6 @@ pub struct Stats {
     pub carried: u64,
     pub candidates: u64,
     pub fresh_out: u64,
-    /// blocks that waited to be inverted (gate.rs)
-    pub held: u64,
     /// blocks delivered before the stream decoder took over, if it did
     pub handed_over: Option<u64>,
 }
@@ -146,8 +145,6 @@ struct Shared {
     lie_every: Option<u64>,
     window: usize,
     floor: usize,
-    /// the hold on back halves while blocks walk, if any
-    gate: Option<Arc<Gate>>,
     /// the threads of the stream decoder that takes over where every block walks, if one does
     hand_over: Option<usize>,
     stop: AtomicBool,
@@ -236,7 +233,6 @@ impl Shared {
 
     fn decode(&self, dec: &mut Decoder, k: Kernels, job: (u64, u64, u32, Arc<Segment>)) {
         let (n, bit, level, seg) = job;
-        dec.order = n;
         let res = decode_candidate(seg.data(), bit - seg.base * 8, level, k, dec, |n| {
             self.take_buf(n)
         })
@@ -262,14 +258,8 @@ impl Shared {
         }
     }
 
-    fn decoder(&self) -> Decoder {
-        let mut dec = Decoder::default();
-        dec.gate.clone_from(&self.gate);
-        dec
-    }
-
     fn worker(&self, k: Kernels) {
-        let mut dec = self.decoder();
+        let mut dec = Decoder::default();
         let mut st = self.lock();
         loop {
             if self.stop.load(Ordering::Acquire) || st.passing {
@@ -632,26 +622,13 @@ pub struct StreamPool {
 }
 
 impl StreamPool {
-    pub fn new(r: impl Read + Send + 'static, threads: usize, k: Kernels) -> Self {
-        Self::build(
-            r,
-            threads,
-            k,
-            CHUNK,
-            None,
-            None,
-            #[cfg(test)]
-            None,
-        )
-    }
-
-    /// `new`, with the blocks held as `hold` says while they walk (gate.rs), or the input handed
-    /// to the stream decoder of `hand_over` threads where a run of them starts
-    pub fn held(
+    /// `r` on `threads` threads. Where the headers say the input does not suit the pool
+    /// (predict.rs), from its first block or from a later one on, the stream decoder of `hand_over` threads
+    /// takes it, if that is given.
+    pub fn new(
         r: impl Read + Send + 'static,
         threads: usize,
         k: Kernels,
-        hold: Option<Hold>,
         hand_over: Option<usize>,
     ) -> Self {
         Self::build(
@@ -659,27 +636,7 @@ impl StreamPool {
             threads,
             k,
             CHUNK,
-            hold,
             hand_over,
-            #[cfg(test)]
-            None,
-        )
-    }
-
-    /// `new`, reading `chunk` bytes a segment (a multiple of 4, 64 at least)
-    pub fn with_chunk(
-        r: impl Read + Send + 'static,
-        threads: usize,
-        k: Kernels,
-        chunk: usize,
-    ) -> Self {
-        Self::build(
-            r,
-            threads,
-            k,
-            chunk.max(64),
-            None,
-            None,
             #[cfg(test)]
             None,
         )
@@ -690,7 +647,6 @@ impl StreamPool {
         threads: usize,
         k: Kernels,
         chunk: usize,
-        hold: Option<Hold>,
         hand_over: Option<usize>,
         #[cfg(test)] lie_every: Option<u64>,
     ) -> Self {
@@ -702,7 +658,6 @@ impl StreamPool {
             lie_every,
             window,
             floor: (threads + 4).min(window),
-            gate: hold.map(|h| Arc::new(Gate::new(h))),
             hand_over,
             stop: AtomicBool::new(false),
             state: Mutex::new(State {
@@ -731,7 +686,7 @@ impl StreamPool {
             work_cv: Condvar::new(),
             feed_cv: Condvar::new(),
         });
-        let dec = shared.decoder();
+        let dec = Decoder::default();
         let s = shared.clone();
         let feeder = std::thread::Builder::new()
             .name("mibz2-read".into())
@@ -756,10 +711,7 @@ impl StreamPool {
     }
 
     pub fn stats(&self) -> Stats {
-        Stats {
-            held: self.shared.gate.as_ref().map_or(0, |g| g.held()),
-            ..self.shared.lock().stats
-        }
+        self.shared.lock().stats
     }
 
     /// The block lent
@@ -921,13 +873,7 @@ impl StreamPool {
             if here == Some(true) {
                 return self.pop(&mut st);
             }
-            // (while blocks are held the workers are enough, and this thread must be free to
-            // deliver)
-            let spared = shared
-                .gate
-                .as_ref()
-                .is_some_and(|g| g.enough(st.workers.len()));
-            let job = if spared { None } else { shared.claim(&mut st) };
+            let job = shared.claim(&mut st);
             if job.is_none() && st.closing && st.next == st.first {
                 return None;
             }
@@ -980,19 +926,6 @@ impl Drop for StreamPool {
     }
 }
 
-/// `r` decoded on `threads` threads (the caller among them), each block to `sink` in order
-pub fn decode_reader(
-    r: impl Read + Send + 'static,
-    threads: usize,
-    mut sink: impl FnMut(&[u8]),
-) -> io::Result<Stats> {
-    let mut p = StreamPool::new(r, threads, Kernels::detect());
-    while let Some(b) = p.next_block()? {
-        sink(b);
-    }
-    Ok(p.stats())
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1036,7 +969,7 @@ mod tests {
     }
 
     fn production(z: &[u8]) -> (Vec<u8>, Option<String>) {
-        let mut r = BzReader::parallel(Cursor::new(z.to_vec()), 2);
+        let mut r = BzReader::parallel_with(Cursor::new(z.to_vec()), 2, 8, Kernels::detect());
         let mut out = Vec::new();
         let e = r.read_to_end(&mut out).err().map(|e| e.to_string());
         (out, e)
@@ -1050,20 +983,7 @@ mod tests {
         over: Option<usize>,
     ) -> (Vec<u8>, Option<String>, Stats) {
         let r = Cursor::new(z.to_vec());
-        drain(StreamPool::build(
-            r,
-            t,
-            Kernels::detect(),
-            chunk,
-            (chunk == 65_536).then_some(Hold {
-                share: t > 2,
-                from_start: t > 2,
-                fronts: (t > 1).then_some(1),
-                ..Hold::at(1)
-            }),
-            over,
-            lie,
-        ))
+        drain(StreamPool::build(r, t, Kernels::detect(), chunk, over, lie))
     }
 
     fn agrees(z: &[u8], what: &str) {
@@ -1150,7 +1070,7 @@ mod tests {
             let r = Slow(Cursor::new(z[..z.len() * 9 / 10].to_vec()), 0, end);
             let over = Some(3);
             let k = Kernels::detect();
-            let mut p = StreamPool::build(r, 3, k, 8192, None, over, None);
+            let mut p = StreamPool::build(r, 3, k, 8192, over, None);
             let e = loop {
                 match p.next_block() {
                     Ok(b) => assert!(b.is_some(), "the source fails first"),
@@ -1166,7 +1086,7 @@ mod tests {
         }
         for n in (0..40).step_by(3) {
             let r = Cursor::new(z.clone());
-            let mut p = StreamPool::held(r, 4, Kernels::detect(), None, Some(4));
+            let mut p = StreamPool::new(r, 4, Kernels::detect(), Some(4));
             for _ in 0..n {
                 let _ = p.next_block();
             }
@@ -1245,7 +1165,7 @@ mod tests {
                 z[..z.len() - 50].to_vec()
             };
             let r = Slow(Cursor::new(z), 0, end);
-            let mut p = StreamPool::with_chunk(r, 3, Kernels::detect(), 8192);
+            let mut p = StreamPool::build(r, 3, Kernels::detect(), 8192, None, None);
             let mut out = Vec::new();
             let got = loop {
                 match p.next_block() {
@@ -1272,7 +1192,14 @@ mod tests {
     fn dropped_early() {
         let z = sample();
         for n in 0..12 {
-            let mut p = StreamPool::with_chunk(Cursor::new(z.clone()), 4, Kernels::detect(), 4096);
+            let mut p = StreamPool::build(
+                Cursor::new(z.clone()),
+                4,
+                Kernels::detect(),
+                4096,
+                None,
+                None,
+            );
             for _ in 0..n {
                 let _ = p.next_block();
             }

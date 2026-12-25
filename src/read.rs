@@ -43,6 +43,32 @@ enum Inner<R> {
     Seq(Box<Seq<R>>),
     Par(Par),
     Pool(Box<PoolRead>),
+    #[cfg(feature = "par-fused")]
+    Stream(Box<StreamRead>),
+}
+
+/// `parallel`'s reader where `parallel::stream_pool_plan` holds: the whole-block pool's blocks
+/// over the source, lent
+#[cfg(feature = "par-fused")]
+struct StreamRead {
+    pool: crate::pooled::stream_pool::StreamPool,
+    /// how much of the block lent is read
+    at: usize,
+}
+
+#[cfg(feature = "par-fused")]
+impl StreamRead {
+    fn fill_buf(&mut self) -> io::Result<&[u8]> {
+        if self.at >= self.pool.cur().len() {
+            self.at = 0;
+            self.pool.next_block()?;
+        }
+        Ok(&self.pool.cur()[self.at..])
+    }
+
+    fn consume(&mut self, amt: usize) {
+        self.at = (self.at + amt).min(self.pool.cur().len());
+    }
 }
 
 /// An in-memory input the pool reads (`parallel_in_memory`), shared with production's reader
@@ -80,11 +106,16 @@ impl PoolRead {
         }
     }
 
-    /// Production's reader (`BzReader::parallel`) on the whole input, past the `delivered`
+    /// The stream decoder's reader (`BzReader::parallel_with`) on the whole input, past the `delivered`
     /// bytes the pool handed out: the pool's blocks were production's, so the rest, and any
     /// error, are exactly what production would give next
     fn hand_over(&self, delivered: u64) -> io::Result<BzReader<io::Cursor<Shared>>> {
-        let mut r = BzReader::parallel(io::Cursor::new(self.lent.data().clone()), self.threads);
+        let mut r = BzReader::parallel_with(
+            io::Cursor::new(self.lent.data().clone()),
+            self.threads,
+            SLOTS_PER_THREAD * self.threads.max(1),
+            Kernels::detect(),
+        );
         let mut skip = delivered;
         while skip > 0 {
             let n = r
@@ -172,7 +203,7 @@ impl<R> BzReader<R> {
     pub fn parallel_decoder(&self) -> Option<&StreamDecoder> {
         match &self.inner {
             Inner::Par(p) => Some(&p.dec),
-            Inner::Seq(_) | Inner::Pool(_) => None,
+            _ => None,
         }
     }
 }
@@ -216,26 +247,6 @@ impl<T: AsRef<[u8]> + Send + Sync + 'static> BzReader<io::Cursor<T>> {
             None => BzReader::parallel(io::Cursor::new(data), threads),
         }
     }
-
-    /// Research (`stream-pool`): `parallel_in_memory_as` on `Some(workers)`, with at most
-    /// `hold` threads past a block's symbols while blocks walk (src/pooled/gate.rs)
-    #[cfg(feature = "stream-pool")]
-    #[doc(hidden)]
-    pub fn parallel_in_memory_held(
-        data: T,
-        threads: usize,
-        workers: usize,
-        hold: Option<crate::pooled::stream_pool::Hold>,
-    ) -> Self {
-        BzReader {
-            inner: Inner::Pool(Box::new(PoolRead {
-                lent: crate::pooled::Lent::held(Shared(Arc::new(data)), workers, hold),
-                threads,
-                at: 0,
-                rest: None,
-            })),
-        }
-    }
 }
 
 impl<R: Read + Send + 'static> BzReader<R> {
@@ -243,7 +254,15 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// blocks in flight (`parallel::SLOTS_PER_THREAD`), spent as `StreamDecoder::new` plans them (a block a worker, or teams
     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
+    ///
+    /// From eight threads on eight or more physical cores with their SMT siblings, and no CPU quota
+    /// (`parallel::stream_pool_plan`), a pool of threads reads and decodes whole blocks instead,
+    /// while the blocks' headers say that suits them: the same bytes, and the same errors at the same place.
     pub fn parallel(r: R, threads: usize) -> Self {
+        #[cfg(feature = "par-fused")]
+        if let Some(decoding) = crate::parallel::stream_pool_here(threads, Kernels::detect()) {
+            return Self::parallel_pooled(r, decoding, threads);
+        }
         Self::parallel_with(
             r,
             threads,
@@ -252,7 +271,21 @@ impl<R: Read + Send + 'static> BzReader<R> {
         )
     }
 
-    /// `parallel`, with the blocks in flight (`slots`, at least `threads`; scaled to the
+    /// Testing and the harness: `parallel` on the whole-block pool wherever this runs, decoding on
+    /// `decoding` threads, or as `threads` plan the stream decoder where the blocks don't suit it
+    #[cfg(feature = "par-fused")]
+    #[doc(hidden)]
+    pub fn parallel_pooled(r: R, decoding: usize, threads: usize) -> Self {
+        let k = Kernels::detect();
+        BzReader {
+            inner: Inner::Stream(Box::new(StreamRead {
+                pool: crate::pooled::stream_pool::StreamPool::new(r, decoding, k, Some(threads)),
+                at: 0,
+            })),
+        }
+    }
+
+    /// The stream decoder at `threads` as it plans them, with the blocks in flight (`slots`, at least `threads`; scaled to the
     /// teams where it plans teams) and the kernels given
     pub fn parallel_with(r: R, threads: usize, slots: usize, kernels: Kernels) -> Self {
         Self::on(r, StreamDecoder::new(threads, slots, kernels))
@@ -470,6 +503,14 @@ impl<R: Read> Read for BzReader<R> {
                 p.consume(n);
                 Ok(n)
             }
+            #[cfg(feature = "par-fused")]
+            Inner::Stream(p) => {
+                let b = p.fill_buf()?;
+                let n = buf.len().min(b.len());
+                buf[..n].copy_from_slice(&b[..n]);
+                p.consume(n);
+                Ok(n)
+            }
         }
     }
 
@@ -478,6 +519,19 @@ impl<R: Read> Read for BzReader<R> {
             Inner::Seq(s) => s.read_to_end(buf),
             Inner::Par(p) => p.read_to_end(buf),
             Inner::Pool(p) => {
+                let start = buf.len();
+                loop {
+                    let b = p.fill_buf()?;
+                    if b.is_empty() {
+                        return Ok(buf.len() - start);
+                    }
+                    let n = b.len();
+                    buf.extend_from_slice(b);
+                    p.consume(n);
+                }
+            }
+            #[cfg(feature = "par-fused")]
+            Inner::Stream(p) => {
                 let start = buf.len();
                 loop {
                     let b = p.fill_buf()?;
@@ -541,6 +595,8 @@ impl<R: Read> BufRead for BzReader<R> {
                 Ok(&p.cur[p.at..])
             }
             Inner::Pool(p) => p.fill_buf(),
+            #[cfg(feature = "par-fused")]
+            Inner::Stream(p) => p.fill_buf(),
         }
     }
 
@@ -550,6 +606,8 @@ impl<R: Read> BufRead for BzReader<R> {
             Inner::Seq(s) => s.at = (s.at + amt).min(s.out.len()),
             Inner::Par(p) => p.at = (p.at + amt).min(p.cur.len()),
             Inner::Pool(p) => p.consume(amt),
+            #[cfg(feature = "par-fused")]
+            Inner::Stream(p) => p.consume(amt),
         }
     }
 }
@@ -997,7 +1055,12 @@ mod in_memory_tests {
             for threads in [2, 10] {
                 for step in [0usize, 1, 4096, 1 << 20] {
                     let want = drain(
-                        BzReader::parallel(io::Cursor::new(data.clone()), threads),
+                        BzReader::parallel_with(
+                            io::Cursor::new(data.clone()),
+                            threads,
+                            4 * threads,
+                            Kernels::detect(),
+                        ),
                         step,
                     );
                     for workers in [1, 3, 9] {
@@ -1018,8 +1081,13 @@ mod in_memory_tests {
                     }
                 }
                 let mut a = Vec::new();
-                let ra =
-                    BzReader::parallel(io::Cursor::new(data.clone()), threads).read_to_end(&mut a);
+                let ra = BzReader::parallel_with(
+                    io::Cursor::new(data.clone()),
+                    threads,
+                    4 * threads,
+                    Kernels::detect(),
+                )
+                .read_to_end(&mut a);
                 let mut b = Vec::new();
                 let rb = BzReader::parallel_in_memory_as(data.clone(), threads, Some(9))
                     .read_to_end(&mut b);
