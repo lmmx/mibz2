@@ -1,10 +1,10 @@
-id = "stream-dispatch-i9-queue"
+id = "release-0-5-38"
 holder = "claude-code"
-instance = "de03f41b6a313751"
-session = "fb17af145f4b"
-claimed_at = "2026-12-25T13:37:12+00:00"
-expires = "2026-12-25T16:37:12+00:00"
-owned_paths = ["bench/workstation-queue.txt"]
-mechanisms = ["workstation-queue"]
+instance = "aa6bd71e77332157"
+session = "7d14c4103db8"
+claimed_at = "2026-12-25T13:39:45+00:00"
+expires = "2026-12-26T01:39:45+00:00"
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0538"]
 base = "b6bdc98fe1c523bfb35ea387d86411cf6fc051ab"
 released = false
