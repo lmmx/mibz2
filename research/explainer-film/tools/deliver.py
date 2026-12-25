@@ -79,7 +79,7 @@ def film_and_chapters(master, out, words, voice):
     folder.mkdir(exist_ok=True)
     total = 0.0
     for k, c in enumerate(chapters, 1):
-        part = folder / f"{k}-{slug(c['name'])}.mp4"
+        part = folder / f"{k:02}-{slug(c['name'])}.mp4"
         length = c["end"] - c["start"]
         frames = round(length * 30)
         # Counted in frames: cut by time, a copy also takes the first frames of the next chapter, which are stored early
