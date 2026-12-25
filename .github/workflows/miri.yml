@@ -135,21 +135,24 @@ jobs:
         run: cargo miri test --lib -- miri_
       # the compact handover's AVX2 kernels (`runs::front_avx2_u8`, `mtf::mtf_avx2_compact`;
       # #3399's B5): without these target features Miri selects only the scalar paths, so the
-      # step above never reaches them. `miri_runs_avx2_kernels_selected` compiles only with
+      # step above never reaches them, nor `rle::find_runs_avx2`. `miri_runs_avx2_kernels_selected` compiles only with
       # them and asserts the AVX2 kernels are the ones chosen.
       - name: The compact AVX2 kernels' tests are selected
         env:
           RUSTFLAGS: -C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq
         run: |
-          cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges --list 2>/dev/null | tee avx2-list.txt
+          cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges rle::tests::miri_ --list 2>/dev/null | tee avx2-list.txt
           grep -q '^runs::tests::miri_runs_avx2_kernels_selected:' avx2-list.txt
           grep -q '^runs::tests::miri_compact_runs_front_parity:' avx2-list.txt
+          grep -q '^runs::tests::miri_compact_front_takes_symbol_256:' avx2-list.txt
+          grep -q '^rle::tests::miri_edge_runs:' avx2-list.txt
+          grep -q '^rle::tests::miri_rle_seams_carry_and_unfinished:' avx2-list.txt
           grep -q '^mtf::compact_tests::miri_compact_mtf_pos256_edges:' avx2-list.txt
           grep -q '^block::tests::miri_compact_decode_and_pos256_edges:' avx2-list.txt
       - name: Miri, the compact AVX2 kernels
         env:
           RUSTFLAGS: -C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq
-        run: cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges
+        run: cargo miri test --lib -- miri_compact miri_runs_avx2_kernels_selected miri_runs_front_word_boundaries_and_edges rle::tests::miri_
       # the memory-lever experiment's staged Cells kernel (`memory-lever`, research): its
       # unsafe regions against the original induction, and the store fence's model (the
       # lazy kernel's tests ran above, without the feature)
