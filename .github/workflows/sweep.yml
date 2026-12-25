@@ -28,36 +28,43 @@ env:
   CARGO_TERM_COLOR: never
 
 jobs:
-  placement:
+  own-scratch:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
       fail-fast: false
       matrix:
         job: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      D: research/composition-probes/program-retained-ranks/own-scratch
     steps:
-      - uses: actions/checkout@v6
+      - name: Only an EPYC 9V45 counts
+        id: cpu
+        run: |
+          m=$(grep -m1 '^model name' /proc/cpuinfo | cut -d: -f2)
+          echo "CPU$m"
+          if [[ "$m" == *"EPYC 9V45"* ]]; then echo "go=1" >> "$GITHUB_OUTPUT"; fi
+      - if: steps.cpu.outputs.go
+        uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - uses: dtolnay/rust-toolchain@1.99.1
-      - name: Build the four arms
+      - if: steps.cpu.outputs.go
+        uses: dtolnay/rust-toolchain@1.99.1
+      - name: Build the three arms
+        if: steps.cpu.outputs.go
         run: |
+          python3 $D/score.py --self-test
           mkdir -p bin corpora
-          git fetch -q origin research/program-retained-ranks
-          B=371555799c H=21115bc3d4400290bd5f465c7b2c7987d012da1b A="-C llvm-args=-align-all-functions=6"
-          git worktree add -q --detach src-base $B; git worktree add -q --detach src-base64 $B
-          git worktree add -q --detach src-head $H; git worktree add -q --detach src-head64 $H
-          # rust-toolchain.toml's components, once: builds side by side raced to install them
-          (cd src-base && cargo -V && cargo clippy -V && cargo fmt --version)
-          build() { # NAME FLAGS
-            (cd "src-$1" && RUSTFLAGS="$2" cargo build -q --release --locked --example ab)
-            cp "src-$1/target/release/examples/ab" "bin/$1"
-          }
-          build base "" & p=$!; build head ""; wait $p
-          build base64 "$A" & p=$!; build head64 "$A"; wait $p
-          for a in base head base64 head64; do
-            nm -C --defined-only "bin/$a" | grep -E 'mibz2::mtf::mtf_avx2_compact' | sed "s/^/$a /"
+          git worktree add -q --detach src-base eef547f6728bc49e9060be252e12f1c14a689ec7
+          git worktree add -q --detach src-head e130308b52459f7702b287ab0322737aaeee2d94
+          git worktree add -q --detach src-fix 85303eb54c52b42f7bbab6ed8c52a8717baea6b2
+          # one after another: builds side by side raced to install the toolchain's components
+          for a in base head fix; do
+            (cd "src-$a" && cargo build -q --release --locked --example ab)
+            cp "src-$a/target/release/examples/ab" "bin/$a"
+            nm -C --defined-only "bin/$a" | grep -E 'mibz2::(mtf::mtf_avx2_compact|block::decode_runs_bmi2|bwt::room_segments|rle::unrle_avx2)' | sed "s/^/$a /"
           done
           bin/base gen corpora 4
       - name: Measure
-        run: python3 research/composition-probes/program-retained-ranks/placement/pair.py bin corpora 120 60
+        if: steps.cpu.outputs.go
+        run: python3 $D/pair.py bin corpora 200
