@@ -3,12 +3,12 @@
 use super::*;
 
 #[derive(Debug, Eq, PartialEq)]
-struct Budget {
-    capacity: usize,
-    workers: usize,
+pub(super) struct Budget {
+    pub(super) capacity: usize,
+    pub(super) workers: usize,
 }
 
-fn budget(data: &[u8], bits: &[u64], levels: &[u32], workers: usize) -> Option<Budget> {
+pub(super) fn budget(data: &[u8], bits: &[u64], levels: &[u32], workers: usize) -> Option<Budget> {
     if bits.is_empty() || bits.len() > MAX_BLOCKS || bits.len() != levels.len() {
         return None;
     }

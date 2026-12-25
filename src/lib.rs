@@ -109,6 +109,7 @@ pub mod crc;
 #[doc(hidden)]
 pub mod dose;
 mod huff;
+mod into;
 // (research only: the phase attribution's per-thread counters, with `phase-counters`)
 // (research only: the lazy kernel's induction, recorded, with `induction-trace`)
 #[cfg(feature = "induction-trace")]
@@ -182,6 +183,7 @@ pub use coop::wait_stats;
 #[cfg(feature = "walk-stats")]
 #[doc(hidden)]
 pub use coop::walk_stats;
+pub use into::{decode_parallel_into, OutputBuffer};
 pub use parallel::{BlockGuard, StreamDecoder};
 pub use read::{scan, BlockSpan, BzReader, Scan};
 
@@ -1284,6 +1286,16 @@ pub(crate) fn decode_parallel_shaped(
     threads: usize,
     shape: whole::Shape,
 ) -> Result<Vec<u8>, Error> {
+    with_stream_blocks(data, threads, |next| whole::assemble(shape, next))
+}
+
+/// `body` given the blocks of `data` in order from a `StreamDecoder` on `threads` threads, each
+/// as `whole::assemble` takes them: a spent buffer in, the next block out
+pub(crate) fn with_stream_blocks<T>(
+    data: &[u8],
+    threads: usize,
+    body: impl FnOnce(&mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>) -> T,
+) -> T {
     let dec = StreamDecoder::new(
         threads,
         parallel::SLOTS_PER_THREAD * threads.max(1),
@@ -1303,7 +1315,7 @@ pub(crate) fn decode_parallel_shaped(
             dec.close();
         });
         // each block copied in as it comes, whole, its buffer given back for the next
-        let res = whole::assemble(shape, |spent| dec.read_block(spent).transpose());
+        let res = body(&mut |spent| dec.read_block(spent).transpose());
         dec.cancel();
         res
     })

@@ -412,6 +412,12 @@ impl<'a> Pool<'a> {
 /// Walk in bit order after joining. Even a valid-looking false magic or an
 /// extra candidate after the end must invalidate the speculative destination.
 fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
+    chained(data, bits, plans, bits.len())
+}
+
+/// `valid`'s walk, stopped with success at candidate `upto` if the stream structure leads there;
+/// with `bits.len()`, the whole of it.
+fn chained(data: &[u8], bits: &[u64], plans: &[Option<Plan>], upto: usize) -> bool {
     let mut bit = 0u64;
     let mut next = 0;
     while bit / 8 < data.len() as u64 {
@@ -445,6 +451,9 @@ fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
                     };
                     if bits[next] != bit || plan.level != level || plan.end <= bit {
                         return false;
+                    }
+                    if next == upto {
+                        return true;
                     }
                     combined = combined.rotate_left(1) ^ plan.crc;
                     bit = plan.end;
@@ -1013,5 +1022,6 @@ mod pooled_contiguous_tests {
 }
 
 pub(crate) mod budget;
+pub(crate) mod kept;
 #[doc(hidden)]
 pub use budget::decode_direct_within;

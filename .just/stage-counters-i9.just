@@ -28,3 +28,22 @@ bench-output-reuse-i9:
 
 validate-bench-output-reuse-i9:
     bash research/whole-output-provisioning/r3/run.sh validate
+
+# The decode_parallel_into prototype (src/into.rs, this branch only) against v0.5.35's
+# decode_parallel: first, repeat, growing and single-use calls, release and memory, at 10
+# unrestricted threads and on the general route at 4 (claim whole-output-provisioning;
+# registration, rule and predictions research/whole-output-provisioning/r4/README.md). Decides
+# nothing in production.
+bench-decode-into-i9:
+    bash research/whole-output-provisioning/r4/run.sh
+
+validate-bench-decode-into-i9:
+    bash research/whole-output-provisioning/r4/run.sh validate
+
+# The same after the fallback's fix, by the same rules, and beside the in-memory reader with a reused
+# Vec (registration, predictions research/whole-output-provisioning/r5/). Decides nothing by itself.
+bench-decode-into-r5-i9:
+    bash research/whole-output-provisioning/r5/run.sh
+
+validate-bench-decode-into-r5-i9:
+    bash research/whole-output-provisioning/r5/run.sh validate
