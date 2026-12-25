@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T02:55:28+00:00",
+ "at": "2026-12-25T03:04:05+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -133,8 +133,8 @@
    "recipe": "bench-front-ranks-adopt-i9"
   },
   {
-   "gate": "ci",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "c46e440335e12ba0a11648f34f1b8e16a1ea7e19",
    "recipe": "bench-wide-symbol-front-i9"
   }
