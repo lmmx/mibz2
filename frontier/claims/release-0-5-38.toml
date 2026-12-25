@@ -10,7 +10,7 @@ previous_release = "726072171020517853f96e9714f7ac6af80faf56"
 depends_on = ["scanner-adaptive-seam-composed"]
 owned_paths = ["bench/release-chain.toml"]
 mechanisms = ["release-0538"]
-needs_louis = "The 0.5.38 preflight at 1167b7d6 is a VALID FAIL on one cell: text at 8 threads, 1.0310 [1.0010, 1.0619], about 0.6 ms, over 12 rounds, against Wikidata at 0.936 to 0.964 from 8 to 20 threads. Choose: (a) one recheck of that cell under a rule frozen before its data, publishing only if it clears; (b) accept the loss for this release alone; (c) hold and investigate. Recommended: (a). Delta 2026-12-25-release-0538-preflight-fail."
+needs_louis = ""
 question = """
 Release mibz2 0.5.38 by docs/RELEASING.md (owner direction, 25 December 2026: "Proceed with independent integration review and the focused 0.5.38 release once its normal qualification gates pass").
 
