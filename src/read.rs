@@ -1046,6 +1046,13 @@ mod in_memory_tests {
             ("header only", b"BZh9".to_vec()),
             ("empty stream", bzip2(b"", "-9")),
         ];
+        // (blocks that suit the pool over a source, `pooled::predict`, then blocks that don't)
+        let suits: Vec<u8> = (0..500_000u32)
+            .map(|i| if i % 500 < 4 { i / 500 * 7 % 251 } else { i % 500 % 97 } as u8)
+            .collect();
+        let long = [bzip2(&suits, "-1"), bzip2(&text.repeat(2), "-1")].concat();
+        cases.push(("suits, then not", long.clone()));
+        cases.push(("suits, then cut", long[..long.len() * 3 / 4].to_vec()));
         for at in [40usize, 1_000, enc.len() / 3, enc.len() - 12] {
             let mut bad = enc.clone();
             bad[at] ^= 0x10;
@@ -1077,6 +1084,24 @@ mod in_memory_tests {
                             "{what} {threads}T {workers}w step {step}: {} bytes against {}",
                             got.0.len(),
                             want.0.len()
+                        );
+                    }
+                    #[cfg(feature = "par-fused")]
+                    {
+                        // (as the ten-core i9 plans it)
+                        let i9 = crate::parallel::Machine::of(10, 2, 20 << 20);
+                        let k = Kernels::detect();
+                        let planned = crate::parallel::stream_pool_plan(threads, k, &i9).is_some();
+                        let r = crate::parallel::with_machine(i9, || {
+                            BzReader::parallel(io::Cursor::new(data.clone()), threads)
+                        });
+                        assert_eq!(r.parallel_decoder().is_none(), planned, "{what} {threads}T");
+                        let got = drain(r, step);
+                        assert!(
+                            got == want,
+                            "{what} {threads}T step {step}: {:?}, {:?}",
+                            got.1,
+                            want.1
                         );
                     }
                 }
