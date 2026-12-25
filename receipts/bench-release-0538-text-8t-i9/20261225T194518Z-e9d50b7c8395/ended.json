@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-release-0538-text-8t-i9/20261225T194518Z-e9d50b7c8395",
+ "ended_at": "2026-12-25T20:36:45Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-0538-text-8t-i9-20261225T203023Z.log",
+ "outcome": "passed",
+ "pin": "e9d50b7c83950945a1988aec545027c550e9f789",
+ "recipe": "bench-release-0538-text-8t-i9",
+ "schema": 1,
+ "started_at": "2026-12-25T19:45:18Z"
+}
