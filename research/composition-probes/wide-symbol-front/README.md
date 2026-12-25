@@ -1,6 +1,24 @@
 # Blocks that use all 256 byte values, and short RLE1 pieces
 
-Base `8cc3954e` (0.5.35's code). A 4-vCPU VM with a 2 MiB L2; **nothing here is an i9 result.**
+**The i9 comparison passed on 25 December 2026** ([its registration and rule](../wide-symbol-front-i9/README.md);
+candidate `0d75dda1` against master at `fbc95900`; evidence `24622f64`). `decode_parallel`, one call a
+process, unpinned, ratio of the call's time [95% interval] over 16 paired rounds:
+
+| input | 4 threads | 10 threads | 20 threads |
+|---|--:|--:|--:|
+| executables | **0.777 [0.769, 0.784]** | **0.829 [0.817, 0.842]** | **0.816 [0.798, 0.834]** |
+| shared libraries | **0.715 [0.707, 0.723]** | **0.872 [0.856, 0.889]** | **0.892 [0.875, 0.911]** |
+| Wikidata x4 | 0.993 [0.981, 1.005] | 1.001 [0.992, 1.009] | 0.996 [0.984, 1.009] |
+| Wikidata x1 | 0.996 [0.990, 1.003] | 0.999 [0.993, 1.006] | 0.997 [0.990, 1.004] |
+| `text` | 0.980 [0.963, 0.997] | 0.988 [0.971, 1.006] | 0.981 [0.966, 0.996] |
+| Rust source | 0.968 [0.951, 0.985] | 1.014 [0.991, 1.038] | 1.019 [0.993, 1.045] |
+
+`runs`, `random` and `records` lose nowhere, and no cell's peak memory grows by 10%. Wikidata is level,
+as predicted. The executables there are the toolchain's `cargo` and the library the first part of
+`librustc_driver`, not the VM's files below.
+
+Everything below was measured before that, on a 4-vCPU VM with a 2 MiB L2, against base `8cc3954e`
+(0.5.35's code).
 Every rule, written before its data, and the first arm's failure are in [PREDICTIONS.md](PREDICTIONS.md).
 
 > **Correction, 24 December, after the review could not reproduce the Rust gain.** The input called
