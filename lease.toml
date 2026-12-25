@@ -7,4 +7,4 @@ expires = "2026-12-25T09:25:38+00:00"
 owned_paths = ["research/composition-probes/wide-symbol-front-i9/", "bench/workstation-queue.txt"]
 mechanisms = ["wide-symbol-front-i9", "workstation-queue"]
 base = "eef547f6728bc49e9060be252e12f1c14a689ec7"
-released = false
+released = true
