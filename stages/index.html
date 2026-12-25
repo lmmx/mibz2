@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/extra.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/bench.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/couriers.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/blog.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/frontier.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/observatory.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/health.css?v=64f038471701">
     
-      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=004d9c30673c">
+      <link rel="stylesheet" href="../assets/stylesheets/illuminated.css?v=64f038471701">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -762,6 +762,8 @@
       
         
       
+        
+      
     
     
     
@@ -808,6 +810,33 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../concepts/film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder as a film
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -4982,6 +5011,7 @@
 <h1 id="decoder-stages">Decoder stages<a class="headerlink" href="#decoder-stages" title="Permanent link">&para;</a></h1>
 <p>A compressed <code>.bz2</code> block arrives as a stream of canonical Huffman codes and leaves as verified, byte-exact output matching libbzip2. Between those two boundaries, mibz2's fastest route (<a href="../blog/2026-11-19-open-returns/">Open</a>) executes eight distinct stages: <a href="huffman/">Huffman decoding</a>, <a href="mtf-and-runs/">MTF and runs</a>, <a href="pass-1/">Pass 1</a>, <a href="induction/">induction and elimination</a>, <a href="wiring/">wiring</a>, <a href="chase/">the tour's chase</a>, <a href="spelling/">spelling</a>, and <a href="settle/">settle</a>. Each stage has its own mathematical contract, its own Rust hot loop, and its own hardware bottleneck.</p>
 <p>Understanding why mibz2 decodes Wikidata at nearly six gigabytes a second on ten cores—yet still sits short of its ten-gigabyte-a-second research destination—requires separating two questions that raw benchmarks conflate. The first is algorithmic: how many abstract units of work (symbols, runs, elimination steps, retained rows, or output bytes) does the input force any implementation of this algorithm to perform? The second is machine-level: how many nanoseconds or cycles does a given compiled loop and processor spend per unit? As <a href="../blog/2026-12-19-costs-defined-by-the-proof/">Costs defined by the proof</a> established by joining mibz2's <a class="il-ref" href="https://lean-lang.org/">Lean 4</a> formalisation with Intel Core i9-10900K hardware counters, within any fixed binary the abstract counts explain almost all block-to-block variation in stage time, so each stage's cost is its abstract count multiplied by a machine price per unit.</p>
+<p>For a first look without the machinery, <a href="../concepts/film/">the film</a> follows one small text from its packed block to the finished letters in twenty narrated minutes, and its page says which of its plain words stands for which term here.</p>
 <aside class="il-gloss">
 <p><strong>Generated figures, never typed twice.</strong> Herein every cycle share, abstract count, regression slope, source line link, and lever table across this section is rendered directly from data files under <code>research/cost-map/results/</code> by <code>docs/scripts/render_stages.py</code>. The documentation build checks that every page agrees with the data files and that every linked Lean declaration and Rust function still sits at its cited line, so new hardware measurements update the site mechanically rather than drifting apart.</p>
 </aside>
@@ -5715,23 +5745,25 @@ L_{\text{spell}} = n \quad (\text{and } L_{\text{tour}} = m \text{ on every sing
     
       <script src="../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../assets/javascripts/bench.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/bench.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/couriers.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/couriers.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/blog.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/film.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/announce.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/blog.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/frontier.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/announce.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/observatory.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/frontier.js?v=64f038471701"></script>
       
-        <script src="../assets/javascripts/health.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/observatory.js?v=64f038471701"></script>
+      
+        <script src="../assets/javascripts/health.js?v=64f038471701"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../assets/javascripts/katex.js?v=004d9c30673c"></script>
+        <script src="../assets/javascripts/katex.js?v=64f038471701"></script>
       
     
   </body>
