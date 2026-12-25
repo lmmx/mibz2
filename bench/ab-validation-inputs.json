@@ -34,6 +34,26 @@
    ],
    "builds": true
   },
+  "bench-scanner-input-window-i9": {
+   "paths": [
+    "research/composition-probes/scanner-input-window"
+   ],
+   "builds": true
+  },
+  "bench-scanner-input-window-text-i9": {
+   "paths": [
+    "bench/primary_tradeoff.py",
+    "research/composition-probes/scanner-input-window"
+   ],
+   "builds": true
+  },
+  "bench-scanner-window-composition-i9": {
+   "paths": [
+    "research/composition-probes/scanner-input-window",
+    "research/composition-probes/scanner-window-composition"
+   ],
+   "builds": true
+  },
   "bench-wide-symbol-front-i9": {
    "paths": [
     "research/composition-probes/wide-symbol-front-i9"
