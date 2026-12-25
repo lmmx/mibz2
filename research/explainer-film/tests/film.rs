@@ -94,3 +94,33 @@ fn the_written_script_is_the_films() {
     assert!(script(&entries) == include_str!("../SCRIPT.md"), "SCRIPT.md {again} script > SCRIPT.md");
     assert!(srt(&entries) == include_str!("../narration.srt"), "narration.srt {again} srt > narration.srt");
 }
+
+/// A place that is not a number is not drawn: the thing that has it vanishes without an error.
+#[test]
+fn everything_has_a_place() {
+    let film = Film::new(Trace::load());
+    let mut faults = Vec::new();
+    std::thread::scope(|s| {
+        let runs: Vec<_> = film
+            .chapters()
+            .iter()
+            .map(|c| {
+                s.spawn(move || {
+                    let frames = (c.seconds() * 30.0).round() as usize;
+                    let lost = |f: &usize| {
+                        let tree = c.drawn(*f as f32 / 30.0).1.to_string();
+                        tree.contains("NaN") || tree.contains("inf ") || tree.contains("inf\"")
+                    };
+                    (c.entry().name, (0..frames).filter(lost).collect::<Vec<_>>())
+                })
+            })
+            .collect();
+        for run in runs {
+            let (name, lost) = run.join().expect("a chapter");
+            if let (Some(a), Some(b)) = (lost.first(), lost.last()) {
+                faults.push(format!("{name}: {} frames from {:.2} s to {:.2} s", lost.len(), *a as f32 / 30.0, *b as f32 / 30.0));
+            }
+        }
+    });
+    assert!(faults.is_empty(), "\n{}", faults.join("\n"));
+}

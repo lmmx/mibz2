@@ -194,9 +194,10 @@ impl Square {
         let each: Vec<Svgr<'a>> = (0..m.n)
             .map(|j| {
                 let b = m.block[j];
-                // The first letter goes below the others to the back
+                // The first letter goes below the others to the back. At the end the sine is a hair below zero,
+                // which has no power
                 let (slot, dip) = match j {
-                    0 => (ease(round, 0.0, 1.0) * (m.n - 1) as f32, 66.0 * (PI * ease(round, 0.0, 1.0)).sin().powf(0.4)),
+                    0 => (ease(round, 0.0, 1.0) * (m.n - 1) as f32, 66.0 * (PI * ease(round, 0.0, 1.0)).sin().max(0.0).powf(0.4)),
                     _ => (j as f32 - shift, 0.0),
                 };
                 let small = PLATE.mid(slot, from as f32);
@@ -275,7 +276,7 @@ impl Square {
         fframes::svgr!(<g>
             // Row 14, and the row it turns into
             {beside(own as f32, false, "row number 14", window(t, OWN, ROUND.0 + 0.3, 0.3))}
-            {beside(found as f32, false, "row number 5", window(t, DOWN.1 - 0.2, RULE.0, 0.3))}
+            {beside(found as f32, false, "row number 5", window(t, DOWN.1 + 0.05, RULE.0, 0.2))}
             {ring(last, found..found + 1, window(t, BACK_RING, LOSE.0, 0.3))}
             {ring(0, found..found + 1, window(t, FRONT_RING, LOSE.0, 0.3))}
             {beside(found as f32, true, "our letter is at the back", rule)}
