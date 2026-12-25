@@ -1,0 +1,15 @@
+def text.bz2 workers=4 rounds=12 hash=a9ceb169c11fd853
+  base             median   218.42 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  front-ranks      median   225.78 ms  later 1.0251 [0.9780, 1.0745]  first 1.0144 [0.9681, 1.0629]
+def runs.bz2 workers=4 rounds=12 hash=c78ae39dc14171b9
+  base             median    34.54 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  front-ranks      median    35.69 ms  later 1.0329 [1.0074, 1.0591]  first 1.0252 [0.9991, 1.0519]
+def pattern.bz2 workers=4 rounds=12 hash=19a884c8c7fa0b65
+  base             median    61.63 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  front-ranks      median    61.56 ms  later 0.9999 [0.9814, 1.0186]  first 0.9983 [0.9443, 1.0555]
+def records.bz2 workers=4 rounds=12 hash=e4851b3979678029
+  base             median   161.67 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  front-ranks      median   163.75 ms  later 1.0101 [0.9982, 1.0222]  first 1.0289 [1.0096, 1.0486]
+def random.bz2 workers=4 rounds=12 hash=f7828ddea80f7ae6
+  base             median   107.84 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  front-ranks      median   105.59 ms  later 1.0076 [0.9852, 1.0305]  first 0.9957 [0.9379, 1.0570]

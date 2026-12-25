@@ -1,0 +1,19 @@
+ 13:54:29 up 15 min,  0 user,  load average: 3.31, 5.09, 3.24
+Model name:                              Intel(R) Xeon(R) Processor @ 2.30GHz
+def wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    86.03 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    91.27 ms  later 1.0329 [0.9797, 1.0889]  first 1.0572 [0.9930, 1.1257]
+  front-ranks      median    83.81 ms  later 0.9540 [0.9032, 1.0077]  first 0.9713 [0.9136, 1.0325]
+def h07.blocks.bz2 workers=4 rounds=16 hash=d30888393390cb0e
+  base             median    80.08 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    80.50 ms  later 0.9942 [0.9554, 1.0345]  first 0.9862 [0.9219, 1.0550]
+  front-ranks      median    68.79 ms  later 0.8809 [0.8380, 0.9260]  first 0.8712 [0.8063, 0.9414]
+jcc wd.bz2 workers=4 rounds=16 hash=7c8f9ec6cf35f47a
+  base             median    92.22 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    93.17 ms  later 0.9915 [0.9414, 1.0442]  first 0.9519 [0.8738, 1.0368]
+  front-ranks      median    84.91 ms  later 0.9089 [0.8656, 0.9543]  first 0.9221 [0.8614, 0.9870]
+jcc h07.blocks.bz2 workers=4 rounds=16 hash=d30888393390cb0e
+  base             median    76.72 ms  later 1.0000 [1.0000, 1.0000]  first 1.0000 [1.0000, 1.0000]
+  oldbase          median    78.64 ms  later 1.0223 [0.9722, 1.0750]  first 1.0311 [0.9601, 1.1074]
+  front-ranks      median    69.53 ms  later 0.9026 [0.8641, 0.9429]  first 0.9246 [0.8693, 0.9834]
+ 13:56:08 up 17 min,  0 user,  load average: 3.44, 4.58, 3.25
