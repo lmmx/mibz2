@@ -1,0 +1,43 @@
+id = "release-0-5-38"
+title = "Release 0.5.38: faster parallel streaming from 8 threads, and faster whole-output decoding"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "rust", "workflow-dispatch"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+previous_release = "726072171020517853f96e9714f7ac6af80faf56"
+depends_on = ["scanner-adaptive-seam-composed"]
+owned_paths = ["bench/release-chain.toml"]
+mechanisms = ["release-0538"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.38 by docs/RELEASING.md (owner direction, 25 December 2026: "Proceed with independent integration review and the focused 0.5.38 release once its normal qualification gates pass").
+
+The candidate is the merge commit of #4025. It is not pinned yet: #4025 is open, and its own holder integrates it. `candidate_pin` is added here when it lands.
+
+Changes to src/ since v0.5.37:
+- #3992 (eef547f6): decode_parallel keeps blocks that use all 256 byte values on the vector front.
+- #3940 (903076de): decode_parallel's front writes Open's first pass itself (`front-ranks`, on by default).
+- #4025, once merged: BzReader::parallel reads compressed input where it arrived.
+"Focused" is read as these three and whatever the gates require. #3923 and #4027 are still being tested and are not waited for.
+
+The holder's steps:
+1. Pin the candidate at #4025's merge commit; every check on it finishes without failure.
+2. Dispatch and read the paired Benchmark of v0.5.37 against it.
+3. Run the section 5c sweep registered in docs/journal/2026-12-25-recalibration-0538-registration.md, one attempt.
+4. Add the section 3.5 preflight row for the candidate, and arm bench/release-chain.toml in a PR of its own once steps 1 and 2 have passed. The chain signals the preflight after a sweep that adopts nothing, one attempt, and publishes only on a pass.
+5. After publication: the History runs, the release-reader review and the claim's close.
+
+Louis accepted CI's flag on pattern at 4 threads for #4025 alone, at head 83eb821b: 5.4% slower (1.3% to 9.7%, about 1 ms). It is no general exception, and the release notes report it as measured. A cell flagged by this release's own paired Benchmark needs its own disposition.
+"""
+why = """
+On the i9-10900K, streaming Wikidata x4 takes 0.926 to 0.958 of its time from 8 to 20 threads with #4025 (evidence f6cb63f3), and whole-output decode_parallel takes 0.961 at 10 threads with #3940 (evidence 645819c3). Executables take 0.78 to 0.83 with #3992 (evidence 24622f64).
+"""
+stop_test = """
+A failed or missing section 3 gate. In particular: an adoption or VOID in the sweep, a VALID FAIL in the preflight, or a loss in the paired Benchmark outside PERFORMANCE-POLICY section 2. Record it and repair or revert; never re-run to chase a pass.
+"""
+done_when = """
+0.5.38 is on crates.io, PyPI and docs.rs with every section 3 gate recorded, and the released-tag History runs are read back; or a documented hold or revert.
+"""
+premises = ["docs/RELEASING.md", "docs/journal/2026-12-25-recalibration-0538-registration.md", "frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3992", "https://github.com/lmmx/mibz2/pull/3940", "https://github.com/lmmx/mibz2/pull/4025"]
