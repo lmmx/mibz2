@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-recalibrate-0537-retuned/20261225T012812Z-6ea9d4e0bc38",
+ "bundle": "recalibrate-0537-retuned/run-20261225T012817Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "c8b2d680cf108315153cb739ce75057e783c9e1e",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "recalibrate-0537-retuned/run-20261225T012817Z",
+ "schema": 1,
+ "sha256": "1b293c29efec7be6ac97a8ab401fe6c22e85d587f2ef8cd726463e9b9213cd79",
+ "size": 153062
+}
