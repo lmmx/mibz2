@@ -1,5 +1,5 @@
 {
- "at": "2026-12-25T07:35:28+00:00",
+ "at": "2026-12-25T08:06:17+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -8,9 +8,17 @@
    "reason": "unavailable (retried next time): git push -q: To https://github.com/lmmx/mibz2\n ! [remote rejected]       run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b -> run-receipt/bench-par-fused-lowt-i9/06f2cce2d3761bfaf1ba151aa2fd870a1956e42b (Unable to determine if workflow can ",
    "recipe": "bench-par-fused-lowt-i9",
    "since": "2026-12-24T02:07:54+00:00"
+  },
+  {
+   "fix": "wait for or fix CI at the pin (rerun failed jobs where the failure is spurious)",
+   "gate": "ci",
+   "pin": "569bf4c88e127fbc572d76065821e7718a24a332",
+   "reason": "check 'preview' is in_progress/None",
+   "recipe": "bench-stream-dispatch-i9",
+   "since": "2026-12-25T07:34:49+00:00"
   }
  ],
- "default_head": "a473283ab11bd7c2f7f0eef1b77632ec44f52140",
+ "default_head": "72dc6885dc2b8afe744603414982deb3b5d6d870",
  "rows": [
   {
    "gate": "",
