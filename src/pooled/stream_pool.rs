@@ -377,12 +377,6 @@ impl Shared {
                 }
                 next[..carry].copy_from_slice(&buf[from..len]);
             }
-            if last && len <= chunk / 4 {
-                // (the little that is left in a buffer of its own, and the large one freed now, not
-                // at the end: its first freed mapping is what has glibc reuse blocks' buffers in place
-                // of mapping each anew, as the stream decoder's reader has it do)
-                buf = buf[..len].to_vec();
-            }
             let seg = Arc::new(Segment {
                 base,
                 bytes: std::mem::replace(&mut buf, next),
@@ -861,6 +855,10 @@ impl StreamPool {
             released: at,
             last: false,
         });
+        // (glibc maps a large buffer anew each time until one as large has been freed. The stream decoder's own
+        // reader frees its 4 MiB early on, and the workers' buffers are then reused: likewise here.
+        // It is never touched, so it costs a call or two)
+        drop(std::hint::black_box(Vec::<u8>::with_capacity(4 << 20)));
         self.after = Some(StreamDecoder::over(chain, threads, self.k, spare));
     }
 
