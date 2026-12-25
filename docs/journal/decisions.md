@@ -1012,3 +1012,18 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 - **What it was weighed against:** on the i9, Wikidata x4 wall 0.926 to 0.958 of master from 8 to 20 threads, and the re-run of `text` at 2 threads, 1.0015 [0.9878, 1.0155] (`frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md`, `frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md`).
 - **Decision:** (1) #4025 may merge with this one flag accepted, once it has an independent integration review and its other gates pass. (2) Rule 3 is unchanged for every other change, including later flags on this cell. (3) A focused 0.5.38 release follows, under its normal gates.
 - **Applies:** #4025, `scanner-adaptive-seam-composed`, the 0.5.38 release.
+
+## 2026-12-25: one recheck of `text` at 8 threads for 0.5.38, published only if it clears
+
+- **Source:** Louis, in the 0.5.38 release thread on 25 December 2026 (RULES A4, D), choosing an option on a decision card. The words below are the card's, which he chose; he did not type them.
+- **Observed:** 2026-12-25, 19:26 UTC.
+- **The question and the chosen option, verbatim:**
+
+> Allow one i9 recheck of text at 8 threads for 0.5.38?
+>
+> Recheck once, publish if it clears: Text at 8 threads runs about 640 rounds under a rule fixed first; 0.5.38 publishes only if it clears, otherwise it stays held.
+
+- **The failed result, which stands:** the i9 pre-release gate of `1167b7d6` against v0.5.37 read `text` at 8 threads 1.0310 [1.0010, 1.0619] over 12 rounds, about 0.6 ms, with Wikidata at 0.936 to 0.964 from 8 to 20 threads (`frontier/deltas/2026-12-25-release-0538-preflight-fail.md`).
+- **Not chosen:** accepting the loss without a recheck, and holding to investigate.
+- **Decision:** (1) `bench-release-0538-text-8t-i9` runs once, under the rule frozen in `research/composition-probes/release-0538-text-8t/README.md`. (2) If it reads CLEARED, 0.5.38 is published at that candidate, and its notes report both runs. (3) If it reads anything else, 0.5.38 stays held. (4) PERFORMANCE-POLICY and the release gate are unchanged for every other candidate. This entry carries no waiver line: one is added only after a CLEARED result.
+- **Applies:** `release-0-5-38`, candidate `1167b7d6` against v0.5.37.
