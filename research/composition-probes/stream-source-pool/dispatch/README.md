@@ -22,6 +22,9 @@ freed. The stream decoder's reader frees its 4 MiB early; the pool freed nothing
 1.06 [1.03, 1.08] and 1.07 [1.05, 1.10] for the reviewer. The hand-over now frees an untouched 4 MiB first. Mappings of 1 MB and over are then the stream decoder's 22 (31 before), and `pattern` takes 1.006 [0.991, 1.019] here.
 Whether the i9 had the cost was not measured.
 
+A single short text file has a small fixed cost on those VMs: 1.021 [1.009, 1.032] here at 10 threads over 350 rounds, 1.035 [1.023, 1.048] on the reviewer's, 1.5 to 2.5 ms, and level with eight copies joined. The copy of
+the input into the window is not the cause (one allocation for it changed nothing); it is not established. The contract times such a file at 12, 16 and 20 unrestricted threads.
+
 **Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there.
 
 ## Registration (`bench-stream-dispatch-i9`, about 110 minutes)
@@ -49,4 +52,4 @@ process, also give more cycles for the same instructions. Over the three runs th
 **Reported, not judged:** CPU and peak RSS. No gain here may be added to another candidate's: a composition is measured.
 
 **Predictions.** x1: 0.90 at 8 (0.87 to 0.93), 0.86 at 10 (0.81 to 0.92), 0.87 at 20 (0.83 to 0.91), and 0.83 to 0.93 at 12 and 16, which have not been measured. x4: 0.80, 0.80 and 0.74. Distinct: 0.77, 0.77 and 0.75.
-Text and `mixed`: 1.00 and 0.95 at 10 (`mixed` 0.92 to 1.01); `pattern` 1.00 to 1.03. Pinned at 10: x4 0.80 to 0.87. The contract: 1.00 up to 10 threads, 0.87 (0.83 to 0.93) at 12, 16 and 20.
+Text (`text-x8`) and `mixed`: 1.00 and 0.95 at 10 (`mixed` 0.92 to 1.01); `pattern` 1.00 to 1.03. Pinned at 10: x4 0.80 to 0.87. The contract: 1.00 up to 10 threads, 0.87 (0.83 to 0.93) at 12, 16 and 20.
