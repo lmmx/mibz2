@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-stream-dispatch-i9/20261225T090020Z-569bf4c88e12",
+ "bundle": "stream-dispatch-i9/run-20261225T090026Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "e5c5ce995e675211a3aa654b7b9b74e1baa95a53",
+ "head": "",
+ "outcome": "VOID: the contract's run did not finish",
+ "repo": "lmmx/mibz2",
+ "run": "stream-dispatch-i9/run-20261225T090026Z",
+ "schema": 1,
+ "sha256": "b849a8f9f28b0fa7b65616a2685fd843955d3cd5d495c4db3301deb6dc714e28",
+ "size": 2229
+}
