@@ -233,7 +233,7 @@ But the rows in a ribbon all go the same way. So mibz2 can work out, just once, 
 
 [LOOK 1.5 | the ribbons and their rows]
 
-That leaves the six rows that have no ribbon. To find them, look at the letters along the bottom. Here is a single exclamation mark. Here are two commas. Here are two spaces. And this is the count that bzip2 wrote after the exclamation marks. None of these runs has three letters, so none of these rows has a ribbon, and the decoder will still have to stop at each of them.
+That leaves the six rows that have no ribbon. To find them, look at the letters along the bottom. Here is a single exclamation mark. Next to it is a run of only two. Over here are two spaces. And this is the count that bzip2 wrote after the exclamation marks. None of these runs has three letters, so none of these rows has a ribbon, and the decoder will still have to stop at each of them.
 
 [LOOK 2 | the six rows, everything else dimmed]
 
@@ -273,7 +273,7 @@ But then, on the way from one gold row to the next, we would have to know what t
 
 ### 10. First return
 
-Here is our small text again, with its six gold rows. Start at row fourteen, which is gold, and take ordinary steps. We write the letter A, a space, the word banana and a comma, and then we arrive at row two, which is gold again.
+Here is our small text again, with its six gold rows. Start at row fourteen, which is gold, and take ordinary steps. We write the first nine letters of the text, and then we arrive at row two, which is gold again.
 
 [LOOK 1 | row two]
 
