@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-stream-dispatch-i9/20261225T090020Z-569bf4c88e12",
+ "branch": "research/stream-source-pool",
+ "eta": "2026-12-25T10:50:20Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 6600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-stream-dispatch-i9-20261225T090009Z.log",
+ "overdue_at": "2026-12-25T12:40:20Z",
+ "overrun_factor": 2,
+ "pin": "569bf4c88e127fbc572d76065821e7718a24a332",
+ "recipe": "bench-stream-dispatch-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-25T09:00:20Z"
+}
