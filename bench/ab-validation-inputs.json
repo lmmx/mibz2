@@ -34,6 +34,12 @@
    ],
    "builds": true
   },
+  "bench-wide-symbol-front-i9": {
+   "paths": [
+    "research/composition-probes/wide-symbol-front-i9"
+   ],
+   "builds": true
+  },
   "bench-width-queue-i9": {
    "paths": [
     "research/retained-rank-transfer",
