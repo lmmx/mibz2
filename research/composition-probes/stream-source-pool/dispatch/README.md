@@ -13,10 +13,13 @@ On one CPU a core it stays the stream decoder: that placement was not admitted.
 **Text never enters the pool.** The feeder reads the input as before and looks at the headers of what it has read (`src/pooled/predict.rs`).
 If the first blocks do not suit the pool, no worker is started and the stream decoder takes the input from its first block. If 16 blocks in a row do not, further on, the
 pool finishes what it has begun and the stream decoder takes the chain where the run starts, reading on from the same feeder. It never goes back.
+The stream decoder is the one `parallel_with` builds for the same threads on the same machine.
 So nothing is read, or waited for, on the caller's thread, a failing or panicking source is reported as before, and what the header says is only ever a choice of speed.
 
 On a 4-CPU VM at 10 threads `mixed` took 0.983 [0.962, 1.005] of the stream decoder, and its parts timed alone add up to the same. That machine does not show text's loss, so only the
 i9 can say the loss is gone. `pattern` took 1.08 [1.05, 1.12] there at 10 threads and 1.02 at 4. The VM's stream decoder is planned otherwise than the i9's, and the cause is not established.
+
+**Known limit.** Text in runs shorter than 16 blocks stays in the pool and can still lose there.
 
 ## Registration (`bench-stream-dispatch-i9`, about 110 minutes)
 
@@ -32,13 +35,13 @@ i9 can say the loss is gone. `pattern` took 1.08 [1.05, 1.12] there at 10 thread
 **Rule at a count**, as before with x1 and `mixed` now judged: Wikidata x1, x4 and distinct each have an upper bound of at most 0.95; no guard's ratio is above 1.05; text is not slower
 beyond noise, or the best primary's conservative gain is at least three times its loss.
 
-**Outcome.** `ACCEPT from=8` if every unrestricted count passes; `from=10` if only 8 fails, and the pool then starts at 10; otherwise `REJECT`. The change is accepted only if the contract's judge passes too.
-`pinned=` names the pinned counts that pass. It justifies a later change that takes the pool there, which the contract must then judge; it does not alter this one. No decode is dropped from any ratio, slow ones included.
+**Outcome.** `ACCEPT from=8` if every unrestricted count passes; `from=10` if only 8 fails, and the pool then starts at 10, which is a new head and needs its own exact-head review; otherwise `REJECT`. The change is accepted only if the contract's judge passes too.
+`pinned=` names the pinned counts that pass. It justifies a later change that takes the pool there, which the contract must then judge; it does not alter this one. The readback states beside any headline that release scaling is unchanged at 1 to 10 threads. No decode is dropped from any ratio, slow ones included.
 
 **The slow decodes.** Any decode 20 ms and 15% over its cell's median is listed with its counts against that median: `clock` (the same cycles at a clock at least a tenth lower), `work` (more
 instructions), `stalls` (more cycles, the same instructions) or `waiting`. In the earlier runs the excess was about the same 110 to 130 ms whatever the file, with every thread busy, which a spell of
-low clock would give and repeated work would not. That is a guess until counted: `work` or `stalls` would put the fault in the pool. The stream decoder had none in 972 decodes and the pool 5 in 1,332, which chance alone
-gives about one time in fifteen.
+low clock would give and repeated work would not. That is a guess until counted. `work` would put the fault in the pool. `stalls` would not by itself, as two threads placed on one core, or another
+process, also give more cycles for the same instructions. Over the three runs the stream decoder had none in 1,236 decodes (180 of them chosen by the header) and the pool 5 in 1,332, which chance alone gives about one time in 27.
 
 **Reported, not judged:** CPU and peak RSS. No gain here may be added to another candidate's: a composition is measured.
 

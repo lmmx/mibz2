@@ -34,6 +34,8 @@
 //! error, so a bad input can only ever end the decode with an error.
 
 use super::block::{CompactSymbols, SymBuf};
+#[cfg(feature = "par-fused")]
+use super::pooled::stream_pool::Segments;
 use super::stream::{CompactEvent, Scanner, Source};
 use super::{Error, ErrorKind, Kernels, Scratch};
 use std::collections::{BTreeMap, VecDeque};
@@ -289,6 +291,9 @@ struct State {
     /// the number of places once the scanner has ended (its last perhaps an error)
     end: Option<u64>,
     cancelled: bool,
+    /// a chain to scan in place of the input (`StreamDecoder::over`)
+    #[cfg(feature = "par-fused")]
+    over: Option<Box<Scanner<Segments>>>,
     /// buffers to reuse: decoded blocks' and symbols', and the input's chunks the scanner is
     /// done with (`StreamDecoder::spare`)
     free_out: Vec<Vec<u8>>,
@@ -352,6 +357,8 @@ impl State {
             taken: 0,
             end: None,
             cancelled: false,
+            #[cfg(feature = "par-fused")]
+            over: None,
             free_out: Vec::new(),
             free_out_bytes: 0,
             free_syms: Vec::new(),
@@ -926,30 +933,9 @@ impl StreamDecoder {
         W: Fn(&Shared, &Jobs) + Clone + Send + 'static,
     {
         let threads = threads.max(1);
-        let (in_tx, in_rx) = sync_channel::<Vec<u8>>(INPUT_QUEUE);
-        let scan = move |shared: &Shared, jobs| scanner(shared, in_rx, jobs);
-        Self::launch_scan(threads, slots, cap, 0, work, Some(in_tx), scan)
-    }
-
-    /// `launch`, with the scanner's thread running `scan`, whose first block is number `first`
-    fn launch_scan<W>(
-        threads: usize,
-        slots: usize,
-        cap: Option<Cap>,
-        first: u64,
-        work: W,
-        input: Option<SyncSender<Vec<u8>>>,
-        scan: impl FnOnce(&Shared, JobsTx) + Send + 'static,
-    ) -> StreamDecoder
-    where
-        W: Fn(&Shared, &Jobs) + Clone + Send + 'static,
-    {
         let slots = slots.max(threads) as u64;
         let shared = Arc::new(Shared::new(slots, cap));
-        {
-            let mut st = shared.lock();
-            (st.issued, st.taken) = (first, first);
-        }
+        let (in_tx, in_rx) = sync_channel::<Vec<u8>>(INPUT_QUEUE);
         let job_rx = Arc::new(Jobs::default());
         let job_tx = JobsTx(job_rx.clone());
         let mut handles = Vec::with_capacity(threads + 1);
@@ -966,11 +952,11 @@ impl StreamDecoder {
         handles.push(
             std::thread::Builder::new()
                 .name("mibz2-scan".into())
-                .spawn(move || scan(&sh, job_tx))
+                .spawn(move || scanner(&sh, in_rx, job_tx))
                 .expect("spawn the bz2 scanner"),
         );
         StreamDecoder {
-            input: Mutex::new(input),
+            input: Mutex::new(Some(in_tx)),
             shared,
             handles: Mutex::new(handles),
             reader: Mutex::default(),
@@ -981,34 +967,23 @@ impl StreamDecoder {
         }
     }
 
-    /// The decoder `new(threads, ..)` plans, taking over a chain part way: it scans from
-    /// where `sc` is, and its first block is `sc`'s next. (The open kernel's workers at every
-    /// count, where `new` has teams.) `spare` are output buffers to begin with.
+    /// The decoder `new(threads, ..)` builds, taking over a chain part way: it scans from
+    /// where `sc` is, and its first block is `sc`'s next. `spare` are output buffers to begin with.
     #[cfg(feature = "par-fused")]
-    pub(crate) fn over<S: Source + Send + 'static>(
-        sc: Scanner<S>,
+    pub(crate) fn over(
+        sc: Scanner<Segments>,
         threads: usize,
         k: Kernels,
         spare: Vec<Vec<u8>>,
     ) -> StreamDecoder {
-        let threads = threads.max(1);
-        let slots = SLOTS_PER_THREAD * threads;
-        let cell = trimmed_here(threads, Plan::for_threads(threads), k);
-        let n = cell.map_or(threads, |(n, _)| n);
-        let slots = window(Plan::Workers(n), threads, slots, cell.is_some());
-        let cap = Cap {
-            bytes: READY_BYTES,
-            floor: n as u64 + 2,
-        };
-        let dec = Self::launch_scan(
-            n,
-            slots,
-            Some(cap),
-            sc.index(),
-            move |shared, jobs| worker::<super::bwt::OpenCells>(shared, jobs, k),
-            None,
-            move |shared, jobs| scan(shared, sc, jobs),
-        );
+        let dec = Self::new(threads, SLOTS_PER_THREAD * threads.max(1), k);
+        {
+            let mut st = dec.shared.lock();
+            (st.issued, st.taken) = (sc.index(), sc.index());
+            st.over = Some(Box::new(sc));
+        }
+        // (the scanner waits for its first input, and takes the chain where that ends without any)
+        dec.close();
         for v in spare {
             dec.recycle(v);
         }
@@ -1346,12 +1321,20 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             return replay_scanner(shared, rx, jobs);
         }
     }
+    let first = rx.recv();
+    #[cfg(feature = "par-fused")]
+    if first.is_err() {
+        let over = shared.lock().over.take();
+        if let Some(sc) = over {
+            return scan(shared, *sc, jobs);
+        }
+    }
     let src = ChannelSource {
         rx,
-        buf: Vec::new(),
+        eof: first.is_err(),
+        buf: first.unwrap_or_default(),
         base: 0,
         released: 0,
-        eof: false,
         shared,
     };
     scan(shared, Scanner::new(src), jobs)
@@ -3830,7 +3813,8 @@ pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize
 /// `stream_pool_plan` on this machine (`Machine::here`), cheap checks before reading affinity
 #[cfg(feature = "par-fused")]
 pub(crate) fn stream_pool_here(threads: usize, k: Kernels) -> Option<usize> {
-    if threads < STREAM_POOL_FROM_THREADS
+    if cfg!(feature = "scan-oracle")
+        || threads < STREAM_POOL_FROM_THREADS
         || FORCED.with(|c| c.get()).is_some()
         || !general_kernels(k)
     {

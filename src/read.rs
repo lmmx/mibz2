@@ -1129,6 +1129,55 @@ mod in_memory_tests {
         assert!(err.is_none() && out == text);
     }
 
+    /// Where the pool passes an input on, from the start or part way, it is to the decoder that
+    /// `parallel_with` builds for the same threads on the same machine
+    #[cfg(feature = "par-fused")]
+    #[test]
+    fn hands_over_to_the_planned_decoder() {
+        use crate::parallel::{observe_builds, stream_pool_plan, with_machine, Machine};
+        if !cfg!(all(target_os = "linux", target_arch = "x86_64")) {
+            return;
+        }
+        let k = Kernels::detect();
+        let suits: Vec<u8> = (0..500_000u32)
+            .map(|i| if i % 500 < 4 { i / 500 * 7 % 251 } else { i % 500 % 97 } as u8)
+            .collect();
+        let mut x = 1u64;
+        let walks: Vec<u8> = (0..7_000_000)
+            .map(|_| {
+                x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                (x >> 60) as u8
+            })
+            .collect();
+        let walks = bzip2(&walks, "-1");
+        let mixed = [bzip2(&suits, "-1"), walks.clone()].concat();
+        for (z, start) in [(&walks, true), (&mixed, false)] {
+            for cores in [8, 9, 10, 12, 16] {
+                for threads in [8, cores, cores + 2, 2 * cores] {
+                    let m = Machine::of(cores, 2, 20 << 20);
+                    let what = format!("{cores} cores, {threads} threads, from the start: {start}");
+                    let planned = stream_pool_plan(threads, k, &m).is_some();
+                    let (got, built) = with_machine(m.clone(), || {
+                        observe_builds(|| {
+                            let r = BzReader::parallel(io::Cursor::new(z.clone()), threads);
+                            assert_eq!(r.parallel_decoder().is_none(), planned, "{what}");
+                            drain(r, 0)
+                        })
+                    });
+                    let (want, plain) = with_machine(m, || {
+                        observe_builds(|| {
+                            let r = io::Cursor::new(z.clone());
+                            drain(BzReader::parallel_with(r, threads, 4 * threads, k), 0)
+                        })
+                    });
+                    assert!(got == want && want.1.is_none(), "{what}");
+                    assert_eq!(plain.len(), 1, "{what}");
+                    assert_eq!(built, plain, "{what}");
+                }
+            }
+        }
+    }
+
     /// Dropped part way, with blocks still decoding: the workers stop and are joined
     #[test]
     fn pool_reader_drops_mid_stream() {

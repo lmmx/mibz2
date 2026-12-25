@@ -287,6 +287,8 @@ impl Shared {
         let mut found: Vec<(u64, u32)> = Vec::new();
         let mut fresh: Vec<u64> = Vec::new();
         let mut level = 9;
+        let mut first = true;
+        let mut filled = false;
         let chunk = self.chunk;
         loop {
             {
@@ -308,7 +310,11 @@ impl Shared {
                 buf.resize(len + chunk, 0);
             }
             let n = match catch_unwind(AssertUnwindSafe(|| {
-                crate::read::read_full(&mut r, &mut buf[len..len + chunk])
+                // (nothing after a whole chunk may be a pause, as within one: ask again)
+                match crate::read::read_full(&mut r, &mut buf[len..len + chunk]) {
+                    Ok(0) if filled => crate::read::read_full(&mut r, &mut buf[len..len + chunk]),
+                    n => n,
+                }
             })) {
                 Ok(Ok(n)) => n,
                 Ok(Err(e)) => return self.source_failed(e),
@@ -317,7 +323,9 @@ impl Shared {
                 }
             };
             len += n;
-            let last = n < chunk;
+            // (a source that gives nothing once may give more, and what it gave is not kept waiting)
+            let last = n == 0;
+            filled = n == chunk;
             let passing = self.lock().passing;
             if passing {
                 found.clear();
@@ -341,7 +349,7 @@ impl Shared {
                     found.push((base * 8 + b, level));
                 }
             }
-            let whole = last || passing || len >= MAX_SEGMENT;
+            let whole = n < chunk || passing || len >= MAX_SEGMENT;
             if found.len() < 2 && !whole {
                 // (no block is whole yet: read on, unless this is what the chain asked for.
                 // It doubles what it asks for, so what is published twice stays bounded)
@@ -389,11 +397,11 @@ impl Shared {
             };
             // (the stream decoder may have the input from its first block on)
             let leaves = self.hand_over.is_some()
-                && seg.base == 0
+                && first
                 && !predict::suits_pool(&seg.data()[..seg.len.min(predict::HEAD)]);
             let mut st = self.lock();
             st.closing |= leaves;
-            if st.stats.segments == 0 && !st.closing && !self.stop.load(Ordering::Acquire) {
+            if first && !st.closing && !self.stop.load(Ordering::Acquire) {
                 // (one that can't be spawned is one fewer: the caller decodes whatever is left)
                 st.workers = (0..workers)
                     .map_while(|_| {
@@ -405,6 +413,7 @@ impl Shared {
                     })
                     .collect();
             }
+            first = false;
             st.stats.segments += 1;
             st.stats.candidates += found.len() as u64;
             st.stats.carried += if last { 0 } else { carry as u64 };
@@ -450,7 +459,7 @@ impl Shared {
 }
 
 /// The chain's input: the segments, one after another, as one stream of bytes
-struct Segments {
+pub(crate) struct Segments {
     shared: Arc<Shared>,
     cur: Option<Arc<Segment>>,
     /// bytes asked for across a segment's end
@@ -1184,6 +1193,56 @@ mod tests {
                 }
             }
             assert!(end == 0 || p.next_block().is_err());
+        }
+    }
+
+    /// Gives nothing once at each of these places, and then the rest
+    struct Pauses(Cursor<Vec<u8>>, Vec<u64>);
+    impl Read for Pauses {
+        fn read(&mut self, b: &mut [u8]) -> io::Result<usize> {
+            let at = self.0.position();
+            let Some(&next) = self.1.first() else {
+                return self.0.read(b);
+            };
+            if at == next {
+                self.1.remove(0);
+                return Ok(0);
+            }
+            let n = b.len().min((next - at) as usize);
+            self.0.read(&mut b[..n])
+        }
+    }
+
+    /// A source that gives nothing and later more is read to its end, as the stream decoder's is
+    #[test]
+    fn sources_that_pause() {
+        for z in [sample(), mixed()] {
+            let len = z.len() as u64;
+            let every: Vec<u64> = (1..len).step_by(len as usize / 37).collect();
+            for pauses in [
+                vec![1],
+                vec![3000],
+                vec![len / 2],
+                vec![len - 5],
+                vec![65_536],
+                every,
+            ] {
+                for (t, chunk, over) in [(1, 4096, None), (4, 65_536, Some(4)), (4, CHUNK, Some(4))]
+                {
+                    let r = Pauses(Cursor::new(z.clone()), pauses.clone());
+                    let k = Kernels::detect();
+                    let got = drain(StreamPool::build(r, t, k, chunk, over, None));
+                    let r = Pauses(Cursor::new(z.clone()), pauses.clone());
+                    let mut want = Vec::new();
+                    let e = BzReader::parallel_with(r, 2, 8, k).read_to_end(&mut want);
+                    assert!(
+                        e.is_ok() && got.1.is_none(),
+                        "{pauses:?}: {e:?}, {:?}",
+                        got.1
+                    );
+                    assert!(got.0 == want, "{pauses:?}, {t} threads, chunk {chunk}");
+                }
+            }
         }
     }
 
