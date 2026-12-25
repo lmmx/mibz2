@@ -21,9 +21,10 @@ lookahead, and a stream the header sends to `BzReader::parallel` takes the windo
 - **Cells:** 10, 8 and 20 unrestricted threads; Wikidata x4, 1,200 distinct Wikidata blocks,
   Wikidata x1 and text x8. One decode a process, 12 rounds in a rotated and reversed order after a
   dropped warm-up, 1.5 s apart. About 25 minutes with the builds. Every arm's output is compared on
-  every input first.
+  every input first, at 10 threads. At 8 and 20 the runner checks lengths and the decoder its CRCs.
 - **Judged:** `pool+window` over `pool`, wall time, on Wikidata x4 and the distinct blocks.
-  - **LOSS** at a thread count: either is slower beyond noise by more than 1%. If the pool becomes a
+  - **LOSS** at a thread count: either is slower beyond noise (its interval lies above 1) and its ratio is above
+    1.01. If the pool becomes a
     default there, it must first get master's old lookahead back, or show the loss gone.
   - **GAIN:** either is faster beyond noise and neither is slower beyond noise.
   - **LEVEL:** anything else. #4025 then claims nothing where the pool runs.

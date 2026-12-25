@@ -1,5 +1,5 @@
 diff --git a/Cargo.toml b/Cargo.toml
-index 4fbb9ca3cdb..ee34d171381 100644
+index 5666a1e9ff9..a9a65baec6e 100644
 --- a/Cargo.toml
 +++ b/Cargo.toml
 @@ -78,6 +78,11 @@ pooled-division = []
