@@ -1,15 +1,15 @@
 [
-  { "name": "poster", "at": "Opening@7.3s" },
-  { "name": "card", "at": "Opening@7.3s", "card": true },
-  { "name": "arrange", "at": "Arrange@16s", "crop": "60,0,1800,910" },
-  { "name": "unpack", "at": "Unpack@9s", "crop": "60,0,1800,870" },
-  { "name": "walk", "at": "Walk@26s", "crop": "60,0,1800,910" },
-  { "name": "ribbons", "at": "Ribbons@12.5s", "crop": "60,0,1800,910" },
-  { "name": "join", "at": "Joins@20.5s", "crop": "60,0,1800,910" },
-  { "name": "six", "at": "Joins@62s", "crop": "60,0,1800,910" },
-  { "name": "tour", "at": "Tour@8s", "crop": "60,0,1800,910" },
-  { "name": "settle", "at": "Settle@11.2s", "crop": "60,0,1800,910" },
-  { "name": "work", "at": "Work@20.5s", "crop": "60,0,1800,910" },
-  { "name": "lanes", "at": "Lanes@24s", "crop": "60,0,1800,910" },
-  { "name": "guide", "at": "Guide@14s", "crop": "60,60,1800,930" }
+  { "name": "poster", "at": "Promise@48s" },
+  { "name": "card", "at": "Promise@48s", "card": true },
+  { "name": "rotations", "at": "Sort@60s", "crop": "60,0,1800,910" },
+  { "name": "next-letter", "at": "Next@70s", "crop": "60,0,1800,910" },
+  { "name": "walk", "at": "Which@93.5s", "crop": "60,0,1800,910" },
+  { "name": "ribbons", "at": "Together@41.2s", "crop": "60,0,1800,910" },
+  { "name": "join", "at": "Joining@43s", "crop": "60,0,1800,910" },
+  { "name": "six", "at": "Ready@24s", "crop": "60,0,1800,910" },
+  { "name": "tour", "at": "Hops@10s", "crop": "60,0,1800,910" },
+  { "name": "count", "at": "Hops@36s", "crop": "60,0,1800,910" },
+  { "name": "work", "at": "Save@15s", "crop": "60,0,1800,910" },
+  { "name": "lanes", "at": "Calls@95s", "crop": "60,0,1800,910" },
+  { "name": "guide", "at": "Choose@50s", "crop": "60,0,1800,910" }
 ]
