@@ -634,7 +634,7 @@ impl StreamDecoder {
     ///   two workers fewer than the cores, lazy (`shared_workers`: 8/32 on ten cores; 7/28
     ///   before journal §76).
     ///
-    /// With four through seven requested workers, an untrimmed default uses
+    /// With two through seven requested workers, an untrimmed default uses
     /// `OpenCells` at the same worker count and window. Explicit and forced
     /// plans keep their own choice of kernel.
     pub fn new(threads: usize, slots: usize, k: Kernels) -> StreamDecoder {
@@ -759,7 +759,7 @@ impl StreamDecoder {
     /// this way differs from production in the kernel alone (the 12-byte rules arm,
     /// `bwt::W12LazyCells`). That includes `new`'s trimmed lazy workers on the measured i9
     /// (`trimmed`: 7 pinned from 10 threads, 6 unpinned at 10 and 8 from 11, 6 pinned at 8, 5 pinned at 6, the
-    /// plan's own 4 to 7 unpinned at 4 to 7, 3 pinned at 4 from 0.5.26). Where production's
+    /// plan's own 2 to 7 unpinned at 2 to 7, 3 pinned at 4 from 0.5.26). Where production's
     /// decoder is not lazy workers, this is `new`.
     #[doc(hidden)]
     pub fn new_lazy_as<I: super::bwt::InverseBwt + 'static>(
@@ -802,7 +802,7 @@ impl StreamDecoder {
     }
 
     /// Whether this decoder's workers take the lazy kernels' route (`workers`, a plan of
-    /// `LAZY_FROM_THREADS` workers or more, or `new`'s full-count 4–7 or trimmed workers):
+    /// `LAZY_FROM_THREADS` workers or more, or `new`'s full-count 2–7 or trimmed workers):
     /// `OpenCells`, or `LazyCells` itself (a bench arm's), read from the kernel its workers were
     /// launched with
     #[doc(hidden)]
@@ -3266,7 +3266,7 @@ impl Plan {
     /// Only the default with one worker per requested thread, after the
     /// measured trims. Keep `lazy()` as the contract for explicit plans.
     fn open_at_full_count(self, threads: usize, forced: bool) -> bool {
-        !forced && (4..=7).contains(&threads) && self == Plan::Workers(threads)
+        !forced && (2..=7).contains(&threads) && self == Plan::Workers(threads)
     }
 }
 
@@ -4180,7 +4180,7 @@ mod service_tests {
     }
 
     #[test]
-    fn middle_defaults_preserve_bytes_and_first_error() {
+    fn full_count_defaults_preserve_bytes_and_first_error() {
         let mut cases = vec![
             Z.to_vec(),
             Z[..Z.len() / 2].to_vec(),
@@ -4189,7 +4189,7 @@ mod service_tests {
         cases.extend((0..4).map(|i| flipped(i).0));
         for k in [Kernels::scalar(), Kernels::detect()] {
             for (case, z) in cases.iter().enumerate() {
-                for t in 4..=7 {
+                for t in 2..=7 {
                     let eager = StreamDecoder::workers(t, 4 * t, k, false);
                     let want = run(&eager, z);
                     let candidate =
@@ -5450,12 +5450,12 @@ mod plan_tests {
     }
 
     /// Expected default outside the cells: the plan's decoder, with the lazy kernel at
-    /// full worker counts 4 through 7 (`Plan::open_at_full_count`). Derived apart from the
+    /// full worker counts 2 through 7 (`Plan::open_at_full_count`). Derived apart from the
     /// dispatch.
     fn masters(t: usize, slots: usize, k: Kernels, m: &Machine) -> StreamDecoder {
         with_machine(m.clone(), || {
             let plan = Plan::for_threads(t);
-            if matches!(plan, Plan::Workers(4..=7)) && plan.threads() == t {
+            if matches!(plan, Plan::Workers(2..=7)) && plan.threads() == t {
                 return StreamDecoder::workers(t, slots, k, true);
             }
             StreamDecoder::defaulted(plan, window(plan, t, slots, false), k)
@@ -5949,16 +5949,11 @@ mod plan_tests {
                 want.close();
             }
         };
-        // the i9 itself, unpinned, below 10 threads (the cell at exactly 8 trims pinned alone,
-        // `pinned_or_unpinned_on_the_i9`; at 4 to 7, the plan's own workers take the lazy
-        // kernel, `UNPINNED_LAZY_FROM`: 6 from 0.5.7, 4 from 0.5.8, 5 and 7 from journal §76,
-        // so 4 to 7 are not master's plan there)
+        // On the unpinned i9 these are full worker counts. Only a single
+        // worker still takes the eager kernel in the default decoder.
         for t in 1..=9 {
             same("the i9", &i9, t, both);
         }
-        // the plan's workers there, by name: workers as asked, lazy from 4 (journal §76: before
-        // it, 5 and 7 built eager, 17% and 38% slower than lazy at the same count), eager at 3
-        // and below (3 a tie in §76)
         for (t, lazy) in [
             (9, true),
             (8, true),
@@ -5966,8 +5961,8 @@ mod plan_tests {
             (6, true),
             (5, true),
             (4, true),
-            (3, false),
-            (2, false),
+            (3, true),
+            (2, true),
             (1, false),
         ] {
             let dec = with_machine(i9.clone(), || StreamDecoder::new(t, 4 * t, both));
@@ -6024,11 +6019,8 @@ mod plan_tests {
         }
     }
 
-    /// The low cells' predicate (`trimmed_workers`) holds on the measured i9 alone, pinned at
-    /// exactly 9, 8, 7, 6 and 4 threads asked with a worker per requested thread, unpinned at
-    /// 4 to 7, and at 10 or more as `trims_from_ten` does. It leaves 9 unpinned and 5 pinned
-    /// alone, and rejects a different plan, a missing kernel, or any mismatch in the measured
-    /// machine profile (`near_misses`).
+    /// The low trims apply at the pinned counts and shared-core requests
+    /// below. Full-count kernel selection at 2 to 7 does not trim the plan.
     #[test]
     fn the_low_trims() {
         let both = Kernels {
@@ -6066,7 +6058,7 @@ mod plan_tests {
         for cores in [7, 8, 10] {
             assert_eq!(pin(6, w(6), cores), None, "{cores}");
         }
-        // unpinned (the whole machine): no trim below the cores (at 4 to 7 the untrimmed
+        // unpinned (the whole machine): no trim below the cores (at 2 to 7 the untrimmed
         // default's own lazy workers, `Plan::open_at_full_count`)
         for t in [4, 5, 6, 7, 8, 9] {
             assert_eq!(cell(t, w(t)), None, "{t}");
@@ -6516,7 +6508,7 @@ mod plan_tests {
     ///   eager to 0.5.25), lazy 5/20 at 6 (0-5), lazy 6/24 at 8 (0-7), lazy 7/28 at 10 (0-9);
     /// - every SMT sibling of ten cores (`shared_cores`, unpinned), from 10 threads: lazy
     ///   8/32 (`shared_workers(10)`, journal §76; lazy 7/28 before, measured unpinned at 0.873
-    ///   of 10/40); below 10 threads no cell (the plan's own workers, lazy at 4 to 7 by
+    ///   of 10/40); below 10 threads no cell (the plan's own workers, lazy at 2 to 7 by
     ///   `Plan::open_at_full_count`).
     ///
     /// Through every entry point. Any other mask (two CPUs of a core, {0,10,1,11} at 4;
@@ -6763,12 +6755,12 @@ mod plan_tests {
     }
 
     #[test]
-    fn open_middle_workers_keep_explicit_plans_and_windows() {
+    fn open_full_count_workers_keep_explicit_plans_and_windows() {
         let k = Kernels::detect();
         let open = std::any::type_name::<crate::bwt::OpenCells>();
         let eager = std::any::type_name::<crate::bwt::Cells>();
         let alternate = std::any::type_name::<crate::bwt::W12LazyCells>();
-        for t in 4..=7 {
+        for t in 2..=7 {
             let p = Plan::Workers(t);
             assert!(!p.lazy());
             assert!(!p.open_at_full_count(t + 1, false));
@@ -6809,7 +6801,7 @@ mod plan_tests {
     fn lazy_letters_from_their_thread_count() {
         let k = Kernels::detect();
         assert_eq!(LAZY_FROM_THREADS, 8);
-        for t in [1, 2, 4, 7, 8, 9, 12, 20] {
+        for t in [1, 2, 3, 4, 7, 8, 9, 12, 20] {
             let lazy = t >= LAZY_FROM_THREADS;
             assert_eq!(Plan::Workers(t).lazy(), lazy, "{t}");
             let dec = StreamDecoder::planned(Plan::Workers(t), 2 * t, k);

@@ -1,0 +1,3 @@
+blocks 233 bytes 209697662 visits 26567581 policy death
+twelve lanes: link reads 18620930 (0.7009) spelled 17949535 (0.6756) copies 671395 copied visits 8618046 bytes copied 57830738 (0.2758) records 761748 useless 181091 starts 887293 shrinks 902383 copy k log2 [0, 306215, 167242, 62619, 32237, 89249, 10881, 2952]
+text order: link reads 18555853 (0.6984) spelled 17872276 (0.6727) copies 683577 copied visits 8695305 bytes copied 58295346 (0.2780) records 761914 useless 176278 starts 889468 shrinks 899989 copy k log2 [0, 313430, 170817, 63911, 31142, 90998, 10407, 2872]

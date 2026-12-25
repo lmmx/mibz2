@@ -52,6 +52,7 @@ import ".just/one-construction-i9.just"
 import ".just/stream-source-pool-i9.just"
 import ".just/stream-pool-gate-i9.just"
 import ".just/stream-pool-predict-i9.just"
+import ".just/low-thread-worker-only-i9.just"
 
 default: clippy
 
