@@ -111,7 +111,8 @@ CPU the process may use):
   core. The other hardware threads stay idle: on the i9-10900K, workers on a core's second
   hardware thread were slower, not faster.
   - **On the i9-10900K itself:** at 10 threads or more, eight `OpenCells` workers unpinned
-    (seven when pinned one CPU per core), with the window scaled to them; at 4 to 7 threads
+    (six at exactly 10 threads, seven at exactly 12), and six at 10 threads when pinned one
+    CPU per core, with the window scaled to them; at 4 to 7 threads
     unpinned, the plan's workers also run `OpenCells`. This is the profile measured; another
     CPU, even one of the same shape, keeps the generic plan.
 - **Otherwise** (11 or more threads on 11 or more cores, or more threads than cores on 6 or 7

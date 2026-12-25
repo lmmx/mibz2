@@ -37,7 +37,8 @@ fn shape(d: &StreamDecoder) -> (usize, u64, bool) {
 
 /// (pinned, threads asked, the shipped arm, the untrimmed plan's arm)
 const CELLS: [(bool, usize, &str, &str); 11] = [
-    (true, 10, "mibz2-occ-7-28", "mibz2-occ-10-40"),
+    // lazy 6/24 pinned at 10 from 0.5.37 (its second §5c sweep; 7/28 to 0.5.36)
+    (true, 10, "mibz2-occ-6-24", "mibz2-occ-10-40"),
     (true, 8, "mibz2-occ-6-24", "mibz2-occ-8-32"),
     // lazy at 6 from 0.5.7 (#642), pinned and unpinned; the plan there is still eager
     (true, 6, "mibz2-occ-5-20", "mibz2-oce-6-24"),
