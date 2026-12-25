@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# bench-stream-dispatch-i9 (investigation decoder-composition--stream-source-pool): the
+# release-scaling contract on BzReader::parallel's whole-block pool against its merge base, then
+# the files and thread counts that contract does not have. README.md here holds the rule.
+set -euo pipefail
+export RUSTUP_TOOLCHAIN=1.99.1
+ROOT=$PWD
+HERE=$ROOT/research/composition-probes/stream-source-pool
+W=$ROOT/target/stream-dispatch-i9
+O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+B=$W/build
+I=$W/inputs
+mkdir -p "$O" "$B"
+exec 3>&1 4>&2
+exec > >(tee -a "$O/console.log") 2>&1
+logger=$!
+finish() {
+  rc=$?
+  [ -s "$O/outcome.txt" ] || echo "INCOMPLETE (exit $rc)" > "$O/outcome.txt"
+  exec 1>&3 2>&4
+  wait "$logger" || rc=1
+  bash bench/bundle.sh "$O" || rc=1
+  exit "$rc"
+}
+trap finish EXIT
+void() { echo "VOID: $*" | tee "$O/outcome.txt"; exit 1; }
+
+git rev-parse HEAD | tee "$O/commit.txt"
+[ -z "$(git status --porcelain --untracked-files=no)" ] || void "the checkout has local changes"
+perf stat -x , -e cycles:u,ref-cycles:u,instructions:u true 2>&1 | grep -q "^[0-9]" || void "perf counts nothing here"
+rustc -V | grep -q '^rustc 1\.99\.1 ' || void "rustc 1.99.1 is not installed"
+{ lscpu; lscpu -e; uptime; grep Cpus_allowed_list /proc/self/status; } > "$O/machine.txt" 2>&1 || true
+BASE=$(cat "$HERE/dispatch/base.txt")
+git cat-file -e "$BASE^{commit}" 2> /dev/null || git fetch -q --depth=1 origin "$BASE"
+
+# 1. The release-scaling contract, by the release gate's own code and judge
+mkdir "$O/contract"
+python3 bench/release_preflight.py run --out "$O/contract" --rounds 12 --candidate "$(git rev-parse HEAD)" --base "$BASE" \
+  || echo "the contract's judge did not pass"
+[ -s "$O/contract/preflight.json" ] || void "the contract's run did not finish"
+
+# 2. The other cells
+CARGO_TARGET_DIR="$B/default" cargo build -q --release --example stream_pool --example windows --example cut
+RUSTFLAGS="-C llvm-args=-x86-branches-within-32B-boundaries" CARGO_TARGET_DIR="$B/jcc32" cargo build -q --release --example stream_pool
+E=$B/default/release/examples
+sha256sum "$B"/{default,jcc32}/release/examples/stream_pool | tee "$O/binaries.sha256"
+field() { python3 -c 'import json,sys; print(json.load(open("bench/wikidata.json"))[sys.argv[1]])' "$1"; }
+P=prefix/wikidata-20261214
+if ! ls "$P"/c0[012].bin > /dev/null 2>&1 || ! ls "$(field windows_dir)"/*.bin > /dev/null 2>&1; then
+  git fetch -q origin bench-data:refs/remotes/origin/bench-data
+  git archive origin/bench-data "$(field windows_dir)" "$P/c00.bin" "$P/c01.bin" "$P/c02.bin" | tar -x
+fi
+if [ "$(sha256sum < corpora/wikidata.bz2 2> /dev/null | cut -d' ' -f1)" != "$(field corpus_sha256)" ]; then
+  mkdir -p corpora
+  python3 bench/wikidata.py build bench/wikidata.json "$(field windows_dir)" "$E/windows" corpora/wikidata.bz2
+fi
+python3 "$HERE/i9.py" inputs "$I" "$E/cut" "$P/c00.bin" "$P/c01.bin" "$P/c02.bin" > "$O/inputs.sha256" \
+  || void "an input is not the pinned one"
+cp corpora/wikidata.bz2 "$I/wikidata-x1.bz2"
+cat corpora/wikidata.bz2 "$I/text-x8.bz2" > "$I/mixed.bz2"
+sha256sum "$I/wikidata-x1.bz2" "$I/mixed.bz2" >> "$O/inputs.sha256"
+python3 "$HERE/dispatch/i9.py" run "$O" "$I" "$E/stream_pool" "$B/jcc32/release/examples/stream_pool"
+uptime | tee -a "$O/machine.txt"
+python3 "$HERE/dispatch/i9.py" score "$O"
+python3 - "$O" <<'PY'
+import json, sys
+from pathlib import Path
+o = Path(sys.argv[1])
+p = json.loads((o / "contract/preflight.json").read_text())
+c = "PASS" if p["valid"] and p["pass"] else "FAIL" if p["valid"] else "INVALID"
+line = f"CONTRACT {c}; CELLS " + (o / "verdict.txt").read_text().strip().removeprefix("VERDICT ")
+(o / "outcome.txt").write_text(line + "\n")
+print(line)
+PY

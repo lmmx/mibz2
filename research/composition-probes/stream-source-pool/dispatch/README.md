@@ -1,0 +1,46 @@
+# The whole-block pool as `BzReader::parallel`'s own dispatch
+
+25 December 2026. `bench-stream-pool-predict-i9` returned `ADMIT all_10,all_8,all_20`
+(`frontier/deltas/2026-12-25-stream-pool-predict-readback.md`): that justifies this registration, not the change. Two costs stood open there,
+15.5% on Wikidata followed by text and five decodes of 110 to 130 ms too many.
+
+## What the change does
+
+From 8 threads, on a shared affinity of at least eight physical cores and with no CPU quota (`stream_pool_plan`, `src/parallel.rs`),
+`BzReader::parallel(r, n)` decodes on the whole-block pool, a thread a core at most. Elsewhere, and through `parallel_with`, it is the stream decoder it was.
+On one CPU a core it stays the stream decoder: that placement was not admitted.
+
+**Text never enters the pool.** The feeder reads the input as before and looks at the headers of what it has read (`src/pooled/predict.rs`).
+If the first blocks do not suit the pool, no worker is started and the stream decoder takes the input from its first block. If 16 blocks in a row do not, further on, the
+pool finishes what it has begun and the stream decoder takes the chain where the run starts, reading on from the same feeder. It never goes back.
+So nothing is read, or waited for, on the caller's thread, a failing or panicking source is reported as before, and what the header says is only ever a choice of speed.
+
+On a 4-CPU VM at 10 threads `mixed` took 0.983 [0.962, 1.005] of the stream decoder, and its parts timed alone add up to the same. That machine does not show text's loss, so only the
+i9 can say the loss is gone. `pattern` took 1.08 [1.05, 1.12] there at 10 threads and 1.02 at 4. The VM's stream decoder is planned otherwise than the i9's, and the cause is not established.
+
+## Registration (`bench-stream-dispatch-i9`, about 110 minutes)
+
+1. **The contract.** `bench/release_preflight.py run`, unchanged, this commit against its merge base (`base.txt`): Wikidata x1 and text at
+   1, 2, 4, 8, 10, 12, 16 and 20 threads, five more corpora at 1, 8 and 10, 12 rounds. Its own judge applies PERFORMANCE-POLICY section 2. **It pins up to 10 threads to one CPU a core**, where
+   this change does nothing, so its Wikidata gain can only show at 12, 16 and 20. Its 1-thread cell is `BzReader::new`, which is not touched.
+2. **What the contract does not have** (`i9.py`): one decode a process under `perf stat`, arms alternated, 12 rounds and a dropped warm-up, 2 s settle, every output compared first.
+   Baseline `serial`: the stream decoder as the base plans it, in the same binary.
+   - Unrestricted at 8, 10, 12, 16 and 20 threads, arm `api` (`BzReader::parallel`): Wikidata x1, x4 and distinct-1200; text x8 and `mixed` (Wikidata x1, then text x8);
+     `pattern` and random at 8, 10 and 20; zeros at 10. At 10 a second build, with branches kept off 32-byte boundaries.
+   - Pinned to one CPU a core at 8 and 10, arm `pool` (the pool, which `api` does not choose there): the same three, and text, `pattern`, random and `mixed`. This is the contract's placement.
+
+**Rule at a count**, as before with x1 and `mixed` now judged: Wikidata x1, x4 and distinct each have an upper bound of at most 0.95; no guard's ratio is above 1.05; text is not slower
+beyond noise, or the best primary's conservative gain is at least three times its loss.
+
+**Outcome.** `ACCEPT from=8` if every unrestricted count passes; `from=10` if only 8 fails, and the pool then starts at 10; otherwise `REJECT`. The change is accepted only if the contract's judge passes too.
+`pinned=` names the pinned counts that pass. It justifies a later change that takes the pool there, which the contract must then judge; it does not alter this one. No decode is dropped from any ratio, slow ones included.
+
+**The slow decodes.** Any decode 20 ms and 15% over its cell's median is listed with its counts against that median: `clock` (the same cycles at a clock at least a tenth lower), `work` (more
+instructions), `stalls` (more cycles, the same instructions) or `waiting`. In the earlier runs the excess was about the same 110 to 130 ms whatever the file, with every thread busy, which a spell of
+low clock would give and repeated work would not. That is a guess until counted: `work` or `stalls` would put the fault in the pool. The stream decoder had none in 972 decodes and the pool 5 in 1,332, which chance alone
+gives about one time in fifteen.
+
+**Reported, not judged:** CPU and peak RSS. No gain here may be added to another candidate's: a composition is measured.
+
+**Predictions.** x1: 0.90 at 8 (0.87 to 0.93), 0.86 at 10 (0.81 to 0.92), 0.87 at 20 (0.83 to 0.91), and 0.83 to 0.93 at 12 and 16, which have not been measured. x4: 0.80, 0.80 and 0.74. Distinct: 0.77, 0.77 and 0.75.
+Text and `mixed`: 1.00 and 0.95 at 10 (`mixed` 0.92 to 1.01); `pattern` 1.00 to 1.03. Pinned at 10: x4 0.80 to 0.87. The contract: 1.00 up to 10 threads, 0.87 (0.83 to 0.93) at 12, 16 and 20.
