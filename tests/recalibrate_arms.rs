@@ -37,7 +37,8 @@ fn shape(d: &StreamDecoder) -> (usize, u64, bool) {
 
 /// (pinned, threads asked, the shipped arm, the untrimmed plan's arm)
 const CELLS: [(bool, usize, &str, &str); 11] = [
-    (true, 10, "mibz2-occ-7-28", "mibz2-occ-10-40"),
+    // lazy 6/24 pinned at 10 from 0.5.37 (its second §5c sweep; 7/28 to 0.5.36)
+    (true, 10, "mibz2-occ-6-24", "mibz2-occ-10-40"),
     (true, 8, "mibz2-occ-6-24", "mibz2-occ-8-32"),
     // lazy at 6 from 0.5.7 (#642), pinned and unpinned; the plan there is still eager
     (true, 6, "mibz2-occ-5-20", "mibz2-oce-6-24"),
@@ -48,9 +49,10 @@ const CELLS: [(bool, usize, &str, &str); 11] = [
     (false, 6, "mibz2-occ-6-24", "mibz2-oce-6-24"),
     (false, 8, "mibz2-occ-8-32", "mibz2-occ-8-32"),
     // unpinned at exactly 10 threads: lazy 6/24 (`shared_workers_at`, the 0.5.35 §5c sweep);
-    // from 11, lazy 8/32 (`shared_workers(10)`, journal §76)
+    // at exactly 12, lazy 7/28 (the 0.5.37 §5c sweep); at every other count from 11, lazy 8/32
+    // (`shared_workers(10)`, journal §76)
     (false, 10, "mibz2-occ-6-24", "mibz2-occ-10-40"),
-    (false, 12, "mibz2-occ-8-32", "mibz2-occ-10-48"),
+    (false, 12, "mibz2-occ-7-28", "mibz2-occ-10-48"),
     (false, 16, "mibz2-occ-8-32", "mibz2-occ-10-64"),
     (false, 20, "mibz2-occ-8-32", "mibz2-occ-10-80"),
 ];

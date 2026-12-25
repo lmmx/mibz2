@@ -943,6 +943,26 @@ pub(crate) fn front_compact(
     }
 }
 
+/// The places of symbol 256 (`SymBuf`'s `pos256`) still ahead of a front, in ascending order
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+struct Wide<'a>(&'a [u32]);
+
+#[cfg(any(target_arch = "x86_64", target_arch = "aarch64"))]
+impl Wide<'_> {
+    /// Whether the symbol at `at`, a 255 in the byte stream, is symbol 256. Asked of every
+    /// 255 in order, so the next entry is the only one it can be.
+    #[inline(always)]
+    fn take(&mut self, at: usize) -> bool {
+        match self.0.split_first() {
+            Some((&next, rest)) if next as usize == at => {
+                self.0 = rest;
+                true
+            }
+            _ => false,
+        }
+    }
+}
+
 #[inline]
 fn seq_is_injective(seq_to_unseq: &[u8; 256], eob: u16) -> bool {
     let in_use = usize::from(eob).saturating_sub(1);
@@ -970,19 +990,26 @@ fn front_compact_with_syms(
 ) -> Result<usize, ErrorKind> {
     r.injective = false;
     #[cfg(target_arch = "x86_64")]
-    if front_fast(k) && pos256.is_empty() {
+    if front_fast(k) {
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
-        // detected, and `pos256.is_empty()` guarantees every symbol in `bytes` is `< 256`.
-        if let Some(n) = unsafe { front_avx2_u8(b, bytes, r) } {
+        // detected. `pos256` changes which move a symbol makes, never a bound.
+        let front = unsafe {
+            if pos256.is_empty() {
+                front_avx2_u8::<false>(b, bytes, pos256, r)
+            } else {
+                front_avx2_u8::<true>(b, bytes, pos256, r)
+            }
+        };
+        if let Some(n) = front {
             r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
             return Ok(n);
         }
     }
     #[cfg(target_arch = "aarch64")]
-    if k.neon && pos256.is_empty() {
-        // SAFETY: the detected kernels guarantee little-endian NEON. Without side entries,
-        // every symbol is its byte and only the implicit end marker is missing.
-        if let Some(n) = unsafe { front_neon_compact(b, bytes, r) } {
+    if k.neon {
+        // SAFETY: the detected kernels guarantee little-endian NEON. `pos256` changes which
+        // move a symbol makes, never a bound.
+        if let Some(n) = unsafe { front_neon_compact(b, bytes, pos256, r) } {
             r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
             return Ok(n);
         }
@@ -1096,8 +1123,13 @@ pub(crate) fn front_scalar_compact_with_syms(
     Ok(n)
 }
 
-/// 32-symbol/vector AVX2 front for compact `u8` symbol streams (`pos256.is_empty()` and
-/// implicit `EOB` at `syms.len()`).
+/// 32-symbol/vector AVX2 front for compact `u8` symbol streams (implicit `EOB` at
+/// `syms.len()`; symbol 256 is a 255 whose place is in `pos256`, in ascending order).
+///
+/// A block that uses all 256 byte values has an entry in `pos256` for each move of the list's
+/// last byte. Such a symbol reads as 255 in the bitmaps and in Pass 2, so it is a literal on
+/// the far path like any other, and only there is the side list read. `WIDE` says that there are
+/// entries, so that a block without them runs a loop that never asks.
 ///
 /// Pass 1 inspects 64 `u8` symbols per iteration using two 32-byte unaligned loads and
 /// `vpandn` / `vpcmpeqb` / `vpmovmskb` (zero `vpacksswb`, zero `vpermq`, zero `vptest`/EOB
@@ -1118,9 +1150,10 @@ pub(crate) fn front_scalar_compact_with_syms(
 ///   `m < 2^24` and `max_len < 2^31`, and `tail` holds 224 initialized bytes at 64B alignment.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn front_avx2_u8(
+unsafe fn front_avx2_u8<const WIDE: bool>(
     b: &crate::block::CompactSymbols,
     syms: &[u8],
+    pos256: &[u32],
     f: &mut Runs,
 ) -> Option<usize> {
     use std::arch::x86_64::*;
@@ -1294,6 +1327,7 @@ unsafe fn front_avx2_u8(
     if open_len > 0 {
         long!(*s2u.as_ptr() as u64, open_len);
     }
+    let mut wide = Wide(pos256);
     if let Some(mut tz) = first {
         let mut after = *onep.add(wi) >> 1;
         let mut spw = sp.add(wi * 64);
@@ -1313,7 +1347,9 @@ unsafe fn front_avx2_u8(
                 f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
                 f0 = nf0;
             } else {
-                // SAFETY: `33 <= s <= 255` (`u8`), so `s - 33 <= 222 < 224`.
+                let s = s + usize::from(WIDE && s == 255 && wide.take(wi * 64 + tz));
+                // SAFETY: `33 <= s <= 256` (a `u8`, and one more only from 255), so
+                // `s - 33 <= 223 < 224`.
                 let v = second(tail, s - 33, f1, idx);
                 f1 = _mm_alignr_epi8::<15>(f1, f0);
                 f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
@@ -1539,11 +1575,12 @@ unsafe fn front_neon(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
 
     // SAFETY: each lit bit names a literal before end. The word containing EOB has its
     // one bit set there, no lit bit there or later, and is followed by two zero words.
-    finish_neon(b.max_len, &b.seq_to_unseq, syms, end, f)
+    // a 16-bit symbol holds 256 itself: no side list
+    finish_neon(b.max_len, &b.seq_to_unseq, syms, &[], end, f)
 }
 
 /// Make both bitmaps directly from compact bytes, without first widening them. As on
-/// x86_64, blocks with a symbol 256 use the scalar front instead.
+/// x86_64, a symbol 256 is a 255 here, and `finish_neon` finds it in `pos256`.
 ///
 /// # Safety
 ///
@@ -1553,6 +1590,7 @@ unsafe fn front_neon(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
 unsafe fn front_neon_compact(
     b: &crate::block::CompactSymbols,
     syms: &[u8],
+    pos256: &[u32],
     f: &mut Runs,
 ) -> Option<usize> {
     use std::arch::aarch64::*;
@@ -1613,7 +1651,7 @@ unsafe fn front_neon_compact(
     f.one.extend([nz, 0, 0]);
     // SAFETY: lit names exactly the symbols > 1 in syms. one includes each of them,
     // every RUNB and the implicit EOB at m. Both bitmaps end with two zero words.
-    finish_neon(b.max_len, &b.seq_to_unseq, syms, m, f)
+    finish_neon(b.max_len, &b.seq_to_unseq, syms, pos256, m, f)
 }
 
 /// The common NEON move-to-front pass for public (u16) and compact (u8) symbols.
@@ -1631,6 +1669,7 @@ unsafe fn finish_neon<S: Copy + Into<usize>>(
     max_len: usize,
     s2u: &[u8; 256],
     syms: &[S],
+    pos256: &[u32],
     end: usize,
     f: &mut Runs,
 ) -> Option<usize> {
@@ -1752,6 +1791,7 @@ unsafe fn finish_neon<S: Copy + Into<usize>>(
     if open_len > 0 {
         long!(*s2u.as_ptr() as u64, open_len);
     }
+    let mut wide = Wide(pos256);
     if let Some(mut tz) = first {
         let mut after = *onep.add(wi) >> 1;
         let mut spw = sp.add(wi * 64);
@@ -1767,6 +1807,7 @@ unsafe fn finish_neon<S: Copy + Into<usize>>(
                 f0 = vqtbl2q_u8(pair, i0);
                 f1 = vqtbl2q_u8(pair, i1);
             } else {
+                let s = s + usize::from(s == 255 && wide.take(wi * 64 + tz));
                 // SAFETY: `s >= 33`, so `(s - 1).min(255) - 32 < 224`; `tail` holds 224 aligned bytes.
                 let v = crate::mtf::second_neon(tail, (s - 1).min(255) - 32, f1, idx);
                 f1 = vextq_u8::<15>(f0, f1);
@@ -2256,6 +2297,8 @@ unsafe fn fill_share_avx2(
 #[doc(hidden)]
 pub mod fold;
 
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+pub(crate) mod ranks;
 #[cfg(feature = "split-flatq")]
 pub(crate) mod split16;
 

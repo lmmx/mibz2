@@ -986,3 +986,44 @@ The waiver covers only that candidate, or a head whose difference from it is ent
 
 - **Decision:** (1) For #3992 alone, a gain on binaries and source code stands in for rule 1's primary gain. (2) #3992 changes the default route, so its merge is the promotion and waits for the i9 comparison. (3) That comparison is registered and queued behind 0.5.36's i9 work. (4) No Wikidata or `text` cell may lose beyond noise: rule 2's allowances need a Wikidata gain, which #3992 does not claim. (5) The rule is unchanged for every other change.
 - **Applies:** #3992, `wide-symbol-front`, `wide-symbol-front-i9` (`research/composition-probes/wide-symbol-front-i9/README.md`).
+
+## 2026-12-24: the `pattern` 4-thread CI flag on #4028 is accepted, for that change alone
+
+- **Source:** Louis, in the project chat on 24 December 2026 (RULES A4, D), answering whether #4028 may merge with a secondary loss that PERFORMANCE-POLICY section 2 rule 3 does not accept.
+- **Observed:** 2026-12-24, 20:03 UTC.
+- **Owner's words, verbatim:**
+
+> I accept the specific pattern 4-thread CI regression flag on #4028 (head 27a44b8a32adac1881b159465e570ac15a088782), given the independent review and substantial measured 2–3-thread streaming gains. Record my decision in the journal, retain the actual flagged result, merge under the remaining normal gates, and proceed with the focused 0.5.37 release. No general policy exception or rerun to erase the flag.
+
+- **The flagged result, which stands:** CI's paired bench at `27a44b8a` against `8b618a6e` (run 51644690419, 10 rounds, AMD EPYC 7763) reads `pattern` at 4 threads +5.1% (+0.6%, +9.8%) wall, about 1 ms, with CPU −0.8% (−5.8%, +4.6%) and peak memory +5.2%. Neither Wikidata nor `text` gains at 4 threads.
+- **What it was weighed against:** the i9 readback, Wikidata x1 wall 0.582 and 0.525 of 0.5.36 at 2 and 3 threads (`frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md`), and the independent reading in review 6500110540 of #4028, which finds that no decoding code changed at 4 threads and recommends accepting.
+- **Decision:** (1) #4028 merges with this one flag accepted, once its other gates pass; it merged as `fbc95900`. (2) The flag is neither rescored nor measured again to remove it. (3) Rule 3 is unchanged for every other change, including later flags on this cell. (4) A focused 0.5.37 release follows.
+- **Applies:** #4028, `low-thread-open-unification`, the 0.5.37 release.
+
+## 2026-12-25: the `pattern` 4-thread CI flag on #4025 is accepted, for that change alone
+
+- **Source:** Louis, in the project chat on 25 December 2026 (RULES A4, D), answering whether #4025 may merge with a secondary loss that PERFORMANCE-POLICY section 2 rule 3 does not accept.
+- **Observed:** 2026-12-25, 13:35 UTC.
+- **Owner's words, verbatim:**
+
+> I accept the specific CI pattern regression at four threads for #4025 at head 83eb821b (+5.4%, 95% interval +1.3% to +9.7%, about 1 ms), given the verified Wikidata gains and CLEARED text recheck. Record this decision without changing the general performance policy. Proceed with independent integration review and the focused 0.5.38 release once its normal qualification gates pass.
+
+- **The flagged result, which stands:** CI's paired bench at `83eb821b` against `f97f3b68` (run 51764056432, 10 rounds, Xeon 6975P-C) reads `pattern` at 4 threads +5.4% (+1.3%, +9.7%) wall, about 1 ms, with CPU −1.0% (−4.3%, +2.5%) and peak memory +5.0%. Neither Wikidata nor `text` gains at 4 threads there. Three earlier heads read that cell +0.1%, +0.7% and +0.8%. The i9 runs did not include `pattern`.
+- **What it was weighed against:** on the i9, Wikidata x4 wall 0.926 to 0.958 of master from 8 to 20 threads, and the re-run of `text` at 2 threads, 1.0015 [0.9878, 1.0155] (`frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md`, `frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md`).
+- **Decision:** (1) #4025 may merge with this one flag accepted, once it has an independent integration review and its other gates pass. (2) Rule 3 is unchanged for every other change, including later flags on this cell. (3) A focused 0.5.38 release follows, under its normal gates.
+- **Applies:** #4025, `scanner-adaptive-seam-composed`, the 0.5.38 release.
+
+## 2026-12-25: one recheck of `text` at 8 threads for 0.5.38, published only if it clears
+
+- **Source:** Louis, in the 0.5.38 release thread on 25 December 2026 (RULES A4, D), choosing an option on a decision card. The words below are the card's, which he chose; he did not type them.
+- **Observed:** 2026-12-25, 19:26 UTC.
+- **The question and the chosen option, verbatim:**
+
+> Allow one i9 recheck of text at 8 threads for 0.5.38?
+>
+> Recheck once, publish if it clears: Text at 8 threads runs about 640 rounds under a rule fixed first; 0.5.38 publishes only if it clears, otherwise it stays held.
+
+- **The failed result, which stands:** the i9 pre-release gate of `1167b7d6` against v0.5.37 read `text` at 8 threads 1.0310 [1.0010, 1.0619] over 12 rounds, about 0.6 ms, with Wikidata at 0.936 to 0.964 from 8 to 20 threads (`frontier/deltas/2026-12-25-release-0538-preflight-fail.md`).
+- **Not chosen:** accepting the loss without a recheck, and holding to investigate.
+- **Decision:** (1) `bench-release-0538-text-8t-i9` runs once, under the rule frozen in `research/composition-probes/release-0538-text-8t/README.md`. (2) If it reads CLEARED, 0.5.38 is published at that candidate, and its notes report both runs. (3) If it reads anything else, 0.5.38 stays held. (4) PERFORMANCE-POLICY and the release gate are unchanged for every other candidate. This entry carries no waiver line: one is added only after a CLEARED result.
+- **Applies:** `release-0-5-38`, candidate `1167b7d6` against v0.5.37.

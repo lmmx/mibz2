@@ -1,0 +1,30 @@
+test bwt::tests::room_walk_crafted_permutations ... ok
+
+failures:
+
+---- trace::tests::ledger_actual_routes_and_retained_history stdout ----
+Segmented/simd-slack/scalar Runs n=99992 bound=900000 ll=99992 rle=0
+Segmented/simd-slack/scalar Runs n=100000 bound=900000 ll=199984 rle=0
+Cooperative2/simd-slack/scalar Runs n=99992 bound=900000 ll=99992 rle=0
+Cooperative2/simd-slack/scalar Runs n=100000 bound=900000 ll=199984 rle=0
+Segmented/simd-slack/detected Runs n=99992 bound=900000 ll=99992 rle=0
+Segmented/simd-slack/detected Runs n=100000 bound=900000 ll=199984 rle=0
+Cooperative2/simd-slack/detected Runs n=99992 bound=900000 ll=99992 rle=0
+Cooperative2/simd-slack/detected Runs n=100000 bound=900000 ll=199984 rle=0
+
+thread 'trace::tests::ledger_actual_routes_and_retained_history' (442091) panicked at src/trace.rs:1265:13:
+Segmented/runs/scalar: ["sample 0: tt len=0 cap=0 outside 2400000..=4799996 (previous 0)", "sample 0: seg.starts capacity 0 outside 4088..=Some(4088)", "sample 1: tt len=0 cap=0 outside 2400000..=4799996 (previous 0)", "sample 1: seg.starts capacity 0 outside 4088..=Some(4088)"]
+
+---- trace::tests::ledger_cells_route stdout ----
+
+thread 'trace::tests::ledger_cells_route' (442329) panicked at src/trace.rs:1369:9:
+["sample 1: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)", "sample 1: seg.starts capacity 0 outside 4088..=Some(4088)", "sample 2: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)", "sample 2: seg.starts capacity 0 outside 4088..=Some(4088)", "sample 3: tt len=0 cap=0 outside 2400000..=4800060 (previous 0)", "sample 3: seg.starts capacity 0 outside 4088..=Some(4088)"]
+
+
+failures:
+    trace::tests::ledger_actual_routes_and_retained_history
+    trace::tests::ledger_cells_route
+
+test result: FAILED. 328 passed; 2 failed; 7 ignored; 0 measured; 0 filtered out; finished in 1504.15s
+
+error: test failed, to rerun pass `--lib`

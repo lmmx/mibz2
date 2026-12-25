@@ -27,9 +27,9 @@ use std::cell::Cell;
 /// Usable ranks a chunk holds on the shipped path: leaves 16 guard ranks (32 B) at the end of
 /// each `2 * STRIDE` byte chunk so any `w <= 16` thin run with `cur + 2*w <= end` writes 32 B
 /// safely inside the chunk without hitting `push_slow` (0 overflow chunks on Wikidata)
-pub(super) const CHUNK: usize = 1008;
+pub(crate) const CHUNK: usize = 1008;
 /// Power-of-2 chunk stride (ranks) on the shipped path
-pub(super) const STRIDE: usize = 1024;
+pub(crate) const STRIDE: usize = 1024;
 /// Usable ranks per chunk on the `mtf-fold` path
 #[cfg(feature = "mtf-fold")]
 pub(super) const FOLD_CHUNK: usize = 1008;
@@ -39,7 +39,7 @@ pub(super) const FOLD_STRIDE: usize = 1024;
 /// No chunk
 const NONE: u32 = u32::MAX;
 /// Ranks an epoch holds
-pub(super) const EPOCH: u32 = 1 << 16;
+pub(crate) const EPOCH: u32 = 1 << 16;
 /// High bit of `fill[a]` marking an overflow (or not-yet-allocated) chunk when `HAS_GUARD` is
 /// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
 const OVF_BIT: u32 = 1 << 31;
@@ -95,6 +95,47 @@ pub(super) struct QueuesOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
 
 /// Shipped queues (`CHUNK` usable ranks per `2 * STRIDE` byte chunk)
 pub(super) type Queues<'a> = QueuesOf<'a, CHUNK, STRIDE>;
+
+/// Queues another stage wrote in this module's layout (`front-ranks`): the links and the cuts
+/// `ReaderOf` reads, and the heads once they are done
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+pub(crate) struct RankQueues {
+    pub(super) spill: Spill,
+    pub(super) heads: Option<Heads>,
+}
+
+#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+impl RankQueues {
+    /// Room for `chunks` links and `epochs` cuts of 256 lengths, for the writer to fill
+    pub(crate) fn begin(&mut self, chunks: usize, epochs: usize) -> (*mut u32, *mut u32) {
+        self.heads = None;
+        let s = &mut self.spill;
+        if s.next.len() < chunks {
+            s.next.resize(chunks, NONE);
+        }
+        s.cuts.resize(epochs, [0; 256]);
+        (s.next.as_mut_ptr(), s.cuts.as_mut_ptr().cast())
+    }
+
+    /// (test only) byte `a`'s `len` ranks, read through the shipped cursor
+    #[cfg(test)]
+    pub(crate) fn ranks(&self, out: &[u8], a: usize, len: usize) -> Vec<u32> {
+        let mut v = vec![0; len];
+        let h = self.heads.as_ref().expect("finished");
+        ReaderOf::<CHUNK, STRIDE>::new(out, &self.spill, h, a).wire(&mut v, 0);
+        v
+    }
+
+    pub(crate) fn finish(&mut self, heads: [u32; 256], in_out: u32, chunks: u32, cuts: usize) {
+        self.spill.cuts.truncate(cuts);
+        self.heads = Some(Heads {
+            heads,
+            in_out,
+            used_chunks: chunks,
+        });
+    }
+}
 
 /// Where the queues are, once written: each byte's first chunk
 pub(super) struct Heads {

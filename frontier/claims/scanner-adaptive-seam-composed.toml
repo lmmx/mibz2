@@ -4,8 +4,9 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "blocked"
-owned_paths = ["src/stream.rs", "src/parallel.rs", "src/trace.rs", "tests/adaptive_seam_trace.rs", "bench/scanner_adaptive_seam_composed.py", "bench/test_scanner_adaptive_seam_composed.py", ".just/scanner-adaptive-seam-composed.just"]
+status = "done"
+pr = 4025
+owned_paths = ["src/stream.rs", "src/parallel.rs", "src/trace.rs", "research/composition-probes/scanner-input-window/", "bench/cooperative/bench-scanner-input-window-i9.json", ".just/scanner-input-window-i9.just"]
 mechanisms = ["scanner-adaptive-lookahead", "scanner-oneshot-seam"]
 needs_louis = ""
 question = """
@@ -26,6 +27,8 @@ Admitted 1 December 2026 (consolidation, delta `2026-12-01-scanner-adaptive-seam
 - *Pre-data registration checklist before freezing and C6 review:* (1) change `DEFAULT_FEATURES` from `"forward-anchor-lanes"` to `""` in `bench/scanner_adaptive_seam_composed.py`; (2) re-evaluate `GUARD_WALL_MAX = 1.020` against `docs/notebook/2026-11-30-synthesis-forty-third-pass/README.md` (~2% cross-binary layout floor on secondary guards; align with `PERFORMANCE-POLICY.md` §2 rule 3, `<= 1.050` point / same-binary switch on `(1.050, 1.100]`); (3) verify `ab gen` corpus pinning (`bench/scanner_adaptive_seam_composed.py:364`) against current `ab` and `RUSTUP_TOOLCHAIN=1.99.1` against `.just/bench.just`, then obtain one independent C6 review before queueing. Wait for `low-thread-open-unification` (PR #1940) to release `src/parallel.rs` before claiming the build.
 
 Deferred 2 December 2026 (consolidation, owner-directed administrative displacement repair; delta `2026-12-02-research-supply-1940-deferral.md`, checked on master `ddf43867`; frozen `stop_test` and `done_when` unchanged): status `open` -> `blocked`. This claim's next step edits `src/parallel.rs`, which the parked integration hold `low-thread-open-unification` (PR #1940, head `d73352924abc07102f7e9c8e1198f26f991570d7`) genuinely changes: the candidate differs from its frozen control `cc2dfab6bcea4dea8fcfea4856980b979f5ba907` in `src/lib.rs`, `src/open.rs`, `src/parallel.rs` and `src/read.rs`, and master has no `src/` commit since that control, so neither the hold nor this claim can be narrowed without invalidating the queued C6 comparison. The hold waits on the external i9 bundle for `bench-low-thread-open-i9` at `d7335292`; until it returns, this claim was an unacquirable open slot. Obligation carried unchanged. Reopen through ordinary consolidation once `hold/low-thread-open-unification` is released or #1940 is terminal and an open slot exists; no evidence, pin, gate or verdict changed.
+
+Resumed 24 December 2026: PR #1940 closed unmerged, and the i9 stage counters put the scanner at 147.4 ms of a 149.2 ms ten-thread call (docs/journal/2026-12-19-cost-planner.md), so the premise holds. The code is rebuilt on 37155579 in a smaller form. Record and the i9 rule the stop test asks the taker to freeze: research/composition-probes/scanner-input-window/README.md (`bench-scanner-input-window-i9`). The first chunk's arrival was `decoder-composition--input-arrival-window`'s part; it stopped, and nothing here waits for it.
 """
 why = """
 The coupled model (frontier/DECODER.md) predicts a scanner cut pays only where the scanner binds; the first i9 run confirmed exactly that. If forward-emission-adopt makes the scanner the 8-worker bottleneck, ~10 ms of pure serial scanner wall becomes payable at the default count, and #1117's S' cut composes with it.

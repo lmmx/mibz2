@@ -1,0 +1,23 @@
+id = "scanner-input-window-i9-queue"
+title = "Run the scanner's in-place input window test on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-scanner-input-window-i9 record (PR #4025; rule in research/composition-probes/scanner-input-window/README.md at the pin)? It compares BzReader::parallel reading compressed input where it arrived with the decoder of master at 3d04bf96, which copies it into one window, on Wikidata x4 and x1, text and random at release-scaling's eight thread counts.
+"""
+why = """
+The merge of #4025 needs this run's ADMIT, and scanner-adaptive-seam-composed is a build claim that cannot hold the queue. The owner asked on 24 December 2026 for #4025 to be taken through review and acceptance on the current scanner, after #3402, #3923 and #3940.
+"""
+stop_test = """
+One attempt at the exact reviewed pin. It is repeated only for a named, fixed cause, never to turn a chance loss into a pass. The registered rule is applied unchanged. The result merges and ships nothing by itself, and covers the current scanner only.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the bundle's SHA-256 is checked, the scorer is rerun offline, the result is recorded by its registered rule, and the row is retired. A Wikidata cell slower beyond noise goes to the owner with its size.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4025"]

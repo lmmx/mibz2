@@ -98,6 +98,9 @@ struct Decoder {
     scratch: Scratch<OpenCells>,
     scan: ScanScratch,
     syms: SymBuf,
+    /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    ranks: runs::ranks::Ranks,
 }
 
 /// Match the 64 MiB limit in stream::Scanner even for a Huffman table
@@ -142,6 +145,30 @@ impl Decoder {
         let ptr = b.orig_ptr;
         buf.settled_crc = None;
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            if b.max_len >= 65_536 {
+                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k) {
+                    if n >= 65_536 {
+                        let program = buf.program.get_or_insert_with(Box::default);
+                        if let Some(len) = s.inverse.try_program_ranks(
+                            &self.ranks,
+                            n,
+                            &mut s.rle,
+                            &mut buf.pre,
+                            program,
+                            k,
+                        ) {
+                            self.syms = b.syms;
+                            return Some(Plan {
+                                end: br.bit_pos(),
+                                level,
+                                len,
+                                crc: b.crc,
+                            });
+                        }
+                    }
+                }
+            }
             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
             if ptr as usize >= n {
                 return None;
@@ -215,6 +242,9 @@ impl Decoder {
     }
 }
 
+/// The width at which `Buffer::finish` writes a piece of at most as many bytes
+const SHORT: usize = 32;
+
 impl Buffer {
     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
         if let Some(sum) = self.settled_crc {
@@ -242,6 +272,9 @@ impl Buffer {
         }
         // We own the complete range. No ring boundary can interrupt
         // a run or require resuming a partial literal in the next piece.
+        // Source text has some 20,000 runs a block, nearly all pieces short:
+        // those are written at a fixed width, while that stays inside `dst`.
+        // The next piece, or the rest below, writes over what was too much.
         let (mut src, mut end, mut at) = (0, 0, 0);
         let mut sum = !0;
         for &(offset, byte, extra) in &self.runs {
@@ -249,11 +282,20 @@ impl Buffer {
             let literal = self.pre.get(src..from)?;
             if !literal.is_empty() {
                 let stop = end + literal.len();
-                dst.get_mut(end..stop)?.copy_from_slice(literal);
+                match (
+                    self.pre.get(src..src + SHORT),
+                    dst.get_mut(end..end + SHORT),
+                ) {
+                    (Some(piece), Some(to)) if literal.len() <= SHORT => to.copy_from_slice(piece),
+                    _ => dst.get_mut(end..stop)?.copy_from_slice(literal),
+                }
                 end = stop;
             }
             let stop = end + 4 + extra as usize;
-            dst.get_mut(end..stop)?.fill(byte);
+            match dst.get_mut(end..end + SHORT) {
+                Some(to) if stop - end <= SHORT => to.fill(byte),
+                _ => dst.get_mut(end..stop)?.fill(byte),
+            }
             end = stop;
             src = from + 5;
             // CRC only complete tiles, up to the latest written byte.
@@ -703,6 +745,62 @@ mod pooled_contiguous_tests {
         }
     }
 
+    /// A block that uses all 256 byte values is declined by the front that queues ranks
+    /// (`front-ranks`) and taken by the shipped one, on scratch the first has written and before
+    /// it writes there again: one worker decodes such blocks between others that front takes.
+    #[test]
+    fn the_rank_front_hands_over_blocks_of_all_256_byte_values() {
+        let page = |values: u16, salt: usize| {
+            let mut raw: Vec<u8> = (0..13_000)
+                .flat_map(|i| {
+                    let id = (i * 7_919 + salt * 611_953) % 999_983;
+                    format!("  <page>\n    <ns>0</ns>\n    <id>{id}</id>\n  </page>\n").into_bytes()
+                })
+                .collect();
+            raw.extend((0..values).map(|v| v as u8));
+            raw
+        };
+        let raws = [
+            page(255, 1),
+            page(256, 2),
+            page(256, 3),
+            page(255, 4),
+            page(256, 5),
+        ];
+        let encs: Vec<_> = raws.iter().map(|raw| bzip2(raw, "-9")).collect();
+        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+        {
+            let k = Kernels::detect();
+            let on = k.avx2
+                && std::is_x86_feature_detected!("bmi2")
+                && std::is_x86_feature_detected!("lzcnt")
+                && std::is_x86_feature_detected!("popcnt");
+            let mut ranks = runs::ranks::Ranks::default();
+            let (mut got, mut out) = (runs::Runs::default(), Vec::new());
+            for (i, enc) in encs.iter().enumerate() {
+                let mut br = Bits::at(enc, 32);
+                let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+                    &mut br,
+                    9,
+                    SymBuf::default(),
+                    &mut Default::default(),
+                )
+                .unwrap() else {
+                    panic!("stream {i} starts with a block")
+                };
+                let wide = matches!(i, 1 | 2 | 4);
+                assert_eq!(!b.syms.pos256.is_empty(), wide, "stream {i}");
+                let taken = runs::ranks::try_front(&b, &mut ranks, &mut out, k);
+                assert_eq!(taken.is_some(), on && !wide, "stream {i}");
+                let n = runs::front_compact(&b, &mut got, k).unwrap();
+                assert!(n >= 65_536 && taken.is_none_or(|t| t == n), "stream {i}");
+            }
+        }
+        for workers in [1, 2, 3] {
+            direct(&encs.concat(), &raws.concat(), workers, 0);
+        }
+    }
+
     #[test]
     fn one_block_can_expand_beyond_the_inverted_row_limit() {
         let mut raw = noise(120_000);
@@ -877,6 +975,39 @@ mod pooled_contiguous_tests {
             assert_eq!(&actual[15 + total..], &[0x5d; 17]);
             assert!(buf.finish(&mut actual[..total - 1], k).is_none());
             assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
+    }
+
+    /// Literal and fill pieces around the fixed 32-byte width, ending from
+    /// zero to forty bytes before the end of both the source and the output.
+    #[test]
+    fn linear_finish_is_exact_around_the_short_piece_width() {
+        let k = Kernels::detect();
+        for lit in [0usize, 1, 27, 28, 29, 31, 32, 33, 34, 64] {
+            for count in [0u8, 1, 27, 28, 29, 31, 32, 33, 34, 255] {
+                for tail in 0..=40usize {
+                    let mut buf = Buffer::default();
+                    for c in *b"xy" {
+                        buf.pre.extend((0..lit).map(|i| (i % 31) as u8));
+                        buf.pre.extend_from_slice(&[c, c, c, c, count]);
+                    }
+                    buf.pre.extend((0..tail).map(|i| 100 + (i % 31) as u8));
+                    let mut expected = Vec::new();
+                    for c in *b"xy" {
+                        expected.extend((0..lit).map(|i| (i % 31) as u8));
+                        expected.resize(expected.len() + 4 + usize::from(count), c);
+                    }
+                    expected.extend((0..tail).map(|i| 100 + (i % 31) as u8));
+                    let total = rle::plan(&buf.pre, &mut buf.runs, k).unwrap();
+                    assert_eq!(total, expected.len());
+                    let mut actual = vec![0x5d; total + 80];
+                    let crc = buf.finish(&mut actual[40..40 + total], k);
+                    assert_eq!(crc, Some(crate::crc::crc32(&expected, k)));
+                    assert!(actual[40..40 + total] == expected);
+                    assert!(actual[..40].iter().all(|&b| b == 0x5d));
+                    assert!(actual[40 + total..].iter().all(|&b| b == 0x5d));
+                }
+            }
         }
     }
 }

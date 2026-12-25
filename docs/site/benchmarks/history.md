@@ -258,9 +258,10 @@ matched reference, `BzReader::parallel` over the same bytes in memory, in one bu
   delivering every byte: in a release run, ab's `last_byte_s − read_s`, every byte hashed as it
   is delivered; in the frozen research screen, to the last byte after the reader is dropped,
   with hashing outside the clock.
-- **Where the gain is.** The in-memory reader runs the whole-block pool where `BzReader::parallel`
-  would run its measured plan from ten threads (unpinned), and is `BzReader::parallel` elsewhere,
-  so below ten threads its curves meet the reference's.
+- **Where the gain is.** Where the in-memory reader runs the whole-block pool depends on the
+  release. Up to 0.5.33 that is ten or more unpinned threads. 0.5.34 adds 8 or more unpinned
+  threads, and one CPU a core from 6 cores. 0.5.36 adds one CPU a core from 1 to 5 threads, and
+  2 or 3 unpinned threads. Elsewhere it is `BzReader::parallel`, and its curves meet the reference's.
 
 The first record is the frozen research screen that qualified the reader, at the pin 0.5.27
 shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`,

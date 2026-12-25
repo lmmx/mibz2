@@ -1,0 +1,2 @@
+bare/plain 2.0053 [1.9546, 2.0195] over 5 rounds
+nowire/plain 3.4328 [3.3405, 3.5399] over 5 rounds

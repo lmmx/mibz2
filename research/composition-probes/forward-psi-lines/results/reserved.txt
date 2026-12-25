@@ -1,0 +1,61 @@
+registered compressed overlaps {(4, 'e04'): 1332073}
+v00 1734000000 1735999999 a752dc155488e056a69a997bf60345e627757809b2b7cfc8457bbdd4aae1f378
+v01 3739000000 3740999999 779d2bd6fcac9b745b560a7829917fa8f6557857c69d44a05e80ed0cdaff56b5
+v02 5744000000 5745999999 4741a838e041a5cfc0c0910e012b2fa909c685fd438420e7b83ae7da7eba666e
+v03 7749000000 7750999999 7add7411a70c72361dd2f99d0263f15978dd61087211c7cabb27acbd3816ce49
+v04 9754000000 9755999999 1a534682e43c4bfdf95d52600bad6f857d2dedb89f30f516c6580367a014c03f
+v05 11759000000 11760999999 6e86a94643d68767ddf8cc256c6fb34dbbad6de407543d07b87a8da8419a0440
+v06 13764000000 13765999999 31fb94ad1ffc4a3c16f6fee1379f668745d4f65dd4e48f01d908f556b8192f79
+v07 15769000000 15770999999 2bad9b0ff45ad7a67f0ea96aef6529e12054510a109947cdcc24fbe4ff7d32aa
+v08 17774000000 17775999999 d9a3b2d0de618515573ae7369a1fa736e059d46831f4a27d681b89abc2d4c363
+v09 19779000000 19780999999 6e61911bf83dd37af817d283e1d9a1bd617ac5869dc12886207b7010652a4c4a
+v10 21784000000 21785999999 ed89b58f7b9f5dd312bf32781f7cc4780bf5115af57aa459e9a1a16a4cf8ad20
+v11 23789000000 23790999999 36995fbf094d5fd65711c77503e23381ea6b9bfba6227abbf9acaa41be615b42
+v12 250000000 251999999 d6a3671aa33e7a03f11512d141009c02134dc06df417585c3eaadd69f17c29a3
+v00: 8 whole blocks (bits 835224..15606032), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v01: 8 whole blocks (bits 203144..14885088), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v02: 9 whole blocks (bits 1341120..15321456), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v03: 8 whole blocks (bits 840904..15095792), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v04: 8 whole blocks (bits 1208048..14703320), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v05: 9 whole blocks (bits 831432..15171992), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v06: 8 whole blocks (bits 1473720..14735960), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v07: 11 whole blocks (bits 1385608..14822752), 0 streams ended, 9000000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v08: 16 whole blocks (bits 960312..15225728), 0 streams ended, 9900000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v09: 10 whole blocks (bits 239144..15211768), 0 streams ended, 9000000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v10: 10 whole blocks (bits 640184..15472016), 0 streams ended, 9000000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v11: 9 whole blocks (bits 1120184..15301120), 0 streams ended, 8100000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+v12: 8 whole blocks (bits 1160688..15692616), 0 streams ended, 7200000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+122 blocks, 104400000 bytes, 0 windows failed
+1206 nested Markdown files 13049420 bytes beab3558bed77636a44716eaec70a36625fb3e21787fdef172d239cfd832d679
+a752dc155488e056a69a997bf60345e627757809b2b7cfc8457bbdd4aae1f378 v00
+779d2bd6fcac9b745b560a7829917fa8f6557857c69d44a05e80ed0cdaff56b5 v01
+4741a838e041a5cfc0c0910e012b2fa909c685fd438420e7b83ae7da7eba666e v02
+7add7411a70c72361dd2f99d0263f15978dd61087211c7cabb27acbd3816ce49 v03
+1a534682e43c4bfdf95d52600bad6f857d2dedb89f30f516c6580367a014c03f v04
+6e86a94643d68767ddf8cc256c6fb34dbbad6de407543d07b87a8da8419a0440 v05
+31fb94ad1ffc4a3c16f6fee1379f668745d4f65dd4e48f01d908f556b8192f79 v06
+2bad9b0ff45ad7a67f0ea96aef6529e12054510a109947cdcc24fbe4ff7d32aa v07
+d9a3b2d0de618515573ae7369a1fa736e059d46831f4a27d681b89abc2d4c363 v08
+6e61911bf83dd37af817d283e1d9a1bd617ac5869dc12886207b7010652a4c4a v09
+ed89b58f7b9f5dd312bf32781f7cc4780bf5115af57aa459e9a1a16a4cf8ad20 v10
+36995fbf094d5fd65711c77503e23381ea6b9bfba6227abbf9acaa41be615b42 v11
+d6a3671aa33e7a03f11512d141009c02134dc06df417585c3eaadd69f17c29a3 v12
+b739573afeef87fb6db47431d634423537ab5f3dfcb82340cd786553803d9164 v00.blocks.bz2
+2708775a05f776bc1156f7cf202fa2585bb56313054240eef7104c9d94ebe96b v01.blocks.bz2
+bbc0510b70d62caa2f4b33c9083433bec0ef828da14238415424beb4d89fe2ab v02.blocks.bz2
+e584abf3d0a406308b46de84e40b02196bb95262caaa209cab3d463f77df4594 v03.blocks.bz2
+0d096781914e9dee1c6ab18ea629b84f118066e92076c0226bd402b09f0f83ae v04.blocks.bz2
+88faeec916f9045cb48e3df0210294960a34fbc3f701fea84e8ce34ce72c1cb6 v05.blocks.bz2
+4cbdc1e80b6028fd99701ab5f484c732bee3f768d5906fc247d3ee4648349e8d v06.blocks.bz2
+abc997499ce8931d00b661147e20e0488169d1199432f76c201f26b7f349c9b8 v07.blocks.bz2
+697459ed8a987a9a73d91dc3f23d2e5729296fbaad3ef4584671c7b7fd3d23eb v08.blocks.bz2
+70707a22b679cd146b479d17ecaf878a1d99822ac9bfc575609d17bd0cbf07e1 v09.blocks.bz2
+8b4c62981f904a25876525f096747de28d15259b55f450fc2e401baa76056ce5 v10.blocks.bz2
+15c9eb7e0e30eb73d9ad84e4fd4d6f37400717ad05dd634f091e55fbf9f7dd1d v11.blocks.bz2
+3a20a79fc896cb1f24659a7ff26caa2213b30af69fb8a780b91f18b3791e3cb9 v12.blocks.bz2
+c9243905a96add06c4d667b12d63f4072eca8a8ce7d90418e05c2542c16d509c journal-subdirs.bz2
+f5975a9d6498fe7e9addadbc82c7ed20c360e2300183ccb3ac1f182c40cc06bf journal-subdirs.out
+0999199031b642b98c2219191057f90c464fbc4df0dfa906021ac303d665e33a vwiki.bz2
+6a82e488dcbc4db4449b489ba0409b0c0ff151c2e5f9c97f225377681a966d6b vwiki.out
+95ba3887a54a6e2cf3709351eaaad09f0aebe8712ee3fc28aacdbfe03f459934 vclean.bz2
+05a2c19b486f6676c63a6bcdea42241efccb77309c36eb3c2eba873c5dd2efe4 vclean.out
