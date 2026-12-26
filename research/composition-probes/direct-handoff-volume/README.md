@@ -26,6 +26,9 @@ removes work at a handoff inside the decoder.
 * [Eight versus ten direct workers](WIDTH.md) in an older build
   cost 10.6–12.1 ms over ideal scaling. The shell and child clocks
   disagree on what to charge to the CPU proxy. The split is unknown.
+  [An older pool returning separate blocks](POOL.md) loses
+  4.32–5.66 ms on the same width step. This time the CPU clocks
+  are too coarse to decide the share due to extra work.
 * [The 0.5.35 memory-controller samples](DRAM.md) require 41.21 GB/s
   at the target if traffic stays fixed. At the best measured control
   rate the shortfall is 621 MB per call. Current traffic is unknown.
