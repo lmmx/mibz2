@@ -107,7 +107,7 @@ def fill(edges, span, m):
     return result, counts
 
 
-def induction(edges, n, m, thin, mass, pieces=None):
+def induction(edges, n, m, thin, mass, pieces=None, witness=None):
     # Independent word-valued recurrence, checked against P0 and P1.
     a = {e[0]: e for e in edges}
     b = {e[1]: e for e in edges}
@@ -125,6 +125,8 @@ def induction(edges, n, m, thin, mass, pieces=None):
         assert other_y == y and other_x == x
         w = min(aw, bw)
         assert 0 < w <= d
+        if witness is not None and (wx or wy):
+            witness.append((d, w, wx, wy, k <= 0, j <= 0))
         d -= w
         if aw != bw:
             if aw < bw:
