@@ -432,3 +432,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [Round 9](round9.md) and [36 prices](results/prices9/prices.md) for early B and the positive I visit.
 - [V91](V91.md) and [V92](V92.md) issue B in L order.
 - [P69](P69.md) isolates the cost of the new visit order.
+- [P70](P70.md) transfers a complete prelinked stretch at an already aligned endpoint.
