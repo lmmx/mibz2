@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Executable Lean 4 and Rust differential oracle with systematic boundary/cancellation counterexamples across legal and damaged bzip2 blocks covering lanes/, tables/, kern/ and prices/J-join.md pair/fallback/error-order rules."
 checkpoint = "research/cfe-diff-oracle-counterexamples"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
