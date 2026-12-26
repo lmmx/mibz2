@@ -1,0 +1,3 @@
+panel	A_adjacent	A_arcs	A_far	A_low	A_span	B_adjacent	B_arcs	B_far	B_low	B_span	C	G	cases	changed_left	extensions	head	slots	tail
+training	146159	195464	1674	195581	243	107520	180607	1485	180724	68	79503	101221	117	50174	108306	2	672328	0
+generated	36625	82411	0	134421	4	36625	82411	0	134421	4	47724	86697	52010	25813	4655	18805	368229	18805
