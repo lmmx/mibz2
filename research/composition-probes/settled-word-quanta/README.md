@@ -40,8 +40,12 @@ estimates. FIUW8 then saves **0.114 ms** in the weaker held
 layout and Offset **0.463 ms** in the same model. Both can lose
 under adverse cost assumptions. The [sixth list](TILE-PRICES.md)
 prices fifty ways to shorten the CRC jumps and reduce tile
-closures. Three are under test. All work after submission leaves
-the i9 branch and decision rule fixed.
+closures. [Compact](HANDOFF.md) adds +0.059 / +0.070 ms
+on held D / J. A [seventh list](PAGE-PRICES.md) prices
+fifty ways to keep the view on the next group. Three are
+under test. The [next census](TAILS.md) isolates additional
+source accesses. All work after submission leaves the i9
+branch and decision rule fixed.
 
 ## Start at the actual consumer
 
@@ -123,10 +127,12 @@ attempt. No reruns to obtain a pass, no release or production merge.
 16. [Ordered group counts and 37 incremental prices](BATCH.md)
 17. [Completed tile bounds and corrected cycle counts](WINDOWS.md)
 18. [Fifty costs for the CRC handoff and three policies](TILE-PRICES.md)
-19. [Reuse and exposure across a page](BOUNDS.md)
-20. [Fifty costs for keeping an output bound](PAGE-PRICES.md)
-21. [Window and mark-cursor variants](PAGES.md)
-22. [Which tail fields can travel with the head](TAILS.md)
+19. [Three compiled CRC handoffs](HANDOFF.md)
+20. [Reuse and exposure across a page](BOUNDS.md)
+21. [Fifty costs for keeping an output bound](PAGE-PRICES.md)
+22. [Window and mark-cursor variants](PAGES.md)
+23. [Which tail fields can travel with the head](TAILS.md)
+24. [Source metadata and counted tail prices](TAIL-PRICES.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

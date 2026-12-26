@@ -1,0 +1,6 @@
+D actions 193751 64 B spans 551225 control issue slots 4147000 conservative charge 4147000
+J actions 193751 64 B spans 551225 control issue slots 4204137 conservative charge 4147000
+61 offers, both layouts, issue and byte charges, sensitivities and three ranks reproduced.
+D32Q_S64 0.055571071
+D32Q 0.031199224
+S64 0.024371847

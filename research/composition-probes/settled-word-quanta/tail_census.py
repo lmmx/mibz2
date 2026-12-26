@@ -12,7 +12,7 @@ from lab import FLAGS
 from ordered_groups import plain
 from page_bounds import HEAD, ROOT, partition, records
 
-WIDTHS = (128, 130, 132, 136, 144, 160, 192)
+WIDTHS = (128, 130, 132, 136, 140, 144, 160, 192)
 ALIGN = (0, 16, 32, 48)
 
 

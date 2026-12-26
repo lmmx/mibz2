@@ -2315,3 +2315,77 @@ each family rank by minimum central gain, break ties by less
 extra memory then lower producer complexity. Do not carry a
 nonpositive case just to fill the set. Freeze paths and exact
 tests after seeing the prices, before any implementation.
+
+## F20 full decision, F23 partial and F25 selection, 09:11 UTC
+
+**F20.** [All twelve checks](results/f20/exact.json) match
+[the per-block predictions](results/f20/expected.json).
+[Final ranking](results/f20/decision.json) matches the prior
+unobserved screen exactly. [Compact](HANDOFF.md) improves on
+Range on all four cells. Held increment over Offset +0.0594 /
++0.0703 ms against −0.04 to +0.10 weaker and nominal +0.0837.
+Carry saves state in 13 slots but its last close and each
+jump erase that advantage. Outer misses include seven per
+no-close segment page for Carry vs forecast up to six and
+a J final tail of 39 extra for Compact. The one-product miss
+was corrected in F20 before implementation. External transfer
+remains poor. Additional debug checks ongoing.
+
+**F23.** [All four W64 receipts](results/f23/w64-exact.json)
+agree on nine inputs. The [six unobserved builds](results/f23/arms.jsonl)
+give [131 transitions each](results/f23/routes.json). The
+[provisional ledger](results/f23/static.json) keeps LB64 ahead,
++0.134 ms held versus +0.119 for W64 and +0.125 for TB64. It
+also removes 1.01M stack accesses on held while the fixed
+mark span adds 1.61M. Each preserves 61/63 for eight short
+visits. LB64 has 36/40 on a small LONG and 78/83 on the
+first marked continuation. Still need the verification matrix.
+
+**F25.** The [61 prices](TAIL-PRICES.md) select D32Q,
+S64 and their combination. Both stand-alone values hit.
+The prices initially looked for 140-byte alignment outside
+the F24 record. Replaying with this additional stride matches
+all prior counts in both layouts. The separate arithmetic
+audit matches both layouts, including 4,147,000 vs 4,204,137
+eligible control slots in the original tail. Price the lower.
+No new decoder code yet.
+
+**F26 before held, code and tests.** Freeze exact true width
+and rounded continuation, all previous short groups, consumer
+records and CRC. On held expect 91–100% of the active Programs
+to fit 16-bit starts and >95% to fit 18 bits, 40–65% odd
+tails and more than 60% of actions on words used at least five
+times. All proposals keep the original absolute u32 start even
+when a narrow alternative would happen to fit. D32Q stores it
+beside the exact u16 width and rounded u16 span. S64 uses one
+counted loop over 64-byte lines. Combine without more changes.
+
+Require direct and fresh public bytes, all endpoints, fallbacks,
+CRCs, budgets, all 425 mutation results and every previous
+observer cell to agree on both configurations in each layout.
+Verify ordered counts against the F24 reconstruction and test
+the metadata and 64-byte tail through 16,384, unvisited holes,
+all relevant line residues, clipped and clamped cases, maximum
+marks and count edits. Include all prior corpora, Wikidata x4
+and the remaining independent chunk c00. Expect 0–12% active
+on c00. If a check fails, report it and the cause before any
+correction. No unsafe changes.
+
+Predict the same eight-short body within one slot of 61/63.
+For D32Q predict a decrease of 2–6 slots per fast continuation
+and within one slot on a small LONG. Predict at most five extra
+slots per prepared head and no new helper call in the body.
+For S64 predict a three- or four-control-slot repeated line plus
+four data instructions with no parity peel, no calls. In case
+of unrolling, count actual paths. Compare complete page and
+setup costs to their respective paper budgets and charge each
+shortfall separately. No credit for unused budget. Include
+insertions, seeds, exact suffix, caller and CRC. No eligibility
+with extra calls in the fast loop, unsupported paths, or a
+loss of the 20% read/product gates on Wikidata. Require
+positive incremental and total gain in both splits and layouts.
+Only prefer the combination if it beats each single change
+in all four. Expect the best weaker held increment −0.06 to
++0.06 ms, D32Q more likely to survive than S64. Report both
+adverse sensitivity and over-budget misses. Do not reopen
+the registered pin or run a second machine trial.

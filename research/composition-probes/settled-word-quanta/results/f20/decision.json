@@ -1,0 +1,1127 @@
+{
+  "cells": [
+    {
+      "above_range": 0.0,
+      "added": 10.643669658623844,
+      "arm": "Range",
+      "control": 0.7057341709925282,
+      "current": {
+        "close": 668304,
+        "inner": 11589370,
+        "post": 18366404,
+        "prefix": 831942,
+        "total": 31456020,
+        "unmarked": 0
+      },
+      "debit": 0.06863645171755281,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.04610505053928193,
+      "init_ns": 38.16,
+      "layout": "D",
+      "min_ops": 0,
+      "no_stock_credit": 0.04610505053928193,
+      "outer_control": {
+        "detail": {
+          "flush/four": 207,
+          "next/four": 144963,
+          "next/none": 1471930,
+          "next/stock": 165,
+          "segment/four": 19404,
+          "segment/none": 439920,
+          "start": 7844,
+          "tail/four": 5202,
+          "tail/stock": 48
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2089683
+      },
+      "outer_delta": 163546,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 243,
+          "next/frame": 191646,
+          "next/none": 1549400,
+          "next/stock": 192,
+          "segment/frame": 24990,
+          "segment/none": 469248,
+          "start": 8586,
+          "tail/frame": 8874,
+          "tail/stock": 50
+        },
+        "stats": {
+          "calls": 54439,
+          "helpers": 1428,
+          "stack": 724689
+        },
+        "total": 2253229
+      },
+      "overrun_ops": 499808,
+      "paper": 0.06998752692651067,
+      "paper_ops": 1976533,
+      "previous": {
+        "body": 30798561,
+        "last": 1480068,
+        "prefix": 817662,
+        "total": 33096291
+      },
+      "products": 0.3600996884141461,
+      "read": 0.3936001821678399,
+      "real_ops": 1476725,
+      "removed": 12.804399374894064,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 0,
+      "stress": -0.74121349450634,
+      "total": 0.7518392215318102,
+      "verified": true
+    },
+    {
+      "above_range": 0.013315019228627989,
+      "added": 10.677997163944857,
+      "arm": "Compact",
+      "control": 0.7057341709925282,
+      "current": {
+        "close": 228480,
+        "inner": 11589370,
+        "post": 18366404,
+        "prefix": 831942,
+        "total": 31016196,
+        "unmarked": 0
+      },
+      "debit": 0.06981174381424816,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.05942006976790992,
+      "init_ns": 38.16,
+      "layout": "D",
+      "min_ops": 5712,
+      "no_stock_credit": 0.05942006976790992,
+      "outer_control": {
+        "detail": {
+          "flush/four": 207,
+          "next/four": 144963,
+          "next/none": 1471930,
+          "next/stock": 165,
+          "segment/four": 19404,
+          "segment/none": 439920,
+          "start": 7844,
+          "tail/four": 5202,
+          "tail/stock": 48
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2089683
+      },
+      "outer_delta": 163546,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 243,
+          "next/frame": 191646,
+          "next/none": 1549400,
+          "next/stock": 192,
+          "segment/frame": 24990,
+          "segment/none": 469248,
+          "start": 8586,
+          "tail/frame": 8874,
+          "tail/stock": 50
+        },
+        "stats": {
+          "calls": 54439,
+          "helpers": 1428,
+          "stack": 724689
+        },
+        "total": 2253229
+      },
+      "overrun_ops": 508376,
+      "paper": 0.08371149628362673,
+      "paper_ops": 2424925,
+      "previous": {
+        "body": 30798561,
+        "last": 1480068,
+        "prefix": 817662,
+        "total": 33096291
+      },
+      "products": 0.3583437902316482,
+      "read": 0.3936001821678399,
+      "real_ops": 1916549,
+      "removed": 12.876993250066615,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 0,
+      "stress": -0.7318787010598982,
+      "total": 0.7651542407604381,
+      "verified": true
+    },
+    {
+      "above_range": -0.004625546682902382,
+      "added": 10.726862698670748,
+      "arm": "Carry",
+      "control": 0.7057341709925282,
+      "current": {
+        "close": 37128,
+        "inner": 11971328,
+        "post": 18366404,
+        "prefix": 851934,
+        "total": 31269441,
+        "unmarked": 42647
+      },
+      "debit": 0.1319611742959485,
+      "eligible": true,
+      "extra_copy_ns": 4.352,
+      "gain": 0.04147950385637955,
+      "init_ns": 38.16,
+      "layout": "D",
+      "min_ops": 0,
+      "no_stock_credit": 0.03946783006267651,
+      "outer_control": {
+        "detail": {
+          "flush/four": 207,
+          "next/four": 144963,
+          "next/none": 1471930,
+          "next/stock": 165,
+          "segment/four": 19404,
+          "segment/none": 439920,
+          "start": 7844,
+          "tail/four": 5202,
+          "tail/stock": 48
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2089683
+      },
+      "outer_delta": 341372,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 900,
+          "next/frame": 189420,
+          "next/none": 1665605,
+          "segment/frame": 24990,
+          "segment/none": 508352,
+          "start": 9858,
+          "tail/frame": 31930
+        },
+        "stats": {
+          "calls": 54440,
+          "helpers": 1442,
+          "stack": 723336
+        },
+        "total": 2431055
+      },
+      "overrun_ops": 961388,
+      "paper": 0.08739620774026946,
+      "paper_ops": 2489013,
+      "previous": {
+        "body": 30798561,
+        "last": 1480068,
+        "prefix": 817662,
+        "total": 33096291
+      },
+      "products": 0.36030611096833853,
+      "read": 0.3936001821678399,
+      "real_ops": 1527625,
+      "removed": 12.874298939573515,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 42147,
+      "stress": -0.758314377229226,
+      "total": 0.7472136748489078,
+      "verified": true
+    },
+    {
+      "above_range": 0.0,
+      "added": 10.917516304953299,
+      "arm": "Range",
+      "control": 0.930848522452294,
+      "current": {
+        "close": 711828,
+        "inner": 12329774,
+        "post": 18170416,
+        "prefix": 968451,
+        "total": 32180469,
+        "unmarked": 0
+      },
+      "debit": 0.07215260192386334,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.04871031261930625,
+      "init_ns": 40.68,
+      "layout": "D",
+      "min_ops": 0,
+      "no_stock_credit": 0.04871031261930625,
+      "outer_control": {
+        "detail": {
+          "flush/four": 69,
+          "next/four": 152456,
+          "next/none": 1531096,
+          "next/stock": 275,
+          "segment/four": 22968,
+          "segment/none": 467370,
+          "segment/stock": 62,
+          "start": 8362,
+          "tail/four": 5559,
+          "tail/stock": 144
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2188361
+      },
+      "outer_delta": 172237,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 81,
+          "next/frame": 201552,
+          "next/none": 1611680,
+          "next/stock": 320,
+          "segment/frame": 29580,
+          "segment/none": 498528,
+          "segment/stock": 71,
+          "start": 9153,
+          "tail/frame": 9483,
+          "tail/stock": 150
+        },
+        "stats": {
+          "calls": 57002,
+          "helpers": 1526,
+          "stack": 759093
+        },
+        "total": 2360598
+      },
+      "overrun_ops": 529935,
+      "paper": 0.07381625514115342,
+      "paper_ops": 2102708,
+      "previous": {
+        "body": 31201268,
+        "last": 1770970,
+        "prefix": 953241,
+        "total": 33925479
+      },
+      "products": 0.4128960286198796,
+      "read": 0.44432778414453,
+      "real_ops": 1572773,
+      "removed": 13.732695166548117,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 0,
+      "stress": -0.5359289721108667,
+      "total": 0.9795588350716002,
+      "verified": true
+    },
+    {
+      "above_range": 0.01406105613889963,
+      "added": 10.953767171072155,
+      "arm": "Compact",
+      "control": 0.930848522452294,
+      "current": {
+        "close": 243360,
+        "inner": 12329774,
+        "post": 18170416,
+        "prefix": 968451,
+        "total": 31712001,
+        "unmarked": 0
+      },
+      "debit": 0.07339374531746073,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.06277136875820588,
+      "init_ns": 40.68,
+      "layout": "D",
+      "min_ops": 6084,
+      "no_stock_credit": 0.06277136875820588,
+      "outer_control": {
+        "detail": {
+          "flush/four": 69,
+          "next/four": 152456,
+          "next/none": 1531096,
+          "next/stock": 275,
+          "segment/four": 22968,
+          "segment/none": 467370,
+          "segment/stock": 62,
+          "start": 8362,
+          "tail/four": 5559,
+          "tail/stock": 144
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2188361
+      },
+      "outer_delta": 172237,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 81,
+          "next/frame": 201552,
+          "next/none": 1611680,
+          "next/stock": 320,
+          "segment/frame": 29580,
+          "segment/none": 498528,
+          "segment/stock": 71,
+          "start": 9153,
+          "tail/frame": 9483,
+          "tail/stock": 150
+        },
+        "stats": {
+          "calls": 57002,
+          "helpers": 1526,
+          "stack": 759093
+        },
+        "total": 2360598
+      },
+      "overrun_ops": 539061,
+      "paper": 0.08830917477314415,
+      "paper_ops": 2580302,
+      "previous": {
+        "body": 31201268,
+        "last": 1770970,
+        "prefix": 953241,
+        "total": 33925479
+      },
+      "products": 0.41104175886203187,
+      "read": 0.44432778414453,
+      "real_ops": 2041241,
+      "removed": 13.809356456825984,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 0,
+      "stress": -0.5260711527234747,
+      "total": 0.9936198912104999,
+      "verified": true
+    },
+    {
+      "above_range": -0.004760316899648842,
+      "added": 11.005010682762299,
+      "arm": "Carry",
+      "control": 0.930848522452294,
+      "current": {
+        "close": 39546,
+        "inner": 12736144,
+        "post": 18170416,
+        "prefix": 989745,
+        "total": 32025941,
+        "unmarked": 90090
+      },
+      "debit": 0.13865147432215214,
+      "eligible": true,
+      "extra_copy_ns": 9.792000000000002,
+      "gain": 0.04394999571965741,
+      "init_ns": 40.68,
+      "layout": "D",
+      "min_ops": 0,
+      "no_stock_credit": 0.03973996551353309,
+      "outer_control": {
+        "detail": {
+          "flush/four": 69,
+          "next/four": 152456,
+          "next/none": 1531096,
+          "next/stock": 275,
+          "segment/four": 22968,
+          "segment/none": 467370,
+          "segment/stock": 62,
+          "start": 8362,
+          "tail/four": 5559,
+          "tail/stock": 144
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2188361
+      },
+      "outer_delta": 358814,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 300,
+          "next/frame": 199353,
+          "next/none": 1732556,
+          "segment/frame": 29665,
+          "segment/none": 540072,
+          "start": 10509,
+          "tail/frame": 34720
+        },
+        "stats": {
+          "calls": 57005,
+          "helpers": 1568,
+          "stack": 757686
+        },
+        "total": 2547175
+      },
+      "overrun_ops": 1018751,
+      "paper": 0.09219463073053191,
+      "paper_ops": 2648440,
+      "previous": {
+        "body": 31201268,
+        "last": 1770970,
+        "prefix": 953241,
+        "total": 33925479
+      },
+      "products": 0.4131082303488246,
+      "read": 0.44432778414453,
+      "real_ops": 1629689,
+      "removed": 13.806508749461948,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 88965,
+      "stress": -0.5538016339214522,
+      "total": 0.9747985181719514,
+      "verified": true
+    },
+    {
+      "above_range": 0.0,
+      "added": 11.276826689024595,
+      "arm": "Range",
+      "control": 0.46308068454038676,
+      "current": {
+        "close": 668304,
+        "inner": 11776065,
+        "post": 18503884,
+        "prefix": 843366,
+        "total": 31791619,
+        "unmarked": 0
+      },
+      "debit": 0.03747955151130945,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.05694628598857321,
+      "init_ns": 38.16,
+      "layout": "J",
+      "min_ops": 0,
+      "no_stock_credit": 0.05694628598857321,
+      "outer_control": {
+        "detail": {
+          "flush/four": 219,
+          "next/four": 157248,
+          "next/none": 1588135,
+          "next/stock": 180,
+          "segment/four": 20874,
+          "segment/none": 469248,
+          "start": 8056,
+          "tail/four": 5406,
+          "tail/stock": 50
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2249416
+      },
+      "outer_delta": 163751,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 261,
+          "next/frame": 203931,
+          "next/none": 1665605,
+          "next/stock": 204,
+          "segment/frame": 26460,
+          "segment/none": 498576,
+          "start": 8692,
+          "tail/frame": 9384,
+          "tail/stock": 54
+        },
+        "stats": {
+          "calls": 54439,
+          "helpers": 1428,
+          "stack": 724689
+        },
+        "total": 2413167
+      },
+      "overrun_ops": 272671,
+      "paper": 0.06998752692651067,
+      "paper_ops": 1976533,
+      "previous": {
+        "body": 31350078,
+        "last": 1488636,
+        "prefix": 820518,
+        "total": 33659232
+      },
+      "products": 0.3600996884141461,
+      "read": 0.3936001821678399,
+      "real_ops": 1703862,
+      "removed": 12.771345325861066,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 0,
+      "stress": -1.0830484481216018,
+      "total": 0.52002697052896,
+      "verified": true
+    },
+    {
+      "above_range": 0.0133150192286422,
+      "added": 11.311154194345606,
+      "arm": "Compact",
+      "control": 0.46308068454038676,
+      "current": {
+        "close": 228480,
+        "inner": 11776065,
+        "post": 18503884,
+        "prefix": 843366,
+        "total": 31351795,
+        "unmarked": 0
+      },
+      "debit": 0.03865484360800481,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.07026130521721541,
+      "init_ns": 38.16,
+      "layout": "J",
+      "min_ops": 5712,
+      "no_stock_credit": 0.07026130521721541,
+      "outer_control": {
+        "detail": {
+          "flush/four": 219,
+          "next/four": 157248,
+          "next/none": 1588135,
+          "next/stock": 180,
+          "segment/four": 20874,
+          "segment/none": 469248,
+          "start": 8056,
+          "tail/four": 5406,
+          "tail/stock": 50
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2249416
+      },
+      "outer_delta": 163751,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 261,
+          "next/frame": 203931,
+          "next/none": 1665605,
+          "next/stock": 204,
+          "segment/frame": 26460,
+          "segment/none": 498576,
+          "start": 8692,
+          "tail/frame": 9384,
+          "tail/stock": 54
+        },
+        "stats": {
+          "calls": 54439,
+          "helpers": 1428,
+          "stack": 724689
+        },
+        "total": 2413167
+      },
+      "overrun_ops": 281239,
+      "paper": 0.08371149628361252,
+      "paper_ops": 2424925,
+      "previous": {
+        "body": 31350078,
+        "last": 1488636,
+        "prefix": 820518,
+        "total": 33659232
+      },
+      "products": 0.3583437902316482,
+      "read": 0.3936001821678399,
+      "real_ops": 2143686,
+      "removed": 12.843939201033617,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 0,
+      "stress": -1.07371365467516,
+      "total": 0.5333419897576022,
+      "verified": true
+    },
+    {
+      "above_range": -0.0025186993882186925,
+      "added": 11.35396480745149,
+      "arm": "Carry",
+      "control": 0.46308068454038676,
+      "current": {
+        "close": 37128,
+        "inner": 12158023,
+        "post": 18503884,
+        "prefix": 860502,
+        "total": 31602196,
+        "unmarked": 42659
+      },
+      "debit": 0.09474935246969703,
+      "eligible": true,
+      "extra_copy_ns": 4.352,
+      "gain": 0.054427586600354516,
+      "init_ns": 38.16,
+      "layout": "J",
+      "min_ops": 0,
+      "no_stock_credit": 0.052415912806637266,
+      "outer_control": {
+        "detail": {
+          "flush/four": 219,
+          "next/four": 157248,
+          "next/none": 1588135,
+          "next/stock": 180,
+          "segment/four": 20874,
+          "segment/none": 469248,
+          "start": 8056,
+          "tail/four": 5406,
+          "tail/stock": 50
+        },
+        "stats": {
+          "calls": 54340,
+          "helpers": 0,
+          "stack": 717951
+        },
+        "total": 2249416
+      },
+      "outer_delta": 300280,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 915,
+          "next/frame": 199260,
+          "next/none": 1743075,
+          "segment/frame": 26460,
+          "segment/none": 537680,
+          "start": 9964,
+          "tail/frame": 32342
+        },
+        "stats": {
+          "calls": 54440,
+          "helpers": 1442,
+          "stack": 723336
+        },
+        "total": 2549696
+      },
+      "overrun_ops": 690110,
+      "paper": 0.08739620774026946,
+      "paper_ops": 2489013,
+      "previous": {
+        "body": 31350078,
+        "last": 1488636,
+        "prefix": 820518,
+        "total": 33659232
+      },
+      "products": 0.36030611096833853,
+      "read": 0.3936001821678399,
+      "real_ops": 1798903,
+      "removed": 12.841244890540517,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "held",
+      "stock": 42147,
+      "stress": -1.0969987636494523,
+      "total": 0.5175082711407413,
+      "verified": true
+    },
+    {
+      "above_range": 0.0,
+      "added": 11.564418121879088,
+      "arm": "Range",
+      "control": 0.6816082790037541,
+      "current": {
+        "close": 711828,
+        "inner": 12528396,
+        "post": 18320849,
+        "prefix": 980619,
+        "total": 32541692,
+        "unmarked": 0
+      },
+      "debit": 0.039856625533968605,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.05994789664694622,
+      "init_ns": 40.68,
+      "layout": "J",
+      "min_ops": 0,
+      "no_stock_credit": 0.05994789664694622,
+      "outer_control": {
+        "detail": {
+          "flush/four": 73,
+          "next/four": 165376,
+          "next/none": 1651972,
+          "next/stock": 300,
+          "segment/four": 24708,
+          "segment/none": 498528,
+          "segment/stock": 67,
+          "start": 8588,
+          "tail/four": 5777,
+          "tail/stock": 150
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2355539
+      },
+      "outer_delta": 172453,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 87,
+          "next/frame": 214472,
+          "next/none": 1732556,
+          "next/stock": 340,
+          "segment/frame": 31320,
+          "segment/none": 529686,
+          "segment/stock": 75,
+          "start": 9266,
+          "tail/frame": 10028,
+          "tail/stock": 162
+        },
+        "stats": {
+          "calls": 57002,
+          "helpers": 1526,
+          "stack": 759093
+        },
+        "total": 2527992
+      },
+      "overrun_ops": 292466,
+      "paper": 0.07381625514115342,
+      "paper_ops": 2102708,
+      "previous": {
+        "body": 31788008,
+        "last": 1780096,
+        "prefix": 956283,
+        "total": 34524387
+      },
+      "products": 0.4128960286198796,
+      "read": 0.44432778414453,
+      "real_ops": 1810242,
+      "removed": 13.695595133032615,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 0,
+      "stress": -0.8864315554543651,
+      "total": 0.7415561756507003,
+      "verified": true
+    },
+    {
+      "above_range": 0.01406105613889963,
+      "added": 11.600668987997944,
+      "arm": "Compact",
+      "control": 0.6816082790037541,
+      "current": {
+        "close": 243360,
+        "inner": 12528396,
+        "post": 18320849,
+        "prefix": 980619,
+        "total": 32073224,
+        "unmarked": 0
+      },
+      "debit": 0.041097768927565996,
+      "eligible": true,
+      "extra_copy_ns": 0.0,
+      "gain": 0.07400895278584585,
+      "init_ns": 40.68,
+      "layout": "J",
+      "min_ops": 6084,
+      "no_stock_credit": 0.07400895278584585,
+      "outer_control": {
+        "detail": {
+          "flush/four": 73,
+          "next/four": 165376,
+          "next/none": 1651972,
+          "next/stock": 300,
+          "segment/four": 24708,
+          "segment/none": 498528,
+          "segment/stock": 67,
+          "start": 8588,
+          "tail/four": 5777,
+          "tail/stock": 150
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2355539
+      },
+      "outer_delta": 172453,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 87,
+          "next/frame": 214472,
+          "next/none": 1732556,
+          "next/stock": 340,
+          "segment/frame": 31320,
+          "segment/none": 529686,
+          "segment/stock": 75,
+          "start": 9266,
+          "tail/frame": 10028,
+          "tail/stock": 162
+        },
+        "stats": {
+          "calls": 57002,
+          "helpers": 1526,
+          "stack": 759093
+        },
+        "total": 2527992
+      },
+      "overrun_ops": 301592,
+      "paper": 0.08830917477314415,
+      "paper_ops": 2580302,
+      "previous": {
+        "body": 31788008,
+        "last": 1780096,
+        "prefix": 956283,
+        "total": 34524387
+      },
+      "products": 0.41104175886203187,
+      "read": 0.44432778414453,
+      "real_ops": 2278710,
+      "removed": 13.772256423310482,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 0,
+      "stress": -0.8765737360669732,
+      "total": 0.7556172317895999,
+      "verified": true
+    },
+    {
+      "above_range": -0.002583490175865677,
+      "added": 11.645656462420337,
+      "arm": "Carry",
+      "control": 0.6816082790037541,
+      "current": {
+        "close": 39546,
+        "inner": 12934766,
+        "post": 18320849,
+        "prefix": 998871,
+        "total": 32384149,
+        "unmarked": 90117
+      },
+      "debit": 0.10009946066450812,
+      "eligible": true,
+      "extra_copy_ns": 9.792000000000002,
+      "gain": 0.05736440647108054,
+      "init_ns": 40.68,
+      "layout": "J",
+      "min_ops": 0,
+      "no_stock_credit": 0.05315437626495623,
+      "outer_control": {
+        "detail": {
+          "flush/four": 73,
+          "next/four": 165376,
+          "next/none": 1651972,
+          "next/stock": 300,
+          "segment/four": 24708,
+          "segment/none": 498528,
+          "segment/stock": 67,
+          "start": 8588,
+          "tail/four": 5777,
+          "tail/stock": 150
+        },
+        "stats": {
+          "calls": 56894,
+          "helpers": 0,
+          "stack": 751904
+        },
+        "total": 2355539
+      },
+      "outer_delta": 316045,
+      "outer_trial": {
+        "detail": {
+          "flush/frame": 305,
+          "next/frame": 209709,
+          "next/none": 1813140,
+          "segment/frame": 31410,
+          "segment/none": 571230,
+          "start": 10622,
+          "tail/frame": 35168
+        },
+        "stats": {
+          "calls": 57005,
+          "helpers": 1568,
+          "stack": 757686
+        },
+        "total": 2671584
+      },
+      "overrun_ops": 735282,
+      "paper": 0.09219463073053191,
+      "paper_ops": 2648440,
+      "previous": {
+        "body": 31788008,
+        "last": 1780096,
+        "prefix": 956283,
+        "total": 34524387
+      },
+      "products": 0.4131082303488246,
+      "read": 0.44432778414453,
+      "real_ops": 1913158,
+      "removed": 13.769408715946446,
+      "spelling": {
+        "first": 0,
+        "joined": 0,
+        "jump": 0,
+        "literal insert": 0,
+        "long insert": 0,
+        "regular": 0,
+        "repeat": 0,
+        "seed": 0,
+        "selected insert": 0,
+        "short insert": 0,
+        "swar insert": 0
+      },
+      "split": "train",
+      "stock": 88965,
+      "stress": -0.9010490032384837,
+      "total": 0.7389726854748346,
+      "verified": true
+    }
+  ],
+  "decision": {
+    "Carry": {
+      "eligible": true,
+      "held_min": 0.04147950385637955,
+      "preferred": false
+    },
+    "Compact": {
+      "eligible": true,
+      "held_min": 0.05942006976790992,
+      "preferred": true
+    },
+    "Range": {
+      "eligible": true,
+      "held_min": 0.04610505053928193,
+      "preferred": true
+    }
+  }
+}
