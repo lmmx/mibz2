@@ -106,7 +106,7 @@ fn disjoint_page_order_and_overflow_tile() {
     for k in [Kernels::scalar(), Kernels::detect()] {
         let mut out = vec![0; expected.len()];
         let crc = Some(crc::crc32(&expected, k));
-        assert_eq!(p.emit(&scratch, &mut out, k), crc);
+        assert_eq!(p.emit(&scratch, &mut out, k, false), crc);
         assert_eq!(out, expected);
         assert_eq!(p.finish(&scratch, &mut out[1..], k), None);
     }

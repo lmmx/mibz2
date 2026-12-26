@@ -1,0 +1,16 @@
+[package]
+name = "direct-scaling-probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+bzip2 = { version = "0.4", features = ["static"] }
+
+[features]
+default = ["direct-scaling-stats"]
+direct-scaling-stats = ["mibz2/direct-scaling-stats"]
+direct-same-worker-sticky = ["mibz2/direct-same-worker-sticky"]
+direct-owner-affine = ["mibz2/direct-owner-affine"]
+direct-persistent-scope = ["mibz2/direct-persistent-scope"]
+post-crc-clflushopt = ["mibz2/post-crc-clflushopt"]

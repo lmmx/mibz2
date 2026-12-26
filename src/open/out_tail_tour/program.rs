@@ -127,20 +127,33 @@ impl Program {
         Some(())
     }
 
+    #[allow(dead_code)]
     pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+        self.finish_with_hint(scratch, dst, kernels, false)
+    }
+
+    pub(crate) fn finish_with_hint(
+        &self,
+        scratch: &[u8],
+        dst: &mut [u8],
+        kernels: Kernels,
+        flush_dead: bool,
+    ) -> Option<u32> {
         if self.len != dst.len() {
             return None;
         }
-        self.emit(scratch, dst, kernels)
+        self.emit(scratch, dst, kernels, flush_dead)
     }
 
     /// Spells each page directly in the assigned interval. The CRC is
     /// folded over each completed 32 KiB tile while it is still hot.
     #[inline(never)]
-    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels, _flush_dead: bool) -> Option<u32> {
         let mut d = 0;
         let mut at = 0;
         let mut sum = !0;
+        #[cfg(feature = "post-crc-clflushopt")]
+        let do_flush = _flush_dead && crate::cache_hint::has_clflushopt();
         for &(first, last, count) in &self.segments {
             let mut p = first;
             loop {
@@ -168,6 +181,10 @@ impl Program {
                 }
                 if d - at >= TILE {
                     sum = crc::update_with(sum, &dst[at..d], k);
+                    #[cfg(feature = "post-crc-clflushopt")]
+                    if do_flush {
+                        crate::cache_hint::flush_dead_lines(&dst[at..d]);
+                    }
                     at = d;
                 }
                 if p == last {
@@ -177,6 +194,10 @@ impl Program {
             }
         }
         sum = crc::update_with(sum, &dst[at..d], k);
+        #[cfg(feature = "post-crc-clflushopt")]
+        if do_flush {
+            crate::cache_hint::flush_dead_lines(&dst[at..d]);
+        }
         (d == self.len).then_some(!sum)
     }
 

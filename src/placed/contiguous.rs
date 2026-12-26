@@ -8,7 +8,9 @@
 //! stream marker, level, block CRC and combined CRC. Otherwise the caller
 //! discards this destination and uses the production decoder.
 
-use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+use super::{header_level, read48, PAGE};
+#[cfg(not(feature = "direct-owner-affine"))]
+use super::WINDOW_PER_WORKER;
 use crate::bits::Bits;
 use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
 use crate::bwt::{InverseBwt, OpenCells};
@@ -55,6 +57,8 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
         }
         Some(v)
     };
+    #[cfg(feature = "direct-scaling-stats")]
+    record_scope_wave();
     std::thread::scope(|scope| {
         let mut parts = Vec::new();
         for i in 1..workers {
@@ -245,8 +249,83 @@ impl Decoder {
 /// The width at which `Buffer::finish` writes a piece of at most as many bytes
 const SHORT: usize = 32;
 
+#[cfg(feature = "direct-scaling-stats")]
+#[doc(hidden)]
+#[derive(Debug, Default, Clone, Copy)]
+pub struct ScalingStats {
+    pub p2f_total: u64,
+    pub p2f_diff: u64,
+    pub f2p_total: u64,
+    pub f2p_diff: u64,
+    pub fast_path: u64,
+    pub owner_hits: u64,
+    pub steals: u64,
+    pub peak_pending: usize,
+    pub peak_pending_heavy: usize,
+    pub peak_free: usize,
+    pub peak_live_buffers: usize,
+    pub peak_pending_cap_bytes: usize,
+    pub sum_p2f_diff_cap_bytes: u64,
+    pub notify_calls: u64,
+    pub notify_skipped: u64,
+    pub mutex_locks: u64,
+    pub waits: u64,
+    pub scope_waves: u64,
+}
+
+#[cfg(feature = "direct-scaling-stats")]
+static STATS_LOCK: Mutex<ScalingStats> = Mutex::new(ScalingStats {
+    p2f_total: 0,
+    p2f_diff: 0,
+    f2p_total: 0,
+    f2p_diff: 0,
+    fast_path: 0,
+    owner_hits: 0,
+    steals: 0,
+    peak_pending: 0,
+    peak_pending_heavy: 0,
+    peak_free: 0,
+    peak_live_buffers: 0,
+    peak_pending_cap_bytes: 0,
+    sum_p2f_diff_cap_bytes: 0,
+    notify_calls: 0,
+    notify_skipped: 0,
+    mutex_locks: 0,
+    waits: 0,
+    scope_waves: 0,
+});
+
+#[cfg(feature = "direct-scaling-stats")]
+#[doc(hidden)]
+pub fn reset_scaling_stats() {
+    *STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner()) = ScalingStats::default();
+}
+
+#[cfg(feature = "direct-scaling-stats")]
+#[doc(hidden)]
+pub fn take_scaling_stats() -> ScalingStats {
+    let mut g = STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    mem::take(&mut *g)
+}
+
+#[cfg(feature = "direct-scaling-stats")]
+fn record_scope_wave() {
+    STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner()).scope_waves += 1;
+}
+
 impl Buffer {
+    #[cfg(feature = "direct-scaling-stats")]
+    fn cap_bytes(&self) -> usize {
+        self.pre.capacity()
+            + self.runs.capacity() * mem::size_of::<Run>()
+    }
+
+    #[allow(dead_code)]
     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        self.finish_with_hint(dst, k, false)
+    }
+
+    fn finish_with_hint(&self, dst: &mut [u8], k: Kernels, _flush_dead: bool) -> Option<u32> {
         if let Some(sum) = self.settled_crc {
             if self.pre.len() != dst.len() {
                 return None;
@@ -257,7 +336,7 @@ impl Buffer {
         #[cfg(feature = "out-scratch-flat")]
         if let Some(prog) = &self.program {
             if prog.len != 0 {
-                return prog.finish(&self.pre, dst, k);
+                return prog.finish_with_hint(&self.pre, dst, k, _flush_dead);
             }
         }
         // A literal block is already contiguous. Read the CRC from hot
@@ -332,76 +411,429 @@ struct State<'a> {
     failed: bool,
     /// Whole length required by the next unassigned block. Zero while running.
     need: usize,
+    #[cfg(feature = "direct-same-worker-sticky")]
+    waiters: usize,
+    #[cfg(feature = "direct-owner-affine")]
+    owners: Vec<usize>,
+    #[cfg(feature = "direct-owner-affine")]
+    pending_count: usize,
+    #[cfg(feature = "direct-owner-affine")]
+    pending_heavy: usize,
+    #[cfg(feature = "direct-scaling-stats")]
+    plan_worker: Vec<usize>,
+    #[cfg(feature = "direct-scaling-stats")]
+    buf_worker: Vec<usize>,
+    #[cfg(feature = "direct-scaling-stats")]
+    live_buffers: usize,
+    #[cfg(feature = "direct-scaling-stats")]
+    pending_now: usize,
+    #[cfg(feature = "direct-scaling-stats")]
+    pending_heavy_now: usize,
+    #[cfg(feature = "direct-scaling-stats")]
+    pending_cap_bytes: usize,
+    #[cfg(feature = "direct-scaling-stats")]
+    stats: ScalingStats,
 }
 
 struct Pool<'a> {
     state: Mutex<State<'a>>,
     moved: Condvar,
     window: usize,
+    #[cfg(feature = "direct-owner-affine")]
+    soft_cap: usize,
+    #[cfg(feature = "direct-owner-affine")]
+    heavy_window: usize,
+    #[cfg(any(feature = "direct-owner-affine", feature = "direct-scaling-stats"))]
+    heavy: Vec<bool>,
+    #[cfg(feature = "post-crc-clflushopt")]
+    flush_dead: bool,
 }
+
+/// Intrinsic pre-`Plan` classifier for heavy (Open-sized) blocks: compressed span >= 4 KiB.
+#[cfg(any(feature = "direct-owner-affine", feature = "direct-scaling-stats"))]
+fn heavy_flags(data: &[u8], bits: &[u64]) -> Vec<bool> {
+    let eof = (data.len() as u64).saturating_mul(8);
+    bits.iter()
+        .enumerate()
+        .map(|(i, &start)| {
+            let end = bits.get(i + 1).copied().unwrap_or(eof);
+            end.saturating_sub(start) >= (4 << 10) * 8
+        })
+        .collect()
+}
+
+/// Minimum estimated total output before `post-crc-clflushopt` hints dead tiles out of L3.
+/// Below 32 MiB the output may stay useful in L3 for the caller.
+#[cfg(feature = "post-crc-clflushopt")]
+pub(super) const FLUSH_FROM_BYTES: usize = 32 << 20;
 
 impl<'a> Pool<'a> {
     fn cancel(&self) {
-        self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
-        self.moved.notify_all();
+        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.failed = true;
+        self.notify_progress(&mut st);
     }
 
-    /// A ready finish takes precedence. When a long inversion holds the
-    /// prefix, other workers can still plan up to a fixed window ahead.
-    fn take(&self) -> Option<Work<'a>> {
+    #[inline]
+    fn notify_progress(&self, st: &mut State<'a>) {
+        #[cfg(feature = "direct-same-worker-sticky")]
+        {
+            if st.waiters > 0 {
+                #[cfg(feature = "direct-scaling-stats")]
+                {
+                    st.stats.notify_calls += 1;
+                }
+                self.moved.notify_all();
+            } else {
+                #[cfg(feature = "direct-scaling-stats")]
+                {
+                    st.stats.notify_skipped += 1;
+                }
+            }
+        }
+        #[cfg(not(feature = "direct-same-worker-sticky"))]
+        {
+            let _ = st;
+            #[cfg(feature = "direct-scaling-stats")]
+            {
+                st.stats.notify_calls += 1;
+            }
+            self.moved.notify_all();
+        }
+    }
+
+    #[inline]
+    fn can_admit(&self, st: &State<'a>, idx: usize) -> bool {
+        if idx >= st.pending.len() || idx - st.front >= self.window {
+            return false;
+        }
+        #[cfg(feature = "direct-owner-affine")]
+        if self.heavy[idx] && st.pending_heavy >= self.heavy_window {
+            return false;
+        }
+        true
+    }
+
+    fn take_front_finish(&self, st: &mut State<'a>, _worker_id: usize) -> Option<Work<'a>> {
+        let i = st.front;
+        let plan = st.plans[i].expect("buffer accompanies its plan");
+        if plan.len > st.tail.len() {
+            st.need = plan.len;
+            self.notify_progress(st);
+            return None;
+        }
+        let buf = st.pending[i].take().unwrap();
+        #[cfg(feature = "direct-owner-affine")]
+        {
+            st.pending_count -= 1;
+            if self.heavy[i] {
+                st.pending_heavy -= 1;
+            }
+            #[cfg(feature = "direct-scaling-stats")]
+            if st.owners[i] == _worker_id {
+                st.stats.owner_hits += 1;
+            } else {
+                st.stats.steals += 1;
+            }
+            st.owners[i] = usize::MAX;
+        }
+        #[cfg(feature = "direct-scaling-stats")]
+        {
+            st.pending_now -= 1;
+            if self.heavy[i] {
+                st.pending_heavy_now -= 1;
+            }
+            let cap = buf.cap_bytes();
+            st.pending_cap_bytes = st.pending_cap_bytes.saturating_sub(cap);
+            st.stats.p2f_total += 1;
+            if st.plan_worker[i] != _worker_id {
+                st.stats.p2f_diff += 1;
+                st.stats.sum_p2f_diff_cap_bytes += cap as u64;
+            }
+        }
+        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+        st.tail = tail;
+        st.front += 1;
+        self.notify_progress(st);
+        Some(Work::Finish(buf, dst, plan.crc))
+    }
+
+    fn pop_plan(&self, st: &mut State<'a>, _worker_id: usize, local_buf: &mut Option<Buffer>) -> Work<'a> {
+        let n = st.next;
+        st.next += 1;
+        #[cfg(feature = "direct-same-worker-sticky")]
+        let buf = if let Some(b) = local_buf.take() {
+            #[cfg(feature = "direct-scaling-stats")]
+            {
+                st.stats.f2p_total += 1;
+            }
+            b
+        } else if let Some(b) = st.free.pop() {
+            #[cfg(feature = "direct-scaling-stats")]
+            {
+                let lw = st.buf_worker.pop().unwrap_or(_worker_id);
+                st.stats.f2p_total += 1;
+                if lw != _worker_id {
+                    st.stats.f2p_diff += 1;
+                }
+            }
+            b
+        } else {
+            #[cfg(feature = "direct-scaling-stats")]
+            {
+                st.live_buffers += 1;
+                st.stats.peak_live_buffers = st.stats.peak_live_buffers.max(st.live_buffers);
+            }
+            Buffer::default()
+        };
+        #[cfg(not(feature = "direct-same-worker-sticky"))]
+        let buf = {
+            let _ = local_buf;
+            if let Some(b) = st.free.pop() {
+                #[cfg(feature = "direct-scaling-stats")]
+                {
+                    let lw = st.buf_worker.pop().unwrap_or(_worker_id);
+                    st.stats.f2p_total += 1;
+                    if lw != _worker_id {
+                        st.stats.f2p_diff += 1;
+                    }
+                }
+                b
+            } else {
+                #[cfg(feature = "direct-scaling-stats")]
+                {
+                    st.live_buffers += 1;
+                    st.stats.peak_live_buffers = st.stats.peak_live_buffers.max(st.live_buffers);
+                }
+                Buffer::default()
+            }
+        };
+        Work::Plan(n, buf)
+    }
+
+    /// A ready finish takes precedence (unless `direct-owner-affine` defers a foreign
+    /// finish while pending pressure is below `soft_cap`). When a long inversion holds
+    /// the prefix, other workers can still plan up to a fixed window ahead.
+    fn take(&self, worker_id: usize, local_buf: &mut Option<Buffer>) -> Option<Work<'a>> {
         let mut st = self.state.lock().unwrap();
+        #[cfg(feature = "direct-scaling-stats")]
+        {
+            st.stats.mutex_locks += 1;
+        }
         loop {
             let i = st.front;
             if st.failed || st.need != 0 || i == st.pending.len() {
+                if let Some(b) = local_buf.take() {
+                    st.free.push(b);
+                    #[cfg(feature = "direct-scaling-stats")]
+                    {
+                        st.buf_worker.push(worker_id);
+                        st.stats.peak_free = st.stats.peak_free.max(st.free.len());
+                    }
+                }
                 return None;
             }
             if st.pending[i].is_some() {
-                let plan = st.plans[i].expect("buffer accompanies its plan");
-                if plan.len > st.tail.len() {
-                    st.need = plan.len;
-                    self.moved.notify_all();
-                    return None;
+                #[cfg(feature = "direct-owner-affine")]
+                {
+                    let foreign = st.owners[i] != worker_id;
+                    if foreign && st.pending_count < self.soft_cap && self.can_admit(&st, st.next) {
+                        return Some(self.pop_plan(&mut st, worker_id, local_buf));
+                    }
                 }
-                let buf = st.pending[i].take().unwrap();
-                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
-                st.tail = tail;
-                st.front += 1;
-                self.moved.notify_all();
-                return Some(Work::Finish(buf, dst, plan.crc));
+                return self.take_front_finish(&mut st, worker_id);
             }
-            if st.next < st.pending.len() && st.next - i < self.window {
-                let n = st.next;
-                st.next += 1;
-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
+            if self.can_admit(&st, st.next) {
+                return Some(self.pop_plan(&mut st, worker_id, local_buf));
+            }
+            #[cfg(feature = "direct-same-worker-sticky")]
+            {
+                st.waiters += 1;
+            }
+            #[cfg(feature = "direct-scaling-stats")]
+            {
+                st.stats.waits += 1;
             }
             st = self.moved.wait(st).unwrap();
+            #[cfg(feature = "direct-same-worker-sticky")]
+            {
+                st.waiters -= 1;
+            }
         }
     }
 
     fn worker(
         &self,
+        worker_id: usize,
         data: &[u8],
         bits: &[u64],
         levels: &[u32],
         k: Kernels,
         decoder: &mut Decoder,
     ) -> Option<()> {
-        while let Some(job) = self.take() {
+        #[cfg(feature = "post-crc-clflushopt")]
+        let flush_dead = self.flush_dead;
+        #[cfg(not(feature = "post-crc-clflushopt"))]
+        let flush_dead = false;
+        let mut local_buf: Option<Buffer> = None;
+        while let Some(job) = self.take(worker_id, &mut local_buf) {
             match job {
                 Work::Plan(i, mut buf) => {
                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
-                    let mut st = self.state.lock().unwrap();
-                    st.plans[i] = Some(plan);
-                    st.pending[i] = Some(buf);
-                    if i == st.front {
-                        self.moved.notify_all();
+                    #[cfg(feature = "direct-same-worker-sticky")]
+                    let immediate_finish = {
+                        let mut st = self.state.lock().unwrap();
+                        #[cfg(feature = "direct-scaling-stats")]
+                        {
+                            st.stats.mutex_locks += 1;
+                        }
+                        st.plans[i] = Some(plan);
+                        if !st.failed && st.need == 0 && i == st.front {
+                            if plan.len <= st.tail.len() {
+                                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                                st.tail = tail;
+                                st.front += 1;
+                                #[cfg(feature = "direct-scaling-stats")]
+                                {
+                                    st.stats.p2f_total += 1;
+                                    st.stats.fast_path += 1;
+                                }
+                                self.notify_progress(&mut st);
+                                Some((buf, dst, plan.crc))
+                            } else {
+                                #[cfg(feature = "direct-owner-affine")]
+                                {
+                                    st.owners[i] = worker_id;
+                                    st.pending_count += 1;
+                                    if self.heavy[i] {
+                                        st.pending_heavy += 1;
+                                    }
+                                }
+                                #[cfg(feature = "direct-scaling-stats")]
+                                {
+                                    st.plan_worker[i] = worker_id;
+                                    st.pending_now += 1;
+                                    if self.heavy[i] {
+                                        st.pending_heavy_now += 1;
+                                    }
+                                    st.pending_cap_bytes += buf.cap_bytes();
+                                    st.stats.peak_pending = st.stats.peak_pending.max(st.pending_now);
+                                    st.stats.peak_pending_heavy = st.stats.peak_pending_heavy.max(st.pending_heavy_now);
+                                    st.stats.peak_pending_cap_bytes = st.stats.peak_pending_cap_bytes.max(st.pending_cap_bytes);
+                                }
+                                st.pending[i] = Some(buf);
+                                if let Some(lb) = local_buf.take() {
+                                    st.free.push(lb);
+                                    #[cfg(feature = "direct-scaling-stats")]
+                                    {
+                                        st.buf_worker.push(worker_id);
+                                        st.stats.peak_free = st.stats.peak_free.max(st.free.len());
+                                    }
+                                }
+                                st.need = plan.len;
+                                self.notify_progress(&mut st);
+                                return Some(());
+                            }
+                        } else {
+                            #[cfg(feature = "direct-owner-affine")]
+                            {
+                                st.owners[i] = worker_id;
+                                st.pending_count += 1;
+                                if self.heavy[i] {
+                                    st.pending_heavy += 1;
+                                }
+                            }
+                            #[cfg(feature = "direct-scaling-stats")]
+                            {
+                                st.plan_worker[i] = worker_id;
+                                st.pending_now += 1;
+                                if self.heavy[i] {
+                                    st.pending_heavy_now += 1;
+                                }
+                                st.pending_cap_bytes += buf.cap_bytes();
+                                st.stats.peak_pending = st.stats.peak_pending.max(st.pending_now);
+                                st.stats.peak_pending_heavy = st.stats.peak_pending_heavy.max(st.pending_heavy_now);
+                                st.stats.peak_pending_cap_bytes = st.stats.peak_pending_cap_bytes.max(st.pending_cap_bytes);
+                            }
+                            st.pending[i] = Some(buf);
+                            if i == st.front {
+                                self.notify_progress(&mut st);
+                            }
+                            None
+                        }
+                    };
+                    #[cfg(feature = "direct-same-worker-sticky")]
+                    if let Some((buf, dst, stored)) = immediate_finish {
+                        if buf.finish_with_hint(dst, k, flush_dead)? != stored {
+                            return None;
+                        }
+                        if let Some(old) = local_buf.replace(buf) {
+                            let mut st = self.state.lock().unwrap();
+                            st.free.push(old);
+                            #[cfg(feature = "direct-scaling-stats")]
+                            {
+                                st.stats.mutex_locks += 1;
+                                st.buf_worker.push(worker_id);
+                                st.stats.peak_free = st.stats.peak_free.max(st.free.len());
+                            }
+                        }
+                    }
+                    #[cfg(not(feature = "direct-same-worker-sticky"))]
+                    {
+                        let mut st = self.state.lock().unwrap();
+                        #[cfg(feature = "direct-scaling-stats")]
+                        {
+                            st.stats.mutex_locks += 1;
+                        }
+                        st.plans[i] = Some(plan);
+                        #[cfg(feature = "direct-scaling-stats")]
+                        {
+                            st.plan_worker[i] = worker_id;
+                            st.pending_now += 1;
+                            if self.heavy[i] {
+                                st.pending_heavy_now += 1;
+                            }
+                            st.pending_cap_bytes += buf.cap_bytes();
+                            st.stats.peak_pending = st.stats.peak_pending.max(st.pending_now);
+                            st.stats.peak_pending_heavy = st.stats.peak_pending_heavy.max(st.pending_heavy_now);
+                            st.stats.peak_pending_cap_bytes = st.stats.peak_pending_cap_bytes.max(st.pending_cap_bytes);
+                        }
+                        st.pending[i] = Some(buf);
+                        if i == st.front {
+                            self.notify_progress(&mut st);
+                        }
                     }
                 }
                 Work::Finish(buf, dst, stored) => {
-                    if buf.finish(dst, k)? != stored {
+                    if buf.finish_with_hint(dst, k, flush_dead)? != stored {
                         return None;
                     }
-                    self.state.lock().unwrap().free.push(buf);
+                    #[cfg(feature = "direct-same-worker-sticky")]
+                    {
+                        if let Some(old) = local_buf.replace(buf) {
+                            let mut st = self.state.lock().unwrap();
+                            st.free.push(old);
+                            #[cfg(feature = "direct-scaling-stats")]
+                            {
+                                st.buf_worker.push(worker_id);
+                                st.stats.peak_free = st.stats.peak_free.max(st.free.len());
+                            }
+                        }
+                    }
+                    #[cfg(not(feature = "direct-same-worker-sticky"))]
+                    {
+                        let mut st = self.state.lock().unwrap();
+                        #[cfg(feature = "direct-scaling-stats")]
+                        {
+                            st.stats.mutex_locks += 1;
+                            st.buf_worker.push(worker_id);
+                        }
+                        st.free.push(buf);
+                        #[cfg(feature = "direct-scaling-stats")]
+                        {
+                            st.stats.peak_free = st.stats.peak_free.max(st.free.len());
+                        }
+                    }
                 }
             }
         }
@@ -468,6 +900,28 @@ impl State<'static> {
             free: Vec::new(),
             failed: false,
             need: 0,
+            #[cfg(feature = "direct-same-worker-sticky")]
+            waiters: 0,
+            #[cfg(feature = "direct-owner-affine")]
+            owners: vec![usize::MAX; count],
+            #[cfg(feature = "direct-owner-affine")]
+            pending_count: 0,
+            #[cfg(feature = "direct-owner-affine")]
+            pending_heavy: 0,
+            #[cfg(feature = "direct-scaling-stats")]
+            plan_worker: vec![usize::MAX; count],
+            #[cfg(feature = "direct-scaling-stats")]
+            buf_worker: Vec::new(),
+            #[cfg(feature = "direct-scaling-stats")]
+            live_buffers: 0,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_now: 0,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_heavy_now: 0,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_cap_bytes: 0,
+            #[cfg(feature = "direct-scaling-stats")]
+            stats: ScalingStats::default(),
         }
     }
 }
@@ -485,6 +939,28 @@ impl State<'_> {
             free: self.free,
             failed: self.failed,
             need: 0,
+            #[cfg(feature = "direct-same-worker-sticky")]
+            waiters: 0,
+            #[cfg(feature = "direct-owner-affine")]
+            owners: self.owners,
+            #[cfg(feature = "direct-owner-affine")]
+            pending_count: self.pending_count,
+            #[cfg(feature = "direct-owner-affine")]
+            pending_heavy: self.pending_heavy,
+            #[cfg(feature = "direct-scaling-stats")]
+            plan_worker: self.plan_worker,
+            #[cfg(feature = "direct-scaling-stats")]
+            buf_worker: self.buf_worker,
+            #[cfg(feature = "direct-scaling-stats")]
+            live_buffers: self.live_buffers,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_now: self.pending_now,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_heavy_now: self.pending_heavy_now,
+            #[cfg(feature = "direct-scaling-stats")]
+            pending_cap_bytes: self.pending_cap_bytes,
+            #[cfg(feature = "direct-scaling-stats")]
+            stats: ScalingStats::default(),
         }
     }
 }
@@ -522,38 +998,49 @@ impl<'a> Decode<'a> {
         })
     }
 
-    fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
-        let pool = Pool {
+    fn make_pool<'b>(&self, state: State<'b>, _flush_dead: bool) -> Pool<'b> {
+        let w = self.decoders.len();
+        Pool {
             state: Mutex::new(state),
             moved: Condvar::new(),
-            window: self.decoders.len() * WINDOW_PER_WORKER,
-        };
-        let run = |decoder: &mut Decoder| {
-            // Wake every waiter even when a speculative parse panics. No
-            // reference to the destination survives the enclosing scope.
-            if !matches!(
-                catch_unwind(AssertUnwindSafe(|| {
-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
-                })),
-                Ok(Some(()))
-            ) {
-                pool.cancel();
-            }
-        };
-        std::thread::scope(|scope| {
-            let (primary, others) = self.decoders.split_first_mut().unwrap();
-            for decoder in others {
-                if std::thread::Builder::new()
-                    .spawn_scoped(scope, || run(decoder))
-                    .is_err()
-                {
-                    pool.cancel();
-                    return;
-                }
-            }
-            run(primary);
-        });
+            #[cfg(feature = "direct-owner-affine")]
+            window: w * 6,
+            #[cfg(not(feature = "direct-owner-affine"))]
+            window: w * WINDOW_PER_WORKER,
+            #[cfg(feature = "direct-owner-affine")]
+            soft_cap: w * 2,
+            #[cfg(feature = "direct-owner-affine")]
+            heavy_window: (w * 2).max(16),
+            #[cfg(any(feature = "direct-owner-affine", feature = "direct-scaling-stats"))]
+            heavy: heavy_flags(self.data, self.bits),
+            #[cfg(feature = "post-crc-clflushopt")]
+            flush_dead: _flush_dead,
+        }
+    }
+
+    fn finish_pool<'b>(&self, pool: Pool<'b>) -> Option<State<'b>> {
         let st = pool.state.into_inner().ok()?;
+        #[cfg(feature = "direct-scaling-stats")]
+        {
+            let mut g = STATS_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            g.p2f_total += st.stats.p2f_total;
+            g.p2f_diff += st.stats.p2f_diff;
+            g.f2p_total += st.stats.f2p_total;
+            g.f2p_diff += st.stats.f2p_diff;
+            g.fast_path += st.stats.fast_path;
+            g.owner_hits += st.stats.owner_hits;
+            g.steals += st.stats.steals;
+            g.peak_pending = g.peak_pending.max(st.stats.peak_pending);
+            g.peak_pending_heavy = g.peak_pending_heavy.max(st.stats.peak_pending_heavy);
+            g.peak_free = g.peak_free.max(st.stats.peak_free);
+            g.peak_live_buffers = g.peak_live_buffers.max(st.stats.peak_live_buffers);
+            g.peak_pending_cap_bytes = g.peak_pending_cap_bytes.max(st.stats.peak_pending_cap_bytes);
+            g.sum_p2f_diff_cap_bytes += st.stats.sum_p2f_diff_cap_bytes;
+            g.notify_calls += st.stats.notify_calls;
+            g.notify_skipped += st.stats.notify_skipped;
+            g.mutex_locks += st.stats.mutex_locks;
+            g.waits += st.stats.waits;
+        }
         if st.failed {
             return None;
         }
@@ -562,6 +1049,43 @@ impl<'a> Decode<'a> {
             return None;
         }
         Some(st)
+    }
+
+    fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
+        self.epoch_with_flush(state, false)
+    }
+
+    fn epoch_with_flush<'b>(&mut self, state: State<'b>, flush_dead: bool) -> Option<State<'b>> {
+        let pool = self.make_pool(state, flush_dead);
+        let run = |worker_id: usize, decoder: &mut Decoder| {
+            // Wake every waiter even when a speculative parse panics. No
+            // reference to the destination survives the enclosing scope.
+            if !matches!(
+                catch_unwind(AssertUnwindSafe(|| {
+                    pool.worker(worker_id, self.data, self.bits, &self.levels, self.k, decoder)
+                })),
+                Ok(Some(()))
+            ) {
+                pool.cancel();
+            }
+        };
+        #[cfg(feature = "direct-scaling-stats")]
+        record_scope_wave();
+        std::thread::scope(|scope| {
+            let (primary, others) = self.decoders.split_first_mut().unwrap();
+            for (idx, decoder) in others.iter_mut().enumerate() {
+                let wid = idx + 1;
+                if std::thread::Builder::new()
+                    .spawn_scoped(scope, move || run(wid, decoder))
+                    .is_err()
+                {
+                    pool.cancel();
+                    return;
+                }
+            }
+            run(0, primary);
+        });
+        self.finish_pool(pool)
     }
 }
 

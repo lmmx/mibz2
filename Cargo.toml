@@ -296,6 +296,15 @@ atlas-stack = [
 elim-pair33 = ["out-scratch-flat"]
 spell-xmm8 = ["spell-inline-long"]
 
+# Research (direct-multicore-scaling): opt-in multicore scaling prototypes for public
+# `decode_parallel` (`src/placed/contiguous.rs`, `src/open/out_tail_tour/program.rs`,
+# `src/cache_hint.rs`). All off by default; default builds compile unchanged.
+direct-same-worker-sticky = []
+direct-owner-affine = ["direct-same-worker-sticky"]
+direct-persistent-scope = []
+post-crc-clflushopt = []
+direct-scaling-stats = []
+
 [dev-dependencies]
 # The oracle and the test streams' encoder: libbzip2 1.0.8, built from its bundled source
 bzip2 = { features = ["static"], version = "0.4" }

@@ -1,0 +1,27 @@
+==298542== Cachegrind, a high-precision tracing profiler
+==298542== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==298542== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==298542== Command: research/composition-probes/direct-multicore-scaling/probe/target/release/direct-scaling-probe cachegrind 16 1
+==298542== 
+--298542-- warning: L3 cache found, using its data for the LL simulation.
+--298542-- warning: specified LL cache: line_size 64  assoc 20  total_size 47,185,920
+--298542-- warning: simulated LL cache: line_size 64  assoc 23  total_size 48,234,496
+==298542== brk segment overflow in thread #1: can't grow to 0x4b40000
+==298542== (see section Limitations in user manual)
+==298542== NOTE: further instances of this message will not be shown
+==298542== 
+==298542== I refs:        11,046,434,284
+==298542== I1  misses:            57,681
+==298542== LLi misses:            45,266
+==298542== I1  miss rate:           0.00%
+==298542== LLi miss rate:           0.00%
+==298542== 
+==298542== D refs:         4,583,680,565  (3,609,366,422 rd   + 974,314,143 wr)
+==298542== D1  misses:       196,648,628  (  179,160,367 rd   +  17,488,261 wr)
+==298542== LLd misses:        16,189,627  (    7,301,033 rd   +   8,888,594 wr)
+==298542== D1  miss rate:            4.3% (          5.0%     +         1.8%  )
+==298542== LLd miss rate:            0.4% (          0.2%     +         0.9%  )
+==298542== 
+==298542== LL refs:          196,706,309  (  179,218,048 rd   +  17,488,261 wr)
+==298542== LL misses:         16,234,893  (    7,346,299 rd   +   8,888,594 wr)
+==298542== LL miss rate:             0.1% (          0.1%     +         0.9%  )

@@ -1,0 +1,1 @@
+cg_wiki        w= 1 out=  3560016 ms=2086.80 | p2f_diff=  0.0% (0/10) fast=100.0% | f2p_diff=  0.0% (0/9) | own=0 steal=0 | pkP=0 pkH=0 pkF=1 bufs=1 pkCapMB=0.00 diffCapMB=0.00 | notify=0/10 locks=21 waits=0 scopes=1

@@ -89,6 +89,8 @@ macro_rules! kernel_hit {
 pub mod bits;
 pub mod block;
 pub mod bwt;
+#[cfg(feature = "post-crc-clflushopt")]
+mod cache_hint;
 mod cells;
 #[cfg(feature = "kernel-hits")]
 #[doc(hidden)]
@@ -1423,6 +1425,20 @@ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
 pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
     let workers = parallel::whole_output_workers_here(threads, Kernels::detect())?;
     placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
+}
+
+#[cfg(feature = "direct-scaling-stats")]
+#[doc(hidden)]
+pub mod direct_probe {
+    pub use crate::placed::contiguous::{reset_scaling_stats, take_scaling_stats, ScalingStats};
+
+    pub fn attempt(data: &[u8], workers: usize) -> Option<(Vec<u8>, usize)> {
+        crate::placed::contiguous::budget::attempt_budget(
+            data,
+            workers,
+            crate::placed::contiguous::MAX_OUTPUT,
+        )
+    }
 }
 
 /// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny
