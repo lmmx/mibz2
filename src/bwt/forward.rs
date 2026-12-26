@@ -25,8 +25,8 @@
 
 use super::{prefetch, SegScratch, PF_L1};
 
-/// The most rows of a block, bzip2's own limit. (Under Miri this and the next two are small, so
-/// that a block it can interpret has many tiles.)
+/// The most rows of a block, bzip2's own limit. (Under Miri this, the next two, `LINES` and `S`
+/// are small, so that a block it can interpret has many tiles.)
 pub(crate) const NMAX: usize = if cfg!(miri) { 16_384 } else { 900_000 };
 /// Fewer rows than this fit the caches as they are
 pub(crate) const NMIN: usize = if cfg!(miri) { 4_096 } else { 131_072 };
@@ -34,12 +34,12 @@ pub(crate) const NMIN: usize = if cfg!(miri) { 4_096 } else { 131_072 };
 pub(crate) const WIDTH: usize = if cfg!(miri) { 1_024 } else { 49_152 };
 pub(crate) const TILES: usize = NMAX.div_ceil(WIDTH);
 const PIECES: usize = 257 * TILES;
-const LINES: usize = 32_768;
+const LINES: usize = if cfg!(miri) { 4_096 } else { 32_768 };
 const WORDS: usize = 32 * LINES;
 const PREFIX: usize = 8 * 256;
 const LANES: usize = 32;
 const Q: usize = 30;
-const S: usize = 512;
+const S: usize = if cfg!(miri) { 64 } else { 512 };
 const STRIDE: usize = Q * LANES;
 const RELAY: u16 = u16::MAX;
 const STRIP: usize = 65536 + 8;

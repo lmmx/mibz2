@@ -56,7 +56,8 @@ STEADY = [x for x in CELLS if x[4] == "mixed"] + [
     ("default", "spread", READER, 10, "wikidata"),
 ]
 SPEED, MEMORY, GROWTH, SECONDARY_LOSS, SAME = 0.95, 0.90, 1.05, 1.05, 0.05
-WALK = re.compile(r"^[0-9a-f]+ <mibz2::bwt::forward::Forward::walk[^\n]*>:$", re.M)
+# (however this objdump writes a method's name, or if it leaves it mangled)
+WALK = re.compile(r"^[0-9a-f]+ <[^\n]*bwt[^\n]*forward[^\n]*Forward[^\n]*walk[^\n]*>:$", re.M)
 
 
 def t_quantile(p: float, df: int) -> float:
@@ -311,6 +312,13 @@ def self_test() -> None:
     whole[0][2]["hash"] = "other"
     assert judge(whole, 12)["verdict"] == "VOID"
     assert machine_code("base", "0 <main>:\n") == [] and machine_code("cand", "0 <main>:\n")
+    for walk in (
+        "<mibz2::bwt::forward::Forward>::walk",
+        "_RNvMNtNt5mibz23bwt7forwardNtB2_7Forward4walk",
+    ):
+        assert machine_code("cand", f"0a <{walk}>:\n") == [] and machine_code(
+            "base", f"0a <{walk}>:\n"
+        )
     print(f"score.py: the rule holds on {len(cases) + 3} made-up runs of {len(CELLS)} cells")
 
 
