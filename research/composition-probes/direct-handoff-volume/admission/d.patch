@@ -1,0 +1,84 @@
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -1273,7 +1273,7 @@
+ /// whole and production decides the result or the exact error. Returns the output and the
+ /// workers the attempt used.
+ pub(crate) fn decode_parallel_direct(data: &[u8], threads: usize) -> Option<(Vec<u8>, usize)> {
+-    let workers = parallel::whole_output_workers_here(threads, Kernels::detect())?;
++    let workers = parallel::direct_workers_here(threads, Kernels::detect())?;
+     placed::contiguous::budget::attempt_budget(data, workers, placed::contiguous::MAX_OUTPUT)
+ }
+
+--- a/src/parallel.rs
++++ b/src/parallel.rs
+@@ -3703,7 +3703,7 @@
+ /// all of sysfs again (`Machine::here`), about 0.5 to 1 ms a decoder on a 4-CPU runner; none
+ /// of them changes while the process runs. The affinity (`Cpus_allowed_list`) and the quota
+ /// (`cpu.max`) can, so they are read on every call that needs them, and only at a cell's
+-/// thread count and plan (`trimmed_here`, `whole_output_workers_here`); the affinity's
++/// thread count and plan (`trimmed_here`, `direct_workers_here`); the affinity's
+ /// topology is kept for the last affinity read (`MachineCache::target`)
+ static FACTS: MachineCache = MachineCache::new();
+
+@@ -3967,21 +3967,53 @@
+ /// the direct attempt asked for the threads (ten at most) and the pool took nine.
+ #[doc(hidden)]
+ pub fn whole_output_workers(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
+-    if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) || m.quota != Quota::Unlimited {
++    if FORCED.with(|c| c.get()).is_some() || !general_kernels(k) {
+         return None;
+     }
+-    let t = m.target.as_ref()?;
++    whole_output_at(threads, m.target.as_ref(), m.quota)
++}
++
++/// The entire machine-dependent predicate, shared by both discovery paths.
++fn whole_output_at(threads: usize, target: Option<&Topology>, quota: Quota) -> Option<usize> {
++    if quota != Quota::Unlimited {
++        return None;
++    }
++    let t = target?;
+     (shared_cores(t) && threads >= t.phys && t.phys >= from_cores(DIRECT_FROM_CORES).max(2))
+         .then(|| threads.min(t.phys))
+ }
+
+-/// `whole_output_workers` on this machine (`Machine::here`), the cheap conditions first: below
+-/// the threshold's threads or without the kernels the affinity and quota aren't read
++fn whole_output_candidate(threads: usize, k: Kernels) -> bool {
++    FORCED.with(|c| c.get()).is_none()
++        && threads >= from_cores(DIRECT_FROM_CORES).max(2)
++        && general_kernels(k)
++}
++
++/// Read the current affinity and quota for the direct attempt. Defer the
++/// plan's physical count, L3 and machine-wide topology until a user needs them.
++pub(crate) fn direct_workers_here(threads: usize, k: Kernels) -> Option<usize> {
++    direct_workers_read(threads, k, &RealFs, &FACTS)
++}
++
++fn direct_workers_read(
++    threads: usize,
++    k: Kernels,
++    fs: &dyn Fs,
++    cache: &MachineCache,
++) -> Option<usize> {
++    if !whole_output_candidate(threads, k) {
++        return None;
++    }
++    if let Some(m) = overridden() {
++        return whole_output_at(threads, m.target.as_ref(), m.quota);
++    }
++    whole_output_at(threads, cache.target(fs).as_ref(), cpu_quota(fs))
++}
++
++/// Keep the non-fused reader's full discovery and cache priming.
++#[cfg(not(feature = "par-fused"))]
+ pub(crate) fn whole_output_workers_here(threads: usize, k: Kernels) -> Option<usize> {
+-    if FORCED.with(|c| c.get()).is_some()
+-        || threads < from_cores(DIRECT_FROM_CORES).max(2)
+-        || !general_kernels(k)
+-    {
++    if !whole_output_candidate(threads, k) {
+         return None;
+     }
+     whole_output_workers(threads, k, &Machine::here())
