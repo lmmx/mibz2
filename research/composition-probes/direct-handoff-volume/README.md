@@ -174,6 +174,9 @@ When both roles may change, [worker paths](PATH.md) show that
 61.7–81.9% of transferred bytes must still change workers at that
 order. Most of the rest would need a worker who did another job
 between publication and finish.
+If there can be no intervening job on that worker, the [best
+joint assignment](JOINT.md) keeps just 6.37–13.82 MB more local
+on the four orders at ten.
 
 [Initializing tape storage](REGROW.md) is another large write in
 planning. A single carrier alternating short jobs and long tapes

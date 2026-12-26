@@ -8,6 +8,7 @@ import lzma
 from pathlib import Path
 import sys
 
+import chain
 import gates
 import paths
 
@@ -61,6 +62,9 @@ class Piece:
         """Bound a subset by integer positive drops and predecessor prices."""
         if bid is None:
             return sum(t.value for t in self.terms)
+        if isinstance(bid, dict):
+            assert set(bid) == {"chain"}
+            return chain.upper(self, allow, bid["chain"], MUL)
         prices, values = bid
         cost = dict(prices)
         assert len(cost) == len(prices)
@@ -82,7 +86,7 @@ class Piece:
         """Both children of each branch cover all assignments of the parent."""
 
         def visit(allow, node):
-            if node is None or len(node) == 2:
+            if node is None or isinstance(node, dict) or len(node) == 2:
                 counts["leaves"] += 1
                 return self.upper(allow, node)
             v, u, left, right = node
