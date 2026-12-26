@@ -92,3 +92,16 @@ remove **both** lists, the interior and suffix tests and any
 separate strip copy. Keep the original LONG table decision,
 full graph, all edits, refusals and output. Report coverage
 and caps, including old-route and old-scan work.
+
+## Disposition
+
+Both builds passed the primary software cuts. F03 also
+has lower issue in both layouts on all three worker slices
+and a better worst-layout reduction. Prefer it as the
+conditional base for subsequent work, including the two
+bounded recoveries. [P41](P41.md) reports why the result is
+still sensitive. [P42](P42.md) rejects the perfect-select
+opportunity alone. See the linked reports for raw and
+corrected comparisons, output, new and old validation.
+For pricing only, the next baseline is 124.928 − .301655
+= 124.626 ms. No measurement of that number is implied.

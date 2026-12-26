@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,round3.md,Q3.md,B4.md,P17.md,S10.md,round4.md,L14.md,L17.md,round5.md,D04.md,D02.md,P29.md,P30.md,P31.md,P32.md,P33.md,P34.md,P35.md,P36.md,P37.md,P38.md,P39.md,P40.md,round6.md,positions.md,F01.md,F03.md,results/,i9/}, control 935239c7f, W1 forecast 442d1011d
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,round3.md,Q3.md,B4.md,P17.md,S10.md,round4.md,L14.md,L17.md,round5.md,D04.md,D02.md,P29.md,P30.md,P31.md,P32.md,P33.md,P34.md,P35.md,P36.md,P37.md,P38.md,P39.md,P40.md,round6.md,positions.md,F01.md,F03.md,P41.md,P42.md,P43.md,results/,i9/}, control 935239c7f, W1 forecast 442d1011d
 
 # Use stable order to remove reconstructions
 
@@ -35,5 +35,6 @@ direct route using active terminal order. Exact 54,264,705 links,
 
 P30–40 project all 6,448 training hits from stable positions and Q3.
 34 prices 5010f0eaf. F01/F03 remove dictionary flag scans and two
-lists. Both exact bytes, F01 366/368 projections with two bounded
-recoveries and every arena, graph and hit exact. Next D/J screens.
+lists. Both exact including 54,264,705 links, 23,443 hits and
+1,606 faults. Held vs Q3 −.305/−.357% and −.414/−.488% vs
+−.50% and −.48%. Prefer F03. P41–42 sensitivity. Next P43.

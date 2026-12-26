@@ -397,3 +397,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
   and [F03](F03.md).
 - [P41](P41.md) splits the position work and tests the transfer assumptions.
 - [P42](P42.md) checks the actual search and producer loops.
+- [P43](P43.md) asks when one empty operand removes an incidence without changing the tape.
