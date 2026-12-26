@@ -434,3 +434,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P69](P69.md) isolates the cost of the new visit order.
 - [P70](P70.md) transfers a complete prelinked stretch at an already aligned endpoint.
 - [P71](P71.md) tests which initial gap positions retain their name through the last split.
+- [P72](P72.md) checks local split recovery using only in-range endpoints.

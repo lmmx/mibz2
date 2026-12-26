@@ -1,0 +1,17 @@
+set	branch	decisions	misses	history
+training	test	284566	37429	38079
+training	prev	70573	31209	29188
+training	next	99371	38156	33373
+training	store	136893	33053	32930
+small	test	176253	32651	27078
+small	prev	54640	25806	15039
+small	next	50468	20056	14515
+small	store	73490	31832	8059
+multiple	test	80	8	8
+multiple	prev	16	16	4
+multiple	next	40	9	9
+multiple	store	48	9	10
+limit	test	21509	1	1
+limit	prev	2	2	1
+limit	next	1	0	0
+limit	store	2	2	1

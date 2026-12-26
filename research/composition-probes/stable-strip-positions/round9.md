@@ -95,3 +95,17 @@ to the existing oracles. Test first and last slot in
 both orders, repeated partial trims, width 32,768
 and the 32,769/65,536 joint overflows. Keep recovery
 and all old eligibility in force. No modified unsafe code.
+
+## Decision
+
+[Paid V91](V91.md) and [V92](V92.md) both reproduce the
+relabelled controls. All four paid-library checks passed
+342 tests, 7 ignored each, and the separate ignored
+acceptance test returned 838,800,784 bytes with exactly
+932 Programs in all four. All targeted suites, external
+responses, cold paths and whole bytes matched. Neither
+qualifies on the training or held costs. [P69](P69.md)
+finds an 18.4M to 22.9M instruction increase in L against
+a 7.6M to 11.5M saving in F. Both ticket forms also
+increase stack traffic. Keep H81, including its S visit,
+as control. No change to the single registration.
