@@ -1,0 +1,47 @@
+id = "explainer-film-launch"
+title = "How bzip2 decompression works, in a narrated film"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-26-how-bzip2-decompression-works-a-film.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+rank = 4
+news_kind = "discovery"
+news = "A narrated twenty-minute film, now on YouTube, shows how bzip2's sort is undone and how joining steps in advance turns 33 dependent steps into six hops."
+evidence = [
+  "docs/site/concepts/film.md",
+  "research/explainer-film/EVIDENCE.md",
+  "research/explainer-film/YOUTUBE.md",
+  "docs/site/assets/film/narration.vtt",
+]
+premises = [
+  "docs/site/concepts/film.md",
+]
+links = [
+  "docs/site/blog/2026-11-19-open-returns.md",
+  "docs/site/concepts/film.md",
+]
+reader = """
+Anyone curious about how compression works; no knowledge of bzip2.
+"""
+question = """
+What does the film show, where should a reader start, and what has changed since it was made from 0.5.36? The transcript is the narration word for word.
+"""
+unproven = """
+Nothing new is claimed. The film's stage shares are 0.5.33's.
+"""
+why = """
+The film is the easiest way into everything else on the blog.
+"""
+stop_test = """
+Every figure checked against its readback; single experiments and release comparisons kept apart; strict build, render check and reader gate; Louis's review.
+"""
+done_when = """
+Louis has reviewed the post and it is merged on master.
+"""
