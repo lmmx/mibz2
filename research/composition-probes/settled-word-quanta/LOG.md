@@ -673,3 +673,61 @@ Charge full-group costs above the stock 27 steps (50 in the scalar
 control). Include a first 64-byte load in each tile for eligibility,
 plus an upper count of the seeded polynomial work. The exactness
 and future instruction audit apply regardless of nominal eligibility.
+
+## F9 decision and F10 tests, 04:33 UTC
+
+[Ranking and misses](ORDINALS.md). 17/46 pass the paper screen.
+Select **O128k8s4X** (O4) and **F128k8s4X** (F4h). Weaker prices
++0.338 and +0.322 ms satisfy the forecast. No stressed wins.
+Original tape edged fixed heads, missing the direct-first prior.
+A 4-byte scale charges a smaller packed view and fewer crowded sets
+than 8-byte cells. The third candidate, A, needs a larger live
+footprint, so use the first two. No implementation of either yet.
+
+**F10 forecast.** Exact acceptance on each of 431 blocks and
+its four copies, all structured errors and sizes as before, and
+all external checks. Use the same stock direct pool and public
+entry, per-block bytewise CRC and reference, redzones and forced
+scalar, all 425 cases plus new boundary tests, matched AOT and
+portable D/J at the pinned compiler. No unsafe changes. Keep
+original literal slots 0..255 in the stock fallback table, with
+canonical width-one copies at 512..767. Use a zero-width token
+at 256 after all edits. No duplicate raw ID when rollback is
+possible. Validate redirects and stop-limited retries before
+accepting any speed evidence.
+
+Expect the strict path on exactly 113/117 training Programs,
+1,199,221 complete groups, 243,954 exact shorts, 21,043 exact
+LONGs, 198,622 actions omitting 55,287,560 bytes. Expect >90%
+admission on the Wikidata holdout and >35% read and product
+savings in each half. Retain c07 and c06 for regression checks.
+For new c05 predict 320–425 blocks, 75–100% Programs, fewer
+than 50% of those admitted to the strict arm, and <12% overall
+read reduction. Pre-register all numbers before viewing c05.
+Use F8a guard algebra on held and external data for comparison
+even if coverage is zero. Do not use external losses in place of
+a Wikidata decision.
+
+Expect both uninstrumented eight-short loops to take 67–73
+instructions, ≤2 stack references, and 8 actual stores. Expect
+no calls in grouped continuation, ≤60 instructions for the
+regular 17–128 exit (first in group), 26–29 per regular CRC
+step with all four shuffles, and 58–78 for a jump in both layouts.
+F4h should remove the first source-address dependency. No
+hardware measurement until the independent reviewed path.
+
+**Rule.** Any disagreement in bytes, CRC, route or error stops
+that implementation for diagnosis. Use real support and charges
+on each half. Reprice the F9 ledger with no bonus below forecast,
+paying instruction excess above each layout's 68/70 short cycle,
+27 per regular step, 65 per jump. Charge the grouped small exit
+above the longer of the two stock routes plus the 3 early-exit
+and 6 view instructions and its own F9 address charge. Examine
+continuations separately, including repeated per-64 work. Pay
+excess producer, storage and exit costs if present. Require no
+ordinary continuation call or short-group call, and no unexpected
+dispatch. Require >0 margin on each Wikidata half and layout and
+≥20% total CRC output load and product savings per half. The
+matched static comparison cannot itself authorize a portable
+default change. For a survivor resolve deployable dispatch, guard
+parity and independent review before a single paired i9 attempt.

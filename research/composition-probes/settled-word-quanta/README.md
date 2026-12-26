@@ -81,6 +81,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 7. [Forty costs for carrying widths and bounding groups](VIEWS.md)
 8. [Grouped visits, corrected routing and static rejection](GROUPS.md)
 9. [Unbiased width, edit capacity and gap counts](QUANTA.md)
+10. [Forty-six joint prices and two choices](ORDINALS.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository
