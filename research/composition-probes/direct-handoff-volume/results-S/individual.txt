@@ -1,0 +1,198 @@
+toy before 1 540 129 25 0 0
+toy after 1 180 43 10 0 0
+toy after 2 180 43 8 0 0
+toy after 3 180 43 7 0 0
+toy after 4 0 0 0 0 0
+argv label original_length short_length Ir Bc Bcm Bi Bim grow Ir Bc Bcm Bi Bim allocator
+score input layout field blocks nondecreases positive_savings increases net_saving min_ratio median_ratio max_ratio top10_fraction below_85 worst_blocks
+argv density-H-default-base 82 74 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+reconciled density-H-default-base 22 8263479 1333946 81333 16 0
+argv density-H-default-s 79 71 190 97 -8 -1 0 grow 190 97 -7 -1 0 allocator True
+reconciled density-H-default-s 22 7859432 1162873 44516 16 0
+score density-H default Ir 22 2 406665 2618 404047 0.73065441 0.96731593 1.01603358 0.90946598 3 worst 106
+nondecrease density-H default Ir 46 99465 99661 196
+nondecrease density-H default Ir 106 151058 153480 2422
+decision density-H default Ir ceiling met
+decision density-H default Ir loss met
+score density-H default U 22 0 845851 0 845851 0.76452525 0.92093755 0.99698332 0.86057946 2 worst 46
+decision density-H default U ceiling met
+argv density-H-jcc32-base 80 72 190 97 -9 -1 0 grow 190 97 -8 -1 0 allocator True
+reconciled density-H-jcc32-base 22 8602845 1333946 81484 16 0
+argv density-H-jcc32-s 77 69 190 97 -7 -1 0 grow 190 97 -8 -1 0 allocator True
+reconciled density-H-jcc32-s 22 8082026 1162873 44253 16 0
+score density-H jcc32 Ir 22 1 521868 1049 520819 0.70912246 0.95636863 1.00667451 0.88500228 3 worst 106
+nondecrease density-H jcc32 Ir 106 157165 158214 1049
+decision density-H jcc32 Ir ceiling met
+decision density-H jcc32 Ir loss met
+score density-H jcc32 U 22 0 967591 0 967591 0.74151396 0.91286482 0.98808345 0.85424730 3 worst 46
+decision density-H jcc32 U ceiling met
+layouts density-H Ir union 2 intersection 1
+layouts density-H U union 0 intersection 0
+decision density-H charged_loss miss
+argv density-L-default-base 82 74 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+reconciled density-L-default-base 44 18901596 2847972 190067 12 1
+argv density-L-default-s 79 71 418 98 17 0 0 grow 418 98 19 0 0 allocator True
+reconciled density-L-default-s 44 13391209 1368260 58660 12 0
+score density-L default Ir 44 0 5510387 0 5510387 0.62893928 0.72098328 0.86305273 0.58264655 43 worst 153
+decision density-L default Ir no_loss met
+score density-L default U 44 0 7087271 0 7087271 0.60597825 0.67989167 0.78145771 0.60387249 44 worst 197
+decision density-L default U no_loss met
+argv density-L-jcc32-base 80 72 418 98 16 0 0 grow 418 98 18 0 0 allocator True
+reconciled density-L-jcc32-base 44 19694892 2847972 191106 12 0
+argv density-L-jcc32-s 77 69 418 98 17 0 0 grow 418 98 18 0 0 allocator True
+reconciled density-L-jcc32-s 44 13670081 1368260 58527 12 0
+score density-L jcc32 Ir 44 0 6024811 0 6024811 0.60578901 0.70824758 0.86625198 0.58156065 43 worst 153
+decision density-L jcc32 Ir no_loss met
+score density-L jcc32 U 44 0 7615759 0 7615759 0.59268854 0.66927081 0.78061578 0.60070874 44 worst 153
+decision density-L jcc32 U no_loss met
+layouts density-L Ir union 0 intersection 0
+layouts density-L U union 0 intersection 0
+argv density-M-default-base 82 74 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+reconciled density-M-default-base 34 13339239 2043250 137174 15 0
+argv density-M-default-s 79 71 94 1 -2 -1 0 grow 94 1 -1 -1 0 allocator True
+reconciled density-M-default-s 34 10440672 1266084 57514 15 0
+score density-M default Ir 34 0 2898567 0 2898567 0.63818535 0.79880385 0.93959723 0.68376408 25 worst 62
+score density-M default U 34 0 3854487 0 3854487 0.66514069 0.76966147 0.89292222 0.68249238 31 worst 62
+argv density-M-jcc32-base 80 72 94 1 -3 -1 0 grow 94 1 -2 -1 0 allocator True
+reconciled density-M-jcc32-base 34 13913097 2043250 137815 15 0
+argv density-M-jcc32-s 77 69 94 1 -1 -1 0 grow 94 1 -1 -1 0 allocator True
+reconciled density-M-jcc32-s 34 10688588 1266084 57152 15 0
+score density-M jcc32 Ir 34 0 3224509 0 3224509 0.61554102 0.78621117 0.93173430 0.68160300 27 worst 62
+score density-M jcc32 U 34 0 4192465 0 4192465 0.65066045 0.75833728 0.88507133 0.68012375 32 worst 62
+layouts density-M Ir union 0 intersection 0
+layouts density-M U union 0 intersection 0
+argv wikidata-default-base 74 74 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision wikidata-default-base argv miss
+locations wikidata-default-base alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-default-base alternate 0 0 0 0 0
+decision wikidata-default-base alternate exact met
+decision wikidata-default-base alternate instruction met
+decision wikidata-default-base alternate misses met
+locations wikidata-default-base split 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-default-base split 0 0 0 0 0
+decision wikidata-default-base split exact met
+decision wikidata-default-base split instruction met
+decision wikidata-default-base split misses met
+reconciled wikidata-default-base 232 100627154 12633675 1373178 10 1
+argv wikidata-default-s 71 71 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision wikidata-default-s argv miss
+locations wikidata-default-s alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-default-s alternate 0 0 0 0 0
+decision wikidata-default-s alternate exact met
+decision wikidata-default-s alternate instruction met
+decision wikidata-default-s alternate misses met
+locations wikidata-default-s split 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-default-s split 0 0 0 0 0
+decision wikidata-default-s split exact met
+decision wikidata-default-s split instruction met
+decision wikidata-default-s split misses met
+reconciled wikidata-default-s 232 72206222 7398941 980635 11 0
+score wikidata default Ir 232 0 28420932 0 28420932 0.68830346 0.71626184 0.79121021 0.07474850 232 worst 279
+decision wikidata default Ir no_loss met
+score wikidata default U 232 0 33131448 0 33131448 0.69043103 0.71320708 0.79892401 0.07300635 232 worst 279
+decision wikidata default U no_loss met
+decision wikidata default U below_85 met
+decision wikidata default U concentration met
+argv wikidata-jcc32-base 72 72 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision wikidata-jcc32-base argv met
+locations wikidata-jcc32-base alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-jcc32-base alternate 0 0 0 0 0
+decision wikidata-jcc32-base alternate exact met
+decision wikidata-jcc32-base alternate instruction met
+decision wikidata-jcc32-base alternate misses met
+locations wikidata-jcc32-base split 0 0 0 0 0 total 0 0 0 0 0
+recovery wikidata-jcc32-base split 0 0 0 0 0
+decision wikidata-jcc32-base split exact met
+decision wikidata-jcc32-base split instruction met
+decision wikidata-jcc32-base split misses met
+reconciled wikidata-jcc32-base 232 105083605 12633658 1388685 11 0
+argv wikidata-jcc32-s 69 69 0 0 1 0 0 grow 0 0 1 0 0 allocator True
+decision wikidata-jcc32-s argv met
+different wikidata-jcc32-s alternate 0 0 1 0 0 0x00000000000a0fe0 ??? 0
+locations wikidata-jcc32-s alternate 0 0 1 0 0 total 0 0 1 0 0
+recovery wikidata-jcc32-s alternate 0 0 1 0 0
+decision wikidata-jcc32-s alternate exact miss
+decision wikidata-jcc32-s alternate instruction met
+decision wikidata-jcc32-s alternate misses met
+different wikidata-jcc32-s split 0 0 1 0 0 0x00000000000a0fe0 ??? 0
+locations wikidata-jcc32-s split 0 0 1 0 0 total 0 0 1 0 0
+recovery wikidata-jcc32-s split 0 0 1 0 0
+decision wikidata-jcc32-s split exact miss
+decision wikidata-jcc32-s split instruction met
+decision wikidata-jcc32-s split misses met
+diagnostic wikidata-jcc32-s 232 73422058 7398941 981218 11 0
+score wikidata jcc32 Ir 232 0 31661547 0 31661547 0.66880167 0.69761044 0.77304892 0.07472920 232 worst 279
+decision wikidata jcc32 Ir no_loss met
+score wikidata jcc32 U 232 0 36551151 0 36551151 0.67255343 0.69633617 0.78117330 0.07323518 232 worst 279
+decision wikidata jcc32 U no_loss met
+decision wikidata jcc32 U below_85 met
+decision wikidata jcc32 U concentration met
+layouts wikidata Ir union 0 intersection 0
+layouts wikidata U union 0 intersection 0
+argv held-256-default-base 74 74 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision held-256-default-base argv met
+locations held-256-default-base alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-default-base alternate 0 0 0 0 0
+decision held-256-default-base alternate exact met
+decision held-256-default-base alternate instruction met
+decision held-256-default-base alternate misses met
+locations held-256-default-base split 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-default-base split 0 0 0 0 0
+decision held-256-default-base split exact met
+decision held-256-default-base split instruction met
+decision held-256-default-base split misses met
+reconciled held-256-default-base 193 134445133 16294002 1712003 10 1
+argv held-256-default-s 71 71 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision held-256-default-s argv met
+locations held-256-default-s alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-default-s alternate 0 0 0 0 0
+decision held-256-default-s alternate exact met
+decision held-256-default-s alternate instruction met
+decision held-256-default-s alternate misses met
+locations held-256-default-s split 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-default-s split 0 0 0 0 0
+decision held-256-default-s split exact met
+decision held-256-default-s split instruction met
+decision held-256-default-s split misses met
+reconciled held-256-default-s 193 94324433 9332303 1329909 11 0
+score held-256 default Ir 193 0 40120700 0 40120700 0.67534008 0.70092612 0.72840474 0.06816319 193 worst 7
+decision held-256 default Ir no_loss met
+score held-256 default U 193 0 44705828 0 44705828 0.67716577 0.71147242 0.74024505 0.06936033 193 worst 7
+decision held-256 default U no_loss met
+decision held-256 default U below_85 met
+decision held-256 default U concentration met
+argv held-256-jcc32-base 72 72 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision held-256-jcc32-base argv met
+locations held-256-jcc32-base alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-jcc32-base alternate 0 0 0 0 0
+decision held-256-jcc32-base alternate exact met
+decision held-256-jcc32-base alternate instruction met
+decision held-256-jcc32-base alternate misses met
+locations held-256-jcc32-base split 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-jcc32-base split 0 0 0 0 0
+decision held-256-jcc32-base split exact met
+decision held-256-jcc32-base split instruction met
+decision held-256-jcc32-base split misses met
+reconciled held-256-jcc32-base 193 140423566 16293985 1738801 11 0
+argv held-256-jcc32-s 69 69 0 0 0 0 0 grow 0 0 0 0 0 allocator True
+decision held-256-jcc32-s argv met
+locations held-256-jcc32-s alternate 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-jcc32-s alternate 0 0 0 0 0
+decision held-256-jcc32-s alternate exact met
+decision held-256-jcc32-s alternate instruction met
+decision held-256-jcc32-s alternate misses met
+locations held-256-jcc32-s split 0 0 0 0 0 total 0 0 0 0 0
+recovery held-256-jcc32-s split 0 0 0 0 0
+decision held-256-jcc32-s split exact met
+decision held-256-jcc32-s split instruction met
+decision held-256-jcc32-s split misses met
+reconciled held-256-jcc32-s 193 95692586 9332303 1328801 11 0
+score held-256 jcc32 Ir 193 0 44730980 0 44730980 0.65620510 0.68062159 0.70802573 0.06790665 193 worst 7
+decision held-256 jcc32 Ir no_loss met
+score held-256 jcc32 U 193 0 49650980 0 49650980 0.65980895 0.69236393 0.71976091 0.06891926 193 worst 7
+decision held-256 jcc32 U no_loss met
+decision held-256 jcc32 U below_85 met
+decision held-256 jcc32 U concentration met
+layouts held-256 Ir union 0 intersection 0
+layouts held-256 U union 0 intersection 0
+paired.tsv 1c287dbdb485aeb15c36d7d8fa87e75479aa9e29480f72e570b07a962d50d8a1

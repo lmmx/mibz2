@@ -1,0 +1,17 @@
+
+running 4 tests
+test tests::growth_and_width_change ... ok
+test tests::capacity_and_order_are_separate ... ok
+test tests::impossible_wait - should panic ... ok
+test tests::duplicate_plan - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+ab validate: 6 arm(s) for [1, 8, 10, 20]: base@research/composition-probes/direct-handoff-volume/i9/child.sh,s@research/composition-probes/direct-handoff-volume/i9/child.sh,meter@research/composition-probes/direct-handoff-volume/i9/child.sh,meter-s@research/composition-probes/direct-handoff-volume/i9/child.sh,s32@research/composition-probes/direct-handoff-volume/i9/child.sh,base32@research/composition-probes/direct-handoff-volume/i9/child.sh
+Validated the registration and all six children. No timed run.
+python3 -B research/composition-probes/direct-handoff-volume/i9/validate.py
+......
+----------------------------------------------------------------------
+Ran 6 tests in 77.086s
+
+OK

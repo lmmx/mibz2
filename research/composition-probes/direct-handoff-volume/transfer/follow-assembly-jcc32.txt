@@ -1,0 +1,51 @@
+base jcc32
+file ab ab8ba7498871c8628fe402898d2edc31e934b66656a1c047a58874e2e84dcd76 disassembly 9354729263741b96ebbefbc4df2a928bde88d9b1b148116e975a5647ef14be90
+aa 000000000013d1a0 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013de80 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 000000000018aa60 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000175540 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 000000000018ae20 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 0000000000189c00 292 3678011d083a3adf551a vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 000000000013d900 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000136780 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013c9e0 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+t jcc32
+file ab e31f07e74a7d338893854959720d0135218714506318528c6d9d3426dbe84b8d disassembly e24e96d54ab048b78354e0f68fa47db29a473e9f4bf030a6d136e69c38e43b20
+aa 000000000013e620 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013f300 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 000000000018bee0 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 00000000001769c0 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 000000000018c2a0 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 000000000018b080 292 3678011d083a3adf551a vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 000000000013ed80 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000137c00 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013de60 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes t aa
+same-opcodes t avx
+same-opcodes t bits
+same-opcodes t chase
+same-opcodes t front
+same-opcodes t plan
+same-opcodes t portable
+same-opcodes t spell
+same-opcodes t wire
+d jcc32
+file ab bac69acaed4726bb2e192c19f3be4edeaaf2ab39af391c7f2c02941dcffac6e7 disassembly 01b7d1d5820cc0dfc180b3afc17d261103d2e79a7f6adc1e47eb8c961463f45c
+aa 000000000013d1e0 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013dec0 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 000000000018aaa0 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000175580 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 000000000018ae60 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 0000000000189c40 292 3678011d083a3adf551a vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 000000000013d940 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 00000000001367c0 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013ca20 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes d aa
+same-opcodes d avx
+same-opcodes d bits
+same-opcodes d chase
+same-opcodes d front
+same-opcodes d plan
+same-opcodes d portable
+same-opcodes d spell
+same-opcodes d wire

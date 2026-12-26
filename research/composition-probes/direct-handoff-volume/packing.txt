@@ -1,0 +1,503 @@
+wikidata initial bytes 240578728 eof bits 94839464 weight 209888232 cap workers 10
+wikidata-x4 initial bytes 962315200 eof bits 379357856 weight 839553216 cap workers 10
+Both input shapes matched the block certificates. x4 at ten verified one epoch.
+old_minus_split default base 0 0 0 0 0
+old_minus_split default s 0 0 0 0 0
+old_minus_split jcc32 base 0 0 0 0 0
+old_minus_split jcc32 s 0 0 1 0 0
+vector flat 232 2767500 11928 11929.0 11929
+vector default-Ir 28420932 2767500 4717 11466.0 24110
+vector default-U 33131448 2767500 4669 11636.0 23860
+vector jcc32-Ir 31661547 2767500 4764 11460.0 24050
+vector jcc32-U-diagnostic 36551151 2767500 4716 11622.5 23811
+grid shape copies req W vector wall_ns early_worker_ns plan_worker_ns drain_worker_ns idle_worker_ns
+grid priced 1 1 1 flat 2767500 0 0 0 0
+grid priced 1 1 1 default-Ir 2767500 0 0 0 0
+grid priced 1 1 1 default-U 2767500 0 0 0 0
+grid priced 1 1 1 jcc32-Ir 2767500 0 0 0 0
+grid priced 1 1 1 jcc32-U-diagnostic 2767500 0 0 0 0
+grid priced 1 8 8 flat 172183 0 -1004636 -385400 -1390036
+grid priced 1 8 8 default-Ir 64978 0 -1311615 -936061 -2247676
+grid priced 1 8 8 default-U 68211 0 -1285751 -936061 -2221812
+grid priced 1 8 8 jcc32-Ir 64778 0 -1313215 -936061 -2249276
+grid priced 1 8 8 jcc32-U-diagnostic 67574 0 -1290847 -936061 -2226908
+grid priced 1 10 10 flat 194294 0 -518824 -305736 -824560
+grid priced 1 10 10 default-Ir 211785 0 -323442 -326208 -649650
+grid priced 1 10 10 default-U 213061 0 -310682 -326208 -636890
+grid priced 1 10 10 jcc32-Ir 211726 0 -324032 -326208 -650240
+grid priced 1 10 10 jcc32-U-diagnostic 212714 0 -314152 -326208 -640360
+grid priced 1 20 10 flat 194294 0 -518824 -305736 -824560
+grid priced 1 20 10 default-Ir 211785 0 -323442 -326208 -649650
+grid priced 1 20 10 default-U 213061 0 -310682 -326208 -636890
+grid priced 1 20 10 jcc32-Ir 211726 0 -324032 -326208 -650240
+grid priced 1 20 10 jcc32-U-diagnostic 212714 0 -314152 -326208 -640360
+grid priced 4 1 1 flat 11070000 0 0 0 0
+grid priced 4 1 1 default-Ir 11070000 0 0 0 0
+grid priced 4 1 1 default-U 11070000 0 0 0 0
+grid priced 4 1 1 jcc32-Ir 11070000 0 0 0 0
+grid priced 4 1 1 jcc32-U-diagnostic 11070000 0 0 0 0
+grid priced 4 8 8 flat 1403386 0 170755 -13667 157088
+grid priced 4 8 8 default-Ir 1748726 0 2217662 702146 2919808
+grid priced 4 8 8 default-U 1660563 0 1544174 670330 2214504
+grid priced 4 8 8 jcc32-Ir 1748859 0 2218693 702179 2920872
+grid priced 4 8 8 jcc32-U-diagnostic 1661143 0 1547722 671422 2219144
+grid priced 4 10 10 flat 1058115 0 447765 -936615 -488850
+grid priced 4 10 10 default-Ir 1358331 0 3080081 -566771 2513310
+grid priced 4 10 10 default-U 1111995 0 92695 -42745 49950
+grid priced 4 10 10 jcc32-Ir 1207188 0 783331 218549 1001880
+grid priced 4 10 10 jcc32-U-diagnostic 1134018 0 993412 -723232 270180
+grid priced 4 20 10 flat 1058115 0 447765 -936615 -488850
+grid priced 4 20 10 default-Ir 1358331 0 3080081 -566771 2513310
+grid priced 4 20 10 default-U 1111995 0 92695 -42745 49950
+grid priced 4 20 10 jcc32-Ir 1207188 0 783331 218549 1001880
+grid priced 4 20 10 jcc32-U-diagnostic 1134018 0 993412 -723232 270180
+grid spells 1 1 1 flat 2767500 0 0 0 0
+grid spells 1 1 1 default-Ir 2767500 0 0 0 0
+grid spells 1 1 1 default-U 2767500 0 0 0 0
+grid spells 1 1 1 jcc32-Ir 2767500 0 0 0 0
+grid spells 1 1 1 jcc32-U-diagnostic 2767500 0 0 0 0
+grid spells 1 8 8 flat 220131 0 -614740 -391712 -1006452
+grid spells 1 8 8 default-Ir 348345 0 6224 13036 19260
+grid spells 1 8 8 default-U 190915 0 -867461 -372719 -1240180
+grid spells 1 8 8 jcc32-Ir 348185 0 5185 12795 17980
+grid spells 1 8 8 jcc32-U-diagnostic 351405 0 23420 20320 43740
+grid spells 1 10 10 flat 289308 0 90886 34694 125580
+grid spells 1 10 10 default-Ir -2527 0 -1734870 -1057900 -2792770
+grid spells 1 10 10 default-U -610 0 -1717933 -1055667 -2773600
+grid spells 1 10 10 jcc32-Ir -2602 0 -1735497 -1058023 -2793520
+grid spells 1 10 10 jcc32-U-diagnostic -955 0 -1720873 -1056177 -2777050
+grid spells 1 20 10 flat 289308 0 90886 34694 125580
+grid spells 1 20 10 default-Ir -2527 0 -1734870 -1057900 -2792770
+grid spells 1 20 10 default-U -610 0 -1717933 -1055667 -2773600
+grid spells 1 20 10 jcc32-Ir -2602 0 -1735497 -1058023 -2793520
+grid spells 1 20 10 jcc32-U-diagnostic -955 0 -1720873 -1056177 -2777050
+grid spells 4 1 1 flat 11070000 0 0 0 0
+grid spells 4 1 1 default-Ir 11070000 0 0 0 0
+grid spells 4 1 1 default-U 11070000 0 0 0 0
+grid spells 4 1 1 jcc32-Ir 11070000 0 0 0 0
+grid spells 4 1 1 jcc32-U-diagnostic 11070000 0 0 0 0
+grid spells 4 8 8 flat 1539776 0 1000887 247321 1248208
+grid spells 4 8 8 default-Ir 1832815 0 2866327 726193 3592520
+grid spells 4 8 8 default-U 1591661 0 1023293 639995 1663288
+grid spells 4 8 8 jcc32-Ir 1882203 0 3357432 630192 3987624
+grid spells 4 8 8 jcc32-U-diagnostic 1439188 0 425418 18086 443504
+grid spells 4 10 10 flat 943688 0 -2062453 429333 -1633120
+grid spells 4 10 10 default-Ir 931849 0 -1717491 -34019 -1751510
+grid spells 4 10 10 default-U 955055 0 -1722085 202635 -1519450
+grid spells 4 10 10 jcc32-Ir 931606 0 -1719713 -34227 -1753940
+grid spells 4 10 10 jcc32-U-diagnostic 1091423 0 -8505 -147265 -155770
+grid spells 4 20 10 flat 943688 0 -2062453 429333 -1633120
+grid spells 4 20 10 default-Ir 931849 0 -1717491 -34019 -1751510
+grid spells 4 20 10 default-U 955055 0 -1722085 202635 -1519450
+grid spells 4 20 10 jcc32-Ir 931606 0 -1719713 -34227 -1753940
+grid spells 4 20 10 jcc32-U-diagnostic 1091423 0 -8505 -147265 -155770
+grid 2us 1 1 1 flat 2767500 0 0 0 0
+grid 2us 1 1 1 default-Ir 2767500 0 0 0 0
+grid 2us 1 1 1 default-U 2767500 0 0 0 0
+grid 2us 1 1 1 jcc32-Ir 2767500 0 0 0 0
+grid 2us 1 1 1 jcc32-U-diagnostic 2767500 0 0 0 0
+grid 2us 1 8 8 flat 42760 0 -1496205 -929215 -2425420
+grid 2us 1 8 8 default-Ir 269530 0 -335468 -275792 -611260
+grid 2us 1 8 8 default-U 270386 0 -330917 -273495 -604412
+grid 2us 1 8 8 jcc32-Ir 269256 0 -338758 -274694 -613452
+grid 2us 1 8 8 jcc32-U-diagnostic 270352 0 -331046 -273638 -604684
+grid 2us 1 10 10 flat -145432 0 -3858281 -363539 -4221820
+grid 2us 1 10 10 default-Ir -105668 0 -3739975 -84205 -3824180
+grid 2us 1 10 10 default-U -104393 0 -3728961 -82469 -3811430
+grid 2us 1 10 10 jcc32-Ir -105557 0 -3738980 -84090 -3823070
+grid 2us 1 10 10 jcc32-U-diagnostic -104622 0 -3730786 -82934 -3813720
+grid 2us 1 20 10 flat -145432 0 -3858281 -363539 -4221820
+grid 2us 1 20 10 default-Ir -105668 0 -3739975 -84205 -3824180
+grid 2us 1 20 10 default-U -104393 0 -3728961 -82469 -3811430
+grid 2us 1 20 10 jcc32-Ir -105557 0 -3738980 -84090 -3823070
+grid 2us 1 20 10 jcc32-U-diagnostic -104622 0 -3730786 -82934 -3813720
+grid 2us 4 1 1 flat 11070000 0 0 0 0
+grid 2us 4 1 1 default-Ir 11070000 0 0 0 0
+grid 2us 4 1 1 default-U 11070000 0 0 0 0
+grid 2us 4 1 1 jcc32-Ir 11070000 0 0 0 0
+grid 2us 4 1 1 jcc32-U-diagnostic 11070000 0 0 0 0
+grid 2us 4 8 8 flat 1354055 0 -270533 32973 -237560
+grid 2us 4 8 8 default-Ir 1713681 0 2036577 602871 2639448
+grid 2us 4 8 8 default-U 1628249 0 1591496 364496 1955992
+grid 2us 4 8 8 jcc32-Ir 1714253 0 2037299 606725 2644024
+grid 2us 4 8 8 jcc32-U-diagnostic 1297785 0 -406376 -281344 -687720
+grid 2us 4 10 10 flat 1232095 0 1620943 -369993 1250950
+grid 2us 4 10 10 default-Ir 906912 0 -1250172 -750708 -2000880
+grid 2us 4 10 10 default-U 1185262 0 718008 64612 782620
+grid 2us 4 10 10 jcc32-Ir 907026 0 -1248820 -750920 -1999740
+grid 2us 4 10 10 jcc32-U-diagnostic 1180618 0 1094163 -357983 736180
+grid 2us 4 20 10 flat 1232095 0 1620943 -369993 1250950
+grid 2us 4 20 10 default-Ir 906912 0 -1250172 -750708 -2000880
+grid 2us 4 20 10 default-U 1185262 0 718008 64612 782620
+grid 2us 4 20 10 jcc32-Ir 907026 0 -1248820 -750920 -1999740
+grid 2us 4 20 10 jcc32-U-diagnostic 1180618 0 1094163 -357983 736180
+grid plan80 1 1 1 flat 2767500 0 0 0 0
+grid plan80 1 1 1 default-Ir 2767500 0 0 0 0
+grid plan80 1 1 1 default-U 2767500 0 0 0 0
+grid plan80 1 1 1 jcc32-Ir 2767500 0 0 0 0
+grid plan80 1 1 1 jcc32-U-diagnostic 2767500 0 0 0 0
+grid plan80 1 8 8 flat -111333 0 -2416290 -1241874 -3658164
+grid plan80 1 8 8 default-Ir -82039 0 -2181938 -1241874 -3423812
+grid plan80 1 8 8 default-U 114901 0 -1388193 -460099 -1848292
+grid plan80 1 8 8 jcc32-Ir -82195 0 -2183186 -1241874 -3425060
+grid plan80 1 8 8 jcc32-U-diagnostic 114834 0 -1388393 -460435 -1848828
+grid plan80 1 10 10 flat 124885 0 -1688818 170168 -1518650
+grid plan80 1 10 10 default-Ir 246144 0 -707850 401790 -306060
+grid plan80 1 10 10 default-U 300842 0 -66531 307451 240920
+grid plan80 1 10 10 jcc32-Ir 246151 0 -707761 401771 -305990
+grid plan80 1 10 10 jcc32-U-diagnostic 300912 0 -65706 307326 241620
+grid plan80 1 20 10 flat 124885 0 -1688818 170168 -1518650
+grid plan80 1 20 10 default-Ir 246144 0 -707850 401790 -306060
+grid plan80 1 20 10 default-U 300842 0 -66531 307451 240920
+grid plan80 1 20 10 jcc32-Ir 246151 0 -707761 401771 -305990
+grid plan80 1 20 10 jcc32-U-diagnostic 300912 0 -65706 307326 241620
+grid plan80 4 1 1 flat 11070000 0 0 0 0
+grid plan80 4 1 1 default-Ir 11070000 0 0 0 0
+grid plan80 4 1 1 default-U 11070000 0 0 0 0
+grid plan80 4 1 1 jcc32-Ir 11070000 0 0 0 0
+grid plan80 4 1 1 jcc32-U-diagnostic 11070000 0 0 0 0
+grid plan80 4 8 8 flat 1609621 0 1103307 703661 1806968
+grid plan80 4 8 8 default-Ir 1385907 0 -21367 38623 17256
+grid plan80 4 8 8 default-U 1304416 0 -332450 -302222 -634672
+grid plan80 4 8 8 jcc32-Ir 1393160 0 54366 20914 75280
+grid plan80 4 8 8 jcc32-U-diagnostic 1304037 0 -335482 -302222 -637704
+grid plan80 4 10 10 flat 989965 0 -886217 -284133 -1170350
+grid plan80 4 10 10 default-Ir 1095763 0 109169 -221539 -112370
+grid plan80 4 10 10 default-U 910995 0 -1964065 4015 -1960050
+grid plan80 4 10 10 jcc32-Ir 1095694 0 108914 -221974 -113060
+grid plan80 4 10 10 jcc32-U-diagnostic 962164 0 -1354412 -93948 -1448360
+grid plan80 4 20 10 flat 989965 0 -886217 -284133 -1170350
+grid plan80 4 20 10 default-Ir 1095763 0 109169 -221539 -112370
+grid plan80 4 20 10 default-U 910995 0 -1964065 4015 -1960050
+grid plan80 4 20 10 jcc32-Ir 1095694 0 108914 -221974 -113060
+grid plan80 4 20 10 jcc32-U-diagnostic 962164 0 -1354412 -93948 -1448360
+grid plan120 1 1 1 flat 2767500 0 0 0 0
+grid plan120 1 1 1 default-Ir 2767500 0 0 0 0
+grid plan120 1 1 1 default-U 2767500 0 0 0 0
+grid plan120 1 1 1 jcc32-Ir 2767500 0 0 0 0
+grid plan120 1 1 1 jcc32-U-diagnostic 2767500 0 0 0 0
+grid plan120 1 8 8 flat 432811 0 410911 284077 694988
+grid plan120 1 8 8 default-Ir 581836 0 1515762 371426 1887188
+grid plan120 1 8 8 default-U 585342 0 1531941 383295 1915236
+grid plan120 1 8 8 jcc32-Ir 581694 0 1515168 370884 1886052
+grid plan120 1 8 8 jcc32-U-diagnostic 584717 0 1529073 381163 1910236
+grid plan120 1 10 10 flat 249796 0 38305 -307845 -269540
+grid plan120 1 10 10 default-Ir 539280 0 2520629 104671 2625300
+grid plan120 1 10 10 default-U 538732 0 2517811 102009 2619820
+grid plan120 1 10 10 jcc32-Ir 539277 0 2520722 104548 2625270
+grid plan120 1 10 10 jcc32-U-diagnostic 538978 0 2519482 102798 2622280
+grid plan120 1 20 10 flat 249796 0 38305 -307845 -269540
+grid plan120 1 20 10 default-Ir 539280 0 2520629 104671 2625300
+grid plan120 1 20 10 default-U 538732 0 2517811 102009 2619820
+grid plan120 1 20 10 jcc32-Ir 539277 0 2520722 104548 2625270
+grid plan120 1 20 10 jcc32-U-diagnostic 538978 0 2519482 102798 2622280
+grid plan120 4 1 1 flat 11070000 0 0 0 0
+grid plan120 4 1 1 default-Ir 11070000 0 0 0 0
+grid plan120 4 1 1 default-U 11070000 0 0 0 0
+grid plan120 4 1 1 jcc32-Ir 11070000 0 0 0 0
+grid plan120 4 1 1 jcc32-U-diagnostic 11070000 0 0 0 0
+grid plan120 4 8 8 flat 1968021 0 3966190 707978 4674168
+grid plan120 4 8 8 default-Ir 1531782 0 788637 395619 1184256
+grid plan120 4 8 8 default-U 1351584 0 -264199 6871 -257328
+grid plan120 4 8 8 jcc32-Ir 1531707 0 788264 395392 1183656
+grid plan120 4 8 8 jcc32-U-diagnostic 1532538 0 791000 399304 1190304
+grid plan120 4 10 10 flat 1425419 0 3184190 0 3184190
+grid plan120 4 10 10 default-Ir 1444375 0 3112037 261713 3373750
+grid plan120 4 10 10 default-U 1384301 0 2773010 0 2773010
+grid plan120 4 10 10 jcc32-Ir 1444398 0 3112620 261360 3373980
+grid plan120 4 10 10 jcc32-U-diagnostic 1443521 0 3103396 261814 3365210
+grid plan120 4 20 10 flat 1425419 0 3184190 0 3184190
+grid plan120 4 20 10 default-Ir 1444375 0 3112037 261713 3373750
+grid plan120 4 20 10 default-U 1384301 0 2773010 0 2773010
+grid plan120 4 20 10 jcc32-Ir 1444398 0 3112620 261360 3373980
+grid plan120 4 20 10 jcc32-U-diagnostic 1443521 0 3103396 261814 3365210
+decision flat priced_near met
+decision flat no_early met
+decision default-Ir priced_near met
+decision default-Ir no_early met
+decision default-U priced_near met
+decision default-U no_early met
+decision jcc32-Ir priced_near met
+decision jcc32-Ir no_early met
+decision jcc32-U-diagnostic priced_near met
+decision jcc32-U-diagnostic no_early met
+ranges matched x4 906912 1444398 x1 -145432 585342 x1_losses 10
+decision matched all_x4_gain met
+decision matched some_x4_far met
+decision matched some_x1_loss met
+ranges diagnostic x4 962164 1443521 x1 -104622 584717 x1_losses 2
+decision diagnostic all_x4_gain met
+decision diagnostic some_x4_far met
+decision diagnostic some_x1_loss met
+extra_miss 1 saving_change_ns 2 diff 1=-1 148=+1
+extra_miss 2 saving_change_ns 2 diff 2=-1 148=+1
+extra_miss 3 saving_change_ns 2 diff 3=-1 148=+1
+extra_miss 5 saving_change_ns 2 diff 5=-1 148=+1
+extra_miss 7 saving_change_ns 1 diff 7=-1 148=+1
+extra_miss 9 saving_change_ns 2 diff 9=-1 148=+1
+extra_miss 11 saving_change_ns 2 diff 11=-1 148=+1
+extra_miss 12 saving_change_ns 2 diff 12=-1 148=+1
+extra_miss 13,20,89,91,116,134,136,148,198,225,227,257,261,272,278,280,285,291,293,317,346,365,377,383,384,415,423,427,429 saving_change_ns 0 diff
+extra_miss 15 saving_change_ns 2 diff 15=-1 148=+1
+extra_miss 17 saving_change_ns 2 diff 17=-1 148=+1
+extra_miss 19 saving_change_ns 0 diff 19=-1 148=+1
+extra_miss 22 saving_change_ns 2 diff 22=-1 148=+1
+extra_miss 24 saving_change_ns 2 diff 24=-1 148=+1
+extra_miss 26 saving_change_ns 2 diff 26=-1 148=+1
+extra_miss 27 saving_change_ns 2 diff 27=-1 148=+1
+extra_miss 29 saving_change_ns 2 diff 29=-1 148=+1
+extra_miss 30 saving_change_ns 2 diff 30=-1 148=+1
+extra_miss 32 saving_change_ns 2 diff 32=-1 148=+1
+extra_miss 34 saving_change_ns 2 diff 34=-1 148=+1
+extra_miss 35 saving_change_ns 1 diff 35=-1 148=+1
+extra_miss 38 saving_change_ns 1 diff 38=-1 148=+1
+extra_miss 40 saving_change_ns 2 diff 40=-1 148=+1
+extra_miss 41 saving_change_ns 1 diff 41=-1 148=+1
+extra_miss 43 saving_change_ns 2 diff 43=-1 148=+1
+extra_miss 45 saving_change_ns 1 diff 45=-1 148=+1
+extra_miss 47 saving_change_ns 2 diff 47=-1 148=+1
+extra_miss 49 saving_change_ns 2 diff 49=-1 148=+1
+extra_miss 51 saving_change_ns 2 diff 51=-1 148=+1
+extra_miss 52 saving_change_ns 2 diff 52=-1 148=+1
+extra_miss 53 saving_change_ns 1 diff 53=-1 148=+1
+extra_miss 54 saving_change_ns 1 diff 54=-1 148=+1
+extra_miss 56 saving_change_ns 2 diff 56=-1 148=+1
+extra_miss 57 saving_change_ns 2 diff 57=-1 148=+1
+extra_miss 59 saving_change_ns 2 diff 59=-1 148=+1
+extra_miss 61 saving_change_ns 2 diff 61=-1 148=+1
+extra_miss 63 saving_change_ns 2 diff 63=-1 148=+1
+extra_miss 65 saving_change_ns 2 diff 65=-1 148=+1
+extra_miss 67 saving_change_ns 0 diff 67=-1 148=+1
+extra_miss 69 saving_change_ns 2 diff 69=-1 148=+1
+extra_miss 71 saving_change_ns 1 diff 71=-1 148=+1
+extra_miss 73 saving_change_ns 2 diff 73=-1 148=+1
+extra_miss 75 saving_change_ns 2 diff 75=-1 148=+1
+extra_miss 77 saving_change_ns 1 diff 77=-1 148=+1
+extra_miss 79 saving_change_ns 2 diff 79=-1 148=+1
+extra_miss 81 saving_change_ns 2 diff 81=-1 148=+1
+extra_miss 83 saving_change_ns 2 diff 83=-1 148=+1
+extra_miss 85 saving_change_ns 1 diff 85=-1 148=+1
+extra_miss 87 saving_change_ns 0 diff 87=-1 148=+1
+extra_miss 93 saving_change_ns 2 diff 93=-1 148=+1
+extra_miss 95 saving_change_ns 1 diff 95=-1 148=+1
+extra_miss 97 saving_change_ns 2 diff 97=-1 148=+1
+extra_miss 99 saving_change_ns 2 diff 99=-1 148=+1
+extra_miss 101 saving_change_ns 2 diff 101=-1 148=+1
+extra_miss 103 saving_change_ns 2 diff 103=-1 148=+1
+extra_miss 106 saving_change_ns 1 diff 106=-1 148=+1
+extra_miss 108 saving_change_ns 1 diff 108=-1 148=+1
+extra_miss 110 saving_change_ns 1 diff 110=-1 148=+1
+extra_miss 112 saving_change_ns 2 diff 112=-1 148=+1
+extra_miss 114 saving_change_ns 1 diff 114=-1 148=+1
+extra_miss 118 saving_change_ns 1 diff 118=-1 148=+1
+extra_miss 120 saving_change_ns 2 diff 120=-1 148=+1
+extra_miss 122 saving_change_ns 2 diff 122=-1 148=+1
+extra_miss 124 saving_change_ns 2 diff 124=-1 148=+1
+extra_miss 126 saving_change_ns 2 diff 126=-1 148=+1
+extra_miss 128 saving_change_ns 2 diff 128=-1 148=+1
+extra_miss 130 saving_change_ns -1 diff 130=-1 148=+1
+extra_miss 132 saving_change_ns 2 diff 132=-1 148=+1
+extra_miss 137 saving_change_ns 1 diff 137=-1 148=+1
+extra_miss 139 saving_change_ns 2 diff 139=-1 148=+1
+extra_miss 141 saving_change_ns 2 diff 141=-1 148=+1
+extra_miss 143 saving_change_ns 2 diff 143=-1 148=+1
+extra_miss 145 saving_change_ns 2 diff 145=-1 148=+1
+extra_miss 147 saving_change_ns 2 diff 147=-1 148=+1
+extra_miss 150 saving_change_ns 1 diff 148=+1 150=-1
+extra_miss 153 saving_change_ns 2 diff 148=+1 153=-1
+extra_miss 155 saving_change_ns 2 diff 148=+1 155=-1
+extra_miss 157 saving_change_ns 1 diff 148=+1 157=-1
+extra_miss 158 saving_change_ns 1 diff 148=+1 158=-1
+extra_miss 159 saving_change_ns 2 diff 148=+1 159=-1
+extra_miss 160 saving_change_ns 2 diff 148=+1 160=-1
+extra_miss 162 saving_change_ns 1 diff 148=+1 162=-1
+extra_miss 164 saving_change_ns 2 diff 148=+1 164=-1
+extra_miss 165 saving_change_ns 2 diff 148=+1 165=-1
+extra_miss 166 saving_change_ns 0 diff 148=+1 166=-1
+extra_miss 168 saving_change_ns 2 diff 148=+1 168=-1
+extra_miss 170 saving_change_ns 2 diff 148=+1 170=-1
+extra_miss 171 saving_change_ns 1 diff 148=+1 171=-1
+extra_miss 173 saving_change_ns 2 diff 148=+1 173=-1
+extra_miss 176 saving_change_ns 2 diff 148=+1 176=-1
+extra_miss 178 saving_change_ns 1 diff 148=+1 178=-1
+extra_miss 180 saving_change_ns 1 diff 148=+1 180=-1
+extra_miss 182 saving_change_ns 2 diff 148=+1 182=-1
+extra_miss 184 saving_change_ns 2 diff 148=+1 184=-1
+extra_miss 186 saving_change_ns 2 diff 148=+1 186=-1
+extra_miss 188 saving_change_ns 1 diff 148=+1 188=-1
+extra_miss 190 saving_change_ns 2 diff 148=+1 190=-1
+extra_miss 192 saving_change_ns 1 diff 148=+1 192=-1
+extra_miss 194 saving_change_ns 1 diff 148=+1 194=-1
+extra_miss 196 saving_change_ns 2 diff 148=+1 196=-1
+extra_miss 200 saving_change_ns 1 diff 148=+1 200=-1
+extra_miss 202 saving_change_ns 2 diff 148=+1 202=-1
+extra_miss 204 saving_change_ns 2 diff 148=+1 204=-1
+extra_miss 206 saving_change_ns 2 diff 148=+1 206=-1
+extra_miss 208 saving_change_ns 1 diff 148=+1 208=-1
+extra_miss 210 saving_change_ns 2 diff 148=+1 210=-1
+extra_miss 212 saving_change_ns 1 diff 148=+1 212=-1
+extra_miss 214 saving_change_ns 1 diff 148=+1 214=-1
+extra_miss 216 saving_change_ns 2 diff 148=+1 216=-1
+extra_miss 218 saving_change_ns 1 diff 148=+1 218=-1
+extra_miss 221 saving_change_ns 2 diff 148=+1 221=-1
+extra_miss 223 saving_change_ns 2 diff 148=+1 223=-1
+extra_miss 229 saving_change_ns 2 diff 148=+1 229=-1
+extra_miss 231 saving_change_ns 2 diff 148=+1 231=-1
+extra_miss 233 saving_change_ns 2 diff 148=+1 233=-1
+extra_miss 235 saving_change_ns 2 diff 148=+1 235=-1
+extra_miss 237 saving_change_ns 2 diff 148=+1 237=-1
+extra_miss 239 saving_change_ns 2 diff 148=+1 239=-1
+extra_miss 240 saving_change_ns 0 diff 148=+1 240=-1
+extra_miss 242 saving_change_ns 1 diff 148=+1 242=-1
+extra_miss 244 saving_change_ns 2 diff 148=+1 244=-1
+extra_miss 246 saving_change_ns 1 diff 148=+1 246=-1
+extra_miss 248 saving_change_ns 2 diff 148=+1 248=-1
+extra_miss 249 saving_change_ns 2 diff 148=+1 249=-1
+extra_miss 251 saving_change_ns 2 diff 148=+1 251=-1
+extra_miss 252 saving_change_ns 2 diff 148=+1 252=-1
+extra_miss 254 saving_change_ns 2 diff 148=+1 254=-1
+extra_miss 255 saving_change_ns 0 diff 148=+1 255=-1
+extra_miss 259 saving_change_ns 2 diff 148=+1 259=-1
+extra_miss 263 saving_change_ns 2 diff 148=+1 263=-1
+extra_miss 266 saving_change_ns 2 diff 148=+1 266=-1
+extra_miss 268 saving_change_ns 1 diff 148=+1 268=-1
+extra_miss 269 saving_change_ns 2 diff 148=+1 269=-1
+extra_miss 274 saving_change_ns 1 diff 148=+1 274=-1
+extra_miss 275 saving_change_ns 2 diff 148=+1 275=-1
+extra_miss 277 saving_change_ns 2 diff 148=+1 277=-1
+extra_miss 279 saving_change_ns 1 diff 148=+1 279=-1
+extra_miss 282 saving_change_ns 1 diff 148=+1 282=-1
+extra_miss 287 saving_change_ns 1 diff 148=+1 287=-1
+extra_miss 289 saving_change_ns 2 diff 148=+1 289=-1
+extra_miss 295 saving_change_ns 2 diff 148=+1 295=-1
+extra_miss 297 saving_change_ns 2 diff 148=+1 297=-1
+extra_miss 299 saving_change_ns 1 diff 148=+1 299=-1
+extra_miss 301 saving_change_ns 2 diff 148=+1 301=-1
+extra_miss 303 saving_change_ns 1 diff 148=+1 303=-1
+extra_miss 305 saving_change_ns 2 diff 148=+1 305=-1
+extra_miss 307 saving_change_ns 2 diff 148=+1 307=-1
+extra_miss 309 saving_change_ns 1 diff 148=+1 309=-1
+extra_miss 311 saving_change_ns 1 diff 148=+1 311=-1
+extra_miss 313 saving_change_ns 2 diff 148=+1 313=-1
+extra_miss 315 saving_change_ns 2 diff 148=+1 315=-1
+extra_miss 319 saving_change_ns 1 diff 148=+1 319=-1
+extra_miss 321 saving_change_ns 2 diff 148=+1 321=-1
+extra_miss 323 saving_change_ns 2 diff 148=+1 323=-1
+extra_miss 325 saving_change_ns 2 diff 148=+1 325=-1
+extra_miss 327 saving_change_ns 2 diff 148=+1 327=-1
+extra_miss 329 saving_change_ns 1 diff 148=+1 329=-1
+extra_miss 332 saving_change_ns 1 diff 148=+1 332=-1
+extra_miss 333 saving_change_ns 2 diff 148=+1 333=-1
+extra_miss 335 saving_change_ns 2 diff 148=+1 335=-1
+extra_miss 337 saving_change_ns 1 diff 148=+1 337=-1
+extra_miss 339 saving_change_ns 2 diff 148=+1 339=-1
+extra_miss 341 saving_change_ns 2 diff 148=+1 341=-1
+extra_miss 342 saving_change_ns 2 diff 148=+1 342=-1
+extra_miss 344 saving_change_ns 2 diff 148=+1 344=-1
+extra_miss 348 saving_change_ns 1 diff 148=+1 348=-1
+extra_miss 350 saving_change_ns 1 diff 148=+1 350=-1
+extra_miss 351 saving_change_ns 1 diff 148=+1 351=-1
+extra_miss 353 saving_change_ns 2 diff 148=+1 353=-1
+extra_miss 355 saving_change_ns 1 diff 148=+1 355=-1
+extra_miss 357 saving_change_ns 2 diff 148=+1 357=-1
+extra_miss 359 saving_change_ns 2 diff 148=+1 359=-1
+extra_miss 361 saving_change_ns 2 diff 148=+1 361=-1
+extra_miss 363 saving_change_ns 2 diff 148=+1 363=-1
+extra_miss 367 saving_change_ns 1 diff 148=+1 367=-1
+extra_miss 369 saving_change_ns 1 diff 148=+1 369=-1
+extra_miss 371 saving_change_ns 1 diff 148=+1 371=-1
+extra_miss 373 saving_change_ns 2 diff 148=+1 373=-1
+extra_miss 375 saving_change_ns 1 diff 148=+1 375=-1
+extra_miss 376 saving_change_ns 2 diff 148=+1 376=-1
+extra_miss 379 saving_change_ns 1 diff 148=+1 379=-1
+extra_miss 380 saving_change_ns 2 diff 148=+1 380=-1
+extra_miss 381 saving_change_ns 2 diff 148=+1 381=-1
+extra_miss 385 saving_change_ns 2 diff 148=+1 385=-1
+extra_miss 386 saving_change_ns 2 diff 148=+1 386=-1
+extra_miss 387 saving_change_ns 2 diff 148=+1 387=-1
+extra_miss 388 saving_change_ns 2 diff 148=+1 388=-1
+extra_miss 389 saving_change_ns 2 diff 148=+1 389=-1
+extra_miss 391 saving_change_ns 2 diff 148=+1 391=-1
+extra_miss 393 saving_change_ns 2 diff 148=+1 393=-1
+extra_miss 395 saving_change_ns 0 diff 148=+1 395=-1
+extra_miss 397 saving_change_ns 2 diff 148=+1 397=-1
+extra_miss 399 saving_change_ns 1 diff 148=+1 399=-1
+extra_miss 401 saving_change_ns 2 diff 148=+1 401=-1
+extra_miss 403 saving_change_ns 1 diff 148=+1 403=-1
+extra_miss 405 saving_change_ns 1 diff 148=+1 405=-1
+extra_miss 407 saving_change_ns 2 diff 148=+1 407=-1
+extra_miss 409 saving_change_ns 1 diff 148=+1 409=-1
+extra_miss 411 saving_change_ns 2 diff 148=+1 411=-1
+extra_miss 413 saving_change_ns 2 diff 148=+1 413=-1
+extra_miss 417 saving_change_ns 1 diff 148=+1 417=-1
+extra_miss 419 saving_change_ns 0 diff 148=+1 419=-1
+extra_miss 421 saving_change_ns 2 diff 148=+1 421=-1
+extra_miss 425 saving_change_ns 2 diff 148=+1 425=-1
+vectors 204 same 29 max_plan_wall_ns 1 2
+decision max_plan met
+decision max_wall met
+paired type vector n min p05 median p95 max last losses ties far first_min first_max
+reference grid and complete stress summary matched
+paired jitter flat 64 422293 697440 1136398.0 1569010 1667430 1098595 0 0 11 44 27
+case jitter flat 27 1667430 0 5284297 320003
+case jitter flat 44 422293 0 -5405059 -1442011
+case jitter flat 63 1098595 0 142056 -226106
+decision jitter flat center met
+decision jitter flat no_loss met
+decision jitter flat spread met
+paired jitter default-Ir 64 729077 780403 1115680.5 1580811 1647984 840211 0 0 10 59 21
+case jitter default-Ir 21 1647984 0 3842369 1567471
+case jitter default-Ir 59 729077 0 -3689468 -89762
+case jitter default-Ir 63 840211 0 -1302230 -1365660
+decision jitter default-Ir center met
+decision jitter default-Ir no_loss met
+decision jitter default-Ir spread met
+paired jitter default-U 64 602537 780019 1109810.0 1581696 1744369 1066489 0 0 10 44 27
+case jitter default-U 27 1744369 0 5897951 475739
+case jitter default-U 44 602537 0 -3690232 -1354398
+case jitter default-U 63 1066489 0 -301279 -103831
+decision jitter default-U center met
+decision jitter default-U no_loss met
+decision jitter default-U spread met
+paired jitter jcc32-Ir 64 728971 780361 1144261.0 1580793 1690048 1118607 0 0 12 59 3
+case jitter jcc32-Ir 3 1690048 0 5385027 445453
+case jitter jcc32-Ir 59 728971 0 -3690801 -89489
+case jitter jcc32-Ir 63 1118607 0 92488 23582
+decision jitter jcc32-Ir center met
+decision jitter jcc32-Ir no_loss met
+decision jitter jcc32-Ir spread met
+paired jitter jcc32-U-diagnostic 64 593142 728584 1096138.5 1530519 1726950 914310 0 0 12 41 3
+case jitter jcc32-U-diagnostic 3 1726950 0 5385135 814365
+case jitter jcc32-U-diagnostic 41 593142 0 -4788023 -350557
+case jitter jcc32-U-diagnostic 63 914310 0 -1551747 -375153
+decision jitter jcc32-U-diagnostic center met
+decision jitter jcc32-U-diagnostic no_loss met
+decision jitter jcc32-U-diagnostic spread met
+paired pulse2 default-U 932 328595 675267 1115252.0 1565133 1922745 1111995 0 0 224 718 520
+case pulse2 default-U 520 1922745 4827813 2245533 1084104
+case pulse2 default-U 718 328595 -3862896 -3755030 -166124
+case pulse2 default-U 1722 1111995 0 49950 0
+decision pulse2 default-U center met
+decision pulse2 default-U far met
+decision pulse2 default-U last met
+paired pulse2 jcc32-U-diagnostic 932 323868 733299 1122614.0 1573378 2081680 1134018 0 0 208 1710 1382
+case pulse2 jcc32-U-diagnostic 1382 2081680 3074548 5560488 1111764
+case pulse2 jcc32-U-diagnostic 1710 323868 0 -7831320 0
+case pulse2 jcc32-U-diagnostic 1722 1134018 0 270180 0
+decision pulse2 jcc32-U-diagnostic center met
+decision pulse2 jcc32-U-diagnostic far met
+decision pulse2 jcc32-U-diagnostic last met
+paired pulse5 default-U 932 -122053 635354 1104294.0 1585582 2191098 1111995 1 0 261 718 1352
+case pulse5 default-U 718 -122053 -8753199 -2608310 -929021
+case pulse5 default-U 1352 2191098 9029983 1341683 469314
+case pulse5 default-U 1722 1111995 0 49950 0
+decision pulse5 default-U center met
+decision pulse5 default-U far met
+decision pulse5 default-U last met
+paired pulse5 jcc32-U-diagnostic 932 -79455 637464 1110009.0 1579131 2207682 1134018 1 0 242 921 1384
+case pulse5 jcc32-U-diagnostic 921 -79455 -7037360 -4061025 -766165
+case pulse5 jcc32-U-diagnostic 1384 2207682 5554025 4754659 698136
+case pulse5 jcc32-U-diagnostic 1722 1134018 0 270180 0
+decision pulse5 jcc32-U-diagnostic center met
+decision pulse5 jcc32-U-diagnostic far met
+decision pulse5 jcc32-U-diagnostic last met

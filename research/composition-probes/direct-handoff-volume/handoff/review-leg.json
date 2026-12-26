@@ -1,0 +1,13 @@
+{
+ "attempt": null,
+ "builds": true,
+ "commit": "df265e0787fd0e9f445748cb6e45ea6f175d5079",
+ "event": null,
+ "key": "b91fa55b859865ca46741e2ef625d34dcf1911238d304b5e98fc9c289ae26547",
+ "recipe": "bench-direct-handoff-volume-i9",
+ "run_id": null,
+ "run_url": null,
+ "status": "passed",
+ "tail": "\nrunning 4 tests\ntest tests::growth_and_width_change ... ok\ntest tests::capacity_and_order_are_separate ... ok\ntest tests::impossible_wait - should panic ... ok\ntest tests::duplicate_plan - should panic ... ok\n\ntest result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s\n\nab validate: 6 arm(s) for [1, 8, 10, 20]: base@research/composition-probes/direct-handoff-volume/i9/child.sh,s@research/composition-probes/direct-handoff-volume/i9/child.sh,meter@research/composition-probes/direct-handoff-volume/i9/child.sh,meter-s@research/composition-probes/direct-handoff-volume/i9/child.sh,s32@research/composition-probes/direct-handoff-volume/i9/child.sh,base32@research/composition-probes/direct-handoff-volume/i9/child.sh\nValidated the registration and all six children. No timed run.\npython3 -B research/composition-probes/direct-handoff-volume/i9/validate.py\n......\n----------------------------------------------------------------------\nRan 6 tests in 77.086s\n\nOK\n",
+ "uncovered": []
+}

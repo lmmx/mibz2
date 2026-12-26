@@ -1,5 +1,10 @@
 # What can be removed between blocks?
 
+**[Handoff, 26 December](HANDOFF.md)** has the exact S pin, rebuild
+commands, review status, unfinished checks and raw evidence. The
+[individual counts](INDIVIDUAL.md) and [queue sensitivity](PACKING.md)
+complete the single-worker readback. No workstation timing for S.
+
 [Scope and chronology](PROTOCOL.md) · [Original i9 evidence](LEDGER.md) ·
 [28 prices](PRICES.md) · [First experiment](S-COUNTS.md) ·
 [Workstation comparison](i9/README.md)

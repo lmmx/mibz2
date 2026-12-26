@@ -101,6 +101,7 @@ Regenerating prices is optional. With SciPy 1.17, run
 Witnesses and prices need not be unique. Reproduction depends
 only on the integer checks and equal maxima.
 
-Status at 10:28 UTC. The full set of optima is certified. Twelve
-sweep results completed and agreed so far. The rest of the
-independent sweep cross-check is pending.
+At handoff all 52 optima have independent integer certificates.
+The [separate sweep](handoff/locality-partial.txt) was stopped with
+39 results written. The first twelve had been compared at 10:28 UTC.
+The final full-sweep comparison remains unfinished.

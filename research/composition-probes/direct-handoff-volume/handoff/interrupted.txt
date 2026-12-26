@@ -1,0 +1,61 @@
+Independent locality sweep, interrupted, exit 130
+Traceback (most recent call last):
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/volume/locality.py", line 273, in <module>
+    report(Path(sys.argv[1]))
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/volume/locality.py", line 220, in report
+    t, trial = optimize(jobs, d, list(map(check.payload, rows)), 4 * d)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/volume/locality.py", line 188, in optimize
+    stats, choices = solve(jobs, mass, d, lists, alone)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/volume/locality.py", line 139, in solve
+    continue
+KeyboardInterrupt
+
+Initial counter archive and verification, interrupted, exit 130
+Traceback (most recent call last):
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/paired_archive.py", line 126, in <module>
+    main()
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/paired_archive.py", line 118, in main
+    pack(args.pack, args.archive)
+  File "/workspace/mibz2/research/composition-probes/direct-handoff-volume/paired_archive.py", line 56, in pack
+    tar.addfile(member, io.BytesIO(blob))
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/tarfile.py", line 2290, in addfile
+    copyfileobj(fileobj, self.fileobj, tarinfo.size, bufsize=bufsize)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/tarfile.py", line 260, in copyfileobj
+    dst.write(buf)
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/lzma.py", line 240, in write
+    compressed = self._compressor.compress(data)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
+
+Frontier evidence search (abandoned), interrupted, exit 130
+Evidence at a60552acc7deef25c68515f50932acc87cb3634f; source=all; 0 matching line(s).
+Evidence at a60552acc7deef25c68515f50932acc87cb3634f; source=all; 3 matching line(s).
+Evidence at a60552acc7deef25c68515f50932acc87cb3634f; source=all; 0 matching line(s).
+Traceback (most recent call last):
+  File "/workspace/mibz2/frontier/tools/frontier.py", line 8119, in <module>
+    sys.exit(main(sys.argv))
+             ^^^^^^^^^^^^^^
+  File "/workspace/mibz2/frontier/tools/frontier.py", line 7938, in main
+    return evidence_lookup(args.terms, args.source, args.limit, args.ref)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mibz2/frontier/tools/frontier.py", line 2113, in evidence_lookup
+    rc, body = git(*args, pin, "--", *paths)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/mibz2/frontier/tools/frontier.py", line 472, in git
+    r = subprocess.run(
+        ^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 550, in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 1209, in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/subprocess.py", line 2115, in _communicate
+    ready = selector.select(timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/selectors.py", line 415, in select
+    fd_event_list = self._selector.poll(timeout)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+KeyboardInterrupt
