@@ -1,0 +1,52 @@
+Historical counts for pricing, x4
+m Open 106270324 other 0
+bands Open 3311432 other 0
+strips Open 3020084 other 0
+huff_syms Open 99883084 other 32388
+out_bytes Open 838765216 other 35568
+num_pages Open 461528 other 0
+rle1_runs Open 48104 other 12
+wire projected 5.3250 historical 8.1923 plain-proxy 3.5961
+per-band allocation 1.2451
+MHz 4881.0 overlap 0.1641
+scan projected 0.9331
+S charge 0.3969 wire break-even 4.9263
+ms at ten workers. Standalone net is gross less extra. Adj applies composition discount.
+id  ceiling   gross   extra     net     adj   T(adj)  explanation
+S     8.192   1.721   0.397   1.325   1.107  124.660  Read ordered band endpoints sparsely after the plain writer. Pay probes and exact AA list.
+L     8.192   1.821   0.640   1.181   0.988  124.780  No AA list. Query while editing. Pay two ordered searches, suffix case and direct-band decoding.
+Q     8.192   1.721   0.880   0.841   0.703  125.064  Find diagonal cuts in compact queues. Pay chunk links, high-bit cuts and a band search.
+R     8.192   1.721   2.320  -0.599  -0.599  126.366  Plain wire then exhaustive endpoint replay. Pay seven ns per band plus loop setup.
+A     1.550   0.920   1.450  -0.530  -0.530  126.297  Give each byte a rank directory at the front. Pay at least two cache-line streams and checks.
+T     1.500   0.690   0.140   0.550   0.460  125.308  Reuse the discovery team through the first epoch. Pay handover, wakeup, and changed-width exits.
+D     0.990   0.480   0.010   0.470   0.393  125.375  Read target and quota once on direct admission. Pay original predicates and overrides.
+E     0.933   0.540   0.830  -0.290  -0.290  126.058  Seed chains from a few magics. Pay multiple cursors, lost order and uncertain budget.
+G     1.800   0.610   0.820  -0.210  -0.210  125.977  Interleave incremental stripe scans with blocks. Pay stripe publication and changing capacity.
+H     0.110   0.030   0.018   0.012   0.010  125.757  Fuse header sniff with budgeting. Pay one stream-start flag per candidate.
+F     0.100   0.025   0.019   0.006   0.005  125.762  Use confirmed magic while validating the chain. Pay equality and end-marker fallback.
+K     0.035   0.010   0.008   0.002   0.002  125.766  Pass kernel dispatch from caller through setup. Pay extra argument and branch.
+B     0.450   0.140   0.100   0.040   0.033  125.734  Combine job return and fetch under one lock. Pay a longer guard and cancellation checks.
+N     0.410   0.070   0.090  -0.020  -0.020  125.787  Count sleepers to avoid broadcasts. Pay counter updates and wake discipline.
+I     0.250   0.070   0.060   0.010   0.008  125.759  Claim adjacent tiny jobs together. Pay classification, dynamic splitting and prefix accounting.
+Z     1.250   0.400   0.410  -0.010  -0.010  125.778  Balance the last window by compressed length. Pay sorting and head-of-line delay.
+J     1.250   0.480   0.850  -0.370  -0.370  126.138  Split only the last finish. Pay segment lengths, CRC joins and one more dispatch.
+U     2.000   0.510   0.620  -0.110  -0.110  125.877  Prefer original planner for a ready finish without waiting. Pay queue search and lost flexibility.
+P     0.400   0.120   0.080   0.040   0.033  125.734  Replace full pending array by a ring. Pay wrap, slot identity and extra indexing.
+V     1.300   0.280   0.330  -0.050  -0.050  125.817  Recycle buffers by previous writer. Pay owner tracking and displacement of fresher buffers.
+M     3.150   1.100   1.320  -0.220  -0.220  125.987  Limit simultaneous fresh writers. Pay throttling, queue debt and extra live programs.
+Y     2.500   0.320   0.660  -0.340  -0.340  126.108  Dephase planner and finisher bursts by active counts. Pay feedback and delayed reuse.
+X     0.320   0.080   0.340  -0.260  -0.260  126.028  Give one worker the boundary page of adjacent chunks. Pay staging and ordering.
+C     0.810   0.220   0.180   0.040   0.033  125.734  Replace the strip copy by exchanging backing vectors. Pay retained capacity and rebuild on refusal.
+O     1.250   0.300   0.580  -0.280  -0.280  126.047  Move large dictionaries on a separate ready queue. Pay classification, waiting and cache pressure.
+W     0.600   0.180   0.260  -0.080  -0.080  125.847  Inline tiny literal bytes in the pending record. Pay larger records and variable fallback.
+Y2    0.210   0.040   0.130  -0.090  -0.090  125.858  Replace shrink with a tighter reservation. Pay estimates and growth on underestimation.
+B2    0.190   0.060   0.150  -0.090  -0.090  125.858  Piggyback combined CRC on prefix assignment. Pay serial work under the shared lock.
+rows 28
+S sensitivity base=5.3250 ratio=0.65 net=1.4588 adjusted=1.2194
+S sensitivity base=5.3250 ratio=0.75 net=0.9286 adjusted=0.7762
+S sensitivity base=5.3250 ratio=0.90 net=0.1333 adjusted=0.1114
+S sensitivity base=5.3250 ratio=1.00 net=-0.3969 adjusted=-0.3969
+S sensitivity base=8.1923 ratio=0.65 net=2.4581 adjusted=2.0547
+S sensitivity base=8.1923 ratio=0.75 net=1.6423 adjusted=1.3728
+S sensitivity base=8.1923 ratio=0.90 net=0.4188 adjusted=0.3501
+S sensitivity base=8.1923 ratio=1.00 net=-0.3969 adjusted=-0.3969
