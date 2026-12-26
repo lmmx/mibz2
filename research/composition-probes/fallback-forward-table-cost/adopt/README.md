@@ -72,7 +72,7 @@ cells that matter most the base also runs from a copy of its own binary.
 
 | verdict | when |
 |---|---|
-| VOID | an error, a missing round or outputs that differ, outside the Wikipedia cells |
+| VOID | in any cell, Wikipedia's included: an error, a process that did not end normally, an output that is not the registered length and hash (from libbzip2), a round recorded twice, or no time or peak memory. Outside Wikipedia's cells, also a missing round |
 | INCONCLUSIVE | the base against its own copy lies wholly outside 0.95 to 1.05 |
 | OWNER OR REPAIR | a Wikidata loss; a `text` loss outside `bench/primary_tradeoff.py`'s envelope; a secondary corpus wholly above 1 with its point over 1.05 |
 | NO GAIN | neither gain below |
@@ -83,7 +83,7 @@ cells that matter most the base also runs from a copy of its own binary.
   most 0.95 with wall and CPU wholly below 1. Memory: peak RSS wholly below 0.90, which section 2 accepts when no primary corpus is slower.
 - **A loss** on Wikidata or on `text` is a cell wholly above 1 by the interval that holds for all of that corpus's cells at once, or all of
   them averaged wholly above 1. A cell above 1 by its own interval alone is printed.
-- **English Wikipedia is a secondary target and is reported in its own table.** Its figures and its absence decide nothing.
+- **English Wikipedia is a secondary target and is reported in its own table.** Its times, its memory and its absence decide nothing. A wrong output or a crash there voids the run like any other.
 - The x4 reader's peak RSS varies by 8% from run to run on this i9, too much for a 5% bound. It is printed and not judged.
 
 **Can it tell?** `score.py power`: the whole rule simulated 200 times at the paired noise of this i9's recorded bundles (one round's wall: `text-x8`

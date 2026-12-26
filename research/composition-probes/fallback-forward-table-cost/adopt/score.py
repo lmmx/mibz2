@@ -49,6 +49,20 @@ TEXT = [x for x in CELLS if x[4].startswith("text")]
 SECONDARY = [x for x in CELLS if x[4] in ("runs", "pattern", "records", "random")]
 # reported by itself; its absence or its figure decides nothing
 ENWIKI = [x for x in CELLS if x[4] == "enwiki"]
+# each corpus's decoded bytes and `ab`'s hash of them, from libbzip2
+OUTPUT = {
+    "text-x8": (63_501_400, "826eacf18008d332"),
+    "text": (31_750_742, "c8d9d8f488b2bffb"),
+    "wikidata-x4": (838_800_784, "0bb184f44d120804"),
+    "wikidata": (209_700_196, "a8830caee5c511a6"),
+    "wikidata-distinct": (2_671_200_000, "24a6c9c48c2a3a55"),
+    "mixed": (51_197_088, "51522a642c9541a0"),
+    "enwiki": (95_400_000, "c1f6cf992a1e36df"),
+    "runs": (20_000_375, "3e251ff22aa916f1"),
+    "pattern": (39_200_000, "7a63ce698ad422c9"),
+    "records": (19_200_000, "56ff3a0b8c177055"),
+    "random": (16_000_000, "2c6bb0107456bc7c"),
+}
 # where a gain can carry the change: ten unrestricted threads on the text guard, each public API
 HEAD = [("default", "unpinned", d, 10, "text-x8") for d in (WHOLE, READER)]
 # peak memory must not grow here. (The x4 reader's varies by 8% from run to run: reported only)
@@ -106,20 +120,31 @@ def name(x: tuple) -> str:
 
 def cells(rows: list, rounds: int) -> tuple:
     """Each cell's log-ratios to the base by quantity, the copies' too, and what voids the run."""
-    pairs, seen, bad, missing = {}, {}, [], []
+    pairs, bad, missing = {}, [], []
     for build, place, r in rows:
         decoder, _, exe = r["arm"].partition("@")
         x = (build, place, decoder, r["threads"], r["corpus"])
         if x not in ROUNDS:
             continue
-        void = missing if x in ENWIKI else bad
-        if r.get("err"):
-            void.append(f"{name(x)}: {r['err']}")
-            continue
-        seen.setdefault(x[4], set()).add((r["hash"], r["out"]))
         side = next(s for s in ("base", "twin", "cand") if f"{build}-{s}/" in exe)
-        pairs.setdefault(x, {}).setdefault(r["round"], {})[side] = r
-    bad += [f"{c}: outputs that differ" for c, h in seen.items() if len(h) != 1]
+        where = f"{name(x)}, {side}, round {r['round']}"
+        # (a child can print its record and then die: `err` is empty and `termination` says so)
+        if r.get("err") or r.get("termination") != "success":
+            bad.append(f"{where}: {r.get('termination')}, {r.get('err')!r}")
+            continue
+        if (r.get("out"), r.get("hash")) != OUTPUT[x[4]]:
+            bad.append(f"{where}: not the registered output: {r.get('out')} {r.get('hash')}")
+            continue
+        if not all(
+            isinstance(r.get(k), (int, float)) and 0 < r[k] < math.inf
+            for k in ("wall", "cpu", "rss_kb")
+        ):
+            bad.append(f"{where}: no time or no peak memory")
+            continue
+        sides = pairs.setdefault(x, {}).setdefault(r["round"], {})
+        if side in sides:
+            bad.append(f"{where}: twice")
+        sides[side] = r
     table = {}
     for x in CELLS:
         sides = ("base", "cand", "twin") if x in TWINS else ("base", "cand")
@@ -262,8 +287,10 @@ def made_up(wall, rss=lambda x: 1.0, noise=lambda x, k: 0.002, rounds=12, seed=1
                             "corpus": c,
                             "threads": t,
                             "round": r,
-                            "hash": c,
-                            "out": 1,
+                            "termination": "success",
+                            "err": "",
+                            "hash": OUTPUT[c][1],
+                            "out": OUTPUT[c][0],
                             "wall": 0.1 * w * n("wall"),
                             "cpu": 0.5 * w * n("wall"),
                             "rss_kb": 1e5 * (rss(x) if s == "cand" else 1) * n("rss"),
@@ -311,8 +338,28 @@ def self_test() -> None:
     assert judge(gone, 12)["verdict"] == "ACCEPT"
     gone = [r for r in whole if r[2]["corpus"] != "mixed"]
     assert judge(gone, 12)["verdict"] == "VOID"
-    whole[0][2]["hash"] = "other"
-    assert judge(whole, 12)["verdict"] == "VOID"
+    # each edit alone voids it, on the candidate's rows, all of them or one, Wikipedia's too
+    edits = [
+        {"termination": "signal 11"},
+        {"termination": None},
+        {"err": "Crc"},
+        {"hash": "other"},
+        {"out": 0, "hash": ""},
+        {"wall": 0},
+        {"cpu": None},
+        {"rss_kb": math.nan},
+    ]
+    mine = [i for i, r in enumerate(whole) if "-cand/" in r[2]["arm"]]
+    wiki = [i for i in mine if whole[i][2]["corpus"] == "enwiki"]
+    for edit in edits:
+        for some in (mine, mine[:1], wiki[:1]):
+            rows = list(whole)
+            for i in some:
+                rows[i] = (*whole[i][:2], whole[i][2] | edit)
+            assert judge(rows, 12)["verdict"] == "VOID", edit
+    empty = [(b, p, r | {"out": 0, "hash": ""}) for b, p, r in whole]
+    assert judge(empty, 12)["verdict"] == "VOID"
+    assert judge([*whole, whole[0]], 12)["verdict"] == "VOID"
     assert machine_code("base", "0 <main>:\n") == [] and machine_code("cand", "0 <main>:\n")
     for walk in (
         "<mibz2::bwt::forward::Forward>::walk",
@@ -321,7 +368,9 @@ def self_test() -> None:
         assert machine_code("cand", f"0a <{walk}>:\n") == [] and machine_code(
             "base", f"0a <{walk}>:\n"
         )
-    print(f"score.py: the rule holds on {len(cases) + 3} made-up runs of {len(CELLS)} cells")
+    print(
+        f"score.py: the rule holds on {len(cases) + 4 + 3 * len(edits)} made-up runs of {len(CELLS)} cells"
+    )
 
 
 def recorded_noise(x: tuple, k: str) -> float:

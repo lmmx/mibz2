@@ -72,8 +72,9 @@ python3 $here/inputs.py mixed "$C/mixed.bz2"
 python3 $here/inputs.py enwiki "$W/enwiki" "$PWD/target/release/examples/windows" "$C/enwiki.bz2" \
   || { rm -f "$C/enwiki.bz2"; echo "enwiki could not be had: its cells are left out"; }
 sha256sum "$C"/*.bz2 > "$O/inputs.sha256"
-grep -qF b48c5ff3050484ed8ad46d292253047feafda90eb93fbaf78cb608dde769073b "$O/inputs.sha256" \
-  || { echo "mixed.bz2 is not the registered input"; exit 1; }
+# (refused here, nothing has been timed)
+sums=$PWD/$here/corpora.sha256
+(cd "$C" && sha256sum --quiet -c "$sums") || { echo "an input is not the registered one"; exit 1; }
 "$(ab default-base)" env > "$O/env.json"
 lscpu > "$O/lscpu.txt"
 n=0
