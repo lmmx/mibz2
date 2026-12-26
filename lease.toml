@@ -1,0 +1,14 @@
+id = "decoder-composition--smt-sibling-pairing-interference"
+holder = "antigravity"
+instance = "25e1bd7e51bf8633"
+session = "5610fcee9d17"
+claimed_at = "2026-12-26T20:05:41+00:00"
+expires = "2026-12-27T00:05:41+00:00"
+owned_paths = ["research/composition-probes/smt-sibling-pairing-interference/"]
+mechanisms = ["sibling-l2-paired-finish-handover", "heterogeneous-smt-contention-replay"]
+programmes = ["decoder-composition"]
+question = "Distinct 14-20T fresh decode_parallel frontier on i9-10900K (not primary 10W 83.88ms; not held idle-smt-finish or smt-finish-backpressure): comparing unpinned global queue, role-pinned global queue (leaving 10-F cores SMT-free), and same-core sibling-paired Finish handover (Plan_k -> Finish_k with ordered-offset readiness and bounded steal + inline tiny-block option), how do heterogeneous per-core SMT contention (alpha_pf, alpha_pp, kernel fault overlap from fresh v0.5.38 i9 counters), L2/L3 Program+tape transfer (342.7 KiB/Open vs 256 KiB L2 / 20 MiB L3), and tail idle determine actual speedup vs extra compute, what minimal admissible i9 experiment falsifies sibling pairing and SMT efficiency, and does a safe forbid(unsafe_code) sibling-paired prototype preserve exact bytes, ordered offsets, multi-epoch growth, cancellation, CRC and malformed error parity?"
+draws_on = ["0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/PLAN_I9.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x1-blocks.csv", "042915f9538763ca5525e49e6038dc46aa42d78d:ten-worker-memory-traffic/run-20261226T191212Z.tar.gz", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous.rs"]
+checkpoint = "research/smt-sibling-pairing-interference"
+base = "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0"
+released = false
