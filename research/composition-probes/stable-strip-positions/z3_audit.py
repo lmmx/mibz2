@@ -11,13 +11,13 @@ from profile import save
 from score import EVENTS
 
 
-def audit(work, out):
+def audit(work, out, arm="z3", builder="::provisional_nodes"):
     with (out/"parts.tsv").open() as f:
         costs = {v["layout"]:v for v in csv.DictReader(f,delimiter="\t") if v["stage"]=="nodes"}
-    p6.FN = "::provisional_nodes"
+    p6.FN = builder
     rows, totals = [], []
     for l in "DJ":
-        stem = f"z3-sim-{l}"
+        stem = f"{arm}-sim-{l}"
         machine = asm(work/(stem+".asm"), p6.FN)
         sites, summary = {},Counter()
         for pc,arc,v in observe(work/(stem+"-wiki-217.cg")):

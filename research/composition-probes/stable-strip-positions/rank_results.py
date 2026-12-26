@@ -67,16 +67,29 @@ def main(work,arm,part,out):
     if part=="proof":
         digest(work,arm,out)
         return
-    for ref in ("stock","w1"):
-        source=HERE/"results"/("P0" if ref=="stock" else "W1")
+    local=arm in ("l14","l17","l2")
+    counts={"train":0,"held":0,"distinct":0}
+    if local:
+        for src in ("stock","distinct"):
+            with (HERE/"results"/(src+".tsv")).open() as stream:
+                for r in csv.DictReader(stream,delimiter="\t"):
+                    if int(r["captured"]):
+                        strips=int(r["strips"])
+                        assert 5*strips>=1024
+                        split="distinct" if src=="distinct" else "train" if int(r["block"])<217 else "held"
+                        counts[split]+=strips
+        assert tuple(counts.values())==(375526,378927,435712)
+    credit={k:(3-12*.022*4.881)*s for k,s in counts.items()}
+    for ref in ("stock","q3" if local else "w1"):
+        source=HERE/"results"/("P0" if ref=="stock" else ref.upper())
         dest=out/("vs-"+ref)
         dest.mkdir(exist_ok=True)
         if part=="training":
-            compare=training(out,"DJ",base=source,extra={"setup+edit":["nodes","coordinates","edit"]})
+            compare=training(out,"DJ",credit["train"],base=source,extra={"setup+edit":["nodes","coordinates","edit"]})
             name="score"
         else:
             assert part=="workers"
-            compare=workers(dest,work,arm,"DJ",["train","held","distinct"],control=ref)
+            compare=workers(dest,work,arm,"DJ",["train","held","distinct"],credit,control=ref)
             name="worker_score"
         save(dest/(name+".tsv"),["scope","layout","U_"+ref,"U_candidate","ratio",
              "issue_only","double_misses"]+["delta_"+k for k in EVENTS],compare)

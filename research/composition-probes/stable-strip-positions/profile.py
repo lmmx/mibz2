@@ -116,13 +116,18 @@ def main():
     p.add_argument("--layouts", default="DJ")
     a = p.parse_args()
     raw, parts, audit, hashes = [], [], [], []
-    plain = a.arm in ("w1", "q3", "b4", "s10")
+    local = a.arm in ("l14", "l17", "l2")
+    plain = local or a.arm in ("w1", "q3", "b4", "s10")
     if plain:
         LABEL["capture"] += "::<true>"
         LABEL["edit"] += "::<true>"
         del LABEL["wire-aa"]
         LABEL["wire-plain"] = "::wire_fwd_edges_plain_avx2::<1008, 1024>"
     builder = "rank_nodes_from_edges"
+    if local:
+        LABEL["original"] = LABEL["nodes"]
+        builder = "local_nodes"
+        LABEL["nodes"] = "::" + builder
     if a.arm == "b4":
         builder += "::<false>"
         LABEL["nodes"] = "::" + builder
@@ -137,7 +142,7 @@ def main():
         hashes.append([layout, sha((a.work / "bin" / name).read_bytes()),
                        sha(cg.read_bytes()), check.strip()])
         raw += [[layout, k] + v for k, v in totals.items()]
-        stage = stages(totals, a.captures)
+        stage = stages(totals, a.captures, {"original":0} if local else None)
         parts += [[layout, k] + v[1:] for k, v in stage.items()]
     a.out.mkdir(parents=True, exist_ok=True)
     save(a.out / "arcs.tsv", ["layout", "arc"] + names, raw)

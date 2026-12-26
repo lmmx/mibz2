@@ -315,3 +315,21 @@ Save the two s10h logs as `$W/s10h-prop-$L.log` with stderr and
 stdout combined, then run
 `python3 -B "$P/seal_lengths.py" "$W" "$result"` to match the old
 reference fingerprints and check the warm vs cold explanation.
+
+## Local builders
+
+Use the Round 3 loop with `arm=l14` then `arm=l17`. The same
+census, proof, training and worker entry points apply. The worker
+and outlined comparisons now use Q3 and stock. Explicitly check
+zero entries at the old builder on the training captures. Correct
+the bulk copy on every containing score. The proof builds apply
+[local_check.rs](local_check.rs) before elimination on all new
+paths and the same Q3 shadow before editing. Compare dictionaries
+and both list orders to the old method in the matched synthetic
+tests. After both sets of listings are available run
+
+    python3 -B "$P/local_audit.py" "$W" "$arm" "$result"
+
+for the branch sites, dynamic instruction categories and relative
+assembly comparison with Q3. These commands consume saved counts
+only. Do not retrace to obtain an alternate layout.
