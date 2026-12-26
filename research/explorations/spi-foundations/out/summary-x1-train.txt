@@ -1,0 +1,31 @@
+
+=== census-x1-train (117 blocks; n=105,298,817 r=7,632,909 m=13,042,101 n/r=13.80 scale=2.0371) ===
+  run-graph (r = 65,239/blk, 15.549 M x1):
+    lf_single/r       = 0.9296   psi_single/r = 0.9075
+    shared_LF/r       = 0.7812   |P_L∩P_F|/r  = 1.2188  (Lean identity EXACT 117/117)
+    min_mixed_cover/r = 0.7974   (from L: 0.919, from F: 0.081)
+    min_mixed_cover   = 12.398 M x1  (per-blk 52,021, min 0.7658 r)
+    contracted_nodes  = 0.3751 r   pass_nodes = 0.6249 r   chains = 0.1395 r
+    chain length: p50=3.0 p90=11.0 max=51 gt16=28,198 (0.026)
+
+  class     V/m    pc/m   D/blk  Lam(K)  pref/r  suf/r  daf_S/r  daf_E/r  daf_E/Lam  pat/r  u_int/r  lz/Lam  domGap  imgBrk/pc  p_ex
+  comma  0.2723 0.0585    3619   153.1   1.235  2.038    0.880    0.934      0.389  0.081    0.783   0.276       0      0.894   113
+  colon  0.3905 0.0634    3768   143.0   1.513  1.561    0.855    0.909      0.405  0.085    0.740   0.299       0      0.921   111
+  cc     0.6628 0.0696    3670   108.5   1.104  1.406    0.815    0.866      0.509  0.083    0.724   0.388       0      0.933   107
+  cbrk   0.3133 0.0590    3616   149.1   1.197  2.014    0.879    0.932      0.398  0.081    0.783   0.283       0      0.895   113
+
+  comma distribution across 117 blocks:
+    V/m           : min=0.1309 p10=0.1775 med=0.3061 p90=0.3488 max=0.4839
+    dafsa_edges/r : min=0.8605 med=0.9283 max=1.0794
+    unique_int/r  : min=0.7309 med=0.7685 max=0.8895
+    mixed_cov/r   : min=0.7658 med=0.7966 max=0.8349
+    max_word_len  : min=165 med=284 max=849
+
+  comma break-even budgets vs checked constructor budget 53.83 ms x1 (1.0x: 77.05 ms x1):
+    r (runs)                      :  15.549 M x1  -> max   3.46 ns/u (chk) |   4.96 ns/u (1.0x)
+    min_mixed_cover(P_L U P_F)    :  12.398 M x1  -> max   4.34 ns/u (chk) |   6.21 ns/u (1.0x)
+    unique_interior_bytes         :  12.170 M x1  -> max   4.42 ns/u (chk) |   6.33 ns/u (1.0x)
+    DAFSA edges (prefix+suffix)   :  14.517 M x1  -> max   3.71 ns/u (chk) |   5.31 ns/u (1.0x)
+    Patricia prefix-trie nodes    :   1.261 M x1  -> max  42.68 ns/u (chk) |  61.09 ns/u (1.0x)
+    pieces                        :   1.553 M x1  -> max  34.66 ns/u (chk) |  49.61 ns/u (1.0x)
+    D (distinct words)            :   0.863 M x1  -> max  62.41 ns/u (chk) |  89.33 ns/u (1.0x)

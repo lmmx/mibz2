@@ -1,0 +1,13 @@
+{"label": "non_json_absent_sep", "status": "ok", "n": 657, "r": 69, "V": 1, "pieces": 1, "D": 1, "Lambda": 657, "mixed_cov_over_r": 0.8696, "pieces_over_V": 1.0, "root_fanout": 1, "p_extra": 1, "g1_star": false, "max_word_len": 657}
+{"label": "random_binary_00_ff", "status": "ok", "n": 4000, "r": 3979, "V": 16, "pieces": 16, "D": 16, "Lambda": 4000, "mixed_cov_over_r": 0.9955, "pieces_over_V": 1.0, "root_fanout": 16, "p_extra": 1, "g1_star": false, "max_word_len": 968}
+{"label": "non_json_text_with_comma", "status": "ok", "n": 5031, "r": 26, "V": 11, "pieces": 4, "D": 3, "Lambda": 1007, "mixed_cov_over_r": 0.8077, "pieces_over_V": 0.3636, "root_fanout": 2, "p_extra": 1, "g1_star": false, "max_word_len": 503}
+{"label": "comma_dense_high_fanout", "status": "ok", "n": 4473, "r": 2964, "V": 1500, "pieces": 1441, "D": 84, "Lambda": 312, "mixed_cov_over_r": 0.7014, "pieces_over_V": 0.9607, "root_fanout": 4, "p_extra": 0, "g1_star": false, "max_word_len": 4}
+{"label": "all_comma_periodic", "status": "refuse:psi_cover_mismatch", "full_ok": false, "emitted": 1, "n": 500}
+{"label": "all_sep_valid_cycle", "status": "ok", "n": 55, "r": 52, "V": 55, "pieces": 54, "D": 39, "Lambda": 39, "mixed_cov_over_r": 0.9423, "pieces_over_V": 0.9818, "root_fanout": 39, "p_extra": 0, "g1_star": false, "max_word_len": 1}
+{"label": "periodic_sum_eq_n", "status": "refuse:psi_cover_mismatch", "full_ok": false, "emitted": 3, "n": 6}
+{"label": "hidden_disjoint_cycle", "status": "refuse:psi_cover_mismatch", "full_ok": false, "sum_tau": 2, "n": 3}
+{"label": "periodic_text_refused", "status": "refuse:psi_cover_mismatch", "full_ok": false, "emitted": 23, "n": 230}
+{"label": "comma_run_cross_word", "status": "ok", "n": 18, "r": 13, "V": 9, "pieces": 5, "D": 4, "Lambda": 13, "mixed_cov_over_r": 0.8462, "pieces_over_V": 0.5556, "root_fanout": 4, "p_extra": 0, "g1_star": false, "max_word_len": 4}
+{"label": "empty_input", "status": "refuse:empty_input"}
+{"label": "bad_primary", "status": "refuse:bad_primary"}
+{"label": "adversarial_long_word", "status": "ok", "n": 3007, "r": 60, "V": 4, "pieces": 4, "D": 4, "Lambda": 3007, "mixed_cov_over_r": 0.9167, "pieces_over_V": 1.0, "root_fanout": 4, "p_extra": 0, "g1_star": false, "max_word_len": 3001}

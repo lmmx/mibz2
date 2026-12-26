@@ -1,0 +1,7 @@
+24-block TRAIN sample: 24 blocks, total r = 1,596,718 (x1 r = 15.549 M)
+
+kernel                     Ir/r  D1r/r  D1w/r  L2r/r  L2w/r  Bcm/r   iss+b  all-in   x1_ib  x1_all
+kernel_read_floor          7.51  0.063  0.000  0.063  0.000 0.0001   0.38n   0.66n    6.0m   10.3m
+kernel_f_scatter          22.64  0.219  0.137  0.207  0.126 0.0001   1.16n   2.67n   18.0m   41.6m
+kernel_seq_psi_row        53.00  0.306  0.078  0.306  0.068 0.2295   3.55n   5.23n   55.2m   81.4m
+kernel_sample_lookup     114.60  1.194  0.115  0.755  0.110 1.4454  11.14n  15.58n  173.3m  242.3m
