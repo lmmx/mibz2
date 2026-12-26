@@ -1,0 +1,474 @@
+{
+  "train_params": {
+    "F_us_per_fault": 1.1422687270333134,
+    "R_us_per_pop_page": 0.2905472053753675,
+    "R_cyc_per_line_489ghz": 22.199622410711672,
+    "W_eff_marginal": 10.0,
+    "W_eff_band": [
+      9.8,
+      10.22
+    ],
+    "inv_W_eff": 0.1,
+    "gap_base_ms": 2.3802499999999753,
+    "gap_free_ms": 1.932750000000003,
+    "gap_fresh_total_ms": 4.312999999999978,
+    "train_rmse_ms": 0.3864066834308093,
+    "train_max_abs_err_ms": 0.5177500000000066,
+    "ols_diagnostic_unconstrained": {
+      "W_eff": 9.46841411318711,
+      "gap_base_ms": -4.5243657617794035,
+      "gap_free_ms": 1.365003150724728,
+      "note": "Rejected: unphysical negative gap_base caused by cpu/keeps_scratch collinearity on 5 rows."
+    }
+  },
+  "heldout_eval": [
+    {
+      "id": "reuse_x4_B_later",
+      "corpus": "wikidata-x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -14.564999999999984,
+      "pred_delta_ms": -17.38278060649138,
+      "err_ms": -2.8177806064913966,
+      "obs_api_ms": 123.3525,
+      "pred_api_ms": 120.53471939350861,
+      "class_match": true,
+      "note": "Est BW=33.2 GB/s; nonlinear RFO explains obs user delta +86.0 vs lin +59.5 core-ms"
+    },
+    {
+      "id": "reuse_x4_S_later",
+      "corpus": "wikidata-x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -5.868499999999983,
+      "pred_delta_ms": -3.574818408546747,
+      "err_ms": 2.293681591453236,
+      "obs_api_ms": 132.049,
+      "pred_api_ms": 134.34268159145324,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_x4_BSW_later",
+      "corpus": "wikidata-x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -21.578999999999994,
+      "pred_delta_ms": -21.01825348444359,
+      "err_ms": 0.5607465155564029,
+      "obs_api_ms": 116.3385,
+      "pred_api_ms": 116.8992465155564,
+      "class_match": true,
+      "note": "Est BW=35.2 GB/s; nonlinear RFO explains obs user delta +68.8 vs lin +59.5 core-ms"
+    },
+    {
+      "id": "reuse_distinct_B_later",
+      "corpus": "wikidata-distinct-1200",
+      "outcome": "WIN",
+      "obs_delta_ms": -17.725499999999982,
+      "pred_delta_ms": -17.5927058318899,
+      "err_ms": 0.13279416811008105,
+      "obs_api_ms": 212.6485,
+      "pred_api_ms": 212.7812941681101,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_distinct_S_first",
+      "corpus": "wikidata-distinct-1200",
+      "outcome": "WIN",
+      "obs_delta_ms": -6.073999999999984,
+      "pred_delta_ms": -3.127351857354256,
+      "err_ms": 2.946648142645728,
+      "obs_api_ms": 226.0765,
+      "pred_api_ms": 229.02314814264574,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_distinct_BSW_later",
+      "corpus": "wikidata-distinct-1200",
+      "outcome": "WIN",
+      "obs_delta_ms": -23.99600000000001,
+      "pred_delta_ms": -22.75066880529127,
+      "err_ms": 1.24533119470874,
+      "obs_api_ms": 206.378,
+      "pred_api_ms": 207.62333119470873,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x4",
+      "corpus": "wikidata-x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -10.300000000000011,
+      "pred_delta_ms": -10.530000000000001,
+      "err_ms": -0.22999999999998977,
+      "obs_api_ms": 128.7,
+      "pred_api_ms": 128.47,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x1",
+      "corpus": "wikidata-x1",
+      "outcome": "WIN",
+      "obs_delta_ms": -2.5,
+      "pred_delta_ms": -2.52,
+      "err_ms": -0.020000000000000018,
+      "obs_api_ms": 36.8,
+      "pred_api_ms": 36.779999999999994,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x8",
+      "corpus": "wikidata-x8",
+      "outcome": "WIN",
+      "obs_delta_ms": -21.599999999999966,
+      "pred_delta_ms": -21.650000000000002,
+      "err_ms": -0.05000000000003624,
+      "obs_api_ms": 248.8,
+      "pred_api_ms": 248.74999999999997,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_distinct",
+      "corpus": "wikidata-distinct-3532",
+      "outcome": "WIN",
+      "obs_delta_ms": -57.39999999999998,
+      "pred_delta_ms": -56.95,
+      "err_ms": 0.4499999999999744,
+      "obs_api_ms": 635.5,
+      "pred_api_ms": 635.9499999999999,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "qbase_vs_fused_3604",
+      "corpus": "wikidata-x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -13.730000000000018,
+      "pred_delta_ms": -13.46,
+      "err_ms": 0.27000000000001734,
+      "obs_api_ms": 146.76,
+      "pred_api_ms": 147.03,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "qearly_Q3_vs_qbase_3604",
+      "corpus": "wikidata-x4",
+      "outcome": "STOP",
+      "obs_delta_ms": 1.3200000000000216,
+      "pred_delta_ms": 1.4500000000000002,
+      "err_ms": 0.12999999999997858,
+      "obs_api_ms": 148.08,
+      "pred_api_ms": 148.20999999999998,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "prefault_block_stop",
+      "corpus": "wikidata-x4",
+      "outcome": "STOP",
+      "obs_delta_ms": 5.0,
+      "pred_delta_ms": -1.2664621676891619,
+      "err_ms": -6.266462167689162,
+      "obs_api_ms": 143.4,
+      "pred_api_ms": 137.13353783231085,
+      "class_match": false,
+      "note": "CONTRADICTION: median perf cycles -12.7 core-ms yet paired wall +3.4 ms (1.0249x); unmodeled kernel/lock/tail serialization!"
+    },
+    {
+      "id": "prefault_128k_stop",
+      "corpus": "wikidata-x4",
+      "outcome": "STOP",
+      "obs_delta_ms": 0.4000000000000057,
+      "pred_delta_ms": 2.2548057259713703,
+      "err_ms": 1.8548057259713646,
+      "obs_api_ms": 138.8,
+      "pred_api_ms": 140.65480572597139,
+      "class_match": true,
+      "note": "128 KiB prefault saved 40.7M kernel cycles (-8.3 core-ms) but added 151.0M user cycles (+30.9 core-ms) and +2.43M offcore RFOs (+46.8%)."
+    },
+    {
+      "id": "width_queue_transfer_stop",
+      "corpus": "wikidata-x4",
+      "outcome": "STOP",
+      "obs_delta_ms": 0.2289999999999992,
+      "pred_delta_ms": 0.51199848000001,
+      "err_ms": 0.2829984800000108,
+      "obs_api_ms": 98.539,
+      "pred_api_ms": 98.82199848000002,
+      "class_match": true,
+      "note": "10t_par_fused (#3780). Local wire savings erased by 842,369 ticket issues."
+    },
+    {
+      "id": "wide_symbol_front_3992_null",
+      "corpus": "wikidata-x4",
+      "outcome": "NULL",
+      "obs_delta_ms": 0.0,
+      "pred_delta_ms": 0.0,
+      "err_ms": 0.0,
+      "obs_api_ms": null,
+      "pred_api_ms": null,
+      "class_match": true,
+      "note": ""
+    }
+  ],
+  "release_and_scaling": {
+    "release_chain": [
+      {
+        "pair": "0.5.34 -> 0.5.35",
+        "outcome": "WIN",
+        "dx4_api_ms": -5.8770000000000095,
+        "dx4_cpu_ms": -59.450000000000045,
+        "eff_w_x4_marginal": 10.115705291815544,
+        "pred_dx4_api_ms": -5.945000000000005,
+        "err_x4_ms": -0.06799999999999518,
+        "dx1_api_ms": -1.1529999999999987,
+        "dx1_cpu_ms": -14.149999999999977,
+        "eff_w_x1_marginal": 12.272333044232433
+      },
+      {
+        "pair": "0.5.35 -> 0.5.36",
+        "outcome": "NULL",
+        "dx4_api_ms": 0.2750000000000057,
+        "dx4_cpu_ms": 2.75,
+        "eff_w_x4_marginal": null,
+        "pred_dx4_api_ms": 0.275,
+        "err_x4_ms": -5.662137425588298e-15,
+        "dx1_api_ms": -0.006000000000000227,
+        "dx1_cpu_ms": 0.39999999999997726,
+        "eff_w_x1_marginal": null
+      },
+      {
+        "pair": "0.5.36 -> 0.5.37",
+        "outcome": "NULL",
+        "dx4_api_ms": 0.12299999999999045,
+        "dx4_cpu_ms": 2.9500000000000455,
+        "eff_w_x4_marginal": null,
+        "pred_dx4_api_ms": 0.29500000000000454,
+        "err_x4_ms": 0.17200000000001409,
+        "dx1_api_ms": -0.14799999999999613,
+        "dx1_cpu_ms": -1.25,
+        "eff_w_x1_marginal": null
+      },
+      {
+        "pair": "0.5.37 -> 0.5.38",
+        "outcome": "WIN",
+        "dx4_api_ms": -10.27000000000001,
+        "dx4_cpu_ms": -101.25,
+        "eff_w_x4_marginal": 9.858812074001937,
+        "pred_dx4_api_ms": -10.125,
+        "err_x4_ms": 0.14500000000001023,
+        "dx1_api_ms": -2.352000000000004,
+        "dx1_cpu_ms": -24.69999999999999,
+        "eff_w_x1_marginal": 10.501700680272087
+      }
+    ],
+    "scaling_0538": {
+      "call_cpu_x4_est_ms": 1208.318,
+      "call_cpu_x1_est_ms": 320.103,
+      "occupancy_floor_x4_ms": 1190.48,
+      "c_fixed_per_call_ms": 24.03133333333335,
+      "c_var_per_x1_ms": 296.07166666666666,
+      "eff_w_x4_avg": 9.607515425227403,
+      "eff_w_x1_avg": 8.793313737878746,
+      "gap_x4_ms": 4.9361999999999995,
+      "gap_x1_ms": 4.392699999999998,
+      "dwall_per_x1_ms_model": 0.4,
+      "dwall_per_x1_ms_uc_intermediate": 0.385,
+      "uc_slope_bias_pct": -3.749999999999998
+    },
+    "composition_non_additivity": {
+      "v6b_pct": 2.1700000000000053,
+      "p6_pct": 5.100000000000005,
+      "sum_v6b_p6_pct": 7.27000000000001,
+      "obs_pair_v6b_p6_pct": 4.710000000000003,
+      "pair_c_factor": 0.6478679504814301,
+      "sum_all_4_pct": 13.890000000000013,
+      "obs_full_stack_pct": 8.650000000000002,
+      "stack_c_factor_vs_4": 0.6227501799856007
+    }
+  },
+  "dram_fault_law": {
+    "w10_shared_lin_slope_cyc_per_gbps": 90.86825053995679,
+    "w10_sep_lin_slope_cyc_per_gbps": 98.86304909560724,
+    "w4_sep_lin_slope_cyc_per_gbps": 8.115857226448204,
+    "w4_sh_lin_slope_cyc_per_gbps": 26.182760855476346,
+    "shared_vma_penalty_cyc": {
+      "w1_p4500": 135.0999999999999,
+      "w4_p4500": 213.80000000000018,
+      "w10_p4500": 350.2000000000003,
+      "w4_p0": 479.10000000000036,
+      "w10_p0": 158.19999999999982
+    },
+    "linear_w10_eval": [
+      {
+        "label": "micro-w1-sep-p4500",
+        "w": 1,
+        "shared": 0,
+        "bw_gb_s": 0.97,
+        "obs": 3590.0,
+        "pred_lin_w10": 3502.4632829373654,
+        "err": -87.53671706263458
+      },
+      {
+        "label": "micro-w1-sh-p4500",
+        "w": 1,
+        "shared": 1,
+        "bw_gb_s": 0.96,
+        "obs": 3725.1,
+        "pred_lin_w10": 3501.554600431966,
+        "err": -223.5453995680341
+      },
+      {
+        "label": "micro-w1-sep-p0",
+        "w": 1,
+        "shared": 0,
+        "bw_gb_s": 6.02,
+        "obs": 3490.9,
+        "pred_lin_w10": 3961.347948164147,
+        "err": 470.44794816414696
+      },
+      {
+        "label": "micro-w1-sh-p0",
+        "w": 1,
+        "shared": 1,
+        "bw_gb_s": 5.9,
+        "obs": 3514.8,
+        "pred_lin_w10": 3950.4437580993526,
+        "err": 435.64375809935245
+      },
+      {
+        "label": "micro-w4-sep-p4500",
+        "w": 4,
+        "shared": 0,
+        "bw_gb_s": 3.79,
+        "obs": 3634.0,
+        "pred_lin_w10": 3758.7117494600434,
+        "err": 124.7117494600434
+      },
+      {
+        "label": "micro-w4-sh-p4500",
+        "w": 4,
+        "shared": 1,
+        "bw_gb_s": 3.77,
+        "obs": 3847.8,
+        "pred_lin_w10": 3756.894384449244,
+        "err": -90.90561555075601
+      },
+      {
+        "label": "micro-w4-sep-p0",
+        "w": 4,
+        "shared": 0,
+        "bw_gb_s": 20.88,
+        "obs": 3772.7,
+        "pred_lin_w10": 5311.650151187905,
+        "err": 1538.9501511879052
+      },
+      {
+        "label": "micro-w4-sh-p0",
+        "w": 4,
+        "shared": 1,
+        "bw_gb_s": 19.2,
+        "obs": 4251.8,
+        "pred_lin_w10": 5158.991490280778,
+        "err": 907.1914902807775
+      },
+      {
+        "label": "micro-w10-sep-p4500",
+        "w": 10,
+        "shared": 0,
+        "bw_gb_s": 9.53,
+        "obs": 3920.1,
+        "pred_lin_w10": 4280.295507559395,
+        "err": 360.19550755939554
+      },
+      {
+        "label": "micro-w10-sh-p4500",
+        "w": 10,
+        "shared": 1,
+        "bw_gb_s": 9.42,
+        "obs": 4270.3,
+        "pred_lin_w10": 4270.3,
+        "err": 0.0
+      },
+      {
+        "label": "micro-w10-sep-p0",
+        "w": 10,
+        "shared": 0,
+        "bw_gb_s": 32.75,
+        "obs": 6215.7,
+        "pred_lin_w10": 6390.256285097192,
+        "err": 174.5562850971919
+      },
+      {
+        "label": "micro-w10-sh-p0",
+        "w": 10,
+        "shared": 1,
+        "bw_gb_s": 32.57,
+        "obs": 6373.9,
+        "pred_lin_w10": 6373.9,
+        "err": 0.0
+      },
+      {
+        "label": "insitu-8-0535",
+        "w": 8,
+        "shared": 1,
+        "bw_gb_s": 20.34,
+        "obs": 4787.0,
+        "pred_lin_w10": 5262.581295896329,
+        "err": 475.5812958963288
+      },
+      {
+        "label": "insitu-10-0535",
+        "w": 10,
+        "shared": 1,
+        "bw_gb_s": 25.4,
+        "obs": 5308.4,
+        "pred_lin_w10": 5722.374643628509,
+        "err": 413.9746436285095
+      }
+    ],
+    "rfo_regime": [
+      {
+        "label": "micro-w1-sep-p4500",
+        "bw_gb_s": 0.97,
+        "rho_33_9": 0.028613569321533923,
+        "cyc_per_line": 5.92
+      },
+      {
+        "label": "micro-w1-sh-p4500",
+        "bw_gb_s": 0.96,
+        "rho_33_9": 0.02831858407079646,
+        "cyc_per_line": 6.12
+      },
+      {
+        "label": "micro-w4-sep-p4500",
+        "bw_gb_s": 3.79,
+        "rho_33_9": 0.11179941002949853,
+        "cyc_per_line": 7.57
+      },
+      {
+        "label": "micro-w4-sh-p4500",
+        "bw_gb_s": 3.77,
+        "rho_33_9": 0.1112094395280236,
+        "cyc_per_line": 7.2
+      },
+      {
+        "label": "micro-w10-sep-p4500",
+        "bw_gb_s": 9.53,
+        "rho_33_9": 0.28112094395280235,
+        "cyc_per_line": 15.25
+      },
+      {
+        "label": "micro-w10-sh-p4500",
+        "bw_gb_s": 9.42,
+        "rho_33_9": 0.2778761061946903,
+        "cyc_per_line": 17.11
+      }
+    ],
+    "finding": "Pure linear BW scaling from micro-w10 (+90.8 cyc/flt per GB/s) is REFUTED by micro-w4-sep-p0 (20.88 GB/s gives only 3773 cyc/flt, slope +8.1 vs +90.9). Fault cost is jointly governed by (concurrency W, shared-VMA lock, and DRAM saturation rho near peak). Likewise, RFO cost/line rises smoothly with BW: ~6 cyc/line at 1 GB/s, ~7.4 at 3.8 GB/s, ~15-17 at 16 GB/s, and ~24-32 at ~33 GB/s \u2014 reconciling uc-intermediate's 3 cyc/line (low-BW core-amortized) with fresh-output's 17-32 cyc/line (saturated-BW queueing)."
+  }
+}
