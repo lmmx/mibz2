@@ -67,6 +67,28 @@ if q.exists():
     old = "        if over || f.m > cap.m || ns > cap.strips {\n            return None;\n        }\n"
     if old in u:
         q.write_text(u.replace(old, "        crate::cfe::mark(5);\n" + old, 1))
+# the Huffman stage by its parts: 6 is the lookup loop (inside 1), 1 again after it
+w = out / "src/block.rs"
+u = w.read_text()
+old = """    let (res, r) = decode_runs(
+        &scratch.tables,
+        &scratch.runs[..n_runs],
+        r,
+        data,
+        &mut scratch.chunk,
+        &mut scratch.patches,
+        &mut syms,
+    );
+"""
+if old in u:
+    w.write_text(u.replace(old, "    crate::cfe::mark(6);\n" + old + "    crate::cfe::mark(1);\n"))
+# the table builder, open to a candidate's checker
+w = out / "src/huff.rs"
+u = w.read_text()
+if "fn build_into_reference" in u:
+    u = u.replace("    #[cfg(test)]\n    pub(crate) fn build_into_reference", "    #[allow(dead_code)]\n    pub(crate) fn build_into_reference")
+    u = u.replace("    sub_lut: [u16; SUB_CAP],\n    pub(crate) limit", "    pub(crate) sub_lut: [u16; SUB_CAP],\n    pub(crate) limit")
+    w.write_text(u)
 v = out / "src/open/outq.rs"
 if v.exists():
     u = v.read_text()
@@ -136,6 +158,74 @@ pub mod cfe {
         }
         pub fn admits(&self) -> bool {
             crate::runs::ranks::admits(&self.0, crate::Kernels::detect())
+        }
+    }
+    /// The Huffman stage as a worker runs it: header, tables, lookups; buffers kept between blocks
+    #[derive(Default)]
+    pub struct Stage {
+        scratch: crate::block::ScanScratch,
+        syms: crate::block::SymBuf,
+    }
+    impl Stage {
+        /// The symbols and the block's fields, or the error; and the bit where the reader stands. `None`: the end mark
+        #[inline(never)]
+        pub fn read(&mut self, data: &[u8], bit: u64, level: u32) -> (Option<Result<Syms, String>>, u64) {
+            let mut br = crate::bits::Bits::at(data, bit);
+            let syms = std::mem::take(&mut self.syms);
+            let r = crate::block::read_item_compact_with_scratch(&mut br, level, syms, &mut self.scratch);
+            let at = br.bit_pos();
+            match r {
+                Ok((crate::block::CompactItem::Block(b), _)) => (Some(Ok(Syms(b))), at),
+                Ok((crate::block::CompactItem::End(_), s)) => {
+                    self.syms = s.unwrap_or_default();
+                    (None, at)
+                }
+                Err((e, s)) => {
+                    self.syms = s;
+                    (Some(Err(format!("{e:?}"))), at)
+                }
+            }
+        }
+        /// Give a block's buffer back
+        pub fn give(&mut self, s: Syms) {
+            self.syms = s.0.syms;
+        }
+    }
+    impl Syms {
+        /// Where symbol 256 stood (`bytes` holds a stand-in there)
+        pub fn pos256(&self) -> &[u32] {
+            &self.0.syms.pos256
+        }
+        pub fn crc(&self) -> u32 {
+            self.0.crc
+        }
+    }
+    /// A table as the shipped builder makes it
+    #[derive(Default)]
+    pub struct Table(Box<crate::huff::Huff>);
+    impl Table {
+        #[inline(never)]
+        pub fn build(&mut self, lens: &[u8], pairs: bool, triples: bool) {
+            self.0.build_into(lens, pairs, triples);
+        }
+        pub fn root(&self) -> &[u32] {
+            &self.0.lut
+        }
+        pub fn sub(&self) -> &[u16] {
+            &self.0.sub_lut
+        }
+        pub fn limit(&self) -> &[i32] {
+            &self.0.limit
+        }
+        pub fn base(&self) -> &[i32] {
+            &self.0.base
+        }
+        pub fn perm(&self) -> &[u16] {
+            &self.0.perm
+        }
+        pub fn same(&self, o: &Table) -> bool {
+            let (a, b) = (&self.0, &o.0);
+            a.lut == b.lut && a.sub_lut == b.sub_lut && a.limit == b.limit && a.base == b.base && a.perm == b.perm && a.sym_len == b.sym_len && a.min_len == b.min_len
         }
     }
     /// What the constructor reads, whatever wrote it

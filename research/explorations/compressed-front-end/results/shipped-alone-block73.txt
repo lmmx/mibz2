@@ -1,0 +1,28 @@
+== stage-shipped-73 way=1
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deli
+     1        81080     196608     188017  2.42    996      179       75       4 | [115980, 0, 2532,
+     6       570961    1162373    1112879  2.04   2896     1604      919      22 | [555902, 0, 0, 61
+   101       100104     206636     196530  2.06   1729      233      670      29 | [184810, 0, 737, 
+   106       543529    1108253    1060777  2.04   2752     1766     2310      36 | [507953, 0, 0, 60
+moves executed: [(1, 14204), (6, 99280), (101, 15857), (106, 97454)]
+no measured form: Syscall (); Xgetbv ()
+== front-shipped-73 way=1
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deli
+     2       798159    2629725    2582683  3.29   6753     1489     7877     259 | [577348, 0, 847, 
+   102       750534    2386977    2391202  3.18   6715     2231    31177     624 | [579751, 0, 643, 
+moves executed: [(2, 68767), (102, 41226)]
+no measured form: Syscall (); Stosb (MemoryESRDI, R8l); Movsb (MemoryESRDI, MemorySegRSI)
+== stage-shipped-73 oracle=1
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deli
+     1        58495     196608     188017  3.36      0      179       75       4 | [0, 0, 3641, 3975
+     6       490625    1162373    1112879  2.37      0     1604      919      22 | [0, 0, 36, 849290
+   101        62847     206636     196530  3.29      0      233      670      29 | [10, 0, 2912, 464
+   106       469914    1108253    1060777  2.36      0     1766     2310      36 | [0, 0, 29, 818489
+moves executed: [(1, 13995), (6, 99319), (101, 16063), (106, 97420)]
+no measured form: Syscall (); Xgetbv ()
+== front-shipped-73 oracle=1
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deli
+     2       654920    2629725    2582683  4.02      0     1489     7877     259 | [0, 0, 3419, 3215
+   102       607765    2386977    2391202  3.93      0     2231    31177     624 | [12, 0, 3573, 334
+moves executed: [(2, 69452), (102, 41233)]
+no measured form: Syscall (); Stosb (MemoryESRDI, R8l); Movsb (MemoryESRDI, MemorySegRSI)
