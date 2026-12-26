@@ -123,3 +123,21 @@ dictionary identifiers, links, original AA discovery
 on old Bands and pre-sort edit multiset on each route.
 This is an oracle in the same investigation. It does
 not count as the required external review.
+
+## Generated controls
+
+All eight additional tests passed in both layouts of both
+exports before their respective training simulation.
+[Separate test code](gaps_tests.rs) repeats each call with
+the dirty arena, compares to the full rank build and checks
+every fallback slot. Of 17,334 tiny orders with 1–3 strips,
+X72 found a nonempty projection on 12,744, with no recovery.
+C71 found 402, with 10,482 recoveries. These include cases
+with no room for the selective guide. Also tested over-wide
+individual S, G, I and joined common cells, no strips, final
+successes and the last narrow size of 21,844 strips. The
+large dirty and minimum-grant checks agreed. For each export
+the additional 5,411 synthetic columns gave 4,161 builds and
+201,805 edit hits checked. 72 boundary cases and the same
+225 active slice checks as F03 (206 built, 73 projected and
+133 RLE scan recoveries) passed.
