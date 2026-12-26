@@ -1,0 +1,46 @@
+Debug witnesses at 1e842bc17 plus the corresponding F13 overlay. No elapsed data.
+stock has no overlay. Only quota and x4 used affinity 0..3 throughout.
+topology runs the_policy_here in the original CPU mask then on 0..3.
+unit used the original mask. x4 runs the separate ignored acceptance test.
+
+topology-stock
+5 cores of 4 CPUs
+test parallel::plan_tests::the_policy_here ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 358 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+
+topology-FI
+5 cores of 4 CPUs
+test parallel::plan_tests::the_policy_here ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 358 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+
+unit-FI
+test parallel::plan_tests::the_policy_here ... FAILED
+5 cores of 4 CPUs
+test result: FAILED. 351 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out
+
+unit-FW
+test parallel::plan_tests::the_policy_here ... FAILED
+5 cores of 4 CPUs
+test result: FAILED. 351 passed; 1 failed; 7 ignored; 0 measured; 0 filtered out
+
+quota-FI
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+
+quota-FW
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+
+test-x4-FI
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+
+test-x4-FW
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+
+test-x4-OI
+wikidata x4: 838800784 output bytes, 932 programs accepted
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out

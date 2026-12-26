@@ -1585,3 +1585,90 @@ Count a *classifier* as useful only if it additionally beats N
 in both splits and layouts. Report weaker-layout held gain over
 F13, predicted +0.10 to +0.43 ms for the best. This measures
 static eligibility alone.
+
+## F17 first compiler and held checks, 07:09 UTC
+
+The F13 control now also passes fresh and direct output on the
+[427 new blocks](results/f17/fixture-c03.txt) in both builds and
+layouts. The unmodified builds on the new base match [all
+earlier events](results/f17/current-c03.jsonl), with the same
+364 accepted Programs and all edited tapes identical. 11/364
+(3.02%) entered the additional optimization. The F17 held
+[ordered census](results/f17/held.json) finds 657,108 literal
+groups in 1,899,689 tests (34.59%). On repeated groups alone,
+566,087/1,107,366 (51.12%). The transition rates are 26.26% and
+36.87%, up about 0.43 and 0.26 percentage points from training.
+All are within range. An independent [replay](batch_counts.py)
+cross-checks both the group counts and which exit and continuation
+followed each entry or loop backedge. Retain final groups at
+the same continuing-cycle price as F13. No extra savings claimed
+for reaching the end of a page.
+
+The first extraction of the release control failed a check for
+two CRC loops. It has two *regular* loops (27 and 28) in addition
+to the jump, as recorded at F13. Require all three and compare
+against the archived path counts. N compiles to 61/63 instead
+of 68/71 on a full group, no stack, and unchanged 48/49 on the
+small zero-position exit. The 23 and 9 seed cycles, the three CRC
+cycles and all five insertion shapes preserve their F13 counts.
+Continue full checks before deciding.
+
+**F17b.** Derive c03's whole-stream arithmetic denominator directly
+from the unchanged control, including all rejected Programs, and
+test on all replayed inputs. Expect 0–3% CRC reads removed on c03
+and −2% to +2% products saved, counting every seed even on refusal.
+Require exact agreement with the F13 calculation on each existing
+split first. Preserve these results as a generalization warning if
+a trial loses ground there. The Wikidata selection rule stays fixed.
+
+**F17b correction, 07:10 UTC.** The extra per-block check
+`output_read + omitted == n` failed on Wikidata block index 1.
+That was my accounting error. The F13 price already uses actual
+reads. The omitted logical intervals include the material loaded
+but masked at each jump. With g bytes up to the next mark or
+tile end, the load includes 64−(g mod 64) masked bytes, even at
+zero remainder. Reconstruct every window and tile directly from
+the original trace. Require that sum to explain every discrepancy
+and independently reconstruct regular, jump, initial and empty
+tile arithmetic. Expect the excess loads to be 30–55 bytes per
+jump on each Wikidata split. No change to F17 or F17b selection.
+
+## F13 debug and F17b results, 07:14 UTC
+
+[Debug results](results/f13/debug.txt). The initial FI and FW
+library tests both failed only `parallel::plan_tests::the_policy_here`.
+It sees five allowed cores and a quota of four CPUs. The identical
+single-test failure occurs in stock 1e842bc17 and in FI. It passes
+on both with the allowed list narrowed to 0–3. The normal FI and FW
+tests in that mask give 352 library and 14 decode passes each, 7
+library tests ignored. The OI suite is still in progress. Also ran
+the normally ignored x4 acceptance test separately with
+`MIBZ2_X4_CORPUS` set to the pinned concatenation and
+`MIBZ2_X4_EXPECT_PROGRAMS=932`. All three passed. No test changed.
+
+**F17b.** A second accounting assertion was short by one product
+per marked tile, e.g. 27 on block index 1. The preconditioning of
+the incoming CRC state uses one multiply before the first group.
+Count this too. [Tile reconstruction](batch_read.py) now verifies
+every original and new block in both layouts and both feature
+builds, including the products for rejected speculative seeds.
+[Work](results/f17/read.json) agrees exactly with F13. The training
+and held masked loads are 8,501,946 and 8,189,293 bytes or 42.80 and
+43.86 per jump. c03 saves 1.34% of reads and 0.42% of products,
+in range. 353,894 speculative products on its refusals count against
+the latter. There is no free following gap on a whole omitted word.
+
+**F17, partial.** The [D tests](results/f17/first-exact.json) on
+N pass both feature sets with identical transcripts on all seven
+streams and the malformed and budget corpus. Both extra edge sets
+pass. [First unobserved code](results/f17/first-routes.json) shows
+V in D has 13 instructions on a hit but 68 on a miss. That is
+seven above N, missing the 4–6 forecast. Its exit on the first
+code to a short head costs 55, seven above FI. [Early
+calculation](results/f17/first-prices.json) projects +0.350 ms
+incremental held on N in both layouts and +0.079 on V in D.
+All still negative under broad cost stress. No decision before
+all proofs including the peeled loop. PR #4101 is still at
+2622ecdb078c awaiting independent review. No grant requested.
+Next, finish V and R and the remaining exact checks. Use the
+measured counts to bound what the next CRC pass still re-reads.

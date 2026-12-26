@@ -1,0 +1,12 @@
+aot D
+exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315
+aot J
+exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315
+portable D
+exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315
+portable J
+exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315
