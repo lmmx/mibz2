@@ -760,10 +760,7 @@ impl Kernel {
             thick: ns,
             ..Counts::default()
         };
-        let mut need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
-        if self.rle_meta.enabled {
-            need = need.max(5 * ns + endpoint::PROJECT_WORDS);
-        }
+        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
         if self.edges.len() < need {
             self.edges.resize(need, 0);
         }

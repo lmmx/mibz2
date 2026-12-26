@@ -28,8 +28,6 @@ use super::*;
 mod pairs;
 #[cfg(feature = "retained-ranks")]
 mod retained;
-#[cfg(feature = "retained-ranks")]
-pub(in crate::open) use retained::PROJECT_WORDS;
 
 /// Retained rows, the strips of each byte, and the strips themselves where the arena is built
 /// from them with its RLE1 candidates
@@ -1838,12 +1836,10 @@ impl<'a, 'b, L: Links> FlatSliceElim<'a, 'b, L> {
             // `rank_nodes_from_edges` and `recover_positions` write every node whole, number them
             // `1..nodes` as they go, close both rings explicitly, and assert that every image
             // strip id is in `1..=domain_end`.
-            // `project_gaps` numbers the strips `1..=ns`, and `domain_nodes` writes each one's node
-            // whole, so no half is left from an earlier block. `image_links` links them by the ids
-            // in the image records and asserts that every id was in `1..=ns`. `merge_gaps` writes
-            // each gap's node whole, numbered from `ns + 1` to `last`, which stays below `most` and
-            // 16,383, so its masks change no index. The links it writes are 0, such a number or a
-            // strip's, and `nodes` is `last + 1`.
+            // `project_gaps` numbers the strips `1..=ns` and writes each one's node whole, so no half
+            // is left from an earlier block, and asserts that every id in the image records is in
+            // `1..=ns`. It writes each gap's node whole, numbered from `ns + 1` to `last`, asserted
+            // below `most`. The links are 0, such a number or a strip's, and `nodes` is `last + 1`.
             // On the classic path, `node`, `append_to` and `close` establish I as they build the
             // arena (every link half is written 0 or a checked node id; every word is checked
             // against `limit`), and nothing else writes the arena before the elimination:

@@ -475,7 +475,7 @@ mod tests {
             ..Default::default()
         };
         let mut hdr = vec![u32::MAX; super::WORDS * inp.ns];
-        let mut a = vec![u32::MAX; super::PROJECT_WORDS];
+        let mut a = vec![u32::MAX; 65536 + 4 * (inp.ns + 2)];
         let mut thick = inp.thick;
         if let Some(id) = stale {
             // a `thick` table one short leaves the last record as the header held it
@@ -901,335 +901,6 @@ pub(super) fn position_nodes(
     (slots, width, 0)
 }
 
-/// The gaps of one side in order, `[end, after << 16 | width]`, and a last one ending past the
-/// block. `merge_gaps` takes at most 5,461 of them, so the mask changes no index.
-type Gaps = [u32; 16384];
-
-/// The words `project_gaps` works in: 16,384 nodes and the gaps of both sides
-pub(in crate::open) const PROJECT_WORDS: usize = 65536 + 2 * 16384;
-
-#[inline(always)]
-fn put_gap(gaps: &mut Gaps, i: usize, gap: [u32; 2]) {
-    let at = (2 * i) & 16382;
-    gaps[at] = gap[0];
-    gaps[at + 1] = gap[1];
-}
-
-#[inline(always)]
-fn get_gap(gaps: &Gaps, i: usize) -> [u32; 2] {
-    let at = (2 * i) & 16382;
-    gaps[at..at + 2].try_into().unwrap()
-}
-
-/// Lists the strips as nodes 1..=ns in row order, their records in image order, and the gaps
-/// between them. Returns the widest node, or `None` past `CERTIFIED_WIDTH`.
-#[inline(never)]
-#[allow(clippy::too_many_arguments)]
-fn domain_nodes(
-    ns: usize,
-    n: u32,
-    m: u32,
-    thin: &[u32; 256],
-    thick: &[u32; 256],
-    strips_raw: &[u32],
-    image: &mut [u32],
-    cells: &mut [u32],
-    g_out: &mut Gaps,
-    meta: &mut RleMeta,
-    active: &mut [u32; 256],
-) -> Option<u32> {
-    let base = crate::open::starts(*thin);
-    let mut write = crate::open::starts(*thick);
-    let mut last = 0u32;
-    let (mut x, mut widest) = (0u32, 0u32);
-    let mut kept = 0u32;
-    let mut fb = 0usize;
-    let mut begin = 0u32;
-    let mut next = meta.first[1];
-    meta.ret_start[0] = 0;
-    macro_rules! before {
-        ($from:expr, $stop:expr, $byte:expr) => {
-            while next < $stop {
-                let end = write[fb] + u32::from($byte == fb && $from < next);
-                active[fb] = begin | (end << 16);
-                fb += 1;
-                meta.ret_start[fb] = kept - $from.saturating_sub(next);
-                if fb == 256 {
-                    break;
-                }
-                begin = write[fb];
-                next = meta.first.get(fb + 1).copied().unwrap_or(n);
-            }
-        };
-    }
-    let mut ng = 0usize;
-    cells[..4].fill(0);
-    for (strip, cell) in strips_raw
-        .chunks_exact(3)
-        .zip(cells[4..].chunks_exact_mut(4))
-    {
-        let [from, thin_before, wb] = *row::<3>(strip, 0);
-        let c = (wb & 255) as usize;
-        let w = wb >> 8;
-        assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
-        let gap = from - x;
-        kept += gap;
-        before!(from, from + w, c);
-        put_gap(g_out, ng, [from, (last << 16) | gap]);
-        ng += usize::from(gap != 0);
-        widest = widest.max(gap).max(w);
-        let k = write[c] as usize;
-        let id = last + 1;
-        *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
-        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id, from, w];
-        last = id;
-        write[c] += 1;
-        x = from + w;
-    }
-    if x < n {
-        kept += n - x;
-        widest = widest.max(n - x);
-        put_gap(g_out, ng, [n, (last << 16) | (n - x)]);
-        ng += 1;
-    }
-    before!(n, n + 1, 256);
-    assert_eq!(kept, m);
-    assert_eq!(last as usize, ns);
-    if widest > super::CERTIFIED_WIDTH {
-        return None;
-    }
-    cells[0] = last | (1 << 16);
-    cells[4 * ns] &= 65535;
-    put_gap(g_out, ng, [n + 1, 0]);
-    Some(widest)
-}
-
-/// Links the strips in image order, places each record there, and lists the gaps between them.
-#[inline(never)]
-fn image_links(
-    n: u32,
-    m: u32,
-    mut widest: u32,
-    image: &mut [u32],
-    cells: &mut [u32; 65536],
-    i_out: &mut Gaps,
-) -> Option<u32> {
-    let mut x = 0u32;
-    let mut mass = 0u32;
-    let mut prev_s = 0u32;
-    let mut ni = 0usize;
-    // the largest `id - 1`: every id must name a strip (Invariant I), and a stale 0 wraps
-    let mut top_id = 0u32;
-    cells[1] = 0;
-    let ns = image.len() / WORDS;
-    assert!(2 * (ns + 2) <= i_out.len());
-    for entry in image.chunks_exact_mut(WORDS) {
-        let entry = row_mut::<WORDS>(entry, 0);
-        let rank = entry[0];
-        let id = entry[1];
-        let w = entry[3];
-        top_id = top_id.max(id.wrapping_sub(1));
-        // a rank below `x` wraps to a gap past CERTIFIED_WIDTH, which declines below
-        let gap = rank.wrapping_sub(x);
-        let end = rank.wrapping_add(mass);
-        put_gap(i_out, ni, [end, (prev_s << 16) | gap]);
-        ni += usize::from(gap != 0);
-        widest = widest.max(gap);
-        let p = (prev_s as usize) & 16383;
-        let cur = (id as usize) & 16383;
-        cells[4 * p + 1] = (cells[4 * p + 1] & 65535) | (id << 16);
-        cells[4 * cur + 1] = prev_s;
-        prev_s = id;
-        entry[1] = end;
-        mass = mass.wrapping_add(w);
-        x = rank;
-    }
-    if widest > super::CERTIFIED_WIDTH {
-        return None;
-    }
-    assert!((top_id as usize) < ns && x <= m);
-    assert_eq!(mass + m, n);
-    if x < m {
-        let gap = m - x;
-        widest = widest.max(gap);
-        put_gap(i_out, ni, [n, (prev_s << 16) | gap]);
-        ni += 1;
-    }
-    if widest > super::CERTIFIED_WIDTH {
-        return None;
-    }
-    let first_s = cells[1] >> 16;
-    cells[1] = 0;
-    cells[3] = prev_s | (first_s << 16);
-    put_gap(i_out, ni, [n + 1, 0]);
-    Some(widest)
-}
-
-/// Merges both sides' gaps by position. A stretch in a gap on both sides takes one node, not two,
-/// and its rows are counted in `removed`; the rest gets a node on its own side.
-#[inline(never)]
-fn merge_gaps(
-    ns: usize,
-    n: u32,
-    most: usize,
-    g: &Gaps,
-    i: &Gaps,
-    cells_buf: &mut [u32; 65536],
-) -> Option<(u32, u32)> {
-    let max_id = most.min(16383) as u32;
-    let mut last = ns as u32;
-    let mut removed = 0u32;
-    let (mut na, mut nb) = (2usize, 1usize);
-    let (mut gi, mut ii) = (0usize, 0usize);
-    let mut gl: u32;
-    let mut gr: u32;
-    let (mut gp, mut gs) = (2usize, 2usize);
-    let mut il: u32;
-    let mut ir: u32;
-    let (mut ip, mut is_) = (1usize, 1usize);
-    macro_rules! adv_g {
-        () => {{
-            let [r, p] = get_gap(g, gi);
-            if r <= n {
-                gi += 1;
-                let aft = p >> 16;
-                gl = r - (p & 65535);
-                gr = r;
-                gp = 4 * aft as usize;
-                gs = if aft as usize == ns {
-                    0
-                } else {
-                    4 * (aft as usize + 1)
-                };
-            } else {
-                gl = n + 1;
-                gr = n + 1;
-            }
-        }};
-    }
-    macro_rules! adv_i {
-        () => {{
-            let [r, p] = get_gap(i, ii);
-            if r <= n {
-                ii += 1;
-                let aft = p >> 16;
-                il = r - (p & 65535);
-                ir = r;
-                ip = if aft == 0 { 3 } else { 4 * aft as usize + 1 };
-                let succ_id = cells_buf[ip & 65535] >> 16;
-                is_ = if succ_id == 0 {
-                    3
-                } else {
-                    4 * succ_id as usize + 1
-                };
-            } else {
-                il = n + 1;
-                ir = n + 1;
-            }
-        }};
-    }
-    adv_g!();
-    adv_i!();
-
-    while gl <= n || il <= n {
-        if gl < il {
-            let hi = gr.min(il);
-            let w = hi - gl;
-            last += 1;
-            if last >= max_id {
-                return None;
-            }
-            let off = 4 * ((last as usize) & 16383);
-            cells_buf[off] = ((gp >> 2) as u32) | (((gs >> 2) as u32) << 16);
-            cells_buf[off + 1] = (nb >> 2) as u32;
-            cells_buf[off + 2] = w;
-            cells_buf[off + 3] = 0;
-            cells_buf[gp & 65535] = (cells_buf[gp & 65535] & 65535) | (last << 16);
-            cells_buf[gs & 65535] = (cells_buf[gs & 65535] & !65535) | last;
-            cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (last << 16);
-            gp = off;
-            nb = off + 1;
-            if hi == gr {
-                adv_g!();
-            } else {
-                gl = hi;
-            }
-        } else if il < gl {
-            let hi = ir.min(gl);
-            let w = hi - il;
-            last += 1;
-            if last >= max_id {
-                return None;
-            }
-            let off = 4 * ((last as usize) & 16383);
-            cells_buf[off] = (na >> 2) as u32;
-            cells_buf[off + 1] = ((ip >> 2) as u32) | (((is_ >> 2) as u32) << 16);
-            cells_buf[off + 2] = w;
-            cells_buf[off + 3] = 0;
-            cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (last << 16);
-            cells_buf[ip & 65535] = (cells_buf[ip & 65535] & 65535) | (last << 16);
-            cells_buf[is_ & 65535] = (cells_buf[is_ & 65535] & !65535) | last;
-            na = off;
-            ip = off + 1;
-            if hi == ir {
-                adv_i!();
-            } else {
-                il = hi;
-            }
-        } else {
-            let hi = gr.min(ir);
-            let w = hi - gl;
-            removed += w;
-            if na + 1 == nb {
-                let joined = cells_buf[(na + 2) & 65535] + w;
-                if joined > super::CERTIFIED_WIDTH {
-                    return None;
-                }
-                cells_buf[(na + 2) & 65535] = joined;
-            } else {
-                last += 1;
-                if last >= max_id {
-                    return None;
-                }
-                let off = 4 * ((last as usize) & 16383);
-                cells_buf[off] = (na >> 2) as u32;
-                cells_buf[off + 1] = (nb >> 2) as u32;
-                cells_buf[off + 2] = w;
-                cells_buf[off + 3] = 0;
-                cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (last << 16);
-                cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (last << 16);
-                na = off;
-                nb = off + 1;
-            }
-            if hi == gr {
-                adv_g!();
-            } else {
-                gl = hi;
-            }
-            if hi == ir {
-                adv_i!();
-            } else {
-                il = hi;
-            }
-        }
-    }
-
-    assert!(na >= 4 && nb >= 4 && (last as usize) < most && removed < n);
-    let first_pa = cells_buf[0] >> 16;
-    let first_pb = cells_buf[3] >> 16;
-    cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (first_pa << 16);
-    cells_buf[(4 * first_pa as usize) & 65535] =
-        (cells_buf[(4 * first_pa as usize) & 65535] & !65535) | ((na >> 2) as u32);
-    cells_buf[0] = (cells_buf[0] & 65535) | (cells_buf[2] & !65535);
-    cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (first_pb << 16);
-    cells_buf[(4 * first_pb as usize + 1) & 65535] =
-        (cells_buf[(4 * first_pb as usize + 1) & 65535] & !65535) | ((nb >> 2) as u32);
-    cells_buf[1] = (cells_buf[1] & !65535) | (cells_buf[3] & 65535);
-    cells_buf[2] = 0;
-    cells_buf[3] = 0;
-    Some((last + 1, removed))
-}
-
 #[inline(always)]
 #[allow(clippy::too_many_arguments)]
 fn project_gaps(
@@ -1247,29 +918,245 @@ fn project_gaps(
     let most = 3 * ns + 3;
     assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
     assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
-    if ns < 16 || most > 16383 {
+    let image = &mut hdr[..WORDS * ns];
+    let base = crate::open::starts(*thin);
+    let mut write = crate::open::starts(*thick);
+    let mut last = 0u32;
+    let (mut x, mut widest) = (0u32, 0u32);
+    let mut kept = 0u32;
+    a[..4].fill(0);
+    if ns == 0 {
         return None;
     }
-    let (cells_buf, rest) = a.split_first_chunk_mut::<65536>()?;
-    let (g, rest) = rest.split_first_chunk_mut::<16384>()?;
-    let i = rest.first_chunk_mut::<16384>()?;
-    let image = &mut hdr[..WORDS * ns];
+    let mut removed = 0u32;
+    // Every crossing closes one stable F slice. Include a strip which
+    // crosses the right boundary only if its left edge is strictly below it.
     let mut active = [0u32; 256];
-    let widest = domain_nodes(
-        ns,
-        n,
-        m,
-        thin,
-        thick,
-        strips_raw,
-        image,
-        &mut cells_buf[..4 * (ns + 1)],
-        g,
-        meta,
-        &mut active,
-    )?;
-    let widest = image_links(n, m, widest, image, cells_buf, i)?;
-    let (slots, removed) = merge_gaps(ns, n, most, g, i, cells_buf)?;
+    let mut fb = 0;
+    let mut begin = 0;
+    let mut next = meta.first[1];
+    meta.ret_start[0] = 0;
+    macro_rules! before {
+        ($from:expr, $stop:expr, $byte:expr) => {
+            while next < $stop {
+                let end = write[fb] + u32::from($byte == fb && $from < next);
+                active[fb] = begin | (end << 16);
+                fb += 1;
+                meta.ret_start[fb] = kept - $from.saturating_sub(next);
+                if fb == 256 {
+                    break;
+                }
+                begin = write[fb];
+                next = meta.first.get(fb + 1).copied().unwrap_or(n);
+            }
+        };
+    }
+    // Position on L is the positive A name. The initial A predecessor of
+    // S is the preceding ordinal. A later G can be inserted between them.
+    let mut count = 0u32;
+    let guide = 10 * (ns + 1);
+    let (domain, pairs) = a[..4 * most].split_at_mut(guide);
+    let cells = &mut domain[..4 * (ns + 1)];
+    for (strip, cell) in strips_raw
+        .chunks_exact(3)
+        .zip(cells[4..].chunks_exact_mut(4))
+    {
+        let [from, thin_before, wb] = *row::<3>(strip, 0);
+        let c = (wb & 255) as usize;
+        let w = wb >> 8;
+        assert!(from >= x && from.checked_add(w).is_some_and(|e| e <= n));
+        let gap = from - x;
+        kept += gap;
+        before!(from, from + w, c);
+        // One candidate per strip, at most one advance. The candidate
+        // over a zero gap is overwritten at the next iteration.
+        *row_mut::<2>(pairs, count as usize) = [from, (last << 16) | gap];
+        count += u32::from(gap != 0);
+        widest = widest.max(gap).max(w);
+        let k = write[c] as usize;
+        let id = last + 1;
+        *row_mut::<4>(cell, 0) = [last | ((id + 1) << 16), 0, w, flat_atom(c as u8)];
+        *row_mut::<WORDS>(image, k) = [base[c] + thin_before, id, from, w];
+        last = id;
+        write[c] += 1;
+        x = from + w;
+    }
+    if x < n {
+        kept += n - x;
+        widest = widest.max(n - x);
+        *row_mut::<2>(pairs, count as usize) = [n, (last << 16) | (n - x)];
+        count += 1;
+    }
+    before!(n, n + 1, 256);
+    assert_eq!(kept, m);
+    assert_eq!(last as usize, ns);
+    if widest > super::CERTIFIED_WIDTH {
+        return None;
+    }
+    let mut at = (guide / 2) as u32;
+    let stop = at + count;
+    // The positive A list initially contains every S in L order. Inserting
+    // a remaining G after p (possibly zero) works at either end.
+    a[0] = last | (1 << 16);
+    a[4 * ns] &= 65535;
+    // Negative A, negative B and positive B accumulate independently.
+    // The temporary heads are sentinel words 2, 1 and 3. A word index
+    // shifted right by two gives the preceding node id, even at a head.
+    let (mut na, mut nb, mut pb) = (2usize, 1usize, 3usize);
+    let (mut pa, mut pn, mut pp) = (0u32, 0u32, 0u32);
+    macro_rules! append {
+        ($tail:ident, $prior:ident, $side:expr, $next:expr) => {{
+            let id = $next;
+            a[$tail] = $prior | (id << 16);
+            $prior = ($tail >> 2) as u32;
+            $tail = 4 * id as usize + $side;
+        }};
+    }
+    macro_rules! slot {
+        ($width:expr, $top:expr) => {{
+            last += 1;
+            let off = 4 * last as usize;
+            a[off..off + 4].copy_from_slice(&[$top, 0, $width, 0]);
+        }};
+    }
+    let (mut l, mut r, mut after): (u32, u32, u32);
+    // The high 2(s+1) words hold s+1 checked pairs. Reading the
+    // qth G leaves space for 2s+2+q cells before the next pair:
+    // 4(2s+2+q) <= 10(s+1)+2q for 0 <= q <= s+1.
+    macro_rules! advance {
+        () => {{
+            if at < stop {
+                let [right, pack] = *row::<2>(a, at as usize);
+                at += 1;
+                r = right;
+                l = r - (pack & 65535);
+                after = pack >> 16;
+            } else {
+                [l, r, after] = [n + 1, n + 1, 0];
+            }
+        }};
+    }
+    advance!();
+    macro_rules! g_only {
+        ($width:expr) => {{
+            let pred = 4 * after as usize;
+            // Previous G insertions can have changed the low half of
+            // a[pred]. The next S is still the unmodified successor.
+            let succ = if after as usize == ns { 0 } else { after + 1 };
+            debug_assert_eq!(a[pred] >> 16, succ);
+            debug_assert_eq!(a[4 * succ as usize] & 65535, after);
+            let link = after | (succ << 16);
+            slot!($width, link);
+            a[pred] = (a[pred] & 65535) | (last << 16);
+            a[4 * succ as usize] ^= after ^ last;
+            append!(nb, pn, 1, last);
+        }};
+    }
+    macro_rules! i_only {
+        ($width:expr) => {{
+            slot!($width, 0);
+            append!(na, pa, 0, last);
+            append!(pb, pp, 1, last);
+        }};
+    }
+    macro_rules! common {
+        ($width:expr, $possible:expr) => {{
+            let w = $width;
+            removed += w;
+            if $possible && na + 1 == nb {
+                let joined = a[na + 2] + w;
+                if joined > super::CERTIFIED_WIDTH {
+                    return None;
+                }
+                a[na + 2] = joined;
+            } else {
+                slot!(w, 0);
+                append!(na, pa, 0, last);
+                append!(nb, pn, 1, last);
+            }
+        }};
+    }
+    // An unequal end consumes only the earlier gap. A common start
+    // trims the other side. Equal ends consume both gaps, with at
+    // most one left excess. Every new id has a distinct consumed gap.
+    macro_rules! consume {
+        ($left:expr, $right:expr) => {{
+            let mut b = $left;
+            let d = $right;
+            while r < d {
+                if l == b {
+                    common!(r - l, true);
+                    b = r;
+                } else {
+                    g_only!(r - l);
+                }
+                advance!();
+            }
+            if d < r {
+                if l == b {
+                    common!(d - b, true);
+                    l = d;
+                } else {
+                    i_only!(d - b);
+                }
+            } else {
+                if l == b {
+                    common!(d - b, true);
+                } else if l < b {
+                    g_only!(b - l);
+                    common!(d - b, false);
+                } else {
+                    i_only!(l - b);
+                    common!(r - l, false);
+                }
+                advance!();
+            }
+        }};
+    }
+    x = 0;
+    let mut mass = 0;
+    for entry in image.chunks_exact_mut(WORDS) {
+        let entry = row_mut::<WORDS>(entry, 0);
+        let rank = entry[0];
+        assert!(rank >= x && rank <= m);
+        let end = rank + mass;
+        if x < rank {
+            widest = widest.max(rank - x);
+            consume!(x + mass, end);
+        }
+        let id = entry[1];
+        assert!(id > 0 && id as usize <= ns);
+        append!(pb, pp, 1, id);
+        entry[1] = end;
+        mass += entry[3];
+        x = rank;
+    }
+    assert_eq!(mass + m, n);
+    if x < m {
+        widest = widest.max(m - x);
+        consume!(x + mass, n);
+    }
+    while r <= n {
+        g_only!(r - l);
+        advance!();
+    }
+    if widest > super::CERTIFIED_WIDTH {
+        return None;
+    }
+    // Close A and B as negative followed by positive. Clear every
+    // temporary sentinel word before passing the arena to elimination.
+    assert!(na >= 4 && nb >= 4 && pb >= 4 && (last as usize) < most && removed < n);
+    let first_a = a[0] >> 16;
+    let first_b = a[3] >> 16;
+    a[na] = pa | (first_a << 16);
+    a[4 * first_a as usize] |= (na >> 2) as u32;
+    a[0] = (a[0] & 65535) | a[2];
+    a[nb] = pn | (first_b << 16);
+    a[pb] = pp;
+    a[4 * first_b as usize + 1] |= (nb >> 2) as u32;
+    a[1] |= (pb >> 2) as u32;
+    a[2] = 0;
+    a[3] = 0;
     let images = Images {
         records: image,
         m,
@@ -1286,7 +1173,7 @@ fn project_gaps(
     if !meta.positioned {
         meta.hits.clear();
     }
-    Some((slots, widest, removed))
+    Some((last + 1, widest, removed))
 }
 
 #[cold]

@@ -1,8 +1,12 @@
 # Which strip constructor, and does width-class spelling add to it?
 
 One registered i9 comparison, [bench-strip-constructor-lb64-i9](../../../bench/cooperative/bench-strip-constructor-lb64-i9.json),
-in place of the unrun ones in #4105 and #4106. It has not run. Those two stay open until this one
-passes review.
+in place of the unrun ones in #4105 and #4106.
+
+**Result, 26 December 2026: H81 passes and is taken, b2v9 passes, LB64 stops.** On Wikidata ×4 H81
+takes 0.9918 [0.9884, 0.9951] of stock's time, about 1 ms, and LB64 1.0332 [1.0290, 1.0373].
+[The read-back](../../../frontier/deltas/2026-12-26-strip-constructor-lb64-readback.md) has the
+figures. What follows, but for this paragraph and the one on `src/` below, was frozen before the run.
 
 The number at stake is one fresh public `decode_parallel` of Wikidata ×4 (838,800,784 bytes) at ten
 unrestricted workers on the i9-10900K: 125.77 ms for 0.5.38, and 83.88 ms at 10 GB/s.
@@ -20,9 +24,9 @@ any source whose digest differs.
 | `b2v9` | [b2v9](patches/b2v9.patch): the same result from three short passes (domain, image, merge of the gaps) instead of H81's one branchy pass | none |
 | `lb64` | [LB64 on b2v9](patches/lb64.patch): words are numbered by width class, so a page is spelled without a width lookup, and CRC seeds of long words are computed once | two calls, below |
 
-This pull request also makes the b2v9 change to `src/` itself, byte for byte the `b2v9` arm, so that
-what merges after a PASS is what was measured. If H81 is taken instead, its patch replaces it and
-the new head is reviewed again. The run reads none of it: every arm is built from git and a patch.
+At the run's pin `src/` held b2v9, byte for byte the `b2v9` arm. H81 was taken, so its patch has
+replaced it and `src/` is byte for byte the `h81` arm: what merges is what was measured. The run
+read none of it: every arm is built from git and a patch.
 
 What the ports changed from #4105 and #4106:
 
