@@ -115,6 +115,12 @@ waits and reacquisition. [The front predicate](FRONT-PROOF.md)
 explains why 1,724 finish broadcasts cannot be the first wake
 a waiter needs. The paper price is small. There is no fourth build.
 
+[The data behind a finish](VOLUME.md) amount to 274.36 MB on ×4.
+Job count alone can miss the fraction assigned to another thread by
+45.93 percentage points. Output length reduces this to 8.24 points.
+At least half the output changing hands would imply at least 116.30 MB
+of the logical data, with no direct inference about cache transfers.
+
 ## State at 07:59 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
