@@ -1,0 +1,178 @@
+{
+ "pr": 4101,
+ "head": "2622ecdb078cb9ca929df0aae9b64ebec7b879c0",
+ "given": "2622ecdb078cb9ca929df0aae9b64ebec7b879c0",
+ "ok": true,
+ "policy": "a60552acc7deef25c68515f50932acc87cb3634f",
+ "scope": {
+  "full": true,
+  "submit": true
+ },
+ "counts": {
+  "validated": 22,
+  "omitted": 10
+ },
+ "checks": [
+  {
+   "check": "frontier.yml/check",
+   "state": "validated",
+   "why": "run 51910906073 attempt 1"
+  },
+  {
+   "check": "no-ai-attribution.yml/no-ai-attribution",
+   "state": "validated",
+   "why": "run 51910906059 attempt 1"
+  },
+  {
+   "check": "pre-commit.yml/pre-commit (all files)",
+   "state": "validated",
+   "why": "run 51910906076 attempt 1"
+  },
+  {
+   "check": "CI.yml/check-commit",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/ledger",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/linux (ubuntu-22.04, x86_64, auto)",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/linux (ubuntu-22.04, aarch64, 2_28)",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/windows (windows-latest, x64)",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/macos (macos-15, x86_64)",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/macos (macos-15, aarch64)",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "CI.yml/sdist",
+   "state": "validated",
+   "why": "run 51910932659 attempt 1"
+  },
+  {
+   "check": "ab-recipe-validation.yml/plan",
+   "state": "validated",
+   "why": "run 51910932714 attempt 1"
+  },
+  {
+   "check": "ab-recipe-validation.yml/ab-recipe-validation",
+   "state": "validated",
+   "why": "run 51910932714 attempt 1"
+  },
+  {
+   "check": "test.yml/changelog-policy",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/scope",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/rust",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/moonshot",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/fuzz-smoke",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/submit",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/get-python-versions",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/python (*)",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "test.yml/typing",
+   "state": "validated",
+   "why": "run 51910932715 attempt 1"
+  },
+  {
+   "check": "aarch64.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "bench.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "cells-gap.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "fingerprint.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "general-dispatch.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "miri.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "occupancy.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "pmu.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "site.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "walk-stats.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  }
+ ],
+ "verdict": "validated"
+}

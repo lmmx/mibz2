@@ -1672,3 +1672,168 @@ all proofs including the peeled loop. PR #4101 is still at
 2622ecdb078c awaiting independent review. No grant requested.
 Next, finish V and R and the remaining exact checks. Use the
 measured counts to bound what the next CRC pass still re-reads.
+
+## F14 CI and F18 before further counts, 07:20 UTC
+
+The submitted [PR](https://github.com/lmmx/mibz2/pull/4101) has
+[22 validated checks](results/f14/checks.json) and ten inapplicable
+under a60552acc7. Checks verdict validated on 2622ecdb078c,
+full and submit scope. No independent review yet. Do not request
+a row grant without it. The separate research branch can continue.
+
+**F18.** Look at the CRC jump loop from the point of view of
+the completed tile. Each mark has an exact post-edit start, length,
+and seed. The next mark or the tile end sets the limit. The emitted
+destination belongs to the same fresh block. Is the relative position
+already small enough to remove repeated address checks or a load,
+and what else does a mark let the regular CRC loop infer? Use only
+F13 training Programs here. All three F17 designs keep these
+positions identical by construction.
+
+Searched evidence for seam, CRC action, CRC gap, adjacent LONG,
+residue, literal pack, u16 and width certificate. Read C01–C09
+and A129 from the first round again. In particular, do not credit
+a per-word position table for free, count regular and boundary
+loads separately and charge any chain of per-mark multiplications.
+No new sparse polynomial multiple, scalar reset per word or rescan
+of the tape for neighbours.
+
+**Forecast and rule.** Expect 97–100% of marked tiles to fit
+a 65,535-byte window, 90–99% of marks to have at least 65,536
+bytes from tile start to the end of the Program, 97–100% to fit
+a rebased 65,599-byte window, 90–100% of their jump powers to
+fit 2,047 and 40–75% of remainders below 16. At least half the
+masked bytes should come from gaps with a nonzero remainder.
+Expect 30–70% of regular groups in gaps with at least four each.
+Check every tile's marked starts, powers and masked ranges against
+F17b, including all terminal tiles and overlapping seams. Verify
+both layouts. Count capacities, tape changes, run sizes and exact
+fallback cases. No compiler or decoder experiment here. Only
+carry a 16-bit shortcut forward if the proof covers at least
+90% of jumps and the remainder has an exact safe costed path.
+Keep the CRC schedule and physical pin fixed.
+
+## F17 compiled paths and F18 outcome, 07:25 UTC
+
+N passes all four byte, malformed and budget runs with identical
+row digests including x4. [All release binaries](results/f17/arms.jsonl),
+[continuing paths](results/f17/routes.json),
+[static calculations](results/f17/static.json). Spot captures match
+the full extraction byte for byte. The vector miss costs seven/eight
+extra instructions on D/J and the R repeated miss costs eight/seven.
+All miss 4–6. V's first exit on J takes 58 vs 49, a second miss.
+V's hits cost 13/15 and R's 13/13. R's first eight take 60/65.
+No extra insertion, seed, CRC or call cost. V loses the projected
+increment on J, R improves on FI but loses to N on both splits
+and layouts. N's +0.350 ms held increment is in range. Keep the
+other exact checks in progress even for the losers. No decision
+on them before complete results.
+
+[F18](results/f18/train.json) reproduces all marked rows and the
+masked loads. All 3,042 marked tiles fit 65,535, maximum 49,031.
+Without rebasing 188,157/198,622 have room after tile start
+(94.73%). A 65,599-byte window rebased once per tile supports
+all marks, including start 65,535 of a final 64-byte group.
+99.96% of powers fit 2,047, although the maximum is 8,753.
+51.57% of seam remainders are below sixteen. 85.57% of masked
+bytes are from positive remainders. 436,671/654,830 regular groups
+(66.68%) occur in following gaps with at least four. All seven
+forecasts hold. This proof can be priced. A tile much longer
+than 65,535 is legal and must not truncate.
+
+**F18b before counting**. The easy cycle for one CRC jump loops
+back without a full following group. It accounts for only
+48,189/198,622 gaps. Before pricing the rest, identify the mixed
+cycle at zero through four following groups by its actual carryless
+multiplies and loads. Predict an extra 1–12 instructions to enter
+and exit the regular cycle, 27–29 per repeated group, no calls,
+two copies of the regular loop and no difference between N and FI.
+For a whole comparison, also count the first and final paths
+separately when the compiled structure permits it. Require agreement
+with the F13 regular and jump cycles, one affine repeated cost
+above a single group and trace-level number of visits. If the
+mixed path differs, charge the difference on each nonzero gap.
+Never extrapolate an unaccounted compiled path.
+
+## F18b result and correction policy, 07:28 UTC
+
+[Compiled loops](results/f18/routes.json) via [tile_routes](tile_routes.py).
+All twelve binaries have the same costs within each layout. The
+F13 shortest walk around a jump uses the *last* mark on the
+lookahead branch then loops like a *nonfinal* mark. On an interior
+jump, loading the array pointer and the next start takes two more
+instructions. Thus 71/74, versus 69/72. A real following run
+costs four to start and finish, plus 28 per group. There are
+also 27 per group in the initial run, six to enter and leave
+that run. All five F18b forecasts hold, with a fixed-size
+prefix copy call before the loops and a 232-instruction final
+64-byte reduction, including ret. The variable-length argument
+to the prefix copy is the first mark start modulo 64.
+The new evidence corrects the interior cost on all arms. The
+initial precondition and first vector step lower to four static
+products. The nine logical operations in our counters include
+the precondition and the zero lanes. Continue to use that stricter
+count for the work gate. Distinguish it from retired hardware work.
+
+**F18c.** Starting at F13 and F17, subtract the newly identified
+two instructions per nonterminal mark, four per gap with at least
+one full group and one per full post-jump group. Leave the originally
+amortized prefix and collapse costs in the common baseline.
+Forecast a further x4 debit of 0.055–0.11 ms on each layout
+and unchanged ordering among designs. Never relax a stopped
+classification. Publish previous and corrected estimates together.
+Start on training only. Do the held calculation after deciding
+what to build. This is separate from the physical rule and remains
+a static estimate irrespective of the size of the correction.
+
+**F18d.** Count opportunities to merge a 1–16 byte nonempty seam
+with its next full group. Predict 20–40% of jumps qualify, with
+35–65% outcome changes if tested at each mark. Also count 32
+and 48, zero remainders separately and full group counts with
+terminal marks excluded. Check the first partial window against
+the actual beginning of the Program, where a backward 64-byte
+load may be invalid. Expect 95–100% to be valid overall, fewer
+than 100% on first marked tiles. No new decoder.
+
+## F18c/d outcome and F19 registration, 07:33 UTC
+
+[Window analysis](WINDOWS.md). The omitted two loads and mixed
+cycle corrections jointly debit 1,620,345 static instructions
+in training, about 0.077 x4 ms. Ranking unchanged and in range.
+A small positive seam followed by at least one group occurs 33.05%
+of the time, with 48.90% transitions. A 64-byte prefix load
+ending at the first remainder fits in 96.32% of marked tiles,
+only one out of 113 initial marked tiles. All in range. See the
+recorded checks for the initial failures as well as the final
+identities. The reviewed path still has no independent review
+as of the last check.
+
+**F19.** Price at least 25 variants on *training* on top of the
+F18 correction to N. Compare each saving to the unchanged
+F13 hardware candidate separately if helpful. Account for
+pointer and mark changes, entering the regular run, fixed frame
+or scalar fallbacks, calls, moved loads, initialization, and
+extra arithmetic. Compare a shorter last reduction with carrying
+the unreduced state. For each interval with a special case use
+the outcome changes from the actual ordered marks, with the
+F16 central scenario and high-miss sensitivity. A favourable
+instruction-count estimate may retire 85% of incremental slots
+at most. Charge each new instruction fully. Give no hardware
+memory benefit for masked operands on their own. A different
+instruction mix does not earn independent savings on both memory
+and issue. Keep removals ×0.90, additions ×1.25 for stress.
+
+Expect 0.03–0.18 ms extra at best, positive for a sentinel
+paired with the 16-bit load window, under 0.06 ms for the
+close by itself. Expect no positive combination under full
+stress and no profitable data-dependent lane merge on its own.
+Build at most the top three by incremental savings in the
+weaker layout, requiring +0.02 ms centrally and a proved
+fallback. If two or more of those are near-identical variants
+of the closing register, take only the higher price within
+each of the following three policies. Preserve the original
+per-tile close, replace it by a shorter one, or continue into
+the next tile without closing. Prefer the best original-close
+control as an ablation over a second minor variant. Keep
+separate any design that changes when marks are issued by the
+speller. Do not build a fourth. No F19 choices on held evidence.
