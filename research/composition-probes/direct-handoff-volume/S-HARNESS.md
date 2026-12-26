@@ -44,3 +44,40 @@ The uninstrumented tree contains the final formatting and the unit test.
 Next, compare both layouts' code and operation counts, the paired old
 writer certificate, error triples and all output bytes. Keep elapsed
 measurements off this machine.
+
+## Local replay
+
+Use an empty scratch directory `$S` and set `P` from the repository root.
+Use Python 3.11 or newer, a Rust installation with 1.99.1, locked crates
+already fetched, GNU objdump, patch, tar, Valgrind 3.24 and libc debuginfo.
+The pre-existing files `corpora/wikidata.bz2` and
+`corpora/wikidata-distinct.bz2` are from `bench/wikidata.py` and
+`bench/wikidata_distinct.py` with their respective repository JSON pins
+and archived chunks on `bench-data`. For the construction sequence see
+`research/composition-probes/program-retained-ranks/i9/run.sh`.
+The four-copy file is four bytewise concatenations of the first.
+[The manifest](results-S/manifest.txt) pins the resulting files.
+
+    P=research/composition-probes/direct-handoff-volume
+    export RUSTUP_TOOLCHAIN=1.99.1
+    unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
+    cargo build --release --offline --locked --example ab --example cut
+    target/release/examples/ab gen "$S/guards" 16
+    python3 -B "$P/inputs.py" references "$S/inputs" --guards "$S/guards"
+    python3 -B "$P/inputs.py" mutations "$S/inputs"
+    python3 -B "$P/inputs.py" manifest "$S/inputs" --guards "$S/guards"
+    for step in stage build dis lib audit valid mutants count; do
+        python3 -B "$P/local.py" "$S" "$step" || break
+    done
+    python3 -B "$P/read_s.py" "$S"
+    python3 -B "$P/archive.py" "$S" "$S/counters.tar.xz"
+
+The count step also accepts `--debug DIRECTORY` for out-of-tree libc
+debuginfo. Each phase is separable by layout and arm. The initial default
+counts used the same Valgrind options directly from a shell. Binary and
+disassembly digests can depend on build paths and debug lines. Compare
+the actual instructions and routes. The [counter archive](results-S/counters.tar.xz)
+contains the original eight traces, eight call graphs and four disassembly
+extracts. SHA-256 is `b92e0e33227e12ac3ac640a25f7ac2dcb0e5a61f9bb877f0c35b758f7a4ac35c`.
+The packer reopens the archive and checks every member. No reference or
+candidate bytes are stored with the reports.

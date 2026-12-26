@@ -1,0 +1,31 @@
+blocks wikidata 431 matching default+jcc32 base 8a96d673992506710e139ad129eb6e63fcb9d57a7025575a4c2025cc4023bd16 s 69bcf534f1fc69a87f3d98ecac0ae72fb20460c9c84b73eba6072419255d3027
+routes literal=196 program=233 runs=2
+counts len=209700196 ranks=232 links=26368392 bands=826786 baseline_keys=1632878 aa=41827 chunk_cross=18802 epoch_cross=13339 recovered=232 keys=195095 probes=86820
+aa/bands 0.050590 keys/baseline 0.119479 partition/block 374.224
+untouched 199 bytes 908873
+pair default wikidata Ir Bc Bcm Bi Bim
+base events 100627154 12633675 1373178 10 1 boundary 232 wire_fwd_edges_aa::<1008, 1024> 233 wire-score 117099490 recover-score 0 score 117105290
+s events 72206222 7398941 980635 11 0 boundary 232 wire_fwd_edges_plain_avx2::<1008, 1024> 232 wire-score 77893693 recover-score 6068549 score 83973842
+ratios Ir=0.717562 Bc=0.585652 Bcm=0.714135 keys=0.119479 paid=0.717080 recover/gross=0.154810 filter True
+forecast-range Ir True Bcm True keys True
+blocks held-256 256 matching default+jcc32 base 96b55fdf6cbbb812e1693db234248acbcebd994889c9f1943082b3bd48f0e42c s d2e2504c3e780db28a9cacd3aa9ec659aef0a9ba54fe8915966d48d5f3a46617
+routes literal=49 program=194 runs=13
+counts len=186300000 ranks=193 links=39082535 bands=998149 baseline_keys=1980458 aa=39882 chunk_cross=31752 epoch_cross=25180 recovered=193 keys=178943 probes=81859
+aa/bands 0.039956 keys/baseline 0.090354 partition/block 424.140
+untouched 63 bytes 12601159
+pair default held-256 Ir Bc Bcm Bi Bim
+base events 134445133 16294002 1712003 10 1 boundary 193 wire_fwd_edges_aa::<1008, 1024> 194 wire-score 154984344 recover-score 0 score 154989169
+s events 94324433 9332303 1329909 11 0 boundary 193 wire_fwd_edges_plain_avx2::<1008, 1024> 193 wire-score 104882276 recover-score 5391415 score 110283341
+ratios Ir=0.701583 Bc=0.572745 Bcm=0.776815 keys=0.090354 paid=0.711555 recover/gross=0.107619 filter True
+forecast-range Ir True Bcm True keys True
+pair jcc32 wikidata Ir Bc Bcm Bi Bim
+base events 105083605 12633658 1388685 11 0 boundary 232 wire_fwd_edges_aa::<1008, 1024> 233 wire-score 121742025 recover-score 0 score 121747825
+s events 73422058 7398941 981219 11 0 boundary 232 wire_fwd_edges_plain_avx2::<1008, 1024> 232 wire-score 78938078 recover-score 6247008 score 85196686
+ratios Ir=0.698701 Bc=0.585653 Bcm=0.706581 keys=0.119479 paid=0.699780 recover/gross=0.145964 filter True
+forecast-range Ir True Bcm True keys True
+pair jcc32 held-256 Ir Bc Bcm Bi Bim
+base events 140423566 16293985 1738801 11 0 boundary 193 wire_fwd_edges_aa::<1008, 1024> 194 wire-score 161284353 recover-score 0 score 161289178
+s events 95692586 9332303 1328801 11 0 boundary 193 wire_fwd_edges_plain_avx2::<1008, 1024> 193 wire-score 106068402 recover-score 5560146 score 111638198
+ratios Ir=0.681457 Bc=0.572745 Bcm=0.764205 keys=0.090354 paid=0.692162 recover/gross=0.100707 filter True
+forecast-range Ir True Bcm True keys True
+all-collected-cells-pass True any-recover-at-least-half False

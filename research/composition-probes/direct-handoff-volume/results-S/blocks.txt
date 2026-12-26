@@ -1,0 +1,50 @@
+blocks wikidata 431 matching default+jcc32 base 8a96d673992506710e139ad129eb6e63fcb9d57a7025575a4c2025cc4023bd16 s 69bcf534f1fc69a87f3d98ecac0ae72fb20460c9c84b73eba6072419255d3027
+routes literal=196 program=233 runs=2
+counts len=209700196 ranks=232 links=26368392 bands=826786 baseline_keys=1632878 aa=41827 chunk_cross=18802 epoch_cross=13339 recovered=232 keys=195095 probes=86820
+aa/bands 0.050590 keys/baseline 0.119479 partition/block 374.224
+untouched 199 bytes 908873
+blocks wikidata-x4 1724 matching default+jcc32 base 591e21d7c34a18aeb63dfa49197534ad4ae7f61da87d6f63d39e5ac84d07df9e s 90b6291a422d65c1f643d5f245be21fe77c48ef001122c002d6d3b9e82d6de2a
+routes literal=784 program=932 runs=8
+counts len=838800784 ranks=928 links=105473568 bands=3307144 baseline_keys=6531512 aa=167308 chunk_cross=75208 epoch_cross=53356 recovered=928 keys=780380 probes=347280
+aa/bands 0.050590 keys/baseline 0.119479 partition/block 374.224
+untouched 796 bytes 3635492
+blocks wikidata-distinct 3532 matching default+jcc32 base e2b29b0c3f91934a2ac8e9deec4807e50589c6ebe1b2550d61d11232bac5938d s ef41a029df8ef1b075f57390513f731a4aefc2e83b27378c47f5da85ccbbf156
+routes literal=561 program=2936 runs=35
+counts len=2671200000 ranks=2928 links=592432912 bands=15938599 baseline_keys=31617566 aa=654642 chunk_cross=480058 epoch_cross=390629 recovered=2928 keys=2830484 probes=1274868
+aa/bands 0.041073 keys/baseline 0.089523 partition/block 435.406
+untouched 604 bytes 36017209
+blocks held-256 256 matching default+jcc32 base 96b55fdf6cbbb812e1693db234248acbcebd994889c9f1943082b3bd48f0e42c s d2e2504c3e780db28a9cacd3aa9ec659aef0a9ba54fe8915966d48d5f3a46617
+routes literal=49 program=194 runs=13
+counts len=186300000 ranks=193 links=39082535 bands=998149 baseline_keys=1980458 aa=39882 chunk_cross=31752 epoch_cross=25180 recovered=193 keys=178943 probes=81859
+aa/bands 0.039956 keys/baseline 0.090354 partition/block 424.140
+untouched 63 bytes 12601159
+blocks text 52 matching default+jcc32 base 914ccd12939dd2e2c64408e379d9d36e961928fb786804d1fb169d1874dbaf63 s 914ccd12939dd2e2c64408e379d9d36e961928fb786804d1fb169d1874dbaf63
+routes runs=52
+counts len=55563809 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 52 bytes 55563809
+blocks pattern 88 matching default+jcc32 base c768d75b674c4dbdf09571e1b228063aef9856a2c71e3e4a8e9ae092a1c5a730 s c768d75b674c4dbdf09571e1b228063aef9856a2c71e3e4a8e9ae092a1c5a730
+routes literal=88
+counts len=78400000 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 88 bytes 78400000
+blocks random 36 matching default+jcc32 base 9bd35f532f682068240fd2f00ce2a5639d0ffb3c8f42a38c560f5be54b75f7e6 s 9bd35f532f682068240fd2f00ce2a5639d0ffb3c8f42a38c560f5be54b75f7e6
+routes literal=29 runs=7
+counts len=32000000 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 36 bytes 32000000
+blocks onebyte 2 matching default+jcc32 base 7c501ba5db03e234b72e55ef698805cdd91c8cdcf7ca7dfdbefef831bacf2e15 s 7c501ba5db03e234b72e55ef698805cdd91c8cdcf7ca7dfdbefef831bacf2e15
+routes runs=2
+counts len=80000000 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 2 bytes 80000000
+blocks runs 2 matching default+jcc32 base 7c36a20365cd01bf552fc17e4209c6d56ae61ec65c703424b8df6be8b5a8a3e8 s 7c36a20365cd01bf552fc17e4209c6d56ae61ec65c703424b8df6be8b5a8a3e8
+routes runs=2
+counts len=40000041 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 2 bytes 40000041
+blocks records 43 matching default+jcc32 base a791fcca28da4311810a6a0f3bcc8231eadb5b00d5d8e50554e04805c7e90db8 s a791fcca28da4311810a6a0f3bcc8231eadb5b00d5d8e50554e04805c7e90db8
+routes literal=40 runs=3
+counts len=38400000 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 epoch_cross=0 recovered=0 keys=0 probes=0
+untouched 43 bytes 38400000
+ordinary open 4 {'m': 796756, 'bands': 4288, 'huff_syms': 797796, 'out_bytes': 3599924, 'num_pages': 3340, 'rle1_runs': 80} wiring-proxy-ms=0.039924
+ordinary small 792 {'m': 0, 'bands': 0, 'huff_syms': 32388, 'out_bytes': 35568, 'num_pages': 0, 'rle1_runs': 12} wiring-proxy-ms=0.000000
+reach 928/932 0.995708 market gross-ms 1.721485
+charge probes-ms 0.381266 net-ms 1.340218 adjusted-ms 124.647211 ratio 0.991092
+charge keys-ms 0.641126 net-ms 1.080358 adjusted-ms 124.864428 ratio 0.992820
+paper-charge-filter True
