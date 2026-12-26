@@ -11,4 +11,4 @@ question = "Does hosting Open's self.edges (442 KiB/block) in the fresh dst outp
 draws_on = ["396adb69a776ceb39341c9a4f92aec4b82989a4d:research/composition-probes/fresh-output-pay-once", "e1a43808c12b5fd9e3b2947037d727cb35fcbc10:research/explorations/compressed-front-end", "b95d013c8803a65014a7b84bb305a2fd3fc3c377:research/uc-intermediate", "14d8ed5dcfb6ddd9dfda190e69baf6b3aab10e33:research/composition-probes/whole-call-pricing-0538"]
 checkpoint = "research/output-hosted-links-cliff"
 base = "8e2cd55097063b99e9683c058525523091b0445b"
-released = false
+released = true
