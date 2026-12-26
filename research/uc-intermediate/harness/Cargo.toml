@@ -1,0 +1,18 @@
+[package]
+name = "uc-intermediate-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Built against the checkout's own crate with its default features (the shipped route);
+# `moonshot` only makes `Runs::records` public (src/runs.rs) and changes no decoder code.
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+debug = 1
+
+[workspace]
