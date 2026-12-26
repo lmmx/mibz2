@@ -1,0 +1,10 @@
+id = "direct-handoff-volume-i9-queue"
+holder = "codex"
+instance = "ee10a0b72d869ca7"
+session = "5dc330e356fc"
+claimed_at = "2026-12-26T05:23:48+00:00"
+expires = "2026-12-26T06:23:48+00:00"
+owned_paths = ["bench/workstation-queue.txt", "bench/ab-validation-inputs.json", ".just/bench.just", "bench/cooperative/bench-direct-handoff-volume-i9.json", "bench/coop_measure.py"]
+mechanisms = ["workstation-queue"]
+base = "a60552acc7deef25c68515f50932acc87cb3634f"
+released = false
