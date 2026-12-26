@@ -1,4 +1,4 @@
-# Result H: lean Huffman lanes (built and attacked; repair under way)
+# Result H: lean Huffman lanes (built, attacked and repaired)
 
 Against `H-lean-lanes.md`, frozen at 02aa7023a and left as it was. Model cycles from traces of code that ran, thousands a block. Nothing was timed.
 
@@ -45,3 +45,19 @@ The 260 k above is for two full blocks of nearly equal length. Wikidata's full b
 - The end of the file, four copies and ten workers claiming in order: pairing to the last block saves 6.45 ms, stopping when a pair a worker is left 6.61, no loss at all 6.57. The rule at the end is worth about 0.1 ms.
 - ~~H with T, for the whole file: about 6.5 ms, not 6.9.~~ That took block 73's 652 k as the shipped mean. Priced over 19 blocks of all sizes the shipped stage is 699 k a full block, the pair 314 k:
   386 k saved, **7.0 ms** with the end of the file (`J-join.md`). One lane alone, by the same means: about 248 k, 4.6 ms. Still model prices.
+
+## After the repair
+
+All six findings were confirmed. Repaired: the header reader's bit count (now a permanent test), stale data after a refusal, unwind information, assembly for ELF only (one source now assembles for Linux, macOS and Windows; **run on Linux only**). Corrected as a claim:
+smaller roots do not help. Pairing: a lane can take the next block as soon as its own ends (`Decoder::each`).
+
+| thousands of cycles a block | one lane | two | three |
+|---|---:|---:|---:|
+| loop, blocks 73; 73+75; 71+73+75 (shipped 571) | 417 | 257 | 216 |
+| stage as run, header and tables included (shipped 645-652) | 438 | 277 | 235 |
+| stage, mean of the file, from 53 of 233 full blocks (shipped 680) | 465 | 314 paired, 304 refilled | 278, 265 refilled |
+
+- `J-join.md` has 314 for the paired stage and 699 for the shipped one, from another sample of 19: the same for the new stage, 19 more for the shipped one. The saving is therefore 366 to 385 k, not better known than that.
+- Exact in all 79 runs: every block of eight corpora, 60,000 headers, 150,000 blocks aimed at run ends, damaged copies, closed pages on both sides, overflow checks on, memcheck clean, 14 planted faults caught.
+- Kept: seven slots a lookup. Lost: a fourth lane (218 a block against 216), five lookups a refill, fetching roots ahead, the length in the top byte.
+- Three lanes are worth another 36 to 39 k a block (0.7 ms by the rate) and cost a third symbol buffer and a longer claim. Not in the join; it was forecast with two.
