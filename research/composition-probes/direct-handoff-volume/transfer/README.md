@@ -33,3 +33,33 @@ buffers and original control and trial logs still available
 The [full readback](../TRANSFER.md) passed on both layouts.
 The final command reproduces [verification](verified.txt) after
 the two disassembly reports have been written.
+
+## Worker launch and machine facts on the same source
+
+[Follow-up rule](../FOLLOW-RULE.md) at `4fbc949e9`. Retain the
+same control and its block, library, valid and malformed logs
+above. At `a60552acc7de` all program inputs have identical tree
+IDs. For each intervention, apply the published source changes
+to the original patched tree and compare every path and byte to
+the result of applying the intervention to the new parent.
+Exclude the top-level README and compare before adding hooks.
+
+[Both orders match](follow-source.txt), covering 233 files for
+T and 232 for D. Hash columns identify the touched files in
+`team/build.py`'s `FILES` or `admission/build.py`'s `IDS` order.
+The original S registration and both of its timing arms stay
+fixed.
+
+    d=$P/transfer
+    python3 -B "$d/follow.py" "$S" stage
+    python3 -B "$d/follow.py" "$S" build
+    for step in dis suites public team fs verify; do
+        python3 -B "$d/follow.py" "$S" "$step" || break
+    done
+
+Use `--layouts default` and `--layouts jcc32` on separate invocations
+to check one layout at a time after staging. The diagnostic logs
+live outside the build trees. The last step compares every stable
+mechanism summary against the original and emits a digest only
+on equality. Public error receipts and raw bytes are compared to
+the common, newer-parent control. No timing output is used.
