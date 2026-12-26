@@ -124,3 +124,39 @@ wire construction if applicable to at least 90% of training output.
 Use a bounded buffer only with a proof covering the last page overshoot,
 regardless of the measured maximum. F2 precedes the paper ranking.
 No implementation or workstation spend yet.
+
+## F2 receipt and F3 paper comparison, 03:10 UTC
+
+[Capacity and edit transitions](CAPACITY.md). Instrumented control
+remained exact and identical in D and J. One forecast missed. 77 out of
+6,370 edits changed the three-way width class. All edits were single-use.
+A sparse codebook fits on training but is not free. A fixed action budget
+is possible by counting visits to the page after the 32 KiB boundary.
+
+**F3 forecast.** Price ≥20 distinct mechanisms, including unsuccessful
+controls. Expect flat per-code work, additional tape passes and ordinary
+independent CRC calls per gap to have negative net value in at least
+one layout. Expect a phase-independent four-lane action at 129+ with a
+shared spelling decision to save 0.5–1.8 ms on the x4 call after overlap,
+and a 65+ action to recover less. Expect no single paper to close even
+one tenth of the 41.877 ms gap to 10 GB/s. These are predictions of
+the paper comparison only.
+
+**Terms and rule.** Use the rate sources in prices.py at this checkpoint.
+Extrapolate counts by 209,691,304 / 105,295,270 for x1 and leave all
+non-Program work and first touch intact. Convert CPU-ms per copy to x4
+wall-ms with the 0.5.35 direct-call efficiency. Show unattenuated free
+ceilings and apply the calibrated 0.1641 attenuation to every positive
+paid difference. Retain negative values in full. D and J have separate
+CRC and visit prices. The owner-supplied 6.67 GB/s reference is common
+to both, not an observation of J. Show the downside with removals at 90%
+and added costs at 125%. Rank by the worse of D and J. Require positive
+central paid savings in both layouts and ≥1 ms free room to build, plus
+a credible exact implementation and explicit scratch and fallback.
+Prefer two distinct approaches with the best margins, at most three.
+Prefer a shared decision with an actual scan saving over a stand-alone
+change when close. These screens decide where to invest engineering,
+not acceptance criteria. If none fit, use the limiting terms to redesign.
+Print every component and commit the table and rationale before any
+candidate. Freeze the exactness, transfer tests and action-specific
+predictions independently. No i9 spend in F3.
