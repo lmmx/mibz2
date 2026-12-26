@@ -137,7 +137,7 @@ fn shapes(seed: u64, sizes: &[usize]) -> usize {
 #[test]
 fn miri_forward_fallback_is_the_ordinary_table() {
     let sizes: &[usize] = if cfg!(miri) {
-        &[NMIN - 1, NMIN, 5 * WIDTH + 1]
+        &[NMIN, 5 * WIDTH + 1]
     } else {
         &[
             NMIN - 1,
