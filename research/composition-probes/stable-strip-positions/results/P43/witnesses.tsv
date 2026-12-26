@@ -1,0 +1,2 @@
+rule	block	kind	ordinal	expected	actual
+all	1	tape	2	(794739, 722, b']', b'}')	(794739, 43, b']', b'}')
