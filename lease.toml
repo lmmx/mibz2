@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Do the compressed-front-end table constructors, tree builder, and header parser (tables/, lanes/src/head.rs, lanes/src/tree.rs) preserve exact Kraft completeness, prefix-freeness, decode equivalence, and malformed-header rejection against shipped src/huff.rs and src/block.rs?"
 checkpoint = "research/cfe-tables-kraft-headers"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
