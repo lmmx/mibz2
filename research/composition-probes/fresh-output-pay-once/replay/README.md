@@ -35,3 +35,21 @@ At 17 to 32 cycles a line and 4.89 GHz:
 - scratch laid on any block's output but its own loses more than it saves;
 - 2 MiB pages would give back 3.0 to 5.7 ms in refetches (2.4 to 4.6 with a random victim). That is a price nobody had. What clearing 2 MiB costs a core on
   the i9 is still unknown.
+
+## Netting hosted links, and after A2
+
+Per block, LRU, links hosted against shipped: 3,931 fewer lines from DRAM, 741 fewer L3 hits, 950 more L2 hits, and **5,084
+output lines that are now found in L3 instead of L2**, because the kernel cleared them long before they are overwritten.
+A line from DRAM costs 17 to 32 cycles in the i9's own rows, which is its latency shared by some ten outstanding misses; by
+the same sharing an L3 hit is 5 to 7 (derived, not measured). So the net is 37,000 to 96,000 cycles a block: **0.7 to 1.8 ms**
+of the call, before the guess of a place, its misses and the lease are charged. The gross 1.3 to 2.4 ms above is not the prize.
+
+With A2 (#4104) applied and retraced (`data/replay-4-a2.txt`): 11,294 refetched lines against 11,239, and 7,299 against 7,308
+with links hosted. A2 removes stores, not lines: a tape that is zeroed and then written brings in the same lines. The trace is
+one worker, so the oversized buffers that A2 also ends at ten workers are not in it.
+
+## An exchange rate
+
+Between eight and ten workers each worker's share of L3 falls by 512 KiB and a block refetches 5,075 more lines. So near the
+target, **64 KiB less live scratch or live output a worker is worth about 630 lines a block, 0.2 to 0.4 ms of the call**, whatever
+buffer it comes from. It is a slope at one point of a simulated curve, for ranking ideas, not for promising gains.
