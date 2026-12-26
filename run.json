@@ -5,11 +5,11 @@
   "custodian": "73f498af0eaf7c8c",
   "custody_deadline": "2026-12-26T23:28:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; P1 retired (research/cfe-lanes-semantics @ 7fc4c2432473, hold released, depart --repo exit 0, cleared 1 orphan lean PID 78892); awaiting P2 audit and P3-P5 completion; native archives=0; verified terminal retirements=1; outstanding custody=4",
+  "reason": "pref swarm, owner bound 5; P1 retired (research/cfe-lanes-semantics @ 7fc4c2432473, hold released, depart --repo exit 0, cleared 1 orphan lean PID 78892); P2 retired (research/cfe-interface-price-audit @ b192d8025dab, hold released, depart --repo exit 0, 0 orphans); awaiting P3-P5 completion; native archives=0; verified terminal retirements=2; outstanding custody=3",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T21:28:10Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T21:51:16Z"
+  "updated_at": "2026-12-26T21:51:26Z"
 }
