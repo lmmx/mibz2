@@ -1,4 +1,5 @@
-//! usage: cfe-counterexamples DIR : the made blocks as files in DIR, each a stream of its own, for a comparison of whole decoders
+//! usage: cfe-counterexamples DIR : the made blocks as files in DIR, each a stream of its own with no end mark; `whole.py` sets them between sound ones
+//! and has whole decoders compared
 use cfe_counterexamples::*;
 
 fn main() {
@@ -15,13 +16,13 @@ fn main() {
         ("strips-the-most".into(), block(&xyz, &balanced(5), &[turns(NARROW_STRIPS, 5), vec![2]].concat(), 0, 2, 0).done(0)),
     ];
     made.extend((0..8).map(|lead| (format!("steps-{lead}"), steps(lead, 28, 2))));
-    made.extend((0..4).map(|k| (format!("tight-{k}"), tight(g, 3000))));
+    made.extend((0..4).map(|k| (format!("tight-{k}"), tight(g, 400))));
     made.extend([0, 65_535, 65_536, 65_567, 65_600].map(|p| {
         let s = [turns(4096, 4), turns(2, 5), turns(10_000, 2)].concat();
         (format!("rows-{p}"), block(&xyz, &balanced(5), &s, p, 2, 0).done(0))
     }));
     let good = block(&xyz, &balanced(5), &turns(20_000, 4), 77, 2, 0);
-    // the end mark follows the first block nowhere: every file ends in an error, which two decoders must agree on
+    // (every file ends in an error, which two decoders must agree on)
     for (name, b) in &made {
         std::fs::write(dir.join(format!("{name}.bz2")), [b"BZh9", &b[..]].concat()).unwrap();
     }

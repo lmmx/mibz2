@@ -23,7 +23,7 @@ way that lanes are refilled have changed since**, so each finding is put to the 
 | 1 | `Dense::front` alone takes blocks that `runs::ranks::admits` refuses. `librustc_driver`'s block 149: 35 stand-ins read as ranks; a byte twice in the alphabet: panic | reproduced: their test passes, which asserts the fault | **mended**: `front` asks `admits`, and for BMI1, before anything else | never had it: `Front::front` is the one caller of `attempt` and asks `admits` first; `attempt` is `unsafe` and says so |
 | 2 | the reader of code lengths skips 57 bits of 56 | reproduced (a panic with checked arithmetic, else harmless) | **mended**: at most 56; all alignments, 0 to 1,000 steps, tested | has the mended reader |
 | 3 | a refused header leaves the last block's symbols in a `Block` that is used again | reproduced | **mended**: both buffers emptied before the header is read | cannot arise: a refused block gives `None`, and there is no `Block` |
-| 4 | the refill bound `64 + 17` has nothing to spare: 53 bits used before the fourth lookup, reached in real files | – | kept, and now a test that fails at `64 + 18` | same source file |
+| 4 | the refill bound `64 + 17` has nothing to spare: 53 bits used before the fourth lookup, reached in real files | – | kept. The loop meets the bound in one place only: a code of 17 bits that ends a run, for the next run reads the register again and keeps no bit past the sure ones. Within a run 47 bits are left and not 39. A first test of long codes within runs passed at `64 + 18`; the present one puts them at the runs' ends | same source file |
 | 5 | a store of 4 bytes may pass the last symbol by 4; places of symbol 256 fit | – | kept (`SLACK` = 4, `MAX_OUT` places where the alphabet is 258) | kept |
 | 6 | the run end reads 8 bytes before `inp`; sound because a header comes first | – | kept: `read` refuses a block that ends past the input, and its contract says that the bit is past byte 8 | kept |
 | 7 | BMI1 is used and `admits` does not ask for it | – | asked for beside it | `able` asks for AVX2, BMI1, BMI2, LZCNT, POPCNT once, when a worker's front is made |
@@ -43,7 +43,7 @@ compile in Cargo's `dev` profile or with `-C force-frame-pointers=yes`. A decode
 
 `counterexamples/` has every input above as a test that must hold: header steps at all alignments, refused blocks between sound ones in one to three lanes with buffers used again, twelve kinds of
 bad header, every cut, symbol 256 about group ends, tight registers, the 2,294-cell table, `librustc_driver`'s block 149, admission, strips at the most, rows about 2^16. `mutants.py` takes each repair out again in a copy and
-asks that the right test fails. `cfe-counterexamples DIR` writes the made blocks as files, for whole decoders side by side.
+asks that the right test fails. `cfe-counterexamples DIR` writes the made blocks as files, and `whole.py` sets them first, last, between sound blocks and next to one another, with and without the room that a pair wants. The joins J and J1 as built on 26 December, 22:30, say what the stock decoder says on all 199 files at 1, 2 (J only) and 10 threads, 796 lines a pair of thread counts, error for error. To be run again on the finished join.
 
 ## Prices
 
@@ -75,7 +75,7 @@ place (8 bytes), `walk` then reads what the loops read, and a worker keeps 64 KB
 | | saved a block | by 0.0185 ms | less a quarter |
 |---|---:|---:|---:|
 | frozen | 738 (660-755) | 13.6 ms (12.1-13.9) | 10.2 ms |
-| **reconciled** | **723** (685-738) | **13.3 ms** (12.3-13.6) | **10.0 ms** |
+| **reconciled** | **723** (689-738) | **13.3 ms** (12.3-13.6) | **10.0 ms** |
 
 (0.1 ms is off each wall figure for the end of the file, and 0.3 more in the lower case.) The stop rules stay where they were: less than 600 saved over the sample, or a later stage dearer by more than 15.
 

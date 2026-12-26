@@ -137,19 +137,29 @@ pub fn deepest() -> Vec<u8> {
     l
 }
 
-/// A block whose lookups use up the bit register: codes of 17 bits, each followed by codes of ten bits that differ in the last one. After a code of
-/// 17 bits the loop may have 57 bits left, or it refills; with 57 the fourth lookup after it would want one bit more than there is
-pub fn tight(g: &mut Rng, symbols: usize) -> Vec<u8> {
+/// A block whose lookups use up the bit register. Every run is of 50 symbols and ends in a code of 17 bits; the next begins with codes of ten bits that differ in
+/// the last one. A run's end reads the register again, with 63 - k bits for certain, where k was at most 7 before the long code: with 17 more there
+/// are 39, and four lookups want 40. So the loop refills from 17 bits on. (Within a run the long code leaves 47, and no block would tell)
+pub fn tight(g: &mut Rng, groups: usize) -> Vec<u8> {
     let used: Vec<u8> = (0..=255).collect();
     // 127/128 by codes of seven bits, 7/1024 of ten, the last root pattern with codes of 17
     let lens: Vec<u8> = (0..258).map(|s| if s < 127 { 7 } else if s < 134 { 10 } else { 17 }).collect();
-    let mut v = vec![];
-    while v.len() < symbols {
-        v.extend((0..g.below(4)).map(|_| g.below(127) as u16));
-        v.push(134 + g.below(122) as u16);
-        v.extend((0..5).map(|_| 127 + g.below(7) as u16));
+    let c = codes(&lens);
+    let mut b = Bits::default();
+    b.head(0, false, 0, &used, 2, groups + 1);
+    // (the tables are the same; the selectors take turns, so that every group is a run)
+    b.push(0, 1);
+    (0..groups).for_each(|_| b.push(0b10, 2));
+    (0..2).for_each(|_| b.lengths(&lens));
+    let mut put = |s: usize| b.push(c[s].into(), lens[s].into());
+    for _ in 0..groups {
+        let ten = 4 + g.below(4);
+        (0..ten).for_each(|_| put(127 + g.below(7)));
+        (0..49 - ten).for_each(|_| put(if g.below(8) == 0 { 127 + g.below(7) } else { g.below(127) }));
+        put(134 + g.below(122));
     }
-    block(&used, &lens, &v, 0, 2, 0).done(64)
+    put(257);
+    b.done(64)
 }
 
 /// The lanes' stage against the shipped one, `n` blocks in one loop; what differs

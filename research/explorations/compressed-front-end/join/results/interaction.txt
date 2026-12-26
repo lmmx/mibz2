@@ -1,4 +1,4 @@
 I(X) = (J - JX) - (S - X), a full block, by stage. Counts: thousands of U and of instructions. Model: thousands of cycles.
 
 I(B): J JB not measured yet
-I(L): J JL L not measured yet
+I(L): J JL not measured yet

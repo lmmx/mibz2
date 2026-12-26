@@ -121,7 +121,7 @@ fn the_last_bit_of_the_register() {
     let mut d = Decoder::<Quick>::default();
     let g = &mut Rng(0xCFE0_0011);
     for k in 0..24 {
-        holds(&mut d, &format!("tight block {k}"), &tight(g, 3000));
+        holds(&mut d, &format!("tight block {k}"), &tight(g, 60));
     }
 }
 

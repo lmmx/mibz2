@@ -2,3 +2,15 @@ Ratios of U here and in the b2v9/LB64 comparison's results/counts.tsv (default l
 plan in counts.txt; the pool's own work is in neither.
 
 pair          set       part             U_base here     published  ratio here   published  issue only   published
+b2v9/stock    wikidata  plan               689461749     687291603     0.95219     0.95140     0.97333     0.97344
+b2v9/stock    wikidata  finish             196145794     196167312     0.99964     1.00009     1.00000     1.00000
+b2v9/stock    wikidata  plan+finish        885607544     883458915     0.96270     0.96221     0.97901     0.97910
+b2v9/stock    h06       plan               644849402     644280162     0.97025     0.96954     0.98380     0.98384
+b2v9/stock    h06       finish             162101760     162091414     0.99934     0.99989     1.00000     1.00000
+b2v9/stock    h06       plan+finish        806951162     806371577     0.97609     0.97564     0.98724     0.98726
+lb64/b2v9     wikidata  plan               656497483     653887073     1.01217     1.01192     1.00986     1.00896
+lb64/b2v9     wikidata  finish             196075268     196184083     0.88620     0.88833     0.82496     0.82496
+lb64/b2v9     wikidata  plan+finish        852572752     850071156     0.98320     0.98340     0.96962     0.96888
+lb64/stock    wikidata  plan               689461749     687291603     0.96378     0.96274     0.98293     0.98216
+lb64/stock    wikidata  finish             196145794     196167312     0.88588     0.88840     0.82496     0.82496
+lb64/stock    wikidata  plan+finish        885607544     883458915     0.94653     0.94623     0.94927     0.94863
