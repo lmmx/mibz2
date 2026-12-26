@@ -193,13 +193,17 @@ class Expansion:
         return bid, edges, active, -sol.fun, len(self.pool)
 
 
-def proposal(piece, original, pivot):
+def proposal(piece, original, pivot, incremental=False):
     """Return a caller for the checked predecessor and same-path branches."""
 
     def run(q, allow, required):
         assert q is piece
         g = Expansion(piece, allow, pivot, required)
         g.seed(original, allow)
+        if incremental:
+            import warm
+
+            return warm.price(g)
         return g.optimize()
 
     return run

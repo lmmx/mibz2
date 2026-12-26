@@ -14,6 +14,7 @@ from scipy.sparse import coo_matrix
 import chain
 import find_joint
 import find_meet
+import recover_chain
 from together import Cover, MUL, gates
 
 # Only the optional price search depends on these hints. For orders with a
@@ -120,8 +121,15 @@ def solve(piece, original, proposal=propose):
                 best, witness = gain, x
         if best == ceiling:
             return None
-        if piece.upper(allow, bid, required) <= best:
+        bound = piece.upper(allow, bid, required)
+        if bound <= best:
             return bid
+        if not any(1.0e-6 < z < 1.0 - 1.0e-6 for z in active.values()):
+            alt = recover_chain.assignment(piece, allow, active)
+            if alt is not None and (value := piece.revenue(alt)) > best:
+                witness, best = alt, value
+                if best >= bound:
+                    return bid
         opts = [
             (abs(w - 0.5), a, b)
             for (a, b), w in active.items()
@@ -160,7 +168,12 @@ def build(root, folder):
             if not path.is_file():
                 generator = propose
                 if (label, i) in LARGE:
-                    generator = find_meet.proposal(q, c.original, LARGE[label, i])
+                    point = LARGE[label, i]
+                    # The first two complete component proofs used fresh LPs.
+                    # The remaining five reused a simplex basis across columns.
+                    generator = find_meet.proposal(
+                        q, c.original, point, incremental=point not in (0, 738)
+                    )
                 result = solve(q, c.original, generator)
                 with path.open("x") as f:
                     json.dump(result, f)

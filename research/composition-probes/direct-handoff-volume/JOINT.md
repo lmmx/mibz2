@@ -7,6 +7,38 @@ every worker to do either job, keep every release and all queue
 transitions. These are bounds on logical reuse. The decoder never
 made these counterfactual choices.
 
+## With intervening jobs
+
+**19.81–43.76 MB more could be kept on the planning worker** on
+the four ×4 orders at ten. These are simultaneous maxima at fixed
+order and releases. Even perfect choices recover just 57.0–63.1%
+of the sum of individually movable bytes. Joint use of the workers
+limits the gain. Keeping plans on their original workers would give
+only 34–40% as much. The [capacity check](DISTANCE.md) gives a
+reason to discount path membership alone.
+
+| Layout | Arm | Original local MB | Largest local MB | Gain MB | Gain vs fixed planners | Full / quarter exposure, ms |
+|---|---|---:|---:|---:|---:|---:|
+| default | control | 73.909 | 117.672 | 43.763 | 2.58× | 1.287 / .322 |
+| default | S | 80.779 | 119.630 | 38.851 | 2.79× | 1.143 / .286 |
+| JCC32 | control | 83.411 | 103.219 | 19.808 | 2.51× | .583 / .146 |
+| JCC32 | S | 74.829 | 112.801 | 37.972 | 2.95× | 1.117 / .279 |
+
+At 34 MB per ms the 0.620 ms debit is covered in three of four
+orders at full exposure and none at a quarter. These are gross
+prices on additional logical bytes. No guarantee of residence,
+a transfer, schedulability online, or time saved. The follow-up
+will not displace the three tested interventions.
+
+The ×4 forecasts held. **All four long-prefix fractions missed.**
+I expected less than one quarter of the individually movable bytes.
+Joint assignments retained an extra 26.06–47.78 MB, 35.9–42.8%
+of the individually movable stock. Moving planners matters much
+more there than the 0.98–3.55 MB available with planners fixed.
+This and the low modeled private-cache opportunity on that input
+are compatible. Many choices that keep a worker identity require
+intervening jobs.
+
 ## Immediate reuse
 
 If planning has to be the last job on that worker before writing,
@@ -65,12 +97,15 @@ reachable. [Tests](volume/chain-test.txt) check the path bound
 under 1,878 arbitrary price and edge restrictions and compare the
 optima to enumeration of 497,571 labelings over 175 instances.
 
-Status at 10:53 UTC. All 52 immediate maxima have witnesses and
-integer certificates. The original delayed-reuse search was
+All 52 immediate maxima have witnesses and integer certificates.
+The original delayed-reuse search was
 discontinued locally on the 23-choice component of the first
 eight-worker order. Its first potential bound was 6,126,068 bytes.
-The whole-path calculation closed it at 4,329,258. Work on bounds
-for the larger components and a combined proof archive continues.
+The whole-path calculation closed it at 4,329,258. On a different
+41-start piece, splitting the proof by which pairs pay overcame
+the loose choice of which individual predecessor to use. The
+fractional price suggested 4,901,345.5 bytes. Five integer leaves
+and a legal schedule establish 4,772,982.
 
 ### Two ends of the same path
 
@@ -108,3 +143,66 @@ the resulting reward. The [price tests](volume/chain-test.txt)
 check 5,634 orientation choices and 1,878 fee choices with signed
 prices. Upper verification takes only the price lists, branch
 splits and pivot. Every maximum still needs its own legal witness.
+
+### Closing the large components
+
+A fractional path solution can make an integer decision for every
+reward. On default control ×4, ten requested, piece 11, the first
+matching obtained by rounding predecessor weights paid 7,761,182
+bytes against a price of 8,614,370. Splitting that solution on a
+predecessor hit a solver warning. I discarded the split. At twenty,
+piece 5, rounding gave 6,552,802 against 7,231,336.
+
+[Reconstruct the paths](volume/recover_chain.py) by requiring each
+paid pair to use the same worker entry. Assign each remaining job
+one entry. If two jobs assigned to the same entry are missing a
+direct edge, require an intermediate job with that entry. Read
+each path in order and check every edge. This attained both root
+bounds without relaxing the checker. [Small tests](volume/recovery-test.txt)
+preserved all 2,106 requested pairs across 1,332 reconstructions.
+
+For the seven largest components by expansion the search uses
+path columns, five of those reusing the simplex basis. Running the
+latter after a fresh solver initially gave an error with different
+thread limits. The [incremental search](volume/warm.py) resets the
+numerical library's process-local scheduler between solves and
+treats every warning as failure. These dependencies are confined
+to proposing prices.
+
+## Recheck without an optimizer
+
+[Unpack the orders](volume/README.md#following-a-carrier) into
+`$d`. Use Python with assertions enabled. No compiler, new trace
+or solver is needed to check the [published proofs](volume/joint.json.xz).
+
+```sh
+v="$P/volume"
+python3 -B "$v/together.py" "$d" | diff -u "$v/joint.txt" -
+```
+
+Each record names the selected predecessor for every variable
+start in component order and gives an upper proof. The check
+replays the preserved vector and carrier records with the new
+worker labels, then compares the achieved reward and bound. Across
+52,704 plans and two objectives, all 104 maxima matched. For
+delayed reuse, 10 edge and 4 pair splits divide 374 components
+into 388 leaves. Of these, 79 need only the sum of rewards,
+301 use forward prices and 8 use two-ended prices. Immediate
+reuse has 357 trivial and 95 priced leaves.
+
+Optional independent price search in a **new** directory with
+SciPy 1.17.0 and NumPy 2.3.5. The incremental search uses private
+bindings in that SciPy version. Different search paths may change
+the assignments, certificates, secondary scores and leaf counts.
+Compare the primary scores (field 9 of `max`), gains and decisions.
+
+```sh
+python3 -B "$v/find_chain.py" "$d" "$d/regenerated"
+python3 -B "$v/together.py" "$d" "$d/regenerated/joint.json.xz" > "$d/recheck"
+for f in "$v/joint.txt" "$d/recheck"
+do
+    awk '/^max /{print $1,$2,$3,$4,$5,$6,$7,$8,$9,$10}
+         /^(compare |miss |decision |sensitivity |over_debit )/{print}' "$f" > "$d/${f##*/}.scores"
+done
+diff -u "$d/joint.txt.scores" "$d/recheck.scores"
+```

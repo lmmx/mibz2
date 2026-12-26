@@ -174,9 +174,11 @@ When both roles may change, [worker paths](PATH.md) show that
 61.7–81.9% of transferred bytes must still change workers at that
 order. Most of the rest would need a worker who did another job
 between publication and finish.
-If there can be no intervening job on that worker, the [best
-joint assignment](JOINT.md) keeps just 6.37–13.82 MB more local
-on the four orders at ten.
+The [best joint assignment](JOINT.md) keeps 19.81–43.76 MB more
+local on the four ×4 orders at ten. If there can be no intervening
+job on that worker, this falls to 6.37–13.82 MB. All 104 maxima
+have integer certificates. The forecast underestimated the
+opportunity on the four long orders.
 [Counting other jobs' writes](DISTANCE.md) leaves room for
 8.74–17.03 MB of originally switched data at pickup, even granting
 each job its own best path in a 256 KiB private LRU model. On
@@ -192,7 +194,7 @@ At least 78.6% of these bytes receive tape data in the same job.
 the fills in those orders. At an older per-byte price, with half the
 cost displaced to the next writer, this is 0.22–0.24 ms on paper.
 
-## State at 10:28 UTC, 26 December
+## State at 11:16 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.

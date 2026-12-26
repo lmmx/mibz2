@@ -229,7 +229,7 @@ class Cover:
             result[key(t.end)].terms.append(t)
         return list(result.values())
 
-    def replay(self, matching, window):
+    def replay(self, matching, window, trace=None):
         """Restore worker paths by propagating the ID of each original arrival."""
         assert set(matching) == set(self.pred) and len(set(matching.values())) == len(matching)
         owner = list(range(self.d))
@@ -244,6 +244,15 @@ class Cover:
             assert self.release[p] <= j.assigned and self.release[f] <= j.pickup
             trial.append(replace(j, planner=p, finisher=f))
         gates.walk(trial, self.d, window, self.mass)
+        if trace is not None:
+            rows, width, lines = trace
+            events = lines.copy()
+            for e, (kind, i, w) in enumerate(gates.ordered(trial)):
+                parts = events[e + 1].split()
+                assert (int(parts[0]), int(parts[2])) == (kind, i)
+                parts[1] = str(w)
+                events[e + 1] = " ".join(parts)
+            assert gates.r.verify(rows, width, events) == trial
         close = paths.observed(trial)
         same = empty = 0
         for i, (v, x) in enumerate(zip(trial, self.mass, strict=True)):
@@ -255,7 +264,7 @@ class Cover:
         assert empty <= same
         return (same, empty)
 
-    def check(self, mode, record, window):
+    def check(self, mode, record, window, trace=None):
         """Reconstruct one complete assignment and an exact integer upper bound."""
         fixed, possible, terms = self.rewards(mode)
         pieces = self.pieces(terms)
@@ -269,7 +278,7 @@ class Cover:
             assert group.bound(proof, counts) == v
             opt += v
             matching.update(x)
-        witness = self.replay(matching, window)
+        witness = self.replay(matching, window, trace)
         assert opt == witness[MODES.index(mode)] and opt <= possible
         return opt, possible, witness, len(pieces), counts["leaves"]
 
@@ -298,6 +307,8 @@ def report(root, archive):
     for label, d, rows, jobs in gates.cases(root):
         mass = list(map(gates.check.payload, rows))
         c = Cover(jobs, d, mass)
+        layout, arm, name, width = label.split()
+        logs = gates.r.trace_path(root, layout, arm, name, int(width)).read_text().splitlines()
         obs = c.replay(c.original, 4 * d)
         info = records.pop(label)
         assert set(info) == set(MODES)
@@ -310,7 +321,9 @@ def report(root, archive):
         limit = (local + prev["movable"], prev["local_idle"] + prev["remote_idle"])
         gains = []
         for k, mode in enumerate(MODES):
-            opt, possible, revenue, pieces, leaves = c.check(mode, info[mode], 4 * d)
+            opt, possible, revenue, pieces, leaves = c.check(
+                mode, info[mode], 4 * d, (rows, int(width), logs)
+            )
             assert obs[k] <= opt <= possible == limit[k]
             gain = opt - obs[k]
             gains.append(gain)
@@ -325,7 +338,6 @@ def report(root, archive):
         stats["jobs"] += len(jobs)
         if d == 1:
             assert local == sum(mass) and not extra and not close
-        name, width = label.split()[-2:]
         if name == "wikidata-distinct":
             mark("long", 4 * extra < prev["movable"])
         if name != "wikidata-x4" or width != "10":
