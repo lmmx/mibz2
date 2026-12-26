@@ -358,3 +358,28 @@ additional limits and cold-reuse tests are in `properties.py`.
 A raw control with the original header contents is not required.
 On each control use the same initialized length that the actual
 kernel saw, then poison the unused edge storage before use.
+
+## Empty operands
+
+Run `arm=x72` and `arm=c71` using the same builds and
+simulation boundaries as F03. For the separate proofs build
+`x72x` and `c71x` in census mode. Save the ordinary visit's
+stdout as before and capture stderr in the corresponding
+`.path`. The intermediate counts, literal partition and
+Band capacities can change. The result reader checks the
+original geometry, tape, edits and all outputs in [gaps.md](gaps.md).
+Retain both control traces F03 and stock. The new comparison
+uses no REP adjustment against F03. Apply the same correction
+as in Round 6 only against stock.
+
+```sh
+for phase in census proof training workers; do
+    python3 -B "$P/gaps_results.py" "$W" "$arm" "$phase" "$result"
+done
+python3 -B "$P/local_audit.py" "$W" "$arm" "$result"
+python3 -B "$P/p56.py" "$arm" "$result"
+```
+
+The standalone inner-geometry tests also live in the
+`properties.py` suite. Use the same Rust pin and task mask
+for the unspecialized whole library/acceptance checks.
