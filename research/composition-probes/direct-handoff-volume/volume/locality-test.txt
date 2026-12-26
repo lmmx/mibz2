@@ -1,0 +1,2 @@
+small ('cases', 20001) ('assignments', 152344) ('positive', 16371) ('lower_loose', 4368) ('upper_loose', 388) ('both_loose', 24) ('joint', 4732) ('peak', 3)
+random ('cases', 1200) ('assignments', 2488372) ('positive', 1135) ('lower_loose', 435) ('upper_loose', 94) ('both_loose', 44) ('joint', 485) ('peak', 30)
