@@ -7,4 +7,4 @@ expires = "2026-12-26T06:23:48+00:00"
 owned_paths = ["bench/workstation-queue.txt", "bench/ab-validation-inputs.json", ".just/bench.just", "bench/cooperative/bench-direct-handoff-volume-i9.json", "bench/coop_measure.py"]
 mechanisms = ["workstation-queue"]
 base = "a60552acc7deef25c68515f50932acc87cb3634f"
-released = false
+released = true
