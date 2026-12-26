@@ -115,12 +115,14 @@ fn shapes(seed: u64, sizes: &[usize]) -> usize {
     let (mut seg, mut r) = (Segmented::default(), Runs::default());
     let mut taken = 0;
     for &n in sizes {
-        for (letters, run, few) in [
+        let kinds = [
             (60, 6, true),
+            (30, 300, false),
             (256, 3, true),
             (3, 40, false),
-            (30, 300, false),
-        ] {
+        ];
+        // (half of them under Miri, which takes seconds a block)
+        for &(letters, run, few) in &kinds[..if cfg!(miri) { 2 } else { 4 }] {
             let ll = column(&mut rng, n, letters, run, few);
             for p in [0, rng.below(n), n - 1] {
                 let used = check(&mut seg, &mut r, &ll, p as u32);
@@ -135,7 +137,7 @@ fn shapes(seed: u64, sizes: &[usize]) -> usize {
 #[test]
 fn miri_forward_fallback_is_the_ordinary_table() {
     let sizes: &[usize] = if cfg!(miri) {
-        &[NMIN - 1, NMIN, NMIN + 1, 5 * WIDTH]
+        &[NMIN - 1, NMIN, 5 * WIDTH + 1]
     } else {
         &[
             NMIN - 1,
@@ -165,7 +167,7 @@ fn miri_forward_fallback_shares_one_buffer() {
     let b = column(&mut rng, n - 1, 60, 6, true);
     let small = column(&mut rng, NMIN / 2, 60, 6, true);
     let mut out = Vec::new();
-    for step in 0..8 {
+    for step in 0..if cfg!(miri) { 4 } else { 8 } {
         let used = check(&mut seg, &mut r, if step % 2 == 0 { &a } else { &b }, 17);
         assert_eq!(used, ready());
         match step % 4 {
