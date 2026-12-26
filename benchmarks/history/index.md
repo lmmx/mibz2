@@ -1686,15 +1686,21 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 - Checked before release: on an i9-10900K against 0.5.37, `BzReader::parallel` first measured 3.1% slower on text at 8 threads (0.1% to 6.2%, over 12 rounds), which failed the release check.
 - Measured on the released versions, on an i9-10900K against 0.5.37: with one Wikidata copy, `BzReader::parallel` takes 0.967 of the time at 8 threads (0.952 to 0.983) and 0.957 at 10 (0.953 to 0.962), and 12 threads are unresolved at 1.01 (0.92 to 1.10).
 
+**Read:** [Decoding faster by using what the last stage already knew](<https://lmmx.github.io/mibz2/blog/2026-12-26-using-what-the-last-stage-already-knew/index.md>)
+
 ### 0.5.37
 
 25 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0537---2026-12-25>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37>)
 
 - Measured on the released versions, on an i9-10900K with one Wikidata copy: against 0.5.36, `BzReader::parallel` takes 0.61 of the time at 2 threads (0.59 to 0.62) and 0.986 at 10 (0.978 to 0.993), and 12 threads stay unresolved at 0.99 (0.92 to 1.06); a `decode_parallel` call takes 0.65 at 2 threads (0.63 to 0.66).
 
+**Read:** [Scaling first-return induction down to two threads](<https://lmmx.github.io/mibz2/blog/2026-12-26-scaling-first-return-induction-down/index.md>)
+
 ### 0.5.36
 
 24 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0536---2026-12-24>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36>)
+
+**Read:** [Outgrowing the output buffer without starting again](<https://lmmx.github.io/mibz2/blog/2026-12-26-outgrowing-the-output-buffer/index.md>)
 
 ### 0.5.35
 

@@ -1744,15 +1744,21 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 - Checked before release: on an i9-10900K against 0.5.37, `BzReader::parallel` first measured 3.1% slower on text at 8 threads (0.1% to 6.2%, over 12 rounds), which failed the release check.
 - Measured on the released versions, on an i9-10900K against 0.5.37: with one Wikidata copy, `BzReader::parallel` takes 0.967 of the time at 8 threads (0.952 to 0.983) and 0.957 at 10 (0.953 to 0.962), and 12 threads are unresolved at 1.01 (0.92 to 1.10).
 
+**Read:** [Decoding faster by using what the last stage already knew](<https://lmmx.github.io/mibz2/blog/2026-12-26-using-what-the-last-stage-already-knew/index.md>)
+
 ### 0.5.37
 
 25 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0537---2026-12-25>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37>)
 
 - Measured on the released versions, on an i9-10900K with one Wikidata copy: against 0.5.36, `BzReader::parallel` takes 0.61 of the time at 2 threads (0.59 to 0.62) and 0.986 at 10 (0.978 to 0.993), and 12 threads stay unresolved at 0.99 (0.92 to 1.06); a `decode_parallel` call takes 0.65 at 2 threads (0.63 to 0.66).
 
+**Read:** [Scaling first-return induction down to two threads](<https://lmmx.github.io/mibz2/blog/2026-12-26-scaling-first-return-induction-down/index.md>)
+
 ### 0.5.36
 
 24 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0536---2026-12-24>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.35...v0.5.36>)
+
+**Read:** [Outgrowing the output buffer without starting again](<https://lmmx.github.io/mibz2/blog/2026-12-26-outgrowing-the-output-buffer/index.md>)
 
 ### 0.5.35
 
@@ -5044,6 +5050,622 @@ What mibz2's experiments are finding, and where they go next. The evidence behin
 
 [mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
 
+# How bzip2 decompression works, in a narrated film
+
+A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps.
+
+26 December 2026 · 4 min read · [Research synthesis](<#transcript>)
+
+Most of this blog is about making one step of bzip2 decompression faster: the step that puts the letters of a text back in order. It is hard to picture from a description, because what matters is movement. Paths run side by side, meet, and are joined into one. So we have made a film of it.
+
+**[Watch the film on YouTube](<https://youtu.be/0XoUkFxZjSo>)** (20 minutes 47 seconds, with English subtitles). It assumes no knowledge of bzip2.
+
+How bzip2 decompression works, and how mibz2 speeds it up. The picture opens the film on YouTube.
+
+The film also plays on [its own page here](<https://lmmx.github.io/mibz2/concepts/film/index.md>), beside an account in words that gives the details the narration leaves out.
+
+## One text, all the way through
+
+Nearly everything in the film happens to 34 characters: `a banana, a banana, a banana!!!!!!`. They are few enough to draw every row of bzip2's sorted table and every step of the way back. An ordinary decoder needs 33 steps, and each has to wait for the one before. mibz2 looks for steps that always go the same way and joins them first. After fourteen joins it crosses the same text in six hops.
+
+We chose something so repetitive because the method lives on repetition. The small text is there to show how it works and not how fast it is, and no speed in the film is taken from it. When the film turns to real data, it uses one block of Wikidata, in which 899,931 steps become 89,874 hops. It also shows what that is worth, which is much less than ten times. The joins have to be paid for, and a decoder has other work to do.
+
+## Finding your way around
+
+The film has 17 chapters, and each link starts it at that point.
+
+**The problem.** bzip2 sorts the letters of a text before packing them. The film shows why that helps, how a decoder finds its way back, and why the obvious way of doing so spends most of its time waiting for memory.
+
+- [0:00](<https://youtu.be/0XoUkFxZjSo?t=0>) The promise
+- [0:54](<https://youtu.be/0XoUkFxZjSo?t=54>) Sorting the rotations
+- [2:27](<https://youtu.be/0XoUkFxZjSo?t=147>) Packing the last column
+- [3:41](<https://youtu.be/0XoUkFxZjSo?t=221>) What comes next?
+- [4:58](<https://youtu.be/0XoUkFxZjSo?t=298>) Finding the right letter
+- [6:33](<https://youtu.be/0XoUkFxZjSo?t=393>) Why it’s slow
+
+**The shortcut.** Rows that hold equal letters travel together, so their steps can be joined before the walk begins. These six chapters build the shorter walk on the small text, ending with the six hops.
+
+- [7:28](<https://youtu.be/0XoUkFxZjSo?t=448>) Rows that travel together
+- [8:30](<https://youtu.be/0XoUkFxZjSo?t=510>) Which rows do we keep?
+- [10:07](<https://youtu.be/0XoUkFxZjSo?t=607>) The first return
+- [11:22](<https://youtu.be/0XoUkFxZjSo?t=682>) Joining two ribbons
+- [12:55](<https://youtu.be/0XoUkFxZjSo?t=775>) What goes in each entry?
+- [14:06](<https://youtu.be/0XoUkFxZjSo?t=846>) Six hops
+
+**Real data and real programs.** The last five turn to a block of 899,931 rows from Wikidata, to where one thread's time goes, and to the three ways a program can call the decoder.
+
+- [14:53](<https://youtu.be/0XoUkFxZjSo?t=893>) A block from Wikidata
+- [16:26](<https://youtu.be/0XoUkFxZjSo?t=986>) Where does the time go?
+- [17:45](<https://youtu.be/0XoUkFxZjSo?t=1065>) Three ways to call it
+- [19:26](<https://youtu.be/0XoUkFxZjSo?t=1166>) Choosing a call
+- [20:18](<https://youtu.be/0XoUkFxZjSo?t=1218>) Fewer steps
+
+If you have eight minutes, watch from [What comes next?](<https://youtu.be/0XoUkFxZjSo?t=221>) to the end of [The first return](<https://youtu.be/0XoUkFxZjSo?t=607>). That is the heart of it. If you only want to know which function to call, start at [Three ways to call it](<https://youtu.be/0XoUkFxZjSo?t=1065>).
+
+## What has changed since it was made
+
+The film was made from recorded runs of mibz2 0.5.36, and its breakdown of one thread's time comes from 0.5.33. The method it explains is the one in the current release. Some of the speeds in its last chapters have moved, and there are posts about why:
+
+- With two or three threads the parallel reader is [much faster since 0.5.37](<https://lmmx.github.io/mibz2/blog/2026-12-26-scaling-first-return-induction-down/index.md>), because the method that the film describes now runs there too.
+- The parallel reader and the call that returns the whole text both [gained in 0.5.38](<https://lmmx.github.io/mibz2/blog/2026-12-26-using-what-the-last-stage-already-knew/index.md>). The first levels off at about 6.0 GB a second on our ten-core computer instead of 5.7, and the second reaches 6.7 on 839 MB of output instead of 6.1.
+
+All of these are for Wikidata, which packs very well. Ordinary prose is several times slower, as the narrator also says.
+
+For more depth, [the post that introduced the method](<https://lmmx.github.io/mibz2/blog/2026-11-19-open-returns/index.md>) works another small example by hand, and [the stage pages](<https://lmmx.github.io/mibz2/stages/index.md>) follow the decoder through its code.
+
+## Transcript
+
+These are the narrator's words, chapter by chapter. Open a chapter to read it.
+
+**0:00 · The promise**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=0>)
+
+When bzip2 compresses a file, it puts the letters in a different order, so that equal letters end up side by side, where they pack into very little space. To get the file back, a decoder has to undo that shuffle. The ordinary way is to follow a trail from one letter to the next, and only when you have found one letter do you learn where the next one is. For this little text, that takes thirty-three steps, each waiting for the one before. mibz2 is a faster decoder.
+
+It finds steps that always go the same way, and joins them together before it sets off. Then six hops are enough for the same text. We'll see how that is possible, which files it helps with, and which of mibz2's calls suits your own program.
+
+**0:54 · Sorting the rotations**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=54>)
+
+bzip2 cuts a large file into blocks, and packs each block separately. This little text is a block of its own, and we'll use it all the way through. bzip2 begins by shortening long repeats. It keeps four of these six exclamation marks, and then writes a count to say that there are two more. We'll meet that count again at the very end.
+
+Next, picture a square table. The first row is the text itself. For the second row, take the first letter off the front and put it at the back. Go on like this until every letter has had its turn at the front. These rows are called rotations.
+
+Then bzip2 sorts the rows, like words in a dictionary. The rows are numbered from zero, and our original text has ended up as row number fourteen. Now look at the six rows that start with N. In a rotation, the letter at the back is the one that came just before the front, and in the word banana, there is an A before every N. So all six rows end in A, and in the last column, those six A's stand side by side.
+
+That is why bzip2 sorts the rows. It collects equal letters in the last column, and this is called the Burrows-Wheeler transform. bzip2 needs only the last column and the row number fourteen, so it never writes out the whole table.
+
+**2:27 · Packing the last column**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=147>)
+
+The last column is easy to pack, because the same few letters keep coming back. bzip2 keeps a list of the letters in use, and it stores each letter's place in that list. Whenever a letter is used, it moves to the front, so a letter that was used a moment ago has a small number. The decoder keeps the same list, so it can turn the numbers back into letters. Counting from zero, the first number is two, and in place two there is an exclamation mark.
+
+So the decoder writes an exclamation mark at the start of the last column, and moves it to the front of the list. The next number is three. Look at the punctuation mark in place three. Where will it go once we've written it? Straight to the front.
+
+So if we need the same mark again, we already know where to find it. When a letter repeats, bzip2 only stores how many more of it there are. So a run of six N's takes up hardly any space. At the end, the decoder has the whole last column again. All the right letters are there, but not in the order of the text.
+
+**3:41 · What comes next?**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=221>)
+
+How can the decoder get the text back? It knows that the text is row fourteen. Let's cheat for a moment, and look at the whole table. Row fourteen starts with an A, so the first letter of the text is an A. What comes next?
+
+Take that first letter, and put it at the back, as we did before. Now the second letter of the text is at the front. We have seen this rotation already, because every rotation is somewhere in the table. This one is row five. It ends in the A that we have just read, and it starts with a space.
+
+So the second letter of the text is a space. That is the whole trick. Find the row where our letter is at the back, and the next letter of the text is at the front of that same row. But the decoder doesn't have the whole table. It has only the last column.
+
+It can work out the first column, because the first column has the same letters in sorted order. Everything in between is gone. And in the last column, there are twelve A's. Which of them is ours?
+
+**4:58 · Finding the right letter**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=298>)
+
+Look at the twelve rows that start with A. They all have the same first letter, so it is the rest of the row that decides their order. Now move the A of each row to the back. The rest of the row comes to the front, and it still decides the order. So these twelve A's stand in the same order in both columns.
+
+Row fourteen is the third row that starts with A. So our A is the third A in the last column, and that one is at the end of row five. We have found the right row without seeing the middle of the table. Now try the next one yourself. Row five starts with a space, and it is the fifth row that does.
+
+So which space in the last column is ours? It is the fifth one, at the end of row twenty-six. And row twenty-six starts with a B, so our text goes on with a B. Let's turn the table on its side, so that the first column runs along the top and the last column along the bottom, with every row standing upright. Now we can draw a line from each letter at the top to that very same letter at the bottom.
+
+To read the text, follow a line down, write the letter, and go straight up to the next one. After thirty-three steps, every letter is back in its place.
+
+**6:33 · Why it’s slow**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=393>)
+
+In memory, all these lines are kept in one long list, with an entry for every row. The entry for row five holds the letter at its end, which is our A, and the number twenty-six, because that is the row to visit next. In a large file, one block can have nine hundred thousand rows. A list of that size doesn't fit into the fastest memory of a processor, and the trail jumps all over it. On our desktop computer, one jump took about sixty clock cycles.
+
+A processor can often hide a delay like that by starting the next piece of work early. But here, the number of the next row is inside the entry that the processor is still waiting for. So a single walk can't start its next step early. What we can do is give it fewer steps.
+
+**7:28 · Rows that travel together**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=448>)
+
+Look along the bottom of the diagram. This is the last column of our sorted table. Can you find six N's standing side by side? Follow their lines back up to the top. The six N's are neighbours there too, and they're in the same order.
+
+We can draw all six lines together as one ribbon. Now try the letter A. All twelve A's sit together at the top. Where do their lines land? At the bottom, we have three A's together, then another three, and finally six.
+
+So we'll need three ribbons. It takes work to make a ribbon. We want enough lines in each one to make that work worthwhile. For our little example, we'll make a ribbon whenever we find three or more matching characters together along the bottom. Six lines are still on their own.
+
+What happens to the rows where those lines land?
+
+**8:30 · Which rows do we keep?**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=510>)
+
+Remember the list in memory? At the moment, there's an entry for every row. Each entry holds one letter, and the number of the row to visit next. What would a shorter list look like? Let's try a shortcut, starting at row fourteen.
+
+Suppose we put the first nine characters together in one entry. That takes us all the way to row two. We'd still look up row fourteen to begin the hop. Then we'd look up row two to start the next one. We could skip the eight lookups in between, because we've already got all their characters.
+
+A row that still has its own entry in the shorter list is called a kept row. We'll mark those rows in gold. So why keep row two and skip row five? They both start with a space. Look at the bottom of row five.
+
+The letter A belongs to a group of three. That gives us a ribbon coming into row five. We can join it to the path out, and go straight through. Now look at the punctuation mark at the bottom of row two. There are only two of those marks together.
+
+A join costs about the same however many lines are in the ribbon, and for two lines it isn't worth it. So row two keeps its own entry. In our example, we keep every row where the bottom character stands alone or comes in a pair. The starting row always gets an entry of its own, whatever is at the bottom. That leaves six stops.
+
+Now let's see exactly what goes into the first entry.
+
+**10:07 · The first return**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=607>)
+
+Let's check that shortcut. Starting at row fourteen, follow the ordinary walk, one step at a time. Watch for the first gold row we reach after we leave. We've reached row two. Look at what we've written.
+
+It's the phrase "a banana", including the punctuation mark immediately after it. That's nine characters in all. This is our first return to a gold row. We started at fourteen and arrived at two. Returning just means we've reached one of the gold rows again.
+
+We call the piece of text we wrote on the way a first-return word. So the entry for row fourteen gives us two things. It holds the nine characters to write, and the number of the next row to visit, which is row two. What about the space that comes next? Which hop writes it?
+
+The hop from row two writes that space and takes us to row thirteen. A single space can be a whole first-return word. We found that first word by taking all nine steps. If the decoder has to do that anyway, where's the saving?
+
+**11:22 · Joining two ribbons**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=682>)
+
+The decoder can build several pieces of text at once. Let's see how it does that using just the two outside columns. Look at the six rows on the far right. Each ends with the letter A. If we follow a line down to one of those A's, what will we write next?
+
+At the top of that row is the letter N. So we'll write the A and then the N. Now look at the other five rows. Every one of them gives us the same pair. We can pass straight through all six rows because none of them is a gold stop.
+
+One ribbon brings us in, and another takes us out. We can join the two ribbons. One join has given us six shortcuts. Each shortcut writes two letters. Now look at the three rows just to the left.
+
+They end in a space and start with the letter B. What will the next join write? A space followed by the letter B. Follow those three paths down to the B's, and straight up. They lead into the ribbon that writes the A and the N.
+
+That ribbon has six paths. How many of the six do we need? Only three. We split the wide ribbon down the middle. We join the three paths that line up, and leave the other three for later.
+
+Each of the three new paths now writes a space followed by the first three letters of banana.
+
+**12:55 · What goes in each entry?**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=775>)
+
+Every time we join two paths, we keep the characters from both, in the order the ordinary walk would have written them. The three paths that we left for later are joined in the same way. Watch what happens when a path reaches a gold row. That's where one hop ends and the next begins. Now all six entries are ready.
+
+It took fourteen joins, and we never had to follow the walk to make them. Let's check the entry for our starting row. It gives us the nine characters we found earlier, and it sends us to row two. Both answers agree with the ordinary walk. This way of building a shorter walk is called first-return induction.
+
+There is a mathematical proof that a join never changes what the walk writes, or where it goes next. A program called Lean has checked that proof. It is about the method, and not about every line of the decoder.
+
+**14:06 · Six hops**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=846>)
+
+Let's read our text using just the six gold rows. The first hop starts at row fourteen and takes us to row two. The second writes a single space. Now follow the remaining four hops. Watch for the count that bzip2 wrote when it shortened the exclamation marks.
+
+There's the count. It tells us to write two more exclamation marks. That gives us all six, and our original text is back. The ordinary walk took thirty-three steps. We did some work in advance, making fourteen joins.
+
+Then the walk itself took just six hops.
+
+**14:53 · A block from Wikidata**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=893>)
+
+How much of the walk can we save on a much larger block? This is one block from a Wikidata file. It has nearly nine hundred thousand rows. As before, gold marks the rows that keep their own entries. For the banana example, we made ribbons as soon as we found three matching characters together.
+
+We chose three so we could see the method at work. For real files, mibz2 asks for more. It only makes a ribbon where at least seventeen matching characters stand together. With that rule, our little example wouldn't have had any ribbons at all. But in this block, about nine out of every ten rows belong to ribbons.
+
+That leaves just one in ten as a separate stop. So the walk goes from nearly nine hundred thousand steps to about ninety thousand hops. It took about eleven thousand joins to prepare those hops. A single join can help thousands of paths at once when the ribbons are wide enough. Each hop can still leave the processor waiting for the next row.
+
+But a walk doesn't have to begin at the start of the text. It can set off from any gold row, and write a different piece of the text from there. So on this block, one thread takes turns with twelve walks. While one of them waits for a reply from memory, the others can move ahead. At the end, their pieces are put in the right order.
+
+**16:26 · Where does the time go?**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=986>)
+
+On the Wikidata block, the shorter walk needs about a tenth as many steps. Does that make the whole decoder ten times faster? No. The decoder still has to unpack the data and check the result. And there's a cost to building the shorter walk in the first place.
+
+This bar shows where one thread spent its time decoding the Wikidata file. Find the part where it prepares the shortcuts. Now compare it with the time spent following the hops and writing the text. On this test, preparing the shortcuts actually took a little longer than using them. Even so, it was worth it.
+
+When mibz2 first began to use this method, it decoded the Wikidata file seven to eleven percent faster, on eight threads or more. So when is it worth doing? On Wikidata, long runs let each join help many paths. In ordinary prose, the runs are often much shorter. Too many rows would still need their own entries.
+
+In that case, mibz2 can visit every row and overlap the waits by following several paths at once. It chooses how to handle each block for you.
+
+**17:45 · Three ways to call it**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=1065>)
+
+What you do choose is how to hand over the file. A large file has many blocks, and several threads can share them, once they know where each block starts. We'll compare three of mibz2's calls, which are the parallel reader, the in-memory reader, and decode parallel. The parallel reader is made for a stream, where the file arrives piece by piece. The letters in a block are stored as codes of different lengths, and nothing marks where one ends.
+
+You have to read one code to find the next. In this call, a single thread reads through the codes of every block, one after another. That way it knows exactly where each block ends, and it hands the blocks to the other threads. More threads help until all of them are waiting for that one. On our ten-core computer, that happened at about eight threads, with a little under six gigabytes of text a second.
+
+The in-memory reader is made for a compressed file that is already in memory as a whole. Every block begins with the same mark, so all the threads can search for those marks at the same time, and then each one reads its own blocks. Nobody has to wait for a single reader. mibz2 does this on Linux, with an Intel or AMD processor that has, as a rule, at least eight cores. Elsewhere, this call works like the first one.
+
+On our computer, with ten threads, it reached nearly eight gigabytes a second, and then all ten cores were busy.
+
+**19:26 · Choosing a call**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=1166>)
+
+Both of these readers give you the text piece by piece, and they use the same few pieces of memory again and again. The third call, decode parallel, gives you the whole text in one piece. For that it needs new memory for the whole text, and preparing new memory takes time. It ran at about six gigabytes a second, and nothing comes back until everything is done. So if your file arrives as a stream, use the parallel reader.
+
+If the whole file is already in memory, use the in-memory reader. And if it is in memory and you need the whole text at once, use decode parallel. These speeds are for Wikidata. Ordinary written text is several times slower, so do measure with your own files.
+
+**20:18 · Fewer steps**
+
+[Watch this chapter](<https://youtu.be/0XoUkFxZjSo?t=1218>)
+
+Remember the first nine characters of our little text? The ordinary walk needed nine steps to write them. With the shorter list, one hop wrote all nine and left us in exactly the same place, ready to write the space. That's what mibz2 gains when long runs let it join many paths at once. We get every character back, with fewer trips to memory to find out what comes next.
+
+---
+
+**Sources:**
+
+- Where the film's figures come from, and where its pictures are simpler than the program: [evidence](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/explainer-film/EVIDENCE.md>) and [every number on screen](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/explainer-film/FIGURES.md>).
+- The program that draws the film: [`research/explainer-film/`](<https://github.com/lmmx/mibz2/tree/29ce1ebc8/research/explainer-film>).
+- The later speeds: [the 0.5.38 readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-26-release-0-5-38-history-readback.md>) and [the film's page](<https://lmmx.github.io/mibz2/concepts/film/#three-ways>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Decoding faster by using what the last stage already knew
+
+The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them.
+
+26 December 2026 · 9 min read · [Research result](<#5-what-did-the-release-gain>)
+
+Shipped in mibz2 [0.5.38](<https://lmmx.github.io/mibz2/benchmarks/history/#release-0-5-38>) ([changelog](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0538---2026-12-25>))
+
+A decompressor is usually built as a row of stages, each of which reads what the one before it wrote. That keeps the stages simple. It also means that anything a stage worked out along the way, and did not write down, has to be worked out again by the next.
+
+The most studied part of a bzip2 decoder is the step that undoes its sort. Before that can start, the compressed input has to be read, divided into blocks, turned from codes into symbols, and turned from symbols into the runs of letters that the sort left behind. By December we had made the main step fast enough for this preparation to matter, and three places in it turned out to be doing something twice.
+
+Release 0.5.38 removes all three. On our ten-core workstation, the call that returns a whole 839 MB output went from 136 to 126 ms, or 6.67 GB a second. The three changes help different callers and different files, so each has a section of its own: [a list that was written only to be read back](<#1-why-write-a-list-that-is-read-once>), [a copy of the input that nobody needed](<#2-why-copy-the-input-before-scanning-it>), and [a single symbol that sent a whole block down the slow path](<#3-why-should-one-symbol-slow-a-whole-block>). [Section 4](<#4-what-did-each-experiment-show>) says what each was worth by itself, and [section 5](<#5-what-did-the-release-gain>) what they did together.
+
+## 1\. Why write a list that is read once?
+
+After bzip2 has sorted a block, equal letters sit together in runs, and it stores the runs compactly in a form called move-to-front. The decoder's move-to-front stage turns this back into runs. It finds, say, three `a`s, then one `b`, then twenty `a`s.
+
+The next stage, which we call Pass 1, sorts those runs into two kinds for [our main decoding method](<https://lmmx.github.io/mibz2/blog/2026-11-19-open-returns/index.md>). A run of at most 16 rows is short, and its rows are put in a queue belonging to their letter. A longer run is noted once, as a whole.
+
+Until now the two stages communicated through a list. The first wrote a two-byte record for every run, holding a letter and a length. The second read each record back, compared the length with 16, and put it in the right place.
+
+Where the runs go
+
+Conceptual, for three runs. Rows are counted along the short runs only, since those are the ones that are kept.
+
+At the moment it writes a record, the first stage already knows everything that the second will need: the letter, the length, and how many rows have gone by. The list even loses something. One byte cannot hold a length above 127, so a longer run was cut into several records, and Pass 1 had to recognise the pieces and put them back together.
+
+So the move-to-front stage now fills the queues itself, and there is no list and no Pass 1. Moving the work is not the same as removing it, though, and it was fair to doubt whether the first stage would simply become slower by the same amount. We counted processor cycles on a virtual machine, for the 210 MB Wikidata file and two workers.
+
+| Stage | Before (million cycles) | After |
+| --- | ---: | ---: |
+| Move-to-front | 69.0 | 96.2 |
+| Pass 1 | 70.8 | 0.5 |
+| Preparing the long runs | 31.7 | 20.7 |
+
+Pass 1 had cost 71 million cycles, and its useful work cost 27 million once it was done in the first stage. The rest had gone on writing the list, reading it, and deciding a second time what kind of run each record described. The half million that remains comes from a few blocks that still go the old way.
+
+Two earlier versions show that this was not obvious. In one, the queues were given fixed addresses, so that they never had to be extended. That looked like the wasteful part, and removing it gained nothing. In the other, the first stage picked out the long runs and left the short ones to Pass 1. Pass 1 then took half as long, but the first stage gave most of that back. What remained of Pass 1 only copied records into queues, and that suggested not writing the records.
+
+The stage has to be sure that a block suits the main method before it starts, because it no longer produces the list that the other methods read. It declines a block that has too many short runs, and the block is then prepared as before. This change applies to the call that returns the whole output, on a processor with AVX2 instructions, when it has at least eight cores and at least as many threads as cores.
+
+## 2\. Why copy the input before scanning it?
+
+A bzip2 file has no index, and a block does not say how long it is. Its end is known only once all of its codes have been read. In mibz2's streaming reader one thread therefore reads the codes of every block in order, and hands the blocks to the other threads to be decoded. We call it the scanner.
+
+The input arrives in pieces of 4 MiB. The scanner used to copy each piece onto the end of a window of its own and read it there. The reason was the joins: a block may begin in one piece and end in the next, and in a single window that needs no special treatment.
+
+Scanning the input where it arrived
+
+Conceptual, and not to scale: the bytes copied at a join are a small part of a 4 MiB piece.
+
+But the bytes had been put in memory by the read, and only those near a join have to be next to bytes from another piece. Now each piece is scanned where it is. Only a stretch on either side of a boundary is copied, so that a block that crosses it can be read in one go.
+
+The scanner also used to insist on having 2 MiB of input ahead of it. Compressed blocks are much smaller than that in Wikidata, and it has just seen how large the recent ones were. It now asks for a quarter more than the largest of those, within fixed limits.
+
+We had tried the main idea in November, and turned it down. The copying was real, but the threads decoding the blocks were slower than the scanner, which spent the time it saved waiting for them. Since then the decoding has become fast enough that, with ten threads, the scanner sets the pace. The same saving now shortens the whole run. A rejected optimisation is worth keeping with the reason for its rejection, because the reason can expire.
+
+## 3\. Why should one symbol slow a whole block?
+
+The move-to-front stage is fast because it handles many symbols at a time with the processor's vector instructions, and it can do that because each symbol fits in one byte. There is one that does not. A byte has 256 possible values. In a block that uses all of them, the symbols run up to 256, which is one more than a byte can hold.
+
+Few blocks of text use every value. Executables and shared libraries nearly always do. In those blocks the previous stage, which decodes the symbols, stored 255 in place of 256, and kept a separate list of the positions where it had done so.
+
+The move-to-front stage asked that list one question: is it empty? If not, the whole block went to a slow loop that takes one symbol at a time. In the binaries we looked at, a block had between 18 and about 3,300 of these symbols among more than 100,000. The slow loop took 8 to 10 ms of a block's 15.
+
+The list knows more than whether it is empty. It says where the exceptions are. So the fast loop now runs on every such block, and only when it meets a 255, which could be one or the other, does it look at the list to see which. The rest of the block goes at full speed. In the same change, short pieces of text are written at a fixed width of 32 bytes instead of their exact length, which spares the processor a decision for each one.
+
+## 4\. What did each experiment show?
+
+Each change was tested alone, against the version of mibz2 it was to be added to, on the same i9-10900K. The three experiments timed different things. For the list it was a whole program that returns all of its output, for the copy it was the streaming reader, and for the blocks that use all 256 values it was the whole-output call alone. The groups below should therefore not be compared with one another.
+
+| Change | Input, threads | Time ratio (95% interval) |
+| --- | --- | ---: |
+| **No list** | Wikidata, 839 MB, 10 | 0.961 (0.949–0.973) |
+|  | 2.67 GB of different blocks, 10 | 0.953 (0.948–0.959) |
+|  | Wikidata in 100 kB blocks, 10 | 0.802 (0.784–0.821) |
+| **No copy** | Wikidata, 839 MB, 4 | 0.973 (0.963–0.983) |
+|  | the same, 10 | 0.945 (0.942–0.948) |
+|  | the same, 16 | 0.926 (0.907–0.946) |
+| **All 256 values** | an executable, 10 | 0.829 (0.817–0.842) |
+|  | a shared library, 10 | 0.872 (0.856–0.889) |
+|  | Wikidata, 839 MB, 10 | 1.001 (0.992–1.009) |
+
+The clock matters. The first group includes reading the file, checking the result and freeing the memory, none of which the change can affect. The same runs also recorded the call by itself, and on that clock the 839 MB file has a ratio of 0.925 (0.915–0.935). It is nearly the same saving, about 10 ms, as a share of a shorter time.
+
+The third group does what its mechanism predicts and nothing else. Wikidata's text never uses all 256 values, and its time does not move. At four threads the same executable and library took 0.777 and 0.715 of the time.
+
+**The costs were small, and they are not all explained.**
+
+- Without the list, peak memory rises by up to 4% on files with small blocks. Random data and ordinary text show no resolved change, though for text at 20 threads the interval reaches as far as 8% slower. In a second build of the same code, laid out differently in memory, a file of binary records was 2.6% slower (0.5–4.9%).
+- Without the copy, text at two threads first came out 9.6% slower (1.3–18.6%) in 16 rounds, and the change was refused by a rule we had fixed beforehand. The one repeat that our rules allow ran for 640 rounds and gave a ratio of 1.0015 (0.988–1.016). Both results stand in the record.
+- Without the copy, two files were slower with four threads on our automatic benchmark's machines. A repeated pattern lost 5.4% in one run (1.3–9.7%), and random data lost 4.5% (1.2–7.9%). The workstation showed no loss on random data. It has not been given the pattern.
+
+## 5\. What did the release gain?
+
+None of those experiments had all three changes in it. What they do together is measured by comparing the published releases, 0.5.38 with 0.5.37.
+
+| Call and input | Threads | Time ratio (95% interval) |
+| --- | ---: | ---: |
+| Whole-output call, 839 MB | 10 | 0.917 (0.903–0.932) |
+|  | 20 | 0.922 (0.912–0.932) |
+| Whole-output call, 210 MB | 10 | 0.935 (0.917–0.953) |
+| Streaming reader, 210 MB | 4 | 0.982 (0.951–1.014) |
+|  | 8 | 0.967 (0.952–0.983) |
+|  | 10 | 0.957 (0.953–0.962) |
+|  | 12 | 1.009 (0.924–1.103) |
+|  | 16 | 0.929 (0.893–0.968) |
+|  | 20 | 0.914 (0.876–0.954) |
+
+The whole-output call gained about what the first change had promised on the same clock, 0.917 beside 0.925. That is reassuring, but the two come from separate runs and the intervals overlap, so the small difference says nothing about the other changes.
+
+The streaming reader's ratio at ten threads is likewise close to what the second experiment gave for the same file, 0.957 beside 0.956. At 16 and 20 threads some of it is luck. A few of the older version's runs caught the processor at a lower clock speed, and without them the ratios are 0.945 and 0.936. At 12 threads the result is unresolved. Four of the new version's ten runs were slow, for a reason we do not know, although the experiment had found a clear gain there.
+
+It would be wrong to multiply the ratios of section 4 into a larger claim. The first change applies to one call and the second to the other, so on Wikidata no single call receives both. The third does nothing for Wikidata, and the release comparison contains no executables, so its gain rests on its own experiment.
+
+## 6\. What is still done twice?
+
+The first change is in only one of mibz2's ways of decoding. The streaming reader still writes the list and reads it back. A version that brings the same saving there has been tested and merged for a later release. It is not in 0.5.38, and nothing in this post measures it.
+
+All three were found with the same question, asked at each boundary between stages: what did the last one know when it finished, and what does the next one do first? A profile will not answer it. Each stage here looked busy and efficient by itself, and Pass 1 in particular had been tuned since November. The waste was visible only by reading two stages together, and noticing that the first line of one was undoing the last line of the other.
+
+---
+
+**Sources:**
+
+- The list of runs: [design, cycle counts and the two earlier versions](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/docs/journal/2026-12-23-front-writes-the-first-pass.md>), and [the experiment](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-front-ranks-adopt-readback.md>). The ratio for the call alone is computed from that run's raw samples, by the same method. The build tested was a little earlier than [the one merged](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-front-ranks-landed.md>).
+- The copy of the input: [the experiment and its refusal](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md>), [the repeat on text](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md>), and [what was accepted](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-scanner-input-window-landed.md>).
+- Blocks with every byte value: [design and counts](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-24-wide-symbol-front.md>) and [the experiment](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-wide-symbol-front-i9-readback.md>).
+- The release comparison: [0.5.38 readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-26-release-0-5-38-history-readback.md>).
+- The changes: [\#3940](<https://github.com/lmmx/mibz2/pull/3940>), [\#4025](<https://github.com/lmmx/mibz2/pull/4025>) and [\#3992](<https://github.com/lmmx/mibz2/pull/3992>). The stages as they are now: [move-to-front](<https://lmmx.github.io/mibz2/stages/mtf-and-runs/index.md>) and [Pass 1](<https://lmmx.github.io/mibz2/stages/pass-1/index.md>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Scaling first-return induction down to two threads
+
+Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths.
+
+26 December 2026 · 8 min read · [Research result](<#4-what-did-the-change-do>)
+
+Shipped in mibz2 [0.5.37](<https://lmmx.github.io/mibz2/benchmarks/history/#release-0-5-37>) ([changelog](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0537---2026-12-25>))
+
+bzip2 compresses a file in separate blocks, so a second thread ought to nearly halve the time it takes to decompress one. In December, mibz2's second thread was saving a tenth. A reader using one thread took 228 ms over our 210 MB test file, and with two threads it took 205. Four threads needed only 72.
+
+The two threads shared the work well. What set them apart was the method they were given. mibz2 has several ways of undoing the sort at the heart of bzip2, and chooses between them partly by the number of threads. The newest, which we call Open, keeps a small part of each block's rows and works out, for each one, the next kept row that decoding will reach. That is its *first return*, and building a smaller problem out of first returns is called *induction*. Open was introduced for many threads, where shared cache is scarcest, and has been brought to smaller numbers as each was measured.
+
+Release 0.5.37 brings it to two and three. At two threads the same file now takes 127 ms, and peak memory falls from 54 to 29 MB. The change to the program is a single number, so most of this post is about the two things around it. [Section 2](<#2-what-does-first-return-induction-avoid>) shows what Open avoids doing, and [section 3](<#3-why-did-open-start-at-eight-threads>) why it began with many threads and what allowed it to scale down. [Section 4](<#4-what-did-the-change-do>) has the measurements, and [section 5](<#5-does-a-repeated-sample-tell-the-truth>) asks how far one test file can be trusted.
+
+## 1\. What did the gap look like?
+
+This is the streaming reader, the call that takes a compressed file and hands back its contents a piece at a time. The times are for the same Wikidata extract, before and after.
+
+Two threads were barely faster than one
+
+Measured on an i9-10900K: medians of ten runs of each published release, with one processor core for each thread. Lower is better.
+
+The times for 0.5.36 are hard to explain as a scaling problem. Going from one thread to two saved 10%, and going from two to four saved 65%. When threads get in one another's way, the first ones added usually help most and the later ones least. A step in the wrong place suggests that the thread count is choosing between different programs.
+
+It was. With one thread the reader looked at each block and picked the method that suited it, which for most of this file is Open. With four or more it used Open for every block that qualified. Two and three threads were the counts Open had not yet reached.
+
+## 2\. What does first-return induction avoid?
+
+For each block, bzip2 sorts all rotations of the text and stores only the last column of the sorted table. Decoding means finding the way back through it. Every row leads to one other row, and following those links from the right starting place spells the text, one letter at a time. Each step has to wait for the one before, which makes the plain method slow.
+
+The shortcut that all of mibz2's faster methods use is that equal letters sit together in the column, in *runs*, and the rows of a run travel together. If twenty neighbouring rows hold the same letter, they lead to twenty neighbouring rows. So the decoder can deal with the run as one piece and join it to the piece that comes next, which does the work of twenty steps at once.
+
+The methods differ in which runs they treat this way. Here is the column for the text `bananabandana`, with the starting row, number 6, set apart.
+
+What each method has to join
+
+Worked by hand. In this tiny example a run counts as short if it is one row long. In the decoder the limit is 16 rows.
+
+**The older method joins every piece.** It keeps a record for each one in two orders, 28 bytes for the pair, and works through both orders until nothing is left. A long run repays that well. A run of a single row costs just as much and saves nothing, and most runs are short.
+
+**Open joins only the long runs.** The rows of short runs are kept as they are, and each will become one stop on a final walk. Between one kept row and the next, the path lies entirely in long runs, which have already been joined, so a single hop writes everything along the way. The far end of the hop is the row's first return. The older method belongs to the same [theory of induction](<https://lmmx.github.io/mibz2/blog/2026-11-15-induction-width/index.md>), but shrinks the problem one step at a time until a single row is left, where Open chooses its rows at the start. [An earlier post](<https://lmmx.github.io/mibz2/blog/2026-11-19-open-returns/index.md>) follows this example to the end, and [the film](<https://lmmx.github.io/mibz2/blog/2026-12-26-how-bzip2-decompression-works-a-film/index.md>) shows the method in motion on another small text.
+
+On real data the difference is large. We counted both methods' work on the 196 blocks of the test file where one directly replaces the other. An average block has about 56,600 pieces, and so 1.6 MB of records in the older method. In Open about 3,300 of those pieces are joined. The other side of the bargain is that about 102,000 rows, 11% of the block, are kept for the walk.
+
+Some blocks have too many runs for the older method. For those the decoder fell back on a plain table with an entry for each of the block's 900,000 rows, and followed 32 chains through it at once to hide the waiting. Open accepts more of these blocks, and there it replaces the whole table.
+
+## 3\. Why did Open start at eight threads?
+
+The dividing line was drawn for a different reason. In November we built a variant of the older method that [used less memory and more instructions](<https://lmmx.github.io/mibz2/blog/2026-11-16-lazy-letters/index.md>). With many threads sharing one cache, the smaller memory won. With few threads there is cache to spare, and the extra instructions made it slower: by 9% at four threads. So the variant was switched on from eight threads up, and that was the right decision.
+
+A few days later Open arrived and took the variant's place, on the same side of the line. The number eight came with it. But Open does not make the same trade. It turned out to be both faster and smaller with few threads, so the reason for the line no longer held.
+
+The lower thread counts were then recovered one group at a time. A single thread got its per-block choice in 0.5.28, and by 0.5.30 Open was the rule from four threads to seven. Two and three might have been included sooner, but an early attempt to change one, two and three together had failed its test on 2 December. With one thread, ordinary text came out 2.4% slower, and our rules reject a loss like that. The rejection was recorded against the whole package.
+
+The way forward was to test the parts separately. The loss was in the one-thread path, which is separate code. Two and three workers had passed every check they were given, so that part was tested again alone.
+
+## 4\. What did the change do?
+
+The experiment compared the reader with and without this change, and nothing else, in 24 paired rounds on the i9. Ratios are new time over old, with 95% intervals.
+
+| Input | Threads | Before → after (ms) | Time ratio | Peak memory ratio |
+| --- | ---: | ---: | ---: | ---: |
+| Wikidata, 210 MB | 2 | 165.4 → 96.4 | 0.582 (0.559–0.605) | 0.54 |
+|  | 3 | 126.2 → 67.5 | 0.525 (0.503–0.548) | 0.44 |
+| Wikidata, four copies | 2 | 640.4 → 370.5 | 0.584 (0.574–0.594) | 0.61 |
+|  | 3 | 458.0 → 254.5 | 0.560 (0.553–0.566) | 0.50 |
+| Wikidata, 1,200 different blocks | 2 | 862.9 → 586.1 | 0.670 (0.655–0.687) | 0.82 |
+|  | 3 | 664.1 → 407.4 | 0.606 (0.595–0.618) | 0.79 |
+| Text | 2 | 16.4 → 16.7 | 1.015 (1.001–1.030) | 1.00 |
+|  | 3 | 15.7 → 15.9 | 1.007 (0.991–1.024) | 1.00 |
+
+Processor time fell almost as much as elapsed time, by 28 to 43% on the Wikidata inputs. That is what one would expect if each thread has less to do, and not if the threads were merely waiting less. We have not measured how the saving divides between fewer joins, smaller records and fewer visits to memory.
+
+**The released version says the same about two threads.** Release 0.5.37 also changed how many workers are started at ten and twelve threads, so its comparison with 0.5.36 measures the release and not this change. At two threads, where nothing else differs, the ratio was 0.606 (0.590–0.624). That benchmark confines the program to one core for each thread, and its times are 205 and 127 ms where the experiment's were 165 and 96. The two sets should not be mixed. The release benchmark has no run at three threads, so the figures for three come only from the experiment.
+
+The gain also reaches `decode_parallel`, the call that returns the whole output at once, because at two threads it uses the same workers. Its time in the release comparison was 0.648 of the previous one (0.633–0.663).
+
+**Text pays a little.** Its runs are too short for Open, so its blocks are examined, refused and decoded as before. At two threads that shows as 1.5%, about 0.3 ms, and at three the difference is within the noise. Three other test files, of random data, binary records and long runs, show no change. Our automatic benchmark also reported a loss at four threads, on a repeated pattern: 5.1% (0.6–9.8%), or about 1 ms. Nothing that runs at four threads was altered. We have not explained the reading, so it stands in the record.
+
+## 5\. Does a repeated sample tell the truth?
+
+The first two inputs in the table are the same 210 MB, once and four times over. The third is a longer stretch of Wikidata in which every block is different, and it gains less. Counting the blocks shows why.
+
+In the 210 MB sample, Open takes over 233 blocks. For 196 of them it replaces the older joining method, and for 37 the full table. We then looked at three separate stretches of the file that the different blocks come from. There Open takes 115 blocks, and **all 115 replace the full table**. The newer extract has more short runs, so its blocks were already beyond what the older method would accept.
+
+So the inputs do not measure the same thing. The first is mostly a comparison of Open with the method described in section 2, and the third is a comparison with a different one. Open also has more to do on the different blocks, where it keeps 23% of the rows and not 13%. A gain of two fifths is a fact about our usual sample. For other Wikidata, the third that the different blocks gained at two threads is the safer expectation.
+
+## 6\. What is left?
+
+Two threads now take 0.56 of the time of one on this file, and four take 0.32. The step is gone. One case remains on the older method: the parallel reader when it is asked for a single worker. The ordinary one-thread reader does not go that way.
+
+It is common for a program to choose its method by thread count, by size or by processor, with limits that were measured carefully once. Each of those limits is a statement about two particular methods. When one of them is replaced by something better, the limit is worth measuring again. A curve with a step that the hardware does not explain is a good place to look.
+
+---
+
+**Sources:**
+
+- The experiment: [readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-24-low-thread-worker-only-i9-readback.md>) and [its design, fixed in advance](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/low-thread-worker-only-adopt/ADOPTION.md>).
+- What Open replaces, block by block: [the census](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/low-thread-worker-only-adopt/ROUTES.md>) and [its counts](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/low-thread-worker-only-adopt/routes.csv>). The averages per block are totals divided by 196.
+- The release comparisons: [streaming reader](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-release-0-5-37-scaling-readback.md>) and [whole output](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-release-0-5-37-history-readback.md>). The figure uses the [raw runs](<https://github.com/lmmx/mibz2/tree/29ce1ebc8/bench/release-scaling/2026-12-25-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.37>).
+- The rejected attempt of 2 December: [readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-02-low-thread-open-i9-stop.md>).
+- The changes: [\#3047](<https://github.com/lmmx/mibz2/pull/3047>) (one thread, 0.5.28), [\#3468](<https://github.com/lmmx/mibz2/pull/3468>) (four to seven, 0.5.30) and [\#4028](<https://github.com/lmmx/mibz2/pull/4028>) (two and three, 0.5.37).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
+# Outgrowing the output buffer without starting again
+
+A bzip2 file never records how large its contents are, so mibz2 now keeps every finished block when its initial estimate proves insufficient.
+
+26 December 2026 · 8 min read · [Research result](<#5-what-did-decoding-once-save>)
+
+Shipped in mibz2 [0.5.36](<https://lmmx.github.io/mibz2/benchmarks/history/#release-0-5-36>) ([changelog](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0536---2026-12-24>))
+
+Suppose you ask a library to decompress a file and return everything in one piece of memory. Before it can write the first byte, it has to reserve somewhere to put the last one, and a bzip2 file does not say how long its contents are. The library has to guess. This post is about what a fast decoder should do when the guess turns out to be too small.
+
+Until this month, mibz2 did the simplest safe thing. Its fastest way of returning a whole output would stop, throw away everything it had decoded, and hand the file to a slower method that began again at the first byte. The answer was always right. But any output above 1 GiB, and some much smaller ones, were being decoded nearly twice.
+
+Release 0.5.36 finishes what it has started. On our ten-core workstation, a call that returns 1.68 GB now takes 268 ms where it took 551. An 839 MB output, which already fitted, takes the same time as before. [Section 1](<#1-why-does-the-decoder-have-to-guess>) explains the guess, and [section 2](<#2-what-happened-when-the-guess-was-too-small>) what a wrong one cost. The interesting part is [section 3](<#3-how-can-a-buffer-grow-while-ten-threads-write-to-it>): how a buffer can be replaced while ten threads are writing into it. [Section 4](<#4-why-not-grow-a-little-at-a-time>) describes the version that worked and was still too slow, and [section 5](<#5-what-did-decoding-once-save>) has the measurements.
+
+## 1\. Why does the decoder have to guess?
+
+bzip2 cuts its input into blocks of up to 900 kB and compresses each one separately, so a decoder can give the blocks to different threads. To write them straight into one shared result, though, each thread has to know where its block begins, and that is the total length of all the blocks before it. The format records none of those lengths.
+
+mibz2 gets round this in two steps, described in [an earlier post](<https://lmmx.github.io/mibz2/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/#3-why-copy-the-blocks-at-all>). A thread first takes a block almost to the end, far enough to count exactly how many bytes it will produce, and pauses. Once every earlier block has been counted too, the block's place is known, and its text is written there directly. No finished block is ever copied.
+
+That settles where each block goes *within* the result. It does not say how big the result must be, and the memory has to be reserved before any block has been counted. So the decoder estimates. It finds where the blocks start in the compressed file, and allows each full-sized one about 1 MiB of output, or less if its compressed form is very short.
+
+The allowance is generous for ordinary data, because a 900 kB block usually produces about 900 kB. It can still fall short. Before anything else, bzip2 shortens long repeats of a single byte, replacing up to 255 of them with five bytes. The 900 kB limit applies after that step, so a block full of long repeats can produce many megabytes.
+
+## 2\. What happened when the guess was too small?
+
+The estimate had a ceiling as well: no reservation went above 1 GiB. There were therefore two ways to run out of room. A large output met the ceiling, and a repetitive one of any size could outgrow its estimate.
+
+In both cases the decoder reached a block that did not fit and gave up on the whole attempt. The older method then started from the beginning. It copies its blocks into a buffer that can grow, so it could always finish, at the price of a full second decode.
+
+One call that returns 1.68 GB, before and after
+
+The two totals are measured: medians of 12 runs on the i9-10900K. The division of the upper bar is an estimate, from the speed the first method reached on a file that fitted.
+
+The arithmetic agrees with the clock. In the same experiment the direct method ran at about 6.1 GB a second on a file that fitted, so its first GiB should have taken about 177 ms. That leaves 374 ms for the second method, or about 4.5 GB a second. We had measured 4.6 for it a few releases earlier. The lost time was ordinary decoding whose result nobody saw.
+
+The second kind of failure was harder to notice, because nothing about the file looks large. One of our test files is 15.9 MB of text. Its estimate was 147 kB too low, less than 1% of the output, and the shortfall appeared only at the last block. On a virtual machine made to use the direct method, the decoder did nearly all of the work, and then did all of it again. Removing the repeat brought the call to 0.49 of its time (0.459–0.518).
+
+## 3\. How can a buffer grow while ten threads write to it?
+
+Growing a buffer usually means reserving a larger one and moving the contents across. With one thread that is routine. With ten it is dangerous, since each of them holds the address of a stretch of the old buffer and may be halfway through writing to it.
+
+What makes a safe moment possible is the pause described in section 1. When a block does not fit, it has already been counted, and none of its text has been written. Take a buffer of ten cells and three blocks that need four, three and five.
+
+The third block does not fit
+
+Conceptual. In the decoder a cell is a byte, a block is usually about 900,000 of them, and up to ten threads are at work.
+
+The first two blocks fill seven cells. Three are left, and the third block needs five. At that point:
+
+1. No thread is given anything new to do. Those already writing finish their blocks, all of which have a place.
+2. When the last one has returned, nobody holds an address in the buffer, so it can be enlarged or replaced.
+3. The threads start again from the same records. The third block's length is known and the work of decoding it is still in memory, so its text goes straight into the new space.
+
+No block is decoded twice, including the one that did not fit. Other threads may have been working ahead on later blocks, and what they had finished is kept as well.
+
+This is also why the change needed no new unsafe code. In Rust, each thread borrows its own stretch of the buffer, and the compiler refuses to let the buffer be replaced while any of those loans is outstanding. The order above is the one it enforces.
+
+## 4\. Why not grow a little at a time?
+
+The first version enlarged the buffer by half whenever it ran out. That is the standard recipe, and on highly repetitive input it was slower than decoding twice. On a virtual machine, one such file took 17% longer than before, and a longer one up to 36%.
+
+Two costs had been left out. Each enlargement brings every thread to a halt, and a file whose blocks each produce far more than their allowance needed between 8 and 18 of them. The new space also has to be filled with zeros before Rust will let anyone write to it, and a single thread was doing that while the others waited.
+
+The version we shipped avoids growing in three ways, tried in this order.
+
+**Reserve the whole estimate, however large.** The ceiling is gone. This sounds reckless, but reserving memory and using it are different things. The operating system hands out [addresses at once and memory only when a page is first written](<https://lmmx.github.io/mibz2/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/#1-what-does-it-cost-to-write-to-new-memory>), already zeroed. An estimate that is too high costs addresses, which a 64-bit program has in abundance, and the unused part is returned at the end. The estimate can still not exceed 24 times the size of the compressed file. For most large files this is the whole remedy, and nothing ever grows.
+
+**If the estimate is still too small, jump to a better one.** By then many blocks have been counted, and their lengths say more about the file than its compressed size did. The decoder adds up the lengths it knows and assumes that every other block is as long as the longest so far. If that comes to at least twice the present buffer, it moves to a new one of that size in a single step. The system again supplies the space already zeroed, and only the part already written is copied.
+
+**If the system refuses, ask for less.** Some programs run under a limit on their addresses. The first reservation then falls back to the old 1 GiB, and each later request is halved towards the end of the waiting block until one succeeds. Under a limit of 2.6 GB, the new code returned the 1.68 GB output. The previous release ran out of memory even with 3.0 GB, while enlarging the buffer of its second attempt.
+
+## 5\. What did decoding once save?
+
+We compared the change with release 0.5.35 on an Intel i9-10900K, in 12 paired rounds with every core available. The times are for the call alone at ten threads, and a ratio below 1 means that the new code is faster.
+
+| Output | Why the old attempt failed | Before → after (ms) | Time ratio (95% interval) |
+| --- | --- | ---: | ---: |
+| Wikidata, eight copies, 1.68 GB | above 1 GiB | 550.8 → 268.1 | 0.487 (0.483–0.491) |
+| Wikidata, four copies, 839 MB | it did not | 137.9 → 137.3 | 0.991 (0.972–1.010) |
+| A repeated pattern | above its estimate | 14.4 → 8.4 | 0.583 |
+| Long runs of single bytes | above its estimate | 5.9 → 3.1 | 0.499 |
+| Text | it did not | 14.8 → 14.5 | 0.984 (0.956–1.014) |
+
+The results at 20 threads are much the same. The two files that already fitted are the controls, and neither shows a change. A whole program also reads the file and checks the result. On that clock the largest output took 496 ms instead of 773, a ratio of 0.640 (0.633–0.647).
+
+The memory a program occupies did not rise. It was level on the largest output. On the repeated pattern it fell by about a tenth and on the long runs by 30%.
+
+**Eight copies of one file are a convenient test, but not a real one.** A better one turned up in two other experiments, which happened to use 2.67 GB of Wikidata in which every block is different. On 23 December, with 0.5.35's decoder, the call took a median of 1,167 ms. On 25 December, after this change, it took 693. The two were measured on different days, and other changes had gone in between, so we offer the pair as support and not as a second ratio.
+
+**Release comparisons do not show the gain at all.** The files we time at every release are at most 839 MB, and they had always fitted. Between 0.5.35 and 0.5.36 they are level. Four copies at ten threads took 137.4 ms, and the ratio was 1.003 (0.987–1.018). The improvement in this post rests on the experiment above, and a reader of our release charts would not know that anything had happened.
+
+## 6\. Where does it apply?
+
+The direct method is used by one call, `decode_parallel` in Rust, and only where a program may use at least eight cores with both hardware threads of each. The processor must have the vector instructions it needs, and the caller must ask for at least as many threads as there are cores. We have measured it on one machine of that kind. Everywhere else the older method runs from the start, as it did before, and that method never had this fault.
+
+A program that reads its output in pieces has no use for any of this. It [never holds the whole result](<https://lmmx.github.io/mibz2/blog/2026-12-17-in-memory-reader-one-block-at-a-time/index.md>), so it has no size to guess.
+
+The general point is about where a fallback begins. "Try the fast way, and otherwise use the safe one" is a sound design, and it hides its cost well, because the output is right and the common case is fast. It is worth asking what the fast way has already established by the time it fails. Here it had a gigabyte of correct output and the exact size of the block that would not fit, which was everything it needed to carry on.
+
+---
+
+**Sources:**
+
+- The acceptance experiment against 0.5.35: [readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-24-contiguous-large-output-landed.md>), with raw samples in the evidence bundle it names.
+- The virtual-machine work, including the version that grew by half, the address-space limits and the text file that missed its estimate: [design and results](<https://github.com/lmmx/mibz2/tree/29ce1ebc8/research/composition-probes/contiguous-large-output>) and [the estimate's overshoot](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-23-contiguous-large-output-estimate-overshoot.md>).
+- The 2.67 GB of distinct blocks: [the corpus](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/bench/wikidata-distinct.json>), and the baseline builds of [the 23 December run](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/research/composition-probes/program-retained-ranks/README.md>) and [the 25 December run](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-25-front-ranks-adopt-readback.md>). The call times are medians of 12, taken from the raw samples.
+- The release comparison: [0.5.36 readback](<https://github.com/lmmx/mibz2/blob/29ce1ebc8/frontier/deltas/2026-12-24-release-0-5-36-history-readback.md>).
+- The change: [\#3628](<https://github.com/lmmx/mibz2/pull/3628>). The code at 0.5.36: [`src/placed/contiguous/budget.rs`](<https://github.com/lmmx/mibz2/blob/v0.5.36/src/placed/contiguous/budget.rs>).
+
+[mibz2 · Research blog](<https://lmmx.github.io/mibz2/blog/index.md>)
+
 # Using a block's unwritten output as its own scratch space
 
 Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads.
@@ -5304,7 +5926,7 @@ Keeping a buffer pays in the case between: a long-running program that needs one
 
 The same question can be put to any program whose workers fill a large result, whether it decodes images, loads tables or parses logs. Earlier we found that [clearing a buffer before filling it](<https://lmmx.github.io/mibz2/blog/2026-11-28-stop-zeroing-the-buffer-direct-decode/index.md>) was a hidden pass over memory in our own code. This one is in the kernel's, where a profile of the program's own functions can miss it. Two measurements reveal it: the share of processor time spent in the kernel, and whether there is about one page fault for each page of output. If both are high and one thread does the writing, adding threads to the computation will not help.
 
-Three things are still unknown. The first is the matched cost on the i9. An experiment on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to 4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the gain across files of rising size. The third is what giving up at 1 GiB costs on real files larger than that. (0.5.36 has since removed that limit; the update in section 3 gives what it had cost on eight copies of this file. A single real file that large has still not been measured.)
+Three things are still unknown. The first is the matched cost on the i9. An experiment on that machine tested only the cheaper way of requesting pages, a block at a time, and it made the call 3 to 4% slower there, so it does not settle this. The second is whether a buffer that grows can keep the gain across files of rising size. The third is what giving up at 1 GiB costs on real files larger than that. (0.5.36 has since removed that limit; the update in section 3 gives what it had cost on eight copies of this file. A single real file that large has still not been measured in a matched comparison. [A later post](<https://lmmx.github.io/mibz2/blog/2026-12-26-outgrowing-the-output-buffer/index.md>) explains how the buffer grows.)
 
 ---
 
@@ -13426,7 +14048,7 @@ Measured on the i9-10900K, 10 paired rounds (release-scaling/run-20261119T203443
 
 **Update, 22 December 2026.** Since release 0.5.25 Open keeps its temporary words and the record of its walk in the part of the block's own output buffer that is still unwritten ([using a block's unwritten output as its own scratch space](<https://lmmx.github.io/mibz2/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>)).
 
-**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
+**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. ([A later post](<https://lmmx.github.io/mibz2/blog/2026-12-26-scaling-first-return-induction-down/index.md>) explains why two and three threads came last.) The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
 
 | threads | since release | time against before | peak memory against before |
 | --- | --- | --- | --- |
