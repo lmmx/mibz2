@@ -31,12 +31,12 @@ refetched line costs, and the repository holds two answers:
 
 | price of a refetched line | saving at 0.65 | saving at 0.89 | net wall, best to worst |
 |---|--:|--:|--:|
-| 32 cycles: all of the direct route's 495 M extra cycles charged to refills (#3936) | 277 M | 372 M | 3.1 ms faster to 0.2 ms slower |
-| about 3 cycles: spilled lines are prefetched at seven workers (#3666, in `producer-emitter-split/SCREEN.md`) | 26 M | 35 M | 3.8 to 5.3 ms slower |
+| 32 cycles: all of the direct route's 495 M extra cycles charged to refills (#3936) | 273 M | 373 M | 3.1 ms faster to 0.3 ms slower |
+| about 3 cycles: spilled lines are prefetched at seven workers (#3666, in `producer-emitter-split/SCREEN.md`) | 26 M | 35 M | 3.8 to 5.4 ms slower |
 
 `C2`'s forecast counts the saving at the first price and leaves out the measured cost of the flush. Even its larger
 line count at the dearer price fails #3936's rule, that a flush may cost at most half of what it saves: 223 M is more
-than half of 372 M.
+than half of 373 M.
 
 ## 3. Disposition
 
@@ -47,7 +47,7 @@ figures are not gains. What was not known on 23 December, and is still not known
 
 Let `R` be the median bytes read at the memory controller by `base` at 10 threads, in GB. A fresh output of this size
 read 0.215 GB in the matched control and the input is 0.047 GB, so at most `R - 0.262` can be refetched lines.
-#3936's rule needs a saving of twice 223 M cycles; at 32 cycles a line that is 13.9 M lines, or 0.892 GB.
+#3936's rule needs a saving of twice 223 M cycles; at 32 cycles a line that is 13.9 M lines, or 0.892 GB (rounded up).
 
 1. `R < 1.154`: there are too few refetched lines at any price the repository has ever used. **Closed by traffic.**
 2. `R >= 1.154`: A2 gives a price. Take the upper end of its saving in user time as cycles at 4.9 GHz, over half
