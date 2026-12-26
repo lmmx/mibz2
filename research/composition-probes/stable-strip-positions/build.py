@@ -80,8 +80,6 @@ def export(src, mode, arm):
                    "benches"], cwd=ROOT, stdout=sp.PIPE) as pack:
         sp.run(["tar", "-xC", src], stdin=pack.stdout, check=True)
         assert pack.wait() == 0
-    if arm != "stock":
-        raise ValueError(arm)
     if mode != "whole":
         append(src, "src/placed/contiguous.rs", "visit.rs")
         if mode == "rle":
@@ -94,6 +92,11 @@ def export(src, mode, arm):
             change(src, "src/placed/contiguous.rs", "// WITNESS", "report(i, p.len, accepted);")
         if mode == "sim":
             outline(src)
+    if arm == "w1":
+        import w1
+        w1.apply(src, change)
+    elif arm != "stock":
+        raise ValueError(arm)
     shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
     if mode == "whole":
         change(src, "examples/strip_check.rs", '        "visit" => {',
