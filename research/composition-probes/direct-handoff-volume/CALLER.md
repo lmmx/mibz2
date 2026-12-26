@@ -1,5 +1,11 @@
 # The background workers leave measurable room
 
+**26 December boundary correction.** The lower limit on unoccupied
+capacity holds with worker cleanup after return too. The upper limit
+below counts worker CPU charged through the child's process reading.
+For a limit strictly inside the API add any such cleanup divided by
+ten. See the [corrected identity](EXIT-RULE.md).
+
 On **0.5.38, Wikidata ×4 at ten**, the median uncovered capacity is
 between **3.926 and 6.686 ms per place**, conditional on the clock
 assumptions below. The lower end still exceeds 1.8 ms under the looser

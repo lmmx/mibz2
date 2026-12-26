@@ -4,11 +4,19 @@
 [28 prices](PRICES.md) · [First experiment](S-COUNTS.md) ·
 [Workstation comparison](i9/README.md)
 
-**The ten workers spend much of the call on CPU.** On the archived
-0.5.38 ×4 runs, a schedule that used every place for the same CPU work
-could improve the median by at most **6.72 ms** under the stated clock
-allowances. The target needs **41.89 ms**. This is why the first test
+**The target needs 41.89 ms.** On the archived 0.5.38 ×4 runs, paying
+all the CPU charged to decoding inside a perfectly packed call leaves
+at most **6.72 ms** of median improvement under the stated clock
+allowances. Some worker cleanup may run after return. This limits
+what we can say about idle capacity inside the API. The first test
 removes work at a handoff inside the decoder.
+
+* [The caller's ticks](CALLER.md) bound the hole from below. The
+  [worker exit correction](EXIT-RULE.md) separates CPU charged to
+  decoding from CPU physically inside the API.
+* [Replaying the queue](DISPATCH.md) at historical block prices
+  separates the ordered prefix, last plans and draining writes.
+  One long interruption can cost more than the ordinary tail.
 
 * [How the 6.72 ms limit follows from the clocks](OCCUPANCY.md).
   Misses, fault handling and bookkeeping can all consume CPU. None of

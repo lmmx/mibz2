@@ -1,5 +1,12 @@
 # Packing the same work gets at most about 7.05 GB/s
 
+**26 December boundary correction.** Here “same work” must include
+worker CPU charged through the child's process reading, including
+any cleanup after return. A Rust scope ends the borrowed jobs but
+can leave thread-local destructors running. The original next sections
+are preserved. Their upper limit strictly within the API needs an
+additional cleanup allowance. See the [corrected identity](EXIT-RULE.md).
+
 This is a conditional ceiling for the archived 0.5.38 ×4 calls. It
 tightens the [original occupancy estimate](LEDGER.md), while the time
 inside block brackets on this release remains unknown. The [rule](OCCUPANCY-RULE.md)
