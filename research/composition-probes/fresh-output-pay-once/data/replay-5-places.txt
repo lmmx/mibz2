@@ -1,0 +1,4 @@
+global-4k              W 10 POL 0 blocks 109.1 | scratch: L2 95566 L3 49878 DRAM 11146 | output: L2 14600 L3 33 DRAM 0 | written back 24603 | pages 5 | extents 32283
+global-2m              W 10 POL 0 blocks 109.1 | scratch: L2 95277 L3 48046 DRAM 13074 | output: L2 13496 L3 14062 DRAM 53 | written back 26225 | pages 5 | extents 68
+global-2m/random       W 10 POL 1 blocks 109.1 | scratch: L2 94698 L3 45328 DRAM 16426 | output: L2 13478 L3 12094 DRAM 2037 | written back 29798 | pages 5 | extents 68
+global-64k             W 10 POL 0 blocks 109.1 | scratch: L2 95959 L3 50311 DRAM 11198 | output: L2 26965 L3 640 DRAM 0 | written back 24673 | pages 5 | extents 2031

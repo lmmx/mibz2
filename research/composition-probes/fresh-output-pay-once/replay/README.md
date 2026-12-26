@@ -19,21 +19,23 @@ Lines a block (`data/replay-1.txt`), 14,062 of them output:
 | links there and symbols | 6,872 | 407 | 20,733 |
 | links on the output of the **next** block | 9,574 | 5,028 | 27,915 |
 | links four blocks ahead | 9,597 | 5,964 | 29,011 |
-| 64 KiB first touches | 11,463 | 235 | 25,107 |
-| 2 MiB first touches, neighbours sharing an extent | 15,362 | 5,223 | 33,285 |
+| 64 KiB first touches | 11,198 | 0 | 24,673 |
+| 2 MiB first touches, neighbours sharing an extent | 13,074 | 53 | 26,225 |
 
-With a random L3 victim: shipped 15,172, floor 3,798, links hosted 11,462, 2 MiB 17,534 and 5,260 (against 15,135
-and 25 for 4 KiB in the same model). The page-size rows are in `data/replay-2.txt`.
+With a random L3 victim: shipped 15,172, floor 3,798, links hosted 11,462, 2 MiB 16,426 and 2,037 (against 15,135
+and 25 for 4 KiB). The page-size rows are in `data/replay-5-places.txt`.
 
-**Correction.** The first page-size run (`data/replay-1.txt`, `global-*`) gave each worker fixed places in the output. The four
-traces drift apart by up to a block, so neighbours stopped writing together and 8,143 output lines were lost. Places are now
-taken in the order blocks start to be written, as the pool does.
+**Two corrections to the 2 MiB rows, both ours.** The first run (`data/replay-1.txt`) gave each worker fixed places in the
+output and lost 8,143 cleared lines a block. The second (`data/replay-2.txt`) took places as blocks came, but cut the
+output every 14,062 lines where a block spans 14,063, so the last line of a block claimed the next place, and cleared
+its extent, a whole block too early: 5,223 lines lost. Places are now taken at a block's own first line. `pool.c`, written
+separately with the real pool, agrees: 0 to 196 lines. Wave 1's checks used the second number.
 
 At 17 to 32 cycles a line and 4.89 GHz:
 
 - all displacement by output is 3.0 to 5.7 ms of wall; hosting the links takes 1.3 to 2.4 of it;
 - scratch laid on any block's output but its own loses more than it saves;
-- 2 MiB pages would give back 3.0 to 5.7 ms in refetches (2.4 to 4.6 with a random victim). That is a price nobody had. What clearing 2 MiB costs a core on
+- 2 MiB pages would give back 1.9 to 4.0 ms: 2,000 to 4,300 more lines from DRAM and 10,200 to 14,000 more stores that hit L3.
   the i9 is still unknown.
 
 ## Netting hosted links, and after A2
@@ -53,3 +55,30 @@ one worker, so the oversized buffers that A2 also ends at ten workers are not in
 Between eight and ten workers each worker's share of L3 falls by 512 KiB and a block refetches 5,075 more lines. So near the
 target, **64 KiB less live scratch or live output a worker is worth about 630 lines a block, 0.2 to 0.4 ms of the call**, whatever
 buffer it comes from. It is a slope at one point of a simulated curve, for ranking ideas, not for promising gains.
+
+## The pool itself: `blocks.py`, `pool.c`, `pool_arms.sh`
+
+The replay above gives every worker its own stream and no shared buffers. `pool.c` replays the pool: 60 blocks cut from the
+same traces, `Pool::take` as shipped (window 40, last-in-first-out buffers), programs that travel in their buffer to whoever
+spells them, exact places, and the worker with the least simulated time moving next. A plan takes 0.80 ms and a finish 0.55: the
+finish is the i9's own (`stage-counters`, spelling, runs and CRC, 0.5.33), the plan is the rest of 0.5.38's core time.
+Rows in `data/pool-1.txt`, lines a block at ten workers:
+
+| arm | scratch from DRAM, LRU / random | output found in L3 | output from DRAM | written back |
+|---|--:|--:|--:|--:|
+| shipped | 11,883 / 16,320 | 23 | 0 / 28 | 26,224 / 28,811 |
+| output never cached | 3,857 / 6,457 | | | 4,469 / 6,808 |
+| buffers first in, first out | 13,156 / 17,054 | 24 | 0 / 28 | 27,242 / 29,386 |
+| length published early, own worker spells | 12,148 / 15,955 | 23 | 0 / 28 | 26,183 / 28,414 |
+| links on the block's own output | 9,182 / 13,307 | 5,659 | 10 / 732 | 23,382 / 26,707 |
+| both | 8,429 / 12,518 | 5,186 | 0 / 371 | 22,490 / 25,509 |
+| 2 MiB first touches | 13,755 | 13,502 | 191 | 27,924 |
+| the same, cleared from the far end | 13,655 / 17,710 | 12,767 / 10,197 | 196 / 2,942 | 27,885 / 32,726 |
+
+- **Programs hardly wait.** At ten equal-speed workers 10.5 are alive on average, ten of them being planned or spelled. A window
+  of 12 changes nothing. The VM's 39 to 43 buffers come from ten threads on four CPUs.
+- Four to six blocks in ten are spelled by a worker that did not plan them, and it costs little: the tape is by then in L3 anyway.
+- The shipped order of reuse is right: first in, first out refetches 700 to 1,300 lines more.
+- Displacement is what the floor leaves: 8,000 (LRU) to 9,900 (random) lines, **2.6 to 6.0 ms**.
+
+Not in it: waiting for a page being cleared, prefetch, preemption, unequal cores, blocks unlike these 60, the start and end of a call.

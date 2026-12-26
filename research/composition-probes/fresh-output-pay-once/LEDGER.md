@@ -69,11 +69,14 @@ x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i
 ## 4. Unknown, and not invented
 
 - DRAM traffic, L3 misses and stage cycles of 0.5.38 on the i9. A2's registered run would give the first two.
-- What the kernel does in the 1,040 cycles a fault above the micro-benchmark: 239 M cycles, 49 core-ms, 4.9 ms of wall at
-  0.5.35 (`docs/journal/2026-12-23-contended-first-touch.md`). `kptr_restrict 1`, no profile. It is larger than any saving wave 1
-  found outside 2 MiB pages.
+- Why a fault costs 1,040 cycles more in the call than in the micro-benchmark (49 core-ms, 4.9 ms of wall at 0.5.35,
+  `docs/journal/2026-12-23-contended-first-touch.md`). **It is in the faults, not beside them:** with output, scratch and threads
+  all kept, the same pool, locks and wakes run on 342 faults and 1.9 core-ms of kernel time (output-reuse, `BSW`, later calls). So
+  everything the kernel does that is not a fault is worth at most 0.2 ms of wall. Batching 32 faults at a time took 2.6 to 7.5% off
+  kernel cycles and gave it back in user time (prefault-128k).
 - What a store that hits L3 costs on the i9 (5 to 7 cycles is derived), and what clearing a 2 MiB page costs there. The signs of
   hosted links and of 2 MiB output rest on these two.
 - The i9's L3 replacement policy, and so the size of any saving that depends on lines surviving in it.
-- How many program buffers are alive at once on the i9 (43 on a VM with ten threads on four CPUs).
+- How many program buffers are alive at once on the i9: 39 to 43 on a VM with ten threads on four CPUs, 14 to 17 in `pool.c`. If the
+  second is right, the ten-worker page counts above are some 2,500 pages too high for the i9.
 - Whether the serial time in section 2 is the same at 0.5.38. The freed pages are about as many.

@@ -16,7 +16,7 @@ below that size is resolved by it.
 5. **CRC read-back:** 0.043 ns a byte, 36 to 53 core-ms, 3.6 to 5.3 ms of wall if it vanished. It cannot vanish; bytes
    from long words can be folded without being read (owned elsewhere).
 6. **Displacement.** Output evicts scratch from the shared cache. Priced at 17 to 32 cycles a refetched line. The replay
-   in `replay/` gives 9,400 lines a block above the floor under LRU, 11,400 with a random victim: 3.0 to 5.7 ms. That number is
+   in `replay/` gives 8,000 to 11,400 lines a block above the floor, by model and victim: 2.6 to 6.0 ms. That number is
    simulated, not read on the i9; `PREDICTIONS.md` says what would withdraw it.
 
 So removing everything the fresh output costs beyond item 1, perfectly, is 4 + 5 + displacement: about 10 to 17 ms. **No
@@ -28,3 +28,9 @@ cheaper as well.
 Twelve ideas, six mechanisms, three independent checks each (`waves/wave-1.json`, `ideas/FRONTIER.md`). The survivors that do
 not overlap add to **0 to 5 ms, centred near 2**, without 2 MiB pages. 2 MiB pages are -8 to +11 ms with no known sign. The
 conclusion above stands.
+
+**Corrected the same day.** Wave 1 judged 2 MiB pages with a replay that lost too many cleared lines (`replay/README.md`). With places
+right, they refetch 2,000 to 4,300 lines a block and find 10,000 to 14,000 more in L3: 1.9 to 4.0 ms, and 0.2 to 0.5 GB of extra
+traffic instead of 0.8 to 1.1. On paper, 17.9 to 22.2 of faults less 5.8 to 7.1 of clearing (borrowed rate) less that leaves
+**+7 to +14 ms** before waiting, admission and fragmentation. That is the only item on this page large enough to matter, and the
+clearing rate is still unmeasured on the i9. With it, everything here at its best would be 17 to 31 ms of the 42 needed.

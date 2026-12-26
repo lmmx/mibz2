@@ -44,7 +44,7 @@ static int acc(int w, uint64_t l, int d) { // 0 L1, 1 L2, 2 L3, 3 DRAM
     else { if ((i = find(&L3, l)) >= 0) { L3.age[i] = ++L3.clk; lv = 2; } else { lv = 3; l3in(l); } ins(&L2[w], l, 0, &v, &vd); if (v && vd) down(w, 2, v - 1); }
     ins(&L1[w], l, d, &v, &vd); if (v && vd) down(w, 1, v - 1); return lv;
 }
-typedef struct { FILE *f; uint64_t lo, hi, front, base, out0; uint64_t buf[4096]; int n, at; uint64_t quiet; uint64_t c[2][4], pages, blk, slot[2]; } K;
+typedef struct { FILE *f; uint64_t lo, hi, front, base, out0; uint64_t buf[4096]; int n, at; uint64_t quiet; uint64_t c[2][4], pages, blk, slot[2]; int fresh_; } K;
 static uint8_t *seen[MAXW], *big; static uint64_t mp[32][3], ho[32][3]; static int nm, nh;
 static int regs(char *p, uint64_t (*t)[3]) { int n = 0; for (; p && *p; n++) for (int j = 0; j < 3; j++) { t[n][j] = strtoull(p, &p, 16) >> 6; if (*p) p++; } return n; }
 static uint64_t ev(const char *n, uint64_t d) { char *e = getenv(n); return e ? strtoull(e, 0, 10) : d; }
@@ -52,7 +52,7 @@ int main(int ac, char **av) {
     W = ac - 1; static K k[MAXW]; POL = (int)ev("POL", 0); int noout = (int)ev("NOOUT", 0), glob = (int)ev("GLOB", 0), hs = (int)ev("HUGE", 6); uint64_t stag = ev("STAG", 200000), lag = ev("LAG", 0); double warm = ev("WARM", 3) * 900000.0;
     nm = regs(getenv("MAP"), mp); nh = regs(getenv("HOST"), ho); L3 = mk((size_t)ev("L3MB", 20) << 20, 16, 1);
     for (int i = 0; i < W; i++) { char *s = strdup(av[i + 1]), *p = strtok(s, ":"); k[i].f = fopen(p, "rb"); if (!k[i].f) return 2;
-        k[i].lo = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].hi = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].front = k[i].base = k[i].lo;
+        k[i].lo = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].hi = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].front = k[i].base = k[i].lo; k[i].fresh_ = 1;
         L1[i] = mk(32 << 10, 8, 0); L2[i] = mk(256 << 10, 4, 0); seen[i] = calloc(1 << 24, 1); }
     big = calloc(1 << 26, 1); uint64_t zeroed = 0, place = 0;
     uint64_t t = 0, w0 = 0; int all = 0, end = 0;
@@ -61,12 +61,11 @@ int main(int ac, char **av) {
             if (x->at == x->n) { x->n = (int)fread(x->buf, 8, 4096, x->f); x->at = 0; if (!x->n) { end = 1; break; } }
             uint64_t r = x->buf[x->at++], l = r >> 2; int d = r & 1, o = l >= x->lo && l < x->hi, host = 0;
             if (o) { if (d && l > x->front) x->front = l; x->quiet = 0; if (noout) continue; }
-            else { if (++x->quiet == 50000) x->base = x->front; // a plan is under way: this block's output starts here
+            else { if (++x->quiet == 50000) x->base = x->front, x->fresh_ = 1; // a plan is under way: this block's output starts here
                 for (int j = 0; j < nh; j++) if (l >= ho[j][0] && l < ho[j][1]) { l = x->base + lag * 14100 + (l - ho[j][0]) + ho[j][2]; host = 1; break; }
                 if (!host) for (int j = 0; j < nm; j++) if (l >= mp[j][0] && l < mp[j][1]) { l = l - mp[j][0] + mp[j][2]; break; } }
             if (o && glob) { // 14062 lines a block
-                uint64_t rel = l - x->lo, b = rel / 14062 + 1, g, e; if (b > x->blk) x->blk = b, x->slot[b & 1] = place++;
-                g = x->slot[b & 1] * 14062 + rel % 14062; e = g >> hs; if (e >> 26) return 3;
+                uint64_t g, e; if (x->fresh_) x->fresh_ = 0, x->slot[0] = place++, x->slot[1] = l; g = x->slot[0] * 14064 + 8 + l - x->slot[1]; e = g >> hs; if (e >> 26) return 3;
                 if (!big[e]) { big[e] = 1; zeroed++; for (uint64_t j = 0; j < 1ull << hs; j++) acc(i, ((e << hs) + j) | SHARED << 58, 1); }
                 // another core may own the line: its private copies go, as a store's ownership request does
                 for (int w = 0; w < W; w++) if (w != i && (drop(&L1[w], g | SHARED << 58) == 2) | (drop(&L2[w], g | SHARED << 58) == 2)) { int q = find(&L3, g | SHARED << 58); if (q >= 0) L3.d[q] = 1; }
