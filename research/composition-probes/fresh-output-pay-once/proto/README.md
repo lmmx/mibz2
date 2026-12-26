@@ -15,7 +15,8 @@ and from then on no block returns its symbols early, so a hostile file cannot ma
 ## Counts
 
 **Since these counts, the i9's traffic was read (`../TRAFFIC.md`).** It fits the random-victim rows best, where the pools save least: 2,822 to 3,488 lines a block.
-At the i9's 12 to 32 cycles a line, less the L3 hit it becomes and the locks, that is **0.1 to 1.7 ms, centre about 0.9**. The replay behind these
+At the i9's 10 to 33 cycles a line (already net of the L3 hit it becomes), less the locks, and with the half of those lines that are written in sequence worth less, that is **0.1 to 1.7 ms, centre
+about 0.9**. With today's page-tape fill modelled as taking lines unread, the pools save 3,338 lines (random victims, file order). The replay behind these
 counts missed the one difference between builds it was tested on, because it had no store that takes a line unread. v2 leaves every such fill in place.
 
 

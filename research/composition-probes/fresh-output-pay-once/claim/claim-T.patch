@@ -1,0 +1,19 @@
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -114,9 +114,15 @@
+         if bytes > n {
+             return None;
+         }
++        // Every page is stored before it is read, and what the buffer holds is dead. One large
++        // fill can take the pages' lines without reading them, which the chase's stores can't.
+         if scratch.len() < bytes {
+-            scratch.reserve_exact(bytes - scratch.len());
++            scratch.clear();
++            scratch.reserve_exact(bytes);
+             scratch.resize(bytes, 0);
++        } else {
++            let first = scratch.len() - bytes;
++            scratch[first..].fill(0);
+         }
+         let end = scratch.len();
+         let (path, _, head, tail, used) = self

@@ -53,3 +53,35 @@ for bd in ("default", "jcc32"):
     x, y = t[(bd, "base")], t[(bd, "A2")]
     for k, s in (("call_ms", 1), ("user_us", 1e3), ("sys_us", 1e3)):
         print(bd, k, [round(q / s, 2) for q in ci([y[i][k] - x[i][k] for i in x if i in y])])
+
+# Core counters: six pairs a group, and what they say a line. Zeroed lines from #4104's census, 133.65 MB.
+Z = 133.65e6 / LINE
+g = collections.defaultdict(dict)
+for r in rows:
+    if r["phase"] == "count":
+        for l in r["perf_lines"]:
+            f = l.split(",")
+            if len(f) > 3 and f[0].replace(".", "").isdigit():
+                g[(r["group"], f[2], r["arm"])][r["round"]] = float(f[0])
+
+
+def ci6(v):
+    m, h = S.mean(v), 2.571 * S.stdev(v) / math.sqrt(len(v))
+    return [m, m - h, m + h]
+
+
+for q, e, arm in list(g):
+    if arm == "base":
+        v = [g[(q, e, "A2")][i] - g[(q, e, arm)][i] for i in g[(q, e, arm)]]
+        print(f"count {q:6}{e:18}", [round(x / 1e6, 2) for x in ci6(v)], "M;", [round(x / Z, 1) for x in ci6(v)], "a zeroed line")
+c, m = g[("stall", "cycles", "base")], g[("stall", "stall_mem", "base")]
+v = [(g[("stall", "cycles", "A2")][i] - c[i]) - (g[("stall", "stall_mem", "A2")][i] - m[i]) for i in c]
+print("cycles outside memory stalls", [round(x / 1e6, 1) for x in ci6(v)], "M: the fill cost", [round(-x / Z, 1) for x in ci6(v)], "cycles a zeroed line, if nothing else changed")
+P = collections.defaultdict(dict)
+for r in rows:
+    if r.get("corpus") == "x4" and r["threads"] == 10 and r["phase"] in ("time", "imc", "count") and r["arm"] in ("base", "A2"):
+        P[(r["phase"], r["group"], r["build"], r["round"])][r["arm"]] = r
+for k, s in (("call_ms", 1), ("user_us", 1e3), ("sys_us", 1e3)):
+    v = [(p["A2"][k] - p["base"][k]) / s for p in P.values() if len(p) == 2]
+    m, h = S.mean(v), 1.97 * S.stdev(v) / math.sqrt(len(v))
+    print("all x4 pairs, not registered:", len(v), k, [round(x, 2) for x in (m, m - h, m + h)])

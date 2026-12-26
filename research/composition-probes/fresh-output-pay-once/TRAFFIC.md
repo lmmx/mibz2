@@ -21,7 +21,7 @@
 
 ## Why A2 reads more: a large fill takes a line without reading it
 
-A2 stops zeroing 133.65 MB of page tape that the chase then overwrites. The campaign's replay treats that fill as ordinary stores, which read each line first. The i9 says it does not:
+A2 stops zeroing 133.65 MB of page tape that the chase then overwrites. The campaign's replay treats that fill as ordinary stores, which read each line first. The i9's counts say it probably does not:
 
 | A2 less base, x4 | six pairs, 95% | |
 |---|--:|---|
@@ -37,11 +37,31 @@ If the fill read its lines, removing it would leave reads unchanged. glibc sends
 instruction can take ownership of a whole line without its contents. The kernel's page clear was known to do this (1.05 KiB read a 4 KiB page). **For ordinary
 memory in user mode it was an open premise**: ClaimDead (`paid-inversion-climb`, handoff H1) was stopped 24 December partly for want of it.
 
-What is left over: 0.6 M more lines are read than were zeroed, 0.3 to 0.9. A2 also gives the tape an allocation of its own and copies small blocks.
-Those are confounds, and part of the 0.56 ms may be theirs. A separate tape had also read slower on a cloud VM, 1.014 [1.002, 1.026] (`chunk-congruent-placement`): the same sign, not evidence here.
+**This is an inference, about nine in ten, not a direct reading.** Wave 4 attacked it (`waves/wave-4.json`). Modelled as ordinary stores, the fill's removal changes reads by
+-28 to +9 MB in the replay, against +172 on the i9; modelled as taking lines unread, by +61 to +102, and +97 on a longer run. What that leaves open:
 
-## The first i9 price of a line
+- **It cannot explain all of it.** 16.9% of the tape is never stored by the chase, so at most 111 MB of the 172 can come from the fill. The rest, about 0.95 M lines
+  [0.67, 1.23], has no known cause. A2 also gives the tape its own allocation and copies small blocks out. Part of the time lost may be theirs.
+- **The last-level-miss row is no support.** This processor counts a line taken unread as a miss too, in the first-touch rows.
+- glibc 2.39 uses `rep stosb` only strictly above 2,048 bytes, and the bundle does not record the i9's glibc.
+- A clean test exists: the unchanged binary with `GLIBC_TUNABLES=glibc.cpu.x86_rep_stosb_threshold` set very high.
 
-- Zeroing 2.09 M dead lines in one sweep before the chase is worth 0.24 to 0.88 ms **after paying for the sweep**: 6 to 21 core cycles a line, centre 13.
-- A dead line that must be read costs 12 to 32 cycles of stall, centre 22. That replaces 17 to 32 (assumed) and the 3 to 13 of older records, for
-  lines first stored in an order the prefetcher does not follow. For lines written in sequence it is still unknown.
+A separate tape had also read slower on a cloud VM, 1.014 (`chunk-congruent-placement`), and a separate flat tape raised traffic by 19% on an older decoder
+(`dead-ends.tsv`, compact-flat production port): the same direction, neither a measurement of A2.
+
+## What a line and a fill cost, on the i9
+
+All from A2 less base, so for lines stored in the chase's scattered order. Lines written in sequence are still unpriced and should cost less.
+
+| | cycles | from |
+|---|--:|---|
+| a dead line in memory rather than in L3 | about 20 to 24, 10 to 33 | load stalls, per extra line read: 22 [12, 32]. It is a difference, so **no L3 hit is to be subtracted again** |
+| filling one line | 15 [11, 19], about 12 after the faults A2 saves | cycles outside memory stalls; six pairs, and assumes nothing else changed |
+| the fill, net, per line filled | 13 [6, 21] | wall, 96 pairs, all of A2's changes credited to it |
+
+The stall is on loads. Stalls on a full store buffer *fell* by 23 M cycles. Over all 240 x4 pairs, a pooling nobody registered, A2 is slower by 0.59 ms [0.36, 0.82].
+
+## What follows
+
+- **Claiming more dead scratch this way is closed** (`claim/README.md`): the fill costs as much as the reads it saves.
+- **Today's fill should stay.** Any change that gives the tape its own buffer and drops the fill repeats A2. The stage pools keep it.

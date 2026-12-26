@@ -1,0 +1,293 @@
+t3/random/file/base            in 781 pages 14 | W 10 win 40 | scratch: DRAM 11963 L3 67062 | output: L2 15050 L3 29 DRAM 40 | other core 39 | written back 26654 | spelled elsewhere 52% | programs alive 14.8 mean 23 most, 26 made | plan 0.73 finish 0.57 ms, idle 0.0%, 0.130 ms a block
+    returned 8.1 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   4031: L1    30 L2    24 L3  2389 DRAM  1588 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2945: L1     0 L2     0 L3  2228 DRAM   717 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3515: L1     0 L2     0 L3  2383 DRAM  1131 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2316: L1    14 L2     0 L3  1252 DRAM  1050 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    597: L1     0 L2     0 L3   459 DRAM   138 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1718: L1     1 L2    24 L3  1221 DRAM   472 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3750: L1     6 L2   183 L3  2342 DRAM  1219 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    940: L1    58 L2    23 L3   145 DRAM   713 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1941: L1    94 L2    14 L3   776 DRAM  1057 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2344: in L1, L2   552 in L3   240 absent  1551
+t3/random/file/tailtape        in 769 pages 15 | W 10 win 40 | scratch: DRAM 10467 L3 68224 | output: L2 15027 L3 30 DRAM 43 | other core 44 | written back 27867 | spelled elsewhere 48% | programs alive 14.7 mean 23 most, 26 made | plan 0.73 finish 0.57 ms, idle 0.0%, 0.129 ms a block
+    returned 8.1 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3935: L1    16 L2   142 L3  3668 DRAM   109 | claimed   3912: in L1, L2    44 in L3  2173 absent  1696
+    @ head    first stores   2874: L1     0 L2     0 L3  2024 DRAM   850 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3487: L1     0 L2     0 L3  2139 DRAM  1348 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2258: L1    15 L2     0 L3  1081 DRAM  1163 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    589: L1     0 L2     0 L3   406 DRAM   183 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1694: L1     1 L2    25 L3  1124 DRAM   544 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3679: L1     7 L2   193 L3  3139 DRAM   340 | claimed   1727: in L1, L2     0 in L3   735 absent   992
+    @ dict    first stores    911: L1    50 L2    22 L3   122 DRAM   716 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1920: L1    92 L2    14 L3   725 DRAM  1089 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2604: in L1, L2   661 in L3   278 absent  1665
+t3/random/file/all             in 786 pages 16 | W 10 win 40 | scratch: DRAM 5184 L3 59084 | output: L2 14980 L3 27 DRAM 44 | other core 68 | written back 29692 | spelled elsewhere 50% | programs alive 14.8 mean 22 most, 26 made | plan 0.70 finish 0.57 ms, idle 0.0%, 0.127 ms a block
+    returned 8.1 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3802: L1    15 L2   130 L3  3509 DRAM   148 | claimed   3802: in L1, L2   123 in L3  1816 absent  1863
+    @ head    first stores   2874: L1     0 L2  2090 L3   749 DRAM    36 | claimed   2884: in L1, L2     0 in L3  1911 absent   972
+    @ queues  first stores   3578: L1   875 L2  2284 L3   379 DRAM    41 | claimed   5395: in L1, L2    15 in L3  3037 absent  2343
+    @ words   first stores   2119: L1  1882 L2   224 L3    12 DRAM     1 | claimed   2153: in L1, L2    35 in L3  1007 absent  1112
+    @ strips  first stores    605: L1   297 L2   304 L3     3 DRAM     1 | claimed    633: in L1, L2     2 in L3   353 absent   278
+    @ syms    first stores   1732: L1  1679 L2    50 L3     2 DRAM     0 | claimed   1886: in L1, L2   101 in L3  1012 absent   774
+    @ tape    first stores   3390: L1     6 L2   173 L3  2850 DRAM   361 | claimed   1524: in L1, L2     0 in L3   582 absent   942
+    @ dict    first stores    852: L1   544 L2   297 L3    10 DRAM     1 | claimed    963: in L1, L2   151 in L3    97 absent   715
+    @ heap    first stores   1905: L1   622 L2   918 L3   276 DRAM    88 | claimed   1785: in L1, L2    91 in L3   630 absent  1063
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2544: in L1, L2   574 in L3   200 absent  1770
+t0/random/s1/base              in 824 pages 29 | W 10 win 40 | scratch: DRAM 19139 L3 64316 | output: L2 14567 L3 28 DRAM 45 | other core 3 | written back 32257 | spelled elsewhere 72% | programs alive 15.8 mean 27 most, 27 made | plan 0.79 finish 0.55 ms, idle 0.0%, 0.134 ms a block
+    @ tail    first stores   4514: L1    99 L2    73 L3  1473 DRAM  2869 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2988: L1     5 L2    16 L3  1621 DRAM  1347 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3850: L1    34 L2     0 L3  1306 DRAM  2510 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2341: L1   118 L2     3 L3   605 DRAM  1615 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    677: L1    87 L2     2 L3   222 DRAM   366 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1691: L1    41 L2     2 L3   516 DRAM  1132 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3725: L1     4 L2   151 L3  1909 DRAM  1661 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores   1037: L1   142 L2    36 L3   142 DRAM   717 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2315: L1   154 L2    21 L3   752 DRAM  1388 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   1859: in L1, L2   778 in L3    83 absent   998
+t0/random/s1/a2                in 834 pages 29 | W 10 win 40 | scratch: DRAM 19673 L3 64091 | output: L2 14234 L3 28 DRAM 44 | other core 2 | written back 31618 | spelled elsewhere 59% | programs alive 16.2 mean 28 most, 28 made | plan 0.80 finish 0.54 ms, idle 0.0%, 0.134 ms a block
+    @ tail    first stores   4529: L1   168 L2    55 L3  1472 DRAM  2835 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   3031: L1     5 L2    15 L3  1682 DRAM  1329 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3895: L1    35 L2     1 L3  1386 DRAM  2473 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2372: L1   102 L2    10 L3   642 DRAM  1617 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    686: L1    81 L2     5 L3   226 DRAM   374 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1713: L1    50 L2     2 L3   559 DRAM  1101 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3769: L1     2 L2    84 L3  1244 DRAM  2439 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores   1054: L1   142 L2    37 L3   142 DRAM   733 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2345: L1   167 L2    23 L3   783 DRAM  1371 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed    700: in L1, L2   687 in L3     1 absent    13
+t0/random/s1/tailtape          in 823 pages 29 | W 10 win 40 | scratch: DRAM 15648 L3 70484 | output: L2 14802 L3 27 DRAM 50 | other core 5 | written back 33376 | spelled elsewhere 68% | programs alive 17.2 mean 28 most, 28 made | plan 0.80 finish 0.57 ms, idle 0.0%, 0.137 ms a block
+    @ tail    first stores   4574: L1    18 L2   147 L3  4219 DRAM   190 | claimed   4610: in L1, L2   283 in L3  1489 absent  2838
+    @ head    first stores   3042: L1     5 L2    15 L3  1702 DRAM  1319 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3973: L1    35 L2     0 L3  1407 DRAM  2531 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2375: L1   114 L2    10 L3   641 DRAM  1609 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    699: L1    76 L2     0 L3   228 DRAM   395 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1688: L1    43 L2     2 L3   543 DRAM  1100 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3756: L1    15 L2   196 L3  3073 DRAM   471 | claimed   2558: in L1, L2     0 in L3   942 absent  1617
+    @ dict    first stores   1056: L1   160 L2    41 L3   137 DRAM   718 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2327: L1    71 L2    19 L3   781 DRAM  1455 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   1960: in L1, L2   858 in L3    82 absent  1020
+t0/lru/file/base               in 781 pages 18 | W 10 win 40 | scratch: DRAM 13107 L3 62323 | output: L2 14823 L3 44 DRAM 1 | other core 66 | written back 29923 | spelled elsewhere 39% | programs alive 14.6 mean 24 most, 24 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    @ tail    first stores   3912: L1    35 L2    23 L3  1093 DRAM  2761 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2954: L1     5 L2    12 L3  1921 DRAM  1015 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3474: L1     0 L2     0 L3  1164 DRAM  2310 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2277: L1    28 L2     0 L3   426 DRAM  1822 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    588: L1     0 L2     0 L3   206 DRAM   382 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1611: L1     3 L2     1 L3   342 DRAM  1265 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3571: L1     5 L2   183 L3  2508 DRAM   876 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    911: L1    57 L2    27 L3    20 DRAM   807 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2106: L1    93 L2    23 L3   639 DRAM  1351 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2691: in L1, L2   778 in L3    70 absent  1843
+t0/lru/file/a2                 in 762 pages 11 | W 10 win 40 | scratch: DRAM 15013 L3 59815 | output: L2 14869 L3 40 DRAM 1 | other core 18 | written back 29625 | spelled elsewhere 27% | programs alive 14.4 mean 22 most, 22 made | plan 0.72 finish 0.55 ms, idle 0.0%, 0.127 ms a block
+    @ tail    first stores   3891: L1    27 L2    25 L3  1018 DRAM  2821 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2969: L1     5 L2    13 L3  1875 DRAM  1077 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3492: L1     0 L2     0 L3  1140 DRAM  2352 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2246: L1    29 L2     0 L3   364 DRAM  1853 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    600: L1     6 L2     0 L3   221 DRAM   374 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1572: L1     3 L2     1 L3   331 DRAM  1236 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3562: L1     1 L2    50 L3   887 DRAM  2624 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    899: L1    35 L2    14 L3    21 DRAM   829 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2088: L1    92 L2    24 L3   599 DRAM  1373 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed    362: in L1, L2   357 in L3     0 absent     5
+t0/lru/file/tailtape           in 786 pages 16 | W 10 win 40 | scratch: DRAM 9485 L3 65503 | output: L2 14458 L3 42 DRAM 1 | other core 58 | written back 28890 | spelled elsewhere 36% | programs alive 14.6 mean 21 most, 22 made | plan 0.72 finish 0.54 ms, idle 0.0%, 0.125 ms a block
+    @ tail    first stores   3815: L1    15 L2   128 L3  3673 DRAM     0 | claimed   3805: in L1, L2    78 in L3  1152 absent  2575
+    @ head    first stores   2854: L1     5 L2    12 L3  1806 DRAM  1032 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3486: L1     0 L2     0 L3  1197 DRAM  2290 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2174: L1    28 L2     0 L3   360 DRAM  1785 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    588: L1     1 L2     0 L3   212 DRAM   376 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1622: L1     3 L2     1 L3   354 DRAM  1264 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3500: L1     6 L2   199 L3  3211 DRAM    83 | claimed   2134: in L1, L2     0 in L3  1169 absent   965
+    @ dict    first stores    871: L1    42 L2    17 L3    22 DRAM   790 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2100: L1    93 L2    24 L3   598 DRAM  1385 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2037: in L1, L2   738 in L3    37 absent  1262
+t0/qlru/file/base              in 786 pages 11 | W 10 win 40 | scratch: DRAM 11159 L3 63525 | output: L2 14643 L3 38 DRAM 3 | other core 45 | written back 27047 | spelled elsewhere 43% | programs alive 14.7 mean 20 most, 22 made | plan 0.71 finish 0.54 ms, idle 0.0%, 0.125 ms a block
+    @ tail    first stores   3870: L1    22 L2    33 L3  2032 DRAM  1784 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2900: L1     5 L2    12 L3  2395 DRAM   488 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3541: L1     0 L2     0 L3  1424 DRAM  2117 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2195: L1    29 L2     0 L3   481 DRAM  1685 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    602: L1     4 L2     0 L3   239 DRAM   360 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1622: L1     3 L2     1 L3   471 DRAM  1147 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3523: L1     5 L2   159 L3  2399 DRAM   960 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    897: L1    21 L2     9 L3    56 DRAM   811 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2119: L1    91 L2    23 L3   796 DRAM  1209 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2167: in L1, L2   421 in L3    89 absent  1657
+t0/qlru/file/a2                in 790 pages 12 | W 10 win 40 | scratch: DRAM 12755 L3 62686 | output: L2 14692 L3 33 DRAM 4 | other core 30 | written back 27049 | spelled elsewhere 48% | programs alive 15.0 mean 23 most, 23 made | plan 0.73 finish 0.54 ms, idle 0.0%, 0.127 ms a block
+    @ tail    first stores   3957: L1     8 L2    40 L3  2127 DRAM  1781 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   3047: L1     5 L2    13 L3  2531 DRAM   497 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3637: L1     0 L2     0 L3  1490 DRAM  2146 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2263: L1    30 L2     1 L3   498 DRAM  1734 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    627: L1     7 L2     0 L3   249 DRAM   371 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1632: L1     3 L2     1 L3   530 DRAM  1099 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3567: L1     1 L2    76 L3  1040 DRAM  2449 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    909: L1    56 L2    29 L3    59 DRAM   765 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2155: L1    90 L2    24 L3   810 DRAM  1231 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed    415: in L1, L2   408 in L3     0 absent     7
+t0/qlru/file/tailtape          in 772 pages 17 | W 10 win 40 | scratch: DRAM 8964 L3 69262 | output: L2 15017 L3 38 DRAM 3 | other core 26 | written back 28180 | spelled elsewhere 35% | programs alive 14.8 mean 23 most, 23 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    @ tail    first stores   3978: L1    16 L2   136 L3  3827 DRAM     0 | claimed   3935: in L1, L2    77 in L3  2060 absent  1797
+    @ head    first stores   3024: L1     5 L2    13 L3  2500 DRAM   506 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3561: L1     0 L2     0 L3  1308 DRAM  2253 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2316: L1    29 L2     0 L3   454 DRAM  1832 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    614: L1     6 L2     0 L3   219 DRAM   389 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1595: L1     3 L2     1 L3   422 DRAM  1168 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3652: L1     7 L2   229 L3  3275 DRAM   140 | claimed   2009: in L1, L2     0 in L3  1116 absent   893
+    @ dict    first stores    926: L1    56 L2    22 L3    63 DRAM   785 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2134: L1    92 L2    24 L3   721 DRAM  1297 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2381: in L1, L2   749 in L3   147 absent  1486
+t0/random/w8/base              in 787 pages 8 | W 8 win 32 | scratch: DRAM 14408 L3 64965 | output: L2 15127 L3 32 DRAM 28 | other core 41 | written back 29541 | spelled elsewhere 23% | programs alive 11.1 mean 16 most, 16 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.164 ms a block
+    @ tail    first stores   4080: L1     0 L2     0 L3  1637 DRAM  2443 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   3123: L1     5 L2    14 L3  1905 DRAM  1199 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3628: L1     0 L2     0 L3  1565 DRAM  2063 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2390: L1     0 L2     0 L3   878 DRAM  1512 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    636: L1     7 L2     0 L3   297 DRAM   331 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1628: L1     0 L2     1 L3   682 DRAM   945 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3704: L1     6 L2   203 L3  2702 DRAM   792 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    955: L1    31 L2    14 L3   167 DRAM   744 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2174: L1    89 L2    25 L3   928 DRAM  1131 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   3017: in L1, L2   347 in L3   551 absent  2118
+t0/random/w8/tailtape          in 782 pages 8 | W 8 win 32 | scratch: DRAM 11377 L3 65223 | output: L2 14420 L3 32 DRAM 30 | other core 54 | written back 28533 | spelled elsewhere 28% | programs alive 11.4 mean 15 most, 18 made | plan 0.73 finish 0.54 ms, idle 0.0%, 0.158 ms a block
+    @ tail    first stores   3893: L1    16 L2   133 L3  3679 DRAM    66 | claimed   3893: in L1, L2     0 in L3  1602 absent  2290
+    @ head    first stores   3067: L1     5 L2    14 L3  1863 DRAM  1185 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3575: L1     0 L2     0 L3  1517 DRAM  2058 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2294: L1     0 L2     0 L3   841 DRAM  1454 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    619: L1     5 L2     0 L3   289 DRAM   325 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1614: L1     0 L2     1 L3   673 DRAM   940 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3502: L1     7 L2   191 L3  2961 DRAM   342 | claimed   2292: in L1, L2     0 in L3  1203 absent  1089
+    @ dict    first stores    914: L1    20 L2     9 L3   177 DRAM   708 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2123: L1    86 L2    23 L3   923 DRAM  1091 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   1986: in L1, L2   401 in L3   316 absent  1268
+t0/random/w4/base              in 784 pages 3 | W 4 win 16 | scratch: DRAM 6146 L3 70339 | output: L2 14765 L3 42 DRAM 6 | other core 19 | written back 21295 | spelled elsewhere 27% | programs alive 5.4 mean 8 most, 8 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.311 ms a block
+    @ tail    first stores   3918: L1     0 L2     0 L3  2827 DRAM  1091 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   3042: L1     5 L2    14 L3  2572 DRAM   452 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3587: L1     0 L2     0 L3  2597 DRAM   990 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2267: L1     0 L2     0 L3  1588 DRAM   678 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    631: L1     5 L2     0 L3   472 DRAM   154 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1622: L1     0 L2     1 L3  1195 DRAM   426 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3592: L1     5 L2   113 L3  2956 DRAM   519 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    905: L1     2 L2     1 L3   465 DRAM   436 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2131: L1    91 L2    23 L3  1532 DRAM   484 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   1816: in L1, L2   107 in L3   552 absent  1157
+t0/random/w4/tailtape          in 784 pages 5 | W 4 win 16 | scratch: DRAM 4756 L3 71155 | output: L2 14697 L3 49 DRAM 6 | other core 11 | written back 21222 | spelled elsewhere 33% | programs alive 5.2 mean 8 most, 8 made | plan 0.69 finish 0.54 ms, idle 0.0%, 0.310 ms a block
+    @ tail    first stores   3784: L1    15 L2   126 L3  3631 DRAM    11 | claimed   3814: in L1, L2     0 in L3  2767 absent  1046
+    @ head    first stores   3010: L1     5 L2    14 L3  2529 DRAM   463 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3587: L1     0 L2     0 L3  2600 DRAM   987 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2236: L1     0 L2     0 L3  1563 DRAM   673 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    631: L1     5 L2     0 L3   474 DRAM   152 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1622: L1     0 L2     1 L3  1192 DRAM   429 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3469: L1     6 L2   213 L3  3052 DRAM   198 | claimed   2478: in L1, L2     0 in L3  1981 absent   497
+    @ dict    first stores    892: L1    10 L2     5 L3   464 DRAM   414 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2117: L1    91 L2    23 L3  1523 DRAM   479 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   1648: in L1, L2   216 in L3   566 absent   866
+t3/lru/file/base               in 785 pages 14 | W 10 win 40 | scratch: DRAM 5576 L3 70803 | output: L2 14855 L3 40 DRAM 0 | other core 45 | written back 21875 | spelled elsewhere 41% | programs alive 14.6 mean 22 most, 22 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    returned 8.1 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3935: L1     1 L2     2 L3  3022 DRAM   910 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2989: L1     0 L2     0 L3  2643 DRAM   346 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3517: L1     0 L2     0 L3  2834 DRAM   683 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2275: L1     0 L2     0 L3  1710 DRAM   566 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    601: L1     2 L2     0 L3   526 DRAM    74 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1729: L1     1 L2    23 L3  1506 DRAM   199 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3615: L1     5 L2   169 L3  2703 DRAM   739 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    911: L1    38 L2    14 L3    54 DRAM   805 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1933: L1    92 L2    14 L3   942 DRAM   885 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2277: in L1, L2   692 in L3   135 absent  1450
+t3/lru/file/tailtape           in 770 pages 14 | W 10 win 40 | scratch: DRAM 4721 L3 72298 | output: L2 14895 L3 42 DRAM 0 | other core 49 | written back 22987 | spelled elsewhere 37% | programs alive 14.6 mean 22 most, 22 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    returned 8.0 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3870: L1    15 L2   135 L3  3720 DRAM     0 | claimed   3870: in L1, L2    50 in L3  2679 absent  1140
+    @ head    first stores   2981: L1     0 L2     0 L3  2438 DRAM   544 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3449: L1     0 L2     0 L3  2621 DRAM   828 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2246: L1    15 L2     0 L3  1548 DRAM   683 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    588: L1     2 L2     0 L3   506 DRAM    81 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1692: L1     1 L2    25 L3  1356 DRAM   310 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3608: L1     7 L2   179 L3  3360 DRAM    63 | claimed   1869: in L1, L2     0 in L3  1162 absent   707
+    @ dict    first stores    898: L1    37 L2    16 L3    28 DRAM   818 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1899: L1    88 L2    13 L3   815 DRAM   983 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2357: in L1, L2   650 in L3   161 absent  1546
+t3/qlru/file/base              in 774 pages 16 | W 10 win 40 | scratch: DRAM 5036 L3 71581 | output: L2 14996 L3 36 DRAM 2 | other core 48 | written back 21534 | spelled elsewhere 44% | programs alive 14.8 mean 23 most, 26 made | plan 0.70 finish 0.56 ms, idle 0.0%, 0.126 ms a block
+    returned 8.1 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3934: L1    39 L2    14 L3  3168 DRAM   714 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2877: L1     0 L2     0 L3  2655 DRAM   221 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3492: L1     1 L2     0 L3  2894 DRAM   598 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2261: L1    21 L2     2 L3  1626 DRAM   611 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    590: L1     0 L2     0 L3   537 DRAM    54 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1706: L1     1 L2    29 L3  1501 DRAM   175 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3656: L1     5 L2   178 L3  2749 DRAM   724 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    911: L1    48 L2    22 L3   111 DRAM   730 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1921: L1    88 L2    15 L3  1036 DRAM   782 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2299: in L1, L2   710 in L3    99 absent  1490
+t3/qlru/file/tailtape          in 782 pages 13 | W 10 win 40 | scratch: DRAM 3682 L3 73989 | output: L2 14759 L3 40 DRAM 1 | other core 57 | written back 21381 | spelled elsewhere 45% | programs alive 14.7 mean 24 most, 24 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    returned 8.1 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    @ tail    first stores   3912: L1    16 L2   138 L3  3759 DRAM     0 | claimed   3912: in L1, L2     6 in L3  3050 absent   856
+    @ head    first stores   3020: L1     0 L2     0 L3  2763 DRAM   257 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3556: L1     0 L2     0 L3  2953 DRAM   603 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2254: L1     0 L2     0 L3  1718 DRAM   536 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    608: L1     0 L2     0 L3   555 DRAM    52 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1719: L1     4 L2    25 L3  1498 DRAM   193 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3635: L1     6 L2   211 L3  3352 DRAM    65 | claimed   1805: in L1, L2     0 in L3  1357 absent   448
+    @ dict    first stores    910: L1    45 L2    15 L3    92 DRAM   758 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   1925: L1    89 L2    13 L3   998 DRAM   825 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2474: in L1, L2   628 in L3   163 absent  1683
+t0/random/s2/base              in 815 pages 30 | W 10 win 40 | scratch: DRAM 16753 L3 60225 | output: L2 14190 L3 26 DRAM 46 | other core 5 | written back 30377 | spelled elsewhere 66% | programs alive 17.6 mean 26 most, 27 made | plan 0.73 finish 0.54 ms, idle 0.0%, 0.127 ms a block
+    @ tail    first stores   4017: L1   163 L2    78 L3  1397 DRAM  2380 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2644: L1     5 L2    13 L3  1457 DRAM  1169 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3427: L1    37 L2     5 L3  1174 DRAM  2211 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2105: L1    98 L2     6 L3   586 DRAM  1415 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    628: L1    77 L2     0 L3   199 DRAM   351 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1663: L1    74 L2     2 L3   515 DRAM  1071 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3465: L1     6 L2   142 L3  2187 DRAM  1130 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    907: L1    81 L2    18 L3   111 DRAM   696 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2223: L1   202 L2    27 L3   710 DRAM  1283 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2313: in L1, L2   851 in L3   106 absent  1356
+t0/random/s2/a2                in 794 pages 27 | W 10 win 40 | scratch: DRAM 17478 L3 58403 | output: L2 14417 L3 28 DRAM 45 | other core 1 | written back 29797 | spelled elsewhere 74% | programs alive 18.2 mean 31 most, 31 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    @ tail    first stores   3999: L1   115 L2    78 L3  1401 DRAM  2405 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   2597: L1     5 L2    14 L3  1493 DRAM  1086 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3317: L1    35 L2     1 L3  1172 DRAM  2110 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2102: L1   112 L2     5 L3   599 DRAM  1387 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    610: L1    77 L2     0 L3   203 DRAM   329 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1620: L1    54 L2     2 L3   524 DRAM  1040 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3432: L1     3 L2    79 L3  1015 DRAM  2335 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    894: L1   127 L2    40 L3   114 DRAM   613 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2127: L1   179 L2    24 L3   710 DRAM  1214 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed    678: in L1, L2   666 in L3     1 absent    11
+t0/random/s2/tailtape          in 816 pages 34 | W 10 win 40 | scratch: DRAM 13956 L3 63372 | output: L2 14115 L3 28 DRAM 51 | other core 4 | written back 30939 | spelled elsewhere 72% | programs alive 17.5 mean 30 most, 30 made | plan 0.73 finish 0.54 ms, idle 0.0%, 0.127 ms a block
+    @ tail    first stores   4036: L1    17 L2   131 L3  3714 DRAM   174 | claimed   4017: in L1, L2   302 in L3  1331 absent  2384
+    @ head    first stores   2634: L1     5 L2    14 L3  1461 DRAM  1155 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3414: L1    35 L2     1 L3  1187 DRAM  2191 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2105: L1    88 L2     4 L3   556 DRAM  1457 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    620: L1    77 L2     0 L3   201 DRAM   342 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1663: L1    63 L2     2 L3   498 DRAM  1099 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3389: L1     6 L2   176 L3  2743 DRAM   464 | claimed   1783: in L1, L2     0 in L3   677 absent  1105
+    @ dict    first stores    907: L1   132 L2    41 L3   110 DRAM   623 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2201: L1   194 L2    26 L3   690 DRAM  1292 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2310: in L1, L2  1072 in L3   119 absent  1118
+t0/random/w1/base              in 785 pages 1 | W 1 win 4 | scratch: DRAM 884 L3 75811 | output: L2 14706 L3 35 DRAM 0 | other core 0 | written back 15227 | spelled elsewhere 0% | programs alive 1.0 mean 1 most, 1 made | plan 0.68 finish 0.54 ms, idle 0.0%, 1.221 ms a block
+    @ tail    first stores   3894: L1     0 L2     0 L3  3713 DRAM   181 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ head    first stores   3053: L1     5 L2    14 L3  2980 DRAM    56 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ queues  first stores   3612: L1     0 L2     0 L3  3441 DRAM   171 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ words   first stores   2273: L1     0 L2     0 L3  2155 DRAM   118 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ strips  first stores    633: L1     1 L2     0 L3   608 DRAM    23 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ syms    first stores   1626: L1     0 L2     1 L3  1557 DRAM    68 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ tape    first stores   3546: L1     7 L2   185 L3  3298 DRAM    55 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ dict    first stores    911: L1     0 L2     0 L3   854 DRAM    57 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ heap    first stores   2133: L1    85 L2    33 L3  1936 DRAM    79 | claimed      0: in L1, L2     0 in L3     0 absent     0
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   3620: in L1, L2    18 in L3  3328 absent   274
+t0/lru/file/all                in 755 pages 16 | W 10 win 40 | scratch: DRAM 887 L3 59651 | output: L2 13965 L3 39 DRAM 1 | other core 49 | written back 30566 | spelled elsewhere 56% | programs alive 14.4 mean 23 most, 31 made | plan 0.67 finish 0.52 ms, idle 0.0%, 0.119 ms a block
+    @ tail    first stores   3674: L1    14 L2   118 L3  3542 DRAM     0 | claimed   3674: in L1, L2    51 in L3   727 absent  2896
+    @ head    first stores   2772: L1     5 L2  2116 L3   651 DRAM     0 | claimed   2821: in L1, L2    10 in L3  1627 absent  1184
+    @ queues  first stores   3468: L1   839 L2  2251 L3   378 DRAM     0 | claimed   5203: in L1, L2     0 in L3  1535 absent  3668
+    @ words   first stores   2022: L1  1794 L2   214 L3    14 DRAM     0 | claimed   2055: in L1, L2    16 in L3   227 absent  1813
+    @ strips  first stores    581: L1   280 L2   300 L3     1 DRAM     0 | claimed    607: in L1, L2     0 in L3   178 absent   429
+    @ syms    first stores   1558: L1  1503 L2    55 L3     0 DRAM     0 | claimed   1584: in L1, L2     3 in L3   271 absent  1309
+    @ tape    first stores   3225: L1     6 L2   172 L3  2973 DRAM    75 | claimed   1398: in L1, L2     0 in L3   544 absent   854
+    @ dict    first stores    811: L1   491 L2   280 L3    38 DRAM     1 | claimed    917: in L1, L2   200 in L3    16 absent   701
+    @ heap    first stores   2009: L1   760 L2   733 L3   414 DRAM   102 | claimed   1893: in L1, L2   104 in L3   511 absent  1278
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2498: in L1, L2   658 in L3    83 absent  1757
+t0/qlru/file/all               in 782 pages 18 | W 10 win 40 | scratch: DRAM 894 L3 67672 | output: L2 14874 L3 37 DRAM 5 | other core 32 | written back 29735 | spelled elsewhere 47% | programs alive 15.0 mean 25 most, 25 made | plan 0.74 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    @ tail    first stores   4046: L1    16 L2   135 L3  3895 DRAM     0 | claimed   4046: in L1, L2    77 in L3  1926 absent  2044
+    @ head    first stores   3091: L1     5 L2  2308 L3   778 DRAM     0 | claimed   3090: in L1, L2    10 in L3  2544 absent   536
+    @ queues  first stores   3628: L1   876 L2  2358 L3   394 DRAM     0 | claimed   5421: in L1, L2     0 in L3  2040 absent  3382
+    @ words   first stores   2334: L1  2068 L2   249 L3    17 DRAM     0 | claimed   2370: in L1, L2    30 in L3   460 absent  1879
+    @ strips  first stores    623: L1   307 L2   315 L3     2 DRAM     0 | claimed    650: in L1, L2     7 in L3   303 absent   339
+    @ syms    first stores   1613: L1  1556 L2    56 L3     0 DRAM     0 | claimed   1639: in L1, L2     5 in L3   536 absent  1098
+    @ tape    first stores   3711: L1     7 L2   210 L3  3389 DRAM   105 | claimed   1584: in L1, L2     0 in L3   842 absent   741
+    @ dict    first stores    938: L1   570 L2   325 L3    44 DRAM     0 | claimed   1059: in L1, L2   100 in L3    42 absent   917
+    @ heap    first stores   2146: L1   781 L2   798 L3   454 DRAM   113 | claimed   2005: in L1, L2   119 in L3   774 absent  1113
+    @ refill  first stores      0: L1     0 L2     0 L3     0 DRAM     0 | claimed   2828: in L1, L2   784 in L3   161 absent  1883

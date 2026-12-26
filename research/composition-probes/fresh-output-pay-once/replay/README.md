@@ -36,7 +36,6 @@ At 17 to 32 cycles a line and 4.89 GHz:
 - all displacement by output is 3.0 to 5.7 ms of wall; hosting the links takes 1.3 to 2.4 of it;
 - scratch laid on any block's output but its own loses more than it saves;
 - 2 MiB pages would give back 1.9 to 4.0 ms: 2,000 to 4,300 more lines from DRAM and 10,200 to 14,000 more stores that hit L3.
-  the i9 is still unknown.
 
 ## Netting hosted links, and after A2
 
@@ -47,7 +46,7 @@ the same sharing an L3 hit is 5 to 7 (derived, not measured). So the net is 37,0
 of the call, before the guess of a place, its misses and the lease are charged. The gross 1.3 to 2.4 ms above is not the prize.
 
 With A2 (#4104) applied and retraced (`data/replay-4-a2.txt`): 11,294 refetched lines against 11,239, and 7,299 against 7,308
-with links hosted. A2 removes stores, not lines: a tape that is zeroed and then written brings in the same lines. The trace is
+with links hosted. **The i9 contradicts this: A2 reads 172 MB more (`../TRAFFIC.md`).** This replay had no store that takes a line unread. The trace is
 one worker, so the oversized buffers that A2 also ends at ten workers are not in it.
 
 ## An exchange rate
@@ -55,6 +54,11 @@ one worker, so the oversized buffers that A2 also ends at ten workers are not in
 Between eight and ten workers each worker's share of L3 falls by 512 KiB and a block refetches 5,075 more lines. So near the
 target, **64 KiB less live scratch or live output a worker is worth about 630 lines a block, 0.2 to 0.4 ms of the call**, whatever
 buffer it comes from. It is a slope at one point of a simulated curve, for ranking ideas, not for promising gains.
+
+## Two traps found in wave 4
+
+- Under random victims a row depends on its length: the pools' shipped row is 13,649 lines at N=60, 16,136 at 120, 16,449 at 180. Compare only rows of equal N, and quote none below 180 as a level.
+- With today's fill modelled as a claim (`../claim/claimf.c`), A2 less base is +1,627 lines a block in file order and +534 to +1,906 across orders and policies, against the i9's +2,886. The sign is right, the size a fifth to two thirds.
 
 ## The pool itself: `blocks.py`, `pool.c`, `pool_arms.sh`
 

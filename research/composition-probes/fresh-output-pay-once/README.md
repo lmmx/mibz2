@@ -17,6 +17,7 @@ met. Both together, at their best, miss the goal. One idea was new, cheap and ex
 | [replay/README.md](replay/README.md) | the cache simulation and its limits |
 | [PREDICTIONS.md](PREDICTIONS.md), [PREDICTIONS-2.md](PREDICTIONS-2.md) | what #4104's i9 run must show, or the cache prices are withdrawn. Both frozen before it was read |
 | [TRAFFIC.md](TRAFFIC.md) | **the i9 run, scored: levels hit, the one difference missed, and why. Read before using any line count** |
+| `claim/` | filling dead scratch so that it is not read: built, exact, closed on price |
 | `proto/` | the stage pools, as patches on the pinned source, and their counts |
 
 ## Pins

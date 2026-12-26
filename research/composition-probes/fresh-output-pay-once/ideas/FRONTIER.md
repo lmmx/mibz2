@@ -8,7 +8,6 @@ Full returns, including every objection, are in `../waves/`.
 | mechanism | x4 | what decides it |
 |---|--:|---|
 | **Stage pools: scratch lent by the stage, not owned by the worker** (mix-1, mix-2) | +0.1 to +1.7, centre +0.9, at the i9's own line price (`../TRAFFIC.md`) | Built, exact, passed its count lines: `../proto/README.md`. The i9's traffic fits the replay's least favourable policy. Its count needs its own i9 reading. |
-| **Claim dead scratch with one fill just before it is written** (ClaimDead, `paid-inversion-climb`, stopped 24 December) | unpriced; wave 4 | Reopened: its stop rested partly on an unmeasured premise, that a user-mode fill does not read the line. #4104's i9 run measured it, by removing such a fill. |
 | **2 MiB output pages** (pages-2, outsider-1, huge-1) | -9 to +16, centre about +8; 0 where admission refuses | The time of one owned 2 MiB first touch on the i9 beside nine busy workers, and whether it boots with `init_on_alloc`. The owner's three conditions bar i9 time. See below. |
 | **Idle workers empty retired scratch with `MADV_DONTNEED`** (edges-2, from pages-1) | -0.3 to +1.8, centre +0.5 | How much faster nine threads empty pages than one, on the i9. Four CPUs cannot say: 1.3 to 1.4 times with three threads here, and it needs 1.7. New unsafe on allocator memory. |
 
@@ -26,6 +25,14 @@ stage pools remove mostly the same lines: pools 7,812, hosting 10,895 with early
 - This VM has no hardware counters, has `init_on_alloc` off and a different cache, so it cannot say where that time went.
 - The design to price, if the owner opens it: one clear an extent, the next one cleared by whoever finds the front blocked, admitted only when free
   2 MiB blocks exceed the need by the kernel's reserves (726 to 963 blocks on the i9). Draft screen in `../waves/wave-2.json`, huge F24 to F26.
+
+## Closed in wave 4
+
+| idea | reason | reopens if |
+|---|---|---|
+| **one large fill to take dead scratch unread** (ClaimDead; `../claim/`) | Built for the link tail and the page tape, exact, safe Rust. Fills about 6,000 lines a block to avoid 2,460 to 3,360 reads, and the i9 prices a fill at 12 to 15 cycles against 20 to 24 a read: **-0.9 to +0.8 ms, centre -0.1**. The 24 December stop loses one reason, the unmeasured premise, and keeps the other, price | an i9 arm reads at least 0.5 ms faster, interval wholly below zero, with over 100 MB fewer reads. Only worth adding to a run that happens anyway |
+| the same for rank-queue chunks, symbols, words, strips, dictionary, tables | half of a queue chunk is never written, and a 2,048-byte fill does not reach `rep stosb`; the rest are written in sequence, about -0.9 ms together | |
+| the claim on top of the stage pools | -0.9 to +0.5, centre -0.3 | |
 
 ## Closed in wave 2
 
