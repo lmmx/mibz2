@@ -405,3 +405,5 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P48](P48.md) audits the per-record credits before pricing a replacement.
 - [P49](P49.md) prices the stronger, simpler implication of two consecutive exact gaps.
 - [P50](P50.md) checks guide lifetimes and additional data traffic.
+- [P51](P51.md) tests a single packed comparison and the original end-only advance.
+- [P52](P52.md) checks one transition per common run on the actual F sequence.

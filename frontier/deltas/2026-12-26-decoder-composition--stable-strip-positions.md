@@ -37,4 +37,4 @@ direct route using active terminal order. Exact 54,264,705 links,
 lists. Both exact including 54,264,705 links, 23,443 hits and
 1,606 faults. Held vs Q3 −.305/−.357% and −.414/−.488% vs
 −.50% and −.48%. Prefer F03. P43–48 preserve ordered tape and
-supply all 107,375 common literal cuts. P49 next, no wire credit.
+supply all 107,375 common literal cuts. P49–52 target 45,592 without wire credit.
