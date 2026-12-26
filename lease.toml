@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Independent Lean 4 formal cost/accounting model and Rust twin audit of the compressed-front-end interfaces (sim/, prices/J-join.md, waves/pairing/), testing the frozen model assumptions on real blocks (Wikidata x1, cargo, librustc_driver, text) and identifying whether the join must pay any work twice."
 checkpoint = "research/cfe-interface-price-audit"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
