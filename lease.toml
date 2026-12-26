@@ -1,10 +1,10 @@
-id = "strip-constructor-lb64-i9-queue"
-holder = "claude-code"
-instance = "ed66f8277ec2efad"
-session = "2479932d5664"
-claimed_at = "2026-12-26T22:49:26+00:00"
-expires = "2026-12-27T10:49:26+00:00"
+id = "forward-fallback-adopt-i9-queue"
+holder = "claude"
+instance = "534185c8dd2236b6"
+session = "2e4a5eebed2a"
+claimed_at = "2026-12-26T23:03:35+00:00"
+expires = "2026-12-27T02:03:35+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "96d348afa35c1ccd6d9e018f23d0796a9004f6e5"
+base = "f8995755ea5df0149247fd74f5bbe5e83e0732ac"
 released = false
