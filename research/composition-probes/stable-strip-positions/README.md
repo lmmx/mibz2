@@ -372,3 +372,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P25](P25.md) separates the refill and fill at those cuts.
 - [P26](P26.md) tests legal writes and compares payload locality.
 - [P27](P27.md) prices length handling in the two known orders.
+- [P28](P28.md) adds the producer, arena requirements and wider writes.
