@@ -1,0 +1,18 @@
+[package]
+name = "cfe-tables-with-lanes"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+cfe-tables = { path = ".." }
+cfe-lanes = { path = "../../lanes" }
+cfe = { path = "../../cfe" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]

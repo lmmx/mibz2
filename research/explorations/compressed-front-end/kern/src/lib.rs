@@ -1,6 +1,8 @@
 //! Candidate kernels, each checked against the shipped stage it would replace.
 use mibz2::cfe::{Canon, Syms};
 
+pub mod dense;
+
 /// A front that writes what the constructor reads, in a layout of its own
 pub trait Front {
     /// False: declined, or the block is malformed
@@ -60,6 +62,7 @@ impl Front for Control {
 pub fn by_name(n: &str) -> Box<dyn Front> {
     match n {
         "control" => Box::new(Control::default()),
+        "dense" => Box::new(dense::Dense::default()),
         _ => panic!("no kernel {n}"),
     }
 }

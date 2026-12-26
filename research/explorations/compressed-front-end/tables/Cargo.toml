@@ -1,0 +1,23 @@
+[package]
+name = "cfe-tables"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# the copy `shipped/make.py HEAD target/cfe-shipped/head` writes
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+# the slow reader (`bz`), for the code lengths of real blocks
+cfe = { path = "../cfe" }
+
+[features]
+# fills the room between the fields and looks at it after every build (`check`)
+guard = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]
