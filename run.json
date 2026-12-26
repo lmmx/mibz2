@@ -5,11 +5,11 @@
   "custodian": "e1f5525037efb992",
   "custody_deadline": "2026-12-26T22:59:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; all 5 admitted in own clones after peer 1 preflight and Rust 1.99.1 warm; shared preference: BzReader::parallel_in_memory lent fill_buf gap on Wikidata x4 (10 threads i9); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "pref swarm, owner bound 5; peer 4 verified terminal retirement (depart exit 0, origin research/inmem-lent-sched-lifecycle-20261226@6eb5ea55, no hold); peers 1,2,3,5 active; native archives=0; verified terminal retirements=1; outstanding custody=4",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T20:59:50Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T21:01:15Z"
+  "updated_at": "2026-12-26T21:29:34Z"
 }
