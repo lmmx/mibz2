@@ -731,3 +731,52 @@ dispatch. Require >0 margin on each Wikidata half and layout and
 matched static comparison cannot itself authorize a portable
 default change. For a survivor resolve deployable dispatch, guard
 parity and independent review before a single paired i9 attempt.
+
+### F10a first predicates, 04:43 UTC
+
+Committed choices built from d144876f9. Candidate code and tests in
+wire.py, ordinal_*.rs and vector_fold.rs. First static O4 D passed
+452 exact synthetic assignments and the live edit and rollback
+fixtures. Stream comparisons are running. c05 control has **462
+blocks, above 320–425**, 387 Programs (83.77%, within forecast),
+348,300,000 bytes and identical witnesses in all four control
+builds. The strict bound predicts 106/116 Programs on held,
+1/358 on c07, 8/368 on c06, and 6/387 on c05. Compute actual
+admission and all error comparisons before deciding. At 04:34
+the live brief confirmed ownership and no open flags.
+
+First unobserved static O4 D inspection. The eight short path
+takes 68 instructions with zero stack references. The first
+small LONG exit takes 52. Only a clipped terminal continuation
+can reach the library copy. Six YMM stores take 96 instructions
+with two token loads including the original fetch,
+and no call. CRC cycles are 27/28 regular and 69 at the jump,
+each with four vector shuffles and no scalar swaps. F7's
+instruction-level failures are corrected on that build.
+
+The producer looks expensive. On this build the band loop takes
+13 instructions against 6 paid. A short insertion visits an
+allocator capacity test and checks the sizes of all three vectors
+even on the shortest path. Use the following conservative way to
+account for the excess in the full matrix. Keep the shortest
+feasible regular insertion with no calls and the shortest suffix
+insertion. In the per-slot estimate grant the already-budgeted
+ordinal, cursor, two-byte map zeroing, hot transfer and both
+payload copies. Charge only excess issue after these allowances.
+Charge the band excess separately. Keep the actual 256 additional
+ordinary literal slots per block. Account for the two-byte length
+field of each fixed head. Account for all the formation cost on
+non-qualifying blocks, preserving the original CRC and speller
+cost in place. Retain both an optimistic subtotal before producer
+corrections and the revised estimate.
+
+At the continuation give the incumbent 61/62 instructions plus
+seven per additional 64 and seven more at exact multiples. Grant
+the F9 early exit, view, source address, continuation limits and
+a full ticket charge before counting excess instructions. Use
+the routed counts for one through four more quanta, extending
+by the actual two-quantum recurring loop. Never count the short
+transfer to the marker that assumes zero additional groups on a
+selected word. That predicate is impossible. Keep the shortest
+regular CRC step, as in F7. Record other choices as uncertainty.
+No changes to decisions based on the disassembly of D alone.
