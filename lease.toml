@@ -11,4 +11,4 @@ question = "After front-ranks in 0.5.38, how much of the 10-worker Wikidata x4 d
 draws_on = ["research/cost-map/plan.py@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/local-finish-schedule/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/epoch-edge-scratch-ownership/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/program-retained-ranks/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6"]
 checkpoint = "research/direct-handoff-volume"
 base = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
-released = false
+released = true
