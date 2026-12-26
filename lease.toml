@@ -1,0 +1,13 @@
+id = "explore--cfe-tables-kraft-headers"
+holder = "antigravity"
+instance = "ccf730fb9450e929"
+session = "d37f10947bdf"
+claimed_at = "2026-12-26T21:38:33+00:00"
+expires = "2026-12-27T05:38:33+00:00"
+owned_paths = ["research/explorations/cfe-tables-kraft-headers/"]
+mechanisms = ["cfe-tables-kraft-header-semantics"]
+programmes = ["explore"]
+question = "Do the compressed-front-end table constructors, tree builder, and header parser (tables/, lanes/src/head.rs, lanes/src/tree.rs) preserve exact Kraft completeness, prefix-freeness, decode equivalence, and malformed-header rejection against shipped src/huff.rs and src/block.rs?"
+checkpoint = "research/cfe-tables-kraft-headers"
+base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
+released = false
