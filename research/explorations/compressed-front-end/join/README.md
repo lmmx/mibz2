@@ -1,0 +1,75 @@
+# The joined front end in the decoder
+
+`make.py` writes a complete decoder source tree with the lean Huffman lanes (`../lanes`), their fast tables (`../tables`) and the
+dense literal front (`../kern`) in `placed::contiguous`, the route of the public `decode_parallel`. The base is commit 29ce1ebc829a,
+the same as in the constructor comparison (b2v9, LB64). How the result is judged was frozen before the code: `../prices/J-join.md`
+and `../prices/J-protocol.md`. Nothing here is timed and nothing here is a physical result.
+
+    python3 make.py                      arm J, two lanes          target/cfe-join/src-j
+    python3 make.py TO --lanes 1         arm J1, one lane, no pairs
+    python3 make.py TO --on b2v9.patch   J on top of another arm's patch
+    python3 make.py TO --marks           with the stage marks of ../shipped and examples/joined.rs, for ../sim
+    python3 make.py TO --probe           checks every block's front against the shipped one (needs --cfg join_census)
+    python3 make.py --stock TO [--marks] the base alone
+    python3 make.py --patches            patches/{j,j1}.patch and patches/digests.json
+
+The kernels are read from their own directories when `make.py` runs, so a repair made there arrives by running it again. It stops
+if any place that it edits is not found. `patches/digests.json` has the SHA-256 of each source tree (computed as `identity` in the
+constructor comparison's `i9/arms.py`), of each kernel file and of each file here.
+
+## What a worker does
+
+A candidate block is *full* if the next candidate, or the end of the input, is 65,536 bits or more away, and it does not have all
+256 byte values. A worker claims the next candidate. If that is full, it goes on to the next full one, with the tiny blocks between
+them, as one range `first..=last` of the pool's queue (`src/claim.rs`), but only
+
+- while more than one pair a worker is left (one worker always pairs), and
+- while the second block is inside the window, 4 blocks a worker ahead of the first unfinished one.
+
+It then reads the Huffman symbols of both full blocks in one loop. After that it plans the claimed blocks in order, first the first
+block's front and constructor, then any tiny ones, then the last, and publishes each as soon as it is planned.
+
+**Nobody waits for a waiting worker.** A worker asks the pool for work only when everything it claimed is published, also when
+some block has no room in the output (`need`). So each candidate before `next` is planned or in the hands of a running worker, the
+first in the queue always gets there, and an epoch that did not fail ends without a gap. A claim is given up early only once the attempt has failed.
+The order of publication does not matter: plans and buffers lie at their block's index, and only the first unfinished block gets its place in the
+output. A panic or a block that cannot be planned cancels the pool as before.
+
+**The window.** Where a writer flushes, a tiny block follows most full ones. 40 candidates are then 20 full blocks, one pair a worker,
+and in a simulation of the pool's order (`tests/order.py`) workers waited where they do not today. So a tiny block right behind a
+full one does not count for the window. Its buffers are kept apart from the full blocks', or they would all grow to a full
+block's size. Every other tiny block counts as before, because few bits can hold many bytes.
+
+**Blocks with all 256 byte values** go the shipped way from the start. Only they have a symbol 256, and for its places a lane would
+reserve 3.6 MB. In executables that is most blocks (34 of 39 in `cargo`, 148 of 170 in `rustc`), which therefore save nothing here.
+
+## Every way back to the shipped code
+
+| what | then |
+|---|---|
+| no AVX2, BMI1, BMI2, LZCNT or POPCNT; kernels without AVX2; not x86-64 Linux; Miri; feature `front-ranks` off | no block is full, the pool is the shipped one |
+| tiny block, or all 256 byte values | shipped reader and front |
+| header that the lanes' reader does not take, a code that does not exist, too many symbols, an end past the input | shipped reader from the block's first bit, which decides what is wrong; the other block keeps its symbols |
+| block not admitted by header and tables, or declined by the dense front | the records front, as when the shipped rank front declines |
+| fewer than 65,536 rows, or declined by the constructor | the records front, as shipped |
+| a block that nobody can plan | the attempt fails; the public call decodes the shipped way and reports its error |
+
+## What the constructor reads
+
+Queues, strips, rows, thin and thick tables, heads, links, cuts, mark and counts are written into the shipped structures (`Ranks`,
+`PrefixQueues` and the scratch buffer), in the shipped format: chunks of 1,008 ranks at a stride of 1,024, one cut at every 65,536
+retained rows. `--probe` compares all of it for every block. One thing differs: the dense front gives every byte of the alphabet a chunk at once
+and leaves chunk 0 unused, so chunk numbers differ and somewhat more chunks are used. The constructor's tape begins after them and is a little
+shorter. The queues and strips are swapped, not copied; links, one or two cuts of 1 KB and three tables of 1 KB are copied.
+
+## Checks
+
+RESULTS
+
+## Prices
+
+PRICES
+
+## Not done
+
+GAPS
