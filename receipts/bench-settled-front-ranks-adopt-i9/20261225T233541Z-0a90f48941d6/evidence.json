@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-settled-front-ranks-adopt-i9/20261225T233541Z-0a90f48941d6",
+ "bundle": "settled-front-ranks-adopt/run-20261225T233546Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "cc4476ae5801453a1952c7dfad83e2ebe0e7a74c",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "settled-front-ranks-adopt/run-20261225T233546Z",
+ "schema": 1,
+ "sha256": "a7dc09960eae0f68120d5e990148a3838b1e9b103c2f062ca8ba44fd0c241520",
+ "size": 120487
+}
