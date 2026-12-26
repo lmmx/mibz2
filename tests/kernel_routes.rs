@@ -170,8 +170,14 @@ fn shipped_routes_and_their_sstar_kernels() {
             }
         }
     }
-    // `front-ranks` builds without `construct_capped`, which counts `OpenConstruct`
-    let open = get(&factorial, Site::OpenConstruct);
+    // The Open blocks. What the MTF front queues (`front-ranks` on decode_parallel, `settled-ranks`
+    // elsewhere) is built without `construct_capped`, which counts `OpenConstruct`
+    let settled = cfg!(feature = "settled-ranks");
+    let open = if settled {
+        get(&factorial, Site::RankBuilt)
+    } else {
+        get(&factorial, Site::OpenConstruct)
+    };
     assert!(open > 0);
     if !cfg!(feature = "front-ranks") {
         assert_eq!(get(&direct, Site::OpenConstruct), open);
@@ -189,9 +195,17 @@ fn shipped_routes_and_their_sstar_kernels() {
         assert_eq!(get(s, Site::ProgramCaptured), 0);
         assert_eq!(
             get(s, Site::RankBuilt),
-            get(s, Site::OpenConstruct),
+            open,
             "an Open block missed retained-ranks"
         );
+        if settled {
+            assert!(
+                get(s, Site::OpenConstruct) * 10 < open,
+                "the front declined a tenth of the Open blocks"
+            );
+        } else {
+            assert_eq!(get(s, Site::OpenConstruct), open);
+        }
         assert_eq!(get(s, Site::WalkSettleIneligible), 0);
     }
     for s in [&factorial, &direct, &lent, &stream] {

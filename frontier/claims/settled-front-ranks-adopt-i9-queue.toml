@@ -4,7 +4,7 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "idea"
+status = "done"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 needs_louis = ""
@@ -15,9 +15,9 @@ why = """
 Louis asked on 24 December for BzReader::parallel on the release-scaling contract to be the next performance priority, with the front-rank extension (#3994) as its low-thread half. The VM reads about 5% at one thread and with two Open workers, and cannot resolve that reliably. This run decides the default.
 """
 stop_test = """
-One attempt at the exact reviewed head of #4027, expect=90m, no same-pin retry, behind the live release rows, #3402, #3923, #3940 and #3992, never displacing them. Not before an independent review of that head covers the change and the registration. The registration is applied without alteration. Never treat a signal as evidence.
+One attempt at the exact reviewed head of #4027, expect=90m, no same-pin retry, behind the live release rows, the four 0.5.38 History runs and #3923's bench-stream-placement-i9, never displacing them. The independent review of that head, 6510064085, covers the change and the registration. The registration is applied without alteration. Never treat a signal as evidence.
 """
 done_when = """
-Read the exact-pin receipt and bundle, validate SHA-256, rerun adopt/score.py offline, publish the result with its missed predictions, and retire the row by the normal procedure. ACCEPT hands #4027 to integration once #3940 has merged, with settled-ranks on by default.
+Read the exact-pin receipt and bundle, validate SHA-256, rerun adopt/score.py offline, publish the result with its missed predictions, and retire the row by the normal procedure. ACCEPT hands #4027 to integration, with settled-ranks on by default once `random` at 2 threads has been read with the feature on.
 """
 links = ["https://github.com/lmmx/mibz2/pull/4027", "https://github.com/lmmx/mibz2/pull/3994"]

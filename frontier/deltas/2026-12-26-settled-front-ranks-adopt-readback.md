@@ -1,0 +1,33 @@
+claim: decoder-composition--settled-front-ranks
+by: claude-code
+outcome: partial
+evidence: `evidence` branch at cc4476ae5801453a1952c7dfad83e2ebe0e7a74c, settled-front-ranks-adopt/run-20261225T233546Z.tar.gz (sha256 a7dc09960eae0f68120d5e990148a3838b1e9b103c2f062ca8ba44fd0c241520); PR #4027 at 0a90f48941d6d591290a96fa698d1802145f380c; review 6510064085
+
+# The front that writes Open's first pass, in the streaming reader: Wikidata 6% to 8% faster at 1 to 6 threads, ACCEPT
+
+`bench-settled-front-ranks-adopt-i9` ran at the reviewed head on the i9-10900K, 25 December 23:35 to 26 December 00:40 UTC, exit 0. Both arms are the same source, without and with `settled-ranks`. Both have the Open kernel at 2 and 3 threads (#4028) and the scanner that reads its input in place (#4025), so none of their gain is counted. The digest and the commit match, the machine code is as registered, and `score.py` at the pin, rerun offline, prints the same verdict file byte for byte.
+
+`BzReader`, candidate over base, geometric mean of 10 paired wall ratios with 95% interval, one CPU a core:
+
+| input | 1 thread | 2 | 3 | 4 | 6 |
+|---|---|---|---|---|---|
+| Wikidata x1 | 0.941 [0.913, 0.970] | 0.941 [0.925, 0.957] | 0.942 [0.919, 0.965] | 0.917 [0.880, 0.955] | 0.933 [0.907, 0.961] |
+| x4 | 0.934 [0.928, 0.940] | 0.932 [0.925, 0.940] | | 0.925 [0.911, 0.939] | |
+| 3,532 distinct blocks | 0.935 [0.932, 0.937] | 0.941 [0.935, 0.948] | | 0.919 [0.916, 0.922] | |
+| x1 in 100 kB blocks | 0.828 [0.824, 0.832] | | | 0.870 [0.857, 0.884] | |
+| x1 in 200 kB blocks | 0.866 [0.854, 0.878] | | | 0.850 [0.838, 0.863] | |
+
+- **From 8 threads there is no gain:** x1 pooled over 8 to 20 threads is 1.002 [0.991, 1.013]. CPU time still falls 5% to 6% there, but the serial scanner sets the pace.
+- **Distinct blocks at 10 pinned threads read 1.0041 [1.0010, 1.0072],** above 1 by that cell's own interval. The rule corrects for 30 cells, and the pool of x4 and distinct at 10 threads is 0.999 [0.992, 1.006], so it is not a loss by the rule. It is recorded, not explained.
+- **x1 at 16 threads reads 1.025 [0.983, 1.068]** because of one pair at 1.20. The other nine lie between 0.989 and 1.018.
+- **Guards:** `text` is 0.993, 0.993, 0.996 and 1.000 at 1, 2, 4 and 10 threads. `runs` is 0.997 to 1.009 and `pattern` 1.003. `records` is 0.989 and 1.011 at 1 and 4 threads, `random` 0.985 and 0.987. No interval lies wholly above 1.
+- **With branches aligned to 32 bytes** the gains hold: x1 0.924, 0.930 and 0.910 at 1, 2 and 4 threads.
+- **Peak memory** is at most 1.069 of the base's, 6.2 MiB, on distinct blocks at 10 threads.
+
+**Predictions.** Missed, all on the good side: x1 at 6 threads (0.933 against 0.98), x1 at 4 (0.917 against 0.94 to 0.98), and memory (at most 1.07 against up to 1.17, so the verdict is ACCEPT and not WEIGH MEMORY). `text` read slightly under its range. x1 at 16 threads read above its range, for the reason given. The rest held.
+
+**What stays open.** `random` at 2 threads was not in this run. CI's bench must show it with the feature on before #4027 merges. How this composes with #3923's pool from 8 threads is not measured on the i9, and the two results must not be multiplied.
+
+**What's next.** `settled-ranks` joins the defaults in #4027, at a new head with its own review, full CI and CI's bench.
+
+incidents: none

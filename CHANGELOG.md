@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.38](https://github.com/lmmx/mibz2/compare/v0.5.37...v0.5.38) - 2026-12-25
+
+### Performance
+
+- `BzReader::parallel` reads compressed input where it arrived instead of copying it first. On an i9-10900K, against 0.5.37 with one later change that leaves Wikidata level, four Wikidata copies take 0.945 of the time at 10 threads and 0.926 at 16, with 11% to 18% less peak memory. **Trade-off:** in CI's benchmark at 4 threads, the synthetic *pattern* file takes 5.4% longer (1.3% to 9.7%, about 1 ms) and *random* data 4.5% longer (1.2% to 7.9%, about 1.6 ms). *Text* at 2 threads first measured 9.6% slower on the i9, and level (0.988 to 1.016) when measured again over 640 rounds.
+- `decode_parallel` is faster at 10 or more threads on Wikidata. On an i9-10900K with every CPU allowed, 10 threads take 0.96 of the time on four copies, 0.95 on 3,532 distinct blocks and 0.80 on data in 100 kB blocks, against the same source without the change. Peak memory rises by up to 4% on small blocks.
+- `decode_parallel` is faster on files that use all 256 byte values, such as executables. On an i9-10900K, an executable takes 0.78, 0.83 and 0.82 of the previous time at 4, 10 and 20 threads, and a shared library 0.71, 0.87 and 0.89. Wikidata is unchanged.
+- **Checked before release:** on an i9-10900K against 0.5.37, `BzReader::parallel` first measured 3.1% slower on *text* at 8 threads (0.1% to 6.2%, over 12 rounds), which failed the release check. Measured again over 640 rounds it is level, at 0.998 of the time (0.994 to 1.001), and the maintainer had agreed to publish on that condition.
 ## [0.5.37](https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37) - 2026-12-25
 
 ### Performance

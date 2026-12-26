@@ -1,0 +1,23 @@
+id = "release-0538-text-8t-i9-queue"
+title = "Run the one recheck of text at eight threads for 0.5.38 on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # the 0.5.38 release waits on it
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-release-0538-text-8t-i9 record (PR #4084; rule in research/composition-probes/release-0538-text-8t/README.md at the pin)? It measures text at eight threads, the one cell that failed 0.5.38's release preflight, over 640 paired rounds: candidate 1167b7d6 against v0.5.37.
+"""
+why = """
+The preflight read that cell 1.0310 [1.0010, 1.0619] over 12 rounds, beside Wikidata gains of 4% to 6% from 8 to 20 threads. Louis chose one recheck of it on 25 December 2026, with publication only if it clears (docs/journal/decisions.md). PERFORMANCE-POLICY section 2 allows a flagged primary regression one re-run; "if it shows again, it stands".
+"""
+stop_test = """
+One attempt at the exact reviewed pin, repeated only if the run itself fails for a named, fixed cause. The preflight's VALID FAIL stays as recorded, and the registered rule is applied unchanged. STANDS or UNRESOLVED keeps 0.5.38 held. There is no third run of this cell.
+"""
+done_when = """
+The exact-pin receipt and bundles are read, their SHA-256 are checked, the scorer is rerun offline, the result is recorded by its registered rule on release-0-5-38, and the row is retired.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4084"]

@@ -74,7 +74,7 @@ Pass 1 lives in `src/open.rs` (`construct_first_slot8`, `process_chunk_slot8_avx
 | Function | Source | Role |
 |---|---|---|
 | [`Kernel::construct_capped`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | [src/open.rs:696](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L696) | Entry point allocating scratch and orchestrating Pass 1, induction, and wiring under the admission cap. |
-| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L843) | [src/open.rs:843](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L843) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
+| [`Kernel::construct_first_slot8`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894) | [src/open.rs:894](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L894) | Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`). |
 | [`process_chunk_slot8_avx2`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | [src/open.rs:516](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L516) | AVX2 hot loop broadcasting rank `m + iota` via 32-byte unaligned stores for thin runs (`w <= 16`). |
 | [`take_thick`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | [src/open.rs:398](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L398) | Outlined handler merging width-127 continuations and appending thick strips (`w > 16`) for elimination. |
 | [`OutQMeta::push_slow`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532) | [src/open/outq.rs:532](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L532) | Allocates a new queue chunk inside the block's output buffer when a per-byte queue fills. |

@@ -128,3 +128,8 @@ At 2 and 3 threads most of the pool's figure is the Open kernel, which #4028 als
 
 **After.** ACCEPT: once #3940 has merged, `settled-ranks` joins the defaults. WEIGH MEMORY: the same if the recorded weighing favours it. OWNER OR REPAIR: diagnose the named cell; no re-run to chase a
 pass. NO GAIN: record it and leave the feature off.
+
+## Result (26 December 2026)
+
+**ACCEPT**, at `0a90f489`. The readback, with the predictions it missed, is `frontier/deltas/2026-12-26-settled-front-ranks-adopt-readback.md`.
+`settled-ranks` is a default from #4027 on, so at a later commit `run.sh` would build the same decoder twice: the run is defined by its pin.
