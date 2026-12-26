@@ -17,7 +17,9 @@ removes work at a handoff inside the decoder.
 * [Replaying the queue](DISPATCH.md) at historical block prices
   separates the ordered prefix, last plans and draining writes.
   One long interruption can cost more than the ordinary tail.
-
+* [Eight versus ten direct workers](WIDTH.md) in an older build
+  cost 10.6–12.1 ms over ideal scaling. The shell and child clocks
+  disagree on what to charge to the CPU proxy. The split is unknown.
 * [How the 6.72 ms limit follows from the clocks](OCCUPANCY.md).
   Misses, fault handling and bookkeeping can all consume CPU. None of
   this calculation identifies CPU time with useful decoding.
