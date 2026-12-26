@@ -258,3 +258,63 @@ D disassembly shows substantially more checks in the short loop. Complete
 the AOT and portable layout checks, case diff and machine code accounting
 before deciding. No physical attempt or timing, no production changes.
 Fresh brief confirmed this hold and no open flag.
+
+### F4b implementation screen and F5 census freeze, 03:42 UTC
+
+[Disassembly](results/f4/machine.json) from [the six uninstrumented
+builds](results/f4/arms.jsonl) and [the work replay](results/f4/decision.json)
+reject **these J129 and W65 implementations**. Both layouts show an
+11-instruction recurring short path in the control with two branches
+and no stack access. Both candidates have 24, four and two. Seven
+instructions alone compute and test d+16 with overflow. Two more
+test dictionary capacity, and LLVM spills both dictionary bases.
+The actual additional 13 exceed the training allowances of 2.04 and
+1.69 on the weaker layouts. Even charging only interior instances,
+excluding a short before and after every possible boundary, changes
+the worse estimates to −6.44 and −6.64 x4 wall-ms. This is an issue
+budget screen. There is no claim of a measured slowdown or of a 1:1
+map between instructions and cycles. No request for physical time
+on either implementation. Full cross-build validation continues to
+test the algebra and identify trustworthy parts.
+
+**F5 input.** Use the F0 traces, first 117 Programs only. Preserve
+the second half as a repeat check, and keep a fresh distinct c06
+unseen until a new shortlist is frozen. Count maximal runs of shorts
+within real pages. Distinguish zero runs, full groups of 2/4/8/16
+and prefixes ending at each LONG or page edge. Count a run of length
+zero for consecutive LONGs, and include every trailing page run.
+For each run, assume a 4,111-byte window rebased just after any LONG
+or page break. Page capacity is 256 × 16, so each starting offset is
+at most 4,080 in that window. Count also cheaper 16-bit offsets with
+65,551-byte windows and the cost of using exact spelling at the end.
+Count the starts, visits, last-page residuals and hit coverage. For
+a short prefix permuted before RLE edits, count all appended shorts
+as exceptions. Model 8-byte offset and width buckets with the real
+stop code and separate zero/overflow cases. Count payload traffic,
+holes, repeated aliases and transition costs explicitly.
+
+**Forecast.** Training full groups of four cover 89–97% of short
+visits, of eight 76–91%, of sixteen 60–84%. At least 90% of
+visits to shorts in incomplete groups precede a LONG. The first
+short occupies a whole 4,111-byte window in >99% of eligible runs
+(enough remaining destination for the view). A naïve 65,551-byte
+view abandons 5–12% of LONG visits and 129+ actions. Over 99.8%
+of short visits precede the edit suffix in dictionary order. Nine
+ordinal bits per width with direct 16-byte slots suffice on ≥96%
+of Programs allowing edit escapes. Fewer than 0.5% of short visits
+escape even when paying two consecutive 8-byte slots for widths
+9–16. An 8-byte scale can alias across a 4 KiB boundary. Count
+locations separately from the resulting cache behaviour.
+
+**Rule.** Require D/J agreement and exact reconstruction of all
+visits and output extents by run, group and escape class. No
+decoder implementation in F5. Reprice at least 20 ways of bounding
+and ordering the shared copy/CRC decision, including window tails,
+producer costs, useful unrolled edges and remaining scalar calls.
+A zero-branch group mask or a second code pass cannot be treated as
+free. Read the older T2, deferred-writer and branch-misprediction
+stops. A positive in both layouts after work, with <1 additional
+weighted operation per short or equivalent compensation elsewhere,
+is the minimum for a new build. Preserve the exact refusal boundary,
+the page stream and supported scalar features. Pick only the best
+two or three. Freeze further tests before using the held samples.
