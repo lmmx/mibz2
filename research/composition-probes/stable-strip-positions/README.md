@@ -401,3 +401,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P44](P44.md) prices those contacts in the unchanged F03 body.
 - [P45](P45.md) checks which common terminal extents the producer can supply at once.
 - [P46](P46.md) tests occupied stretches as joint witnesses for the two neighbouring terminal gaps.
+- [P47](P47.md) combines paid contact costs with the ordered producer decisions.
