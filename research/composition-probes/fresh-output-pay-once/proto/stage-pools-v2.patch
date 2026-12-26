@@ -1,5 +1,5 @@
 diff --git a/src/open.rs b/src/open.rs
-index cc63ad92674..853c6de3699 100644
+index cc63ad92674..f61f7fb717a 100644
 --- a/src/open.rs
 +++ b/src/open.rs
 @@ -738,20 +738,34 @@ impl Kernel {
@@ -75,15 +75,22 @@ index cc63ad92674..853c6de3699 100644
                          .expect("built once from the same queues");
                      #[cfg(test)]
                      crate::settled_ranks_test::count(1);
-@@ -3809,21 +3820,33 @@ impl OpenCellsOf<false> {
-         captured
-     }
+@@ -3767,6 +3778,13 @@ pub(crate) use out_tail_tour::program::witness;
+ #[cfg(feature = "out-scratch-flat")]
+ pub(crate) use out_tail_tour::program::Program;
  
++impl OpenCellsOf<false> {
 +    /// The links' storage, for a caller that lends it by the block
 +    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
 +        &mut self.open.edges
 +    }
++}
 +
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
+     #[allow(clippy::too_many_arguments)]
+@@ -3811,19 +3829,26 @@ impl OpenCellsOf<false> {
+ 
      /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
      #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 +    #[allow(clippy::too_many_arguments)]
@@ -113,7 +120,7 @@ index cc63ad92674..853c6de3699 100644
          if captured.is_some() {
              kernel_hit!(ProgramCaptured);
 diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
-index cefdb6ad57c..06229323c67 100644
+index cefdb6ad57c..479258ef86c 100644
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -17,6 +17,7 @@ use crate::rle::{self, Run};
@@ -124,7 +131,7 @@ index cefdb6ad57c..06229323c67 100644
  use std::sync::{Condvar, Mutex};
  
  /// Use the ten physical cores of the target at most, including the
-@@ -93,6 +94,73 @@ struct Plan {
+@@ -93,6 +94,81 @@ struct Plan {
      crc: u32,
  }
  
@@ -132,6 +139,10 @@ index cefdb6ad57c..06229323c67 100644
 +/// A block holds one of each kind from the first write to the last read. The one returned last is
 +/// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
 +#[derive(Default)]
++#[cfg_attr(
++    not(all(feature = "front-ranks", target_arch = "x86_64")),
++    allow(dead_code)
++)]
 +pub(crate) struct Shelf {
 +    symbols: Mutex<Vec<Vec<u8>>>,
 +    queues: Mutex<Vec<Vec<u8>>>,
@@ -157,6 +168,10 @@ index cefdb6ad57c..06229323c67 100644
 +    }
 +}
 +
++#[cfg_attr(
++    not(all(feature = "front-ranks", target_arch = "x86_64")),
++    allow(dead_code)
++)]
 +impl Shelf {
 +    /// Before a block is read
 +    fn read(&self, syms: &mut SymBuf) {
@@ -198,7 +213,7 @@ index cefdb6ad57c..06229323c67 100644
  #[derive(Default)]
  struct Decoder {
      scratch: Scratch<OpenCells>,
-@@ -122,21 +190,37 @@ impl Decoder {
+@@ -122,21 +198,42 @@ impl Decoder {
          level: u32,
          buf: &mut Buffer,
          k: Kernels,
@@ -217,12 +232,17 @@ index cefdb6ad57c..06229323c67 100644
 +        let plan = self.plan_block(data, bit, level, buf, k, shelf);
 +        // whatever the block's route left it holding
 +        give(&shelf.symbols, &mut self.syms.bytes);
++        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
 +        give(&shelf.strips, &mut self.ranks.strips);
 +        give(&shelf.queues, &mut self.scratch.rle);
 +        give(&shelf.links, self.scratch.inverse.links());
 +        plan
 +    }
 +
++    #[cfg_attr(
++        not(all(feature = "front-ranks", target_arch = "x86_64")),
++        allow(unused_mut)
++    )]
 +    fn plan_block(
 +        &mut self,
 +        data: &[u8],
@@ -249,7 +269,7 @@ index cefdb6ad57c..06229323c67 100644
          let s = &mut self.scratch;
          #[cfg(feature = "out-scratch-flat")]
          if let Some(prog) = buf.program.as_mut() {
-@@ -147,16 +231,19 @@ impl Decoder {
+@@ -147,16 +244,19 @@ impl Decoder {
          let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
              #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
              if b.max_len >= 65_536 {
@@ -270,7 +290,7 @@ index cefdb6ad57c..06229323c67 100644
                          ) {
                              self.syms = b.syms;
                              return Some(Plan {
-@@ -166,9 +253,16 @@ impl Decoder {
+@@ -166,9 +266,16 @@ impl Decoder {
                                  crc: b.crc,
                              });
                          }
@@ -287,7 +307,7 @@ index cefdb6ad57c..06229323c67 100644
              let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
              if ptr as usize >= n {
                  return None;
-@@ -176,6 +270,7 @@ impl Decoder {
+@@ -176,6 +283,7 @@ impl Decoder {
              #[cfg(feature = "out-scratch-flat")]
              if n >= 65_536 {
                  let program = buf.program.get_or_insert_with(Box::default);
@@ -295,7 +315,7 @@ index cefdb6ad57c..06229323c67 100644
                  if let Some(len) =
                      s.inverse
                          .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
-@@ -385,11 +480,12 @@ impl<'a> Pool<'a> {
+@@ -385,11 +493,12 @@ impl<'a> Pool<'a> {
          levels: &[u32],
          k: Kernels,
          decoder: &mut Decoder,
@@ -309,7 +329,7 @@ index cefdb6ad57c..06229323c67 100644
                      let mut st = self.state.lock().unwrap();
                      st.plans[i] = Some(plan);
                      st.pending[i] = Some(buf);
-@@ -494,6 +590,7 @@ struct Decode<'a> {
+@@ -494,6 +603,7 @@ struct Decode<'a> {
      bits: &'a [u64],
      levels: Vec<u32>,
      decoders: Vec<Decoder>,
@@ -317,7 +337,7 @@ index cefdb6ad57c..06229323c67 100644
      k: Kernels,
  }
  
-@@ -518,6 +615,7 @@ impl<'a> Decode<'a> {
+@@ -518,6 +628,7 @@ impl<'a> Decode<'a> {
              bits,
              levels,
              decoders: (0..workers).map(|_| Decoder::default()).collect(),
@@ -325,12 +345,19 @@ index cefdb6ad57c..06229323c67 100644
              k: Kernels::detect(),
          })
      }
-@@ -533,7 +631,7 @@ impl<'a> Decode<'a> {
+@@ -533,7 +644,14 @@ impl<'a> Decode<'a> {
              // reference to the destination survives the enclosing scope.
              if !matches!(
                  catch_unwind(AssertUnwindSafe(|| {
 -                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
-+                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder, &self.shelf)
++                    pool.worker(
++                        self.data,
++                        self.bits,
++                        &self.levels,
++                        self.k,
++                        decoder,
++                        &self.shelf,
++                    )
                  })),
                  Ok(Some(()))
              ) {
