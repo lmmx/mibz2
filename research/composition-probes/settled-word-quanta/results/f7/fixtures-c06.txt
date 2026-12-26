@@ -1,0 +1,6 @@
+c06: 400 whole blocks (bits 147976..267757928), 0 streams ended, 331200000 bytes decoded, every block CRC checked: identical in libbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+400 blocks, 331200000 bytes, 0 windows failed
+c06.bz2 33451258 c5389ce48bf807c6183723cc1db9b785d7a967eb5e823b00b15d237148e98ef6
+c06.raw 331200000 2acc9cb7cee4d45121340ef6a8d93c592993a3b855d943a9ac6eaa19a060e89d
+exact 400 blocks 368 Programs 331200000 bytes 10 budget workers
+exact 400 blocks 368 Programs 331200000 bytes 10 budget workers

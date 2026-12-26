@@ -1,0 +1,20 @@
+{
+  "excludes": "common tape, cold rollback, vector headers and allocator rounding",
+  "fresh": {
+    "direct_capacity": 17408,
+    "median_added": 334562,
+    "peak_added": 368622,
+    "pool_projection": 21438080,
+    "stock_capacity": 4096
+  },
+  "max_head_bytes": 72670,
+  "programs": 233,
+  "serial": {
+    "direct_capacity": 17408,
+    "median_added": 333806,
+    "peak_added": 342882,
+    "pool_projection": 21438080,
+    "stock_capacity": 4096
+  },
+  "source": "58cf8f9c35b355199727627d07ae34a4e2846d67"
+}

@@ -1,0 +1,223 @@
+{
+  "actions": {
+    "129..1024": {
+      "active_tiles": 3145,
+      "bytes": 54973810,
+      "cap_blocks": 14,
+      "entries": 9573,
+      "entry_bytes": 2785180,
+      "entry_tail": 888988,
+      "peak": 105,
+      "uncapped_block_bytes": 92695822,
+      "visits": 202676
+    },
+    "129..16384": {
+      "active_tiles": 3148,
+      "bytes": 56473524,
+      "cap_blocks": 0,
+      "entries": 9630,
+      "entry_bytes": 2890010,
+      "entry_tail": 894874,
+      "peak": 105,
+      "uncapped_block_bytes": 105295270,
+      "visits": 203531
+    },
+    "129..4096": {
+      "active_tiles": 3145,
+      "bytes": 56190581,
+      "cap_blocks": 1,
+      "entries": 9627,
+      "entry_bytes": 2867843,
+      "entry_tail": 894531,
+      "peak": 105,
+      "uncapped_block_bytes": 104395313,
+      "visits": 203498
+    },
+    "257..1024": {
+      "active_tiles": 2988,
+      "bytes": 32711327,
+      "cap_blocks": 14,
+      "entries": 4819,
+      "entry_bytes": 1921691,
+      "entry_tail": 450779,
+      "peak": 74,
+      "uncapped_block_bytes": 92695822,
+      "visits": 84431
+    },
+    "257..16384": {
+      "active_tiles": 3024,
+      "bytes": 34211041,
+      "cap_blocks": 0,
+      "entries": 4876,
+      "entry_bytes": 2026521,
+      "entry_tail": 456665,
+      "peak": 74,
+      "uncapped_block_bytes": 105295270,
+      "visits": 85286
+    },
+    "257..4096": {
+      "active_tiles": 3021,
+      "bytes": 33928098,
+      "cap_blocks": 1,
+      "entries": 4873,
+      "entry_bytes": 2004354,
+      "entry_tail": 456322,
+      "peak": 74,
+      "uncapped_block_bytes": 104395313,
+      "visits": 85253
+    },
+    "65..1024": {
+      "active_tiles": 3158,
+      "bytes": 66247991,
+      "cap_blocks": 14,
+      "entries": 15401,
+      "entry_bytes": 3314276,
+      "entry_tail": 1415588,
+      "peak": 167,
+      "uncapped_block_bytes": 92695822,
+      "visits": 326509
+    },
+    "65..16384": {
+      "active_tiles": 3158,
+      "bytes": 67747705,
+      "cap_blocks": 0,
+      "entries": 15458,
+      "entry_bytes": 3419106,
+      "entry_tail": 1421474,
+      "peak": 167,
+      "uncapped_block_bytes": 105295270,
+      "visits": 327364
+    },
+    "65..4096": {
+      "active_tiles": 3158,
+      "bytes": 67464762,
+      "cap_blocks": 1,
+      "entries": 15455,
+      "entry_bytes": 3396939,
+      "entry_tail": 1421131,
+      "peak": 167,
+      "uncapped_block_bytes": 104395313,
+      "visits": 327331
+    }
+  },
+  "all": {
+    "bands": 398488,
+    "blocks": 117,
+    "edit_class": 77,
+    "edit_len": 6080,
+    "edit_nonsingle": 0,
+    "edit_zero": 2128,
+    "edited_dict_bytes": 784102,
+    "edits": 6370,
+    "new_edited_payload": 696244,
+    "one_edit": 6370,
+    "output": 105295270,
+    "payload_14": 23,
+    "payload_15": 93,
+    "payload_16": 1,
+    "raw_dict_bytes": 6492468,
+    "raw_edited_payload": 699791,
+    "short_escape_entries": 3767,
+    "short_escape_visits": 21103
+  },
+  "capacities": {
+    "10+4_after": 117,
+    "10+4_before": 117,
+    "10+4_bytes": 105295270,
+    "10+4_overflow": 0,
+    "12+2_after": 117,
+    "12+2_before": 117,
+    "12+2_bytes": 105295270,
+    "12+2_overflow": 0,
+    "9+5_after": 114,
+    "9+5_before": 115,
+    "9+5_bytes": 102596482,
+    "9+5_overflow": 1,
+    "dense4_after": 92,
+    "dense4_before": 93,
+    "dense4_bytes": 82797158,
+    "dense4_overflow": 1,
+    "dense5_after": 3,
+    "dense5_before": 3,
+    "dense5_bytes": 2699954,
+    "dense5_overflow": 0,
+    "dict1023_after": 3,
+    "dict1023_before": 3,
+    "dict1023_bytes": 2699954,
+    "dict1023_overflow": 0,
+    "width1023_after": 117,
+    "width1023_before": 117,
+    "width1023_bytes": 105295270,
+    "width1023_overflow": 0
+  },
+  "edit_transitions": [
+    [
+      4153,
+      15,
+      0
+    ],
+    [
+      62,
+      516,
+      0
+    ],
+    [
+      0,
+      0,
+      1624
+    ]
+  ],
+  "ids_digest": "a9bbc1b62d67bf91e51ead6f1cb1c4103d0626782e61d9bc0d8ab8d1cb728089",
+  "peaks": {
+    "bands": 5429,
+    "bucket4": 657,
+    "dict_long": 520,
+    "exact_width": 657,
+    "final_dict": 3107,
+    "raw_dict": 3046
+  },
+  "widths": [
+    [
+      2128,
+      30098,
+      39536,
+      20113,
+      10947,
+      9899,
+      11281,
+      3929,
+      5561,
+      4643,
+      2488,
+      3483,
+      3299,
+      1944,
+      3615,
+      3784,
+      1639,
+      23216,
+      9630
+    ],
+    [
+      2128,
+      10690176,
+      405692,
+      242807,
+      138617,
+      133949,
+      156816,
+      62613,
+      89996,
+      48708,
+      19579,
+      37131,
+      22470,
+      15439,
+      53771,
+      67592,
+      18975,
+      632111,
+      203531
+    ]
+  ]
+}

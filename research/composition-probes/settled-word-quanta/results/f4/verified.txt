@@ -1,0 +1,25 @@
+J129
+exact boundaries 237 assignments, capacities, canaries and refusals
+exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+wikidata: 25f6b8d361f5fcd4de76b86ae1df0875f6bba794fcb1882d857b982f577800ab
+exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+c07: 097102f332ea8ef80e523f2e11d7a2680a1c8bd15e4e4ed8a4db4628d7e204f9
+exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+wikidata-x4: 9b37095ea82d4f86bc767597656aa9a777f3e3a325e074f021a230b750cf1963
+
+W65
+exact boundaries 237 assignments, capacities, canaries and refusals
+exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+wikidata: 49bc62de1b108e8cc7a0a69c6c1fbd80706276814dfb61d06206a9014f967fcf
+exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+c07: 8584aba7add98f71f967c17381772c5f32278b8f985a9404dac0cedcc2075a6b
+exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+wikidata-x4: e75705160cddd6094d4f205f1858d232796444f4f771cc196435fad052931467
+
+control
+exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+wikidata: ca9fa7ac79250d6bb5101777b47881f1a08c4556fd1c2fc5dcd635fa5562fa26
+exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+c07: 62870d2d2279a9e169fc3f6612862a330f8e1884dec0bb61b93300ce1623e3d8
+exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+wikidata-x4: dcf0d74c65a0072e93395f815489e5c2dbfe9f9287d27df2ad8896f980173106

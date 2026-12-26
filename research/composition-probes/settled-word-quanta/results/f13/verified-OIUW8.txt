@@ -1,0 +1,36 @@
+{"src": "v4-verify-OIUW8", "flags": "-C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3", "layout": "D", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "c7077cb398b85d7b0ec78092529b4ec23d20cd0f75afe2288f524fc2dbb6d453", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+direct-OIUW8-aot-D edges exact boundaries 452 assignments, capacities, canaries and refusals
+direct-OIUW8-aot-D stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+direct-OIUW8-aot-D stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+direct-OIUW8-aot-D stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+direct-OIUW8-aot-D stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+direct-OIUW8-aot-D stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+direct-OIUW8-aot-D stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+direct-OIUW8-aot-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+{"src": "v4-verify-OIUW8", "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp -C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3", "layout": "J", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "2c7194efda3dcfd594bfb1174ce7f75d986ecafa9559d3eba84403e617345b7b", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+direct-OIUW8-aot-J edges exact boundaries 452 assignments, capacities, canaries and refusals
+direct-OIUW8-aot-J stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+direct-OIUW8-aot-J stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+direct-OIUW8-aot-J stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+direct-OIUW8-aot-J stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+direct-OIUW8-aot-J stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+direct-OIUW8-aot-J stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+direct-OIUW8-aot-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+{"src": "v4-verify-portable-OIUW8", "flags": "", "layout": "D", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "ad4060b98c59368678cd847abc376a2e0ecb6654e8eb408612e9864669f9491c", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+direct-OIUW8-portable-D edges exact boundaries 452 assignments, capacities, canaries and refusals
+direct-OIUW8-portable-D stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+direct-OIUW8-portable-D stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+direct-OIUW8-portable-D stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+direct-OIUW8-portable-D stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+direct-OIUW8-portable-D stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+direct-OIUW8-portable-D stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+direct-OIUW8-portable-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+{"src": "v4-verify-portable-OIUW8", "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp", "layout": "J", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "1434f486d0b44abb22d1060ce232031581c8d067b853a2cb35a04882527d3dba", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+direct-OIUW8-portable-J edges exact boundaries 452 assignments, capacities, canaries and refusals
+direct-OIUW8-portable-J stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+direct-OIUW8-portable-J stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+direct-OIUW8-portable-J stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+direct-OIUW8-portable-J stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+direct-OIUW8-portable-J stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+direct-OIUW8-portable-J stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+direct-OIUW8-portable-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722

@@ -1,0 +1,69 @@
+{
+  "schema": 2,
+  "purpose": "transfer-confirmation",
+  "investigation": "decoder-composition--settled-word-quanta",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "cc72fecad8c00cb0d13c15f37cb7e8a85010cfcf",
+    "baseline": "1e842bc17d6df7b4390ad546ab805a904e9376f2"
+  },
+  "note": "One i9 transfer screen for FIUW8 over 1e842bc17d6df7b4390ad546ab805a904e9376f2. 10 workers, unpinned, fresh decode_parallel output. Primary paired api_s on wikidata-x4 in D and J, trial over matched. Same static AVX2 and PCLMULQDQ. Plain builds contextual only. The pinned ab controller builds and audits all six binaries, archives the machine paths in env.sq_builds and verifies the x4 output SHA and requests an instruction count per arm before each settle. Check times are discarded. No other timing or new flags. See research/composition-probes/settled-word-quanta/i9/README.md for the forecast, protocol and decision. No adoption authority.",
+  "batches": 2,
+  "rounds_per_batch": 24,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 3600,
+  "measure": {
+    "ab": "research/composition-probes/settled-word-quanta/i9/controller.py",
+    "arms": [
+      "plain-D@research/composition-probes/settled-word-quanta/i9/child.sh",
+      "matched-D@research/composition-probes/settled-word-quanta/i9/child.sh",
+      "trial-D@research/composition-probes/settled-word-quanta/i9/child.sh",
+      "plain-J@research/composition-probes/settled-word-quanta/i9/child.sh",
+      "matched-J@research/composition-probes/settled-word-quanta/i9/child.sh",
+      "trial-J@research/composition-probes/settled-word-quanta/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/whole-pool-parallel-copy/text-x8.bz2": "7525a06520fb1751073221249067a61d39731ff3200b31445a137cfbb4942de5",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.sq_builds",
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo",
+        "affinity"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/settled-word-quanta/i9/child.sh": "bfcad006d608b60e84e7e0e0bdedcb840f938be54009a7c784221ce42eb6ba16",
+      "research/composition-probes/settled-word-quanta/i9/controller.py": "fbf1b7e0d487c04149da70508e09bfcab73ee49ee89ff20fcf10d9618766a925"
+    }
+  }
+}

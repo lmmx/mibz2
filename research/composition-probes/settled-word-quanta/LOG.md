@@ -1,0 +1,1451 @@
+# Investigation log
+
+## F0 — control and event census, before data
+
+26 December 2026, base 935239c7f9eabd1a01b87fd8a29988d78bde0fb6.
+One investigation through 27 December 02:29 UTC at most. Use the budget
+on distinct justified methods. Keep failed decisions. No physical spending
+in this phase. A subsequent comparison needs its own forecast and rule.
+The model receipt is stale. Use the 0.5.35 cost-map overlay and explicit
+sensitivities, separating the current wall anchor from incremental prices.
+Attenuate positive composed savings with plan.py's 0.1641 overlap term.
+
+**Control profile.** Count executed work of the default fresh-output
+producer, editor, chase and final speller. Do not time the workspace.
+Use 21f17ee6f953542e4b5af5fb3642739f47c90245 on bench-data, the pinned
+twelve windows, SHA-256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915.
+Rebuild with examples/windows, check libbzip2 independently and compare
+every block including runts, every CRC and the concatenated stream.
+Rust 1.99.1 (58cf8f9c3), locked default features, fat LTO, one codegen
+unit. D uses default flags. J adds
+`-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp`.
+Require equality of logical events across layouts, including successful
+endpoints. If an instrument fails, repair it and retain the failure.
+Hold out the last 116 of the 233 Open blocks in file order from pricing
+and selection. Only global control identities may use all blocks before
+the shortlist. Reserve distinct chunk c07 as an external check. Do not
+tune against the held set.
+
+**Forecast.** Expect 431 blocks, 233 Programs, 26.57M visits (±0.5%),
+1.71M LONGs (±1%), 80–83% of Program bytes in LONGs, 12,026 count
+edits, zero final RLE1 filters and 100% of committed Program bytes
+entering CRC. On the first 117, predict 30–50% of LONGs exceed 64 B,
+fewer than 1% of LONGs take checked spelling, 90–99% of CRC bytes
+are in full 64-byte groups in calls of at least 128 bytes, and fewer
+than 10% of output bytes are scanned as unique LONGs for RLE metadata.
+Count short, checked, edited and zero-width cases separately. Check
+instructions in the current and prior binaries before transferring i9
+prices. Split-store opportunities are geometry, never observed stalls.
+
+**Decision.** Any unexplained mismatch in a decoded byte, plan length,
+CRC, routing or error is a stop until resolved. A forecast miss corrects
+the subsequent model, never the forecast. Price at least twenty alternatives
+before implementing any. Require a constructive oracle, a nontrivial
+paid margin on Wikidata, an identified fallback and memory bound before
+building two or three. Include producer, lookups, scratch, seam work,
+final CRC, retries and guard risks. Freeze the selection and next
+comparison separately. No result based solely on counts, disassembly,
+an isolated kernel or a different API qualifies a speedup.
+
+## F0 receipt and F1 design, 02:52 UTC
+
+F0 passed the byte, CRC, pool and layout identities. The first invocation
+of census.py raced fixture creation, so the input digest guard correctly
+aborted before a decoder ran. Reran after the complete fixture receipt.
+[Control report](CONTROL.md) has the counters, prices to distrust and
+one miss. Full grouped bytes reached 99.906%, above the forecast ceiling.
+Use actual groups and exact tail counts. No branch or gate was timed.
+
+**F1 question.** Which work can post-edit extents amortize across repeated
+visits? Inspect only Open 1–117 in order. One deterministic pass per
+layout, exact equality required. Before writing any candidate, count
+(1) the current store geometry, (2) the LONG decision and page seams,
+(3) repeated dictionary extents and phase reuse, (4) the cost of cutting
+the existing CRC fold at several thresholds, and (5) short neighbours
+that could share work. Use length cutoffs 17, 33, 65, 97, 129, 193, 257,
+385, 513, 769, 1025. For gaps distinguish zero, 1–16, 17–63, 64–127,
+128+ B. No timing or simulation of a particular processor.
+
+**Forecast.** Averaged over all output phases, expect 1.75–2.20 split
+stores per fast LONG, 15–40% more bytes stored than LONG length, and
+less than 10% of LONGs next to another LONG on the same page. Expect
+repeated LONG visits at the same code in a block to cover 70–82% of
+Program bytes excluding first uses. At 129+, expect 30–60% byte
+coverage but fewer than 20% of LONG visits, and over 50% of nonempty
+intervening gaps below 128 B. At 65+, expect fewer than 30% of repeats
+to hit the same (code, phase mod 64) seen earlier in a block. Expect a
+3–12% incidence of LONG followed immediately by a nonliteral short.
+These last two are diagnostics only, no reopening of stopped mechanisms.
+
+**Decision.** Use exact counts even on misses. A strategy that reduces
+bytes at the price of scalar CRC on most gaps needs an explicit remedy.
+A phase or adjacency strategy must pay with actual qualifying occurrences.
+Count the splits without attributing a latency. Charge every extra pass,
+descriptor byte, taken fallback and computation, including construction.
+Price 20+ papers and commit a ranking and independent check before building.
+If no priced arm clears the engineering screen, proceed to a better
+reformulation. Keep the held 116 and c07 out of this decision.
+
+## F1 receipt and F2 capacity census, 03:04 UTC
+
+[Geometry and misses](GEOMETRY.md). Five misses, three hits. The low
+prior for adjacency was wrong. It does not rescue a paid page rescan.
+One diagnostic endpoint correction is documented with the discarded
+digest and a fieldwise equality check. Phase reuse at 65+ is higher
+than predicted, but the #4002 held evidence still binds. Seek one
+post-edit action per word without a code × phase cache.
+
+**F2 question.** Can the existing dictionary and the 16-bit page code
+carry the information without per-visit construction or another chase?
+On training data only, count capacities of the actual wire format before
+and after edits. Compare 12+2 class bits, 10+4 width bits, 9+5 width
+bits and a packed 4-bit width plus dense dictionary ID. Never count the
+anchor sentinel. Check how many unedited entries exceed each budget,
+how often an edit would overflow one, how often actual size classes
+change, and the number of raw dictionary bytes affected. Include inactive
+entries. Count the extents of potential word actions at 65+, 129+ and
+257+, capped at 1,024, 4,096 and 16,384 B, and the count of work records
+needed before the next page-granular 32 KiB flush.
+
+**Forecast.** All training Programs have at least 14 useful wire bits and
+at most 4,095 dictionary entries including edits. At least 85% of blocks
+fit 1,023 entries per width bucket (17+ escapes and zero-width edits
+need separate treatment). Under 40% fit the same bound on all IDs.
+Over 95% of edited words have one visit. At least 10% of edits change
+the 0..16 / 17..128 / 129+ class. At least 95% of bytes in 129+ visits
+are in extents through 1,024, and the busiest tile has fewer than 200
+such visits. D and J counts must agree. Inspect training once per layout.
+No foreign bytes, held statistics or timings.
+
+**Decision.** Charge any collision and fallback. No extra chase pass,
+uninitialized output read, sentinel alias or unverified dictionary
+index is admissible. Prefer a prepared slot or size class directly from
+wire construction if applicable to at least 90% of training output.
+Use a bounded buffer only with a proof covering the last page overshoot,
+regardless of the measured maximum. F2 precedes the paper ranking.
+No implementation or workstation spend yet.
+
+## F2 receipt and F3 paper comparison, 03:10 UTC
+
+[Capacity and edit transitions](CAPACITY.md). Instrumented control
+remained exact and identical in D and J. One forecast missed. 77 out of
+6,370 edits changed the three-way width class. All edits were single-use.
+A sparse codebook fits on training but is not free. A fixed action budget
+is possible by counting visits to the page after the 32 KiB boundary.
+
+**F3 forecast.** Price ≥20 distinct mechanisms, including unsuccessful
+controls. Expect flat per-code work, additional tape passes and ordinary
+independent CRC calls per gap to have negative net value in at least
+one layout. Expect a phase-independent four-lane action at 129+ with a
+shared spelling decision to save 0.5–1.8 ms on the x4 call after overlap,
+and a 65+ action to recover less. Expect no single paper to close even
+one tenth of the 41.877 ms gap to 10 GB/s. These are predictions of
+the paper comparison only.
+
+**Terms and rule.** Use the rate sources in prices.py at this checkpoint.
+Extrapolate counts by 209,691,304 / 105,295,270 for x1 and leave all
+non-Program work and first touch intact. Convert CPU-ms per copy to x4
+wall-ms with the 0.5.35 direct-call efficiency. Show unattenuated free
+ceilings and apply the calibrated 0.1641 attenuation to every positive
+paid difference. Retain negative values in full. D and J have separate
+CRC and visit prices. The owner-supplied 6.67 GB/s reference is common
+to both, not an observation of J. Show the downside with removals at 90%
+and added costs at 125%. Rank by the worse of D and J. Require positive
+central paid savings in both layouts and ≥1 ms free room to build, plus
+a credible exact implementation and explicit scratch and fallback.
+Prefer two distinct approaches with the best margins, at most three.
+Prefer a shared decision with an actual scan saving over a stand-alone
+change when close. These screens decide where to invest engineering,
+not acceptance criteria. If none fit, use the limiting terms to redesign.
+Print every component and commit the table and rationale before any
+candidate. Freeze the exactness, transfer tests and action-specific
+predictions independently. No i9 spend in F3.
+
+### F3 unit details before computing the ranking, 03:14 UTC
+
+Freeze paper.py against the F0–F2 files. The empirical anchors cover
+only parts of this design space. Added instruction issue costs one
+third of a cycle from ~2.96 IPC in sorted spelling. A branch miss
+costs 3.65 ns. Assume 0.55 additional misses per irregular gap loop,
+0.20 cycles per short for bounds in safe code and two cycles saved per
+fast LONG from combining destination limits. A 128-byte prefix can
+save a fifth of the observed length component. Pay two cycles for wider
+moves below 65. At 65 use only half the earlier rounded-copy difference.
+A dictionary CRC uses each wide body, scalar seed group and tail at
+0.40 ns/B scalar and 12 ns of setup per eligible code. 0.40 ns/B
+is a hypothesis, below the old VM's 0.93, not a measured i9 rate.
+
+Price a four-lane jump like one native step plus mask and addressing.
+A weighted vector pays one cycle and 8 hot bytes premium per vector.
+Price seam exits, ticket emission, guard failures, inverse summaries,
+power accesses and conservative first-use initialization in both.
+Any illustrative fractional coverage without an observed count remains
+a hypothesis, with optimistic credit bounded by the actual event count.
+These choices are intentionally exposed to disassembly and exact
+operation-count checks. They must not be silently refitted after results.
+
+## F3 receipt and F4 implementation freeze, 03:18 UTC
+
+[All 37 prices and selection](PAPERS.md). The original flag omission
+in O129 and the one-field repair are recorded there. The two selected
+mechanisms are J129 and W65, in that order. No candidate has been built.
+Hold the cutoffs, width rules, composition and cost priors fixed across
+the two layouts and both held sets. Use actual final words. In particular
+the edit transition matrix cannot stand in for the edited lengths.
+
+**Forecast.** J129 saves 0.713/0.707 x4 wall-ms D/J and W65 saves
+0.534/0.592 against the common reference. Stress turns both negative.
+Current wall time remains unmeasured. On training, expect J129 to need
+52–63% and W65 to need 38–50% as many carry-less multiplies as the
+original tile CRC after including dictionary work. Including overlaps,
+expect 40–49% and 55–67% fewer CRC source bytes read from the output.
+Expect one action per chosen visit, no extra page pass, zero fallbacks
+on Wikidata and stock scalar-kernel dispatch. On held Open 118–233,
+predict 44–60% and 55–72% logical omission for J129 and W65, respectively,
+both positive central estimates and J129 ahead on the weaker layout.
+For c07 expect 12–45% and 25–60% omission, with less room than on
+Wikidata. Count matched guards and retain all misses.
+
+**Proof and tests before any physical registration.** Safe portable
+polynomial oracle, isolated residue and jump tests at every residue
+modulo 64, zero widths, tape and output edges, adversarial pages, CRC
+tiles, oversized words, exact scalar fallback, corrupted streams and
+rollback. Compare to bytewise CRC or stock acceptance/error at each
+boundary. Exercise all 431 blocks, all four concatenated streams and the
+distinct chunk. Compile both stock D/J and matched D/J with AVX2 and
+PCLMUL enabled at compile time in *both* arms, Rust 1.99.1. Use only
+the public safe_arch 0.7.4 API for these paired SIMD builds, with a
+locked scratch dependency. No new or changed unsafe source or generated
+unsafe wrapper. Default target versions use safe portable multiplication
+for checking the algebra. Do not transfer elapsed figures across these
+builds. Check the real code of both controls and candidates.
+
+**Decision.** A mismatch in output, lengths, CRC, capacity, refusal,
+mutated input error or layout is a hard stop until fixed, recorded and
+rechecked. Price actual work. Require at least 20% fewer CRC output
+reads and 20% fewer multiplications on both Wikidata halves, no full
+extra code pass, no memcpy or scalar polynomial call in the intended
+common fast loop, and positive remaining central paid margin in both
+layouts after disassembly accounting. Count newly exposed hot-loop
+operations at one issue unit each above already priced work (do not
+deduct a removed instruction twice). Distinguish a failed implementation
+from the algebra. If a paid survivor remains, prepare one matched public
+call screen with stock transfer control and request the normal exact
+independent review. A compile-time SIMD illustration alone is not an
+adoption candidate. One attempt at most, no unreviewed or cloud timing.
+If both fail, use the cost and compiled evidence for the next set.
+
+### F4a checkpoint, 03:32 UTC
+
+The [paired sketches and exactness argument](TRIALS.md) implement only
+the selected J129 and W65. Stand-alone independent bit recurrence passed
+both algorithms for every 64 × 64 phase pair, adjacent maximum-length
+words, full action capacity, random ordinary gaps, long epochs and the
+published 123456789 CRC. Reframed c07 passed 372 blocks and 322,200,000
+bytes. The first compiled J129 SIMD D binary passed x1, c07, x4
+(1,724 blocks and 932 Programs), 237 synthetic boundary assignments
+and 425 control/mutant inputs (24 accepted, 401 structured errors,
+402 forced direct refusals, 198 extra budget checks). Case inventory
+SHA-256 `40df5858211d9f3b4403ca7a1ad3b106ee7b9c3bf817ec74167e37b983a1ee02`.
+[First check](results/f4/first-check.txt), [work](results/f4/first-work.json)
+and [cases](results/f4/cases.tsv) await full cross-arm verification.
+
+J129 training has 56.89% of the original polynomial multiplies and
+45.38% fewer output bytes read, both within forecast. Logical omissions
+on held Open are 49.64% and 61.77%. Distinct c07 is 15.92% and 24.54%,
+the latter **misses** the W65 lower bound of 25%. No retuning. The first
+D disassembly shows substantially more checks in the short loop. Complete
+the AOT and portable layout checks, case diff and machine code accounting
+before deciding. No physical attempt or timing, no production changes.
+Fresh brief confirmed this hold and no open flag.
+
+### F4b implementation screen and F5 census freeze, 03:42 UTC
+
+[Disassembly](results/f4/machine.json) from [the six uninstrumented
+builds](results/f4/arms.jsonl) and [the work replay](results/f4/decision.json)
+reject **these J129 and W65 implementations**. Both layouts show an
+11-instruction recurring short path in the control with two branches
+and no stack access. Both candidates have 24, four and two. Seven
+instructions alone compute and test d+16 with overflow. Two more
+test dictionary capacity, and LLVM spills both dictionary bases.
+The actual additional 13 exceed the training allowances of 2.04 and
+1.69 on the weaker layouts. Even charging only interior instances,
+excluding a short before and after every possible boundary, changes
+the worse estimates to −6.44 and −6.64 x4 wall-ms. This is an issue
+budget screen. There is no claim of a measured slowdown or of a 1:1
+map between instructions and cycles. No request for physical time
+on either implementation. Full cross-build validation continues to
+test the algebra and identify trustworthy parts.
+
+**F5 input.** Use the F0 traces, first 117 Programs only. Preserve
+the second half as a repeat check, and keep a fresh distinct c06
+unseen until a new shortlist is frozen. Count maximal runs of shorts
+within real pages. Distinguish zero runs, full groups of 2/4/8/16
+and prefixes ending at each LONG or page edge. Count a run of length
+zero for consecutive LONGs, and include every trailing page run.
+For each run, assume a 4,111-byte window rebased just after any LONG
+or page break. Page capacity is 256 × 16, so each starting offset is
+at most 4,080 in that window. Count also cheaper 16-bit offsets with
+65,551-byte windows and the cost of using exact spelling at the end.
+Count the starts, visits, last-page residuals and hit coverage. For
+a short prefix permuted before RLE edits, count all appended shorts
+as exceptions. Model 8-byte offset and width buckets with the real
+stop code and separate zero/overflow cases. Count payload traffic,
+holes, repeated aliases and transition costs explicitly.
+
+**Forecast.** Training full groups of four cover 89–97% of short
+visits, of eight 76–91%, of sixteen 60–84%. At least 90% of
+visits to shorts in incomplete groups precede a LONG. The first
+short occupies a whole 4,111-byte window in >99% of eligible runs
+(enough remaining destination for the view). A naïve 65,551-byte
+view abandons 5–12% of LONG visits and 129+ actions. Over 99.8%
+of short visits precede the edit suffix in dictionary order. Nine
+ordinal bits per width with direct 16-byte slots suffice on ≥96%
+of Programs allowing edit escapes. Fewer than 0.5% of short visits
+escape even when paying two consecutive 8-byte slots for widths
+9–16. An 8-byte scale can alias across a 4 KiB boundary. Count
+locations separately from the resulting cache behaviour.
+
+**Rule.** Require D/J agreement and exact reconstruction of all
+visits and output extents by run, group and escape class. No
+decoder implementation in F5. Reprice at least 20 ways of bounding
+and ordering the shared copy/CRC decision, including window tails,
+producer costs, useful unrolled edges and remaining scalar calls.
+A zero-branch group mask or a second code pass cannot be treated as
+free. Read the older T2, deferred-writer and branch-misprediction
+stops. A positive in both layouts after work, with <1 additional
+weighted operation per short or equivalent compensation elsewhere,
+is the minimum for a new build. Preserve the exact refusal boundary,
+the page stream and supported scalar features. Pick only the best
+two or three. Freeze further tests before using the held samples.
+
+## F5 receipt and F6 price freeze, 03:46 UTC
+
+[Run census and forecasts](RUNS.md). Full groups of 4, 8 and 16
+cover 92.40%, 83.87% and 69.04%. The 9-bit ordinal encoding fits
+115/117 prefixes and all training blocks with a dense suffix for
+overflow, but a 4 KiB stripe exposes 6.49M visits to indices with
+over eight distinct live lines. Observed coverage is within the F5
+ranges. The 8-bit alternative misses the 0.5% escape target. The
+nine-bit count is a feasibility estimate only.
+
+**Price before coding.** Keep F3's absolute rates and its J129 and
+W65 scan and producer charges, replacing the 0.2 cycle short premium.
+All rebooked short charges are against the 11-instruction control,
+8 body plus 3 loop. Grant 3(k−1) fewer issue slots per full group of
+k, nothing for partial groups. Pay an extra step for every complete
+group, 3 per exceptional exit and 5 per page for grouped control.
+Allow 0.025, 0.05, 0.10 and 0.19 extra misses per exceptional exit
+at k = 2, 4, 8 and 16. No assumed wins on miss rate or tape. No
+collected lookahead test. Price a 12-bit AND at 2 instructions and
+a 16-bit zero extension at 1. Charge 3 instructions per run for a
+fixed destination view plus 3 more for a clamped base. Using the
+existing F4 exact path for terminal shorts costs its actual 13 over
+stock, plus page and LONG transitions. Charge 4 extra instructions
+for explicit u32 store bounds without a view. An 8-bit view must
+also rebase at least once per 16 shorts. Use full 4096 padding for
+a masked dictionary, or pay the real swap and band remap volume and
+exact escape costs for a dense prefix. In a width stripe, charge
+ordinal construction, storage, the exact escape, a split allowance
+and at least 0.1 cycles on visits at a crowded 4 KiB index. Keep
+every trial stage local to the specified investigation.
+
+**Forecast and choice.** Expect at least one k = 4 or 8 variant
+to price positively with a clamped 16-bit view. Expect neither
+a repeated explicit bound nor a raw 12-bit mask without grouping
+to qualify. Expect a dense prefix to lead on the weaker layout,
+the same J129 fold ahead of W65, and no central paid gain above
+1.5 x4 wall-ms. Select the top two distinct feasible mechanisms,
+at most one additional one for a materially different approach,
+positive and at least 1 ms of free room in D and J, less than one
+net extra short operation or specific compensation. Include the
+largest sources of sensitivity even if multiple rows fail together.
+Require a separate census and codegen freeze before any builds.
+
+## F4 final checks, F6 decision and F7 freeze, 03:53 UTC
+
+[All F4 replays](TRIALS.md#f4-final-receipt) passed on twelve
+verifier binaries and shared a single case digest
+`ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722`.
+Both implementations stopped on issue cost as recorded. New upstream
+be7249100 reported the released 0.5.38 i9 x4 call at 125.8 ms with
+every CPU allowed, matching the reference. It changes no source,
+lock, manifest or toolchain. Keep the immutable control.
+
+[Second set of 40 prices](VIEWS.md). Choose **AC8J** and **DB8J**.
+The dense strategy did not lead as predicted. AC8J has the lower
+estimated recurring instruction count, but the ordinal table and
+initialization could overwhelm it. The J129 math permits a clean
+comparison at the higher cutoff. No new decoder arm built yet.
+
+**F7 forecast.** Paid projections in D/J are +0.797/+0.783 ms AC8J
+and +0.758/+0.752 ms DB8J. No stressed pass. Expect 1.17–1.29 million
+fully sequential groups on training for either. Predict the eight
+short path at 68–86 instructions AC8J and 76–95 DB8J, no calls and at
+most two stack references at steady state. Expect <3% of short visits
+in the exact suffix kernel including group tails. Expect unchanged
+J129 omission counts on train, held and c07. For fresh c06 predict
+320–420 blocks, 10–45% of Program output omitted, ≥95% of Programs
+able to take both layouts' fast dispatch with no stop collisions,
+and a smaller benefit than on Wikidata. Publish misses. No study of
+its detailed distribution before this freeze.
+
+**Tests.** Compare every block, ordinary public call, direct pool,
+per-block CRC, guards and error for the same cases as F4, plus c06,
+in both portable and matched static D/J. Test holes, overflow, edit
+escapes, dense stop fallback, literal preservation, ordinal aliasing,
+last window, all-short groups and every exit. Keep the published F4
+action array and fold exactly. Use only safe code and no new target
+feature assumption. No discarded trial or unsuccessful build may
+serve as an extra hardware run. A correctness failure must be
+diagnosed, recorded and retested.
+
+**Screen.** Charge F6's grouped control and actual complete group
+mass. Correct any excess exact suffix work at 13 extra operations
+per short. Charge producer work beyond F6 including real storage
+initialization across jobs, retained copies and translation. In the
+unobserved matching builds debit every extra operation on an eight
+short cycle above 68 (AC8J) or 76 (DB8J), with no speculative saving
+below those numbers. These are 8 or 9 per code plus four group
+instructions. Use actual group counts. Check regular long and CRC
+paths too. Require a real recurring cycle with eight short stores,
+no inner call, ≥20% CRC read and multiply savings on each Wikidata
+half, and positive total remaining margin in both D and J on each
+half, plus the F4 exactness conditions. Test a claimed margin for
+long exits, group spills, producer instructions, misplaced CRC calls
+or changed features before proposing hardware. A fail closes this
+implementation. A survivor still needs deployable feature dispatch
+and the one independent reviewed i9 procedure. No clock data from
+this host. Continue with the next set on failure.
+
+### F7a code checkpoint, 04:04 UTC
+
+Both sketches compile under pinned Rust. The [dictionary](layout.rs)
+assigns ID ranges before wiring and translates interior metadata.
+AC8J preserves the dense slots. If editing reaches the stop, it
+translates the pristine edges back, retries with the original capacity
+and restores the sparse image on a second refusal. DB8J exchanges
+disjoint pairs in place. Neither adds a page scan. The [page loop](group.rs)
+tests one visitor at a time. The [edge fixtures](group_edges.rs) and
+[six edit-capacity fixtures](layout_edges.rs) passed in the first
+AC8J static D and DB8J portable D builds, 311 output assignments each.
+The fresh [c06 control](results/f7/fixtures-c06.txt) has 400 blocks,
+368 Programs, 331,200,000 bytes. The two census row files agree at
+`d11a6a01db703cc249f59a11e42fdcbd91902156e992c343c2054585831a0548`.
+All four F4 control binaries passed it with identical verifier rows
+`3d78b977568951ae991267359fda8f3299c4d1070912a52488dd6c16fdeeb56b`.
+
+AC8J's unobserved eight-short cycles have 76/79 instructions and
+zero stack references. The compiler uses ADD and INC for the biased
+width instead of the assumed LEA. The exception path now calls
+memcpy for the continuation, though the same loop in F4 was fully
+inlined. A further discovery in [the disassembly audit](routes.py)
+is that scalar u128 from_be_bytes takes eight BSWAPs and transfers
+to vector registers. Recurring regular CRC steps take 50–51
+instructions against 27 in the control. These effects were absent
+from the paper ledger.
+
+Finish the full matrix. For reproducibility, show a deliberately
+favourable subtotal using only the observed short group excess,
+the exact tails, the producer changes, and the original long and
+CRC charges. Separately expose the CRC excess above the stock
+step at the same issue unit, using the shorter regular loop. Give
+the speller the longer of the two control paths up to 128, even
+if that overcredits small widths. Pay only the excess above that
+and all 3 grouping, 6 view and 2 premium dispatch operations on
+such LONGs. Grant free continuation, free outside calls and no
+ticket or jump excess in this diagnostic bound. If even that
+fails, no further hardware justification for this implementation.
+There is no inference that issue cost equals elapsed time. The
+no-call condition and the precommitted rules also still apply.
+
+### F7b first AC8J attempt fails acceptance, 04:05 UTC
+
+**Stop for repair.** AC8J static D passed bytes, CRC, candidate
+boundaries, scalar dispatch, pool and public x1 for all 431 blocks.
+The route assertion failed at block 38. Only 187 Programs survived.
+[All 46 differences](results/f7/refusal.json) have 18 rank bits,
+23 in each half. The initial capacity model correctly allowed 14
+bits below the u16 stop, but **missed** the earlier decision at
+open.rs:789 and :1391. The four-lane fallback reserves the high
+bit for lane tags. A sparse prefix of 8,192 slots makes the test
+fail on 18-bit ranks, even though Program uses a different stop
+and never takes that walker. The first block then attempted both
+fronts and rebuilt entirely.
+
+Preserve the old raw word count at the two decisions, strictly
+when the metadata client is constructing a deferred Program.
+Keep the actual wide/stop tests, the full safety preconditions and
+all normal callers of the four-lane walker. Never pass a relabelled
+program to the lane walker or change its eligibility checks. No
+precondition on a rank, order or source target is weakened. In
+particular the erased code half of each edge still cannot affect
+its low rank bits. Expected 233 Programs restored, 46 conversions,
+identical scalar output, unchanged CRC action counts and identical
+grouped hot paths within padding. A miss triggers another stop.
+Repeat all required correctness, case and code checks for AC8J.
+No i9 time spent. The unchanged DB8J path remains under test.
+
+## F7c restored coverage, static rejection and F8 freeze, 04:16 UTC
+
+[Full repair and code screen](GROUPS.md). The unfinished pre-repair
+portable D build reproduced the exact 46 route differences with
+identical rows. Relabelling only the deferred constructor restores all
+of them. Both corrected first checks pass x4 and the shared 425-case
+diagnostic suite. The remaining portable and static matrix continues.
+The new c06 reference checks passed. Its omission of 16.77% is within
+forecast. The 04:11 brief at be7249100 confirmed the live lease
+without an open flag.
+
+**Stop both implementations.** Lowering AC8J's recurring eight shorts
+to 76/79 instructions saves against the original 88. But it still
+adds an increment per word against forecast. The group takes the
+remaining slice of the page as its whole destination, so the 65,551
+view cannot clamp into a preceding page. Exact suffix coverage is
+9.03% on training, missing <3%. DB8J meets that target at 1.65%
+but spills and needs 97/99 instructions. Both arms call memcpy
+on the large continuation. The weaker AC8J estimate changes from
++0.783 to −0.744 ms before charging the CRC or small LONG excess,
+and to −1.766 ms including them. No hardware attempt. Treat these
+as independent failure modes.
+
+**F8 input.** Still one question. Can a token's actual settled
+width remove the extra increment, LONG width load and whole-word
+CRC scan? Only the first 117 Programs for engineering prices. Keep
+held, c06 and c07 as regression checks. Reserve distinct c05 for
+the next implementation, unseen until frozen. Trace payload is
+not needed to ship a decoder. For diagnosis only, recover the first
+actual spelling of each live slot from the verified reference and
+count exact-duplicate pressure with unused entries treated as
+distinct. Cross-check every recovered short string against all its
+occurrences. The old M3b negative short hash result (dead-ends 195)
+rules out a hash just for fewer slots. Price any collision treatment
+as extra work.
+
+Count complete support and exact exceptions for unbiased width
+ordinals in existing width tags, both above and below the ordinal,
+including 9-bit and 10-bit ordinals, width cuts 12–16, the high-bit
+guard, working queue storage, edited rows, tape lengths and the
+latest possible store in an output view. Requiring all short widths
+and all edits is stricter than the F5 spill-count test. Test whether
+relabeling just the edited rows (using the existing revert stream)
+can certify every exception as LONG, with a clean stock fallback.
+Separately count actual CRC gap classes, additional 64-byte quanta,
+payload vs rounded stores for different heads, and positions needing
+full-size indexes. A full 16-bit source or output view must not
+silently depend on truncation or an extra tape.
+
+**F8 forecast.** Width 1–16 in the upper bits of a 9-bit-ordinal
+wire will fit with no exception in 90–99% of Programs after placing
+all edits into their final classes. At least 90% of Program output
+will fit a 65,536-byte LONG tape. A 10-bit ordinal cut at 14 admits
+≥90% of blocks allowing exact exceptions but escapes 0.1–1.0% of
+short visits. At most 20% of distinct sealed two-byte slots are
+exact duplicates. At least 30% of >128 visits need exactly one
+additional 64-byte group. Less than 5% of actions have zero following
+ordinary bytes. Over 98% of shorts can start a bounded, full-block
+16-bit view on entry to a group of eight, counting only terminal
+loss, not branches out to a large word.
+
+**Decision.** D/J counts, actual bytes and occurrence consistency
+must agree. Use the complete support bound, ordering/capacity
+costs and disassembly debits to price another set on paper before
+building. Do not tune thresholds to external chunks. Explore both
+the ordinary kernel route and explicit vector registers. No claim
+of deployable acceleration from ISA-enabled source alone. Reject
+a new design without paid margin in both layouts, representation
+of all edits and capacity failures, and joint copy/scan work removed.
+
+## F8 result and F8a admission test, 04:24 UTC
+
+[Results and denominators](QUANTA.md). Both input layouts identical.
+The 8-byte unbiased token covers 114/117 training Programs strictly,
+but only by redirecting final edits. The tape fits in 16 bits on 111.
+The 10-bit ordinal cut and destination view forecasts hold. Misses
+are short duplicates (47.85%), one additional group at 128 (29.75%),
+and flush-bounded empty gaps (8.39%). No per-short hash proposed.
+The corrected F7 AC8J verification matrix completed, with every
+counter and corpus witness identical across all four builds. Await
+the last DB8J static J rebuild.
+
+**F8a.** Before ranking, count strict *joint* coverage. The latest
+LONG start fitting is weaker than the entire tape fitting. An 8-byte
+aligned token can also address payload directly beyond the short
+prefix with a u16 length stored just before it. Price this both with
+a 14-bit and a 15-bit view limit, real stop and retry, and with wider
+cells to cover more bytes. Test alternatives with a fixed head per
+entry, a 16-bit offset (byte or cell units), and an exact length in
+the token's upper bits through the head. Include all unused records
+and bound appended suffix, input and output guards independently.
+Inspect strict group counts including clipped tails and real eligible
+CRC geometry for pricing. No candidate implementation.
+
+**Forecast and rule.** Only training data. In both layouts, require
+agreement on every input. Expect 100–110 blocks to fit both unbiased
+8-byte cells and a 16-bit tape start. Expect ≥90 blocks to fit an
+8-byte-cell direct start plus header with a 14-bit ID guard, and
+≥105 using the actual wire up to 15 bits. A 128-byte head at a
+fixed stride should clear the actual wire for fewer than 90 blocks
+on a 15-bit guard. With just 32 cells per width, expect at least
+75 blocks to fit all the exact 17–128 classes, all LONGs above
+them and the fallback suffix under the actual stop. At least 97%
+of training shorts should enter the full-view eight-way loop when
+the certificate holds. Require exact agreement of groups plus all
+exits with visited codes and no speculative credit outside admitted
+blocks. Use these results to price ≥20 choices on paper. Recheck
+both old and new guards on real decoder code for any shortlist.
+
+## F7 final matrix, F8a receipt and F9 freeze, 04:29 UTC
+
+[Complete tests](GROUPS.md#complete-verification). The last DB8J
+static J checks are exact. All eight binary receipts, counts across
+the four fixtures, control case digests and both x4 row identities
+are in results/f7. Repricing with these checks reproduces the
+frozen results byte for byte. No change to the static rejection.
+
+[F8a](QUANTA.md#f8a-which-tests-pass-together) passes five forecasts.
+Fixed head occupancy is the miss. 114 of 117 blocks fit under a
+15-bit cap, above the <90 forecast. IDs alone do not make it
+cheap to populate the heads. The 14-bit direct form fits 108.
+The 15-bit direct form fits 114. Strict ordinal and u16 byte start
+together admit 109. Exact-width LONG classes with 32 ordinals each
+reach 107. 97.88% of shorts qualify in the strict set. New per-row
+geometry sums to every F1 control counter. The scratch digest,
+including bands and real guard counts, is dac9a7b48f0234febdd65b4e36d13f4dee0a85a323d0d00a9c22340134d9c105.
+
+**F9 question.** Can an unbiased token supply its own termination
+and permit addressing the first quantum without either a width load
+or a checked descriptor subtraction? Compare keeping original tape
+extents, indexed starts, inline heads, inline full words and exact
+medium widths. Compare quota and group alternatives with all three
+of production, queue transfer and consumed proof charged. For the
+four-lane omission compare the earlier scalar byte swap lowering
+against a vector reversal and a combined reverse-and-mask table.
+Do not assume static feature flags are deployable. Also price a
+version dropping omissions, for attribution only.
+
+**Forecast.** At least one 128-head/8-group vector design will
+show 0.30–1.25 ms weaker-layout paid x4 margin and more than the
+same choice at 64. Direct source addressing or separately fixed
+heads will lead on paper. Expect the additional rewind cost of
+fitting a u16 start to erase its advantage over original descriptors.
+Expect a portable byte-reversal control retaining the observed BSWAP
+lowering to fail, and no stressed gain over 0.5 ms.
+
+**Decision.** ≥20 priced choices. Use F3 rates and overlap. Keep all
+eligible CPU work in place except for explicitly removed terms.
+Grant savings only on the intersection in the actual unmodified
+training traces. Debit relabelling attempts on every Program,
+the prior route correction, alternate scalar dictionaries, live
+storage, short view ends, per-exit extras and CRC jumps. Use F7
+for boundary costs. Count and publish the debits even if they
+negate a joint proposal. Compare D/J and stressed values as before.
+Prefer the two best distinct **source representations** by weaker
+layout paid gain, unless within 0.05 ms and one has materially less
+working storage or a true default route. Require paid >0 in each
+layout, free ceiling ≥1 ms, exact refusal plan and ≥20% total CRC
+read and multiply reductions predicted on training. Hold held,
+c06–7 and new c05 out. Check collateral costs separately, never
+veto on price from a different corpus. No workstation or candidate
+decoder until prices and independent F10 conditions are committed.
+
+### F9 price formulas before ranking, 04:31 UTC
+
+Freeze [46 choices](ordinals.py). Each full group removes 3k−4
+instructions from 11k in D, two fewer removed in J. Pay no partial
+group saving. Pay 3 for each early exit, 5 per page, 6 for the
+clamped view, the F7 exact suffix and changed predictors, 5 for
+continuation limits, and the applicable start guards. Price 20 cold
+sets of spare and packed vectors (allowing two per worker), clearing
+all width tags on each Program, payload population and a hot-byte
+transfer debit. Keep every original slot live for rejection. Measure
+the split allowance from the mean exposure at the four 16-byte
+alignment residues, not just nominal offset zero. A direct source
+can hide up to one initial address dependency, centrally one quarter
+of the L1 load prior. Count no data miss or first-touch saving.
+
+Keep F3's J ledger, including its 21 marker/position instructions
+per jump in addition to a full group. Above 27+21 instructions,
+charge the excess. Use 101 for scalar swaps, 69 for reversed vectors
+and explicit masks, 65 with a 4 KiB precomputed shuffle that reverses
+and zeroes in the same instruction. Pay its footprint and lookup.
+Charge full-group costs above the stock 27 steps (50 in the scalar
+control). Include a first 64-byte load in each tile for eligibility,
+plus an upper count of the seeded polynomial work. The exactness
+and future instruction audit apply regardless of nominal eligibility.
+
+## F9 decision and F10 tests, 04:33 UTC
+
+[Ranking and misses](ORDINALS.md). 17/46 pass the paper screen.
+Select **O128k8s4X** (O4) and **F128k8s4X** (F4h). Weaker prices
++0.338 and +0.322 ms satisfy the forecast. No stressed wins.
+Original tape edged fixed heads, missing the direct-first prior.
+A 4-byte scale charges a smaller packed view and fewer crowded sets
+than 8-byte cells. The third candidate, A, needs a larger live
+footprint, so use the first two. No implementation of either yet.
+
+**F10 forecast.** Exact acceptance on each of 431 blocks and
+its four copies, all structured errors and sizes as before, and
+all external checks. Use the same stock direct pool and public
+entry, per-block bytewise CRC and reference, redzones and forced
+scalar, all 425 cases plus new boundary tests, matched AOT and
+portable D/J at the pinned compiler. No unsafe changes. Keep
+original literal slots 0..255 in the stock fallback table, with
+canonical width-one copies at 512..767. Use a zero-width token
+at 256 after all edits. No duplicate raw ID when rollback is
+possible. Validate redirects and stop-limited retries before
+accepting any speed evidence.
+
+Expect the strict path on exactly 113/117 training Programs,
+1,199,221 complete groups, 243,954 exact shorts, 21,043 exact
+LONGs, 198,622 actions omitting 55,287,560 bytes. Expect >90%
+admission on the Wikidata holdout and >35% read and product
+savings in each half. Retain c07 and c06 for regression checks.
+For new c05 predict 320–425 blocks, 75–100% Programs, fewer
+than 50% of those admitted to the strict arm, and <12% overall
+read reduction. Pre-register all numbers before viewing c05.
+Use F8a guard algebra on held and external data for comparison
+even if coverage is zero. Do not use external losses in place of
+a Wikidata decision.
+
+Expect both uninstrumented eight-short loops to take 67–73
+instructions, ≤2 stack references, and 8 actual stores. Expect
+no calls in grouped continuation, ≤60 instructions for the
+regular 17–128 exit (first in group), 26–29 per regular CRC
+step with all four shuffles, and 58–78 for a jump in both layouts.
+F4h should remove the first source-address dependency. No
+hardware measurement until the independent reviewed path.
+
+**Rule.** Any disagreement in bytes, CRC, route or error stops
+that implementation for diagnosis. Use real support and charges
+on each half. Reprice the F9 ledger with no bonus below forecast,
+paying instruction excess above each layout's 68/70 short cycle,
+27 per regular step, 65 per jump. Charge the grouped small exit
+above the longer of the two stock routes plus the 3 early-exit
+and 6 view instructions and its own F9 address charge. Examine
+continuations separately, including repeated per-64 work. Pay
+excess producer, storage and exit costs if present. Require no
+ordinary continuation call or short-group call, and no unexpected
+dispatch. Require >0 margin on each Wikidata half and layout and
+≥20% total CRC output load and product savings per half. The
+matched static comparison cannot itself authorize a portable
+default change. For a survivor resolve deployable dispatch, guard
+parity and independent review before a single paired i9 attempt.
+
+### F10a first predicates, 04:43 UTC
+
+Committed choices built from d144876f9. Candidate code and tests in
+wire.py, ordinal_*.rs and vector_fold.rs. First static O4 D passed
+452 exact synthetic assignments and the live edit and rollback
+fixtures. Stream comparisons are running. c05 control has **462
+blocks, above 320–425**, 387 Programs (83.77%, within forecast),
+348,300,000 bytes and identical witnesses in all four control
+builds. The strict bound predicts 106/116 Programs on held,
+1/358 on c07, 8/368 on c06, and 6/387 on c05. Compute actual
+admission and all error comparisons before deciding. At 04:34
+the live brief confirmed ownership and no open flags.
+
+First unobserved static O4 D inspection. The eight short path
+takes 68 instructions with zero stack references. The first
+small LONG exit takes 52. Only a clipped terminal continuation
+can reach the library copy. Six YMM stores take 96 instructions
+with two token loads including the original fetch,
+and no call. CRC cycles are 27/28 regular and 69 at the jump,
+each with four vector shuffles and no scalar swaps. F7's
+instruction-level failures are corrected on that build.
+
+The producer looks expensive. On this build the band loop takes
+13 instructions against 6 paid. A short insertion visits an
+allocator capacity test and checks the sizes of all three vectors
+even on the shortest path. Use the following conservative way to
+account for the excess in the full matrix. Keep the shortest
+feasible regular insertion with no calls and the shortest suffix
+insertion. In the per-slot estimate grant the already-budgeted
+ordinal, cursor, two-byte map zeroing, hot transfer and both
+payload copies. Charge only excess issue after these allowances.
+Charge the band excess separately. Keep the actual 256 additional
+ordinary literal slots per block. Account for the two-byte length
+field of each fixed head. Account for all the formation cost on
+non-qualifying blocks, preserving the original CRC and speller
+cost in place. Retain both an optimistic subtotal before producer
+corrections and the revised estimate.
+
+At the continuation give the incumbent 61/62 instructions plus
+seven per additional 64 and seven more at exact multiples. Grant
+the F9 early exit, view, source address, continuation limits and
+a full ticket charge before counting excess instructions. Use
+the routed counts for one through four more quanta, extending
+by the actual two-quantum recurring loop. Never count the short
+transfer to the marker that assumes zero additional groups on a
+selected word. That predicate is impossible. Keep the shortest
+regular CRC step, as in F7. Record other choices as uncertainty.
+No changes to decisions based on the disassembly of D alone.
+
+## F10b first full charges, F11 current control, 04:50 UTC
+
+All four F10 unobserved binaries are complete. [Release paths](results/f10/routes.json)
+have 68/71 instructions with no stack reference per eight shorts.
+Regular 17–128 is 52/57 in O4 and 46/49 in F4h. The first additional
+group takes 96/104 and 94/100, the next pair adds 12/13 on O4,
+12/12 on F4h. Only the clipped path calls memcpy. All four CRC
+cores have 27/28 regular and 69 D or 72 J at jumps. F10's
+instruction forecasts hold. But both [producer loops](results/f10/producer.json)
+take at least 56/57 instructions per short insertion, 34/36 per
+LONG insertion and 13 per band. No allocation is included in those
+counts. F9 granted six per band and only a cursor, five instructions
+and transfer costs for each insertion.
+
+**O4 fails.** [First accounting](results/f10/first-O4.json) corrects
+the +0.338 weaker training forecast to +0.036 after the kernel,
+−0.475 after publishing the dictionary. Held +0.124 becomes −0.194
+then −0.760. All first O4 counts, errors and x4 bytes passed.
+Every predicted support bit matches, with 39.36% held output
+reads and 37.05% products saved. c05 spent the producer for six
+qualifying Programs with 0.441% overall read savings. Finish both
+matrices including F4h. No hardware run of O4.
+
+**Upstream.** #4027 is now 1e842bc17d6df7b4390ad546ab805a904e9376f2.
+The new settled-ranks default adds a reader and recycled-buffer path.
+decode_parallel's rank-producing branch now calls try_front with
+short=false. It still reaches the same Program and CRC source.
+Continue as one investigation. Do not move a frozen binary comparison
+to the new head. Recheck the control before using it for later tests.
+
+**F11 tests.** Use a fresh archive of 1e842bc17. Repeat F0 census
+and unobserved release disassembly D and J. Forecast every prior row
+and trace byte identical on Wikidata, c07, c06 and c05. Expect the
+short path length to stay 11 and the ordinary 64-byte step to stay
+within 26–30 instructions. Check exact blocks, bytewise CRC, pool
+and public as in F0. A difference needs an explanation or a new
+price baseline. No timing or test of a different service.
+
+Add a safe diagnostic at the flat seal only. Count available upper
+bounds on the sparse forward wire from the number of allocated
+nodes, retained ranks, sealed bands and actual inserted IDs. Include
+raw edit headroom, live width-class occupancy and the last legal
+full 16-byte short store in 4-byte cells. For the first 117 only,
+count the effect of leaving three spare cells in each width class
+to make every seal write fixed-size. Count the 16-byte blocks,
+seams and actual 13-byte windows in selected raw LONGs at 65 and
+129. Verify every earlier seal flag against direct equality. A
+potential preconditioned seed formed from those same bytes must
+avoid both a second dictionary CRC scan and its scalar tail. This
+is input to the next price list, not building another decoder yet.
+
+**Forecast and rule.** The crude bound of all allocated nodes
+plus 256 band splits will fit at most 50% of training Programs
+after reserving 8,704 IDs. The true band bound will fit ≥95%.
+The three-cell guard and every raw edit should retain at least
+110 of the 113 strict blocks. Entries >128 account for 60–85%
+of the actual 13-byte windows and >50% of the unique LONG bytes.
+Fewer than 10% of those entries stop that scan on an interior
+quartet. Require the exact flag equality for every raw LONG.
+Keep held and external data out of the next choice. Reserve c04
+for the next pair. Price ≥20 formulations and freeze before code.
+
+## F10c second stop and F11a joint seal inputs, 04:59 UTC
+
+[Both price corrections](WIRE.md). The static F4h implementation
+does remove the first dependency on 17–128 words and saves six
+instructions against O4 D on them. Its weaker price still turns
++0.322 into +0.082 then −0.421 ms on training. Held +0.103 becomes
+−0.149 then −0.715. **Stop F4h too.** No i9 spend. The O4 final
+matrix reproduced the first work file including every case,
+all x4 rows and all c05 rows. F4h first x4 passed. Its remaining
+correctness work is independent of the price decision.
+
+F11 D preliminary. Every old decision, counter and trace byte
+matched on all four corpora at 1e842bc17. All three normalized
+release paths matched the starting pin. Default CRC takes 31
+instructions rather than 26–30. The 27-instruction AOT control
+is specific to AOT. An upper bound from allocated nodes works
+much more often than forecast, 113 of 117 rather than ≤50%.
+On its own the full-store reserve preserves 113 strict bindings.
+The seal oracle agrees over 30,691 raw LONGs on training.
+Await independent layout counts before relying on this census.
+
+**F11a question.** Combine the allocated-node and full-store
+proofs, without a second dictionary pass. Compare a preflight
+against the native reserved stop, and a u16 preflight with a
+stock re-seal on exceeding the actual stop. No guard based on
+a sample maximum. Compare 4-, 8- and 16-code groups and different
+destination thresholds with the original 4,224-byte threshold.
+In particular require the final 4,096 bytes plus the **maximum
+rounded word of the actual dictionary**, known at seal or final
+edit. A smaller reservation can require a separate terminal
+copy decision on every continuation, leaving the spilled memcpy
+path that contributed to the F10 frame. Count incidence of the
+exact terminal clips, continuation quanta, live table storage,
+all raw flags, seed, wasted preparation and edit costs. Include
+the guard for width-zero aliases and actual bytes, not just IDs.
+
+**Forecast.** On training both guards leave ≥109 strict bindings.
+At least 100 Programs have a maximum rounded LONG of ≤4,096 B.
+The dynamic bound loses ≤1.0% of eligible shorts compared with
+the fixed 4,224 test. It eliminates every clipped continuation,
+saving a separate predicate and a potential call. At most 0.20%
+of selected actions actually need a clip with the original bound.
+The strict plus u16 preflight will preserve every eligible group
+and short count from O4 with the original threshold. Any extra
+work on nonqualifying Programs remains chargeable.
+
+**Rule.** Price only after both layouts agree on current stock and
+the operation counts. Use the measured F10 code sizes for unchanged
+components. Compare at least twenty choices including joint vector
+flag and inverse seed, pass-free seal and clipped-tail removal, as
+well as keeping the ordinary CRC. A result that relies on changing
+production ISA flags needs a matching control and a deployable plan.
+Keep the held set and c04 out of selection. Same hard requirement
+for a shared spelling decision and a removed scan. First test the
+selected two or three, then screen the whole path on Wikidata.
+
+## F10d closure, F11 results and F12 paper protocol, 05:07 UTC
+
+All eight F10 builds complete. The [full receipts](WIRE.md#final-matrix)
+agree. F11 and F11a are [now checked in both layouts](SEAL.md). The
+joint guard counts land within forecast. The native preflight admits
+113 blocks by itself, much better than expected. Stock code generation
+matches the first pin, including the missed 31-instruction CRC cycle.
+The next work uses the new 1e842bc17 pin.
+
+**F12 question.** Compare direct assignment in the existing seal,
+including a single scan which produces both interior-quartet flags
+and the inverse seed for the word. A preconditioned 16-byte term
+at offset j only needs the fixed powers for j+16. This can avoid
+the 64–127 scalar bytes per entry debited against F10. The final
+length of a LONG is already known before the first vector. The edit
+path must use the final bytes of every changed word. Try both the
+original tape and a head slab. Charge the preflight on all Programs
+and actual raw attempts on every attempted seal. Pay for full
+ordinary slots, duplicated packed payloads, edits and cold tables.
+Control the CRC step change with a matched AOT comparison and
+ordinary portable correctness witnesses. No credit for changing
+the target features.
+
+**Forecast and rule.** Compare at least twenty choices on the F11a
+training ledger alone. Include retaining ordinary CRC, keeping
+the existing seed, separate weighted seeds, fused flag and seed
+construction, and bounds on admission, group size and destination
+extent. Include a non-sparse alternative if it can preserve exact
+width at all. Use the measured instruction counts of unchanged
+F10 components. Cap a speculative saving for dropping the clipped
+continuation at eight instructions on first entry and no savings on
+later pairs. Same rates and stress as F9. Forecast a top weaker
+layout of +0.20 to +0.85 modelled x4 wall-ms, with the joint
+flag/seed in the top four and k=8 preferred. Include all eligible
+bytes and all charged work. The qualifying mechanism must remove a
+real spelling choice and a settlement scan with ≥20% fewer output
+reads and multiplies and a positive central price in D and J. Order
+by the weaker price, preferring distinct mechanisms when alternatives
+are within 0.10 ms. Choose two or three qualified options only, commit
+before build, freeze another explicit forecast before checking the
+build. No inference of physical speed. The held Programs, external
+fixtures and new c04 remain outside ranking.
+
+### F12 charges fixed, 05:10 UTC
+
+[Price script](seal_prices.py) before ranking. Forty-four options.
+The fixed-store cursor receives 19 incremental instructions over
+an ordinary insert, two per band for the mode and six per unique
+LONG for setup. Charge 13 per weighted vector plus a full key read,
+one shuffle per partial and 36 instructions plus four clocks at
+finish. The shared scan removes 13 instructions per **observed**
+SWAR window, adds ten and a 16-byte load per equality vector plus
+28 per word. Count the final high reduction as one extra product.
+The dense comparison keeps the original IDs and adds a table read
+at every grouped code. It receives the same coverage as the u16
+preflight for a matched comparison. The four-program deficit is
+from width occupancy. The applied excess over the control is
+pooled over continuations and floored at zero. Pairs retain F10
+counts and the first continuation is charged at most eight fewer.
+
+## F12 result and F13 freeze, 05:11 UTC
+
+[Prices and selection](DIRECT.md). Build only FIUW8, FWUW8 and
+OIUW8, in this order of priority. The +0.494 weaker layout
+prediction is within range. The joint flag scan contributes only
++0.014 ms to that result over a separate weighted seed. The two
+head representations differ by 0.045 ms in J. No stressed pass.
+
+**Exactness.** Use new master 1e842bc17 in immutable scratch.
+For all three require every block of Wikidata x1 and x4, first
+117 and held 116 by Program, c07, c06, c05 and fresh c04.
+Forecast 340–480 blocks of c04 and <20% fast admission there.
+Require public and forced ten-worker, scalar and checked CRC
+equality, every malformed and budget result against the prior
+425 cases, same accepted Program set and exact output. Include
+all 64 residues, synthetic boundary canaries and capacity retries.
+Add a separate oracle for the weighted seed including the last
+one-byte partial, interior quartets crossing vectors and the
+quartet ending exactly at the last character. Any discrepancy
+is a failure until independently identified and retested. Use
+the AOT matched pair and portable witness in D and J. No stored
+index or change in the production tree. No new unsafe code.
+
+**Forecast.** Reproduce all u16 whole8 counts on training including
+113 strict, 1,198,190 groups, 11,250,248 grouped shorts and
+193,751 grouped actions. The complete count includes the exact
+tails as well. All three save 43–46% of reads and 40–43% of
+products, held at least 35% and 32%. Predict 7.5k–8.5k raw
+selected words in the shared scan. Expect 68–72 instructions
+on eight shorts with no spills, no memcpy on any grouped
+continuation, at most 96 on the first extra 64 bytes in D and
+100 in J. Forecast a 27–29 instruction regular CRC group, a
+65–74 instruction jump and ≤28 instructions per full 16-byte
+vector in the shared seed. Forecast ≤25 extra instructions for
+direct short assignment over ordinary short insertion. Check
+actual release layout before updating any prices.
+
+**Screen.** Correct for the compiled paths on both layouts
+against a matched current control. Credit no extra improvement for
+doing better than budget on an individual path. Keep the measured
+producer debits, retries and cold work. Require exact results,
+≥20% fewer reads and multiplications in both Wikidata partitions
+and central savings after charges on both partitions and layouts.
+Forecast the best held weaker layout between −0.20 and +0.25 ms.
+A passing static screen is only a candidate for the next gate.
+Before i9 require an ordinary deployable dispatch or an accepted
+transfer control, exact pins, green review and one frozen attempt.
+
+## F13a implementation and first witness, 05:24 UTC
+
+[Construction and inverse-seed proof](MOMENT.md). The assembly
+script initially looked for an Ok return in an Option function.
+Corrected that anchor to Some before compiling. No mechanism or
+selection change. The first [unobserved D build](results/f13/first.json)
+has 68 instructions with zero spills for eight shorts, 48 for
+17–128, 96 with 15 stack references for 129–191. There is no
+memcpy reachable in the grouped continuation. **The eight-instruction
+saving used for the continuation missed** even though 96 is just
+within the standalone forecast. F4h D previously took 94. Four-lane
+CRC is 27 on the regular cycle, 69 on a jump. The seed loop is 23
+instructions per vector combined or nine when only computing the
+CRC product. Stock is 27 per 64 bytes with the matched AOT flags.
+
+Every length 129 through 16,384 passed the [polynomial and flag
+oracles](results/f13/deep-aot.txt) on the first AOT D verifier.
+Run that binary with `deep`. The two D verifiers passed the
+capacity, class-containment, canary and page cases. The [first
+Wikidata rows](results/f13/first-work.json) on FIUW8 AOT D have
+all predicted training counts. Read and multiply savings are
+44.43 / 41.29% training and 39.36 / 36.01% held. No unobserved
+seal on any earlier non-Program block. Both c04 references contain
+462 blocks and 374 Programs. The upstream docs change 063bd06ee
+has no source, manifest, lockfile or compiler difference from this
+pin. All remaining verifier and layout work continues.
+
+**Next.** Audit the actual band loop against its control for
+literal, short with and without SWAR, and LONG handling. Count
+the full repeat including node advance on the common no-growth,
+no-quartet insertion. Price on the original ledger, including
+waste and excess over the frozen counts, and keep case failures
+visible. Recheck the deployable ISA path before promotion.
+
+## F13b first positive screen and next checks, 05:32 UTC
+
+FIUW8 has the first positive central result after the full
+static charges. The matched control and FIUW8 in [D and J](results/f13/FI-routes.json)
+share the release flags and lock. [Producer](results/f13/FI-producer.json),
+[corrected cost](results/f13/FI-prices.json) and [D verification](results/f13/FI-D.txt).
+All 425 case records match on both D builds. The [two independent
+arithmetic paths](results/f13/deep-portable.txt) agree with the
+bytewise oracle on the whole length range. The first J eight shorts
+are 71 instructions with no spills. The continuation takes 100 and
+has 15 stack references, again no memcpy. Ordinary short insertion
+adds 22/25 instructions. For widths ≥5 the increase is 24/28,
+missing the J ≤25 forecast. The separate debits use the actual
+53,751 and 58,826 short SWAR calls on training and held.
+
+D and J prices in estimated x4 ms saved, after all corrections.
+Training +0.646 / +0.396. Held +0.430 / +0.188. The held lower
+figure is within the −0.20 to +0.25 forecast. Stress loses 1.371
+ms in held J. There is no clock evidence of a speedup. The
+[complete D counts](results/f13/FI-D-work.json) put c04 admission
+at 14/374 (in range) and its product drop at 0.43%. c07, c06
+and c05 have **more** products, 0.85 / 0.33 / 0.69%, from raw
+preparation on later disqualified blocks. Keep these as external
+checks and apply the standing asymmetric price rule.
+
+**Next.** Finish both verification matrices and the identical
+cost correction for FWUW8 and OIUW8. Of the survivors take the
+largest corrected weaker-layout training saving for a single
+reviewed physical comparison. Break ties to 0.01 ms in favor of
+the smaller live footprint and then fewer speculative products.
+Reject a candidate on any failed oracle or unresolved inapplicable
+route. No selection by the held margin or by a guard corpus.
+Use independent dispatch and memory checks. Also run the existing
+library and decode tests, including malformed and adversarial
+cases. Forecast no new failures. Investigate all failures before
+making an eligibility decision.
+
+**F14 planning inputs.** Use the exact released x4 archive from
+the 0.5.38 History readback, pin be7249100de. Recompute the
+10-thread, unrestricted API median (expect 125.8 ±0.1 ms) and
+the variability of within-round ratios. Forecast 1.5–4.0% log
+standard deviation on those twelve existing pairs. Use only
+to size the comparison and forecast resolution. Retain the
+10-thread fresh whole output and separate total process wall.
+Both layouts, exact default control and matched flags. Payloads
+must be prepared outside timing. A branch-local comparison with
+neither production edits nor new unsafe code, reviewed once and
+run only via the standard gates. No peer launch.
+
+## F14 archive readback and harness requirements, 05:36 UTC
+
+[Archived tag comparison](results/f14/resolution.json) computed
+by [resolution.py](resolution.py). Twelve unrestricted x4 10T
+pairs reproduce 125.7675 ms median 0.5.38 call and 231.7 ms
+median whole-process wall. API log ratio standard deviation
+2.494% is inside forecast. A 48-round comparison has rough
+0.71% half width at that variance under independent sampling.
+That can distinguish a material gain or loss, not necessarily
+the small positive central forecast. No claim of equivalence
+from a confidence interval containing one.
+
+**F14 harness and parity freeze.** Use the repository's unmodified
+`examples/ab.rs` arm `mibz2-whole` from the tested source pin.
+Six external builds, three per layout. Untouched stock with
+ordinary flags, stock with the additional locked research
+dependency and static ISA flags, and the selected contender
+with identical static flags and lock. Same 10 threads and CPU
+affinity, all online CPUs allowed. No timed command or executable
+child on this workspace. Build, validate the parser, stage and
+hash inputs, verify bytes independently, extract instruction
+cycles and carry their digests and compressed disassembly check
+beside each child's existing JSON fields. One joined x4 input
+prepared and verified outside the measurement. Guard x1 and text
+and retain a random control. Use 48 measured rounds balanced
+over six labels, two cooperative batches sharing one attempt.
+No tag, execution or activation without exact independent review,
+a green pin and a queue grant. Finish the comparison registration
+after resolving the three-way selection. Use a new path only for
+a distinct experiment.
+
+**Predictions.** Each ordinary control retains the eleven-op
+short and 31-op CLMUL group. Matched controls retain eleven and
+27, with eight carryless products and AVX2 copies in both
+layouts. The candidate retains 68–73 for eight shorts, zero
+short-cycle spills, 27–30 regular and ≤77 on the jump. Require
+the ISA, action, grouped stores, proper unmodified timer and
+byte identity, not a particular number of padding instructions.
+Reject mismatched effective feature sets or missing CLMUL/AVX
+on any matched code path. Recheck a price if the harness build
+exceeds the charged code paths. Guard against a switch back to
+in-loop memcpy. Test that the scorer rejects incomplete, altered
+and inconsistent fixture grids without feeding it new wall data.
+
+## F13c exact cross-check and F14 preparation, 05:44 UTC
+
+The first contender now clears the exact gates in all four
+builds. The [build and check log](results/f13/verified-FIUW8.txt)
+covers D, J, portable and statically enabled features. All four
+`exact.txt` SHA-256 digests are
+`7c7ca563de4572dc257d3f16904f7744b8e55c49aa1cc77a044d967db1679804`.
+`direct_checks.py --arm FIUW8` returned byte-identical JSON
+to [the original D accounting](results/f13/FI-D-work.json).
+That checks work by block vs F11 and all four builds vs each
+other, four exact repetitions, the switches to the ordinary path
+and 425 individual case records. The fully linked uninstrumented
+drivers for all three designs have archived [copy and fold
+paths](results/f13/routes.json) and [producer
+paths](results/f13/producer.json). Finish the other two exact
+matrices and select on the frozen training rule.
+
+The [released pair audit](results/f14/resolution.json) is
+reproducible with `resolution.py` against the named history
+commit. [assemble.py](i9/assemble.py) stages the exact `ab`
+source for F14. [parity.py](i9/parity.py) extracts the paths
+from that executable, validates opcodes, then compresses the
+instructions for inclusion in the measurement record. First
+tested the extractor on the D drivers. It recovered 31/27
+for plain/matched and 27, 28, 69 for the first contender.
+These driver checks cannot substitute for the actual `ab`
+audit. The unmodified harness controls are compiling. There
+is no hardware result yet.
+
+## F13d and F14a, 06:03 UTC
+
+[FWUW8](results/f13/verified-FWUW8.txt) passes all four matrices,
+including the final 425 cases. All four `exact.txt` digests are
+`397e75bf09066138b5660436a34f8f862b95b77e06191f96d622ca5415c983cd`.
+[Work](results/f13/FW-work.json) matches per block and build.
+Training reads fall 44.43% and products 41.32%, held 39.36%
+and 36.15%. Computing the seed once admission is final avoids
+the speculative product loss even on c07/c06/c05/c04. Each
+of those saves just 0.13–1.32% of products. On Wikidata the
+extra literal path costs four/six instructions over control and
+the J SWAR path costs 26, missing the ≤25 forecast by one.
+[Corrected projections](results/f13/FW-prices.json) give
++0.600 / +0.345 training and +0.389 / +0.141 held, in x4 ms.
+This ranks below FIUW8 under the frozen rule.
+
+**A harness correction.** The F14 plan for attaching machine
+code to child fields assumed `measure_batch`'s raw JSON was
+published. It is projected to `samples` and `machine` by
+`cooperative.measure`. No measured child was run. Keep
+the unmodified timing record. Pin a thin [ab front-end](i9/controller.py)
+which adds every executable's own paths to the archived
+`machine.env.sq_builds`. Include that key in the regime equality
+test. Pin the [child wrapper](i9/child.sh) too. A single
+`env --facts` per batch prepares all labels and the x4 file.
+The measured grid goes to the original plain-D `ab run` unchanged.
+No runner or production modifications. Recomputed the SHA-256 of
+four successive raw outputs independently. Require
+`02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`
+per arm before every settle. Require output length on every
+child, and the expected 64-bit output hash for every file
+in the final bundle. The released x4 history confirms that
+`last_byte_s` is absent from all 12 new-arm records. Require
+the three real whole-output spans.
+
+**Counter prediction, before the attempt.** Request the inherited
+instruction counter on the one validation call per label per
+batch with SHA-256 enabled. No times from that call enter the
+comparison. Predict fewer total instructions in the matched-ISA
+trial in each layout in each batch. The counter includes read and
+verification and is too broad for attribution to one stage. Save
+the counts, scope and availability separately. No inference from
+a multiplexed, missing or incomparable count, and no use of this
+sign test as a wall-time decision.
+
+**Pilot.** All three [actual D binaries](results/f14/D-proof.json)
+validate. Plain 11/31 and matched 11/27 as forecast. FIUW8 has
+68 with no stack memory for the eight shorts, 27/28 for the
+regular fold and 69 on a jump. All copy, seed, producer and CRC
+widths match the priced driver. Building the leading design in
+parallel with OIUW8 verification is only a readiness step.
+`test_protocol.py Cache` passed, including a deliberately damaged
+join of the correct size, corrupt cache and preflight failures.
+The scorer correctly rejected an incomplete grid and altered
+fixtures in a synthetic pilot with D-derived dummy J metadata.
+Repeat with the real J disassembly and all cases. Finish the
+last contender, inspect the library tests and freeze the final
+measurement protocol before seeking review.
+
+## F14b resource plan and test exception, 06:07 UTC
+
+The J-verification work is still live. The D OIUW8 x1 census
+let us apply the committed price rule to the remaining training
+rows. OIUW8 projects +0.616 / +0.351 ms, below FIUW8 on the
+selection criterion. It does not change the three-way ranking.
+Do not use that for a physical claim.
+
+`parallel::plan_tests::the_policy_here` failed while testing
+FIUW8. The machine permits five CPUs in its affinity but a
+four-CPU quota. The untouched test compares the physical core
+count with quota-limited `available_parallelism` and reports
+"5 cores of 4 CPUs". It passed on the identical binary with
+`taskset --cpu-list 0-3`. The parallel module is byte-identical
+to 1e842bc17. Expect the stock test to reproduce that one failure
+and pass with quota-matched affinity. Verify independently,
+keep the first result and run the full tests in the matched
+affinity. The ignored x4 acceptance test with
+`MIBZ2_X4_EXPECT_PROGRAMS=932` passed on FIUW8. This test compares
+the deferred route to the bypass via the public function.
+
+**Before capacity accounting.** Compare logical additional
+storage to the original edited dictionary, block by block.
+Count the spare 17-byte entries plus 34,832 packed bytes, all
+130-byte heads (including obsolete edit slots), the 111-byte
+pad and the tile action buffer. Use the maximum across every
+Wikidata worker-buffer allocation as a conservative bound for
+a 40-item window, ten finish jobs and ten decoders, separating
+stack work and rare dense rollback buffers. Predict 180–235 KiB
+median and <320 KiB peak extra logical storage per successful
+Wikidata Program, below 20 MiB across the pool before spare
+capacity and cold scratch. Report misses and actual operand
+bounds even if a prediction misses. This cannot bound RSS by
+itself. Weigh peak RSS under the standing rule. Receipt validity
+also needs unmodified public API use and a true matched code
+path on each side.
+
+**F14b result.** [Logical byte counts](results/f14/capacity.json)
+for FIUW8 give a median 200,646 B (196 KiB) and maximum
+234,264 B (229 KiB) across the 219 active programs. Adding
+the maxima of separate components in *every* allowed live slot
+gives 14,081,840 B (13.43 MiB). All three forecasts hold.
+For arbitrary legal blocks SLOTS+suffix is capped by 65,535.
+The fixed head vector can request as much as 7,388,030 B.
+Its reservation can fail, in which case the already computed
+program keeps the original emitter. See also the bounds on
+recovery arrays. These are substantial worst-case operands.
+
+**Capacity check.** Reproduce just the vector operations in the
+pinned standard library on the observed Wikidata shapes. Use
+new vectors and one serial reusable pair as two sensitivities.
+No decoder, clock or allocation-time measurement. Account for
+the initial reserve, resize then slot pushes, packed resize and
+exact head reserve. Check the original seal and the direct
+seal. Require the known logical lengths at every step. Forecast
+a fresh maximum of 17,408 entries in the direct slots and at most
+4,096 for stock, a median added reserve of 265–360 KiB and a
+pool projection <24 MiB before cold rollback. Do not confuse
+that counterfactual with the actual queue interleaving. A miss
+changes the recorded memory risk, never the measured gate.
+
+**Vector result, 06:14 UTC.** [reserve.py](i9/reserve.py) feeds
+the actual final shapes through [the same sequence of safe
+vector operations](i9/reserve.rs) on fresh and serially reused
+storage. [Capacity](results/f14/reserve.json) is 17,408 slots vs
+up to 4,096 for the original. Fresh and serial extra medians are
+334,562 and 333,806 B. Combining independent maxima per slot
+gives 21,438,080 B (20.44 MiB) over the pool under that vector
+model. The three predictions hold. The first suffix push doubles
+the 8,704-element prefix. Some of this is reserved and untouched.
+There is no evidence of the actual peak RSS yet.
+
+The J trial `ab` matches the F13 J driver, including 71 on
+shorts, 27/28 regular, 72 jump, 9 isolated and 23 joint per
+seed vector. J plain is 11/31. Await the final matched control.
+
+## F15 prospective census while reviews are prepared, 06:15 UTC
+
+Next question within this investigation: the final code already
+has both a width and a position. Can that also certify a
+*whole group* without a decision or downstream table load at
+each character? Cheap exits, no new representation on the chase,
+and preserving the skipped CRC work remain constraints.
+
+Search with `frontier.py evidence --ref a60552acc` on spelling
+mask, short prefix, spelling group, length class, fixed width,
+spelling unroll, SWAR spelling, packed code, width dispatch,
+lane mask, word prefix, short run. In particular:
+
+* [The A6b four-lane result](../../../docs/journal/2026-11-27-explore/direct-literal-4lane-emit.md)
+  found 44.59% all literal over **unrelated lanes** and lost
+  12.6–23.5%. A classification inside the chase disturbed
+  in-flight dependent loads. Do not try another such branch.
+* [Hot-loop chain spelling](../../../docs/journal/2026-12-19-hot-loop-chain-spelling.md)
+  and dead-ends rows 210–213 retired the variable-trip mask
+  walk, four-code LONG lookahead and two-lane SSE2 variant.
+  No variable-length mask walk here. Our new facts are the
+  **edited** ordered u16 stream, an address encoding width,
+  a destination interval already proved for the whole page and
+  a CRC action for the exceptional visit. No per-visit edits
+  in the chase, separate filter tape or new prefetch.
+* Directly eliminating the narrowing instructions needs no new
+  classifier. A starting offset truncated **once** to u16 plus
+  eight 16-byte advances fits in the current 65,664-byte view.
+  It must agree on exact starts and never narrow an already
+  wrapped offset. Keep the previous whole-page bound at entry.
+
+**Count before pricing.** Use the existing training traces and
+F13 checks, both layouts. No new decoder implementation yet.
+Require the exact 113-block qualification and F13 full-group,
+exception, exact-tail and selected counts at eight codes. Count
+groups wholly literal (`raw id < 256`), wholly width one with
+late aliasing, first and repeat occurrences, and the class-16
+exceptions to a high-bits-only test, for widths 2, 4, 8, 16,
+32. Report ordered transitions as facts, never as predicted
+hardware misses. Measure the gaps between emitted CRC jumps
+by tile and count exact adjacency. The new code must not need
+a second visit to find long-run boundaries.
+
+**Forecast and decision.** At k=8 predict 38–73% of complete
+groups literal, at least 20% of *all* tests including early
+exceptions successful, over half their successes after a
+previous full group. Expect <2% more successes from width-one
+edits. At least 85% of short visits in eight-way grouping should
+avoid an extra narrowing with a once-per-group proof. Expect
+<20% zero and >30% under 64 bytes in the jump gaps. If literal
+success is under 20%, charge the failed classifier anyway,
+test a narrower deployment on paper and require a positive
+incremental price before building. If either held or training
+loses the skipped-CRC threshold, the candidate does not advance.
+Only costed changes after a new committed list, preserving the
+single F14 physical attempt.
+
+## F15 training counts and forecast for group selection, 06:27 UTC
+
+The [count](results/f15/train.json) agrees across D and J on the
+113 active Programs. The first assertion on tile calls caught an
+unconditional final empty call on block 57 after the last page
+already crossed the CRC threshold. Count that separately. No
+new decoder code. [Counter](ordered_groups.py).
+
+* 685,636 of 1,198,190 full eight-code groups are all literals
+  (57.22%). Across 1,974,851 tests, including 776,661 exits,
+  34.72% succeed. 599,242 successes follow an earlier full group
+  (87.4%). Including edited one-byte words adds just 48 successes.
+  Of 12,302,408 visits 10,084,645 are raw literals. Testing their
+  high bytes for 2 after the direct assignment distinguishes
+  them from edited width-one codes (high byte 3).
+* A group offset proof could spare 9,575,347 of 11,250,248
+  current narrowings (85.11%). 11,405 groups contain a short
+  width 16, so a top-three-bits test for any LONG over-detects
+  exactly this often. It cannot replace the exact threshold.
+* Of the 195,580 action pairs strictly inside a tile, 16,971
+  (8.68%) are adjacent. 47,754 (24.42%) have gaps below 64.
+  The latter **misses** the >30% forecast. Keep the gap work
+  in every price. Any adjacency shortcut needs to recover the
+  test even on >90% failures.
+
+**F15b.** Before pricing, count actual transitions at the filtered
+test sites and check how often an initial four-code literal test
+would permit a second one on the rest of an eight-code group.
+Expect transitions between 25% and 50% on repeated eight-code
+tests and 45–80% of initial four-code matches to extend to
+eight. Also count the cases length sixteen specifically excludes
+from a below-sixteen test and whether one literal group predicts
+another in the same run. Expect ≥55% hits following a literal
+group. These are opportunities, with a separate price for an
+assumed miss, never observations of a predictor. No held look
+at these opportunities until the new ranking is fixed.
+
+## F13e, F14c and F15b, 06:37 UTC
+
+**All four builds of all three F13 designs agree.** See
+[MOMENT](MOMENT.md) for the exact references and actual debits,
+[full counts](results/f13/work.json), [OI verification](results/f13/verified-OIUW8.txt)
+and [full prices](results/f13/prices.json). The O first extension
+misses the 96/100 ceiling at 99/104. Its central D/J savings in
+modelled x4 ms are +0.616/+0.351 on training and +0.407/+0.150
+on held. FIUW8 remains selected by training. No held selection.
+The six compiled harness paths agree with expectations. [Frozen
+signatures](i9/frozen.json), [proof including disassembly](results/f14/proof.json)
+and [no changes](results/f14/changes.json) vs the priced drivers
+where flags are matched. Running Cargo metadata inside an ordinary
+checkout's target directory reproduced all six separate source
+digests with their isolated workspace roots. No further debit.
+
+**Topology.** Untouched 1e842bc17 and the FIUW8 test binary both
+fail `parallel::plan_tests::the_policy_here` with five visible cores
+and four CPUs of quota. With affinity 0–3 both pass. No topology
+changes. FI had 351 other default passes and seven ignored. The
+separate decode suite passed all 14 with matched affinity. The
+ignored x4 acceptance test, with the expected count set to 932,
+passes both FI and FW against bypass, 838,800,784 bytes. Retain the
+full rerun and remaining suites as corroboration when they finish.
+
+**Review protocol.** The [frozen rule](i9/README.md) expands the
+F14 forecast and the scope of the single attempt. Classified as a
+transfer comparison only. Compare the matched-feature builds on
+10 threads. Current master at a60552acc includes the candidate's
+exact base inputs. The reviewed branch needs an actual dry run
+with all six labels and the full grid. The first full argument
+parser accepted them, with `ab validate run` and no actual
+benchmark calls. A trailing shell delimiter was incorrectly
+redirected on the first invocation and failed after acceptance.
+Repaired the invocation and confirmed clean exit. Replaced a
+nonessential jq dependency in the child with standard Python
+and retested the wrapper including malformed records. Eight
+deterministic protocol tests pass. They use stand-ins and fixture
+records. Keep the worktree's real ab binaries on validation only.
+
+Per [OPERATIONS](../../../frontier/OPERATIONS.md#recipe-validation-keys-reuse-and-the-daily-check)
+and [earlier admission failure](../../../frontier/deltas/2026-12-23-i9-path-and-deferred-ci.md)
+a review pin for a new measure recipe needs its validator and its
+own matching row on that branch. This is a validation input for
+the exact-head PR. No action on the actual default-branch queue
+before the independent, green, exact reviewed pin and a separate
+logical append grant. No exploratory lane, production merge or
+release. Keep this branch advancing separately from that pin.
+
+**F15b.** [Extra counts](results/f15/second.json) reproduce all
+earlier counts. Of 1,156,108 repeated tests per training subset,
+423,203 change outcomes (36.61%). 685,636/895,486 four-literal
+prefixes extend to eight (76.57%). 417,118/661,625 after a
+literal group are themselves entirely literal (63.04%). All three
+are in range. 11,405 complete groups contain at least one 16-byte
+word. No new decoder built. Next, price incremental and total costs
+separately for each new change and allow a no-classifier control.

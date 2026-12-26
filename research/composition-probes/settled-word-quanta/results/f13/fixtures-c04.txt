@@ -1,0 +1,4 @@
+c04: 462 whole blocks (bits 478744..267920456), 0 streams ended, 336600000 bytes decoded, every block CRC checked: identical in libbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+462 blocks, 336600000 bytes, 0 windows failed
+c04.bz2 33430228 c63509f1c0ec504a555de0e9e4b8771a42cccd634407690f1cb608460183df7d
+c04.raw 336600000 9c0208011b09648e604410f35db8d8eb5c728e1d164eac91348637907fad953c

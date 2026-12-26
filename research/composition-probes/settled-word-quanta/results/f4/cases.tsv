@@ -1,0 +1,425 @@
+valid-synthetic-00	refuse	ok 0 00000000	ok
+valid-synthetic-01	accept	ok 1 81b02d8b	ok
+valid-synthetic-02	accept	ok 3 1fe5dfce	ok
+valid-synthetic-03	accept	ok 4 881233a6	ok
+valid-synthetic-04	accept	ok 255 8685b518	ok
+valid-synthetic-05	accept	ok 131117 3a3b7ed6	ok
+valid-synthetic-06	accept	ok 1070003 bcc989e4	ok
+valid-synthetic-07	accept	ok 4864 bae7dfb5	ok
+valid-synthetic-08	accept	ok 1034 d1dffe76	ok
+valid-synthetic-09	accept	ok 118313 dcf004a5	ok
+valid-synthetic-10	accept	ok 32769 dda506ba	ok
+valid-synthetic-11	accept	ok 331008 0938c1c6	ok
+header-00	refuse	error Error { kind: Empty, block: None, bit: Some(0) }	error Error { kind: Empty, block: None, bit: Some(0) }
+header-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-02	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-03	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-04	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-05	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-06	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-07	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-08	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-09	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+header-10	refuse	error Error { kind: TrailingData, block: None, bit: Some(336) }	error Error { kind: TrailingData, block: None, bit: Some(336) }
+header-11	refuse	error Error { kind: TrailingData, block: None, bit: Some(336) }	error Error { kind: TrailingData, block: None, bit: Some(336) }
+tiny-stop-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+tiny-stop-02	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+tiny-stop-03	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+tiny-stop-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-07	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-08	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-09	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-10	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-11	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-12	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-13	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-14	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-15	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-16	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-17	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-18	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-19	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-20	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-21	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-22	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-23	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-24	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-25	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-26	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-27	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-28	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-29	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-30	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-31	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+tiny-stop-32	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-33	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-34	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-35	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-36	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-37	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-38	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-39	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-40	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+tiny-stop-41	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(254) }	error Error { kind: Truncated, block: Some(1), bit: Some(254) }
+budget-wikidata-001	accept	ok 900000 d4a25a5c	ok
+valid-joined-wikidata-001	accept	ok 1800014 819b5ef8	ok
+bit-wikidata-001-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-001-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-001-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+bit-wikidata-001-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-001-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-001-05	refuse	error Error { kind: BlockCrc { stored: 1419926108, computed: 3567409756 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1419926108, computed: 3567409756 }, block: Some(0), bit: Some(32) }
+bit-wikidata-001-06	refuse	error Error { kind: BlockCrc { stored: 3567409757, computed: 3567409756 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409757, computed: 3567409756 }, block: Some(0), bit: Some(32) }
+bit-wikidata-001-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-wikidata-001-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-wikidata-001-09	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 3377405022 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 3377405022 }, block: Some(0), bit: Some(32) }
+bit-wikidata-001-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-wikidata-001-11	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+bit-wikidata-001-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-001-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-001-14	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-001-15	refuse	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+bit-wikidata-001-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(332864) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(332864) }
+bit-wikidata-001-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(332864) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(332864) }
+bit-wikidata-001-18	refuse	error Error { kind: StreamCrc { stored: 1419926108, computed: 3567409756 }, block: Some(1), bit: Some(332864) }	error Error { kind: StreamCrc { stored: 1419926108, computed: 3567409756 }, block: Some(1), bit: Some(332864) }
+bit-wikidata-001-19	refuse	error Error { kind: StreamCrc { stored: 3567409757, computed: 3567409756 }, block: Some(1), bit: Some(332864) }	error Error { kind: StreamCrc { stored: 3567409757, computed: 3567409756 }, block: Some(1), bit: Some(332864) }
+stop-wikidata-001-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-001-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(332864) }	error Error { kind: Truncated, block: Some(1), bit: Some(332864) }
+stop-wikidata-001-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(332864) }	error Error { kind: Truncated, block: Some(1), bit: Some(332864) }
+ptr-wikidata-001-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-wikidata-001-1	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-wikidata-001-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-wikidata-001-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-wikidata-001	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-wikidata-001-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-001-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-001-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-wikidata-001-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-wikidata-001-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-wikidata-001	refuse	error Error { kind: BlockCrc { stored: 1419926108, computed: 3567409756 }, block: Some(2), bit: Some(333312) }	error Error { kind: BlockCrc { stored: 1419926108, computed: 3567409756 }, block: Some(2), bit: Some(333312) }
+chain-bad-wikidata-001	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(333198) }	error Error { kind: Truncated, block: Some(2), bit: Some(333198) }
+extra-magic-wikidata-001	refuse	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+payload-wikidata-001-00	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 600625972 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 600625972 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-01	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 3325271277 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 3325271277 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-02	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 938051564 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 938051564 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-03	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 2302470934 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 2302470934 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-04	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 1062461466 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 1062461466 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-05	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 2979410289 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 2979410289 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-06	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-001-07	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 2109164811 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 2109164811 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-08	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 952949360 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 952949360 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-09	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 1452097838 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 1452097838 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-10	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 1744326227 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 1744326227 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-11	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 3023358725 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 3023358725 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-12	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 2855520481 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 2855520481 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-13	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 2161273044 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 2161273044 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-14	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 1349505114 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 1349505114 }, block: Some(0), bit: Some(32) }
+payload-wikidata-001-15	refuse	error Error { kind: BlockCrc { stored: 3567409756, computed: 1430207026 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3567409756, computed: 1430207026 }, block: Some(0), bit: Some(32) }
+budget-wikidata-117	accept	ok 899989 97033c43	ok
+valid-joined-wikidata-117	accept	ok 1799992 accdc4d4	ok
+bit-wikidata-117-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-117-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-117-02	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-wikidata-117-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-117-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-117-05	refuse	error Error { kind: BlockCrc { stored: 386088003, computed: 2533571651 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 386088003, computed: 2533571651 }, block: Some(0), bit: Some(32) }
+bit-wikidata-117-06	refuse	error Error { kind: BlockCrc { stored: 2533571650, computed: 2533571651 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571650, computed: 2533571651 }, block: Some(0), bit: Some(32) }
+bit-wikidata-117-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-wikidata-117-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-wikidata-117-09	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 2574069029 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 2574069029 }, block: Some(0), bit: Some(32) }
+bit-wikidata-117-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-wikidata-117-11	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+bit-wikidata-117-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-117-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-117-14	refuse	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+bit-wikidata-117-15	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+bit-wikidata-117-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(348240) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(348240) }
+bit-wikidata-117-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(348240) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(348240) }
+bit-wikidata-117-18	refuse	error Error { kind: StreamCrc { stored: 386088003, computed: 2533571651 }, block: Some(1), bit: Some(348240) }	error Error { kind: StreamCrc { stored: 386088003, computed: 2533571651 }, block: Some(1), bit: Some(348240) }
+bit-wikidata-117-19	refuse	error Error { kind: StreamCrc { stored: 2533571650, computed: 2533571651 }, block: Some(1), bit: Some(348240) }	error Error { kind: StreamCrc { stored: 2533571650, computed: 2533571651 }, block: Some(1), bit: Some(348240) }
+stop-wikidata-117-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-117-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(348240) }	error Error { kind: Truncated, block: Some(1), bit: Some(348240) }
+stop-wikidata-117-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(348240) }	error Error { kind: Truncated, block: Some(1), bit: Some(348240) }
+ptr-wikidata-117-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-wikidata-117-1	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 2541485373 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 2541485373 }, block: Some(0), bit: Some(32) }
+ptr-wikidata-117-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-wikidata-117-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-wikidata-117	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-wikidata-117-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-117-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-117-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-wikidata-117-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-wikidata-117-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-wikidata-117	refuse	error Error { kind: BlockCrc { stored: 386088003, computed: 2533571651 }, block: Some(2), bit: Some(348688) }	error Error { kind: BlockCrc { stored: 386088003, computed: 2533571651 }, block: Some(2), bit: Some(348688) }
+chain-bad-wikidata-117	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(348574) }	error Error { kind: Truncated, block: Some(2), bit: Some(348574) }
+extra-magic-wikidata-117	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-117-00	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 3917115373 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 3917115373 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-01	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1778095782 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1778095782 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-02	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 2033128936 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 2033128936 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-03	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 3292593153 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 3292593153 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-04	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 328907403 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 328907403 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-05	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1977253869 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1977253869 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-06	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-117-07	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1769859686 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1769859686 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-08	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1261359293 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1261359293 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-09	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 3104547628 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 3104547628 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-10	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1750041232 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1750041232 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-11	refuse	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-117-12	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-117-13	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 1877404943 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 1877404943 }, block: Some(0), bit: Some(32) }
+payload-wikidata-117-14	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-117-15	refuse	error Error { kind: BlockCrc { stored: 2533571651, computed: 3675095852 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2533571651, computed: 3675095852 }, block: Some(0), bit: Some(32) }
+budget-wikidata-118	accept	ok 899990 48f6f40b	ok
+valid-joined-wikidata-118	accept	ok 1799994 e61bd15e	ok
+bit-wikidata-118-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-118-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-118-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+bit-wikidata-118-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-118-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-118-05	refuse	error Error { kind: BlockCrc { stored: 3371627531, computed: 1224143883 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 3371627531, computed: 1224143883 }, block: Some(0), bit: Some(32) }
+bit-wikidata-118-06	refuse	error Error { kind: BlockCrc { stored: 1224143882, computed: 1224143883 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143882, computed: 1224143883 }, block: Some(0), bit: Some(32) }
+bit-wikidata-118-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-wikidata-118-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-wikidata-118-09	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 3507872644 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 3507872644 }, block: Some(0), bit: Some(32) }
+bit-wikidata-118-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-wikidata-118-11	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+bit-wikidata-118-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-118-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-118-14	refuse	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+bit-wikidata-118-15	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+bit-wikidata-118-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(419968) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(419968) }
+bit-wikidata-118-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(419968) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(419968) }
+bit-wikidata-118-18	refuse	error Error { kind: StreamCrc { stored: 3371627531, computed: 1224143883 }, block: Some(1), bit: Some(419968) }	error Error { kind: StreamCrc { stored: 3371627531, computed: 1224143883 }, block: Some(1), bit: Some(419968) }
+bit-wikidata-118-19	refuse	error Error { kind: StreamCrc { stored: 1224143882, computed: 1224143883 }, block: Some(1), bit: Some(419968) }	error Error { kind: StreamCrc { stored: 1224143882, computed: 1224143883 }, block: Some(1), bit: Some(419968) }
+stop-wikidata-118-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-118-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(419968) }	error Error { kind: Truncated, block: Some(1), bit: Some(419968) }
+stop-wikidata-118-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(419968) }	error Error { kind: Truncated, block: Some(1), bit: Some(419968) }
+ptr-wikidata-118-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-wikidata-118-1	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 3499345401 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 3499345401 }, block: Some(0), bit: Some(32) }
+ptr-wikidata-118-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-wikidata-118-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-wikidata-118	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-wikidata-118-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-118-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-118-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-wikidata-118-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-wikidata-118-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-wikidata-118	refuse	error Error { kind: BlockCrc { stored: 3371627531, computed: 1224143883 }, block: Some(2), bit: Some(420416) }	error Error { kind: BlockCrc { stored: 3371627531, computed: 1224143883 }, block: Some(2), bit: Some(420416) }
+chain-bad-wikidata-118	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(420302) }	error Error { kind: Truncated, block: Some(2), bit: Some(420302) }
+extra-magic-wikidata-118	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 109996718 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 109996718 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-00	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1403115503 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1403115503 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-01	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-118-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-118-03	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 2411643297 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 2411643297 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-04	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1681766520 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1681766520 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-05	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 3485777869 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 3485777869 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-06	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1461291328 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1461291328 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-07	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-118-08	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1068709217 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1068709217 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-09	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 4051166225 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 4051166225 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-10	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1831607820 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1831607820 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-11	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 2422773981 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 2422773981 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-12	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1363009514 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1363009514 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-13	refuse	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-118-14	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 2249813927 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 2249813927 }, block: Some(0), bit: Some(32) }
+payload-wikidata-118-15	refuse	error Error { kind: BlockCrc { stored: 1224143883, computed: 1364760548 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 1224143883, computed: 1364760548 }, block: Some(0), bit: Some(32) }
+budget-wikidata-233	accept	ok 899940 0ac96e25	ok
+valid-joined-wikidata-233	accept	ok 1799894 05e6b589	ok
+bit-wikidata-233-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-233-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-wikidata-233-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+bit-wikidata-233-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-233-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-wikidata-233-05	refuse	error Error { kind: BlockCrc { stored: 2328456741, computed: 180973093 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2328456741, computed: 180973093 }, block: Some(0), bit: Some(32) }
+bit-wikidata-233-06	refuse	error Error { kind: BlockCrc { stored: 180973092, computed: 180973093 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973092, computed: 180973093 }, block: Some(0), bit: Some(32) }
+bit-wikidata-233-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-wikidata-233-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-wikidata-233-09	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 1614723668 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 1614723668 }, block: Some(0), bit: Some(32) }
+bit-wikidata-233-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-wikidata-233-11	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+bit-wikidata-233-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-233-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-233-14	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-wikidata-233-15	refuse	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+bit-wikidata-233-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(421248) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(421248) }
+bit-wikidata-233-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(421248) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(421248) }
+bit-wikidata-233-18	refuse	error Error { kind: StreamCrc { stored: 2328456741, computed: 180973093 }, block: Some(1), bit: Some(421248) }	error Error { kind: StreamCrc { stored: 2328456741, computed: 180973093 }, block: Some(1), bit: Some(421248) }
+bit-wikidata-233-19	refuse	error Error { kind: StreamCrc { stored: 180973092, computed: 180973093 }, block: Some(1), bit: Some(421248) }	error Error { kind: StreamCrc { stored: 180973092, computed: 180973093 }, block: Some(1), bit: Some(421248) }
+stop-wikidata-233-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-wikidata-233-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(421248) }	error Error { kind: Truncated, block: Some(1), bit: Some(421248) }
+stop-wikidata-233-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(421248) }	error Error { kind: Truncated, block: Some(1), bit: Some(421248) }
+ptr-wikidata-233-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-wikidata-233-1	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 3577287785 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 3577287785 }, block: Some(0), bit: Some(32) }
+ptr-wikidata-233-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-wikidata-233-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-wikidata-233	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-wikidata-233-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-233-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-wikidata-233-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-wikidata-233-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-wikidata-233-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-wikidata-233	refuse	error Error { kind: BlockCrc { stored: 2328456741, computed: 180973093 }, block: Some(2), bit: Some(421696) }	error Error { kind: BlockCrc { stored: 2328456741, computed: 180973093 }, block: Some(2), bit: Some(421696) }
+chain-bad-wikidata-233	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(421582) }	error Error { kind: Truncated, block: Some(2), bit: Some(421582) }
+extra-magic-wikidata-233	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-00	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 4171129122 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 4171129122 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-01	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 1330697625 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 1330697625 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-02	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 3046368185 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 3046368185 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-03	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-04	refuse	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-05	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-06	refuse	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+payload-wikidata-233-07	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-08	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 3087038244 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 3087038244 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-09	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 1438782403 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 1438782403 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-10	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-11	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 1367370594 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 1367370594 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-12	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-wikidata-233-13	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 661138440 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 661138440 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-14	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 2584894556 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 2584894556 }, block: Some(0), bit: Some(32) }
+payload-wikidata-233-15	refuse	error Error { kind: BlockCrc { stored: 180973093, computed: 3043119808 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 180973093, computed: 3043119808 }, block: Some(0), bit: Some(32) }
+budget-c07-001	accept	ok 900000 9c349f09	ok
+valid-joined-c07-001	accept	ok 1800014 a9d74716	ok
+bit-c07-001-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-c07-001-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-c07-001-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+bit-c07-001-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-c07-001-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-c07-001-05	refuse	error Error { kind: BlockCrc { stored: 473210633, computed: 2620694281 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 473210633, computed: 2620694281 }, block: Some(0), bit: Some(32) }
+bit-c07-001-06	refuse	error Error { kind: BlockCrc { stored: 2620694280, computed: 2620694281 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694280, computed: 2620694281 }, block: Some(0), bit: Some(32) }
+bit-c07-001-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-c07-001-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-c07-001-09	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 2643311473 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 2643311473 }, block: Some(0), bit: Some(32) }
+bit-c07-001-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-c07-001-11	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-c07-001-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-c07-001-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-c07-001-14	refuse	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+bit-c07-001-15	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+bit-c07-001-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(766472) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(766472) }
+bit-c07-001-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(766472) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(766472) }
+bit-c07-001-18	refuse	error Error { kind: StreamCrc { stored: 473210633, computed: 2620694281 }, block: Some(1), bit: Some(766472) }	error Error { kind: StreamCrc { stored: 473210633, computed: 2620694281 }, block: Some(1), bit: Some(766472) }
+bit-c07-001-19	refuse	error Error { kind: StreamCrc { stored: 2620694280, computed: 2620694281 }, block: Some(1), bit: Some(766472) }	error Error { kind: StreamCrc { stored: 2620694280, computed: 2620694281 }, block: Some(1), bit: Some(766472) }
+stop-c07-001-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-001-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(766472) }	error Error { kind: Truncated, block: Some(1), bit: Some(766472) }
+stop-c07-001-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(766472) }	error Error { kind: Truncated, block: Some(1), bit: Some(766472) }
+ptr-c07-001-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-c07-001-1	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-c07-001-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-c07-001-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-c07-001	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-c07-001-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-c07-001-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-c07-001-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-c07-001-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-c07-001-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-c07-001	refuse	error Error { kind: BlockCrc { stored: 473210633, computed: 2620694281 }, block: Some(2), bit: Some(766920) }	error Error { kind: BlockCrc { stored: 473210633, computed: 2620694281 }, block: Some(2), bit: Some(766920) }
+chain-bad-c07-001	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(766806) }	error Error { kind: Truncated, block: Some(2), bit: Some(766806) }
+extra-magic-c07-001	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+payload-c07-001-00	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+payload-c07-001-01	refuse	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }	error Error { kind: RunTooLong, block: Some(0), bit: Some(32) }
+payload-c07-001-02	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 816236731 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 816236731 }, block: Some(0), bit: Some(32) }
+payload-c07-001-03	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-c07-001-04	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 638070477 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 638070477 }, block: Some(0), bit: Some(32) }
+payload-c07-001-05	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 1474949959 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 1474949959 }, block: Some(0), bit: Some(32) }
+payload-c07-001-06	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 3045354410 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 3045354410 }, block: Some(0), bit: Some(32) }
+payload-c07-001-07	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 2038544140 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 2038544140 }, block: Some(0), bit: Some(32) }
+payload-c07-001-08	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 1192799854 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 1192799854 }, block: Some(0), bit: Some(32) }
+payload-c07-001-09	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 1073969132 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 1073969132 }, block: Some(0), bit: Some(32) }
+payload-c07-001-10	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 4279814967 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 4279814967 }, block: Some(0), bit: Some(32) }
+payload-c07-001-11	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 3049107845 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 3049107845 }, block: Some(0), bit: Some(32) }
+payload-c07-001-12	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+payload-c07-001-13	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 1912629845 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 1912629845 }, block: Some(0), bit: Some(32) }
+payload-c07-001-14	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 943742976 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 943742976 }, block: Some(0), bit: Some(32) }
+payload-c07-001-15	refuse	error Error { kind: BlockCrc { stored: 2620694281, computed: 110764283 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2620694281, computed: 110764283 }, block: Some(0), bit: Some(32) }
+budget-c07-358	accept	ok 900000 05e60c4c	ok
+valid-joined-c07-358	accept	ok 1800014 d8c0381d	ok
+bit-c07-358-00	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-c07-358-01	refuse	error Error { kind: NotBz2, block: None, bit: Some(0) }	error Error { kind: NotBz2, block: None, bit: Some(0) }
+bit-c07-358-02	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
+bit-c07-358-03	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-c07-358-04	refuse	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }	error Error { kind: BadBlockMagic, block: Some(0), bit: Some(32) }
+bit-c07-358-05	refuse	error Error { kind: BlockCrc { stored: 2246446156, computed: 98962508 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 2246446156, computed: 98962508 }, block: Some(0), bit: Some(32) }
+bit-c07-358-06	refuse	error Error { kind: BlockCrc { stored: 98962509, computed: 98962508 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962509, computed: 98962508 }, block: Some(0), bit: Some(32) }
+bit-c07-358-07	refuse	error Error { kind: Randomised, block: Some(0), bit: Some(32) }	error Error { kind: Randomised, block: Some(0), bit: Some(32) }
+bit-c07-358-08	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+bit-c07-358-09	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2302349464 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2302349464 }, block: Some(0), bit: Some(32) }
+bit-c07-358-10	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-c07-358-11	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+bit-c07-358-12	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-c07-358-13	refuse	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }	error Error { kind: BadCodeLength, block: Some(0), bit: Some(32) }
+bit-c07-358-14	refuse	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }	error Error { kind: BadHuffmanCode, block: Some(0), bit: Some(32) }
+bit-c07-358-15	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+bit-c07-358-16	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(775984) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(775984) }
+bit-c07-358-17	refuse	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(775984) }	error Error { kind: BadBlockMagic, block: Some(1), bit: Some(775984) }
+bit-c07-358-18	refuse	error Error { kind: StreamCrc { stored: 2246446156, computed: 98962508 }, block: Some(1), bit: Some(775984) }	error Error { kind: StreamCrc { stored: 2246446156, computed: 98962508 }, block: Some(1), bit: Some(775984) }
+bit-c07-358-19	refuse	error Error { kind: StreamCrc { stored: 98962509, computed: 98962508 }, block: Some(1), bit: Some(775984) }	error Error { kind: StreamCrc { stored: 98962509, computed: 98962508 }, block: Some(1), bit: Some(775984) }
+stop-c07-358-00	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-01	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-02	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-03	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-04	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-05	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-06	refuse	error Error { kind: Truncated, block: Some(0), bit: Some(32) }	error Error { kind: Truncated, block: Some(0), bit: Some(32) }
+stop-c07-358-07	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(775984) }	error Error { kind: Truncated, block: Some(1), bit: Some(775984) }
+stop-c07-358-08	refuse	error Error { kind: Truncated, block: Some(1), bit: Some(775984) }	error Error { kind: Truncated, block: Some(1), bit: Some(775984) }
+ptr-c07-358-0	refuse	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }	error Error { kind: RunUnfinished, block: Some(0), bit: Some(32) }
+ptr-c07-358-1	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-c07-358-2	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+ptr-c07-358-3	refuse	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }	error Error { kind: BadOrigPtr, block: Some(0), bit: Some(32) }
+empty-map-c07-358	refuse	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }	error Error { kind: NoSymbols, block: Some(0), bit: Some(32) }
+trees-c07-358-0	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-c07-358-1	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+trees-c07-358-2	refuse	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }	error Error { kind: BadGroups, block: Some(0), bit: Some(32) }
+selectors-c07-358-0	refuse	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }	error Error { kind: BadSelectors, block: Some(0), bit: Some(32) }
+selectors-c07-358-1	refuse	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }	error Error { kind: BadSelector, block: Some(0), bit: Some(32) }
+chain-crc-c07-358	refuse	error Error { kind: BlockCrc { stored: 2246446156, computed: 98962508 }, block: Some(2), bit: Some(776432) }	error Error { kind: BlockCrc { stored: 2246446156, computed: 98962508 }, block: Some(2), bit: Some(776432) }
+chain-bad-c07-358	refuse	error Error { kind: Truncated, block: Some(2), bit: Some(776318) }	error Error { kind: Truncated, block: Some(2), bit: Some(776318) }
+extra-magic-c07-358	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2517949864 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2517949864 }, block: Some(0), bit: Some(32) }
+payload-c07-358-00	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 1748706408 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 1748706408 }, block: Some(0), bit: Some(32) }
+payload-c07-358-01	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 939622304 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 939622304 }, block: Some(0), bit: Some(32) }
+payload-c07-358-02	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 3920005130 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 3920005130 }, block: Some(0), bit: Some(32) }
+payload-c07-358-03	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 1415179642 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 1415179642 }, block: Some(0), bit: Some(32) }
+payload-c07-358-04	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 3687665610 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 3687665610 }, block: Some(0), bit: Some(32) }
+payload-c07-358-05	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2720185353 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2720185353 }, block: Some(0), bit: Some(32) }
+payload-c07-358-06	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2341178933 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2341178933 }, block: Some(0), bit: Some(32) }
+payload-c07-358-07	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2811366140 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2811366140 }, block: Some(0), bit: Some(32) }
+payload-c07-358-08	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 493507806 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 493507806 }, block: Some(0), bit: Some(32) }
+payload-c07-358-09	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 689307814 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 689307814 }, block: Some(0), bit: Some(32) }
+payload-c07-358-10	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 3481106933 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 3481106933 }, block: Some(0), bit: Some(32) }
+payload-c07-358-11	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2417582299 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2417582299 }, block: Some(0), bit: Some(32) }
+payload-c07-358-12	refuse	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }	error Error { kind: SelectorOverrun, block: Some(0), bit: Some(32) }
+payload-c07-358-13	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 3578157958 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 3578157958 }, block: Some(0), bit: Some(32) }
+payload-c07-358-14	refuse	error Error { kind: BlockCrc { stored: 98962508, computed: 2106196691 }, block: Some(0), bit: Some(32) }	error Error { kind: BlockCrc { stored: 98962508, computed: 2106196691 }, block: Some(0), bit: Some(32) }
+payload-c07-358-15	refuse	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }	error Error { kind: BlockTooLong, block: Some(0), bit: Some(32) }
