@@ -30,6 +30,15 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
 - Build wave 1 is running: F in `kern/` (kernel `dense`), H in `lanes/`, T in `tables/`; each is built, attacked by a second reader and repaired.
   If a directory is missing or half done, start that candidate again from its forecast and `waves/`.
 
+- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`): four inventors are done, their texts are in `waves/wave2.json`, **not yet checked**; two red teams
+  are repricing them. If their verdicts are missing here, run that check again on `waves/wave2.json` before believing any price in it. The leading ideas:
+  - traced windows of 64 literals with each byte's row count, or its next table entry, kept in its list entry: no branch on the rank, no count array;
+  - the table filled eight rows at a time from (occurrence - row), without a loop over a run's width;
+  - Huffman with bits reversed inside each byte (index by `bzhi`, no byte swap), also of use to the lanes on Wikidata; four blocks in step by groups of 50 for binaries.
+- Read in the source, not timed: for a block that Open refuses by its cap, `placed/contiguous.rs` calls `try_program` and then `invert_and_unrle_runs`, and each runs
+  `open.rs`'s `within_cap` over the same records. Passing the first answer on needs no kernel. The model puts the two scans at 1.17 M cycles on text block 11; the
+  inventors count 24 of 52 text blocks refused this way and none on the traced `cargo` block.
+
 ## How two blocks fit the public decoder
 
 `placed::contiguous::Pool::take` hands out `Work::Plan(i)` in order. For two lanes a worker claims on to the next full block (the runts
@@ -55,6 +64,7 @@ which reports its error or refuses the attempt as now.
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
+- Checkpoint 5: text and binaries measured (`ORDINARY.md`), wave 2's inventions saved unchecked, snapshots of the kernels in build.
 
 ## First candidates (before wave 1; kept for the record, superseded by `prices/wave1-verdicts.md`)
 

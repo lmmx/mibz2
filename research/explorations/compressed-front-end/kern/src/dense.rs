@@ -36,7 +36,7 @@ const LEAD: u32 = 15;
 const _: () = assert!(CHUNK + LEAD == STRIDE - 1 && CHUNK + 16 <= STRIDE && STRIDE == 1024);
 
 /// Symbols a batch
-const BATCH: usize = 3072;
+const BATCH: usize = 2048;
 const WORDS: usize = BATCH / 32;
 /// Entries before a batch's first literal
 const PRE: usize = 16;
