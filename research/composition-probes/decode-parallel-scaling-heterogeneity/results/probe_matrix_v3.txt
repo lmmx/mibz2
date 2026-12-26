@@ -1,0 +1,28 @@
+=== wikidata.bz2 ===
+base	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=64623	hwm_kib=271108	pPend=39	pOpen=39	pOIF=44	pFreeO=44	pFreeS=0	liveO=44	p2f=355/431	wait=68	wake=418	skip=482	spawns=18
+m1ab_o16	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=61597	hwm_kib=258236	pPend=30	pOpen=15	pOIF=16	pFreeO=16	pFreeS=11	liveO=16	p2f=348/431	wait=139	wake=677	skip=26	spawns=9
+m1ab_o12	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=60894	hwm_kib=255144	pPend=24	pOpen=12	pOIF=12	pFreeO=12	pFreeS=9	liveO=12	p2f=350/431	wait=188	wake=697	skip=20	spawns=9
+=== wikidata-x4.bz2 ===
+base	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=220687	hwm_kib=929968	pPend=40	pOpen=40	pOIF=42	pFreeO=42	pFreeS=0	liveO=42	p2f=1388/1724	wait=126	wake=1504	skip=2104	spawns=18
+m1ab_o16	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=215933	hwm_kib=909332	pPend=33	pOpen=16	pOIF=16	pFreeO=16	pFreeS=14	liveO=16	p2f=1408/1724	wait=546	wake=2693	skip=112	spawns=9
+m1ab_o12	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=215715	hwm_kib=908464	pPend=25	pOpen=12	pOIF=12	pFreeO=12	pFreeS=11	liveO=12	p2f=1373/1724	wait=808	wake=2803	skip=60	spawns=9
+=== runt-storm.bz2 ===
+base	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=64436	hwm_kib=270556	pPend=39	pOpen=39	pOIF=43	pFreeO=43	pFreeS=0	liveO=43	p2f=398/491	wait=66	wake=592	skip=438	spawns=18
+m1ab_o16	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=61201	hwm_kib=256368	pPend=38	pOpen=16	pOIF=16	pFreeO=16	pFreeS=17	liveO=16	p2f=413/491	wait=137	wake=743	skip=15	spawns=9
+m1ab_o12	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=60753	hwm_kib=254220	pPend=30	pOpen=12	pOIF=12	pFreeO=12	pFreeS=14	liveO=12	p2f=401/491	wait=210	wake=767	skip=8	spawns=9
+=== bomb-tiny-span.bz2 ===
+base	w=10	REFUSED	minflt=190
+m1ab_o16	w=10	REFUSED	minflt=231
+m1ab_o12	w=10	REFUSED	minflt=229
+=== malformed-dense.bz2 ===
+base	w=10	REFUSED	minflt=120
+m1ab_o16	w=10	REFUSED	minflt=168
+m1ab_o12	w=10	REFUSED	minflt=170
+=== malformed-trunc.bz2 ===
+base	w=10	REFUSED	minflt=35089
+m1ab_o16	w=10	REFUSED	minflt=34594
+m1ab_o12	w=10	REFUSED	minflt=32942
+=== malformed-flip.bz2 ===
+base	w=10	REFUSED	minflt=29891
+m1ab_o16	w=10	REFUSED	minflt=30495
+m1ab_o12	w=10	REFUSED	minflt=29025

@@ -1,0 +1,42 @@
+=== wikidata.bz2 ===
+base	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=64376	hwm_kib=270028	pPend=39	pOpen=39	pOIF=41	pFreeO=41	pFreeS=0	liveO=41	p2f=335/431	wait=46	wake=331	skip=584	spawns=18
+m1a	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=64330	hwm_kib=270124	pPend=40	pOpen=40	pOIF=43	pFreeO=43	pFreeS=0	liveO=43	p2f=329/431	wait=63	wake=548	skip=363	spawns=9
+m1b_o16	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=61893	hwm_kib=260012	pPend=32	pOpen=15	pOIF=16	pFreeO=32	pFreeS=13	liveO=16	p2f=350/431	wait=130	wake=640	skip=71	spawns=18
+m1ab_o16	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=61977	hwm_kib=260656	pPend=32	pOpen=16	pOIF=16	pFreeO=32	pFreeS=14	liveO=16	p2f=338/431	wait=119	wake=629	skip=74	spawns=9
+m1ab_o12	w=10	sw=10	len=209700196	hash=7e03818a3b10adaa	minflt=61592	hwm_kib=258956	pPend=24	pOpen=12	pOIF=12	pFreeO=24	pFreeS=10	liveO=12	p2f=341/431	wait=174	wake=663	skip=56	spawns=9
+=== wikidata-x4.bz2 ===
+base	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=220489	hwm_kib=929248	pPend=40	pOpen=40	pOIF=43	pFreeO=43	pFreeS=0	liveO=43	p2f=1362/1724	wait=106	wake=1116	skip=2519	spawns=18
+m1a	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=220612	hwm_kib=929684	pPend=39	pOpen=39	pOIF=44	pFreeO=44	pFreeS=0	liveO=44	p2f=1268/1724	wait=95	wake=1152	skip=2491	spawns=9
+m1b_o16	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=216872	hwm_kib=914584	pPend=31	pOpen=16	pOIF=16	pFreeO=32	pFreeS=12	liveO=16	p2f=1427/1724	wait=509	wake=2696	skip=134	spawns=18
+m1ab_o16	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=216892	hwm_kib=914644	pPend=33	pOpen=16	pOIF=16	pFreeO=32	pFreeS=12	liveO=16	p2f=1184/1724	wait=161	wake=1011	skip=1890	spawns=9
+m1ab_o12	w=10	sw=10	len=838800784	hash=f55c7b77f4962d85	minflt=216098	hwm_kib=911752	pPend=25	pOpen=12	pOIF=12	pFreeO=24	pFreeS=11	liveO=12	p2f=1351/1724	wait=740	wake=2845	skip=22	spawns=9
+=== runt-storm.bz2 ===
+base	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=64345	hwm_kib=270168	pPend=40	pOpen=40	pOIF=42	pFreeO=42	pFreeS=0	liveO=42	p2f=407/491	wait=64	wake=648	skip=378	spawns=18
+m1a	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=64427	hwm_kib=270320	pPend=38	pOpen=38	pOIF=44	pFreeO=44	pFreeS=0	liveO=44	p2f=387/491	wait=76	wake=549	skip=470	spawns=9
+m1b_o16	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=61636	hwm_kib=259116	pPend=37	pOpen=15	pOIF=16	pFreeO=32	pFreeS=17	liveO=16	p2f=401/491	wait=124	wake=668	skip=102	spawns=18
+m1ab_o16	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=61806	hwm_kib=259896	pPend=36	pOpen=16	pOIF=16	pFreeO=32	pFreeS=18	liveO=16	p2f=394/491	wait=138	wake=737	skip=33	spawns=9
+m1ab_o12	w=10	sw=10	len=209701636	hash=cf04013903c4732e	minflt=61128	hwm_kib=257132	pPend=29	pOpen=12	pOIF=12	pFreeO=24	pFreeS=15	liveO=12	p2f=410/491	wait=232	wake=771	skip=3	spawns=9
+=== bomb-tiny-span.bz2 ===
+base	w=10	REFUSED	minflt=188
+m1a	w=10	REFUSED	minflt=466
+m1b_o16	w=10	REFUSED	minflt=190
+m1ab_o16	w=10	REFUSED	minflt=466
+m1ab_o12	w=10	REFUSED	minflt=464
+=== malformed-dense.bz2 ===
+base	w=10	REFUSED	minflt=117
+m1a	w=10	REFUSED	minflt=483
+m1b_o16	w=10	REFUSED	minflt=113
+m1ab_o16	w=10	REFUSED	minflt=479
+m1ab_o12	w=10	REFUSED	minflt=487
+=== malformed-trunc.bz2 ===
+base	w=10	REFUSED	minflt=34052
+m1a	w=10	REFUSED	minflt=68687
+m1b_o16	w=10	REFUSED	minflt=34443
+m1ab_o16	w=10	REFUSED	minflt=68011
+m1ab_o12	w=10	REFUSED	minflt=67958
+=== malformed-flip.bz2 ===
+base	w=10	REFUSED	minflt=34890
+m1a	w=10	REFUSED	minflt=64498
+m1b_o16	w=10	REFUSED	minflt=28969
+m1ab_o16	w=10	REFUSED	minflt=55875
+m1ab_o12	w=10	REFUSED	minflt=54831

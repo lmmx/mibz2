@@ -1,0 +1,659 @@
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index cefdb6ad5..382aadbf5 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -314,9 +314,40 @@ impl Buffer {
+     }
+ }
+ 
++/// Compressed block span below which a candidate is treated as a scheduling hint for a tiny
++/// trailing block (never trusted for correctness: if it expands past Open's threshold, its
++/// buffer is routed to `free_open` within `max_open`).
++const RUNT_SPAN_BYTES: usize = 4096;
++/// Maximum in-flight Open-sized blocks (Planning + Pending + Finishing) under `runt_exempt`.
++const OPEN_IN_FLIGHT: usize = 16;
++/// Hard lookahead bound even on adversarial streams of consecutive tiny blocks.
++const MAX_LOOKAHEAD: usize = 128;
++
++#[inline]
++fn span_bytes(bits: &[u64], eof: u64, i: usize) -> usize {
++    let start = bits[i];
++    let end = bits.get(i + 1).copied().unwrap_or(eof);
++    end.saturating_sub(start).div_ceil(8) as usize
++}
++
+ enum Work<'a> {
+-    Plan(usize, Buffer),
+-    Finish(Buffer, &'a mut [u8], u32),
++    Plan(usize, Buffer, bool),
++    Finish(Buffer, &'a mut [u8], u32, bool),
++}
++
++#[derive(Clone, Copy, Default)]
++pub(crate) struct PoolStats {
++    pub(crate) peak_pending: usize,
++    pub(crate) peak_pending_open: usize,
++    pub(crate) peak_open_in_flight: usize,
++    pub(crate) peak_free_open: usize,
++    pub(crate) peak_free_small: usize,
++    pub(crate) peak_live_open: usize,
++    pub(crate) p2f_total: usize,
++    pub(crate) p2f_diff: usize,
++    pub(crate) condvar_waits: usize,
++    pub(crate) wakes_issued: usize,
++    pub(crate) wakes_skipped: usize,
+ }
+ 
+ struct State<'a> {
+@@ -327,28 +358,44 @@ struct State<'a> {
+     front: usize,
+     tail: &'a mut [u8],
+     plans: Vec<Option<Plan>>,
+-    pending: Vec<Option<Buffer>>,
++    pending: Vec<Option<(Buffer, usize, bool)>>,
+     free: Vec<Buffer>,
++    free_small: Vec<Buffer>,
++    open_in_flight: usize,
++    live_open: usize,
++    waiters: usize,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
++    stats: PoolStats,
+ }
+ 
+-struct Pool<'a> {
++struct Pool<'a, 'c> {
+     state: Mutex<State<'a>>,
+     moved: Condvar,
+-    window: usize,
++    bits: &'c [u64],
++    eof: u64,
++    max_open: usize,
++    max_lookahead: usize,
++    runt_exempt: bool,
+ }
+ 
+-impl<'a> Pool<'a> {
++impl<'a, 'c> Pool<'a, 'c> {
+     fn cancel(&self) {
+-        self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
+-        self.moved.notify_all();
++        let mut st = self.state.lock().unwrap_or_else(|e| e.into_inner());
++        st.failed = true;
++        if st.waiters > 0 {
++            st.stats.wakes_issued += 1;
++            self.moved.notify_all();
++        } else {
++            st.stats.wakes_skipped += 1;
++        }
+     }
+ 
+-    /// A ready finish takes precedence. When a long inversion holds the
+-    /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    /// A ready finish takes precedence. Under `runt_exempt`, compressed spans below
++    /// `RUNT_SPAN_BYTES` bypass `max_open` and use `free_small` while still bounded by
++    /// `max_lookahead`. Waiter-gated wakeups avoid `futex` calls when no worker sleeps.
++    fn take(&self, worker_id: usize) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+             let i = st.front;
+@@ -359,49 +406,150 @@ impl<'a> Pool<'a> {
+                 let plan = st.plans[i].expect("buffer accompanies its plan");
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
+-                    self.moved.notify_all();
++                    if st.waiters > 0 {
++                        st.stats.wakes_issued += 1;
++                        self.moved.notify_all();
++                    } else {
++                        st.stats.wakes_skipped += 1;
++                    }
+                     return None;
+                 }
+-                let buf = st.pending[i].take().unwrap();
++                let (buf, planner, is_open) = st.pending[i].take().unwrap();
++                st.stats.p2f_total += 1;
++                if planner != worker_id {
++                    st.stats.p2f_diff += 1;
++                }
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                 st.tail = tail;
+                 st.front += 1;
+-                self.moved.notify_all();
+-                return Some(Work::Finish(buf, dst, plan.crc));
++                if st.waiters > 0 {
++                    let next_ready =
++                        st.front == st.pending.len() || st.pending[st.front].is_some();
++                    st.stats.wakes_issued += 1;
++                    if next_ready {
++                        self.moved.notify_all();
++                    } else {
++                        self.moved.notify_one();
++                    }
++                } else {
++                    st.stats.wakes_skipped += 1;
++                }
++                return Some(Work::Finish(buf, dst, plan.crc, is_open));
+             }
+-            if st.next < st.pending.len() && st.next - i < self.window {
++            if st.next < st.pending.len() && st.next - i < self.max_lookahead {
+                 let n = st.next;
+-                st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let looks_small =
++                    self.runt_exempt && span_bytes(self.bits, self.eof, n) < RUNT_SPAN_BYTES;
++                if looks_small {
++                    st.next += 1;
++                    let buf = st.free_small.pop().unwrap_or_default();
++                    return Some(Work::Plan(n, buf, false));
++                }
++                if st.open_in_flight < self.max_open {
++                    st.next += 1;
++                    st.open_in_flight += 1;
++                    if st.open_in_flight > st.stats.peak_open_in_flight {
++                        st.stats.peak_open_in_flight = st.open_in_flight;
++                    }
++                    let buf = match st.free.pop() {
++                        Some(b) => b,
++                        None => {
++                            st.live_open += 1;
++                            if st.live_open > st.stats.peak_live_open {
++                                st.stats.peak_live_open = st.live_open;
++                            }
++                            Buffer::default()
++                        }
++                    };
++                    return Some(Work::Plan(n, buf, true));
++                }
+             }
++            st.waiters += 1;
++            st.stats.condvar_waits += 1;
+             st = self.moved.wait(st).unwrap();
++            st.waiters -= 1;
+         }
+     }
+ 
+     fn worker(
+         &self,
++        worker_id: usize,
+         data: &[u8],
+         bits: &[u64],
+         levels: &[u32],
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        while let Some(job) = self.take(worker_id) {
+             match job {
+-                Work::Plan(i, mut buf) => {
++                Work::Plan(i, mut buf, is_open) => {
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
++                    st.pending[i] = Some((buf, worker_id, is_open));
++                    let mut pend = 0usize;
++                    let mut pend_open = 0usize;
++                    for slot in &st.pending[st.front..st.next] {
++                        if let Some((_, _, op)) = slot {
++                            pend += 1;
++                            if *op {
++                                pend_open += 1;
++                            }
++                        }
++                    }
++                    if pend > st.stats.peak_pending {
++                        st.stats.peak_pending = pend;
++                    }
++                    if pend_open > st.stats.peak_pending_open {
++                        st.stats.peak_pending_open = pend_open;
++                    }
+                     if i == st.front {
+-                        self.moved.notify_all();
++                        if st.waiters > 0 {
++                            st.stats.wakes_issued += 1;
++                            self.moved.notify_one();
++                        } else {
++                            st.stats.wakes_skipped += 1;
++                        }
+                     }
+                 }
+-                Work::Finish(buf, dst, stored) => {
++                Work::Finish(buf, dst, stored, is_open) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
++                    let mut drop_buf = None;
++                    {
++                        let mut st = self.state.lock().unwrap();
++                        if is_open {
++                            st.open_in_flight -= 1;
++                            st.free.push(buf);
++                            if st.free.len() > st.stats.peak_free_open {
++                                st.stats.peak_free_open = st.free.len();
++                            }
++                            if st.waiters > 0 {
++                                st.stats.wakes_issued += 1;
++                                self.moved.notify_one();
++                            } else {
++                                st.stats.wakes_skipped += 1;
++                            }
++                        } else if buf.program.is_none() && buf.pre.capacity() <= RUNT_SPAN_BYTES {
++                            st.free_small.push(buf);
++                            if st.free_small.len() > st.stats.peak_free_small {
++                                st.stats.peak_free_small = st.free_small.len();
++                            }
++                        } else if st.free.len() + st.open_in_flight < self.max_open {
++                            st.free.push(buf);
++                            st.live_open += 1;
++                            if st.live_open > st.stats.peak_live_open {
++                                st.stats.peak_live_open = st.live_open;
++                            }
++                            if st.free.len() > st.stats.peak_free_open {
++                                st.stats.peak_free_open = st.free.len();
++                            }
++                        } else {
++                            drop_buf = Some(buf);
++                        }
++                    }
++                    drop(drop_buf);
+                 }
+             }
+         }
+@@ -466,8 +614,13 @@ impl State<'static> {
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            free_small: Vec::new(),
++            open_in_flight: 0,
++            live_open: 0,
++            waiters: 0,
+             failed: false,
+             need: 0,
++            stats: PoolStats::default(),
+         }
+     }
+ }
+@@ -483,8 +636,13 @@ impl State<'_> {
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            free_small: self.free_small,
++            open_in_flight: self.open_in_flight,
++            live_open: self.live_open,
++            waiters: 0,
+             failed: self.failed,
+             need: 0,
++            stats: self.stats,
+         }
+     }
+ }
+@@ -495,6 +653,9 @@ struct Decode<'a> {
+     levels: Vec<u32>,
+     decoders: Vec<Decoder>,
+     k: Kernels,
++    max_open: usize,
++    max_lookahead: usize,
++    runt_exempt: bool,
+ }
+ 
+ impl<'a> Decode<'a> {
+@@ -519,21 +680,46 @@ impl<'a> Decode<'a> {
+             levels,
+             decoders: (0..workers).map(|_| Decoder::default()).collect(),
+             k: Kernels::detect(),
++            max_open: OPEN_IN_FLIGHT,
++            max_lookahead: MAX_LOOKAHEAD,
++            runt_exempt: true,
+         })
+     }
+ 
+     fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
++        let eof = u64::try_from(self.data.len()).ok()?.checked_mul(8)?;
++        let max_open = if self.runt_exempt {
++            self.max_open
++        } else {
++            usize::MAX
++        };
++        let max_lookahead = if self.runt_exempt {
++            self.max_lookahead
++        } else {
++            self.decoders.len() * WINDOW_PER_WORKER
++        };
+         let pool = Pool {
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
++            bits: self.bits,
++            eof,
++            max_open,
++            max_lookahead,
++            runt_exempt: self.runt_exempt,
+         };
+-        let run = |decoder: &mut Decoder| {
++        let run = |worker_id: usize, decoder: &mut Decoder| {
+             // Wake every waiter even when a speculative parse panics. No
+             // reference to the destination survives the enclosing scope.
+             if !matches!(
+                 catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
++                    pool.worker(
++                        worker_id,
++                        self.data,
++                        self.bits,
++                        &self.levels,
++                        self.k,
++                        decoder,
++                    )
+                 })),
+                 Ok(Some(()))
+             ) {
+@@ -542,16 +728,17 @@ impl<'a> Decode<'a> {
+         };
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+-            for decoder in others {
++            for (idx, decoder) in others.iter_mut().enumerate() {
++                let wid = idx + 1;
+                 if std::thread::Builder::new()
+-                    .spawn_scoped(scope, || run(decoder))
++                    .spawn_scoped(scope, move || run(wid, decoder))
+                     .is_err()
+                 {
+                     pool.cancel();
+                     return;
+                 }
+             }
+-            run(primary);
++            run(0, primary);
+         });
+         let st = pool.state.into_inner().ok()?;
+         if st.failed {
+@@ -565,6 +752,263 @@ impl<'a> Decode<'a> {
+     }
+ }
+ 
++/// One-scope candidate scan + budget + decode fast path (M1A): spawns `workers - 1` threads
++/// once, scans disjoint stripes in parallel, builds `Pool` on thread 0 after pre-reserving
++/// lazily zeroed `dst`, and transitions surviving threads straight into `pool.worker` without
++/// joining and respawning. Falls back cleanly (`None`) if reservation or single-epoch cannot
++/// satisfy the input.
++pub(crate) fn attempt_single_scope_with_stats(
++    data: &[u8],
++    workers: usize,
++    reserve: usize,
++    runt_exempt: bool,
++    max_open: usize,
++    max_lookahead: usize,
++) -> Option<(Vec<u8>, usize, PoolStats, usize)> {
++    let workers = workers.clamp(1, MAX_WORKERS);
++    let eof = u64::try_from(data.len()).ok()?.checked_mul(8)?;
++    let last = last_probe(data.len());
++    let width = last.div_ceil(workers).div_ceil(4).max(1) * 4;
++    let pre_cap = data.len().saturating_mul(24).min(reserve);
++    let mut dst = crate::demand_zero::try_zeroed(pre_cap)?;
++    let k = Kernels::detect();
++
++    let scan_stripe = |i: usize| -> Option<Vec<u64>> {
++        let mut v = Vec::new();
++        let mut start = i * width;
++        let stop = (start + width).min(last);
++        while start < stop {
++            let end = (start + (64 << 10)).min(stop);
++            find_blocks(data, start, end, &mut v);
++            if v.len() > MAX_BLOCKS {
++                return None;
++            }
++            start = end;
++        }
++        Some(v)
++    };
++
++    let bits_cell: std::sync::OnceLock<(Vec<u64>, Vec<u32>, usize)> = std::sync::OnceLock::new();
++    let pool_cell: std::sync::OnceLock<Pool<'_, '_>> = std::sync::OnceLock::new();
++    let scan_parts: Mutex<(usize, Vec<Option<Vec<u64>>>, bool)> =
++        Mutex::new((0, (0..workers).map(|_| None).collect(), false));
++    let gate_cv = Condvar::new();
++    let mut dst_slot = Some(&mut dst[..]);
++    let mut spawns = 0usize;
++    let mut cap_used_in_scope = 0usize;
++    let mut single_ok = false;
++
++    std::thread::scope(|scope| {
++        let worker_fn = |wid: usize| {
++            let mine = scan_stripe(wid);
++            {
++                let mut g = scan_parts.lock().unwrap();
++                g.1[wid] = mine;
++                g.0 += 1;
++                if g.0 == workers {
++                    gate_cv.notify_all();
++                }
++                while !g.2 {
++                    g = gate_cv.wait(g).unwrap();
++                }
++            }
++            let Some((_, _, sw)) = bits_cell.get() else {
++                return;
++            };
++            if wid >= *sw {
++                return;
++            }
++            let Some(pool) = pool_cell.get() else {
++                return;
++            };
++            let (bits, levels, _) = bits_cell.get().unwrap();
++            let mut decoder = Decoder::default();
++            if !matches!(
++                catch_unwind(AssertUnwindSafe(|| {
++                    pool.worker(wid, data, bits, levels, k, &mut decoder)
++                })),
++                Ok(Some(()))
++            ) {
++                pool.cancel();
++            }
++        };
++
++        for wid in 1..workers {
++            if std::thread::Builder::new()
++                .spawn_scoped(scope, move || worker_fn(wid))
++                .is_ok()
++            {
++                spawns += 1;
++            } else {
++                let mut g = scan_parts.lock().unwrap();
++                g.2 = true;
++                gate_cv.notify_all();
++                return;
++            }
++        }
++        // Thread 0 scans its own stripe in parallel with workers 1..workers.
++        let mine0 = scan_stripe(0);
++        let merged = {
++            let mut g = scan_parts.lock().unwrap();
++            g.1[0] = mine0;
++            g.0 += 1;
++            while g.0 < workers {
++                g = gate_cv.wait(g).unwrap();
++            }
++            let mut all = Vec::new();
++            let mut ok = true;
++            for part in g.1.iter_mut() {
++                match part.take() {
++                    Some(p) if all.len() + p.len() <= MAX_BLOCKS => all.extend(p),
++                    _ => {
++                        ok = false;
++                        break;
++                    }
++                }
++            }
++            ok.then_some(all)
++        };
++        let setup = merged.and_then(|bits| {
++            if bits.is_empty() {
++                return None;
++            }
++            let mut level = 9u32;
++            let levels: Vec<u32> = bits
++                .iter()
++                .map(|&bit| {
++                    if let Some(l) = header_level(data, bit) {
++                        level = l;
++                    }
++                    level
++                })
++                .collect();
++            let (cap, sw) = budget::shape_from_levels(data, &bits, &levels, workers)?;
++            if cap > pre_cap {
++                return None;
++            }
++            cap_used_in_scope = cap;
++            let slice = dst_slot.take()?;
++            let _ = bits_cell.set((bits, levels, sw));
++            let (bits_ref, _, _) = bits_cell.get()?;
++            let st = State::fresh(bits_ref.len()).rebind(&mut slice[..cap]);
++            let eff_max_open = if runt_exempt { max_open } else { usize::MAX };
++            let eff_lookahead = if runt_exempt {
++                max_lookahead
++            } else {
++                sw * WINDOW_PER_WORKER
++            };
++            let _ = pool_cell.set(Pool {
++                state: Mutex::new(st),
++                moved: Condvar::new(),
++                bits: bits_ref,
++                eof,
++                max_open: eff_max_open,
++                max_lookahead: eff_lookahead,
++                runt_exempt,
++            });
++            Some(())
++        });
++        {
++            let mut g = scan_parts.lock().unwrap();
++            g.2 = true;
++            gate_cv.notify_all();
++        }
++        if setup.is_some() {
++            let pool = pool_cell.get().unwrap();
++            let (bits, levels, _) = bits_cell.get().unwrap();
++            let mut primary = Decoder::default();
++            if !matches!(
++                catch_unwind(AssertUnwindSafe(|| {
++                    pool.worker(0, data, bits, levels, k, &mut primary)
++                })),
++                Ok(Some(()))
++            ) {
++                pool.cancel();
++            }
++            single_ok = true;
++        }
++    });
++
++    if !single_ok {
++        return None;
++    }
++    let pool = pool_cell.into_inner()?;
++    let st = pool.state.into_inner().ok()?;
++    let (bits, _, sw) = bits_cell.get()?;
++    if st.failed || st.need != 0 || st.front != bits.len() || !valid(data, bits, &st.plans) {
++        return None;
++    }
++    let tail_len = st.tail.len();
++    let stats = st.stats;
++    let sw = *sw;
++    let cap = cap_used_in_scope;
++    drop(st);
++    let out_len = cap.checked_sub(tail_len)?;
++    dst.truncate(out_len);
++    dst.shrink_to_fit();
++    Some((dst, sw, stats, spawns))
++}
++
++/// Benchmarks and deterministic telemetry: run the direct route with configurable
++/// single-scope scan (`single_scope`), `runt_exempt`, `max_open`, and `max_lookahead`.
++#[doc(hidden)]
++pub fn decode_direct_probe(
++    data: &[u8],
++    workers: usize,
++    single_scope: bool,
++    runt_exempt: bool,
++    max_open: usize,
++    max_lookahead: usize,
++) -> Option<(Vec<u8>, usize, [usize; 12])> {
++    let pack = |s: PoolStats, spawns: usize| {
++        [
++            s.peak_pending,
++            s.peak_pending_open,
++            s.peak_open_in_flight,
++            s.peak_free_open,
++            s.peak_free_small,
++            s.peak_live_open,
++            s.p2f_total,
++            s.p2f_diff,
++            s.condvar_waits,
++            s.wakes_issued,
++            s.wakes_skipped,
++            spawns,
++        ]
++    };
++    if single_scope {
++        let (out, sw, stats, spawns) = attempt_single_scope_with_stats(
++            data,
++            workers,
++            MAX_OUTPUT,
++            runt_exempt,
++            max_open,
++            max_lookahead,
++        )?;
++        return Some((out, sw, pack(stats, spawns)));
++    }
++    let w = workers.clamp(1, MAX_WORKERS);
++    let bits = candidates(data, w)?;
++    let mut decode = Decode::new(data, &bits, 1)?;
++    let shape = budget::shape_from_levels(data, &bits, &decode.levels, w)?;
++    let dst_len = shape.0.min(MAX_OUTPUT);
++    let mut dst = crate::demand_zero::try_zeroed(dst_len)?;
++    decode.decoders.resize_with(shape.1, Decoder::default);
++    decode.runt_exempt = runt_exempt;
++    decode.max_open = max_open;
++    decode.max_lookahead = max_lookahead;
++    let st = decode.epoch(State::fresh(bits.len()).rebind(&mut dst[..]))?;
++    if st.need != 0 {
++        return None;
++    }
++    let out_len = dst_len - st.tail.len();
++    let stats = st.stats;
++    drop(st);
++    dst.truncate(out_len);
++    dst.shrink_to_fit();
++    Some((dst, shape.1, pack(stats, w.saturating_sub(1) + shape.1.saturating_sub(1))))
++}
++
+ fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
+     let mut decode = Decode::new(data, bits, workers)?;
+     let size = output.len();
+diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
+index db4f2038e..3a1759a30 100644
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -41,6 +41,16 @@ fn budget(data: &[u8], bits: &[u64], levels: &[u32], workers: usize) -> Option<B
+     Some(Budget { capacity, workers })
+ }
+ 
++pub(super) fn shape_from_levels(
++    data: &[u8],
++    bits: &[u64],
++    levels: &[u32],
++    workers: usize,
++) -> Option<(usize, usize)> {
++    let b = budget(data, bits, levels, workers)?;
++    Some((b.capacity, b.workers))
++}
++
+ /// One speculative attempt into a single contiguous destination: the exact bytes of
+ /// `decode_parallel`, or `None` on any refusal (input, geometry, allocation, decode error),
+ /// whereupon the caller runs production for the result or the exact error.

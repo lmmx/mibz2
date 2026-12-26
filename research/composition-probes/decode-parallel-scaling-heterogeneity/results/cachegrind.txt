@@ -1,0 +1,21 @@
+=== cachegrind base (2 MiB 16-way L3 share) ===
+==212202== Command: research/composition-probes/decode-parallel-scaling-heterogeneity/probe/target/release/dp-scaling-probe base 10 /home/antigravity/.gemini/jetski/brain/d3040575aa6c9a9fe762d90c42d404ae/scratch/corpora/wikidata.bz2 --no-hash
+base	w=10	sw=10	len=209700196	hash=0000000000000000	minflt=67776	hwm_kib=310208	pPend=40	pOpen=40	pOIF=43	pFreeO=43	pFreeS=0	liveO=43	p2f=343/431	wait=36	wake=301	skip=602	spawns=18
+==212202== I refs:        2,361,005,258
+==212202== D refs:          773,810,636  (474,148,786 rd   + 299,661,850 wr)
+==212202== LLd misses:       11,262,465  (  2,786,788 rd   +   8,475,677 wr)
+==212202== LL misses:        11,409,766  (  2,934,089 rd   +   8,475,677 wr)
+=== cachegrind m1ab_o16 (2 MiB 16-way L3 share) ===
+==214585== Command: research/composition-probes/decode-parallel-scaling-heterogeneity/probe/target/release/dp-scaling-probe m1ab_o16 10 /home/antigravity/.gemini/jetski/brain/d3040575aa6c9a9fe762d90c42d404ae/scratch/corpora/wikidata.bz2 --no-hash
+m1ab_o16	w=10	sw=10	len=209700196	hash=0000000000000000	minflt=64525	hwm_kib=297252	pPend=31	pOpen=15	pOIF=16	pFreeO=16	pFreeS=12	liveO=16	p2f=357/431	wait=83	wake=388	skip=319	spawns=9
+==214585== I refs:        2,330,228,456
+==214585== D refs:          742,770,905  (473,710,488 rd   + 269,060,417 wr)
+==214585== LLd misses:       11,397,348  (  2,798,484 rd   +   8,598,864 wr)
+==214585== LL misses:        11,541,585  (  2,942,721 rd   +   8,598,864 wr)
+=== cachegrind m1ab_o12 (2 MiB 16-way L3 share) ===
+==215522== Command: research/composition-probes/decode-parallel-scaling-heterogeneity/probe/target/release/dp-scaling-probe m1ab_o12 10 /home/antigravity/.gemini/jetski/brain/d3040575aa6c9a9fe762d90c42d404ae/scratch/corpora/wikidata.bz2 --no-hash
+m1ab_o12	w=10	sw=10	len=209700196	hash=0000000000000000	minflt=65150	hwm_kib=299320	pPend=23	pOpen=12	pOIF=12	pFreeO=12	pFreeS=9	liveO=12	p2f=340/431	wait=134	wake=563	skip=159	spawns=9
+==215522== I refs:        2,332,133,845
+==215522== D refs:          748,271,301  (477,296,992 rd   + 270,974,309 wr)
+==215522== LLd misses:       11,623,382  (  2,820,195 rd   +   8,803,187 wr)
+==215522== LL misses:        11,774,303  (  2,971,116 rd   +   8,803,187 wr)
