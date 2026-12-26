@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-26T23:58:25Z",
+ "commit": "90ecf83dd48aa52965363441ccb1141b45b0e7f4",
+ "components": {
+  "bench": "ca9c106630ad7a15c5a3e511b4377cfee7aeec10631c63fdfc9f930ea0a0b7c2",
+  "build": {
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "8fa28c7ad6e5e7e8e97c370c500cc3dfbb6ff9cb",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "80ee5279a4e3d0499516e81a0f30905a1eab0fd6",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "3bf13407fd65554a020a2d9bb8ac4e3ae83c85d6",
+   "tests": "2e0600c00b2aff07005497de81b446f446bb82dc"
+  },
+  "definition": "b8808bf3121c1782b372c47a412e979448343c6c0cfd38ff37d51ac9aef2a78a",
+  "entry": "3c3820a06ca5418442b792f93fa42f98a9ac5912f803cee563a686bed685f1c6",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/program-retained-ranks/i9": "ba0b012226e016216959c3bccfef9be79c6a228e"
+  },
+  "plan": "absent",
+  "preamble": "b3d11c6485c854f945f93d4b295160b15c8b726802a5f535dcd55210f1b9230c",
+  "queue_rows": "1b79e113c5d590a234545715e56eec25c77c91ba3127fee68fdf5b98b0ed5886",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "8fa28c7ad6e5e7e8e97c370c500cc3dfbb6ff9cb",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "531ec8fc6ba58a474422680ae0f702ca42fb4601",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "e6b8f2f7f956f240b8558fb6e282ba4c15bf1ac088340fa12238d4aa27a73593",
+ "recipe": "bench-front-ranks-i9",
+ "run_id": "52027048578",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52027048578"
+}
