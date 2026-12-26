@@ -64,3 +64,65 @@ tests, deterministic counts and simulation. No host timings or PMU.
 
 Next, reconstruct and check the corpus, inventory construction and
 terminal work on the current default, then price the alternatives.
+
+## P0 readback and route correction
+
+Raw census and harness at `43428e556`. The hash of the direct strip
+trace is `497f5f4c5d4cac0d6ff098a296d85984c4780c7e8ea01296fba8b6a5645fd1ce`.
+431/431 plans, block CRCs and outputs agree to the last byte, with 233
+Programs. **Miss** on coverage if all 233 were counted for the direct
+front. 232 called `try_program_ranks`, all succeeded. Block 270 took
+the older route. The first 217 file blocks contain 117 such successes.
+The held-out 214 have 115 plus the older Program.
+
+| front-produced work ×1 | training | all |
+|---|---:|---:|
+| rows retained | 13,042,101 | 26,368,392 |
+| strips | 375,526 | 754,453 |
+| initial nodes | 886,466 | 1,801,548 |
+| elimination steps | 1,299,259 | 2,665,413 |
+| bands | 398,488 | 826,786 |
+| spirals | 0 | 0 |
+
+[Simulated arcs](results/P0/arcs.tsv), [partition](results/P0/parts.tsv),
+[disassembly audit](results/P0/machine.tsv) and [input pins](results/P0/inputs.tsv).
+Valgrind 3.24.0, pinned D and J. Outline only the boundaries in
+`build.py`. One reused production worker and buffer. The simulated
+instruction count excludes the scan that provides exact block cuts
+and the byte comparisons. Each inclusive arc below fired 117 times.
+The coordinate row also includes scratch growth and dispatch. Seal
+includes tape and dictionary setup. Only the middle is partitioned.
+
+| training work | D M instructions | J M instructions | D per strip |
+|---|---:|---:|---:|
+| coordinates, including copy | 5.62 | 5.62 | 15.0 |
+| rank nodes | 48.35 | 51.11 | 128.8 |
+| elimination | 115.83 | 118.56 | 308.4 |
+| bottom assignment | 5.31 | 5.31 | 14.1 |
+| seal | 53.45 | 53.76 | 142.3 |
+| wire including RLE sightings | 49.21 | 51.36 | 131.1 |
+| edit | 8.76 | 9.05 | 23.3 |
+| chase and recording | 142.06 | 145.64 | 378.3 |
+| remainder | 0.02 | 0.02 | 0.05 |
+| **middle** | **428.60** | **440.42** | **1,141.3** |
+
+The fixed phases forecast held. Nodes + bottom + seal cost 24.99%
+D and 25.01% J of middle instructions, with elimination at 27.02%
+and 26.92%. The bottom traversal alone is 1.24% and 1.20%. A REP
+copy counts iterations, and a 32-byte vector counts once. Treat these
+as simulated instructions, never as a clock. The missing 3-word copy
+would be worth far less than these 5.62 M instructions in reality.
+The current Program path wires with the XMM `aa` loop, not the
+plain AVX2 loop. The front and BM8 did exercise YMM. The const-bits
+chase emits twelve lanes (17/18), despite the older page's eight.
+
+### P0a · reconcile the one exception before pricing
+
+Add a diagnostic at `try_program` and read the literal count from its
+compact symbols outside the front. The prior census and the deficit
+predict 179,972 literals (over the 144,000 guard), 900,000 rows,
+199,189 retained, 568 strips, 1,426 nodes, 3,557 steps, 1,072 bands
+for accepted block 270. Check these fields and the P0 totals over
+both routes. If wrong, identify which test or count changed. No
+threshold or route changes. Check whole ×1 and ×4 in both layouts,
+forcing only the existing ten-thread test topology.
