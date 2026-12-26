@@ -234,6 +234,8 @@ why that ten-thread figure exceeds the release run's.
 
 *Update (25 December 2026).* The lead at two threads has since shrunk, because the ordinary reader caught up. [mibz2 0.5.37](https://github.com/lmmx/mibz2/releases/tag/v0.5.37) gives it the [Open kernel](2026-11-19-open-returns.md#open-at-low-thread-counts) at two and three threads, and in that release's record Wikidata ×4 lent takes 9% less time than the ordinary reader at two pinned threads (8% to 9%), where 0.5.36's took 44% less. The in-memory reader's own speed is unchanged, and so is its lead at one thread (38%) and four (12%).
 
+*Update (26 December 2026).* The lead has narrowed again at higher thread counts, for the same reason. In [mibz2 0.5.38](https://github.com/lmmx/mibz2/releases/tag/v0.5.38) the ordinary reader no longer copies its compressed input before decoding it. In [that release's record](https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory/2026-12-25-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.38), Wikidata ×4 lent takes 22% less time than the ordinary reader at ten pinned threads (21.8% to 22.5%), where 0.5.37's took 27% less. The in-memory reader itself runs at the same speed as before, 7.76 GB/s there.
+
 Falling through is not quite free. At ten pinned threads, where both readers run the same decoder,
 the in-memory reader was measurably slower on the single copy in every release. In 0.5.32 it took
 1.3% more time lent (0.7% to 1.9%) and 1.8% more through `Read` (0.9% to 2.6%). Releases 0.5.27
