@@ -5,11 +5,11 @@
   "custodian": "07214a993b115143",
   "custody_deadline": "2026-12-26T15:31:01Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (owner-stated preference: cutting fallback CPU and memory cost on text and English Wikipedia); 1 own-clone peer started; bounded join active; no refill; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 complete: PR #4102 open at 08392e635184ff04dc847c52d82c272c6c0cf369 (research/fallback-forward-table-cost), hold decoder-composition--fallback-forward-table-cost released on origin (5978c4242cf52ad312d246bbd86e2509b36b95c0), depart --repo exit 0 (work preserved, 1 clean worktree, 0 stashes, 0 active processes), idle peer retired after verification, clone left intact, no refill; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-26T13:31:01Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-26T13:31:25Z"
+  "updated_at": "2026-12-26T14:08:56Z"
 }
