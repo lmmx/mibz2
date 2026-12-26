@@ -11,4 +11,4 @@ question = "Dissect H81's +45-48% builder cost over stock, resolve P75 slot-owne
 draws_on = ["9f4ade92d75d829406659ce557f41001a2473dd4:research/composition-probes/stable-strip-positions/HANDOFF.md", "9f4ade92d75d829406659ce557f41001a2473dd4:research/composition-probes/stable-strip-positions/P75.md", "docs/journal/2026-12-22-ground-up-decoder.md@a60552acc7deef25c68515f50932acc87cb3634f"]
 checkpoint = "research/cheap-strip-constructor"
 base = "a60552acc7deef25c68515f50932acc87cb3634f"
-released = false
+released = true
