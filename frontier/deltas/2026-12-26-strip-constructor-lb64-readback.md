@@ -21,19 +21,7 @@ evidence: `evidence` branch at 91030ed8, bench-strip-constructor-lb64-i9/2026122
 | random | 1.0019 [0.9970, 1.0068] | 1.0010 [0.9960, 1.0061] | 1.0052 [1.0016, 1.0089] | 1.0042 [1.0004, 1.0080] | 0.9992 [0.9926, 1.0058] |
 | onebyte | 0.9972 [0.9864, 1.0080] | 1.0012 [0.9924, 1.0101] | 1.0039 [0.9948, 1.0131] | 1.0026 [0.9945, 1.0109] | 1.0041 [0.9950, 1.0132] |
 
-Median milliseconds, default layout / 32-byte branch alignment:
-
-| input | stock | h81 | b2v9 | lb64 |
-|---|--:|--:|--:|--:|
-| wikidata-x4 | 126.83 / 127.27 | 125.88 / 126.26 | 125.69 / 126.12 | 130.71 / 131.50 |
-| wikidata | 36.21 / 36.36 | 36.14 / 36.16 | 36.14 / 36.29 | 38.13 / 38.56 |
-| wikidata-h06 | 33.56 / 33.73 | 33.52 / 33.47 | 33.51 / 33.62 | 34.08 / 34.12 |
-| text | 14.41 / 14.39 | 14.47 / 14.48 | 14.40 / 14.43 | 14.34 / 14.39 |
-| runs | 2.88 / 2.90 | 2.87 / 2.90 | 2.88 / 2.87 | 2.85 / 2.84 |
-| pattern | 7.98 / 8.02 | 8.01 / 8.00 | 8.01 / 7.98 | 7.95 / 8.02 |
-| records | 14.07 / 14.02 | 14.13 / 14.00 | 14.08 / 14.00 | 14.14 / 14.04 |
-| random | 14.24 / 14.18 | 14.28 / 14.21 | 14.24 / 14.18 | 14.35 / 14.19 |
-| onebyte | 3.38 / 3.40 | 3.39 / 3.38 | 3.45 / 3.39 | 3.42 / 3.39 |
+H81's median on x4 is 125.88 ms against stock's 126.83. Both layouts, all medians and peak memory: `research/composition-probes/strip-constructor-lb64-i9/results/i9.md`.
 
 **The constructor.** Both place the RLE1 candidates while the strips are linked, so the later scan of every spelled word goes. Both are faster on x4 in both layouts, and neither loses a guard. The run cannot tell them apart (b2v9 over H81 1.0007 [0.9972, 1.0041]), and the rule then takes the lower mean, H81. H81's CPU time on x4 is 0.9927 [0.9897, 0.9957] of stock's, and its peak memory is within 0.6% on every input. `src/` is now the measured H81 arm.
 
