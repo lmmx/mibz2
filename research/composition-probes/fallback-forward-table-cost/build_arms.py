@@ -158,9 +158,9 @@ def patch_bwt(dest, use_pre_hist):
         }}
         self.forward.note_tt_overwritten();
         // Avoid Vec::reserve doubling from forward arena (574k) to 1.15M when stock only needs n + 8.
-        if self.tt.0.capacity() < n + 8 {
+        if self.tt.0.capacity() < n + 8 {{
             let _ = self.tt.0.try_reserve_exact(n + 8 - self.tt.0.len());
-        }
+        }}
         if !crate::runs::fill(r, n, &mut self.tt, k) {{
             return false;
         }}
