@@ -1162,3 +1162,62 @@ for plain/matched and 27, 28, 69 for the first contender.
 These driver checks cannot substitute for the actual `ab`
 audit. The unmodified harness controls are compiling. There
 is no hardware result yet.
+
+## F13d and F14a, 06:03 UTC
+
+[FWUW8](results/f13/verified-FWUW8.txt) passes all four matrices,
+including the final 425 cases. All four `exact.txt` digests are
+`397e75bf09066138b5660436a34f8f862b95b77e06191f96d622ca5415c983cd`.
+[Work](results/f13/FW-work.json) matches per block and build.
+Training reads fall 44.43% and products 41.32%, held 39.36%
+and 36.15%. Computing the seed once admission is final avoids
+the speculative product loss even on c07/c06/c05/c04. Each
+of those saves just 0.13–1.32% of products. On Wikidata the
+extra literal path costs four/six instructions over control and
+the J SWAR path costs 26, missing the ≤25 forecast by one.
+[Corrected projections](results/f13/FW-prices.json) give
++0.600 / +0.345 training and +0.389 / +0.141 held, in x4 ms.
+This ranks below FIUW8 under the frozen rule.
+
+**A harness correction.** The F14 plan for attaching machine
+code to child fields assumed `measure_batch`'s raw JSON was
+published. It is projected to `samples` and `machine` by
+`cooperative.measure`. No measured child was run. Keep
+the unmodified timing record. Pin a thin [ab front-end](i9/controller.py)
+which adds every executable's own paths to the archived
+`machine.env.sq_builds`. Include that key in the regime equality
+test. Pin the [child wrapper](i9/child.sh) too. A single
+`env --facts` per batch prepares all labels and the x4 file.
+The measured grid goes to the original plain-D `ab run` unchanged.
+No runner or production modifications. Recomputed the SHA-256 of
+four successive raw outputs independently. Require
+`02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf`
+per arm before every settle. Require output length on every
+child, and the expected 64-bit output hash for every file
+in the final bundle. The released x4 history confirms that
+`last_byte_s` is absent from all 12 new-arm records. Require
+the three real whole-output spans.
+
+**Counter prediction, before the attempt.** Request the inherited
+instruction counter on the one validation call per label per
+batch with SHA-256 enabled. No times from that call enter the
+comparison. Predict fewer total instructions in the matched-ISA
+trial in each layout in each batch. The counter includes read and
+verification and is too broad for attribution to one stage. Save
+the counts, scope and availability separately. No inference from
+a multiplexed, missing or incomparable count, and no use of this
+sign test as a wall-time decision.
+
+**Pilot.** All three [actual D binaries](results/f14/D-proof.json)
+validate. Plain 11/31 and matched 11/27 as forecast. FIUW8 has
+68 with no stack memory for the eight shorts, 27/28 for the
+regular fold and 69 on a jump. All copy, seed, producer and CRC
+widths match the priced driver. Building the leading design in
+parallel with OIUW8 verification is only a readiness step.
+`test_protocol.py Cache` passed, including a deliberately damaged
+join of the correct size, corrupt cache and preflight failures.
+The scorer correctly rejected an incomplete grid and altered
+fixtures in a synthetic pilot with D-derived dummy J metadata.
+Repeat with the real J disassembly and all cases. Finish the
+last contender, inspect the library tests and freeze the final
+measurement protocol before seeking review.
