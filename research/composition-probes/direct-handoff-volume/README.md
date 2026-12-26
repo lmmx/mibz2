@@ -119,7 +119,10 @@ and disposing of output on later calls. [Matching the controls](COLD.md)
 accounts for 3.21 of 5.03 ms in the older public call. The same
 switches added 2.91 ms of CPU per place. The [worker reuse trial](T-CHECKS.md)
 passed its local screen in both layouts. Older i9 data shows how extra
-CPU could consume its benefit.
+CPU could consume its benefit. At the paced control price,
+[80–97% of the extra system time](RESIDUAL.md) on repeated ×4
+calls tracked the destination. User CPU offset much of that
+change. Charging it again as a separate saving double counts.
 
 [Public system calls](RETIRE.md) explain why requests of eight and ten
 can each start 18 threads over the call in the original on this fixture.
