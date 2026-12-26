@@ -14,6 +14,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <sys/mman.h>
 static int POL; static uint64_t rs = 88172645463325252ull;
 typedef struct { int l3, sets, ways; uint64_t *tag; uint32_t *age; uint8_t *d; uint32_t clk; } C;
 static C mk(size_t bytes, int ways, int l3) { C c = { l3, (int)(bytes / 64 / ways), ways, 0, 0, 0, 0 }; size_t n = (size_t)c.sets * ways; c.tag = calloc(n, 8); c.age = calloc(n, 4); c.d = calloc(n, 1); return c; }
@@ -67,7 +68,7 @@ int main(int ac, char **av) {
     if (ac < 3) return 1;
     W = (int)ev("W", 10); int N = (int)ev("N", 120), warm = (int)ev("WARM", 60), win = (int)ev("WIN", 4 * W), fifo = (int)ev("FREE", 0), early = (int)ev("EARLY", 0), host = (int)ev("HOST", 0), T = N + warm + 3 * W + win;
     POL = (int)ev("POL", 0); hs = (int)ev("HUGE", 6); far_ = (int)ev("FAR", 0); noout = (int)ev("NOOUT", 0); double pb = getenv("PB") ? atof(getenv("PB")) : 1.88, fb = getenv("FB") ? atof(getenv("FB")) : 2.78;
-    FILE *f = fopen(av[1], "rb"); fseek(f, 0, SEEK_END); size_t n = ftell(f) / 4; rewind(f); uint32_t *r = malloc(n * 4); if (fread(r, 4, n, f) != n) return 2; fclose(f);
+    FILE *f = fopen(av[1], "rb"); if (!f) return 2; fseek(f, 0, SEEK_END); uint32_t *r = mmap(0, ftell(f), PROT_READ, MAP_SHARED, fileno(f), 0); if (r == MAP_FAILED) return 2; fclose(f); // shared by every arm running
     static B b[4096]; int nb = 0; f = fopen(av[2], "r"); while (fscanf(f, "%lu %lu %lu %lu", &b[nb].at, &b[nb].plan, &b[nb].fin, &b[nb].len) == 4) nb++; fclose(f);
     L3 = mk((size_t)ev("L3MB", 20) << 20, 16, 1); for (int i = 0; i < W; i++) L1[i] = mk(32 << 10, 8, 0), L2[i] = mk(256 << 10, 4, 0);
     big = calloc(1 << 24, 1); seen = calloc(1 << 26, 1);
