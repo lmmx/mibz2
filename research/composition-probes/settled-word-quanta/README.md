@@ -117,6 +117,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 15. [One physical comparison, parser and frozen scoring rule](i9/README.md)
 16. [Ordered group counts and 37 incremental prices](BATCH.md)
 17. [Completed tile bounds and corrected cycle counts](WINDOWS.md)
+18. [Fifty costs for the CRC handoff and three policies](TILE-PRICES.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

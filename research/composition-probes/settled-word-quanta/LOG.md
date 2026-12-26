@@ -1837,3 +1837,65 @@ the next tile without closing. Prefer the best original-close
 control as an ablation over a second minor variant. Keep
 separate any design that changes when marks are issued by the
 speller. Do not build a fourth. No F19 choices on held evidence.
+
+## F19 choice and F20 freeze, 07:39 UTC
+
+F13 OI finished with 352/352 active library and 14/14 decode
+tests passing. The F17 V replay matches every reference row in
+all four builds, including predicted literal probes and copies.
+Repeat still running. [F19 comparison](TILE-PRICES.md) prices
+50 designs and reproduces their order by independent arithmetic.
+Strongest central projected gains over F18-corrected N for the
+three terminal policies are +0.0922 (48), +0.0883 (47), +0.0738
+(41) x4 ms. All forecasts pass. Implement only 41 Range, 47
+Compact, 48 Carry in the scratch overlay. Freeze the actual
+choice before reading further held work. Keep PR #4101 fixed.
+
+**F20 correctness.** First check F18 on held. Predict 98–100%
+of held marked jump loads fit the rebased view, at least 90%
+fit at the tile start. Require exact recovery for short supplies,
+long tiles, partial pages and every count, clear error and budget
+query. Repeat both flag layouts, matched AOT and portable,
+all prior streams, x4, a fresh distinct c02, all block endpoints,
+output bytes, CRCs and original decisions. Predict 0–8% additional
+admission among c02 Programs. Compare at least every remainder
+0..63, full and zero following groups, nonzero incoming CRCs,
+the largest legal marked width, final tile lengths 65,534–65,536
+and rebased starts including 65,535. Independently verify deferred
+and compact arithmetic on constructed data. At 510 real marks
+the 511th slot is an end sentinel. No changed unsafe code.
+If a test exposes an error, record it, correct it and redo the
+affected checks. No data-driven tuning on held or on i9 results.
+
+**F20 counts.** In training expect 3,042 marked tile windows and
+198,622 jumps retained. Range should reproduce the complete F17
+work record apart from new counters. Compact should add seven
+PCLMULs per marked tile. Carry should trade all but the last
+reduction for the unreduced state between calls, keep logical
+products within 0.1% of N and change at most 0.1% of its input
+read bytes. Distinguish the four compiled first products from
+the nine logical before this change. Reconstruct the cost of
+unmarked calls and any large tile fallback. Check every old
+counter, explicitly accounting for the ones a policy changes.
+
+**F20 compiled forecast and decision.** Predict the same grouped
+copy path within two instructions per group and no extra calls
+in that loop, no worse than one extra instruction per seed vector
+or two per insertion, and no calls inside the marked CRC loop.
+Expect the new continuing jump at 55–66 instructions D and
+56–69 J, the full ordinary groups at 27–29, and the final 232
+instructions to fall to 40–90 on Compact, under 35 for Carry's
+state save excluding the last block close. Preserve the price
+of the unchanged prefix memcpy. Account for every backward path
+and full group in the loop and for setup/teardown. Compare the
+whole relevant compiled instruction difference to the F19
+undiscounted issue budget. Charge excess slots, grant no bonus.
+Charge new speller, seed or producer overhead separately as in
+F17 with zero free changes. Do not discard setup or a fallback
+just because it is outside the hot loop. No unsupported code
+path qualifies. Hold read and product cuts at ≥20%, require
+exactness and positive total and incremental savings over N in
+each split and layout. Require a new closing policy to beat Range
+on all four for a preference. Forecast best weaker held incremental
+gain −0.04 to +0.10 ms. Keep adverse stress visible. This screen
+cannot authorize a second physical attempt.

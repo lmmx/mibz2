@@ -1,0 +1,4 @@
+50 proposals, two layouts, all objectives and debits reproduced
+48 carry increment 0.092194631 full charged instruction difference 2648440
+47 compact increment 0.088309175 full charged instruction difference 2580302
+41 ordinary increment 0.073816255 full charged instruction difference 2102708

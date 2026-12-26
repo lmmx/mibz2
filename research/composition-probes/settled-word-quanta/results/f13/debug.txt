@@ -33,6 +33,10 @@ quota-FW
 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
 test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
 
+quota-OI
+test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
 test-x4-FI
 wikidata x4: 838800784 output bytes, 932 programs accepted
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out

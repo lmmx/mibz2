@@ -1,0 +1,5694 @@
+{
+ "D": {
+  "01": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.002773071790593932,
+    "ceiling": 0.13299519226373996,
+    "removed": 0.11304591342417895
+   },
+   "delta": 0.038370114867035454,
+   "exposure": {
+    "added": 10.671703180518845,
+    "removed": 13.457165086791857
+   },
+   "free_ms": 0.055361283417293114,
+   "high": 0.038370114867035454,
+   "issue_budget": 959648,
+   "name": "Append one end mark and visit adjacent pairs",
+   "note": "Reserve an extra mark, including a completely full last page.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "close sentinel": 18252
+    },
+    "old_ops": {
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.038370114867035454,
+   "stress": -0.5112488798896635,
+   "stress_ms": 0.03419538578324932,
+   "total": 0.9692186373193294,
+   "treatment": "ordinary",
+   "wall_ms": 125.7188688656427
+  },
+  "02": {
+   "added": {
+    "duplicate loop burden": 0.0540255058345609,
+    "enter and rejoin": 0.0057920025034545,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "last mark test": 0.10639615381099195
+   },
+   "cost": {
+    "added": 0.059817508338015406,
+    "ceiling": 0.10639615381099195,
+    "removed": 0.09043673073934315
+   },
+   "delta": 0.010654147143341675,
+   "exposure": {
+    "added": 10.728747617066267,
+    "removed": 13.434555904107022
+   },
+   "free_ms": 0.04428902673383448,
+   "high": 0.010654147143341675,
+   "issue_budget": 342488,
+   "name": "Peel the final mark into a second copy",
+   "note": "The last gap still needs the same arithmetic.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "duplicate loop burden": 397244,
+     "enter and rejoin": 42588
+    },
+    "old_ops": {
+     "last mark test": 782320
+    }
+   },
+   "removed": {
+    "last mark test": 0.09043673073934315
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010654147143341675,
+   "stress": -0.549401180517151,
+   "stress_ms": 0.00230387768874607,
+   "total": 0.9415026695956357,
+   "treatment": "ordinary",
+   "wall_ms": 125.7465848333664
+  },
+  "03": {
+   "added": {
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609
+   },
+   "cost": {
+    "added": 0.02701275291728045,
+    "ceiling": 0.0540255058345609,
+    "removed": 0.045921679959376766
+   },
+   "delta": 0.006579477701578185,
+   "exposure": {
+    "added": 10.69594286164553,
+    "removed": 13.390040853327056
+   },
+   "free_ms": 0.022488943317127703,
+   "high": 0.006579477701578185,
+   "issue_budget": 198622,
+   "name": "Bound the power with its known offset",
+   "note": "The maximum n plus r is 16,447. Mask n plus r minus 128 to 14 bits and use the shifted factor base.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "mask power minus 128": 198622
+    },
+    "old_ops": {
+     "factor bounds": 397244
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.006579477701578185,
+   "stress": -0.5490088926933794,
+   "stress_ms": 0.002631791080631274,
+   "total": 0.9374280001538722,
+   "treatment": "ordinary",
+   "wall_ms": 125.75065950280816
+  },
+  "04": {
+   "added": {
+    "outcome changes": 0.0,
+    "upper bound and aggregate": 0.08476168893263354
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookup test": 0.05298074761084677
+   },
+   "cost": {
+    "added": 0.08476168893263354,
+    "ceiling": 0.05298074761084677,
+    "removed": 0.045033635469219756
+   },
+   "delta": -0.01382362104986612,
+   "exposure": {
+    "added": 10.753691797660885,
+    "removed": 13.389152808836899
+   },
+   "free_ms": 0.022054046723190036,
+   "high": -0.01382362104986612,
+   "issue_budget": -233682,
+   "name": "Guard a 2,048-entry factor view per tile",
+   "note": "Finding the bad mark is part of the work. Keep the full lookup available.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "upper bound and aggregate": 623244
+    },
+    "old_ops": {
+     "lookup test": 389562
+    }
+   },
+   "removed": {
+    "lookup test": 0.045033635469219756
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.016537410036931988,
+   "stress": -0.5793901862040798,
+   "stress_ms": -0.02723284144630611,
+   "total": 0.9170249014024279,
+   "treatment": "ordinary",
+   "wall_ms": 125.77377639054667
+  },
+  "05": {
+   "added": {
+    "outcome changes": 0.0,
+    "rebias from": 0.02701275291728045,
+    "shorten action": 0.0540255058345609
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "checked key and offset": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.08103825875184135,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.004229664236717667,
+   "exposure": {
+    "added": 10.749968367480092,
+    "removed": 13.413001693306743
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.004229664236717667,
+   "issue_budget": 0,
+   "name": "Store length minus 128 in the existing action",
+   "note": "The constructor and consumer must agree even on exact tails.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "rebias from": 198622,
+     "shorten action": 397244
+    },
+    "old_ops": {
+     "checked key and offset": 595866
+    }
+   },
+   "removed": {
+    "checked key and offset": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.005060012246360657,
+   "stress": -0.5685180510209875,
+   "stress_ms": -0.016360706263213842,
+   "total": 0.9266188582155763,
+   "treatment": "ordinary",
+   "wall_ms": 125.7622989927561
+  },
+  "06": {
+   "added": {
+    "form end": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "recreate next start": 0.053198076905495974
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "recreate end": 0.02701275291728045
+   },
+   "cost": {
+    "added": 0.08021082982277643,
+    "ceiling": 0.02701275291728045,
+    "removed": 0.022960839979688383
+   },
+   "delta": -0.01992048680232017,
+   "exposure": {
+    "added": 10.749140938551028,
+    "removed": 13.367080013347367
+   },
+   "free_ms": 0.011244471658563852,
+   "high": -0.01992048680232017,
+   "issue_budget": -391160,
+   "name": "Write end instead of start",
+   "note": "The next word length becomes an input to the current step.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "form end": 198622,
+     "recreate next start": 391160
+    },
+    "old_ops": {
+     "recreate end": 198622
+    }
+   },
+   "removed": {
+    "recreate end": 0.022960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.02383118411570706,
+   "stress": -0.5852915552208344,
+   "stress_ms": -0.03313421046304654,
+   "total": 0.9109280356499738,
+   "treatment": "ordinary",
+   "wall_ms": 125.78107016462545
+  },
+  "07": {
+   "added": {
+    "outcome changes": 0.0,
+    "slot read and write": 0.1620765175036827,
+    "wider marks": 0.03797258313290282
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "index, range and pointer": 0.13506376458640226
+   },
+   "cost": {
+    "added": 0.20004910063658554,
+    "ceiling": 0.13506376458640226,
+    "removed": 0.11480419989844191
+   },
+   "delta": -0.02966148858320139,
+   "exposure": {
+    "added": 10.868979209364836,
+    "removed": 13.45892337326612
+   },
+   "free_ms": 0.05622235829281926,
+   "high": -0.02966148858320139,
+   "issue_budget": -198622,
+   "name": "Move the seed into a wider action",
+   "note": "Seed work moves to spelling. Charge both sides of the larger record.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "wider marks": 3177952
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "slot read and write": 1191732
+    },
+    "old_ops": {
+     "index, range and pointer": 993110
+    }
+   },
+   "removed": {
+    "index, range and pointer": 0.11480419989844191
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.035484494058138694,
+   "stress": -0.6132391139225604,
+   "stress_ms": -0.06108176916478669,
+   "total": 0.9011870338690926,
+   "treatment": "ordinary",
+   "wall_ms": 125.79272347456788
+  },
+  "08": {
+   "added": {
+    "gap field": 0.009493145783225704,
+    "last gap": 0.0016548578581298573,
+    "outcome changes": 0.0,
+    "retain and update stop": 0.1080510116691218
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "gap difference and end": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.11919901531047737,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.01750793466919731,
+   "exposure": {
+    "added": 10.788129124038727,
+    "removed": 13.413001693306743
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.01750793466919731,
+   "issue_budget": -210790,
+   "name": "Store the preceding gap at insertion",
+   "note": "The first mark of each tile needs special handling.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "gap field": 794488
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "last gap": 12168,
+     "retain and update stop": 794488
+    },
+    "old_ops": {
+     "gap difference and end": 595866
+    }
+   },
+   "removed": {
+    "gap difference and end": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.020945010969256828,
+   "stress": -0.5883742994246148,
+   "stress_ms": -0.03621695466682695,
+   "total": 0.9133405877830967,
+   "treatment": "ordinary",
+   "wall_ms": 125.778183991479
+  },
+  "09": {
+   "added": {
+    "outcome changes": 0.0,
+    "per-mark length maximum": 0.0540255058345609,
+    "precheck": 0.002068572322662322
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookup test": 0.0540255058345609
+   },
+   "cost": {
+    "added": 0.056094078157223226,
+    "ceiling": 0.0540255058345609,
+    "removed": 0.045921679959376766
+   },
+   "delta": -0.0035395486462732606,
+   "exposure": {
+    "added": 10.725024186885474,
+    "removed": 13.390040853327056
+   },
+   "free_ms": 0.022488943317127703,
+   "high": -0.0035395486462732606,
+   "issue_budget": -15210,
+   "name": "Shift the factor check to a tile guard",
+   "note": "A bound already exists. Transporting it still has a cost.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "per-mark length maximum": 397244,
+     "precheck": 15210
+    },
+    "old_ops": {
+     "lookup test": 397244
+    }
+   },
+   "removed": {
+    "lookup test": 0.045921679959376766
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.004234416373094518,
+   "stress": -0.5641408258609886,
+   "stress_ms": -0.011983481103214899,
+   "total": 0.9273089738060207,
+   "treatment": "ordinary",
+   "wall_ms": 125.76147339688283
+  },
+  "10": {
+   "added": {
+    "outcome changes": 0.0,
+    "slice and split bounds": 0.24311477625552408
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "two ranges": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.24311477625552408,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": -0.004699626929692613,
+   "exposure": {
+    "added": 10.912044884983775,
+    "removed": 13.573727573164563
+   },
+   "free_ms": 0.11244471658563852,
+   "high": -0.004699626929692613,
+   "issue_budget": 198622,
+   "name": "Make one sub-slice for the word and following gap",
+   "note": "A variable sub-slice still has to include the marked word end.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "slice and split bounds": 1787598
+    },
+    "old_ops": {
+     "two ranges": 1986220
+    }
+   },
+   "removed": {
+    "two ranges": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.005622235829278566,
+   "stress": -0.5926374427286021,
+   "stress_ms": -0.04048009797082841,
+   "total": 0.9261488955226014,
+   "treatment": "ordinary",
+   "wall_ms": 125.76286121633902
+  },
+  "11": {
+   "added": {
+    "new indexes": 0.12794752219433744,
+    "outcome changes": 0.0,
+    "prove outer window": 0.004550859109857108,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.030583046185822946
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.2558950443886749
+   },
+   "cost": {
+    "added": 0.16308142749001747,
+    "ceiling": 0.2558950443886749,
+    "removed": 0.21751078773037363
+   },
+   "delta": 0.018939031348267577,
+   "exposure": {
+    "added": 10.832011536218268,
+    "removed": 13.561629961098053
+   },
+   "free_ms": 0.10652022705744575,
+   "high": 0.018939031348267577,
+   "issue_budget": 907323,
+   "name": "Fixed window beginning at the tile",
+   "note": "Leave the final short supply on the existing exact path.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 74958
+    },
+    "new_ops": {
+     "new indexes": 940785,
+     "prove outer window": 33462,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "window checks": 1881570
+    }
+   },
+   "removed": {
+    "window checks": 0.21751078773037363
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.018939031348267577,
+   "stress": -0.5555257949424401,
+   "stress_ms": -0.0033684501846664716,
+   "total": 0.9497875538005616,
+   "treatment": "ordinary",
+   "wall_ms": 125.73829994916147
+  },
+  "12": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.14664776959331124,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.02886666257255399,
+   "exposure": {
+    "added": 10.815577878321562,
+    "removed": 13.573727573164563
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.02886666257255399,
+   "issue_budget": 944438,
+   "name": "Rebase the full window once per tile",
+   "note": "The starts of both boundary loads are u16. Retain the start/end ordering check.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.02886666257253978,
+   "stress": -0.5424426085644711,
+   "stress_ms": 0.0081205479839781,
+   "total": 0.959715185024848,
+   "treatment": "ordinary",
+   "wall_ms": 125.7283723179372
+  },
+  "13": {
+   "added": {
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17795638010138298,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.01797263858871645,
+   "exposure": {
+    "added": 10.846886488829634,
+    "removed": 13.573727573164563
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.01797263858871645,
+   "issue_budget": 714229,
+   "name": "Rebase with a narrow looping index",
+   "note": "Trade the last range check for one narrow instruction per ordinary load.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.01797263858871645,
+   "stress": -0.558733468691031,
+   "stress_ms": -0.0065761239332573496,
+   "total": 0.9488211610410104,
+   "treatment": "ordinary",
+   "wall_ms": 125.73926634192102
+  },
+  "14": {
+   "added": {
+    "new indexes": 0.002170572930288669,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.4833800635363985,
+    "smaller bound": 0.0008682291721154677
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.004341145860577338
+   },
+   "cost": {
+    "added": 0.4930382970713221,
+    "ceiling": 0.004341145860577338,
+    "removed": 0.003689973981490737
+   },
+   "delta": -0.17027176491320972,
+   "exposure": {
+    "added": 11.161968405799573,
+    "removed": 13.34780914734917
+   },
+   "free_ms": 0.0018070683778300396,
+   "high": -0.17027176491320972,
+   "issue_budget": -39096,
+   "name": "Rebase only through 32,768 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": false,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 1184748
+    },
+    "new_ops": {
+     "new indexes": 15960,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 6384
+    },
+    "old_ops": {
+     "window checks": 31920
+    }
+   },
+   "removed": {
+    "window checks": 0.003689973981490737
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2036987258203311,
+   "stress": -0.8073183548755907,
+   "stress_ms": -0.255161010117817,
+   "total": 0.7605767575390843,
+   "treatment": "ordinary",
+   "wall_ms": 125.96093770633007
+  },
+  "15": {
+   "added": {
+    "new indexes": 0.13505696454589383,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004989053720219896,
+    "smaller bound": 0.05402278581835754
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.27011392909178766
+   },
+   "cost": {
+    "added": 0.20068823551699072,
+    "ceiling": 0.27011392909178766,
+    "removed": 0.2295968397280195
+   },
+   "delta": 0.010058927001352913,
+   "exposure": {
+    "added": 10.869618344245241,
+    "removed": 13.573716013095698
+   },
+   "free_ms": 0.11243905534385334,
+   "high": 0.010058927001352913,
+   "issue_budget": 547164,
+   "name": "Rebase only through 40,960 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12228
+    },
+    "new_ops": {
+     "new indexes": 993060,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397224
+    },
+    "old_ops": {
+     "window checks": 1986120
+    }
+   },
+   "removed": {
+    "window checks": 0.2295968397280195
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010058927001338702,
+   "stress": -0.5705659027683083,
+   "stress_ms": -0.018408558010520437,
+   "total": 0.9409074494536469,
+   "treatment": "ordinary",
+   "wall_ms": 125.7471800535084
+  },
+  "16": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573,
+    "smaller bound": 0.0540255058345609
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20067327542787217,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.010068154853755118,
+   "exposure": {
+    "added": 10.869603384156123,
+    "removed": 13.573727573164563
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.010068154853755118,
+   "issue_budget": 547194,
+   "name": "Rebase only through 49,152 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397244
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010068154853755118,
+   "stress": -0.5705537877108782,
+   "stress_ms": -0.018396442953104497,
+   "total": 0.9409166773060491,
+   "treatment": "ordinary",
+   "wall_ms": 125.74717082565599
+  },
+  "17": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573,
+    "smaller bound": 0.0540255058345609
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20067327542787217,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.010068154853755118,
+   "exposure": {
+    "added": 10.869603384156123,
+    "removed": 13.573727573164563
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.010068154853755118,
+   "issue_budget": 547194,
+   "name": "Rebase only through 57,344 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397244
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010068154853755118,
+   "stress": -0.5705537877108782,
+   "stress_ms": -0.018396442953104497,
+   "total": 0.9409166773060491,
+   "treatment": "ordinary",
+   "wall_ms": 125.74717082565599
+  },
+  "18": {
+   "added": {
+    "bank index and stop": 0.08352054553903614,
+    "outcome changes": 0.0,
+    "separate initial storage": 0.005530459288843194
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "advance cursor bounds": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.08905100482787934,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.0070177486171019154,
+   "exposure": {
+    "added": 10.75798111355613,
+    "removed": 13.413001693306743
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.0070177486171019154,
+   "issue_budget": -18252,
+   "name": "Double the action bank for a fixed input size",
+   "note": "Unused slots need safe initialization.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "separate initial storage": 462848
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "bank index and stop": 614118
+    },
+    "old_ops": {
+     "advance cursor bounds": 595866
+    }
+   },
+   "removed": {
+    "advance cursor bounds": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.008395440384134645,
+   "stress": -0.5726873361932121,
+   "stress_ms": -0.020529991435438433,
+   "total": 0.9238307738351921,
+   "treatment": "ordinary",
+   "wall_ms": 125.76563442089387
+  },
+  "19": {
+   "added": {
+    "cold start miss": 0.00036883419717687163,
+    "guard and extra shuffle": 0.003723430180792179,
+    "mask and duplicated bytes": 0.003572033761758757,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "retired prefix call": 0.00796964747587193
+   },
+   "cost": {
+    "added": 0.007664298139727808,
+    "ceiling": 0.00796964747587193,
+    "removed": 0.006774200354491141
+   },
+   "delta": -0.0003097150101183388,
+   "exposure": {
+    "added": 10.676594406867979,
+    "removed": 13.350893373722169
+   },
+   "free_ms": 0.003317487686116552,
+   "high": -0.0003097150101183388,
+   "issue_budget": 31222,
+   "name": "Replace the prefix copy with a masked backward load",
+   "note": "One ineligible first tile still pays the original copy.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "mask and duplicated bytes": 298946
+    },
+    "changes": 0,
+    "cycles": {
+     "cold start miss": 904
+    },
+    "new_ops": {
+     "guard and extra shuffle": 27378
+    },
+    "old_ops": {
+     "retired prefix call": 58600
+    }
+   },
+   "removed": {
+    "retired prefix call": 0.006774200354491141
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.00037051682033961697,
+   "stress": -0.5536074433698133,
+   "stress_ms": -0.0014500986120395964,
+   "total": 0.9305388074421757,
+   "treatment": "ordinary",
+   "wall_ms": 125.75760949733008
+  },
+  "20": {
+   "added": {
+    "finalize": 0.0033097157162597147,
+    "outcome changes": 0.0,
+    "previous mark traffic": 0.028479437349677113,
+    "previous mark, finish power and gap": 0.297140282090085
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "next and power address": 0.2161020233382436
+   },
+   "cost": {
+    "added": 0.3289294351560218,
+    "ceiling": 0.2161020233382436,
+    "removed": 0.18368671983750706
+   },
+   "delta": -0.05053809793791686,
+   "exposure": {
+    "added": 10.997859543884273,
+    "removed": 13.527805893205185
+   },
+   "free_ms": 0.08995577326851081,
+   "high": -0.05053809793791686,
+   "issue_budget": -620202,
+   "name": "Select the power and next start while spelling",
+   "note": "The omitted word cannot know the next edited start in advance.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "previous mark traffic": 2383464
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "finalize": 24336,
+     "previous mark, finish power and gap": 2184842
+    },
+    "old_ops": {
+     "next and power address": 1588976
+    }
+   },
+   "removed": {
+    "next and power address": 0.18368671983750706
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.06045950225855279,
+   "stress": -0.6544935651283481,
+   "stress_ms": -0.10233622037056023,
+   "total": 0.8803104245143771,
+   "treatment": "ordinary",
+   "wall_ms": 125.8176984827683
+  },
+  "21": {
+   "added": {
+    "lane index and broadcast": 0.1620765175036827,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "full masks replaced": 0.1080510116691218
+   },
+   "cost": {
+    "added": 0.1620765175036827,
+    "ceiling": 0.1080510116691218,
+    "removed": 0.09184335991875353
+   },
+   "delta": -0.024438060034427167,
+   "exposure": {
+    "added": 10.831006626231934,
+    "removed": 13.435962533286432
+   },
+   "free_ms": 0.04497788663425541,
+   "high": -0.024438060034427167,
+   "issue_budget": -397244,
+   "name": "Split the SEAM mask into sixteen byte lanes",
+   "note": "A smaller mask table does not remove an operand.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "lane index and broadcast": 1191732
+    },
+    "old_ops": {
+     "full masks replaced": 794488
+    }
+   },
+   "removed": {
+    "full masks replaced": 0.09184335991875353
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.02923562631227128,
+   "stress": -0.6020827989217992,
+   "stress_ms": -0.049925454164025496,
+   "total": 0.9064104624178668,
+   "treatment": "ordinary",
+   "wall_ms": 125.78647460682201
+  },
+  "22": {
+   "added": {
+    "changed loop edge": 0.0,
+    "outcome changes": 0.018435202844320736,
+    "second power and shuffle": 0.0011549188799505874,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "inactive lanes": 0.006929513279703525
+   },
+   "cost": {
+    "added": 0.12764113339339314,
+    "ceiling": 0.006929513279703525,
+    "removed": 0.005890086287747996
+   },
+   "delta": -0.042364027202154375,
+   "exposure": {
+    "added": 10.796571242121644,
+    "removed": 13.350009259655426
+   },
+   "free_ms": 0.0028845159143858455,
+   "high": -0.04664045550039475,
+   "issue_budget": -752028,
+   "name": "Merge a 0-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 4227,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 0,
+     "second power and shuffle": 8492,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 50952
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.005890086287747996
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.05068073597578859,
+   "stress": -0.6163664082120448,
+   "stress_ms": -0.06420906345427113,
+   "total": 0.8884844952501396,
+   "treatment": "ordinary",
+   "wall_ms": 125.80791971648553
+  },
+  "23": {
+   "added": {
+    "changed loop edge": 0.004011751898349321,
+    "outcome changes": 0.42361714868032113,
+    "second power and shuffle": 0.07141348141621923,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "inactive lanes": 0.16068033318649327
+   },
+   "cost": {
+    "added": 0.6070933936640115,
+    "ceiling": 0.16068033318649327,
+    "removed": 0.13657828320851925
+   },
+   "delta": -0.1637186325064448,
+   "exposure": {
+    "added": 11.276023502392263,
+    "removed": 13.480697456576198
+   },
+   "free_ms": 0.06688564686971635,
+   "high": -0.26198543095362936,
+   "issue_budget": -167616,
+   "name": "Merge a 16-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 97131,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 29498,
+     "second power and shuffle": 525096,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 1181466
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.13657828320851925
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.19585911293988545,
+   "stress": -0.8168797158763681,
+   "stress_ms": -0.2647223711185944,
+   "total": 0.7671298899458492,
+   "treatment": "ordinary",
+   "wall_ms": 125.95309809344963
+  },
+  "24": {
+   "added": {
+    "changed loop edge": 0.005190062917648884,
+    "outcome changes": 0.5110567942506515,
+    "second power and shuffle": 0.11060238686788218,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "inactive lanes": 0.16590358030182328
+   },
+   "cost": {
+    "added": 0.7349002557053044,
+    "ceiling": 0.16590358030182328,
+    "removed": 0.14101804325654976
+   },
+   "delta": -0.20664497596663978,
+   "exposure": {
+    "added": 11.403830364433555,
+    "removed": 13.485137216624228
+   },
+   "free_ms": 0.0690599033897333,
+   "high": -0.3251952167964447,
+   "issue_budget": -426026,
+   "name": "Merge a 32-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 117180,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 38162,
+     "second power and shuffle": 813248,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 1219872
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.14101804325654976
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.24721255648599083,
+   "stress": -0.8817183616237116,
+   "stress_ms": -0.32956101686592376,
+   "total": 0.7242035464856542,
+   "treatment": "ordinary",
+   "wall_ms": 126.00445153699573
+  },
+  "25": {
+   "added": {
+    "changed loop edge": 0.005739506190729474,
+    "outcome changes": 0.4756517843878183,
+    "second power and shuffle": 0.1339597100094547,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "inactive lanes": 0.10046978250709102
+   },
+   "cost": {
+    "added": 0.7234020122571243,
+    "ceiling": 0.10046978250709102,
+    "removed": 0.08539931513102736
+   },
+   "delta": -0.22199697052829492,
+   "exposure": {
+    "added": 11.392332120985376,
+    "removed": 13.429518488498706
+   },
+   "free_ms": 0.04182208401352365,
+   "high": -0.332334283767608,
+   "issue_budget": -1082938,
+   "name": "Merge a 48-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 109062,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 42202,
+     "second power and shuffle": 984992,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 738744
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.08539931513102736
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2655783832136649,
+   "stress": -0.8965723937688921,
+   "stress_ms": -0.3444150490111042,
+   "total": 0.7088515519239991,
+   "treatment": "ordinary",
+   "wall_ms": 126.0228173637234
+  },
+  "26": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.5228541029078285,
+    "two loops": 0.07414206567062911
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "control and repeat key": 0.15095382724486514
+   },
+   "cost": {
+    "added": 0.7050471802475795,
+    "ceiling": 0.15095382724486514,
+    "removed": 0.12831075315813537
+   },
+   "delta": -0.2006789942799685,
+   "exposure": {
+    "added": 11.37397728897583,
+    "removed": 13.472429926525814
+   },
+   "free_ms": 0.06283683996979,
+   "high": -0.32196586594648124,
+   "issue_budget": -229699,
+   "name": "Unroll the following loop by 2",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 119885,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 545159
+    },
+    "old_ops": {
+     "control and repeat key": 1109948
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.12831075315813537
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2400753610240116,
+   "stress": -0.870945505928816,
+   "stress_ms": -0.31878816117102815,
+   "total": 0.7301695281723255,
+   "treatment": "ordinary",
+   "wall_ms": 125.99731434153375
+  },
+  "27": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.31846191428727233,
+    "two loops": 0.059757803982351455
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "control and repeat key": 0.15677738193627871
+   },
+   "cost": {
+    "added": 0.4862707299387456,
+    "ceiling": 0.15677738193627871,
+    "removed": 0.1332607746458369
+   },
+   "delta": -0.12283198957365471,
+   "exposure": {
+    "added": 11.155200838666996,
+    "removed": 13.477379948013516
+   },
+   "free_ms": 0.06526098370220487,
+   "high": -0.19670584676254066,
+   "issue_budget": -81113,
+   "name": "Unroll the following loop by 4",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 73020,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 439393
+    },
+    "old_ops": {
+     "control and repeat key": 1152768
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.1332607746458369
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.1469457944415069,
+   "stress": -0.7552547304610755,
+   "stress_ms": -0.20309738570328761,
+   "total": 0.8080165328786393,
+   "treatment": "ordinary",
+   "wall_ms": 125.90418477495125
+  },
+  "28": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.08289953528858494,
+    "two loops": 0.06247238015331397
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "control and repeat key": 0.10346778436644462
+   },
+   "cost": {
+    "added": 0.2534229271110207,
+    "ceiling": 0.10346778436644462,
+    "removed": 0.08794761671147792
+   },
+   "delta": -0.0575781540915159,
+   "exposure": {
+    "added": 10.922353035839272,
+    "removed": 13.432066790079157
+   },
+   "free_ms": 0.043070048152649136,
+   "high": -0.07680842357174811,
+   "issue_budget": -493053,
+   "name": "Unroll the following loop by 8",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 19008,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 459353
+    },
+    "old_ops": {
+     "control and repeat key": 760788
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.08794761671147792
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.06888162949098842,
+   "stress": -0.651072720946928,
+   "stress_ms": -0.09891537618915436,
+   "total": 0.8732703683607781,
+   "treatment": "ordinary",
+   "wall_ms": 125.82612061000073
+  },
+  "29": {
+   "added": {
+    "load once per gap": 0.020459009876072392,
+    "outcome changes": 0.0,
+    "register lifetime": 0.0540255058345609
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "reload low half": 0.0853341163426326
+   },
+   "cost": {
+    "added": 0.0744845157106333,
+    "ceiling": 0.0853341163426326,
+    "removed": 0.07253399889123771
+   },
+   "delta": -0.0006786943484939911,
+   "exposure": {
+    "added": 10.743414624438884,
+    "removed": 13.416653172258917
+   },
+   "free_ms": 0.03552163141837694,
+   "high": -0.0006786943484939911,
+   "issue_budget": 79776,
+   "name": "Keep the regular power pair in a register",
+   "note": "Permit spills at jump boundaries.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "load once per gap": 150433,
+     "register lifetime": 397244
+    },
+    "old_ops": {
+     "reload low half": 627453
+    }
+   },
+   "removed": {
+    "reload low half": 0.07253399889123771
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.0008119324662061445,
+   "stress": -0.5637399456875016,
+   "stress_ms": -0.01158260092972796,
+   "total": 0.9301698281038,
+   "treatment": "ordinary",
+   "wall_ms": 125.75805091297595
+  },
+  "30": {
+   "added": {
+    "flush": 0.002068572322662322,
+    "larger stream": 0.009493145783225704,
+    "outcome changes": 0.0,
+    "quotient and cursor": 0.13506376458640226
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "regular entry": 0.08183603950428957
+   },
+   "cost": {
+    "added": 0.14662548269229028,
+    "ceiling": 0.08183603950428957,
+    "removed": 0.06956063357864613
+   },
+   "delta": -0.02681518920610415,
+   "exposure": {
+    "added": 10.81555559142054,
+    "removed": 13.413679806946325
+   },
+   "free_ms": 0.03406550341881033,
+   "high": -0.02681518920610415,
+   "issue_budget": -406588,
+   "name": "Store complete 64-byte extents after the mark",
+   "note": "The remainder and count become final only at the next mark.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "larger stream": 794488
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "flush": 15210,
+     "quotient and cursor": 993110
+    },
+    "old_ops": {
+     "regular entry": 601732
+    }
+   },
+   "removed": {
+    "regular entry": 0.06956063357864613
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.03207942242626416,
+   "stress": -0.6023911100577095,
+   "stress_ms": -0.05023376529993584,
+   "total": 0.9040333332461898,
+   "treatment": "ordinary",
+   "wall_ms": 125.789318402936
+  },
+  "31": {
+   "added": {
+    "outcome changes": 0.15621730084710772,
+    "rejoin": 0.005212911053757186,
+    "test": 0.0540255058345609
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "four data lanes": 0.031277466322543114
+   },
+   "cost": {
+    "added": 0.21545571773542582,
+    "ceiling": 0.031277466322543114,
+    "removed": 0.02658584637416165
+   },
+   "delta": -0.06571843576075764,
+   "exposure": {
+    "added": 10.884385826463676,
+    "removed": 13.37070501974184
+   },
+   "free_ms": 0.013019723857561168,
+   "high": -0.10195628416734337,
+   "issue_budget": -205594,
+   "name": "Classify the zero remainder explicitly",
+   "note": "Even with zero remainder the inverse seed needs its advance.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 35819,
+    "cycles": {},
+    "new_ops": {
+     "rejoin": 38330,
+     "test": 397244
+    },
+    "old_ops": {
+     "four data lanes": 229980
+    }
+   },
+   "removed": {
+    "four data lanes": 0.02658584637416165
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.07861997339485072,
+   "stress": -0.6543056793489654,
+   "stress_ms": -0.10214833459119177,
+   "total": 0.8651300866915363,
+   "treatment": "ordinary",
+   "wall_ms": 125.83585895390459
+  },
+  "32": {
+   "added": {
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "outcome changes": 0.0,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "intermediate 64-byte reductions": 0.08683950931038732
+   },
+   "cost": {
+    "added": 0.020995505410710196,
+    "ceiling": 0.08683950931038732,
+    "removed": 0.07381358291382922
+   },
+   "delta": 0.018378375589392704,
+   "exposure": {
+    "added": 10.68992561413896,
+    "removed": 13.417932756281507
+   },
+   "free_ms": 0.036148274271578726,
+   "high": 0.018378375589392704,
+   "issue_budget": 545732,
+   "name": "Carry four unreduced lanes to the next tile",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126
+    },
+    "new_ops": {
+     "final block": 1130,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "intermediate 64-byte reductions": 638522
+    }
+   },
+   "removed": {
+    "intermediate 64-byte reductions": 0.07381358291382922
+   },
+   "risk": "carry",
+   "saved_ms": 0.018378375589378493,
+   "stress": -0.535428540350793,
+   "stress_ms": 0.013983607603805126,
+   "total": 0.9492268980416867,
+   "treatment": "carry",
+   "wall_ms": 125.73886060492036
+  },
+  "33": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "outcome changes": 0.0,
+    "six products and compaction": 0.009515432684246681
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722
+   },
+   "cost": {
+    "added": 0.035009722725257854,
+    "ceiling": 0.09018975326807722,
+    "removed": 0.07666129027786564
+   },
+   "delta": 0.01449291963197652,
+   "exposure": {
+    "added": 10.703939831453509,
+    "removed": 13.420780463645544
+   },
+   "free_ms": 0.03754286457294041,
+   "high": 0.01449291963197652,
+   "issue_budget": 477594,
+   "name": "Reduce to eight bytes before the scalar close",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564
+   },
+   "risk": "compact",
+   "saved_ms": 0.01449291963197652,
+   "stress": -0.5416537192137412,
+   "stress_ms": 0.00877998059225149,
+   "total": 0.9453414420842705,
+   "treatment": "compact",
+   "wall_ms": 125.74274606087776
+  },
+  "34": {
+   "added": {
+    "16-byte finish": 0.028546298052740043,
+    "final chain": 0.007446860361584359,
+    "outcome changes": 0.0,
+    "six products": 0.007446860361584358,
+    "three keys": 0.0017447100203948763
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722
+   },
+   "cost": {
+    "added": 0.045184728796303635,
+    "ceiling": 0.09018975326807722,
+    "removed": 0.07666129027786564
+   },
+   "delta": 0.010952463560158776,
+   "exposure": {
+    "added": 10.714114837524555,
+    "removed": 13.420780463645544
+   },
+   "free_ms": 0.03754286457294041,
+   "high": 0.010952463560158776,
+   "issue_budget": 398502,
+   "name": "Reduce to sixteen bytes before the scalar close",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "three keys": 146016
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "16-byte finish": 209898,
+     "six products": 54756
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564
+   },
+   "risk": "compact",
+   "saved_ms": 0.010952463560158776,
+   "stress": -0.5469480966390137,
+   "stress_ms": 0.004354410502486417,
+   "total": 0.9418009860124528,
+   "treatment": "compact",
+   "wall_ms": 125.74628651694958
+  },
+  "35": {
+   "added": {
+    "join": 0.00013831282394132684,
+    "outcome changes": 0.0,
+    "pair test and saved lanes": 0.009929147148779145,
+    "pair traffic": 0.0023262800271931683,
+    "tile handoff": 0.007446860361584359
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "alternate reduction": 0.04340493056688529
+   },
+   "cost": {
+    "added": 0.019840600361497998,
+    "ceiling": 0.04340493056688529,
+    "removed": 0.0368941909818525
+   },
+   "delta": 0.005933901959039645,
+   "exposure": {
+    "added": 10.688770709089749,
+    "removed": 13.381013364349531
+   },
+   "free_ms": 0.01806796638224351,
+   "high": 0.005933901959039645,
+   "issue_budget": 245127,
+   "name": "Close on each pair of complete tiles",
+   "note": "Two CRC outputs are never needed within a Program.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "pair traffic": 194688
+    },
+    "changes": 0,
+    "cycles": {
+     "tile handoff": 18252
+    },
+    "new_ops": {
+     "join": 1017,
+     "pair test and saved lanes": 73008
+    },
+    "old_ops": {
+     "alternate reduction": 319152
+    }
+   },
+   "removed": {
+    "alternate reduction": 0.0368941909818525
+   },
+   "risk": "carry",
+   "saved_ms": 0.005933901959039645,
+   "stress": -0.5486590422672037,
+   "stress_ms": 0.0029242310518640124,
+   "total": 0.9367824244113336,
+   "treatment": "carry",
+   "wall_ms": 125.7513050785507
+  },
+  "36": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.029785824707874383,
+    "ceiling": 0.18702069809830085,
+    "removed": 0.1589675933835557
+   },
+   "delta": 0.04494959256859943,
+   "exposure": {
+    "added": 10.698715933436125,
+    "removed": 13.503086766751235
+   },
+   "free_ms": 0.07785022673442081,
+   "high": 0.04494959256859943,
+   "issue_budget": 1158270,
+   "name": "Sentinel with shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.04494959256859943,
+   "stress": -0.5081004278252692,
+   "stress_ms": 0.036827176863880595,
+   "total": 0.9757981150208934,
+   "treatment": "ordinary",
+   "wall_ms": 125.71228938794114
+  },
+  "37": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.12794752219433744,
+    "outcome changes": 0.0,
+    "prove outer window": 0.004550859109857108,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.030583046185822946
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2558950443886749
+   },
+   "cost": {
+    "added": 0.1658544992806114,
+    "ceiling": 0.3888902366524148,
+    "removed": 0.33055670115455255
+   },
+   "delta": 0.05730914621531724,
+   "exposure": {
+    "added": 10.834784608008862,
+    "removed": 13.674675874522231
+   },
+   "free_ms": 0.16188151047473884,
+   "high": 0.05730914621531724,
+   "issue_budget": 1866971,
+   "name": "Sentinel with original tile view",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 74958
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 940785,
+     "prove outer window": 33462,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1881570
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.21751078773037363
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.05730914621530303,
+   "stress": -0.51461733007433,
+   "stress_ms": 0.031379698273894974,
+   "total": 0.9881576686676112,
+   "treatment": "ordinary",
+   "wall_ms": 125.69992983429444
+  },
+  "38": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.14942084138390518,
+    "ceiling": 0.40312272143654443,
+    "removed": 0.3426543132210628
+   },
+   "delta": 0.06723677743957523,
+   "exposure": {
+    "added": 10.818350950112157,
+    "removed": 13.686773486588741
+   },
+   "free_ms": 0.1678060000029316,
+   "high": 0.06723677743957523,
+   "issue_budget": 1904086,
+   "name": "Sentinel with rebased view",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.06723677743957523,
+   "stress": -0.501534143696361,
+   "stress_ms": 0.04231593376724163,
+   "total": 0.9980852998918692,
+   "treatment": "ordinary",
+   "wall_ms": 125.69000220307016
+  },
+  "39": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.1807294518919769,
+    "ceiling": 0.40312272143654443,
+    "removed": 0.3426543132210628
+   },
+   "delta": 0.056342753455751904,
+   "exposure": {
+    "added": 10.849659560620228,
+    "removed": 13.686773486588741
+   },
+   "free_ms": 0.1678060000029316,
+   "high": 0.056342753455751904,
+   "issue_budget": 1673877,
+   "name": "Sentinel with narrow loop",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.05634275345573769,
+   "stress": -0.5178250038229208,
+   "stress_ms": 0.028698403787444704,
+   "total": 0.9871912759080459,
+   "treatment": "ordinary",
+   "wall_ms": 125.700896227054
+  },
+  "40": {
+   "added": {
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17366052251059172,
+    "ceiling": 0.3241530350073654,
+    "removed": 0.2755300797562606
+   },
+   "delta": 0.035446140274117965,
+   "exposure": {
+    "added": 10.842590631238842,
+    "removed": 13.619649253123939
+   },
+   "free_ms": 0.13493365990276623,
+   "high": 0.035446140274117965,
+   "issue_budget": 1143060,
+   "name": "Rebased view with shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.035446140274117965,
+   "stress": -0.5392941565000768,
+   "stress_ms": 0.010752339064623584,
+   "total": 0.966294662726412,
+   "treatment": "ordinary",
+   "wall_ms": 125.72179284023562
+  },
+  "41": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17643359430118563,
+    "ceiling": 0.4571482272711054,
+    "removed": 0.3885759931804395
+   },
+   "delta": 0.07381625514115342,
+   "exposure": {
+    "added": 10.845363703029436,
+    "removed": 13.732695166548117
+   },
+   "free_ms": 0.19029494332005933,
+   "high": 0.07381625514115342,
+   "issue_budget": 2102708,
+   "name": "Sentinel, rebased view and shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.07381625514115342,
+   "stress": -0.49838569163196667,
+   "stress_ms": 0.044947724847872905,
+   "total": 1.0046647775934474,
+   "treatment": "ordinary",
+   "wall_ms": 125.68342272536859
+  },
+  "42": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20774220480925734,
+    "ceiling": 0.4571482272711054,
+    "removed": 0.3885759931804395
+   },
+   "delta": 0.06292223115731588,
+   "exposure": {
+    "added": 10.876672313537508,
+    "removed": 13.732695166548117
+   },
+   "free_ms": 0.19029494332005933,
+   "high": 0.06292223115731588,
+   "issue_budget": 1872499,
+   "name": "Sentinel, narrow loop and shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.06292223115731588,
+   "stress": -0.5146765517585266,
+   "stress_ms": 0.03133019486807598,
+   "total": 0.9937707536096099,
+   "treatment": "ordinary",
+   "wall_ms": 125.69431674935242
+  },
+  "43": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.06479554743313223,
+    "ceiling": 0.27721045136637806,
+    "removed": 0.23562888366142137
+   },
+   "delta": 0.05944251220059016,
+   "exposure": {
+    "added": 10.733725656161383,
+    "removed": 13.5797480570291
+   },
+   "free_ms": 0.11539309130736122,
+   "high": 0.05944251220059016,
+   "issue_budget": 1635864,
+   "name": "Sentinel with shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "compact",
+   "saved_ms": 0.05944251220059016,
+   "stress": -0.4975968022812367,
+   "stress_ms": 0.0456071574561463,
+   "total": 0.9902910346528842,
+   "treatment": "compact",
+   "wall_ms": 125.69779646830915
+  },
+  "44": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.05078133011858458,
+    "ceiling": 0.27386020740868816,
+    "removed": 0.23278117629738496
+   },
+   "delta": 0.06332796815799213,
+   "exposure": {
+    "added": 10.719711438846835,
+    "removed": 13.576900349665063
+   },
+   "free_ms": 0.11399850100599954,
+   "high": 0.06332796815799213,
+   "issue_budget": 1704002,
+   "name": "Sentinel with shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "carry",
+   "saved_ms": 0.06332796815799213,
+   "stress": -0.49137162341827434,
+   "stress_ms": 0.05081078446768572,
+   "total": 0.9941764906102861,
+   "treatment": "carry",
+   "wall_ms": 125.69391101235175
+  },
+  "45": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.18443056410916303,
+    "ceiling": 0.4933124747046217,
+    "removed": 0.4193156034989284
+   },
+   "delta": 0.08172969707155175,
+   "exposure": {
+    "added": 10.853360672837415,
+    "removed": 13.763434776866607
+   },
+   "free_ms": 0.20534886457587204,
+   "high": 0.08172969707155175,
+   "issue_budget": 2381680,
+   "name": "Sentinel with rebased view with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.08172969707155175,
+   "stress": -0.49103051815232845,
+   "stress_ms": 0.05109591435950733,
+   "total": 1.0125782195238457,
+   "treatment": "compact",
+   "wall_ms": 125.67550928343819
+  },
+  "46": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.1704163467946154,
+    "ceiling": 0.4899622307469318,
+    "removed": 0.416467896134892
+   },
+   "delta": 0.08561515302896794,
+   "exposure": {
+    "added": 10.839346455522866,
+    "removed": 13.76058706950257
+   },
+   "free_ms": 0.20395427427451035,
+   "high": 0.08561515302896794,
+   "issue_budget": 2449818,
+   "name": "Sentinel with rebased view with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.08561515302895373,
+   "stress": -0.4848053392893661,
+   "stress_ms": 0.05629954137104676,
+   "total": 1.016463675481262,
+   "treatment": "carry",
+   "wall_ms": 125.67162382748079
+  },
+  "47": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.2114433170264435,
+    "ceiling": 0.5473379805391826,
+    "removed": 0.4652372834583052
+   },
+   "delta": 0.08830917477314415,
+   "exposure": {
+    "added": 10.880373425754694,
+    "removed": 13.809356456825984
+   },
+   "free_ms": 0.22783780789299973,
+   "high": 0.08830917477314415,
+   "issue_budget": 2580302,
+   "name": "Sentinel, rebased view and shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.08830917477312994,
+   "stress": -0.48788206608793416,
+   "stress_ms": 0.053727705440124396,
+   "total": 1.0191576972254381,
+   "treatment": "compact",
+   "wall_ms": 125.66892980573661
+  },
+  "48": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.19742909971189582,
+    "ceiling": 0.5439877365814927,
+    "removed": 0.4623895760942688
+   },
+   "delta": 0.09219463073053191,
+   "exposure": {
+    "added": 10.866359208440146,
+    "removed": 13.806508749461948
+   },
+   "free_ms": 0.22644321759163805,
+   "high": 0.09219463073053191,
+   "issue_budget": 2648440,
+   "name": "Sentinel, rebased view and shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.09219463073053191,
+   "stress": -0.4816568872249718,
+   "stress_ms": 0.05893133245166382,
+   "total": 1.023043153182826,
+   "treatment": "carry",
+   "wall_ms": 125.66504434977921
+  },
+  "49": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.2427519275345152,
+    "ceiling": 0.5473379805391826,
+    "removed": 0.4652372834583052
+   },
+   "delta": 0.0774151507892924,
+   "exposure": {
+    "added": 10.911682036262766,
+    "removed": 13.809356456825984
+   },
+   "free_ms": 0.22783780789299973,
+   "high": 0.0774151507892924,
+   "issue_budget": 2350093,
+   "name": "Sentinel, narrow loop and shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.0774151507892924,
+   "stress": -0.504172926214494,
+   "stress_ms": 0.04011017546034168,
+   "total": 1.0082636732415864,
+   "treatment": "compact",
+   "wall_ms": 125.67982382972045
+  },
+  "50": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.930848522452294,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.22873771021996755,
+    "ceiling": 0.5439877365814927,
+    "removed": 0.4623895760942688
+   },
+   "delta": 0.08130060674670858,
+   "exposure": {
+    "added": 10.897667818948218,
+    "removed": 13.806508749461948
+   },
+   "free_ms": 0.22644321759163805,
+   "high": 0.08130060674670858,
+   "issue_budget": 2418231,
+   "name": "Sentinel, narrow loop and shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.08130060674669437,
+   "stress": -0.4979477473515317,
+   "stress_ms": 0.045313802471881104,
+   "total": 1.0121491291990026,
+   "treatment": "carry",
+   "wall_ms": 125.67593837376305
+  }
+ },
+ "J": {
+  "01": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.002773071790593932,
+    "ceiling": 0.13299519226373996,
+    "removed": 0.11304591342417895
+   },
+   "delta": 0.038370114867035454,
+   "exposure": {
+    "added": 11.350900973834529,
+    "removed": 13.420065053276355
+   },
+   "free_ms": 0.055361283417293114,
+   "high": 0.038370114867035454,
+   "issue_budget": 959648,
+   "name": "Append one end mark and visit adjacent pairs",
+   "note": "Reserve an extra mark, including a completely full last page.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "close sentinel": 18252
+    },
+    "old_ops": {
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.038370114867035454,
+   "stress": -0.878556081051741,
+   "stress_ms": 0.03419538578324932,
+   "total": 0.7199783938707895,
+   "treatment": "ordinary",
+   "wall_ms": 125.7188688656427
+  },
+  "02": {
+   "added": {
+    "duplicate loop burden": 0.0540255058345609,
+    "enter and rejoin": 0.0057920025034545,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "last mark test": 0.10639615381099195
+   },
+   "cost": {
+    "added": 0.059817508338015406,
+    "ceiling": 0.10639615381099195,
+    "removed": 0.09043673073934315
+   },
+   "delta": 0.010654147143341675,
+   "exposure": {
+    "added": 11.40794541038195,
+    "removed": 13.39745587059152
+   },
+   "free_ms": 0.04428902673383448,
+   "high": 0.010654147143341675,
+   "issue_budget": 342488,
+   "name": "Peel the final mark into a second copy",
+   "note": "The last gap still needs the same arithmetic.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "duplicate loop burden": 397244,
+     "enter and rejoin": 42588
+    },
+    "old_ops": {
+     "last mark test": 782320
+    }
+   },
+   "removed": {
+    "last mark test": 0.09043673073934315
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010654147143341675,
+   "stress": -0.9167083816792143,
+   "stress_ms": 0.00230387768874607,
+   "total": 0.6922624261470958,
+   "treatment": "ordinary",
+   "wall_ms": 125.7465848333664
+  },
+  "03": {
+   "added": {
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609
+   },
+   "cost": {
+    "added": 0.02701275291728045,
+    "ceiling": 0.0540255058345609,
+    "removed": 0.045921679959376766
+   },
+   "delta": 0.006579477701578185,
+   "exposure": {
+    "added": 11.375140654961214,
+    "removed": 13.352940819811554
+   },
+   "free_ms": 0.022488943317127703,
+   "high": 0.006579477701578185,
+   "issue_budget": 198622,
+   "name": "Bound the power with its known offset",
+   "note": "The maximum n plus r is 16,447. Mask n plus r minus 128 to 14 bits and use the shifted factor base.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "mask power minus 128": 198622
+    },
+    "old_ops": {
+     "factor bounds": 397244
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.006579477701578185,
+   "stress": -0.9163160938554427,
+   "stress_ms": 0.002631791080631274,
+   "total": 0.6881877567053323,
+   "treatment": "ordinary",
+   "wall_ms": 125.75065950280816
+  },
+  "04": {
+   "added": {
+    "outcome changes": 0.0,
+    "upper bound and aggregate": 0.08476168893263354
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookup test": 0.05298074761084677
+   },
+   "cost": {
+    "added": 0.08476168893263354,
+    "ceiling": 0.05298074761084677,
+    "removed": 0.045033635469219756
+   },
+   "delta": -0.01382362104986612,
+   "exposure": {
+    "added": 11.432889590976568,
+    "removed": 13.352052775321397
+   },
+   "free_ms": 0.022054046723190036,
+   "high": -0.01382362104986612,
+   "issue_budget": -233682,
+   "name": "Guard a 2,048-entry factor view per tile",
+   "note": "Finding the bad mark is part of the work. Keep the full lookup available.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "upper bound and aggregate": 623244
+    },
+    "old_ops": {
+     "lookup test": 389562
+    }
+   },
+   "removed": {
+    "lookup test": 0.045033635469219756
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.016537410036931988,
+   "stress": -0.9466973873661573,
+   "stress_ms": -0.02723284144630611,
+   "total": 0.667784657953888,
+   "treatment": "ordinary",
+   "wall_ms": 125.77377639054667
+  },
+  "05": {
+   "added": {
+    "outcome changes": 0.0,
+    "rebias from": 0.02701275291728045,
+    "shorten action": 0.0540255058345609
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "checked key and offset": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.08103825875184135,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.004229664236731878,
+   "exposure": {
+    "added": 11.429166160795775,
+    "removed": 13.375901659791241
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.004229664236731878,
+   "issue_budget": 0,
+   "name": "Store length minus 128 in the existing action",
+   "note": "The constructor and consumer must agree even on exact tails.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "rebias from": 198622,
+     "shorten action": 397244
+    },
+    "old_ops": {
+     "checked key and offset": 595866
+    }
+   },
+   "removed": {
+    "checked key and offset": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.005060012246360657,
+   "stress": -0.9358252521830508,
+   "stress_ms": -0.016360706263213842,
+   "total": 0.6773786147670222,
+   "treatment": "ordinary",
+   "wall_ms": 125.7622989927561
+  },
+  "06": {
+   "added": {
+    "form end": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "recreate next start": 0.053198076905495974
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "recreate end": 0.02701275291728045
+   },
+   "cost": {
+    "added": 0.08021082982277643,
+    "ceiling": 0.02701275291728045,
+    "removed": 0.022960839979688383
+   },
+   "delta": -0.01992048680232017,
+   "exposure": {
+    "added": 11.428338731866711,
+    "removed": 13.329979979831865
+   },
+   "free_ms": 0.011244471658563852,
+   "high": -0.01992048680232017,
+   "issue_budget": -391160,
+   "name": "Write end instead of start",
+   "note": "The next word length becomes an input to the current step.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "form end": 198622,
+     "recreate next start": 391160
+    },
+    "old_ops": {
+     "recreate end": 198622
+    }
+   },
+   "removed": {
+    "recreate end": 0.022960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.02383118411570706,
+   "stress": -0.9525987563828977,
+   "stress_ms": -0.03313421046304654,
+   "total": 0.6616877922014339,
+   "treatment": "ordinary",
+   "wall_ms": 125.78107016462545
+  },
+  "07": {
+   "added": {
+    "outcome changes": 0.0,
+    "slot read and write": 0.1620765175036827,
+    "wider marks": 0.03797258313290282
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "index, range and pointer": 0.13506376458640226
+   },
+   "cost": {
+    "added": 0.20004910063658554,
+    "ceiling": 0.13506376458640226,
+    "removed": 0.11480419989844191
+   },
+   "delta": -0.02966148858318718,
+   "exposure": {
+    "added": 11.54817700268052,
+    "removed": 13.421823339750619
+   },
+   "free_ms": 0.05622235829281926,
+   "high": -0.02966148858318718,
+   "issue_budget": -198622,
+   "name": "Move the seed into a wider action",
+   "note": "Seed work moves to spelling. Charge both sides of the larger record.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "wider marks": 3177952
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "slot read and write": 1191732
+    },
+    "old_ops": {
+     "index, range and pointer": 993110
+    }
+   },
+   "removed": {
+    "index, range and pointer": 0.11480419989844191
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.035484494058138694,
+   "stress": -0.9805463150846236,
+   "stress_ms": -0.06108176916478669,
+   "total": 0.6519467904205669,
+   "treatment": "ordinary",
+   "wall_ms": 125.79272347456788
+  },
+  "08": {
+   "added": {
+    "gap field": 0.009493145783225704,
+    "last gap": 0.0016548578581298573,
+    "outcome changes": 0.0,
+    "retain and update stop": 0.1080510116691218
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "gap difference and end": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.11919901531047737,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.01750793466919731,
+   "exposure": {
+    "added": 11.467326917354411,
+    "removed": 13.375901659791241
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.01750793466919731,
+   "issue_budget": -210790,
+   "name": "Store the preceding gap at insertion",
+   "note": "The first mark of each tile needs special handling.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "gap field": 794488
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "last gap": 12168,
+     "retain and update stop": 794488
+    },
+    "old_ops": {
+     "gap difference and end": 595866
+    }
+   },
+   "removed": {
+    "gap difference and end": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.020945010969256828,
+   "stress": -0.9556815005866781,
+   "stress_ms": -0.03621695466682695,
+   "total": 0.6641003443345568,
+   "treatment": "ordinary",
+   "wall_ms": 125.778183991479
+  },
+  "09": {
+   "added": {
+    "outcome changes": 0.0,
+    "per-mark length maximum": 0.0540255058345609,
+    "precheck": 0.002068572322662322
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookup test": 0.0540255058345609
+   },
+   "cost": {
+    "added": 0.056094078157223226,
+    "ceiling": 0.0540255058345609,
+    "removed": 0.045921679959376766
+   },
+   "delta": -0.0035395486462590497,
+   "exposure": {
+    "added": 11.404221980201157,
+    "removed": 13.352940819811554
+   },
+   "free_ms": 0.022488943317127703,
+   "high": -0.0035395486462590497,
+   "issue_budget": -15210,
+   "name": "Shift the factor check to a tile guard",
+   "note": "A bound already exists. Transporting it still has a cost.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "per-mark length maximum": 397244,
+     "precheck": 15210
+    },
+    "old_ops": {
+     "lookup test": 397244
+    }
+   },
+   "removed": {
+    "lookup test": 0.045921679959376766
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.004234416373094518,
+   "stress": -0.9314480270230661,
+   "stress_ms": -0.011983481103214899,
+   "total": 0.678068730357495,
+   "treatment": "ordinary",
+   "wall_ms": 125.76147339688283
+  },
+  "10": {
+   "added": {
+    "outcome changes": 0.0,
+    "slice and split bounds": 0.24311477625552408
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "two ranges": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.24311477625552408,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": -0.004699626929692613,
+   "exposure": {
+    "added": 11.591242678299459,
+    "removed": 13.53662753964906
+   },
+   "free_ms": 0.11244471658563852,
+   "high": -0.004699626929692613,
+   "issue_budget": 198622,
+   "name": "Make one sub-slice for the word and following gap",
+   "note": "A variable sub-slice still has to include the marked word end.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "slice and split bounds": 1787598
+    },
+    "old_ops": {
+     "two ranges": 1986220
+    }
+   },
+   "removed": {
+    "two ranges": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.005622235829278566,
+   "stress": -0.9599446438906796,
+   "stress_ms": -0.04048009797082841,
+   "total": 0.6769086520740615,
+   "treatment": "ordinary",
+   "wall_ms": 125.76286121633902
+  },
+  "11": {
+   "added": {
+    "new indexes": 0.12794752219433744,
+    "outcome changes": 0.0,
+    "prove outer window": 0.004550859109857108,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.030583046185822946
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.2558950443886749
+   },
+   "cost": {
+    "added": 0.16308142749001747,
+    "ceiling": 0.2558950443886749,
+    "removed": 0.21751078773037363
+   },
+   "delta": 0.018939031348267577,
+   "exposure": {
+    "added": 11.511209329533951,
+    "removed": 13.52452992758255
+   },
+   "free_ms": 0.10652022705744575,
+   "high": 0.018939031348267577,
+   "issue_budget": 907323,
+   "name": "Fixed window beginning at the tile",
+   "note": "Leave the final short supply on the existing exact path.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 74958
+    },
+    "new_ops": {
+     "new indexes": 940785,
+     "prove outer window": 33462,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "window checks": 1881570
+    }
+   },
+   "removed": {
+    "window checks": 0.21751078773037363
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.018939031348267577,
+   "stress": -0.9228329961045176,
+   "stress_ms": -0.0033684501846664716,
+   "total": 0.7005473103520217,
+   "treatment": "ordinary",
+   "wall_ms": 125.73829994916147
+  },
+  "12": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.14664776959331124,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.02886666257255399,
+   "exposure": {
+    "added": 11.494775671637246,
+    "removed": 13.53662753964906
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.02886666257255399,
+   "issue_budget": 944438,
+   "name": "Rebase the full window once per tile",
+   "note": "The starts of both boundary loads are u16. Retain the start/end ordering check.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.02886666257253978,
+   "stress": -0.9097498097265344,
+   "stress_ms": 0.0081205479839781,
+   "total": 0.7104749415763081,
+   "treatment": "ordinary",
+   "wall_ms": 125.7283723179372
+  },
+  "13": {
+   "added": {
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17795638010138298,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.01797263858871645,
+   "exposure": {
+    "added": 11.526084282145318,
+    "removed": 13.53662753964906
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.01797263858871645,
+   "issue_budget": 714229,
+   "name": "Rebase with a narrow looping index",
+   "note": "Trade the last range check for one narrow instruction per ordinary load.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.01797263858871645,
+   "stress": -0.9260406698531085,
+   "stress_ms": -0.0065761239332573496,
+   "total": 0.6995809175924705,
+   "treatment": "ordinary",
+   "wall_ms": 125.73926634192102
+  },
+  "14": {
+   "added": {
+    "new indexes": 0.002170572930288669,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.4833800635363985,
+    "smaller bound": 0.0008682291721154677
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.004341145860577338
+   },
+   "cost": {
+    "added": 0.4930382970713221,
+    "ceiling": 0.004341145860577338,
+    "removed": 0.003689973981490737
+   },
+   "delta": -0.17027176491320972,
+   "exposure": {
+    "added": 11.841166199115257,
+    "removed": 13.310709113833667
+   },
+   "free_ms": 0.0018070683778300396,
+   "high": -0.17027176491320972,
+   "issue_budget": -39096,
+   "name": "Rebase only through 32,768 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": false,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 1184748
+    },
+    "new_ops": {
+     "new indexes": 15960,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 6384
+    },
+    "old_ops": {
+     "window checks": 31920
+    }
+   },
+   "removed": {
+    "window checks": 0.003689973981490737
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2036987258203311,
+   "stress": -1.174625556037654,
+   "stress_ms": -0.255161010117817,
+   "total": 0.5113365140905444,
+   "treatment": "ordinary",
+   "wall_ms": 125.96093770633007
+  },
+  "15": {
+   "added": {
+    "new indexes": 0.13505696454589383,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004989053720219896,
+    "smaller bound": 0.05402278581835754
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.27011392909178766
+   },
+   "cost": {
+    "added": 0.20068823551699072,
+    "ceiling": 0.27011392909178766,
+    "removed": 0.2295968397280195
+   },
+   "delta": 0.010058927001352913,
+   "exposure": {
+    "added": 11.548816137560925,
+    "removed": 13.536615979580196
+   },
+   "free_ms": 0.11243905534385334,
+   "high": 0.010058927001352913,
+   "issue_budget": 547164,
+   "name": "Rebase only through 40,960 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12228
+    },
+    "new_ops": {
+     "new indexes": 993060,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397224
+    },
+    "old_ops": {
+     "window checks": 1986120
+    }
+   },
+   "removed": {
+    "window checks": 0.2295968397280195
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010058927001338702,
+   "stress": -0.9378731039303716,
+   "stress_ms": -0.018408558010520437,
+   "total": 0.691667206005107,
+   "treatment": "ordinary",
+   "wall_ms": 125.7471800535084
+  },
+  "16": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573,
+    "smaller bound": 0.0540255058345609
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20067327542787217,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.010068154853769329,
+   "exposure": {
+    "added": 11.548801177471807,
+    "removed": 13.53662753964906
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.010068154853769329,
+   "issue_budget": 547194,
+   "name": "Rebase only through 49,152 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397244
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010068154853755118,
+   "stress": -0.9378609888729557,
+   "stress_ms": -0.018396442953104497,
+   "total": 0.6916764338575234,
+   "treatment": "ordinary",
+   "wall_ms": 125.74717082565599
+  },
+  "17": {
+   "added": {
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573,
+    "smaller bound": 0.0540255058345609
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20067327542787217,
+    "ceiling": 0.2701275291728045,
+    "removed": 0.22960839979688383
+   },
+   "delta": 0.010068154853769329,
+   "exposure": {
+    "added": 11.548801177471807,
+    "removed": 13.53662753964906
+   },
+   "free_ms": 0.11244471658563852,
+   "high": 0.010068154853769329,
+   "issue_budget": 547194,
+   "name": "Rebase only through 57,344 bytes",
+   "note": "Two new endpoint guards remain. The old loop covers a miss.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "smaller bound": 397244
+    },
+    "old_ops": {
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.010068154853755118,
+   "stress": -0.9378609888729557,
+   "stress_ms": -0.018396442953104497,
+   "total": 0.6916764338575234,
+   "treatment": "ordinary",
+   "wall_ms": 125.74717082565599
+  },
+  "18": {
+   "added": {
+    "bank index and stop": 0.08352054553903614,
+    "outcome changes": 0.0,
+    "separate initial storage": 0.005530459288843194
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "advance cursor bounds": 0.08103825875184135
+   },
+   "cost": {
+    "added": 0.08905100482787934,
+    "ceiling": 0.08103825875184135,
+    "removed": 0.06888251993906515
+   },
+   "delta": -0.007017748617087705,
+   "exposure": {
+    "added": 11.437178906871814,
+    "removed": 13.375901659791241
+   },
+   "free_ms": 0.03373341497569156,
+   "high": -0.007017748617087705,
+   "issue_budget": -18252,
+   "name": "Double the action bank for a fixed input size",
+   "note": "Unused slots need safe initialization.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "separate initial storage": 462848
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "bank index and stop": 614118
+    },
+    "old_ops": {
+     "advance cursor bounds": 595866
+    }
+   },
+   "removed": {
+    "advance cursor bounds": 0.06888251993906515
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.008395440384134645,
+   "stress": -0.9399945373552896,
+   "stress_ms": -0.020529991435438433,
+   "total": 0.6745905303866664,
+   "treatment": "ordinary",
+   "wall_ms": 125.76563442089387
+  },
+  "19": {
+   "added": {
+    "cold start miss": 0.00036883419717687163,
+    "guard and extra shuffle": 0.003723430180792179,
+    "mask and duplicated bytes": 0.003572033761758757,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "retired prefix call": 0.00796964747587193
+   },
+   "cost": {
+    "added": 0.007664298139727808,
+    "ceiling": 0.00796964747587193,
+    "removed": 0.006774200354491141
+   },
+   "delta": -0.0003097150101183388,
+   "exposure": {
+    "added": 11.355792200183663,
+    "removed": 13.313793340206667
+   },
+   "free_ms": 0.003317487686116552,
+   "high": -0.0003097150101183388,
+   "issue_budget": 31222,
+   "name": "Replace the prefix copy with a masked backward load",
+   "note": "One ineligible first tile still pays the original copy.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "mask and duplicated bytes": 298946
+    },
+    "changes": 0,
+    "cycles": {
+     "cold start miss": 904
+    },
+    "new_ops": {
+     "guard and extra shuffle": 27378
+    },
+    "old_ops": {
+     "retired prefix call": 58600
+    }
+   },
+   "removed": {
+    "retired prefix call": 0.006774200354491141
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.00037051682033961697,
+   "stress": -0.9209146445318908,
+   "stress_ms": -0.0014500986120395964,
+   "total": 0.6812985639936358,
+   "treatment": "ordinary",
+   "wall_ms": 125.75760949733008
+  },
+  "20": {
+   "added": {
+    "finalize": 0.0033097157162597147,
+    "outcome changes": 0.0,
+    "previous mark traffic": 0.028479437349677113,
+    "previous mark, finish power and gap": 0.297140282090085
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "next and power address": 0.2161020233382436
+   },
+   "cost": {
+    "added": 0.3289294351560218,
+    "ceiling": 0.2161020233382436,
+    "removed": 0.18368671983750706
+   },
+   "delta": -0.05053809793791686,
+   "exposure": {
+    "added": 11.677057337199956,
+    "removed": 13.490705859689683
+   },
+   "free_ms": 0.08995577326851081,
+   "high": -0.05053809793791686,
+   "issue_budget": -620202,
+   "name": "Select the power and next start while spelling",
+   "note": "The omitted word cannot know the next edited start in advance.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "previous mark traffic": 2383464
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "finalize": 24336,
+     "previous mark, finish power and gap": 2184842
+    },
+    "old_ops": {
+     "next and power address": 1588976
+    }
+   },
+   "removed": {
+    "next and power address": 0.18368671983750706
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.06045950225855279,
+   "stress": -1.0218007662904114,
+   "stress_ms": -0.10233622037056023,
+   "total": 0.6310701810658372,
+   "treatment": "ordinary",
+   "wall_ms": 125.8176984827683
+  },
+  "21": {
+   "added": {
+    "lane index and broadcast": 0.1620765175036827,
+    "outcome changes": 0.0
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "full masks replaced": 0.1080510116691218
+   },
+   "cost": {
+    "added": 0.1620765175036827,
+    "ceiling": 0.1080510116691218,
+    "removed": 0.09184335991875353
+   },
+   "delta": -0.024438060034427167,
+   "exposure": {
+    "added": 11.510204419547618,
+    "removed": 13.39886249977093
+   },
+   "free_ms": 0.04497788663425541,
+   "high": -0.024438060034427167,
+   "issue_budget": -397244,
+   "name": "Split the SEAM mask into sixteen byte lanes",
+   "note": "A smaller mask table does not remove an operand.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "lane index and broadcast": 1191732
+    },
+    "old_ops": {
+     "full masks replaced": 794488
+    }
+   },
+   "removed": {
+    "full masks replaced": 0.09184335991875353
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.02923562631227128,
+   "stress": -0.9693900000838767,
+   "stress_ms": -0.049925454164025496,
+   "total": 0.6571702189693269,
+   "treatment": "ordinary",
+   "wall_ms": 125.78647460682201
+  },
+  "22": {
+   "added": {
+    "changed loop edge": 0.0,
+    "outcome changes": 0.018435202844320736,
+    "second power and shuffle": 0.0011549188799505874,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "inactive lanes": 0.006929513279703525
+   },
+   "cost": {
+    "added": 0.12764113339339314,
+    "ceiling": 0.006929513279703525,
+    "removed": 0.005890086287747996
+   },
+   "delta": -0.042364027202154375,
+   "exposure": {
+    "added": 11.475769035437327,
+    "removed": 13.312909226139924
+   },
+   "free_ms": 0.0028845159143858455,
+   "high": -0.04664045550039475,
+   "issue_budget": -752028,
+   "name": "Merge a 0-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 4227,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 0,
+     "second power and shuffle": 8492,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 50952
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.005890086287747996
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.05068073597578859,
+   "stress": -0.9836736093741081,
+   "stress_ms": -0.06420906345427113,
+   "total": 0.6392442518015997,
+   "treatment": "ordinary",
+   "wall_ms": 125.80791971648553
+  },
+  "23": {
+   "added": {
+    "changed loop edge": 0.004011751898349321,
+    "outcome changes": 0.42361714868032113,
+    "second power and shuffle": 0.07141348141621923,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "inactive lanes": 0.16068033318649327
+   },
+   "cost": {
+    "added": 0.6070933936640115,
+    "ceiling": 0.16068033318649327,
+    "removed": 0.13657828320851925
+   },
+   "delta": -0.1637186325064448,
+   "exposure": {
+    "added": 11.955221295707947,
+    "removed": 13.443597423060696
+   },
+   "free_ms": 0.06688564686971635,
+   "high": -0.26198543095362936,
+   "issue_budget": -167616,
+   "name": "Merge a 16-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 97131,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 29498,
+     "second power and shuffle": 525096,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 1181466
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.13657828320851925
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.19585911293988545,
+   "stress": -1.1841869170384456,
+   "stress_ms": -0.2647223711185944,
+   "total": 0.5178896464973093,
+   "treatment": "ordinary",
+   "wall_ms": 125.95309809344963
+  },
+  "24": {
+   "added": {
+    "changed loop edge": 0.005190062917648884,
+    "outcome changes": 0.5110567942506515,
+    "second power and shuffle": 0.11060238686788218,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "inactive lanes": 0.16590358030182328
+   },
+   "cost": {
+    "added": 0.7349002557053044,
+    "ceiling": 0.16590358030182328,
+    "removed": 0.14101804325654976
+   },
+   "delta": -0.20664497596663978,
+   "exposure": {
+    "added": 12.083028157749238,
+    "removed": 13.448037183108726
+   },
+   "free_ms": 0.0690599033897333,
+   "high": -0.3251952167964447,
+   "issue_budget": -426026,
+   "name": "Merge a 32-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 117180,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 38162,
+     "second power and shuffle": 813248,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 1219872
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.14101804325654976
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.24721255648599083,
+   "stress": -1.249025562785775,
+   "stress_ms": -0.32956101686592376,
+   "total": 0.4749633030371143,
+   "treatment": "ordinary",
+   "wall_ms": 126.00445153699573
+  },
+  "25": {
+   "added": {
+    "changed loop edge": 0.005739506190729474,
+    "outcome changes": 0.4756517843878183,
+    "second power and shuffle": 0.1339597100094547,
+    "test gap and size": 0.1080510116691218
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "inactive lanes": 0.10046978250709102
+   },
+   "cost": {
+    "added": 0.7234020122571243,
+    "ceiling": 0.10046978250709102,
+    "removed": 0.08539931513102736
+   },
+   "delta": -0.22199697052829492,
+   "exposure": {
+    "added": 12.07152991430106,
+    "removed": 13.392418454983204
+   },
+   "free_ms": 0.04182208401352365,
+   "high": -0.332334283767608,
+   "issue_budget": -1082938,
+   "name": "Merge a 48-byte seam limit into the next full step",
+   "note": "Defer untouched lanes by another 64 bytes. Zero is a separate form.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 109062,
+    "cycles": {},
+    "new_ops": {
+     "changed loop edge": 42202,
+     "second power and shuffle": 984992,
+     "test gap and size": 794488
+    },
+    "old_ops": {
+     "inactive lanes": 738744
+    }
+   },
+   "removed": {
+    "inactive lanes": 0.08539931513102736
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2655783832136649,
+   "stress": -1.2638795949309554,
+   "stress_ms": -0.3444150490111042,
+   "total": 0.45961130847545917,
+   "treatment": "ordinary",
+   "wall_ms": 126.0228173637234
+  },
+  "26": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.5228541029078285,
+    "two loops": 0.07414206567062911
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "control and repeat key": 0.15095382724486514
+   },
+   "cost": {
+    "added": 0.7050471802475795,
+    "ceiling": 0.15095382724486514,
+    "removed": 0.12831075315813537
+   },
+   "delta": -0.2006789942799685,
+   "exposure": {
+    "added": 12.053175082291514,
+    "removed": 13.435329893010312
+   },
+   "free_ms": 0.06283683996979,
+   "high": -0.32196586594648124,
+   "issue_budget": -229699,
+   "name": "Unroll the following loop by 2",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 119885,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 545159
+    },
+    "old_ops": {
+     "control and repeat key": 1109948
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.12831075315813537
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.2400753610240116,
+   "stress": -1.2382527070908793,
+   "stress_ms": -0.31878816117102815,
+   "total": 0.4809292847237856,
+   "treatment": "ordinary",
+   "wall_ms": 125.99731434153375
+  },
+  "27": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.31846191428727233,
+    "two loops": 0.059757803982351455
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "control and repeat key": 0.15677738193627871
+   },
+   "cost": {
+    "added": 0.4862707299387456,
+    "ceiling": 0.15677738193627871,
+    "removed": 0.1332607746458369
+   },
+   "delta": -0.12283198957365471,
+   "exposure": {
+    "added": 11.83439863198268,
+    "removed": 13.440279914498014
+   },
+   "free_ms": 0.06526098370220487,
+   "high": -0.19670584676254066,
+   "issue_budget": -81113,
+   "name": "Unroll the following loop by 4",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 73020,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 439393
+    },
+    "old_ops": {
+     "control and repeat key": 1152768
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.1332607746458369
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.1469457944415069,
+   "stress": -1.1225619316231388,
+   "stress_ms": -0.20309738570328761,
+   "total": 0.5587762894300994,
+   "treatment": "ordinary",
+   "wall_ms": 125.90418477495125
+  },
+  "28": {
+   "added": {
+    "dispatch": 0.1080510116691218,
+    "outcome changes": 0.08289953528858494,
+    "two loops": 0.06247238015331397
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "control and repeat key": 0.10346778436644462
+   },
+   "cost": {
+    "added": 0.2534229271110207,
+    "ceiling": 0.10346778436644462,
+    "removed": 0.08794761671147792
+   },
+   "delta": -0.0575781540915159,
+   "exposure": {
+    "added": 11.601550829154956,
+    "removed": 13.394966756563655
+   },
+   "free_ms": 0.043070048152649136,
+   "high": -0.0768084235717339,
+   "issue_budget": -493053,
+   "name": "Unroll the following loop by 8",
+   "note": "Each short interval enters the residue path. No throughput multiplier.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 19008,
+    "cycles": {},
+    "new_ops": {
+     "dispatch": 794488,
+     "two loops": 459353
+    },
+    "old_ops": {
+     "control and repeat key": 760788
+    }
+   },
+   "removed": {
+    "control and repeat key": 0.08794761671147792
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.06888162949098842,
+   "stress": -1.0183799221089913,
+   "stress_ms": -0.09891537618915436,
+   "total": 0.6240301249122382,
+   "treatment": "ordinary",
+   "wall_ms": 125.82612061000073
+  },
+  "29": {
+   "added": {
+    "load once per gap": 0.020459009876072392,
+    "outcome changes": 0.0,
+    "register lifetime": 0.0540255058345609
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "reload low half": 0.0853341163426326
+   },
+   "cost": {
+    "added": 0.0744845157106333,
+    "ceiling": 0.0853341163426326,
+    "removed": 0.07253399889123771
+   },
+   "delta": -0.0006786943484939911,
+   "exposure": {
+    "added": 11.422612417754568,
+    "removed": 13.379553138743415
+   },
+   "free_ms": 0.03552163141837694,
+   "high": -0.0006786943484939911,
+   "issue_budget": 79776,
+   "name": "Keep the regular power pair in a register",
+   "note": "Permit spills at jump boundaries.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "load once per gap": 150433,
+     "register lifetime": 397244
+    },
+    "old_ops": {
+     "reload low half": 627453
+    }
+   },
+   "removed": {
+    "reload low half": 0.07253399889123771
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.0008119324662061445,
+   "stress": -0.9310471468495791,
+   "stress_ms": -0.01158260092972796,
+   "total": 0.6809295846552601,
+   "treatment": "ordinary",
+   "wall_ms": 125.75805091297595
+  },
+  "30": {
+   "added": {
+    "flush": 0.002068572322662322,
+    "larger stream": 0.009493145783225704,
+    "outcome changes": 0.0,
+    "quotient and cursor": 0.13506376458640226
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "regular entry": 0.08183603950428957
+   },
+   "cost": {
+    "added": 0.14662548269229028,
+    "ceiling": 0.08183603950428957,
+    "removed": 0.06956063357864613
+   },
+   "delta": -0.02681518920610415,
+   "exposure": {
+    "added": 11.494753384736224,
+    "removed": 13.376579773430823
+   },
+   "free_ms": 0.03406550341881033,
+   "high": -0.02681518920610415,
+   "issue_budget": -406588,
+   "name": "Store complete 64-byte extents after the mark",
+   "note": "The remainder and count become final only at the next mark.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "larger stream": 794488
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "flush": 15210,
+     "quotient and cursor": 993110
+    },
+    "old_ops": {
+     "regular entry": 601732
+    }
+   },
+   "removed": {
+    "regular entry": 0.06956063357864613
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.03207942242626416,
+   "stress": -0.9696983112197728,
+   "stress_ms": -0.05023376529993584,
+   "total": 0.6547930897976499,
+   "treatment": "ordinary",
+   "wall_ms": 125.789318402936
+  },
+  "31": {
+   "added": {
+    "outcome changes": 0.15621730084710772,
+    "rejoin": 0.005212911053757186,
+    "test": 0.0540255058345609
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "four data lanes": 0.031277466322543114
+   },
+   "cost": {
+    "added": 0.21545571773542582,
+    "ceiling": 0.031277466322543114,
+    "removed": 0.02658584637416165
+   },
+   "delta": -0.06571843576075764,
+   "exposure": {
+    "added": 11.56358361977936,
+    "removed": 13.333604986226337
+   },
+   "free_ms": 0.013019723857561168,
+   "high": -0.10195628416734337,
+   "issue_budget": -205594,
+   "name": "Classify the zero remainder explicitly",
+   "note": "Even with zero remainder the inverse seed needs its advance.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 35819,
+    "cycles": {},
+    "new_ops": {
+     "rejoin": 38330,
+     "test": 397244
+    },
+    "old_ops": {
+     "four data lanes": 229980
+    }
+   },
+   "removed": {
+    "four data lanes": 0.02658584637416165
+   },
+   "risk": "ordinary",
+   "saved_ms": -0.07861997339485072,
+   "stress": -1.021612880511043,
+   "stress_ms": -0.10214833459119177,
+   "total": 0.6158898432429964,
+   "treatment": "ordinary",
+   "wall_ms": 125.83585895390459
+  },
+  "32": {
+   "added": {
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "outcome changes": 0.0,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "intermediate 64-byte reductions": 0.08683950931038732
+   },
+   "cost": {
+    "added": 0.020995505410710196,
+    "ceiling": 0.08683950931038732,
+    "removed": 0.07381358291382922
+   },
+   "delta": 0.018378375589392704,
+   "exposure": {
+    "added": 11.369123407454644,
+    "removed": 13.380832722766005
+   },
+   "free_ms": 0.036148274271578726,
+   "high": 0.018378375589392704,
+   "issue_budget": 545732,
+   "name": "Carry four unreduced lanes to the next tile",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126
+    },
+    "new_ops": {
+     "final block": 1130,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "intermediate 64-byte reductions": 638522
+    }
+   },
+   "removed": {
+    "intermediate 64-byte reductions": 0.07381358291382922
+   },
+   "risk": "carry",
+   "saved_ms": 0.018378375589378493,
+   "stress": -0.9027357415128563,
+   "stress_ms": 0.013983607603805126,
+   "total": 0.6999866545931468,
+   "treatment": "carry",
+   "wall_ms": 125.73886060492036
+  },
+  "33": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "outcome changes": 0.0,
+    "six products and compaction": 0.009515432684246681
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722
+   },
+   "cost": {
+    "added": 0.035009722725257854,
+    "ceiling": 0.09018975326807722,
+    "removed": 0.07666129027786564
+   },
+   "delta": 0.01449291963197652,
+   "exposure": {
+    "added": 11.383137624769192,
+    "removed": 13.383680430130042
+   },
+   "free_ms": 0.03754286457294041,
+   "high": 0.01449291963197652,
+   "issue_budget": 477594,
+   "name": "Reduce to eight bytes before the scalar close",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564
+   },
+   "risk": "compact",
+   "saved_ms": 0.01449291963197652,
+   "stress": -0.9089609203758187,
+   "stress_ms": 0.00877998059225149,
+   "total": 0.6961011986357306,
+   "treatment": "compact",
+   "wall_ms": 125.74274606087776
+  },
+  "34": {
+   "added": {
+    "16-byte finish": 0.028546298052740043,
+    "final chain": 0.007446860361584359,
+    "outcome changes": 0.0,
+    "six products": 0.007446860361584358,
+    "three keys": 0.0017447100203948763
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722
+   },
+   "cost": {
+    "added": 0.045184728796303635,
+    "ceiling": 0.09018975326807722,
+    "removed": 0.07666129027786564
+   },
+   "delta": 0.010952463560158776,
+   "exposure": {
+    "added": 11.393312630840239,
+    "removed": 13.383680430130042
+   },
+   "free_ms": 0.03754286457294041,
+   "high": 0.010952463560158776,
+   "issue_budget": 398502,
+   "name": "Reduce to sixteen bytes before the scalar close",
+   "note": "Retain one finish per block in the carry form. Charge every partial call.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "three keys": 146016
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "16-byte finish": 209898,
+     "six products": 54756
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564
+   },
+   "risk": "compact",
+   "saved_ms": 0.010952463560158776,
+   "stress": -0.914255297801077,
+   "stress_ms": 0.004354410502486417,
+   "total": 0.6925607425639129,
+   "treatment": "compact",
+   "wall_ms": 125.74628651694958
+  },
+  "35": {
+   "added": {
+    "join": 0.00013831282394132684,
+    "outcome changes": 0.0,
+    "pair test and saved lanes": 0.009929147148779145,
+    "pair traffic": 0.0023262800271931683,
+    "tile handoff": 0.007446860361584359
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "alternate reduction": 0.04340493056688529
+   },
+   "cost": {
+    "added": 0.019840600361497998,
+    "ceiling": 0.04340493056688529,
+    "removed": 0.0368941909818525
+   },
+   "delta": 0.005933901959039645,
+   "exposure": {
+    "added": 11.367968502405432,
+    "removed": 13.34391333083403
+   },
+   "free_ms": 0.01806796638224351,
+   "high": 0.005933901959039645,
+   "issue_budget": 245127,
+   "name": "Close on each pair of complete tiles",
+   "note": "Two CRC outputs are never needed within a Program.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "pair traffic": 194688
+    },
+    "changes": 0,
+    "cycles": {
+     "tile handoff": 18252
+    },
+    "new_ops": {
+     "join": 1017,
+     "pair test and saved lanes": 73008
+    },
+    "old_ops": {
+     "alternate reduction": 319152
+    }
+   },
+   "removed": {
+    "alternate reduction": 0.0368941909818525
+   },
+   "risk": "carry",
+   "saved_ms": 0.005933901959039645,
+   "stress": -0.915966243429267,
+   "stress_ms": 0.0029242310518640124,
+   "total": 0.6875421809627937,
+   "treatment": "carry",
+   "wall_ms": 125.7513050785507
+  },
+  "36": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.029785824707874383,
+    "ceiling": 0.18702069809830085,
+    "removed": 0.1589675933835557
+   },
+   "delta": 0.04494959256861364,
+   "exposure": {
+    "added": 11.377913726751808,
+    "removed": 13.465986733235733
+   },
+   "free_ms": 0.07785022673442081,
+   "high": 0.04494959256861364,
+   "issue_budget": 1158270,
+   "name": "Sentinel with shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {},
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.04494959256859943,
+   "stress": -0.8754076289873325,
+   "stress_ms": 0.036827176863880595,
+   "total": 0.7265578715723677,
+   "treatment": "ordinary",
+   "wall_ms": 125.71228938794114
+  },
+  "37": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.12794752219433744,
+    "outcome changes": 0.0,
+    "prove outer window": 0.004550859109857108,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.030583046185822946
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2558950443886749
+   },
+   "cost": {
+    "added": 0.1658544992806114,
+    "ceiling": 0.3888902366524148,
+    "removed": 0.33055670115455255
+   },
+   "delta": 0.05730914621531724,
+   "exposure": {
+    "added": 11.513982401324546,
+    "removed": 13.63757584100673
+   },
+   "free_ms": 0.16188151047473884,
+   "high": 0.05730914621531724,
+   "issue_budget": 1866971,
+   "name": "Sentinel with original tile view",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 74958
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 940785,
+     "prove outer window": 33462,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1881570
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.21751078773037363
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.05730914621530303,
+   "stress": -0.8819245312364075,
+   "stress_ms": 0.031379698273894974,
+   "total": 0.7389174252190713,
+   "treatment": "ordinary",
+   "wall_ms": 125.69992983429444
+  },
+  "38": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.14942084138390518,
+    "ceiling": 0.40312272143654443,
+    "removed": 0.3426543132210628
+   },
+   "delta": 0.06723677743957523,
+   "exposure": {
+    "added": 11.49754874342784,
+    "removed": 13.64967345307324
+   },
+   "free_ms": 0.1678060000029316,
+   "high": 0.06723677743957523,
+   "issue_budget": 1904086,
+   "name": "Sentinel with rebased view",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.06723677743957523,
+   "stress": -0.8688413448584242,
+   "stress_ms": 0.04231593376724163,
+   "total": 0.7488450564433293,
+   "treatment": "ordinary",
+   "wall_ms": 125.69000220307016
+  },
+  "39": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.1807294518919769,
+    "ceiling": 0.40312272143654443,
+    "removed": 0.3426543132210628
+   },
+   "delta": 0.056342753455751904,
+   "exposure": {
+    "added": 11.528857353935912,
+    "removed": 13.64967345307324
+   },
+   "free_ms": 0.1678060000029316,
+   "high": 0.056342753455751904,
+   "issue_budget": 1673877,
+   "name": "Sentinel with narrow loop",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.05634275345573769,
+   "stress": -0.8851322049849841,
+   "stress_ms": 0.028698403787444704,
+   "total": 0.737951032459506,
+   "treatment": "ordinary",
+   "wall_ms": 125.700896227054
+  },
+  "40": {
+   "added": {
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17366052251059172,
+    "ceiling": 0.3241530350073654,
+    "removed": 0.2755300797562606
+   },
+   "delta": 0.035446140274117965,
+   "exposure": {
+    "added": 11.521788424554526,
+    "removed": 13.582549219608437
+   },
+   "free_ms": 0.13493365990276623,
+   "high": 0.035446140274117965,
+   "issue_budget": 1143060,
+   "name": "Rebased view with shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {},
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.035446140274117965,
+   "stress": -0.9066013576621401,
+   "stress_ms": 0.010752339064623584,
+   "total": 0.7170544192778721,
+   "treatment": "ordinary",
+   "wall_ms": 125.72179284023562
+  },
+  "41": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.17643359430118563,
+    "ceiling": 0.4571482272711054,
+    "removed": 0.3885759931804395
+   },
+   "delta": 0.07381625514115342,
+   "exposure": {
+    "added": 11.52456149634512,
+    "removed": 13.695595133032615
+   },
+   "free_ms": 0.19029494332005933,
+   "high": 0.07381625514115342,
+   "issue_budget": 2102708,
+   "name": "Sentinel, rebased view and shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.07381625514115342,
+   "stress": -0.86569289279403,
+   "stress_ms": 0.044947724847872905,
+   "total": 0.7554245341449075,
+   "treatment": "ordinary",
+   "wall_ms": 125.68342272536859
+  },
+  "42": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.20774220480925734,
+    "ceiling": 0.4571482272711054,
+    "removed": 0.3885759931804395
+   },
+   "delta": 0.06292223115731588,
+   "exposure": {
+    "added": 11.555870106853192,
+    "removed": 13.695595133032615
+   },
+   "free_ms": 0.19029494332005933,
+   "high": 0.06292223115731588,
+   "issue_budget": 1872499,
+   "name": "Sentinel, narrow loop and shifted key",
+   "note": "Preserve the ordinary scalar finish and the original mark writer.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "ordinary",
+   "saved_ms": 0.06292223115731588,
+   "stress": -0.8819837529205898,
+   "stress_ms": 0.03133019486807598,
+   "total": 0.74453051016107,
+   "treatment": "ordinary",
+   "wall_ms": 125.69431674935242
+  },
+  "43": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.06479554743313223,
+    "ceiling": 0.27721045136637806,
+    "removed": 0.23562888366142137
+   },
+   "delta": 0.05944251220059016,
+   "exposure": {
+    "added": 11.412923449477066,
+    "removed": 13.542648023513598
+   },
+   "free_ms": 0.11539309130736122,
+   "high": 0.05944251220059016,
+   "issue_budget": 1635864,
+   "name": "Sentinel with shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "compact",
+   "saved_ms": 0.05944251220059016,
+   "stress": -0.8649040034433,
+   "stress_ms": 0.0456071574561463,
+   "total": 0.7410507912043443,
+   "treatment": "compact",
+   "wall_ms": 125.69779646830915
+  },
+  "44": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "outcome changes": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996
+   },
+   "cost": {
+    "added": 0.05078133011858458,
+    "ceiling": 0.27386020740868816,
+    "removed": 0.23278117629738496
+   },
+   "delta": 0.06332796815799213,
+   "exposure": {
+    "added": 11.398909232162518,
+    "removed": 13.539800316149561
+   },
+   "free_ms": 0.11399850100599954,
+   "high": 0.06332796815799213,
+   "issue_budget": 1704002,
+   "name": "Sentinel with shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895
+   },
+   "risk": "carry",
+   "saved_ms": 0.06332796815799213,
+   "stress": -0.8586788245803518,
+   "stress_ms": 0.05081078446768572,
+   "total": 0.7449362471617462,
+   "treatment": "carry",
+   "wall_ms": 125.69391101235175
+  },
+  "45": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.18443056410916303,
+    "ceiling": 0.4933124747046217,
+    "removed": 0.4193156034989284
+   },
+   "delta": 0.08172969707155175,
+   "exposure": {
+    "added": 11.532558466153098,
+    "removed": 13.726334743351105
+   },
+   "free_ms": 0.20534886457587204,
+   "high": 0.08172969707155175,
+   "issue_budget": 2381680,
+   "name": "Sentinel with rebased view with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.08172969707155175,
+   "stress": -0.8583377193143917,
+   "stress_ms": 0.05109591435950733,
+   "total": 0.7633379760753058,
+   "treatment": "compact",
+   "wall_ms": 125.67550928343819
+  },
+  "46": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.1704163467946154,
+    "ceiling": 0.4899622307469318,
+    "removed": 0.416467896134892
+   },
+   "delta": 0.08561515302896794,
+   "exposure": {
+    "added": 11.51854424883855,
+    "removed": 13.723487035987068
+   },
+   "free_ms": 0.20395427427451035,
+   "high": 0.08561515302896794,
+   "issue_budget": 2449818,
+   "name": "Sentinel with rebased view with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.08561515302895373,
+   "stress": -0.8521125404514436,
+   "stress_ms": 0.05629954137104676,
+   "total": 0.767223432032722,
+   "treatment": "carry",
+   "wall_ms": 125.67162382748079
+  },
+  "47": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.2114433170264435,
+    "ceiling": 0.5473379805391826,
+    "removed": 0.4652372834583052
+   },
+   "delta": 0.08830917477314415,
+   "exposure": {
+    "added": 11.559571219070378,
+    "removed": 13.772256423310482
+   },
+   "free_ms": 0.22783780789299973,
+   "high": 0.08830917477314415,
+   "issue_budget": 2580302,
+   "name": "Sentinel, rebased view and shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.08830917477312994,
+   "stress": -0.8551892672499974,
+   "stress_ms": 0.053727705440124396,
+   "total": 0.7699174537768982,
+   "treatment": "compact",
+   "wall_ms": 125.66892980573661
+  },
+  "48": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.13506376458640226,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.19742909971189582,
+    "ceiling": 0.5439877365814927,
+    "removed": 0.4623895760942688
+   },
+   "delta": 0.09219463073053191,
+   "exposure": {
+    "added": 11.54555700175583,
+    "removed": 13.769408715946446
+   },
+   "free_ms": 0.22644321759163805,
+   "high": 0.09219463073053191,
+   "issue_budget": 2648440,
+   "name": "Sentinel, rebased view and shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "new indexes": 993110,
+     "prove outer window": 48672,
+     "regular wrap": 0,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.09219463073053191,
+   "stress": -0.8489640883870351,
+   "stress_ms": 0.05893133245166382,
+   "total": 0.773802909734286,
+   "treatment": "carry",
+   "wall_ms": 125.66504434977921
+  },
+  "49": {
+   "added": {
+    "8-byte finish": 0.015721149652233646,
+    "close sentinel": 0.002482286787194786,
+    "final chain": 0.007446860361584359,
+    "four keys": 0.0023262800271931683,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "six products and compaction": 0.009515432684246681,
+    "slower dispatch": 0.004964573574389573
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "final 64-byte reduction": 0.09018975326807722,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.2427519275345152,
+    "ceiling": 0.5473379805391826,
+    "removed": 0.4652372834583052
+   },
+   "delta": 0.0774151507892924,
+   "exposure": {
+    "added": 11.59087982957845,
+    "removed": 13.772256423310482
+   },
+   "free_ms": 0.22783780789299973,
+   "high": 0.0774151507892924,
+   "issue_budget": 2350093,
+   "name": "Sentinel, narrow loop and shifted key with compact close",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "four keys": 194688,
+     "sentinel": 24336
+    },
+    "changes": 0,
+    "cycles": {
+     "final chain": 18252,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "8-byte finish": 115596,
+     "close sentinel": 18252,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453,
+     "six products and compaction": 69966
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "final 64-byte reduction": 663156,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "final 64-byte reduction": 0.07666129027786564,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "compact",
+   "saved_ms": 0.0774151507892924,
+   "stress": -0.8714801273765573,
+   "stress_ms": 0.04011017546034168,
+   "total": 0.7590234297930465,
+   "treatment": "compact",
+   "wall_ms": 125.67982382972045
+  },
+  "50": {
+   "added": {
+    "close sentinel": 0.002482286787194786,
+    "final block": 0.00015368091549036316,
+    "first-step work": 0.0037234301807921796,
+    "mask power minus 128": 0.02701275291728045,
+    "new indexes": 0.08103825875184135,
+    "outcome changes": 0.0,
+    "prove outer window": 0.006619431432519429,
+    "regular wrap": 0.0853341163426326,
+    "sentinel": 0.00029078500339914604,
+    "slower dispatch": 0.004964573574389573,
+    "state save and resume": 0.008274289290649288,
+    "unmarked tiles": 5.4400324067385185e-05,
+    "unmasked initial lanes": 0.004137144645324644,
+    "unreduced lanes": 0.004652560054386337
+   },
+   "baseline": 0.6816082790037541,
+   "ceiling": {
+    "factor bounds": 0.0540255058345609,
+    "intermediate 64-byte reductions": 0.08683950931038732,
+    "lookahead state": 0.13299519226373996,
+    "window checks": 0.2701275291728045
+   },
+   "cost": {
+    "added": 0.22873771021996755,
+    "ceiling": 0.5439877365814927,
+    "removed": 0.4623895760942688
+   },
+   "delta": 0.08130060674670858,
+   "exposure": {
+    "added": 11.576865612263902,
+    "removed": 13.769408715946446
+   },
+   "free_ms": 0.22644321759163805,
+   "high": 0.08130060674670858,
+   "issue_budget": 2418231,
+   "name": "Sentinel, narrow loop and shifted key with carry lanes",
+   "note": "Pay for state or final reduction once. Addressing and terminal reduction have disjoint costs.",
+   "proof": true,
+   "raw": {
+    "bytes": {
+     "sentinel": 24336,
+     "unreduced lanes": 389376
+    },
+    "changes": 0,
+    "cycles": {
+     "first-step work": 9126,
+     "slower dispatch": 12168
+    },
+    "new_ops": {
+     "close sentinel": 18252,
+     "final block": 1130,
+     "mask power minus 128": 198622,
+     "new indexes": 595866,
+     "prove outer window": 48672,
+     "regular wrap": 627453,
+     "state save and resume": 60840,
+     "unmarked tiles": 400,
+     "unmasked initial lanes": 30420
+    },
+    "old_ops": {
+     "factor bounds": 397244,
+     "intermediate 64-byte reductions": 638522,
+     "lookahead state": 977900,
+     "window checks": 1986220
+    }
+   },
+   "removed": {
+    "factor bounds": 0.045921679959376766,
+    "intermediate 64-byte reductions": 0.07381358291382922,
+    "lookahead state": 0.11304591342417895,
+    "window checks": 0.22960839979688383
+   },
+   "risk": "carry",
+   "saved_ms": 0.08130060674669437,
+   "stress": -0.8652549485136092,
+   "stress_ms": 0.045313802471881104,
+   "total": 0.7629088857504627,
+   "treatment": "carry",
+   "wall_ms": 125.67593837376305
+  }
+ }
+}
