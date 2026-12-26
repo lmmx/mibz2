@@ -1,0 +1,6 @@
+name = "dense_front"
+version = "0.1.0"
+defaultTargets = ["DenseFront"]
+
+[[lean_lib]]
+name = "DenseFront"

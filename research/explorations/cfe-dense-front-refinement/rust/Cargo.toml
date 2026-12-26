@@ -1,0 +1,15 @@
+[package]
+name = "cfe-dense-front-twin"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+cfe-kern = { path = "../../compressed-front-end/kern" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+
+[workspace]

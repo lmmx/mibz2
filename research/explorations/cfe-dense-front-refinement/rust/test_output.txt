@@ -1,0 +1,27 @@
+   Compiling cfe-dense-front-twin v0.1.0 (/home/antigravity/peers/20261226T212810Z-c09be7-3/research/explorations/cfe-dense-front-refinement/rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.11s
+     Running unittests src/lib.rs (target/cfe-twin/debug/deps/cfe_dense_front_twin-c4f4344aa8ee3be9)
+
+running 7 tests
+test tests::boundary_deep_ranks_and_strips_and_chunk_ends ... ok
+test tests::admission_divergence_counterexamples ... ok
+test tests::exhaustive_cap_class_equivalence ... ok
+test tests::exhaustive_structure_tables_and_pack_and_p ... ok
+test tests::boundary_plain_fallback_small_max_len_eob_257 ... ok
+test tests::boundary_opening_strip_and_small_alphabets ... ok
+test tests::boundary_epoch_32768_65535_65536_and_rerun_singleton ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.37s
+
+     Running unittests src/main.rs (target/cfe-twin/debug/deps/cfe_dense_front_twin-166ec3503bea221c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cfe_dense_front_twin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

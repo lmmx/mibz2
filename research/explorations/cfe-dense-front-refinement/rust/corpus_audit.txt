@@ -1,0 +1,21 @@
+   Compiling cfe-dense-front-twin v0.1.0 (/home/antigravity/peers/20261226T212810Z-c09be7-3/research/explorations/cfe-dense-front-refinement/rust)
+    Finished `release` profile [optimized] target(s) in 5.85s
+     Running `target/cfe-twin/release/cfe-dense-front-twin /home/antigravity/shared-corpora`
+=== Dense-Front Refinement Corpus Audit (/home/antigravity/shared-corpora) ===
+CORPUS wikidata        blocks= 431 shipped=232 dense=232 twin=232 ref_both=199 decl_alone=0 take_alone=0 mism=0
+  GEOM   mean_lit=64489.8 mean_deep=985.6 mean_strips=3251.9 split_p=7 rerun=7 ep_cross=285 class_ambig=5 max_digits=14
+  CHUNKS dense_mean=175.85 outq_mean=172.66 delta_mean=+3.19 (+6.38 KiB/blk) max_delta=7 (+14 KiB)
+  DMG    same=2351 ref_both=3630 decl_ooa=608 decl_other=0 take_admits=307 take_other=0 mism=0
+CORPUS cargo           blocks=  39 shipped=  3 dense=  3 twin=  3 ref_both= 36 decl_alone=0 take_alone=0 mism=0
+  GEOM   mean_lit=74013.3 mean_deep=3896.0 mean_strips=6084.3 split_p=0 rerun=0 ep_cross=6 class_ambig=0 max_digits=12
+  CHUNKS dense_mean=206.67 outq_mean=205.00 delta_mean=+1.67 (+3.33 KiB/blk) max_delta=2 (+4 KiB)
+  DMG    same=38 ref_both=578 decl_ooa=6 decl_other=0 take_admits=2 take_other=0 mism=0
+  NOTE   take_alone librustc_driver block 149: syms=185918 max_len=900000 n=899981 m=211547 runs=99896 eob=257 pos256=35 admits=false
+CORPUS librustc_driver blocks= 170 shipped= 21 dense= 22 twin= 21 ref_both=148 decl_alone=0 take_alone=1 mism=0
+  GEOM   mean_lit=68381.7 mean_deep=3214.9 mean_strips=5257.9 split_p=0 rerun=0 ep_cross=42 class_ambig=0 max_digits=13
+  CHUNKS dense_mean=201.41 outq_mean=200.45 delta_mean=+0.95 (+1.91 KiB/blk) max_delta=1 (+2 KiB)
+  DMG    same=131 ref_both=1195 decl_ooa=25 decl_other=0 take_admits=9 take_other=0 mism=0
+CORPUS text            blocks=  35 shipped=  0 dense=  0 twin=  0 ref_both= 35 decl_alone=0 take_alone=0 mism=0
+  GEOM   mean_lit=0.0 mean_deep=0.0 mean_strips=0.0 split_p=0 rerun=0 ep_cross=0 class_ambig=0 max_digits=0
+  CHUNKS dense_mean=0.00 outq_mean=0.00 delta_mean=+0.00 (+0.00 KiB/blk) max_delta=0 (+0 KiB)
+  DMG    same=0 ref_both=560 decl_ooa=0 decl_other=0 take_admits=0 take_other=0 mism=0
