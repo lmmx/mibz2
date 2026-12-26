@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "On master after 0.5.38 (29ce1ebc), reconcile all archived i9 worker-count sweeps (1-20T) for decode_parallel vs BzReader::parallel_in_memory to separate scaling, concurrency-tax and serial costs toward 83.88 ms on Wikidata x4; then test whether (1) single-scope scan+epoch, runt-exempt/byte-bounded pending admission and targeted wakeups in src/placed/contiguous.rs cut serial gap and pending L3 occupancy (41 MB cap across 43 buffers, 46% tiny blocks), and (2) cold-bucket tiered OutQ16 chunking cuts the 123 KiB/Open-block chunk waste in runs::ranks::front (#1 2 MiB L3 cliff) without hurting hot buckets or duplicating A2 (#4104), H81/b2v9/LB64 (#4105/#4106), #3923, #3936 or ten-worker-l3-residency."
 draws_on = ["decoder-composition--ten-worker-memory-traffic@0e844636e47e541f5058dd55fdc37a09e57d8a06", "research/composition-probes/pool-concurrency-sweep@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/composition-probes/pool-contention-combined@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/explorations/stage-counters-i9/readback/report-smt.md@29ce1ebc829a26a770188988df7dc0b1af9ec30c"]
 base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
-released = false
+released = true
 checkpoint = "research/decode-parallel-scaling-heterogeneity"
