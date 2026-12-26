@@ -11,4 +11,4 @@ question = "Can post-edit word extents already known to the Program producer rem
 draws_on = ["research/explorations/long-visit-residual/@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/carried-facts/@935239c7f9eabd1a01b87fd8a29988d78bde0fb6"]
 checkpoint = "research/settled-word-quanta"
 base = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
-released = false
+released = true
