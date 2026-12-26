@@ -1,0 +1,260 @@
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -43,6 +43,7 @@
+     one: Vec<u64>,
+     /// three words a strip: first row, retained rows of its byte before it, `width << 8 | byte`
+     pub(crate) strips: Vec<u32>,
++    pub(crate) strip_count: usize,
+     pub(crate) queues: RankQueues,
+     pub(crate) rows: Table,
+     pub(crate) thin: Table,
+@@ -95,7 +96,7 @@
+     let records = unsafe { attempt(b, r, out, short) }?;
+     let t = &*r;
+     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
+-    (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
++    (t.m > 0 && t.m <= cap.m && t.strip_count <= cap.strips).then_some(t.n)
+ }
+ 
+ /// Whether the block has more strips than any construction here takes, which is otherwise known
+@@ -193,6 +194,24 @@
+     out: &mut Vec<u8>,
+     short: bool,
+ ) -> Option<usize> {
++    let mut strips = std::mem::take(&mut r.strips);
++    let res = attempt_into(b, r, out, &mut strips, short);
++    if res.is_some() {
++        // Preserve exact `r.strips.len() == 3 * strip_count` invariant for `settled-ranks` callers.
++        strips.set_len(r.strip_count * 3);
++    }
++    r.strips = strips;
++    res
++}
++
++#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
++unsafe fn attempt_into(
++    b: &crate::block::CompactSymbols,
++    r: &mut Ranks,
++    out: &mut Vec<u8>,
++    strips: &mut Vec<u32>,
++    short: bool,
++) -> Option<usize> {
+     let syms = &b.syms.bytes;
+     bitmaps(syms, r);
+     let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
+@@ -208,7 +227,7 @@
+     if short && out.is_empty() {
+         *out = vec![0; ROOM];
+     }
+-    front(b, syms, literals, r, out)
++    front(b, syms, literals, r, out, strips)
+ }
+ 
+ /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
+@@ -290,6 +309,7 @@
+     literals: usize,
+     f: &mut Ranks,
+     dst: &mut Vec<u8>,
++    strips: &mut Vec<u32>,
+ ) -> Option<usize> {
+     use std::arch::x86_64::*;
+     use std::mem::MaybeUninit;
+@@ -344,9 +364,11 @@
+     // (by the block's bound, not its symbols: one size for every block of a file, so the list is
+     // allocated once)
+     let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
+-    f.strips.clear();
+-    f.strips.reserve(3 * strip_cap);
+-    let strip0 = f.strips.as_mut_ptr();
++    let min_len = 3 * strip_cap;
++    if strips.len() < min_len {
++        strips.reserve(min_len - strips.len());
++    }
++    let strip0 = strips.as_mut_ptr();
+     let mut sout = strip0;
+     let strip_end = strip0.add(3 * strip_cap);
+ 
+@@ -558,7 +580,11 @@
+     if n > b.max_len || p as usize >= n {
+         return None;
+     }
+-    f.strips.set_len(sout.offset_from(strip0) as usize);
++    let sw = sout.offset_from(strip0) as usize;
++    f.strip_count = sw / 3;
++    if strips.len() < sw {
++        strips.set_len(sw);
++    }
+     f.queues.finish(heads, in_out, chunks, epoch);
+     for a in 0..256 {
+         f.thin.0[a] = done[a].wrapping_add(slots[a].cur);
+@@ -1000,3 +1026,24 @@
+         assert!(run(&b, N9).is_none());
+     }
+ }
++
++pub(crate) fn try_front_into(
++    b: &crate::block::CompactSymbols,
++    r: &mut Ranks,
++    out: &mut Vec<u8>,
++    strips: &mut Vec<u32>,
++    k: Kernels,
++    short: bool,
++) -> Option<usize> {
++    if !k.avx2 || !std::is_x86_feature_detected!("bmi2") || !std::is_x86_feature_detected!("lzcnt") {
++        return None;
++    }
++    if b.syms.bytes.is_empty() || b.max_len == 0 || b.max_len > 900_000 {
++        return None;
++    }
++    // SAFETY: AVX2, BMI2 (which implies BMI1), LZCNT, and POPCNT checked/implied on x86-64.
++    let records = unsafe { attempt_into(b, r, out, strips, short) }?;
++    let t = &*r;
++    let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
++    (t.m > 0 && t.m <= cap.m && t.strip_count <= cap.strips).then_some(t.n)
++}
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -747,7 +747,29 @@
+         out: &mut [u8],
+         avx2: bool,
+     ) -> Option<(Counts, u32, u32)> {
+-        let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
++        self.construct_ranks_inner(r, r.strips.len() / 3, false, out, avx2)
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    fn construct_ranks_inplace(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut [u8],
++        avx2: bool,
++    ) -> Option<(Counts, u32, u32)> {
++        self.construct_ranks_inner(r, r.strip_count, true, out, avx2)
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    fn construct_ranks_inner(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        ns: usize,
++        inplace: bool,
++        out: &mut [u8],
++        avx2: bool,
++    ) -> Option<(Counts, u32, u32)> {
++        let (m, n) = (r.m, r.n);
+         let heads = r.queues.heads.as_ref()?;
+         if self.wide(ns) {
+             return None;
+@@ -764,7 +786,9 @@
+         if self.edges.len() < need {
+             self.edges.resize(need, 0);
+         }
+-        self.edges[..3 * ns].copy_from_slice(&r.strips);
++        if !inplace {
++            self.edges[..3 * ns].copy_from_slice(&r.strips[..3 * ns]);
++        }
+         self.tiles.clear();
+         self.bands.clear();
+         self.spelling.clear();
+@@ -3811,6 +3835,30 @@
+ 
+     /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    pub(crate) fn strips_buf_mut(&mut self) -> &mut Vec<u32> {
++        &mut self.open.edges
++    }
++
++    pub(crate) fn try_program_ranks_inplace(
++        &mut self,
++        ranks: &crate::runs::ranks::Ranks,
++        n: usize,
++        work: &mut [u8],
++        scratch: &mut Vec<u8>,
++        plan: &mut Program,
++        k: Kernels,
++    ) -> Option<usize> {
++        self.open.rle_meta.enabled = true;
++        let built = self.open.construct_ranks_inplace(ranks, work, k.avx2);
++        self.open.rle_meta.enabled = false;
++        let (stats, root, bits) = built?;
++        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
++        if captured.is_some() {
++            kernel_hit!(ProgramCaptured);
++        }
++        captured
++    }
++
+     pub(crate) fn try_program_ranks(
+         &mut self,
+         ranks: &crate::runs::ranks::Ranks,
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -30,6 +30,52 @@
+ /// `MAX_OUTPUT`, for benchmarks
+ #[doc(hidden)]
+ pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
++pub fn sm_bench_pf(data: &[u8]) -> (f64, f64, Vec<u8>, usize, usize) {
++    let k = Kernels::detect();
++    let mut dec = Decoder::default();
++    let mut buf = Buffer::default();
++    let mut out = Vec::new();
++    let mut pos = 0u64;
++    let mut cur_level = 9u32;
++    let mut plan_ns = 0u128;
++    let mut fin_ns = 0u128;
++    let mut nblocks = 0usize;
++    let mut nprog = 0usize;
++    while (pos / 8) as usize + 4 <= data.len() {
++        let bi = (pos / 8) as usize;
++        if pos % 8 == 0 && bi + 4 <= data.len() && &data[bi..bi + 3] == b"BZh" && (b'1'..=b'9').contains(&data[bi + 3]) {
++            cur_level = u32::from(data[bi + 3] - b'0');
++            pos += 32;
++            continue;
++        }
++        let m48 = read48(data, pos);
++        if m48 == Some(END_MAGIC) {
++            pos = (pos + 48 + 32).div_ceil(8) * 8;
++            continue;
++        }
++        if m48 != Some(BLOCK_MAGIC) {
++            pos += 1;
++            continue;
++        }
++        let t0 = std::time::Instant::now();
++        if let Some(plan) = dec.plan(data, pos, cur_level, &mut buf, k) {
++            plan_ns += t0.elapsed().as_nanos();
++            let start_len = out.len();
++            out.resize(start_len + plan.len, 0);
++            let t1 = std::time::Instant::now();
++            let crc = buf.finish(&mut out[start_len..], k).expect("finish");
++            fin_ns += t1.elapsed().as_nanos();
++            assert_eq!(crc, plan.crc, "crc mismatch block {nblocks}");
++            if buf.program.as_ref().is_some_and(|p| p.len != 0) { nprog += 1; }
++            pos = plan.end;
++            nblocks += 1;
++        } else {
++            pos += 1;
++        }
++    }
++    (plan_ns as f64 / 1e6, fin_ns as f64 / 1e6, out, nblocks, nprog)
++}
++
+ /// Budget one production assembly piece per block. The format's 900,000
+ /// rows limit the inverted input to RLE1, not the number of output bytes.
+ const PER_BLOCK: usize = 1 << 20;
+@@ -147,10 +193,10 @@
+         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             if b.max_len >= 65_536 {
+-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
++                if let Some(n) = runs::ranks::try_front_into(&b, &mut self.ranks, &mut s.rle, s.inverse.strips_buf_mut(), k, false) {
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+-                        if let Some(len) = s.inverse.try_program_ranks(
++                        if let Some(len) = s.inverse.try_program_ranks_inplace(
+                             &self.ranks,
+                             n,
+                             &mut s.rle,
