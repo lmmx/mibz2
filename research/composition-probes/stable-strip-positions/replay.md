@@ -100,3 +100,31 @@ representation including kind, block and bit. The published hashes
 summarise the evidence after the comparisons. Do not publish input
 or output buffers. Each set is regenerated from the two pinned
 streams plus deterministic generated cases.
+
+## W1 additional checks
+
+```sh
+all=18446744073709551615
+"$W/bin/stock-census-D" visit "$W/h06.bz2" "$W/h06.raw" 0 "$all" > "$W/distinct.tsv"
+for L in D J; do
+    for mode in census whole; do python3 -B "$P/build.py" "$W" w1 "$mode" "$L"; done
+    for c in wiki h06; do
+        "$W/bin/w1-census-$L" visit "$W/$c.bz2" "$W/$c.raw" 0 "$all" > "$W/w1-$L-$c.tsv"
+    done
+    cmp "$P/results/stock.tsv" "$W/w1-$L-wiki.tsv"
+    cmp "$W/distinct.tsv" "$W/w1-$L-h06.tsv"
+    for c in wiki h06 x4; do "$W/bin/w1-whole-$L" whole "$W/$c.bz2" "$W/$c.raw" 10; done
+    "$W/bin/stock-whole-$L" whole "$W/h06.bz2" "$W/h06.raw" 10
+    (unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_TARGET_DIR
+     if test "$L" = J; then
+       export RUSTFLAGS="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
+     fi
+     cd "$W/src/w1-whole-$L"
+     cargo test --locked --release --lib --target-dir "$W/build/w1-whole-$L")
+    python3 -B "$P/properties.py" "$W" w1 "$L"
+done
+```
+
+The faults runner expects the whole exports to exist. Build each
+mode once in a fresh directory, regardless of the order of reading
+these instructions.

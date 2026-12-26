@@ -1,0 +1,28 @@
+"""Run the research-only internal tests in an independent source tree."""
+import argparse
+import os
+from pathlib import Path
+import subprocess as sp
+from build import JCC, append, export
+
+p = argparse.ArgumentParser(description=__doc__)
+p.add_argument("work",type=Path)
+p.add_argument("arm")
+p.add_argument("layout",choices=["D","J"])
+a=p.parse_args()
+name=f"{a.arm}-prop-{a.layout}"
+src=a.work.resolve()/"src"/name
+export(src, "whole", a.arm)
+if a.arm == "w1":
+    append(src, "src/open/interval_rle.rs", "w1_tests.rs")
+    section="ordered_query_tests"
+else:
+    raise ValueError(a.arm)
+env = os.environ.copy()
+for key in ("RUSTFLAGS","CARGO_ENCODED_RUSTFLAGS","CARGO_BUILD_TARGET_DIR"):
+    env.pop(key,None)
+if a.layout=="J":
+    env["RUSTFLAGS"]=JCC
+target=a.work.resolve()/"build"/name
+sp.run(["cargo","test","--locked","--release","--lib","--target-dir",target,
+        section,"--","--nocapture"],cwd=src,env=env,check=True)
