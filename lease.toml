@@ -1,0 +1,14 @@
+id = "decoder-composition--two-stream-huffman-l1d"
+holder = "antigravity"
+instance = "e9ee70de306aefa1"
+session = "29adaea539bd"
+claimed_at = "2026-12-26T18:40:46+00:00"
+expires = "2026-12-27T00:40:46+00:00"
+owned_paths = ["research/composition-probes/two-stream-huffman-l1d/"]
+mechanisms = ["compact-u16-root-two-block-huffman"]
+programmes = ["decoder-composition"]
+question = "Can a compact 16-bit B=10 root Huffman LUT (2 KiB/group, 12 tables = 24 KiB <= 32 KiB L1d, encoding K=1 arbitrary byte, K=2 top-32, K=3 top-8 including RUNA/RUNB, and SUB/EOB/SYM256/BAD) unlock two-block interleaved Huffman decoding inside Coffee Lake 32 KiB L1d without losing K-packing, breaking the 7-cycle serial lookup chain? Test exactness, malformed parity, active-group working set, and Coffee Lake OoO cycles (e1a43808 sim/) on Wikidata (train/held), distinct, text, and binary corpora. Distinct from literal-visit-cost-decomposition (held) and L84 B=10 (48 KiB) / B=9 (24 KiB) helper-finder serial VM STOPs."
+draws_on = ["e1a43808c12b5fd9e3b2947037d727cb35fcbc10:research/explorations/compressed-front-end", "b95d013c8803a65014a7b84bb305a2fd3fc3c377:research/uc-intermediate"]
+checkpoint = "research/two-stream-huffman-l1d"
+base = "8e2cd55097063b99e9683c058525523091b0445b"
+released = false
