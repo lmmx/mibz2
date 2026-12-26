@@ -57,8 +57,20 @@ Identities:
 - Matches `docs/site/stages/chase.md:56` film block 1 (`118,656` turns for `89,874` hops = `0.2426` wasted).
 - **Important distinction (to measure in `cfe-sim`):** spinning on a self-loop sentinel hits L1d, NOT L2/L3; its true cost is **MLP collapse in the tail** (fewer than 12 live lanes issuing L2/L3 dependent loads) plus wasted issue slots.
 
-## Next steps (Wave 2)
-1. Build pinned corpora (`corpora/wikidata.bz2`, `corpora/wikidata-distinct.bz2`) once `origin/bench-data` fetch completes.
-2. Run `probe/` (`lit-visit-probe`) on full x1 (train `<117` / held `>=117`) and distinct (dev `%50==0` / held `%50==25`) to verify I1–I3 and measure width, repetition, streaks, physical layout, hop distances, and exact chase scheduling at `N in {96, 192, 384}`.
-3. Run `cfe-sim` on Valgrind-traced real Open `chase_pages` and `spell_inline_long_body` (with exact region marks separating shipped vs oracle/balanced chase, N=96/192/384, and spelling with/without `slots[0..256]` + literal streak structure).
-4. Evaluate exact all-in ceilings against the frozen **9.80 ms x1 net** bar and write independent refutation/exactness checks.
+## Wave 2 results (complete — Scoped STOP)
+
+Full report: [REPORT.md](REPORT.md). Raw outputs: `results-x1.txt`, `results-distinct.txt`, `classify-x1.txt`, `classify-distinct.txt`, `uniqueness-x1.txt`, `uniqueness-distinct.txt`, `limit-sweep-x1.txt`, `limit-sweep-distinct.txt`, `ooo-sim-b73.txt`.
+
+- **Exact cause:** `uuid` (`36.6%` of lit, `100.0000%` unique on x1) + `sha1_hash` (`20.6%` of lit, `H(c_t|c_{t-1}) = 3.9958 b/B` white noise) = **57.3% of literal visits (46.7% of all `m` visits on x1)**; with `qid_or_num`, **76.6% of lit (62.5% of `m`)**. On non-Wikidata `text-x8`, 33..64B streaks are only `0.50%` of literal visits (vs `52.21%` x1, `48.30%` distinct).
+- **Exact lower bounds:** I1–I3 verified with 0 violations on 5,225 exhaustive/random small inputs + 354 real Open blocks (233 x1, 119 distinct, 2 `text-x8`).
+- **Visit count vs elapsed time:** Literal visits are **81.6% of `m`**, **10.3% of bytes**, and **~19–22% (~58–67 ms x1)** of the 0.5.38 `~303 ms x1` direct call.
+- **Refuted candidates (`cfe-sim` OoO model at `e1a43808`, Wikidata block 73):** `chase_N192` (`+3.1%`), `chase_N384` (`+7.5%`), `chase_skip_idle` (`+51.7%`), `spell_no_lit_slot` (`+9.1%`, mispredicts `7,369 -> 13,747` despite `-18.2%` insts and `-22.3%` slots; `-21.3%` under `oracle=1`), `chase_BAL96` oracle (`-16.5%`, corpus-mean ceiling `~6.3 ms x1 < 9.80` bar), `LIMIT` sweep (`16` is flat optimum), `SHA-1 k=9..16` oracle (`~-0.2 ms x1` net).
+- **Verdict:** **Scoped STOP** — no genuinely new non-W1, non-STOP mechanism clears the frozen **9.80 ms x1 net** bar.
+
+## File index
+- `REPORT.md` — full Wave 2 report, tables, lower bounds, OoO simulation, refutations
+- `scripts/exhaustive_lower_bounds.py` — exhaustive I1–I3 verifier (5,225 cases) + chase-tail MC
+- `probe/` — isolated Rust probe binaries (`lit-visit-probe`, `streaks`, `classify`, `uniqueness`, `limit_sweep`)
+- `ooo-bench/` — Valgrind/`cfe-sim` traceable chase and spelling harness (exact byte/CRC32 verified)
+- `cfe-sim/` — archived Coffee Lake OoO core simulator extracted from `e1a43808`
+

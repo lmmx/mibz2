@@ -1,0 +1,42 @@
+
+=== distinct-TRAIN/DEV (60 blocks) ===
+n=53996782 m=12148478 lit=9323620 (76.75% of m, 17.27% of n)
+Exhaustive classification of ALL literal visits:
+  sha1_hash   :   2013342 (21.59% of lit, 16.57% of m) | thin_w1= 43.2%
+  uuid        :   2350849 (25.21% of lit, 19.35% of m) | thin_w1= 86.4%
+  qid_or_num  :   2048295 (21.97% of lit, 16.86% of m) | thin_w1= 25.5%
+  url_or_esc  :    204838 ( 2.20% of lit,  1.69% of m) | thin_w1= 56.9%
+  streak_9_32 :    809814 ( 8.69% of lit,  6.67% of m) | thin_w1= 31.2%
+  streak_1_8  :   1896482 (20.34% of lit, 15.61% of m) | thin_w1= 18.9%
+Conditional entropy (bits/byte):
+  sha1_hash : H1=3.9998, H(c_t|c_{t-1})=3.9977 (uniform 16-hex = 4.0000)
+  uuid      : H1=4.3029, H(c_t|c_{t-1})=4.1460 (uniform 16-hex+4 dashes/36 = 3.9377)
+  other_lit : H1=5.1487, H(c_t|c_{t-1})=4.2089
+23-byte hex/UUID F-subset ([0-9], [A-F], [a-f], '-'):
+  all retained rows in subset:   8045477 (134091.3/blk = 523.8 KiB of edges[], max 588.1 KiB; 66.23% of m)
+  literal rows in subset     :   7732379 (82.93% of all lit; 96.11% of subset is literal!)
+  P(next is hex-lit | cur is hex-lit) = 0.8098
+  irreducible random hash+uuid literal bytes = 4364191 (35.92% of m visits; >= 2.22 MB Shannon floor)
+  share of total SHA-1 chars literal = 81.56% (2013342/2468560)
+  share of total UUID  chars literal = 99.90% (2350849/2353140)
+
+=== distinct-HELD (59 blocks) ===
+n=53097879 m=11868961 lit=9141467 (77.02% of m, 17.22% of n)
+Exhaustive classification of ALL literal visits:
+  sha1_hash   :   1976594 (21.62% of lit, 16.65% of m) | thin_w1= 43.3%
+  uuid        :   2356401 (25.78% of lit, 19.85% of m) | thin_w1= 86.4%
+  qid_or_num  :   2026229 (22.17% of lit, 17.07% of m) | thin_w1= 25.8%
+  url_or_esc  :    201390 ( 2.20% of lit,  1.70% of m) | thin_w1= 55.6%
+  streak_9_32 :    767041 ( 8.39% of lit,  6.46% of m) | thin_w1= 32.0%
+  streak_1_8  :   1813812 (19.84% of lit, 15.28% of m) | thin_w1= 19.1%
+Conditional entropy (bits/byte):
+  sha1_hash : H1=3.9999, H(c_t|c_{t-1})=3.9980 (uniform 16-hex = 4.0000)
+  uuid      : H1=4.3084, H(c_t|c_{t-1})=4.1496 (uniform 16-hex+4 dashes/36 = 3.9377)
+  other_lit : H1=5.1398, H(c_t|c_{t-1})=4.2043
+23-byte hex/UUID F-subset ([0-9], [A-F], [a-f], '-'):
+  all retained rows in subset:   7912849 (134116.1/blk = 523.9 KiB of edges[], max 609.6 KiB; 66.67% of m)
+  literal rows in subset     :   7612768 (83.28% of all lit; 96.21% of subset is literal!)
+  P(next is hex-lit | cur is hex-lit) = 0.8138
+  irreducible random hash+uuid literal bytes = 4332995 (36.51% of m visits; >= 2.21 MB Shannon floor)
+  share of total SHA-1 chars literal = 80.95% (1976594/2441720)
+  share of total UUID  chars literal = 99.91% (2356401/2358540)

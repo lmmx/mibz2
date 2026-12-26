@@ -1,0 +1,6 @@
+=== x1 (233 blocks, total_lit=21672913) ===
+Literal 4-grams: freq==1: 27.02%, freq<=16: 87.58%, LZ-seen-before: 57.36%
+Literal 8-grams: freq==1: 51.21%, freq<=16: 93.68%, LZ-seen-before: 39.25%
+UUIDs: total=221253, freq==1=221253 (100.0000%)
+SHA-1: total=227051, freq==1=18826 (8.29%), <=16=118443 (52.17%), >16=108608 (47.83%)
+  lits in SHA-1 <=16: 4474182 (37.77/40); lits in SHA-1 >16: 28 (0.00/40)

@@ -1,0 +1,6 @@
+=== distinct (119 blocks, total_lit=18465087) ===
+Literal 4-grams: freq==1: 25.29%, freq<=16: 78.06%, LZ-seen-before: 59.81%
+Literal 8-grams: freq==1: 50.10%, freq<=16: 90.43%, LZ-seen-before: 38.50%
+UUIDs: total=131123, freq==1=131110 (99.9901%)
+SHA-1: total=122757, freq==1=48268 (39.32%), <=16=100537 (81.90%), >16=22220 (18.10%)
+  lits in SHA-1 <=16: 3989842 (39.69/40); lits in SHA-1 >16: 94 (0.00/40)

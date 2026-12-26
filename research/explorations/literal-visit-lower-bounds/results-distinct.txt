@@ -1,0 +1,138 @@
+
+==================== distinct-TRAIN/DEV (60 blocks) ====================
+n=53996782 m=12148478 (m/n=0.2250, n/m=4.445) thin_runs=6851458 strips=205175
+visits: lit=9323620 (76.75% m, 17.27% B) | short=2192880 (18.05% m, 21.10% B, mean 5.19B) | long=631978 (5.20% m, 61.64% B, mean 52.66B)
+clustering: P(psi(x) in R | x in R)=0.7675 vs P(R)=0.2250 (3.41x); S->R exit rate=0.0675
+I2 literal bands (max): 99584 (1659.7/blk, 93.63 rows/band) = nonlit:32238 + fbucket:5212 + gap_qrank:62074 (+60 first); gap_qrank/lit_pairs=0.6730%; row_jumps_inside_lit_band=5810244 (96837.4/blk)
+Literal band width distribution:
+        1:    7347 bands ( 7.38%),      7347 lit rows ( 0.08%)
+     2..3:    6947 bands ( 6.98%),     16764 lit rows ( 0.18%)
+     4..7:    8610 bands ( 8.65%),     46289 lit rows ( 0.50%)
+    8..15:   13032 bands (13.09%),    147303 lit rows ( 1.58%)
+   16..31:   16185 bands (16.25%),    365968 lit rows ( 3.93%)
+   32..63:   15875 bands (15.94%),    719019 lit rows ( 7.71%)
+  64..255:   22611 bands (22.71%),   2876615 lit rows (30.85%)
+     256+:    8977 bands ( 9.01%),   5144315 lit rows (55.18%)
+Thin-run width breakdown (w=1..16):
+  w= 1:  4990406 runs (72.84%) | pure_lit  83.2% | mixed   0.0% | pure_nl  16.8% | lit_share  83.2%
+  w= 2:   919035 runs (13.41%) | pure_lit  77.9% | mixed   0.1% | pure_nl  22.0% | lit_share  77.9%
+  w= 3:   303340 runs ( 4.43%) | pure_lit  73.8% | mixed   0.3% | pure_nl  25.9% | lit_share  74.0%
+  w= 4:   193086 runs ( 2.82%) | pure_lit  74.2% | mixed   0.4% | pure_nl  25.4% | lit_share  74.4%
+  w= 5:   105286 runs ( 1.54%) | pure_lit  71.3% | mixed   0.6% | pure_nl  28.1% | lit_share  71.6%
+  w= 6:    81158 runs ( 1.18%) | pure_lit  72.0% | mixed   0.6% | pure_nl  27.4% | lit_share  72.3%
+  w= 7:    49332 runs ( 0.72%) | pure_lit  69.3% | mixed   0.9% | pure_nl  29.8% | lit_share  69.8%
+  w= 8:    49558 runs ( 0.72%) | pure_lit  70.9% | mixed   0.8% | pure_nl  28.3% | lit_share  71.3%
+  w=16:    13342 runs ( 0.19%) | pure_lit  62.6% | mixed   2.2% | pure_nl  35.2% | lit_share  63.4%
+  ALL thin runs: pure_lit=5542776 (80.90%), mixed=7829 (0.11%), pure_nl=1300853 (18.99%)
+Repetition: distinct_lit_bytes=93.7/blk, distinct_(L,F)_pairs=2240.1/blk | top1=6.49%, top8=44.63%, top32=93.46%
+Markov text-order: P(lit|lit)=0.8365, P(lit|nonlit)=0.5397, P(same_byte|lit->lit)=0.0535
+Literal text-order streaks (1524728 streaks, mean 6.11, max 268):
+        1:   531099 streaks (34.83%),    531099 lit rows ( 5.70%)
+        2:   156397 streaks (10.26%),    312794 lit rows ( 3.35%)
+     3..4:   448336 streaks (29.40%),   1593839 lit rows (17.09%)
+     5..8:   179705 streaks (11.79%),   1128787 lit rows (12.11%)
+    9..16:    72276 streaks ( 4.74%),    789266 lit rows ( 8.47%)
+   17..32:    21753 streaks ( 1.43%),    482344 lit rows ( 5.17%)
+   33..64:   114990 streaks ( 7.54%),   4469715 lit rows (47.94%)
+  65..128:      158 streaks ( 0.01%),     13156 lit rows ( 0.14%)
+     129+:       14 streaks ( 0.00%),      2620 lit rows ( 0.03%)
+Physical layout edges[..m] 64B lines (759311 total): pure_lit=73.36%, mixed=5.81%, pure_nl=20.82%
+Hop distance |psi_R(x)-x| (lit vs non-lit):
+  lit   : same_line=0.014%, <=32KiB=14.84%, 32..256KiB=55.02%, >256KiB=30.14%
+  nonlit: same_line=0.014%, <=32KiB=16.54%, 32..256KiB=39.36%, >256KiB=44.09%
+Chase N= 96 L=12 Q=32: turns=15344256 (waste 20.83%: partial 0.59%, idle_tail 20.24%) | rounds_lt12=29.26% rounds_1to3=17.71% | max_seg=10956 (mean 2109, 5.19x) | pages=840.1/blk (420.1 KiB)
+Chase N=192 L=12 Q=32: turns=14100864 (waste 13.85%: partial 1.27%, idle_tail 12.57%) | rounds_lt12=17.43% rounds_1to3=10.97% | max_seg=6273 (mean 1055, 5.95x) | pages=889.9/blk (444.9 KiB)
+Chase N=384 L=12 Q=32: turns=13301760 (waste 8.67%: partial 2.72%, idle_tail 5.95%) | rounds_lt12=8.58% rounds_1to3=5.21% | max_seg=3483 (mean 527, 6.61x) | pages=997.0/blk (498.5 KiB)
+Chase N=96 tail literal share: 76.34% vs block overall 76.75%
+
+==================== distinct-HELD (59 blocks) ====================
+n=53097879 m=11868961 (m/n=0.2235, n/m=4.474) thin_runs=6759276 strips=196011
+visits: lit=9141467 (77.02% m, 17.22% B) | short=2105353 (17.74% m, 20.53% B, mean 5.18B) | long=622141 (5.24% m, 62.26% B, mean 53.13B)
+clustering: P(psi(x) in R | x in R)=0.7702 vs P(R)=0.2235 (3.45x); S->R exit rate=0.0662
+I2 literal bands (max): 96028 (1627.6/blk, 95.20 rows/band) = nonlit:31111 + fbucket:5122 + gap_qrank:59736 (+59 first); gap_qrank/lit_pairs=0.6604%; row_jumps_inside_lit_band=5747290 (97411.7/blk)
+Literal band width distribution:
+        1:    7201 bands ( 7.50%),      7201 lit rows ( 0.08%)
+     2..3:    6772 bands ( 7.05%),     16261 lit rows ( 0.18%)
+     4..7:    8400 bands ( 8.75%),     45205 lit rows ( 0.49%)
+    8..15:   12436 bands (12.95%),    140919 lit rows ( 1.54%)
+   16..31:   15522 bands (16.16%),    351278 lit rows ( 3.84%)
+   32..63:   15110 bands (15.73%),    685708 lit rows ( 7.50%)
+  64..255:   21715 bands (22.61%),   2773931 lit rows (30.34%)
+     256+:    8872 bands ( 9.24%),   5120964 lit rows (56.02%)
+Thin-run width breakdown (w=1..16):
+  w= 1:  4930522 runs (72.94%) | pure_lit  83.5% | mixed   0.0% | pure_nl  16.5% | lit_share  83.5%
+  w= 2:   933518 runs (13.81%) | pure_lit  78.2% | mixed   0.1% | pure_nl  21.7% | lit_share  78.3%
+  w= 3:   282553 runs ( 4.18%) | pure_lit  73.4% | mixed   0.4% | pure_nl  26.3% | lit_share  73.6%
+  w= 4:   186629 runs ( 2.76%) | pure_lit  73.8% | mixed   0.4% | pure_nl  25.8% | lit_share  74.0%
+  w= 5:   100598 runs ( 1.49%) | pure_lit  71.6% | mixed   0.6% | pure_nl  27.8% | lit_share  71.9%
+  w= 6:    78601 runs ( 1.16%) | pure_lit  72.0% | mixed   0.7% | pure_nl  27.4% | lit_share  72.3%
+  w= 7:    48787 runs ( 0.72%) | pure_lit  67.9% | mixed   0.8% | pure_nl  31.3% | lit_share  68.3%
+  w= 8:    44933 runs ( 0.66%) | pure_lit  71.3% | mixed   1.0% | pure_nl  27.8% | lit_share  71.8%
+  w=16:    12294 runs ( 0.18%) | pure_lit  61.3% | mixed   2.3% | pure_nl  36.4% | lit_share  62.3%
+  ALL thin runs: pure_lit=5488121 (81.19%), mixed=7654 (0.11%), pure_nl=1263501 (18.69%)
+Repetition: distinct_lit_bytes=93.7/blk, distinct_(L,F)_pairs=2255.7/blk | top1=6.50%, top8=45.05%, top32=93.60%
+Markov text-order: P(lit|lit)=0.8389, P(lit|nonlit)=0.5401, P(same_byte|lit->lit)=0.0536
+Literal text-order streaks (1473125 streaks, mean 6.21, max 267):
+        1:   506465 streaks (34.38%),    506465 lit rows ( 5.54%)
+        2:   148956 streaks (10.11%),    297912 lit rows ( 3.26%)
+     3..4:   438967 streaks (29.80%),   1560334 lit rows (17.07%)
+     5..8:   174318 streaks (11.83%),   1097015 lit rows (12.00%)
+    9..16:    68593 streaks ( 4.66%),    749770 lit rows ( 8.20%)
+   17..32:    21164 streaks ( 1.44%),    468109 lit rows ( 5.12%)
+   33..64:   114500 streaks ( 7.77%),   4448088 lit rows (48.66%)
+  65..128:      151 streaks ( 0.01%),     11975 lit rows ( 0.13%)
+     129+:       11 streaks ( 0.00%),      1799 lit rows ( 0.02%)
+Physical layout edges[..m] 64B lines (741835 total): pure_lit=73.68%, mixed=5.74%, pure_nl=20.58%
+Hop distance |psi_R(x)-x| (lit vs non-lit):
+  lit   : same_line=0.014%, <=32KiB=14.88%, 32..256KiB=55.06%, >256KiB=30.05%
+  nonlit: same_line=0.012%, <=32KiB=16.60%, 32..256KiB=39.01%, >256KiB=44.39%
+Chase N= 96 L=12 Q=32: turns=14870016 (waste 20.18%: partial 0.61%, idle_tail 19.58%) | rounds_lt12=28.09% rounds_1to3=17.60% | max_seg=10227 (mean 2096, 4.88x) | pages=835.5/blk (417.8 KiB)
+Chase N=192 L=12 Q=32: turns=13744896 (waste 13.65%: partial 1.30%, idle_tail 12.35%) | rounds_lt12=17.44% rounds_1to3=10.97% | max_seg=6007 (mean 1048, 5.73x) | pages=885.5/blk (442.8 KiB)
+Chase N=384 L=12 Q=32: turns=13064448 (waste 9.15%: partial 2.73%, idle_tail 6.42%) | rounds_lt12=9.17% rounds_1to3=5.51% | max_seg=3548 (mean 524, 6.77x) | pages=992.6/blk (496.3 KiB)
+Chase N=96 tail literal share: 76.36% vs block overall 77.02%
+
+==================== distinct-ALL (119 blocks) ====================
+n=107094661 m=24017439 (m/n=0.2243, n/m=4.459) thin_runs=13610734 strips=401186
+visits: lit=18465087 (76.88% m, 17.24% B) | short=4298233 (17.90% m, 20.81% B, mean 5.19B) | long=1254119 (5.22% m, 61.94% B, mean 52.90B)
+clustering: P(psi(x) in R | x in R)=0.7688 vs P(R)=0.2243 (3.43x); S->R exit rate=0.0668
+I2 literal bands (max): 195612 (1643.8/blk, 94.40 rows/band) = nonlit:63349 + fbucket:10334 + gap_qrank:121810 (+119 first); gap_qrank/lit_pairs=0.6667%; row_jumps_inside_lit_band=11557534 (97122.1/blk)
+Literal band width distribution:
+        1:   14548 bands ( 7.44%),     14548 lit rows ( 0.08%)
+     2..3:   13719 bands ( 7.01%),     33025 lit rows ( 0.18%)
+     4..7:   17010 bands ( 8.70%),     91494 lit rows ( 0.50%)
+    8..15:   25468 bands (13.02%),    288222 lit rows ( 1.56%)
+   16..31:   31707 bands (16.21%),    717246 lit rows ( 3.88%)
+   32..63:   30985 bands (15.84%),   1404727 lit rows ( 7.61%)
+  64..255:   44326 bands (22.66%),   5650546 lit rows (30.60%)
+     256+:   17849 bands ( 9.12%),  10265279 lit rows (55.59%)
+Thin-run width breakdown (w=1..16):
+  w= 1:  9920928 runs (72.89%) | pure_lit  83.4% | mixed   0.0% | pure_nl  16.6% | lit_share  83.4%
+  w= 2:  1852553 runs (13.61%) | pure_lit  78.0% | mixed   0.1% | pure_nl  21.8% | lit_share  78.1%
+  w= 3:   585893 runs ( 4.30%) | pure_lit  73.6% | mixed   0.3% | pure_nl  26.1% | lit_share  73.8%
+  w= 4:   379715 runs ( 2.79%) | pure_lit  74.0% | mixed   0.4% | pure_nl  25.6% | lit_share  74.2%
+  w= 5:   205884 runs ( 1.51%) | pure_lit  71.5% | mixed   0.6% | pure_nl  27.9% | lit_share  71.8%
+  w= 6:   159759 runs ( 1.17%) | pure_lit  72.0% | mixed   0.6% | pure_nl  27.4% | lit_share  72.3%
+  w= 7:    98119 runs ( 0.72%) | pure_lit  68.6% | mixed   0.9% | pure_nl  30.5% | lit_share  69.1%
+  w= 8:    94491 runs ( 0.69%) | pure_lit  71.1% | mixed   0.9% | pure_nl  28.0% | lit_share  71.5%
+  w=16:    25636 runs ( 0.19%) | pure_lit  62.0% | mixed   2.3% | pure_nl  35.7% | lit_share  62.9%
+  ALL thin runs: pure_lit=11030897 (81.05%), mixed=15483 (0.11%), pure_nl=2564354 (18.84%)
+Repetition: distinct_lit_bytes=93.7/blk, distinct_(L,F)_pairs=2247.8/blk | top1=6.49%, top8=44.84%, top32=93.53%
+Markov text-order: P(lit|lit)=0.8376, P(lit|nonlit)=0.5399, P(same_byte|lit->lit)=0.0535
+Literal text-order streaks (2997853 streaks, mean 6.16, max 268):
+        1:  1037564 streaks (34.61%),   1037564 lit rows ( 5.62%)
+        2:   305353 streaks (10.19%),    610706 lit rows ( 3.31%)
+     3..4:   887303 streaks (29.60%),   3154173 lit rows (17.08%)
+     5..8:   354023 streaks (11.81%),   2225802 lit rows (12.05%)
+    9..16:   140869 streaks ( 4.70%),   1539036 lit rows ( 8.33%)
+   17..32:    42917 streaks ( 1.43%),    950453 lit rows ( 5.15%)
+   33..64:   229490 streaks ( 7.66%),   8917803 lit rows (48.30%)
+  65..128:      309 streaks ( 0.01%),     25131 lit rows ( 0.14%)
+     129+:       25 streaks ( 0.00%),      4419 lit rows ( 0.02%)
+Physical layout edges[..m] 64B lines (1501146 total): pure_lit=73.52%, mixed=5.78%, pure_nl=20.70%
+Hop distance |psi_R(x)-x| (lit vs non-lit):
+  lit   : same_line=0.014%, <=32KiB=14.86%, 32..256KiB=55.04%, >256KiB=30.10%
+  nonlit: same_line=0.013%, <=32KiB=16.57%, 32..256KiB=39.19%, >256KiB=44.24%
+Chase N= 96 L=12 Q=32: turns=30214272 (waste 20.51%: partial 0.60%, idle_tail 19.91%) | rounds_lt12=28.68% rounds_1to3=17.66% | max_seg=10594 (mean 2102, 5.04x) | pages=837.8/blk (418.9 KiB)
+Chase N=192 L=12 Q=32: turns=27845760 (waste 13.75%: partial 1.29%, idle_tail 12.46%) | rounds_lt12=17.43% rounds_1to3=10.97% | max_seg=6141 (mean 1051, 5.84x) | pages=887.7/blk (443.8 KiB)
+Chase N=384 L=12 Q=32: turns=26366208 (waste 8.91%: partial 2.73%, idle_tail 6.18%) | rounds_lt12=8.87% rounds_1to3=5.36% | max_seg=3515 (mean 526, 6.69x) | pages=994.8/blk (497.4 KiB)
+Chase N=96 tail literal share: 76.35% vs block overall 76.88%
