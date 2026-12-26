@@ -43,6 +43,7 @@ pub struct Ranks {
     one: Vec<u64>,
     /// three words a strip: first row, retained rows of its byte before it, `width << 8 | byte`
     pub(crate) strips: Vec<u32>,
+    pub(crate) strip_count: usize,
     pub(crate) queues: RankQueues,
     pub(crate) rows: Table,
     pub(crate) thin: Table,
@@ -95,7 +96,7 @@ pub(crate) fn try_front(
     let records = unsafe { attempt(b, r, out, short) }?;
     let t = &*r;
     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
-    (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
+    (t.m > 0 && t.m <= cap.m && t.strip_count <= cap.strips).then_some(t.n)
 }
 
 /// Whether the block has more strips than any construction here takes, which is otherwise known
@@ -193,6 +194,24 @@ unsafe fn attempt(
     out: &mut Vec<u8>,
     short: bool,
 ) -> Option<usize> {
+    let mut strips = std::mem::take(&mut r.strips);
+    let res = attempt_into(b, r, out, &mut strips, short);
+    if res.is_some() {
+        // Preserve exact `r.strips.len() == 3 * strip_count` invariant for `settled-ranks` callers.
+        strips.set_len(r.strip_count * 3);
+    }
+    r.strips = strips;
+    res
+}
+
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+unsafe fn attempt_into(
+    b: &crate::block::CompactSymbols,
+    r: &mut Ranks,
+    out: &mut Vec<u8>,
+    strips: &mut Vec<u32>,
+    short: bool,
+) -> Option<usize> {
     let syms = &b.syms.bytes;
     bitmaps(syms, r);
     let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
@@ -208,7 +227,7 @@ unsafe fn attempt(
     if short && out.is_empty() {
         *out = vec![0; ROOM];
     }
-    front(b, syms, literals, r, out)
+    front(b, syms, literals, r, out, strips)
 }
 
 /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
@@ -290,6 +309,7 @@ unsafe fn front(
     literals: usize,
     f: &mut Ranks,
     dst: &mut Vec<u8>,
+    strips: &mut Vec<u32>,
 ) -> Option<usize> {
     use std::arch::x86_64::*;
     use std::mem::MaybeUninit;
@@ -344,9 +364,11 @@ unsafe fn front(
     // (by the block's bound, not its symbols: one size for every block of a file, so the list is
     // allocated once)
     let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
-    f.strips.clear();
-    f.strips.reserve(3 * strip_cap);
-    let strip0 = f.strips.as_mut_ptr();
+    let min_len = 3 * strip_cap;
+    if strips.len() < min_len {
+        strips.reserve(min_len - strips.len());
+    }
+    let strip0 = strips.as_mut_ptr();
     let mut sout = strip0;
     let strip_end = strip0.add(3 * strip_cap);
 
@@ -558,7 +580,11 @@ unsafe fn front(
     if n > b.max_len || p as usize >= n {
         return None;
     }
-    f.strips.set_len(sout.offset_from(strip0) as usize);
+    let sw = sout.offset_from(strip0) as usize;
+    f.strip_count = sw / 3;
+    if strips.len() < sw {
+        strips.set_len(sw);
+    }
     f.queues.finish(heads, in_out, chunks, epoch);
     for a in 0..256 {
         f.thin.0[a] = done[a].wrapping_add(slots[a].cur);
@@ -999,4 +1025,25 @@ mod tests {
         b.syms.bytes.clear();
         assert!(run(&b, N9).is_none());
     }
+}
+
+pub(crate) fn try_front_into(
+    b: &crate::block::CompactSymbols,
+    r: &mut Ranks,
+    out: &mut Vec<u8>,
+    strips: &mut Vec<u32>,
+    k: Kernels,
+    short: bool,
+) -> Option<usize> {
+    if !k.avx2 || !std::is_x86_feature_detected!("bmi2") || !std::is_x86_feature_detected!("lzcnt") {
+        return None;
+    }
+    if b.syms.bytes.is_empty() || b.max_len == 0 || b.max_len > 900_000 {
+        return None;
+    }
+    // SAFETY: AVX2, BMI2 (which implies BMI1), LZCNT, and POPCNT checked/implied on x86-64.
+    let records = unsafe { attempt_into(b, r, out, strips, short) }?;
+    let t = &*r;
+    let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
+    (t.m > 0 && t.m <= cap.m && t.strip_count <= cap.strips).then_some(t.n)
 }

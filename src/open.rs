@@ -747,7 +747,29 @@ impl Kernel {
         out: &mut [u8],
         avx2: bool,
     ) -> Option<(Counts, u32, u32)> {
-        let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
+        self.construct_ranks_inner(r, r.strips.len() / 3, false, out, avx2)
+    }
+
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn construct_ranks_inplace(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        out: &mut [u8],
+        avx2: bool,
+    ) -> Option<(Counts, u32, u32)> {
+        self.construct_ranks_inner(r, r.strip_count, true, out, avx2)
+    }
+
+    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    fn construct_ranks_inner(
+        &mut self,
+        r: &crate::runs::ranks::Ranks,
+        ns: usize,
+        inplace: bool,
+        out: &mut [u8],
+        avx2: bool,
+    ) -> Option<(Counts, u32, u32)> {
+        let (m, n) = (r.m, r.n);
         let heads = r.queues.heads.as_ref()?;
         if self.wide(ns) {
             return None;
@@ -764,7 +786,9 @@ impl Kernel {
         if self.edges.len() < need {
             self.edges.resize(need, 0);
         }
-        self.edges[..3 * ns].copy_from_slice(&r.strips);
+        if !inplace {
+            self.edges[..3 * ns].copy_from_slice(&r.strips[..3 * ns]);
+        }
         self.tiles.clear();
         self.bands.clear();
         self.spelling.clear();
@@ -3811,6 +3835,30 @@ impl OpenCellsOf<false> {
 
     /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+    pub(crate) fn strips_buf_mut(&mut self) -> &mut Vec<u32> {
+        &mut self.open.edges
+    }
+
+    pub(crate) fn try_program_ranks_inplace(
+        &mut self,
+        ranks: &crate::runs::ranks::Ranks,
+        n: usize,
+        work: &mut [u8],
+        scratch: &mut Vec<u8>,
+        plan: &mut Program,
+        k: Kernels,
+    ) -> Option<usize> {
+        self.open.rle_meta.enabled = true;
+        let built = self.open.construct_ranks_inplace(ranks, work, k.avx2);
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        if captured.is_some() {
+            kernel_hit!(ProgramCaptured);
+        }
+        captured
+    }
+
     pub(crate) fn try_program_ranks(
         &mut self,
         ranks: &crate::runs::ranks::Ranks,

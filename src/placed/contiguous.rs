@@ -30,6 +30,52 @@ pub(crate) const MAX_OUTPUT: usize = 1 << 30;
 /// `MAX_OUTPUT`, for benchmarks
 #[doc(hidden)]
 pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
+pub fn sm_bench_pf(data: &[u8]) -> (f64, f64, Vec<u8>, usize, usize) {
+    let k = Kernels::detect();
+    let mut dec = Decoder::default();
+    let mut buf = Buffer::default();
+    let mut out = Vec::new();
+    let mut pos = 0u64;
+    let mut cur_level = 9u32;
+    let mut plan_ns = 0u128;
+    let mut fin_ns = 0u128;
+    let mut nblocks = 0usize;
+    let mut nprog = 0usize;
+    while (pos / 8) as usize + 4 <= data.len() {
+        let bi = (pos / 8) as usize;
+        if pos % 8 == 0 && bi + 4 <= data.len() && &data[bi..bi + 3] == b"BZh" && (b'1'..=b'9').contains(&data[bi + 3]) {
+            cur_level = u32::from(data[bi + 3] - b'0');
+            pos += 32;
+            continue;
+        }
+        let m48 = read48(data, pos);
+        if m48 == Some(END_MAGIC) {
+            pos = (pos + 48 + 32).div_ceil(8) * 8;
+            continue;
+        }
+        if m48 != Some(BLOCK_MAGIC) {
+            pos += 1;
+            continue;
+        }
+        let t0 = std::time::Instant::now();
+        if let Some(plan) = dec.plan(data, pos, cur_level, &mut buf, k) {
+            plan_ns += t0.elapsed().as_nanos();
+            let start_len = out.len();
+            out.resize(start_len + plan.len, 0);
+            let t1 = std::time::Instant::now();
+            let crc = buf.finish(&mut out[start_len..], k).expect("finish");
+            fin_ns += t1.elapsed().as_nanos();
+            assert_eq!(crc, plan.crc, "crc mismatch block {nblocks}");
+            if buf.program.as_ref().is_some_and(|p| p.len != 0) { nprog += 1; }
+            pos = plan.end;
+            nblocks += 1;
+        } else {
+            pos += 1;
+        }
+    }
+    (plan_ns as f64 / 1e6, fin_ns as f64 / 1e6, out, nblocks, nprog)
+}
+
 /// Budget one production assembly piece per block. The format's 900,000
 /// rows limit the inverted input to RLE1, not the number of output bytes.
 const PER_BLOCK: usize = 1 << 20;
@@ -147,10 +193,10 @@ impl Decoder {
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             if b.max_len >= 65_536 {
-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
+                if let Some(n) = runs::ranks::try_front_into(&b, &mut self.ranks, &mut s.rle, s.inverse.strips_buf_mut(), k, false) {
                     if n >= 65_536 {
                         let program = buf.program.get_or_insert_with(Box::default);
-                        if let Some(len) = s.inverse.try_program_ranks(
+                        if let Some(len) = s.inverse.try_program_ranks_inplace(
                             &self.ranks,
                             n,
                             &mut s.rle,
