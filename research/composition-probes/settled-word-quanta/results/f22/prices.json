@@ -1,0 +1,6144 @@
+{
+ "D": {
+  "A64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reslice": 0.07905087891284962,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.967134325156284,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.29820421642803285,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11220051108041673,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11220051108041673,
+   "name": "Retain 64 KiB view + advance a mark slice",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "measure count": 268645,
+     "relative position": 776661,
+     "reslice": 581253,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3335566,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11220051108041673,
+   "stress": -0.4747990940876008,
+   "stress_ms": 0.06466376173520416,
+   "total": 1.0430490335327107,
+   "wall_ms": 125.64503846942932,
+   "width": 64
+  },
+  "AB64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reslice": 0.07905087891284962,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.955221062187956,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.286290953459706,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11634580435267594,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11634580435267594,
+   "name": "Retain 64 KiB view with CRC bias + advance a mark slice",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "measure count": 268645,
+     "relative position": 776661,
+     "reslice": 581253,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3423163,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11634580435266173,
+   "stress": -0.4686002466293928,
+   "stress_ms": 0.06984537832552462,
+   "total": 1.04719432680497,
+   "wall_ms": 125.64089317615708,
+   "width": 64
+  },
+  "B128": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.929161402948337,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 128 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.4886048423044542,
+   "stress_ms": 0.0531235368007259,
+   "total": 1.0250882065950861,
+   "wall_ms": 125.66299929636695,
+   "width": 128
+  },
+  "B16": {
+   "added": {
+    "exhausted proof": 0.0001457928685005923,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.0144457340544738,
+    "outcome changes": 0.00027912301443967997,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258
+   },
+   "combined": {
+    "added": 10.929514510403509,
+    "removed": 13.875166079259536
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2605844016752575,
+    "ceiling": 0.6247610657551258,
+    "removed": 0.531046905891857
+   },
+   "delta": 0.0941090952249084,
+   "family": "bias",
+   "free_ms": 0.26006635157735425,
+   "high": 0.09404434684282137,
+   "name": "Retain 16 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 1072,
+     "ineligible page": 0,
+     "mark origin": 106218,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53109
+    },
+    "ops": 2839133,
+    "removed": {
+     "clamp and address": 4593804
+    },
+    "shifts": 64
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857
+   },
+   "risk": "bias",
+   "saved_ms": 0.09410909522489419,
+   "stress": -0.4887968905117219,
+   "stress_ms": 0.05296300370429208,
+   "total": 1.0249576176772024,
+   "wall_ms": 125.66312988528485,
+   "width": 16
+  },
+  "B256": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.929161402948337,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 256 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.4886048423044542,
+   "stress_ms": 0.0531235368007259,
+   "total": 1.0250882065950861,
+   "wall_ms": 125.66299929636695,
+   "width": 256
+  },
+  "B32": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.929161402948337,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 32 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.4886048423044542,
+   "stress_ms": 0.0531235368007259,
+   "total": 1.0250882065950861,
+   "wall_ms": 125.66299929636695,
+   "width": 32
+  },
+  "B512": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.929161402948337,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 512 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.4886048423044542,
+   "stress_ms": 0.0531235368007259,
+   "total": 1.0250882065950861,
+   "wall_ms": 125.66299929636695,
+   "width": 512
+  },
+  "B64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.839634245627401,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.17070413689914968,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.12539121029588784,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.12539121029588784,
+   "name": "Retain 64 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3498057,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.12539121029587363,
+   "stress": -0.4420210312130024,
+   "stress_ms": 0.09206294449207064,
+   "total": 1.0562397327481818,
+   "wall_ms": 125.63184777021387,
+   "width": 64
+  },
+  "D64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.10836951035620573,
+    "relative position": 0.10562652522624862,
+    "return": 0.011235026928016726,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.026731088969065,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.3578009802408142,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.0914634498119824,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.06632489046620549,
+   "name": "Retain 64 KiB view + commit cursor only on dirty pages",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live count": 193751,
+     "load and test": 214916,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "return": 82610,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3694187,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.0914634498119824,
+   "stress": -0.5058091749412057,
+   "stress_ms": 0.038742435149671905,
+   "total": 1.0223119722642764,
+   "wall_ms": 125.66577553069776,
+   "width": 64
+  },
+  "DB64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.10836951035620573,
+    "relative position": 0.10562652522624862,
+    "return": 0.011235026928016726,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.014817826000739,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.34588771727248735,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.09560874308424161,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.07047018373845049,
+   "name": "Retain 64 KiB view with CRC bias + commit cursor only on dirty pages",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live count": 193751,
+     "load and test": 214916,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "return": 82610,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3781784,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.09560874308424161,
+   "stress": -0.49961032748301193,
+   "stress_ms": 0.043924051739978154,
+   "total": 1.0264572655365356,
+   "wall_ms": 125.6616302374255,
+   "width": 64
+  },
+  "E64": {
+   "added": {
+    "end bias and ordering": 0.10540117188379948,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.956948680479528,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.28801857175127604,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11574466892065516,
+   "family": "end",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11574466892065516,
+   "name": "Retain 64 KiB view + narrow continuation end",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. The end, unlike the start, can be past 65,535.",
+   "raw": {
+    "added": {
+     "end bias and ordering": 775004,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3410460,
+    "removed": {
+     "clamp and address": 4593996,
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "end",
+   "saved_ms": 0.11574466892065516,
+   "stress": -0.46949918105934785,
+   "stress_ms": 0.06909395903551285,
+   "total": 1.0465931913729491,
+   "wall_ms": 125.64149431158908,
+   "width": 64
+  },
+  "EB64": {
+   "added": {
+    "end bias and ordering": 0.10540117188379948,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.9450354175112,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2761053087829492,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11988996219291437,
+   "family": "end",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11988996219291437,
+   "name": "Retain 64 KiB view with CRC bias + narrow continuation end",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The end, unlike the start, can be past 65,535.",
+   "raw": {
+    "added": {
+     "end bias and ordering": 775004,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3498057,
+    "removed": {
+     "clamp and address": 4593996,
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "end",
+   "saved_ms": 0.11988996219291437,
+   "stress": -0.46330033360113987,
+   "stress_ms": 0.07427557562583331,
+   "total": 1.0507384846452084,
+   "wall_ms": 125.63734901831683,
+   "width": 64
+  },
+  "H128": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.0048647489797259205,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.03771649732616175,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.053905281118371985
+   },
+   "combined": {
+    "added": 11.058364829269962,
+    "removed": 13.921007763542372
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.38943472054171197,
+    "ceiling": 0.6786924590290503,
+    "removed": 0.5768885901746927
+   },
+   "delta": 0.06522572923246628,
+   "family": "whole",
+   "free_ms": 0.28251611910132857,
+   "high": 0.05647660410279798,
+   "name": "Retain 128 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 35770,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 2881901,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 396360
+    },
+    "shifts": 8648
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.04581948895061619
+   },
+   "risk": "whole",
+   "saved_ms": 0.06522572923246628,
+   "stress": -0.5386677139246245,
+   "stress_ms": 0.01127598241342298,
+   "total": 0.9960742516847603,
+   "wall_ms": 125.69201325127727,
+   "width": 128
+  },
+  "H16": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.0001457928685005923,
+    "extra loop": 0.0001340967988261045,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.0144457340544738,
+    "outcome changes": 0.004527026390443559,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258,
+    "following guard": 6.0384359714797564e-05
+   },
+   "combined": {
+    "added": 11.020518690594077,
+    "removed": 13.875217405965293
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.3515885818658256,
+    "ceiling": 0.6248214501148406,
+    "removed": 0.5310982325976146
+   },
+   "delta": 0.06246148930492268,
+   "family": "whole",
+   "free_ms": 0.26009148749088046,
+   "high": 0.0614113514829171,
+   "name": "Retain 16 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 1072,
+     "extra loop": 986,
+     "ineligible page": 0,
+     "mark origin": 106218,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53109
+    },
+    "ops": 2520129,
+    "removed": {
+     "clamp and address": 4593804,
+     "following guard": 444
+    },
+    "shifts": 1038
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857,
+    "following guard": 5.1326705757577924e-05
+   },
+   "risk": "whole",
+   "saved_ms": 0.06246148930492268,
+   "stress": -0.5361300143366208,
+   "stress_ms": 0.013397245499035648,
+   "total": 0.9933100117572167,
+   "wall_ms": 125.69477749120482,
+   "width": 16
+  },
+  "H256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.15365045130888544
+   },
+   "combined": {
+    "added": 11.039532138613533,
+    "removed": 14.005791158204307
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.3706020298852823,
+    "ceiling": 0.7784376292195637,
+    "removed": 0.661671984836629
+   },
+   "delta": 0.10127958471348109,
+   "family": "whole",
+   "free_ms": 0.32403657215253767,
+   "high": 0.09830115913742077,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3570875,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 1129776
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.1306028836125526
+   },
+   "risk": "whole",
+   "saved_ms": 0.10127958471348109,
+   "stress": -0.4971053228415059,
+   "stress_ms": 0.046017985119803484,
+   "total": 1.032128107165775,
+   "wall_ms": 125.65595939579626,
+   "width": 256
+  },
+  "H32": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.00045723472378637246,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.014156770388612518,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.0006340357770053743
+   },
+   "combined": {
+    "added": 11.030397588076474,
+    "removed": 13.87572720500221
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.36146747934822315,
+    "ceiling": 0.6254212136876837,
+    "removed": 0.531608031634531
+   },
+   "delta": 0.05920145375829122,
+   "family": "whole",
+   "free_ms": 0.260341148253607,
+   "high": 0.05591749675424751,
+   "name": "Retain 32 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 3362,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 2522611,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 4662
+    },
+    "shifts": 3246
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.0005389304104545682
+   },
+   "risk": "whole",
+   "saved_ms": 0.05920145375829122,
+   "stress": -0.5410793266158151,
+   "stress_ms": 0.00926011536486726,
+   "total": 0.9900499762105852,
+   "wall_ms": 125.69803752675145,
+   "width": 32
+  },
+  "H512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.1635230221206345
+   },
+   "combined": {
+    "added": 11.037303457313408,
+    "removed": 14.014182843394295
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.3683733485851571,
+    "ceiling": 0.7883102000313127,
+    "removed": 0.6700636700266157
+   },
+   "delta": 0.1049750066879227,
+   "family": "whole",
+   "free_ms": 0.32814618078923685,
+   "high": 0.10266834557602067,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3638561,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 1202368
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.13899456880253933
+   },
+   "risk": "whole",
+   "saved_ms": 0.10497500668790849,
+   "stress": -0.4928018188758898,
+   "stress_ms": 0.0496152840846662,
+   "total": 1.0358235291402167,
+   "wall_ms": 125.65226397382183,
+   "width": 512
+  },
+  "H64": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.0010238140989481891,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.030223788907296593,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.003243347320897505
+   },
+   "combined": {
+    "added": 10.957504028649383,
+    "removed": 13.877945119814518
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.28857391992113257,
+    "ceiling": 0.6280305252315758,
+    "removed": 0.5338259464468393
+   },
+   "delta": 0.08533695413811415,
+   "family": "whole",
+   "free_ms": 0.26142731410251197,
+   "high": 0.07832591839010661,
+   "name": "Retain 64 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 7528,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3195915,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 23848
+    },
+    "shifts": 6930
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.002756845222762879
+   },
+   "risk": "whole",
+   "saved_ms": 0.08533695413809994,
+   "stress": -0.5023195856421125,
+   "stress_ms": 0.04165938284478443,
+   "total": 1.0161854765904081,
+   "wall_ms": 125.67190202637164,
+   "width": 64
+  },
+  "L64": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.907126551684843,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2381964429565918,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.13308058569266734,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.13308058569266734,
+   "name": "Retain 64 KiB view + defer used count",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3776797,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.13308058569266734,
+   "stress": -0.4435751519111193,
+   "stress_ms": 0.09076385500051742,
+   "total": 1.0639291081449613,
+   "wall_ms": 125.62415839481707,
+   "width": 64
+  },
+  "LB64": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.895213288716516,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.22628317998826494,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.13722587896491234,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.13722587896491234,
+   "name": "Retain 64 KiB view with CRC bias + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3864394,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.13722587896491234,
+   "stress": -0.4373763044529113,
+   "stress_ms": 0.09594547159083788,
+   "total": 1.0680744014172063,
+   "wall_ms": 125.62001310154483,
+   "width": 64
+  },
+  "LH256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.15365045130888544
+   },
+   "combined": {
+    "added": 11.095111181702649,
+    "removed": 14.095382154305536
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.42618107297439756,
+    "ceiling": 0.8838388011033632,
+    "removed": 0.7512629809378586
+   },
+   "delta": 0.11311425338251979,
+   "family": "whole",
+   "free_ms": 0.3679114224373683,
+   "high": 0.11013582780645947,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3937212,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1129776
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.1306028836125526
+   },
+   "risk": "whole",
+   "saved_ms": 0.11311425338251979,
+   "stress": -0.492460596081429,
+   "stress_ms": 0.049900512218570725,
+   "total": 1.0439627758348138,
+   "wall_ms": 125.64412472712722,
+   "width": 256
+  },
+  "LH512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.1635230221206345
+   },
+   "combined": {
+    "added": 11.092882500402522,
+    "removed": 14.103773839495524
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.42395239167427234,
+    "ceiling": 0.8937113719151122,
+    "removed": 0.7596546661278454
+   },
+   "delta": 0.1168096753569472,
+   "family": "whole",
+   "free_ms": 0.3720210310740674,
+   "high": 0.11450301424504516,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 4004898,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1202368
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.13899456880253933
+   },
+   "risk": "whole",
+   "saved_ms": 0.1168096753569472,
+   "stress": -0.4881570921157987,
+   "stress_ms": 0.05349781118343344,
+   "total": 1.0476581978092412,
+   "wall_ms": 125.6404293051528,
+   "width": 512
+  },
+  "N64": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "exhausted proof": 0.00011097666109746578,
+    "handoff": 0.04384312517724808,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.948091219714875,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.27916111098662433,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11882667698297666,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11882667698297666,
+   "name": "Retain 64 KiB view + store page-local byte count",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "exhausted proof": 816,
+     "handoff": 322374,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3475588,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11882667698297666,
+   "stress": -0.46489036412204143,
+   "stress_ms": 0.07294646911341829,
+   "total": 1.0496751994352707,
+   "wall_ms": 125.63841230352676,
+   "width": 64
+  },
+  "NB64": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "exhausted proof": 0.00011097666109746578,
+    "handoff": 0.04384312517724808,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.936177956746548,
+    "removed": 13.964779270692985
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2672478480182975,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.12297197025523587,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.12297197025523587,
+   "name": "Retain 64 KiB view with CRC bias + store page-local byte count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "exhausted proof": 816,
+     "handoff": 322374,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3563185,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.12297197025523587,
+   "stress": -0.45869151666383345,
+   "stress_ms": 0.07812808570373875,
+   "total": 1.0538204927075299,
+   "wall_ms": 125.6342670102545,
+   "width": 64
+  },
+  "T64": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 10.97731996983304,
+    "removed": 14.0095747687436
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.3083898611047898,
+    "ceiling": 0.7828889357363775,
+    "removed": 0.6654555953759207
+   },
+   "delta": 0.12424322286523193,
+   "family": "span",
+   "free_ms": 0.3258894965888277,
+   "high": 0.12424322286523193,
+   "name": "Retain 64 KiB view + bound 256 action slots",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3648174,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "span",
+   "saved_ms": 0.12424322286523193,
+   "stress": -0.4633168768818905,
+   "stress_ms": 0.07426174709745226,
+   "total": 1.055091745317526,
+   "wall_ms": 125.63299575764451,
+   "width": 64
+  },
+  "TB64": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 10.965406706864714,
+    "removed": 14.0095747687436
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2964765981364629,
+    "ceiling": 0.7828889357363775,
+    "removed": 0.6654555953759207
+   },
+   "delta": 0.12838851613747693,
+   "family": "span",
+   "free_ms": 0.3258894965888277,
+   "high": 0.12838851613747693,
+   "name": "Retain 64 KiB view with CRC bias + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3735771,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "span",
+   "saved_ms": 0.12838851613747693,
+   "stress": -0.4571180294236825,
+   "stress_ms": 0.07944336368777272,
+   "total": 1.059237038589771,
+   "wall_ms": 125.62885046437226,
+   "width": 64
+  },
+  "TH256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.15365045130888544,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.165304599850847,
+    "removed": 14.140177652356153
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.4963744911225955,
+    "ceiling": 0.9365393870452628,
+    "removed": 0.7960584789884734
+   },
+   "delta": 0.10427689055508438,
+   "family": "whole",
+   "free_ms": 0.38984884757978355,
+   "high": 0.10129846497902406,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3808589,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1129776,
+     "mark limit": 387502
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.1306028836125526,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "whole",
+   "saved_ms": 0.10427689055508438,
+   "stress": -0.512202321052186,
+   "stress_ms": 0.03339840431550556,
+   "total": 1.0351254130073784,
+   "wall_ms": 125.65296208995466,
+   "width": 256
+  },
+  "TH512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.1635230221206345,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.163075918550721,
+    "removed": 14.148569337546139
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.4941458098224703,
+    "ceiling": 0.9464119578570119,
+    "removed": 0.8044501641784602
+   },
+   "delta": 0.10797231252951178,
+   "family": "whole",
+   "free_ms": 0.39395845621648273,
+   "high": 0.10566565141762396,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3876275,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1202368,
+     "mark limit": 387502
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.13899456880253933,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "whole",
+   "saved_ms": 0.10797231252951178,
+   "stress": -0.5078988170865699,
+   "stress_ms": 0.036995703280354064,
+   "total": 1.0388208349818058,
+   "wall_ms": 125.64926666798023,
+   "width": 512
+  },
+  "W128": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.941074665916664,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 128 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.4948036897626622,
+   "stress_ms": 0.04794192021041965,
+   "total": 1.0209429133228412,
+   "wall_ms": 125.6671445896392,
+   "width": 128
+  },
+  "W16": {
+   "added": {
+    "exhausted proof": 0.0001457928685005923,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.00027912301443967997,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258
+   },
+   "combined": {
+    "added": 10.941419069319984,
+    "removed": 13.875166079259536
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2724889605917335,
+    "ceiling": 0.6247610657551258,
+    "removed": 0.531046905891857
+   },
+   "delta": 0.0899668305811332,
+   "family": "basic",
+   "free_ms": 0.26006635157735425,
+   "high": 0.08990208219906037,
+   "name": "Retain 16 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 1072,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53109
+    },
+    "ops": 2751600,
+    "removed": {
+     "clamp and address": 4593804
+    },
+    "shifts": 64
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857
+   },
+   "risk": "basic",
+   "saved_ms": 0.0899668305811332,
+   "stress": -0.4949912089764865,
+   "stress_ms": 0.047785172899580175,
+   "total": 1.0208153530334272,
+   "wall_ms": 125.6672721499286,
+   "width": 16
+  },
+  "W256": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.941074665916664,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 256 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.4948036897626622,
+   "stress_ms": 0.04794192021041965,
+   "total": 1.0209429133228412,
+   "wall_ms": 125.6671445896392,
+   "width": 256
+  },
+  "W32": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.941074665916664,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 32 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.4948036897626622,
+   "stress_ms": 0.04794192021041965,
+   "total": 1.0209429133228412,
+   "wall_ms": 125.6671445896392,
+   "width": 32
+  },
+  "W512": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.941074665916664,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 512 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.4948036897626622,
+   "stress_ms": 0.04794192021041965,
+   "total": 1.0209429133228412,
+   "wall_ms": 125.6671445896392,
+   "width": 512
+  },
+  "W64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 10.851547508595727,
+    "removed": 13.875188274591755
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.18261739986747652,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.12124591702362864,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.12124591702362864,
+   "name": "Retain 64 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3410460,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.12124591702361442,
+   "stress": -0.4482198786712104,
+   "stress_ms": 0.0868813279017644,
+   "total": 1.0520944394759226,
+   "wall_ms": 125.63599306348613,
+   "width": 64
+  },
+  "after": {
+   "added": {
+    "entry": 0.3418739405723161,
+    "outcome changes": 0.0,
+    "relative": 0.02635029297094987
+   },
+   "ceiling": {
+    "reuse after mark": 0.15528735706007304
+   },
+   "combined": {
+    "added": 11.037154342271517,
+    "removed": 13.476113426868741
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.368224233543266,
+    "ceiling": 0.15528735706007304,
+    "removed": 0.13199425350106211
+   },
+   "delta": -0.08219767746054174,
+   "family": "other",
+   "free_ms": 0.06464073805222034,
+   "high": -0.08219767746054174,
+   "name": "stay after extensions only",
+   "note": "Deferring only the slow exit incurs setup too often.",
+   "raw": {
+    "added": {
+     "entry": 2513764,
+     "relative": 193751
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -1565703,
+    "removed": {
+     "reuse after mark": 1141812
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reuse after mark": 0.13199425350106211
+   },
+   "risk": "other",
+   "saved_ms": -0.09833434317567935,
+   "stress": -0.6943058932979085,
+   "stress_ms": -0.1421485485401348,
+   "total": 0.8486508449917523,
+   "wall_ms": 125.85557332368542,
+   "width": 64
+  },
+  "dirty": {
+   "added": {
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "outcome changes": 0.10836951035620573,
+    "return": 0.011235026928016726
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.844113689101588,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.17518358037333773,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.029782467211632024,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.05492102655742315,
+   "name": "commit cursor only on dirty pages",
+   "note": "Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "live count": 193751,
+     "load and test": 214916,
+     "return": 82610
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 283727,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.03562922264821111,
+   "stress": -0.6097466410277832,
+   "stress_ms": -0.05758929627000953,
+   "total": 0.901066055240662,
+   "wall_ms": 125.79286820315795,
+   "width": 64
+  },
+  "end": {
+   "added": {
+    "initial state": 0.014614375059082694,
+    "outcome changes": 0.0,
+    "rebuild start": 0.05270058594189974
+   },
+   "ceiling": {
+    "mark distance": 0.02635029297094987
+   },
+   "combined": {
+    "added": 10.736245069729232,
+    "removed": 13.366516922392986
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.06731496100098243,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.015629220735419835,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.015629220735419835,
+   "name": "record terminal offset",
+   "note": "Next start is still an input of CRC.",
+   "raw": {
+    "added": {
+     "initial state": 107458,
+     "rebuild start": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -301209,
+    "removed": {
+     "mark distance": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "mark distance": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.018697476654409684,
+   "stress": -0.5787923825657231,
+   "stress_ms": -0.026635037807949402,
+   "total": 0.9152193017168742,
+   "wall_ms": 125.77593645716415,
+   "width": 64
+  },
+  "front": {
+   "added": {
+    "longer front": 0.038632441409847035,
+    "multiply stride": 0.10562652522624862,
+    "outcome changes": 0.0,
+    "prepare source": 0.008604227256117978
+   },
+   "ceiling": {
+    "reload extent": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.821793302620465,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.15286319389221364,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.022015951173159465,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.022015951173159465,
+   "name": "carry continuation source in head",
+   "note": "Keep old descriptor and CRC seed.",
+   "raw": {
+    "added": {
+     "multiply stride": 776661,
+     "prepare source": 63266
+    },
+    "bytes": {
+     "longer front": 3233176
+    },
+    "cycles": {},
+    "ops": -64923,
+    "removed": {
+     "reload extent": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reload extent": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.026338020305246346,
+   "stress": -0.5981326380990595,
+   "stress_ms": -0.045975293341285806,
+   "total": 0.9088325712791345,
+   "wall_ms": 125.78357700081499,
+   "width": 64
+  },
+  "lines": {
+   "added": {
+    "outcome changes": 0.0,
+    "per line": 0.07496704658511101,
+    "word shifts and setup": 0.13175146485474934
+   },
+   "ceiling": {
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.87564862016811,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.20671851143986034,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.04075524082861648,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.04075524082861648,
+   "name": "limit variable tail by lines",
+   "note": "Source and destination can have different alignment.",
+   "raw": {
+    "added": {
+     "per line": 551225,
+     "word shifts and setup": 968755
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -744976,
+    "removed": {
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.048756120144304305,
+   "stress": -0.6261552628978961,
+   "stress_ms": -0.07399791814010825,
+   "total": 0.8900932816236775,
+   "wall_ms": 125.80599510065404,
+   "width": 64
+  },
+  "local": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "live cursor": 0.02635029297094987,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.724509151817367,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.05557904308911526,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": 0.011834668669038706,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": 0.011834668669038706,
+   "name": "defer used count",
+   "note": "Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "live cursor": 193751
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 366337,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": 0.011834668669038706,
+   "stress": -0.5475126179976968,
+   "stress_ms": 0.003882527098767241,
+   "total": 0.9426831911213327,
+   "wall_ms": 125.7454043118407,
+   "width": 64
+  },
+  "mark": {
+   "added": {
+    "add bias": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "precompute bias": 0.22269942263951575
+   },
+   "ceiling": {
+    "tile pointer": 0.05270058594189974
+   },
+   "combined": {
+    "added": 10.917979824338717,
+    "removed": 13.388914671418293
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.24904971561046563,
+    "ceiling": 0.05270058594189974,
+    "removed": 0.04479549805061477
+   },
+   "delta": -0.07107151383554822,
+   "family": "other",
+   "free_ms": 0.02193742514241529,
+   "high": -0.07107151383554822,
+   "name": "bias the mark without retaining a view",
+   "note": "A new bias after every long.",
+   "raw": {
+    "added": {
+     "add bias": 193751,
+     "precompute bias": 1637486
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -1443735,
+    "removed": {
+     "tile pointer": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "tile pointer": 0.04479549805061477
+   },
+   "risk": "other",
+   "saved_ms": -0.08502394285865478,
+   "stress": -0.6649636573109632,
+   "stress_ms": -0.11280631255318951,
+   "total": 0.8597770086167458,
+   "wall_ms": 125.8422629233684,
+   "width": 64
+  },
+  "maximum": {
+   "added": {
+    "enter page": 0.02922875011816539,
+    "outcome changes": 0.0,
+    "reread tape": 0.293997021046818,
+    "second walk": 5.019412365068941
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "subsequent guard": 0.20826239263689272
+   },
+   "combined": {
+    "added": 16.011568244962177,
+    "removed": 14.052211308333113
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 5.342638136233925,
+    "ceiling": 0.8330495705475709,
+    "removed": 0.7080921349654352
+   },
+   "delta": -1.7464608227018488,
+   "family": "other",
+   "free_ms": 0.3467696282154424,
+   "high": -1.7464608227018488,
+   "name": "compute maximum occupied extent per page",
+   "note": "Cost the extra pass. No eligibility credit.",
+   "raw": {
+    "added": {
+     "enter page": 214916,
+     "second walk": 36907224
+    },
+    "bytes": {
+     "reread tape": 24604816
+    },
+    "cycles": {},
+    "ops": -30996812,
+    "removed": {
+     "clamp and address": 4593996,
+     "subsequent guard": 1531332
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "subsequent guard": 0.1770230337413588
+   },
+   "risk": "other",
+   "saved_ms": -1.9292006749980857,
+   "stress": -3.0668221528994906,
+   "stress_ms": -2.5146648081416885,
+   "total": -0.8156123002495548,
+   "wall_ms": 127.68643965550783,
+   "width": 64
+  },
+  "narrow": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "handoff": 0.04384312517724808,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.765473819847399,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.09654371111914782,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.00241924004063776,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.00241924004063776,
+   "name": "store page-local byte count",
+   "note": "Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "handoff": 322374
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 65128,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.002894173992871174,
+   "stress": -0.5688278302086047,
+   "stress_ms": -0.016670485450831052,
+   "total": 0.9284292824116562,
+   "wall_ms": 125.76013315450261,
+   "width": 64
+  },
+  "pack": {
+   "added": {
+    "outcome changes": 0.0,
+    "shift and union": 0.05270058594189974
+   },
+   "ceiling": {
+    "one fewer store": 0.02635029297094987
+   },
+   "combined": {
+    "added": 10.72163069467015,
+    "removed": 13.366516922392986
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.05270058594189974,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.01054405886401355,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.01054405886401355,
+   "name": "pack length and code at insert",
+   "note": "The two source fields are live in different registers.",
+   "raw": {
+    "added": {
+     "shift and union": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -193751,
+    "removed": {
+     "one fewer store": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "one fewer store": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.012614019456890446,
+   "stress": -0.571188061068824,
+   "stress_ms": -0.019030716311050355,
+   "total": 0.9203044635882804,
+   "wall_ms": 125.76985299996663,
+   "width": 64
+  },
+  "pair": {
+   "added": {
+    "extra record bytes": 0.019316220704923517,
+    "outcome changes": 0.0,
+    "pair preparation": 0.012906340884176968,
+    "use low half": 0.10562652522624862
+   },
+   "ceiling": {
+    "one fewer store": 0.02635029297094987
+   },
+   "combined": {
+    "added": 10.8067791955436,
+    "removed": 13.366516922392986
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.1378490868153491,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.040172004520158566,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.040172004520158566,
+   "name": "prepare one code and length pair per head",
+   "note": "Every small head must still recover its exact length.",
+   "raw": {
+    "added": {
+     "pair preparation": 94899,
+     "use low half": 776661
+    },
+    "bytes": {
+     "extra record bytes": 1616588
+    },
+    "cycles": {},
+    "ops": -677809,
+    "removed": {
+     "one fewer store": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "one fewer store": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.04805838559656195,
+   "stress": -0.6154935187434205,
+   "stress_ms": -0.06333617398564684,
+   "total": 0.8906765179321354,
+   "wall_ms": 125.8052973661063,
+   "width": 64
+  },
+  "retry": {
+   "added": {
+    "new bound": 0.42250610090499446,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "subsequent guard": 0.07675423323153478
+   },
+   "combined": {
+    "added": 11.091436209633246,
+    "removed": 13.409360271614483
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.42250610090499446,
+    "ceiling": 0.07675423323153478,
+    "removed": 0.06524109824680456
+   },
+   "delta": -0.12431255952860454,
+   "family": "other",
+   "free_ms": 0.03195012381335928,
+   "high": -0.12431255952860454,
+   "name": "retest coverage at each long",
+   "note": "A later proof is paid by many earlier misses.",
+   "raw": {
+    "added": {
+     "new bound": 3106644
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -2542278,
+    "removed": {
+     "subsequent guard": 564366
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "subsequent guard": 0.06524109824680456
+   },
+   "risk": "other",
+   "saved_ms": -0.14871702300348488,
+   "stress": -0.7475587853466124,
+   "stress_ms": -0.19540144058883868,
+   "total": 0.8065359629236895,
+   "wall_ms": 125.90595600351323,
+   "width": 64
+  },
+  "slice": {
+   "added": {
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "reslice": 0.07905087891284962
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 10.784516925288807,
+    "removed": 13.433710169468908
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.11558681656055635,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.009045405943211904,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.009045405943211904,
+   "name": "advance a mark slice",
+   "note": "Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "measure count": 268645,
+     "reslice": 581253
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -74894,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.010821157965324346,
+   "stress": -0.5787365601741641,
+   "stress_ms": -0.02657921541639041,
+   "total": 0.9218031165090821,
+   "wall_ms": 125.76806013847506,
+   "width": 64
+  },
+  "slots": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "span setup and commit": 0.07307187529541347
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 10.794702569965564,
+    "removed": 13.478505667519523
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.1257724612373132,
+    "ceiling": 0.1581017578256992,
+    "removed": 0.13438649415184434
+   },
+   "delta": 0.0029973058416175036,
+   "family": "other",
+   "free_ms": 0.06581227542724587,
+   "high": 0.0029973058416175036,
+   "name": "bound 256 action slots",
+   "note": "Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "span setup and commit": 537290
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 237714,
+    "removed": {
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "other",
+   "saved_ms": 0.0029973058416175036,
+   "stress": -0.5672543429684538,
+   "stress_ms": -0.015096998210680113,
+   "total": 0.9338458282939115,
+   "wall_ms": 125.75424167466812,
+   "width": 64
+  },
+  "sum": {
+   "added": {
+    "outcome changes": 0.0,
+    "page lengths": 0.00513595905576355,
+    "per page": 0.04384312517724808,
+    "width and sum": 3.34627491004596
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "subsequent guard": 0.20826239263689272
+   },
+   "combined": {
+    "added": 14.064184103007223,
+    "removed": 14.052211308333113
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 3.395253994278972,
+    "ceiling": 0.8330495705475709,
+    "removed": 0.7080921349654352
+   },
+   "delta": -0.9358323814021361,
+   "family": "other",
+   "free_ms": 0.3467696282154424,
+   "high": -0.9358323814021361,
+   "name": "pass actual page lengths during construction",
+   "note": "No edits to the chase in this screen. Even a two-slot sum costs more than the saving.",
+   "raw": {
+    "added": {
+     "per page": 322374,
+     "width and sum": 24604816
+    },
+    "bytes": {
+     "page lengths": 429832
+    },
+    "cycles": {},
+    "ops": -18801862,
+    "removed": {
+     "clamp and address": 4593996,
+     "subsequent guard": 1531332
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "subsequent guard": 0.1770230337413588
+   },
+   "risk": "other",
+   "saved_ms": -1.118572233698373,
+   "stress": -2.0535366012748426,
+   "stress_ms": -1.501379256517069,
+   "total": -0.0049838589498421015,
+   "wall_ms": 126.87581121420811,
+   "width": 64
+  },
+  "until": {
+   "added": {
+    "entry and leave": 0.13427523188904553,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "release": 0.05270058594189974
+   },
+   "ceiling": {
+    "reuse until marked": 0.46949982085060515
+   },
+   "combined": {
+    "added": 10.961532451785445,
+    "removed": 13.743194021090693
+   },
+   "control": 0.930848522452294,
+   "cost": {
+    "added": 0.2926023430571939,
+    "ceiling": 0.46949982085060515,
+    "removed": 0.3990748477230144
+   },
+   "delta": 0.03704776419731104,
+   "family": "other",
+   "free_ms": 0.19543648310936146,
+   "high": 0.03704776419731104,
+   "name": "stay until first extension",
+   "note": "Do not assume the continuation runs inside the same borrow.",
+   "raw": {
+    "added": {
+     "entry and leave": 987312,
+     "relative position": 776661,
+     "release": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 1300709,
+    "removed": {
+     "reuse until marked": 3452184
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reuse until marked": 0.3990748477230144
+   },
+   "risk": "other",
+   "saved_ms": 0.03704776419731104,
+   "stress": -0.5548986873012893,
+   "stress_ms": -0.002741342543515657,
+   "total": 0.967896286649605,
+   "wall_ms": 125.72019121631243,
+   "width": 64
+  }
+ },
+ "J": {
+  "A64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reslice": 0.07905087891284962,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.646332118471967,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.29820421642803285,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11220051108041673,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11220051108041673,
+   "name": "Retain 64 KiB view + advance a mark slice",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "measure count": 268645,
+     "relative position": 776661,
+     "reslice": 581253,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3335566,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11220051108041673,
+   "stress": -0.8421062952496641,
+   "stress_ms": 0.06466376173520416,
+   "total": 0.7938087900841708,
+   "wall_ms": 125.64503846942932,
+   "width": 64
+  },
+  "AB64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reslice": 0.07905087891284962,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.63441885550364,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.286290953459706,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11634580435267594,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11634580435267594,
+   "name": "Retain 64 KiB view with CRC bias + advance a mark slice",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "measure count": 268645,
+     "relative position": 776661,
+     "reslice": 581253,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3423163,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11634580435266173,
+   "stress": -0.8359074477914561,
+   "stress_ms": 0.06984537832552462,
+   "total": 0.79795408335643,
+   "wall_ms": 125.64089317615708,
+   "width": 64
+  },
+  "B128": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.60835919626402,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 128 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.8559120434665317,
+   "stress_ms": 0.0531235368007259,
+   "total": 0.7758479631465462,
+   "wall_ms": 125.66299929636695,
+   "width": 128
+  },
+  "B16": {
+   "added": {
+    "exhausted proof": 0.0001457928685005923,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.0144457340544738,
+    "outcome changes": 0.00027912301443967997,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258
+   },
+   "combined": {
+    "added": 11.608712303719193,
+    "removed": 13.838066045744034
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2605844016752575,
+    "ceiling": 0.6247610657551258,
+    "removed": 0.531046905891857
+   },
+   "delta": 0.0941090952249084,
+   "family": "bias",
+   "free_ms": 0.26006635157735425,
+   "high": 0.09404434684282137,
+   "name": "Retain 16 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 1072,
+     "ineligible page": 0,
+     "mark origin": 106218,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53109
+    },
+    "ops": 2839133,
+    "removed": {
+     "clamp and address": 4593804
+    },
+    "shifts": 64
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857
+   },
+   "risk": "bias",
+   "saved_ms": 0.09410909522489419,
+   "stress": -0.8561040916737852,
+   "stress_ms": 0.05296300370429208,
+   "total": 0.7757173742286625,
+   "wall_ms": 125.66312988528485,
+   "width": 16
+  },
+  "B256": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.60835919626402,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 256 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.8559120434665317,
+   "stress_ms": 0.0531235368007259,
+   "total": 0.7758479631465462,
+   "wall_ms": 125.66299929636695,
+   "width": 256
+  },
+  "B32": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.60835919626402,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 32 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.8559120434665317,
+   "stress_ms": 0.0531235368007259,
+   "total": 0.7758479631465462,
+   "wall_ms": 125.66299929636695,
+   "width": 32
+  },
+  "B512": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.60835919626402,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2602312942200862,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09423968414279216,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09423968414279216,
+   "name": "Retain 512 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2839773,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.09423968414279216,
+   "stress": -0.8559120434665317,
+   "stress_ms": 0.0531235368007259,
+   "total": 0.7758479631465462,
+   "wall_ms": 125.66299929636695,
+   "width": 512
+  },
+  "B64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.518832038943085,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.17070413689914968,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.12539121029588784,
+   "family": "bias",
+   "free_ms": 0.26007722116158183,
+   "high": 0.12539121029588784,
+   "name": "Retain 64 KiB view with CRC bias",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3498057,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "bias",
+   "saved_ms": 0.12539121029587363,
+   "stress": -0.8093282323750657,
+   "stress_ms": 0.09206294449207064,
+   "total": 0.8069994892996419,
+   "wall_ms": 125.63184777021387,
+   "width": 64
+  },
+  "D64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.10836951035620573,
+    "relative position": 0.10562652522624862,
+    "return": 0.011235026928016726,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.705928882284748,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.3578009802408142,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.0914634498119824,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.06632489046620549,
+   "name": "Retain 64 KiB view + commit cursor only on dirty pages",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live count": 193751,
+     "load and test": 214916,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "return": 82610,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3694187,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.0914634498119824,
+   "stress": -0.8731163761032832,
+   "stress_ms": 0.038742435149671905,
+   "total": 0.7730717288157365,
+   "wall_ms": 125.66577553069776,
+   "width": 64
+  },
+  "DB64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.10836951035620573,
+    "relative position": 0.10562652522624862,
+    "return": 0.011235026928016726,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.694015619316422,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.34588771727248735,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.09560874308424161,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.07047018373845049,
+   "name": "Retain 64 KiB view with CRC bias + commit cursor only on dirty pages",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live count": 193751,
+     "load and test": 214916,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "return": 82610,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3781784,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.09560874308424161,
+   "stress": -0.8669175286450752,
+   "stress_ms": 0.043924051739978154,
+   "total": 0.7772170220879957,
+   "wall_ms": 125.6616302374255,
+   "width": 64
+  },
+  "E64": {
+   "added": {
+    "end bias and ordering": 0.10540117188379948,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.636146473795211,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.28801857175127604,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11574466892065516,
+   "family": "end",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11574466892065516,
+   "name": "Retain 64 KiB view + narrow continuation end",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. The end, unlike the start, can be past 65,535.",
+   "raw": {
+    "added": {
+     "end bias and ordering": 775004,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3410460,
+    "removed": {
+     "clamp and address": 4593996,
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "end",
+   "saved_ms": 0.11574466892065516,
+   "stress": -0.8368063822214253,
+   "stress_ms": 0.06909395903551285,
+   "total": 0.7973529479244092,
+   "wall_ms": 125.64149431158908,
+   "width": 64
+  },
+  "EB64": {
+   "added": {
+    "end bias and ordering": 0.10540117188379948,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.624233210826883,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2761053087829492,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11988996219291437,
+   "family": "end",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11988996219291437,
+   "name": "Retain 64 KiB view with CRC bias + narrow continuation end",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The end, unlike the start, can be past 65,535.",
+   "raw": {
+    "added": {
+     "end bias and ordering": 775004,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3498057,
+    "removed": {
+     "clamp and address": 4593996,
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "end",
+   "saved_ms": 0.11988996219291437,
+   "stress": -0.8306075347632174,
+   "stress_ms": 0.07427557562583331,
+   "total": 0.8014982411966685,
+   "wall_ms": 125.63734901831683,
+   "width": 64
+  },
+  "H128": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.0048647489797259205,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.03771649732616175,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.053905281118371985
+   },
+   "combined": {
+    "added": 11.737562622585646,
+    "removed": 13.88390773002687
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.38943472054171197,
+    "ceiling": 0.6786924590290503,
+    "removed": 0.5768885901746927
+   },
+   "delta": 0.06522572923246628,
+   "family": "whole",
+   "free_ms": 0.28251611910132857,
+   "high": 0.05647660410279798,
+   "name": "Retain 128 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 35770,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 2881901,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 396360
+    },
+    "shifts": 8648
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.04581948895061619
+   },
+   "risk": "whole",
+   "saved_ms": 0.06522572923246628,
+   "stress": -0.9059749150866878,
+   "stress_ms": 0.01127598241342298,
+   "total": 0.7468340082362204,
+   "wall_ms": 125.69201325127727,
+   "width": 128
+  },
+  "H16": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.0001457928685005923,
+    "extra loop": 0.0001340967988261045,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.0144457340544738,
+    "outcome changes": 0.004527026390443559,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258,
+    "following guard": 6.0384359714797564e-05
+   },
+   "combined": {
+    "added": 11.69971648390976,
+    "removed": 13.83811737244979
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.3515885818658256,
+    "ceiling": 0.6248214501148406,
+    "removed": 0.5310982325976146
+   },
+   "delta": 0.06246148930492268,
+   "family": "whole",
+   "free_ms": 0.26009148749088046,
+   "high": 0.06141135148293131,
+   "name": "Retain 16 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 1072,
+     "extra loop": 986,
+     "ineligible page": 0,
+     "mark origin": 106218,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53109
+    },
+    "ops": 2520129,
+    "removed": {
+     "clamp and address": 4593804,
+     "following guard": 444
+    },
+    "shifts": 1038
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857,
+    "following guard": 5.1326705757577924e-05
+   },
+   "risk": "whole",
+   "saved_ms": 0.06246148930492268,
+   "stress": -0.903437215498684,
+   "stress_ms": 0.013397245499035648,
+   "total": 0.7440697683086768,
+   "wall_ms": 125.69477749120482,
+   "width": 16
+  },
+  "H256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.15365045130888544
+   },
+   "combined": {
+    "added": 11.718729931929216,
+    "removed": 13.968691124688805
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.3706020298852823,
+    "ceiling": 0.7784376292195637,
+    "removed": 0.661671984836629
+   },
+   "delta": 0.10127958471348109,
+   "family": "whole",
+   "free_ms": 0.32403657215253767,
+   "high": 0.09830115913742077,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3570875,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 1129776
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.1306028836125526
+   },
+   "risk": "whole",
+   "saved_ms": 0.10127958471348109,
+   "stress": -0.8644125240035692,
+   "stress_ms": 0.046017985119803484,
+   "total": 0.7828878637172352,
+   "wall_ms": 125.65595939579626,
+   "width": 256
+  },
+  "H32": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.00045723472378637246,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.014156770388612518,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.0006340357770053743
+   },
+   "combined": {
+    "added": 11.709595381392157,
+    "removed": 13.838627171486708
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.36146747934822315,
+    "ceiling": 0.6254212136876837,
+    "removed": 0.531608031634531
+   },
+   "delta": 0.05920145375829122,
+   "family": "whole",
+   "free_ms": 0.260341148253607,
+   "high": 0.05591749675424751,
+   "name": "Retain 32 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 3362,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 2522611,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 4662
+    },
+    "shifts": 3246
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.0005389304104545682
+   },
+   "risk": "whole",
+   "saved_ms": 0.05920145375829122,
+   "stress": -0.9083865277778784,
+   "stress_ms": 0.00926011536486726,
+   "total": 0.7408097327620453,
+   "wall_ms": 125.69803752675145,
+   "width": 32
+  },
+  "H512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.1635230221206345
+   },
+   "combined": {
+    "added": 11.716501250629092,
+    "removed": 13.977082809878793
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.3683733485851571,
+    "ceiling": 0.7883102000313127,
+    "removed": 0.6700636700266157
+   },
+   "delta": 0.1049750066879227,
+   "family": "whole",
+   "free_ms": 0.32814618078923685,
+   "high": 0.10266834557602067,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3638561,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 1202368
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.13899456880253933
+   },
+   "risk": "whole",
+   "saved_ms": 0.10497500668790849,
+   "stress": -0.8601090200379531,
+   "stress_ms": 0.0496152840846662,
+   "total": 0.7865832856916768,
+   "wall_ms": 125.65226397382183,
+   "width": 512
+  },
+  "H64": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.0010238140989481891,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.030223788907296593,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "following guard": 0.003243347320897505
+   },
+   "combined": {
+    "added": 11.636701821965067,
+    "removed": 13.840845086299016
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.28857391992113257,
+    "ceiling": 0.6280305252315758,
+    "removed": 0.5338259464468393
+   },
+   "delta": 0.08533695413809994,
+   "family": "whole",
+   "free_ms": 0.26142731410251197,
+   "high": 0.07832591839010661,
+   "name": "Retain 64 KiB view with CRC bias + whole remaining output guard",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 7528,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3195915,
+    "removed": {
+     "clamp and address": 4593996,
+     "following guard": 23848
+    },
+    "shifts": 6930
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "following guard": 0.002756845222762879
+   },
+   "risk": "whole",
+   "saved_ms": 0.08533695413809994,
+   "stress": -0.8696267868041758,
+   "stress_ms": 0.04165938284478443,
+   "total": 0.766945233141854,
+   "wall_ms": 125.67190202637164,
+   "width": 64
+  },
+  "L64": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.586324345000527,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2381964429565918,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.13308058569266734,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.13308058569266734,
+   "name": "Retain 64 KiB view + defer used count",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3776797,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.13308058569266734,
+   "stress": -0.8108823530731968,
+   "stress_ms": 0.09076385500051742,
+   "total": 0.8146888646964214,
+   "wall_ms": 125.62415839481707,
+   "width": 64
+  },
+  "LB64": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.5744110820322,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.22628317998826494,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.13722587896491234,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.13722587896491234,
+   "name": "Retain 64 KiB view with CRC bias + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3864394,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.13722587896491234,
+   "stress": -0.8046835056149888,
+   "stress_ms": 0.09594547159083788,
+   "total": 0.8188341579686664,
+   "wall_ms": 125.62001310154483,
+   "width": 64
+  },
+  "LH256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.15365045130888544
+   },
+   "combined": {
+    "added": 11.774308975018332,
+    "removed": 14.058282120790036
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.42618107297439756,
+    "ceiling": 0.8838388011033632,
+    "removed": 0.7512629809378586
+   },
+   "delta": 0.11311425338251979,
+   "family": "whole",
+   "free_ms": 0.3679114224373683,
+   "high": 0.11013582780645947,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3937212,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1129776
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.1306028836125526
+   },
+   "risk": "whole",
+   "saved_ms": 0.11311425338251979,
+   "stress": -0.8597677972434923,
+   "stress_ms": 0.049900512218570725,
+   "total": 0.7947225323862739,
+   "wall_ms": 125.64412472712722,
+   "width": 256
+  },
+  "LH512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "dispatch and product": 0.043311090007869056,
+    "enter and commit": 0.02922875011816539,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "live cursor": 0.02635029297094987,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.1635230221206345
+   },
+   "combined": {
+    "added": 11.772080293718206,
+    "removed": 14.066673805980022
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.42395239167427234,
+    "ceiling": 0.8937113719151122,
+    "removed": 0.7596546661278454
+   },
+   "delta": 0.1168096753569472,
+   "family": "whole",
+   "free_ms": 0.3720210310740674,
+   "high": 0.11450301424504516,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard + defer used count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "dispatch and product": 318462,
+     "enter and commit": 214916,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "live cursor": 193751,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 4004898,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1202368
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.13899456880253933
+   },
+   "risk": "whole",
+   "saved_ms": 0.1168096753569472,
+   "stress": -0.8554642932778762,
+   "stress_ms": 0.05349781118343344,
+   "total": 0.7984179543607013,
+   "wall_ms": 125.6404293051528,
+   "width": 512
+  },
+  "N64": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "exhausted proof": 0.00011097666109746578,
+    "handoff": 0.04384312517724808,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.627289013030559,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.27916111098662433,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.11882667698297666,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.11882667698297666,
+   "name": "Retain 64 KiB view + store page-local byte count",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "exhausted proof": 816,
+     "handoff": 322374,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3475588,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.11882667698297666,
+   "stress": -0.8321975652841047,
+   "stress_ms": 0.07294646911341829,
+   "total": 0.8004349559867308,
+   "wall_ms": 125.63841230352676,
+   "width": 64
+  },
+  "NB64": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "exhausted proof": 0.00011097666109746578,
+    "handoff": 0.04384312517724808,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.615375750062231,
+    "removed": 13.927679237177482
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2672478480182975,
+    "ceiling": 0.7301883497944778,
+    "removed": 0.620660097325306
+   },
+   "delta": 0.12297197025525008,
+   "family": "cursor",
+   "free_ms": 0.30395207144641245,
+   "high": 0.12297197025525008,
+   "name": "Retain 64 KiB view with CRC bias + store page-local byte count",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "exhausted proof": 816,
+     "handoff": 322374,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3563185,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954
+   },
+   "risk": "cursor",
+   "saved_ms": 0.12297197025523587,
+   "stress": -0.8259987178258967,
+   "stress_ms": 0.07812808570373875,
+   "total": 0.8045802492590042,
+   "wall_ms": 125.6342670102545,
+   "width": 64
+  },
+  "T64": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.656517763148724,
+    "removed": 13.972474735228097
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.3083898611047898,
+    "ceiling": 0.7828889357363775,
+    "removed": 0.6654555953759207
+   },
+   "delta": 0.12424322286523193,
+   "family": "span",
+   "free_ms": 0.3258894965888277,
+   "high": 0.12424322286523193,
+   "name": "Retain 64 KiB view + bound 256 action slots",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3648174,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "span",
+   "saved_ms": 0.12424322286523193,
+   "stress": -0.8306240780439538,
+   "stress_ms": 0.07426174709745226,
+   "total": 0.805851501868986,
+   "wall_ms": 125.63299575764451,
+   "width": 64
+  },
+  "TB64": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.644604500180398,
+    "removed": 13.972474735228097
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2964765981364629,
+    "ceiling": 0.7828889357363775,
+    "removed": 0.6654555953759207
+   },
+   "delta": 0.12838851613749114,
+   "family": "span",
+   "free_ms": 0.3258894965888277,
+   "high": 0.12838851613749114,
+   "name": "Retain 64 KiB view with CRC bias + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3735771,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "span",
+   "saved_ms": 0.12838851613747693,
+   "stress": -0.8244252305857458,
+   "stress_ms": 0.07944336368777272,
+   "total": 0.8099967951412452,
+   "wall_ms": 125.62885046437226,
+   "width": 64
+  },
+  "TH256": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.010908896985232753,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.012839658664225278,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.15365045130888544,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.84450239316653,
+    "removed": 14.10307761884065
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.4963744911225955,
+    "ceiling": 0.9365393870452628,
+    "removed": 0.7960584789884734
+   },
+   "delta": 0.10427689055508438,
+   "family": "whole",
+   "free_ms": 0.38984884757978355,
+   "high": 0.10129846497902406,
+   "name": "Retain 256 KiB view with CRC bias + whole remaining output guard + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 80212,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3808589,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1129776,
+     "mark limit": 387502
+    },
+    "shifts": 2944
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.1306028836125526,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "whole",
+   "saved_ms": 0.10427689055508438,
+   "stress": -0.8795095222142493,
+   "stress_ms": 0.03339840431550556,
+   "total": 0.7858851695588385,
+   "wall_ms": 125.65296208995466,
+   "width": 256
+  },
+  "TH512": {
+   "added": {
+    "body placement": 0.043311090007869056,
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "dispatch and product": 0.043311090007869056,
+    "exhausted proof": 0.00011097666109746578,
+    "extra loop": 0.01157611695991923,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.014437030002623018,
+    "outcome changes": 0.009943757389413598,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "span setup and commit": 0.07307187529541347,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "external count": 0.10540117188379948,
+    "following guard": 0.1635230221206345,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.842273711866405,
+    "removed": 14.111469304030637
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.4941458098224703,
+    "ceiling": 0.9464119578570119,
+    "removed": 0.8044501641784602
+   },
+   "delta": 0.10797231252951178,
+   "family": "whole",
+   "free_ms": 0.39395845621648273,
+   "high": 0.10566565141762396,
+   "name": "Retain 512 KiB view with CRC bias + whole remaining output guard + bound 256 action slots",
+   "note": "Wrap only the proven u32 mark bias. Re-borrow on crossing. Keep the exact suffix. The worst-case product must preserve the old suffix too. Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "dispatch and product": 318462,
+     "exhausted proof": 816,
+     "extra loop": 85118,
+     "ineligible page": 0,
+     "mark origin": 106154,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "span setup and commit": 537290,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "body placement": 106154,
+     "index pressure": 53077
+    },
+    "ops": 3876275,
+    "removed": {
+     "clamp and address": 4593996,
+     "external count": 775004,
+     "following guard": 1202368,
+     "mark limit": 387502
+    },
+    "shifts": 2280
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "external count": 0.08959099610122954,
+    "following guard": 0.13899456880253933,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "whole",
+   "saved_ms": 0.10797231252951178,
+   "stress": -0.8752060182486332,
+   "stress_ms": 0.036995703280354064,
+   "total": 0.7895805915332659,
+   "wall_ms": 125.64926666798023,
+   "width": 512
+  },
+  "W128": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.620272459232348,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 128 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.8621108909247397,
+   "stress_ms": 0.04794192021041965,
+   "total": 0.7717026698743013,
+   "wall_ms": 125.6671445896392,
+   "width": 128
+  },
+  "W16": {
+   "added": {
+    "exhausted proof": 0.0001457928685005923,
+    "index pressure": 0.021668601081710703,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.00027912301443967997,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.0288914681089476,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247610657551258
+   },
+   "combined": {
+    "added": 11.620616862635668,
+    "removed": 13.838066045744034
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2724889605917335,
+    "ceiling": 0.6247610657551258,
+    "removed": 0.531046905891857
+   },
+   "delta": 0.0899668305811332,
+   "family": "basic",
+   "free_ms": 0.26006635157735425,
+   "high": 0.08990208219906037,
+   "name": "Retain 16 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 1072,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212436,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53109
+    },
+    "ops": 2751600,
+    "removed": {
+     "clamp and address": 4593804
+    },
+    "shifts": 64
+   },
+   "removed": {
+    "clamp and address": 0.531046905891857
+   },
+   "risk": "basic",
+   "saved_ms": 0.0899668305811332,
+   "stress": -0.862298410138564,
+   "stress_ms": 0.047785172899580175,
+   "total": 0.7715751095848873,
+   "wall_ms": 125.6672721499286,
+   "width": 16
+  },
+  "W256": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.620272459232348,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 256 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.8621108909247397,
+   "stress_ms": 0.04794192021041965,
+   "total": 0.7717026698743013,
+   "wall_ms": 125.6671445896392,
+   "width": 256
+  },
+  "W32": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.620272459232348,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 32 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.8621108909247397,
+   "stress_ms": 0.04794192021041965,
+   "total": 0.7717026698743013,
+   "wall_ms": 125.6671445896392,
+   "width": 32
+  },
+  "W512": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.08952715732093648
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.620272459232348,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.272144557188413,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.09009439087054716,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.09009439087054716,
+   "name": "Retain 512 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 658284
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 2752176,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.09009439087054716,
+   "stress": -0.8621108909247397,
+   "stress_ms": 0.04794192021041965,
+   "total": 0.7717026698743013,
+   "wall_ms": 125.6671445896392,
+   "width": 512
+  },
+  "W64": {
+   "added": {
+    "exhausted proof": 0.00011097666109746578,
+    "index pressure": 0.021655545003934528,
+    "ineligible page": 0.0,
+    "mark origin": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "reuse entry": 0.028874060005246036,
+    "window mask": 0.0
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783
+   },
+   "combined": {
+    "added": 11.530745301911411,
+    "removed": 13.838088241076253
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.18261739986747652,
+    "ceiling": 0.6247871779106783,
+    "removed": 0.5310691012240765
+   },
+   "delta": 0.12124591702362864,
+   "family": "basic",
+   "free_ms": 0.26007722116158183,
+   "high": 0.12124591702362864,
+   "name": "Retain 64 KiB view",
+   "note": "Absolute mark offset. Re-borrow on crossing. Keep the exact suffix.",
+   "raw": {
+    "added": {
+     "exhausted proof": 816,
+     "ineligible page": 0,
+     "mark origin": 193751,
+     "relative position": 776661,
+     "reuse entry": 212308,
+     "window mask": 0
+    },
+    "bytes": {},
+    "cycles": {
+     "index pressure": 53077
+    },
+    "ops": 3410460,
+    "removed": {
+     "clamp and address": 4593996
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765
+   },
+   "risk": "basic",
+   "saved_ms": 0.12124591702361442,
+   "stress": -0.8155270798332737,
+   "stress_ms": 0.0868813279017644,
+   "total": 0.8028541960273827,
+   "wall_ms": 125.63599306348613,
+   "width": 64
+  },
+  "after": {
+   "added": {
+    "entry": 0.3418739405723161,
+    "outcome changes": 0.0,
+    "relative": 0.02635029297094987
+   },
+   "ceiling": {
+    "reuse after mark": 0.15528735706007304
+   },
+   "combined": {
+    "added": 11.7163521355872,
+    "removed": 13.439013393353239
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.368224233543266,
+    "ceiling": 0.15528735706007304,
+    "removed": 0.13199425350106211
+   },
+   "delta": -0.08219767746054174,
+   "family": "other",
+   "free_ms": 0.06464073805222034,
+   "high": -0.08219767746054174,
+   "name": "stay after extensions only",
+   "note": "Deferring only the slow exit incurs setup too often.",
+   "raw": {
+    "added": {
+     "entry": 2513764,
+     "relative": 193751
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -1565703,
+    "removed": {
+     "reuse after mark": 1141812
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reuse after mark": 0.13199425350106211
+   },
+   "risk": "other",
+   "saved_ms": -0.09833434317567935,
+   "stress": -1.061613094459986,
+   "stress_ms": -0.1421485485401348,
+   "total": 0.5994106015432124,
+   "wall_ms": 125.85557332368542,
+   "width": 64
+  },
+  "dirty": {
+   "added": {
+    "live count": 0.02635029297094987,
+    "load and test": 0.02922875011816539,
+    "outcome changes": 0.10836951035620573,
+    "return": 0.011235026928016726
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.523311482417272,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.17518358037333773,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.029782467211632024,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.05492102655742315,
+   "name": "commit cursor only on dirty pages",
+   "note": "Upper bound on dirty-page transitions.",
+   "raw": {
+    "added": {
+     "live count": 193751,
+     "load and test": 214916,
+     "return": 82610
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 283727,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 24848
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.03562922264821111,
+   "stress": -0.9770538421898465,
+   "stress_ms": -0.05758929627000953,
+   "total": 0.6518258117921221,
+   "wall_ms": 125.79286820315795,
+   "width": 64
+  },
+  "end": {
+   "added": {
+    "initial state": 0.014614375059082694,
+    "outcome changes": 0.0,
+    "rebuild start": 0.05270058594189974
+   },
+   "ceiling": {
+    "mark distance": 0.02635029297094987
+   },
+   "combined": {
+    "added": 11.415442863044916,
+    "removed": 13.329416888877484
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.06731496100098243,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.015629220735419835,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.015629220735419835,
+   "name": "record terminal offset",
+   "note": "Next start is still an input of CRC.",
+   "raw": {
+    "added": {
+     "initial state": 107458,
+     "rebuild start": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -301209,
+    "removed": {
+     "mark distance": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "mark distance": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.018697476654409684,
+   "stress": -0.9460995837277864,
+   "stress_ms": -0.026635037807949402,
+   "total": 0.6659790582683343,
+   "wall_ms": 125.77593645716415,
+   "width": 64
+  },
+  "front": {
+   "added": {
+    "longer front": 0.038632441409847035,
+    "multiply stride": 0.10562652522624862,
+    "outcome changes": 0.0,
+    "prepare source": 0.008604227256117978
+   },
+   "ceiling": {
+    "reload extent": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.500991095936149,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.15286319389221364,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.022015951173145254,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.022015951173145254,
+   "name": "carry continuation source in head",
+   "note": "Keep old descriptor and CRC seed.",
+   "raw": {
+    "added": {
+     "multiply stride": 776661,
+     "prepare source": 63266
+    },
+    "bytes": {
+     "longer front": 3233176
+    },
+    "cycles": {},
+    "ops": -64923,
+    "removed": {
+     "reload extent": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reload extent": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.026338020305246346,
+   "stress": -0.965439839261137,
+   "stress_ms": -0.045975293341285806,
+   "total": 0.6595923278306088,
+   "wall_ms": 125.78357700081499,
+   "width": 64
+  },
+  "lines": {
+   "added": {
+    "outcome changes": 0.0,
+    "per line": 0.07496704658511101,
+    "word shifts and setup": 0.13175146485474934
+   },
+   "ceiling": {
+    "extension limits": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.554846413483794,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.20671851143986034,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.04075524082861648,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.04075524082861648,
+   "name": "limit variable tail by lines",
+   "note": "Source and destination can have different alignment.",
+   "raw": {
+    "added": {
+     "per line": 551225,
+     "word shifts and setup": 968755
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -744976,
+    "removed": {
+     "extension limits": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "extension limits": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.048756120144304305,
+   "stress": -0.9934624640599594,
+   "stress_ms": -0.07399791814010825,
+   "total": 0.6408530381751376,
+   "wall_ms": 125.80599510065404,
+   "width": 64
+  },
+  "local": {
+   "added": {
+    "enter and commit": 0.02922875011816539,
+    "live cursor": 0.02635029297094987,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.40370694513305,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.05557904308911526,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": 0.011834668669052917,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": 0.011834668669052917,
+   "name": "defer used count",
+   "note": "Copy back even before an exact suffix. No credit for eliminating the insertion check.",
+   "raw": {
+    "added": {
+     "enter and commit": 214916,
+     "live cursor": 193751
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 366337,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": 0.011834668669038706,
+   "stress": -0.9148198191597601,
+   "stress_ms": 0.003882527098767241,
+   "total": 0.693442947672807,
+   "wall_ms": 125.7454043118407,
+   "width": 64
+  },
+  "mark": {
+   "added": {
+    "add bias": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "precompute bias": 0.22269942263951575
+   },
+   "ceiling": {
+    "tile pointer": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.5971776176544,
+    "removed": 13.351814637902791
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.24904971561046563,
+    "ceiling": 0.05270058594189974,
+    "removed": 0.04479549805061477
+   },
+   "delta": -0.07107151383554822,
+   "family": "other",
+   "free_ms": 0.02193742514241529,
+   "high": -0.07107151383554822,
+   "name": "bias the mark without retaining a view",
+   "note": "A new bias after every long.",
+   "raw": {
+    "added": {
+     "add bias": 193751,
+     "precompute bias": 1637486
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -1443735,
+    "removed": {
+     "tile pointer": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "tile pointer": 0.04479549805061477
+   },
+   "risk": "other",
+   "saved_ms": -0.08502394285865478,
+   "stress": -1.0322708584730407,
+   "stress_ms": -0.11280631255318951,
+   "total": 0.6105367651682059,
+   "wall_ms": 125.8422629233684,
+   "width": 64
+  },
+  "maximum": {
+   "added": {
+    "enter page": 0.02922875011816539,
+    "outcome changes": 0.0,
+    "reread tape": 0.293997021046818,
+    "second walk": 5.019412365068941
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "subsequent guard": 0.20826239263689272
+   },
+   "combined": {
+    "added": 16.690766038277857,
+    "removed": 14.015111274817611
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 5.342638136233925,
+    "ceiling": 0.8330495705475709,
+    "removed": 0.7080921349654352
+   },
+   "delta": -1.795390508010982,
+   "family": "other",
+   "free_ms": 0.3467696282154424,
+   "high": -1.795390508010982,
+   "name": "compute maximum occupied extent per page",
+   "note": "Cost the extra pass. No eligibility credit.",
+   "raw": {
+    "added": {
+     "enter page": 214916,
+     "second walk": 36907224
+    },
+    "bytes": {
+     "reread tape": 24604816
+    },
+    "cycles": {},
+    "ops": -30996812,
+    "removed": {
+     "clamp and address": 4593996,
+     "subsequent guard": 1531332
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "subsequent guard": 0.1770230337413588
+   },
+   "risk": "other",
+   "saved_ms": -1.9292006749980857,
+   "stress": -3.4341293540615396,
+   "stress_ms": -2.5146648081416885,
+   "total": -1.113782229007228,
+   "wall_ms": 127.68643965550783,
+   "width": 64
+  },
+  "narrow": {
+   "added": {
+    "byte conversion": 0.05270058594189974,
+    "handoff": 0.04384312517724808,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.444671613163083,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.09654371111914782,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.00241924004063776,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.00241924004063776,
+   "name": "store page-local byte count",
+   "note": "Carry both the base cursor and a wider final count.",
+   "raw": {
+    "added": {
+     "byte conversion": 387502,
+     "handoff": 322374
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 65128,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.002894173992871174,
+   "stress": -0.936135031370668,
+   "stress_ms": -0.016670485450831052,
+   "total": 0.6791890389631163,
+   "wall_ms": 125.76013315450261,
+   "width": 64
+  },
+  "pack": {
+   "added": {
+    "outcome changes": 0.0,
+    "shift and union": 0.05270058594189974
+   },
+   "ceiling": {
+    "one fewer store": 0.02635029297094987
+   },
+   "combined": {
+    "added": 11.400828487985834,
+    "removed": 13.329416888877484
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.05270058594189974,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.01054405886401355,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.01054405886401355,
+   "name": "pack length and code at insert",
+   "note": "The two source fields are live in different registers.",
+   "raw": {
+    "added": {
+     "shift and union": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -193751,
+    "removed": {
+     "one fewer store": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "one fewer store": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.012614019456890446,
+   "stress": -0.9384952622308873,
+   "stress_ms": -0.019030716311050355,
+   "total": 0.6710642201397405,
+   "wall_ms": 125.76985299996663,
+   "width": 64
+  },
+  "pair": {
+   "added": {
+    "extra record bytes": 0.019316220704923517,
+    "outcome changes": 0.0,
+    "pair preparation": 0.012906340884176968,
+    "use low half": 0.10562652522624862
+   },
+   "ceiling": {
+    "one fewer store": 0.02635029297094987
+   },
+   "combined": {
+    "added": 11.485976988859283,
+    "removed": 13.329416888877484
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.1378490868153491,
+    "ceiling": 0.02635029297094987,
+    "removed": 0.022397749025307386
+   },
+   "delta": -0.040172004520158566,
+   "family": "other",
+   "free_ms": 0.010968712571207646,
+   "high": -0.040172004520158566,
+   "name": "prepare one code and length pair per head",
+   "note": "Every small head must still recover its exact length.",
+   "raw": {
+    "added": {
+     "pair preparation": 94899,
+     "use low half": 776661
+    },
+    "bytes": {
+     "extra record bytes": 1616588
+    },
+    "cycles": {},
+    "ops": -677809,
+    "removed": {
+     "one fewer store": 193751
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "one fewer store": 0.022397749025307386
+   },
+   "risk": "other",
+   "saved_ms": -0.04805838559656195,
+   "stress": -0.9828007199054838,
+   "stress_ms": -0.06333617398564684,
+   "total": 0.6414362744835955,
+   "wall_ms": 125.8052973661063,
+   "width": 64
+  },
+  "retry": {
+   "added": {
+    "new bound": 0.42250610090499446,
+    "outcome changes": 0.0
+   },
+   "ceiling": {
+    "subsequent guard": 0.07675423323153478
+   },
+   "combined": {
+    "added": 11.77063400294893,
+    "removed": 13.372260238098981
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.42250610090499446,
+    "ceiling": 0.07675423323153478,
+    "removed": 0.06524109824680456
+   },
+   "delta": -0.12431255952860454,
+   "family": "other",
+   "free_ms": 0.03195012381335928,
+   "high": -0.12431255952860454,
+   "name": "retest coverage at each long",
+   "note": "A later proof is paid by many earlier misses.",
+   "raw": {
+    "added": {
+     "new bound": 3106644
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -2542278,
+    "removed": {
+     "subsequent guard": 564366
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "subsequent guard": 0.06524109824680456
+   },
+   "risk": "other",
+   "saved_ms": -0.14871702300348488,
+   "stress": -1.1148659865086756,
+   "stress_ms": -0.19540144058883868,
+   "total": 0.5572957194751496,
+   "wall_ms": 125.90595600351323,
+   "width": 64
+  },
+  "slice": {
+   "added": {
+    "measure count": 0.03653593764770673,
+    "outcome changes": 0.0,
+    "reslice": 0.07905087891284962
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948
+   },
+   "combined": {
+    "added": 11.463714718604491,
+    "removed": 13.396610135953406
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.11558681656055635,
+    "ceiling": 0.10540117188379948,
+    "removed": 0.08959099610122954
+   },
+   "delta": -0.009045405943211904,
+   "family": "other",
+   "free_ms": 0.04387485028483058,
+   "high": -0.009045405943211904,
+   "name": "advance a mark slice",
+   "note": "Retain the exact remaining capacity.",
+   "raw": {
+    "added": {
+     "measure count": 268645,
+     "reslice": 581253
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": -74894,
+    "removed": {
+     "external count": 775004
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954
+   },
+   "risk": "other",
+   "saved_ms": -0.010821157965324346,
+   "stress": -0.9460437613362274,
+   "stress_ms": -0.02657921541639041,
+   "total": 0.6725628730605422,
+   "wall_ms": 125.76806013847506,
+   "width": 64
+  },
+  "slots": {
+   "added": {
+    "byte index": 0.02635029297094987,
+    "cursor spill": 0.02635029297094987,
+    "outcome changes": 0.0,
+    "span setup and commit": 0.07307187529541347
+   },
+   "ceiling": {
+    "external count": 0.10540117188379948,
+    "mark limit": 0.05270058594189974
+   },
+   "combined": {
+    "added": 11.473900363281247,
+    "removed": 13.44140563400402
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.1257724612373132,
+    "ceiling": 0.1581017578256992,
+    "removed": 0.13438649415184434
+   },
+   "delta": 0.0029973058416175036,
+   "family": "other",
+   "free_ms": 0.06581227542724587,
+   "high": 0.0029973058416175036,
+   "name": "bound 256 action slots",
+   "note": "Check remaining space once. The final count can reach 256.",
+   "raw": {
+    "added": {
+     "byte index": 193751,
+     "cursor spill": 193751,
+     "span setup and commit": 537290
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 237714,
+    "removed": {
+     "external count": 775004,
+     "mark limit": 387502
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "external count": 0.08959099610122954,
+    "mark limit": 0.04479549805061477
+   },
+   "risk": "other",
+   "saved_ms": 0.0029973058416175036,
+   "stress": -0.9345615441305313,
+   "stress_ms": -0.015096998210680113,
+   "total": 0.6846055848453716,
+   "wall_ms": 125.75424167466812,
+   "width": 64
+  },
+  "sum": {
+   "added": {
+    "outcome changes": 0.0,
+    "page lengths": 0.00513595905576355,
+    "per page": 0.04384312517724808,
+    "width and sum": 3.34627491004596
+   },
+   "ceiling": {
+    "clamp and address": 0.6247871779106783,
+    "subsequent guard": 0.20826239263689272
+   },
+   "combined": {
+    "added": 14.743381896322907,
+    "removed": 14.015111274817611
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 3.395253994278972,
+    "ceiling": 0.8330495705475709,
+    "removed": 0.7080921349654352
+   },
+   "delta": -0.9847620667112693,
+   "family": "other",
+   "free_ms": 0.3467696282154424,
+   "high": -0.9847620667112693,
+   "name": "pass actual page lengths during construction",
+   "note": "No edits to the chase in this screen. Even a two-slot sum costs more than the saving.",
+   "raw": {
+    "added": {
+     "per page": 322374,
+     "width and sum": 24604816
+    },
+    "bytes": {
+     "page lengths": 429832
+    },
+    "cycles": {},
+    "ops": -18801862,
+    "removed": {
+     "clamp and address": 4593996,
+     "subsequent guard": 1531332
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "clamp and address": 0.5310691012240765,
+    "subsequent guard": 0.1770230337413588
+   },
+   "risk": "other",
+   "saved_ms": -1.118572233698373,
+   "stress": -2.42084380243692,
+   "stress_ms": -1.501379256517069,
+   "total": -0.3031537877075152,
+   "wall_ms": 126.87581121420811,
+   "width": 64
+  },
+  "until": {
+   "added": {
+    "entry and leave": 0.13427523188904553,
+    "outcome changes": 0.0,
+    "relative position": 0.10562652522624862,
+    "release": 0.05270058594189974
+   },
+   "ceiling": {
+    "reuse until marked": 0.46949982085060515
+   },
+   "combined": {
+    "added": 11.640730245101128,
+    "removed": 13.70609398757519
+   },
+   "control": 0.6816082790037541,
+   "cost": {
+    "added": 0.2926023430571939,
+    "ceiling": 0.46949982085060515,
+    "removed": 0.3990748477230144
+   },
+   "delta": 0.03704776419731104,
+   "family": "other",
+   "free_ms": 0.19543648310936146,
+   "high": 0.03704776419731104,
+   "name": "stay until first extension",
+   "note": "Do not assume the continuation runs inside the same borrow.",
+   "raw": {
+    "added": {
+     "entry and leave": 987312,
+     "relative position": 776661,
+     "release": 387502
+    },
+    "bytes": {},
+    "cycles": {},
+    "ops": 1300709,
+    "removed": {
+     "reuse until marked": 3452184
+    },
+    "shifts": 0
+   },
+   "removed": {
+    "reuse until marked": 0.3990748477230144
+   },
+   "risk": "other",
+   "saved_ms": 0.03704776419731104,
+   "stress": -0.9222058884633668,
+   "stress_ms": -0.002741342543515657,
+   "total": 0.7186560432010651,
+   "wall_ms": 125.72019121631243,
+   "width": 64
+  }
+ }
+}

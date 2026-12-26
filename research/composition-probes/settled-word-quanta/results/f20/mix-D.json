@@ -1,0 +1,63 @@
+{
+  "held": {
+    "paths": {
+      "flush/marked": 3,
+      "next/marked": 2457,
+      "next/none": 38735,
+      "next/unmarked": 3,
+      "segment/marked": 294,
+      "segment/none": 9776,
+      "start": 106,
+      "tail/marked": 102,
+      "tail/unmarked": 1
+    },
+    "stat": {
+      "calls": 2863,
+      "final_flush": 3,
+      "final_zero": 0,
+      "full_flushes": 3,
+      "full_segments": 43,
+      "marked": 2856,
+      "pages": 51371,
+      "programs": 106,
+      "retired_steps": 1561,
+      "segments": 10176,
+      "unmarked": 4,
+      "unmarked_bytes": 100278,
+      "unmarked_groups": 1565,
+      "unmarked_prefix": 118,
+      "unmarked_runs": 4
+    }
+  },
+  "train": {
+    "paths": {
+      "flush/marked": 1,
+      "next/marked": 2584,
+      "next/none": 40292,
+      "next/unmarked": 5,
+      "segment/marked": 348,
+      "segment/none": 10386,
+      "segment/unmarked": 1,
+      "start": 113,
+      "tail/marked": 109,
+      "tail/unmarked": 3
+    },
+    "stat": {
+      "calls": 3052,
+      "final_flush": 1,
+      "final_zero": 0,
+      "full_flushes": 1,
+      "full_segments": 35,
+      "marked": 3042,
+      "pages": 53729,
+      "programs": 113,
+      "retired_steps": 3295,
+      "segments": 10848,
+      "unmarked": 9,
+      "unmarked_bytes": 211746,
+      "unmarked_groups": 3304,
+      "unmarked_prefix": 290,
+      "unmarked_runs": 9
+    }
+  }
+}

@@ -1,0 +1,6 @@
+50 variants, both layouts, all component charges and totals reproduced
+selected W64 LB64 TB64
+W64 0.121246
+LB64 0.137226
+TB64 0.128389
+without non-u16 address charge LH512 0.147961

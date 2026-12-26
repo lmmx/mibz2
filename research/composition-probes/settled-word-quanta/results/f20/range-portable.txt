@@ -1,0 +1,24 @@
+{"src": "v6-verify-portable-Range", "flags": "", "layout": "D", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "1e02d095c118897d18abcd39f3a58d08e53e4a94bf092ffc0dc49d064e704573", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+handoff-Range-portable-D edges frame 1537 lane states and 579 tile calls, exact CRC and refusal
+exact boundaries 452 assignments, capacities, canaries and refusals
+handoff-Range-portable-D stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=503 programs=350 bytes=324900000 direct_workers=10 public=ok
+handoff-Range-portable-D stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+handoff-Range-portable-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+{"src": "v6-verify-portable-Range", "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp", "layout": "J", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "3f71e5c273f29d7f8190e1cbe18171ef1d70347e6752da93dc35378b72641bd0", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+handoff-Range-portable-J edges frame 1537 lane states and 579 tile calls, exact CRC and refusal
+exact boundaries 452 assignments, capacities, canaries and refusals
+handoff-Range-portable-J stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=503 programs=350 bytes=324900000 direct_workers=10 public=ok
+handoff-Range-portable-J stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+handoff-Range-portable-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722

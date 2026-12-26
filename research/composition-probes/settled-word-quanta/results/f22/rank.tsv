@@ -1,0 +1,51 @@
+id	design	free x4 ms	cost x1 cpu ms	D delta	J delta	D total	J total	J high misses	lower stress	choice
+LB64	Retain 64 KiB view with CRC bias + defer used count	0.303952	0.226283	+0.137226	+0.137226	+1.068074	+0.818834	+0.137226	-0.804684	build
+L64	Retain 64 KiB view + defer used count	0.303952	0.238196	+0.133081	+0.133081	+1.063929	+0.814689	+0.133081	-0.810882	priced
+TB64	Retain 64 KiB view with CRC bias + bound 256 action slots	0.325889	0.296477	+0.128389	+0.128389	+1.059237	+0.809997	+0.128389	-0.824425	build
+B64	Retain 64 KiB view with CRC bias	0.260077	0.170704	+0.125391	+0.125391	+1.056240	+0.806999	+0.125391	-0.809328	priced
+T64	Retain 64 KiB view + bound 256 action slots	0.325889	0.308390	+0.124243	+0.124243	+1.055092	+0.805852	+0.124243	-0.830624	priced
+NB64	Retain 64 KiB view with CRC bias + store page-local byte count	0.303952	0.267248	+0.122972	+0.122972	+1.053820	+0.804580	+0.122972	-0.825999	priced
+W64	Retain 64 KiB view	0.260077	0.182617	+0.121246	+0.121246	+1.052094	+0.802854	+0.121246	-0.815527	build
+EB64	Retain 64 KiB view with CRC bias + narrow continuation end	0.303952	0.276105	+0.119890	+0.119890	+1.050738	+0.801498	+0.119890	-0.830608	priced
+N64	Retain 64 KiB view + store page-local byte count	0.303952	0.279161	+0.118827	+0.118827	+1.049675	+0.800435	+0.118827	-0.832198	priced
+LH512	Retain 512 KiB view with CRC bias + whole remaining output guard + defer used count	0.372021	0.423952	+0.116810	+0.116810	+1.047658	+0.798418	+0.114503	-0.855464	priced
+AB64	Retain 64 KiB view with CRC bias + advance a mark slice	0.303952	0.286291	+0.116346	+0.116346	+1.047194	+0.797954	+0.116346	-0.835907	priced
+E64	Retain 64 KiB view + narrow continuation end	0.303952	0.288019	+0.115745	+0.115745	+1.046593	+0.797353	+0.115745	-0.836806	priced
+LH256	Retain 256 KiB view with CRC bias + whole remaining output guard + defer used count	0.367911	0.426181	+0.113114	+0.113114	+1.043963	+0.794723	+0.110136	-0.859768	priced
+A64	Retain 64 KiB view + advance a mark slice	0.303952	0.298204	+0.112201	+0.112201	+1.043049	+0.793809	+0.112201	-0.842106	priced
+TH512	Retain 512 KiB view with CRC bias + whole remaining output guard + bound 256 action slots	0.393958	0.494146	+0.107972	+0.107972	+1.038821	+0.789581	+0.105666	-0.875206	priced
+H512	Retain 512 KiB view with CRC bias + whole remaining output guard	0.328146	0.368373	+0.104975	+0.104975	+1.035824	+0.786583	+0.102668	-0.860109	priced
+TH256	Retain 256 KiB view with CRC bias + whole remaining output guard + bound 256 action slots	0.389849	0.496374	+0.104277	+0.104277	+1.035125	+0.785885	+0.101298	-0.879510	priced
+H256	Retain 256 KiB view with CRC bias + whole remaining output guard	0.324037	0.370602	+0.101280	+0.101280	+1.032128	+0.782888	+0.098301	-0.864413	priced
+DB64	Retain 64 KiB view with CRC bias + commit cursor only on dirty pages	0.303952	0.345888	+0.095609	+0.095609	+1.026457	+0.777217	+0.070470	-0.866918	priced
+B128	Retain 128 KiB view with CRC bias	0.260077	0.260231	+0.094240	+0.094240	+1.025088	+0.775848	+0.094240	-0.855912	priced
+B256	Retain 256 KiB view with CRC bias	0.260077	0.260231	+0.094240	+0.094240	+1.025088	+0.775848	+0.094240	-0.855912	priced
+B32	Retain 32 KiB view with CRC bias	0.260077	0.260231	+0.094240	+0.094240	+1.025088	+0.775848	+0.094240	-0.855912	priced
+B512	Retain 512 KiB view with CRC bias	0.260077	0.260231	+0.094240	+0.094240	+1.025088	+0.775848	+0.094240	-0.855912	priced
+B16	Retain 16 KiB view with CRC bias	0.260066	0.260584	+0.094109	+0.094109	+1.024958	+0.775717	+0.094044	-0.856104	priced
+D64	Retain 64 KiB view + commit cursor only on dirty pages	0.303952	0.357801	+0.091463	+0.091463	+1.022312	+0.773072	+0.066325	-0.873116	priced
+W128	Retain 128 KiB view	0.260077	0.272145	+0.090094	+0.090094	+1.020943	+0.771703	+0.090094	-0.862111	priced
+W256	Retain 256 KiB view	0.260077	0.272145	+0.090094	+0.090094	+1.020943	+0.771703	+0.090094	-0.862111	priced
+W32	Retain 32 KiB view	0.260077	0.272145	+0.090094	+0.090094	+1.020943	+0.771703	+0.090094	-0.862111	priced
+W512	Retain 512 KiB view	0.260077	0.272145	+0.090094	+0.090094	+1.020943	+0.771703	+0.090094	-0.862111	priced
+W16	Retain 16 KiB view	0.260066	0.272489	+0.089967	+0.089967	+1.020815	+0.771575	+0.089902	-0.862298	priced
+H64	Retain 64 KiB view with CRC bias + whole remaining output guard	0.261427	0.288574	+0.085337	+0.085337	+1.016185	+0.766945	+0.078326	-0.869627	priced
+H128	Retain 128 KiB view with CRC bias + whole remaining output guard	0.282516	0.389435	+0.065226	+0.065226	+0.996074	+0.746834	+0.056477	-0.905975	priced
+H16	Retain 16 KiB view with CRC bias + whole remaining output guard	0.260091	0.351589	+0.062461	+0.062461	+0.993310	+0.744070	+0.061411	-0.903437	priced
+H32	Retain 32 KiB view with CRC bias + whole remaining output guard	0.260341	0.361467	+0.059201	+0.059201	+0.990050	+0.740810	+0.055917	-0.908387	priced
+until	stay until first extension	0.195436	0.292602	+0.037048	+0.037048	+0.967896	+0.718656	+0.037048	-0.922206	priced
+local	defer used count	0.043875	0.055579	+0.011835	+0.011835	+0.942683	+0.693443	+0.011835	-0.914820	priced
+slots	bound 256 action slots	0.065812	0.125772	+0.002997	+0.002997	+0.933846	+0.684606	+0.002997	-0.934562	priced
+narrow	store page-local byte count	0.043875	0.096544	-0.002419	-0.002419	+0.928429	+0.679189	-0.002419	-0.936135	priced
+slice	advance a mark slice	0.043875	0.115587	-0.009045	-0.009045	+0.921803	+0.672563	-0.009045	-0.946044	priced
+pack	pack length and code at insert	0.010969	0.052701	-0.010544	-0.010544	+0.920304	+0.671064	-0.010544	-0.938495	priced
+end	record terminal offset	0.010969	0.067315	-0.015629	-0.015629	+0.915219	+0.665979	-0.015629	-0.946100	priced
+front	carry continuation source in head	0.043875	0.152863	-0.022016	-0.022016	+0.908833	+0.659592	-0.022016	-0.965440	priced
+dirty	commit cursor only on dirty pages	0.043875	0.175184	-0.029782	-0.029782	+0.901066	+0.651826	-0.054921	-0.977054	priced
+pair	prepare one code and length pair per head	0.010969	0.137849	-0.040172	-0.040172	+0.890677	+0.641436	-0.040172	-0.982801	priced
+lines	limit variable tail by lines	0.043875	0.206719	-0.040755	-0.040755	+0.890093	+0.640853	-0.040755	-0.993462	priced
+mark	bias the mark without retaining a view	0.021937	0.249050	-0.071072	-0.071072	+0.859777	+0.610537	-0.071072	-1.032271	priced
+after	stay after extensions only	0.064641	0.368224	-0.082198	-0.082198	+0.848651	+0.599411	-0.082198	-1.061613	priced
+retry	retest coverage at each long	0.031950	0.422506	-0.124313	-0.124313	+0.806536	+0.557296	-0.124313	-1.114866	priced
+sum	pass actual page lengths during construction	0.346770	3.395254	-0.935832	-0.984762	-0.004984	-0.303154	-0.984762	-2.420844	priced
+maximum	compute maximum occupied extent per page	0.346770	5.342638	-1.746461	-1.795391	-0.815612	-1.113782	-1.795391	-3.434129	priced

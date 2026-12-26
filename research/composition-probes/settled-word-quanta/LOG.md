@@ -1964,3 +1964,244 @@ the repeated full step price. Charge unmarked prefix and calls
 as well. Use a zero-retirement sensitivity. Do not use credit
 for removing an empty stock call's body. All F20 rules still
 apply. PR #4101 remains open at the same pin with no review.
+
+## F20 segment supplement, 08:02 UTC
+
+[First matched Range replay](results/f20/first-exact.json)
+agrees on eight streams including every old and new counter.
+[Outer routes](results/f20/first-emit.json) give 38 / 41
+instructions on an ordinary page transition for Offset, 40 / 43
+for Range. The relative cost of reaching the next segment changes
+from seven to eight if there is no flush. Classify the actual
+branch edge, since both paths can reach its destination. Reject
+the impossible combination of a 32 KiB flush with no update but
+a subsequent nonempty final tile. Compact D's first extraction
+gives 80 instructions including the final return, in 40–90.
+
+**Before recording segment ends.** Resolve the one-instruction
+difference without assuming which full pages end a segment.
+There are 96 segment ends per accepted Program including the last.
+Predict 0–2% of those will be full in each split, and at most
+10 such full ends at a flush per split. Require identical per-page
+tapes, unchanged base and extended rows in both layouts, and one
+end at every partial page. Use only these boundaries to count
+the outer routes. No decoder reads the additional records.
+
+## F20 initial debits and F21 bounds, 08:10 UTC
+
+[Both D feature checks](results/f20/first-exact.json) on
+Range agree throughout. The c02 [new master capture](results/f20/current-c02.jsonl)
+has identical decisions and edited traces in D and J. The D
+[segment replay](results/f20/mix-D.json) records 35/10,848 and
+43/10,176 full segment ends, within forecast, including one
+and three coincident flushes. A Python observer originally
+added two NumPy booleans as logical OR. Converting each final
+flush to an integer first recovers all four of them. No decoder
+counts changed. Require identical results in J. The Carry D
+outer loop moves a register between the length comparison and
+its branch. Accept only flag-preserving moves and alignment there.
+Its out-of-line scalar fallback is excluded. Any call to that
+path would disqualify this calculation. Independent prediction
+and observed counters must both exclude it.
+
+[Provisional calculation](results/f20/initial-D.json) including
+the real page paths. For D, preliminary held gains of +0.0461,
++0.0594 and +0.0415 ms for Range, Compact and Carry. The
+individual 64-instruction jump and extra dispatch on Carry make
+its faster 13-instruction state save a net loss against Compact.
+The initial ranking misses. Range and Compact add 2–3 slots
+per ordinary page and 19 on a full marked flush. Compact pays
+80 to close instead of 234. Negative stress throughout. No F20
+decision until complete evidence. Continue J and all exact tests.
+
+**F21 before counts.** A regular training Program already
+has its maximum rounded write H ≤ 16,384. Every raw page
+holds at most 256 u16 codes. After a LONG the previous proof
+for 4,096+H bytes is consumed even if there are many more
+kilobytes safe in the very same borrowed window. Can this
+bound simultaneously cover many exits, their continuation
+writes and the relative CRC starts? No new per-rank or tape
+state. Review [prior work](BOUNDS.md) before selection.
+Hold F17 Offset's group size, 128-byte head, seed eligibility
+and exact suffix semantics fixed. F20 affects the CRC consumer
+independently. Keep the F14 physical branch fixed.
+
+Use only training counts from the F17 control. Reconstruct
+every view, clamp, grouped byte, action start, exact suffix
+and tile at the observed positions. Count how many fresh
+views the same done work needs if the initial view survives
+an extension. Expect 91–96% fewer views, zero changes to
+grouped visits with the same guard, and fewer than 1% of
+active pages needing even one in-page rebase. Test 16, 32, 64,
+128, 256 and 512 KiB windows separately, charging extra fills
+and any change in grouped membership. Another sufficient proof
+uses the maximum per code on the whole remainder. Predict it
+covers under 60% of 64 KiB view starts and 60–98% at 512 KiB.
+Price any loss near the final bytes. A fact about observed
+lengths is never a bounds proof on a new input. On the largest
+view, if a 512 KiB slice cannot be borrowed, use the exact
+path or price a fallback. No new code before another 20+
+distinct prices. Choose at most three. The emitter-only
+question is priced relative to Offset before choosing a CRC
+closing policy. A final combination must pass the complete
+tests without adding results from unrelated binaries.
+
+## F20 cross-check and F21 outcome, 08:14 UTC
+
+[Range](results/f20/range-aot.txt) and [portable](results/f20/range-portable.txt)
+all agree across eight inputs, direct and public, per-event
+and mutation transcripts. [Both segment observers](results/f20/ends.jsonl)
+and [page mix](results/f20/mix.json) match. [All three paths](results/f20/routes.json)
+and [emit loop](results/f20/emit.json) extracted. The [static
+comparison](results/f20/static.json) puts Compact ahead on
+both layouts before exact checks. In J the Carry jump costs 65
+against Compact's 63. No advantage in other loops. No F20
+decision until finishing the other eight exact checks.
+
+**Additional correctness forecast.** Use the same quota-matched
+affinity and public x4 acceptance experiment as F13. On Offset,
+Range, Compact and Carry expect 352 library passes, seven ignored,
+14 decode passes, 932 x4 acceptances and exact equality with
+the bypass. For these checks use the paired static target and test
+profile with assertions and overflow checks. Omit debug symbols
+and incremental compilation. Keep each target isolated.
+
+F21 [training replay](results/f21/train.json) matches both
+layouts and all original counts. 765,666 / 818,743 = 93.52%
+of view setups go away in a 65,664-byte window. Zero additional
+mid-page borrows. Even a 16 KiB index plus 128-byte overlap has
+only 32 restarts on 27 pages. All in range. On 9,226 actions
+the new base precedes the tile start. Compute the absolute
+position before subtracting, or prove the final sum and bias
+in wrapping u32 arithmetic. Applying the maximum rounded
+write to every code left in a newly borrowed remainder covers
+310,054/818,743 (37.87%) at 64 KiB and 726,693/818,743
+(88.76%) at 512 KiB. Neither is a universal guard. At whole
+page entry only 4,080/53,077 fit the former worst-case bound.
+
+**F21b before counting terminal effects.** Keep the training
+restriction. Reconstruct the entire external page operation
+from entry through return. Include the branch to and return
+from an exact suffix even for empty and partial pages. Hold
+its callee body fixed. Charge any change there. Require exact
+recovery of the previously observed 47,944 suffix calls across
+all active pages. Expect almost all exits to use the
+continuing rule (98–99.5%). Compare the new whole-body counts
+to F17's simplifying convention including the continuing price
+on the last group. Predict net 3–7 million slots of entry and
+ending work after using that convention. Do not add the absolute
+total as an F17 correction. That ledger already prices suffix
+and page overhead. Use only the actual candidate difference
+for future corrections.
+
+**F22 price rule.** For at least 20 mechanisms price the entry,
+full groups, continuations, actions, suffixes and slow path as
+applicable. Estimate a central 85% realization of removed issue
+slots. Limit the simple rebase saving to the six slots already
+charged per new view, regardless of the longer compiled sequence.
+Charge index narrowing or extra arithmetic, guards, bucket and
+view changes, extra fills and predictor exposure separately.
+No credit for changing exact coverage without demonstrating its
+new members. No extra copies credited. Predict +0.08 to +0.30
+x4 ms for the best after modelled charges. Require positive
+increment and total in both layouts. Choose at most three
+competitive mechanisms with separate effects, prioritizing an
+ablation over a second view size alone. Keep F20 independent.
+No decoder edits for these ideas before committing the prices.
+
+## F21b paths and F21c strict guard, 08:19 UTC
+
+[131 feasible shapes per layout](results/f21/routes-train.json)
+recover the grouped F17 total, including each exact call site
+and successful return. [Training frequencies](results/f21/mix-train.json)
+include all 47,944 calls and 765,666 continuing exits out of
+776,661 (98.58%). Relative to charging a continuing cycle alone
+the outer page slots rise 5,309,000 / 5,410,673. Both forecasts
+hold. The first matched and portable D Compact rows pass all
+eight streams and cases. On x1 the additional 47,184 products
+are eight per marked close as corrected.
+
+**F21c.** A window containing every physical write may still
+admit extra grouped visits near the block's final bytes compared
+to the old policy. Study the stricter whole proof
+`off + H * remaining + 4096 <= window` on training. This retains
+the old suffix eligibility even after any positive number of
+long visits. A final run with fewer than eight codes always
+uses the exact tail. Expect 70–85% of 512 KiB page entries and
+4–9% at 64 KiB to qualify. Keep actual hit and transition
+counts. Separately test that `used + 256 <= 510` at each page
+entry follows from all emitted marks covering ≥129 bytes and
+a tile still shorter than 32 KiB before the page. Measure only
+the event histogram needed to price a fixed 256-slot tranche
+or retained counter. Check residues, guard behavior and action
+indices with an independent scalar replay before implementation.
+
+The stricter [test](results/f21/strict-train.json) qualifies
+3,764 / 53,077 at 64 KiB (7.09%) and 42,559 / 53,077 at 512
+KiB (80.19%). Both within range. 41,305 pages issue at least
+one mark. The first 16 KiB check incorrectly assumed all
+same-page transitions reuse their view. The 32 restarts are
+the exact difference. Require reuse plus restarts to equal
+all same-page transitions. Both layouts then agree with every
+old outcome, start and width in the scalar trace.
+
+**F22 sampling before prices.** Take one strong simple reusable
+view, one additional local mark-cursor design and one genuinely
+different proof or dispatch. Within a class take the maximum
+weaker-layout central increment with positive total and delta.
+Preserve the comparison to an otherwise unchanged 64 KiB
+speller. A pure width change without a new proof does not get
+a second build. Expect the 64 KiB base to lead smaller and
+larger simple views. Expect an explicit cursor to beat offering
+an entire checked mark array. Require a faster price than the
+unchanged control for any choice. No measurement on the held
+partition until committing selection.
+
+## F22 choice and F23 freeze, 08:26 UTC
+
+The [fifty estimates](PAGE-PRICES.md) use the [same F18
+control](results/f18/control-train.json). The first pricing
+script looked for a retained column in the F17 event file.
+Use its actual short plus long visits. The [audit](results/f22/audit.txt)
+reconstructs all fifty D and J prices and the subset. The
++0.1372 ms best increment is in range. 64 KiB leads simple
+views and the local cursor narrowly beats a mark span.
+[Choose](results/f22/choice.json) W64, LB64 and TB64 only,
+against F17 Offset to isolate the changes. Keep F20 and the
+fixed i9 request separate.
+
+**F23 correctness before held or code.** Keep the F17 tape,
+admission and all actions exactly. Only the number of physical
+64 KiB view setups may change. Count logical short runs and
+clamps the old way in the observer and add independent counters
+for actual borrows, clamp counts, reuse, negative origins and
+actions with a negative origin. Predict the same 91–96% cut
+on held, at most 1% of held pages starting a second window.
+Check every row of both configurations in D/J, every endpoint,
+CRC, fallback, malformed error and budget check. Include x4,
+c02–07 and a fresh distinct c01. Expect 0–8% additional
+admission among c01 Programs. Test constructed windows with a
+late clamp, multiple crossings, no spare byte at block end,
+u16 wrap boundaries, maximum-length LONG, positive and negative
+tile bias, all 256 possible inserts, 254 prior inserts and
+a mixture of edited and zero-width cells. No changed unsafe.
+
+**F23 compiled forecast and rule.** Preserve the full short
+group within two slots of 61/63 and no new calls on any grouped
+continuing path. Predict 35–45 D and 36–48 J slots on a
+continuing initial small LONG, and at least three fewer slots
+for a typical continuing marked copy vs Offset. Expect LB64's
+central estimate to lead. Expect the best weaker held
+increment between −0.04 and +0.16 x4 ms. Compare observed
+issue slots to each proposed raw difference before the 85%
+discount. Use the actual page entry, transition, terminal and
+suffix edges (F21b). Charge every missing slot, no extra benefit
+for beating the raw budget. Include any other changes in the
+outer emit, exact suffix, insertion, seed and CRC code. Require
+an unchanged suffix body or a separately verified debit. If a
+branch falls outside the proven model do not qualify it.
+Keep the prior input and product gates of 20%, require positive
+total and incremental gains in both splits and both layouts.
+Prefer an extra cursor treatment only if it beats W64 on all
+four. Report stress. Do not infer machine time or submit
+another i9 attempt.

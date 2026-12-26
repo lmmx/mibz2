@@ -1,0 +1,136 @@
+{
+  "Range": {
+    "cases": "ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722",
+    "exact": "b1c1aef463f30abbc89e683aa81aa96c4e93eb721580d873a7752ef2d1b53f2f",
+    "streams": {
+      "c02": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 0,
+          "frame_fallback": 0,
+          "frame_fallback_marks": 0,
+          "frame_marks": 7539,
+          "frame_shift": 12,
+          "frame_tiles": 161,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "1722994820ced1b3a86e7d22e479e27067a17001fc3e1386c7e93a8368654bea",
+        "rows": 503,
+        "sha": "089b3c33f3b361fe857db17fecdead3fd39140ae3af85f677df07d6f5796fa3e"
+      },
+      "c03": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 0,
+          "frame_fallback": 0,
+          "frame_fallback_marks": 0,
+          "frame_marks": 12695,
+          "frame_shift": 22,
+          "frame_tiles": 295,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "rows": 427,
+        "sha": "a9adce329f7c80e70ac6a22e38e6f6d46a1a680cfac2519a313d22ebd007be9c"
+      },
+      "c04": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 1,
+          "frame_fallback": 11,
+          "frame_fallback_marks": 0,
+          "frame_marks": 15373,
+          "frame_shift": 26,
+          "frame_tiles": 365,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "rows": 462,
+        "sha": "10517bddf307c0630c8eff4a288c18ab79e7ea5008d811817662c3b084bc14fc"
+      },
+      "c05": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 0,
+          "frame_fallback": 2,
+          "frame_fallback_marks": 0,
+          "frame_marks": 7807,
+          "frame_shift": 11,
+          "frame_tiles": 157,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "rows": 462,
+        "sha": "5fadf633371d4759a79833a5aa52fb2aa55d0be45f94029891be4d3847c5a736"
+      },
+      "c06": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 1,
+          "frame_fallback": 0,
+          "frame_fallback_marks": 0,
+          "frame_marks": 9634,
+          "frame_shift": 15,
+          "frame_tiles": 216,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "rows": 400,
+        "sha": "ec260f6868d55c6951e903aae349091c943f6f3205b91694fe71c789c9973eb1"
+      },
+      "c07": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 0,
+          "frame_fallback": 0,
+          "frame_fallback_marks": 0,
+          "frame_marks": 1123,
+          "frame_shift": 1,
+          "frame_tiles": 26,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "rows": 372,
+        "sha": "d2e7ec88047acf19af4305e42e7192f7bfe45e881a8f934015abc652985a0c6b"
+      },
+      "wikidata": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 4,
+          "frame_fallback": 13,
+          "frame_fallback_marks": 0,
+          "frame_marks": 385317,
+          "frame_shift": 429,
+          "frame_tiles": 5898,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "rows": 431,
+        "sha": "5c757c0a122fe093019d38823f916ee5d3a2f33e3faf7a67a5ac06f09ec79297"
+      },
+      "wikidata-x4": {
+        "changes": {
+          "frame_compact": 0,
+          "frame_empty_final": 16,
+          "frame_fallback": 52,
+          "frame_fallback_marks": 0,
+          "frame_marks": 1541268,
+          "frame_shift": 1716,
+          "frame_tiles": 23592,
+          "frame_unmarked": 0,
+          "poly_mul": 0
+        },
+        "ref": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "rows": 1724,
+        "sha": "900bff1424d20a7437982691d95240c60b175a973860c06db6258dccbd883b22"
+      }
+    }
+  }
+}
