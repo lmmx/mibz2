@@ -1,0 +1,14 @@
+id = "decoder-composition--direct-handoff-volume"
+holder = "codex"
+instance = "ee10a0b72d869ca7"
+session = "63986170e1fd"
+claimed_at = "2026-12-26T02:39:13+00:00"
+expires = "2026-12-27T02:39:13+00:00"
+owned_paths = ["research/composition-probes/direct-handoff-volume/"]
+mechanisms = ["direct-post-ranks-plan-finish-traffic"]
+programmes = ["decoder-composition"]
+question = "After front-ranks in 0.5.38, how much of the 10-worker Wikidata x4 decode_parallel call is outside paid block work, and which data moving between block discovery, the direct pool, plan, finish and next job costs time or is worked out twice? Reconcile same-boundary i9 evidence and worker counts, then price and test exact no-API changes to the handoff under the ten-thread budget, distinct from early length, caller buffers, teardown streaming dispatch, spelling/CRC kernels and strip assignment."
+draws_on = ["research/cost-map/plan.py@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/local-finish-schedule/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/epoch-edge-scratch-ownership/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/program-retained-ranks/README.md@935239c7f9eabd1a01b87fd8a29988d78bde0fb6"]
+checkpoint = "research/direct-handoff-volume"
+base = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
+released = false
