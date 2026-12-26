@@ -17,6 +17,10 @@ removes work at a handoff inside the decoder.
 * [Replaying the queue](DISPATCH.md) at historical block prices
   separates the ordered prefix, last plans and draining writes.
   One long interruption can cost more than the ordinary tail.
+  In the [recorded orders](GATE.md) workers could run out of
+  eligible jobs before the last plan even started. At request ten
+  this occurred at 12–25 of 1,724 fronts per ×4 order. The time
+  lost on the workstation is unknown.
 * [Eight versus ten direct workers](WIDTH.md) in an older build
   cost 10.6–12.1 ms over ideal scaling. The shell and child clocks
   disagree on what to charge to the CPU proxy. The split is unknown.
