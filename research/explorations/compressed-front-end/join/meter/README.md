@@ -6,7 +6,7 @@ pairs, and bytes. This makes them, from an arm's source tree, by the same steps 
 ```sh
 join/meter/meter.sh ARM SOURCE all                 # everything
 join/meter/meter.sh ARM SOURCE wikidata counts     # one set, one kind: check, counts, model, bytes
-join/meter/sum.py                                  # the tables, from every arm in join/results
+python3 join/meter/sum.py                          # the tables, from every arm in join/results
 ```
 
 `ARM` is the name the results go by (`S`, `J`, `J1`, `B`, `L`, `JB`, `JL`; `S2` is stock built again in another directory). `SOURCE` is read only.
@@ -78,6 +78,17 @@ Its cycles, slots, mispredicts and misses are the same as `sim`'s on the same tr
 What the model leaves out: other cores, the shared cache's queueing and size (whatever misses the second level costs 55 cycles, however old it is), memory,
 4 KiB aliasing, wrong-path work, the first touch of pages (the destination's above all), and system calls. Written lines that leave the
 second level are counted and cost nothing.
+
+## Null arms
+
+The simulators are deterministic: the same program with its stack and code in the same places gives the same counts and the same cycles. Stock built
+again in another directory (`S2`) comes out with every function at the same address, so it differs from `S` by next to nothing and says little.
+Two more nulls say what an arm must beat:
+
+- `SP`, `SP2`: stock with its functions in another order, by the linker's seed 1 or 2, and no instruction compiled differently (`placed.sh`).
+- `check-shift.sh S`: stock with its stack moved, by a filler in the environment. Its output is kept in `../results/shift.txt`.
+
+`../results/null.txt` has them all, by stage. A single pair moves by up to ten thousand cycles a block from either; means over a set's pairs by about four.
 
 ## Bytes
 

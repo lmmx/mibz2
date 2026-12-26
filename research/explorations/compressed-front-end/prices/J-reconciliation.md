@@ -96,3 +96,19 @@ The meter's figures for the join replace this table's when they come. They hold 
 - **The sample is 3% larger than the file** (110,462 symbols a block for 107,171; 67,226 literals for 64,985). Fitted to the file the saving is **717** (715 to 719 by three fits; a block's residual is 25 to 28). The reconciled forecast above had 723.
 - The second block's symbols: the join's Huffman stage has 1.3 more misses of the second level a block than the shipped one (thousands; 4.5 for 3.2), and its front none more. They are in the figures at the model's rate. What ten workers do to one another in the third level is not.
 - 717 a block is 13.3 ms by the rule of 0.0185, 13.2 less the file's end, **9.9 ms with a quarter off. A model's figure, not a physical one.**
+
+## What the meter can resolve (26 December, before any verdict on the join)
+
+Stock against itself, built three more ways (`join/results/null.txt`, `shift.txt`):
+
+| null | Wikidata, k cycles a block | h06 |
+|---|---:|---:|
+| the same build in another directory | 0.0 | 0.0 |
+| functions placed in another order, seed 1 | +4.5 (-0.2 to +9.5) | +3.7 |
+| the same, seed 2 | +4.1 (-3.8 to +8.7) | +3.8 |
+| the stack moved by 16, 40, 2,000 bytes | spread 2.8 to 9.4 over four pairs | |
+
+- A difference under about **5 k a block on a set's mean**, or 10 k on one pair, says nothing. The join's 735 and the 15 k rule for later stages are well outside that; the 2.1 k it adds to the constructor is inside.
+- The frozen test of the combinations, |I| < 10 k, is a difference of differences of four builds. It is close to the limit: an |I| of 10 to 15 k would not show an interaction, nor would one under 10 k exclude a small one. The rule stays as frozen; this is how its answer must be read.
+- b2v9 and LB64 through this meter come to within 0.05 points of the ratios their own branch published (plan and finish together).
+- Counts of b2v9 and LB64 copied from `join/results` before 22:27 UTC on 26 December are superseded: masked stores had been booked as instructions.

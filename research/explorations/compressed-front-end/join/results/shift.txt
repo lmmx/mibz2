@@ -1,0 +1,16 @@
+wikidata/65+67 filler 0: 3861.5 thousand cycles a block
+wikidata/65+67 filler 16: 3863.2 thousand cycles a block
+wikidata/65+67 filler 40: 3859.6 thousand cycles a block
+wikidata/65+67 filler 2000: 3863.6 thousand cycles a block
+wikidata/251+252 filler 0: 3501.7 thousand cycles a block
+wikidata/251+252 filler 16: 3498.1 thousand cycles a block
+wikidata/251+252 filler 40: 3499.4 thousand cycles a block
+wikidata/251+252 filler 2000: 3498.1 thousand cycles a block
+h06/18+19 filler 0: 6676.8 thousand cycles a block
+h06/18+19 filler 16: 6674.0 thousand cycles a block
+h06/18+19 filler 40: 6676.3 thousand cycles a block
+h06/18+19 filler 2000: 6674.5 thousand cycles a block
+h06/67+68 filler 0: 6511.5 thousand cycles a block
+h06/67+68 filler 16: 6502.1 thousand cycles a block
+h06/67+68 filler 40: 6504.9 thousand cycles a block
+h06/67+68 filler 2000: 6502.1 thousand cycles a block

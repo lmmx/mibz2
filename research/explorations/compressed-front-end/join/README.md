@@ -51,10 +51,11 @@ behind a full one does not count for the window. Its buffers are kept apart from
 a full block's size. Every other tiny block counts as before, because few bits can hold many bytes. With a file made to get the most out
 of this (full blocks alternating with blocks of 19,000 or 63,000 bits that hold 890,000 bytes) the peak was at most 3.3% above stock.
 
-**Tiny blocks go by one lane** if the file has a full block at all. That is dearer than the shipped reader by 4 k to 7 k model
-cycles a tiny block (3 k to 6 k a full block of Wikidata), and is done for memory: the shipped reader reserves 900,100 bytes for symbols, and a
-worker that never asks it does not need them. With it in use the peak at ten workers was 4.0% and 5.7% above stock in two runs, and the
-protocol stops at 5%. Their front stays the shipped one.
+**Tiny blocks go by one lane** if the file has a full block at all. That is somewhat dearer than the shipped reader. Adding tiny block
+74 between Wikidata's blocks 73 and 75 costs 7.5 k model cycles before the constructor in the joined tree and 4.9 k in the base, of which Huffman 5.6 k and
+-1.6 k: these are differences of whole runs, so they are good to a few thousand cycles only. It is done for memory: the shipped reader
+reserves 900,100 bytes for symbols, and a worker that never asks it does not need them. With it in use the peak on Wikidata at ten
+workers was 4.0% above stock in one run and 5.7% in another, and the protocol stops at 5%. Their front stays the shipped one.
 
 **Blocks with all 256 byte values** go the shipped way from the start. Only they have a symbol 256, and for its places a lane would
 reserve 3.6 MB. In executables that is most blocks (34 of 39 in `cargo`, 148 of 170 in `rustc`), which therefore gain nothing.
@@ -77,6 +78,6 @@ Queues, strips, rows, thin and thick tables, heads, links, cuts, mark and counts
 retained rows. `--probe` compares all of it for every block. One thing differs: the dense front gives every byte of the alphabet a chunk at
 once and leaves chunk 0 unused, so chunk numbers differ and somewhat more chunks are used. The constructor's tape begins after them
 and is a little shorter. The queues and strips are swapped, not copied. Links, one or two cuts of 1 KB and three tables of 1 KB are copied, 4 to 7
-KB a block, for about 1 k model cycles.
+KB a block; that is inside the front's price below and was not priced apart.
 
 @@RESULTS@@

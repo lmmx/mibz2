@@ -172,8 +172,8 @@ for s in ("wikidata", "h06"):
 write("model.txt", out)
 
 # ---- the null arms
-NULLS = {"S2": "S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, so S2 less S is how a\n"
-               "run differs from the next (where the stack and the heap lie), and nothing of how code is placed.",
+NULLS = {"S2": "S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, and\n"
+               "the simulators are deterministic: S2 less S is zero wherever the stack lies in the same place too. It says nothing of how code is placed.",
          "SP": "SP is stock with its functions put in another order by the linker (placed.sh), no instruction compiled differently: SP less S is what the\n"
                "place of the code does. Every arm's code is placed anew, so what an arm shows within these is nothing.",
          "SP2": "SP2 is SP by another seed."}
@@ -181,7 +181,9 @@ out = ["Null arms: stock against stock.", ""]
 for n, says in NULLS.items():
     if n not in arms or "S" not in arms:
         continue
-    out += [says, "", f"Counts, {n} less S, percent of S:", f"{'set':16}{'stage':13}{'Ir':>9}{'mispred.':>10}{'I1':>9}{'D1':>9}{'LL256k':>9}{'LL2m':>9}{'U':>9}{'dU, k a block':>15}"]
+    out += [says, ""]
+    if C[n][0]:
+        out += [f"Counts, {n} less S, percent of S:", f"{'set':16}{'stage':13}{'Ir':>9}{'mispred.':>10}{'I1':>9}{'D1':>9}{'LL256k':>9}{'LL2m':>9}{'U':>9}{'dU, k a block':>15}"]
     for s in SETS:
         a, b = (C[x][0].get((s, "256k")) for x in ("S", n))
         if not a or not b or C["S"][1][s, "256k"] != C[n][1][s, "256k"]:
@@ -194,7 +196,9 @@ for n, says in NULLS.items():
             x, y, x2, y2 = g(a), g(b), g(a2), g(b2)
             out.append(f"{s:16}{st:13}{pc(lambda e: e['Ir'], x, y):>9}{pc(lambda e: e['Bcm'] + e['Bim'], x, y):>10}{pc(lambda e: e['I1mr'], x, y):>9}{pc(lambda e: e['D1mr'] + e['D1mw'], x, y):>9}"
                        f"{pc(lambda e: e['DLmr'] + e['DLmw'], x, y):>9}{pc(lambda e: e['DLmr'] + e['DLmw'], x2, y2):>9}{pc(weigh, x, y):>9}{(weigh(y) - weigh(x)) / blocks / 1e3:15.2f}")
-    out += ["", f"Model, {n} less S, thousands of cycles a block: mean, and least and most over the pairs", f"{'set':10}{'stage':13}{'pairs':>6}{'S':>10}{n + '-S':>9}{'least':>9}{'most':>9}"]
+    if C[n][0]:
+        out.append("")
+    out += [f"Model, {n} less S, thousands of cycles a block: mean, and least and most over the pairs", f"{'set':10}{'stage':13}{'pairs':>6}{'S':>10}{n + '-S':>9}{'least':>9}{'most':>9}"]
     for s in ("wikidata", "h06"):
         pairs = [p for p in P["S"][s] if p in P[n][s]]
         for st in ORDER + ["all"] if pairs else []:
@@ -203,6 +207,9 @@ for n, says in NULLS.items():
             if st == "all" or sum(g("S", p) for p in pairs):
                 out.append(f"{s:10}{st:13}{len(pairs):6}{sum(g('S', p) for p in pairs) / len(pairs):10.1f}{sum(d) / len(d):9.2f}{min(d):9.2f}{max(d):9.2f}")
     out.append("")
+shift = res / "shift.txt"
+if shift.exists():
+    out += ["S priced with the stack moved by a filler in the environment (check-shift.sh S):", *shift.read_text().splitlines(), ""]
 out += ["Bytes: see bytes.txt, rows S and S2"]
 write("null.txt", out)
 

@@ -1,7 +1,7 @@
 Null arms: stock against stock.
 
-S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, so S2 less S is how a
-run differs from the next (where the stack and the heap lie), and nothing of how code is placed.
+S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, and
+the simulators are deterministic: S2 less S is zero wherever the stack lies in the same place too. It says nothing of how code is placed.
 
 Counts, S2 less S, percent of S:
 set             stage               Ir  mispred.       I1       D1   LL256k     LL2m        U  dU, k a block
@@ -93,5 +93,46 @@ h06       walk             17    1267.1     0.28    -0.51     1.21
 h06       finish           17    1221.4    -0.51    -3.25     2.47
 h06       pool             17       0.6     0.04    -0.05     0.11
 h06       all              17    6466.8     3.72    -1.68     9.11
+
+SP2 is SP by another seed.
+
+Model, SP2 less S, thousands of cycles a block: mean, and least and most over the pairs
+set       stage         pairs         S    SP2-S    least     most
+wikidata  huffman          15     706.8    -1.15    -2.18     0.18
+wikidata  front            15     800.7     0.14    -0.66     1.05
+wikidata  constructor      15     833.5    -0.25    -2.90     2.39
+wikidata  wiring           15     232.7     2.84     0.30     4.62
+wikidata  edit             15      62.9     0.02    -1.11     0.84
+wikidata  walk             15     609.1     1.71    -1.35     4.39
+wikidata  finish           15     824.7     0.65    -2.76     3.42
+wikidata  pool             15       0.6     0.10     0.01     0.14
+wikidata  all              15    4071.0     4.07    -3.83     8.65
+h06       huffman          17    1192.5    -0.49    -1.92     0.60
+h06       front            17    1362.6     0.07    -0.50     0.83
+h06       constructor      17     971.3    -0.26    -3.42     2.23
+h06       wiring           17     371.4     4.36     2.15     5.98
+h06       edit             17      79.8     0.05    -1.65     1.69
+h06       walk             17    1267.1     0.06    -2.47     4.78
+h06       finish           17    1221.4    -0.10    -2.82     3.50
+h06       pool             17       0.6     0.09    -0.01     0.14
+h06       all              17    6466.8     3.78    -1.54     8.01
+
+S priced with the stack moved by a filler in the environment (check-shift.sh S):
+wikidata/65+67 filler 0: 3861.5 thousand cycles a block
+wikidata/65+67 filler 16: 3863.2 thousand cycles a block
+wikidata/65+67 filler 40: 3859.6 thousand cycles a block
+wikidata/65+67 filler 2000: 3863.6 thousand cycles a block
+wikidata/251+252 filler 0: 3501.7 thousand cycles a block
+wikidata/251+252 filler 16: 3498.1 thousand cycles a block
+wikidata/251+252 filler 40: 3499.4 thousand cycles a block
+wikidata/251+252 filler 2000: 3498.1 thousand cycles a block
+h06/18+19 filler 0: 6676.8 thousand cycles a block
+h06/18+19 filler 16: 6674.0 thousand cycles a block
+h06/18+19 filler 40: 6676.3 thousand cycles a block
+h06/18+19 filler 2000: 6674.5 thousand cycles a block
+h06/67+68 filler 0: 6511.5 thousand cycles a block
+h06/67+68 filler 16: 6502.1 thousand cycles a block
+h06/67+68 filler 40: 6504.9 thousand cycles a block
+h06/67+68 filler 2000: 6502.1 thousand cycles a block
 
 Bytes: see bytes.txt, rows S and S2
