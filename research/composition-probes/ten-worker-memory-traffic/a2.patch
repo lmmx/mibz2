@@ -1,0 +1,76 @@
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 77ad63ce0..2ceaced82 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -29,6 +29,7 @@ pub(crate) mod witness {
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
++    tape: Vec<u8>,
+     arena: Arena,
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+@@ -54,7 +55,7 @@ impl Program {
+         m: usize,
+         root: u32,
+         bits: u32,
+-        scratch: &mut Vec<u8>,
++        _scratch: &mut Vec<u8>,
+     ) -> Option<usize> {
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+@@ -81,7 +82,10 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        let mut tape = std::mem::take(&mut self.tape);
++        let rec = self.record(&mut o.edges[..m], root, bits, stop, n, pages, &mut tape);
++        self.tape = tape;
++        rec?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -134,6 +138,13 @@ impl Program {
+         self.emit(scratch, dst, kernels)
+     }
+ 
++    pub(crate) fn finish_own(&self, dst: &mut [u8], kernels: Kernels) -> Option<u32> {
++        if self.len != dst.len() {
++            return None;
++        }
++        self.emit(&self.tape, dst, kernels)
++    }
++
+     /// Spells each page directly in the assigned interval. The CRC is
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index cefdb6ad5..25bc4c570 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -223,7 +223,14 @@ impl Decoder {
+                 return None;
+             }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+-                mem::swap(&mut buf.pre, &mut s.ll);
++                // Keep a 900 KiB `s.ll` on the decoder for small non-Open blocks
++                // instead of swapping it into the shared buffer pool.
++                if n <= (64 << 10) {
++                    buf.pre.clear();
++                    buf.pre.extend_from_slice(&s.ll);
++                } else {
++                    mem::swap(&mut buf.pre, &mut s.ll);
++                }
+             } else {
+                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
+             }
+@@ -257,7 +264,7 @@ impl Buffer {
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = &self.program {
+             if prog.len != 0 {
+-                return prog.finish(&self.pre, dst, k);
++                return prog.finish_own(dst, k);
+             }
+         }
+         // A literal block is already contiguous. Read the CRC from hot
