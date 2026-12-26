@@ -5,11 +5,11 @@
   "custodian": "d002ea2096539e2b",
   "custody_deadline": "2026-12-26T15:30:45Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (memory traffic at 10 workers); own-clone peer launched; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 (memory traffic at 10 workers); own-clone peer completed, PR #4104 open at edb29e8aae6247343a7086b7b0574f0ceff77b9a, depart --repo exit 0, hold decoder-composition--ten-worker-memory-traffic released on origin, retired via kill; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-26T13:30:45Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-26T13:31:00Z"
+  "updated_at": "2026-12-26T14:13:50Z"
 }
