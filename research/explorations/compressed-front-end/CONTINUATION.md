@@ -39,3 +39,12 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
 
 1. Pricing model of the i9 core, calibrated on past wins and losses.
 2. Build-free invention, pricing and red-team waves; freeze; build the survivors.
+
+## Checkpoint 3 (26 December 2026)
+
+Wave 1 is running: five inventors with separate lenses (chain, mtf, placement, runs, omit), a red team for `prices/A1-late-labels.draft.md`,
+a check of the model against past failures, then two red teams for the inventors' candidates. If this session ended first, its
+prompts are to be rebuilt from `FACTS.md` (all an inventor needs) and this list. Nothing of A1 is built. Next: write the
+verdicts to `prices/`, freeze the survivors' forecasts, build in `kern/` and check with `check` before pricing with `price`.
+
+Candidate B is dead: `vpshufb xmm,xmm,[m]` takes two slots with any address on this core, so there is nothing to win by addressing.
