@@ -19,14 +19,19 @@ Lines a block (`data/replay-1.txt`), 14,062 of them output:
 | links there and symbols | 6,872 | 407 | 20,733 |
 | links on the output of the **next** block | 9,574 | 5,028 | 27,915 |
 | links four blocks ahead | 9,597 | 5,964 | 29,011 |
-| 64 KiB first touches | 11,501 | 203 | 25,123 |
-| 2 MiB first touches, neighbours sharing an extent | 16,927 | 8,143 | 37,958 |
+| 64 KiB first touches | 11,463 | 235 | 25,107 |
+| 2 MiB first touches, neighbours sharing an extent | 15,362 | 5,223 | 33,285 |
 
-With a random L3 victim: shipped 15,172, floor 3,798, links hosted 11,462, 2 MiB 18,433 and 7,582.
+With a random L3 victim: shipped 15,172, floor 3,798, links hosted 11,462, 2 MiB 17,534 and 5,260 (against 15,135
+and 25 for 4 KiB in the same model). The page-size rows are in `data/replay-2.txt`.
+
+**Correction.** The first page-size run (`data/replay-1.txt`, `global-*`) gave each worker fixed places in the output. The four
+traces drift apart by up to a block, so neighbours stopped writing together and 8,143 output lines were lost. Places are now
+taken in the order blocks start to be written, as the pool does.
 
 At 17 to 32 cycles a line and 4.89 GHz:
 
 - all displacement by output is 3.0 to 5.7 ms of wall; hosting the links takes 1.3 to 2.4 of it;
 - scratch laid on any block's output but its own loses more than it saves;
-- 2 MiB pages would give back 4.5 to 8.4 ms in refetches. That is a price nobody had. What clearing 2 MiB costs a core on
+- 2 MiB pages would give back 3.0 to 5.7 ms in refetches (2.4 to 4.6 with a random victim). That is a price nobody had. What clearing 2 MiB costs a core on
   the i9 is still unknown.
