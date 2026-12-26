@@ -138,6 +138,10 @@ Only the latter uses the two direct waves. T saves nine starts but the
 caller still releases 53–57 address ranges after shrinking the result.
 The [handoff protocol](SCANNER.md) preserves the initial scan
 barrier and needs no second barrier to acknowledge the assignments.
+On the older i9 [first discovery pass](STRIPE.md), the caller used
+55–57% more cycles per instruction than its helpers with about 1%
+fewer instructions. The excess disappeared in all twelve later core
+passes. Both old and new filters give it fewer checks than average.
 The [resident-page check](RESIDENT.md) finds at least 18 MB
 disappearing in the state drop and another 31 MB on the final
 return through scratch destructors. [The speculative tail](PRESENCE.md)
@@ -167,7 +171,7 @@ At least 78.6% of these bytes receive tape data in the same job.
 the fills in those orders. At an older per-byte price, with half the
 cost displaced to the next writer, this is 0.22–0.24 ms on paper.
 
-## State at 09:42 UTC, 26 December
+## State at 10:01 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
