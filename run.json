@@ -5,11 +5,11 @@
   "custodian": "7eb102eaecfa54dd",
   "custody_deadline": "2026-12-26T21:56:26Z",
   "mode": "swarm",
-  "reason": "pref swarm 5 (14-20T fresh decode_parallel i9-10900K plan/finish split on idle SMT siblings; no refill); retired p2 (research/smt-finish-backpressure-protocol @ 5ea29c1beb68, no hold, depart exit 0, cleared 1 orphan futex_wait smt_v2_driver proc) and p3 (research/smt-finish-backpressure @ f9d8ae284915, hold released cd3bbe19836f, depart exit 0, cleared 2 orphan pipe-deadlocked bp_driver/bzip2 procs); clones preserved; 3 peers still running; native archives=0; verified terminal retirements=2; outstanding custody=3",
+  "reason": "pref swarm 5 (14-20T fresh decode_parallel i9-10900K plan/finish split on idle SMT siblings; no refill); retired p1 (research/direct-plan-finish-smt-protocol @ a291e1e90e61, no hold, depart exit 0, cleared 2 orphan smt_v2_driver/bzip2 procs), p2 (research/smt-finish-backpressure-protocol @ 5ea29c1beb68, no hold, depart exit 0, cleared 1 orphan futex_wait smt_v2_driver proc), p3 (research/smt-finish-backpressure @ f9d8ae284915, hold released cd3bbe19836f, depart exit 0, cleared 2 orphan bp_driver/bzip2 procs), p5 (research/smt-hol-priority-and-dedicated-finish @ 080fa75e6c41, holds smt-core-pair-topology and smt-hol-priority-and-dedicated-finish released, depart exit 0 after clearing 2 orphan verify_solo_first_hol/tee procs); clones preserved; p4 still running; native archives=0; verified terminal retirements=4; outstanding custody=1",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T19:56:26Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T20:14:57Z"
+  "updated_at": "2026-12-26T20:32:18Z"
 }
