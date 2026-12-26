@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-ten-worker-memory-traffic-i9/20261226T191011Z-b4c206f9ec7f",
+ "bundle": "ten-worker-memory-traffic/run-20261226T191212Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "042915f9538763ca5525e49e6038dc46aa42d78d",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "ten-worker-memory-traffic/run-20261226T191212Z",
+ "schema": 1,
+ "sha256": "0e7f4aafc0143adee1cee40b7a5f4843c7276e2c67c147c869eda000aaa5ec20",
+ "size": 49621
+}
