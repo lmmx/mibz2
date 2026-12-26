@@ -10,3 +10,7 @@ validate-bench-retained-rank-i9:
 # Exact #3780 control and width-queue pins, no timing in validation.
 validate-bench-width-queue-i9:
     python3 -B research/width-queue-transfer/validate.py
+
+# Source identities and global dry runs for direct ordered RLE1 queries.
+validate-bench-ordered-rank-j3-i9:
+    python3 -B research/composition-probes/stable-strip-positions/i9/validate.py

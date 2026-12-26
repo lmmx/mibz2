@@ -311,3 +311,6 @@ ways to use the same order, via bands and via the raw queue.
 
 [Prices, sources and selection](round1.md) and
 [all 34 proposals](results/prices/prices.md). Start with W1, then E7.
+
+- [Method and gate](screen.md), [exact controls and replay](replay.md).
+- [W1 proof and outcomes](W1.md), [reviewed i9 protocol](i9/README.md).
