@@ -1,6 +1,7 @@
 """Count nested and restricted prefix queries on the exact same pre-edit data."""
 from collections import Counter
 import csv
+from bisect import bisect_left
 from pathlib import Path
 import struct
 import sys
@@ -13,6 +14,9 @@ FIELDS = ("active nonempty aa_hit suffix_hit full2 full3 compound all_prefix ran
           "band_test band_take queue_seg queue_epoch queue_chunk queue_both "
           "source_edge source_u16 link_reads source_reads where_reads suffix_compound "
           "suffix_source suffix_link").split()
+
+
+EXTRA = "third cut skip epoch_start ordinal first_saved".split()
 
 
 class Reader:
@@ -94,6 +98,9 @@ def lower(lo,hi,cmp,upper,c):
 
 def check(block,mode):
     c=Counter()
+    flat="flat" in mode
+    epoch="epoch" in mode
+    omit="last" in mode
     b=block
     edges,mask,bits,words=b.edges,b.mask,b.bits,b.words
     aa,more=[],[]
@@ -147,6 +154,28 @@ def check(block,mode):
 
     def direct(y,k):
         c["compound"]+=1
+        if flat:
+            hop=0
+            need=k
+            while True:
+                c["head"]+=1
+                if hop==1:
+                    c["second"]+=1
+                elif hop==2:
+                    c["third"]+=1
+                e=edges[y]
+                code=e>>bits
+                c["literal" if code<256 else "dict"]+=1
+                length,p=words[code]
+                for i in range(min(length,need)):
+                    v=((p>>(8*i))&255)-a
+                    if v:
+                        return v
+                if length>=need:
+                    return 0
+                need-=length
+                y=e&mask
+                hop+=1
         z=rank(y,lo1,hi1)
         if z:
             return z
@@ -202,13 +231,18 @@ def check(block,mode):
             c["lt"]+=1
             return False
         c["ge"]+=1
-        first=last if end==begin+1 else query(begin)
-        if first>0:
-            return True
-        i=begin if first==0 else lower(begin+1,end-1,query,False,c)
+        if omit and end-begin>4:
+            c["first_saved"]+=1
+            i=lower(begin,end-1,query,False,c)
+            first=None
+        else:
+            first=last if end==begin+1 else query(begin)
+            if first>0:
+                return True
+            i=begin if first==0 else lower(begin+1,end-1,query,False,c)
         while i<end:
             y=y_at(i)
-            value=first if i==begin else last if i==end-1 else direct(y,k)
+            value=first if i==begin and first is not None else last if i==end-1 else direct(y,k)
             if value>0:
                 return True
             assert value==0
@@ -220,10 +254,10 @@ def check(block,mode):
     for a in range(256):
         q=b.queues[a]
         lo1,hi1=b.j1[a:a+2]
-        if not q or lo1==hi1:
+        if not q or (not flat and lo1==hi1):
             continue
         c["active"]+=1
-        source="source_edge" if mode in ("bands","bands-j1","nested","global3") else "source_u16"
+        source="source_edge" if mode.startswith("bands") or mode in ("nested","global3") else "source_u16"
         s,t=b.start[a:a+2]
         spans=b.ranges[a]
         if mode in ("nested","global3"):
@@ -257,16 +291,46 @@ def check(block,mode):
             use_chunks=mode.startswith("chunks")
             guard=mode.endswith("-j1")
             pieces=b.chunks[a] if use_chunks else spans
+            start,stop=0,len(q)
+            left,right=0,len(pieces)
+            if epoch:
+                # Arithmetic models the two existing Spill.cuts entries.
+                e0=lo1>>16
+                e1=(hi1-1)>>16
+                if e0:
+                    c["cut"]+=1
+                    start=bisect_left(q,e0<<16)
+                if e1 < b.m>>16:
+                    c["cut"]+=1
+                    stop=bisect_left(q,(e1+1)<<16)
+                if start==stop:
+                    c["skip"]+=1
+                    continue
+                if use_chunks:
+                    c["epoch_start"]+=start//1008
+                    left=bisect_left(pieces,(start,0))
+                    right=bisect_left(pieces,(stop,0))
+                    assert pieces[left][0]==start and pieces[right-1][1]==stop
+                else:
+                    def ordinal(j):
+                        c["ordinal"]+=1
+                        return pieces[j][1]
+                    if start:
+                        left=lower(0,len(pieces),lambda j:ordinal(j)-start,True,c)
+                    if stop<len(q):
+                        right=1+lower(left,len(pieces),lambda j:ordinal(j)-stop,False,c)
             def test(j):
                 c["band_test"]+=1
-                y=qrank(pieces[j][1]-1)
+                y=qrank(min(stop,pieces[j][1])-1)
                 return y-lo1 if guard else direct(y,3)
-            first=0 if use_chunks else lower(0,len(pieces),test,False,c)
-            for j in range(first,len(pieces)):
+            first=left if use_chunks else lower(left,right,test,False,c)
+            for j in range(first,right):
                 x,y=pieces[j]
+                x,y=max(x,start),min(y,stop)
+                assert x<y
                 if use_chunks:
                     c["queue_seg"]+=1
-                    if x:
+                    if x!=start:
                         at_chunk=x%1008==0
                         at_epoch=q[x-1]>>16 != q[x]>>16
                         c["queue_chunk"]+=at_chunk
@@ -290,10 +354,12 @@ def check(block,mode):
             lo2,hi2=j2[a]
             if lo2<hi2:
                 emit(dst,span,lo2,hi2,2,more)
-        elif lo1<hi1:
+        elif flat or lo1<hi1:
             scan(dst,dst+span,read,2,more)
         if maximum>=3:
-            if lo1<hi1:
+            if flat:
+                scan(dst,dst+span,read,1,more)
+            elif lo1<hi1:
                 emit(dst,span,lo1,hi1,1,more)
             if maximum>=4:
                 for j in range(dst,dst+span):
@@ -306,7 +372,7 @@ def check(block,mode):
     c["suffix_link"]=c["link_reads"]-before["head"]-before["source_edge"]
     c["suffix_source"]=c["source_edge"]-before["source_edge"]
     c["suffix_compound"]=c["compound"]-before["compound"]
-    assert set(c)<=set(FIELDS)
+    assert set(c)<=set(FIELDS+EXTRA)
     return c
 
 
