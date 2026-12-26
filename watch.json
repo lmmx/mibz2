@@ -1,5 +1,5 @@
 {
- "at": "2026-12-26T22:49:39+00:00",
+ "at": "2026-12-26T23:09:58+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": "2026-12-24T02:07:54+00:00"
   }
  ],
- "default_head": "96d348afa35c1ccd6d9e018f23d0796a9004f6e5",
+ "default_head": "f8995755ea5df0149247fd74f5bbe5e83e0732ac",
  "rows": [
   {
    "gate": "",
@@ -127,8 +127,8 @@
    "recipe": "bench-forward-fallback-adopt-i9"
   },
   {
-   "gate": "ci",
-   "outcome": "refused",
+   "gate": "",
+   "outcome": "done",
    "pin": "e332590763d5760baada98188a9f3f83b0f0150c",
    "recipe": "bench-strip-constructor-lb64-i9"
   }
