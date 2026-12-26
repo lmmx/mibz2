@@ -59,8 +59,9 @@ struct State {
     /// list positions 32 and up, with room for a store before them
     gap: [u8; 32],
     tail: [u8; 256],
-    /// a turn's widths
-    wide: [u16; TURN],
+    /// a turn's widths, each in both halves of a word, and its ranks, each in the four bytes of one, both in the
+    /// order that an unpacking inside 16 bytes leaves
+    wide: [u32; 2 * TURN],
     /// a literal's width in the low byte, its rank in the high byte
     pairs: [u16; PRE + BATCH + 64],
     /// a literal's cursor after its append
@@ -721,7 +722,7 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
     let end = pp.add(n);
     // Literal `i` of a turn. Its list step is over before the carry is tested, and nothing after the test is done.
     macro_rules! literal {
-        ($i:literal, $name:literal) => {
+        ($i:literal, $name:literal, $at:literal) => {
             concat!(
                 "vpbroadcastb {b}, byte ptr [{pp} + 2*", $i, " + 1]\n",
                 "vpcmpeqb {e}, {p}, {b}\n",
@@ -732,12 +733,12 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
                 "vpandn {p}, {e}, {p}\n",
                 "mov {c:e}, dword ptr [{slots} + 4*{k}]\n",
                 "vmovdqu ymmword ptr [{q} + 2*{c}], {v}\n",
-                "add {c:l}, byte ptr [{wide} + 2*", $i, "]\n",
+                "add {c:l}, byte ptr [{wide} + ", $at, "]\n",
                 "jc 7", $name, "f\n",
                 "6", $name, ":\n",
                 "mov dword ptr [{slots} + 4*{k}], {c:e}\n",
                 "mov dword ptr [{lp} + 4*", $i, "], {c:e}\n",
-                "vpbroadcastw {b}, word ptr [{wide} + 2*", $i, "]\n",
+                "vpbroadcastd {b}, dword ptr [{wide} + ", $at, "]\n",
                 "vpaddw {v}, {v}, {b}\n",
             )
         };
@@ -763,23 +764,26 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
             "20:",
             "vpand {b}, {both}, ymmword ptr [{pp}]",
             "vpmaddubsw {b}, {b}, {ones}",
-            "vmovdqa ymmword ptr [{wide}], {b}",
-            literal!("0", "0"),
-            literal!("1", "1"),
-            literal!("2", "2"),
-            literal!("3", "3"),
-            literal!("4", "4"),
-            literal!("5", "5"),
-            literal!("6", "6"),
-            literal!("7", "7"),
-            literal!("8", "8"),
-            literal!("9", "9"),
-            literal!("10", "10"),
-            literal!("11", "11"),
-            literal!("12", "12"),
-            literal!("13", "13"),
-            literal!("14", "14"),
-            literal!("15", "15"),
+            "vpunpcklwd {e}, {b}, {b}",
+            "vmovdqa ymmword ptr [{wide}], {e}",
+            "vpunpckhwd {b}, {b}, {b}",
+            "vmovdqa ymmword ptr [{wide} + 32], {b}",
+            literal!("0", "0", "0"),
+            literal!("1", "1", "4"),
+            literal!("2", "2", "8"),
+            literal!("3", "3", "12"),
+            literal!("4", "4", "32"),
+            literal!("5", "5", "36"),
+            literal!("6", "6", "40"),
+            literal!("7", "7", "44"),
+            literal!("8", "8", "16"),
+            literal!("9", "9", "20"),
+            literal!("10", "10", "24"),
+            literal!("11", "11", "28"),
+            literal!("12", "12", "48"),
+            literal!("13", "13", "52"),
+            literal!("14", "14", "56"),
+            literal!("15", "15", "60"),
             "add {pp}, 32",
             "add {lp}, 64",
             "cmp {pp}, {end}",

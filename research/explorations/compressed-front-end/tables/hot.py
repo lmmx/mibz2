@@ -20,7 +20,7 @@ sums = collections.defaultdict(lambda: [0, 0.0, 0, 0])
 for r, f in zip(rows, frames):
     own = [int(re.sub(r"\D.*", "", x.split(":")[-1]) or 0) for x in f if "src/fast.rs:" in x]
     line = own[-1] if own else 0
-    k = own[0] if "lines" in sys.argv and own else max([p for p in parts if p[0] <= line], default=(0, "outside"))
+    k = (own[0] if own else 0) if "lines" in sys.argv else max([p for p in parts if p[0] <= line], default=(0, "outside"))
     s, n = sums[k], int(r[1])
     s[0] += 1
     s[1] += n * float(r[2])
