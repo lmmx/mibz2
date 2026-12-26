@@ -1,0 +1,30 @@
+=== base ===
+step 0 (A): block rows=899950 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2143821
+step 1 (B): block rows=899948 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 2 (A): block rows=899950 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 3 (C): block rows=99992 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 4 (B): block rows=899948 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 5 (A): block rows=899950 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 6 (B): block rows=899948 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+step 7 (A): block rows=899950 tt_cap=3599832 aux_cap=0 total_link=3599832 seg_cap=2401509
+MIXED_OK total_bytes=6399636 max_link_bytes=3599832
+=== cand1 ===
+step 0 (A): block rows=899950 tt_cap=2297996 aux_cap=83324 total_link=2381320 seg_cap=915310
+step 1 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 2 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 3 (C): block rows=99992 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 4 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 5 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 6 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 7 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+MIXED_OK total_bytes=6399636 max_link_bytes=4679316
+=== cand2 ===
+step 0 (A): block rows=899950 tt_cap=2297996 aux_cap=83324 total_link=2381320 seg_cap=915310
+step 1 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 2 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 3 (C): block rows=99992 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 4 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 5 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 6 (B): block rows=899948 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+step 7 (A): block rows=899950 tt_cap=4595992 aux_cap=83324 total_link=4679316 seg_cap=3051973
+MIXED_OK total_bytes=6399636 max_link_bytes=4679316

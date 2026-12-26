@@ -1,0 +1,33 @@
+=== Strip phase dissection (20 blocks, 7 rounds, median ms, 2 MiB L2 Xeon VM) ===
+text-fresh (17,800,258 rows, 6,923,870 recs, avg_len=2.57; len==1: 70.2%, len<=4: 92.0%, len<=8: 96.0%):
+  base : C= 13.83ms  E= 50.33ms  C+E= 64.15ms
+  strip: C= 23.50ms  E= 38.65ms  C+E= 62.15ms  (C/base=1.70x, E/base=0.77x, C+E/base=0.97x)
+  strip C phases: alloc=0.06 hist=7.59 plan=0.29 ramp=1.22 scatter=12.05 expand=2.02 exits=0.30
+  strip E phases: walk=36.39 join=2.26
+  micro (9 rounds): hist scalar_u16=7.66ms u32=6.88ms 2way_u16=7.12ms
+  micro (9 rounds): scatter strip_only=12.08ms stage_only=13.35ms half_flush=24.55ms direct_line=16.88ms
+
+enwiki-fresh (17,927,143 rows, 6,389,022 recs, avg_len=2.81; len==1: 66.3%, len<=4: 91.4%, len<=8: 95.9%):
+  base : C= 11.65ms  E= 41.77ms  C+E= 53.42ms
+  strip: C= 22.66ms  E= 32.80ms  C+E= 55.46ms  (C/base=1.95x, E/base=0.79x, C+E/base=1.04x)
+  strip C phases: alloc=0.06 hist=7.01 plan=0.35 ramp=1.28 scatter=11.45 expand=2.09 exits=0.38
+  strip E phases: walk=30.77 join=2.04
+  micro (9 rounds): hist scalar_u16=6.53ms u32=5.87ms 2way_u16=6.24ms
+  micro (9 rounds): scatter strip_only=11.35ms stage_only=11.25ms half_flush=22.57ms direct_line=16.33ms
+
+pattern (12 blocks, 10,040,000 rows, 81,336 recs, avg_len=123.44; len>8: 100.0%):
+  base : C=  2.23ms  E= 19.96ms  C+E= 22.18ms
+  strip: C=  3.08ms  E= 17.25ms  C+E= 20.32ms  (C/base=1.38x, E/base=0.86x, C+E/base=0.92x)
+  strip C phases: alloc=0.03 hist=0.12 plan=0.10 ramp=0.64 scatter=1.24 expand=0.84 exits=0.08
+  strip E phases: walk=16.16 join=1.09
+
+Constructor cache simulation (i9-10900K: 32 KiB 8w L1D, 256 KiB 4w L2, 64-entry 4w DTLB, 64B lines):
+text-fresh block 0 (n=899981, recs=363442, lines=30920):
+  shipped_fill : L1D_miss= 67,760  L2_miss=67,657  L2_wb=52,618  DTLB_miss=1,058  L2_B/row= 8.55
+  strip_build  : L1D_miss=163,667  L2_miss=96,000  L2_wb=63,047  DTLB_miss=8,559  L2_B/row=11.31
+  direct_staged: L1D_miss= 55,135  L2_miss=54,035  L2_wb=28,172  DTLB_miss=2,576  L2_B/row= 5.85
+
+enwiki-fresh block 0 (n=898681, recs=347831, lines=31116):
+  shipped_fill : L1D_miss= 67,211  L2_miss=67,092  L2_wb=52,760  DTLB_miss=1,049  L2_B/row= 8.54
+  strip_build  : L1D_miss=163,324  L2_miss=96,464  L2_wb=63,188  DTLB_miss=9,715  L2_B/row=11.37
+  direct_staged: L1D_miss= 54,601  L2_miss=53,262  L2_wb=28,445  DTLB_miss=2,805  L2_B/row= 5.82
