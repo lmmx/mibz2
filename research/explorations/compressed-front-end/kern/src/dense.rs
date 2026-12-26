@@ -275,7 +275,8 @@ impl Dense {
 
     /// The runs of more than `LIMIT` rows: a record each, but for the one that the primary row cut
     fn long_runs(&self) -> usize {
-        self.strips.len() / 3 + self.cut.map_or(0, |(a, b)| 1 - usize::from(a > 0) - usize::from(b > 0))
+        let (whole, pieces) = self.cut.map_or((0, 0), |(a, b)| (1, usize::from(a > 0) + usize::from(b > 0)));
+        self.strips.len() / 3 + whole - pieces
     }
 
     /// What the shipped `strip_runs` counts: those of literals, but for the block's last

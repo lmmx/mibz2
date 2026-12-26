@@ -32,11 +32,9 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
   T is built and cheaper than its forecast (`prices/T-suffix-tables.result.md`); its attack is running. H is built and
   cheaper than its forecast (`prices/H-lean-lanes.result.md`); its attack is running. F is still in its first build.
 
-- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`): four inventors are done, their texts are in `waves/wave2.json`, their programs in `waves/wave2-src/` (paths rewritten to `/tmp/cfe`), **half checked**: of two red teams the one on price is done
-  (`checks` in the same file; its build order: single admission, fill by rows, traced windows, their interleaving, reversed bits, length from the root), the one on exactness is not. If their verdicts are missing here, run that check again on `waves/wave2.json` before believing any price in it. The leading ideas:
-  - traced windows of 64 literals with each byte's row count, or its next table entry, kept in its list entry: no branch on the rank, no count array;
-  - the table filled eight rows at a time from (occurrence - row), without a loop over a run's width;
-  - Huffman with bits reversed inside each byte (index by `bzhi`, no byte swap), also of use to the lanes on Wikidata; four blocks in step by groups of 50 for binaries.
+- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`) is done: `prices/wave2-verdicts.md` has the ranking and the forecasts, **frozen, nothing built yet**. Texts: `waves/wave2.json`; programs: `waves/wave2-src/`.
+- An outside result on compact 16-bit root tables for two streams was replayed on equal terms (`prices/compact-tables-reconciled.md`): an alternative to H, slower than it on every real corpus. One piece
+  is new, its one-symbol table inside the lean loop, and no real block qualifies for it. Reserve; nothing added to any total.
 - Read in the source, not timed: for a block that Open refuses by its cap, `placed/contiguous.rs` calls `try_program` and then `invert_and_unrle_runs`, and each runs
   `open.rs`'s `within_cap` over the same records. Passing the first answer on needs no kernel. The model puts the two scans at 1.17 M cycles on text block 11; the
   inventors count 24 of 52 text blocks refused this way and none on the traced `cargo` block.
@@ -66,6 +64,7 @@ which reports its error or refuses the attempt as now.
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
+- Checkpoint 6: T and H built, both cheaper than forecast, under attack; wave 2 checked and frozen; compact tables reconciled.
 - Checkpoint 5: text and binaries measured (`ORDINARY.md`), wave 2's inventions saved unchecked, snapshots of the kernels in build.
 
 ## First candidates (before wave 1; kept for the record, superseded by `prices/wave1-verdicts.md`)

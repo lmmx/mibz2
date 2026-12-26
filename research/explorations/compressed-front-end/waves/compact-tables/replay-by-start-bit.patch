@@ -1,0 +1,66 @@
+--- lanes-or-simbench/src/main.rs	2026-12-26 19:08:29.000000000 +0000
++++ lanes-or-simbench/src/main.rs	2026-12-26 19:53:55.712108239 +0000
+@@ -614,12 +614,13 @@
+     runs: Vec<(u8, u32)>,
+     lens: Vec<Vec<u8>>,
+     data_start_bit: u64,
++    start: u64,
+     expected: Vec<u16>,
+ }
+ 
+-fn load_blocks(data: &[u8], limit: usize) -> Vec<Blk> {
++fn load_blocks(data: &[u8], limit: usize, from: u64) -> Vec<Blk> {
+     let total_bits = data.len() as u64 * 8;
+-    let mut bit = (0..total_bits - 48)
++    let mut bit = (from..total_bits - 48)
+         .find(|&i| {
+             let mut br = Bits::at(data, i);
+             ((br.bits(24) as u64) << 24) | (br.bits(24) as u64) == BLOCK_MAGIC
+@@ -683,7 +684,7 @@
+         bit = br_chk.bit_pos();
+         if n_sel >= 64 {
+             out.push(Blk {
+-                n_groups, n_sel, alpha, eob, used_groups, runs, lens, data_start_bit,
++                n_groups, n_sel, alpha, eob, used_groups, runs, lens, data_start_bit, start: start_bit,
+                 expected: mb.syms.iter().copied().collect(),
+             });
+         }
+@@ -2697,7 +2698,27 @@
+         mode.split(',').any(|s| s.parse::<u32>().ok() == Some(id))
+     };
+     let data = fs::read(path).unwrap();
+-    let blks = load_blocks(&data, ia.max(ib) + 1);
++    // blocks are named by the bit of their first magic bit
++    let w: Vec<usize> = args.get(5).map(|s| s.split(',').map(|x| x.parse().unwrap()).collect()).unwrap_or_default();
++    let blks: Vec<Blk> = w.iter().copied().chain([ia, ib]).map(|b| {
++        let mut one = load_blocks(&data, 1, b as u64);
++        assert_eq!(one[0].start, b as u64);
++        one.pop().unwrap()
++    }).collect();
++    let k = w.len();
++    if !check_only { trace_init(0); }
++    if w.len() == 2 { run(&path, &data, &blks, 0, 1, mode, 100); }
++    run(&path, &data, &blks, k, k + 1, mode, 0);
++}
++
++#[inline(never)]
++fn run(path: &str, data: &[u8], blks: &[Blk], ia: usize, ib: usize, mode: &str, plus: u32) {
++    let check_only = mode == "check";
++    let want = |id: u32| -> bool {
++        if mode == "all" || mode == "check" { return true; }
++        mode.split(',').any(|s| s.parse::<u32>().ok() == Some(id))
++    };
++    let mark = |id: u32| self::mark(if id == 0 { 0 } else { id + plus });
+     let (ba, bb) = (&blks[ia], &blks[ib]);
+ 
+     let mut t32_a: [HuffU32<1024>; MAX_GROUPS] = std::array::from_fn(|_| HuffU32::new());
+@@ -2725,9 +2746,6 @@
+     let mut oa = Vec::with_capacity(ba.expected.len());
+     let mut ob = Vec::with_capacity(bb.expected.len());
+ 
+-    if !check_only {
+-        trace_init(0);
+-    }
+ 
+     unsafe {
+         if want(1) {

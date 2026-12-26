@@ -1,0 +1,17 @@
+cold-records-7 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/records.bz2 32 7191185 7
+wiki-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/wikidata.bz2 17723888 18109736 17 16934400,17354504
+wiki-lean /tmp/cfe/two/tl/release/price two /home/user/mibz2/corpora/wikidata.bz2 9 0 16934400 17354504 17723888 18109736
+wiki-18 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/wikidata.bz2 17723888 18109736 18 16934400,17354504
+records-7 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/records.bz2 32 7191185 7 14381835,21572407
+records-lean /tmp/cfe/two/tl/release/price two /home/user/mibz2/corpora/other/records.bz2 9 0 14381835 21572407 32 7191185
+records-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/records.bz2 32 7191185 17 14381835,21572407
+random-7 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/random.bz2 32 6383891 7 12766191,19149472
+random-lean /tmp/cfe/two/tl/release/price two /home/user/mibz2/corpora/other/random.bz2 9 0 12766191 19149472 32 6383891
+random-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/random.bz2 32 6383891 17 12766191,19149472
+wiki-1 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/wikidata.bz2 17723888 18109736 1 16934400,17354504
+text-lean /tmp/cfe/two/tl/release/price two /home/user/mibz2/corpora/other/text.bz2 9 0 13136657 16768326 14320484 15450123
+text-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/text.bz2 14320484 15450123 17 13136657,16768326
+cargo-lean /tmp/cfe/two/tl/release/price two /home/user/mibz2/corpora/other/cargo.bz2 9 0 29446680 39271716 32731835 35906301
+cargo-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/cargo.bz2 32731835 35906301 17 29446680,39271716
+wiki-build /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/wikidata.bz2 17723888 18109736 8,9 16934400,17354504
+text-18 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/text.bz2 14320484 15450123 18 13136657,16768326

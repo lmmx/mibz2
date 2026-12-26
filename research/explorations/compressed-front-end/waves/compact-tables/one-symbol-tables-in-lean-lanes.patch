@@ -1,0 +1,174 @@
+diff
+--- lanes-or-simbench/src/bin/exact.rs	1970-01-01 00:00:00.000000000 +0000
++++ lanes-or-simbench/src/bin/exact.rs	2026-12-26 19:58:11.281241767 +0000
+@@ -0,0 +1,23 @@
++//! exact FILE BITSFILE : every pair of neighbouring blocks through two lanes against the shipped stage
++fn main() {
++    let a: Vec<String> = std::env::args().skip(1).collect();
++    let d = std::fs::read(&a[0]).unwrap();
++    let bits: Vec<u64> = std::fs::read_to_string(&a[1]).unwrap().lines().map(|l| l.split(' ').nth(2).unwrap().parse().unwrap()).collect();
++    let mut s = cfe_lanes::Decoder::<cfe_lanes::tree::Plain>::default();
++    let mut o = [cfe_lanes::Block::default(), cfe_lanes::Block::default()];
++    let mut st = mibz2::cfe::Stage::default();
++    let (mut n, mut asked) = (0, 0);
++    for p in bits.windows(2) {
++        s.two([&d, &d], [p[0], p[1]], 9, &mut o);
++        for k in 0..2 {
++            let (r, end) = st.read(&d, p[k], 9);
++            let r = r.unwrap().ok().unwrap();
++            if o[k].shipped.is_some() { asked += 1; continue; }
++            assert!(o[k].bytes[..] == *r.bytes(), "bytes, block at {}", p[k]);
++            assert!(o[k].pos256[..] == *r.pos256(), "256");
++            assert_eq!(o[k].end, end);
++            n += 1;
++        }
++    }
++    println!("{n} readings equal, shipped asked {asked}");
++}
+diff
+--- lanes-or-simbench/src/lanes.s	2026-12-26 19:50:03.000000000 +0000
++++ lanes-or-simbench/src/lanes.s	2026-12-26 19:58:42.524028831 +0000
+@@ -30,15 +30,15 @@
+ # The add carries when the run's end is reached.
+ .macro STEP buf, acc, accd, tab, stop, inp, name, refill, top
+     shrx    rax, \buf, \tab
+-    mov     eax, dword ptr [\tab + rax*4 - 54]
++    movzx   eax, word ptr [\tab + rax*2 - 54]
+ .if \refill
+     REFILL  \buf, \acc, \accd, \inp
+ .endif
+     movzx   ebp, al
+     shlx    \buf, \buf, rax
+     sarx    rbx, \acc, rcx
+-    bswap   eax                         # (ports 0 and 6 are short: shifts and branches go there, and this does not)
+-    mov     dword ptr [\stop + rbx], eax
++    movzx   eax, ah
++    mov     byte ptr [\stop + rbx], al
+     add     \acc, rbp
+     jc      \name\()_end
+ .if \refill
+@@ -59,26 +59,7 @@
+ # The run is over; the last lookup may have gone 1 or 2 symbols past it. Take their bits back, start the next run at the exact bit.
+ # In: eax the symbols just stored, rbx where (from stop: -1 to -3, the symbols that count), acc = surplus * 64 + k. No branch but the guard's.
+ .macro RUNEND buf, acc, accd, tab, tabd, stop, inp, name, frame, guard
+-\name\()_end:
+-    neg     ebx
+-    shl     ebx, 3
+-    shrx    eax, eax, ebx               # the surplus ones
+-    movzx   ebx, al
+-    movzx   eax, ah
+-    movzx   ebx, byte ptr [\tab + rbx + 4096 - 54]
+-    movzx   eax, byte ptr [\tab + rax + 4096 - 54]
+-    xor     ebp, ebp
+-    cmp     \acc, 128
+-    cmovb   eax, ebp                    # fewer than two
+-    cmp     \acc, 64
+-    cmovb   ebx, ebp                    # none
+-    add     eax, ebx
+-    and     \accd, 63
+-    sub     \accd, eax                  # k without them (k holds the last lookup's bits, so not below 0)
+-    mov     \buf, qword ptr [\inp - 8]  # the 8 bytes before inp hold every bit that buf had, and those
+-    bswap   \buf
+-    add     \buf, \buf                  # (they end 64 bits before inp, and the next bit is 63 - k before it)
+-    shlx    \buf, \buf, \acc
++\name\()_end:                          # one symbol a lookup: never past the run's end, nothing to give back
+     mov     rbp, qword ptr [rsp + \frame]
+     mov     \tabd, dword ptr [rbp]
+     mov     ebx, dword ptr [rbp + 4]    # symbols
+@@ -99,6 +80,7 @@
+ # In: eax the entry's data, rbx where the next symbol goes (from stop).
+ .macro ODD buf, acc, accd, tab, stop, inp, name, look, frame
+ \name\()_odd:
++    mov     eax, dword ptr [\tab + rax*4 + 2048 - 54]
+     mov     rbp, \buf
+     shl     rbp, 10
+     shrx    rbp, rbp, rax               # the d bits after the ten
+diff
+--- lanes-or-simbench/src/tree.rs	2026-12-26 19:50:03.000000000 +0000
++++ lanes-or-simbench/src/tree.rs	2026-12-26 19:58:11.255071674 +0000
+@@ -28,7 +28,9 @@
+ /// * `sub[0]` and `sub[1]` are 0; `sub[2]` and `sub[3]` are symbol 256's entry, if it has a code of ten bits or fewer.
+ #[repr(C, align(256))]
+ pub struct Tree {
+-    pub root: [u32; 1 << ROOT],
++    pub root: [u16; 1 << ROOT],
++    pub odd: [u32; 256],
++    pad: [u32; 256],
+     /// each symbol's code length (0 for symbols the alphabet has not)
+     pub len: [u8; 256],
+     pub sub: [u16; SUB],
+@@ -57,7 +59,7 @@
+ impl Default for Tree {
+     /// A table without a code: every lookup leaves the loop
+     fn default() -> Tree {
+-        Tree { root: [STUCK; 1 << ROOT], len: [0; 256], sub: [0; SUB], limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: 20, alpha: 0, used: 0 }
++        Tree { root: [0; 1 << ROOT], odd: [STUCK.swap_bytes(); 256], pad: [0; 256], len: [0; 256], sub: [0; SUB], limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: 20, alpha: 0, used: 0 }
+     }
+ }
+ 
+@@ -118,21 +120,19 @@
+ #[derive(Default)]
+ pub struct Plain;
+ 
+-// SAFETY: every entry is written, from `walk`; `used` stays within `SUB` (see there); `len` is the lengths themselves
++// SAFETY: as before; `odd` holds at most 256 different exceptional entries, or the build stops
+ unsafe impl Build for Plain {
+     fn build(&mut self, lens: &[u8], t: &mut Tree) {
+         let max = t.canon(lens);
+         let end = lens.len() as u16 - 1;
+-        // the code at the top of a 10-bit window, if it is whole and a literal
+-        let one: Vec<Option<(u16, u32)>> = (0..1u32 << ROOT)
+-            .map(|w| t.walk(w << 10).filter(|&(_, l)| l <= ROOT))
+-            .collect();
+         let mut used = 4;
++        let mut odds: Vec<u32> = vec![STUCK.swap_bytes()];
+         (t.sub[0], t.sub[1]) = (0, 0);
+         for w in 0..1usize << ROOT {
+-            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(t, w, l)) {
++            let one = t.walk((w as u32) << 10).filter(|&(_, l)| l <= ROOT);
++            let e = if one.is_none() && (ROOT + 1..=max).any(|l| under(t, w, l)) {
+                 let d = (ROOT + 1..=max).rev().find(|&l| under(t, w, l)).unwrap() - ROOT;
+-                t.root[w] = far(d, used as u32);
++                let e = far(d, used as u32).swap_bytes();
+                 for x in 0..1usize << d {
+                     t.sub[used + x] = match t.walk(((w << d | x) as u32) << (10 - d)) {
+                         Some((s, l)) if l <= ROOT + d && s != end => if s < 256 { s << 8 | (l as u16) | 1 << COUNT } else { (l as u16) << 8 },
+@@ -140,28 +140,19 @@
+                     };
+                 }
+                 used += 1 << d;
+-                continue;
+-            }
+-            let (mut e, mut bits, mut n) = (0u32, 0u32, 0u32);
+-            while n < 3 {
+-                match one[(w << bits) & ((1 << ROOT) - 1)] {
+-                    Some((s, l)) if bits + l <= ROOT && s < 256 && s != end => {
+-                        e |= u32::from(s) << (24 - 8 * n);
+-                        bits += l;
+-                        n += 1;
+-                    }
+-                    _ => break,
+-                }
+-            }
+-            t.root[w] = match one[w] {
+-                _ if n > 0 => e | bits | n << COUNT,
+-                Some((256, l)) if end > 256 => {
+-                    (t.sub[2], t.sub[3]) = ((l as u16) << 8, (l as u16) << 8);
+-                    far(1, WIDE)
++                e
++            } else {
++                match one {
++                    Some((s, l)) if s < 256 && s != end => { t.root[w] = s << 8 | (l as u16) | 1 << COUNT; continue; }
++                    Some((256, l)) if end > 256 => { (t.sub[2], t.sub[3]) = ((l as u16) << 8, (l as u16) << 8); far(1, WIDE).swap_bytes() }
++                    _ => STUCK.swap_bytes(),
+                 }
+-                _ => STUCK,
+             };
++            let k = odds.iter().position(|&x| x == e).unwrap_or_else(|| { odds.push(e); odds.len() - 1 });
++            assert!(k < 256);
++            t.root[w] = (k as u16) << 8;
+         }
++        t.odd[..odds.len()].copy_from_slice(&odds);
+     }
+ }
+ 

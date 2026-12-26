@@ -1,0 +1,4 @@
+cold-random-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/random.bz2 32 6383891 17
+cold-random-7 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/random.bz2 32 6383891 7
+cold-records-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/records.bz2 32 7191185 17
+cold-cargo-17 /tmp/cfe/two/tw/release/huff-simbench /home/user/mibz2/corpora/other/cargo.bz2 32731835 35906301 17
