@@ -1,0 +1,14 @@
+# SYNRUNS=1 SYNMIN=2 SYN=6, repeat 1
+/tmp/hlc/wikidata.dump: 35 blocks, 4933015 symbols; exact: A,B34,O34
+## /tmp/hlc/wikidata.dump (35 blocks, 41 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	9.596	1.0000	1.000	1.000
+B34	9.698	1.0071	0.731	1.284
+O34	10.038	1.0602	0.567	1.561
+# SYNRUNS=1 SYNMIN=2 SYN=6, repeat 2
+/tmp/hlc/wikidata.dump: 35 blocks, 4933015 symbols; exact: A,B34,O34
+## /tmp/hlc/wikidata.dump (35 blocks, 41 rounds)
+arm	median_ms	paired_vs_A	min	max
+A	9.329	1.0000	1.000	1.000
+B34	9.594	0.9873	0.835	1.261
+O34	10.683	1.0846	0.912	1.413
