@@ -1,0 +1,24 @@
+kind	name	value	standing	notes
+audit	candidate_smt_terminal_wake_deadlock	CONFIRMED_TIMEOUT_2S	reproduced	0d055ac5 candidate_smt.rs take_finish only notifies when pending.get(front) is Some; leaves F-1 sleeping helpers hung when front==len
+audit	candidate_smt_spawn_fail_deadlock	CONFIRMED_BY_CODE	audited	spawn_scoped(...).ok() drops Err without cancel(); caller in run_finish blocks forever if Plan spawns fail
+audit	candidate_smt_multiepoch_restart	CONFIRMED_BY_CODE	audited	st.need!=0 calls budget::attempt_budget from scratch, discarding completed prefix, plans, and buffers
+audit	candidate_smt_elastic_alloc_churn	CONFIRMED_BY_CODE	audited	elastic Work::Finish wakes plan_cv before pushing buf to st.free; never wakes plan_cv after push
+telemetry_ref	wd_x4_pre_cap_vs_tape	878.9 KiB vs 277.8 KiB mean	derived_from_0d055ac5	every reused Buffer retains ~879 KiB pre_cap (3.16x mean Open tape) even for 22B tiny blocks (792/1724 = 45.9%)
+replay_model	plan_i9_alpha_smt_correction	alpha_1.25_plan_only_eq_E_smt_1.80	analytical	PLAN_I9.md slowed only Plan at 1.25x while leaving Finish at 1.00x (implicitly E_smt=1.80); symmetric E_smt=1.25 is beta=1.60
+replay_model	ovh_orig_vs_bp_10F_batch	5.50 -> 2.48 ms (mid, B_66_34)	replay_wd_x4	10F SiblingLocal+piggyback+waiter_guard+detach_tiny+batch_peel cuts xfer+rfo 556.0->129.2 MiB (-76.8%), pre_cap 42.1->24.0 MiB (-43.0%)
+replay_model	detach_tiny_rfo_and_alloc	alloc 46->28, rfo 95.2->12.6 MiB	replay_wd_x4	10P+10F 6MiB byte_cap detaching 792 tiny blocks keeps 879 KiB Buffers on Plan cores (86.8% RFO drop)
+replay_model	e_smt_falsification_A_58_42_10F	BE=1.099, 2%=1.130, 5%=1.175	replay_wd_x4_mid	10P+10F SiblingLocal byte_cap=6MiB detach_tiny=4KiB
+replay_model	e_smt_falsification_V0533_10F	BE=1.119, 2%=1.165, 5%=1.227	replay_wd_x4_mid	stage-counters-i9 v0.5.33 ratio 888:505 scaled to 1209.2 core-ms
+replay_model	e_smt_falsification_B_66_34_10F	BE=1.134, 2%=1.176, 5%=1.243	replay_wd_x4_mid	central post-v0.5.38 estimate
+replay_model	e_smt_falsification_C_81_19_10F	BE=1.308, 2%=1.419, 5%=1.614	replay_wd_x4_mid	FALSIFIED_LIKELY if Plan remains 81% of core-ms
+replay_model	cfs_mispairing_cliff	p_mis=0.3 -> 127.6ms (1.014x)	replay_wd_x4_mid	B_66_34 10P+6F beta_P=1.15 beta_F=1.60 beta_PP=1.80; p_mis=0.0 is 110.0ms (0.875x) -> pinning mandatory
+replay_model	cost_band_V0533_10F_E1.20	117.0 / 121.0 / 127.0 ms	replay_wd_x4_bands	low / mid / high uncertainty bands vs orig_6F_w40_fifo 118.1 / 124.2 / 134.5 ms
+rust_proto	candidate_bp_parity_matrix	252/252 byte-exact	vm_verified	#![forbid(unsafe_code)], 7 synthetic corpora x F=1,2,4,6,8,10 x 3 topos x elastic/strict, zero fallback
+rust_proto	candidate_bp_multiepoch	rep 2 ep (1/1 blk), text 3 ep (6/6 blk)	vm_verified	zero re-planned blocks, exact output, hard-limit refusal matches decode_parallel
+rust_proto	candidate_bp_tiny_budget_progress	1KiB budget, slot=2 PASS	vm_verified	head-always-admitted prevents deadlock on arbitrarily large single block
+rust_proto	candidate_bp_malformed_parity	8/8 exact error match	vm_verified	empty, header_only, trunc_1, trunc_half, bad_block_crc, bad_combined_crc, extra_false_magic, bad_level
+rust_proto	candidate_bp_cancel_and_spawn	spawn 0..8 + Plan/Fin panics PASS	vm_verified	clean unwind, zero hangs (includes elastic Plan Finish panic)
+rust_proto	candidate_bp_random_stress	200/200 PASS	vm_verified	F=2..10 randomized byte_cap, slot_cap, topo, elastic, tail_stop, piggyback, waiter_guard, tiny
+rust_proto	candidate_bp_vm_telemetry_4M_det4K	pkPreM 47.69->19.10 MiB (-60.0%)	vm_protocol_only	big_mixed (4x mixed): alloc 42->16 (-61.9%), wakes 603->174 (-71.1%), locks 517->403 (-22.1%), sameC 24.4%->73.2%
+rust_proto	candidate_bp_vm_telemetry_2M_det4K	pkPreM 47.69->10.41 MiB (-78.2%)	vm_protocol_only	big_mixed (4x mixed): alloc 42->8 (-81.0%), sameC 75.8% (91/120); non-SMT VM counters, not i9 timing
+verdict	smt_finish_backpressure_protocol	ADVANCE_AS_QUALIFICATION_PROPOSAL	ranked_handoff	safe exact survivor ready for minimal 5-arm i9 E_smt screen (not queued/dispatched)
