@@ -392,3 +392,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P38](P38.md) obtains every active slice at byte boundaries.
 - [P39](P39.md) models the two original sweeps with raw coordinates.
 - [P40](P40.md) checks the lifetime of a temporary bottom word.
+- [Round 6 selection and gate](round6.md), [34 more prices](results/prices6/prices.md).
