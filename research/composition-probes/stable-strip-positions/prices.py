@@ -255,6 +255,10 @@ def offers():
 
 def main(out):
     offers()
+    render(out)
+
+
+def render(out):
     out.mkdir(parents=True, exist_ok=False)
     prices = {"S": S, "G": G, "I": I, "U": U, "K": K, "B": B, "T": T, "M": M, "N": N,
               "C": C, "BOTTOM": BOTTOM, "E": E, "WB": WB, "WR": WR, "SEAL": SEAL,

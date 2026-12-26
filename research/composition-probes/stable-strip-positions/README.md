@@ -321,3 +321,6 @@ ways to use the same order, via bands and via the raw queue.
 E7 stopped. W1's independent review and one physical comparison
 remain separate. The next paper list uses the evidence in [P5](P5.md)
 to price taking work out while keeping the original elimination loop.
+
+[Two-loop audit](P6.md), [bidirectional visibility](P7.md),
+[literal-only differences](P8.md) and the next [30 prices](round2.md).
