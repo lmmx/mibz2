@@ -11,4 +11,4 @@ question = "Which active Plan->Finish intermediate buffers in mibz2 v0.5.38 unne
 draws_on = ["54b17ed55cb9b2544f3ab10aa0858ba502a8d8ac:research/composition-probes/fresh-output-pay-once/ideas/FRONTIER.md", "decoder-composition--ten-worker-memory-traffic@b4c206f9ec7fee65f5c308ac9234eb1254a79803", "decoder-composition--strip-constructor-lb64-i9@e332590763d5760baada98188a9f3f83b0f0150c"]
 checkpoint = "research/scratch-materialization-ledger"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
