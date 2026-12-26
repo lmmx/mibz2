@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "412b0d78d547d761",
   "custody_deadline": "2026-12-26T20:16:57Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 5, no refill; shared preference: whole-call i9 x4 decode_parallel pricing model and exact decoder compositions (125.77ms toward 83.88ms); peer 1 preflight started; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 5,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-26T18:16:57Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-26T18:16:57Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-26T18:17:11Z"
 }
