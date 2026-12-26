@@ -1,0 +1,30 @@
+corpus=prog_cg4.bz2 (263969 B, 4 Open-Program blocks, FNV-1a aad88a1afbe50590)
+binaries=bin_32k,bin_16k,bin_comb
+cases=500 (5 edge + 59 trunc + 240 single-byte + 196 multi-byte) seed=20261226
+workers=W1:250,W4:250
+error_kinds_baseline=BadCodeLength:2,BadHuffmanCode:2,BadSelector:2,BlockCrc:375,BlockTooLong:35,Empty:1,NotBz2:3,RunTooLong:1,RunUnfinished:1,SelectorOverrun:18,TrailingData:1,Truncated:59
+
+bin_32k_vs_bin_16k: ok=0 err=500 mismatches=0 (EXACT PARITY)
+bin_32k_vs_bin_comb: mismatches=10 (HOLD / DO NOT APPLY: 10 silent BlockCrc bypasses returning OK with fb=false)
+
+# Exact 10 mismatches for bin_comb (in all 10, bin_32k and bin_16k agree identically):
+# mut1_24_65561       W=4  base=BlockCrc(963192103,1522554477)  comb=OK(len=3556454,hash=4d7be5ecaf557ec7)
+# mut1_28_10202       W=4  base=BlockCrc(963192103,1755064157)  comb=OK(len=3561220,hash=a565f8b5112aac0f)
+# mut1_36_59751       W=4  base=BlockCrc(963192103,3144166303)  comb=OK(len=3561074,hash=14d8ea64489dcb17)
+# mut1_44_31523       W=4  base=BlockCrc(963192103,15866486)    comb=OK(len=3560006,hash=8f987920d83c7847)
+# mut1_55_32735       W=1  base=BlockCrc(963192103,244488955)   comb=OK(len=3560030,hash=aa485ea4e7c45567)
+# mut1_113_137374     W=1  base=BlockCrc(1598508089,1461866244) comb=OK(len=3561413,hash=649739391a9b9fd6)
+# mut1_184_1119       W=4  base=BlockCrc(963192103,123005677)   comb=OK(len=3560000,hash=649f043b1f1c105f)
+# mut1_216_59753      W=4  base=BlockCrc(963192103,2464446277)  comb=OK(len=3563505,hash=42301b31aabbb06d)
+# mut1_228_46523      W=4  base=BlockCrc(963192103,3449548950)  comb=OK(len=3560135,hash=28400295f706e545)
+# mutN_155_m3         W=1  base=BlockCrc(3549135660,822643150)  comb=OK(len=3528104,hash=26074e9539d4b976)
+
+# Root cause in patches/02 and patches/03 (draft early-place prototype):
+# claim_early_dst() advances st.front = i + 1 and writes st.plans[i] = Some(Plan { .., crc: b.crc })
+# BEFORE Program::record() / emit_slices() run. When a corrupted block causes record()/emit_slices()
+# to return None, capture_or_direct() returns None and Decoder::plan() silently falls through to
+# runs::front_compact / invert_and_unrle_runs / rle::plan. Returning Some((plan, false)) then enters
+# Pool::worker with i < st.front, parking buf in st.pending[i] where it is never finished or
+# CRC-checked, while valid() trusts st.plans[i].crc (header b.crc) and returns true.
+# Fix required before any future re-test: never fall through after claim_dst() succeeds (return a
+# fatal PlanOutcome::Failed / cancel immediately), and assert st.pending[i].is_none() / i >= st.front.

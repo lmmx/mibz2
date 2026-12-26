@@ -1,0 +1,9 @@
+comparison	corpus	workers	n	base_ms	cand_ms	ratio_geom	ci95_low	ci95_high	exact_hash
+TILE=16K / 32K	prog_pure60	4	20	82.01	79.12	0.9785	0.9406	1.0180	match
+comb / 32K	prog_pure60	4	20	79.02	83.22	1.0203	0.9792	1.0631	match
+TILE=16K / 32K	hetero_stress	4	16	133.01	133.12	1.0031	0.9690	1.0383	match
+comb / 32K	hetero_stress	4	16	137.78	132.70	0.9882	0.9433	1.0353	match
+comb / 32K	prog_stream_x4	4	12	316.30	318.14	0.9831	0.9511	1.0161	match
+comb / 32K	text-x8	4	12	148.02	145.95	0.9681	0.9275	1.0105	match
+comb / 32K	prog_mix_x4	10	12	227.41	224.05	0.9879	0.9261	1.0537	match
+comb / 32K	wiki_mix_80	10	12	77.62	78.37	0.9872	0.9024	1.0800	match

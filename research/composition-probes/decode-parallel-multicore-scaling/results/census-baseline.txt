@@ -1,0 +1,56 @@
+# Baseline wt-base mc_census telemetry on origin/master (29ce1ebc8, v0.5.38)
+# Environment: 4 vCPU Intel Xeon @ 2.30 GHz (KVM, 15 GiB RAM, 32 KiB L1d/core, 256 KiB L2/core, 45 MiB L3)
+# Source task logs: task-203.log, task-207.log, task-211.log, task-215.log, task-221.log, task-225.log, task-229.log
+
+=== wiki_like_x4.bz2 (W=4) ===
+CENSUS blocks=396 workers=4 prog=0 epoch_us=23071 valid_us=1076 buf_created=10 free_len=10 buf_KB(pre=17577.8,runs=20.0,slots=0.0,widths=0.0,long=0.0,arena=0.0,tot=17597.8) front_hits=221/396 (55.8%) owner_same=258/396 (65.2%) take=800 wait=5 notify=618 plan_us(sum=3549385,p50=10575,p90=14739,p99=22942,max=30785) fin_us(sum=3780072,p50=934,p90=24110,p99=31783,max=33269)
+BUDGET cand_us=5635 alloc_us=12 shrink_us=22 est_cap=345853248 final_len=354190500 final_cap=354190500 over_pct=-2.35%
+rep=0 fb=false len=354190500 call_us=2033399 ut_us=1249721 st_us=1306445 minflt=91177 sw=810 rss_kb=380196 drop_us=45725 hash=f3674346dd0a5805
+
+=== wiki_like_x4.bz2 (W=10, counts only) ===
+CENSUS blocks=396 workers=10 prog=0 epoch_us=19345 valid_us=1038 buf_created=32 free_len=32 buf_KB(pre=56248.8,runs=64.0,slots=0.0,widths=0.0,long=0.0,arena=0.0,tot=56312.8) front_hits=197/396 (49.7%) owner_same=215/396 (54.3%) take=812 wait=9 notify=594 plan_us(sum=4912946,p50=14603,p90=15651,p99=46267,max=71093) fin_us(sum=3745043,p50=862,p90=31865,p99=38057,max=45325)
+BUDGET cand_us=23949 alloc_us=11 shrink_us=29 est_cap=345853248 final_len=354190500 final_cap=354190500 over_pct=-2.35%
+rep=0 fb=false len=354190500 call_us=1112521 ut_us=1229460 st_us=977901 minflt=99577 sw=678 rss_kb=413748 drop_us=88473 hash=f3674346dd0a5805
+
+=== wiki_like_x1.bz2 (W=4) ===
+CENSUS blocks=99 workers=4 prog=0 epoch_us=674 valid_us=141 buf_created=8 free_len=8 buf_KB(pre=14062.2,runs=16.0,slots=0.0,widths=0.0,long=0.0,arena=0.0,tot=14078.2) front_hits=62/99 (62.6%) owner_same=64/99 (64.6%) take=206 wait=1 notify=162 plan_us(sum=976904,p50=10609,p90=12330,p99=28193,max=29466) fin_us(sum=124324,p50=799,p90=1117,p99=8891,max=9114)
+BUDGET cand_us=6167 alloc_us=9 shrink_us=0 est_cap=86463312 final_len=88547625 final_cap=88547625 over_pct=-2.35%
+rep=0 fb=false len=88547625 call_us=300324 ut_us=352417 st_us=41860 minflt=25821 sw=207 rss_kb=108060 drop_us=15283 hash=fc04cd566e8d6561
+
+=== hetero_stress.bz2 (W=4) ===
+CENSUS blocks=70 workers=4 prog=10 epoch_us=62448 valid_us=144 buf_created=16 free_len=16 buf_KB(pre=16846.2,runs=459.0,slots=256.0,widths=16.0,long=768.0,arena=6.5,tot=18351.7) front_hits=10/70 (14.3%) owner_same=21/70 (30.0%) take=148 wait=12 notify=81 plan_us(sum=799467,p50=481,p90=44338,p99=74356,max=82333) fin_us(sum=35162,p50=158,p90=908,p99=4906,max=8895)
+BUDGET cand_us=4643 alloc_us=12 shrink_us=209 est_cap=21197290 final_len=28000000 final_cap=28000000 over_pct=-24.30%
+rep=0 fb=false len=28000000 call_us=341266 ut_us=302984 st_us=58723 minflt=21008 sw=212 rss_kb=94668 drop_us=1918 hash=1af19af89aeab220
+
+=== wiki_mix_80.bz2 (W=4) ===
+CENSUS blocks=120 workers=4 prog=0 epoch_us=125304 valid_us=160 buf_created=16 free_len=16 buf_KB(pre=26407.1,runs=256.0,slots=0.0,widths=0.0,long=0.0,arena=0.0,tot=26663.1) front_hits=21/120 (17.5%) owner_same=32/120 (26.7%) take=244 wait=8 notify=141 plan_us(sum=381167,p50=121,p90=10960,p99=17015,max=20746) fin_us(sum=63801,p50=46,p90=835,p99=4931,max=8829)
+BUDGET cand_us=6699 alloc_us=8 shrink_us=10 est_cap=41500784 final_len=36800000 final_cap=36800000 over_pct=12.77%
+
+=== wiki_mix_80.bz2 (W=10) ===
+CENSUS blocks=120 workers=10 prog=0 epoch_us=147461 valid_us=192 buf_created=40 free_len=40 buf_KB(pre=51520.4,runs=564.0,slots=0.0,widths=0.0,long=0.0,arena=0.0,tot=52084.4) front_hits=12/120 (10.0%) owner_same=31/120 (25.8%) take=250 wait=22 notify=132 plan_us(sum=920318,p50=188,p90=20172,p99=62369,max=75323) fin_us(sum=101937,p50=45,p90=829,p99=13864,max=19720)
+BUDGET cand_us=5957 alloc_us=7 shrink_us=10 est_cap=41500784 final_len=36800000 final_cap=36800000 over_pct=12.77%
+
+=== prog_pure60.bz2 (W=4) ===
+CENSUS blocks=60 workers=4 prog=60 epoch_us=119879 valid_us=124 buf_created=10 free_len=10 buf_KB(pre=6121.5,runs=0.0,slots=320.0,widths=20.0,long=480.0,arena=45.6,tot=6987.1) front_hits=31/60 (51.7%) owner_same=35/60 (58.3%) take=128 wait=1 notify=92 plan_us(sum=534975,p50=10231,p90=12296,p99=25845,max=28699) fin_us(sum=163783,p50=1291,p90=9389,p99=9490,max=9526)
+BUDGET cand_us=7943 alloc_us=13 shrink_us=0 est_cap=15833744 final_len=53400000 final_cap=53400000 over_pct=-70.35%
+rep=0 fb=false len=53400000 call_us=262017 ut_us=227660 st_us=24303 minflt=21410 sw=75 rss_kb=76224 drop_us=10233 hash=684ebcfc5c309e3d
+
+=== prog_pure60.bz2 (W=8) ===
+CENSUS blocks=60 workers=8 prog=60 epoch_us=91322 valid_us=167 buf_created=24 free_len=24 buf_KB(pre=14682.0,runs=0.0,slots=768.0,widths=48.0,long=1152.0,arena=109.5,tot=16759.5) front_hits=15/60 (25.0%) owner_same=21/60 (35.0%) take=136 wait=16 notify=76 plan_us(sum=831462,p50=13310,p90=24098,p99=53050,max=54635) fin_us(sum=281954,p50=1679,p90=13529,p99=14714,max=16771)
+BUDGET cand_us=4655 alloc_us=12 shrink_us=0 est_cap=15833744 final_len=53400000 final_cap=53400000 over_pct=-70.35%
+rep=0 fb=false len=53400000 call_us=267706 ut_us=218447 st_us=95831 minflt=26675 sw=170 rss_kb=97308 drop_us=8606 hash=684ebcfc5c309e3d
+
+=== prog_stream_x4.bz2 (W=10) ===
+CENSUS blocks=160 workers=10 prog=8 epoch_us=766740 valid_us=151 buf_created=27 free_len=27 buf_KB(pre=46416.4,runs=51.0,slots=224.0,widths=14.0,long=336.0,arena=31.9,tot=47073.3) front_hits=49/160 (30.6%) owner_same=60/160 (37.5%) take=330 wait=20 notify=209 plan_us(sum=6298297,p50=35662,p90=59577,p99=126852,max=168841) fin_us(sum=866698,p50=952,p90=16917,p99=24933,max=31660)
+BUDGET cand_us=7316 alloc_us=10 shrink_us=12 est_cap=167772160 final_len=142400000 final_cap=142400000 over_pct=17.82%
+rep=0 fb=false len=142400000 call_us=804894 ut_us=1232805 st_us=257986 minflt=66834 sw=610 rss_kb=282660 drop_us=38387 hash=ae057311bb833765
+
+=== prog_stream_mix_x4.bz2 (W=10) ===
+CENSUS blocks=84 workers=10 prog=8 epoch_us=414846 valid_us=158 buf_created=22 free_len=22 buf_KB(pre=35191.3,runs=43.0,slots=256.0,widths=16.0,long=384.0,arena=36.5,tot=35926.8) front_hits=20/84 (23.8%) owner_same=23/84 (27.4%) take=178 wait=11 notify=104 plan_us(sum=3385695,p50=31389,p90=88877,p99=140071,max=144218) fin_us(sum=347670,p50=952,p90=13545,p99=30686,max=33190)
+BUDGET cand_us=4250 alloc_us=10 shrink_us=11 est_cap=88080384 final_len=73600000 final_cap=73600000 over_pct=19.67%
+rep=0 fb=false len=73600000 call_us=429607 ut_us=641210 st_us=130899 minflt=47686 sw=345 rss_kb=199188 drop_us=14959 hash=519a02725fbf430d
+
+=== prog_big (308 blocks, prog=4, W=10) ===
+CENSUS blocks=308 workers=10 prog=4 epoch_us=134814 valid_us=549 buf_created=30 free_len=30 buf_KB(pre=52733.3,runs=60.0,slots=96.0,widths=6.0,long=576.0,arena=2.4,tot=53473.7) front_hits=79/308 (25.6%) owner_same=94/308 (30.5%) take=636 wait=36 notify=388 plan_us(sum=4650473,p50=15309,p90=26902,p99=79667,max=115988) fin_us(sum=786895,p50=735,p90=7026,p99=25017,max=32964)
+BUDGET cand_us=42494 alloc_us=9 shrink_us=88 est_cap=186624960 final_len=271331880 final_cap=271331880 over_pct=-31.22%
+rep=0 fb=false len=271331880 call_us=884126 ut_us=820525 st_us=131884 minflt=79052 sw=477 rss_kb=325012 drop_us=18133 hash=b5acd851455df9ad

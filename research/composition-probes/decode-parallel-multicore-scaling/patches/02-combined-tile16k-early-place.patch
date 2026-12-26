@@ -1,0 +1,803 @@
+diff --git a/src/open.rs b/src/open.rs
+index cc63ad926..ed8c834b2 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -3765,7 +3765,7 @@ mod direct_spell_tests;
+ #[cfg(all(test, feature = "out-scratch-flat"))]
+ pub(crate) use out_tail_tour::program::witness;
+ #[cfg(feature = "out-scratch-flat")]
+-pub(crate) use out_tail_tour::program::Program;
++pub(crate) use out_tail_tour::program::{LocalTour, PlanOutcome, Program};
+ 
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
+@@ -3830,6 +3830,87 @@ impl OpenCellsOf<false> {
+         }
+         captured
+     }
++
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn try_program_or_direct<'a>(
++        &mut self,
++        runs: &Runs,
++        n: usize,
++        p: u32,
++        work: &mut Vec<u8>,
++        scratch: &mut Vec<u8>,
++        plan: &mut Program,
++        k: Kernels,
++        claim_dst: impl FnOnce(usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
++        let recs = runs.records();
++        let cap = Self::cap(recs.len(), n, p)?;
++        if cap.m != u32::MAX
++            && !crate::cells::lazy_counts_admit(recs.len(), n)
++            && !within_cap(recs, p, LIMIT, cap)
++        {
++            return None;
++        }
++        self.open.rle_meta.enabled = true;
++        let built = self.open.construct_capped::<true, true>(
++            recs,
++            records_injective(recs),
++            n as u32,
++            p,
++            LIMIT,
++            cap,
++            work,
++            k.avx2,
++        );
++        self.open.rle_meta.enabled = false;
++        let (stats, root, bits) = built?;
++        let out = plan.capture_or_direct(
++            &mut self.open,
++            n,
++            stats.retained,
++            root,
++            bits,
++            k,
++            scratch,
++            claim_dst,
++        );
++        if out.is_some() {
++            kernel_hit!(ProgramCaptured);
++        }
++        out
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn try_program_ranks_or_direct<'a>(
++        &mut self,
++        ranks: &crate::runs::ranks::Ranks,
++        n: usize,
++        work: &mut [u8],
++        scratch: &mut Vec<u8>,
++        plan: &mut Program,
++        k: Kernels,
++        claim_dst: impl FnOnce(usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
++        self.open.rle_meta.enabled = true;
++        let built = self.open.construct_ranks(ranks, work, k.avx2);
++        self.open.rle_meta.enabled = false;
++        let (stats, root, bits) = built?;
++        let out = plan.capture_or_direct(
++            &mut self.open,
++            n,
++            stats.retained,
++            root,
++            bits,
++            k,
++            scratch,
++            claim_dst,
++        );
++        if out.is_some() {
++            kernel_hit!(ProgramCaptured);
++        }
++        out
++    }
+ }
+ 
+ #[cfg(all(test, feature = "retained-ranks"))]
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 77ad63ce0..6f6a65542 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -2,15 +2,15 @@
+ //! byte is copied to publish the job. No output slice exists until finish.
+ #![forbid(unsafe_code)]
+ 
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
++#[cfg(not(feature = "spell-inline-long"))]
+ use super::super::long_word;
+ use super::super::{interval_rle, Kernel};
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
++#[cfg(not(feature = "spell-inline-long"))]
+ use super::LONG;
+ use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+ use crate::{crc, Kernels};
+ 
+-const TILE: usize = 32 << 10;
++const TILE: usize = 16 << 10;
+ 
+ /// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
+ /// test can prove the public route really reaches (and depends on) this path.
+@@ -26,6 +26,23 @@ pub(crate) mod witness {
+     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+ }
+ 
++/// Worker-local reusable page tape for early-placed blocks whose destination slice is already
++/// known when `edited_length` completes. Never crosses threads and never lives in `st.pending`.
++#[derive(Default)]
++pub(crate) struct LocalTour {
++    arena: Arena,
++    segments: Vec<(u16, u16, u16)>,
++    tape: Vec<u8>,
++}
++
++/// Outcome of `Program::capture_or_direct`: either already chased and emitted directly into the
++/// caller-owned destination slice (keeping dictionary and tape on the worker), or captured into
++/// `Program` to wait for its destination slice.
++pub(crate) enum PlanOutcome {
++    Finished { len: usize, crc: u32 },
++    Captured(usize),
++}
++
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
+@@ -95,6 +112,83 @@ impl Program {
+         Some(end)
+     }
+ 
++    /// Like `capture`, but immediately after `edited_length` yields the exact output length it
++    /// asks `claim_dst(end)` whether the block's destination slice is already available. When it
++    /// is, the chase uses the worker's `local` tape and emits directly into `dst` from the hot
++    /// dictionary in `o`, skipping `Program` swaps and cross-core handoffs.
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn capture_or_direct<'a>(
++        &mut self,
++        o: &mut Kernel,
++        n: usize,
++        m: usize,
++        root: u32,
++        bits: u32,
++        k: Kernels,
++        scratch: &mut Vec<u8>,
++        claim_dst: impl FnOnce(usize) -> Option<&'a mut [u8]>,
++    ) -> Option<PlanOutcome> {
++        #[cfg(test)]
++        if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
++            return None;
++        }
++        if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
++            return None;
++        }
++        let pages = m / PAGE_CODES + N + 2;
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        if m > (1usize << bits)
++            || pages >= usize::from(NONE_PAGE)
++            || pages * U16_PAGE_BYTES > n
++            || o.lens.len() > stop as usize
++        {
++            return None;
++        }
++        let (codes, spelled) = (o.lens.len(), o.spelling.len());
++        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
++            debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
++            return None;
++        };
++        if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
++            return None;
++        }
++        if let Some(dst) = claim_dst(end) {
++            if dst.len() != end {
++                return None;
++            }
++            self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++            let crc = Self::emit_slices(
++                &self.arena,
++                &self.segments,
++                scratch,
++                &o.inline16,
++                &o.lens,
++                &o.spelling,
++                end,
++                dst,
++                k,
++            )?;
++            self.len = 0;
++            #[cfg(test)]
++            {
++                witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++                witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
++            }
++            return Some(PlanOutcome::Finished { len: end, crc });
++        }
++        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        std::mem::swap(&mut self.slots, &mut o.inline16);
++        std::mem::swap(&mut self.widths, &mut o.lens);
++        std::mem::swap(&mut self.long, &mut o.spelling);
++        self.len = end;
++        #[cfg(test)]
++        {
++            witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++            witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
++        }
++        Some(PlanOutcome::Captured(end))
++    }
++
+     #[allow(clippy::too_many_arguments)]
+     fn record(
+         &mut self,
+@@ -138,52 +232,71 @@ impl Program {
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+-        let mut d = 0;
+-        let mut at = 0;
+-        let mut sum = !0;
+-        for &(first, last, count) in &self.segments {
+-            let mut p = first;
+-            loop {
+-                let words = if p == last {
+-                    count as usize
+-                } else {
+-                    PAGE_CODES
+-                };
+-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+-                let raw = scratch.get(start..start + words * 2)?;
+-                #[cfg(feature = "spell-inline-long")]
+-                {
+-                    d += super::spell_program_page(
+-                        raw,
+-                        dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
+-                        k.avx2,
+-                    )?;
+-                }
+-                #[cfg(not(feature = "spell-inline-long"))]
+-                {
+-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+-                }
+-                if d - at >= TILE {
+-                    sum = crc::update_with(sum, &dst[at..d], k);
+-                    at = d;
+-                }
+-                if p == last {
+-                    break;
+-                }
+-                p = self.arena.next_page[usize::from(p)];
+-            }
+-        }
+-        sum = crc::update_with(sum, &dst[at..d], k);
+-        (d == self.len).then_some(!sum)
++        Self::emit_slices(
++            &self.arena,
++            &self.segments,
++            scratch,
++            &self.slots,
++            &self.widths,
++            &self.long,
++            self.len,
++            dst,
++            k,
++        )
+     }
+ 
+     // Each vector store can overshoot the *committed* prefix only within
+     // its own output slice. LONG releases its true length, then the check
+     // on the next vector store applies afresh. The final partial group
+     // uses exact copies, including a count-only code of length zero.
++#[allow(clippy::too_many_arguments)]
++#[inline(never)]
++fn emit_slices(
++    arena: &Arena,
++    segments: &[(u16, u16, u16)],
++    scratch: &[u8],
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++    expected_len: usize,
++    dst: &mut [u8],
++    k: Kernels,
++) -> Option<u32> {
++    let mut d = 0;
++    let mut at = 0;
++    let mut sum = !0;
++    for &(first, last, count) in segments {
++        let mut p = first;
++        loop {
++            let words = if p == last {
++                count as usize
++            } else {
++                PAGE_CODES
++            };
++            let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
++            let raw = scratch.get(start..start + words * 2)?;
++            #[cfg(feature = "spell-inline-long")]
++            {
++                d += super::spell_program_page(raw, dst.get_mut(d..)?, slots, widths, long, k.avx2)?;
++            }
++            #[cfg(not(feature = "spell-inline-long"))]
++            {
++                d += spell_scalar(raw, dst.get_mut(d..)?, slots, widths, long)?;
++            }
++            if d - at >= TILE {
++                sum = crc::update_with(sum, &dst[at..d], k);
++                at = d;
++            }
++            if p == last {
++                break;
++            }
++            p = arena.next_page[usize::from(p)];
++        }
++    }
++    sum = crc::update_with(sum, &dst[at..d], k);
++    (d == expected_len).then_some(!sum)
++}
++
+     #[cfg(all(test, feature = "spell-inline-long"))]
+     #[inline]
+     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+@@ -198,8 +311,21 @@ impl Program {
+     }
+ 
+     #[cfg(not(feature = "spell-inline-long"))]
+-    #[inline(never)]
++    #[inline]
+     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
++        spell_scalar(page, dst, &self.slots, &self.widths, &self.long)
++    }
++}
++
++#[cfg(not(feature = "spell-inline-long"))]
++#[inline(never)]
++fn spell_scalar(
++    page: &[u8],
++    dst: &mut [u8],
++    slots: &[[u8; INLINE]],
++    widths: &[u8],
++    long: &[u8],
++) -> Option<usize> {
+         let mut low = [0u8; 32];
+         let mut d = 0usize;
+         let mut pos = 0usize;
+@@ -224,9 +350,9 @@ impl Program {
+                 dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+                 d += i - prev;
+                 let w = usize::from(codes[i]);
+-                let len = self.widths[w];
++                let len = widths[w];
+                 if len == LONG {
+-                    let bytes = long_word(&self.slots[w], &self.long);
++                    let bytes = long_word(&slots[w], &long);
+                     dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                     d += bytes.len();
+                     if d + (15 - i) * INLINE > dst.len() {
+@@ -234,7 +360,7 @@ impl Program {
+                         break 'groups;
+                     }
+                 } else {
+-                    dst[d..d + INLINE].copy_from_slice(&self.slots[w]);
++                    dst[d..d + INLINE].copy_from_slice(&slots[w]);
+                     d += usize::from(len);
+                 }
+                 prev = i + 1;
+@@ -248,18 +374,14 @@ impl Program {
+         }
+         for pair in page[pos..].chunks_exact(2) {
+             let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+-            let len = self.widths[w];
++            let len = widths[w];
+             let bytes = if len == LONG {
+-                long_word(&self.slots[w], &self.long)
++                long_word(&slots[w], &long)
+             } else {
+-                &self.slots[w][..usize::from(len)]
++                &slots[w][..usize::from(len)]
+             };
+             dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+             d += bytes.len();
+         }
+         Some(d)
+     }
+-}
+-
+-#[cfg(test)]
+-mod checks;
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index cefdb6ad5..c5583fbb8 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -15,6 +15,7 @@ use crate::bwt::{InverseBwt, OpenCells};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
++use std::collections::VecDeque;
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+ use std::sync::{Condvar, Mutex};
+@@ -115,14 +116,15 @@ impl Decoder {
+     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
+-    fn plan(
++    fn plan<'a>(
+         &mut self,
+         data: &[u8],
+         bit: u64,
+         level: u32,
+         buf: &mut Buffer,
+         k: Kernels,
+-    ) -> Option<Plan> {
++        mut claim_dst: impl FnMut(u64, usize, u32) -> Option<&'a mut [u8]>,
++    ) -> Option<(Plan, bool)> {
+         let mut br = Bits::at(item_window(data, bit), bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+             &mut br,
+@@ -150,21 +152,40 @@ impl Decoder {
+                 if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+-                        if let Some(len) = s.inverse.try_program_ranks(
++                        let end_bit = br.bit_pos();
++                        let crc = b.crc;
++                        if let Some(outcome) = s.inverse.try_program_ranks_or_direct(
+                             &self.ranks,
+                             n,
+                             &mut s.rle,
+                             &mut buf.pre,
+                             program,
+                             k,
++                            |len| claim_dst(end_bit, len, crc),
+                         ) {
+                             self.syms = b.syms;
+-                            return Some(Plan {
+-                                end: br.bit_pos(),
+-                                level,
+-                                len,
+-                                crc: b.crc,
+-                            });
++                            return match outcome {
++                                crate::open::PlanOutcome::Finished { len, crc: got } => {
++                                    (got == crc).then_some((
++                                        Plan {
++                                            end: end_bit,
++                                            level,
++                                            len,
++                                            crc,
++                                        },
++                                        true,
++                                    ))
++                                }
++                                crate::open::PlanOutcome::Captured(len) => Some((
++                                    Plan {
++                                        end: end_bit,
++                                        level,
++                                        len,
++                                        crc,
++                                    },
++                                    false,
++                                )),
++                            };
+                         }
+                     }
+                 }
+@@ -176,20 +197,44 @@ impl Decoder {
+             #[cfg(feature = "out-scratch-flat")]
+             if n >= 65_536 {
+                 let program = buf.program.get_or_insert_with(Box::default);
+-                if let Some(len) =
+-                    s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+-                {
++                let end_bit = br.bit_pos();
++                let crc = b.crc;
++                if let Some(outcome) = s.inverse.try_program_or_direct(
++                    &s.runs,
++                    n,
++                    ptr,
++                    &mut s.rle,
++                    &mut buf.pre,
++                    program,
++                    k,
++                    |len| claim_dst(end_bit, len, crc),
++                ) {
+                     self.syms = b.syms;
+-                    return Some(Plan {
+-                        end: br.bit_pos(),
+-                        level,
+-                        len,
+-                        crc: b.crc,
+-                    });
++                    return match outcome {
++                        crate::open::PlanOutcome::Finished { len, crc: got } => {
++                            (got == crc).then_some((
++                                Plan {
++                                    end: end_bit,
++                                    level,
++                                    len,
++                                    crc,
++                                },
++                                true,
++                            ))
++                        }
++                        crate::open::PlanOutcome::Captured(len) => Some((
++                            Plan {
++                                end: end_bit,
++                                level,
++                                len,
++                                crc,
++                            },
++                            false,
++                        )),
++                    };
+                 }
+             }
+-            buf.pre.reserve(n.saturating_sub(buf.pre.len()));
++            buf.pre.reserve_exact(n.saturating_sub(buf.pre.len()));
+             match s
+                 .inverse
+                 .invert_and_unrle_runs(&s.runs, n, ptr, &mut buf.pre, &mut buf.runs, k)
+@@ -233,12 +278,15 @@ impl Decoder {
+             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
+         };
+         self.syms = b.syms;
+-        Some(Plan {
+-            end: br.bit_pos(),
+-            level,
+-            len,
+-            crc: b.crc,
+-        })
++        Some((
++            Plan {
++                end: br.bit_pos(),
++                level,
++                len,
++                crc: b.crc,
++            },
++            false,
++        ))
+     }
+ }
+ 
+@@ -329,6 +377,9 @@ struct State<'a> {
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
++    /// Captured buffers whose destination slices were peeled early while placing a later block;
++    /// drained even when `need != 0` so every peeled slice is written before `epoch` joins.
++    ready_finish: VecDeque<(Buffer, &'a mut [u8], u32)>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -348,17 +399,101 @@ impl<'a> Pool<'a> {
+ 
+     /// A ready finish takes precedence. When a long inversion holds the
+     /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    fn drain_ready_prefix(&self, st: &mut State<'a>) -> usize {
++        let mut pushed = 0usize;
++        while st.front < st.pending.len() && st.pending[st.front].is_some() {
++            let i = st.front;
++            let plan = st.plans[i].expect("buffer accompanies its plan");
++            if plan.len > st.tail.len() {
++                st.need = plan.len;
++                self.moved.notify_all();
++                break;
++            }
++            let buf = st.pending[i].take().unwrap();
++            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++            st.tail = tail;
++            st.front += 1;
++            st.ready_finish.push_back((buf, dst, plan.crc));
++            pushed += 1;
++        }
++        if st.front == st.pending.len() {
++            self.moved.notify_all();
++        }
++        pushed
++    }
++
++    fn claim_early_dst(&self, i: usize, end: u64, level: u32, len: usize, crc: u32) -> Option<&'a mut [u8]> {
++        let mut st = self.state.lock().unwrap();
++        let plan = Plan { end, level, len, crc };
++        if st.failed || st.need != 0 || i < st.front {
++            return None;
++        }
++        // Can place `i` immediately only if every earlier unplaced block in `front..i` is
++        // already captured in `pending` and the whole prefix `front..=i` fits `tail`.
++        let mut need_bytes = len;
++        for j in st.front..i {
++            if st.pending[j].is_none() {
++                return None;
++            }
++            need_bytes = need_bytes.checked_add(st.plans[j].expect("plan accompanies pending").len)?;
++        }
++        if need_bytes > st.tail.len() {
++            return None;
++        }
++        // Peel `front..i` into `ready_finish` (drained even on later `need != 0`).
++        let mut pushed = 0usize;
++        while st.front < i {
++            let j = st.front;
++            let p = st.plans[j].expect("plan accompanies pending");
++            let buf = st.pending[j].take().unwrap();
++            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(p.len);
++            st.tail = tail;
++            st.front += 1;
++            st.ready_finish.push_back((buf, dst, p.crc));
++            pushed += 1;
++        }
++        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(len);
++        st.tail = tail;
++        st.plans[i] = Some(plan);
++        st.front = i + 1;
++        let more = self.drain_ready_prefix(&mut st);
++        if pushed + more > 0 || st.front == st.pending.len() {
++            self.moved.notify_all();
++        } else {
++            self.moved.notify_one();
++        }
++        Some(dst)
++    }
++
++    fn take(&self, mut spare: Option<Buffer>) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
++            if st.failed {
++                if let Some(b) = spare.take() {
++                    st.free.push(b);
++                }
++                return None;
++            }
++            if let Some((buf, dst, crc)) = st.ready_finish.pop_front() {
++                if let Some(b) = spare.take() {
++                    st.free.push(b);
++                }
++                return Some(Work::Finish(buf, dst, crc));
++            }
+             let i = st.front;
+-            if st.failed || st.need != 0 || i == st.pending.len() {
++            if st.need != 0 || i == st.pending.len() {
++                if let Some(b) = spare.take() {
++                    st.free.push(b);
++                }
+                 return None;
+             }
+             if st.pending[i].is_some() {
+                 let plan = st.plans[i].expect("buffer accompanies its plan");
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
++                    if let Some(b) = spare.take() {
++                        st.free.push(b);
++                    }
+                     self.moved.notify_all();
+                     return None;
+                 }
+@@ -366,13 +501,25 @@ impl<'a> Pool<'a> {
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                 st.tail = tail;
+                 st.front += 1;
+-                self.moved.notify_all();
++                if let Some(b) = spare.take() {
++                    st.free.push(b);
++                }
++                let more = self.drain_ready_prefix(&mut st);
++                if more > 0 || st.front == st.pending.len() {
++                    self.moved.notify_all();
++                } else {
++                    self.moved.notify_one();
++                }
+                 return Some(Work::Finish(buf, dst, plan.crc));
+             }
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let buf = spare.take().or_else(|| st.free.pop()).unwrap_or_default();
++                return Some(Work::Plan(n, buf));
++            }
++            if let Some(b) = spare.take() {
++                st.free.push(b);
+             }
+             st = self.moved.wait(st).unwrap();
+         }
+@@ -386,22 +533,62 @@ impl<'a> Pool<'a> {
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        let mut spare: Option<Buffer> = None;
++        while let Some(job) = self.take(spare.take()) {
+             match job {
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+-                    let mut st = self.state.lock().unwrap();
+-                    st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
+-                    if i == st.front {
+-                        self.moved.notify_all();
++                    let (plan, finished_direct) = decoder.plan(
++                        data,
++                        bits[i],
++                        levels[i],
++                        &mut buf,
++                        k,
++                        |end, len, crc| self.claim_early_dst(i, end, levels[i], len, crc),
++                    )?;
++                    if finished_direct {
++                        // Already chased, emitted, and CRC-verified on this worker using its
++                        // local tape. Keep `buf` warm for the next `Plan`.
++                        spare = Some(buf);
++                        continue;
++                    }
++                    let immediate = {
++                        let mut st = self.state.lock().unwrap();
++                        st.plans[i] = Some(plan);
++                        if !st.failed && st.need == 0 && i == st.front {
++                            if plan.len <= st.tail.len() {
++                                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++                                st.tail = tail;
++                                st.front += 1;
++                                let more = self.drain_ready_prefix(&mut st);
++                                if more > 0 {
++                                    self.moved.notify_all();
++                                } else {
++                                    self.moved.notify_one();
++                                }
++                                Some((buf, dst))
++                            } else {
++                                st.pending[i] = Some(buf);
++                                st.need = plan.len;
++                                self.moved.notify_all();
++                                None
++                            }
++                        } else {
++                            st.pending[i] = Some(buf);
++                            None
++                        }
++                    };
++                    if let Some((buf, dst)) = immediate {
++                        if buf.finish(dst, k)? != plan.crc {
++                            return None;
++                        }
++                        spare = Some(buf);
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
++                    spare = Some(buf);
+                 }
+             }
+         }
+@@ -466,6 +653,7 @@ impl State<'static> {
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            ready_finish: VecDeque::new(),
+             failed: false,
+             need: 0,
+         }
+@@ -483,6 +671,7 @@ impl State<'_> {
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            ready_finish: VecDeque::new(),
+             failed: self.failed,
+             need: 0,
+         }
+@@ -554,6 +743,7 @@ impl<'a> Decode<'a> {
+             run(primary);
+         });
+         let st = pool.state.into_inner().ok()?;
++        debug_assert!(st.ready_finish.is_empty());
+         if st.failed {
+             return None;
+         }
