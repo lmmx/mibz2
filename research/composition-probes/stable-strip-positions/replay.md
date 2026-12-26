@@ -128,3 +128,27 @@ done
 The faults runner expects the whole exports to exist. Build each
 mode once in a fresh directory, regardless of the order of reading
 these instructions.
+
+Collect original and candidate library signals in both layouts, in
+the same environment as above. In this container there were five
+allowed CPUs but a quota of four. To reproduce the control failure
+and the separate affinity check, from each whole export run
+
+```sh
+cargo test --locked --release --lib parallel::plan_tests::the_policy_here -- --exact
+taskset -c 0-3 cargo test --locked --release --lib parallel::plan_tests::the_policy_here -- --exact
+MIBZ2_X4_CORPUS="$W/x4.bz2" MIBZ2_X4_EXPECT_PROGRAMS=932 cargo test --locked --release --lib \
+  parallel::plan_tests::wikidata_x4_programs_accepted -- --ignored --exact --nocapture
+```
+
+After the worker profiles, from the checkout run
+
+```sh
+for arm in stock w1; do
+    for L in D J; do
+        name=$arm-whole-$L
+        objdump -d -C "$W/bin/$name" > "$W/$name.asm"
+    done
+done
+python3 -B "$P/wire_audit.py" "$W" "$W/w1-check"
+```
