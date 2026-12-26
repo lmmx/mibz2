@@ -1,0 +1,71 @@
+# Can a settled word pay for less spelling and less checking?
+
+`decoder-composition--settled-word-quanta`, 26 December 2026. Research only.
+The control is `935239c7f9eabd1a01b87fd8a29988d78bde0fb6` (0.5.38).
+The [log](LOG.md) records freezes, results, mistakes and next actions in order.
+
+The objective is elapsed time inside **decode_parallel** with fresh contiguous
+output on the i9-10900K at ten threads. Four copies of the pinned Wikidata
+stream decode to 838,800,784 bytes. The working reference of 6.67 decimal
+GB/s implies 125.76 ms. The target is 83.8800784 ms. An estimate of time
+removed from an inner loop does not establish either throughput.
+
+## Start at the actual consumer
+
+`Decoder::plan` in `src/placed/contiguous.rs` tries the rank-producing front
+before falling back. The Program producer already settles RLE1 in
+`open/interval_rle.rs`. Its count edits may delete a word, change its size
+class, expand it or cause refusal. A successful capture holds a final
+dictionary and its ordered page tape. `Program::emit` uses the inline-long
+kernel and folds **CRC only** at page ends after 32 KiB. The streaming
+reader's 8 KiB quartet filter has zero removal credit here. The remaining
+scans include search for quartets in the dictionary at seal, verification
+and application of sparse edits, and CRC over newly written output.
+
+The [ground-up ledger](../../../docs/journal/2026-12-22-ground-up-decoder.md)
+used a 14.11 ns regression coefficient. [Later i9
+counters](../../../docs/journal/2026-12-22-long-visit-residual.md#round-4-the-registered-i9-split-read-back)
+put one warm LONG at 46.8 cycles (8.83 ns) on 0.5.35. Sorted 64-byte work
+cost 19.4 cycles above a short, ordering cost 20.5 and the real length mix
+6.9. The hot-tape contrast was 1.58 cycles. These are separate contrasts,
+not additive charges for misses or split stores. That experiment's verdict
+EXPLANATION_REJECTED stands. The old 12 ns residual is not a pot of
+recoverable time. From de62367f to this control the speller, interval RLE
+and CRC sources are unchanged except for test witnesses. The front, memory
+pressure, compiler placement and route must still be accounted for.
+
+## Relevant earlier work
+
+* [Overnight method and R1](../../../docs/journal/2026-12-20-astra-overnight.md)
+  counted 1,222,365 actually skipped groups. The marker alone had 0.179 ns
+  per visit. [Front ranks](../../../docs/journal/2026-12-23-front-writes-the-first-pass.md)
+  deleted the records as well as their consumer. Preserve the distinction
+  between attempted and accepted work and the cost of a rejected attempt.
+* [Memory](../../../docs/journal/2026-12-22-output-memory-is-the-lever.md)
+  and matched first touch in [the cost map](../../cost-map/README.md) make
+  it unsafe to book faults as visit savings. No credit for reused output.
+* The [dead-end table](../../../frontier/dead-ends.tsv) rules out the sparse
+  Frobenius fold, chase prefetch under spelling, chunk-congruent placement,
+  owned huge-page first touch, sibling-span tags and twin copies. The owner
+  parked the caller-buffer API. No attempt here reopens any of these.
+* Per-code scalar CRC joins [lost on short gaps](../code-keyed-rle1-crc-census/INVESTIGATION.md).
+  [Length tables](../word-crc-affine/README.md) and
+  [tile flushes](../deferred-tour-writer-cost/README.md) did not qualify.
+  The uniform 64-byte store alone did not transfer to shared fresh output.
+* Unmerged results read at their own pins also bind the design. #4002
+  (29531a274) split reuse by CRC phase, leaving 56,662 held qualifying
+  repetitions. #4003 (abd9d782e) rescanned pages to find pairs and lost
+  20.3%. #3980 (7e3faf48c) lost its literal-packet saving to the producer.
+  #3919 (5d5a74734) found just 0.7372% edited bytes. #3936 (86c7749e1)
+  studied buffer residency. Do not sum these opportunities.
+
+## Scope
+
+Use only overlays generated into disposable trees from immutable source.
+No new unsafe code, change to the production tree, stored index, reused
+output API, CPU model test, PGO or GPU. Reproduce input and exactness in
+both release layouts with pinned Rust 1.99.1. Count deterministic work
+on source and verify compiled code. No elapsed, CPU, PMU or simulated
+machine-performance measurements on cloud machines. Hardware performance
+requires a frozen, independently reviewed, green i9 registration and one
+attempt. No reruns to obtain a pass, no release or production merge.
