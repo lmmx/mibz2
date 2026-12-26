@@ -59,3 +59,13 @@ also returned the same 34 valid outputs, 2,026 error triples and
 All nine [JCC32 signatures](results-T/assembly-jcc32.txt) matched.
 Await the aligned control and complete aligned library check before
 deciding T. No dispatcher timing has been taken.
+
+## 06:22 UTC, aligned control
+
+The [complete aligned summary](results-T/jcc32.txt) matches the
+default record byte for byte after replacing the layout name. This
+includes starts, active and reused workers, per-block accounting on all
+ten inputs, surplus retirements and growth. For both ×4 and the long
+distinct input the plan and finish checks consumed all records
+and the public worker count stayed at ten. Starts fell by nine and the
+paper adverse net remained 0.4082 ms. The aligned library checks must finish before the local verdict.

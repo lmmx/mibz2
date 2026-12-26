@@ -1,0 +1,40 @@
+verified layout input arm request scanners workers epochs starts reused channels reports accepted retired plans bytes
+verified jcc32 wikidata base 10 10 10 1 18 1 0 0 0 0 431 209700196
+verified jcc32 wikidata base 4 4 4 2 9 1 0 0 0 0 431 209700196
+failures jcc32 t 18 joined 2 dense refused
+jcc32 single growth refusal, reservation attempts 3
+verified jcc32 wikidata t 10 10 10 3 27 10 10 9 9 0 431 209700196
+verified jcc32 wikidata t 10 10 10 1 9 10 10 9 9 0 431 209700196
+verified jcc32 wikidata t 4 4 4 2 6 4 4 3 3 0 431 209700196
+verified jcc32 wikidata-x4 base 1 1 1 1 0 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 base 8 8 8 1 14 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 base 10 10 10 1 18 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 base 20 10 10 1 18 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 t 1 1 1 1 0 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 t 8 8 8 1 7 8 8 7 7 0 1724 838800784
+verified jcc32 wikidata-x4 t 10 10 10 1 9 10 10 9 9 0 1724 838800784
+verified jcc32 wikidata-x4 t 20 10 10 1 9 10 10 9 9 0 1724 838800784
+paper jcc32 wikidata-x4 launches_removed=9 handoff_us=140.9 net_us=549.1 double_cost_net_us=408.2
+verified jcc32 wikidata-distinct base 10 10 10 1 18 1 0 0 0 0 3532 2671200000
+verified jcc32 wikidata-distinct t 10 10 10 1 9 10 10 9 9 0 3532 2671200000
+paper jcc32 wikidata-distinct launches_removed=9 handoff_us=140.9 net_us=549.1 double_cost_net_us=408.2
+verified jcc32 held-256 base 1 1 1 1 0 1 0 0 0 0 256 186300000
+verified jcc32 held-256 base 8 8 8 1 14 1 0 0 0 0 256 186300000
+verified jcc32 held-256 base 10 10 10 1 18 1 0 0 0 0 256 186300000
+verified jcc32 held-256 base 20 10 10 1 18 1 0 0 0 0 256 186300000
+verified jcc32 held-256 t 1 1 1 1 0 1 0 0 0 0 256 186300000
+verified jcc32 held-256 t 8 8 8 1 7 8 8 7 7 0 256 186300000
+verified jcc32 held-256 t 10 10 10 1 9 10 10 9 9 0 256 186300000
+verified jcc32 held-256 t 20 10 10 1 9 10 10 9 9 0 256 186300000
+verified jcc32 text base 10 10 8 2 23 1 0 0 0 0 52 55563809
+verified jcc32 text t 10 10 8 2 16 8 10 9 7 2 52 55563809
+verified jcc32 pattern base 10 10 10 2 27 1 0 0 0 0 88 78400000
+verified jcc32 pattern t 10 10 10 2 18 10 10 9 9 0 88 78400000
+verified jcc32 random base 10 10 8 1 16 1 0 0 0 0 36 32000000
+verified jcc32 random t 10 10 8 1 9 8 10 9 7 2 36 32000000
+verified jcc32 onebyte base 10 10 2 2 11 1 0 0 0 0 2 80000000
+verified jcc32 onebyte t 10 10 2 2 10 2 10 9 1 8 2 80000000
+verified jcc32 runs base 10 10 2 2 11 1 0 0 0 0 2 40000041
+verified jcc32 runs t 10 10 2 2 10 2 10 9 1 8 2 40000041
+verified jcc32 records base 10 10 8 1 16 1 0 0 0 0 43 38400000
+verified jcc32 records t 10 10 8 1 9 8 10 9 7 2 43 38400000
