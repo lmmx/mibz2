@@ -274,7 +274,7 @@ fn a_pair_whose_blocks_go_different_ways() {
                 let taken = if dropped >> which & 1 == 0 {
                     taken
                 } else {
-                    decoder.syms.push(taken.unwrap().0.syms);
+                    decoder.lanes.push(taken.unwrap().0.syms);
                     None
                 };
                 let mut buf = Buffer::default();
@@ -287,7 +287,7 @@ fn a_pair_whose_blocks_go_different_ways() {
                     break;
                 }
             }
-            assert!(decoder.syms.len() <= 2);
+            assert!(decoder.lanes.len() <= LANES);
         }
     }
 }

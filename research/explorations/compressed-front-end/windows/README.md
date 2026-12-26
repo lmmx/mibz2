@@ -136,7 +136,8 @@ with the shipped records front on all these blocks too, and is exact on them.
 - Made blocks (`made CASES SEED`): every alphabet from 1 to 256, ranks crowded at 31 to 33, 62 to 65, 127 to 129, 190 to 193 and the last places, one rank throughout (a window then has the most moves there can be), symbol 256, runs up to 22 run symbols, long opening runs,
   blocks that end about a window's and a batch's border, no literal at all, bounds at the block's rows, one under and past them.
 - One seed found a difference in an earlier state: places for symbol 256 out of order inside one chunk were taken here and not there. No Huffman stage writes such a list; the kernel now leaves the block.
-- In the decoder (`wire.py`): all 863 blocks decode with the right CRC, 473 of them by this front (the rest take the settled ranks or `mtf_compact`). @UNIT@
+- In the decoder (`wire.py`): all 863 blocks decode with the right CRC, 473 of them by this front (the rest take the settled ranks or `mtf_compact`). The copy's own unit tests pass with this
+  front in place: 351, and 7 that need other files are not run. (One of them asks by the shipped front's bitmaps whether a fast front took the block; the copy leaves one word there for it.)
 - `mutants.py`: 17 kernels with one error each (a class border, a move left out, the pairs in the wrong order, the ninth bit of a place, marks cleared late, ...), all caught.
 - The `checked` profile (overflow checks, debug assertions) passes `made 2880 201` and every third block of cargo and text with 4 damaged copies; memcheck finds nothing on 60 made blocks.
 

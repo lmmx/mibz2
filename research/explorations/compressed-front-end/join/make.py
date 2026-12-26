@@ -157,7 +157,6 @@ def lanes(joined, marks):
             t.put("use super::tree::{turn, Build,", "use super::tree::{Build,")
             t.put("            mibz2::cfe::mark(7);\n", "            crate::cfe::mark(7);\n" if marks else "")
             t.put("            mibz2::cfe::mark(1);\n", "            crate::cfe::mark(1);\n" if marks else "")
-            t.put("    pub runs: usize,\n", "    #[allow(dead_code)]\n    pub runs: usize,\n")
             # (the fast builder leaves the entries as the loops read them)
             t.put("            if !B::STRAIGHT {\n                turn(&mut tree.root);\n            }\n", "")
             t.put("/// What the lanes rely on, after `Some`:", "/// # Safety\n/// The processor has the features.\n///\n/// What the lanes rely on, after `Some`:")
@@ -203,6 +202,13 @@ extern "sysv64" {
             t.put("@PURGE@", ", ".join(f'".purgem {m}"' for m in macros))
             t.put("pub const MOST: usize = 3;", "pub const MOST: usize = 2;")
             t.put("                3 => cfe_lane_three(p),\n", "")
+            # room for what the block's own runs may hold, and not for what any block's may
+            t.put("        let most: usize = MAX_OUT + SLACK;\n",
+                  "        let most = room.list[..h.runs].iter().map(|x| (x >> 32) as usize).sum::<usize>() + SLACK;\n        assert!(most <= MAX_OUT + SLACK);\n")
+            t.put("        out.reserve(most);\n", "        out.reserve_exact(most);\n")
+            t.put("        assert!(n < MAX_OUT);\n", "        assert!(n < self.out.capacity());\n")
+            t.put("2. Output. `stop` is at most `MAX_OUT` bytes into the buffer", "2. Output. `stop` is at most as many bytes into the buffer as the block's runs have symbols, `MAX_OUT` or fewer")
+            t.put("which is before `stop` and at most `MAX_OUT`; `SLACK` holds the rest.", "which is before `stop` and at most that many; `SLACK` holds the rest.")
             t.sub(r"cfe_lane_", "joined_lane_", 4)
         if name == "lanes.s":
             # the loop of three lanes is not used
@@ -362,7 +368,7 @@ def decoder(tree, count):
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
          ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims};\n"),
          ("    scan: ScanScratch,\n    syms: SymBuf,\n",
-          "    scan: ScanScratch,\n    /// buffers for symbols, those of the block planned last on top: one, or two once blocks are paired\n    syms: Vec<SymBuf>,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n"),
+          "    scan: ScanScratch,\n    syms: SymBuf,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n    /// the lanes' buffers for symbols, as many as blocks are read at once and each as large as those blocks were\n    lanes: Vec<SymBuf>,\n"),
          ("impl Decoder {\n", READ),
          ("        level: u32,\n        buf: &mut Buffer,\n        k: Kernels,\n    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);\n", PLAN),
          ('''        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
@@ -386,7 +392,8 @@ def decoder(tree, count):
                 };
                 if let Some(n) = rows {
 '''),
-         ("self.syms = b.syms;", "self.syms.push(b.syms);", 3),
+         ("self.syms = b.syms;", "keep(b.syms, by_lane, &mut self.syms, &mut self.lanes);", 3),
+         ("\nimpl Decoder {\n", KEEP),
          ("end: br.bit_pos(),", "end,", 3),
          ("    Plan(usize, Buffer),\n", "    Plan(Claim, Buffer),\n"),
          ("    /// Candidate i is planned at most once, and exactly once on success.\n", "    /// Candidate i is planned at most once, and exactly once on success. Those before `next` are\n    /// planned or claimed by a worker that will plan them before it waits for anything.\n"),
@@ -415,7 +422,7 @@ def decoder(tree, count):
     # which way the ranks went (nothing without the cfg)
     t = Text("src/placed/contiguous.rs", (tree / "src/placed/contiguous.rs").read_text())
     i = t.s.index("s.inverse.try_program_ranks(")
-    j = t.s.index("self.syms.push(b.syms);", i)
+    j = t.s.index("keep(b.syms, by_lane,", i)
     t.s = t.s[:j] + "tally!(Built);\n                            " + t.s[j:]
     t.put("                            });\n                        }\n                    }\n                }\n            }\n",
           "                            });\n                        }\n                        tally!(NoRanks);\n                    } else {\n                        tally!(FewRows);\n                    }\n                }\n            }\n")
@@ -424,6 +431,19 @@ def decoder(tree, count):
     (tree / "src/placed/contiguous.rs").write_text(t.s)
     shutil.copy(HERE / "tests/claim_tests.rs", tree / "src/placed/contiguous/claim_tests.rs")
 
+
+KEEP = '''
+/// A block's buffer for symbols back to where it came from, for the next one
+fn keep(from: SymBuf, by_lane: bool, shipped: &mut SymBuf, lanes: &mut Vec<SymBuf>) {
+    if by_lane {
+        lanes.push(from);
+    } else {
+        *shipped = from;
+    }
+}
+
+impl Decoder {
+'''
 
 READ = '''impl Decoder {
     /// The symbols of the claim's first block and, where that is another, its last by the lanes, both in one loop; `None` for a block that
@@ -454,10 +474,10 @@ READ = '''impl Decoder {
         };
         if claim.first == claim.last {
             tally!(Alone);
-            front.read(&[job(claim.first)], &mut self.syms)
+            front.read(&[job(claim.first)], &mut self.lanes)
         } else {
             tally!(Pair);
-            front.read(&[job(claim.first), job(claim.last)], &mut self.syms)
+            front.read(&[job(claim.first), job(claim.last)], &mut self.lanes)
         }
     }
 
@@ -468,10 +488,6 @@ PLAN = '''        level: u32,
         buf: &mut Buffer,
         k: Kernels,
     ) -> Option<Plan> {
-        #[cfg_attr(
-            not(all(feature = "front-ranks", target_arch = "x86_64")),
-            allow(unused_variables)
-        )]
         let by_lane = read.is_some();
         let (b, end) = match read {
             Some(read) => read,
@@ -481,7 +497,7 @@ PLAN = '''        level: u32,
                 let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
                     &mut br,
                     level,
-                    self.syms.pop().unwrap_or_default(),
+                    mem::take(&mut self.syms),
                     &mut self.scan,
                 )
                 .ok()?

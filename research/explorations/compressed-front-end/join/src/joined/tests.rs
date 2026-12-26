@@ -1,6 +1,6 @@
 //! Each part of the joined front end against the shipped stage whose place it takes.
 use super::dense::Way;
-use super::front::able;
+use super::front::{able, has_all_bytes};
 use super::quick::Quick;
 use super::tree::{Build, Plain, Tree};
 use super::{Front, Job, LANES};
@@ -139,7 +139,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
     let mut rng = Rng(0x0dd_ba11);
     let mut front = Front::new(k).expect("able");
     let mut pool = Vec::new();
-    let (mut taken, mut refused) = (0, 0);
+    let (mut taken, mut refused, mut wides) = (0, 0, 0);
     for case in 0..60 {
         let (enc, at) = two(&mut rng);
         for turn in 0..30 {
@@ -174,7 +174,9 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
                     } else {
                         // (a sound block that the lanes leave to the shipped stage is allowed, and rare)
                         refused += usize::from(want.is_none());
-                        assert!(want.is_none() || turn > 0, "case {case}: a whole block not taken");
+                        let wide = has_all_bytes(&d, job.bit);
+                        wides += usize::from(wide && want.is_some());
+                        assert!(want.is_none() || turn > 0 || wide, "case {case}: a whole block not taken");
                     }
                 }
                 pool.extend(got.into_iter().flatten().map(|g| g.0.syms));
@@ -183,6 +185,36 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
         }
     }
     assert!(taken > 1_000 && refused > 1_000, "{taken} taken, {refused} refused");
+    assert!(wides > 30, "{wides} with all bytes");
+}
+
+#[test]
+fn a_block_of_all_bytes_is_known_by_its_header() {
+    let mut rng = Rng(3);
+    for kinds in [1, 16, 200, 255, 256, 256] {
+        for lead in 0..8 {
+            let raw: Vec<u8> = (0..4_000).map(|i| (i % kinds) as u8).collect();
+            let enc = crate::placed::tests::bzip2(&raw, "-1");
+            // moved by `lead` bits
+            let mut d = vec![0; enc.len() + 1];
+            for (i, &x) in enc.iter().enumerate() {
+                let w = u16::from(x) << (8 - lead);
+                d[i] |= (w >> 8) as u8;
+                d[i + 1] |= w as u8;
+            }
+            let bit = 32 + lead as u64;
+            assert_eq!(has_all_bytes(&d, bit), kinds == 256, "{kinds} values, {lead}");
+            if kinds == 256 {
+                // each of the 272 bits counts, and the end of the input is seen
+                let i = (bit + 105) as usize + rng.below(272);
+                d[i / 8] ^= 128 >> (i % 8);
+                assert!(!has_all_bytes(&d, bit), "bit {i}");
+                d[i / 8] ^= 128 >> (i % 8);
+                d.truncate((bit as usize + 105 + 271) / 8);
+                assert!(!has_all_bytes(&d, bit), "cut");
+            }
+        }
+    }
 }
 
 /// The zeros that both readers see past the input end a block whose end symbol has the code 0. No writer makes one

@@ -1,7 +1,7 @@
 //! What a worker keeps for the lanes and the dense front, and how it runs them.
 use super::dense::Dense;
 use super::head::{self, Head};
-use super::lanes::{run, End, Lane, Room, MAX_OUT, SLACK};
+use super::lanes::{run, End, Lane, Room};
 use super::quick::Quick;
 use super::{Job, Read, LANES};
 use crate::block::{CompactSymbols, SymBuf};
@@ -45,6 +45,10 @@ impl Front {
         // which job each lane has
         let mut of = [0; LANES];
         for (j, job) in jobs.iter().enumerate() {
+            if all_bytes(job.data, job.bit) {
+                tally!(Wide);
+                continue;
+            }
             let mut room = self.rooms.pop().expect("a room a job");
             let (list, trees) = (&mut room.list[..], &mut room.trees[..]);
             // SAFETY: the features `read` is compiled for were found when `self` was made
@@ -60,7 +64,7 @@ impl Front {
             };
             match &head {
                 Some(h) => {
-                    let s = pool.pop().unwrap_or_else(buffer);
+                    let s = pool.pop().unwrap_or_default();
                     of[live.len()] = j;
                     live.push(Lane::new(job.data, h, room, s.bytes, s.pos256));
                 }
@@ -138,10 +142,17 @@ impl Front {
     }
 }
 
-/// A block's buffer, made once at the size the lanes ask for, which is a little more than the shipped reader does
-fn buffer() -> SymBuf {
-    SymBuf {
-        bytes: Vec::with_capacity(MAX_OUT + SLACK),
-        pos256: Vec::new(),
-    }
+/// Whether the header at `bit` says that its block has all 256 byte values. Only such a block has a symbol 256, and then a lane wants
+/// room for as many places of it as there may be symbols, 3.6 MB; the shipped reader takes room as it finds them. So those blocks are its.
+fn all_bytes(d: &[u8], bit: u64) -> bool {
+    // after the magic, the CRC and the origin: 16 bits of which sixteens there are, and 16 for each
+    let (from, to) = (bit + 48 + 32 + 25, bit + 48 + 32 + 25 + 272);
+    let (a, b) = ((from / 8) as usize, (to / 8) as usize);
+    let Some(d) = d.get(a..=b) else { return false };
+    let (first, last) = (255u8 >> (from % 8), !(255u8 >> (to % 8)));
+    let n = d.len() - 1;
+    d[0] & first == first && d[n] & last == last && d[1..n].iter().all(|&x| x == 255)
 }
+
+#[cfg(test)]
+pub(super) use all_bytes as has_all_bytes;

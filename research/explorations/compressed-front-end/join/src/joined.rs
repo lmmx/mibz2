@@ -115,6 +115,7 @@ pub mod census {
         Tiny: "claims of one tiny block",
         Inside: "tiny blocks inside a claim of two",
         Lane: "read by a lane",
+        Wide: "lane: not asked, all 256 byte values",
         Header: "lane: header not taken",
         Bad: "lane: symbols not taken",
         Reread: "shipped stage: sound",

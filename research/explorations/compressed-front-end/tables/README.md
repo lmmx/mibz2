@@ -124,7 +124,7 @@ All on the final source, but where a line says otherwise.
   within the code lengths): 70,265 of those were read and 532,735 refused, at the same bit with the same error.
 - In place, `inplace/compare-made.sh 20000 31 32 33 34 35 36 37 38`: 160,000 whole blocks written from any code lengths, two to six tables, with selector counts at the decoder's gates and limits, a random payload and
   one in four cut short: the same output, end bit and error from both. 21,126 were read, 105,620 ended at a code that is none, 15,134 at too many symbols for the selectors, 18,120 at the end of the data.
-- The decoder copy's own library tests: @LIB@
+- The decoder copy's own library tests: all 351 pass, 7 are marked as ignored there.
 
 ## Prices
 
