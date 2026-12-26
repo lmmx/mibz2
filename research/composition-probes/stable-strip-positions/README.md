@@ -436,3 +436,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P71](P71.md) tests which initial gap positions retain their name through the last split.
 - [P72](P72.md) checks local split recovery using only in-range endpoints.
 - [P73](P73.md) proves two one-way slot schedules with permanent bottom destinations on the captured steps.
+- [P74](P74.md) prices the actual width updates and maps them to the cheaper common body.
