@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "80c505328c7cde0a",
   "custody_deadline": "2026-12-26T23:27:47Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 6; peer 1 independent-clone preflight verified, Rust 1.99.1 and Lean 4 warmed; admitting peers 2-6 concurrently; shared preference: mathematical and algorithmic basis of separator-parse inverse BWT (SPI); native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-26T21:27:47Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-26T21:27:47Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-26T21:28:30Z"
 }
