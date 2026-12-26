@@ -5,11 +5,11 @@
   "custodian": "e1f5525037efb992",
   "custody_deadline": "2026-12-26T22:59:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; peers 1,3,4,5 verified terminal retirements (peer 1: research/inmem-lent-adapter-coordination@3c6f59cb hold released=true; peer 3: research/par-fused-single-phase-lifecycle@1701fe6e no hold; peer 4: research/inmem-lent-sched-lifecycle-20261226@6eb5ea55 no hold; peer 5: research/inmem-lent-lifecycle@9e4220bb no hold); all depart exit 0; peer 2 active; native archives=0; verified terminal retirements=4; outstanding custody=1",
+  "reason": "pref swarm, owner bound 5; all 5 peers verified and terminally retired before custody deadline (depart exit 0, zero lingering processes, holds verified released on origin): peer 1 research/inmem-lent-adapter-coordination@3c6f59cb (hold released=true); peer 2 research/par-fused-pool-lifecycle@f9b8d0e8 (hold released=true); peer 3 research/par-fused-single-phase-lifecycle@1701fe6e (no hold); peer 4 research/inmem-lent-sched-lifecycle-20261226@6eb5ea55 (no hold); peer 5 research/inmem-lent-lifecycle@9e4220bb (no hold); native archives=0; verified terminal retirements=5; outstanding custody=0",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T20:59:50Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 5,
-  "updated_at": "2026-12-26T21:34:19Z"
+  "updated_at": "2026-12-26T21:42:28Z"
 }
