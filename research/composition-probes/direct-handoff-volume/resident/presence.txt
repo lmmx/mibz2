@@ -1,0 +1,122 @@
+live input arm layout tag payload surplus payload_present surplus_present swapped
+shrink input arm layout surplus lost lost_in_surplus lost_elsewhere
+live wikidata-x4 base default reserved 204786 30155 1 0 0
+live wikidata-x4 base default work 204786 30155 204786 0 0
+live wikidata-x4 base default carry 204786 30155 204786 0 0
+live wikidata-x4 base default shrunk 204786 0 204786 0 0
+live wikidata-x4 base default returned 204786 0 204786 0 0
+live wikidata-x4 base default verified 204786 0 204786 0 0
+shrink wikidata-x4 base default 30155 30155 30155 0
+live wikidata-x4 base jcc32 reserved 204786 30155 1 0 0
+live wikidata-x4 base jcc32 work 204786 30155 204786 0 0
+live wikidata-x4 base jcc32 carry 204786 30155 204786 0 0
+live wikidata-x4 base jcc32 shrunk 204786 0 204786 0 0
+live wikidata-x4 base jcc32 returned 204786 0 204786 0 0
+live wikidata-x4 base jcc32 verified 204786 0 204786 0 0
+shrink wikidata-x4 base jcc32 30155 30155 30155 0
+live wikidata-x4 t default reserved 204786 30155 1 0 0
+live wikidata-x4 t default work 204786 30155 204786 0 0
+live wikidata-x4 t default carry 204786 30155 204786 0 0
+live wikidata-x4 t default shrunk 204786 0 204786 0 0
+live wikidata-x4 t default returned 204786 0 204786 0 0
+live wikidata-x4 t default verified 204786 0 204786 0 0
+shrink wikidata-x4 t default 30155 30155 30155 0
+live wikidata-x4 t jcc32 reserved 204786 30155 1 0 0
+live wikidata-x4 t jcc32 work 204786 30155 204786 0 0
+live wikidata-x4 t jcc32 carry 204786 30155 204786 0 0
+live wikidata-x4 t jcc32 shrunk 204786 0 204786 0 0
+live wikidata-x4 t jcc32 returned 204786 0 204786 0 0
+live wikidata-x4 t jcc32 verified 204786 0 204786 0 0
+shrink wikidata-x4 t jcc32 30155 30155 30155 0
+live held-256 base default reserved 45484 7522 1 0 0
+live held-256 base default work 45484 7522 45484 0 0
+live held-256 base default carry 45484 7522 45484 0 0
+live held-256 base default shrunk 45484 0 45484 0 0
+live held-256 base default returned 45484 0 45484 0 0
+live held-256 base default verified 45484 0 45484 0 0
+shrink held-256 base default 7522 7522 7522 0
+live held-256 base jcc32 reserved 45484 7522 1 0 0
+live held-256 base jcc32 work 45484 7522 45484 0 0
+live held-256 base jcc32 carry 45484 7522 45484 0 0
+live held-256 base jcc32 shrunk 45484 0 45484 0 0
+live held-256 base jcc32 returned 45484 0 45484 0 0
+live held-256 base jcc32 verified 45484 0 45484 0 0
+shrink held-256 base jcc32 7522 7522 7522 0
+live held-256 t default reserved 45484 7522 1 0 0
+live held-256 t default work 45484 7522 45484 0 0
+live held-256 t default carry 45484 7522 45484 0 0
+live held-256 t default shrunk 45484 0 45484 0 0
+live held-256 t default returned 45484 0 45484 0 0
+live held-256 t default verified 45484 0 45484 0 0
+shrink held-256 t default 7522 7522 7522 0
+live held-256 t jcc32 reserved 45484 7522 1 0 0
+live held-256 t jcc32 work 45484 7522 45484 0 0
+live held-256 t jcc32 carry 45484 7522 45484 0 0
+live held-256 t jcc32 shrunk 45484 0 45484 0 0
+live held-256 t jcc32 returned 45484 0 45484 0 0
+live held-256 t jcc32 verified 45484 0 45484 0 0
+shrink held-256 t jcc32 7522 7522 7522 0
+live wikidata base default reserved 51197 7539 1 0 0
+live wikidata base default work 51197 7539 51197 0 0
+live wikidata base default carry 51197 7539 51197 0 0
+live wikidata base default shrunk 51197 0 51197 0 0
+live wikidata base default returned 51197 0 51197 0 0
+live wikidata base default verified 51197 0 51197 0 0
+shrink wikidata base default 7539 7539 7539 0
+live wikidata base jcc32 reserved 51197 7539 1 0 0
+live wikidata base jcc32 work 51197 7539 51197 0 0
+live wikidata base jcc32 carry 51197 7539 51197 0 0
+live wikidata base jcc32 shrunk 51197 0 51197 0 0
+live wikidata base jcc32 returned 51197 0 51197 0 0
+live wikidata base jcc32 verified 51197 0 51197 0 0
+shrink wikidata base jcc32 7539 7539 7539 0
+live wikidata t default reserved 51197 7539 1 0 0
+live wikidata t default work 51197 7539 51197 0 0
+live wikidata t default carry 51197 7539 51197 0 0
+live wikidata t default shrunk 51197 0 51197 0 0
+live wikidata t default returned 51197 0 51197 0 0
+live wikidata t default verified 51197 0 51197 0 0
+shrink wikidata t default 7539 7539 7539 0
+live wikidata t jcc32 reserved 51197 7539 1 0 0
+live wikidata t jcc32 work 51197 7539 51197 0 0
+live wikidata t jcc32 carry 51197 7539 51197 0 0
+live wikidata t jcc32 shrunk 51197 0 51197 0 0
+live wikidata t jcc32 returned 51197 0 51197 0 0
+live wikidata t jcc32 verified 51197 0 51197 0 0
+shrink wikidata t jcc32 7539 7539 7539 0
+live wikidata-distinct base default reserved 652149 107677 1 0 0
+live wikidata-distinct base default work 652149 107677 652149 0 0
+live wikidata-distinct base default carry 652149 107677 652149 0 0
+live wikidata-distinct base default shrunk 652149 0 652149 0 0
+live wikidata-distinct base default returned 652149 0 652149 0 0
+live wikidata-distinct base default verified 652149 0 652149 0 0
+shrink wikidata-distinct base default 107677 107677 107677 0
+live wikidata-distinct base jcc32 reserved 652149 107677 1 0 0
+live wikidata-distinct base jcc32 work 652149 107677 652149 0 0
+live wikidata-distinct base jcc32 carry 652149 107677 652149 0 0
+live wikidata-distinct base jcc32 shrunk 652149 0 652149 0 0
+live wikidata-distinct base jcc32 returned 652149 0 652149 0 0
+live wikidata-distinct base jcc32 verified 652149 0 652149 0 0
+shrink wikidata-distinct base jcc32 107677 107677 107677 0
+live wikidata-distinct t default reserved 652149 107677 1 0 0
+live wikidata-distinct t default work 652149 107677 652149 0 0
+live wikidata-distinct t default carry 652149 107677 652149 0 0
+live wikidata-distinct t default shrunk 652149 0 652149 0 0
+live wikidata-distinct t default returned 652149 0 652149 0 0
+live wikidata-distinct t default verified 652149 0 652149 0 0
+shrink wikidata-distinct t default 107677 107677 107677 0
+live wikidata-distinct t jcc32 reserved 652149 107677 1 0 0
+live wikidata-distinct t jcc32 work 652149 107677 652149 0 0
+live wikidata-distinct t jcc32 carry 652149 107677 652149 0 0
+live wikidata-distinct t jcc32 shrunk 652149 0 652149 0 0
+live wikidata-distinct t jcc32 returned 652149 0 652149 0 0
+live wikidata-distinct t jcc32 verified 652149 0 652149 0 0
+shrink wikidata-distinct t jcc32 107677 107677 107677 0
+decision extent_x4 met 4
+decision full_payload met 80
+decision initial met 16
+decision no_more_tail met 16
+decision no_swap met 96
+decision small_tail met 48
+decision unchanged_payload met 16
+decision zero_tail_x4 met 12

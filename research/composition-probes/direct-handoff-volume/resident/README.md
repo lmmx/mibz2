@@ -96,3 +96,19 @@ with exact and inexact page endpoints, no tail, holes, overlapping
 maps, invalid or missing statuses and contradictory residency counts.
 The shrink check distinguishes losses in the surplus from those
 elsewhere. No addresses or masks are copied into the repository.
+
+## Combining counts and private dirty status
+
+Run the separate [reader](dirty.py) on the completed presence files,
+keeping the staged source trees in place.
+
+    python3 -B "$d/dirty.py" "$S" | diff -u "$d/dirty.txt" -
+
+The reader verifies [the rule](../DIRTY-RULE.md) with 19,530
+synthetic clean, dirty, missing and witness placements, 140 sharp
+extrema, 2,556 partial-page examples and 546 independently sliced
+truth files. The real data recheck the completed epoch in each staged
+source, the returned byte count, immutable truth digests, payload
+alignment, nonzero witnesses and per-map anonymous dirty and resident
+counts. [Results](../PRESENCE.md) are specific to those observed
+processes.

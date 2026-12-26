@@ -129,7 +129,9 @@ The [handoff protocol](SCANNER.md) preserves the initial scan
 barrier and needs no second barrier to acknowledge the assignments.
 The [resident-page check](RESIDENT.md) finds at least 18 MB
 disappearing in the state drop and another 31 MB on the final
-return through scratch destructors. [A narrower admission check](D-CHECKS.md)
+return through scratch destructors. [The speculative tail](PRESENCE.md)
+accounts for 30,155 absent pages at shrink, no backed pages.
+[A narrower admission check](D-CHECKS.md)
 saves 124 file reads on a fresh ten-core fixture and 41 on a hit.
 [The order of admission calls](D-ORDER.md) shows when 83 can come back.
 

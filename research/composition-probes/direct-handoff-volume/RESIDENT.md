@@ -73,6 +73,6 @@ because the map includes the as-yet untrimmed suffix. On the
 shrink, RSS bounds for the disappearing 123,514,880 bytes are
 0 and 123,514,880. The group RSS did not change. Both the
 whole-payload dirty and the ≤1 MiB resident shrink forecasts are
-**unresolved** on all four. The separate [presence experiment](PRESENCE-RULE.md)
+**unresolved** on all four. The separate [presence experiment](PRESENCE.md)
 tests the destination with finer observations. Its results must
 stay separate.
