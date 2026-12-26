@@ -67,6 +67,8 @@ here! {
     mod layout;
     mod quick;
     #[cfg(test)]
+    mod made;
+    #[cfg(test)]
     mod tests;
     #[allow(clippy::precedence)]
     mod tree;
@@ -130,7 +132,7 @@ pub mod census {
         Tiny: "claims of one tiny block",
         Inside: "tiny blocks inside a claim of two",
         Lane: "read by a lane",
-        Wide: "candidates of full length with all 256 byte values, planned as the tiny ones",
+        Wide: "blocks with all 256 byte values, for the shipped reader",
         Header: "lane: header not taken",
         Bad: "lane: symbols not taken",
         Reread: "shipped stage: sound",

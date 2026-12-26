@@ -23,6 +23,8 @@ pub(super) struct Claims {
     left: Vec<u32>,
     /// what the candidates before it count for the pool's window
     before: Vec<u32>,
+    /// whether a lane reads it, full or not
+    lane: Vec<bool>,
 }
 
 impl Claims {
@@ -30,14 +32,18 @@ impl Claims {
     pub(super) fn new(bits: &[u64], eof: u64, on: bool, odd: impl Fn(u64) -> bool) -> Self {
         let mut left = vec![0; bits.len() + 1];
         let long = |i: usize| bits.get(i + 1).unwrap_or(&eof).saturating_sub(bits[i]) >= FULL;
-        if on {
-            for i in (0..bits.len()).rev() {
-                left[i] = left[i + 1] + u32::from(long(i) && !odd(bits[i]));
-            }
+        let mut lane: Vec<bool> = bits.iter().map(|&bit| on && !odd(bit)).collect();
+        for i in (0..bits.len()).rev() {
+            left[i] = left[i + 1] + u32::from(lane[i] && long(i));
+        }
+        // (what the lanes need is made for full blocks; without one the shipped reader is the cheaper)
+        if left[0] == 0 {
+            lane.fill(false);
         }
         let mut claims = Claims {
             left,
             before: Vec::with_capacity(bits.len() + 1),
+            lane,
         };
         // Where a writer flushes there is a tiny block after most full ones, and four candidates a worker are then no more than a
         // pair a worker: whoever is done first would wait until the first in the queue is planned. So a tiny block behind a full one
@@ -52,7 +58,12 @@ impl Claims {
         claims
     }
 
-    /// Whether the lanes take candidate `i`
+    /// Whether a lane reads candidate `i`: a full block, or a tiny one in a file with full ones. Else the shipped reader does
+    pub(super) fn lane(&self, i: usize) -> bool {
+        self.lane[i]
+    }
+
+    /// Whether candidate `i` is a full block for the lanes: such are paired, and the dense front takes them
     pub(super) fn full(&self, i: usize) -> bool {
         self.left[i] != self.left[i + 1]
     }

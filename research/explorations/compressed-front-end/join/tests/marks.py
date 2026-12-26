@@ -40,9 +40,9 @@ if joined:
         let mut read = d.read(data, &at, &vec![level; at.len()], &claims, claim, k);
         let mut plans = Vec::new();
         for (i, &bit) in at.iter().enumerate() {
-            let read = if i == 0 { read[0].take() } else if i == claim.last { read[LANES - 1].take() } else { None };
+            let read = if i == 0 { read[0].take() } else if i == claim.last { read[LANES - 1].take() } else { let one = Claim { first: i, last: i }; d.read(data, &at, &vec![level; at.len()], &claims, one, k)[0].take() };
             let mut buf = free.pop().unwrap_or_default();
-            let plan = d.plan(data, bit, level, read, &mut buf, k).expect("block");
+            let plan = d.plan(data, bit, level, read, claims.full(i), &mut buf, k).expect("block");
             crate::cfe::mark(0);
             plans.push((plan, buf));
         }

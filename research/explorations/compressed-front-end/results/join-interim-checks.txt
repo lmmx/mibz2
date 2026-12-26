@@ -1,0 +1,15 @@
+join/tests/faults.py on the join with pending/integrated.patch (acb3b183...), 26 December
+none                              as wanted: 11 ran, failed: none 
+57 bits of 56                     as wanted: 11 ran, failed: lengths_that_fill_the_register 
+a refill from 18 bits on          as wanted: 11 ran, failed: the_last_bit_of_the_register 
+no admission                      as wanted: 11 ran, failed: what_is_not_admitted_is_left_alone 
+a cell too few                    as wanted: 11 ran, failed: the_table_with_the_most_cells 
+symbols of a refused block kept   as wanted: 11 ran, failed: bad_headers_beside_sound_blocks, lanes_read_as_the_shipped_stage_one_and_two_at_a_time 
+
+counterexamples/whole.py and join/tests/run.py, the same join (j) and its one-lane form (j1) against stock
+j: 199 files, threads 1,2,3,10: 1592 lines, 0 differ; 1592 errors among them
+j1: 199 files, threads 1,2,3,10: 1592 lines, 0 differ; 1592 errors among them
+j whole: 330 cases, 0 differ, 0 more lines in stock; {'bytes': 330}
+j1 whole: 330 cases, 0 differ, 0 more lines in stock; {'bytes': 330}
+j damage: 3000 cases, 0 differ, 0 more lines in stock; {'bytes': 283, 'BlockCrc': 983, 'Truncated': 334, 'BlockTooLong': 107, 'BadOrigPtr': 175, 'BadSelector': 145, 'BadBlockMagic': 214, 'BadCodeLength': 318, 'StreamCrc': 92, 'BadHuffmanCode': 170, 'BadGroups': 36, 'SelectorOverrun': 89, 'RunUnfinished': 8, 'Randomised': 11, 'RunTooLong': 32, 'NoSymbols': 1, 'BadSelectors': 2}
+j1 damage: 3000 cases, 0 differ, 0 more lines in stock; {'bytes': 283, 'BlockCrc': 983, 'Truncated': 334, 'BlockTooLong': 107, 'BadOrigPtr': 175, 'BadSelector': 145, 'BadBlockMagic': 214, 'BadCodeLength': 318, 'StreamCrc': 92, 'BadHuffmanCode': 170, 'BadGroups': 36, 'SelectorOverrun': 89, 'RunUnfinished': 8, 'Randomised': 11, 'RunTooLong': 32, 'NoSymbols': 1, 'BadSelectors': 2}

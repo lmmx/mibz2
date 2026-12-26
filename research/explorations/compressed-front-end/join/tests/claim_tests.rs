@@ -46,9 +46,17 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     let (bits, eof) = at(&[BIG; 3]);
     let c = Claims::new(&bits, eof, true, |bit| bit == bits[1]);
     assert_eq!([c.full(0), c.full(1), c.full(2)], [true, false, true]);
+    assert_eq!([c.lane(0), c.lane(1), c.lane(2)], [true, false, true]);
     // and it counts for the window as the full block that it is
     assert_eq!([c.small(1), c.small(2)], [false; 2]);
     assert_eq!(c.ahead(0, 2), 2);
+    // a tiny block goes by a lane only where there is a full one to make a lane for
+    let (bits, eof) = at(&[TINY, BIG, TINY]);
+    let c = Claims::new(&bits, eof, true, |_| false);
+    assert_eq!([0, 1, 2].map(|i| (c.full(i), c.lane(i))), [(false, true), (true, true), (false, true)]);
+    let (bits, eof) = at(&[TINY; 3]);
+    let c = Claims::new(&bits, eof, true, |_| false);
+    assert!((0..3).all(|i| !c.full(i) && !c.lane(i)));
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
     let off = Claims::new(&bits, eof, false, |_| false);
@@ -287,7 +295,7 @@ fn a_pair_whose_blocks_go_different_ways() {
                     None
                 };
                 let mut buf = Buffer::default();
-                let plan = decoder.plan(&enc, bits[i], 1, taken, &mut buf, k).expect("a plan");
+                let plan = decoder.plan(&enc, bits[i], 1, taken, true, &mut buf, k).expect("a plan");
                 let from = i * 99_981;
                 let mut dst = vec![0; plan.len];
                 assert_eq!(buf.finish(&mut dst, k), Some(plan.crc));

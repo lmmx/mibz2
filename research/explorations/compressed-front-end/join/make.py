@@ -34,7 +34,7 @@ STOCK = "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d"
 SOURCES = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "src", "examples", "tests", "benches"]
 KERNELS = ["kern/src/dense.rs", "lanes/src/head.rs", "lanes/src/lanes.rs", "lanes/src/lanes.s", "lanes/src/tree.rs",
            "tables/src/lib.rs", "tables/src/fast.rs", "tables/with-lanes/src/lib.rs"]
-GLUE = ["claim.rs", "joined.rs", "joined/front.rs", "joined/tests.rs"]
+GLUE = ["claim.rs", "joined.rs", "joined/front.rs", "joined/made.rs", "joined/tests.rs"]
 
 
 def identity(tree):
@@ -385,6 +385,7 @@ def decoder(tree, count):
     joined = tree / "src/joined"
     shutil.copy(HERE / "src/claim.rs", tree / "src/placed/contiguous/claim.rs")
     shutil.copy(HERE / "src/joined/front.rs", joined / "front.rs")
+    shutil.copy(HERE / "src/joined/made.rs", joined / "made.rs")
     shutil.copy(HERE / "src/joined/tests.rs", joined / "tests.rs")
     t = Text("joined.rs", (HERE / "src/joined.rs").read_text())
     if count != 2:
@@ -422,7 +423,7 @@ def decoder(tree, count):
 ''', ""),
          ("                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {\n",
           '''                let rows = match &mut self.joined {
-                    Some(front) if by_lane => front.front(&b, &mut self.ranks, &mut s.rle, k),
+                    Some(front) if by_lane && full => front.front(&b, &mut self.ranks, &mut s.rle, k),
                     _ => runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false),
                 };
                 if let Some(n) = rows {
@@ -491,7 +492,7 @@ impl Decoder {
 
 READ = '''impl Decoder {
     /// The symbols of the claim's first block and, where that is another, its last by the lanes, both in one loop; `None` for a block that
-    /// they do not take, which `plan` then reads as if they had not been asked.
+    /// they are not asked for or do not take, which `plan` then reads as if there were no lanes.
     fn read(
         &mut self,
         data: &[u8],
@@ -501,8 +502,7 @@ READ = '''impl Decoder {
         claim: Claim,
         k: Kernels,
     ) -> [Option<joined::Read>; LANES] {
-        if !claims.full(claim.first) {
-            tally!(Tiny);
+        if !claims.lane(claim.first) {
             return Default::default();
         }
         if self.joined.is_none() {
@@ -517,10 +517,8 @@ READ = '''impl Decoder {
             level: levels[i],
         };
         if claim.first == claim.last {
-            tally!(Alone);
             front.read(&[job(claim.first)], &mut self.lanes)
         } else {
-            tally!(Pair);
             front.read(&[job(claim.first), job(claim.last)], &mut self.lanes)
         }
     }
@@ -529,6 +527,7 @@ READ = '''impl Decoder {
 
 PLAN = '''        level: u32,
         read: Option<joined::Read>,
+        full: bool,
         buf: &mut Buffer,
         k: Kernels,
     ) -> Option<Plan> {
@@ -558,6 +557,14 @@ PLAN = '''        level: u32,
 '''
 
 WORK = '''                Work::Plan(claim, mut buf) => {
+                    #[cfg(join_census)]
+                    if !self.claims.full(claim.first) {
+                        tally!(Tiny);
+                    } else if claim.first == claim.last {
+                        tally!(Alone);
+                    } else {
+                        tally!(Pair);
+                    }
                     let mut read = decoder.read(data, bits, levels, self.claims, claim, k);
                     for i in claim.first..=claim.last {
                         let read = if i == claim.first {
@@ -566,9 +573,11 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                             read[LANES - 1].take()
                         } else {
                             tally!(Inside);
-                            None
+                            let alone = Claim { first: i, last: i };
+                            decoder.read(data, bits, levels, self.claims, alone, k)[0].take()
                         };
-                        let plan = decoder.plan(data, bits[i], levels[i], read, &mut buf, k)?;
+                        let full = self.claims.full(i);
+                        let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
                         let mut st = self.state.lock().unwrap();
                         st.plans[i] = Some(plan);
                         st.pending[i] = Some(buf);

@@ -47,4 +47,51 @@ h06       finish           17    1221.4     0.00     0.00     0.00
 h06       pool             17       0.6     0.00     0.00     0.00
 h06       all              17    6466.8     0.00     0.00     0.00
 
+SP is stock with its functions put in another order by the linker (placed.sh), no instruction compiled differently: SP less S is what the
+place of the code does. Every arm's code is placed anew, so what an arm shows within these is nothing.
+
+Counts, SP less S, percent of S:
+set             stage               Ir  mispred.       I1       D1   LL256k     LL2m        U  dU, k a block
+wikidata        huffman         +0.000    +0.946   +0.405   -0.199   +0.004   +0.660   +0.151           0.68
+wikidata        front           +0.000    -0.040   +0.270   +0.260   -0.026   -0.277   -0.002          -0.01
+wikidata        constructor     +0.000    +0.338   +1.478   +0.002   +0.124   +0.367   +0.101           0.79
+wikidata        wiring          +0.000    -0.634   +9.033   +0.012   -0.001   +0.487   -0.200          -0.49
+wikidata        edit            +0.000    +2.443   -0.220   -0.002   -0.001   +0.324   +1.011           0.41
+wikidata        walk            +0.000    +1.214   +1.170   -0.031   -0.022   +0.165   +0.041           0.26
+wikidata        inverse         +0.000   -24.067   -5.840   -0.308   -0.583  -10.454   -6.703          -0.09
+wikidata        finish          +0.000    -0.025   -6.351   -0.019   +0.038   -0.101   -0.007          -0.06
+wikidata        pool            +0.000   -35.985   -0.638   +0.265   +0.975  -11.686   -9.743          -0.16
+wikidata        all             +0.000    +0.189   +0.224   -0.012   +0.007   +0.089   +0.035           1.33
+h06             huffman         +0.000    +0.598   +1.993   +0.152   -0.031   -0.012   +0.095           0.72
+h06             front           +0.000    +0.062   +0.183   +0.244   +0.045   -0.138   +0.011           0.15
+h06             constructor     +0.000    +0.321   +1.623   -0.031   -0.026   -0.024   +0.090           0.83
+h06             wiring          +0.000    -0.836   +7.655   +0.042   -0.009   -0.053   -0.254          -1.04
+h06             edit            -0.002    +1.425   +0.667   +0.119   +0.190   -0.235   +0.614           0.32
+h06             walk            +0.000    +0.441   -0.010   +0.016   -0.007   +0.069   +0.016           0.19
+h06             inverse         +0.000    -5.322   -8.519   +0.000   +0.000   -0.935   -3.688          -0.00
+h06             finish          +0.000    -0.031   -3.269   -0.009   -0.158   -0.056   -0.020          -0.24
+h06             pool            +0.000   -30.907   +1.845   +0.745   +0.737   +8.985   -6.237          -0.08
+h06             all             -0.000    +0.093   +1.147   +0.025   -0.022   -0.040   +0.014           0.85
+
+Model, SP less S, thousands of cycles a block: mean, and least and most over the pairs
+set       stage         pairs         S     SP-S    least     most
+wikidata  huffman          15     706.8     0.19    -1.53     1.68
+wikidata  front            15     800.7     0.24    -0.76     1.09
+wikidata  constructor      15     833.5    -0.18    -2.04     1.21
+wikidata  wiring           15     232.7     3.14     0.19     5.52
+wikidata  edit             15      62.9    -0.18    -1.37     0.96
+wikidata  walk             15     609.1     0.06    -0.38     0.65
+wikidata  finish           15     824.7     1.17    -1.72     5.55
+wikidata  pool             15       0.6     0.03    -0.04     0.12
+wikidata  all              15    4071.0     4.45    -0.23     9.50
+h06       huffman          17    1192.5     0.47    -2.01     2.04
+h06       front            17    1362.6     0.26    -0.59     1.30
+h06       constructor      17     971.3    -0.53    -2.70     1.62
+h06       wiring           17     371.4     4.37     3.05     5.89
+h06       edit             17      79.8    -0.66    -1.73     0.44
+h06       walk             17    1267.1     0.28    -0.51     1.21
+h06       finish           17    1221.4    -0.51    -3.25     2.47
+h06       pool             17       0.6     0.04    -0.05     0.11
+h06       all              17    6466.8     3.72    -1.68     9.11
+
 Bytes: see bytes.txt, rows S and S2

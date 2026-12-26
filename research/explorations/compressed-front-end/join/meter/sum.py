@@ -14,7 +14,7 @@ res = here.parent / "results"
 ORDER = ["huffman", "front", "constructor", "wiring", "edit", "walk", "inverse", "finish", "pool"]
 NAMES = ["none", "huffman", "front", "constructor", "wiring", "edit", "walk", "finish", "pool", "inverse"]
 FULL = {"wikidata": 233, "h06": 136}
-KNOWN = ["S", "S2", "SP", "J", "J1", "B", "L", "JB", "JL"]
+KNOWN = ["S", "S2", "SP", "SP2", "J", "J1", "B", "L", "JB", "JL"]
 arms = sys.argv[1:] or sorted((p.name for p in res.iterdir() if list(p.glob("*.tsv"))), key=lambda a: (KNOWN.index(a) if a in KNOWN else 99, a))
 
 
@@ -175,7 +175,8 @@ write("model.txt", out)
 NULLS = {"S2": "S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, so S2 less S is how a\n"
                "run differs from the next (where the stack and the heap lie), and nothing of how code is placed.",
          "SP": "SP is stock with its functions put in another order by the linker (placed.sh), no instruction compiled differently: SP less S is what the\n"
-               "place of the code does. Every arm's code is placed anew, so what an arm shows within these is nothing."}
+               "place of the code does. Every arm's code is placed anew, so what an arm shows within these is nothing.",
+         "SP2": "SP2 is SP by another seed."}
 out = ["Null arms: stock against stock.", ""]
 for n, says in NULLS.items():
     if n not in arms or "S" not in arms:

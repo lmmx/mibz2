@@ -9,7 +9,7 @@ use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
 use crate::runs::ranks::{self, Ranks};
 use crate::Kernels;
 
-struct Rng(u64);
+pub(super) struct Rng(pub(super) u64);
 
 impl Rng {
     fn next(&mut self) -> u64 {
@@ -18,12 +18,12 @@ impl Rng {
         self.0 ^= self.0 << 17;
         self.0.wrapping_mul(0x2545_f491_4f6c_dd1d) >> 11
     }
-    fn below(&mut self, n: usize) -> usize {
+    pub(super) fn below(&mut self, n: usize) -> usize {
         (self.next() % n as u64) as usize
     }
 }
 
-fn on() -> Option<Kernels> {
+pub(super) fn on() -> Option<Kernels> {
     Some(Kernels::detect()).filter(|&k| able(k))
 }
 
@@ -88,7 +88,7 @@ fn quick_tables_are_the_plain_ones() {
     }
 }
 
-fn shipped(data: &[u8], bit: u64, level: u32) -> Option<(CompactSymbols, u64)> {
+pub(super) fn shipped(data: &[u8], bit: u64, level: u32) -> Option<(CompactSymbols, u64)> {
     let mut br = Bits::at(data, bit);
     let (CompactItem::Block(b), _) =
         block::read_item_compact_with_scratch(&mut br, level, SymBuf::default(), &mut ScanScratch::default()).ok()?
@@ -105,7 +105,7 @@ fn past_the_end(data: &[u8], bit: u64, level: u32) -> bool {
     matches!(item, Ok((CompactItem::Block(_), _))) && br.overran()
 }
 
-fn same(got: &Option<(CompactSymbols, u64)>, want: &Option<(CompactSymbols, u64)>, what: &str) -> bool {
+pub(super) fn same(got: &Option<(CompactSymbols, u64)>, want: &Option<(CompactSymbols, u64)>, what: &str) -> bool {
     let (Some((g, a)), Some((w, b))) = (got, want) else {
         assert!(got.is_none(), "{what}: taken, and the shipped stage refuses it");
         return false;
@@ -299,7 +299,7 @@ fn digits(to: &mut Vec<u8>, mut left: usize) {
 
 /// What the constructor reads of a block: the totals, the strips, each byte's ranks through the shipped reader; and the links as
 /// far as they are followed, with every chunk but a byte's last one full
-fn read_back(r: &Ranks, out: &[u8]) -> impl PartialEq + std::fmt::Debug {
+pub(super) fn read_back(r: &Ranks, out: &[u8]) -> impl PartialEq + std::fmt::Debug {
     let ranks: Vec<_> = (0..256).map(|a| r.queues.ranks(out, a, r.thin.0[a] as usize)).collect();
     ((r.m, r.n, r.mark, r.runs), (r.rows.0.to_vec(), r.thin.0.to_vec(), r.thick.0.to_vec()), r.strips.clone(), ranks)
 }
