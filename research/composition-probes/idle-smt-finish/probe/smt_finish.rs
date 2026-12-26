@@ -88,7 +88,7 @@ fn main() {
             "{n} cores of two CPUs are needed: {cores:?}"
         );
     }
-    let shadow =
+    let mut shadow =
         (shadows != 0).then(|| Shadow::prepare(&data, n).expect("plan the shadows' blocks"));
     let placed = AtomicUsize::new(0);
     let start = |role: Role, id: usize| {
@@ -102,7 +102,7 @@ fn main() {
             &data,
             n,
             finish,
-            shadow.as_ref().map(|s| (s, shadows)),
+            shadow.as_mut().map(|s| (s, shadows)),
             &start,
         )
         .expect("the split pool refused this input")

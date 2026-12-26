@@ -3,9 +3,9 @@
 Six research branches ended with some twenty candidates. This directory keeps the ones that are new, viable and not
 already stopped, and registers them as two i9 runs. **Nothing here has been timed on the i9, and nothing is queued.**
 
-- [PREDICTIONS.md](PREDICTIONS.md): both runs, their forecasts and rules, frozen before any measurement.
-- [EVICTION-AUDIT.md](EVICTION-AUDIT.md): why the cache-eviction candidate stays stopped, and how #4104's memory figures will
-  be read.
+- [PREDICTIONS.md](PREDICTIONS.md): both runs, their forecasts and rules, written before either was measured.
+- [EVICTION-AUDIT.md](EVICTION-AUDIT.md): why the cache-eviction candidate stays stopped, read against #4104's
+  memory figures by a rule committed before they existed.
 
 ## What was kept, joined or left out
 
@@ -39,8 +39,7 @@ three tries; `text` did not show it. `smt.patch` wakes both roles at the end and
 blocks. It keeps the shipped budget, growth and checks.
 
 Both patches are safe Rust and, with the tile, give the registered bytes on Wikidata x1 and x4, `text`, `random`, `records`, `runs`,
-`pattern` and `onebyte`. All three also
-apply on top of #4104's A2.
+`pattern` and `onebyte`.
 
 ## What this machine could not show
 

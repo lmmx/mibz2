@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The two registered i9 runs of PREDICTIONS.md, frozen before either ran. Research only: nothing in src/ changes.
 #
-#   run.sh lifecycle            bench-direct-lifecycle-i9: ten workers, a 2 x 2 (about 65 minutes)
+#   run.sh lifecycle            bench-direct-lifecycle-i9: ten workers, a 2 x 2 (about 55 minutes)
 #   run.sh smt                  bench-idle-smt-finish-i9: twenty threads on ten cores (about 45 minutes)
 #   run.sh GRID validate        builds, scorer and protocol tests; no timing is read
 #   run.sh sources              prints the digest of every arm's src/, as registered in sources.sha256
@@ -12,14 +12,8 @@ mode=${2:-run}
 here=$(cd "$(dirname "$0")" && pwd)
 export RUSTUP_TOOLCHAIN=1.99.1
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
-PIN=bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0    # master on 26 December 2026; its src/ is that of #4104's base, a60552ac
+PIN=bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0    # master on 26 December 2026
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
-# `master`, or `master+a2` where #4104's run read PASS (PREDICTIONS.md, "The base")
-variant=$(cat "$here/BASE")
-case $variant in
-  master | master+a2) ;;
-  *) echo "BASE is neither master nor master+a2"; exit 1 ;;
-esac
 patches_of() { # ARM
   case $1 in
     base) ;;
@@ -48,17 +42,16 @@ git cat-file -e "$PIN^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1
 
 stamp=$(cat "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch | sha256sum | cut -c1-12)
 digest() { (cd "$1" && find src -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64); }
-dir() { echo "$W/src-$2-$1-$stamp"; } # ARM VARIANT
-stage() {                            # ARM VARIANT
+dir() { echo "$W/src-$1-$stamp"; } # ARM
+stage() {                         # ARM
   local d p
-  d=$(dir "$1" "$2")
+  d=$(dir "$1")
   [ ! -e "$d/.staged" ] || return 0
   rm -rf "$d"
   mkdir "$d"
   git archive "$PIN" | tar -x -C "$d"
   # its own repository, so that `git apply` takes these paths and no others
   git -C "$d" init -q
-  [ "$2" = master ] || git -C "$d" apply "$here/patches/a2.patch"
   for p in $(patches_of "$1"); do
     git -C "$d" apply "$here/patches/$p.patch"
   done
@@ -67,26 +60,24 @@ stage() {                            # ARM VARIANT
   touch "$d/.staged"
 }
 if [ "$grid" = sources ]; then
-  for v in master master+a2; do
-    for a in $arms; do
-      stage "$a" "$v"
-      echo "$(digest "$(dir "$a" "$v")")  $v $a"
-    done
+  for a in $arms; do
+    stage "$a"
+    echo "$(digest "$(dir "$a")")  $a"
   done
   exit 0
 fi
 for a in $arms; do
-  stage "$a" "$variant"
-  grep -qxF "$(digest "$(dir "$a" "$variant")")  $variant $a" "$here/sources.sha256" ||
-    { echo "src/ of $variant $a is not the registered tree"; exit 1; }
+  stage "$a"
+  grep -qxF "$(digest "$(dir "$a")")  $a" "$here/sources.sha256" ||
+    { echo "src/ of $a is not the registered tree"; exit 1; }
 done
 
-exe() { echo "$W/build-$variant-$1-$2-$stamp/release/examples/$(probe_of "$1")"; } # ARM LAYOUT
+exe() { echo "$W/build-$1-$2-$stamp/release/examples/$(probe_of "$1")"; } # ARM LAYOUT
 build() {
   local flags=""
   [ "$2" = default ] || flags=$JCC32
-  RUSTFLAGS=$flags cargo build -q --locked --release --manifest-path "$(dir "$1" "$variant")/Cargo.toml" \
-    --target-dir "$W/build-$variant-$1-$2-$stamp" --example "$(probe_of "$1")" > "$W/build-$1-$2.log" 2>&1 ||
+  RUSTFLAGS=$flags cargo build -q --locked --release --manifest-path "$(dir "$1")/Cargo.toml" \
+    --target-dir "$W/build-$1-$2-$stamp" --example "$(probe_of "$1")" > "$W/build-$1-$2.log" 2>&1 ||
     { tail -20 "$W/build-$1-$2.log"; exit 1; }
 }
 pairs=()
@@ -138,7 +129,7 @@ finish() {
 trap finish EXIT
 
 git rev-parse HEAD | tee "$O/commit.txt"
-{ echo "$PIN $variant"; sha256sum "$here"/patches/*.patch "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/*.py; } | tee "$O/pins.txt"
+{ echo "$PIN"; sha256sum "$here"/patches/*.patch "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/*.py; } | tee "$O/pins.txt"
 { rustc -vV; cargo -vV; } > "$O/toolchain.txt"
 {
   uname -r
@@ -168,7 +159,7 @@ mkdir -p "$C"
 if ! (cd "$C" && sha256sum --quiet -c "$here/corpora.sha256") 2> /dev/null; then
   a=${arms%% *}
   B=$W/tools-$stamp
-  cargo build -q --locked --release --manifest-path "$(dir "$a" "$variant")/Cargo.toml" --target-dir "$B" --example ab --example windows --example cut
+  cargo build -q --locked --release --manifest-path "$(dir "$a")/Cargo.toml" --target-dir "$B" --example ab --example windows --example cut
   dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
   if [ "$(ls "$dir"/*.bin 2> /dev/null | wc -l)" = 0 ]; then
     git fetch -q origin bench-data:refs/remotes/origin/bench-data && git archive origin/bench-data "$dir" | tar -x || true

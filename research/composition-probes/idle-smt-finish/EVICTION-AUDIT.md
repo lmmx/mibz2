@@ -1,5 +1,7 @@
 # Audit: evicting finished output from the shared cache
 
+**Result (section 5): not excluded by traffic, no price obtained, and the STOP stands.**
+
 Written on 26 December 2026, before #4104's memory-controller run returned any figure. The reading rule in
 section 4 is frozen here so that the figure cannot choose it.
 
@@ -56,3 +58,23 @@ read 0.215 GB in the matched control and the input is 0.047 GB, so at most `R - 
    beyond noise there is no price, and this step is skipped.
 3. Otherwise the traffic does not exclude it. **The STOP still stands**: the record says "not excluded", and reopening
    takes Louis's decision and a flush price measured on the i9 first. No arm is added to any run on this reading.
+
+## 5. The reading (26 December, after the run)
+
+From `ten-worker-memory-traffic/run-20261226T191212Z.tar.gz` on the evidence branch (sha256 `0e7f4aafc014…`), valid and
+rescored here with #4104's scorer:
+
+| x4, 10 threads | |
+|---|--:|
+| `base`: read, written | 1.414 GB, 1.840 GB |
+| `A2 - base`, traffic | +151 MB [+127, +175] |
+| `A2 - base`, user time over all cores | +9.6 ms [+4.6, +14.6] |
+
+1. `R` is 1.414, not below 1.154: traffic does not close it. At most 1.152 GB, or 18.0 M lines, can be refetched.
+2. A2 removed no traffic, so it gives no price and this step is skipped, as written. (Its sign was the other way: 151 MB
+   more traffic came with 9.6 ms more user time. Both have other causes, so no price is read from that either.)
+3. **Not excluded. The STOP still stands**, no arm is added to either run, and reopening takes Louis's decision and a flush
+   price from the i9 first.
+
+For scale: with 18.0 M refetched lines *all* saved, the flushes at 17 to 22 cycles over 13.1 M lines pay for themselves
+only if a refetched line costs over 12 to 16 cycles. The repository's two answers are 3 and 32. That one number decides it.

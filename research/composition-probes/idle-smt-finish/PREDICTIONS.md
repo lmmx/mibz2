@@ -1,11 +1,11 @@
 # Two registered i9 runs from the multicore swarm
 
-Written and frozen on 26 December 2026, before any i9 measurement of any arm and before #4104's run returned. Neither
-run is queued. Each gets one attempt after independent review and Louis's go-ahead.
+Written on 26 December 2026, before any i9 measurement of any arm. Revised the same evening, still before any, once
+#4104's run had returned: [what changed](#what-changed-after-4104s-run) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
 
 | recipe | question | expected |
 |---|---|--:|
-| `bench-direct-lifecycle-i9` | Do two small changes to the direct route make `decode_parallel` faster at **ten** threads? | 65 min |
+| `bench-direct-lifecycle-i9` | Do two small changes to the direct route make `decode_parallel` faster at **ten** threads? | 55 min |
 | `bench-idle-smt-finish-i9` | Can the ten idle second CPUs take over finishing, for a caller who asks for **twenty** threads? | 45 min |
 
 **The second is not a ten-worker question.** It uses twice the threads. Whatever it reads is reported as a result at
@@ -15,12 +15,10 @@ twenty threads and is never set against the 83.88 ms target, which is for ten.
 
 ## The base
 
-Both runs apply their patches to master `bfa29cfd1ed0`, whose `src/` is the same as #4104's base. The file `BASE` says
-`master`. **If #4104's production reading is `PASS`, `BASE` becomes `master+a2` before either run is queued**, so that the
-arms stand on the source they would ship on; under any other reading it stays. That is one word in one file, and the
-new head gets a fresh review. [sources.sha256](sources.sha256) registers the digest of every arm's `src/` on both bases, and
-`run.sh` stops if a tree differs. If another change to `src/placed/contiguous*` or `src/open*` merges first (#4111, for
-one), both the base and the digests are registered again before the run.
+Both runs apply their patches to master `bfa29cfd1ed0`. #4104's change (A2) was slower and stopped, so it is not part of
+the base. [sources.sha256](sources.sha256) registers the digest of every arm's `src/`, and `run.sh` stops if a tree differs.
+If a change to `src/placed/contiguous*` or `src/open*` merges first (#4111, for one), the base and the digests are
+registered again, with a fresh review, before the run.
 
 ## Run 1: `bench-direct-lifecycle-i9`
 
@@ -35,30 +33,47 @@ Public `decode_parallel`, a fresh output, 10 threads on any CPU. A 2 x 2:
 
 | cell | paired rounds |
 |---|--:|
-| x4, default build; x4, `jcc32` build | 64 each |
-| x1; text | 32 each |
-| `random`, `records`, `runs`, `pattern` | 22 each |
-| 3,532 distinct Wikidata blocks | 13 |
+| x4, default build; x4, `jcc32` build | 48 each |
+| text; `random` | 48 each |
+| x1; `records`; `runs` | 24 each |
+| `pattern` | 16 |
+| 3,532 distinct Wikidata blocks | 10 |
 
-**Why a 2 x 2.** Each change is read from all four arms of a round, as the mean of its effect with and without the other. At
-the 3.0% spread of paired rounds #4104 measured, 64 rounds give a half-width of 0.53% to each effect, against 0.75% for
-separate pairs, and the interaction is seen instead of assumed.
+**Why a 2 x 2.** Each change is read from all four arms of a round, as the mean of its effect with and without the other, so
+it gets twice the pairs, and the interaction is seen instead of assumed.
+
+**Why these rounds.** #4104's run gives the spread of paired rounds on this machine, this call and this base. One change's
+effect has that spread over the square root of two, if the pairs are independent:
+
+| cell | spread of a pair, #4104 | rounds here | 95% half-width of a change's effect |
+|---|--:|--:|--:|
+| x4, default; `jcc32` | 1.21%; 1.51% | 48 | 0.25%; 0.31% |
+| text | 7.98% | 48 | 1.64% |
+| `random` | 6.30% | 48 | 1.29% |
+| x1 | 3.41% | 24 | 1.02% |
+| `records`; `runs` | 4.47%; 4.01% | 24 | 1.33%; 1.20% |
+| `pattern` | 2.02% | 16 | 0.76% |
+| distinct | 0.63% | 10 | 0.32% |
+
+A true gain of 0.7% on x4 ends below 1 essentially always, and one of 0.4% about nine times in ten. Text is the noisy
+guard: a true loss of 3% is seen about nineteen times in twenty, and one of 1.5% is not reliably seen.
 
 ### Predictions
 
 | quantity | prediction | range |
 |---|---|---|
-| `base`, x4, median | 126 ms (124 on `master+a2`) | 119 to 132 |
-| `life`, x4 wall | 0.990 | 0.972 to 1.003 |
-| `t16`, x4 wall | 0.994 | 0.980 to 1.006 |
+| `base`, x4, median | 127 ms | 122 to 132 |
+| `life`, x4 wall | 0.994 | 0.980 to 1.004 |
+| `t16`, x4 wall | 0.996 | 0.985 to 1.005 |
 | interaction, x4 | 1.000 | 0.990 to 1.012 |
-| `life`, x4 minor faults | 4,000 fewer | 0 to 7,000 fewer |
+| `life`, x4 minor faults | 2,000 fewer | 0 to 5,000 fewer |
 | `life`, x4 peak memory | 0.98 | 0.95 to 1.01 |
 | either, the six guards | 1.000 | 0.980 to 1.015 |
 
-The swarm's own forecasts are the hopeful ends: 1.5 to 3.5 ms (0.972 to 0.988) for the lifecycle and 0.985 for the tile. The
-lifecycle saves one round of thread starts and joins (0.3 to 0.6 ms) for certain; the rest depends on what a smaller set of
-live buffers is worth in the shared cache, and `output-reuse` found only 0.49 ms in keeping threads alive.
+The swarm's own forecasts are more hopeful: 1.5 to 3.5 ms (0.972 to 0.988) for the lifecycle and 0.985 for the tile. The
+lifecycle saves one round of thread starts and joins (0.3 to 0.6 ms) for certain. The rest is an argument that fewer live
+buffers relieve the shared cache, and that is the argument A2 was built on, which #4104 has just found false for A2.
+`output-reuse` found only 0.49 ms in keeping threads alive.
 
 ### The rule
 
@@ -96,7 +111,8 @@ Today ten workers do both. [smt.patch](patches/smt.patch) lets other threads do 
 | `shadow` | 10 | 10 shadows | as `sib10` | the contention control |
 
 **The contention control.** The planners do all the work, as in `pin0`. Each time a finish starts, a shadow on a second CPU
-repeats one of ten blocks planned before the clock, into memory of its own. So the second CPUs carry the finishers' load
+repeats one of ten blocks planned before the clock, into memory of its own that
+is reserved before the clock and released after it. So the second CPUs carry the finishers' load
 and give none of their help. It also doubles the output written (the shadows' ten blocks are a little
 larger than x4's mean, so they write about 1.1 times the output), so it overstates the contention: it is an upper bound.
 A shadow run that matched under 95% of the blocks or 85% of the bytes leaves its round out, like a lost one.
@@ -120,15 +136,17 @@ the CPU's model. A run counts only if every thread that should be pinned was.
 |---|---|--:|
 | x4, default build | all eight | 48 |
 | x4, `jcc32` build | `ship`, `free10`, `pin0`, `sib10` | 48 |
-| x1; text | `ship`, `free0`, `free10` | 24 each |
-| `random`; `records` | `ship`, `free10` | 24 each |
+| text | `ship`, `free0`, `free10` | 48 |
+| x1 | `ship`, `free0`, `free10` | 24 |
+| `random` | `ship`, `free10` | 48 |
+| `records` | `ship`, `free10` | 24 |
 | distinct blocks | `ship`, `free10` | 12 |
 
 ### Predictions
 
 | quantity | prediction | range |
 |---|---|---|
-| `ship`, x4, median | 126 ms | 119 to 132 |
+| `ship`, x4, median | 127 ms | 122 to 132 |
 | `sib10 / pin0` | 0.93 | 0.85 to 1.03 |
 | `free10 / ship` | 0.95 | 0.87 to 1.06 |
 | `shadow / pin0` | 1.15 | 1.04 to 1.35 |
@@ -164,3 +182,14 @@ registered length and checksum; every cell has all its arms in at least five six
 unregistered (a round that lost an arm is left out whole); no call failed; every call returned the registered length, its
 time, processor time and peak memory; the machine shows twenty CPUs on ten cores; and neither the machine nor any process
 had huge pages. No repeat, and no waiver.
+
+## What changed after #4104's run
+
+No arm had been measured. The rules and verdicts are as first written.
+
+| before | now | why |
+|---|---|---|
+| the base could become master with A2 | master | A2 read 1.0044 [1.0019, 1.0069] on x4 and stopped |
+| 64 rounds on x4, 32 on text, 22 on `random` | 48 on each | the measured spreads: x4 is steadier than the 3.0% assumed, text and `random` much less so |
+| lifecycle 0.990, tile 0.994 | 0.994, 0.996 | one argument for the lifecycle failed for A2 |
+| the shadows' memory was released inside the timed call | reserved and released outside it | found in review: it made the contention control slower for a reason that is not contention |

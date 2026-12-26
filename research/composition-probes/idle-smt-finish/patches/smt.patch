@@ -86,10 +86,10 @@ index db4f2038e5f..08e42af5c8a 100644
  
 diff --git a/src/placed/contiguous/split.rs b/src/placed/contiguous/split.rs
 new file mode 100644
-index 00000000000..11e511138f2
+index 00000000000..c15a2c26e21
 --- /dev/null
 +++ b/src/placed/contiguous/split.rs
-@@ -0,0 +1,465 @@
+@@ -0,0 +1,474 @@
 +//! Research only: planning on some threads, finishing on others.
 +//!
 +//! `plan` threads own a decoder each and turn a compressed block into a `Buffer`. `finish` threads
@@ -122,10 +122,15 @@ index 00000000000..11e511138f2
 +    pub shadow_bytes: u64,
 +}
 +
++/// A planned block, its length and its stored CRC
++type Planned = (Buffer, usize, u32);
++
 +/// Blocks planned before the call, for `shadow` threads to finish again and again into memory of
 +/// their own: the finishers' load on a core's second thread, with none of their help.
 +pub struct Shadow {
-+    buffers: Vec<(Buffer, usize, u32)>,
++    buffers: Vec<Planned>,
++    /// Where they are written. It is the caller's, so that no call pays for its release.
++    private: Vec<u8>,
 +}
 +
 +impl Shadow {
@@ -145,7 +150,12 @@ index 00000000000..11e511138f2
 +                Some((buf, plan.len, plan.crc))
 +            })
 +            .collect::<Option<Vec<_>>>()?;
-+        (!buffers.is_empty()).then_some(Shadow { buffers })
++        if buffers.is_empty() {
++            return None;
++        }
++        // (address space for the most `budget` can answer; only what is written costs memory)
++        let private = crate::demand_zero::try_zeroed(data.len().checked_mul(24)?)?;
++        Some(Shadow { buffers, private })
 +    }
 +}
 +
@@ -298,7 +308,7 @@ index 00000000000..11e511138f2
 +/// One epoch at a time on two kinds of thread
 +struct Roles<'s> {
 +    finish: usize,
-+    shadow: Option<(&'s Shadow, usize)>,
++    shadow: Option<(&'s [Planned], usize)>,
 +    /// what of the shadows' own memory is unwritten
 +    private: Mutex<&'s mut [u8]>,
 +    start: &'s (dyn Fn(Role, usize) + Sync),
@@ -343,11 +353,11 @@ index 00000000000..11e511138f2
 +        Some(())
 +    }
 +
-+    fn repeat(&self, pool: &Split<'_>, id: usize, blocks: &Shadow, k: Kernels) -> Option<()> {
++    fn repeat(&self, pool: &Split<'_>, id: usize, blocks: &[Planned], k: Kernels) -> Option<()> {
 +        (self.start)(Role::Shadow, id);
 +        let mut n = id;
 +        while pool.take_shadow().is_some() {
-+            let (buf, len, stored) = &blocks.buffers[n % blocks.buffers.len()];
++            let (buf, len, stored) = &blocks[n % blocks.len()];
 +            n += 1;
 +            let t = Instant::now();
 +            let piece = {
@@ -442,19 +452,18 @@ index 00000000000..11e511138f2
 +    data: &[u8],
 +    plan: usize,
 +    finish: usize,
-+    shadow: Option<(&Shadow, usize)>,
++    shadow: Option<(&mut Shadow, usize)>,
 +    start: &(dyn Fn(Role, usize) + Sync),
 +) -> Option<(Vec<u8>, Report)> {
 +    let totals = Totals::default();
-+    let mut private = match shadow {
-+        // (address space for the most `budget` can answer; only what is written costs memory)
-+        Some(_) => crate::demand_zero::try_zeroed(data.len().checked_mul(24)?)?,
-+        None => Vec::new(),
++    let (shadow, private) = match shadow {
++        Some((s, n)) => (Some((&s.buffers[..], n)), &mut s.private[..]),
++        None => (None, &mut [][..]),
 +    };
 +    let roles = Roles {
 +        finish,
 +        shadow,
-+        private: Mutex::new(&mut private),
++        private: Mutex::new(private),
 +        start,
 +        totals: &totals,
 +    };
@@ -517,9 +526,9 @@ index 00000000000..11e511138f2
 +    fn shadows_leave_the_output_alone() {
 +        let data = words(2_000_000);
 +        let z = packed(&data, 1);
-+        let shadow = Shadow::prepare(&z, 4).unwrap();
++        let mut shadow = Shadow::prepare(&z, 4).unwrap();
 +        for n in [1, 4, 12] {
-+            let (out, r) = decode_split(&z, 4, 0, Some((&shadow, n)), &free).unwrap();
++            let (out, r) = decode_split(&z, 4, 0, Some((&mut shadow, n)), &free).unwrap();
 +            assert!(out == data);
 +            assert!(r.shadow_blocks <= r.blocks as u64);
 +        }

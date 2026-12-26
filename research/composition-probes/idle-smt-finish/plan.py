@@ -38,15 +38,15 @@ SMT_SHAPE = {
 
 GRIDS = {
     "lifecycle": {
-        "rounds": 64,
+        "rounds": 48,
         "cells": {
             ("default", "x4"): (FOUR, 1),
             ("jcc32", "x4"): (FOUR, 1),
             ("default", "x1"): (FOUR, 2),
-            ("default", "text"): (FOUR, 2),
-            ("default", "random"): (FOUR, 3),
-            ("default", "records"): (FOUR, 3),
-            ("default", "runs"): (FOUR, 3),
+            ("default", "text"): (FOUR, 1),
+            ("default", "random"): (FOUR, 1),
+            ("default", "records"): (FOUR, 2),
+            ("default", "runs"): (FOUR, 2),
             ("default", "pattern"): (FOUR, 3),
             ("default", "distinct"): (FOUR, 5),
         },
@@ -57,8 +57,8 @@ GRIDS = {
             ("default", "x4"): (EIGHT, 1),
             ("jcc32", "x4"): (("ship", "free10", "pin0", "sib10"), 1),
             ("default", "x1"): (("ship", "free0", "free10"), 2),
-            ("default", "text"): (("ship", "free0", "free10"), 2),
-            ("default", "random"): (("ship", "free10"), 2),
+            ("default", "text"): (("ship", "free0", "free10"), 1),
+            ("default", "random"): (("ship", "free10"), 1),
             ("default", "records"): (("ship", "free10"), 2),
             ("default", "distinct"): (("ship", "free10"), 4),
         },
