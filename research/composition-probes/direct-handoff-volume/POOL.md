@@ -101,4 +101,8 @@ stalling on shared resources, or a mixture. Minor faults rose by
 in the task readings. These data do not measure the saving from
 eliminating a page fault, a handoff or a worker start.
 
+[Two additional i9 runs](SPARE.md) compare a single additional
+worker within the same rounds at fixed affinity. They show a
+positive cost per place and a less stable fault slope on ×1.
+
     python3 -B "$P/pool_width.py" | diff -u "$P/pool-width.txt" -
