@@ -1,6 +1,5 @@
-
---- a/src/open/endpoint/out_scratch_flat/retained.rs	2026-12-26 21:23:39.969324568 +0000
-+++ b/src/open/endpoint/out_scratch_flat/retained.rs	2026-12-26 21:52:15.226889289 +0000
+--- a/src/open/endpoint/out_scratch_flat/retained.rs
++++ b/src/open/endpoint/out_scratch_flat/retained.rs
 @@ -461,6 +461,123 @@
          );
      }
@@ -926,9 +925,8 @@
 +    }
 +    (last + 1, widest)
 +}
-
---- a/src/open/endpoint/out_scratch_flat.rs	2026-12-26 21:27:46.497385240 +0000
-+++ b/src/open/endpoint/out_scratch_flat.rs	2026-12-26 21:52:15.226889289 +0000
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
 @@ -28,6 +28,13 @@
  mod pairs;
  #[cfg(feature = "retained-ranks")]
@@ -1103,9 +1101,8 @@
              // On the classic path, `node`, `append_to` and `close` establish I as they build the
              // arena (every link half is written 0 or a checked node id; every word is checked
              // against `limit`), and nothing else writes the arena before the elimination:
-
---- a/src/open/endpoint.rs	2026-12-26 21:23:39.968493680 +0000
-+++ b/src/open/endpoint.rs	2026-12-26 21:52:15.226889289 +0000
+--- a/src/open/endpoint.rs
++++ b/src/open/endpoint.rs
 @@ -886,6 +886,8 @@
  mod compact_flat;
  #[cfg(feature = "out-scratch-flat")]
@@ -1115,9 +1112,8 @@
  
  #[cfg(feature = "a6b-endpoint-redesign")]
  mod redesign {
-
---- a/src/open/interval_rle.rs	2026-12-26 21:23:39.969324568 +0000
-+++ b/src/open/interval_rle.rs	2026-12-26 21:53:04.888402681 +0000
+--- a/src/open/interval_rle.rs
++++ b/src/open/interval_rle.rs
 @@ -45,6 +45,7 @@
  /// Per-Kernel reusable metadata populated for free during OSF endpoint formation, sealing,
  /// and forward wiring. Total retained scratch is a few KiB per worker (vectors reuse capacity).
@@ -1750,9 +1746,8 @@
 +        Some(())
 +    }
 +}
-
---- a/src/open/out_tail_tour/program.rs	2026-12-26 21:36:52.295156588 +0000
-+++ b/src/open/out_tail_tour/program.rs	2026-12-26 21:59:39.331076155 +0000
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
 @@ -10,6 +10,7 @@
  use super::{
      page_start, Arena, Back, Tape, FRAME_CODES, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES,
@@ -1788,11 +1783,15 @@
      }
  
      /// The frames a capture of `m` codes can need: the full ones and one a segment
-@@ -86,31 +87,54 @@
+@@ -90,35 +91,54 @@
          }
      }
  
 -    /// `capture` with each page of codes in a frame of its own
+-    #[cfg_attr(
+-        not(all(feature = "front-ranks", target_arch = "x86_64")),
+-        allow(dead_code)
+-    )]
 -    pub(in crate::open) fn capture_in(
 +    /// `capture`'s second half
 +    #[allow(clippy::too_many_arguments)]
@@ -1849,7 +1848,7 @@
      ) -> Option<usize> {
          #[cfg(test)]
          if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
-@@ -124,7 +148,8 @@
+@@ -132,7 +152,8 @@
              return None;
          }
          let (codes, spelled) = (o.lens.len(), o.spelling.len());
@@ -1859,7 +1858,7 @@
              // a refusal leaves the dictionary as it found it (the documented postcondition)
              debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
              return None;
-@@ -132,6 +157,18 @@
+@@ -140,6 +161,18 @@
          if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
              return None;
          }
@@ -1878,9 +1877,8 @@
          record(self, &mut o.edges[..m], stop)?;
          // Reuse the previous job's vector allocations in this decoder.
          std::mem::swap(&mut self.slots, &mut o.inline16);
-
---- a/src/open/outq.rs	2026-12-26 21:40:44.183642959 +0000
-+++ b/src/open/outq.rs	2026-12-26 21:53:04.887699338 +0000
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
 @@ -1469,3 +1469,71 @@
          }
      }
@@ -1953,9 +1951,8 @@
 +        Some(())
 +    }
 +}
-
---- a/src/open.rs	2026-12-26 21:27:46.496432093 +0000
-+++ b/src/open.rs	2026-12-26 21:59:39.391076156 +0000
+--- a/src/open.rs
++++ b/src/open.rs
 @@ -746,11 +746,16 @@
          if self.wide(ns) {
              return None;
@@ -1999,7 +1996,7 @@
          wire_fwd_edges::<CHUNK, STRIDE, _>(
              queues,
              &r.queues.spill,
-@@ -3824,7 +3835,8 @@
+@@ -3825,7 +3836,8 @@
          );
          self.open.rle_meta.enabled = false;
          let (stats, root, bits) = built?;
@@ -2009,7 +2006,7 @@
          if captured.is_some() {
              kernel_hit!(ProgramCaptured);
          }
-@@ -3846,23 +3858,31 @@
+@@ -3847,23 +3859,31 @@
          shelf: &crate::placed::contiguous::Shelf<'f>,
      ) -> Option<usize> {
          shelf.build(&mut self.open.edges);

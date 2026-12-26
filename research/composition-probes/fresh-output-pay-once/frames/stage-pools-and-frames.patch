@@ -319,7 +319,7 @@ index 53e42a69ed1..22f1cea8cbd 100644
                  &heads_r,
                  &k_ref.bands,
 diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
-index 1041f53f1b9..7844fc1c243 100644
+index 1041f53f1b9..c9b3fafbf36 100644
 --- a/src/open/out_tail_tour.rs
 +++ b/src/open/out_tail_tour.rs
 @@ -34,6 +34,41 @@ pub(super) enum SettleOutcome {
@@ -364,7 +364,17 @@ index 1041f53f1b9..7844fc1c243 100644
  /// The tour's only retained state: the page list
  #[derive(Default)]
  pub(super) struct Arena {
-@@ -955,7 +990,7 @@ impl Arena {
+@@ -810,7 +845,8 @@ pub(super) unsafe fn spell_codes_fast(
+ /// Safe entry point for `Program::spell` (`program.rs` keeps `#![forbid(unsafe_code)]`) when
+ /// `spell-inline-long` is active.
+ ///
+-/// Precondition upheld by `Program::capture`: every `u16` code in `page` came from `o.edges`
++/// Precondition upheld by `Program::capture` and, for a page in a shared frame, by `capture_in` and by
++/// its caller, who keeps the frames with the program: every `u16` code in `page` came from `o.edges`
+ /// (`< widths.len()`) and every non-`LONG` width satisfies `widths[w] <= INLINE` (with `0..256`
+ /// unedited 1-byte literals).
+ #[cfg(feature = "spell-inline-long")]
+@@ -955,7 +991,7 @@ impl Arena {
          if out.len() < n + INLINE {
              out.resize(n + INLINE, 0);
          }
@@ -373,7 +383,7 @@ index 1041f53f1b9..7844fc1c243 100644
      }
  
      /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
-@@ -964,15 +999,14 @@ impl Arena {
+@@ -964,15 +1000,14 @@ impl Arena {
      /// Shared by the shipped walk (`phase1_setup`) and a deferred `Program`
      /// (`program::Program::record`), which supplies its own page tape.
      #[allow(clippy::too_many_arguments)]
@@ -391,7 +401,7 @@ index 1041f53f1b9..7844fc1c243 100644
      ) -> Option<Phase1Setup> {
          let m = links.len();
          self.next_page.clear();
-@@ -994,24 +1028,22 @@ impl Arena {
+@@ -994,24 +1029,22 @@ impl Arena {
              #[cfg(feature = "chase-wide-const-bits")]
              {
                  match bits {
@@ -418,7 +428,7 @@ index 1041f53f1b9..7844fc1c243 100644
                          max_pages,
                          out,
                          &mut seg_head,
-@@ -1024,7 +1056,6 @@ impl Arena {
+@@ -1024,7 +1057,6 @@ impl Arena {
                          root,
                          bits,
                          stop,
@@ -426,7 +436,7 @@ index 1041f53f1b9..7844fc1c243 100644
                          max_pages,
                          out,
                          &mut seg_head,
-@@ -1041,7 +1072,6 @@ impl Arena {
+@@ -1041,7 +1073,6 @@ impl Arena {
                      root,
                      bits,
                      stop,
@@ -434,7 +444,7 @@ index 1041f53f1b9..7844fc1c243 100644
                      max_pages,
                      out,
                      &mut seg_head,
-@@ -1477,16 +1507,15 @@ impl Arena {
+@@ -1477,16 +1508,15 @@ impl Arena {
      /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
      #[inline(never)]
      #[allow(clippy::too_many_arguments)]
@@ -453,7 +463,7 @@ index 1041f53f1b9..7844fc1c243 100644
          seg_head: &mut [u16; N],
          seg_tail: &mut [u16; N],
          seg_tail_len: &mut [u16; N],
-@@ -1536,7 +1565,7 @@ impl Arena {
+@@ -1536,7 +1566,7 @@ impl Arena {
                  }
                  let mut tpage = seg_tail[part];
                  let mut tlen = usize::from(seg_tail_len[part]);
@@ -462,7 +472,7 @@ index 1041f53f1b9..7844fc1c243 100644
                      if num_pages >= max_pages {
                          return None;
                      }
-@@ -1552,14 +1581,11 @@ impl Arena {
+@@ -1552,14 +1582,11 @@ impl Arena {
                      tpage = p;
                      tlen = 0;
                  }
@@ -480,7 +490,7 @@ index 1041f53f1b9..7844fc1c243 100644
                  }
                  seg_tail_len[part] = (tlen + len) as u16;
  
-@@ -1603,15 +1629,14 @@ impl Arena {
+@@ -1603,15 +1630,14 @@ impl Arena {
      #[cfg(feature = "chase-wide-const-bits")]
      #[inline(never)]
      #[allow(clippy::too_many_arguments)]
@@ -498,7 +508,7 @@ index 1041f53f1b9..7844fc1c243 100644
          seg_head: &mut [u16; N],
          seg_tail: &mut [u16; N],
          seg_tail_len: &mut [u16; N],
-@@ -1665,7 +1690,7 @@ impl Arena {
+@@ -1665,7 +1691,7 @@ impl Arena {
                  }
                  let mut tpage = seg_tail[part];
                  let mut tlen = usize::from(seg_tail_len[part]);
@@ -507,7 +517,7 @@ index 1041f53f1b9..7844fc1c243 100644
                      if num_pages >= max_pages {
                          return None;
                      }
-@@ -1681,14 +1706,11 @@ impl Arena {
+@@ -1681,14 +1707,11 @@ impl Arena {
                      tpage = p;
                      tlen = 0;
                  }
@@ -525,7 +535,7 @@ index 1041f53f1b9..7844fc1c243 100644
                  }
                  seg_tail_len[part] = (tlen + len) as u16;
  
-@@ -2153,19 +2175,41 @@ mod const_bits_chase_tests {
+@@ -2153,19 +2176,41 @@ mod const_bits_chase_tests {
          let r = unsafe {
              if konst {
                  match bits {
@@ -1747,10 +1757,10 @@ index 93aa9ab04bf..35808b6c704 100644
 +}
 diff --git a/src/placed/contiguous/frames.rs b/src/placed/contiguous/frames.rs
 new file mode 100644
-index 00000000000..36335c0416a
+index 00000000000..273b5272cce
 --- /dev/null
 +++ b/src/placed/contiguous/frames.rs
-@@ -0,0 +1,192 @@
+@@ -0,0 +1,195 @@
 +//! 2 KiB frames that the workers of one call share, for a block's rank queues and then its codes.
 +//!
 +//! A frame is written by one stage, read by a later stage of the same block, and dead after that.
@@ -1770,7 +1780,10 @@ index 00000000000..36335c0416a
 +//! may need takes none and uses the buffers it used before there were frames. So a slab that could
 +//! not be allocated, or one too small, costs time and not the output.
 +//!
-+//! **Contents.** Lent as another block left them. Each stage writes what it later reads.
++//! **Contents.** Lent as another block left them. Each stage writes what it later reads. For a tape that is
++//! a matter of memory safety and not of output alone: `spell_program_page` does not check its codes. So the
++//! frames `Program::capture_in` filled stay in `Buffer::tape`, in that order and with that program, until
++//! `finish_in` has returned, and a program that is reset or refused has none (`Program::framed`).
 +
 +use std::slice::ChunksExactMut;
 +use std::sync::Mutex;
@@ -1944,7 +1957,7 @@ index 00000000000..36335c0416a
 +    }
 +}
 diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
-index 1ec714d14d2..7c62ff9c7ba 100644
+index 1ec714d14d2..f17a73e4253 100644
 --- a/src/runs/ranks.rs
 +++ b/src/runs/ranks.rs
 @@ -11,6 +11,8 @@
@@ -2118,7 +2131,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
  }
  
  /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
-@@ -272,8 +360,12 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+@@ -272,8 +360,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
  /// # Safety
  /// - The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
  /// - Bitmaps: `bitmaps` has filled `f` from `syms`; a length other than `m / 64 + 3` words is refused.
@@ -2127,13 +2140,14 @@ index 1ec714d14d2..7c62ff9c7ba 100644
 +/// - Queues: chunk `id` is `2 * open::STRIDE` bytes that are the caller's to write until this
 +///   returns, for every `id < in_out`, and no two overlap. Without `SEATS` it starts at byte
 +///   `id * 2 * STRIDE` of `dst`. With it, `seats` has `in_out` entries, the chunk starts at address
-+///   `dst + 2 * seats[id]`, and a pointer to it has been exposed. (Such a store makes its pointer from
-+///   the address alone, and `dst` is not used as a pointer: it need not reach any chunk.) Only
++///   `dst + 2 * seats[id]`, each is an object of its own, a pointer to all of it has been exposed, and no
++///   reference to it is used until this returns. (Such a store makes its pointer from the address
++///   alone, with the exposed provenance. `dst` is not used as a pointer: it need not reach any chunk.) Only
 +///   chunks below `in_out` are taken, `open::CHUNK` ranks of each used. A byte's cursor is in its last
  ///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
  ///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
  ///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
-@@ -284,12 +376,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+@@ -284,12 +377,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
  ///   fit `max_len`, but for the pieces the primary row cuts, so the reserve is enough.)
  #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
  #[inline(never)]
@@ -2150,7 +2164,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
  ) -> Option<usize> {
      use std::arch::x86_64::*;
      use std::mem::MaybeUninit;
-@@ -310,8 +403,10 @@ unsafe fn front(
+@@ -310,8 +404,10 @@ unsafe fn front(
          end: u32,
      }
  
@@ -2161,7 +2175,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
      if b.max_len > 900_000 || m_syms >= (1 << 24) {
          return None;
      }
-@@ -338,9 +433,6 @@ unsafe fn front(
+@@ -338,9 +434,6 @@ unsafe fn front(
      );
      let steps = STEPS.as_ptr();
  
@@ -2171,7 +2185,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
      // (by the block's bound, not its symbols: one size for every block of a file, so the list is
      // allocated once)
      let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
-@@ -350,10 +442,19 @@ unsafe fn front(
+@@ -350,10 +443,19 @@ unsafe fn front(
      let mut sout = strip0;
      let strip_end = strip0.add(3 * strip_cap);
  
@@ -2185,7 +2199,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
 +    macro_rules! to {
 +        ($rank:expr) => {
 +            if SEATS {
-+                (dst as usize + 2 * $rank as usize) as *mut __m256i
++                (dst as usize).wrapping_add(2 * $rank as usize) as *mut __m256i
 +            } else {
 +                dst.add(2 * $rank as usize).cast()
 +            }
@@ -2194,7 +2208,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
      let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
      let mut slots = [Slot { cur: 0, end: 0 }; 256];
      // a byte's retained rows so far are `done[a] + slots[a].cur`
-@@ -382,13 +483,13 @@ unsafe fn front(
+@@ -382,13 +484,13 @@ unsafe fn front(
              let cur = (*s).cur;
              let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);
              if cur + w <= (*s).end {
@@ -2210,7 +2224,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
                  }
                  if chunks == in_out {
                      return None;
-@@ -402,10 +503,14 @@ unsafe fn front(
+@@ -402,10 +504,14 @@ unsafe fn front(
                      *next.add(tails[a] as usize) = id;
                  }
                  tails[a] = id;
@@ -2227,7 +2241,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
                  *s = Slot {
                      cur: base + w - k,
                      end: base + CHUNK,
-@@ -669,7 +774,7 @@ mod tests {
+@@ -669,7 +775,7 @@ mod tests {
          assert_eq!((t.thick.0, t.rows.0), (thick, rows));
          for (a, queue) in queues.iter().enumerate() {
              assert_eq!(t.thin.0[a] as usize, queue.len());
@@ -2236,7 +2250,7 @@ index 1ec714d14d2..7c62ff9c7ba 100644
          }
          let mut shipped = Runs::default();
          assert_eq!(
-@@ -677,6 +782,65 @@ mod tests {
+@@ -677,6 +783,68 @@ mod tests {
              Ok(n as usize)
          );
          assert_eq!(records, shipped.records().len());
@@ -2248,6 +2262,9 @@ index 1ec714d14d2..7c62ff9c7ba 100644
 +    /// block's bytes, against `r` and its queues in `out`. One frame too few declines.
 +    #[cfg(feature = "out-scratch-flat")]
 +    fn in_frames(b: &CompactSymbols, r: &Ranks, out: &[u8], records: usize) {
++        if cfg!(miri) {
++            return; // `miri_front_in_frames_on_a_small_block`: these are too many frames for it
++        }
 +        let need = r.queues.chunks();
 +        for (lent, split) in [(need + 3, need / 2), (need, need), (need - 1, 0)] {
 +            let mut bytes = vec![0xC3u8; (2 * lent + 2) * 2 * open::STRIDE];
@@ -2302,3 +2319,152 @@ index 1ec714d14d2..7c62ff9c7ba 100644
      }
  
      fn on() -> bool {
+@@ -999,4 +1167,148 @@ mod tests {
+         b.syms.bytes.clear();
+         assert!(run(&b, N9).is_none());
+     }
++
++    /// The safe route on a small block, twice over the same frames in different orders, and lends it
++    /// must decline: small enough for Miri, which checks the stores by address
++    #[cfg(feature = "out-scratch-flat")]
++    #[test]
++    fn miri_front_in_frames_on_a_small_block() {
++        if !on() {
++            return;
++        }
++        // 65_536 bound: >= 2622 symbols, <= 10485 literals
++        let mut runs: Vec<(u8, u32)> = (0..1300u32).map(|i| ((i % 5) as u8, 1 + i % 16)).collect();
++        runs.extend((0..60u32).map(|i| (7 + (i % 3) as u8, 900)));
++        let b = symbols(&runs, 77, 65_536);
++        let most = room(&b) / (2 * open::STRIDE);
++        let mut slab = crate::placed::contiguous::frames::Slab::new(most);
++        let frames = slab.frames();
++        let (mut used, mut spare) = (vec![], vec![]);
++        assert!(frames.swap(&mut vec![], &mut used, &mut spare, 0, most));
++        spare.reverse();
++        used.extend(spare.drain(..7));
++        used[3].fill(0xEE);
++        let mut r = Ranks::default();
++        for round in 0..2 {
++            let low = frames.low;
++            let n = try_front_in(&b, &mut r, Kernels::detect(), |_, m| {
++                assert_eq!(m, most);
++                Some((low, [&mut used[..], &mut spare[..]]))
++            });
++            assert_eq!(n, Some(runs.iter().map(|r| r.1 as usize).sum()), "{round}");
++            let k = r.queues.chunks();
++            frames.keep(&mut used, &mut spare, k);
++            let mut m = 0;
++            let mut q = vec![vec![]; 256];
++            for &(c, w) in &runs {
++                if w <= LIMIT {
++                    q[c as usize].extend(m..m + w);
++                    m += w;
++                }
++            }
++            for a in 0..10 {
++                assert_eq!(r.queues.ranks(&used[..], a, r.thin.0[a] as usize), q[a]);
++            }
++            used.rotate_left(1);
++        }
++        // hostile lends through the safe function: must decline, not store
++        for low in [frames.low + 1, frames.low + 4096 * 400, usize::MAX] {
++            let n = try_front_in(&b, &mut r, Kernels::detect(), |_, _| {
++                Some((low, [&mut used[..], &mut []]))
++            });
++            assert_eq!(n, None, "{low:#x}");
++        }
++        // none lent, then too few
++        assert_eq!(
++            try_front_in(&b, &mut r, Kernels::detect(), |_, _| Some((
++                frames.low,
++                [&mut [], &mut []]
++            ))),
++            None
++        );
++        assert_eq!(
++            try_front_in(&b, &mut r, Kernels::detect(), |_, _| Some((
++                frames.low,
++                [&mut used[..2], &mut []]
++            ))),
++            None
++        );
++    }
++
++    /// Arbitrary symbols through frames against the slab route; no byte outside lent frames changes
++    #[cfg(all(not(miri), feature = "out-scratch-flat"))]
++    #[test]
++    fn front_ranks_agrees_on_arbitrary_symbols_in_frames() {
++        let mut seed = 0xD1B5_4A32_D192_ED03u64;
++        let mut next = move |k: u64| {
++            seed ^= seed << 13;
++            seed ^= seed >> 7;
++            seed ^= seed << 17;
++            (seed >> 20) % k
++        };
++        let (mut taken, mut out) = (0, vec![0u8; N9 + 16 + SPARE]);
++        for case in 0..3000 {
++            let (len, rn, top) = (next(9000) as usize, next(100), 2 + next(253));
++            let mut b = symbols(&[(0, 1)], next(200) as u32, 1 + next(200_000) as usize);
++            b.syms.bytes = (0..len)
++                .map(|_| {
++                    (if next(100) < rn {
++                        next(2)
++                    } else {
++                        2 + next(top)
++                    }) as u8
++                })
++                .collect();
++            let mut r = Ranks::default();
++            let lits = b.syms.bytes.iter().filter(|&&s| s > 1).count();
++            let got = unsafe { attempt(&b, &mut r, &mut out, false) };
++            let lent = 1 + next(320) as usize;
++            let mut bytes = vec![0xC3u8; 700 * 2048];
++            let low = bytes.as_ptr() as usize;
++            let mut every: Vec<&mut Frame> = bytes
++                .chunks_exact_mut(2048)
++                .map(|f| f.try_into().unwrap())
++                .collect();
++            for i in (1..every.len()).rev() {
++                every.swap(i, next(i as u64 + 1) as usize);
++            }
++            let mut mine = every.split_off(700 - lent);
++            let (mut seats, mut f) = (Vec::new(), Ranks::default());
++            let res = unsafe {
++                match screen(&b, &mut f) {
++                    None => None,
++                    Some(l) => {
++                        seat(&mut seats, low, &mut mine, &mut []).unwrap();
++                        front::<true>(&b, l, &mut f, low as *mut u8, seats.len(), &seats)
++                    }
++                }
++            };
++            assert!(
++                every.iter().all(|f| f.iter().all(|&b| b == 0xC3)),
++                "{case}: {lits}"
++            );
++            // guard: ranks past CHUNK + 16 of a frame are never written
++            assert!(mine
++                .iter()
++                .all(|f| f[2 * (open::CHUNK + 16)..].iter().all(|&b| b == 0xC3)));
++            if let Some(rec) = got {
++                let need = r.queues.chunks();
++                assert_eq!(res, (need <= lent).then_some(rec), "{case} {need} {lent}");
++                if res.is_some() {
++                    taken += 1;
++                    for a in 0..256 {
++                        let l = r.thin.0[a] as usize;
++                        assert_eq!(
++                            f.queues.ranks(&mine[..], a, l),
++                            r.queues.ranks(&out[..], a, l)
++                        );
++                    }
++                }
++            } else {
++                assert_eq!(res, None);
++            }
++        }
++        eprintln!("taken {taken}");
++        assert!(taken > 100);
++    }
+ }

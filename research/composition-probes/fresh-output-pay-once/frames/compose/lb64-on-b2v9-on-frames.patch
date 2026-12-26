@@ -1,5 +1,5 @@
---- a/src/open/endpoint/out_scratch_flat.rs	2026-12-26 21:52:15.226889289 +0000
-+++ b/src/open/endpoint/out_scratch_flat.rs	2026-12-26 21:53:20.455406473 +0000
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
 @@ -23,6 +23,8 @@
  // The overlay this is ported from was appended to the end of `endpoint.rs`; importing the
  // endpoint's scope keeps every name it used resolving to the same item
@@ -125,8 +125,8 @@
              rle_meta.valid = true;
          }
  
---- a/src/open/interval_rle.rs	2026-12-26 21:53:04.888402681 +0000
-+++ b/src/open/interval_rle.rs	2026-12-26 21:53:31.738813233 +0000
+--- a/src/open/interval_rle.rs
++++ b/src/open/interval_rle.rs
 @@ -45,6 +45,7 @@
  /// Per-Kernel reusable metadata populated for free during OSF endpoint formation, sealing,
  /// and forward wiring. Total retained scratch is a few KiB per worker (vectors reuse capacity).
@@ -240,8 +240,8 @@
              return self.dictionary::<2>(e, a, lo, hi);
          }
          let t = e & self.mask;
---- a/src/open/out_tail_tour/program/settled/fold.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/open/out_tail_tour/program/settled/fold.rs	2026-12-26 21:53:20.456170855 +0000
+--- a/src/open/out_tail_tour/program/settled/fold.rs
++++ b/src/open/out_tail_tour/program/settled/fold.rs
 @@ -0,0 +1,179 @@
 +//! The CRC-32/BZIP2 of a written tile, its marked words taken from their seeds.
 +//!
@@ -422,8 +422,8 @@
 +    }
 +    crc::update(0, &buf)
 +}
---- a/src/open/out_tail_tour/program/settled/group.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/open/out_tail_tour/program/settled/group.rs	2026-12-26 21:53:20.456218428 +0000
+--- a/src/open/out_tail_tour/program/settled/group.rs
++++ b/src/open/out_tail_tour/program/settled/group.rs
 @@ -0,0 +1,170 @@
 +//! One page of codes. A window of the output, `VIEW` bytes long and clamped to its end, gives one
 +//! bounds check for a run of shorts and the head of the long word after it.
@@ -595,9 +595,9 @@
 +    }
 +    Some(d)
 +}
---- a/src/open/out_tail_tour/program/settled.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/open/out_tail_tour/program/settled.rs	2026-12-26 21:53:53.248946635 +0000
-@@ -0,0 +1,158 @@
+--- a/src/open/out_tail_tour/program/settled.rs
++++ b/src/open/out_tail_tour/program/settled.rs
+@@ -0,0 +1,154 @@
 +//! `Program::finish` where every short code names its width class (`sq_layout`).
 +//!
 +//! The width of a short is its code's high byte pair and not a table read, a long word's first
@@ -733,11 +733,7 @@
 +    for &(first, last, codes) in &p.segments {
 +        let mut id = first;
 +        loop {
-+            let n = if id == last {
-+                codes as usize
-+            } else {
-+                full
-+            };
++            let n = if id == last { codes as usize } else { full };
 +            // (`MAX_MARKS` allows for one part past a tile)
 +            for raw in page(id, n)?.chunks(U16_PAGE_BYTES) {
 +                d = group::page(p, raw, dst, d, at, &mut marks, &mut used)?;
@@ -756,8 +752,8 @@
 +    sum = fold::tile(sum, dst.get(at..d)?, marks.get(..used)?, &p.slots, k);
 +    (d == p.len).then_some(!sum)
 +}
---- a/src/open/out_tail_tour/program.rs	2026-12-26 21:59:39.331076155 +0000
-+++ b/src/open/out_tail_tour/program.rs	2026-12-26 21:53:53.250356479 +0000
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
 @@ -4,7 +4,11 @@
  
  #[cfg(any(test, not(feature = "spell-inline-long")))]
@@ -800,7 +796,7 @@
      }
  
      /// The BWT calculation edits the dictionary. Keep the edited suffix
-@@ -148,8 +160,7 @@
+@@ -152,8 +164,7 @@
              return None;
          }
          let (codes, spelled) = (o.lens.len(), o.spelling.len());
@@ -810,7 +806,7 @@
              // a refusal leaves the dictionary as it found it (the documented postcondition)
              debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
              return None;
-@@ -180,6 +191,17 @@
+@@ -184,6 +195,17 @@
              witness::ACCEPTED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
              witness::ACCEPTED_HERE.with(|c| c.set(c.get() + 1));
          }
@@ -828,7 +824,7 @@
          Some(end)
      }
  
-@@ -275,6 +297,11 @@
+@@ -279,6 +301,11 @@
          dst: &mut [u8],
          k: Kernels,
      ) -> Option<u32> {
@@ -840,8 +836,8 @@
          let mut d = 0;
          let mut at = 0;
          let mut sum = !0;
---- a/src/open/outq.rs	2026-12-26 21:53:04.887699338 +0000
-+++ b/src/open/outq.rs	2026-12-26 21:53:53.250078592 +0000
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
 @@ -1472,7 +1472,6 @@
  
  // Borrow the already complete rank queues. Only the direct front passes
@@ -865,8 +861,8 @@
  #[forbid(unsafe_code)]
  impl<Q: Chunks + ?Sized> PrefixQueues<'_, Q> {
      // Each callback sees exactly one nonempty portion of a physical
---- a/src/open/sq_layout.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/open/sq_layout.rs	2026-12-26 21:53:53.249558413 +0000
+--- a/src/open/sq_layout.rs
++++ b/src/open/sq_layout.rs
 @@ -0,0 +1,323 @@
 +//! Width classes allocated while the existing seal emits its bands.
 +//! Dense numbering only has to be reconstructed on a cold refusal.
@@ -1191,8 +1187,8 @@
 +        count_now
 +    }
 +}
---- a/src/open/sq_moment.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/open/sq_moment.rs	2026-12-26 21:53:53.249262108 +0000
+--- a/src/open/sq_moment.rs
++++ b/src/open/sq_moment.rs
 @@ -0,0 +1,317 @@
 +//! The CRC contribution of a sealed long word, found once, when the word is sealed.
 +//!
@@ -1511,24 +1507,9 @@
 +        }
 +    }
 +}
---- a/src/open.rs	2026-12-26 21:59:39.391076156 +0000
-+++ b/src/open.rs	2026-12-26 21:53:20.457001218 +0000
-@@ -791,7 +791,13 @@
-         self.rle_meta.first = starts(r.rows.0);
-         let cursors = if self.rle_meta.enabled {
-             self.induced_position_edges(
--                &r.strips, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape,
-+                &r.strips,
-+                n as u32,
-+                m,
-+                &r.thin.0,
-+                &r.thick.0,
-+                &mut stats,
-+                tape,
-             )?
-         } else {
-             self.induced_rank_edges(ns, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape)?
-@@ -800,7 +806,7 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -800,7 +800,7 @@
          stats.bands = self.bands.len();
          let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
          if self.lens.len() - 1 > (u32::MAX >> bits) as usize
@@ -1537,16 +1518,16 @@
          {
              return None;
          }
-@@ -1459,7 +1465,7 @@
+@@ -1459,7 +1459,7 @@
          stats.table_bytes = 4 * (m as usize + self.extra.len());
          self.predecessor = None;
          // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
 -        let xor = !lanes::fits(wide, self.lens.len(), m, bits);
 +        let xor = !lanes::fits(wide, sq_layout::construction_words(self, m, bits), m, bits);
+         let queues: &[u8] = out;
          if QUEUE && !wide && m >= 65_536 && xor {
              self.predecessor = Some(wire_xor_edges::<CHUNK, STRIDE>(
-                 out,
-@@ -4036,3 +4042,7 @@
+@@ -4037,3 +4037,7 @@
          }
      }
  }
