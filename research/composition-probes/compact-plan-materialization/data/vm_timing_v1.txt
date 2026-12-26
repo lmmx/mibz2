@@ -1,0 +1,38 @@
+--- ROUND 1 ---
+TIME p0-base/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=964.990 med=975.836 vmhwm_kb=258576 all=964.990,975.836,1121.291
+TIME p0-base/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2237.748 med=2479.062 vmhwm_kb=940600 all=2237.748,2479.062,2700.596
+TIME p1-m5-nostrips/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1376.321 med=1455.326 vmhwm_kb=258556 all=1376.321,1455.326,1723.316
+TIME p1-m5-nostrips/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3367.183 med=3475.088 vmhwm_kb=939224 all=3367.183,3475.088,3702.576
+TIME p2-d1d2-inline8/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1579.152 med=1601.918 vmhwm_kb=258300 all=1579.152,1601.918,1611.749
+TIME p2-d1d2-inline8/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3395.464 med=4073.063 vmhwm_kb=938892 all=3395.464,4073.063,4394.529
+TIME p3a-tag128-raw/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=2083.821 med=2198.245 vmhwm_kb=258176 all=2083.821,2198.245,2212.726
+TIME p3a-tag128-raw/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3988.917 med=4302.139 vmhwm_kb=938892 all=3988.917,4302.139,4451.407
+TIME p3b-tag128-d2/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=2219.169 med=2271.540 vmhwm_kb=258216 all=2219.169,2271.540,2293.175
+TIME p3b-tag128-d2/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3599.851 med=3661.235 vmhwm_kb=937796 all=3599.851,3661.235,3891.423
+--- ROUND 2 ---
+TIME p0-base/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1341.190 med=1350.130 vmhwm_kb=258540 all=1341.190,1350.130,1681.769
+TIME p0-base/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2577.274 med=3204.771 vmhwm_kb=939536 all=2577.274,3204.771,3375.631
+TIME p1-m5-nostrips/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1250.777 med=1462.331 vmhwm_kb=258596 all=1250.777,1462.331,1512.825
+TIME p1-m5-nostrips/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2535.480 med=2763.880 vmhwm_kb=940036 all=2535.480,2763.880,2959.054
+TIME p2-d1d2-inline8/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1185.712 med=1253.552 vmhwm_kb=258400 all=1185.712,1253.552,1262.420
+TIME p2-d1d2-inline8/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2360.636 med=2460.084 vmhwm_kb=939904 all=2360.636,2460.084,2482.899
+TIME p3a-tag128-raw/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1494.003 med=1525.618 vmhwm_kb=258144 all=1494.003,1525.618,1631.309
+TIME p3a-tag128-raw/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2841.228 med=3003.723 vmhwm_kb=938692 all=2841.228,3003.723,3239.563
+TIME p3b-tag128-d2/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1282.436 med=1407.961 vmhwm_kb=258304 all=1282.436,1407.961,1545.052
+TIME p3b-tag128-d2/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2681.630 med=2692.037 vmhwm_kb=938176 all=2681.630,2692.037,3220.679
+--- ROUND 3 ---
+TIME p0-base/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1234.857 med=1243.607 vmhwm_kb=258484 all=1234.857,1243.607,1269.207
+TIME p0-base/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2263.326 med=2422.506 vmhwm_kb=939604 all=2263.326,2422.506,2806.297
+TIME p1-m5-nostrips/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=967.823 med=971.928 vmhwm_kb=258552 all=967.823,971.928,1029.170
+TIME p1-m5-nostrips/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2208.026 med=2459.104 vmhwm_kb=939244 all=2208.026,2459.104,2478.033
+TIME p2-d1d2-inline8/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1058.780 med=1255.743 vmhwm_kb=258312 all=1058.780,1255.743,1329.851
+TIME p2-d1d2-inline8/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2840.277 med=2841.491 vmhwm_kb=938148 all=2840.277,2841.491,2896.402
+TIME p3a-tag128-raw/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1576.240 med=1608.207 vmhwm_kb=258164 all=1576.240,1608.207,2245.514
+TIME p3a-tag128-raw/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3148.803 med=3161.793 vmhwm_kb=939080 all=3148.803,3161.793,3309.529
+TIME p3b-tag128-d2/wiki-x1-w1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1655.617 med=1681.579 vmhwm_kb=258248 all=1655.617,1681.579,2068.357
+TIME p3b-tag128-d2/wiki-x4-w4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2406.255 med=2987.910 vmhwm_kb=938504 all=2406.255,2987.910,3080.156
+TIME p0-base/dist-w1 w=1 rep=1 len=324900000 hash=7403edbbd1f09835 fb=false min=2440.062 med=2643.627 vmhwm_kb=408480 all=2440.062,2643.627,2657.159
+TIME p1-m5-nostrips/dist-w1 w=1 rep=1 len=324900000 hash=7403edbbd1f09835 fb=false min=2535.881 med=2642.646 vmhwm_kb=408704 all=2535.881,2642.646,2962.363
+TIME p2-d1d2-inline8/dist-w1 w=1 rep=1 len=324900000 hash=7403edbbd1f09835 fb=false min=2420.995 med=2527.955 vmhwm_kb=408416 all=2420.995,2527.955,2646.248
+TIME p3a-tag128-raw/dist-w1 w=1 rep=1 len=324900000 hash=7403edbbd1f09835 fb=false min=2561.059 med=2647.263 vmhwm_kb=409080 all=2561.059,2647.263,3015.673
+TIME p3b-tag128-d2/dist-w1 w=1 rep=1 len=324900000 hash=7403edbbd1f09835 fb=false min=2413.910 med=2435.324 vmhwm_kb=408388 all=2413.910,2435.324,2553.115

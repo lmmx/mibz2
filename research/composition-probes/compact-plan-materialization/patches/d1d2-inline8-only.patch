@@ -1,0 +1,189 @@
+diff -ruN /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour/program.rs /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p2-d1d2-inline8/src/open/out_tail_tour/program.rs
+--- /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour/program.rs	2026-12-26 21:36:23.075497450 +0000
++++ /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p2-d1d2-inline8/src/open/out_tail_tour/program.rs	2026-12-26 21:42:10.270910953 +0000
+@@ -5,7 +5,6 @@
+ #[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::super::long_word;
+ use super::super::{interval_rle, Kernel};
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::LONG;
+ use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+ use crate::{crc, Kernels};
+@@ -26,6 +25,15 @@
+     pub(crate) static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+ }
+ 
++const INLINE8: usize = 8;
++
++#[inline(always)]
++fn long_word8<'a>(slot: &[u8; INLINE8], long: &'a [u8]) -> &'a [u8] {
++    let start = u32::from_le_bytes(slot[..4].try_into().unwrap()) as usize;
++    let end = u32::from_le_bytes(slot[4..8].try_into().unwrap()) as usize;
++    &long[start..end]
++}
++
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
+@@ -33,7 +41,7 @@
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+     segments: Vec<(u16, u16, u16)>,
+-    slots: Vec<[u8; INLINE]>,
++    slots: Vec<[u8; INLINE8]>,
+     widths: Vec<u8>,
+     long: Vec<u8>,
+ }
+@@ -82,10 +90,39 @@
+             return None;
+         }
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+-        // Reuse the previous job's vector allocations in this decoder.
+-        std::mem::swap(&mut self.slots, &mut o.inline16);
+-        std::mem::swap(&mut self.widths, &mut o.lens);
++        // Reuse the previous job's long buffer, and pack 256..vocab into 8-byte slots (D1+D2).
+         std::mem::swap(&mut self.long, &mut o.spelling);
++        let vocab = o.lens.len();
++        let non_lit = vocab.saturating_sub(256);
++        self.slots.clear();
++        self.widths.clear();
++        self.slots.reserve(non_lit.saturating_sub(self.slots.capacity()));
++        self.widths.reserve(non_lit.saturating_sub(self.widths.capacity()));
++        for w in 256..vocab {
++            let l = o.lens[w];
++            let s = &o.inline16[w];
++            if l == LONG || usize::from(l) > INLINE8 {
++                if l == LONG {
++                    let mut slot = [0u8; INLINE8];
++                    slot.copy_from_slice(&s[..8]);
++                    self.slots.push(slot);
++                } else {
++                    let start = u32::try_from(self.long.len()).ok()?;
++                    self.long.extend_from_slice(&s[..usize::from(l)]);
++                    let end_off = u32::try_from(self.long.len()).ok()?;
++                    let mut slot = [0u8; INLINE8];
++                    slot[..4].copy_from_slice(&start.to_le_bytes());
++                    slot[4..8].copy_from_slice(&end_off.to_le_bytes());
++                    self.slots.push(slot);
++                }
++                self.widths.push(LONG);
++            } else {
++                let mut slot = [0u8; INLINE8];
++                slot.copy_from_slice(&s[..8]);
++                self.slots.push(slot);
++                self.widths.push(l);
++            }
++        }
+         self.len = end;
+         #[cfg(test)]
+         {
+@@ -107,9 +144,6 @@
+         scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+         self.segments.clear();
+-        // Only the ordered page tape crosses the queue. The endpoints and
+-        // out-queues remain in the decoder's own n-byte work area. The
+-        // page origin can be anywhere if writer and reader agree.
+         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+         if bytes > n {
+             return None;
+@@ -151,21 +185,7 @@
+                 };
+                 let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+                 let raw = scratch.get(start..start + words * 2)?;
+-                #[cfg(feature = "spell-inline-long")]
+-                {
+-                    d += super::spell_program_page(
+-                        raw,
+-                        dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
+-                        k.avx2,
+-                    )?;
+-                }
+-                #[cfg(not(feature = "spell-inline-long"))]
+-                {
+-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+-                }
++                d += self.spell(raw, dst.get_mut(d..)?)?;
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
+                     at = d;
+@@ -180,24 +200,6 @@
+         (d == self.len).then_some(!sum)
+     }
+ 
+-    // Each vector store can overshoot the *committed* prefix only within
+-    // its own output slice. LONG releases its true length, then the check
+-    // on the next vector store applies afresh. The final partial group
+-    // uses exact copies, including a count-only code of length zero.
+-    #[cfg(all(test, feature = "spell-inline-long"))]
+-    #[inline]
+-    fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+-        super::spell_program_page(
+-            page,
+-            dst,
+-            &self.slots,
+-            &self.widths,
+-            &self.long,
+-            Kernels::detect().avx2,
+-        )
+-    }
+-
+-    #[cfg(not(feature = "spell-inline-long"))]
+     #[inline(never)]
+     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+         let mut low = [0u8; 32];
+@@ -223,10 +225,10 @@
+                 let i = mask.trailing_zeros() as usize;
+                 dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+                 d += i - prev;
+-                let w = usize::from(codes[i]);
++                let w = usize::from(codes[i]) - 256;
+                 let len = self.widths[w];
+                 if len == LONG {
+-                    let bytes = long_word(&self.slots[w], &self.long);
++                    let bytes = long_word8(&self.slots[w], &self.long);
+                     dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+                     d += bytes.len();
+                     if d + (15 - i) * INLINE > dst.len() {
+@@ -234,7 +236,7 @@
+                         break 'groups;
+                     }
+                 } else {
+-                    dst[d..d + INLINE].copy_from_slice(&self.slots[w]);
++                    dst[d..d + INLINE8].copy_from_slice(&self.slots[w]);
+                     d += usize::from(len);
+                 }
+                 prev = i + 1;
+@@ -247,15 +249,21 @@
+             pos += 32;
+         }
+         for pair in page[pos..].chunks_exact(2) {
+-            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+-            let len = self.widths[w];
+-            let bytes = if len == LONG {
+-                long_word(&self.slots[w], &self.long)
++            let code = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
++            if code < 256 {
++                *dst.get_mut(d)? = code as u8;
++                d += 1;
+             } else {
+-                &self.slots[w][..usize::from(len)]
+-            };
+-            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+-            d += bytes.len();
++                let w = code - 256;
++                let len = self.widths[w];
++                let bytes = if len == LONG {
++                    long_word8(&self.slots[w], &self.long)
++                } else {
++                    &self.slots[w][..usize::from(len)]
++                };
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
++            }
+         }
+         Some(d)
+     }

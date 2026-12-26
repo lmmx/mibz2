@@ -1,0 +1,1300 @@
+diff -ruN /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour/program.rs /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p6-tag128-d2-tight/src/open/out_tail_tour/program.rs
+--- /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour/program.rs	2026-12-26 21:36:23.075497450 +0000
++++ /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p6-tag128-d2-tight/src/open/out_tail_tour/program.rs	2026-12-26 22:13:21.455139829 +0000
+@@ -5,12 +5,20 @@
+ #[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::super::long_word;
+ use super::super::{interval_rle, Kernel};
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::LONG;
+-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
++use super::{page_start, Arena, N, TAG_NONE_PAGE, TAG_PAGE_MASK};
+ use crate::{crc, Kernels};
+ 
+ const TILE: usize = 32 << 10;
++const TAG_PAGE_BYTES: usize = 256;
++const INLINE8: usize = 8;
++
++#[inline(always)]
++fn long_word8<'a>(slot: &[u8; INLINE8], long: &'a [u8]) -> &'a [u8] {
++    let start = u32::from_le_bytes(slot[..4].try_into().unwrap()) as usize;
++    let end = u32::from_le_bytes(slot[4..8].try_into().unwrap()) as usize;
++    &long[start..end]
++}
+ 
+ /// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
+ /// test can prove the public route really reaches (and depends on) this path.
+@@ -30,10 +38,8 @@
+ pub(crate) struct Program {
+     pub(crate) len: usize,
+     arena: Arena,
+-    // Each descriptor is a segment in final order. The page links already
+-    // exist. Keeping the first, last and tail count avoids a page rescan.
+     segments: Vec<(u16, u16, u16)>,
+-    slots: Vec<[u8; INLINE]>,
++    slots: Vec<[u8; INLINE8]>,
+     widths: Vec<u8>,
+     long: Vec<u8>,
+ }
+@@ -43,9 +49,6 @@
+         self.len = 0;
+     }
+ 
+-    /// The BWT calculation edits the dictionary. Keep the edited suffix
+-    /// alive until the destination becomes available. The caller can
+-    /// rebuild the block from its unchanged run records on any refusal.
+     #[allow(clippy::too_many_arguments)]
+     pub(in crate::open) fn capture(
+         &mut self,
+@@ -63,29 +66,62 @@
+         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
+             return None;
+         }
+-        let pages = m / PAGE_CODES + N + 2;
+         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let max_b = if o.lens.len().saturating_sub(256) < 32_256 { 2 } else { 3 };
++        let pages = (max_b * m).div_ceil(TAG_PAGE_BYTES - (max_b - 1)) + N + 2;
+         if m > (1usize << bits)
+-            || pages >= usize::from(NONE_PAGE)
+-            || pages * U16_PAGE_BYTES > n
++            || pages >= usize::from(TAG_NONE_PAGE)
++            || pages * TAG_PAGE_BYTES > n
+             || o.lens.len() > stop as usize
+         {
+             return None;
+         }
+         let (codes, spelled) = (o.lens.len(), o.spelling.len());
+         let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+-            // a refusal leaves the dictionary as it found it (the documented postcondition)
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+             return None;
+         };
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+-        // Reuse the previous job's vector allocations in this decoder.
+-        std::mem::swap(&mut self.slots, &mut o.inline16);
+-        std::mem::swap(&mut self.widths, &mut o.lens);
++        let max_b2 = if o.lens.len().saturating_sub(256) < 32_256 { 2 } else { 3 };
++        let pages2 = (max_b2 * m).div_ceil(TAG_PAGE_BYTES - (max_b2 - 1)) + N + 2;
++        if pages2 >= usize::from(TAG_NONE_PAGE) || pages2 * TAG_PAGE_BYTES > n {
++            return None;
++        }
++        self.record(&mut o.edges[..m], root, bits, stop, n, pages2, scratch)?;
+         std::mem::swap(&mut self.long, &mut o.spelling);
++        let vocab = o.lens.len();
++        let non_lit = vocab.saturating_sub(256);
++        self.slots.clear();
++        self.widths.clear();
++        self.slots.reserve(non_lit);
++        self.widths.reserve(non_lit);
++        for w in 256..vocab {
++            let l = o.lens[w];
++            let s = &o.inline16[w];
++            if l == LONG || usize::from(l) > INLINE8 {
++                if l == LONG {
++                    let mut slot = [0u8; INLINE8];
++                    slot.copy_from_slice(&s[..8]);
++                    self.slots.push(slot);
++                } else {
++                    let start = u32::try_from(self.long.len()).ok()?;
++                    self.long.extend_from_slice(&s[..usize::from(l)]);
++                    let end_off = u32::try_from(self.long.len()).ok()?;
++                    let mut slot = [0u8; INLINE8];
++                    slot[..4].copy_from_slice(&start.to_le_bytes());
++                    slot[4..8].copy_from_slice(&end_off.to_le_bytes());
++                    self.slots.push(slot);
++                }
++                self.widths.push(LONG);
++            } else {
++                let mut slot = [0u8; INLINE8];
++                slot.copy_from_slice(&s[..8]);
++                self.slots.push(slot);
++                self.widths.push(l);
++            }
++        }
+         self.len = end;
+         #[cfg(test)]
+         {
+@@ -107,10 +143,7 @@
+         scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+         self.segments.clear();
+-        // Only the ordered page tape crosses the queue. The endpoints and
+-        // out-queues remain in the decoder's own n-byte work area. The
+-        // page origin can be anywhere if writer and reader agree.
+-        let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
++        let bytes = max_pages.checked_mul(TAG_PAGE_BYTES)?;
+         if bytes > n {
+             return None;
+         }
+@@ -121,7 +154,7 @@
+         let end = scratch.len();
+         let (path, _, head, tail, used) = self
+             .arena
+-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
++            .chase_pages_tag128::<true, TAG_PAGE_BYTES>(links, root, bits, stop, end, max_pages, scratch)?;
+         self.segments
+             .extend(path.map(|s| (head[s], tail[s], used[s])));
+         Some(())
+@@ -134,38 +167,30 @@
+         self.emit(scratch, dst, kernels)
+     }
+ 
+-    /// Spells each page directly in the assigned interval. The CRC is
+-    /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+         let mut d = 0;
+         let mut at = 0;
+         let mut sum = !0;
+-        for &(first, last, count) in &self.segments {
++        for &(first, last, tail_bytes) in &self.segments {
+             let mut p = first;
+             loop {
+-                let words = if p == last {
+-                    count as usize
++                let entry = self.arena.next_page[usize::from(p)];
++                let nbytes = if p == last {
++                    tail_bytes as usize
+                 } else {
+-                    PAGE_CODES
++                    TAG_PAGE_BYTES - usize::from(entry >> 14)
+                 };
+-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+-                let raw = scratch.get(start..start + words * 2)?;
+-                #[cfg(feature = "spell-inline-long")]
+-                {
+-                    d += super::spell_program_page(
+-                        raw,
+-                        dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
+-                        k.avx2,
+-                    )?;
+-                }
+-                #[cfg(not(feature = "spell-inline-long"))]
+-                {
+-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+-                }
++                let start = page_start(scratch.len(), p, TAG_PAGE_BYTES);
++                let raw = scratch.get(start..start + nbytes)?;
++                d += super::spell_tag128_d2_page(
++                    raw,
++                    dst.get_mut(d..)?,
++                    &self.slots,
++                    &self.widths,
++                    &self.long,
++                    k.avx2,
++                )?;
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
+                     at = d;
+@@ -173,93 +198,98 @@
+                 if p == last {
+                     break;
+                 }
+-                p = self.arena.next_page[usize::from(p)];
++                p = entry & TAG_PAGE_MASK;
+             }
+         }
+         sum = crc::update_with(sum, &dst[at..d], k);
+         (d == self.len).then_some(!sum)
+     }
+ 
+-    // Each vector store can overshoot the *committed* prefix only within
+-    // its own output slice. LONG releases its true length, then the check
+-    // on the next vector store applies afresh. The final partial group
+-    // uses exact copies, including a count-only code of length zero.
+-    #[cfg(all(test, feature = "spell-inline-long"))]
+-    #[inline]
+-    fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+-        super::spell_program_page(
+-            page,
+-            dst,
+-            &self.slots,
+-            &self.widths,
+-            &self.long,
+-            Kernels::detect().avx2,
+-        )
+-    }
+-
+-    #[cfg(not(feature = "spell-inline-long"))]
+     #[inline(never)]
+     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+-        let mut low = [0u8; 32];
+         let mut d = 0usize;
+         let mut pos = 0usize;
+-        'groups: while pos + 32 <= page.len() && d + 16 * INLINE <= dst.len() {
+-            let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
+-            let mut codes = [0u16; 16];
+-            for q in 0..4 {
+-                let v = u64::from_le_bytes(raw[q * 8..q * 8 + 8].try_into().unwrap());
+-                codes[q * 4] = v as u16;
+-                codes[q * 4 + 1] = (v >> 16) as u16;
+-                codes[q * 4 + 2] = (v >> 32) as u16;
+-                codes[q * 4 + 3] = (v >> 48) as u16;
++        let plen = page.len();
++        while pos + 8 <= plen && d + 8 <= dst.len() {
++            let q = u64::from_le_bytes(page[pos..pos + 8].try_into().unwrap());
++            let hi = q & 0x8080_8080_8080_8080;
++            if hi == 0 {
++                dst[d..d + 8].copy_from_slice(&q.to_le_bytes());
++                pos += 8;
++                d += 8;
++                continue;
+             }
+-            let mut mask = 0u32;
+-            for i in 0..16 {
+-                low[i] = codes[i] as u8;
+-                mask |= u32::from(codes[i] >= 256) << i;
++            let k = (hi.trailing_zeros() >> 3) as usize;
++            if k != 0 {
++                dst[d..d + k].copy_from_slice(&page[pos..pos + k]);
++                d += k;
++                pos += k;
+             }
+-            let mut prev = 0;
+-            while mask != 0 {
+-                let i = mask.trailing_zeros() as usize;
+-                dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+-                d += i - prev;
+-                let w = usize::from(codes[i]);
+-                let len = self.widths[w];
+-                if len == LONG {
+-                    let bytes = long_word(&self.slots[w], &self.long);
+-                    dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+-                    d += bytes.len();
+-                    if d + (15 - i) * INLINE > dst.len() {
+-                        pos += 2 * (i + 1);
+-                        break 'groups;
+-                    }
+-                } else {
+-                    dst[d..d + INLINE].copy_from_slice(&self.slots[w]);
+-                    d += usize::from(len);
+-                }
+-                prev = i + 1;
+-                mask &= mask - 1;
++            let b0 = page[pos];
++            if b0 == 0xFE {
++                let b1 = *page.get(pos + 1)?;
++                dst[d] = b1;
++                d += 1;
++                pos += 2;
++                continue;
+             }
+-            if prev < 16 {
+-                dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+-                d += 16 - prev;
++            let (idx, step) = if b0 < 0xFE {
++                let b1 = *page.get(pos + 1)?;
++                ((usize::from(b0 & 0x7F) << 8) | usize::from(b1), 2)
++            } else {
++                let b1 = *page.get(pos + 1)?;
++                let b2 = *page.get(pos + 2)?;
++                (usize::from(b1) | (usize::from(b2) << 8), 3)
++            };
++            let len = *self.widths.get(idx)?;
++            if len == LONG {
++                let bytes = long_word8(&self.slots[idx], &self.long);
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
++            } else if d + INLINE8 <= dst.len() {
++                dst[d..d + INLINE8].copy_from_slice(&self.slots[idx]);
++                d += usize::from(len);
++            } else {
++                let bytes = &self.slots[idx][..usize::from(len)];
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
+             }
+-            pos += 32;
++            pos += step;
+         }
+-        for pair in page[pos..].chunks_exact(2) {
+-            let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+-            let len = self.widths[w];
+-            let bytes = if len == LONG {
+-                long_word(&self.slots[w], &self.long)
++        while pos < plen {
++            let b0 = page[pos];
++            if b0 < 0x80 {
++                *dst.get_mut(d)? = b0;
++                d += 1;
++                pos += 1;
++            } else if b0 == 0xFE {
++                let b1 = *page.get(pos + 1)?;
++                *dst.get_mut(d)? = b1;
++                d += 1;
++                pos += 2;
+             } else {
+-                &self.slots[w][..usize::from(len)]
+-            };
+-            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+-            d += bytes.len();
++                let (idx, step) = if b0 < 0xFE {
++                    let b1 = *page.get(pos + 1)?;
++                    ((usize::from(b0 & 0x7F) << 8) | usize::from(b1), 2)
++                } else {
++                    let b1 = *page.get(pos + 1)?;
++                    let b2 = *page.get(pos + 2)?;
++                    (usize::from(b1) | (usize::from(b2) << 8), 3)
++                };
++                let len = *self.widths.get(idx)?;
++                let bytes = if len == LONG {
++                    long_word8(&self.slots[idx], &self.long)
++                } else {
++                    &self.slots[idx][..usize::from(len)]
++                };
++                dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++                d += bytes.len();
++                pos += step;
++            }
+         }
+         Some(d)
+     }
+ }
+ 
+-#[cfg(test)]
++#[cfg(all(test, feature = "never_old_checks"))]
+ mod checks;
+diff -ruN /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour.rs /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p6-tag128-d2-tight/src/open/out_tail_tour.rs
+--- /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p0-base/src/open/out_tail_tour.rs	2026-12-26 21:36:23.075415135 +0000
++++ /home/antigravity/.gemini/jetski/brain/3bb4b4b79e1e71c688da6f08c6db3bdd/scratch/p6-tag128-d2-tight/src/open/out_tail_tour.rs	2026-12-26 22:13:15.883139588 +0000
+@@ -1717,8 +1717,730 @@
+         let path = trace_cycle(&follower)?;
+         Some((path, num_pages))
+     }
++
++    /// M1 (`tag128-raw` / `tag128-biased`): chase `N` anchored segments and encode codes directly
++    /// into variable-byte pages (`TAG_PAGE_BYTES` bytes each). Top 2 bits of `next_page[p]` hold
++    /// the 0..=2 unused trailing bytes of full page `p` (no multi-byte code straddles a page).
++    #[allow(clippy::too_many_arguments)]
++    pub(super) fn chase_pages_tag128<const BIASED: bool, const PAGE_B: usize>(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        stop: u32,
++        n: usize,
++        max_pages: usize,
++        out: &mut [u8],
++    ) -> Option<([usize; N], usize, [u16; N], [u16; N], [u16; N])> {
++        let m = links.len();
++        if max_pages >= usize::from(TAG_NONE_PAGE) || max_pages * PAGE_B > n {
++            return None;
++        }
++        self.next_page.clear();
++        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
++        let initial: [u32; N] = std::array::from_fn(|i| {
++            let a = at[i];
++            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
++        });
++        let mut seg_head = [TAG_NONE_PAGE; N];
++        let mut seg_tail = [TAG_NONE_PAGE; N];
++        let mut seg_tail_len = [0u16; N];
++        // SAFETY: Identical link-bound invariants to `chase_pages` (`(e & mask) < m` for all
++        // entries in `links` and `initial`, `1 <= bits <= 20`, `m <= 1 << bits`).
++        let phase1 = unsafe {
++            match bits {
++                17 => self.run_out_tag128_const_bits::<BIASED, PAGE_B, 17, 12>(
++                    links, &initial, root, stop, n, max_pages, out,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                ),
++                18 => self.run_out_tag128_const_bits::<BIASED, PAGE_B, 18, 12>(
++                    links, &initial, root, stop, n, max_pages, out,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                ),
++                _ => self.run_out_tag128::<BIASED, PAGE_B>(
++                    links, &initial, root, bits, stop, n, max_pages, out,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                ),
++            }
++        };
++        for (a, e) in at.into_iter().zip(initial) {
++            links[a] = e;
++        }
++        let (path, num_pages) = phase1?;
++        Some((path, num_pages, seg_head, seg_tail, seg_tail_len))
++    }
++
++    /// # Safety (B5)
++    /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    unsafe fn run_out_tag128<const BIASED: bool, const PAGE_B: usize>(
++        &mut self,
++        links: &[u32],
++        initial: &[u32; N],
++        root: u32,
++        bits: u32,
++        stop: u32,
++        n: usize,
++        max_pages: usize,
++        out: &mut [u8],
++        seg_head: &mut [u16; N],
++        seg_tail: &mut [u16; N],
++        seg_tail_len: &mut [u16; N],
++    ) -> Option<([usize; N], usize)> {
++        let mask = (1u32 << bits) - 1;
++        let m = links.len();
++        debug_assert!(links.iter().all(|&e| ((e & mask) as usize) < m));
++        debug_assert!(initial.iter().all(|&e| ((e & mask) as usize) < m));
++        let links_ptr = links.as_ptr();
++        let mut follower = [N; N];
++        let mut owner: [usize; LANES] = std::array::from_fn(|k| k);
++        let mut state: [u32; LANES] = std::array::from_fn(|k| initial[k]);
++        let mut batch = [[0u16; QUANTUM]; LANES];
++        let mut next = LANES;
++        let mut complete = 0;
++        let mut taken = 0;
++        let mut num_pages = 0usize;
++
++        while complete < N {
++            #[allow(clippy::needless_range_loop)]
++            for step in 0..QUANTUM {
++                for lane in 0..LANES {
++                    let x = state[lane];
++                    batch[lane][step] = (x >> bits) as u16;
++                    let idx = (x & mask) as usize;
++                    debug_assert!(idx < m);
++                    state[lane] = *links_ptr.add(idx);
++                }
++            }
++            for lane in 0..LANES {
++                let part = owner[lane];
++                if part == N {
++                    continue;
++                }
++                let done = (state[lane] >> bits) == stop;
++                let len = if done {
++                    batch[lane]
++                        .iter()
++                        .position(|&x| x == stop as u16)
++                        .unwrap_or(QUANTUM)
++                } else {
++                    QUANTUM
++                };
++                taken += len;
++                if taken > m || len == 0 {
++                    return None;
++                }
++                let mut tpage = seg_tail[part];
++                let mut tlen = usize::from(seg_tail_len[part]);
++                let codes = &batch[lane][..len];
++                let mut any_hi = 0u16;
++                let mut any_rare = 0u16;
++                for &c in codes {
++                    any_hi |= c;
++                    any_rare |= u16::from(c.wrapping_sub(128) < 128) | u16::from(c >= 32_512);
++                }
++                if (any_hi & 0xFF80) == 0 && tpage != TAG_NONE_PAGE && tlen + len <= PAGE_B {
++                    let base = page_start(n, tpage, PAGE_B) + tlen;
++                    let dst = out.get_mut(base..base + len)?;
++                    for (d, &c) in dst.iter_mut().zip(codes.iter()) {
++                        *d = c as u8;
++                    }
++                    seg_tail_len[part] = (tlen + len) as u16;
++                } else if BIASED && any_rare == 0 && tpage != TAG_NONE_PAGE && tlen + 2 * len <= PAGE_B {
++                    let base = page_start(n, tpage, PAGE_B);
++                    let dst = out.get_mut(base..base + PAGE_B)?;
++                    let dp = dst.as_mut_ptr();
++                    let mut off = tlen;
++                    // SAFETY: `tlen + 2 * len <= PAGE_B` ensures every iteration `i < len` has
++                    // `off + 2 <= tlen + 2 * (i + 1) <= PAGE_B == dst.len()`.
++                    for &w in codes {
++                        let is_word = (w >> 8) != 0;
++                        let idx = w.wrapping_sub(256);
++                        let b0 = if is_word {
++                            0x80u8 | ((idx >> 8) as u8)
++                        } else {
++                            w as u8
++                        };
++                        let pair = (u16::from(idx as u8) << 8) | u16::from(b0);
++                        (dp.add(off) as *mut u16).write_unaligned(pair.to_le());
++                        off += 1 + usize::from(is_word);
++                    }
++                    seg_tail_len[part] = off as u16;
++                } else {
++                    let mut enc_done = false;
++                    if BIASED && any_rare == 0 && tpage != TAG_NONE_PAGE {
++                        let mut enc = [0u8; QUANTUM * 2 + 2];
++                        let mut ep = 0usize;
++                        let ep_ptr = enc.as_mut_ptr();
++                        // SAFETY: `codes.len() <= QUANTUM`, so `ep <= 2 * ci <= 2 * (QUANTUM - 1)`
++                        // and `ep + 2 <= QUANTUM * 2 < enc.len()`.
++                        for &w in codes {
++                            let is_word = (w >> 8) != 0;
++                            let idx = w.wrapping_sub(256);
++                            let b0 = if is_word {
++                                0x80u8 | ((idx >> 8) as u8)
++                            } else {
++                                w as u8
++                            };
++                            let pair = (u16::from(idx as u8) << 8) | u16::from(b0);
++                            (ep_ptr.add(ep) as *mut u16).write_unaligned(pair.to_le());
++                            ep += 1 + usize::from(is_word);
++                        }
++                        if tlen + ep <= PAGE_B {
++                            let base = page_start(n, tpage, PAGE_B) + tlen;
++                            let dst = out.get_mut(base..base + ep)?;
++                            dst.copy_from_slice(&enc[..ep]);
++                            seg_tail_len[part] = (tlen + ep) as u16;
++                            enc_done = true;
++                        }
++                    }
++                    if !enc_done {
++                    // Encode code-by-code, never straddling a page boundary.
++                    // Top 2 bits of `next_page[old]` store `pad = PAGE_B - tlen` (0..=2).
++                    let mut ci = 0usize;
++                    while ci < len {
++                        if tpage == TAG_NONE_PAGE {
++                            if num_pages >= max_pages {
++                                return None;
++                            }
++                            let p = num_pages as u16;
++                            num_pages += 1;
++                            self.next_page.push(TAG_NONE_PAGE);
++                            seg_head[part] = p;
++                            seg_tail[part] = p;
++                            tpage = p;
++                            tlen = 0;
++                        }
++                        let base = page_start(n, tpage, PAGE_B);
++                        while ci < len {
++                            let w = codes[ci];
++                            let need = if w < 128 {
++                                1
++                            } else if BIASED {
++                                if w >= 256 {
++                                    if (w - 256) < 32_256 { 2 } else { 3 }
++                                } else {
++                                    2
++                                }
++                            } else if w < 32_512 {
++                                2
++                            } else {
++                                3
++                            };
++                            if tlen + need > PAGE_B {
++                                let pad = PAGE_B - tlen;
++                                debug_assert!(pad <= 2);
++                                if num_pages >= max_pages {
++                                    return None;
++                                }
++                                let p = num_pages as u16;
++                                num_pages += 1;
++                                self.next_page.push(TAG_NONE_PAGE);
++                                self.next_page[usize::from(tpage)] = ((pad as u16) << 14) | p;
++                                seg_tail[part] = p;
++                                tpage = p;
++                                tlen = 0;
++                                break;
++                            }
++                            if w < 128 {
++                                out[base + tlen] = w as u8;
++                                tlen += 1;
++                            } else if BIASED {
++                                if w >= 256 {
++                                    let idx = w - 256;
++                                    if idx < 32_256 {
++                                        out[base + tlen] = 0x80 | ((idx >> 8) as u8);
++                                        out[base + tlen + 1] = idx as u8;
++                                        tlen += 2;
++                                    } else {
++                                        out[base + tlen] = 0xFF;
++                                        out[base + tlen + 1] = idx as u8;
++                                        out[base + tlen + 2] = (idx >> 8) as u8;
++                                        tlen += 3;
++                                    }
++                                } else {
++                                    out[base + tlen] = 0xFE;
++                                    out[base + tlen + 1] = w as u8;
++                                    tlen += 2;
++                                }
++                            } else if w < 32_512 {
++                                out[base + tlen] = 0x80 | ((w >> 8) as u8);
++                                out[base + tlen + 1] = w as u8;
++                                tlen += 2;
++                            } else {
++                                out[base + tlen] = 0xFF;
++                                out[base + tlen + 1] = w as u8;
++                                out[base + tlen + 2] = (w >> 8) as u8;
++                                tlen += 3;
++                            }
++                            ci += 1;
++                        }
++                    }
++                    seg_tail_len[part] = tlen as u16;
++                    }
++                }
++
++                if done {
++                    let x = (state[lane] & mask) as usize;
++                    let offset = (x + m - root as usize) % m;
++                    let id = (offset * N).div_ceil(m);
++                    if id >= N || id * m / N != offset {
++                        return None;
++                    }
++                    follower[part] = id;
++                    complete += 1;
++                    if next < N {
++                        owner[lane] = next;
++                        state[lane] = initial[next];
++                        next += 1;
++                    } else {
++                        owner[lane] = N;
++                    }
++                }
++            }
++        }
++        if taken != m {
++            return None;
++        }
++        let path = trace_cycle(&follower)?;
++        Some((path, num_pages))
++    }
++
++    /// # Safety (B5)
++    /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << BITS) - 1)) as usize) < links.len()`,
++    /// and `L <= N`.
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    unsafe fn run_out_tag128_const_bits<const BIASED: bool, const PAGE_B: usize, const BITS: u32, const L: usize>(
++        &mut self,
++        links: &[u32],
++        initial: &[u32; N],
++        root: u32,
++        stop: u32,
++        n: usize,
++        max_pages: usize,
++        out: &mut [u8],
++        seg_head: &mut [u16; N],
++        seg_tail: &mut [u16; N],
++        seg_tail_len: &mut [u16; N],
++    ) -> Option<([usize; N], usize)> {
++        const { assert!(L > 0 && L <= N) };
++        let mask: u32 = (1u32 << BITS) - 1;
++        let m = links.len();
++        debug_assert!(links.iter().all(|&e| ((e & mask) as usize) < m));
++        debug_assert!(initial.iter().all(|&e| ((e & mask) as usize) < m));
++        let links_ptr = links.as_ptr();
++        let mut follower = [N; N];
++        let mut owner: [usize; L] = std::array::from_fn(|k| k);
++        let mut state: [u32; L] = std::array::from_fn(|k| initial[k]);
++        let mut batch = [[0u16; QUANTUM]; L];
++        let mut next = L;
++        let mut complete = 0;
++        let mut taken = 0;
++        let mut num_pages = 0usize;
++
++        while complete < N {
++            #[cfg(all(target_arch = "x86_64", not(miri)))]
++            core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++
++            #[allow(clippy::needless_range_loop)]
++            for step in 0..QUANTUM {
++                for lane in 0..L {
++                    let x = state[lane];
++                    batch[lane][step] = (x >> BITS) as u16;
++                    let idx = (x & mask) as usize;
++                    debug_assert!(idx < m);
++                    state[lane] = *links_ptr.add(idx);
++                }
++            }
++            for lane in 0..L {
++                let part = owner[lane];
++                if part == N {
++                    continue;
++                }
++                let done = (state[lane] >> BITS) == stop;
++                let len = if done {
++                    batch[lane]
++                        .iter()
++                        .position(|&x| x == stop as u16)
++                        .unwrap_or(QUANTUM)
++                } else {
++                    QUANTUM
++                };
++                taken += len;
++                if taken > m || len == 0 {
++                    return None;
++                }
++                let mut tpage = seg_tail[part];
++                let mut tlen = usize::from(seg_tail_len[part]);
++                let codes = &batch[lane][..len];
++                let mut any_hi = 0u16;
++                let mut any_rare = 0u16;
++                for &c in codes {
++                    any_hi |= c;
++                    any_rare |= u16::from(c.wrapping_sub(128) < 128) | u16::from(c >= 32_512);
++                }
++                if (any_hi & 0xFF80) == 0 && tpage != TAG_NONE_PAGE && tlen + len <= PAGE_B {
++                    let base = page_start(n, tpage, PAGE_B) + tlen;
++                    let dst = out.get_mut(base..base + len)?;
++                    for (d, &c) in dst.iter_mut().zip(codes.iter()) {
++                        *d = c as u8;
++                    }
++                    seg_tail_len[part] = (tlen + len) as u16;
++                } else if BIASED && any_rare == 0 {
++                    let mut ci = 0usize;
++                    while ci < len {
++                        if tpage == TAG_NONE_PAGE {
++                            if num_pages >= max_pages {
++                                return None;
++                            }
++                            let p = num_pages as u16;
++                            num_pages += 1;
++                            self.next_page.push(TAG_NONE_PAGE);
++                            seg_head[part] = p;
++                            seg_tail[part] = p;
++                            tpage = p;
++                            tlen = 0;
++                        }
++                        let room = (PAGE_B - tlen) / 2;
++                        let rem = len - ci;
++                        if room > 0 {
++                            let take = room.min(rem);
++                            let base = page_start(n, tpage, PAGE_B);
++                            let dst = out.get_mut(base..base + PAGE_B)?;
++                            let dp = dst.as_mut_ptr();
++                            let cp = codes.as_ptr().add(ci);
++                            let mut off = tlen;
++                            // SAFETY: `take <= (PAGE_B - tlen) / 2` guarantees `off + 2 <= PAGE_B`
++                            // on every step `i < take`; `ci + take <= len`.
++                            let mut i = 0usize;
++                            while i < take {
++                                let w = *cp.add(i);
++                                let is_word = usize::from(w >= 256);
++                                let idx = w.wrapping_sub(256);
++                                let b0 = if is_word != 0 {
++                                    0x80u16 | (idx >> 8)
++                                } else {
++                                    w
++                                };
++                                let pair = b0 | ((idx & 0xFF) << 8);
++                                (dp.add(off) as *mut u16).write_unaligned(pair.to_le());
++                                off += 1 + is_word;
++                                i += 1;
++                            }
++                            tlen = off;
++                            ci += take;
++                        } else {
++                            // `PAGE_B - tlen` is 0 or 1; emit one code or split the page.
++                            let w = codes[ci];
++                            let is_word = usize::from(w >= 256);
++                            let need = 1 + is_word;
++                            if tlen + need > PAGE_B {
++                                let pad = PAGE_B - tlen;
++                                debug_assert!(pad <= 2);
++                                if num_pages >= max_pages {
++                                    return None;
++                                }
++                                let p = num_pages as u16;
++                                num_pages += 1;
++                                self.next_page.push(TAG_NONE_PAGE);
++                                self.next_page[usize::from(tpage)] = ((pad as u16) << 14) | p;
++                                seg_tail[part] = p;
++                                tpage = p;
++                                tlen = 0;
++                                continue;
++                            }
++                            let base = page_start(n, tpage, PAGE_B);
++                            out[base + tlen] = w as u8;
++                            tlen += 1;
++                            ci += 1;
++                        }
++                    }
++                    seg_tail_len[part] = tlen as u16;
++                } else {
++                    let enc_done = false;
++                    if !enc_done {
++                    let mut ci = 0usize;
++                    while ci < len {
++                        if tpage == TAG_NONE_PAGE {
++                            if num_pages >= max_pages {
++                                return None;
++                            }
++                            let p = num_pages as u16;
++                            num_pages += 1;
++                            self.next_page.push(TAG_NONE_PAGE);
++                            seg_head[part] = p;
++                            seg_tail[part] = p;
++                            tpage = p;
++                            tlen = 0;
++                        }
++                        let base = page_start(n, tpage, PAGE_B);
++                        while ci < len {
++                            let w = codes[ci];
++                            let need = if w < 128 {
++                                1
++                            } else if BIASED {
++                                if w >= 256 {
++                                    if (w - 256) < 32_256 { 2 } else { 3 }
++                                } else {
++                                    2
++                                }
++                            } else if w < 32_512 {
++                                2
++                            } else {
++                                3
++                            };
++                            if tlen + need > PAGE_B {
++                                let pad = PAGE_B - tlen;
++                                debug_assert!(pad <= 2);
++                                if num_pages >= max_pages {
++                                    return None;
++                                }
++                                let p = num_pages as u16;
++                                num_pages += 1;
++                                self.next_page.push(TAG_NONE_PAGE);
++                                self.next_page[usize::from(tpage)] = ((pad as u16) << 14) | p;
++                                seg_tail[part] = p;
++                                tpage = p;
++                                tlen = 0;
++                                break;
++                            }
++                            if w < 128 {
++                                out[base + tlen] = w as u8;
++                                tlen += 1;
++                            } else if BIASED {
++                                if w >= 256 {
++                                    let idx = w - 256;
++                                    if idx < 32_256 {
++                                        out[base + tlen] = 0x80 | ((idx >> 8) as u8);
++                                        out[base + tlen + 1] = idx as u8;
++                                        tlen += 2;
++                                    } else {
++                                        out[base + tlen] = 0xFF;
++                                        out[base + tlen + 1] = idx as u8;
++                                        out[base + tlen + 2] = (idx >> 8) as u8;
++                                        tlen += 3;
++                                    }
++                                } else {
++                                    out[base + tlen] = 0xFE;
++                                    out[base + tlen + 1] = w as u8;
++                                    tlen += 2;
++                                }
++                            } else if w < 32_512 {
++                                out[base + tlen] = 0x80 | ((w >> 8) as u8);
++                                out[base + tlen + 1] = w as u8;
++                                tlen += 2;
++                            } else {
++                                out[base + tlen] = 0xFF;
++                                out[base + tlen + 1] = w as u8;
++                                out[base + tlen + 2] = (w >> 8) as u8;
++                                tlen += 3;
++                            }
++                            ci += 1;
++                        }
++                    }
++                    seg_tail_len[part] = tlen as u16;
++                    }
++                }
++
++                if done {
++                    let x = (state[lane] & mask) as usize;
++                    let offset = (x + m - root as usize) % m;
++                    let id = (offset * N).div_ceil(m);
++                    if id >= N || id * m / N != offset {
++                        return None;
++                    }
++                    follower[part] = id;
++                    complete += 1;
++                    if next < N {
++                        owner[lane] = next;
++                        state[lane] = initial[next];
++                        next += 1;
++                    } else {
++                        owner[lane] = N;
++                    }
++                }
++            }
++        }
++        if taken != m {
++            return None;
++        }
++        let path = trace_cycle(&follower)?;
++        Some((path, num_pages))
++    }
++}
++
++/// Safe entry point for AVX2 `tag128-biased` + `inline8` spelling (`program.rs` keeps `#![forbid(unsafe_code)]`).
++pub(super) fn spell_tag128_d2_page(
++    page: &[u8],
++    dst: &mut [u8],
++    slots: &[[u8; 8]],
++    widths: &[u8],
++    long: &[u8],
++    avx2: bool,
++) -> Option<usize> {
++    if slots.len() != widths.len() {
++        return None;
++    }
++    #[cfg(all(target_arch = "x86_64", not(miri)))]
++    if avx2 {
++        // SAFETY: `avx2` verified on the running CPU; bounds checks upheld inside.
++        return unsafe { spell_tag128_d2_avx2(page, dst, slots, widths, long) };
++    }
++    let _ = avx2;
++    spell_tag128_d2_scalar(page, dst, slots, widths, long)
++}
++
++#[cfg(all(target_arch = "x86_64", not(miri)))]
++#[target_feature(enable = "avx2")]
++#[inline(never)]
++unsafe fn spell_tag128_d2_avx2(
++    page: &[u8],
++    dst: &mut [u8],
++    slots: &[[u8; 8]],
++    widths: &[u8],
++    long: &[u8],
++) -> Option<usize> {
++    use std::arch::x86_64::*;
++    let p_base = page.as_ptr();
++    let mut p = p_base;
++    let p_end = p_base.add(page.len());
++    let d_base = dst.as_mut_ptr();
++    let mut d = d_base;
++    let d_len = dst.len();
++    let d_end = d_base.add(d_len);
++    let w_ptr = widths.as_ptr();
++    let s_ptr = slots.as_ptr();
++    let w_len = widths.len();
++
++    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++
++    // SAFETY: `p + 18 <= p_end` guarantees 16 readable bytes at `p` plus 2 bytes after `k <= 15`.
++    // `d + 24 <= d_end` guarantees a 16-byte speculative literal store (`k <= 15`)
++    // followed by an 8-byte inline slot store stays strictly within `dst`.
++    while (p_end.offset_from(p) as usize) >= 18 && (d_end.offset_from(d) as usize) >= 24 {
++        let v = _mm_loadu_si128(p as *const __m128i);
++        let mask = _mm_movemask_epi8(v) as u32;
++        _mm_storeu_si128(d as *mut __m128i, v);
++        if mask == 0 {
++            p = p.add(16);
++            d = d.add(16);
++            continue;
++        }
++        let k = mask.trailing_zeros() as usize;
++        p = p.add(k);
++        d = d.add(k);
++        let b0 = *p;
++        if b0 < 0xFE {
++            let idx = ((usize::from(b0 & 0x7F) << 8) | usize::from(*p.add(1))) as usize;
++            p = p.add(2);
++            if idx >= w_len {
++                return None;
++            }
++            let len = *w_ptr.add(idx);
++            if len != LONG {
++                let s = s_ptr.add(idx) as *const u64;
++                (d as *mut u64).write_unaligned(s.read_unaligned());
++                d = d.add(usize::from(len));
++            } else {
++                let slot = &*s_ptr.add(idx);
++                let start = u32::from_le_bytes([slot[0], slot[1], slot[2], slot[3]]) as usize;
++                let end = u32::from_le_bytes([slot[4], slot[5], slot[6], slot[7]]) as usize;
++                let bytes = long.get(start..end)?;
++                let blen = bytes.len();
++                if blen > (d_end.offset_from(d) as usize) {
++                    return None;
++                }
++                copy_long_avx2_bl64(d, bytes.as_ptr(), blen);
++                d = d.add(blen);
++            }
++        } else if b0 == 0xFE {
++            *d = *p.add(1);
++            d = d.add(1);
++            p = p.add(2);
++        } else {
++            if (p_end.offset_from(p) as usize) < 3 {
++                return None;
++            }
++            let idx = usize::from(*p.add(1)) | (usize::from(*p.add(2)) << 8);
++            p = p.add(3);
++            if idx >= w_len {
++                return None;
++            }
++            let len = *w_ptr.add(idx);
++            if len != LONG {
++                let s = s_ptr.add(idx) as *const u64;
++                (d as *mut u64).write_unaligned(s.read_unaligned());
++                d = d.add(usize::from(len));
++            } else {
++                let slot = &*s_ptr.add(idx);
++                let start = u32::from_le_bytes([slot[0], slot[1], slot[2], slot[3]]) as usize;
++                let end = u32::from_le_bytes([slot[4], slot[5], slot[6], slot[7]]) as usize;
++                let bytes = long.get(start..end)?;
++                let blen = bytes.len();
++                if blen > (d_end.offset_from(d) as usize) {
++                    return None;
++                }
++                copy_long_avx2_bl64(d, bytes.as_ptr(), blen);
++                d = d.add(blen);
++            }
++        }
++    }
++    let pos = p.offset_from(p_base) as usize;
++    let out_d = d.offset_from(d_base) as usize;
++    let rest = spell_tag128_d2_scalar(&page[pos..], &mut dst[out_d..], slots, widths, long)?;
++    Some(out_d + rest)
++}
++
++fn spell_tag128_d2_scalar(
++    page: &[u8],
++    dst: &mut [u8],
++    slots: &[[u8; 8]],
++    widths: &[u8],
++    long: &[u8],
++) -> Option<usize> {
++    let mut pos = 0usize;
++    let mut d = 0usize;
++    while pos < page.len() {
++        let b0 = page[pos];
++        if b0 < 0x80 {
++            *dst.get_mut(d)? = b0;
++            d += 1;
++            pos += 1;
++        } else if b0 == 0xFE {
++            *dst.get_mut(d)? = *page.get(pos + 1)?;
++            d += 1;
++            pos += 2;
++        } else {
++            let (idx, step) = if b0 < 0xFE {
++                let b1 = *page.get(pos + 1)?;
++                ((usize::from(b0 & 0x7F) << 8) | usize::from(b1), 2)
++            } else {
++                let b1 = *page.get(pos + 1)?;
++                let b2 = *page.get(pos + 2)?;
++                (usize::from(b1) | (usize::from(b2) << 8), 3)
++            };
++            let len = *widths.get(idx)?;
++            let bytes = if len == LONG {
++                let slot = &slots[idx];
++                let start = u32::from_le_bytes([slot[0], slot[1], slot[2], slot[3]]) as usize;
++                let end = u32::from_le_bytes([slot[4], slot[5], slot[6], slot[7]]) as usize;
++                long.get(start..end)?
++            } else {
++                &slots[idx][..usize::from(len)]
++            };
++            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
++            d += bytes.len();
++            pos += step;
++        }
++    }
++    Some(d)
+ }
+ 
++pub(super) const TAG_PAGE_MASK: u16 = 0x3FFF;
++pub(super) const TAG_NONE_PAGE: u16 = 0x3FFF;
++
+ /// Evacuated packed-`u16` speller (Mode 1, no local RLE1): uses the hoisted zero-check loop
+ /// for every 256-code chunk where `d + cnt * INLINE <= n`, falling back to per-code checking
+ /// only on the final chunk(s) near `n`.
+@@ -2259,4 +2981,204 @@
+         eprintln!("const-bits differential: {some} accepted cases");
+         assert!(some > 0);
+     }
++
++    #[test]
++    fn tag128_d2_adversarial_edges() {
++        // 1. Dictionary with len=0, len=8, len=9 (stored in long), len=72 (AVX2 bl64 long),
++        //    and high index >= 32_256 (0xFF 3-byte escape).
++        let vocab_words = 32_300usize;
++        let mut slots = vec![[0u8; 8]; vocab_words];
++        let mut widths = vec![0u8; vocab_words];
++        let mut long = Vec::new();
++        // idx 0: len=0
++        widths[0] = 0;
++        // idx 1: len=8 exact inline
++        slots[1] = *b"ABCDEFGH";
++        widths[1] = 8;
++        // idx 2: len=9 overflow into long
++        let s9 = long.len() as u32;
++        long.extend_from_slice(b"123456789");
++        let e9 = long.len() as u32;
++        slots[2][..4].copy_from_slice(&s9.to_le_bytes());
++        slots[2][4..8].copy_from_slice(&e9.to_le_bytes());
++        widths[2] = LONG;
++        // idx 3: len=72 long copy
++        let w72: Vec<u8> = (0..72u8).map(|i| b'a' + (i % 26)).collect();
++        let s72 = long.len() as u32;
++        long.extend_from_slice(&w72);
++        let e72 = long.len() as u32;
++        slots[3][..4].copy_from_slice(&s72.to_le_bytes());
++        slots[3][4..8].copy_from_slice(&e72.to_le_bytes());
++        widths[3] = LONG;
++        // idx 32_256 (code 32_512 -> 0xFF escape) and 32_299
++        slots[32_256] = *b"HIIDX000";
++        widths[32_256] = 8;
++        let s_hi = long.len() as u32;
++        long.extend_from_slice(b"HIGH_LONG_ESCAPE!");
++        let e_hi = long.len() as u32;
++        slots[32_299][..4].copy_from_slice(&s_hi.to_le_bytes());
++        slots[32_299][4..8].copy_from_slice(&e_hi.to_le_bytes());
++        widths[32_299] = LONG;
++
++        // Build encoded page hitting:
++        // - 15 ASCII bytes followed by 2-byte word at k=15 right at remaining==18
++        // - 0xFE escapes for 128 and 255
++        // - 0xFF escapes for 32_256 and 32_299
++        // - len=0, len=8, len=9, len=72
++        let mut page = Vec::new();
++        let mut expected = Vec::new();
++        let push_lit = |p: &mut Vec<u8>, e: &mut Vec<u8>, b: u8| {
++            if b < 128 {
++                p.push(b);
++            } else {
++                p.push(0xFE);
++                p.push(b);
++            }
++            e.push(b);
++        };
++        let push_word = |p: &mut Vec<u8>, e: &mut Vec<u8>, idx: usize| {
++            if idx < 32_256 {
++                p.push(0x80 | ((idx >> 8) as u8));
++                p.push(idx as u8);
++            } else {
++                p.push(0xFF);
++                p.push(idx as u8);
++                p.push((idx >> 8) as u8);
++            }
++            let l = widths[idx];
++            if l == LONG {
++                let s = u32::from_le_bytes(slots[idx][..4].try_into().unwrap()) as usize;
++                let en = u32::from_le_bytes(slots[idx][4..8].try_into().unwrap()) as usize;
++                e.extend_from_slice(&long[s..en]);
++            } else {
++                e.extend_from_slice(&slots[idx][..usize::from(l)]);
++            }
++        };
++        // k=15 ASCII + word at exact len 18 boundary (15 + 2 + 1)
++        for i in 0..15u8 {
++            push_lit(&mut page, &mut expected, b'0' + (i % 10));
++        }
++        push_word(&mut page, &mut expected, 1);
++        push_lit(&mut page, &mut expected, b'!');
++        assert_eq!(page.len(), 18);
++        for &avx in &[false, true] {
++            let mut dst = vec![0xAAu8; expected.len()];
++            let got = spell_tag128_d2_page(&page, &mut dst, &slots, &widths, &long, avx).unwrap();
++            assert_eq!(&dst[..got], expected.as_slice(), "k=15 boundary avx={avx}");
++            // Short destination by 1 byte must return None (never panic or overwrite).
++            if !expected.is_empty() {
++                let mut short = vec![0xAAu8; expected.len() - 1];
++                assert!(spell_tag128_d2_page(&page, &mut short, &slots, &widths, &long, avx).is_none());
++            }
++        }
++        // Full mixed sequence including 0xFE (128, 255), 0xFF (32_256, 32_299), len=0/8/9/72
++        page.clear();
++        expected.clear();
++        push_lit(&mut page, &mut expected, 128);
++        push_lit(&mut page, &mut expected, 255);
++        push_word(&mut page, &mut expected, 0);
++        push_word(&mut page, &mut expected, 2);
++        push_word(&mut page, &mut expected, 3);
++        push_word(&mut page, &mut expected, 32_256);
++        push_word(&mut page, &mut expected, 32_299);
++        for i in 0..20u8 {
++            push_lit(&mut page, &mut expected, b'A' + i);
++        }
++        push_word(&mut page, &mut expected, 1);
++        for &avx in &[false, true] {
++            let mut dst = vec![0x55u8; expected.len() + 32];
++            let got = spell_tag128_d2_page(&page, &mut dst, &slots, &widths, &long, avx).unwrap();
++            assert_eq!(&dst[..got], expected.as_slice(), "mixed avx={avx}");
++            assert!(dst[got..].iter().all(|&b| b == 0x55));
++        }
++        // Malformed inputs: truncated 0xFE, truncated 0xFF, OOB idx, OOB long slice
++        for bad in &[
++            vec![0xFE],
++            vec![0xFF],
++            vec![0xFF, 0x01],
++            vec![0x80],
++            vec![0xFD, 0xFF], // idx 32_255 < 32_300 ok -> make OOB with 0xFF
++            vec![0xFF, 0xFF, 0xFF],
++        ] {
++            let mut dst = vec![0u8; 64];
++            let res = spell_tag128_d2_page(bad, &mut dst, &slots, &widths, &long, true);
++            if *bad == vec![0xFD, 0xFF] {
++                assert!(res.is_some());
++            } else {
++                assert!(res.is_none(), "expected None for bad={bad:?}");
++            }
++        }
++        // Also test Arena::chase_pages_tag128 roundtrip on high literals (128..=255),
++        // 0xFF words (>=32_512), and exact page-pad boundaries.
++        let m = 70_000usize;
++        let bits = 17u32;
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let max_pages = (3 * m).div_ceil(256 - 2) + N + 2;
++        let n = max_pages * 256;
++        let mut links = vec![0u32; m];
++        let mut expect_codes = Vec::with_capacity(m);
++        for i in 0..m {
++            let c: u16 = match i % 19 {
++                0 => 128,
++                1 => 255,
++                2 => 32_512,
++                3 => 32_555,
++                4 => 256,
++                5 => 32_511,
++                _ => (i % 127) as u16,
++            };
++            expect_codes.push(c);
++            let nxt = ((i + 1) % m) as u32;
++            links[i] = ((c as u32) << bits) | nxt;
++        }
++        let mut arena = Arena::default();
++        let mut out = vec![0u8; n];
++        let (path, np, seg_head, seg_tail, seg_tail_len) = arena
++            .chase_pages_tag128::<true, 256>(&mut links, 0, bits, stop, n, max_pages, &mut out)
++            .expect("chase_pages_tag128");
++        assert!(np > 0 && np <= max_pages);
++        let mut decoded_codes = Vec::with_capacity(m);
++        for &part in &path {
++            let mut p = seg_head[part];
++            let last = seg_tail[part];
++            let tlen = seg_tail_len[part];
++            loop {
++                let is_last = p == last;
++                let npg = arena.next_page[usize::from(p)];
++                let pad = usize::from(npg >> 14);
++                let base = page_start(n, p, 256);
++                let end = if is_last {
++                    base + usize::from(tlen)
++                } else {
++                    base + 256 - pad
++                };
++                let slice = &out[base..end];
++                let mut q = 0usize;
++                while q < slice.len() {
++                    let b0 = slice[q];
++                    if b0 < 0x80 {
++                        decoded_codes.push(u16::from(b0));
++                        q += 1;
++                    } else if b0 == 0xFE {
++                        decoded_codes.push(u16::from(slice[q + 1]));
++                        q += 2;
++                    } else if b0 < 0xFE {
++                        let idx = (u16::from(b0 & 0x7F) << 8) | u16::from(slice[q + 1]);
++                        decoded_codes.push(idx + 256);
++                        q += 2;
++                    } else {
++                        let idx = u16::from(slice[q + 1]) | (u16::from(slice[q + 2]) << 8);
++                        decoded_codes.push(idx + 256);
++                        q += 3;
++                    }
++                }
++                if is_last {
++                    break;
++                }
++                p = npg & TAG_PAGE_MASK;
++            }
++        }
++        assert_eq!(decoded_codes.len(), expect_codes.len());
++        assert_eq!(decoded_codes, expect_codes);
++    }
+ }

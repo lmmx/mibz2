@@ -1,0 +1,4 @@
+TIME p0-x4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=2316.906 med=2316.906 vmhwm_kb=938644 all=2316.906
+TIME p6-x4 w=4 rep=4 len=838800784 hash=f55c7b77f4962d85 fb=false min=3048.022 med=3048.022 vmhwm_kb=938136 all=3048.022
+TIME p0-x1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1188.152 med=1188.152 vmhwm_kb=258228 all=1188.152
+TIME p6-x1 w=1 rep=1 len=209700196 hash=7e03818a3b10adaa fb=false min=1239.684 med=1239.684 vmhwm_kb=258260 all=1239.684

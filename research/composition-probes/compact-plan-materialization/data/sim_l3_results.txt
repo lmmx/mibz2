@@ -1,0 +1,51 @@
+=== wikidata POL=0 SHUF=0 ===
+ship           wikidata P=0 S=0 | DRAM_R= 12208 (tape  794 dict  846 links 4603 own 5965 out    0) | DRAM_W= 28113 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+ship_nofill    wikidata P=0 S=0 | DRAM_R= 14786 (tape 3373 dict  846 links 4603 own 5965 out    0) | DRAM_W= 28113 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_256     wikidata P=0 S=0 | DRAM_R= 10622 (tape  298 dict  758 links 4190 own 5376 out    0) | DRAM_W= 25819 | bufs=15.2/30 fp=0 | tape=2303 dict=1015
+tag128_512     wikidata P=0 S=0 | DRAM_R= 10791 (tape  335 dict  767 links 4240 own 5449 out    0) | DRAM_W= 26074 | bufs=15.2/30 fp=0 | tape=2495 dict=1015
+mask8_256      wikidata P=0 S=0 | DRAM_R= 10828 (tape  350 dict  769 links 4249 own 5460 out    0) | DRAM_W= 26128 | bufs=15.2/30 fp=0 | tape=2525 dict=1015
+d1d2           wikidata P=0 S=0 | DRAM_R= 11876 (tape  763 dict  666 links 4552 own 5895 out    0) | DRAM_W= 27829 | bufs=15.2/30 fp=0 | tape=3962 dict=806
+tag128_d2      wikidata P=0 S=0 | DRAM_R= 10309 (tape  283 dict  599 links 4132 own 5296 out    0) | DRAM_W= 25534 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+m5             wikidata P=0 S=0 | DRAM_R= 12212 (tape  794 dict  846 links 4607 own 5965 out    0) | DRAM_W= 28117 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_d2_m5   wikidata P=0 S=0 | DRAM_R= 10314 (tape  283 dict  598 links 4137 own 5296 out    0) | DRAM_W= 25539 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+frame_pool     wikidata P=0 S=0 | DRAM_R=  4403 (tape   10 dict  549 links 2562 own 1282 out    0) | DRAM_W= 18453 | bufs=15.2/30 fp=1790 | tape=3962 dict=1015
+fp_tag128_d2   wikidata P=0 S=0 | DRAM_R=  4145 (tape    8 dict  438 links 2472 own 1226 out    0) | DRAM_W= 18199 | bufs=15.2/30 fp=1110 | tape=2303 dict=806
+=== wikidata POL=1 SHUF=0 ===
+ship           wikidata P=1 S=0 | DRAM_R= 13298 (tape 1726 dict 1136 links 4525 own 5911 out    0) | DRAM_W= 28559 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+ship_nofill    wikidata P=1 S=0 | DRAM_R= 16041 (tape 4470 dict 1136 links 4525 own 5911 out    0) | DRAM_W= 28559 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_256     wikidata P=1 S=0 | DRAM_R= 11995 (tape  934 dict 1087 links 4334 own 5640 out    0) | DRAM_W= 26675 | bufs=15.2/30 fp=0 | tape=2303 dict=1015
+tag128_512     wikidata P=1 S=0 | DRAM_R= 12135 (tape 1017 dict 1092 links 4355 own 5670 out    0) | DRAM_W= 26884 | bufs=15.2/30 fp=0 | tape=2495 dict=1015
+mask8_256      wikidata P=1 S=0 | DRAM_R= 12167 (tape 1035 dict 1094 links 4359 own 5679 out    0) | DRAM_W= 26929 | bufs=15.2/30 fp=0 | tape=2525 dict=1015
+d1d2           wikidata P=1 S=0 | DRAM_R= 12985 (tape 1712 dict  902 links 4499 own 5872 out    0) | DRAM_W= 28317 | bufs=15.2/30 fp=0 | tape=3962 dict=806
+tag128_d2      wikidata P=1 S=0 | DRAM_R= 11705 (tape  926 dict  864 links 4308 own 5607 out    0) | DRAM_W= 26448 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+m5             wikidata P=1 S=0 | DRAM_R= 13297 (tape 1727 dict 1136 links 4527 own 5907 out    0) | DRAM_W= 28560 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_d2_m5   wikidata P=1 S=0 | DRAM_R= 11706 (tape  926 dict  864 links 4314 own 5602 out    0) | DRAM_W= 26450 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+frame_pool     wikidata P=1 S=0 | DRAM_R=  6897 (tape  104 dict  933 links 3736 own 2125 out    0) | DRAM_W= 20752 | bufs=15.2/30 fp=1790 | tape=3962 dict=1015
+fp_tag128_d2   wikidata P=1 S=0 | DRAM_R=  6597 (tape   85 dict  740 links 3698 own 2074 out    0) | DRAM_W= 20496 | bufs=15.2/30 fp=1110 | tape=2303 dict=806
+=== wikidata POL=2 SHUF=0 ===
+ship           wikidata P=2 S=0 | DRAM_R= 13160 (tape 1783 dict 1187 links 4237 own 5953 out    0) | DRAM_W= 28437 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+ship_nofill    wikidata P=2 S=0 | DRAM_R= 16142 (tape 4765 dict 1187 links 4237 own 5953 out    0) | DRAM_W= 28437 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_256     wikidata P=2 S=0 | DRAM_R= 11311 (tape  876 dict 1099 links 3871 own 5464 out    0) | DRAM_W= 26088 | bufs=15.2/30 fp=0 | tape=2303 dict=1015
+tag128_512     wikidata P=2 S=0 | DRAM_R= 11509 (tape  961 dict 1109 links 3915 own 5523 out    0) | DRAM_W= 26354 | bufs=15.2/30 fp=0 | tape=2495 dict=1015
+mask8_256      wikidata P=2 S=0 | DRAM_R= 11551 (tape  985 dict 1111 links 3923 own 5532 out    0) | DRAM_W= 26404 | bufs=15.2/30 fp=0 | tape=2525 dict=1015
+d1d2           wikidata P=2 S=0 | DRAM_R= 12774 (tape 1754 dict  935 links 4192 own 5892 out    0) | DRAM_W= 28144 | bufs=15.2/30 fp=0 | tape=3962 dict=806
+tag128_d2      wikidata P=2 S=0 | DRAM_R= 10946 (tape  859 dict  867 links 3823 own 5398 out    0) | DRAM_W= 25796 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+m5             wikidata P=2 S=0 | DRAM_R= 13226 (tape 1751 dict 1176 links 4265 own 6034 out    0) | DRAM_W= 28530 | bufs=15.2/30 fp=0 | tape=3962 dict=1015
+tag128_d2_m5   wikidata P=2 S=0 | DRAM_R= 11046 (tape  842 dict  859 links 3852 own 5494 out    0) | DRAM_W= 25911 | bufs=15.2/30 fp=0 | tape=2303 dict=806
+frame_pool     wikidata P=2 S=0 | DRAM_R=  5291 (tape   15 dict  796 links 2465 own 2015 out    0) | DRAM_W= 19233 | bufs=15.2/30 fp=1790 | tape=3962 dict=1015
+fp_tag128_d2   wikidata P=2 S=0 | DRAM_R=  5001 (tape   14 dict  628 links 2395 own 1964 out    0) | DRAM_W= 18973 | bufs=15.2/30 fp=1110 | tape=2303 dict=806
+=== wikidata POL=1 SHUF=1 ===
+ship           wikidata P=1 S=1 | DRAM_R= 13667 (tape 2041 dict 1235 links 4529 own 5862 out    0) | DRAM_W= 28821 | bufs=18.3/39 fp=0 | tape=4006 dict=1014
+tag128_256     wikidata P=1 S=1 | DRAM_R= 12194 (tape 1106 dict 1184 links 4328 own 5576 out    0) | DRAM_W= 26841 | bufs=18.3/39 fp=0 | tape=2330 dict=1014
+mask8_256      wikidata P=1 S=1 | DRAM_R= 12386 (tape 1227 dict 1189 links 4356 own 5614 out    0) | DRAM_W= 27105 | bufs=18.3/39 fp=0 | tape=2555 dict=1014
+d1d2           wikidata P=1 S=1 | DRAM_R= 13331 (tape 2023 dict  979 links 4504 own 5824 out    0) | DRAM_W= 28574 | bufs=18.3/39 fp=0 | tape=4006 dict=804
+tag128_d2      wikidata P=1 S=1 | DRAM_R= 11883 (tape 1099 dict  938 links 4304 own 5542 out    0) | DRAM_W= 26604 | bufs=18.3/39 fp=0 | tape=2330 dict=804
+frame_pool     wikidata P=1 S=1 | DRAM_R=  7054 (tape  167 dict 1026 links 3718 own 2143 out    0) | DRAM_W= 20935 | bufs=18.3/39 fp=1851 | tape=4006 dict=1014
+fp_tag128_d2   wikidata P=1 S=1 | DRAM_R=  6563 (tape   80 dict  809 links 3659 own 2016 out    0) | DRAM_W= 20511 | bufs=18.3/39 fp=1149 | tape=2330 dict=804
+=== wikidata POL=2 SHUF=2 ===
+ship           wikidata P=2 S=2 | DRAM_R= 13407 (tape 2399 dict 1329 links 4077 own 5601 out    0) | DRAM_W= 28293 | bufs=17.8/41 fp=0 | tape=3960 dict=1010
+tag128_256     wikidata P=2 S=2 | DRAM_R= 11396 (tape 1195 dict 1222 links 3781 own 5198 out    0) | DRAM_W= 26030 | bufs=17.8/41 fp=0 | tape=2302 dict=1010
+d1d2           wikidata P=2 S=2 | DRAM_R= 13003 (tape 2362 dict 1047 links 4041 own 5552 out    0) | DRAM_W= 28009 | bufs=17.8/41 fp=0 | tape=3960 dict=801
+tag128_d2      wikidata P=2 S=2 | DRAM_R= 11017 (tape 1171 dict  962 links 3740 own 5144 out    0) | DRAM_W= 25747 | bufs=17.8/41 fp=0 | tape=2302 dict=801
+frame_pool     wikidata P=2 S=2 | DRAM_R=  5612 (tape   22 dict  889 links 2714 own 1987 out    0) | DRAM_W= 19682 | bufs=17.8/41 fp=1818 | tape=3960 dict=1010
+fp_tag128_d2   wikidata P=2 S=2 | DRAM_R=  5167 (tape   17 dict  684 links 2584 own 1883 out    0) | DRAM_W= 19287 | bufs=17.8/41 fp=1154 | tape=2302 dict=801
