@@ -89,6 +89,12 @@ pairs. [The signed clock analysis](EXIT.md) gives 3.93–6.69 ms per
 place after counting CPU charged to the release call. An unknown share
 of worker cleanup could finish after return.
 
+The [older reuse comparisons](LIFETIME.md) separate a roughly 2 ms
+change in uncovered time on the first ×4 call from costs of faulting
+and disposing of output on later calls. The [worker reuse trial](T-CHECKS.md)
+passed its local screen in both layouts. Older i9 data shows how extra
+CPU could consume its benefit.
+
 ## State at 06:21 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)

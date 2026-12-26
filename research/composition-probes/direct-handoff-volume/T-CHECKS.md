@@ -69,3 +69,31 @@ ten inputs, surplus retirements and growth. For both ×4 and the long
 distinct input the plan and finish checks consumed all records
 and the public worker count stayed at ten. Starts fell by nine and the
 paper adverse net remained 0.4082 ms. The aligned library checks must finish before the local verdict.
+
+## Local decision, 06:34 UTC
+
+**Pass the registered local screen.** Keep T as a separate hypothesis
+behind the sparse-wiring comparison. No measured wall gain and no
+second experiment queued. The [complete public results](results-T/public.txt)
+have 68 matching valid calls. Per layout the 2,026 errors and the 58
+successful mutation outputs agree with control. Each consistent-mask
+suite passed 342 tests with seven normally ignored. The explicit ×4
+witness passed separately. The JCC32 native topology probe reproduced
+the same five-cores-of-four report as the control.
+
+All nine duplicated starts disappear on both long files, both layouts.
+The channels, reports, receiver closures and additional short vector
+are charged. There is no new block-path synchronization, copy of a
+dictionary or second set of decoder scratch. The double-cost price
+remains above the rule's 0.30 ms. The [frozen point](T-RULE.md) stands
+at 125.308 ms. A worker's borrowed jobs finish before the scope exits.
+As with the control, [thread cleanup can continue](EXIT.md).
+
+The [cold contrasts](LIFETIME.md) on an older i9 implementation add
+a downside. Its first ×4 call also launched nine workers and it
+reduced the uncovered amount by about 0.54–0.62 ms. Additional CPU
+more than consumed it on the point estimates. That implementation
+keeps threads after return and adds per-decoder locks. Neither the
+measured change in work there nor the current count of nine starts
+establishes this implementation's elapsed cost. Do not combine the
+T and S prices or submit T in place of the registered comparison.

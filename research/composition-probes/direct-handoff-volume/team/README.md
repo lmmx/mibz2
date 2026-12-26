@@ -38,8 +38,9 @@ The first build drafts lacked the explicit `'out: 'team` bound and
 tried to reborrow the outer bits for validation. The compiler rejected
 both. Final validation uses `decode.bits`, precisely the existing loan.
 The staged uninstrumented library and both identity fixtures now pass
-`cargo check --release --locked --lib`. Exactness, measured operation
-counts and the disassembly filter are pending.
+`cargo check --release --locked --lib`. The [local decision](../T-CHECKS.md)
+includes exactness, failure injection, operation counts and both
+disassembly checks.
 
 ## VM checks
 
