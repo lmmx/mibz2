@@ -1,0 +1,160 @@
+============================================================
+DEEP STREAKS: x1 (117 blocks, TRAIN/DEV ONLY)
+============================================================
+n=105,298,817  m=13,042,101  lit=10,692,603 (81.99% of m, 10.15% of n)
+
+--- Streak classification ---
+  long_other_33+        :   116,697 streaks   4,616,131 visits (43.17% of lit, 35.39% of ALL m)
+  other_<33             :   455,833 streaks   2,388,477 visits (22.34% of lit, 18.31% of ALL m)
+  pure_digits_<33       :   375,048 streaks   1,313,356 visits (12.28% of lit, 10.07% of ALL m)
+  hexdash_<33           :   196,856 streaks   1,283,484 visits (12.00% of lit,  9.84% of ALL m)
+  long_hexdash_33+      :    27,586 streaks   1,080,858 visits (10.11% of lit,  8.29% of ALL m)
+  uuid_like_hexdash4    :       267 streaks       8,929 visits ( 0.08% of lit,  0.07% of ALL m)
+  exact_uuid_36         :        38 streaks       1,368 visits ( 0.01% of lit,  0.01% of ALL m)
+
+--- Top 12 lengths in 33..64 ---
+  len=38:   40,367 streaks ( 1,533,946 visits, 14.35% of lit)
+  len=40:   35,222 streaks ( 1,408,880 visits, 13.18% of lit)
+  len=41:   30,264 streaks ( 1,240,824 visits, 11.60% of lit)
+  len=39:   17,243 streaks (   672,477 visits,  6.29% of lit)
+  len=42:    9,549 streaks (   401,058 visits,  3.75% of lit)
+  len=37:    5,363 streaks (   198,431 visits,  1.86% of lit)
+  len=33:    1,484 streaks (    48,972 visits,  0.46% of lit)
+  len=34:    1,407 streaks (    47,838 visits,  0.45% of lit)
+  len=35:    1,175 streaks (    41,125 visits,  0.38% of lit)
+  len=36:    1,148 streaks (    41,328 visits,  0.39% of lit)
+  len=43:      353 streaks (    15,179 visits,  0.14% of lit)
+  len=44:      101 streaks (     4,444 visits,  0.04% of lit)
+
+--- Top 10 (prev_byte, next_byte) flanking len 33..64 streaks ---
+  b'"'   .. b'"'  :   22,463 streaks
+  b'6'   .. b'"'  :   16,095 streaks
+  b'3'   .. b'"'  :   13,010 streaks
+  b'8'   .. b'"'  :   13,008 streaks
+  b'4'   .. b'"'  :   12,505 streaks
+  b'7'   .. b'"'  :   11,642 streaks
+  b'9'   .. b'"'  :   10,719 streaks
+  b'2'   .. b'"'  :   10,329 streaks
+  b'5'   .. b'"'  :   10,064 streaks
+  b'0'   .. b'"'  :    8,794 streaks
+
+--- Top 10 (len, dash_positions) inside len 33..64 streaks ---
+  (38, (10, 15, 20, 25)):   39,252 streaks
+  (41, (13, 18, 23, 28)):   28,895 streaks
+  (39, (11, 16, 21, 26)):   16,201 streaks
+  (40, (12, 17, 22, 27)):   13,068 streaks
+  (42, (14, 19, 24, 29)):    9,349 streaks
+  (37, (9, 14, 19, 24)):    4,445 streaks
+  (43, (15, 20, 25, 30)):      252 streaks
+  (33, (5, 10, 15, 20)):      149 streaks
+  (34, (6, 11, 16, 21)):      118 streaks
+  (34, (10, 15, 20, 25)):       73 streaks
+
+--- Hex+dash ('0-9a-fA-F-') share and transition entropy ---
+  hex+dash F[x] in lit: 9,164,301 (85.71% of lit, 70.27% of ALL m)
+  hex+dash L[x] in lit: 8,916,134 (83.39% of lit, 68.36% of ALL m)
+  hex+dash -> hex+dash lit transitions: 7,798,453 (72.93% of lit, 59.79% of ALL m)
+  H(F_next | F_cur) inside hex+dash->hex+dash: 4.189 bits/byte
+
+--- UUID-like streaks (305 streaks, 10,297 visits, mean len 33.76) ---
+  Per-position entropy (bits): 3.84 3.98 4.25 4.33 4.30 3.16 3.42 4.26 4.18 4.29 3.22 2.17 3.56 4.22 4.15 3.13 3.08 4.15 4.26 4.32 3.20 3.56 4.35 4.29 4.31 4.28 4.31 4.30 4.31 4.31 4.30 4.32 4.33 4.29 3.59 3.90
+  Sum of per-position entropies: 142.2 bits (vs 36*8=288 raw bits)
+
+--- Sample len 33..64 streaks (from block 0) ---
+  len=40  prev=b'"hash":"'  S=b'cbff8d4b3b7b35f905ef3147a7a6cb88845a774f'  next=b'","datav'
+  len=38  prev=b'Q3858469'  S=b'9$0EF8A40C-5CE8-4302-BACA-3B0B69926C69'  next=b'","rank"'
+  len=40  prev=b'"hash":"'  S=b'b154827386748057f3c87b9cb2cf80c4d8f4a6c7'  next=b'","snaks'
+  len=38  prev=b'Q3858469'  S=b'9$8DEB74C0-868A-4ADE-91F3-9D0E4155F074'  next=b'","rank"'
+  len=40  prev=b'"hash":"'  S=b'b154827386748057f3c87b9cb2cf80c4d8f4a6c7'  next=b'","snaks'
+--- Sample len 17..32 streaks (from block 0) ---
+  len=22  S=b'ea4583c18f699186700d21'
+  len=23  S=b'0b5bb680033d36ecea00dd0'
+  len=24  S=b'c7bfef1713ea771fc434a14e'
+--- Sample len 5..16 streaks (from block 0) ---
+  len= 6  S=b'Wei Wa'
+  len= 7  S=b'Man Jia'
+  len=10  S=b'2dc1d345c8'
+
+--- Info-theoretic queue-index bits ---
+  sum_a thin[a]*log2(thin[a]) = 11.64 bits/visit (vs m*log2(m) = 16.83 bits/visit, Open link = 32.00 bits/visit)
+
+============================================================
+DEEP STREAKS: distinct (60 blocks, TRAIN/DEV ONLY)
+============================================================
+n=53,996,782  m=12,148,478  lit=9,323,620 (76.75% of m, 17.27% of n)
+
+--- Streak classification ---
+  long_other_33+        :    68,356 streaks   2,630,163 visits (28.21% of lit, 21.65% of ALL m)
+  other_<33             :   596,808 streaks   2,311,947 visits (24.80% of lit, 19.03% of ALL m)
+  long_hexdash_33+      :    44,419 streaks   1,769,728 visits (18.98% of lit, 14.57% of ALL m)
+  pure_digits_<33       :   531,300 streaks   1,625,541 visits (17.43% of lit, 13.38% of ALL m)
+  hexdash_<33           :   281,458 streaks     900,641 visits ( 9.66% of lit,  7.41% of ALL m)
+  exact_uuid_36         :     2,259 streaks      81,324 visits ( 0.87% of lit,  0.67% of ALL m)
+  uuid_like_hexdash4    :       128 streaks       4,276 visits ( 0.05% of lit,  0.04% of ALL m)
+
+--- Top 12 lengths in 33..64 ---
+  len=38:   45,526 streaks ( 1,729,988 visits, 18.55% of lit)
+  len=40:   43,536 streaks ( 1,741,440 visits, 18.68% of lit)
+  len=39:    8,221 streaks (   320,619 visits,  3.44% of lit)
+  len=37:    7,522 streaks (   278,314 visits,  2.99% of lit)
+  len=41:    4,223 streaks (   173,143 visits,  1.86% of lit)
+  len=36:    2,696 streaks (    97,056 visits,  1.04% of lit)
+  len=42:      805 streaks (    33,810 visits,  0.36% of lit)
+  len=33:      600 streaks (    19,800 visits,  0.21% of lit)
+  len=34:      590 streaks (    20,060 visits,  0.22% of lit)
+  len=35:      447 streaks (    15,645 visits,  0.17% of lit)
+  len=43:      252 streaks (    10,836 visits,  0.12% of lit)
+  len=45:       70 streaks (     3,150 visits,  0.03% of lit)
+
+--- Top 10 (prev_byte, next_byte) flanking len 33..64 streaks ---
+  b'"'   .. b'"'  :   43,774 streaks
+  b'4'   .. b'"'  :    7,317 streaks
+  b'5'   .. b'"'  :    7,247 streaks
+  b'1'   .. b'"'  :    7,152 streaks
+  b'7'   .. b'"'  :    6,661 streaks
+  b'8'   .. b'"'  :    6,210 streaks
+  b'9'   .. b'"'  :    6,075 streaks
+  b'3'   .. b'"'  :    6,057 streaks
+  b'2'   .. b'"'  :    5,906 streaks
+  b'0'   .. b'"'  :    5,852 streaks
+
+--- Top 10 (len, dash_positions) inside len 33..64 streaks ---
+  (38, (10, 15, 20, 25)):   45,051 streaks
+  (39, (11, 16, 21, 26)):    7,759 streaks
+  (37, (9, 14, 19, 24)):    7,087 streaks
+  (36, (8, 13, 18, 23)):    2,259 streaks
+  (41, (13, 18, 23, 28)):    1,652 streaks
+  (40, (12, 17, 22, 27)):      843 streaks
+  (42, (14, 19, 24, 29)):      693 streaks
+  (43, (15, 20, 25, 30)):      180 streaks
+  (34, (8,)):       73 streaks
+  (39, (10, 15, 20, 25)):       72 streaks
+
+--- Hex+dash ('0-9a-fA-F-') share and transition entropy ---
+  hex+dash F[x] in lit: 7,732,379 (82.93% of lit, 63.65% of ALL m)
+  hex+dash L[x] in lit: 7,359,029 (78.93% of lit, 60.58% of ALL m)
+  hex+dash -> hex+dash lit transitions: 6,261,519 (67.16% of lit, 51.54% of ALL m)
+  H(F_next | F_cur) inside hex+dash->hex+dash: 4.190 bits/byte
+
+--- UUID-like streaks (2,387 streaks, 85,600 visits, mean len 35.86) ---
+  Per-position entropy (bits): 4.29 4.31 4.33 4.33 4.33 4.37 4.36 4.32 0.44 4.13 4.37 4.40 4.33 0.44 1.61 4.40 4.40 4.34 0.44 3.33 4.41 4.39 4.33 0.44 4.33 4.34 4.35 4.34 4.35 4.34 4.33 4.33 4.34 4.33 4.35 4.33
+  Sum of per-position entropies: 136.9 bits (vs 36*8=288 raw bits)
+
+--- Sample len 33..64 streaks (from block 0) ---
+  len=36  prev=b'ro'  S=b"pa occidentale, membro dell'Unione e"  next=b'urop'
+  len=39  prev=b'e":'  S=b'"pederal nga estado idiay Lumaud nga Eu'  next=b'rop'
+  len=35  prev=b'e":'  S=b'"nchi katika Ulaya Magharibi"},"nds'  next=b'":'
+  len=44  prev=b'e":'  S=b'"peyi ki nan pati oksidantal kontinan Ewopey'  next=b'en'
+  len=36  prev=b'\\u'  S=b'0144stwo we zachodnij Ojropie"},"pap'  next=b'":'
+--- Sample len 17..32 streaks (from block 0) ---
+  len=17  S=b'Gwlad Belg"},"nso'
+  len=17  S=b'lhika"},"roa-tara'
+  len=17  S=b'iska"},"be-tarask'
+--- Sample len 5..16 streaks (from block 0) ---
+  len=11  S=b'31","labels'
+  len= 9  S=b'3bf"},"ay'
+  len=14  S=b'Bilkiya"},"pnb'
+
+--- Info-theoretic queue-index bits ---
+  sum_a thin[a]*log2(thin[a]) = 12.35 bits/visit (vs m*log2(m) = 17.64 bits/visit, Open link = 32.00 bits/visit)
+

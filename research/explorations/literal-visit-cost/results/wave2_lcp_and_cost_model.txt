@@ -1,0 +1,78 @@
+============================================================
+WAVE 2 LCP / MULTIPLICITY / TWIN / RESIDENCY: x1 (117 blocks)
+============================================================
+n=105,298,817  m=13,042,101  lit=10,692,603 (81.99% of m)
+Monotonicity check (psi_m strictly increasing in lit F-bucket): 10,644,905 / 10,644,905 EXACT
+
+--- L-run width rw_r by LCP bucket (lit rows only) ---
+  lcp < 8     ( 5,666,533, 52.99% lit): w=1  74.3% | w=2  14.6% | w=3-4   5.0% | w=5-8   2.7% | w=9-16   3.3%
+  lcp 8..15   (   419,377,  3.92% lit): w=1  31.4% | w=2  13.9% | w=3-4  20.9% | w=5-8  16.4% | w=9-16  17.5%
+  lcp 16..63  ( 1,082,589, 10.12% lit): w=1  25.8% | w=2  12.3% | w=3-4  25.9% | w=5-8  16.9% | w=9-16  19.1%
+  lcp >= 64   ( 3,524,104, 32.96% lit): w=1   7.9% | w=2   7.3% | w=3-4  14.6% | w=5-8  23.6% | w=9-16  46.6%
+
+--- Forward-context multiplicity (full BWT LCP >= thr) on literal rows ---
+  LCP>= 4: 1:27.8% | 2:14.4% | 3-4:15.0% | 5-8:13.2% | 9-16:17.3% | 17-32: 2.8% | 33+: 9.5%
+  LCP>= 8: 1:53.0% | 2: 6.2% | 3-4:10.5% | 5-8: 9.7% | 9-16:14.4% | 17-32: 1.1% | 33+: 5.1%
+  LCP>=16: 1:56.9% | 2: 5.7% | 3-4:10.0% | 5-8: 8.8% | 9-16:13.7% | 17-32: 1.0% | 33+: 3.9%
+  LCP>=32: 1:61.2% | 2: 5.4% | 3-4: 8.6% | 5-8: 8.2% | 9-16:13.1% | 17-32: 0.7% | 33+: 2.9%
+  LCP>=64: 1:67.0% | 2: 4.6% | 3-4: 6.6% | 5-8: 7.6% | 9-16:12.4% | 17-32: 0.6% | 33+: 1.1%
+
+--- Inside lit rows with lcp >= 16 (4,606,693 = 43.08% lit, 35.32% ALL m) ---
+  Distinct LCP>=16 clusters: 917,825 (7844.7/blk, mean 5.02 lit rows/cluster)
+  mult 2..16 (sub-LIMIT): 4,082,110 (88.6% of lit_lcp16)  [of which rw==1 (diff prev byte!): 318,303, 7.8%]
+  mult >= 17 (prev differs!): 524,583 (11.4% of lit_lcp16)  [of which rw==1: 240,271, 45.8%]
+
+--- Literal twin-pair closure depth (R-ranks r,r+1 both lit, same F, nxt[r+1]=nxt[r]+1) ---
+  Base twin pairs (depth>=0): 4,183,372 (39.12% of lit, 32.08% of ALL m)
+  Surviving depth >= k: k=1:27.2% | k=2:22.2% | k=4:16.4% | k=8:11.1% | k=16: 6.0% | k=32: 1.4% | k=64: 0.0%
+
+--- OutQ16 chunk overhead & per-byte bit width ---
+  OutQ16 alloc=340.8 KiB/blk vs payload=217.7 KiB/blk (waste 123.1 KiB/blk, 1.565x; 85.5 active bytes/blk)
+  ceil(log2(thin[a])) weighted mean = 12.19 bits/visit; top-17 literal F-bytes = 76.35% of lit
+
+--- Sample lcp >= 64 literal rows (block 0) ---
+  lcp=339 rw=11 mult16= 11 L=b'9' ctx=b'26359999\x00","type":"string"},"datatype":"external-id"}],"'
+  lcp=647 rw=10 mult16= 10 L=b'd' ctx=b'hash":"d277254b645700db49d955991a8527b0bcfebb36","snaks"'
+  lcp=629 rw=10 mult16= 10 L=b'1' ctx=b'9a312fe15d7624a4f052e48cda490","snaks":{"P248":[{"snakty'
+  lcp= 96 rw= 1 mult16=  7 L=b'1' ctx=b'"Q24645192"},"type":"wikibase-entityid"},"datatype":"wik'
+  lcp=625 rw=10 mult16= 10 L=b'2' ctx=b'13cb5dc2d1fc6483eaa817c65c","snaks":{"P248":[{"snaktype"'
+
+============================================================
+WAVE 2 LCP / MULTIPLICITY / TWIN / RESIDENCY: distinct (60 blocks)
+============================================================
+n=53,996,782  m=12,148,478  lit=9,323,620 (76.75% of m)
+Monotonicity check (psi_m strictly increasing in lit F-bucket): 9,286,110 / 9,286,110 EXACT
+
+--- L-run width rw_r by LCP bucket (lit rows only) ---
+  lcp < 8     ( 4,649,310, 49.87% lit): w=1  74.5% | w=2  14.0% | w=3-4   5.6% | w=5-8   3.4% | w=9-16   2.5%
+  lcp 8..15   (   653,685,  7.01% lit): w=1  22.3% | w=2  16.6% | w=3-4  18.0% | w=5-8  20.5% | w=9-16  22.5%
+  lcp 16..63  ( 1,505,398, 16.15% lit): w=1  25.4% | w=2  14.9% | w=3-4  16.4% | w=5-8  20.1% | w=9-16  23.2%
+  lcp >= 64   ( 2,515,227, 26.98% lit): w=1   6.4% | w=2  17.9% | w=3-4  24.8% | w=5-8  26.2% | w=9-16  24.8%
+
+--- Forward-context multiplicity (full BWT LCP >= thr) on literal rows ---
+  LCP>= 4: 1:25.2% | 2:14.3% | 3-4:14.0% | 5-8:13.1% | 9-16:11.4% | 17-32: 4.4% | 33+:17.6%
+  LCP>= 8: 1:49.9% | 2:10.9% | 3-4:11.2% | 5-8:10.7% | 9-16: 7.8% | 17-32: 2.1% | 33+: 7.5%
+  LCP>=16: 1:56.9% | 2:11.3% | 3-4:10.6% | 5-8: 9.3% | 9-16: 5.9% | 17-32: 1.4% | 33+: 4.7%
+  LCP>=32: 1:65.0% | 2:10.1% | 3-4: 9.2% | 5-8: 7.6% | 9-16: 4.8% | 17-32: 0.9% | 33+: 2.5%
+  LCP>=64: 1:73.0% | 2: 8.1% | 3-4: 7.9% | 5-8: 6.2% | 9-16: 3.7% | 17-32: 0.5% | 33+: 0.6%
+
+--- Inside lit rows with lcp >= 16 (4,020,625 = 43.12% lit, 33.10% ALL m) ---
+  Distinct LCP>=16 clusters: 1,028,515 (17141.9/blk, mean 3.91 lit rows/cluster)
+  mult 2..16 (sub-LIMIT): 3,453,590 (85.9% of lit_lcp16)  [of which rw==1 (diff prev byte!): 327,377, 9.5%]
+  mult >= 17 (prev differs!): 567,035 (14.1% of lit_lcp16)  [of which rw==1: 214,677, 37.9%]
+
+--- Literal twin-pair closure depth (R-ranks r,r+1 both lit, same F, nxt[r+1]=nxt[r]+1) ---
+  Base twin pairs (depth>=0): 3,432,112 (36.81% of lit, 28.25% of ALL m)
+  Surviving depth >= k: k=1:22.7% | k=2:17.0% | k=4:10.8% | k=8: 7.3% | k=16: 4.7% | k=32: 1.4% | k=64: 0.0%
+
+--- OutQ16 chunk overhead & per-byte bit width ---
+  OutQ16 alloc=537.1 KiB/blk vs payload=395.5 KiB/blk (waste 141.6 KiB/blk, 1.358x; 96.1 active bytes/blk)
+  ceil(log2(thin[a])) weighted mean = 12.91 bits/visit; top-17 literal F-bytes = 76.20% of lit
+
+--- Sample lcp >= 64 literal rows (block 0) ---
+  lcp=134 rw=16 mult16= 10 L=b'0' ctx=b':"Q10000\x00"},"type":"wikibase-entityid"},"datatype":"wiki'
+  lcp=269 rw= 4 mult16=  4 L=b'b' ctx=b'8f6a4bdb24bbbf0657d9e7113f194923ab61","datavalue":{"valu'
+  lcp= 66 rw= 1 mult16= 53 L=b'7' ctx=b'22FDC2076","rank":"normal"},{"mainsnak":{"snaktype":"val'
+  lcp=245 rw= 6 mult16=  6 L=b'd' ctx=b'f734724d987d7","datavalue":{"value":{"time":"+2012-00-00'
+  lcp=221 rw= 8 mult16=  8 L=b'3' ctx=b'c522cd13d42633b4d0c865954b74f4b2","datavalue":{"value":{'
+

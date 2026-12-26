@@ -1,0 +1,40 @@
+EXHAUSTIVE SMALL-INPUT SANDWICH CHECK: 3,064 blocks, 16,945 interior steps verified, 0 counterexamples!
+
+============================================================
+PIGEONHOLE SANDWICH CEILING: x1 (117 blocks, TRAIN/DEV)
+============================================================
+n=105,298,817  m=13,042,101  lit=10,692,603 (81.99% of m)
+
+(A) Traced from front-known thin runs w>=3 (ZERO oracle):
+    init thin runs w>=3: 936,250 (8002.1/blk) covering 5,947,780 rows (45.60% of m), interior=4,075,280
+    total endpoint-pair checks (2 hops each): 5,650,787 (48297.3/blk); surviving=4,714,762
+    total interior literal hops PROVED/SAVED: 19,483,988 (149.39% of ALL m, 182.22% of lit)
+    net hops delta (saved - 2*ep_chk): +8,182,414 (+62.74% of m)
+
+(B) Static ceiling over ALL maximal literal R-rank-contiguous sandwiches (w>=3):
+    intervals w>=3: 691,804 (5912.9/blk); intervals w<3: 5,817,427 (49721.6/blk)
+    rows in w>=3 sandwiches: 4,211,159 (39.38% of lit, 32.29% of m)
+    STRICT interior rows (w-2): 2,827,551 (26.44% of lit, 21.68% of m)
+    interior -> interior consecutive pairs: 2,036,877 (19.05% of lit, 15.62% of m)
+    lit rows inside thin runs w>=3: 4,510,818 (42.19% of lit)
+    oracle free ceiling at 2.17 ns/visit (233-blk x1 scaled): 12.22 ms
+
+============================================================
+PIGEONHOLE SANDWICH CEILING: distinct (60 blocks, TRAIN/DEV)
+============================================================
+n=53,996,782  m=12,148,478  lit=9,323,620 (76.75% of m)
+
+(A) Traced from front-known thin runs w>=3 (ZERO oracle):
+    init thin runs w>=3: 942,017 (15700.3/blk) covering 5,319,999 rows (43.79% of m), interior=3,435,965
+    total endpoint-pair checks (2 hops each): 4,293,131 (71552.2/blk); surviving=3,351,162
+    total interior literal hops PROVED/SAVED: 9,635,481 (79.31% of ALL m, 103.34% of lit)
+    net hops delta (saved - 2*ep_chk): +1,049,219 (+8.64% of m)
+
+(B) Static ceiling over ALL maximal literal R-rank-contiguous sandwiches (w>=3):
+    intervals w>=3: 633,627 (10560.5/blk); intervals w<3: 5,257,881 (87631.4/blk)
+    rows in w>=3 sandwiches: 3,311,869 (35.52% of lit, 27.26% of m)
+    STRICT interior rows (w-2): 2,044,615 (21.93% of lit, 16.83% of m)
+    interior -> interior consecutive pairs: 1,215,142 (13.03% of lit, 10.00% of m)
+    lit rows inside thin runs w>=3: 3,738,437 (40.10% of lit)
+    oracle free ceiling at 2.17 ns/visit (233-blk x1 scaled): 4.44 ms
+

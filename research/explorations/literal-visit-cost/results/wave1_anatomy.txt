@@ -1,0 +1,222 @@
+============================================================
+DATASET: x1 (117 blocks, TRAIN/DEV ONLY)
+============================================================
+n=105,298,817  m=13,042,101  m/n=0.1239  n/m=8.07  mean_m=111,470.9
+  lit(1B)     :  10,692,603 visits (81.99%)    10,692,603 bytes (10.15%)  mean=  1.00 B/v
+  short(2-16) :   1,513,809 visits (11.61%)     8,444,867 bytes ( 8.02%)  mean=  5.58 B/v
+  long(>16)   :     835,689 visits ( 6.41%)    86,161,347 bytes (81.83%)  mean=103.10 B/v
+
+--- Text-order transition matrix (row -> col, % of row) ---
+  lit(1B)     : lit(1B)= 9,520,289 (89.04%)  short(2-16)=   691,636 ( 6.47%)  long(>16)=   480,678 ( 4.50%)
+  short(2-16) : lit(1B)=   907,882 (59.97%)  short(2-16)=   516,988 (34.15%)  long(>16)=    88,939 ( 5.88%)
+  long(>16)   : lit(1B)=   264,432 (31.64%)  short(2-16)=   305,185 (36.52%)  long(>16)=   266,072 (31.84%)
+
+--- Literal byte distribution & entropies (E0 exact) ---
+  Top 16 F[x] bytes in lit visits:
+    '4'   :    696,995 ( 6.52%, cum  6.52%)
+    '0'   :    640,637 ( 5.99%, cum 12.51%)
+    '1'   :    623,306 ( 5.83%, cum 18.34%)
+    '3'   :    594,261 ( 5.56%, cum 23.90%)
+    '2'   :    592,169 ( 5.54%, cum 29.44%)
+    '8'   :    571,082 ( 5.34%, cum 34.78%)
+    '9'   :    568,872 ( 5.32%, cum 40.10%)
+    '5'   :    568,620 ( 5.32%, cum 45.41%)
+    '6'   :    552,924 ( 5.17%, cum 50.59%)
+    '7'   :    550,194 ( 5.15%, cum 55.73%)
+    '-'   :    507,433 ( 4.75%, cum 60.48%)
+    'e'   :    309,074 ( 2.89%, cum 63.37%)
+    'a'   :    285,997 ( 2.67%, cum 66.04%)
+    'A'   :    243,737 ( 2.28%, cum 68.32%)
+    'B'   :    229,604 ( 2.15%, cum 70.47%)
+    'E'   :    216,855 ( 2.03%, cum 72.50%)
+  Top 10 L[x] bytes in lit visits:
+    '4'   :    682,143 ( 6.38%, cum  6.38%)
+    '0'   :    657,037 ( 6.14%, cum 12.52%)
+    '1'   :    612,209 ( 5.73%, cum 18.25%)
+    '3'   :    587,759 ( 5.50%, cum 23.75%)
+    '2'   :    573,377 ( 5.36%, cum 29.11%)
+    '9'   :    559,901 ( 5.24%, cum 34.35%)
+    '8'   :    540,750 ( 5.06%, cum 39.40%)
+    '5'   :    538,204 ( 5.03%, cum 44.44%)
+    '6'   :    537,500 ( 5.03%, cum 49.46%)
+    '7'   :    522,583 ( 4.89%, cum 54.35%)
+  ASCII digits '0'..'9' in lit F[x]: 5,959,060 (55.73% of lit, 45.69% of ALL m)
+  Numeric '0-9-+.T:Z' in lit F[x]:   6,585,930 (61.59% of lit, 50.50% of ALL m)
+  Pure-digit streaks: 375,048 streaks, 1,313,356 visits (12.28% of lit)
+  Pure-num streaks:   453,152 streaks, 1,857,216 visits (17.37% of lit)
+  lit F[x]==L[x]: 553,851 (5.18%)  lit->lit same byte: 501,578 (5.27%)
+  H(F|lit) = 5.015 b | H(L|lit) = 5.099 b | H(F|L,lit) = 4.382 b | H(F_next|F_cur,lit->lit) = 4.393 b | mean per-blk H(F_next|F_prev,F_cur,lll) = 3.567 b
+
+--- Literal streak lengths (text order) ---
+  len 1    :   310,465 streaks (26.48%)     310,465 visits ( 2.90% of lit)
+  len 2    :   118,755 streaks (10.13%)     237,510 visits ( 2.22% of lit)
+  len 3    :   123,374 streaks (10.52%)     370,122 visits ( 3.46% of lit)
+  len 4    :   110,031 streaks ( 9.39%)     440,124 visits ( 4.12% of lit)
+  len 5-8  :   217,987 streaks (18.59%)   1,415,424 visits (13.24% of lit)
+  len 9-16 :    99,741 streaks ( 8.51%)   1,149,088 visits (10.75% of lit)
+  len 17-32:    47,384 streaks ( 4.04%)   1,062,584 visits ( 9.94% of lit)
+  len 33-64:   144,390 streaks (12.32%)   5,691,150 visits (53.23% of lit)
+  len 65+  :       198 streaks ( 0.02%)      16,136 visits ( 0.15% of lit)
+  Total streaks: 1,172,325 (mean len 9.12)
+  Streak context (prev_class -> next_class):
+    short(2-16)  .. short(2-16) :   540,466 streaks (46.10%)   2,976,112 visits (27.83% of lit)
+    short(2-16)  .. long(>16)   :   367,408 streaks (31.34%)   5,967,177 visits (55.81% of lit)
+    long(>16)    .. short(2-16) :   151,166 streaks (12.89%)     700,141 visits ( 6.55% of lit)
+    long(>16)    .. long(>16)   :   113,263 streaks ( 9.66%)   1,048,990 visits ( 9.81% of lit)
+  Exact streak repetition (per-block, len>=2): 3,431,633 / 10,382,138 visits repeated (33.05%); distinct/blk=3331.5
+  Exact streak repetition (per-block, len>=4): 2,933,758 / 9,774,506 visits repeated (30.01%); distinct/blk=2974.4
+
+--- Thin-run width L[x] at visit x (1..16, 17=primary in thick) ---
+  lit(1B)     : w=1 45.85% | w=2 11.96% | w=3-4 10.89% | w=5-8 11.58% | w=9-16 19.72%
+  short(2-16) : w=1 17.92% | w=2 10.38% | w=3-4 14.96% | w=5-8 17.94% | w=9-16 38.80%
+  long(>16)   : w=1 44.77% | w=2 13.15% | w=3-4 10.31% | w=5-8 11.87% | w=9-16 19.90%
+
+--- Maximal literal bands (row order, queue-rank contiguous) ---
+  Total literal bands: 115,917 (990.7/blk, mean width 92.24 rows)
+  w 1    :    7,055 bands ( 6.09%)       7,055 visits ( 0.07% of lit)
+  w 2    :    4,412 bands ( 3.81%)       8,824 visits ( 0.08% of lit)
+  w 3    :    3,275 bands ( 2.83%)       9,825 visits ( 0.09% of lit)
+  w 4    :    3,112 bands ( 2.68%)      12,448 visits ( 0.12% of lit)
+  w 5-8  :    9,095 bands ( 7.85%)      58,494 visits ( 0.55% of lit)
+  w 9-16 :   15,200 bands (13.11%)     189,146 visits ( 1.77% of lit)
+  w 17-32:   18,155 bands (15.66%)     431,350 visits ( 4.03% of lit)
+  w 33-64:   19,126 bands (16.50%)     890,448 visits ( 8.33% of lit)
+  w 65+  :   36,487 bands (31.48%)   9,085,013 visits (84.97% of lit)
+  Adjacent pairs inside same lit band: 10,576,686 (98.92% of lit rows)
+    tgt R-ranks contiguous (nr1==nr0+1): 4,183,372 (39.55% of band pairs)
+    both targets are lit:                9,374,755 (88.64%)
+    both targets in SAME lit band (2-step closure): 3,604,974 (34.08%)
+  Queue-order adjacent entries with R-rank diff==1: 5,830,823 (44.71% of m); BWT-row diff==1: 5,784,711 (44.35%)
+
+--- Physical layout & cache-line (64B = 16 links) occupancy ---
+  Total 64B cache lines in links: 815,183 (6967.4/blk, 435.5 KiB/blk)
+  Lit-ONLY lines:    635,637 (77.97%)
+  Mixed lit+nonlit:  52,498 (6.44%)
+  Nonlit-ONLY lines: 127,048 (15.59%)
+  ANY literal line:  688,135 (84.41%)
+  Hop locality lit(1B)     : same 64B line  0.02% | same 4KiB page  1.90%
+  Hop locality short(2-16) : same 64B line  0.09% | same 4KiB page  6.44%
+  Hop locality long(>16)   : same 64B line  0.01% | same 4KiB page  4.54%
+
+--- Chase 96-anchor dependency depth & lane drain ---
+  Total lane-steps: 16,513,152 vs m=13,042,101 (1.2661x, waste 21.02%)
+  Segment len: min=1, max=12630, mean_max=5733.5, mean=1161.2
+  Critical-path ratio (max_seg / mean_seg): 4.98x
+  Segment literal fraction: min=0.000, max=1.000
+
+--- Boundary absorption ceiling (lit adjacent to long/short) ---
+  long -> lit:  264,432 (2.03% of m); distinct long 262.2/blk -> (long,lit) 141.1/blk (0.54x blowup)
+  lit -> long:  480,678 (3.69% of m); distinct (lit,long) 859.6/blk (3.28x blowup)
+  short -> lit: 907,882 (6.96% of m); distinct short 495.8/blk -> (short,lit) 584.1/blk (1.18x blowup)
+
+============================================================
+DATASET: distinct (60 blocks, TRAIN/DEV ONLY)
+============================================================
+n=53,996,782  m=12,148,478  m/n=0.2250  n/m=4.44  mean_m=202,474.6
+  lit(1B)     :   9,323,620 visits (76.75%)     9,323,620 bytes (17.27%)  mean=  1.00 B/v
+  short(2-16) :   2,192,880 visits (18.05%)    11,390,818 bytes (21.10%)  mean=  5.19 B/v
+  long(>16)   :     631,978 visits ( 5.20%)    33,282,344 bytes (61.64%)  mean= 52.66 B/v
+
+--- Text-order transition matrix (row -> col, % of row) ---
+  lit(1B)     : lit(1B)= 7,798,903 (83.65%)  short(2-16)= 1,139,972 (12.23%)  long(>16)=   384,745 ( 4.13%)
+  short(2-16) : lit(1B)= 1,282,074 (58.47%)  short(2-16)=   800,033 (36.48%)  long(>16)=   110,773 ( 5.05%)
+  long(>16)   : lit(1B)=   242,643 (38.39%)  short(2-16)=   252,875 (40.01%)  long(>16)=   136,460 (21.59%)
+
+--- Literal byte distribution & entropies (E0 exact) ---
+  Top 16 F[x] bytes in lit visits:
+    '0'   :    603,013 ( 6.47%, cum  6.47%)
+    '1'   :    566,900 ( 6.08%, cum 12.55%)
+    '4'   :    561,270 ( 6.02%, cum 18.57%)
+    '3'   :    512,137 ( 5.49%, cum 24.06%)
+    '2'   :    496,267 ( 5.32%, cum 29.38%)
+    '9'   :    477,754 ( 5.12%, cum 34.51%)
+    '5'   :    472,135 ( 5.06%, cum 39.57%)
+    '6'   :    461,488 ( 4.95%, cum 44.52%)
+    '8'   :    460,415 ( 4.94%, cum 49.46%)
+    '7'   :    446,058 ( 4.78%, cum 54.24%)
+    'e'   :    370,443 ( 3.97%, cum 58.22%)
+    'a'   :    363,700 ( 3.90%, cum 62.12%)
+    '-'   :    318,474 ( 3.42%, cum 65.53%)
+    'c'   :    271,974 ( 2.92%, cum 68.45%)
+    'd'   :    261,634 ( 2.81%, cum 71.26%)
+    'b'   :    245,740 ( 2.64%, cum 73.89%)
+  Top 10 L[x] bytes in lit visits:
+    '0'   :    637,288 ( 6.84%, cum  6.84%)
+    '4'   :    576,491 ( 6.18%, cum 13.02%)
+    '1'   :    555,812 ( 5.96%, cum 18.98%)
+    '3'   :    496,616 ( 5.33%, cum 24.31%)
+    '2'   :    474,854 ( 5.09%, cum 29.40%)
+    '9'   :    435,760 ( 4.67%, cum 34.07%)
+    '5'   :    426,271 ( 4.57%, cum 38.64%)
+    '8'   :    419,302 ( 4.50%, cum 43.14%)
+    '6'   :    419,250 ( 4.50%, cum 47.64%)
+    '7'   :    390,918 ( 4.19%, cum 51.83%)
+  ASCII digits '0'..'9' in lit F[x]: 5,057,437 (54.24% of lit, 41.63% of ALL m)
+  Numeric '0-9-+.T:Z' in lit F[x]:   5,412,266 (58.05% of lit, 44.55% of ALL m)
+  Pure-digit streaks: 531,300 streaks, 1,625,541 visits (17.43% of lit)
+  Pure-num streaks:   558,476 streaks, 1,796,760 visits (19.27% of lit)
+  lit F[x]==L[x]: 468,631 (5.03%)  lit->lit same byte: 417,253 (5.35%)
+  H(F|lit) = 5.045 b | H(L|lit) = 5.151 b | H(F|L,lit) = 4.360 b | H(F_next|F_cur,lit->lit) = 4.435 b | mean per-blk H(F_next|F_prev,F_cur,lll) = 3.778 b
+
+--- Literal streak lengths (text order) ---
+  len 1    :   531,099 streaks (34.83%)     531,099 visits ( 5.70% of lit)
+  len 2    :   156,397 streaks (10.26%)     312,794 visits ( 3.35% of lit)
+  len 3    :   199,505 streaks (13.08%)     598,515 visits ( 6.42% of lit)
+  len 4    :   248,831 streaks (16.32%)     995,324 visits (10.68% of lit)
+  len 5-8  :   179,705 streaks (11.79%)   1,128,787 visits (12.11% of lit)
+  len 9-16 :    72,276 streaks ( 4.74%)     789,266 visits ( 8.47% of lit)
+  len 17-32:    21,753 streaks ( 1.43%)     482,344 visits ( 5.17% of lit)
+  len 33-64:   114,990 streaks ( 7.54%)   4,469,715 visits (47.94% of lit)
+  len 65+  :       172 streaks ( 0.01%)      15,776 visits ( 0.17% of lit)
+  Total streaks: 1,524,728 (mean len 6.11)
+  Streak context (prev_class -> next_class):
+    short(2-16)  .. short(2-16) :   968,675 streaks (63.53%)   4,145,387 visits (44.46% of lit)
+    short(2-16)  .. long(>16)   :   313,391 streaks (20.55%)   4,152,019 visits (44.53% of lit)
+    long(>16)    .. short(2-16) :   171,290 streaks (11.23%)     596,183 visits ( 6.39% of lit)
+    long(>16)    .. long(>16)   :    71,350 streaks ( 4.68%)     429,823 visits ( 4.61% of lit)
+  Exact streak repetition (per-block, len>=2): 3,064,184 / 8,792,521 visits repeated (34.85%); distinct/blk=6414.9
+  Exact streak repetition (per-block, len>=4): 2,293,000 / 7,881,212 visits repeated (29.09%); distinct/blk=5553.6
+
+--- Thin-run width L[x] at visit x (1..16, 17=primary in thick) ---
+  lit(1B)     : w=1 44.54% | w=2 15.37% | w=3-4 13.38% | w=5-8 13.44% | w=9-16 13.28%
+  short(2-16) : w=1 25.53% | w=2 14.60% | w=3-4 16.14% | w=5-8 18.99% | w=9-16 24.74%
+  long(>16)   : w=1 43.97% | w=2 13.51% | w=3-4 12.73% | w=5-8 13.61% | w=9-16 16.19%
+
+--- Maximal literal bands (row order, queue-rank contiguous) ---
+  Total literal bands: 99,584 (1659.7/blk, mean width 93.63 rows)
+  w 1    :    7,347 bands ( 7.38%)       7,347 visits ( 0.08% of lit)
+  w 2    :    4,077 bands ( 4.09%)       8,154 visits ( 0.09% of lit)
+  w 3    :    2,870 bands ( 2.88%)       8,610 visits ( 0.09% of lit)
+  w 4    :    2,543 bands ( 2.55%)      10,172 visits ( 0.11% of lit)
+  w 5-8  :    8,021 bands ( 8.05%)      51,749 visits ( 0.56% of lit)
+  w 9-16 :   12,565 bands (12.62%)     155,463 visits ( 1.67% of lit)
+  w 17-32:   15,445 bands (15.51%)     366,080 visits ( 3.93% of lit)
+  w 33-64:   15,449 bands (15.51%)     715,659 visits ( 7.68% of lit)
+  w 65+  :   31,267 bands (31.40%)   8,000,386 visits (85.81% of lit)
+  Adjacent pairs inside same lit band: 9,224,036 (98.93% of lit rows)
+    tgt R-ranks contiguous (nr1==nr0+1): 3,432,112 (37.21% of band pairs)
+    both targets are lit:                7,669,290 (83.14%)
+    both targets in SAME lit band (2-step closure): 2,762,367 (29.95%)
+  Queue-order adjacent entries with R-rank diff==1: 5,346,691 (44.01% of m); BWT-row diff==1: 5,297,017 (43.60%)
+
+--- Physical layout & cache-line (64B = 16 links) occupancy ---
+  Total 64B cache lines in links: 759,311 (12655.2/blk, 790.9 KiB/blk)
+  Lit-ONLY lines:    557,068 (73.36%)
+  Mixed lit+nonlit:  44,146 (5.81%)
+  Nonlit-ONLY lines: 158,097 (20.82%)
+  ANY literal line:  601,214 (79.18%)
+  Hop locality lit(1B)     : same 64B line  0.01% | same 4KiB page  1.03%
+  Hop locality short(2-16) : same 64B line  0.02% | same 4KiB page  3.32%
+  Hop locality long(>16)   : same 64B line  0.00% | same 4KiB page  1.85%
+
+--- Chase 96-anchor dependency depth & lane drain ---
+  Total lane-steps: 15,344,256 vs m=12,148,478 (1.2631x, waste 20.83%)
+  Segment len: min=1, max=18304, mean_max=10955.8, mean=2109.1
+  Critical-path ratio (max_seg / mean_seg): 5.19x
+  Segment literal fraction: min=0.000, max=1.000
+
+--- Boundary absorption ceiling (lit adjacent to long/short) ---
+  long -> lit:  242,643 (2.00% of m); distinct long 337.4/blk -> (long,lit) 232.1/blk (0.69x blowup)
+  lit -> long:  384,745 (3.17% of m); distinct (lit,long) 1443.4/blk (4.28x blowup)
+  short -> lit: 1,282,074 (10.55% of m); distinct short 825.8/blk -> (short,lit) 1052.8/blk (1.27x blowup)
+

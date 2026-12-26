@@ -1,0 +1,59 @@
+=== e1a43808 Coffee Lake (cfl.tsv) Exact Loop Instruction Pricing ===
+
+1. spell_inline_long_avx2 (1x literal / short code, 0x5a930..0x5a95d):
+   movzx ebx, word [rcx]          | MOVZX (R32, M16)       | slots=1 ports=1*p23                lat=2
+   movzx r10d, byte [r13+rbx]     | MOVZX (R32, M8)        | slots=1 ports=1*p23                lat=2
+   cmp r10, 0xff + jne            | CMP (R64, I8)          | slots=1 ports=1*p0156              lat=0
+   shl ebx, 4                     | SHL (R32, I8)          | slots=1 ports=1*p06                lat=0
+   vmovups xmm0, [r14+rbx]        | VMOVUPS (XMM, M128)    | slots=1 ports=1*p23                lat=4
+   vmovups [rax], xmm0            | VMOVUPS (M128, XMM)    | slots=1 ports=1*p237+1*p4          lat=0
+   add rax, r10                   | ADD (R64, R64)         | MISSING
+   add rcx, 2                     | ADD (R64, I8)          | slots=1 ports=1*p0156              lat=0
+   cmp rcx, r15 + jae             | CMP (R64, R64)         | MISSING
+   Total fused issue slots (excl. macro-fused jcc=0): 7 (note: Jcc takes 0 extra when macro-fused; 4-wide floor = 1.75 cyc)
+
+2. run_out_u16_const_bits::<17, 12> (1 lane-step, 0x2a900..0x2a919):
+   mov ebp, ebx                   | MOV (R32, R32)         | MISSING
+   shr ebp, 17                    | SHR (R32, I8)          | slots=1 ports=1*p06                lat=0
+   mov word [rsp+r12+0x4a8], bp   | MOV (M16, R16)         | slots=1 ports=1*p23+1*p4           lat=0
+   and ebx, 0x1ffff               | AND (R32, I32)         | slots=1 ports=1*p0156              lat=0
+   mov ebx, [r13+rbx*4]           | MOV (R32, M32)         | slots=1 ports=1*p23                lat=2
+   Total fused issue slots per lane-step: 4 (4-wide floor = 1.00 cyc; x1.266 drain = 5.06 slots/visit)
+
+=== TRAIN/DEV vs HELD-OUT REPLICATION CHECK (E0 exact) ===
+--- x1 TRAIN/DEV (117 blocks, n=105,298,817, m=13,042,101) ---
+  lit: 10,692,603 (81.99% of m, 10.15% of n)
+  stmt_uuid: 111,256 streaks | 41.06% lit (33.66% m) | uniq=100.0%
+  sha1_40:   21,974 streaks | 8.22% lit | uniq=39.0%
+  lcp<=3: 27.78% lit | lcp<=4: 45.70% lit | lcp>=16: 43.08% lit (35.32% m)
+  sandwich w>=3 interior (w-2): 2,827,551 (26.44% lit, 21.68% m)
+  residency KiB/blk (<=256KiB L2): OutQ16=217.7 (94/117), links=435.4 (1/117), nonlit_links=78.4 (117/117)
+--- x1 HELD (116 blocks, n=104,398,845, m=13,525,480) ---
+  lit: 10,980,310 (81.18% of m, 10.52% of n)
+  stmt_uuid: 101,154 streaks | 36.34% lit (29.50% m) | uniq=100.0%
+  sha1_40:   26,986 streaks | 9.83% lit | uniq=47.8%
+  lcp<=3: 26.28% lit | lcp<=4: 42.59% lit | lcp>=16: 46.39% lit (37.66% m)
+  sandwich w>=3 interior (w-2): 3,157,328 (28.75% lit, 23.34% m)
+  residency KiB/blk (<=256KiB L2): OutQ16=227.7 (93/116), links=455.5 (0/116), nonlit_links=85.7 (116/116)
+
+  [wikidata.bz2 compressed-bit check]
+    wikidata.bz2 total: 94,839,464 bits (11,854,933 B, 431 blocks)
+    212,410 stmt_uuid x 127.6 b = 27,103,516 bits (28.6% of ENTIRE compressed file!)
+    21,474 uniq sha1_40 x 159.8 b = 3,431,545 bits (3.6% of ENTIRE compressed file!)
+    FULL x1 (233 Open blocks) sandwich w>=3 interior = 5,984,879 / 26,567,581 (22.53% of m) -> free ceiling at 2.17 ns = 12.99 ms x1
+
+--- distinct TRAIN/DEV (60 blocks, n=53,996,782, m=12,148,478) ---
+  lit: 9,323,620 (76.75% of m, 17.27% of n)
+  stmt_uuid: 63,108 streaks | 25.84% lit (19.83% m) | uniq=100.0%
+  sha1_40:   42,576 streaks | 18.27% lit | uniq=65.2%
+  lcp<=3: 25.16% lit | lcp<=4: 41.25% lit | lcp>=16: 43.12% lit (33.10% m)
+  sandwich w>=3 interior (w-2): 2,044,615 (21.93% lit, 16.83% m)
+  residency KiB/blk (<=256KiB L2): OutQ16=395.5 (1/60), links=790.9 (0/60), nonlit_links=183.9 (60/60)
+--- distinct HELD (59 blocks, n=53,097,879, m=11,868,961) ---
+  lit: 9,141,467 (77.02% of m, 17.22% of n)
+  stmt_uuid: 64,417 streaks | 26.83% lit (20.67% m) | uniq=100.0%
+  sha1_40:   42,179 streaks | 18.46% lit | uniq=65.3%
+  lcp<=3: 25.43% lit | lcp<=4: 41.76% lit | lcp>=16: 42.79% lit (32.95% m)
+  sandwich w>=3 interior (w-2): 1,947,192 (21.30% lit, 16.41% m)
+  residency KiB/blk (<=256KiB L2): OutQ16=392.9 (1/59), links=785.8 (0/59), nonlit_links=180.6 (59/59)
+

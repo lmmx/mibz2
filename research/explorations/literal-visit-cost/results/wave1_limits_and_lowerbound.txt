@@ -1,0 +1,90 @@
+============================================================
+LIMITS & ANATOMY: x1 (117 blocks, TRAIN/DEV ONLY)
+============================================================
+n=105,298,817  m=13,042,101  lit=10,692,603 (81.99% of m)
+
+--- Exact literal streak classification (with repetition split) ---
+  stmt_uuid      :  111,256 streaks (111,256 uniq) |  4,390,553 visits (41.06% lit, 33.66% m) | uniq=100.0% rep=  0.0%
+  other_lt33     :  453,278 streaks (146,553 uniq) |  2,344,170 visits (21.92% lit, 17.97% m) | uniq= 50.6% rep= 49.4%
+  hex_lt33       :  199,411 streaks ( 38,887 uniq) |  1,327,791 visits (12.42% lit, 10.18% m) | uniq= 26.4% rep= 73.6%
+  digits_all     :  375,048 streaks ( 84,768 uniq) |  1,313,356 visits (12.28% lit, 10.07% m) | uniq= 37.8% rep= 62.2%
+  sha1_40        :   21,974 streaks (  8,580 uniq) |    878,960 visits ( 8.22% lit,  6.74% m) | uniq= 39.0% rep= 61.0%
+  other_hex_33+  :    6,496 streaks (  2,132 uniq) |    232,266 visits ( 2.17% lit,  1.78% m) | uniq= 32.4% rep= 67.6%
+  prose_33+      :    4,824 streaks (  2,627 uniq) |    204,139 visits ( 1.91% lit,  1.57% m) | uniq= 54.8% rep= 45.2%
+  uuid36         :       38 streaks (     34 uniq) |      1,368 visits ( 0.01% lit,  0.01% m) | uniq= 89.5% rep= 10.5%
+
+--- SHA-1 40-hex entropy (bits/char) ---
+  all  (mean 3.989, sum 159.6/320 b): min=3.98 max=4.00
+  uniq (mean 3.996, sum 159.8/320 b): min=3.99 max=4.00
+
+--- UUID 36-char suffix entropy (bits/char) ---
+  all  (sum 127.6/288 b): 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 -0.0 4.0 4.2 4.2 4.2 -0.0 0.6 4.2 4.2 4.2 -0.0 2.5 4.2 4.2 4.2 -0.0 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2
+  uniq (sum 127.6/288 b): 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 -0.0 4.0 4.2 4.2 4.2 -0.0 0.6 4.2 4.2 4.2 -0.0 2.5 4.2 4.2 4.2 -0.0 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2 4.2
+
+--- LCP max-neighbor context length (oracle: longest shared prefix in block) ---
+  lit(1B)     : 0: 0.0% 1: 0.2% 2: 1.7% 3:25.9% 4-7:25.2% 8-15: 3.9% 16-31: 4.2% 32-63: 5.9% 64+:33.0%
+  short(2-16) : 0: 0.0% 1: 0.0% 2: 0.1% 3: 0.5% 4-7: 5.4% 8-15:14.1% 16-31:20.2% 32-63: 9.1% 64+:50.6%
+  long(>16)   : 0: 0.0% 1: 0.0% 2: 0.0% 3: 0.0% 4-7: 0.0% 8-15: 0.0% 16-31: 2.9% 32-63:20.0% 64+:77.0%
+  stmt_uuid   : 0: 0.0% 1: 0.0% 2: 1.0% 3:50.7% 4-7:42.8% 8-15: 0.1% 16-31: 0.8% 32-63: 2.5% 64+: 2.1%
+  sha1_all    : 0: 0.0% 1: 0.0% 2: 2.3% 3:15.0% 4-7: 5.3% 8-15: 0.1% 16-31: 0.4% 32-63: 0.1% 64+:76.7%
+  sha1_uniq   : 0: 0.0% 1: 0.0% 2: 9.8% 3:63.9% 4-7:22.6% 8-15: 0.2% 16-31: 1.6% 32-63: 0.6% 64+: 1.3%
+  sha1_rep    : 0: 0.0% 1: 0.0% 2: 0.0% 3: 0.0% 4-7: 0.0% 8-15: 0.0% 16-31: 0.0% 32-63: 0.0% 64+:100.0%
+
+  lit with lcp<=3: 2,970,710 (27.78% of lit, 22.78% of ALL m)  [and w=1: 2,431,298, 22.74% of lit]
+  lit with lcp<=4: 4,886,079 (45.70% of lit, 37.46% of ALL m)
+  lit with lcp>=8: 5,026,070 (47.01% of lit, 38.54% of ALL m)
+  lit with lcp>=16:4,606,693 (43.08% of lit, 35.32% of ALL m)
+
+--- Per-block physical structure residency (KiB; L2 = 256 KiB) ---
+  OutQ16 payload (2m B)           : mean= 217.7  p50= 193.2  p90= 338.6  max= 452.3  <=256KiB: 94/117
+  links (4m B)                    : mean= 435.4  p50= 386.3  p90= 677.2  max= 904.7  <=256KiB: 1/117
+  links nonlit-only (4*m_nl B)    : mean=  78.4  p50=  71.2  p90= 110.6  max= 183.6  <=256KiB: 117/117
+  compact tape (lit=1B, nl=2B+1b) : mean= 142.1  p50= 126.7  p90= 220.8  max= 297.4  <=256KiB: 111/117
+  Distinct F-bytes covering 90% of lit: mean=26.1, min=21, max=30
+  Distinct F-bytes covering 95% of lit: mean=32.6, min=27, max=36
+
+============================================================
+LIMITS & ANATOMY: distinct (60 blocks, TRAIN/DEV ONLY)
+============================================================
+n=53,996,782  m=12,148,478  lit=9,323,620 (76.75% of m)
+
+--- Exact literal streak classification (with repetition split) ---
+  stmt_uuid      :   63,108 streaks ( 63,106 uniq) |  2,408,988 visits (25.84% lit, 19.83% m) | uniq=100.0% rep=  0.0%
+  other_lt33     :  595,730 streaks (143,834 uniq) |  2,294,712 visits (24.61% lit, 18.89% m) | uniq= 49.0% rep= 51.0%
+  sha1_40        :   42,576 streaks ( 27,764 uniq) |  1,703,040 visits (18.27% lit, 14.02% m) | uniq= 65.2% rep= 34.8%
+  digits_all     :  531,300 streaks ( 94,456 uniq) |  1,625,541 visits (17.43% lit, 13.38% m) | uniq= 30.8% rep= 69.2%
+  hex_lt33       :  282,536 streaks ( 52,285 uniq) |    917,876 visits ( 9.84% lit,  7.56% m) | uniq= 32.9% rep= 67.1%
+  prose_33+      :    5,104 streaks (  4,087 uniq) |    216,276 visits ( 2.32% lit,  1.78% m) | uniq= 80.5% rep= 19.5%
+  uuid36         :    2,259 streaks (  2,030 uniq) |     81,324 visits ( 0.87% lit,  0.67% m) | uniq= 89.9% rep= 10.1%
+  other_hex_33+  :    2,115 streaks (  1,094 uniq) |     75,863 visits ( 0.81% lit,  0.62% m) | uniq= 51.6% rep= 48.4%
+
+--- SHA-1 40-hex entropy (bits/char) ---
+  all  (mean 3.995, sum 159.8/320 b): min=3.99 max=4.00
+  uniq (mean 3.998, sum 159.9/320 b): min=3.99 max=4.00
+
+--- UUID 36-char suffix entropy (bits/char) ---
+  all  (sum 132.9/288 b): 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 -0.0 3.9 4.3 4.3 4.3 -0.0 1.3 4.3 4.3 4.3 -0.0 3.0 4.3 4.3 4.3 -0.0 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3
+  uniq (sum 132.8/288 b): 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 -0.0 3.9 4.3 4.3 4.3 -0.0 1.3 4.3 4.3 4.3 -0.0 3.0 4.3 4.3 4.3 -0.0 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3 4.3
+
+--- LCP max-neighbor context length (oracle: longest shared prefix in block) ---
+  lit(1B)     : 0: 0.0% 1: 0.3% 2: 1.6% 3:23.3% 4-7:24.7% 8-15: 7.0% 16-31: 8.1% 32-63: 8.0% 64+:27.0%
+  short(2-16) : 0: 0.0% 1: 0.0% 2: 0.1% 3: 0.3% 4-7: 7.6% 8-15:16.2% 16-31:24.4% 32-63:21.4% 64+:30.0%
+  long(>16)   : 0: 0.0% 1: 0.0% 2: 0.0% 3: 0.0% 4-7: 0.0% 8-15: 0.0% 16-31: 6.9% 32-63:31.3% 64+:61.8%
+  stmt_uuid   : 0: 0.0% 1: 0.0% 2: 0.9% 3:52.0% 4-7:41.5% 8-15: 0.1% 16-31: 2.6% 32-63: 2.0% 64+: 0.8%
+  sha1_all    : 0: 0.0% 1: 0.0% 2: 0.1% 3:29.4% 4-7:18.4% 8-15: 0.3% 16-31: 0.6% 32-63: 0.7% 64+:50.6%
+  sha1_uniq   : 0: 0.0% 1: 0.0% 2: 0.2% 3:58.6% 4-7:36.6% 8-15: 0.6% 16-31: 1.1% 32-63: 1.4% 64+: 1.5%
+  sha1_rep    : 0: 0.0% 1: 0.0% 2: 0.0% 3: 0.0% 4-7: 0.0% 8-15: 0.0% 16-31: 0.0% 32-63: 0.0% 64+:99.9%
+
+  lit with lcp<=3: 2,346,286 (25.16% of lit, 19.31% of ALL m)  [and w=1: 1,941,870, 20.83% of lit]
+  lit with lcp<=4: 3,845,801 (41.25% of lit, 31.66% of ALL m)
+  lit with lcp>=8: 4,674,310 (50.13% of lit, 38.48% of ALL m)
+  lit with lcp>=16:4,020,625 (43.12% of lit, 33.10% of ALL m)
+
+--- Per-block physical structure residency (KiB; L2 = 256 KiB) ---
+  OutQ16 payload (2m B)           : mean= 395.5  p50= 403.3  p90= 441.4  max= 470.7  <=256KiB: 1/60
+  links (4m B)                    : mean= 790.9  p50= 806.5  p90= 882.8  max= 941.4  <=256KiB: 0/60
+  links nonlit-only (4*m_nl B)    : mean= 183.9  p50= 182.3  p90= 216.2  max= 232.5  <=256KiB: 60/60
+  compact tape (lit=1B, nl=2B+1b) : mean= 268.4  p50= 271.3  p90= 302.9  max= 322.9  <=256KiB: 16/60
+  Distinct F-bytes covering 90% of lit: mean=28.6, min=25, max=32
+  Distinct F-bytes covering 95% of lit: mean=34.8, min=31, max=39
+
