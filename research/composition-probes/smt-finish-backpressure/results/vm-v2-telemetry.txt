@@ -1,0 +1,21 @@
+=== Verification & Error Parity (smt_v2) ===
+  OK corpus text_2m_9: 2000000 B, fnv64=8812eb254c0ad401
+  OK corpus text_2m_1: 2000000 B, fnv64=8812eb254c0ad401
+  OK corpus records_2m_9: 2000000 B, fnv64=b1d632dc7289b4f7
+  OK corpus random_1m_9: 1000000 B, fnv64=58471b7166b68aeb
+  OK corpus rle_gt_900k_9: 970000 B, fnv64=85c620d5c1cfe2c3
+  OK corpus multistream_1_7_5: 267789 B, fnv64=2a6b1574028a6635
+  OK malformed/error parity: 51/51 cases exact
+  OK multi-epoch growth matrix: 80/80 cases exact (no re-decode)
+  OK reservation refusal after real writes (grow_toward retries=21)
+  OK late corruption after multiple growths (gcalls=3, err=Error { kind: StreamCrc { stored: 1383723708, computed: 1383707324 }, block: Some(4), bit: Some(2341848) })
+  OK exit-wakeup stress: 500/500 runs on 2-block multistream (no deadlock)
+
+=== Mixed Alternating Corpus Telemetry (VM-only 4-vCPU non-SMT; 64 blocks = 28800246 B) ===
+{"arm":"v2_ge_W40_inf","wall_ms":84.20,"usr_ms":180,"sys_ms":20,"minflt":10674,"rss_kb":121432,"epochs":1,"pk_pend_s":23,"pk_pend_mib":5.29,"pk_emit_s":0,"pk_free_s":28,"pk_live":28,"locks":390,"wakes_p":0,"wakes_f":81,"waits_p":0,"waits_f":27,"local_pct":22.9,"steals":0,"elastic":6,"free_drops":0,"pre_shrinks":0}
+{"arm":"v2_ge_W40_B4M","wall_ms":100.37,"usr_ms":210,"sys_ms":30,"minflt":10905,"rss_kb":121432,"epochs":1,"pk_pend_s":20,"pk_pend_mib":5.25,"pk_emit_s":0,"pk_free_s":8,"pk_live":22,"locks":390,"wakes_p":1,"wakes_f":80,"waits_p":1,"waits_f":25,"local_pct":26.0,"steals":0,"elastic":6,"free_drops":21,"pre_shrinks":64}
+{"arm":"v2_ge_W16_B4M","wall_ms":69.38,"usr_ms":170,"sys_ms":20,"minflt":9001,"rss_kb":127320,"epochs":1,"pk_pend_s":16,"pk_pend_mib":5.17,"pk_emit_s":0,"pk_free_s":8,"pk_live":17,"locks":390,"wakes_p":38,"wakes_f":47,"waits_p":4,"waits_f":25,"local_pct":28.1,"steals":0,"elastic":11,"free_drops":14,"pre_shrinks":64}
+{"arm":"v2_ol_4F_thr1_B4M","wall_ms":69.83,"usr_ms":180,"sys_ms":10,"minflt":7475,"rss_kb":129024,"epochs":1,"pk_pend_s":17,"pk_pend_mib":4.38,"pk_emit_s":15,"pk_free_s":8,"pk_live":22,"locks":392,"wakes_p":0,"wakes_f":98,"waits_p":0,"waits_f":61,"local_pct":40.6,"steals":52,"elastic":4,"free_drops":26,"pre_shrinks":64}
+{"arm":"v2_ol_4F_thr2_B4M","wall_ms":78.50,"usr_ms":200,"sys_ms":20,"minflt":8423,"rss_kb":134524,"epochs":1,"pk_pend_s":20,"pk_pend_mib":5.25,"pk_emit_s":18,"pk_free_s":8,"pk_live":25,"locks":392,"wakes_p":96,"wakes_f":98,"waits_p":2,"waits_f":41,"local_pct":62.5,"steals":24,"elastic":1,"free_drops":31,"pre_shrinks":64}
+{"arm":"v2_ol_4F_B2M_shr","wall_ms":80.61,"usr_ms":190,"sys_ms":40,"minflt":7269,"rss_kb":135408,"epochs":1,"pk_pend_s":14,"pk_pend_mib":3.51,"pk_emit_s":12,"pk_free_s":6,"pk_live":18,"locks":392,"wakes_p":37,"wakes_f":98,"waits_p":1,"waits_f":63,"local_pct":78.1,"steals":14,"elastic":1,"free_drops":28,"pre_shrinks":64}
+all_exit=0

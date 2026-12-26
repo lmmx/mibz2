@@ -1,0 +1,14 @@
+category	metric	value	source	notes
+bug_audit	smt_v1_final_block_deadlock	exit=124 (timeout 6s, iter 0)	vm_repro	0d055ac5 candidate_smt.rs omits notify_all() when st.front == st.pending.len(); main thread stuck in __futex_wait
+bug_audit	smt_v1_other_defects	5 defects fixed in smt_v2	code_audit	spawn-failure deadlock; no multi-epoch growth; unbounded pending bytes/free pool; waiter-blind condvars; missing owner-locality/f_n clamp
+data_audit	open_plan_us_cfs_quantum	min4 378.93ms (cv 0.564) -> deq 348.42ms (cv 0.251)	block-audit.json	7 Open blocks retained +4ms VM CFS quantum across 4 copies; 4 dropped on 5th obs (wd-x1)
+data_audit	open_correlations	plan~in=0.939, plan~fwarm=0.894, lag1=0.669	block-audit.json	clean Open blocks; tiny(0B)/Open(343KiB) alternate ~1:1
+data_audit	unbounded_W40_residency	13.39 MiB mean / 22.18 MiB max Open / 61.09 MiB worst	block-audit.json	exceeds 20 MiB i9 L3 on bursts or post-900KiB fallback pre_cap retention
+replay	tiny_block_slot_starvation	W16=115.67ms vs W40+B4M=97.15ms (+18.5ms)	sim-smt-results.json	Scenario B (800P/409F, aP=1.20, aF=1.35); byte-cap avoids counting 0B tiny blocks (peak 4.29 MiB, HoL 0.0 cm)
+replay	sibling_local_steal_threshold	thr=1 70.7% (9.11cm) vs thr=2 7.8% (0.01cm)	sim-smt-results.json	10P+10F W40+B4M; thr=2 keeps all heavy Open blocks owner-local at equal wall (95.49 vs 95.44 ms)
+replay	strict_vs_elastic_10P_4F	strict=140.58ms vs elastic=105.43ms	sim-smt-results.json	Scenario B; strict regresses +14.8ms vs base 125.77ms
+replay	falsifier_symmetric_alpha	promote<=1.72-1.80 (eta>=+0.11..+0.15); stop>=1.96 (eta<=+0.02)	sim-smt-results.json	W40+B4M priced c_xfer=15us l3_lambda=0.04; Scenarios A/B/C
+replay	hyp_vs_actual_gap	87.3ms fungible vs 98.5-101.4ms role-bound (11-14% gap)	sim-smt-results.json	Scenario B aP=1.25 aF=1.50 (eta=+0.467); SMT Finish-split alone cannot reach 83.88ms
+verify	smt_v2_parity_and_growth	6/6 corpora, 51/51 err, 80/80 multi-epoch, 500/500 exit-stress	vm-v2-telemetry.txt	#![forbid(unsafe_code)], 0 warnings, exact StreamCrc error parity after growth, grow_toward retries=21
+telemetry	smt_v2_owner_local_pct	22.9% (ge) -> 40.6% (thr1) -> 62.5% (thr2 B4M) -> 78.1% (thr2 B2M)	vm-v2-telemetry.txt	VM-only 4vCPU non-SMT 64-block alternating corpus; sys_ms=10-40ms; shrink_pre_over=640KiB churned all 64 blocks (raise to >=1MiB)
+proposal	minimal_i9_screen	5 cells unpin+diag_pin (~18-22m, NOT queued)	QUALIFICATION_PROPOSAL.md	no CPU-model-specific production dispatch; wait for #4104/#4105/#4106
