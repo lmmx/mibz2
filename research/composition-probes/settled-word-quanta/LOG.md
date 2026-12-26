@@ -1899,3 +1899,68 @@ each split and layout. Require a new closing policy to beat Range
 on all four for a preference. Forecast best weaker held incremental
 gain −0.04 to +0.10 ms. Keep adverse stress visible. This screen
 cannot authorize a second physical attempt.
+
+## F20 held geometry and pre-build correction, 07:42 UTC
+
+All [186,695 held jumps](results/f18/held.json) fit the rebased
+window. 94.50% fit from tile start. [Corrected control](results/f18/control-held.json)
+subtracts 0.0742 ms from the held x4 estimate. FI is now
+0.3562/0.1135 ms and Offset 0.7057/0.4631, D/J. This check
+was after selection commit 8cf2cb0b3. No change to the pin.
+
+**Forecast miss before code.** The compact close cannot assume
+the unshifted fourth lane has degree ≤94. The incoming group
+may put any 128 bits there. Multiplying its arbitrary high 64
+bits by the 32-bit factor for eight bytes can itself create
+bits above 63. Shifting the other three lanes takes six products.
+Multiply the fourth high half as well. Now the combined high
+part fits 31 bits. One final product can fold it into 64 bits.
+That is **eight** total rather than seven. Charge at least the
+extra product and merge (two slots per compact close) against
+47, in addition to any further terminal excess. Check every
+individual bit of all four lanes. No other design promoted and
+no lowering observations used in this correction.
+
+## F17 final and F20 first paths, 07:58 UTC
+
+[Complete F17](BATCH.md#f17-outcome). All twelve builds match
+the expected records on every block and case. The selection
+rule retains only Offset. Its held increment is +0.3496 ms D/J
+against FI. Repeat's smaller +0.278 / +0.301 misses the extra
+classifier requirement. Vector is negative on J. The earlier
+misses of the 4–6 instruction budget stand. The F18 correction
+is shared. All these wall figures are static projections.
+
+F20's [c02 control](results/f20/control-c02.jsonl) agrees on
+503 blocks in all four configurations. Six of 350 Programs were
+admitted (1.71%, in the predicted range). [Independent prediction](results/f20/expected.json)
+puts the CRC read cut at only 0.83% there. Products rise 0.10%
+on Range. Carry has no marked fallbacks on any observed input.
+In the fitted splits there are 9 / 4 unmarked nonempty tiles.
+Check all predictions against the actual per-block counters.
+
+First [compiled results](results/f20/first-routes.json).
+Analysing the Offset control originally compared addresses to
+the FI version of the shared F18 record. Require the same arc
+costs but compare addresses and binary hash to the Offset row.
+Range has a continuing jump of **62 / 63**, prefix and post
+groups 27 / 28, no inner calls. Its 234-instruction close
+includes return. In J the post group entry rises to five.
+The full grouped short path remains 61 / 63. First matched D
+passes 1,537 lane states, 579 constructed tile calls and 452
+old assignments. Complete the matrix, including all refusals.
+
+**F20 outer accounting before aggregation.** There are 96
+anchored segments in every nonfallback Program. Enumerate
+successful emit paths between page calls with segment edges
+separate from regular page edges. Charge the final indexing
+helper and any inlined close. If the two boundary counts do
+not add independently, resolve the segment tails exactly or
+use the costlier feasible bound for trial, cheaper for control.
+Predict 0–6 additional instructions per page and 8–36 per
+framed tile net of the page. Include eight extra zeroed bytes
+per active block. For Carry give retired stock calls at most
+the repeated full step price. Charge unmarked prefix and calls
+as well. Use a zero-retirement sensitivity. Do not use credit
+for removing an empty stock call's body. All F20 rules still
+apply. PR #4101 remains open at the same pin with no review.

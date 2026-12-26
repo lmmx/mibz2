@@ -24,19 +24,24 @@ Four lists priced 37, 40, 46 and 44 designs before building two, two,
 two and three. The first six failed the static rule. The last three
 passed. Selected FIUW8 avoids 39.36% of the CRC output reads and
 36.01% of the products on held Wikidata Programs, including fallback
-and setup. Its modelled x4 saving in the weaker held layout is just
-0.188 ms. The [i9 protocol](i9/README.md) freezes how to test that.
+and setup. Its original modelled x4 saving in the weaker held layout
+was 0.188 ms. The [i9 protocol](i9/README.md) freezes how to test that.
 The selection and its evidence precede any new physical result.
 [PR #4101](https://github.com/lmmx/mibz2/pull/4101) holds the
 isolated submission at 2622ecdb078c. Its [CI gate](results/f14/checks.json)
 passed. Independent review is still required for the workstation.
 
-A fifth list of 37 prices tests a single destination bound for
-eight copies. All four Offset builds match the original survivor.
-[The next pass](WINDOWS.md) also identifies a common optimism in
-the earlier estimates. Charging actual mixed CRC paths subtracts
-another 0.077 ms from every positive training result, including
-FIUW8. The extra work here leaves the submitted branch fixed.
+The [fifth list](BATCH.md) prices 37 designs. One destination
+bound for eight copies survives. All twelve builds match the
+earlier results. Both literal classifiers miss their cost targets.
+Charging [actual mixed CRC paths](WINDOWS.md) subtracts 0.077 /
+0.074 ms in training / held from all the original positive
+estimates. FIUW8 then saves **0.114 ms** in the weaker held
+layout and Offset **0.463 ms** in the same model. Both can lose
+under adverse cost assumptions. The [sixth list](TILE-PRICES.md)
+prices fifty ways to shorten the CRC jumps and reduce tile
+closures. Three are under test. All work after submission leaves
+the i9 branch and decision rule fixed.
 
 ## Start at the actual consumer
 

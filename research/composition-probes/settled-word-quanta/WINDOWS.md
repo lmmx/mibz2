@@ -126,3 +126,17 @@ python3 "$p/tile_control.py"
 The analysis uses released machine code and source-derived event
 counts. The static windows never turn into a wall-time result on
 their own. F14 retains the submitted pin and separate physical rule.
+
+## Held confirmation after committing the F19 list
+
+[Held counts](results/f18/held.json) reproduce the same geometry.
+All 186,695 jumps fit the rebased window. Without rebasing only
+176,427 do. Of the 659,089 complete regular groups on marked tiles,
+492,432 (74.71%) belong to post-jump runs with at least four groups.
+Training had 436,671 of 654,830 (66.68%). Powers fit under 2,048
+for 186,674 jumps. A smaller table would still require the rare
+escape. The [additional cost](results/f18/control-held.json) is
+0.0742 x4 ms in each layout. FIUW8 retains +0.356 / +0.114 ms,
+Offset +0.706 / +0.463. These are model projections against the
+default. Run the geometry and control commands with `--split held`
+to reproduce the correction.

@@ -1,0 +1,167 @@
+{
+  "Offset": {
+    "cases": "ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722",
+    "exact": "abb4f287211d6f043954d6df4f91f161955a1b4e5ebdecc0fef44b4d2420ae6e",
+    "streams": {
+      "c03": {
+        "hits": 0,
+        "ref": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "rows": 427,
+        "sha": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "tests": 0
+      },
+      "c04": {
+        "hits": 0,
+        "ref": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "rows": 462,
+        "sha": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "tests": 0
+      },
+      "c05": {
+        "hits": 0,
+        "ref": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "rows": 462,
+        "sha": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "tests": 0
+      },
+      "c06": {
+        "hits": 0,
+        "ref": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "rows": 400,
+        "sha": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "tests": 0
+      },
+      "c07": {
+        "hits": 0,
+        "ref": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "rows": 372,
+        "sha": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "tests": 0
+      },
+      "wikidata": {
+        "hits": 0,
+        "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "rows": 431,
+        "sha": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "tests": 0
+      },
+      "wikidata-x4": {
+        "hits": 0,
+        "ref": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "rows": 1724,
+        "sha": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "tests": 0
+      }
+    }
+  },
+  "Repeat": {
+    "cases": "ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722",
+    "exact": "8580913837b565d8a6cb93e89ceb386cb86bbc85622ca8d5a8c5ece505e667a2",
+    "streams": {
+      "c03": {
+        "hits": 61442,
+        "ref": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "rows": 427,
+        "sha": "bfa26bee7647b1334c4141e6d2d46a45be9c47a0a9c9a42ff169eb9e87476bee",
+        "tests": 140644
+      },
+      "c04": {
+        "hits": 94227,
+        "ref": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "rows": 462,
+        "sha": "e80a333e61f73161475ef353edddb117f4bb1dc8295d1fe5ec393922b336a693",
+        "tests": 194829
+      },
+      "c05": {
+        "hits": 42876,
+        "ref": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "rows": 462,
+        "sha": "8caea80818bd53e0a06ad1994761daa848e2989bf05f77a813134f2e48caaf16",
+        "tests": 93034
+      },
+      "c06": {
+        "hits": 56247,
+        "ref": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "rows": 400,
+        "sha": "d20e312c4083eefa265f664ffa1f84dc261acf94e7b84ccdeb5bcd8f3a77db9f",
+        "tests": 116964
+      },
+      "c07": {
+        "hits": 5326,
+        "ref": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "rows": 372,
+        "sha": "0f17569578ca7bafb025e2926137b1e728713045a241cf14056f4b7118a6fb5a",
+        "tests": 11890
+      },
+      "wikidata": {
+        "hits": 1165329,
+        "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "rows": 431,
+        "sha": "eacaa3287cb4e8b8f1639caf49337d3f1fd490bc41d35faf9ddd03ef52ebb070",
+        "tests": 2263474
+      },
+      "wikidata-x4": {
+        "hits": 4661316,
+        "ref": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "rows": 1724,
+        "sha": "61e818caed0d2f7ff5fff83e5ea299107c88104ab8f26ecd118cf25675d3d146",
+        "tests": 9053896
+      }
+    }
+  },
+  "Vector": {
+    "cases": "ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722",
+    "exact": "5cbb5ce0a206388da428fa7d35fd90ecb3d914706a681e47e88978f4cf676bb9",
+    "streams": {
+      "c03": {
+        "hits": 66903,
+        "ref": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "rows": 427,
+        "sha": "4b0912528b61acc0021619e879ccf888046c91e02e82cf0ea96110a575239919",
+        "tests": 217776
+      },
+      "c04": {
+        "hits": 105122,
+        "ref": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "rows": 462,
+        "sha": "8ced53ba27e963ab7f7cbbbeb0875de18788486c0557662822560ebde105aee4",
+        "tests": 305522
+      },
+      "c05": {
+        "hits": 51018,
+        "ref": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "rows": 462,
+        "sha": "6aa2cbf26b0eee3b749f2c05c1811798b6e31d061990d120fe54881e0ffa5f8d",
+        "tests": 144693
+      },
+      "c06": {
+        "hits": 62365,
+        "ref": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "rows": 400,
+        "sha": "57c166bc03389224b69b45bff4d8c4c1827ae6245a24b9fc0ca38f8662bc8cd5",
+        "tests": 186908
+      },
+      "c07": {
+        "hits": 5811,
+        "ref": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "rows": 372,
+        "sha": "fce63b94bc1aaa0d8088b1d23e9c0c1b41b7404bd99b62b27003b5ebdd37ddf7",
+        "tests": 18328
+      },
+      "wikidata": {
+        "hits": 1342744,
+        "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "rows": 431,
+        "sha": "a6e40cfff9b23a52b19218d6b8edd36750771a7074e77fe3544850d3aa628292",
+        "tests": 3874540
+      },
+      "wikidata-x4": {
+        "hits": 5370976,
+        "ref": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "rows": 1724,
+        "sha": "043d5206fc4360f8f4f52bcf90bbc3bb5ee1b7429689da63e89153de531f5048",
+        "tests": 15498160
+      }
+    }
+  }
+}

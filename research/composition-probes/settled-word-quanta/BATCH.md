@@ -143,3 +143,59 @@ cmp "$p/results/f15/full.json" "$SQ_DIR/ordered.json"
 python3 "$p/batch_prices.py"
 python3 "$p/batch_audit.py"
 ```
+
+## F17 outcome
+
+**Keep Offset only.** The short run starts inside a proved view.
+A complete eight-code group of widths 0 through 16 advances by at
+most 128 bytes. In a group interrupted by a long code only the
+preceding short widths advance the offset. Narrow once at entry,
+then add each width directly. The [safe kernel](batch_group.rs)
+retains the long escape, small suffix and exact tail. The compiled
+full group takes 61 / 63 instructions in D / J, down from 68 / 71
+with no extra stack traffic. This is a common decision lifted
+from the store loop. It does not depend on guessing the next code.
+
+Here the gains are **estimates** of incremental x4 ms saved vs
+FIUW8. The [held prices and decision](results/f17/decision.json)
+use every actual exit position from the [independent replay](batch_counts.py).
+The common [mixed CRC correction](WINDOWS.md) cancels in these
+differences. A negative number means extra cost.
+
+| Candidate | Train paper | Train D / J | Held paper | Held D / J | Held J, adverse branch cost |
+|---|---:|---:|---:|---:|---:|
+| Offset | +0.371 | +0.362 / +0.362 | +0.359 | +0.350 / +0.350 | +0.350 |
+| Vector | +0.370 | +0.102 / −0.029 | +0.341 | +0.080 / −0.047 | −0.629 |
+| Repeat | +0.472 | +0.306 / +0.327 | +0.436 | +0.278 / +0.301 | −0.116 |
+
+The prior +0.10 to +0.43 ms held range included the winner. It
+missed on the ranking. An all-literal hit costs 13 / 15 instructions
+for Vector, 13 / 13 for Repeat. In held the hit rates are 34.59%
+and 51.12%. But the failed vector test costs 7 / 8 and 8 / 7
+respectively, above the 4–6 forecast. Vector's exit on an initial
+small head in J is also one above the eight-slot allowance.
+[Code paths](results/f17/routes.json) retain the earlier seed
+and insertion costs. Broad stress still reverses the total gain
+even on Offset. There is no workstation timing here.
+
+All [three candidates](results/f17/exact.json) match the control
+at every block in the [matched feature](results/f17/f17-verify-aot.out)
+and [portable](results/f17/f17-verify-portable.out) builds in both
+layouts. This includes all seven streams, x4's 1,724 blocks, 452
+boundary assignments, 425 mutated inputs, 402 refusals and 198
+budget queries. Additional [group checks](batch_edges.rs) cover all
+524,288 single substitutions, 19,520 pages across 64 alignments,
+the exact observer counts and malformed tapes. In c03 only 11 of
+364 Programs qualify. It saves 1.34% of the CRC reads and 0.42% of
+the products. The [whole-stream census](results/f17/read.json)
+includes speculation on refusals and reports product increases in
+c05, c06 and c07. These are limits on transfer across inputs.
+
+```sh
+python3 "$p/batch.py" code
+python3 "$p/batch.py" verify
+python3 "$p/batch.py" verify --portable
+python3 "$p/batch_counts.py" --verify
+python3 "$p/batch_routes.py"
+python3 "$p/batch_screen.py"
+```
