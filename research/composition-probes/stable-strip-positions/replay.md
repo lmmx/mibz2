@@ -32,7 +32,7 @@ python3 "$P/profile.py" "$W" stock 217 117 "$W/P0"
 Expected SHA-256 digests follow. Absolute paths, allocator alignment
 and process IDs can change individual binary or raw simulator digests.
 Use the census and disassembly, not a binary hash alone, to confirm
-the route. Raw simulations are intentionally kept outside the tree.
+the route. The [handoff archive](archive/README.md) preserves the original raw simulations.
 
 | file | SHA-256 |
 |---|---|

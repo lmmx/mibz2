@@ -1,5 +1,9 @@
 # Stable strip positions on the direct route
 
+**Paused by request.** Start with [HANDOFF.md](HANDOFF.md) and the
+[archived raw records](archive/README.md). H81 is the best software
+screen so far. The separate hardware registration still pins W1.
+
 Investigation `decoder-composition--stable-strip-positions`.
 The question is whether the stable strip ordinals already available to
 the MTF front can serve both elimination and the final band consumer.
@@ -437,3 +441,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P72](P72.md) checks local split recovery using only in-range endpoints.
 - [P73](P73.md) proves two one-way slot schedules with permanent bottom destinations on the captured steps.
 - [P74](P74.md) prices the actual width updates and maps them to the cheaper common body.
+- [P75](P75.md) freezes the slot supply checks. **Unfinished** at handoff.

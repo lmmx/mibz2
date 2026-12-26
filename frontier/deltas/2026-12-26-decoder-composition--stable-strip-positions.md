@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,round3.md,Q3.md,B4.md,P17.md,S10.md,round4.md,L14.md,L17.md,round5.md,D04.md,D02.md,P29.md,P30.md,P31.md,P32.md,P33.md,P34.md,P35.md,P36.md,P37.md,P38.md,P39.md,P40.md,round6.md,positions.md,F01.md,F03.md,P41.md,P42.md,P43.md,P44.md,P45.md,P46.md,P47.md,P48.md,P49.md,P50.md,P51.md,P52.md,P53.md,P54.md,P55.md,P56.md,P57.md,P58.md,P59.md,round7.md,gaps.md,X72.md,C71.md,P60.md,P61.md,P62.md,round8.md,H81.md,K84.md,P63.md,P64.md,P65.md,P66.md,P67.md,P68.md,round9.md,V91.md,V92.md,results/,i9/}, control 935239c7f, W1 forecast 442d1011d
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,round3.md,Q3.md,B4.md,P17.md,S10.md,round4.md,L14.md,L17.md,round5.md,D04.md,D02.md,P29.md,P30.md,P31.md,P32.md,P33.md,P34.md,P35.md,P36.md,P37.md,P38.md,P39.md,P40.md,round6.md,positions.md,F01.md,F03.md,P41.md,P42.md,P43.md,P44.md,P45.md,P46.md,P47.md,P48.md,P49.md,P50.md,P51.md,P52.md,P53.md,P54.md,P55.md,P56.md,P57.md,P58.md,P59.md,round7.md,gaps.md,X72.md,C71.md,P60.md,P61.md,P62.md,round8.md,H81.md,K84.md,P63.md,P64.md,P65.md,P66.md,P67.md,P68.md,round9.md,V91.md,V92.md,P69.md,P70.md,P71.md,P72.md,P73.md,P74.md,P75.md,HANDOFF.md,archive/,results/,i9/}, control 935239c7f, W1 forecast 442d1011d
 
 # Use stable order to remove reconstructions
 
@@ -37,4 +37,4 @@ pairs or ordinals. All ten-thread streams and 1,606 faults exact.
 K84 STOP. H81 held −.607/−.379% vs −.36% over X72, cum
 −3.41/−3.38% vs stock. P67 bounds the inlined S install.
 36 prices fd22fd37a. V91/V92 4587902c1 issue B on L and skip
-the S scan. Both exact but lose on nodes. Next test P71 roots.
+the S scan. Both lose. P73 slots agree. Paused before P75. See HANDOFF.md.
