@@ -30,6 +30,8 @@ evidence: `evidence` branch at cc4476ae5801453a1952c7dfad83e2ebe0e7a74c, settled
 
 **Repair.** Every block the streaming routes ask about is now sampled, whatever its share of literals. The 16% limit is unchanged. On a 4-CPU VM with CI's file, `runs` goes from 1.083, 1.061 and 1.063 of the build without the feature to 1.001 [0.988, 1.014], 1.001 [0.988, 1.015] and 0.986 [0.972, 1.000] at 1, 2 and 4 threads (80 rounds). Wikidata x1 pays 0.19% more instructions, 2,772 M against 2,767 M, where the feature saves 7%. In a sweep of `runs`, `text`, `records` and Wikidata cut to 70,000 to 890,000 rows, only two `text` blocks, of 610,000 and 679,000 rows, are still read and then refused, once in their file.
 
+**At the repaired head CI's bench agrees, with a small cost on `random`.** At 2565e5d3 (EPYC 7763, 10 rounds) `runs` is +0.6%, −0.4% and +0.8% at 1, 2 and 4 threads, each interval including no change, and Wikidata is −4.4% [−7.9, −0.8], −5.3% [−6.9, −3.7] and −6.9% [−8.7, −5.1]. `random` is 1.5% [0.7, 2.3] slower at 1 thread and 2.4% [1.6, 3.4] at 4, and unresolved at 2, +0.9% [−2.8, +4.7]. The i9 read it at 0.985 and 0.987 at 1 and 4 threads. PERFORMANCE-POLICY section 2 rule 3 accepts a secondary loss of up to 5%, and asks that it be listed.
+
 **What stays open.** The i9 has not run the repaired source; its Wikidata cells carry over only as far as that 0.19% allows. How this composes with #3923's pool from 8 threads is not measured on the i9, and the two results must not be multiplied.
 
 **What's next.** `settled-ranks` joins the defaults in #4027, at the repaired head with its own review, full CI and CI's bench.
