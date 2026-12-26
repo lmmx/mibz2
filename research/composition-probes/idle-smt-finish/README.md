@@ -49,6 +49,10 @@ tested on pretended pairs. Two facts from it are about the instrument and not ab
 report the CPUs they were given, and ten shadows matched 1,716 to 1,721 of 1,724 finishes in
 three calls, writing 1.11 times the output's bytes.
 
+`decode_parallel` takes the route these patches change only on eight cores or more, so on this machine it never does. The
+ten-worker arms were therefore also checked through the direct route's own entry, `direct_lifecycle --direct`, and the
+validation does that on every machine. The split pool is always on that route.
+
 ## Running them
 
     just submit bench-direct-lifecycle-i9
