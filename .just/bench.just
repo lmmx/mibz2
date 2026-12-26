@@ -4909,3 +4909,7 @@ bench-spell-long-fresh-i9 ROUNDS="12" THREADS="10" DRY="":
       || echo "bench-spell-long-fresh-i9: VOID (verdict.txt says why); the bundle is kept"
     date -u +%FT%TZ > "$O/finished.txt"
     bash bench/bundle.sh "$O"
+
+# S handoff investigation. Verify both layouts and the diagnostic children without timing.
+validate-bench-direct-handoff-volume-i9:
+    python3 -B research/composition-probes/direct-handoff-volume/i9/validate.py

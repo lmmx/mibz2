@@ -1,0 +1,72 @@
+# What can be removed between blocks?
+
+[Scope and chronology](PROTOCOL.md) · [Original i9 evidence](LEDGER.md) ·
+[28 prices](PRICES.md) · [First experiment](S-COUNTS.md) ·
+[Workstation comparison](i9/README.md)
+
+**The ten workers spend much of the call on CPU.** On the archived
+0.5.38 ×4 runs, a schedule that used every place for the same CPU work
+could improve the median by at most **6.72 ms** under the stated clock
+allowances. The target needs **41.89 ms**. This is why the first test
+removes work at a handoff inside the decoder.
+
+* [How the 6.72 ms limit follows from the clocks](OCCUPANCY.md).
+  Misses, fault handling and bookkeeping can all consume CPU. None of
+  this calculation identifies CPU time with useful decoding.
+* [The stage ledger](LEDGER.md#which-work-is-inside-the-stage-totals)
+  and [two tighter partitions](BARRIER.md) use older, instrumented
+  0.5.33 first calls. Of 156.87 ms, 144.52 ms per place are in block
+  stages, 2.77 ms in discovery and 9.58 ms elsewhere, default layout.
+  A matched current stage sum is missing. Each figure has its own
+  denominator and version.
+* [The handoff audit](LEDGER.md#ownership-and-repeated-work-on-the-current-source)
+  follows the information from discovery through publication and return.
+  [The price list](prices.txt) gives a ceiling, charges and a net prior
+  for each idea. Overlapping rows cannot be added.
+
+## First comparison, S
+
+For one byte value, the ranks that successive bands will receive are
+already in ascending order. Their destinations need not be. The
+downstream length editor uses only the bands whose **endpoint interval**
+overlaps that byte's range. With the existing vector writer, recover those
+bands from the completed links using a search per byte. Keep the same
+record even when the interval overlaps but no individual target lies in
+the overlap. See [the change](s.patch), [the search](sparse.rs) and
+[the old-writer oracle](links_audit.rs).
+
+The new path covers 928 of the 932 full ×4 blocks. In a single-worker
+instrument, the whole wiring bracket executes 28–32% fewer guest
+instructions across two inputs and two layouts, including recovery.
+[Checks and prices](S-COUNTS.md) give a reason to test the wall forecast
+of **124.66 ms**. There is no measured speedup for this change yet.
+
+## Evidence and review
+
+* [Local decision](S-RULE.md), [reproduction](S-HARNESS.md) and
+  [data manifest](results-S/manifest.txt). Use the repository compiler
+  with the locked dependencies. The overlays apply to temporary trees.
+* [Physical decision](i9/RULE.md) and [pre-submission correction](i9/BATCHES.md).
+  One attempt, four batches of three measured rounds. Only uninstrumented
+  public calls decide. Metered controls account for elapsed worker time,
+  with a separate direct comparison at one and eight requested threads.
+* [Validation procedure](i9/README.md). No production decoder or API
+  change. The review branch isolates S on the original source. The
+  ongoing [investigation branch](https://github.com/lmmx/mibz2/tree/research/direct-handoff-volume/research/composition-probes/direct-handoff-volume)
+  also tracks launch and admission work. Keep the three interventions
+  separate until their effects are known.
+
+**Local decision.** The [public and library checks](S-CHECKS.md)
+passed the local rule. [Additional shape checks](CLOCK-GRID.md)
+exercise the accounting code beyond the initial ×1 and 256-block
+ordered-event checks. The [moving results](https://github.com/lmmx/mibz2/tree/research/direct-handoff-volume/research/composition-probes/direct-handoff-volume/results-S)
+retain the follow-up records.
+
+To review this registration, check the search against `src/open.rs`
+at `935239c7f9ea`, then run `just validate-bench-direct-handoff-volume-i9`
+on the review branch. The opt-in in `bench/coop_measure.py` preserves
+the diagnostic records that would otherwise be lost during normalization.
+Only the validation branch includes the registration and its live row.
+The review branch is for an exact-head verdict and validation. Keep
+it out of master. A separate authorized row would name the final
+head, PR and independent review.

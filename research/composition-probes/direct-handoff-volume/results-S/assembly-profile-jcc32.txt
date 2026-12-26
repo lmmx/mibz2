@@ -1,0 +1,35 @@
+base profile
+file handoff e51598ebfe4b20947777feb9fa216694276e0de7f05048ae79f9332c53185f4d disassembly 5bcc0b36e94bce77dc90334594f3fae2da13a37ba88a89ef1eba0ee992fba6a0
+aa 000000000003ca20 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000003d700 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000000a3e80 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000074dc0 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000000a41c0 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 000000000009fe20 275 3ba2f5c89d71b603d2ae vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls profile
+portable 000000000003d180 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+profile 00000000000a3e00 25 d53331b099e145a89a0d vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+spell 0000000000036000 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000003c260 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+s profile
+file handoff 0c49038e2a4cd47be428c1dbee834643979f31c6b1c6b62fe870e254ae523306 disassembly 22c4bb1954f522959487b1d4ef840a65c8dc218796c8dfd14618b056e4be2061
+aa 000000000003cb20 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000003d800 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000000a4360 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000074ec0 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000000a46a0 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 000000000009ff20 275 3ba2f5c89d71b603d2ae vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls profile
+portable 000000000003d280 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+profile 00000000000a3f00 50 ce34c5a0fe553e28599f vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls sparse,wire
+sparse 00000000000a3fe0 191 7cfad32d79a31bc3a3f1 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000036100 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000003c360 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes aa
+same-opcodes avx
+same-opcodes bits
+same-opcodes chase
+same-opcodes front
+same-opcodes plan
+same-opcodes portable
+inspect-delta profile
+same-opcodes spell
+same-opcodes wire

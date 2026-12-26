@@ -27,6 +27,12 @@
    ],
    "builds": true
   },
+  "bench-direct-handoff-volume-i9": {
+   "paths": [
+    "research/composition-probes/direct-handoff-volume"
+   ],
+   "builds": true
+  },
   "bench-par-fused-lowt-i9": {
    "paths": [
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",

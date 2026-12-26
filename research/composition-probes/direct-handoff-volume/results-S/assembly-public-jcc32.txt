@@ -1,0 +1,32 @@
+base bare
+file ab b9f79ed5c03e98f259087806b85ddbd7e3733bcee76b7944bb6d069b40a7e1a9 disassembly 98fcfd478fed50030803a64508ed136d5ceb72286930091cd51f1bb754626498
+aa 000000000013c4a0 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013d180 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000001be0e0 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000173c00 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000001be420 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 00000000001ba0a0 284 4bb4fd254c50728f5bfb vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 000000000013cc00 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000135a80 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013bce0 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+s bare
+file ab 5da0abbf54eba64dd4331a248e644e99a9f8f48dfc62e1316110f35f7ce86c70 disassembly df0340a8180ba318961a56e0fd34567d1335bf80dec69957e0610bdab78c5041
+aa 000000000013c560 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013d240 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000001be5c0 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000173cc0 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000001be900 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 00000000001ba160 302 a7f49608b913fc5638bc vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls sparse,wire
+portable 000000000013ccc0 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+sparse 00000000001be240 191 7cfad32d79a31bc3a3f1 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000135b40 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013bda0 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes aa
+same-opcodes avx
+same-opcodes bits
+same-opcodes chase
+same-opcodes front
+inspect-delta plan
+same-opcodes portable
+same-opcodes spell
+same-opcodes wire

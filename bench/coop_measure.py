@@ -23,6 +23,8 @@ The `measure` object (frozen with the plan; any change is a new experiment):
     settle      optional {"seconds": S, "interval": I}: `ab settle` before each batch's
                 warmup, its line recorded; {"require": true} refuses an unsettled machine
     telemetry   true: `ab telemetry-check` must pass before each batch (required telemetry)
+    archive_raw true: retain measured ab records beside normalized samples in the batch's
+                machine record, including optional diagnostics. Warmups are always discarded.
     regime      {"equal": [dotted machine keys]} that must equal batch 0's in every batch;
                 host, kernel, executables and files always must
 
@@ -140,6 +142,8 @@ def validate_measure(plan):
                 errs.append(f"measure.args: {args[i]} needs a value")
                 break
             i += 1 + n
+    if "archive_raw" in m and type(m["archive_raw"]) is not bool:
+        errs.append("measure.archive_raw: a boolean")
     settle = m.get("settle")
     if settle is not None and (
         not isinstance(settle, dict)
@@ -425,6 +429,10 @@ def measure_batch(plan, index, remaining_seconds, workdir=None):
     rounds = batch_rounds(plan, index)
     raw, argv = _run_ab(ab, scratch / "batch.jsonl", m, len(rounds), rounds.start, deadline_left)
     samples = _match(raw, expected_cells(plan, rounds), m)
+    if m.get("archive_raw"):
+        # The cooperative and housed drivers publish samples and machine.
+        # Retain the original records only on request, under the batch checksum.
+        machine["ab_records"] = raw
     return {
         "samples": samples,
         "machine": machine,

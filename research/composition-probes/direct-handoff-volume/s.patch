@@ -1,0 +1,38 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -792,6 +792,15 @@
+             return None;
+         }
+         stats.table_bytes = 4 * m as usize;
++        // The ranks queues are in order. When the plain vector writer
++        // is available, find the AA records on its finished links.
++        let recover_aa = cfg!(feature = "wire-branchless")
++            && avx2
++            && self.rle_meta.enabled
++            && self.rle_meta.valid;
++        if recover_aa {
++            self.rle_meta.enabled = false;
++        }
+         wire_fwd_edges::<CHUNK, STRIDE>(
+             out,
+             &r.queues.spill,
+@@ -804,6 +813,10 @@
+             &mut self.extra,
+             &mut self.rle_meta,
+         );
++        if recover_aa {
++            self.rle_meta.enabled = true;
++            sparse::recover(&self.bands, &cursors, bits, &self.edges, &mut self.rle_meta);
++        }
+         Some((stats, r.mark, bits))
+     }
+
+@@ -3357,6 +3370,8 @@
+ pub mod out_tail_tour;
+ mod outq;
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++mod sparse;
++#[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+ pub(crate) use outq::RankQueues;
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+ pub(crate) use outq::{CHUNK, EPOCH, STRIDE};
