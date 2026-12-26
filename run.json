@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "5da9893c5c626e99",
   "custody_deadline": "2026-12-26T15:30:37Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 1 (owner preference: designing a cheaper strip constructor); own-clone peer launched on Antigravity devbox; no refill; bounded reactive custody; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-26T13:30:37Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-26T13:30:37Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-26T13:30:51Z"
 }
