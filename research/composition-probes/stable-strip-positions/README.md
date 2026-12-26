@@ -404,3 +404,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P47](P47.md) combines paid contact costs with the ordered producer decisions.
 - [P48](P48.md) audits the per-record credits before pricing a replacement.
 - [P49](P49.md) prices the stronger, simpler implication of two consecutive exact gaps.
+- [P50](P50.md) checks guide lifetimes and additional data traffic.
