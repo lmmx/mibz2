@@ -120,6 +120,9 @@ def export(src, mode, arm):
     elif arm == "e7":
         import e7
         e7.apply(src, change, mode)
+    elif arm == "z3":
+        import z3
+        z3.apply(src, change, mode)
     elif arm != "stock":
         raise ValueError(arm)
     shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
