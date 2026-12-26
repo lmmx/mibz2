@@ -1,0 +1,17 @@
+kind	name	value	standing	notes
+anchor	i9_v0538_x4_10t_fresh	127.09ms (u=961.2, s=255.6, 21.0% sys)	archived_i9_v0538	run-20261226T191212Z (042915f95), n=96, busy=9.57, clk=4.899GHz, IPC=1.69, stall_mem=24.3%, stall_l1d=15.7%, rs_sb=9.6%, llc_miss=52.3M, DRAM=3.254GB, minflt=219041, rss=902.4MiB
+anchor	i9_v0538_A2_separate_tape	STOP (1.0044x, +151.0MB DRAM)	archived_i9_v0538	run-20261226T191212Z: default 1.0044 [1.0019,1.0069], jcc32 1.0042 [1.0011,1.0073], stall_mem +58.7M, stall_l1d +56.0M
+anchor	i9_v0538_distinct_10t	631.16ms (u=5445.2, s=768.6, 12.4% sys)	archived_i9_v0538	~80:20 Plan:Finish; strictest SMT guard corpus (E_pair>=1.21 needed for -5% gain)
+anchor	i9_v0538_runs_10t	18.06ms (u=8.4, s=12.1, 59.0% sys)	archived_i9_v0538	kernel page-fault dominated guard corpus
+telemetry	wd_x4_tiny_non_program_share	792/1724 (45.9% indices, 0.004% bytes)	clean_min4_0d055ac5	max out_bytes=1183, sum=35568B; each swaps 900KB pre_cap and occupies a block-count window slot
+telemetry	wd_x4_open_buf_footprint	mean=342.7KiB, p50=318.6KiB, max=567.9KiB	clean_min4_0d055ac5	exceeds 256KiB Comet Lake L2; pre_cap mean=940.5KiB (with prog_heap)
+audit	candidate_smt_rs_defects	2 deadlocks + spawn hang + discards growth work	code_audit_0d055ac5	missing finish_cv.notify_all() on front==len, plan_cv.notify_all() on next==len, spawn Err hang, need!=0 restarts via attempt_budget
+finding	window_bound_residency_trap	F=4: 559 blk / 100.86 MiB live / 475 MiB precap	sim_deconfounded	next-front<W leaves assigned_q unbounded; next-done<W caps at 39 blk / 8.94 MiB live / 33.47 MiB precap (F=6: 107->39 blk)
+finding	unpinned_cfs_co_location_tax	T0 vs T1: +9.9 to +12.4 ms median (P_pp 35-39%)	sim_mc_20seeds	alpha_pp=1.65; F=4 worst draw 133.28ms > base 130.47ms; pinning P to 0..9 is 3x-10x larger than sibling pairing itself
+finding	inline_tiny_window_confound	T3@40=96.89ms vs T2@74=96.50ms (diff +0.39ms)	sim_deconfounded	90% of T3@40 apparent -6.4ms win was widening effective Open window from ~21 to ~40 Open blocks; W=40 block-count leaves ~6.8ms on table
+finding	pure_sibling_pairing_value	T2-T1 @F=6: -0.29ms (20us) to -3.35ms (150us)	sim_deconfounded	cuts open cross-core 91.2%->53.8% (F=6) and 90.2%->68.8% (F=10); smaller at F=10 due to ordered-front stealing when helpers sit idle
+finding	extra_compute_vs_wall	T2 F=6 a=b=1.25: -27.2ms wall, +236.7 core-ms (+19.8%)	sim_deconfounded	even at a=1.05,b=1.10 extra=+105.7 core-ms (+8.9%); at a=b=1.65 extra=+495.4 (+41.5%) — turbo droop risk must be measured on i9
+finding	fault_contention_robustness	fault_k=0.00..0.12: T2/base=0.792..0.828 (F=6)	sim_deconfounded	base already runs 10 concurrent faulting workers, so global mmap_lock hurts base similarly
+falsification	T2_breakeven_E_pair	1.01-1.07 (a*=1.88-1.98)	sim_deconfounded	if measured E_pair <= 1.05 (or symmetric alpha >= 1.90), entire zero-Decoder SMT Finish class is falsified
+falsification	T2_minus5pct_E_pair	1.12-1.16 (x4), 1.21-1.22 (distinct)	sim_deconfounded	distinct (80:20) is strictest guard requiring E_pair >= 1.21-1.22 for -5% gain
+proposal	PLAN_I9_MINIMAL	6 arms x 12 rounds (~10-15 min)	draft_not_queued	A0 base, A1 unpinned, A2 role-pinned, A3 paired W40, A4 paired W74, A5 paired 10F W40; identifies alpha_pp, c_xfer, W_open, E_pair

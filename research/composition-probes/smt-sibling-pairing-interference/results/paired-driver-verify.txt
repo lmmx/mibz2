@@ -1,0 +1,49 @@
+=== Building test corpora ===
+  interleaved: enc=879496B out=8468977B
+  xml_big: enc=715164B out=7200099B
+
+=== 1. Config matrix parity (modes, elastic, inline_tiny, recycle, P/F/W) ===
+  OK inter/paired_4p2f_el_tiny_sh: 8468977B epochs=2 same=19 stolen=21 inline_tiny=1 elastic=7 open_same=16 open_stolen=20 peak_blk=12 peak_live=3907KiB peak_precap=8629KiB
+  OK inter/paired_4p4f_st_tiny_sh: 8468977B epochs=2 same=26 stolen=14 inline_tiny=2 elastic=0 open_same=23 open_stolen=13 peak_blk=12 peak_live=4766KiB peak_precap=9026KiB
+  OK inter/paired_4p4f_el_notiny_ow: 8468977B epochs=2 same=23 stolen=17 inline_tiny=0 elastic=6 open_same=20 open_stolen=16 peak_blk=12 peak_live=3830KiB peak_precap=8386KiB
+  OK inter/global_4p2f_el_notiny_sh: 8468977B epochs=2 same=6 stolen=34 inline_tiny=0 elastic=7 open_same=6 open_stolen=30 peak_blk=12 peak_live=4763KiB peak_precap=8974KiB
+  OK inter/global_4p6f_st_tiny_sh: 8468977B epochs=2 same=3 stolen=37 inline_tiny=3 elastic=0 open_same=0 open_stolen=36 peak_blk=8 peak_live=4036KiB peak_precap=6983KiB
+  OK inter/paired_1p1f_st_tiny_sh: 8468977B epochs=2 same=40 stolen=0 inline_tiny=4 elastic=0 open_same=36 open_stolen=0 peak_blk=2 peak_live=860KiB peak_precap=2636KiB
+  OK inter/paired_2p3f_el_tiny_sh: 8468977B epochs=2 same=34 stolen=6 inline_tiny=2 elastic=26 open_same=31 open_stolen=5 peak_blk=2 peak_live=1171KiB peak_precap=2636KiB
+  OK inter/paired_10p6f_el_tiny_sh: 8468977B epochs=2 same=5 stolen=35 inline_tiny=1 elastic=9 open_same=3 open_stolen=33 peak_blk=37 peak_live=7191KiB peak_precap=9051KiB
+  OK xml_big/paired_4p4f_el_tiny_sh: 7200099B epochs=1 same=4 stolen=5 inline_tiny=0 elastic=1 open_same=4 open_stolen=5 peak_blk=5 peak_live=3622KiB peak_precap=7145KiB
+
+=== 2. Multi-epoch output growth recovery (forced tiny first_reserve!) ===
+  OK growth_64KiB/paired_el_tiny: 8468977B epochs=3 same=26 stolen=14 inline_tiny=1 elastic=18 open_same=24 open_stolen=12 peak_blk=10 peak_live=4363KiB peak_precap=8883KiB
+  OK growth_64KiB/paired_st_notiny: 8468977B epochs=3 same=14 stolen=26 inline_tiny=0 elastic=0 open_same=12 open_stolen=24 peak_blk=10 peak_live=4301KiB peak_precap=6810KiB
+  OK growth_64KiB/global_st_tiny: 8468977B epochs=3 same=2 stolen=38 inline_tiny=2 elastic=0 open_same=0 open_stolen=36 peak_blk=10 peak_live=4095KiB peak_precap=8846KiB
+  OK growth_512KiB/paired_el_tiny: 8468977B epochs=3 same=22 stolen=18 inline_tiny=1 elastic=17 open_same=20 open_stolen=16 peak_blk=10 peak_live=4235KiB peak_precap=8773KiB
+  OK growth_512KiB/paired_st_notiny: 8468977B epochs=3 same=23 stolen=17 inline_tiny=0 elastic=0 open_same=20 open_stolen=16 peak_blk=10 peak_live=4370KiB peak_precap=6640KiB
+  OK growth_512KiB/global_st_tiny: 8468977B epochs=3 same=1 stolen=39 inline_tiny=1 elastic=0 open_same=0 open_stolen=36 peak_blk=10 peak_live=4495KiB peak_precap=6723KiB
+  OK growth_1.5MiB/paired_el_tiny: 8468977B epochs=3 same=20 stolen=20 inline_tiny=1 elastic=4 open_same=17 open_stolen=19 peak_blk=10 peak_live=4107KiB peak_precap=8460KiB
+  OK growth_1.5MiB/paired_st_notiny: 8468977B epochs=3 same=16 stolen=24 inline_tiny=0 elastic=0 open_same=14 open_stolen=22 peak_blk=10 peak_live=4496KiB peak_precap=6810KiB
+  OK growth_1.5MiB/global_st_tiny: 8468977B epochs=3 same=1 stolen=39 inline_tiny=1 elastic=0 open_same=0 open_stolen=36 peak_blk=10 peak_live=4107KiB peak_precap=6569KiB
+  OK growth_3MiB/paired_el_tiny: 8468977B epochs=3 same=28 stolen=12 inline_tiny=1 elastic=25 open_same=25 open_stolen=11 peak_blk=10 peak_live=3512KiB peak_precap=7291KiB
+  OK growth_3MiB/paired_st_notiny: 8468977B epochs=3 same=25 stolen=15 inline_tiny=0 elastic=0 open_same=22 open_stolen=14 peak_blk=10 peak_live=4235KiB peak_precap=6736KiB
+  OK growth_3MiB/global_st_tiny: 8468977B epochs=3 same=1 stolen=39 inline_tiny=1 elastic=0 open_same=0 open_stolen=36 peak_blk=10 peak_live=4435KiB peak_precap=8841KiB
+
+=== 3. Cancellation, malformed, CRC mismatch, false magic, and limit parity ===
+  OK refused empty
+  OK refused header_only
+  OK refused trunc_1
+  OK refused trunc_half
+  OK refused dense_false_magic
+  OK refused trailing_garbage
+  OK refused flip_87
+  OK refused flip_43974
+  OK refused flip_307823
+  OK refused flip_615647
+  OK refused flip_879408
+  OK refused flip_combined_crc
+  OK refused hard_limit_100KB
+  OK refused multi_epoch_late_corrupt
+
+=== 4. Deadlock / race stress across 64 randomized configurations ===
+  OK 64/64 randomized stress iterations exact & deadlock-free
+
+ALL CANDIDATE_PAIRED CHECKS PASSED.
