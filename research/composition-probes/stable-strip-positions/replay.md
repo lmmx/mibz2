@@ -333,3 +333,28 @@ tests. After both sets of listings are available run
 for the branch sites, dynamic instruction categories and relative
 assembly comparison with Q3. These commands consume saved counts
 only. Do not retrace to obtain an alternate layout.
+
+## Raw positions
+
+For F01 and F03 use `arm=f01` and `arm=f03`, respectively, with
+the incremental prefix loop above through `profile.py`. Replace
+the final rank reader loop with the following, including the
+additional census. Q3 profiles and worker logs are the control.
+The tests inject the prior full builder and Q3 plus the dense
+original pre-edit query in a separate export. Counter lines are
+`projection` (before seal), `resolved` (pre-edit lists) and
+`query` (after both references). Every new result comparison
+uses only its single corresponding simulator profile.
+
+```sh
+for phase in census proof training workers; do
+    python3 -B "$P/positions_results.py" "$W" "$arm" "$phase" "$result"
+done
+python3 -B "$P/local_audit.py" "$W" "$arm" "$result"
+```
+
+Run the whole builds' library and ×4 checks as in Round 3. The
+additional limits and cold-reuse tests are in `properties.py`.
+A raw control with the original header contents is not required.
+On each control use the same initialized length that the actual
+kernel saw, then poison the unused edge storage before use.

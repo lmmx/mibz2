@@ -9,15 +9,16 @@ from profile import save,sha
 
 
 def main(work,arm,out):
-    assert arm in ("l14","l17","l2")
-    z3_audit.audit(work,out,arm,"::local_nodes")
+    assert arm in ("l14","l17","l2","f01","f03")
+    builder="::position_nodes" if arm in ("f01","f03") else "::local_nodes"
+    z3_audit.audit(work,out,arm,builder)
     tab,classes=[],[]
     for l in "DJ":
         for fn,key in (("nodes","nodes"),("bm8","eliminate")):
             rows={}
             for a in ("q3",arm):
                 if fn=="nodes":
-                    p4.HOT[fn]="::rank_nodes_from_edges" if a=="q3" else "::local_nodes"
+                    p4.HOT[fn]="::rank_nodes_from_edges" if a=="q3" else builder
                 with (p4.BASE/a.upper()/"arcs.tsv").open() as f:
                     amt,=[int(r["Ir"]) for r in csv.DictReader(f,delimiter="\t")
                           if r["layout"]==l and r["arc"]==key]
