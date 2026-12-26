@@ -11,4 +11,4 @@ question = "Distinct 14-20T fresh decode_parallel frontier on i9-10900K (not pri
 draws_on = ["0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/PLAN_I9.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x1-blocks.csv", "042915f9538763ca5525e49e6038dc46aa42d78d:ten-worker-memory-traffic/run-20261226T191212Z.tar.gz", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous.rs"]
 checkpoint = "research/smt-sibling-pairing-interference"
 base = "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0"
-released = false
+released = true
