@@ -11,6 +11,7 @@ Data sources (all under research/cost-map/results/):
 - i9-floors.json          (PR #3759 i9 cost-planner floor prices and stage headroom)
 - block-costs.tsv         (233 Open Wikidata blocks' Lean abstract counts & conservation checks)
 - lineage-233.tsv         (A, B, V6, Z elimination lineage audit & timings)
+- block.json              (the film's Wikidata block: the chase page's lane figure)
 - stage-pages-data.json   (sub-stage splits, Lean symbols, Rust functions, levers, atlas roles)
 
 Every generated region in docs/site/stages/*.md is bounded by:
@@ -39,6 +40,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RESULTS_DIR = ROOT / "research" / "cost-map" / "results"
 STAGES_DIR = ROOT / "docs" / "site" / "stages"
 I9_TSV = ROOT / "research" / "explorations" / "stage-counters-i9" / "readback" / "summary-smt.tsv"
+
+FILM_BLOCK = ROOT / "research" / "explainer-film" / "fixtures" / "block.json"
 
 BLOCK_RE = re.compile(
     r"(<!-- stages:begin ([a-z0-9_-]+) -->\n)(.*?)(<!-- stages:end \2 -->)",
@@ -1138,6 +1141,87 @@ def render_overview_catalogue_table(catalogue: dict, blob_base: str) -> str:
     return "\n".join(lines)
 
 
+def chase_schedule(hops: list[int], lanes: int, quantum: int = 32) -> tuple[list[tuple[int, int, int]], int]:
+    """Replay the chase's lane assignment (``run_out_u16_*`` in src/open/out_tail_tour.rs).
+
+    Every lane takes ``quantum`` hops a round. A lane whose segment ended takes the next unwalked
+    one when the round is over. Returns ``(lane, first round, rounds)`` per segment, and the rounds.
+    """
+    placed: list[tuple[int, int, int]] = [(0, 0, 0)] * len(hops)
+    free_at = [0] * lanes
+    for seg, count in enumerate(hops):
+        lane = min(range(lanes), key=lambda k: (free_at[k], k))
+        rounds = -(-count // quantum)
+        placed[seg] = (lane, free_at[lane], rounds)
+        free_at[lane] += rounds
+    return placed, max(free_at)
+
+
+def render_chase_lanes_svg(block: dict) -> str:
+    """Draw the film block's 96 segments as twelve lanes walk them, and in the text's order."""
+    hops, order = block["parts"]["hops"], block["parts"]["order"]
+    m = block["open"]["m"]
+    if sum(hops) != m or sorted(order) != list(range(len(hops))):
+        raise ValueError("block.json: the tour's parts do not cover the retained rows once")
+    lanes = 12
+    placed, rounds = chase_schedule(hops, lanes)
+    marked = sorted(sorted(range(len(hops)), key=lambda s: -hops[s])[:4])
+    fill = {s: f"var(--bf-vz-{i})" for i, s in enumerate(marked, 1)}
+    left, width, pitch, bar = 60, 648, 17, 13
+
+    def segment(seg: int, x: float, y: float, w: float, h: int, tip: str) -> list[str]:
+        out = [
+            f'<rect x="{x:.1f}" y="{y}" width="{max(w - 1, 0.6):.1f}" height="{h}" '
+            f'fill="{fill.get(seg, "var(--bf-vz-axis)")}"><title>{tip}</title></rect>'
+        ]
+        if seg in fill:
+            ink = fill[seg].replace(")", "-ink)")
+            out.append(
+                f'<text x="{x + w / 2:.1f}" y="{y + h / 2 + 4:.1f}" text-anchor="middle" fill="{ink}" '
+                f'font-size="11" font-weight="600" pointer-events="none">{seg}</text>'
+            )
+        return out
+
+    top = 28
+    joined = top + lanes * pitch + 62
+    parts = [
+        '<figure class="bf-fig">',
+        f'<p class="bf-title">Twelve lanes walk the film\'s block: {fmt_int(m)} hops in {len(hops)} segments</p>',
+        f'<svg viewBox="0 0 720 {joined + 48}" role="img" aria-label="Above, twelve lanes over {rounds} rounds, each '
+        f'walking one segment after another. Below, the same {len(hops)} segments joined in the order of the text. '
+        f'The four longest segments, {", ".join(map(str, marked))}, are marked in both.">',
+        f'<text x="{left}" y="16" class="bf-ts">As walked: {rounds} rounds of 32 hops a lane</text>',
+    ]
+    for k in range(lanes):
+        parts.append(f'<text x="{left - 8}" y="{top + k * pitch + 11}" text-anchor="end" class="bf-tm">lane {k}</text>')
+    for seg, (lane, start, took) in enumerate(placed):
+        parts += segment(
+            seg, left + width * start / rounds, top + lane * pitch, width * took / rounds, bar,
+            f"segment {seg}: {fmt_int(hops[seg])} hops, lane {lane}, rounds {start + 1} to {start + took}",
+        )
+    axis = top + lanes * pitch + 12
+    parts.append(f'<text x="{left}" y="{axis}" class="bf-tm">round 1</text>')
+    parts.append(f'<text x="{left + width}" y="{axis}" text-anchor="end" class="bf-tm">round {rounds}</text>')
+    parts.append(f'<text x="{left}" y="{joined - 10}" class="bf-ts">As joined: the order of the text</text>')
+    at = 0
+    for place, seg in enumerate(order):
+        parts += segment(
+            seg, left + width * at / m, joined, width * hops[seg] / m, 22,
+            f"segment {seg}: number {place + 1} in the text, {fmt_int(hops[seg])} hops",
+        )
+        at += hops[seg]
+    parts.append(f'<text x="{left}" y="{joined + 38}" class="bf-tm">first hop</text>')
+    parts.append(f'<text x="{left + width}" y="{joined + 38}" text-anchor="end" class="bf-tm">hop {fmt_int(m)}</text>')
+    parts += [
+        "</svg>",
+        "<figcaption>Every bar is one segment, and the four longest are numbered in both pictures. The hop counts "
+        "and the order are the block's own (<code>research/explainer-film/fixtures/block.json</code>). The lanes and "
+        "rounds are replayed from the kernel's assignment rule, and are not a timing.</figcaption>",
+        "</figure>",
+    ]
+    return "\n".join(parts)
+
+
 def build_blocks(
     resolve_rust_lines: bool = False,
     meta: dict | None = None,
@@ -1171,6 +1255,7 @@ def build_blocks(
         "overview-stage-table": render_overview_stage_table(i9, summary, meta),
         "overview-headroom-table": render_overview_headroom_table(floors),
         "overview-counts-table": render_overview_counts_table(rows, stats),
+        "chase-lanes-svg": render_chase_lanes_svg(json.loads(FILM_BLOCK.read_text())),
     }
     if catalogue is not None:
         blocks["overview-catalogue-table"] = render_overview_catalogue_table(catalogue, blob_base)
