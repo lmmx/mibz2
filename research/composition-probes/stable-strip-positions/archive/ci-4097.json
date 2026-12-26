@@ -1,0 +1,188 @@
+{
+ "pr": 4097,
+ "head": "6ce44e191b332fe85aae8896b459eb7385497588",
+ "given": "6ce44e191b332fe85aae8896b459eb7385497588",
+ "ok": true,
+ "policy": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+ "scope": {
+  "full": true,
+  "submit": true
+ },
+ "counts": {
+  "validated": 22,
+  "excepted": 2,
+  "omitted": 9
+ },
+ "checks": [
+  {
+   "check": "frontier.yml/check",
+   "state": "validated",
+   "why": "run 51892165542 attempt 1"
+  },
+  {
+   "check": "no-ai-attribution.yml/no-ai-attribution",
+   "state": "validated",
+   "why": "run 51892165489 attempt 1"
+  },
+  {
+   "check": "pre-commit.yml/pre-commit (all files)",
+   "state": "validated",
+   "why": "run 51892165503 attempt 1"
+  },
+  {
+   "check": "CI.yml/check-commit",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/ledger",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/linux (ubuntu-22.04, x86_64, auto)",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/linux (ubuntu-22.04, aarch64, 2_28)",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/windows (windows-latest, x64)",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/macos (macos-15, x86_64)",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/macos (macos-15, aarch64)",
+   "state": "excepted",
+   "why": "macOS: no runner took it (cancelled)"
+  },
+  {
+   "check": "CI.yml/sdist",
+   "state": "validated",
+   "why": "run 51892189539 attempt 1"
+  },
+  {
+   "check": "CI.yml/(run)",
+   "state": "excepted",
+   "why": "run 51892189539 waits only on what is excepted above"
+  },
+  {
+   "check": "ab-recipe-validation.yml/plan",
+   "state": "validated",
+   "why": "run 51892189543 attempt 1"
+  },
+  {
+   "check": "ab-recipe-validation.yml/ab-recipe-validation",
+   "state": "validated",
+   "why": "run 51892189543 attempt 1"
+  },
+  {
+   "check": "test.yml/changelog-policy",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/scope",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/rust",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/moonshot",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/fuzz-smoke",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/submit",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/get-python-versions",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/python (*)",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "test.yml/typing",
+   "state": "validated",
+   "why": "run 51892189567 attempt 1"
+  },
+  {
+   "check": "aarch64.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "bench.yml/bench",
+   "state": "validated",
+   "why": "run 51892189522 attempt 1"
+  },
+  {
+   "check": "cells-gap.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "fingerprint.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "general-dispatch.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "miri.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "occupancy.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "pmu.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "site.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  },
+  {
+   "check": "walk-stats.yml/*",
+   "state": "omitted",
+   "why": "no changed path matches the workflow's filter"
+  }
+ ],
+ "name_in_squash_message": [
+  "CI.yml/macos (macos-15, aarch64): macOS: no runner took it (cancelled)",
+  "CI.yml/(run): run 51892189539 waits only on what is excepted above"
+ ],
+ "verdict": "may merge under an exception"
+}
