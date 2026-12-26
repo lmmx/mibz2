@@ -419,3 +419,5 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P57](P57.md) separates the remaining L and F work on X72.
 - [P58](P58.md) asks which of the original strip positions can stand in for a gap descriptor.
 - [P59](P59.md) checks one-word and implicit gaps on 52,002 small orders and the training records.
+- [P60](P60.md) prices simultaneous A formation at nominal data addresses.
+- [P61](P61.md) tests using the preceding physical position at creation.
