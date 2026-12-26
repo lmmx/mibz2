@@ -17,6 +17,9 @@
 //! out), so another (an LF^2 walk: a pair table, with a flag for an intermediate row that
 //! is a segment start) can be put in without touching the stream, CRC or thread code.
 
+#[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+pub(crate) mod forward;
+
 pub use crate::cells::{
     Cells, CellsKernel, CellsVariant, Counts as CellsCounts, ForcedCells, ForcedLazyCells,
     ForcedW12LazyCells, LazyCells, W12LazyCells,
@@ -237,10 +240,15 @@ impl InverseBwt for Plain {
 pub struct Segmented {
     tt: TVector,
     seg: SegScratch,
+    /// `forward-fallback`: its table shares `tt`'s buffer
+    #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+    forward: forward::Forward,
 }
 
 impl InverseBwt for Segmented {
     fn invert(&mut self, ll: &[u8], counts: &[u32; 256], orig_ptr: u32, out: &mut Vec<u8>) {
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        self.forward.overwritten();
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, out, &mut self.seg);
         } else {
@@ -256,6 +264,8 @@ impl InverseBwt for Segmented {
     // table's n rows, and n = ll.len() fits the capacity `ll` already has. So the success
     // contract holds, and Segmented never falls back.
     fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], orig_ptr: u32) -> bool {
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        self.forward.overwritten();
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
         } else {
@@ -279,6 +289,27 @@ impl InverseBwt for Segmented {
         out: &mut Vec<u8>,
         k: crate::Kernels,
     ) -> bool {
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        {
+            #[cfg(test)]
+            let r_tiles = r.tiles(n).filter(|_| !forward::tests::OFF.get());
+            #[cfg(not(test))]
+            let r_tiles = r.tiles(n);
+            if let Some((tiles, counts)) = r_tiles {
+                let (f, tt) = (&mut self.forward, &mut self.tt.0);
+                if f.build(tt, r.records(), counts, n, orig_ptr, tiles)
+                    && f.walk(tt, n, out, &mut self.seg)
+                {
+                    #[cfg(test)]
+                    forward::tests::BUILT.set(forward::tests::BUILT.get() + 1);
+                    return true;
+                }
+            }
+            self.forward.overwritten();
+            // grown to the ordinary table's size, not doubled. (`fill` meets a failure itself)
+            self.tt.0.clear();
+            let _ = self.tt.0.try_reserve_exact(n + 8);
+        }
         if !crate::runs::fill(r, n, &mut self.tt, k) {
             return false;
         }
@@ -304,6 +335,8 @@ impl InverseBwt for Segmented {
         if s.bitmap.capacity() > 0 {
             v.push(Buffer::of("seg.bitmap", &s.bitmap));
         }
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        v.extend(self.forward.buffers());
         v
     }
 }
