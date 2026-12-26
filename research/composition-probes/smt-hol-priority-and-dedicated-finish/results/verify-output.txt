@@ -1,0 +1,24 @@
+=== 1. EXACT BYTE & FNV64 PARITY (6 direct x 8 configs + 3 >24x cap-refusal) ===
+  [OK] text_6m_9.bz2: 6000000 B (ratio 17.3x), fnv64=21cf432e55eac85e (8 configs exact)
+  [OK] text_3m_1.bz2: 3000000 B (ratio 16.1x), fnv64=d8f31dec4d4b2295 (8 configs exact)
+  [OK] records_6m_9.bz2: 6000000 B (ratio 6.1x), fnv64=d396cfe534cdac8f (8 configs exact)
+  [OK] random_2m_9.bz2: 2000000 B (ratio 1.0x), fnv64=1bb128a185f51536 (8 configs exact)
+  [OK] multistream.bz2: 2700000 B (ratio 11.6x), fnv64=77be3d60d8daaf55 (8 configs exact)
+  [OK] wiki_mix_6m_9.bz2: 5669500 B (ratio 3.2x), fnv64=69d32398f5303128 (8 configs exact)
+  [OK] runs_4m_9.bz2: 4000000 B (ratio 170.5x) -> clean None cap refusal (fallback exact)
+  [OK] pattern_4m_1.bz2: 4000000 B (ratio 1261.8x) -> clean None cap refusal (fallback exact)
+  [OK] wiki_like_6m_9.bz2: 6000000 B (ratio 34.3x) -> clean None cap refusal (fallback exact)
+=== 2. MULTI-EPOCH INCREMENTAL GROWTH TESTS ===
+  [OK] wiki_mix_6m_9.bz2/solo1_step1m: len=5669500 epochs=7
+  [OK] wiki_mix_6m_9.bz2/strict_step2m: len=5669500 epochs=3
+  [OK] text_6m_9.bz2/solo1_step1m: len=6000000 epochs=7
+  [OK] text_6m_9.bz2/strict_step2m: len=6000000 epochs=4
+  [OK] records_6m_9.bz2/solo1_step1m: len=6000000 epochs=7
+  [OK] records_6m_9.bz2/strict_step2m: len=6000000 epochs=4
+  [OK] multistream.bz2/solo1_step1m: len=2700000 epochs=3
+  [OK] multistream.bz2/strict_step2m: len=2700000 epochs=3
+=== 3. OUTPUT LIMIT ENFORCEMENT (NO SILENT TRUNCATION) ===
+  [OK] limit-1 refused, exact limit=5669500 B succeeded (7 epochs)
+=== 4. MALFORMED, TRUNCATED, CRC-FLIP & DIFFERENTIAL PARITY (177 cases) ===
+  [OK] edges=9x3 + fuzz=150: ref_err=150 ref_ok=0 false_ok=0
+ALL VERIFICATION PASSED!

@@ -1,0 +1,19 @@
+kind	name	value	standing	notes
+anchor	i9_v0538_x4_10t_base	127.09ms (961.16u+255.64s=1216.80 core-ms)	origin_evidence_042915f95	jcc32=127.37ms; busy=9.57; minflt=219041; DRAM=3.254GB (1.414R+1.840W); 5996.6M cyc (4.897GHz); stall_mem=24.4% stall_l1d=15.7% rs_sb=9.6%
+anchor	i9_v0538_x4_8t_base	164.14ms (1330.17u+378.82s=1708.99 core-ms)	origin_evidence_042915f95	busy=10.41 (>8 cores); DRAM=4.547GB (2.307R+2.240W); minflt=220413
+anchor	i9_v0538_sys_per_fault	1.167us/fault (x4), 1.118us/fault (distinct)	origin_evidence_042915f95	~239ms of x4 sys_ms (255.6ms) is Finish output first-touch page faults+zeroing (204785 output pages)
+telemetry	wd_x4_clean_min4_open	plan=1.626ms (CV=0.564 max=6.782), fin=0.376ms (CV=0.200)	vm_csv_audit	8/233 Open blocks ALWAYS >3ms across all 4 copies (b=270,272,277,278,377,379,388,389); 193/233 had CFS spikes in raw CSV
+telemetry	wd_x4_in_bytes_corr	r(in,plan)=0.662, r(in,fin)=0.885	vm_csv_audit	Free compressed size from bits[i+1]-bits[i] predicts heavy Open blocks (67-109KiB vs ~45KiB)
+telemetry	wd_x4_pre_cap_bloat	mean=875.9KiB (1716/1724==900KB), prog+tape=342.7KiB	vm_csv_audit	Max prog_heap+tape=567.9KiB; worst-case pre_cap+prog_heap at W=40,F=10 (50 bufs) = 50.9MiB RSS risk
+replay	10P+4F_smt_vs_base	A:147.2ms B:134.2ms C:119.0ms (a=1.25)	event_replay_v0538	STOP in A/B: Finish-starved (A=137.7ms even at a=1.00); only viable if Plan>=80%
+replay	10P+6F_smt_vs_base	A:115.8ms B:109.0ms C:116.9ms (a=1.25)	event_replay_v0538	PLAN_I9 underestimated by +20-34ms vs v0.5.38 fault share; break-even a=1.48-1.61x (eta>=0.24-0.35)
+replay	10P+8F_smt_vs_base	A:100.0ms B:103.5ms C:117.3ms (a=1.25)	event_replay_v0538	RANK 1: beats 10P+6F by 15.8ms(A)/5.7ms(B); break-even a=1.65-1.80x (eta>=0.11-0.21); +229-253 extra core-ms
+replay	10P+10F_smt_vs_base	A:96.4ms B:103.1ms C:117.6ms (a=1.25)	event_replay_v0538	RANK 1B: max Finish headroom; zero HoL asymmetry; break-even a=1.63-1.83x (eta>=0.09-0.23); +238-283 extra core-ms
+replay	dedicated_finish_cores_8P4F	A:183.2ms B:153.0ms C:126.3ms (cliff=50, a=1.25)	event_replay_v0538	STOP: strictly dominated by 10P+8F/10F_smt across A/B/C; regresses text/random 90:10 guard to 1.102x
+replay	solo_first_lpt	+7.0ms(A) +13.7ms(B) +16.7ms(C) on 10P+8F	event_replay_v0538	STOP: skipping scan_lo for heavy blocks inflates ordered-offset HoL stall by +7 to +17ms
+replay	solo_first_hol_gap_W40	-0.54ms(4F) +0.46ms(6F) -0.83ms(8F) (aPF=1.6,aFP=1.2)	event_replay_v0538	NEUTRAL/MARGINAL: +/-0.7% at W=40; keep hol_gap=0 default, opt-in only
+replay	window_depth_knee	W=12:141-184ms W=16:114-143ms W=40:96-118ms W=60:93-113ms	event_replay_v0538	LOAD-BEARING: W=16 loses +15-25ms vs W=40 to 8 heavy blocks; W=80 starts L3 regression
+replay	gamma_k_vs_xfer_B_10P6F	gamma_k(0->0.08):+12.7ms vs xfer(0->30ns/KiB):+1.3ms	event_replay_v0538	Kernel fault contention on 255.6ms sys_ms is ~10x more impactful than cross-core Program+tape transfer
+replay	guard_text_90_10_10P_F	0.956-0.960x (22-24% overlap)	event_replay_v0538	No regression under elastic=true; Finish siblings stay parked when Plan dominates
+bug	candidate_smt_and_draft_condvar_hang	terminal notify_all missing when front==pending.len()	vm_verified_fixed	Fixed in solo_first_hol.rs; also present in direct-plan-finish-split/candidate_smt.rs + missing spawn-error cancel & multi-epoch growth
+verify	solo_first_hol_parity	48/48 direct + 3/3 >24x cap + 8/8 multi-epoch + 177/177 malformed	vm_verified_forbid_unsafe	#![forbid(unsafe_code)], 0 warnings, 0 false_ok, 0 CRC bypasses, 3-7 epochs tested
