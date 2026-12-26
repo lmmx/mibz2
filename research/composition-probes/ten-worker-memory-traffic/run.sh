@@ -14,7 +14,7 @@ unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
 BASE=a60552acc7deef25c68515f50932acc87cb3634f    # master after the 0.5.38 release (it has #4027, 0.5.38 has not)
 RELEASE=d89d109f5d5f2458df3f8b4fb45db764ed0a9d83 # the tag v0.5.38
 PATCH_SHA=0cae03152ac05f14e5143f1449e204dcdedd66347b868d9f77c533fbf8395acb
-A2_SRC=8bb9be9a3aed1755a6aa0e5c370f97b065568f4d # git's tree id of src/ with a2.patch applied, the same as in the production change
+A2_SRC=cee5b79c9cf2a47cbacf9728be7c3ff7b1f7d9cfcdc397b97e0e6f91a5ea8b28 # of src/ with a2.patch applied, the same as in the production change
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 W=$PWD/target/ten-worker-memory-traffic
 mkdir -p "$W"
@@ -38,8 +38,7 @@ stage() { # NAME PIN [PATCH]
     # its own repository, so that `git apply` takes these paths and no others
     git -C "$d" init -q
     git -C "$d" apply "$3"
-    git -C "$d" add src
-    [ "$(git -C "$d" rev-parse "$(git -C "$d" write-tree):src")" = "$A2_SRC" ] || { echo "src/ with a2.patch is not the registered tree"; exit 1; }
+    [ "$(cd "$d" && find src -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64)" = "$A2_SRC" ] || { echo "src/ with a2.patch is not the registered tree"; exit 1; }
   fi
   cp "$here/tm_probe.rs" "$d/examples/"
   touch "$d/.staged"

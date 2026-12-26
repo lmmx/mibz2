@@ -18,7 +18,7 @@ outcomes are the first registration's, unchanged.
 | name | source |
 |---|---|
 | `base` | `a60552acc7de`, master just after the 0.5.38 release |
-| `A2` | the same with [a2.patch](a2.patch), sha256 `0cae03152ac0…`, whose `src/` is git tree `8bb9be9a3aed…` |
+| `A2` | the same with [a2.patch](a2.patch), sha256 `0cae03152ac0…`, whose `src/` is git tree `8bb9be9a3aed…` (over its files, sha256 `cee5b79c9cf2…`) |
 | `v0.5.38` | the release tag, `d89d109f5d5f` |
 
 **`base` is not 0.5.38.** It also has #4027, which gives the streaming reader the front that writes Open's first pass
