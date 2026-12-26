@@ -1,0 +1,27 @@
+   Compiling cfe-interface-price-audit v0.1.0 (/home/antigravity/peers/20261226T212810Z-c09be7-2/research/explorations/cfe-interface-price-audit/audit)
+    Finished `release` profile [optimized] target(s) in 1.38s
+     Running unittests src/lib.rs (target/cfe-twin/release/deps/cfe_interface_price_audit-008b1f4d26b140e9)
+
+running 7 tests
+test tests::twin_matches_lean_constants_and_identities ... ok
+test tests::twin_matches_lean_fallback_and_stop_rule_caps ... ok
+test tests::twin_matches_lean_ols_no_intercept_bias ... ok
+test tests::twin_matches_lean_tiny_block_poison_and_breakeven ... ok
+test tests::twin_reproduces_huffman_mean_fit_if_present ... ok
+test tests::twin_reproduces_wikidata_block_counts_if_present ... ok
+test tests::twin_parses_secondary_corpora_including_full_256_alphabet ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 18.25s
+
+     Running unittests src/main.rs (target/cfe-twin/release/deps/cfe_interface_price_audit-6098e8fd118416ca)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cfe_interface_price_audit
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

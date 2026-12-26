@@ -1,0 +1,36 @@
+(50948985, 85602673, 49952682)
+275521
+88760000
+48297600
+'CfePriceAudit.absDiff_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_symm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_imbalance_decomp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_ge_ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_tiny_block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.mean_fit_tiny_block_poison' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.mean_fit_vs_one_lane_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairing_py_never_loses_to_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairing_py_strictly_better_if_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.mean_vs_pairing_py_diff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_sorted_le_cross1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_sorted_le_cross2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pairCost_sorted_strict_if_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.evalPairList_ge_ideal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.fallback_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.late_penalty_strictly_harder' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.join_full_double_work_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.join_stop_rule_fallback_cap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.huff_full_double_work_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.front_full_double_work_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.tables_full_double_work_breakeven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.ols_no_intercept_numerator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.ols_no_intercept_underpredicts_small' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.ols_no_intercept_overpredicts_large' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.tree_and_room_bytes' does not depend on any axioms
+'CfePriceAudit.wikidata_pair_exceeds_l2' does not depend on any axioms
+'CfePriceAudit.two_rooms_exceed_l2' does not depend on any axioms
+'CfePriceAudit.eviction_adds_exact_symsB' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.pair_fits_l2_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfePriceAudit.secondary_single_block_exceeds_l2' does not depend on any axioms
+'CfePriceAudit.conversion_rate_reconciliation' does not depend on any axioms
+'CfePriceAudit.sorted_beats_alternating_witness' does not depend on any axioms

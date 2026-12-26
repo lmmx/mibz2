@@ -1,0 +1,91 @@
+   Compiling cfe-interface-price-audit v0.1.0 (/home/antigravity/peers/20261226T212810Z-c09be7-2/research/explorations/cfe-interface-price-audit/audit)
+    Finished `release` profile [optimized] target(s) in 7.95s
+     Running `target/cfe-twin/release/cfe-interface-price-audit`
+=== Corpus: wikidata (11854933 bytes) ===
+  blocks: 431 total, 233 full (>=3200), 198 tiny (<3200), dense_admitted=232 (99.6% of full)
+    [wikidata full-but-refused] block 270 syms=199449 lits=179972 strips=568 chunks=253 reason=Some("literals>16%*max_len")
+  symbols in full: 24970771/24978868 (0.99968), full syms mean=107170.7 p50=96414 p90=152323 max=199769
+  full lits mean=64985.4 p50=56032 p90=99478 max=179972 | rank>=32: 1.52% (986.3/blk) | strips: 3240.4/blk | sel_runs mean=810.7 max=2004
+  seams: oversub_tables=0, over_1024_sub=0, over_4356_sub=0, max_sub_cells=140, sels>18002=0, eob<=10=0/233, short_of_rows(<65536)=0, unused_tables=0
+  OutQ chunks/full blk: p50=160 p90=228 max=296 (est bytes p50=320 KiB, max=592 KiB)
+  working set (L1d=32768, L2=262144, Tree=13824, Room=240792): single_over_L2=0/233, pair_over_L2=44/116 (37.9%), pair_active p50=251934 B p90=377222 B max=453458 B, L3_readback_B_est=5608 KiB
+  pairing (mean loop k-cycles/full block | imbalance % | max |x-y|):
+    one-lane (all single)  pairing.py=  429.8k | mean.py=  429.8k | imb= 0.00% | max_diff=0
+    neighbours even        pairing.py=  393.2k | mean.py=  453.4k | imb=77.33% | max_diff=199431
+    neighbours odd         pairing.py=  396.3k | mean.py=  457.6k | imb=79.22% | max_diff=199746
+    next full (J-join)     pairing.py=  277.1k | mean.py=  292.4k | imb= 5.22% | max_diff=84173
+    windowed-4 sorted      pairing.py=  275.3k | mean.py=  289.9k | imb= 4.08% | max_diff=79205
+    windowed-8 sorted      pairing.py=  273.0k | mean.py=  286.7k | imb= 2.68% | max_diff=52092
+    globally sorted opt    pairing.py=  269.6k | mean.py=  281.8k | imb= 0.25% | max_diff=12281
+    ideal refill-at-once   pairing.py=  267.9k | mean.py=  280.0k
+  10-worker x4 makespan (ms): shipped=126.74 | pairing.py always=120.29 (save 6.45) stop2W=120.13 (save 6.61) | mean.py+22.1k always=120.62 (save 6.12) stop2W=120.43 (save 6.31) | @4.90GHz(10.0w)=123.81
+  10-worker x4 makespan (sorted by size, mean.py+22.1k stop2W)=120.35 (save 6.39 vs shipped, 0.08 vs next-full)
+  neighbour poison check: full<->tiny transitions=378, even pairs failing 188*s>21*L=187/215
+
+=== Corpus: cargo (13477234 bytes) ===
+  blocks: 39 total, 39 full (>=3200), 0 tiny (<3200), dense_admitted=5 (12.8% of full)
+  symbols in full: 19874469/19874469 (1.00000), full syms mean=509601.8 p50=587801 p90=664505 max=814865
+  full lits mean=381754.5 p50=430030 p90=511449 max=796725 | rank>=32: 35.88% (136972.7/blk) | strips: 4232.0/blk | sel_runs mean=4920.0 max=11035
+  seams: oversub_tables=0, over_1024_sub=0, over_4356_sub=0, max_sub_cells=332, sels>18002=0, eob<=10=16/39, short_of_rows(<65536)=0, unused_tables=0
+  OutQ chunks/full blk: p50=798 p90=878 max=915 (est bytes p50=1596 KiB, max=1830 KiB)
+  working set (L1d=32768, L2=262144, Tree=13824, Room=240792): single_over_L2=35/39, pair_over_L2=19/19 (100.0%), pair_active p50=1353791 B p90=1495400 B max=1540328 B, L3_readback_B_est=9783 KiB
+  pairing (mean loop k-cycles/full block | imbalance % | max |x-y|):
+    one-lane (all single)  pairing.py= 2043.5k | mean.py= 2043.5k | imb= 0.00% | max_diff=0
+    neighbours even        pairing.py= 1343.3k | mean.py= 1456.2k | imb= 7.84% | max_diff=330157
+    neighbours odd         pairing.py= 1373.0k | mean.py= 1495.8k | imb=11.51% | max_diff=395890
+    next full (J-join)     pairing.py= 1343.3k | mean.py= 1456.2k | imb= 7.84% | max_diff=330157
+    windowed-4 sorted      pairing.py= 1338.4k | mean.py= 1448.3k | imb= 6.90% | max_diff=324551
+    windowed-8 sorted      pairing.py= 1330.1k | mean.py= 1433.4k | imb= 5.19% | max_diff=324551
+    globally sorted opt    pairing.py= 1321.7k | mean.py= 1412.4k | imb= 2.10% | max_diff=76878
+    ideal refill-at-once   pairing.py= 1274.0k | mean.py= 1364.3k
+  neighbour poison check: full<->tiny transitions=0, even pairs failing 188*s>21*L=0/19
+
+=== Corpus: librustc_driver (56023872 bytes) ===
+  blocks: 170 total, 170 full (>=3200), 0 tiny (<3200), dense_admitted=23 (13.5% of full)
+  symbols in full: 86388332/86388332 (1.00000), full syms mean=508166.7 p50=584868 p90=636994 max=828581
+  full lits mean=369546.9 p50=420419 p90=473716 max=748490 | rank>=32: 30.45% (112510.8/blk) | strips: 4616.4/blk | sel_runs mean=4646.3 max=6575
+  seams: oversub_tables=0, over_1024_sub=0, over_4356_sub=0, max_sub_cells=336, sels>18002=0, eob<=10=96/170, short_of_rows(<65536)=0, unused_tables=0
+  OutQ chunks/full blk: p50=802 p90=852 max=990 (est bytes p50=1604 KiB, max=1980 KiB)
+  working set (L1d=32768, L2=262144, Tree=13824, Room=240792): single_over_L2=147/170, pair_over_L2=85/85 (100.0%), pair_active p50=1304718 B p90=1415212 B max=1733520 B, L3_readback_B_est=41769 KiB
+  pairing (mean loop k-cycles/full block | imbalance % | max |x-y|):
+    one-lane (all single)  pairing.py= 2037.7k | mean.py= 2037.7k | imb= 0.00% | max_diff=0
+    neighbours even        pairing.py= 1308.2k | mean.py= 1407.7k | imb= 4.92% | max_diff=333183
+    neighbours odd         pairing.py= 1303.5k | mean.py= 1398.8k | imb= 3.68% | max_diff=361032
+    next full (J-join)     pairing.py= 1308.2k | mean.py= 1407.7k | imb= 4.92% | max_diff=333183
+    windowed-4 sorted      pairing.py= 1298.1k | mean.py= 1393.7k | imb= 3.61% | max_diff=312464
+    windowed-8 sorted      pairing.py= 1289.9k | mean.py= 1382.4k | imb= 2.55% | max_diff=312464
+    globally sorted opt    pairing.py= 1274.8k | mean.py= 1361.4k | imb= 0.57% | max_diff=116157
+    ideal refill-at-once   pairing.py= 1270.4k | mean.py= 1355.4k
+  neighbour poison check: full<->tiny transitions=0, even pairs failing 188*s>21*L=0/85
+
+=== Corpus: text (7763112 bytes) ===
+  blocks: 35 total, 35 full (>=3200), 0 tiny (<3200), dense_admitted=1 (2.9% of full)
+  symbols in full: 16799970/16799970 (1.00000), full syms mean=479999.1 p50=514201 p90=558749 max=573138
+  full lits mean=317883.5 p50=341068 p90=382024 max=389602 | rank>=32: 3.86% (12271.5/blk) | strips: 5859.5/blk | sel_runs mean=4204.9 max=4742
+  seams: oversub_tables=0, over_1024_sub=0, over_4356_sub=0, max_sub_cells=240, sels>18002=0, eob<=10=1/35, short_of_rows(<65536)=1, unused_tables=2
+  OutQ chunks/full blk: p50=734 p90=770 max=793 (est bytes p50=1468 KiB, max=1586 KiB)
+  working set (L1d=32768, L2=262144, Tree=13824, Room=240792): single_over_L2=34/35, pair_over_L2=17/17 (100.0%), pair_active p50=1147061 B p90=1221318 B max=1252016 B, L3_readback_B_est=8229 KiB
+  pairing (mean loop k-cycles/full block | imbalance % | max |x-y|):
+    one-lane (all single)  pairing.py= 1924.8k | mean.py= 1924.8k | imb= 0.00% | max_diff=0
+    neighbours even        pairing.py= 1224.2k | mean.py= 1299.6k | imb= 3.31% | max_diff=98270
+    neighbours odd         pairing.py= 1271.1k | mean.py= 1353.4k | imb= 6.58% | max_diff=407549
+    next full (J-join)     pairing.py= 1224.2k | mean.py= 1299.6k | imb= 3.31% | max_diff=98270
+    windowed-4 sorted      pairing.py= 1254.6k | mean.py= 1333.6k | imb= 5.08% | max_diff=395094
+    windowed-8 sorted      pairing.py= 1247.3k | mean.py= 1323.6k | imb= 4.08% | max_diff=395094
+    globally sorted opt    pairing.py= 1244.8k | mean.py= 1316.4k | imb= 2.77% | max_diff=332630
+    ideal refill-at-once   pairing.py= 1200.0k | mean.py= 1266.2k
+  neighbour poison check: full<->tiny transitions=0, even pairs failing 188*s>21*L=0/17
+
+=== Statistical Audit: results/huffman-mean-prices.txt (waves/pairing/mean.py) ===
+  sample vs pop (Wikidata 233 full): pop syms mean=107171 | ship-19 mean=123507 (1.15x) | lean-19 pair/blk mean=121576 (1.13x)
+  pair imbalance |x-y|: pop mean=11244 (5.25% of pop pair syms) | lean-19 sample mean=17002 (6.99% of sample pair syms)
+  no-intercept bias pivot (sum(x^2)/sum(x)) = 133834 syms (vs pop mean 107171): blocks below pivot are systematically UNDER-predicted if intercept > 0
+  shipped loop (no-int): coef=[5.1542, 0.8752] pop_mean=609.3k LOOCV(max=61.0k, rmse=22.3k)
+  shipped loop (w/ int): int=-37.5k coef=[5.9662, 0.0428] pop_mean=604.7k LOOCV(max=56.8k, rmse=21.6k)
+  lean pair    (no-int): coef=[4.6798, 4.4335, 0.4504] pop_mean=291.8k/blk LOOCV(max=50.8k, rmse=20.3k/pair)
+  lean pair    (w/ int): int=-61.5k coef=[6.3060, 5.2194, -0.4439] pop_mean=289.9k/blk LOOCV(max=46.8k, rmse=17.8k/pair)
+  r1 (header/selectors): shipped sample mean=90.2k vs pop-fitted=85.0k | lean sample mean=12.8k/blk vs pop-fitted=11.6k/blk
+  r7 (table build):      lean sample mean=9.3k/blk vs pop-fitted=9.3k/blk
+  TOTAL HUFFMAN STAGE:   J-join.md (699.4k vs 313.9k, save 385.5k) | w/ intercept & pop-fitted r1/r7: (689.7k vs 310.8k, save 378.9k)
+  lean-19 imbalance range: min=41, max=66915 (pop max=84173)
+  pairs with |x-y| > 20k: sample=5/19 (26.3%), pop=17/116 (14.7%)
