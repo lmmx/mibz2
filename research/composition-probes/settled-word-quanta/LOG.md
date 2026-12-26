@@ -780,3 +780,65 @@ transfer to the marker that assumes zero additional groups on a
 selected word. That predicate is impossible. Keep the shortest
 regular CRC step, as in F7. Record other choices as uncertainty.
 No changes to decisions based on the disassembly of D alone.
+
+## F10b first full charges, F11 current control, 04:50 UTC
+
+All four F10 unobserved binaries are complete. [Release paths](results/f10/routes.json)
+have 68/71 instructions with no stack reference per eight shorts.
+Regular 17–128 is 52/57 in O4 and 46/49 in F4h. The first additional
+group takes 96/104 and 94/100, the next pair adds 12/13 on O4,
+12/12 on F4h. Only the clipped path calls memcpy. All four CRC
+cores have 27/28 regular and 69 D or 72 J at jumps. F10's
+instruction forecasts hold. But both [producer loops](results/f10/producer.json)
+take at least 56/57 instructions per short insertion, 34/36 per
+LONG insertion and 13 per band. No allocation is included in those
+counts. F9 granted six per band and only a cursor, five instructions
+and transfer costs for each insertion.
+
+**O4 fails.** [First accounting](results/f10/first-O4.json) corrects
+the +0.338 weaker training forecast to +0.036 after the kernel,
+−0.475 after publishing the dictionary. Held +0.124 becomes −0.194
+then −0.760. All first O4 counts, errors and x4 bytes passed.
+Every predicted support bit matches, with 39.36% held output
+reads and 37.05% products saved. c05 spent the producer for six
+qualifying Programs with 0.441% overall read savings. Finish both
+matrices including F4h. No hardware run of O4.
+
+**Upstream.** #4027 is now 1e842bc17d6df7b4390ad546ab805a904e9376f2.
+The new settled-ranks default adds a reader and recycled-buffer path.
+decode_parallel's rank-producing branch now calls try_front with
+short=false. It still reaches the same Program and CRC source.
+Continue as one investigation. Do not move a frozen binary comparison
+to the new head. Recheck the control before using it for later tests.
+
+**F11 tests.** Use a fresh archive of 1e842bc17. Repeat F0 census
+and unobserved release disassembly D and J. Forecast every prior row
+and trace byte identical on Wikidata, c07, c06 and c05. Expect the
+short path length to stay 11 and the ordinary 64-byte step to stay
+within 26–30 instructions. Check exact blocks, bytewise CRC, pool
+and public as in F0. A difference needs an explanation or a new
+price baseline. No timing or test of a different service.
+
+Add a safe diagnostic at the flat seal only. Count available upper
+bounds on the sparse forward wire from the number of allocated
+nodes, retained ranks, sealed bands and actual inserted IDs. Include
+raw edit headroom, live width-class occupancy and the last legal
+full 16-byte short store in 4-byte cells. For the first 117 only,
+count the effect of leaving three spare cells in each width class
+to make every seal write fixed-size. Count the 16-byte blocks,
+seams and actual 13-byte windows in selected raw LONGs at 65 and
+129. Verify every earlier seal flag against direct equality. A
+potential preconditioned seed formed from those same bytes must
+avoid both a second dictionary CRC scan and its scalar tail. This
+is input to the next price list, not building another decoder yet.
+
+**Forecast and rule.** The crude bound of all allocated nodes
+plus 256 band splits will fit at most 50% of training Programs
+after reserving 8,704 IDs. The true band bound will fit ≥95%.
+The three-cell guard and every raw edit should retain at least
+110 of the 113 strict blocks. Entries >128 account for 60–85%
+of the actual 13-byte windows and >50% of the unique LONG bytes.
+Fewer than 10% of those entries stop that scan on an interior
+quartet. Require the exact flag equality for every raw LONG.
+Keep held and external data out of the next choice. Reserve c04
+for the next pair. Price ≥20 formulations and freeze before code.
