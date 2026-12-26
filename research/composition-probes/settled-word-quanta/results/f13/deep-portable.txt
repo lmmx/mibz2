@@ -1,0 +1,1 @@
+portable inverse-seed and quartet flags agree with independent oracles for every length 129..16384

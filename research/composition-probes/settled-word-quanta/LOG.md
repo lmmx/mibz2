@@ -1040,3 +1040,52 @@ the full repeat including node advance on the common no-growth,
 no-quartet insertion. Price on the original ledger, including
 waste and excess over the frozen counts, and keep case failures
 visible. Recheck the deployable ISA path before promotion.
+
+## F13b first positive screen and next checks, 05:32 UTC
+
+FIUW8 has the first positive central result after the full
+static charges. The matched control and FIUW8 in [D and J](results/f13/FI-routes.json)
+share the release flags and lock. [Producer](results/f13/FI-producer.json),
+[corrected cost](results/f13/FI-prices.json) and [D verification](results/f13/FI-D.txt).
+All 425 case records match on both D builds. The [two independent
+arithmetic paths](results/f13/deep-portable.txt) agree with the
+bytewise oracle on the whole length range. The first J eight shorts
+are 71 instructions with no spills. The continuation takes 100 and
+has 15 stack references, again no memcpy. Ordinary short insertion
+adds 22/25 instructions. For widths ≥5 the increase is 24/28,
+missing the J ≤25 forecast. The separate debits use the actual
+53,751 and 58,826 short SWAR calls on training and held.
+
+D and J prices in estimated x4 ms saved, after all corrections.
+Training +0.646 / +0.396. Held +0.430 / +0.188. The held lower
+figure is within the −0.20 to +0.25 forecast. Stress loses 1.371
+ms in held J. There is no clock evidence of a speedup. The
+[complete D counts](results/f13/FI-D-work.json) put c04 admission
+at 14/374 (in range) and its product drop at 0.43%. c07, c06
+and c05 have **more** products, 0.85 / 0.33 / 0.69%, from raw
+preparation on later disqualified blocks. Keep these as external
+checks and apply the standing asymmetric price rule.
+
+**Next.** Finish both verification matrices and the identical
+cost correction for FWUW8 and OIUW8. Of the survivors take the
+largest corrected weaker-layout training saving for a single
+reviewed physical comparison. Break ties to 0.01 ms in favor of
+the smaller live footprint and then fewer speculative products.
+Reject a candidate on any failed oracle or unresolved inapplicable
+route. No selection by the held margin or by a guard corpus.
+Use independent dispatch and memory checks. Also run the existing
+library and decode tests, including malformed and adversarial
+cases. Forecast no new failures. Investigate all failures before
+making an eligibility decision.
+
+**F14 planning inputs.** Use the exact released x4 archive from
+the 0.5.38 History readback, pin be7249100de. Recompute the
+10-thread, unrestricted API median (expect 125.8 ±0.1 ms) and
+the variability of within-round ratios. Forecast 1.5–4.0% log
+standard deviation on those twelve existing pairs. Use only
+to size the comparison and forecast resolution. Retain the
+10-thread fresh whole output and separate total process wall.
+Both layouts, exact default control and matched flags. Payloads
+must be prepared outside timing. A branch-local comparison with
+neither production edits nor new unsafe code, reviewed once and
+run only via the standard gates. No peer launch.
