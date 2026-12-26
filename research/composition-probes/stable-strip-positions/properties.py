@@ -16,6 +16,10 @@ export(src, "whole", "s10" if a.arm=="s10h" else a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm == "l14":
+    import one_pass
+    one_pass.tests(src,change,append)
+    section="rank_prefix_tests"
 elif a.arm in ("s10","s10h"):
     import seal_shadow
     from build import OSF
