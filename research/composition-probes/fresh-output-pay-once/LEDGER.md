@@ -32,7 +32,7 @@ inside the call against arms that keep it, first calls only, where nothing else 
 `Decode` is dropped by the caller after the join: ten decoders and up to 43 program buffers, one thread. At 0.15 to 0.2 us
 a page that is what 14,000 pages should cost. #3912 and #3921's replication stopped worker-owned freeing on a 4-CPU VM,
 where even a free release (`leak`) gained nothing, and #3912 recorded that "the i9's 2-3% on first calls is therefore
-still unexplained". These rows fit serial time: CPU differs by 0.05 to 0.5 ms a worker. The bundle was not collected for this question, so
+still unexplained". These rows fit serial time: CPU a worker moves by -0.5 to +1.1 ms on x4, not by 2. The bundle was not collected for this question, so
 this is a retrospective reading of archived rows, by an analysis chosen after seeing them.
 
 ## 3. Pages beyond the output, this source (counted on a VM, `census/`)
