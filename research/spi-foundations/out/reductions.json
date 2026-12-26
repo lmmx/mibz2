@@ -1,0 +1,391 @@
+{
+  "doubling_b000": {
+    "r": 51184,
+    "rounds": [
+      {
+        "dist": 1,
+        "p_total": 51614,
+        "p_act": 51346,
+        "n_act": 868813,
+        "act_frac": 0.96542
+      },
+      {
+        "dist": 2,
+        "p_total": 62452,
+        "p_act": 60958,
+        "n_act": 806577,
+        "act_frac": 0.89627
+      },
+      {
+        "dist": 4,
+        "p_total": 76357,
+        "p_act": 67309,
+        "n_act": 744341,
+        "act_frac": 0.82711
+      },
+      {
+        "dist": 8,
+        "p_total": 96653,
+        "p_act": 69789,
+        "n_act": 621788,
+        "act_frac": 0.69093
+      },
+      {
+        "dist": 16,
+        "p_total": 119484,
+        "p_act": 61174,
+        "n_act": 401530,
+        "act_frac": 0.44618
+      },
+      {
+        "dist": 32,
+        "p_total": 137699,
+        "p_act": 36574,
+        "n_act": 183162,
+        "act_frac": 0.20353
+      },
+      {
+        "dist": 64,
+        "p_total": 150833,
+        "p_act": 7944,
+        "n_act": 47978,
+        "act_frac": 0.05331
+      },
+      {
+        "dist": 128,
+        "p_total": 164140,
+        "p_act": 2940,
+        "n_act": 8992,
+        "act_frac": 0.00999
+      },
+      {
+        "dist": 256,
+        "p_total": 165909,
+        "p_act": 137,
+        "n_act": 231,
+        "act_frac": 0.00026
+      },
+      {
+        "dist": 512,
+        "p_total": 165969,
+        "p_act": 0,
+        "n_act": 0,
+        "act_frac": 0.0
+      }
+    ],
+    "sum_p_act_r": 6.997714129415442
+  },
+  "doubling_b037": {
+    "r": 61994,
+    "rounds": [
+      {
+        "dist": 1,
+        "p_total": 62477,
+        "p_act": 62183,
+        "n_act": 871114,
+        "act_frac": 0.9679
+      },
+      {
+        "dist": 2,
+        "p_total": 76171,
+        "p_act": 74599,
+        "n_act": 813342,
+        "act_frac": 0.90371
+      },
+      {
+        "dist": 4,
+        "p_total": 94276,
+        "p_act": 83287,
+        "n_act": 755570,
+        "act_frac": 0.83952
+      },
+      {
+        "dist": 8,
+        "p_total": 121936,
+        "p_act": 87508,
+        "n_act": 640910,
+        "act_frac": 0.71212
+      },
+      {
+        "dist": 16,
+        "p_total": 157523,
+        "p_act": 78418,
+        "n_act": 421729,
+        "act_frac": 0.46859
+      },
+      {
+        "dist": 32,
+        "p_total": 179281,
+        "p_act": 47261,
+        "n_act": 184089,
+        "act_frac": 0.20454
+      },
+      {
+        "dist": 64,
+        "p_total": 189736,
+        "p_act": 14349,
+        "n_act": 46672,
+        "act_frac": 0.05186
+      },
+      {
+        "dist": 128,
+        "p_total": 197687,
+        "p_act": 5555,
+        "n_act": 12331,
+        "act_frac": 0.0137
+      },
+      {
+        "dist": 256,
+        "p_total": 198173,
+        "p_act": 75,
+        "n_act": 187,
+        "act_frac": 0.00021
+      },
+      {
+        "dist": 512,
+        "p_total": 198227,
+        "p_act": 0,
+        "n_act": 0,
+        "act_frac": 0.0
+      }
+    ],
+    "sum_p_act_r": 7.310949446720651
+  },
+  "doubling_b090": {
+    "r": 136178,
+    "rounds": [
+      {
+        "dist": 1,
+        "p_total": 138421,
+        "p_act": 137064,
+        "n_act": 869400,
+        "act_frac": 0.96607
+      },
+      {
+        "dist": 2,
+        "p_total": 168566,
+        "p_act": 162958,
+        "n_act": 808332,
+        "act_frac": 0.89821
+      },
+      {
+        "dist": 4,
+        "p_total": 206882,
+        "p_act": 181165,
+        "n_act": 747266,
+        "act_frac": 0.83036
+      },
+      {
+        "dist": 8,
+        "p_total": 262235,
+        "p_act": 188108,
+        "n_act": 625944,
+        "act_frac": 0.69554
+      },
+      {
+        "dist": 16,
+        "p_total": 322916,
+        "p_act": 161190,
+        "n_act": 397659,
+        "act_frac": 0.44188
+      },
+      {
+        "dist": 32,
+        "p_total": 350537,
+        "p_act": 87708,
+        "n_act": 165489,
+        "act_frac": 0.18389
+      },
+      {
+        "dist": 64,
+        "p_total": 360927,
+        "p_act": 15426,
+        "n_act": 28176,
+        "act_frac": 0.03131
+      },
+      {
+        "dist": 128,
+        "p_total": 364550,
+        "p_act": 4450,
+        "n_act": 7432,
+        "act_frac": 0.00826
+      },
+      {
+        "dist": 256,
+        "p_total": 365183,
+        "p_act": 39,
+        "n_act": 56,
+        "act_frac": 6e-05
+      },
+      {
+        "dist": 512,
+        "p_total": 365183,
+        "p_act": 0,
+        "n_act": 0,
+        "act_frac": 0.0
+      }
+    ],
+    "sum_p_act_r": 6.888836669652954
+  },
+  "contract_b000": {
+    "r": 51184,
+    "mseg": 62138,
+    "r_x": 268,
+    "n_11": 45183,
+    "n_out1": 46237,
+    "n_in1": 47160,
+    "n_chains": 13881,
+    "max_chain": 41,
+    "mean_chain": 3.26,
+    "surv_nodes_11": 6001,
+    "surv_edges_11": 16955,
+    "deg1_elim_nodes": 47785,
+    "deg1_splices": 56375,
+    "deg1_rem_nodes": 3399,
+    "deg1_rem_nonx": 3131,
+    "deg1_rem_edges": 14353
+  },
+  "contract_b037": {
+    "r": 61994,
+    "mseg": 75814,
+    "r_x": 294,
+    "n_11": 55293,
+    "n_out1": 56158,
+    "n_in1": 57617,
+    "n_chains": 16596,
+    "max_chain": 40,
+    "mean_chain": 3.33,
+    "surv_nodes_11": 6701,
+    "surv_edges_11": 20521,
+    "deg1_elim_nodes": 58193,
+    "deg1_splices": 70047,
+    "deg1_rem_nodes": 3801,
+    "deg1_rem_nonx": 3507,
+    "deg1_rem_edges": 17621
+  },
+  "contract_b090": {
+    "r": 136178,
+    "mseg": 167030,
+    "r_x": 1357,
+    "n_11": 119374,
+    "n_out1": 121823,
+    "n_in1": 125316,
+    "n_chains": 36669,
+    "max_chain": 42,
+    "mean_chain": 3.26,
+    "surv_nodes_11": 16804,
+    "surv_edges_11": 47656,
+    "deg1_elim_nodes": 126893,
+    "deg1_splices": 147964,
+    "deg1_rem_nodes": 9285,
+    "deg1_rem_nonx": 7928,
+    "deg1_rem_edges": 40137
+  },
+  "singleton_b000": {
+    "V": 31118,
+    "D": 2895,
+    "Lambda": 120673,
+    "D_rep": 577,
+    "D_rep_frac": 0.1993,
+    "Lam_rep": 26461,
+    "Lam_rep_frac": 0.2193,
+    "V_rep": 28800,
+    "V_rep_frac": 0.9255,
+    "rep_bytes_frac": 0.8953,
+    "s1_mean_len": 40.64,
+    "rep_mean_len": 45.86,
+    "Lam_s1": 94212
+  },
+  "singleton_b037": {
+    "V": 28886,
+    "D": 3590,
+    "Lambda": 153667,
+    "D_rep": 551,
+    "D_rep_frac": 0.1535,
+    "Lam_rep": 25706,
+    "Lam_rep_frac": 0.1673,
+    "V_rep": 25847,
+    "V_rep_frac": 0.8948,
+    "rep_bytes_frac": 0.8578,
+    "s1_mean_len": 42.11,
+    "rep_mean_len": 46.65,
+    "Lam_s1": 127961
+  },
+  "singleton_b090": {
+    "V": 30534,
+    "D": 7895,
+    "Lambda": 306920,
+    "D_rep": 1597,
+    "D_rep_frac": 0.2023,
+    "Lam_rep": 56235,
+    "Lam_rep_frac": 0.1832,
+    "V_rep": 24236,
+    "V_rep_frac": 0.7937,
+    "rep_bytes_frac": 0.7214,
+    "s1_mean_len": 39.8,
+    "rep_mean_len": 35.21,
+    "Lam_s1": 250685
+  },
+  "prose": {
+    "space": {
+      "n": 12745,
+      "r": 6695,
+      "V": 2180,
+      "p_psi_X": 1834,
+      "q_runs": 3,
+      "D": 1692,
+      "Lambda": 12002,
+      "doubling_rounds": 8,
+      "doubling_p_sum": 15564,
+      "doubling_p_sum_over_r": 2.32
+    },
+    "comma": {
+      "n": 12745,
+      "r": 6695,
+      "V": 225,
+      "p_psi_X": 222,
+      "q_runs": 3,
+      "D": 222,
+      "Lambda": 12644,
+      "doubling_rounds": 10,
+      "doubling_p_sum": 58120,
+      "doubling_p_sum_over_r": 8.68
+    },
+    "dot": {
+      "n": 12745,
+      "r": 6695,
+      "V": 242,
+      "p_psi_X": 231,
+      "q_runs": 3,
+      "D": 238,
+      "Lambda": 12560,
+      "doubling_rounds": 11,
+      "doubling_p_sum": 62252,
+      "doubling_p_sum_over_r": 9.3
+    },
+    "z_rare": {
+      "n": 12745,
+      "r": 6695,
+      "V": 4,
+      "p_psi_X": 3,
+      "q_runs": 2,
+      "D": 4,
+      "Lambda": 12600,
+      "doubling_rounds": 13,
+      "doubling_p_sum": 132468,
+      "doubling_p_sum_over_r": 19.79
+    },
+    "nul_absent": {
+      "n": 12745,
+      "r": 6695,
+      "V": 1,
+      "p_psi_X": 1,
+      "q_runs": 1,
+      "D": 1,
+      "Lambda": 3395,
+      "doubling_rounds": 13,
+      "doubling_p_sum": 145372,
+      "doubling_p_sum_over_r": 21.71
+    }
+  }
+}
