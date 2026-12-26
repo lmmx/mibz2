@@ -107,7 +107,7 @@ def fill(edges, span, m):
     return result, counts
 
 
-def induction(edges, n, m, thin, mass):
+def induction(edges, n, m, thin, mass, pieces=None):
     # Independent word-valued recurrence, checked against P0 and P1.
     a = {e[0]: e for e in edges}
     b = {e[1]: e for e in edges}
@@ -152,6 +152,8 @@ def induction(edges, n, m, thin, mass):
         bands += 1 + bisect_left(end, m+x) - bisect_right(end, m+last)
         last = x
         total += w * (len(word)+1)
+        if pieces is not None:
+            pieces.append((x+m-w, y+m-w, w, word))
         if merged and merged[-1][1] == y-w and merged[-1][3] == word:
             w += merged.pop()[2]
         merged.append((x, y, w, word))
