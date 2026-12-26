@@ -1,0 +1,112 @@
+=== 1. x1 / x4 / x8 SCALING DECOMPOSITION (post-front-ranks, 0.5.38-equiv) ===
+  Fixed per-call overhead alpha   = 6.97 ms (18.9% of x1, 5.4% of x4)
+  Marginal rate beta              = 30.26 ms/x1 (6.93 GB/s; x4 steady = 121.0 ms)
+  Effective deltaCPU/deltaWall    = 10.13x (range [10.04, 10.32, 10.02])
+  Linear fit R^2                  = 0.999965
+
+=== 2. DRAM CONGESTION REGIMES (pool-concurrency-sweep + pool-thread-counters) ===
+  PK4M10Ca0nL -> PK5M10Ca0nL | midBW   5.5 GB/s | dDRAM +0.167 GB | dDec  +5.8 c-ms | dec  10.9 cyc/line | walk   9.6 cyc/line
+  PK5M10Ca0nL -> PK6M10Ca0nL | midBW   8.1 GB/s | dDRAM +0.247 GB | dDec  +9.5 c-ms | dec  12.0 cyc/line | walk   9.4 cyc/line
+  PK6M10Ca0nL -> PK7M10Ca0nL | midBW  11.2 GB/s | dDRAM +0.318 GB | dDec +14.7 c-ms | dec  14.5 cyc/line | walk  11.7 cyc/line
+  PK7M10Ca0nL -> PK8M10Ca0nL | midBW  14.7 GB/s | dDRAM +0.314 GB | dDec +24.9 c-ms | dec  24.8 cyc/line | walk  19.6 cyc/line
+  PK8M10Ca0nL -> PK9M10Ca0nL | midBW  17.2 GB/s | dDRAM +0.317 GB | dDec +64.2 c-ms | dec  63.4 cyc/line | walk  47.4 cyc/line
+  PK9M10Ca0nL -> PCa0nL      | midBW  22.3 GB/s | dDRAM +0.522 GB | dDec +58.9 c-ms | dec  35.3 cyc/line | walk  28.0 cyc/line
+  Summary: low BW = 11.5, mid BW = 19.7, PK8->PK9 knee = 63.4, thread-ctrs stall/total = 17.8 / 27.8 cyc/line
+
+=== 3. BLIND VALIDATION (n=19 independently archived i9 experiments) ===
+id           kind                   base    meas    pred     err  %base  CI        cls
+or-B         win                  138.12  123.90  120.76   -3.14 -2.27%   N       WIN*
+or-S         win                  138.12  131.87  134.15   +2.28 +1.65%   N       WIN*
+or-W         null                 138.12  137.64  138.05   +0.41 +0.29%   Y NULL/STOP*
+or-BSW       win                  138.12  116.47  116.71   +0.24 +0.18%   Y       WIN*
+di-into-x4   win                  138.12  116.62  116.72   +0.10 +0.07%   Y       WIN*
+di-into-dist win                  230.74  207.25  207.17   -0.08 -0.03%   Y       WIN*
+fr-x4        win                  138.95  128.74  129.68   +0.94 +0.68%   Y       WIN*
+fr-x8        win                  270.36  248.75  251.82   +3.07 +1.13%   N       WIN*
+fr-x1        win                   39.33   36.82   37.02   +0.20 +0.51%   Y       WIN*
+wsf-x4       null                 125.77  125.90  125.77   -0.13 -0.10%   Y NULL/STOP*
+pf-128k      stop                 137.84  136.60  136.11   -0.49 -0.35%   Y       WIN!
+q3-early     stop                 146.76  147.43  147.75   +0.32 +0.22%   Y NULL/STOP*
+puso-packed  stop                 160.57  160.97  160.83   -0.14 -0.09%   Y NULL/STOP*
+elim-chain   stop                  42.80   42.70   42.72   +0.02 +0.05%   Y NULL/STOP*
+width-q      stop                  98.31   98.60   98.81   +0.21 +0.22%   Y NULL/STOP*
+wks-stack    win                  108.95   99.53   99.99   +0.46 +0.43%   Y       WIN*
+flatq-d      win_wiki_stop_guard  102.42  101.20  100.79   -0.41 -0.40%   Y       WIN*
+atlas-d5     regress              101.27  103.04  102.75   -0.29 -0.28%   Y   REGRESS*
+inmem-0538   boundary             125.77  108.10  107.27   -0.83 -0.66%   Y       WIN*
+  RMSE = 1.20 ms | MAE = 0.72 ms | bias = +0.14 ms | strict CI = 16/19 | class accuracy = 18/19
+
+  [Contradiction check: output-reuse B + S vs BSW]
+    B saved 14.22 ms (pred 17.36), S saved 6.25 ms (pred 3.97), sum=20.47 ms vs BSW=21.65 ms (pred 21.41)
+    -> BSW is EXACT (+0.24 ms), while B alone loses ~3.1 ms and S alone gains ~2.3 ms (non-additive page-fault/RFO/free coupling).
+
+=== 4. COMPETING CONTROLS & COMPOSITIONS (N=10000, base_dram=3.15 GB, c=0.88[0.71,1.02]) ===
+composition                                 p50     [p10,p90]   DRAM   B/B E2cap  WS_K    gap  U flags
+base (0.5.38)                            125.77 [125.8,125.8]  3.15G 3.76   92.9  2355  +41.9  0 
+A2 (#4104)                               123.89 [123.2,124.4]  3.03G 3.62   89.5  2205  +40.0  0 
+H81 (past #4027)                         124.09 [123.6,124.5]  3.12G 3.72   92.2  2327  +40.2  0 
+b2v9 (#4106)                             123.62 [122.9,124.3]  3.13G 3.73   92.3  2327  +39.7  0 
+H81 + LB64 (#4105)                       123.65 [122.9,124.3]  3.21G 3.83   94.7  2391  +39.8  1 H06!
+b2v9 + LB64 (unbuilt)                    123.26 [122.4,124.1]  3.21G 3.83   94.8  2391  +39.4  1 H06!
+C1-mpw (early handoff)                   122.79 [121.7,123.8]  2.96G 3.53   87.3  2275  +38.9  0 
+C1-l3 (sync cleanup)                     125.25 [124.8,125.6]  3.12G 3.72   92.0  2325  +41.4  0 
+S1a (sticky)                             125.03 [124.5,125.5]  3.11G 3.71   91.7  2335  +41.1  0 
+S1b (owner-affine)                       125.08 [124.3,125.7]  3.12G 3.72   92.0  2315  +41.2  0 
+S2 (persistent scope)                    124.77 [124.3,125.2]  3.15G 3.76   92.9  2355  +40.9  0 
+FlatQ (#3778)                            124.25 [123.8,124.7]  3.08G 3.67   90.9  2234  +40.4  0 
+C3-tier2 (deferred)                      126.30 [125.9,126.8]  3.14G 3.75   92.8  2306  +42.4  0 
+C3-tile8 (8K CRC)                        125.35 [124.9,125.8]  3.15G 3.75   92.9  2355  +41.5  0 
+C2-clflushopt (contested)                121.54 [118.2,124.9]  2.40G 2.86   70.8  1476  +37.7  1 CONTESTED
+hosted-links (L-G)                       124.49 [123.7,125.3]  2.98G 3.56   88.0  2135  +40.6  1 CONTESTED
+A1-front (Q-H ext)                       119.33 [118.7,120.2]  3.04G 3.63   89.8  2225  +35.4  1 EXT-A1
+b2v9 + A2                                122.21 [121.3,123.0]  3.01G 3.59   88.8  2177  +38.3  0 
+b2v9 + A2 + C1-mpw                       119.54 [118.2,120.8]  2.82G 3.36   83.1  2097  +35.7  0 
+b2v9 + A2 + S1a + S2                     120.66 [119.5,121.7]  2.97G 3.54   87.5  2157  +36.8  0 
+b2v9 + A2 + C1-mpw + FlatQ               118.22 [116.7,119.6]  2.74G 3.27   81.0  1976  +34.3  0 
+b2v9 + A2 + C1-mpw + FlatQ + C3-tile8    117.85 [116.3,119.3]  2.74G 3.27   80.8  1976  +34.0  0 P-SAFE
+b2v9 + LB64 + A2 + C1-mpw                118.90 [117.4,120.3]  2.90G 3.46   85.6  2161  +35.0  1 H06!
+b2v9 + LB64 + A2 + C1-mpw + FlatQ        117.59 [116.0,119.1]  2.83G 3.38   83.5  2040  +33.7  1 H06!
+b2v9 + A2 + C1-mpw + FlatQ + hosted      117.06 [115.4,118.6]  2.58G 3.07   76.1  1756  +33.2  1 CONTESTED
+b2v9 + A2 + C1-mpw + FlatQ + C2          114.37 [110.9,117.7]  1.99G 2.37   58.7  1097  +30.5  1 CONTESTED
+A1 + b2v9 + A2 + C1-mpw                  113.95 [112.1,115.6]  2.71G 3.23   79.9  1967  +30.1  1 EXT-A1
+A1 + b2v9 + A2 + C1-mpw + C3-tile8       113.57 [111.7,115.3]  2.71G 3.23   79.8  1967  +29.7  1 EXT-A1
+A1 + b2v9 + A2 + C1-mpw + C2             110.09 [106.5,113.6]  1.96G 2.33   57.7  1088  +26.2  2 EXT-A1,CONTESTED,P-FULL
+A1 + b2v9 + LB64 + A2 + C1-mpw + C2      109.46 [105.8,112.9]  2.04G 2.44   60.3  1152  +25.6  3 EXT-A1,CONTESTED,H06!,P-FULL
+[HELD] 2M-pages alone                    116.23 [114.3,118.2]  3.50G 4.17  103.2  2355  +32.4  0 HELD
+[HELD] 2M-pages + A1 + b2v9 + A2 + C1-mpw 105.78 [102.8,108.5]  3.06G 3.65   90.2  1967  +21.9  1 HELD,EXT-A1
+
+=== 5. THREE-TIER PARETO FRONTIERS (minimizing wall_p50 & dram_p50) ===
+  -- Tier 1: Self-contained SAFE (0 new unsafe, no H06 regression, no contested C2, no EXT-A1) --
+     b2v9 + A2 + C1-mpw + FlatQ + C3-tile8    | 117.8 ms [116.3,119.3] | DRAM 2.74 GB (3.27 B/B) | WS 1976 KiB | gap +34.0 ms
+  -- Tier 2: Risk-bearing (adds LB64 / C2 / hosted-links, no EXT-A1) --
+     b2v9 + A2 + C1-mpw + FlatQ + C2          | 114.4 ms [110.9,117.7] | DRAM 1.99 GB (2.37 B/B) | WS 1097 KiB | gap +30.5 ms
+  -- Tier 3: Full non-HELD (includes EXT-A1 from quirky-hopper) --
+     A1 + b2v9 + LB64 + A2 + C1-mpw + C2      | 109.5 ms [105.8,112.9] | DRAM 2.04 GB (2.44 B/B) | WS 1152 KiB | gap +25.6 ms
+     A1 + b2v9 + A2 + C1-mpw + C2             | 110.1 ms [106.5,113.6] | DRAM 1.96 GB (2.33 B/B) | WS 1088 KiB | gap +26.2 ms
+
+=== 6. BASE-DRAM SENSITIVITY (2.70 L-G replay vs 3.15 A2 pred vs 3.45 0.5.35 measured) ===
+  base_dram=2.70 GB -> safe_stack=2.30 GB (2.74 B/B, E2=67.7 ms) | full_stack=1.50 GB (1.79 B/B, E2=44.4 ms)
+  base_dram=3.15 GB -> safe_stack=2.75 GB (3.27 B/B, E2=81.0 ms) | full_stack=1.95 GB (2.33 B/B, E2=57.7 ms)
+  base_dram=3.45 GB -> safe_stack=3.05 GB (3.63 B/B, E2=89.9 ms) | full_stack=2.25 GB (2.69 B/B, E2=66.5 ms)
+
+=== 7. C2 (clflushopt) BREAKEVEN ANALYSIS (13.11M flushed lines on x4) ===
+  saved   561 MB @  3.0 cyc/miss -> gross  0.54 ms wall | breakeven flush cost = 2.01 cyc/line
+  saved   561 MB @ 11.5 cyc/miss -> gross  2.06 ms wall | breakeven flush cost = 7.69 cyc/line
+  saved   561 MB @ 17.8 cyc/miss -> gross  3.19 ms wall | breakeven flush cost = 11.90 cyc/line
+  saved   561 MB @ 27.8 cyc/miss -> gross  4.98 ms wall | breakeven flush cost = 18.59 cyc/line
+  saved   678 MB @  3.0 cyc/miss -> gross  0.65 ms wall | breakeven flush cost = 2.42 cyc/line
+  saved   678 MB @ 11.5 cyc/miss -> gross  2.49 ms wall | breakeven flush cost = 9.30 cyc/line
+  saved   678 MB @ 17.8 cyc/miss -> gross  3.85 ms wall | breakeven flush cost = 14.39 cyc/line
+  saved   678 MB @ 27.8 cyc/miss -> gross  6.02 ms wall | breakeven flush cost = 22.47 cyc/line
+  saved   745 MB @  3.0 cyc/miss -> gross  0.71 ms wall | breakeven flush cost = 2.66 cyc/line
+  saved   745 MB @ 11.5 cyc/miss -> gross  2.73 ms wall | breakeven flush cost = 10.21 cyc/line
+  saved   745 MB @ 17.8 cyc/miss -> gross  4.23 ms wall | breakeven flush cost = 15.81 cyc/line
+  saved   745 MB @ 27.8 cyc/miss -> gross  6.61 ms wall | breakeven flush cost = 24.69 cyc/line
+
+=== 8. WHERE THE REMAINING GAP TO 83.88 ms MUST COME FROM ===
+  [b2v9+A2+C1-mpw+FlatQ (safe)] wall=118.2 ms | non-algo floor=43.9 ms | algo now=74.3 ms | algo budget@83.88=40.0 ms | extra cut needed=34.3 ms (46.2% of remaining algo)
+      remaining algo approx: Huffman 14.0 + Front 16.5 + UC-pool 47.0 + misc (~0-4)
+  [A1+b2v9+A2+C1-mpw+C2 (full)] wall=110.1 ms | non-algo floor=43.9 ms | algo now=66.2 ms | algo budget@83.88=40.0 ms | extra cut needed=26.2 ms (39.6% of remaining algo)
+      remaining algo approx: Huffman 14.0 + A1-Front 9.5 + UC-pool 47.0 + misc
+  [[HELD] 2M+A1+b2v9+A2+C1-mpw] wall=105.8 ms | non-algo floor=34.1 ms | algo now=71.7 ms | algo budget@83.88=49.8 ms | extra cut needed=21.9 ms (30.6% of remaining algo)
+      remaining algo approx: Huffman 14.0 + A1-Front 9.5 + UC-pool 47.0 + misc
