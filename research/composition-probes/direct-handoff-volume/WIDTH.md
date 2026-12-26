@@ -75,7 +75,8 @@ previous CPU and collected subprocesses fall outside W but can be
 charged to Q across exec. The discarded sampler and other process
 edges give additional uncertainty. There is no baseline reading
 to subtract, or bound on the difference in that excess between
-the two masks. No clipping and no imputation.
+the two masks. No clipping and no imputation. The [error thresholds](WIDTH-ERROR.md)
+show what size of difference would change the interpretation.
 
 This specific wrapper was absent from the direct-binary [adoption
 run](../program-retained-ranks/adopt/run.sh#L13-L24) in [the #3940

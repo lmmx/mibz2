@@ -1,0 +1,29 @@
+bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7-batch-0000 de40a77741768608b5e5118edd68a1d6a5ca773f7cef25deebcfdd20cc9c2765
+post-active occupancy seconds inside and published 0.018 5.195
+bench-general-dispatch-x4-i9/20261219T175222Z-30136eaccde7-batch-0001 c53ee6ef37531ef3d5bcdf76a00f9bd48b683f2e9c0c725aab3df08b49d03a92
+post-active occupancy seconds inside and published 0.021 5.233
+448 samples. The two complete batches agree on input, output, order, toolchain and registered regime.
+default request signed_P_minus_NT_min median max zero_infeasible_with_rounding
+16 14.2300 17.9920 22.0770 16
+10 -2.8230 2.7540 7.8160 13
+20 -11.4120 1.2385 7.3610 9
+joint E exact displays interval 22.0770 1356.7100
+10 positive paired mean lo hi lower_with_rounding 91.6173 82.0658 101.1688 81.8568
+10 majority paired mean lo hi lower_with_rounding 38.0484 32.8599 43.2369 32.6484
+20 positive paired mean lo hi lower_with_rounding 89.3091 86.1552 92.4629 85.9462
+20 majority paired mean lo hi lower_with_rounding 36.0939 33.8677 38.3200 33.6562
+equal_slack E min median max 0.0000 4.8060 27.0640
+equal_work E min median max 14.2300 102.1605 170.0150
+jcc32 request signed_P_minus_NT_min median max zero_infeasible_with_rounding
+16 13.6360 17.0635 22.7290 16
+10 -12.2650 1.0330 4.9110 9
+20 -12.3500 0.3800 6.6540 8
+joint E exact displays interval 22.7290 1362.3530
+10 positive paired mean lo hi lower_with_rounding 91.0543 84.0123 98.0964 83.8033
+10 majority paired mean lo hi lower_with_rounding 36.4026 32.2975 40.5078 32.0860
+20 positive paired mean lo hi lower_with_rounding 102.5078 85.9676 119.0480 85.7586
+20 majority paired mean lo hi lower_with_rounding 42.1511 34.4303 49.8720 34.2188
+equal_slack E min median max 0.0000 3.8030 29.5510
+equal_work E min median max 13.6360 102.3510 192.1440
+zero infeasible with rounding 71 / 96
+forecasts 15 / 15
