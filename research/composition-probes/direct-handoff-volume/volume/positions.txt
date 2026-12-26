@@ -1,0 +1,101 @@
+fronts layout arm file request gates sole program small_other large_other minimum_followers
+locations set events positions most sum_top10
+ranking set events abs_hit relative_hit both either
+pressure set shape n min median max gt1 gt2
+fronts default base wikidata 1 0 0 0 0 0 -
+fronts default base wikidata 8 6 0 6 0 0 27
+fronts default base wikidata 10 5 2 5 0 0 33
+fronts default base wikidata 20 2 0 2 0 0 34
+fronts default base wikidata-x4 1 0 0 0 0 0 -
+fronts default base wikidata-x4 8 14 3 14 0 0 25
+fronts default base wikidata-x4 10 25 2 25 0 0 31
+fronts default base wikidata-x4 20 19 2 19 0 0 31
+fronts default base held-256 1 0 0 0 0 0 -
+fronts default base held-256 8 5 0 0 0 5 26
+fronts default base held-256 10 4 0 3 0 1 31
+fronts default base held-256 20 1 0 0 0 1 32
+fronts default base wikidata-distinct 10 14 5 1 0 13 31
+fronts default s wikidata 1 0 0 0 0 0 -
+fronts default s wikidata 8 3 0 3 0 0 26
+fronts default s wikidata 10 12 0 12 0 0 31
+fronts default s wikidata 20 10 0 10 0 0 31
+fronts default s wikidata-x4 1 0 0 0 0 0 -
+fronts default s wikidata-x4 8 23 2 23 0 0 25
+fronts default s wikidata-x4 10 15 3 15 0 0 33
+fronts default s wikidata-x4 20 27 3 27 0 0 31
+fronts default s held-256 1 0 0 0 0 0 -
+fronts default s held-256 8 4 1 0 0 4 30
+fronts default s held-256 10 3 0 0 0 3 31
+fronts default s held-256 20 5 1 0 0 5 33
+fronts default s wikidata-distinct 10 10 1 1 0 9 32
+fronts jcc32 base wikidata 1 0 0 0 0 0 -
+fronts jcc32 base wikidata 8 5 1 5 0 0 25
+fronts jcc32 base wikidata 10 2 1 2 0 0 35
+fronts jcc32 base wikidata 20 6 2 6 0 0 33
+fronts jcc32 base wikidata-x4 1 0 0 0 0 0 -
+fronts jcc32 base wikidata-x4 8 18 3 18 0 0 25
+fronts jcc32 base wikidata-x4 10 12 0 12 0 0 31
+fronts jcc32 base wikidata-x4 20 18 5 18 0 0 31
+fronts jcc32 base held-256 1 0 0 0 0 0 -
+fronts jcc32 base held-256 8 4 1 0 0 4 30
+fronts jcc32 base held-256 10 2 0 0 0 2 33
+fronts jcc32 base held-256 20 2 0 0 0 2 38
+fronts jcc32 base wikidata-distinct 10 10 6 1 0 9 34
+fronts jcc32 s wikidata 1 0 0 0 0 0 -
+fronts jcc32 s wikidata 8 9 0 9 0 0 25
+fronts jcc32 s wikidata 10 2 0 2 0 0 37
+fronts jcc32 s wikidata 20 6 0 6 0 0 33
+fronts jcc32 s wikidata-x4 1 0 0 0 0 0 -
+fronts jcc32 s wikidata-x4 8 20 1 20 0 0 25
+fronts jcc32 s wikidata-x4 10 24 2 24 0 0 31
+fronts jcc32 s wikidata-x4 20 18 2 18 0 0 31
+fronts jcc32 s held-256 1 0 0 0 0 0 -
+fronts jcc32 s held-256 8 5 0 1 0 4 25
+fronts jcc32 s held-256 10 5 0 0 0 5 31
+fronts jcc32 s held-256 20 2 1 0 0 2 37
+fronts jcc32 s wikidata-distinct 10 7 1 0 0 7 34
+large held-256 11 11 runs 11 literal 0 distinct 9
+condition held-256_large True
+large wikidata-distinct 38 38 runs 38 literal 0 distinct 22
+condition wikidata-distinct_large True
+recurring 13 common_positions 8 held_events 10 long_events 15
+condition recurring True
+locations wikidata 68 57 3 21
+ranking wikidata 68 33 33 29 37
+locations wikidata-x4 233 125 8 55
+ranking wikidata-x4 233 112 119 101 130
+locations others 205 116 7 47
+ranking others 205 96 104 87 113
+locations sole 28 25 2 13
+ranking sole 28 16 15 14 17
+condition spread True
+condition price True
+condition relative True
+pressure wikidata priced 68 2.451939 5.702040 13.430053 68 68
+pressure wikidata spells 68 2.419240 5.789413 13.891700 68 68
+pressure wikidata 2us 68 2.456364 5.722643 13.471970 68 68
+pressure wikidata plan80 68 2.555540 6.005035 14.502429 68 68
+pressure wikidata plan120 68 2.382872 5.534381 12.909720 68 68
+pressure wikidata-x4 priced 233 2.355213 5.165102 13.253597 233 233
+condition priced_one True
+condition priced_two True
+pressure wikidata-x4 spells 233 2.345718 5.261945 13.504729 233 233
+condition spells_one True
+pressure wikidata-x4 2us 233 2.366042 5.174324 13.289361 233 233
+condition 2us_one True
+pressure wikidata-x4 plan80 233 2.416404 5.474499 13.800428 233 233
+condition plan80_one True
+pressure wikidata-x4 plan120 233 2.355213 5.095880 12.889053 233 233
+condition plan120_one True
+pressure others priced 205 2.355213 5.098054 11.972519 205 205
+pressure others spells 205 2.345718 5.135773 12.063210 205 205
+pressure others 2us 205 2.366042 5.120807 12.015761 205 205
+pressure others plan80 205 2.416404 5.411533 12.298652 205 205
+pressure others plan120 205 2.355213 5.078659 11.755091 205 205
+pressure sole priced 28 2.779097 5.685750 13.253597 28 28
+pressure sole spells 28 2.727853 5.696847 13.504729 28 28
+pressure sole 2us 28 2.802015 5.708740 13.289361 28 28
+pressure sole plan80 28 2.916727 5.829800 13.800428 28 28
+pressure sole plan120 28 2.687345 5.650431 12.889053 28 28
+condition sole_higher True
+decisions ('met', 13)
