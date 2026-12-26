@@ -1,0 +1,4 @@
+wikidata.bz2: 6 decodes, 0 fell back; forced [0, 0, 0, 0, 0, 0, 0]; shelf most y/q/s/l [74, 45, 52, 57]; blocks 2586; twice 0; framed lends 1534 taped 767 HELD BY TWO 0; most bytes [88174720, 56955006, 53318596, 45378044]
+bad 0
+wikidata.bz2: 8 decodes, 0 fell back; forced [488, 35, 23, 28, 107, 0, 22]; shelf most y/q/s/l [62, 42, 57, 52]; blocks 3448; twice 7; framed lends 1351 taped 338 HELD BY TWO 0; most bytes [111798746, 60674728, 51115344, 42794700]
+bad 0

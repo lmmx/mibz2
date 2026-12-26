@@ -1,0 +1,13 @@
+w0.raw.bz2: 48 decodes, 16 fell back; forced [8, 15, 14, 9, 64, 16, 23]; shelf most y/q/s/l [9, 8, 7, 9]; blocks 631; twice 36; framed lends 676 taped 270 HELD BY TWO 0; most bytes [8952441, 8645903, 6061272, 5131208]
+w1.raw.bz2: 48 decodes, 12 fell back; forced [17, 5, 12, 6, 62, 13, 25]; shelf most y/q/s/l [10, 8, 9, 9]; blocks 688; twice 33; framed lends 639 taped 253 HELD BY TWO 0; most bytes [9806280, 8344324, 7627644, 5033708]
+records.bz2: 48 decodes, 0 fell back; forced [0, 0, 0, 0, 0, 0, 0]; shelf most y/q/s/l [3, 0, 0, 0]; blocks 144; twice 0; framed lends 0 taped 0 HELD BY TWO 0; most bytes [3552873, 0, 0, 0]
+random.bz2: 48 decodes, 0 fell back; forced [0, 0, 0, 0, 0, 0, 0]; shelf most y/q/s/l [3, 0, 0, 0]; blocks 144; twice 0; framed lends 0 taped 0 HELD BY TWO 0; most bytes [3582760, 0, 0, 0]
+text.bz2: 48 decodes, 13 fell back; forced [0, 0, 0, 0, 0, 13, 0]; shelf most y/q/s/l [8, 5, 6, 6]; blocks 330; twice 0; framed lends 24 taped 0 HELD BY TWO 0; most bytes [8591792, 778891, 3075300, 3127496]
+mix.bz2: 48 decodes, 26 fell back; forced [14, 14, 12, 4, 48, 27, 30]; shelf most y/q/s/l [19, 8, 12, 14]; blocks 1892; twice 32; framed lends 628 taped 205 HELD BY TWO 0; most bytes [17538588, 4616726, 8724052, 7537400]
+runs-185k.bz2: 48 decodes, 2 fell back; forced [0, 0, 0, 0, 0, 2, 0]; shelf most y/q/s/l [2, 1, 2, 2]; blocks 94; twice 0; framed lends 40 taped 0 HELD BY TWO 0; most bytes [3101522, 316973, 1348840, 2616920]
+double.bz2: 48 decodes, 16 fell back; forced [8, 13, 0, 2, 3, 17, 22]; shelf most y/q/s/l [11, 12, 8, 12]; blocks 519; twice 65; framed lends 357 taped 13 HELD BY TWO 0; most bytes [10056063, 10429770, 4918788, 25034444]
+double-in-wiki.bz2: 48 decodes, 12 fell back; forced [10, 10, 8, 9, 54, 12, 20]; shelf most y/q/s/l [9, 8, 6, 10]; blocks 545; twice 39; framed lends 549 taped 208 HELD BY TWO 0; most bytes [9706996, 6807875, 4891732, 7180440]
+levels-up.bz2: 48 decodes, 34 fell back; forced [31, 25, 19, 21, 140, 34, 53]; shelf most y/q/s/l [15, 17, 15, 16]; blocks 1537; twice 41; framed lends 1457 taped 579 HELD BY TWO 0; most bytes [15525952, 11415228, 8354932, 11710520]
+levels.bz2: 48 decodes, 37 fell back; forced [27, 20, 21, 10, 168, 38, 63]; shelf most y/q/s/l [16, 11, 13, 16]; blocks 1603; twice 37; framed lends 1467 taped 573 HELD BY TWO 0; most bytes [23918433, 9193865, 7438188, 8749660]
+mixed.bz2: 48 decodes, 25 fell back; forced [1, 2, 3, 1, 15, 25, 3]; shelf most y/q/s/l [14, 6, 10, 9]; blocks 1941; twice 41; framed lends 284 taped 52 HELD BY TWO 0; most bytes [20323741, 3417273, 7123108, 7272628]
+bad 0
