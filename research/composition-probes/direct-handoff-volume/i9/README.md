@@ -82,3 +82,19 @@ incomplete or invalid result confers no second attempt.
 Next, finish the full library, logical and compiled-child checks, then
 take the unchanged comparison to the normal independent review and CI
 gates. Preserve a separate moving branch for the launch experiment.
+
+### VM records at 04:35 UTC
+
+[Logical accounting](../results-S/logical.txt) matched all twenty
+calls, including the forced second epoch. These are default-layout
+event-clock copies of control and S, run without `ab run`. Both use the
+ten-core machine fixture only for choosing the route. Ten and twenty
+requested give ten workers on both files. At 1, 8 and 4 the direct calls
+are forced. Across widths there are 431 jobs of each kind and 232
+reached wirings on the windows, 256 and 193 on the distinct prefix.
+No identity cost or timestamp is compared. Six synthetic scoring and
+four accounting unit tests passed, including corruption and housed-host
+checks. The unrestricted JCC32 library suite also finished with 342
+passes, 7 ignored and just the same policy failure as default. The
+unchanged default baseline reproduces the same policy assertion. Full
+four-CPU replays are ongoing.

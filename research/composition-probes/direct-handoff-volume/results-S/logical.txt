@@ -1,0 +1,22 @@
+Logical clock. No elapsed times. All bytes matched.
+arm file requested scan_width workers epochs plans finishes wirings bytes capacity_closes
+base wikidata 1 1 1 1 431 431 232 209700196 yes
+base wikidata 8 8 8 1 431 431 232 209700196 yes
+base wikidata 10 10 10 1 431 431 232 209700196 yes
+base wikidata 20 10 10 1 431 431 232 209700196 yes
+base wikidata 4 4 4 2 431 431 232 209700196 yes
+base held-256 1 1 1 1 256 256 193 186300000 yes
+base held-256 8 8 8 1 256 256 193 186300000 yes
+base held-256 10 10 10 1 256 256 193 186300000 yes
+base held-256 20 10 10 1 256 256 193 186300000 yes
+base held-256 4 4 4 2 256 256 193 186300000 yes
+s wikidata 1 1 1 1 431 431 232 209700196 yes
+s wikidata 8 8 8 1 431 431 232 209700196 yes
+s wikidata 10 10 10 1 431 431 232 209700196 yes
+s wikidata 20 10 10 1 431 431 232 209700196 yes
+s wikidata 4 4 4 2 431 431 232 209700196 yes
+s held-256 1 1 1 1 256 256 193 186300000 yes
+s held-256 8 8 8 1 256 256 193 186300000 yes
+s held-256 10 10 10 1 256 256 193 186300000 yes
+s held-256 20 10 10 1 256 256 193 186300000 yes
+s held-256 4 4 4 2 256 256 193 186300000 yes

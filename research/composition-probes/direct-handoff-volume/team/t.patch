@@ -1,0 +1,200 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -37,11 +37,11 @@
+ /// Same disjoint probe intervals as `pooled::block_magics`. Check the
+ /// metadata limit every 64 KiB even inside an adversarial stripe, before a
+ /// list proportional to the entire input can be built. Include the caller.
+-fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
++fn stripes(data: &[u8], workers: usize) -> Option<impl Fn(usize) -> Option<Vec<u64>> + Copy + '_> {
+     (data.len() as u64).checked_mul(8)?;
+     let last = last_probe(data.len());
+     let width = last.div_ceil(workers).div_ceil(4).max(1) * 4;
+-    let scan = |i: usize| {
++    let scan = move |i: usize| {
+         let mut v = Vec::new();
+         let mut start = i * width;
+         let stop = (start + width).min(last);
+@@ -55,6 +55,11 @@
+         }
+         Some(v)
+     };
++    Some(scan)
++}
++
++fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
++    let scan = stripes(data, workers)?;
+     std::thread::scope(|scope| {
+         let mut parts = Vec::new();
+         for i in 1..workers {
+@@ -341,6 +346,38 @@
+ }
+
+ impl<'a> Pool<'a> {
++    fn new(state: State<'a>, workers: usize) -> Self {
++        Self {
++            state: Mutex::new(state),
++            moved: Condvar::new(),
++            window: workers * WINDOW_PER_WORKER,
++        }
++    }
++
++    fn run(&self, data: &[u8], bits: &[u64], levels: &[u32], k: Kernels, decoder: &mut Decoder) {
++        // Wake every waiter even when a speculative parse panics. No
++        // reference to the destination survives the enclosing scope.
++        if !matches!(
++            catch_unwind(AssertUnwindSafe(
++                || self.worker(data, bits, levels, k, decoder)
++            )),
++            Ok(Some(()))
++        ) {
++            self.cancel();
++        }
++    }
++
++    fn checked(self, data: &[u8], bits: &[u64]) -> Option<State<'a>> {
++        let st = self.state.into_inner().ok()?;
++        if st.failed {
++            return None;
++        }
++        if st.need == 0 && (st.front != bits.len() || !valid(data, bits, &st.plans)) {
++            return None;
++        }
++        Some(st)
++    }
++
+     fn cancel(&self) {
+         self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
+         self.moved.notify_all();
+@@ -523,23 +560,9 @@
+     }
+
+     fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
+-        let pool = Pool {
+-            state: Mutex::new(state),
+-            moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
+-        };
+-        let run = |decoder: &mut Decoder| {
+-            // Wake every waiter even when a speculative parse panics. No
+-            // reference to the destination survives the enclosing scope.
+-            if !matches!(
+-                catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
+-                })),
+-                Ok(Some(()))
+-            ) {
+-                pool.cancel();
+-            }
+-        };
++        let pool = Pool::new(state, self.decoders.len());
++        let run =
++            |decoder: &mut Decoder| pool.run(self.data, self.bits, &self.levels, self.k, decoder);
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+             for decoder in others {
+@@ -553,15 +576,7 @@
+             }
+             run(primary);
+         });
+-        let st = pool.state.into_inner().ok()?;
+-        if st.failed {
+-            return None;
+-        }
+-        if st.need == 0 && (st.front != self.bits.len() || !valid(self.data, self.bits, &st.plans))
+-        {
+-            return None;
+-        }
+-        Some(st)
++        pool.checked(self.data, self.bits)
+     }
+ }
+
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -2,6 +2,8 @@
+ //! Only the RLE1 plan and final chain ever establish a valid output.
+ use super::*;
+
++mod team;
++
+ #[derive(Debug, Eq, PartialEq)]
+ struct Budget {
+     capacity: usize,
+@@ -111,26 +113,37 @@
+     mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+-    let bits = candidates(data, workers)?;
+-    let mut decode = Decode::new(data, &bits, 1)?;
+-    let shape = budget(data, &bits, &decode.levels, workers)?;
+-    let mut dst = first(shape.capacity.min(limit))?;
+-    decode.decoders.resize_with(shape.workers, Decoder::default);
+-    let mut carry = State::fresh(bits.len());
+-    let mut at = 0;
+-    loop {
++    // All owners precede the scope. Only the caller can grow or return
++    // the destination, once the group has joined and the loan has ended.
++    let mut bits = Vec::new();
++    let mut decode = None;
++    let mut dst = Vec::new();
++    let mut pool = None;
++    let (shape, end) = team::launch(data, workers, |stripes, group| {
++        bits = stripes;
++        let decode = decode.insert(Decode::new(data, &bits, 1)?);
++        let shape = budget(data, &bits, &decode.levels, workers)?;
++        dst = first(shape.capacity.min(limit))?;
++        let end = dst.len();
++        decode.decoders.resize_with(shape.workers, Decoder::default);
++        let state = State::fresh(bits.len()).rebind(&mut dst);
++        let pool = pool.insert(Pool::new(state, shape.workers));
+         #[cfg(all(test, not(miri)))]
+         EPOCHS.with(|c| c.set(c.get() + 1));
+-        let end = dst.len();
+-        let state = decode.epoch(carry.rebind(&mut dst[at..]))?;
+-        at = end - state.tail.len();
+-        let need = state.need;
+-        // (no destination is referenced past this point: the joined epoch's plans and buffers
+-        // are carried, and the block waiting at `at` has not been written)
+-        carry = state.rebind(&mut []);
++        group.run(pool, decode)?;
++        Some((shape, end))
++    })?;
++    let mut decode = decode?;
++    let mut placed = pool?.checked(data, decode.bits)?.pause(end);
++    loop {
++        let (at, need, carry) = placed;
+         if need == 0 {
+-            break;
++            drop(carry);
++            dst.truncate(at);
++            dst.shrink_to_fit();
++            return Some((dst, shape.workers));
+         }
++        let end = dst.len();
+         let want = at.checked_add(need)?;
+         if want > limit {
+             return None;
+@@ -146,11 +159,19 @@
+             end.saturating_add(end / 2).min(projected)
+         };
+         grow_toward(&mut dst, at, want, grown.max(want).min(limit), &mut extend)?;
++        #[cfg(all(test, not(miri)))]
++        EPOCHS.with(|c| c.set(c.get() + 1));
++        let end = dst.len();
++        placed = decode.epoch(carry.rebind(&mut dst[at..]))?.pause(end);
++    }
++}
++
++impl State<'_> {
++    /// No destination is referenced past this point. Keep the plans
++    /// and buffers, with the block at `at` planned but still unwritten.
++    fn pause(self, end: usize) -> (usize, usize, State<'static>) {
++        (end - self.tail.len(), self.need, self.rebind(&mut []))
+     }
+-    drop(carry);
+-    dst.truncate(at);
+-    dst.shrink_to_fit();
+-    Some((dst, shape.workers))
+ }
+
+ /// `dst` made `n` bytes, its first `at` (all that is written) kept: where that is at most half
