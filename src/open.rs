@@ -764,7 +764,6 @@ impl Kernel {
         if self.edges.len() < need {
             self.edges.resize(need, 0);
         }
-        self.edges[..3 * ns].copy_from_slice(&r.strips);
         self.tiles.clear();
         self.bands.clear();
         self.spelling.clear();
@@ -774,15 +773,28 @@ impl Kernel {
         self.predecessor = None;
         self.rle_meta.first = starts(r.rows.0);
         let tape = heads.free_offset(STRIDE);
-        let cursors = self.induced_rank_edges(
-            ns,
-            n as u32,
-            m,
-            &r.thin.0,
-            &r.thick.0,
-            &mut stats,
-            &mut out[tape..],
-        )?;
+        let cursors = if self.rle_meta.enabled {
+            self.induced_position_edges(
+                &r.strips,
+                n as u32,
+                m,
+                &r.thin.0,
+                &r.thick.0,
+                &mut stats,
+                &mut out[tape..],
+            )?
+        } else {
+            self.edges[..3 * ns].copy_from_slice(&r.strips);
+            self.induced_rank_edges(
+                ns,
+                n as u32,
+                m,
+                &r.thin.0,
+                &r.thick.0,
+                &mut stats,
+                &mut out[tape..],
+            )?
+        };
         kernel_hit!(RankBuilt);
         stats.bands = self.bands.len();
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
@@ -792,6 +804,7 @@ impl Kernel {
             return None;
         }
         stats.table_bytes = 4 * m as usize;
+        self.rle_meta.enabled = false;
         wire_fwd_edges::<CHUNK, STRIDE>(
             out,
             &r.queues.spill,
@@ -3776,7 +3789,6 @@ impl OpenCellsOf<false> {
         n: usize,
         p: u32,
         work: &mut Vec<u8>,
-        scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
     ) -> Option<usize> {
@@ -3788,7 +3800,7 @@ impl OpenCellsOf<false> {
         {
             return None;
         }
-        // The page tape goes to `scratch`; construction uses `work`.
+        // The page tape is `plan`'s own; construction uses `work`.
         self.open.rle_meta.enabled = true;
         let built = self.open.construct_capped::<true, true>(
             recs,
@@ -3802,7 +3814,7 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        let captured = plan.capture::<false>(&mut self.open, n, stats.retained, root, bits, None);
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }
@@ -3816,7 +3828,6 @@ impl OpenCellsOf<false> {
         ranks: &crate::runs::ranks::Ranks,
         n: usize,
         work: &mut [u8],
-        scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
     ) -> Option<usize> {
@@ -3824,7 +3835,16 @@ impl OpenCellsOf<false> {
         let built = self.open.construct_ranks(ranks, work, k.avx2);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        let heads = ranks.queues.heads.as_ref()?;
+        let queues = outq::PrefixQueues {
+            out: &work[..heads.free_offset(STRIDE)],
+            spill: &ranks.queues.spill,
+            heads,
+            thin: &ranks.thin.0,
+        };
+        let captured = plan.capture::<true>(
+            &mut self.open, n, stats.retained, root, bits, Some(queues),
+        );
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }

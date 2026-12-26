@@ -29,6 +29,9 @@ pub(crate) mod witness {
 #[derive(Default)]
 pub(crate) struct Program {
     pub(crate) len: usize,
+    /// The page tape of the last capture. It is the program's own, not the buffer that other
+    /// blocks swap with their decoder's: a swapped-in shorter one had to be zeroed to length again.
+    tape: Vec<u8>,
     arena: Arena,
     // Each descriptor is a segment in final order. The page links already
     // exist. Keeping the first, last and tail count avoids a page rescan.
@@ -47,14 +50,14 @@ impl Program {
     /// alive until the destination becomes available. The caller can
     /// rebuild the block from its unchanged run records on any refusal.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::open) fn capture(
+    pub(in crate::open) fn capture<const ORDERED: bool>(
         &mut self,
         o: &mut Kernel,
         n: usize,
         m: usize,
         root: u32,
         bits: u32,
-        scratch: &mut Vec<u8>,
+        queues: Option<super::super::outq::PrefixQueues<'_>>,
     ) -> Option<usize> {
         #[cfg(test)]
         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
@@ -73,7 +76,7 @@ impl Program {
             return None;
         }
         let (codes, spelled) = (o.lens.len(), o.spelling.len());
-        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+        let Some(end) = interval_rle::edited_length::<ORDERED>(o, n, m, root, bits, queues) else {
             // a refusal leaves the dictionary as it found it (the documented postcondition)
             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
             return None;
@@ -81,7 +84,7 @@ impl Program {
         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
             return None;
         }
-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+        self.record(&mut o.edges[..m], root, bits, stop, n, pages)?;
         // Reuse the previous job's vector allocations in this decoder.
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
@@ -104,7 +107,6 @@ impl Program {
         stop: u32,
         n: usize,
         max_pages: usize,
-        scratch: &mut Vec<u8>,
     ) -> Option<()> {
         self.segments.clear();
         // Only the ordered page tape crosses the queue. The endpoints and
@@ -114,30 +116,31 @@ impl Program {
         if bytes > n {
             return None;
         }
-        if scratch.len() < bytes {
-            scratch.reserve_exact(bytes - scratch.len());
-            scratch.resize(bytes, 0);
+        if self.tape.len() < bytes {
+            self.tape.reserve_exact(bytes - self.tape.len());
+            self.tape.resize(bytes, 0);
         }
-        let end = scratch.len();
-        let (path, _, head, tail, used) = self
-            .arena
-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
+        let end = self.tape.len();
+        let (path, _, head, tail, used) =
+            self.arena
+                .chase_pages(links, root, bits, stop, end, max_pages, &mut self.tape)?;
         self.segments
             .extend(path.map(|s| (head[s], tail[s], used[s])));
         Some(())
     }
 
-    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+    pub(crate) fn finish(&self, dst: &mut [u8], kernels: Kernels) -> Option<u32> {
         if self.len != dst.len() {
             return None;
         }
-        self.emit(scratch, dst, kernels)
+        self.emit(dst, kernels)
     }
 
     /// Spells each page directly in the assigned interval. The CRC is
     /// folded over each completed 32 KiB tile while it is still hot.
     #[inline(never)]
-    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+    fn emit(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+        let tape = self.tape.as_slice();
         let mut d = 0;
         let mut at = 0;
         let mut sum = !0;
@@ -149,8 +152,8 @@ impl Program {
                 } else {
                     PAGE_CODES
                 };
-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
-                let raw = scratch.get(start..start + words * 2)?;
+                let start = page_start(tape.len(), p, U16_PAGE_BYTES);
+                let raw = tape.get(start..start + words * 2)?;
                 #[cfg(feature = "spell-inline-long")]
                 {
                     d += super::spell_program_page(
