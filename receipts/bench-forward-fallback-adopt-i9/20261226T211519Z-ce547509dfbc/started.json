@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-forward-fallback-adopt-i9/20261226T211519Z-ce547509dfbc",
+ "branch": "claude/project-thread-m45kxc",
+ "eta": "2026-12-26T22:00:19Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2700,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-forward-fallback-adopt-i9-20261226T211508Z.log",
+ "overdue_at": "2026-12-26T22:45:19Z",
+ "overrun_factor": 2,
+ "pin": "ce547509dfbc26513864ae10f918adf41f559272",
+ "recipe": "bench-forward-fallback-adopt-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-26T21:15:19Z"
+}
