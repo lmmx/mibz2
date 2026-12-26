@@ -1,0 +1,14 @@
+id = "explore--literal-visit-lower-bounds"
+holder = "antigravity"
+instance = "b0bddc748962044f"
+session = "966c372a15b1"
+claimed_at = "2026-12-26T18:29:58+00:00"
+expires = "2026-12-26T22:29:58+00:00"
+owned_paths = ["research/explorations/literal-visit-lower-bounds/"]
+mechanisms = ["literal-visit-necessity-and-ooo-cost"]
+programmes = ["explore"]
+question = "Why do 81.6% of visits in Open's inverse-BWT decoder carry only 10.3% of output bytes? Separate visit count from elapsed time using the e1a43808 Coffee Lake OoO cycle model and archived i9 costs across all Open stages (including chase sentinel-tail waste and anchor spacing); quantify work by visit type, repetition, width, physical layout and dependency depth on pinned Wikidata and distinct corpora; prove and exhaustively test lower bounds on literal visits in Psi_R vs representation-induced work; seek a non-W1, non-STOP work-deleting mechanism with quantified ceiling."
+draws_on = ["b95d013c8803a65014a7b84bb305a2fd3fc3c377:research/uc-intermediate", "e1a43808c12b5fd9e3b2947037d727cb35fcbc10:research/explorations/compressed-front-end"]
+checkpoint = "research/literal-visit-lower-bounds"
+base = "8e2cd55097063b99e9683c058525523091b0445b"
+released = false
