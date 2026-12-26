@@ -67,3 +67,19 @@ def install(src,change,append,test=False):
         change(src,RANKS,"    // COUNTERS","""    eprintln!("projection {} {} {} {} {}",
         usize::from(meta.positioned),projection.queries,projection.rows,projection.hits.len(),
         active.iter().map(|z| (z>>16)-(z&65535)).max().unwrap());""")
+
+
+def properties(src,change,append,arm):
+    from positions import ROOT
+    install(src,change,append,test=True)
+    f=src/OPEN
+    old=f.read_text().rstrip()
+    assert old.endswith("}")
+    f.write_text(old[:-1]+(ROOT/"positions_columns.rs").read_text()+"}\n")
+    r=(ROOT/"positions_checks.rs").read_text()
+    if arm=="f01":
+        img="""let images = Images { records: &[[0, 0]], n, m, raw: &[[x, 0, w << 8]], base: &[0; 256] };"""
+    else:
+        img="""let images = Images { records: &[[0, 0, x, w]], n, m };"""
+    with (src/RANKS).open("a") as f:
+        f.write("\n"+replace(r,"// ONE_IMAGE",img))
