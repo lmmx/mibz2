@@ -24,3 +24,20 @@ def inject(src,change,append,test=False):
         change(src,OPEN,old,old+"""
         let [requests, duplicates, avoided, scans] = SEAL_VISITS.get();
         eprintln!("seal {requests} {duplicates} {avoided} {scans}");""")
+
+
+def lengths(src,change):
+    from pathlib import Path
+    text=(Path(__file__).parent/"seal_lengths.rs").read_text()
+    start,tail=text.split("// SECOND\n")
+    after,extra=tail.split("// THIRD\n")
+    old="        let mut copy = out.to_vec();"
+    change(src,OPEN,old,start+old)
+    old="        let expected = old.seal_trial::<false>(r, &mut copy, avx2);"
+    change(src,OPEN,old,old+"\n"+after)
+    old="        let result = self.seal_trial::<true>(r, out, avx2);"
+    change(src,OPEN,old,old+"\n        assert_eq!(TABLE_ROOM.get(),warm_table);")
+    old="        let (live, tail) = arena.split_at_mut(live_nodes_words);"
+    change(src,OSF,old, old+"\n        super::super::TABLE_ROOM.set((header.len(),tail.len()));")
+    with (src/OPEN).open("a") as file:
+        file.write("\n"+extra)
