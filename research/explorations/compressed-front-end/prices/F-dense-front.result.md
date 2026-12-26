@@ -1,0 +1,28 @@
+# Result F: dense literal front (builder's report; the independent attack is running)
+
+Against `F-dense-front.md`, frozen at 02aa7023a and left as it was. Model cycles from traces of code that ran, each block after the block before it. Nothing was timed.
+
+| | found | forecast | range |
+|---|---:|---:|---:|
+| block 73, cycles (shipped 797 k) | 418 k | 510 k | 460-580 k |
+| slots (shipped 2,583 k) | 1,415 k | 1,750 k | 1,600-1,950 k |
+| mispredicts (shipped 6,691) | 1,749 | 1,500 | 1,200-2,200 |
+
+- **The forecast missed on the cheap side.** Two things were not foreseen: the room test became part of the addition that moves the cursor, and the same carry finds ranks of 32 and more, so there is one fused branch
+  a literal; and strips are reached by a conditional move, not by a pass over the list.
+- Thirteen blocks across the file: 10,956 k shipped, 6,060 k new, 0.55; best 0.52, worst 0.59. That is 377 k a block on average.
+- In a copy of the decoder, with the shipped constructor reading its queues, the front of block 73 is 423 k against 789 k and the constructor costs the same (1,653 and 1,654 k): no work moved downstream.
+- Exactness, as the builder reports it: all 431 Wikidata blocks, eight other files, 48 damaged copies of each, and some 278 k results on made blocks; no block taken that the shipped front refuses. The made blocks
+  found one real bug that no corpus showed (a long opening run's rows), since repaired. All blocks decode with the right CRC in the decoder copy.
+- 1,895 damaged copies are declined where the shipped front takes them. All hold a symbol outside the alphabet, which the Huffman stage cannot make.
+- Open: no Miri (assembly); `short_of_rows` is not covered; blocks refused late have paid for a whole pass; unsafe code needs its review.
+
+## Tracing
+
+The builder found that Valgrind by default joins short untaken paths to the code before them, and the trace then lists instructions that did not run. Runs now use `VALGRIND_OPTS=--vex-guest-chase=no`. Traced again that way, the
+Huffman prices (shipped stage 73; lean lanes, `u32 v4` and `u16 A2` on 73+75) move by at most 0.1% in the loops and 1% in the 21 k of header, so H's result and `compact-tables-reconciled.md` stand.
+
+## The three together, by the model
+
+Front 377-380 k and Huffman stage 372 k less a block (T's part is inside the second): about 750 k, 13.9 ms at the forecasts' rate of 0.0185 ms per 1,000 cycles, before any discount and without the cost of pairing blocks. The red
+team discounted wave 1's undiscounted sum by about a quarter. **A model price, to be replaced by the join and then by a timing on the i9.**

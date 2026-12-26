@@ -30,9 +30,10 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
 - Build wave 1 is running: F in `kern/` (kernel `dense`), H in `lanes/`, T in `tables/`; each is built, attacked by a second reader and repaired.
   If a directory is missing or half done, start that candidate again from its forecast and `waves/`.
   T is built and cheaper than its forecast (`prices/T-suffix-tables.result.md`); its attack is running. H is built and
-  cheaper than its forecast (`prices/H-lean-lanes.result.md`); its attack is running. F is still in its first build.
+  cheaper than its forecast (`prices/H-lean-lanes.result.md`); its attack is running. F is built and cheaper than its
+  forecast (`prices/F-dense-front.result.md`); its attack is running. Trace with `VALGRIND_OPTS=--vex-guest-chase=no` from here on.
 
-- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`) is done: `prices/wave2-verdicts.md` has the ranking and the forecasts, **frozen, nothing built yet**. Texts: `waves/wave2.json`; programs: `waves/wave2-src/`.
+- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`) is done: `prices/wave2-verdicts.md` has the ranking and the forecasts, **frozen**; two builds launched from them, `ordinary/` (admission and fill by rows) and `windows/` (R1, then R2). Texts: `waves/wave2.json`; programs: `waves/wave2-src/`.
 - An outside result on compact 16-bit root tables for two streams was replayed on equal terms (`prices/compact-tables-reconciled.md`): an alternative to H, slower than it on every real corpus. One piece
   is new, its one-symbol table inside the lean loop, and no real block qualifies for it. Reserve; nothing added to any total.
 - Read in the source, not timed: for a block that Open refuses by its cap, `placed/contiguous.rs` calls `try_program` and then `invert_and_unrle_runs`, and each runs
