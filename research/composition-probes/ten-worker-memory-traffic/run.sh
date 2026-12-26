@@ -13,8 +13,8 @@ export RUSTUP_TOOLCHAIN=1.99.1
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
 BASE=a60552acc7deef25c68515f50932acc87cb3634f    # master after the 0.5.38 release (it has #4027, 0.5.38 has not)
 RELEASE=d89d109f5d5f2458df3f8b4fb45db764ed0a9d83 # the tag v0.5.38
-PATCH_SHA=e2a43b27fb675406ae29616afeb5d3fd9f656544f10dbf22e403f5abceab314f
-A2_SRC=9cea002899e51f1896e23695b660f14c573decad # git's tree id of src/ with a2.patch applied, the same as in the production change
+PATCH_SHA=0cae03152ac05f14e5143f1449e204dcdedd66347b868d9f77c533fbf8395acb
+A2_SRC=8bb9be9a3aed1755a6aa0e5c370f97b065568f4d # git's tree id of src/ with a2.patch applied, the same as in the production change
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 W=$PWD/target/ten-worker-memory-traffic
 mkdir -p "$W"
