@@ -67,6 +67,11 @@ if q.exists():
     old = "        if over || f.m > cap.m || ns > cap.strips {\n            return None;\n        }\n"
     if old in u:
         q.write_text(u.replace(old, "        crate::cfe::mark(5);\n" + old, 1))
+v = out / "src/open/outq.rs"
+if v.exists():
+    u = v.read_text()
+    v.write_text(u.replace("""    #[cfg(test)]
+    pub(crate) fn ranks(""", "    pub(crate) fn ranks("))
 l = out / "src/lib.rs"
 t = l.read_text()
 t += '''
@@ -88,6 +93,80 @@ pub mod cfe {
         let plus = PLUS.load(Relaxed);
         if plus != u32::MAX {
             PAD[if id == 0 { 0 } else { (id + plus) as usize & 255 }].store(1, Relaxed);
+        }
+    }
+    /// A block's symbols as the front reads them
+    pub struct Syms(crate::block::CompactSymbols);
+    impl Syms {
+        pub fn read(data: &[u8], bit: u64, level: u32) -> Option<Syms> {
+            let mut br = crate::bits::Bits::at(data, bit);
+            match crate::block::read_item_compact(&mut br, level, Default::default()) {
+                Ok((crate::block::CompactItem::Block(b), _)) => Some(Syms(b)),
+                _ => None,
+            }
+        }
+        pub fn new(bytes: Vec<u8>, seq: [u8; 256], eob: u16, orig_ptr: u32, max_len: usize) -> Syms {
+            Syms(crate::block::CompactSymbols {
+                syms: crate::block::SymBuf { bytes, pos256: Vec::new() },
+                eob,
+                seq_to_unseq: seq,
+                orig_ptr,
+                crc: 0,
+                max_len,
+            })
+        }
+        pub fn bytes(&self) -> &[u8] {
+            &self.0.syms.bytes
+        }
+        pub fn seq(&self) -> &[u8; 256] {
+            &self.0.seq_to_unseq
+        }
+        pub fn orig_ptr(&self) -> u32 {
+            self.0.orig_ptr
+        }
+        pub fn max_len(&self) -> usize {
+            self.0.max_len
+        }
+        pub fn admits(&self) -> bool {
+            crate::runs::ranks::admits(&self.0, crate::Kernels::detect())
+        }
+    }
+    /// What the constructor reads, whatever wrote it
+    #[derive(PartialEq, Default, Debug)]
+    pub struct Canon {
+        pub ranks: Vec<Vec<u32>>,
+        pub strips: Vec<u32>,
+        pub rows: Vec<u32>,
+        pub thin: Vec<u32>,
+        pub thick: Vec<u32>,
+        pub m: u32,
+        pub n: usize,
+        pub mark: u32,
+        pub runs: usize,
+    }
+    #[derive(Default)]
+    pub struct Shipped {
+        r: crate::runs::ranks::Ranks,
+        out: Vec<u8>,
+    }
+    impl Shipped {
+        #[inline(never)]
+        pub fn front(&mut self, s: &Syms) -> bool {
+            crate::runs::ranks::try_front(&s.0, &mut self.r, &mut self.out, crate::Kernels::detect(), false).is_some()
+        }
+        pub fn canon(&self) -> Canon {
+            let r = &self.r;
+            Canon {
+                ranks: (0..256).map(|a| r.queues.ranks(&self.out, a, r.thin.0[a] as usize)).collect(),
+                strips: r.strips.clone(),
+                rows: r.rows.0.to_vec(),
+                thin: r.thin.0.to_vec(),
+                thick: r.thick.0.to_vec(),
+                m: r.m,
+                n: r.n,
+                mark: r.mark,
+                runs: r.runs,
+            }
         }
     }
     pub fn blocks(data: &[u8], bits: &[u64], level: u32, traced: usize, finish: bool) -> usize {
