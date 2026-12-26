@@ -52,6 +52,16 @@ which reports its error or refuses the attempt as now.
 
 The partner must be the next *full* block: 277 k a block over the file, against 393 k with the neighbour and 430 k with one lane (`waves/pairing/pairing.py`). The end of the file costs about 0.1 ms.
 
+## The outside proofs and audits (26 December)
+
+Five branches of proofs and audits made from 7b5b542af were read and put to the present code: `prices/J-reconciliation.md` has each finding, its state in the kernels and in the join, and the forecast's corrections. The frozen files were not touched.
+Two changes wait in `pending/` until the agents that edit those files have ended, and go in **in this order: kernels, then `join/make.py`, then every check again**:
+
+- `tables-2294-no-arrays.patch`: smaller tables, no `limit`/`base`/`perm`. Checked exact on its own copy (lanes' `check` in the `checked` profile, all kinds; `counterexamples/`). Worth 0.3 k a block at most, and memory.
+- `one-register-less.patch`: without it neither the dense front nor the join compiles in Cargo's `dev` profile or with frame pointers kept. **Required before the join is proposed.**
+
+`counterexamples/`: `cargo test`, `mutants.py` (each repair taken out must fail its test), `whole.py DIR STOCK OTHER` (whole decoders side by side on the made blocks; builds of `join/tests/compare`).
+
 ## Next
 
 1. The three repairs (`kern/`, `lanes/`, `tables/`) end; their final prices go into `prices/*.result.md`.
@@ -74,6 +84,7 @@ b2v9 and LB64 are the strip constructor and the page speller of another branch (
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
+- Checkpoint 9: outside proofs and audits reconciled, their counterexamples made permanent tests, two changes ready in `pending/`.
 - Checkpoint 8: join, protocol and held-out set frozen; join and meter in build.
 - Checkpoint 7: F built; T and H attacked; pairing priced over the whole file.
 - Checkpoint 6: T and H built, both cheaper than forecast, under attack; wave 2 checked and frozen; compact tables reconciled.
