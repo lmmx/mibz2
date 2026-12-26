@@ -55,7 +55,7 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 ## The outside proofs and audits (26 December)
 
 Five branches of proofs and audits made from 7b5b542af were read and put to the present code: `prices/J-reconciliation.md` has each finding, its state in the kernels and in the join, and the forecast's corrections. The frozen files were not touched.
-Two changes wait in `pending/` until the agents that edit those files have ended, and go in **in this order: kernels, then `join/make.py`, then every check again**:
+Two changes wait in `pending/` until the agents that edit those files have ended. `pending/integrated.patch` is both of them on a7782f40f, with what `join/make.py` and the join's tests need (`git apply` it, then `join/make.py`, then every check again):
 
 - `tables-2294-no-arrays.patch`: smaller tables, no `limit`/`base`/`perm`. Checked exact on its own copy (lanes' `check` in the `checked` profile, all kinds; `counterexamples/`). Worth 0.3 k a block at most, and memory.
 - `one-register-less.patch`: without it neither the dense front nor the join compiles in Cargo's `dev` profile or with frame pointers kept. **Required before the join is proposed.**

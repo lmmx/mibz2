@@ -1,2 +1,50 @@
-Stock built twice, in directories of different names and depths: S2 less S. What an arm shows within these is nothing.
+Null arms: stock against stock.
 
+S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, so S2 less S is how a
+run differs from the next (where the stack and the heap lie), and nothing of how code is placed.
+
+Counts, S2 less S, percent of S:
+set             stage               Ir  mispred.       I1       D1   LL256k     LL2m        U  dU, k a block
+wikidata        huffman         +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        front           +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        constructor     +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        wiring          +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        edit            +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        walk            +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        inverse         +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        finish          +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        pool            +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+wikidata        all             +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+h06             huffman         +0.000    +0.000   +0.000   -0.070   -0.004   +0.000   -0.001          -0.01
+h06             front           +0.000    +0.000   +0.000   -0.003   +0.001   +0.001   +0.000           0.00
+h06             constructor     +0.000    +0.000   +0.000   -0.004   +0.011   -0.003   +0.000           0.00
+h06             wiring          +0.000    +0.000   +0.000   -0.001   -0.001   +0.000   -0.000          -0.00
+h06             edit            -0.002    +0.000   +0.000   -0.028   -0.014   +0.000   -0.003          -0.00
+h06             walk            +0.000    +0.000   +0.000   +0.004   -0.002   +0.003   -0.000          -0.00
+h06             inverse         +0.000    +0.000   +0.000   +0.000   +0.000   +0.000   +0.000           0.00
+h06             finish          +0.000    +0.000   +0.000   +0.000   +0.000   -0.000   +0.000           0.00
+h06             pool            +0.000    +0.000   +0.000   -0.023   -0.023   -0.322   -0.006          -0.00
+h06             all             -0.000    +0.000   +0.000   +0.000   -0.001   -0.000   -0.000          -0.01
+
+Model, S2 less S, thousands of cycles a block: mean, and least and most over the pairs
+set       stage         pairs         S     S2-S    least     most
+wikidata  huffman          15     706.8     0.00     0.00     0.00
+wikidata  front            15     800.7     0.00     0.00     0.00
+wikidata  constructor      15     833.5     0.00     0.00     0.00
+wikidata  wiring           15     232.7     0.00     0.00     0.00
+wikidata  edit             15      62.9     0.00     0.00     0.00
+wikidata  walk             15     609.1     0.00     0.00     0.00
+wikidata  finish           15     824.7     0.00     0.00     0.00
+wikidata  pool             15       0.6     0.00     0.00     0.00
+wikidata  all              15    4071.0     0.00     0.00     0.00
+h06       huffman          17    1192.5     0.00     0.00     0.00
+h06       front            17    1362.6     0.00     0.00     0.00
+h06       constructor      17     971.3     0.00     0.00     0.00
+h06       wiring           17     371.4     0.00     0.00     0.00
+h06       edit             17      79.8     0.00     0.00     0.00
+h06       walk             17    1267.1     0.00     0.00     0.00
+h06       finish           17    1221.4     0.00     0.00     0.00
+h06       pool             17       0.6     0.00     0.00     0.00
+h06       all              17    6466.8     0.00     0.00     0.00
+
+Bytes: see bytes.txt, rows S and S2

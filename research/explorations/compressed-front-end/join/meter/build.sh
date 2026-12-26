@@ -5,7 +5,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/env.sh"
 arm=$1 src=$(cd "$2" && pwd)
-digest=$(cd "$src" && find src Cargo.toml Cargo.lock -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16)
+digest=$(cd "$src" && find src Cargo.toml Cargo.lock $(ls -d build.rs .cargo 2> /dev/null || true) -type f | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -c1-16)
 mkdir -p "$results/$arm" "$work/bin/$arm"
 if [[ -e $results/$arm/source.txt ]]; then
     grep -q "^source $digest\$" "$results/$arm/source.txt" || { echo "$arm: results are of another source; remove $results/$arm first" >&2; exit 1; }

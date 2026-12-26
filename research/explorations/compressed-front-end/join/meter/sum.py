@@ -14,8 +14,8 @@ res = here.parent / "results"
 ORDER = ["huffman", "front", "constructor", "wiring", "edit", "walk", "inverse", "finish", "pool"]
 NAMES = ["none", "huffman", "front", "constructor", "wiring", "edit", "walk", "finish", "pool", "inverse"]
 FULL = {"wikidata": 233, "h06": 136}
-arms = sys.argv[1:] or sorted((p.name for p in res.iterdir() if (p / "counts.tsv").exists()),
-                              key=lambda a: (["S", "S2", "J", "J1", "B", "L", "JB", "JL"].index(a) if a in ["S", "S2", "J", "J1", "B", "L", "JB", "JL"] else 99, a))
+KNOWN = ["S", "S2", "SP", "J", "J1", "B", "L", "JB", "JL"]
+arms = sys.argv[1:] or sorted((p.name for p in res.iterdir() if list(p.glob("*.tsv"))), key=lambda a: (KNOWN.index(a) if a in KNOWN else 99, a))
 
 
 def rows(arm, kind):
@@ -171,30 +171,38 @@ for s in ("wikidata", "h06"):
     out.append("")
 write("model.txt", out)
 
-# ---- the null arm
-out = ["Stock built twice, in directories of different names and depths: S2 less S. What an arm shows within these is nothing.", ""]
-if "S" in arms and "S2" in arms:
-    out += ["Counts, percent of S:", f"{'set':16}{'stage':13}{'Ir':>9}{'mispred.':>10}{'D1':>9}{'LL256k':>9}{'LL2m':>9}{'U':>9}{'dU, k a block':>15}"]
+# ---- the null arms
+NULLS = {"S2": "S2 is stock built again in a directory of another name and depth. Every function comes out at the same address, so S2 less S is how a\n"
+               "run differs from the next (where the stack and the heap lie), and nothing of how code is placed.",
+         "SP": "SP is stock with its functions put in another order by the linker (placed.sh), no instruction compiled differently: SP less S is what the\n"
+               "place of the code does. Every arm's code is placed anew, so what an arm shows within these is nothing."}
+out = ["Null arms: stock against stock.", ""]
+for n, says in NULLS.items():
+    if n not in arms or "S" not in arms:
+        continue
+    out += [says, "", f"Counts, {n} less S, percent of S:", f"{'set':16}{'stage':13}{'Ir':>9}{'mispred.':>10}{'I1':>9}{'D1':>9}{'LL256k':>9}{'LL2m':>9}{'U':>9}{'dU, k a block':>15}"]
     for s in SETS:
-        a, b = (C[x][0].get((s, "256k")) for x in ("S", "S2"))
-        if not a or not b or C["S"][1][s, "256k"] != C["S2"][1][s, "256k"]:
+        a, b = (C[x][0].get((s, "256k")) for x in ("S", n))
+        if not a or not b or C["S"][1][s, "256k"] != C[n][1][s, "256k"]:
             continue
-        a2, b2 = (C[x][0].get((s, "2m"), {}) for x in ("S", "S2"))
+        a2, b2 = (C[x][0].get((s, "2m"), {}) for x in ("S", n))
         blocks = FULL.get(s) or sum(int(x.split("-")[1]) - int(x.split("-")[0]) for x in C["S"][1][s, "256k"])
         for st in ([x for x in ORDER if x in a] if s in FULL else []) + ["all"]:
             g = lambda t: add(t.values()) if st == "all" else add([t.get(st, {})])
-            pc = lambda f, x, y: f"{100 * (f(y) / f(x) - 1):{'+'}.3f}" if f(x) else ""
+            pc = lambda f, x, y: f"{100 * (f(y) / f(x) - 1):+.3f}" if f(x) else ""
             x, y, x2, y2 = g(a), g(b), g(a2), g(b2)
-            out.append(f"{s:16}{st:13}{pc(lambda e: e['Ir'], x, y):>9}{pc(lambda e: e['Bcm'] + e['Bim'], x, y):>10}{pc(lambda e: e['D1mr'] + e['D1mw'], x, y):>9}"
+            out.append(f"{s:16}{st:13}{pc(lambda e: e['Ir'], x, y):>9}{pc(lambda e: e['Bcm'] + e['Bim'], x, y):>10}{pc(lambda e: e['I1mr'], x, y):>9}{pc(lambda e: e['D1mr'] + e['D1mw'], x, y):>9}"
                        f"{pc(lambda e: e['DLmr'] + e['DLmw'], x, y):>9}{pc(lambda e: e['DLmr'] + e['DLmw'], x2, y2):>9}{pc(weigh, x, y):>9}{(weigh(y) - weigh(x)) / blocks / 1e3:15.2f}")
-    out += ["", "Model, thousands of cycles a block: mean difference, and least and most over the pairs", f"{'set':10}{'stage':13}{'S':>10}{'S2-S':>9}{'least':>9}{'most':>9}"]
+    out += ["", f"Model, {n} less S, thousands of cycles a block: mean, and least and most over the pairs", f"{'set':10}{'stage':13}{'pairs':>6}{'S':>10}{n + '-S':>9}{'least':>9}{'most':>9}"]
     for s in ("wikidata", "h06"):
-        pairs = [p for p in P["S"][s] if p in P["S2"][s]]
+        pairs = [p for p in P["S"][s] if p in P[n][s]]
         for st in ORDER + ["all"] if pairs else []:
             g = lambda a, p: (sum(e["cycles"] for e in P[a][s][p].values()) if st == "all" else P[a][s][p].get(st, {}).get("cycles", 0)) / 2e3
-            d = [g("S2", p) - g("S", p) for p in pairs]
-            out.append(f"{s:10}{st:13}{sum(g('S', p) for p in pairs) / len(pairs):10.1f}{sum(d) / len(d):9.2f}{min(d):9.2f}{max(d):9.2f}")
-    out += ["", "Bytes: see bytes.txt, rows S and S2"]
+            d = [g(n, p) - g("S", p) for p in pairs]
+            if st == "all" or sum(g("S", p) for p in pairs):
+                out.append(f"{s:10}{st:13}{len(pairs):6}{sum(g('S', p) for p in pairs) / len(pairs):10.1f}{sum(d) / len(d):9.2f}{min(d):9.2f}{max(d):9.2f}")
+    out.append("")
+out += ["Bytes: see bytes.txt, rows S and S2"]
 write("null.txt", out)
 
 # ---- the interaction: (J - JX) - (S - X)

@@ -14,7 +14,7 @@ are warm. They are model cycles, not times.
 | the same, asked once and counted | 38 k | none |
 | fill, shipped | 1,431 k | 2,598 k |
 | fill by rows | 763 k | 1,370 k |
-| whole block without its symbols: shipped, both changes | 10,421 k, 8,660 k | 16,223 k, 14,995 k |
+| whole block after its Huffman stage: shipped, both changes | 10,421 k, 8,660 k | 16,223 k, 14,995 k |
 
 ## What is here
 
@@ -117,10 +117,11 @@ The second pass costs the same whatever the runs are, and the shipped loop does 
 | wikidata 275 | 0.10 | 652 k | 608 k | 692 k | 716 k |
 | runs 0 | 0.18 | 930 k | 780 k | 974 k | 883 k |
 
-They cross near 0.05 on the default rules and near 0.10 on the slower cache, for blocks whose widths are easy to predict; with harder ones (rustc 159) the crossing is
-lower still. **The rule: at least one record for every 12 rows, and at least 4,096 rows** (caution only: 1,084 rows from
-the middle of text 11 cost 3.0 k shipped and 2.4 k here, with the lookup table in the cache already). It hardly matters where in this range the line is. Open takes the blocks between 1/64
-and 0.10 outright, so those that reach the fill are either under 1/64, where the shipped loop is far better, or over 0.10.
+They cross near 0.05 on the default rules, and on the slower cache a little over 0.10 where widths are easy to predict (wikidata) and under 0.05 where they
+are not (rustc 159). **The rule: at least one record for every 12 rows, and at least 4,096 rows** (caution only: 1,084 rows from
+the middle of text 11 cost 3.0 k shipped and 2.4 k here, with the lookup table in the cache already). At its worst here it costs 24 k (wikidata 275 on
+the slower cache). Where in this range the line is hardly matters: Open takes the blocks between 1/64 and 0.10 outright, so but for a rare refusal those that
+reach the fill are either under 1/64, where the shipped loop is far better, or over 0.10.
 
 ## Prices inside the decoder
 
@@ -155,7 +156,8 @@ Cycles in thousands / mispredictions in thousands. `rest` is the inversion's own
 copy, so that block goes from 12,557 k to 10,798 k; `../ORDINARY.md` has 0.27 M and 6.33 M for cargo 11. The question in the `fill by rows` copy is the shipped
 scan, twice, compiled into a function of its own.
 
-The stages that were not changed keep their prices to within 1%, so nothing moved downstream.
+The stages that were not changed keep their prices to within about 1%, so nothing moved downstream. The simulator's own output for all of these is in
+`results/whole-blocks.txt`.
 
 **A slower shared cache** (`l3=90`). The shipped fill hardly notices, as its mispredictions hide its misses; the fill by rows does.
 
@@ -170,8 +172,9 @@ The stages that were not changed keep their prices to within 1%, so nothing move
 | rustc 3 | 1,233 | 879 | 1,662 | 82 | 13,939 | 11,996 |
 | rustc 60 | 2,684 | 1,567 | - | - | 19,577 | 18,458 |
 
-Its gain on text 11 falls from 668 k to 571 k and on cargo 11 from 1,228 k to 1,093 k. It writes the same lines of the table and misses the same ones; the
-missing stores wait in the store buffer, and here nothing else is there to wait for.
+Its gain on text 11 falls from 668 k to 571 k and on cargo 11 from 1,228 k to 1,093 k. Both fills write the same lines of the
+table and miss about the same number of them (61 k and 63 k past the second cache). In the shipped one the mispredictions leave the store buffer time to
+empty; here it fills: 76 k lost slots become 430 k.
 
 ## Exactness
 
@@ -187,7 +190,7 @@ missing stores wait in the store buffer, and here nothing else is there to wait 
 - **Decoder.** `same.sh both`: all 863 blocks take the same way through the decoder and give the same end, checksum and bytes; so do the copies
   with one change each on text, cargo, rustc, runs and wikidata. 2,118 damaged copies of the blocks of text, cargo, rustc, runs, pattern and
   onebyte, with one to three bits turned over, half of them in the header and tables: the same way, and refused or not alike.
-- The decoder's own tests of `open`, `runs` and `contiguous` pass in the changed copy (140, 5 ignored there too).
+- The decoder's own unit tests pass in the copy with both changes: 352, with 7 marked to be ignored. Its integration tests were not run.
 
 ## What the unsafe code rests on
 
@@ -216,7 +219,7 @@ missing stores wait in the store buffer, and here nothing else is there to wait 
 | tile of 1,024 rows | 794 k | 1,399 k | |
 | of 1,536 | 772 k | 1,379 k | |
 | of 3,072 | 759 k | 1,367 k | under 1%, for 4 KB more of the first cache |
-| of 4,096 | 747 k | not priced | the same, for 8 KB more |
+| of 4,096 | 747 k | not priced | 2%, for 8 KB more |
 | prefetch of the table ahead of the second pass | 778 k (877 k with `l3=90`) | 1,384 k (1,521 k) | the misses come in order already |
 | `surely_over` for `count` | 29 k for 38 k | - | leaves 10 of 36 scanned blocks to the scan |
 
@@ -228,12 +231,12 @@ port, dearer steps); a lookup table of bytes widened at use (one more step on th
 
 **The count for the band under 0.15 too** (feature `band`). Those blocks are asked by Open's own first pass, which is work well spent where the block is taken.
 On rustc 163, refused, the count saves both first passes: 37 k instead of 1,571 k. But 34 blocks of the corpora in that band are taken and would pay
-the count for nothing, and this one is refused. That comes to nothing, so it is not part of `both`.
+the count for nothing, and this one is refused. Over all corpora that is 1.5 M saved and about 1.3 M spent, so it is not part of `both`.
 
 ## To repeat it
 
 ```
-python3 decoder/make.py                      # the two copies of the decoder (from HEAD, or a revision given)
+python3 decoder/make.py [REV]                # the two copies of the decoder (from HEAD if none is given; priced at 1e842bc17d6)
 decoder/build.sh                             # base once bound count band rows both
 export CARGO_TARGET_DIR=<top>/target/cfe-ordinary/build; cargo build --offline --release -j 2
 ```
