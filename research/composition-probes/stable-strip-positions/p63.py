@@ -8,12 +8,12 @@ from score import EVENTS
 
 # Half-open main L, F loops. Also the first instruction *after* the
 # conditional I branch, and the common S install entry after all paths.
-# The K84 zero arm has its own reloads left in F_other.
+# K84 has separate id checks and reloads on both arms in F_other.
 RANGES={
     "h81D":(0x88dd0,0x88fd0,0x89250,0x899ca,0x89289,0x8994c),
     "h81J":(0x8c030,0x8c230,0x8c4d0,0x8cc9d,0x8c50d,0x8cc1b),
-    "k84D":(0x88d90,0x88f93,0x89220,0x89c55,0x89269,0x89bc7),
-    "k84J":(0x8bff0,0x8c216,0x8c4b0,0x8cf3c,0x8c4fa,0x8ceaa),
+    "k84D":(0x88d90,0x88f93,0x89220,0x89c55,0x89269,0x89bd9),
+    "k84J":(0x8bff0,0x8c216,0x8c4b0,0x8cf3c,0x8c4fa,0x8cebc),
 }
 
 def difference(after,before):
