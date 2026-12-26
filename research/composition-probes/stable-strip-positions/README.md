@@ -364,3 +364,9 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [L14](L14.md) eliminates the replay with per-byte I ranges. D
   misses through-seal and middle. [P23](P23.md) stops L2 on cost.
 - [L17](L17.md) uses dense G S I triples with no inactive addresses.
+  Both one-pass builds stopped below the held improvement gate.
+
+## Round 5
+
+- [P24](P24.md) joins the two final orders at physical queue cuts.
+- [P25](P25.md) separates the refill and fill at those cuts.
