@@ -66,7 +66,10 @@ def verify_trace(root, layout, arm, name):
     rows = list(read_s.parse_blocks(proof))
     lines = (root / "out" / f"team-{layout}" / f"{name}-{arm}").read_text().splitlines()
     stream = iter(lines)
-    for mode in modes(arm, name):
+    sequence = modes(arm, name)
+    if "faults" in sequence:
+        sequence.insert(1, "retry")
+    for mode in sequence:
         if mode == "faults":
             for kind, i in FAULTS:
                 assert next(stream) == f"fault {kind} {i} joined"
@@ -74,15 +77,19 @@ def verify_trace(root, layout, arm, name):
                 assert next(stream) == f"dense {w} refused before work"
             print("failures", layout, arm, len(FAULTS), "joined", 2, "dense refused")
             continue
+        if mode == "retry":
+            which, n = next(stream).split()
+            assert which == "retried" and int(n) > 1
+            print(layout, "single growth refusal, reservation attempts", n)
         fields = next(stream).split()
         assert fields[0] == "call"
         values = list(map(int, fields[1:]))
         d = dict(zip(NAMES, values, strict=True))
         assert d["plans"] == len(rows) and d["bytes"] == sum(row["len"] for row in rows)
-        assert d["request"] == (4 if mode == "grow" else int(mode))
+        assert d["request"] == (4 if mode == "grow" else 10 if mode == "retry" else int(mode))
         w, active, e = [d[k] for k in ("scanners", "workers", "epochs")]
         assert w == min(10, d["request"]) and 1 <= active <= w and e >= 1
-        if mode == "grow":
+        if mode in ("grow", "retry"):
             assert e > 1
         if name in TRANSFER:
             assert active == w
@@ -101,7 +108,8 @@ def verify_trace(root, layout, arm, name):
             wanted = [str(row[k]) for k in ("block", "bit", "end", "level", "crc", "len")]
             assert actual == wanted, (name, arm, mode, wanted, actual)
         print("verified", layout, name, arm, *values)
-        yield mode, d
+        if mode != "retry":
+            yield mode, d
     assert next(stream, None) is None
 
 

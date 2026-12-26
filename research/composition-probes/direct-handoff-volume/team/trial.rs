@@ -154,7 +154,7 @@ pub fn check(request: usize, growth: bool, output: &[u8], mut raw: impl Read) {
     assert_eq!(raw.read(&mut scratch).unwrap(), 0);
 }
 
-pub fn failures(data: &[u8]) {
+pub fn failures(data: &[u8], raw: impl Read) {
     assert!(REUSED);
     // The malformed stream checks use the external public harness. Here
     // inject faults in successful delivery to force the rare join paths.
@@ -179,6 +179,7 @@ pub fn failures(data: &[u8]) {
         (10, 0), // allocation refusal, setup unwind, growth refusal
     ] {
         arm(kind, i);
+        let mut denied = 0;
         let result = catch_unwind(AssertUnwindSafe(|| {
             attempt_with(
                 data,
@@ -192,7 +193,11 @@ pub fn failures(data: &[u8]) {
                     crate::demand_zero::try_zeroed(if kind == 10 { n.min(4096) } else { n })
                 },
                 |v, at, n| {
-                    if hit(10, 0) {
+                    if kind == 10 {
+                        if denied == 0 {
+                            assert!(hit(10, 0));
+                        }
+                        denied += 1;
                         return None;
                     }
                     reserve_past(v, at, n)
@@ -200,6 +205,9 @@ pub fn failures(data: &[u8]) {
             )
         }));
         assert_eq!(FAULT.load(Ordering::SeqCst), 0);
+        if kind == 10 {
+            assert!(denied > 1);
+        }
         if kind == 9 {
             assert!(result.is_err());
         } else {
@@ -215,4 +223,25 @@ pub fn failures(data: &[u8]) {
         assert!(r.epochs.is_empty());
         println!("dense {w} refused before work");
     }
+    // A transient refusal instead exercises the next, smaller reservation.
+    start();
+    let mut attempts = 0;
+    let (out, _) = attempt_with(
+        data,
+        10,
+        usize::MAX,
+        |n| crate::demand_zero::try_zeroed(n.min(4096)),
+        |v, at, n| {
+            attempts += 1;
+            if attempts == 1 {
+                None
+            } else {
+                reserve_past(v, at, n)
+            }
+        },
+    )
+    .unwrap();
+    assert!(attempts > 1);
+    println!("retried {attempts}");
+    check(10, true, &out, raw);
 }

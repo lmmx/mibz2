@@ -75,3 +75,21 @@ stripe results. The sender vector replaces the previous vector of join
 handles. The bounded channel price includes the queue and endpoint
 allocations and releases. Any advantage in joining or copying handles
 is left uncredited.
+
+### First fault fixture, 04:42 UTC
+
+The [original attempt](../results-T/first-fault.txt) at `11509491d`
+joined 17 failures and then stopped on the fault 10 assertion, before
+reading any comparison cell. It denied just the first extension and
+expected the direct attempt to refuse. `grow_toward` deliberately tries
+smaller requests down to the minimum. The test had simulated a transient
+failure. The panic lines above that assertion are the intended injected
+panics. The record concatenates stdout and stderr.
+
+Correct the fixture only. Deny **all** growth attempts for fault 10,
+assert more than one denial, and add a separate case refusing just once.
+Require multiple attempts, multiple epochs, every original block and
+every output byte on that recovery path. The added recovery is checked
+independently and kept out of the paired launch counts. No decoder
+changes or new price. The uninstrumented default `ab` comparison already
+has the same opcode sequences in all nine checked functions.

@@ -1,0 +1,36 @@
+fault 1 1 joined
+fault 1 4 joined
+fault 1 9 joined
+fault 2 0 joined
+fault 2 1 joined
+fault 2 9 joined
+fault 3 1 joined
+fault 3 9 joined
+fault 4 1 joined
+fault 4 9 joined
+fault 5 1 joined
+fault 5 4 joined
+fault 5 9 joined
+fault 6 0 joined
+fault 7 0 joined
+fault 8 0 joined
+fault 9 0 joined
+
+thread '<unnamed>' (532107) panicked at src/placed/contiguous.rs:49:9:
+injected scan panic
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread '<unnamed>' (532127) panicked at src/placed/contiguous.rs:49:9:
+injected scan panic
+
+thread '<unnamed>' (532176) panicked at src/placed/contiguous.rs:435:21:
+injected plan panic
+
+thread '<unnamed>' (532187) panicked at src/placed/contiguous.rs:446:21:
+injected finish panic
+
+thread 'main' (532067) panicked at src/placed/contiguous/budget/trial.rs:191:21:
+setup panic
+
+thread 'main' (532067) panicked at src/placed/contiguous/budget/trial.rs:206:13:
+assertion failed: matches!(result, Ok(None))

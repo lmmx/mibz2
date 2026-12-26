@@ -8,7 +8,7 @@ fn main() {
     let data = std::fs::read(&args[1]).unwrap();
     for mode in &args[3..] {
         if mode == "faults" {
-            trial::failures(&data);
+            trial::failures(&data, std::fs::File::open(&args[2]).unwrap());
             continue;
         }
         let growth = mode == "grow";
