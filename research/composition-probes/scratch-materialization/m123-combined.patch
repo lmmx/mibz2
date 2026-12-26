@@ -1,0 +1,1282 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -459,6 +459,7 @@
+         m: u32,
+         thin: &[u32; 256],
+         thick: &[u32; 256],
++        strips_ext: Option<&[u32]>,
+         stats: &mut Counts,
+         scratch_out: &mut [u8],
+     ) -> Option<[usize; 256]> {
+@@ -474,7 +475,7 @@
+             stats,
+             most,
+             scratch_out,
+-            Some((m, thick)),
++            Some((m, thick, strips_ext)),
+         );
+         if res.is_none() {
+             self.rle_meta.reset();
+@@ -492,7 +493,7 @@
+         stats: &mut Counts,
+         most: usize,
+         scratch_out: &mut [u8],
+-        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
++        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256], Option<&[u32]>)>,
+     ) -> Option<[usize; 256]> {
+         let tape = FlatSlice::create(scratch_out)?;
+         let Kernel {
+@@ -501,6 +502,7 @@
+             bands,
+             spelling,
+             edges,
++            offsets,
+             inline16,
+             lens,
+             rle_meta,
+@@ -510,7 +512,7 @@
+         let collect_meta = rle_meta.enabled;
+         let nodes_words = L::STRIDE * most;
+         #[cfg(feature = "retained-ranks")]
+-        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
++        let hdr_words = match rank { Some((_, _, Some(_))) => 2 * ns, Some((_, _, None)) => 5 * ns, None => 4 * ns };
+         #[cfg(not(feature = "retained-ranks"))]
+         let hdr_words = 4 * ns;
+         assert!(edges.len() >= hdr_words + nodes_words);
+@@ -525,24 +527,33 @@
+             _links: std::marker::PhantomData,
+         };
+         #[cfg(feature = "retained-ranks")]
+-        let direct = rank.map(|(m, thick)| {
+-            assert_eq!(L::STRIDE, 4);
+-            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
+-            retained::rank_nodes_from_edges(
+-                ns,
+-                n,
+-                m,
+-                thin,
+-                thick,
+-                strips_raw,
+-                image,
++        let direct = match rank {
++            Some((m, thick, strips_opt)) => {
++                assert_eq!(L::STRIDE, 4);
++                let (sr_buf, img_buf) = match strips_opt {
++                    Some(ext) => (ext, &mut *hdr),
++                    None => {
++                        let (s0, i0) = hdr.split_at_mut(3 * ns);
++                        (&*s0, i0)
++                    }
++                };
++                Some(retained::rank_nodes_from_edges(
++                    ns,
++                    n,
++                    m,
++                    thin,
++                    thick,
++                    sr_buf,
++                    img_buf,
+                 e.a,
+                 e.tape.limit,
+                 #[cfg(feature = "program-ranks")]
+                 collect_meta
+                     .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
+-            )
+-        });
++                ))
++            }
++            None => None,
++        };
+         #[cfg(not(feature = "retained-ranks"))]
+         let direct: Option<(u32, u32)> = None;
+         let widest = if let Some((nodes, w)) = direct {
+@@ -723,7 +734,25 @@
+             &mut [][..]
+         };
+ 
+-        begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
++        let packed_dict = rank.is_some() && collect_meta;
++        if packed_dict {
++            offsets.clear();
++            if n >= 65_536 {
++                offsets.reserve_exact(2048 + 257);
++            }
++            for b in 0..=256u32 {
++                offsets.push(b);
++            }
++            spelling.clear();
++            spelling.resize(256, 0);
++            for (b, slot) in spelling.iter_mut().enumerate() {
++                *slot = b as u8;
++            }
++            inline16.clear();
++            lens.clear();
++        } else {
++            begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
++        }
+         let mut cursors = [0; 256];
+         let mut id = L::next(live, 0, 0);
+         let mut in_node = 0;
+@@ -746,7 +775,7 @@
+                 } else if wlen < INLINE {
+                     let mut arr = tape.short_array(p);
+                     arr[wlen] = a as u8;
+-                    let code = lens.len() as u32;
++                    let code = if packed_dict { (offsets.len() - 1) as u32 } else { lens.len() as u32 };
+                     if collect_meta {
+                         let ab = a as u8;
+                         if arr[wlen - 1] == ab {
+@@ -781,8 +810,13 @@
+                             );
+                         }
+                     }
+-                    inline16.push(arr);
+-                    lens.push((wlen + 1) as u8);
++                    if packed_dict {
++                        spelling.extend_from_slice(&arr[..wlen + 1]);
++                        offsets.push(spelling.len() as u32);
++                    } else {
++                        inline16.push(arr);
++                        lens.push((wlen + 1) as u8);
++                    }
+                     code
+                 } else {
+                     let start = spelling.len();
+@@ -797,10 +831,19 @@
+                         } else {
+                             old_raw as usize
+                         };
+-                        if old != 0
+-                            && lens[old] == LONG
+-                            && super::super::long_word(&inline16[old], spelling) == bytes
+-                        {
++                        let matched = if old != 0 {
++                            if packed_dict {
++                                let s0 = offsets[old] as usize;
++                                let e0 = offsets[old + 1] as usize;
++                                e0 - s0 > INLINE && &spelling[s0..e0] == bytes
++                            } else {
++                                lens[old] == LONG
++                                    && super::super::long_word(&inline16[old], spelling) == bytes
++                            }
++                        } else {
++                            false
++                        };
++                        if matched {
+                             spelling.truncate(start);
+                             (old as u32, (old_raw >> 16) as u8)
+                         } else {
+@@ -809,10 +852,16 @@
+                             } else {
+                                 0
+                             };
+-                            let code = lens.len() as u32;
+-                            inline16
+-                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
+-                            lens.push(LONG);
++                            let code = if packed_dict {
++                                let c = (offsets.len() - 1) as u32;
++                                offsets.push(spelling.len() as u32);
++                                c
++                            } else {
++                                let c = lens.len() as u32;
++                                inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
++                                lens.push(LONG);
++                                c
++                            };
+                             if !collect_meta {
+                                 long_table[idx] = code;
+                             } else if code < 65_536 {
+@@ -827,9 +876,16 @@
+                         } else {
+                             0
+                         };
+-                        let code = lens.len() as u32;
+-                        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+-                        lens.push(LONG);
++                        let code = if packed_dict {
++                            let c = (offsets.len() - 1) as u32;
++                            offsets.push(spelling.len() as u32);
++                            c
++                        } else {
++                            let c = lens.len() as u32;
++                            inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
++                            lens.push(LONG);
++                            c
++                        };
+                         (code, flags)
+                     };
+                     if collect_meta {
+diff --git a/src/open/interval_rle.rs b/src/open/interval_rle.rs
+--- a/src/open/interval_rle.rs
++++ b/src/open/interval_rle.rs
+@@ -50,6 +50,7 @@
+     /// The block's first-letter row starts (`first`), copied while collecting.
+     pub(crate) first: [u32; 256],
+     pub(crate) valid: bool,
++    pub(crate) esc_hint: u8,
+     pub(crate) raw_mass: usize,
+     pub(crate) ret_start: [u32; 257],
+     pub(crate) aa_band_starts: [u32; 257],
+@@ -67,6 +68,7 @@
+             enabled: false,
+             first: [0; 256],
+             valid: false,
++            esc_hint: 0,
+             raw_mass: 0,
+             ret_start: [0; 257],
+             aa_band_starts: [0; 257],
+@@ -157,11 +159,15 @@
+ #[inline(always)]
+ fn word_slice<'a>(
+     code: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &'a [[u8; INLINE]],
+     spelling: &'a [u8],
+ ) -> &'a [u8] {
+     let i = code as usize;
++    if !offs.is_empty() {
++        return &spelling[offs[i] as usize..offs[i + 1] as usize];
++    }
+     let l = lens[i];
+     if l == LONG {
+         long_word(&inline16[i], spelling)
+@@ -181,6 +187,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -197,7 +204,7 @@
+             0
+         }
+     } else {
+-        let w = word_slice(code, lens, inline16, spelling);
++        let w = word_slice(code, offs, lens, inline16, spelling);
+         i32::from(w[1]) - i32::from(a)
+     }
+ }
+@@ -215,6 +222,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -230,6 +238,14 @@
+         } else {
+             0
+         }
++    } else if !offs.is_empty() {
++        let w = word_slice(code, offs, lens, inline16, spelling);
++        if w.len() == 2 {
++            let y = e & mask;
++            if y < lo1 { -1 } else if y >= hi1 { 1 } else { 0 }
++        } else {
++            i32::from(w[2]) - i32::from(a)
++        }
+     } else {
+         let i = code as usize;
+         let l = lens[i];
+@@ -261,6 +277,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -270,6 +287,8 @@
+         let code = e >> bits;
+         let len = if code < 256 {
+             1
++        } else if !offs.is_empty() {
++            (offs[code as usize + 1] - offs[code as usize]) as usize
+         } else {
+             let l = lens[code as usize];
+             if l == LONG {
+@@ -301,13 +320,14 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+ ) -> bool {
+     while cnt > 0 {
+         let e = edges[x as usize];
+-        let w = word_slice(e >> bits, lens, inline16, spelling);
++        let w = word_slice(e >> bits, offs, lens, inline16, spelling);
+         if off >= w.len() {
+             off -= w.len();
+             x = e & mask;
+@@ -340,6 +360,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -375,7 +396,7 @@
+             break;
+         }
+         hits.push(locate_at(
+-            y, rem_off, a, edges, bits, mask, lens, inline16, spelling,
++            y, rem_off, a, edges, bits, mask, offs, lens, inline16, spelling,
+         ));
+         i += 1;
+     }
+@@ -408,6 +429,7 @@
+             // 2. Single-hop J(a,1) -> J(a,2) -> J(a,3) for active bytes only!
+             let mut j2_bounds = [(0u32, 0u32); 256];
+             let edges = &o.edges[..m];
++            let offs = &o.offsets[..];
+             let lens = &o.lens[..];
+             let inline16 = &o.inline16[..];
+             let spelling = &o.spelling[..];
+@@ -431,7 +453,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp2_single_hop(
+-                        mid, ab, lo1, hi1, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) < 0
+                     {
+                         l = mid + 1;
+@@ -444,7 +466,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp2_single_hop(
+-                        mid, ab, lo1, hi1, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) <= 0
+                     {
+                         l = mid + 1;
+@@ -469,7 +491,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp3_single_hop(
+-                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) < 0
+                     {
+                         l = mid + 1;
+@@ -482,7 +504,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp3_single_hop(
+-                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) <= 0
+                     {
+                         l = mid + 1;
+@@ -510,7 +532,7 @@
+                 while bl < s1 && aa_bands[bl].y_first < hi3 {
+                     let b = aa_bands[bl];
+                     emit_band_range_hits(
+-                        b.dst, b.span, lo3, hi3, 3, ab, edges, bits, mask, lens, inline16,
++                        b.dst, b.span, lo3, hi3, 3, ab, edges, bits, mask, offs, lens, inline16,
+                         spelling, hits,
+                     );
+                     bl += 1;
+@@ -524,7 +546,7 @@
+                 let (lo2, hi2) = j2_bounds[ai];
+                 if lo2 < hi2 {
+                     emit_band_range_hits(
+-                        sb.dst, sb.span, lo2, hi2, 2, a, edges, bits, mask, lens, inline16,
++                        sb.dst, sb.span, lo2, hi2, 2, a, edges, bits, mask, offs, lens, inline16,
+                         spelling, hits,
+                     );
+                 }
+@@ -533,7 +555,7 @@
+                     let hi1 = ret_start[ai + 1];
+                     if lo1 < hi1 {
+                         emit_band_range_hits(
+-                            sb.dst, sb.span, lo1, hi1, 1, a, edges, bits, mask, lens, inline16,
++                            sb.dst, sb.span, lo1, hi1, 1, a, edges, bits, mask, offs, lens, inline16,
+                             spelling, hits,
+                         );
+                     }
+@@ -544,7 +566,7 @@
+                             }
+                             let y = edges[row as usize] & mask;
+                             hits.push(locate_at(
+-                                y, 0, a, edges, bits, mask, lens, inline16, spelling,
++                                y, 0, a, edges, bits, mask, offs, lens, inline16, spelling,
+                             ));
+                         }
+                     }
+@@ -553,7 +575,7 @@
+ 
+             // 4. Interior bands (tiny list flagged by SWAR-u128 / LONG-cache at seal time!)
+             for &ib in &o.rle_meta.interior_bands {
+-                let w = word_slice(ib.code, lens, inline16, spelling);
++                let w = word_slice(ib.code, offs, lens, inline16, spelling);
+                 let mut i = 0usize;
+                 let end = w.len() - 4;
+                 while i < end {
+@@ -586,7 +608,7 @@
+             // and all cyclic wrap-around seams).
+             if !hits.is_empty() {
+                 for j in 0..4usize {
+-                    let p = locate_at(mark, j, 0, edges, bits, mask, lens, inline16, spelling);
++                    let p = locate_at(mark, j, 0, edges, bits, mask, offs, lens, inline16, spelling);
+                     if hits
+                         .binary_search_by_key(&(p.row, p.j), |h| (h.row, h.j))
+                         .is_ok()
+@@ -607,7 +629,7 @@
+                     }
+                     prev_pos = (h.row, h.j);
+                     let e = edges[h.row as usize];
+-                    let w = word_slice(e >> bits, lens, inline16, spelling);
++                    let w = word_slice(e >> bits, offs, lens, inline16, spelling);
+                     let c = w[h.j as usize];
+                     if c == h.letter {
+                         decline_reason = 3;
+@@ -621,6 +643,7 @@
+                         edges,
+                         bits,
+                         mask,
++                        offs,
+                         lens,
+                         inline16,
+                         spelling,
+@@ -639,7 +662,8 @@
+ 
+     // 6. Apply count-only dictionary edits (temporary suffix; rollback on refusal)
+ 
+-    let saved_codes = o.lens.len();
++    let packed = !o.offsets.is_empty();
++    let saved_codes = if packed { o.offsets.len() } else { o.lens.len() };
+     let saved_spelling = o.spelling.len();
+     let mut final_n = n;
+     o.rle_meta.revert.clear();
+@@ -647,14 +671,15 @@
+     let mut i = 0usize;
+     let nhits = o.rle_meta.hits.len();
+     'edits: while i < nhits {
+-        if o.lens.len() >= stop {
++        let cur_dict = if packed { o.offsets.len() - 1 } else { o.lens.len() };
++        if cur_dict >= stop {
+             decline_reason = 4;
+             break;
+         }
+         let x = o.rle_meta.hits[i].row as usize;
+         let e = o.edges[x];
+         let orig_code = e >> bits;
+-        let w = word_slice(orig_code, &o.lens, &o.inline16, &o.spelling);
++        let w = word_slice(orig_code, &o.offsets, &o.lens, &o.inline16, &o.spelling);
+         let wlen = w.len();
+         o.rle_meta.edit_buf.clear();
+         let mut prev = 0usize;
+@@ -680,18 +705,23 @@
+             decline_reason = 6;
+             break;
+         }
+-        let new_code = o.lens.len();
+-        let (len_tag, slot) = if elen <= INLINE {
+-            let mut slot = [0u8; INLINE];
+-            slot[..elen].copy_from_slice(&o.rle_meta.edit_buf);
+-            (elen as u8, slot)
+-        } else {
+-            let from = o.spelling.len();
++        let new_code = cur_dict;
++        if packed {
+             o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
+-            (LONG, long_slot(from as u32, o.spelling.len() as u32))
+-        };
+-        o.lens.push(len_tag);
+-        o.inline16.push(slot);
++            o.offsets.push(o.spelling.len() as u32);
++        } else {
++            let (len_tag, slot) = if elen <= INLINE {
++                let mut slot = [0u8; INLINE];
++                slot[..elen].copy_from_slice(&o.rle_meta.edit_buf);
++                (elen as u8, slot)
++            } else {
++                let from = o.spelling.len();
++                o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
++                (LONG, long_slot(from as u32, o.spelling.len() as u32))
++            };
++            o.lens.push(len_tag);
++            o.inline16.push(slot);
++        }
+         o.rle_meta.revert.push((x, e));
+         o.edges[x] = ((new_code as u32) << bits) | (e & mask);
+     }
+@@ -700,8 +730,12 @@
+         for &(row, e) in &o.rle_meta.revert {
+             o.edges[row] = e;
+         }
+-        o.lens.truncate(saved_codes);
+-        o.inline16.truncate(saved_codes);
++        if packed {
++            o.offsets.truncate(saved_codes);
++        } else {
++            o.lens.truncate(saved_codes);
++            o.inline16.truncate(saved_codes);
++        }
+         o.spelling.truncate(saved_spelling);
+         return None;
+     }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -2,12 +2,10 @@
+ //! byte is copied to publish the job. No output slice exists until finish.
+ #![forbid(unsafe_code)]
+ 
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::super::long_word;
+ use super::super::{interval_rle, Kernel};
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::LONG;
+-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
++use super::{Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+ use crate::{crc, Kernels};
+ 
+ const TILE: usize = 32 << 10;
+@@ -33,9 +31,11 @@
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+     segments: Vec<(u16, u16, u16)>,
+-    slots: Vec<[u8; INLINE]>,
+-    widths: Vec<u8>,
+-    long: Vec<u8>,
++    esc: u8,
++    ext_base: usize,
++    ext_offs: Vec<u32>,
++    offs: Vec<u32>,
++    bytes: Vec<u8>,
+ }
+ 
+ impl Program {
+@@ -65,27 +65,42 @@
+         }
+         let pages = m / PAGE_CODES + N + 2;
+         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        let packed = !o.offsets.is_empty();
++        let dict_len = if packed { o.offsets.len() - 1 } else { o.lens.len() };
+         if m > (1usize << bits)
+             || pages >= usize::from(NONE_PAGE)
+             || pages * U16_PAGE_BYTES > n
+-            || o.lens.len() > stop as usize
++            || dict_len > stop as usize
+         {
+             return None;
+         }
+-        let (codes, spelled) = (o.lens.len(), o.spelling.len());
+-        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+-            // a refusal leaves the dictionary as it found it (the documented postcondition)
+-            debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+-            return None;
+-        };
+-        if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+-            return None;
++        let end = interval_rle::edited_length(o, n, m, root, bits)?;
++        let dict_len2 = if packed { o.offsets.len() - 1 } else { o.lens.len() };
++        if end == 0 || end > 2 * n || dict_len2 > stop as usize {
++            return None;
++        }
++        let esc = o.rle_meta.esc_hint;
++        self.record(&mut o.edges[..m], root, bits, stop, n, pages, esc, scratch)?;
++        if packed {
++            o.spelling.resize(o.spelling.len() + INLINE, 0);
++            std::mem::swap(&mut self.offs, &mut o.offsets);
++            std::mem::swap(&mut self.bytes, &mut o.spelling);
++        } else {
++            self.offs.clear();
++            self.bytes.clear();
++            self.offs.reserve(o.lens.len() + 1);
++            self.offs.push(0);
++            for w in 0..o.lens.len() {
++                let l = o.lens[w];
++                if l == LONG {
++                    self.bytes.extend_from_slice(long_word(&o.inline16[w], &o.spelling));
++                } else {
++                    self.bytes.extend_from_slice(&o.inline16[w][..usize::from(l)]);
++                }
++                self.offs.push(self.bytes.len() as u32);
++            }
++            self.bytes.resize(self.bytes.len() + INLINE, 0);
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+-        // Reuse the previous job's vector allocations in this decoder.
+-        std::mem::swap(&mut self.slots, &mut o.inline16);
+-        std::mem::swap(&mut self.widths, &mut o.lens);
+-        std::mem::swap(&mut self.long, &mut o.spelling);
+         self.len = end;
+         #[cfg(test)]
+         {
+@@ -104,6 +119,7 @@
+         stop: u32,
+         n: usize,
+         max_pages: usize,
++        esc: u8,
+         scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+         self.segments.clear();
+@@ -118,10 +134,11 @@
+             scratch.reserve_exact(bytes - scratch.len());
+             scratch.resize(bytes, 0);
+         }
+-        let end = scratch.len();
+-        let (path, _, head, tail, used) = self
++        self.esc = esc;
++        self.ext_base = max_pages * PAGE_CODES;
++        let (path, _, head, tail, used, _) = self
+             .arena
+-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
++            .chase_pages_esc(links, root, bits, stop, max_pages, esc, scratch, &mut self.ext_offs)?;
+         self.segments
+             .extend(path.map(|s| (head[s], tail[s], used[s])));
+         Some(())
+@@ -149,16 +166,20 @@
+                 } else {
+                     PAGE_CODES
+                 };
+-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+-                let raw = scratch.get(start..start + words * 2)?;
++                let lstart = usize::from(p) * PAGE_CODES;
++                let low = scratch.get(lstart..lstart + words)?;
++                let eoff = self.ext_offs[usize::from(p)] as usize;
++                let estart = self.ext_base + eoff * 2;
++                let ext = scratch.get(estart..)?;
+                 #[cfg(feature = "spell-inline-long")]
+                 {
+-                    d += super::spell_program_page(
+-                        raw,
++                    d += super::spell_esc_page_packed(
++                        low,
++                        ext,
++                        self.esc,
+                         dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
++                        &self.offs,
++                        &self.bytes,
+                         k.avx2,
+                     )?;
+                 }
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -1970,6 +1970,555 @@
+     (part == 0).then_some(path)
+ }
+ 
++
++/// Packed-dictionary (`dict-g32` with literals `0..256` at `bytes[0..256]`) speller matching
++/// `spell_inline_long_body` apples-to-apples (same `.p2align 6`, same AVX2 `bl64` copy, zero
++/// `w < 256` branch, zero `widths[]` load, zero `LONG` pointer indirection).
++///
++/// # Safety (B5)
++/// - `page.len() % 2 == 0`, `offs.len() >= 2`, `bytes.len() >= INLINE`.
++/// - Every `u16` code `w` in `page` satisfies `w + 1 < offs.len()`.
++/// - For every `w`, `offs[w] <= offs[w + 1] <= bytes.len() - INLINE` (the caller appended `INLINE`
++///   zero guard bytes to `bytes`).
++/// - Caller checks `avx2` when `AVX2 == true`.
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
++#[target_feature(enable = "avx2")]
++#[inline(never)]
++unsafe fn spell_packed_avx2(
++    page_bytes: &[u8],
++    start_wi: usize,
++    cnt: usize,
++    out_ptr: *mut u8,
++    d: usize,
++    offs: &[u32],
++    bytes: &[u8],
++    end_max: usize,
++    limit: usize,
++) -> ChunkHit {
++    let p_base = page_bytes.as_ptr();
++    let mut p_cur = p_base.add(start_wi * 2);
++    let p_end = p_base.add(cnt * 2);
++    let o_ptr = offs.as_ptr();
++    let b_ptr = bytes.as_ptr();
++    let mut dst = out_ptr.add(d);
++
++    #[cfg(not(miri))]
++    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++
++    while p_cur < p_end {
++        let w = usize::from(u16::from_le((p_cur as *const u16).read_unaligned()));
++        debug_assert!(w + 1 < offs.len());
++        let s = *o_ptr.add(w) as usize;
++        let len = *o_ptr.add(w + 1) as usize - s;
++        if len <= INLINE {
++            std::ptr::copy_nonoverlapping(b_ptr.add(s), dst, INLINE);
++            dst = dst.add(len);
++            p_cur = p_cur.add(2);
++            continue;
++        }
++        let wi = (p_cur.offset_from(p_base) as usize) >> 1;
++        let ld = dst.offset_from(out_ptr) as usize;
++        let end = ld + len;
++        if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
++            return ChunkHit::Long { wi, w, d: ld };
++        }
++        copy_long_avx2_bl64(dst, b_ptr.add(s), len);
++        dst = out_ptr.add(end);
++        p_cur = p_cur.add(2);
++    }
++    ChunkHit::Done(dst.offset_from(out_ptr) as usize)
++}
++
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
++#[inline]
++pub(super) fn spell_program_page_packed(
++    page: &[u8],
++    dst: &mut [u8],
++    offs: &[u32],
++    bytes: &[u8],
++    avx2: bool,
++) -> Option<usize> {
++    if !avx2 || page.len() % 2 != 0 || offs.len() < 2 || bytes.len() < INLINE {
++        return None;
++    }
++    let cnt = page.len() / 2;
++    let mut d = 0usize;
++    let mut wi = 0usize;
++    let dst_len = dst.len();
++    if cnt * INLINE <= dst_len {
++        while wi < cnt {
++            let hit = unsafe {
++                spell_packed_avx2(page, wi, cnt, dst.as_mut_ptr(), d, offs, bytes, dst_len, dst_len)
++            };
++            match hit {
++                ChunkHit::Done(new_d) => return Some(new_d),
++                ChunkHit::Long { wi: lwi, w, d: ld } => {
++                    let s = offs[w] as usize;
++                    let e = offs[w + 1] as usize;
++                    let val = &bytes[s..e];
++                    dst.get_mut(ld..ld + val.len())?.copy_from_slice(val);
++                    d = ld + val.len();
++                    wi = lwi + 1;
++                    if d + (cnt - wi) * INLINE > dst_len {
++                        break;
++                    }
++                }
++            }
++        }
++    }
++    for pair in page[wi * 2..].chunks_exact(2) {
++        let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
++        let s = offs[w] as usize;
++        let e = offs[w + 1] as usize;
++        let val = &bytes[s..e];
++        dst.get_mut(d..d + val.len())?.copy_from_slice(val);
++        d += val.len();
++    }
++    Some(d)
++}
++
++/// Escaped-side-stream (`tape-esc-side`) page chase: stores 256 codes per page as:
++///   - `low`: `out[p * PAGE_CODES .. p * PAGE_CODES + words]` (`1 B/code`, `esc` marks non-lit)
++///   - `ext`: `out[ext_base + ext_off * 2 ..]` (`2 B` LE `u16` per `esc` occurrence)
++/// Exact for all 256 bytes (if `esc` itself appears as a literal, emits `(esc, esc as u16)`).
++///
++/// # Safety (B5)
++/// Same link-bounds preconditions as `run_out_u16_const_bits`.
++impl Arena {
++    #[allow(clippy::too_many_arguments)]
++    fn chase_pages_esc(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        stop: u32,
++        max_pages: usize,
++        esc: u8,
++        out: &mut [u8],
++        ext_offs: &mut Vec<u32>,
++    ) -> Option<([usize; N], usize, [u16; N], [u16; N], [u16; N], usize)> {
++        let m = links.len();
++        self.next_page.clear();
++        ext_offs.clear();
++        let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
++        let initial: [u32; N] = std::array::from_fn(|i| {
++            let a = at[i];
++            std::mem::replace(&mut links[a], (stop << bits) | a as u32)
++        });
++        let mut seg_head = [NONE_PAGE; N];
++        let mut seg_tail = [NONE_PAGE; N];
++        let mut seg_tail_len = [0u16; N];
++        let ext_base = max_pages * PAGE_CODES;
++        let res = unsafe {
++            if cfg!(feature = "chase-wide-const-bits") && bits == 17 {
++                self.run_out_esc_const_bits::<17, 12>(
++                    links, &initial, root, stop, max_pages, esc, out, ext_base, ext_offs,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                )
++            } else if cfg!(feature = "chase-wide-const-bits") && bits == 18 {
++                self.run_out_esc_const_bits::<18, 12>(
++                    links, &initial, root, stop, max_pages, esc, out, ext_base, ext_offs,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                )
++            } else {
++                self.run_out_esc_dyn::<8>(
++                    links, &initial, root, bits, stop, max_pages, esc, out, ext_base, ext_offs,
++                    &mut seg_head, &mut seg_tail, &mut seg_tail_len,
++                )
++            }
++        };
++        for (a, e) in at.into_iter().zip(initial) {
++            links[a] = e;
++        }
++        let (path, num_pages, ext_total) = res?;
++        Some((path, num_pages, seg_head, seg_tail, seg_tail_len, ext_total))
++    }
++
++    #[inline(always)]
++    #[allow(clippy::too_many_arguments)]
++    fn flush_esc_page(
++        next_page: &mut Vec<u16>,
++        ext_offs: &mut Vec<u32>,
++        seg_head: &mut [u16; N],
++        seg_tail: &mut [u16; N],
++        part: usize,
++        num_pages: &mut usize,
++        max_pages: usize,
++        low_buf: &[u8],
++        ext_buf: &[u16],
++        out: &mut [u8],
++        ext_base: usize,
++        ext_pos: &mut usize,
++    ) -> Option<u16> {
++        if *num_pages >= max_pages {
++            return None;
++        }
++        let ebytes = ext_buf.len() * 2;
++        let estart = ext_base + (*ext_pos) * 2;
++        if estart + ebytes > out.len() {
++            return None;
++        }
++        let p = *num_pages as u16;
++        *num_pages += 1;
++        next_page.push(NONE_PAGE);
++        let tpage = seg_tail[part];
++        if tpage == NONE_PAGE {
++            seg_head[part] = p;
++        } else {
++            next_page[usize::from(tpage)] = p;
++        }
++        seg_tail[part] = p;
++        let lstart = usize::from(p) * PAGE_CODES;
++        out[lstart..lstart + low_buf.len()].copy_from_slice(low_buf);
++        ext_offs.push(*ext_pos as u32);
++        if ebytes > 0 {
++            #[cfg(target_endian = "little")]
++            unsafe {
++                std::ptr::copy_nonoverlapping(
++                    ext_buf.as_ptr() as *const u8,
++                    out.as_mut_ptr().add(estart),
++                    ebytes,
++                );
++            }
++            #[cfg(not(target_endian = "little"))]
++            {
++                write_u16_slice_le(&mut out[estart..estart + ebytes], ext_buf);
++            }
++            *ext_pos += ext_buf.len();
++        }
++        Some(p)
++    }
++
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    unsafe fn run_out_esc_const_bits<const BITS: u32, const L: usize>(
++        &mut self,
++        links: &[u32],
++        initial: &[u32; N],
++        root: u32,
++        stop: u32,
++        max_pages: usize,
++        esc: u8,
++        out: &mut [u8],
++        ext_base: usize,
++        ext_offs: &mut Vec<u32>,
++        seg_head: &mut [u16; N],
++        seg_tail: &mut [u16; N],
++        seg_tail_len: &mut [u16; N],
++    ) -> Option<([usize; N], usize, usize)> {
++        const { assert!(L > 0 && L <= N) };
++        let mask: u32 = (1u32 << BITS) - 1;
++        let m = links.len();
++        let links_ptr = links.as_ptr();
++        let mut follower = [N; N];
++        let mut owner: [usize; L] = std::array::from_fn(|k| k);
++        let mut state: [u32; L] = std::array::from_fn(|k| initial[k]);
++        let mut batch = [[0u16; QUANTUM]; L];
++        let mut page_low = [[0u8; PAGE_CODES]; L];
++        let mut page_ext = [[0u16; PAGE_CODES]; L];
++        let mut page_fill = [0usize; L];
++        let mut page_ecnt = [0usize; L];
++        let mut next = L;
++        let mut complete = 0;
++        let mut taken = 0;
++        let mut num_pages = 0usize;
++        let mut ext_pos = 0usize;
++
++        while complete < N {
++            #[cfg(all(target_arch = "x86_64", not(miri)))]
++            core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++            #[allow(clippy::needless_range_loop)]
++            for step in 0..QUANTUM {
++                for lane in 0..L {
++                    let x = state[lane];
++                    batch[lane][step] = (x >> BITS) as u16;
++                    let idx = (x & mask) as usize;
++                    debug_assert!(idx < m);
++                    state[lane] = *links_ptr.add(idx);
++                }
++            }
++            for lane in 0..L {
++                let part = owner[lane];
++                if part == N { continue; }
++                let done = (state[lane] >> BITS) == stop;
++                let len = if done {
++                    batch[lane].iter().position(|&x| x == stop as u16).unwrap_or(QUANTUM)
++                } else {
++                    QUANTUM
++                };
++                taken += len;
++                if taken > m || len == 0 { return None; }
++                let mut fill = page_fill[lane];
++                let mut ecnt = page_ecnt[lane];
++                let low = &mut page_low[lane];
++                let ext = &mut page_ext[lane];
++                for &code in &batch[lane][..len] {
++                    if code < 256 && code as u8 != esc {
++                        low[fill] = code as u8;
++                    } else {
++                        low[fill] = esc;
++                        ext[ecnt] = code;
++                        ecnt += 1;
++                    }
++                    fill += 1;
++                }
++                if fill == PAGE_CODES || done {
++                    Self::flush_esc_page(
++                        &mut self.next_page, ext_offs, seg_head, seg_tail,
++                        part, &mut num_pages, max_pages, &low[..fill], &ext[..ecnt],
++                        out, ext_base, &mut ext_pos,
++                    )?;
++                    seg_tail_len[part] = fill as u16;
++                    fill = 0;
++                    ecnt = 0;
++                }
++                page_fill[lane] = fill;
++                page_ecnt[lane] = ecnt;
++                if done {
++                    let x = (state[lane] & mask) as usize;
++                    let offset = (x + m - root as usize) % m;
++                    let id = (offset * N).div_ceil(m);
++                    if id >= N || id * m / N != offset { return None; }
++                    follower[part] = id;
++                    complete += 1;
++                    if next < N {
++                        owner[lane] = next;
++                        state[lane] = initial[next];
++                        next += 1;
++                    } else {
++                        owner[lane] = N;
++                    }
++                }
++            }
++        }
++        if taken != m { return None; }
++        let path = trace_cycle(&follower)?;
++        Some((path, num_pages, ext_pos))
++    }
++
++    #[inline(never)]
++    #[allow(clippy::too_many_arguments)]
++    unsafe fn run_out_esc_dyn<const L: usize>(
++        &mut self,
++        links: &[u32],
++        initial: &[u32; N],
++        root: u32,
++        bits: u32,
++        stop: u32,
++        max_pages: usize,
++        esc: u8,
++        out: &mut [u8],
++        ext_base: usize,
++        ext_offs: &mut Vec<u32>,
++        seg_head: &mut [u16; N],
++        seg_tail: &mut [u16; N],
++        seg_tail_len: &mut [u16; N],
++    ) -> Option<([usize; N], usize, usize)> {
++        let mask: u32 = (1u32 << bits) - 1;
++        let m = links.len();
++        let links_ptr = links.as_ptr();
++        let mut follower = [N; N];
++        let mut owner: [usize; L] = std::array::from_fn(|k| k);
++        let mut state: [u32; L] = std::array::from_fn(|k| initial[k]);
++        let mut batch = [[0u16; QUANTUM]; L];
++        let mut page_low = [[0u8; PAGE_CODES]; L];
++        let mut page_ext = [[0u16; PAGE_CODES]; L];
++        let mut page_fill = [0usize; L];
++        let mut page_ecnt = [0usize; L];
++        let mut next = L;
++        let mut complete = 0;
++        let mut taken = 0;
++        let mut num_pages = 0usize;
++        let mut ext_pos = 0usize;
++
++        while complete < N {
++            for step in 0..QUANTUM {
++                for lane in 0..L {
++                    let x = state[lane];
++                    batch[lane][step] = (x >> bits) as u16;
++                    let idx = (x & mask) as usize;
++                    state[lane] = *links_ptr.add(idx);
++                }
++            }
++            for lane in 0..L {
++                let part = owner[lane];
++                if part == N { continue; }
++                let done = (state[lane] >> bits) == stop;
++                let len = if done {
++                    batch[lane].iter().position(|&x| x == stop as u16).unwrap_or(QUANTUM)
++                } else {
++                    QUANTUM
++                };
++                taken += len;
++                if taken > m || len == 0 { return None; }
++                let mut fill = page_fill[lane];
++                let mut ecnt = page_ecnt[lane];
++                let low = &mut page_low[lane];
++                let ext = &mut page_ext[lane];
++                for &code in &batch[lane][..len] {
++                    if code < 256 && code as u8 != esc {
++                        low[fill] = code as u8;
++                    } else {
++                        low[fill] = esc;
++                        ext[ecnt] = code;
++                        ecnt += 1;
++                    }
++                    fill += 1;
++                }
++                if fill == PAGE_CODES || done {
++                    Self::flush_esc_page(
++                        &mut self.next_page, ext_offs, seg_head, seg_tail,
++                        part, &mut num_pages, max_pages, &low[..fill], &ext[..ecnt],
++                        out, ext_base, &mut ext_pos,
++                    )?;
++                    seg_tail_len[part] = fill as u16;
++                    fill = 0;
++                    ecnt = 0;
++                }
++                page_fill[lane] = fill;
++                page_ecnt[lane] = ecnt;
++                if done {
++                    let x = (state[lane] & mask) as usize;
++                    let offset = (x + m - root as usize) % m;
++                    let id = (offset * N).div_ceil(m);
++                    if id >= N || id * m / N != offset { return None; }
++                    follower[part] = id;
++                    complete += 1;
++                    if next < N {
++                        owner[lane] = next;
++                        state[lane] = initial[next];
++                        next += 1;
++                    } else {
++                        owner[lane] = N;
++                    }
++                }
++            }
++        }
++        if taken != m { return None; }
++        let path = trace_cycle(&follower)?;
++        Some((path, num_pages, ext_pos))
++    }
++}
++
++
++/// Combined M1a+M2 AVX2 speller: `tape-esc-side` (`low` + `ext` side stream, `vpcmpeqb` + `vpmovmskb`)
++/// reading directly from packed dictionary (`offs[0..D+1]` + `bytes` with 16 B guard tail).
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
++#[inline]
++pub(super) fn spell_esc_page_packed(
++    low: &[u8],
++    ext: &[u8],
++    esc: u8,
++    dst: &mut [u8],
++    offs: &[u32],
++    bytes: &[u8],
++    avx2: bool,
++) -> Option<usize> {
++    if !avx2 || offs.len() < 2 || bytes.len() < INLINE {
++        return None;
++    }
++    unsafe { spell_esc_page_packed_avx2(low, ext, esc, dst, offs, bytes) }
++}
++
++#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
++#[target_feature(enable = "avx2")]
++#[inline(never)]
++unsafe fn spell_esc_page_packed_avx2(
++    low: &[u8],
++    ext: &[u8],
++    esc: u8,
++    dst: &mut [u8],
++    offs: &[u32],
++    bytes: &[u8],
++) -> Option<usize> {
++    use std::arch::x86_64::*;
++    let cnt = low.len();
++    let dst_len = dst.len();
++    let d_ptr = dst.as_mut_ptr();
++    let l_ptr = low.as_ptr();
++    let e_ptr = ext.as_ptr();
++    let e_len = ext.len();
++    let o_ptr = offs.as_ptr();
++    let b_ptr = bytes.as_ptr();
++    let vesc = _mm256_set1_epi8(esc as i8);
++    let mut d = 0usize;
++    let mut pos = 0usize;
++    let mut ep = 0usize;
++
++    #[cfg(not(miri))]
++    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
++
++    while pos + 32 <= cnt && d + 32 <= dst_len {
++        let v = _mm256_loadu_si256(l_ptr.add(pos) as *const __m256i);
++        let mut mask = _mm256_movemask_epi8(_mm256_cmpeq_epi8(v, vesc)) as u32;
++        if mask == 0 {
++            _mm256_storeu_si256(d_ptr.add(d) as *mut __m256i, v);
++            d += 32;
++            pos += 32;
++            continue;
++        }
++        let mut prev = 0usize;
++        while mask != 0 {
++            let i = mask.trailing_zeros() as usize;
++            let lit_len = i - prev;
++            if lit_len > 0 {
++                if d + lit_len > dst_len { return None; }
++                std::ptr::copy_nonoverlapping(l_ptr.add(pos + prev), d_ptr.add(d), lit_len);
++                d += lit_len;
++            }
++            if ep + 2 > e_len { return None; }
++            let w = usize::from(u16::from_le((e_ptr.add(ep) as *const u16).read_unaligned()));
++            ep += 2;
++            if w + 1 >= offs.len() { return None; }
++            let s = *o_ptr.add(w) as usize;
++            let n = *o_ptr.add(w + 1) as usize - s;
++            if n <= INLINE {
++                if d + INLINE <= dst_len {
++                    std::ptr::copy_nonoverlapping(b_ptr.add(s), d_ptr.add(d), INLINE);
++                } else {
++                    if d + n > dst_len { return None; }
++                    std::ptr::copy_nonoverlapping(b_ptr.add(s), d_ptr.add(d), n);
++                }
++                d += n;
++            } else {
++                if d + n > dst_len { return None; }
++                copy_long_avx2_bl64(d_ptr.add(d), b_ptr.add(s), n);
++                d += n;
++            }
++            prev = i + 1;
++            mask &= mask - 1;
++        }
++        let rem = 32 - prev;
++        if rem > 0 {
++            if d + rem > dst_len { return None; }
++            std::ptr::copy_nonoverlapping(l_ptr.add(pos + prev), d_ptr.add(d), rem);
++            d += rem;
++        }
++        pos += 32;
++    }
++    while pos < cnt {
++        let b = *l_ptr.add(pos);
++        pos += 1;
++        if b != esc {
++            if d >= dst_len { return None; }
++            *d_ptr.add(d) = b;
++            d += 1;
++        } else {
++            if ep + 2 > e_len { return None; }
++            let w = usize::from(u16::from_le((e_ptr.add(ep) as *const u16).read_unaligned()));
++            ep += 2;
++            if w + 1 >= offs.len() { return None; }
++            let s = *o_ptr.add(w) as usize;
++            let e = *o_ptr.add(w + 1) as usize;
++            let val = &bytes[s..e];
++            if d + val.len() > dst_len { return None; }
++            std::ptr::copy_nonoverlapping(val.as_ptr(), d_ptr.add(d), val.len());
++            d += val.len();
++        }
++    }
++    Some(d)
++}
++
+ pub(crate) mod program;
+ 
+ #[cfg(all(
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -760,11 +760,10 @@
+             thick: ns,
+             ..Counts::default()
+         };
+-        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
++        let need = (2 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+         if self.edges.len() < need {
+             self.edges.resize(need, 0);
+         }
+-        self.edges[..3 * ns].copy_from_slice(&r.strips);
+         self.tiles.clear();
+         self.bands.clear();
+         self.spelling.clear();
+@@ -773,6 +772,7 @@
+         self.extra.clear();
+         self.predecessor = None;
+         self.rle_meta.first = starts(r.rows.0);
++        self.rle_meta.esc_hint = r.thin.0.iter().enumerate().min_by_key(|&(_, &c)| c).map_or(0, |(b, _)| b as u8);
+         let tape = heads.free_offset(STRIDE);
+         let cursors = self.induced_rank_edges(
+             ns,
+@@ -780,14 +780,20 @@
+             m,
+             &r.thin.0,
+             &r.thick.0,
++            Some(&r.strips),
+             &mut stats,
+             &mut out[tape..],
+         )?;
+         kernel_hit!(RankBuilt);
+         stats.bands = self.bands.len();
+         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+-        if self.lens.len() - 1 > (u32::MAX >> bits) as usize
+-            || !lanes::fits(false, self.lens.len(), m, bits)
++        let dict_len = if !self.offsets.is_empty() {
++            self.offsets.len() - 1
++        } else {
++            self.lens.len()
++        };
++        if dict_len - 1 > (u32::MAX >> bits) as usize
++            || !lanes::fits(false, dict_len, m, bits)
+         {
+             return None;
+         }
+@@ -1156,6 +1162,7 @@
+                 m,
+                 &thin,
+                 &thick,
++                None,
+                 &mut stats,
+                 &mut out[heads.free_offset(STRIDE)..],
+             )

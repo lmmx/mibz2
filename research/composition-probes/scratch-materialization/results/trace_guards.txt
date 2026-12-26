@@ -1,0 +1,4 @@
+=== text-x8: total=64 program=0 fallback=64 ===
+=== random: total=3 program=0 fallback=3 ===
+=== records: total=3 program=0 fallback=3 ===
+=== onebyte: total=1 program=0 fallback=1 ===

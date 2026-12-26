@@ -1,0 +1,122 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -459,6 +459,7 @@
+         m: u32,
+         thin: &[u32; 256],
+         thick: &[u32; 256],
++        strips_ext: Option<&[u32]>,
+         stats: &mut Counts,
+         scratch_out: &mut [u8],
+     ) -> Option<[usize; 256]> {
+@@ -474,7 +475,7 @@
+             stats,
+             most,
+             scratch_out,
+-            Some((m, thick)),
++            Some((m, thick, strips_ext)),
+         );
+         if res.is_none() {
+             self.rle_meta.reset();
+@@ -492,7 +493,7 @@
+         stats: &mut Counts,
+         most: usize,
+         scratch_out: &mut [u8],
+-        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
++        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256], Option<&[u32]>)>,
+     ) -> Option<[usize; 256]> {
+         let tape = FlatSlice::create(scratch_out)?;
+         let Kernel {
+@@ -510,7 +511,7 @@
+         let collect_meta = rle_meta.enabled;
+         let nodes_words = L::STRIDE * most;
+         #[cfg(feature = "retained-ranks")]
+-        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
++        let hdr_words = match rank { Some((_, _, Some(_))) => 2 * ns, Some((_, _, None)) => 5 * ns, None => 4 * ns };
+         #[cfg(not(feature = "retained-ranks"))]
+         let hdr_words = 4 * ns;
+         assert!(edges.len() >= hdr_words + nodes_words);
+@@ -525,24 +526,33 @@
+             _links: std::marker::PhantomData,
+         };
+         #[cfg(feature = "retained-ranks")]
+-        let direct = rank.map(|(m, thick)| {
+-            assert_eq!(L::STRIDE, 4);
+-            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
+-            retained::rank_nodes_from_edges(
+-                ns,
+-                n,
+-                m,
+-                thin,
+-                thick,
+-                strips_raw,
+-                image,
+-                e.a,
+-                e.tape.limit,
+-                #[cfg(feature = "program-ranks")]
+-                collect_meta
+-                    .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
+-            )
+-        });
++        let direct = match rank {
++            Some((m, thick, strips_opt)) => {
++                assert_eq!(L::STRIDE, 4);
++                let (sr_buf, img_buf) = match strips_opt {
++                    Some(ext) => (ext, &mut *hdr),
++                    None => {
++                        let (s0, i0) = hdr.split_at_mut(3 * ns);
++                        (&*s0, i0)
++                    }
++                };
++                Some(retained::rank_nodes_from_edges(
++                    ns,
++                    n,
++                    m,
++                    thin,
++                    thick,
++                    sr_buf,
++                    img_buf,
++                    e.a,
++                    e.tape.limit,
++                    #[cfg(feature = "program-ranks")]
++                    collect_meta
++                        .then(|| retained::Starts::new(&rle_meta.first, &mut rle_meta.ret_start)),
++                ))
++            }
++            None => None,
++        };
+         #[cfg(not(feature = "retained-ranks"))]
+         let direct: Option<(u32, u32)> = None;
+         let widest = if let Some((nodes, w)) = direct {
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -760,11 +760,10 @@
+             thick: ns,
+             ..Counts::default()
+         };
+-        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
++        let need = (2 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+         if self.edges.len() < need {
+             self.edges.resize(need, 0);
+         }
+-        self.edges[..3 * ns].copy_from_slice(&r.strips);
+         self.tiles.clear();
+         self.bands.clear();
+         self.spelling.clear();
+@@ -780,6 +779,7 @@
+             m,
+             &r.thin.0,
+             &r.thick.0,
++            Some(&r.strips),
+             &mut stats,
+             &mut out[tape..],
+         )?;
+@@ -1156,6 +1156,7 @@
+                 m,
+                 &thin,
+                 &thick,
++                None,
+                 &mut stats,
+                 &mut out[heads.free_offset(STRIDE)..],
+             )

@@ -1,0 +1,97 @@
+=== c06 distinct (400 blocks, 368 Open): total=400 program=368 fallback=32 ===
+metric                                           mean        p50        p90        max            sum
+----------------------------------------------------------------------------------------------------
+raw rows n                                   899944.9   899951.5   899998.0   900000.0      331179711
+retained rows m                              202593.3   203399.5   215864.5   230185.0       74554350
+thick strips ns                                3301.7     3271.5     3679.0     6267.0        1215017
+dict len (post-RLE)                            2975.8     2983.0     3294.4     3790.0        1095106
+dict len (pre-RLE)                             2896.5     2900.0     3204.9     3741.0        1065906
+tape pages written                              840.1      843.0      893.0      949.0         309156
+tape max_pages alloc                            888.9      892.0      941.0      997.0         327115
+tape total codes                             202593.3   203399.5   215864.5   230185.0       74554350
+tape u16 bytes                               405186.7   406799.0   431729.0   460370.0      149108700
+tape alloc bytes                             455116.5   456704.0   481792.0   510464.0      167482880
+tape 1b-tag+u8+u16 bytes                     319826.9   321542.5   342901.5   366345.0      117696281
+tape 1b-tag+u8+var(1/2)B                     315120.1   316985.5   337833.2   361376.0      115964189
+tape 2b-tag(0=lit,1=u8,2=u16)                294489.7   296389.5   315036.7   336456.0      108372219
+tape rare-esc-u8+u16                         294502.3   295909.0   316157.1   337571.0      108376840
+tape rare-esc-u8+var(1/2)B                   289795.5   291337.5   310996.4   332602.0      106644748
+tape fixed ceil(log2 D) B                    303809.0   305099.5   323796.9   345278.0      111801728
+tape split u8-low + comp hi                  319826.9   321542.5   342901.5   366345.0      117696281
+tape u16 64B lines                             6331.5     6357.0     6746.6     7194.0        2329998
+tape 1b-tag+u8+u16 64B lines                   4997.8     5025.0     5358.5     5725.0        1839205
+tape rare-esc-u8+u16 64B lines                 4602.1     4624.0     4940.3     5275.0        1693574
+tape rare-esc-u8+var 64B lines                 4528.5     4552.5     4859.5     5197.0        1666503
+codes <256 (%)                                   77.3       77.4       78.8       85.0          28461
+codes 256..511 (%)                                2.3        2.3        2.6        5.6            859
+codes 512..4095 (%)                              20.3       20.3       21.9       25.6           7480
+codes >=4096 (%)                                  0.0        0.0        0.0        0.0              0
+pure-lit 256-code pages (%)                       0.4        0.4        0.7        1.7            163
+inline16 used (16*D)                          47613.3    47728.0    52710.4    60640.0       17521696
+inline16 cap (16*cap)                         65536.0    65536.0    65536.0    65536.0       24117248
+short words true bytes                        12295.8    12302.5    13960.2    16056.0        4524854
+inline16 dead+pad+lit+longptr B               32643.6    32777.5    36060.1    40518.0       12012851
+unreferenced dict codes                           1.4        0.0        4.0       20.0            525
+unreferenced inline16 B                          22.8        0.0       64.0      320.0           8400
+lens used (1*D)                                2975.8     2983.0     3294.4     3790.0        1095106
+lens cap                                       4096.0     4096.0     4096.0     4096.0        1507328
+spelling len (post-RLE)                       21014.6    20657.0    24874.5    49342.0        7733378
+spelling cap                                  49552.7    49152.0    49152.0    98304.0       18235392
+spelling len (pre-RLE)                        20663.4    20355.0    24236.5    49342.0        7604131
+spelling bytes added by RLE                     351.2        0.0        0.0    22824.0         129247
+spelling unreferenced bytes                      21.5        0.0        0.0     1509.0           7917
+spelling single-use LONG B                     3007.5     2629.0     3955.3    25966.0        1106751
+spelling multi-use LONG B                     17985.6    17703.0    21050.7    41619.0        6618710
+dict ship (17*D + S)                          71603.8    71252.0    78424.4   110321.0       26350180
+dict inline8 (9*D + S_gt8)                    52754.2    52585.0    57617.3    87607.0       19413546
+dict inline4 (5*D + S_gt4)                    44624.9    44508.5    48892.6    78371.0       16421951
+dict u32-desc + packed bytes (no lit)         44193.7    44050.0    48444.3    77325.0       16263296
+dict u32-desc + live packed (no lit)          44158.4    44048.0    48383.3    77325.0       16250278
+dict live-only 16B+1B+S_live                  71558.0    71252.0    78199.4   110321.0       26333338
+dict ship 64B lines read in emit               1077.8     1072.0     1181.6     1683.0         396625
+inline16 64B lines read                         704.2      706.0      783.6      908.0         259149
+lens 64B lines read                              45.0       45.0       50.0       58.0          16554
+spelling 64B lines read                         328.6      323.0      389.0      771.0         120922
+RLE1 hits                                        79.9       74.0      110.3      376.0          29415
+RLE1 edited codes                                79.3       74.0      106.6      376.0          29200
+RLE1 orig codes made dead                        79.3       74.0      106.6      376.0          29189
+OutQ16 chunks used                              268.9      271.0      282.0      294.0          98957
+OutQ16 bytes used (chunks*2K)                550717.2   555008.0   577536.0   602112.0      202663936
+OutQ16 true rank bytes (2*m)                 405186.7   406799.0   431729.0   460370.0      149108700
+OutQ16 chunk slack bytes                     145530.5   145687.0   152904.8   161334.0       53555236
+FlatSlice peak stop B                        116797.9   115597.5   131051.4   234773.0       42981628
+FlatSlice live word bytes at seal             47270.5    47065.5    51431.3    71947.0       17395553
+FlatSlice limit B                            524288.0   524288.0   524288.0   524288.0      192937984
+edges ship max(17*ns+12, m)*4                810373.4   813598.0   863458.0   920740.0      298217400
+edges no-strip-copy max(14*ns+12,m)*4        810373.4   813598.0   863458.0   920740.0      298217400
+edges no-hdr max(12*ns+12,m)*4               810373.4   813598.0   863458.0   920740.0      298217400
+edges m*4                                    810373.4   813598.0   863458.0   920740.0      298217400
+edges live node bytes (4*nodes*4)            139943.2   139080.0   155825.6   238768.0       51499104
+r.strips bytes (12*ns)                        39620.1    39258.0    44148.0    75204.0       14580204
+r.strips cap bytes                           635340.0   635340.0   635340.0   635340.0      233805120
+strips width<=255 (%)                            86.4       86.8       88.1       91.9          31805
+strips width<=65535 (%)                         100.0      100.0      100.0      100.0          36800
+o.bands bytes (8*bands)                       42955.6    43032.0    47527.2    58264.0       15807656
+b.syms len B                                 181663.6   182272.5   193579.0   206843.0       66852205
+r.lit + r.one len B                           45455.9    45608.0    48432.0    51744.0       16727776
+arena.next_page bytes (2*pages)                1680.2     1686.0     1786.0     1898.0         618312
+segments bytes (6*96)                           576.0      576.0      576.0      576.0         211968
+
+--- Dictionary word length histogram (codes >= 256, aggregated) ---
+  2          codes=   230769  payload_bytes=      461538  avg_len=   2.0  slot16_bytes=     3692304
+  3          codes=   162027  payload_bytes=      486081  avg_len=   3.0  slot16_bytes=     2592432
+  4          codes=    90495  payload_bytes=      361980  avg_len=   4.0  slot16_bytes=     1447920
+  5..8       codes=   230044  payload_bytes=     1388829  avg_len=   6.0  slot16_bytes=     3680704
+  9..16      codes=   149140  payload_bytes=     1824214  avg_len=  12.2  slot16_bytes=     2386240
+  17..32     codes=    50005  payload_bytes=     1132102  avg_len=  22.6  slot16_bytes=      800080
+  33..64     codes=    41013  payload_bytes=     1812130  avg_len=  44.2  slot16_bytes=      656208
+  65..128    codes=    17812  payload_bytes=     1628928  avg_len=  91.5  slot16_bytes=      284992
+  129..256   codes=    11582  payload_bytes=     1982530  avg_len= 171.2  slot16_bytes=      185312
+  257+       codes=    18011  payload_bytes=     1179900  avg_len=  65.5  slot16_bytes=      288176
+
+--- Live/read summary ---
+  dict_emit_inline_bytes         mean=  182063.0 sum=      66999192
+  dict_emit_long_bytes           mean=  561295.4 sum=     206556725
+  long_codes_total               mean=     335.4 sum=        123424
+  long_codes_unreach             mean=       0.1 sum=            50
+  long_codes_single_use          mean=      44.7 sum=         16443

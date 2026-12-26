@@ -1,0 +1,722 @@
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -316,7 +316,18 @@
+             nodes,
+             _links: std::marker::PhantomData,
+         };
+-        begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
++        let packed_dict = rank.is_some() && collect_meta;
++        if packed_dict {
++            offsets.clear();
++            if n >= 65_536 {
++                offsets.reserve_exact(2048);
++            }
++            offsets.push(0);
++            inline16.clear();
++            lens.clear();
++        } else {
++            begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
++        }
+ 
+         let stack = &mut endpoint.stack;
+         let mut cursors = [0; 256];
+@@ -501,6 +512,7 @@
+             bands,
+             spelling,
+             edges,
++            offsets,
+             inline16,
+             lens,
+             rle_meta,
+@@ -746,7 +758,11 @@
+                 } else if wlen < INLINE {
+                     let mut arr = tape.short_array(p);
+                     arr[wlen] = a as u8;
+-                    let code = lens.len() as u32;
++                    let code = if packed_dict {
++                        (256 + offsets.len() - 1) as u32
++                    } else {
++                        lens.len() as u32
++                    };
+                     if collect_meta {
+                         let ab = a as u8;
+                         if arr[wlen - 1] == ab {
+@@ -781,8 +797,13 @@
+                             );
+                         }
+                     }
+-                    inline16.push(arr);
+-                    lens.push((wlen + 1) as u8);
++                    if packed_dict {
++                        spelling.extend_from_slice(&arr[..wlen + 1]);
++                        offsets.push(spelling.len() as u32);
++                    } else {
++                        inline16.push(arr);
++                        lens.push((wlen + 1) as u8);
++                    }
+                     code
+                 } else {
+                     let start = spelling.len();
+@@ -797,10 +818,20 @@
+                         } else {
+                             old_raw as usize
+                         };
+-                        if old != 0
+-                            && lens[old] == LONG
+-                            && super::super::long_word(&inline16[old], spelling) == bytes
+-                        {
++                        let matched = if old != 0 {
++                            if packed_dict {
++                                let oi = old - 256;
++                                let s0 = offsets[oi] as usize;
++                                let e0 = offsets[oi + 1] as usize;
++                                e0 - s0 > INLINE && &spelling[s0..e0] == bytes
++                            } else {
++                                lens[old] == LONG
++                                    && super::super::long_word(&inline16[old], spelling) == bytes
++                            }
++                        } else {
++                            false
++                        };
++                        if matched {
+                             spelling.truncate(start);
+                             (old as u32, (old_raw >> 16) as u8)
+                         } else {
+@@ -809,10 +840,16 @@
+                             } else {
+                                 0
+                             };
+-                            let code = lens.len() as u32;
+-                            inline16
+-                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
+-                            lens.push(LONG);
++                            let code = if packed_dict {
++                                let c = (256 + offsets.len() - 1) as u32;
++                                offsets.push(spelling.len() as u32);
++                                c
++                            } else {
++                                let c = lens.len() as u32;
++                                inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
++                                lens.push(LONG);
++                                c
++                            };
+                             if !collect_meta {
+                                 long_table[idx] = code;
+                             } else if code < 65_536 {
+@@ -827,9 +864,16 @@
+                         } else {
+                             0
+                         };
+-                        let code = lens.len() as u32;
+-                        inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+-                        lens.push(LONG);
++                        let code = if packed_dict {
++                            let c = (256 + offsets.len() - 1) as u32;
++                            offsets.push(spelling.len() as u32);
++                            c
++                        } else {
++                            let c = lens.len() as u32;
++                            inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
++                            lens.push(LONG);
++                            c
++                        };
+                         (code, flags)
+                     };
+                     if collect_meta {
+diff --git a/src/open/interval_rle.rs b/src/open/interval_rle.rs
+--- a/src/open/interval_rle.rs
++++ b/src/open/interval_rle.rs
+@@ -10,6 +10,7 @@
+ // Without `out-scratch-flat` nothing consumes the metadata, and the kernel never collects it.
+ #![cfg_attr(not(feature = "out-scratch-flat"), allow(dead_code))]
+ 
++const LIT_BYTES: [u8; 256] = { let mut a = [0u8; 256]; let mut i = 0; while i < 256 { a[i] = i as u8; i += 1; } a };
+ use super::{long_slot, long_word, Kernel, INLINE, LONG};
+ 
+ #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord)]
+@@ -157,11 +158,19 @@
+ #[inline(always)]
+ fn word_slice<'a>(
+     code: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &'a [[u8; INLINE]],
+     spelling: &'a [u8],
+ ) -> &'a [u8] {
+     let i = code as usize;
++    if !offs.is_empty() {
++        if i < 256 { return &LIT_BYTES[i..i + 1]; }
++        let oi = i - 256;
++        let s = offs[oi] as usize;
++        let e = offs[oi + 1] as usize;
++        return &spelling[s..e];
++    }
+     let l = lens[i];
+     if l == LONG {
+         long_word(&inline16[i], spelling)
+@@ -181,6 +190,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -197,7 +207,7 @@
+             0
+         }
+     } else {
+-        let w = word_slice(code, lens, inline16, spelling);
++        let w = word_slice(code, offs, lens, inline16, spelling);
+         i32::from(w[1]) - i32::from(a)
+     }
+ }
+@@ -215,6 +225,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -230,6 +241,14 @@
+         } else {
+             0
+         }
++    } else if !offs.is_empty() {
++        let w = word_slice(code, offs, lens, inline16, spelling);
++        if w.len() == 2 {
++            let y = e & mask;
++            if y < lo1 { -1 } else if y >= hi1 { 1 } else { 0 }
++        } else {
++            i32::from(w[2]) - i32::from(a)
++        }
+     } else {
+         let i = code as usize;
+         let l = lens[i];
+@@ -261,6 +280,7 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+@@ -270,6 +290,9 @@
+         let code = e >> bits;
+         let len = if code < 256 {
+             1
++        } else if !offs.is_empty() {
++            let oi = code as usize - 256;
++            (offs[oi + 1] - offs[oi]) as usize
+         } else {
+             let l = lens[code as usize];
+             if l == LONG {
+@@ -301,13 +324,14 @@
+     edges: &[u32],
+     bits: u32,
+     mask: u32,
++    offs: &[u32],
+     lens: &[u8],
+     inline16: &[[u8; INLINE]],
+     spelling: &[u8],
+ ) -> bool {
+     while cnt > 0 {
+         let e = edges[x as usize];
+-        let w = word_slice(e >> bits, lens, inline16, spelling);
++        let w = word_slice(e >> bits, offs, lens, inline16, spelling);
+         if off >= w.len() {
+             off -= w.len();
+             x = e & mask;
+@@ -375,7 +399,7 @@
+             break;
+         }
+         hits.push(locate_at(
+-            y, rem_off, a, edges, bits, mask, lens, inline16, spelling,
++            y, rem_off, a, edges, bits, mask, offs, lens, inline16, spelling,
+         ));
+         i += 1;
+     }
+@@ -408,6 +432,7 @@
+             // 2. Single-hop J(a,1) -> J(a,2) -> J(a,3) for active bytes only!
+             let mut j2_bounds = [(0u32, 0u32); 256];
+             let edges = &o.edges[..m];
++            let offs = &o.offsets[..];
+             let lens = &o.lens[..];
+             let inline16 = &o.inline16[..];
+             let spelling = &o.spelling[..];
+@@ -431,7 +456,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp2_single_hop(
+-                        mid, ab, lo1, hi1, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) < 0
+                     {
+                         l = mid + 1;
+@@ -444,7 +469,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp2_single_hop(
+-                        mid, ab, lo1, hi1, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) <= 0
+                     {
+                         l = mid + 1;
+@@ -469,7 +494,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp3_single_hop(
+-                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) < 0
+                     {
+                         l = mid + 1;
+@@ -482,7 +507,7 @@
+                 while l < h {
+                     let mid = (l + h) >> 1;
+                     if cmp3_single_hop(
+-                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, lens, inline16, spelling,
++                        mid, ab, lo1, hi1, lo2, hi2, edges, bits, mask, offs, lens, inline16, spelling,
+                     ) <= 0
+                     {
+                         l = mid + 1;
+@@ -510,7 +535,7 @@
+                 while bl < s1 && aa_bands[bl].y_first < hi3 {
+                     let b = aa_bands[bl];
+                     emit_band_range_hits(
+-                        b.dst, b.span, lo3, hi3, 3, ab, edges, bits, mask, lens, inline16,
++                        b.dst, b.span, lo3, hi3, 3, ab, edges, bits, mask, offs, lens, inline16,
+                         spelling, hits,
+                     );
+                     bl += 1;
+@@ -524,7 +549,7 @@
+                 let (lo2, hi2) = j2_bounds[ai];
+                 if lo2 < hi2 {
+                     emit_band_range_hits(
+-                        sb.dst, sb.span, lo2, hi2, 2, a, edges, bits, mask, lens, inline16,
++                        sb.dst, sb.span, lo2, hi2, 2, a, edges, bits, mask, offs, lens, inline16,
+                         spelling, hits,
+                     );
+                 }
+@@ -533,7 +558,7 @@
+                     let hi1 = ret_start[ai + 1];
+                     if lo1 < hi1 {
+                         emit_band_range_hits(
+-                            sb.dst, sb.span, lo1, hi1, 1, a, edges, bits, mask, lens, inline16,
++                            sb.dst, sb.span, lo1, hi1, 1, a, edges, bits, mask, offs, lens, inline16,
+                             spelling, hits,
+                         );
+                     }
+@@ -544,7 +569,7 @@
+                             }
+                             let y = edges[row as usize] & mask;
+                             hits.push(locate_at(
+-                                y, 0, a, edges, bits, mask, lens, inline16, spelling,
++                                y, 0, a, edges, bits, mask, offs, lens, inline16, spelling,
+                             ));
+                         }
+                     }
+@@ -553,7 +578,7 @@
+ 
+             // 4. Interior bands (tiny list flagged by SWAR-u128 / LONG-cache at seal time!)
+             for &ib in &o.rle_meta.interior_bands {
+-                let w = word_slice(ib.code, lens, inline16, spelling);
++                let w = word_slice(ib.code, offs, lens, inline16, spelling);
+                 let mut i = 0usize;
+                 let end = w.len() - 4;
+                 while i < end {
+@@ -586,7 +611,7 @@
+             // and all cyclic wrap-around seams).
+             if !hits.is_empty() {
+                 for j in 0..4usize {
+-                    let p = locate_at(mark, j, 0, edges, bits, mask, lens, inline16, spelling);
++                    let p = locate_at(mark, j, 0, edges, bits, mask, offs, lens, inline16, spelling);
+                     if hits
+                         .binary_search_by_key(&(p.row, p.j), |h| (h.row, h.j))
+                         .is_ok()
+@@ -607,7 +632,7 @@
+                     }
+                     prev_pos = (h.row, h.j);
+                     let e = edges[h.row as usize];
+-                    let w = word_slice(e >> bits, lens, inline16, spelling);
++                    let w = word_slice(e >> bits, offs, lens, inline16, spelling);
+                     let c = w[h.j as usize];
+                     if c == h.letter {
+                         decline_reason = 3;
+@@ -621,6 +646,7 @@
+                         edges,
+                         bits,
+                         mask,
++                        offs,
+                         lens,
+                         inline16,
+                         spelling,
+@@ -639,7 +665,8 @@
+ 
+     // 6. Apply count-only dictionary edits (temporary suffix; rollback on refusal)
+ 
+-    let saved_codes = o.lens.len();
++    let packed = !o.offsets.is_empty();
++    let saved_codes = if packed { o.offsets.len() } else { o.lens.len() };
+     let saved_spelling = o.spelling.len();
+     let mut final_n = n;
+     o.rle_meta.revert.clear();
+@@ -647,14 +674,15 @@
+     let mut i = 0usize;
+     let nhits = o.rle_meta.hits.len();
+     'edits: while i < nhits {
+-        if o.lens.len() >= stop {
++        let cur_dict = if packed { 256 + o.offsets.len() - 1 } else { o.lens.len() };
++        if cur_dict >= stop {
+             decline_reason = 4;
+             break;
+         }
+         let x = o.rle_meta.hits[i].row as usize;
+         let e = o.edges[x];
+         let orig_code = e >> bits;
+-        let w = word_slice(orig_code, &o.lens, &o.inline16, &o.spelling);
++        let w = word_slice(orig_code, &o.offsets, &o.lens, &o.inline16, &o.spelling);
+         let wlen = w.len();
+         o.rle_meta.edit_buf.clear();
+         let mut prev = 0usize;
+@@ -665,7 +693,6 @@
+             let extra = usize::from(w[p]);
+             let new_len = o.rle_meta.edit_buf.len() + extra;
+             if new_len > 2 * n {
+-                // roll back the rows already edited, as every other refusal does
+                 decline_reason = 6;
+                 break 'edits;
+             }
+@@ -680,18 +707,23 @@
+             decline_reason = 6;
+             break;
+         }
+-        let new_code = o.lens.len();
+-        let (len_tag, slot) = if elen <= INLINE {
+-            let mut slot = [0u8; INLINE];
+-            slot[..elen].copy_from_slice(&o.rle_meta.edit_buf);
+-            (elen as u8, slot)
+-        } else {
+-            let from = o.spelling.len();
++        let new_code = cur_dict;
++        if packed {
+             o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
+-            (LONG, long_slot(from as u32, o.spelling.len() as u32))
+-        };
+-        o.lens.push(len_tag);
+-        o.inline16.push(slot);
++            o.offsets.push(o.spelling.len() as u32);
++        } else {
++            let (len_tag, slot) = if elen <= INLINE {
++                let mut slot = [0u8; INLINE];
++                slot[..elen].copy_from_slice(&o.rle_meta.edit_buf);
++                (elen as u8, slot)
++            } else {
++                let from = o.spelling.len();
++                o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
++                (LONG, long_slot(from as u32, o.spelling.len() as u32))
++            };
++            o.lens.push(len_tag);
++            o.inline16.push(slot);
++        }
+         o.rle_meta.revert.push((x, e));
+         o.edges[x] = ((new_code as u32) << bits) | (e & mask);
+     }
+@@ -700,8 +732,12 @@
+         for &(row, e) in &o.rle_meta.revert {
+             o.edges[row] = e;
+         }
+-        o.lens.truncate(saved_codes);
+-        o.inline16.truncate(saved_codes);
++        if packed {
++            o.offsets.truncate(saved_codes);
++        } else {
++            o.lens.truncate(saved_codes);
++            o.inline16.truncate(saved_codes);
++        }
+         o.spelling.truncate(saved_spelling);
+         return None;
+     }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -2,24 +2,17 @@
+ //! byte is copied to publish the job. No output slice exists until finish.
+ #![forbid(unsafe_code)]
+ 
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+-use super::super::long_word;
+-use super::super::{interval_rle, Kernel};
+-#[cfg(any(test, not(feature = "spell-inline-long")))]
+-use super::LONG;
+-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
++use super::super::{interval_rle, long_word, Kernel};
++use super::{page_start, Arena, INLINE, LONG, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+ use crate::{crc, Kernels};
+ 
+ const TILE: usize = 32 << 10;
+ 
+-/// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
+-/// test can prove the public route really reaches (and depends on) this path.
+ #[cfg(test)]
+ pub(crate) mod witness {
+     use std::sync::atomic::{AtomicBool, AtomicUsize};
+     pub(crate) static ACCEPTED: AtomicUsize = AtomicUsize::new(0);
+     thread_local! {
+-        /// `ACCEPTED` on this thread alone: exact for a decode that runs on its caller
+         pub(crate) static ACCEPTED_HERE: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+     }
+     pub(crate) static BYPASS: AtomicBool = AtomicBool::new(false);
+@@ -30,12 +23,11 @@
+ pub(crate) struct Program {
+     pub(crate) len: usize,
+     arena: Arena,
+-    // Each descriptor is a segment in final order. The page links already
+-    // exist. Keeping the first, last and tail count avoids a page rescan.
+     segments: Vec<(u16, u16, u16)>,
+-    slots: Vec<[u8; INLINE]>,
+-    widths: Vec<u8>,
+-    long: Vec<u8>,
++    /// Packed non-literal dictionary (`dict-g32`): `offs[w - 256]..offs[w - 255]` indexes `bytes`.
++    /// No `0..255` literal entries, no `inline16` 16-byte padding, no `lens` array.
++    offs: Vec<u32>,
++    bytes: Vec<u8>,
+ }
+ 
+ impl Program {
+@@ -43,9 +35,6 @@
+         self.len = 0;
+     }
+ 
+-    /// The BWT calculation edits the dictionary. Keep the edited suffix
+-    /// alive until the destination becomes available. The caller can
+-    /// rebuild the block from its unchanged run records on any refusal.
+     #[allow(clippy::too_many_arguments)]
+     pub(in crate::open) fn capture(
+         &mut self,
+@@ -60,6 +49,8 @@
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+             return None;
+         }
++        let packed = !o.offsets.is_empty();
++        let dict_len = if packed { 256 + o.offsets.len() - 1 } else { o.lens.len() };
+         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
+             return None;
+         }
+@@ -68,24 +59,38 @@
+         if m > (1usize << bits)
+             || pages >= usize::from(NONE_PAGE)
+             || pages * U16_PAGE_BYTES > n
+-            || o.lens.len() > stop as usize
++            || dict_len > stop as usize
+         {
+             return None;
+         }
+-        let (codes, spelled) = (o.lens.len(), o.spelling.len());
+-        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+-            // a refusal leaves the dictionary as it found it (the documented postcondition)
+-            debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+-            return None;
+-        };
+-        if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
++        let end = interval_rle::edited_length(o, n, m, root, bits)?;
++        let dict_len2 = if packed { 256 + o.offsets.len() - 1 } else { o.lens.len() };
++        if end == 0 || end > 2 * n || dict_len2 > stop as usize {
+             return None;
+         }
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+-        // Reuse the previous job's vector allocations in this decoder.
+-        std::mem::swap(&mut self.slots, &mut o.inline16);
+-        std::mem::swap(&mut self.widths, &mut o.lens);
+-        std::mem::swap(&mut self.long, &mut o.spelling);
++        if packed {
++            // Append 16-byte zero guard so short-word copies `bytes[s..s+16]` are always in bounds.
++            o.spelling.resize(o.spelling.len() + INLINE, 0);
++            std::mem::swap(&mut self.offs, &mut o.offsets);
++            std::mem::swap(&mut self.bytes, &mut o.spelling);
++        } else {
++            // Rare non-front-ranks path (4/932 blocks on Wikidata): pack once.
++            self.offs.clear();
++            self.bytes.clear();
++            self.offs.reserve(o.lens.len().saturating_sub(256) + 1);
++            self.offs.push(0);
++            for w in 256..o.lens.len() {
++                let l = o.lens[w];
++                if l == LONG {
++                    self.bytes.extend_from_slice(long_word(&o.inline16[w], &o.spelling));
++                } else {
++                    self.bytes.extend_from_slice(&o.inline16[w][..usize::from(l)]);
++                }
++                self.offs.push(self.bytes.len() as u32);
++            }
++            self.bytes.resize(self.bytes.len() + INLINE, 0);
++        }
+         self.len = end;
+         #[cfg(test)]
+         {
+@@ -107,9 +112,6 @@
+         scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+         self.segments.clear();
+-        // Only the ordered page tape crosses the queue. The endpoints and
+-        // out-queues remain in the decoder's own n-byte work area. The
+-        // page origin can be anywhere if writer and reader agree.
+         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+         if bytes > n {
+             return None;
+@@ -134,8 +136,6 @@
+         self.emit(scratch, dst, kernels)
+     }
+ 
+-    /// Spells each page directly in the assigned interval. The CRC is
+-    /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+         let mut d = 0;
+@@ -144,35 +144,15 @@
+         for &(first, last, count) in &self.segments {
+             let mut p = first;
+             loop {
+-                let words = if p == last {
+-                    count as usize
+-                } else {
+-                    PAGE_CODES
+-                };
++                let words = if p == last { count as usize } else { PAGE_CODES };
+                 let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+                 let raw = scratch.get(start..start + words * 2)?;
+-                #[cfg(feature = "spell-inline-long")]
+-                {
+-                    d += super::spell_program_page(
+-                        raw,
+-                        dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
+-                        k.avx2,
+-                    )?;
+-                }
+-                #[cfg(not(feature = "spell-inline-long"))]
+-                {
+-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+-                }
++                d += self.spell(raw, dst.get_mut(d..)?)?;
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
+                     at = d;
+                 }
+-                if p == last {
+-                    break;
+-                }
++                if p == last { break; }
+                 p = self.arena.next_page[usize::from(p)];
+             }
+         }
+@@ -180,29 +160,13 @@
+         (d == self.len).then_some(!sum)
+     }
+ 
+-    // Each vector store can overshoot the *committed* prefix only within
+-    // its own output slice. LONG releases its true length, then the check
+-    // on the next vector store applies afresh. The final partial group
+-    // uses exact copies, including a count-only code of length zero.
+-    #[cfg(all(test, feature = "spell-inline-long"))]
+-    #[inline]
+-    fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+-        super::spell_program_page(
+-            page,
+-            dst,
+-            &self.slots,
+-            &self.widths,
+-            &self.long,
+-            Kernels::detect().avx2,
+-        )
+-    }
+-
+-    #[cfg(not(feature = "spell-inline-long"))]
+     #[inline(never)]
+     fn spell(&self, page: &[u8], dst: &mut [u8]) -> Option<usize> {
+         let mut low = [0u8; 32];
+         let mut d = 0usize;
+         let mut pos = 0usize;
++        let offs = &self.offs;
++        let bytes = &self.bytes;
+         'groups: while pos + 32 <= page.len() && d + 16 * INLINE <= dst.len() {
+             let raw: &[u8; 32] = page[pos..pos + 32].try_into().unwrap();
+             let mut codes = [0u16; 16];
+@@ -223,19 +187,20 @@
+                 let i = mask.trailing_zeros() as usize;
+                 dst[d..d + INLINE].copy_from_slice(&low[prev..prev + INLINE]);
+                 d += i - prev;
+-                let w = usize::from(codes[i]);
+-                let len = self.widths[w];
+-                if len == LONG {
+-                    let bytes = long_word(&self.slots[w], &self.long);
+-                    dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+-                    d += bytes.len();
++                let idx = usize::from(codes[i]) - 256;
++                let s = offs[idx] as usize;
++                let e = offs[idx + 1] as usize;
++                let len = e - s;
++                if len <= INLINE {
++                    dst[d..d + INLINE].copy_from_slice(&bytes[s..s + INLINE]);
++                    d += len;
++                } else {
++                    dst.get_mut(d..d + len)?.copy_from_slice(&bytes[s..e]);
++                    d += len;
+                     if d + (15 - i) * INLINE > dst.len() {
+                         pos += 2 * (i + 1);
+                         break 'groups;
+                     }
+-                } else {
+-                    dst[d..d + INLINE].copy_from_slice(&self.slots[w]);
+-                    d += usize::from(len);
+                 }
+                 prev = i + 1;
+                 mask &= mask - 1;
+@@ -248,14 +213,17 @@
+         }
+         for pair in page[pos..].chunks_exact(2) {
+             let w = usize::from(u16::from_le_bytes([pair[0], pair[1]]));
+-            let len = self.widths[w];
+-            let bytes = if len == LONG {
+-                long_word(&self.slots[w], &self.long)
++            if w < 256 {
++                *dst.get_mut(d)? = w as u8;
++                d += 1;
+             } else {
+-                &self.slots[w][..usize::from(len)]
+-            };
+-            dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+-            d += bytes.len();
++                let idx = w - 256;
++                let s = offs[idx] as usize;
++                let e = offs[idx + 1] as usize;
++                let b = &bytes[s..e];
++                dst.get_mut(d..d + b.len())?.copy_from_slice(b);
++                d += b.len();
++            }
+         }
+         Some(d)
+     }
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -786,8 +786,13 @@
+         kernel_hit!(RankBuilt);
+         stats.bands = self.bands.len();
+         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
+-        if self.lens.len() - 1 > (u32::MAX >> bits) as usize
+-            || !lanes::fits(false, self.lens.len(), m, bits)
++        let dict_len = if !self.offsets.is_empty() {
++            256 + self.offsets.len() - 1
++        } else {
++            self.lens.len()
++        };
++        if dict_len - 1 > (u32::MAX >> bits) as usize
++            || !lanes::fits(false, dict_len, m, bits)
+         {
+             return None;
+         }
