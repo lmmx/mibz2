@@ -1089,3 +1089,76 @@ Both layouts, exact default control and matched flags. Payloads
 must be prepared outside timing. A branch-local comparison with
 neither production edits nor new unsafe code, reviewed once and
 run only via the standard gates. No peer launch.
+
+## F14 archive readback and harness requirements, 05:36 UTC
+
+[Archived tag comparison](results/f14/resolution.json) computed
+by [resolution.py](resolution.py). Twelve unrestricted x4 10T
+pairs reproduce 125.7675 ms median 0.5.38 call and 231.7 ms
+median whole-process wall. API log ratio standard deviation
+2.494% is inside forecast. A 48-round comparison has rough
+0.71% half width at that variance under independent sampling.
+That can distinguish a material gain or loss, not necessarily
+the small positive central forecast. No claim of equivalence
+from a confidence interval containing one.
+
+**F14 harness and parity freeze.** Use the repository's unmodified
+`examples/ab.rs` arm `mibz2-whole` from the tested source pin.
+Six external builds, three per layout. Untouched stock with
+ordinary flags, stock with the additional locked research
+dependency and static ISA flags, and the selected contender
+with identical static flags and lock. Same 10 threads and CPU
+affinity, all online CPUs allowed. No timed command or executable
+child on this workspace. Build, validate the parser, stage and
+hash inputs, verify bytes independently, extract instruction
+cycles and carry their digests and compressed disassembly check
+beside each child's existing JSON fields. One joined x4 input
+prepared and verified outside the measurement. Guard x1 and text
+and retain a random control. Use 48 measured rounds balanced
+over six labels, two cooperative batches sharing one attempt.
+No tag, execution or activation without exact independent review,
+a green pin and a queue grant. Finish the comparison registration
+after resolving the three-way selection. Use a new path only for
+a distinct experiment.
+
+**Predictions.** Each ordinary control retains the eleven-op
+short and 31-op CLMUL group. Matched controls retain eleven and
+27, with eight carryless products and AVX2 copies in both
+layouts. The candidate retains 68–73 for eight shorts, zero
+short-cycle spills, 27–30 regular and ≤77 on the jump. Require
+the ISA, action, grouped stores, proper unmodified timer and
+byte identity, not a particular number of padding instructions.
+Reject mismatched effective feature sets or missing CLMUL/AVX
+on any matched code path. Recheck a price if the harness build
+exceeds the charged code paths. Guard against a switch back to
+in-loop memcpy. Test that the scorer rejects incomplete, altered
+and inconsistent fixture grids without feeding it new wall data.
+
+## F13c exact cross-check and F14 preparation, 05:44 UTC
+
+The first contender now clears the exact gates in all four
+builds. The [build and check log](results/f13/verified-FIUW8.txt)
+covers D, J, portable and statically enabled features. All four
+`exact.txt` SHA-256 digests are
+`7c7ca563de4572dc257d3f16904f7744b8e55c49aa1cc77a044d967db1679804`.
+`direct_checks.py --arm FIUW8` returned byte-identical JSON
+to [the original D accounting](results/f13/FI-D-work.json).
+That checks work by block vs F11 and all four builds vs each
+other, four exact repetitions, the switches to the ordinary path
+and 425 individual case records. The fully linked uninstrumented
+drivers for all three designs have archived [copy and fold
+paths](results/f13/routes.json) and [producer
+paths](results/f13/producer.json). Finish the other two exact
+matrices and select on the frozen training rule.
+
+The [released pair audit](results/f14/resolution.json) is
+reproducible with `resolution.py` against the named history
+commit. [assemble.py](i9/assemble.py) stages the exact `ab`
+source for F14. [parity.py](i9/parity.py) extracts the paths
+from that executable, validates opcodes, then compresses the
+instructions for inclusion in the measurement record. First
+tested the extractor on the D drivers. It recovered 31/27
+for plain/matched and 27, 28, 69 for the first contender.
+These driver checks cannot substitute for the actual `ab`
+audit. The unmodified harness controls are compiling. There
+is no hardware result yet.
