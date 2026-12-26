@@ -1,0 +1,149 @@
+bundle|cell|arm|lap|processes|wall ms|CPU/workers ms|gap ms [95%]|faults|free ms
+output-reuse|small-32|0|first|12|2.83|0.70|2.13 [2.09, 2.16]|951|0.1
+output-reuse|small-32|0|later|12|2.48|0.62|1.86 [1.81, 1.91]|413|0.1
+output-reuse|small-32|B|first|12|2.60|0.63|1.97 [1.94, 2.00]|415|0.0
+output-reuse|small-32|B|later|12|2.27|0.58|1.69 [1.68, 1.71]|66|0.0
+output-reuse|small-32|BSW|first|12|2.25|0.60|1.65 [1.59, 1.74]|220|0.0
+output-reuse|small-32|BSW|later|12|2.01|0.55|1.46 [1.45, 1.48]|18|0.0
+output-reuse|small-32|S|first|12|2.44|0.62|1.82 [1.81, 1.84]|693|0.1
+output-reuse|small-32|S|later|12|2.22|0.58|1.64 [1.63, 1.65]|446|0.1
+output-reuse|small-32|SW|first|12|2.35|0.65|1.70 [1.62, 1.79]|674|0.1
+output-reuse|small-32|SW|later|12|2.21|0.61|1.60 [1.57, 1.64]|432|0.1
+output-reuse|small-32|W|first|12|2.71|0.70|2.01 [1.93, 2.09]|878|0.1
+output-reuse|small-32|W|later|12|2.51|0.64|1.87 [1.85, 1.89]|671|0.1
+output-reuse|small-32|api|first|12|3.25|0.76|2.49 [2.46, 2.52]|1011|0.1
+output-reuse|small-32|api|later|12|2.88|0.68|2.20 [2.15, 2.25]|469|0.1
+output-reuse|smallest first|0|first|12|119.51|115.95|3.56 [3.42, 3.73]|120322|20.7
+output-reuse|smallest first|0|later|12|118.37|115.47|2.90 [2.75, 3.04]|113934|22.2
+output-reuse|smallest first|map|first|12|112.74|109.25|3.50 [3.35, 3.67]|38034|0.0
+output-reuse|smallest first|map|later|12|109.17|106.35|2.82 [2.65, 3.02]|5363|0.0
+output-reuse|smallest first|roomy|first|12|112.84|109.28|3.56 [3.39, 3.73]|38265|0.0
+output-reuse|smallest first|roomy|later|12|109.70|106.88|2.82 [2.69, 2.97]|5887|0.0
+output-reuse|text|0|first|12|13.85|7.00|6.86 [6.62, 7.07]|16668|0.4
+output-reuse|text|0|later|12|10.52|6.48|4.04 [3.98, 4.10]|4703|0.5
+output-reuse|text|B|first|12|13.68|7.04|6.64 [6.43, 6.86]|16668|0.0
+output-reuse|text|B|later|12|11.84|5.92|5.92 [5.79, 6.05]|9498|0.0
+output-reuse|text-x8|0|first|12|63.81|46.85|16.95 [16.67, 17.27]|34567|3.1
+output-reuse|text-x8|0|later|12|61.68|45.71|15.97 [15.77, 16.19]|27882|3.8
+output-reuse|text-x8|B|first|12|66.50|48.76|17.74 [17.47, 18.01]|34678|0.0
+output-reuse|text-x8|B|later|12|62.59|46.75|15.85 [15.65, 16.03]|11852|0.0
+output-reuse|wikidata-distinct-1200|0|first|12|232.93|226.05|6.88 [6.55, 7.27]|239022|42.3
+output-reuse|wikidata-distinct-1200|0|later|12|230.19|224.64|5.55 [5.31, 5.77]|228471|43.6
+output-reuse|wikidata-distinct-1200|B|first|12|232.85|226.10|6.75 [6.51, 6.99]|239463|0.0
+output-reuse|wikidata-distinct-1200|B|later|12|212.84|207.54|5.30 [5.05, 5.56]|21189|0.0
+output-reuse|wikidata-distinct-1200|BSW|first|12|230.48|227.96|2.52 [2.28, 2.78]|238476|0.0
+output-reuse|wikidata-distinct-1200|BSW|later|12|206.54|205.22|1.33 [1.28, 1.37]|1735|0.0
+output-reuse|wikidata-distinct-1200|S|first|12|226.48|223.71|2.77 [2.61, 2.94]|238161|38.3
+output-reuse|wikidata-distinct-1200|S|later|12|222.65|220.69|1.95 [1.89, 2.01]|210118|41.8
+output-reuse|wikidata-distinct-1200|SW|first|12|229.86|227.29|2.58 [2.29, 2.88]|239003|39.7
+output-reuse|wikidata-distinct-1200|SW|later|12|223.05|221.64|1.41 [1.38, 1.45]|209967|42.9
+output-reuse|wikidata-distinct-1200|W|first|12|233.00|226.83|6.17 [5.85, 6.51]|238732|39.5
+output-reuse|wikidata-distinct-1200|W|later|12|227.91|224.35|3.57 [3.33, 3.86]|222894|41.5
+output-reuse|wikidata-distinct-1200|api|first|12|234.45|226.57|7.88 [7.62, 8.13]|238800|41.4
+output-reuse|wikidata-distinct-1200|api|later|12|230.25|224.34|5.91 [5.63, 6.19]|228712|42.1
+output-reuse|wikidata-x4|0|first|12|137.51|133.24|4.27 [4.09, 4.49]|218477|42.9
+output-reuse|wikidata-x4|0|later|12|138.12|133.89|4.23 [4.13, 4.35]|219894|45.4
+output-reuse|wikidata-x4|B|first|12|137.36|133.23|4.13 [4.00, 4.29]|218416|0.0
+output-reuse|wikidata-x4|B|later|12|123.90|119.74|4.16 [3.91, 4.41]|15684|0.0
+output-reuse|wikidata-x4|BSW|first|12|136.03|134.29|1.74 [1.64, 1.83]|218474|0.0
+output-reuse|wikidata-x4|BSW|later|12|116.47|115.43|1.04 [1.00, 1.07]|405|0.0
+output-reuse|wikidata-x4|S|first|12|134.99|132.75|2.23 [2.11, 2.36]|218369|39.1
+output-reuse|wikidata-x4|S|later|12|131.87|130.29|1.59 [1.54, 1.62]|205243|42.7
+output-reuse|wikidata-x4|SW|first|12|137.81|135.98|1.82 [1.70, 1.97]|218718|40.8
+output-reuse|wikidata-x4|SW|later|12|132.10|130.99|1.10 [1.05, 1.16]|205191|43.1
+output-reuse|wikidata-x4|W|first|12|139.18|135.44|3.73 [3.56, 3.91]|218654|41.5
+output-reuse|wikidata-x4|W|later|12|137.64|134.26|3.38 [3.24, 3.53]|219245|44.0
+output-reuse|wikidata-x4|api|first|12|138.11|133.07|5.03 [4.84, 5.22]|218358|40.9
+output-reuse|wikidata-x4|api|later|12|138.11|133.69|4.42 [4.33, 4.50]|219862|44.1
+decode-into|small-32|0.5.35|first|12|3.23|0.75|2.47 [2.42, 2.53]|999|0.1
+decode-into|small-32|0.5.35|later|12|2.87|0.67|2.20 [2.15, 2.25]|391|0.1
+decode-into|small-32|api|first|12|3.20|0.75|2.45 [2.40, 2.49]|982|0.1
+decode-into|small-32|api|later|12|2.90|0.68|2.22 [2.17, 2.27]|521|0.1
+decode-into|small-32|into|first|12|2.61|0.61|2.00 [1.97, 2.03]|211|0.0
+decode-into|small-32|into|later|12|2.37|0.56|1.81 [1.80, 1.82]|29|0.0
+decode-into|small-32|plain|first|12|2.61|0.60|2.01 [1.98, 2.03]|258|0.0
+decode-into|small-32|plain|later|12|2.37|0.56|1.81 [1.80, 1.82]|31|0.0
+decode-into|small-32|reader|first|12|2.75|0.62|2.13 [2.10, 2.16]|518|0.0
+decode-into|small-32|reader|later|12|2.45|0.55|1.90 [1.89, 1.91]|216|0.0
+decode-into|smallest first|0.5.35|first|12|119.65|115.86|3.80 [3.67, 3.92]|120113|21.6
+decode-into|smallest first|0.5.35|later|12|118.93|115.67|3.26 [3.17, 3.35]|113540|23.1
+decode-into|smallest first|into|first|12|109.73|107.39|2.33 [2.29, 2.37]|32028|0.0
+decode-into|smallest first|into|later|12|106.29|104.31|1.98 [1.94, 2.03]|614|0.0
+decode-into|smallest first|plain|first|12|132.78|115.80|16.98 [16.04, 17.90]|114211|0.0
+decode-into|smallest first|plain|later|12|106.30|104.34|1.96 [1.92, 2.01]|644|0.0
+decode-into|smallest first|reader|first|12|134.80|115.23|19.57 [19.24, 19.87]|37776|0.0
+decode-into|smallest first|reader|later|12|119.24|116.06|3.19 [3.01, 3.35]|3596|0.0
+decode-into|text|0.5.35|first|12|46.64|24.17|22.47 [18.29, 25.86]|16662|0.9
+decode-into|text|0.5.35|later|12|19.90|11.79|8.11 [6.64, 9.61]|4688|0.8
+decode-into|text|api|first|12|49.20|25.36|23.84 [20.54, 25.99]|16663|1.1
+decode-into|text|api|later|12|21.09|12.48|8.61 [7.14, 10.00]|4586|0.9
+decode-into|text|into|first|12|35.33|20.17|15.17 [11.29, 18.93]|16664|0.0
+decode-into|text|into|later|12|15.08|9.35|5.73 [4.85, 6.58]|317|0.0
+decode-into|text|plain|first|12|28.43|16.31|12.13 [8.64, 15.83]|16663|0.0
+decode-into|text|plain|later|12|12.89|8.02|4.87 [4.14, 5.64]|359|0.0
+decode-into|text|reader|first|12|57.71|29.24|28.47 [23.50, 32.86]|17599|0.0
+decode-into|text|reader|later|12|25.06|12.68|12.38 [9.92, 14.93]|13247|0.0
+decode-into|text, 4 threads|0.5.35|first|12|15.12|11.50|3.62 [3.40, 3.85]|11336|0.4
+decode-into|text, 4 threads|0.5.35|later|12|12.05|9.36|2.69 [2.58, 2.79]|6282|0.4
+decode-into|text, 4 threads|api|first|12|15.03|11.29|3.74 [3.61, 3.87]|11166|0.3
+decode-into|text, 4 threads|api|later|12|12.05|9.40|2.65 [2.59, 2.71]|6205|0.4
+decode-into|text, 4 threads|into|first|12|15.47|11.52|3.95 [3.71, 4.18]|11403|0.0
+decode-into|text, 4 threads|into|later|12|11.53|8.90|2.63 [2.55, 2.72]|4053|0.0
+decode-into|text, 4 threads|plain|first|12|15.31|11.54|3.78 [3.53, 4.03]|11268|0.0
+decode-into|text, 4 threads|plain|later|12|11.62|9.01|2.61 [2.55, 2.67]|4321|0.0
+decode-into|text, 4 threads|reader|first|12|16.85|11.40|5.45 [5.26, 5.66]|12542|0.0
+decode-into|text, 4 threads|reader|later|12|14.83|9.95|4.88 [4.70, 5.05]|9416|0.0
+decode-into|text-x8|0.5.35|first|12|78.10|55.15|22.95 [20.34, 25.82]|34916|3.4
+decode-into|text-x8|0.5.35|later|12|63.03|46.72|16.31 [16.03, 16.59]|27103|3.7
+decode-into|text-x8|api|first|12|81.23|57.37|23.86 [20.79, 27.09]|35032|3.5
+decode-into|text-x8|api|later|12|63.23|46.82|16.40 [16.17, 16.63]|26924|3.9
+decode-into|text-x8|into|first|12|71.02|52.59|18.43 [16.13, 21.04]|34757|0.0
+decode-into|text-x8|into|later|12|63.43|48.78|14.64 [14.57, 14.73]|297|0.0
+decode-into|text-x8|plain|first|12|78.73|57.54|21.19 [18.41, 23.91]|34883|0.0
+decode-into|text-x8|plain|later|12|63.04|48.46|14.58 [14.51, 14.66]|249|0.0
+decode-into|text-x8|reader|first|12|94.44|83.82|10.62 [9.10, 12.10]|42641|0.0
+decode-into|text-x8|reader|later|12|82.06|75.17|6.89 [6.49, 7.29]|18580|0.0
+decode-into|wikidata-distinct-1200|0.5.35|first|24|232.95|225.26|7.69 [7.47, 7.94]|239056|39.5
+decode-into|wikidata-distinct-1200|0.5.35|later|24|230.74|224.91|5.83 [5.66, 6.01]|228467|42.9
+decode-into|wikidata-distinct-1200|api|first|24|232.88|225.08|7.80 [7.55, 8.09]|239243|38.9
+decode-into|wikidata-distinct-1200|api|later|24|230.39|224.46|5.94 [5.79, 6.08]|228961|41.7
+decode-into|wikidata-distinct-1200|into|first|24|229.05|225.16|3.89 [3.64, 4.19]|239044|0.0
+decode-into|wikidata-distinct-1200|into|later|24|207.25|205.12|2.13 [2.08, 2.17]|1689|0.0
+decode-into|wikidata-distinct-1200|plain|first|24|229.33|225.59|3.74 [3.54, 3.98]|238860|0.0
+decode-into|wikidata-distinct-1200|plain|later|24|207.12|205.00|2.12 [2.09, 2.15]|1719|0.0
+decode-into|wikidata-distinct-1200|reader|first|24|325.47|201.44|124.03 [120.91, 127.19]|235411|0.0
+decode-into|wikidata-distinct-1200|reader|later|24|235.32|229.48|5.84 [5.65, 6.02]|14333|0.0
+decode-into|wikidata-x4|0.5.35|first|24|137.25|132.25|4.99 [4.88, 5.10]|218482|38.4
+decode-into|wikidata-x4|0.5.35|later|24|138.12|133.78|4.34 [4.28, 4.41]|219889|42.3
+decode-into|wikidata-x4|api|first|24|138.57|133.54|5.04 [4.94, 5.13]|218515|39.9
+decode-into|wikidata-x4|api|later|24|137.98|133.68|4.30 [4.23, 4.37]|219655|42.9
+decode-into|wikidata-x4|into|first|24|135.89|132.68|3.21 [3.11, 3.31]|218480|0.0
+decode-into|wikidata-x4|into|later|24|116.62|114.82|1.79 [1.77, 1.82]|444|0.0
+decode-into|wikidata-x4|plain|first|24|135.88|132.75|3.13 [3.04, 3.22]|218383|0.0
+decode-into|wikidata-x4|plain|later|24|116.65|114.86|1.79 [1.75, 1.83]|463|0.0
+decode-into|wikidata-x4|reader|first|24|288.17|122.16|166.01 [163.79, 168.01]|215107|0.0
+decode-into|wikidata-x4|reader|later|24|155.78|126.30|29.48 [29.03, 29.92]|11769|0.0
+decode-into|x4, 4 threads|0.5.35|first|24|198.31|302.93|-104.62 [-105.58, -103.63]|216897|38.6
+decode-into|x4, 4 threads|0.5.35|later|24|197.88|302.83|-104.95 [-105.49, -104.43]|214182|37.9
+decode-into|x4, 4 threads|api|first|24|198.23|303.16|-104.94 [-105.38, -104.47]|216864|39.2
+decode-into|x4, 4 threads|api|later|24|198.18|303.15|-104.97 [-105.49, -104.47]|214137|39.0
+decode-into|x4, 4 threads|into|first|24|197.96|303.15|-105.18 [-105.74, -104.63]|216901|0.0
+decode-into|x4, 4 threads|into|later|24|196.29|249.04|-52.76 [-52.88, -52.63]|9155|0.0
+decode-into|x4, 4 threads|plain|first|24|198.30|302.80|-104.50 [-105.21, -103.81]|216904|0.0
+decode-into|x4, 4 threads|plain|later|24|196.00|248.68|-52.69 [-52.83, -52.54]|9176|0.0
+decode-into|x4, 4 threads|reader|first|24|259.89|298.23|-38.34 [-39.98, -36.74]|215981|0.0
+decode-into|x4, 4 threads|reader|later|24|196.16|241.82|-45.67 [-45.78, -45.55]|8168|0.0
+
+scratch kept against scratch freed inside the call: difference of gaps, ms [95%]
+wikidata-x4|0 - S|first|+2.04 [+1.80, +2.29]
+wikidata-x4|0 - S|later|+2.64 [+2.53, +2.76]
+wikidata-x4|W - SW|first|+1.91 [+1.69, +2.13]
+wikidata-x4|W - SW|later|+2.28 [+2.13, +2.43]
+wikidata-x4|B - BSW|first|+2.40 [+2.23, +2.58]
+wikidata-x4|B - BSW|later|+3.12 [+2.86, +3.37]
+wikidata-distinct-1200|0 - S|first|+4.11 [+3.74, +4.53]
+wikidata-distinct-1200|0 - S|later|+3.59 [+3.35, +3.82]
+wikidata-distinct-1200|W - SW|first|+3.59 [+3.13, +4.05]
+wikidata-distinct-1200|W - SW|later|+2.15 [+1.91, +2.44]
+wikidata-distinct-1200|B - BSW|first|+4.22 [+3.87, +4.58]
+wikidata-distinct-1200|B - BSW|later|+3.97 [+3.72, +4.24]
