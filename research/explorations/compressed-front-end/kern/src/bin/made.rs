@@ -1,9 +1,10 @@
-//! usage: made KERNEL CASES [SEED] [full]
+//! usage: made KERNEL CASES [SEED] [full | many]
 //! A candidate front against the shipped one on blocks made here, for what files hold rarely: alphabets of 1 to 256 bytes,
 //! ranks from every part of the list, runs at and about 16 rows, long runs, queues of many chunks, several multiples of
 //! 2^16 retained rows, and for each block primary rows at the ends and inside of its strips, beside them, at those
 //! multiples, at the block's ends and past them. Both must agree on every one, in what they take and in what they refuse.
 //! With `full`: blocks of 900,000 rows whose queues take about as many chunks as the buffer has.
+//! With `many`: blocks whose long runs are about as many as the most that is taken.
 use cfe_kern::{differ, Front};
 use mibz2::cfe::{Shipped, Syms};
 
@@ -60,6 +61,26 @@ fn full(r: &mut Rnd, chunks: usize, bare: usize) -> (Vec<u8>, usize) {
     (v, n)
 }
 
+/// About `most` runs of more than 16 rows among `short` others
+fn many(r: &mut Rnd, most: usize, short: usize) -> (Vec<u8>, usize) {
+    let strips = most - 3 + r.n(7);
+    let (mut v, mut n) = (Vec::new(), 0);
+    if r.n(2) == 0 {
+        n = 14 + r.n(6);
+        run(&mut v, n);
+    }
+    let (mut s, mut t) = (strips, short);
+    while s + t > 0 {
+        let long = r.n(s + t) < s;
+        let w = if long { 17 + r.n(6) } else { 1 + r.n(12) };
+        if long { s -= 1 } else { t -= 1 }
+        v.push(2 + r.n(40) as u8);
+        run(&mut v, w - 1);
+        n += w;
+    }
+    (v, n)
+}
+
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let cases: usize = a[1].parse().unwrap();
@@ -67,7 +88,8 @@ fn main() {
     let mut k: Box<dyn Front> = cfe_kern::by_name(&a[0]);
     let mut s = Shipped::default();
     let (mut same, mut refused, mut split, mut crossed, mut inadmissible) = (0u64, 0u64, 0u64, 0u64, 0u64);
-    let fills = a.get(3).is_some_and(|x| x == "full");
+    let fills = a.get(3).is_some();
+    let manys = a.get(3).is_some_and(|x| x == "many");
     for case in 0..cases {
         let bytes = if fills { 256 } else { match r.n(6) {
             0 => 1 + r.n(4),
@@ -92,6 +114,10 @@ fn main() {
         if fills {
             let (chunks, bare) = (690 + r.n(8), r.n(6));
             (v, n) = full(&mut r, chunks, bare);
+            if manys {
+                let (most, short) = [(21_844, 20_000), (16_384, 80_000), (21_844, 50_000)][r.n(3)];
+                (v, n) = many(&mut r, most, short);
+            }
         }
         while !fills && bytes > 1 && n < max && v.len() < 200_000 {
             let w = match r.n(200) {
@@ -109,7 +135,7 @@ fn main() {
         if n == 0 {
             continue;
         }
-        let max_len = if fills { n } else if r.n(8) == 0 { n - 1 } else { n + [0, 0, r.n(20), r.n(n)][r.n(4)] };
+        let max_len = if manys { 900_000.min(n + r.n(3) * 100_000) } else if fills { n } else if r.n(8) == 0 { n - 1 } else { n + [0, 0, r.n(20), r.n(n)][r.n(4)] };
         if max_len == 0 || max_len > 900_000 {
             continue;
         }

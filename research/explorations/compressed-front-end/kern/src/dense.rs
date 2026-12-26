@@ -2,11 +2,12 @@
 //! over batches of `BATCH` symbols. `README.md`'s section on this kernel has the design and prices.
 //!
 //! 1. `structure`: for each literal its rank and its run's width, 1 to 16, or 0 for a strip, in two
-//!    bytes, literals only (compacted by a table of byte shuffles).
+//!    bytes, literals only (compacted by a table of byte shuffles). And the sets of strips.
 //! 2. `append`: one step a literal, with no branch on the width. `P` holds for each of 32 slots the list
 //!    position of the byte that owns it, so the slot that equals the rank names the byte and its
 //!    queue's cursor. The run's ranks are stored, 16 always, and the cursor moves by the width; so
-//!    a strip appends nothing. The cursor is logged.
+//!    a strip appends nothing. The cursor is logged. One branch a literal, on the carry of that sum: a
+//!    chunk's end, or a rank of 32 or more, which finds no slot and reads a cursor that always carries.
 //! 3. `strips`: each strip's record, its byte and count read back from the log.
 //!
 //! What a batch may hold only rarely is put right after it: a multiple of 2^16 retained rows by counting
@@ -30,7 +31,7 @@ const NARROW_STRIPS: usize = (1 << 16) / 3 - 1;
 /// The most rows a run record holds
 const CAP: u32 = 127;
 const NONE: u32 = u32::MAX;
-/// What a cursor counts beyond its place. With it the carry out of the low eight bits comes at the places
+/// What a cursor counts beyond its place, so that a cursor's chunk is still its number by 1,024. With it the carry out of the low eight bits comes at the places
 /// 241, 497, 753 and 1009 of a chunk, and the last is the first that a chunk does not hold.
 const LEAD: u32 = 15;
 const _: () = assert!(CHUNK + LEAD == STRIDE - 1 && CHUNK + 16 <= STRIDE && STRIDE == 1024);
@@ -49,7 +50,7 @@ const OVER: usize = 128;
 
 #[repr(C, align(64))]
 struct State {
-    /// `P` and the vector of the next 16 ranks
+    /// `P` (for each slot the list position, 0 to 31, of the byte that owns it) and the next 16 ranks
     p: [u8; 32],
     v: [u16; 16],
     /// each slot's cursor: the place its next rank goes to, counted in ranks of the buffer, and `LEAD`; and the
@@ -251,9 +252,9 @@ impl Dense {
             found = self.plain(syms, s.seq(), s.alphabet(), max_len, s.orig_ptr());
         }
         let literals = found?;
-        // (the shipped front decides this one before the runs too; nothing here rests on it)
+        // (the shipped front counts these from its bitmaps before it reads the runs)
         let most = if literals * DENSE_FROM >= max_len { DENSE_STRIPS } else { NARROW_STRIPS };
-        if syms.len() - literals >= 4 * most && strip_runs(syms) > most {
+        if self.strips.len() / 3 > most && self.counted(syms) > most {
             return None;
         }
         // ---- what the constructor would refuse (`OpenCells::cap`)
@@ -272,17 +273,32 @@ impl Dense {
         (m > 0 && m <= cap_m && strips <= cap_strips).then_some(())
     }
 
+    /// The runs of more than `LIMIT` rows: a record each, but for the one that the primary row cut
+    fn long_runs(&self) -> usize {
+        self.strips.len() / 3 + self.cut.map_or(0, |(a, b)| 1 - usize::from(a > 0) - usize::from(b > 0))
+    }
+
+    /// What the shipped `strip_runs` counts: those of literals, but for the block's last
+    #[cold]
+    fn counted(&self, syms: &[u8]) -> usize {
+        let rows = |d: &[u8]| d.iter().take(22).enumerate().map(|(k, &s)| (1 + u32::from(s)) << k).sum::<u32>();
+        let first = syms.iter().take_while(|&&s| s < 2).count();
+        let end = syms.len() - syms.iter().rev().take_while(|&&s| s < 2).count();
+        let opening = rows(&syms[..first]) > LIMIT;
+        let last = end > 0 && 1 + rows(&syms[end..]) > LIMIT;
+        self.long_runs() - usize::from(opening) - usize::from(last)
+    }
+
     /// The records the shipped front's strips take beyond one each
     #[cold]
     fn more_records(&self) -> usize {
         let of = |w: u32| w.div_ceil(CAP) as usize;
-        let (mut k, mut strips) = (self.strips.chunks_exact(3).map(|r| of(r[2] >> 8)).sum::<usize>(), self.strips.len() / 3);
+        let mut k: usize = self.strips.chunks_exact(3).map(|r| of(r[2] >> 8)).sum();
         // the pieces of the strip the primary row cut are one run
         if let Some((a, b)) = self.cut {
             k = k - of(a) - of(b) + of(a + b + 1);
-            strips = strips + 1 - usize::from(a > 0) - usize::from(b > 0);
         }
-        k - strips
+        k - self.long_runs()
     }
 
     /// Returns the literals. `eob`: the symbol past the alphabet's
@@ -407,8 +423,11 @@ impl Dense {
                     dense += 1;
                     end_pairs(st, dense);
                     append(st, q, dense);
+                    if (*st).failed {
+                        return None;
+                    }
                     m1 = reached(st, m);
-                    let part = |st: *mut State, sout: *mut u32, a: usize, b: usize, shift: usize| {
+                    let again = |st: *mut State, sout: *mut u32, a: usize, b: usize, shift: usize| {
                         let rows = (*st).rows;
                         let end = strips_listed(st, sp, q, l.add(a), l.add(b), shift, sout)?;
                         if m1 >> 16 != m >> 16 {
@@ -416,19 +435,21 @@ impl Dense {
                         }
                         Some(end)
                     };
-                    sout = part(st, sout, 0, k, 0)?;
+                    sout = again(st, sout, 0, k, 0)?;
                     let rows = (*st).rows as u32;
-                    part(st, sout, k, k + 1, 0)?;
+                    again(st, sout, k, k + 1, 0)?;
                     let (x, count, w, a) = (*sout, *sout.add(1), *sout.add(2) >> 8, *sout.add(2) as u8);
                     debug_assert!(x <= p && p < x + w);
                     mark = x - rows;
                     (*st).thick[usize::from(a)] -= 1 << 32 | u64::from(w);
                     (*st).rows -= 1;
                     sout = self.pieces(st, sout, a, x, count, w, p);
-                    sout = part(st, sout, k + 1, listed, 1)?;
+                    sout = again(st, sout, k + 1, listed, 1)?;
                 }
             }
-            if (*st).failed || u64::from(m1) + (*st).rows > max_len as u64 {
+            // (more strips than any construction takes: `counted` would say so at the end)
+            let many = sout.offset_from(sout0) as usize > 3 * (NARROW_STRIPS + 4);
+            if (*st).failed || many || u64::from(m1) + (*st).rows > max_len as u64 {
                 return None;
             }
             if m1 >> 16 != m >> 16 {
@@ -603,27 +624,6 @@ unsafe fn count(s: &[u8]) -> usize {
     }
     let d: [u64; 4] = std::mem::transmute(digits);
     s.len() - d.iter().sum::<u64>() as usize - s[whole..].iter().filter(|&&x| x < 2).count()
-}
-
-/// The shipped `strip_runs` on bitmaps made here: only for a block of very many run symbols
-#[cold]
-#[inline(never)]
-fn strip_runs(s: &[u8]) -> usize {
-    let words = s.len() / 64 + 3;
-    let (mut lit, mut one) = (vec![0u64; words], vec![0u64; words]);
-    for (i, &x) in s.iter().enumerate() {
-        lit[i / 64] |= u64::from(x > 1) << (i % 64);
-        one[i / 64] |= u64::from(x != 0) << (i % 64);
-    }
-    one[s.len() / 64] |= 1 << (s.len() % 64);
-    let mut n = 0;
-    for (l, o) in lit.windows(2).zip(one.windows(2)) {
-        let at = |w: &[u64], k: u32| w[0] >> k | w[1] << (64 - k);
-        let four = !(at(l, 1) | at(l, 2) | at(l, 3) | at(l, 4));
-        let more = !at(l, 5) | at(o, 1) | at(o, 2) | at(o, 3) | at(o, 4);
-        n += (l[0] & four & more).count_ones() as usize;
-    }
-    n.saturating_sub(1)
 }
 
 /// Every byte of the alphabet takes a chunk at once, so that an append always has a place and a cursor always names
@@ -966,11 +966,12 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
         if k >= 32 {
             // Every slot has gone one place down the list, unless the rank is a negative byte; the one now past the last
             // place gives its slot to the literal's byte
-            p = _mm256_sub_epi8(p, _mm256_cmpgt_epi8(_mm256_setzero_si256(), _mm256_set1_epi8(r as i8)));
+            let rank = _mm256_set1_epi8(pp.cast::<i8>().add(1).read());
+            p = _mm256_sub_epi8(p, _mm256_cmpgt_epi8(_mm256_setzero_si256(), rank));
             let e = _mm256_cmpeq_epi8(p, _mm256_set1_epi8(32));
             p = _mm256_andnot_si256(e, p);
             slot = (_mm256_movemask_epi8(e) as u32).trailing_zeros() as usize;
-            enter(st, slot, r);
+            enter(st, slot, r, rank);
             let c = *slots.add(slot);
             _mm256_storeu_si256(q.add(2 * (c - LEAD) as usize).cast(), v);
             full = (c & (STRIDE - 1)) + w >= STRIDE;
@@ -994,30 +995,33 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
 /// them
 ///
 /// # Safety
-/// `k < 32`; `32 <= r < 256`
+/// `k < 32`; `32 <= r < 256`, and `rank` is `r` in every byte
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline]
-unsafe fn enter(st: *mut State, k: usize, r: usize) {
+unsafe fn enter(st: *mut State, k: usize, r: usize, rank: __m256i) {
     let t = (*st).tail.as_mut_ptr();
     let mut d = r - 32;
     let name = (*st).name.as_mut_ptr().add(k);
     let (x, y) = (*t.add(d), *name);
     // tail[0..d] one place on: whole blocks from the far end, then 64 bytes of which those past `d` stay. All of it is
     // within `gap` and `tail`, for `d < 224`
+    let some = _mm256_set1_epi8(32);
+    let mut last = _mm256_sub_epi8(rank, some);
     while d >= 64 {
         _mm256_storeu_si256(t.add(d - 31).cast(), _mm256_loadu_si256(t.add(d - 32).cast()));
         d -= 32;
+        last = _mm256_sub_epi8(last, some);
     }
     let iota = _mm256_setr_epi8(
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     );
-    let last = _mm256_set1_epi8(d as i8);
     let (at, on) = (t.cast::<__m256i>(), t.sub(1).cast::<__m256i>());
     let (a, b) = (_mm256_loadu_si256(at), _mm256_loadu_si256(at.add(1)));
     let (c, e) = (_mm256_loadu_si256(on), _mm256_loadu_si256(on.add(1)));
-    _mm256_storeu_si256(at, _mm256_blendv_epi8(c, a, _mm256_cmpgt_epi8(iota, last)));
-    let next = _mm256_add_epi8(iota, _mm256_set1_epi8(32));
-    _mm256_storeu_si256(at.add(1), _mm256_blendv_epi8(e, b, _mm256_cmpgt_epi8(next, last)));
+    // (a place past `d`: the sign of the difference)
+    let first = _mm256_sub_epi8(last, iota);
+    _mm256_storeu_si256(at, _mm256_blendv_epi8(c, a, first));
+    _mm256_storeu_si256(at.add(1), _mm256_blendv_epi8(e, b, _mm256_sub_epi8(first, some)));
     *t = y;
     *name = x;
     let by = (*st).by.as_mut_ptr();
@@ -1061,7 +1065,11 @@ unsafe fn grow(st: *mut State, q: *mut u8, k: usize, w: u32, v: &__m256i) -> u32
     s.slots[k]
 }
 
-/// The strip at symbol `at`, literal `i`: its record at `out`, and its width, 0 if the run is too long
+/// The strip at symbol `at`, literal `i`: its record at `out`. Leaves the function if the run is longer than any block's.
+///
+/// The last retained rank before it is read back from the queue of the literal before it: a rank below a cursor is
+/// never written again. Both cursors are in the log, and a logged cursor's chunk names its byte and what the byte had
+/// before the chunk.
 macro_rules! strip {
     ($st:ident, $s:ident, $q:ident, $two:ident, $rows:ident, $last:ident, $ten:ident, $at:expr, $i:expr, $out:ident) => {{
         let i = $i;
@@ -1072,7 +1080,7 @@ macro_rules! strip {
         }
         let w = _bzhi_u32(_mm256_movemask_epi8(_mm256_slli_epi16::<7>(c)) as u32, k) | 1 << k;
         let cur = *(*$st).log.as_ptr().add(i);
-        // the last retained rank before it: that of the literal before, or, if that is a strip too, that strip's
+        // (if the literal before is a strip too, that strip's)
         let prior = *(*$st).log.as_ptr().add(i - 1) as usize;
         let r = u32::from($q.wrapping_add(2 * prior).wrapping_sub(2 * LEAD as usize + 2).cast::<u16>().read_unaligned());
         let kept = *(*$st).pairs.as_ptr().add(i - 1).cast::<u8>() != 0;
