@@ -62,3 +62,37 @@ resident and dirty counts against enumeration for 109,824 direct and
 complement intervals. Four additional tests cover holes, unmapped
 destinations, partial pages and equal thresholds. These tests passed
 before interpreting the new workload data.
+
+## A separate page check
+
+The [follow-up rule](../PRESENCE-RULE.md) at `fc2995c4c` leaves
+the original smaps intervals as measured. Use a little-endian Linux
+host where an unprivileged process can read its own pagemap. In the
+separately staged build [pages.rs](pages.rs) reads it at offsets
+corresponding to the six live extents immediately after each map
+sample. The observer uses only bits 63 and 62. Status 2 is present,
+1 swapped, 0 neither. There is no access to the contents of the
+allocation through its address. This changes the observation cost,
+so keep these calls separate.
+
+    python3 -B "$d/test_presence.py"
+    python3 -B "$d/harness.py" "$S" stage --presence
+    python3 -B "$d/harness.py" "$S" build --presence
+    python3 -B "$d/harness.py" "$S" run --presence
+    python3 -B "$d/presence.py" "$S"
+
+In [the reader](presence.py) a flag and an uncovered address cannot
+both occupy the same page. For each virtual mapping separately, take
+the observed present and swapped counts away from those in smaps.
+The residual counts must be nonnegative and together fit in the
+pages outside the sample. A discrepancy invalidates interpretation,
+for example if a shared zero page shows as present but absent from
+RSS and no other pages can account for the difference. None of these
+samples is atomic. An overlap of the output's last page with the
+speculative tail is counted entirely as output.
+
+The [edge tests](test_presence.py) include 21,465 reference partitions
+with exact and inexact page endpoints, no tail, holes, overlapping
+maps, invalid or missing statuses and contradictory residency counts.
+The shrink check distinguishes losses in the surplus from those
+elsewhere. No addresses or masks are copied into the repository.

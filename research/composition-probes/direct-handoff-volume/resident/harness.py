@@ -64,18 +64,34 @@ def stage_observer(tree, arm):
     p.write_text(s)
 
 
-def record(scratch, arm, layout, name):
+def add_presence(tree):
+    """Add the subsequent experiment only to fresh, separately staged trees."""
+    src = tree / "src"
+    (src / "observe").mkdir()
+    shutil.copyfile(HERE / "pages.rs", src / "observe/pages.rs")
+    file = src / "observe.rs"
+    s = file.read_text()
+    s = stage.once(s, "fn counts()", "mod pages;\n\nfn counts()")
+    anchor = '    let (minor, major) = counts();\n    writeln!(log, "end '
+    s = stage.once(s, anchor, "    pages::record(name, bytes);\n" + anchor)
+    file.write_text(s)
+
+
+def record(scratch, arm, layout, name, kind):
     """One verifier call per process. All maps remain under the scratch root."""
-    folder = scratch / "out/resident" / f"{name}-{arm}-{layout}"
+    job = scratch / "out" / kind / f"{name}-{arm}-{layout}"
+    folder = job / "samples" if kind == "presence" else job
     folder.mkdir(parents=True)
     src = inputs.compressed(stage.ROOT / "corpora", scratch / "guards", scratch / "inputs", name)
     raw = scratch / "inputs" / f"{name}.raw"
-    binary = local.driver(scratch, "resident", arm, layout)
-    print(folder.name, flush=True)
+    binary = local.driver(scratch, kind, arm, layout)
+    print(job.name, flush=True)
     with (folder / "log").open("x") as out:
         sp.run([binary, "valid", src, raw, "10"], cwd=folder, stdout=out, check=True)
     assert (folder / "log").read_text() == f"{src.name} 10 eligible {raw.stat().st_size}\n"
     assert sorted(f.name for f in folder.iterdir()) == sorted([*TAGS, "log"])
+    if kind == "presence":
+        assert {f.name for f in job.iterdir()} == {"samples", *TAGS[2:-1]}
 
 
 if __name__ == "__main__":
@@ -86,12 +102,16 @@ if __name__ == "__main__":
     p.add_argument("--arms", choices=ARMS, nargs="+", default=ARMS)
     p.add_argument("--layouts", choices=local.LAYOUTS, nargs="+", default=local.LAYOUTS)
     p.add_argument("--names", choices=FILES, nargs="+", default=FILES)
+    p.add_argument("--presence", action="store_true", help="also record present and swapped bits")
     args = p.parse_args()
     scratch = args.scratch.resolve()
+    kind = "presence" if args.presence else "resident"
     for arm in args.arms:
-        tree = scratch / "build" / f"resident-{arm}"
+        tree = scratch / "build" / f"{kind}-{arm}"
         if args.phase == "stage":
             stage_observer(tree, arm)
+            if args.presence:
+                add_presence(tree)
             continue
         for layout in args.layouts:
             if args.phase == "build":
@@ -100,8 +120,8 @@ if __name__ == "__main__":
                     ["rustc", "-V"], cwd=tree, env=local.rust(layout), text=True
                 )
                 assert version.strip() == "rustc 1.99.1 (58cf8f9c3 2026-10-13)"
-                log = scratch / "out" / f"resident-build-{layout}-{arm}"
-                local.build(tree, layout, "resident", log)
+                log = scratch / "out" / f"{kind}-build-{layout}-{arm}"
+                local.build(tree, layout, kind, log)
             else:
                 for name in args.names:
-                    record(scratch, arm, layout, name)
+                    record(scratch, arm, layout, name, kind)

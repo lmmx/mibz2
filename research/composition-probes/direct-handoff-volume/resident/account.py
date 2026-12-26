@@ -148,10 +148,10 @@ def destination(mark, length):
     return inner, outer
 
 
-def verify(scratch, name, arm, layout, expected):
+def verify(scratch, name, arm, layout, expected, *, samples_dir=None):
     """All nine snapshots must refer to one complete public call and its verification."""
     size, estimate = expected
-    path = scratch / "out/resident" / f"{name}-{arm}-{layout}"
+    path = samples_dir or scratch / "out/resident" / f"{name}-{arm}-{layout}"
     assert {p.name for p in path.iterdir()} == {*harness.TAGS, "log"}
     assert (path / "log").read_text() == f"{name}.bz2 10 eligible {size}\n"
     samples = {tag: parse(path / tag) for tag in harness.TAGS}
