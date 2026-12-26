@@ -67,10 +67,10 @@ class Trace:
 
 
 def traces(split="train", layout="D"):
-    corpus = "c07" if split == "c07" else "wikidata"
+    corpus = split if split.startswith("c0") else "wikidata"
     for row in rows(corpus, layout):
         op = row["open"]
-        if op and (split == "c07" or (op <= TRAIN) == (split == "train")):
+        if op and (corpus != "wikidata" or (op <= TRAIN) == (split == "train")):
             yield Trace.read(row, corpus, layout)
 
 
@@ -230,7 +230,7 @@ def census(split, layout):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--split", default="train", choices=("train", "held", "c07"))
+    parser.add_argument("--split", default="train", choices=("train", "held", *(f"c{i:02}" for i in range(8))))
     split = parser.parse_args().split
     d, j = [census(split, layout) for layout in FLAGS]
     assert d == j

@@ -144,7 +144,7 @@ def collect(split, layout):
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--split", choices=["train","held","c07"], default="train")
+    p.add_argument("--split", choices=["train","held",*(f"c{i:02}" for i in range(8))], default="train")
     args = p.parse_args()
     a,b = [collect(args.split, layout) for layout in FLAGS]
     assert a == b

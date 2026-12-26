@@ -134,8 +134,8 @@ def archive(exe, arm):
 
 def collect(layouts, arms):
     out = {}
-    data=[json.loads(x) for name in ("aot-code.out","f7-code.out")
-          for x in (HOME/name).read_text().splitlines() if x]
+    data=[json.loads(x) for name in ("aot-code.out","f7-code.out","f7-code-fix.out")
+          if (HOME/name).exists() for x in (HOME/name).read_text().splitlines() if x]
     for layout in layouts:
         out[layout]={}
         for arm in arms:

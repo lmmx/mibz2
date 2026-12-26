@@ -20,6 +20,14 @@ def patch(src, arm):
     module = root/"sq_layout.rs"
     module.write_text((HERE/"layout.rs").read_text().replace("SQ_STRIPES",str(arm=="AC8J").lower()))
     append(root.with_suffix(".rs"), "mod sq_layout;")
+    if arm=="AC8J":
+        append(module,(HERE/"routing.rs").read_text())
+        main=root.with_suffix(".rs")
+        edit(main,"!lanes::fits(false, self.lens.len(), m, bits)",
+             "!lanes::fits(false, sq_layout::construction_words(self, m, bits), m, bits)")
+        edit(main,"""        let xor = !lanes::fits(wide, self.lens.len(), m, bits);
+        if QUEUE && !wide""","""        let xor = !lanes::fits(wide, sq_layout::construction_words(self, m, bits), m, bits);
+        if QUEUE && !wide""")
     rle = root/"interval_rle.rs"
     edit(rle, "pub(crate) struct RleMeta {",
          "pub(crate) struct RleMeta {\n    pub(super) layout: super::sq_layout::Layout,")
@@ -70,7 +78,8 @@ def patch(src, arm):
 
 
 def tree(arm, purpose, portable=False):
-    return HOME/f"v2-{purpose}-{'portable-' if portable else ''}{arm}"
+    revision="v2r" if arm=="AC8J" else "v2"
+    return HOME/f"{revision}-{purpose}-{'portable-' if portable else ''}{arm}"
 
 
 def observe(src):
@@ -99,8 +108,13 @@ def prepare(arm, purpose, portable=False):
     return src
 
 
+def check_name(arm,pair,layout):
+    prefix="checked" if arm=="AC8J" else "check"
+    return f"{prefix}-{arm}-{pair}-{layout}"
+
+
 def validate(exe, arm, layout, pair):
-    name=f"check-{arm}-{pair}-{layout}"
+    name=check_name(arm,pair,layout)
     streams(exe,name,extra=(C06,))
     dest=HOME/name/"cases.tsv"
     result, key=compare(exe,dest)

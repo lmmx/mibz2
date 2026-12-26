@@ -485,3 +485,73 @@ identical scalar output, unchanged CRC action counts and identical
 grouped hot paths within padding. A miss triggers another stop.
 Repeat all required correctness, case and code checks for AC8J.
 No i9 time spent. The unchanged DB8J path remains under test.
+
+## F7c restored coverage, static rejection and F8 freeze, 04:16 UTC
+
+[Full repair and code screen](GROUPS.md). The unfinished pre-repair
+portable D build reproduced the exact 46 route differences with
+identical rows. Relabelling only the deferred constructor restores all
+of them. Both corrected first checks pass x4 and the shared 425-case
+diagnostic suite. The remaining portable and static matrix continues.
+The new c06 reference checks passed. Its omission of 16.77% is within
+forecast. The 04:11 brief at be7249100 confirmed the live lease
+without an open flag.
+
+**Stop both implementations.** Lowering AC8J's recurring eight shorts
+to 76/79 instructions saves against the original 88. But it still
+adds an increment per word against forecast. The group takes the
+remaining slice of the page as its whole destination, so the 65,551
+view cannot clamp into a preceding page. Exact suffix coverage is
+9.03% on training, missing <3%. DB8J meets that target at 1.65%
+but spills and needs 97/99 instructions. Both arms call memcpy
+on the large continuation. The weaker AC8J estimate changes from
++0.783 to −0.744 ms before charging the CRC or small LONG excess,
+and to −1.766 ms including them. No hardware attempt. Treat these
+as independent failure modes.
+
+**F8 input.** Still one question. Can a token's actual settled
+width remove the extra increment, LONG width load and whole-word
+CRC scan? Only the first 117 Programs for engineering prices. Keep
+held, c06 and c07 as regression checks. Reserve distinct c05 for
+the next implementation, unseen until frozen. Trace payload is
+not needed to ship a decoder. For diagnosis only, recover the first
+actual spelling of each live slot from the verified reference and
+count exact-duplicate pressure with unused entries treated as
+distinct. Cross-check every recovered short string against all its
+occurrences. The old M3b negative short hash result (dead-ends 195)
+rules out a hash just for fewer slots. Price any collision treatment
+as extra work.
+
+Count complete support and exact exceptions for unbiased width
+ordinals in existing width tags, both above and below the ordinal,
+including 9-bit and 10-bit ordinals, width cuts 12–16, the high-bit
+guard, working queue storage, edited rows, tape lengths and the
+latest possible store in an output view. Requiring all short widths
+and all edits is stricter than the F5 spill-count test. Test whether
+relabeling just the edited rows (using the existing revert stream)
+can certify every exception as LONG, with a clean stock fallback.
+Separately count actual CRC gap classes, additional 64-byte quanta,
+payload vs rounded stores for different heads, and positions needing
+full-size indexes. A full 16-bit source or output view must not
+silently depend on truncation or an extra tape.
+
+**F8 forecast.** Width 1–16 in the upper bits of a 9-bit-ordinal
+wire will fit with no exception in 90–99% of Programs after placing
+all edits into their final classes. At least 90% of Program output
+will fit a 65,536-byte LONG tape. A 10-bit ordinal cut at 14 admits
+≥90% of blocks allowing exact exceptions but escapes 0.1–1.0% of
+short visits. At most 20% of distinct sealed two-byte slots are
+exact duplicates. At least 30% of >128 visits need exactly one
+additional 64-byte group. Less than 5% of actions have zero following
+ordinary bytes. Over 98% of shorts can start a bounded, full-block
+16-bit view on entry to a group of eight, counting only terminal
+loss, not branches out to a large word.
+
+**Decision.** D/J counts, actual bytes and occurrence consistency
+must agree. Use the complete support bound, ordering/capacity
+costs and disassembly debits to price another set on paper before
+building. Do not tune thresholds to external chunks. Explore both
+the ordinary kernel route and explicit vector registers. No claim
+of deployable acceleration from ISA-enabled source alone. Reject
+a new design without paid margin in both layouts, representation
+of all edits and capacity failures, and joint copy/scan work removed.
