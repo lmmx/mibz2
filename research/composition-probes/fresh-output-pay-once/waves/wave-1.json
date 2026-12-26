@@ -1,0 +1,737 @@
+{
+ "ideas": [
+  {
+   "id": "pages-1",
+   "name": "idle-peer-scratch-retirement",
+   "mechanism": "End the caller's lone teardown by moving it into time the workers already waste. Three parts, all in safe Rust. (1) Once State.next == pending.len(), no worker needs a Decoder again (Finish uses only Buffer). A worker leaving its last Plan moves its Decoder into a `retired` list under the pool lock. (2) From that moment, finished Buffers go to `retired` instead of `free`. (3) A worker that would exit or sleep in take() first pops and drops retired items outside the lock. The worker writing the last block therefore never frees anything itself; the workers already out of work do. Optional: reserve each long-lived scratch vector once at its format bound (virtual only), so the roughly 200 growth reallocs a call, each an mremap MAYMOVE with the mmap lock held for writing and a TLB flush, disappear. Teardown at a grow epoch (need != 0) and on failure stays as today.",
+   "paid_once": "Scratch frames are still allocated and freed once, but the free no longer costs wall time a second time as ten idle cores. The ramp-down is already paid for by all ten workers.",
+   "removes": "Up to the serial tail read from archived i9 rows: 2.04 [1.80, 2.29], 1.91 [1.69, 2.13] and 2.40 [2.23, 2.58] ms on x4 first calls. The absolute saving is nearly the same on x1, whose call is 36.4 ms, because x1 frees 12,400 pages against 15,000. The optional part also removes about 203 mremaps (growth column of scratch-pages.txt), unmeasured, perhaps 0.1 to 0.3 ms.",
+   "adds": "About 1.8 to 3.0 core-ms of zapping moved into the ramp-down; concurrent munmaps contending for the mmap lock and zone lock; TLB-shootdown interrupts to cores still spelling (a few hundred munmaps, unmeasured, perhaps 0.1 to 0.3 ms of wall); two extra lock operations a worker. No footprint.",
+   "net_ms_low": 0.3,
+   "net_ms_high": 2.4,
+   "price_basis": "High: the archived i9 gap contrast, 0.5.35, transferred because the freed page count is about the same. Slack: my event replay of the shipped take() rule (932 blocks, 10 workers, window 40, assumed plan 1.0 ms and finish 0.40 ms, 200 seeds) gives 3.2 worker-ms of exit slack in total at 15% block-time spread and 3.6 at 35%, about 0.4 ms for each of seven workers and 0 to 0.25 ms for the last three. The 1.8 to 3.0 core-ms of frees therefore fits, but only just, and only if idle peers do it rather than each owner. Low: the VM null for worker-owned freeing. The stage times in the replay are assumptions, not i9 measurements.",
+   "invariant": "A Decoder is retired only when next == pending.len() and its owner's Plan has been published. A Buffer is retired only after its finish has returned the stored CRC. No retired object holds a reference to the output. On need != 0 nothing is retired, so the next epoch sees the same decoders.",
+   "malformed": "Unchanged. A failed parse or CRC sets `failed`; workers return and the remaining state is dropped by the caller exactly as now. Retired items hold no result, so the error is still produced by the production decoder.",
+   "nearest_closed": "epoch-edge-scratch-ownership (#3912) and its replication #3921: `own` (each worker frees its own scratch) and `leak` (free release) were both null on a 4-CPU VM at 4 workers.",
+   "new_premise": "(a) That VM's join-to-return time was only 0.56 ms on x4 at 4 workers, against about 2 ms of serial time in archived i9 rows at ten, because scratch pages grow with workers. (b) `own` charged the free to each worker's last millisecond, including the last finisher on the critical path; here only workers with nothing left to do pay.",
+   "falsifier": "Counts only: run the census build at 10 workers and record how many pages the caller frees after the join and how many the last-finishing worker frees. If the caller frees under about 7,000 pages today, or idle peers cannot take at least 80% of them before the last finish in a replay fed with real i9 stage times, stop."
+  },
+  {
+   "id": "pages-2",
+   "name": "supply-metered-2MiB-output-extents",
+   "mechanism": "Ask for 2 MiB pages on the output only while the kernel's free lists can supply them without compaction, and decide by supply rather than by reaction to slow faults. Before the epoch, read /proc/buddyinfo (world-readable) and count free 2 MiB blocks. Advise MADV_HUGEPAGE one 64 MiB stretch at a time, just ahead of the front, only while the count covers the stretch several times over; read it again at each stretch. Never advise again after a refusal. One worker owns the first touch of an extent, decided under the pool lock, and a worker whose first extent is not ready plans another block (arm R's rule). Advise from the page holding the allocator header, not from the first aligned address, so a fully advised output stays one mapping. A partly advised output still splits.",
+   "paid_once": "Exception entry, frame allocation, memory-cgroup charge, reverse map, LRU and PTE install are paid about 400 times instead of 204,786. Clearing stays once a byte.",
+   "removes": "Per 4 KiB of output: 1.142 us of kernel time today, against a 2 MiB clear estimated at 0.25 to 0.35 us per 4 KiB. That is 0.79 to 0.89 us x 204,786 = 162 to 183 core-ms, 16 to 18 ms of wall before what follows is subtracted. The caller's later free also falls, outside the call.",
+   "adds": "Zeroed lines go cold before they are overwritten: 0.07 to 0.29 us per 4 KiB (the high end is the i9's measured penalty for overwriting populated DRAM pages), 1.4 to 5.9 ms. If they reach DRAM first, up to 4 KiB read and 4 KiB written more per page. Several half-used extents sit in the 20 MiB L3 and displace scratch: unknown, 0 to 8 ms. Extent ownership about 0.5 to 1 ms. About 14 buddyinfo reads (15 us each on a VM). Peak memory up by at most a few MB.",
+   "net_ms_low": -5,
+   "net_ms_high": 12,
+   "price_basis": "Arithmetic from i9 fault, clear-bandwidth and overwrite rows. Nobody has measured a 2 MiB clear or its cache displacement on the i9, so the sign is not established. VM arm R cut 59% of system CPU; two earlier page-supply gains on that kind of VM did not transfer to the i9.",
+   "invariant": "The advice changes page size only, never contents. Untouched pages still read as zero, so the Vec stays initialised. Any read or parse failure of buddyinfo, or a non-Linux system, means no advice and today's path.",
+   "malformed": "No effect on results. A refused attempt has touched at most one more extent per worker than today and is discarded in the same way.",
+   "nearest_closed": "owned-huge-first-touch arms R and G (16% and 10% loss on fragmented memory) and A (passed fragmentation at 1.023, then lost the speed rule to its reactive guard); whole-output-provisioning arm (a), unconditional advice.",
+   "new_premise": "A's guard timed ordinary contended touches and gave up in 59 of 64 admitted calls. Here nothing is timed: the stop signal is the falling count of free blocks, re-read during the call. Stated plainly: admission without the reactive guard is already named in that record as an unscreened repair; only the metering by stretch and the whole-mapping advice are added here. The owner ruled out i9 time for the earlier design, so this must first meet that record's three reopening conditions, and today it does not meet the third (an i9 budget).",
+   "falsifier": "replay/replay.c already has HUGE=15 (clear 2 MiB at first touch). Run it against HUGE=6 on the same trace under both L3 policies. The gain can absorb about 25 to 45 million extra DRAM line fetches a call (27,000 to 48,000 a block) at 17 to 32 cycles each. If the added scratch and output fetches a block exceed that under either policy, stop. Then repeat the frozen fragmentation gate (ratio at most 1.05, slowest 1.25) on a VM."
+  },
+  {
+   "id": "pages-3",
+   "name": "one-metered-huge-slab-per-decoder",
+   "mechanism": "Give each decoder one 2 MiB-aligned range of about 6 MiB for all its long-lived scratch (rank queues, links, symbols, bitmaps), each buffer at its own fixed offset and none overlaid on another. Back it with 2 MiB pages only if buddyinfo shows at least twice the 30 or so blocks needed. The range is reserved once, never grown or moved, and returned with one munmap.",
+   "paid_once": "About 9,000 to 10,000 scratch faults, their growth moves and their page-by-page free become about 30 faults and ten unmaps.",
+   "removes": "Scratch first touch, at most about 1.1 ms of the 1.71 ms (pending programs stay outside the slab), and the matching share of the serial free, about 1.4 ms. The second part is the same money as idle-peer-scratch-retirement, so on top of that idea only the first part remains.",
+   "adds": "Zeroing up to 60 MiB in 2 MiB pieces near the start: about 1.8 ms of memory time if all ten workers do it together at 34 GB/s, less if slabs are first touched stage by stage. Rounding adds up to about 20 MB of peak memory. New unsafe code for the carved range, needing a B5 review.",
+   "net_ms_low": -1,
+   "net_ms_high": 1,
+   "price_basis": "Net is on top of idle-peer-scratch-retirement; alone it would be about 0 to 2.4 ms. Page counts from scratch-pages.txt, 1.14 us a fault, 0.15 us a page freed. Any TLB gain in the chase is unknown and set to zero, since an earlier single-thread test of huge pages for scratch was null.",
+   "invariant": "Buffers in the slab are disjoint for the whole epoch and sized by the format's bound (900,000 rows). A block that would exceed an offset's room uses an ordinary Vec.",
+   "malformed": "Same bounds checks as the vectors replaced; a refusal falls back to the production decoder.",
+   "nearest_closed": "`transparent huge pages / page layer on the OpenCells worker` (null at one thread, peak memory over its bar). Overlaying dead stages (#3936 O1 to O4) is owned elsewhere and not used here.",
+   "new_premise": "The old verdict was for the streaming route at one thread, where scratch is recycled and there was no churn to remove. The direct route touches and frees 12,000 to 15,000 scratch pages in every call, a fifth of x1's faults. It needs about 30 blocks rather than 400, so admission is easy to satisfy and a wrong guess is cheap.",
+   "falsifier": "Count, with the census build, the pages each decoder really touches in the buffers that would move. If fewer than 80% of the slab's 4 KiB pages are touched on x1, the extra zeroing cancels the saved faults: stop."
+  },
+  {
+   "id": "cache-1",
+   "name": "Leased links: build each block's link table on its own predicted, still unwritten output pages",
+   "mechanism": "The link table (Kernel::edges, 4 bytes a retained row, 340-410 KiB a block on x1) is written by wiring, read once by the chase, then dead. The same worker usually spells the block's 879 KiB next. Put the links on those output pages. The exact start is unknown when construction begins, but it need not be known. Any unwritten output range is safe while no one is assigned it, so the prediction decides only cache residency and never correctness. Under the pool lock, before construct_ranks, a worker leases [P+g, P+g+4m), where P = front offset + exact lengths of planned blocks + last full length for each unplanned one. Leases are disjoint, and lie inside the reservation. take() hands out a destination only if its end is at or below the lowest live lease of a later block. Otherwise that finish stays pending, as it does today, and the worker plans something else. The lease ends when chase_pages returns, before the block's own spelling. A lease holder never waits, so there is no deadlock. The tape stays private because it crosses the queue. Blocks with 4m + g over about 863 KiB, runts and unpredictable streams use today's private vector. Variant: also host the rank queue and symbols. Their summed extents fit 879 KiB in only 11 of 44 sampled blocks, so links alone is the first build.",
+   "paid_once": "One kernel clear and one L3 fill serve two consecutive uses, links then text. Today the zero-hot page serves only the text, and the links pay their own fill, their own write-back of dead data, and their own pages.",
+   "removes": "Replay (10 workers, 20 MiB, per 900 KB block, links only, 16 KiB guard): net DRAM line reads -4,446 under LRU and -3,638 under random L3 victims. Write-backs -4,044 and -2,904. Private link pages: 2,212 of 15,003 (census), so their first touch and the caller's serial free go too.",
+   "adds": "Spelling now stores to lines in L3 rather than lines just zeroed: +5,200 output L3 hits, largely offset on the scratch side (net beyond-L2 count +196 to +249). Two short lock holds a block, a lease list, possible deferred finishes (count unknown), an alignment pad, and edges changed from Vec<u32> to a borrowed slice. Raw-pointer splitting of the destination is new unsafe code and needs B5. Output faults move from spelling to wiring; their number does not change.",
+   "net_ms_low": 0.3,
+   "net_ms_high": 3.4,
+   "price_basis": "Lines: replay counts times a DRAM-to-L3 price nobody has measured for these streams. 3 cycles (#3666, prefetched) gives 0.1-0.2 ms, 17 gives 1.1-1.4, 32 gives 2.2-2.7, at 4.88 GHz, 93.2 blocks a worker, with 5-20 cycles charged for each added L3 hit. Pages: 2,212 x 1.142 us / 10 = 0.25 ms, plus serial free at 0.15-0.2 us = 0.33-0.44 ms. The low end is cut from 0.7 for unpriced deferrals and lease cost. Hosting links, queue and symbols together prices at -0.7 to +4.2 ms for lines plus 1.6 to 1.9 ms for 6,182 pages: a wider range, and it needs larger guards.",
+   "invariant": "At every moment each output byte has one owner: finished prefix, one assigned destination, one lease, or the unassigned tail. No destination that overlaps a live lease is ever issued. Every byte below the final length is overwritten by a spelling whose exact length is checked, so no link bytes can be returned.",
+   "malformed": "Same as today: any refusal, bad CRC, false magic or panic discards the whole destination and production decides the error. Leases end before the epoch joins, so destination growth never moves a leased range. A hostile length sequence only makes finishes wait or leases be declined. The chase must still get links proven below m; the memory is initialised (zeroed or old data) but must never be trusted before wiring has written all m entries.",
+   "nearest_closed": "dead-ends row 279, chunk-congruent-placement, rescue 'build it inside its own output pages': 0.975, 0.971, 1.000 on a VM with a 260 MiB L3, whose scope excludes the i9. Also #3936 O1-O4 (overlay between dead stages), and row 264 (early length, null on a VM).",
+   "new_premise": "Row 279 used an oracle for places and tied hosting to spelling at once without a length. Here the exact-length route is kept and a wrong guess costs residency or a deferral, never correctness. Only the links move, which gives nearly conserved beyond-L2 misses, where the queue adds about 3,400. The saving adds to a #3936-style overlay: in the replay, tape-on-queue alone saves 3,371/2,284 DRAM lines, and with hosted links 6,648/5,545. The 2,212 private pages and their serial free were not priced in row 279.",
+   "falsifier": "Replay plus a lease simulation, no timing. (a) Re-run host-edges with real block-to-block lengths and ten-worker lease order; kill if net DRAM lines saved fall below 3,000 a block under random L3 victims, or if the rise in L3 hits exceeds the DRAM lines saved by more than 1,000. Already seen under random victims: 2,264 to 3,638 across L3 of 16-20 MiB and three worker staggers, so it fails that bar in three of the four settings tried and is marginal. (b) Count deferred finishes on 1,200 distinct blocks; kill above 2%. (c) A prototype must drop at least 2,000 faults on x4 with equal bytes."
+  },
+  {
+   "id": "cache-2",
+   "name": "Demand-zero rank queue: stop touching the two thirds of the queue buffer no block reaches",
+   "mechanism": "runs/ranks.rs:341-342 grows the per-worker queue with Vec::resize(b.max_len + 16 + SPARE, 0). On an empty vector that writes every page: 348 a worker. Blocks use only a prefix, because chunks are handed out from 0 and the endpoint tapes start at heads.free_offset. When dst is empty, take vec![0; n] (calloc, lazily zeroed) instead, as the settled-ranks path in attempt() already does at ranks.rs:208-210. Safe Rust, one branch.",
+   "paid_once": "A scratch page is cleared, faulted and freed only if a block uses it. Today about 220 pages a worker are cleared by the kernel, cleared again by the fill, never used, and freed by the caller.",
+   "removes": "About 2,200-2,300 page faults a call at ten workers (348 allocated against 123-127 pages ever reached after warm-up in four traced windows), about 9 MB of fill, and the same pages from the serial free. The count does not depend on input size, so x1 saves the same absolute amount of a 36.4 ms call.",
+   "adds": "Nothing measurable. The first use of a queue page faults inside the front or construction instead of in the fill.",
+   "net_ms_low": 0.5,
+   "net_ms_high": 0.8,
+   "price_basis": "2,250 pages x 1.142 us / 10 = 0.26 ms, plus serial free at 0.15-0.2 us a page = 0.34-0.45 ms, plus under 0.1 ms of fill. The free price is inferred in LEDGER section 2, not measured at 0.5.38. This is below the 2.8 ms the price model resolves, so on x4 it could be confirmed by fault count only. On x1 it is about 1.4-2.2% of the call.",
+   "invariant": "Buffer length, contents (zero) and every bound in front() are unchanged. Only when the zero pages are materialised differs.",
+   "malformed": "No change. A block with unusual queue use touches more pages, up to today's 348. Allocation failure behaviour is the same kind as today.",
+   "nearest_closed": "dead-ends row 188, fill-free-construction (KILL): no zero fill of the construction buffer and links, minor faults unchanged. Also row 281, calling-thread-scratch-zeroing, and #4104, which concerns the page tape in program.rs, a different buffer.",
+   "new_premise": "This buffer arrived later, with front-ranks, and is oversized: 1.36 MiB reserved against about 0.5 MiB reached. Row 188 removed repeated fills of pages that were used anyway, so its faults did not move. Here the pages are never used, so the faults go. The gain is in faults and the serial free, not in fill bandwidth.",
+   "falsifier": "Run the existing census/ with the one-line change. Kill if the ranks.rs:342 row does not fall from 3,480 to under 1,500 pages on x4 at ten workers, or if any other row grows by more than 300 pages. On distinct blocks, whose rows are about 1.75 times as many, check how many pages are reached; the saving there is unknown and smaller."
+  },
+  {
+   "id": "algebra-1",
+   "name": "One tape per worker: publish the length before the chase, exempt runts, wait instead of planning ahead",
+   "mechanism": "Split Program::capture at program.rs:76/84. edited_length returns the exact post-RLE1 length before record() chases, so the worker takes the pool lock once and stores the length. The placement prefix (front) advances over known lengths, not over finished tapes. The worker then chases into its own tape. If every earlier length is known (the usual case, since the chase itself is the slack), it takes its slice and spells at once from its own tape and dictionary: no hand-over, no swap of slots/widths/long, no Buffer on the free list. If its place is not known it may set the block aside in one of about 2 pool-wide spare programs, and otherwise waits. Blocks below 65,536 rows go into small buffers and never hold a spare or a window place. Without that exemption a runt after a full block stalls the scheme. Destination slices come from a length-prefix ledger that peels split_at_mut pieces and parks each one with its block index until the owner asks.",
+   "paid_once": "The tape and dictionary pages of one block's program are faulted, cached and freed once per worker (about 12 sets) instead of once per in-flight block (26 to 39 sets). Dictionary and tape are read by the core that wrote them.",
+   "removes": "In a discrete-event model (real x4 block sizes, ten workers): full-block buffers 26-38 -> 12, mean live buffers 16 -> 10, full blocks finished by another worker 360-535 -> 20-110 of 932. In pages, from data/scratch-pages.txt: about 27 of 39 program buffers at roughly 150 pages each, about 4,000 of 15,000 scratch pages. That is 4.6 core-ms of faults (0.46 ms wall) and 0.6-0.8 ms of the caller's serial free. Live L3 footprint falls by about 6 x 340 KB = 2 MB of 20 MB.",
+   "adds": "One more lock acquisition per block (932 in all) and parked slices. Modelled makespan/work rises by 0.002 to 0.003 with 2 spares, about 0.2-0.4 ms of idle time. No new per-byte or per-code instruction. If record() refuses after publishing (periodic block), the fallback length must equal the published one, otherwise the attempt is abandoned.",
+   "net_ms_low": -0.3,
+   "net_ms_high": 2.4,
+   "price_basis": "Pages at 1.14 us each over ten workers and 0.15-0.2 us each serial (ledger): +1.05 to +1.25 ms. Idle: -0.2 to -0.4 ms (model). L3 displacement is unknown on the i9. The range is 0 to 1.6 ms, taken from the replay arm that removes a similar 2.3 MB (host-tape, 11,239 -> 8,418 DRAM lines a block) at 17-32 cycles a line. Central estimate about 0.8 ms on x4 before any L3 effect. x1 has nearly the same scratch, so a similar absolute saving there would be about 2% of 36.4 ms. The low end assumes the i9 idles more than the model.",
+   "invariant": "Slices are assigned in block order from exact published lengths, each once. A block's CRC and final length are still checked against the slice before the pool succeeds. valid() still walks every block and the combined CRC after the join. At any time the lowest unplaced block is being planned by a running worker, so a waiting worker always has someone ahead of it that can make progress (no deadlock).",
+   "malformed": "A length is published only for a candidate that parsed. If its later chase, spelling or CRC fails, the pool cancels, every waiter wakes, the destination is dropped and production decodes for the exact error, as today. A false magic holds a prefix place exactly as a planned false magic does now. A panic in the chase must cancel and wake workers waiting on a place (the existing catch_unwind covers it).",
+   "nearest_closed": "decoder-composition--local-finish-schedule E/O (null, 4-vCPU VM: early length 0.987 [0.958, 1.019], oracle 0.969 [0.938, 1.001]). Its README notes that a window of one block per worker starves (1.267) and that cutting 44 buffers to 15 removes 27% of scratch pages, 'not built'. Also small-block-window (runts exempt, 4 pinned reader threads, STOP narrowly).",
+   "new_premise": "Early length alone does not remove the buffers: with the shipped window the model still makes 22-34. What starved the small window is the 198 runts between full blocks in x1, not the full blocks. With runts exempt and lengths early, 12 buffers cost 0.3% of makespan instead of 19-27%. The three were never combined. The 2 ms serial free in the ledger also doubles the price of each page saved.",
+   "falsifier": "Build the scheduler change only and run the existing census (scratch-pages) at ten workers on x4. Kill it if fewer than 3,000 pages go, or if more than 14 full-size program buffers are made. Second, rotate the tape and dictionary regions over 16 against 10 addresses in replay/. If DRAM lines a block differ by less than 500, drop the L3 term and keep only about 0.8 ms."
+  },
+  {
+   "id": "algebra-2",
+   "name": "Carry the CRC as four unreduced lanes and fold tiles that fit L1",
+   "mechanism": "In Program::emit keep the PCLMUL state as its four 128-bit accumulators across tiles instead of reducing to 32 bits per call, and lower TILE from 32 KiB to about 8 KiB, still in place in the destination. The check already happens after each 256-code tape page (about 2 KB of output), so no new branch is needed. The lanes are a residue mod P, so stopping at any multiple of 64 bytes and resuming is exact. Reduction and the ragged tail are paid once per block.",
+   "paid_once": "The line fill from L2 back to L1 for the read-back, and the reduction to 32 bits (once per block instead of once per tile).",
+   "removes": "The replay shows 14,638 L2 hits per block on output, one for every output line, because a 32 KiB tile plus the dictionary cannot stay in a 32 KiB L1. An 8 KiB tile would find most of them in L1 and would evict fewer dictionary lines between tiles.",
+   "adds": "About 83 more calls per block, with 4 xmm loads and stores each. Without the carried lanes each would cost about 160 cycles of table reduction, 13,000 cycles a block or 0.25 ms wall, which is why the tile and the carry go together.",
+   "net_ms_low": -0.2,
+   "net_ms_high": 0.9,
+   "price_basis": "Port-5 bound of the shipped fold is 0.188 cycles a byte (0.0384 ns at 4.89 GHz) against 0.043 ns measured: 0.0046 ns x 838.8 MB = 3.9 core-ms, 0.4 ms wall. The ledger's upper CRC figure (53 core-ms) would allow up to 2.1 ms, but that figure's excess is not shown to be read-back. The saving on dictionary lines is unknown. Honest centre 0.2-0.3 ms, below what the model or an i9 run resolves alone.",
+   "invariant": "After every tile the four lanes are congruent mod P to the prefix already folded. At block end they reduce to the same 32-bit CRC, compared with the stored one as now.",
+   "malformed": "No change: same bytes, same comparison, same refusal. Blocks under 128 bytes keep the table route.",
+   "nearest_closed": "hot-loop-chain-settle-crc V2 (cheaper finish, 0.37% of a decode, STOP); deferred-tour-writer-cost arm C (8 KiB side tile, lost to its extra copy); crc-sparse-frobenius-fold (STOP). A 16 KiB tile arm EW_T16 was registered in interval-rle1-tilecrc-production, and I found no recorded result for it.",
+   "new_premise": "In place, so without arm C's copy, and with no per-tile finish, so V2's cost does not grow as the tile shrinks. It does not lift the port-5 bound, which is why it stays small.",
+   "falsifier": "Rerun the replay on a trace taken with TILE = 8 KiB. Kill it if output L2 hits per block do not fall below 4,000 or if scratch L2 hits rise. No timing needed."
+  },
+  {
+   "id": "algebra-3",
+   "name": "Spell the resolved prefix in the idle lanes of the chase's drain",
+   "mechanism": "Needs the first idea, so that the destination is known before the chase ends. After the 96th segment has been handed out, lanes fall idle. By then the path from the root is known through every finished segment up to the first unfinished one, so its bytes have final addresses. A second chase loop, entered only at the drain, steps the live lanes and in the same iteration spells a few codes of that resolved prefix. Spelling work sits under the live lanes' load latency, and those codes are no longer spelled afterwards.",
+   "paid_once": "The waiting time of the drain is used for spelling that is otherwise paid again after the chase.",
+   "removes": "By simulation of 96 random anchors on 12 lanes: the drain is 28.7% of chase steps with 32% of lanes busy. At 3 codes a step 8.3% of a block's codes can be spelled in it, at 6 codes 15%. At spelling's roughly 16% of CPU, 8.3% is at most 1.3% of the call (1.6 ms) if entirely hidden.",
+   "adds": "A second loop with 3-4 live lane states plus the spelling state (tape pointer, destination, three dictionary bases), so spills are likely. Also a path check whenever a segment ends, LONG-word branches inside the chase loop whose mispredictions throw away outstanding lane work, and a resume point for emit's CRC.",
+   "net_ms_low": -0.8,
+   "net_ms_high": 0.5,
+   "price_basis": "The ceiling agrees with chase-lane-drain's independent bound (free anchors save at most 1.3% of the call). chase-prefetch-under-spelling found 0.4-0.7 ns a hop of switching cost, which over the drain's roughly 13,000 hops a block is 0.5-0.85 ms wall, plus the LONG mispredictions. Central estimate about zero.",
+   "invariant": "Only codes whose whole path from the root is finished are spelled, so each byte is written once at its final offset. The remaining path is still checked by trace_cycle and the total count, and the block CRC covers all of it.",
+   "malformed": "A non-single cycle is discovered after part of the slice was written. The block then falls back and rewrites its own slice, or the attempt is abandoned. No byte outside the slice is touched, because the slice bound applies to every store.",
+   "nearest_closed": "decoder-composition--chase-lane-drain (STOP; reopen only for a way to fill idle lanes without new segments) and chase-prefetch-under-spelling (STOP).",
+   "new_premise": "It fills idle lanes with the same block's own spelling rather than new segments or another block's chase, and only while registers are free. The record's reopen condition is met in form, but the price says it is not worth building before the first idea has landed.",
+   "falsifier": "llvm-mca (skylake) on the combined loop with 4 lanes and 3 codes a step. Kill it if the loop's throughput bound exceeds about 20 cycles, a typical L2/L3-mixed hop, since nothing would then be hidden."
+  },
+  {
+   "id": "order-1",
+   "name": "Leased link table at a guessed place, with the length published before the chase",
+   "mechanism": "Build each block's link table (edges, 4m bytes, about 340-460 KiB) inside the unwritten output pages where that block will probably land. Spell over it once the chase has killed it.\n(1) At construct_ranks the worker takes P' = known prefix + sum over unknown predecessors of (last known full-block length, or the runt estimate from the compressed span). It leases [P'+margin, P'+margin+4m) from the unassigned tail. Margin is 64 KiB or more; a 900,000-byte block has about 440 KiB of slack, so the table sits well inside it.\n(2) edited_length is published under the pool lock as soon as it is known, before chase_pages. The prefix front then advances on lengths, not on finished plans. The builder normally knows its exact place when its chase ends and spells at once, while the dead links are still in L2/L3.\n(3) The guess decides sharing only, never placement. The assigned slice is always the exact one. Assigning a range that overlaps another worker's live lease waits for that lease to drop. That cannot deadlock, because a plan never waits for a place. If the guess falls outside capacity, or the table would exceed its slack, use the private Vec as today.\n(4) Because the builder finishes its own block, a Program buffer is taken at capture, not at plan start. The pool of 39-43 buffers shrinks.",
+   "paid_once": "The fault, kernel clear, line fill and dirty write-back of the pages that hold the links are the same ones the output needs anyway.",
+   "removes": "About 3,930 DRAM line reads and 3,890 write-backs a block, from the campaign replay (host-edges against shipped, LRU; 3,710 reads with random L3 replacement). About 2,190 link pages on x4 (1,960 on x1), both first touch and serial free. Roughly 2,000 Program-buffer pages if live buffers fall from about 39 to about 20.",
+   "adds": "About 5,100 output stores a block that hit L3 lines instead of just-cleared ones (same replay). A small lease table under the existing mutex. An unsafe owner for the tail, because leased pieces must be handed out and later rejoined into one contiguous slice (B5 review). edges becomes a borrowed &mut [u32] instead of a Vec in Kernel, or a second code path. A few extra pages past the final end if the last guesses run long, trimmed by the shrink.",
+   "net_ms_low": 0.4,
+   "net_ms_high": 3,
+   "price_basis": "Lines, x4: per block 3,931 x 17 to 32 cycles saved, less 5,106 x 4 to 10 cycles. The L3-hit store price is NOT measured; 4 to 10 is my assumption. That is 16k to 105k cycles a block, x 932 / (10 x 4.9 GHz) = 0.3 to 2.0 ms. Pages: 2,190 + 2,000 at 1.14 us/10 + 0.15 us serial = 1.1 ms at full price. The low end assumes little buffer shrinkage and a weak serial-free price. DRAM queueing relief is unknown and not counted. The line figure and the edges pages come from the campaign's replay and census, not from me.",
+   "invariant": "No byte outside a worker's own live lease or its exact assigned slice is written. An assigned slice overlaps no live lease but the assignee's own dead one. Every output byte is written by spelling before return (d == len, CRC equal). The final offset is always the exact prefix of edited lengths.",
+   "malformed": "Unchanged result. Any refusal, CRC mismatch or panic cancels the pool, drops the destination whole and production decides the exact error. Published lengths of speculative candidates are already trusted only until valid() walks the chain. A block whose length is published and whose chase then fails must cancel the attempt, as a failed plan does now. A hostile length only moves guesses, so it can cost sharing but not safety. Leased memory was allocated zeroed, so stale contents are initialised u32s.",
+   "nearest_closed": "dead-ends row 279 chunk-congruent-placement (spell at a predicted offset; its rescue arms 3 and 4 built inside the block's own output pages: 0.992/0.987/1.012 and 0.975/0.971/1.000 on a VM with 260 MiB L3). Row 264 local-finish-schedule E/O (early length, own-worker finish: 0.987 [0.958, 1.019], null). #3936 O1-O4 overlays scratch on scratch, not on output.",
+   "new_premise": "Chunk-congruent needed an exact prediction and dropped the metadata. Hosting needs a place right only to within the slack, so wrong guesses cost nothing in correctness and no compressor convention is assumed. My scheduler model (ten workers, 850 us plan, 330 us finish, window 40, length at 75%) says an exact place is known at plan start for only 0-3% of full blocks, with 4.7 full predecessors unknown on average, so own-page hosting of the links is impossible without a guess. Cutting the Wikidata text by bzip2 -9's rule, the summed error over 5 predecessors is 390 B at p90 and 1.7 KB at most (10 predecessors: 2.2 KB). With early length the same model has the builder finish its own block in 100% of full blocks at 8% plan-time spread, 95% at 15% and 80% at 25%, against 72%, 60% and 46% today. That is the condition for the reused lines to still be cached.",
+   "falsifier": "Count, no timing. Log per block in the shipped route with ten threads: P' at construct_ranks, exact place, 4m, and whether all earlier lengths are known at chase end. Kill if fewer than 85% of full blocks both fit their lease inside their own slice and are finished by their builder. Then feed those logged places and lags to the existing replay. Kill if net DRAM reads saved a block fall under 2,000, or if added output L3 hits exceed twice the reads saved. Known weak spot: on a tar of this repository's text the 5-predecessor error is 142 KB median and 436 KB p90, so non-Wikidata text would mostly fall back to private buffers."
+  },
+  {
+   "id": "order-2",
+   "name": "Size the rank buffer and link table once, demand-zero, so only reached pages are paid",
+   "mechanism": "ranks.rs:342 grows an empty Vec with resize(max_len + 16 + SPARE, 0), which writes zeros over all 348 pages. Steady blocks then use the first 122 pages. Replace the first growth with vec![0; ROOM] (calloc, so untouched pages are never faulted), exactly as the settled-ranks path at ranks.rs:235-237 already does for short blocks. Do the same for the link table at open.rs:765: one demand-zero reservation at the dense-cap bound (0.27 x 900,000 u32) instead of stepwise resize, which touches 221-227 pages a worker for a table that uses about 116. Safe Rust, no schedule change. The page tape at program.rs:118 has the same defect but belongs to #4104 and is left out.",
+   "paid_once": "Scratch pages are zeroed by the kernel only where a block reaches them, instead of zeroed by the kernel, zeroed again by the worker, never used, and freed serially.",
+   "removes": "About 2,260 pages of rank buffer and up to about 1,000 of links in a ten-worker call. The count is the same on x4 and x1. Also their user-space zero fill at start-up.",
+   "adds": "Address space only. One growth fewer. If a file has blocks reaching further into the buffer, those pages are faulted then, so it cannot be worse than today except for one calloc.",
+   "net_ms_low": 0.4,
+   "net_ms_high": 0.95,
+   "price_basis": "Per page: 1.14 us/10 first touch + 0.15 us serial free by the caller + 0.21 us/10 user fill = about 0.285 us of wall. 2,260 pages = 0.64 ms, 3,260 = 0.93 ms. The low end halves the serial-free part, because VM teardown tests found a free release worth nothing. On x4 this is 0.3-0.75% of the call. On x1 (36.4 ms) it is 1.1-2.6%, where it matters most. The 122-page figure comes from the last 60% of one 14.2 MB window trace; the links figure is a bound.",
+   "invariant": "Buffer length and contents are as now: all zero, same length. Only when the pages materialise changes.",
+   "malformed": "No change: the same admission tests run before the buffer is touched. Allocation failure behaves as the present resize does (abort), or can be made a decline.",
+   "nearest_closed": "#3994/#3989 and dead-ends row 281 (calling-thread-scratch-zeroing: warm re-zeroing of Scratch::ll on the one-thread route). chunk-congruent's separate page tape (1.014, slower). #4104 for the tape.",
+   "new_premise": "Those priced re-zeroing a warm buffer at about 45 GB/s. This is the first growth of a cold one, whose cost is the fault and the caller's serial free, and 65% of its pages are never used again. The i9 rows in LEDGER section 2 put a price on the serial free that the VM tests could not resolve.",
+   "falsifier": "Rerun the campaign's page census with the two allocations changed. Kill if x4 and x1 at ten workers do not each lose at least 2,000 pages beyond the output, or if any corpus gains pages. Takes seconds on the VM and gives exact counts."
+  },
+  {
+   "id": "order-3",
+   "name": "Exact-place page tape: chase straight into the block's own output pages",
+   "mechanism": "The guess-free, safe-Rust sibling of the first idea. Publish edited_length before the chase. If every earlier length is already known, take the exact destination slice at that moment and let chase_pages write its 512-byte code pages into the top of that slice, with page_start measured from the slice end. Then spell upward from the bottom. When the output cursor reaches the lowest tape page, copy the unread codes into the dead links with the existing evacuate_to_edges_u16 and finish from there, as try_walk_direct already does on the non-deferred route. If the place is not known, use the Program buffer as today.",
+   "paid_once": "The tape's lines and pages are the output's own: one fault, one clear, one eventual write-back.",
+   "removes": "For placed blocks, about 2,820 DRAM reads and 2,770 write-backs (campaign replay, host-tape against shipped). Part of the 4,284 tape pages, because fewer buffers are ever live.",
+   "adds": "About 2,800 output stores a block that hit L3 instead of just-cleared lines. An evacuation of roughly 40% of the tape, 85-110 KiB a block, which the replay does not appear to charge. A second emit path with a moving limit.",
+   "net_ms_low": -0.2,
+   "net_ms_high": 1.6,
+   "price_basis": "Per placed block: 2,821 x 17-32 cycles, less 2,799 x 4-10 (assumed, unmeasured), less 4k-10k cycles of evacuation (assumed) = 10k-75k cycles. Times the 55-80% of blocks placed at length time in my scheduler model, x 932 / 49 G = 0.1-1.15 ms. Up to 0.5 ms for about 2,000 fewer buffer pages. Negative low end: overwrite and evacuation could cost more than assumed, and a separate tape without zero fill (#4104) may take part of the same lines first.",
+   "invariant": "Unread tape and written output never overlap: before each page is spelled, the cursor plus the page's maximum spelling is at or below the lowest live tape byte, else evacuate. All writes stay inside the block's own split_at_mut slice.",
+   "malformed": "As now: a chase that fails, a length mismatch or a CRC mismatch cancels the attempt and production decides. New case: the slice has been assigned before the chase is known to succeed, so a chase refusal must cancel the attempt rather than fall back to the records route.",
+   "nearest_closed": "Row 264 (early length with own finish, null at 0.987 [0.958, 1.019]). Row 279 arms 1 and 3. #3936's overlays. #4104 owns the separate tape.",
+   "new_premise": "Row 264 kept the tape in its own buffer, so early length bought only affinity. Here it buys the lines and pages themselves. Row 279 used an oracle; this place is exact and needs no prediction. It cannot be combined with the first idea without another refuge for the evacuated codes, since the dead links would then be under the output too.",
+   "falsifier": "Add the evacuation copy to the replay's host-tape arm and apply it only to blocks whose place is known at length time, taken from a logged ten-thread run. Kill if DRAM reads saved, averaged over all blocks, are under 1,500 or if fewer than 60% of full blocks are placed at length time. Note 60% is inside my model's range (55% at 25% spread, 80% at 3%), so this is a real test."
+  },
+  {
+   "id": "outsider-1",
+   "name": "Ledgered huge extents: 2 MiB output pages admitted a few at a time from the free-block count, never by a timer",
+   "mechanism": "Return the same ordinary Vec from try_zeroed, but advise the output forward in steps of about 32 aligned 2 MiB extents instead of all at once. Before each step, one worker reads /proc/buddyinfo (unprivileged). It counts free blocks of order 9 and 10 in the zones that serve user memory and subtracts a reserve of about 64 blocks (highatomic, unmovable, other processes). It issues madvise(MADV_HUGEPAGE) only for as many extents as the ledger can cover. When the count falls short, advice stops and the rest of the output stays on shipped 4 KiB faults, so nothing is reverted and no clock is read. An unreadable /proc or a refused madvise means the shipped route. Each extent has one first toucher, decided under the pool lock (arm R of owned-huge-first-touch). The toucher writes one zero byte at the extent base just before its block is spelled there. Kernel 6.8 clears such a page from the far end back to the touched address, so the lines written first are the warmest. A worker whose first extent is still being cleared plans another block. The i9 budget rests on residence, which the earlier probe did not have. A block starts every 135 us, so an extent is overwritten about 0.3 to 0.7 ms after its clear, against an L3 turnover of about 0.8 ms at the 0.5.35 miss count. Most cleared lines should therefore still be in L3 when they are overwritten.",
+   "paid_once": "Fault entry, page allocation, accounting and mapping are paid once per 512 output pages. The clear is still paid once per byte. The clear's DRAM write-back is still paid once, provided the zeroed lines survive in L3 until spelled.",
+   "removes": "About 204,000 of 204,786 output faults: 223 to 234 core-ms at 1.087 to 1.142 us each. Outside the call, it also removes most of the caller's 38 to 45 ms free (20-30 ms fell to 2 ms on the VM).",
+   "adds": "All in core-ms unless stated. (1) Clearing 400 extents at 11.8 to 14.4 GB/s a core: 58 to 71. (2) Overwriting lines from L3 instead of L1/L2, guessed at 6 to 11 cycles a line: 16 to 29. (3) Refetch of cleared lines lost first, 0 to 36% at 4.5 ns a line: 0 to 21. (4) Displaced decoder scratch, because 2 to 3 MiB of L3 holds zeroed but unwritten lines: unknown, about 10 to 18 if L3 misses rise 5%. (5) About 13 reads of /proc/buddyinfo and 13 madvise calls: unknown, expected below 0.3 ms in total. (6) Up to 2 MiB of extra resident memory at the end of the output.",
+   "net_ms_low": 2,
+   "net_ms_high": 13,
+   "price_basis": "Inferred. Nobody has priced a 2 MiB clear on the i9. Removed cost comes from data/model.txt. The clear rate is borrowed from other machines: REP STOSB on 2 MB is 14.37 GB/s on Icelake-SP (https://lkml.rescloud.iu.edu/2206.1/04270.html), and page-at-a-time clearing of 2 MB folios is 11.76 GB/s on Genoa (https://lkml.iu.edu/2601.0/06669.html). The lost-line share comes from my toy 20 MiB 16-way model with 900 KB blocks starting every 135 us, other fills of 10 to 26 GB/s and 300 to 500 us a finish: LRU loses 0 to 3%, random replacement 14 to 36%. The arithmetic centre is about 10 to 11 ms. The low end assumes the 49 core-ms in-situ kernel residual is not per fault, every charge is at its top, and some waiting. If cleared lines did not survive, traffic would rise by about 1.4 GB on a call that moved 3.45 GB at 0.5.35. At the measured 33.9 GB/s ceiling that is about 143 ms, a loss. Two earlier page-supply gains on the VM did not transfer to the i9.",
+   "invariant": "A block is spelled only into its own split_at_mut slice. A first touch writes one zero byte into still-zero bytes of an unassigned or owned extent, and exactly one worker makes it. Advice covers only whole 2 MiB extents inside the Vec's allocation. Advised-but-untouched extents never exceed the last free-block reading minus the reserve. Bytes, length, capacity and the CRC path are unchanged.",
+   "malformed": "No change to parsing, CRC or error selection. A failed or cancelled attempt drops the Vec as today, at a lower free cost. A false candidate can waste at most the advised step. A hostile input that inflates the capacity estimate cannot trigger huge pages beyond the extents actually assigned, because the first touch follows assignment.",
+   "nearest_closed": "decoder-composition--owned-huge-first-touch A (dead-ends.tsv:275), then R/G (274) and whole-output-provisioning arm (a) (197). A failed because its reactive timer gave up in 59 of 64 admitted calls, not because admission failed. The owner has barred i9 time for that design until three stated conditions are met.",
+   "new_premise": "The three reopening conditions are met or made testable. (1) The fragmented loss is removed by admission alone, a rolling count with no timer; arm A already read 1.023 fragmented without ever advising. (2) A fresh held-out screen that includes partial fragmentation is still required. (3) There is now an explicit i9 budget, resting on cleared-line residence in L3 against the measured DRAM ceiling. The repository says no such budget existed.",
+   "falsifier": "Two checks without i9 timing. First, add far-end-first 2 MiB clears at extent claim to replay/replay.c on the captured traces, ten workers, 20 MiB, LRU and random. Stop if more than 40% of cleared lines leave before they are overwritten under random replacement, or if other L3 misses rise by more than about 5 million. Second, run partial fragmentation with frag.c leaving 0, 50, 200 and 450 free blocks. The change in compact_stall in /proc/vmstat across the call must be zero in every case. Any stall means the count is not a sound admission test."
+  },
+  {
+   "id": "outsider-2",
+   "name": "One huge arena for all decoder scratch: about 32 extents instead of 15,000 scattered pages",
+   "mechanism": "Replace the per-stage Vecs of the ten decoders and the parked page tapes with one 2 MiB-aligned zeroed allocation of about 64 MiB. It is made once per call and advised MADV_HUGEPAGE only if /proc/buddyinfo shows a comfortable surplus, for example 128 free blocks. Each worker gets two extents, split with split_at_mut into fixed lanes: rank queue and word arena, links, run-order symbols, strips and slots. Page tapes come from a shared tail of about 12 extents, cut into fixed slots of about 512 KiB. A block that needs more than its lane falls back to the present Vec. The worker that owns an extent touches it first, so no two workers contend for one. A single unmap releases everything after the join. The freeing work is removed rather than moved, which is what distinguishes this from the closed worker-owned teardown.",
+   "paid_once": "Fault, mapping and release of scratch are paid once per 2 MiB instead of about 15,000 times on the way in and 15,000 times on one thread on the way out. Growth by mremap (about 200 growths in the x4 census) is not paid at all.",
+   "removes": "Up to 15,000 scratch faults: 1.71 ms of wall on x4, about 1.4 ms on x1. Also the caller's lone free after the join, 2.0 to 2.4 ms on x4. Also most L1 data-TLB misses in the link chase and tape access: #2835-era record R2-B3 put this at about 1.5% of decode, unmeasured on the i9 and possibly zero.",
+   "adds": "Clearing 64 MiB at 11.8 to 14.4 GB/s a core: 4.7 to 5.7 core-ms, about 0.5 ms of wall, more if the first touches coincide at the start. Releasing 32 huge pages: about 0.2 ms by the VM's 2 ms for 400. One /proc/buddyinfo read and one madvise. About 5 to 6 MiB more peak memory, 0.6% of 926 MB. Vec fields become slices, so the mem::swap handoffs between OutQ and Program need rewriting, with a small bounds and fallback cost.",
+   "net_ms_low": 1,
+   "net_ms_high": 5,
+   "price_basis": "Faults and serial free from data/model.txt and LEDGER.md section 2. Clear rate borrowed as in the first idea. Arithmetic: 1.71 - 0.5 + (2.0 to 2.4) - 0.2 = 3.0 to 3.4 ms, plus 0 to 1.9 ms if the TLB estimate holds. The low end allows for the serial 2 ms being an unregistered retrospective reading that VM teardown tests did not turn into wall time. On x1 nearly the same scratch sits in a 36.4 ms call, so the proportion there could be about three times larger.",
+   "invariant": "Every lane is exclusively borrowed by one worker, and a tape slot by one program, until its finish returns it. Lane bounds are checked at block start from n and max_len, which the format caps at 900,000, so an oversize block takes the heap path before any write. No stage may assume zeroed contents beyond what it writes itself, because lanes are reused between blocks as Vecs are today.",
+   "malformed": "Lane sizes depend only on format limits and on lengths already checked, never on unchecked stream data. Refusals keep the present fallback. A failed arena allocation, or an RLIMIT_AS refusal, uses the shipped Vecs, so no new error is visible.",
+   "nearest_closed": "R2-B3 worker arenas (docs/journal/2026-12-18-neon-projected-ideas-round2.md:113, killed at about 1.5% on TLB alone) and dead-ends.tsv:52 (glibc hugetlb=1 on OpenCells, one thread null). Also worker-owned teardown T (dead-ends.tsv:263, freeing moved, CPU rose).",
+   "new_premise": "The earlier kill counted only TLB misses. The current ledger adds 1.7 ms of scratch faults and 2.0 to 2.4 ms of serial free, neither counted then, and x1 pays almost the same absolute amount. It needs about 32 free huge pages instead of 400, each with one natural owner, so the contention and compaction that sank huge output pages barely arise. It does not overlay one stage on another (#3936), and it does not depend on where the tape's zero fill goes (#4104).",
+   "falsifier": "Count, do not time. Extend census/ to record the largest live bytes at each scratch site over x4, the 1,200 distinct blocks and synthetic 900,000-row blocks. Stop if fixed lanes plus tape slots need more than 48 extents, or if more than 5% of large blocks overflow a lane. Then prototype allocation only. Minor faults must fall by at least 13,000 on x4 and peak resident memory must rise by no more than 1%."
+  }
+ ],
+ "observations": [
+  "[pages] Frame conservation limits any scheme that lets dead scratch become output pages (mremap, UFFDIO_MOVE, or scratch placed in the unwritten output tail). Frames beyond the output are at least scratch live when the last plan completes minus output still unwritten then. In my event replay of the shipped take() rule, 1.6 blocks are unwritten at that point (2.3 at 35% block-time spread, never above 8), about 340 to 490 pages against 12,000 to 15,000 of scratch. The most it could save is about 0.1 ms, so I propose nothing of this kind.",
+  "[pages] The census figure of 39 program-tape buffers (data/scratch-pages.txt) is probably inflated by ten threads on four CPUs. With ten real workers my replay has 17 to 20 live at the peak on average (26 at most) and 11 to 13 on average over the call; epoch-edge-scratch-ownership/README.md reports a mean of 4.5 to 4.9 from its own replay. The i9 scratch total may therefore be nearer 12,000 to 13,000 pages than 15,000, against 13,700 to 14,700 observed at 0.5.35. My replay assumes plan 1.0 ms and finish 0.40 ms, which are not i9 measurements.",
+  "[pages] The caller alone drops everything: src/placed/contiguous/budget.rs:150 (`drop(carry)`, the pending and free program buffers) and `decode` with its ten Decoders at the function's return after line 153. Workers leave at src/placed/contiguous.rs:355 as soon as the last finish is assigned, while finished buffers go back to `free` at line 404 even when no plan remains.",
+  "[pages] Early length with own-worker finish, suggested by edited_length being known before the chase, is already recorded as null: frontier/dead-ends.tsv:264, 0.987 [0.958, 1.019] on x4 and an oracle of 0.969 [0.938, 1.001], on a 4-CPU VM with no 20 MiB L3. I found no new premise in the page lens, so I do not propose it.",
+  "[pages] Grouping first touches from the worker's own thread (one byte in each of the next few pages) keeps every exception and could only save the kernel's cold-cache share. The i9's 128 KiB MADV_POPULATE_WRITE run had that locality and also removed the entries, yet kernel cycles were still 0.974 and 0.925 of plain and user CPU rose (docs/journal/2026-12-22-direct-prefault-128k-readback.md). The upside is at most about 1.7 ms and most likely zero. Not proposed.",
+  "[pages] Contention on the shared mapping is not worth a mechanism: separate mappings changed first touch by about 0.8 ms at ten paced workers (docs/journal/2026-12-23-contended-first-touch.md). Kernel cycles a fault are 3,920 separate and 4,270 shared there, against 5,308 in the call. Part of that last gap is kernel work that is not faults, so 1.14 us overstates what one avoided fault saves; at the micro-benchmark's price it is nearer 0.87 to 0.91 us.",
+  "[pages] Filling fresh frames through a write into a memfd, then mapping it, avoids the zero fill but has the copy cost already measured for UFFDIO_COPY. It also takes the file's inode lock, and leaves the caller to pay a fault on first read or a copy on first write. It breaks the rule against moving cost past the return.",
+  "[pages] The three mechanisms do not add up to the goal. Taking each at its high end gives about 15 ms of the 42 ms needed, and only the first has a sign supported by i9 rows.",
+  "[pages] I left seeds-orchestrator.md in the campaign root unread because its name matches the sealed seeds, and I did not open ideas/. One of my repository-wide greps listed the filename ideas/seeds-orchestrator.md; it printed no contents.",
+  "[cache] Independence note: I did not open ideas/, but replay/replay.c and replay/run.py, which I read and used, already name host-edges, host-rle, host-rle-syms and lag arms. Hosting scratch on the output is therefore not an independent rediscovery. The lease protocol, the price split, additivity with an overlay and the page refund are mine.",
+  "[cache] All replay figures: own compile of replay/replay.c on the first 14 M records of the four traced x1 windows, ten workers, 15.3 blocks counted, no prefetcher modelled. The i9's L3 policy is unknown, so LRU and random victims are both given. These are simulated counts, not i9 measurements.",
+  "[cache] One traced x1 block touches 2,345 KiB of distinct lines: output 879, links 412, rank queue 364, page tape 228, symbols 98, strips 43, other 318. Ten workers touch about 23 MB per round of blocks against 20 MiB of L3, so the shipped route sits just past capacity.",
+  "[cache] Shipped, simulated per block: 11,442 scratch lines from DRAM (LRU) or 15,198 (random), 25,149 or 27,397 written back, of which about 14,060 are the mandatory output. So about 11,000-13,300 write-backs a block are dead or reused scratch.",
+  "[cache] Ceiling: if output never entered the cache, scratch DRAM reads would fall to 1,875 (LRU) or 4,261 (random). Displacement by output is therefore about 9,600-10,900 lines a block. At 3 to 32 cycles a line that is 0.5 to 6.7 ms of the call. No residency mechanism of this kind can exceed it.",
+  "[cache] Any unwritten page will not do. Hosting links, queue and symbols on output four blocks ahead makes things worse: output DRAM reads rise from 7 to 11,819 a block and write-backs from 25,149 to 32,920. The host must be the block's own destination or very near it.",
+  "[cache] A fresh page's zero-hot state can be used once. Hosting moves it from the spelling to the scratch and the spelling then hits L3. For links the beyond-L2 count is conserved to within 250 lines a block; for the rank queue it rises by about 3,400. Links are the best tenant and the queue is a poor one.",
+  "[cache] The price of a DRAM line is the largest uncertainty. frontier/dead-ends.tsv:189 and research/explorations/producer-emitter-split/SCREEN.md:39 cite #3666: about 3 cycles for a spilled, prefetched line on the i9 at seven workers. BOUNDS.md item 6 uses 17-32. At 3 cycles every displacement idea here is worth under 0.6 ms, and page savings dominate.",
+  "[cache] src/runs/ranks.rs:341-342 writes all 348 queue pages a worker, while four traced windows reach only 123-127 after warm-up. src/runs/ranks.rs:208-210 already avoids this on the settled-ranks path. That row is 3,480 of the 15,003 scratch pages on both x4 and x1.",
+  "[cache] Placing the leased links at the high end of the predicted range (460 KiB guard) tolerates far more drift but saves less: 2,795 DRAM lines a block against 3,638 with a 16 KiB guard, random victims.",
+  "[cache] Combined honest net of both ideas is about 0.8 to 4.2 ms of 125.77. Neither approaches the 41.9 ms needed for 83.88 ms.",
+  "[algebra] The algebraic lens is mostly mined out. XOR-only CRC folding is exact and closed (dead-ends row 273, bounded at 1.4% of a call). Per-code CRC/RLE1 summaries lose 3.8x (row 124). RLE1+CRC inside the tour has a 3% ceiling (row 244). Order-free CRC combination buys nothing here, because blocks are already independent and the within-block combine costs more than the bulk fold. None of my three ideas changes the 83.88 ms question. Their honest sum is about 1 ms.",
+  "[algebra] The direct route does not use the shipped AVX2 wiring kernel. src/open.rs:2013 sends every Program block to the portable wire_fwd_edges_aa (src/open.rs:2254) because RLE1 metadata is being collected, not to wire_fwd_edges_plain_avx2 (src/open.rs:2187). This probably explains most of the '7 ms of run metadata in wiring' in chunk-congruent-placement/README.md: the missing kernel, not the metadata.",
+  "[algebra] I prototyped the fix in scratch: AVX2 wiring that stores only each band's first target, with band ranges found by binary search in edited_length. Output has the same length and hash as base on Wikidata x1. Callgrind on 16 full blocks (w0.raw.bz2), net per block: -62 K instructions of about 9 M (-0.7%) and -2,000 mispredictions of about 50 K (-4%). At 2.5 IPC and 16 cycles a misprediction that is about 1.1 ms wall on x4; plausible range 0.4-1.1 ms, no timing taken.",
+  "[algebra] That wiring gain is not new, so I did not propose it. Open PR #3925 (M3, wire_fwd_edges_aa_avx2) reports -19.9 M instructions and -451 K mispredictions on x1, about 85 K and 1,940 a block, the same size as mine. docs/journal/2026-12-23-front-writes-the-first-pass.md section 9 left it out because no whole VM call showed it. It is the cheapest unclaimed change I saw on this route.",
+  "[algebra] Buffer count is set by runts and the window, not only by placement order. x1 has 431 blocks, 233 of them full and 198 runts. In my model of ten workers the shipped rule makes 26-38 program buffers (39 in the census, which used ten threads on 4 CPUs) with 16 live on average. Early length with the same window still makes 22-34. Early length with runts exempt and 2 spares makes 12, at +0.2 to +0.3% makespan. Stage shares (finish 40%, chase 12%) and jitter (5-20%) are assumptions, not i9 data.",
+  "[algebra] The replay gives each worker one fixed tape address, so its 'shipped' arm already assumes idea 1's best case for the tape. The real route rotates tapes and dictionaries (free list pop/push at src/placed/contiguous.rs:375 and 404), so DRAM lines per block for scratch are probably understated.",
+  "[algebra] Every output line is read back from L2, not L1, for the CRC: 14,638 L2 hits a block in the replay against about 14,060 lines in a block. TILE is 32 KiB (src/open/out_tail_tour/program.rs:13), the size of the whole L1d.",
+  "[algebra] Callgrind, 16 full blocks, share of the decode's 143 M instructions / 798 K mispredictions: spelling's emit 22% / 26%, ranks front 25% / 13%, induction and elimination 23% / 33%, Huffman and headers 14% / 10%, chase 10% / 4%. A chase hop is about 7.5 instructions and one CRC pass is about 14 M instructions.",
+  "[algebra] Program::capture swaps slots, widths and long out of the kernel (src/open/out_tail_tour/program.rs:86-88), so the dictionary buffers rotate with the pool as well as the tape. The census shows 53 allocations each at open.rs:771 and out_scratch_flat.rs:136, about 1,800 pages together. Finishing on the same worker makes the swap unnecessary.",
+  "[order] Not fully independent: while looking for corpora I read research/composition-probes/fresh-output-pay-once/replay/run.py and its results in the session scratchpad (tr/r1.txt). They already contain host-edges and host-tape arms, so the first and third ideas converge with work in hand. I did not open ideas/. What I add is how the place becomes known, the lease that makes a wrong guess harmless, and the shares below.",
+  "[order] My scheduler model is a synthetic discrete-event run, not a trace: ten workers, 850 us plan and 330 us finish per full block, 792 runts, window 40, length at 75% of plan, plan-time spread 3-25%. Exact place known at plan start: 0-3% of full blocks. Known at length time: 80%, 74%, 69%, 55% as spread goes 3%, 8%, 15%, 25%. Builder finishes its own block: 84%, 72%, 60%, 46% today against 100%, 100%, 95%, 80% with early length. Idle share stays 0.6-1.0% either way, so early length is worth nothing as a schedule, only as an enabler of page sharing.",
+  "[order] The prefix scan bound is stale. epoch-edge-scratch-ownership/README.md:17 and :110 region price removing the block-start scan at 1.7% of an i9 call (23.9 core-ms), but that is the v0.5.33 scalar finder (stage-counters-i9/readback/report-smt.md:28). atlas-magic-avx2 is now default (Cargo.toml:62), and on the VM the scan of all 47.4 MB costs 4.8 core-ms at 4 workers (local-finish-schedule/README.md:27). So a chain of block ends found by Huffman decoding, with sparse scanned entry points, would save roughly 0.2-0.6 ms on the i9 (inferred, not measured). I do not propose it for speed. One real side benefit: a false magic off the true chain would no longer refuse the whole attempt (contiguous.rs valid(), next == bits.len()).",
+  "[order] Rank buffer: src/runs/ranks.rs:341-342 zero-fills 348 pages a worker. In the campaign's window-0 trace, blocks after the first 40% of records touch 122 of them, highest offset 484 KiB of 1,390. The demand-zero form already exists a few lines above for the other route (ranks.rs:235-237).",
+  "[order] In that same trace the link table uses 104-116 pages and the tape 61-71, against 221-227 and 126 pages charged a worker by data/scratch-pages.txt. The excess is stepwise growth and zero fill (open.rs:764-765, program.rs:116-119).",
+  "[order] A Program buffer is taken when a plan starts (contiguous.rs take(): free.pop() in Work::Plan) but first written at capture, late in the plan. Every planning worker therefore holds an idle one, which contributes to the 39-43 buffers alive although only 4.5-4.9 programs wait on average (epoch-edge-scratch-ownership/README.md, section 3).",
+  "[order] Using the tail of the output as general scratch cannot reach zero scratch pages. While the last ten blocks are planned, each worker needs several hundred scratch pages and only its own 220 output pages remain unwritten. Peak live memory, not placement, sets that floor.",
+  "[order] Honest total for this lens: the best combination (first and second ideas, which overlap on the link pages) is about 0.8 to 3.5 ms of 125.77. Order and placement alone do not move the call materially toward 83.88 ms.",
+  "[outsider] Timed DRAM budget for huge output pages: the i9 ceiling is 33.9 GB/s (docs/journal/2026-12-23-contended-first-touch.md). The 0.5.35 call moved 1,442 + 1,850 MiB in 135.9 ms, about 25.4 GB/s. If 2 MiB clears were evicted before being overwritten, they would add about 1.4 GB and make the call DRAM-bound near 143 ms. Any huge-page idea therefore stands or falls on L3 residence of cleared lines, a condition I did not find in the owned-huge-first-touch record.",
+  "[outsider] My toy L3 simulation is not trace driven (source: SCRATCH/wave1/l3.c). It gives 0 to 3% of cleared lines lost under LRU and 14 to 36% under random replacement, for other fills of 10 to 26 GB/s and 300 to 500 us a finish. The i9's replacement policy is unknown (LEDGER.md section 4).",
+  "[outsider] Arm A of owned-huge-first-touch failed on its timer, not on admission: the guard gave up in 59 of 64 admitted calls, and 'admission without a guard was not timed' (frontier/dead-ends.tsv:275; research/composition-probes/owned-huge-first-touch/README.md). The same README sets three reopening conditions and bars i9 time until they are met.",
+  "[outsider] From my knowledge of kernel source, not checked against a 6.8 tree here: with defrag=madvise, an advised region always gets direct reclaim and compaction. The allocator skips compaction for a task without IO permission, but the per-process switch for that (prctl PR_SET_IO_FLUSHER) needs CAP_SYS_RESOURCE, so it is outside the contract. Admission by counting free blocks is the only unprivileged way I found to avoid the stall.",
+  "[outsider] Early length publication (edited_length published before the chase, with the same worker finishing) is already an exploratory null: 0.987 [0.958, 1.019] on x4 and 1.001 [0.971, 1.030] on distinct blocks. Even an oracle given every length read 0.969 [0.938, 1.001] and 1.004 (frontier/dead-ends.tsv:264; research/composition-probes/local-finish-schedule/README.md). It cut cross-worker finishes from 290 to 122 of 932. Do not re-price it as new.",
+  "[outsider] Worker-owned teardown cut serial time after the join from 1.24 to 0.22 ms on text on the VM, but CPU rose 2 to 3% and the call did not shorten (frontier/dead-ends.tsv:263). A design must remove the freeing work, not move it.",
+  "[outsider] Hosting scratch inside the still-unwritten tail of the output saves less than the 15,000-page total suggests. Scratch live when the last blocks are written cannot also be output, so only output written after a worker's last plan can reuse dead scratch. With ten workers finishing one block each that is about 2,200 pages, roughly 0.25 ms of faults and 0.3 ms of serial free, plus whatever backlog of parked programs exists at the end (unknown on the i9).",
+  "[outsider] Non-temporal or concurrent zeroing from managed runtimes does not import. The OOPSLA 2011 zeroing paper reports about 3% average gain over hot-path zeroing (https://openresearch-repository.anu.edu.au/items/7208860c-0afc-4dcf-bc88-8e43dbdb4643), as shown in a search summary; I did not read the paper. Here a fresh 4 KiB page already moves only 1.06 KiB read and 4.12 KiB written, so its zeroing reaches DRAM about once and there is no second write-back to save.",
+  "[outsider] Contiguous clearing of 2 MiB folios doubled demand-fault bandwidth on AMD Genoa (11.76 to 23.58 GB/s) but, by the same post, gave no improvement on Icelakex (https://lkml.iu.edu/2601.0/06669.html). It is from January 2026, after the i9's kernel 6.8, so no such gain should be assumed for the i9.",
+  "[outsider] I found no published measurement of a 2 MiB clear or a THP fault on Skylake or Comet Lake client parts. Two lore.kernel.org and patchwork pages likely to hold Skylake figures refused access. The clear rates used are from Icelake-SP and Genoa and are borrowed, not transferred.",
+  "[outsider] The rank-queue buffer is filled with zeros in user code on first growth (src/runs/ranks.rs:343, dst.resize(b.max_len + 16 + SPARE, 0)), and links and page tape likewise (src/open.rs:765, src/open/out_tail_tour/program.rs resize in record). On fresh memory these pages are zeroed twice, once by the kernel and once by resize. At about 1,053 user cycles a page this is at most about 0.2 ms of ten-way wall over all three sites, and the tape part belongs to #4104."
+ ],
+ "checks": [
+  {
+   "check": "price",
+   "verdicts": [
+    {
+     "id": "pages-1",
+     "verdict": "weakened",
+     "reason": "The cause holds: the caller frees every scratch page alone. The price is too high at both ends. The 1.9-2.4 ms figures are changes in the gap (wall minus CPU/10), not in wall. In the same first-call rows wall moved by 2.52, 1.37 and 1.33 ms, and those arms did not free the scratch at all. Here 2.2-2.9 core-ms of frees must fit into about 3.2-3.6 worker-ms of modelled exit slack, a margin that rests on assumed stage times. A free release (`leak`) and worker-owned freeing were both null on the VM, although that VM could not resolve 1.6%. The mremap bonus is unpriced and adds nothing defensible. The new premise (only idle peers pay) is genuine but unproven. Its serial-free money is claimed again by cache-1, cache-2, order-1, order-2, algebra-1, pages-3 and outsider-2. At few threads the scratch, and so the gain, shrinks to about 0.2 ms at one worker.",
+     "evidence": "My rerun of the census with thread attribution on x4 at 10 workers: 14,704 and 14,905 pages, all freed by the main thread; x1 12,666, also all. data/serial-gap.txt, wikidata-x4 first: 0 137.51 against S 134.99; W 139.18 against SW 137.81; B 137.36 against BSW 136.03. wave1/pages/sim.py rerun: total slack 3.63 worker-ms, last finisher 0. epoch-edge-scratch-ownership: leak 1.005 [0.991, 1.020], own 1.006. dead-ends.tsv:263: CPU up 2-3%, call not shorter.",
+     "corrected_net_low": 0,
+     "corrected_net_high": 2.1
+    },
+    {
+     "id": "pages-2",
+     "verdict": "weakened",
+     "reason": "The fault arithmetic is right (about 22.3-23.4 ms of wall removed) and this is the only class that touches the large item. The missing term can now be priced from the campaign's corrected replay. 2 MiB first touches add 9,395 DRAM reads a block under LRU (scratch +4,190, output +5,212) and 7,634 under random victims, which is 2.5-5.7 ms at 17-32 cycles. About 8,850 more output stores hit L3: 0.8-3.4 ms at an assumed 5-20 cycles. The idea does not charge bandwidth. Extra reads plus write-backs are 0.8-1.1 GB a call against a 33.9 GB/s ceiling. Added to the 3.45 GB measured at 0.5.35 that gives 127-133 ms at the ceiling; 0.5.38 traffic is unmeasured, so the call may become DRAM-bound. The clear rate, the per-fault share and the DRAM state on the i9 are all unknown, so the sign is not established. It also fails reopening condition 3 of the closed record, as it admits. At low threads the refetch cost falls, but so does the ten-way fault pressure.",
+     "evidence": "data/replay-2.txt, last block: global-4k 11,172/11 against global-2m 15,362/5,223, written back 24,633 to 33,285; random 15,135/25 against 17,534/5,260. docs/journal/2026-12-23-contended-first-touch.md: ceiling 33.9 GB/s, in-situ kernel residual 4.9 ms. owned-huge-first-touch/README.md: owner ruled out i9 time; three reopening conditions; A gave up in 59 of 64 calls. High end: 23.4 - 5.1 (clear) - 2.5 - 0.8 - 0.5, then reduced for kernel time that is not per fault.",
+     "corrected_net_low": -8,
+     "corrected_net_high": 12
+    },
+    {
+     "id": "pages-3",
+     "verdict": "refuted",
+     "reason": "It fails its own stop rule on data already in the repository. The buffers that would move touch about 790 of the slab's 1,536 pages a decoder on x4 (51%) and about 700 on x1 (46%), against a bar of 80%. About 122-220 of those are zero-fill waste that a one-line change removes, which lowers coverage further. Zeroing 60 MiB costs at least 1.86 ms at the measured 33.9 GB/s ceiling if the ten workers start together, as they do. That can exceed the roughly 0.9 ms of faults it removes. The serial-free share belongs to pages-1. It also needs new unsafe code, and page advice for scratch was already null once.",
+     "evidence": "data/scratch-pages.txt per decoder on x4: ranks 348, links 221, run-order symbols about 104-145, syms 49, strips 15, small spelling buffers about 30. Removed: 7,900 pages x 1.142 us / 10 = 0.9 ms. Added: 0.4-0.5 ms of core time, or up to 1.86 ms if bandwidth-bound. dead-ends.tsv:52 null.",
+     "corrected_net_low": -1,
+     "corrected_net_high": 0.5
+    },
+    {
+     "id": "cache-1",
+     "verdict": "weakened",
+     "reason": "The replay supports a saving, but the net is smaller and the low end is below zero. Under LRU 3,931 DRAM reads a block go and L3 hits rise by 4,343 net. Under random victims the net is 3,405 reads and 3,776 hits. At 17-32 cycles a read and 5-20 a hit the lines are worth -0.4 to 2.0 ms; at #3666's 3 cycles they lose. Its own runs miss its 3,000-line bar in three of four settings. The page refund is overstated. At start no length is known, so workers 2 to 10 have no `last full length` to predict from and would use the private vector on their first block, touching most of those pages anyway. As written it has no early length, so only 46-84% of full blocks are finished by their builder in the order model, and the rest reuse the lines later and from another core. Adverse case: at 4 workers hosting saves 114 DRAM reads and adds about 5,070 output L3 hits, a loss. It shares its lines with #3936's target, and dead-ends row 279 read 0.975, 0.971 and 1.000 for building in the output. Same mechanism as order-1, so count once.",
+     "evidence": "data/replay-1.txt: shipped 11,239 (L3 49,786) against host-edges 7,308 (L3 49,045; output L3 5,106); random 15,172/29 against 11,462/334. scratchpad tr/r4.txt or equivalent @4 rows: shipped 1,184, host-edges 1,070, output L3 35 to 5,105. order/sim.py rerun: own finish 0.843, 0.724, 0.598, 0.461 without early length; 6.5 unknown full predecessors at plan start. Per cycle a block: 93.2 / 4.89e9 s.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 2.3
+    },
+    {
+     "id": "cache-2",
+     "verdict": "weakened",
+     "reason": "The defect is real and the fix is one safe line, but the saving is about 40% smaller than claimed, and its own kill rule fires. I ran the change through the census. On x4 at ten workers the row falls from 3,480 to 2,093-2,224 pages, not to under 1,500. On x1 it falls to 1,765-1,795. The 122-page figure came from short windows. Over a whole file one worker reaches 301 of 348 pages, because some blocks go far into the buffer. So about 1,260-1,390 pages go on x4 and 1,700 on x1. At 0.114 us of wall for the fault, 0-0.15 us for the serial free and 0.02 us for the fill, that is 0.17-0.4 ms on x4 and 0.2-0.5 ms (0.6-1.4%) on x1. It is almost nil at one worker and smaller on distinct blocks. The serial-free half vanishes if pages-1 lands. The ledger says zero-filling is handed to A2, but the A2 patch I read does not change ranks.rs, so ownership needs settling.",
+     "evidence": "wave1/refute census, x4 at 10 workers with the change: 2,093, 2,224, 2,211, 2,217 pages (base 3,480 every time); totals 13,433-13,795 against 14,704-14,951. x1: 1,765 and 1,795; total 12,666 to 10,918. One worker on x4: 301 against 348. src/runs/ranks.rs:341-342. LEDGER.md section 3, last paragraph.",
+     "corrected_net_low": 0.15,
+     "corrected_net_high": 0.4
+    },
+    {
+     "id": "algebra-1",
+     "verdict": "weakened",
+     "reason": "The mechanism is plausible and its cache term has some support, but the page count leans on an inflated baseline. 39 buffers are ten threads on four CPUs. The pages replay gives 20 at peak on average (26 at most) for ten real workers, so 8-14 buffers of about 153 pages go, 1,200-2,100 pages rather than 4,000. That is 0.15-0.55 ms, and most of the upper part is the serial free also claimed by pages-1. The 0-1.6 ms cache term was borrowed from an arm that removes the tape footprint altogether. I tested rotation directly instead: two tape addresses a worker against one add 1,639 DRAM reads a block under LRU and 1,153 under random, worth 0.4-1.0 ms at 17-32 cycles. Round robin overstates the real last-in-first-out list, though dictionaries also rotate. Modelled idle costs 0.2-0.4 ms, and the VM showed a small window starving badly without the runt rule. Early length alone was null. Few-thread calls have little cache pressure and little to gain.",
+     "evidence": "pages/sim.py rerun: live buffers max 20.4 mean, 26 peak, 12.7 average. Census rerun: (4,381 + 1,158 + 734) / 41 = 153 pages a buffer. wave1/refute/r.c, ten workers, WARM=5: LRU 11,040 to 12,679, random 14,992 to 16,145 scratch reads. dead-ends.tsv:264, 0.987 [0.958, 1.019].",
+     "corrected_net_low": -0.3,
+     "corrected_net_high": 1.6
+    },
+    {
+     "id": "algebra-2",
+     "verdict": "weakened",
+     "reason": "The part that can be derived is bounded at 0.4 ms. The measured CRC rate of 0.043 ns a byte against the port-5 bound of 0.0384 leaves 3.9 core-ms, or 0.39 ms of wall, if every read-back stall vanished. The rest of the 0.9 ms high end depends on fewer dictionary lines being evicted, which nobody has counted; the dictionary (16-byte slots plus widths) is itself larger than L1, so an 8 KiB tile does not make it fit. The range overlaps zero and cannot be resolved by timing. Work on long-word CRC (#4101, #4105) changes how many bytes are read back and would take part of it.",
+     "evidence": "0.188 cycles a byte / 4.89 GHz = 0.0384 ns; (0.043 - 0.0384) x 838.8 MB = 3.9 core-ms. BOUNDS.md item 5. data/replay-1.txt: output L2 hits 14,638 a block. program.rs:13 TILE = 32 << 10. epoch-edge-scratch-ownership section 3: dictionary 60-70 KiB.",
+     "corrected_net_low": -0.2,
+     "corrected_net_high": 0.4
+    },
+    {
+     "id": "algebra-3",
+     "verdict": "refuted",
+     "reason": "There is no supportable positive price. The proposer's centre is zero. The ceiling (1.3% of the call) needs the spelling to be wholly hidden, while the recorded switching cost of 0.4-0.7 ns a hop over about 13,000 drain hops a block already costs 0.5-0.85 ms, before spills, LONG-word mispredictions and the path check at each segment end. It depends on algebra-1 landing first, needs the place known at chase time (55-80% of blocks in the order model, which lowers the ceiling further), and sits on two stopped routes. The new premise satisfies the wording of the reopening condition and not its economics.",
+     "evidence": "13,000 x 0.4-0.7 ns x 932 / 10 = 0.48-0.85 ms. dead-ends.tsv:272 chase-lane-drain STOP. order/sim.py rerun: place known at length time 0.80, 0.74, 0.69, 0.55.",
+     "corrected_net_low": -0.8,
+     "corrected_net_high": 0.2
+    },
+    {
+     "id": "order-1",
+     "verdict": "weakened",
+     "reason": "This is cache-1 with early length added, the better version because the builder finishes 80-100% of its own blocks in the model. The line price has the same faults: the L3-hit store cost is assumed at 4-10 cycles, and at 5-20 the lines are worth -0.4 to 2.0 ms. The 2,190 link pages are only refunded if no worker ever needs a private table; ten blocks start before any length is known, so without a hard-coded first guess most of those pages are touched anyway. The 2,000 Program-buffer pages rest on 39 buffers from an oversubscribed VM and are the same pages as algebra-1. The serial free is counted again in pages-1. At 4 workers it loses. Outside Wikidata the 142 KB median error sends most blocks to private buffers, leaving only the added machinery. It needs new unsafe tail ownership.",
+     "evidence": "data/replay-1.txt host-edges rows as for cache-1; @4: 1,184 to 1,070 reads with about 5,070 more output L3 hits. Census rerun: links 2,176-2,214 pages, 37-41 tape buffers with ten threads on four CPUs; pages replay 20-26. order/sim.py rerun: place known at plan start for 0-3% of blocks.",
+     "corrected_net_low": -0.4,
+     "corrected_net_high": 2.5
+    },
+    {
+     "id": "order-2",
+     "verdict": "refuted",
+     "reason": "Its own stop rule fires on both corpora, and half the claim is empty. The rule asks for at least 2,000 fewer scratch pages on x4 and on x1 at ten workers. With both allocations changed I count about 900-1,150 fewer on x4 and about 1,950 on x1. The link table gives nothing: 2,185-2,208 pages demand-zero against 2,176-2,212 shipped, so those pages really are reached and are not growth or fill waste. What survives is the rank-buffer half, which is cache-2, at 1,260-1,390 pages on x4. Count it there, not twice.",
+     "evidence": "wave1/refute census at 10 workers. x4: base 14,704-14,951; both changes 13,795; links row 2,185 with one 300,000-entry zeroed reservation. x1: 12,666 to 10,720; links 2,036 to 1,986. One worker on x4: links 227 pages either way.",
+     "corrected_net_low": 0.15,
+     "corrected_net_high": 0.4
+    },
+    {
+     "id": "order-3",
+     "verdict": "weakened",
+     "reason": "The replay arm it relies on saves 2,821 DRAM reads a block but adds 3,131 L3 hits and about 2,550 L2 hits, and it does not charge the evacuation. At 17-32 cycles a read, 5-20 a hit and 4,000-10,000 cycles of evacuation, a placed block gains between -25,000 and +64,000 cycles. Times the 55-80% placed at length time, that is -0.4 to 1.0 ms. Pages add at most about 0.3-0.5 ms, and they are the algebra-1 and #4104 pages. Averaged over all blocks the saving is 1,550-2,260 reads before evacuation, so its own 1,500 bar is close. It excludes cache-1/order-1, which wants the same pages, and early length alone was null. At few threads there are hardly any DRAM reads to save.",
+     "evidence": "data/replay-1.txt: shipped 11,239, L3 49,786 + 22, L2 95,568 + 14,638; host-tape 8,418, L3 50,140 + 2,799, L2 97,812 + 14,948. replay/run.py puts the tape at 560 KiB with no copy. order/sim.py: 0.80 to 0.55 placed at length time. dead-ends.tsv:264.",
+     "corrected_net_low": -0.4,
+     "corrected_net_high": 1.3
+    },
+    {
+     "id": "outsider-1",
+     "verdict": "weakened",
+     "reason": "Same mechanism as pages-2; count once. The residence argument that supports the positive low end does not survive the trace-driven replay. The toy model gave 0-3% of cleared lines lost under LRU and 14-36% under random; the replay loses 5,223 of 14,062 output lines (37%) under LRU and 5,260 under random, and also evicts 2,400-4,190 scratch lines a block, 2.2-3.9 million a call. That just passes its own stop limits (40% and 5 million), so the idea is not dead, but the claimed low of +2 ms is unsupported. The claim that the three reopening conditions are met is wrong: condition 2 has not been run, and condition 3 asks for a justified i9 budget, while the clear rate here is borrowed from Icelake-SP and Genoa. Extra traffic of 0.8-1.1 GB a call is not charged against the 33.9 GB/s ceiling. Far-end-first clearing is not modelled and could help a little.",
+     "evidence": "data/replay-2.txt corrected rows: global-2m 15,362 scratch and 5,223 output reads, written back 33,285; global-4k 11,172, 11 and 24,633; random 17,534 and 5,260 against 15,135 and 25. Extra lines (9,395 + 8,652) x 64 B x 932 = 1.08 GB. owned-huge-first-touch/README.md, reopening conditions. dead-ends.tsv:274, 275.",
+     "corrected_net_low": -8,
+     "corrected_net_high": 12
+    },
+    {
+     "id": "outsider-2",
+     "verdict": "weakened",
+     "reason": "The structure is sound, since the freeing is removed rather than moved, but the price is inflated. The TLB term of up to 1.9 ms has no support: two earlier trials were null or stopped. The clear is under-charged: 64 MiB at the 33.9 GB/s ceiling is 2.0 ms if the first touches bunch at the start, more than the 1.6 ms of faults removed. Two extents a worker are too few for lanes at format bounds: ranks 1.36, links about 0.93, run-order symbols 0.86, symbols 0.86 and strips 0.61 MiB already make 4.6 MiB, so it needs about three each, some 42 extents and 84 MiB. The serial free moved wall by 1.3-2.5 ms in the archived rows, not a sure 2.0-2.4, and is the same money as pages-1. Without the slab's huge pages it is worth nothing. On top of pages-1 it is about zero.",
+     "evidence": "data/scratch-pages.txt, MiB reserved: ranks 13.6/10, mtf 12.0/14, block 8.6/10, strips 6.1/10; links 0.27 x 900,000 x 4 bytes. 14,000 pages x 0.114 us = 1.6 ms. High: 1.6 - 0.5 + 2.4 - 0.2 = 3.3. Low: 1.6 - 2.5 - 0.2 with no wall gain from the free. dead-ends.tsv:52.",
+     "corrected_net_low": -1,
+     "corrected_net_high": 3.3
+    }
+   ],
+   "missed": [
+    "The caller's serial free (about 2.2 ms, wall evidence 1.3-2.5 ms) is claimed in part or whole by eight ideas: pages-1, pages-3, cache-1, cache-2, algebra-1, order-1, order-2 and outsider-2. It can be saved once. cache-1 and order-1 are one mechanism, pages-2 and outsider-1 another, cache-2 and order-2 a third, pages-3 and outsider-2 a fourth. That leaves about six distinct ideas, not twelve.",
+    "A census run of the demand-zero rank buffer contradicts LEDGER section 3 (about 122 pages used by any later block, 2,260 wasted). Over whole x4 one worker reaches 301 of 348 pages and ten workers reach 2,093-2,224 of 3,480, so the waste is about 1,260-1,390 pages on x4 and about 1,700 on x1. The ledger line should be corrected. The four-window trace understates how far whole-file blocks reach, so it may understate other scratch as well.",
+    "The link-table pages are real use: demand-zero reservation leaves 2,185-2,208 of 2,176-2,212. The order lens observation that the excess over 104-116 pages is growth and zero fill is wrong for links.",
+    "2 MiB output has an uncharged bandwidth risk. The replay adds 0.8-1.1 GB of DRAM traffic a call. At 0.5.35's 3.45 GB that would need 127-133 ms at the measured 33.9 GB/s ceiling. The missing input is 0.5.38's own DRAM traffic on the i9, which the registered memory-traffic run would give. No 2 MiB idea should be priced further before that number exists.",
+    "All displacement ideas vanish or reverse at low thread counts. In the campaign's own @4 replay rows shipped scratch reads only 1,184 DRAM lines a block; hosting the links saves 114 and adds about 5,070 output L3 hits. None of the displacement ideas states this, and an unconditional change would slow 4-thread calls slightly.",
+    "Lease designs have no prediction for the first ten blocks, because no length has been published when construction starts. They need a format-based first guess (level x 100,000), or every worker touches a private link table once and the page refund is lost.",
+    "The price of an L3 store hit on the i9 and of a refetched DRAM line (3 against 17-32 cycles) decide the sign of cache-1, order-1 and order-3. One i9 micro-measurement of those two would settle more ideas than any prototype.",
+    "Tape rotation has a measurable simulated cost that the shipped replay arm leaves out: two tape addresses a worker instead of one add 1,639 (LRU) or 1,153 (random) DRAM reads a block. So the shipped replay rows are too low, and reusing the most recently finished buffer first, or having the builder finish its block, has a small cache value apart from pages.",
+    "Best non-overlapping sum without 2 MiB output is roughly 0 to 6 ms of 125.77, centred near 2-3 ms. Only pages-2/outsider-1 could exceed that, and its sign is unknown. Nothing here approaches 83.88 ms, which agrees with BOUNDS.md."
+   ]
+  },
+  {
+   "check": "exact",
+   "verdicts": [
+    {
+     "id": "pages-1",
+     "verdict": "stands",
+     "reason": "I found no input or interleaving that changes bytes, errors or safety. Once next == pending.len(), take() can only hand out Finish work, and Buffer::finish reads only the Buffer. mem::take on the worker's &mut Decoder is safe Rust. A Buffer is pushed only after finish returned and its borrow of the output ended. Three corrections to the text. (1) 'On need != 0 nothing is retired' is not true as stated: a decoder can be retired before a later finish finds the destination too small. That is harmless, because next never goes back, so the growth epoch plans nothing, but State::rebind must carry the retired list. (2) The last finisher also calls take(), gets None and would 'pop before exit', so it frees on the critical path unless front == len is excluded. (3) Popping must happen under the lock and dropping outside it. For the optional reserve, Vec::reserve aborts on failure like today's resize. No unsafe code. The price is not mine to confirm: two VM nulls stand and LEDGER section 2 says only the i9 can decide.",
+     "evidence": "src/placed/contiguous.rs:349-383 (take), 385-412 (worker), 283-300 (finish reads pre/program only), State::rebind; budget.rs drop(carry) after the loop. dead-ends.tsv rows for epoch-edge-scratch-ownership and local-finish-schedule T are both null.",
+     "corrected_net_low": -0.3,
+     "corrected_net_high": 2
+    },
+    {
+     "id": "pages-2",
+     "verdict": "weakened",
+     "reason": "The bytes are safe: MADV_HUGEPAGE never changes contents and untouched pages still read zero. The claims around it are too strong. (a) The buddyinfo count is a snapshot, not a reservation. Another process can take the blocks between the read and the faults, and the listed free blocks include highatomic, CMA and below-watermark ones an ordinary fault may not get. A stall already in flight cannot be undone, which is how arm G failed. So 'supply-metered' lowers the risk of direct compaction and does not remove it. (b) 'Advise from the page holding the allocator header' reaches outside the Vec's allocation. try_zeroed goes through the program's global allocator, so with jemalloc, mimalloc or a user arena that page and the VMA belong to other objects, and the advice outlives the Vec. Only the aligned interior of [ptr, ptr+n) is defensible, and that splits the VMA. (c) The advice stays on the returned Vec, so khugepaged may collapse the 4 KiB remainder after the return and the caller's later growth inherits it. Unsafe needed: one extern madvise declaration (src has no libc dependency) and a pointer-range proof. budget.rs is safe Rust, so it belongs beside demand_zero.rs with B5. The owner's reopening conditions are still unmet.",
+     "evidence": "src/demand_zero.rs uses alloc_zeroed through the global allocator; grep finds no madvise or libc dependency in src or Cargo.toml. owned-huge-first-touch/README.md: G failed because 'stalls already in flight are paid before the guard acts', and conditions 2 and 3 are open. replay/README.md prices shared 2 MiB extents at 3.0-5.7 ms of refetch (2.4-4.6 random). No fragmentation run was made by me.",
+     "corrected_net_low": -8,
+     "corrected_net_high": 11
+    },
+    {
+     "id": "pages-3",
+     "verdict": "weakened",
+     "reason": "Bytes can be kept, but the build has two contract traps the idea does not name. (1) A 2 MiB-aligned zeroed allocation through Rust's allocator is not lazy. For alignment above 16 the allocator allocates and then writes zeros over the whole range on the calling thread, before any advice could be given. My run touched all 16,385 pages of a 64 MiB range at align 4096 and 2 MiB, against 17 at align 1. It must over-reserve with align 1 and choose the aligned offset inside. (2) A Vec cannot be built from a carved range, because dropping or growing it breaks the allocator contract. Every field that is a Vec today must become a slice: edges (grown at open.rs:764 and in grow_edges), rle, ranks, the symbols moved by mem::take into the block, and the slots/widths/long that Program::capture mem::swaps with the kernel. Those kernels are shared with every other route. 'A block that would exceed an offset's room uses an ordinary Vec' therefore needs an enum or a second code path at each site. With typed split_at_mut on one u64-aligned block most of it is safe; carving mixed u8/u16/u32/u64 lanes needs align_to or raw casts.",
+     "evidence": "Scratch test SCRATCH/wave1/safety/al.rs: align 1 -> 17 pages, align 4096 -> 16,385, align 2 MiB -> 16,385 pages touched (24.9 ms on this VM; page count is the evidence, not the time). src/open.rs:275-281, 764-765; program.rs capture swaps; contiguous.rs plan mem::take(&mut self.syms).",
+     "corrected_net_low": -2,
+     "corrected_net_high": 1
+    },
+    {
+     "id": "cache-1",
+     "verdict": "weakened",
+     "reason": "The placement rule can be exact, but the idea understates what is at stake and what must be sized. (1) Memory safety, not only correctness, rests on the lease table. chase_pages reads links through links_ptr.add(idx) with no bound check, trusting that all m entries were wired below m. If any finish writes into a live lease, output text becomes an index of up to 2^bits - 1 and the read goes out of bounds. Today that is impossible by borrow; here it becomes a hand proof (B5). (2) The lease is specified as 4m bytes. The kernel needs max(17*ns+12, m) words, because strips, image order and the node arena are built in the same buffer before wiring. On Wikidata x1 m was the larger in all 232 attempted blocks, but near the strip cap (16,384 strips) it is 278,540 words = 1.11 MB, more than a block's output. A 4m lease then panics in split_at_mut or an assert, and catch_unwind turns that into a refused attempt. The lease must be sized by the true need, else private. (3) A borrowed slice cannot grow, so the fallback after a refused capture (try_program, invert_and_unrle_runs) must run on a private Vec with the lease released first. (4) The destination and lease must be aligned up to 4. (5) The slice must not be stored in the Decoder, which outlives the epoch and the growth realloc. It should be passed as an argument with a drop guard. Deadlock: none found, because a lease holder returns to take() after publishing; but a waiter is woken only when i == front, so lease release needs its own notify. Growth epochs are safe if leases end before the join. Stale link bytes past the final length are truncated.",
+     "evidence": "src/open/out_tail_tour.rs run_out_u16_v2_fast (*links_ptr.add(idx), SAFETY '(e & mask) < links.len()'). src/open.rs:762-767 need = max(5*ns + 4*nodes_most(ns), m); endpoint.rs:633 nodes_most = 3*ns+3. Instrumented scratch build on wikidata.bz2: 232 full blocks, m median 101,980 and max 231,600; need == m in all; 3 of 232 do not fit 4m+16 KiB inside a block; ns max 5,264. contiguous.rs:397 notifies only for the front block.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 2.8
+    },
+    {
+     "id": "cache-2",
+     "verdict": "stands",
+     "reason": "Exact and safe. Length, contents and every bound in front() are the same, the test already passes a 0xA5-filled buffer so zeros are not relied on, and allocation failure aborts as resize does. No unsafe code. Built in a scratch copy: hashes equal on Wikidata x1 and on a mix of 1..9 levels, 40 streams of 97 bytes and a large tail. The size is smaller than claimed and mostly first-call only. Minor faults fell by about 1,700 on the first x1 call of a process, not 2,250. On the second call it was about 1,200, and later calls show no steady gain. After the first free glibc raises its mmap threshold, the next calloc comes from a recycled arena heap, and calloc then clears the dirty chunk in full.",
+     "evidence": "Faults per call, ten workers on 4 CPUs, five calls in one process, three repeats: shipped first call 64,296 / 64,232 / 64,473; changed 62,609 / 62,728 / 62,701. Later calls overlap (62,040 vs 59,163; 62,070 vs 62,470; 64,239 vs 63,683). al.rs in one thread: vec![0; 1.39 MB] repeatedly touches 1, 34, 2, then 337 pages. glibc 2.39. Price: 1,700 x 1.142 us / 10 + 1,700 x 0.15-0.2 us + fill.",
+     "corrected_net_low": 0.2,
+     "corrected_net_high": 0.65
+    },
+    {
+     "id": "algebra-1",
+     "verdict": "weakened",
+     "reason": "The placement idea is exact but the protocol as written has three holes. (1) Growth epochs are not covered. When the next block does not fit, take() sets need and every worker must leave the epoch with no borrow of the output. Today unplaced blocks wait in State.pending and survive. Here up to ten chased blocks sit in per-worker tapes while their owners wait for a place, so each must be moved into carried state before the join, and every parked slice must be spelled before the join or it dangles across the reallocation (the borrow checker would reject it). A waiter that ignores need hangs; one that simply returns loses a planned block, and since next never goes back the attempt cannot complete. (2) 'Runts never hold a spare or a window place' removes the memory bound. The window is what limits hostile look-ahead. With up to 16,384 candidates of just under 65,536 rows behind one slow block, uncapped runt buffers reach about 1 GB. A runt count or byte cap is needed. (3) Not every full block goes through the tape. When capture refuses, the shipped plan falls back and returns the length from rle::plan. A legal block whose permutation has several cycles is refused by trace_cycle only after edited_length returned, and a crafted one can have a different true length. Abandoning the attempt is exact, but it turns an accepted input into a whole second decode. No deadlock in the plain case: the lowest unplaced block is always already taken and never waits. No unsafe code if slices are parked in a safe ledger.",
+     "evidence": "src/placed/contiguous.rs:356-361 (need), rebind comment 'a pending block has no assigned destination', budget.rs attempt_with loop; MAX_BLOCKS = 16,384 and 'Bound the speculative metadata even for hostile dense false magics'; Decoder::plan fallbacks after try_program_ranks; trace_cycle in out_tail_tour.rs returns None after the chase. local-finish-schedule E/O is null.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 1.8
+    },
+    {
+     "id": "algebra-2",
+     "verdict": "stands",
+     "reason": "Exact. clmul_update already keeps four lanes that are congruent to the prefix after every 64 bytes, so stopping at a multiple of 64 and resuming runs the same loop. Conditions to write down: fold only up to floor((d - at) / 64) * 64, because bytes past d are vector overshoot that a later word rewrites; keep a 'not started' state, since the initial 0xFFFFFFFF enters the first lane once; let one long word carry d far past a tile; reduce and compare before the block is accepted. Tiny blocks and CPUs without PCLMUL keep the table route. Unsafe needed: a new resumable target_feature function in crc.rs that loads and stores the lanes, with its aarch64 twin or a fallback, behind a safe wrapper because program.rs forbids unsafe code. The gain stays below what can be resolved.",
+     "evidence": "src/crc.rs:134-184 (lanes, state xor into x0, table finish of 64 bytes plus remainder); program.rs emit: CRC over dst[at..d] after each page, #![forbid(unsafe_code)] at line 3. Not built or tested by me.",
+     "corrected_net_low": -0.2,
+     "corrected_net_high": 0.6
+    },
+    {
+     "id": "algebra-3",
+     "verdict": "refuted",
+     "reason": "The author's own central estimate is about zero and nothing supports a positive one. The safety story is also incomplete. (1) The fallback 'rewrites its own slice' only if the fallback's length equals the published one. A legal multi-cycle block is refused by trace_cycle, and a crafted one can have a different true length, so the only sound answer is to abandon the attempt. (2) A resolved-prefix walker follows follower[] before all 96 segments are known, so it must detect a return to the root itself. Without that a short cycle is spelled again and again until the slice bound refuses it. (3) It mixes destination writes and dictionary reads into run_out_u16_const_bits, a raw-pointer loop whose B5 proof today covers link reads only. That is a new unsafe kernel with overshooting stores near the end of the slice. (4) It depends on algebra-1, whose growth-epoch handling is missing.",
+     "evidence": "out_tail_tour.rs trace_cycle runs after complete == N, and the visited check exists only there; run_out_u16_v2_fast and run_out_u16_const_bits SAFETY text; the idea's own price basis gives switching cost 0.5-0.85 ms against a 1.3% ceiling. chase-lane-drain and chase-prefetch-under-spelling are both STOP.",
+     "corrected_net_low": -1,
+     "corrected_net_high": 0.3
+    },
+    {
+     "id": "order-1",
+     "verdict": "weakened",
+     "reason": "Same memory-safety exposure as cache-1, plus early publication, which widens it. (1) Once a block's length is published, front can pass it while its own chase still reads its leased links. Leases of earlier blocks must therefore block assignment too, and the builder's exact slice may overlap its own live lease. Two live &mut to the same bytes is undefined behaviour, so the slice may be formed only after the lease ends. The ledger must hold raw ranges with one provenance, not split_at_mut pieces. (2) The chase's unchecked reads mean one lost check is an out-of-bounds read, not a wrong byte. (3) The table is not 4m bytes: the buffer needs max(17*ns+12, m) words. (4) 'A block whose chase then fails must cancel the attempt, as a failed plan does now' is not what happens now. A refused capture falls back to try_program and then invert_and_unrle_runs and still succeeds, so legal periodic blocks would lose the direct route and be decoded twice. (5) At a growth epoch, blocks with published length but no room need a Program buffer to be carried, so the pool cannot be sized on 'builder always finishes'. The price is also reduced: own-worker finish alone is a recorded null, and the 2,000 buffer pages are a model result.",
+     "evidence": "src/placed/contiguous.rs Decoder::plan (fallback chain after try_program_ranks returns None); out_tail_tour.rs:987-992 SAFETY and *links_ptr.add; open.rs:762-767. Measured on wikidata x1: 232 of 233 blocks took the ranks route, m max 231,600 words, 3 to 5 of 232 do not fit their own slice with a 16 to 64 KiB guard. replay/README.md: links hosted 7,308 against 11,239 lines. dead-ends row local-finish-schedule E/O null.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 2.6
+    },
+    {
+     "id": "order-2",
+     "verdict": "weakened",
+     "reason": "The rank-buffer half is cache-2: exact, safe and worth its first-call faults. The link half is exact only if the resize stays behind it, and I measured no gain from it. The 'dense-cap bound' of 0.27 x 900,000 = 243,000 words is not a bound on this buffer: 17*ns+12 reaches 278,540 words at the strip cap and DENSE_M is 256,000. A fixed reservation without the growth path would panic. 'Cannot be worse than today' is also false for repeated calls: calloc from a recycled heap clears the whole reservation, 972 KB, where today's resize writes only the need (median 408 KB on x1). In a scratch build, adding the links change to the rank change moved first-call faults by -218 to +153, that is, nothing. The combined first-call drop was about 1,670, under the idea's own kill line of 2,000 pages on x1.",
+     "evidence": "Faults on the first x1 call, ten workers: shipped 64,296 / 64,232 / 64,473; rank change 62,609 / 62,728 / 62,701; rank and links 62,625 / 62,513 / 62,854. Output hashes equal in all calls and on the mixed-level, tiny-stream file. need bytes on x1: p50 407,920, p90 675,584, max 926,400. src/open.rs:2341-2343, endpoint.rs:633. x4 not run.",
+     "corrected_net_low": 0.2,
+     "corrected_net_high": 0.65
+    },
+    {
+     "id": "order-3",
+     "verdict": "weakened",
+     "reason": "It can be written in safe Rust, but the stated invariants miss cases. (1) The slice is not n bytes long. The post-RLE1 length can be shorter than the rows, down to 4/5 of them for runs with count byte 0; on Wikidata it was up to 1,183 bytes shorter. The shipped checks bound the tape by n (pages*512 <= n), so they must be redone against the slice length, else page_start underflows and the chase panics. That is caught, but it is a refused attempt. (2) A capture refused after the slice is assigned may no longer fall back, so legal periodic blocks the shipped route accepts would send the whole input to production. (3) The slice is held across the chase. If the block does not fit, the tape must go to a Program buffer that survives the growth epoch; the text covers only 'place not known'. (4) Pages lie in chain order, not address order, so the only cheap 'lowest live tape byte' is the bottom of the whole tape. Evacuation then takes everything still unread, as try_walk_direct does, and it needs the links intact, so this excludes link hosting. Bounds: evacuated codes are at most m u16, which fits 4m bytes of links. No new unsafe code is required, but emit's split point must move so the source page and destination never alias.",
+     "evidence": "program.rs capture: 'pages * U16_PAGE_BYTES > n' and record(bytes > n); page_start(n, p) = n - (p+1)*512; end - n over 232 x1 blocks: min -1,183, median -15, max 191. out_tail_tour.rs evacuate_to_edges_u16 and back_top. Decoder::plan fallback chain.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 1.3
+    },
+    {
+     "id": "outsider-1",
+     "verdict": "weakened",
+     "reason": "Advice alone cannot change bytes, but the explicit first touch can if its ownership rule is loose. A 2 MiB extent spans about 2.3 blocks. Its base byte belongs to the first block that overlaps it, and only that block's owner may write there. 'One zero byte into still-zero bytes of an unassigned or owned extent' is not checkable: if any other worker makes the touch, it races with the owner's spelling and can put a zero into finished output, which is both a data race and a wrong byte that the CRC may already have passed. Safe form: the block whose slice contains the base touches it, inside its own slice, before spelling. Touching the unassigned tail would hold the pool lock through a 2 MiB clear. Exactly-one-toucher is then still only a performance claim, since the next block can fault the extent first. Admission is not sound as claimed. The count is racy and global, not per cgroup, NUMA node or migrate type, and a fixed reserve of 64 blocks proves nothing. The required compact_stall = 0 test under partial fragmentation has not been run. Unsafe: an extern madvise call. Condition 2 of the owner's reopening rule is open.",
+     "evidence": "contiguous.rs take() assigns contiguous slices in block order, so exactly one slice contains each extent base; budget.rs has no unsafe today. owned-huge-first-touch/README.md arms A/R/G and reopening conditions. replay/README.md: with neighbours sharing 2 MiB extents, 5,223-5,260 output lines a block refetched and 3.0-5.7 ms given back, above this idea's charge at LRU.",
+     "corrected_net_low": -8,
+     "corrected_net_high": 11
+    },
+    {
+     "id": "outsider-2",
+     "verdict": "weakened",
+     "reason": "As written it fails before any worker starts. 'One 2 MiB-aligned zeroed allocation of about 64 MiB' through Rust's allocator is written with zeros in full by the calling thread, because calloc is used only for alignments up to 16. That is about 16,384 serial first touches with 4 KiB pages, before the advice is given, and at 1.14 us each about 19 ms on x4. It is repairable by reserving 66 MiB at alignment 1 and using the aligned part. The rest is an ownership rewrite, not a data hazard. Lanes from split_at_mut are disjoint, but Vecs cannot be made over them, and the growth sites, mem::take of the symbols and mem::swap of slots/widths/long between kernel and Program all assume Vec. A 512 KiB tape slot does not cover the format: at m = 243,000 the tape needs about 535 KB, so the fallback is reachable and must be tested. 'No stage may assume zeroed contents' is a new obligation on code that today gets zeros from resize. The arena must outlive every Program across growth epochs and be dropped after carry. Tiny inputs would reserve 64 MiB for a few blocks, which RLIMIT_AS can refuse; the stated fallback covers that.",
+     "evidence": "al.rs: alloc_zeroed(64 MiB) touches 17 pages at align 1 and 16,385 at align 2 MiB. program.rs capture: pages = m / PAGE_CODES + 96 + 2, 512 bytes each, 2 bytes a code. program.rs:86-88 swaps; open.rs:275-281 growth; budget.rs drop(carry).",
+     "corrected_net_low": -1,
+     "corrected_net_high": 4
+    }
+   ],
+   "missed": [
+    "Any design that lets scratch links live in the output (cache-1, order-1) turns a placement bug into an out-of-bounds read, because the chase follows links with no bound check. A cheap protection to price first is a scan of the m wired links (AVX2 max of e & mask) after the lease is taken. It does not protect against a later overlapping write, so the ledger itself needs a model-checked test (loom-style or Miri with forced interleavings).",
+    "Early length publication (algebra-1, algebra-3, order-1, order-3) changes what a refused capture means. Today a refusal falls back to the records route inside the same plan and the input is still accepted. After publication the fallback length must be proven equal or the whole attempt abandoned. A test set is needed: periodic files whose last block is an exact repeat, crafted multi-cycle blocks, blocks where trace_cycle refuses, and blocks whose post-RLE1 length is shorter than n.",
+    "None of the early-length ideas describes the growth epoch (need != 0). The rule should be: every assigned slice is spelled before the join, every chased but unassigned block is moved into carried state, and every waiter wakes on need as well as on failed. Test with attempt_capped and attempt_within at small reserve values, 1 to 10 workers, and a highly repetitive input.",
+    "First-call fault savings do not carry to later calls in one process. After the first free, glibc serves these buffers from arena heaps, where calloc clears recycled memory in full. Every calloc-based idea should report calls 1 and 2+ separately, and the i9 benchmark's call pattern decides which one counts.",
+    "Rust's alloc_zeroed is lazy only for alignment up to 16 on x86-64 Linux. Any 2 MiB-aligned output or arena must be over-reserved at alignment 1 and aligned by offset.",
+    "The link buffer's real size is max(17*ns + 12, m) words, not m, because strips, image order and the elimination arena share it. On Wikidata x1 m dominates in all 232 attempted blocks (strips at most 5,264), so the replay counts hold there, but strip-heavy input up to 16,384 strips needs 1.11 MB and must take the private path.",
+    "Observations checked against source: workers leave take() as soon as the last finish is assigned while finished buffers still go to the free list (correct); valid() requires next == bits.len(), so one false magic refuses the whole attempt (correct, contiguous.rs); the rank buffer is zero-filled at ranks.rs:341-342 (correct; 343 in one note is off by one)."
+   ]
+  },
+  {
+   "check": "prior",
+   "verdicts": [
+    {
+     "id": "pages-1",
+     "verdict": "refuted",
+     "reason": "Already built, twice, and stopped twice. The stated new premise (b), that only workers with nothing left to do pay for the free, is what the second build did. Its `retire` runs when a worker leaves with every block placed. The worker drops its own Decoder, then pops spare buffers from the shared list one at a time off the lock, and `give_back` drops finished buffers once next == pending.len(). What is left as new is small: the last finisher hands its one Decoder to a peer, and workers sleeping in take() may also free. Premise (a), more scratch at ten workers than at four, is real, but the campaign's own ledger already states it and says the route is not to be reopened on it. The optional part (reserve each scratch vector once) was built in call-scratch-acquisition, which Louis parked.",
+     "evidence": "dead-ends.tsv:263 'worker-owned teardown ... (each worker frees its scratch and spare buffers before the join) STOP ... Serial time after the join fell 1.24 to 0.22 ms on text but CPU rose 2-3% and the call did not shorten. Independent replication of epoch-edge-scratch-ownership (#3912).' local-finish-schedule/candidate.patch: 'Each worker frees its own scratch and takes spare buffers one at a time, so their pages are unmapped by all the workers while the last blocks finish'. epoch-edge README: a free release (`leak`) read 1.005 [0.991, 1.020] on x4. LEDGER.md section 2: 'It is not a route to reopen here without a new premise.' Optional part: origin/claude/project-thread-pioo0h, commit 12e56299e3c, #3987.",
+     "corrected_net_low": 0,
+     "corrected_net_high": 1.9
+    },
+    {
+     "id": "pages-2",
+     "verdict": "weakened",
+     "reason": "One owner per extent and buddyinfo admission are both prior art (arms R and A). Admission without the reactive guard is named in that record as an unscreened candidate repair, as the idea says. What is new is narrow: metering stretch by stretch with a falling count, never re-advising, and advising the whole mapping. I found no earlier trial of those three, so the narrow premise is genuine, but it answers only reopening condition 1. The falsifier has partly been run already: the campaign's committed global-2m replay adds about 9,400 to 13,900 DRAM reads a block under LRU, inside the idea's stop line but worth 3 to 8 ms at 17 to 32 cycles a line. Same idea as outsider-1; count it once.",
+     "evidence": "dead-ends.tsv:275 (A): 'Passed fragmentation (1.023 ... never advised) ... The guard gave up in 59 of 64 admitted calls ... admission without a guard was not timed.' owned-huge-first-touch/README.md: 'ruled out i9 time for this design as it stands', and the same 59% share of 12.5 ms 'would be 7.4 ms ... a projection, not a budget'. data/replay-2.txt: global-4k scratch DRAM 11172, output DRAM 11, written back 24633; global-2m 15362, 5223, 33285. data/replay-1.txt: global-2m 16927, 8143, 37958. i9 precedent for zeroing about 880 KiB ahead of the writes, dead-ends.tsv:256: x4 1.0373 [1.0181, 1.0568].",
+     "corrected_net_low": -5,
+     "corrected_net_high": 8
+    },
+    {
+     "id": "pages-3",
+     "verdict": "weakened",
+     "reason": "Huge pages for worker scratch have been proposed and killed before (R2-B3) and tried as glibc hugetlb=1 (row 52, and again on the direct route). The premise is partly genuine: row 52 dismissed the fault side because the older route had 'no churn to remove', and the direct route does fault 12,000 to 15,000 scratch pages a call. But about 27% of those pages can go without any huge page, as call-scratch-acquisition showed before it was parked, and the free-side saving is the twice-stopped teardown money. No earlier trial of a small metered slab per decoder found. Overlaps outsider-2.",
+     "evidence": "docs/journal/2026-12-18-neon-projected-ideas-round2.md:113 'R2-B3 2 MiB MADV_HUGEPAGE worker arenas (edges + links + out) ... ~1.5% whole decode ... kill'. dead-ends.tsv:52: OpenCells W 1.0044 [0.981, 1.027], 'THP raises 8T RSS 1.019x'. chunk-congruent-placement/README.md: '2 MiB pages for all heap memory (glibc's hugetlb=1) change no planning stage by more than about 3%'. bench-direct-output-hugetlb-i9 (#3703), registered and never run, uses hugetlb=1, which advises every large glibc chunk, scratch included.",
+     "corrected_net_low": -1,
+     "corrected_net_high": 0.9
+    },
+    {
+     "id": "cache-1",
+     "verdict": "weakened",
+     "reason": "Building a block's working data in its own unwritten output is old: it shipped in 0.5.25 on the other routes and was tried on this route in row 279, arms 3 and 4. The place prediction is also row 279's. The lease is genuinely new: I found no earlier scheme where a wrong guess costs only cache residency or a deferral, and no earlier trial that hosts the links alone. But the mechanism that decides the payoff, dead scratch lines costing time on the i9, is what #3936's registered and unrun recipe tests, and row 279 reopens only on that result. The idea also reports missing its own random-replacement bar in three of four settings. host-edges was already a campaign replay arm. order-1 is the same idea plus early length.",
+     "evidence": "dead-ends.tsv:279: 'rescue: build it inside its own output pages ... 0.975, 0.971, 1.000, no interval below 0.97 ... Scope excludes the i9's smaller caches, where building in the output pages would save about 7,450 simulated last-level misses a block (#3936 tests the same lines)'. Its README: 'Reopen if #3936's i9 run shows that dead scratch lines cost a resolved share of a call.' docs/site/blog/2026-12-22-unwritten-output-as-scratch-space.md (shipped 0.5.25). data/replay-1.txt: scratch DRAM 11239 to 7308 (LRU) and 15172 to 11462 (random), output L3 hits +5,084 and +4,775.",
+     "corrected_net_low": -0.3,
+     "corrected_net_high": 2.8
+    },
+    {
+     "id": "cache-2",
+     "verdict": "refuted",
+     "reason": "The same change to the same variable has been built, tested and parked. The new premise, 'this buffer arrived later, with front-ranks', is false: it is the decoder's `s.rle` work area, and call-scratch-acquisition found it zero-filled whole and used in part before front-ranks landed, then replaced the fill with a lazily zeroed vector at a full block's bound. front-ranks only made the buffer larger, 348 pages instead of about 220, so the page saving is now somewhat bigger. That is a bigger count, not a new mechanism. Louis parked the change unless a revised scope offers a separately justified material gain, and the idea itself says x4 cannot resolve it. It remains a cheap, probably real fraction of a millisecond, and A2's patch does not touch this buffer.",
+     "evidence": "origin/claude/project-thread-pioo0h, commit 12e56299e3c (24 December, not merged): 'construction's work area and the page tape are supplied lazily zeroed at a full block's bound, never zero-filled, doubled or grown', in code `s.rle = crate::demand_zero::try_zeroed(rows + WORK_SLACK)`. Its README: 'construction's work area | 9.0 | 900 kB a worker, zero-filled whole, used in part'; extra faults 0.73 of base at ten workers; x4 time 0.999 [0.954, 1.046] and 0.984 [0.934, 1.035]; 'Parked by Louis, 24 December 2026. #3987 stays unmerged'. front-ranks (#3940) merged 25 December.",
+     "corrected_net_low": 0.2,
+     "corrected_net_high": 0.7
+    },
+    {
+     "id": "algebra-1",
+     "verdict": "weakened",
+     "reason": "The core has an i9 result the idea does not cite. Arm Q3 (qearly) published the length before the chase, claimed the slice, ran the chase into worker-local scratch, and spelled at once from the worker's own dictionary with no swap. Against the deferred form that shipped it gained nothing on x4 and was slower on x1. Taking runts off the full-size buffers, and taking the buffer late, was built in call-scratch-acquisition and parked. The claim that early length, runt exemption and a small window were never combined is literally true: Q3 kept the queue for blocks not at the front, 718 of 932 on the VM. So the residue is waiting instead of planning ahead, and small windows have starved the pool every time.",
+     "evidence": "docs/journal/2026-12-17-bwt-interval-rle1-tilecrc-spell-readback.md (i9, 16 pairs, x4): 'Its API ratio to qbase was 1.0046 [0.9966, 1.0127] ... Earlier publication and direct spelling together yielded no demonstrated incremental call gain'; x1 qearly/qbase 1.0126 [1.0054, 1.0198]. followup/README.md: 'fast_pre_p1 = 175, fast_post_p1 = 39, pending_queued = 718'. dead-ends.tsv:264: 0.987 [0.958, 1.019]. local-finish-schedule README: a window of one starves (1.267); 44 buffers to 15 'removes 27% of the scratch pages'. R2-B5: 'Q=12 causes +41.31% makespan regression'.",
+     "corrected_net_low": -0.8,
+     "corrected_net_high": 1.3
+    },
+    {
+     "id": "algebra-2",
+     "verdict": "refuted",
+     "reason": "The claimed new premise, in-place tiles with the four unreduced lanes carried and one reduction a block, was built and measured as arms C4a to C4c at 4, 8 and 16 KiB. All three lost to writing the block and folding it afterwards. That workload copies pieces rather than spelling codes, so it is not an exact test of Program::emit. But the 8 KiB tile on this route was also priced and set aside, with fresh-page timings flat between 8 and 32 KiB. EW_T16 indeed has no recorded row, as the idea says.",
+     "evidence": "research/composition-probes/unreduced-weight-algebraic-crc/PROTOCOL.md:71 'C4_tiled_gather_clmul: gather into dst with L1d-hot 4 KiB / 16 KiB tiled continuous 4-lane 64B CLMUL (carrying x0..x3 across tiles, 1 reduction per block)'; README: C1 gather then whole CRC 106.04 ms against C4a..c 112.35 to 113.75 ms. research/explorations/first-call-output-memory/PRICING.md:47 'TILE=8 KiB ... fresh_write_crc8k vs crc32k = 192.8 vs 192.4 ms (flat!). Ceiling <= 1-2% ... Not selected'. Also dead-ends.tsv:184 (arm C) and 206 (V2).",
+     "corrected_net_low": -0.4,
+     "corrected_net_high": 0.4
+    },
+    {
+     "id": "algebra-3",
+     "verdict": "weakened",
+     "reason": "I found no earlier trial of spelling a block's own resolved prefix in its chase's idle lanes, and it meets the wording of chase-lane-drain's reopening condition. But both neighbours bound it: free anchors save at most 1.3% of the call, and mixing spelling with chase steps cost more than it hid at the i9's hop price. It also depends on publishing the length before the chase, which gained nothing on the i9. The proposer's own centre is zero.",
+     "evidence": "dead-ends.tsv:272: 'Free anchors would still save at most 3.0% of record + emit and 1.3% of the fresh call ... Reopen only for a way to fill idle lanes without new segments.' dead-ends.tsv:276: 'best 1.140-1.203 with links in L2 ... breaks even about 1.9 ns a hop beyond L2-resident links, and the i9's whole chase is about 0.98 ns a hop.' Its README: 0.4 to 0.7 ns a hop of switching cost. Prerequisite: qearly/qbase 1.0046 on the i9.",
+     "corrected_net_low": -0.9,
+     "corrected_net_high": 0.3
+    },
+    {
+     "id": "order-1",
+     "verdict": "weakened",
+     "reason": "Same lease as cache-1, so the same genuine but narrow novelty: the guess decides sharing, not placement. The other two parts are not new. Publishing the length before the chase with own-worker spelling was arm Q3 on the i9, with no gain on x4 and a small loss on x1. Taking the Program buffer at capture is close to what call-scratch-acquisition built, where a recycled buffer is asked for only after the rows are counted, and that is parked. Predicting the place from 900,000-byte chunks is row 279's idea, so 'no compressor convention is assumed' is overstated; the proposer reports the guess failing on non-Wikidata text. Do not add this to cache-1.",
+     "evidence": "readback 2026-12-17 (i9): qearly/qbase 1.0046 [0.9966, 1.0127] on x4, 1.0126 [1.0054, 1.0198] on x1. dead-ends.tsv:279 and 264. Commit 12e56299e3c: `recycled: impl FnOnce() -> Buffer`, 'Only a block whose rows are counted, and many, takes a recycled buffer.' data/replay-1.txt: host-edges 7308 against 11239 scratch DRAM reads, output L3 hits 5106 against 22; one block of lag (host-edges-lag1) leaves 9574 and adds 5028 output DRAM reads, so the saving goes if the lease lands on another block's pages.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 2.7
+    },
+    {
+     "id": "order-2",
+     "verdict": "refuted",
+     "reason": "The rank-buffer half duplicates cache-2 and was built as change 2 of call-scratch-acquisition, on the same `s.rle` vector, then parked by Louis. The idea cites neither. Its claim that earlier work priced only warm re-zeroing is wrong: that investigation counted first-call residency of cold buffers at ten workers. The links half is the only part I did not find built: call-scratch listed links as 'needed', and row 188 removed their fill without changing faults. Its 1,000 pages are the proposer's own upper bound.",
+     "evidence": "origin/claude/project-thread-pioo0h: call-scratch-acquisition/README.md, 'Construction's work area is supplied once, lazily zeroed, at a full block's bound. Pages it does not write are never touched, and it is not doubled'; table row 'links | 8.0 | 9.6 | needed'; 'Parked by Louis, 24 December 2026'. dead-ends.tsv:188: 'no zero-fill of construction's output buffer and links table ... minor faults unchanged ... KILL'.",
+     "corrected_net_low": 0.2,
+     "corrected_net_high": 0.9
+    },
+    {
+     "id": "order-3",
+     "verdict": "refuted",
+     "reason": "The claimed premise is that early length 'bought only affinity' because the tape stayed in its own buffer. That is not so: arm Q3 published early, took the exact slice, and put the tape in already-allocated worker-local scratch with no separate tape buffer for placed blocks. So the private tape pages and lines were already removed for those blocks, and the i9 showed no gain on x4 and a loss on x1. Putting the tape at the top of the output and evacuating codes into the dead links is shipped code on the other routes since 0.5.25, and row 279's arm 3 built the block in its own output pages. What differs is only which dead memory holds the tape. A2 (#4104) is also about to take part of the same lines.",
+     "evidence": "bwt-interval-rle1-tilecrc-spell/followup/README.md: Q3 'publishes plan.len, peels dst, and advances st.front += 1 immediately, runs Phase 1 into already-allocated worker-local s.rle (... zero buf.pre allocation/zero-fill on fast-path blocks), and emits + tile-CRCs directly from Kernel's L2-hot dictionary into dst'. i9 readback: 1.0046 [0.9966, 1.0127] on x4, 1.0126 [1.0054, 1.0198] on x1. dead-ends.tsv:279 arm 3: 0.992, 0.987, 1.012. src/open/out_tail_tour.rs:1062 (try_walk_direct) and :1140 (evacuate_to_edges_u16).",
+     "corrected_net_low": -0.6,
+     "corrected_net_high": 1
+    },
+    {
+     "id": "outsider-1",
+     "verdict": "weakened",
+     "reason": "Same proposal as pages-2: arm R's ownership with arm A's buddyinfo admission, minus the guard, metered in steps. The metering is new and the unguarded form was never timed, so the premise is genuine for condition 1. The claim that condition 3 is now met is not supported. The record already named the residence risk ('zeroing 2 MiB at a time may push out more'), and the budget rests on borrowed clear rates and a toy model. The campaign's trace-driven replay is less kind: under LRU 5,223 to 8,143 output lines a block come back from DRAM, about 37 to 58% of a block's 14,060, against the toy model's 0 to 3%. That may already trip the idea's own 40% stop line.",
+     "evidence": "owned-huge-first-touch/README.md: 'R without a guard, admitted by free blocks, was not timed', 'It does not meet 3 today', and 'zeroing 2 MiB at a time may push out more'. data/replay-1.txt: global-2m output DRAM 8143 (LRU), 7582 (random). data/replay-2.txt: 5223 and 5260. dead-ends.tsv:197: unconditional advice 1.954x on x4. dead-ends.tsv:256 (i9): 880 KiB populate 1.0373 [1.0181, 1.0568].",
+     "corrected_net_low": -5,
+     "corrected_net_high": 8
+    },
+    {
+     "id": "outsider-2",
+     "verdict": "weakened",
+     "reason": "R2-B3 proposed this arena (edges, links and out on 2 MiB pages) and killed it. The idea is right that the kill counted only TLB misses, so the fault and release side on the direct route is a partly genuine new premise. Two of its claims fail. 'The freeing work is removed rather than moved, which distinguishes this from the closed teardown': epoch-edge's `leak` arm made the release free outright and gained nothing on the VM. And the TLB credit of up to 1.9 ms is contradicted on this route, where huge pages for all heap memory moved no planning stage by more than about 3%. About a quarter of the pages can also be removed with ordinary lazy vectors. Overlaps pages-3 and pages-1.",
+     "evidence": "docs/journal/2026-12-18-neon-projected-ideas-round2.md:113 (R2-B3, 'kill', '10W has 0% STLB overflow', 'RSS breach confirmed in Row 50'). epoch-edge-scratch-ownership/README.md: 'leak: the release made free (oracle)' 0.998 [0.981, 1.016] on x1, 1.005 [0.991, 1.020] on x4; 'Even a free release gains nothing that can be resolved'. chunk-congruent-placement/README.md: hugetlb=1 changes 'no planning stage by more than about 3%'. call-scratch-acquisition: extra faults 0.73 of base without huge pages.",
+     "corrected_net_low": -0.5,
+     "corrected_net_high": 3.2
+    }
+   ],
+   "missed": [
+    "The most relevant prior result is cited by none of the ideas or observations. Arm Q3 (qearly) of bwt-interval-rle1-tilecrc-spell ran on the i9 on 17 December: length published before the chase, slice taken at once, tape in worker-local scratch, spelling by the same worker from its own dictionary. Against the deferred form that shipped it read 1.0046 [0.9966, 1.0127] on x4 and 1.0126 [1.0054, 1.0198] on x1 (docs/journal/2026-12-17-bwt-interval-rle1-tilecrc-spell-readback.md). It bears on algebra-1, algebra-3, order-1 and order-3. Observations that treat early length as a VM-only null (row 264) should cite this i9 row instead.",
+    "call-scratch-acquisition (#3987) is on an unmerged branch, origin/claude/project-thread-pioo0h, with no row in dead-ends.tsv, so a search of master alone misses it. It made the work area and page tape lazily zeroed at a full block's bound, kept runts off the full-size buffers, and took the recycled buffer late: 27% fewer faults beyond the output at ten workers, time unresolved on x4 and x1, about 3% faster on 1.5 MB files. Louis parked it on 24 December unless a revised scope offers a separately justified material gain. cache-2, order-2, the optional part of pages-1 and half of algebra-1 are pieces of it.",
+    "LEDGER.md section 3 says zero-filling belongs to A2 (#4104). A2's registered patch (origin/research/ten-worker-memory-traffic, a2.patch) changes only the page tape and the small-block swap. It does not touch the fill at src/runs/ranks.rs:342, so the 2,260 unused rank-buffer pages are held only by the parked #3987.",
+    "Duplicates to merge before adding prices: pages-2 with outsider-1; pages-3 with outsider-2; cache-1 with order-1; cache-2 with order-2. pages-1, pages-3 and outsider-2 all claim the same serial free of 2.0 to 2.4 ms.",
+    "The falsifier for pages-2 and outsider-1 has partly been run and committed. data/replay-1.txt and data/replay-2.txt hold a global-2m arm: about 9,400 (second run) to 13,900 (first run) more DRAM reads a block under LRU, 7,600 to 10,800 under random replacement, and 8,700 to 13,300 more write-backs. That is inside pages-2's stop line of 27,000 to 48,000. Whether it trips outsider-1's line (40% of cleared lines lost) depends on the run: 5,223 or 8,143 of about 14,060.",
+    "The observation that no cleared-line residence condition is in the owned-huge-first-touch record is not quite right: its README says zeroing 2 MiB at a time may push out more on the i9's 256 KiB L2 and 20 MB L3. The i9 has also measured a nearby case: populating about 880 KiB before the writes cost 1.0373 [1.0181, 1.0568] on x4 (dead-ends.tsv:256).",
+    "#3936's i9 recipe (bench-output-residency-i9) has no result I could find on origin/evidence or in the queue. It is the shared gate for cache-1, order-1 and order-3: until it runs, nobody knows whether refetching dead scratch lines costs a resolved share of an i9 call. Row 279's README makes that result one of its two reopening conditions.",
+    "Limits of this search: I read master, the fetched branches and hold records, and remote branch names. I did not read pull request pages, and the branches research/direct-handoff-volume and research/shared-cache-residual are not in this clone. direct-handoff-volume was released on 26 December and asked a neighbouring question about hand-off traffic, so its findings could bear on algebra-1."
+   ]
+  }
+ ],
+ "rank": {
+  "ranking": [
+   {
+    "ids": [
+     "pages-2",
+     "outsider-1"
+    ],
+    "name": "2 MiB output pages, admitted a few extents at a time by counting free 2 MiB blocks",
+    "x4_ms": "-8 to +11, sign unknown. Removed: 17.9 ms of fault time at the i9 micro-benchmark's 4,270 cycles, or 22.2 at the in-call 5,308. Charged: clearing 5.8 to 7.1 (rate borrowed from other machines, never measured on the i9) and refetched lines plus L3 store hits 3.1 to 6.4. The -8 is a judgement for a DRAM-bound call or compaction stalls, not a calculation.",
+    "x1_ms": "-2 to +2.8, x4 scaled by output pages (a quarter). Not measured or replayed separately.",
+    "next_check": "Wait for the memory-traffic run already registered for #4104 and read its total GB for the base arm. It costs this campaign nothing, but it still needs Louis's go-ahead to be queued. The campaign predicts 2.70 GB (2.40 to 3.30). The replay adds 0.8 to 1.08 GB for 2 MiB pages, so at the 33.9 GB/s ceiling the call could not be shorter than about 103 to 112 ms at the central value, or 121 to 129 at the top of the range. Close the idea if base traffic is above about 2.9 GB. If it is lower, add a far-end-first clear to the replay (about 15 s an arm on existing traces), then run a preregistered VM screen with partly fragmented memory.",
+    "prototype_now": false,
+    "why": "It ranks first because it is the only survivor that touches the large item, the mandatory output faults, and its next check comes free. It is not the likeliest gain. The two ideas are one mechanism. The metering in steps is new, but it answers only the first of the owner's three reopening conditions. The held-out fragmentation screen has not been run, there is no justified i9 budget, and i9 time is barred for the design as it stands. A free-block count is a snapshot, not a reservation, so it lowers the risk of a stall without removing it. If built, advice must stay inside the Vec's own allocation. Only the block whose slice contains an extent's base may touch it first."
+   },
+   {
+    "ids": [
+     "cache-1",
+     "order-1"
+    ],
+    "name": "Link table leased on the block's own predicted, still unwritten output, with the length published before the chase",
+    "x4_ms": "-0.5 to +2.3. Lines alone are 0.6 to 2.0 ms if an L3 store hit costs 5 to 7 cycles (derived, not measured) and -0.4 to -0.3 if it costs 20 and a DRAM line only 17. The refund of about 2,200 link pages is worth 0 to 0.5 ms and is mostly lost if each worker needs a private table for its first block. Lease cost and deferrals are unpriced.",
+    "x1_ms": "-0.2 to +0.9. Lines scale with blocks, so a quarter of x4. The page part keeps nearly its full absolute size.",
+    "next_check": "First, the same #4104 traffic run. The campaign froze predictions for it and withdraws every displacement price if they miss. Second, only if they hold, log for each block in a ten-thread run the predicted place, exact place, table size and finishing worker, then replay those places. That is one instrumented run of seconds plus about 15 s a replay arm. Kill below 2,000 net DRAM lines a block, or below 85% of full blocks both fitting their lease and finished by their builder.",
+    "prototype_now": false,
+    "why": "This is the best supported displacement idea, and the lease is new: a wrong guess costs residency, never placement. order-1 is the better form, because without early length only 46 to 84% of blocks are finished by their builder in the model. Early length with own-worker spelling was already flat on the i9 (arm Q3, 1.0046 [0.9966, 1.0127] on x4), so all the gain must come from shared lines. At 4 workers the replay shows a loss: 114 fewer DRAM lines against about 5,070 more L3 store hits. The chase reads links without bounds checks, so a lease bug would be an out-of-bounds read. The table needs max(17*ns+12, m) words, not m. Growth epochs and refused captures are not yet designed."
+   },
+   {
+    "ids": [
+     "pages-1"
+    ],
+    "name": "Scratch freed by workers that have run out of work, never by the last finisher",
+    "x4_ms": "-0.3 to +2.1. The archived i9 gap contrast is 1.9 to 2.4 ms, but wall moved by 1.3 to 2.5 ms in those rows, and those arms did not free the scratch at all.",
+    "x1_ms": "-0.3 to +1.8, scaled by freed pages (12,484 against 14,799). There is no x1 row in the archived contrast, so this is inferred.",
+    "next_check": "Replay the pool with real i9 stage times, if a bundle holds them, and see whether idle peers can take at least 80% of the 2.2 to 2.9 core-ms of frees before the last finish. That is seconds of simulation. The present 3.2 to 3.6 worker-ms of slack rests on assumed stage times. If no bundle holds stage times, stop: only an i9 arm could settle it.",
+    "prototype_now": false,
+    "why": "The caller does free every scratch page alone, and the size is supported by i9 rows. But worker-owned freeing was built twice and stopped twice, and the second build already let leaving workers free the spare buffers. What is new is only that the last finisher is excused and sleeping workers help. The ledger says not to reopen without a new premise, and this one is thin. The same money is claimed in part by cache-1, cache-2, algebra-1, order-1, order-2, pages-3 and outsider-2, and can be counted once. The optional up-front reservation belongs to parked #3987."
+   },
+   {
+    "ids": [
+     "cache-2",
+     "order-2"
+    ],
+    "name": "Demand-zero rank queue: do not zero-fill queue pages no block reaches",
+    "x4_ms": "+0.15 to +0.4 on the first call in a process. No steady gain was seen on later calls, where calloc clears recycled memory in full.",
+    "x1_ms": "+0.2 to +0.5 on the first call. About 1,700 pages go. Same limit on later calls.",
+    "next_check": "No more measurement: two checkers built it with equal output and counted it. The next step is a scope decision, whether #4104 takes this line or it stays parked with #3987. The A2 patch does not touch src/runs/ranks.rs:342, although the ledger says zero-filling was handed to A2. Cost: one question to the owner of #4104.",
+    "prototype_now": false,
+    "why": "It is the only survivor with a sign that is nearly certain, one safe branch and no footprint. It is also too small to resolve in time on x4. The honest count is 1,260 to 1,390 pages on x4, not 2,260, because over a whole file one worker reaches 301 of the 348 pages. The same change to the same buffer is already in #3987, which Louis parked unless a revised scope offers a material gain, and this does not. If idle peers free the scratch, about half the saving disappears. Only the rank-queue half of order-2 survives."
+   },
+   {
+    "ids": [
+     "algebra-1"
+    ],
+    "name": "One tape per worker: early length, small blocks exempt, wait instead of planning ahead",
+    "x4_ms": "-1.0 to +1.3, centred near zero. Pages give 0.15 to 0.55 (1,200 to 2,100, not 4,000). Tape rotation was simulated at 0.4 to 1.0 ms, but round robin overstates the shipped last-in-first-out list. Modelled idle time costs 0.2 to 0.4.",
+    "x1_ms": "-0.6 to +0.5. The i9 arm with early length was slower on x1, 1.0126 [1.0054, 1.0198]. The page saving offsets part of that.",
+    "next_check": "Replay the shipped free list as it really runs: log which buffer each block receives in a ten-thread run and feed those addresses to the existing replay, against one tape a worker. One logged run plus about 15 s an arm. Kill below 1,000 DRAM lines a block.",
+    "prototype_now": false,
+    "why": "The combination is new, but its core was flat on x4 and slower on x1 on the i9, and small look-ahead windows have starved the pool before. As written it also has three holes. A growth epoch loses or hangs blocks waiting for a place. Uncapped small blocks remove the memory bound on hostile input. A capture refused after its length is published turns an accepted input into a second whole decode."
+   }
+  ],
+  "closed": [
+   {
+    "ids": [
+     "pages-3"
+    ],
+    "why": "It fails its own stop rule on counts already in the repository. The buffers that would move touch about 51% of the slab's pages on x4 and 46% on x1, against a bar of 80%. Zeroing 60 MiB costs up to 1.86 ms at the DRAM ceiling against about 0.9 ms of faults removed, and the freeing share belongs to pages-1. Reopen only if lanes can be sized to pages really reached."
+   },
+   {
+    "ids": [
+     "outsider-2"
+    ],
+    "why": "The same huge scratch arena as pages-3, in one piece. Lanes at the format's bounds need about three extents a worker, so some 42 extents or 84 MiB. That is about 27 MB more than the 15,000 pages touched today, near 3% of peak memory against the idea's own limit of 1%. Clearing it costs 0.6 to 2.6 ms against 1.6 ms of faults removed. The TLB credit has no support: huge pages for all heap memory moved no planning stage by more than about 3%. What remains is the freeing already counted in pages-1. This is arithmetic, not a run. Reopen if a census shows lanes sized to real use fit two extents a worker."
+   },
+   {
+    "ids": [
+     "order-2"
+    ],
+    "why": "Link-table half only; the rank-queue half is ranked with cache-2. A census with a demand-zero link table left 2,185 to 2,208 pages against 2,176 to 2,212, so those pages are really used. The proposed fixed size is also too small for the format, 243,000 words against up to 278,540. The idea's own bar of 2,000 pages failed on both x4 and x1."
+   },
+   {
+    "ids": [
+     "order-3"
+    ],
+    "why": "Dominated, and close to its own bar. Hosting the tape saves 2,821 DRAM lines a placed block against 3,931 for hosting the links, and the two exclude each other because evacuated codes need the dead links. Averaged over all blocks it saves 1,550 to 2,260 lines before a copy of 85 to 110 KiB that the replay does not charge; the bar was 1,500. The nearest i9 arm took the exact slice early, kept the tape in worker scratch and gained nothing. Checked range -0.4 to +1.3 ms. Reopen only if link hosting is ruled out and the memory-traffic predictions hold."
+   },
+   {
+    "ids": [
+     "algebra-2"
+    ],
+    "why": "Closed for size, not disproved. The exact part cannot exceed 0.39 ms on x4: 0.043 ns a byte measured against a port bound of 0.0384. The net is -0.2 to +0.4 ms, which no timing here can resolve. Carried lanes with 4, 8 and 16 KiB tiles lost to a whole-block fold in an earlier study, although that workload copied pieces rather than spelling codes. The long-word CRC work (#4101, #4105) would take part of the same bytes."
+   },
+   {
+    "ids": [
+     "algebra-3"
+    ],
+    "why": "No supportable positive price; the proposer's own centre is zero. The ceiling is 1.3% of the call only if all the spelling is hidden, while switching alone costs 0.5 to 0.85 ms. It needs the place known during the chase and adds a new unsafe loop. It also inherits the unsolved growth-epoch and refused-capture cases of early length."
+   },
+   {
+    "ids": [
+     "pages-1"
+    ],
+    "why": "Optional part only: reserving each scratch vector once at its format bound. It was built in call-scratch-acquisition (#3987), which Louis parked. Its saving on about 200 mremaps has never been priced."
+   }
+  ],
+  "unasked": [
+   "Main question not asked: what is the kernel doing in the call that is not a page fault? The i9 record leaves 239 M kernel cycles, 49 core-ms or 4.9 ms of wall at 0.5.35, above faults times the micro-benchmark's price (docs/journal/2026-12-23-contended-first-touch.md). That is more than any survivor here except 2 MiB pages could save, and no idea addressed it. Candidates are futex wakes from notify_all on every finish, scratch mremap and munmap with their TLB interrupts, and thread start and exit. A first step is a per-call count of system calls and wakes at ten workers on the VM, which takes seconds. It gives counts, not a price.",
+   "Second question not asked: can the ten workers' stages be arranged so that less is live in the shared cache at once? In the replay a block refetches 6,164 scratch lines at eight workers and 11,239 at ten under LRU (11,995 and 15,172 with random victims). Every idea moved or shared buffers. None treated the mix of stages in flight, or each block's own working set, as the variable. The registered 8-thread against 10-thread traffic reading tests the premise.",
+   "No idea in this wave deserves a prototype now. The most useful next event is the memory-traffic run registered for #4104, which decides both the 2 MiB idea and the leased links. As of my fetch its queue item was open and waiting for Louis's go-ahead, and I found no result on origin/evidence.",
+   "Without 2 MiB pages, the survivors do not add up. Freed pages are claimed several times, and early length is shared by two of them. A non-overlapping sum is roughly 0 to 5 ms of 125.77, centred near 2. Even with 2 MiB pages at their best, nothing here reaches 83.88 ms, which agrees with BOUNDS.md.",
+   "Two campaign records need correcting. LEDGER.md section 3 says about 122 of 348 rank-queue pages are used and 2,260 are wasted. The checkers' whole-file census gives 1,260 to 1,390 wasted on x4 and about 1,700 on x1. The same section says the zero fill was handed to A2, but A2's patch does not touch that buffer.",
+   "Two earlier results should be added where these ideas are recorded. One is i9 arm Q3 of 17 December, early length with own-worker spelling, flat on x4 and slower on x1. The other is the unmerged call-scratch-acquisition branch (#3987), which has no row in frontier/dead-ends.tsv, so a search of master misses it.",
+   "The price of an i9 store that hits L3 decides the sign of the leased links. It is only derived (5 to 7 cycles), never measured. One small i9 micro-benchmark, together with the clear rate of a 2 MiB page, would settle more than any prototype here. It would need its own approval, since i9 time is barred for the 2 MiB design as it stands.",
+   "What I did: I read the protocol, ledger, bounds, model, replay and prior records, and redid the line, bandwidth, fault and clear arithmetic. I built nothing and timed nothing. The checkers' census and scheduler results are taken from their reports. I listed the campaign folder but did not open ideas/ or the seeds file."
+  ]
+ }
+}

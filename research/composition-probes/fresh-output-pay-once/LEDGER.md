@@ -53,15 +53,27 @@ to reopen here without a new premise.
 | run-order symbols (`mtf.rs:934`) | 125 | 1,616 in 15 | 966 |
 | word spelling, slots | 100 | 1,850 in 54 | 1,360 |
 
-Of the 348 zero-filled pages in each rank-queue buffer about 122 are used by any later block, so ten workers clear, fault and
-free some 2,260 pages for nothing. Zero-filling belongs to A2 (#4104): handed over, not built here.
+The rank-queue buffer is zero-filled whole on first growth and never reached in full. Two checkers in wave 1 replaced the fill
+with a demand-zero allocation and counted whole files at ten workers: 3,480 pages fall to 2,093 to 2,224 on x4 and to 1,765 to
+1,795 on x1. So **1,260 to 1,390 pages (x4) and about 1,700 (x1) are cleared, faulted and freed for nothing**, on the first call
+in a process only: later calls get recycled heap memory, which `calloc` clears in full. The same trial left the links at 2,185
+to 2,208 pages, so those are used.
+
+**Corrections, 26 December.** This section first said "about 122 pages used by any later block, 2,260 wasted". That came from
+four short windows; over a whole file one worker reaches 301 of the 348. It also said the fill was handed to A2 (#4104). A2's
+patch does not touch it. The same change was built in call-scratch-acquisition (#3987, branch `claude/project-thread-pioo0h`),
+which Louis parked on 24 December. It stays parked and is not built here.
 
 x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i9 count at 0.5.35 was 13,700 to 14,700.
 
 ## 4. Unknown, and not invented
 
 - DRAM traffic, L3 misses and stage cycles of 0.5.38 on the i9. A2's registered run would give the first two.
-- What the kernel does in the 1,040 cycles a fault above the micro-benchmark. `kptr_restrict 1`, no profile.
+- What the kernel does in the 1,040 cycles a fault above the micro-benchmark: 239 M cycles, 49 core-ms, 4.9 ms of wall at
+  0.5.35 (`docs/journal/2026-12-23-contended-first-touch.md`). `kptr_restrict 1`, no profile. It is larger than any saving wave 1
+  found outside 2 MiB pages.
+- What a store that hits L3 costs on the i9 (5 to 7 cycles is derived), and what clearing a 2 MiB page costs there. The signs of
+  hosted links and of 2 MiB output rest on these two.
 - The i9's L3 replacement policy, and so the size of any saving that depends on lines surviving in it.
 - How many program buffers are alive at once on the i9 (43 on a VM with ten threads on four CPUs).
 - Whether the serial time in section 2 is the same at 0.5.38. The freed pages are about as many.
