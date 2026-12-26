@@ -69,3 +69,15 @@ on source and verify compiled code. No elapsed, CPU, PMU or simulated
 machine-performance measurements on cloud machines. Hardware performance
 requires a frozen, independently reviewed, green i9 registration and one
 attempt. No reruns to obtain a pass, no release or production merge.
+
+## Investigation receipts
+
+1. [Current control and archived i9 counters](CONTROL.md)
+2. [Training geometry and CRC gaps](GEOMETRY.md)
+3. [Wire capacity and edit transitions](CAPACITY.md)
+4. [Paper costs, rank and implementation choice](PAPERS.md)
+
+The [log](LOG.md) gives the freezes and results chronologically. `$p`
+in the reproduction commands means this directory relative to repository
+root, as defined in the control report. Run the scripts with assertions
+enabled. Dependencies for counting are Python 3.11+ and NumPy 2.3.5.

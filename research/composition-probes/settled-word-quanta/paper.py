@@ -312,7 +312,7 @@ def proposals(layout):
     joint(b, "W129", 129, "weighted", "Position-weighted gaps with 129+ omissions",
           "Fewer seams, more table reads. Full gap vectors also need powers.")
     joint(b, "O129", 129, "four", "Ordinal short dictionary with jump escapes",
-          "Remove short width reads too. Pay reverse lookup and sparse slots.")
+          "Remove short width reads too. Pay reverse lookup and sparse slots.", ordinal=True)
     joint(b, "A129", 129, "paired", "Compose consecutive jumps in advance",
           "No pair cache. Combine adjacent actions before folding gap groups.")
     return b.entries
@@ -340,7 +340,11 @@ def ranking(entries):
 def main():
     entries = {k: proposals(k) for k in SHAPES}
     records = ranking(entries)
-    assert len(records) >= 20
+    assert len(records) == 37
+    for e in entries.values():
+        assert "mirror and reverse map" in e["O129"]["added"]
+        assert "mirror and reverse map" not in e["J129"]["added"]
+        assert len({(r["cost"]["removed"], r["cost"]["added"]) for r in e.values()}) == len(e)
     stream = io.StringIO()
     w = csv.DictWriter(stream, fieldnames=records[0].keys(), delimiter="\t", lineterminator="\n")
     w.writeheader()

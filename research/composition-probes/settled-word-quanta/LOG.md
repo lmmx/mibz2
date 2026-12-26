@@ -183,3 +183,54 @@ Any illustrative fractional coverage without an observed count remains
 a hypothesis, with optimistic credit bounded by the actual event count.
 These choices are intentionally exposed to disassembly and exact
 operation-count checks. They must not be silently refitted after results.
+
+## F3 receipt and F4 implementation freeze, 03:18 UTC
+
+[All 37 prices and selection](PAPERS.md). The original flag omission
+in O129 and the one-field repair are recorded there. The two selected
+mechanisms are J129 and W65, in that order. No candidate has been built.
+Hold the cutoffs, width rules, composition and cost priors fixed across
+the two layouts and both held sets. Use actual final words. In particular
+the edit transition matrix cannot stand in for the edited lengths.
+
+**Forecast.** J129 saves 0.713/0.707 x4 wall-ms D/J and W65 saves
+0.534/0.592 against the common reference. Stress turns both negative.
+Current wall time remains unmeasured. On training, expect J129 to need
+52–63% and W65 to need 38–50% as many carry-less multiplies as the
+original tile CRC after including dictionary work. Including overlaps,
+expect 40–49% and 55–67% fewer CRC source bytes read from the output.
+Expect one action per chosen visit, no extra page pass, zero fallbacks
+on Wikidata and stock scalar-kernel dispatch. On held Open 118–233,
+predict 44–60% and 55–72% logical omission for J129 and W65, respectively,
+both positive central estimates and J129 ahead on the weaker layout.
+For c07 expect 12–45% and 25–60% omission, with less room than on
+Wikidata. Count matched guards and retain all misses.
+
+**Proof and tests before any physical registration.** Safe portable
+polynomial oracle, isolated residue and jump tests at every residue
+modulo 64, zero widths, tape and output edges, adversarial pages, CRC
+tiles, oversized words, exact scalar fallback, corrupted streams and
+rollback. Compare to bytewise CRC or stock acceptance/error at each
+boundary. Exercise all 431 blocks, all four concatenated streams and the
+distinct chunk. Compile both stock D/J and matched D/J with AVX2 and
+PCLMUL enabled at compile time in *both* arms, Rust 1.99.1. Use only
+the public safe_arch 0.7.4 API for these paired SIMD builds, with a
+locked scratch dependency. No new or changed unsafe source or generated
+unsafe wrapper. Default target versions use safe portable multiplication
+for checking the algebra. Do not transfer elapsed figures across these
+builds. Check the real code of both controls and candidates.
+
+**Decision.** A mismatch in output, lengths, CRC, capacity, refusal,
+mutated input error or layout is a hard stop until fixed, recorded and
+rechecked. Price actual work. Require at least 20% fewer CRC output
+reads and 20% fewer multiplications on both Wikidata halves, no full
+extra code pass, no memcpy or scalar polynomial call in the intended
+common fast loop, and positive remaining central paid margin in both
+layouts after disassembly accounting. Count newly exposed hot-loop
+operations at one issue unit each above already priced work (do not
+deduct a removed instruction twice). Distinguish a failed implementation
+from the algebra. If a paid survivor remains, prepare one matched public
+call screen with stock transfer control and request the normal exact
+independent review. A compile-time SIMD illustration alone is not an
+adoption candidate. One attempt at most, no unreviewed or cloud timing.
+If both fail, use the cost and compiled evidence for the next set.
