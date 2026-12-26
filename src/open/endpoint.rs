@@ -886,6 +886,8 @@ impl Kernel {
 mod compact_flat;
 #[cfg(feature = "out-scratch-flat")]
 mod out_scratch_flat;
+#[cfg(feature = "retained-ranks")]
+pub(super) use out_scratch_flat::PROJECT_WORDS;
 
 #[cfg(feature = "a6b-endpoint-redesign")]
 mod redesign {

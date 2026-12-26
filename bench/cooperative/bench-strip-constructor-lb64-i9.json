@@ -1,0 +1,119 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--strip-constructor-lb64-i9",
+  "investigation_budget_seconds": 4500,
+  "roles": {
+    "baseline": "29ce1ebc829a26a770188988df7dc0b1af9ec30c",
+    "candidate": "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+  },
+  "question": "On the i9-10900K, does either way of building the inverse BWT's strips in RLE1 coordinates (H81, b2v9) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers, and does spelling by width class with long-word CRC seeds (LB64) shorten it further on top of b2v9?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the sixteen eight-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval lies below 1. H81 and b2v9 are judged against stock; LB64 must be faster than stock and than b2v9. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; every other arm is STOP. If both constructors pass the one with the lower x4 mean is taken, except that b2v9 stays when LB64 passes and H81's lead is not resolved. LB64 on h06 is always reported on its own.",
+  "note": "Supersedes the unrun registrations of #4105 and #4106. All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J). A PASS lets the constructor's production PR go to the normal gates; for LB64 it only opens a production PR with its own unsafe review. research/composition-probes/strip-constructor-lb64-i9/README.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Weighted Callgrind counts of block planning and finishing (results/counts.tsv), 60% of each difference carried to api_s. Ratios of x4 api_s, D and J.",
+    "b2v9/stock": [
+      0.977,
+      0.977
+    ],
+    "h81/stock": [
+      0.979,
+      0.978
+    ],
+    "lb64/b2v9": [
+      0.99,
+      0.992
+    ],
+    "lb64/stock": [
+      0.968,
+      0.969
+    ],
+    "b2v9/h81": [
+      0.998,
+      0.998
+    ],
+    "h06 lb64/b2v9": [
+      1.0,
+      1.001
+    ]
+  },
+  "sources": {
+    "research/composition-probes/strip-constructor-lb64-i9/patches/h81.patch": "f1694c865a1dfdba388d801e818dc0fdd3da358e8976598a5e3e20def04fa9ad",
+    "research/composition-probes/strip-constructor-lb64-i9/patches/b2v9.patch": "6eaf6f6136c36de25b543d3ed54f225a5eb76e16532f5f6ea643232ff8766d51",
+    "research/composition-probes/strip-constructor-lb64-i9/patches/lb64.patch": "1065cc9b07490e9f9d496572c475545b37740d1a65c34c4ae195c4c4add956c3",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/arms.py": "5e38a2a7e7ab0338f487d3f6e1f296460a38e3085e302bc03a731d083e92cd04",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/score.py": "277e7428e1065705d0303086bea6e40868928669c9635f90669445fabf03dc77",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/validate.py": "72143390b6779d93a10c97a684e6503c12639b1c4e587374af16e0cfaaa1b0f3"
+  },
+  "batches": 4,
+  "rounds_per_batch": 32,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 4500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "h81-D@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "b2v9-D@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "lb64-D@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "stock-J@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "h81-J@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "b2v9-J@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh",
+      "lb64-J@research/composition-probes/strip-constructor-lb64-i9/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/strip-constructor-lb64-i9/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/strip-constructor-lb64-i9/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/strip-constructor-lb64-i9/i9/child.sh": "3dc901180f8dd8c2dfee3f9889b27efc83f3704851d674ab83e8047eec76f84e"
+    }
+  }
+}

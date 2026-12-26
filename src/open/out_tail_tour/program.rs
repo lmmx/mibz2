@@ -47,7 +47,7 @@ impl Program {
     /// alive until the destination becomes available. The caller can
     /// rebuild the block from its unchanged run records on any refusal.
     #[allow(clippy::too_many_arguments)]
-    pub(in crate::open) fn capture(
+    pub(in crate::open) fn capture<const ORDERED: bool>(
         &mut self,
         o: &mut Kernel,
         n: usize,
@@ -55,6 +55,7 @@ impl Program {
         root: u32,
         bits: u32,
         scratch: &mut Vec<u8>,
+        queues: Option<super::super::outq::PrefixQueues<'_>>,
     ) -> Option<usize> {
         #[cfg(test)]
         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
@@ -73,7 +74,7 @@ impl Program {
             return None;
         }
         let (codes, spelled) = (o.lens.len(), o.spelling.len());
-        let Some(end) = interval_rle::edited_length(o, n, m, root, bits) else {
+        let Some(end) = interval_rle::edited_length::<ORDERED>(o, n, m, root, bits, queues) else {
             // a refusal leaves the dictionary as it found it (the documented postcondition)
             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
             return None;
