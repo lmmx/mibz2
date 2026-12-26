@@ -1,0 +1,11 @@
+budget held-256 217111104 186300000
+key file layout requested arm starts clone clone3 failed stack_maps thread signal reused [requested_bytes mapped shrunk scan_starts scan_exits exit_after_shrink exit_after_open last_unmaps unmap_bytes] event_sha256
+row held-256 default 10 base 18 0 18 0 27 9 18 9 217111104 217112576 186302464 9 9 0 0 58 80547840 c50c25ce414f6c8f06e934dd3f76dc5c5cc36ab82b4e55971920393afd543e9c
+row held-256 default 10 t 9 0 9 0 18 9 9 0 217111104 217112576 186302464 9 0 0 0 66 90693632 7569508ed26b6358e67eac95941e1b1951735a8dc967f06ebbf14b292af7a552
+row held-256 jcc32 10 base 18 0 18 0 27 9 18 9 217111104 217112576 186302464 9 9 0 0 66 87306240 d5dc69560710711478d78deafa882696b687e4139955aa2109e2b459243aae5c
+row held-256 jcc32 10 t 9 0 9 0 18 9 9 0 217111104 217112576 186302464 9 0 0 0 65 90963968 44ae3eb539a23b81149d5d758ec5f7c89f6306b8323e02d721e5a6027c82ce19
+forecast at_least_ten_MB=4 at_least_ten_unmaps=4 direct=4 direct_pairs=2 under_nine_maps=0
+range exit_after_shrink 0 0
+range exit_after_open 0 0
+range last_unmaps 58 66
+range unmap_bytes 80547840 90963968
