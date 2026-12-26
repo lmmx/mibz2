@@ -1,5 +1,5 @@
 diff --git a/src/open.rs b/src/open.rs
-index cc63ad92674..5f9f80c4cff 100644
+index cc63ad92674..b061e30b249 100644
 --- a/src/open.rs
 +++ b/src/open.rs
 @@ -738,20 +738,36 @@ impl Kernel {
@@ -113,18 +113,30 @@ index cc63ad92674..5f9f80c4cff 100644
                          .expect("built once from the same queues");
                      #[cfg(test)]
                      crate::settled_ranks_test::count(1);
-@@ -1454,8 +1463,8 @@ impl Kernel {
+@@ -1440,9 +1449,10 @@ impl Kernel {
+         self.predecessor = None;
+         // Default open walk: a block the bounded-slab four-lane walk takes keeps forward links
+         let xor = !lanes::fits(wide, self.lens.len(), m, bits);
++        let queues: &[u8] = out;
+         if QUEUE && !wide && m >= 65_536 && xor {
+             self.predecessor = Some(wire_xor_edges::<CHUNK, STRIDE>(
+-                out,
++                queues,
+                 &self.spill,
+                 heads,
+                 &self.bands,
+@@ -1454,8 +1464,8 @@ impl Kernel {
                  &mut self.edges,
              ));
          } else if QUEUE {
 -            wire_fwd_edges::<CHUNK, STRIDE>(
 -                out,
 +            wire_fwd_edges::<CHUNK, STRIDE, _>(
-+                &*out,
++                queues,
                  &self.spill,
                  heads,
                  &self.bands,
-@@ -1981,8 +1990,8 @@ fn wire_xor_edges<const CHUNK: usize, const STRIDE: usize>(
+@@ -1981,8 +1991,8 @@ fn wire_xor_edges<const CHUNK: usize, const STRIDE: usize>(
  /// loop isolated from `Kernel::finish` / `StreamDecoder`.
  #[inline(never)]
  #[allow(clippy::too_many_arguments)]
@@ -135,7 +147,7 @@ index cc63ad92674..5f9f80c4cff 100644
      spill: &outq::Spill,
      heads: &outq::Heads,
      bands: &[Band],
-@@ -2001,17 +2010,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+@@ -2001,17 +2011,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
              if crate::Kernels::detect().avx2 {
                  // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
                  unsafe {
@@ -158,7 +170,7 @@ index cc63ad92674..5f9f80c4cff 100644
                  out, spill, heads, bands, cursors, bits, edges, rle_meta,
              );
              return;
-@@ -2028,7 +2039,7 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+@@ -2028,7 +2040,7 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
          if bslice.is_empty() {
              continue;
          }
@@ -167,7 +179,7 @@ index cc63ad92674..5f9f80c4cff 100644
          let lo1 = rle_meta.ret_start[a];
          let hi1 = rle_meta.ret_start[a + 1];
          for &b in bslice {
-@@ -2184,8 +2195,12 @@ pub(super) unsafe fn wire_band_avx2(
+@@ -2184,8 +2196,12 @@ pub(super) unsafe fn wire_band_avx2(
  #[target_feature(enable = "avx2")]
  #[inline(never)]
  #[allow(clippy::too_many_arguments)]
@@ -182,7 +194,7 @@ index cc63ad92674..5f9f80c4cff 100644
      spill: &outq::Spill,
      heads: &outq::Heads,
      bands: &[Band],
-@@ -2201,7 +2216,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+@@ -2201,7 +2217,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
          if bslice.is_empty() {
              continue;
          }
@@ -191,7 +203,7 @@ index cc63ad92674..5f9f80c4cff 100644
          for &b in bslice {
              let bend = b.end();
              let span = (bend - k) as usize;
-@@ -2219,8 +2234,8 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+@@ -2219,8 +2235,8 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
  #[cfg(feature = "wire-branchless")]
  #[inline(never)]
  #[allow(clippy::too_many_arguments)]
@@ -202,7 +214,7 @@ index cc63ad92674..5f9f80c4cff 100644
      spill: &outq::Spill,
      heads: &outq::Heads,
      bands: &[Band],
-@@ -2235,7 +2250,7 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+@@ -2235,7 +2251,7 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
          if bslice.is_empty() {
              continue;
          }
@@ -211,7 +223,7 @@ index cc63ad92674..5f9f80c4cff 100644
          for &b in bslice {
              let bend = b.end();
              let span = (bend - k) as usize;
-@@ -2251,8 +2266,8 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+@@ -2251,8 +2267,8 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
  #[cfg(feature = "wire-branchless")]
  #[inline(never)]
  #[allow(clippy::too_many_arguments)]
@@ -222,7 +234,7 @@ index cc63ad92674..5f9f80c4cff 100644
      spill: &outq::Spill,
      heads: &outq::Heads,
      bands: &[Band],
-@@ -2270,7 +2285,7 @@ fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
+@@ -2270,7 +2286,7 @@ fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
          if bslice.is_empty() {
              continue;
          }
@@ -231,7 +243,7 @@ index cc63ad92674..5f9f80c4cff 100644
          let lo1 = rle_meta.ret_start[a];
          let hi1 = rle_meta.ret_start[a + 1];
          for &b in bslice {
-@@ -3767,6 +3782,13 @@ pub(crate) use out_tail_tour::program::witness;
+@@ -3767,6 +3783,13 @@ pub(crate) use out_tail_tour::program::witness;
  #[cfg(feature = "out-scratch-flat")]
  pub(crate) use out_tail_tour::program::Program;
  
@@ -245,7 +257,7 @@ index cc63ad92674..5f9f80c4cff 100644
  #[cfg(feature = "out-scratch-flat")]
  impl OpenCellsOf<false> {
      #[allow(clippy::too_many_arguments)]
-@@ -3809,22 +3831,39 @@ impl OpenCellsOf<false> {
+@@ -3809,22 +3832,39 @@ impl OpenCellsOf<false> {
          captured
      }
  
@@ -561,7 +573,7 @@ index 1041f53f1b9..7844fc1c243 100644
                  )
              }
 diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
-index 77ad63ce079..5bbd113a8eb 100644
+index 77ad63ce079..704179eb367 100644
 --- a/src/open/out_tail_tour/program.rs
 +++ b/src/open/out_tail_tour/program.rs
 @@ -7,11 +7,16 @@ use super::super::long_word;
@@ -591,7 +603,7 @@ index 77ad63ce079..5bbd113a8eb 100644
      arena: Arena,
      // Each descriptor is a segment in final order. The page links already
      // exist. Keeping the first, last and tail count avoids a page rescan.
-@@ -55,6 +62,55 @@ impl Program {
+@@ -55,6 +62,63 @@ impl Program {
          root: u32,
          bits: u32,
          scratch: &mut Vec<u8>,
@@ -606,6 +618,10 @@ index 77ad63ce079..5bbd113a8eb 100644
 +    }
 +
 +    /// The frames a capture of `m` codes can need: the full ones and one a segment
++    #[cfg_attr(
++        not(all(feature = "front-ranks", target_arch = "x86_64")),
++        allow(dead_code)
++    )]
 +    pub(crate) fn pages(m: usize) -> usize {
 +        m / FRAME_CODES + N + 2
 +    }
@@ -620,6 +636,10 @@ index 77ad63ce079..5bbd113a8eb 100644
 +    }
 +
 +    /// `capture` with each page of codes in a frame of its own
++    #[cfg_attr(
++        not(all(feature = "front-ranks", target_arch = "x86_64")),
++        allow(dead_code)
++    )]
 +    pub(in crate::open) fn capture_in(
 +        &mut self,
 +        o: &mut Kernel,
@@ -647,7 +667,7 @@ index 77ad63ce079..5bbd113a8eb 100644
      ) -> Option<usize> {
          #[cfg(test)]
          if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
-@@ -63,13 +119,8 @@ impl Program {
+@@ -63,13 +127,8 @@ impl Program {
          if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
              return None;
          }
@@ -662,7 +682,7 @@ index 77ad63ce079..5bbd113a8eb 100644
              return None;
          }
          let (codes, spelled) = (o.lens.len(), o.spelling.len());
-@@ -81,7 +132,7 @@ impl Program {
+@@ -81,7 +140,7 @@ impl Program {
          if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
              return None;
          }
@@ -671,7 +691,7 @@ index 77ad63ce079..5bbd113a8eb 100644
          // Reuse the previous job's vector allocations in this decoder.
          std::mem::swap(&mut self.slots, &mut o.inline16);
          std::mem::swap(&mut self.widths, &mut o.lens);
-@@ -106,69 +157,116 @@ impl Program {
+@@ -106,69 +165,116 @@ impl Program {
          max_pages: usize,
          scratch: &mut Vec<u8>,
      ) -> Option<()> {
@@ -1924,7 +1944,7 @@ index 00000000000..36335c0416a
 +    }
 +}
 diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
-index 1ec714d14d2..1d806ab07a1 100644
+index 1ec714d14d2..7c62ff9c7ba 100644
 --- a/src/runs/ranks.rs
 +++ b/src/runs/ranks.rs
 @@ -11,6 +11,8 @@
@@ -1946,7 +1966,15 @@ index 1ec714d14d2..1d806ab07a1 100644
  }
  
  pub(crate) struct Table(pub(crate) [u32; 256]);
-@@ -93,11 +98,71 @@ pub(crate) fn try_front(
+@@ -81,6 +86,7 @@ pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
+ /// With `short`, a block that may be short of its bound has its rows estimated from the bitmaps, so
+ /// that one whose literals are too many for the rows it has is declined before its runs are read:
+ /// a stream's last block is mostly the short one, and the bound does not say so.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ pub(crate) fn try_front(
+     b: &crate::block::CompactSymbols,
+     r: &mut Ranks,
+@@ -93,11 +99,71 @@ pub(crate) fn try_front(
      }
      // SAFETY: the CPU has every feature this enables
      let records = unsafe { attempt(b, r, out, short) }?;
@@ -2019,7 +2047,31 @@ index 1ec714d14d2..1d806ab07a1 100644
  /// Whether the block has more strips than any construction here takes, which is otherwise known
  /// only when every run has been read: past the dense cap's where the literals alone, a record
  /// each at least, hold the block to that cap, and past what narrow links hold anywhere.
-@@ -193,12 +258,7 @@ unsafe fn attempt(
+@@ -144,6 +210,7 @@ fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
+ ///
+ /// # Safety
+ /// The CPU has POPCNT and the rest. (The bitmaps are read as slices, with their bounds checked.)
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ #[inline(never)]
+ unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Ranks) -> bool {
+@@ -161,6 +228,7 @@ unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &R
+ ///
+ /// # Safety
+ /// As `short_of_rows`.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ #[inline]
+ unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usize, usize) {
+@@ -186,6 +254,7 @@ unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usiz
+ ///
+ /// # Safety
+ /// The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ unsafe fn attempt(
+     b: &crate::block::CompactSymbols,
+@@ -193,12 +262,7 @@ unsafe fn attempt(
      out: &mut Vec<u8>,
      short: bool,
  ) -> Option<usize> {
@@ -2033,7 +2085,7 @@ index 1ec714d14d2..1d806ab07a1 100644
      if short && short_of_rows(b, literals, r) {
          return None;
      }
-@@ -208,7 +268,31 @@ unsafe fn attempt(
+@@ -208,7 +272,31 @@ unsafe fn attempt(
      if short && out.is_empty() {
          *out = vec![0; ROOM];
      }
@@ -2066,7 +2118,7 @@ index 1ec714d14d2..1d806ab07a1 100644
  }
  
  /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
-@@ -272,8 +356,12 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+@@ -272,8 +360,12 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
  /// # Safety
  /// - The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
  /// - Bitmaps: `bitmaps` has filled `f` from `syms`; a length other than `m / 64 + 3` words is refused.
@@ -2081,7 +2133,7 @@ index 1ec714d14d2..1d806ab07a1 100644
  ///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
  ///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
  ///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
-@@ -284,12 +372,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+@@ -284,12 +376,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
  ///   fit `max_len`, but for the pieces the primary row cuts, so the reserve is enough.)
  #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
  #[inline(never)]
@@ -2098,7 +2150,7 @@ index 1ec714d14d2..1d806ab07a1 100644
  ) -> Option<usize> {
      use std::arch::x86_64::*;
      use std::mem::MaybeUninit;
-@@ -310,8 +399,10 @@ unsafe fn front(
+@@ -310,8 +403,10 @@ unsafe fn front(
          end: u32,
      }
  
@@ -2109,7 +2161,7 @@ index 1ec714d14d2..1d806ab07a1 100644
      if b.max_len > 900_000 || m_syms >= (1 << 24) {
          return None;
      }
-@@ -338,9 +429,6 @@ unsafe fn front(
+@@ -338,9 +433,6 @@ unsafe fn front(
      );
      let steps = STEPS.as_ptr();
  
@@ -2119,7 +2171,7 @@ index 1ec714d14d2..1d806ab07a1 100644
      // (by the block's bound, not its symbols: one size for every block of a file, so the list is
      // allocated once)
      let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
-@@ -350,10 +438,19 @@ unsafe fn front(
+@@ -350,10 +442,19 @@ unsafe fn front(
      let mut sout = strip0;
      let strip_end = strip0.add(3 * strip_cap);
  
@@ -2142,7 +2194,7 @@ index 1ec714d14d2..1d806ab07a1 100644
      let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
      let mut slots = [Slot { cur: 0, end: 0 }; 256];
      // a byte's retained rows so far are `done[a] + slots[a].cur`
-@@ -382,13 +479,13 @@ unsafe fn front(
+@@ -382,13 +483,13 @@ unsafe fn front(
              let cur = (*s).cur;
              let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);
              if cur + w <= (*s).end {
@@ -2158,7 +2210,7 @@ index 1ec714d14d2..1d806ab07a1 100644
                  }
                  if chunks == in_out {
                      return None;
-@@ -402,10 +499,14 @@ unsafe fn front(
+@@ -402,10 +503,14 @@ unsafe fn front(
                      *next.add(tails[a] as usize) = id;
                  }
                  tails[a] = id;
@@ -2175,7 +2227,7 @@ index 1ec714d14d2..1d806ab07a1 100644
                  *s = Slot {
                      cur: base + w - k,
                      end: base + CHUNK,
-@@ -669,7 +770,7 @@ mod tests {
+@@ -669,7 +774,7 @@ mod tests {
          assert_eq!((t.thick.0, t.rows.0), (thick, rows));
          for (a, queue) in queues.iter().enumerate() {
              assert_eq!(t.thin.0[a] as usize, queue.len());
@@ -2184,7 +2236,7 @@ index 1ec714d14d2..1d806ab07a1 100644
          }
          let mut shipped = Runs::default();
          assert_eq!(
-@@ -677,6 +778,65 @@ mod tests {
+@@ -677,6 +782,65 @@ mod tests {
              Ok(n as usize)
          );
          assert_eq!(records, shipped.records().len());
