@@ -5,11 +5,11 @@
   "custodian": "e1f5525037efb992",
   "custody_deadline": "2026-12-26T22:59:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; shared preference: BzReader::parallel_in_memory lent fill_buf gap on Wikidata x4 (10 threads i9); peer 1 own-clone preflight; Rust 1.99.1 warmed; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 5; all 5 admitted in own clones after peer 1 preflight and Rust 1.99.1 warm; shared preference: BzReader::parallel_in_memory lent fill_buf gap on Wikidata x4 (10 threads i9); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=5",
   "requested": 5,
-  "started": 1,
+  "started": 5,
   "started_at": "2026-12-26T20:59:50Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-26T21:00:04Z"
+  "state": "active",
+  "unarchived": 5,
+  "updated_at": "2026-12-26T21:01:15Z"
 }
