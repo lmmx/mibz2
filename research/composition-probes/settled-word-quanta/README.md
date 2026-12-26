@@ -50,8 +50,14 @@ The [eighth list](TAIL-PRICES.md) prices 61 continuation
 strategies. All three compiled alternatives miss the static
 rule. The [ninth list](SPILL-PRICES.md) prices 59 ways to
 handle a full width class and to eliminate the second walk
-over RLE1 edits. Two proceed. All work after submission
-leaves the i9 branch and decision rule fixed.
+over RLE1 edits. In [the compiled comparison](OVERFLOW.md),
+OmitPair fails on training J. Heads1024 adds +0.013 ms
+on the weaker held layout but loses at higher miss cost.
+All four cap checks agree. The next [census of repeated
+edits](REPEATS.md) finds that single, adjacent, identical
+count operations can avoid making 601,503 of 627,110
+edited seed bytes a second time in active training Programs.
+All work after submission leaves the i9 branch and decision rule fixed.
 
 ## Start at the actual consumer
 
@@ -142,6 +148,8 @@ attempt. No reruns to obtain a pass, no release or production merge.
 25. [Testing the span and counted tail](EXTENTS.md)
 26. [Recovery and known frequencies](DECLINES.md)
 27. [Fifty-nine overflow and edit prices](SPILL-PRICES.md)
+28. [Short records at an ordinary LONG address](OVERFLOW.md)
+29. [Shared output, distinct counts and zero runs](REPEATS.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

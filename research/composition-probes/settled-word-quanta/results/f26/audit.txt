@@ -1,0 +1,4 @@
+D32Q ten streams, same mutations, held D/J -0.01661462 -0.01330059
+D32Q_S64 ten streams, same mutations, held D/J -0.01831263 -0.04486303
+S64 ten streams, same mutations, held D/J -0.01825085 -0.01510845
+All twelve cells match after adding verification and the combined comparison

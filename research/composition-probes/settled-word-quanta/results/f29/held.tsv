@@ -1,0 +1,3 @@
+key	strategy	programs	peak_bytes	ceiling_D_ms	ceiling_J_ms	cost_D_x1_ms	cost_J_x1_ms	gain_D_ms	gain_J_ms	high_D_ms	high_J_ms	stress_D_ms	stress_J_ms	name
+Heads1024	return	116	119470	0.643026186	0.643258812	0.960069357	1.036615813	0.062400264	0.035272230	0.045450269	0.018322234	-0.829176742	-1.227584204	Admit recovery up to 1024 heads per block
+OmitPair	virtual	116	114660	0.659892085	0.660124711	0.984332094	1.060990229	0.065941370	0.038774476	0.045778110	0.018611216	-0.828898999	-1.227364570	Charge the remaining logical budget for both aliases

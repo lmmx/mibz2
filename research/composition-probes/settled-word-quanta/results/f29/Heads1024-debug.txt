@@ -1,0 +1,4 @@
+spill limits 298 logical stop cases and 12 raw or edit boundary cases
+empty edits through 4095 aliases, refusal on 4096
+pages 2989 assignments, 1769 multi-view cases, 60520 clamped views, 128 high offsets, 70 full actions, 1211 exact endings
+exact boundaries 452 assignments, capacities, canaries and refusals

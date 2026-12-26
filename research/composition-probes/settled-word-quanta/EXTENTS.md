@@ -140,4 +140,16 @@ All six unobserved [builds](results/f26/arms.jsonl) and
 in the [complete static comparison](results/f26/static.json).
 Best weaker held change was D32Q at −0.01662 ms. The forecast
 interval was −0.06 to +0.06 ms. The point estimates and ranking
-missed. Continue exactness testing before the final decision.
+missed.
+
+[All twelve correctness builds](results/f26/exact.json) pass
+across ten streams, the boundary witnesses and all mutations.
+The [decision](results/f26/decision.json) rejects all three.
+[Reconciliation](tail_verify.py) matches every original static
+cell. The final manifest adds the verified flags and computes
+the combined advantage over the stronger single alternative in
+each split and layout. None is positive. The first comparison
+expected only a verification flag change and reported an extra
+field. Explicitly recomputing the comparison term resolves it.
+[Audit](results/f26/audit.txt) includes every held D/J estimate.
+No i9 time or new submission.

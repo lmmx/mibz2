@@ -2729,3 +2729,242 @@ The [second F26 candidate](results/f26/s64-exact.json)
 also matched across ten streams and four builds. S64 counted
 1,033,015 lines on Wikidata without a new extent record.
 The combined variant is still under exact test.
+
+## F29 held replay and producer accounting, 10:33 UTC
+
+[Held prices](results/f29/held.tsv) reproduce F28 on training
+and place **both** arms at 116 active Programs, 41.481% fewer
+CRC reads and 38.092% fewer products on held. These and the
+[ideal comparisons](results/f27/base-held.json) are in range.
+The ranking forecast misses at this stage. The smaller layout
+favours OmitPair +0.03877 ms over Heads1024 +0.03527, before
+compiler effects. Both remain positive even in the higher
+exposure scenario. Repeating the [control reconstruction](spill_counts.py)
+in D/J matched every active control event for every covered
+Wikidata block. [Predictions](results/f29/expected-wikidata.json)
+are 16,611 and 17,554 fast short heads among 13,525,480 held
+visits, about 1 in 814 and 1 in 771. OmitPair needs only
+2,180 short records vs 4,179 for Heads1024. Both also prepare
+35,703 real LONG records on held.
+
+Both assertion-enabled observers pass the hand-built tests.
+These include 298 stop variants, a multi-hit row, both sides of
+the cap, 4,095 empty returns vs refusal on 4,096 and 2,989
+page cases including one-page use of all 510 actions. Check
+all release configurations and candidate counters before any
+decision. #4101 remains open on the exact SHA, eight successful
+CI workflows and no review as of 10:31. No grant.
+
+**F29 accounting supplement.** In the first two unobserved
+Heads1024 listings the short record goes through a stack buffer.
+Four vector stores initialize the last 112 bytes, with 16
+bytes of overlap. One store supplies the prefix. Four full
+loads feed the real destination. This is extra work beyond
+F28. Use the existing hot load and local copy prices on 128
+extra read bytes and 144 extra written bytes per short head
+if this lowering is present. Keep the normal 16-byte source
+access. No free dependency benefit. Check individual loads
+overlapping more than one producing store and report a separate
+exposure case at one miss per affected record. Count success
+paths on short, small, raw and edited wide records, including
+final entry, and use the worst positive increase on setup.
+F28 reserved five issued instructions per copy into a short
+head, plus six per new physical record. Compare a new record
+with the complete cost of producing the original unused head
+and include the explicit slot work just once. On older holes
+debit only the increase over the fixed budget. Charge separately
+any recurring code expansion on unrelated LONG records.
+
+Before enumerating the capture and editor paths, the redirection
+loop in the first D listing looks longer than the old
+10+14 slots. Charge any excess on all actual *additional*
+inspections and placements. For former successes take only
+positive differences over the old compiled path. OmitPair
+must delete the loop and save at least the priced slots on
+the deleted inspections, returns and pair appends, net of its
+budgeted checks. Do not increase credit for longer old paths.
+Use the actual last row and refusal, including sparse retry if
+present. Include the call boundaries. Predict no new hot helper
+calls and a shortfall on at least one producer budget. Keep
+the original decision rule.
+
+## F26 final and F29 first full lowerings, 10:47 UTC
+
+The [recheck](results/f26/audit.txt) proves all twelve F26
+decisions from the earlier static cells. The raw equality test
+initially failed on four extra comparison fields added after all
+arms completed. The [auditor](tail_verify.py) independently
+calculates them as well. Every candidate loses in both layouts,
+both splits. The best held minimum is D32Q at −0.016615 ms.
+All ten streams, bounds and mutation results agree.
+
+The [four F29 listings](results/f29/arms.jsonl) remove no
+unpriced work. Each original page, exact suffix and record body
+agrees after relocation. Same insert, seed, marked and generic
+CRC paths by the cost rule. The initial path check found different
+PCs on the generic CRC cycle in OmitPair. The relative branch
+target and every instruction match. Symbol slices omit trailing
+alignment INT3 bytes from objdump's full listing. Those padding
+instructions never lie on these paths. All four stack reloads
+combine more than one prior store. My initial check expected
+three, missing the overlap in the final 32-byte reload. The
+[extractor](spill_lowering.py) now checks every producer byte.
+The unused-head comparison grows by 14/16 D/J recurring, and
+12/15 at exit. Ordinary real LONG records also grow by four
+and five slots. Both forecasts missed. The assembly also
+shows different capture paths depending on initial overflow.
+Enforcing a consistent outcome of both success tests removes
+an impossible path through the refusal arm.
+
+[Heads1024](results/f29/heads1024-static.json) still has
++0.01722 / +0.00603 ms training and +0.04267 / +0.01336 held
+increment vs Offset. Its weaker held increment turns into
+−0.00359 at full exposure or −0.01425 when one additional
+miss-equivalent is paid on each record staged through a stack
+temporary. [OmitPair](results/f29/omitpair-upper.json) has
+an upper limit of −0.00695 ms on training J, even before
+charging any excess work inside the modified RLE1 editor.
+It cannot survive the frozen rule. The return walk deletion
+is real and covers all 103,326 and 83,894 budgeted slots
+on training and held. Its first alias and stop estimates may
+have been too cheap too. The unobserved OmitPair build reports
+an unused LONG import after deleting the pass. It is still
+used in verification. Preserve these exact binaries.
+
+**F29 next.** Finish every exact test for both policies.
+For the remaining changed editor check the actual slot and
+stop paths and where register allocation changes other work.
+If exact costing of other changes is unsupported, retain the
+optimistic bound and the rejection. Never fill gaps with a
+positive estimate. The cap needs no modified editor and its
+complete decision still depends on exactness. Two first D
+Wikidata comparisons agree field for field, 31,894 entries
+each. Independent D/J projections also agree on the first
+five external streams, with over a million OmitPair exits
+per stream. No open flags at the 10:30 frontier refresh.
+
+## F30 information already in an RLE1 hit, 10:47 UTC
+
+**Before any new geometry or observer.** F24 put 97.67% of
+continued training visits on words used more than four times.
+F11 found only 61 raw words wider than 128 bytes with interior
+quartets, yet F2 saw 1,624 edited words over 128. These need
+not share their actual count transitions. A count arriving
+from an earlier edge can differ at the same code. We must
+distinguish a repeated source, a repeated ordered list of
+operations on that source and a repeated final byte string.
+
+On the training split alone, compare these ceilings, the
+true recovered volume of adjacent repeated edits and the mass
+of raw seeds with zero or one final visit. Project only from
+original occurrence counts, old IDs, true lengths and the
+independent raw output first. Expect over 50% of edited
+129+ bytes to share their source and exact result with a prior
+edit, at least 25% with the immediately preceding edited row.
+Expect fewer than 20% of 129+ visits but 5–40% of distinct
+129+ seeds to have final use zero or one, including new
+edits. Check the same tests on c07/c06 for cost transfer.
+A separate safe observer should then record actual hit lists,
+first and total source multiplicities and adjacent equality.
+Expect single-hit, repeated 129+ results to explain at least
+half the proposed adjacent saving. Do not assume this for
+correctness. Never replace a row on the basis of a hash, an
+estimated frequency or a matching source alone.
+
+An eligible change must preserve each original guard and
+rollback, including logical append pressure. Price every
+examination, source and payload, and any extra branch at
+spelling or CRC. Distinguish an edit produced once from
+each of its visits and from raw seeds later lost. In
+particular credit no saving at emission just because an
+edited descriptor can be shared. Use the same initial
+Offset control as F29. No new holdings, no peer, no attempt
+on any previously stopped mechanism.
+
+## F29 second upper bound and F30 first comparison, 11:01 UTC
+
+OmitPair fails on training J even before charging the loop
+and pre-application checks. The focused [editor](spill_edit.py)
+found another 6,642 / 4,701 excess slots on training,
+3,866 / 2,848 on held. The comparison omits those earlier
+checks and capacity growth. A bounds-failure alternate set
+a byte to one before a test for zero. Discard that impossible
+success. The J backedge included alignment, so identify the
+first branch after it rather than assume a 24-byte limit.
+Prices on training J reach [−0.00717 ms](results/f29/omitpair-static.json).
+No positive saving can be booked from this bound. The cap has
+now passed the [two D checks](results/f29/heads1024-d.json)
+on every stream and mutation. J and both OmitPair checks continue.
+
+**F30 first comparison.** On Wikidata training the 1,624
+large edits come from 61 originals. Of 649,729 bytes,
+625,400 have an earlier equal value and source. 623,000
+have the immediately preceding value and source. Those
+fractions exceed 50 and 25 percent. Low-use seeds account
+for 2,496 of 9,630 entries and 2,435 of 203,531 visits.
+A first comparison of D hit lists matches the adjacent
+623,000 bytes with *single*, interior operations on
+consecutive rows. Of 6,370 edits of any width, 5,903 use
+the preceding source, 5,836 share that source and value
+and only 4,979 share the exact operations. Source and
+positions alone fail in 67 adjacent examples. On c07
+only 42,129 of 152,793 adjacent equal large bytes use
+one operation, a clear miss on transfer. On c06, 61,975
+of 107,700 do. Await the J observer for confirmation.
+
+**F30b before another oracle.** A zero count consumes a
+byte and inserts none, irrespective of the incoming run
+letter after validation. Expect this to explain most
+(at least half) of the 857 equal-result disagreements
+in the training operation comparison. Reconstruct the
+actual counts independently from the raw dictionary or
+the trace plus an exact source witness. Verify positions
+and letters as well. Also expect over half the repeated
+large hits to have three following source bytes before the
+edge ends. The disjoint-quartet test would then be a local
+decision. Keep the original guards for any trial unless a
+separate proof and a full charge beat a post-guard scheme.
+Do not count shortening raw-span pressure, the output copy
+or the final CRC twice. Continue with the same source,
+ordered split and one pending independent review.
+
+## F29 cap verified, F30 training confirmed, 11:10 UTC
+
+Heads1024 passes all [four exact checks](results/f29/heads1024-exact.json),
+including x4 with 928 of the 932 captured Programs active.
+The differential runner matches all 5,681 blocks and 425
+mutations per configuration. [Second calculation](spill_verify.py)
+confirms the cap meets the static rule and the forecasts of
+admission, coverage, held improvement and external overflow.
+Its first run identified an absent bound label in the earlier
+static file. Reproduced that file with only the new false
+label, then verified every other field unchanged. See
+[Overflow](OVERFLOW.md). This thin result loses under higher
+exposure. Finish the OmitPair exact tests and report even
+though its rejection on J training already stands.
+
+[Two control builds](results/f30/hits.jsonl) confirm each
+other's hit lists on Wikidata and the two external streams.
+[Repeated edits](REPEATS.md) separates the 647,721 repeated
+LONG tape bytes on all accepted training Programs from the
+622,117 in Programs actually using Offset. In the latter
+population the saving ceiling includes 37,905 weighted CRC
+vectors on 601,503 duplicate seed bytes and 1,446 final
+products, or 77,256 polynomial products altogether. The
+[D source replay](value_counts.py) separately explains all
+857 equal-result disagreements by ignored zero-count letters.
+1,355 of the 1,557 repeated large hits have at least three
+subsequent bytes in the same source. Both F30b forecasts met
+in this first layout. Correctness still needs the full guards.
+
+**Next.** Confirm the value replay in J, count the ordinary
+editor work and price the replacement strategies. Fix a new
+choice before editing decoder code or opening new held counts.
+Include an option using the exact first interior operation,
+one testing a complete sequence, one normalizing zero letters,
+and one using length alone as a gate. Check every logical stop
+and rollback, even after a long streak. Do not add coverage
+from the overflow treatment. No new time sample. #4101 is
+unchanged at 2622ecdb078c with eight successful workflow runs
+and no review, checked at 10:59. The research lease remains
+live and separate.

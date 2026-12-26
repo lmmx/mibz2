@@ -1,0 +1,14 @@
+Debug assertion and overflow checks on F17/F20 source, 1e842bc17, four-CPU quota, affinity 0..3, two test workers.
+Cargo offline with the pinned lockfile, AOT, test incremental and debuginfo off. No elapsed data.
+
+Offset
+test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+wikidata x4: 838800784 output bytes, 932 programs accepted
+
+Compact
+test result: ok. 352 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 358 filtered out
+wikidata x4: 838800784 output bytes, 932 programs accepted

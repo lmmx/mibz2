@@ -46,7 +46,10 @@ def inspect_prepare(f):
     pc, op = f[-1]
     if op.startswith("jmp ") and int(op.split()[1], 16) in ops:
         flow[pc] = [int(op.split()[1], 16)]
-    (site,) = [pc for pc, op in f if re.fullmatch(r"cmp BYTE PTR \[.*\],0xff", op)]
+    # The width can also be zero-extended first, when needed as data.
+    (site,) = [
+        pc for pc, op in f if re.fullmatch(r"cmp (?:BYTE PTR \[.*\]|[er][a-z0-9]+),0xff", op)
+    ]
     (ret,) = [pc for pc, op in f if op == "ret"]
     (success,) = [pc for pc, op in f if op in ("mov al,0x1", "mov eax,0x1")]
     (check,) = [i for i, (pc, op) in enumerate(f) if re.fullmatch(r"cmp [a-z0-9]+,0x(80|81)", op)]

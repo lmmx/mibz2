@@ -1,0 +1,16 @@
+{"src": "v9-verify-portable-Heads1024", "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp", "layout": "J", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "de327a6fbef899ec31f337089265fa25315dfdded0f812d70fd2f1ece6bdd3c2", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+spill-Heads1024-portable-J edges spill limits 298 logical stop cases and 12 raw or edit boundary cases
+empty edits through 4095 aliases, refusal on 4096
+pages 2989 assignments, 1769 multi-view cases, 60520 clamped views, 128 high offsets, 70 full actions, 1211 exact endings
+exact boundaries 452 assignments, capacities, canaries and refusals
+spill-Heads1024-portable-J stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=503 programs=350 bytes=324900000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=463 programs=386 bytes=347400000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=437 programs=343 bytes=325800000 direct_workers=10 public=ok
+spill-Heads1024-portable-J stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+spill-Heads1024-portable-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
