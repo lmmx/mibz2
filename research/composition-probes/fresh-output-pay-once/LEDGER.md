@@ -64,6 +64,9 @@ four short windows; over a whole file one worker reaches 301 of the 348. It also
 patch does not touch it. The same change was built in call-scratch-acquisition (#3987, branch `claude/project-thread-pioo0h`),
 which Louis parked on 24 December. It stays parked and is not built here.
 
+**These pages are paid in every call.** The i9 counts 219,516 faults in later x4 calls against 218,451 in first ones (0.5.35): what
+the caller frees goes back to the kernel. A VM reuses some of it.
+
 x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i9 count at 0.5.35 was 13,700 to 14,700.
 
 ## 4. Unknown, and not invented
@@ -77,6 +80,9 @@ x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i
 - What a store that hits L3 costs on the i9 (5 to 7 cycles is derived), and what clearing a 2 MiB page costs there. The signs of
   hosted links and of 2 MiB output rest on these two.
 - The i9's L3 replacement policy, and so the size of any saving that depends on lines surviving in it.
-- How many program buffers are alive at once on the i9: 39 to 43 on a VM with ten threads on four CPUs, 14 to 17 in `pool.c`. If the
-  second is right, the ten-worker page counts above are some 2,500 pages too high for the i9.
+- How many program buffers are alive at once on the i9. 39 to 43 on a VM with ten threads on four CPUs; 24 to 30 on ten equal cores
+  in three simulations that include the file's short blocks. (This entry first said 14 to 17, and that the page counts above are 2,500
+  too high. That replay had left the short blocks out. A short block takes a whole program buffer and keeps it until the front
+  reaches it: 792 of x4's 1,724 blocks do.)
+- Whether the i9 boots with `init_on_alloc` on. It decides whether a 2 MiB page is cleared once or twice there.
 - Whether the serial time in section 2 is the same at 0.5.38. The freed pages are about as many.

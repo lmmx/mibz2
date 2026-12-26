@@ -3,19 +3,47 @@
 Net milliseconds of the 125.77 ms x4 call, after an independent check of price, exactness and prior work. Negative is slower.
 Full returns, including every objection, are in `../waves/`.
 
-## Open, none ready for a prototype
+## Open after wave 2
 
-| mechanism | x4 | x1 | what decides it |
-|---|--:|--:|---|
-| **2 MiB output pages, admitted by free-block count** (pages-2, outsider-1) | wave 1: -8 to +11. Repriced: +7 to +14 before waits, admission and fragmentation | a quarter | The clearing rate on the i9, unmeasured. The owner's three reopening conditions; i9 time is barred until they are met. Wave 1's stop line on traffic (2.9 GB) used a replay error and is void. |
-| **Links leased on the block's own predicted output** (cache-1, order-1) | -0.5 to +2.3; in the pool replay 2,300 to 3,450 net lines a block | -0.2 to +0.9 | #4104's traffic run must confirm `PREDICTIONS.md`. A loss at 4 workers. The chase reads links unchecked, so a lease bug is an out-of-bounds read (B5). |
-| **Scratch freed by workers with nothing left to do** (pages-1) | -0.3 to +2.1 | -0.3 to +1.8 | Real i9 stage times in a replay of the pool. Built twice, stopped twice; the new premise is thin. |
+| mechanism | x4 | what decides it |
+|---|--:|---|
+| **Stage pools: scratch lent by the stage, not owned by the worker** (mix-1, mix-2) | wave 2: 0 to +3.1, centre +1.4. Being counted from the built code | Built and counted, `../proto/`. The i9 has not priced a line, and #4104's traffic run has not confirmed the count. |
+| **2 MiB output pages** (pages-2, outsider-1, huge-1) | -9 to +16, centre about +8; 0 where admission refuses | The time of one owned 2 MiB first touch on the i9 beside nine busy workers, and whether it boots with `init_on_alloc`. The owner's three conditions bar i9 time. See below. |
+| **Idle workers empty retired scratch with `MADV_DONTNEED`** (edges-2, from pages-1) | -0.3 to +1.8, centre +0.5 | How much faster nine threads empty pages than one, on the i9. Four CPUs cannot say: 1.3 to 1.4 times with three threads here, and it needs 1.7. New unsafe on allocator memory. |
+
+**Links on the block's own output** (cache-1, order-1) is now `decoder-composition--output-hosted-links-cliff`, another session's,
+built the same day. That build is counted one worker at a time, so it cannot show what workers share. In the pool replay hosting and
+stage pools remove mostly the same lines: pools 7,812, hosting 10,895 with early length, both 5,942 (QLRU, shipped 13,874).
+
+### 2 MiB pages: why nothing here can move it
+
+- The owner's first condition asks for the 16% loss on fragmented memory to be explained. The record blames direct compaction. Its own rows
+  do not show that: three of R's eight rounds had no stall and all 400 pages, and averaged 1.21 of P. But in the same screen an arm that never
+  advised, a null, scatters by 13% a round, so 1.21 over three rounds is not established either.
+- What is clear is that first touches were slow without a stall being counted: 4 to 11 ms for the slowest, 29 to 98 ms of waits a
+  call, against about 1 ms on clean memory. A guard that watches the stall counter would have missed them.
+- This VM has no hardware counters, has `init_on_alloc` off and a different cache, so it cannot say where that time went.
+- The design to price, if the owner opens it: one clear an extent, the next one cleared by whoever finds the front blocked, admitted only when free
+  2 MiB blocks exceed the need by the kernel's reserves (726 to 963 blocks on the i9). Draft screen in `../waves/wave-2.json`, huge F24 to F26.
+
+## Closed in wave 2
+
+| idea | reason | reopens if |
+|---|---|---|
+| flush each finished tile (outsider-flush-behind), or rewrite it with streaming stores | #3936 built the flush and read 1.065 [1.035, 1.097] on a VM, 17 to 22 cycles a line. At that price it costs 4.5 to 5.9 ms for 1.5 to 4.7. Two other branches hold patches | the i9 prices a flushed line under about 5 cycles; theirs to ask |
+| a worker that planned plans again unless five programs wait (mix-3) | its saving changes sign with block order; close to OM1, stopped 24 December | |
+| the program buffer taken at the chase (mix-4) | -0.2 to +0.8; part of parked #3987 and of OM2 | #3987's scope is revised |
+| short blocks in small buffers (audit-1, edges-1) | exact, 1,700 to 3,200 fewer faults, +0.3 to +1.0 ms, but it is #3987's, parked. No cache saving: its sign depends on order | the same |
+| scratch freed early with `munmap` (pages-1) | unmapping is one at a time in a process: a second thread's one-page call waited 10 to 17 ms behind it (`../model/zap.c` and wave 2, edges 5) | |
+| last finishes split between workers; scratch pages moved under the output | at most 0.35 ms; 2,200 pages against a stop line of 3,000 | |
+| hyperthreads that clear pages ahead | worth nothing at ten workers, and uses threads the caller did not ask for | |
+| machine facts read beside the scan (edges-3) | 0 to 0.5 ms; launch and admission belong to others. Handed over: the direct route reads files it never uses | |
 
 ## Closed on paper in wave 1
 
 | idea | reason | reopens if |
 |---|---|---|
-| one tape a worker (algebra-1) | the replayed pool changes by +265 (LRU) and -365 (random) lines, against its stop line of -1,000; programs hardly wait on ten equal cores; its core, arm Q3, was flat on the i9 | the i9 turns out to hold many waiting programs |
+| one tape a worker (algebra-1) | early length alone costs about 4% more lines on the real file; its core, arm Q3, was flat on the i9 |  |
 | huge pages for scratch (pages-3, outsider-2) | about half the pages in the slab would never be reached, and clearing them costs more than the faults removed | lanes sized to real use fit two extents a worker |
 | demand-zero rank queue (cache-2, order-2) | exact, safe, +0.15 to +0.4 ms on a first call; already built and parked in #3987 | #3987's scope is revised |
 | demand-zero links (order-2) | the pages are used; no fewer were counted | |
@@ -30,6 +58,12 @@ Full returns, including every objection, are in `../waves/`.
   chase, slice taken at once, tape in worker scratch, spelled by the same worker. 1.0046 [0.9966, 1.0127] on x4, 1.0126
   [1.0054, 1.0198] on x1 against the deferred form that shipped.
 - **call-scratch-acquisition** (#3987): 27% fewer faults beyond the output, time unresolved, parked. Unmerged branch.
+- **#3936** (`research/output-residency`): dead scratch lines found and counted, four overlays inside one worker (O1 to O4), flush-behind stopped.
+  Its i9 recipe is registered and has not run. Overlays and stage pools attack the same lines; never add them.
+- **paid-inversion-climb** (`claude/kind-davinci-g6kqat`): OM1, fixed planners and finishers, and E1, paced eviction, both STOP; OM2, late buffer.
+  Its handoff H2, spelling into a small ring and discarding the output, would price every cache idea at once on the i9.
+- 26 December, unmerged: `ten-worker-l3-residency`, `direct-multicore-scaling`, `decode-parallel-scaling-heterogeneity`, `direct-plan-finish-split`,
+  `output-hosted-links-cliff`, all under `research/`.
 
 ## Traps for whoever builds
 
@@ -41,5 +75,5 @@ Full returns, including every objection, are in `../waves/`.
 ## Asked by wave 1
 
 1. *What is the kernel doing that is not a fault?* Answered from rows already on file: 1.9 core-ms, 0.2 ms of wall (`LEDGER.md` section 4).
-2. *Does the order in which buffers are reused matter?* Answered: the shipped order is the better one (`replay/README.md`).
-3. *Can the workers' stages be mixed so that less is live in the shared cache?* Open, wave 2.
+2. *Does the order in which buffers are reused matter?* Answered: no. First in, first out is level on the real file (`replay/README.md`).
+3. *Can the workers' stages be mixed so that less is live in the shared cache?* Not by scheduling (mix-3). By lending scratch to the stage, yes (mix-1).

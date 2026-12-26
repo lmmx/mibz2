@@ -82,3 +82,33 @@ Rows in `data/pool-1.txt`, lines a block at ten workers:
 - Displacement is what the floor leaves: 8,000 (LRU) to 9,900 (random) lines, **2.6 to 6.0 ms**.
 
 Not in it: waiting for a page being cleared, prefetch, preemption, unequal cores, blocks unlike these 60, the start and end of a call.
+
+## The real file: `real/`
+
+Wave 2 audited the replay and found the inputs wrong, not the cache. The four windows had been recompressed, which removes every short
+block and makes blocks 15% smaller than the file's; and each trace numbered the decoder's memory by itself, so a worker changing traces met cold
+copies of its own buffers. `real/` replaces them:
+
+- `pick.py` cuts 58 full and 52 short blocks out of `corpora/wikidata.bz2`, bits unchanged. The sample is within 1% of all 233 full
+  blocks on rows kept, nodes, pages, symbols and size.
+- `markers.patch` and `trace/` trace it in one process; `cut.py` cuts the trace; the file's own order of 1,724 blocks is replayed.
+- `stage.c` is `pool.c` with short blocks, QLRU (`POL=2`, the policy documented for Skylake to Coffee Lake; none is documented for this
+  chip), shuffled orders (`SHUF`), uneven and pausing workers, and the stage pools of `../ideas/FRONTIER.md` (`STAGE`, `LATE`, `SMALLBUF`).
+- `huge.c` times 2 MiB clears, one at a time or ahead. It still reads the old cut.
+
+Rows and arms: `../data/pool-real-wave2.txt`, `../data/pool-real-wave2-arms.txt`. Scratch lines from DRAM a block, ten workers:
+
+| arm | LRU | QLRU | random |
+|---|--:|--:|--:|
+| shipped | 16,176 | 13,874 | 20,206 |
+| output never cached | 7,342 | 7,196 | 10,980 |
+| links on the block's own output, early length | 10,631 | 10,895 | 15,241 |
+| 2 MiB first touches, far end first, scratch and output | 17,953 | 18,561 | 25,139 |
+| shipped, eight workers | 11,589 | 9,624 | 16,668 |
+
+**What changed.** The table before this section is superseded. "Programs hardly wait", "a window of 12 changes nothing" and "first in, first
+out refetches more" are false on the real file: 14 to 15 programs are alive, a window of 12 idles workers 6% of the time, and
+first in, first out is level (16,137 against 16,176).
+
+**How far to trust one arm.** Two shuffles of the same blocks move the shipped count by up to 7% and a saving by up to half. A difference
+under about 1,000 lines a block, or from one order, is not evidence. Report the file's order and two shuffles, under three policies.

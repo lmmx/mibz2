@@ -1,0 +1,87 @@
+diff -ru a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+--- a/src/open/out_tail_tour/program.rs	2026-12-26 16:23:42.000000000 +0000
++++ b/src/open/out_tail_tour/program.rs	2026-12-26 19:26:09.748391956 +0000
+@@ -39,6 +39,10 @@
+ }
+ 
+ impl Program {
++    pub(crate) fn where_(&self) -> Vec<usize> {
++        vec![self.slots.as_ptr() as usize, self.slots.capacity() * INLINE, self.widths.as_ptr() as usize, self.widths.capacity(), self.long.as_ptr() as usize, self.long.capacity(),
++            self.arena.next_page.as_ptr() as usize, self.arena.next_page.capacity() * 2, self.segments.as_ptr() as usize, self.segments.capacity() * 6, self.len]
++    }
+     pub(crate) fn reset(&mut self) {
+         self.len = 0;
+     }
+@@ -81,6 +85,7 @@
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
++        crate::placed::contiguous::mark(2);
+         self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+diff -ru a/src/open.rs b/src/open.rs
+--- a/src/open.rs	2026-12-26 16:23:42.000000000 +0000
++++ b/src/open.rs	2026-12-26 19:26:09.747822028 +0000
+@@ -3769,6 +3769,8 @@
+ 
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
++    pub(crate) fn where_(&self) -> Vec<usize> { vec![self.open.edges.as_ptr() as usize, self.open.edges.capacity() * 4] }
++
+     #[allow(clippy::too_many_arguments)]
+     pub(crate) fn try_program(
+         &mut self,
+diff -ru a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs	2026-12-26 16:23:42.000000000 +0000
++++ b/src/placed/contiguous.rs	2026-12-26 19:26:09.748728697 +0000
+@@ -314,6 +314,17 @@
+     }
+ }
+ 
++#[repr(align(64))]
++pub struct Line(pub [std::sync::atomic::AtomicU64; 8]);
++#[allow(clippy::declare_interior_mutable_const)]
++const L0: Line = Line([const { std::sync::atomic::AtomicU64::new(0) }; 8]);
++pub static MARKS: [Line; 8] = [L0; 8];
++pub static JOBS: Mutex<Vec<Vec<usize>>> = Mutex::new(Vec::new());
++#[inline(never)]
++pub fn mark(i: usize) {
++    MARKS[i].0[0].fetch_add(1, std::sync::atomic::Ordering::SeqCst);
++}
++
+ enum Work<'a> {
+     Plan(usize, Buffer),
+     Finish(Buffer, &'a mut [u8], u32),
+@@ -378,6 +389,7 @@
+         }
+     }
+ 
++    #[allow(clippy::too_many_arguments)]
+     fn worker(
+         &self,
+         data: &[u8],
+@@ -389,7 +401,15 @@
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
++                    let (pre0, ll0) = (buf.pre.as_ptr() as usize, decoder.scratch.ll.as_ptr() as usize);
++                    mark(0);
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    mark(1);
++                    let mut v = vec![i, plan.len, pre0, ll0, buf.pre.as_ptr() as usize, buf.pre.capacity(), decoder.scratch.ll.as_ptr() as usize, decoder.scratch.ll.capacity()];
++                    match buf.program.as_ref() { Some(p) => v.extend(p.where_()), None => v.extend([0; 11]) }
++                    v.extend(decoder.scratch.inverse.where_());
++                    v.extend([decoder.scratch.rle.as_ptr() as usize, decoder.scratch.rle.capacity(), data.as_ptr() as usize, (bits[i] / 8) as usize]);
++                    JOBS.lock().unwrap().push(v);
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -401,6 +421,7 @@
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    mark(3);
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }

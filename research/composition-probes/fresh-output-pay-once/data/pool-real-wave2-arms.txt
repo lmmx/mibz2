@@ -1,0 +1,51 @@
+audit  qlru/base/2m-far POL=2 N=180 PB=1.34 FB=2.29 HUGE=15 FAR=1
+audit  lru/base/shipped-warm150 POL=0 N=180 WARM=150 PB=1.34 FB=2.29
+audit  lru/base/shipped-oldtime POL=0 N=180 PB=1.88 FB=2.78
+audit  lru/shuf1/smallbuf POL=0 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SHUF=1
+audit  lru/shuf2/smallbuf POL=0 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SHUF=2
+audit  lru/ref120/smallbuf POL=0 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1
+audit  lru/spread30/smallbuf POL=0 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SPREAD=0.3
+audit  qlru/shuf1/smallbuf POL=2 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SHUF=1
+audit  qlru/shuf2/smallbuf POL=2 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SHUF=2
+audit  qlru/ref120/smallbuf POL=2 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1
+audit  qlru/spread30/smallbuf POL=2 N=120 WARM=40 PB=1.34 FB=2.29 SMALLBUF=1 SPREAD=0.3
+audit  lru/base/bigwindow POL=0 N=180 PB=1.34 FB=2.29 WIN=74
+rank/a1  q3/ship POL=2 SHUF=3
+rank/a1  q3/pool POL=2 SHUF=3 STAGE=30 LATE=1 SMALLBUF=1
+rank/a1  r1/ship POL=1 SHUF=1
+rank/a1  r1/pool POL=1 SHUF=1 STAGE=30 LATE=1 SMALLBUF=1
+rank/a1  r2/ship POL=1 SHUF=2
+rank/a1  r2/pool POL=1 SHUF=2 STAGE=30 LATE=1 SMALLBUF=1
+rank/a2  sp/ship POL=2 SPREAD=0.3
+rank/a2  sp/pool POL=2 SPREAD=0.3 STAGE=30 LATE=1 SMALLBUF=1
+rank/a2  pa/ship POL=2 PAUSE=2 EVERY=10
+rank/a2  pa/pool POL=2 PAUSE=2 EVERY=10 STAGE=30 LATE=1 SMALLBUF=1
+rank/a3  q/small POL=2 SMALLBUF=1
+rank/a3  q/late POL=2 LATE=1 SMALLBUF=1
+rank/a3  q/links POL=2 STAGE=16 LATE=1 SMALLBUF=1
+rank/a3  q/queues POL=2 STAGE=4 LATE=1 SMALLBUF=1
+rank/a3  q/lq POL=2 STAGE=20 LATE=1 SMALLBUF=1
+rank/a3  q/lq-early POL=2 STAGE=20 SMALLBUF=1
+rank/a4  pa/pool POL=2 PAUSE=2 EVERY=10 STAGE=30 LATE=1 SMALLBUF=1
+rank/a4  q/q-only POL=2 STAGE=4
+rank/a4  q/q-hold POL=2 STAGE=4 HOLD=1
+rank/a4  l/queues POL=0 STAGE=4 LATE=1 SMALLBUF=1
+rank/a4  r/queues POL=1 STAGE=4 LATE=1 SMALLBUF=1
+rank/a4  l/q-only POL=0 STAGE=4
+rank/a5  q1/queues POL=2 SHUF=1 STAGE=4 LATE=1 SMALLBUF=1
+rank/a6  q2/queues POL=2 SHUF=2 STAGE=4 LATE=1 SMALLBUF=1
+rank/a6  q3/queues POL=2 SHUF=3 STAGE=4 LATE=1 SMALLBUF=1
+rank/a6  r2/queues POL=1 SHUF=2 STAGE=4 LATE=1 SMALLBUF=1
+rank/a6  l2/queues POL=0 SHUF=2 STAGE=4 LATE=1 SMALLBUF=1
+rank/a7  pa12/ship POL=2 PAUSE=2 EVERY=12
+rank/a7  pa12/queues POL=2 PAUSE=2 EVERY=12 STAGE=4 LATE=1 SMALLBUF=1
+rank/a7  pa12/pool POL=2 PAUSE=2 EVERY=12 STAGE=30 LATE=1 SMALLBUF=1
+rank/a7  sp/queues POL=2 SPREAD=0.3 STAGE=4 LATE=1 SMALLBUF=1
+rank/a7  w4/queues POL=2 W=4 STAGE=4 LATE=1 SMALLBUF=1
+rank/a7  w8/queues POL=2 W=8 STAGE=4 LATE=1 SMALLBUF=1
+rank/a8  q/pool-noLate POL=2 STAGE=30
+rank/a8  q/lq-noLate POL=2 STAGE=20
+rank/a8  r/pool-noLate POL=1 STAGE=30
+rank/a8  q2/pool-noLate POL=2 SHUF=2 STAGE=30
+rank/a8  l/pool-noLate POL=0 STAGE=30
+rank/a8  q1/pool-noLate POL=2 SHUF=1 STAGE=30
