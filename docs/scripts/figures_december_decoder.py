@@ -175,8 +175,8 @@ def pieces():
     text(o, x0, 48, "The older method: all eight pieces are joined", 15, "bf-ts")
     row(58, lambda a: "steel")
     text(o, x0, 128, "Open: four rows are kept, and only four pieces are joined", 15, "bf-ts")
-    row(138, lambda a: "blue" if a in kept else "steel")
-    for x, colour, s in ((x0, "steel", "piece to be joined"), (x0 + 200, "blue", "row kept, for the final walk")):
+    row(138, lambda a: "amber" if a in kept else "steel")
+    for x, colour, s in ((x0, "steel", "piece to be joined"), (x0 + 200, "amber", "row kept, for the final walk")):
         rect(o, x, 192, 14, 14, colour)
         text(o, x + 21, 204, s, 14, "bf-t")
     return svg(216, o, "The column nndnbbaanaaaa cut into eight pieces, with row 6 on its own. The older method joins all eight. "

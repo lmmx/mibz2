@@ -148,7 +148,7 @@ The release-on-release run that every mibz2 release gets, on the same i9, agrees
 
 **Update, 22 December 2026.** Since release 0.5.25 Open keeps its temporary words and the record of its walk in the part of the block's own output buffer that is still unwritten ([using a block's unwritten output as its own scratch space](2026-12-22-unwritten-output-as-scratch-space.md)).
 
-<span id="open-at-low-thread-counts"></span>**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
+<span id="open-at-low-thread-counts"></span>**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. ([A later post](2026-12-26-the-second-thread-ran-an-older-decoder.md) explains why two and three threads came last.) The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
 
 | threads | since release | time against before | peak memory against before |
 |---|---|---|---|

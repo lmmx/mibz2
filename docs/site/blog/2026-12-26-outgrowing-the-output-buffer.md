@@ -170,7 +170,7 @@ for the call alone at ten threads, and a ratio below 1 means that the new code i
 | Long runs of single bytes | above its estimate | 5.9 → 3.1 | 0.499 |
 | Text | it did not | 14.8 → 14.5 | 0.984 (0.956–1.014) |
 
-At 20 threads the pattern is the same. The two files that already fitted are the controls, and neither shows a
+The results at 20 threads are much the same. The two files that already fitted are the controls, and neither shows a
 change. A whole program also reads the file and checks the result. On that clock the largest output took 496 ms instead
 of 773, a ratio of 0.640 (0.633–0.647).
 

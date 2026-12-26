@@ -140,17 +140,18 @@ short pieces of text are written at a fixed width of 32 bytes instead of their e
 ## 4. What did each experiment show?
 
 Each change was tested alone, against the version of mibz2 it was to be added to, on the same i9-10900K. The three
-experiments timed different things, so the rows below should not be compared with one another.
+experiments timed different things. For the list it was a whole program that returns all of its output, for the copy it was the streaming
+reader, and for the blocks that use all 256 values it was the whole-output call alone. The groups below should therefore not be compared with one another.
 
-| Change, and what was timed | Input and threads | Time ratio (95% interval) |
+| Change | Input, threads | Time ratio (95% interval) |
 | --- | --- | ---: |
-| **No list of runs.** Whole program, returning all output | Wikidata, 839 MB, 10 | 0.961 (0.949–0.973) |
+| **No list** | Wikidata, 839 MB, 10 | 0.961 (0.949–0.973) |
 | | 2.67 GB of different blocks, 10 | 0.953 (0.948–0.959) |
 | | Wikidata in 100 kB blocks, 10 | 0.802 (0.784–0.821) |
-| **No copy of the input.** Streaming reader | Wikidata, 839 MB, 4 | 0.973 (0.963–0.983) |
+| **No copy** | Wikidata, 839 MB, 4 | 0.973 (0.963–0.983) |
 | | the same, 10 | 0.945 (0.942–0.948) |
 | | the same, 16 | 0.926 (0.907–0.946) |
-| **Every byte value on the fast path.** Whole-output call alone | an executable, 10 | 0.829 (0.817–0.842) |
+| **All 256 values** | an executable, 10 | 0.829 (0.817–0.842) |
 | | a shared library, 10 | 0.872 (0.856–0.889) |
 | | Wikidata, 839 MB, 10 | 1.001 (0.992–1.009) |
 
@@ -201,7 +202,7 @@ executables, so its gain rests on its own experiment.
 ## 6. What is still done twice?
 
 The first change is in only one of mibz2's ways of decoding. The streaming reader still writes the list and reads it back. A version that
-brings the same saving there has been tested but is not in any release at the time of writing.
+brings the same saving there has been tested and merged for a later release. It is not in 0.5.38, and nothing in this post measures it.
 
 All three were found with the same question, asked at each boundary between stages: what did the last one know when it
 finished, and what does the next one do first? A profile will not answer it. Each stage here looked busy and efficient by itself, and Pass 1
