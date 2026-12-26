@@ -5,11 +5,11 @@
   "custodian": "80c505328c7cde0a",
   "custody_deadline": "2026-12-26T23:27:47Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, no refill; all 6 admitted in own clones after peer 1 preflight and Rust 1.99.1 + Lean 4 + numpy/lbzip2 warm; shared preference: mathematical and algorithmic basis of separator-parse inverse BWT (SPI), Lean reference semantics/laws, structural reductions, refutation and proof-and-price synthesis vs 9.80 ms x1 net bar (no Claude W2 duplication, no Claude campaign edits, no production merges, no heavy CI/i9); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "pref swarm, owner bound 6, no refill; peer 1 verified terminally retired (research/spi-math-foundations @ 9f1511b25ff1f2941ebb979af610d134622d5853, no hold, depart --repo exit 0, 0 lingering procs, clone intact; STOP verdict on SPI constructors vs 9.80 ms x1 bar); env anomaly logged: -3 and -6 dirs disappeared ~21:44-21:45Z (not launcher), peers 3 and 6 re-cloning (-3, -6b); peers 2-6 active; native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-26T21:27:47Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-26T21:36:08Z"
+  "updated_at": "2026-12-26T21:46:35Z"
 }
