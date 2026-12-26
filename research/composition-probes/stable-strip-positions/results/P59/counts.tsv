@@ -1,0 +1,5 @@
+panel	body	cases	count_refused	empty	gaps	no12	no4	no8	ok	over12	over4	over8	peak_delta	rows	schedules	strips	trailing	width_refused
+training	265107	117	0	0	265159	0	86	0	117	0	412	0	76	13042101	0	375526	52	0
+tiny	88866	52002	0	0	120546	0	0	0	52002	0	0	0	3	232488	52002	147087	31680	0
+multiple	24	8	0	0	32	0	0	0	8	0	0	0	1	1048	8	24	8	0
+limits	25	49	1	1	57	2	5	4	41	2	5	4	21844	196887	47	173687	24	6
