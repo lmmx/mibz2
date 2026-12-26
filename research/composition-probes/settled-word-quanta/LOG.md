@@ -318,3 +318,46 @@ weighted operation per short or equivalent compensation elsewhere,
 is the minimum for a new build. Preserve the exact refusal boundary,
 the page stream and supported scalar features. Pick only the best
 two or three. Freeze further tests before using the held samples.
+
+## F5 receipt and F6 price freeze, 03:46 UTC
+
+[Run census and forecasts](RUNS.md). Full groups of 4, 8 and 16
+cover 92.40%, 83.87% and 69.04%. The 9-bit ordinal encoding fits
+115/117 prefixes and all training blocks with a dense suffix for
+overflow, but a 4 KiB stripe exposes 6.49M visits to indices with
+over eight distinct live lines. Observed coverage is within the F5
+ranges. The 8-bit alternative misses the 0.5% escape target. The
+nine-bit count is a feasibility estimate only.
+
+**Price before coding.** Keep F3's absolute rates and its J129 and
+W65 scan and producer charges, replacing the 0.2 cycle short premium.
+All rebooked short charges are against the 11-instruction control,
+8 body plus 3 loop. Grant 3(k−1) fewer issue slots per full group of
+k, nothing for partial groups. Pay an extra step for every complete
+group, 3 per exceptional exit and 5 per page for grouped control.
+Allow 0.025, 0.05, 0.10 and 0.19 extra misses per exceptional exit
+at k = 2, 4, 8 and 16. No assumed wins on miss rate or tape. No
+collected lookahead test. Price a 12-bit AND at 2 instructions and
+a 16-bit zero extension at 1. Charge 3 instructions per run for a
+fixed destination view plus 3 more for a clamped base. Using the
+existing F4 exact path for terminal shorts costs its actual 13 over
+stock, plus page and LONG transitions. Charge 4 extra instructions
+for explicit u32 store bounds without a view. An 8-bit view must
+also rebase at least once per 16 shorts. Use full 4096 padding for
+a masked dictionary, or pay the real swap and band remap volume and
+exact escape costs for a dense prefix. In a width stripe, charge
+ordinal construction, storage, the exact escape, a split allowance
+and at least 0.1 cycles on visits at a crowded 4 KiB index. Keep
+every trial stage local to the specified investigation.
+
+**Forecast and choice.** Expect at least one k = 4 or 8 variant
+to price positively with a clamped 16-bit view. Expect neither
+a repeated explicit bound nor a raw 12-bit mask without grouping
+to qualify. Expect a dense prefix to lead on the weaker layout,
+the same J129 fold ahead of W65, and no central paid gain above
+1.5 x4 wall-ms. Select the top two distinct feasible mechanisms,
+at most one additional one for a materially different approach,
+positive and at least 1 ms of free room in D and J, less than one
+net extra short operation or specific compensation. Include the
+largest sources of sensitivity even if multiple rows fail together.
+Require a separate census and codegen freeze before any builds.
