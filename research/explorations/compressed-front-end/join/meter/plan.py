@@ -12,8 +12,8 @@ import sys
 here = pathlib.Path(__file__).resolve().parent
 name, lists, kinds = sys.argv[1], pathlib.Path(sys.argv[2]), sys.argv[3].split(",")
 PARTS = {"wikidata": 4, "h06": 4}
-# first full block and the one past the last; the other guards are counted whole
-RANGES = {"text": (8, 18), "cargo": (8, 16), "rustc": (40, 52), "records": (8, 16), "random": (8, 14)}
+# first full block and the one past the last: ordinary blocks, then blocks of which the rank-writing front admits some. The other guards are counted whole
+RANGES = {"text": [(8, 18), (24, 28)], "cargo": [(8, 16), (32, 38)], "rustc": [(40, 52), (150, 162)], "records": [(8, 16)], "random": [(8, 14)]}
 CACHES = ("256k", "2m")
 
 
@@ -31,8 +31,7 @@ def rows(set_):
 def ranges(set_):
     bits, full = rows(set_)
     if set_ in RANGES:
-        a, b = RANGES[set_]
-        return bits, [(full[a - 4], full[a], full[b])]
+        return bits, [(full[a - 4], full[a], full[b]) for a, b in RANGES[set_]]
     n = PARTS.get(set_, 1)
     pairs = len(full) // 2
     cut = [0] + [full[2 * (pairs * k // n)] for k in range(1, n)] + [len(bits)]

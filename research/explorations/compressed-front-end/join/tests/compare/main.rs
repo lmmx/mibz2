@@ -2,6 +2,7 @@
 //! stock one and compares the lines.
 //!
 //! usage: compare whole THREADS,.. FILE..        every file at every thread count, by both routes
+//!        compare once THREADS FILE              one file, once, by the direct route
 //!        compare compose OUT FILE..             files put together from blocks of FILE.., with levels mixed; prints their names
 //!        compare damage SEED FROM TO FILE..     cases FROM..TO of the damage that SEED gives, on FILE..
 use mibz2::placed::contiguous::decode_direct_within;
@@ -13,7 +14,9 @@ struct Rng(u64);
 impl Rng {
     fn new(seed: u64) -> Self {
         let mut r = Rng(seed.wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1);
-        (0..8).for_each(|_| drop(r.next()));
+        for _ in 0..8 {
+            r.next();
+        }
         r
     }
     fn next(&mut self) -> u64 {
@@ -225,7 +228,7 @@ fn damaged(rng: &mut Rng, files: &[Vec<u8>], pieces: &[Piece]) -> (String, Vec<u
         let at = rng.below(d.len() as u64 - 8) as usize;
         match rng.below(3) {
             0 => d[at..at + 6].copy_from_slice(&BLOCK.to_be_bytes()[2..]),
-            1 => drop(d.remove(at)),
+            1 => _ = d.remove(at),
             _ => d.insert(at, rng.below(256) as u8),
         }
         return (format!("{what} splice({at})"), d);
@@ -255,6 +258,12 @@ fn main() {
                     say(name, &d, t, true);
                 }
             }
+        }
+        // (nothing else in the process: for its memory)
+        "once" => {
+            let d = std::fs::read(&a[2]).unwrap();
+            let got = decode_direct_within(&d, n(1) as usize, usize::MAX, usize::MAX).unwrap();
+            println!("{} bytes{}", got.0.len(), if got.1 { " fallback" } else { "" });
         }
         "compose" => {
             let files = read(&a[2..]);

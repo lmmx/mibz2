@@ -17,3 +17,5 @@ inverse	src/open.rs	invert_runs	2	no
 inverse	src/open.rs	invert	2	no
 inverse	src/open.rs	invert_in_place	2	no
 inverse	src/rle.rs	plan	1	no
+huffman	src/joined/front.rs	read	1	yes
+front	src/joined/front.rs	front	1	yes

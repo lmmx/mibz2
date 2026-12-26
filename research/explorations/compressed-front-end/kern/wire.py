@@ -31,7 +31,7 @@ s = re.sub(r"^//!.*\n", "", s, flags=re.M)
 s = s.replace("use crate::Front;\nuse mibz2::cfe::{Canon, Syms};\n", "use crate::block::CompactSymbols;\n")
 # (the reader for the checks stays behind)
 a = s.index("impl Front for Dense {")
-s = s[:a] + s[s.index("impl Dense {\n    /// # Safety\n    /// The CPU has the features.", a):]
+s = s[:a] + s[s.index("/// Where the shipped front asks for too many", a):]
 s = s.replace("attempt(&mut self, s: &Syms)", "attempt(&mut self, s: &CompactSymbols)")
 for x, y in [
     ("s.bytes()", "&s.syms.bytes[..]"),
@@ -41,13 +41,16 @@ for x, y in [
     ("s.orig_ptr()", "s.orig_ptr"),
 ]:
     s = s.replace(x, y)
+# (the stand-ins for the assembly are Miri's alone there)
+s = s.replace('any(miri, feature = "portable")', "miri")
 s = s.replace('    #[cfg(feature = "parts")]\n    mibz2::cfe::mark(_id);\n', "")
 s += '''
 pub(crate) static TAKEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// The block by this front, left in `r` and `out` as the shipped one leaves it
-pub(crate) fn wired(b: &CompactSymbols, r: &mut super::ranks::Ranks, out: &mut Vec<u8>) -> Option<usize> {
+pub(crate) fn wired(b: &CompactSymbols, r: &mut super::ranks::Ranks, out: &mut Vec<u8>, short: bool) -> Option<usize> {
     let mut d = std::mem::take(&mut r.dense)?;
+    d.short = short;
     std::mem::swap(&mut d.out, out);
     // SAFETY: `admits` has asked for AVX2, BMI2, LZCNT and POPCNT
     let ok = unsafe { d.attempt(b) };
@@ -79,7 +82,7 @@ edit(
         "    // SAFETY: the CPU has every feature this enables\n    let records =",
         '''    if std::env::var_os("SHIPPED_FRONT").is_none() {
         r.dense.get_or_insert_with(Default::default);
-        if let Some(n) = super::dense::wired(b, r, out) {
+        if let Some(n) = super::dense::wired(b, r, out, short) {
             return Some(n);
         }
     }

@@ -13,6 +13,7 @@ import bz2
 import os
 import pathlib
 import random
+import re
 import subprocess
 import sys
 
@@ -116,7 +117,8 @@ def compare(a, b, args):
     kinds = {}
     for p in x:
         rest = p.split(": ", 1)[1]
-        k = "bytes by the fallback" if rest.endswith("fallback") else "bytes" if " bytes " in rest else rest.split("(")[0].split(" ")[0]
+        kind = re.search(r"kind: (\w+)", rest)
+        k = kind[1] if kind else "bytes, by the fallback" if rest.endswith("fallback") else "bytes"
         kinds[k] = kinds.get(k, 0) + 1
     print(f"{len(x)} cases, {len(bad)} differ, {len(x) - len(y)} more lines in {a}; {kinds}")
     for p, q in bad[:10]:

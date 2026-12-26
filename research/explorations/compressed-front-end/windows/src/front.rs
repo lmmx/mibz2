@@ -54,7 +54,7 @@ struct Batch {
     t: [u8; BATCH],
     v: [u8; BATCH],
     off: [u8; BATCH],
-    /// each literal's place: a byte (one class), or 16 bits in the order of `SWAP` (two)
+    /// each literal's place: a byte (one class), or 16 bits (two), then of every 32 in the order 0-7, 16-23, 8-15, 24-31
     code: [u16; BATCH],
     /// the runs over 127 rows: the literal, the rows
     long: [(u32, u32); BATCH + CHUNK + 1],

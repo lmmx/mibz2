@@ -4,7 +4,7 @@
 //! takes is counted, since the fall-back would be paid; it is reported apart if every symbol is of the alphabet, which the
 //! Huffman stage sees to.
 use cfe_kern::{bits, differ, Front};
-use mibz2::cfe::{Shipped, Syms};
+use mibz2::cfe::Syms;
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -12,7 +12,7 @@ fn main() {
     let every: usize = a.get(3).map_or(1, |x| x.parse().unwrap());
     let fuzz: usize = a.get(4).map_or(0, |x| x.parse().unwrap());
     let mut k: Box<dyn Front> = cfe_kern::by_name(&a[0]);
-    let mut s = Shipped::default();
+    let mut s: Box<dyn Front> = cfe_kern::reference(&a[0]);
     let (mut same, mut declined, mut inside, mut refused, mut inadmissible, mut wild) = (0u64, 0u64, 0u64, 0u64, 0u64, 0u64);
     let mut x = 0x9e37_79b9_7f4a_7c15u64;
     let mut rnd = move |n: usize| {

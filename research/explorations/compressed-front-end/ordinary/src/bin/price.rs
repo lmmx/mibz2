@@ -1,6 +1,6 @@
 //! usage: price WHAT FILE BLOCKS INDEX...: one stage by itself on each block listed, for `trace` and `sim`; mark 9 is the last block's
 //! and 109 the others'. WHAT: `loop` the shipped fill, `rows` this one; `scan` Open's question by the shipped scan, `count` and
-//! `bound` by vectors (once each). `loop:N` and `rows:N`: only the first records of a block, N rows of them or a few more.
+//! `bound` by vectors (once each). `loop:N` and `rows:N`: a short block, of the records from the middle of this one on, N rows of them or a few more.
 use cfe_ordinary::{admit, rows};
 use mibz2::cfe::{mark, on, within_cap, Records, Syms};
 
@@ -20,7 +20,7 @@ fn main() {
         if first < r.n {
             let mut left = first;
             let mut v = Vec::new();
-            for &x in r.records() {
+            for &x in &r.records()[r.records().len() / 2..] {
                 v.push(x);
                 left = left.saturating_sub(usize::from(x & 255));
                 if left == 0 {
@@ -50,6 +50,7 @@ fn main() {
         }
         mark(0);
         sum += out.get(n / 2).map_or(0, |&x| u64::from(x));
+        println!("block {}: {} records, {n} rows", picked[i], v.len());
     }
     println!("{sum}");
 }

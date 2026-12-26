@@ -11,6 +11,7 @@ const _: () = assert!(LANES == 1 || LANES == 2);
 
 /// A block to read: the input, the block's first bit and its stream's level
 #[derive(Clone, Copy)]
+#[allow(dead_code)] // (where there are no lanes nobody reads one)
 pub(crate) struct Job<'d> {
     pub(crate) data: &'d [u8],
     pub(crate) bit: u64,
@@ -41,7 +42,9 @@ macro_rules! tally {
 pub(crate) use tally;
 
 here! {
+    #[allow(clippy::int_plus_one, clippy::pointers_in_nomem_asm_block, clippy::too_many_arguments)]
     mod dense;
+    #[allow(clippy::precedence)]
     mod fast;
     mod front;
     mod head;
@@ -50,6 +53,7 @@ here! {
     mod quick;
     #[cfg(test)]
     mod tests;
+    #[allow(clippy::precedence)]
     mod tree;
     pub(crate) use front::{able, Front};
 }
@@ -119,6 +123,7 @@ pub mod census {
         NotAdmitted: "dense front: not admitted by header and tables",
         Declined: "dense front: declined",
         Differs: "dense front: the shipped rank front says otherwise",
+        Same: "dense front: all that a constructor may read is as the shipped rank front leaves it",
         FewRows: "ranks: under 65,536 rows",
         NoRanks: "ranks: constructor declined",
         Built: "ranks: constructor took it",

@@ -17,8 +17,13 @@ pub(super) struct Claim {
     pub(super) last: usize,
 }
 
-/// For each candidate, and for the place after the last, the full blocks from it on. All 0 where the lanes cannot run
-pub(super) struct Claims(Vec<u32>);
+/// What claims are made by, for each candidate and for the place after the last
+pub(super) struct Claims {
+    /// the full blocks from it on. All 0 where the lanes cannot run
+    left: Vec<u32>,
+    /// what the candidates before it count for the pool's window
+    before: Vec<u32>,
+}
 
 impl Claims {
     /// `eof`: the input's bits; `on`: whether the lanes can run here
@@ -31,30 +36,48 @@ impl Claims {
                 end = bit;
             }
         }
-        Claims(left)
+        let mut claims = Claims {
+            left,
+            before: Vec::with_capacity(bits.len() + 1),
+        };
+        // Pairs leave the queue twice as fast as single blocks and are planned half as often. Where a writer flushes there is a tiny
+        // block after most full ones, and a window of so many candidates holds only a pair a worker: whoever is done first
+        // would wait for the first in the queue. So a tiny block behind a full one does not count, and the window is as many full
+        // blocks as it is where nobody flushes. Any other counts as ever: few bits can hold many bytes.
+        let mut n = 0;
+        for i in 0..=bits.len() {
+            claims.before.push(n);
+            let free = LANES == 2 && i > 0 && i < bits.len() && claims.full(i - 1) && !claims.full(i);
+            n += u32::from(!free);
+        }
+        claims
     }
 
     /// Whether the lanes take candidate `i`
     pub(super) fn full(&self, i: usize) -> bool {
-        self.0[i] != self.0[i + 1]
+        self.left[i] != self.left[i + 1]
     }
 
-    /// The claim that starts at candidate `next`, within `..end` (`next < end`, and `end` may be past the last), for one of `workers`
-    /// workers.
+    /// How far candidate `i` is past candidate `front`, as the window counts it: at most `i - front`
+    pub(super) fn ahead(&self, front: usize, i: usize) -> usize {
+        (self.before[i] - self.before[front]) as usize
+    }
+
+    /// The claim that starts at candidate `next`, all of it less than `window` ahead of `front`, for one of `workers` workers
     ///
     /// Two blocks on one worker keep the others from the second for as long as the first's construction takes, which costs nothing while
     /// there is other work. So a pair is claimed only while more than a pair a worker is left; one worker waits for nobody.
-    pub(super) fn claim(&self, next: usize, end: usize, workers: usize) -> Claim {
+    pub(super) fn claim(&self, front: usize, next: usize, window: usize, workers: usize) -> Claim {
         let alone = Claim {
             first: next,
             last: next,
         };
-        let left = self.0[next] as usize;
+        let left = self.left[next] as usize;
         if LANES < 2 || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
             return alone;
         }
-        let end = end.min(self.0.len() - 1);
-        match (next + 1..end).find(|&i| self.full(i)) {
+        let near = (next + 1..self.left.len() - 1).take_while(|&i| self.ahead(front, i) < window);
+        match { near }.find(|&i| self.full(i)) {
             Some(last) => Claim { first: next, last },
             None => alone,
         }

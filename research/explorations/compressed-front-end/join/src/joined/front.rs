@@ -114,7 +114,7 @@ impl Front {
             tally!(NotAdmitted);
             return None;
         }
-        // SAFETY: the features `attempt` is compiled for were found when `self` was made
+        // SAFETY: the features `attempt` is compiled for were found when `self` was made, and the block is admitted
         let rows = unsafe { self.dense.attempt(b, r, out) };
         #[cfg(join_census)]
         {
@@ -131,10 +131,10 @@ impl Front {
         rows
     }
 
-    /// (test only) every block by the dense front's symbol-by-symbol way, which else only a block has that wants all chunks
+    /// (test only) the ways of the dense front that few blocks ask for, for every block
     #[cfg(test)]
-    pub(super) fn dense_plainly(&mut self, plainly: bool) {
-        self.dense.plainly = plainly;
+    pub(super) fn dense_way(&mut self, way: super::dense::Way) {
+        self.dense.way = way;
     }
 }
 

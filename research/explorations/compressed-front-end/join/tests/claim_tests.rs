@@ -45,14 +45,16 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
     let off = Claims::new(&bits, eof, false);
-    assert!((0..20).all(|i| !off.full(i) && off.claim(i, 20, 1) == Claim { first: i, last: i }));
+    assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1) == Claim { first: i, last: i }));
+    // and the window counts every candidate
+    assert!((0..=20).all(|i| off.ahead(0, i) == i));
 }
 
 #[test]
 fn pairs_go_over_tiny_blocks_and_stay_in_the_window() {
     let c = claims(&[BIG, TINY, TINY, BIG, TINY, BIG, BIG]);
-    let of = |next, end, workers| {
-        let c = c.claim(next, end, workers);
+    let of = |next, window, workers| {
+        let c = c.claim(0, next, window, workers);
         (c.first, c.last)
     };
     if LANES < 2 {
@@ -61,9 +63,9 @@ fn pairs_go_over_tiny_blocks_and_stay_in_the_window() {
     }
     assert_eq!(of(0, 7, 1), (0, 3));
     assert_eq!(of(0, 70, 1), (0, 3));
-    assert_eq!(of(0, 4, 1), (0, 3));
+    assert_eq!(of(0, 3, 1), (0, 3));
     // the second full block is outside
-    assert_eq!(of(0, 3, 1), (0, 0));
+    assert_eq!(of(0, 2, 1), (0, 0));
     assert_eq!(of(0, 1, 1), (0, 0));
     // a tiny one first is planned alone
     assert_eq!(of(1, 7, 1), (1, 1));
@@ -74,6 +76,29 @@ fn pairs_go_over_tiny_blocks_and_stay_in_the_window() {
     assert_eq!(of(0, 7, 2), (0, 0));
 }
 
+/// Only a tiny block right behind a full one is free, and only where blocks are paired
+#[test]
+fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
+    let c = claims(&[TINY, TINY, BIG, TINY, BIG, TINY, TINY, TINY, BIG]);
+    let ahead: Vec<_> = (0..=9).map(|i| c.ahead(0, i)).collect();
+    if LANES == 2 {
+        assert_eq!(ahead, [0, 1, 2, 3, 3, 4, 4, 5, 6, 7]);
+        assert_eq!(c.ahead(3, 4), 0);
+        assert_eq!(c.ahead(4, 9), 4);
+    } else {
+        assert_eq!(ahead, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    }
+    // never more than the candidates, nor less than half of them
+    let mut rng = Rng(5);
+    let sizes: Vec<_> = (0..400).map(|_| [BIG, TINY][rng.below(2)]).collect();
+    let c = claims(&sizes);
+    for i in 0..400 {
+        for j in i..400 {
+            assert!(c.ahead(i, j) <= j - i && 2 * c.ahead(i, j) + 1 >= j - i);
+        }
+    }
+}
+
 #[test]
 fn pairs_stop_when_a_pair_a_worker_is_left() {
     if LANES < 2 {
@@ -82,7 +107,7 @@ fn pairs_stop_when_a_pair_a_worker_is_left() {
     for workers in 2..=MAX_WORKERS {
         let c = claims(&vec![BIG; 60]);
         for next in 0..60 {
-            let pair = c.claim(next, 60, workers).last != next;
+            let pair = c.claim(next, next, 60, workers).last != next;
             assert_eq!(pair, 60 - next > 2 * workers, "{workers} workers at {next}");
         }
     }
@@ -101,12 +126,13 @@ fn claims_tile_the_queue() {
         let window = workers * WINDOW_PER_WORKER;
         let (mut front, mut next) = (0, 0);
         while next < n {
-            if next - front >= window || rng.below(3) == 0 && front < next {
+            if c.ahead(front, next) >= window || rng.below(3) == 0 && front < next {
                 front += 1;
                 continue;
             }
-            let got = c.claim(next, front + window, workers);
-            assert!(got.first == next && got.last >= next && got.last < n.min(front + window));
+            let got = c.claim(front, next, window, workers);
+            assert!(got.first == next && got.last >= next && got.last < n);
+            assert!(c.ahead(front, got.last) < window && got.last - front < 2 * window);
             if got.last != next {
                 assert!(LANES == 2 && c.full(next) && c.full(got.last));
                 assert!((next + 1..got.last).all(|i| !c.full(i)));

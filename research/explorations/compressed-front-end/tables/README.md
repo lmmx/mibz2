@@ -122,7 +122,8 @@ All on the final source, but where a line says otherwise.
   The lanes themselves with these tables (`../lanes/with-tables`, `check odd` and `check file`): 1,500 made blocks, alone, in pairs and threes, and every eighth block of Wikidata with damaged copies, as the shipped stage reads or refuses them.
 - In place, `inplace/compare.sh 1000`: the Huffman stage's output, end bit and error the same from both decoders for all 603 blocks and 603,000 damaged copies (one to three bits changed, in three of four copies
   within the code lengths): 70,265 of those were read and 532,735 refused, at the same bit with the same error.
-- In place, `inplace/compare-made.sh`: @MADE@
+- In place, `inplace/compare-made.sh 20000 31 32 33 34 35 36 37 38`: 160,000 whole blocks written from any code lengths, two to six tables, with selector counts at the decoder's gates and limits, a random payload and
+  one in four cut short: the same output, end bit and error from both. 21,126 were read, 105,620 ended at a code that is none, 15,134 at too many symbols for the selectors, 18,120 at the end of the data.
 - The decoder copy's own library tests: @LIB@
 
 ## Prices

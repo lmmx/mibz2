@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """The decoder with the joined front end: the lean Huffman lanes, their tables and the dense front in `placed::contiguous`.
 
-usage: make.py [TO] [--lanes 1|2] [--on PATCH] [--marks]    writes the source tree TO (target/cfe-join/src-j)
+usage: make.py [TO] [--lanes 1|2] [--on PATCH] [--marks] [--probe]    writes the source tree TO (target/cfe-join/src-j)
        make.py --patches                                     writes patches/{j,j1}.patch and patches/digests.json
        make.py --stock TO [--marks]                          the base alone, for comparisons
 
 --lanes 1  arm J1: one lane, no blocks paired
 --on       applies another arm's patch to the base first (b2v9.patch, lb64.patch)
+--probe    with `--cfg join_census`: every block's front is also made by the shipped one, and all that the constructor may read compared
 --marks    marks at the stage boundaries for the tracer, those of `../shipped/make.py`, and `examples/joined.rs`
 
 The kernels are read from `../kern/src/dense.rs`, `../lanes/src` and `../tables` when this runs; every place edited in them and in
@@ -90,7 +91,7 @@ def old_rust(t):
     t.sub(r"\.addr\(\)", " as usize", 0)
     # features on a safe function (1.86): the callers have them, and say so
     t.sub(r"(#\[target_feature\([^)]*\)\]\n(?:#\[[^\n]*\]\n)*(?:pub(?:\([^)]*\))? )?)fn ", r"\1unsafe fn ", 0)
-    for word in ("&raw", "_provenance", "as_chunks", "select_unpredictable", "new_zeroed", "unsafe extern", "is_none_or", "naked"):
+    for word in ("&raw", "_provenance", "as_chunks", "repeat_n", "select_unpredictable", "new_zeroed", "unsafe extern", "is_none_or", "naked"):
         assert word not in t.s, f"{t.name}: {word} is newer than Rust 1.80"
     return t
 
@@ -166,12 +167,13 @@ def lanes(joined, marks):
                   "//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.\n//!\n//! The interface for a builder is `Build`:")
             t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
             t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
-            t.put("`src/bin/check.rs` tests a builder by its output only.", "`tests` tests a builder by its output only.")
+            t.sub(r"`src/[^`]*` tests a builder by .*$", "`tests` compares a builder's output with the plain one's.")
             t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
             t.put("/// The slow builder: each entry decoded on its own by `walk`\n", "/// The slow builder: each entry decoded on its own by `walk`\n#[cfg(test)]\n")
             t.put("// SAFETY: every entry is written, from `walk`;", "#[cfg(test)]\n// SAFETY: every entry is written, from `walk`;")
             t.put("/// Whether a code of `l > 10` bits starts with the root index `w`\n", "/// Whether a code of `l > 10` bits starts with the root index `w`\n#[cfg(test)]\n")
-            t.put("        // (the order of a builder that is not `STRAIGHT`, so that it can be compared with the one of `../tables`)\n        t.root.iter_mut().for_each(|e| *e = *e & 255 | (*e & !255).swap_bytes() << 8);\n", "")
+            t.sub(r"^ +// \(the order of a builder that is not `STRAIGHT`.*\n", "")
+            t.put("        t.root.iter_mut().for_each(|e| *e = *e & 255 | (*e & !255).swap_bytes() << 8);\n", "")
             t.put("pub const COUNT: u32", "#[cfg(test)]\npub const COUNT: u32")
             t.put("const WIDE: u32", "#[cfg(test)]\nconst WIDE: u32")
         if name == "lanes.rs":
@@ -213,26 +215,51 @@ extern "sysv64" {
         (joined / name).write_text(t.s)
 
 
+def offsets(t):
+    """Where the fields of `State` stand, for the assembly (constants as operands are newer than Rust 1.80); the source asserts them."""
+    const = {}
+    for name, value in re.findall(r"^const (\w+): (?:usize|u32) = ([^;]+);", t, re.M):
+        try:
+            const[name] = eval(value.replace("/", "//").replace(" as usize", ""), {}, const)
+        except (NameError, SyntaxError):
+            pass
+    body = re.search(r"^struct State \{\n(.*?)^\}\n", t, re.S | re.M)[1]
+    size = {"u8": (1, 1), "bool": (1, 1), "u16": (2, 2), "u32": (4, 4), "u64": (8, 8), "usize": (8, 8), "(u32, u32)": (8, 4)}
+    at, where = 0, {}
+    for name, kind in re.findall(r"^    (\w+): (.+),$", body, re.M):
+        many = re.fullmatch(r"\[(.+); (.+)\]", kind)
+        (bytes_, align), n = size[many[1] if many else kind], eval(many[2].replace("/", "//"), {}, const) if many else 1
+        at = -(-at // align) * align
+        where[name] = at
+        at += bytes_ * n
+    return where, const
+
+
 def dense(joined, marks):
     t = kernel("kern/src/dense.rs")
-    t.put("//! The dense literal front: what `runs::ranks::try_front` leaves for the constructor, made in passes\n//! over batches of `BATCH` symbols. `README.md`'s section on this kernel has the design and prices.",
-          "//! The dense literal front: what `runs::ranks::try_front` leaves for the constructor, made in passes\n//! over batches of `BATCH` symbols.")
+    t.put("//! over batches of `BATCH` symbols. `README.md`'s section on this kernel has the design and prices.", "//! over batches of `BATCH` symbols.")
+    t.put("//!\n//! With the feature `portable` (and under Miri) the parts in assembly have stand-ins in plain code.\n", "")
     t.put("use crate::Front;\nuse mibz2::cfe::{Canon, Syms};\n", "use crate::block::CompactSymbols;\nuse crate::runs::ranks::Ranks;\n")
-    # the comparison's reader stays behind
-    t.cut("impl Front for Dense {", "impl Dense {\n    /// # Safety\n    /// The CPU has the features.", HAND_OVER)
-    t.put("impl Dense {\n    /// # Safety\n    /// The CPU has the features.\n", "impl Dense {\n    /// The block's queues, strips and totals in this kernel's own fields\n    ///\n    /// # Safety\n    /// The CPU has the features.\n")
-    t.put("unsafe fn attempt(&mut self, s: &Syms) -> Option<()> {", "unsafe fn made(&mut self, s: &CompactSymbols) -> Option<()> {")
-    for x, y, n in [("s.bytes()", "&s.syms.bytes[..]", 1), ("s.max_len()", "s.max_len", 1), ("s.seq()", "&s.seq_to_unseq", 2),
-                    ("s.alphabet()", "usize::from(s.eob)", 3), ("s.orig_ptr()", "s.orig_ptr", 2)]:
-        t.put(x, y, n)
+    # the stand-ins for the assembly stay behind: this module is not compiled where they are used
+    t.s, n = re.subn(r'(?:^///[^\n]*\n)*^#\[cfg\(any\(miri, feature = "portable"\)\)\]\n(?:#\[[^\n]*\n)*(?:unsafe )?fn .*?^\}\n\n', "", t.s, flags=re.S | re.M)
+    assert n == 3, n
+    t.put('                #[cfg(any(miri, feature = "portable"))]\n                let x = m.rotate_right($by);\n', "")
+    t.sub(r'^ *#\[cfg\(not\(any\(miri, feature = "portable"\)\)\)\]\n', "", 6)
+    # the comparison's reader and the constructors of its checks
+    t.cut("impl Dense {\n    /// For the caller that passes `short`", "/// Where the shipped front asks for too many", HAND_OVER)
+    t.put("    unsafe fn attempt(&mut self, s: &Syms) -> Option<()> {", "    unsafe fn made(&mut self, s: &CompactSymbols) -> Option<()> {")
+    t.put("let b = &Block { syms: s.bytes(), seq: s.seq(), eob: s.alphabet(), max_len: s.max_len(), p: s.orig_ptr() };",
+          "let b = &Block { syms: &s.syms.bytes, seq: &s.seq_to_unseq, eob: usize::from(s.eob), max_len: s.max_len, p: s.orig_ptr };")
     t.cut("/// The tracer's mark where a part begins", "/// For each set of literals among eight")
     t.sub(r"^ +part\(\d+\);\n", "", 5)
-    t.put("    /// for tests: every block by `plain`\n    plainly: bool,", "    /// for tests: every block by `plain`\n    pub(super) plainly: bool,")
-    t.cut("impl Dense {\n    /// The way of blocks that want every chunk, for every block\n", "impl Dense {\n    /// The block's rows")
+    t.put("(`README.md`, prices)", "(by the model's prices)")
     t.put("pub struct Dense {", "pub(super) struct Dense {")
-    t.put("        // SAFETY: every field is an integer, an array of them or a bool\n        let st = unsafe { Box::<State>::new_zeroed().assume_init() };\n",
+    t.put("    way: Way,\n}\n", "    pub(super) way: Way,\n}\n")
+    t.put("/// How a block is run: all but `Own` are for tests\n#[derive(Clone, Copy, PartialEq)]\nenum Way {",
+          "/// How a block is run: all but `Own` are for tests\n#[derive(Clone, Copy, PartialEq)]\n#[cfg_attr(not(test), allow(dead_code))]\npub(super) enum Way {")
+    t.put("        // SAFETY: every field is an integer, an array of them or a bool, and may be zero\n        let st = unsafe { Box::<State>::new_zeroed().assume_init() };\n",
           "        let st = zeroed();\n")
-    t.put("#[repr(C, align(64))]\nstruct State {", '''/// A `State` of zeros, made where it stands: it is too large for the stack
+    t.put("#[repr(C, align(64))]\nstruct State {", """/// A `State` of zeros, made where it stands: it is too large for the stack
 fn zeroed() -> Box<State> {
     use std::alloc::{alloc_zeroed, handle_alloc_error, Layout};
     let layout = Layout::new::<State>();
@@ -248,23 +275,46 @@ fn zeroed() -> Box<State> {
 }
 
 #[repr(C, align(64))]
-struct State {''')
-    t.put("        let kept = *(*$st).pairs.as_ptr().add(i - 1).cast::<u8>() != 0;\n        $last = std::hint::select_unpredictable(kept, r, $last);\n",
-          '''        let kept = u32::from(*(*$st).pairs.as_ptr().add(i - 1).cast::<u8>());
-        // (a choice that no predictor learns, so not a branch)
-        asm!("test {k:e}, {k:e}", "cmovnz {l:e}, {r:e}", k = in(reg) kept, l = inout(reg) $last, r = in(reg) r, options(pure, nomem, nostack));
-''')
+struct State {""")
+    # numbers for the assembly's constant operands (1.82), each asserted
+    where, const = offsets(t.s)
+    said = {}
+
+    def number(m):
+        name, field, less = m[1], m[2], m[3]
+        value = where[field] - (where[less] if less else 0)
+        rust = f"offset_of!(State, {field})" + (f" - offset_of!(State, {less})" if less else "")
+        assert said.setdefault(name, (value, rust)) == (value, rust) or name not in said, name
+        return ""
+
+    parts = re.split(r"(?=^unsafe fn )", t.s, flags=re.M)
+    asserts = []
+    for i, part in enumerate(parts):
+        said.clear()
+        part = re.sub(r"^ +(\w+) = const offset_of!\(State, (\w+)\)(?: as isize - offset_of!\(State, (\w+)\) as isize)?,\n", number, part, flags=re.M)
+        if "most = const DIGITS,\n" in part:
+            part = part.replace("        most = const DIGITS,\n", "")
+            said["most"] = (const["DIGITS"], "DIGITS")
+        for name, (value, rust) in said.items():
+            assert part.count(f"{{{name}}}") >= 1, name
+            part = part.replace(f"{{{name}}}", str(value))
+            asserts.append(f"    assert!({rust} == {value});\n")
+        parts[i] = part
+    t.s = "".join(parts)
+    assert len(asserts) == 11 and "= const " not in t.s, asserts
+    t.put("// what the aligned loads and stores rest on,", "// the numbers in the assembly\nconst _: () = {\n" + "".join(asserts) + "};\n// what the aligned loads and stores rest on,")
     (joined / "dense.rs").write_text(old_rust(t).s)
 
 
 HAND_OVER = '''impl Dense {
     /// The block's rows once its queues are in `out` and `r` is filled, both as `runs::ranks::try_front` leaves them; or `None`, and that
-    /// function says so too. The caller has asked `runs::ranks::admits`.
+    /// function says so too.
     ///
     /// # Safety
-    /// The CPU has the features.
+    /// The CPU has the features, and `runs::ranks::admits` takes the block.
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     pub(super) unsafe fn attempt(&mut self, b: &CompactSymbols, r: &mut Ranks, out: &mut Vec<u8>) -> Option<usize> {
+        // (their room, and that `out` keeps its length, are as they are for the shipped front)
         std::mem::swap(&mut self.out, out);
         std::mem::swap(&mut self.strips, &mut r.strips);
         let made = self.made(b);
@@ -343,8 +393,10 @@ def decoder(tree, count):
          ("    moved: Condvar,\n    window: usize,\n", "    moved: Condvar,\n    window: usize,\n    workers: usize,\n    claims: &'c Claims,\n"),
          ("struct Pool<'a> {", "struct Pool<'a, 'c> {"),
          ("impl<'a> Pool<'a> {", "impl<'a> Pool<'a, '_> {"),
+         ("            if st.next < st.pending.len() && st.next - i < self.window {\n",
+          "            if st.next < st.pending.len() && self.claims.ahead(i, st.next) < self.window {\n"),
          ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
-          "                let claim = self.claims.claim(st.next, i + self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, st.free.pop().unwrap_or_default()));\n"),
+          "                let claim = self.claims.claim(i, st.next, self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, st.free.pop().unwrap_or_default()));\n"),
          ('''                Work::Plan(i, mut buf) => {
                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
                     let mut st = self.state.lock().unwrap();
@@ -474,11 +526,62 @@ WORK = '''                Work::Plan(claim, mut buf) => {
 '''
 
 
+PROBE = '''
+/// All that a constructor may read, in an order of its own: the totals; each byte's rows; the records; the lengths at each 2^16; and
+/// each byte's ranks, chunk by chunk as the links have them, every chunk but its last full and none in two queues
+#[cfg(join_census)]
+fn interface(r: &Ranks, out: &[u8]) -> impl PartialEq {
+    let (heads, in_out, used, next, cuts) = r.queues.raw();
+    assert!(used <= in_out && in_out as usize == out.len() / 2048);
+    let mut taken = vec![false; used as usize];
+    let ranks: Vec<Vec<u8>> = (0..256)
+        .map(|a| {
+            let (mut left, mut id, mut v) = (r.thin.0[a] as usize, heads[a], Vec::new());
+            assert_eq!(id == u32::MAX, left == 0, "a head");
+            while left > 0 {
+                assert!(!std::mem::replace(&mut taken[id as usize], true), "a chunk in two places");
+                let (from, n) = (id as usize * 2048, left.min(1008));
+                v.extend_from_slice(&out[from..from + 2 * n]);
+                left -= n;
+                id = next[id as usize];
+            }
+            assert_eq!(id, u32::MAX, "a queue's end");
+            v
+        })
+        .collect();
+    (
+        (r.m, r.n, r.mark, r.runs, in_out),
+        (r.rows.0, r.thin.0, r.thick.0),
+        r.strips.clone(),
+        cuts.to_vec(),
+        ranks,
+    )
+}
+'''
+
+
+def put_probe(tree):
+    for path, old, new in (
+        ("src/open/outq.rs", "    pub(crate) fn finish(&mut self, heads: [u32; 256], in_out: u32, chunks: u32, cuts: usize) {\n",
+         "    #[cfg(join_census)]\n    pub(crate) fn raw(&self) -> (&[u32; 256], u32, u32, &[u32], &[[u32; 256]]) {\n        let h = self.heads.as_ref().expect(\"finished\");\n"
+         "        (&h.heads, h.in_out, h.used_chunks, &self.spill.next, &self.spill.cuts)\n    }\n\n"),
+        ("src/joined/front.rs", "            if ranks::try_front(b, &mut shipped, &mut queues, k, false) != rows {\n",
+         "            queues.resize(out.len(), 0);\n"),
+    ):
+        t = Text(path, (tree / path).read_text())
+        t.put(old, new + old)
+        if "front.rs" in path:
+            t.put("                tally!(Differs);\n            }\n", "                tally!(Differs);\n            } else if rows.is_some() {\n"
+                  "                assert!(interface(r, out) == interface(&shipped, &queues), \"what the constructor reads\");\n                tally!(Same);\n            }\n")
+            t.s += PROBE
+        (tree / path).write_text(t.s)
+
+
 def put_marks(tree, joined):
     subprocess.run([sys.executable, str(HERE / "tests/marks.py"), str(tree), "joined" if joined else "stock"], check=True)
 
 
-def make(tree, count=2, on=None, marks=False):
+def make(tree, count=2, on=None, marks=False, probe=False):
     """The whole source tree, new, in `tree`."""
     base(tree)
     if on:
@@ -491,6 +594,12 @@ def make(tree, count=2, on=None, marks=False):
     decoder(tree, count)
     if marks:
         put_marks(tree, True)
+    if probe:
+        put_probe(tree)
+    # by the toolchain that the tree pins, so everywhere the same
+    subprocess.run(["rustfmt", "--edition", "2021", "--config", "skip_children=true", "src/joined.rs", "src/placed/contiguous.rs",
+                    *(f"src/placed/contiguous/{f}.rs" for f in ("claim", "claim_tests")), *sorted(str(p.relative_to(tree)) for p in joined.glob("*.rs"))],
+                   cwd=tree, check=True)
 
 
 def place(work, to):
@@ -534,6 +643,7 @@ if __name__ == "__main__":
     a.add_argument("--lanes", type=int, choices=(1, 2), default=2)
     a.add_argument("--on", type=pathlib.Path)
     a.add_argument("--marks", action="store_true")
+    a.add_argument("--probe", action="store_true")
     a.add_argument("--stock", action="store_true")
     a.add_argument("--patches", action="store_true")
     a = a.parse_args()
@@ -551,7 +661,7 @@ if __name__ == "__main__":
             if a.marks:
                 put_marks(work, False)
         else:
-            make(work, a.lanes, a.on, a.marks)
+            make(work, a.lanes, a.on, a.marks, a.probe)
         to = (a.to or ROOT / "target/cfe-join/src-j").resolve()
         place(work, to)
         print(to, identity(to))

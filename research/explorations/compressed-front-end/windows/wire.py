@@ -57,6 +57,12 @@ edit(
                 r.per = [0; 256];
                 r.runs.iter().for_each(|x| r.per[usize::from(x >> 8)] += 1);
             }
+            // (one test asks by the bitmaps, which this front has not, whether a fast front took the block)
+            #[cfg(test)]
+            {
+                r.lit.clear();
+                r.lit.push(0);
+            }
             (r.trusted, r.len) = (n < 1 << 24, n);
             r.injective = seq_is_injective(&b.seq_to_unseq, b.eob);
             return Ok(n);

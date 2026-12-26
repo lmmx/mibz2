@@ -9,7 +9,9 @@ here=$(cd "$(dirname "$0")" && pwd)
 arm=$1 src=$2 kinds=${4:-check,counts,model,bytes}
 sets=$3; [[ $sets == all ]] && sets="wikidata h06 guards x4"
 "$here/prepare.sh"
+exec 8> "$work/build.lock"; flock 8   # (one build at a time)
 "$here/build.sh" "$arm" "$src"
+flock -u 8
 todo=$(mktemp "$work/todo.XXXXXX"); trap 'rm -f "$todo"' EXIT
 for s in $sets; do
     if [[ ,$kinds, == *,check,* ]]; then

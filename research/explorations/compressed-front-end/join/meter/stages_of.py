@@ -9,8 +9,10 @@ text = open(sys.argv[1], errors="replace").read()
 names = re.search(r"^events: (.*)$", text, re.M)[1].split()
 WANT = "Ir Dr Dw I1mr D1mr D1mw DLmr DLmw Bc Bcm Bi Bim".split()
 stages, on = {}, False
-found = re.findall(r"^desc: Trigger: (.*?)$.*?^totals: (.*)$", text, re.M | re.S)
-for trigger, totals in found:
+# (the trigger's line comes before the totals of the same dump)
+found = re.findall(r"^(?:desc: Trigger|totals): (.*)$", text, re.M)
+assert len(found) % 2 == 0
+for trigger, totals in zip(found[::2], found[1::2]):
     stage = trigger.removeprefix("Client Request: ")
     v = dict(zip(names, map(int, totals.split())))
     if stage == "begin":

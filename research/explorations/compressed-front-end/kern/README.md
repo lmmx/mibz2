@@ -14,6 +14,13 @@ Block 73 by the simulator's present rules (`results/shipped-alone-block73.txt`):
 
 `made KERNEL CASES [SEED] [full | many]` is the same comparison on blocks made there, for what files hold rarely. `check` also says how many
 of the blocks declined alone have every symbol inside the alphabet: the others the Huffman stage cannot make.
+`attack MODE KERNEL CASES [SEED]` steers made blocks to the seams of `dense` and of the format; its first lines list the ten modes.
+`admitted FILE BLOCKS` lists the blocks that the front is asked about, with their symbols, literals, deep ranks and strips.
+
+A name that ends in `-short` is compared with the shipped front as its caller with `short` has it (`Short` in `src/lib.rs`: the shipped
+test of a short last block, from bitmaps as shipped). `dense-plain`, `dense-64` and `dense-64-later` run `dense` by paths that few blocks take.
+The feature `portable` puts plain code in place of the assembly. `guard.py` writes a copy of the crate for memcheck, with 64 bytes that may not be
+touched between the arrays of the kernel's state.
 
 Trace with `VALGRIND_OPTS=--vex-guest-chase=no`. Without it the tracer's Valgrind joins a short untaken path to the code before it
 and lists its instructions as run (193,000 in an earlier form of the kernel below). The shipped front has no such place: 797 k cycles with it, 798 k without.
@@ -23,6 +30,8 @@ and lists its instructions as run (193,000 in an earlier form of the kernel belo
 It replaces `runs::ranks::try_front` for the blocks that `admits` lets through, and leaves the same thing for the constructor: the queues
 in the caller's output buffer in chunks of 1,008 ranks every 1,024, their links and first chunks, the lengths at each 2^16 retained
 rows, the strips and the totals. The shipped wiring reads it as it is; nothing in the constructor changes.
+
+This is the second form. The first was built and then attacked; what the attack found and what was done is under "The attack" below.
 
 ### How it works
 
@@ -39,37 +48,53 @@ Batches of 2,048 symbols, each through three loops (`src/dense.rs`):
      first three go on after two more instructions; the last is the first place past a chunk's 1,008 ranks;
    - a rank of 32 or more equals no slot, so the count of trailing zeros is 32, and slot 32 has a cursor that carries whenever anything is
      added. `vpmaddubsw` adds the rank's high bits to the width of such a literal, so a strip of width 0 carries too. The byte then comes from
-     the list's tail and takes the slot that has just passed position 31.
-3. `strips`. The next strip is reached by `cmov`, so the loop has one branch, at its end. The log gives the strip's byte and its count, and the
-   last rank of the literal before gives its first row.
+     the list's tail and takes the slot that has just passed position 31. Ranks to 95 are dealt with in the assembly, by a routine that all
+     sixteen literals of a turn call; the rest outside.
 
-What a batch rarely holds is dealt with after it. If its retained rows cross a multiple of 2^16, the ranks are right already (they are
-stored without their high half), the strips past it are moved by 2^16, and the queues' lengths there are counted back through the log. If
-the primary row falls in a strip, the batch is undone and run again with that row as a literal of its own. So there is no careful
-version of the loops. If the chunks run out, `plain` does the whole block a symbol at a time and takes chunks as the shipped
-front does.
+   **64 slots.** Such a deep rank costs a mispredict and its handling, about 60 cycles. A block that has one for every 32 literals goes on with
+   64 slots in two registers (7 slots of issue more a literal, 1.8 cycles). It is decided at a batch's end, from the tenth on, by the ranks of 32 to 63
+   since the fourth. No block of Wikidata does; every admitted block of rustc, cargo and text does.
+3. `strips`, in assembly. The next strip is reached by `cmov`, so the loop has one branch, at its end. The log gives the strip's byte and its
+   count, and the last rank of the literal before gives its first row.
 
-**Admission.** Literals are counted before anything is written only where the symbols are many enough for the 16% test to fail; every other
-test is made after the last run, from the exact counts. The shipped count of strips from bitmaps leaves out the run before the first
-literal and the last literal's, so it is had from the records. (A block refused late costs a whole pass where the shipped front refuses it
-after its bitmaps; a batch loop that has more strips than any construction takes stops at once.) The shipped estimate for a file's
-last block, `short`, is not here: the harness and the block-parallel driver pass `false`, one other caller passes `true` and would keep the
-bitmaps for it.
+A batch whose retained rows reach a multiple of 2^16 is appended in two parts, split at the literal that reaches it (found by summing widths), and the
+queues' lengths are taken between them; the strips past it are moved by 2^16. If the primary row falls in a strip, the batch is undone from the log and run
+again with that row as a literal of its own. So there is no careful version of the loops. If the chunks run out, `plain` does the whole
+block a symbol at a time and takes chunks as the shipped front does.
+
+**Admission.** The tests are the shipped ones, but most are made after the last run, from exact counts:
+
+- Too many literals (16%): the batches stop when they have more. After the fourth batch the block's share is estimated from them, and only if that is over nine
+  tenths of the limit are the literals counted at once, so a block that is far past it is refused after 8,192 symbols and a count.
+- Too many strips: the records say so except near the limit, where the runs that the shipped `strip_runs` counts are counted again.
+- `short`, for the caller that asks for it: half of the shipped estimate is had from the rows and the block's last 128 symbols; the sampled half is computed
+  only if that one fails. It costs nothing that the model resolves (below).
+- The buffer grows only for a block that passes these tests, as the shipped front's does. How many chunks there are depends on the largest bound the buffer
+  was made for, so a front that let a refused block enlarge it would later take a block that the shipped one refuses. The tests are therefore made
+  first, and only then, when the buffer has to grow: once or twice in a file.
+
+A block refused late costs a whole pass. The shipped front has the same with all but the first three tests.
 
 ### What its unsafe code rests on
 
+Each function states what it needs; in short:
+
+- The block is one that `admits` takes, which `Front::front` asks first: no byte is twice in the alphabet.
 - Ranks: `structure` refuses a symbol past the alphabet before `append` sees it. So a rank is a list position in use, and a rank under 32
-  equals exactly one lane of `P`, which is always a permutation of 0 to 31.
+  (or 64) equals exactly one lane of `P`, which is always a permutation of the first positions.
 - Stores into the buffer: a cursor less 15 is at most 1,008 ranks into a chunk its byte owns, and 16 ranks are stored, so the store ends
-  inside the chunk's 1,024. A cursor moves only by a width whose sum did not carry, or in `grow`. Slot 32's cursor is place 1,008 of the buffer's first
-  chunk, which is given to no byte.
+  inside the chunk's 1,024. A cursor moves only by a width whose sum did not carry, or in `grow`. The cursor that a deep rank reads is place 1,008 of the
+  buffer's first chunk, which is given to no byte.
 - When no chunk is left the cursor goes back to its chunk's start, the batch runs on inside memory it owns, and the result is thrown away.
 - Reads of the symbols: a batch reads up to 66 bytes past its last symbol; the last ones are read from a copy padded with literals. A run of more
   than 21 run symbols is refused, so a strip's width is always inside the 32 symbols loaded.
-- Batch arrays: a batch makes at most one pair a symbol and one more for the primary row, and the loops write at most 32 entries past that;
-  the arrays have 64. A strip has four run symbols, so the list of strips has room for a quarter of the batch.
+- Batch arrays: a batch makes at most one pair a symbol and one more for the primary row, and the loops write at most 48 entries past that;
+  the arrays have 64 (asserted). A strip has four run symbols, so the list of strips has room for a quarter of the batch.
 - Strip records: rows are held to the block's bound after each batch, so there are at most a 17th of it and one batch's.
 - A batch retains at most 16 rows a symbol, under 2^16, so its first rank and the count before it give the count after it.
+- Chunks: the arrays for them have 1,152 entries, more than a block of 900,000 rows can want (892 full, 256 begun, the first), so their size refuses nothing.
+- `State` is reached by raw places alone while a pointer into it lives; the alignment and order of fields that the assembly needs are asserted.
+- The assembly calls one routine of its own (`call` and `ret`, matched), so it is not `nostack`; it names no reserved register and needs no unwinding.
 
 ### Prices
 

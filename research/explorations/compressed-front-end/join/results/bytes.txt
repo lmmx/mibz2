@@ -1,0 +1,6 @@
+Bytes by a counting allocator, MB (1e6): median, and least and most over the runs. `direct`: the contiguous attempt with that
+many workers. `public`: decode_parallel with that many threads on ten cores of two threads: from ten threads it is the same
+attempt, below that the stream decoder, which this change does not touch. small: without pieces of 32 MiB and more, that is, without
+the destination. resident: the process's most, less what it held with the input read.
+
+set       route    workers arm   runs                   peak live                     small                   allocated                     small               allocations                    resident

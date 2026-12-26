@@ -1,4 +1,5 @@
 //! Each part of the joined front end against the shipped stage whose place it takes.
+use super::dense::Way;
 use super::front::able;
 use super::quick::Quick;
 use super::tree::{Build, Plain, Tree};
@@ -138,7 +139,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
     let mut rng = Rng(0x0dd_ba11);
     let mut front = Front::new(k).expect("able");
     let mut pool = Vec::new();
-    let (mut taken, mut refused, mut zeros) = (0, 0, 0);
+    let (mut taken, mut refused) = (0, 0);
     for case in 0..60 {
         let (enc, at) = two(&mut rng);
         for turn in 0..30 {
@@ -155,12 +156,11 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
                     d.truncate(rng.below(enc.len()).max((at[1].0 / 8) as usize));
                 }
             }
-            let jobs = at.map(|(bit, level)| Job { data: &d[..], bit, level });
             if turn == 29 {
-                // the last bits of the last block missing: they read as zeros, and may end the block
+                // the last bits of the last block missing
                 d = enc[..(shipped(&enc, at[1].0, at[1].1).unwrap().1 as usize - 1) / 8].to_vec();
-                zeros += usize::from(past_the_end(&d, at[1].0, at[1].1));
             }
+            let jobs = at.map(|(bit, level)| Job { data: &d[..], bit, level });
             let want = at.map(|(bit, level)| shipped(&d, bit, level));
             for (order, jobs) in [&jobs[..1], &jobs[1..], &jobs[..], &[jobs[1], jobs[0]][..]].into_iter().enumerate() {
                 if jobs.len() > LANES {
@@ -182,7 +182,44 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
             }
         }
     }
-    assert!(taken > 1_000 && refused > 1_000 && zeros > 0, "{taken} taken, {refused} refused, {zeros} ended past the input");
+    assert!(taken > 1_000 && refused > 1_000, "{taken} taken, {refused} refused");
+}
+
+/// The zeros that both readers see past the input end a block whose end symbol has the code 0. No writer makes one
+#[test]
+fn a_block_ended_by_the_zeros_past_the_input_is_refused() {
+    let Some(k) = on() else { return };
+    let mut bits = String::new();
+    let mut put = |v: u64, n: usize| bits += &format!("{v:0n$b}");
+    put(0x3141_5926_5359, 48);
+    put(0, 32 + 25);
+    // one byte, two tables, one selector
+    put(0x8000_8000, 32);
+    put(2, 3);
+    put(1, 15);
+    put(0, 1);
+    for _ in 0..2 {
+        // lengths 2, 2 and, for the end, 1
+        put(2, 5);
+        put(0b00110, 5);
+    }
+    // eight times the first run symbol; then the end is due
+    (0..8).for_each(|_| put(0b10, 2));
+    let mut d: Vec<u8> = bits.as_bytes().chunks(8).map(|b| b.iter().fold(0, |v, x| v << 1 | (x & 1))).collect();
+    assert_eq!(bits.len() % 8, 0);
+    assert!(past_the_end(&d, 0, 1));
+    let mut front = Front::new(k).expect("able");
+    for whole in [false, true] {
+        let want = shipped(&d, 0, 1);
+        assert_eq!(want.is_some(), whole);
+        let job = Job { data: &d, bit: 0, level: 1 };
+        for jobs in [&[job][..], &[job, job][..LANES]] {
+            for got in front.read(jobs, &mut Vec::new()).iter().take(jobs.len()) {
+                assert_eq!(same(got, &want, "ended by zeros"), whole);
+            }
+        }
+        d.push(0);
+    }
 }
 
 /// Symbols of a block that the rank front may take: maximal runs over `kinds` bytes
@@ -243,11 +280,11 @@ fn dense_front_leaves_what_the_rank_front_leaves() {
     let (mut out, mut shipped_out) = (Vec::new(), Vec::new());
     let (mut taken, mut refused) = (0, 0);
     for case in 0..400 {
-        let kinds = if case % 5 == 0 { 2 + rng.below(6) } else { 2 + rng.below(253) };
+        let kinds = if case % 7 == 0 { 2 + rng.below(6) } else { 2 + rng.below(253) };
         let thick = rng.below(12);
         let s = runs(&mut rng, kinds, thick);
         let want = ranks::try_front(&s, &mut b, &mut shipped_out, k, false);
-        front.dense_plainly(case % 7 == 0);
+        front.dense_way([Way::Own, Way::Plain, Way::Own, Way::Wide(0), Way::Wide(2048)][case % 5]);
         let got = front.front(&s, &mut a, &mut out, k);
         assert_eq!(got, want, "case {case}");
         if got.is_some() {

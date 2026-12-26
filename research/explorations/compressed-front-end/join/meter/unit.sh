@@ -18,7 +18,8 @@ case $kind in
         head="set/cache/blocks\tstage\tIr\tDr\tDw\tI1mr\tD1mr\tD1mw\tDLmr\tDLmw\tBc\tBcm\tBi\tBim" ;;
     model) # Two blocks after two as warm-up, in the arm's own order
         nice "$work/build/price/release/price" "$work/vg" "$tmp/stages" "$bin/run" range "$input" "$@" > "$tmp/log" 2>&1 || { cat "$tmp/log" >&2; exit 1; }
-        ! grep "no measured form" "$tmp/log" >&2
+        # forms the price list lacks are priced as one slot; new ones in an arm must be looked at
+        { grep "^no measured form" "$tmp/log" || true; } | sed 's/^[^:]*: //; s/; /\n/g' | flock "$work/lock" sort -u -o "$results/$arm/unmeasured.txt" - $(ls "$results/$arm/unmeasured.txt" 2> /dev/null || true)
         tail -n +2 "$tmp/stages" | sed "s|^|$key\t|" > "$tmp/rows"
         head="set/pair\t$(head -1 "$tmp/stages")" ;;
     bytes)
@@ -29,5 +30,6 @@ esac
 [[ -s $tmp/rows ]]
 exec 9> "$work/lock"; flock 9
 [[ -e $out ]] || echo -e "$head" > "$out"
+grep -qF "$key	" "$out" && { echo "$arm $kind $key was there already" >&2; exit 0; }
 cat "$tmp/rows" >> "$out"
 echo "$arm $kind $key"

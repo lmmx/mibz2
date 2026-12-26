@@ -79,11 +79,11 @@ impl Default for Tree {
 /// # Safety
 /// The loops trust a table, so `root` and `sub` must be as `Tree` says for every index: a root entry with symbols uses at most 10 bits
 /// and holds at most 3; an exceptional one has `1 <= d <= 10` and `at + 2^d <= SUB`; a `sub` entry uses at most 20 bits; and `len`
-/// gives each literal that a root entry holds the bits it took there. `src/bin/check.rs` tests a builder by its output only.
+/// gives each literal that a root entry holds the bits it took there. `src/check.rs` tests a builder by what the lanes make of its tables only.
 pub unsafe trait Build {
-    /// Whether `build` leaves root entries as `Tree` says. If not, it leaves bytes 1 to 3 of each in reverse, which is how these loops
-    /// read them at first and how `../tables/with-lanes` writes them, and whoever calls it must `turn` them. (That is six
-    /// passes over 4 KiB a block, which a builder that is straight saves.)
+    /// Whether `build` leaves root entries as `Tree` says. If not, it leaves bytes 1 to 3 of each in reverse, which is how the first form of
+    /// these loops read them, and whoever calls it must `turn` them: a pass over 4 KiB a table, 0.8 thousand cycles a block by the model.
+    /// `Plain` is such a one, `../tables/with-lanes` is not, so the checks take both ways.
     const STRAIGHT: bool = false;
     fn build(&mut self, lens: &[u8], t: &mut Tree);
 }
@@ -177,7 +177,7 @@ unsafe impl Build for Plain {
                 _ => STUCK,
             };
         }
-        // (the order of a builder that is not `STRAIGHT`, so that it can be compared with the one of `../tables`)
+        // (the order of a builder that is not `STRAIGHT`)
         t.root.iter_mut().for_each(|e| *e = *e & 255 | (*e & !255).swap_bytes() << 8);
     }
 }

@@ -5,27 +5,9 @@
 //! multiples, at the block's ends and past them. Both must agree on every one, in what they take and in what they refuse.
 //! With `full`: blocks of 900,000 rows whose queues take about as many chunks as the buffer has.
 //! With `many`: blocks whose long runs are about as many as the most that is taken.
+use cfe_kern::made::{run, Rnd};
 use cfe_kern::{differ, Front};
-use mibz2::cfe::{Shipped, Syms};
-
-struct Rnd(u64);
-impl Rnd {
-    fn n(&mut self, n: usize) -> usize {
-        self.0 ^= self.0 << 13;
-        self.0 ^= self.0 >> 7;
-        self.0 ^= self.0 << 17;
-        ((self.0 >> 20) % n as u64) as usize
-    }
-}
-
-/// A run of `w` rows after its literal's own
-fn run(v: &mut Vec<u8>, mut w: usize) {
-    while w > 0 {
-        let d = if w % 2 == 1 { 1 } else { 2 };
-        v.push(d as u8 - 1);
-        w = (w - d) / 2;
-    }
-}
+use mibz2::cfe::Syms;
 
 /// 900,000 rows: runs of 12 to 16 until the queues have `chunks` chunks of 1,008 ranks, then long runs, some of them of
 /// `bare` bytes that have no other
@@ -84,9 +66,9 @@ fn many(r: &mut Rnd, most: usize, short: usize) -> (Vec<u8>, usize) {
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let cases: usize = a[1].parse().unwrap();
-    let mut r = Rnd(a.get(2).map_or(0x9e37_79b9_7f4a_7c15, |x| x.parse::<u64>().unwrap().wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1));
+    let mut r = Rnd::new(a.get(2).map_or(1, |x| x.parse().unwrap()));
     let mut k: Box<dyn Front> = cfe_kern::by_name(&a[0]);
-    let mut s = Shipped::default();
+    let mut s: Box<dyn Front> = cfe_kern::reference(&a[0]);
     let (mut same, mut refused, mut split, mut crossed, mut inadmissible) = (0u64, 0u64, 0u64, 0u64, 0u64);
     let fills = a.get(3).is_some();
     let manys = a.get(3).is_some_and(|x| x == "many");
@@ -97,10 +79,7 @@ fn main() {
             2 => 250 + r.n(7),
             _ => 2 + r.n(255),
         } };
-        let mut seq: [u8; 256] = std::array::from_fn(|x| x as u8);
-        for i in 0..255 {
-            seq.swap(i, i + r.n(256 - i));
-        }
+        let seq = r.seq();
         // ---- its symbols: how often a run is a strip, how wide a retained one is, how deep a rank
         let (strip, wide, deep) = (r.n(200), 1 + r.n(16), 1 + r.n(bytes));
         let max = [3_000, 20_000, 100_000, 400_000, 900_000][r.n(5)];
