@@ -5,11 +5,11 @@
   "custodian": "6d05327af69cf30c",
   "custody_deadline": "2026-12-26T15:30:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1, no refill; shared preference: combining finished decoder work (H81, S, LB64) into one i9-ready candidate; own-clone self peer launched; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 stopped; own-clone physical retirement after depart --repo exit 0, origin preservation and hold release verified; PR #4105 open on research/combined-h81-s-lb64-i9 at b12a65708481c01268481fc4961b9b26ac2f7731 (hold decoder-composition--combined-h81-s-lb64-i9 released=true); no refill; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-26T13:30:10Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-26T13:30:27Z"
+  "updated_at": "2026-12-26T14:27:15Z"
 }
