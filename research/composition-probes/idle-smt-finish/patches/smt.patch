@@ -135,10 +135,10 @@ index db4f2038e5f..d867965b017 100644
  
 diff --git a/src/placed/contiguous/split.rs b/src/placed/contiguous/split.rs
 new file mode 100644
-index 00000000000..5ec86f42261
+index 00000000000..5bd97306b40
 --- /dev/null
 +++ b/src/placed/contiguous/split.rs
-@@ -0,0 +1,526 @@
+@@ -0,0 +1,532 @@
 +//! Research only: planning on some threads, finishing on others.
 +//!
 +//! `plan` threads own a decoder each and turn a compressed block into a `Buffer`. `finish` threads
@@ -174,6 +174,8 @@ index 00000000000..5ec86f42261
 +    pub finished_by_finishers: u64,
 +    pub plan_ns: u64,
 +    pub finish_ns: u64,
++    /// what the finishers took of `finish_ns`; the planners took the rest
++    pub finishers_ns: u64,
 +    /// blocks planned: `blocks`, unless some work was done twice
 +    pub planned: u64,
 +    /// the most buffers in use at once, and the most bytes in those that were planned and unfinished
@@ -325,6 +327,7 @@ index 00000000000..5ec86f42261
 +    by_finishers: AtomicU64,
 +    plan_ns: AtomicU64,
 +    finish_ns: AtomicU64,
++    finishers_ns: AtomicU64,
 +    planned: AtomicU64,
 +    peak_live: AtomicUsize,
 +    peak_bytes: AtomicUsize,
@@ -365,8 +368,10 @@ index 00000000000..5ec86f42261
 +                    if buf.finish(dst, k)? != stored {
 +                        return None;
 +                    }
-+                    self.totals.finish_ns.fetch_add(since(t), Relaxed);
++                    let ns = since(t);
++                    self.totals.finish_ns.fetch_add(ns, Relaxed);
 +                    if role == Role::Finish {
++                        self.totals.finishers_ns.fetch_add(ns, Relaxed);
 +                        self.totals.by_finishers.fetch_add(1, Relaxed);
 +                    }
 +                    pool.finished(buf);
@@ -492,6 +497,7 @@ index 00000000000..5ec86f42261
 +        finished_by_finishers: totals.by_finishers.into_inner(),
 +        plan_ns: totals.plan_ns.into_inner(),
 +        finish_ns: totals.finish_ns.into_inner(),
++        finishers_ns: totals.finishers_ns.into_inner(),
 +        planned: totals.planned.into_inner(),
 +        peak_buffers: totals.peak_live.into_inner(),
 +        peak_bytes: totals.peak_bytes.into_inner(),

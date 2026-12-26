@@ -98,7 +98,7 @@ fn main() {
         decode_split(&data, n, finish, &start).expect("the split pool refused this input")
     });
     println!(
-        "{{{s},\"asked\":{n},\"pretend\":{pretend},\"planners\":{},\"finishers\":{finish},\"pinned\":{},\"blocks\":{},\"planned\":{},\"finished_by_finishers\":{},\"plan_ns\":{},\"finish_ns\":{},\"peak_buffers\":{},\"peak_bytes\":{},\"epochs\":{}}}",
+        "{{{s},\"asked\":{n},\"pretend\":{pretend},\"planners\":{},\"finishers\":{finish},\"pinned\":{},\"blocks\":{},\"planned\":{},\"finished_by_finishers\":{},\"plan_ns\":{},\"finish_ns\":{},\"finishers_ns\":{},\"peak_buffers\":{},\"peak_bytes\":{},\"epochs\":{}}}",
         r.planners,
         placed.into_inner(),
         r.blocks,
@@ -106,6 +106,7 @@ fn main() {
         r.finished_by_finishers,
         r.plan_ns,
         r.finish_ns,
+        r.finishers_ns,
         r.peak_buffers,
         r.peak_bytes,
         r.epochs,

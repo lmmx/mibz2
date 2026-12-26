@@ -46,7 +46,7 @@ Both patches are safe Rust and, with the tile, give the registered bytes on Wiki
 
 The container has four CPUs and reports no siblings, so no time from it is evidence, and the placement of the pinned arms was
 tested on pretended pairs. Two facts from it are about the instrument and not about speed: the pinned threads
-report the CPUs they were given, and finishers did 82 to 88% of the finishing on Wikidata x4 in ten calls.
+report the CPUs they were given, and finishers did 77 to 88% of the finishing on Wikidata x4.
 
 `decode_parallel` takes the route these patches change only on eight cores or more, so on this machine it never does. The
 ten-worker arms were therefore also checked through the direct route's own entry, `direct_lifecycle --direct`, and the

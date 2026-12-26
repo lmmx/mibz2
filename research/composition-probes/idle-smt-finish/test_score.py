@@ -39,7 +39,7 @@ def synth(grid, effect, sd=0.03, seed=1, **fields):
             x |= {"pretend": False, "planners": p if c in plan.WIKIDATA else 8, "finishers": f}
             x |= {"pinned": pinned, "blocks": 1724, "planned": 1724, "plan_ns": 9, "finish_ns": 5}
             x |= {"finished_by_finishers": 1500 if f else 0, "peak_buffers": 40}
-            x |= {"peak_bytes": 11_000_000, "epochs": 1}
+            x |= {"finishers_ns": 4 if f else 0, "peak_bytes": 11_000_000, "epochs": 1}
         return x | {k: v(b, c, a) for k, v in fields.items()}
 
     rows += [row("verify", b, a, c, 0) for b, a, c in plan.verifications(grid)]
@@ -109,9 +109,30 @@ def verdicts():
     says("smt", arms(free0=0.9, free8=0.9, free10=0.9, pin0=0.9, sib8=0.9, sib10=0.9), "SMALL")
     says("smt", lambda b, c, a: 1.09 if c == "text" and a == "free10" else fast(b, c, a), "OWNER")
     says("smt", fast, "OWNER", maxrss_kb=lambda _b, _c, a: 1_100_000 if a == "free10" else 900_000)
-    role = lambda alone, beside: lambda _b, _c, a: beside if a == "sib10" else alone  # noqa: E731
-    got = says("smt", fast, "PURSUE", plan_ns=role(100, 150), finish_ns=role(100, 200))
-    assert abs(got["two_threads_of_a_core"] - 7 / 6) < 1e-9
+    known_rates()
+
+
+def known_rates():
+    """The rate of a busy core comes back from rows made with it, whatever part planners finished."""
+    plan_ms, finish_ms = 660.0, 340.0
+    for rate, planner in ((1.0, 0.5), (1.1, 0.55), (1.1, 0.7), (1.3, 0.65), (1.5, 0.6)):
+        for own in (0.0, 0.2):  # the part of the finishing that planners did themselves
+            theirs = (1 - own) * finish_ms / (rate - planner)
+            # beside a finish a planner gets `planner` of a core's speed, else all of it
+            busy = plan_ms + own * finish_ms + theirs * (1 - planner)
+            assert busy > theirs
+            sib = {"plan_ns": busy - own * finish_ms, "finishers_ns": theirs}
+            sib |= {"finish_ns": theirs + own * finish_ms}
+            pin = {"plan_ns": plan_ms, "finish_ns": finish_ms, "finishers_ns": 0}
+            worked = ("free8", "free10", "sib8", "cores10")
+            of = lambda k: (
+                lambda _b, _c, a: (  # noqa: E731
+                    sib[k] if a == "sib10" else pin[k] or int(a in worked)
+                )
+            )
+            rows = synth("smt", lambda *_: 1.0, **{k: of(k) for k in pin})
+            got = score.score("smt", rows)["two_threads_of_a_core"]["rate"]
+            assert all(abs(x - rate) < 1e-9 for x in got), (rate, planner, own, got)
 
 
 GOOD = {}
@@ -197,6 +218,8 @@ def refusals():
         ("fewer asked", put("asked", 2, phase="time"), "asked for 2"),
         ("no work", put("plan_ns", 0, phase="time", arm="pin0"), "no account"),
         ("no peak", put("peak_bytes", None, phase="time", arm="pin0"), "no account"),
+        ("no role's time", put("finishers_ns", None, phase="time", arm="sib8"), "took None"),
+        ("too much time", put("finishers_ns", 6, phase="time", arm="sib8"), "took 6"),
         ("planned twice", put("planned", 1725, phase="time", arm="free8"), "1725 plans"),
         ("too many buffers", put("peak_buffers", 41, phase="time", arm="free8"), "41 buffers"),
         ("too many bytes", put("peak_bytes", 40 << 20, phase="time", arm="sib8"), "at once"),
@@ -223,7 +246,19 @@ def refusals():
             if r.get("arm") == "sib8":
                 r["finished_by_finishers"] = 700
 
-    invalid("smt", "idle finishers", idle, "finishers did 0.41")
+    invalid("smt", "idle finishers", idle, "under half of the work")
+
+    # a control whose finishers did little, or nothing, costs its own comparisons and no verdict
+    want = score.score("smt", GOOD["smt"])
+    for done, took in ((700, 4), (0, 0)):
+        rows = copy.deepcopy(GOOD["smt"])
+        for r in rows:
+            if r.get("arm") == "cores10":
+                r |= {"finished_by_finishers": done, "finishers_ns": took}
+        got = score.score("smt", rows)
+        assert got["verdict"] == want["verdict"]
+        for name, v in want["controls"].items():
+            assert got["controls"][name] == (None if "cores10" in name else v), name
 
 
 def main():

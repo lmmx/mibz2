@@ -35,6 +35,8 @@ SMT_SHAPE = {
     "sib10": (CORES, CORES, 2 * CORES),
     "cores10": (CORES, CORES, 2 * CORES),
 }
+# Read by no verdict, so if its finishers did little it costs its own comparisons and nothing else
+CONTROL_ONLY = {"cores10"}
 WINDOW = 40  # buffers a pool of ten planners may have in use
 HELD = 16 << 20  # no plan starts while planned buffers hold this
 

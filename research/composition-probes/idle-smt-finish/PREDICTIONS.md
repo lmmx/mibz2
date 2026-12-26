@@ -138,8 +138,12 @@ What the comparisons say, all on x4 in the default build:
 | `pin0 / free0` | what pinning alone is worth |
 | time planning and time finishing, `sib10` against `pin0` | how much each role slows beside the other |
 
-From the last line the scorer gives **what a core does with both threads busy**, one thread alone being 1: the sum of the
-two inverse slowdowns. Pinned to a CPU of its own, a role's clock time is its CPU's time, so nothing is fitted.
+The scorer also gives ***E*, what a core does with both threads busy**, one thread alone being 1. In a round let *W* be all
+planning and finishing time in `pin0`, *B* the time planners were busy in `sib10`, and *F* the time finishers were. Beside a
+finish the core works at rate *E*, and otherwise at 1, so *W* = (*B* - *F*) + *E F*, and *E* = (*W* - *B* + *F*) / *F*. Each
+thread has a CPU to itself, so its clock time is its CPU's time. **This assumes that a planner is busy beside every finish.**
+Where some are not, the answer is too high; the scorer reports the planners' busy share of the call with it. No verdict reads
+*E*. The two slowdowns in the last line do not add up to it, because a planner is alone for part of the call.
 
 Pinning comes from the kernel's own list of siblings, after the scan for blocks and by a hook in the probe. Nothing looks at
 the CPU's model.
@@ -147,7 +151,8 @@ the CPU's model.
 **A run counts only if the candidate really ran.** Every record must say that every thread that should be pinned was, that
 each block was planned once, that at most 40 buffers were in use, that the planned ones held at most 16 MiB and one more
 block for each planner, and that finishers finished blocks where there are any and none where there are none. In the median run
-of each such arm on Wikidata they must have done at least half. On the container they did 82 to 88%.
+of each such arm on Wikidata they must have done at least half; `cores10` that did less loses only its own comparisons, since
+no verdict reads it. On the container they did 77 to 88%.
 
 | cell | arms | paired rounds |
 |---|---|--:|
@@ -178,16 +183,19 @@ reservation. **The text guard is coarse**: at #4104's 7.98% spread, 24 rounds gi
 **The price, from #4104's own readings.** Master's call takes 127.09 ms and 1,216.8 ms of processor time, so 121.7 ms on
 each of ten cores and 5.4 ms outside. Finishing was 34% of the cycles in the last run that split them (`stage-counters-i9`,
 version 0.5.33: 2.50 G of 7.25 G); planning has shrunk since. If the two threads of a core together do *E* times the work of one, finishers that keep up
-leave this much of the call, before any other cost:
+leave this much of the call, before any other cost, **if the two roles share a busy core equally**:
 
 | *E* | 1.00 | 1.05 | 1.10 | 1.15 | 1.20 | 1.30 |
 |---|--:|--:|--:|--:|--:|--:|
 | call, against `pin0` | 1.000 | 0.969 | 0.940 | 0.914 | 0.890 | 0.848 |
 
+The split matters as well: at an *E* of 1.10 the call is 0.950 where the planner gets 40% of the core's work beside a finisher
+and 0.925 where it gets 60%.
+
 Two costs come on top. Ten more threads are started and joined, about half a millisecond. And a planned block goes to
 another core more often than today. #4104 prices memory traffic: 151 MB more cost 9.6 ms of processor time. The 932 large
 blocks hold 327 MB when planned, and 62% of blocks already changed threads with four workers on the container, so moving the rest at that price is
-8 ms of processor time, 0.8 ms of the call. Together 1%. **So a gain of 5% needs an *E* of about 1.10, and none is left below
+8 ms of processor time, 0.8 ms of the call. Together 1%. **So a gain of 5% needs an *E* of about 1.10 at an equal split, and none is left below
 1.02.** The five branches' replays, which charge more, put the 5% bar at 1.11 to 1.24 for their central splits.
 
 Nothing measured gives *E* for these two roles. For two *whole* workers on a core, blocks took 1.3 to 1.7 times as long
@@ -258,4 +266,6 @@ branch reported and what was found here is in [SMT-RECONCILIATION.md](SMT-RECONC
 | ten shadow threads repeating finishes as the contention control | `cores10`, and each role's own time | the shadows overstated the load, fed no verdict and needed exceptions in the scorer |
 | 960 calls, 48 rounds, seven cells | 432 calls, 24 rounds, four cells | a screen for 5% does not need 48; the other guards belong to a production change |
 | `sib10 / pin0` 0.93, `free10 / ship` 0.95 | 0.94, 0.96 | the hand-over priced by #4104's memory reading |
+| *E* as the sum of the two inverse slowdowns, at `82e3fb9a` | from each role's busy time | the sum reads 1.16 for a core that gains nothing (review of that head) |
+| `cores10` with idle finishers voided the run, at `82e3fb9a` | loses its own comparisons | a control must not cost the only attempt (the same review) |
 | a record showed what an arm was asked to do | and what it did | the first swarm's driver had timed another pool under the candidate's name |

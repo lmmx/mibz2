@@ -82,10 +82,36 @@ def shape_faults(grid, r):
     # (each planner may be in a block when the limit is met, and none of these files' holds 2 MiB)
     if r["peak_buffers"] > plan.WINDOW or r["peak_bytes"] > plan.HELD + (p << 21):
         bad.append(f"{r['peak_buffers']} buffers, {r['peak_bytes']} bytes at once")
-    done = r.get("finished_by_finishers")
-    if not number(done) or (done != 0 if f == 0 else wikidata and done <= 0):
+    done, took = r.get("finished_by_finishers"), r.get("finishers_ns")
+    least = 1 if f and wikidata and r["arm"] not in plan.CONTROL_ONLY else 0
+    if not number(done) or not (least <= done if f else done == 0):
         bad.append(f"finishers finished {done} of {r['blocks']}")
+    elif not number(took) or bool(took) != bool(done) or not 0 <= took <= r["finish_ns"]:
+        bad.append(f"finishers took {took} ns of {r['finish_ns']}")
     return bad
+
+
+def idle(cell, arm):
+    """Whether the arm has finishers and, in the median run, they did too little to test them."""
+    if arm == "ship" or not plan.SMT_SHAPE[arm][1]:
+        return False
+    return median(cell, arm, lambda r: r["finished_by_finishers"] / r["blocks"]) < TAKEN
+
+
+def busy_core(by):
+    """(what a core does with both threads busy, one thread alone being 1; its planners' share of the call)
+
+    With `work` a round's planning and finishing in `pin0`, and in `sib10` `planners` and `finishers` the time
+    each role was busy: beside a finish the core works at the rate sought, else at 1, so
+    work = (planners - finishers) + rate * finishers. It assumes that a planner is busy beside every finish.
+    Where some are not, the answer is too high, which the second value shows.
+    """
+    alone, pair = by["pin0"], by["sib10"]
+    work = alone["plan_ns"] + alone["finish_ns"]
+    finishers = pair["finishers_ns"]
+    planners = pair["plan_ns"] + pair["finish_ns"] - finishers
+    share = planners / (plan.CORES * pair["call_ms"] * 1e6)
+    return (work - planners + finishers) / finishers, share
 
 
 def gates(grid, rows):
@@ -151,12 +177,11 @@ def gates(grid, rows):
         if len(whole) < math.ceil(KEEP * n):
             why.append(f"{' '.join(key)}: {len(whole)} complete rounds of {n}")
         cells[key] = whole
-        for arm in arms if grid == "smt" and key[1] in plan.WIKIDATA and whole else ():
-            share = median(
-                whole, arm, lambda r: r.get("finished_by_finishers", 0) / r.get("blocks", 1)
-            )
-            if arm != "ship" and plan.SMT_SHAPE[arm][1] and share < TAKEN:
-                why.append(f"{' '.join(key)} {arm}: finishers did {share:.2f} of the work")
+    if grid == "smt" and not why:
+        for key, cell in cells.items():
+            for arm in spec[key][0] if key[1] in plan.WIKIDATA else ():
+                if arm not in plan.CONTROL_ONLY and idle(cell, arm):
+                    why.append(f"{' '.join(key)} {arm}: its finishers did under half of the work")
     return why, cells
 
 
@@ -284,10 +309,15 @@ def smt(cells):
             cell, ("pin0", "sib10"), **writes
         ),
     }
-    # What a core does with both threads busy, one thread alone being 1. Only of pinned arms, where a
-    # role's clock time is its CPU's time.
-    slower = [out["controls"][k][0] for k in list(out["controls"])[-2:]]
-    out["two_threads_of_a_core"] = sum(1 / x for x in slower)
+    if idle(cell, "cores10"):
+        out["controls"] |= {k: None for k in out["controls"] if "cores10" in k}  # not read
+    rates, shares = zip(*(busy_core(by) for by in cell.values()), strict=True)
+    m = statistics.mean(rates)
+    hw = t_crit(len(rates) - 1) * statistics.stdev(rates) / math.sqrt(len(rates))
+    out["two_threads_of_a_core"] = {
+        "rate": (m, m - hw, m + hw),
+        "planners_busy": statistics.median(shares),
+    }
     out["peak_bytes"] = {
         a: max(by[a]["peak_bytes"] for by in cell.values()) for a in plan.EIGHT[1:]
     }
