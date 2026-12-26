@@ -121,6 +121,13 @@ pub mod cfe {
         pub fn seq(&self) -> &[u8; 256] {
             &self.0.seq_to_unseq
         }
+        pub fn eob(&self) -> u16 {
+            self.0.eob
+        }
+        /// Values a symbol may have: the end symbol, which `bytes` does not hold, is the one past them
+        pub fn alphabet(&self) -> usize {
+            self.0.eob as usize
+        }
         pub fn orig_ptr(&self) -> u32 {
             self.0.orig_ptr
         }

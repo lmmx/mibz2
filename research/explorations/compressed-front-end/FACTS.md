@@ -74,3 +74,12 @@ shuffle port; `vpmovzx y,[m]` 2; `vpblendvb` 2; `add r,[m]` 1 with any address; 
 Exact output; every codebook and format limit; malformed input rejected as now (a failed guard may fall back to the shipped path, and the fall-back must be rare
 and its cost priced). No PGO, GPU, stored indexes, CPU-model dispatch. Safe public behaviour; unsafe allowed inside with stated invariants.
 A saving that another stage pays back is not a saving. Do not repeat `CLOSED.md` (cards: `cd evidence; python3 show.py NAME cfg`, NAME in huffman-round lanes mtf rle2-fusion consumer pricing other-routes).
+
+## Other corpora (secondary targets, reported apart)
+
+The rank-writing front admits few of their blocks: text 3 of 52, `cargo` 4 of 39, `librustc_driver` 23 of 170 (censuses
+in `results/`, corpora by `ab gen DIR 16` and `bzip2 -9` of the 1.99.1 toolchain's two files; block counts by the census's
+admission rule). The rest take the records front and the ordinary inverse BWT. So a mechanism that ends in rank queues does nothing for
+them. One that finds widths and labels faster can serve them only if it also has a form that ends in run records.
+Their blocks have two to six times Wikidata's symbols (`cargo`'s and text's average blocks: 511,000 and 355,000), and
+more selector runs of one group (62-69%).

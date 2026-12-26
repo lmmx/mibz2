@@ -43,3 +43,23 @@ pub fn bits(list: &str) -> Vec<(u32, u64, usize)> {
         })
         .collect()
 }
+
+/// The shipped front behind the same trait: the checker's own check
+#[derive(Default)]
+pub struct Control(mibz2::cfe::Shipped);
+
+impl Front for Control {
+    fn front(&mut self, s: &Syms) -> bool {
+        self.0.front(s)
+    }
+    fn canon(&self) -> Canon {
+        self.0.canon()
+    }
+}
+
+pub fn by_name(n: &str) -> Box<dyn Front> {
+    match n {
+        "control" => Box::new(Control::default()),
+        _ => panic!("no kernel {n}"),
+    }
+}
