@@ -170,6 +170,10 @@ Holding plan assignments and order fixed, the [best choice of
 finisher](LOCALITY.md) can keep just 7.90–16.98 MB more on the same
 worker on the four ×4 orders at ten. The gain is smaller than the
 original U charge even at full transfer exposure.
+When both roles may change, [worker paths](PATH.md) show that
+61.7–81.9% of transferred bytes must still change workers at that
+order. Most of the rest would need a worker who did another job
+between publication and finish.
 
 [Initializing tape storage](REGROW.md) is another large write in
 planning. A single carrier alternating short jobs and long tapes
