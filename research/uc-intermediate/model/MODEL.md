@@ -179,3 +179,9 @@ A body file states, in this order, with formulas and the census numbers they use
 6. Exactness argument and the malformed-input plan (refusal/fallback points).
 7. The closure-atlas row(s) it touches and why it escapes them.
 8. A witness command over `tools/blocks.py` captures that reproduces the counts.
+
+## Corrections (append-only)
+
+- 2026-12-26 (W0, naming only, no number changes): "E2 cap" in s0, s1 and s4 is the paid inversion climb's label for
+  its traffic seed (b-seed-sys-output-l3-evict, the "E2" body), not this campaign's evidence class E2 (VM timings,
+  README rule 2). Read it as the **traffic cap**.

@@ -31,3 +31,7 @@
 - Closure found before opening a family: backward LF wiring without queues + reverse chase was built and killed on
   Wikidata (moonshots session 5, origin/research/backward-lf-reverse-page-tour @ 56ddd30d: 1.048x control, 782,155
   band crossings = 5.44% of thin runs); chase_pages_rev alone measured 0.918x chase. Recorded in the closure atlas.
+
+## 2026-12-26 W1 launched
+
+- Workflow wf_34934b57-df2 (waves/W1/workflow.js, STATE.md): 8 angle inventors, adversarial checkers on near-bar bodies, ranker.

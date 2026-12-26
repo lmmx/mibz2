@@ -25,6 +25,7 @@ takes the applicable claim first.
 
 | wave | question | state | verdicts | commit |
 |---|---|---|---|---|
+| W1 | invent -> price -> check -> rank over 8 angles (waves/W1/STATE.md) | running (wf_34934b57-df2) | - | - |
 | W0 | foundation: corpora, captures, route map, calibrated model, census | **completed** | captures exact (233 + 119, CRC-checked); map/open-route.md (source-cited); model/MODEL.md frozen (bar 9.80 ms x1 net; destination gap 108.8-130.1 ms x1; E2 cap); census/base.py exact (m 26,567,581; intrinsic bands 2,568/blk = prior D2 replica) | 73cc9678 + W0 close |
 
 ## Next actions
