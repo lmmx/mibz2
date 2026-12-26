@@ -18,10 +18,9 @@ const WIDE: u32 = 2;
 
 /// Layout (used by the assembly): `root` at 0, `len` at 4096, `sub` at 4352. Size a multiple of 256.
 ///
-/// * Root entry with symbols: byte 0 = bits used (1..=10) | symbols (1..=3) << 6; the symbols from byte 3 down, so that
-///   the entry with its bytes reversed is what a store writes. Bytes without a symbol may hold anything (here 0). None is the end
-///   of block or symbol 256.
-/// * Exceptional root entry: byte 0 = 0, and the entry with its bytes reversed is `64 - d | at << 8` (1 <= d <= 10):
+/// * Root entry with symbols: byte 0 = bits used (1..=10) | symbols (1..=3) << 6; the symbols from byte 1 up, so that the 4 bytes from byte 1 on
+///   are what a store writes. Bytes without a symbol may hold anything (here 0). None is the end of block or symbol 256.
+/// * Exceptional root entry: `64 - d | at << 8` above a byte 0 that is 0 (1 <= d <= 10):
 ///   the next `d` bits after the root's ten pick one of the `2^d` entries from `sub[at]` on.
 /// * `sub` entry: byte 0 = bits used (11..=20) | 1 << 6, byte 1 the symbol; or byte 0 = 0, and then byte 1 = symbol 256's bits
 ///   (1..=20), or 0 at the end of block and where there is no code: whoever meets that asks `walk`.
@@ -48,11 +47,23 @@ pub const TREE: usize = std::mem::size_of::<Tree>();
 
 /// The exceptional entry for `2^d` second-level entries from `at` on
 pub const fn far(d: u32, at: u32) -> u32 {
-    (64 - d | at << 8).swap_bytes()
+    (64 - d | at << 8) << 8
 }
 
 /// The root entry of the end of block's code (ten bits or fewer), and of no code
 pub const STUCK: u32 = far(1, LEAVE);
+
+/// The byte order of a builder that is not `STRAIGHT`, and back: bytes 1 to 3 of every root entry in reverse
+#[target_feature(enable = "avx2")]
+pub fn turn(root: &mut [u32; 1 << ROOT]) {
+    use std::arch::x86_64::*;
+    let order = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 3, 2, 1, 4, 7, 6, 5, 8, 11, 10, 9, 12, 15, 14, 13));
+    for eight in root.as_chunks_mut::<8>().0 {
+        let p = eight.as_mut_ptr().cast::<__m256i>();
+        // SAFETY: eight entries of 4 bytes, not aligned as far as these say
+        unsafe { _mm256_storeu_si256(p, _mm256_shuffle_epi8(_mm256_loadu_si256(p), order)) };
+    }
+}
 
 impl Default for Tree {
     /// A table without a code: every lookup leaves the loop
@@ -70,6 +81,10 @@ impl Default for Tree {
 /// and holds at most 3; an exceptional one has `1 <= d <= 10` and `at + 2^d <= SUB`; a `sub` entry uses at most 20 bits; and `len`
 /// gives each literal that a root entry holds the bits it took there. `src/bin/check.rs` tests a builder by its output only.
 pub unsafe trait Build {
+    /// Whether `build` leaves root entries as `Tree` says. If not, it leaves bytes 1 to 3 of each in reverse, which is how these loops
+    /// read them at first and how `../tables/with-lanes` writes them, and whoever calls it must `turn` them. (That is six
+    /// passes over 4 KiB a block, which a builder that is straight saves.)
+    const STRAIGHT: bool = false;
     fn build(&mut self, lens: &[u8], t: &mut Tree);
 }
 
@@ -146,7 +161,7 @@ unsafe impl Build for Plain {
             while n < 3 {
                 match one[(w << bits) & ((1 << ROOT) - 1)] {
                     Some((s, l)) if bits + l <= ROOT && s < 256 && s != end => {
-                        e |= u32::from(s) << (24 - 8 * n);
+                        e |= u32::from(s) << (8 * n + 8);
                         bits += l;
                         n += 1;
                     }
@@ -162,6 +177,8 @@ unsafe impl Build for Plain {
                 _ => STUCK,
             };
         }
+        // (the order of a builder that is not `STRAIGHT`, so that it can be compared with the one of `../tables`)
+        t.root.iter_mut().for_each(|e| *e = *e & 255 | (*e & !255).swap_bytes() << 8);
     }
 }
 

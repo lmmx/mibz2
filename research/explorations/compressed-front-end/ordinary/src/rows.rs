@@ -202,9 +202,9 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
 }
 
 /// Whether this fill is the better one for a block of `records` records in `n` rows. It does the same work for every row, and the
-/// shipped loop does little for the rows of a long run.
+/// shipped loop does little for the rows of a long run. A short block does not earn back the tile and the lookup table.
 pub fn takes(records: usize, n: usize) -> bool {
-    n < MOST && records * LEAST >= n
+    (2 * ROWS..MOST).contains(&n) && records * LEAST >= n
 }
 /// (`takes`) a record for this many rows or fewer
 const LEAST: usize = 16;

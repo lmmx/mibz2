@@ -1,0 +1,35 @@
+Halving 32 entries a turn, so the loop has a quarter of the turns.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -265,18 +265,21 @@
+         _mm256_permute4x64_epi64(_mm256_castps_si256(x), 0b1101_1000)
+     };
+     // one loop over all levels of 8 entries and more, from the top down: entries 2u.. are done before u..
+-    let mut u = (1usize << bits) - 8;
++    // (entries 0 to 7 come out as nothing of use and are written again below; 32 at a time, or 16 where there are only so many)
++    let mut u = 1usize << bits;
+     loop {
+-        let most = _mm256_set1_epi32(*BITS.0.as_ptr().add(u / 8).cast());
+-        let x = even(one.add(2 * u));
+-        let x = _mm256_andnot_si256(_mm256_cmpgt_epi32(_mm256_and_si256(x, low), most), x);
+-        _mm256_storeu_si256(one.add(u).cast(), x);
+-        if BOTH {
+-            let y = even(two.add(2 * u));
+-            let over = _mm256_cmpgt_epi32(_mm256_and_si256(y, low), most);
+-            _mm256_storeu_si256(two.add(u).cast(), _mm256_blendv_epi8(y, x, over));
++        for _ in 0..if bits == 4 { 2 } else { 4 } {
++            u -= 8;
++            let most = _mm256_set1_epi32(*BITS.0.as_ptr().add(u / 8).cast());
++            let x = even(one.add(2 * u));
++            let x = _mm256_andnot_si256(_mm256_cmpgt_epi32(_mm256_and_si256(x, low), most), x);
++            _mm256_storeu_si256(one.add(u).cast(), x);
++            if BOTH {
++                let y = even(two.add(2 * u));
++                let over = _mm256_cmpgt_epi32(_mm256_and_si256(y, low), most);
++                _mm256_storeu_si256(two.add(u).cast(), _mm256_blendv_epi8(y, x, over));
++            }
+         }
+-        u -= 8;
+         if u == 0 {
+             break;
+         }

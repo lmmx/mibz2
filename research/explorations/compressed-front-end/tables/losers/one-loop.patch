@@ -1,0 +1,36 @@
+One loop for all spans of 16 entries and more, the next code taken without a branch: fewer loop ends to miss.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -220,24 +220,17 @@
+     };
+     let code = |i: usize| (_mm256_set1_epi32(*own.add(i).cast()), ((1u32 << bits) >> (*own.add(i) & 31)) as usize);
+     let (mut p, mut i) = (0usize, 0usize);
+-    // spans of more than `N`
+-    let most = N.trailing_zeros();
+-    let end = if bits > most { *at.add((bits - most) as usize) as usize } else { 0 };
+-    while i < end {
+-        let (k, span) = code(i);
+-        let mut u = 0;
+-        while u < span {
+-            put(p + u, span + u, k, N);
+-            u += N;
+-        }
+-        (p, i) = (p + span, i + 1);
+-    }
+-    // of 16 to `N`
++    // spans of 16 and more: one loop over blocks of `N`, the next code by `cmov`
+     let end = if bits > 3 { *at.add(bits as usize - 3) as usize } else { 0 };
++    let mut u = 0;
+     while i < end {
+         let (k, span) = code(i);
+-        put(p, span, k, N);
+-        (p, i) = (p + span, i + 1);
++        put(p + u, span + u, k, N);
++        u += N;
++        let done = u >= span;
++        p = if done { p + span } else { p };
++        i += usize::from(done);
++        u = if done { 0 } else { u };
+     }
+     // of up to 8. A code longer than `bits` moves nothing, so four at a time
+     let end = *at.add(bits as usize + 1) as usize;

@@ -1,6 +1,6 @@
 //! A block's header: its fields, the selectors as runs, the code lengths. Anything irregular is `None`, and the
 //! shipped reader is asked instead, which finds the same thing and names it.
-use crate::tree::{Build, MAX_ALPHA, TREE, Tree, USED_AT};
+use crate::tree::{turn, Build, MAX_ALPHA, TREE, Tree, USED_AT};
 use std::arch::x86_64::*;
 
 pub const GROUP: usize = 50;
@@ -150,6 +150,9 @@ pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut [u64; RUNS], tr
         if tree.used != 0 {
             mibz2::cfe::mark(7);
             b.build(&lens[..alpha], tree);
+            if !B::STRAIGHT {
+                turn(&mut tree.root);
+            }
             mibz2::cfe::mark(1);
         }
     }
@@ -367,7 +370,8 @@ fn lengths<'a>(mut r: Rd<'a>, lens: &mut [u8; MAX_ALPHA + 8], alpha: usize) -> O
         now = now.wrapping_add(steps).wrapping_sub(2 * down);
         met |= u64::from((down != 0) & (down != steps) | (two == 56)) | 1 << (now & 63);
         *l = now as u8;
-        r.skip((two + 1) & 63);
+        // (56 is as far as a `fill` goes: `met` is set, and the lengths are read again)
+        r.skip((two + 1).min(56));
     }
     if met & !0x1f_fffe != 0 {
         return one_by_one(before, &mut lens[..alpha]);

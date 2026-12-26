@@ -18,8 +18,15 @@ fn main() {
     for (i, s) in syms.iter().enumerate() {
         r.front(s).unwrap();
         if first < r.n {
-            let mut rows = 0;
-            let v: Vec<u16> = r.records().iter().copied().take_while(|x| std::mem::replace(&mut rows, rows + usize::from(x & 255)) < first).collect();
+            let mut left = first;
+            let mut v = Vec::new();
+            for &x in r.records() {
+                v.push(x);
+                left = left.saturating_sub(usize::from(x & 255));
+                if left == 0 {
+                    break;
+                }
+            }
             r.made(&v);
         }
         let (n, p, next) = (r.n, s.orig_ptr(), r.next());

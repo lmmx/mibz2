@@ -1,0 +1,56 @@
+The sort a length at a time: compare all lengths with it, take the symbols off the masks, four at a time. No places in memory.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -425,29 +425,30 @@
+     // past the codes: a length that no level reaches
+     _mm256_storeu_si256(keys.add(alpha).cast(), _mm256_set1_epi16(31));
+     {
+-        // A place is read, used and stepped: a chain through memory for the symbols of one length, and half the alphabet
+-        // or more may have one length. So two chains, one from each end.
+-        //
+-        // SAFETY of the places: every length is 1 to 20 and the counts are of these very lengths, so each length's
+-        // places run from `at[l]` up and from `at[l + 1]` down and stay between them. In an odd alphabet both ends come
+-        // to the middle symbol, and to the same place for it.
+-        let (mut lo, mut hi) = ([0u32; 24], [0u32; 24]);
+-        std::ptr::copy_nonoverlapping(at.as_ptr(), lo.as_mut_ptr(), 24);
+-        std::ptr::copy_nonoverlapping(at.as_ptr().add(1), hi.as_mut_ptr(), 24);
+-        let (lo, hi) = (lo.as_mut_ptr(), hi.as_mut_ptr());
+-        let (mut f, mut g) = (len, len.add(alpha - 1));
+-        let first = u32::from(L::cell(0, 0));
+-        let (mut j, mut k) = (first, first + (alpha as u32 - 1) * L::STEP);
+-        while f <= g {
+-            let (a, b) = (*f as usize, *g as usize);
+-            let (x, y) = (*lo.add(a) as usize, *hi.add(b) as usize - 1);
+-            *keys.add(x) = (j + a as u32) as u16;
+-            *keys.add(y) = (k + b as u32) as u16;
+-            *lo.add(a) = x as u32 + 1;
+-            *hi.add(b) = y as u32;
+-            (f, g) = (f.add(1), g.sub(1));
+-            (j, k) = (j + L::STEP, k.wrapping_sub(L::STEP));
++        // (experiment) a length at a time: the symbols that have it as bits, four written at least
++        let mut to = keys;
++        for l in min..=max {
++            let k = _mm256_set1_epi8(l as i8);
++            let mut base = u32::from(L::cell(0, 0)) + l;
++            for i in 0..v {
++                let mut m = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_loadu_si256(len.add(32 * i).cast()), k)) as u32;
++                let n = m.count_ones() as usize;
++                let mut q = to;
++                loop {
++                    for j in 0..4 {
++                        *q.add(j) = (base + m.trailing_zeros() * L::STEP) as u16;
++                        m &= m.wrapping_sub(1);
++                    }
++                    q = q.add(4);
++                    if m == 0 {
++                        break;
++                    }
++                }
++                to = to.add(n);
++                base += 32 * L::STEP;
++            }
+         }
++        _mm256_storeu_si256(keys.add(alpha).cast(), _mm256_set1_epi16(31));
+     }
+ 
+     // ---- the end symbol and 256 are the last codes of their lengths, and no suffix's symbols

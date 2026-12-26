@@ -1,0 +1,29 @@
+Every level of the second symbols' table from the codes, none by halving.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -532,15 +532,17 @@
+ 
+             // ---- `two` and `alone`: the same way
+             let bits = 10 - min;
+-            let (to, single) = (two.add(1 << bits), alone.add(1 << bits));
+-            let p = level::<32, true>(to, single, bits, own[1], at.as_ptr(), third);
+-            zeros(to.add(p), to.add(1 << bits));
+-            zeros(single.add(p), single.add(1 << bits));
+-            if short {
+-                // (`halve` never takes one of these from `alone`: their entries in `two` are 0, so not too long)
+-                strike(to, bits, &odd);
++            let _ = alone;
++            zeros(two, two.add(32));
++            for bits in min..=bits {
++                // (narrow levels first: a level's overshoot lies in the next one's place)
++                let to = two.add(1 << bits);
++                let p = level::<32, false>(to, to, bits, own[1], at.as_ptr(), third);
++                zeros(to.add(p), to.add(1 << bits));
++                if short {
++                    strike(to, bits, &odd);
++                }
+             }
+-            halve::<true>(alone, two, bits);
+         } else {
+             zeros(two, two.add(2 << (10 - min)));
+         }

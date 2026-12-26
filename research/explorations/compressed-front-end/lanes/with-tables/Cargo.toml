@@ -16,4 +16,10 @@ codegen-units = 1
 debug = 1
 panic = "abort"
 
+# (for `check` and `guarded`: arithmetic that wraps where it should not is a panic)
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
+
 [workspace]

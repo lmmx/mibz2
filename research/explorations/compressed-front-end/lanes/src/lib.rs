@@ -9,24 +9,9 @@ pub mod tree;
 pub use head::{Head, GROUP};
 pub use lanes::Exits;
 
-use head::{RUNS, TABLES};
-use lanes::{End, Lane};
+use lanes::{run, End, Lane, Room};
 use mibz2::cfe::{mark, Stage, Syms};
-use tree::{Build, Plain, Tree};
-
-/// One block's tables and runs, kept between blocks
-struct Room {
-    /// the block's tables, and last the one without codes
-    trees: Box<[Tree; TABLES + 1]>,
-    list: Box<[u64; RUNS]>,
-}
-
-impl Default for Room {
-    fn default() -> Room {
-        let trees: Vec<Tree> = (0..=TABLES).map(|_| Tree::default()).collect();
-        Room { trees: trees.into_boxed_slice().try_into().ok().unwrap(), list: vec![0; RUNS].into_boxed_slice().try_into().unwrap() }
-    }
-}
+use tree::{Build, Plain};
 
 /// A block's symbols, buffers kept between blocks
 #[derive(Default)]
@@ -41,9 +26,12 @@ pub struct Block {
     pub exits: Exits,
 }
 
+/// The most lanes in one loop
+pub const LANES: usize = lanes::MOST;
+
 #[derive(Default)]
 pub struct Decoder<B: Build = Plain> {
-    rooms: [Room; 3],
+    rooms: Vec<Room>,
     stage: Stage,
     build: B,
 }
@@ -54,90 +42,71 @@ pub fn able() -> bool {
 }
 
 impl<B: Build> Decoder<B> {
-    /// The block at `bit`
-    #[inline(never)]
-    pub fn one(&mut self, d: &[u8], bit: u64, level: u32, out: &mut Block) {
-        assert!(able());
-        let [room, ..] = &mut self.rooms;
-        out.shipped = None;
-        // SAFETY: `able`
-        out.head = unsafe { head::read(d, bit, level, &mut room.list, &mut room.trees, &mut self.build) };
-        let mut end = End::Bad;
-        if let Some(h) = &out.head {
+    /// Every block that `jobs` gives (its input and first bit), as many at once as `blocks` has room for (1 to `LANES`). A lane whose block
+    /// ends takes the next one at once. `done` gets each block, with its number in `jobs`, when it ends, so not in order;
+    /// the buffers are used again after it returns.
+    pub fn each<'d>(&mut self, level: u32, blocks: &mut [Block], jobs: impl IntoIterator<Item = (&'d [u8], u64)>, mut done: impl FnMut(usize, &mut Block)) {
+        assert!(able() && (1..=LANES).contains(&blocks.len()));
+        let mut jobs = jobs.into_iter().enumerate();
+        let mut free: Vec<usize> = (0..blocks.len()).rev().collect();
+        self.rooms.resize_with(self.rooms.len().max(blocks.len()), Room::default);
+        let mut live: Vec<Lane> = Vec::with_capacity(LANES);
+        // of each lane: the block's number, place in `blocks`, and first bit
+        let mut tags: Vec<(usize, usize, u64)> = Vec::with_capacity(LANES);
+        loop {
+            while let Some(&slot) = free.last() {
+                let Some((job, (d, bit))) = jobs.next() else { break };
+                let o = &mut blocks[slot];
+                *o = Block { bytes: std::mem::take(&mut o.bytes), pos256: std::mem::take(&mut o.pos256), ..Block::default() };
+                o.bytes.clear();
+                o.pos256.clear();
+                mark(1);
+                let mut room = self.rooms.pop().unwrap();
+                // SAFETY: `able`
+                o.head = unsafe { head::read(d, bit, level, (&mut room.list[..]).try_into().unwrap(), (&mut room.trees[..]).try_into().unwrap(), &mut self.build) };
+                if let Some(h) = &o.head {
+                    mark(6);
+                    live.push(Lane::new(d, h, room, std::mem::take(&mut o.bytes), std::mem::take(&mut o.pos256)));
+                    tags.push((job, slot, bit));
+                    free.pop();
+                } else {
+                    self.rooms.push(room);
+                    self.ask(d, bit, level, o);
+                    done(job, o);
+                }
+            }
+            if live.is_empty() {
+                return;
+            }
             mark(6);
-            let mut a = Lane::new(d, h, &room.trees[..], &mut room.list, &mut out.bytes, &mut out.pos256);
-            lanes::one(&mut a);
+            run(&mut live);
             mark(1);
-            (end, out.exits) = (a.end.unwrap(), a.exits);
-        }
-        self.finish(d, bit, level, out, end);
-    }
-
-    /// Two blocks together, each at a bit of its own input
-    #[inline(never)]
-    pub fn two(&mut self, d: [&[u8]; 2], bits: [u64; 2], level: u32, out: &mut [Block; 2]) {
-        assert!(able());
-        let [r0, r1, _] = &mut self.rooms;
-        let [o0, o1] = out;
-        (o0.shipped, o1.shipped) = (None, None);
-        // SAFETY: `able`
-        (o0.head, o1.head) = unsafe { (head::read(d[0], bits[0], level, &mut r0.list, &mut r0.trees, &mut self.build), head::read(d[1], bits[1], level, &mut r1.list, &mut r1.trees, &mut self.build)) };
-        let mut ends = [End::Bad; 2];
-        mark(6);
-        let mut a = o0.head.as_ref().map(|h| Lane::new(d[0], h, &r0.trees[..], &mut r0.list, &mut o0.bytes, &mut o0.pos256));
-        let mut b = o1.head.as_ref().map(|h| Lane::new(d[1], h, &r1.trees[..], &mut r1.list, &mut o1.bytes, &mut o1.pos256));
-        match (&mut a, &mut b) {
-            (Some(a), Some(b)) => lanes::two(a, b),
-            (Some(a), None) | (None, Some(a)) => lanes::one(a),
-            _ => {}
-        }
-        mark(1);
-        if let Some(a) = a {
-            (ends[0], o0.exits) = (a.end.unwrap(), a.exits);
-        }
-        if let Some(b) = b {
-            (ends[1], o1.exits) = (b.end.unwrap(), b.exits);
-        }
-        for (k, o) in out.iter_mut().enumerate() {
-            self.finish(d[k], bits[k], level, o, ends[k]);
+            for k in (0..live.len()).rev() {
+                let Some(end) = live[k].end else { continue };
+                let (l, (job, slot, bit)) = (live.swap_remove(k), tags.swap_remove(k));
+                let o = &mut blocks[slot];
+                (o.bytes, o.pos256, o.exits) = (l.out, l.pos256, l.exits);
+                self.rooms.push(l.room);
+                match end {
+                    End::Whole(at) => o.end = at,
+                    End::Bad => self.ask(l.d, bit, level, o),
+                }
+                free.push(slot);
+                done(job, o);
+            }
         }
     }
 
-    /// Three blocks together
-    #[inline(never)]
-    pub fn three(&mut self, d: [&[u8]; 3], bits: [u64; 3], level: u32, out: &mut [Block; 3]) {
-        assert!(able());
-        let mut ends = [End::Bad; 3];
-        for ((o, r), k) in out.iter_mut().zip(&mut self.rooms).zip(0..) {
-            o.shipped = None;
-            // SAFETY: `able`
-            o.head = unsafe { head::read(d[k], bits[k], level, &mut r.list, &mut r.trees, &mut self.build) };
-        }
-        mark(6);
-        let mut l: Vec<(usize, Lane)> = out
-            .iter_mut()
-            .zip(&mut self.rooms)
-            .enumerate()
-            .filter_map(|(k, (o, r))| o.head.as_ref().map(|h| (k, Lane::new(d[k], h, &r.trees[..], &mut r.list, &mut o.bytes, &mut o.pos256))))
-            .collect();
-        match &mut l[..] {
-            [a, b, c] => lanes::three([&mut a.1, &mut b.1, &mut c.1]),
-            [a, b] => lanes::two(&mut a.1, &mut b.1),
-            [a] => lanes::one(&mut a.1),
-            _ => {}
-        }
-        mark(1);
-        l.iter().for_each(|(k, l)| ends[*k] = l.end.unwrap());
-        for (k, o) in out.iter_mut().enumerate() {
-            self.finish(d[k], bits[k], level, o, ends[k]);
-        }
+    /// The shipped stage's answer for a block that the lanes would not take
+    fn ask(&mut self, d: &[u8], bit: u64, level: u32, o: &mut Block) {
+        let s = self.stage.read(d, bit, level);
+        (o.head, o.end) = (None, s.1);
+        o.shipped = Some(s);
     }
 
-    fn finish(&mut self, d: &[u8], bit: u64, level: u32, o: &mut Block, end: End) {
-        match end {
-            End::Whole(at) => o.end = at,
-            End::Bad => o.shipped = Some(self.stage.read(d, bit, level)),
-        }
+    /// The block at `bit`
+    pub fn one(&mut self, d: &[u8], bit: u64, level: u32, out: &mut Block) {
+        self.each(level, std::slice::from_mut(out), [(d, bit)], |_, _| {});
     }
 }
 

@@ -1,0 +1,23 @@
+Root entries of long codes 16 at a time.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -582,13 +582,15 @@
+             let mut e = _mm256_add_epi32(_mm256_set1_epi32(L::plain_pointer(d, used as u32) as i32), _mm256_mullo_epi32(ramp, _mm256_set1_epi32(step as i32)));
+             let mut k = w;
+             loop {
+-                let e8 = if L::SWAP { _mm256_shuffle_epi8(e, swap) } else { e };
+-                _mm256_storeu_si256(t.root.add(k).cast(), e8);
+-                k += 8;
++                for _ in 0..2 {
++                    let e8 = if L::SWAP { _mm256_shuffle_epi8(e, swap) } else { e };
++                    _mm256_storeu_si256(t.root.add(k).cast(), e8);
++                    k += 8;
++                    e = _mm256_add_epi32(e, _mm256_set1_epi32(8 * step as i32));
++                }
+                 if k >= r {
+                     break;
+                 }
+-                e = _mm256_add_epi32(e, _mm256_set1_epi32(8 * step as i32));
+             }
+             // SAFETY of the cells: the codes under these entries have `next - used` cells together, so `o` ends at `next`
+             // at most, which is within `CELLS`; a store reaches 48 cells on. `keys` is read up to 48 past the alphabet.

@@ -1,4 +1,4 @@
-//! The lookup loops: one lane, two over two blocks, three over three. The assembly is in `lanes.s` and `three.s`.
+//! The lookup loops: one lane, two over two blocks, three over three. The assembly is in `lanes.s`.
 //!
 //! What makes the assembly's reads and writes sound, for each lane, whenever a loop is entered or a run begins in it:
 //!
@@ -8,11 +8,13 @@
 //!    `inp`; they are in the input because a block's header comes before its first symbol.
 //! 2. Output. `stop` is at most `MAX_OUT` bytes into the buffer (at an end mark, whose table has no codes, a group more, but nothing
 //!    moves there). A lookup writes 4 bytes from the next symbol's place, which is before `stop` and at most `MAX_OUT`; `SLACK` holds the rest.
-//! 3. Tables. `tab` is one of `trees`, all of them as `Build` promises; the index is 10 bits, the second level's `at` + `d` bits.
+//! 3. Tables. `tab` is one of `trees`, all of them as `Build` promises; the index is 10 bits, the second level's `at` + `d` bits. A lookup reads one byte
+//!    past its entry, after the last one of `root` the first of `len`.
 //! 4. Runs. `next` is at most the end mark's record, for a lane never gets past the end mark: it has 50 symbols to come, and no lookup there gives one.
 //! 5. Places of symbol 256. One is noted for a symbol at most, and only with a table of 258 symbols, for which `new` reserves `MAX_OUT`.
 //!
-//! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has them borrowed.
+//! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has the input borrowed
+//! and owns the rest, all of it in vectors whose length and capacity nobody changes until the block has ended.
 use crate::head::{Head, GROUP, RUNS, TABLES};
 use crate::tree::{LEN_AT, ROOT, SUB_AT, TREE, Tree};
 
@@ -27,15 +29,15 @@ const MARGIN: usize = 16;
 
 /// A lane's registers and what its run ends read. The layout is the assembly's.
 ///
-/// `lanes.s` says what the first five hold. All addresses are of borrowed buffers whose provenance was exposed in `Lane::new`.
+/// `lanes.s` says what the first five hold. All addresses are of buffers whose provenance was exposed in `Lane::new`.
 #[repr(C)]
-#[derive(Clone, Copy, Debug)]
+#[derive(Clone, Copy, Debug, Default)]
 struct Regs {
     buf: u64,
     acc: i64,
     tab: u64,
-    stop: u64,
     inp: u64,
+    stop: u64,
     /// the next run's record, and the tables' base + `SHIFT`
     next: u64,
     trees: u64,
@@ -47,20 +49,30 @@ struct Regs {
 
 const _: () = assert!(std::mem::size_of::<Regs>() == 72 && LEN_AT == 4096 && SUB_AT == 4352);
 
-core::arch::global_asm!(include_str!("lanes.s"));
-core::arch::global_asm!(include_str!("three.s"));
+// (`targets.sh` assembles all three and looks at what comes out)
+macro_rules! assemble {
+    ($object:literal, $lanes:literal) => {
+        core::arch::global_asm!($object, include_str!("lanes.s"), $lanes);
+    };
+}
+#[cfg(not(any(windows, target_vendor = "apple")))]
+assemble!(".set OBJ, 1", "LANES .L, cfe_lane");
+#[cfg(target_vendor = "apple")]
+assemble!(".set OBJ, 2", "LANES L, _cfe_lane");
+#[cfg(windows)]
+assemble!(".set OBJ, 3", "LANES .L, cfe_lane");
 
 unsafe extern "sysv64" {
-    /// Runs lane 0 of `r` until it cannot go on; what is returned is a `Left`
+    /// Runs the lanes of `r`, one, two or three of them, until one cannot go on: its number, and perhaps `GUARD`
     fn cfe_lane_one(r: *mut Regs) -> u64;
-    /// Runs both until one cannot go on: `Left`, bit 0 the lane
     fn cfe_lane_two(r: *mut Regs) -> u64;
-    /// Runs three until one cannot go on: the lane, and 4 if it was the guard
     fn cfe_lane_three(r: *mut Regs) -> u64;
 }
 
-/// Why a lane left (bit 1): an entry that is not for the loop, or a run that may read past the input's end
-const GUARD: u64 = 2;
+/// Beside the lane's number: its run may read past the input's end. Else it stands at an entry that is not for the loop.
+const GUARD: u64 = 4;
+/// The most lanes that a loop has
+pub const MOST: usize = 3;
 
 /// How a block ended
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -80,24 +92,34 @@ pub struct Exits {
     pub careful: u64,
 }
 
-/// A block between header and end: the lane and what its exits need
-pub struct Lane<'a> {
+/// A block between header and end: the lane and what its exits need. It owns its tables, runs and output until it ends.
+pub struct Lane<'d> {
     r: Regs,
-    d: &'a [u8],
-    trees: &'a [Tree],
-    list: &'a mut [u64; RUNS],
-    out: &'a mut Vec<u8>,
-    pos256: &'a mut Vec<u32>,
+    pub d: &'d [u8],
+    pub room: Room,
+    pub out: Vec<u8>,
+    pub pos256: Vec<u32>,
     /// the record that holds the rest of a run cut short
     cut: usize,
     pub exits: Exits,
     pub end: Option<End>,
 }
 
-impl<'a> Lane<'a> {
-    /// A lane at the first bit after `h`. `list` holds its runs and the end mark, `trees` its tables and, last, the one without codes: all
-    /// as `head::read` left them.
-    pub fn new(d: &'a [u8], h: &Head, trees: &'a [Tree], list: &'a mut [u64; RUNS], out: &'a mut Vec<u8>, pos256: &'a mut Vec<u32>) -> Lane<'a> {
+/// One block's tables (last the one without codes) and runs, kept between blocks
+pub struct Room {
+    pub trees: Vec<Tree>,
+    pub list: Vec<u64>,
+}
+
+impl Default for Room {
+    fn default() -> Room {
+        Room { trees: (0..=TABLES).map(|_| Tree::default()).collect(), list: vec![0; RUNS] }
+    }
+}
+
+impl<'d> Lane<'d> {
+    /// A lane at the first bit after `h`, `room` as `head::read` left it
+    pub fn new(d: &'d [u8], h: &Head, mut room: Room, mut out: Vec<u8>, mut pos256: Vec<u32>) -> Lane<'d> {
         let most: usize = MAX_OUT + SLACK;
         out.clear();
         pos256.clear();
@@ -110,12 +132,12 @@ impl<'a> Lane<'a> {
             tab: 0,
             stop: out.as_mut_ptr().expose_provenance() as u64,
             inp: 0,
-            next: list.as_ptr().expose_provenance() as u64,
-            trees: trees.as_ptr().expose_provenance() as u64 + SHIFT,
+            next: room.list.as_mut_ptr().expose_provenance() as u64,
+            trees: room.trees.as_ptr().expose_provenance() as u64 + SHIFT,
             end: (d.as_ptr().expose_provenance() as u64 + d.len() as u64).saturating_sub(MARGIN as u64),
             marks: pos256.as_mut_ptr().expose_provenance() as u64,
         };
-        let mut l = Lane { r, d, trees, list, out, pos256, cut: usize::MAX, exits: Exits::default(), end: None };
+        let mut l = Lane { r, d, room, out, pos256, cut: usize::MAX, exits: Exits::default(), end: None };
         l.step();
         l.go(h.bit);
         l
@@ -123,12 +145,12 @@ impl<'a> Lane<'a> {
 
     /// The index of the record the lane reads next
     fn next(&self) -> usize {
-        (self.r.next - self.list.as_ptr().addr() as u64) as usize / 8
+        (self.r.next - self.room.list.as_ptr().addr() as u64) as usize / 8
     }
 
     /// The next run, the one before being over
     fn step(&mut self) {
-        let x = self.list[self.next()];
+        let x = self.room.list[self.next()];
         self.r.tab = self.r.trees + (x & 0xffff_ffff);
         self.r.stop += x >> 32;
         self.r.acc -= (x >> 32 << 6) as i64;
@@ -136,8 +158,8 @@ impl<'a> Lane<'a> {
     }
 
     /// The table in use, `None` past the last run
-    fn table(&self) -> Option<&'a Tree> {
-        self.trees[..TABLES].get((self.r.tab - self.r.trees) as usize / TREE)
+    fn table(&self) -> Option<usize> {
+        Some((self.r.tab - self.r.trees) as usize / TREE).filter(|&t| t < TABLES)
     }
 
     /// The next bit
@@ -160,7 +182,7 @@ impl<'a> Lane<'a> {
     fn go(&mut self, at: u64) {
         // a run cut short here before, and not left since: whole again first
         if self.next() == self.cut {
-            let rest = self.list[self.cut] >> 32;
+            let rest = self.room.list[self.cut] >> 32;
             self.r.stop += rest;
             self.r.acc -= (rest << 6) as i64;
             self.r.next += 8;
@@ -181,11 +203,11 @@ impl<'a> Lane<'a> {
             self.exits.split += 1;
             let k = self.next() - 1;
             let rest = ((left - room) * GROUP) as u64;
-            self.list[k] = self.list[k] & 0xffff_ffff | rest << 32;
+            self.room.list[k] = self.room.list[k] & 0xffff_ffff | rest << 32;
             self.cut = k;
             self.r.stop -= rest;
             self.r.acc += (rest << 6) as i64;
-            self.r.next = self.list[k..].as_ptr().expose_provenance() as u64;
+            self.r.next = self.room.list[k..].as_ptr().expose_provenance() as u64;
         }
         let w = u64::from_be_bytes(self.d[byte..byte + 8].try_into().unwrap());
         self.r.buf = w << (at & 7);
@@ -201,9 +223,9 @@ impl<'a> Lane<'a> {
     }
 
     /// Append one symbol; false at the end of block, whose end is then set
-    fn put(&mut self, t: &Tree, s: u16, at: u64) -> bool {
+    fn put(&mut self, t: usize, s: u16, at: u64) -> bool {
         let n = self.written();
-        if u32::from(s) + 1 == t.alpha {
+        if u32::from(s) + 1 == self.room.trees[t].alpha {
             // SAFETY: the lane wrote every byte before its pointer, and never moved it past what was reserved
             unsafe { self.out.set_len(n) };
             let marks = (self.r.marks as usize - self.pos256.as_ptr().addr()) / 4;
@@ -236,7 +258,7 @@ impl<'a> Lane<'a> {
         } else {
             self.exits.looked += 1;
             // the end of block, no code, or no selectors left
-            let Some((t, (s, l))) = self.table().and_then(|t| Some((t, t.walk(self.peek(at))?))) else {
+            let Some((t, (s, l))) = self.table().and_then(|t| Some((t, self.room.trees[t].walk(self.peek(at))?))) else {
                 self.end = Some(End::Bad);
                 return;
             };
@@ -255,7 +277,7 @@ impl<'a> Lane<'a> {
     fn careful(&mut self, mut at: u64) {
         while let Some(t) = self.table() {
             while self.left() > 0 {
-                let Some((s, l)) = t.walk(self.peek(at)) else { break };
+                let Some((s, l)) = self.room.trees[t].walk(self.peek(at)) else { break };
                 at += u64::from(l);
                 if !self.put(t, s, at) {
                     return;
@@ -276,66 +298,32 @@ impl<'a> Lane<'a> {
 /// The most symbols a block's selectors allow
 pub const MAX_OUT: usize = crate::head::MAX_SELECTORS * GROUP;
 
-/// Run a lane to its block's end.
-///
-/// The caller has seen BMI1 and BMI2 (`able`), as for `two` and `three`.
-pub fn one(a: &mut Lane) {
-    while a.end.is_none() {
-        // SAFETY: points 1 to 5 above; `go` has set the lane up
-        let e = unsafe { cfe_lane_one(&mut a.r) };
-        a.meet(e & GUARD != 0);
-    }
-}
-
-/// Run two lanes until both blocks end: together while both live, then the one that is left.
-pub fn two<'a>(a: &mut Lane<'a>, b: &mut Lane<'a>) {
-    if a.end.is_none() && b.end.is_none() {
-        let mut r = [a.r, b.r];
-        loop {
-            // SAFETY: as in `one`, for each; the lanes share no memory that either writes
-            let e = unsafe { cfe_lane_two(r.as_mut_ptr()) };
-            (a.r, b.r) = (r[0], r[1]);
-            let (x, y) = if e & 1 == 0 { (&mut *a, &mut *b) } else { (&mut *b, &mut *a) };
-            x.meet(e & GUARD != 0);
-            // the other lane may have stopped inside a batch: its bits again from where it is
-            y.go(y.at());
-            if a.end.is_some() || b.end.is_some() {
-                break;
-            }
-            r = [a.r, b.r];
+/// Runs all of `l` until one has ended.
+pub fn run(l: &mut [Lane]) {
+    let mut r = [Regs::default(); MOST];
+    while l.iter().all(|l| l.end.is_none()) {
+        for (r, l) in r.iter_mut().zip(&*l) {
+            *r = l.r;
         }
-    }
-    one(a);
-    one(b);
-}
-
-/// Run three lanes until all blocks end: together while all live, then the two that are left.
-pub fn three<'a>(l: [&mut Lane<'a>; 3]) {
-    if l.iter().all(|l| l.end.is_none()) {
-        let mut r = [l[0].r, l[1].r, l[2].r];
-        while l.iter().all(|l| l.end.is_none()) {
-            for k in 0..3 {
-                r[k] = l[k].r;
+        let p = r.as_mut_ptr();
+        // SAFETY: points 1 to 5 above for each; `go` has set each up; the lanes share no memory that any writes
+        let e = unsafe {
+            match l.len() {
+                1 => cfe_lane_one(p),
+                2 => cfe_lane_two(p),
+                3 => cfe_lane_three(p),
+                n => panic!("{n} lanes"),
             }
-            // SAFETY: as in `two`
-            let e = unsafe { cfe_lane_three(r.as_mut_ptr()) };
-            for k in 0..3 {
-                l[k].r = r[k];
-                if e as usize & 3 == k {
-                    l[k].meet(e & 4 != 0);
-                } else {
-                    l[k].go(l[k].at());
-                }
+        };
+        let n = l.len();
+        for (k, (r, l)) in r.iter().zip(l.iter_mut()).enumerate() {
+            l.r = *r;
+            if k == (e & 3) as usize {
+                l.meet(e & GUARD != 0);
+            } else if n > 1 {
+                // it may have stopped inside a batch: its bits again from where it is
+                l.go(l.at());
             }
         }
     }
-    let [a, b, c] = l;
-    if a.end.is_some() {
-        two(b, c)
-    } else if b.end.is_some() {
-        two(a, c)
-    } else {
-        two(a, b)
-    }
-    [a, b, c].into_iter().for_each(|l| one(l));
 }

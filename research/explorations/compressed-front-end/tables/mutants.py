@@ -20,7 +20,7 @@ CHANGES = [
     ("the places from above start one low", "at.as_ptr().add(1), hi", "at.as_ptr(), hi"),
     ("256 placed as if never beside the end symbol", "let back = u32::from(l as u32 == end.len);", "let back = 0 * u32::from(l as u32 == end.len);"),
     ("no strike at the third symbols", "strike(to, bits, &odd);\n                }\n                halve::<false>", "}\n                halve::<false>"),
-    ("no strike at the second symbols", "strike(to, bits, &odd);\n                }\n                halve::<true>", "}\n                halve::<true>"),
+    ("no strike at the second symbols", "strike(to, bits, &odd);\n            }\n            halve::<true>", "}\n            halve::<true>"),
     ("too long entries kept in the narrow levels", "_mm256_blendv_epi8(y, x, over)", "y"),
     ("a level's threshold one too high", "a[i] = 3 + i.ilog2();", "a[i] = 4 + i.ilog2();"),
     ("spans of 16 to 64 written as 16", "put(p, span, k, N);", "put(p, span, k, 16);"),
@@ -45,13 +45,14 @@ c.write_text(re.sub(r'path = "([^"]+)"', lambda m: f'path = "{(here / m[1]).reso
 env = {**os.environ, "CARGO_TARGET_DIR": str(target / "cfe-tables/build-mutant")}
 text = (here / "src/fast.rs").read_text()
 missed = 0
+for name, a, b in CHANGES:
+    assert text.count(a) == 1, (name, text.count(a))
 bins = target / "cfe-tables/build-mutant/release"
 random = ["over 20000", "exact 20000", "cells 20000"]
 CHECKS = [[bins / "check", "20000", here / "../../../../corpora/wikidata.bz2"]] + [[bins / "seams", *s.split()] for s in random]
 CHECKS += [["valgrind", "-q", "--error-exitcode=3", "--redzone-size=4096", bins / "mem", *s.split()] for s in ("random 1000", "over 300", "full 300")]
 only = sys.argv[1] if len(sys.argv) > 1 else ""
 for name, a, b in [("nothing", "", "")] + [c for c in CHANGES if only in c[0]]:
-    assert a == "" or text.count(a) == 1, (name, text.count(a))
     (copy / "src/fast.rs").write_text(text.replace(a, b) if a else text)
     r = subprocess.run(["cargo", "build", "--release", "-j", "2", "--offline", "--features", "guard", "--bin", "check", "--bin", "seams", "--bin", "mem"], cwd=copy, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr

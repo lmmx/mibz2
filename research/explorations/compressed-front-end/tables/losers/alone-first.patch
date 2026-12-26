@@ -1,0 +1,131 @@
+`alone` first, and `third` from its narrow levels with the symbol moved: one code loop fewer.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -302,6 +302,31 @@
+     }
+ }
+ 
++#[inline(always)]
++unsafe fn halve_two(one: *const u32, two: *mut u32, bits: u32) {
++    let low = _mm256_set1_epi32(31);
++    let mut u = (1usize << bits) - 8;
++    loop {
++        let most = _mm256_set1_epi32(*BITS.0.as_ptr().add(u / 8).cast());
++        let from = two.add(2 * u);
++        let x = _mm256_shuffle_ps(_mm256_loadu_ps(from.cast()), _mm256_loadu_ps(from.add(8).cast()), 0x88);
++        let y = _mm256_permute4x64_epi64(_mm256_castps_si256(x), 0b1101_1000);
++        let over = _mm256_cmpgt_epi32(_mm256_and_si256(y, low), most);
++        _mm256_storeu_si256(two.add(u).cast(), _mm256_blendv_epi8(y, _mm256_loadu_si256(one.add(u).cast()), over));
++        u -= 8;
++        if u == 0 { break; }
++    }
++    // levels of four, two, one: entries 1..8 in one step from 2..16
++    let from = two.add(2);
++    let _ = from;
++    for (n, most) in [(4usize, 2u32), (2, 1), (1, 0)] {
++        for v in 0..n {
++            let y = *two.add(2 * (n + v));
++            *two.add(n + v) = if y & 31 > most { *one.add(n + v) } else { y };
++        }
++    }
++}
++
+ /// Zeros from `p` to `end`, at least 16 of them
+ ///
+ /// SAFETY: room for 16 entries from `p` and for 7 past `end`
+@@ -492,55 +517,57 @@
+ 
+         let (third, alone, two) = (z.third.as_mut_ptr(), z.alone.as_mut_ptr(), z.two.as_mut_ptr());
+         if pairs && 2 * min <= 10 {
+-            // ---- `third`: the codes in the widest level, the narrower ones by halving
+-            if triples && 3 * min <= 10 {
+-                let bits = 10 - 2 * min;
+-                let to = third.add(1 << bits);
+-                let n = at[bits as usize + 1] as usize;
+-                let (mut p, mut i) = (0, 0);
+-                if min == 1 {
+-                    // spans of 16 to 128
+-                    while i < at[5] as usize {
+-                        let k = _mm256_set1_epi32(*own[2].add(i).cast());
+-                        let end = p + (256 >> (*own[2].add(i) & 31));
+-                        while p < end {
+-                            _mm256_storeu_si256(to.add(p).cast(), k);
+-                            _mm256_storeu_si256(to.add(p + 8).cast(), k);
+-                            p += 16;
+-                        }
+-                        i += 1;
++            // ---- `alone` first, all levels; `third` is its narrow levels with the symbol moved
++            let bits = 10 - min;
++            let single = alone.add(1 << bits);
++            {
++                let (mut p, mut i) = (0usize, 0usize);
++                let end = at[bits as usize - 3] as usize; // spans of 16 and more
++                while i < end {
++                    let k = _mm256_set1_epi32(*own[1].add(i).cast());
++                    let span = (1usize << bits) >> (*own[1].add(i) & 31);
++                    let mut u = 0;
++                    loop {
++                        for v in 0..4 { _mm256_storeu_si256(single.add(p + u + 8 * v).cast(), k); }
++                        u += 32;
++                        if u >= span { break }
+                     }
++                    p += span;
++                    i += 1;
+                 }
+-                // of up to 16; a code that is too long moves nothing
+-                while i < n {
++                let end = at[bits as usize + 1] as usize;
++                while i < end {
+                     for q in i..i + 4 {
+-                        let k = _mm256_set1_epi32(*own[2].add(q).cast());
+-                        _mm256_storeu_si256(to.add(p).cast(), k);
+-                        _mm256_storeu_si256(to.add(p + 8).cast(), k);
+-                        p += (1usize << bits) >> (*own[2].add(q) & 31);
++                        let k = _mm256_set1_epi32(*own[1].add(q).cast());
++                        _mm256_storeu_si256(single.add(p).cast(), k);
++                        p += (1usize << bits) >> (*own[1].add(q) & 31);
+                     }
+                     i += 4;
+                 }
+-                zeros(to.add(p), to.add(1 << bits));
+-                if short {
+-                    strike(to, bits, &odd);
++                zeros(single.add(p), single.add(1 << bits));
++                if short { strike(single, bits, &odd); }
++                halve::<false>(alone, alone, bits);
++            }
++            if triples && 3 * min <= 10 {
++                let field = _mm256_set1_epi32((L::SYMBOL << L::PLACE[1]) as i32);
++                let mut u = 0;
++                while u < 2 << (10 - 2 * min) {
++                    let x = _mm256_loadu_si256(alone.add(u).cast());
++                    let s = _mm256_and_si256(x, field);
++                    let s = if L::PLACE[2] > L::PLACE[1] { _mm256_slli_epi32(s, 8) } else { _mm256_srli_epi32(s, 8) };
++                    _mm256_storeu_si256(third.add(u).cast(), _mm256_or_si256(_mm256_andnot_si256(field, x), s));
++                    u += 8;
+                 }
+-                halve::<false>(third, third, bits);
+             } else {
+                 zeros(third, third.add(2 << (10 - 2 * min)));
+             }
+-
+-            // ---- `two` and `alone`: the same way
+-            let bits = 10 - min;
+-            let (to, single) = (two.add(1 << bits), alone.add(1 << bits));
+-            let p = level::<32, true>(to, single, bits, own[1], at.as_ptr(), third);
+-            zeros(to.add(p), to.add(1 << bits));
+-            zeros(single.add(p), single.add(1 << bits));
+-            if short {
+-                // (`halve` never takes one of these from `alone`: their entries in `two` are 0, so not too long)
+-                strike(to, bits, &odd);
++            {
++                let to = two.add(1 << bits);
++                let p = level::<32, false>(to, to, bits, own[1], at.as_ptr(), third);
++                zeros(to.add(p), to.add(1 << bits));
++                if short { strike(to, bits, &odd); }
++                halve_two(alone, two, bits);
+             }
+-            halve::<true>(alone, two, bits);
+         } else {
+             zeros(two, two.add(2 << (10 - min)));
+         }

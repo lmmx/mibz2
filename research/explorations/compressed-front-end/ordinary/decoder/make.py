@@ -163,6 +163,20 @@ p.write_text(t.replace(a, '''    static ROUTE: AtomicU32 = AtomicU32::new(0);
         cap(records, n, p).is_some_and(|c| c.0 != u32::MAX) && !crate::cells::lazy_counts_admit(records, n)
     }
 ''' + a))
+# CFE_SKIP=ID,ID,..: marks whose code the tracer leaves out, to stay within its 60 million instructions
+edit(base, "lib.rs", [
+    ("            PAD[if id == 0 { 0 } else { (id + plus) as usize & 255 }].store(1, Relaxed);\n",
+     """            let at = if id == 0 { 0 } else { (id + plus) as usize & 255 };
+            PAD[if SKIP[at].load(Relaxed) != 0 { 0 } else { at }].store(1, Relaxed);
+""", 1),
+    ("    static PLUS: AtomicU32", "    static SKIP: [AtomicU8; 256] = [const { AtomicU8::new(0) }; 256];\n    static PLUS: AtomicU32", 1),
+    ("        if PLUS.swap(plus, Relaxed) == u32::MAX {\n",
+     """        if PLUS.swap(plus, Relaxed) == u32::MAX {
+            for x in std::env::var("CFE_SKIP").unwrap_or_default().split(',').filter_map(|x| x.parse::<usize>().ok()) {
+                SKIP[x].store(1, Relaxed);
+            }
+""", 1),
+])
 p = base / "src/runs.rs"
 t = p.read_text()
 a = "unsafe fn fill_avx2_trusted(runs: &[u16]"

@@ -11,9 +11,21 @@ const W: usize = 64;
 const LANES: usize = 32;
 const BATCH: usize = W * LANES;
 /// Symbols the structure pass takes at a time
-const CHUNK: usize = 1024;
+const CHUNK: usize = 2048;
 /// Bytes that pass may read past a chunk
 const OVER: usize = 96;
+/// Bytes between the two copies of the list
+const OTHER: usize = 2048;
+/// Pairs of eights of rows in a window
+const PAIRS: usize = 28;
+const _: () = assert!(256 + W + 8 <= OTHER / 4);
+/// What is stored and loaded aligned
+const _: () = {
+    use std::mem::offset_of;
+    assert!(offset_of!(State, m) % 32 == 0 && offset_of!(State, ws) % 32 == 0 && offset_of!(State, q) % 32 == 0 && offset_of!(State, far) % 32 == 0);
+    assert!(offset_of!(State, lit) % 32 == 0 && offset_of!(Batch, w) % 32 == 0 && offset_of!(Batch, t) % 32 == 0 && offset_of!(Batch, v) % 32 == 0);
+    assert!(offset_of!(Batch, off) % 32 == 0 && offset_of!(Batch, code) % 32 == 0);
+};
 /// The most rows a record holds
 const CAP: u32 = 127;
 /// The most run symbols of one run that is no error
@@ -50,14 +62,17 @@ struct Batch {
     n: usize,
 }
 
-#[repr(C, align(64))]
+#[repr(C, align(4096))]
 struct State {
-    /// the list, oldest first, an entry `rows so far << 8 | byte`; 64 new entries after it; two copies used by turns
-    x: [[u32; 256 + W + 8]; 2],
+    /// the list, oldest first, an entry `rows so far << 8 | byte`; 64 new entries after it; two copies used by turns, `OTHER`
+    /// bytes apart so that one bit of an address tells them
+    x: [[u32; OTHER / 4]; 2],
     /// the places read in this window hold its stamp
     m: [u8; 256 + W + 32],
-    /// a window's widths `<< 8`, in the order of `spread`
+    /// a window's widths `<< 8`, in the order of `SPREAD`, half after half
     ws: [u32; W],
+    /// what the turn of a window keeps out of its registers
+    turn: Turn,
     /// a chunk of symbols: each and the next in a byte; for each 32 the literals, the widths of 64 and more, and the low half of
     /// the address that the batch's next literal went to
     q: [u8; CHUNK + 64],
@@ -69,6 +84,18 @@ struct State {
     batch: [Batch; 2],
 }
 
+/// Four times the alphabet's places; the entries that `pack` reads; where the next records go; the literal to stop at; the next run
+/// over 127 rows that has no records yet; where the next batch's pairs of eights are
+#[repr(C, align(64))]
+struct Turn {
+    la4: usize,
+    read: usize,
+    out: *mut u16,
+    end: usize,
+    long: *const (u32, u32),
+    pairs: [[*mut u8; 2]; PAIRS],
+}
+
 pub struct Front {
     st: Box<State>,
     pub runs: Vec<u16>,
@@ -77,7 +104,7 @@ pub struct Front {
 
 impl Default for Front {
     fn default() -> Self {
-        // SAFETY: every field is an integer or an array of them
+        // SAFETY: every field is an integer, a pointer or an array of them
         let st = unsafe { Box::<State>::new_zeroed().assume_init() };
         Front { st, runs: Vec::new(), counts: [0; 256] }
     }
@@ -180,7 +207,9 @@ impl Front {
             (*st).x[0][la - 1] += open << 8;
             out = pieces(out, u16::from(b.seq[0]) << 8, open);
         }
-        let mut work = Work { st, la, turn: 0, stamp: 0, big: open as usize, max_len: b.max_len, top: _mm256_setzero_si256() };
+        (*st).turn.la4 = 4 * la;
+        (*st).turn.read = (la + W).next_multiple_of(32);
+        let mut work = Work { st, la, turn: 0, stamp: 0, big: open as usize, max_len: b.max_len, top: _mm256_setzero_si256(), over: [0; 256] };
 
         // ---- the batches
         let mut src = Source { syms: b.syms, pos256: b.pos256, at: 0 };
@@ -199,23 +228,30 @@ impl Front {
             lits += n;
             hand_over(cur, next);
             work.fill(&mut src, next)?;
-            let mut at = Place { k: 0, l: 0, l1: 0, out };
+            work.begin(cur, out);
             if (*next).n > 0 {
                 // The next batch's trace: what lies inside the eights of rows here, and the 28 pairs of eights in the loops over the
                 // first 28 windows of this batch, which is full since another follows
                 part(11);
                 rows_in::<TWO>(next);
                 part(12);
-                trace::<TWO, false>(next);
-                work.windows::<TWO, true>(cur, PAIRS.len(), next, &mut at);
-                work.windows::<TWO, false>(cur, LANES, next, &mut at);
+                if cfg!(feature = "plain") {
+                    // (the price without the weaving)
+                    trace::<TWO, true>(next);
+                    work.windows::<TWO, false>(cur, 0, BATCH);
+                } else {
+                    trace::<TWO, false>(next);
+                    (*st).turn.pairs = pairs(next);
+                    work.windows::<TWO, true>(cur, 0, PAIRS * W);
+                    work.windows::<TWO, false>(cur, PAIRS * W, BATCH);
+                }
                 part(11);
                 rows_out::<TWO>(next, la);
             } else {
-                work.windows::<TWO, false>(cur, n.div_ceil(W), next, &mut at);
+                work.windows::<TWO, false>(cur, 0, n.next_multiple_of(W));
             }
             part(16);
-            out = work.last(cur, &mut at);
+            out = work.last(cur, n.next_multiple_of(W));
             // the rows so far, from the list's entries
             if work.rows(sum0) as usize > b.max_len {
                 return None;
@@ -226,11 +262,11 @@ impl Front {
             return None;
         }
         out = out.sub(lits.next_multiple_of(W) - lits);
-        let n = work.rows(sum0) as usize;
+        let n = work.rows(sum0) as usize + work.over.iter().map(|&n| n as usize).sum::<usize>();
         if n > b.max_len {
             return None;
         }
-        self.counts = [0; 256];
+        self.counts = work.over;
         for &e in &(&(*st).x)[work.turn][..la] {
             self.counts[(e & 255) as usize] += e >> 8;
         }
@@ -271,6 +307,8 @@ struct Work {
     max_len: usize,
     /// the largest symbol in each lane
     top: __m256i,
+    /// each byte's rows over the 127 that the list has of a run
+    over: [u32; 256],
 }
 
 /// What a batch has past its 2,048 literals begins the next
@@ -489,13 +527,20 @@ impl Work {
 
         // ---- runs of six run symbols or more
         let zero = _mm256_setzero_si256();
-        let f = |k: usize| {
-            let m = _mm256_and_si256(_mm256_load_si256((*st).far.as_ptr().add(8 * k).cast()), _mm256_load_si256(lit.add(8 * k).cast()));
-            _mm256_cmpeq_epi32(m, zero)
-        };
-        let none = _mm256_packs_epi16(_mm256_packs_epi32(f(0), f(1)), _mm256_packs_epi32(f(2), f(3)));
-        let none = _mm256_permutevar8x32_epi32(none, _mm256_setr_epi32(0, 4, 1, 5, 2, 6, 3, 7));
-        let some = !_mm256_movemask_epi8(none) as u32 & (u32::MAX >> (32 - turns));
+        let far = (*st).far.as_mut_ptr();
+        let mut some = 0u64;
+        for k in 0..CHUNK / 1024 {
+            let f = |j: usize| {
+                let at = 32 * k + 8 * j;
+                let m = _mm256_and_si256(_mm256_load_si256(far.add(at).cast()), _mm256_load_si256(lit.add(at).cast()));
+                _mm256_store_si256(far.add(at).cast(), m);
+                _mm256_cmpeq_epi32(m, zero)
+            };
+            let none = _mm256_packs_epi16(_mm256_packs_epi32(f(0), f(1)), _mm256_packs_epi32(f(2), f(3)));
+            let none = _mm256_permutevar8x32_epi32(none, _mm256_setr_epi32(0, 4, 1, 5, 2, 6, 3, 7));
+            some |= u64::from(!_mm256_movemask_epi8(none) as u32) << (32 * k);
+        }
+        some &= u64::MAX >> (64 - turns);
         if some != 0 {
             return self.far(b, s, some);
         }
@@ -511,119 +556,141 @@ impl Work {
     /// The runs of six run symbols or more in the 32s of symbols that `some` names: those of seven are over 127 rows, and are noted
     #[inline(never)]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-    unsafe fn far(&mut self, b: *mut Batch, s: *const u8, mut some: u32) -> Option<()> {
+    unsafe fn far(&mut self, b: *mut Batch, s: *const u8, mut some: u64) -> Option<()> {
         let st = self.st;
         let one = _mm256_set1_epi8(1);
         let mut longs = (*b).longs;
+        let mut v = some.trailing_zeros() as usize;
+        let mut far = (*st).far[v];
+        // (one loop, not one in another: how many a 32 has is not foreseen)
         while some != 0 {
-            let v = some.trailing_zeros() as usize;
-            let lit = (*st).lit[v];
-            let mut far = (*st).far[v] & lit;
-            while far != 0 {
-                let j = far.trailing_zeros();
-                // (at most 31 + 1 + 32 bytes from the 32's first)
-                let x = _mm256_loadu_si256(s.add(32 * v + j as usize + 1).cast());
-                let k = (!_mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_min_epu8(x, one), x)) as u32).trailing_zeros();
-                if k > DIGITS {
-                    return None;
-                }
-                let ones = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x, one)) as u32;
-                let rows = (1 << k) + (ones & ((1 << k) - 1));
-                let i = self.place(b, v) as u32 + (lit & ((1 << j) - 1)).count_ones();
-                // (written always, kept if it is one: which of the two is not foreseen)
-                *(*b).long.as_mut_ptr().add(longs) = (i, rows);
-                longs += usize::from(k > 6);
-                self.big += rows as usize;
-                far &= far - 1;
+            let j = far.trailing_zeros();
+            // (at most 31 + 1 + 32 bytes from the 32's first)
+            let x = _mm256_loadu_si256(s.add(32 * v + j as usize + 1).cast());
+            let k = (!_mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_min_epu8(x, one), x)) as u32).trailing_zeros();
+            if k > DIGITS {
+                return None;
             }
-            some &= some - 1;
+            let ones = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x, one)) as u32;
+            let rows = (1 << k) + (ones & ((1 << k) - 1));
+            let i = self.place(b, v) as u32 + ((*st).lit[v] & ((1 << j) - 1)).count_ones();
+            // (written always, kept if it is one: which of the two is not foreseen)
+            *(*b).long.as_mut_ptr().add(longs) = (i, rows);
+            (*b).w[i as usize] = rows.min(CAP) as u8;
+            longs += usize::from(k > 6);
+            self.big += rows as usize;
+            // the next in this 32, or the first of the next that has one
+            let rest = far & (far - 1);
+            some = if rest == 0 { some & (some - 1) } else { some };
+            v = some.trailing_zeros() as usize % 64;
+            let first = (*st).far[v];
+            far = if rest == 0 { first } else { rest };
         }
         (*b).longs = longs;
         (self.big <= self.max_len).then_some(())
     }
 
-    /// The windows of a batch from `at` to `to`, their places known: records, and the list after them. `WOVEN`: and the next batch's
-    /// trace, a pair of eights a window.
+    /// What the turns of a batch's windows want ready
+    #[inline]
+    unsafe fn begin(&mut self, b: *mut Batch, out: *mut u16) {
+        let st = self.st;
+        // no literal is this far
+        (*b).long[(*b).longs] = (u32::MAX, 0);
+        (*st).turn.long = (*b).long.as_ptr();
+        (*st).turn.out = out;
+        if self.stamp + LANES as u32 > 255 {
+            (*st).m = [0; 256 + W + 32];
+            self.stamp = 0;
+        }
+    }
+
+    /// The windows that hold the batch's literals from `i` to `end`, their places known: records, and the list after them. `WOVEN`:
+    /// and the next batch's trace, a pair of eights a window.
     #[inline]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-    unsafe fn windows<const TWO: bool, const WOVEN: bool>(&mut self, b: *mut Batch, to: usize, next: *mut Batch, at: &mut Place) {
-        let (st, la) = (self.st, self.la);
-        let long = (*b).long.as_mut_ptr();
-        // no literal is this far
-        *long.add((*b).longs) = (u32::MAX, 0);
-        for k in at.k..to {
-            part(13);
-            let x = (*st).x[self.turn].as_mut_ptr();
-            let y = (*st).x[1 - self.turn].as_mut_ptr();
-            let w = (*b).w.as_ptr().add(W * k);
-            self.stamp += 1;
-            if self.stamp == 256 {
-                (*st).m = [0; 256 + W + 32];
-                self.stamp = 1;
+    unsafe fn windows<const TWO: bool, const WOVEN: bool>(&mut self, b: *mut Batch, mut i: usize, end: usize) {
+        part(13);
+        let turn = &mut (*self.st).turn as *mut Turn;
+        (*turn).end = end;
+        while i < end {
+            let i0 = i;
+            i = turns::<TWO, WOVEN>(self.st, b, self.turn, self.stamp + 1, i);
+            let done = (i - i0) / W;
+            self.stamp += done as u32;
+            self.turn ^= done & 1;
+            // (it stops for a window whose records it has made as if no run were over 127 rows)
+            if i >= 2 * W && ((*(*turn).long).0 as usize) < i - W {
+                (*turn).out = self.in_pieces((*turn).out.sub(W), i - 2 * W);
             }
-            spread((*st).ws.as_mut_ptr(), w);
-            while ((*long.add(at.l)).0 as usize) < W * (k + 1) {
-                let (i, rows) = *long.add(at.l);
-                (*st).ws[spread_at(i as usize % W)] = rows << 8;
-                at.l += 1;
-            }
-            let code = (*b).code.as_ptr().cast::<u8>().add(if TWO { 2 * W * k } else { W * k });
-            let (rows, moves) = if WOVEN { PAIRS[k] } else { (0, 0) };
-            let (rows, moves) = ((*next).v.as_mut_ptr().add(rows as usize), (*next).t.as_ptr().add(moves as usize));
-            read::<TWO, WOVEN>(code, x, (*st).ws.as_ptr(), (*st).m.as_mut_ptr(), x.add(la), self.stamp as u8, rows, moves);
-            part(14);
-            // the window before's records, whose entries are out of the store queue
-            if k > 0 {
-                at.out = records(at.out, y.add(la), w.sub(W), long, &mut at.l1, W * (k - 1));
-            }
-            part(15);
-            pack(x, y, (*st).m.as_ptr(), (la + W).next_multiple_of(32), self.stamp as u8);
-            self.turn = 1 - self.turn;
         }
-        at.k = to;
     }
 
     /// The last window's records
     #[inline]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-    unsafe fn last(&mut self, b: *mut Batch, at: &mut Place) -> *mut u16 {
+    unsafe fn last(&mut self, b: *mut Batch, end: usize) -> *mut u16 {
+        let turn = &mut (*self.st).turn as *mut Turn;
         let e = (*self.st).x[1 - self.turn].as_ptr().add(self.la);
-        records(at.out, e, (*b).w.as_ptr().add(W * (at.k - 1)), (*b).long.as_ptr(), &mut at.l1, W * (at.k - 1))
+        records((*turn).out, e, (*b).w.as_ptr().add(end - W));
+        if ((*(*turn).long).0 as usize) < end {
+            return self.in_pieces((*turn).out, end - W);
+        }
+        (*turn).out.add(W)
+    }
+
+    /// The records of the window from literal `from`, at `out`, with runs over 127 rows: each is given its pieces, and the records after
+    /// it move on. The rows over 127 go to the byte's count here: only their sum is wanted, so they need not go through the list.
+    #[inline(never)]
+    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    unsafe fn in_pieces(&mut self, mut out: *mut u16, from: usize) -> *mut u16 {
+        let mut r = [0u16; 2 * W];
+        std::ptr::copy_nonoverlapping(out, r.as_mut_ptr(), W);
+        let mut long = (*self.st).turn.long;
+        while ((*long).0 as usize) < from + W {
+            let (i, rows) = *long;
+            let i = i as usize - from;
+            self.over[usize::from(r[i] >> 8)] += rows - CAP;
+            // (`out` stands where the window's first record would, had it no long run before this one)
+            let next = pieces(out.add(i), r[i] & 0xFF00, rows);
+            for h in 0..4 {
+                _mm256_storeu_si256(next.add(16 * h).cast(), _mm256_loadu_si256(r.as_ptr().add(i + 1 + 16 * h).cast()));
+            }
+            out = next.sub(i + 1);
+            long = long.add(1);
+        }
+        (*self.st).turn.long = long;
+        out.add(W)
     }
 }
 
-/// Where the windows of a batch stand: the next window, its first long run, that of the next records, and where they go
-struct Place {
-    k: usize,
-    l: usize,
-    l1: usize,
-    out: *mut u16,
-}
-
 /// The rows of the trace by eights, each after the moves of every eight before it, the nearest first: where they begin
-static PAIRS: [(u16, u16); 28] = pairs();
-const fn pairs() -> [(u16, u16); 28] {
-    let mut p = [(0, 0); 28];
-    let (mut n, mut i) = (0, 1);
-    while i < 8 {
-        let mut u = i;
-        while u > 0 {
-            u -= 1;
-            p[n] = (256 * i as u16, 256 * u as u16);
+fn pairs(b: *mut Batch) -> [[*mut u8; 2]; PAIRS] {
+    let mut p = [[std::ptr::null_mut(); 2]; PAIRS];
+    let mut n = 0;
+    for i in 1..W / 8 {
+        for u in (0..i).rev() {
+            // SAFETY: both are inside the batch's arrays
+            p[n] = unsafe { [(&raw mut (*b).v).cast::<u8>().add(8 * LANES * i), (&raw mut (*b).t).cast::<u8>().add(8 * LANES * u)] };
             n += 1;
         }
-        i += 1;
     }
     p
 }
 
-/// A window's records from its entries and widths
+#[repr(C, align(32))]
+struct Lanes([u32; 8]);
+static BYTE: Lanes = Lanes([255; 8]);
+/// after the packs, 32-bit pieces: literals 0-3 8-11 16-19 24-27, then 4-7 12-15 20-23 28-31; wanted 0-7 16-23, 8-15 24-31
+static ORDER: Lanes = Lanes([0, 4, 2, 6, 1, 5, 3, 7]);
+/// where a place's three bits begin
+static BITS: Lanes = Lanes([0, 3, 6, 9, 12, 15, 18, 21]);
+
+/// A window's records from its entries and widths, as if no run were over 127 rows
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn records(out: *mut u16, e: *const u32, w: *const u8, long: *const (u32, u32), l: &mut usize, from: usize) -> *mut u16 {
-    let ff = _mm256_set1_epi32(255);
-    // after the packs, 32-bit pieces: literals 0-3 8-11 16-19 24-27, then 4-7 12-15 20-23 28-31; wanted 0-7 16-23, 8-15 24-31
-    let order = _mm256_setr_epi32(0, 4, 2, 6, 1, 5, 3, 7);
+unsafe fn records(out: *mut u16, e: *const u32, w: *const u8) {
+    let ff = _mm256_load_si256(BYTE.0.as_ptr().cast());
+    let order = _mm256_load_si256(ORDER.0.as_ptr().cast());
     for h in 0..2 {
         let g = |k: usize| _mm256_and_si256(ff, _mm256_load_si256(e.add(32 * h + 8 * k).cast()));
         let a = _mm256_packus_epi16(_mm256_packus_epi32(g(0), g(1)), _mm256_packus_epi32(g(2), g(3)));
@@ -632,50 +699,20 @@ unsafe fn records(out: *mut u16, e: *const u32, w: *const u8, long: *const (u32,
         _mm256_storeu_si256(out.add(32 * h).cast(), _mm256_unpacklo_epi8(w, a));
         _mm256_storeu_si256(out.add(32 * h + 16).cast(), _mm256_unpackhi_epi8(w, a));
     }
-    if ((*long.add(*l)).0 as usize) < from + W {
-        return in_pieces(out, long, l, from);
-    }
-    out.add(W)
 }
 
-/// A window with runs over 127 rows: each is given its pieces, and the records after it move on
-#[inline(never)]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn in_pieces(mut out: *mut u16, long: *const (u32, u32), l: &mut usize, from: usize) -> *mut u16 {
-    let mut r = [0u16; 2 * W];
-    std::ptr::copy_nonoverlapping(out, r.as_mut_ptr(), W);
-    while ((*long.add(*l)).0 as usize) < from + W {
-        let (i, rows) = *long.add(*l);
-        let i = i as usize - from;
-        // (`out` stands where the window's first record would, had it no long run before this one)
-        let next = pieces(out.add(i), r[i] & 0xFF00, rows);
-        for h in 0..4 {
-            _mm256_storeu_si256(next.add(16 * h).cast(), _mm256_loadu_si256(r.as_ptr().add(i + 1 + 16 * h).cast()));
-        }
-        out = next.sub(i + 1);
-        *l += 1;
+/// By shuffles in lanes from 32 widths, `<< 8`: literals 0-3 and 16-19, then 4-7 and 20-23, 8-11 and 24-27, 12-15 and 28-31
+#[repr(C, align(32))]
+struct Spread([[u8; 32]; 4]);
+static SPREAD: Spread = Spread(spread());
+const fn spread() -> [[u8; 32]; 4] {
+    let mut s = [[0x80; 32]; 4];
+    let mut k = 0;
+    while k < 32 {
+        s[k % 16 / 4][k / 16 * 16 + 4 * (k % 4) + 1] = k as u8 % 16;
+        k += 1;
     }
-    out.add(W)
-}
-
-/// Where `spread` puts literal `i`'s width
-const fn spread_at(i: usize) -> usize {
-    (i & 32) + 8 * (i / 4 % 4) + 4 * (i / 16 % 2) + i % 4
-}
-
-/// Widths `<< 8`
-#[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn spread(ws: *mut u32, w: *const u8) {
-    for h in 0..2 {
-        let x = _mm256_load_si256(w.add(32 * h).cast());
-        for g in 0..4 {
-            let g0 = 4 * g as i32;
-            let k = _mm256_set1_epi32(0x8080_0080u32 as i32);
-            let k = _mm256_add_epi32(k, _mm256_slli_epi32::<8>(_mm256_setr_epi32(g0, g0 + 1, g0 + 2, g0 + 3, g0, g0 + 1, g0 + 2, g0 + 3)));
-            _mm256_store_si256(ws.add(32 * h + 8 * g).cast(), _mm256_shuffle_epi8(x, k));
-        }
-    }
+    s
 }
 
 // ---- transpositions
@@ -804,7 +841,7 @@ macro_rules! literal {
             "movzx {a:e}, ", $size, " ptr [{code} + ", $c, "]\n",
             "mov {e:e}, dword ptr [{x} + 4*{a}]\n",
             "add {e:e}, dword ptr [{ws} + ", $w, "]\n",
-            "mov byte ptr [{m} + {a}], {stamp}\n",
+            "mov byte ptr [{m} + {a}], {stamp:l}\n",
             "mov dword ptr [{new} + ", $i, "], {e:e}\n",
             $more,
         )
@@ -861,43 +898,208 @@ macro_rules! rows_store {
     ($($k:literal),*) => { concat!($("vmovdqa ymmword ptr [{rows} + 32*", $k, "], ymm", $k, "\n"),*) };
 }
 
-/// The window's literals: each one's entry read at its place, its rows added, the place marked dead, the entry written anew.
-/// `WOVEN`: and the moves of eight literals, `moves`, undone for the eight rows at `rows`.
+/// What `eight!` weaves in when there is nothing
+macro_rules! plain {
+    ($n:tt, $c:literal, $w0:literal, $w1:literal, $i:literal) => { eight!($n, $c, $w0, $w1, $i, "", "", "", "", "", "", "", "") };
+}
+/// A window's widths, four from each lane of each half
+macro_rules! spread {
+    ($g:literal) => {
+        concat!(
+            "vmovdqa ymm2, ymmword ptr [rip + {spread} + 32*", $g, "]\n",
+            "vpshufb ymm3, ymm0, ymm2\n",
+            "vmovdqa ymmword ptr [{ws} + 32*", $g, " - 128], ymm3\n",
+            "vpshufb ymm3, ymm1, ymm2\n",
+            "vmovdqa ymmword ptr [{ws} + 32*", $g, "], ymm3\n",
+        )
+    };
+}
+/// Half a window's records
+macro_rules! half {
+    ($e:literal, $w:literal, $out:literal) => {
+        concat!(
+            "vpand ymm0, ymm3, ymmword ptr [{code} + ", $e, "]\n",
+            "vpand ymm1, ymm3, ymmword ptr [{code} + ", $e, " + 32]\n",
+            "vpackusdw ymm0, ymm0, ymm1\n",
+            "vpand ymm1, ymm3, ymmword ptr [{code} + ", $e, " + 64]\n",
+            "vpand ymm2, ymm3, ymmword ptr [{code} + ", $e, " + 96]\n",
+            "vpackusdw ymm1, ymm1, ymm2\n",
+            "vpermq ymm2, ymmword ptr [{b} + {i} + {w} - 64 + ", $w, "], 0xD8\n",
+            "vpackuswb ymm0, ymm0, ymm1\n",
+            "vpermd ymm0, ymm4, ymm0\n",
+            "vpunpcklbw ymm1, ymm2, ymm0\n",
+            "vmovdqu ymmword ptr [{ws} + ", $out, "], ymm1\n",
+            "vpunpckhbw ymm0, ymm2, ymm0\n",
+            "vmovdqu ymmword ptr [{ws} + ", $out, " + 32], ymm0\n",
+        )
+    };
+}
+/// Eight entries at `$at`, `$a` the dead ones among them: the others go to the end of the list, and as many as they are count
+macro_rules! close_up_eight {
+    ($a:literal, $at:expr) => {
+        concat!(
+            "vpbroadcastd ymm1, dword ptr [{moves} + 4*", $a, " + {live}]\n",
+            "vpsrlvd ymm1, ymm1, ymm2\n",
+            "vpermd ymm1, ymm1, ymmword ptr [{code} + ", $at, "]\n",
+            "vmovdqu ymmword ptr [{ws}], ymm1\n",
+            "add {ws}, qword ptr [{moves} + 8*", $a, " + {bytes}]\n",
+        )
+    };
+}
+macro_rules! close_up_32 {
+    ($m:literal, $at:literal) => {
+        concat!(
+            "vpcmpeqb ymm1, ymm0, ymmword ptr [{new} + ", $m, "]\n",
+            "vpmovmskb {a:e}, ymm1\n",
+            "movzx {e:e}, {a:l}\n",
+            close_up_eight!("{e}", concat!($at, " + 0")),
+            "movzx {e:e}, {a:h}\n",
+            "shr {a:e}, 16\n",
+            close_up_eight!("{e}", concat!($at, " + 32")),
+            "movzx {e:e}, {a:l}\n",
+            "movzx {a:e}, {a:h}\n",
+            close_up_eight!("{e}", concat!($at, " + 64")),
+            close_up_eight!("{a}", concat!($at, " + 96")),
+        )
+    };
+}
+/// The windows' turns, `$body` the loop over a window's literals
+macro_rules! turns {
+    ($st:ident, $b:ident, $turn:ident, $stamp:ident, $i:ident, $by:literal, [$($body:expr),*]) => {
+        asm!(
+            "/* {pairs} and {off} are for the woven ones */",
+            ".p2align 5",
+            "2:",
+            // -- the window's literals. (The displacements are from the middle, so that each is a byte.)
+            concat!("lea {code}, [{b} + ", $by, "*{i} + {codes} + 64]"),
+            "lea {ws}, [{m} + {widths} + 128]",
+            "vmovdqa ymm0, ymmword ptr [{b} + {i} + {w}]",
+            "vmovdqa ymm1, ymmword ptr [{b} + {i} + {w} + 32]",
+            spread!("0"),
+            spread!("1"),
+            spread!("2"),
+            spread!("3"),
+            "mov {new}, qword ptr [{m} + {la4}]",
+            "lea {new}, [{x} + {new} + 128]",
+            $($body,)*
+            // -- the window before's records, whose entries are out of the store queue
+            "test {i}, {i}",
+            "jz 3f",
+            "mov {code}, {x}",
+            "xor {code}, {other}",
+            "add {code}, qword ptr [{m} + {la4}]",
+            "mov {ws}, qword ptr [{m} + {out}]",
+            "vmovdqa ymm3, ymmword ptr [rip + {byte}]",
+            "vmovdqa ymm4, ymmword ptr [rip + {order}]",
+            half!("0", "0", "0"),
+            half!("128", "32", "64"),
+            "sub {ws}, -128",
+            "mov qword ptr [{m} + {out}], {ws}",
+            "3:",
+            // -- the entries whose places do not hold the stamp, in order, to the other copy
+            "vmovd xmm0, {stamp:e}",
+            "vpbroadcastb ymm0, xmm0",
+            "vmovdqa ymm2, ymmword ptr [rip + {bits}]",
+            "lea {moves}, [rip + {tables}]",
+            "lea {code}, [{x} + 128]",
+            "xor {x}, {other}",
+            "mov {ws}, {x}",
+            "mov {new}, {m}",
+            "mov {rows}, qword ptr [{m} + {read}]",
+            "sub {rows}, 64",
+            "jb 5f",
+            "4:",
+            close_up_32!("0", "0 - 128"),
+            close_up_32!("32", "128 - 128"),
+            "add {code}, 256",
+            "add {new}, 64",
+            "sub {rows}, 64",
+            "jae 4b",
+            "5:",
+            "test {rows:l}, 32",
+            "jz 6f",
+            close_up_32!("0", "0 - 128"),
+            "6:",
+            // -- a run over 127 rows among those records: out
+            "inc {stamp:e}",
+            "mov {a}, qword ptr [{m} + {long}]",
+            "mov {e}, {i}",
+            "add {i}, 64",
+            "cmp dword ptr [{a}], {e:e}",
+            "jb 7f",
+            "cmp {i}, qword ptr [{m} + {end}]",
+            "jb 2b",
+            "7:",
+            b = in(reg) $b, m = in(reg) (&raw mut (*$st).m), x = inout(reg) (&raw mut (*$st).x).cast::<u8>().add(OTHER * $turn) => _,
+            stamp = inout(reg) $stamp => _, i = inout(reg) $i, code = out(reg) _, ws = out(reg) _, new = out(reg) _,
+            rows = out(reg) _, moves = out(reg) _, a = out(reg_abcd) _, e = out(reg_abcd) _,
+            other = const OTHER,
+            codes = const std::mem::offset_of!(Batch, code),
+            w = const std::mem::offset_of!(Batch, w),
+            widths = const std::mem::offset_of!(State, ws) - std::mem::offset_of!(State, m),
+            la4 = const at_turn(std::mem::offset_of!(Turn, la4)),
+            read = const at_turn(std::mem::offset_of!(Turn, read)),
+            out = const at_turn(std::mem::offset_of!(Turn, out)),
+            end = const at_turn(std::mem::offset_of!(Turn, end)),
+            long = const at_turn(std::mem::offset_of!(Turn, long)),
+            pairs = const at_turn(std::mem::offset_of!(Turn, pairs)),
+            off = const std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v),
+            live = const std::mem::offset_of!(Tables, live),
+            bytes = const std::mem::offset_of!(Tables, bytes),
+            spread = sym SPREAD, byte = sym BYTE, order = sym ORDER, bits = sym BITS, tables = sym TABLES,
+            out("ymm0") _, out("ymm1") _, out("ymm2") _, out("ymm3") _, out("ymm4") _, out("ymm5") _, out("ymm6") _, out("ymm7") _,
+            out("ymm8") _, out("ymm9") _, out("ymm10") _, out("ymm11") _, out("ymm12") _, out("ymm13") _, out("ymm14") _, out("ymm15") _,
+            options(nostack),
+        )
+    };
+}
+const fn at_turn(field: usize) -> usize {
+    std::mem::offset_of!(State, turn) - std::mem::offset_of!(State, m) + field
+}
+/// The pair of eights that a window has: its 16th of `i`
+macro_rules! pair {
+    () => {
+        concat!(
+            "mov {moves}, {i}\n",
+            "shr {moves}, 2\n",
+            "mov {rows}, qword ptr [{m} + {moves} + {pairs}]\n",
+            "mov {moves}, qword ptr [{m} + {moves} + {pairs} + 8]\n",
+        )
+    };
+}
+
+/// Windows from literal `i` on, to the batch's `end` or to one after a window with a run over 127 rows; the next literal is returned.
+/// A window's literals: each one's entry read at its place, its rows added, the place marked dead, the entry written anew after
+/// the list. Then the window before's records, and the list packed into its other copy. `WOVEN`: and between the literals the moves
+/// of eight of the next batch's, undone for eight of its rows.
 ///
 /// # Safety
-/// Every place at `code` is under 256 + `W`; `x` and `m` have as many entries; `new` is `x` and the list's length, `W` entries
-/// before the end of `x` or more.
+/// `i` and `turn.end` are multiples of 64, `i` under `end`, `end` at most `BATCH`; with `WOVEN` at most `64 * PAIRS`, and the pairs
+/// point to 256 bytes each. `la` is at most 256, and 192 without `TWO`. Every place at `code` is under 256 + `W`: then what is read
+/// and written at places is inside a copy of the list and the marks. The pack writes eight entries where at most those read before
+/// it have gone, so none past `la + W` rounded up to 32. `turn.out` has room for 64 records a window, `turn.long` points to a list that
+/// ends with a literal past all. `stamp` is under 256 for every window, and no mark holds one of theirs.
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-#[allow(clippy::too_many_arguments)]
-unsafe fn read<const TWO: bool, const WOVEN: bool>(code: *const u8, x: *mut u32, ws: *const u32, m: *mut u8, new: *mut u32, stamp: u8, rows: *mut u8, moves: *const u8) {
-    // (the displacements are from the middle, so that each is a byte)
+unsafe fn turns<const TWO: bool, const WOVEN: bool>(st: *mut State, b: *mut Batch, turn: usize, stamp: u32, mut i: usize) -> usize {
     match (TWO, WOVEN) {
-        (true, false) => asm!(
-            eight!(2, "0", "0", "2", "0", "", "", "", "", "", "", "", ""),
-            eight!(2, "2", "4", "6", "1", "", "", "", "", "", "", "", ""),
-            eight!(2, "1", "1", "3", "2", "", "", "", "", "", "", "", ""),
-            eight!(2, "3", "5", "7", "3", "", "", "", "", "", "", "", ""),
-            eight!(2, "4", "8", "10", "4", "", "", "", "", "", "", "", ""),
-            eight!(2, "6", "12", "14", "5", "", "", "", "", "", "", "", ""),
-            eight!(2, "5", "9", "11", "6", "", "", "", "", "", "", "", ""),
-            eight!(2, "7", "13", "15", "7", "", "", "", "", "", "", "", ""),
-            code = in(reg) code.add(64), x = in(reg) x, ws = in(reg) ws.add(32), m = in(reg) m, new = in(reg) new.add(32),
-            stamp = in(reg_byte) stamp, a = out(reg) _, e = out(reg) _, options(nostack),
-        ),
-        (false, false) => asm!(
-            eight!(1, "0", "0", "2", "0", "", "", "", "", "", "", "", ""),
-            eight!(1, "1", "4", "6", "1", "", "", "", "", "", "", "", ""),
-            eight!(1, "2", "1", "3", "2", "", "", "", "", "", "", "", ""),
-            eight!(1, "3", "5", "7", "3", "", "", "", "", "", "", "", ""),
-            eight!(1, "4", "8", "10", "4", "", "", "", "", "", "", "", ""),
-            eight!(1, "5", "12", "14", "5", "", "", "", "", "", "", "", ""),
-            eight!(1, "6", "9", "11", "6", "", "", "", "", "", "", "", ""),
-            eight!(1, "7", "13", "15", "7", "", "", "", "", "", "", "", ""),
-            code = in(reg) code.add(64), x = in(reg) x, ws = in(reg) ws.add(32), m = in(reg) m, new = in(reg) new.add(32),
-            stamp = in(reg_byte) stamp, a = out(reg) _, e = out(reg) _, options(nostack),
-        ),
-        (true, true) => asm!(
+        (false, false) => turns!(st, b, turn, stamp, i, "1", [
+            plain!(1, "0", "0", "2", "0"), plain!(1, "1", "4", "6", "1"), plain!(1, "2", "1", "3", "2"), plain!(1, "3", "5", "7", "3"),
+            plain!(1, "4", "8", "10", "4"), plain!(1, "5", "12", "14", "5"), plain!(1, "6", "9", "11", "6"), plain!(1, "7", "13", "15", "7")
+        ]),
+        (true, false) => turns!(st, b, turn, stamp, i, "2", [
+            plain!(2, "0", "0", "2", "0"), plain!(2, "2", "4", "6", "1"), plain!(2, "1", "1", "3", "2"), plain!(2, "3", "5", "7", "3"),
+            plain!(2, "4", "8", "10", "4"), plain!(2, "6", "12", "14", "5"), plain!(2, "5", "9", "11", "6"), plain!(2, "7", "13", "15", "7")
+        ]),
+        (false, true) => turns!(st, b, turn, stamp, i, "1", [
+            pair!(),
+            rows_load!("0", "1", "2", "3", "4", "5", "6", "7"),
+            woven!(1, "0", "0", "2", "0", "7"), woven!(1, "1", "4", "6", "1", "6"), woven!(1, "2", "1", "3", "2", "5"), woven!(1, "3", "5", "7", "3", "4"),
+            woven!(1, "4", "8", "10", "4", "3"), woven!(1, "5", "12", "14", "5", "2"), woven!(1, "6", "9", "11", "6", "1"), woven!(1, "7", "13", "15", "7", "0"),
+            rows_store!("0", "1", "2", "3", "4", "5", "6", "7")
+        ]),
+        (true, true) => turns!(st, b, turn, stamp, i, "2", [
+            pair!(),
             rows_load!("0", "1", "2", "3", "4", "5", "6", "7"),
             "vmovdqa ymm8, ymmword ptr [{rows} + 32*0 + {off}]",
             "vmovdqa ymm9, ymmword ptr [{rows} + 32*1 + {off}]",
@@ -905,98 +1107,12 @@ unsafe fn read<const TWO: bool, const WOVEN: bool>(code: *const u8, x: *mut u32,
             "vmovdqa ymm11, ymmword ptr [{rows} + 32*3 + {off}]",
             "vmovdqa ymm12, ymmword ptr [{rows} + 32*4 + {off}]",
             "vmovdqa ymm13, ymmword ptr [{rows} + 32*5 + {off}]",
-            woven!(2, "0", "0", "2", "0", "7"),
-            woven!(2, "2", "4", "6", "1", "6"),
-            woven!(2, "1", "1", "3", "2", "5"),
-            woven!(2, "3", "5", "7", "3", "4"),
-            woven!(2, "4", "8", "10", "4", "3"),
-            woven!(2, "6", "12", "14", "5", "2"),
-            woven!(2, "5", "9", "11", "6", "1"),
-            woven!(2, "7", "13", "15", "7", "0"),
-            rows_store!("0", "1", "2", "3", "4", "5", "6", "7"),
-            code = in(reg) code.add(64), x = in(reg) x, ws = in(reg) ws.add(32), m = in(reg) m, new = in(reg) new.add(32),
-            stamp = in(reg_byte) stamp, a = out(reg) _, e = out(reg) _, rows = in(reg) rows, moves = in(reg) moves,
-            off = const std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v),
-            out("ymm0") _, out("ymm1") _, out("ymm2") _, out("ymm3") _, out("ymm4") _, out("ymm5") _, out("ymm6") _, out("ymm7") _,
-            out("ymm8") _, out("ymm9") _, out("ymm10") _, out("ymm11") _, out("ymm12") _, out("ymm13") _, out("ymm14") _, out("ymm15") _,
-            options(nostack),
-        ),
-        (false, true) => asm!(
-            rows_load!("0", "1", "2", "3", "4", "5", "6", "7"),
-            woven!(1, "0", "0", "2", "0", "7"),
-            woven!(1, "1", "4", "6", "1", "6"),
-            woven!(1, "2", "1", "3", "2", "5"),
-            woven!(1, "3", "5", "7", "3", "4"),
-            woven!(1, "4", "8", "10", "4", "3"),
-            woven!(1, "5", "12", "14", "5", "2"),
-            woven!(1, "6", "9", "11", "6", "1"),
-            woven!(1, "7", "13", "15", "7", "0"),
-            rows_store!("0", "1", "2", "3", "4", "5", "6", "7"),
-            code = in(reg) code.add(64), x = in(reg) x, ws = in(reg) ws.add(32), m = in(reg) m, new = in(reg) new.add(32),
-            stamp = in(reg_byte) stamp, a = out(reg) _, e = out(reg) _, rows = in(reg) rows, moves = in(reg) moves,
-            out("ymm0") _, out("ymm1") _, out("ymm2") _, out("ymm3") _, out("ymm4") _, out("ymm5") _, out("ymm6") _, out("ymm7") _,
-            out("ymm14") _, out("ymm15") _,
-            options(nostack),
-        ),
+            woven!(2, "0", "0", "2", "0", "7"), woven!(2, "2", "4", "6", "1", "6"), woven!(2, "1", "1", "3", "2", "5"), woven!(2, "3", "5", "7", "3", "4"),
+            woven!(2, "4", "8", "10", "4", "3"), woven!(2, "6", "12", "14", "5", "2"), woven!(2, "5", "9", "11", "6", "1"), woven!(2, "7", "13", "15", "7", "0"),
+            rows_store!("0", "1", "2", "3", "4", "5", "6", "7")
+        ]),
     }
-}
-
-/// The entries not marked with the stamp, in order, of `n` from `x`, to `y`. `n` is a multiple of 32.
-///
-/// # Safety
-/// `x` and `m` have `n` entries, `y` has room for as many. (Eight are stored at a time, where at most those tried before are.)
-#[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn pack(x: *const u32, y: *mut u32, m: *const u8, n: usize, stamp: u8) {
-    macro_rules! eight {
-        ($a:literal, $at:expr) => {
-            concat!(
-                "vpbroadcastd {t}, dword ptr [{live} + 4*", $a, "]\n",
-                "vpsrlvd {t}, {t}, {by}\n",
-                "vpermd {t}, {t}, ymmword ptr [{x} + ", $at, "]\n",
-                "vmovdqu ymmword ptr [{y}], {t}\n",
-                "add {y}, qword ptr [{bytes} + 8*", $a, "]\n",
-            )
-        };
-    }
-    macro_rules! thirty_two {
-        ($m:literal, $at:literal) => {
-            concat!(
-                "vpcmpeqb {t}, {st}, ymmword ptr [{m} + ", $m, "]\n",
-                "vpmovmskb eax, {t}\n",
-                "movzx ecx, al\n",
-                eight!("rcx", concat!($at, " + 0")),
-                "movzx ecx, ah\n",
-                "shr eax, 16\n",
-                eight!("rcx", concat!($at, " + 32")),
-                "movzx ecx, al\n",
-                "movzx eax, ah\n",
-                eight!("rcx", concat!($at, " + 64")),
-                eight!("rax", concat!($at, " + 96")),
-            )
-        };
-    }
-    asm!(
-        "sub {n}, 64",
-        "jb 3f",
-        ".p2align 5",
-        "2:",
-        thirty_two!("0", "0 - 128"),
-        thirty_two!("32", "128 - 128"),
-        "add {x}, 256",
-        "add {m}, 64",
-        "sub {n}, 64",
-        "jae 2b",
-        "3:",
-        "test {n:l}, 32",
-        "jz 4f",
-        thirty_two!("0", "0 - 128"),
-        "4:",
-        t = out(ymm_reg) _, st = in(ymm_reg) _mm256_set1_epi8(stamp as i8), by = in(ymm_reg) _mm256_setr_epi32(0, 3, 6, 9, 12, 15, 18, 21),
-        live = in(reg) TABLES.live.as_ptr(), bytes = in(reg) TABLES.bytes.as_ptr(),
-        x = inout(reg) x.add(32) => _, y = inout(reg) y => _, m = inout(reg) m => _, n = inout(reg) n => _,
-        out("rax") _, out("rcx") _, options(nostack),
-    );
+    i
 }
 
 /// Whether no two of the bytes in use are the same: the shipped front's `seq_is_injective`, which its caller asks after it

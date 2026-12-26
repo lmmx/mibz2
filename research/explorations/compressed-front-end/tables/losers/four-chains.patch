@@ -1,0 +1,41 @@
+The sort in four chains, two from the ends of each half of the alphabet.
+--- a/src/fast.rs
++++ b/src/fast.rs
+@@ -438,16 +438,27 @@
+         let (mut f, mut g) = (len, len.add(alpha - 1));
+         let first = u32::from(L::cell(0, 0));
+         let (mut j, mut k) = (first, first + (alpha as u32 - 1) * L::STEP);
+-        while f <= g {
+-            let (a, b) = (*f as usize, *g as usize);
+-            let (x, y) = (*lo.add(a) as usize, *hi.add(b) as usize - 1);
+-            *keys.add(x) = (j + a as u32) as u16;
+-            *keys.add(y) = (k + b as u32) as u16;
+-            *lo.add(a) = x as u32 + 1;
+-            *hi.add(b) = y as u32;
+-            (f, g) = (f.add(1), g.sub(1));
+-            (j, k) = (j + L::STEP, k.wrapping_sub(L::STEP));
+-        }
++        let _ = (&mut f, &mut g, &mut j, &mut k, lo, hi);
++        // (experiment) the middle vectors: how many of each length stand before the middle
++        let half = alpha / 2;
++        let mut mid = [0u32; 24];
++        let (mut lo2, mut hi2) = ([0u32; 24], [0u32; 24]);
++        for l in 1..=20usize { mid[l] = 0; }
++        let mut below = zero;
++        let mut i = 0;
++        while i < half { below = _mm256_add_epi8(below, _mm256_loadu_si256(HOT.0.as_ptr().add(*len.add(i) as usize).cast())); i += 1; }
++        let mut c = [0u8; 32];
++        _mm256_storeu_si256(c.as_mut_ptr().cast(), below);
++        for l in 1..=20usize { mid[l] = at[l] + u32::from(c[31 - l]); lo2[l] = mid[l]; hi2[l] = mid[l]; }
++        let (lo2, hi2) = (lo2.as_mut_ptr(), hi2.as_mut_ptr());
++        // lower half: up with lo, down with hi2; upper half: up with lo2, down with hi
++        let q = half / 2;
++        let step = |s: usize| (first + s as u32 * L::STEP) as u32;
++        let up = |p: *mut u32, s: usize| { let l = *len.add(s) as usize; let x = *p.add(l) as usize; *keys.add(x) = (step(s) + l as u32) as u16; *p.add(l) = x as u32 + 1; };
++        let down = |p: *mut u32, s: usize| { let l = *len.add(s) as usize; let x = *p.add(l) as usize - 1; *keys.add(x) = (step(s) + l as u32) as u16; *p.add(l) = x as u32; };
++        for i in 0..q { up(lo, i); down(hi2, half - 1 - i); up(lo2, half + i); down(hi, alpha - 1 - i); }
++        for s in q..half - q { up(lo, s) }
++        for s in half + q..alpha - q { up(lo2, s) }
+     }
+ 
+     // ---- the end symbol and 256 are the last codes of their lengths, and no suffix's symbols

@@ -11,6 +11,8 @@ mibz2 = { path = "../../../../target/cfe-windows/head" }
 [features]
 # marks at the borders of the kernel's parts, for `trace`
 parts = []
+# every batch's trace on its own, before the windows of the batch before it: the design without its second half, for its price
+plain = []
 
 [profile.release]
 opt-level = 3
