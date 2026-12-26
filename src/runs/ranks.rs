@@ -30,9 +30,13 @@ const MAX_LITERALS: usize = 16;
 /// run out: its full chunks hold `CHUNK` ranks each, so the block's own length has room for them.
 const SPARE: usize = 256 * 2 * open::STRIDE;
 
+/// The queues' buffer for any block the front takes: no block makes a buffer of this length grow
+#[cfg(feature = "settled-ranks")]
+pub(crate) const ROOM: usize = 900_000 + 16 + SPARE;
+
 /// A block's strips and totals beside its queues
 #[derive(Default)]
-pub(crate) struct Ranks {
+pub struct Ranks {
     /// `Runs`' bitmaps, for this front alone (`bitmaps`). Nothing of this front is kept in `Runs`:
     /// every decoder's scratch holds one, and 4 KiB more there changed routes that never come here.
     lit: Vec<u64>,
@@ -57,15 +61,9 @@ impl Default for Table {
     }
 }
 
-/// The block's rows once its queues are in `out` and `r` is filled, or `None`: the
-/// shipped front decides
-pub(crate) fn try_front(
-    b: &crate::block::CompactSymbols,
-    r: &mut Ranks,
-    out: &mut Vec<u8>,
-    k: Kernels,
-) -> Option<usize> {
-    if !k.avx2
+/// `try_front`'s checks that read only the block's header and tables, before any pass over it
+pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
+    !(!k.avx2
         || !(std::is_x86_feature_detected!("bmi2")
             && std::is_x86_feature_detected!("lzcnt")
             && std::is_x86_feature_detected!("popcnt"))
@@ -74,12 +72,27 @@ pub(crate) fn try_front(
         || b.syms.bytes.len().saturating_mul(MIN_SHARE) < b.max_len
         || !b.syms.pos256.is_empty()
         || !open::sym_open_compact(b)
-        || !seq_is_injective(&b.seq_to_unseq, b.eob)
-    {
+        || !seq_is_injective(&b.seq_to_unseq, b.eob))
+}
+
+/// The block's rows once its queues are in `out` and `r` is filled, or `None`: the
+/// shipped front decides.
+///
+/// With `short`, a block that may be short of its bound has its rows estimated from the bitmaps, so
+/// that one whose literals are too many for the rows it has is declined before its runs are read:
+/// a stream's last block is mostly the short one, and the bound does not say so.
+pub(crate) fn try_front(
+    b: &crate::block::CompactSymbols,
+    r: &mut Ranks,
+    out: &mut Vec<u8>,
+    k: Kernels,
+    short: bool,
+) -> Option<usize> {
+    if !admits(b, k) {
         return None;
     }
     // SAFETY: the CPU has every feature this enables
-    let records = unsafe { attempt(b, r, out) }?;
+    let records = unsafe { attempt(b, r, out, short) }?;
     let t = &*r;
     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
@@ -124,6 +137,51 @@ fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
     n.saturating_sub(1)
 }
 
+/// Whether the block is short of its bound and has too many literals for the rows it does have
+/// (`MAX_LITERALS`). One word of the bitmaps in eight says whether it may be short, which a block
+/// inside a file is not; only then are they all read. (The estimate is from half to twice the
+/// truth on Wikidata's blocks, so it declines none by itself.)
+///
+/// # Safety
+/// The CPU has POPCNT and the rest. (The bitmaps are read as slices, with their bounds checked.)
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline(never)]
+unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Ranks) -> bool {
+    let of = |step: usize| {
+        let (l, n) = rows_in(&r.lit, &r.one, b.syms.bytes.len(), step);
+        (literals * n) / l.max(1)
+    };
+    4 * of(8) < 3 * b.max_len && literals * 100 > of(1) * MAX_LITERALS
+}
+
+/// The literals of every `step`th word of the bitmaps, and the rows they and their runs stand for.
+///
+/// A literal is a row, and the run symbol `j` places after it `2^(j-1)` rows for a `RUNA` and
+/// twice that for a `RUNB`. The block's last two words are left out, a run being read into the next.
+///
+/// # Safety
+/// As `short_of_rows`.
+#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline]
+unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usize, usize) {
+    /// 2^21 rows are more than any block has
+    const DIGITS: u32 = 21;
+    let (mut literals, mut rows) = (0, 0);
+    for i in (0..(m_syms / 64).saturating_sub(1)).step_by(step) {
+        let mut run = lit[i];
+        literals += run.count_ones() as usize;
+        for j in 1..=DIGITS {
+            run &= !(lit[i] >> j | lit[i + 1] << (64 - j));
+            if run == 0 {
+                break;
+            }
+            let b = run & (one[i] >> j | one[i + 1] << (64 - j));
+            rows += ((run.count_ones() + b.count_ones()) as usize) << (j - 1);
+        }
+    }
+    (literals, literals + rows)
+}
+
 /// The bitmaps, what they can decline, and the runs
 ///
 /// # Safety
@@ -133,12 +191,22 @@ unsafe fn attempt(
     b: &crate::block::CompactSymbols,
     r: &mut Ranks,
     out: &mut Vec<u8>,
+    short: bool,
 ) -> Option<usize> {
     let syms = &b.syms.bytes;
     bitmaps(syms, r);
     let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
     if literals * 100 > b.max_len * MAX_LITERALS || too_many_strips(b, literals, &r.lit, &r.one) {
         return None;
+    }
+    if short && short_of_rows(b, literals, r) {
+        return None;
+    }
+    // Made only once a block is to be read (zeroed by the allocator, so only the pages the queues
+    // reach are touched): a file whose blocks are all declined above needs none
+    #[cfg(feature = "settled-ranks")]
+    if short && out.is_empty() {
+        *out = vec![0; ROOM];
     }
     front(b, syms, literals, r, out)
 }
@@ -560,7 +628,7 @@ mod tests {
         let b = symbols(runs, p, max_len);
         let mut r = Ranks::default();
         // SAFETY: `on` has checked the CPU's features
-        let records = unsafe { attempt(&b, &mut r, &mut out) }.expect("taken");
+        let records = unsafe { attempt(&b, &mut r, &mut out, false) }.expect("taken");
         let n: u32 = runs.iter().map(|r| r.1).sum();
         let (mut strips, mut queues) = (Vec::new(), vec![Vec::new(); 256]);
         let (mut thick, mut rows) = ([0u32; 256], [0u32; 256]);
@@ -756,7 +824,7 @@ mod tests {
         let b = symbols(&kept, 0, N9);
         const { assert!(N9 / open::CHUNK > (N9 + 16 + SPARE) / (2 * open::STRIDE)) };
         // SAFETY: `on` has checked the CPU's features
-        assert!(unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new()) }.is_none());
+        assert!(unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new(), false) }.is_none());
     }
 
     /// The strips counted from the bitmaps against the runs themselves, and a block just over and
@@ -797,6 +865,41 @@ mod tests {
         }
     }
 
+    /// The rows counted from the bitmaps against the runs, and a stream's short last block of too
+    /// many literals declined where the caller asks, but the same runs filling a block not
+    #[test]
+    fn miri_front_ranks_counts_a_short_blocks_rows() {
+        if !on() {
+            return;
+        }
+        let some = if cfg!(miri) { 2_000 } else { 40_000 };
+        // (18 literals in every 100 rows, then 6 in every 100)
+        for (wide, declined) in [(4, true), (20, false)] {
+            let runs: Vec<(u8, u32)> = (0..some)
+                .map(|i| {
+                    (
+                        (i % 3) as u8 + 1,
+                        if i % 5 == 0 { wide * 5 } else { 1 + i % 3 },
+                    )
+                })
+                .collect();
+            let n: u32 = runs.iter().map(|r| r.1).sum();
+            let b = symbols(&runs, 0, n as usize * 2);
+            let mut r = Ranks::default();
+            // SAFETY: `on` has checked the CPU's features
+            unsafe {
+                bitmaps(&b.syms.bytes, &mut r);
+                let (literals, rows) = rows_in(&r.lit, &r.one, b.syms.bytes.len(), 1);
+                // the last two words of 64 symbols and the first run are left out
+                assert!(literals <= runs.len() && literals + 192 >= runs.len());
+                assert!(rows <= n as usize && rows + 192 * 100 >= n as usize);
+                assert_eq!(short_of_rows(&b, runs.len(), &r), declined, "{wide}");
+                let full = symbols(&runs, 0, n as usize);
+                assert!(!short_of_rows(&full, runs.len(), &r), "{wide}");
+            }
+        }
+    }
+
     #[cfg(not(miri))]
     #[test]
     fn front_ranks_declines_only_what_the_constructor_would() {
@@ -814,7 +917,7 @@ mod tests {
                 runs.extend((0..thin).map(|i| ((i % 2) as u8 + 3, 1)));
                 let b = symbols(&runs, 0, max_len);
                 // SAFETY: `on` has checked the CPU's features
-                let got = unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new()) };
+                let got = unsafe { attempt(&b, &mut Ranks::default(), &mut Vec::new(), false) };
                 assert_eq!(got.is_some(), taken, "{strips} strips, {thin} thin");
             }
         }
@@ -850,7 +953,7 @@ mod tests {
                 .collect();
             let (mut r, mut shipped) = (Ranks::default(), Runs::default());
             // SAFETY: `on` has checked the CPU's features
-            let got = unsafe { attempt(&b, &mut r, &mut out) };
+            let got = unsafe { attempt(&b, &mut r, &mut out, false) };
             if let Some(records) = got {
                 taken += 1;
                 let n = super::super::front_compact(&b, &mut shipped, Kernels::detect());
@@ -868,7 +971,7 @@ mod tests {
         }
         let run = |b: &CompactSymbols, out: usize| {
             // SAFETY: `on` has checked the CPU's features
-            unsafe { attempt(b, &mut Ranks::default(), &mut vec![0; out]) }
+            unsafe { attempt(b, &mut Ranks::default(), &mut vec![0; out], false) }
         };
         let runs = [(3u8, 200u32), (4, 9), (3, 5)];
         assert!(run(&symbols(&runs, 0, 214), N9).is_some());

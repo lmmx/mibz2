@@ -65,6 +65,7 @@ default = [
   "out-scratch-flat",
   "par-fused",
   "retained-ranks",
+  "settled-ranks",
   "worker-kernel-stack",
 ]
 # Research: the equal-core whole-block pool (src/pooled.rs), the arm of
@@ -108,6 +109,11 @@ program-ranks = ["retained-ranks"]
 # 2026-12-23-front-writes-the-first-pass.md. Turning both off (the other defaults kept) builds the
 # 0.5.35 route
 front-ranks = ["program-ranks"]
+# Shipped (default): the same front on the routes that decode into recycled buffers: the streaming
+# reader's workers, the in-memory pool and the calling thread. Turning it off (the other defaults
+# kept) builds the 0.5.38 routes. Investigation decoder-composition--settled-front-ranks; its i9 run
+# is bench-settled-front-ranks-adopt-i9
+settled-ranks = ["front-ranks"]
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
 # shows which construction, elimination, settle and magic-scan kernels each public decode API
 # executes on the default build (release-0-5-35's routing check). Never a default; adds nothing

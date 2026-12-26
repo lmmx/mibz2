@@ -161,6 +161,8 @@ pub mod scan_oracle;
 // (research, test builds only: the run-fed T-vector and the Ψ² census, #145)
 #[cfg(test)]
 mod run_fed;
+#[cfg(all(test, feature = "settled-ranks", target_arch = "x86_64"))]
+mod settled_ranks_test;
 pub mod stream;
 mod whole;
 // (the `trace` feature's; compiled for the tests too, which check its footprint ledger)
@@ -468,8 +470,24 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
     runs: runs::Runs,
     /// the runs `decode_owned`'s in-place RLE1 found in a block (`rle::unrle_in_place`)
     rle_runs: Vec<rle::Run>,
+    /// What `settled-ranks` keeps, from the first block it tries. Boxed: its totals take 4 KiB,
+    /// and every route's scratch would otherwise be laid out around them.
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    settled: Option<Box<Settled>>,
     #[cfg(any(test, feature = "trace"))]
     allocation_history: Vec<trace::AllocationSample>,
+}
+
+/// `settled-ranks`: a worker's own state (`queue_ranks`)
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+#[derive(Default)]
+struct Settled {
+    ranks: runs::ranks::Ranks,
+    /// the retained ranks the front queues (`runs::ranks`), apart from the block's output buffer,
+    /// so that a block it declines has taken none
+    queues: Vec<u8>,
+    /// the late refusals in a row, then the blocks let past
+    refused: u8,
 }
 
 impl<I: bwt::InverseBwt> Scratch<I> {
@@ -535,6 +553,10 @@ impl<I: bwt::InverseBwt> Scratch<I> {
         if self.rle_runs.capacity() > 0 {
             v.push(trace::Buffer::of("rle_runs", &self.rle_runs));
         }
+        #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+        if let Some(q) = &self.settled {
+            v.push(trace::Buffer::of("queues", &q.queues));
+        }
         v.extend(self.inverse.buffers());
         v
     }
@@ -550,6 +572,8 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
             rle: Vec::new(),
             runs: runs::Runs::default(),
             rle_runs: Vec::new(),
+            #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+            settled: None,
             #[cfg(any(test, feature = "trace"))]
             allocation_history: Vec::new(),
         }
@@ -645,6 +669,20 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
     out: &mut Vec<u8>,
 ) -> Result<u32, ErrorKind> {
     let cooperative = s.inverse.wants_checkpoints();
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    if queue_ranks(b, k, s) {
+        // (the walk's bytes go to `ll`, as `invert_runs`' do below)
+        let mut ll = std::mem::take(&mut s.ll);
+        match invert_queued(s, k, false, &mut |_| std::mem::take(&mut ll)) {
+            Some((rows, _)) => {
+                s.ll = rows;
+                #[cfg(any(test, feature = "trace"))]
+                s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
+                return finish(&s.ll, b.crc, k, out);
+            }
+            None => s.ll = ll,
+        }
+    }
     if s.inverse.reads_runs() && runs::takes_runs_compact(b) {
         let n = runs::front_compact(b, &mut s.runs, k)?;
         if b.orig_ptr as usize >= n {
@@ -685,6 +723,81 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
         return Err(ErrorKind::BadOrigPtr);
     }
     column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
+}
+
+/// `settled-ranks`: the block's retained ranks queued in the scratch by the front itself, with no
+/// run records and no first pass (`runs::ranks`). False, with nothing of the block's kept, where
+/// it declines: the shipped path decides from the symbols, its errors included.
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+fn queue_ranks<I: bwt::InverseBwt>(
+    b: &block::CompactSymbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+) -> bool {
+    /// Refusals in a row after which a worker stops asking, and the count at which it asks again:
+    /// one block in 14 on a file the open kernel keeps refusing
+    const PAUSE: u8 = 2;
+    const RESUME: u8 = 16;
+    #[cfg(test)]
+    if settled_ranks_test::OFF.get() {
+        return false;
+    }
+    // (the builds that record or replay the stages this removes keep the shipped path)
+    if cfg!(any(
+        feature = "ideal-mtf",
+        feature = "ideal-rle1",
+        feature = "ideal-construction",
+        feature = "census"
+    )) || !s.inverse.takes_ranks()
+        || b.max_len < 65_536
+        || !runs::takes_runs_compact(b)
+        || !runs::ranks::admits(b, k)
+    {
+        return false;
+    }
+    // The open kernel's row cap is known only near a block's end, so its refusal costs the front's
+    // whole pass, and a block the constructor then declines (`invert_queued`) is read twice too.
+    // Blocks of one file tend to be refused together.
+    let q = s.settled.get_or_insert_with(Box::default);
+    if q.refused >= PAUSE {
+        q.refused += 1;
+        if q.refused < RESUME {
+            return false;
+        }
+        q.refused = PAUSE - 1;
+    }
+    let queued = runs::ranks::try_front(b, &mut q.ranks, &mut q.queues, k, true)
+        .is_some_and(|n| n >= 65_536);
+    if !queued {
+        q.refused += 1;
+    }
+    queued
+}
+
+/// `settled-ranks`: the block `queue_ranks` queued (`InverseBwt::invert_ranks`)
+#[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+fn invert_queued<I: bwt::InverseBwt>(
+    s: &mut Scratch<I>,
+    k: Kernels,
+    settle: bool,
+    take: &mut dyn FnMut(usize) -> Vec<u8>,
+) -> Option<(Vec<u8>, Option<u32>)> {
+    let q = s.settled.as_mut().expect("queued");
+    #[cfg(feature = "trace")]
+    trace::mark_sized(
+        trace::Kind::InvertStart,
+        trace::NONE,
+        q.ranks.n as u64,
+        trace::UNREAD,
+    );
+    let done = s
+        .inverse
+        .invert_ranks(&q.ranks, &mut q.queues, &mut s.rle_runs, k, settle, take);
+    #[cfg(feature = "trace")]
+    trace::mark(trace::Kind::InvertEnd, trace::NONE);
+    // only a block built from its queues ends a row of refusals (`queue_ranks`)
+    q.refused = if done.is_some() { 0 } else { q.refused + 1 };
+    done
 }
 
 /// Research only (`mtf-fold`): `decode_owned`'s run route for a kernel that folds
@@ -802,6 +915,41 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
         take.expect("not taken: the fold handed nothing over")
     };
     let (crc, orig_ptr) = (b.crc, b.orig_ptr);
+    #[cfg(all(feature = "settled-ranks", target_arch = "x86_64"))]
+    let take = {
+        let mut take = Some(take);
+        if queue_ranks(b, k, s) {
+            #[cfg(any(test, feature = "trace"))]
+            let rows = s.settled.as_ref().map_or(0, |q| q.ranks.n);
+            let done = invert_queued(s, k, true, &mut |n| {
+                (take.take().expect("taken once"))(n, std::mem::take(&mut b.syms))
+            });
+            if let Some((mut out, settled)) = done {
+                #[cfg(any(test, feature = "trace"))]
+                let ll_before = s.ll.as_ptr();
+                let computed = match settled {
+                    Some(crc) => Ok(crc),
+                    None => rle::unrle_in_place(&mut out, &mut s.rle_runs, &mut s.ll, k),
+                };
+                #[cfg(any(test, feature = "trace"))]
+                {
+                    let staged = s.ll.as_ptr() != ll_before;
+                    // (in the ledger's terms: built in the kernel's own buffers, not in `tt`)
+                    let route = trace::OutputRoute::Cells;
+                    s.record_owned(route, rows, b.max_len, k, Some(&out), staged);
+                }
+                let computed = computed?;
+                if computed != crc {
+                    return Err(ErrorKind::BlockCrc {
+                        stored: crc,
+                        computed,
+                    });
+                }
+                return Ok(out);
+            }
+        }
+        take.expect("declined before a buffer was taken")
+    };
     #[cfg(all(
         feature = "split-flatq",
         feature = "out-scratch-flat",
