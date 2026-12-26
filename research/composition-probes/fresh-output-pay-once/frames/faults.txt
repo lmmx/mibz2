@@ -1,0 +1,28 @@
+wikidata 1 b2 n 8 median 13083.0 range 12767 13359 rss MB 265.0 less stock -11 +- 55 {'40382fa4613ca1ba'} fell back 0
+wikidata 1 fp n 8 median 7760.5 range 7137 7966 rss MB 244.2 less v2 -4471 +- 138 {'40382fa4613ca1ba'} fell back 0
+wikidata 1 fpb n 8 median 7722.5 range 6978 8075 rss MB 244.3 less b2 -5379 +- 122 {'40382fa4613ca1ba'} fell back 0
+wikidata 1 fpl n 8 median 10348.5 range 9844 10865 rss MB 254.6 less lb -5258 +- 101 {'40382fa4613ca1ba'} fell back 0
+wikidata 1 lb n 8 median 15631.5 range 15534 15953 rss MB 275.1 less stock 2595 +- 41 {'40382fa4613ca1ba'} fell back 0
+wikidata 1 stock n 8 median 13075.0 range 13041 13190 rss MB 264.9  {'40382fa4613ca1ba'} fell back 0
+wikidata 1 v2 n 8 median 12213.5 range 11270 12817 rss MB 261.7 less stock -971 +- 205 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 b2 n 8 median 14099.0 range 13876 14432 rss MB 278.1 less stock -281 +- 182 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 fp n 8 median 6649.0 range 6307 7301 rss MB 249.6 less v2 -5944 +- 276 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 fpb n 8 median 6538.0 range 6195 7437 rss MB 249.0 less b2 -7547 +- 162 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 fpl n 8 median 8764.0 range 8316 9561 rss MB 260.7 less lb -7784 +- 213 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 lb n 8 median 16497.5 range 16022 17140 rss MB 290.8 less stock 2162 +- 238 {'40382fa4613ca1ba'} fell back 0
+wikidata 2 stock n 8 median 14341.5 range 13963 15247 rss MB 278.8  {'40382fa4613ca1ba'} fell back 0
+wikidata 2 v2 n 8 median 12601.0 range 11954 13421 rss MB 272.2 less stock -1758 +- 214 {'40382fa4613ca1ba'} fell back 0
+wikidata-x4 1 b2 n 8 median 15798.5 range 15663 15915 rss MB 909.4 less stock -42 +- 40 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 fp n 8 median 10020.0 range 9757 10332 rss MB 886.9 less v2 -4984 +- 179 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 fpb n 8 median 9989.0 range 9650 10332 rss MB 886.8 less b2 -5855 +- 82 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 fpl n 8 median 12687.0 range 12521 12873 rss MB 897.6 less lb -5937 +- 89 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 lb n 8 median 18567.0 range 18466 18869 rss MB 920.3 less stock 2788 +- 72 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 stock n 8 median 15855.5 range 15655 15989 rss MB 909.5  {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 1 v2 n 8 median 15142.5 range 14153 15627 rss MB 906.7 less stock -833 +- 161 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 b2 n 8 median 17031.5 range 16187 17433 rss MB 926.4 less stock -350 +- 140 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 fp n 8 median 8471.0 range 7810 9288 rss MB 892.6 less v2 -7148 +- 210 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 fpb n 8 median 8715.5 range 8201 9433 rss MB 893.3 less b2 -8271 +- 158 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 fpl n 8 median 11306.5 range 10245 11484 rss MB 905.7 less lb -8228 +- 162 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 lb n 8 median 19447.5 range 18902 19720 rss MB 938.9 less stock 2117 +- 196 {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 stock n 8 median 17129.0 range 16706 17988 rss MB 926.0  {'8ce2b0adf3117fb8'} fell back 0
+wikidata-x4 2 v2 n 8 median 15786.0 range 14535 16300 rss MB 921.1 less stock -1597 +- 224 {'8ce2b0adf3117fb8'} fell back 0
