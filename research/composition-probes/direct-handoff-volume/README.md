@@ -102,13 +102,16 @@ switches added 2.91 ms of CPU per place. The [worker reuse trial](T-CHECKS.md)
 passed its local screen in both layouts. Older i9 data shows how extra
 CPU could consume its benefit.
 
-## State at 06:53 UTC, 26 December
+## State at 07:29 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
 The repository's exact-head checks validated 24 applicable jobs
 and omitted eight by path at policy `a60552acc7de`. The registered
 recipe passed [validation](https://github.com/lmmx/mibz2/actions/runs/51904095480).
+An offline rehearsal at the same head built all six children,
+validated the diagnostic reader and reported no uncovered commands
+(recipe key `b91fa55b859865ca46741e2ef625d34dcf1911238d304b5e98fc9c289ae26547`).
 An independent verdict is still required before a workstation request.
 No timing attempt so far. The [worker reuse comparison](T-CHECKS.md)
 and [admission comparison](admission/README.md) remain separate.
