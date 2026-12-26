@@ -399,3 +399,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P42](P42.md) checks the actual search and producer loops.
 - [P43](P43.md) asks when one empty operand removes an incidence without changing the tape.
 - [P44](P44.md) prices those contacts in the unchanged F03 body.
+- [P45](P45.md) checks which common terminal extents the producer can supply at once.
