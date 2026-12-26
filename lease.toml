@@ -1,0 +1,13 @@
+id = "explore--cfe-lanes-semantics"
+holder = "antigravity"
+instance = "fb495931d0a8fe9a"
+session = "d8c67d3f52e1"
+claimed_at = "2026-12-26T21:32:32+00:00"
+expires = "2026-12-27T05:32:32+00:00"
+owned_paths = ["research/explorations/cfe-lanes-semantics/"]
+mechanisms = ["cfe-lanes-bit-reservoir-semantics"]
+programmes = ["explore"]
+question = "Formal Lean 4 semantics and Rust semantic twin verification of two- and three-lane Huffman decoding and exact bit-reservoir synchronization in compressed-front-end/lanes vs shipped src/huff.rs and src/block.rs"
+checkpoint = "research/cfe-lanes-semantics"
+base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
+released = false
