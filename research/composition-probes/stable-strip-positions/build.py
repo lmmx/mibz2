@@ -119,6 +119,9 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
+    elif arm == "s10":
+        import s10
+        s10.apply(src,change,append)
     elif arm in ("q3","b4"):
         import rank_query
         rank_query.apply(src,change,append,arm)
