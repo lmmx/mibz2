@@ -429,3 +429,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P66](P66.md) measures the nominal data traffic of the two names.
 - [P67](P67.md) checks the costs inside the inlined worker.
 - [P68](P68.md) checks both positive sentinel heads and the width at a join.
+- [Round 9](round9.md) and [36 prices](results/prices9/prices.md) for early B and the positive I visit.
