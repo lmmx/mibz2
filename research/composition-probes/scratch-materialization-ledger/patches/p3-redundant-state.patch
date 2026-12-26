@@ -1,0 +1,115 @@
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -760,11 +760,10 @@
+             thick: ns,
+             ..Counts::default()
+         };
+-        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
++        let need = (2 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+         if self.edges.len() < need {
+             self.edges.resize(need, 0);
+         }
+-        self.edges[..3 * ns].copy_from_slice(&r.strips);
+         self.tiles.clear();
+         self.bands.clear();
+         self.spelling.clear();
+@@ -780,6 +779,7 @@
+             m,
+             &r.thin.0,
+             &r.thick.0,
++            Some(&r.strips),
+             &mut stats,
+             &mut out[tape..],
+         )?;
+@@ -1156,6 +1156,7 @@
+                 m,
+                 &thin,
+                 &thick,
++                None,
+                 &mut stats,
+                 &mut out[heads.free_offset(STRIDE)..],
+             )
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -459,6 +459,7 @@
+         m: u32,
+         thin: &[u32; 256],
+         thick: &[u32; 256],
++        ext_strips: Option<&[u32]>,
+         stats: &mut Counts,
+         scratch_out: &mut [u8],
+     ) -> Option<[usize; 256]> {
+@@ -474,7 +475,7 @@
+             stats,
+             most,
+             scratch_out,
+-            Some((m, thick)),
++            Some((m, thick, ext_strips)),
+         );
+         if res.is_none() {
+             self.rle_meta.reset();
+@@ -492,7 +493,7 @@
+         stats: &mut Counts,
+         most: usize,
+         scratch_out: &mut [u8],
+-        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
++        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256], Option<&[u32]>)>,
+     ) -> Option<[usize; 256]> {
+         let tape = FlatSlice::create(scratch_out)?;
+         let Kernel {
+@@ -510,7 +511,7 @@
+         let collect_meta = rle_meta.enabled;
+         let nodes_words = L::STRIDE * most;
+         #[cfg(feature = "retained-ranks")]
+-        let hdr_words = if rank.is_some() { 5 * ns } else { 4 * ns };
++        let hdr_words = match rank { Some((_, _, Some(_))) => 2 * ns, Some(_) => 5 * ns, None => 4 * ns };
+         #[cfg(not(feature = "retained-ranks"))]
+         let hdr_words = 4 * ns;
+         assert!(edges.len() >= hdr_words + nodes_words);
+@@ -525,9 +526,15 @@
+             _links: std::marker::PhantomData,
+         };
+         #[cfg(feature = "retained-ranks")]
+-        let direct = rank.map(|(m, thick)| {
++        let direct = rank.map(|(m, thick, ext)| {
+             assert_eq!(L::STRIDE, 4);
+-            let (strips_raw, image) = hdr.split_at_mut(3 * ns);
++            let (strips_raw, image) = match ext {
++                Some(s) => (s, &mut hdr[..]),
++                None => {
++                    let (a, b) = hdr.split_at_mut(3 * ns);
++                    (&*a, b)
++                }
++            };
+             retained::rank_nodes_from_edges(
+                 ns,
+                 n,
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -114,7 +114,9 @@
+         if s.next.len() < chunks {
+             s.next.resize(chunks, NONE);
+         }
+-        s.cuts.resize(epochs, [0; 256]);
++        if s.cuts.len() < epochs {
++            s.cuts.resize(epochs, [0; 256]);
++        }
+         (s.next.as_mut_ptr(), s.cuts.as_mut_ptr().cast())
+     }
+ 
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -223,7 +223,12 @@
+                 return None;
+             }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+-                mem::swap(&mut buf.pre, &mut s.ll);
++                if s.ll.len() <= 65_536 && buf.pre.capacity() < 65_536 {
++                    buf.pre.clear();
++                    buf.pre.extend_from_slice(&s.ll);
++                } else {
++                    mem::swap(&mut buf.pre, &mut s.ll);
++                }
+             } else {
+                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
+             }

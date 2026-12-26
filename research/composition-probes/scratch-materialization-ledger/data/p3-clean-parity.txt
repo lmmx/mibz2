@@ -1,0 +1,10 @@
+wikidata.bz2 w=10 fb=false len=209700196 fnv=7e03818a3b10adaa minflt=64535 maxrss_kb=270936
+wikidata-x4.bz2 w=10 fb=false len=838800784 fnv=f55c7b77f4962d85 minflt=220778 maxrss_kb=930544
+distinct-c00.bz2 w=10 fb=false len=324900000 fnv=7403edbbd1f09835 minflt=112244 maxrss_kb=482884
+text-x8.bz2 w=10 fb=false len=63501400 fnv=afaf731ba5c0ce55 minflt=37512 maxrss_kb=160736
+random.bz2 w=10 fb=false len=2000000 fnv=3e78bb7f9fbf943c minflt=4920 maxrss_kb=22848
+records.bz2 w=10 fb=false len=2400000 fnv=b340f4a2e3237f50 minflt=5851 maxrss_kb=27184
+runs.bz2 w=10 fb=false len=4194304 fnv=7b304e2e9ac22325 minflt=1421 maxrss_kb=7268
+pattern.bz2 w=10 fb=false len=4095000 fnv=5d18e33c02942abd minflt=9140 maxrss_kb=37184
+dmg ok=0 err=180 fb=0 sig=d301284e610e1a50
+multiepoch ok len=209700196 fb1=false fb2=true fnv=7e03818a3b10adaa

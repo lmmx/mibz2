@@ -1,0 +1,56 @@
+=== Whole-Call Forecast: wikidata-x4, 10T, fresh (base = 125.77 ms, 932 Open blocks) ===
+Sign convention: NEGATIVE ms = FASTER (saved), POSITIVE ms = SLOWER.
+
+P1_b2 (dm1k dedup, INLINE=16)  [STOP (CPU ceiling vs dict share; -1.51 MiB RSS)]
+  dIr/blk=  +77,289  dBcm/blk=   +532  minflt_saved=351
+  solo  : dram= -0.13 [ -0.18,  -0.07] ms  flt= -0.05 [ -0.06,  -0.04] ms  ir= +0.49 [ +0.29,  +0.66] ms  bcm= +0.12 [ +0.08,  +0.18] ms
+          TOTAL solo  =  +0.44 [ +0.14,  +0.74] ms
+  +arena: dram= -0.07 [ -0.10,  -0.04] ms  TOTAL +arena =  +0.50 [ +0.22,  +0.77] ms
+
+P1_b2 + b3_strip (8B, no lits)  [STOP (if c<256 Bcm ceiling)]
+  dIr/blk=  +67,760  dBcm/blk=+25,118  minflt_saved=683
+  solo  : dram= -0.19 [ -0.27,  -0.10] ms  flt= -0.09 [ -0.11,  -0.08] ms  ir= +0.43 [ +0.26,  +0.58] ms  bcm= +5.74 [ +3.83,  +8.62] ms
+          TOTAL solo  =  +5.89 [ +3.70,  +9.02] ms
+  +arena: dram= -0.10 [ -0.15,  -0.06] ms  TOTAL +arena =  +5.98 [ +3.83,  +9.07] ms
+
+P1_b2 + b3_lit8 (8B, keep lits)  [STOP (9..16B spill -> bl64 Bcm/Ir ceiling)]
+  dIr/blk= +280,924  dBcm/blk= +7,092  minflt_saved=574
+  solo  : dram= -0.17 [ -0.24,  -0.09] ms  flt= -0.07 [ -0.09,  -0.06] ms  ir= +1.77 [ +1.07,  +2.41] ms  bcm= +1.62 [ +1.08,  +2.43] ms
+          TOTAL solo  =  +3.15 [ +1.82,  +4.69] ms
+  +arena: dram= -0.09 [ -0.13,  -0.05] ms  TOTAL +arena =  +3.22 [ +1.93,  +4.73] ms
+
+P2_t1_fast_v2 (T1_mask16, 16-code)  [STOP (while mask!=0 Bcm ceiling; needs mask64/i9 TAGE)]
+  dIr/blk=  +15,155  dBcm/blk= +9,808  minflt_saved=111
+  solo  : dram= -0.25 [ -0.37,  -0.14] ms  flt= -0.01 [ -0.02,  -0.01] ms  ir= +0.10 [ +0.06,  +0.13] ms  bcm= +2.24 [ +1.50,  +3.36] ms
+          TOTAL solo  =  +2.07 [ +1.17,  +3.35] ms
+  +arena: dram= -0.17 [ -0.25,  -0.09] ms  TOTAL +arena =  +2.15 [ +1.29,  +3.39] ms
+
+P3_clean (D1 rank.map + D2 cuts + D3 mtf)  [SURVIVOR #1 (0 unsafe, 0 b2v9 conflict)]
+  dIr/blk=  +31,005  dBcm/blk=   -721  minflt_saved=24
+  solo  : dram= -0.08 [ -0.11,  -0.04] ms  flt= -0.00 [ -0.00,  -0.00] ms  ir= +0.20 [ +0.12,  +0.27] ms  bcm= -0.17 [ -0.25,  -0.11] ms
+          TOTAL solo  =  -0.05 [ -0.24,  +0.11] ms
+  +arena: dram= -0.05 [ -0.07,  -0.03] ms  TOTAL +arena =  -0.02 [ -0.21,  +0.13] ms
+
+P3_red (D1 ext_strips + D2 cuts + D3 mtf)  [SUPERSEDED by P3_clean]
+  dIr/blk=  +42,710  dBcm/blk=   -774  minflt_saved=24
+  solo  : dram= -0.08 [ -0.11,  -0.04] ms  flt= -0.00 [ -0.00,  -0.00] ms  ir= +0.27 [ +0.16,  +0.37] ms  bcm= -0.18 [ -0.27,  -0.12] ms
+          TOTAL solo  =  +0.01 [ -0.22,  +0.20] ms
+  +arena: dram= -0.05 [ -0.07,  -0.03] ms  TOTAL +arena =  +0.04 [ -0.18,  +0.22] ms
+
+=== Sensitivity: distinct-c00 per-block deltas scaled to 932 Open blocks ===
+  P1_b2 (dm1k dedup, INLINE=16)    dIr/blk=+144,467 dBcm/blk=   +774  solo= +0.68 [ +0.10,  +1.26] ms  +arena= +0.82 [ +0.30,  +1.33] ms
+  P1_b2 + b3_strip                 dIr/blk=+333,122 dBcm/blk=+60,648  solo=+15.44 [ +9.76, +23.35] ms  +arena=+15.65 [+10.07, +23.47] ms
+  P2_t1_fast_v2 (T1_mask16)        dIr/blk=+322,316 dBcm/blk=+19,938  solo= +6.19 [ +3.69,  +9.38] ms  +arena= +6.31 [ +3.88,  +9.45] ms
+  P3_red (D1+D2+D3)                dIr/blk= +63,397 dBcm/blk=   -748  solo= -0.06 [ -0.39,  +0.21] ms  +arena= -0.04 [ -0.35,  +0.22] ms
+
+=== P3_red if +81.4k/blk construct_ranks Option<&[u32]> overhead is monomorphized away ===
+  P3_red (monomorphized ext_strips) solo =  -0.50 [ -0.71,  -0.31] ms
+
+=== Constructor-first break-even DRAM lines/blk (wikidata) ===
+  P1_b2                        break-even =   +1450 [  +616,   +3696] DRAM lines/blk
+  P1_b2+b3_strip               break-even =  +14717 [ +6703,  +40218] DRAM lines/blk
+  P1_b2+b3_lit8                break-even =   +8082 [ +3529,  +21173] DRAM lines/blk
+  P2_t1_fast_v2                break-even =   +5577 [ +2547,  +15280] DRAM lines/blk
+  P3_red (as built)            break-even =    +218 [   +73,    +441] DRAM lines/blk
+  P3_clean (as built)          break-even =     +72 [   +14,     +81] DRAM lines/blk
+  P3_red (memcpy only, clean)  break-even =   -1003 [    +0,   -2613] DRAM lines/blk

@@ -1,0 +1,80 @@
+=== wikidata.bz2 ===
+=== wikidata.bz2 (in=11854933B, out=209700196B, fallback=false, blocks=431) ===
+  routes: {"front_compact_prog": 1, "front_ranks_prog": 232, "mtf_fallback": 48, "runs_inverted": 150}
+  [Geometry] n_open=233 spirals=0 max_ns=5264 max_m=231600 max_width=29665
+    mean n=899990 m=113169 ns=3238 nodes_most=9717 live_nodes=7739 (ratio=0.796)
+  [Edges] blocks where 17*ns+12 > m: 0/233
+    shipped    mean=452676 p50=407452 p90=675584 max=926400
+    no_strcopy mean=452676 p50=407452 p90=675584 max=926400
+    node12     mean=452676 p50=407452 p90=675584 max=926400
+    actual_lv  mean=452774 p50=407452 p90=675584 max=926400
+    actual_l12 mean=452750 p50=407452 p90=675584 max=926400
+    r.strips   used_mean=38856 used_max=63168 cap_max=635340
+  [FlatSlice] outq_offset mean=352089 max=606208; stop mean=141493 p90=170197 max=313398; live_uniq mean=47659 max=75083 (live/stop=0.337)
+    put len [2,3,4,5-8,9-16,17-64,>64] calls=[348292, 241271, 137034, 313843, 229388, 208581, 0] (tot=1478409) bytes=[696584, 723813, 548136, 1938065, 2686240, 5692091, 0] (tot=12284929)
+  [Program Dict (x43..53 copies)] codes mean=1705.7 max=3624 (nonlit=1449.7)
+    slots_cur mean=27291B (cap=41769B), widths_cur mean=1706B (cap=2611B), long mean=35921B p90=55446 max=138476 (<48KiB: 202/233)
+    short: total=262001 unique=122703 (dup_rate=53.2%) mean_len=5.23B sum_bytes=5876/blk; >8B: 18.3% cnt, 2509B/blk
+    short_hist[2..=16]=[84072, 42665, 22687, 21188, 24083, 8046, 11353, 8802, 4803, 7138, 5838, 3500, 7418, 7077, 3331]
+    long_seal: total=64316 exact_uniq=64278 (dup_bytes=11/blk); 4k_tbl_uniq=64314 (dup_bytes_saved_vs_1k=11/blk); len_hist[17-32,33-64,65-128,129-256,>256]=[17551, 18072, 12527, 9688, 6478]
+    after edit: unref_codes mean=1.6 (short=0.7, long=0.9), dead_long=265B/blk, live_long=35657B/blk
+    dict_compact/blk: cur=64918B | litstrip=60566B | 8Bslot+spill=51478B | 4Boff+packed=47596B
+    short_dm uniq/tot: exact=122703 dm1k=123058 dm2k=122925 dm4k=122730 | dedup_nonlit=802.5 | 8Bslot+spill=44334B (spill=1190B, 94.2 wds)
+    emit lines/blk (dedup): slots16=206.4 slots8=103.4 widths=13.4 long+spill=576.9 (total=693.8 vs cur=944.2)
+    emit lines/blk: slots cur=362.8 litstrip=362.8 | widths cur=23.1 litstrip=23.1 | long=558.3
+  [Page Tape (x39 copies)] visits/blk=114024 pages mean=495.2 p90=710 max=955 (max_pages_alloc=542.9) segs=96.0 tape_cap=525301B
+    code dist: <256=81.6% 256-511=3.4% 512-1023=6.2% 1024-4095=8.9% >=4096=0.0% (long=6.4%)
+    size/blk: u16_raw=228048B u16_paged=253543B | T1_mask16=149306B (+3042B seg64) | T3_leb128=132852B | T5_fixed=159347B | esc_best=156080B
+    paged/framed: u16_512p=495.2 (253543B) | T1_512p=342.6 (175434B) | u16_2Kf=166.5 (340961B) | T1_2Kf=131.4 (269105B)
+  [mtf_fallback] cnt=48 n_mean=10 p50=8 p90=16 max=45 (<64KiB: 48)
+  [Other] bands mean=3553 (28424B, cap=60192B) | rle_meta=2103B | syms=107171B (cap=900100B) | scan_runs=811 (3243B vs 72008B) | epochs=1.22 (vs 14)
+=== distinct-c00.bz2 ===
+=== distinct-c00.bz2 (in=33449007B, out=324900000B, fallback=false, blocks=436) ===
+  routes: {"front_compact_prog": 3, "front_ranks_prog": 339, "mtf_fallback": 23, "runs_inverted": 71}
+  [Geometry] n_open=342 spirals=0 max_ns=5392 max_m=242199 max_width=32050
+    mean n=899949 m=207017 ns=3185 nodes_most=9558 live_nodes=8474 (ratio=0.887)
+  [Edges] blocks where 17*ns+12 > m: 0/342
+    shipped    mean=828068 p50=856132 p90=941884 max=968796
+    no_strcopy mean=828068 p50=856132 p90=941884 max=968796
+    node12     mean=828068 p50=856132 p90=941884 max=968796
+    actual_lv  mean=829122 p50=856132 p90=941884 max=968796
+    actual_l12 mean=828859 p50=856132 p90=941884 max=968796
+    r.strips   used_mean=38222 used_max=64704 cap_max=635340
+  [FlatSlice] outq_offset mean=557337 max=641024; stop mean=111403 p90=131580 max=204194; live_uniq mean=44222 max=70561 (live/stop=0.397)
+    put len [2,3,4,5-8,9-16,17-64,>64] calls=[597541, 410384, 257075, 502795, 420346, 343770, 0] (tot=2531911) bytes=[1195082, 1231152, 1028300, 3134823, 4929699, 9491329, 0] (tot=21010385)
+  [Program Dict (x43..53 copies)] codes mean=3066.9 max=4762 (nonlit=2810.9)
+    slots_cur mean=49070B (cap=78758B), widths_cur mean=3067B (cap=4922B), long mean=21012B p90=26608 max=189748 (<48KiB: 339/342)
+    short: total=834844 unique=272469 (dup_rate=67.4%) mean_len=5.24B sum_bytes=12786/blk; >8B: 17.9% cnt, 5298B/blk
+    short_hist[2..=16]=[227450, 157250, 90081, 91547, 54178, 28903, 36091, 21003, 12275, 37081, 20507, 12337, 17150, 18068, 10923]
+    long_seal: total=102935 exact_uniq=102920 (dup_bytes=3/blk); 4k_tbl_uniq=102927 (dup_bytes_saved_vs_1k=2/blk); len_hist[17-32,33-64,65-128,129-256,>256]=[40078, 35333, 15907, 8600, 3017]
+    after edit: unref_codes mean=1.3 (short=1.0, long=0.3), dead_long=117B/blk, live_long=20895B/blk
+    dict_compact/blk: cur=73150B | litstrip=68798B | 8Bslot+spill=51609B | 4Boff+packed=45042B
+    short_dm uniq/tot: exact=272469 dm1k=273097 dm2k=272836 dm4k=272536 | dedup_nonlit=1097.6 | 8Bslot+spill=32841B (spill=1950B, 157.0 wds)
+    emit lines/blk (dedup): slots16=278.9 slots8=139.7 widths=17.9 long+spill=357.8 (total=515.4 vs cur=1074.6)
+    emit lines/blk: slots cur=703.0 litstrip=703.0 | widths cur=44.4 litstrip=44.4 | long=327.2
+  [Page Tape (x39 copies)] visits/blk=209121 pages mean=865.8 p90=969 max=996 (max_pages_alloc=914.4) segs=96.0 tape_cap=779643B
+    code dist: <256=76.0% 256-511=2.3% 512-1023=4.1% 1024-4095=17.5% >=4096=0.1% (long=4.7%)
+    size/blk: u16_raw=418242B u16_paged=443280B | T1_mask16=285476B (+3034B seg64) | T3_leb128=256493B | T5_fixed=313768B | esc_best=309549B
+    paged/framed: u16_512p=865.8 (443280B) | T1_512p=607.1 (310829B) | u16_2Kf=256.2 (524605B) | T1_2Kf=193.2 (395761B)
+  [mtf_fallback] cnt=23 n_mean=10 p50=6 p90=33 max=40 (<64KiB: 23)
+  [Other] bands mean=5371 (42969B, cap=65249B) | rle_meta=2926B | syms=184345B (cap=900100B) | scan_runs=1655 (6618B vs 72008B) | epochs=2.71 (vs 14)
+=== text-x8.bz2 ===
+=== text-x8.bz2 (in=9534360B, out=63501400B, fallback=false, blocks=64) ===
+  routes: {"runs_inverted": 64}
+  no open blocks; total_n=53082136 max_n=899985
+=== random.bz2 ===
+=== random.bz2 (in=1774781B, out=2000000B, fallback=false, blocks=3) ===
+  routes: {"mtf_fallback": 3}
+  no open blocks; total_n=2000001 max_n=899981
+=== records.bz2 ===
+=== records.bz2 (in=2397517B, out=2400000B, fallback=false, blocks=3) ===
+  routes: {"mtf_fallback": 3}
+  no open blocks; total_n=2400002 max_n=899981
+=== runs.bz2 ===
+=== runs.bz2 (in=2423B, out=4194304B, fallback=false, blocks=1) ===
+  routes: {"runs_inverted": 1}
+  no open blocks; total_n=102400 max_n=102400
+=== pattern.bz2 ===
+=== pattern.bz2 (in=891B, out=4095000B, fallback=false, blocks=5) ===
+  routes: {"runs_inverted": 5}
+  no open blocks; total_n=4095000 max_n=899981

@@ -1,0 +1,12 @@
+=== wikidata-x4.bz2 (5 runs each, w=10) ===
+  stock            minflt med=  220778 [220711..220897]  maxrss_kb med=  930688 [930412..931204]
+  P1_b2            minflt med=  220427 [220384..220635]  maxrss_kb med=  929176 [928896..930236]
+  P1_b2b3_strip    minflt med=  220095 [219992..220130]  maxrss_kb med=  928020 [927520..928160]
+  P2_t1_fast_v2    minflt med=  220667 [220521..220766]  maxrss_kb med=  930312 [929712..930696]
+  P3_red           minflt med=  220754 [220649..220780]  maxrss_kb med=  930496 [930004..930604]
+=== distinct-c00.bz2 (5 runs each, w=10) ===
+  stock            minflt med=  111019 [108673..112206]  maxrss_kb med=  478024 [468628..482664]
+  P1_b2            minflt med=  110342 [109708..111972]  maxrss_kb med=  475304 [472896..481904]
+  P1_b2b3_strip    minflt med=  110484 [107167..111827]  maxrss_kb med=  475992 [462752..481044]
+  P2_t1_fast_v2    minflt med=  110846 [110062..112239]  maxrss_kb med=  477336 [474096..482712]
+  P3_red           minflt med=  109379 [107722..110467]  maxrss_kb med=  471504 [464812..475872]
