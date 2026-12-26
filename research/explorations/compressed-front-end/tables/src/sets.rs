@@ -10,6 +10,25 @@ impl Rng {
     }
 }
 
+/// Patterns of 20 bits that the codes want: 2^20 of a complete set, more of an over-subscribed one
+pub fn kraft(l: &[u8]) -> u64 {
+    l.iter().map(|&x| 1u64 << (20 - x)).sum()
+}
+
+/// The second-level cells that a set wants, from their definition: under each root entry `2^d`, for its longest code of `10 + d` bits
+pub fn cells(l: &[u8]) -> usize {
+    let mut l = l.to_vec();
+    l.sort();
+    let (mut d, mut at) = ([0u8; 1024], 0usize);
+    for x in l {
+        if x > 10 && at < 1 << 20 {
+            d[at >> 10] = x - 10;
+        }
+        at += 1 << (20 - x);
+    }
+    d.iter().filter(|&&d| d > 0).map(|&d| 1usize << d).sum()
+}
+
 /// Random lengths of a kind: 0 any, 1 a narrow band, 2 complete by splitting leaves, 3 complete with a deep side,
 /// 4 incomplete (2 with symbols lost), 5 slightly over-subscribed (2 with one length cut), 6 all long, 7 optimal for random weights
 pub fn random(r: &mut Rng, kind: u64) -> Vec<u8> {

@@ -1,7 +1,7 @@
 //! usage: check RANDOM FILE.bz2... : every table of every block of the files and RANDOM random length sets, with pairs and
 //! triples on and off, against the shipped builder and against the slow builder from the definition
 use cfe::bz;
-use cfe_tables::sets::{random, Rng};
+use cfe_tables::sets::{cells, kraft, random, Rng};
 use cfe_tables::{fast::Maker, slow, Layout, Lean, Lens, Tab, Wide, ROOT};
 use mibz2::cfe::Table;
 
@@ -13,7 +13,9 @@ struct Check {
     slow_lean: Box<Tab<Lean>>,
     maker: Maker,
     tables: u64,
-    refused: u64,
+    /// tables of sets with more codes than patterns, and of sets that want more than 1,024 cells
+    over: u64,
+    full: u64,
     kinds: [u64; 6],
 }
 
@@ -33,7 +35,7 @@ fn lean_of(e: u32) -> u32 {
 
 impl Check {
     fn new() -> Check {
-        Check { shipped: Table::default(), wide: Default::default(), lean: Default::default(), slow_wide: Default::default(), slow_lean: Default::default(), maker: Maker::new().unwrap(), tables: 0, refused: 0, kinds: [0; 6] }
+        Check { shipped: Table::default(), wide: Default::default(), lean: Default::default(), slow_wide: Default::default(), slow_lean: Default::default(), maker: Maker::new().unwrap(), tables: 0, over: 0, full: 0, kinds: [0; 6] }
     }
 
     fn one(&mut self, l: &[u8], flags: &[(bool, bool)], stale: u8) {
@@ -50,7 +52,9 @@ impl Check {
             if !(self.wide.sound() && self.lean.sound() && self.maker.sound()) {
                 say("a write between the fields");
             }
-            self.refused += u64::from(self.wide.slow);
+            let (over, want) = (kraft(l) > 1 << 20, cells(l));
+            self.over += u64::from(over);
+            self.full += u64::from(want > 1024);
             let (s, w) = (&self.shipped, &self.wide);
             for (name, w) in [("fast", w), ("slow", &self.slow_wide)] {
                 if s.root() != w.root {
@@ -75,8 +79,8 @@ impl Check {
             }
             // every cell that a shipped pointer reaches is among those compared
             let reach = s.root().iter().filter(|e| *e >> 27 == 1).map(|e| (e & 0xffff) + (1 << (e >> 16 & 15))).max();
-            if reach.unwrap_or(0) != w.cells {
-                say("cells");
+            if reach.unwrap_or(0) != w.cells || want <= 1024 && w.cells as usize != want {
+                say(&format!("cells: {} of {want}", w.cells));
             }
             // the lean table: the slow builder's, and the shipped one's entry by entry
             for (name, t) in [("lean", &self.lean), ("slow lean", &self.slow_lean)] {
@@ -140,27 +144,27 @@ fn main() {
     let mut c = Check::new();
     for f in &a[1..] {
         let bs = bz::blocks(&std::fs::read(f).unwrap());
-        let (t, r) = (c.tables, c.refused);
+        let (t, r) = (c.tables, c.over + c.full);
         for b in &bs {
             for l in &b.lens {
                 c.one(l, &FLAGS, 0);
             }
         }
-        println!("{f}: {} blocks, {} tables the same, {} by the slow builder", bs.len(), c.tables - t, c.refused - r);
+        println!("{f}: {} blocks, {} tables the same, {} of them over-subscribed or without room", bs.len(), c.tables - t, c.over + c.full - r);
     }
     let n: u64 = a[0].parse().unwrap();
     let mut r = Rng(0x9e37_79b9_7f4a_7c15 ^ n);
-    let (mut sets, mut kraft) = ([0u64; 8], [0u64; 3]);
-    let (t, slow) = (c.tables, c.refused);
+    let (mut sets, mut sums) = ([0u64; 8], [0u64; 3]);
+    let (t, over, full) = (c.tables, c.over, c.full);
     for i in 0..n {
         let l = random(&mut r, i % 8);
         sets[(i % 8) as usize] += 1;
-        let k: u64 = l.iter().map(|&x| 1u64 << (20 - x)).sum();
-        kraft[if k < 1 << 20 { 0 } else if k == 1 << 20 { 1 } else { 2 }] += 1;
+        let k = kraft(&l);
+        sums[if k < 1 << 20 { 0 } else if k == 1 << 20 { 1 } else { 2 }] += 1;
         let q = (i % 4) as usize;
         c.one(&l, if i % 16 < 4 { &FLAGS } else { &FLAGS[q..=q] }, r.below(256) as u8);
     }
-    println!("random: {n} length sets ({} incomplete, {} complete, {} over-subscribed), {} tables the same, {} by the slow builder", kraft[0], kraft[1], kraft[2], c.tables - t, c.refused - slow);
+    println!("random: {n} length sets ({} incomplete, {} complete, {} over-subscribed), {} tables the same, {} of them over-subscribed, {} without room for all cells", sums[0], sums[1], sums[2], c.tables - t, c.over - over, c.full - full);
     println!("room between the fields: {}", if cfe_tables::GUARD > 0 { "looked at after every build" } else { "none (feature guard)" });
     println!("lean entries and cells compared: literals {}, no code in a cell {}, long codes {}, end {}, 256 {}, no code {}", c.kinds[0], c.kinds[1], c.kinds[2], c.kinds[3], c.kinds[4], c.kinds[5]);
 }

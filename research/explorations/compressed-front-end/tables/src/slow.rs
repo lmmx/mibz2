@@ -1,5 +1,4 @@
-//! The tables from the format's definition, one entry at a time: the reference of both layouts, and the fast
-//! builder's way out for length sets it does not take (over-subscribed, or more second-level cells than fit).
+//! The tables from the format's definition, one entry at a time: the reference of both layouts, for the checks only.
 use crate::{Layout, Tab, ROOT};
 
 /// The canonical ranges as the shipped builder reads them, over-subscribed sets included: a length's codes are
@@ -59,8 +58,9 @@ pub fn build<L: Layout>(t: &mut Tab<L>, lens: &[u8], pairs: bool, triples: bool)
     let end = (lens.len() - 1) as u16;
     let most = 1 + u32::from(pairs) + u32::from(pairs && triples);
     let ordinary = |s: Option<u16>| s.filter(|&s| s != end && s < 256);
-    t.lens = [0; 288];
-    t.lens[..lens.len()].copy_from_slice(lens);
+    let n = lens.len().min(256);
+    t.lens = [0; 256];
+    t.lens[..n].copy_from_slice(&lens[..n]);
     if let Some((outside, count)) = L::ARRAYS {
         (t.limit, t.base) = (r.limit, r.base);
         for l in (0..24).filter(|&l| l < r.min as usize || l > r.max as usize) {
@@ -71,7 +71,7 @@ pub fn build<L: Layout>(t: &mut Tab<L>, lens: &[u8], pairs: bool, triples: bool)
         }
         t.perm[..lens.len()].copy_from_slice(&r.perm);
     }
-    (t.cells, t.min, t.alpha, t.slow) = (0, r.min, lens.len() as u32, true);
+    (t.cells, t.min, t.alpha) = (0, r.min, lens.len() as u32);
     let mut filled = 0;
     for x in 0..ROOT as u32 {
         let Some((l, s)) = r.first(x, 10) else { continue };

@@ -1,0 +1,17 @@
+[package]
+name = "cfe-ordinary"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# the copy `decoder/make.py` writes
+mibz2 = { path = "../../../../target/cfe-ordinary/base" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]

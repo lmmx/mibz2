@@ -1,0 +1,27 @@
+[package]
+name = "cfe-windows"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+# the copy that `make.py` writes
+mibz2 = { path = "../../../../target/cfe-windows/head" }
+
+[features]
+# marks at the borders of the kernel's parts, for `trace`
+parts = []
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+# release code with every assertion and overflow check
+[profile.checked]
+inherits = "release"
+debug-assertions = true
+overflow-checks = true
+
+[workspace]

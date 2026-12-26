@@ -38,6 +38,7 @@ dependencies = [
  "cfe",
  "cfe-lanes",
  "cfe-tables",
+ "mibz2",
 ]
 
 [[package]]

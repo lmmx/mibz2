@@ -1,17 +1,16 @@
-//! The fast builder as the lanes' `Build` (`../lanes/src/tree.rs`), for its `Tree` as it stands.
-use cfe_lanes::tree::{Build, Plain, Tree, LEN_AT, MAX_ALPHA, SUB, SUB_AT};
+//! The fast builder as the lanes' `Build` (`../lanes/src/tree.rs`), for its `Tree` as it stands. It takes every set of lengths that
+//! the trait allows, over-subscribed ones too, at the same price, so nothing goes to the lanes' slow builder `Plain`.
+use cfe_lanes::tree::{Build, Tree, LEN_AT, MAX_ALPHA, SUB, SUB_AT};
 use cfe_tables::{fast::Maker, fast::Parts, Flip, Layout, Lens, BLOCK, ROOT, SPARE};
 
 pub struct Quick {
     maker: Maker,
     lens: Lens,
-    /// tables that went to the slow builder
-    pub refused: u64,
 }
 
 impl Default for Quick {
     fn default() -> Quick {
-        Quick { maker: Maker::new().expect("AVX2, BMI1, BMI2 and LZCNT"), lens: Lens::default(), refused: 0 }
+        Quick { maker: Maker::new().expect("AVX2, BMI1, BMI2 and LZCNT"), lens: Lens::default() }
     }
 }
 
@@ -41,13 +40,8 @@ unsafe impl Build for Quick {
             };
             self.maker.parts::<Flip>(p, &self.lens, lens.len(), true, true)
         };
-        t.used = used;
-        match made {
-            Some(m) => (t.min, t.alpha) = (m.min, lens.len() as u32),
-            None => {
-                self.refused += 1;
-                Plain.build(lens, t);
-            }
-        }
+        // (as `Plain` panics)
+        let made = made.expect("lengths of 1 to 20");
+        (t.min, t.alpha, t.used) = (made.min, lens.len() as u32, used);
     }
 }

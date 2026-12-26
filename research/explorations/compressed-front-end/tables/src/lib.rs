@@ -1,5 +1,7 @@
 //! A block's Huffman tables from its code lengths, in the shipped entry layout or a lean lane's (see `README.md`).
 pub mod fast;
+#[cfg(feature = "guard")]
+pub mod memcheck;
 pub mod sets;
 pub mod slow;
 
@@ -26,7 +28,40 @@ impl Default for Lens {
 ///
 /// A root entry of one to three ordinary symbols is the sum of `literal(0, ..)`, `literal(1, ..)` and `literal(2, ..)`,
 /// with no carry between its fields. Its low five bits are the bits used.
-pub trait Layout: Copy + Default + 'static {
+///
+/// # Safety
+/// The fast builder reads a code's length back from what these functions made of it, and writes where these constants say. So:
+/// `cell(s, l)` is `s * STEP + l + cell(0, 0)` cut to 16 bits for every `s <= 257` and `1 <= l <= 20`, and its low five bits are `l`;
+/// those of `special` are `l` too; `SYMBOL`, `HIGH` and `STEP` have none of these five bits, and no `PLACE` is negative; `PAIRS` lie under
+/// `FIRST_CELL`. (What is about constants alone is asserted where a builder is compiled.)
+///
+/// So a layout cannot be made in safe code:
+///
+/// ```compile_fail,E0200
+/// #[derive(Clone, Copy, Default)]
+/// struct Mine;
+/// impl cfe_tables::Layout for Mine {
+///     const PLACE: [i32; 3] = [0, 8, 16];
+///     const HIGH: u32 = 0;
+///     fn end(_: u32) -> u32 { 0 }
+///     fn s256(_: u32) -> u32 { 0 }
+///     const BAD: u32 = 0;
+///     const NONE: u32 = 0;
+///     fn plain_pointer(_: u32, _: u32) -> u32 { 0 }
+///     const SWAP: bool = false;
+///     fn cell(s: u16, l: u32) -> u16 { s << 8 | l as u16 }
+///     const STEP: u32 = 256;
+///     const SYMBOL: u32 = 0xff00;
+///     const NO_CELL: u16 = 0;
+///     const MARKED: bool = false;
+///     fn special(_: bool, l: u32) -> u16 { l as u16 }
+///     const FIRST_CELL: usize = 8;
+///     const PAIRS: Option<(usize, usize)> = Some((1 << 30, 4));
+///     const CELLS: usize = 1024;
+///     const ARRAYS: Option<(i32, bool)> = None;
+/// }
+/// ```
+pub unsafe trait Layout: Copy + Default + 'static {
     /// The entry of a symbol `s` below 256 with a code of `l` bits: alone in an entry (`k` = 0), or what it adds as
     /// the second or third
     #[inline(always)]
@@ -84,7 +119,8 @@ pub trait Layout: Copy + Default + 'static {
 /// The layout of `src/huff.rs`: bits used in 0-3, symbols at 6, 14 and 22, their number at 30
 #[derive(Clone, Copy, Default)]
 pub struct Wide;
-impl Layout for Wide {
+// SAFETY: a cell is `s << 6 | l`, `l <= 20 < 64`; no fixed cells
+unsafe impl Layout for Wide {
     const PLACE: [i32; 3] = [0, 8, 16];
     const HIGH: u32 = 1 << 30;
     #[inline(always)]
@@ -134,7 +170,8 @@ pub struct Lean;
 impl Lean {
     const SUB: u32 = (std::mem::offset_of!(Tab<Lean>, sub) / 2) as u32;
 }
-impl Layout for Lean {
+// SAFETY: a cell is `s << 8 | 64 | l`, `special` is `kind << 8 | l`; the fixed cells are 0 to 7 of `FIRST_CELL` = 8
+unsafe impl Layout for Lean {
     const PLACE: [i32; 3] = [0, 8, 16];
     const HIGH: u32 = 0;
     #[inline(always)]
@@ -177,7 +214,8 @@ impl Layout for Lean {
 /// bits in byte 1. Cells 0 and 1 stay 0, 2 and 3 are a short 256's.
 #[derive(Clone, Copy, Default)]
 pub struct Flip;
-impl Layout for Flip {
+// SAFETY: a cell is `s << 8 | 64 | l`, `special` has `l` in byte 0; the fixed cells are 0 to 3 of `FIRST_CELL` = 4
+unsafe impl Layout for Flip {
     const PLACE: [i32; 3] = [16, 8, 0];
     const HIGH: u32 = 0;
     #[inline(always)]
@@ -229,8 +267,8 @@ pub struct Tab<L: Layout> {
     /// `FIRST_CELL` cells of fixed use, then those of long codes (`cells`), then `SPARE`
     pub sub: [u16; 1024 + 8 + SPARE],
     guard1: [u32; GUARD],
-    /// each symbol's code length; 0 past the alphabet up to a multiple of 32
-    pub lens: [u8; 288],
+    /// the code lengths of symbols 0 to 255; 0 past the alphabet. (The end symbol's and 256's lengths, of a full alphabet, are not here.)
+    pub lens: [u8; 256],
     /// The last code of each length, what to take from a code for its place in canonical order, and the symbols in that
     /// order, as the shipped arrays (`Wide` only)
     pub limit: [i32; 24],
@@ -240,8 +278,6 @@ pub struct Tab<L: Layout> {
     pub cells: u32,
     pub min: u32,
     pub alpha: u32,
-    /// whether the slow builder made it
-    pub slow: bool,
     layout: L,
 }
 
@@ -253,7 +289,7 @@ impl<L: Layout> Default for Tab<L> {
             guard0: [FILL; GUARD],
             sub: [0; 1024 + 8 + SPARE],
             guard1: [FILL; GUARD],
-            lens: [0; 288],
+            lens: [0; 256],
             limit: [0; 24],
             base: [0; 24],
             perm: [0; 272],
@@ -261,7 +297,6 @@ impl<L: Layout> Default for Tab<L> {
             cells: 0,
             min: 0,
             alpha: 0,
-            slow: false,
             layout: L::default(),
         }
     }
@@ -273,16 +308,21 @@ impl<L: Layout> Tab<L> {
         [&self.guard0, &self.guard1, &self.guard2].iter().all(|g| g.iter().all(|&x| x == FILL))
     }
 
-    /// Where the fast builder writes
+    /// Where the fast builder writes: pointers to the whole table, as the root's is written through past the root's end, into `over`
     pub fn parts(&mut self) -> fast::Parts {
         const { assert!(L::FIRST_CELL + L::CELLS + SPARE <= 1024 + 8 + SPARE) };
-        fast::Parts {
-            root: self.root.as_mut_ptr(),
-            sub: self.sub.as_mut_ptr(),
-            lens: self.lens.as_mut_ptr(),
-            limit: self.limit.as_mut_ptr(),
-            base: self.base.as_mut_ptr(),
-            perm: self.perm.as_mut_ptr(),
+        const { assert!(std::mem::offset_of!(Tab<L>, over) == std::mem::offset_of!(Tab<L>, root) + 4 * ROOT) };
+        let t: *mut Tab<L> = self;
+        // SAFETY: places in `t`, not read or written here
+        unsafe {
+            fast::Parts {
+                root: t.cast::<u8>().add(std::mem::offset_of!(Tab<L>, root)).cast(),
+                sub: (&raw mut (*t).sub).cast(),
+                lens: (&raw mut (*t).lens).cast(),
+                limit: (&raw mut (*t).limit).cast(),
+                base: (&raw mut (*t).base).cast(),
+                perm: (&raw mut (*t).perm).cast(),
+            }
         }
     }
 }

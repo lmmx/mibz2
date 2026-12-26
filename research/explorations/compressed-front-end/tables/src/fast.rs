@@ -1,6 +1,6 @@
 //! The builder: the root from a table of suffixes, that table's narrow levels from its widest (`README.md` has the idea;
 //! the invariants of the unsafe code are beside it).
-use crate::{slow, Layout, Lens, Tab, BLOCK, FILL, GUARD, LONGEST, ROOT, SPARE};
+use crate::{Layout, Lens, Tab, BLOCK, FILL, GUARD, LONGEST, ROOT, SPARE};
 use std::arch::x86_64::*;
 
 /// Scratch for one table at a time, and the proof that the processor has AVX2, BMI1, BMI2 and LZCNT
@@ -13,10 +13,12 @@ pub struct Maker(Box<Scratch>);
 struct Scratch {
     /// each symbol's code length, 0 past the alphabet
     lens: [u8; 288],
+    guard5: [u32; GUARD],
     /// the cells of the symbols in canonical order, then 16 of length 31
     keys: [u16; 336],
+    guard6: [u32; GUARD],
     /// each short code as the first, second or third of an entry, in canonical order
-    own: [[u32; 304]; 3],
+    own: [[u32; 304 + GUARD]; 3],
     guard0: [u32; GUARD],
     third: [u32; 512 + BLOCK],
     guard1: [u32; GUARD],
@@ -24,6 +26,17 @@ struct Scratch {
     guard2: [u32; GUARD],
     two: [u32; 1024 + BLOCK],
     guard3: [u32; GUARD],
+    /// an over-subscribed set as it was (`cut`)
+    was: Canon,
+    guard4: [u32; GUARD],
+}
+
+/// A set in canonical order. `at[l]`: the codes shorter than `l`; `past[l + 1]`: the pattern of `l` bits past the codes of `l` bits
+#[derive(Clone, Copy)]
+struct Canon {
+    at: [u32; 32],
+    past: [u32; 33],
+    keys: [u16; 288],
 }
 
 /// Where a table goes. Whatever is written past an end is written before what may stand there: first `root`, then `sub`,
@@ -92,8 +105,10 @@ impl Maker {
         ok.then(|| {
             Maker(Box::new(Scratch {
                 lens: [0; 288],
+                guard5: [FILL; GUARD],
                 keys: [0; 336],
-                own: [[0; 304]; 3],
+                guard6: [FILL; GUARD],
+                own: [std::array::from_fn(|i| if i < 304 { 0 } else { FILL }); 3],
                 guard0: [FILL; GUARD],
                 third: [0; 512 + BLOCK],
                 guard1: [FILL; GUARD],
@@ -101,13 +116,15 @@ impl Maker {
                 guard2: [FILL; GUARD],
                 two: [0; 1024 + BLOCK],
                 guard3: [FILL; GUARD],
+                was: Canon { at: [0; 32], past: [0; 33], keys: [0; 288] },
+                guard4: [FILL; GUARD],
             }))
         })
     }
 
-    /// The table of `alpha` symbols (3 to 258, the last the end symbol) with code lengths `lens` (1 to 20), with
-    /// entries of up to two symbols if `pairs` and up to three if `triples` too. Every set of lengths is taken: those
-    /// that `parts` refuses go to the slow builder.
+    /// The table of `alpha` symbols (3 to 258, the last the end symbol) with code lengths `lens`, with entries of up to two
+    /// symbols if `pairs` and up to three if `triples` too. Every set of lengths of 1 to 20 is taken, complete or not; another length
+    /// panics.
     pub fn build<L: Layout>(&mut self, t: &mut Tab<L>, lens: &Lens, alpha: usize, pairs: bool, triples: bool) {
         self.build_by::<L, false>(t, lens, alpha, pairs, triples);
     }
@@ -115,17 +132,11 @@ impl Maker {
     #[inline(always)]
     pub(crate) fn build_by<L: Layout, const LEVELS: bool>(&mut self, t: &mut Tab<L>, lens: &Lens, alpha: usize, pairs: bool, triples: bool) {
         // SAFETY: a `Tab` has the room that `Parts` asks for (`Tab::parts`)
-        match unsafe { self.parts_by::<L, LEVELS>(t.parts(), lens, alpha, pairs, triples) } {
-            Some(m) => (t.cells, t.min, t.alpha, t.slow) = (m.cells, m.min, alpha as u32, false),
-            None => {
-                assert!(lens.0[..alpha].iter().all(|&l| (1..=LONGEST).contains(&usize::from(l))));
-                refused(t, &lens.0[..alpha], pairs, triples);
-            }
-        }
+        let m = unsafe { self.parts_by::<L, LEVELS>(t.parts(), lens, alpha, pairs, triples) }.expect("lengths of 1 to 20");
+        (t.cells, t.min, t.alpha) = (m.cells, m.min, alpha as u32);
     }
 
-    /// The same to any place. `None`, and nothing of use written, for an over-subscribed set, one with a length outside
-    /// 1 to 20, and one with more than `CELLS` second-level cells.
+    /// The same to any place. `None`, and nothing written, if a length is outside 1 to 20.
     ///
     /// # Safety
     /// `Parts` says what must be writable.
@@ -143,14 +154,55 @@ impl Maker {
     /// Whether nothing was written between the tables
     pub fn sound(&self) -> bool {
         let z = &self.0;
-        [&z.guard0, &z.guard1, &z.guard2, &z.guard3].iter().all(|g| g.iter().all(|&x| x == FILL))
+        let own = z.own.iter().all(|o| o[304..].iter().all(|&x| x == FILL));
+        own && [&z.guard0, &z.guard1, &z.guard2, &z.guard3, &z.guard4, &z.guard5, &z.guard6].iter().all(|g| g.iter().all(|&x| x == FILL))
+    }
+
+    /// For a run under memcheck: all scratch undefined, and what lies between its fields out of bounds
+    #[cfg(feature = "guard")]
+    pub fn forget(&mut self) {
+        let z = &mut *self.0;
+        let all: *const Scratch = z;
+        crate::memcheck::noaccess(all.cast(), std::mem::size_of::<Scratch>());
+        let undefined = |p: *const u32, n: usize| crate::memcheck::undefined(p.cast(), 4 * n);
+        undefined((&raw const z.lens).cast(), 288 / 4);
+        undefined((&raw const z.keys).cast(), 336 / 2);
+        for k in 0..3 {
+            undefined((&raw const z.own[k]).cast(), 304);
+        }
+        undefined((&raw const z.third).cast(), 512 + BLOCK);
+        undefined((&raw const z.alone).cast(), 1024 + BLOCK);
+        undefined((&raw const z.two).cast(), 1024 + BLOCK);
+        undefined((&raw const z.was).cast(), std::mem::size_of::<Canon>() / 4);
     }
 }
 
+/// Cuts an over-subscribed set to the codes that a decoder reaches. At the length that has more codes than patterns are left, the
+/// first ones take these and the rest are never read, nor is any longer code. So what is left is a complete set, and `c` becomes that:
+/// the lost codes stand past its end with a length that no level reaches. The lengths, limits and order that are
+/// written out are those of the whole set, which is returned.
+///
+/// SAFETY: `keys` holds `alpha` cells, at most 258; `c.at[21]` is `alpha`
 #[cold]
 #[inline(never)]
-fn refused<L: Layout>(t: &mut Tab<L>, lens: &[u8], pairs: bool, triples: bool) {
-    slow::build(t, lens, pairs, triples);
+unsafe fn cut<'a>(was: &'a mut Canon, at: &mut [u32; 32], past: &mut [u32; 33], keys: *mut u16, odd: &mut [Odd; 2], max: &mut u32) -> &'a Canon {
+    (was.at, was.past) = (*at, *past);
+    std::ptr::copy_nonoverlapping(keys, was.keys.as_mut_ptr(), 288);
+    let (mut places, mut code) = (0, 0);
+    for l in 1..=LONGEST {
+        let n = (was.at[l + 1] - was.at[l]).min((1 << l) - 2 * code);
+        at[l] = places;
+        places += n;
+        code = 2 * code + n;
+        past[l + 1] = code;
+        if n > 0 {
+            *max = l as u32;
+        }
+    }
+    let alpha = std::mem::replace(&mut at[LONGEST + 1], places);
+    std::slice::from_raw_parts_mut(keys, alpha as usize)[places as usize..].fill(31);
+    odd.iter_mut().filter(|o| o.place >= places as usize).for_each(|o| o.len = 32);
+    was
 }
 
 /// One level: the patterns of `bits` bits, each code in canonical order given its span of `2^(bits - length)` entries.
@@ -318,6 +370,14 @@ unsafe fn strike(table: *mut u32, bits: u32, odd: &[Odd; 2]) {
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt")]
 unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
+    const {
+        assert!(L::SYMBOL & 31 == 0 && L::HIGH & 31 == 0 && L::STEP % 32 == 0);
+        assert!(L::PLACE[0] >= 0 && L::PLACE[1] >= 0 && L::PLACE[2] >= 0);
+        assert!(match L::PAIRS {
+            Some((a, b)) => a <= L::FIRST_CELL && b <= L::FIRST_CELL && a + 2 <= L::FIRST_CELL && b + 2 <= L::FIRST_CELL,
+            None => true,
+        });
+    }
     let zero = _mm256_setzero_si256();
     // ---- the lengths, those past the alphabet as 0
     let v = alpha.div_ceil(32);
@@ -352,7 +412,10 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
     _mm256_store_si256(&mut counts[1], b);
     let counts: *const u8 = counts.as_ptr().cast();
     let some = !(_mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_or_si256(a, b), zero)) as u32) & 0x7fff_ffff;
-    let (min, max) = (some.leading_zeros(), 31 - some.trailing_zeros());
+    // (if `some` is 0 every length is 0, which the number of places tells below)
+    let (min, longest) = (some.leading_zeros(), 31u32.wrapping_sub(some.trailing_zeros()));
+    // the longest that the levels need: less if the codes or the room end before it
+    let mut max = longest;
 
     // ---- first place and last code of each length
     let mut at = [0u32; 32]; // codes shorter than l
@@ -366,8 +429,8 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
         past[l + 1] = code;
     }
     at[LONGEST + 1] = places;
-    // a length of 0 or over 20, or more codes than patterns
-    if places != alpha as u32 || code > 1 << LONGEST {
+    // a length of 0 or over 20
+    if places != alpha as u32 {
         return None;
     }
 
@@ -415,6 +478,12 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
     }
     if L::MARKED {
         *keys.add(end.place) = L::special(true, end.len);
+    }
+    let mut whole = (at.as_ptr(), past.as_ptr(), keys.cast_const());
+    if code > 1 << LONGEST {
+        // more codes than patterns
+        let was = cut(&mut z.was, &mut at, &mut past, keys, &mut odd, &mut max);
+        whole = (was.at.as_ptr(), was.past.as_ptr(), was.keys.as_ptr());
     }
     let short = odd[0].len.min(odd[1].len) <= 10;
 
@@ -524,14 +593,18 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
         let swap = _mm256_broadcastsi128_si256(_mm_setr_epi8(3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12));
         let mut i = at[11] as usize; // the next code
         let mut from = past[11] << 10; // where the codes of the length start, in codes of 20 bits
-        for l in 11..=max as usize {
+        let mut l = 11;
+        while l <= max as usize {
             let to = past[l + 1] << (20 - l);
             // up to root entry `r` the longest code has `l` bits. If that is no entry, nothing moves until a later length
-            let r = (to + if l == max as usize { 1023 } else { 0 } >> 10) as usize;
+            let mut r = (to + if l == max as usize { 1023 } else { 0 } >> 10) as usize;
             let d = l as u32 - 10;
-            let next = used + ((r - w) << d);
+            let mut next = used + ((r - w) << d);
             if next > L::CELLS {
-                return None;
+                // no room for all of these, and none for the later ones, which want as much or more
+                r = w + ((L::CELLS - used) >> d);
+                next = used + ((r - w) << d);
+                max = l as u32;
             }
             // SAFETY of the pointers: `w` and `r` are at most 1024, so at most 8 entries are written past the root
             let step = L::plain_pointer(0, 1).wrapping_sub(L::plain_pointer(0, 0)) << d;
@@ -579,6 +652,7 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
             }
             (i, o) = (i + n, o + n);
             (w, used, from) = (r, next, to);
+            l += 1;
         }
     }
     const { assert!(SPARE >= 48 && ROOT == 1024) };
@@ -614,12 +688,13 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
         _mm256_storeu_si256(t.lens.add(32 * i).cast(), _mm256_loadu_si256(len.add(32 * i).cast()));
     }
     if let Some((outside, count)) = L::ARRAYS {
-        let (lo, hi) = (_mm256_set1_epi32(min as i32), _mm256_set1_epi32(max as i32));
+        let (lo, hi) = (_mm256_set1_epi32(min as i32), _mm256_set1_epi32(longest as i32));
         let (none, all) = (_mm256_set1_epi32(outside), _mm256_set1_epi32(if count { alpha as i32 } else { 0 }));
         let mut l = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
+        let (at, past, keys) = whole;
         for i in 0..3 {
             let read = |x: *const u32| _mm256_loadu_si256(x.add(8 * i).cast());
-            let (before, end, at) = (read(past.as_ptr()), read(past.as_ptr().add(1)), read(at.as_ptr()));
+            let (before, end, at) = (read(past), read(past.add(1)), read(at));
             let base = _mm256_sub_epi32(_mm256_add_epi32(before, before), at);
             let limit = _mm256_add_epi32(end, _mm256_set1_epi32(-1));
             let (less, more) = (_mm256_cmpgt_epi32(lo, l), _mm256_cmpgt_epi32(l, hi));

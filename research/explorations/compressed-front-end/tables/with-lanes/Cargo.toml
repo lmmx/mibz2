@@ -8,6 +8,7 @@ publish = false
 cfe-tables = { path = ".." }
 cfe-lanes = { path = "../../lanes" }
 cfe = { path = "../../cfe" }
+mibz2 = { path = "../../../../../target/cfe-shipped/head" }
 
 [profile.release]
 opt-level = 3

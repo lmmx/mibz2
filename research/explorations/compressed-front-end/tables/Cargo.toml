@@ -11,8 +11,12 @@ mibz2 = { path = "../../../../target/cfe-shipped/head" }
 cfe = { path = "../cfe" }
 
 [features]
-# fills the room between the fields and looks at it after every build (`check`)
+# fills the room between the fields and looks at it after every build (`check`, `seams`); for `mem` it is out of bounds
 guard = []
+
+[[bin]]
+name = "mem"
+required-features = ["guard"]
 
 [profile.release]
 opt-level = 3
