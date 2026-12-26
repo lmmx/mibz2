@@ -1,0 +1,19 @@
+run_a D   refs:      179,590,482  (120,367,521 rd + 59,222,961 wr)
+run_a D1  misses:      2,636,947  (  1,486,695 rd +  1,150,252 wr)
+run_a I   refs:      855,977,196
+run_d1 D   refs:       41,267,073  (27,604,486 rd + 13,662,587 wr)
+run_d1 D1  misses:      1,478,874  ( 1,094,838 rd +    384,036 wr)
+run_d1 I   refs:      261,574,938
+run_s1 D   refs:      164,249,364  (100,970,242 rd + 63,279,122 wr)
+run_s1 D1  misses:      4,963,576  (  4,175,773 rd +    787,803 wr)
+run_s1 I   refs:      707,873,520
+run_s2 D   refs:      178,883,222  (108,395,680 rd + 70,487,542 wr)
+run_s2 D1  misses:      4,963,602  (  4,175,800 rd +    787,802 wr)
+run_s2 I   refs:      709,549,522
+# D1 = 32 KiB 8-way, the kernel functions alone (construction excluded), all 431 blocks. The counts
+# cover 3 passes of run_a, 2 of run_s1, 2 of run_s2 and 1 of run_d1. A pass (24,978,868 symbols):
+#   arm  Ir/symbol  D1 read misses  D1 write misses
+#   A    11.42        495,565         383,417
+#   S1   14.17      2,087,887         393,902
+#   S2   14.20      2,087,900         393,901
+#   D1   10.47      1,094,838         384,036

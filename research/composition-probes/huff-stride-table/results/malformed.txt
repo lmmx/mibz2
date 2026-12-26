@@ -1,0 +1,5 @@
+wikidata.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 754, "Err(Truncated)": 985, "Ok(())": 2261}
+text.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 1440, "Err(Truncated)": 1000, "Ok(())": 1560}
+records.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 1000, "Err(Truncated)": 1000, "Ok(())": 2000}
+random.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 1012, "Err(Truncated)": 1000, "Ok(())": 1988}
+runs.dump: 4000 malformed cases agree: {"Err(SelectorOverrun)": 1158, "Err(Truncated)": 1005, "Ok(())": 1837}
