@@ -5,11 +5,11 @@
   "custodian": "5da9893c5c626e99",
   "custody_deadline": "2026-12-26T15:30:37Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (owner preference: designing a cheaper strip constructor); own-clone peer launched on Antigravity devbox; no refill; bounded reactive custody; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 (owner preference: designing a cheaper strip constructor) completed; PR #4106 open on research/cheap-strip-constructor at c57a570638a955090fe06264c67c9b4cbd3ca300; hold decoder-composition--cheap-strip-constructor released=true at 2e46f42b4520ec94e8414fe8be03a717e57ff118; #4097 unchanged; peer idle and no processes in clone; depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree); own-clone physical retirement via kill succeeded; clone left on disk; no refill; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-26T13:30:37Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-26T13:30:51Z"
+  "updated_at": "2026-12-26T14:29:38Z"
 }
