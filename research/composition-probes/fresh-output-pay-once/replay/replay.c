@@ -8,6 +8,9 @@
 //     POL   0 LRU (default), 1 the L3 victim is random among all ways but the most recent
 //     L3MB  (default 20)   STAG records between worker starts (default 200000)   WARM blocks (default 3)
 //     LAG   n                         a hosted region lives on the output of the block n places later (default 0: its own)
+//     GLOB  1                         output addresses are the call's own: worker i's block b is block b * W + i of one output,
+//                                     so neighbouring workers share pages and extents (HOST is then unavailable)
+//     HUGE  log2 of lines a first touch of the output clears (6: a 4 KiB page, the default; 15: 2 MiB). Needs GLOB.
 // First touch of a page fills its 64 lines dirty with no DRAM read, as the kernel's clear does.
 // Printed per block of output, over the time in which every worker is warm: lines read from DRAM for scratch and for output,
 // lines written back, L3 hits, pages first touched.
@@ -31,7 +34,8 @@ static void ins(C *c, uint64_t l, int d, uint64_t *vl, int *vd) {
 static int drop(C *c, uint64_t l) { int i = find(c, l); if (i < 0) return 0; int d = c->d[i]; c->tag[i] = 0; c->d[i] = 0; return 1 + d; }
 #define MAXW 12
 static C L1[MAXW], L2[MAXW], L3; static int W; static uint64_t wb;
-static void l3in(uint64_t l) { uint64_t v; int vd; ins(&L3, l, 0, &v, &vd); if (v) { int w = (int)((v - 1) >> 58); vd |= drop(&L1[w], v - 1) == 2; vd |= drop(&L2[w], v - 1) == 2; wb += vd; } }
+#define SHARED 63ull
+static void l3in(uint64_t l) { uint64_t v; int vd; ins(&L3, l, 0, &v, &vd); if (v) { int w = (int)((v - 1) >> 58), e = w + 1; if (w == SHARED) w = 0, e = W; for (; w < e; w++) { vd |= drop(&L1[w], v - 1) == 2; vd |= drop(&L2[w], v - 1) == 2; } wb += vd; } }
 static void down(int w, int lv, uint64_t v) { int i = -1; if (lv < 2 && (i = find(&L2[w], v)) >= 0) { L2[w].d[i] = 1; return; } if ((i = find(&L3, v)) >= 0) L3.d[i] = 1; else wb++; }
 static int acc(int w, uint64_t l, int d) { // 0 L1, 1 L2, 2 L3, 3 DRAM
     uint64_t v; int vd, i = find(&L1[w], l), lv = 0;
@@ -41,15 +45,16 @@ static int acc(int w, uint64_t l, int d) { // 0 L1, 1 L2, 2 L3, 3 DRAM
     ins(&L1[w], l, d, &v, &vd); if (v && vd) down(w, 1, v - 1); return lv;
 }
 typedef struct { FILE *f; uint64_t lo, hi, front, base, out0; uint64_t buf[4096]; int n, at; uint64_t quiet; uint64_t c[2][4], pages; } K;
-static uint8_t *seen[MAXW]; static uint64_t mp[32][3], ho[32][3]; static int nm, nh;
+static uint8_t *seen[MAXW], *big; static uint64_t mp[32][3], ho[32][3]; static int nm, nh;
 static int regs(char *p, uint64_t (*t)[3]) { int n = 0; for (; p && *p; n++) for (int j = 0; j < 3; j++) { t[n][j] = strtoull(p, &p, 16) >> 6; if (*p) p++; } return n; }
 static uint64_t ev(const char *n, uint64_t d) { char *e = getenv(n); return e ? strtoull(e, 0, 10) : d; }
 int main(int ac, char **av) {
-    W = ac - 1; static K k[MAXW]; POL = (int)ev("POL", 0); int noout = (int)ev("NOOUT", 0); uint64_t stag = ev("STAG", 200000), lag = ev("LAG", 0); double warm = ev("WARM", 3) * 900000.0;
+    W = ac - 1; static K k[MAXW]; POL = (int)ev("POL", 0); int noout = (int)ev("NOOUT", 0), glob = (int)ev("GLOB", 0), hs = (int)ev("HUGE", 6); uint64_t stag = ev("STAG", 200000), lag = ev("LAG", 0); double warm = ev("WARM", 3) * 900000.0;
     nm = regs(getenv("MAP"), mp); nh = regs(getenv("HOST"), ho); L3 = mk((size_t)ev("L3MB", 20) << 20, 16, 1);
     for (int i = 0; i < W; i++) { char *s = strdup(av[i + 1]), *p = strtok(s, ":"); k[i].f = fopen(p, "rb"); if (!k[i].f) return 2;
         k[i].lo = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].hi = strtoull(strtok(0, ":"), 0, 16) >> 6; k[i].front = k[i].base = k[i].lo;
         L1[i] = mk(32 << 10, 8, 0); L2[i] = mk(256 << 10, 4, 0); seen[i] = calloc(1 << 24, 1); }
+    big = calloc(1 << 26, 1); uint64_t zeroed = 0;
     uint64_t t = 0, w0 = 0; int all = 0, end = 0;
     while (!end) { t++;
         for (int i = 0; i < W; i++) { K *x = &k[i]; if (t < (uint64_t)i * stag) continue;
@@ -59,6 +64,12 @@ int main(int ac, char **av) {
             else { if (++x->quiet == 50000) x->base = x->front; // a plan is under way: this block's output starts here
                 for (int j = 0; j < nh; j++) if (l >= ho[j][0] && l < ho[j][1]) { l = x->base + lag * 14100 + (l - ho[j][0]) + ho[j][2]; host = 1; break; }
                 if (!host) for (int j = 0; j < nm; j++) if (l >= mp[j][0] && l < mp[j][1]) { l = l - mp[j][0] + mp[j][2]; break; } }
+            if (o && glob) { // 14062 lines a block
+                uint64_t rel = l - x->lo, b = rel / 14062, g = (b * W + i) * 14062 + rel % 14062, e = g >> hs; if (e >> 26) return 3;
+                if (!big[e]) { big[e] = 1; zeroed++; for (uint64_t j = 0; j < 1ull << hs; j++) acc(i, ((e << hs) + j) | SHARED << 58, 1); }
+                // another core may own the line: its private copies go, as a store's ownership request does
+                for (int w = 0; w < W; w++) if (w != i && (drop(&L1[w], g | SHARED << 58) == 2) | (drop(&L2[w], g | SHARED << 58) == 2)) { int q = find(&L3, g | SHARED << 58); if (q >= 0) L3.d[q] = 1; }
+                x->c[1][acc(i, g | SHARED << 58, d)]++; continue; }
             uint64_t key = (uint64_t)i << 58, pg = l >> 6; uint32_t h = (uint32_t)(mix(pg) & ((1 << 24) - 1));
             if (!seen[i][h]) { seen[i][h] = 1; x->pages++; for (int j = 0; j < 64; j++) acc(i, ((pg << 6) + j) | key, 1); }
             int lv = acc(i, l | key, d); x->c[o][lv]++; }
@@ -66,6 +77,6 @@ int main(int ac, char **av) {
             if (all) { w0 = wb; for (int i = 0; i < W; i++) { k[i].out0 = k[i].front; k[i].pages = 0; memset(k[i].c, 0, sizeof k[i].c); } } } }
     uint64_t s[2][4] = {{0}}, pages = 0; double b = 0;
     for (int i = 0; i < W; i++) { b += (k[i].front - k[i].out0) * 64.0 / 900000; pages += k[i].pages; for (int o = 0; o < 2; o++) for (int j = 0; j < 4; j++) s[o][j] += k[i].c[o][j]; }
-    printf("W %d POL %d blocks %.1f | scratch: L2 %.0f L3 %.0f DRAM %.0f | output: L2 %.0f L3 %.0f DRAM %.0f | written back %.0f | pages %.0f\n", W, POL, b, s[0][1] / b, s[0][2] / b, s[0][3] / b, s[1][1] / b, s[1][2] / b, s[1][3] / b, (wb - w0) / b, pages / b);
+    printf("W %d POL %d blocks %.1f | scratch: L2 %.0f L3 %.0f DRAM %.0f | output: L2 %.0f L3 %.0f DRAM %.0f | written back %.0f | pages %.0f | extents %.0f\n", W, POL, b, s[0][1] / b, s[0][2] / b, s[0][3] / b, s[1][1] / b, s[1][2] / b, s[1][3] / b, (wb - w0) / b, pages / b, (double)zeroed);
     return 0;
 }
