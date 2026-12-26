@@ -124,6 +124,9 @@ impl Table {
                 fuses: false,
             });
         }
+        if i.mnemonic() == Mnemonic::Prefetcht0 {
+            return Some(Form { slots: 1, slots_indexed: 1, ports: vec![(1, 0b1100)], ports_indexed: vec![(1, 0b1100)], latency: 1, fuses: false });
+        }
         let ops: Option<Vec<String>> = (0..i.op_count()).map(|k| operand(i, k)).collect();
         let ops = ops?;
         let form = |name: &str, ops: &[String]| {

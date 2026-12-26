@@ -32,6 +32,22 @@ pub struct Config {
     pub oracle: bool,
     /// every load hits L1 (a what-if)
     pub flat: bool,
+    /// delivery takes from two windows a cycle
+    pub two: bool,
+    /// delivery by ways of six, two a cycle, as uiCA has it for Skylake
+    pub way: bool,
+    /// Golden Cove-like ports and caches
+    pub glc: bool,
+    pub width: u64,
+    /// a micro-operation's port is chosen when it is issued, by the ports' queues, as the renamer does
+    pub bind: bool,
+    pub shift: u32,
+    /// values that several integer registers may share before a move is executed (99: any number)
+    pub share: usize,
+    /// slots retired a cycle
+    pub gone: u64,
+    /// a shared value is let go when one holder is left (else when none is)
+    pub loose: bool,
 }
 
 impl Default for Config {
@@ -53,7 +69,22 @@ impl Default for Config {
             prefetch: true,
             oracle: false,
             flat: false,
+            two: false,
+            way: true,
+            glc: false,
+            width: 6,
+            bind: true,
+            shift: 5,
+            share: 4,
+            gone: 4,
+            loose: false,
         }
+    }
+}
+
+impl Config {
+    fn lports(&self) -> u16 {
+        if self.glc { 0b1000_0000_1100 } else { 0b1100 }
     }
 }
 
@@ -84,9 +115,10 @@ struct Op {
     reads: Vec<u8>,
     writes: Vec<u8>,
     mems: Vec<Mem>,
-    alu: Vec<u8>,
-    sta: u8,
+    alu: Vec<u16>,
+    sta: u16,
     lat: u64,
+    pre: bool,
     moved: bool,
     zero: bool,
     flow: Flow,
@@ -108,7 +140,7 @@ fn canon(r: Register) -> Option<u8> {
     None
 }
 
-fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut Vec<String>) -> Op {
+fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut Vec<String>, glc: bool) -> Op {
     let mops = mem_ops(f, i);
     let indexed = mops.iter().any(|m| m.index != Register::None);
     let form = t.find(i);
@@ -188,7 +220,7 @@ fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut 
         FlowControl::Return => Flow::Ret,
         _ => Flow::Next,
     };
-    let (mut alu, mut sta) = (Vec::new(), 0b1000_1100);
+    let (mut alu, mut sta): (Vec<u16>, u16) = (Vec::new(), 0b1000_1100);
     let (slots, lat, fuses) = match &form {
         Some(fm) => {
             let ports = if indexed { &fm.ports_indexed } else { &fm.ports };
@@ -201,10 +233,10 @@ fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut 
                         0b1100 if lr > 0 => lr -= 1,
                         0b1100 | 0b1000_1100 if lw > 0 => {
                             lw -= 1;
-                            sta = m;
+                            sta = m as u16;
                         }
                         0b1_0000 => {}
-                        _ => alu.push(m),
+                        _ => alu.push(m as u16),
                     }
                 }
             }
@@ -219,6 +251,18 @@ fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut 
             (1, 1, false)
         }
     };
+    if glc {
+        let v = explicit.iter().any(|e| e.0.is_vector_register());
+        for m in &mut alu {
+            *m = match *m {
+                0b110_0011 => 0b100_0110_0011, // integer: p0 1 5 6 10
+                0b10_0010 if !v => 0b100_0010_0010,
+                0b10_0000 if matches!(i.mnemonic(), Vpshufb | Vpalignr | Vpshufd | Vpunpcklbw | Vpunpcklqdq | Vpunpckhbw | Pshufb | Vpslldq | Vpsrldq) => 0b10_0010,
+                x => x,
+            };
+        }
+        sta = 0b1_1000_0000;
+    }
     let head = if !fuses {
         0
     } else {
@@ -260,6 +304,7 @@ fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut 
         flow,
         head,
         cond,
+        pre: i.mnemonic() == Mnemonic::Prefetcht0,
         rep: i.has_rep_prefix() && matches!(i.mnemonic(), Movsb | Stosb | Movsq | Stosq | Movsd | Stosd),
         ip: i.ip(),
         len: i.len() as u64,
@@ -319,10 +364,10 @@ fn physical(line: u64) -> u64 {
 }
 
 impl Caches {
-    fn new() -> Caches {
+    fn new(glc: bool) -> Caches {
         Caches {
-            l1: Level::new(64, 8),
-            l2: Level::new(1024, 4),
+            l1: Level::new(64, if glc { 12 } else { 8 }),
+            l2: if glc { Level::new(2048, 16) } else { Level::new(1024, 4) },
             l3: Level::new(20480, 16),
             tlb: Level::new(16, 4),
             recent: vec![(u64::MAX, 0, 0); 32],
@@ -434,6 +479,7 @@ pub struct Totals {
     pub miss1: u64,
     pub miss2: u64,
     pub misst: u64,
+    pub moves: u64,
     /// cycles lost waiting for: delivery, a restart, the reorder buffer, the scheduler, load or store buffers
     pub stall: [u64; 5],
 }
@@ -466,16 +512,62 @@ const SPAN: usize = 1 << 14;
 
 struct Ports {
     /// cycle at which each cell was taken, plus one
-    taken: Vec<[u64; 8]>,
-    load: [f64; 8],
+    taken: Vec<[u64; 12]>,
+    load: [f64; 12],
     stamp: u64,
+    bind: bool,
+    /// dispatch times of the micro-operations bound to each port and not yet gone
+    queue: [BinaryHeap<std::cmp::Reverse<u64>>; 12],
+    now: u64,
+    snap: [usize; 12],
+    snap_at: u64,
+    turn: usize,
+    slot: u64,
 }
 
 impl Ports {
-    fn dispatch(&mut self, mask: u8, from: u64) -> u64 {
+    fn dispatch(&mut self, mask: u16, from: u64) -> u64 {
         // the least used port of late, then the earliest free cycle on it or on a better one
+        if self.bind {
+            if self.snap_at != self.now {
+                self.snap_at = self.now;
+                for q in 0..12 {
+                    while self.queue[q].peek().is_some_and(|x| x.0 < self.now) {
+                        self.queue[q].pop();
+                    }
+                    self.snap[q] = self.queue[q].len();
+                }
+            }
+            let mut least = [(usize::MAX, 99usize); 2];
+            for q in (0..12).rev() {
+                if mask >> q & 1 == 0 {
+                    continue;
+                }
+                let u = self.snap[q];
+                if u < least[0].0 {
+                    least = [(u, q), least[0]];
+                } else if u < least[1].0 {
+                    least[1] = (u, q);
+                }
+            }
+            let p = if mask == 0b1100 {
+                self.turn ^= 1;
+                2 + self.turn
+            } else if self.slot & 1 == 1 && least[1].1 != 99 && least[1].0 < least[0].0 + 3 {
+                least[1].1
+            } else {
+                least[0].1
+            };
+            let mut t = from;
+            while self.taken[t as usize % SPAN][p] == t + 1 {
+                t += 1;
+            }
+            self.taken[t as usize % SPAN][p] = t + 1;
+            self.queue[p].push(std::cmp::Reverse(t));
+            return t;
+        }
         let mut best = (u64::MAX, f64::MAX, 0);
-        for p in 0..8 {
+        for p in 0..12 {
             if mask >> p & 1 == 0 {
                 continue;
             }
@@ -503,7 +595,7 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
     let table = Table::load();
     let mut f = InstructionInfoFactory::new();
     let mut unknown = Vec::new();
-    let ops: Vec<Op> = tr.insts.iter().map(|i| build(&table, i, &mut f, &mut unknown)).collect();
+    let ops: Vec<Op> = tr.insts.iter().map(|i| build(&table, i, &mut f, &mut unknown, c.glc)).collect();
     // windows of 32 bytes the micro-op cache may not hold (a jump touching their end)
     let mut legacy = std::collections::HashSet::new();
     if c.jcc {
@@ -529,11 +621,18 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
     }
 
     let mut ready = [0u64; NREG];
+    // for `share`: the value each integer register holds, and the shared values' remaining holders
+    let mut holds: [u64; 16] = std::array::from_fn(|k| k as u64);
+    let mut fresh = 16u64;
+    let mut shared: Vec<(u64, u32)> = Vec::new();
+    let mut let_go: Vec<u64> = Vec::new();
     let mut p = Predictor::default();
-    let mut m = Caches::new();
-    let mut ports = Ports { taken: vec![[0; 8]; SPAN], load: [0.0; 8], stamp: 0 };
+    let mut m = Caches::new(c.glc);
+    let mut ports = Ports { taken: vec![[0; 12]; SPAN], load: [0.0; 12], stamp: 0, bind: c.bind, queue: Default::default(), now: 0, snap: [0; 12], snap_at: u64::MAX, turn: 0, slot: 0 };
     let (mut fe, mut fe_n, mut window, mut fe_legacy) = (0u64, 0u64, u64::MAX, false);
     let mut fe_bytes = 0u64;
+    let mut second = false;
+    let (mut rem, mut got, mut way, mut start) = (0u64, 0u64, 0u64, true);
     let mut slot = 0u64;
     let mut idq = Ring::new(c.idq);
     let mut rob = Ring::new(c.rob);
@@ -555,7 +654,7 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
     while k < n {
         let id = tr.ids[k];
         if id & MARK == MARK {
-            let now = retire / 4;
+            let now = retire / c.gone;
             tot.miss1 = m.miss1;
             tot.miss2 = m.miss2;
             tot.misst = m.misst;
@@ -570,6 +669,7 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
                 r.miss1 += tot.miss1 - e.miss1;
                 r.miss2 += tot.miss2 - e.miss2;
                 r.misst += tot.misst - e.misst;
+                r.moves += tot.moves - e.moves;
                 for s in 0..5 {
                     r.stall[s] += tot.stall[s] - e.stall[s];
                 }
@@ -591,7 +691,7 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
                     m.line(c, b >> 6, slot / c.issue);
                 }
                 let before = retire;
-                retire = retire.max((slot / c.issue + 1) * 4);
+                retire = retire.max((slot / c.issue + 1) * c.gone);
                 report.per[id as usize].1 += retire - before;
             }
             report.per[id as usize].0 += 1;
@@ -609,20 +709,52 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
         tot.slots += o.slots;
 
         // ---- delivery
-        let w = o.ip >> 5;
+        let w = o.ip >> c.shift;
         let slow = legacy.contains(&w);
-        if w != window || slow != fe_legacy {
-            fe += 1 + if slow && !fe_legacy { 2 } else { 0 };
-            fe_n = 0;
-            fe_bytes = 0;
+        if c.way && !slow {
+            let far = window == u64::MAX;
+            if far || w != window || way + o.slots > c.width {
+                if far || second || rem == 0 {
+                    fe += 1;
+                    (rem, got, second, start) = (c.width, 0, false, true);
+                } else {
+                    second = true;
+                    if w != window && start {
+                        rem = match got {
+                            0 => rem,
+                            1 | 2 => 4,
+                            3 | 4 => 2,
+                            _ => 1,
+                        };
+                    }
+                }
+                way = 0;
+            }
+            if o.slots > rem {
+                fe += 1;
+                (rem, got, second, start) = (c.width.max(o.slots), 0, false, way == 0);
+            }
+            rem -= o.slots;
+            got += o.slots;
+            way += o.slots;
+        } else if w != window || slow != fe_legacy {
+            if c.two && !slow && !fe_legacy && window != u64::MAX && !second {
+                second = true; // the next window's line in the same cycle
+            } else {
+                fe += 1 + if slow && !fe_legacy { 2 } else { 0 };
+                fe_n = 0;
+                fe_bytes = 0;
+                second = false;
+            }
         }
         (window, fe_legacy) = (w, slow);
-        let width = if slow { 4 } else { 6 };
+        let width = if slow { 4 } else { c.width };
         fe_bytes += o.len;
-        if fe_n + o.slots > width || slow && fe_bytes > 16 {
+        if !c.way && fe_n + o.slots > width || slow && fe_bytes > 16 {
             fe += 1;
             fe_n = 0;
             fe_bytes = o.len;
+            second = false;
         }
         fe_n += o.slots;
         fe = fe.max(idq.oldest());
@@ -670,6 +802,8 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
         }
         slot += o.slots;
         let issued = (slot - 1) / c.issue;
+        ports.now = issued;
+        ports.slot = (slot - o.slots) % c.issue;
         for _ in 0..o.slots {
             idq.push(issued);
         }
@@ -678,11 +812,31 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
         let e = issued + 1;
         let mut done = issued;
         let mut result = 0u64;
+        let mut kept = false;
         let at = |r: &[u8], ready: &[u64; NREG]| r.iter().map(|&x| ready[x as usize]).max().unwrap_or(0);
         if o.zero {
             result = issued;
-        } else if o.moved {
+        } else if o.moved && (c.share == 99 || o.writes[0] >= 16 || {
+            let v = holds[o.reads[0] as usize];
+            let_go.retain(|&t| t + 2 > issued);
+            let _ = v;
+            shared.len() + let_go.len() < c.share
+        }) {
             result = at(&o.reads, &ready);
+            if o.writes[0] < 16 && c.share != 99 {
+                let v = holds[o.reads[0] as usize];
+                match shared.iter_mut().find(|x| x.0 == v) {
+                    Some(x) => x.1 += 1,
+                    None => shared.push((v, 2)),
+                }
+            }
+            kept = true;
+        } else if o.moved {
+            let d = ports.dispatch(if c.glc { 0b100_0110_0011 } else { 0b110_0011 }, at(&o.reads, &ready).max(e));
+            rs.push(std::cmp::Reverse(d));
+            result = d + 1;
+            done = done.max(result);
+            tot.moves += 1;
         } else {
             let mut operands = at(&o.reads, &ready).max(e);
             let mut loaded = 0;
@@ -691,13 +845,16 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
                     continue;
                 }
                 let a = tr.addrs[addr + j];
-                let d = ports.dispatch(0b1100, at(&me.regs, &ready).max(e));
+                let d = ports.dispatch(c.lports(), at(&me.regs, &ready).max(e));
                 rs.push(std::cmp::Reverse(d));
                 let hit = c.l1 + me.vector as u64;
                 let (l0, l1) = (a >> 6, (a + me.size as u64 - 1) >> 6);
                 let mut r = m.line(c, l0, d) + hit;
+                if o.pre {
+                    r = d + 1;
+                }
                 if l1 != l0 {
-                    let d2 = ports.dispatch(0b1100, d + 1);
+                    let d2 = ports.dispatch(c.lports(), d + 1);
                     r = r.max(m.line(c, l1, d2) + hit + 4);
                 }
                 // an older store still in the buffer
@@ -742,7 +899,7 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
                 let a = tr.addrs[addr + j];
                 let d = ports.dispatch(o.sta, at(&me.regs, &ready).max(e));
                 let q = if o.alu.is_empty() { operands } else { result };
-                let v = ports.dispatch(0b1_0000, q);
+                let v = ports.dispatch(if c.glc { 0b10_0001_0000 } else { 0b1_0000 }, q);
                 rs.push(std::cmp::Reverse(d));
                 rs.push(std::cmp::Reverse(v));
                 done = done.max(d + 1).max(v + 1);
@@ -752,12 +909,23 @@ pub fn run(tr: &Trace, c: &Config) -> Report {
         }
         for &r in &o.writes {
             ready[r as usize] = result;
+            if c.share != 99 && r < 16 {
+                let v = holds[r as usize];
+                if let Some(k) = shared.iter().position(|x| x.0 == v) {
+                    shared[k].1 -= 1;
+                    if shared[k].1 == 0 || c.loose && shared[k].1 == 1 {
+                        shared.remove(k);
+                        let_go.push(issued);
+                    }
+                }
+                holds[r as usize] = if kept { holds[o.reads[0] as usize] } else { fresh += 1; fresh };
+            }
         }
 
         // ---- retirement
         let before = retire;
-        retire = retire.max((done + 1) * 4) + o.slots;
-        let gone = retire / 4;
+        retire = retire.max((done + 1) * c.gone) + o.slots;
+        let gone = retire / c.gone;
         for _ in 0..o.slots {
             rob.push(gone);
         }

@@ -1,0 +1,59 @@
+selectors of 71: [335, 223, 137, 519, 368, 428]
+selectors of 73: [446, 148, 502, 163, 343, 486]
+selectors of 75: [559, 370, 141, 171, 490, 323]
+lanes [73] roots 6 at 10, others 10          cycles   437255 slots   621975 misp   1329 l1miss     862 l2miss   2369 stall [404441, 0, 0, 722675, 0]
+      9.32 cycles, 13.3 slots a lookup; 456 k cycles a block, 456 k at 104,353 symbols
+lanes [73, 75] roots 6 at 10, others 10      cycles   568648 slots  1224338 misp   2581 l1miss    8780 l2miss   5074 stall [574056, 0, 7089, 470409, 0]
+      6.08 cycles, 13.1 slots a lookup; 294 k cycles a block, 297 k at 104,353 symbols
+lanes [71, 73] roots 6 at 10, others 10      cycles   567131 slots  1206969 misp   2460 l1miss    9268 l2miss   5145 stall [565324, 0, 5132, 492414, 0]
+      6.14 cycles, 13.1 slots a lookup; 295 k cycles a block, 301 k at 104,353 symbols
+lanes [73, 75, 77] roots 6 at 10, others 10  cycles   754535 slots  1908482 misp   3622 l1miss   21453 l2miss   8521 stall [694669, 0, 184806, 230407, 0]
+      5.37 cycles, 13.6 slots a lookup; 265 k cycles a block, 263 k at 104,353 symbols
+lanes [73] roots 6 at 9, others 9            cycles   485965 slots   701183 misp   1619 l1miss     159 l2miss   2344 stall [466061, 0, 0, 777594, 0]
+      9.30 cycles, 13.4 slots a lookup; 505 k cycles a block, 505 k at 104,353 symbols
+lanes [73, 75] roots 6 at 9, others 9        cycles   600343 slots  1379696 misp   3155 l1miss    2620 l2miss   4850 stall [621930, 0, 4465, 395432, 0]
+      5.76 cycles, 13.2 slots a lookup; 310 k cycles a block, 312 k at 104,353 symbols
+lanes [71, 73] roots 6 at 9, others 9        cycles   598572 slots  1366051 misp   3230 l1miss    2502 l2miss   4800 stall [631482, 0, 2037, 395452, 0]
+      5.82 cycles, 13.3 slots a lookup; 310 k cycles a block, 316 k at 104,353 symbols
+lanes [73, 75, 77] roots 6 at 9, others 9    cycles   795283 slots  2157639 misp   4650 l1miss    8529 l2miss   7461 stall [760781, 0, 75489, 187363, 0]
+      5.09 cycles, 13.8 slots a lookup; 279 k cycles a block, 278 k at 104,353 symbols
+lanes [73] roots 3 at 10, others 9           cycles   455573 slots   655979 misp   1419 l1miss     418 l2miss   2343 stall [421605, 0, 0, 744864, 0]
+      9.24 cycles, 13.3 slots a lookup; 474 k cycles a block, 474 k at 104,353 symbols
+lanes [73, 75] roots 3 at 10, others 9       cycles   582031 slots  1297564 misp   2713 l1miss    6130 l2miss   5010 stall [580464, 0, 5049, 445568, 0]
+      5.88 cycles, 13.1 slots a lookup; 300 k cycles a block, 302 k at 104,353 symbols
+lanes [71, 73] roots 3 at 10, others 9       cycles   570669 slots  1250570 misp   2729 l1miss    6385 l2miss   4987 stall [585837, 0, 2638, 444288, 0]
+      6.01 cycles, 13.2 slots a lookup; 300 k cycles a block, 305 k at 104,353 symbols
+lanes [73, 75, 77] roots 3 at 10, others 9   cycles   783973 slots  2030759 misp   4075 l1miss   16764 l2miss   8473 stall [728919, 0, 159190, 216910, 0]
+      5.29 cycles, 13.7 slots a lookup; 272 k cycles a block, 270 k at 104,353 symbols
+lanes [73] roots 4 at 10, others 9           cycles   441421 slots   632138 misp   1391 l1miss     523 l2miss   2368 stall [413451, 0, 0, 720271, 0]
+      9.30 cycles, 13.3 slots a lookup; 460 k cycles a block, 460 k at 104,353 symbols
+lanes [73, 75] roots 4 at 10, others 9       cycles   570284 slots  1245078 misp   2668 l1miss    7390 l2miss   5047 stall [578709, 0, 11555, 446315, 0]
+      6.02 cycles, 13.1 slots a lookup; 295 k cycles a block, 297 k at 104,353 symbols
+lanes [71, 73] roots 4 at 10, others 9       cycles   569875 slots  1232093 misp   2660 l1miss    7775 l2miss   5069 stall [589675, 0, 3435, 454600, 0]
+      6.09 cycles, 13.2 slots a lookup; 296 k cycles a block, 302 k at 104,353 symbols
+lanes [73, 75, 77] roots 4 at 10, others 9   cycles   771806 slots  1943711 misp   3832 l1miss   18916 l2miss   8456 stall [723668, 0, 187298, 232831, 0]
+      5.43 cycles, 13.7 slots a lookup; 271 k cycles a block, 269 k at 104,353 symbols
+lanes [73] roots 2 at 10, others 9           cycles   468094 slots   671843 misp   1602 l1miss     265 l2miss   2351 stall [462258, 0, 0, 738441, 0]
+      9.37 cycles, 13.4 slots a lookup; 487 k cycles a block, 487 k at 104,353 symbols
+lanes [73, 75] roots 2 at 10, others 9       cycles   595378 slots  1326363 misp   3074 l1miss    5136 l2miss   4978 stall [628570, 0, 5678, 420941, 0]
+      5.96 cycles, 13.3 slots a lookup; 307 k cycles a block, 309 k at 104,353 symbols
+lanes [71, 73] roots 2 at 10, others 9       cycles   578762 slots  1272772 misp   2996 l1miss    5177 l2miss   4978 stall [618667, 0, 8809, 415326, 0]
+      6.04 cycles, 13.3 slots a lookup; 305 k cycles a block, 310 k at 104,353 symbols
+lanes [73, 75, 77] roots 2 at 10, others 9   cycles   801204 slots  2075641 misp   4540 l1miss   14583 l2miss   8360 stall [778572, 0, 154185, 196512, 0]
+      5.35 cycles, 13.9 slots a lookup; 278 k cycles a block, 276 k at 104,353 symbols
+lanes [73] roots 3 at 10, others 8           cycles   484618 slots   698607 misp   1565 l1miss     265 l2miss   2347 stall [455175, 0, 0, 784687, 0]
+      9.28 cycles, 13.4 slots a lookup; 503 k cycles a block, 503 k at 104,353 symbols
+lanes [73, 75] roots 3 at 10, others 8       cycles   604076 slots  1365142 misp   3034 l1miss    4328 l2miss   4909 stall [619554, 0, 7269, 424341, 0]
+      5.85 cycles, 13.2 slots a lookup; 313 k cycles a block, 315 k at 104,353 symbols
+lanes [71, 73] roots 3 at 10, others 8       cycles   587204 slots  1298367 misp   3144 l1miss    4324 l2miss   4878 stall [639399, 0, 10103, 402110, 0]
+      6.04 cycles, 13.4 slots a lookup; 313 k cycles a block, 319 k at 104,353 symbols
+lanes [73, 75, 77] roots 3 at 10, others 8   cycles   808243 slots  2141031 misp   4677 l1miss   12884 l2miss   8241 stall [782546, 0, 135006, 174368, 0]
+      5.23 cycles, 13.9 slots a lookup; 279 k cycles a block, 277 k at 104,353 symbols
+lanes [73] roots 6 at 8, others 8            cycles   577560 slots   822681 misp   2312 l1miss     102 l2miss   2358 stall [631721, 0, 0, 855996, 0]
+      9.72 cycles, 13.8 slots a lookup; 597 k cycles a block, 597 k at 104,353 symbols
+lanes [73, 75] roots 6 at 8, others 8        cycles   726745 slots  1642083 misp   4802 l1miss     809 l2miss   4764 stall [872421, 0, 2798, 389686, 0]
+      6.08 cycles, 13.7 slots a lookup; 371 k cycles a block, 374 k at 104,353 symbols
+lanes [71, 73] roots 6 at 8, others 8        cycles   693878 slots  1578621 misp   4474 l1miss     783 l2miss   4626 stall [815463, 0, 63, 381386, 0]
+      6.01 cycles, 13.7 slots a lookup; 361 k cycles a block, 368 k at 104,353 symbols
+lanes [73, 75, 77] roots 6 at 8, others 8    cycles   954624 slots  2573787 misp   7134 l1miss    3288 l2miss   7046 stall [1051769, 0, 21358, 171658, 0]
+      5.32 cycles, 14.4 slots a lookup; 330 k cycles a block, 328 k at 104,353 symbols

@@ -1,0 +1,11 @@
+[package]
+name="c"
+version="0.0.0"
+edition="2021"
+[dependencies]
+cfe={path="/home/user/mibz2/research/explorations/compressed-front-end/cfe"}
+cfe-sim={path="/home/user/mibz2/research/explorations/compressed-front-end/sim"}
+[profile.release]
+opt-level=3
+debug=1
+[workspace]

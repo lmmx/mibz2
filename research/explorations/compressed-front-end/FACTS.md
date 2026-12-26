@@ -46,15 +46,15 @@ Lookups with other tables: root 11 (3 symbols) 47,672; 12 (3) 43,336; 12 (4) 40,
 
 | part | cycles a block | slots | mispredicts |
 |---|---:|---:|---:|
-| Huffman, all | 616 k | 1,298 k | 4,000 |
+| Huffman, all (656 k by the simulator's present rules) | 616 k | 1,298 k | 4,000 |
 | - decode loop and tails | 483 k | 1,070 k insns | 2,790 |
 | - table construction | 62 k | | 1,200 |
 | - codes over 10 bits | 32 k | | |
 | - selectors, header, copies | 40 k | | |
-| Front | 801 k | 2,450 k | 6,600 |
+| Front (783 k by the present rules; 798 k traced alone) | 801 k | 2,450 k | 6,600 |
 | Nodes, elimination, seal | 853 k | | 14,000 |
 | Wiring | 216 k (i9 at 10 workers: 270 k) | | 5,300 |
-| Chase | 521 k (i9 at 10 workers: 787 k) | | |
+| Chase | 521 k (i9 at 10 workers: about 545 k for the shipped twelve lanes, derived; 787 k was for eight) | | |
 
 With perfect branch prediction Huffman would be 509 k and the front 659 k. With every load hitting L1 both hardly move.
 Huffman is a dependency chain: shift 1 + load 5 + shift 1 = 7 cycles a lookup, 18 slots of the 28 available used.
@@ -83,3 +83,7 @@ admission rule). The rest take the records front and the ordinary inverse BWT. S
 them. One that finds widths and labels faster can serve them only if it also has a form that ends in run records.
 Their blocks have three to five times Wikidata's symbols (`cargo`'s and text's average blocks: 511,000 and 355,000), and
 more selector runs of one group (62-69%).
+
+Pricing lessons from the check against past arms: a mispredict costs about 22 cycles in the front and 27 in Huffman; the front is
+slots / 4 + 22 a mispredict, but queue code can be bound by the one store port and the two load ports; Huffman is its chain plus
+mispredicts, and not its slots; a ceiling seen on a 6-wide VM is smaller on this core.

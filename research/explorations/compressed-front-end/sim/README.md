@@ -16,17 +16,35 @@ decoders; it over-prices the front by about 1.8 times and is off.
 One full Wikidata block (index 73: 104,353 symbols, 64,630 literals), a warm-up block before it.
 i9 figures are averages over the Open blocks, scaled by this block's symbols or runs.
 
-| stage | model, cycles | i9 | model/i9 |
-|---|---:|---:|---:|
-| Huffman | 616 k | 703 k (168.1 M a file; 1 worker) | 0.88 |
-| Huffman, instructions a cycle | 2.20 | 2.0 | |
-| records front | 585 k = 9.05 a run | 8.91 a run (1 worker) | 1.02 |
-| constructor's first pass | 704 k = 10.9 a run | 9.75 a run (1 worker) | 1.12 |
-| rank-writing front | 801 k = 12.4 a run | 11.8 a run (10 workers, by difference) | 1.05 |
-| what the rank-writing front saved | 488 k | 551 k (105 core-ms at 10 workers) | 0.89 |
+| stage | model, first rules | model, present rules | i9 | present / i9 |
+|---|---:|---:|---:|---:|
+| Huffman | 616 k | 656 k | 702 k | 0.93 |
+| records front | 585 k | 585 k | 621 k | 0.94 |
+| constructor's first pass | 704 k | 719 k | 680 k | 1.06 |
+| rank-writing front | 801 k | 783 k | about 856 k (10 workers, by difference) | 0.91 |
+| what the rank-writing front saved | 488 k | 522 k | 550 k | 0.95 |
 
-So a stage is priced within about 13%, and the one large front change with an i9 result has the
-right sign and 0.89 of its size.
+The i9's costs a run are for the 69,746 "MTF runs" that `research/cost-map` counts in this block, and not for its 64,630
+literals; the first version of this table multiplied by the wrong one.
+
+The first rules priced wave 1 (`sim TRACE first=1`). The present ones add three things that uiCA publishes for this core and
+that a check against thirty past arms asked for: delivery by ways of six micro-operations, a port bound when the operation
+issues, and four slots for eliminated moves. Without them, moving a loop by a few bytes changed its price and one arm of #3990 had the wrong
+sign. With them every past failure tested keeps its verdict (`waves/wave1.json`, `calibration`; tables in `waves/wave1-src/calibrate`):
+
+| past arms | recorded on a VM | model of the i9 |
+|---|---|---|
+| #3971 overrun and rewind, four arms | 0.996-1.015, ceiling 0.974 | 1.014-1.020, ceiling 0.970 |
+| #3977 stride tables | 1.04-1.07 | 1.06-1.08 |
+| #3990 carried ranks, three-shuffle move, best arm | 0.917-0.926 | 0.938 |
+| #3983 fixed groups | 1.03-1.06 | 1.06-1.08 |
+| #3974 every position free (an oracle) | 0.53 | 0.70: a 6-wide VM's ceiling does not carry over |
+
+So a stage is priced within about 10%, and the one large front change with an i9 result has the
+right sign and 0.95 of its size. Differences under 3% in Huffman and 1.5% in the front are not resolved.
+
+Still wrong: Huffman's mispredicts are too few (4,000 against about 4,900 on the i9); code that restarts vector passes at
+every selector run is 7 to 18% too cheap.
 
 ## Use
 

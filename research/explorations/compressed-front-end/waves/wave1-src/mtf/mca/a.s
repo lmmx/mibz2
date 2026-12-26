@@ -1,0 +1,31 @@
+.intel_syntax noprefix
+vpbroadcastb ymm1,byte ptr [rdx]
+vpcmpeqb ymm3,ymm4,ymm1
+vpmovmskb r11d,ymm3
+tzcnt r11d,r11d
+jb .L1
+vpandn ymm4,ymm3,ymm4
+vpcmpgtb ymm3,ymm1,ymm4
+vpsubb ymm4,ymm4,ymm3
+test r8,r8
+je .L1
+tzcnt r9,r8
+blsr r8,r8
+bzhi rsi,r10,r9
+shrx r15,rsi,rdx
+cmp r15,17
+jae .L1
+mov r12d,[rsp+r11*8+0x540]
+mov r13d,[rsp+r11*8+0x544]
+vmovd xmm2,edi
+vpbroadcastw ymm2,xmm2
+vpaddw ymm8,ymm2,ymm0
+lea esi,[r12+r15]
+cmp esi,r13d
+ja .L1
+vmovdqu [rbx+r12*2],ymm8
+mov [rsp+r11*8+0x540],esi
+lea rdx,[rcx+r9]
+add di,r15w
+jb .L1
+.L1:

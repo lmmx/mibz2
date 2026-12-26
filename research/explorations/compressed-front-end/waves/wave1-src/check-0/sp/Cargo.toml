@@ -1,0 +1,10 @@
+[package]
+name="sp"
+version="0.0.0"
+edition="2021"
+[dependencies]
+c={path="../pc"}
+cfe-sim={path="/home/user/mibz2/research/explorations/compressed-front-end/sim"}
+[profile.release]
+opt-level=3
+[workspace]

@@ -22,12 +22,28 @@ fn main() {
             "prefetch" => c.prefetch = n != 0,
             "oracle" => c.oracle = n != 0,
             "flat" => c.flat = n != 0,
+            "bind" => c.bind = n != 0,
+            "gone" => c.gone = n,
+            "share" => c.share = n as usize,
+            "loose" => c.loose = n != 0,
+            "way" => c.way = n != 0,
+            "two" => c.two = n != 0,
+            "width" => c.width = n,
+            "idq" => c.idq = n as usize,
+            "glc" => {
+                c = model::Config { issue: 6, rob: 512, rs: 200, idq: 144, loads: 192, stores: 112, fills: 16, restart: 15, l2: 15, l3: 70, glc: true, two: true, width: 8, shift: 6, gone: 8, ..c }
+            }
+            // the rules wave 1 was priced with
+            "first" => (c.way, c.bind, c.share) = (false, false, 99),
             "annotate" => show = n as usize,
             _ => panic!("{k}"),
         }
     }
     let r = model::run(&t, &c);
     print!("{}", r.table());
+    if c.share != 99 && show == 0 {
+        println!("moves executed: {:?}", r.regions.iter().map(|(k, v)| (*k, v.moves)).collect::<Vec<_>>());
+    }
     if !r.unknown.is_empty() {
         println!("no measured form: {}", r.unknown.join("; "));
     }
@@ -46,7 +62,7 @@ fn main() {
             let mut s = String::new();
             f.format(i, &mut s);
             let (n, q, m) = r.per[k];
-            println!("{:12x} {n:9} {:6.2} {:6} {}  {s}", i.ip(), q as f64 / 4.0 / n as f64, m, if i.ip() >> 5 != (last - 1) >> 5 { "|" } else { " " });
+            println!("{:12x} {n:9} {:6.2} {:6} {}  {s}", i.ip(), q as f64 / c.gone as f64 / n as f64, m, if i.ip() >> 5 != (last - 1) >> 5 { "|" } else { " " });
         }
     }
 }

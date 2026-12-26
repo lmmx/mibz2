@@ -1,7 +1,11 @@
 //! A history-based branch predictor of about Skylake's reach: tagged tables indexed by the path of
 //! taken branches at growing lengths over a table of two-bit counters.
 const LENS: [usize; 8] = [6, 12, 20, 34, 58, 100, 170, 280];
-const BITS: usize = 11;
+const BITS: usize = 14;
+
+fn env(k: &str, d: usize) -> usize {
+    std::env::var(k).map_or(d, |v| v.parse().unwrap())
+}
 
 #[derive(Clone, Copy, Default)]
 struct Entry {
@@ -19,6 +23,10 @@ pub struct Predictor {
     /// two bits a taken branch, newest lowest
     path: [u64; 6],
     tick: u32,
+    bits: usize,
+    lens: usize,
+    put: usize,
+    trust: bool,
 }
 
 impl Default for Predictor {
@@ -30,6 +38,10 @@ impl Default for Predictor {
             last: Default::default(),
             path: [0; 6],
             tick: 0,
+            bits: env("PBITS", 11),
+            lens: env("PLENS", 8),
+            put: env("PPUT", 1),
+            trust: env("PTRUST", 0) == 1,
         }
     }
 }
@@ -56,7 +68,7 @@ impl Predictor {
     fn slots(&self, pc: u64) -> [(usize, u16); 8] {
         std::array::from_fn(|k| {
             let h = mix(self.fold(LENS[k]) ^ pc.wrapping_mul(0x1_0001) ^ (k as u64) << 57);
-            ((h & ((1 << BITS) - 1)) as usize, (h >> 40 & 0xfff) as u16 | 1 << 12)
+            ((h & ((1 << self.bits) - 1)) as usize, (h >> 40 & 0xfff) as u16 | 1 << 12)
         })
     }
 
@@ -72,7 +84,7 @@ impl Predictor {
         let at = self.slots(pc);
         let b = (pc ^ pc >> 14) as usize & ((1 << 14) - 1);
         let (mut guess, mut alt, mut from) = (self.base[b] >= 0, self.base[b] >= 0, None);
-        for k in 0..LENS.len() {
+        for k in 0..self.lens {
             let e = self.tagged[k][at[k].0];
             if e.tag == at[k].1 {
                 alt = guess;
@@ -84,7 +96,7 @@ impl Predictor {
         let mut used = guess;
         if let Some(k) = from {
             let e = self.tagged[k][at[k].0];
-            if e.useful == 0 && (e.ctr == 0 || e.ctr == -1) {
+            if !self.trust && e.useful == 0 && (e.ctr == 0 || e.ctr == -1) {
                 used = alt;
             }
         }
@@ -106,12 +118,12 @@ impl Predictor {
         if guess != taken {
             let start = from.map_or(0, |k| k + 1);
             let mut placed = 0;
-            for k in start..LENS.len() {
+            for k in start..self.lens {
                 let e = &mut self.tagged[k][at[k].0];
                 if e.useful == 0 {
                     *e = Entry { tag: at[k].1, ctr: if taken { 0 } else { -1 }, useful: 0 };
                     placed += 1;
-                    if placed == 1 {
+                    if placed == self.put {
                         break;
                     }
                 } else {

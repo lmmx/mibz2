@@ -1,0 +1,33 @@
+== s0
+    1 cycles   757187 (11.72/lit) slots  2488823 (38.51/lit) misp  6398 l1  1238 l2  5334 stalls [537156, 0, 353, 2580, 0]
+  sum cycles 757187 (11.72/lit) slots 2488823 (38.51/lit) misp 6398
+== a
+    1 cycles   624805 ( 9.67/lit) slots  1866321 (28.88/lit) misp  6476 l1  1130 l2  5326 stalls [624787, 0, 223, 8051, 0]
+  sum cycles 624805 (9.67/lit) slots 1866321 (28.88/lit) misp 6476
+== b
+    1 cycles   117224 ( 1.81/lit) slots   387253 ( 5.99/lit) misp   612 l1  1054 l2   918 stalls [53427, 0, 849, 34365, 4740]
+    2 cycles   340394 ( 5.27/lit) slots  1149956 (17.79/lit) misp   873 l1  2097 l2  3535 stalls [134174, 0, 0, 71948, 540]
+    3 cycles    62210 ( 0.96/lit) slots   236250 ( 3.66/lit) misp     1 l1   455 l2   704 stalls [275, 0, 1128, 4446, 0]
+  sum cycles 519828 (8.04/lit) slots 1773459 (27.44/lit) misp 1486
+== z
+    1 cycles   929042 (14.37/lit) slots  2615858 (40.47/lit) misp  6025 l1  8040 l2  7307 stalls [770794, 0, 51707, 274541, 0]
+    4 cycles    11510 ( 0.18/lit) slots    33432 ( 0.52/lit) misp    62 l1   302 l2    97 stalls [4155, 0, 0, 88, 11774]
+  sum cycles 940552 (14.55/lit) slots 2649290 (40.99/lit) misp 6087
+== h
+    1 cycles    11401 ( 0.18/lit) slots    33432 ( 0.52/lit) misp    35 l1    28 l2    78 stalls [2347, 0, 0, 8316, 7604]
+    2 cycles   465025 ( 7.20/lit) slots   695861 (10.77/lit) misp   807 l1  2489 l2  2906 stalls [219099, 0, 0, 939223, 0]
+  sum cycles 476426 (7.37/lit) slots 729293 (11.28/lit) misp 842
+== j
+j: batches, stretches, turns, alone h, alone b [102, 101, 11414, 1045, 30, 0] block 73: symbols 104353 literals 64630 strips 3786 far 614 chunks 160 l
+    1 cycles   115843 ( 1.79/lit) slots   387253 ( 5.99/lit) misp   620 l1  5693 l2   199 stalls [53971, 0, 290, 29703, 1472]
+    2 cycles   630954 ( 9.76/lit) slots  1850709 (28.64/lit) misp  1932 l1 13786 l2  6461 stalls [337097, 0, 37368, 293553, 1587]
+    3 cycles    62282 ( 0.96/lit) slots   236250 ( 3.66/lit) misp     1 l1  1893 l2   726 stalls [307, 0, 1108, 273, 0]
+    4 cycles    10417 ( 0.16/lit) slots    30872 ( 0.48/lit) misp    47 l1   369 l2    33 stalls [3159, 0, 450, 1261, 11351]
+  sum cycles 819496 (12.68/lit) slots 2505084 (38.76/lit) misp 2600
+== jc
+jc: batches, stretches, turns, alone h, alone b [102, 101, 11414, 1045, 30, 0] block 73: symbols 104353 literals 64630 strips 3786 far 614 chunks 160 
+    1 cycles   115837 ( 1.79/lit) slots   387253 ( 5.99/lit) misp   627 l1  5584 l2   199 stalls [54363, 0, 353, 29559, 1497]
+    2 cycles   600594 ( 9.29/lit) slots  1717767 (26.58/lit) misp  1704 l1 13229 l2  6414 stalls [308060, 0, 30435, 339253, 2772]
+    3 cycles    62504 ( 0.97/lit) slots   236250 ( 3.66/lit) misp     1 l1  1918 l2   739 stalls [308, 0, 1924, 261, 0]
+    4 cycles    10401 ( 0.16/lit) slots    30872 ( 0.48/lit) misp    44 l1   368 l2    33 stalls [2955, 0, 125, 2119, 11268]
+  sum cycles 789336 (12.21/lit) slots 2372142 (36.70/lit) misp 2376

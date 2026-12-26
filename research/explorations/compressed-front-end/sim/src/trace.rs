@@ -33,6 +33,10 @@ pub fn mem_ops(f: &mut InstructionInfoFactory, i: &Instruction) -> Vec<MemOp> {
     if i.code() == Code::Nop_rm16 || i.code() == Code::Nop_rm32 || i.code() == Code::Nop_rm64 {
         return Vec::new();
     }
+    // A prefetch is a load whose instruction does not wait for its line
+    if i.mnemonic() == iced_x86::Mnemonic::Prefetcht0 {
+        return vec![MemOp { base: i.memory_base(), index: i.memory_index(), scale: i.memory_index_scale(), disp: 0, size: 1, read: true, write: false }];
+    }
     f.info_options(i, InstructionInfoOptions::NONE)
         .used_memory()
         .iter()

@@ -1,4 +1,4 @@
-# A1: structure first, labels late, ranks last (draft, to be attacked before it is frozen)
+# A1: structure first, labels late, ranks last (draft; attacked, priced at 497-571 k and superseded, see wave1-verdicts.md)
 
 The shipped front does everything for one literal, then the next: find it, measure its run, move the list, append. All
 of it is serial in shape though only two small parts are serial in fact: the list's state and the running rank. A1 splits

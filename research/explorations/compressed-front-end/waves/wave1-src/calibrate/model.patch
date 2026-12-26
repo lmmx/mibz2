@@ -1,0 +1,530 @@
+diff -ru /home/user/mibz2/research/explorations/compressed-front-end/sim/src/bin/sim.rs sim2/src/bin/sim.rs
+--- /home/user/mibz2/research/explorations/compressed-front-end/sim/src/bin/sim.rs	2026-12-26 17:24:29.101928535 +0000
++++ sim2/src/bin/sim.rs	2026-12-26 18:10:48.989869650 +0000
+@@ -22,12 +22,26 @@
+             "prefetch" => c.prefetch = n != 0,
+             "oracle" => c.oracle = n != 0,
+             "flat" => c.flat = n != 0,
++            "bind" => c.bind = n != 0,
++            "gone" => c.gone = n,
++            "share" => c.share = n as usize,
++            "loose" => c.loose = n != 0,
++            "way" => c.way = n != 0,
++            "two" => c.two = n != 0,
++            "width" => c.width = n,
++            "idq" => c.idq = n as usize,
++            "glc" => {
++                c = model::Config { issue: 6, rob: 512, rs: 200, idq: 144, loads: 192, stores: 112, fills: 16, restart: 15, l2: 15, l3: 70, glc: true, two: true, width: 8, shift: 6, gone: 8, ..c }
++            }
+             "annotate" => show = n as usize,
+             _ => panic!("{k}"),
+         }
+     }
+     let r = model::run(&t, &c);
+     print!("{}", r.table());
++    if c.share != 99 {
++        println!("moves executed: {:?}", r.regions.iter().map(|(k, v)| (*k, v.moves)).collect::<Vec<_>>());
++    }
+     if !r.unknown.is_empty() {
+         println!("no measured form: {}", r.unknown.join("; "));
+     }
+@@ -46,7 +60,7 @@
+             let mut s = String::new();
+             f.format(i, &mut s);
+             let (n, q, m) = r.per[k];
+-            println!("{:12x} {n:9} {:6.2} {:6} {}  {s}", i.ip(), q as f64 / 4.0 / n as f64, m, if i.ip() >> 5 != (last - 1) >> 5 { "|" } else { " " });
++            println!("{:12x} {n:9} {:6.2} {:6} {}  {s}", i.ip(), q as f64 / c.gone as f64 / n as f64, m, if i.ip() >> 5 != (last - 1) >> 5 { "|" } else { " " });
+         }
+     }
+ }
+diff -ru /home/user/mibz2/research/explorations/compressed-front-end/sim/src/model.rs sim2/src/model.rs
+--- /home/user/mibz2/research/explorations/compressed-front-end/sim/src/model.rs	2026-12-26 17:34:41.143837892 +0000
++++ sim2/src/model.rs	2026-12-26 18:10:48.989340528 +0000
+@@ -32,6 +32,22 @@
+     pub oracle: bool,
+     /// every load hits L1 (a what-if)
+     pub flat: bool,
++    /// delivery takes from two windows a cycle
++    pub two: bool,
++    /// delivery by ways of six, two a cycle, as uiCA has it for Skylake
++    pub way: bool,
++    /// Golden Cove-like ports and caches
++    pub glc: bool,
++    pub width: u64,
++    /// a micro-operation's port is chosen when it is issued, by the ports' queues, as the renamer does
++    pub bind: bool,
++    pub shift: u32,
++    /// values that several integer registers may share before a move is executed (99: any number)
++    pub share: usize,
++    /// slots retired a cycle
++    pub gone: u64,
++    /// a shared value is let go when one holder is left (else when none is)
++    pub loose: bool,
+ }
+ 
+ impl Default for Config {
+@@ -53,10 +69,25 @@
+             prefetch: true,
+             oracle: false,
+             flat: false,
++            two: false,
++            way: false,
++            glc: false,
++            width: 6,
++            bind: false,
++            shift: 5,
++            share: 99,
++            gone: 4,
++            loose: false,
+         }
+     }
+ }
+ 
++impl Config {
++    fn lports(&self) -> u16 {
++        if self.glc { 0b1000_0000_1100 } else { 0b1100 }
++    }
++}
++
+ const NREG: usize = 40;
+ const CF: u8 = 32;
+ const ZF: u8 = 33;
+@@ -84,8 +115,8 @@
+     reads: Vec<u8>,
+     writes: Vec<u8>,
+     mems: Vec<Mem>,
+-    alu: Vec<u8>,
+-    sta: u8,
++    alu: Vec<u16>,
++    sta: u16,
+     lat: u64,
+     moved: bool,
+     zero: bool,
+@@ -108,7 +139,7 @@
+     None
+ }
+ 
+-fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut Vec<String>) -> Op {
++fn build(t: &Table, i: &Instruction, f: &mut InstructionInfoFactory, miss: &mut Vec<String>, glc: bool) -> Op {
+     let mops = mem_ops(f, i);
+     let indexed = mops.iter().any(|m| m.index != Register::None);
+     let form = t.find(i);
+@@ -188,7 +219,7 @@
+         FlowControl::Return => Flow::Ret,
+         _ => Flow::Next,
+     };
+-    let (mut alu, mut sta) = (Vec::new(), 0b1000_1100);
++    let (mut alu, mut sta): (Vec<u16>, u16) = (Vec::new(), 0b1000_1100);
+     let (slots, lat, fuses) = match &form {
+         Some(fm) => {
+             let ports = if indexed { &fm.ports_indexed } else { &fm.ports };
+@@ -201,10 +232,10 @@
+                         0b1100 if lr > 0 => lr -= 1,
+                         0b1100 | 0b1000_1100 if lw > 0 => {
+                             lw -= 1;
+-                            sta = m;
++                            sta = m as u16;
+                         }
+                         0b1_0000 => {}
+-                        _ => alu.push(m),
++                        _ => alu.push(m as u16),
+                     }
+                 }
+             }
+@@ -219,6 +250,18 @@
+             (1, 1, false)
+         }
+     };
++    if glc {
++        let v = explicit.iter().any(|e| e.0.is_vector_register());
++        for m in &mut alu {
++            *m = match *m {
++                0b110_0011 => 0b100_0110_0011, // integer: p0 1 5 6 10
++                0b10_0010 if !v => 0b100_0010_0010,
++                0b10_0000 if matches!(i.mnemonic(), Vpshufb | Vpalignr | Vpshufd | Vpunpcklbw | Vpunpcklqdq | Vpunpckhbw | Pshufb | Vpslldq | Vpsrldq) => 0b10_0010,
++                x => x,
++            };
++        }
++        sta = 0b1_1000_0000;
++    }
+     let head = if !fuses {
+         0
+     } else {
+@@ -319,10 +362,10 @@
+ }
+ 
+ impl Caches {
+-    fn new() -> Caches {
++    fn new(glc: bool) -> Caches {
+         Caches {
+-            l1: Level::new(64, 8),
+-            l2: Level::new(1024, 4),
++            l1: Level::new(64, if glc { 12 } else { 8 }),
++            l2: if glc { Level::new(2048, 16) } else { Level::new(1024, 4) },
+             l3: Level::new(20480, 16),
+             tlb: Level::new(16, 4),
+             recent: vec![(u64::MAX, 0, 0); 32],
+@@ -434,6 +477,7 @@
+     pub miss1: u64,
+     pub miss2: u64,
+     pub misst: u64,
++    pub moves: u64,
+     /// cycles lost waiting for: delivery, a restart, the reorder buffer, the scheduler, load or store buffers
+     pub stall: [u64; 5],
+ }
+@@ -466,16 +510,62 @@
+ 
+ struct Ports {
+     /// cycle at which each cell was taken, plus one
+-    taken: Vec<[u64; 8]>,
+-    load: [f64; 8],
++    taken: Vec<[u64; 12]>,
++    load: [f64; 12],
+     stamp: u64,
++    bind: bool,
++    /// dispatch times of the micro-operations bound to each port and not yet gone
++    queue: [BinaryHeap<std::cmp::Reverse<u64>>; 12],
++    now: u64,
++    snap: [usize; 12],
++    snap_at: u64,
++    turn: usize,
++    slot: u64,
+ }
+ 
+ impl Ports {
+-    fn dispatch(&mut self, mask: u8, from: u64) -> u64 {
++    fn dispatch(&mut self, mask: u16, from: u64) -> u64 {
+         // the least used port of late, then the earliest free cycle on it or on a better one
++        if self.bind {
++            if self.snap_at != self.now {
++                self.snap_at = self.now;
++                for q in 0..12 {
++                    while self.queue[q].peek().is_some_and(|x| x.0 < self.now) {
++                        self.queue[q].pop();
++                    }
++                    self.snap[q] = self.queue[q].len();
++                }
++            }
++            let mut least = [(usize::MAX, 99usize); 2];
++            for q in (0..12).rev() {
++                if mask >> q & 1 == 0 {
++                    continue;
++                }
++                let u = self.snap[q];
++                if u < least[0].0 {
++                    least = [(u, q), least[0]];
++                } else if u < least[1].0 {
++                    least[1] = (u, q);
++                }
++            }
++            let p = if mask == 0b1100 {
++                self.turn ^= 1;
++                2 + self.turn
++            } else if self.slot & 1 == 1 && least[1].1 != 99 && least[1].0 < least[0].0 + 3 {
++                least[1].1
++            } else {
++                least[0].1
++            };
++            let mut t = from;
++            while self.taken[t as usize % SPAN][p] == t + 1 {
++                t += 1;
++            }
++            self.taken[t as usize % SPAN][p] = t + 1;
++            self.queue[p].push(std::cmp::Reverse(t));
++            return t;
++        }
+         let mut best = (u64::MAX, f64::MAX, 0);
+-        for p in 0..8 {
++        for p in 0..12 {
+             if mask >> p & 1 == 0 {
+                 continue;
+             }
+@@ -503,7 +593,7 @@
+     let table = Table::load();
+     let mut f = InstructionInfoFactory::new();
+     let mut unknown = Vec::new();
+-    let ops: Vec<Op> = tr.insts.iter().map(|i| build(&table, i, &mut f, &mut unknown)).collect();
++    let ops: Vec<Op> = tr.insts.iter().map(|i| build(&table, i, &mut f, &mut unknown, c.glc)).collect();
+     // windows of 32 bytes the micro-op cache may not hold (a jump touching their end)
+     let mut legacy = std::collections::HashSet::new();
+     if c.jcc {
+@@ -529,11 +619,18 @@
+     }
+ 
+     let mut ready = [0u64; NREG];
++    // for `share`: the value each integer register holds, and the shared values' remaining holders
++    let mut holds: [u64; 16] = std::array::from_fn(|k| k as u64);
++    let mut fresh = 16u64;
++    let mut shared: Vec<(u64, u32)> = Vec::new();
++    let mut let_go: Vec<u64> = Vec::new();
+     let mut p = Predictor::default();
+-    let mut m = Caches::new();
+-    let mut ports = Ports { taken: vec![[0; 8]; SPAN], load: [0.0; 8], stamp: 0 };
++    let mut m = Caches::new(c.glc);
++    let mut ports = Ports { taken: vec![[0; 12]; SPAN], load: [0.0; 12], stamp: 0, bind: c.bind, queue: Default::default(), now: 0, snap: [0; 12], snap_at: u64::MAX, turn: 0, slot: 0 };
+     let (mut fe, mut fe_n, mut window, mut fe_legacy) = (0u64, 0u64, u64::MAX, false);
+     let mut fe_bytes = 0u64;
++    let mut second = false;
++    let (mut rem, mut got, mut way, mut start) = (0u64, 0u64, 0u64, true);
+     let mut slot = 0u64;
+     let mut idq = Ring::new(c.idq);
+     let mut rob = Ring::new(c.rob);
+@@ -555,7 +652,7 @@
+     while k < n {
+         let id = tr.ids[k];
+         if id & MARK == MARK {
+-            let now = retire / 4;
++            let now = retire / c.gone;
+             tot.miss1 = m.miss1;
+             tot.miss2 = m.miss2;
+             tot.misst = m.misst;
+@@ -570,6 +667,7 @@
+                 r.miss1 += tot.miss1 - e.miss1;
+                 r.miss2 += tot.miss2 - e.miss2;
+                 r.misst += tot.misst - e.misst;
++                r.moves += tot.moves - e.moves;
+                 for s in 0..5 {
+                     r.stall[s] += tot.stall[s] - e.stall[s];
+                 }
+@@ -591,7 +689,7 @@
+                     m.line(c, b >> 6, slot / c.issue);
+                 }
+                 let before = retire;
+-                retire = retire.max((slot / c.issue + 1) * 4);
++                retire = retire.max((slot / c.issue + 1) * c.gone);
+                 report.per[id as usize].1 += retire - before;
+             }
+             report.per[id as usize].0 += 1;
+@@ -609,20 +707,52 @@
+         tot.slots += o.slots;
+ 
+         // ---- delivery
+-        let w = o.ip >> 5;
++        let w = o.ip >> c.shift;
+         let slow = legacy.contains(&w);
+-        if w != window || slow != fe_legacy {
+-            fe += 1 + if slow && !fe_legacy { 2 } else { 0 };
+-            fe_n = 0;
+-            fe_bytes = 0;
++        if c.way && !slow {
++            let far = window == u64::MAX;
++            if far || w != window || way + o.slots > c.width {
++                if far || second || rem == 0 {
++                    fe += 1;
++                    (rem, got, second, start) = (c.width, 0, false, true);
++                } else {
++                    second = true;
++                    if w != window && start {
++                        rem = match got {
++                            0 => rem,
++                            1 | 2 => 4,
++                            3 | 4 => 2,
++                            _ => 1,
++                        };
++                    }
++                }
++                way = 0;
++            }
++            if o.slots > rem {
++                fe += 1;
++                (rem, got, second, start) = (c.width.max(o.slots), 0, false, way == 0);
++            }
++            rem -= o.slots;
++            got += o.slots;
++            way += o.slots;
++        } else if w != window || slow != fe_legacy {
++            if c.two && !slow && !fe_legacy && window != u64::MAX && !second {
++                second = true; // the next window's line in the same cycle
++            } else {
++                fe += 1 + if slow && !fe_legacy { 2 } else { 0 };
++                fe_n = 0;
++                fe_bytes = 0;
++                second = false;
++            }
+         }
+         (window, fe_legacy) = (w, slow);
+-        let width = if slow { 4 } else { 6 };
++        let width = if slow { 4 } else { c.width };
+         fe_bytes += o.len;
+-        if fe_n + o.slots > width || slow && fe_bytes > 16 {
++        if !c.way && fe_n + o.slots > width || slow && fe_bytes > 16 {
+             fe += 1;
+             fe_n = 0;
+             fe_bytes = o.len;
++            second = false;
+         }
+         fe_n += o.slots;
+         fe = fe.max(idq.oldest());
+@@ -670,6 +800,8 @@
+         }
+         slot += o.slots;
+         let issued = (slot - 1) / c.issue;
++        ports.now = issued;
++        ports.slot = (slot - o.slots) % c.issue;
+         for _ in 0..o.slots {
+             idq.push(issued);
+         }
+@@ -678,11 +810,31 @@
+         let e = issued + 1;
+         let mut done = issued;
+         let mut result = 0u64;
++        let mut kept = false;
+         let at = |r: &[u8], ready: &[u64; NREG]| r.iter().map(|&x| ready[x as usize]).max().unwrap_or(0);
+         if o.zero {
+             result = issued;
+-        } else if o.moved {
++        } else if o.moved && (c.share == 99 || o.writes[0] >= 16 || {
++            let v = holds[o.reads[0] as usize];
++            let_go.retain(|&t| t + 2 > issued);
++            let _ = v;
++            shared.len() + let_go.len() < c.share
++        }) {
+             result = at(&o.reads, &ready);
++            if o.writes[0] < 16 && c.share != 99 {
++                let v = holds[o.reads[0] as usize];
++                match shared.iter_mut().find(|x| x.0 == v) {
++                    Some(x) => x.1 += 1,
++                    None => shared.push((v, 2)),
++                }
++            }
++            kept = true;
++        } else if o.moved {
++            let d = ports.dispatch(if c.glc { 0b100_0110_0011 } else { 0b110_0011 }, at(&o.reads, &ready).max(e));
++            rs.push(std::cmp::Reverse(d));
++            result = d + 1;
++            done = done.max(result);
++            tot.moves += 1;
+         } else {
+             let mut operands = at(&o.reads, &ready).max(e);
+             let mut loaded = 0;
+@@ -691,13 +843,13 @@
+                     continue;
+                 }
+                 let a = tr.addrs[addr + j];
+-                let d = ports.dispatch(0b1100, at(&me.regs, &ready).max(e));
++                let d = ports.dispatch(c.lports(), at(&me.regs, &ready).max(e));
+                 rs.push(std::cmp::Reverse(d));
+                 let hit = c.l1 + me.vector as u64;
+                 let (l0, l1) = (a >> 6, (a + me.size as u64 - 1) >> 6);
+                 let mut r = m.line(c, l0, d) + hit;
+                 if l1 != l0 {
+-                    let d2 = ports.dispatch(0b1100, d + 1);
++                    let d2 = ports.dispatch(c.lports(), d + 1);
+                     r = r.max(m.line(c, l1, d2) + hit + 4);
+                 }
+                 // an older store still in the buffer
+@@ -742,7 +894,7 @@
+                 let a = tr.addrs[addr + j];
+                 let d = ports.dispatch(o.sta, at(&me.regs, &ready).max(e));
+                 let q = if o.alu.is_empty() { operands } else { result };
+-                let v = ports.dispatch(0b1_0000, q);
++                let v = ports.dispatch(if c.glc { 0b10_0001_0000 } else { 0b1_0000 }, q);
+                 rs.push(std::cmp::Reverse(d));
+                 rs.push(std::cmp::Reverse(v));
+                 done = done.max(d + 1).max(v + 1);
+@@ -752,12 +904,23 @@
+         }
+         for &r in &o.writes {
+             ready[r as usize] = result;
++            if c.share != 99 && r < 16 {
++                let v = holds[r as usize];
++                if let Some(k) = shared.iter().position(|x| x.0 == v) {
++                    shared[k].1 -= 1;
++                    if shared[k].1 == 0 || c.loose && shared[k].1 == 1 {
++                        shared.remove(k);
++                        let_go.push(issued);
++                    }
++                }
++                holds[r as usize] = if kept { holds[o.reads[0] as usize] } else { fresh += 1; fresh };
++            }
+         }
+ 
+         // ---- retirement
+         let before = retire;
+-        retire = retire.max((done + 1) * 4) + o.slots;
+-        let gone = retire / 4;
++        retire = retire.max((done + 1) * c.gone) + o.slots;
++        let gone = retire / c.gone;
+         for _ in 0..o.slots {
+             rob.push(gone);
+         }
+diff -ru /home/user/mibz2/research/explorations/compressed-front-end/sim/src/predict.rs sim2/src/predict.rs
+--- /home/user/mibz2/research/explorations/compressed-front-end/sim/src/predict.rs	2026-12-26 17:22:15.195793550 +0000
++++ sim2/src/predict.rs	2026-12-26 18:02:33.376782985 +0000
+@@ -1,7 +1,11 @@
+ //! A history-based branch predictor of about Skylake's reach: tagged tables indexed by the path of
+ //! taken branches at growing lengths over a table of two-bit counters.
+ const LENS: [usize; 8] = [6, 12, 20, 34, 58, 100, 170, 280];
+-const BITS: usize = 11;
++const BITS: usize = 14;
++
++fn env(k: &str, d: usize) -> usize {
++    std::env::var(k).map_or(d, |v| v.parse().unwrap())
++}
+ 
+ #[derive(Clone, Copy, Default)]
+ struct Entry {
+@@ -19,6 +23,10 @@
+     /// two bits a taken branch, newest lowest
+     path: [u64; 6],
+     tick: u32,
++    bits: usize,
++    lens: usize,
++    put: usize,
++    trust: bool,
+ }
+ 
+ impl Default for Predictor {
+@@ -30,6 +38,10 @@
+             last: Default::default(),
+             path: [0; 6],
+             tick: 0,
++            bits: env("PBITS", 11),
++            lens: env("PLENS", 8),
++            put: env("PPUT", 1),
++            trust: env("PTRUST", 0) == 1,
+         }
+     }
+ }
+@@ -56,7 +68,7 @@
+     fn slots(&self, pc: u64) -> [(usize, u16); 8] {
+         std::array::from_fn(|k| {
+             let h = mix(self.fold(LENS[k]) ^ pc.wrapping_mul(0x1_0001) ^ (k as u64) << 57);
+-            ((h & ((1 << BITS) - 1)) as usize, (h >> 40 & 0xfff) as u16 | 1 << 12)
++            ((h & ((1 << self.bits) - 1)) as usize, (h >> 40 & 0xfff) as u16 | 1 << 12)
+         })
+     }
+ 
+@@ -72,7 +84,7 @@
+         let at = self.slots(pc);
+         let b = (pc ^ pc >> 14) as usize & ((1 << 14) - 1);
+         let (mut guess, mut alt, mut from) = (self.base[b] >= 0, self.base[b] >= 0, None);
+-        for k in 0..LENS.len() {
++        for k in 0..self.lens {
+             let e = self.tagged[k][at[k].0];
+             if e.tag == at[k].1 {
+                 alt = guess;
+@@ -84,7 +96,7 @@
+         let mut used = guess;
+         if let Some(k) = from {
+             let e = self.tagged[k][at[k].0];
+-            if e.useful == 0 && (e.ctr == 0 || e.ctr == -1) {
++            if !self.trust && e.useful == 0 && (e.ctr == 0 || e.ctr == -1) {
+                 used = alt;
+             }
+         }
+@@ -106,12 +118,12 @@
+         if guess != taken {
+             let start = from.map_or(0, |k| k + 1);
+             let mut placed = 0;
+-            for k in start..LENS.len() {
++            for k in start..self.lens {
+                 let e = &mut self.tagged[k][at[k].0];
+                 if e.useful == 0 {
+                     *e = Entry { tag: at[k].1, ctr: if taken { 0 } else { -1 }, useful: 0 };
+                     placed += 1;
+-                    if placed == 1 {
++                    if placed == self.put {
+                         break;
+                     }
+                 } else {

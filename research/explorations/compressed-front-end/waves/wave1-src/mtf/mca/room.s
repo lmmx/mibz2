@@ -1,0 +1,21 @@
+.intel_syntax noprefix
+vpbroadcastd ymm1,[rdi]
+vmovdqu ymm2,[rsi+0x80]
+vpsubd ymm2,ymm2,[rsi]
+vpcmpgtd ymm2,ymm1,ymm2
+vmovdqu ymm3,[rsi+0xa0]
+vpsubd ymm3,ymm3,[rsi+0x20]
+vpcmpgtd ymm3,ymm1,ymm3
+vpor ymm2,ymm2,ymm3
+vmovdqu ymm3,[rsi+0xc0]
+vpsubd ymm3,ymm3,[rsi+0x40]
+vpcmpgtd ymm3,ymm1,ymm3
+vpor ymm2,ymm2,ymm3
+vmovdqu ymm3,[rsi+0xe0]
+vpsubd ymm3,ymm3,[rsi+0x60]
+vpcmpgtd ymm3,ymm1,ymm3
+vpor ymm2,ymm2,ymm3
+vpmovmskb eax,ymm2
+test eax,eax
+jne .L1
+.L1:

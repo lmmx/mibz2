@@ -1,0 +1,10 @@
+[package]
+name = "price"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+cfe-sim = { path = "/home/user/mibz2/research/explorations/compressed-front-end/sim" }
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "instr_info", "intel"] }
+[profile.release]
+opt-level = 3
+[workspace]

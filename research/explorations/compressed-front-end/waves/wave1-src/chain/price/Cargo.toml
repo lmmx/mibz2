@@ -1,0 +1,11 @@
+[package]
+name = "chainprice"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+cfe = { path = "/home/user/mibz2/research/explorations/compressed-front-end/cfe" }
+cfe-sim = { package = "cfe-sim2", path = "../sim2" }
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "encoder", "instr_info", "intel", "code_asm"] }
+[profile.release]
+opt-level = 3
+[workspace]
