@@ -29,9 +29,11 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
 - Forecasts frozen before any code, at commit 02aa7023a: `prices/F-dense-front.md`, `prices/H-lean-lanes.md`, `prices/T-suffix-tables.md`.
 - Build wave 1 is running: F in `kern/` (kernel `dense`), H in `lanes/`, T in `tables/`; each is built, attacked by a second reader and repaired.
   If a directory is missing or half done, start that candidate again from its forecast and `waves/`.
-  T is built and cheaper than its forecast (`prices/T-suffix-tables.result.md`); its attack is running. H is built and
-  cheaper than its forecast (`prices/H-lean-lanes.result.md`); its attack is running. F is built and cheaper than its
-  forecast (`prices/F-dense-front.result.md`); its attack is running. Trace with `VALGRIND_OPTS=--vex-guest-chase=no` from here on.
+  T and H are built, cheaper than forecast, attacked (both "stand after repair", no wrong output) and in repair; what must be
+  repaired is listed in `prices/T-suffix-tables.result.md` and `prices/H-lean-lanes.result.md`. F is built and cheaper than its
+  forecast (`prices/F-dense-front.result.md`); its attack is running, then its repair.
+- By the model, over the whole file with pairing counted: H with T 6.5 ms, F 7.0 ms, before any discount. Not a timing.
+- Trace with `VALGRIND_OPTS=--vex-guest-chase=no` from here on.
 
 - Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`) is done: `prices/wave2-verdicts.md` has the ranking and the forecasts, **frozen**; two builds launched from them, `ordinary/` (admission and fill by rows) and `windows/` (R1, then R2). Texts: `waves/wave2.json`; programs: `waves/wave2-src/`.
 - An outside result on compact 16-bit root tables for two streams was replayed on equal terms (`prices/compact-tables-reconciled.md`): an alternative to H, slower than it on every real corpus. One piece
@@ -54,8 +56,8 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 
 1. Join F, H and T: the whole front end for two blocks, priced from the first bit to the constructor's input, on a sample of full blocks.
 2. Freeze a forecast for the joined change in the decoder; put it into a copy of the decoder (never `src/` on this branch without a reason); run its test-suite there.
-3. Wave 2, build-free, from the new baseline: the constructor's side of the interface, what the second-largest costs have become, and the ordinary
-   route that text and binaries take.
+3. Finish build wave 2, text and binaries, in the frozen order (`prices/wave2-verdicts.md`): `ordinary/` and `windows/`, each built, attacked, repaired.
+4. A build-free wave from the new baseline: the constructor's side of the interface and whatever has become the largest cost.
 
 ## Capturing traces again
 
@@ -67,6 +69,7 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
+- Checkpoint 7: F built; T and H attacked; pairing priced over the whole file.
 - Checkpoint 6: T and H built, both cheaper than forecast, under attack; wave 2 checked and frozen; compact tables reconciled.
 - Checkpoint 5: text and binaries measured (`ORDINARY.md`), wave 2's inventions saved unchecked, snapshots of the kernels in build.
 
