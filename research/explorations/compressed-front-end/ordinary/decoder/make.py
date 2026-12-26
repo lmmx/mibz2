@@ -1,0 +1,244 @@
+"""usage: make.py [REVISION]: two copies of the marked decoder under target/cfe-ordinary: `base`, whose code between the marks is the
+revision's own, and `changed`, where cargo features choose the changes of this directory (`once`, `count`, `bound`, `rows`)."""
+import pathlib
+import shutil
+import subprocess
+import sys
+
+here = pathlib.Path(__file__).resolve().parent
+top = here.parents[4]
+target = top / "target/cfe-ordinary"
+rev = sys.argv[1] if len(sys.argv) > 1 else "HEAD"
+base, changed = target / "base", target / "changed"
+for d in (base, changed):
+    shutil.rmtree(d, ignore_errors=True)
+subprocess.run([sys.executable, here / "../../shipped/make.py", rev, base], check=True, cwd=top)
+
+
+def edit(root, name, changes):
+    p = root / "src" / name
+    t = p.read_text()
+    for a, b, count in changes:
+        assert t.count(a) == count, (name, t.count(a), a)
+        t = t.replace(a, b)
+    p.write_text(t)
+
+
+# ---- both copies: marks inside the inversion, and the private functions a candidate is compared with
+# 8 the question whether Open may take the block, 9 the fill, 10 the walk; 3 the rest of the inversion
+SCAN = "            && !within_cap(recs, p, LIMIT, cap)\n"
+assert (base / "src/open.rs").read_text().count("!within_cap(recs, p, LIMIT, cap)") == 3
+edit(base, "open.rs", [
+    ("within_cap(recs, p, LIMIT, cap)", "asked(recs, p, LIMIT, cap)", 3),
+    ("fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {",
+     '''fn asked(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+    crate::cfe::mark(8);
+    let x = within_cap(records, p, limit, cap);
+    crate::cfe::mark(3);
+    x
+}
+
+/// (the copy's: the function as it was, but for its visibility)
+pub(crate) fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {''', 1),
+])
+edit(base, "bwt.rs", [(
+    '''        if !crate::runs::fill(r, n, &mut self.tt, k) {
+            return false;
+        }
+        walk_back_room_with_kernels(&mut self.tt, orig_ptr, out, &mut self.seg, k);
+        true
+''', '''        crate::cfe::mark(9);
+        if !crate::runs::fill(r, n, &mut self.tt, k) {
+            return false;
+        }
+        crate::cfe::mark(10);
+        walk_back_room_with_kernels(&mut self.tt, orig_ptr, out, &mut self.seg, k);
+        crate::cfe::mark(3);
+        true
+''', 1)])
+edit(base, "placed/contiguous.rs", [
+    ("            match s\n                .inverse\n                .invert_and_unrle_runs(",
+     "            crate::cfe::route(2);\n            match s\n                .inverse\n                .invert_and_unrle_runs(", 1),
+    ("                    buf.settled_crc = Some(crc);\n", "                    buf.settled_crc = Some(crc);\n                    crate::cfe::route(4);\n", 1),
+    ("crate::bwt::RunsInvertResult::NotHandled => {\n", "crate::bwt::RunsInvertResult::NotHandled => {\n                    crate::cfe::route(8);\n", 1),
+    ("            let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;\n",
+     "            crate::cfe::route(16);\n            let n = mtf::mtf_compact(&b, &mut s.ll, &mut s.counts, k).ok()?;\n", 1),
+    ("            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;\n",
+     "            crate::cfe::route(1);\n            let n = runs::front_compact(&b, &mut s.runs, k).ok()?;\n", 1),
+])
+p = base / "src/bwt.rs"
+t = p.read_text()
+a = "        crate::cfe::mark(9);\n"
+p.write_text(t.replace(a, "        crate::cfe::route(32);\n" + a))
+p = base / "src/placed/contiguous.rs"
+p.write_text(p.read_text() + '''
+/// One worker plans and finishes the blocks at `bits`: for each its route, length, stored CRC and bytes, or `None` where it is refused
+pub fn cfe_each(data: &[u8], bits: &[u64], level: u32, mut f: impl FnMut(usize, u32, Option<(u64, u32, &[u8])>)) {
+    let k = Kernels::detect();
+    let mut d = Decoder::default();
+    let mut buf = Buffer::default();
+    let mut dst = vec![0u8; 0];
+    for (i, &bit) in bits.iter().enumerate() {
+        crate::cfe::routed();
+        let plan = d.plan(data, bit, level, &mut buf, k);
+        let route = crate::cfe::routed();
+        let done = plan.and_then(|p| {
+            dst.resize(p.len, 0);
+            (buf.finish(&mut dst, k) == Some(p.crc)).then_some((p.end, p.crc))
+        });
+        f(i, route, done.map(|(e, c)| (e, c, &dst[..])));
+    }
+}
+''')
+p = base / "src/lib.rs"
+t = p.read_text()
+a = "    pub fn blocks(data: &[u8], bits: &[u64], level: u32, traced: usize, finish: bool) -> usize {\n"
+assert t.count(a) == 1
+p.write_text(t.replace(a, '''    static ROUTE: AtomicU32 = AtomicU32::new(0);
+    /// The block's way: 1 records, 2 past the first constructor, 4 settled, 8 declined, 16 the column, 32 the ordinary table
+    #[inline]
+    pub fn route(bit: u32) {
+        ROUTE.fetch_or(bit, Relaxed);
+    }
+    pub fn routed() -> u32 {
+        ROUTE.swap(0, Relaxed)
+    }
+    pub use crate::placed::contiguous::cfe_each as each;
+    /// A block's run records with the shipped functions that read them
+    #[derive(Default)]
+    pub struct Records {
+        runs: crate::runs::Runs,
+        pub n: usize,
+        tt: crate::bwt::TVector,
+    }
+    impl Records {
+        /// The shipped front; `None` where it refuses the block
+        pub fn front(&mut self, s: &Syms) -> Option<usize> {
+            self.n = crate::runs::front_compact(&s.0, &mut self.runs, crate::Kernels::detect()).ok()?;
+            Some(self.n)
+        }
+        /// Records made elsewhere: each of 1 to 127 rows, below 2^24 rows in all
+        pub fn made(&mut self, records: &[u16]) {
+            self.n = self.runs.cfe_made(records);
+        }
+        pub fn takes(s: &Syms) -> bool {
+            crate::runs::takes_runs_compact(&s.0)
+        }
+        pub fn records(&self) -> &[u16] {
+            self.runs.records()
+        }
+        pub fn injective(&self) -> bool {
+            self.runs.is_injective()
+        }
+        /// Each byte's first link: what `fill` gives `fill_avx2_trusted`
+        pub fn next(&self) -> [u32; 256] {
+            let mut cum = 0;
+            self.runs.cfe_counts().map(|c| {
+                cum += c;
+                cum - c
+            })
+        }
+        /// The shipped table
+        pub fn fill(&mut self) -> &[u32] {
+            assert!(crate::runs::fill(&self.runs, self.n, &mut self.tt, crate::Kernels::detect()));
+            &self.tt.0
+        }
+        /// The shipped trusted loop by itself, into `out`
+        ///
+        /// # Safety
+        /// As `runs::fill_avx2_trusted`
+        pub unsafe fn fill_trusted(&self, next: [u32; 256], out: &mut Vec<u32>) {
+            crate::runs::fill_avx2_trusted(self.runs.records(), self.n as u32, next, out)
+        }
+    }
+    /// `open`'s scan over the records, with a cap of `m` rows and `strips` strips
+    pub fn within_cap(records: &[u16], p: u32, m: u32, strips: usize) -> bool {
+        crate::open::within_cap(records, p, crate::open::LIMIT, crate::open::Cap { m, strips })
+    }
+    /// The cap a block of `records` records in `n` rows is held to; `None`: not Open's by its counts
+    pub fn cap(records: usize, n: usize, p: u32) -> Option<(u32, usize)> {
+        crate::open::OpenCells::cap(records, n, p).map(|c| (c.m, c.strips))
+    }
+    /// Whether the shipped routes scan the records of such a block
+    pub fn scans(records: usize, n: usize, p: u32) -> bool {
+        cap(records, n, p).is_some_and(|c| c.0 != u32::MAX) && !crate::cells::lazy_counts_admit(records, n)
+    }
+''' + a))
+p = base / "src/runs.rs"
+t = p.read_text()
+a = "unsafe fn fill_avx2_trusted(runs: &[u16]"
+assert t.count(a) == 1
+p.write_text(t.replace(a, "pub(crate) " + a) + '''
+impl Runs {
+    /// (the copy's) records as a front leaves them
+    pub(crate) fn cfe_made(&mut self, records: &[u16]) -> usize {
+        self.runs.clear();
+        self.runs.extend_from_slice(records);
+        self.counts = [0; 256];
+        let mut n = 0;
+        for &x in records {
+            assert!((1..=127).contains(&(x & 255)));
+            self.counts[usize::from(x >> 8)] += u32::from(x & 255);
+            n += usize::from(x & 255);
+        }
+        assert!(n < 1 << 24);
+        (self.trusted, self.len, self.injective) = (true, n, false);
+        n
+    }
+    pub(crate) fn cfe_counts(&self) -> [u32; 256] {
+        self.counts
+    }
+}
+''')
+(base / "examples/each.rs").write_text('''//! usage: each FILE BLOCKS [HURT SEED]: a line for each listed block: its way through the decoder, end, stored CRC and its bytes' hash;
+//! with HURT, that many damaged copies of each block after it
+use std::hash::Hasher;
+fn main() {
+    let a: Vec<String> = std::env::args().skip(1).collect();
+    let mut d = std::fs::read(&a[0]).unwrap();
+    let list = std::fs::read_to_string(&a[1]).unwrap();
+    let hurt: usize = a.get(2).map_or(0, |x| x.parse().unwrap());
+    let mut x: u64 = 0x9E37_79B9_7F4A_7C15 ^ a.get(3).map_or(0, |x| x.parse().unwrap());
+    let mut rnd = move |n: u64| {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        (x >> 9) % n
+    };
+    let line = |tag: &str, route: u32, r: Option<(u64, u32, &[u8])>| match r {
+        Some((end, crc, bytes)) => {
+            let mut h = std::hash::DefaultHasher::new();
+            h.write(bytes);
+            println!("{tag} way {route} end {end} crc {crc:08x} len {} hash {:016x}", bytes.len(), h.finish());
+        }
+        None => println!("{tag} way {route} refused"),
+    };
+    let rows: Vec<Vec<u64>> = list.lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect();
+    let bits: Vec<u64> = rows.iter().map(|r| r[2]).collect();
+    if hurt == 0 {
+        let level = rows[0][1] as u32;
+        mibz2::cfe::each(&d, &bits, level, |i, route, r| line(&format!("{i}"), route, r));
+        return;
+    }
+    for i in 0..bits.len() {
+        let end = bits.get(i + 1).copied().unwrap_or(d.len() as u64 * 8);
+        for h in 0..hurt {
+            // one to three bits, half of them in the header, the tables and the first symbols
+            let mut at: Vec<u64> = Vec::new();
+            for _ in 0..1 + rnd(3) {
+                let span = if rnd(2) == 0 { (end - bits[i]).min(4000) } else { end - bits[i] };
+                at.push(bits[i] + rnd(span));
+            }
+            for &b in &at {
+                d[(b / 8) as usize] ^= 128 >> (b % 8);
+            }
+            mibz2::cfe::each(&d, &bits[i..i + 1], rows[i][1] as u32, |_, route, r| line(&format!("{i}.{h}"), route, r));
+            for &b in &at {
+                d[(b / 8) as usize] ^= 128 >> (b % 8);
+            }
+        }
+    }
+}
+''')
+shutil.copytree(base, changed)
+exec((here / "change.py").read_text())
