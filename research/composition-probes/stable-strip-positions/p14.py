@@ -67,7 +67,82 @@ def read(path,suffix):
     return costs,calls,callee
 
 
-def audit(work,d):
+def lanes(work):
+    # Independent geometry, without the profiler. Within an epoch that
+    # had no cut at end of input, cursor_init/refill offers all C entries
+    # remaining in the chunk, including an unused end on the final chunk.
+    from p11 import Block, Reader
+    from p13 import by_block, table
+    from bisect import bisect_left
+    high=0
+    trace=work/"p11.trace"
+    assert sha(trace.read_bytes())==table("P11/inputs")[0]["trace_sha256"]
+    c=Counter()
+    rows=[]
+    with trace.open("rb") as f:
+        src=Reader(f)
+        for i,r in by_block("P3").items():
+            b=Block(src,r)
+            high=max(high,b.m)  # all normal sizes = m, P13
+            v=Counter()
+            for a,(q,spans) in enumerate(zip(b.queues,b.ranges)):
+                if not q:
+                    continue
+                end=0
+                for j,(lo,hi) in enumerate(spans):
+                    span=hi-lo
+                    dst=b.bands[b.start[a]+j][1]
+                    def limit(t):
+                        k=(t//1008+1)*1008
+                        next_epoch=((q[t]>>16)+1)<<16
+                        return min(k,bisect_left(q,next_epoch)) if next_epoch<=b.m else k
+                    if not j:
+                        end=limit(0)
+                    if hi>end:
+                        v["slow"]+=1
+                        end=limit(hi-1)
+                    elif span>16:
+                        v["wide"]+=1
+                    elif end-lo>=16 and dst+16<=high:
+                        v["pair"]+=1
+                        v["first"]+=min(span,8)
+                        v["second"]+=max(0,span-8)
+                    elif span>=8:
+                        v["mid"]+=1
+                    elif end-lo>=8 and dst+8<=high:
+                        v["single"]+=1
+                        v["last"]+=span
+                    else:
+                        v["tiny"]+=1
+                    assert end>=hi
+            rows.append((i,v))
+            c.update(v)
+        assert not f.read(1)
+    print("geometry",c)
+    assert [c[k] for k in ("pair","first","second","single","last","slow")]==[
+        227679,1060727,310722,1991,6091,17976]
+    assert sum(c[n] for n in ("slow","wide","pair","mid","single","tiny"))==BANDS
+    return rows+[("total",c)]
+
+
+def separate(hits,code,geometry,sites,d):
+    pcs=list(code)
+    masks=[i for i,pc in enumerate(pcs) if code[pc][0]=="vpmaskmovd"]
+    assert len(masks)==3 and masks[1]==masks[0]+1
+    for i,n,t in zip(masks,("pair","pair","single"),("first","second","last")):
+        store,pc=pcs[i],pcs[i+1]
+        assert hits[store]["Ir"]==geometry[n]
+        want=BANDS if t=="second" else geometry[n]
+        v=hits[pc]
+        assert v["Ir"]==want+geometry[t]
+        sites.append([d,"wire","store-"+t,hex(store),*code[store],geometry[n]])
+        for col,dest,x in (("Ir","Dw",geometry[t]),("I1mr","D1mw",v["I1mr"]),
+                           ("ILmr","DLmw",v["ILmr"])):
+            v[col]-=x
+            hits[store][dest]+=x
+
+
+def audit(work,d,geometry):
     ref={r["stage"]:Counter({k:int(r[k]) for k in EVENTS})
          for r in tbl("parts") if r["layout"]==d}
     leaf={r["arc"]:Counter({k:int(r[k]) for k in EVENTS})
@@ -82,6 +157,7 @@ def audit(work,d):
         code=asm(work/(stem+".asm"),fn)
         hits,children,who=read(trace,fn)
         if stage=="wire":
+            separate(hits,code,geometry,sites,d)
             extra=ref[stage].copy()
             extra.subtract(leaf["wire-plain"])
             assert min(extra.values())>=0
@@ -111,13 +187,8 @@ def audit(work,d):
             else:
                 inc,k,load,dst,end=READ[d]
                 if pc==inc:
-                    # The second masked store spills simulated work, including
-                    # data events, onto this PC. Exactly one add per band.
-                    assert op=="add" and args.startswith("$0x8,%r15") and v["Ir"]>=BANDS
-                    counts[stage,"loop"]["Ir"]+=BANDS
-                    sites.append([d,stage,"loop",hex(pc),op,args,BANDS])
-                    v["Ir"]-=BANDS
-                    part="mask-extra"
+                    assert op=="add" and args.startswith("$0x8,%r15") and v["Ir"]==BANDS
+                    part="loop"
                 elif inc<pc<k:
                     part="loop"
                 elif k<=pc<load or dst<=pc<end:
@@ -155,11 +226,14 @@ def audit(work,d):
 
 def main(work,out):
     rows,sites=[],[]
+    geom=lanes(work)
     for d in "DJ":
-        a,b=audit(work,d)
+        a,b=audit(work,d,geom[-1][1])
         rows.extend(a)
         sites.extend(b)
     out.mkdir(exist_ok=True,parents=True)
+    keys=sorted(geom[-1][1])
+    save(out/"lanes.tsv",["block"]+keys,[[i]+[v[k] for k in keys] for i,v in geom])
     save(out/"budget.tsv",["layout","stage","part",*EVENTS,"U","share"],rows)
     save(out/"sites.tsv","layout stage part pc op operands Ir".split(),sites)
 
