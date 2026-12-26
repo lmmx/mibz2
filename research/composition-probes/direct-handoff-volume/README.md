@@ -23,6 +23,9 @@ removes work at a handoff inside the decoder.
 * [The 0.5.35 memory-controller samples](DRAM.md) require 41.21 GB/s
   at the target if traffic stays fixed. At the best measured control
   rate the shortfall is 621 MB per call. Current traffic is unknown.
+  In the [paced memory control](PACED.md) the average writer needed
+  13.00 ms more on fresh pages, with 0.41 ms less time lost to the
+  last finish and joins. The timing split belongs to that control.
 * [How the 6.72 ms limit follows from the clocks](OCCUPANCY.md).
   Misses, fault handling and bookkeeping can all consume CPU. None of
   this calculation identifies CPU time with useful decoding.
