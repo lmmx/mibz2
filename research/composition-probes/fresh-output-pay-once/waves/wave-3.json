@@ -1,0 +1,643 @@
+[
+ {
+  "label": "faults",
+  "result": {
+   "lens": "faults",
+   "findings": [
+    "F1. ANSWER: the 1,040 cycles are mostly memory load, not entry cost or state lost between faults. DERIVED from i9 rows, 0.5.35; no kernel profile exists (kptr_restrict 1), so this is inference. The call moves 1,442+1,850 MiB in 136 ms = 25.4 GB/s, 75% of the 33.9 ceiling. The paced micro-benchmark it is compared with runs at 9.4 GB/s, 28%. A fault gets dearer with load in the micro-benchmark itself (rusage us/fault, 7 reps, unpaced). Separate mappings: 0.714 at 6.2 GB/s, 0.745 at 11.9, 0.814 at 21.5, 0.871 at 29.4, then 1.048 (8 workers) and 1.345 (10) at the ceiling. One shared mapping: 0.716, 0.804, 0.900, 0.989, 1.092, 1.338. Interpolating 9.4 to 25.4 GB/s gives +0.11 us (separate) to +0.19 us (shared, includes extra lock sharing), about 540 to 940 cycles at 4.9 GHz. The gap to explain is 870 to 1,100 (range of 3 reps each: call 5,304 median, micro 4,214 to 4,355). Reproduce: python3 -I SCRATCH/wave3/faults/load.py (run in that folder) and ft2.py on ev2/first-touch counts.jsonl.",
+    "F2. Entry, exit, instruction cache, branch state and lines lost BETWEEN faults are not the main cause. OBSERVED i9, 0.5.35, prefault-128k, arm 'block': a worker asks for all ~220 pages of its block in one call, so there is no exception and no decoder code between pages. Kernel cycles per output page then change by -37 (x4), -38 (x4, 32-byte-aligned build), -483 and -518 (distinct blocks); 4 reps each, spread several hundred. If these states explained 1,040 cycles, this arm would have removed most of it. Caveat: the request adds about 370 to 390 instructions a page (x4, both builds) for its own page walk, so it understates the entry cost by perhaps 200 to 300 cycles (ASSUMED IPC 1.5 to 2).",
+    "F3. Candidate by candidate. (a) Workers colliding in one page table or one mapping: real, but in BOTH numbers, because the micro-benchmark also writes blocks in order into one shared mapping. It adds nothing to the 1,040. Its own size is 4,270 against 3,920 cycles with separate mappings (perf, 3 reps), 0.052 +- 0.051 us by rusage (7 reps), wall 0.72 ms: 0.7 to 1.5 ms of the call, barely resolved. (b) Kernel lines evicted by the other stages: possible once per block, at most the remainder, about 0 to 560 cycles a fault. One-worker x1 calls on the pool route cost 0.90 to 0.98 us a fault against 0.76 in the one-worker micro-benchmark, which allows such a part, but that route also wakes a scanner thread. (c) Clearing evicts L2 the decoder needs: not visible. Moving every clear of a block to its start (block arm) changes L2 misses by -24 and +1 a page, and calls that take no fresh pages spend about 70 core-ms MORE user time (1,145 against 1,077; decode-into, x4). (d) Scratch faults being dearer: a few percent of the gap. (e) Non-fault kernel work: 2 to 3 core-ms, as LEDGER says.",
+    "F4. Why batching 32 pages gave its gain back. OBSERVED i9, per output page, 128k against plain. Kernel cycles: -199 (x4), -512 (x4 aligned), -853 and -915 (distinct). User cycles: +737, +735, +476, -183; the x4 ranges overlap (27,175 to 27,465 against 26,985 to 28,425). Store requests that miss L1 rise by 50 to 56 a page of 64 lines, and store requests that leave L2 rise from 25 to 37 (x4) and 32 to 44 (distinct). In the plain arm each page is written while its cleared lines are still in the 32 KiB L1. After a 128 KiB clear they are in L2 or L3, so nearly every output line costs one more private-cache trip. That fits writing a just-cleared page at 1,053 cycles against 2,133 for an old one. Reproduce: read ev2/prefault-128k/.../counters-*.jsonl, medians over 204,786 or 208,301 pages.",
+    "F5. Another batch size. The most any batch could keep is the kernel gain without the user loss: 200 to 915 cycles a page, 0.8 to 3.8 ms, before its own calls. At 4 pages (16 KiB, half of L1) that is 0.75 x (200 to 915) less a system call and a shared mmap_lock over 4 pages (ASSUMED 100 to 200 a page): about -50 to +590 cycles, -0.2 to +2.5 ms. No batch under 128 KiB is among the i9 runs I read. It needs MADV_POPULATE_WRITE, which is closed or owned here, so it is recorded and not proposed. Distance does not help: a page populated earlier than its spelling has already left L1.",
+    "F6. BOUND for any order of first touch in ordinary stores. Every page still takes its own exception, so only the state-loss part can go: at most about 570 cycles a page (block arm's best 518 plus about 300 for its own walk, less about 250 for an exception and return, both ASSUMED) = 2.4 ms ceiling; the block arm's mean of 270 gives 1.1 ms. Against it: touching a 32 KiB tile first fills L1 with zeros, and the measured loss at large batch is up to 740 user cycles a page = 3.1 ms. Net about -3 to +1.6 ms, centre below zero. Touching the 8 pages of one page-table line together saves nothing: spelling already visits them in order, and in a ten-worker model only 0.6% of touches find that line last used by another worker (SIMULATED, share.py).",
+    "F7. VERDICT: with 4 KiB pages, reordering first touches is closed as a route. The fault is a clear plus about 4,400 kernel instructions (i9 micro, 4,824 total less 437 for the copy) at the DRAM rate the whole call allows. Reopens if a kernel profile shows more than 600 cycles a fault outside clearing and allocation.",
+    "F8. A coupling not charged so far: less DRAM traffic makes every fault cheaper. Slope from F1 is 0.0072 to 0.0114 us a fault per GB/s, so 0.15 to 0.23 ms of the call per GB/s. Stage pools v2 (4,456 to 6,429 fewer lines a block, SIMULATED, LRU and QLRU) remove 0.49 to 0.71 GB of reads, 3.9 to 5.6 GB/s, so 0.6 to 1.3 ms beyond the missing lines' own latency. It may partly double count the 17 to 32 cycles a line, and 0.5.38's traffic is unmeasured. Test: in the #4104 traffic run, kernel cycles a fault should fall with GB/s at about 35 to 55 cycles per GB/s.",
+    "F9. Per-fault savings open to an unprivileged process on 6.8 without huge pages. 16 to 512 KiB folios are 'never' on this i9 (machine.txt) and need root. MAP_POPULATE and MADV_POPULATE_WRITE are closed here. A shared memfd with fault-around cannot back a Vec from the global allocator and changes fork behaviour. UFFDIO_COPY was built earlier (research/explorations/output-page-install, VM). What remains is lock sharing inside one mapping. Outside sources: Wilcox's notes on store-free page faults say threads faulting on one large mapping still contend on its per-VMA lock (search excerpt only; the page returned 503; no number). Torvalds, 2007, put a fault at roughly 900 cycles and clearing at roughly 1,400 on a Pentium-M, so clearing was already the larger part. A 2022 kernel series reports about 9.2 bytes/ns for clear_page_erms on Icelake servers (search excerpt; page returned 403), which would be about 0.45 us a page. I found no published measurement of anonymous faults under cache pressure.",
+    "F10. Unusable rows, so nobody repeats them. rusage system time is too noisy to rank small effects: insitu-8 reads dearer than insitu-10 (1.171 against 1.115 us) while perf says the reverse (4,794 against 5,308). The one-core long-visit figure of 3,049 cycles a page counts munmap inside the bracket and reuses just-freed, probably cache-warm pages. The 1t stage counters do not say whether the output was fresh."
+   ],
+   "ideas": [
+    {
+     "id": "faults-1",
+     "name": "Split the fresh output into 1 MiB kernel mappings during the call, merge before returning",
+     "mechanism": "After the reservation, the caller stores to one output page (so later splits share one anon_vma), then sets MADV_SEQUENTIAL on every other 1 MiB extent while the workers plan their first blocks. A different flag makes each extent its own mapping, so workers faulting in different extents stop writing the same per-VMA lock line. After the last page is written, one madvise(MADV_NORMAL) over the range clears the flag and lets the kernel merge the pieces. The flag has no effect on how anonymous pages are filled. No page is requested early and no store moves.",
+     "new_premise": "The i9 'separate mappings' cell showed cheaper faults but was dismissed as needing separate allocations; one allocation can be split and merged again in place by an advice flag, so the public contiguous Vec keeps its address and layout.",
+     "nearest_closed": "contended-first-touch (STOP, 23 December): measured separate mappings, judged about 0.8 ms and not material, and proposed no way to have them inside one result. Not a prefault: no MADV_POPULATE_WRITE.",
+     "removes": "Two contended atomic writes a fault to one lock line shared by ten workers. Simulated share of touches that find the line last held by another worker: 0.991 for the whole mapping, 0.781 at 2 MiB, 0.353 at 1 MiB, 0.044 at 512 KiB (share.py). OBSERVED i9 value of full separation: 350 cycles a fault by perf (3 reps), 0.052 +- 0.051 us by rusage, 0.72 ms of wall; so 0.7 to 1.5 ms, times about 0.64 at 1 MiB = 0.45 to 0.95 ms. The i9 cell also separated page-table locks, which this does not fully do, so this is an upper estimate.",
+     "adds": "About 400 madvise calls before launch and one merge at the end. VM, 2 MiB extents, not evidence for the i9: 199 calls in 0.54 to 0.59 ms, merge of 399 mappings in 0.42 ms; 1 MiB doubles both. The split can overlap the first plans; the merge is serial. New unsafe on allocator memory, which needs the repository's B5 review. If the merge fails, the caller keeps many mappings and a later Vec growth copies: COUNTED on this VM, 204,786 faults unmerged against 0 merged, bytes correct in both. That would move cost to the caller, so merging is a hard condition.",
+     "net_ms_low": -0.6,
+     "net_ms_high": 0.8,
+     "basis": "Gross from i9 first-touch bundle (0.5.35, micro-benchmark, not the decoder); sharing SIMULATED; call costs from a 6.18 VM; merge behaviour on 6.8 not tested. Reproduce: SCRATCH/wave3/faults/{ft2.py,load.py,share.py,vma.c}; run './vma 2097152' and './vma 2097152 m'.",
+     "invariant": "Same allocation, pointer, length, bytes and CRCs. Before return the range is one mapping with its original flags. On any madvise error the call continues as shipped and still issues the clearing call.",
+     "falsifier": "Cheapest first: on kernel 6.8, split, fault from ten threads, merge, read /proc/self/maps; more than one mapping left kills it. Then the existing ft_probe with a 'split' arm at ten paced workers: stop if kernel cycles a fault fall by less than 150, or if split plus merge take more than 0.3 ms of serial time."
+    }
+   ],
+   "errors_in_campaign": [
+    "LEDGER.md section 4 and the task text say batching 32 faults took 2.6 to 7.5% off kernel cycles. That is the default build only. The 32-byte-aligned build in the same verdict.txt has 7.0% (x4) and 10.2% (distinct), so the observed range is 2.6 to 10.2%.",
+    "The same line says the gain was given back in user time. That holds on x4 (+2.4% and +2.9% user cycles). On distinct blocks user cycles moved +1.05% and -0.4%, less than the kernel gain, yet the default build's call was still 1.0% slower. So user cycles alone do not explain the distinct result.",
+    "LEDGER.md section 4 pairs 1,040 cycles a fault with 4.9 ms. They come from different baselines: 4.9 ms uses kappa 4,214 over 218,452 faults, scratch included (1,094 cycles each). At 5,308 less 4,270 over the output's 204,786 pages it is 4.3 ms.",
+    "The 5,308 against 4,270 comparison is not at equal memory load: 25.4 against 9.4 GB/s. LEDGER.md lists the 1,040 as unknown without saying so. The micro-benchmark's own unpaced cells, in the same bundle, reach 6,374 cycles at the ceiling."
+   ]
+  }
+ },
+ {
+  "label": "safety",
+  "result": {
+   "lens": "safety",
+   "findings": [
+    "VERDICT: exact and safe. I found no counterexample to stage-pools-v2.patch, by reading every use of the lent buffers or by stress. I propose no repair. Basis: the findings below. All counts are COUNTED on this VM. Nothing here was timed and nothing was run on the i9.",
+    "OWNERSHIP (read). src/placed.rs has forbid(unsafe_code), which covers the whole pool, and the patch adds no unsafe. give() moves the Vec out with mem::take, so an early return leaves an empty Vec: safe code that read it later would see length 0, not another block's bytes. I found no raw pointer kept across a hand-over. The pointers from RankQueues::begin go to the worker's own spill and end inside front(). Tiles, bands, spelling, offsets, lens, inline16, rle_meta, spill.next, spill.cuts and heads stay with the worker and hold indices or counts, not addresses.",
+    "CONTENTS AND LENGTH (read). Symbols: read_item_compact_with_scratch clears the buffer and reserves MAX_SYMS. Queues: front() resizes to at least max_len+16+SPARE and links only chunks it has taken; try_program resizes to n+16. Strips: clear plus reserve(3*strip_cap), then set_len after the writes. Links: resized to max(5ns+4*nodes_most, m), the first 3ns words are copied in, the image and node headers are written before use, and all m links are written before the chase. The shipped code already met another block's leftovers in each of these, and none relies on zeros.",
+    "AFTER THE QUEUES GO BACK (read). capture(), edited_length() and record() receive only the Kernel (links, dictionary, rle_meta), the program and buf.pre. They cannot reach the queues or strips. The heads are stale by then, but only wire_fwd_edges reads them.",
+    "run_ranks RETRY (read and tested). seat_strips recopies the same r.strips, which that route never lends, and wide(ns) gives the same answer, so expect(\"seated once\") cannot fire. The test settled_ranks_build_again_after_a_spent_walk covers it and passes, also with debug assertions and overflow checks on.",
+    "STRESS (COUNTED). In a private copy, every returned buffer had its whole capacity filled with a pattern or pseudo-random words, was given a random length from 0 to its capacity, and one time in four was replaced by another allocation of random capacity. The buffer lent next was picked at random. Result: 3,090 decodes, 0 differences, built with debug assertions and overflow checks, at 1, 2, 3, 4, 5 and 10 workers. Files: w0, w1, records, random, text, mixed blocks, runs-185k, streams at levels 1 to 9 both ways, 60 mixed streams, zeros, blocks whose RLE1 more than doubles, and wikidata x1. Half the decodes in the main loops started from a small first reservation, to force growth epochs. Reproduce: SCRATCH/wave3/safety/{patch.py,make.py,go.sh,run/src/main.rs}, output in s-*.txt.",
+    "FORCED REFUSALS (COUNTED). Refusals were injected before the links are seated, after the strips go back, after construction with the queues still held, after the queues go back, in the older try_program capture (a second refusal of the same block), and by declining the front. The refusal runs include many blocks refused in one call and every capture refused. Same bytes throughout.",
+    "PANIC, POISON, CANCELLATION (COUNTED and read). Random panics inside borrows and after hand-overs over 624 decodes, about 210 of which fell back to production: same bytes, no hang. Shelf locks recover from poison, are never nested, are never held across a wait, and cover one push or pop, so there is no deadlock. A panicking worker's buffers are simply dropped.",
+    "DAMAGED INPUT (COUNTED). 840 damaged copies (bit flips, truncations, insertions, 64-byte garbage, damaged tails, false magics) with fouled buffers and forced refusals gave the same bytes or the same error text as single-thread decode. Outputs: s-dmg.txt.",
+    "ADDRESS SANITIZER (COUNTED). The same stress built with -Zsanitizer=address: 657 decodes including plain, fouled, refused, panicking and damaged runs, 0 reports, 0 differences. It catches heap overruns, not reads of stale bytes inside a buffer; the fouling covers those. Memory sanitizer and Miri were not run.",
+    "32-BYTE-ALIGNED BUILD: this was on the proto README's 'not done' list and is now done. Flags come from .just/ and the i9 scripts: RUSTFLAGS='-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp'. 351 passed, 0 failed, 7 ignored. The ignored wikidata_x4_programs_accepted, which also refuses every capture, passes too. The flags took effect: jumps crossing or ending on a 32-byte boundary in this crate's functions fell from 10,758 to 65 of about 90,700. The plain release build also passes 351.",
+    "FEATURE SETS (COUNTED). clippy -D warnings is clean on the default set, no default features, out-scratch-flat+par-fused, program-ranks, front-ranks, front-ranks+pooled-division+trace, and every feature except python (its crates are not available offline). aarch64 was not compiled, because the target is not installed here.",
+    "EXTRA WORK FROM A HOSTILE FILE is small and bounded. A worker can be asked to read a block twice only if it gave its symbols back before the flag was set, so at most one block a worker a call, ten in all. The most seen in one decode was 4, on double.bz2 at ten workers. Instructions for a one-block file whose only block is refused, shipped against patched (callgrind, including output hashing): 97.15M to 98.86M, 59.42M to 60.94M, 107.22M to 109.28M, which is 1.8 to 2.6% more.",
+    "NATURAL FILES CAN REFUSE. Data with many long byte runs, where RLE1 more than doubles a block, refuses captures without any attack. After the first refusal no block in that call returns its symbols early, so such files lose part of the saving. The bytes are unaffected, and Wikidata x1 and x4 never do this.",
+    "PEAK MEMORY is not worse. By reading, each worker holds at most one buffer of each kind and makes one only when the shelf is empty, so there are at most as many of each as workers, each within the shipped bound. COUNTED at ten workers, three runs each, maximum resident size shipped against patched: x1 272 against 264 to 266 MB; double 103 to 106 against 103 to 105; 60 mixed streams 53 to 54 against 48 to 53; mix 24 to 25 against 18 to 20; text-x8 161 to 164 against 162 to 165 (level within scatter). The column route never touches the lent links or queues, so it cannot add a buffer a block.",
+    "SMALL BLOCKS: a buffer shortened by a small block is lengthened by the next large one, with the new tail zeroed, exactly as the shipped worker did. A longer buffer from a higher-level stream only gives the spelling tape more room. That can change which route a block takes, never its bytes."
+   ],
+   "ideas": [],
+   "errors_in_campaign": [
+    "proto/README.md lists 'the 32-byte-aligned build, an independent reading of the patch' as not done. Both are now done: 351 library tests and the ignored x4 test pass in the aligned build.",
+    "proto/README.md says 'No block of any file here was read twice'. That is true of its files, but it should add that ordinary data can cause it: any block whose RLE1 more than doubles its length refuses its capture after the symbols went back, and that call then stops lending symbols early. Example: SCRATCH/wave3/safety/d/double.bz2 (COUNTED: 93 second readings in 60 decodes, same bytes)."
+   ]
+  }
+ },
+ {
+  "label": "beyond",
+  "result": {
+   "lens": "beyond",
+   "findings": [
+    "Paths: D = SCRATCH/wave3/beyond. Simulator D/beyond.c (a copy of stage3.c with per-unit frames; env G, FRL, WH, BATCH, TMAP). Use D/beyond4, or D/beyond5 for the hold arms. Run D/arm2.sh OUT < arms; arm lists are a1 to a11, rows o1 to o11. Prototype source D/src4, patch D/arena.patch (366 lines, on top of the instrumented v2), binary D/tgt/release/run3. Units throughout: scratch lines from DRAM per block, SIMULATED; faults beyond the output, COUNTED on this 4-CPU VM with 10 threads.",
+    "1. MAIN RESULT. Two structures are already lists of fixed pieces: rank queues (2 KiB chunks) and the word tape (512 B pages, 96 segments, about 4 pages a segment). If a tape page is made 2 KiB, both can come from one last-in-first-out pool of 2 KiB frames for the call. No contiguous kernel changes. The old bound's objection (segmented buffers in kernels that assume contiguous ones) does not apply to these two.",
+    "2. LINES, SIMULATED, ten workers, frame arena on top of v2. Each entry is shipped / v2 / arena. LRU: file 15,872 / 9,443 / 6,488; shuffle 1 15,514 / 10,706 / 6,268; shuffle 2 16,381 / 11,879 / 8,217. QLRU: file 14,047 / 8,914 / 4,875; shuffle 1 14,187 / 9,457 / 5,361; shuffle 2 14,905 / 10,449 / 6,309. Random: file 19,774 / 16,449 / 12,088; shuffle 1 19,975 / 16,487 / 11,681; shuffle 2 20,750 / 17,928 / 13,225. It saves 7,525 to 9,384 against shipped and 2,955 to 4,806 against v2, with the same sign in all nine cells. Eight workers, LRU file: 12,194 / 6,420 / 4,001. Four: 2,763 / 2,310 / 1,014. Shipped and v2 figures are the campaign's rows; my rerun of v2 gave 9,815 on LRU file, so expect about 4% noise. The unused tail of each segment is charged: segments were recovered from the order in which the finish reads the tape (D/seg.py), 164 frames a full block against 125 if packed.",
+    "3. PAGES, COUNTED, real code. x4: shipped 15,711 to 15,758; v2 14,429 to 14,835; arena 9,475 to 9,883 with a zero-filled 256 KiB word tape, 8,679 to 9,826 with a demand-zero 900 KB one. x1: shipped 13,127; v2 10,847 to 11,321; arena 6,682 to 7,823. Four threads, x4: 6,909 to 5,255. So the premise removes about 6,000 of the 15,700 pages on x4 and 5,300 to 6,400 on x1. The arena itself is 4,325 to 5,005 frames, 2,160 to 2,500 pages. Text is unchanged: 27,289 against 26,558 at ten threads, 14,978 against 15,035 at four.",
+    "4. WHERE THE PAGES WENT. The 1.42 MB zero-filled queue buffer of each worker disappears, because the induction's own word tape is all that is left in it. The 39 to 43 tape buffers of about 110 pages each become frames taken only when written. Keeping the shipped 1.42 MB buffer and its zero-fill (WTAPE=1424016) still gives 12,791 to 12,822 on x4 and 9,927 on x1, so roughly 2,900 pages come from the tape and about 3,000 from the queue buffer.",
+    "5. EXACTNESS. Output hashes match shipped on x4 and x1 at 10 threads, x4 at 4, and three other files at 10 and 4. The arena run also matched on x1 at 1. 60 damaged copies of the 110-block excerpt gave line-identical results to shipped (D/d0.txt, D/d4.txt). That damage run predates two later edits: the 256 KiB word tape and the relaxed page-count test. Library tests were not run; the prototype uses a static and asserts one call at a time.",
+    "6. RELEASING AS CONSUMED PAYS NOTHING. The same arena with every frame held to the end of its stage: LRU file 6,216 (released at last use: 6,488), QLRU shuffle 1 5,507 (5,361). So queue chunks need not return during wiring, nor tape pages during spelling, and a finishing worker does not need to feed a planner that is chasing now. What pays is that frames have no size and no type: a tape is written over whatever queue or tape died last. Bulk return at stage end is simpler and needs no change to the queue reader.",
+    "7. WHOLE BUFFERS SHARED BY ELEMENT TYPE DO NOT HELP. LRU file, against v2 at 9,443 to 9,815: queues and tape from one stack of byte buffers 10,073; symbols, queues and tape together 10,618; tape alone lent whole at the chase 10,062. Buffers of different sizes on one stack put cold tails under the larger user. No type punning is needed for the frame version: both users hold bytes.",
+    "8. SEPARATE FRAME POOLS GET PART OF IT (LRU file). Tape in 512-byte pages, its own pool: 7,407. The same plus queue chunks in their own pool: 7,545. One shared pool, if segments packed perfectly: 5,156; with real segment waste: 6,488.",
+    "9. SYMBOLS returned page by page behind the reader gain nothing measurable: 4,960 against 5,156, packed segments, LRU file.",
+    "10. DECODER HEAP AND DICTIONARIES. Lending the dictionaries, putting symbols in the arena and drawing strips and links from one stack of words takes the arena from 6,488 to 5,323 (LRU), 4,875 to 3,918 (QLRU) and 12,088 to 10,318 (random). File order only; shuffles not run, so this is a lead, not evidence. The rest of the decoder's heap was not successfully tested: my unit map missed it in the one arm that tried.",
+    "11. CLOSE TO THE CLASS BOUND. All of symbols, queues, strips, links and tape as 64 KiB frames, each freed at its last use, gives 4,401 on this trace (LRU file). Links are the largest remainder in the arena: about 2,200 lines in LRU file order.",
+    "12. LOCKS. 23 lock operations a block with batches of 16 frames (COUNTED: 39,328 for 1,724 blocks; 315,392 frames taken). A batch of 128 in the hold arm costs 800 to 1,200 more lines (LRU file 7,407 against 6,216), so keep it small.",
+    "13. INSTRUCTION COST AND A TRAP. Callgrind, one worker, 45 blocks, no block read twice: 574.9 M against 569.0 M for v2, 132,000 more instructions a block. About 100,000 of these are in the front's hot loop, probably because the call to take a frame makes the compiler reload vector constants; I did not confirm that in the assembly. About 36,000 are the prototype's thread-local, RefCell and atomic bookkeeping. A production form must hand the front its frame numbers before the loop, without a call. Until then the prototype gives back up to about 45,000 cycles a block (ASSUMED at 3 instructions a cycle), 0.9 ms.",
+    "14. TWO REFUSAL RULES CHANGE. 'pages * page bytes > n' refuses small last blocks once a page is 2 KiB (one extra block read twice on two test files); in an arena the test is meaningless and was dropped. A 256 KiB word tape refused one x4 block; it must be allowed to grow.",
+    "15. SCRATCH IN OUTPUT PAGES NOT YET REACHED, argued only: hosting the arena in the last 10 MB of the output saves nothing, because the last ten or so blocks need scratch while that region is being written and the pages must then be bought elsewhere. Same end as edges-5.",
+    "16. PRIORITY BY WARM BUFFERS was not tried again (mix-3 is closed). After the hold result there is no reason to expect a time-critical handover."
+   ],
+   "ideas": [
+    {
+     "id": "beyond-1",
+     "name": "One pool of 2 KiB frames for rank-queue chunks and tape pages",
+     "mechanism": "One demand-zero byte arena for the call, cut into 2 KiB frames held in a last-in-first-out list with a small stash per worker (batch 16). The front takes a frame for each queue chunk and the chase takes one for each tape page (page size 512 B to 2 KiB). A block returns its queue frames when wiring ends and its tape frames when the finish ends. The induction's own word tape moves to a separate buffer of about 256 KiB that can grow. Built on top of stage-pools v2.",
+     "new_premise": "Two of the largest scratch structures are already linked lists of fixed pieces, so storage can be lent with no size and no type: a tape is written over whichever queue or tape died last, and nobody owns a buffer sized for the worst block.",
+     "nearest_closed": "Stage pools v2 (open) lend whole typed buffers. #3936 overlays O1 to O4 work inside one worker and lend raw memory. #3987 (parked) has the demand-zero queue, about 1,260 to 1,390 of these pages, and small buffers for short blocks. #4104 owns the tape's layout and zeroing. mix-4 lent the tape whole. Do not add this to any of them. What is new is the shared frame. The full page saving overlaps #3987 and #4104.",
+     "removes": "SIMULATED: 7,525 to 9,384 DRAM lines a block against shipped, 2,955 to 4,806 against v2, same sign under three policies and three orders. COUNTED on the VM: about 6,000 of 15,700 faults on x4 and 5,300 to 6,400 of 13,100 on x1. The ten 1.42 MB queue buffers and all large tape buffers go.",
+     "adds": "About 206 frame takes and gives a block on average and 23 short locks (COUNTED). 132,000 more instructions a block in the prototype, of which about 100,000 are a code-generation accident to be designed out. An indirection at each chunk and page boundary. 15,000 to 23,000 cycles a block is a fair target (ASSUMED).",
+     "net_ms_low": 0.3,
+     "net_ms_high": 6,
+     "basis": "Lines: 7,525 to 9,384 at 12 to 25 net cycles (BORROWED 17 to 32 for DRAM less 5 to 7 for the L3 hit), less 8,000 to 45,000 cycles of cost, over 52,500: 0.9 to 4.3 ms. Pages: 4,500 to 6,200 fewer (the i9 has fewer programs alive than this VM) at 1.09 to 1.14 us over ten workers plus 0.14 to 0.2 us each in the lone free (OBSERVED at 0.5.35): 1.1 to 1.9 ms. The low end of 0.3 is the lowest line prices on record with the prototype's cost kept; the centre is about 3. Over v2 alone: about +0.8 to +3.8. On x1 the pages alone are 1.4 to 1.9 of 36.4 ms.",
+     "invariant": "A frame has one owner from take to give, and each stage writes a rank or code before any reader reaches it, as today. Queue reads follow the block's own chain and tape reads its own page list, so frame numbers never affect values. A failed attempt returns its frames and the block is read again from the same bits. Safe form: frames are exclusive slices from chunks_exact_mut moved through a mutex. The front's existing unsafe stores then need a restated bound (chunk plus 16 guard ranks lie inside one frame). An offset-based arena, as built, needs a full B5 argument.",
+     "falsifier": "On the i9 at ten threads, x4: fewer than 4,000 faults saved against 0.5.38, or controller reads not at least 0.25 GB below shipped, or no time gain over v2 beyond its interval. Before that: stop if a clean build still adds more than 30,000 instructions a block over v2."
+    },
+    {
+     "id": "beyond-2",
+     "name": "Lend dictionaries and join strips to links, on top of the arena",
+     "mechanism": "The slot, width and long-word vectors come from a small stack at construction and return when the finish ends, instead of being swapped between decoder and program. Strips and links share one stack of word buffers. Symbols are optional: in the arena they would need the symbol decoder to write in pieces.",
+     "new_premise": "Dictionaries are live only from induction to the end of the finish, yet every decoder and every waiting program keeps a set.",
+     "nearest_closed": "mix-2 (decoder belongs to the plan) moved whole decoders and left the program's dictionaries in the program buffer.",
+     "removes": "SIMULATED, file order only, all three changes together: 1,165 lines (LRU), 957 (QLRU), 1,770 (random) beyond beyond-1. In the replay, dictionary pages fall from about 990 to 610.",
+     "adds": "Three Vec moves and up to two more locks a block.",
+     "net_ms_low": 0,
+     "net_ms_high": 0.9,
+     "basis": "957 to 1,770 lines at 12 to 25 net cycles less about 2,000 cycles (ASSUMED), over 52,500 gives 0.2 to 0.8, plus up to 0.1 for about 400 pages. The low end is zero because no shuffle was run and one value is under the 1,000-line rule.",
+     "invariant": "The same Vecs are cleared and refilled by the constructor before use. Only their owner changes, in safe code.",
+     "falsifier": "Under two shuffles and three policies, any order saves fewer than 500 lines or changes sign."
+    },
+    {
+     "id": "beyond-3",
+     "name": "Return pieces as they are consumed (negative result)",
+     "mechanism": "Queue chunks go back while wiring reads them, tape pages while spelling reads them, and symbols behind the front's cursor, so that another worker can reuse them before the stage ends.",
+     "new_premise": "A list of small pieces can be freed at last read instead of at the end of the stage.",
+     "nearest_closed": "The wave-2 bound: 64 KiB frames freed at last use.",
+     "removes": "Nothing beyond beyond-1. Holding frames to the stage's end gives 6,216 against 6,488 (LRU file) and 5,507 against 5,361 (QLRU shuffle 1). Symbols by page: 4,960 against 5,156.",
+     "adds": "A release call at every chunk boundary in the wiring reader and at every page in the speller.",
+     "net_ms_low": -0.3,
+     "net_ms_high": 0.1,
+     "basis": "SIMULATED differences are within the noise of one arm; the cost is the extra instructions. Not recommended: build beyond-1 with bulk return.",
+     "invariant": "Each piece is returned after its last read; exact in the prototype.",
+     "falsifier": "Already met: the hold arms are level."
+    }
+   ],
+   "errors_in_campaign": [
+    "In stage3.c, STAGE bit 32 (decoder heap) does nothing on the real file. unit() returns 0 for every private page above 0 except 40 to 42 ('if (q > 0) return 0;') before the lines that map pages 1 and 2 to unit 5. Any arm run through this file with the heap bit set lent nothing. The published v2 rows use STAGE=30 and are unaffected. I did not check whether wave 2's decoder-pool figures came from this file.",
+    "Wave 2's bound says it needs last-use release and segmented buffers in kernels that assume contiguous ones. For queues and tape neither holds: both are already lists of fixed pieces, and holding frames to the end of the stage gives the same lines.",
+    "The 2,877-line bound does not carry to the current traces. The same arrangement (symbols, queues, strips, links and tape as 64 KiB frames freed at last use) gives 4,401 on t3 in LRU file order.",
+    "FRONTIER.md treats page savings from scratch as either #3987's demand-zero change or small buffers for short blocks. A pool of frames removes about 6,000 pages on x4 by a third route, mostly by having no worst-case buffer, so 'what can go is at most about 4 ms' is more reachable than the closed table suggests.",
+    "proto/README.md reports v2's faults on x4 as 14,573 to 15,157. My four runs gave 14,429 to 14,835, one of them just below that range. This is not an error, but the range should be widened."
+   ]
+  }
+ },
+ {
+  "label": "price",
+  "result": {
+   "lens": "price: independent check, composition and pricing of the stage pools (v2)",
+   "findings": [
+    "F1 REPRODUCED (SIMULATED). 17 of the 18 shipped and v2 rows of proto/README's main table come out to the line with stage3; I did not wait for shipped, LRU, shuffle 2. Examples: LRU file 15,872 -> 9,443; QLRU file 14,047 -> 8,914; random file 19,774 -> 16,449; random s2 20,750 -> 17,928. Repro: wave3/price/arms.repro, r.repro, printed by proto/tab.py. All paths below are under SCRATCH/wave3/price.",
+    "F2 LAYOUT IS NOT THE SOURCE OF THE SAVING (SIMULATED). Control: v2's own trace and buffer numbering, but every buffer kept by its worker (OWN=1 in rp/stage4.c). It gives 15,601 (LRU file), 13,432 (QLRU file), 19,820 (random file) and 15,006 (LRU s1) against shipped 15,872 / 14,047 / 19,774 / 15,514. Lending alone therefore saves 6,158 / 4,518 / 3,371 / 4,300 lines. Trace and layout account for 271, 615, -46 and 508. Shifting each lent buffer inside its page (SHIFT=1) gives 16,355 against 16,449. New page placement plus 20% speed jitter saves 4,082 (file order) and 2,761 (a third shuffle), random policy.",
+    "F3 REAL CALL (SIMULATED). All 1,724 blocks, cold caches, ten workers starting in phase, the real end, 20% speed jitter, random policy: 20,381 -> 16,375 lines a block, saved 4,006; written back 31,714 -> 28,326. Start and end do not break the saving. One policy, file order only. Repro: LIM=1724 N=932 WARM=0 JIT=0.2, r.lim.",
+    "F4 PREFETCH (SIMULATED). 71 to 73% of the saved lines are misses in a followed stream (same 4 KiB page, steps of at most 2 lines, from the 4th access). LRU file 4,683 of 6,429; QLRU file 3,665 of 5,133; random file 2,411 of 3,325. With an ideal 4-line-ahead streamer (PF=4, random file), total scratch lines from memory fall 21,745 -> 17,689 (4,056 saved), but only 679 of those are demand misses; the other 3,377 were prefetched. So v2 buys mostly bandwidth. If followed lines cost about 3 cycles, v2 is worth about nothing.",
+    "F5 THE I9 HAS NOW PRICED THIS KIND OF LINE (OBSERVED, source a60552acc, run-20261226T191212Z on origin/evidence, tar sha256 0e7f4aaf...). A2 reads 172.1 [153.9, 190.3] MB more than base, 2,886 lines a block, and writes 21 MB less. It costs +9.59 [4.55, 14.63] core-ms of user time over 96 pairs, which is 17.5 [8.3, 26.6] cycles a line. jcc32 build: +7.74 core-ms, 14.1 cycles. Memory-stall counter: +57.9M cycles, 21.5 [12, 31] a line over 6 pairs. Wall +0.56 [0.24, 0.88] ms. A2 also drops 2.09M zeroed lines (133.65 MB, its own ledger), so the gross price is higher: about 20.6 at an ASSUMED 4 cycles a zeroed line.",
+    "F6 WHY THAT PRICE TRANSFERS (inference). A2's extra lines are first stores into a cold page tape. v2's saved lines are first stores into cold symbols, queues, strips and links. In the replay 75% of tape misses are in followed streams, the same share as v2's saved lines, so the prefetch discount is already inside 17.5. The 3-cycle price (#3666) does not fit this observation. The 17-to-32 range is supported at its lower half for the gross price.",
+    "F7 WHICH POLICY THE I9 RESEMBLES. Base scratch reads are 18,416 to 19,211 lines a block and A2's 21,302 to 22,097, after 0.22 GB for output and one or two input passes (OBSERVED reads, derived split). Replay of A2's decoder with buffers never lent: random 19,062, LRU 15,318, QLRU 13,136. Shipped under random plus the ideal streamer is 21,745. The random rows fit best, so v2's likely saving is 2,800 to 4,100 lines a block, not 4,500 to 6,400. An LRU cache of 14 MB effective also fits (shipped 21,522, saving 6,517), so the higher figure is unlikely, not excluded.",
+    "F8 THE REPLAY MISSES A2'S SIGN. It gives A2 555 to 911 fewer lines a block; the i9 read 2,886 more. S4 in PREDICTIONS-2 fails. Likely cause (inferred): the shipped tape is zeroed by memset, a string store that does not read memory, as the kernel's page clear does not (1.06 KiB read against 4.12 written a page, OBSERVED); the replay charges a read for every such line. In v2 the only similar copy is strips into links: 488 -> 377 lines from memory, so about 111 of the saved lines may not be reads. Negligible for v2.",
+    "F9 A2 ON TOP OF V2 (COUNTED). Four hunks conflicted, all argument lists. Resolved as a2-on-v2.patch, which applies on v2. x4 and x1 at ten threads give the shipped bytes in every run; 180 damaged inputs (90 at 10 workers, 90 at 4) give the same bytes or error as the shipped source; 352 library tests pass, 7 ignored. Traced with lackey and cut with cutA.py.",
+    "F10 FAULTS (COUNTED, 4 shared CPUs under other agents' load, ten threads, 14 randomised rounds in fresh processes, two sets). v2 less shipped: x4 -7 +- 340 (8 rounds) and -165 +- 443 (6); x1 -209 +- 173 and +103 +- 191. v2+A2 less shipped: x4 -447 +- 186 and +170 +- 394; x1 -74 +- 120 and +89 +- 319. Values are mean +- standard error. No change in faults is resolved in either direction. The stop line of 500 more is not reached by any mean.",
+    "F11 V2 WITH A2 (SIMULATED). Saved against shipped, file / s1 / s2: LRU 6,345 / 5,069 / 3,209; QLRU 4,950 / 5,123 / 3,298; random 4,830 / 3,509 / 3,961. Against v2 alone the change runs from -1,294 to +1,498 with both signs: no line saving shown. A2 is a STOP on the i9 and slower by 0.56 ms, so do not stack it.",
+    "F12 V2 WITH LATE (SIMULATED). Against v2, file / s1 / s2: LRU -1,897 / +142 / -1,719; QLRU -1,060 / -1,349 / -1,477; random +272 / +133 / -268. LATE alone, file order: +391 / +456 / -177. LATE is not worth having with v2 and usually harms it.",
+    "F13 V2 WITH SMALLBUF (SIMULATED). Against v2: LRU +380 / +857 / -534; QLRU +1,288 / +607 / -1,160; random +526 / +478 / -215. The sign depends on order, so it is not evidence. Its case is faults only, and it belongs to parked #3987.",
+    "F14 V2 WITH LINKS HOSTED, IN PLACE OF THE LINK POOL (SIMULATED, places known in advance). Against v2, scratch plus output lines: LRU +1,091 / +3,820 / +3,526; QLRU +676 / +2,027 / +2,159; random +2,081 / +3,313 / +3,687. The only pair with one sign in all nine cells. About 6,000 output lines a block move from L2 to L3 hits, so the net at the middle price is +0.1 to +1.4 ms over v2, median 0.8, before leases and misplacement. Overlap in file order: host alone 5,147 / 2,729 / 4,027 plus v2 6,429 / 5,135 / 3,332, together 7,520 / 5,811 / 5,413, so 26 to 35% of the sum is counted twice. Hosting is another session's.",
+    "F15 ALL FOUR (SIMULATED). v2 with host, LATE and SMALLBUF saves 6,536 to 9,525 lines against shipped, 15 to 1,480 more than v2 with host. LATE and SMALLBUF add little once links are hosted.",
+    "F16 COSTS THE README LEAVES OUT (SIMULATED counts, ASSUMED prices). v2 raises L3 hits by 3,030 to 7,469 a block. In LRU file that is 1,040 more than the lines saved: former L2 hits, lost because buffers change cores. About 51 lines a block also come dirty from another core (own scratch 44 to 48, links 7), some 3,000 to 5,000 cycles at 60 to 100 each.",
+    "F17 PREDICTION FOR X4, TEN WORKERS, v2 LESS SHIPPED. Reads -0.20 GB (range -0.12 to -0.38). Writes -0.18 GB (-0.14 to -0.39). Both -0.38 GB (-0.26 to -0.77). From base 1.414 and 1.840 GB (OBSERVED medians) that is about 1.21 read and 1.66 written. Basis: 59,648 bytes per line a block; centre from the random rows, far end from LRU file.",
+    "F18 SMALLEST I9 COUNT THAT REFUTES IT. x4, ten unrestricted workers, shipped and v2, 6 interleaved rounds, 12 calls, perf uncore_imc/data_reads/ and data_writes/ around the call. Base reads vary by 0.19M lines, 12 MB, between calls (OBSERVED, n=24), so 6 pairs resolve about 20 to 30 MB if v2 is as steady; A2 was not (44 MB). Refuted if reads fall by less than 0.12 GB (2,000 lines a block, the frozen stop line) or reads plus writes by less than 0.25 GB. It decides the count only. Time needs about 96 pairs, which resolved +-0.32 ms here.",
+    "F19 NET FOR V2 ON X4, SIX OR MORE CELLS EACH. Net = lines saved x p, less added L3 hits x h, less locks and cross-core lines, over 52,500 cycles. LOW -0.05 to +0.27, take 0.0 ms: p 11.4 (lower end of the A2 interval plus 3.1 for zeroing), h 7, 13,000 cycles. MIDDLE 0.6 to 0.9 on random rows, 1.0 to 1.5 on LRU and QLRU, take 0.8 ms: p 20.6 (A2 point plus 3.1), h 6, 7,000. HIGH 1.3 to 1.7 on random, 2.2 to 3.1 otherwise, take 1.7 ms: p 32, h 5, 5,000. At 3 cycles a line it loses 0.03 to 0.18 ms. h, locks and the zeroing credit are ASSUMED. Saved write-backs are not priced. Repro: python3 -B price.py.",
+    "F20 NOT DONE. No i9 run of v2. The prefetch model is ideal in timing and was run on one policy and order. The real-call run and the seeds are random policy only; LATE, SMALLBUF and hosting alone are file order only; A2 never lent was priced on file order. I deleted the 0.5 GB cut trace and the build folders after use; avi/, tr/ and cutA.py rebuild them in about 20 minutes."
+   ],
+   "ideas": [
+    {
+     "id": "price-1",
+     "name": "Stage pools v2, priced from the i9's A2 run",
+     "mechanism": "Symbols, rank queues, strips and links are lent to a block by stage from stacks the workers share, so the next block overwrites lines still in L3 instead of fetching dead ones from memory. Unchanged from proto/stage-pools-v2.patch; only the price and the expected count are new.",
+     "new_premise": "The i9 has now priced a cold first store on this source: 17.5 [8.3, 26.6] cycles a line of user time from A2, on lines with the same share of prefetchable streams as the ones v2 saves.",
+     "nearest_closed": "None closed; it is the open item mix-1/mix-2. #3936's overlays attack the same lines and must not be added to it.",
+     "removes": "2,800 to 4,100 scratch lines from DRAM a block on the policy that best fits the i9 (up to 6,429 under LRU) and 2,300 to 3,400 write-backs (SIMULATED).",
+     "adds": "Eight short locks a block, about 51 lines a block fetched dirty from another core, 3,000 to 7,500 more L3 hits a block. No fault change resolved. No new unsafe.",
+     "net_ms_low": 0,
+     "net_ms_high": 1.7,
+     "basis": "SIMULATED lines times the OBSERVED A2 price (0.5.38 plus #4027), with ASSUMED L3-hit, lock and zeroing costs. Middle 0.8. Up to 3.1 if the L3 behaves as LRU, which the i9 reads make unlikely.",
+     "invariant": "Each stage sizes and overwrites everything it later reads; a buffer has one owner from first write to last read; a refused capture reads the block again from the same bits.",
+     "falsifier": "6 interleaved pairs of perf uncore_imc on x4 at ten workers: reads down by less than 0.12 GB, or reads plus writes by less than 0.25 GB."
+    },
+    {
+     "id": "price-2",
+     "name": "Stage pools for symbols, queues and strips, with links on the block's own output",
+     "mechanism": "v2 without its link pool; links live on the block's own destination once its length is published early.",
+     "new_premise": "In nine of nine policy and order cells the pair saves 676 to 3,820 lines a block more than v2, the only combination tested whose sign never changes.",
+     "nearest_closed": "decoder-composition--output-hosted-links-cliff, owned by another session. This is a composition result to hand to it, not a build proposed here.",
+     "removes": "5,411 to 8,629 lines from DRAM a block against shipped (SIMULATED).",
+     "adds": "About 6,000 output lines a block found in L3 instead of L2, early length, a lease on the destination, a rule for growth epochs, and v2's locks.",
+     "net_ms_low": -0.1,
+     "net_ms_high": 2.2,
+     "basis": "Net over v2, not over shipped. SIMULATED lines at the same prices as price-1; median 0.8 at the middle price. Leases and wrong places are not charged.",
+     "invariant": "The links' last read precedes the first output store to the same bytes, and the block's place is final before the links are written.",
+     "falsifier": "The same i9 count with a third arm: reads less than 0.04 GB below v2's."
+    }
+   ],
+   "errors_in_campaign": [
+    "proto/README.md, 'Faults beyond the output': 14,573 to 15,157 against 15,704 to 15,960 on x4, and 12,375 against 12,909 on x1, did not reproduce. Fourteen randomised rounds here give v2 less shipped -7 +- 340 and -165 +- 443 on x4, -209 +- 173 and +103 +- 191 on x1. The VM was loaded, so this shows the saving is unresolved, not absent. Say 'no change resolved'.",
+    "proto/README.md, '0.5 to 3.0 ms': the upper end is the LRU file-order row at the top price. The i9's reads fit the random rows best, which end at 1.7. The lower end leaves out the added L3 hits and the lines fetched dirty from another core; with those and the low end of the i9 price it is about 0.0.",
+    "proto/README.md's price line charges an L3 hit only for each line saved. L3 hits rise by more than the lines saved in 5 of 9 cells (for example 7,469 against 6,429 in LRU file), because lent buffers leave the L2 they were warm in.",
+    "PREDICTIONS-2.md S4 failed: A2 less base reads is +172 MB, outside the 80 MB allowed. replay/README.md's 'A2 removes stores, not lines: a tape that is zeroed and then written brings in the same lines' is contradicted by that count. The replay charges a memory read for lines zeroed by memset, which most likely do not read on the i9. Every replay row that contains a large memset or memcpy overstates reads there.",
+    "BOUNDS.md, 'The price of a line is as uncertain as the count' and FRONTIER.md's 'The i9 has not priced a line, and #4104's traffic run has not confirmed the count' are out of date. The run ended, S1 to S3 are inside their bands (1.414 read, 1.840 written, 3.254 GB), and A2 gives a price.",
+    "The 17-to-32 rule in BOUNDS.md is a gross price for a line fetched. The A2 run supports its lower half; its interval reaches down to 8.3 before the zeroing credit, so low ends computed at 17 are not low ends."
+   ]
+  }
+ },
+ {
+  "label": "refute:prior work",
+  "result": {
+   "check": "prior work (wave 3). R = /home/user/mibz2, P = R/research/composition-probes/fresh-output-pay-once, W = SCRATCH/wave3. Searched: frontier.py evidence, dead-ends.tsv, git grep over master and the remote branches of 22 to 26 December, wave-2.json, and the web for outside claims. No new replay, i9 run or timing. My nets are arithmetic on the lenses' SIMULATED lines and P/TRAFFIC.md prices. TRAFFIC.md changed during this check (commit 28c8123420e); I used the new text.",
+   "verdicts": [
+    {
+     "id": "price-1",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 1.7,
+     "reason": "I found no earlier build of one shared stack per scratch type on the direct route, so the arrangement is still unbuilt elsewhere. Its premise is prior. origin/research/output-residency:docs/journal/2026-12-23-direct-output-residency.md (#3936) showed 95% of these lines are written before they are read, and removed 38 to 56% with overlays inside one worker. Its i9 recipe never ran. The claimed new premise is a price, not a mechanism, and P/TRAFFIC.md already took the same price from the same run: 20 to 24 cycles a line, range 10 to 33, with no L3 hit to subtract. On the random rows (2,822 to 3,488 lines saved) with 5,000 to 13,000 cycles of locks, that gives 0.3 to 2.1 ms, centre 1.0 to 1.3. I keep 0 at the low end because about 0.95M of A2's extra reads have no known cause. In favour: dead-ends.tsv row 151 (pooled-buffer-affinity-i9, OBSERVED) found that shared last-in-first-out reuse beat writer affinity by 0.61 to 0.73 GB and 1.6 to 3.1%, for output buffers. A counter run is the right next step."
+    },
+    {
+     "id": "price-2",
+     "verdict": "weakened",
+     "net_low": -0.5,
+     "net_high": 1.5,
+     "reason": "This combines two known parts and has no new mechanism. Its stated premise, the only combination whose sign never changes, is false within this same wave: beyond-1 also keeps one sign in all nine cells. The ownership note is out of date. The hold decoder-composition--output-hosted-links-cliff now reads released = true, and its result is on origin/research/output-hosted-links-cliff at e25d1887: exact only at one worker, needing early length or wiring moved into the finish at ten. Related stops: arm Q3, early length, flat on the i9 at 1.0046 [0.9966, 1.0127]; chunk-congruent-placement arms 3 and 4, building inside the output pages, had no interval below 0.97 on a VM (dead-ends.tsv row 279). Leases, misplaced blocks and growth epochs are not charged, so I lower both ends. The net is over v2."
+    },
+    {
+     "id": "beyond-1",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 4.5,
+     "reason": "I found no earlier pool of frames shared by queue chunks and tape pages across workers. Four objections. (1) 'A tape is written over a dead queue' is #3936's arm O1, built and exact inside one worker. Tour and spelling in one 512 KiB pool of 512-byte pages is in R/research/composition-probes/quantum-tag-shared-pool-tour. (2) The part claimed as new is not shown. On LRU file order, frame pools kept separate give 7,407 (tape only, 512 B) and 7,545 (tape and queues); the shared pool gives 6,488. That is 919 to 1,057 lines on one order and one policy, at the campaign's 1,000-line threshold. Most of the gain over v2 is the tape lent in pages, close to OM2 and mix-4. (3) The framed path skips scratch.resize(bytes, 0), so it drops the tape's zero-fill. That is A2's change, which made the i9 0.56 ms [0.24, 0.88] slower, and TRAFFIC.md says the fill should stay. The replay charges that fill as reads. A2 removes 2,243 filled lines per full block, and TRAFFIC.md's first note put the correction at 0.13 GB, about 2,180 lines. The saving over v2 on random (4,361 to 4,806) may therefore be only about 2,200 to 2,600, and on LRU file (2,955) about 800. This is an estimate, not a rerun. (4) The pages overlap #3987, parked by the owner, whose 27% cut in the same faults gave 0.999 [0.954, 1.046] on x4 (VM). Keeping all scratch on the i9 gave 0.956 on x4, recorded as 5.87 ms for about 14,376 faults, so 6,000 faults cap near 2.4 ms. The 6.0 high end is not supported. Centre about 2 over shipped."
+    },
+    {
+     "id": "beyond-2",
+     "verdict": "refuted",
+     "net_low": -0.1,
+     "net_high": 0.6,
+     "reason": "Not established. It was run in file order only, and the QLRU value (957) is under the campaign's 1,000-line rule. Joining strips to links and adding symbols overlaps wave 2's mix-1 and mix-2 and #3936's O2 and O3. Lending the dictionaries alone was never run as its own arm, so the saving cannot be assigned to it. Reopen with a dictionaries-only arm on two shuffles and three policies, with the tape fill modelled as in P/claim/claimf.c."
+    },
+    {
+     "id": "beyond-3",
+     "verdict": "stands",
+     "net_low": -0.3,
+     "net_high": 0.1,
+     "reason": "It stands as a negative result. The rows are in W/beyond/o10: hold 6,216 on LRU file and 5,507 on QLRU shuffle 1, against 6,488 and 5,361. No earlier build found. It corrects wave 2's note that the bound needs last-use release. Only two cells were run."
+    },
+    {
+     "id": "faults-1",
+     "verdict": "refuted",
+     "net_low": -0.6,
+     "net_high": 0.4,
+     "reason": "No earlier build of a temporary split by advice flag was found, but the premise misstates the record. R/docs/journal/2026-12-23-contended-first-touch.md dismissed separate mappings on size, not because they need separate allocations: they 'recover only 0.8 ms, so a shared-mapping lock is not a material part', with overlapping intervals. That 0.8 is for full separation; the idea gets about 0.64 of it at 1 MiB, so 0.45 to 0.5 ms at the journal's figure, against about 1.1 ms of split calls and 0.8 ms of serial merge on the VM. The hazard is known too: R/research/composition-probes/whole-output-page-provisioning found that mappings split by madvise make every growing mremap fail with EFAULT, and output-page-domains (#3466) measured 2.84x from it. The merge was not tested on 6.8. MADV_SEQUENTIAL also changes how the kernel ages those pages (vma_has_recency, 2022 patch), so it is not wholly inert."
+    },
+    {
+     "id": "finding:safety:1",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "I found no prior record that contradicts it. The branch, dead-ends and wave-2 searches show no exactness failure for lending these buffers. The nearest recorded trap is the silent block-CRC bypass in the early-place patches on origin/research/decode-parallel-mc-scaling-20261226, and v2 does not publish a place early. I did not rerun the stress."
+    },
+    {
+     "id": "finding:safety:12",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "W/safety/lib-jcc.txt and lib-plain.txt each show 351 passed, 0 failed, 7 ignored. I did not rebuild."
+    },
+    {
+     "id": "finding:price:5",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The arithmetic holds: 9.59 core-ms at 4.9 GHz over 2.69M lines is 17.5 cycles. The campaign's independent score of the same bundle gives 172 MB and 22 [12, 32] stall cycles a line. It is a price for all of A2's changes together, not for a line alone: 0.95M [0.67, 1.23] of the extra lines have no known cause."
+    },
+    {
+     "id": "finding:price:6",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The transfer is an inference. P/TRAFFIC.md says the price is for lines stored in the chase's scattered order, and that lines written in sequence are unpriced and should cost less. Symbols and much of the links are written in runs. The 75% match in followed streams is SIMULATED on one policy."
+    },
+    {
+     "id": "finding:price:7",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "P/TRAFFIC.md reaches the same reading: 1.41 GB read, against 1.39 for random, 1.15 for LRU and 1.01 for QLRU after the fill correction."
+    },
+    {
+     "id": "finding:price:8",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The cause is likely but explains only part. The revised P/TRAFFIC.md puts it at about nine in ten and caps the fill's share at 111 of the 172 MB, because 16.9% of the tape is never stored by the chase. With the fill modelled as an unread claim, the replay gives A2 +61 to +102 MB. Earlier leads: ClaimDead and handoff H1 on origin/claude/kind-davinci-g6kqat, and the separate-tape loss of 1.014 in chunk-congruent-placement."
+    },
+    {
+     "id": "finding:price:11",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "It agrees with the i9 result and with TRAFFIC.md's rule that today's fill should stay. The same rule applies to beyond-1, which drops that fill."
+    },
+    {
+     "id": "finding:price:18",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "No i9 count of v2 or of #3936's overlays exists on any branch I searched, so this would be the first. It decides the count only."
+    },
+    {
+     "id": "finding:beyond:1",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Structurally right and not previously built across workers. Within one worker, a tour written over dead queues is #3936's O1, and both structures were already described as pages and chunks."
+    },
+    {
+     "id": "finding:beyond:2",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The arena rows are in W/beyond/o1 to o11 as reported. They charge the tape's zero-fill as reads in the shipped and v2 rows, which the i9 run contradicts, and the prototype removes that fill. Rerun shipped, v2 and arena with the claiming store in P/claim/claimf.c before using any difference. The prototype counts 23 locks a block; the replay's own rows show about 59 to 66."
+    },
+    {
+     "id": "finding:beyond:3",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Not contradicted, and larger than #3987's 27% cut (0.73 of base on x1 and x4 at ten threads, VM; origin/claude/project-thread-pioo0h). The two overlap and must not be added. The price lens could not resolve v2's own fault change under load, so repeat it with randomised rounds."
+    },
+    {
+     "id": "finding:faults:1",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Prior work already tried this explanation. origin/research/whole-call-pricing-0538, README and results/calibration.json, records that a single slope of fault cost against GB/s is refuted, and names worker count, the shared mapping lock and saturation together. F1's curve changes the worker count along with the load. At a fixed worker count, the lens's own load.py rows give slopes from 0.0015 (separate, 4 workers) to 0.021 us a fault per GB/s (separate, 10 workers). All are positive, so load is a real part. Its share of the 1,040 cycles is not identified."
+    },
+    {
+     "id": "finding:faults:7",
+     "verdict": "stands",
+     "net_low": -3,
+     "net_high": 1.6,
+     "reason": "The closure agrees with dead-ends.tsv rows 256, 257 and 261 (block prefault slower, 128 KiB prefault no gain, contended first touch STOP). I found no earlier i9 row for a plain-store touch order, so it is closed by a bound, not by a run. The range is the lens's own."
+    },
+    {
+     "id": "finding:faults:8",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0.2,
+     "reason": "The 0.0072 to 0.0114 slope comes from the mixed worker-count curve. Fixed-count slopes span 0.0015 to 0.021, a factor of 14, and origin/research/whole-call-pricing-0538 had already rejected a linear coupling. It would also double count the line price, as the lens says. Do not credit 0.6 to 1.3 ms to the stage pools."
+    },
+    {
+     "id": "finding:faults:9",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The three outside claims hold in search extracts; I did not open the pages. Wilcox's store-free page faults note says threads on one large mapping still contend on its lock. Torvalds, April 2007, gives about 900 cycles for the fault and 1,400 for the clear on a Pentium-M. Arora's June 2022 series gives 9.21 bytes/ns for clear_page_erms on Icelake, but on 2 MB preallocated pages in a VM, so 0.45 us for a 4 KiB page is an extrapolation. The statement that no published measurement exists was not checked."
+    }
+   ],
+   "missed": [
+    "beyond-1 repeats A2. W/beyond/arena.patch skips the tape's zero-fill when frames are on, and P/TRAFFIC.md says a change that gives the tape its own buffer and drops the fill repeats A2 (+0.56 ms on the i9). The beyond lens names #4104 as owner of the tape's zeroing but not this sign. A build must keep the fill or show on an i9 count that the frames are still in L3.",
+    "The value of sharing frames between queues and tape, over separate frame pools, rests on one order and one policy (919 to 1,057 lines). The deciding replay is separate against shared, with real segment waste, two shuffles, three policies and the fill modelled as unread. If separate pools do as well, the simpler design is the tape in pages from its own pool on top of v2.",
+    "origin/research/whole-call-pricing-0538 already reconciled the 4,270 against 5,308 cycles a fault and rejected a single bandwidth slope. It also gives a line price that rises with load: about 6 cycles at 1 GB/s, 15 to 17 at 16 GB/s, and 24 to 32 near 33 GB/s. LEDGER.md and the faults lens do not cite it.",
+    "The hold on output-hosted-links-cliff has been released. FRONTIER.md and the task text still call it another session's. Its branch says ten workers need the edited length before wiring, or wiring moved into the finish.",
+    "Any page or fault credit for beyond-1 needs the owner's condition on #3987: a revised scope with a separately justified material gain. #3987's first form, a separate tape vector, missed its count because short blocks spread tapes over about 40 buffers.",
+    "Merge conflict ahead: the b2v9 patch (#4111) edits src/open/outq.rs, src/open/out_tail_tour/program.rs and src/open.rs. v2 edits src/open.rs, and beyond-1 edits all three. Whichever lands second must be recounted.",
+    "origin/research/ten-worker-l3-residency has two related candidates to compare. C1 keeps per-worker spare buffers, the opposite of v2. C3 uses 512-byte first queue chunks because 64.4% of active queues fit in one chunk, which would not fit a uniform 2 KiB frame. C3 showed no net win at its ten-worker cache share."
+   ]
+  }
+ },
+ {
+  "label": "refute:price and exactness",
+  "result": {
+   "check": "price and exactness. I rebuilt the replay so the word tape's bulk zero-fill counts as \"not read\" (as the i9 A2 run showed) and so arms that no longer zero drop that sweep. I ran 40 arms: nine policy/order cells for shipped, v2, arena and arenaS, plus four other cache-size arms (one LRU pair at 14 MB, one random pair at 17 MB). Repro: SCRATCH/wave3/refute-price/{mk.py,r5.c,arm.sh,arms,arms2,out,out2,tab.py}. I also recomputed the i9 A2 rows from counts.jsonl, reran the v2 and arena binaries for faults, and reran vma and load.py. Nothing was timed on the i9 here.",
+   "verdicts": [
+    {
+     "id": "price-1",
+     "verdict": "weakened",
+     "net_low": -0.2,
+     "net_high": 1.7,
+     "reason": "The line saving holds. SIMULATED DRAM reads saved, fill not counted as a read: LRU 6,210 / 4,738 / 4,212; QLRU 4,806 / 4,501 / 4,100; random 3,359 / 3,390 / 2,678. No sign flip in nine cells. The price is too high. 17.5 cycles a line comes from A2's user time (+9.59 core-ms). A2's wall change is +0.56 ms [0.24, 0.88] over 96 pairs (+0.54 on the other layout), which I recomputed. At 52,500 cycles a block per ms that is 10.2 [4.4, 16.0] cycles a line of the call, about 13 with a zeroing credit (ASSUMED 3). At 13.3 a line, 6 an added L3 hit and 7,000 of locks, the net is 0.19 to 0.59 ms at 20 MB, 0.74 at 14 MB LRU. Centre is about 0.45, not 0.8. At the low price every cell is about zero or negative (-0.32 to +0.01). Saved write-backs (2,300 to 6,500 a block) are unpriced and are the main upside. Worth its i9 count, not a claimed gain."
+    },
+    {
+     "id": "price-2",
+     "verdict": "weakened",
+     "net_low": -0.3,
+     "net_high": 1.5,
+     "reason": "The line count has one sign in all nine cells, but the QLRU file cell (+676) is under the campaign's own 1,000-line rule. The net is not one-signed: price.py's low row gives -0.14, -0.03, -0.07 and -0.05 ms in four cells. The saving moves about 6,000 output lines a block from L2 to L3 hits. What a store that hits L3 costs on the i9 is listed as unknown in LEDGER section 4, and at 10 cycles instead of 6 it takes another 0.45 ms. Places are assumed known in advance; leases, early length and growth epochs are uncharged. The net is over v2 and must not be added to hosting's own figure. It belongs to another session: hand over the composition count only."
+    },
+    {
+     "id": "beyond-1",
+     "verdict": "weakened",
+     "net_low": 0.3,
+     "net_high": 3.6,
+     "reason": "The mechanism is real, but the lines over v2 are roughly double-counted. The replay charged a DRAM read for the tape's bulk zero-fill, which the i9 shows is not read, and the arena drops that fill. SIMULATED with that corrected, the arena saves over v2: LRU 1,323 / 2,307 / 2,445; QLRU 1,868 / 2,620 / 1,439; random 2,271 / 2,803 / 3,123. The claim was 2,955 to 4,806. Against shipped it is 5,539 to 7,533, not 7,525 to 9,384. The trace sweeps 3,336 lines a block against 2,242 on the i9 (133.65 MB / 932), so the true correction may be about a third smaller. Lines are worth 0.55 to 1.0 ms against shipped at 13.3 a line with 30,000 cycles of cost, or 0.03 to 0.73 over v2. At the low price they are -0.4 to +0.2. Pages are the stronger half. COUNTED again at ten threads: x4 9,154 to 10,058 against v2's 14,515 to 15,583; x1 7,632 and 8,126. The VM keeps more programs alive than the i9, so 4,000 to 5,000 is safer, worth 1.0 to 1.6 ms. Centre against shipped is about 1.8, not 3, and 6 is unsupported. Up to 1,700 of the pages are parked #3987's. The prototype's 132,000 extra instructions a block (COUNTED, callgrind totals 574.9M against 569.0M) stay charged until a clean build removes them."
+    },
+    {
+     "id": "beyond-2",
+     "verdict": "refuted",
+     "net_low": -0.3,
+     "net_high": 0.6,
+     "reason": "Its own falsifier fires. I ran the missing shuffles (SIMULATED, reads saved over beyond-1): LRU 1,092 / 1,160 / 440; QLRU 1,305 / 710 / 1,617; random 1,161 / 1,228 / 1,121. LRU shuffle 2 is under the stated 500-line stop, and there L3 hits rise by 2,891. The net then changes sign: -0.26 ms at 13.3 a line in that cell, 0.04 to 0.32 elsewhere. Most cells sit at the 1,000-line noise rule. Not worth a separate build."
+    },
+    {
+     "id": "beyond-3",
+     "verdict": "refuted",
+     "net_low": -0.3,
+     "net_high": 0.1,
+     "reason": "The proposer reports it as negative and the rows agree: hold 6,216 against release 6,488 (LRU file) and 5,507 against 5,361 (QLRU shuffle 1). My rerun of the released arm without the fill gives 5,878, so arm noise is about as large as the difference. Bulk return is right."
+    },
+    {
+     "id": "faults-1",
+     "verdict": "refuted",
+     "net_low": -1.2,
+     "net_high": 0.3,
+     "reason": "Its own costs cancel the gain. The upper gain at 1 MiB is 0.45 to 0.95 ms (OBSERVED 0.052 +- 0.051 us, barely above zero, times SIMULATED 0.64). I reran its program at 1 MiB (COUNTED on this VM, not i9 evidence): split 1.05 to 1.09 ms for 399 calls, merge 0.67 to 0.81 ms serial after the last write. The merge alone is more than twice its own 0.3 ms stop line. At 2 MiB the calls halve, but 0.781 of touches are still shared, so the gain is only 0.15 to 0.33. Sharing also matters less near full memory load: 6,374 against 6,216 cycles a fault unpaced, 158 instead of 350, and the call runs at about 75% of the ceiling. It adds unsafe code on allocator memory, and a failed merge moves cost to the caller."
+    },
+    {
+     "id": "finding:safety:1",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "I read the whole v2 patch and found no counterexample. Buffers move whole by mem::take through a mutex; placed.rs has forbid(unsafe_code); refusal re-reads the same bits; seat_strips is repeated before the retry. Logs show 'bad 0' in every stress block, 351 passed in the plain and 32-byte-aligned builds. Untested: aarch64 compile, thread sanitizer, Miri or memory sanitizer, x4 under fouled buffers (only x1), and later calls in one process. The ownership is safe code, so none of these reverses the verdict."
+    },
+    {
+     "id": "finding:safety:14",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "A worker re-reads only a block whose symbols it gave back before the flag was set, so at most one a worker a call. The s-*.txt logs fit: 93 re-reads in 60 decodes of double.bz2. This is a small price limit on odd files, not a correctness issue."
+    },
+    {
+     "id": "finding:price:2",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The control (same trace, buffers kept by the worker) isolates lending. My shipped and v2 rows reproduce to the line in all nine cells, and correcting the zero-fill changes v2's saving by only 34 to 356 lines."
+    },
+    {
+     "id": "finding:price:5",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The arithmetic is right: 9.59 core-ms over 2,886 lines a block is 17.5 cycles of user time. The wrong quantity is carried into the ms estimate: the same 96 pairs give 0.56 ms of wall, 10.2 [4.4, 16.0] cycles a line at the 52,500 conversion. System time moved -1.43 [-5.1, +2.3] core-ms and faults fell by 954. A2 also gives the tape its own allocation and copies small blocks, so not all of it is the price of a line."
+    },
+    {
+     "id": "finding:price:7",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The i9 read level does not pick the policy once the zero-fill is not read. SIMULATED shipped reads: random 20 MB 17,415 / 17,792 / 18,332; random 17 MB 19,767; LRU 14 MB 18,604. The i9 band is 18,416 to 19,211. LRU at 14 MB is inside it and saves 6,317 reads under v2; random at 20 MB is just below it and saves 2,678 to 3,390. So 'the random rows fit best' and 'the higher figure is unlikely' are not established. Carry 2,700 to 6,300 lines."
+    },
+    {
+     "id": "finding:price:17",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The corrected counts give 2,678 to 6,317 lines at 59,648 bytes, 0.16 to 0.38 GB fewer reads, inside its range of 0.12 to 0.38. The stop line of 0.12 GB is a fair test of the count. The centre of 0.20 leans on the random policy, which is not established."
+    },
+    {
+     "id": "finding:price:19",
+     "verdict": "weakened",
+     "net_low": -0.2,
+     "net_high": 1.7,
+     "reason": "price.py reproduces, but its middle row uses 20.6 cycles a line (user time plus a zeroing credit). With the wall-based 13.3 the middle is 0.19 to 0.59 ms in the nine cells. The credit, the L3-hit price and the lock cost are all assumed."
+    },
+    {
+     "id": "finding:price:10",
+     "verdict": "stands",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "v2's fault saving over shipped is unresolved. My five x4 runs of v2 gave 14,515 to 15,583, which overlaps the README's shipped range of 15,704 to 15,960 only nearly, on a differently loaded VM. Do not credit v2 with fewer faults."
+    },
+    {
+     "id": "finding:beyond:2",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "The 2,955 to 4,806 lines over v2 include 1,746 to 2,393 a block that are the shipped zero-fill, not reads. Corrected: 1,323 to 3,123, still one sign in nine cells. The lines-from-shipped figure falls to 5,539 to 7,533."
+    },
+    {
+     "id": "finding:beyond:3",
+     "verdict": "stands",
+     "net_low": 1,
+     "net_high": 1.6,
+     "reason": "COUNTED again: arena x4 9,954 / 9,591 / 10,058 / 9,290 / 9,154 against v2 14,751 / 14,515 / 15,426 / 15,583 / 15,032, same output hash where I printed it. The real saving over v2 is 4,900 to 6,300 here. For the i9 use 4,000 to 5,000, since fewer tape buffers are alive there."
+    },
+    {
+     "id": "finding:beyond:5",
+     "verdict": "weakened",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "Hashes match, but the prototype hands every worker an overlapping mutable slice of the whole arena, which is undefined behaviour in Rust, so matching output does not validate a shippable form. The damage run predates two edits, library tests were not run, and program.rs lost its forbid(unsafe_code). With the default 256 KiB word tape one block is refused and read twice on both x4 and x1 in my runs, so the reported page counts come from an arm with a refusal in it."
+    },
+    {
+     "id": "finding:beyond:13",
+     "verdict": "weakened",
+     "net_low": -0.9,
+     "net_high": -0.3,
+     "reason": "The count reproduces from the callgrind files. That 100,000 of the 132,000 instructions are a code-generation accident is a guess, not confirmed in assembly. A safe form also needs a slice lookup or bounds check at each page and a base lookup at each chunk, which nobody has counted. Charge 15,000 to 45,000 cycles until built."
+    },
+    {
+     "id": "finding:faults:1",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0,
+     "reason": "'Mostly memory load' depends on the reference point. The gap is measured from the paced ten-worker cell, but the load slope is taken between unpaced cells with different worker counts. From the paced cells themselves (load.py): shared 0.909 us at 9.4 GB/s, against 0.970 interpolated on the unpaced ramp at 25.4, is +0.06 us or about 300 cycles; separate 0.857 against 0.842 is slightly negative. That is 0 to 30% of the 870 to 1,100 cycles. A ten-worker interpolation up to 1.338 at the ceiling could explain all of it, but its shape is unmeasured. The cause stays unknown."
+    },
+    {
+     "id": "finding:faults:7",
+     "verdict": "weakened",
+     "net_low": -3,
+     "net_high": 1.6,
+     "reason": "Closing first-touch reordering rests on the block arm, not on the load explanation. That arm is solid: call time 1.025 [1.002, 1.049] on x4, 1.048 [1.026, 1.071] in the aligned build, 1.031 on distinct blocks. But it and the 128 KiB arm (0.991 [0.970, 1.013], unresolved) populate through a system call, not by ordinary stores, so the range for ordinary stores is an estimate with assumed exception and page-walk costs. Keep it closed for lack of a positive centre, not as a proved bound."
+    },
+    {
+     "id": "finding:faults:8",
+     "verdict": "refuted",
+     "net_low": 0,
+     "net_high": 0.3,
+     "reason": "The 0.6 to 1.3 ms coupling must not be added to v2. It uses the slope refuted above and overlaps the line price. The only direct i9 test does not show it: A2 moved 0.151 GB more (about 1.2 GB/s), which predicts +1.9 to +3.0 core-ms of system time, and the observed change is -1.43 [-5.1, +2.3] and -0.16 [-4.6, +4.3], with about 1,000 fewer faults."
+    }
+   ],
+   "missed": [
+    "Every replay row that removes or adds the tape's bulk zero-fill is wrong in reads unless the fill is counted apart. In the trace the fill sweeps about 3,340 lines a block, of which 1,746 to 2,461 are absent from the L3 at 20 MB (SIMULATED, r5 with SWEEP=1). The i9 census is about 2,242 swept lines a block, so the trace overstates the fill by about half, which nobody had noted.",
+    "The i9 A2 result bears directly on the arena, because the arena also stops zeroing the tape. A2 lost 0.56 ms by it. The arena avoids that only where its recycled frames are still in the L3: SIMULATED tape reads left in the plan and finish are 510 to 1,322 a block under LRU and QLRU and 1,729 to 2,179 under random. An arm that keeps v2 and adds only the queue half (chunks in frames, tape as shipped) would separate the two effects.",
+    "Saved write-backs are unpriced in every lens: v2 2,300 to 6,500 and the arena 7,100 to 10,700 lines a block against shipped. A2 cannot price them, because it moved reads up and writes slightly down. This is the largest open term on the upside.",
+    "The arena's page saving and its line saving need separate i9 readings (faults, then uncore reads). A single time result could not say which half paid, and the page half is mostly a first-touch and lone-free saving that parked #3987 partly owns.",
+    "Nobody tested v2 or the arena at ten workers for later calls in one process, where the allocator may hand back recycled memory, or on a file with several streams of different levels for the arena.",
+    "STAGE bit 32 in stage3.c is dead code on the real file, confirmed by reading unit(): it returns 0 for pages 1 and 2 before the line that maps them. The same line is in proto/count/stage.c. I did not establish whether wave 2's decoder-pool rows used it."
+   ]
+  }
+ },
+ {
+  "label": "rank",
+  "result": {
+   "ranking": [
+    {
+     "ids": [
+      "beyond-1"
+     ],
+     "name": "One pool of 2 KiB frames for rank-queue chunks and tape pages, on top of stage pools v2",
+     "x4_ms": "Against shipped, v2 included: +0.3 to +4.5, centre about +2.3. Over v2 alone: 0 to +3.2, centre about +1.5: pages about 1.1, lines about 0.4. My sum from the parts below, not a measurement.",
+     "why": "The only item in this wave that is new, exact in prototype and worth more than an i9 run's noise (96 pairs resolve about +-0.32 ms, OBSERVED in the A2 run).\n\n**Pages are the firm half (COUNTED by me on this VM: 8 randomised rounds, fresh processes, ten threads, same bytes in every run).** Faults beyond the output, less v2: x4 call 1 -5,085 +- 123, x4 call 2 -6,868 +- 176, x1 call 1 -4,758 +- 77, x1 call 2 -6,067 +- 252. Keeping the shipped 1.42 MB queue buffer still removes 2,029 (x4) and 1,934 (x1) on call 1. At the model's 0.26 us a scratch page (3.96 ms for 15,000 pages, data/model.txt), 4,000 to 5,000 pages are 1.0 to 1.3 ms.\n\n**Lines, with the tape's zero-fill counted as not read (SIMULATED).** Reads a block:\n\n| | shipped | v2 | shared frames |\n|---|--:|--:|--:|\n| LRU, file | 13,411 | 7,201 | 5,878 |\n| LRU, s1 | 13,444 | 8,706 | 6,399 |\n| LRU, s2 | 14,090 | 9,878 | 7,433 |\n| QLRU, file | 11,665 | 6,859 | 4,991 |\n| QLRU, s1 | 12,212 | 7,711 | 5,091 |\n| QLRU, s2 | 12,598 | 8,498 | 7,059 |\n| random, file | 17,415 | 14,056 | 11,785 |\n| random, s1 | 17,792 | 14,402 | 11,599 |\n| random, s2 | 18,332 | 15,654 | 12,531 |\n\nThat is 1,323 to 3,123 fewer than v2, one sign in nine cells. The claimed 2,955 to 4,806 is withdrawn.\n\n**The check's open question, shared against separate pools, is settled for sharing (SIMULATED by me, nine cells).** Separate 2 KiB pools for queues and tape read 675 to 2,059 more lines than one shared pool, median about 1,250, one sign in nine, but two cells (675 and 707) are under the 1,000-line rule. Tape frames alone save no reads over v2 (+591 to -1,661). Queue frames alone save -60 to +1,834. So the new part, storage shared across the two types, is what pays.\n\n**Release at stage end is as good as release at last use:** the held arm is -285 to +457 lines from it over nine cells. The queue reader need not change.\n\n**Against it:**\n- It drops the tape's fill, as A2 did, and A2 lost 0.56 ms on the i9 with about 0.95 M extra reads unexplained. I charge up to 0.5 ms for that.\n- The prototype adds about 132,000 instructions a block. About 90,000 are not frame work: the same binary with frames switched off costs 573.0 M against v2's 569.0 M over 45 blocks (COUNTED, existing callgrind files).\n- It is unsound Rust as written: overlapping mutable slices of the whole arena, a static, and program.rs loses forbid(unsafe_code).\n- Up to about 1,400 of the pages are parked #3987's.",
+     "next_check": "A clean build on v2, counts only, no i9:\n1. Frames are exclusive 2 KiB slices, moved through the shelf in batches of 16. The front gets its frame addresses before its loop. Frames return in bulk at stage end. The word tape can grow, so no x4 block is refused.\n2. Stop if it adds more than 30,000 instructions a block over v2, or saves fewer than 4,000 faults on x4 call 1, or reads more than v2 in any of the nine replay cells, or needs unsafe beyond restating the front's existing store bound.\n3. Then library tests, both builds, and the wave 3 stress and damage programs.\n\nOn the i9, read faults, memory-controller reads and wall separately, so the page half and the line half can be told apart. #3987's owner must be shown a revised scope first.\n\nReproduce my rows: SCRATCH/wave3/rank/{arms,arm.sh,out,tab.py} and {f.py,f.out}.",
+     "prototype_now": true
+    },
+    {
+     "ids": [
+      "price-1",
+      "finding:price:19",
+      "finding:safety:1"
+     ],
+     "name": "Stage pools v2 (built)",
+     "x4_ms": "0 to +1.7, centre about +0.8",
+     "why": "Exact, already built, no new unsafe. It saves 2,678 to 6,317 reads a block with the fill not read (SIMULATED), one sign in nine cells and in two other cache sizes.\n\n**The price dispute, settled.** The check's 13.3 cycles a line is too low: it credits a removed fill at 3 cycles, while the i9's own rows put a fill at 12 to 15. The same A2 wall time, with 13 cycles for each of 2,242 filled lines, gives about 20 a line. That agrees with 22 [12, 32] from load stalls. This price is already net of the L3 hit, so subtracting a hit for every line saved, as both lenses did, counts it twice. Only hits beyond the lines saved should be charged.\n\nAt 22 cycles the random rows give 0.9 to 1.3 ms and the LRU and QLRU rows 1.6 to 2.3. About half the saved lines are written in sequence and should cost less, which brings the centre back to about 0.8. The campaign's recorded 0.1 to 1.7, centre 0.9, stands.\n\nDo not credit it with fewer faults (unresolved) or with cheaper faults through lower memory load (refuted).",
+     "next_check": "No more building. Carry it as an arm of one i9 recipe beside the clean frame pool: shipped, v2, v2 with frames. Count first: 6 interleaved rounds of memory-controller reads and writes on x4 at ten workers. Stop if reads fall by less than 0.12 GB. Then 96 pairs for time.",
+     "prototype_now": false
+    },
+    {
+     "ids": [
+      "price-2"
+     ],
+     "name": "Stage pools with links hosted on the block's own output",
+     "x4_ms": "Over v2: -0.5 to +1.5, centre about +0.4",
+     "why": "A composition count, not a mechanism. It saves 676 to 3,820 lines over v2 in nine cells (SIMULATED), one of them under the 1,000-line rule, and 'the only combination whose sign never changes' is false because beyond-1 also keeps its sign. The price leaves out leases, early length, growth epochs and misplaced blocks. Arm Q3, the nearest i9 test of early length, was flat at 1.0046 [0.9966, 1.0127]. The hosted-links build is exact at one worker only.\n\nThe ownership note is out of date: its hold reads released = true, and the result is on research/output-hosted-links-cliff at e25d1887.",
+     "next_check": "Record the nine-cell table where the next holder of hosted links will find it. Reopen here only if someone shows a ten-worker form that writes links to a final place without publishing length early, and only as a comparison with beyond-1, which attacks the same lines more cheaply.",
+     "prototype_now": false
+    }
+   ],
+   "closed": [
+    {
+     "ids": [
+      "beyond-2"
+     ],
+     "why": "Its own falsifier fired. The check's rows give 440 reads saved over beyond-1 under LRU shuffle 2, below the stated 500, with 2,891 more L3 hits, so the net changes sign there. Most other cells sit near the 1,000-line rule. The dictionaries were never run alone. Reopens on a dictionaries-only arm that saves over 1,000 lines in all nine cells."
+    },
+    {
+     "ids": [
+      "beyond-3"
+     ],
+     "why": "Negative, and now over nine cells instead of two: holding frames to the stage's end reads -285 to +457 lines against releasing at last use (SIMULATED by me). Keep the bulk return in beyond-1."
+    },
+    {
+     "ids": [
+      "faults-1"
+     ],
+     "why": "Its costs exceed its gain. The gain at 1 MiB is 0.45 to 0.95 ms at most, from an i9 difference of 0.052 +- 0.051 us a fault. On the VM the split takes 1.05 to 1.09 ms and the serial merge 0.67 to 0.81, against its own 0.3 ms stop line. A failed merge moves cost to the caller, which the contract forbids. An earlier journal had already judged full separation immaterial at 0.8 ms."
+    },
+    {
+     "ids": [
+      "finding:faults:7"
+     ],
+     "why": "Closed: any reordering of first touches with 4 KiB pages. The i9 rows for asking a block at a time (1.025 [1.002, 1.049]) and 128 KiB at a time (0.991 [0.970, 1.013]) show no gain. For ordinary stores this is an estimate with a centre below zero, not a proved bound. Reopens if a kernel profile shows more than 600 cycles a fault outside clearing and allocation."
+    },
+    {
+     "ids": [
+      "finding:faults:1",
+      "finding:faults:8"
+     ],
+     "why": "'Mostly memory load' is not established. The curve changes worker count along with load, and at fixed worker counts the slope varies about 14-fold. Load is a real part of unknown size. The 0.6 to 1.3 ms credited to the stage pools through cheaper faults must not be used: it also overlaps the line price, and A2, which moved 0.15 GB more, showed no rise in system time (-1.43 [-5.1, +2.3] core-ms)."
+    },
+    {
+     "ids": [
+      "finding:price:7"
+     ],
+     "why": "The i9's read level does not pick the L3 policy. With the fill not read, LRU at 14 MB gives 18,604 lines, inside the i9 band of 18,416 to 19,211, and random at 20 MB gives 17,415 to 18,332, just below it. Carry 2,700 to 6,300 lines for v2, not only the random rows."
+    },
+    {
+     "ids": [
+      "finding:price:11",
+      "finding:price:12",
+      "finding:price:13"
+     ],
+     "why": "A2, LATE and SMALLBUF on top of v2: the sign changes with order, or the change is a loss. A2 is also slower on the i9 by 0.56 ms [0.24, 0.88]. SMALLBUF belongs to parked #3987."
+    },
+    {
+     "ids": [
+      "finding:beyond:2"
+     ],
+     "why": "The claimed 2,955 to 4,806 lines over v2 are replaced by 1,323 to 3,123. The rest was the shipped fill charged as reads."
+    }
+   ],
+   "stage_pools": "**Exact: yes, on everything available.** I read the whole patch and found no counterexample. Whole Vecs move by mem::take through a mutex, placed.rs forbids unsafe code, each stage sizes and overwrites what it reads, seat_strips is repeated before a retry, and a refused capture rereads the same bits. The logs agree (COUNTED, not rerun by me): 3,090 fouled decodes and 840 damaged inputs with 0 differences, 657 address-sanitizer decodes with 0 reports, 351 library tests passed in the plain and the 32-byte-aligned builds. A hostile file can force at most one extra block read a worker a call.\n\n**Worth: 0 to 1.7 ms on x4, centre about 0.8.** It is priced from the i9's A2 run and SIMULATED lines. Nothing about v2 has been measured on the i9. No fault saving may be claimed.\n\n**Before anyone asks for i9 time:**\n1. Build and count the clean frame pool first, so one recipe can carry shipped, v2 and v2 with frames. If the frame pool fails its count lines, v2 goes alone.\n2. Freeze the predictions: reads -0.12 to -0.38 GB, centre about -0.2; writes -0.14 to -0.39 GB. Stop on the count if reads fall by less than 0.12 GB. Only then run 96 pairs for time, with x1, text, records and four workers as guards.\n3. Compile for aarch64, which is not installed here.\n4. Correct proto/README.md: withdraw the fault saving, say that a file whose RLE1 more than doubles a block refuses captures and then stops lending symbols early, and mark the aligned build and the independent reading as done.\n5. State the base. v2 applies cleanly to origin/master d870a2a507e, whose src is unchanged from the pin (checked by dry run). #4111 edits src/open.rs too, so recount if it lands first.\n6. Keep today's tape fill in v2. Do not stack A2 or the dead-line fill on it.\n\nNo B5 review is needed for v2 itself, since it adds no unsafe. The frame pool will need one if it touches the front's stores.",
+   "bounded": "**Against the goal: yes.** No fresh-output mechanism, nor all of them together, reaches 83.88 ms from 125.77. Avoidable cost without larger pages is about 10 to 20 ms if removed perfectly, and 2 MiB pages at their best add 16. That is 36 of the 42 ms needed. What survives checking without larger pages is about 0.3 to 4.5 ms, centre about 2.3.\n\n**Within 4 KiB pages: mostly bounded.**\n- The output's 204,786 faults, 22.3 to 23.4 ms, stay. First-touch order, batching and splitting the mapping are closed.\n- After the frame pool, 4,991 to 12,531 scratch reads a block remain (SIMULATED), 2.1 to 5.3 ms at 22 cycles. Links are the largest known remainder; hosting them is the only named route.\n- About 10,600 scratch faults remain on this VM (COUNTED), about 2.8 ms at 0.26 us each.\n\n**Not bounded:**\n- 2 MiB output pages, -9 to +16 ms. The largest open item, with its sign unknown and i9 time barred by the owner's conditions.\n- Why a fault costs 870 to 1,100 more cycles in the call than in the paced micro-benchmark, about 4.3 ms over the output. The cause is unidentified and may not be removable.\n- Write-backs: v2 avoids 2,300 to 6,500 a block and the frame pool 7,100 to 10,700 (SIMULATED), with no i9 price. This could raise both pools above their centres.\n- The price of a line stored in sequence, which covers about half of v2's saving.\n- About 0.95 M extra reads in A2 with no known cause. The frame pool shares A2's change, so this is its main risk.",
+   "next": [
+    "Build the clean frame pool on v2 with bulk return at stage end, and hold it to these count lines: at most 30,000 more instructions a block than v2, at least 4,000 fewer faults on x4 call 1, fewer reads than v2 in all nine cells, no x4 block refused.",
+    "Before that build, look at the front's assembly with frames off. About 90,000 of the 132,000 extra instructions a block are there without any frame being used, so that is the first thing to remove.",
+    "Write one i9 recipe with three arms (shipped, v2, v2 with frames), counts before time, and faults, memory-controller reads and writes, and wall reported apart. Do not dispatch it until the build passes. Show #3987's owner the page overlap first.",
+    "Correct the record: v2's fault saving withdrawn; the arena's lines over v2 are 1,323 to 3,123; the line price is 20 to 22 cycles net of the L3 hit; output-hosted links is a released hold; the i9 read level does not select a cache policy; STAGE bit 32 in stage3.c lends nothing on the real file, so any arm that relied on it needs a rerun.",
+    "Use the replay only with the tape's bulk fill counted as not read (refute-price/r5.c with SWEEP, or claim/claimf.c). The trace fills about 3,300 lines a block against about 2,240 on the i9, so scale any credit for removing it.",
+    "Hand price-2's nine-cell table to whoever next takes hosted links. Do not build it here.",
+    "If the frame pool fails its count lines, or the i9 reads it below 0.5 ms, stop the 4 KiB side of the campaign. What is left is the 2 MiB page question, which needs the owner's decision, and the decode itself, which has to get at least 20 ms cheaper whatever happens here."
+   ]
+  }
+ }
+]

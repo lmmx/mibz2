@@ -1,0 +1,27 @@
+t0/lru/file/ship POL=0 SHUF=0 SWEEP=1
+t3/lru/file/v2 POL=0 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/lru/file/arena POL=0 SHUF=0 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/random/file/ship POL=1 SHUF=0 SWEEP=1
+t3/random/file/v2 POL=1 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/file/arena POL=1 SHUF=0 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/qlru/file/ship POL=2 SHUF=0 SWEEP=1
+t3/qlru/file/v2 POL=2 SHUF=0 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/file/arena POL=2 SHUF=0 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/lru/s1/ship POL=0 SHUF=1 SWEEP=1
+t3/lru/s1/v2 POL=0 SHUF=1 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/lru/s1/arena POL=0 SHUF=1 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/random/s1/ship POL=1 SHUF=1 SWEEP=1
+t3/random/s1/v2 POL=1 SHUF=1 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/s1/arena POL=1 SHUF=1 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/qlru/s1/ship POL=2 SHUF=1 SWEEP=1
+t3/qlru/s1/v2 POL=2 SHUF=1 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/s1/arena POL=2 SHUF=1 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/lru/s2/ship POL=0 SHUF=2 SWEEP=1
+t3/lru/s2/v2 POL=0 SHUF=2 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/lru/s2/arena POL=0 SHUF=2 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/random/s2/ship POL=1 SHUF=2 SWEEP=1
+t3/random/s2/v2 POL=1 SHUF=2 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/random/s2/arena POL=1 SHUF=2 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
+t0/qlru/s2/ship POL=2 SHUF=2 SWEEP=1
+t3/qlru/s2/v2 POL=2 SHUF=2 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+t3/qlru/s2/arena POL=2 SHUF=2 SWEEP=2 TMAP=../wave3/beyond/t3.f4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16 STAGE=0
