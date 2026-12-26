@@ -48,3 +48,27 @@ def apply(src,change,mode):
 """+"\n".join("    "+s for s in call.splitlines())+"""
             }""")
     target.write_text(text)
+
+
+def cover(src):
+    # Reuse the complete E7 seal comparator in the test-only export.
+    text = (HERE/"e7_tests.rs").read_text()
+    text = replace(text, "mod dual_arrival_tests", "mod provisional_tests")
+    text = replace(text, "test.induced_arrivals(", "test.induced_borrowed(")
+    text = replace(text, "            let ns = self.strips.len() / 3;",
+                   "            self.compare_nodes();\n            let ns = self.strips.len() / 3;")
+    text = replace(text, "                        ex.pad();",
+                   "                        ex.compare_nodes();\n                        ex.pad();")
+    text = replace(text, """            if too_wide {
+                assert!(got.is_none() && before.spirals && cursor.is_some());
+                return false;
+            }""","""            if too_wide {
+                assert!(got.is_some() && before.spirals && after.spirals);
+            }""")
+    text = replace(text,"                width <= 32768\n","                true\n")
+    text = text[:text.index("        let events = slots::EVENTS")] + """
+        eprintln!("sealed {small} small, mixed {accepted} accepted ({longs} long), {declined} declined, six width checks");
+    }
+""" + (HERE/"z3_tests.rs").read_text() + "\n}\n"
+    with (src/FILE).open("a") as f:
+        f.write("\n"+text)

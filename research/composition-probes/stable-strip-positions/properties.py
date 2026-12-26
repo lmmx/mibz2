@@ -20,6 +20,10 @@ elif a.arm == "e7":
     import e7
     e7.cover(src,change,append)
     section="dual_arrival_tests"
+elif a.arm == "z3":
+    import z3
+    z3.cover(src)
+    section="provisional_tests"
 else:
     raise ValueError(a.arm)
 env = os.environ.copy()
