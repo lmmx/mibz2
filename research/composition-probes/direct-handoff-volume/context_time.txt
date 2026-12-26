@@ -1,0 +1,161 @@
+source task group, clock order, stack and single scan site checked
+
+# bench-stage-counters-i9/20261219T092746Z-3c8918fa25d4 pin 3c8918fa25d4f3e292e9a5483a77f58c06188464 sha256 4577168d1fb0ba427a527c4dd491bf61e6a1be7771332537c1bdc1f4fef92333
+Each time in worker-ms except switch_ns. Deltas are elapsed minus enabled.
+call layout pass rep B_delta scan_delta other_delta all_delta mux rn/en cycles/en mux_ok rate_ok
+totals layout lifetime n capacity gap X other_main_delta other_workers_delta
+ledger layout lifetime group elapsed en rn delta en/elapsed windows
+sensitivity layout lifetime group segments switch_ns lo100 hi100 lo1000 hi1000
+residual layout lifetime stage negative_calls min mean max
+call default core 0 3.981746 0.008150 2.266119 6.256015 0 1.000000000 4.899387 True True
+call default core 1 1.224869 0.111800 0.623968 1.960637 0 1.000000000 4.910044 True True
+call default core 2 1.608234 0.002459 3.609809 5.220502 0 1.000000000 4.905225 True True
+call default core 3 1.330594 0.008524 2.782713 4.121831 0 1.000000000 4.903269 True True
+call default core 4 1.584486 0.002532 6.515261 8.102279 0 1.000000000 4.907284 True True
+call default core 5 1.244287 0.020227 2.776031 4.040545 0 1.000000000 4.906105 True True
+call default core 6 0.919778 0.003890 1.747068 2.670736 0 1.000000000 4.905733 True True
+call default td_l1a 0 2.274457 0.003719 2.791727 5.069903 0 1.000000000 - True -
+call default td_l1a 1 1.097076 0.019246 1.669028 2.785350 0 1.000000000 - True -
+call default td_l1a 2 1.281497 0.008898 8.123231 9.413626 0 1.000000000 - True -
+call default td_l1a 3 1.478519 0.007917 2.242003 3.728439 0 1.000000000 - True -
+call default td_l1a 4 1.118761 0.021156 4.319422 5.459339 0 1.000000000 - True -
+call default td_l1a 5 1.976533 0.008114 5.252660 7.237307 0 1.000000000 - True -
+call default td_l1a 6 0.950245 0.002847 1.418732 2.371824 0 1.000000000 - True -
+call default td_l1b 0 1.500171 0.002768 1.492319 2.995258 0 1.000000000 - True -
+call default td_l1b 1 0.993614 0.012046 5.757689 6.763349 0 1.000000000 - True -
+call default td_l1b 2 1.144036 0.003007 7.310148 8.457191 0 1.000000000 - True -
+call default td_l1b 3 1.657375 0.021942 3.065391 4.744708 0 1.000000000 - True -
+call default td_l1b 4 1.545250 0.002798 6.888904 8.436952 0 1.000000000 - True -
+call default td_l1b 5 2.413360 0.006497 0.784522 3.204379 0 1.000000000 - True -
+call default td_l1b 6 1.506618 0.002376 1.914926 3.423920 0 1.000000000 - True -
+totals default first 3 1568.733333 123.529720 68.216951 0.452161 1.731228
+ledger default first block 1445.203613 1442.618155 1442.618155 2.585458 0.998211 63672.00
+sensitivity default first block 9552.00 255.54 1.485738 3.685178 -7.111062 12.281978
+check default block True
+ledger default first scan 27.693184 27.688305 27.688305 0.004879 0.999824 10.00
+sensitivity default first scan 10.00 210.97 0.001110 0.008648 -0.007890 0.017648
+check default scan True
+ledger default first other 27.619586 25.436197 25.436197 2.183388 0.920948 9581.00
+sensitivity default first other 9581.00 227.60 1.222526 3.144250 -7.400374 11.767150
+check default other True
+ledger default first nonblock 55.312769 53.124502 53.124502 2.188267 0.960438 9591.00
+sensitivity default first nonblock 9571.00 228.06 1.225636 3.150899 -7.388264 11.764799
+check default combined_delta_under_one_per_place True
+ledger default first guarded 1500.516382 1495.742657 1495.742657 4.773725 0.996819 73263.00
+sensitivity default first guarded 19.00 243351.25 4.621774 4.925677 4.604674 4.942777
+ledger default first calibration 0.531501 0.510540 0.510540 0.020961 0.960562 19.00
+check default other_delta_worker_larger True
+residual default first other_overhead 0 1.492319 2.183388 2.791727
+residual default first magic_scan 0 0.002768 0.004879 0.008150
+residual default first huffman_scan 0 0.149352 0.186759 0.217238
+residual default first mtf_rle2 0 0.170014 0.311932 0.430229
+residual default first pass1 0 0.324058 1.460066 2.729585
+residual default first induction 0 0.036143 0.048180 0.071399
+residual default first wiring 0 0.169139 0.186471 0.208013
+residual default first chase_or_walk 0 0.258606 0.302898 0.330301
+residual default first fallback_bwt 2 -0.004313 -0.000066 0.007980
+residual default first spelling 0 1.013028 1.129492 1.201536
+residual default first spell_settle 0 0.000000 0.000000 0.000000
+residual default first rle1 0 0.083628 0.091867 0.100363
+residual default first crc 3 -1.217755 -1.132141 -1.003375
+totals default later 18 1939.728889 550.704607 455.592060 1.128450 2.582744
+ledger default later block 1389.024282 1387.631219 1387.631219 1.393063 0.998997 63672.00
+sensitivity default later block 9552.00 131.30 0.298960 2.487165 -8.297840 11.083965
+ledger default later scan 24.055705 24.040912 24.040912 0.014793 0.999385 10.00
+sensitivity default later scan 10.00 1238.75 0.011388 0.018199 0.002388 0.027199
+ledger default later other 71.056842 67.345647 67.345647 3.711195 0.947771 9581.00
+sensitivity default later other 9581.00 386.61 2.745989 4.676400 -5.876911 13.299300
+ledger default later nonblock 95.112548 91.386560 91.386560 3.725988 0.960825 9591.00
+sensitivity default later nonblock 9571.00 388.31 2.759377 4.692599 -5.854523 13.306499
+ledger default later guarded 1484.136829 1479.017778 1479.017778 5.119051 0.996551 73263.00
+sensitivity default later guarded 19.00 261612.48 4.968737 5.269364 4.951637 5.286464
+ledger default later calibration 0.500088 0.479710 0.479710 0.020378 0.959251 19.00
+residual default later other_overhead 0 0.623968 3.711195 8.123231
+residual default later magic_scan 0 0.002376 0.014793 0.111800
+residual default later huffman_scan 0 0.131761 0.165599 0.218887
+residual default later mtf_rle2 0 0.154734 0.210684 0.335495
+residual default later pass1 15 -0.239085 -0.126180 0.105946
+residual default later induction 1 -0.000531 0.171168 0.484225
+residual default later wiring 0 0.133924 0.184839 0.468931
+residual default later chase_or_walk 0 0.194156 0.579511 1.147145
+residual default later fallback_bwt 11 -0.013094 -0.002418 0.016845
+residual default later spelling 0 0.846229 0.977937 1.099708
+residual default later spell_settle 0 0.000000 0.000000 0.000000
+residual default later rle1 0 0.064567 0.189004 1.233542
+residual default later crc 18 -1.087165 -0.957080 -0.806521
+call jcc32 core 0 1.833897 0.004113 1.600867 3.438877 0 1.000000000 4.898253 True True
+call jcc32 core 1 1.589277 0.003417 5.917840 7.510534 0 1.000000000 4.900190 True True
+call jcc32 core 2 1.207478 0.042523 4.935731 6.185732 0 1.000000000 4.902927 True True
+call jcc32 core 3 1.240747 0.004217 3.347730 4.592694 0 1.000000000 4.906047 True True
+call jcc32 core 4 1.439197 0.007719 1.256481 2.703397 0 1.000000000 4.882245 True True
+call jcc32 core 5 1.490042 0.004583 5.299395 6.794020 0 1.000000000 4.905853 True True
+call jcc32 core 6 2.005204 0.006849 3.213380 5.225433 0 1.000000000 4.907416 True True
+call jcc32 td_l1a 0 2.716446 0.007986 3.513879 6.238311 0 1.000000000 - True -
+call jcc32 td_l1a 1 1.187160 0.027076 7.350322 8.564558 0 1.000000000 - True -
+call jcc32 td_l1a 2 1.638326 0.020808 3.792129 5.451263 0 1.000000000 - True -
+call jcc32 td_l1a 3 1.491271 0.002933 4.811332 6.305536 0 1.000000000 - True -
+call jcc32 td_l1a 4 1.231550 0.008251 1.400300 2.640101 0 1.000000000 - True -
+call jcc32 td_l1a 5 1.227479 0.003952 5.710734 6.942165 0 1.000000000 - True -
+call jcc32 td_l1a 6 1.728411 0.007858 1.284657 3.020926 0 1.000000000 - True -
+call jcc32 td_l1b 0 1.105379 0.003825 2.856086 3.965290 0 1.000000000 - True -
+call jcc32 td_l1b 1 1.460824 0.002948 3.019668 4.483440 0 1.000000000 - True -
+call jcc32 td_l1b 2 1.688832 0.007138 1.840022 3.535992 0 1.000000000 - True -
+call jcc32 td_l1b 3 0.815825 0.002459 2.531036 3.349320 0 1.000000000 - True -
+call jcc32 td_l1b 4 0.713213 0.003306 3.235597 3.952116 0 1.000000000 - True -
+call jcc32 td_l1b 5 0.998573 0.002491 6.373502 7.374566 0 1.000000000 - True -
+call jcc32 td_l1b 6 1.482942 0.002921 1.485971 2.971834 0 1.000000000 - True -
+totals jcc32 first 3 1571.736667 129.742827 73.059168 1.032698 1.624246
+ledger jcc32 first block 1441.993840 1440.108599 1440.108599 1.885241 0.998693 63672.00
+sensitivity jcc32 first block 9552.00 182.27 0.785841 2.984640 -7.810959 11.581440
+check jcc32 block True
+ledger jcc32 first scan 28.319393 28.314085 28.314085 0.005308 0.999813 10.00
+sensitivity jcc32 first scan 10.00 247.61 0.001476 0.009140 -0.007524 0.018140
+check jcc32 scan True
+ledger jcc32 first other 28.364266 25.707322 25.707322 2.656944 0.906328 9581.00
+sensitivity jcc32 first other 9581.00 277.02 1.696008 3.617880 -6.926892 12.240780
+check jcc32 other True
+ledger jcc32 first nonblock 56.683659 54.021407 54.021407 2.662252 0.953033 9591.00
+sensitivity jcc32 first nonblock 9571.00 277.57 1.699484 3.625020 -6.914416 12.238920
+check jcc32 combined_delta_under_one_per_place True
+ledger jcc32 first guarded 1498.677499 1494.130006 1494.130006 4.547493 0.996966 73263.00
+sensitivity jcc32 first guarded 19.00 231453.94 4.395725 4.699260 4.378625 4.716360
+ledger jcc32 first calibration 0.545477 0.518444 0.518444 0.027033 0.950442 19.00
+check jcc32 other_delta_worker_larger True
+residual jcc32 first other_overhead 0 1.600867 2.656944 3.513879
+residual jcc32 first magic_scan 0 0.003825 0.005308 0.007986
+residual jcc32 first huffman_scan 0 0.203500 0.242778 0.288191
+residual jcc32 first mtf_rle2 0 0.222485 0.247043 0.285521
+residual jcc32 first pass1 1 -0.041866 0.579406 1.113486
+residual jcc32 first induction 0 0.089212 0.130365 0.205306
+residual jcc32 first wiring 0 0.166719 0.344782 0.679660
+residual jcc32 first chase_or_walk 0 0.161334 0.211136 0.259652
+residual jcc32 first fallback_bwt 1 -0.000700 0.000535 0.002225
+residual jcc32 first spelling 0 1.060800 1.127153 1.199002
+residual jcc32 first spell_settle 0 0.000000 0.000000 0.000000
+residual jcc32 first rle1 0 0.082027 0.098319 0.124863
+residual jcc32 first crc 3 -1.119195 -1.096277 -1.076844
+totals jcc32 later 18 1924.775556 530.344428 436.279124 1.176074 2.535360
+ledger jcc32 later block 1394.431127 1393.062441 1393.062441 1.368686 0.999018 63672.00
+sensitivity jcc32 later block 9552.00 128.69 0.274043 2.463329 -8.322757 11.060129
+ledger jcc32 later scan 25.242525 25.233555 25.233555 0.008969 0.999645 10.00
+sensitivity jcc32 later scan 10.00 644.51 0.005445 0.012494 -0.003555 0.021494
+ledger jcc32 later other 68.822779 65.111344 65.111344 3.711435 0.946073 9581.00
+sensitivity jcc32 later other 9581.00 386.66 2.746453 4.676417 -5.876447 13.299317
+ledger jcc32 later nonblock 94.065304 90.344900 90.344900 3.720404 0.960449 9591.00
+sensitivity jcc32 later nonblock 9571.00 387.73 2.753898 4.686911 -5.860002 13.300811
+ledger jcc32 later guarded 1488.496431 1483.407341 1483.407341 5.089090 0.996581 73263.00
+sensitivity jcc32 later guarded 19.00 260012.67 4.938341 5.239840 4.921241 5.256940
+ledger jcc32 later calibration 0.498738 0.477231 0.477231 0.021507 0.956878 19.00
+residual jcc32 later other_overhead 0 1.256481 3.711435 7.350322
+residual jcc32 later magic_scan 0 0.002459 0.008969 0.042523
+residual jcc32 later huffman_scan 0 0.140995 0.188160 0.240365
+residual jcc32 later mtf_rle2 0 0.155541 0.236203 0.585418
+residual jcc32 later pass1 16 -0.214082 -0.116438 0.068624
+residual jcc32 later induction 4 -0.017342 0.111816 0.367435
+residual jcc32 later wiring 0 0.130562 0.160623 0.204951
+residual jcc32 later chase_or_walk 0 0.197905 0.609154 1.324231
+residual jcc32 later fallback_bwt 11 -0.007066 -0.000811 0.005254
+residual jcc32 later spelling 0 0.097762 0.969476 1.202121
+residual jcc32 later spell_settle 0 0.000000 0.000000 0.000000
+residual jcc32 later rle1 0 0.061656 0.142929 0.428150
+residual jcc32 later crc 18 -1.094356 -0.932426 -0.086435
