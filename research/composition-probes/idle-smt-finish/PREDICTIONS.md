@@ -187,8 +187,8 @@ leave this much of the call, before any other cost:
 Two costs come on top. Ten more threads are started and joined, about half a millisecond. And a planned block goes to
 another core more often than today. #4104 prices memory traffic: 151 MB more cost 9.6 ms of processor time. The 932 large
 blocks hold 327 MB when planned, and 62% of blocks already changed threads with four workers on the container, so moving the rest at that price is
-8 ms of processor time, 0.8 ms of the call. Together 1%. **So a gain of 5% needs an *E* of about 1.11, and none is left below
-1.02.** The five branches' replays, which charge more, put the 5% bar at 1.11 to 1.24.
+8 ms of processor time, 0.8 ms of the call. Together 1%. **So a gain of 5% needs an *E* of about 1.10, and none is left below
+1.02.** The five branches' replays, which charge more, put the 5% bar at 1.11 to 1.24 for their central splits.
 
 Nothing measured gives *E* for these two roles. For two *whole* workers on a core, blocks took 1.3 to 1.7 times as long
 (`delivery-l3-working-set`), an *E* of 1.2 to 1.5; yet twenty whole workers lost by 25%, with 1.7 times the memory (#3296),

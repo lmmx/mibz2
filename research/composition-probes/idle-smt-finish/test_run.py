@@ -27,11 +27,11 @@ def main():
         go = [sys.executable, "-B", "-I", os.path.join(HERE, "runner.py"), grid, "--smoke"]
         go += ["--out", out, "--bins", bins, "--corpora", td]
         for c in plan.CORPORA:
-            if c != "x1":
+            if c != "x4":
                 os.symlink(os.path.abspath(small), os.path.join(td, plan.FILES.get(c, c) + ".bz2"))
         r = subprocess.run(go, capture_output=True, text=True)
-        assert r.returncode and "x1 cannot run" in r.stderr and not os.path.exists(out), r
-        os.symlink(os.path.abspath(small), os.path.join(td, "wikidata.bz2"))
+        assert r.returncode and "x4 cannot run" in r.stderr and not os.path.exists(out), r
+        os.symlink(os.path.abspath(small), os.path.join(td, "wikidata-x4.bz2"))
         subprocess.run(go, check=True)
         with open(out) as f:
             rows = [json.loads(x) for x in f]
