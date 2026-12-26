@@ -42,6 +42,14 @@ class RenderStagesTests(unittest.TestCase):
             self.assertIn(lean_base, blocks[f"{slug}-lean-table"])
             self.assertIn("i9 planner headroom", blocks[f"{slug}-summary"])
 
+    def test_chase_schedule(self) -> None:
+        """The lane replay gives the turn count recorded in the film's EVIDENCE.md."""
+        block = json.loads(rs.FILM_BLOCK.read_text())
+        placed, rounds = rs.chase_schedule(block["parts"]["hops"], 12)
+        self.assertEqual(rounds * 12 * 32, 118_656)
+        self.assertEqual(len(placed), 96)
+        self.assertEqual(rs.chase_schedule([32, 33, 1], 2), ([(0, 0, 1), (1, 0, 2), (0, 1, 1)], 2))
+
     def test_drift_detection(self) -> None:
         """Mutating a rendered block is detected when re-applying fresh data."""
         blocks, errors = rs.build_blocks()
