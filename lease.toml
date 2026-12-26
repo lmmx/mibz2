@@ -1,0 +1,14 @@
+id = "decoder-composition--fresh-output-pay-once"
+holder = "claude"
+instance = "74df4fbd12390295"
+session = "3653ef28aa7f"
+claimed_at = "2026-12-26T17:01:28+00:00"
+expires = "2026-12-27T17:01:28+00:00"
+owned_paths = ["research/composition-probes/fresh-output-pay-once/"]
+mechanisms = ["fresh-output-lifetime-event-ledger"]
+programmes = ["decoder-composition"]
+question = "On master after 0.5.38, which parts of the mandatory fresh-output work of decode_parallel (page allocation, zeroing, fault, store, CRC read-back, cache displacement, hand-off and block ordering) are paid more than once per output byte or page, what is the lower bound of each, and does any new relationship between spelling, RLE1, CRC, final placement, page ownership and finishing order remove whole-call time after its construction, ordering, guards and memory are charged? Discovery only: no PR, CI, i9 or master change."
+draws_on = ["research/explorations/contended-first-touch@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/explorations/output-page-install@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/composition-probes/owned-huge-first-touch@29ce1ebc829a26a770188988df7dc0b1af9ec30c"]
+checkpoint = "claude/loving-goodall-dg1hv3"
+base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+released = false
