@@ -1,0 +1,13 @@
+id = "decoder-composition--combined-h81-s-lb64-i9"
+holder = "antigravity"
+instance = "6867396bc7d66d7b"
+session = "b6722f4a6e7c"
+claimed_at = "2026-12-26T13:33:34+00:00"
+expires = "2026-12-26T19:33:34+00:00"
+owned_paths = ["research/composition-probes/combined-h81-s-lb64-i9/"]
+mechanisms = ["combined-h81-s-lb64-direct-decode"]
+programmes = ["decoder-composition"]
+question = "Does combining H81 (ported past #4027), the better of S vs H81-W1 for overlap filtering before wiring, and LB64 into one candidate retain a positive combined gain in both D and J code layouts on Wikidata x4 decode_parallel at 10 threads?"
+draws_on = ["9f4ade92d75d829406659ce557f41001a2473dd4:research/composition-probes/stable-strip-positions/HANDOFF.md", "a158fddad412eff67fd2142f905b1a959a9d7bb9:research/composition-probes/settled-word-quanta/HANDOFF.md", "80d6b85468ef7af0793e7d1ff3beec93f88e125b:research/composition-probes/direct-handoff-volume/HANDOFF.md"]
+base = "a60552acc7deef25c68515f50932acc87cb3634f"
+released = false
