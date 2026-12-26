@@ -1,5 +1,5 @@
 {
- "state": "unfinished: inventions as returned, not yet checked by the red teams",
+ "state": "inventions as returned; red teams done: ['check-1'] of 2",
  "inventions": [
   {
    "lens": "handover",
@@ -281,6 +281,118 @@
     "Leaving the long symbols for the front's far path to resolve: saves the fix loop (0.8 slots a symbol) but adds a mispredict in the front wherever that symbol was not already missed; the front is already the dearest stage on binaries.",
     "Three lean lanes on binaries: not modelled here. An earlier Wikidata figure was 5.16 against 5.58 cycles a lookup with spilled registers; every mispredict (1.0 cycle a symbol on cargo with two lanes) would stop all three. The four synchronous lanes remove the mispredicts first."
    ]
+  }
+ ],
+ "checks": [
+  {
+   "check": "check-1",
+   "verdicts": [
+    {
+     "name": "R1. Traced windows of 64 with the row count in the list entry",
+     "verdict": "build",
+     "repriced_text_kcycles": 620,
+     "repriced_cargo_kcycles": 5600,
+     "flaws": "The lists reproduce exactly: 2,655 k cargo block 11, 921 k text block 11, against 8,576 k and 1,636 k shipped.\n\nWhat-ifs in a copy of the model (cargo / text):\n- L3 at 90 cycles: 2,790 / 1,000 k\n- store addresses never on port 7: 2,964 / 1,031 k\n- 12 more cycles for a load blocked by a partly covering store: +16 / +8 k\n- 4 KiB aliasing: +7 / +2 k\n- all four together: 3,026 / 1,085 k\n\nThe port 7 case is the real exposure: the window loop only makes 2.0 cycles a literal if the plain store always gets port 7. I charge half of it plus 5% for a hand list: about 2,950 k and 1,020 k. Range of the saving: cargo 5,200 to 5,800 k, text 500 to 690 k.\n\nOne real error, closable. The priced list adds the rows of a run over 127 to the literal's own place AFTER the window loop. The checker adds them before. In 74% (cargo, 9,253 of 12,464 runs) and 79% (text, 16,316 of 20,730) the byte comes again in the same window, so that place is already dead and the rows are lost from the byte's total. Fix: patch the exact width into the window's width array before the loop, as W1 does. That is about 320 to 400 runs a block, under 5 k cycles.\n\nOther blocks, with R2: cargo 1, 3, 30 at 5.16 to 5.24 cycles a literal; text 0, 20, 40 at 4.78 to 5.25; librustc_driver 60, 120 at 5.21 and 5.31. The price does not depend on the block.",
+     "combines_with": "R2, the row-wise fill (S), B, C, the single admission question. Replaces W1. Makes the run-offset hand-over pointless. Same records and counts, so no consumer changes."
+    },
+    {
+     "name": "R2. The next batch's trace inside this batch's window loop",
+     "verdict": "build",
+     "repriced_text_kcycles": 55,
+     "repriced_cargo_kcycles": 230,
+     "flaws": "Reproduced: 2,338 k and 840 k, a gain of 317 k and 81 k over R1. With store addresses kept off port 7 the gain is 250 k and 62 k.\n\nThe loop runs at 9.4 slots in 2.38 cycles, that is, at the 4-slot limit with nothing spare, using all 16 vector and 10 integer registers. One spill a literal takes a quarter of the gain. Compiled Rust will probably not keep this order without hand scheduling. The second copy of ranks and widths costs little: L1 misses hardly move.",
+     "combines_with": "Only with R1, as its second step. Competes with W2 for the same work."
+    },
+    {
+     "name": "R3. LF table filled from the front's entries",
+     "verdict": "reject",
+     "repriced_text_kcycles": 530,
+     "repriced_cargo_kcycles": 880,
+     "flaws": "The price reproduces (1,586 k cargo, 844 k text, 16-row form; librustc_driver 1,610 k and 1,458 k), but the row-wise fill gets the same from today's records with no new interface: 1,604 k and 893 k. So the interface is worth about 0 on cargo and 45 k on text.\n\nIt is also weaker on memory. With L3 at 90 cycles it costs 1,811 k on cargo against 1,658 k for the row-wise fill, because it writes two 32-byte stores a run and reads 5 bytes a run in place of 2.\n\nIf it is ever revived, put the entry stream in the top of the table's own storage with 16 entries of slack. Every run owns at least one row, so the 16-row stores never reach an unread entry, and the extra 1.3 MB disappears.\n\nThe run-over-127 error in R1 is worse here: later entries of the same window would be wrong, not just the total.",
+     "combines_with": "R1 only. Excludes the row-wise fill and the run-offset fill."
+    },
+    {
+     "name": "R4. Queue cursors in the list (Wikidata only)",
+     "verdict": "reject",
+     "repriced_text_kcycles": 0,
+     "repriced_cargo_kcycles": 0,
+     "flaws": "Block 73 reproduces at 374 k. With the three carried-over parts (about 92 k, not priced) that is 466 k against 490 k for the dense front with its room test: 24 k, inside the model's error.\n\nIt has 3.5 stores a literal. With store addresses kept off port 7 the sum rises to 413 k and the gain is gone. Queues and strips were not checked. It does nothing for text or binaries.",
+     "combines_with": "Reopen only when both R1 and the dense front exist as traced kernels, and only if the dense front misses its price."
+    },
+    {
+     "name": "Run offsets from the front, table expanded eight rows at a time",
+     "verdict": "reject",
+     "repriced_text_kcycles": 690,
+     "repriced_cargo_kcycles": 1250,
+     "flaws": "As a change to the SHIPPED front it holds. The fill is 541 k text and 904 k cargo (643 and 1,163 k with L3 at 90); the front grows by 132 k and 292 k, reproduced by splicing into the trace.\n\nIt does not compose with R1, which is the bigger item. R1 has no running row and no scalar counter, so the offsets and marks must be made afterwards. I wrote and priced that pass (prefix sum of widths, subtract, one mark a run, flush): 354 k on text and 868 k on cargo, bound by the two load ports and one store a run. It replaces R1's record pass (54 and 83 k).\n\nTotal behind R1: about 841 k text and 1,690 k cargo, against 893 k and 1,604 k for the row-wise fill. That is 50 k better on text and 90 k worse on cargo, for a new form of Runs, a new storage hand-off and new unsafe code.",
+     "combines_with": "Fallback only: if R1 fails its trace, take this over the shipped front, with the bitmap admission count. Excludes the row-wise fill and R3."
+    },
+    {
+     "name": "Fill by rows from today's records (drop-in)",
+     "verdict": "build",
+     "repriced_text_kcycles": 480,
+     "repriced_cargo_kcycles": 900,
+     "flaws": "Reproduced: 893 k against 1,425 k on text, 1,604 k against 2,585 k on cargo. Also text 0, 20, 40 at 1,130, 999, 837 k, and librustc_driver 60, 120 at 1,656 and 1,480 k against 2,654 and 2,431 k.\n\nIt is the least sensitive kernel of the wave. L3 at 90 costs 40 k on text and 54 k on cargo. Port 7, blocked loads and aliasing cost nothing. A table 16 bytes off alignment, as the real one is, costs under 1 k.\n\nOn text the whole gain is the shipped loop's 29 k mispredicts, so it falls if the i9 predicts run widths better than the model. On cargo most of it is slots and is safe. I take 5% off for a hand list. Range: text 200 to 530 k, cargo 700 to 980 k.\n\nUse unaligned stores to the table, and keep the shipped loop below r/n of 0.10.",
+     "combines_with": "R1 and R2 (same records), B, C, the admission change. Replaces R3 and the run-offset fill."
+    },
+    {
+     "name": "Ask once whether Open can take the block, and answer with a vector count",
+     "verdict": "build",
+     "repriced_text_kcycles": 1130,
+     "repriced_cargo_kcycles": 0,
+     "flaws": "Confirmed in the source: src/placed/contiguous.rs calls try_program and then invert_and_unrle_runs, and both run within_cap on the same records with the same cap. The shipped trace of text block 11 gives 499 k + 669 k cycles in the two refused calls.\n\nThe figure is for block 11, which is one of the affected blocks. My census: 24 of 52 text blocks are in the band and all are refused, after 103 k records a scan, so the mean is about 540 k a text block. Cargo: 3 of 39 blocks. librustc_driver: 7 of 170 in the band, 3 refused.\n\nThe exact edge rule for the primary row is more than is needed. W3's one-sided bound is simpler and does the same work. An earlier vector count alone was level on wall time, so this must be judged by user cycles on text at one worker.",
+     "combines_with": "Everything. Same idea as W3: count it once."
+    },
+    {
+     "name": "A. Four or five synchronous lanes, one symbol a lookup",
+     "verdict": "reject",
+     "repriced_text_kcycles": 620,
+     "repriced_cargo_kcycles": 3350,
+     "flaws": "The kernel is real: 3.69 cycles a symbol over whole cargo blocks 11 to 14 (claimed 3.50), 3.68 on librustc_driver, 3.40 on text.\n\nThe hole is the blocks' unequal lengths. A lane that ends runs on a dummy table until the longest block ends. Over consecutive groups of four that multiplies the work by 1.22 on cargo, 1.11 on librustc_driver and 1.13 on text: 4.50 and 4.08 cycles a symbol on the binaries.\n\nIn a simple schedule of the whole files, four blocks a worker against C's two blocks:\n- cargo: 413.6 against 413.5 M cycles at one worker, 114.9 against 105.7 at four, 52.0 against 51.1 at ten\n- librustc_driver: 1,746 against 1,770 at one worker, 187.4 against 181.9 at ten\n\nLanes that take a new block when one ends would give 397 M on cargo and 1,712 M on librustc_driver at one worker (3 to 4%), but still lose at four workers on cargo (108.8) and at ten on librustc_driver (183.7), because each worker claims four blocks. Four waiting symbol arrays, about 2.4 MB a worker, also come on top of an L3 that ten tables already overfill.",
+     "combines_with": "Alternative to B and C. Reserve for one-worker decoding of large binaries, only with lanes that refill one at a time."
+    },
+    {
+     "name": "B. Reversed bits under the two lean lanes",
+     "verdict": "build",
+     "repriced_text_kcycles": 860,
+     "repriced_cargo_kcycles": 3070,
+     "flaws": "These totals include wave 1's lean lanes. The change alone is about 60 k on text (range 33 to 80) and 220 k on cargo (range 160 to 285).\n\nCargo is dearer than claimed. Over whole blocks, not a prefix, the two-lane price is 4.81 cycles a symbol on 11+12 (5.33 without the change) and 4.74 on 21+22; 4.44 was claimed. Text holds: 3.04 on 11+12, 2.99 on 30+31. Unequal pairs with a one-lane tail add 2.7% on text and 3.9% on cargo; I charge that and 5% for hand lists.\n\nPart of the gain is the model's port binding. Without binding the change is worth 4.7% on text, 6.4% on cargo and 5.5% on Wikidata, against 8.8, 9.8 and 10.3%. It needs a table permutation or new build order and a reversed copy of the input, about 15 k on text and 32 k on cargo, both charged. The three-symbol permuted table was not checked for exactness.",
+     "combines_with": "The lean lanes (it is a change to them), C, and everything in the front and fill."
+    },
+    {
+     "name": "C. Length from the root in the lean lanes",
+     "verdict": "measure first",
+     "repriced_text_kcycles": 860,
+     "repriced_cargo_kcycles": 3400,
+     "flaws": "Better than its author said. Over whole blocks it takes cargo 11+12 from 4.81 to 4.28 cycles a symbol, 21+22 from 4.74 to 4.25, librustc_driver 60+61 from 4.70 to 4.22: 10 to 11%. Cargo 1+2 gains only 3.9%, just under its own 4% stop. The change over B is about 300 k on block 11 (range 100 to 330).\n\nThe text figure assumes it is switched off there; switched on it loses about 85 k.\n\nOne hole, closable. The scan looks for byte 255 in the output, but the ring only holds bits for the FIRST symbol of a lookup. A real symbol 255 packed second or third in an entry would read a stale slot and be overwritten wrongly. Symbol 255 must therefore always be alone in its entry. It is 0.07% of cargo's symbols and never occurs in text, so this costs nothing. The ring and marker form has not been checked for exactness at all.",
+     "combines_with": "Needs B or the plain lean lanes. Second copy of the lane loop, chosen by block. Takes the place of A."
+    },
+    {
+     "name": "W1. The cursor log: the front writes the walk's table itself",
+     "verdict": "reject",
+     "repriced_text_kcycles": 1230,
+     "repriced_cargo_kcycles": 6850,
+     "flaws": "Reproduced at 1,634 k text and 3,899 k cargo, plus its own 3% and 5% for hand lists.\n\nIt buys nothing over R1 + R2 + row-wise fill: 1,733 k and 3,942 k by the same model and rules, before the same discounts. With L3 at 90 it is 1,861 and 4,286 k against 1,861 and 4,150 k.\n\nWhat it costs more:\n- The walk must add a base for every row. The model hides this (3.79 against 3.78 cycles), but earlier machine readings of the same change were 1.003 and 1.062, that is, 10 to 250 k a block.\n- It cannot be built in steps, and it needs its own long-run loop (9 k mispredicts on text).\n- The Cells and shared-fill routes need the old front kept beside it.\n\nIts structure pass is 518 k on cargo against R1's 369 k. Keep one thing from it: exact widths of long runs patched in before the window loop.",
+     "combines_with": "Alternative to R1 + R2 + the row-wise fill as a whole; not additive with any of them."
+    },
+    {
+     "name": "W2. The walk of one block carries the front of the next",
+     "verdict": "reject",
+     "repriced_text_kcycles": 0,
+     "repriced_cargo_kcycles": 200,
+     "flaws": "The model figures reproduce: 6,357 k woven against 4,132 k + 3,410 k apart on cargo. But the model has an L3 with no limit.\n\nThe full form keeps a second 3.6 MB table a worker alive during every walk. The repository's counters on the i9 found that at about seven active decoders the inverse's loads missing L3 are what makes it slow (6.8 times as many as at 3.7 decoders, on Wikidata's smaller tables). At ten workers the ordinary tables already need 36 MB of a 20 MB cache. A second table feeds exactly that cost.\n\nThe smaller form (structure and places only) saves 570 to 770 k with W1's passes. R1's passes are cheaper (1,034 k, not 1,489 k) and R2 already hides the trace, so at most about 200 k is left, for a loop that weaves two stages of two blocks through one register set. On text about nothing remains.",
+     "combines_with": "Would replace R2. Reopen only after R1 is built, and only if a dummy load beside the shipped walk on the i9 at ten workers slows it by under 10%."
+    },
+    {
+     "name": "W3. One admission for the Open constructor, from a vector sum, asked once",
+     "verdict": "build",
+     "repriced_text_kcycles": 1130,
+     "repriced_cargo_kcycles": 0,
+     "flaws": "Same item as the third hand-over candidate; count it once. This is the form to build: remember the verdict, and refuse early by a one-sided bound.\n\nI checked the bound on every block. It settles 24 of the 24 refused text blocks after 111 k records on average, 2 of 3 on cargo, 0 of 3 on librustc_driver, and never refuses a block the exact scan accepts. Where it does not settle, the exact scan runs once, as today.\n\nThe mean over the text file is about 540 k a block, not 1,130 k. Remembering the verdict alone is worth 0.5 to 0.67 M on block 11 and needs no kernel. Its change 2 (choose from the structure pass) belongs to W1 and is not needed.",
+     "combines_with": "Everything; independent of front, fill and Huffman."
+    }
+   ],
+   "ranking": "**Best composition for text**\nB in the lean lanes + R1 + R2 + the row-wise fill + the single admission question.\n\nText block 11, saved k cycles with nothing counted twice:\n- Huffman 860, of which about 800 is wave 1's lean lanes\n- R1 620\n- R2 55\n- row-wise fill 480\n- admission 1,130\n\nSum about 3,150 k of the plan's 11,480 k (27%). Range 2,500 to 3,400 k.\n\nThe admission saving falls only on the 24 blocks of 52 that Open refuses after a scan. Over the whole file it averages about 540 k, so expect about 2.6 M a block.\n\n**Best composition for binaries**\nThe same, plus C once it has passed its test.\n\nCargo block 11:\n- Huffman with C 3,400 (3,070 with B alone, about 2,760 with the lean lanes alone)\n- R1 5,600\n- R2 230\n- row-wise fill 900\n\nSum about 10,100 k of 22,460 k (45%). Range 8,900 to 10,900 k. librustc_driver behaves the same in every kernel I priced: front 5.2 to 5.3 cycles a literal, fill 0.61 to 0.62 of shipped.\n\n**Front plus fill, same model, before hand-list discounts (k cycles)**\n\n| | text | cargo |\n|---|---:|---:|\n| shipped | 3,070 | 11,170 |\n| run offsets on the shipped front | 2,310 | 9,770 |\n| W1 | 1,630 | 3,900 |\n| R1 + R2 + R3 | 1,690 | 3,940 |\n| R1 + R2 + row-wise fill | 1,730 | 3,940 |\n\nThe last three are level within the model's error. The last one wins because every step keeps today's records, counts, table and walk, and each step can fail alone.\n\n**What the figures leave out**\nThey are for one worker and an L3 with no limit. All designs write and walk the same 3.6 MB table, so none pays back work there. At ten workers the tables overfill the L3, the walk gets dearer, and the share saved shrinks. With L3 at 90 cycles as a stand-in, the walk alone adds about 2.6 M a block to both sides, which takes cargo from 45% to about 40% and text from 27% to about 22%. This is also why no candidate that adds a second table or several waiting arrays a worker survives.\n\n**Build order**\n1. Admission: remember the verdict, then add the one-sided vector bound. No new kernel at first.\n2. Row-wise fill: one function, same inputs and output.\n3. R1 with today's records and counts, with exact widths of runs over 127 patched in before the window loop.\n4. R2 inside R1's window loop.\n5. B, as a separate step after the lean lanes have passed.\n6. C, for blocks with more than about 3% long codes, with symbol 255 always alone in its entry.\n\n**Stop rules**\n1. Admission: stop if any block changes route, or if the two functions together stay above 60 k cycles on text block 11. The text file at one worker must lose at least 2% of user cycles.\n2. Fill: stop if the traced kernel is above 1,070 k on text block 11 or 1,900 k on cargo block 11. On the i9, if the shipped fill shows fewer than about 12,000 branch misses on a text block, keep it for binaries only.\n3. R1: first trace only trace + window loop + list on cargo block 11; stop above 6.0 cycles a literal (the lists say 4.4). Whole front: stop above 3,500 k on cargo or 1,250 k on text. Above about 1,370 k on text, run offsets over the shipped front would be the better choice there, and that is the fallback if R1 fails.\n4. R2: stop if cargo block 11 gains under 120 k. Look for spills first.\n5. B: stop if the built lanes gain under 4% in the model on Wikidata 73+75, or under 2% of the Huffman stage on the i9 with the reversal pass included.\n6. C: check exactness of the ring and marker on all corpora first. Stop if it gains under 4% on two of three cargo pairs, one of them 1+2. My figures are 11.0% on 11+12, 10.4% on 21+22 and 3.9% on 1+2.\n\n**Not built**\n- R3: the row-wise fill gives the same.\n- Run offsets: fallback only.\n- W1: level, but all or nothing.\n- W2: a second table.\n- A: unequal blocks cancel its gain over C.\n- R4: inside the error.\n\nPrograms and the altered copy of the model are in /tmp/cfe/wave2/check-1/ : simx (what-ifs by the KNOBS variable), handover/c (pass CV is the R1-to-offsets conversion), cen, sched.py, sched2.py."
   }
  ]
 }

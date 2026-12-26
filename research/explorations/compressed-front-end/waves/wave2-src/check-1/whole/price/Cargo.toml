@@ -1,0 +1,11 @@
+[package]
+name = "wholeprice"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+cfe = { path = "/tmp/cfe/wave2/check-1/cfex" }
+cfe-sim = { path = "/tmp/cfe/wave2/check-1/simx" }
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "instr_info", "intel"] }
+[profile.release]
+opt-level = 3
+[workspace]

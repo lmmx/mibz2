@@ -1,0 +1,11 @@
+[package]
+name = "alg"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+cfe = { path = "/home/user/mibz2/research/explorations/compressed-front-end/cfe" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+debug-assertions = true
+[workspace]

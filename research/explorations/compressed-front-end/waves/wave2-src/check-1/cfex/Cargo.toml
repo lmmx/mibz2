@@ -1,0 +1,19 @@
+[package]
+name = "cfe"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[lib]
+path = "src/lib.rs"
+
+[dependencies]
+cfe-sim = { path = "/tmp/cfe/wave2/check-1/simx" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]
