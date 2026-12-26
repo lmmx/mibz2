@@ -11,7 +11,7 @@ C07_RAW = "25433ebc9130df4fd74c53a92248940a4a008e944ee844866b8dec39c911e4e3"
 X4 = "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e"
 
 
-def streams(exe, name):
+def streams(exe, name, extra=()):
     root = HOME / name
     root.mkdir(exist_ok=True)
     transcripts = []
@@ -23,6 +23,7 @@ def streams(exe, name):
     for key, raw, repeat, source, expected in (
         ("wikidata", "wikidata", 1, WIKI, RAW),
         ("c07", "c07", 1, C07, C07_RAW),
+        *extra,
         ("wikidata-x4", "wikidata", 4, X4, RAW),
     ):
         stream = HOME / (key + ".bz2")

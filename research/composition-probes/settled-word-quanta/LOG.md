@@ -417,3 +417,71 @@ or changed features before proposing hardware. A fail closes this
 implementation. A survivor still needs deployable feature dispatch
 and the one independent reviewed i9 procedure. No clock data from
 this host. Continue with the next set on failure.
+
+### F7a code checkpoint, 04:04 UTC
+
+Both sketches compile under pinned Rust. The [dictionary](layout.rs)
+assigns ID ranges before wiring and translates interior metadata.
+AC8J preserves the dense slots. If editing reaches the stop, it
+translates the pristine edges back, retries with the original capacity
+and restores the sparse image on a second refusal. DB8J exchanges
+disjoint pairs in place. Neither adds a page scan. The [page loop](group.rs)
+tests one visitor at a time. The [edge fixtures](group_edges.rs) and
+[six edit-capacity fixtures](layout_edges.rs) passed in the first
+AC8J static D and DB8J portable D builds, 311 output assignments each.
+The fresh [c06 control](results/f7/fixtures-c06.txt) has 400 blocks,
+368 Programs, 331,200,000 bytes. The two census row files agree at
+`d11a6a01db703cc249f59a11e42fdcbd91902156e992c343c2054585831a0548`.
+All four F4 control binaries passed it with identical verifier rows
+`3d78b977568951ae991267359fda8f3299c4d1070912a52488dd6c16fdeeb56b`.
+
+AC8J's unobserved eight-short cycles have 76/79 instructions and
+zero stack references. The compiler uses ADD and INC for the biased
+width instead of the assumed LEA. The exception path now calls
+memcpy for the continuation, though the same loop in F4 was fully
+inlined. A further discovery in [the disassembly audit](routes.py)
+is that scalar u128 from_be_bytes takes eight BSWAPs and transfers
+to vector registers. Recurring regular CRC steps take 50–51
+instructions against 27 in the control. These effects were absent
+from the paper ledger.
+
+Finish the full matrix. For reproducibility, show a deliberately
+favourable subtotal using only the observed short group excess,
+the exact tails, the producer changes, and the original long and
+CRC charges. Separately expose the CRC excess above the stock
+step at the same issue unit, using the shorter regular loop. Give
+the speller the longer of the two control paths up to 128, even
+if that overcredits small widths. Pay only the excess above that
+and all 3 grouping, 6 view and 2 premium dispatch operations on
+such LONGs. Grant free continuation, free outside calls and no
+ticket or jump excess in this diagnostic bound. If even that
+fails, no further hardware justification for this implementation.
+There is no inference that issue cost equals elapsed time. The
+no-call condition and the precommitted rules also still apply.
+
+### F7b first AC8J attempt fails acceptance, 04:05 UTC
+
+**Stop for repair.** AC8J static D passed bytes, CRC, candidate
+boundaries, scalar dispatch, pool and public x1 for all 431 blocks.
+The route assertion failed at block 38. Only 187 Programs survived.
+[All 46 differences](results/f7/refusal.json) have 18 rank bits,
+23 in each half. The initial capacity model correctly allowed 14
+bits below the u16 stop, but **missed** the earlier decision at
+open.rs:789 and :1391. The four-lane fallback reserves the high
+bit for lane tags. A sparse prefix of 8,192 slots makes the test
+fail on 18-bit ranks, even though Program uses a different stop
+and never takes that walker. The first block then attempted both
+fronts and rebuilt entirely.
+
+Preserve the old raw word count at the two decisions, strictly
+when the metadata client is constructing a deferred Program.
+Keep the actual wide/stop tests, the full safety preconditions and
+all normal callers of the four-lane walker. Never pass a relabelled
+program to the lane walker or change its eligibility checks. No
+precondition on a rank, order or source target is weakened. In
+particular the erased code half of each edge still cannot affect
+its low rank bits. Expected 233 Programs restored, 46 conversions,
+identical scalar output, unchanged CRC action counts and identical
+grouped hot paths within padding. A miss triggers another stop.
+Repeat all required correctness, case and code checks for AC8J.
+No i9 time spent. The unchanged DB8J path remains under test.
