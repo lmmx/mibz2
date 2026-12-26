@@ -74,3 +74,29 @@ The first held byte comes from the independent P0 stock count. Each
 slice starts with a new worker, so neither the prefix nor previous
 runs warm the held buffers. The original decision still counts every
 file block. The separate h06 oracle log is in [distinct.txt](results/distinct.txt).
+
+## Exact fault differential
+
+```sh
+python3 -B "$P/faults.py" "$W" make
+for L in D J; do
+    for arm in stock w1; do
+        python3 -B "$P/faults.py" "$W" build "$arm" "$L"
+        python3 -B "$P/faults.py" "$W" check "$arm" "$L" "$W/$arm-check"
+    done
+done
+```
+
+Use each arm's whole export after the whole build. Cases file SHA-256
+`0268dc3576dc5f4705e0974eb486be6a1082e7287942b694f6605e0db49f6784`.
+The first attempt to prepare the corpus found that #312 has only 54
+bytes, below the intended large-block cut. Kept it as a tiny control
+and also took #313. No decoder comparison had run. Eleven valid
+streams, each alone and paired, then 16 perturbations with nine seeds
+per stream, for 1,606 cases total. Mutations can be legal. Each
+successful response is compared as **all** its bytes to the
+compressed control record. An error compares the complete Debug
+representation including kind, block and bit. The published hashes
+summarise the evidence after the comparisons. Do not publish input
+or output buffers. Each set is regenerated from the two pinned
+streams plus deterministic generated cases.
