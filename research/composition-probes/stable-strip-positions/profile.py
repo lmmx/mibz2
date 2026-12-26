@@ -75,7 +75,7 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def code(work, name, label, plain=False):
+def code(work, name, label, plain=False, builder="rank_nodes_from_edges"):
     text = (work / (name + ".asm")).read_text()
     groups = re.split(r"\n(?=[0-9a-f]{16} <)", text)
     hot = []
@@ -85,7 +85,7 @@ def code(work, name, label, plain=False):
         "ranks::front": ["%ymm", "vpshufb", "tzcnt"],
         "eliminate_narrow_bm8_avx2": ["%ymm"],
         wire: ["%ymm"] if plain else ["%xmm"],
-        "rank_nodes_from_edges": [],
+        builder: [],
         "run_out_u16_const_bits::<17, 12>": [],
         "run_out_u16_const_bits::<18, 12>": [],
     }.items():
