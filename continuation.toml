@@ -9,3 +9,6 @@ key = "decoder-composition--stable-strip-positions--review-ordered-j3"
 next = "Independent fit-to-run review of PR #4097 at 6ce44e191b332fe85aae8896b459eb7385497588 for bench-ordered-rank-j3-i9. Check W1 equivalence, boundary and complete grid. Record the exact-head verdict and reviewer instance. The investigation holder handles the queue. No adoption."
 priority = 1
 state = "waiting"
+waiter_holder = "d21c6419076dcd69"
+waiter_session = "ad56c3a86b0b"
+waiter_until = 1798260645
