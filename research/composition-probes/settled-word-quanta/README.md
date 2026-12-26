@@ -1,7 +1,7 @@
 # Can a settled word pay for less spelling and less checking?
 
 `decoder-composition--settled-word-quanta`, 26 December 2026. Research only.
-The control is `935239c7f9eabd1a01b87fd8a29988d78bde0fb6` (0.5.38).
+The starting control is `935239c7f9eabd1a01b87fd8a29988d78bde0fb6` (0.5.38).
 The [log](LOG.md) records freezes, results, mistakes and next actions in order.
 
 The objective is elapsed time inside **decode_parallel** with fresh contiguous
@@ -83,6 +83,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 9. [Unbiased width, edit capacity and gap counts](QUANTA.md)
 10. [Forty-six joint prices and two choices](ORDINALS.md)
 11. [Unbiased spelling, vector CRC and full charges](WIRE.md)
+12. [Current default again, direct seal bounds and flag work](SEAL.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

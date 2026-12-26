@@ -141,3 +141,20 @@ python3 "$p/wire_producer.py" > "$SQ_DIR/f10-producer.json"
 python3 "$p/wire_screen.py" --routes "$SQ_DIR/f10-routes.json" \
   --producer "$SQ_DIR/f10-producer.json"
 ```
+
+## Final matrix
+
+All [eight verifier builds](results/f10/verifiers.jsonl) passed.
+[O4](results/f10/verified-O4.txt) and [F4h](results/f10/verified-F4h.txt)
+include every block, the ten-worker direct comparison and the public
+decode with fresh output. The 431-block original and 1,724-block
+four-copy stream have the same ordered work on each repetition
+apart from indexing and cold scratch initialization. The fixtures
+include c07, c06 and c05. c05 has 462 blocks, above the 320–425
+forecast. The [case digests](results/f10/mutants.txt) match the
+[F4 baseline](results/f4/cases.tsv) for all valid inputs, errors,
+direct refusals and budget checks. The [work files](results/f10/work.json)
+agree across release layout and multiply method. Admission on
+c07, c06 and c05 is respectively 1/358, 8/368 and 6/387.
+The whole-stream CRC read savings on those three are tiny even
+before charging setup. That is an actual generality limit.

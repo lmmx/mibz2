@@ -898,3 +898,46 @@ production ISA flags needs a matching control and a deployable plan.
 Keep the held set and c04 out of selection. Same hard requirement
 for a shared spelling decision and a removed scan. First test the
 selected two or three, then screen the whole path on Wikidata.
+
+## F10d closure, F11 results and F12 paper protocol, 05:07 UTC
+
+All eight F10 builds complete. The [full receipts](WIRE.md#final-matrix)
+agree. F11 and F11a are [now checked in both layouts](SEAL.md). The
+joint guard counts land within forecast. The native preflight admits
+113 blocks by itself, much better than expected. Stock code generation
+matches the first pin, including the missed 31-instruction CRC cycle.
+The next work uses the new 1e842bc17 pin.
+
+**F12 question.** Compare direct assignment in the existing seal,
+including a single scan which produces both interior-quartet flags
+and the inverse seed for the word. A preconditioned 16-byte term
+at offset j only needs the fixed powers for j+16. This can avoid
+the 64–127 scalar bytes per entry debited against F10. The final
+length of a LONG is already known before the first vector. The edit
+path must use the final bytes of every changed word. Try both the
+original tape and a head slab. Charge the preflight on all Programs
+and actual raw attempts on every attempted seal. Pay for full
+ordinary slots, duplicated packed payloads, edits and cold tables.
+Control the CRC step change with a matched AOT comparison and
+ordinary portable correctness witnesses. No credit for changing
+the target features.
+
+**Forecast and rule.** Compare at least twenty choices on the F11a
+training ledger alone. Include retaining ordinary CRC, keeping
+the existing seed, separate weighted seeds, fused flag and seed
+construction, and bounds on admission, group size and destination
+extent. Include a non-sparse alternative if it can preserve exact
+width at all. Use the measured instruction counts of unchanged
+F10 components. Cap a speculative saving for dropping the clipped
+continuation at eight instructions on first entry and no savings on
+later pairs. Same rates and stress as F9. Forecast a top weaker
+layout of +0.20 to +0.85 modelled x4 wall-ms, with the joint
+flag/seed in the top four and k=8 preferred. Include all eligible
+bytes and all charged work. The qualifying mechanism must remove a
+real spelling choice and a settlement scan with ≥20% fewer output
+reads and multiplies and a positive central price in D and J. Order
+by the weaker price, preferring distinct mechanisms when alternatives
+are within 0.10 ms. Choose two or three qualified options only, commit
+before build, freeze another explicit forecast before checking the
+build. No inference of physical speed. The held Programs, external
+fixtures and new c04 remain outside ranking.
