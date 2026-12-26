@@ -13,8 +13,8 @@ def census(work,arm,out,shadow):
     records=[]
     detail=[]
     used=[]
-    files={"x72":"P53","c71":"P52"}
-    key={"x72":"X72","c71":"end"}
+    files={"x72":"P53","c71":"P52","h81":"P53","k84":"P53"}
+    key={"x72":"X72","c71":"end","h81":"X72","k84":"X72"}
     old=p13.table("Q3/shadow")
     model={int(v["block"]):v for v in p13.table(files[arm]+"/blocks") if v["rule"]==key[arm]}
     ref={(v["source"],v["layout"],int(v["block"])):v for v in p13.table("F03/projection")}
@@ -26,6 +26,10 @@ def census(work,arm,out,shadow):
             image=work/"bin"/f"{prefix}-census-{layout}"
             tsv=(work/(stem+".tsv")).read_bytes()
             logs=(work/(stem+".path")).read_text().splitlines()
+            if arm in ("h81","k84"):
+                original_stem=stem.replace(arm,"x72",1)
+                assert tsv==(work/(original_stem+".tsv")).read_bytes()
+                assert logs==(work/(original_stem+".path")).read_text().splitlines()
             check=logs.pop()
             assert check==next(r["check"] for r in p13.table("Q3/census") if r["key"]==f"q3-{layout}-{source}")
             tables.append([stem,sha(image.read_bytes()),sha(tsv),check])
@@ -50,7 +54,7 @@ def census(work,arm,out,shadow):
                            smaller_cap=int(s["band_cap"])<int(r["band_cap"]),edges=int(s["m"]))
                 if split=="train":
                     a=model[b]
-                    if arm=="x72":
+                    if arm!="c71":
                         assert all(v==int(a[k]) for k,v in workrow.items())
                     else:
                         assert workrow["nodes"]==int(a["slots"]) and workrow["steps"]==int(a["steps"])
@@ -74,7 +78,7 @@ def census(work,arm,out,shadow):
                     assert list(map(int,state))==[int(prior[k]) for k in ("ok","probes","positions","ranges","active_max")]
                     assert [suffix,interior]==[int(prior[k]) for k in ("suffix","interior")]
                     if split=="train":
-                        if arm=="x72": assert [common,skip]==[int(a["C"]),int(a["removed_mass"])]
+                        if arm!="c71": assert [common,skip]==[int(a["C"]),int(a["removed_mass"])]
                         else: assert [live,common,skip,longest]==[int(a[k]) for k in ("nodes","groups","mass","width")]
                     stats=list(map(int,answer))
                     assert stats[0]==int(s["m"])
@@ -102,14 +106,14 @@ def census(work,arm,out,shadow):
 
 
 def main(work,arm,part,out):
-    assert arm in ("x72","c71")
+    assert arm in ("x72","c71","h81","k84")
     out.mkdir(parents=True,exist_ok=True)
     if part in ("proof","census"):
         return census(work,arm,out,part=="proof")
     cuts={"bottom+seal":["bottom","seal"],
         "through-edit":["coordinates","nodes","eliminate","bottom","seal","wire","edit"]}
-    for ctrl in ("stock","f03"):
-        parent=HERE/"results"/("P0" if ctrl=="stock" else "F03")
+    for ctrl in ("stock","x72" if arm in ("h81","k84") else "f03"):
+        parent=HERE/"results"/("P0" if ctrl=="stock" else ctrl.upper())
         dest=out/("vs-"+ctrl)
         dest.mkdir(exist_ok=True)
         credit={v["slice"]:(3-12*.022*4.881)*int(v["strips"]) if ctrl=="stock" else 0

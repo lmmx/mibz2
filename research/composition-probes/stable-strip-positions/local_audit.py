@@ -9,9 +9,9 @@ from profile import save,sha
 
 
 def main(work,arm,out):
-    assert arm in ("l14","l17","l2","f01","f03","x72","c71")
-    builder="::position_nodes" if arm in ("f01","f03","x72","c71") else "::local_nodes"
-    ref="f03" if arm in ("x72","c71") else "q3"
+    assert arm in ("l14","l17","l2","f01","f03","x72","c71","h81","k84")
+    builder="::position_nodes" if arm in ("f01","f03","x72","c71","h81","k84") else "::local_nodes"
+    ref="x72" if arm in ("h81","k84") else "f03" if arm in ("x72","c71") else "q3"
     z3_audit.audit(work,out,arm,builder)
     tab,classes=[],[]
     for l in "DJ":

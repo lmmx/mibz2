@@ -116,7 +116,7 @@ def main():
     p.add_argument("--layouts", default="DJ")
     a = p.parse_args()
     raw, parts, audit, hashes = [], [], [], []
-    local = a.arm in ("l14", "l17", "l2", "f01", "f03", "x72", "c71")
+    local = a.arm in ("l14", "l17", "l2", "f01", "f03", "x72", "c71", "h81", "k84")
     plain = local or a.arm in ("w1", "q3", "b4", "s10")
     if plain:
         LABEL["capture"] += "::<true>"
@@ -126,7 +126,7 @@ def main():
     builder = "rank_nodes_from_edges"
     if local:
         LABEL["original"] = LABEL["nodes"]
-        builder = "position_nodes" if a.arm in ("f01","f03","x72","c71") else "local_nodes"
+        builder = "position_nodes" if a.arm in ("f01","f03","x72","c71","h81","k84") else "local_nodes"
         LABEL["nodes"] = "::" + builder
     if a.arm == "b4":
         builder += "::<false>"
