@@ -303,3 +303,11 @@ are checked alongside `query` lines by the same result reader. The
 independent property arm also runs the window and collision tests
 in [s10_tests.rs](s10_tests.rs). P17 reuses the already acquired
 stage and worker listings as described in [P17](P17.md).
+
+At S10 the original generated comparison fails in both layouts on a
+tiny reused arena. Preserve the test output as `$W/s10-prop-$L.log`.
+Run `python3 -B "$P/seal_failure.py" "$W" "$result"` and the
+additional `python3 -B "$P/properties.py" "$W" s10h "$L"` for
+the matched-length check. The armed source, simulator and worker
+are still `s10`. At the recorded addresses run
+`python3 -B "$P/s10_scan.py" "$W" "$result"` on the paid profiles.
