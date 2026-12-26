@@ -85,3 +85,42 @@ descriptor byte, taken fallback and computation, including construction.
 Price 20+ papers and commit a ranking and independent check before building.
 If no priced arm clears the engineering screen, proceed to a better
 reformulation. Keep the held 116 and c07 out of this decision.
+
+## F1 receipt and F2 capacity census, 03:04 UTC
+
+[Geometry and misses](GEOMETRY.md). Five misses, three hits. The low
+prior for adjacency was wrong. It does not rescue a paid page rescan.
+One diagnostic endpoint correction is documented with the discarded
+digest and a fieldwise equality check. Phase reuse at 65+ is higher
+than predicted, but the #4002 held evidence still binds. Seek one
+post-edit action per word without a code × phase cache.
+
+**F2 question.** Can the existing dictionary and the 16-bit page code
+carry the information without per-visit construction or another chase?
+On training data only, count capacities of the actual wire format before
+and after edits. Compare 12+2 class bits, 10+4 width bits, 9+5 width
+bits and a packed 4-bit width plus dense dictionary ID. Never count the
+anchor sentinel. Check how many unedited entries exceed each budget,
+how often an edit would overflow one, how often actual size classes
+change, and the number of raw dictionary bytes affected. Include inactive
+entries. Count the extents of potential word actions at 65+, 129+ and
+257+, capped at 1,024, 4,096 and 16,384 B, and the count of work records
+needed before the next page-granular 32 KiB flush.
+
+**Forecast.** All training Programs have at least 14 useful wire bits and
+at most 4,095 dictionary entries including edits. At least 85% of blocks
+fit 1,023 entries per width bucket (17+ escapes and zero-width edits
+need separate treatment). Under 40% fit the same bound on all IDs.
+Over 95% of edited words have one visit. At least 10% of edits change
+the 0..16 / 17..128 / 129+ class. At least 95% of bytes in 129+ visits
+are in extents through 1,024, and the busiest tile has fewer than 200
+such visits. D and J counts must agree. Inspect training once per layout.
+No foreign bytes, held statistics or timings.
+
+**Decision.** Charge any collision and fallback. No extra chase pass,
+uninitialized output read, sentinel alias or unverified dictionary
+index is admissible. Prefer a prepared slot or size class directly from
+wire construction if applicable to at least 90% of training output.
+Use a bounded buffer only with a proof covering the last page overshoot,
+regardless of the measured maximum. F2 precedes the paper ranking.
+No implementation or workstation spend yet.
