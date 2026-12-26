@@ -409,3 +409,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P52](P52.md) checks one transition per common run on the actual F sequence.
 - [Round 7](round7.md) and [41 first prices](results/prices7/prices.md).
 - [P53](P53.md) checks simultaneous four-order creation and slot bounds.
+- [P54](P54.md) checks the cost of each merge decision and its continuation.
