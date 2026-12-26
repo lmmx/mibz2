@@ -28,11 +28,14 @@ def source():
         HERE.parent / "s.patch": "42d15dfa20fff63d2717b46537ce9d8f4a1849a4",
         HERE.parent / "sparse.rs": "6962ada90ad1ea7b7863b7143a5217afd9f0a89b",
         HERE / "RULE.md": "995eba1fcb41923bd0f62f1ede4836427ecf1fa9",
+        HERE / "BATCHES.md": "c43efdbb12d3942043ec2529c4a0e1eac5c28bdc",
         HERE / "expected.txt": "d453743395ac483de9e86866581a0ec8afe2cc39",
     }
     for path, expected in frozen.items():
         require(git("hash-object", path) == expected, path)
         role = reg.RULE_PIN if path.parent == HERE else reg.CANDIDATE
+        if path.name == "BATCHES.md":
+            role = reg.BATCH_PIN
         if not sp.run(
             ["git", "cat-file", "-e", role + "^{commit}"], cwd=ROOT, stderr=sp.DEVNULL
         ).returncode:

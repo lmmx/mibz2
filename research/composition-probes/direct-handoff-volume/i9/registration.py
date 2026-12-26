@@ -14,6 +14,7 @@ PLAN = ROOT / "bench" / "cooperative" / f"{NAME}.json"
 BASE = stage.BASE
 CANDIDATE = "fd3c78d9746592e93568ec7188e05777545a8e43"
 RULE_PIN = "a8e6880debb4f5bea6214f017ad4e38c0d4120b7"
+BATCH_PIN = "a316978e42c6c63a720cdce1dfb6890cb05a016b"
 DIR = str(HERE.relative_to(ROOT))
 CHILD = DIR + "/child.sh"
 FILES = ["wikidata-x4", "wikidata-distinct", "wikidata", "text"]
@@ -43,6 +44,7 @@ def paths():
     ]
     bench = [
         "RULE.md",
+        "BATCHES.md",
         "expected.txt",
         "reference.rs",
         "child.sh",
@@ -67,16 +69,16 @@ def registration():
         "purpose": "comparative-development",
         "roles": {"baseline": BASE, "candidate": CANDIDATE},
         "question": "On Wikidata x4 can the public 10-thread call return sooner by recovering the exact RLE1 list from completed ordered rank queues? What remains outside plan and finish?",
-        "decision_rule": f"{DIR}/RULE.md at {RULE_PIN}. One attempt. Only unmetered paired api_s decides. Verify complete identity and coverage. No adoption.",
+        "decision_rule": f"{DIR}/RULE.md at {RULE_PIN} with the pre-submission budget correction in {DIR}/BATCHES.md at {BATCH_PIN}. One attempt. Only unmetered paired api_s decides. Verify complete identity and coverage. No adoption.",
         "note": "The candidate is the exact overlay (s.patch and sparse.rs) on the verified base. Four public cells per input per round at each thread count, plus default-layout diagnostic copies. The latter force direct at 1 and 8. Retain raw diagnostic and disassembly records under the batch checksum. No retries.",
         "compiler": RUST,
         "measure_module_sha256": "9dddfbc23c72f70da3b74e639ba57c6ea07b371fbe43f07891c9a4cae155a1b1",
         "sources": {str(p.relative_to(ROOT)): digest(p) for p in paths()},
-        "batches": 2,
-        "rounds_per_batch": 6,
+        "batches": 4,
+        "rounds_per_batch": 3,
         "warmups": 1,
         "batch_seconds": 1800,
-        "budget_seconds": 3600,
+        "budget_seconds": 6000,
         "investigation_budget_seconds": 7200,
         "measure": {
             "ab": "target/release/examples/ab",

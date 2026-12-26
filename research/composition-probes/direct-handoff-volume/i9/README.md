@@ -1,9 +1,10 @@
 # One reviewed comparison of the sparse handoff
 
-Status at 04:15 UTC, 26 December 2026. This is a **proposed** registration.
+Status at 05:04 UTC, 26 December 2026. This is a **proposed** registration.
 There is no workstation result or signal. The question, forecast, one
 attempt, workload, elapsed brackets and decision were [frozen](RULE.md)
-at `a8e6880de`. The candidate is exactly `s.patch` and `sparse.rs` from
+at `a8e6880de`, with the [budget correction](BATCHES.md) at `a316978e4`.
+The candidate is exactly `s.patch` and `sparse.rs` from
 `fd3c78d97`, re-applied only to a private clean archive of the verified
 decoder source. The four public binaries contain no in-decoder meters.
 Two separate builds add the [accounting](meter.rs) hooks. All share the
@@ -71,10 +72,10 @@ the pinned scale-16 source. Each launch passes one verified path.
 Subsequent validations recheck the private assets. The outer grid sees
 the four immutable file descriptors.
 
-S alone has two batches of six rounds and an effort ceiling of 3,600 s.
-The investigation ceiling of 7,200 s leaves at most another 3,600 s
-reserved in the plan for different mechanisms if independently earned
-and reviewed. It permits no repeat of S and requests no additional row.
+S alone has four batches of three rounds and an effort ceiling of 6,000 s.
+The investigation ceiling stays 7,200 s. Any unused allowance could only
+cover a different comparison if independently earned and reviewed.
+It permits no repeat of S and requests no additional row.
 The [scorer](score.py) takes the exact 40-hex reviewed pin and the
 directory of its verified final cooperative bundle, in that order. An
 incomplete or invalid result confers no second attempt.
