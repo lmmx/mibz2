@@ -87,3 +87,72 @@ for a pooled output share over identical repetitions.
 
 No assumption that publication changes cache, CPU or NUMA placement
 enters these calculations.
+
+## Following a carrier
+
+See the [trace result](../RECYCLE.md) and [rule](../RECYCLE-RULE.md).
+Replay the published schedules and negative checks without a corpus.
+From the repository root set
+`P=research/composition-probes/direct-handoff-volume`.
+
+```sh
+d=$(mktemp -d)
+tar -xJf "$P/volume/stock.tar.xz" -C "$d"
+tar -xJf "$P/volume/recycle.tar.xz" -C "$d"
+python3 -B "$P/volume/replay.py" "$d" | diff -u "$P/volume/replay.txt" -
+python3 -B "$P/volume/test_replay.py" "$d" | diff -u "$P/volume/rejected.txt" -
+```
+
+For a new capture using the same scratch inputs as the storage
+census above, use fresh paths. The order itself is nondeterministic.
+
+```sh
+v="$P/volume"
+python3 -B "$v/recycle.py" "$S" stage
+python3 -B "$v/recycle.py" "$S" build
+python3 -B "$v/recycle.py" "$S" run
+python3 -B "$v/replay.py" "$S"
+python3 -B "$P/cache/preserve.py" "$S" "$S/recycle.tar.xz" recycle
+```
+
+Each case runs in a separate process. At one and eight the driver
+forces one direct attempt with the specified width. At ten and
+twenty it calls the public API on the ten-core fixture. Each
+must complete direct, on a single epoch. It prints the epoch
+start and team size, then a log with one record for each existing
+transition under the original pool mutex. An epoch worker slot is
+unique to its calling thread. The extra vector lives in the shared
+state. It is allocated at the start. Printing occurs outside the
+pool after joining. No addresses, timers, worker pinning or retained
+block index. The final receipt follows a byte comparison with the
+independent reference.
+
+Columns are event kind, worker, block, initialized `pre` length
+and capacity. The four kinds are plan issue (0), publish (1),
+finish assignment (2) and return (3). Publish also carries source
+bit, end, level, CRC, output length and route. Its last six values
+are (entry length, entry capacity, m, b, exit length, exit capacity)
+in `Program::capture`, all zero for an ordinary job. A thread-local
+slot enforces capture pairing in the research build. Refusals do
+not qualify. No buffer or work item changed size.
+
+The reader enforces increasing issue and pickup indices, finish
+priority and the real window. Plan or finish must be owned by
+one worker until its matching completion. The order under the
+mutex identifies which carrier is popped on each assignment.
+Validate continuity across that edge and through every event.
+Capacity growth is tested against b and capacity at entry. The
+report splits first use of a carrier for any job (`fresh`) from
+the first Program on a carrier (`first_program`). `short_again` is
+growth after ≤4 KiB non-Programs, excluding each first Program.
+`end_cap` sums the actual final capacities. `high` and `other` are
+sums of per-carrier maxima for Program and other lengths separately.
+`merged` sums the per-carrier maximum of those two. `extra` is the
+cost in high-water lengths of keeping both, ignoring spare capacity.
+The alternative fixed-order initialization count is `high`. No
+second version of the decoder was built for this arithmetic.
+
+The negative checks change individual fields on a deterministic
+selection of records, reorder a job's start and return, remove or
+duplicate events, change width or damage the receipt. The exact
+number depends on which selected conditions share a block.

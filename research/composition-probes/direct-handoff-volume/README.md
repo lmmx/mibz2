@@ -159,8 +159,9 @@ of the logical data, with no direct inference about cache transfers.
 
 [Initializing tape storage](REGROW.md) is another large write in
 planning. A single carrier alternating short jobs and long tapes
-would be refilled with 203.40 MB of zeros on ×4. The
-[concurrent test](RECYCLE-RULE.md) must use the real reuse order.
+would be refilled with 203.40 MB of zeros on ×4. In the
+[concurrent traces](RECYCLE.md), 142–152 MB were initialized on
+the four calls requesting ten. Most already fit existing storage.
 
 ## State at 09:20 UTC, 26 December
 
