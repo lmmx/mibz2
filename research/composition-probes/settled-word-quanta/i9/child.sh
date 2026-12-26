@@ -43,6 +43,10 @@ line=$("$dir/ab" child mibz2-whole 10 "$file")
 # whole-binary digest. Fail instead of emitting a sample on any mismatch.
 (cd "$dir" && sha256sum --quiet --check manifest)
 [[ $line == \{*\} && $line != *$'\n'* ]] || exit 2
-printf '%s\n' "$line" | jq -e --argjson expected "$bytes" \
-    '.err=="" and .out==$expected and .sha256==null' >/dev/null
+printf '%s\n' "$line" | python3 -BS -c '
+import json, sys
+data = json.load(sys.stdin)
+if data["err"] != "" or data["out"] != int(sys.argv[1]) or data["sha256"] is not None:
+    raise SystemExit("unexpected whole-output record")
+' "$bytes"
 printf '%s\n' "$line"

@@ -106,7 +106,7 @@ class Cache(unittest.TestCase):
     def test_join(self):
         for k in (X4_NAME, X1_NAME):
             (self.root / k).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(REPO / X4_NAME, self.root / X4_NAME)
+        (self.root / X4_NAME).write_text((X1_NAME + "\n") * 4)
         # A fixed-length stream placeholder. The fresh real join is checked
         # separately from this same-size replacement test.
         member = self.root / X1_NAME

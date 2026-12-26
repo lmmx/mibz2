@@ -10,6 +10,24 @@ stream decode to 838,800,784 bytes. The working reference of 6.67 decimal
 GB/s implies 125.76 ms. The target is 83.8800784 ms. An estimate of time
 removed from an inner loop does not establish either throughput.
 
+## What survived
+
+The [fourth screen](MOMENT.md) assigns short spelling addresses
+as a function of width when the band is sealed. The same vectors
+used to find RLE1 quartets generate a CRC contribution for a large
+word. At emission, the decision to continue beyond byte 128 also
+selects the CRC jump. Preserve, recompute or discard that contribution
+according to the actual post-edit extent. Keep ordinary handling for
+the whole Program when its bounds are insufficient.
+
+Four lists priced 37, 40, 46 and 44 designs before building two, two,
+two and three. The first six failed the static rule. The last three
+passed. Selected FIUW8 avoids 39.36% of the CRC output reads and
+36.01% of the products on held Wikidata Programs, including fallback
+and setup. Its modelled x4 saving in the weaker held layout is just
+0.188 ms. The [i9 protocol](i9/README.md) freezes how to test that.
+The selection and its evidence precede any new physical result.
+
 ## Start at the actual consumer
 
 `Decoder::plan` in `src/placed/contiguous.rs` tries the rank-producing front
@@ -86,6 +104,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 12. [Current default again, direct seal bounds and flag work](SEAL.md)
 13. [Forty-four prices for assignment at seal](DIRECT.md)
 14. [Assign in place, combine raw flags with inverse CRC](MOMENT.md)
+15. [One physical comparison, parser and frozen scoring rule](i9/README.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

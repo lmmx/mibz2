@@ -1,0 +1,377 @@
+{
+ "arms": {
+  "matched-D": {
+   "config": {
+    "arm": "matched",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "stock",
+    "flags": "-C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "D",
+    "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "b030c5c2b97138d28f9366745dc7ae7662bbaeeb182e6dad174b970b3e88b446"
+   },
+   "cycles": {
+    "crc": [
+     [
+      27,
+      0
+     ]
+    ],
+    "producer": {
+     "literal": [
+      62,
+      8
+     ],
+     "long": [
+      187,
+      36
+     ],
+     "short": [
+      98,
+      15
+     ],
+     "swar": [
+      146,
+      22
+     ]
+    },
+    "seed": [],
+    "spelling": {
+     "head": [
+      54,
+      5
+     ],
+     "more1": [
+      61,
+      5
+     ],
+     "short": [
+      11,
+      0
+     ],
+     "small": [
+      57,
+      5
+     ]
+    }
+   }
+  },
+  "matched-J": {
+   "config": {
+    "arm": "matched",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "stock",
+    "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp -C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "J",
+    "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "b030c5c2b97138d28f9366745dc7ae7662bbaeeb182e6dad174b970b3e88b446"
+   },
+   "cycles": {
+    "crc": [
+     [
+      27,
+      0
+     ]
+    ],
+    "producer": {
+     "literal": [
+      64,
+      8
+     ],
+     "long": [
+      193,
+      36
+     ],
+     "short": [
+      104,
+      15
+     ],
+     "swar": [
+      152,
+      22
+     ]
+    },
+    "seed": [],
+    "spelling": {
+     "head": [
+      55,
+      5
+     ],
+     "more1": [
+      62,
+      5
+     ],
+     "short": [
+      11,
+      0
+     ],
+     "small": [
+      58,
+      5
+     ]
+    }
+   }
+  },
+  "plain-D": {
+   "config": {
+    "arm": "plain",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "stock",
+    "flags": "",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "D",
+    "lock": "110ef6d8410158ddb2746fc64795fc368849100d0df56c5bcdf936c8bd26e701",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "c614648d74d87e9b238202de95670b17451ee0083100475dd6fa5eb53fce5563"
+   },
+   "cycles": {
+    "crc": [
+     [
+      31,
+      0
+     ]
+    ],
+    "producer": {},
+    "seed": [],
+    "spelling": {
+     "head": [
+      54,
+      5
+     ],
+     "more1": [
+      61,
+      5
+     ],
+     "short": [
+      11,
+      0
+     ],
+     "small": [
+      57,
+      5
+     ]
+    }
+   }
+  },
+  "plain-J": {
+   "config": {
+    "arm": "plain",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "stock",
+    "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "J",
+    "lock": "110ef6d8410158ddb2746fc64795fc368849100d0df56c5bcdf936c8bd26e701",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "c614648d74d87e9b238202de95670b17451ee0083100475dd6fa5eb53fce5563"
+   },
+   "cycles": {
+    "crc": [
+     [
+      31,
+      0
+     ]
+    ],
+    "producer": {},
+    "seed": [],
+    "spelling": {
+     "head": [
+      55,
+      5
+     ],
+     "more1": [
+      62,
+      5
+     ],
+     "short": [
+      11,
+      0
+     ],
+     "small": [
+      58,
+      5
+     ]
+    }
+   }
+  },
+  "trial-D": {
+   "config": {
+    "arm": "trial",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "FIUW8",
+    "flags": "-C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "D",
+    "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "182c2aaabe05b544284950f134d16207c5c909b56a3e8fe46d3ee2cb12cf36ef"
+   },
+   "cycles": {
+    "crc": [
+     [
+      27,
+      0
+     ],
+     [
+      28,
+      0
+     ],
+     [
+      69,
+      3
+     ]
+    ],
+    "producer": {
+     "literal": [
+      61,
+      7
+     ],
+     "long": [
+      190,
+      37
+     ],
+     "selected": [
+      190,
+      37
+     ],
+     "short": [
+      120,
+      20
+     ],
+     "swar": [
+      170,
+      29
+     ]
+    },
+    "seed": [
+     [
+      9.0,
+      0
+     ],
+     [
+      23.0,
+      1
+     ]
+    ],
+    "spelling": {
+     "head": [
+      48,
+      5
+     ],
+     "more1": [
+      96,
+      15
+     ],
+     "more2": [
+      106,
+      15
+     ],
+     "more3": [
+      115,
+      16
+     ],
+     "more4": [
+      118,
+      15
+     ],
+     "short": [
+      68,
+      0
+     ]
+    }
+   }
+  },
+  "trial-J": {
+   "config": {
+    "arm": "trial",
+    "base": "1e842bc17d6df7b4390ad546ab805a904e9376f2",
+    "design": "FIUW8",
+    "flags": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp -C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3",
+    "harness": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+    "layout": "J",
+    "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76",
+    "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+    "source": "182c2aaabe05b544284950f134d16207c5c909b56a3e8fe46d3ee2cb12cf36ef"
+   },
+   "cycles": {
+    "crc": [
+     [
+      27,
+      0
+     ],
+     [
+      28,
+      0
+     ],
+     [
+      72,
+      3
+     ]
+    ],
+    "producer": {
+     "literal": [
+      65,
+      7
+     ],
+     "long": [
+      196,
+      37
+     ],
+     "selected": [
+      196,
+      37
+     ],
+     "short": [
+      129,
+      20
+     ],
+     "swar": [
+      180,
+      29
+     ]
+    },
+    "seed": [
+     [
+      9.0,
+      0
+     ],
+     [
+      23.0,
+      1
+     ]
+    ],
+    "spelling": {
+     "head": [
+      49,
+      5
+     ],
+     "more1": [
+      100,
+      15
+     ],
+     "more2": [
+      109,
+      15
+     ],
+     "more3": [
+      118,
+      16
+     ],
+     "more4": [
+      121,
+      15
+     ],
+     "short": [
+      71,
+      0
+     ]
+    }
+   }
+  }
+ },
+ "design": "FIUW8"
+}

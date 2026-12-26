@@ -1354,3 +1354,98 @@ incremental price before building. If either held or training
 loses the skipped-CRC threshold, the candidate does not advance.
 Only costed changes after a new committed list, preserving the
 single F14 physical attempt.
+
+## F15 training counts and forecast for group selection, 06:27 UTC
+
+The [count](results/f15/train.json) agrees across D and J on the
+113 active Programs. The first assertion on tile calls caught an
+unconditional final empty call on block 57 after the last page
+already crossed the CRC threshold. Count that separately. No
+new decoder code. [Counter](ordered_groups.py).
+
+* 685,636 of 1,198,190 full eight-code groups are all literals
+  (57.22%). Across 1,974,851 tests, including 776,661 exits,
+  34.72% succeed. 599,242 successes follow an earlier full group
+  (87.4%). Including edited one-byte words adds just 48 successes.
+  Of 12,302,408 visits 10,084,645 are raw literals. Testing their
+  high bytes for 2 after the direct assignment distinguishes
+  them from edited width-one codes (high byte 3).
+* A group offset proof could spare 9,575,347 of 11,250,248
+  current narrowings (85.11%). 11,405 groups contain a short
+  width 16, so a top-three-bits test for any LONG over-detects
+  exactly this often. It cannot replace the exact threshold.
+* Of the 195,580 action pairs strictly inside a tile, 16,971
+  (8.68%) are adjacent. 47,754 (24.42%) have gaps below 64.
+  The latter **misses** the >30% forecast. Keep the gap work
+  in every price. Any adjacency shortcut needs to recover the
+  test even on >90% failures.
+
+**F15b.** Before pricing, count actual transitions at the filtered
+test sites and check how often an initial four-code literal test
+would permit a second one on the rest of an eight-code group.
+Expect transitions between 25% and 50% on repeated eight-code
+tests and 45–80% of initial four-code matches to extend to
+eight. Also count the cases length sixteen specifically excludes
+from a below-sixteen test and whether one literal group predicts
+another in the same run. Expect ≥55% hits following a literal
+group. These are opportunities, with a separate price for an
+assumed miss, never observations of a predictor. No held look
+at these opportunities until the new ranking is fixed.
+
+## F13e, F14c and F15b, 06:37 UTC
+
+**All four builds of all three F13 designs agree.** See
+[MOMENT](MOMENT.md) for the exact references and actual debits,
+[full counts](results/f13/work.json), [OI verification](results/f13/verified-OIUW8.txt)
+and [full prices](results/f13/prices.json). The O first extension
+misses the 96/100 ceiling at 99/104. Its central D/J savings in
+modelled x4 ms are +0.616/+0.351 on training and +0.407/+0.150
+on held. FIUW8 remains selected by training. No held selection.
+The six compiled harness paths agree with expectations. [Frozen
+signatures](i9/frozen.json), [proof including disassembly](results/f14/proof.json)
+and [no changes](results/f14/changes.json) vs the priced drivers
+where flags are matched. Running Cargo metadata inside an ordinary
+checkout's target directory reproduced all six separate source
+digests with their isolated workspace roots. No further debit.
+
+**Topology.** Untouched 1e842bc17 and the FIUW8 test binary both
+fail `parallel::plan_tests::the_policy_here` with five visible cores
+and four CPUs of quota. With affinity 0–3 both pass. No topology
+changes. FI had 351 other default passes and seven ignored. The
+separate decode suite passed all 14 with matched affinity. The
+ignored x4 acceptance test, with the expected count set to 932,
+passes both FI and FW against bypass, 838,800,784 bytes. Retain the
+full rerun and remaining suites as corroboration when they finish.
+
+**Review protocol.** The [frozen rule](i9/README.md) expands the
+F14 forecast and the scope of the single attempt. Classified as a
+transfer comparison only. Compare the matched-feature builds on
+10 threads. Current master at a60552acc includes the candidate's
+exact base inputs. The reviewed branch needs an actual dry run
+with all six labels and the full grid. The first full argument
+parser accepted them, with `ab validate run` and no actual
+benchmark calls. A trailing shell delimiter was incorrectly
+redirected on the first invocation and failed after acceptance.
+Repaired the invocation and confirmed clean exit. Replaced a
+nonessential jq dependency in the child with standard Python
+and retested the wrapper including malformed records. Eight
+deterministic protocol tests pass. They use stand-ins and fixture
+records. Keep the worktree's real ab binaries on validation only.
+
+Per [OPERATIONS](../../../frontier/OPERATIONS.md#recipe-validation-keys-reuse-and-the-daily-check)
+and [earlier admission failure](../../../frontier/deltas/2026-12-23-i9-path-and-deferred-ci.md)
+a review pin for a new measure recipe needs its validator and its
+own matching row on that branch. This is a validation input for
+the exact-head PR. No action on the actual default-branch queue
+before the independent, green, exact reviewed pin and a separate
+logical append grant. No exploratory lane, production merge or
+release. Keep this branch advancing separately from that pin.
+
+**F15b.** [Extra counts](results/f15/second.json) reproduce all
+earlier counts. Of 1,156,108 repeated tests per training subset,
+423,203 change outcomes (36.61%). 685,636/895,486 four-literal
+prefixes extend to eight (76.57%). 417,118/661,625 after a
+literal group are themselves entirely literal (63.04%). All three
+are in range. 11,405 complete groups contain at least one 16-byte
+word. No new decoder built. Next, price incremental and total costs
+separately for each new change and allow a no-classifier control.

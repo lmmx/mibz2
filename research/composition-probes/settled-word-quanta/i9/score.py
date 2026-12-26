@@ -98,8 +98,8 @@ def carry(plan, pin):
     git("diff", "--exit-code", "--quiet", pin, "--", *INPUTS, probe, reg)
     require(git("show", pin + ":" + str(reg)) == PLAN.read_bytes(), "changed registration bytes")
     require(
-        not git("ls-files", "--others", "--exclude-standard", "--", probe),
-        "untracked overlay inputs",
+        not git("status", "--porcelain", "--untracked-files=all", "--", probe),
+        "uncommitted overlay inputs",
     )
     return coop.registration_digest(plan)
 

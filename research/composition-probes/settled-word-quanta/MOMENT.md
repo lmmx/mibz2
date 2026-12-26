@@ -96,3 +96,110 @@ continuations and the fallback on all remaining page tails.
 Every continuing copy emits precisely one action as in F10.
 The block CRC consumes only committed bytes. Width-zero edits
 and future speculative stores cannot enter the sum.
+
+## Result across all three designs
+
+[Every block](results/f13/work.json) agrees across the two layouts
+and both AOT and portable verification builds, with all bytes and
+every route, starting position, accepted Program, CRC and compressed
+endpoint checked against the unmodified decoder. [FIUW8](results/f13/verified-FIUW8.txt),
+[FWUW8](results/f13/verified-FWUW8.txt), [OIUW8](results/f13/verified-OIUW8.txt).
+Each build also compares the fresh ten-worker direct and public outputs,
+checks 452 adversarial boundaries and checks the full result of the
+425-case suite including 401 errors, 402 refusals and 198 budget
+queries. These are overlapping counts. Byte-for-byte case record
+SHA-256 is `ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722`.
+[AOT](results/f13/deep-aot.txt) and [portable](results/f13/deep-portable.txt)
+seed and quartet comparisons cover lengths 129 through 16,384.
+
+| Input | Blocks | Programs | Used | CRC output reads saved | Products saved FI / FW |
+|---|---:|---:|---:|---:|---:|
+| Wikidata training | part of 431 | 117 | 113 | 44.43% | 41.29% / 41.32% |
+| Wikidata held | rest of 431 | 116 | 106 | 39.36% | 36.01% / 36.15% |
+| c07 | 372 | 358 | 1 | 0.14% | −0.85% / 0.13% |
+| c06 | 400 | 368 | 8 | 0.67% | −0.33% / 0.63% |
+| c05 | 462 | 387 | 6 | 0.44% | −0.69% / 0.40% |
+| c04 | 462 | 374 | 14 | 1.38% | 0.43% / 1.31% |
+
+The denominators are Program work, with full stock cost for
+disqualified Programs. They include speculative raw seeds and final
+seeds on changed words. OI uses the same counts as FI. The 198 other
+Wikidata blocks still have to decode. The block counts for x4 are
+1,724 blocks, 932 Programs and 876 eligible. Reads in the CRC stage
+fall from 209,691,304 to 121,815,392 bytes per copy, with products
+from 26,136,448 to 16,031,806 in FI. The public output of one copy
+is 209,700,196 bytes. No copy, CRC or output cost was removed for a
+block that did not qualify.
+
+At training, 8,006 raw words receive a joint seed as predicted.
+FI's held count is 8,160. The poor admission on the unrelated
+streams matters. Generating the seed early still does arithmetic
+when the final width classes do not fit. FW avoids that arithmetic
+and has a lower central gain on Wikidata. Keep its alternative
+visible if speculation proves expensive.
+
+[Uninstrumented binaries](results/f13/arms.jsonl),
+[copy and CRC paths](results/f13/routes.json),
+[producer paths](results/f13/producer.json).
+All pairs share their Cargo.lock and feature settings. Counts are
+instructions along compiled paths, independent of time.
+
+| Design | Eight shorts D / J | First extra 64 D / J | Regular / jump D | Regular / jump J | SWAR insertion increment D / J |
+|---|---:|---:|---:|---:|---:|
+| FIUW8 | 68 / 71 | 96 / 100 | 27 / 69 | 27 / 72 | 24 / 28 |
+| FWUW8 | 68 / 71 | 96 / 100 | 27 / 69 | 27 / 72 | 24 / 26 |
+| OIUW8 | 68 / 70 | 99 / 104 | 27 / 69 | 27 / 72 | 24 / 28 |
+
+The eight shorts have no stack traffic. The first extension in
+the O build misses the 96/100 forecast. SWAR insertion misses
+the ≤25 forecast on J in all three. The isolated seed costs 9
+instructions per full vector and the joint seed and flags cost 23.
+No grouped copy calls memcpy. The 28-instruction regular variant
+survives as well. Charge every overrun without giving extra credit
+for an unexpectedly small path.
+
+[Static projections](results/f13/prices.json) give x4 milliseconds
+saved after the shared composition adjustment. Stress credits only
+90% of removals and charges 125% of additions.
+
+| Design | Training D / J | Held D / J | Held stress D / J |
+|---|---:|---:|---:|
+| FIUW8 | +0.646 / +0.396 | +0.430 / +0.188 | −1.012 / −1.371 |
+| FWUW8 | +0.600 / +0.345 | +0.389 / +0.141 | −1.029 / −1.396 |
+| OIUW8 | +0.616 / +0.351 | +0.407 / +0.150 | −0.991 / −1.370 |
+
+**Choose FIUW8.** Its smaller training gain is largest. That
+selection uses the published training rule and leaves the weaker
+held layout at +0.188 ms, inside the −0.20 to +0.25 prediction.
+The sign is sensitive to costs. Only the [registered physical
+comparison](i9/README.md) can resolve a time advantage.
+
+## Reproduce
+
+Keep the [F10](WIRE.md) and [F11](SEAL.md) fixtures, traces,
+current control and reservation tables in the same SQ_DIR. Add
+the c04 fixture with `lab.py --chunk c04` and both traces with
+`census.py --corpus c04`. Produce the c04 F4 reference rows as
+for c05. The build scripts use rustc 1.99.1 and an offline locked
+cache including safe_arch 0.7.4. Use a disposable checkout when
+regenerating the guard receipts.
+
+```sh
+set -eu
+python3 "$p/direct_inputs.py"
+python3 "$p/direct.py" code --arm control > "$SQ_DIR/f13-ctrl.out"
+python3 "$p/direct.py" code > "$SQ_DIR/f13-code.out"
+python3 "$p/direct.py" verify
+python3 "$p/direct.py" verify --portable
+python3 "$p/direct_checks.py"
+python3 "$p/direct_routes.py" > "$SQ_DIR/f13-routes.json"
+python3 "$p/direct_producer.py" > "$SQ_DIR/f13-producer.json"
+python3 "$p/direct_screen.py" --routes "$SQ_DIR/f13-routes.json" \
+  --producer "$SQ_DIR/f13-producer.json"
+for abi in aot portable
+do
+  root="$SQ_DIR/v4-verify-FIUW8"
+  if test "$abi" = portable; then root="$SQ_DIR/v4-verify-portable-FIUW8"; fi
+  "$root/target-$abi-D/release/sq_driver" deep
+done
+```
