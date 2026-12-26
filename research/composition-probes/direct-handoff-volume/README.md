@@ -48,6 +48,8 @@ removes work at a handoff inside the decoder.
   [empty-read price](OBSERVER.md), 0.45 ms per place in this gap
   would pay for calibration and counter reads. That price explains
   the extra direct instructions better than the extra cycles.
+  The [disposal allowance](CONTROL.md) for historical median calls
+  would overdraw three of seven fresh uninstrumented controls.
 * [The handoff audit](LEDGER.md#ownership-and-repeated-work-on-the-current-source)
   follows the information from discovery through publication and return.
   [The price list](prices.txt) gives a ceiling, charges and a net prior
