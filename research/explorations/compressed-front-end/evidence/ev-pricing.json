@@ -1,0 +1,372 @@
+{
+ "cards": [
+  {
+   "name": "REFERENCE: 125.77 ms (v0.5.38 decode_parallel, Wikidata x4, 10 threads)",
+   "mechanism": "Release-scaling bundle: fresh process, decode_parallel into fresh output, all CPUs allowed, 12 paired rounds of v0.5.38 against v0.5.37. The figure is the median in-call time (api_s), not process wall.",
+   "measured": "i9-10900K, recomputed from raw runs.jsonl. 0.5.38: median 125.77 ms (min 124.52, max 130.94), process wall 231.7 ms, process CPU 1314.25 ms; in-call CPU = cpu-(wall-api) = 1209.2 core-ms; busy cores 9.61. 0.5.37 in the same run: 136.04 ms, 1309.6 core-ms, 9.63 busy; ratio 0.917 [0.903,0.932]. x4 20T 126.02 ms / 1208.3 core-ms. x1 10T 36.4 ms / 319.9 core-ms / 8.78 busy (0.5.37: 38.76 / 345.8).",
+   "verdict": "Provenance confirmed. NO per-stage split exists for 0.5.38, nor for 0.5.35, 0.5.36 or 0.5.37.",
+   "cause": "The gain over 0.5.37 is front-ranks #3940. src/ has not changed since v0.5.38 except #4027 (streaming reader only).",
+   "source": "bench/release-decode-parallel-x4/20261225T233119Z-004d9c30673c/{evidence.tar.gz,source.json}; origin/evidence f16f7db2 release-scaling/decode-parallel-20261225T233125Z.tar.gz sha256 355dee14...; tag v0.5.38=d89d109f; frontier/deltas/2026-12-26-release-0-5-38-history-readback.md",
+   "reopen": "Target 83.88 ms x 9.61 busy = ~806 core-ms, so ~403 core-ms (-33%) must go (derived)."
+  },
+  {
+   "name": "BUDGET: last measured i9 stage counters (v0.5.33, 10t_direct, x4)",
+   "mechanism": "Per-stage PMU brackets in decode_parallel at 10 threads, 7 reps x 3 PMU passes, default and jcc32 builds.",
+   "measured": "i9 core-ms: magic scan 23.93; HUFFMAN 142.42 (1.425 ns/sym, 6.98 cyc/sym, 697.9M cyc, 1343.4M insns, IPC 1.925, 4.76M br-miss, ret/BS/FE/BE 46.3/14.3/4.9/34.5%); MTF+RLE2 130.15 (1.993 ns/run, 9.79 cyc/run, 639.6M cyc, 1713M insns=26.2/run, IPC 2.68, 4.34M br-miss, 74.9/11.0/3.0/11.1%); PASS1 138.14 (2.115 ns/run, 10.38 cyc/run, 677.7M cyc, 1722M insns, IPC 2.54, 5.43M br-miss, 60.2/16.2/3.8/19.9%); induction 213.0 (19.95 ns/step); wiring 81.92; chase 170.57; spelling 445.8 (includes ~165 ms first-touch faults); RLE1 14.5; CRC 51.0; other 71.3 (44.1 of it freeing the output inside the timer). Total 7247.6M cycles, 12,458M insns. Wall 193.92 ms including the free, 149.79 call-only.",
+   "verdict": "Best measured i9 split, but two structural changes old.",
+   "cause": "v0.5.33 predates front-ranks (pass 1 and run records removed) and the 0.5.34-0.5.37 changes; total is ~17% above 0.5.38.",
+   "source": "research/explorations/stage-counters-i9/readback/summary-smt.tsv; research/cost-map/results/{i9-stage-counters.json,i9-prices.json}; bundle stage-counters-i9/run-20261219T092751Z; pin 3271d52f",
+   "reopen": "Only a new i9 stage-counter run at 0.5.38 replaces it; physical runs are barred during discovery."
+  },
+  {
+   "name": "BUDGET: derived 0.5.38 Huffman and front (NOT measured)",
+   "mechanism": "Huffman code is unchanged since 0.5.33. The ranks front replaces MTF+RLE2 (130) and pass 1 (138). Two derivations: VM 96.2 Mcyc x ~1.89 core-ms/Mcyc; and 268 minus the ~85 saved.",
+   "measured": "DERIVED i9 x4 10T: Huffman ~142 core-ms = 11.8% = ~14.8 ms wall; ranks front ~180-185 core-ms = ~15% = ~19 ms wall; together ~325 core-ms = ~27% = ~34 ms wall. All else ~884 core-ms = ~92 ms.",
+   "verdict": "A FREE Huffman+front still leaves ~92 ms, above the 83.88 ms target.",
+   "cause": "73% of the core time lies behind the front (elimination, wire, chase, emit, faults).",
+   "source": "derived from the two cards above plus research/composition-probes/program-retained-ranks/README.md",
+   "reopen": "The target needs a front change that also removes work from the constructor, chase or emit. Conversion: 10 core-ms = ~1.04 ms wall."
+  },
+  {
+   "name": "front-ranks #3940 (shipped, 0.5.38) - calibration success",
+   "mechanism": "The MTF front queues 16-bit retained ranks per byte itself and lists thick runs as strips, so run records and pass 1 disappear.",
+   "predicted": "Author: 2-4% of whole process; distinct blocks 0.950-0.975. Using my VM-to-i9 stage factors: -91 core-ms.",
+   "measured": "VM x1 Mcyc: front 69.0->96.2, pass1 70.8->0.5, strips+nodes 31.7->20.7, elimination..chase 180.1->183.1, spell+CRC 184.9->187.4; net about -50. i9 adopt run, call time (recomputed): x4 10T 138.95->128.74 ms (0.9265), 1337.6->1232.1 core-ms (-105.4); jcc32 139.78->128.79; 20T 138.38->127.9; x8 270.36->248.75; distinct 692.9->635.5 (0.917); 100 kB blocks 75.36->55.57; text 65.49->64.21; random 71.84->72.85; records 79.59->79.64 (jcc32 78.96->82.09). Process wall: x4 0.961 [0.949,0.973]. First run process 0.960/0.967, distinct 0.987/0.988 (SMALL GAIN).",
+   "verdict": "WIN, shipped.",
+   "cause": "Removed an intermediate (run records) and a whole re-read of it: pass 1's 71 Mcyc became 27 inside the front. Interface removal, not a faster loop.",
+   "source": "PR #3940; origin/evidence 645819c3 front-ranks-adopt/run-20261225T004239Z (pin 21115bc3); 295728ce (pin 7e5f5508); docs/journal/2026-12-23-front-writes-the-first-pass*; frontier/deltas/2026-12-24-overnight-i9-readbacks.md",
+   "reopen": "'The gain halved from VM to i9' is a denominator artefact: process wall includes read, hash and munmap. The call-time saving transferred at ~0.75-1.0. The distinct miss came from decoding outputs over 1 GiB twice, since fixed by #3628."
+  },
+  {
+   "name": "#4027 settled ranks in the streaming reader (master, after 0.5.38)",
+   "mechanism": "Same rank-producing front in BzReader::parallel workers.",
+   "measured": "i9 pin 0a90f489, Wikidata x1 0.941/0.941/0.942/0.917/0.933 at 1/2/3/4/6 threads; no gain at 8 or more threads. CI showed `runs` +6.5-8%, repaired by sampling. Related shared-struct growth (Runs 1,112->5,344 B; scratch 6,096->10,328 B) slowed `random` 2.8-7.5% on EPYC 9V45 until moved out.",
+   "verdict": "WIN below the scanner knee, null above it.",
+   "cause": "From 8 threads the single serial scanner binds in the streaming reader.",
+   "source": "PR #4027 (1e842bc17d6)",
+   "reopen": "decode_parallel scans in parallel, so this limit does not apply there."
+  },
+  {
+   "name": "plan.py / research/cost-map planner",
+   "mechanism": "i9 stage price x exact count, summed; wall by binding station, with kappa = dwall/dCPU = 0.104 for all-cores modes; new operations use an atlas of primitive prices.",
+   "predicted": "In-context changes to 0.1-0.3 pp when every touched stage is priced.",
+   "measured": "0.5.33 profile against 0.5.35: decode_parallel 193.56 vs 137.84 ms (+40.4%, output free timed inside); 0.5.35 profile 146.81 (+6.5%); engine 107.15 vs 99.10 (+8.1%); parallel_in_memory -1.2%; stream +1.2%; 1T +0.1/+13.9%; non-Open guards -11.6..+12.2%. The 0.5.35 profile is ~+17% against 125.77. Example with Huffman x0.90: decode_parallel -1.48 ms (-1.01%), par_fused -1.39 ms, stream -6.32 ms (-4.24%), 1T -12.69 ms.",
+   "verdict": "Usable for fractions and pruning. Stale for absolute decode_parallel ms.",
+   "cause": "No stage prices after 0.5.33; 117 ms of 10T spelling unexplained; first touch is 3,049 kernel+892 user cyc/page at 1T, 4,270+1,053 at 10 workers; wiring 0.294 ns/row is a paper estimate.",
+   "source": "research/cost-map/{plan.py,results}; docs/journal/2026-12-23-cost-map-reconciliation.md; docs/journal/2026-12-19-cost-planner.md",
+   "reopen": "Use fractions against 125.77 ms / 1209 core-ms, and split Huffman/front with the derived card. `plan.py --help` crashes; `predict` and `prices` work."
+  },
+  {
+   "name": "Performance model v1 (research/performance-model)",
+   "mechanism": "Predicts release-to-release changes from operation counts and stage prices, tested on six releases.",
+   "measured": "28/30 direction calls right, but none of 10 gains fell inside its 95% CI; predicted/measured 0.71-5.5; rank correlation 0.20. Idea-4: predicted -38.7% rows, build got 15-22%, strips 1.6-3.4x.",
+   "verdict": "STOP as a ranking tool.",
+   "cause": "Counts do not carry mispredicts, layout or cache effects, and idealised counts were not reached by the paid constructor.",
+   "source": "research/performance-model",
+   "reopen": "Use for sign on recombined work only."
+  },
+  {
+   "name": "Calibration rule: recombined work versus new operations",
+   "mechanism": "Compares forecast with result by whether a candidate reuses operations already priced in context or adds a new one.",
+   "measured": "Recombined operations: within 0.01-1.3 pp. New operations: 30-150% optimistic, often with the sign wrong. CEGIS journal: forecasts 30-120% optimistic. Composition overlap alpha 0.1641 assumed; measured 0.038 default / -0.179 jcc32. S* forecast 95.70/94.64 ms, measured 98.64/98.73 (confirm 103.06->99.13, 0.9542).",
+   "verdict": "Apply as a discount before any build.",
+   "cause": "New operations bring mispredicts, spills, table footprint and transition costs absent from primitive prices.",
+   "source": "docs/journal/2026-12-20-atlas-hill-climb.md; docs/journal/2026-12-20-cegis-superoptimisation-and-lean-costs.md; factorial receipts #3835 #3852 #3857 #3859"
+  },
+  {
+   "name": "VM-to-i9 transfer ledger (28 Nov, v0.5.14-0.5.18)",
+   "mechanism": "Ratio of i9 saving to VM saving over 10 algorithmic pairs, by station and mechanism.",
+   "measured": "Serial scanner 1.05 (0.99-1.13), jcc32 1.01; worker compute/ALU 0.45 (0.20-0.47: CRC ring 0.20, #1274 runs front 0.21 at 1T and 0.45 at 6T, #1053 0.47); branchy scalar pre-scan 0.80-1.00; latency-hiding/MLP 1.37 default, 1.85 jcc32 (1.24-1.97); +4.19 MiB L3 footprint at 8 workers -0.28 (sign flip, +1.06% slower); JCC flag -0.19 worker / -0.14 scanner; 0.5.18 cohort 0.36-0.41; CI EPYC to i9 ~1.0 (0.92-1.10). Rule: price from the VM jcc32 column, RSS <=1.01x at 8 workers.",
+   "verdict": "The 0.45 ALU prior is doubtful for today's front.",
+   "cause": "Set when a 4-lane pointer walk was 42%+ of worker time, and on worker/process wall. #3940's call-time saving transferred at ~0.75-1.0.",
+   "source": "docs/notebook/2026-11-28-vm-i9-transfer-ledger.md; frontier/DECODER.md line 65",
+   "reopen": "The baseline has changed (12-lane chase, tour, parallel scan). Prefer the per-stage factors in facts."
+  },
+  {
+   "name": "uiCA and llvm-mca on whole hot loops",
+   "mechanism": "Static port and dependency simulation of the compiled loop, assuming L1 hits and no mispredicts (uiCA -arch CFL; llvm-mca -mcpu=skylake).",
+   "predicted": "Huffman 10.05 (uiCA) / 10.60 (mca) cyc/lookup; PR #870 3-symbol LUT -8%/lookup, -19%/symbol.",
+   "measured": "i9 Huffman 14.12 cyc/lookup, so errors -28.8% / -24.9%. PR #870 measured +0-2.4% on Wikidata and +9% on records: wrong sign from both. uiCA is +68-77% above mca on elimination steps and +28% on the bitmap pass. mca on elimination 17-20 cyc against ~40 measured; Huffman V4 -9% predicted, 0 measured; MTF V3b -17% predicted (8.74->7.24 cyc/lit), 1.00 on Golden Cove VM, 1.023/0.993 on Skylake-SP VM. Network-calculus bounds 3.2-3.5x loose.",
+   "verdict": "KILL as a fitness oracle; fine as a lower bound.",
+   "cause": "~4.1 cyc/lookup on the i9 lies outside the model: selector-group switches, tail mispredicts, slow paths and L1d pressure. PR #870 grew the LUTs 24->48 KiB, past the 32 KiB L1d.",
+   "source": "docs/journal/2026-11-24-algorithm-level/leads/pre-port-tests/README.md; docs/journal/2026-12-19-hot-loop-chain-*",
+   "reopen": "Add mispredict and table-footprint terms by hand: 3.36 ns/miss at 1T, 3.65 at 10T."
+  },
+  {
+   "name": "core-projector (custom simulator)",
+   "mechanism": "llvm-mca port model + recurrence bound + interval model + Callgrind branch profile, optionally combined with a memory model.",
+   "measured": "Against i9 v0.5.33 1T counters, coverage-adjusted predicted/measured: MTF 0.97, induction 0.92, wiring 0.89, spelling 0.88, Huffman 0.84 (raw 0.67: 0.539 vs 0.801 cyc/B), CRC 0.73, chase 0.51, rle1 0.37, pass1 1.41. Out of sample: Huffman predicted a 52% spread between variants, measured 2%; MTF predicted ~11% ahead, measured +0.2..+3.9%. Spearman on Skylake variants +0.76 MTF, +0.07 Huffman.",
+   "verdict": "Good on absolute core-bound stages, no power to rank Huffman variants.",
+   "cause": "Error follows the stage's backend-bound share; the recurrence model gives no memory-renaming credit (pass1).",
+   "source": "docs/journal/2026-12-19-core-projector.md; research/explorations/core-projector/calibration/README.md"
+  },
+  {
+   "name": "Valgrind/Callgrind instruction counts (#2946, #2953)",
+   "mechanism": "Judge worker changes by instructions executed and simulated branches.",
+   "predicted": "-8% to -15% instructions",
+   "measured": "i9 10T: flat or +2% wall. Branch simulator within 10% of i9 on MTF, pass1, induction, wiring and chase; 35% low on Huffman, 39% high on spelling.",
+   "verdict": "Instruction savings REFUTED as time savings; branch counts usable except on Huffman and spelling.",
+   "cause": "Instruction count is not time where latency, mispredicts or memory bind.",
+   "source": "PRs #2946, #2953; research/explorations/core-projector/calibration/i9-1t-mispredicts.txt"
+  },
+  {
+   "name": "mtf-rle2-handoff-split (closest i9 oracle for this campaign)",
+   "mechanism": "Supplies free of charge (rank, width) per literal, then bytes, then finished records, in place of the MTF/RLE2 stage.",
+   "measured": "i9 x4, 8 workers, ideal scan and construction, 12 rounds. Split run: whole stage 18.44 ms [16.97,19.90] wall; free ranks+widths save 1.88 ms, ratio 0.9765 [0.9441,1.0101]: widths 0.52 [-1.42,2.45], token read 1.36 [-1.01,3.73]. Follow-up: production-faithful stage 15.03 ms [13.87,16.19] = run shape 1.63 [-0.69,3.95], list updates 5.71 [2.59,8.83], record writes 7.69 [4.85,10.53] (+0.168 GB DRAM traffic).",
+   "verdict": "SHAPE-UNRESOLVED: free run expansion is worth <=~2 ms wall; list moves and stores are the price.",
+   "cause": "The AVX2 bitmap+tzcnt width step is already cheap.",
+   "source": "research/composition-probes/mtf-rle2-handoff-split/{README.md,findings.tsv,perpass/findings.tsv}; frontier/deltas/2026-12-07-mtf-rle2-handoff-{split,perpass}-result.md",
+   "reopen": "Used u16 symbols and run records. Front-ranks has since removed the record stream, so the 7.69 ms half is partly banked; the 5.71 ms label half (serial move-to-front chain) is untouched."
+  },
+  {
+   "name": "run-record handoff: Huffman emits (rank,width)",
+   "mechanism": "Collapse RUNA/RUNB streaks in the scanner and hand over one record per run.",
+   "measured": "Census x1: 9,830,783 run digits (39.4% of symbols), 4,291,219 streaks, 2.29 digits each, 48.8% single-digit; run digits in tables with equal RUNA/RUNB lengths 34.7%; 2.59% of streaks cross a selector boundary; 35.5% of 11,937,878 lookups mix run digits with literals. Dispatch steps rise +1.87% / +7.84% / +22.11% (free every-streak ceiling).",
+   "verdict": "STOP before build.",
+   "cause": "The LUT already covers a streak in 1.32 lookups, mostly packed with literals; collapsing streaks splits those lookups.",
+   "source": "research/composition-probes/run-record-handoff/README.md; frontier/dead-ends.tsv:149",
+   "reopen": "Scoped to the K<=3 LUT at its packing; rule was fitted after the census."
+  },
+  {
+   "name": "Huffman-to-MTF handoff ceilings S1-S4 and producers",
+   "mechanism": "S1 no symbol copy; S2 also free bitmaps; S3 free (rank,length) pairs; S4 = S3 with one store a lookup paid.",
+   "measured": "VM, share of warm block worker, Open Wikidata: S1 0.1-1.1%, S2 0.3-0.7%, S3 1.9-2.6%, S4 1.1-1.8% (text S4 0.9-1.1%). At i9 prices S4 = 3.4 ms of 197.86 (1T), 1.6 ms of 98.64 (10T pool), 1.7 ms decode_parallel. Producer costs against 3.4 ms: wider entries 2.7-3.1; branch on run digit 13.6 (4.06M misses x 3.36 ns); run-executing table 16.0-19.4 (1.505-1.610x); bitmaps built in Huffman 18-19. L1-chunk fusion 1.002x.",
+   "verdict": "CLOSED at that interface.",
+   "cause": "Every paid producer costs at least ~80% of the ceiling, most cost 4-6x it.",
+   "source": "docs/journal/2026-12-22-huffman-mtf-handoff.md",
+   "reopen": "Predates front-ranks: the consumer no longer writes records. The decode_parallel denominator (256.95 ms) is stale."
+  },
+  {
+   "name": "Huffman oracle ceilings (24 Dec)",
+   "mechanism": "Free oracles for each piece of information the Huffman chain computes.",
+   "measured": "VM, share of Huffman time saved: every lookup position+count 46-47%; every symbol position (1 lookup/sym) 15-16%; every selector-run boundary 14-19% (~30 ns/boundary); batch count+end state 11-15%; end state with early exit 4-8%; end state alone 1-6%; batch count with rewind paid 2.6-2.7%; all selector parsing <=3%. Whole decode_parallel: 46% = 4.6%; 14-19% = 1.4-1.9%.",
+   "verdict": "Huffman alone is worth at most ~5% of decode_parallel even with a free chain.",
+   "cause": "Huffman is ~10-12% of core time and half its time is symbol storing and refill, not the chain.",
+   "source": "docs/journal/2026-12-24-huffman-ceilings-reconciled.md",
+   "reopen": "A chain-breaking scheme must supply positions for <=0.38 of production time to gain 8%, and survive 132-symbol runs. Boundary price never measured on the i9."
+  },
+  {
+   "name": "Huffman chain-break and boundary builds #3971-#3991",
+   "mechanism": "Overrun+rewind; four-codeword jumps; bridge; stride table; bitmaps at flush; exactly two symbols; selectors by shuffle; run automaton; 11-bit root; rank packet carried between runs; length by comparison.",
+   "measured": "VM ratios: #3971 0.996/1.006; #3974 1.91; #3976 1.055; #3977 1.064/1.040; #3978 0.992/1.007; #3983 1.033; #3984 0.988/0.983; #3986 1.110 (0.75-0.87 on an endless run, 0.94-1.09 at real run lengths); #3988 Wikidata 1.000, executables 0.89-0.98; #3990 0.926/0.917 on the MTF front only; #3991 unused by Wikidata.",
+   "verdict": "No Wikidata Huffman win; #3990 whole-call effect unresolved.",
+   "cause": "Real runs average 132 symbols (~64 lookups), so set-up and drain at each boundary cancels what wider processing gains.",
+   "source": "docs/journal/2026-12-24-huffman-ceilings-reconciled.md; PRs #3971-#3991",
+   "reopen": "#3990 deserves a whole-call result on the ranks front. #3986 would pay if boundaries vanished (e.g. runs grouped by table), untested together."
+  },
+  {
+   "name": "Huffman A2 over-decode + rewind",
+   "mechanism": "Finish the last batch past the selector boundary, then rewind to the exact symbol.",
+   "predicted": "-18.9 core-ms",
+   "measured": "VM kernel 1.035/1.026; 4 KiB variant 1.031/1.020",
+   "verdict": "KILL",
+   "cause": "Rewind was an #[inline(never)] call taken on ~90% of 189,117 runs at ~12 ns each: partly an implementation artefact.",
+   "source": "research/composition-probes/k_huff; docs/journal/2026-12-24-huffman-ceilings-reconciled.md",
+   "reopen": "Later inline overrun+rewind (#3971) got 0.996/1.006, so the mechanism is a tie even without the call."
+  },
+  {
+   "name": "Two-block interleaved Huffman (A1, u16 B10, A6)",
+   "mechanism": "Decode two blocks' bitstreams in one loop to fill the 5-cycle load latency.",
+   "predicted": "A1 u32 0.780; u16 B10 0.800",
+   "measured": "VM kernel: A1 1.301/1.287; u16 B10 2.011/2.052; A6 1-block B10/B9 1.025/1.021 (records 0.970, random 0.986); A6 2-block 1.042/1.047 (text 1.187)",
+   "verdict": "KILL",
+   "cause": "Register pressure and spills with two bit states, u16 unpacking, and unaligned selector boundaries in the two blocks. Forecast missed by 50-120 pp.",
+   "source": "research/composition-probes (A1/A6 kernels); docs/journal/2026-12-19-hot-loop-chain-*",
+   "reopen": "Tested on AVX2 with 16 GPRs, which still holds on Comet Lake."
+  },
+  {
+   "name": "K1 fused Huffman-to-MTF (SymSink)",
+   "mechanism": "Feed decoded symbols straight into MTF with no symbol buffer.",
+   "predicted": "Apparent -24.5%",
+   "measured": "VM: kernel 1.175/0.996; whole 1.057/1.018",
+   "verdict": "KILL",
+   "cause": "The apparent win was a baseline without target_feature avx2. The ~58 KiB symbol buffer is L2-hot and cheap; fusion adds live state to both loops.",
+   "source": "research/composition-probes K1 record; see also fused-huff-rle2-mtf-acquisition (1.002x)",
+   "reopen": "Predates front-ranks, but the consumer now holds more live state, which makes fusion harder."
+  },
+  {
+   "name": "mtf-fold / B3-fuse: MTF folded into construction",
+   "mechanism": "Fuse the MTF loop with pass 1.",
+   "predicted": "-8.57% to -4.49%",
+   "measured": "VM 1.186/1.173, +4.3% wall",
+   "verdict": "KILL",
+   "cause": "Register pressure and mispredicts from two interleaved state machines.",
+   "source": "frontier/dead-ends.tsv (mtf-fold family, #1132); atlas-pricing retrospective",
+   "reopen": "Front-ranks later achieved the interface removal with a sample-guarded queue, so the idea was right and that body was wrong."
+  },
+  {
+   "name": "MTF pair, triple and 3-shuffle tables",
+   "mechanism": "B1/V3b saves one shuffle a literal; B2 does two literals per shuffle by pair table; B3 does triples.",
+   "predicted": "B1 0.88 (mca 8.74->7.24 cyc/lit)",
+   "measured": "B1 1.023/0.993 (Skylake-SP VM); B2 PAIR_SHUF16 1.464/1.395; B3 killed on census: triple-in-first-7 only 23.23%. pair16 coverage 78.44%.",
+   "verdict": "KILL",
+   "cause": "B2's 21.6% fallback is unpredictable; B1 removed port-5 work that was not the binding resource on the VM.",
+   "source": "hot-loop-chain MTF journals; atlas hill-climb kernels",
+   "reopen": "B1 was never timed on the i9, whose single shuffle port could bind; the i9 stage was 75% retiring."
+  },
+  {
+   "name": "ymm two-block MTF",
+   "mechanism": "Two blocks' MTF lists in the two lanes of ymm registers.",
+   "predicted": "0.760",
+   "measured": "VM 1.712/1.723 (algebraic shuffles), 1.068/1.040 (table shuffles)",
+   "verdict": "KILL",
+   "cause": "Cross-lane operations on port 5, plus the two blocks' runs do not line up.",
+   "source": "research/composition-probes A2 MTF kernel",
+   "reopen": "None found."
+  },
+  {
+   "name": "Pass 1 AVX2 scan",
+   "mechanism": "Vectorised rank assignment over run records.",
+   "predicted": "0.88",
+   "measured": "VM 2.166/2.134",
+   "verdict": "KILL",
+   "cause": "Per-byte counters conflict between lanes.",
+   "source": "atlas hill-climb B3 kernel",
+   "reopen": "Moot: pass 1 no longer exists after front-ranks; the same conflict applies to any vectorised rank queue."
+  },
+  {
+   "name": "split-flatq #3800",
+   "mechanism": "Split MTF from a flat queue pass.",
+   "predicted": "-5.34 ms at 10T; runs 1.042",
+   "measured": "i9: -0.894 ms default / -1.868 ms jcc32 (17% / 35% of forecast); runs +14.6%",
+   "verdict": "STOP",
+   "cause": "Queue store and re-read cost was underpriced; `runs` has few literals per row.",
+   "source": "PR #3800; factorial receipts",
+   "reopen": "Replaced by front-ranks."
+  },
+  {
+   "name": "W1 width queues #3791",
+   "mechanism": "Queue run widths for pass 1.",
+   "predicted": "0.992/0.987, from VM kernel 0.894/0.819",
+   "measured": "i9 1.0029/1.0000",
+   "verdict": "STOP",
+   "cause": "Kernel gain did not survive in context.",
+   "source": "PR #3791"
+  },
+  {
+   "name": "D5 fused seal + wire",
+   "mechanism": "Wire bands as they are sealed.",
+   "predicted": "0.79 paper; VM kernel 0.939",
+   "measured": "i9 1.0175/1.0209, LLC +4%",
+   "verdict": "STOP",
+   "cause": "Interleaves two working sets, more L3 misses at 10 threads.",
+   "source": "D5 record, atlas hill climb",
+   "reopen": "Warning for front ideas that write into constructor arrays early."
+  },
+  {
+   "name": "spell-xmm8 (X)",
+   "mechanism": "8-byte spelling slots with xmm copies.",
+   "predicted": "0.988/0.996",
+   "measured": "i9 +3.2% / +3.5% at 10T",
+   "verdict": "STOP",
+   "cause": "Kernel-only price left out 10T memory effects.",
+   "source": "atlas hill-climb i9 receipts"
+  },
+  {
+   "name": "Other i9 forecasts against results",
+   "mechanism": "I1b, D1+D9, H2, R (retained ranks), P6 spelling, V6 elimination, CRC ring.",
+   "measured": "i9: I1b kernel 0.386 -> whole 0.986; D1+D9 0.9905/0.982; H2 0.983/0.989; R 0.976/0.961; P6 on fresh buffers 0.9933 (no transfer); V6 forecast 0.9706, got 0.9939 (left out a 1.80M-call memset in elim_construct); CRC ring forecast -5%, got -1.0%.",
+   "verdict": "I1b, D1+D9, H2, R kept; P6, V6 and the CRC ring at or near null.",
+   "cause": "Losses came from an untouched neighbour stage (V6) and first-touch page faults (P6).",
+   "source": "factorial receipts #3835 #3852 #3857 #3859; #3733; #3747; research/atlas-pricing retrospective"
+  },
+  {
+   "name": "atlas-pricing constructor kernels (VM)",
+   "mechanism": "Paper-priced constructor, wiring and chase alternatives.",
+   "predicted": "R1 cert 0.973; L05-R/L07-R/L14-R -6.83/-2.26/-4.10%; elim2 0.85; cluster barrier 0.86; Zorich 0.616",
+   "measured": "R1 1.258/1.215; L05-R/L07-R/L14-R 3.46/1.60/1.25x; F1-F3 1.30-1.42x; D2/D3/D13 1.10-1.23x; G1/G2 1.02; N1/N2 1.11/1.24; F2 direct chase 1.04-1.15 (+66 rsp ops); W1-W3 wire order 1.23-4.46; elim2 1.268; cluster 1.111; Zorich 1.246; 4-lane top-3gram +48%; LIMIT sweep errors +16.8/+8.7/-8.3/-13.8 pp. M3 packed edges VM 0.879 reversed on the i9.",
+   "verdict": "KILL all",
+   "cause": "Spills, mispredicts, selection cost, L1d footprint. For row-cutting ideas, wiring and selection cost exceeded the row saving.",
+   "source": "research/atlas-pricing/{retrospective.py,results}; docs/journal/2026-12-20-atlas-hill-climb.md",
+   "reopen": "Free oracle: 2-step literal Open rows 26.57M->16.44M = -132.7 core-ms (-12.5%). The paid 2-gram version added 105.9 ms x1, the 1-gram 58.9."
+  },
+  {
+   "name": "x4-core-ms ledger",
+   "mechanism": "Accounts decode_parallel wall as total core-ms over effective cores.",
+   "measured": "i9: wall = in-call core-ms / ~10.3 (146.76 ms, 1513 core-ms); slope 1/9.7-1/9.9. VM shares: Huffman 10.7%, front 8.8%, construct 30%, capture 9%, spelling+CRC 21%, provisioning 17%, candidates 2.7%. Huge pages: no gain on VM.",
+   "verdict": "Work-bound.",
+   "cause": "No binding station in decode_parallel, so every removed core-ms pays ~0.10 ms.",
+   "source": "research/composition-probes/x4-core-ms-ledger/README.md",
+   "reopen": "Shares predate front-ranks."
+  },
+  {
+   "name": "direct-route wall ledger",
+   "mechanism": "Attributes worker wall in decode_parallel to stages and waits.",
+   "measured": "VM, 4 workers: busy 99.4%, waits 0.2%; Huffman 192 ms (11%), MTF/RLE2 173 ms (10%), inversion 39%, provisioning 18%, spelling 17%, candidate scan 3%.",
+   "verdict": "Scheduling is closed; only removing work helps.",
+   "cause": "Workers are never idle.",
+   "source": "research/composition-probes/direct-route-wall-ledger/README.md"
+  },
+  {
+   "name": "T97 phase table (v0.5.24, streaming)",
+   "mechanism": "Per-phase i9 timing of the streaming decoder, 1 scanner and 8 workers.",
+   "measured": "i9 x4: wall 170.34 ms; scanner Huffman 154.95 ms; workers 1207.6 core-ms: walk 508.6, induction 251.3, slot prep 162.0, MTF+RLE2 144.6, RLE1/CRC 89.0, wire 47.9.",
+   "verdict": "VALID MIXED (scanner and workers both saturated).",
+   "cause": "A different route from decode_parallel, and an old release.",
+   "source": "research/composition-probes/shipped-parallel-phase-table/README.md",
+   "reopen": "Do not carry forward as a decode_parallel budget."
+  },
+  {
+   "name": "release-0536 attribution",
+   "mechanism": "Explains a small 0.5.36 loss with identical instructions at different addresses.",
+   "measured": "i9 8T +1.8% [0.8,2.9], VALID FAIL; follow-up prepared, not run. False-flag chance ~18% per 8-cell gate; layout floor ~3%.",
+   "verdict": "Open; treat i9 effects under ~3% as possibly layout.",
+   "cause": "Suspected code placement, not confirmed.",
+   "source": "research/release-0536-attribution; docs/journal/2026-12-24-recalibration-0536-combined-registration.md"
+  },
+  {
+   "name": "frontier/MODEL.md oracle walls (November)",
+   "mechanism": "Replaces scanning and/or construction with free oracles at 8 workers.",
+   "measured": "i9: all real 195 ms, scan ideal 189, construction ideal 184, both ideal 125.",
+   "verdict": "STALE; the file says not to carry it forward.",
+   "cause": "Old two-station pipeline; savings interacted because the other station bound.",
+   "source": "frontier/MODEL.md"
+  }
+ ],
+ "facts": [
+  "i9 clocks: 5.29 GHz at 1T, 4.88-4.90 GHz at 10T. L1d 32 KiB, L2 256 KiB, L3 20 MiB. [research/cost-map/results/i9-floors.json]",
+  "decode_parallel is work-bound: d(wall)/d(CPU) = 0.104; 10 core-ms = ~1.04 ms wall. [plan.py; x4-core-ms-ledger]",
+  "Release history, i9 x4 10T call ms (same harness): 0.5.31 170-171, 0.5.32 160-160.6, 0.5.33 144.8-145.2, 0.5.34 142.4-143.7, 0.5.35 137.1-137.8, 0.5.36 135.6-137.4, 0.5.37 135.7-136.0, 0.5.38 125.8. [recomputed from bench/release-decode-parallel-x4 bundles]",
+  "Huffman at 1T (i9, 0.5.33): 126.91 ms, 1.270 ns/sym, 6.73 cyc/sym, IPC 2.00. MTF 109.93 ms, 8.91 cyc/run, IPC 2.92. Pass 1 118.67 ms, 9.75 cyc/run. Induction 169.3, wiring 41.4, chase 133.0, spelling 150.7, RLE1 190.7, CRC 40.4; wall 1120. [i9-prices.json]",
+  "Streaming at 10T (i9, 0.5.33): Huffman 144.78, MTF 122.78, pass1 122.29, induction 189.0, wiring 48.1, chase 147.7, spell_settle 231.7 core-ms; wall 149.16. [i9-prices.json]",
+  "par_fused at 10T (i9, #3762, a736fc31): magic 24.2, Huffman 139.34, MTF 129.09, pass1 133.63, induction 191.39, wiring 55.3, chase 152.3, spell_settle 241.7, other 24.5; wall 109.08. [cost-map]",
+  "Huffman at 10T on i9: ~14.5 cyc and ~28 insns per lookup (48.0M lookups x4), 13.4 insns/sym, ~6.3 branch misses per coalesced selector run (756,468 runs x4). Derived from 0.5.33 counters.",
+  "Huffman critical path: 7-cycle lookup chain (shr 1, load 5, shlx 1) plus refill; llvm-mca 32.6 cyc per 4-lookup batch; 93.2% of lookups are in a pipelined batch. [hot-loop-chain Huffman journal]",
+  "Planner floors (paper, cyc): Huffman 3.49 hard / 4.525 plausible per sym (142 -> ~93 core-ms at 10T); MTF 4.45 hard / 6.72 plausible per run (123 -> 90); pass1 3.97 / 5.20 (122 -> 70, stage now gone); elimination 13 / 26 per step (116 -> 57). Unproven headroom. [i9-floors.json]",
+  "Mispredict: 3.36 ns at 1T, 3.65 ns at 10T (~17.8 cyc). [i9-prices.json, bench-branch-misprediction-i9]",
+  "i9 dependent-load latency 1T / 10T ns: L1 0.94/1.02, 128 KiB 2.27/3.91, 1 MiB 10.32/21.27, 2 MiB 11.02/24.55, 4 MiB 11.34/33.5, 64 MiB 78.7/87.8. [distillate-i9 run-20261218T105848Z]",
+  "i9 DRAM: read 21.07 GB/s 1T, 32.95 at 10T; write 16.79 / 16.14; memcpy 35.42 / 32.58. [i9-bandwidth-budget run-20261207T025937Z]",
+  "Downstream prices i9 1T/10T ns: elimination step 5.70/6.19 excluding put (9.73/10.86 all in), put <=16 B 5.13/5.55, strip init 10.3/11.5, sealed band 8.6/9.3, wired row 0.185/0.214 plus band 7.5/8.65, 4-byte radix pass 2.1/2.9 per record, 8-byte 2.85/4.1, hash-intern word 65/75. Several are MEDIUM confidence, decomposed or VM-scaled. [i9-prices.json atlas_primitives]",
+  "Pass-1 pieces on i9: thin run 0.80/0.86 ns, thick strip 11.2/12.1 ns. [i9-prices.json]",
+  "Counts x1 (233 Open unless noted): symbols 24,970,771 Open / 24,978,868 all (107,171/block); lookups ~12.0M (2.08 sym/lookup); coalesced selector runs 189,117 (mean 132 sym); MTF runs 16,320,934; literals 15,148,085; steps 2,668,970; puts 1,647,746; bands 827,858; strips 755,021 (3,240/block); retained rows 26,567,581 (114,024/block); long spells 1,707,792. [research/cost-map/results/block-costs.tsv and censuses]",
+  "Literal MTF ranks: <=7 47.26%, <=16 84.83%, <=32 98.48%; pairs both <=16 78.44%; triples all <=7 23.23%. Thin runs 14.39M, 75.3% of width 1. [censuses]",
+  "Run digits: 39.4% of symbols, 4.29M streaks, 2.29 digits each, 48.8% single-digit; 66% of streaks have all digits in one lookup; only 3.0% also have both neighbouring literals there. [run-record-handoff; handoff census]",
+  "All 233 Open Wikidata blocks use 6 tables; 190 of the 198 small ones use 1. [census]",
+  "Breadth, symbols / coalesced selector runs: text 18,443,704 / 212,277; records 38.07M / 587,072; random 31.95M / 368,735; runs 247,973 / 2,218; pattern 10,538 / 88. [census]",
+  "MTF front hot path: 25 insns, 31 uops, 2 taken branches, ~8 cyc/literal. Ablation on Golden Cove VM: no count update 0.942, no record stores 0.958, neither 0.839, no list move 0.996 (text 0.969). [hot-loop-chain MTF]",
+  "VM stage laps (4-vCPU Xeon 2.30 GHz, x1, Mcyc, 0.5.35): Huffman 91.8, front 70.5, pass1 71.2, strips 4.5, nodes 28.5, elimination 59.1, seal 28.4, wire 32.2, RLE1 8.7, chase 56.5, emit 191.7. [program-retained-ranks/README.md]",
+  "DERIVED conversion, i9 x4 10T core-ms per VM x1 Mcycle: Huffman 1.55, MTF 1.85, pass1 1.94, induction group 1.77, wire 2.54, chase 3.02, spell+CRC 2.59, RLE1 1.67. As time ratios at 2.3 GHz: 0.89, 1.06, 1.12, 1.02, 1.46, 1.74, 1.49. Caveat: i9 0.5.33 at 10 workers against VM 0.5.35 at 2. Check: predicts -91 core-ms for front-ranks, measured -105.4.",
+  "So 10 VM Mcyc (x1) saved = ~1.6 ms i9 wall in Huffman, ~1.9 ms in the front, ~3.1 ms in the chase, ~2.7 ms in emit (derived).",
+  "Break-even for the target from the front alone: impossible. Halving Huffman and the front saves ~163 core-ms = ~17 ms, giving ~109 ms (derived).",
+  "Older-VM regressions: Huffman 2.63 ns/sym, intercept ~0, R2 0.978; MTF 4.62 ns/run, R2 0.978. [cost-map analysis-report]",
+  "First touch of fresh output on i9: 3,049 kernel + 892 user cyc/page at 1T, 4,270 + 1,053 at 10 workers; critical-path share 12.5 ms (8.7%). [cost-map reconciliation]",
+  "Wide-symbol front #3992 (i9, 256-symbol blocks): executable 0.829 and library 0.872 at 10T, Wikidata x4 1.001; forecast for binaries 0.65-0.85. Merged as default in 0.5.38's line of master. [frontier/deltas/2026-12-25-wide-symbol-front-i9-readback.md]"
+ ],
+ "gaps": [
+  "No i9 stage counters after v0.5.33. The 0.5.38 Huffman/front split here is derived, not measured. The `front-half-0535-stages` investigation named in the cost-map journal has no record in the tree.",
+  "The front alone cannot reach 83.88 ms: free Huffman+front still leaves ~92 ms (derived). I found no record pricing a front that also cuts constructor, chase or emit work, beyond front-ranks' node and strip saving.",
+  "The serial move-to-front label chain (5.71 ms [2.59,8.83] of i9 wall at 8 workers) is the largest front cost never removed. The 7 Dec result asked for a representation that resolves labels without a per-literal chain; I did not check the mtf-symbolic and move-* records for later attempts.",
+  "The S1-S4 handoff ceilings, K1 fusion, mtf-fold and run-record-handoff kills all predate front-ranks. The consumer now queues ranks and writes no records, so the ceilings need repricing. The producer-side costs still stand.",
+  "The ~30 ns selector-run boundary price is VM-only. On the i9 only the ~6.3 misses per run is available, and that is derived.",
+  "Chain-breaking and boundary removal were tested separately. #3986's automaton gains 13-25% on an endless run and loses at real run lengths; decoding groups sorted by table, or otherwise without boundaries, was not found tested with it.",
+  "#3990 (rank packet carried between runs) measured 0.926/0.917 on the MTF front alone; no whole-call result found.",
+  "MTF V3b three-shuffle, the tzcnt false-dependency break and list-move cost were never timed on the i9, only on Golden Cove or Skylake-SP VMs. The i9 has one shuffle port.",
+  "A2 over-decode died partly on an out-of-line rewind call; the inline form was tested only through #3971 (tie).",
+  "The 0.45 worker-ALU transfer prior rests on 3 pairs from v0.5.14-0.5.18 and is contradicted by front-ranks at call level. No newer systematic ledger found.",
+  "No pricing model has a term for shared-struct size or code placement, though these moved results by 2.8-7.5% (EPYC) and possibly 1.8% (i9 0.5.36).",
+  "No simulator used here ranks Huffman variants usefully (Spearman +0.07) and all omit boundary mispredicts, so Huffman candidates need a kernel timing.",
+  "mtf-rle2-handoff-split was measured with ideal scan and construction, 8 workers and u16 symbols; its ms are not additive to the decode_parallel budget.",
+  "Several VM kernel cards cite the experiment family rather than an exact file, because I recorded results but not every path. Look up the receipt before citing them elsewhere.",
+  "Not read: frontier/DECODER.md in full, research/performance-model/INVENTORY.md, most atlas-pricing search-harness scripts."
+ ]
+}

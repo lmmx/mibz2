@@ -1,0 +1,306 @@
+{
+ "cards": [
+  {
+   "name": "A1. rle2-executing Huffman front, R1 (LUT executes RUNA/RUNB, emits run records, no symbol buffer or bitmaps)",
+   "mechanism": "10-bit root, 4 KiB a table. One entry collapses up to 10 run digits, or a literal plus the run around it. The Huffman loop carries prev_lit, run_acc, run_shift and bad_sh, and emits (s<<24)|total straight to the MTF.",
+   "predicted": "Stage at most 0.90 for a strong pass.",
+   "measured": "VM 2-vCPU Xeon 2.30 GHz, base b3770017 (u8 SymBuf). Wikidata Huffman+MTF stage 205.53 vs 128.66 ms = 1.610x [1.591,1.624] default, 1.505x [1.418,1.510] JCC. text Callgrind Ir 76.48M to 143.09M (+87.1%), D1mr -38.6%, D1mw -45.8%, DLmw -39.7%. Exact on 452 blocks / 32,027,291 symbols and 15/15 malformed cases. No i9 run.",
+   "verdict": "KILL",
+   "cause": "Run state joined the serial bit chain: 11 to 56 instructions a step, 5 stack spills, 6 CMOVs. Mixed K=3 triples are lost (+5.66% lookups Wikidata, +10.11% text). The bitmaps it removes cost only about 0.4 Ir/symbol, so it saved about 4% of MTF Ir. Removing the memory traffic bought nothing.",
+   "reopen": "Needs a run carry with no wider entry, no data-dependent branch and no extra live GPRs. The consumer has changed since (front_compact records then, ranks.rs queues now), but the loss is on the producer side and the later free-pair ceiling is at most 0.82% of a worker, so the change does not revive it.",
+   "source": "research/composition-probes/rle2-executing-huff-front"
+  },
+  {
+   "name": "A2. PAIR32 two-literal composed MTF permutation (same probe)",
+   "mechanism": "31x32 table of composed 2-literal permutations, 32 B an entry, 31.7 KiB. One lookup moves the list for two literals, covering 97.0% of (s1,s2) pairs in 2..32. 1.5 port-5 ops a literal against 4.",
+   "measured": "VM, default/JCC: p32_ymm 1.043/1.049x, p32_leaf 1.107/1.083x, P24_XMM 1.160x. D1mr +61.8k to 65.6k (+39 to 41%), Bcm +76.7k to 105.7k (+27 to 37%) against the 2 KiB STEPS32. No i9 run.",
+   "verdict": "KILL",
+   "cause": "The table fills a 32 KiB L1d, and pair and word-boundary control flow adds mispredicts. Both outweigh the port-5 saving. #3990 later found the current front loop limited by issued micro-ops, not port 5, on Golden Cove.",
+   "reopen": "A composed move whose table is small (keyed by something under about 100 entries) and with no pair/no-pair branch. The host had 2.30 GHz VM behaviour; the i9 has one shuffle port, so the port-5 term is worth more there and is unmeasured.",
+   "source": "research/composition-probes/rle2-executing-huff-front (attempt 2)"
+  },
+  {
+   "name": "A3. Rolling two-lane Huffman plus pooled blocks (same probe)",
+   "mechanism": "Two bitstreams (two blocks) decoded in one interleaved loop, with u10 or register-held packed tables.",
+   "measured": "VM, default/JCC: Wikidata Huffman h2l_reg 1.045/1.032x, h1l_u10 1.127/1.100x; text 1.28 to 1.29x; records 1.22 to 1.23x. Pool, 2 workers, Wikidata x4 1.014/1.006x. Table build 0.82M vs 0.43M Ir; Ir +31 to 41%; D1mr 2.1 to 4.6x.",
+   "verdict": "KILL",
+   "cause": "Two table sets need 48 KiB against 32 KiB L1d, plus register pressure. Same ending as compact-huff-lut V7.",
+   "reopen": "At least 31 GPRs, or two lanes sharing one table set.",
+   "source": "research/composition-probes/rle2-executing-huff-front (attempt 3)"
+  },
+  {
+   "name": "B. Huffman scanner that also writes lit/one bitmaps",
+   "mechanism": "V1: tagged u32 entry, three-way dispatch on literal/run/mixed. V4a/V4b: scalar bitmap words plus dense literals staged in the loop. V5a/V5b: u64 entries with up to 6 symbols and bitmap bits.",
+   "measured": "VM Haswell-class, 216 held-out Wikidata blocks, n=11, JCC. Base scan 31.92 ms, MTF 32.14 ms, sum 64.06 ms. V1 scan 2.676x, sum 1.817x (about 55% mispredict on the tag). V4a/V4b scan 1.595/1.571x, sum 1.290/1.273x. V5a (8 KiB) scan 1.099x, sum 1.064x. V5b (B=9, u64) scan 1.120x, sum 1.065x. V5a D1mr 253.8k to 867.5k, Ir -5.9%, table build 15.87M to 38.43M Ir.",
+   "verdict": "KILL",
+   "cause": "Scalar bitmaps cost 11.4 to 14.2 Ir/symbol (+141 to 175M Ir) to replace a vector pass costing 0.33 Ir/symbol, so 18 to 19 ms was paid to save about 1.0 ms. K=6 saves only 4.8 to 5.1% of lookups while doubling table bytes.",
+   "reopen": "Base was v0.5.23 with Vec<u16> symbols; production is now u8. J (#3978) cut the bitmap price to 1.4 to 1.8 ms by classifying at chunk flush and still did not pay. The mechanism is closed at current bitmap price.",
+   "source": "research/composition-probes/rle2-bitmap-huff-scanner"
+  },
+  {
+   "name": "C. RLE2-collapsing Huffman composed with a scalar MTF (safe Rust)",
+   "mechanism": "10-bit, 4 KiB LUT collapsing up to 8 run digits plus an optional literal, feeding a u128/u64 scalar MTF under forbid(unsafe).",
+   "measured": "VM, 1 thread, JCC, cold 64 MiB, CPU against the AVX2 base: keyed_r08 1.098, keyed_r13 1.259, open_low_rn 1.293, open_mid_rn 1.547, text 1.153, records 1.82 to 2.05, random 1.84 to 2.06; 2 threads 1.104 to 1.510. u128 stage 1: text Bcm 1300.0k to 796.2k (-38.8%) for +145M Ir.",
+   "verdict": "KILL",
+   "cause": "Implementation artefact: a safe scalar MTF was compared with an AVX2/BMI2 base (word-shift loop exits added 9.3M Bcm on records).",
+   "reopen": "Already reopened with AVX2 as card D, which also lost.",
+   "source": "research/composition-probes/rle2-collapsed-huff-mtf-compose"
+  },
+  {
+   "name": "D. RLE2-collapsing Huffman (BMI2) with AVX MTF on (symbol, run_len) records",
+   "mechanism": "M1: each lookup branches on entry & IS_RUN and emits collapsed records for an AVX MTF. M2: production K=3 loop, but the MTF is called directly with no vzeroupper crossings.",
+   "measured": "VM, 1 thread, default/JCC. M1: Wikidata 1.320/1.287x, text 1.267/1.226x, records 1.040/1.032x. MTF Bcm -78 to -97% (open_mid 34,676 to 974; text 174,714 to 8,307) but Huffman Bcm open_mid 1.26k to 315.0k (250x), text 9.5k to 2,283.9k (240x); total Bcm +40.3 to 82.0%, Ir +7.4 to 17.7%, record unpacking +21 to 41% of MTF Ir. M2: Wikidata 1.031 to 1.038x, text 0.963 to 0.967x (default). Root width: B=11 is the best trade for wide alphabets, B=12 thrashes (+11.1M D1mr).",
+   "verdict": "KILL",
+   "cause": "The run/literal unpredictability is conserved: it moves from the MTF into the Huffman loop, where it is evaluated once a lookup and stalls the bit chain. M2 lost on a per-record check for its 512-record batch (+6.28M Ir, +19.2%).",
+   "reopen": "Applies to any decoder that branches per lookup on run against literal. A branch-free unified record is A1, which lost on instructions and spills. The current MTF no longer writes records or 512-batches, so M2's obstruct is gone, but M2's idea is now what ranks.rs does.",
+   "source": "research/composition-probes/avx2-rle2-collapsed-huff-mtf-open"
+  },
+  {
+   "name": "E1. F1: L1-chunk fusion of Huffman and MTF",
+   "mechanism": "Huffman fills an L1 chunk, bitmaps and MTF run on that chunk at once; no whole-block symbol or bitmap array.",
+   "measured": "VM, base a61c0637 (u16 symbols). Stage: Wikidata 1.002x [0.991,1.013], text 0.892x, runs 0.729x, records 1.067x, random 1.058x. Ir 780.56M to 764.86M (-2.0%), D1mr -65.9%, D1mw -57.6%, DLmw -55.4%. Pool, 2 workers, x4 0.996 to 1.010x.",
+   "verdict": "LEVEL on Wikidata, STOP",
+   "cause": "The buffers it removes already stream well: a 66% cut in L1 misses bought no Wikidata time. Text gained because u16 symbols spilled L2.",
+   "reopen": "Baseline changed: symbols are u8 since #3399, halving that traffic, so part of the text gain is already taken. Not retimed on u8 or on ranks.rs. Card I's S1 (free copy) bounds the copy at 0.1 to 1.1% of a worker.",
+   "source": "research/composition-probes/fused-huff-rle2-mtf-acquisition"
+  },
+  {
+   "name": "E2. F2: LUT entry is a direct MTF action",
+   "mechanism": "u64 entries carry the action (run, literal, mixed) for the MTF; the loop dispatches on it. F2a 8 KiB a table; F2b10 10-bit; F2b11 11-bit, 16 KiB.",
+   "measured": "VM, Wikidata stage: F2a 2.262x (Ir 2.277x, 4.22M indirect mispredicts, action mix 50/38/9%), F2b10 1.764x (Ir 2.343x), F2b11 1.891x despite 8.1% fewer steps (12.01M to 11.04M).",
+   "verdict": "KILL",
+   "cause": "Dispatch on an unpredictable action mix, and 48 KiB of tables against 32 KiB L1d.",
+   "reopen": "An action applied without dispatch and with u32 entries. No such form was found or tried.",
+   "source": "research/composition-probes/fused-huff-rle2-mtf-acquisition"
+  },
+  {
+   "name": "E3. F3: entropy decode straight into Open's FoldSink",
+   "mechanism": "Huffman+MTF feed Open's first pass directly, with no run records.",
+   "measured": "VM: sequential Wikidata 1.015x, pool 1.045x, records 1.55x. DLmw -98.15%. Ir +12.3% (flush_batch_no_epoch 448.7M vs process_chunk 334.0M).",
+   "verdict": "KILL at that implementation",
+   "cause": "The FoldSink batch flush cost more instructions than the pass it replaced; last-level write savings of 98% did not convert to time.",
+   "reopen": "REOPENED AND WON by a different sink: front-ranks (#3940) writes each run's ranks to its byte queue immediately, with no batch and no record. So this kill rested on the sink, not on the principle. Fusing Huffman as well on top of #3940 is untested as a paid build, only bounded (card J).",
+   "source": "research/composition-probes/fused-huff-rle2-mtf-acquisition"
+  },
+  {
+   "name": "F. run-record-handoff (Huffman hands over whole run streaks)",
+   "mechanism": "Count only: lookups needed if a RUN streak is the unit handed over.",
+   "measured": "Counts, x1: 24,979,299 symbols, 9,830,783 run digits (39.36%), 4,291,219 streaks, 2.291 digits each (48.8% one, 18.6% two, 14.1% three, 8.0% four). 11,937,878 lookups at 2.09 symbols; 12.0% pure run, 35.5% mixed; 1.32 lookups touch a streak; 8,582,437 run/non-run transitions; 2.59% of streaks cross a group. Dispatch steps with the streak as unit: +1.87%, +7.84%, +22.11% for the three forms.",
+   "verdict": "STOP on counts",
+   "cause": "Packed triples already cross run/literal borders; making the streak a unit breaks them, so steps rise.",
+   "reopen": "Only for a unit that keeps mixed triples. Count is of the stream, so no baseline change affects it.",
+   "source": "research/composition-probes/run-record-handoff"
+  },
+  {
+   "name": "G. run-streak SWAR parse",
+   "mechanism": "Parse a whole streak of RUNA/RUNB codes at once by word arithmetic, when their two code lengths are equal, or in general.",
+   "measured": "Counts: base 11,937,977 steps, 2.092 symbols a step; 27.5% of steps start on a run (9.0% in tables with equal lengths). Ideal equal-length SWAR -0.95% steps; ideal any-length -3.27%. Priced at 1.50 ns a step: about 0.2 to 0.7 ms.",
+   "verdict": "STOP on counts",
+   "cause": "RUNA and RUNB have equal lengths for only 34.7% of digits (45.0% differ by one, 20.3% by more), and the select cost lands on every step.",
+   "reopen": "Greedy K<=3 emulation and a serial step price. A parse off the serial chain was not priced.",
+   "source": "research/composition-probes/run-streak-swar-parse"
+  },
+  {
+   "name": "H. mtf-rle2-handoff-split (i9 ceiling for supplied rank and width)",
+   "mechanism": "Supplies each literal's (rank, run width) free and times what remains.",
+   "measured": "i9-10900K, Wikidata x4, 8 workers, 12 rounds, ideal scan and construct, u16 symbols: base 81.96 ms; supplied shape saves 1.88 ms, 0.977 [0.944,1.010]; repeat 1.63 [-0.69,3.95]. Width arithmetic 0.52 ms [-1.42,2.45], token read 1.36 ms [-1.01,3.73], labels and records 16.56 ms [13.58,19.54] = 89.8% of 18.44 ms.",
+   "verdict": "STOP: consumer has nothing to give for better run records",
+   "cause": "Turning digits into widths is already nearly free. The cost is list moves, labels and output writes.",
+   "reopen": "The largest part (record writes) has since been removed by #3940/#4027, so the split no longer describes production. The conclusion for the handoff was re-measured on ranks.rs, on a VM only (card J).",
+   "source": "research/composition-probes/mtf-rle2-handoff-split"
+  },
+  {
+   "name": "I. huffman-mtf-handoff ceilings (every representation, supplied free)",
+   "mechanism": "S1 no copy out of the staging chunk. S2 also free bitmaps. S3 free (rank,width) pairs and no symbol stores. S4 the same pairs but one store a lookup.",
+   "predicted": "Stop below 1% of the route.",
+   "measured": "VM, base be447b48. Share of a warm Open Wikidata worker: S1 0.1 to 1.1%, S2 0.3 to 0.7%, S3 1.9 to 2.6%, S4 1.1 to 1.8%. Through i9 stage prices, S4: 3.41 ms of 197.86 (x1, 1 thread, 1.72%), 1.59 of 98.64 (x4, 10 threads, warm, 1.61%), 1.67 of 256.95 (decode_parallel, 0.65%). S3 on decode_parallel 2.29 ms, 0.89%. Producer prices: wider entries 2.7 to 3.1 ms, branch on 'holds a run digit' 4,055,009 misses x 3.36 ns = 13.6 ms, run-executing table 16.0 to 19.4 ms, bitmaps in the loop 18 to 19 ms.",
+   "verdict": "STOP on the bound",
+   "cause": "Every known producer costs more than the free ceiling. 66% of run tokens (2,814,988 of 4,289,862) have all digits in one lookup, but only 3.0% (128,376) also have both neighbouring literals there, so 97% need state carried between lookups.",
+   "reopen": "A carry needing no wider entry and no data-dependent branch. Budget 0.28 ns a lookup to break even, 0.12 ns to keep 1%. The front has since changed; J repeated the ceilings on it and they fell.",
+   "source": "docs/journal/2026-12-22-huffman-mtf-handoff.md; research/explorations/huffman-mtf-handoff"
+  },
+  {
+   "name": "J. flush-bitmap-handoff on the current front (#3978)",
+   "mechanism": "Classifies lit/one bitmaps with vectors while each ~1,000-symbol chunk is copied out of L1, so ranks.rs need not reread the symbols.",
+   "predicted": "0.3 to 0.7% of a worker.",
+   "measured": "VM 2.1 GHz, on c92ce3b1 (#3940 head), default/JCC: Huffman plus front-ranks 0.992/1.007, repeat 1.012/0.988; Huffman alone 1.032/1.037. Adds 1.4/1.8 ms, removes 0.7/1.3 ms, of a 259/265 ms worker. Ceilings on front-ranks: free symbols and bitmaps 0.94/0.80% default and 0.98/1.01% JCC in two runs; free (rank,width) per literal -0.35/0.22% default, 0.82/-0.30% JCC.",
+   "verdict": "STOP",
+   "cause": "The second read of about 107 KB of byte symbols is nearly free, so moving the classification only relocates it.",
+   "reopen": "The record says: reopen for a change to the list moves or the queue writes, not another symbol format. This is the only kill in the slice measured against today's consumer. The i9's 256 KiB L2 is not measured.",
+   "source": "PR #3978; research/composition-probes/flush-bitmap-handoff"
+  },
+  {
+   "name": "K. fixed-trip group lookups (#3983)",
+   "mechanism": "Exactly two symbols a lookup and 25 lookups a 50-symbol group, so the loop count is constant and the run-end mispredict goes; groups that overflow are repaired.",
+   "measured": "VM 2.8 GHz, 48 KiB L1d, default/JCC. F60 Wikidata 1.033/1.037, text 1.013/1.009; G60 1.043/1.060; all tables 1.586/1.616. Lookups a group: production 23.96 (4.26 tail lookups a run), exact pairs 27.88. Overflows a group: B10 2.98, B11 1.74, B12 1.03. Overflow costs about 23 ns (about 65 cycles). Fixed group 82 to 85 ns against 88 ns. Table build 3.6 to 2.2 ms over 1,606 tables.",
+   "verdict": "KILL",
+   "cause": "The fixed group is only 3 to 6 ns cheaper, which pays for about 0.2 overflows a group; the best case has 1.03.",
+   "reopen": "A repair costing under about 3 ns, or a table choice with under 0.2 overflows a group.",
+   "source": "PR #3983; research/composition-probes/fixed-trip-group-lookups"
+  },
+  {
+   "name": "L. run-end rewind (#3971), with the boundary price (#3976)",
+   "mechanism": "Overshoot a selector run's end with full batches, then rewind to the right bit position. #3976 also tried a branch-free saturating bridge over the end.",
+   "predicted": "Rewind 0.90 to 0.96 of Huffman.",
+   "measured": "VM. Rewind W4a 0.996/1.006 Wikidata; with the batch count free 0.974/0.973 (text 0.952/0.959). Mispredicts 4.0 to 2.4 a run. #3976: a boundary costs about 30 ns, 14 to 19% of Wikidata Huffman time, of which the table switch is 1.6 to 2.5 ns; bridge 1.055/1.053 (KILL); with the bit position free, overshoot recovers 1 to 6% of Huffman, at most about 0.8% of a decode; early exit ceiling about 1.1% of a decode (stopped on one noisy cell).",
+   "verdict": "STOP",
+   "cause": "The exit resolves only when the lookup chain delivers the symbol count. The rewind removes mispredicts but adds an equal amount of wait and repair.",
+   "reopen": "A source for the run's end position that is not on the lookup chain.",
+   "source": "PR #3971; PR #3976; research/composition-probes/huff-run-end-rewind"
+  },
+  {
+   "name": "M. symbol-counted jumps (#3974), with the boundary automaton (#3986)",
+   "mechanism": "#3974: AVX2 computes code lengths at every bit position and doubles them into jumps of 1, 2 or 4 symbols, breaking the serial chain. #3986: an exact byte-stepped automaton (22 states a table on average, 2 KiB) gives codeword starts, then lookups run independently.",
+   "predicted": "#3986 bar 0.94.",
+   "measured": "VM 2.3 GHz. #3974: paid P 1.912/1.917x, P0 1.545x; jump tables alone 0.386/0.383 (one step), 0.481/0.472 (two), 0.619/0.614 (four) of production. Oracles: every symbol position free 0.841/0.853; every lookup position and count free 0.538/0.533 (text 0.617). #3986, tables free: 1.110 Wikidata, 1.369 text; endless synthetic run 0.75 to 0.87.",
+   "verdict": "KILL both",
+   "cause": "#3974 computes all bit positions when only one in 3.75 is on the path. #3986 breaks the chain, but real selector runs average 132 symbols and 7.6% of cells fail and restart.",
+   "reopen": "A producer of lookup positions costing at most 0.38 of production Huffman gives an 8% stage gain. AVX-512 and cheaper length functions were not tried. Selector runs, not the chain, set the limit for #3986.",
+   "source": "PR #3974; PR #3986; research/composition-probes/symbol-counted-jumps"
+  },
+  {
+   "name": "N. compact u16 Huffman LUT",
+   "mechanism": "2 KiB a table instead of 4 KiB, with an 8-bit payload; variants with a 3 KiB unpack table, an 11-bit root, a dynamic palette, and two lanes.",
+   "measured": "VM Haswell-EP, 32 KiB L1d. V2a 1.136x (+2.60% lookups); V6a 1.074 to 1.10x (+12.22% lookups, each about 4.3% faster); V6c B=11 1.069 to 1.10x (text 1.0005 to 1.022); V7c 1.09 to 1.13x (build +77%); two lanes u32 1.18 to 1.24x, u16 1.35 to 1.42x. random, two lanes 0.877x. B=11 cuts lookups 2.33% and slow symbols from 1.425 to 0.798%.",
+   "verdict": "KILL",
+   "cause": "An 8-bit payload drops MTF ranks 6-7 in triples and 16-31 in pairs, 9.6% of lookups. Two lanes need 19 to 21 GPRs, giving 123 to 129 stack references per four steps.",
+   "reopen": "At least 31 GPRs, or blocks with one symbol a lookup.",
+   "source": "research/compact-huff-lut/README.md, INVESTIGATION.md"
+  },
+  {
+   "name": "O. prefix-group decoder",
+   "mechanism": "Rebuilds the text from the smallest prefix groups implied by maximal BWT runs and origPtr, skipping per-row work.",
+   "predicted": "7.40 ns a contact.",
+   "measured": "VM 2.30 GHz, 233 blocks: exact, 2,497 vs 167 ms = 12.36x Open's inversion [11.87,13.21]. Queue 55.1 ns a contact; break-even 3.46 ns. 17,633,145 visits against 26,567,581 rows; 18,897,130 contacts; 4,882,688 cells against 827,858 bands; 1.46 rows a terminal piece against about 32.",
+   "verdict": "KILL",
+   "cause": "Groups are too small: about 133M elementary operations leave 0.7 to 0.9 ns each, against Open's 0.80 ns a row.",
+   "reopen": "At least 20 rows a group, or cell construction under 1 ns.",
+   "source": "research/composition-probes/prefix-group-decoder"
+  },
+  {
+   "name": "P. wide-symbol front (#3992)",
+   "mechanism": "The vector MTF front accepts blocks holding symbol 256, by a side list of positions asked only on the rare moves from slot 255. Short RLE1 pieces (32 B or less) are copied at fixed width.",
+   "measured": "i9-10900K decode_parallel at 4/10/20 threads, candidate 0d75dda1 vs fbc95900: executables 0.777/0.829/0.816, shared libraries 0.715/0.872/0.892, Wikidata x4 0.993/1.001/0.996, text 0.980/0.988/0.981.",
+   "verdict": "WON, merged",
+   "cause": "One symbol sent a whole block to the scalar front: 7.9 to 9.7 ms of a block of about 15 ms. A first build failed (text Ir 1.0026) until the two cases were compiled separately.",
+   "reopen": "Shipped. ranks.rs still declines blocks whose position-256 list is not empty, so these blocks use records and Pass 1.",
+   "source": "PR #3992; research/composition-probes/wide-symbol-front, wide-symbol-front-i9"
+  },
+  {
+   "name": "Q. validated-prefix slack",
+   "mechanism": "Analysis of an i9 trace: each post-Huffman span is shortened by 1/8 and the schedule replayed.",
+   "measured": "i9 archive. Last output moves 0.076 ms through the caller alone but 9.411 ms once freed workers are reused (difference 9.336 ms [7.997,9.598]); 89.2 core-ms removed. With the live scanner the saving is 1.273 ms wall; with symbols already recorded, 14.969 ms (interaction 14.357 ms [11.066,14.799]).",
+   "verdict": "Not a kernel; a transfer rule",
+   "cause": "On the streaming reader the serial scanner hides worker savings. decode_parallel has no such scanner.",
+   "reopen": "Consistent with #4027's i9 result: 6 to 8% faster at 1 to 6 threads, 1.002 pooled over 8 to 20.",
+   "source": "research/composition-probes/validated-prefix-slack"
+  },
+  {
+   "name": "R. mtf-fold (MTF writes Open's first pass, batch form)",
+   "mechanism": "#1010 folded each run directly into Open's sink. #1132 added a [u32;512] L1 batch and u16 queues of 1008/1024. #1234 and F8 refined admission and flush.",
+   "predicted": "Later re-pricing (20 Dec) assumed 0.55 to 1.30 ns a thin run.",
+   "measured": "VMs only. #1010: +1.61% default, +4.33% native. #1132: -7.9/-4.3%, but frozen gates failed. #1234 Wikidata CPU 0.966x default, 0.924x JCC; text +35.8 to 47.4%, runs +8 to 32%. F8, one worker: -4.87% default [0.927,0.976], -7.84% JCC, guards recovered. Against the newer default on 20 Dec, first-pass stage 1.186x (+26.97 ms), sink about 2.50 ns a thin run (derived). Kernel split, JCC: list moves 62.27 ms (4.11 ns a literal), sink 73.02 ms (4.82 ns a run).",
+   "verdict": "STOP, later superseded by #3940",
+   "cause": "#1010: spills (sink state reloaded 10 times a literal) and 417,041 slow pushes, 84.3% from the tail guard. Later forms: the batch buffer and flush cost as much as the pass they removed.",
+   "reopen": "REOPENED AND WON as front-ranks. Its i9 recipe was never run. The verdict rested on the sink's form.",
+   "source": "docs/journal/2026-11-24-algorithm-level/mtf-fold; docs/notebook/2026-11-28-mtf-fold-f8-composed-preview.md; docs/journal/2026-12-20-backward-observability.md; frontier/dead-ends.tsv rows 59, 73"
+  },
+  {
+   "name": "R2. Residual branches inside the fold (narrow list move, narrow store, smaller chunks)",
+   "mechanism": "A one-shuffle path for symbols under 17; 8-byte stores for runs of 4 or fewer; queue chunks of 512 or 256.",
+   "measured": "VM Haswell-EP 2.30 GHz, JCC. s<17 path: 61.41 to 72.03 ms (+17.3%). Width 4 store: +6.48 ms (+7.8%); width 8: -0.31 ms. Chunks 496/512: sink +1.47 to 1.71 ms and slow pushes 40,597 to 67,001; 240/256: +8.47 ms and 123,408.",
+   "verdict": "KILL",
+   "cause": "Unpredictable branches: 13.65% of literals are in 17..32 and mixed with the 84.83% below 17 (about 2M extra misses). 11.98% of runs exceed width 4.",
+   "reopen": "The same branch in ranks.rs has the same distribution. Not measured on the i9.",
+   "source": "docs/notebook/2026-11-28-a5a6a-residual-dissection.md"
+  },
+  {
+   "name": "S. split-flatq (runs split at 16 in the MTF; flat u16 queues) (#3778, #3780)",
+   "mechanism": "The MTF separates thin runs and strips and counts them exactly, so Pass 1 writes flat u16 queues with no thick/thin branch.",
+   "predicted": "i9 x4 at 10 threads 95.79 ms.",
+   "measured": "VM, JCC: MTF 54.69 to 62.69 ms, Pass 1 49.31 to 22.64, wiring 22.48 to 19.64, sum 0.830x; without the MTF split 1.029x. i9 at 6efb039e: x4 10 threads 102.42 to 101.53 ms, 0.988 [0.966,1.010] default; 102.78 to 100.91 ms, 0.982 [0.975,0.988] JCC; x1 1 thread 0.975/0.982; runs 1.146x at 10 threads, 1.095x at 1. L2 misses 0.9996x, branch misses 0.957 to 0.964x.",
+   "verdict": "STOP on the runs guard",
+   "cause": "47 to 53% of the VM forecast reached the i9. The L2 residency argument (queues 346.0 to 230.7 KiB) gave no L2 change. The runs loss was scratch and layout paid on blocks that are not Open, an implementation artefact.",
+   "reopen": "Superseded: #3940 removes the pass that this shortened, and an arm with exact queue sizes free saves only about 2 of 71 Mcycles.",
+   "source": "PR #3778, #3780; frontier/deltas/2026-12-20-worker-stack-split-flatq-readback.md; docs/journal/2026-12-19-whole-span-representation.md"
+  },
+  {
+   "name": "T. front-ranks and settled-ranks (#3940, #4027): the successful fusion, for calibration",
+   "mechanism": "The MTF front broadcasts each run's low rank, adds 0..15 and stores 32 B at that byte's queue. Runs over 16 rows become strips. No run records, no Pass 1.",
+   "predicted": "All default-layout Wikidata cells at 10 threads fell in the predicted range. #4027 at 4 threads was predicted 0.94 to 0.98.",
+   "measured": "VM Mcycles x1: front 69.0 to 96.2, Pass 1 70.8 to 0.5, nodes 31.7 to 20.7; whole call 0.901/0.929. i9 at 21115bc3, 12 rounds: x4 10 threads 0.961 [0.949,0.973], aligned 0.956; x8 0.955; distinct blocks 0.953 [0.948,0.959]; 20 threads 0.960; 100 kB blocks 0.802. Earlier i9 run, decode_parallel call alone 0.931/0.923. i9 #4027 streaming reader x1 at 1/2/3/4/6 threads 0.941/0.941/0.942/0.917/0.933; 8 to 20 threads 1.002 [0.991,1.013].",
+   "verdict": "WON, shipped",
+   "cause": "It deletes a whole stage, writing and rereading of the records included, for +27 Mcycles in the front. Net about -54 Mcycles on the VM.",
+   "reopen": "Shipped. The over-16 mispredict moved into the front and was not removed. Partial forms gained less: thick split only 0.968, program-ranks alone 0.982.",
+   "source": "src/runs/ranks.rs; PR #3940, #4027; frontier/deltas/2026-12-25-front-ranks-adopt-readback.md; frontier/deltas/2026-12-26-settled-front-ranks-adopt-readback.md; research/composition-probes/program-retained-ranks"
+  },
+  {
+   "name": "U. Carried rank packet and three-shuffle list move on ranks.rs (#3990)",
+   "mechanism": "C keeps the 16-rank packet in a register, advanced by a 68-byte table. M replaces two of four shuffles with alignr and a mask. T copies the tables into the stack frame.",
+   "predicted": "Port 5 would be the limit.",
+   "measured": "VM Golden Cove class, on c92ce3b1, front alone, default/JCC: C 0.998/0.979, M 0.999/0.945, T 0.950/0.944, all three 0.926/0.917 (held-out c07 0.936/0.953). Instructions a literal 36 to 34, micro-ops 42 to 38. Whole decode_parallel, 4 workers, 40 rounds: Wikidata 0.995 [0.985,1.006] / 0.989 [0.971,1.008]; c07 0.971 [0.951,0.992] / 0.992 [0.971,1.015].",
+   "verdict": "STOP by the frozen rule (all four intervals had to exclude 1)",
+   "cause": "The front is about 41 of 280 ms of CPU, so 7% of it is about 1% of a call. The loop is limited by issued micro-ops there. A tidier patch was 2 to 3% slower because the compiler spilled the table pointers.",
+   "reopen": "The author names an i9 kernel run showing the front at least 10% shorter in both builds. llvm-mca Skylake gives 7.86 against 9.12 cycles (-14%), nearly all from M. Ceiling about 1.2% of a call. #3940 has now merged, so the reason to wait is gone.",
+   "source": "PR #3990 head 03678efc, research/composition-probes/carried-rank-vector/README.md"
+  },
+  {
+   "name": "V. Direct band scatter, bypassing the queues",
+   "mechanism": "The front or first pass scatters edges straight to their bands instead of queueing ranks by byte.",
+   "measured": "VM: 116 to 140 ms against 40.2 to 40.5 ms, 2.89 to 3.46x.",
+   "verdict": "KILL",
+   "cause": "Random scatter per rank replaces a vector store per run.",
+   "reopen": "None recorded.",
+   "source": "docs/journal/2026-12-20-big-leaps.md (L05, L05-R)"
+  }
+ ],
+ "facts": [
+  "Task-supplied VM costs, x1 Mcycles: huffman 91, front 96. Derived by division: 3.6 cycles a symbol, 7.6 cycles a lookup (12.0M), 6.3 cycles a literal (15.14M).",
+  "Wikidata x1, 233 Open blocks: 24,970,771 symbols, 15,141,602 literals, 9,829,169 run digits, 4,289,862 run tokens, 188,898 selector runs, 12,005,458 lookups, 170,331 slow symbols. research/explorations/huffman-mtf-handoff/results/census-wikidata.txt",
+  "Lookup contents, Open x1 (L literal, R run digit): LL 3,892,254; L 2,256,510; LR 1,268,081; RRR 1,035,898; LRR 835,612; RL 727,399; RRL 500,811; RLR 494,475; RR 241,968; R 201,091; LLL 171,954; LLR 132,734; LRL 128,376; RLL 118,062. 5,684,507 lookups hold a run digit; a gshare model misses 4,055,009 of those branches. Same source",
+  "2,814,988 run tokens (66%) lie in one lookup; 128,376 (3.0%) also have both neighbouring literals there (text 9.2%). Same source",
+  "Huffman chain: about 7 cycles a lookup (shift 1, load 5, shift 1), one refill per four lookups, a batch of four about 29 cycles (llvm-mca 32.6). 93.2% of lookups are in full batches. 10.61 Ir a symbol; 1.05 to 1.15 ns a symbol on a 3.0 GHz VM. docs/journal/2026-12-19-hot-loop-chain-huffman.md",
+  "Huffman root table: u32, 1,024 entries, 4 KiB; sub-table 2 KiB for 11 to 20 bit codes; 1 KiB staging chunk flushed past 1,000 symbols. src/huff.rs",
+  "Tables: 1,606 built on x1, 3.6 ms in the K production form and 2.2 ms as pairs only; 3.73 active tables a block. #3983, rle2-bitmap-huff-scanner",
+  "Selector-run boundary: about 30 ns, 14 to 19% of Wikidata Huffman time (VM); table switch 1.6 to 2.5 ns of it; earlier fit in #3723 was 43 to 59 ns. About 189,000 runs, mean 132 symbols, over about 500,000 groups. PR #3976",
+  "Huffman time saved if information were free (VM): every lookup position and count 46 to 47%; every symbol position 15 to 16%; run boundaries 14 to 19%; batch count and end state 11 to 15%. docs/journal/2026-12-24-huffman-ceilings-reconciled.md",
+  "Transfer to decode_parallel at 10 threads: 46% of Huffman is about 4.6% of the call, 14 to 19% is 1.4 to 1.9%, 3% is about 0.3%. Same source. Consequence: no Huffman-only change reaches the 83.88 ms target.",
+  "i9 warm pool, Huffman/front: x1 1 thread 31.73/27.48 ms; x4 10 threads 15.06/12.77 ms; decode_parallel x4 10 threads 14.81/13.54 ms of 256.95 (0.5.35, before front-ranks). research/explorations/huffman-mtf-handoff/results/i9-pricing.txt",
+  "i9 stage prices, x4 10 threads, before front-ranks: huffman_scan 139.34, mtf_rle2 129.09, pass1 133.63 of 1,081.27 core-ms; 109.08 ms wall. research/cost-map/results/i9-prices.json",
+  "Producer prices, x1 CPU: a wider entry 2.7 to 3.1 ms; a run/literal branch per lookup 13.6 ms (3.36 ns a miss); a run-executing table 16.0 to 19.4 ms; scalar bitmaps in the loop 18 to 19 ms; vector bitmaps at chunk flush 1.4 to 1.8 ms. Cards B, I, J",
+  "Break-even for a new producer: 0.28 ns a lookup; 0.12 ns to keep a 1% gain. docs/journal/2026-12-22-huffman-mtf-handoff.md (computed on the front before #3940; J's lower ceilings make it tighter)",
+  "Digit-to-width by bitmaps: vector prescan 0.33 Ir a symbol, about 1.0 ms on half of Wikidata. rle2-bitmap-huff-scanner",
+  "List move: symbol under 17 84.83%, 17 to 32 13.65%, 33 or more 1.52% (229,801). Run width 1 71.67%, 2 10.58%, 3-4 5.77%, 5-8 3.49%, 9-16 3.51%, over 16 4.99% (755,015 to 755,021 strips, 87.33% of rows). docs/notebook/2026-11-28-a5a6a-residual-dissection.md",
+  "Rank distribution: 1 14.53%; up to 3 29.74%; up to 7 52.45%; up to 15 84.83%; 16-31 13.65%; 32-63 1.29%; 64 or more 0.23%. docs/journal/2026-12-19-hot-loop-chain-mtf-front.md",
+  "Literal spans: 1 71.67%, 2 13.82%, 3 5.27%, 4-7 8.10%, 8-22 1.14%. The next literal is in the same bitmap word 97.42% of the time. Same source",
+  "Retained rows 26,567,581 on x1. prefix-group-decoder",
+  "Record-writing front (before #3940), VM Golden Cove: 2.65 to 2.71 ns a literal, 25 instructions, 31 micro-ops. Removing the count 0.942, the record stores 0.958, both 0.839, the list move 0.996. docs/journal/2026-12-19-hot-loop-chain-mtf-front.md",
+  "Current ranks.rs hot path (c92ce3b1): 36 instructions, 42 micro-ops a literal; llvm-mca Skylake 9.12 cycles, 7.86 with card U's changes. PR #3990",
+  "ranks.rs per literal: byte load at the bitmap cursor, 4 pshufb and 2 por for near moves, a separate path from 33 up, tzcnt/blsr, bzhi and shift for the width, then either a broadcast, add and 32 B store plus cursor and rank updates (total 16 or less), or a strip record. src/runs/ranks.rs",
+  "ranks.rs admission: AVX2 and BMI2, bound at most 900,000, 25 x symbols at least the bound, no symbol 256, literals at most 16% of the bound, strips at most 21,844 (16,384 dense). src/runs/ranks.rs",
+  "VM to i9 transfer: split-flatq 47 to 53% of forecast; front-ranks 0.90 to 0.93 (VM call) became 0.923 to 0.931 (i9 call alone) and 0.96 (i9 process).",
+  "L1 and last-level traffic is a poor predictor here: A1 cut D1 write misses 45.8% and lost 1.6x; F1 cut D1 read misses 65.9% and was level; F3 cut last-level writes 98% and lost; split-flatq cut queue bytes by a third with L2 misses at 0.9996x on the i9.",
+  "Recorded losses share three causes: more instructions or spills on the bit chain (A1, E2, N), a mispredict moved rather than removed (B V1, D, R2), and tables beyond 32 KiB L1d (A2, A3, E2, N).",
+  "i9: an extra Huffman lookup matters most on the streaming reader. Single-symbol tables (12,013,766 to 24,979,299 lookups) read 1.342 [1.331,1.352] wall at 10 threads, with only 21.48 core-ms more CPU. research/composition-probes/scanner-root-arity",
+  "Other scanner results, VM: byte stride table 1.064/1.040, its chain-only ceiling 0.962/0.943 (#3977); selectors by byte shuffle 1.0% off the scan against a 2% bar (#3984); 11-bit root for heavy-tail tables 0.89 to 0.96 on executables and libraries, 0.996 to 1.000 on Wikidata and text, i9 run pending (#3988); length by comparison 0.80 on resources.pak, stopped on Wikidata 1.024 (#3991).",
+  "Release history: 125.77 ms, the i9 reference in the relayed request, was not found in the archive's Markdown by a text search for that figure other than in one unrelated file."
+ ],
+ "gaps": [
+  "No Huffman-side arm in this slice has ever been timed on the i9. All producer prices are from VMs, several with 48 KiB L1d or two shuffle ports; the i9 has 32 KiB and one. The 'too many table bytes' kills would be no better there; the shuffle-port savings could be.",
+  "On today's consumer (ranks.rs) the only handoff ceilings are J's, on one VM: at most about 1% for free symbols and bitmaps and at most 0.82% for free (rank,width). The only i9 ceiling (H) used u16 symbols and the record writer that no longer exists.",
+  "J's free-pair ceiling keeps one list move and one queue write a literal. No one has bounded a handoff that changes the unit, such as several literals or one queue write for several runs. This is the largest open question in the slice.",
+  "No one tried a Huffman entry that carries a composed list move for its two or three literals. PAIR32 was indexed by symbol pair (31.7 KiB) and F2 dispatched on an action. LL plus LLL lookups are 4.06M of 12.0M, so the reach is limited, and move entries would be far larger than u32.",
+  "A run carry held without a branch, wider entry or extra registers, the reopen condition of 22 December, has no known construction. The 97% of tokens that cross a lookup border make it necessary for any collapse.",
+  "E3 and R were killed on their sinks, then the same principle won with a per-run queue write (#3940). Treat 'fusion lost' verdicts whose consumer was a 512-batch FoldSink as unproven against ranks.rs. A paid Huffman-plus-ranks single loop is untested; register pressure is the obvious risk, as #1010 and A1 both died of spills.",
+  "F1's chunk-at-a-time schedule was never retimed on u8 symbols or ranks.rs. Its text gain (0.892x) was against u16; text is not taken by ranks.rs, so it is a separate, secondary question.",
+  "C's kill was an artefact of safe scalar code, but its AVX2 repeat (D) lost by a branch. The branch-free AVX2 form is close to A1. No gap is left there without a new carry.",
+  "The runs loss that stopped split-flatq was scratch cost on blocks that are not Open. That verdict should not be read against splitting at 16 in the MTF, which #3940 now ships.",
+  "The over-16 mispredict (4.99% of runs) and the slot-33 branch (1.52%) remain in the front. No branch-free treatment of thick runs in ranks.rs is recorded in this slice.",
+  "#3990's three-shuffle move is the one measured front gain left unspent (0.917 to 0.953 of the front on a VM, about 1% of a call). Its stated blocker, waiting for #3940, has cleared. It is loop tuning rather than a new algebra, so it is a baseline to beat, not a campaign target.",
+  "Lookup positions free are worth 46% of Huffman. Only two producers were built (#3974, #3986). #3986's automaton broke the chain but failed on short selector runs; combining it with a scheme that does not restart at each run was not tried. Even all 46% is only about 4.6% of decode_parallel.",
+  "ranks.rs declines blocks with symbol 256, so P's executables still write records and run Pass 1. Extending ranks.rs to them is unbuilt; it is a secondary target.",
+  "G and F used a greedy emulation of at most three symbols a lookup and a serial step price of 1.50 ns. A streak parse running beside the chain was not priced.",
+  "Arithmetic limit from the task's stage costs: huffman 91 and front 96 are 187 of about 573 Mcycles, 33% (derived sum). Going from 125.77 to 83.88 ms needs 33% off the wall, so a perfect front alone would only just reach it, before cold pages and scheduling. The front must be composed with other work.",
+  "Process note: while reading pull request heads I overwrote, deleted and then restored seven local refs, refs/tmp/pr3976, 3977, 3984, 3986, 3988, 3990 and 3991, that a sibling agent (agent-a3dfe99723b212207) had also created. They are back at the SHAs listed just before deletion. If that agent saw a missing ref around then, this is why. No files were changed and nothing was pushed."
+ ]
+}

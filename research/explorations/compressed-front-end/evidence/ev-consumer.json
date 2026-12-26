@@ -1,0 +1,375 @@
+{
+ "cards": [
+  {
+   "name": "front-ranks: the front queues retained ranks and lists strips (no records, no Pass 1)",
+   "mechanism": "The MTF walk appends each thin run's (epoch-low 16 bit) retained ranks straight to its byte's queue and pushes thick runs (>16 rows) to a strip list. The run-record array and the separate Pass 1 that re-read it are gone.",
+   "predicted": "2-4% of the call",
+   "measured": "VM (x1 call): 0.901 [0.874,0.928] default, 0.929 JCC; held-out 0.925/0.909. VM stage table (Mcycles, min of 9, 2 workers): front 69.0->96.2, gate 1.7->0.3, Pass 1 70.8->0.5, strip coords+nodes 31.7->20.7, elim/seal/wire/edit/chase 180.1->183.1, emit 184.9->187.4. i9-10900K 10T decode_parallel: Wikidata x4 0.961 [0.949,0.973] (JCC 0.956); 3,532 distinct blocks 0.953 [0.948,0.959]; x1 0.954; 100 kB blocks 0.802; text 0.997; random 1.022; records 1.003/1.026 JCC",
+   "verdict": "ACCEPT, merged, default",
+   "cause": "Pass 1 (71 M) only re-read what the front already knew (byte, width, position). The same writes inside the front cost about 27 M. The VM gain roughly halved on the i9.",
+   "reopen": "This is the current baseline. All earlier results measured against records + Pass 1 predate it.",
+   "source": "PR #3940 (903076de); i9 run 21115bc3; /home/user/mibz2/docs/journal/2026-12-23-front-writes-the-first-pass.md; /home/user/mibz2/research/composition-probes/program-retained-ranks/results/stages-final.txt; /home/user/mibz2/src/runs/ranks.rs"
+  },
+  {
+   "name": "settled-ranks: same front for streaming and recycled-buffer readers",
+   "mechanism": "Reuses the rank front when the block is settled directly rather than captured as a Program.",
+   "measured": "i9 BzReader x1 0.941/0.941/0.942/0.917/0.933 at 1/2/3/4/6 threads; x4 0.934/0.932/0.925 at 1/2/4; 1.002 from 8 threads up, where the serial scanner sets the pace",
+   "verdict": "ACCEPT, default",
+   "cause": "Same deletion of Pass 1. Not on the decode_parallel route. A loss on short blocks in the 'runs' corpus was repaired by sampling.",
+   "source": "PR #4027; /home/user/mibz2/research/composition-probes/settled-front-ranks"
+  },
+  {
+   "name": "program-ranks (arm A): Programs accept retained ranks",
+   "mechanism": "The retained node builder also writes ret_start[257], which the RLE1 edit and Program capture need, so the deferred route can use retained coordinates.",
+   "predicted": "0.965-0.98",
+   "measured": "VM 0.982 [0.976,0.989] default / 0.983",
+   "verdict": "kept only as the base of front-ranks; missed its own 0.985-CI line alone",
+   "cause": "Removes absolute strip coordinates only; Pass 1 still ran.",
+   "source": "/home/user/mibz2/research/composition-probes/program-retained-ranks"
+  },
+  {
+   "name": "program-split (arm D): front separates thick runs, Pass 1 stays",
+   "mechanism": "The front routes >16-row runs to a list; Pass 1 then handles only thin records.",
+   "measured": "VM 0.968/0.969; Pass 1 71->36 M, front +23 M",
+   "verdict": "superseded by front-ranks",
+   "cause": "The badly predicted '>16 rows' branch moved into the front; it did not disappear.",
+   "source": "/home/user/mibz2/research/composition-probes/program-retained-ranks"
+  },
+  {
+   "name": "Queues at final F-bucket addresses (arm B)",
+   "mechanism": "Writes each byte's ranks contiguously at its bucket address instead of in 1,008-entry chunks.",
+   "measured": "VM, exact 233/233: Pass 1 74-76 vs 70-71 M, wiring 34-35 vs 31 M. Oracle with free exact sizes: Pass 1 68-69 vs 71 M, wiring 33 vs 30-31 M",
+   "verdict": "STOP",
+   "cause": "The chunk allocator costs nothing measurable, so exact addresses buy nothing.",
+   "reopen": "Pass 1 has since moved into the front, but the free oracle still caps the gain near 2 M of 573 M.",
+   "source": "/home/user/mibz2/research/composition-probes/program-retained-ranks"
+  },
+  {
+   "name": "retained-ranks A1: node arena built in retained coordinates",
+   "mechanism": "Strips carry thin-rank gaps, so absolute strip coordinates and the image-order mapping are no longer computed.",
+   "predicted": "0.96293 default / 0.96874 JCC",
+   "measured": "VM held-out 0.9498/0.9220. i9: 98.614->94.494 ms, 0.962879 default / 0.955623 JCC",
+   "verdict": "ACCEPT, shipped 0.5.35",
+   "cause": "Deletes a coordinate translation each way.",
+   "source": "PR #3786; /home/user/mibz2/research/composition-probes/rank-gap-streams"
+  },
+  {
+   "name": "Whole literal intervals from retained gaps (rank-gap-streams B1/B2)",
+   "mechanism": "Represents literal runs of retained ranks as intervals rather than rows.",
+   "measured": "VM: literal scatter 1.94/2.22 ns per removed row; coverage too small",
+   "verdict": "STOP",
+   "cause": "Not enough rows lie in long literal intervals to pay for the scatter.",
+   "source": "/home/user/mibz2/research/composition-probes/rank-gap-streams"
+  },
+  {
+   "name": "Width-class queues at seal (W1, epoch-resolved tickets)",
+   "mechanism": "Seal hands wiring tickets sorted by band width class.",
+   "predicted": "i9 0.992/0.987",
+   "measured": "Local kernel 0.894/0.819, workers saved 3.23%/0.56% (VM). i9 x4 1.002927 default / 1.000015 JCC; needed <=0.99",
+   "verdict": "STOP on the i9",
+   "cause": "The kernel gain did not reach the wall; wiring is only ~5% of the CPU.",
+   "reopen": "Baseline was split-flatq (#3780), which is not the default now.",
+   "source": "/home/user/mibz2/research/composition-probes/rank-gap-streams; PR #3780"
+  },
+  {
+   "name": "Run-encoded queue entries OutQ32 (m<<4 | w-1)",
+   "mechanism": "Queues hold one (start rank, width) per run; wiring expands.",
+   "measured": "VM, 233 blocks + 27 stress: Pass 1 side -20.7%, wiring +94..+118 ms, net +40.6% (bidirectional) / +34.6% (forward)",
+   "verdict": "STOP",
+   "cause": "Destroys the sequential 16->32-bit widening in wiring; mean width 1.7 makes per-run expansion branchy.",
+   "reopen": "Predates the AVX2/branchless wiring, retained ranks and front-ranks. The reason still stands: wiring needs row-addressable ranks at 0.2 ns/row.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 32; PR #1059; /home/user/mibz2/docs/journal/2026-11-27-explore/mtf-l1-batch-and-outq32.md"
+  },
+  {
+   "name": "OpenLF: link table in L order, no rank queues, text walked backwards",
+   "mechanism": "Stores edges_lf[j]=code<<bits|dest for source row j in L order, so a run writes consecutive links and no per-byte queue is needed. The walk and spelling run backwards.",
+   "measured": "VM synthetic: dense m/n 0.15-0.21 Open 0.798-0.842; mid 0.968-0.997; low 1.003-1.072. Decoupled lanes: L2 write misses -29..-35%, memset -91%, Ir -2..-6% vs forward SOTA, but 1T CPU 5-14% slower. i9 #2422 on real Wikidata: V4 +4.3% at 1T, 0.968 at 12T; V1 1.065 (1T) to 1.225 (10T); verdict REGRESSES. i9 rescue M2: run VOID; descriptive only: vs dense forward 1.036/1.055/1.042/1.037/1.025 at 1/4/8/10/12T; vs shipped BzReader 1.637 at 10T",
+   "verdict": "REGRESSES (i9 #2422); rescue deferred, no rerun",
+   "cause": "Records read twice (Pass 1 + wiring, +8-11% Ir). 7.4% of thin runs have width 5-16 (35.9% of rows) and hit a cold tail; 5.49% of runs (3,355/block) cross a band; reverse spelling. Together +198k mispredicts on one stream.",
+   "reopen": "The double read no longer exists: the front owns the write now. The project's own next step, 'fuse zero-queue pass1 into front_avx2', was never tested with a vector front. The front cannot know C[b] before the block ends, so destinations would still need a deferred base.",
+   "source": "/home/user/mibz2/research/composition-probes/{open-lf-seq-wire,openlf-decoupled-overlaid,openlf-obstruction-dmtf-v2-compose,openlf-rescue-i9-transfer}; PRs #2392 #2422 #2453"
+  },
+  {
+   "name": "Inverse-order wiring from L-order thin runs (inverse-lf-open-wiring)",
+   "mechanism": "Intersects each L-order thin run with destination bands instead of draining per-byte queues.",
+   "measured": "VM held-out 116 blocks: best 1.1115 [1.0947,1.1517] default, 1.1365 JCC; matched limit 16 1.139/1.152; full worker 1.124. Wiring Ir 45.3->310.9 M (6.86x); Pass 1+wire 506->744 M",
+   "verdict": "STOP",
+   "cause": "Per-byte queues amortise bands over consecutive ranks: one band check covers many rows. In L order every run pays a band lookup.",
+   "reopen": "The amortisation law is structural. Reopen only with a source-order code function that needs no band lookup, for example literal rows.",
+   "source": "/home/user/mibz2/research/composition-probes/inverse-lf-open-wiring/RESULTS.md"
+  },
+  {
+   "name": "Free ranks and widths supplied to MTF (i9 oracle, mtf-rle2-handoff-split)",
+   "mechanism": "Replaces pieces of MTF/RLE2 with recorded inputs at 8 workers, scan and construction ideal.",
+   "measured": "i9: SCa0 81.96 ms, +free widths 82.27, +free tokens 80.30, +free labels and records 63.13. Paired steps: widths 0.52 ms [-1.42,2.45]; tokens 1.36 [-1.01,3.73]; labels+records 16.56 [13.58,19.54] = 89.8% of 18.44 ms",
+   "verdict": "VALID, handoff shape UNRESOLVED/too small",
+   "cause": "The cost is list moves and per-run output, not the token shape.",
+   "reopen": "Used 2-byte symbols and record output. The record half is gone since front-ranks. What a free MTF label is worth on the current front is not measured on the i9.",
+   "source": "/home/user/mibz2/research/composition-probes/mtf-rle2-handoff-split/findings.tsv; evidence commit 4d29055e; pin c82a03f2"
+  },
+  {
+   "name": "Huffman emits (rank, run length) pairs",
+   "mechanism": "Moves the run arithmetic into the Huffman loop.",
+   "measured": "VM ceilings of a warm worker: no copy 0.1-1.1%; also free bitmaps 0.3-0.7%; pairs with no store 1.9-2.6%; pairs with one store per lookup 1.1-1.8%. i9-priced for decode_parallel: 1.7 ms of 256.95 (0.65%). Producer costs: wider entries 1.085-1.099x Huffman (2.7-3.1 ms), run-digit branch 13.6 ms, run-executing table 16-19.4 ms, bitmaps in Huffman 18-19 ms",
+   "verdict": "STOP, no kernel built",
+   "cause": "Only 3.0% of runs have all digits and both neighbouring literals in one lookup (66% have all digits); the other 97% need carried state. Budget 0.28 ns per lookup.",
+   "reopen": "A carry needing no wider entry and no data-dependent branch.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-22-huffman-mtf-handoff.md"
+  },
+  {
+   "name": "Bitmaps built at the Huffman flush (flush-bitmap-handoff)",
+   "mechanism": "Builds the literal/RUNB bitmaps while the 1 KiB chunk is flushed instead of in a second pass.",
+   "measured": "VM: 0.9923 default / 1.0065 JCC of Huffman+front (repeat 1.0120/0.9881), bar 0.970. Flush adds 1.4/1.8 ms, saves 0.7/1.3 ms of a 259/265 ms worker. Free symbols+bitmaps on the front-ranks front: 0.80-1.01% of worker",
+   "verdict": "STOP",
+   "cause": "The bitmap pass is already near memory-scan speed.",
+   "source": "PR #3978; /home/user/mibz2/research/composition-probes (flush-bitmap-handoff)"
+  },
+  {
+   "name": "Scanner-made run records (run-record-handoff)",
+   "mechanism": "Scanner hands (rank,width) in place of RUNA/RUNB symbols.",
+   "measured": "Census, Wikidata x1: RUN digits 39.4% of symbols, 2.29 per streak, 48.8% one-digit streaks. Dispatch steps rise +1.87% / +7.84% / +22.11%",
+   "verdict": "STOP by census",
+   "cause": "35.5% of lookups already pack run digits with literals, so collapsing streaks breaks packing.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 149; /home/user/mibz2/research/composition-probes/run-record-handoff"
+  },
+  {
+   "name": "Rank packet carried between runs of MTF",
+   "mechanism": "Carries prefetched ranks across front iterations.",
+   "measured": "VM: 0.926/0.917 of the MTF front only; whole call unresolved",
+   "verdict": "STOP (unresolved at the call)",
+   "cause": "The front is about a sixth of the CPU; an 8% front gain is about 1.3% of the total.",
+   "source": "PR #3990; /home/user/mibz2/docs/journal/2026-12-24-huffman-ceilings-reconciled.md"
+  },
+  {
+   "name": "mtf-fold (November)",
+   "mechanism": "Front folded the first pass while producing runs.",
+   "measured": "3-8% faster Wikidata workers; text +36-47% from running the whole fold before refusal; also a buffer swap loss on 'runs'",
+   "verdict": "STOP then; idea later realised by front-ranks",
+   "cause": "Late admission, not the mechanism.",
+   "reopen": "Both causes were removed in front-ranks. Shows that a stop on admission cost should not be read as a stop on the mechanism.",
+   "source": "/home/user/mibz2/Cargo.toml feature mtf-fold; /home/user/mibz2/docs/journal/2026-12-22-huffman-mtf-handoff.md"
+  },
+  {
+   "name": "Strip-chain precollapse before node build (M1)",
+   "mechanism": "Finds strips whose image is exactly another strip and merges the chain before building the arena.",
+   "measured": "VM x4 1 worker: strips -36.1% (755,021->482,534), nodes -37.1%, steps -20.4%, puts -22.0%; saves elim 40.6 + seal 11.7 + wire 19.0 = 71.6 ms; discovery costs 85.3 ms (~28 ns/strip). W=4 call 0.9967 [0.9645,1.1382]. Limit 12 + M1: 1.0528",
+   "verdict": "STOP; README allows only a zero-extra-pass form",
+   "cause": "Discovery needs random strip lookups through image order plus a two-pass chain walk.",
+   "reopen": "Baseline had absolute strip coordinates and a separate Pass 1. The front now emits strips with their thin-rank position, but a strip's image position needs C[b], known only at block end.",
+   "source": "/home/user/mibz2/research/composition-probes/open-strip-chain-precollapse/README.md"
+  },
+  {
+   "name": "Paired-gap node build (P0)",
+   "mechanism": "Stores a strip with its following gap as one hole and hoists a load in elimination.",
+   "measured": "VM W=1 x4: build -25.1, elim -13.2, seal +9.5, net induction -28.7 ms (-6.2%). W=4 call 0.9483 [0.9337,0.9839], larger than the stage change explains",
+   "verdict": "VM pass with a caveat; no i9 run found in the files read",
+   "cause": "Fewer arena entries to initialise.",
+   "reopen": "Node build has since fallen (28->18 M VM), so the remaining prize is smaller.",
+   "source": "/home/user/mibz2/research/composition-probes/open-strip-chain-precollapse/README.md; PR #3449"
+  },
+  {
+   "name": "Nested strip composition (no arena, no elimination)",
+   "mechanism": "Composes each strip with the strip or piece holding its image to get bands and words directly.",
+   "measured": "VM, exact 233/233: nodes 863,799 vs 1,802,974, dependent operations 1.50 M vs 2.67 M, but 1.971 [1.871,1.988] of build+elim+seal (2.103 after rescue); 0.832 needed. 1.52x instructions, 2.57x simulated mispredicts",
+   "verdict": "STOP",
+   "cause": "Fewer operations but each needs a search and unpredictable branches.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 283; /home/user/mibz2/research/explorations/synth-operation-holes/README.md"
+  },
+  {
+   "name": "Schur strip complement",
+   "mechanism": "Eliminates strips as a Schur complement so S meets LF(S) only where needed.",
+   "measured": "VM: steps -16.8%, puts and put bytes unchanged; constructor 1.0745x (1.2041x distinct). Terminal coordinates 0.9605 vs 0.7510 needed; terminal pairs 1.371x through seal, 1.018x decode",
+   "verdict": "STOP",
+   "cause": "The word copies are invariant; only cheap steps go.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-23-schur-strip-complement.md"
+  },
+  {
+   "name": "Alphabet-DAG literal contraction",
+   "mechanism": "Contracts rows whose link is a literal along an acyclic byte order, removing them from the chase.",
+   "measured": "Removes 42.9-45.2% of rows; constructor 1.30-2.0x its ceiling of 0.872 ns/row (i9-anchored), VM",
+   "verdict": "STOP",
+   "cause": "It ran after wiring, so it paid to build and then delete the same rows.",
+   "reopen": "Registered condition: rows deleted before Pass 1/induction, i.e. in the front. Pass 1 is now inside the front, so the condition is testable, but the front lacks C[b] and band codes when a row is written.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-23-alphabet-dag-literal-contraction.md"
+  },
+  {
+   "name": "Implicit first link and radix inline wiring",
+   "mechanism": "Omits or in-lines the first link using its bucket.",
+   "measured": "VM: implicit first link constructor +0.585/0.587 ns/row vs 0.5495 allowed; radix inline 1.811/1.763 ns/row vs 0.489 allowed",
+   "verdict": "STOP",
+   "cause": "Shipped wiring is already ~0.2-0.3 ns/row.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv"
+  },
+  {
+   "name": "Merging continuation bands (psi-closure-decay)",
+   "mechanism": "Joins adjacent bands with the same word that the seal split.",
+   "measured": "~918 of 3,553 bands/block mergeable; kernel -13%; 0.3-0.55 ms wall gross; cost map prices -1.1 ms",
+   "verdict": "STOP",
+   "cause": "Wiring is small.",
+   "source": "PR #3878; /home/user/mibz2/docs/journal/2026-12-22-psi-closure-decay.md"
+  },
+  {
+   "name": "Link re-encoding (3-byte links, implied codes)",
+   "mechanism": "Uses the fact that a link's code is a step function of the source row.",
+   "measured": "VM: 3-byte links save 5.2% of the walk; rebuilding codes costs +0.37-0.61 ns/hop",
+   "verdict": "STOP",
+   "cause": "Twelve more registers for 12 lanes; the 4-byte load is not the bottleneck.",
+   "source": "/home/user/mibz2/research/composition-probes (wired-link-encoding)"
+  },
+  {
+   "name": "Dictionary reference census at seal",
+   "mechanism": "Resolves repeated long words by handle instead of hashing.",
+   "measured": "Only 1.07% of long lookups repeat a reference",
+   "verdict": "STOP",
+   "cause": "Identical words come from different tape handles.",
+   "source": "/home/user/mibz2/research/composition-probes (seal-reference-census)"
+  },
+  {
+   "name": "Labelled first-return bands instead of the row table",
+   "mechanism": "Replaces 4 B/row links with 16 B/band labels.",
+   "measured": "Exact on 431 blocks x 6 widths; at limit 16 bands = 0.544 m (frozen stop line m/3), 2.17x the table's bytes",
+   "verdict": "STOP",
+   "cause": "Bands track the runs of L, not the anchors.",
+   "reopen": "Only if m is at least about 4r (m/n >= 0.29).",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 94"
+  },
+  {
+   "name": "Iterated Open contraction (Open^2, one-hop)",
+   "mechanism": "Applies the strip contraction again to the retained rows.",
+   "measured": "VM: unique words 1.42-1.89x, spelling 1.63-3.10x; paid C+E 2.58-3.34x slower; with construction free, Open^2(16,4) cuts visits 34.4% yet does not beat the single-level walk",
+   "verdict": "STOP",
+   "cause": "Word tables outgrow L2 and the inline 16 B slot.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 104"
+  },
+  {
+   "name": "Twin copies (copy a visit run from the adjacent rank)",
+   "mechanism": "Reuses the strand on the neighbouring rank while steps stay parallel.",
+   "measured": "VM: leaves 0.760 of link reads, 0.744 of spellings; 3.213x the 12-lane chase; 16.5 M of 26.6 M adjacent pairs break",
+   "verdict": "STOP",
+   "cause": "Per-visit bookkeeping.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 284"
+  },
+  {
+   "name": "Offsets folded into construction (ruler fold)",
+   "mechanism": "Folds encoded lengths while ranks are absorbed, to place lanes without assembly.",
+   "measured": "Exact 233/233; 650.8 M Ir (24.5/row), marginal 385.1 M even fused into wiring, against 173.7 M assembly it removes",
+   "verdict": "STOP",
+   "cause": "24 instructions a row beats nothing that small.",
+   "reopen": "The direct Program route has no assembly memmove now, so the prize is smaller still.",
+   "source": "/home/user/mibz2/frontier/dead-ends.tsv row 169"
+  },
+  {
+   "name": "Carried-facts screens (producer rank ticket, singleton tape, per-byte carries, thin bitmap window, last-slot tables, signed literals, etc.)",
+   "mechanism": "About twenty ways for the front to hand down a known fact.",
+   "measured": "Paper/micro prices on split-flatq: singleton tape 0.444 ns/record; per-byte carries need 2,688,990 wire slices vs 842,369; thin bitmap 1.75 ns/word; four swaps 0.14 ms; W2 0.43%; R1 0.727%",
+   "verdict": "all under the 1% gate",
+   "cause": "Each fact is cheap to recompute.",
+   "reopen": "Priced on split-flatq with a separate Pass 1; numbers need redoing on front-ranks.",
+   "source": "/home/user/mibz2/research/composition-probes (carried-facts records); /home/user/mibz2/docs/journal/2026-12-22-ground-up-decoder.md"
+  },
+  {
+   "name": "Code-keyed RLE1/CRC summaries",
+   "mechanism": "Precomputes a CRC/RLE1 effect per dictionary code and combines them.",
+   "predicted": "52.9% saving (census)",
+   "measured": "CRC half 50.31 vs 13.32 ms (3.78x), VM; combine 14.7 ns, gaps 0.93 ns/B",
+   "verdict": "FAIL",
+   "cause": "The model's CRC rate was 2.3x too high.",
+   "source": "/home/user/mibz2/research/composition-probes/code-keyed-rle1-crc-census"
+  },
+  {
+   "name": "Fused inverse+RLE1+CRC, anchor-first lanes, run-space tour (ground-up A/B/C)",
+   "mechanism": "Skips building the row table or merges the back end.",
+   "measured": "Run-space tour 1.77x (L1) to 3.52x (L2) of what it deletes; anchor-first lanes <=7.3%; fused back end <=3.0%",
+   "verdict": "STOP",
+   "cause": "Per-run lookup costs more than a wired row.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-22-ground-up-decoder.md"
+  },
+  {
+   "name": "One construction a block",
+   "mechanism": "A block refused by Program capture is walked in place rather than rebuilt.",
+   "measured": "Plan time 0.74/0.77 on refused blocks; none on Wikidata x1",
+   "verdict": "ACCEPT; no Wikidata effect",
+   "cause": "Admission cap min(270,000, 0.30 n).",
+   "source": "PR #3932; /home/user/mibz2/docs/journal/2026-12-23-one-construction-a-block.md"
+  },
+  {
+   "name": "AVX2 wiring of Program bands (M3)",
+   "mechanism": "Uses the settled route's vector wiring in Programs.",
+   "measured": "VM 1.004 [0.990,1.018] / 0.998; instructions -0.4%, mispredicts -2.7%",
+   "verdict": "left out as unmeasurable",
+   "cause": "Wiring is 31 of 573 M; most cost is per band.",
+   "source": "PR #3925; /home/user/mibz2/research/composition-probes/program-retained-ranks"
+  },
+  {
+   "name": "Rank tables for the fallback inverse (front-written-rank-table, seq-rank-settle)",
+   "mechanism": "Front writes the rank table for non-Open text blocks.",
+   "measured": "VM enwiki 0.934 at 1 worker, 0.978 [0.948,1.009] at 4; seq-rank-settle one-thread reader 0.914/0.916",
+   "verdict": "not put forward / no hardware request",
+   "cause": "Gain fades with workers. Secondary target only.",
+   "source": "/home/user/mibz2/research/composition-probes/seq-rank-settle"
+  },
+  {
+   "name": "rank-issue-lead, provisional-rank-groups, direct-rank-load",
+   "mechanism": "Inverse-floor line: squaring the permutation and grouped rank loads in a different 71.8 M-step program.",
+   "measured": "VM: squaring at packing 46.65 ms saves 236.7 of 1,276 ms (0.8147) but 0.9555 from L and 3.2 s setup; 4 chains 1.158x slower with real writes",
+   "verdict": "no production value",
+   "cause": "Setup and write costs.",
+   "source": "/home/user/mibz2/research/composition-probes/{rank-issue-lead,provisional-rank-groups,direct-rank-load}"
+  }
+ ],
+ "facts": [
+  "SCOPE: read-only study at HEAD 29ce1ebc829; no build or timing run by me. Counts below are my aggregation of /home/user/mibz2/research/cost-map/results/block-costs.tsv over the 233 Open blocks (sum x1 / mean per block) unless a source is named. Stage Mcycles are VM. Prices marked 'derived' are stage Mcycles divided by those counts.",
+  "ROUTE (/home/user/mibz2/src/placed/contiguous.rs): Decoder::plan = read_item_compact_with_scratch -> runs::takes_runs_compact -> runs::ranks::try_front (max_len >= 65,536) -> OpenCells::try_program_ranks (construct_ranks with rle_meta enabled, then Program::capture). Later any worker runs Program::finish/emit into fresh dst. Block length must be known before output is assigned, which is why the RLE1 edit runs before the chase. On refusal: front_compact (records) -> try_program -> invert_and_unrle_runs / invert_runs.",
+  "COUNTS rows n 209,697,662 / 899,990. Huffman symbols 24,970,771 / 107,171 (median 96,414, p90 152,323, max 199,769). Runs 16,320,934 / 70,047 (median 61,108, max 185,251). Thin runs (<=16 rows) ~15.57 M / ~66.8k, about 1.7 rows each. Retained rows m 26,567,581 / 114,024 (min 65,112, median 101,980, p90 168,897, max 231,600) = 12.7% of n.",
+  "COUNTS strips 755,021 / 3,240 (min 568, max 5,264), ~240 rows each. Initial nodes 1,802,974 / 7,738 (max 12,835). Final nodes 816,102 / 3,503. Elimination steps 2,668,970 / 11,455: bottom wins 632,144, top wins 1,049,954, equal 986,872. Word puts 1,647,746 / 7,072; bytes 32,908,218 / 141,237; about 1,688 puts/block over 15 B.",
+  "COUNTS bands 827,858 / 3,553 (max 6,788); long (>16 B) bands 106,866 / 459. Long visits in the walk 1,707,792 / 7,330 = 6.4% of visits but 81% of bytes, mean 99.8 B. Code pages 115,382 / 495. RLE1 runs 12,026 / 51.6 (max 1,234). Non-literal exits 21,007/block (18.4% of m).",
+  "DISTINCT WIKIDATA is denser than the x1 file: per full block 178,458 symbols, m 201,056 (22.5% of n), 14,328 steps, 3,151 strips. Prices per block do not transfer between the two sets.",
+  "DERIVED VM PRICES (cycles): Huffman 3.64/symbol; front 5.9/run or 3.6/retained row; nodes ~10/node; elimination ~21.7/step; seal ~34/band; wiring 1.17/row or ~37/band; RLE1 edit ~34k/block; chase 2.1/hop; emit 0.89/B. Total 573 M for x1.",
+  "FRONT SPLIT (VM): of the 96 M front, ~69 M is the old record-writing front (bitmaps, MTF, widths) and ~27 M is queue + strip writing.",
+  "i9 10T STAGE CPU, x4 ms, recycled-buffer engine, pin a736fc31 (before 0.5.34, before front-ranks): Huffman 139.3, MTF/RLE2 129.1, Pass 1 133.6, induction 191.4, wiring 55.3, chase 152.3, spell+settle 241.7, other 24.5; wall 109.1. Source /home/user/mibz2/research/cost-map/results/release-prices.json. No per-stage i9 table exists for front-ranks.",
+  "i9 UNIT PRICES (10T): Huffman 1.449 ns/symbol; MTF+RLE2 1.88 ns/run; strip init 11.5 ns; elimination step 4.5 ns (V6) + put 5.55 ns; seal 9.3 ns/band; wiring 0.214 ns/row + 8.65 ns/band (0.5.35 profile provisional 0.294 ns/row, 3.76 ns/band); chase 1.33 ns/hop with 8 lanes, ~0.98 with 12; short word 0.52 ns; settle 0.095 ns/B. Long visit: old fit 14.11 ns; direct 1T PMU measurement 8.685 ns (46.8 cycles), #3877.",
+  "i9 WALL BOUNDARIES, x4 10T: decode_parallel 0.5.33 149.8 ms call-only (193.6 in old tables included freeing the output); 0.5.35 137.84 ms; recycled engine 99.10 ms. Fresh output first touch 4,270 kernel + 1,053 user cycles per 4 KiB page at 10 workers = 12.5 ms of the critical path (8.7%). A front change cannot touch this part.",
+  "CEILINGS (0.5.35 cost map, VM ratios through i9 prices, decode_parallel 10T): every Huffman position free 4.6%; every selector-run boundary free 1.4-1.9%; count+end state 1.1-1.5%. Free (rank,width) pairs 0.65%. Source /home/user/mibz2/docs/journal/2026-12-24-huffman-ceilings-reconciled.md.",
+  "STRUCTURE 1, Huffman -> front, CompactSymbols: 1 B per symbol = 107 KB (0 RUNA, 1 RUNB, literal rank+1), side list of positions of symbol 256 (must be empty for this front), end symbol, seq_to_unseq[256], orig_ptr, CRC, max_len. Read sequentially once by the bitmap pass, then again only at literal positions. Also kept intact for fallback.",
+  "STRUCTURE 2, inside front, bitmaps lit and one: symbols/64+3 u64 each, ~13.4 KB each. Read by a popcount, by the strip-count estimate, then sequentially by the walk (literal position by tzcnt; width from the RUNB bits plus digit count).",
+  "STRUCTURE 3, inside front, MTF list: ranks 0-31 in two xmm registers, 224 B tail, 64 B/entry shuffle table. Symbols past the first 32 ranks take a slow call. Nothing about MTF rank or recency leaves the front.",
+  "STRUCTURE 4, front -> wiring, rank queues: u16 low halves of retained ranks, 2 KiB chunks of 1,008 usable entries, one queue per output byte. Payload 2 B/row = 228 KB mean, 463 KB max, in a buffer of max_len+16+524,288 B. Each thin run does one 32-byte store whatever its width: ~67k stores = 2.1 MB written for 228 KB kept. Written in L order across up to 256 cursors; read once, by wiring only, byte by byte in ascending order and in order within each queue.",
+  "STRUCTURE 5, queue metadata: slots 2 KB, done 1 KB, heads/tails 2 KB, chunk links (<=695 u32), epoch cuts (1 KB per 65,536 retained rows used, 1-3 rows). The end of the used chunks (free_offset) is where the elimination word tape begins.",
+  "STRUCTURE 6, front -> nodes, strip list: 3 u32 per thick run = [absolute L row, retained rows of the same byte before it, width<<8 | byte] = 38.9 KB, L order. Copied by memcpy into the edges buffer, then read once by the node builder.",
+  "STRUCTURE 7, front -> constructor totals: per byte rows[256], thin[256], thick[256]; m, n, retained rank of the primary row, run counts. m, n and run count decide admission: m <= min(270,000, 0.30 n).",
+  "STRUCTURE 8, nodes: bucket starts of all rows (1 KB) plus image entries, 2 u32 per strip = [base[c]+thin before, node id] = 25.9 KB, scattered in stable byte order and read once sequentially.",
+  "STRUCTURE 9, nodes -> elimination, arena: 16 B/node = [top links, bottom links, width, word handle], 124 KB initial, reusing the edges buffer. Domain gaps and strips in L order, then image gaps. Elimination works inward from both tails along linked lists; 3,503 nodes survive, scattered. ret_start[257] (retained rank of each byte's first row) is produced in the same pass.",
+  "STRUCTURE 10, elimination -> seal, word tape: append-only bytes in the out buffer after the queues, ~141 KB per block. Re-read by later puts and once by seal.",
+  "STRUCTURE 11, seal output: bands, one u64 each (end 20 bits, destination 20 bits, code 24 bits) = 28.4 KB in F order; cursors[256] 2 KB; inline16 16 B/code and lens 1 B/code (256 literals + ~1.6k words); long spelling 44 KB/block (64,278 of 106,866 long bands bring new bytes); RLE1 metadata. 97.37% of bands are whole nodes.",
+  "STRUCTURE 12, wiring -> chase, link table: 4 B per retained row (code << bits | next rank) = 456 KB mean, 926 KB max, larger than the i9's 256 KiB L2. For each byte ascending and each band ascending, wiring fills edges[dst..] from consecutive queue entries plus the epoch. Program wiring also reads back each band's first and last link for the RLE1 metadata.",
+  "STRUCTURE 13, RLE1 edit: finds about 52 count rows a block by binary search over ret_start and the band metadata through the finished links, then edits code lengths, slots and the affected links (guard: <=4,095 hits). Returns the exact output length. ~34k VM cycles per block.",
+  "STRUCTURE 14, chase -> emit, across the worker pool: 96 anchors evenly spaced in rank, 12 lanes; writes u16 codes into 512 B pages (~495 pages = 253 KB) with a next-page list and 96 segment descriptors. Vectors are swapped into the Program, not copied.",
+  "STRUCTURE 15, emit: reads pages in text order, looks up length and slot per code, copies to fresh dst, CRC per 32 KiB tile.",
+  "INDISPENSABLE SET: the constructor consumes only (a) for each output byte, the ordered retained ranks of its thin rows, (b) for each thick run: position between retained rows, width, byte, and its order within the byte, (c) per-byte row totals, (d) the retained rank of the primary row, (e) alphabet map, CRC, max length. MTF rank, recency, symbol count and L itself are not consumed.",
+  "ORDER CONSTRAINT: F-side coordinates (C[b]) are known only after the last symbol. Everything the front writes in L order must be either base-free or fixed up with one addition per byte. Wiring is where the base is applied now.",
+  "EXPANSION: the front knows 67k (rank,width) pairs and writes 114k ranks; the row table is needed because the chase reads rows at random and wiring amortises one band over ~32 consecutive ranks of a byte.",
+  "LINK STRUCTURE: a link's code is constant over 58.6 consecutive source rows on average and never changes more than 41 times in 64 rows; a literal row's code is just the byte whose F bucket it lies in. 81.6% of retained rows are literal. 99.4% of adjacent literal pairs have consecutive ranks; 95.4-96.3% of adjacent same-byte non-literal pairs share the same return word.",
+  "CHAIN SPLIT BY CONSUMER (VM Mcycles): work before the queues and strips exist: 91+96 = 187 (33%). Work whose size is set by strips: nodes+elim+seal = 104 (18%). Work set by m: wire+chase = 87 (15%). Work set by output bytes and visits: emit 187 (33%).",
+  "TARGET ARITHMETIC: 125.77->83.88 ms is -33%. Huffman + front are 33% of VM cycles in total, so no front-only change reaches the target; removing m or strips upstream is needed as well."
+ ],
+ "gaps": [
+  "Run -> rows -> run again. The front holds (byte, start rank, width), expands it to one u16 per row, and wiring then needs only (rank sequence, band edges). The run-encoded form lost before because wiring lost its sequential widening. Nobody has tested a hybrid on the current baseline, for example width-1 runs as plain ranks with wide runs as short intervals.",
+  "The L-order link table without queues was never tested with the current vector front. Its measured losses came from reading records twice, a cold 5-16 row tail and band crossings. The first cause is gone. The band-crossing cost (one lookup per run, 6.86x wiring instructions) is structural for non-literal rows. For the 81.6% of rows that are literal, the code needs no band lookup once C[b] is known. No one has priced an L-order literal table plus queues for non-literal rows only. Obstacle: which rows are literal is decided by elimination, after the front.",
+  "Literal links are materialised although implied: wiring writes the code into each of ~93k literal links a block, and seal rebuilds ~1,920 literal bands a block that the Schur note describes as S intersect LF(S). Re-deriving the code in the chase lost (+0.37-0.61 ns/hop), so the unexplored side is not writing them, not decoding them.",
+  "Alphabet-DAG contraction was stopped only because it ran after wiring. Its registered reopening condition, deleting the rows before induction, has not been tried since Pass 1 moved into the front.",
+  "Strip geometry is derived twice: the front stores an absolute L row and the node builder subtracts neighbours to recover gap widths and re-accumulates retained rows. The front already has the retained rank at that point. Domain nodes could be emitted directly. Bounded by nodes = 18 M of 573 M.",
+  "Image gaps inside one byte are differences of consecutive strips' thin-before counts, known when the second strip is seen. Only per-byte bases need the end of the block. Not tested; same 18 M bound.",
+  "The strip list is written to its own vector and then memcpy'd (39 KB) into the edges buffer. The front could write to the destination. Small.",
+  "Exact strip-to-strip chains (36.1% of strips, 20.4% of steps) save 71.6 ms on x4 at one VM worker but discovery cost 85.3 ms. The README leaves open a zero-extra-pass discovery. No one has asked whether the front or the image scatter can expose the match for free. The match needs both a strip's position and its image position, so not before C[b].",
+  "MTF rank, i.e. distance to the previous occurrence in distinct bytes, is computed for every run and discarded. No later stage uses it, and no probe I read tested whether it predicts link or band structure.",
+  "Width-1 runs dominate (mean 1.7 rows per thin run) yet every run pays the same slot read-modify-write, capacity compare, epoch-carry test and 32-byte store. A bulk path for streaks of width-1 literals (no run digits between literals) is not reported. Singleton tape was priced (0.444 ns/record) on split-flatq with a separate Pass 1, not on this front.",
+  "Two-pass front: bitmaps recreate literal/run-digit classes that the Huffman table entry already encoded. Closed as a saving: free bitmaps are worth 0.3-1.0% of a worker.",
+  "Admission facts are recounted: literal popcount, strip estimate and run count are separate derivations of values the walk produces. They exist so a refusal is cheap. The November fold died of late refusal, so an early admission test must be kept in any fused design.",
+  "Wiring reads back the first and last link of each band for RLE1 metadata, then the RLE1 edit binary-searches it to find ~52 rows. The front sees every run but not text order, so it cannot find the counts directly. 8 M of 573 M; fusing seal and wiring is disabled on this route because of this metadata.",
+  "Word length class is known at seal, with multiplicity equal to band span, yet emission looks length and slot up again per visit. How a long visit splits between mispredicts, dictionary misses and split stores is not measured on the i9 at 10 threads; the 8.685 ns figure is one-thread warm.",
+  "Two layouts of the same rows live in cache one after the other: 228 KB of queues, then a 456 KB link table built from them. Their joint L2/L3 cost at 10 threads on the i9 has not been measured for front-ranks.",
+  "Kills resting on changed baselines (records + separate Pass 1, or split-flatq): OutQ32, OpenLF, width-class queues, carried-facts prices, mtf-fold, strip-chain precollapse, hot-loop Pass 1 arms, ruler offset fold. Kills that look structural: inverse-order wiring (band amortisation), first-return bands (bands track runs of L), F-bucket queues (free-size oracle <=2 M), Huffman run pairs (3% of runs complete inside one lookup), iterated Open.",
+  "Machine coverage: among the interface changes, only front-ranks, settled-ranks, retained-ranks, the width-class queues, OpenLF (#2422) and the handoff oracle have i9 results. The other STOPs are VM or paper prices. VM gains of front-ranks roughly halved on the i9 (0.901 -> 0.954-0.961), so VM ratios should be discounted.",
+  "Not checked by me: labelled-band probes that have no README, /home/user/mibz2/src/open/lanes.rs (not on the Program route), and whether the paired-gap node build ever ran on the i9. Some card sources name a probe family rather than one exact file."
+ ]
+}

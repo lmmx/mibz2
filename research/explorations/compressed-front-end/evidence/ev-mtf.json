@@ -1,0 +1,279 @@
+{
+ "cards": [
+  {
+   "name": "BASELINE: shipped near-move kernel (STEPS32, two xmm + memory tail)",
+   "mechanism": "Pass 1 (bitmaps) reduces symbols to lit/one bitmaps, 64 symbols per word. Pass 2 visits each literal once: load s; if s<33 load 4 STEPS rows (32 rows x 64 B = 2 KiB) and set nf0=pshufb(f0,a)|pshufb(f1,b), f1=pshufb(f1,c)|pshufb(f0,d); else second(tail,s-33,f1) over 7 YMM rows plus alignr/slli. Output byte = low byte of f0; next literal by tzcnt/blsr; run total by bzhi of the 'one' bitmap >> tz. Loop-carried chains: (f0,f1) = pshufb+por = 2 cycles; bitmap word = 1 cycle (blsr). Everything else is non-carried latency.",
+   "measured": "Records-route version on Emerald Rapids VM ~3.0 GHz, Wikidata: 2.65-2.71 ns = ~8 cycles/literal, 25 insns, 31 uops, 2 taken branches per literal; llvm-mca Skylake 8.74 cycles/iter (Block RThroughput 5.2, 4 pshufb on port 5), Alder Lake 9.25. Removal ablations as fraction of front time: list move 0.996 (Wikidata) / 0.969 (text), count update 0.942, record stores 0.958, both stores 0.839, move+records+counts 0.652, everything after pass 1 removed 0.086 (so bitmaps = 8.6%). Front = 9.3% of 1T Wikidata decode. i9 topdown (cost map, before front-ranks): mtf_rle2 9.7% of 1T cycles, 80% retiring, 12% bad speculation, 5% backend bound. Current front-ranks version: 96.2 Mcycles per x1 pass (includes Open's first pass), about 6.3 cycles per literal by division over 15.14M literals.",
+   "verdict": "SHIPPED baseline (#207 two-level list, #172 byte list, #170 short runs, #1238/#1274 bitmap walk, #3399 u8 symbols, #3940/#4027 ranks)",
+   "cause": "Chain is only 2 cycles of ~8, so the loop is bound by uop count, port 5 and retiring, not by the list dependency.",
+   "source": "/home/user/mibz2/src/runs/ranks.rs; /home/user/mibz2/src/runs.rs; /home/user/mibz2/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md; /home/user/mibz2/docs/journal/2026-12-19-cost-map.md",
+   "reopen": "Per-part attribution was taken on the records-route front. No attribution of ranks.rs::front exists since #3940."
+  },
+  {
+   "name": "UPPER BOUND: every list move free (mtf-dense-ranks-wikidata oracle)",
+   "mechanism": "Front replayed with ranks/bytes precomputed so no list permutation is executed; all other front work kept.",
+   "measured": "VM 2.10 GHz Xeon, 1T, Wikidata: front 41.8 ms, oracle 28.5 ms, whole decode 448.3 ms, so list moves <= 2.97% of 1T (per round 0.3-6.3%), front 9.33%. Text: front 62.8 / oracle 30.1 / decode 406.6 ms, so 8.02% and 15.44%.",
+   "predicted": "Frozen floor 8.5% of decode to continue",
+   "verdict": "STOP for the primary",
+   "cause": "The list move is a minority of the front on Wikidata: only 0.072 literals per row. No rank-issuing or permutation algorithm alone can exceed ~3% of 1T there.",
+   "source": "/home/user/mibz2/research/explorations/mtf-dense-ranks-wikidata/README.md; /home/user/mibz2/frontier/deltas/2026-12-18-mtf-dense-ranks-wikidata.md; dead-ends row 196",
+   "reopen": "Bound was on the records front. It bounds list-only ideas, not ideas that also remove the bitmap walk, run extraction, symbol staging or queue stores."
+  },
+  {
+   "name": "UPPER BOUND i9: records and labels supplied (mtf-rle2-handoff-split)",
+   "mechanism": "Oracle setting: scanning and inverse construction made ideal, then MTF/RLE2 parts restored one at a time.",
+   "measured": "i9-10900K, 10T/8W, Wikidata x4, 12 rounds. Split run: real front 81.96 ms, records supplied 63.13 ms; labels+records together 16.56 ms [13.58,19.54] = 89.8% of 18.44; widths 0.52 ms [-1.42,2.45]; token read 1.36 ms [-1.01,3.73]. Per-pass run: list updates (labels) 5.71 ms [2.59,8.83]; record writes 7.69 ms [4.85,10.53] and +0.168 GB DRAM; run shape 1.63 ms [-0.69,3.95]; research-only per-byte count 2.51 ms [0.88,4.14]; production-faithful MTF/RLE2 15.03 ms [13.87,16.19].",
+   "verdict": "PER-PASS-INFLATES / SPLIT-UNRESOLVED: two comparable halves",
+   "cause": "Labels and the 4-byte record stream cost about the same; widths and token reads are not resolvable from zero.",
+   "source": "/home/user/mibz2/research/composition-probes/mtf-rle2-handoff-split; frontier/deltas/2026-12-07-mtf-rle2-handoff-perpass-result.md; evidence 8c06addc (split) and pin 639bce20",
+   "reopen": "PREMISE CHANGED TWICE: it used u16 symbols (before #3399) and the records front (before #3940 removed the record stream). The 7.69 ms record half is largely already harvested. The first attempt at cd7b366a was VOID."
+  },
+  {
+   "name": "front-ranks (#3940 decode_parallel, #4027 streaming)",
+   "mechanism": "The front no longer writes run records. Inside the literal loop it stores each run of <=16 rows as 16-bit ranks to a queue for its byte (32-byte iota store at that byte's cursor, chunk and epoch checks) and lists thicker runs as strips, so Open's first pass disappears.",
+   "measured": "VM, Mcycles per x1, 2 workers: front 69.0->96.2, check 1.7->0.3, pass 1 70.8->0.5, strip coords+nodes 31.7->20.7. First-pass work costs 27 inside the front against 71 outside. VM call 0.901 [0.874,0.928] default. i9-10900K 12 rounds at 21115bc3: Wikidata x4 10T 0.961 [0.949,0.973], aligned 0.956, 20T 0.960; x8 0.955; 3,532 distinct blocks 0.953; 100 kB blocks 0.802; text 0.997; random 1.022. Streaming on i9: 0.917-0.942 at 1-6 threads, 1.002 at 8-20 threads.",
+   "predicted": "2-4%",
+   "verdict": "SHIPPED SUCCESS (the only large recent front win)",
+   "cause": "Removes an intermediate and its re-read; out-of-order overlap hides the queue store behind the 4-shuffle walk. No call and no spill in the hot loop.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-23-front-writes-the-first-pass.md; frontier/deltas/2026-12-25-front-ranks-adopt-readback.md; frontier/deltas/2026-12-26-settled-front-ranks-adopt-readback.md",
+   "reopen": "Calibration: gain halved from VM (10%) to i9 (4-5%). Two precursors failed first: fixed queue addresses (gained 2 of 71 Mcycles, wiring lost the same) and separating only thick runs in the front (pass 1 71->36, front +23)."
+  },
+  {
+   "name": "front-written backward table for refused/fallback blocks (front-written-rank-table)",
+   "mechanism": "The front writes the inverse table directly as byte and rank for blocks that Open refuses, so records and the fill go.",
+   "measured": "VM, English Wikipedia articles: 0.934 [0.893,0.976] 1 worker, 0.978 [0.948,1.009] 4 workers. An earlier run at 0.890/0.912 was confounded by reused output pages.",
+   "predicted": "Bar: both below 0.97",
+   "verdict": "STOP (missed bar), patch kept",
+   "cause": "The walk is still ~40% of the call; record+fill removal alone is small.",
+   "source": "/home/user/mibz2/research/composition-probes/front-written-rank-table; frontier/deltas/2026-12-24-front-written-rank-table.md"
+  },
+  {
+   "name": "mtf-fold family (#1010, #1041, #1132, #1373)",
+   "mechanism": "Precursor of front-ranks: fold maximal runs straight into Open's first pass and per-byte queues, first through a per-run sink call, later through 256/512-entry packed batches in L1 with guarded 1008/1024-rank chunks.",
+   "measured": "Direct sink: i9-independent VM 1.0161x base / 1.0433x native worker CPU; isolated 1.09-1.44x. Batched, isolated A5+A6a: 0.79-0.90x (127.6 vs 155.8 ms JCC); push_slow calls 417,041->67,001 (496/512)->40,597 (1008/1024). Composed preview VM: wikidata 1W -4.9%/-7.8% CPU (default/JCC), 8W -5.1%/-7.3%. fold-batch-measure: 0.966/0.924/0.922x on Wikidata but text guard +36-47%.",
+   "verdict": "Direct form KILLED; batched form retained, never run on i9, superseded by #3940",
+   "cause": "Direct form: f0/f1 and 7 GPRs spilled, 417k vzeroupper in push_slow, a fifth port-5 shuffle. Batched form stopped on late admission refusal for text, not on the mechanism.",
+   "source": "origin/build/mtf-fold 8add192d; origin/build/mtf-fold-full-f8 16f37aa2; origin/build/mtf-fold-l1-batch-redesign c5e8a170; docs/journal/2026-11-27-explore/mtf-l1-batch-*.md; docs/notebook/2026-11-28-mtf-fold-f8-composed-preview.md",
+   "reopen": "Admission defect since fixed by sampled literal limit (16%) in front-ranks."
+  },
+  {
+   "name": "Residual dissection of folded front (row 73)",
+   "mechanism": "Block-level timing of bitmaps, prescan, list walk and queue sink in the batched fold, plus ablations.",
+   "measured": "Haswell VM 2.30 GHz, JCC: bitmaps 9.75 ms, prescan 6.78, list walk 62.27 ms (4.11 ns/literal, 40.0%), sink 73.02 ms (4.82 ns/run, 46.9%), total 155.74 ms. u8 symbols cut bitmaps 39.4% (9.39->5.68). AVX2 sink -4.75 ms (-6.8%).",
+   "verdict": "STOP on further micro-tuning",
+   "cause": "Every added data-dependent branch costs more in mispredictions than it saves in shuffles or stores.",
+   "source": "/home/user/mibz2/docs/notebook/2026-11-28-a5a6a-residual-dissection.md",
+   "reopen": "Split forms have since been merged into one loop by #3940, so 62+73 is not the current cost."
+  },
+  {
+   "name": "Narrower fast paths: one shuffle for s<17; narrower stores for short runs",
+   "mechanism": "Branch to a 1-pshufb 16-row table when s<17; or 8-/16-byte store when w<=4/w<=8.",
+   "measured": "s<17: +10.62 ms, +17.3% of list walk (VM JCC); +10-18% in the runs-front census; STEP16 in compound-mtf 1.278x stage, Bcm 3.42x. w<=4 store +7.8%; w<=8 flat (-0.31 ms). w==1 fast store +10.4-10.9%.",
+   "verdict": "KILLED (three independent repeats)",
+   "cause": "s<17 holds for 84.83% of literals, s=17..32 for 13.65%, unpredictably mixed: ~2M extra misses (2-bit predictor miss 17.47% at 17 against 1.69% at 33).",
+   "source": "docs/notebook/2026-11-28-a5a6a-residual-dissection.md; dead-ends rows 58, 62, 73; research/composition-probes/compound-mtf-collective-front",
+   "reopen": "Only with a predictor-free selection (branchless, or class known from the selector/codebook in advance)."
+  },
+  {
+   "name": "Hot-loop variants V1-V5 (addressing, branchless 3-shuffle, delayed counts, branch-free positions)",
+   "mechanism": "V1 STEPS by base+displacement; V2 cold_path hint; V3/V3b replace 4 shuffles by 3 with alignr and mask/blendvb; V4 count updates moved after loop; V5/V5w expand literal positions from bitmaps by byte LUT, no blsr loop.",
+   "measured": "VM Emerald Rapids ratios Wikidata/text: V1 1.081/1.055; V1f 1.006/1.042; V2 identical code; V3 1.0065/1.0029, V3b 1.0023/0.9998; V4 1.10/1.17; V5/V5w 1.25-1.34. llvm-mca Skylake for V3b 8.74->7.24 cycles/iter (-17%).",
+   "verdict": "STOP; V3b UNMEASURED on i9",
+   "cause": "On a two-shuffle-port VM the fourth shuffle is free, so V3b is neutral. V4 and V5 add a second pass over data the first pass already holds in registers.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-19-hot-loop-chain-mtf-front.md; dead-ends rows 199-203",
+   "reopen": "i9-10900K has one shuffle port; a lead of about 1.2% of 1T decode was estimated. tzcnt false output dependency on Skylake also untested."
+  },
+  {
+   "name": "compound-mtf: 2- and 3-literal collective tables (PAIR16, TRIPLE8)",
+   "mechanism": "Compose the permutations of 2 or 3 consecutive literals from a table when all are small ranks, applying one shuffle set.",
+   "measured": "Haswell VM, 431 blocks, JCC. PAIR16 covers 72.99%: 1.81x single-pass, 1.66x two-pass, Bcm 5.06x. TRIPLE8 covers 22.48% (text 45.95%): 2.066x, Bcm 5.59x. All lost 13/13 pairs. Shipped control 64.04 ms, 24 insns/literal.",
+   "verdict": "KILLED",
+   "cause": "Coverage test is a data-dependent branch at 27-78% miss coverage; mispredictions dominate.",
+   "source": "/home/user/mibz2/research/composition-probes/compound-mtf-collective-front; frontier/deltas/2026-12-13-compound-mtf-collective-front.md (#3195)"
+  },
+  {
+   "name": "pair32: composed pair permutations covering s<33 (monoid tables)",
+   "mechanism": "Two 33-entry step permutations composed through 32 KiB (sign/XOR) or 64 KiB tables, applied once per pair of literals.",
+   "measured": "VM, post-u8 baseline: best P32v4 64 KiB JCC 1.0706x [1.0660,1.0859] (65.15 vs 60.57 ms), text 1.1031x; 32 KiB form 1.0905x. Saves 7 vector insns per pair, adds 10 scalar: Ir +4.9% to +18.6%; front D1 read misses 895.7k->1.59-3.27M; Bcm +11.7 to +19.8%. A 0.9366 win in the default build was a JCC artefact.",
+   "verdict": "KILLED",
+   "cause": "Table exceeds L1 and pairing arithmetic exceeds saved shuffles; latency was not the binding constraint.",
+   "source": "/home/user/mibz2/research/composition-probes/pair32-collective-mtf-front; frontier/deltas/2026-12-15-decoder-composition--pair32-collective-mtf-front.md",
+   "reopen": "Kill used the records front. Queue-store front changes port mix but not the Ir argument."
+  },
+  {
+   "name": "Two interleaved list chains by MTF equivariance (R2) and two threads in a block (R3)",
+   "mechanism": "Decode the second half of a block on identity labels in parallel with the first, then rename by the first half's final permutation (law A[E], A[P]).",
+   "measured": "VM. R2 one-thread two-chain: 1.411x JCC / 1.468x default, Ir 1.408x, rename 11-19 ms (+17-29%). R3 two threads: CPU 1.152-1.358x, wall 2.35-4.0x. Earlier symbolic two-chain (#2495): 1.274/1.237 then 1.151/1.182; second half by symbols holds 66.8% of bytes.",
+   "verdict": "KILLED at one thread; closes dead-ends 105/109",
+   "cause": "Loop is limited by throughput, port 5 and instruction count, so exposing a second chain buys nothing; renaming every record is added work.",
+   "source": "research/composition-probes/compound-mtf-collective-front; frontier/deltas/2026-12-04-mtf-symbolic-two-chain-native.md; frontier/deltas/2026-12-02-mtf-symbolic-chunks.md",
+   "reopen": "Rename was per record. With per-byte rank queues a chunk's labels could be renamed per queue (<=256 heads), O(alphabet) not O(literals). Untested; the throughput argument still stands for one core."
+  },
+  {
+   "name": "mtf-permutation-chunks",
+   "mechanism": "Split the block, compute each chunk's symbolic output and permutation, compose, relabel in parallel.",
+   "measured": "VM native: 256/256 paired rows slower. Wikidata median 5.378x (identity labels) / 2.918x (state replay) at 16,384 symbols and 4 workers (control 5.527 ms); best cell 1.379x, on text. Information bound: final state needs >= log2(256!) = 1,684 bits = 211 B per chunk.",
+   "verdict": "STOP",
+   "cause": "Renaming plus per-chunk state cost, thread spawns, safe scalar adapters and u16 symbols.",
+   "source": "/home/user/mibz2/research/composition-probes/mtf-permutation-chunks",
+   "reopen": "Implementation-heavy kill at early baseline ad5d4003. The algebra is exact and proven; the later R2 result is the better evidence."
+  },
+  {
+   "name": "recency-buckets (#3505)",
+   "mechanism": "List held as <=32 buckets of 16 bytes with cumulative live ends. Each literal: vector compare of rank with ends picks the bucket, one bucket is shuffled, ends below k are incremented, old head appended; pack every 256 moves.",
+   "measured": "Xeon 8573C VM. Stage CPU random 0.519 [0.434,0.621], records 0.605 [0.546,0.670]. Reader 1T random 0.744 (657.6->496.8 ms), records 0.787; 4T 0.850/0.880; text 1.012, Wikidata 1.018 [0.972,1.067] at 1T, 0.955 [0.865,1.054] at 4T. Selector (>=128 codes >=33 in first 256) fires on 0/431 Wikidata and 0/52 text blocks.",
+   "verdict": "WIN for dense high-rank blocks only; irrelevant to primary; no i9 result found",
+   "cause": "Wikidata ranks: 98.31% below 33, so the tail walk it removes barely exists there.",
+   "source": "/home/user/mibz2/research/composition-probes/recency-buckets; frontier/deltas/2026-12-15-recency-buckets.md; frontier/deltas/2026-12-18-decoder-composition--recency-buckets.md"
+  },
+  {
+   "name": "dated-mtf (#3510)",
+   "mechanism": "Append-only chronological array of 64-position groups with live masks. Rank -> group by vector compare of cumulative ends, then PDEP/tzcnt select, clear bit, append. Head is store-only; pack at 2,048.",
+   "measured": "VM. Stage against recency buckets: 0.806/0.843 training, 0.790 [0.739,0.844] random and 0.894 [0.828,0.965] records held out. Reader with the distance walk, 1T: random 0.660 (677.8->452.3 ms), records 0.711; 4T 0.784/0.787. Wikidata 4T 1.105 [1.005,1.213] with zero entries into the new code.",
+   "predicted": "Free-byte oracle 0.623/0.660",
+   "verdict": "STOP on the Wikidata guard",
+   "cause": "Guard loss came from a build that never entered the algorithm: a layout artefact, unattributed, not the mechanism.",
+   "source": "/home/user/mibz2/research/composition-probes/dated-mtf; frontier/deltas/2026-12-15-dated-mtf.md",
+   "reopen": "Any clean-layout rebuild for random/records. Lesson: moving 2,304 B away from three hot fields kept them in registers."
+  },
+  {
+   "name": "Fused Huffman+MTF micro-chunks (fused-scan-mtf, F1/F2 of pair32, F1 acquisition, A1 ring)",
+   "mechanism": "Decode 1-4 KiB of symbols or bitmaps then run the front on them, so symbols never leave L1.",
+   "measured": "All VM. fused-scan-mtf vs v0.5.23 u16: 0.953-1.028 default, 0.769-0.94 JCC, buffer -66.7 to -99.2%. After u8 symbols: 1 KiB fusion stage 1.0792x [1.0652,1.0864], decode 1.0306x, D1 read misses -36.2%, Ir +15.8%. F1 u8-bitmap fusion: Wikidata 1.0022x [0.9911,1.0127], Ir only -2.01% (780.56->764.86M), D1mr -65.85%; text 0.892x, runs 0.729x, records 1.067x, random 1.058x. Intra-block ring A1 1.22-1.30x.",
+   "verdict": "KILLED on Wikidata",
+   "cause": "~55 KiB of symbols fits L2, so cache misses removed are cheap; carry/reload of list and bitmap state per chunk costs instructions. Eliminating the whole symbol buffer is worth at most ~2% of stage instructions.",
+   "source": "/home/user/mibz2/research/fused-scan-mtf; research/composition-probes/{pair32-collective-mtf-front,fused-huff-rle2-mtf-acquisition,huff-mtf-port-coexec}",
+   "reopen": "The early JCC wins rested on the u16 round trip, removed by #3399. Not repeated against front-ranks."
+  },
+  {
+   "name": "huff-mtf-port-coexec: interleave Huffman of block B with MTF of block A on one core",
+   "mechanism": "A2 mixes GPR/load-bound Huffman with port-5-bound list walking from different blocks in a single zero-call leaf.",
+   "measured": "VM pin 720c33e43, JCC: text 0.9515x cold (9/9), 0.9615x warm; Wikidata 0.9999x warm, 1.0010x cold, sequence 1.0009x; default build has a +11% alignment cliff. Ir +12.9%, Bcm +1.13M on text. Two-lane Huffman A3 1.06-1.10x.",
+   "verdict": "SCOPED STOP",
+   "cause": "Complementary ports help only when each loop leaves slots idle; Wikidata front is 80% retiring already.",
+   "source": "/home/user/mibz2/research/composition-probes/huff-mtf-port-coexec; frontier/deltas/2026-12-15-huff-mtf-port-coexec.md"
+  },
+  {
+   "name": "Run-collapsing Huffman feeding the list walk (RLE2 executed in the table)",
+   "mechanism": "LUT entries carry whole RUNA/RUNB totals so the list walk sees one item per maximal run.",
+   "measured": "VM. rle2-executing front 1.505-1.610x stage on Wikidata: 11->56 insns/step, 5 spills, 6 cmov. AVX2 M1: MTF Bcm -78 to -97%, but Huffman Bcm x36-250 (1.26k->315k), total Bcm +40 to +82%, Ir +7 to +18%, Wikidata 1T 1.320x default / 1.287x JCC. Safe scalar version 1.10-1.55x. Wide collective tables F2 1.76-2.26x stage (6 x 8-16 KiB tables overflow L1).",
+   "verdict": "KILLED; 'branch conservation': the run/literal test only moves",
+   "cause": "Each lookup must decide run or literal; bitmaps resolve this without a branch, a table entry consumer cannot.",
+   "source": "frontier/deltas/2026-12-04-avx2-rle2-collapsed-huff-mtf-open.md; frontier/deltas/2026-12-03-rle2-collapsed-huff-mtf-compose.md; frontier/deltas/2026-12-13-fused-huff-rle2-mtf-acquisition.md; dead-ends row 182",
+   "reopen": "A branch-free run accumulator with 4 KiB tables adding <=0.12 ns per lookup."
+  },
+  {
+   "name": "Huffman-to-front handoff ceilings (row 253)",
+   "mechanism": "Oracles for removing the copy (S1), bitmaps (S2), supplying (rank,length) pairs (S3), and pairs with one store per lookup (S4).",
+   "measured": "VM, share of warm block worker: S1 0.1-1.1%; S2 0.3-0.7%; S3 1.9-2.6%; S4 1.1-1.8% (text 0.9-1.1%). Converted to i9: 3.4 of 197.86 ms 1T, 1.6 of 98.64 ms warm 10T, ~1.7 of 256.95 ms decode_parallel (0.65%). Producer costs at i9 1T: wider entries 2.7-3.1 ms, branch on run digit 13.6 ms (4.06M misses x 3.36 ns), run-executing table 16.0-19.4 ms, bitmaps made in Huffman 18-19 ms.",
+   "verdict": "STOP",
+   "cause": "Every producer costs at least what a free pair stream would save.",
+   "source": "/home/user/mibz2/docs/journal/2026-12-22-huffman-mtf-handoff.md",
+   "reopen": "Stated: producer adding <=0.12 ns/lookup with 4 KiB table and no data-dependent branch, or i9 S4 above 1.7%. Measured on the records front, before front-ranks."
+  },
+  {
+   "name": "direct-mtf-rolling-slab-open and fwd-dense-anchor-pool: per-literal push inside the loop",
+   "mechanism": "List walk writes Open queue slots directly per literal instead of via the maximal-run batch.",
+   "measured": "VM. Rolling slab: Ir +3.8 to +9.6% in huff_mtf_p1, 1,390 insns and 190 stack references, +3.2 to +4.0% CPU on Open; text -7.5 to -8.0% by column route. Anchor pool direct V2 +21.5M Ir (+6.9%), +12.5M data reads (+17.2%); batched V3 311.65M vs 310.72M Ir, 0.976-1.009x. On i9 the direct form read 1150.1 against 1141.1 ms 1T (#2392 vs #2391).",
+   "verdict": "KILLED in this form",
+   "cause": "Register pressure: sink state spilled across a loop already using all xmm and most GPRs; batch buffer was already L1-hot.",
+   "source": "/home/user/mibz2/research/composition-probes/{direct-mtf-rolling-slab-open,direct-mtf-fwd-dense-anchor-pool}",
+   "reopen": "CONTRADICTED by shipped front-ranks, which does push per literal and wins once the queue state is small (cursor per byte), calls are out of line and records vanish. Kill was implementation, not mechanism."
+  },
+  {
+   "name": "direct-mtf-openlf-reverse-simd",
+   "mechanism": "List walk emits a u16 tape of thin runs plus strips; wiring reads the tape in reverse without a branch per run.",
+   "measured": "VM. 0.942-0.970x default, 0.978-0.999x JCC against C3; wire Bcm 256.6k->39.3k; 2T 0.885-0.956x; records/random regress 1.11-1.14x.",
+   "verdict": "PARTIAL; superseded",
+   "cause": "Mispredict removal in the wire is real; dense guards lose to a per-literal length check.",
+   "source": "/home/user/mibz2/research/composition-probes/direct-mtf-openlf-reverse-simd"
+  },
+  {
+   "name": "mtf-run-batch / runs::front_avx2 bitmap walk (#1238, #1274)",
+   "mechanism": "One step per literal, run total from bitmaps, so no per-symbol run/literal branch.",
+   "measured": "VM block 1: MTF Ir -29.7%, mispredictions 41,578->5,640, stage -31.3% [-33.1,-29.5]; Wikidata kernel -33.8%, text -47.6%; random +17% without a run-share dispatch. i9 16 rounds: Wikidata 6T 0.9892 [0.9853,0.9931]; 1T 0.9939 [0.9825,1.0053]; 8T 0.9908; 10T 1.0015; text 1T 0.9822.",
+   "predicted": "0.97 (registration); 1.7-2.3% at 1T (review)",
+   "verdict": "SHIPPED",
+   "cause": "Run branch was the misprediction site (30,440 of 41,968 in block 1). VM kernel -34% became ~1% wall on i9.",
+   "source": "origin/archive/coord-2026-11-10/research/mtf-run-batch adc9a9d7; frontier/deltas/2026-11-28-runs-front-i9-rescue-verdict.md",
+   "reopen": "YMM form (one lane-crossing permute per step) measured -17 to -20% on VM, never on i9; the review calls it distinct for a single shuffle port."
+  },
+  {
+   "name": "Two-level register list (#207) and mtf-front-registers branch",
+   "mechanism": "First 32 entries in two xmm; the rest in memory rows.",
+   "measured": "Chain 11 cycles by memory -> 3-4 (two-level) -> 2 (registers). Index<32 17.5->10 cycles. Stage -23.5% EPYC 7763, -18.5% Zen 5; wall -5.2%/-2.1%. Branch on Cascade Lake: 6.15->3.11 ns/symbol for index 1-15, stage -23.5% default, -14.5% JCC. Byte list (#172) -0.6 to -0.7% decode Ir; short-run stores (#170) wall -1.4 to -2.1%.",
+   "predicted": "8-15% of stage",
+   "verdict": "SHIPPED (#207); branch not merged",
+   "cause": "Removed store-forward latency from the carried chain. This is the last time latency was the bottleneck.",
+   "source": "/home/user/mibz2/src/mtf.rs; origin/archive/coord-2026-11-10/research/mtf-front-reg 84ae5e44"
+  },
+  {
+   "name": "mtf-column-front-dissection (dense/text route)",
+   "mechanism": "Larger register lists (8 YMM), moving base pointers, checkpointed list, branch layouts for the column route.",
+   "measured": "VM: 8 YMM in registers +5.7 to +46.7%; moving bases +15 to +85%; checkpoint list +42%; best variant -8.45/-9.36% against a 15% gate. Run branch is 49.5% of mispredictions on prose, 37.4% on elf.",
+   "verdict": "STOP",
+   "cause": "12-cycle register mux and port-5 load; store-forwarding on moving bases.",
+   "source": "dead-ends rows 31, 34, 46, 71; docs/journal MTF column front dissection"
+  },
+  {
+   "name": "move-pointer-band-squaring",
+   "mechanism": "Not an inverse-MTF mechanism: LF^k tables in run space for the walk.",
+   "measured": "VM: construction 1,554-2,566 ms against 236-311 ms for Open construction+emission; 29.07 mean, 4,248 max unbalanced steps; ~35-45 ns per piece.",
+   "verdict": "DECISIVE FAIL (6.6-8.2x)",
+   "cause": "Scatter per piece while squaring.",
+   "source": "/home/user/mibz2/research/composition-probes/move-pointer-band-squaring"
+  },
+  {
+   "name": "front causal horizon (theory)",
+   "mechanism": "Run boundaries, widths, row coordinates and thin/thick class are functions of the Huffman stream alone; only the byte label needs the list. Only the alphabet's bucket bases are late, at end of block.",
+   "measured": "Exact on 21 blocks; no timing.",
+   "verdict": "OPEN: identity established, never exploited as code",
+   "cause": "n/a",
+   "source": "front-causal-horizon record in the research archive (docs/journal; see dead-ends/evidence search 'causal horizon')",
+   "reopen": "A front that assigns coordinates and strips before labels, then resolves labels only at queue granularity."
+  }
+ ],
+ "facts": [
+  "Wikidata x1 (383 blocks taking the kernel): 15,147,621 literals; 1.649 symbols per literal; 13.84 rows per literal; near moves s<33 98.48%; next literal in same 64-symbol word 97.42%; runs >127 rows 1.14% [docs/journal/2026-12-19-hot-loop-chain-mtf-front.md]",
+  "text x4: 10,240,638 literals; 1.801 symbols per literal; 4.54 rows per literal; s<33 94.86%; same word 97.19%; runs >127 0.20% [same]",
+  "233 Open blocks: 24,971,004 symbols; 15,141,602 maximal runs; 9,829,169 run-digit symbols (39.36%); 16,320,934 capped records; adjacent runs of the same byte 0 of 15,141,602 [mtf-fold census, frontier/mtf-fold-census 4c694bf1]",
+  "Run widths, Wikidata Open: w=1 71.67%, 2 10.58%, 3-4 5.77%, 5-8 3.49%, 9-16 3.51%, 17-32 2.09%, 33-64 1.13%, 65-127 0.62%, 128-255 0.37%, 256-1024 0.52%, >1024 0.25%; p50 1, p90 6, p99 160, max 29,665 [same]",
+  "Row mass: runs >127 rows are 1.14% of runs (172,682) and 76.19% of rows; >1024 hold 50.94%; runs <=16 rows are 95.01% of runs (14,386,587) and 26,567,574 rows (12.67%); 755,015 thick runs hold 183,130,088 rows [same]",
+  "List position moved (nn): 1 14.53%, <=3 29.74%, <=7 52.45%, <=15 84.83%, 16-31 13.65%, 32-63 1.29%, >=64 0.23% [mtf-fold census / residual dissection]",
+  "Two-bit predictor miss: s<17 test 17.47% (2,644,498); s<33 test 1.69% (255,860) [same]",
+  "Symbols per maximal run: 1 71.67%, 2 13.82%, 3 5.27%, 4-7 8.10%, 8-22 1.14%; mean 38.80 literals per 64-symbol word [same]",
+  "Digit runs on Open Wikidata: 4,289,862; all digits inside one Huffman lookup 66%; with both neighbouring literals too only 3.0% (text 9.2%) [docs/journal/2026-12-22-huffman-mtf-handoff.md]",
+  "Block 1: 89,729 symbols, 51,184 literals, 38,545 run digits, 16,068 digit runs, 42,456 lookups (2.11 symbols/lookup), 899,931 rows. Text block 0: 419,590 symbols, 257,409 literals, 196,511 lookups [same]",
+  "Current kernel, records-route version: 25 instructions, 31 uops, ~8 cycles per literal on Emerald Rapids VM; carried chain 2 cycles; mca Skylake 8.74 cycles [hot-loop chain journal]",
+  "Front-ranks front: 96.2 Mcycles x1, about 6.35 cycles per maximal run by division (derived; different VM clock/core from the 8-cycle figure, do not subtract)",
+  "Haswell VM list walk 4.11 ns per literal and queue sink 4.82 ns per run when run as separate loops [residual dissection, JCC]",
+  "In-loop queue store marginal cost falls 46% against a separate pass because of out-of-order overlap (336.4->181.9 ms) [mtf-fold/outq dissection]; shipped equivalent 27 vs 71 Mcycles",
+  "i9 cost map (before front-ranks): mtf_rle2 9.7% of 1T and 11.9% of 10T-stream cycles, 80% retiring, 12% bad speculation, 5% backend; pass1 10.6% of 1T. Model 3.44 ns/run + 0.97 ns/symbol, R2 0.982 (VM fit) [docs/journal/2026-12-19-cost-map.md]",
+  "i9 oracle: list updates 5.71 ms and record writes 7.69 ms of 80.44 ms at 10T/8W x4 (u16, records front) [mtf-rle2-handoff-split/perpass]",
+  "i9 Huffman+front together before front-ranks: 59.2 ms at 1T and 27.8 ms at 10T, x4 [docs/journal/2026-12-22-huffman-mtf-handoff.md]",
+  "i9 branch mispredict price used in that record: 3.36 ns; an unpredictable run/literal branch in Huffman costs 13.6 ms at 1T (4.06M misses)",
+  "VM->i9 transfer observed on this stage: bitmap walk -34% kernel -> ~1% wall at 6T, nil at 10T; front-ranks 10% VM -> 4-5% i9. Prior used elsewhere: 0.45x worker compute",
+  "JCC-32B alignment moves byte-identical front loops by 20-40 ms on Haswell VM (of ~156-196 ms); default-build front results without an aligned build are unsafe (pair32 false win 0.9366)",
+  "Instruction split of Huffman+MTF stage, Callgrind Wikidata: ~255M Huffman lookup, ~385M per-literal MTF, of 780.56M; removing the symbol buffer entirely saves 2.01% [fused-huff-rle2-mtf-acquisition]",
+  "Final list state of a chunk needs >=1,684 bits (211 B) at alphabet 256; mean alphabet of Wikidata Open blocks 88.1 [mtf-symbolic-chunks; l1-batch journal]",
+  "OutQ32 (run-encoded queues) is cheaper to write but +34.6 to +40.6% once wiring reads it back: reconstruction cost exceeded the saving [mtf-l1-batch-and-outq32]",
+  "Enlarging the shared Runs scratch from 1,112 to 5,344 B slowed random 2.8-7.5% until fixed at 85303eb5: price struct growth on routes that never use it [front-writes-the-first-pass]",
+  "Any cold call inside pass 2 cost +25-80% from ymm spills [dead-ends rows 58, 62]"
+ ],
+ "gaps": [
+  "No attribution or oracle exists for the shipped ranks.rs front (list move free, queue store free, run extraction free). All kernel splits predate #3940. This is the first missing number for pricing any new front.",
+  "V3b three-shuffle move and a tzcnt dependency breaker were never timed on a one-shuffle-port core; mca predicts 8.74->7.24 cycles on Skylake, neutral on the two-port VM that killed it.",
+  "YMM single-permute STEPS form (-17 to -20% on VM, stalls on Zen 3) never run on i9.",
+  "Equivariant two-chain decoding was killed with per-record renaming. With per-byte rank queues, relabelling could be done per queue (<=256 heads) at chunk joins; not tested. The throughput-bound finding (Ir 1.408x) still argues against it on one core, and queue counts/epochs must be split at the cut.",
+  "Labels-late front: widths, coordinates, strips and thin/thick are known without the list (causal horizon). No one built a front that computes these from bitmaps in bulk and resolves labels separately; list work stays per literal, so price against the ~3% 1T list bound.",
+  "I found no test of a Huffman table entry holding the composed list permutation of its 1-3 symbols. Prior kills nearby: tables over 4 KiB each x 6 overflow L1 (1.76-2.26x) and pair tables 32-64 KiB lose. 2.11 symbols per lookup caps the benefit.",
+  "1 KiB fusion, pair32 and handoff ceilings (S1-S4) were all measured against the records front; none repeated on front-ranks, where the front's output and register use differ.",
+  "The direct per-literal push kills (rolling slab, anchor pool, #1010) were implementation kills: shipped front-ranks does the same thing profitably. Other verdicts resting on spills or calls deserve the same suspicion.",
+  "dated-mtf stopped on a 10.5% Wikidata loss in a build that never entered it (layout, unattributed); recency-buckets has no i9 result I could find. Both matter only for random/records.",
+  "mtf-permutation-chunks ran on safe scalar adapters, thread spawns and u16 symbols; its ratios (2.9-5.4x) say little about a tuned form. R2/R3 are the stronger evidence.",
+  "The i9 5.71 ms label price has a wide interval [2.59,8.83] and used u16 symbols; nobody re-measured after #3399/#3940. The 7.69 ms record half is probably mostly spent already, so it must not be counted again.",
+  "No mechanism in this slice reduces operations per maximal run below one list permutation plus one byte-indexed queue store; every multi-literal attempt lost to branches, L1 or scalar bookkeeping. Whether a class-of-rank known from codebook/selector could choose a cheaper body per 50-symbol group (predictable branch) was not found tested.",
+  "Source for the causal-horizon card is recalled from archive reading; exact file path should be located with frontier.py evidence before citing.",
+  "AVX-512 permutes (vpermb) were not tested; not applicable to i9-10900K."
+ ]
+}
