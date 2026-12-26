@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-strip-constructor-lb64-i9/20261226T225926Z-e332590763d5",
+ "ended_at": "2026-12-26T23:34:31Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-strip-constructor-lb64-i9-20261226T232711Z.log",
+ "outcome": "passed",
+ "pin": "e332590763d5760baada98188a9f3f83b0f0150c",
+ "recipe": "bench-strip-constructor-lb64-i9",
+ "schema": 1,
+ "started_at": "2026-12-26T22:59:26Z"
+}
