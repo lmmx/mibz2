@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
 
 # Use the existing band order to delete the AA reconstruction
 
@@ -18,4 +18,14 @@ in both layouts. Stock and candidate share a topology-test failure
 at five allowed CPUs with a quota of four, resolved by matching
 affinity to quota. No physical result. Next is the one reviewed
 bench-ordered-rank-j3-i9 comparison, forecast 0.564 ms off the
-125.757 ms reference. Investigate separate A/B slots (E7) meanwhile.
+125.757 ms reference. PR #4097 at 6ce44e191 awaits independent review.
+
+E7 built two arrival slots per live strip at stable positions,
+deleted the sorted input, the initial copy and nearly all the
+bottom walk. Setup came out flat and the elimination loop spent
+67–69 extra instructions per affected step. Held worker work rose
+4.55% D and 5.09% J against a 0.6% predicted reduction. Exact match
+on every block, fault differential and 99,837 generated columns.
+STOP. Eliminating even all the new loop's stack accesses and
+excess vector instructions leaves a 20–22 instruction deficit per
+step. Next price ways to preserve the original contact loop.

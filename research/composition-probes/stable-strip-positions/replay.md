@@ -152,3 +152,38 @@ for arm in stock w1; do
 done
 python3 -B "$P/wire_audit.py" "$W" "$W/w1-check"
 ```
+
+## E7 and P4
+
+Use the same stock observations, faults and two layouts as W1.
+Work from the project root with P and W as above. The extra path
+records come from the census export only.
+
+```sh
+for L in D J; do
+    for M in census sim worker whole; do
+        python3 -B "$P/build.py" "$W" e7 "$M" "$L"
+    done
+    for src in wiki h06; do
+        stem="$W/e7-$L-$src"
+        "$W/bin/e7-census-$L" visit "$W/$src.bz2" "$W/$src.raw" 0 18446744073709551615 > "$stem.tsv" 2> "$stem.path"
+    done
+    python3 -B "$P/properties.py" "$W" e7 "$L"
+    for src in wiki x4 h06; do
+        "$W/bin/e7-whole-$L" whole "$W/$src.bz2" "$W/$src.raw" 10
+    done
+    python3 -B "$P/faults.py" "$W" build e7 "$L"
+    python3 -B "$P/faults.py" "$W" check e7 "$L" "$W/e7-check"
+done
+python3 -B "$P/e7_results.py" "$W" census --out "$W/e7-check"
+for L in D J; do bash "$P/simulate.sh" "$W" e7 "$L" 217; done
+python3 -B "$P/e7_results.py" "$W" training --out "$W/e7-check"
+for split in train held distinct; do
+    for L in D J; do bash "$P/worker.sh" "$W" e7 "$L" "$split"; done
+done
+python3 -B "$P/e7_results.py" "$W" workers --out "$W/e7-check"
+python3 -B "$P/p4.py" "$W" "$W/e7-check"
+```
+
+Run the corresponding library and ×4 assertions in each whole
+export with the same flags and four-CPU affinity used above.
