@@ -79,6 +79,10 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "How bzip2 decompression works: the film" = "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" },
+    { "Using what the last stage already knew" = "blog/2026-12-26-using-what-the-last-stage-already-knew.md" },
+    { "Scaling first-return induction down" = "blog/2026-12-26-scaling-first-return-induction-down.md" },
+    { "Outgrowing the output buffer" = "blog/2026-12-26-outgrowing-the-output-buffer.md" },
     { "Unwritten output as scratch space" = "blog/2026-12-22-unwritten-output-as-scratch-space.md" },
     { "When returning the output becomes the bottleneck" = "blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md" },
     { "Costs defined by the proof" = "blog/2026-12-19-costs-defined-by-the-proof.md" },
@@ -367,6 +371,10 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-26-how-bzip2-decompression-works-a-film.md" = "A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps." },
+  { "blog/2026-12-26-using-what-the-last-stage-already-knew.md" = "The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them." },
+  { "blog/2026-12-26-scaling-first-return-induction-down.md" = "Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths." },
+  { "blog/2026-12-26-outgrowing-the-output-buffer.md" = "A bzip2 file never records how large its contents are, so mibz2 now keeps every finished block when its initial estimate proves insufficient." },
   { "blog/2026-12-22-unwritten-output-as-scratch-space.md" = "Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads." },
   { "blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck.md" = "When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy." },
   { "blog/2026-12-19-costs-defined-by-the-proof.md" = "Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds." },

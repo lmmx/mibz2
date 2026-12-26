@@ -1,0 +1,23 @@
+id = "ten-worker-memory-traffic-i9-queue"
+title = "Queue the i9 run of the separate page tape and the decoder's memory traffic"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-ten-worker-memory-traffic-i9 record for decoder-composition--ten-worker-memory-traffic (PR #4104; grid, predictions and rule frozen in research/composition-probes/ten-worker-memory-traffic/PREDICTIONS.md)? It compares decode_parallel into a fresh output at ten unrestricted threads with and without a separate page tape, and measures the memory-controller traffic of both and of v0.5.38.
+"""
+why = """
+The tape removes 133.65 MB of repeated zeroing from one Wikidata x4 call at ten workers. Only the i9 can say what that is worth in wall time, and the last traffic reading there is v0.5.35's.
+"""
+stop_test = """
+One attempt at the exact reviewed head of #4104, expect=75m, no same-pin retry. Louis authorised this one attempt on 26 December 2026, at the independently reviewed head once its recipe validation is green. The rule is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun score.py offline, publish the result with its missed predictions, and retire the row. PASS hands the production change to its ordinary gates.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4104"]
