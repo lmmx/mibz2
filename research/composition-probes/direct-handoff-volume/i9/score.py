@@ -99,6 +99,7 @@ def check_code(meta, arm, pin):
     role, layout, diagnostic = ARMS[arm]
     expected = {
         "arm": arm,
+        "decoder_base": reg.BASE,
         "pin": pin,
         "rustc": RUST,
         "source": INPUTS["src"],

@@ -65,7 +65,9 @@ def compile_arm(work, dest, arm):
     overlay, layout, diagnostic = ARMS[arm]
     tree = work / arm
     # Verifies every build tree against the exact baseline object IDs before patching.
-    stage.stage(tree, overlay, "bare", "HEAD")
+    # The checkout supplies the registered procedure. Both decoder trees
+    # come from the same immutable role, even after a default-branch change.
+    stage.stage(tree, overlay, "bare", stage.BASE)
     if diagnostic:
         meter_stage.ledger(tree)
     meter_stage.child(tree, diagnostic)
@@ -95,6 +97,7 @@ def inspect(dest, left, right, pin):
         require(output[0].split()[2] == binary, "wrong binary digest")
         data = {
             "arm": arm,
+            "decoder_base": stage.BASE,
             "source": stage.INPUTS["src"],
             "role": role,
             "pin": pin,

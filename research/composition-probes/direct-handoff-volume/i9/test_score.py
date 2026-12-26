@@ -36,6 +36,7 @@ def signature(name):
         )
     return {
         "arm": name,
+        "decoder_base": reg.BASE,
         "role": role,
         "layout": layout,
         "pin": PIN,

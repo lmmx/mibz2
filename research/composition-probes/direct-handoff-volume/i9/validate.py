@@ -9,7 +9,7 @@ import tempfile
 import registration as reg
 import score
 from prepare import HERE, ROOT, ARMS, require, rust, check_source, current
-from materialize import file_spec
+from materialize import file_spec, need
 from stage import INPUTS
 
 
@@ -19,8 +19,11 @@ def git(*args):
 
 def source():
     check_source(current())
-    # The registered commits are ancestors of the pin. Object IDs let
-    # shallow CI verify exactly the same trees without a history fetch.
+    # A shallow CI checkout may need this role. Housed runs have the
+    # ancestor and the registered roles available without a remote.
+    need(reg.BASE)
+    for path in ("rust-toolchain.toml", "Cargo.lock", "examples"):
+        require(git("rev-parse", f"HEAD:{path}") == INPUTS[path], path)
     frozen = {
         HERE.parent / "s.patch": "42d15dfa20fff63d2717b46537ce9d8f4a1849a4",
         HERE.parent / "sparse.rs": "6962ada90ad1ea7b7863b7143a5217afd9f0a89b",
@@ -34,9 +37,9 @@ def source():
             ["git", "cat-file", "-e", role + "^{commit}"], cwd=ROOT, stderr=sp.DEVNULL
         ).returncode:
             require(git("rev-parse", f"{role}:{path.relative_to(ROOT)}") == expected, role)
-    for rev in ("HEAD", reg.BASE, reg.CANDIDATE):
+    for rev in (reg.BASE, reg.CANDIDATE):
         if (
-            rev == "HEAD"
+            rev == reg.BASE
             or not sp.run(
                 ["git", "cat-file", "-e", rev + "^{commit}"], cwd=ROOT, stderr=sp.DEVNULL
             ).returncode

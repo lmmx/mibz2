@@ -98,3 +98,25 @@ checks. The unrestricted JCC32 library suite also finished with 342
 passes, 7 ignored and just the same policy failure as default. The
 unchanged default baseline reproduces the same policy assertion. Full
 four-CPU replays are ongoing.
+
+### Source roles and corpus rehearsal
+
+Master advanced to `1e842bc17d6d` while the checks were in progress.
+That change added a default to the streaming reader. The experiment
+answers the registered 0.5.38 question. `prepare.py` now archives
+`935239c7f9ea` for **both** decoder roles even on a later review pin.
+The pin supplies the reviewed procedure and the verified delta. Record
+both hashes and the source tree in each binary's proof. Reject drift
+in the compiler pin, lock, benchmark sources, decoder object IDs or S
+overlay. If a shallow checkout lacks the base, validation retrieves the
+exact commit. The six score and four meter tests passed with these checks.
+Behaviour on a later parent needs a separate transfer check.
+
+Both input paths were rehearsed locally. The existing inputs checked
+against all four descriptors. Rebuilding the window corpus required
+`lbzip2`, missing on the first attempt. With that dependency available,
+all 431 blocks matched the independent decoders and the rebuilt file
+matched the registered hash. The contiguous dump prefix stops inside
+the following block as expected. Cutting to the first 3,532 valid
+blocks reproduced the registered distinct hash. No decoder elapsed
+times were collected.
