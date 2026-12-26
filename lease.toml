@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Formal Lean 4 semantics and Rust semantic twin verification of two- and three-lane Huffman decoding and exact bit-reservoir synchronization in compressed-front-end/lanes vs shipped src/huff.rs and src/block.rs"
 checkpoint = "research/cfe-lanes-semantics"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
