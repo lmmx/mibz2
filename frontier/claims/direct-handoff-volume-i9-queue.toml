@@ -1,0 +1,33 @@
+id = "direct-handoff-volume-i9-queue"
+title = "Register and queue one i9 comparison for the direct handoff investigation"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = [
+  "bench/workstation-queue.txt",
+  "bench/ab-validation-inputs.json",
+  ".just/bench.just",
+  "bench/cooperative/bench-direct-handoff-volume-i9.json",
+  "bench/coop_measure.py",
+]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can bench-direct-handoff-volume-i9 deliver one complete reviewed comparison of the sparse wiring handoff and its control, including the time outside planning and finishing, for decoder-composition--direct-handoff-volume?
+"""
+why = """
+The shared validation inputs, opt-in diagnostic archive and queue are outside the research path. Keep the validation row on the research pin. A row on master requires the normal independent review, exact CI and registration checks. Preserve other holders' rows and release priority.
+"""
+stop_test = """
+One attempt at the exact reviewed pin. Four batches of three rounds, 80 minutes expected, 6,000 seconds cumulative within the investigation ceiling. No repeat of a partial or inconclusive run. Never treat the instrumented arm as the public result.
+"""
+done_when = """
+Record the exact-head review and CI, validate the returned receipts and score the original comparison, then retire the row. If blocked, preserve the registration and exact remaining gate for the investigation. No decoder, default or release change.
+"""
+premises = [
+  "research/composition-probes/direct-handoff-volume/i9/RULE.md",
+  "research/composition-probes/direct-handoff-volume/i9/BATCHES.md",
+]
+links = ["frontier/claims/decoder-composition.toml"]

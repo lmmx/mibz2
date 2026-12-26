@@ -121,3 +121,28 @@ matched the registered hash. The contiguous dump prefix stops inside
 the following block as expected. Cutting to the first 3,532 valid
 blocks reproduced the registered distinct hash. No decoder elapsed
 times were collected.
+
+### Registration rehearsal, 05:28 UTC
+
+The isolated review branch starts on `a60552acc7de`. The recipe files
+there are covered by the short `direct-handoff-volume-i9-queue` run
+reservation. Its live row is for the pin's validation manifest only.
+Do **not** merge that row as a queue request. The standard reviewed
+route requires the exact independent review and green checks, an
+authorized append on fresh master with the final identifiers, and
+verification of the resulting ready and receipt tags. Preserve all
+existing rows. No signal has been sent.
+
+The generated registration checked against the submitted inputs.
+The scorer and meter tests passed again on this branch. All twelve
+`test_workstation_queue.py` tests passed. Twenty cooperative measurement
+tests passed with one skip. The skipped test requires a built parent
+and performs timed comparison runs. Keep this VM to validation.
+`frontier.py check` reported zero errors and its warning for changes to
+the protected queue. The standing queue authorization is in
+[Operations](../../../../frontier/OPERATIONS.md), effective for a frozen
+reviewed green comparison. The independent review is still required.
+
+Next, finish the library witness and six-child staging, then validate
+the exact pin. A complete stage split and a public wall comparison still
+need the workstation. No proxy can satisfy that requirement.

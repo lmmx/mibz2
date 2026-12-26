@@ -1,0 +1,105 @@
+{
+  "schema": 2,
+  "investigation": "decoder-composition--direct-handoff-volume",
+  "purpose": "comparative-development",
+  "roles": {
+    "baseline": "935239c7f9eabd1a01b87fd8a29988d78bde0fb6",
+    "candidate": "fd3c78d9746592e93568ec7188e05777545a8e43"
+  },
+  "question": "On Wikidata x4 can the public 10-thread call return sooner by recovering the exact RLE1 list from completed ordered rank queues? What remains outside plan and finish?",
+  "decision_rule": "research/composition-probes/direct-handoff-volume/i9/RULE.md at a8e6880debb4f5bea6214f017ad4e38c0d4120b7 with the pre-submission budget correction in research/composition-probes/direct-handoff-volume/i9/BATCHES.md at a316978e42c6c63a720cdce1dfb6890cb05a016b. One attempt. Only unmetered paired api_s decides. Verify complete identity and coverage. No adoption.",
+  "note": "The candidate is the exact overlay (s.patch and sparse.rs) on the verified base. Four public cells per input per round at each thread count, plus default-layout diagnostic copies. The latter force direct at 1 and 8. Retain raw diagnostic and disassembly records under the batch checksum. No retries.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "measure_module_sha256": "9dddfbc23c72f70da3b74e639ba57c6ea07b371fbe43f07891c9a4cae155a1b1",
+  "sources": {
+    "research/composition-probes/direct-handoff-volume/s.patch": "978574a1d661afa10631be19b3d72b5a26c59afb115458ca0f304bca4ca715d6",
+    "research/composition-probes/direct-handoff-volume/sparse.rs": "013f0c1b1b9bdc8a0771a940ba4679e329b8901c4c10ca182feac619603f9fd4",
+    "research/composition-probes/direct-handoff-volume/stage.py": "03d0ef503f1cc0a4ca7fbd9d39243c7cae6462d12517ac980a60a7de8fa8faf9",
+    "research/composition-probes/direct-handoff-volume/local.py": "88663c912c3d5105befd6166e5735f0b5b0ccbaed9692800b3df489ea7b3873e",
+    "research/composition-probes/direct-handoff-volume/inputs.py": "c215e58578fd8e38913e0d32f4709ebd66e1b4801c897c4ab45ea2efba587b3c",
+    "research/composition-probes/direct-handoff-volume/codegen.py": "484fb1bbfd6a909edf6cc439083562602455f83d03f2f23d75934bbbcc721a80",
+    "research/composition-probes/direct-handoff-volume/results-S/manifest.txt": "40605196fba8be466c82ff5b66df58365726b1030df678409aac3b0068f373ee",
+    "research/composition-probes/direct-handoff-volume/i9/RULE.md": "3e8657901f27effd9a082cdf850ae532f3f721bd346c70c3543287e0769baa4d",
+    "research/composition-probes/direct-handoff-volume/i9/BATCHES.md": "deae0263a5267c609cbbab69c6f380fd44dee09472ca92caa75c3650b4868c57",
+    "research/composition-probes/direct-handoff-volume/i9/expected.txt": "5d86ffed76d1ecfad7ada75b9c103d61bea27b20d50fa272e05312593c344b64",
+    "research/composition-probes/direct-handoff-volume/i9/reference.rs": "86bfd455a92bf56a5a69bca2a5618f7633af2d79a3429d5d726718ddf09e3314",
+    "research/composition-probes/direct-handoff-volume/i9/child.sh": "b86a51781ab74b067b87d010bdfae7e15aa62bd0648ddc866f48f7b5c6d0c1af",
+    "research/composition-probes/direct-handoff-volume/i9/materialize.py": "ce44c329659dd046f0765a20a4310ca29495f9f1e7536483a8118b8318c86d77",
+    "research/composition-probes/direct-handoff-volume/i9/meter.rs": "52cf26e1bfef51dfd89b01230457b3116d24839a502312c07c995d8740db5a73",
+    "research/composition-probes/direct-handoff-volume/i9/resource.rs": "e00b93ac5f57b14aaf3688c60039552615c92e26fddc5e992b5e36e2632cf354",
+    "research/composition-probes/direct-handoff-volume/i9/meter_stage.py": "deeceba953842e3f74605ff6ba6b8e0d83b65ba2289ce260279bfd334a0ddb4f",
+    "research/composition-probes/direct-handoff-volume/i9/prepare.py": "01a34849bf1ec70ed769b7dfaacd3fd5f825f87f0267e53fb5d64296161bf487",
+    "research/composition-probes/direct-handoff-volume/i9/registration.py": "40e370f95ed205bbc914e18418bd4321dfe551ad294b8549df6914f1535e9ec2",
+    "research/composition-probes/direct-handoff-volume/i9/score.py": "3c5b56c3d3797259cd5db99ef59a9d4a65184b8ee679d809cc3c3cc0d5623d0e",
+    "research/composition-probes/direct-handoff-volume/i9/test_score.py": "471bf52d10087a2a6ceef4e7b6b97034226c1895c51c15d8718ef84493c0a85f",
+    "research/composition-probes/direct-handoff-volume/i9/validate.py": "19893e0ff951dcb0b78c1c741c94a9db2cd0d8d5f7090938dc931912545e2553",
+    "research/composition-probes/direct-handoff-volume/i9/keep-raw.patch": "14bfacd643c0a75d251aea72668657d99b1b8567e5f686c2c53790dfa3a743d2"
+  },
+  "batches": 4,
+  "rounds_per_batch": 3,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 6000,
+  "investigation_budget_seconds": 7200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/composition-probes/direct-handoff-volume/i9/child.sh",
+      "s@research/composition-probes/direct-handoff-volume/i9/child.sh",
+      "meter@research/composition-probes/direct-handoff-volume/i9/child.sh",
+      "meter-s@research/composition-probes/direct-handoff-volume/i9/child.sh",
+      "s32@research/composition-probes/direct-handoff-volume/i9/child.sh",
+      "base32@research/composition-probes/direct-handoff-volume/i9/child.sh"
+    ],
+    "threads": [
+      1,
+      8,
+      10,
+      20
+    ],
+    "files": {
+      "research/composition-probes/direct-handoff-volume/i9/wikidata-x4.json": "4df76d89a7c4441c300fae8ffe872c7a7578b51ea39be7e1f600bcc4888d7e63",
+      "research/composition-probes/direct-handoff-volume/i9/wikidata-distinct.json": "d0903c0b20cf30200875a21b2b4f4e436d24c93053b7b3357b837ee820380496",
+      "research/composition-probes/direct-handoff-volume/i9/wikidata.json": "5becf041c342111ed444f5024a2bceefd1880e6d8b6a9cc75ca82e4bedd17115",
+      "research/composition-probes/direct-handoff-volume/i9/text.json": "ad573837e7c76ce51101940e2a653b04f7a67cbeeb3dcb9378721dbb372828c2"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--machine-state"
+    ],
+    "settle": {
+      "seconds": 45,
+      "interval": 1
+    },
+    "telemetry": true,
+    "archive_raw": true,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/direct-handoff-volume/i9/child.sh": "b86a51781ab74b067b87d010bdfae7e15aa62bd0648ddc866f48f7b5c6d0c1af"
+    }
+  }
+}
