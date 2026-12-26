@@ -58,9 +58,12 @@ struct State {
     m: [u8; 256 + W + 32],
     /// a window's widths `<< 8`, in the order of `spread`
     ws: [u32; W],
+    /// a chunk of symbols: each and the next in a byte; for each 32 the literals, the widths of 64 and more, and the low half of
+    /// the address that the batch's next literal went to
     q: [u8; CHUNK + 64],
-    wide: [u8; CHUNK + 64],
     lit: [u32; CHUNK / 32],
+    far: [u32; CHUNK / 32],
+    places: [u32; CHUNK / 32],
     /// the block's last symbols, with literals after them
     ends: [u8; CHUNK + 2 * OVER],
     batch: [Batch; 2],
@@ -312,9 +315,9 @@ impl Work {
                 e[left..].fill(2);
                 e.as_ptr()
             };
-            let before = (*b).n;
-            self.structure(b, s, n.div_ceil(32))?;
-            (*b).n -= n.next_multiple_of(32) - n;
+            let turns = n.div_ceil(64) * 2;
+            self.structure(b, s, turns)?;
+            (*b).n -= 32 * turns - n;
             // symbol 256 is a 255 whose place is in the side list
             while let Some((&p, rest)) = src.pos256.split_first() {
                 let p = (p as usize).wrapping_sub(src.at);
@@ -328,8 +331,8 @@ impl Work {
                     return None;
                 }
                 let lit = &(*self.st).lit;
-                let k = lit[..p / 32].iter().map(|x| x.count_ones()).sum::<u32>() + (lit[p / 32] & ((1 << (p % 32)) - 1)).count_ones();
-                (*b).s[before + k as usize] = 0;
+                let k = (lit[p / 32] & ((1 << (p % 32)) - 1)).count_ones();
+                (*b).s[self.place(b, p / 32) + k as usize] = 0;
                 src.pos256 = rest;
             }
             src.at += n;
@@ -345,27 +348,55 @@ impl Work {
     /// The literals among `32 * turns` symbols from `s`, and their runs' rows, after the batch's others.
     ///
     /// # Safety
-    /// `s` is readable for `32 * turns + OVER` bytes, `turns <= CHUNK / 32`, and the batch has fewer than `BATCH` literals.
+    /// `s` is readable for `32 * turns + OVER` bytes, `turns` is even and at most `CHUNK / 32`, and the batch has fewer than `BATCH`
+    /// literals. (So a store of 8 ends inside the batch's arrays, which have room for a chunk more and 64.)
+    #[inline]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn structure(&mut self, b: *mut Batch, s: *const u8, turns: usize) -> Option<()> {
         let st = self.st;
         let two = _mm256_set1_epi8(2);
-        let (q, wide, lit) = ((*st).q.as_mut_ptr(), (*st).wide.as_mut_ptr(), (*st).lit.as_mut_ptr());
-        for v in 0..turns {
-            let p = s.add(32 * v);
-            let c = _mm256_min_epu8(two, _mm256_loadu_si256(p.cast()));
-            let d = _mm256_min_epu8(two, _mm256_loadu_si256(p.add(1).cast()));
-            _mm256_store_si256(q.add(32 * v).cast(), _mm256_or_si256(c, _mm256_slli_epi16::<2>(d)));
-            *lit.add(v) = _mm256_movemask_epi8(_mm256_cmpeq_epi8(c, two)) as u32;
+        let (q, lit) = ((*st).q.as_mut_ptr(), (*st).lit.as_mut_ptr());
+        // Two symbols of 0 (one row), 1 (two) or 2 (a literal) in a byte, the first in bits 0-1, the next in bits 2-3
+        macro_rules! codes {
+            ($v:expr) => {{
+                let p = s.add(32 * $v);
+                let c = _mm256_min_epu8(two, _mm256_loadu_si256(p.cast()));
+                let d = _mm256_min_epu8(two, _mm256_loadu_si256(p.add(1).cast()));
+                _mm256_or_si256(c, _mm256_slli_epi16::<2>(d))
+            }};
         }
-        {
-            let p = s.add(32 * turns);
-            let c = _mm256_min_epu8(two, _mm256_loadu_si256(p.cast()));
-            let d = _mm256_min_epu8(two, _mm256_loadu_si256(p.add(1).cast()));
-            _mm256_store_si256(q.add(32 * turns).cast(), _mm256_or_si256(c, _mm256_slli_epi16::<2>(d)));
+        macro_rules! first {
+            ($at:literal, $lit:literal) => {
+                concat!(
+                    "vpminub {c}, {two}, ymmword ptr [{p} + ", $at, "]\n",
+                    "vpminub {d}, {two}, ymmword ptr [{p} + ", $at, " + 1]\n",
+                    "vpsllw {d}, {d}, 2\n",
+                    "vpor {c}, {c}, {d}\n",
+                    "vmovdqa ymmword ptr [{q} + ", $at, "], {c}\n",
+                    // (a literal's own bits are 2)
+                    "vpsllw {c}, {c}, 6\n",
+                    "vpmovmskb {m:e}, {c}\n",
+                    "mov dword ptr [{lit} + ", $lit, "], {m:e}\n",
+                )
+            };
         }
-        // By two symbols of 0 (one row), 1 (two) or 2 (a literal), the first in bits 0-1: one more than their rows; whether both are
-        // run symbols; 4 and 16 times their rows
+        asm!(
+            ".p2align 5",
+            "2:",
+            first!("0", "0"),
+            first!("32", "4"),
+            first!("64", "8"),
+            first!("96", "12"),
+            "sub {p}, -128",
+            "sub {q}, -128",
+            "add {lit}, 16",
+            "cmp {q}, {end}",
+            "jb 2b",
+            p = inout(reg) s => _, q = inout(reg) q => _, lit = inout(reg) lit => _, end = in(reg) q.add(32 * turns), m = out(reg) _,
+            two = in(ymm_reg) two, c = out(ymm_reg) _, d = out(ymm_reg) _, options(nostack),
+        );
+        _mm256_store_si256(q.add(32 * turns).cast(), codes!(turns));
+        // by such a byte: one more than the two symbols' rows; whether both are run symbols; 4 and 16 times their rows
         macro_rules! lanes {
             ($($x:expr),*) => { _mm256_broadcastsi128_si256(_mm_setr_epi8($($x),*)) };
         }
@@ -373,75 +404,129 @@ impl Work {
         let both = lanes!(-1, -1, 0, 0, -1, -1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
         let four = lanes!(12, 16, 0, 0, 20, 24, 0, 0, 4, 8, 0, 0, 0, 0, 0, 0);
         let sixteen = lanes!(48, 64, 0, 0, 80, 96, 0, 0, 16, 32, 0, 0, 0, 0, 0, 0);
-        let big = _mm256_set1_epi8(63);
-        let t = &TABLES;
-        let mut n = (*b).n;
-        let (sp, wp) = ((*b).s.as_mut_ptr(), (*b).w.as_mut_ptr());
-        let mut top = self.top;
-        for v in 0..turns {
-            let qp = q.add(32 * v);
-            let q1 = _mm256_loadu_si256(qp.add(1).cast());
-            let q3 = _mm256_loadu_si256(qp.add(3).cast());
-            let q5 = _mm256_loadu_si256(qp.add(5).cast());
-            let a = _mm256_and_si256(_mm256_shuffle_epi8(sixteen, q5), _mm256_shuffle_epi8(both, q3));
-            let a = _mm256_and_si256(_mm256_add_epi8(_mm256_shuffle_epi8(four, q3), a), _mm256_shuffle_epi8(both, q1));
-            let a = _mm256_add_epi8(_mm256_shuffle_epi8(one, q1), a);
-            let wp0 = wide.add(32 * v);
-            _mm256_store_si256(wp0.cast(), a);
-            let p = s.add(32 * v);
-            top = _mm256_max_epu8(top, _mm256_loadu_si256(p.cast()));
-            let far = _mm256_movemask_epi8(_mm256_cmpgt_epi8(a, big)) as u32;
-            if far != 0 {
-                self.far(b, p, far & *lit.add(v), *lit.add(v), n)?;
-            }
-            let lp = lit.add(v).cast::<u8>();
-            for g in 0..2 {
-                let (i, j) = (usize::from(*lp.add(2 * g)), usize::from(*lp.add(2 * g + 1)));
-                let k = _mm_castpd_si128(_mm_loadh_pd(_mm_load_sd(t.pack[i].as_ptr().cast()), t.pack8[j].as_ptr().cast()));
-                let x = _mm_castsi128_pd(_mm_shuffle_epi8(_mm_loadu_si128(p.add(16 * g).cast()), k));
-                let y = _mm_castsi128_pd(_mm_shuffle_epi8(_mm_load_si128(wp0.add(16 * g).cast()), k));
-                _mm_storel_pd(sp.add(n).cast(), x);
-                _mm_storel_pd(wp.add(n).cast(), y);
-                n += t.many[i] as usize;
-                _mm_storeh_pd(sp.add(n).cast(), x);
-                _mm_storeh_pd(wp.add(n).cast(), y);
-                n += t.many[j] as usize;
-            }
+        // sixteen symbols: `$lit` their masks, `$x` and `$y` the symbols and the widths
+        macro_rules! close_up {
+            ($lit:expr, $x:literal, $y:literal) => {
+                concat!(
+                    "movzx {i:e}, byte ptr [{lit} + ", $lit, "]\n",
+                    "movzx {j:e}, byte ptr [{lit} + ", $lit, " + 1]\n",
+                    "vmovq {k:x}, qword ptr [{t} + 8*{i}]\n",
+                    "vmovhps {k:x}, {k:x}, qword ptr [{t} + 8*{j} + 2048]\n",
+                    "vpshufb {", $x, ":x}, {", $x, ":x}, {k:x}\n",
+                    "vpshufb {", $y, ":x}, {", $y, ":x}, {k:x}\n",
+                    "vmovq qword ptr [{to}], {", $x, ":x}\n",
+                    "vmovq qword ptr [{to} + {apart}], {", $y, ":x}\n",
+                    "add {to}, qword ptr [{t} + 8*{i} + 4096]\n",
+                    "vmovhps qword ptr [{to}], {", $x, ":x}\n",
+                    "vmovhps qword ptr [{to} + {apart}], {", $y, ":x}\n",
+                    "add {to}, qword ptr [{t} + 8*{j} + 4096]\n",
+                )
+            };
         }
-        self.top = top;
-        (*b).n = n;
+        // 32 symbols: `$at` their place, `$lit` that of their masks
+        macro_rules! second {
+            ($at:literal, $lit:literal) => {
+                concat!(
+                    "mov dword ptr [{lit} + ", $lit, " + {places}], {to:e}\n",
+                    "vmovdqu {a}, ymmword ptr [{q} + ", $at, " + 1]\n",
+                    "vmovdqu {c}, ymmword ptr [{q} + ", $at, " + 3]\n",
+                    "vpshufb {e}, {sixteen}, ymmword ptr [{q} + ", $at, " + 5]\n",
+                    "vpshufb {f}, {both}, {c}\n",
+                    "vpand {e}, {e}, {f}\n",
+                    "vpshufb {c}, {four}, {c}\n",
+                    "vpaddb {e}, {e}, {c}\n",
+                    "vpshufb {f}, {both}, {a}\n",
+                    "vpand {e}, {e}, {f}\n",
+                    "vpshufb {a}, {one}, {a}\n",
+                    "vpaddb {a}, {a}, {e}\n",
+                    "vpcmpgtb {e}, {a}, {big}\n",
+                    "vpmovmskb {i:e}, {e}\n",
+                    "mov dword ptr [{lit} + ", $lit, " + {far}], {i:e}\n",
+                    "vmovdqu {c}, ymmword ptr [{p} + ", $at, "]\n",
+                    "vpmaxub {top}, {top}, {c}\n",
+                    "vmovdqu {f:x}, xmmword ptr [{p} + ", $at, " + 16]\n",
+                    "vextracti128 {e:x}, {a}, 1\n",
+                    close_up!($lit, "c", "a"),
+                    close_up!(concat!($lit, " + 2"), "f", "e"),
+                )
+            };
+        }
+        let start = (*b).s.as_mut_ptr().add((*b).n);
+        let end: *mut u8;
+        asm!(
+            ".p2align 5",
+            "2:",
+            second!("0", "0"),
+            second!("32", "4"),
+            "add {p}, 64",
+            "add {q}, 64",
+            "add {lit}, 8",
+            "cmp {q}, {end}",
+            "jb 2b",
+            p = inout(reg) s => _, q = inout(reg) q => _, lit = inout(reg) lit => _, end = in(reg) q.add(32 * turns),
+            to = inout(reg) start => end, t = in(reg) &TABLES, i = out(reg) _, j = out(reg) _,
+            apart = const std::mem::offset_of!(Batch, w) - std::mem::offset_of!(Batch, s),
+            far = const std::mem::offset_of!(State, far) - std::mem::offset_of!(State, lit),
+            places = const std::mem::offset_of!(State, places) - std::mem::offset_of!(State, lit),
+            one = in(ymm_reg) one, both = in(ymm_reg) both, four = in(ymm_reg) four, sixteen = in(ymm_reg) sixteen,
+            big = in(ymm_reg) _mm256_set1_epi8(63), top = inout(ymm_reg) self.top,
+            a = out(ymm_reg) _, c = out(ymm_reg) _, e = out(ymm_reg) _, f = out(ymm_reg) _, k = out(ymm_reg) _, options(nostack),
+        );
+        (*b).n = end.offset_from((*b).s.as_ptr()) as usize;
+
+        // ---- runs of six run symbols or more
+        let zero = _mm256_setzero_si256();
+        let f = |k: usize| {
+            let m = _mm256_and_si256(_mm256_load_si256((*st).far.as_ptr().add(8 * k).cast()), _mm256_load_si256(lit.add(8 * k).cast()));
+            _mm256_cmpeq_epi32(m, zero)
+        };
+        let none = _mm256_packs_epi16(_mm256_packs_epi32(f(0), f(1)), _mm256_packs_epi32(f(2), f(3)));
+        let none = _mm256_permutevar8x32_epi32(none, _mm256_setr_epi32(0, 4, 1, 5, 2, 6, 3, 7));
+        let some = !_mm256_movemask_epi8(none) as u32 & (u32::MAX >> (32 - turns));
+        if some != 0 {
+            return self.far(b, s, some);
+        }
         Some(())
     }
 
-    /// The runs of six run symbols or more: those of seven are over 127 rows, and are noted with their rows
-    #[cold]
+    /// The number of the literal that a chunk's `v`th 32 symbols begin with (the batch's arrays are shorter than 2^32)
+    #[inline]
+    unsafe fn place(&self, b: *const Batch, v: usize) -> usize {
+        (*self.st).places[v].wrapping_sub((*b).s.as_ptr() as usize as u32) as usize
+    }
+
+    /// The runs of six run symbols or more in the 32s of symbols that `some` names: those of seven are over 127 rows, and are noted
     #[inline(never)]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-    unsafe fn far(&mut self, b: *mut Batch, p: *const u8, mut far: u32, lit: u32, n: usize) -> Option<()> {
-        while far != 0 {
-            let j = far.trailing_zeros();
-            // (31 + 1 + 32 bytes from `p`)
-            let x = _mm256_loadu_si256(p.add(j as usize + 1).cast());
-            let one = _mm256_set1_epi8(1);
-            let ends = !_mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_min_epu8(x, one), x)) as u32;
-            let k = ends.trailing_zeros();
-            if k > DIGITS {
-                return None;
-            }
-            if k > 6 {
-                let ones = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x, one)) as u32;
-                let rows = (1 << k) + (ones & ((1 << k) - 1));
-                self.big += rows as usize;
-                if self.big > self.max_len {
+    unsafe fn far(&mut self, b: *mut Batch, s: *const u8, mut some: u32) -> Option<()> {
+        let st = self.st;
+        let one = _mm256_set1_epi8(1);
+        let mut longs = (*b).longs;
+        while some != 0 {
+            let v = some.trailing_zeros() as usize;
+            let lit = (*st).lit[v];
+            let mut far = (*st).far[v] & lit;
+            while far != 0 {
+                let j = far.trailing_zeros();
+                // (at most 31 + 1 + 32 bytes from the 32's first)
+                let x = _mm256_loadu_si256(s.add(32 * v + j as usize + 1).cast());
+                let k = (!_mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_min_epu8(x, one), x)) as u32).trailing_zeros();
+                if k > DIGITS {
                     return None;
                 }
-                let i = n as u32 + (lit & ((1 << j) - 1)).count_ones();
-                (*b).long[(*b).longs] = (i, rows);
-                (*b).longs += 1;
+                let ones = _mm256_movemask_epi8(_mm256_cmpeq_epi8(x, one)) as u32;
+                let rows = (1 << k) + (ones & ((1 << k) - 1));
+                let i = self.place(b, v) as u32 + (lit & ((1 << j) - 1)).count_ones();
+                // (written always, kept if it is one: which of the two is not foreseen)
+                *(*b).long.as_mut_ptr().add(longs) = (i, rows);
+                longs += usize::from(k > 6);
+                self.big += rows as usize;
+                far &= far - 1;
             }
-            far &= far - 1;
+            some &= some - 1;
         }
-        Some(())
+        (*b).longs = longs;
+        (self.big <= self.max_len).then_some(())
     }
 
     /// The windows of a batch, their places known: records, and the list after them.
@@ -475,7 +560,7 @@ impl Work {
                 out = records(out, y.add(la), w.sub(W), long, &mut l1, W * (k - 1));
             }
             part(15);
-            pack(x, y, (*st).m.as_ptr(), la + W, self.stamp as u8);
+            pack(x, y, (*st).m.as_ptr(), (la + W).next_multiple_of(32), self.stamp as u8);
             part(13);
             self.turn = 1 - self.turn;
         }
@@ -742,15 +827,15 @@ unsafe fn read<const TWO: bool>(code: *const u8, x: *mut u32, ws: *const u32, m:
     }
 }
 
-/// The entries not marked with the stamp, `n` tried in order, from `x` to `y`. (`n` is a multiple of 16.)
+/// The entries not marked with the stamp, in order, of `n` from `x`, to `y`. `n` is a multiple of 32.
 ///
 /// # Safety
-/// `y` has room for 8 more than are left.
+/// `x` and `m` have `n` entries, `y` has room for as many. (Eight are stored at a time, where at most those tried before are.)
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn pack(x: *const u32, y: *mut u32, m: *const u8, n: usize, stamp: u8) {
     macro_rules! eight {
-        ($a:literal, $at:literal) => {
+        ($a:literal, $at:expr) => {
             concat!(
                 "vpbroadcastd {t}, dword ptr [{live} + 4*", $a, "]\n",
                 "vpsrlvd {t}, {t}, {by}\n",
@@ -760,26 +845,42 @@ unsafe fn pack(x: *const u32, y: *mut u32, m: *const u8, n: usize, stamp: u8) {
             )
         };
     }
+    macro_rules! thirty_two {
+        ($m:literal, $at:literal) => {
+            concat!(
+                "vpcmpeqb {t}, {st}, ymmword ptr [{m} + ", $m, "]\n",
+                "vpmovmskb eax, {t}\n",
+                "movzx ecx, al\n",
+                eight!("rcx", concat!($at, " + 0")),
+                "movzx ecx, ah\n",
+                "shr eax, 16\n",
+                eight!("rcx", concat!($at, " + 32")),
+                "movzx ecx, al\n",
+                "movzx eax, ah\n",
+                eight!("rcx", concat!($at, " + 64")),
+                eight!("rax", concat!($at, " + 96")),
+            )
+        };
+    }
     asm!(
+        "sub {n}, 64",
+        "jb 3f",
+        ".p2align 5",
         "2:",
-        "vpcmpeqb {t}, {st}, ymmword ptr [{m}]",
-        "vpmovmskb eax, {t}",
-        "movzx ecx, al",
-        eight!("rcx", "0"),
-        "movzx ecx, ah",
-        "shr eax, 16",
-        eight!("rcx", "32"),
-        "movzx ecx, al",
-        "movzx eax, ah",
-        eight!("rcx", "64"),
-        eight!("rax", "96"),
-        "sub {x}, -128",
-        "add {m}, 32",
-        "sub {n}, 32",
-        "ja 2b",
+        thirty_two!("0", "0 - 128"),
+        thirty_two!("32", "128 - 128"),
+        "add {x}, 256",
+        "add {m}, 64",
+        "sub {n}, 64",
+        "jae 2b",
+        "3:",
+        "test {n:l}, 32",
+        "jz 4f",
+        thirty_two!("0", "0 - 128"),
+        "4:",
         t = out(ymm_reg) _, st = in(ymm_reg) _mm256_set1_epi8(stamp as i8), by = in(ymm_reg) _mm256_setr_epi32(0, 3, 6, 9, 12, 15, 18, 21),
         live = in(reg) TABLES.live.as_ptr(), bytes = in(reg) TABLES.bytes.as_ptr(),
-        x = inout(reg) x => _, y = inout(reg) y => _, m = inout(reg) m => _, n = inout(reg) n => _,
+        x = inout(reg) x.add(32) => _, y = inout(reg) y => _, m = inout(reg) m => _, n = inout(reg) n => _,
         out("rax") _, out("rcx") _, options(nostack),
     );
 }

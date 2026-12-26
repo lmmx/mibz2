@@ -114,7 +114,7 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
             let c = *rec.add($k).cast::<u8>().add(1) as usize;
             let v = *next.add(c);
             *at = v;
-            at = at.add(w as usize);
+            at = own(at.add(w as usize));
             *next.add(c) = v + (w << 8);
         }};
     }
@@ -172,9 +172,9 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
             eight!(a.add(8), to.add(8), second, carry);
             eight!(b.add(8), to.add(half + 8), second, carry2);
             rows = _mm256_add_epi32(rows, two);
-            a = a.add(16);
-            b = b.add(16);
-            to = to.add(16);
+            a = own(a.add(16));
+            b = own(b.add(16));
+            to = own(to.add(16));
         }
         carry = carry2;
         out = out.add(whole);

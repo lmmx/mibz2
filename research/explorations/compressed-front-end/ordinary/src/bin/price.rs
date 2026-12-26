@@ -1,6 +1,8 @@
 //! usage: price WHAT FILE BLOCKS INDEX...: one stage by itself on each block listed, for `trace` and `sim`; mark 9 is the last block's
-//! and 109 the others'. WHAT: `loop` the shipped fill, `rows` this one.
-use mibz2::cfe::{mark, on, Records, Syms};
+//! and 109 the others'. WHAT: `loop` the shipped fill, `rows` this one; `scan` Open's question by the shipped scan, `count` and
+//! `bound` by vectors (once each).
+use cfe_ordinary::{admit, rows};
+use mibz2::cfe::{mark, on, within_cap, Records, Syms};
 
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -14,21 +16,27 @@ fn main() {
     let syms: Vec<Syms> = picked.iter().map(|&b| Syms::read(&d, bits[b][2], bits[b][1] as u32).unwrap()).collect();
     for (i, s) in syms.iter().enumerate() {
         r.front(s).unwrap();
+        let (n, p, next) = (r.n, s.orig_ptr(), r.next());
+        let v = r.records();
+        let m = 256_000.min((n as u64 * 27 / 100) as u32);
         on(true, if i + 1 == picked.len() { 0 } else { 100 });
         // the records come from the stage before
-        sum += r.records().iter().map(|&x| u64::from(x)).sum::<u64>();
+        sum += v.iter().map(|&x| u64::from(x)).sum::<u64>();
         out.clear();
         mark(9);
         // SAFETY: the front's records; the CPU has AVX2
         unsafe {
             match a[0].as_str() {
-                "loop" => r.fill_trusted(r.next(), &mut out),
-                "rows" => cfe_ordinary::rows::fill(r.records(), r.n as u32, r.next(), &mut out),
+                "loop" => r.fill_trusted(next, &mut out),
+                "rows" => rows::fill(v, n as u32, next, &mut out),
+                "scan" => sum += u64::from(within_cap(v, p, m, 16_384)),
+                "count" => sum += admit::count(v, m, 16_384).map_or(2, u64::from),
+                "bound" => sum += u64::from(admit::surely_over(v, m)),
                 x => panic!("{x}"),
             }
         }
         mark(0);
-        sum += u64::from(out[r.n / 2]);
+        sum += out.get(n / 2).map_or(0, |&x| u64::from(x));
     }
     println!("{sum}");
 }

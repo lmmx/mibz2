@@ -328,7 +328,8 @@ impl<L: Layout> Tab<L> {
 }
 
 pub trait Builder {
-    fn build(&mut self, g: usize, lens: &Lens, alpha: usize);
+    /// `most`: symbols an entry may hold, 1 to 3
+    fn build(&mut self, g: usize, lens: &Lens, alpha: usize, most: usize);
     fn root(&self, g: usize) -> &[u32];
 }
 
@@ -336,8 +337,8 @@ pub trait Builder {
 struct Shipped([mibz2::cfe::Table; 6]);
 impl Builder for Shipped {
     #[inline(never)]
-    fn build(&mut self, g: usize, lens: &Lens, alpha: usize) {
-        self.0[g].build(&lens.0[..alpha], true, true);
+    fn build(&mut self, g: usize, lens: &Lens, alpha: usize, most: usize) {
+        self.0[g].build(&lens.0[..alpha], most > 1, most > 2);
     }
     fn root(&self, g: usize) -> &[u32] {
         self.0[g].root()
@@ -348,8 +349,8 @@ impl Builder for Shipped {
 struct Fast<L: Layout, const LEVELS: bool>(Box<[Tab<L>; 6]>, fast::Maker);
 impl<L: Layout, const LEVELS: bool> Builder for Fast<L, LEVELS> {
     #[inline(never)]
-    fn build(&mut self, g: usize, lens: &Lens, alpha: usize) {
-        self.1.build_by::<L, LEVELS>(&mut self.0[g], lens, alpha, true, true);
+    fn build(&mut self, g: usize, lens: &Lens, alpha: usize, most: usize) {
+        self.1.build_by::<L, LEVELS>(&mut self.0[g], lens, alpha, most > 1, most > 2);
     }
     fn root(&self, g: usize) -> &[u32] {
         &self.0[g].root
@@ -369,7 +370,7 @@ struct Room {
 struct Lanes(Vec<Room>, fast::Maker);
 impl Builder for Lanes {
     #[inline(never)]
-    fn build(&mut self, g: usize, lens: &Lens, alpha: usize) {
+    fn build(&mut self, g: usize, lens: &Lens, alpha: usize, most: usize) {
         let r: *mut Room = &mut self.0[g];
         // SAFETY: a `Room` has what `Parts` asks for: `BLOCK` entries past the root are `len`, and the cells' spare is in `sub`
         unsafe {
@@ -381,7 +382,7 @@ impl Builder for Lanes {
                 base: (&raw mut (*r).base).cast(),
                 perm: (&raw mut (*r).perm).cast(),
             };
-            self.1.parts::<Flip>(p, lens, alpha, true, true).expect("a sound set");
+            self.1.parts::<Flip>(p, lens, alpha, most > 1, most > 2).expect("a sound set");
         }
     }
     fn root(&self, g: usize) -> &[u32] {
