@@ -124,3 +124,73 @@ stream chains and arbitrary payload flips. Compare exact public
 error kind, payload, block and bit across binaries plus direct refusal
 and scalar diagnosis. A valid case must also match the ordinary decoder
 byte for byte.
+
+## F4 final receipt
+
+The [12 verifier builds](results/f4/verifiers.jsonl) agree on all
+[assigned blocks and public calls](results/f4/verified.txt). Each
+arm's observed row file was byte-identical between D/J and static/
+portable. The 8 candidate builds also all passed 237 synthetic
+assignments apiece. The [case transcripts](results/f4/mutants.txt)
+share one [raw diagnostic file](results/f4/cases.tsv), with 24
+accepted cases, 401 errors, 402 direct refusals and 198 additional
+budget queries. This includes both valid and damaged inputs. No
+mismatch or layout-dependent fallback.
+
+[Event counts](results/f4/work.json) from `work.py` agree with the
+F0 plans and F1 event replay. Compare logical omitted bytes with
+actual skipped source reads. Initial groups, partial groups and
+dictionary CRCs still count. Multiply ratios include dictionary work.
+A full reference x1 has 3,267,056 wide steps or 26,136,448 multiplies.
+
+| Trial | Set | Actions | Logical omission | Fewer CRC output reads | Multiplies / stock | Dictionary seeded |
+|---|---|---:|---:|---:|---:|---:|
+| J129 | train | 203,531 | 53.63% | 45.38% | 56.89% | 2.89 MB |
+| J129 | held | 195,199 | 49.64% | 41.48% | 60.96% | 3.07 MB |
+| J129 | c07 | 241,703 | 15.92% | 13.30% | 87.67% | 3.10 MB |
+| W65 | train | 327,364 | 64.34% | 62.24% | 42.80% | 3.42 MB |
+| W65 | held | 334,021 | 61.77% | 59.51% | 45.79% | 3.69 MB |
+| W65 | c07 | 555,114 | 24.54% | 23.25% | 79.39% | 4.67 MB |
+
+The training multiply and output-read ratios and both held Wikidata
+omissions met the forecasts. The distinct c07 W65 omission missed
+the lower bound of 25%. On the complete 233 Programs, W65 reduced
+reads from 209,691,304 to 82,023,308 bytes and multiplies to 11,575,700.
+J129 used 118,604,733 bytes and 15,398,621 multiplies. The copies cost
+extra stores. Training J129 writes 143.72 MB for 86.16 MB of LONG
+payload. W65 writes 111.20 MB.
+
+### Why both stop here
+
+Build the unobserved copies with `stage.py code > "$SQ_DIR/aot-code.out"`
+then run `machine.py`. [The machine-code paths](results/f4/machine.json)
+are bound to [the matching arm hashes](results/f4/arms.jsonl). A
+recurring short copy is 11 instructions in each control, with two
+branches and no stack access. The candidates have 24 with four
+branches and two stack reads. The width-table bound, duplicated
+extension, both base spills and checked arithmetic for d+16 occur
+even when a LONG is far away. Both fast copies have YMM stores and
+the folds have PCLMUL. A terminal memcpy is allowed only off the
+intended fast copy path.
+
+Use `decision.py` for [the frozen budget test](results/f4/decision.json).
+Only charge shorts away from *both* ends of a possible run, lower
+bounded by max(0, fast shorts − 2 × (LONGs + pages)). Price additional
+instructions at the issue unit minus the bounds premium already paid.
+The training J129 paper allowance was 2.05 extra instructions D, 2.04 J.
+W65 could afford 1.69 / 1.81. Both actually add thirteen.
+
+| Trial | Split | D/J forecast or replay before short debit (ms) | D/J after short debit (ms) |
+|---|---|---:|---:|
+| J129 | train | +0.713 / +0.707 | −6.432 / −6.439 |
+| J129 | held | +0.536 / +0.531 | −6.966 / −6.972 |
+| W65 | train | +0.537 / +0.596 | −6.642 / −6.571 |
+| W65 | held | +0.290 / +0.354 | −7.260 / −7.185 |
+
+These are **modelled changes in x4 wall time**, positive for a saving.
+The original W65 forecast was +0.534 / +0.592. Actual epoch counts
+move its estimate slightly. J129 still ranked ahead as predicted.
+Both predictions of positive paid margin miss the implementation
+test. IPC, branch fusion and memory residency could change these
+figures. No i9 run or speed claim. Keep both exact algebras available,
+and investigate a way to discharge the same checks once per group.

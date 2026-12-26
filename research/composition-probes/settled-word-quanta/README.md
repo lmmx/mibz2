@@ -76,6 +76,9 @@ attempt. No reruns to obtain a pass, no release or production merge.
 2. [Training geometry and CRC gaps](GEOMETRY.md)
 3. [Wire capacity and edit transitions](CAPACITY.md)
 4. [Paper costs, rank and implementation choice](PAPERS.md)
+5. [Two CRC omissions, proof, verification and static rejection](TRIALS.md)
+6. [Page runs and destination-window coverage](RUNS.md)
+7. [Forty costs for carrying widths and bounding groups](VIEWS.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

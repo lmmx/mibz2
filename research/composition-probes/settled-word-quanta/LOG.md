@@ -361,3 +361,59 @@ positive and at least 1 ms of free room in D and J, less than one
 net extra short operation or specific compensation. Include the
 largest sources of sensitivity even if multiple rows fail together.
 Require a separate census and codegen freeze before any builds.
+
+## F4 final checks, F6 decision and F7 freeze, 03:53 UTC
+
+[All F4 replays](TRIALS.md#f4-final-receipt) passed on twelve
+verifier binaries and shared a single case digest
+`ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722`.
+Both implementations stopped on issue cost as recorded. New upstream
+be7249100 reported the released 0.5.38 i9 x4 call at 125.8 ms with
+every CPU allowed, matching the reference. It changes no source,
+lock, manifest or toolchain. Keep the immutable control.
+
+[Second set of 40 prices](VIEWS.md). Choose **AC8J** and **DB8J**.
+The dense strategy did not lead as predicted. AC8J has the lower
+estimated recurring instruction count, but the ordinal table and
+initialization could overwhelm it. The J129 math permits a clean
+comparison at the higher cutoff. No new decoder arm built yet.
+
+**F7 forecast.** Paid projections in D/J are +0.797/+0.783 ms AC8J
+and +0.758/+0.752 ms DB8J. No stressed pass. Expect 1.17–1.29 million
+fully sequential groups on training for either. Predict the eight
+short path at 68–86 instructions AC8J and 76–95 DB8J, no calls and at
+most two stack references at steady state. Expect <3% of short visits
+in the exact suffix kernel including group tails. Expect unchanged
+J129 omission counts on train, held and c07. For fresh c06 predict
+320–420 blocks, 10–45% of Program output omitted, ≥95% of Programs
+able to take both layouts' fast dispatch with no stop collisions,
+and a smaller benefit than on Wikidata. Publish misses. No study of
+its detailed distribution before this freeze.
+
+**Tests.** Compare every block, ordinary public call, direct pool,
+per-block CRC, guards and error for the same cases as F4, plus c06,
+in both portable and matched static D/J. Test holes, overflow, edit
+escapes, dense stop fallback, literal preservation, ordinal aliasing,
+last window, all-short groups and every exit. Keep the published F4
+action array and fold exactly. Use only safe code and no new target
+feature assumption. No discarded trial or unsuccessful build may
+serve as an extra hardware run. A correctness failure must be
+diagnosed, recorded and retested.
+
+**Screen.** Charge F6's grouped control and actual complete group
+mass. Correct any excess exact suffix work at 13 extra operations
+per short. Charge producer work beyond F6 including real storage
+initialization across jobs, retained copies and translation. In the
+unobserved matching builds debit every extra operation on an eight
+short cycle above 68 (AC8J) or 76 (DB8J), with no speculative saving
+below those numbers. These are 8 or 9 per code plus four group
+instructions. Use actual group counts. Check regular long and CRC
+paths too. Require a real recurring cycle with eight short stores,
+no inner call, ≥20% CRC read and multiply savings on each Wikidata
+half, and positive total remaining margin in both D and J on each
+half, plus the F4 exactness conditions. Test a claimed margin for
+long exits, group spills, producer instructions, misplaced CRC calls
+or changed features before proposing hardware. A fail closes this
+implementation. A survivor still needs deployable feature dispatch
+and the one independent reviewed i9 procedure. No clock data from
+this host. Continue with the next set on failure.

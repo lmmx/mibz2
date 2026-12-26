@@ -1,0 +1,1342 @@
+{
+  "D": {
+    "AC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.26488904996673573,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16098519545858395,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 0.730575154100616,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.1729593703337682,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.65036330335541,
+        "group edges": 3.43043588340008
+      }
+    },
+    "AC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.26488904996673573,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16098519545858395,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 0.730575154100616,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.1729593703337682,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.65036330335541,
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DB1J": {
+      "added": {
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DB4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.447851059143772
+      }
+    },
+    "DB8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6491957705714455
+      }
+    },
+    "DC16J": {
+      "added": {
+        "changed predictors": 1.1599075346945467,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.4527915773181688,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.193649224841695
+      }
+    },
+    "DC1J": {
+      "added": {
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DC2J": {
+      "added": {
+        "changed predictors": 0.1526194124598088,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 1.1872552485811023,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 2.4053922011271576
+      }
+    },
+    "DC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DC4W": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DC8W": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DM1J": {
+      "added": {
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DM4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DM8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DV1J": {
+      "added": {
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DV4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.449136266799864
+      }
+    },
+    "DV8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.650695179503553
+      }
+    },
+    "DZ1J": {
+      "added": {
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DZ4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.1639903041609663
+      }
+    },
+    "DZ8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.10979815515500507,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.318026317766679
+      }
+    },
+    "HC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "extra pending": 0.9984191990477976,
+        "initialize": 0.9984191990477976,
+        "repeat population": 0.11006069192693509,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "HC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "extra pending": 0.9984191990477976,
+        "initialize": 0.9984191990477976,
+        "repeat population": 0.11006069192693509,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "IC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.11396336128949439,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16098519545858395,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 1.4177224852099826,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.0,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "IC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.11396336128949439,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16098519545858395,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 1.4177224852099826,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.0,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "LC4J": {
+      "added": {
+        "bounds cmp jcc": 3.5308386175077575,
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "LC8J": {
+      "added": {
+        "bounds cmp jcc": 3.5308386175077575,
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "LV1J": {
+      "added": {
+        "bounds cmp jcc": 3.547472604597842,
+        "destination": 6.640353253152505,
+        "exact short suffix": 0.0,
+        "stop and rebase": 0.0
+      },
+      "removed": {}
+    },
+    "NC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.0,
+        "destination": 1.6512037883622512,
+        "exact exits": 3.2660718133652518,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 0.3893550515732531,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.17004011294350216,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.5250920560183068,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.6341520067833293,
+        "group edges": 3.43043588340008
+      }
+    },
+    "NC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.0,
+        "destination": 1.6512037883622512,
+        "exact exits": 3.2660718133652518,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 0.3893550515732531,
+        "ordinal and reverse map": 0.2555963367889255,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.17004011294350216,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.5250920560183068,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.6341520067833293,
+        "group edges": 3.6288780655371387
+      }
+    },
+    "PC16J": {
+      "added": {
+        "changed predictors": 1.1540862933894944,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.4512102958983401,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.1998610618461387
+      }
+    },
+    "PC1J": {
+      "added": {
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {}
+    },
+    "PC2J": {
+      "added": {
+        "changed predictors": 0.1518534596565124,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 1.1859155046001328,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 2.406523591866949
+      }
+    },
+    "PC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "PC4W": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "PC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "PC8W": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "PM4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 3.303542639486168,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.3641270731361309,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "TC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "extra miss": 4.960198050747064,
+        "nonliteral test": 1.5994178078687344,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017,
+        "literal body": 4.336607241540396
+      }
+    },
+    "TC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "extra miss": 4.960198050747064,
+        "nonliteral test": 1.5994178078687344,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012,
+        "literal body": 4.336607241540396
+      }
+    }
+  },
+  "J": {
+    "AC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.26488904996673573,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16357153508115035,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 0.730575154100616,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.1729593703337682,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.65036330335541,
+        "group edges": 3.43043588340008
+      }
+    },
+    "AC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.26488904996673573,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16357153508115035,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 0.730575154100616,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.1729593703337682,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.65036330335541,
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DB1J": {
+      "added": {
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DB4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.447851059143772
+      }
+    },
+    "DB8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6589437304697485,
+        "exact short suffix": 0.007427412245730268,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.42915082848820524,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6491957705714455
+      }
+    },
+    "DC16J": {
+      "added": {
+        "changed predictors": 1.1599075346945467,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.4527915773181688,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.193649224841695
+      }
+    },
+    "DC1J": {
+      "added": {
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DC2J": {
+      "added": {
+        "changed predictors": 0.1526194124598088,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 1.1872552485811023,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 2.4053922011271576
+      }
+    },
+    "DC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DC4W": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DC8W": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.6512037883622512,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.7316936067614223,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DM1J": {
+      "added": {
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DM4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "DM8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 3.3024075767245025,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.002780400563084057,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "DV1J": {
+      "added": {
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DV4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.449136266799864
+      }
+    },
+    "DV8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 6.6380602794930645,
+        "exact short suffix": 0.0,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.0,
+        "swaps": 0.07906797928887803,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.650695179503553
+      }
+    },
+    "DZ1J": {
+      "added": {
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {}
+    },
+    "DZ4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "extra group control": 0.7645395704276382,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.1639903041609663
+      }
+    },
+    "DZ8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "destination": 1.5327831229202145,
+        "exact short suffix": 1.6475153103896722,
+        "extra group control": 0.5551448350452829,
+        "make map": 0.1336993231044676,
+        "rare exact exits": 0.11156213921796905,
+        "remap bands and interior": 0.3320987463406477,
+        "stop and rebase": 0.3658468033807111,
+        "swaps": 0.07906797928887803,
+        "terminal control": 0.0414573989652729,
+        "test outside prefix": 0.2284424648513096
+      },
+      "removed": {
+        "group edges": 3.318026317766679
+      }
+    },
+    "HC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "extra pending": 0.9984191990477976,
+        "initialize": 0.9984191990477976,
+        "repeat population": 0.11006069192693509,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "HC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "extra pending": 0.9984191990477976,
+        "initialize": 0.9984191990477976,
+        "repeat population": 0.11006069192693509,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "IC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.11396336128949439,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16357153508115035,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 1.4177224852099826,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.0,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "group edges": 3.43043588340008
+      }
+    },
+    "IC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.11396336128949439,
+        "destination": 1.6512037883622512,
+        "exact exits": 0.16357153508115035,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 1.4177224852099826,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.0,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.46024686972998363,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "group edges": 3.6288780655371387
+      }
+    },
+    "LC4J": {
+      "added": {
+        "bounds cmp jcc": 3.5308386175077575,
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "LC8J": {
+      "added": {
+        "bounds cmp jcc": 3.5308386175077575,
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "LV1J": {
+      "added": {
+        "bounds cmp jcc": 3.547472604597842,
+        "destination": 6.640353253152505,
+        "exact short suffix": 0.0,
+        "stop and rebase": 0.0
+      },
+      "removed": {}
+    },
+    "NC4J": {
+      "added": {
+        "changed predictors": 0.3052388249196176,
+        "crowded lines": 0.0,
+        "destination": 1.6512037883622512,
+        "exact exits": 3.318543538588128,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.7645395704276382,
+        "mirror": 0.3893550515732531,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.17004011294350216,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.5250920560183068,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.6341520067833293,
+        "group edges": 3.43043588340008
+      }
+    },
+    "NC8J": {
+      "added": {
+        "changed predictors": 0.6104776498392352,
+        "crowded lines": 0.0,
+        "destination": 1.6512037883622512,
+        "exact exits": 3.318543538588128,
+        "exact short suffix": 0.10804665964319642,
+        "extra group control": 0.5551448350452829,
+        "mirror": 0.3893550515732531,
+        "ordinal and reverse map": 0.2739862836729151,
+        "rewrite": 0.32516814505446284,
+        "split allowance": 0.17004011294350216,
+        "stop and rebase": 0.7316936067614223,
+        "suffix bounds": 0.5250920560183068,
+        "terminal control": 0.002780400563084057
+      },
+      "removed": {
+        "address shift": 1.6341520067833293,
+        "group edges": 3.6288780655371387
+      }
+    },
+    "PC16J": {
+      "added": {
+        "changed predictors": 1.1540862933894944,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.4512102958983401,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.1998610618461387
+      }
+    },
+    "PC1J": {
+      "added": {
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {}
+    },
+    "PC2J": {
+      "added": {
+        "changed predictors": 0.1518534596565124,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 1.1859155046001328,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 2.406523591866949
+      }
+    },
+    "PC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "PC4W": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "PC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "PC8W": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012
+      }
+    },
+    "PM4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 3.303542639486168,
+        "dispatch": 0.0005091870332707254,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "mask": 1.651771319743084,
+        "pad": 0.43875691361475627,
+        "stop and rebase": 0.3641270731361309,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017
+      }
+    },
+    "TC4J": {
+      "added": {
+        "changed predictors": 0.3037069193130248,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.763072529688351,
+        "extra miss": 4.960198050747064,
+        "nonliteral test": 1.5994178078687344,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.4326978488748017,
+        "literal body": 4.336607241540396
+      }
+    },
+    "TC8J": {
+      "added": {
+        "changed predictors": 0.6074138386260496,
+        "destination": 1.651771319743084,
+        "exact short suffix": 0.1081209160855484,
+        "extra group control": 0.5536254339940808,
+        "extra miss": 4.960198050747064,
+        "nonliteral test": 1.5994178078687344,
+        "stop and rebase": 0.7282541462722618,
+        "terminal control": 0.002757552426975755
+      },
+      "removed": {
+        "group edges": 3.633070698513012,
+        "literal body": 4.336607241540396
+      }
+    }
+  }
+}
