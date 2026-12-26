@@ -1,0 +1,93 @@
+"""H10. Keep the old decoder in full. Reuse its seal verbatim."""
+from pathlib import Path
+from e7 import OSF, replace
+
+HERE = Path(__file__).resolve().parent
+HINTS = OSF[:-3]+"/hints.rs"
+
+
+def seal(source):
+    start = source.index("        begin_inline_reset(if n >= 65_536",
+                         source.index("    fn induced_out_scratch_flat_with"))
+    end = source.index("        Some(cursors)\n    }", start)
+    text = source[start:end] + "        Some(cursors)\n    }\n}\n"
+    assert "unsafe" not in text
+    return text
+
+
+def check(src, change, original):
+    path = "src/open.rs"
+    table = "src/open/interval_rle.rs"
+    change(src, table, "pub(crate) struct RleMeta {", "#[derive(Clone)]\npub(crate) struct RleMeta {")
+    for name in ["AaBand","SuffixBand","InteriorBand"]:
+        old = f"pub(crate) struct {name} {{"
+        change(src,table,old,"#[derive(PartialEq, Eq)]\n"+old)
+    with (src/path).open("a") as f:
+        f.write("\n#[cfg(all(feature = \"front-ranks\", target_arch = \"x86_64\"))]\n"
+                "#[forbid(unsafe_code)]\nimpl Kernel {\n"+
+                replace(original, "fn construct_ranks(", "fn reference_ranks(")+"}\n")
+        f.write((HERE/"h10_check.rs").read_text())
+    call = "        let built = self.open.construct_ranks(ranks, work, k.avx2);"
+    change(src,path,call,"""        let mut old = Kernel::default();
+        old.rle_meta.enabled = true;
+        let plain = old.reference_ranks(ranks, &mut work.to_vec(), k.avx2);
+""" + call + """
+        assert_eq!(plain.is_some(), built.is_some());
+        if let (Some((s, a, b)), Some((t, c, d))) = (&plain, &built) {
+            assert_eq!((s.n, s.retained, a, b), (t.n, t.retained, c, d));
+            self.open.check_hints(old, n, s.retained, *a, *b);
+        }""")
+
+
+def apply(src, change, mode):
+    path = "src/open.rs"
+    text = (src/path).read_text()
+    start = text.index("    fn construct_ranks(")
+    original = text[start:text.index("\n    }\n",start)+7]
+    change(src,path,"        self.edges[..3 * ns].copy_from_slice(&r.strips);\n","")
+    old = """        let cursors = self.induced_rank_edges(
+            ns,
+            n as u32,
+            m,
+            &r.thin.0,
+            &r.thick.0,
+            &mut stats,
+            &mut out[tape..],
+        )?;"""
+    new = """        let cursors = if let Some(order) = self.induced_hints(
+            &r.strips, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, &mut out[tape..],
+        ) {
+            order
+        } else {
+            self.edges[..3 * ns].copy_from_slice(&r.strips);
+            self.induced_rank_edges(
+                ns, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, &mut out[tape..],
+            )?
+        };"""
+    change(src,path,old,new)
+    change(src, OSF[:-3]+"/retained.rs", "    fn before(&mut self,",
+           "    pub(super) fn before(&mut self,")
+    entry = (HERE/"h10_entry.rs").read_text()
+    hints = (HERE/"h10.rs").read_text()
+    if mode == "census":
+        check(src,change,original)
+        entry = replace(entry,"// ENTRY CHECK","assert!(e.narrow_sound());")
+        hints = replace(hints,"    let mut visited = 0;", """    let mut visited = 0;
+    let (mut paths, mut long, mut longest) = (0, 0, 0);""")
+        hints = replace(hints,"// ROOT EVENT","""paths += 1;
+            long += usize::from(size > 8);
+            longest = longest.max(size);""")
+        hints = replace(hints,"    Some((last + 1, span, widest))", """    eprintln!("H10 {ns} {n} {m} {} {} {} {widest} {long} {longest}",
+              ns - paths, n - span, tape.stop - 256);
+    Some((last + 1, span, widest))""")
+        entry = replace(entry, "        e.assign_bottom(m);",
+                        '        eprintln!("SEALED {}", e.tape.stop);\n        e.assign_bottom(m);')
+    if mode == "sim":
+        old = "    pub(in crate::open) fn induced_hints("
+        entry = replace(entry,old,"    #[inline(never)]\n"+old)
+        hints = replace(hints,"#[inline(always)]\npub(super) fn build_hints(",
+                        "#[inline(never)]\npub(super) fn build_hints(")
+    file = src/OSF
+    text = file.read_text()
+    file.write_text(text + entry + seal(text))
+    (src/HINTS).write_text(hints)

@@ -125,6 +125,9 @@ def export(src, mode, arm):
     elif arm == "z3":
         import z3
         z3.apply(src, change, mode)
+    elif arm == "h10":
+        import h10
+        h10.apply(src, change, mode)
     elif arm not in ("stock", "r4027"):
         raise ValueError(arm)
     shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
