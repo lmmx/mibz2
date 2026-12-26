@@ -87,3 +87,45 @@ misses <5%** for empty gaps. Smaller heads make empty gaps more
 common, as high as 24.02% at 32. This matters to the cost of the
 jump even when it reads no committed gap bytes. No change of threshold
 from external chunks or reassignment of the failures.
+
+## F8a. Which tests pass together?
+
+Run `python3 "$p/admission.py"` to create the per-Program rows in
+SQ_DIR and print the [receipt](results/f8/admission-train.json).
+Replaying the 117 rows in either layout reproduces every F1 control
+total. Test support on the same block before summing, retaining all
+unused codes. Admission here is an arithmetic upper bound. Nothing
+is inserted into the real Program. The direct record option spends
+one cell-aligned extent for a two-byte header followed by the whole
+word. It also reserves the original dense suffix for every edit,
+then moves each edited LONG beyond that suffix. For the fixed-head
+version allow the continuation pointer in the existing descriptor.
+Use 8-byte cells and the actual stop as well as the stated bit cap.
+
+| Support condition above the 8-byte short prefix | Blocks | Of all 117, bytes |
+|---|---:|---:|
+| Original slot with u32 start and end | 114 | 102,596,482 |
+| Every LONG start fits u16 | 109 | 98,097,105 |
+| Entire tape fits 64 KiB | 108 | 97,197,221 |
+| Two-byte aligned starts in u16 cells | 113 | 101,696,752 |
+| Four-byte aligned starts in u16 cells | 114 | 102,596,482 |
+| Direct address, 14-bit code, 8 B cells | 108 | 97,197,221 |
+| Direct address, 15-bit code, 8 B cells | 114 | 102,596,482 |
+| Fixed 128 B plus header, 15-bit code | 114 | 102,596,482 |
+| 32 ordinals per width at 17–128 | 107 | 96,296,890 |
+| 64 ordinals per width at 17–128 | 114 | 102,596,482 |
+
+The 16-bit starts and both direct 8-byte forecasts hold, as does
+the 32-ordinal lower bound of 75. **The fixed head misses <90.**
+The extra slot pressure reaches 17,782 IDs on one block, but that
+block has the room. No other block exceeds its own wire limit with
+the 15-bit cap. It would be incorrect to compare the largest
+dictionary with the smallest stop across unrelated Programs.
+
+For the 114 strict blocks, the 128 head and eight-way loop account
+for 1,213,774 full groups, 784,358 early exits and 246,640 terminal
+shorts. 11,395,561 of 11,642,201 shorts take the fast path (97.88%,
+forecast ≥97%). There are 826,972 views including 58,349 that have
+to clamp within the block. 21,202 LONGs are among the exact exits.
+The 200,687 129+ hits represent 55,787,073 bytes including 195,926
+such hits on the grouped path. Charge all 200,687 action writes.

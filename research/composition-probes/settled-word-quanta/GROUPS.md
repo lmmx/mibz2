@@ -151,3 +151,21 @@ python3 "$p/routes.py" > "$SQ_DIR/f7-routes.json"
 python3 "$p/group_work.py"
 python3 "$p/group_decision.py" --routes "$SQ_DIR/f7-routes.json"
 ```
+
+## Complete verification
+
+[Eight pinned verifier binaries](results/f7/verifiers.jsonl), [all
+case comparisons](results/f7/mutants.txt), [AC8J](results/f7/verified-AC8J.txt)
+and [DB8J](results/f7/verified-DB8J.txt) cover every decoded block in the
+twelve windows, both distinct external chunks and the four-copy stream.
+Each checked its direct result with ten workers, public result, reference
+and scalar dispatch. All 311 assignments and the capacity cases passed.
+Each 425-row case file is identical to the [control](results/f4/cases.tsv),
+including 24 valid, 401 errors and 402 direct refusals. Every 4× copy
+matches its x1 counterpart except for stream offsets, indices and the
+state of already initialized buffers. Recomputed [operation counts](results/f7/work.json)
+are identical between D and J and portable versus static builds. In
+both arms, action counts, omission lengths, full steps, jumps and
+products agree with F4 J129 block totals on train, held and c07.
+The c06 forecasts for coverage and smaller savings hold too. Its two
+arms admit all 368 Programs. These results leave the decision unchanged.

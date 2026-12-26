@@ -1,0 +1,8 @@
+checked-AC8J-portable-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+checked-AC8J-portable-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+checked-AC8J-aot-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+checked-AC8J-aot-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+check-DB8J-aot-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+check-DB8J-aot-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+check-DB8J-portable-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722
+check-DB8J-portable-J cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722

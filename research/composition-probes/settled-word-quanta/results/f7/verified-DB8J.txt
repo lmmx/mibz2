@@ -1,0 +1,9 @@
+exact boundaries 311 assignments, capacities, canaries and refusals
+exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+wikidata: 29be549fa082f708314faddd57a2475a4ad30eb4a8d2ea4407e479c145b2bfb1
+exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+c07: bc396a0fc6759b01a3f6b4d10ef2a561ec7fbf173b5f8a6c5115af05941725e1
+exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+c06: 7978988a19faf9d393c89c6a5e7668052c955a460011ad4b69268ec620ef1f16
+exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+wikidata-x4: 1c3c9df3e422eea4fa6c69a4e127ef8848d4b31e8e8ce2c8b947d151bbaff85f

@@ -594,3 +594,57 @@ the certificate holds. Require exact agreement of groups plus all
 exits with visited codes and no speculative credit outside admitted
 blocks. Use these results to price ≥20 choices on paper. Recheck
 both old and new guards on real decoder code for any shortlist.
+
+## F7 final matrix, F8a receipt and F9 freeze, 04:29 UTC
+
+[Complete tests](GROUPS.md#complete-verification). The last DB8J
+static J checks are exact. All eight binary receipts, counts across
+the four fixtures, control case digests and both x4 row identities
+are in results/f7. Repricing with these checks reproduces the
+frozen results byte for byte. No change to the static rejection.
+
+[F8a](QUANTA.md#f8a-which-tests-pass-together) passes five forecasts.
+Fixed head occupancy is the miss. 114 of 117 blocks fit under a
+15-bit cap, above the <90 forecast. IDs alone do not make it
+cheap to populate the heads. The 14-bit direct form fits 108.
+The 15-bit direct form fits 114. Strict ordinal and u16 byte start
+together admit 109. Exact-width LONG classes with 32 ordinals each
+reach 107. 97.88% of shorts qualify in the strict set. New per-row
+geometry sums to every F1 control counter. The scratch digest,
+including bands and real guard counts, is dac9a7b48f0234febdd65b4e36d13f4dee0a85a323d0d00a9c22340134d9c105.
+
+**F9 question.** Can an unbiased token supply its own termination
+and permit addressing the first quantum without either a width load
+or a checked descriptor subtraction? Compare keeping original tape
+extents, indexed starts, inline heads, inline full words and exact
+medium widths. Compare quota and group alternatives with all three
+of production, queue transfer and consumed proof charged. For the
+four-lane omission compare the earlier scalar byte swap lowering
+against a vector reversal and a combined reverse-and-mask table.
+Do not assume static feature flags are deployable. Also price a
+version dropping omissions, for attribution only.
+
+**Forecast.** At least one 128-head/8-group vector design will
+show 0.30–1.25 ms weaker-layout paid x4 margin and more than the
+same choice at 64. Direct source addressing or separately fixed
+heads will lead on paper. Expect the additional rewind cost of
+fitting a u16 start to erase its advantage over original descriptors.
+Expect a portable byte-reversal control retaining the observed BSWAP
+lowering to fail, and no stressed gain over 0.5 ms.
+
+**Decision.** ≥20 priced choices. Use F3 rates and overlap. Keep all
+eligible CPU work in place except for explicitly removed terms.
+Grant savings only on the intersection in the actual unmodified
+training traces. Debit relabelling attempts on every Program,
+the prior route correction, alternate scalar dictionaries, live
+storage, short view ends, per-exit extras and CRC jumps. Use F7
+for boundary costs. Count and publish the debits even if they
+negate a joint proposal. Compare D/J and stressed values as before.
+Prefer the two best distinct **source representations** by weaker
+layout paid gain, unless within 0.05 ms and one has materially less
+working storage or a true default route. Require paid >0 in each
+layout, free ceiling ≥1 ms, exact refusal plan and ≥20% total CRC
+read and multiply reductions predicted on training. Hold held,
+c06–7 and new c05 out. Check collateral costs separately, never
+veto on price from a different corpus. No workstation or candidate
+decoder until prices and independent F10 conditions are committed.
