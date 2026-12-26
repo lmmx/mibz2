@@ -11,4 +11,4 @@ question = "Orthogonal to the 2 KiB shared frame pool, A2, and SMT lifecycle wor
 draws_on = ["decoder-composition--fresh-output-pay-once@43e0349ead53f76b89cb086f972a6d9df4053e3e", "decoder-composition--ten-worker-memory-traffic@b4c206f9ec7fee65f5c308ac9234eb1254a79803"]
 checkpoint = "research/compact-plan-materialization"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
