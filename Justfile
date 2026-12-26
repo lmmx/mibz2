@@ -122,3 +122,4 @@ bench-forward-slot4-transfer *args:
 # (decoder-composition--pshl-memory-relief; frozen in research/composition-probes/pshl-memory-relief/README.md)
 bench-pshl-memory-relief *args:
     bash research/composition-probes/pshl-memory-relief/physical.sh {{args}}
+import ".just/settled-word-quanta-i9.just"
