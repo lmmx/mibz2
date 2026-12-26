@@ -16,6 +16,13 @@ export(src, "whole", a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm=="s10":
+    import seal_shadow
+    from build import OSF
+    seal_shadow.inject(src,change,append,test=True)
+    append(src,"src/open.rs","rank_tests.rs")
+    append(src,OSF,"s10_tests.rs")
+    section="rank_prefix_tests"
 elif a.arm in ("q3","b4"):
     import rank_shadow
     rank_shadow.inject(src,change,a.arm,test=True)

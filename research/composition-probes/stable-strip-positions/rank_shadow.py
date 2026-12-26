@@ -48,7 +48,7 @@ def inject(src,change,arm,test=False):
         f.write("\n"+template)
     if test:
         return
-    if not q:
+    if arm=="b4":
         check_arena(src,change)
     path=src/OPEN
     before,after=path.read_text().split("    pub(crate) fn try_program_ranks(")

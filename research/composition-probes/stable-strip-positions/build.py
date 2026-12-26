@@ -119,6 +119,11 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
+    elif arm=="s10x":
+        assert mode=="census"
+        import s10,seal_shadow
+        s10.apply(src,change,append)
+        seal_shadow.inject(src,change,append)
     elif arm == "s10":
         import s10
         s10.apply(src,change,append)
