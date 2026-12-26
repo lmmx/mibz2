@@ -410,3 +410,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [Round 7](round7.md) and [41 first prices](results/prices7/prices.md).
 - [P53](P53.md) checks simultaneous four-order creation and slot bounds.
 - [P54](P54.md) checks the cost of each merge decision and its continuation.
+- [P55](P55.md) models simultaneous consumption and overwriting of ordered descriptors.
