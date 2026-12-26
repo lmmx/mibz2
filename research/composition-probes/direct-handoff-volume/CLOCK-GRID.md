@@ -33,3 +33,22 @@ reader's validity rules. The reader expects elapsed brackets, so feed
 the exact logical total in the corresponding units, including the
 rounding of the enclosing field. Use it only to exercise the parser.
 No fake records go into a result bundle.
+
+## Result on both diagnostic roles
+
+26 December, 06:18 UTC. All **40 of 40** role, input and width
+combinations closed. The [complete ordered-event grid](results-S/clock-grid.txt)
+has ten rows per input. Each role ran requests 1, 8, 10 and 20 and
+a four-worker call with a 4 KiB reservation. Existing ×1 results were
+retained. All 40 job lists and decoded bytes matched. The 32 ordinary
+cells and eight growth cells passed the registered reader’s accounting checks. The
+original 256-block held-out checks remain separate.
+
+On ×4 the one-epoch cases requested at 10 and 20 both used ten workers
+and recorded exactly 928 ranks wirings. On the separate 3,532-block
+dump both roles recorded 2,928 each. The text case reduced ten to
+eight and took two epochs as predicted. Every growth count matched.
+No missed forecasts. Re-reading the checks with `check_grid.py`
+without `--record` reproduced the original output byte for byte.
+All clock values were event ordinals. No duration, throughput or
+transfer estimate follows from the order here.
