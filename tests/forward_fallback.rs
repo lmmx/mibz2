@@ -1,6 +1,6 @@
 //! `forward-fallback`: every public decode API sends a text's blocks through the forward table, and
-//! gives the bytes, or the refusal, the sequential decoder gives without it. The input is the
-//! repository's own registered text guard, eight texts end to end.
+//! gives the bytes, or the refusal, the sequential decoder gives without it. The input is one of the
+//! repository's texts, eight times over: the registered text guard, byte for byte.
 //!
 //!     cargo test --release --features forward-fallback,kernel-hits --test forward_fallback
 #![cfg(all(
@@ -17,6 +17,15 @@ use mibz2::{BzReader, Kernels};
 
 /// The counters are process-wide
 static ONE: Mutex<()> = Mutex::new(());
+
+/// One stream, nine blocks
+fn text() -> Vec<u8> {
+    std::fs::read(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2"
+    ))
+    .unwrap()
+}
 
 type Decoded = Result<Vec<u8>, ()>;
 
@@ -53,11 +62,7 @@ fn every_api(z: &[u8], threads: usize) -> Vec<(&'static str, Decoded, u64)> {
 fn text_takes_the_forward_table_in_every_api() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
     let k = Kernels::detect();
-    let z = std::fs::read(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/research/composition-probes/whole-pool-parallel-copy/text-x8.bz2"
-    ))
-    .unwrap();
+    let z = text().repeat(8);
     let mut want = Vec::new();
     bzip2::read::MultiBzDecoder::new(&z[..])
         .read_to_end(&mut want)
@@ -76,13 +81,7 @@ fn text_takes_the_forward_table_in_every_api() {
 #[test]
 fn damaged_text_is_refused_alike_in_every_api() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
-    let z = std::fs::read(concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/research/composition-probes/whole-pool-parallel-copy/text-x8.bz2"
-    ))
-    .unwrap();
-    // one of its eight streams
-    let z = &z[..z.len() / 8];
+    let z = text();
     let mut x = 0x9e37_79b9_7f4a_7c15u64;
     for case in 0..24 {
         x ^= x << 13;
