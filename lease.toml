@@ -1,0 +1,14 @@
+id = "decoder-composition--smt-core-pair-topology"
+holder = "antigravity"
+instance = "21ebf625609cfc50"
+session = "5c4771c9aedf"
+claimed_at = "2026-12-26T20:06:03+00:00"
+expires = "2026-12-27T00:06:03+00:00"
+owned_paths = ["research/composition-probes/smt-core-pair-topology/"]
+mechanisms = ["core-pair-interference-replay", "solo-first-hol-dispatch"]
+programmes = ["decoder-composition"]
+question = "For the 14-20T fresh decode_parallel frontier on i9-10900K (distinct from 10W 83.88ms, held idle-smt-finish, and smt-finish-backpressure), how do core-pair topology (10P+F_smt partial-SMT vs dedicated-Finish-core 8P/9P+F_solo+F_FF), same-core vs cross-core Finish handoff locality, and solo-core-first head-of-line Plan assignment trade off L2 transfer vs SMT interference (alpha_PF, alpha_FP, alpha_FF) and tail idle under real Plan/Finish distributions? What minimal admissible physical experiment measures the pair interference parameters and falsifies the mechanism?"
+draws_on = ["0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/PLAN_I9.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/RECONCILIATION.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/candidate_smt.rs", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x1-blocks.csv", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous.rs", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:frontier/dead-ends.tsv"]
+checkpoint = "research/smt-core-pair-topology"
+base = "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0"
+released = false
