@@ -1613,6 +1613,12 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.38
+
+25 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0538---2026-12-25>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.37...v0.5.38>)
+
+- Checked before release: on an i9-10900K against 0.5.37, `BzReader::parallel` first measured 3.1% slower on text at 8 threads (0.1% to 6.2%, over 12 rounds), which failed the release check.
+
 ### 0.5.37
 
 25 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0537---2026-12-25>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.36...v0.5.37>)

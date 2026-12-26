@@ -18,6 +18,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Concepts
 
 - [Concepts](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/concepts/index.md>): What mibz2 decodes, what it checks, and how it decodes in parallel.
+- [The decoder as a film](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/concepts/film/index.md>): A narrated twenty-minute film of how mibz2 undoes bzip2's sort, in 17 short chapters, with still pictures, subtitles and an account in words.
 - [Why 32 couriers beat one](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/concepts/couriers/index.md>): mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements.
 - [What is checked, and when](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/concepts/checks/index.md>): Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses.
 - [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-4027/concepts/how-it-works/index.md>): How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together.

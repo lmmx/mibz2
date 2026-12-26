@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=d3994eee2370">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=14ed1c839936">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=d3994eee2370">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -947,6 +947,8 @@
       
         
       
+        
+      
     
     
     
@@ -993,6 +995,33 @@
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
               
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../concepts/film/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The decoder as a film
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
                 
               
                 
@@ -5384,8 +5413,8 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
 <td>Standalone 4-lane PCLMULQDQ CRC-32 kernel (12.0 Skylake port-5 cycles per 64 B).</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L641"><code>decode_block_compact</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L641">src/lib.rs:641</a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665"><code>decode_block_compact</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/lib.rs#L665">src/lib.rs:665</a></td>
 <td>1T calling-thread path that still calls <code>invert_runs</code> followed by separate <code>finish</code> (<code>rle::unrle</code> + <code>crc::crc32</code>).</td>
 </tr>
 <tr>
@@ -5966,23 +5995,25 @@ C_0 = 0, \qquad C_i = \mathrm{rotl}_{32}(C_{i-1}, 1) \oplus c_i.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/bench.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/couriers.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/film.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/blog.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/announce.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/frontier.js?v=d3994eee2370"></script>
       
-        <script src="../../assets/javascripts/health.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/observatory.js?v=d3994eee2370"></script>
+      
+        <script src="../../assets/javascripts/health.js?v=d3994eee2370"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=14ed1c839936"></script>
+        <script src="../../assets/javascripts/katex.js?v=d3994eee2370"></script>
       
     
   </body>
