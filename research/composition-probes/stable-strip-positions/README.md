@@ -251,3 +251,25 @@ retry. On block 54 the left orientation advances to 785,958 against
 Any proposal using two names must now pay for the right-to-left
 active order and left-to-right terminal order, without a reversal
 appearing by assumption.
+
+## P3 · RLE1 and stable rank availability before pricing
+
+Observe stock output immediately after wiring and inside the **unchanged
+decision path** of the RLE1 edit on the same 117 training blocks. For a
+fixed byte the ranks in the already-wired band slices should increase
+strictly across all slices and total the front's thin count. Any violation
+invalidates using a binary search over all bands of that byte. Verify the
+actual AA records as well as their count. Compare per-byte first and last
+ranks to J(a,1) and count the nonempty J(a,2) and J(a,3) intervals stock
+searches, queries to the edit's range emitter, hits by class and bands.
+No new search or new wire implementation yet.
+
+Expect fewer than 10% as many AA records as bands, stock issuing a
+J(a,3) band query for under 5% of the nonempty queues, fewer than 100
+actual hit locations per block on average. Estimate the number of
+interval comparisons in the stock single-hop probes, and a worst-case
+extra comparison budget if a new representation loses early negatives.
+If all ordered slices check, price both a band-index and a front-queue
+route. If query or additional search overhead costs the per-band checks
+saved, require reuse of stock negative certificates or drop it. No
+credit for changing capture, chase or the dictionary on this account.
