@@ -376,3 +376,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [Round 5 selection](round5.md) and [32 more prices](results/prices5/prices.md).
 - [Two-order invariant](terminal.md), [D04 moved cells](D04.md)
   and [D02 sparse marks after the tape](D02.md).
+- [P29](P29.md) separates allocator work from unchanged bulk copies.
