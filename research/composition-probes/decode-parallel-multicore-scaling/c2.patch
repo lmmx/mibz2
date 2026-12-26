@@ -1,0 +1,291 @@
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -328,7 +328,14 @@
+     tail: &'a mut [u8],
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+-    free: Vec<Buffer>,
++    /// Per-worker sticky free lists (producer-affine Program/tape reuse);
++    /// steals from the most recently populated sibling when empty.
++    free: Vec<Vec<Buffer>>,
++    /// Waiters sleeping in `moved.wait`.
++    waiters: usize,
++    /// Planner worker id for each pending block (for stats / stealing).
++    planned_by: Vec<usize>,
++    pending_count: usize,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -338,6 +345,7 @@
+     state: Mutex<State<'a>>,
+     moved: Condvar,
+     window: usize,
++    workers: usize,
+ }
+ 
+ impl<'a> Pool<'a> {
+@@ -346,62 +354,166 @@
+         self.moved.notify_all();
+     }
+ 
++    fn wake_one(&self, st: &State<'a>) {
++        if st.waiters > 0 {
++            self.moved.notify_one();
++        }
++    }
++
++    fn wake_all(&self, st: &State<'a>) {
++        if st.waiters > 0 {
++            self.moved.notify_all();
++        }
++    }
++
++    fn pop_buf(st: &mut State<'a>, wid: usize) -> Buffer {
++        if let Some(buf) = st.free.get_mut(wid).and_then(Vec::pop) {
++            return buf;
++        }
++        for ow in 0..st.free.len() {
++            if ow != wid {
++                if let Some(buf) = st.free[ow].pop() {
++                    let owner = ow;
++                    let _ = owner;
++                    return buf;
++                }
++            }
++        }
++        Buffer::default()
++    }
++
++    fn push_buf(st: &mut State<'a>, wid: usize, buf: Buffer) {
++        if let Some(list) = st.free.get_mut(wid) {
++            list.push(buf);
++        } else if let Some(list) = st.free.first_mut() {
++            list.push(buf);
++        } else {
++            st.free.push(vec![buf]);
++        }
++    }
++
++    fn take_front(st: &mut State<'a>) -> Option<Option<(usize, Buffer, &'a mut [u8], u32)>> {
++        let i = st.front;
++        if st.pending[i].is_none() {
++            return None;
++        }
++        let plan = st.plans[i].expect("buffer accompanies its plan");
++        if plan.len > st.tail.len() {
++            st.need = plan.len;
++            return Some(None);
++        }
++        let buf = st.pending[i].take().unwrap();
++        st.pending_count -= 1;
++        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++        st.tail = tail;
++        st.front += 1;
++        Some(Some((i, buf, dst, plan.crc)))
++    }
++
+     /// A ready finish takes precedence. When a long inversion holds the
+     /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    fn take(&self, wid: usize) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+             let i = st.front;
+             if st.failed || st.need != 0 || i == st.pending.len() {
+                 return None;
+             }
+-            if st.pending[i].is_some() {
+-                let plan = st.plans[i].expect("buffer accompanies its plan");
+-                if plan.len > st.tail.len() {
+-                    st.need = plan.len;
+-                    self.moved.notify_all();
+-                    return None;
+-                }
+-                let buf = st.pending[i].take().unwrap();
+-                let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+-                st.tail = tail;
+-                st.front += 1;
+-                self.moved.notify_all();
+-                return Some(Work::Finish(buf, dst, plan.crc));
++            if let Some(res) = Self::take_front(&mut st) {
++                match res {
++                    None => {
++                        self.wake_all(&st);
++                        return None;
++                    }
++                    Some((idx, buf, dst, crc)) => {
++                        let owner = st.planned_by[idx];
++                        let _ = owner;
++                        if st.front == st.pending.len() {
++                            self.wake_all(&st);
++                        } else if st.pending[st.front].is_some()
++                            || (st.next < st.pending.len() && st.next - st.front < self.window)
++                        {
++                            self.wake_one(&st);
++                        }
++                        return Some(Work::Finish(buf, dst, crc));
++                    }
++                }
+             }
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let buf = Self::pop_buf(&mut st, wid);
++                return Some(Work::Plan(n, buf));
+             }
++            st.waiters += 1;
+             st = self.moved.wait(st).unwrap();
++            st.waiters -= 1;
+         }
+     }
+ 
+     fn worker(
+         &self,
++        wid: usize,
+         data: &[u8],
+         bits: &[u64],
+         levels: &[u32],
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
+-            match job {
+-                Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+-                    let mut st = self.state.lock().unwrap();
+-                    st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
+-                    if i == st.front {
+-                        self.moved.notify_all();
++        let _ = self.workers;
++        while let Some(mut job) = self.take(wid) {
++            loop {
++                match job {
++                    Work::Plan(i, mut buf) => {
++                        let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                        let next_inline = {
++                            let mut st = self.state.lock().unwrap();
++                            st.plans[i] = Some(plan);
++                            st.planned_by[i] = wid;
++                            st.pending[i] = Some(buf);
++                            st.pending_count += 1;
++                            if i == st.front && st.need == 0 && !st.failed {
++                                // Claim our own front finish immediately without releasing
++                                // the lock or waking another worker.
++                                match Self::take_front(&mut st) {
++                                    Some(None) => {
++                                        self.wake_all(&st);
++                                        None
++                                    }
++                                    Some(Some((_idx, b, dst, crc))) => {
++                                        if st.front == st.pending.len() {
++                                            self.wake_all(&st);
++                                        } else if st.pending[st.front].is_some()
++                                            || (st.next < st.pending.len()
++                                                && st.next - st.front < self.window)
++                                        {
++                                            self.wake_one(&st);
++                                        }
++                                        Some(Work::Finish(b, dst, crc))
++                                    }
++                                    None => None,
++                                }
++                            } else {
++                                if i == st.front {
++                                    self.wake_one(&st);
++                                }
++                                None
++                            }
++                        };
++                        if let Some(inline_job) = next_inline {
++                            job = inline_job;
++                            continue;
++                        }
++                        break;
+                     }
+-                }
+-                Work::Finish(buf, dst, stored) => {
+-                    if buf.finish(dst, k)? != stored {
+-                        return None;
++                    Work::Finish(buf, dst, stored) => {
++                        if buf.finish(dst, k)? != stored {
++                            return None;
++                        }
++                        let mut st = self.state.lock().unwrap();
++                        Self::push_buf(&mut st, wid, buf);
++                        break;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
+                 }
+             }
+         }
+@@ -466,6 +578,9 @@
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            waiters: 0,
++            planned_by: vec![0; count],
++            pending_count: 0,
+             failed: false,
+             need: 0,
+         }
+@@ -483,6 +598,9 @@
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            waiters: 0,
++            planned_by: self.planned_by,
++            pending_count: self.pending_count,
+             failed: self.failed,
+             need: 0,
+         }
+@@ -522,18 +640,23 @@
+         })
+     }
+ 
+-    fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
++    fn epoch<'b>(&mut self, mut state: State<'b>) -> Option<State<'b>> {
++        let workers = self.decoders.len();
++        if state.free.len() < workers {
++            state.free.resize_with(workers, Vec::new);
++        }
+         let pool = Pool {
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+-            window: self.decoders.len() * WINDOW_PER_WORKER,
++            window: workers * WINDOW_PER_WORKER,
++            workers,
+         };
+-        let run = |decoder: &mut Decoder| {
++        let run = |wid: usize, decoder: &mut Decoder| {
+             // Wake every waiter even when a speculative parse panics. No
+             // reference to the destination survives the enclosing scope.
+             if !matches!(
+                 catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
++                    pool.worker(wid, self.data, self.bits, &self.levels, self.k, decoder)
+                 })),
+                 Ok(Some(()))
+             ) {
+@@ -542,16 +665,17 @@
+         };
+         std::thread::scope(|scope| {
+             let (primary, others) = self.decoders.split_first_mut().unwrap();
+-            for decoder in others {
++            for (idx, decoder) in others.iter_mut().enumerate() {
++                let wid = idx + 1;
+                 if std::thread::Builder::new()
+-                    .spawn_scoped(scope, || run(decoder))
++                    .spawn_scoped(scope, move || run(wid, decoder))
+                     .is_err()
+                 {
+                     pool.cancel();
+                     return;
+                 }
+             }
+-            run(primary);
++            run(0, primary);
+         });
+         let st = pool.state.into_inner().ok()?;
+         if st.failed {
