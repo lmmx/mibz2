@@ -119,6 +119,13 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
+    elif arm in ("x72","c71","x72x","c71x"):
+        import gaps
+        gaps.install(src,change,append,mode,arm.removesuffix("x"))
+        if arm.endswith("x"):
+            assert mode=="census"
+            import gaps_shadow
+            gaps_shadow.install(src,change,append,arm.removesuffix("x"))
     elif arm in ("f01","f03","f01x","f03x"):
         import positions
         positions.install(src,change,append,mode,arm.removesuffix("x"))
