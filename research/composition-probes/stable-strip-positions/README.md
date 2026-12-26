@@ -395,3 +395,5 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [Round 6 selection and gate](round6.md), [34 more prices](results/prices6/prices.md).
 - [Joint projection contract](positions.md), [F01](F01.md)
   and [F03](F03.md).
+- [P41](P41.md) splits the position work and tests the transfer assumptions.
+- [P42](P42.md) checks the actual search and producer loops.
