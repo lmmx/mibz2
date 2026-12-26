@@ -1,0 +1,82 @@
+sample file blocks captures short followed plans bytes vetoes
+budget bytes blocks entries graphs short captured
+stream page-limit.bz2 4468333 12140a2a02012b83be9c064a319e043e8424b2eb45fb714ad67ab457dd50e7c5
+stream page-limit.raw 65036288 1ef02dc864735e422e0be58a4fd4bd49f204a699ff3d52a7154b866012565642
+matching page-limit base 92df05f402f0b69a40649b4c6cfd91724d751f6299a33b22d4251d293f6722ef
+matching page-limit s 5680988005ac8958df505c1447b59cfdb648552257610b181b89d7af5f7a3f1c
+sample page-limit 256 135 94 93 796 289249792 540
+route page-limit 0 literal=53 program=136 runs=67
+route page-limit 1 program=126 settled=9
+route page-limit 2 program=126 settled=9
+route page-limit 3 settled=135
+route page-limit 4 program=135
+natural_successor_forecast 93 8 met
+short_fallback ('literal', 45) ('runs', 49)
+other_successor 175 program entered 0 runs_program 1
+settled_after 1 ('long', 1) ('short', 8)
+settled_after 2 ('long', 1) ('short', 8)
+settled_after 3 ('long', 126) ('short', 9)
+budget 66560 32 25 25 23 2
+budget 67584 32 27 27 25 2
+budget 68608 32 25 25 22 3
+budget 69632 32 26 26 24 2
+budget 440000 128 126 126 0 126
+matching wikidata base fb383e08108a079930011e96105fe7e08706beaa4f082f3199c971c68548679c
+matching wikidata s 19661c3cd55ef2a6704cdce43ebd2252bee05c73d58d4868ec04a2d408d10489
+sample wikidata 431 232 0 0 1359 1044865488 928
+route wikidata 0 literal=196 program=233 runs=2
+route wikidata 1 program=232
+route wikidata 2 program=232
+route wikidata 3 settled=232
+route wikidata 4 program=232
+matching wikidata-x4 base 7c588de8883d3826f864cd858916e8f48b34135971c82eab8a62080f07a7c1c2
+matching wikidata-x4 s c0fcb3543cf4d4ed04f78aebc2869ed1a5c49f2368b3eac34eaa955d3e593c33
+sample wikidata-x4 1724 928 0 0 5436 4179461952 3712
+route wikidata-x4 0 literal=784 program=932 runs=8
+route wikidata-x4 1 program=928
+route wikidata-x4 2 program=928
+route wikidata-x4 3 settled=928
+route wikidata-x4 4 program=928
+matching wikidata-distinct base 466c6b722f70f9ae29530bb98b3e7cd6c7b1943b755b1b2fffe407e7d09f71f1
+matching wikidata-distinct s b981c192c83dae89e1d250c329c4d942b415080a9262c29deaea77d4e515e563
+sample wikidata-distinct 3532 2928 0 0 15244 13211931164 11712
+route wikidata-distinct 0 literal=561 program=2936 runs=35
+route wikidata-distinct 1 program=2928
+route wikidata-distinct 2 program=2928
+route wikidata-distinct 3 settled=2928
+route wikidata-distinct 4 program=2928
+matching held-256 base 4836c1b1f6e9d650d588276190faf84b1e81305622d3c506c7879ba879a0f24d
+matching held-256 s c054b3e420d86c9cf41556f868f55227d7f43057b1be304d72e0051931581f72
+sample held-256 256 193 0 0 1028 881095364 772
+route held-256 0 literal=49 program=194 runs=13
+route held-256 1 program=193
+route held-256 2 program=193
+route held-256 3 settled=193
+route held-256 4 program=193
+matching text base c7b0faccf1168a5430071c947a01448f86ac338c930e31cbac21d114c86dbefd
+matching text s c7b0faccf1168a5430071c947a01448f86ac338c930e31cbac21d114c86dbefd
+sample text 52 0 0 0 52 55563809 0
+route text 0 runs=52
+matching pattern base c020828cc3a9d3e80747bc4a4a8d5338e964315a918303864a76fcc6e85c6dd2
+matching pattern s c020828cc3a9d3e80747bc4a4a8d5338e964315a918303864a76fcc6e85c6dd2
+sample pattern 88 0 0 0 88 78400000 0
+route pattern 0 literal=88
+matching random base 1e39f7e56b4c4404ec34fa2ec34ff6a37b78d4b4832d9641729df21c28792a60
+matching random s 1e39f7e56b4c4404ec34fa2ec34ff6a37b78d4b4832d9641729df21c28792a60
+sample random 36 0 0 0 36 32000000 0
+route random 0 literal=29 runs=7
+matching onebyte base 4b12397d2d3e87b6fe11b1cc52fce4df46d800fb4408195fbe578e9dcb32731e
+matching onebyte s 4b12397d2d3e87b6fe11b1cc52fce4df46d800fb4408195fbe578e9dcb32731e
+sample onebyte 2 0 0 0 2 80000000 0
+route onebyte 0 runs=2
+matching runs base fee2f17db706bb9e6929c559a40930f13033a4c813cf6ab196cab78853226433
+matching runs s fee2f17db706bb9e6929c559a40930f13033a4c813cf6ab196cab78853226433
+sample runs 2 0 0 0 2 40000041 0
+route runs 0 runs=2
+matching records base 28d42c098ae6b1e10765e124805aefbc6058ad6f86bb42458add05cbb1da70b4
+matching records s 28d42c098ae6b1e10765e124805aefbc6058ad6f86bb42458add05cbb1da70b4
+sample records 43 0 0 0 43 38400000 0
+route records 0 literal=40 runs=3
+original blocks=6166 captures=4281 early=4281 late=4281 plans=23290 bytes=19641717818 vetos=17124
+runs_program early 1.000000 met
+runs_program late 1.000000 met

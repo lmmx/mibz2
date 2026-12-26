@@ -124,6 +124,26 @@ def tally(primary, name, ordinary, clean):
             print("route", name, j, " ".join(f"{k}={v}" for k, v in sorted(routes[j].items())))
     if name == build.EDGE:
         print("natural_successor_forecast", followed, 8, "met" if followed >= 8 else "miss")
+        fallback = Counter(r["route"] for r in ordinary if r["short"])
+        print("short_fallback", *sorted(fallback.items()))
+        for prev, current in zip(ordinary, ordinary[1:]):
+            if prev["short"] and not current["tape"]:
+                print(
+                    "other_successor",
+                    current["block"],
+                    current["route"],
+                    "entered",
+                    current["entered"],
+                    "runs_program",
+                    current["run_tape"],
+                )
+        for j in (1, 2, 3):
+            sizes = Counter(
+                "short" if r["len"] < 440000 else "long"
+                for r in clean
+                if r["attempt"] == j and r["route"] == "settled"
+            )
+            print("settled_after", j, *sorted(sizes.items()))
         for n in sorted(set(r["len"] for r in ordinary)):
             group = [r for r in ordinary if r["len"] == n]
             print(
