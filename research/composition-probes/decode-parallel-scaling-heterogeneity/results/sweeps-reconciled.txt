@@ -1,0 +1,45 @@
+
+=== dp_x4 (v0.5.38 mibz2-whole / decode_parallel) ===
+corpus        T route    busy  n   read     api  verif   tail      cpu  api_cpu    gap  gap%   GB/s
+wikidata     10 direct     10 12   4.38   36.40  14.65   9.99   349.50   319.91   4.41 12.1%  5.760
+wikidata     20 direct     10 12   4.31   36.31  14.52  10.30   348.05   318.73   4.44 12.2%  5.775
+wikidata-x4  10 direct     10 12  17.23  125.77  55.04  32.41  1314.25  1209.22   4.85  3.9%  6.669
+wikidata-x4  20 direct     10 12  17.35  126.02  56.74  35.00  1314.80  1208.28   5.19  4.1%  6.656
+
+=== dp_x1 (v0.5.38 mibz2-whole / decode_parallel) ===
+corpus        T route    busy  n   read     api  verif   tail      cpu  api_cpu    gap  gap%   GB/s
+wikidata      1 pool/str    1 10   4.14  394.48  13.98   8.72   421.90   394.88  -0.40 -0.1%  0.532
+wikidata      2 pool/str    5 10   4.19  151.77  15.20   9.78   316.25   287.11   8.21  5.4%  1.382
+wikidata      4 pool/str    6 10   4.13   87.44  15.39  10.65   335.30   305.84  10.98 12.6%  2.398
+wikidata      8 pool/str    8 10   4.34   52.16  15.10  12.02   351.90   320.26  12.13 23.3%  4.020
+wikidata     10 pool/str    8 10   4.31   47.80  20.12  18.43   370.65   328.33  14.96 31.3%  4.387
+wikidata     12 direct     10 10   8.66   36.93  14.54  11.78   360.85   324.71   4.46 12.1%  5.678
+wikidata     16 direct     10 10   8.72   36.78  15.04  11.62   358.00   323.02   4.48 12.2%  5.702
+wikidata     20 direct     10 10   8.80   36.68  15.41  11.94   358.85   322.77   4.41 12.0%  5.716
+
+=== Fixed vs marginal per-x1 (decode_parallel direct 10T, v0.5.38) ===
+  api_s             : x1=  36.40 ms | x4=  125.77 ms | marginal/x1= 29.79 ms | fixed=  6.62 ms
+  api_cpu           : x1= 319.91 ms | x4= 1209.22 ms | marginal/x1=296.44 ms | fixed= 23.47 ms
+  gap (api-cpu/10)  : x1=   4.41 ms | x4=    4.85 ms | marginal/x1=  0.14 ms | fixed=  4.27 ms
+  tail (drop+exit)  : x1=   9.99 ms | x4=   32.41 ms | marginal/x1=  7.47 ms | fixed=  2.51 ms
+
+=== inmem (v0.5.38 BzReader::parallel_in_memory, wikidata-x4) ===
+ T lent_wall  lent_cpu     d1T  slope/W copy_wall  copy_cpu copy_add
+ 1   828.59ms   834.82ms   +0.0ms   +0.00   850.88ms   857.49ms   +22.7ms
+ 2   424.23ms   852.25ms  +17.4ms  +17.43   436.32ms   876.13ms   +23.9ms
+ 4   228.57ms   911.35ms  +76.5ms  +29.55   234.60ms   935.35ms   +24.0ms
+ 8   124.26ms   968.93ms +134.1ms  +14.40   127.29ms   994.87ms   +25.9ms
+10   108.07ms  1029.31ms +194.5ms  +30.19   116.38ms  1082.62ms   +53.3ms
+12   108.73ms  1028.66ms +193.8ms   +0.00   119.50ms  1100.09ms   +71.4ms
+16   110.03ms  1044.12ms +209.3ms   +0.00   120.10ms  1111.65ms   +67.5ms
+20   108.84ms  1027.97ms +193.2ms   +0.00   119.09ms  1085.58ms   +57.6ms
+
+=== rs (v0.5.38 BzReader::parallel, wikidata x1) ===
+  T= 1 busy= 1 cpus=1            wall=225.65ms cpu=226.60ms
+  T= 2 busy= 4 cpus=0,1          wall=125.40ms cpu=239.30ms
+  T= 4 busy= 5 cpus=0,1,2,3      wall= 69.75ms cpu=250.45ms
+  T= 8 busy= 8 cpus=0,1,2,3,4,5, wall= 40.65ms cpu=250.95ms
+  T=10 busy= 8 cpus=0,1,2,3,4,5, wall= 39.70ms cpu=251.30ms
+  T=12 busy= 9 cpus=all          wall= 45.20ms cpu=265.45ms
+  T=16 busy=10 cpus=all          wall= 45.10ms cpu=277.25ms
+  T=20 busy=10 cpus=all          wall= 45.15ms cpu=277.70ms
