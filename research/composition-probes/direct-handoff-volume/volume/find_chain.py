@@ -16,9 +16,9 @@ import find_joint
 from together import Cover, MUL, gates
 
 
-def propose(piece, allow):
+def propose(piece, allow, required=()):
     """The continuous flow is only a source of suggestions for the integer check."""
-    g = chain.Graph(piece, allow)
+    g = chain.Graph(piece, allow, required)
     levels = g.advance()
     state = {(a, mask): 0 for a in g.nodes for mask in sorted(levels[a])}
     state = dict(zip(state, range(len(state)), strict=True))
@@ -31,9 +31,11 @@ def propose(piece, allow):
     there = []
     for (a, mask), i in state.items():
         for v in g.child[a]:
+            if not g.accepts(mask, v):
+                continue
             j = state[v, g.state(mask, v)]
             rewards.append(g.earns(mask, v))
-            choices.append((g.tail[a], v))
+            choices.append((g.tail[a], v, mask))
             inflow.append(dest[v])
             here.append(i)
             there.append(j)
@@ -60,10 +62,14 @@ def propose(piece, allow):
         raise ValueError(lp.message)
     prices = [-round(MUL * float(x)) for x in lp.eqlin.marginals]
     score = Counter()
-    for w, k in zip(lp.x[len(dest) :], choices, strict=True):
+    active = Counter()
+    for w, (u, v, mask) in zip(lp.x[len(dest) :], choices, strict=True):
         if w > 0:
-            score[k] += float(w)
-    return {"chain": prices}, score, -lp.fun, len(choices)
+            score[u, v] += float(w)
+            for bit, _ in g.gain[v]:
+                if bit & mask:
+                    active[bit.bit_length() - 1, v] += float(w)
+    return {"chain": prices}, score, active, -lp.fun, len(choices)
 
 
 def recover(allow, score):
@@ -88,11 +94,11 @@ def solve(piece, original, proposal=propose):
     best = piece.revenue(witness)
     ceiling = sum(t.value for t in piece.terms)
 
-    def visit(allow):
+    def visit(allow, required=()):
         nonlocal best, witness
         if best == ceiling:
             return None
-        bid, score, *_ = proposal(piece, allow)
+        bid, score, active, *_ = proposal(piece, allow, required)
         x = recover(allow, score)
         if x is not None:
             gain = piece.revenue(x)
@@ -100,16 +106,26 @@ def solve(piece, original, proposal=propose):
                 best, witness = gain, x
         if best == ceiling:
             return None
-        if piece.upper(allow, bid) <= best:
+        if piece.upper(allow, bid, required) <= best:
             return bid
+        opts = [
+            (abs(w - 0.5), a, b)
+            for (a, b), w in active.items()
+            if 1.0e-6 < w < 1 - 1.0e-6 and all((a, b) != (j, k) for j, k, _ in required)
+        ]
+        if opts:
+            _, a, b = min(opts)
+            yes = visit(allow, (*required, (a, b, True)))
+            no = visit(allow, (*required, (a, b, False)))
+            return {"pair": [a, b, yes, no]}
         _, v, u = min(
             (abs(score[u, v] - 0.5), v, u)
             for v, choices in allow.items()
             if len(choices) > 1
             for u in choices
         )
-        yes = visit({**allow, v: (u,)})
-        no = visit({**allow, v: tuple(k for k in allow[v] if k != u)})
+        yes = visit({**allow, v: (u,)}, required)
+        no = visit({**allow, v: tuple(k for k in allow[v] if k != u)}, required)
         return [v, u, yes, no]
 
     proof = visit(piece.allowed)

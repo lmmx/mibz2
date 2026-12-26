@@ -12,7 +12,7 @@ from test_locality import random_case
 from test_together import Cover, trial
 
 
-def brute(piece, allow, prices):
+def brute(piece, allow, prices, required=()):
     """Enumerate all possible continuations without forgetting any previous node."""
     g = chain.Graph(piece, allow)
     price = dict(zip(allow, prices, strict=True))
@@ -20,6 +20,8 @@ def brute(piece, allow, prices):
     def walk(a, visited):
         mx = 0
         for v in g.child[a]:
+            if any((a in visited) != paid for a, b, paid in required if v == b):
+                continue
             earned = sum(t.value for t in piece.terms if t.start in visited and t.end == v)
             mx = max(mx, earned - price[v] + walk(v, visited | {v}))
         return mx
@@ -51,6 +53,19 @@ def main():
                 p = [price.randrange(-20, 101) for _ in allow]
                 assert brute(q, allow, p) == chain.upper(q, allow, p, 1)
                 total["bounds"] += 1
+                req = tuple(
+                    (t.start, t.end, bool(j % 2)) for j, t in enumerate(q.terms) if j % 3 == i % 3
+                )
+                assert brute(q, allow, p, req) == chain.upper(q, allow, p, 1, req)
+                total["filtered"] += 1
+                if q.terms and not i:
+                    price_record = {"chain": p}
+                    a, b = q.terms[0].start, q.terms[0].end
+                    test = {"pair": [a, b, price_record, price_record]}
+                    assert q.bound(test, Counter()) >= q.revenue(
+                        {v: c.original[v] for v in q.allowed}
+                    )
+                    total["branches"] += 1
         res = c.check("any", rec, win)
         assert res[0] == best[0]
         total["optima"] += 1

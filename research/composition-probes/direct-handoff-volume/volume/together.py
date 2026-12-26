@@ -58,13 +58,13 @@ class Piece:
                 score += t.value
         return score
 
-    def upper(self, allow, bid):
+    def upper(self, allow, bid, required=()):
         """Bound a subset by integer positive drops and predecessor prices."""
         if bid is None:
             return sum(t.value for t in self.terms)
         if isinstance(bid, dict):
             assert set(bid) == {"chain"}
-            return chain.upper(self, allow, bid["chain"], MUL)
+            return chain.upper(self, allow, bid["chain"], MUL, required)
         prices, values = bid
         cost = dict(prices)
         assert len(cost) == len(prices)
@@ -85,15 +85,25 @@ class Piece:
     def bound(self, proof, counts):
         """Both children of each branch cover all assignments of the parent."""
 
-        def visit(allow, node):
+        def visit(allow, node, required=()):
+            if isinstance(node, dict) and "pair" in node:
+                assert set(node) == {"pair"}
+                a, b, left, right = node["pair"]
+                assert type(a) is type(b) is int and a < b and b in allow
+                assert any(t.start == a and t.end == b for t in self.terms)
+                counts["pair"] += 1
+                return max(
+                    visit(allow, left, (*required, (a, b, True))),
+                    visit(allow, right, (*required, (a, b, False))),
+                )
             if node is None or isinstance(node, dict) or len(node) == 2:
                 counts["leaves"] += 1
-                return self.upper(allow, node)
+                return self.upper(allow, node, required)
             v, u, left, right = node
             assert type(v) is type(u) is int and v in allow and u in allow[v] and len(allow[v]) > 1
             yes = {**allow, v: (u,)}
             no = {**allow, v: tuple(x for x in allow[v] if x != u)}
-            return max(visit(yes, left), visit(no, right))
+            return max(visit(yes, left, required), visit(no, right, required))
 
         return visit(self.allowed, proof)
 

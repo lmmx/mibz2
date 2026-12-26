@@ -1,1 +1,1 @@
-verified ('assignments', 497571) ('bounds', 1878) ('optima', 175) ('invalid', 36)
+verified ('assignments', 497571) ('bounds', 1878) ('filtered', 1878) ('branches', 304) ('optima', 175) ('invalid', 36)
