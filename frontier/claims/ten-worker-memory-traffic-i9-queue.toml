@@ -4,7 +4,7 @@ kind = "run"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
-status = "open"
+status = "done"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 needs_louis = ""
@@ -15,7 +15,7 @@ why = """
 The tape removes 133.65 MB of repeated zeroing from one Wikidata x4 call at ten workers. Only the i9 can say what that is worth in wall time, and the last traffic reading there is v0.5.35's.
 """
 stop_test = """
-One attempt at the exact reviewed head of #4104, expect=75m, no same-pin retry. The row is added only after Louis's go-ahead of the reviewed registrations (his direction of 26 December 2026). The rule is applied without alteration. Never treat a signal as evidence.
+One attempt at the exact reviewed head of #4104, expect=75m, no same-pin retry. Louis authorised this one attempt on 26 December 2026, at the independently reviewed head once its recipe validation is green. The rule is applied without alteration. Never treat a signal as evidence.
 """
 done_when = """
 Read the exact-pin receipt and bundle, check the SHA-256, rerun score.py offline, publish the result with its missed predictions, and retire the row. PASS hands the production change to its ordinary gates.
