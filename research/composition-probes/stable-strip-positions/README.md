@@ -374,3 +374,5 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P27](P27.md) prices length handling in the two known orders.
 - [P28](P28.md) adds the producer, arena requirements and wider writes.
 - [Round 5 selection](round5.md) and [32 more prices](results/prices5/prices.md).
+- [Two-order invariant](terminal.md), [D04 moved cells](D04.md)
+  and [D02 sparse marks after the tape](D02.md).
