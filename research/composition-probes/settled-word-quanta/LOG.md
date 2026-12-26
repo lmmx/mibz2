@@ -234,3 +234,27 @@ call screen with stock transfer control and request the normal exact
 independent review. A compile-time SIMD illustration alone is not an
 adoption candidate. One attempt at most, no unreviewed or cloud timing.
 If both fail, use the cost and compiled evidence for the next set.
+
+### F4a checkpoint, 03:32 UTC
+
+The [paired sketches and exactness argument](TRIALS.md) implement only
+the selected J129 and W65. Stand-alone independent bit recurrence passed
+both algorithms for every 64 × 64 phase pair, adjacent maximum-length
+words, full action capacity, random ordinary gaps, long epochs and the
+published 123456789 CRC. Reframed c07 passed 372 blocks and 322,200,000
+bytes. The first compiled J129 SIMD D binary passed x1, c07, x4
+(1,724 blocks and 932 Programs), 237 synthetic boundary assignments
+and 425 control/mutant inputs (24 accepted, 401 structured errors,
+402 forced direct refusals, 198 extra budget checks). Case inventory
+SHA-256 `40df5858211d9f3b4403ca7a1ad3b106ee7b9c3bf817ec74167e37b983a1ee02`.
+[First check](results/f4/first-check.txt), [work](results/f4/first-work.json)
+and [cases](results/f4/cases.tsv) await full cross-arm verification.
+
+J129 training has 56.89% of the original polynomial multiplies and
+45.38% fewer output bytes read, both within forecast. Logical omissions
+on held Open are 49.64% and 61.77%. Distinct c07 is 15.92% and 24.54%,
+the latter **misses** the W65 lower bound of 25%. No retuning. The first
+D disassembly shows substantially more checks in the short loop. Complete
+the AOT and portable layout checks, case diff and machine code accounting
+before deciding. No physical attempt or timing, no production changes.
+Fresh brief confirmed this hold and no open flag.
