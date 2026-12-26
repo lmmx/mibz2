@@ -97,8 +97,9 @@ Today ten workers do both. [smt.patch](patches/smt.patch) lets other threads do 
 
 **The contention control.** The planners do all the work, as in `pin0`. Each time a finish starts, a shadow on a second CPU
 repeats one of ten blocks planned before the clock, into memory of its own. So the second CPUs carry the finishers' load
-and give none of their help. It also doubles the output written, so it overstates the contention: it is an upper bound.
-A shadow run counts only if it matched 95% of the blocks and 85% of the bytes.
+and give none of their help. It also doubles the output written (the shadows' ten blocks are a little
+larger than x4's mean, so they write about 1.1 times the output), so it overstates the contention: it is an upper bound.
+A shadow run that matched under 95% of the blocks or 85% of the bytes leaves its round out, like a lost one.
 
 What the comparisons say, all on x4 in the default build:
 

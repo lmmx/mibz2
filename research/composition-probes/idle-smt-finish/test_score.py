@@ -175,15 +175,18 @@ def refusals():
             "8 planners",
         ),
         ("fewer asked", put("asked", 2, phase="time"), "asked for 2"),
-        ("idle shadows", put("shadow_blocks", 900, phase="time", arm="shadow"), "shadows matched"),
-        (
-            "short shadows",
-            put("shadow_bytes", 10**8, phase="time", arm="shadow"),
-            "shadows matched",
-        ),
         ("no work", put("plan_ns", 0, phase="time", arm="pin0"), "no account"),
     ]:
         invalid("smt", name, edit, says)
+
+    # a shadow run that matched too little leaves its round out; too many of them, and the run is invalid
+    for field, low in (("shadow_blocks", 900), ("shadow_bytes", 10**8), ("shadow_bytes", None)):
+        for n, valid in ((8, True), (9, False)):
+            rows = copy.deepcopy(GOOD["smt"])
+            for r in [r for r in rows if r["phase"] == "time" and r["arm"] == "shadow"][:n]:
+                r[field] = low
+            got = score.score("smt", rows)
+            assert (got["verdict"] != "INVALID") == valid, (field, n, got.get("reasons"))
 
 
 def main():

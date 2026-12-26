@@ -46,7 +46,8 @@ apply on top of #4104's A2.
 
 The container has four CPUs and reports no siblings, so no time from it is evidence, and the placement of the pinned arms was
 tested on pretended pairs. Two facts from it are about the instrument and not about speed: the pinned threads
-report the CPUs they were given, and the shadows matched 1,722 of 1,724 finishes and 92% of the bytes.
+report the CPUs they were given, and ten shadows matched 1,716 to 1,721 of 1,724 finishes in
+three calls, writing 1.11 times the output's bytes.
 
 ## Running them
 

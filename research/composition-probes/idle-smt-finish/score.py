@@ -74,16 +74,18 @@ def shape_faults(grid, r):
         )
     if not all(number(r.get(k)) and r[k] > 0 for k in ("blocks", "plan_ns", "finish_ns")):
         return [*bad, "no account of its work"]
-    if s and not (
-        number(r.get("shadow_blocks"))
-        and number(r.get("shadow_bytes"))
+    return bad
+
+
+def unmatched(grid, r):
+    """Whether a shadow run fell short of the finishes it was to match."""
+    if grid != "smt" or r["arm"] != "shadow":
+        return False
+    return not (
+        all(number(r.get(k)) for k in ("shadow_blocks", "shadow_bytes"))
         and r["shadow_blocks"] >= SHADOW_BLOCKS * r["blocks"]
         and r["shadow_bytes"] >= SHADOW_BYTES * r["output_bytes"]
-    ):
-        bad.append(
-            f"shadows matched {r.get('shadow_blocks')} blocks, {r.get('shadow_bytes')} bytes"
-        )
-    return bad
+    )
 
 
 def gates(grid, rows):
@@ -133,7 +135,10 @@ def gates(grid, rows):
             continue
         if r.get("anon_huge_kb") != 0 or isinstance(r.get("anon_huge_kb"), bool):
             why.append(f"AnonHugePages {r.get('anon_huge_kb')!r} kB: {name}")
-        why += [f"{x}: {name}" for x in shape_faults(grid, r)]
+        faults = shape_faults(grid, r)
+        why += [f"{x}: {name}" for x in faults]
+        if not faults and unmatched(grid, r):
+            continue  # its round is incomplete
         got = cells[key][r["round"]]
         if r["arm"] in got:
             why.append(f"twice: {name}")
