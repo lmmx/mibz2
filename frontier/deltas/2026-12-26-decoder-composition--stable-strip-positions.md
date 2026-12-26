@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,P11.md,P12.md,P13.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
 
 # Use stable order to remove reconstructions
 
@@ -30,7 +30,10 @@ with stack operands. Held worker +0.22% D and +0.24% J vs −0.6%.
 STOP. P9 upstream 1e842bc17 matched every block record after #4027.
 Middle −0.0054% D and +0.0125% J. Control stays fixed.
 
-H10 (53318b54d) uses dormant arena space to match exact incidences
-by two full tags derived from position and stable byte order.
-Strict AA representation failure on block 1, both layouts.
-Next check actual rows, edits, bytes and full discovery cost.
+H10 (53318b54d) two-tag matches. AA representation changed at 1,
+exact links, edits, bytes and faults. Two nonmaximal synthetic
+long paths changed eligibility. Held −0.024/+0.026% vs −0.7%. STOP.
+
+P11/12 matched every hit querying the original rank subsequences.
+52,183 vs 231,062 links, 79,624 u16s at spill cuts. Next price
+the cursor, allocation and disjoint seal/wire alternatives.

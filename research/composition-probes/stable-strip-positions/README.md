@@ -329,3 +329,13 @@ to price taking work out while keeping the original elimination loop.
 - [H10 exact matches in both orientations](H10.md).
 - [X1 post-screen budget](P10.md). Both paid bodies stopped. Leave
   the provisional one-sided third body unbuilt.
+
+## Round 3
+
+Take W1 as a provisional control for studying what the edit rebuilds.
+The physical decision on W1 stands alone.
+
+- [P11](P11.md) checks the ordered prefix search on subsequences.
+- [P12](P12.md) prices removal of J1 against queue and epoch costs.
+- [P13](P13.md) tests the storage, packing and refill assumptions
+  behind wiring at seal.
