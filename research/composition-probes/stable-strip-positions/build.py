@@ -119,6 +119,13 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
+    elif arm in ("v91","v92","v91x","v92x"):
+        import early_b
+        early_b.install(src,change,append,mode,arm.removesuffix("x"))
+        if arm.endswith("x"):
+            assert mode=="census"
+            import early_shadow
+            early_shadow.install(src,change,append,arm.removesuffix("x"))
     elif arm in ("h81","k84","h81x","k84x"):
         import compact_guides
         compact_guides.install(src,change,append,mode,arm.removesuffix("x"))
