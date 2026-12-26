@@ -44,7 +44,10 @@ removes work at a handoff inside the decoder.
 * [The enabled clock](CONTEXT.md) gives a [lower bound on activity](COVER.md)
   independent of per-stage offsets. At least 5.10 of the 12.35 ms
   gap in the old default build had active task contexts. This can
-  include measurement overhead, stalls and kernel work.
+  include measurement overhead, stalls and kernel work. At the
+  [empty-read price](OBSERVER.md), 0.45 ms per place in this gap
+  would pay for calibration and counter reads. That price explains
+  the extra direct instructions better than the extra cycles.
 * [The handoff audit](LEDGER.md#ownership-and-repeated-work-on-the-current-source)
   follows the information from discovery through publication and return.
   [The price list](prices.txt) gives a ceiling, charges and a net prior
