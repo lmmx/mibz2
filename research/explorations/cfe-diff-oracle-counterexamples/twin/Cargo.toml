@@ -1,0 +1,15 @@
+[package]
+name = "cfe-diff-oracle-twin"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+cfe = { path = "../../compressed-front-end/cfe" }
+cfe-lanes = { path = "../../compressed-front-end/lanes" }
+cfe-tables = { path = "../../compressed-front-end/tables" }
+cfe-tables-with-lanes = { path = "../../compressed-front-end/tables/with-lanes" }
+cfe-kern = { path = "../../compressed-front-end/kern" }
+
+[workspace]

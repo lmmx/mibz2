@@ -1,0 +1,36 @@
+   Compiling cfe-diff-oracle-twin v0.0.0 (/home/antigravity/peers/20261226T212810Z-c09be7-5/research/explorations/cfe-diff-oracle-counterexamples/twin)
+    Finished `release` profile [optimized] target(s) in 4.18s
+     Running `target/cfe-twin/release/audit`
+=== Corpus: wikidata.bz2 (level 9, 11854933 bytes) ===
+  blocks: 431 total (238 full, 193 tiny), max_len<64k: 0, total_syms: 24978868, blocks_with_pos256: 0 (count 0)
+  lanes one: mismatches=0, fallbacks=0, exits=(looked=429, guard=13, split=8, careful=2)
+  lanes two (J-join full pairs, both orders): pairs=119, mismatches=0
+  lanes three (mixed full/tiny): triples=143, mismatches=0
+  tables (Wide/Lean/Flip): checked=1796, mismatches=0, oversub=0, wide_sat=190 (max 1024), flip_sat=0 (max 1024)
+  front (Dense vs Shipped): admits=233, ship_ok=232, dense_ok=232, dense_plain_ok=232, ship_only=0, dense_only=0, mismatches=0, plain_mismatches=0
+  damaged bit-flips: checked=2000, lane_mismatches=0, pair_mismatches=0, front_checked=1632, front_ship_only=0, front_dense_only=0, front_mismatches=0
+=== Corpus: cargo.bz2 (level 9, 13477234 bytes) ===
+  blocks: 39 total (39 full, 0 tiny), max_len<64k: 0, total_syms: 19874469, blocks_with_pos256: 34 (count 15225)
+  lanes one: mismatches=0, fallbacks=0, exits=(looked=38, guard=11, split=5, careful=1)
+  lanes two (J-join full pairs, both orders): pairs=19, mismatches=0
+  lanes three (mixed full/tiny): triples=13, mismatches=0
+  tables (Wide/Lean/Flip): checked=234, mismatches=0, oversub=0, wide_sat=0 (max 332), flip_sat=0 (max 332)
+  front (Dense vs Shipped): admits=4, ship_ok=3, dense_ok=3, dense_plain_ok=3, ship_only=0, dense_only=0, mismatches=0, plain_mismatches=0
+  damaged bit-flips: checked=600, lane_mismatches=0, pair_mismatches=0, front_checked=446, front_ship_only=0, front_dense_only=0, front_mismatches=0
+  [DENSE_ONLY] librustc_driver.bz2 blk=149 bit=437529766 admits=false syms=185918 eob=257 max_len=900000 n=899981 m=211547 runs=99896 strips=6253 orig_ptr=471137
+=== Corpus: librustc_driver.bz2 (level 9, 56023872 bytes) ===
+  blocks: 170 total (170 full, 0 tiny), max_len<64k: 0, total_syms: 86388332, blocks_with_pos256: 148 (count 41110)
+  lanes one: mismatches=0, fallbacks=0, exits=(looked=169, guard=12, split=7, careful=1)
+  lanes two (J-join full pairs, both orders): pairs=85, mismatches=0
+  lanes three (mixed full/tiny): triples=56, mismatches=0
+  tables (Wide/Lean/Flip): checked=1020, mismatches=0, oversub=0, wide_sat=0 (max 336), flip_sat=0 (max 336)
+  front (Dense vs Shipped): admits=22, ship_ok=21, dense_ok=22, dense_plain_ok=21, ship_only=0, dense_only=1, mismatches=0, plain_mismatches=0
+  damaged bit-flips: checked=600, lane_mismatches=0, pair_mismatches=0, front_checked=445, front_ship_only=0, front_dense_only=0, front_mismatches=0
+=== Corpus: text.bz2 (level 9, 7763112 bytes) ===
+  blocks: 35 total (35 full, 0 tiny), max_len<64k: 0, total_syms: 16799970, blocks_with_pos256: 0 (count 0)
+  lanes one: mismatches=0, fallbacks=0, exits=(looked=34, guard=7, split=2, careful=1)
+  lanes two (J-join full pairs, both orders): pairs=17, mismatches=0
+  lanes three (mixed full/tiny): triples=11, mismatches=0
+  tables (Wide/Lean/Flip): checked=210, mismatches=0, oversub=0, wide_sat=0 (max 240), flip_sat=0 (max 240)
+  front (Dense vs Shipped): admits=0, ship_ok=0, dense_ok=0, dense_plain_ok=0, ship_only=0, dense_only=0, mismatches=0, plain_mismatches=0
+  damaged bit-flips: checked=600, lane_mismatches=0, pair_mismatches=0, front_checked=409, front_ship_only=0, front_dense_only=0, front_mismatches=0

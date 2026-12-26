@@ -1,0 +1,28 @@
+'CfeDiffOracle.bad_magic_precedes_randomised' depends on axioms: [propext]
+'CfeDiffOracle.randomised_precedes_bad_orig_ptr' depends on axioms: [propext]
+'CfeDiffOracle.bad_orig_ptr_precedes_no_symbols' depends on axioms: [propext]
+'CfeDiffOracle.head_rs_packed_orig_ptr_refuses_randomised' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.fallback_soundness' does not depend on any axioms
+'CfeDiffOracle.pair_preserves_bytes_and_error_order' depends on axioms: [propext]
+'CfeDiffOracle.joined_pipeline_soundness' does not depend on any axioms
+'CfeDiffOracle.stale_buffer_leak_counterexample' does not depend on any axioms
+'CfeDiffOracle.delta_two_eq_56' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.delta_step_underflow_witness' does not depend on any axioms
+'CfeDiffOracle.delta_step_safe_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.delta_two_56_forces_fallback_mask' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.strip_count_exact_cancellation' depends on axioms: [propext]
+'CfeDiffOracle.strip_count_zero_literals' depends on axioms: [propext]
+'CfeDiffOracle.strip_runs_unpadded_model_would_diverge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.extra_records_eq_div' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.sum_extra_records_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.dense_more_records_sound_bracket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.strip_split_record_cancellation_witness' does not depend on any axioms
+'CfeDiffOracle.dense_pieces_conserves_rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.dense_pieces_boundaries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.dense_epoch_lift_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.dense_epoch_lift_fails_if_batch_too_big' does not depend on any axioms
+'CfeDiffOracle.dense_without_admits_violates_conservative' depends on axioms: [propext]
+'CfeDiffOracle.cut_step_preserves_kraft' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.cut_loop_kraft_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.table_cut_kraft_complete_20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'CfeDiffOracle.cut_oversubscribed_length1_witness' does not depend on any axioms

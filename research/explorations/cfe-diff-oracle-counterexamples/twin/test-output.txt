@@ -1,0 +1,35 @@
+   Compiling cfe-diff-oracle-twin v0.0.0 (/home/antigravity/peers/20261226T212810Z-c09be7-5/research/explorations/cfe-diff-oracle-counterexamples/twin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.65s
+     Running unittests src/lib.rs (target/cfe-twin/debug/deps/cfe_diff_oracle_twin-44e11005ae789dfa)
+
+running 9 tests
+
+thread 'tests::head_skip57_counterexample_runs_and_matches_shipped' (92061) panicked at /home/antigravity/peers/20261226T212810Z-c09be7-5/research/explorations/compressed-front-end/lanes/src/head.rs:65:9:
+attempt to subtract with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+CONFIRMED: head_skip57 PANICKED with overflow checks enabled (head.rs:370 r.skip(57) with live=56)!
+test tests::head_skip57_counterexample_runs_and_matches_shipped ... ok
+test tests::error_order_and_randomised_in_pair_both_orders ... ok
+test tests::refused_header_leaves_stale_block_fields ... ok
+test tests::dense_without_admits_accepts_invalid_syms ... ok
+test tests::selectors_max_18002_and_truncations ... ok
+test tests::symbol_256_and_eob_at_group_boundaries ... ok
+test tests::strip_runs_vs_dense_counted_boundary_exact_agreement ... ok
+tables checked: 2008, oversubscribed: 424, wide_cells_saturated: 232
+test tests::oversubscribed_incomplete_and_sub_overflow_tables ... ok
+test tests::dense_epoch_and_primary_in_strip_seams ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+
+     Running unittests src/bin/audit.rs (target/cfe-twin/debug/deps/audit-5f09ce845394514e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cfe_diff_oracle_twin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
