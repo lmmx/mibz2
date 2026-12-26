@@ -1,0 +1,9 @@
+{"id": 0, "r": 51184, "D": 2895, "Lambda": 120673, "trie_nodes": 63118, "trie_nodes_over_r": 1.2331587996248827}
+{"id": 10, "r": 52293, "D": 3162, "Lambda": 124730, "trie_nodes": 64793, "trie_nodes_over_r": 1.2390377297152582}
+{"id": 37, "r": 61994, "D": 3590, "Lambda": 153667, "trie_nodes": 74549, "trie_nodes_over_r": 1.202519598670839}
+{"id": 73, "r": 57558, "D": 3238, "Lambda": 135433, "trie_nodes": 71962, "trie_nodes_over_r": 1.2502519198026338}
+{"blocks": "0,10,37,73", "r": 223029, "trie_nodes": 274422, "over_r": 1.2304319169256015}
+
+real	0m1.005s
+user	0m1.265s
+sys	0m0.054s

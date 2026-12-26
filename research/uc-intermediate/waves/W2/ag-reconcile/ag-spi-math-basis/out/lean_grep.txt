@@ -1,0 +1,37 @@
+$ grep -n -E "sorry|admit|axiom|native_decide|ofReduceBool|unsafe|partial|implemented_by|@\[extern|opaque" SpiMathBasis.lean
+5:zero `sorry`, zero custom axioms) establishing:
+38:9. Executable reference verification suite (`#eval` checks + `#print axioms` audit).
+810:-- Axiom checks (must contain only standard Lean axioms or none; ZERO sorryAx!)
+811:#print axioms SpiMathBasis.spiReadout_eq_psiWalk
+812:#print axioms SpiMathBasis.tower_one
+813:#print axioms SpiMathBasis.tower_two
+814:#print axioms SpiMathBasis.lf_strict_mono_on_sep
+815:#print axioms SpiMathBasis.primal_dual_sep_equiv
+816:#print axioms SpiMathBasis.dual_bucket_is_interval
+817:#print axioms SpiMathBasis.hidden_cycle_counterexample
+818:#print axioms SpiMathBasis.unrle_append_after_quartet
+819:#print axioms SpiMathBasis.primal_rle1_count_eq_sep_exact
+820:#print axioms SpiMathBasis.dual_rle1_count_eq_sep_counterexample
+821:#print axioms SpiMathBasis.primal_rle1_four_sep_counterexample
+822:#print axioms SpiMathBasis.distinctPairs_ge_max
+823:#print axioms SpiMathBasis.adv_words_same_len_diff_bytes
+
+$ grep -c "by decide\|:= by$" ; decide-proved statements:
+391:  decide
+559:  decide
+570:  decide
+582:  decide
+588-theorem primal_rle1_count_then_three_commas :
+591:  decide
+759-theorem ex6_spi_eq_psi_sep :
+761:    emitWord exPerm6 exF6 ⟨0, by omega⟩ 6 := by decide
+763-theorem ex6_spi_eq_psi_absent :
+765:    emitWord exPerm6 exF6 ⟨0, by omega⟩ 6 := by decide
+767-theorem ex6_spi_eq_psi_all :
+769:    emitWord exPerm6 exF6 ⟨0, by omega⟩ 6 := by decide
+771-theorem ex6_cover_guard_true :
+773:    isSingleCycle exPerm6 ⟨0, by omega⟩ = true := by decide
+793-theorem exMulti6_readout_exact_and_guard_refuses :
+796:    spiCoverGuard exMulti6 inS ⟨0, by omega⟩ = false := by decide
+805-theorem exOne_exact :
+808:    spiCoverGuard exOne inS ⟨0, by omega⟩ = true := by decide

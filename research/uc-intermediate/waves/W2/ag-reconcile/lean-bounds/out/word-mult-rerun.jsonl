@@ -1,0 +1,4 @@
+{"ord": 0, "n": 899931, "r": 51184, "D": 2895, "Lambda": 120673, "uniq_run_word_pairs": 118012, "pairs_over_r": 2.3056, "runs_1word": 41388, "runs_2word": 5421, "runs_3_4word": 2264, "runs_5pword": 2111, "max_words_per_run": 2270, "mean_words_per_run": 2.306}
+{"ord": 10, "n": 900000, "r": 52293, "D": 3162, "Lambda": 124730, "uniq_run_word_pairs": 122153, "pairs_over_r": 2.3359, "runs_1word": 42143, "runs_2word": 6206, "runs_3_4word": 1906, "runs_5pword": 2038, "max_words_per_run": 2402, "mean_words_per_run": 2.336}
+{"ord": 20, "n": 899976, "r": 56032, "D": 3297, "Lambda": 150208, "uniq_run_word_pairs": 142511, "pairs_over_r": 2.5434, "runs_1word": 44176, "runs_2word": 6391, "runs_3_4word": 2713, "runs_5pword": 2752, "max_words_per_run": 2675, "mean_words_per_run": 2.543}
+POOLED (3 blks): r=159,509 Lambda=395,611 (2.480 r) pairs=382,676 (2.399 r) | 1w=0.801 2w=0.113 3-4w=0.043 5+w=0.043

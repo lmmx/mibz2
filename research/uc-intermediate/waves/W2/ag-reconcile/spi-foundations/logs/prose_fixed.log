@@ -1,0 +1,5 @@
+space      n=12745 V=2180 p_psi_X=1928 D=1009 Lambda=7864 (sum of all word lengths = 12745)
+comma      n=12745 V=225 p_psi_X=222 D=222 Lambda=12727 (sum of all word lengths = 12745)
+dot        n=12745 V=242 p_psi_X=236 D=238 Lambda=12716 (sum of all word lengths = 12745)
+z_rare     n=12745 V=4 p_psi_X=4 D=4 Lambda=12745 (sum of all word lengths = 12745)
+nul_absent n=12745 V=1 p_psi_X=1 D=1 Lambda=12745 (sum of all word lengths = 12745)

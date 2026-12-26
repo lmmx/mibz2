@@ -1,0 +1,9 @@
+ord 0: p_extra word b'"id":"Q5188229"' (len 15): strict prefix of 1 distinct ','-words, e.g. [b'"id":"Q5188229"}']
+ord 3: p_extra word b'"datatyp' (len 8): strict prefix of 19 distinct ','-words, e.g. [b'"datatype":"url"}', b'"datatype":"time"}']
+ord 5: p_extra word b'"' (len 1): strict prefix of 2848 distinct ','-words, e.g. [b'"}', b'"P813"']
+ord 10: L[p] is ',' (no p_extra)
+ord 37: p_extra word b'"datavalue":{"value' (len 19): strict prefix of 757 distinct ','-words, e.g. [b'"datavalue":{"value":"7"', b'"datavalue":{"value":"3"']
+ord 73: L[p] is ',' (no p_extra)
+ord 90: p_extra word b'"snaks":{"' (len 10): strict prefix of 11 distinct ','-words, e.g. [b'"snaks":{"P854":[{"snaktype":"value"', b'"snaks":{"P143":[{"snaktype":"value"']
+ord 115: p_extra word b'"p' (len 2): strict prefix of 120 distinct ','-words, e.g. [b'"precision":9', b'"precision":11']
+p_extra strict-prefix blocks: 6/6

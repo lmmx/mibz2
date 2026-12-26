@@ -1,0 +1,20 @@
+b000 EXACT: r= 51184 | 1->1=0.883r chains=13881 mean=3.26 hops=0.883r extraB= 44.1KiB | survN=0.117r survE=0.331r | dfs_ev=0.702r (br=0.599r, depth=159) | TOT(hops+dfs)=1.585r
+b090 EXACT: r=136178 | 1->1=0.877r chains=36669 mean=3.26 hops=0.877r extraB=116.6KiB | survN=0.123r survE=0.350r | dfs_ev=0.800r (br=0.700r, depth=162) | TOT(hops+dfs)=1.677r
+
+=== POOLED SUMMARY (1->1 CONTRACTED SPI, EXACT ON ALL BLOCKS) ===
+blocks=2 R=187362
+  is_11 / r          = 0.8783
+  n_chains / r       = 0.2698
+  chain_hops / r     = 0.8783
+  surv_nodes / r     = 0.1217
+  surv_edges / r     = 0.3448
+  dfs_ev_contr / r   = 0.7736
+  dfs_branch / r     = 0.6720
+  TOT(hops+dfs) / r  = 1.6518
+  (compare W2 dfs2 uncontracted E_fwd/r = 1.9010 on same 8 blocks, 1.8383 full TRAIN)
+  EXTRA chain bytes / r = 0.8783
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-foundations/out/contract_spi.json
+
+real	0m1.368s
+user	0m1.460s
+sys	0m0.088s

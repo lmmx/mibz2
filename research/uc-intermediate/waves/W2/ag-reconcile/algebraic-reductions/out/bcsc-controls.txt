@@ -1,0 +1,7 @@
+$ bcsc-kernel UC_DATA records psi dec check 0 1 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+$ bcsc-kernel UC_DATA random psi dec check 0 1 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+$ bcsc-kernel UC_DATA text psi dec check 0 4
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+NOTE: records/random/text corpora are not among the campaign captures (UC_DATA has x1, distinct only); the checkpoint's non-JSON control rows were NOT re-run.

@@ -1,0 +1,5 @@
+case 41: n 24497 p 10924 r 19812 V 4425 psi-cycles 1 :: count byte 44 after quartets inside words ('xxxx,' / 'abyyyy,'), single ',' words after them
+case 42: n 23917 p 9884 r 20995 V 3987 psi-cycles 1 :: one 'xxxx' quartet with count ',' followed by three commas ('xxxx,,,,a')
+case 43: n 23899 p 5254 r 20832 V 4001 psi-cycles 1 :: comma quartet with count 0 (',,,,\x00')
+case 44: n 21080 p 14110 r 18411 V 3000 psi-cycles 2 :: hidden psi cycle: eBWT of T1 (18080 B, commas) + T2 (3000 B, no comma); p on T1
+case 45: n 22815 p 14910 r 19941 V 3800 psi-cycles 2 :: two psi cycles both holding X rows: eBWT of T1 (18080 B) + T2' (4735 B, commas)

@@ -1,0 +1,17 @@
+{"id": 0, "r": 51184, "E_fwd_S1": 73577, "E_fwd_S2": 93348, "V1": 244241, "V2": 31118, "P1_label": 6413, "E2_cells": 16990, "visited": 244241, "terminated": 31118, "depth_max": 19}
+{"id": 10, "r": 52293, "E_fwd_S1": 76664, "E_fwd_S2": 93345, "V1": 248764, "V2": 31799, "P1_label": 6092, "E2_cells": 15555, "visited": 248764, "terminated": 31799, "depth_max": 19}
+{"id": 20, "r": 56032, "E_fwd_S1": 92924, "E_fwd_S2": 116061, "V1": 239783, "V2": 30454, "P1_label": 7625, "E2_cells": 19906, "visited": 239783, "terminated": 30454, "depth_max": 19}
+{"id": 30, "r": 122470, "E_fwd_S1": 170474, "E_fwd_S2": 205789, "V1": 248281, "V2": 31005, "P1_label": 14306, "E2_cells": 35199, "visited": 248281, "terminated": 31005, "depth_max": 19}
+{"id": 40, "r": 69929, "E_fwd_S1": 109793, "E_fwd_S2": 138159, "V1": 242198, "V2": 29002, "P1_label": 9961, "E2_cells": 26217, "visited": 242198, "terminated": 29002, "depth_max": 19}
+{"id": 50, "r": 60042, "E_fwd_S1": 95387, "E_fwd_S2": 123474, "V1": 240507, "V2": 29275, "P1_label": 8523, "E2_cells": 22443, "visited": 240507, "terminated": 29275, "depth_max": 19}
+{"id": 60, "r": 52818, "E_fwd_S1": 78025, "E_fwd_S2": 97488, "V1": 248065, "V2": 31623, "P1_label": 6643, "E2_cells": 17255, "visited": 248065, "terminated": 31623, "depth_max": 19}
+{"id": 70, "r": 47958, "E_fwd_S1": 67409, "E_fwd_S2": 81313, "V1": 253372, "V2": 32456, "P1_label": 5455, "E2_cells": 13863, "visited": 253372, "terminated": 32456, "depth_max": 19}
+{"id": 80, "r": 52437, "E_fwd_S1": 75478, "E_fwd_S2": 95292, "V1": 247742, "V2": 31464, "P1_label": 6826, "E2_cells": 17888, "visited": 247742, "terminated": 31464, "depth_max": 19}
+{"id": 90, "r": 136178, "E_fwd_S1": 190924, "E_fwd_S2": 258008, "V1": 243587, "V2": 30534, "P1_label": 18836, "E2_cells": 53348, "visited": 243587, "terminated": 30534, "depth_max": 19}
+{"id": 100, "r": 58117, "E_fwd_S1": 78360, "E_fwd_S2": 104055, "V1": 239761, "V2": 29258, "P1_label": 7099, "E2_cells": 18522, "visited": 239761, "terminated": 29258, "depth_max": 19}
+{"id": 110, "r": 60033, "E_fwd_S1": 81496, "E_fwd_S2": 108647, "V1": 238689, "V2": 28978, "P1_label": 7700, "E2_cells": 20211, "visited": 238689, "terminated": 28978, "depth_max": 19}
+{"blocks": 12, "r": 819491, "E_fwd_S1_over_r": 1.4527444474680016, "E2_cells_over_r": 0.3384991415402976, "two_level_forward_events_over_r": 1.7912435890082992, "one_level_E_fwd_comma_over_r": 1.8486829019476725, "checkpoint_lb_E_fwd_S1_plus_V1_over_r": 5.034223682749414, "V1_over_r": 3.5814792352814124, "P1_label_over_r": 0.1287128229596176}
+
+real	0m23.708s
+user	0m23.448s
+sys	0m0.256s

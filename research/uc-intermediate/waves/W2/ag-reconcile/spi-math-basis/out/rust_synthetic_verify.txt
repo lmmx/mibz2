@@ -1,0 +1,14 @@
+$ spi-math-basis-probe synthetic
+synthetic binary_ok: n=10 r=10 V=4 cyc=4 cov=10
+synthetic absent_sep_ok: n=10 r=10 V=1 cyc=1 cov=10
+synthetic malformed_hidden_nonsep: rejected=true
+synthetic malformed_hidden_sep: rejected=true
+synthetic all_sep_periodic: rejected=true
+exit=0
+$ spi-math-basis-probe verify $UC_DATA/x1 0 20 40 60 80 100 37 90
+verify OK: 8 TRAIN blocks byte-exact; tot_r=538689; single_share=0.9291
+
+real	0m0.279s
+user	0m0.262s
+sys	0m0.016s
+exit=0

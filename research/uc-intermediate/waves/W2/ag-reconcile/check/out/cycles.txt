@@ -1,0 +1,12 @@
+case 901: n 12314 p 10202 V 1500 cycles 2 (lengths [8314, 4000], X rows per cycle [1500, 0]); sum_tau 8314 < n; chase taken 1500 == V; p-cycle length 8314; T==ref True
+   -> psi-cover sum guard FIRES; chase single-cycle guard PASSES
+case 902: n 15902 p 13333 V 2900 cycles 2 (lengths [8314, 7588], X rows per cycle [1500, 1400]); sum_tau 15902 == n; chase taken 1500 < V; p-cycle length 8314; T==ref True
+   -> psi-cover sum guard PASSES; chase single-cycle guard FIRES
+case 903: n 12315 p 1654 V 1501 cycles 2 (lengths [8314, 4001], X rows per cycle [1500, 1]); sum_tau 12315 == n; chase taken 1 < V; p-cycle length 4001; T==ref True
+   -> psi-cover sum guard PASSES; chase single-cycle guard FIRES
+case 44: n 21080 p 14110 V 3000 cycles 2 (lengths [18080, 3000], X rows per cycle [3000, 0]); sum_tau 18080 < n; chase taken 3000 == V; p-cycle length 18080; T==ref True
+   -> psi-cover sum guard FIRES; chase single-cycle guard PASSES
+case 45: n 22815 p 14910 V 3800 cycles 2 (lengths [18080, 4735], X rows per cycle [3000, 800]); sum_tau 22815 == n; chase taken 3000 < V; p-cycle length 18080; T==ref True
+   -> psi-cover sum guard PASSES; chase single-cycle guard FIRES
+case 105: n 79777 p 63310 V 20000 cycles 2 (lengths [59776, 20001], X rows per cycle [19999, 1]); sum_tau 79777 == n; chase taken 1 < V; p-cycle length 20001; T==ref True
+   -> psi-cover sum guard PASSES; chase single-cycle guard FIRES

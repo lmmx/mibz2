@@ -1,0 +1,35 @@
+[json] n=26 V=4 pieces=4 dict=4 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[english] n=41 V=2 pieces=2 dict=2 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[absent_sep] n=6 V=1 pieces=1 dict=1 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[all_sep_raw_periodic] n=6 V=6 pieces=0 dict=0 ref=false reason=multi_cycle_in_X spell_eq_T=false schur_eq_ref=false
+[all_sep_rle1] n=5 V=5 pieces=2 dict=2 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[one_nonsep] n=1 V=1 pieces=1 dict=1 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[one_sep] n=1 V=1 pieces=1 dict=1 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[all_a_raw_periodic] n=6 V=1 pieces=0 dict=0 ref=false reason=raw_n_mismatch spell_eq_T=false schur_eq_ref=false
+[all_a_rle1] n=5 V=1 pieces=1 dict=1 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[binary] n=12 V=4 pieces=4 dict=4 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[rle1_cross_sep] n=7 V=6 pieces=3 dict=3 ref=true reason=ok spell_eq_T=true schur_eq_ref=true
+[wrap_prefix] words=[[97], [97, 98, 44]] ok=true
+[multi_no_sep_stray] ok=false reason=raw_n_mismatch V=1 rawSum=1
+[multi_with_sep_stray] ok=false reason=multi_cycle_in_X V=2 rawSum=3
+[empty] ok=false reason=empty; [oob] ok=false reason=orig_ptr_oob
+[f_bucket_iso] ok=true count_comma=4 cStart=8
+'SPI.lf_lt_lf_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_run_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_mem_bucket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_mono_on_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_sub_bucketStart_eq_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.psi_iter_lt_of_same_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.absent_sep_singleton' depends on axioms: [propext]
+'SPI.elimChain_isFirstReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.elimChainWord_eq_rawWord' depends on axioms: [propext, Quot.sound]
+'SPI.singleCycle_exact_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.common_refinement_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+[fuzzA texts<=7] texts=3279 ref_ok=3225 spell_eq_T=3225 schur_eq_ref=3225 refused(periodic)=54
+[fuzzB columns<=6, all p] cases=6015 accepted=1041 schur_eq_ref_on_accepted=1041 raw_n_mismatch=3426 multi_cycle_in_X=1548 other=0
+
+real	0m3.956s
+user	0m5.368s
+sys	0m0.242s
+exit=0

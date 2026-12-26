@@ -1,0 +1,17 @@
+$ /tmp/claude-0/s/999598212557/scratchpad/lean/lean-4.37.1-linux/bin/lean SpiMathBasis.lean   (cwd /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/ag-spi-math-basis/lean)
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+'SpiMathBasis.spiReadout_eq_psiWalk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.tower_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.tower_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.lf_strict_mono_on_sep' depends on axioms: [propext]
+'SpiMathBasis.primal_dual_sep_equiv' does not depend on any axioms
+'SpiMathBasis.dual_bucket_is_interval' depends on axioms: [propext]
+'SpiMathBasis.hidden_cycle_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.unrle_append_after_quartet' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.primal_rle1_count_eq_sep_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.dual_rle1_count_eq_sep_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.primal_rle1_four_sep_counterexample' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.distinctPairs_ge_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiMathBasis.adv_words_same_len_diff_bytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0
+elapsed_s=1.255156799

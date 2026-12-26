@@ -1,0 +1,21 @@
+admission line (checked) 53.83  1.0x line 77.05  free ceiling checked 79.78  1.0x 86.85
+B1 guarded (complete, exact, malformed-safe): ctor   393.16  net1.0x  -306.31  checked  -431.33  [ -665.32,  -106.62]
+B1 guarded with the measured merge proper (interface unverified): ctor   359.18  net1.0x  -272.33  checked  -387.15  [ -600.14,   -82.97] (merge [20.76, 44.00])
+front hi if fusion fails (measured standalone count+scatter 13.2): ctor   403.26  net1.0x  -316.41  checked  -444.46
+radix ordering instead of order-free wiring (4.49): ctor   396.60  net1.0x  -309.75  checked  -435.80
+dfs2 issue/event 3.768 ns; walk issue at r 58.59; at 1.838r 107.71
+F1 proved count r x dfs2 issue + fixed(no front) + cheapest guard: ctor    62.67  net1.0x    24.18  checked    -1.69
+F2 = F1 + measured merge proper: ctor    92.49  net1.0x    -5.64  checked   -40.46
+F3 r x dfs2 all-in 11.07 [6.06, 15.34]: 172.13 94.23 238.52
+F4 measured count at Open chase-hop price 1.10 + merge proper + fixed + guard: ctor    68.44  net1.0x    18.41  checked    -9.19
+F5 proved count r at chase-hop price + merge proper + fixed + guard: ctor    54.10  net1.0x    32.75  checked     9.45
+walk budget/event: assumed 22-Ir merge 1.019  measured merge 0.589  at r events 1.082  1.0x measured merge 1.401
+condition (3) events/r at 11.3 ns: stated terms 0.166  fixed terms subtracted twice 0.13  measured merge 0.096
+rescue replay walk memory at 1.838r: [16.84, 7.37, 28.1]
+1->1 contraction (B): hop 2.456 ns; issue-only events 113.1  all-in events 195.2
+out_deg==1 core (C): hop 2.456 ns; issue-only events 106.5  all-in events 174.4
+WordIET elimination 15.44 M x BM8 6.8-9.2: 105.0 142.0
+hash-intern dictionary 0.8625 M words x 65-75 ns: 56.1 64.7  per piece 1.553 M: 100.9 116.5
+per-byte LF spelling 37.39 M B x 6.65 (gallop, ckpt conv) / 12.01 (W2 conv): 248.6 449.1  per word ns 288.0
+whole 2-16 MiB cliff at the frozen line value: writes 2.31 ms x1; with equal refetch reads 4.62
+s4 line beside 0.88 MiB output (KiB): 1147

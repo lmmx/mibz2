@@ -1,0 +1,32 @@
+# Reconcile of origin/research/spi-math-foundations @ 9f1511b2 (run from any cwd; paths absolute)
+R=/home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-math-foundations
+CK=/tmp/claude-0/s/999598212557/scratchpad/ag/spi-math-foundations/research/spi-foundations   # read-only extraction
+LEAN=/tmp/claude-0/s/999598212557/scratchpad/lean/lean-4.37.1-linux/bin/lean
+UC=/tmp/claude-0/s/999598212557/scratchpad/uc/data
+git -C /home/user/mibz2 rev-parse --short=8 origin/research/spi-math-foundations        # 9f1511b2
+git -C /home/user/mibz2 show origin/research/spi-math-foundations:research/spi-foundations/lean/SpiSpec.lean | sha256sum   # e89b1796...
+cp $CK/lean/SpiSpec.lean $CK/lean/lean-toolchain $R/lean/; cp $CK/scripts/*.py $R/scripts/; cp -r $CK/bench/{src,Cargo.toml,Cargo.lock} $R/bench/
+# Lean: compile, grep, axiom audit, kernel re-check of the 11 #guard witnesses
+(cd $R/lean && $LEAN SpiSpec.lean)                                                     # exit 0, no output
+grep -nE 'sorry|admit|axiom|native_decide|ofReduceBool|unsafe|partial|implemented_by|#print|decide|#eval|extern' $R/lean/SpiSpec.lean
+(cd $R/lean && $LEAN SpiSpec_audit.lean > audit.log)        # SpiSpec.lean + '#print axioms' for all 59 theorems
+(cd $R/lean && $LEAN SpiSpec_kernel.lean > kernel.log)      # guards 6-10 by decide +kernel
+(cd $R/lean && $LEAN SpiSpec_kernel2.lean > kernel2.log)    # guards 1-5,11 through bwtOf: kernel stuck at Array.qsort (expected)
+(cd $R/lean && $LEAN SpiSpec_kernel3.lean > kernel3.log)    # guards 1,2,5,11 with literal (L,p) from an independent BWT
+python3 -I $R/scripts/ref_guards.py > $R/out/ref_guards.json                           # independent Python reference, ALL_OK True
+python3 -I $R/scripts/bounded_guards.py > $R/out/bounded_guards.txt                    # exhaustive bounded cover-guard and G1* laws
+# census reproduction (TRAIN only)
+python3 -I $R/scripts/spi_structural_census.py --data $UC --ids 0 5 10 37 90 --elim-ids 0 5 10 37 90 --out $R/out/census_comma_probe5.rerun.json
+for s in 48 97 44; do python3 -I $R/scripts/spi_structural_census.py --data $UC --sep $s --ids 0 10 20 30 40 50 60 70 80 90 --elim-ids --out $R/out/multisep_sep$s.rerun.json; done
+python3 -I $R/scripts/compare_census.py $R/out/census_comma_probe5.rerun.json $CK/out/census_comma_probe5.json   # 0 field diffs
+python3 -I $R/scripts/ledger_map.py $CK/out/census_comma_train117.json /home/user/mibz2/research/uc-intermediate/waves/W1/interval-maps/out/spi-x1-train-comma.jsonl /home/user/mibz2/research/uc-intermediate/waves/W1/interval-maps/out/fwd-x1-train-comma.jsonl
+python3 -I $R/scripts/ind_chains.py $UC $(seq -s, 0 5 115) 0,37 > $R/out/ind_chains_24.jsonl   # independent chain / locality / trie
+# E1 (standalone checkpoint crate, scratch target dir; not the main crate)
+(cd $R/bench && CARGO_TARGET_DIR=/tmp/claude-0/s/999598212557/scratchpad/agrec-smf-target cargo build --release --offline)
+T=/tmp/claude-0/s/999598212557/scratchpad/agrec-smf-target/release/spi-core-floor; CG=/tmp/claude-0/s/999598212557/scratchpad/agrec-smf-cg
+UC_DATA=$UC $T all $(seq 0 5 115)                                                      # r=1596718 n_ref=1943104 both1=1412488 heads=424730 hops=1412488
+UC_DATA=$UC valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 --cachegrind-out-file=$CG/cg_core_l2.out $T all $(seq 0 5 115)
+UC_DATA=$UC valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=2097152,16,64 --cachegrind-out-file=$CG/cg_core_l3.out $T all $(seq 0 5 115)
+python3 -I $R/scripts/price_reconcile.py $CG > $R/out/price_reconcile.json
+# Note: scripts/spi_structural_census.py is the checkpoint copy with one docstring line reworded (no code change);
+# the original is at git show origin/research/spi-math-foundations:research/spi-foundations/scripts/spi_structural_census.py

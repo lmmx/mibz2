@@ -214,3 +214,15 @@ A body file states, in this order, with formulas and the census numbers they use
   - s4 fault-traffic coupling (destination-ledger s8): if the measured +65-158 cycles a fault per GB/s transfers, a
     destination at 3.39 B/B gives back +4.7-14.9 ms x1 of first touch; a coupling-neutral destination needs
     <= 2.55-2.73 B/B. Never credited toward the bar; a destination risk only.
+- 2026-12-26 (SPI reconciliation, waves/W2/SPI-CLOSURE.md s8; checked; no frozen price changes):
+  - E1 level mapping (clarification): with `--LL=262144,4,64` the LL miss count is an **L2 miss** (served by L3 or
+    DRAM). Price D1 misses that hit L2 at 1.33 (2.87 dependent), L2 misses that hit L3 at 4.45 (14.0 dependent), L3
+    misses at 27.9 (87.8), streams 0.61 / 18.9 a line, LL write lines 0.61 (spi--check s2). Two independent
+    checkpoints priced every level one step too cheap.
+  - s4: at the frozen ~3 cycles a line the whole 2-16 MiB cliff is worth <= ~4.62 ms x1, so traffic credit cannot
+    decide a body more than ~4.6 ms from the bar; credited once. The rule has no penalty side: a larger working set's
+    induced cliff misses in other stages are uncharged and bounded by the same value.
+  - New measured primitives (E1, W2 conventions): exact branchy two-pointer merge proper 18.0 Ir + 0.242 Bcm a run =
+    1.92 ns (29.8 ms x1; a fragment of the run-graph term); per-byte LF-step spelling through run tables >= 6.65 ns a
+    byte (12.0 at W2's conversion) even with free word starts; dfs2 event split: chain step 21.6 Ir (1.107 ns issue,
+    11.24 all-in), other events 116.1 Ir.

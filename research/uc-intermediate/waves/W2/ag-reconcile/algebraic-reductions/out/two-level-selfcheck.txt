@@ -1,0 +1,5 @@
+{"id": 0, "E_fwd_S2_level1": 93348, "E2_with_S1_all_bytes": 93348, "P1_label": 51184, "r": 51184, "V1": 899931}
+
+real	0m2.768s
+user	0m2.827s
+sys	0m0.130s

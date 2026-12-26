@@ -1,0 +1,48 @@
+OK json_comma: n=20 V=3 pieces=3 D=3 Lambda=20
+OK json_comma_colon: n=20 V=6 pieces=6 D=6 Lambda=20
+OK absent_sep: n=25 V=1 pieces=1 D=1 Lambda=25
+REFUSE all_sep_periodic_refused: spi=psi_cover_mismatch full=multi_cycle
+OK all_sep_valid_cycle: n=8 V=8 pieces=8 D=8 Lambda=8
+OK single_nonsep: n=1 V=1 pieces=1 D=1 Lambda=1
+OK single_sep: n=1 V=1 pieces=1 D=1 Lambda=1
+OK repeated_words: n=18 V=6 pieces=3 D=3 Lambda=9
+OK runs_and_seps: n=20 V=4 pieces=2 D=2 Lambda=18
+OK p_extra_prefix: n=7 V=2 pieces=2 D=2 Lambda=7
+OK multisep_gap: n=18 V=6 pieces=6 D=4 Lambda=12
+OK binary_00_ff: n=15 V=4 pieces=4 D=4 Lambda=15
+REFUSE empty: spi=empty_input full=empty_input
+REFUSE bad_primary: spi=bad_primary full=bad_primary
+REFUSE ce1_two_3cycles_sum_eq_n: spi=psi_cover_mismatch full=multi_cycle
+REFUSE ce2_hidden_cycle: spi=psi_cover_mismatch full=multi_cycle
+CE3 p_extra_breaks_prefix_free: L[p]=98 isSep=false strictPrefix=true
+CE4 dom_vs_img_gap: hasDomGap=false hasImgGap=true
+'SpiFoundations.spi_tour_eq_psi_walk' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.spi_covers_all_of_single_cycle' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.sep_returnWords_prefix_free' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.lfCount_strict_mono_same_byte' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.lfCount_step_eq_add_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.returnWord_lf_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.refines_card_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.common_refinement_card_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.bwd_cells_ge_max' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.mixed_cover_width_lb' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.run_byte_mutation_distinct' depends on axioms: [propext, Classical.choice]
+'SpiFoundations.ce1_two_3cycles_sum_eq_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.ce2_hidden_cycle_witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.exists_return_le_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.firstReturnTime_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.firstReturn_left_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.firstReturn_right_inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.returnWord_eq_psiWalkBytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.returnWord_sep_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.interiorBounds_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.unionBounds_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+(#[98, 98, 44, 44, 97, 97], 1)
+true
+true
+(true, 7)
+(true, false, false)
+((0, 1), false)
+(0, false)
+A3 differential: agree 800/800 (both ok 454, both refuse 346)
+exit=0

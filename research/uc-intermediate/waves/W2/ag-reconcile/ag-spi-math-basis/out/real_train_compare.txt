@@ -1,0 +1,16 @@
+per block: probe(X) vs W1 (identity checks), then definitional differences
+  id       r walkT  V= pc=  D= Lam= nfrag= trie(p)-trie(W1) cellsF(p) fwdev(W1)  ratio cellsB(p) cells(W1)  ratio Ycf/Xcf Ytrie/X edges/r psi2==edges psi3/r psi4/r rice b/r riceKiB WtgtKiB
+   0   51184     T   T   T   T    T      T                1     73303     93348  0.785    112586    186294  0.604  0.9663  0.9542  1.2140        True  1.360  1.490    6.530    40.8   100.0
+   5   52836     T   T   T   T    T      T                1     76360     98459  0.776    123728    201578  0.614  0.9658  0.9558  1.2227        True  1.376  1.514    6.580    42.4   103.2
+  37   61994     T   T   T   T    T      T                1     88025    118916  0.740    144474    220195  0.656  0.9601  0.9519  1.2229        True  1.381  1.525    6.467    48.9   121.1
+  73   57558     T   T   T   T    T      T                1     83847    105851  0.792    126352    208621  0.606  0.9657  0.9550  1.2229        True  1.375  1.510    6.620    46.5   112.4
+  90  136178     T   T   T   T    T      T                1    206877    258008  0.802    278206    391910  0.710  0.9657  0.9553  1.2266        True  1.381  1.515    6.678   111.0   299.2
+ 115   57509     T   T   T   T    T      T                1     78354    104457  0.750    134532    212455  0.633  0.9635  0.9556  1.2040        True  1.342  1.467    6.449    45.3   112.3
+
+pooled over 6 blocks (r = 417259):
+  probe X cells_fwd / r      = 1.4542   W1 fwd_events / r = 1.8670   ratio 0.7789
+  probe X cells_bwd / r      = 2.2046   W1 origin-tracked cells / r = 3.4057   ratio 0.6473
+  dual Y / primal X (probe)  : cells_fwd 0.9647  cells_bwd 1.0202  trie 0.9547
+  trie nodes X (incl. root)  = 519039 ; W1 trie_nodes = 519033 (diff 6 = one root per block)
+  run-graph edges = psi^2 pieces: 1.2204 r ; psi^3 1.3717 r ; psi^4 1.5060 r
+  optimal per-bucket Rice target stream: 6.577 bits/run

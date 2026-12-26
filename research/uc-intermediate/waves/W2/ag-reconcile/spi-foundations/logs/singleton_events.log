@@ -1,0 +1,5 @@
+b000 r=51184 E_fwd=93348 (1.8238 r)  events in one-row trie nodes=44632 (0.8720 r, 47.8%)  rows in one-row nodes=44632 (5.0% of n)
+b037 r=61994 E_fwd=118916 (1.9182 r)  events in one-row trie nodes=55152 (0.8896 r, 46.4%)  rows in one-row nodes=55152 (6.1% of n)
+b090 r=136178 E_fwd=258008 (1.8946 r)  events in one-row trie nodes=129688 (0.9523 r, 50.3%)  rows in one-row nodes=129688 (14.4% of n)
+b110 r=60033 E_fwd=108647 (1.8098 r)  events in one-row trie nodes=50857 (0.8472 r, 46.8%)  rows in one-row nodes=50857 (5.7% of n)
+POOLED: E_fwd/r 1.8712; one-row-node events 0.9061 r (48.4%); multi-row-node events 0.9651 r; rows in one-row nodes 7.8% of n

@@ -1,0 +1,6 @@
+case 1: N 100000 m 20000 n 200000 p 174477 r 65949 r/n 0.3297 rle1_valid True
+case 2: N 200000 m 40000 n 400000 p 348929 r 131612 r/n 0.3290 rle1_valid True
+
+real	0m1.967s
+user	0m2.186s
+sys	0m0.114s

@@ -1,0 +1,10 @@
+# checkpoint bcsc-x1-deep.json (schur_deep.py, x1 TRAIN blocks 0 37 90): items sorted per run
+x1:  0 lf  dec_freq r= 51184 out/r=1.5108 sum_out_len/r=1.1139 sum_q_len/r=1.2945 sorted/r=2.4084
+x1:  0 psi dec_freq r= 51184 out/r=1.4836 sum_out_len/r=1.2458 sum_q_len/r=1.1355 sorted/r=2.3813
+x1: 37 lf  dec_freq r= 61994 out/r=1.5672 sum_out_len/r=1.1499 sum_q_len/r=1.3149 sorted/r=2.4649
+x1: 37 psi dec_freq r= 61994 out/r=1.5446 sum_out_len/r=1.2725 sum_q_len/r=1.1698 sorted/r=2.4423
+x1: 90 lf  dec_freq r=136178 out/r=1.5216 sum_out_len/r=1.1474 sum_q_len/r=1.2770 sorted/r=2.4243
+x1: 90 psi dec_freq r=136178 out/r=1.5042 sum_out_len/r=1.2382 sum_q_len/r=1.1687 sorted/r=2.4069
+pooled lf: sum_out_len/r=1.1411 sum_q_len/r=1.2900 total sorted/r=2.4312  -> x1 records 37.80 M; at 2.0 ns 75.6 ms, at MODEL radix 2.85-4.1 ns 107.7-155.0 ms
+pooled psi: sum_out_len/r=1.2483 sum_q_len/r=1.1622 total sorted/r=2.4104  -> x1 records 37.48 M; at 2.0 ns 75.0 ms, at MODEL radix 2.85-4.1 ns 106.8-153.7 ms
+checkpoint floor uses 1.113 r (block 0, lf, out-lists only) at 2.0 ns = 34.6 ms x1

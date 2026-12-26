@@ -1,0 +1,28 @@
+== 1. re-derivation of the checkpoint's conversion from its own JSON (per-run counts) ==
+psi_dec_bench          recomputed central   1784.1 [lo  1466.9, hi  2757.5]  checkpoint   1784.1 [ 1466.9,  2757.4]  issue 1014.8 vs 1014.8
+psi_inc_bench          recomputed central   1825.5 [lo  1506.5, hi  2734.3]  checkpoint   1825.5 [ 1506.5,  2734.3]  issue 1044.7 vs 1044.7
+psi_inc_bench-noflat   recomputed central   1430.3 [lo  1169.4, hi  2191.0]  checkpoint   1430.3 [ 1169.4,  2191.0]  issue 912.4 vs 912.4
+lf_dec_bench           recomputed central   1793.1 [lo  1452.6, hi  2814.2]  checkpoint   1793.2 [ 1452.7,  2814.2]  issue 1028.0 vs 1028.0
+v2_dec_bench           recomputed central    905.5 [lo   660.8, hi  1767.7]  checkpoint    905.5 [  660.8,  1767.7]  issue 529.4 vs 529.4
+v2_inc_bench           recomputed central    917.2 [lo   671.1, hi  1771.4]  checkpoint    917.2 [  671.1,  1771.3]  issue 537.9 vs 537.9
+v2_inc_norope          recomputed central    893.9 [lo   654.2, hi  1724.2]  checkpoint    893.9 [  654.2,  1724.2]  issue 520.7 vs 520.7
+
+== 2. this reconciler's measurements of v2 dec bench, blocks 0 37 73 90 ==
+cachegrind exclusive (symbol bcsc_v2): Ir/r 664.06 Bcm/r 1.8132 D1mr/r 5.2593 L2rm/r 2.1381 L3rm/r 0.7551 L3wm/r 1.1838
+   CK formula: central 903.9 [lo 660.7, hi 1758.6] ms x1 (issue 529.2, misp 102.9, L2 95.7, L3 176.1)
+   W2 formula: central 1130.6 ms x1 = issue 528.7, misp 102.9, l1miss 64.5, l2miss 95.7, l3miss 327.6, writes 11.2
+   per run 72.71 ns; per BCSC output 48.19 ns
+callgrind inclusive (bcsc_v2 + callees): Ir/r 776.97 Bcm/r 2.0028 D1mr/r 6.6105 L2rm/r 3.0360 L3rm/r 1.2443 L3wm/r 1.9097
+   CK formula: central 1147.0 [lo 769.9, hi 2555.6] ms x1 (issue 619.2, misp 113.7, L2 124.0, L3 290.2)
+   W2 formula: central 1488.0 ms x1 = issue 618.6, misp 113.7, l1miss 73.9, l2miss 124.0, l3miss 539.8, writes 18.1
+   per run 95.70 ns; per BCSC output 63.42 ns
+
+== 3. budgets ==
+admission line 53.83 ms x1 (1.0x 77.05); BCSC outputs x1 23.46 M
+  after init at the 22-Ir merge floor (17.51): 1.548 ns an output checked, 2.538 at 1.0x
+  after + the checkpoint's cheapest flat term (23.51): 1.292 ns an output checked, 2.282 at 1.0x
+
+== 4. the checkpoint's BCSC-floor, re-added ==
+init 17.51 + sort 34.64 + merge 24.05 = 76.20; + flat 6.0-15.0 = 82.2-91.2 ms x1
+  without the sort term (if arrivals could be ordered for free): 47.6-56.6 ms x1 against 53.83 checked / 77.05 at 1.0x
+v1 measured flatten+dedup(+V-expansion, guards) increment: 166.0 Ir/r, 3.399 misp/r -> 395.2 ms x1 central (issue alone 132.3) against the floor's 6.0-15.0

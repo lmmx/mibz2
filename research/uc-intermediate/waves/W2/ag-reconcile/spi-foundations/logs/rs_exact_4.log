@@ -1,0 +1,9 @@
+b000 r=51184 n_11=45183 chains=13881 hops=45183 ev=35945 br=30637 exact=true
+b037 r=61996 n_11=55294 chains=16597 hops=55294 ev=47384 br=40922 exact=true
+b073 r=57558 n_11=50488 chains=15943 hops=50488 ev=41474 br=35317 exact=true
+b090 r=136178 n_11=119374 chains=36669 hops=119374 ev=108990 br=95263 exact=true
+TOTAL r=306916 hops=270339 (0.8808r) ev=233793 (0.7617r)
+
+real	0m0.068s
+user	0m0.055s
+sys	0m0.012s

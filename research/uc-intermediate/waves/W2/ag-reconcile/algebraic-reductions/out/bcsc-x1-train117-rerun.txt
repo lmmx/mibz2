@@ -1,0 +1,6 @@
+$ bcsc-kernel UC_DATA x1 psi dec check $(seq 0 116)   [fresh build target2]
+SUMMARY blocks=117 r=7632909 final=762356 out=1.5089r other=1.2489r self=0.1602r splits=0.3653r bad=0
+$ bcsc-kernel UC_DATA x1 lf dec check $(seq 0 116)
+SUMMARY blocks=117 r=7632909 final=762356 out=1.5420r other=1.2489r self=0.1933r splits=0.2254r bad=0
+$ v2 UC_DATA x1 dec check $(seq 0 116)
+V2 blocks=117 r=7632909 final=762356 out=1.5089r other=1.2489r self=0.1602r bad=0

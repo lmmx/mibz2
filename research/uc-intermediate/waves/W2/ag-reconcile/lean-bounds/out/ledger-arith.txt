@@ -1,0 +1,9 @@
+constructor budget checked 53.83 ms x1, 1.0x 77.05
+walk budget (W2 s8.3) 29.14 ms -> 1.019 ns/event at 1.838 r; 1.874 ns/event at the N1 floor of r events
+condition (3) as written: 0.13 r events = 2.02 M x 11.3 ns = 22.8 ms <= walk 29.1; N1 (E_fwd >= r) makes 0.13 r unreachable
+per word 62.4 ns chk (89.3 1.0x); per piece max 34.66 / raw 34.13 ns chk
+run-word incidences per distinct word 41.6; budget per incidence at 62.4 ns/word 1.50 ns
+trie edges per word 22.3; events per word 33.1; budget per event at the word budget 1.88 ns
+dictionary bytes x1 37.35 M; unshared (prefix/suffix) bytes x1 12.17 M -> 4.42 ns each chk
+Patricia nodes x1 1.261 M -> 42.7 ns a node chk (needs a priced unary-path skip over the 1.154 r non-branching prefix-trie edges)
+WS: F-order u64 509.7 + lfst u32 254.8 + packed input u32 254.8 + bytes 63.7 + dictionary 153.1 + pieces 103.0 = 1339 KiB; s4 credit needs WS < 1147 KiB

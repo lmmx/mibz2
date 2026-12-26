@@ -1,0 +1,15 @@
+b000 sep=,  n=899931 r=51184 p_psi=51184 mseg=62138 out1=0.903 in1=0.921 11=0.883 | V=31118 p_psi_X=4596 r_L_X=5253 p_lf_X=4596 p_psi_Y=4596 D=2895 wc=2895 Lam=120673 s1D=0.801 s1L=0.781 | E_fwd=1.824r E_lit=0.000r nodes=1.177r | breaks: nx=0.000r step=0.520r pref=0.304r orig=0.000r | pk={1: 1.0, 2: 1.21, 4: 1.49, 8: 1.93}
+b037 sep=,  n=900000 r=61994 p_psi=61994 mseg=75814 out1=0.906 in1=0.929 11=0.892 | V=28886 p_psi_X=5745 r_L_X=6348 p_lf_X=5745 p_psi_Y=5745 D=3590 wc=3590 Lam=153667 s1D=0.847 s1L=0.833 | E_fwd=1.918r E_lit=0.000r nodes=1.145r | breaks: nx=0.000r step=0.576r pref=0.342r orig=0.000r | pk={1: 1.0, 2: 1.22, 4: 1.52, 8: 2.0}
+b090 sep=,  n=899934 r=136178 p_psi=136178 mseg=167030 out1=0.895 in1=0.920 11=0.877 | V=30534 p_psi_X=11687 r_L_X=13258 p_lf_X=11687 p_psi_Y=11699 D=7895 wc=7895 Lam=306920 s1D=0.798 s1L=0.817 | E_fwd=1.895r E_lit=0.000r nodes=1.238r | breaks: nx=0.000r step=0.701r pref=0.193r orig=0.000r | pk={1: 1.0, 2: 1.23, 4: 1.51, 8: 1.95}
+b110 sep=,  n=900000 r=60033 p_psi=60033 mseg=72373 out1=0.909 in1=0.930 11=0.895 | V=28978 p_psi_X=5448 r_L_X=5887 p_lf_X=5448 p_psi_Y=5448 D=3143 wc=3143 Lam=147154 s1D=0.834 s1L=0.822 | E_fwd=1.810r E_lit=0.000r nodes=1.095r | breaks: nx=0.000r step=0.507r pref=0.303r orig=0.000r | pk={1: 1.0, 2: 1.21, 4: 1.47, 8: 1.9}
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-foundations/out/census_structure.json (16 rows)
+
+=== POOLED SUMMARY ===
+sep=, : p_psi/r=1.0000 mseg/r=1.2197 out1/r=0.9010 in1/r=0.9242 11/r=0.8842 p_psi_X/r=0.0888 r_L_X/r=0.0994 wc==D=True p_psi_X==p_psi_Y=False p_psi_X==r_L_X=-3270 E_fwd/r=1.8712 E_ch/r=1.8712 nodes/r=1.1812 [nx=0.0000 step=0.6084 pref=0.2628 orig=0.0000] Lam/r=2.3544 s1D=0.8147 s1L=0.8152 p_Q=3.00 pk/r={1: 1.0, 2: 1.22, 4: 1.504, 8: 1.949}
+sep=: : p_psi/r=1.0000 mseg/r=1.2197 out1/r=0.8986 in1/r=0.9205 11/r=0.8815 p_psi_X/r=0.0998 r_L_X/r=0.1091 wc==D=True p_psi_X==p_psi_Y=False p_psi_X==r_L_X=-2871 E_fwd/r=2.2864 E_ch/r=2.2864 nodes/r=1.4411 [nx=0.0000 step=0.7968 pref=0.4896 orig=0.0000] Lam/r=2.1912 s1D=0.8118 s1L=0.8403 p_Q=2.50 pk/r={1: 1.0, 2: 1.22, 4: 1.504, 8: 1.949}
+sep=,:: p_psi/r=1.0000 mseg/r=1.2197 out1/r=0.8915 in1/r=0.9138 11/r=0.8748 p_psi_X/r=0.1151 r_L_X/r=0.1226 wc==D=True p_psi_X==p_psi_Y=False p_psi_X==r_L_X=-2317 E_fwd/r=1.6271 E_ch/r=1.6271 nodes/r=1.0230 [nx=0.0000 step=0.4328 pref=0.1943 orig=0.0000] Lam/r=1.6332 s1D=0.7654 s1L=0.8243 p_Q=572.25 pk/r={1: 1.0, 2: 1.22, 4: 1.504, 8: 1.949}
+sep=" : p_psi/r=1.0000 mseg/r=1.2197 out1/r=0.8958 in1/r=0.9191 11/r=0.8801 p_psi_X/r=0.1197 r_L_X/r=0.1275 wc==D=True p_psi_X==p_psi_Y=False p_psi_X==r_L_X=-2431 E_fwd/r=1.5054 E_ch/r=1.5054 nodes/r=0.9865 [nx=0.0000 step=0.2977 pref=0.2077 orig=0.0000] Lam/r=1.5072 s1D=0.7634 s1L=0.8093 p_Q=2.00 pk/r={1: 1.0, 2: 1.22, 4: 1.504, 8: 1.949}
+
+real	0m5.629s
+user	0m5.671s
+sys	0m0.208s

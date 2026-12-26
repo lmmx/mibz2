@@ -1,0 +1,8 @@
+$ python3 -I scripts/patch_final_n.py synth-xp-fk2/synth-45.spi patched/synth-45.spi 24148  (file renamed so ck's T lookup synth/b0045.T resolves)
+$ ck/target/checked/release/spi-check-ck spi-b patched/synth-45.spi
+vm_split rle1_us 78 wire_us 22
+
+thread 'main' (25252) panicked at src/main.rs:1289:89:
+chase refused
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+rc=101

@@ -1,0 +1,25 @@
+== W2 fk2 (guarded B1) xport on adv2
+{"id":1,"sset":"adv","n":450000,"admitted":true,"refused":true,"events":88867}
+
+real	0m0.009s
+user	0m0.006s
+sys	0m0.004s
+== W2 fk2 (guarded B1) xport on adv3
+{"id":1,"sset":"adv","n":900000,"admitted":true,"refused":true,"events":40935}
+
+real	0m0.012s
+user	0m0.009s
+sys	0m0.003s
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+{"id":2,"sset":"adv","n":125000,"admitted":true,"refused":true,"events":83072}
+{"id":3,"sset":"adv","n":150000,"admitted":true,"refused":true,"events":83072}
+{"id":4,"sset":"adv","n":200000,"admitted":true,"refused":true,"events":83072}
+{"id":5,"sset":"adv","n":300000,"admitted":true,"refused":true,"events":83072}
+{"id":1,"sset":"adv","n":112500,"admitted":true,"refused":false,"r":65934,"V":28625,"events":108126,"pieces":28176,"walk_order_inversions":80,"words":121,"lambda":13047,"max_word":12501,"max_top":51954,"g1":true,"covered_ok":true,"own_exact":true,"final_n":421696,"crc_t":2423342789,"crc":2423342789}
+
+thread 'main' (26686) panicked at src/main.rs:1194:36:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+vm_split rle1_us 513 wire_us 171
+{"mode":"spi-b","file":"/tmp/claude-0/s/999598212557/scratchpad/agr-alg/xp/adv/adv-1.spi","exact":true,"len":421696,"crc":2423342789,"V":28625,"bits":15,"pieces":28176,"D":121,"lam":13047,"arena":323320,"rle_hits":2503,"pages":170,"n":112500,"vm_us":[171,59,346],"vm_total_us":3523}
+fails 0 evict 1

@@ -1,0 +1,4 @@
+blocks 24
+entries/blk 6698.0  distinct/blk 3710.5  ratio 1.805
+arena KiB/blk 245.4  Lambda KiB/blk 154.4  ratio 1.589
+chain_arena KiB/blk 74.8  (bytes/r 1.1506 with r=1596718)

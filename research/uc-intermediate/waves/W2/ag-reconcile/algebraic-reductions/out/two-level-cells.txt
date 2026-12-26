@@ -1,0 +1,9 @@
+{"id": 0, "r": 51184, "E_fwd_S1": 73577, "E_fwd_S2": 93348, "V1": 244241, "V2": 31118, "P1_label": 6413, "E2_cells": 16990, "visited": 244241, "terminated": 31118, "depth_max": 19}
+{"id": 10, "r": 52293, "E_fwd_S1": 76664, "E_fwd_S2": 93345, "V1": 248764, "V2": 31799, "P1_label": 6092, "E2_cells": 15555, "visited": 248764, "terminated": 31799, "depth_max": 19}
+{"id": 37, "r": 61994, "E_fwd_S1": 90274, "E_fwd_S2": 118916, "V1": 239213, "V2": 28886, "P1_label": 8484, "E2_cells": 22774, "visited": 239213, "terminated": 28886, "depth_max": 19}
+{"id": 73, "r": 57558, "E_fwd_S1": 82538, "E_fwd_S2": 105851, "V1": 248568, "V2": 31577, "P1_label": 7594, "E2_cells": 20149, "visited": 248568, "terminated": 31577, "depth_max": 19}
+{"blocks": 4, "r": 223029, "E_fwd_S1_over_r": 1.4484797941074927, "E2_cells_over_r": 0.3383775204121437, "two_level_forward_events_over_r": 1.7868573145196365, "one_level_E_fwd_comma_over_r": 1.8448721915087276, "checkpoint_lb_E_fwd_S1_plus_V1_over_r": 5.846051410354708, "V1_over_r": 4.397571616247214, "P1_label_over_r": 0.12815822157656628}
+
+real	0m6.523s
+user	0m6.675s
+sys	0m0.040s

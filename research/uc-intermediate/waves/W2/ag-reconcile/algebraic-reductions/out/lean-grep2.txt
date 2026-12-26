@@ -1,0 +1,6 @@
+# grep -nwE 'sorry|admit|axiom|native_decide|ofReduceBool|unsafe|partial|implemented_by|extern|opaque' SPI.lean
+4:Self-contained Lean 4.37.1 formalization (zero external dependencies, zero `sorry`,
+14:Main proved results (zero `sorry`, zero stubs, standard Lean axioms only):
+# grep -nE 'decide' (Bool decide only; no native_decide):
+14
+0

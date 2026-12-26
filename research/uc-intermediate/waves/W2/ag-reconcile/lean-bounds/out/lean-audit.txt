@@ -1,0 +1,10 @@
+'SpiFoundations.unionBounds_nodup' depends on axioms: [propext, Classical.choice, Quot.sound]
+(#[98, 98, 44, 44, 97, 97], 1)
+true
+true
+(true, 7)
+(true, false, false)
+((0, 1), false)
+(0, false)
+A3 differential: agree 800/800 (both ok 454, both refuse 346)
+exit=0

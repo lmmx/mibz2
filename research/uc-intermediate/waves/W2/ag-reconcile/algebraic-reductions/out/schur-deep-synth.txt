@@ -1,0 +1,23 @@
+[synth:16] dir=lf  ord=dec_freq     r=  6431 final=  3864 out=1.877r other=0.493r splits=0.605r maxL=1.000r nonmono=0 maxOut=834 maxQ=800 selfR=25 exact=True
+[synth:16] dir=lf  ord=dec_init_out r=  6431 final=  3864 out=1.877r other=0.493r splits=0.605r maxL=1.000r nonmono=0 maxOut=834 maxQ=800 selfR=25 exact=None
+[synth:16] dir=lf  ord=inc_freq     r=  6431 final=  3864 out=4.302r other=0.624r splits=0.242r maxL=1.000r nonmono=0 maxOut=834 maxQ=1208 selfR=37 exact=None
+[synth:16] dir=psi ord=dec_freq     r=  6431 final=  3864 out=2.803r other=0.493r splits=0.345r maxL=1.000r nonmono=0 maxOut=1208 maxQ=834 selfR=25 exact=True
+[synth:16] dir=psi ord=dec_init_out r=  6431 final=  3864 out=3.204r other=0.680r splits=1.025r maxL=1.000r nonmono=0 maxOut=1209 maxQ=443 selfR=37 exact=None
+[synth:16] dir=psi ord=inc_freq     r=  6431 final=  3864 out=3.148r other=0.624r splits=0.839r maxL=1.000r nonmono=0 maxOut=1209 maxQ=834 selfR=37 exact=None
+[synth:30] dir=lf  ord=dec_freq     r= 27050 final= 19596 out=1.100r other=0.185r splits=0.280r maxL=1.000r nonmono=0 maxOut=7580 maxQ=8316 selfR=2 exact=True
+[synth:30] dir=lf  ord=dec_init_out r= 27050 final= 19596 out=1.113r other=0.198r splits=0.280r maxL=1.000r nonmono=0 maxOut=7580 maxQ=8675 selfR=2 exact=None
+[synth:30] dir=lf  ord=inc_freq     r= 27050 final= 19596 out=1.098r other=0.183r splits=0.280r maxL=1.000r nonmono=0 maxOut=7580 maxQ=8675 selfR=2 exact=None
+[synth:30] dir=psi ord=dec_freq     r= 27050 final= 19596 out=1.073r other=0.185r splits=0.518r maxL=1.000r nonmono=0 maxOut=10524 maxQ=5342 selfR=2 exact=True
+[synth:30] dir=psi ord=dec_init_out r= 27050 final= 19596 out=1.073r other=0.185r splits=0.518r maxL=1.000r nonmono=0 maxOut=10524 maxQ=5342 selfR=2 exact=None
+[synth:30] dir=psi ord=inc_freq     r= 27050 final= 19596 out=1.071r other=0.183r splits=0.516r maxL=1.000r nonmono=0 maxOut=10883 maxQ=5342 selfR=2 exact=None
+[synth:36] dir=lf  ord=dec_freq     r=109762 final= 60281 out=7.439r other=0.245r splits=0.265r maxL=1.000r nonmono=0 maxOut=38254 maxQ=28642 selfR=224821 exact=True
+[synth:36] dir=lf  ord=dec_init_out r=109762 final= 60281 out=7.439r other=0.245r splits=0.265r maxL=1.000r nonmono=0 maxOut=38254 maxQ=28642 selfR=224821 exact=None
+[synth:36] dir=lf  ord=inc_freq     r=109762 final= 60281 out=7.443r other=0.246r splits=0.265r maxL=1.000r nonmono=0 maxOut=38451 maxQ=28636 selfR=243645 exact=None
+[synth:36] dir=psi ord=dec_freq     r=109762 final= 60281 out=7.431r other=0.245r splits=0.339r maxL=1.000r nonmono=0 maxOut=42675 maxQ=24596 selfR=224821 exact=True
+[synth:36] dir=psi ord=dec_init_out r=109762 final= 60281 out=7.431r other=0.245r splits=0.339r maxL=1.000r nonmono=0 maxOut=42675 maxQ=24596 selfR=224821 exact=None
+[synth:36] dir=psi ord=inc_freq     r=109762 final= 60281 out=7.433r other=0.246r splits=0.339r maxL=1.000r nonmono=0 maxOut=42727 maxQ=24510 selfR=243645 exact=None
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/algebraic-reductions/out/schur-deep-synth.json
+
+real	1m4.860s
+user	1m4.576s
+sys	0m0.560s

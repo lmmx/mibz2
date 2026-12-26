@@ -1,0 +1,50 @@
+
+=== SUMMARY ===
+{
+  "sset": "x1",
+  "sep": 97,
+  "blocks": 10,
+  "elapsed_s": 10.19,
+  "tot_n": 8999650,
+  "tot_r": 701341,
+  "n_ref_over_r": 1.2225279856731603,
+  "out1_over_r": 0.9053841141470411,
+  "in1_over_r": 0.9284071514427361,
+  "both1_over_r": 0.8863177826478132,
+  "both1_nonsep_over_r": 0.8712823006212385,
+  "core_nonsep_over_r": 0.12871769937876154,
+  "V_over_r": 0.7157245904631271,
+  "r_c_over_r": 0.017212739594576674,
+  "p_self_over_r": 0.10298984374220244,
+  "p_self_over_D": 1.6276308080580468,
+  "p_word_only_over_r": 0.06327592426508645,
+  "D_over_r": 0.06327592426508645,
+  "lambda_over_r": 2.747168638365645,
+  "n_trie_over_r": 1.6462419849973122,
+  "n_patricia_over_r": 0.09098712323962238,
+  "q_pieces_dist": {
+    "3": 9,
+    "2": 1
+  },
+  "all_single_cycle": true,
+  "g1_star_refusals": 1,
+  "deg_hist_capped4": {
+    "in1_out1": 621611,
+    "in1_out2": 19605,
+    "in1_out3": 3890,
+    "in1_out4": 6024,
+    "in2_out1": 11099,
+    "in2_out2": 27210,
+    "in2_out3": 1750,
+    "in2_out4": 759,
+    "in3_out1": 1226,
+    "in3_out2": 1261,
+    "in3_out3": 2424,
+    "in3_out4": 626,
+    "in4_out1": 1047,
+    "in4_out2": 593,
+    "in4_out3": 555,
+    "in4_out4": 1661
+  },
+  "elim_summary": {}
+}

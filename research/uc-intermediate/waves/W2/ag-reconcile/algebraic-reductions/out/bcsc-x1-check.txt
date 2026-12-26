@@ -1,0 +1,46 @@
+# Rust BCSC kernels (copy of d7822bc1 bcsc-kernel, sha256 main.rs c73ccec0..., v2.rs 0a0eb756...), built: CARGO_TARGET_DIR=/tmp/claude-0/s/999598212557/scratchpad/agr-alg/target cargo build --release --offline
+$ bcsc-kernel UC_DATA x1 psi dec check 0 10 37 73 90
+x1:0 r=51184 V=31118 final=5253 out=1.484r other=1.215r ok=true exact_t=true
+x1:10 r=52293 V=31799 final=5078 out=1.491r other=1.225r ok=true exact_t=true
+x1:37 r=61994 V=28886 final=6348 out=1.545r other=1.284r ok=true exact_t=true
+x1:73 r=57558 V=31577 final=6082 out=1.519r other=1.245r ok=true exact_t=true
+x1:90 r=136178 V=30534 final=13258 out=1.504r other=1.243r ok=true exact_t=true
+SUMMARY blocks=5 r=359207 final=36019 out=1.5086r other=1.2439r self=0.1644r splits=0.3532r bad=0
+
+real	0m0.098s
+user	0m0.098s
+sys	0m0.001s
+$ bcsc-kernel UC_DATA x1 psi inc check 0 10 37 73 90
+x1:0 r=51184 V=31118 final=5253 out=1.542r other=1.163r ok=true exact_t=true
+x1:10 r=52293 V=31799 final=5078 out=1.519r other=1.105r ok=true exact_t=true
+x1:37 r=61994 V=28886 final=6348 out=1.565r other=1.114r ok=true exact_t=true
+x1:73 r=57558 V=31577 final=6082 out=1.543r other=1.102r ok=true exact_t=true
+x1:90 r=136178 V=30534 final=13258 out=1.517r other=1.133r ok=true exact_t=true
+SUMMARY blocks=5 r=359207 final=36019 out=1.5333r other=1.1249r self=0.3081r splits=0.3844r bad=0
+
+real	0m0.103s
+user	0m0.098s
+sys	0m0.004s
+$ bcsc-kernel UC_DATA x1 lf dec check 0 10 37 73 90
+x1:0 r=51184 V=31118 final=5253 out=1.511r other=1.215r ok=true exact_t=true
+x1:10 r=52293 V=31799 final=5078 out=1.522r other=1.225r ok=true exact_t=true
+x1:37 r=61994 V=28886 final=6348 out=1.567r other=1.284r ok=true exact_t=true
+x1:73 r=57558 V=31577 final=6082 out=1.552r other=1.245r ok=true exact_t=true
+x1:90 r=136178 V=30534 final=13258 out=1.522r other=1.243r ok=true exact_t=true
+SUMMARY blocks=5 r=359207 final=36019 out=1.5328r other=1.2439r self=0.1886r splits=0.2342r bad=0
+
+real	0m0.103s
+user	0m0.091s
+sys	0m0.012s
+$ v2 UC_DATA x1 dec check 0 10 37 73 90
+V2 blocks=5 r=359207 final=36019 out=1.5086r other=1.2439r self=0.1644r bad=0
+
+real	0m0.086s
+user	0m0.067s
+sys	0m0.019s
+$ v2 UC_DATA x1 inc check 0 10 37 73 90
+V2 blocks=5 r=359207 final=36019 out=1.5333r other=1.1249r self=0.3081r bad=0
+
+real	0m0.087s
+user	0m0.064s
+sys	0m0.024s

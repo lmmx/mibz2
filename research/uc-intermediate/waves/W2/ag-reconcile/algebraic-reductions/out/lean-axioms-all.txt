@@ -1,0 +1,31 @@
+'SPI.lf_lt_lf_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_run_translate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_mem_bucket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_mono_on_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_sub_bucketStart_eq_rank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.psi_iter_lt_of_same_prefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.absent_sep_singleton' depends on axioms: [propext]
+'SPI.elimChain_isFirstReturn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.elimChainWord_eq_rawWord' depends on axioms: [propext, Quot.sound]
+'SPI.singleCycle_exact_period' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.common_refinement_bounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.iterFn_succ_right' does not depend on any axioms
+'SPI.iterFn_add' depends on axioms: [propext]
+'SPI.countFin_lfPred_eq_lfVal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lfVal_lt_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.lf_step_const_L' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.psi_mono_of_eq_F_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.origPtr_retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.IsFirstReturn.unique' does not depend on any axioms
+'SPI.tower_one_step' does not depend on any axioms
+'SPI.tower_two_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.rawWord_add' depends on axioms: [propext, Quot.sound]
+'SPI.sortedUnion_add_sortedInter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.sortedUnion_ge_left' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SPI.sortedUnion_ge_right' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m1.553s
+user	0m2.574s
+sys	0m0.124s
+exit=0

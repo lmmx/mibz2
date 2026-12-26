@@ -1,0 +1,36 @@
+f_order_count_pass tot_units 1702585 1702585
+  Ir           ckpt 29.013321 repro 29.013321 rel +0.0000%
+  Bc           ckpt 8.001163 repro 8.001163 rel +0.0000%
+  Bcm          ckpt 0.000140 repro 0.000142 rel +0.8368%
+  D1mr         ckpt 0.157394 repro 0.157265 rel -0.0817%
+  D1mw         ckpt 0.137277 repro 0.137197 rel -0.0578%
+  L2mr         ckpt 0.149387 repro 0.149464 rel +0.0515%
+  L2mw         ckpt 0.128022 repro 0.128026 rel +0.0028%
+  L3mr         ckpt 0.000000 repro 0.000000 rel +0.0000%
+  L3mw         ckpt 0.025002 repro 0.025002 rel +0.0000%
+  ns_total_mlp ckpt 1.699930 repro 1.700037 rel +0.0063%
+  ns_total_dep ckpt 1.929986 repro 1.930211 rel +0.0117%
+compact_4b_merge tot_units 1702585 1702585
+  Ir           ckpt 62.598311 repro 62.598311 rel +0.0000%
+  Bc           ckpt 16.002273 repro 16.002273 rel +0.0000%
+  Bcm          ckpt 0.236228 repro 0.236225 rel -0.0015%
+  D1mr         ckpt 0.345813 repro 0.345491 rel -0.0932%
+  D1mw         ckpt 0.790161 repro 0.790179 rel +0.0023%
+  L2mr         ckpt 0.339341 repro 0.339286 rel -0.0161%
+  L2mw         ckpt 0.337157 repro 0.337146 rel -0.0033%
+  L3mr         ckpt 0.000000 repro 0.000000 rel +0.0000%
+  L3mw         ckpt 0.050004 repro 0.050004 rel +0.0000%
+  ns_total_mlp ckpt 4.549093 repro 4.549008 rel -0.0019%
+  ns_total_dep ckpt 5.071679 repro 5.071509 rel -0.0033%
+oracle_dict_spell_4b tot_units 4214815 4214815
+  Ir           ckpt 63.590005 repro 63.590005 rel +0.0000%
+  Bc           ckpt 11.421256 repro 11.421256 rel +0.0000%
+  Bcm          ckpt 0.580308 repro 0.580314 rel +0.0010%
+  D1mr         ckpt 3.984316 repro 3.983047 rel -0.0319%
+  D1mw         ckpt 0.015633 repro 0.015634 rel +0.0076%
+  L2mr         ckpt 1.340622 repro 1.340818 rel +0.0146%
+  L2mw         ckpt 0.015608 repro 0.015617 rel +0.0562%
+  L3mr         ckpt 0.000000 repro 0.000000 rel +0.0000%
+  L3mw         ckpt 0.001338 repro 0.001339 rel +0.0177%
+  ns_total_mlp ckpt 7.157776 repro 7.158058 rel +0.0039%
+  ns_total_dep ckpt 9.222334 repro 9.222917 rel +0.0063%

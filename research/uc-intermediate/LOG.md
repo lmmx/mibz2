@@ -95,3 +95,23 @@
 ## 2026-12-26 SPI reconciliation launched
 
 - Owner instruction to reconcile six independent separator-parse checkpoints (refs and tips in waves/W2/ag-reconcile/STATE.md) with W2; run wf_ca231cfb-0ad (6 readers, reconciler, checker). W3 will not reopen interval-dictionary variants.
+
+## 2026-12-26 SPI closed (reconciliation with six independent checkpoints)
+
+- wf_ca231cfb-0ad completed: 6 readers (one per checkpoint), reconciler, adversarial checker; 8 agents, 0 errors,
+  ~67 min. Lean 4.37.1 installed from the official release; every checkpoint file recompiled (exit 0, only propext,
+  Classical.choice, Quot.sound; no sorry); 11 #guard witnesses re-proved with decide +kernel.
+- No exact net survivor. Best complete exact malformed-safe constructor remains W2's guarded B1, 393.16 ms x1, checked
+  -431.33; no checkpoint has a cheaper complete constructor (merge-proper substitution 359.18; best checkpoint
+  composite 181.80 with an assumed core, -156.56). Count-based closure: E_fwd >= r (counting lemma in four Lean files,
+  argued instantiation) x 11.07 ns all-in = 172.13 ms walk alone. The checker's M1: issue-only counting does not close
+  at r events (chain steps 21.6 Ir; +52.10 / +13.33); the closure rests on measured all-in prices. M2: R1's walk
+  budget is 1.02 ns an event at a 22-Ir merge (0.589 at the measured merge).
+- Semantics unified across the six models (conventions resolved); 15 counterexample phenomena in four groups (cycle
+  structure, RLE1 orientation, wrap word, resource bounds); every one covered by a W2 guard or harmless; one W2
+  harness defect (oracle-only assertion before the chase guard); two checkpoint prototype defects.
+- Records: waves/W2/SPI-CLOSURE.md (scoped bounds, counterexamples, mathematics preserved, non-claims incl. no
+  universal inverse-BWT impossibility, errata to frozen W2 files, destination ledger: SPI 0 ms incremental, no route);
+  CLOSURES.md addendum; MODEL Corrections (E1 level mapping, s4 cliff value and penalty side, new primitives).
+- Remaining genuinely different mechanism: copy-length acquisition for the anchored copy-phrase parse (W3-S1), with
+  premise, cost window and falsifier in SPI-CLOSURE s9. Not launched in this session.

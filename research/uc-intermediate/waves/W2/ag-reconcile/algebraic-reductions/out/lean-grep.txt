@@ -1,0 +1,13 @@
+4:Self-contained Lean 4.37.1 formalization (zero external dependencies, zero `sorry`,
+14:Main proved results (zero `sorry`, zero stubs, standard Lean axioms only):
+59:  countFin n (fun j => decide (L j < L i)) +
+60:  countFin n (fun j => decide (L j = L i ∧ j.val < i.val))
+63:  decide (L j < L i ∨ (L j = L i ∧ j.val < i.val))
+69:      xs.countP (fun j => decide (L j < L i ∨ (L j = L i ∧ j.val < i.val))) =
+70:      xs.countP (fun j => decide (L j < L i)) +
+71:      xs.countP (fun j => decide (L j = L i ∧ j.val < i.val)) from this (List.finRange n)
+255:  countFin n (fun j => decide (L j < c))
+258:  countFin n (fun j => decide (L j = c))
+269:      (fun j => decide (L j = L i ∧ j.val < i.val))
+270:      (fun j => decide (L j = L i)) i
+284:      countFin n (fun j => decide (L j = L i ∧ j.val < i.val)) := by

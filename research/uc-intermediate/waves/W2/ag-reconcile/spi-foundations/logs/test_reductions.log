@@ -1,0 +1,57 @@
+=== 1. X-ABSORBING INTERVAL DOUBLING (sep = ',') ===
+b000 (r=51184, rounds=10, sum_p_act=358171 = 7.00r, sum_p_tot=1191110 = 23.27r):
+   dist=   1: p_act=  51346 (1.00r)  p_tot=  51614 (1.01r)  act=96.54%
+   dist=   2: p_act=  60958 (1.19r)  p_tot=  62452 (1.22r)  act=89.63%
+   dist=   4: p_act=  67309 (1.32r)  p_tot=  76357 (1.49r)  act=82.71%
+   dist=   8: p_act=  69789 (1.36r)  p_tot=  96653 (1.89r)  act=69.09%
+   dist=  16: p_act=  61174 (1.20r)  p_tot= 119484 (2.33r)  act=44.62%
+   dist=  32: p_act=  36574 (0.71r)  p_tot= 137699 (2.69r)  act=20.35%
+   dist=  64: p_act=   7944 (0.16r)  p_tot= 150833 (2.95r)  act= 5.33%
+   dist= 128: p_act=   2940 (0.06r)  p_tot= 164140 (3.21r)  act= 1.00%
+   dist= 256: p_act=    137 (0.00r)  p_tot= 165909 (3.24r)  act= 0.03%
+   dist= 512: p_act=      0 (0.00r)  p_tot= 165969 (3.24r)  act= 0.00%
+b037 (r=61994, rounds=10, sum_p_act=453235 = 7.31r, sum_p_tot=1475487 = 23.80r):
+   dist=   1: p_act=  62183 (1.00r)  p_tot=  62477 (1.01r)  act=96.79%
+   dist=   2: p_act=  74599 (1.20r)  p_tot=  76171 (1.23r)  act=90.37%
+   dist=   4: p_act=  83287 (1.34r)  p_tot=  94276 (1.52r)  act=83.95%
+   dist=   8: p_act=  87508 (1.41r)  p_tot= 121936 (1.97r)  act=71.21%
+   dist=  16: p_act=  78418 (1.26r)  p_tot= 157523 (2.54r)  act=46.86%
+   dist=  32: p_act=  47261 (0.76r)  p_tot= 179281 (2.89r)  act=20.45%
+   dist=  64: p_act=  14349 (0.23r)  p_tot= 189736 (3.06r)  act= 5.19%
+   dist= 128: p_act=   5555 (0.09r)  p_tot= 197687 (3.19r)  act= 1.37%
+   dist= 256: p_act=     75 (0.00r)  p_tot= 198173 (3.20r)  act= 0.02%
+   dist= 512: p_act=      0 (0.00r)  p_tot= 198227 (3.20r)  act= 0.00%
+b090 (r=136178, rounds=10, sum_p_act=938108 = 6.89r, sum_p_tot=2905400 = 21.34r):
+   dist=   1: p_act= 137064 (1.01r)  p_tot= 138421 (1.02r)  act=96.61%
+   dist=   2: p_act= 162958 (1.20r)  p_tot= 168566 (1.24r)  act=89.82%
+   dist=   4: p_act= 181165 (1.33r)  p_tot= 206882 (1.52r)  act=83.04%
+   dist=   8: p_act= 188108 (1.38r)  p_tot= 262235 (1.93r)  act=69.55%
+   dist=  16: p_act= 161190 (1.18r)  p_tot= 322916 (2.37r)  act=44.19%
+   dist=  32: p_act=  87708 (0.64r)  p_tot= 350537 (2.57r)  act=18.39%
+   dist=  64: p_act=  15426 (0.11r)  p_tot= 360927 (2.65r)  act= 3.13%
+   dist= 128: p_act=   4450 (0.03r)  p_tot= 364550 (2.68r)  act= 0.83%
+   dist= 256: p_act=     39 (0.00r)  p_tot= 365183 (2.68r)  act= 0.01%
+   dist= 512: p_act=      0 (0.00r)  p_tot= 365183 (2.68r)  act= 0.00%
+
+=== 2. INTERVAL-GRAPH 1->1 CHAIN CONTRACTION & DEG-1 ELIMINATION (sep = ',') ===
+b000: r=51184 mseg=62138 (1.214r) r_x=268 (0.005r) | 1->1=45183 (0.883r) chains=13881 max=41 mean=3.26 surv_nodes=6001 (0.117r) surv_edges=16955 (0.331r) | deg1_elim=47785 (0.934r) splices=56375 (1.101r) rem=3399 (0.066r, nonx=3131) rem_edges=14353 (0.280r)
+b037: r=61994 mseg=75814 (1.223r) r_x=294 (0.005r) | 1->1=55293 (0.892r) chains=16596 max=40 mean=3.33 surv_nodes=6701 (0.108r) surv_edges=20521 (0.331r) | deg1_elim=58193 (0.939r) splices=70047 (1.130r) rem=3801 (0.061r, nonx=3507) rem_edges=17621 (0.284r)
+b090: r=136178 mseg=167030 (1.227r) r_x=1357 (0.010r) | 1->1=119374 (0.877r) chains=36669 max=42 mean=3.26 surv_nodes=16804 (0.123r) surv_edges=47656 (0.350r) | deg1_elim=126893 (0.932r) splices=147964 (1.087r) rem=9285 (0.068r, nonx=7928) rem_edges=40137 (0.295r)
+
+=== 3. SINGLETON VS REPEATED WORD FACTORIZATION (sep = ',') ===
+b000: V=31118 D=2895 Lam=120673 | D_rep=577 (19.9%) Lam_rep=26461 (21.9%, 25.8 KiB) V_rep=28800 (92.5%) bytes_rep=89.5% mean_len(rep=45.86, s1=40.64)
+b037: V=28886 D=3590 Lam=153667 | D_rep=551 (15.3%) Lam_rep=25706 (16.7%, 25.1 KiB) V_rep=25847 (89.5%) bytes_rep=85.8% mean_len(rep=46.65, s1=42.11)
+b090: V=30534 D=7895 Lam=306920 | D_rep=1597 (20.2%) Lam_rep=56235 (18.3%, 54.9 KiB) V_rep=24236 (79.4%) bytes_rep=72.1% mean_len(rep=35.21, s1=39.8)
+
+=== 4. NON-JSON REAL PROSE FIXTURE (tests/fixtures/induction-prose.txt) ===
+   space     : n=12745 r=6695 V=2180 p_psi_X=1834 Q_runs=3 D=1692 Lam=12002 doub_rounds=8 sum_p_act=15564 (2.32r)
+   comma     : n=12745 r=6695 V=225 p_psi_X=222 Q_runs=3 D=222 Lam=12644 doub_rounds=10 sum_p_act=58120 (8.68r)
+   dot       : n=12745 r=6695 V=242 p_psi_X=231 Q_runs=3 D=238 Lam=12560 doub_rounds=11 sum_p_act=62252 (9.3r)
+   z_rare    : n=12745 r=6695 V=4 p_psi_X=3 Q_runs=2 D=4 Lam=12600 doub_rounds=13 sum_p_act=132468 (19.79r)
+   nul_absent: n=12745 r=6695 V=1 p_psi_X=1 Q_runs=1 D=1 Lam=3395 doub_rounds=13 sum_p_act=145372 (21.71r)
+
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-foundations/out/reductions.json
+
+real	0m3.213s
+user	0m3.316s
+sys	0m0.176s

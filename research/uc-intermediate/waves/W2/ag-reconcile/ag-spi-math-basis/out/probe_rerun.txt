@@ -1,0 +1,57 @@
+=== A/B/C/D: SPI Generic Exactness, Monotone-Bucket Entropy, and Psi^k Contraction ===
+
+--- C: Primal X_c vs Dual Y_c Exactness & Structural Counts ---
+case                           n      r side      V pieces   words     Lam    trie  fwd_ev  bwd_c  ok/g1
+induction-prose (real)     12745   6695  X_c   2180   1935    1009    7864    5014    8199   8683 ok/-
+induction-prose (real)     12745   6695  Y_c   2179   1934    1008    7864    4008    7987   8872 ok/-
+src/open.rs 32K (real)     32768  10437  X_c    677    543     455   30036   26644   28203  27439 ok/-
+src/open.rs 32K (real)     32768  10437  Y_c    677    543     455   30036   26191   28064  27567 ok/-
+wikidata-like JSON 32K     32768   2967  X_c   1379    986     571   10828    3818    5469  10169 ok/-
+wikidata-like JSON 32K     32768   2967  Y_c   1379    986     571   10828    3249    4906  10523 ok/-
+random binary 16K          16384  16251  X_c     74     74      73   16383   16363   16384  16383 ok/-
+random binary 16K          16384  16251  Y_c     74     74      73   16383   16292   16383  16384 ok/-
+comma-dense adv 16K        16384   7503  X_c   5121   4593      11      33      21    9957   7509 ok/-
+comma-dense adv 16K        16384   7503  Y_c   5121   4593      11      33      13    8275   7515 ok/-
+absent sep 8K               8192      6  X_c      1      1       1    8192    8193    8192   8192 ok/-
+absent sep 8K               8192      6  Y_c      1      1       1    8192    8193    8192   8192 ok/-
+all sep 4K                  4096      1  X_c   4096      1       1       1       2       1      1 ref/G1*
+all sep 4K                  4096      1  Y_c   4096      1       1       1       2       1      1 ref/G1*
+single byte n=1                1      1  X_c      1      1       1       1       2       1      1 ok/G1*
+single byte n=1                1      1  Y_c      1      1       1       1       2       1      1 ok/G1*
+
+--- A: Monotone F-Bucket Succinct Psi Target Bits/Run ---
+case                           r  edges/r   raw b/r gamma b/r   rice b/r varint b/r
+induction-prose (real)      6695    1.339     13.00      7.25       6.80       8.72
+src/open.rs 32K (real)     10437    1.413     14.00      7.03       6.79       8.72
+wikidata-like JSON 32K      2967    1.453     12.00      6.24       5.99       8.23
+random binary 16K          16251    1.008     14.00     14.19       9.47      12.82
+comma-dense adv 16K         7503    1.587     13.00      3.36       2.59       8.00
+
+--- B: Multi-Step Psi^k Maximal Linear Piece Counts (ratio to r) ---
+case                           r   k=1 / r   k=2 / r   k=3 / r   k=4 / r
+induction-prose (real)      6695     1.000     1.339     1.530     1.654
+src/open.rs 32K (real)     10437     1.000     1.413     1.688     1.898
+wikidata-like JSON 32K      2967     1.000     1.453     1.870     2.273
+random binary 16K          16251     1.000     1.008     1.008     1.008
+comma-dense adv 16K         7503     1.000     1.587     1.882     2.035
+
+--- C2: Malformed, Corrupt-L, Periodic, and RLE1 Edge Cases ---
+periodic abc, x100: exact=true spi_single=false full_single=false sum_rawlen=400/400
+corrupt L (1 byte): exact=true spi_single=false full_single=false sum_rawlen=2048/2048
+p >= n refusal: Some("refuse: invalid p >= n or empty")
+RLE1 count=',' ("xxxx,a"): primal==full? true  dual=Some("truncated RLE1 quartet")
+RLE1 4-comma (",,,,\0"): full_len=4 primal_len=5 differ=true
+o(r) adv k=16: n=38 (V,D,P)=(2,2,2) vs (2,2,2) r=6 vs 8 diff_L=true
+o(r) adv k=64: n=134 (V,D,P)=(2,2,2) vs (2,2,2) r=6 vs 8 diff_L=true
+
+=== E. VM Primitive Micro-Benchmarks (E2 VM, 1 thread — NOT i9 E3!) ===
+array geometry (aligned, med-3)              seq ns/r    1-lane ns   12-lane ns
+32 KiB L1d control (8K x 4B u32)                0.448        1.566        0.405
+128 KiB ~W_target x1 (65K x 2B u16)             0.268        3.726        0.407
+256 KiB x1 mean (65K x 4B u32)                  0.430        4.059        0.501
+460 KiB dist mean (118K x 4B u32)               0.434        5.451        0.594
+703 KiB x1 max (180K x 4B u32)                  0.440        6.363        0.664
+512 KiB x1 mean (65K x 8B u32+pad)              0.442        5.687        0.643
+1024 KiB ~rec+edges (65K x 16B u32+pad)         0.555       10.128        1.035
+
+Sequential Lambda-byte copy (153 KiB, warm cache): 0.0361 ns/B (27.70 GB/s)

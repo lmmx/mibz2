@@ -1,0 +1,5 @@
+case 41: harness assert at main.rs:1284 wired fin 7678 vs oracle final_n 7734; with final_n := fin -> exit 101, chase refused
+case 56: harness assert at main.rs:1284 wired fin 6910 vs oracle final_n 6867; with final_n := fin -> exit 101, chase refused
+case 50: no final_n assertion; consumer stderr tail: ['note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace']
+case 42: no final_n assertion; consumer stderr tail: ['note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace']
+case 40: no final_n assertion; consumer stderr tail: ['note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace']

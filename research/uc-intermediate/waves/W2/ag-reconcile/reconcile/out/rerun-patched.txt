@@ -1,0 +1,4 @@
+case 145: harness assert at main.rs:1284 wired fin 24148 vs oracle final_n 24276; with final_n := fin -> exit 101, chase refused
+case 241: harness assert at main.rs:1284 wired fin 7678 vs oracle final_n 7734; with final_n := fin -> exit 101, chase refused
+case 256: harness assert at main.rs:1284 wired fin 6910 vs oracle final_n 6867; with final_n := fin -> exit 101, chase refused
+case 305: harness assert at main.rs:1284 wired fin 134857 vs oracle final_n 299373; with final_n := fin -> exit 101, chase refused

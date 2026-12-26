@@ -1,0 +1,9 @@
+merge_packed L2 read misses total 2435149 = 1.5251/run; top lines:
+  main.rs: 156  L2mr/run 0.6218  D1mr/run 0.7357  Ir/run  12.00  | f_en = (f_st[j_ptr] + ln[f_ord[j_ptr] as usize]) as usize;
+  main.rs: 137  L2mr/run 0.3332  D1mr/run 0.4334  Ir/run   7.30  | in_deg[v as usize] = in_deg[v as usize].saturating_add(1);
+  main.rs: 144  L2mr/run 0.1793  D1mr/run 0.2373  Ir/run   6.35  | step_rec[i_ptr] = pack_step(v, off_dst, by[v as usize], false, false);
+  main.rs: 163  L2mr/run 0.1250  D1mr/run 0.1250  Ir/run   3.00  | let m = node_meta[i];
+  main.rs: 168  L2mr/run 0.1242  D1mr/run 0.1242  Ir/run   2.65  | step_rec[i] |= 1u64 << 53;
+  main.rs: 150  L2mr/run 0.1032  D1mr/run 0.1212  Ir/run   5.00  | l_en = (st[i_ptr] + ln[i_ptr]) as usize;
+  main.rs: 166  L2mr/run 0.0296  D1mr/run 0.0312  Ir/run  10.37  | if !is_x && deg == 1 && in_deg[i] == 1 {
+  main.rs: 141  L2mr/run 0.0080  D1mr/run 0.0143  Ir/run   8.00  | let is_x = by[i_ptr] == SEP || i_ptr == p_run;

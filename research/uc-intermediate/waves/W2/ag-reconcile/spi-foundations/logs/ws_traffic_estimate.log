@@ -1,0 +1,19 @@
+st+ln (u32x2)               519.8 KiB
+by                           65.0 KiB
+f_ord+f_st                  519.8 KiB
+edges RawEdge 16B          1265.0 KiB
+node_meta                   519.8 KiB
+in_deg u16                  129.9 KiB
+step_rec                    519.8 KiB
+macro_edges 24B             518.2 KiB
+macro_hl                    519.8 KiB
+chain_arena                  74.8 KiB
+jobs 12B                    207.4 KiB
+x_base                      259.9 KiB
+path_buf                     64.0 KiB
+dict_arena (per piece)      245.4 KiB
+dict_off+len                 52.3 KiB
+pieces 16B                  104.7 KiB
+ALLOCATED, all live to block end: 5585 KiB
+live in DFS phase (ln, x_base, node_meta, macro tables, chain arena, path, dict, pieces): 2684 KiB; + 0.88 MiB output = 3585 KiB vs 2048
+LL(2MiB) read-miss lines x1 13.17 M, write-miss lines x1 12.06 M -> 1615 MB x1 = 7.53 B/B of output (W2 B1: +2.37 B/B)

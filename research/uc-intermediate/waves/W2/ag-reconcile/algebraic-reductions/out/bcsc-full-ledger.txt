@@ -1,0 +1,16 @@
+reproduced v2 dec, exclusive, W2 formula: L3 read 0.7551 + write 1.1838 lines a run -> >= 3108 MB x1 DRAM (reads + 2 x writes, W2 s7 convention) = +14.49 B/B
+reproduced v2 dec, inclusive of callees (alloc, memcpy), W2 formula: L3 read 1.2443 + write 1.9097 lines a run -> >= 5039 MB x1 DRAM (reads + 2 x writes, W2 s7 convention) = +23.49 B/B
+
+constructor (x1 ms, central)                                                                                 ctor  net 1.0x   checked
+checkpoint headline: v2 dec, exclusive symbol, checkpoint formula                                           905.5    -818.7   -1097.4
+reproduced v2 dec, exclusive, W2 formula                                                                   1130.6   -1043.8   -1390.0
+reproduced v2 dec, inclusive of callees (alloc, memcpy), W2 formula                                        1488.0   -1401.2   -1854.7
++ word flattening, 64-bit-hash word count, raw_n + cycle guards (v1 measured increment, checkpoint formula)   1883.3   -1796.4   -2368.5
++ exact dictionary at MODEL hash intern 65 ns, one per distinct word (lower bound of that route)           1939.4   -1852.5   -2441.4
+
+admission line 53.83 ms x1 (1.0x 77.05)
+dictionary alone at MODEL hash intern 65-75 ns: 56.1-64.7 (per distinct word), 100.9-116.5 (one lookup per final piece, 1.553 M x1)
+floor, full sort volume 2.4104 r at checkpoint's 2.0 ns: init 17.51 + sort 75.0 + merge 24.05 + dictionary 56.1 = 172.6 ms x1
+floor, full sort volume 2.4104 r at MODEL radix 2.85 ns: init 17.51 + sort 106.8 + merge 24.05 + dictionary 56.1 = 204.5 ms x1
+floor with sorting free and the MODEL dictionary: 97.7 ms x1 (vs 53.83 checked, 77.05 at 1.0x)
+per-output budget after the 22-Ir init floor: 1.548 ns checked, 2.538 ns at 1.0x; measured (W2 formula, exclusive) 48.19 ns

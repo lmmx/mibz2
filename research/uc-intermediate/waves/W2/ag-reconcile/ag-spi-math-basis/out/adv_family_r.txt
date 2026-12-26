@@ -1,0 +1,5 @@
+k=   16 n=    38 r_A=6 r_B=8 hamming(L_A,L_B)=4 p_A=18 p_B=3
+k=   64 n=   134 r_A=6 r_B=8 hamming(L_A,L_B)=4 p_A=66 p_B=3
+k=  256 n=   518 r_A=6 r_B=8 hamming(L_A,L_B)=4 p_A=258 p_B=3
+k= 1024 n=  2054 r_A=6 r_B=8 hamming(L_A,L_B)=4 p_A=1026 p_B=3
+k= 4096 n=  8198 r_A=6 r_B=8 hamming(L_A,L_B)=4 p_A=4098 p_B=3

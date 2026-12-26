@@ -1,0 +1,49 @@
+== (a) re-derivation of RECONCILE s4 (independent code)
+admission line 53.83 (1.0x 77.05); free ceiling checked 79.78 (ceiling only)
+B1 guarded 393.16 [219.65, 557.94]; checked -431.33 [-665.32, -106.62]; 1.0x -306.31
+B1 with merge proper (fragment price, sensitivity)                                           ctor   359.18  1.0x  -272.33  checked  -387.15  CLOSED at the bar
+K-iii                                                                                        ctor   552.80  1.0x  -465.95  checked  -638.86  CLOSED at the bar
+chain collapse all-in                                                                        ctor   181.80  1.0x   -94.95  checked  -156.56  CLOSED at the bar
+chain-collapse floor + head issue                                                            ctor    85.14  1.0x     1.71  checked   -30.90  CLOSED at the bar
+1->1 contraction cheapest-term composite                                                     ctor   113.10  1.0x   -26.25  checked   -67.25  CLOSED at the bar
+out_deg==1 core composite                                                                    ctor   106.50  1.0x   -19.65  checked   -58.67  CLOSED at the bar
+BCSC complete                                                                                ctor  1939.40  1.0x -1852.55  checked -2441.44  CLOSED at the bar
+WordIET elimination alone (lo)                                                               ctor   105.00  1.0x   -18.15  checked   -56.72  CLOSED at the bar
+
+== (a) RECONCILE LB2-LB7 as stated
+LB3: r x dfs2 AVERAGE issue 3.768 ns + fixed(no front) + guard, merge free                   ctor    62.67  1.0x    24.18  checked    -1.70  CLOSED at the bar
+LB4: LB3 + merge proper                                                                      ctor    92.49  1.0x    -5.64  checked   -40.46  CLOSED at the bar
+LB7 at r: chase hop 1.10 + merge proper + fixed 6.35 + guard                                 ctor    54.10  1.0x    32.75  checked     9.44  CLOSED at the bar
+
+== (a)/(c) dfs2 event types, from spi--check line-level E1 (24 TRAIN blocks, LL 256 KiB)
+events 2921098, chain steps 1273476 (0.436 of events); dfs2 Ir/event 76.22 (incl. 2.64 stats)
+chain step: 21.62 Ir (stats removed), 0.376 Bcm, 0.904 D1mr, 0.455 L2mr; non-chain event 116.1 Ir
+chain-step issue 1.107 ns (dfs2 average 3.768); chain-step mispredict 1.374 ns
+LB3' r x chain-step issue + fixed(no front) + guard, merge free                              ctor    21.29  1.0x    65.56  checked    52.10  NOT closed at the bar
+LB4' LB3' + merge proper (branchy, measured)                                                 ctor    51.11  1.0x    35.74  checked    13.33  NOT closed at the bar
+LB4' with a 22-Ir 0-mispredict merge (17.51, unmeasured)                                     ctor    38.80  1.0x    48.05  checked    29.34  NOT closed at the bar
+LB4' + RESCUE pooled walk memory 0.589 ns an event at r                                      ctor    60.27  1.0x    26.58  checked     1.43  CLOSED at the bar
+LB4' + per-block-minimum memory 0.229 x 1.87 = 0.428 ns at r                                 ctor    57.77  1.0x    29.08  checked     4.68  CLOSED at the bar
+LB4' + chain-step measured mispredicts at r                                                  ctor    72.47  1.0x    14.38  checked   -14.43  CLOSED at the bar
+same with a 22-Ir merge and pooled memory                                                    ctor    47.96  1.0x    38.89  checked    17.43  NOT closed at the bar
+  issue-only per-event Ir that breaks the bar at r events (merge free): < 62.5 Ir
+  issue-only per-event Ir that breaks the bar at r events (22-Ir merge): < 40.5 Ir
+  issue-only per-event Ir that breaks the bar at r events (merge proper): < 25.0 Ir
+
+== R1 walk budget (front included, 6.35 fixed)
+  22-Ir 0-mispredict merge (R1's own merge clause)   walk budget  1.019 ns at 1.838 r,  1.874 at r (1.0x 1.832)
+  measured branchy merge proper                      walk budget  0.589 ns at 1.838 r,  1.082 at r (1.0x 1.401)
+  merge3                                             walk budget -0.600 ns at 1.838 r, -1.103 at r (1.0x 0.212)
+
+== W2 condition (3) '0.13 r' reconstructions (11.3 ns an event already includes the 0.232 ns CAP guard)
+  stated terms (53.83 - 6.35 - 17.51 - 0.83)    0.166 r
+  guard not subtracted (inside 11.3)            0.171 r
+  fixed terms twice                             0.130 r
+  full CAP guard 6.62 subtracted again          0.133 r
+
+== s4 whole-cliff ceiling (MODEL s4: 963.5 MB x4 write misses, ~3 cycles a line, plus equal refetch reads)
+  writes 2.31 ms x1; with refetch reads 4.62
+
+== chain-step all-in at spi--check s2 conventions (chain loads at MLP 1: L2 hit 2.87, L3 hit 14.0, DRAM 87.8)
+  chain step: L3mr 0.0148; memory 8.76 ns; all-in 11.24 ns (dfs2 average 11.07)
+  LB5 at the cheapest measured ALL-IN event type: r x 11.07 = 172.13 ms x1 (walk alone) vs line 53.83

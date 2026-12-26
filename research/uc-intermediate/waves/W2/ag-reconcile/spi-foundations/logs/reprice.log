@@ -1,0 +1,12 @@
+merge_packed: Ir 167.34 (ckpt 167.34) Bcm 0.4722 (0.4722) D1mr 1.8232 (1.8231) L2mr 1.5251 (1.5244) L3mr 0.3738 (0.3725) L3mw 0.4629 (0.4601)
+   ns/unit: ckpt-formula 13.771 (ckpt 13.764) | level-corrected MLP 26.525 | DFS dependent 26.525
+   x1 ms:   ckpt-formula 214.12 (ckpt 214.01) | level-corrected MLP 412.44 | DFS dependent 412.44
+chase_11_packed: Ir 112.60 (ckpt 112.6) Bcm 0.7008 (0.7008) D1mr 1.7674 (1.768) L2mr 1.2929 (1.2934) L3mr 0.3810 (0.3826) L3mw 0.3112 (0.3093)
+   ns/unit: ckpt-formula 11.423 (ckpt 11.427) | level-corrected MLP 23.832 | DFS dependent 23.832
+   x1 ms:   ckpt-formula 157.12 (ckpt 157.18) | level-corrected MLP 327.82 | DFS dependent 327.82
+dfs_11_packed: Ir 362.01 (ckpt 362.01) Bcm 1.9870 (1.9869) D1mr 1.5963 (1.581) L2mr 0.8053 (0.7938) L3mr 0.1882 (0.1886) L3mw 0.0519 (0.0518)
+   ns/unit: ckpt-formula 27.478 (ckpt 27.463) | level-corrected MLP 34.868 | DFS dependent 53.253
+   x1 ms:   ckpt-formula 308.71 (ckpt 308.56) | level-corrected MLP 391.74 | DFS dependent 598.30
+TOTAL ckpt: phases 679.94 ms x1, +6.35 fixed = 686.29; net 1.0x -599.44; checked -812.40
+TOTAL lvl_mlp: phases 1132.00 ms x1, +6.35 fixed = 1138.35; net 1.0x -1051.50; checked -1400.07
+TOTAL lvl_dep_dfs: phases 1338.55 ms x1, +6.35 fixed = 1344.90; net 1.0x -1258.05; checked -1668.59

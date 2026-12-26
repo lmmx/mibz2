@@ -1,0 +1,109 @@
+# W2 spi--check synthetic adversarial set (cases from tools/synth_check.py, synth_overflow.py, synth_admissible.py; dir /tmp/claude-0/s/999598212557/scratchpad/spi-check/synth), each case run separately, timeout 60 s
+case 1 | bcsc-kernel psi dec check | exit=0 | FAIL synth:1 ok=false reason=multi_cycle exact_t=false synth:1 r=4 V=1000 final=1 out=0.750r other=0.500r ok=false exact_t=false SUMMARY blocks=1 r=4 final=1 out=0.7500r other=0.5000r self=0.0000r splits=0.0000r bad=1 
+case 1 | bcsc-kernel lf dec check | exit=0 | FAIL synth:1 ok=false reason=multi_cycle exact_t=false synth:1 r=4 V=1000 final=1 out=0.750r other=0.500r ok=false exact_t=false SUMMARY blocks=1 r=4 final=1 out=0.7500r other=0.5000r self=0.0000r splits=0.0000r bad=1 
+case 1 | v2 dec check | exit=0 | FAIL synth:1 ok=true exact_t=false V2 blocks=1 r=4 final=1 out=0.7500r other=0.5000r self=0.0000r bad=1 
+case 1 | v2 dec bench | exit=0 | V2 blocks=1 r=4 final=1 out=0.7500r other=0.5000r self=0.0000r bad=0 
+case 2 | bcsc-kernel psi dec check | exit=0 | FAIL synth:2 ok=false reason=raw_n_mismatch exact_t=false synth:2 r=2 V=1 final=1 out=1.000r other=0.500r ok=false exact_t=false SUMMARY blocks=1 r=2 final=1 out=1.0000r other=0.5000r self=0.0000r splits=0.0000r bad=1 
+case 2 | bcsc-kernel lf dec check | exit=0 | FAIL synth:2 ok=false reason=raw_n_mismatch exact_t=false synth:2 r=2 V=1 final=1 out=1.000r other=0.500r ok=false exact_t=false SUMMARY blocks=1 r=2 final=1 out=1.0000r other=0.5000r self=0.0000r splits=0.0000r bad=1 
+case 2 | v2 dec check | exit=0 | FAIL synth:2 ok=true exact_t=false V2 blocks=1 r=2 final=1 out=1.0000r other=0.5000r self=0.0000r bad=1 
+case 2 | v2 dec bench | exit=0 | V2 blocks=1 r=2 final=1 out=1.0000r other=0.5000r self=0.0000r bad=0 
+case 3 | bcsc-kernel psi dec check | exit=0 | FAIL synth:3 ok=false reason=raw_n_mismatch exact_t=false synth:3 r=1 V=1 final=1 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 3 | bcsc-kernel lf dec check | exit=0 | FAIL synth:3 ok=false reason=raw_n_mismatch exact_t=false synth:3 r=1 V=1 final=1 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 3 | v2 dec check | exit=0 | FAIL synth:3 ok=true exact_t=false V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=1 
+case 3 | v2 dec bench | exit=0 | V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 4 | bcsc-kernel psi dec check | exit=0 | FAIL synth:4 ok=false reason=multi_cycle exact_t=false synth:4 r=1 V=5000 final=1 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 4 | bcsc-kernel lf dec check | exit=0 | FAIL synth:4 ok=false reason=multi_cycle exact_t=false synth:4 r=1 V=5000 final=1 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 4 | v2 dec check | exit=0 | FAIL synth:4 ok=true exact_t=false V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=1 
+case 4 | v2 dec bench | exit=0 | V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 5 | bcsc-kernel psi dec check | exit=0 | synth:5 r=126306 V=13299 final=13283 out=1.071r other=0.654r ok=true exact_t=true SUMMARY blocks=1 r=126306 final=13283 out=1.0709r other=0.6537r self=0.3120r splits=0.0843r bad=0 
+case 5 | bcsc-kernel lf dec check | exit=0 | synth:5 r=126306 V=13299 final=13283 out=1.071r other=0.654r ok=true exact_t=true SUMMARY blocks=1 r=126306 final=13283 out=1.0709r other=0.6537r self=0.3120r splits=0.0684r bad=0 
+case 5 | v2 dec check | exit=0 | V2 blocks=1 r=126306 final=13283 out=1.0709r other=0.6537r self=0.3120r bad=0 
+case 5 | v2 dec bench | exit=0 | V2 blocks=1 r=126306 final=13283 out=1.0709r other=0.6537r self=0.3120r bad=0 
+case 6 | bcsc-kernel psi dec check | exit=0 | synth:6 r=47746 V=1 final=1 out=1.238r other=0.682r ok=true exact_t=true SUMMARY blocks=1 r=47746 final=1 out=1.2381r other=0.6820r self=0.5562r splits=0.0947r bad=0 
+case 6 | bcsc-kernel lf dec check | exit=0 | synth:6 r=47746 V=1 final=1 out=1.238r other=0.682r ok=true exact_t=true SUMMARY blocks=1 r=47746 final=1 out=1.2381r other=0.6820r self=0.5561r splits=0.0945r bad=0 
+case 6 | v2 dec check | exit=0 | V2 blocks=1 r=47746 final=1 out=1.2381r other=0.6820r self=0.5562r bad=0 
+case 6 | v2 dec bench | exit=0 | V2 blocks=1 r=47746 final=1 out=1.2381r other=0.6820r self=0.5562r bad=0 
+case 7 | bcsc-kernel psi dec check | exit=0 | FAIL synth:7 ok=false reason=raw_n_mismatch exact_t=false synth:7 r=13257 V=6578 final=5639 out=0.951r other=0.301r ok=false exact_t=false SUMMARY blocks=1 r=13257 final=5639 out=0.9506r other=0.3010r self=0.3296r splits=0.1363r bad=1 
+case 7 | bcsc-kernel lf dec check | exit=0 | FAIL synth:7 ok=false reason=raw_n_mismatch exact_t=false synth:7 r=13257 V=6578 final=5639 out=0.948r other=0.301r ok=false exact_t=false SUMMARY blocks=1 r=13257 final=5639 out=0.9485r other=0.3010r self=0.3274r splits=0.1565r bad=1 
+case 7 | v2 dec check | exit=0 | FAIL synth:7 ok=true exact_t=false V2 blocks=1 r=13257 final=5639 out=0.9506r other=0.3010r self=0.3296r bad=1 
+case 7 | v2 dec bench | exit=0 | V2 blocks=1 r=13257 final=5639 out=0.9506r other=0.3010r self=0.3296r bad=0 
+case 8 | bcsc-kernel psi dec check | exit=0 | FAIL synth:8 ok=false reason=raw_n_mismatch exact_t=false synth:8 r=56932 V=30214 final=7054 out=1.613r other=1.312r ok=false exact_t=false SUMMARY blocks=1 r=56932 final=7054 out=1.6130r other=1.3119r self=0.1772r splits=0.4202r bad=1 
+case 8 | bcsc-kernel lf dec check | exit=0 | FAIL synth:8 ok=false reason=raw_n_mismatch exact_t=false synth:8 r=56932 V=30214 final=7054 out=1.659r other=1.312r ok=false exact_t=false SUMMARY blocks=1 r=56932 final=7054 out=1.6592r other=1.3119r self=0.2234r splits=0.2895r bad=1 
+case 8 | v2 dec check | exit=0 | FAIL synth:8 ok=true exact_t=false V2 blocks=1 r=56932 final=7054 out=1.6130r other=1.3119r self=0.1772r bad=1 
+case 8 | v2 dec bench | exit=0 | V2 blocks=1 r=56932 final=7054 out=1.6130r other=1.3119r self=0.1772r bad=0 
+case 9 | bcsc-kernel psi dec check | exit=0 | FAIL synth:9 ok=false reason=raw_n_mismatch exact_t=false synth:9 r=56931 V=30214 final=6733 out=1.601r other=1.305r ok=false exact_t=false SUMMARY blocks=1 r=56931 final=6733 out=1.6009r other=1.3054r self=0.1772r splits=0.4162r bad=1 
+case 9 | bcsc-kernel lf dec check | exit=0 | FAIL synth:9 ok=false reason=raw_n_mismatch exact_t=false synth:9 r=56931 V=30214 final=6733 out=1.653r other=1.305r ok=false exact_t=false SUMMARY blocks=1 r=56931 final=6733 out=1.6529r other=1.3054r self=0.2293r splits=0.2762r bad=1 
+case 9 | v2 dec check | exit=0 | FAIL synth:9 ok=true exact_t=false V2 blocks=1 r=56931 final=6733 out=1.6009r other=1.3054r self=0.1772r bad=1 
+case 9 | v2 dec bench | exit=0 | V2 blocks=1 r=56931 final=6733 out=1.6009r other=1.3054r self=0.1772r bad=0 
+case 10 | bcsc-kernel psi dec check | exit=0 | synth:10 r=56930 V=30214 final=6586 out=1.574r other=1.287r ok=true exact_t=true SUMMARY blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r splits=0.4023r bad=0 
+case 10 | bcsc-kernel lf dec check | exit=0 | synth:10 r=56930 V=30214 final=6586 out=1.624r other=1.287r ok=true exact_t=true SUMMARY blocks=1 r=56930 final=6586 out=1.6240r other=1.2872r self=0.2210r splits=0.2645r bad=0 
+case 10 | v2 dec check | exit=0 | V2 blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r bad=0 
+case 10 | v2 dec bench | exit=0 | V2 blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r bad=0 
+case 11 | bcsc-kernel psi dec check | exit=0 | synth:11 r=56930 V=30214 final=6586 out=1.574r other=1.287r ok=true exact_t=true SUMMARY blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r splits=0.4023r bad=0 
+case 11 | bcsc-kernel lf dec check | exit=0 | synth:11 r=56930 V=30214 final=6586 out=1.624r other=1.287r ok=true exact_t=true SUMMARY blocks=1 r=56930 final=6586 out=1.6239r other=1.2872r self=0.2210r splits=0.2645r bad=0 
+case 11 | v2 dec check | exit=0 | V2 blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r bad=0 
+case 11 | v2 dec bench | exit=0 | V2 blocks=1 r=56930 final=6586 out=1.5742r other=1.2872r self=0.1713r bad=0 
+case 12 | bcsc-kernel psi dec check | exit=0 | FAIL synth:12 ok=false reason=bad_dims exact_t=false synth:12 r=56930 V=0 final=0 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=56930 final=0 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 12 | bcsc-kernel lf dec check | exit=0 | FAIL synth:12 ok=false reason=bad_dims exact_t=false synth:12 r=56930 V=0 final=0 out=0.000r other=0.000r ok=false exact_t=false SUMMARY blocks=1 r=56930 final=0 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=1 
+case 12 | v2 dec check | exit=0 | FAIL synth:12 ok=false exact_t=false V2 blocks=1 r=56930 final=0 out=0.0000r other=0.0000r self=0.0000r bad=1 
+case 12 | v2 dec bench | exit=0 | FAIL synth:12 ok=false exact_t=false V2 blocks=1 r=56930 final=0 out=0.0000r other=0.0000r self=0.0000r bad=1 
+case 13 | bcsc-kernel psi dec check | exit=0 | synth:13 r=1 V=1 final=1 out=0.000r other=0.000r ok=true exact_t=true SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=0 
+case 13 | bcsc-kernel lf dec check | exit=0 | synth:13 r=1 V=1 final=1 out=0.000r other=0.000r ok=true exact_t=true SUMMARY blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=0 
+case 13 | v2 dec check | exit=0 | V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 13 | v2 dec bench | exit=0 | V2 blocks=1 r=1 final=1 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 14 | bcsc-kernel psi dec check | exit=0 | synth:14 r=2 V=2 final=2 out=0.000r other=0.000r ok=true exact_t=true SUMMARY blocks=1 r=2 final=2 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=0 
+case 14 | bcsc-kernel lf dec check | exit=0 | synth:14 r=2 V=2 final=2 out=0.000r other=0.000r ok=true exact_t=true SUMMARY blocks=1 r=2 final=2 out=0.0000r other=0.0000r self=0.0000r splits=0.0000r bad=0 
+case 14 | v2 dec check | exit=0 | V2 blocks=1 r=2 final=2 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 14 | v2 dec bench | exit=0 | V2 blocks=1 r=2 final=2 out=0.0000r other=0.0000r self=0.0000r bad=0 
+case 15 | bcsc-kernel psi dec check | exit=0 | synth:15 r=26388 V=3956 final=3949 out=0.981r other=0.645r ok=true exact_t=true SUMMARY blocks=1 r=26388 final=3949 out=0.9807r other=0.6452r self=0.1859r splits=0.0623r bad=0 
+case 15 | bcsc-kernel lf dec check | exit=0 | synth:15 r=26388 V=3956 final=3949 out=0.981r other=0.645r ok=true exact_t=true SUMMARY blocks=1 r=26388 final=3949 out=0.9807r other=0.6452r self=0.1860r splits=0.0564r bad=0 
+case 15 | v2 dec check | exit=0 | V2 blocks=1 r=26388 final=3949 out=0.9807r other=0.6452r self=0.1859r bad=0 
+case 15 | v2 dec bench | exit=0 | V2 blocks=1 r=26388 final=3949 out=0.9807r other=0.6452r self=0.1859r bad=0 
+case 16 | bcsc-kernel psi dec check | exit=0 | synth:16 r=6431 V=4201 final=3864 out=2.803r other=0.493r ok=true exact_t=true SUMMARY blocks=1 r=6431 final=3864 out=2.8035r other=0.4929r self=1.7097r splits=0.3449r bad=0 
+case 16 | bcsc-kernel lf dec check | exit=0 | synth:16 r=6431 V=4201 final=3864 out=1.877r other=0.493r ok=true exact_t=true SUMMARY blocks=1 r=6431 final=3864 out=1.8768r other=0.4929r self=0.7831r splits=0.6052r bad=0 
+case 16 | v2 dec check | exit=0 | V2 blocks=1 r=6431 final=3864 out=2.8035r other=0.4929r self=1.7097r bad=0 
+case 16 | v2 dec bench | exit=0 | V2 blocks=1 r=6431 final=3864 out=2.8035r other=0.4929r self=1.7097r bad=0 
+case 17 | bcsc-kernel psi dec check | exit=0 | synth:17 r=21667 V=4040 final=3995 out=0.965r other=0.602r ok=true exact_t=true SUMMARY blocks=1 r=21667 final=3995 out=0.9654r other=0.6016r self=0.1794r splits=0.0750r bad=0 
+case 17 | bcsc-kernel lf dec check | exit=0 | synth:17 r=21667 V=4040 final=3995 out=0.966r other=0.602r ok=true exact_t=true SUMMARY blocks=1 r=21667 final=3995 out=0.9658r other=0.6016r self=0.1798r splits=0.0563r bad=0 
+case 17 | v2 dec check | exit=0 | V2 blocks=1 r=21667 final=3995 out=0.9654r other=0.6016r self=0.1794r bad=0 
+case 17 | v2 dec bench | exit=0 | V2 blocks=1 r=21667 final=3995 out=0.9654r other=0.6016r self=0.1794r bad=0 
+case 18 | bcsc-kernel psi dec check | exit=0 | synth:18 r=288374 V=9 final=9 out=1.040r other=0.886r ok=true exact_t=true SUMMARY blocks=1 r=288374 final=9 out=1.0398r other=0.8864r self=0.1534r splits=0.0190r bad=0 
+case 18 | bcsc-kernel lf dec check | exit=0 | synth:18 r=288374 V=9 final=9 out=1.040r other=0.886r ok=true exact_t=true SUMMARY blocks=1 r=288374 final=9 out=1.0398r other=0.8864r self=0.1534r splits=0.0193r bad=0 
+case 18 | v2 dec check | exit=0 | V2 blocks=1 r=288374 final=9 out=1.0398r other=0.8864r self=0.1534r bad=0 
+case 18 | v2 dec bench | exit=0 | V2 blocks=1 r=288374 final=9 out=1.0398r other=0.8864r self=0.1534r bad=0 
+case 19 | bcsc-kernel psi dec check | exit=0 | FAIL synth:19 ok=false reason=raw_n_mismatch exact_t=false synth:19 r=56930 V=30215 final=7360 out=1.728r other=1.389r ok=false exact_t=false SUMMARY blocks=1 r=56930 final=7360 out=1.7276r other=1.3892r self=0.2092r splits=0.4729r bad=1 
+case 19 | bcsc-kernel lf dec check | exit=0 | FAIL synth:19 ok=false reason=raw_n_mismatch exact_t=false synth:19 r=56930 V=30215 final=7360 out=1.777r other=1.389r ok=false exact_t=false SUMMARY blocks=1 r=56930 final=7360 out=1.7766r other=1.3892r self=0.2581r splits=0.3330r bad=1 
+case 19 | v2 dec check | exit=0 | FAIL synth:19 ok=true exact_t=false V2 blocks=1 r=56930 final=7360 out=1.7276r other=1.3892r self=0.2092r bad=1 
+case 19 | v2 dec bench | exit=0 | V2 blocks=1 r=56930 final=7360 out=1.7276r other=1.3892r self=0.2092r bad=0 
+case 20 | bcsc-kernel psi dec check | exit=0 | synth:20 r=99621 V=364 final=364 out=1.000r other=0.978r ok=true exact_t=true SUMMARY blocks=1 r=99621 final=364 out=1.0001r other=0.9782r self=0.0183r splits=0.0017r bad=0 
+case 20 | bcsc-kernel lf dec check | exit=0 | synth:20 r=99621 V=364 final=364 out=1.000r other=0.978r ok=true exact_t=true SUMMARY blocks=1 r=99621 final=364 out=1.0001r other=0.9782r self=0.0183r splits=0.0020r bad=0 
+case 20 | v2 dec check | exit=0 | V2 blocks=1 r=99621 final=364 out=1.0001r other=0.9782r self=0.0183r bad=0 
+case 20 | v2 dec bench | exit=0 | V2 blocks=1 r=99621 final=364 out=1.0001r other=0.9782r self=0.0183r bad=0 
+case 30 | bcsc-kernel psi dec check | exit=0 | synth:30 r=27050 V=24025 final=19596 out=1.073r other=0.185r ok=true exact_t=true SUMMARY blocks=1 r=27050 final=19596 out=1.0733r other=0.1845r self=0.1644r splits=0.5175r bad=0 
+case 30 | bcsc-kernel lf dec check | exit=0 | synth:30 r=27050 V=24025 final=19596 out=1.100r other=0.185r ok=true exact_t=true SUMMARY blocks=1 r=27050 final=19596 out=1.1000r other=0.1845r self=0.1911r splits=0.2801r bad=0 
+case 30 | v2 dec check | exit=0 | V2 blocks=1 r=27050 final=19596 out=1.0733r other=0.1845r self=0.1644r bad=0 
+case 30 | v2 dec bench | exit=0 | V2 blocks=1 r=27050 final=19596 out=1.0733r other=0.1845r self=0.1644r bad=0 
+case 31 | bcsc-kernel psi dec check | exit=0 | synth:31 r=63916 V=47968 final=42705 out=1.001r other=0.263r ok=true exact_t=true SUMMARY blocks=1 r=63916 final=42705 out=1.0007r other=0.2630r self=0.0696r splits=0.4989r bad=0 
+case 31 | bcsc-kernel lf dec check | exit=0 | synth:31 r=63916 V=47968 final=42705 out=1.009r other=0.263r ok=true exact_t=true SUMMARY blocks=1 r=63916 final=42705 out=1.0094r other=0.2630r self=0.0783r splits=0.1698r bad=0 
+case 31 | v2 dec check | exit=0 | V2 blocks=1 r=63916 final=42705 out=1.0007r other=0.2630r self=0.0696r bad=0 
+case 31 | v2 dec bench | exit=0 | V2 blocks=1 r=63916 final=42705 out=1.0007r other=0.2630r self=0.0696r bad=0 
+case 32 | bcsc-kernel psi dec check | exit=0 | synth:32 r=79302 V=39899 final=38470 out=0.962r other=0.349r ok=true exact_t=true SUMMARY blocks=1 r=79302 final=38470 out=0.9616r other=0.3492r self=0.1273r splits=0.3140r bad=0 
+case 32 | bcsc-kernel lf dec check | exit=0 | synth:32 r=79302 V=39899 final=38470 out=0.967r other=0.349r ok=true exact_t=true SUMMARY blocks=1 r=79302 final=38470 out=0.9675r other=0.3492r self=0.1332r splits=0.1232r bad=0 
+case 32 | v2 dec check | exit=0 | V2 blocks=1 r=79302 final=38470 out=0.9616r other=0.3492r self=0.1273r bad=0 
+case 32 | v2 dec bench | exit=0 | V2 blocks=1 r=79302 final=38470 out=0.9616r other=0.3492r self=0.1273r bad=0 
+case 33 | bcsc-kernel psi dec check | exit=0 | synth:33 r=105495 V=66600 final=60084 out=1.103r other=0.269r ok=true exact_t=true SUMMARY blocks=1 r=105495 final=60084 out=1.1034r other=0.2690r self=0.2649r splits=0.3519r bad=0 
+case 33 | bcsc-kernel lf dec check | exit=0 | synth:33 r=105495 V=66600 final=60084 out=1.115r other=0.269r ok=true exact_t=true SUMMARY blocks=1 r=105495 final=60084 out=1.1149r other=0.2690r self=0.2763r splits=0.2767r bad=0 
+case 33 | v2 dec check | exit=0 | V2 blocks=1 r=105495 final=60084 out=1.1034r other=0.2690r self=0.2649r bad=0 
+case 33 | v2 dec bench | exit=0 | V2 blocks=1 r=105495 final=60084 out=1.1034r other=0.2690r self=0.2649r bad=0 
+case 34 | bcsc-kernel psi dec check | exit=0 | synth:34 r=123354 V=79966 final=76078 out=0.924r other=0.258r ok=true exact_t=true SUMMARY blocks=1 r=123354 final=76078 out=0.9236r other=0.2580r self=0.0488r splits=0.4636r bad=0 
+case 34 | bcsc-kernel lf dec check | exit=0 | synth:34 r=123354 V=79966 final=76078 out=0.927r other=0.258r ok=true exact_t=true SUMMARY blocks=1 r=123354 final=76078 out=0.9273r other=0.2580r self=0.0526r splits=0.0767r bad=0 
+case 34 | v2 dec check | exit=0 | V2 blocks=1 r=123354 final=76078 out=0.9236r other=0.2580r self=0.0488r bad=0 
+case 34 | v2 dec bench | exit=0 | V2 blocks=1 r=123354 final=76078 out=0.9236r other=0.2580r self=0.0488r bad=0 
+case 35 | bcsc-kernel psi dec check | exit=0 | synth:35 r=160049 V=120059 final=106668 out=0.993r other=0.221r ok=true exact_t=true SUMMARY blocks=1 r=160049 final=106668 out=0.9925r other=0.2214r self=0.1047r splits=0.4915r bad=0 
+case 35 | bcsc-kernel lf dec check | exit=0 | synth:35 r=160049 V=120059 final=106668 out=1.006r other=0.221r ok=true exact_t=true SUMMARY blocks=1 r=160049 final=106668 out=1.0063r other=0.2214r self=0.1185r splits=0.1674r bad=0 
+case 35 | v2 dec check | exit=0 | V2 blocks=1 r=160049 final=106668 out=0.9925r other=0.2214r self=0.1047r bad=0 
+case 35 | v2 dec bench | exit=0 | V2 blocks=1 r=160049 final=106668 out=0.9925r other=0.2214r self=0.1047r bad=0 
+case 36 | bcsc-kernel psi dec check | exit=0 | synth:36 r=109762 V=66840 final=60281 out=7.431r other=0.245r ok=true exact_t=true SUMMARY blocks=1 r=109762 final=60281 out=7.4310r other=0.2454r self=6.6364r splits=0.3388r bad=0 
+case 36 | bcsc-kernel lf dec check | exit=0 | synth:36 r=109762 V=66840 final=60281 out=7.439r other=0.245r ok=true exact_t=true SUMMARY blocks=1 r=109762 final=60281 out=7.4389r other=0.2454r self=6.6444r splits=0.2652r bad=0 
+case 36 | v2 dec check | exit=0 | V2 blocks=1 r=109762 final=60281 out=7.4310r other=0.2454r self=6.6364r bad=0 
+case 36 | v2 dec bench | exit=0 | V2 blocks=1 r=109762 final=60281 out=7.4310r other=0.2454r self=6.6364r bad=0 

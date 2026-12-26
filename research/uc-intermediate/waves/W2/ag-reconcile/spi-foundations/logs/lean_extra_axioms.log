@@ -1,0 +1,3 @@
+'SpiFoundations.flip_nonsep_run_changes_L' does not depend on any axioms
+'SpiFoundations.firstReturnFrom_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.walkLabels_add' depends on axioms: [propext]

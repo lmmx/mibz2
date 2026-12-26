@@ -1,0 +1,1 @@
+mode=seqrow blocks=24 r=1596718 single=1448938 chk=1068

@@ -1,0 +1,37 @@
+ref origin/ag/spi-math-basis = c5561503ddf8ad45983f922743222ef73798e0c6
+research dir research/permutation-product-probes/spi-math-basis (extracted read-only at /tmp/claude-0/s/999598212557/scratchpad/ag/ag-spi-math-basis/research/permutation-product-probes/spi-math-basis)
+W2 branch head at read time: 709141a6e6 (claude/focused-mayer-sr9l03)
+census source ref: af4605347cef16c0dc389a9b139749134290dddd
+
+checkpoint files (sha256):
+a63329e0a1bffb3df1b813a4b5ee7dc7d76074020c33ada2baff6d43e032c7f5  README.md
+c9dd348aaf5c26fcbe29b5b5cf7cb39c21a2a4040586a3bba4e0680f7c8dfd01  lean/SpiMathBasis.lean
+3f21bf6cf738f7b75d80eb43fea1897aa839e632a4681f5761ae0345dd4c2a8e  scripts/census_bounds.py
+e31792fd3d3c469d926846396e5f7a21de9254d77a93c56d461b6c76588a0af0  probe/src/main.rs
+3e77747614019699464a62d3a85dbad74019ac661e4c2753368a06cc4253089b  probe/Cargo.toml
+65179800b33b721cbc218e06a439e52d2e2f382e52f2e071332fc821246f05ee  out/census_bounds.json
+bdb302491e9e8ca755f7d35be435df29bc4778b81b7b5319bbe76a3bccb65cf1  out/census_bounds.md
+083b032aef232b9845d6d1a5b3c7a9c251e5f30894fd5f113e36ed4eae56ef7e  out/lean_verify.txt
+1d60949d700d000ee1b509f94766ce6702f3915c8b8bd0eec67c848c1ce94935  out/probe_results.txt
+
+reader copies / new files (sha256):
+c9dd348aaf5c26fcbe29b5b5cf7cb39c21a2a4040586a3bba4e0680f7c8dfd01  lean/SpiMathBasis.lean
+6a9fb158515d08badab01cf44eab5152bc81834bf643c8adfe8e70e7713b578d  lean/SpiMathBasisAudit.lean
+
+85d644692eab2258dbc820cfcab9dc73b3cec4b94a058e8dbb47a43708964c3c  scripts/adv_family_r.py
+3f21bf6cf738f7b75d80eb43fea1897aa839e632a4681f5761ae0345dd4c2a8e  scripts/census_bounds.py
+66fca80b17b992b2fc66ba8a0e1274b929c9b868a03d8bd7b82f83258bdbff64  scripts/compare_real.py
+f50dfcf7f9ef097f99322dbcf6618a314a055a495f5656a0d96767da90118648  scripts/gen_witness.py
+ee2f7497df66c552bfb6714c96678863a2909e197d58e91ce90d924c2d66b457  scripts/patch_final_n.py
+0b88cac3bff171e703987020b3a9b8740a67b6a44e07a68bd844f1b218225796  scripts/w2_malformed_run_copy.py
+ceb247c27b0449d98059c29f20ddd121563beb3defc337b23b24c7bc30c0e2c0  scripts/w2_synth_check_copy.py
+0c82666f59dd6f5039da3edc9cbd37f224ab06ac8d8a1fcb9220a9db486dd645  probe-real/src/main.rs
+7304b5e5e28c87e4971ebb1e9deabb965c4b4ec3838b3426359a3f3ade649fc4  probe-real/src/probe_fns.rs
+f16fa36413acec7144f04f67b1b94c0a493eebd4fd8c206579e03818295e18ed  probe-real/Cargo.toml
+
+W2 binaries run unchanged (sha256):
+26b516d4d0e9f0c5fe6b2799fac4f85d4f45544c1d22c776529849995ea129cb  research/uc-intermediate/waves/W2/spi--check/fk/target/release/spi-check-fk
+9d694b4c9d86eef65d81af1a0b5a19efbcbdd704f309286a373a2a5fc3e247e3  research/uc-intermediate/waves/W2/spi--check/fk/target/unchecked/release/spi-check-fk
+78e4d9e826ccea8f0fe06d84bddb85dc9fff2817b656376e0c5445aa65730b1b  research/uc-intermediate/waves/W2/spi--check/fk2/target/release/spi-check-fk2
+0566c1954811a812f01fd8e98fbae6fbcf528f67a3245c23dd79e62d05e18524  research/uc-intermediate/waves/W2/spi--check/fk2/target/unchecked/release/spi-check-fk2
+274a9463f1512670d7e03f2ca1c17ec881d48d74e50b2a6b9d797fa8a5fcdbba  research/uc-intermediate/waves/W2/spi--check/ck/target/checked/release/spi-check-ck

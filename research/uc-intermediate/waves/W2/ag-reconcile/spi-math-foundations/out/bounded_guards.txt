@@ -1,0 +1,2 @@
+(A) alphabet 3, n<=7: cases 63972, guard-accepts 9675, mismatches 0
+(B) alphabet {a,b,',',0x02}, n<=9: streams 349524, no-run>=4 streams 343383, violations 0; run>=4 streams where word-local differs 5108

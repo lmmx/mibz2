@@ -1,0 +1,2 @@
+$ cd /home/user/mibz2 && python3 -I /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/ag-spi-math-basis/scripts/census_bounds.py   (UC_REF af4605347cef, script sha256 3f21bf6cf738f7b7)
+exit=0

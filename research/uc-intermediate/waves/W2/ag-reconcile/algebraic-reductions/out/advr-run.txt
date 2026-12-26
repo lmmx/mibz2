@@ -1,0 +1,52 @@
+$ v2 ADVR adv dec check 1
+V2 blocks=1 r=65949 final=27848 out=1.3253r other=0.3770r self=0.5261r bad=0
+
+real	0m0.191s
+user	0m0.182s
+sys	0m0.008s
+$ bcsc-kernel ADVR adv psi dec check 1
+adv:1 r=65949 V=28784 final=27848 out=1.325r other=0.377r ok=true exact_t=true
+SUMMARY blocks=1 r=65949 final=27848 out=1.3253r other=0.3770r self=0.5261r splits=0.2499r bad=0
+
+real	0m0.289s
+user	0m0.284s
+sys	0m0.004s
+$ v2 ADVR adv inc check 1
+V2 blocks=1 r=65949 final=27848 out=2.2361r other=0.3770r self=1.4369r bad=0
+
+real	0m0.015s
+user	0m0.010s
+sys	0m0.004s
+$ bcsc-kernel ADVR adv psi inc check 1
+adv:1 r=65949 V=28784 final=27848 out=2.236r other=0.377r ok=true exact_t=true
+SUMMARY blocks=1 r=65949 final=27848 out=2.2361r other=0.3770r self=1.4369r splits=0.2514r bad=0
+
+real	0m0.016s
+user	0m0.016s
+sys	0m0.000s
+$ v2 ADVR adv dec check 2
+V2 blocks=1 r=131612 final=55577 out=1.3281r other=0.3779r self=0.5279r bad=0
+
+real	0m0.617s
+user	0m0.609s
+sys	0m0.008s
+$ bcsc-kernel ADVR adv psi dec check 2
+adv:2 r=131612 V=57422 final=55577 out=1.328r other=0.378r ok=true exact_t=true
+SUMMARY blocks=1 r=131612 final=55577 out=1.3281r other=0.3779r self=0.5279r splits=0.2502r bad=0
+
+real	0m0.810s
+user	0m0.801s
+sys	0m0.009s
+$ v2 ADVR adv inc check 2
+V2 blocks=1 r=131612 final=55577 out=2.2408r other=0.3782r self=1.4404r bad=0
+
+real	0m0.026s
+user	0m0.014s
+sys	0m0.012s
+$ bcsc-kernel ADVR adv psi inc check 2
+adv:2 r=131612 V=57422 final=55577 out=2.241r other=0.378r ok=true exact_t=true
+SUMMARY blocks=1 r=131612 final=55577 out=2.2408r other=0.3782r self=1.4404r splits=0.2520r bad=0
+
+real	0m0.030s
+user	0m0.021s
+sys	0m0.009s

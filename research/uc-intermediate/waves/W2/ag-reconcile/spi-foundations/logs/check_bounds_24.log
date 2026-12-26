@@ -1,0 +1,53 @@
+=== 24-BLOCK W2 TRAIN SAMPLE (ord 0,5,...,115): ALL 24/24 EXACT ===
+  mean r_plain/blk   = 66,529.9  (r_split_p = 66,529.9)
+  mseg / r           = 1.2169
+  r_x / r            = 0.0055
+  pigeonhole LB 1->1 = 0.5606
+  actual is_11 / r   = 0.8846
+  actual is_out1 / r = 0.9022
+  n_chains / r       = 0.2660
+  surv_nodes_11 / r  = 0.1154 (mean 7,677/blk)
+  surv_edges_11 / r  = 0.3323 (mean 22,110/blk)
+  surv_nodes_out1/r  = 0.0978 (mean 6,508/blk)
+  dfs_ev_uncontr / r = 1.8294 (W2 spi--check 24-blk: 1.8294)
+  dfs_ev_11 / r      = 0.7226  (2.53x reduction!)
+  dfs_br_11 / r      = 0.6219
+  dfs_ev_out1 / r    = 0.5984  (+ out1_hops = 0.9022r)
+  1->1 hops+dfs11 /r = 1.6072
+  pieces / r         = 0.1007 (mean 6,698/blk)
+  D / r              = 0.0558 (mean 3,711/blk)
+  D_rep / D          = 0.1767
+  Lam_rep / Lam      = 0.1780
+  V_rep / V          = 0.8999
+  mean Lam/blk       = 154.4 KiB  (Lam_rep = 27.5 KiB)
+  bits/blk: L_runs=94.9 KiB | PsiX=34.1 KiB | Lam=154.4 KiB
+  1->1 width<=16     = 0.9653  | hub width<=16 = 0.8474
+
+=== b090 p_psi_X vs p_psi_Y EXACT ===
+{
+  "p": 569113,
+  "psi_p": 697589,
+  "L_p": 34,
+  "F_psi_p": 101,
+  "p_rank_X": 30242,
+  "p_rank_Y": 15294,
+  "p_psi_X": 11687,
+  "p_psi_Y": 11699,
+  "diff": 12,
+  "explanation": "L[p] != ',' so p breaks X-rank order vs Y-rank order (psi is order-preserving only on X\\{p}); moving that single element between rank_X[p] and rank_Y[psi[p]] splits/merges adjacent pieces at both source and target!"
+}
+
+=== EXACT x1 BUDGET CHECK (r_x1 = 15.549 M; budget = 53.83 checked / 77.05 1.0x) ===
+  Phase 2 hops (1->1): 13.75 M  -> at 1.10 ns (12-lane L2/L3 chase): 15.13 ms
+  Phase 3 events (1->1 DFS): 11.24 M -> at 11.07 ns (W2 dfs2): 124.38 ms | at 4.0 ns: 44.94 ms | at 2.0 ns: 22.47 ms
+  out1 hops: 14.03 M; out1 DFS events: 9.30 M
+  Fixed W2 terms (front 3.10 + roots 0.42 + dict 0.92 + meta 0.86 + wire 1.05) = 6.35 ms
+  Merge floor (22 Ir/run, 0 Bcm, 0 mem) = 17.51 ms  |  W2 measured merge3 = 63.80 ms
+  Idealized 1->1 floor (17.51 merge + 1.10*hops + 2.0*dfs11 + 6.35 fixed + 0.83 guard) = 62.29 ms
+  EVEN WITH 0-COST MERGE & 0-COST GUARD: 1.10*hops + 2.0*dfs11 + 6.35 = 43.95 ms
+  Compare out1-core (17.51 merge + 1.10*out1 + 2.0*dfs_o1 + 6.35 + 0.83) = 58.73 ms
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-foundations/out/bounds_24.json
+
+real	0m18.473s
+user	0m18.413s
+sys	0m0.210s

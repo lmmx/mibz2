@@ -1,0 +1,38 @@
+== case 101
+vm_split rle1_us 66 wire_us 0
+{"mode":"spi-b","file":"synth/synth-xp-fk2/synth-101.spi","exact":true,"len":800,"crc":1839169199,"V":400,"bits":9,"pieces":6,"D":5,"lam":10,"arena":138,"rle_hits":0,"pages":96,"n":800,"vm_us":[0,26,2],"vm_total_us":154}
+fails 0 evict 1
+exit=0
+== case 102
+vm_split rle1_us 82 wire_us 154
+{"mode":"spi-b","file":"synth/synth-xp-fk2/synth-102.spi","exact":true,"len":200000,"crc":1760007965,"V":100000,"bits":17,"pieces":6,"D":5,"lam":10,"arena":138,"rle_hits":0,"pages":480,"n":200000,"vm_us":[154,205,475],"vm_total_us":1546}
+fails 0 evict 1
+exit=0
+== case 103
+
+thread 'main' (26524) panicked at src/main.rs:1280:14:
+pieces refused
+exit=101
+== case 104
+vm_split rle1_us 89 wire_us 127
+
+thread 'main' (26527) panicked at src/main.rs:1289:89:
+chase refused
+exit=101
+== case 105
+vm_split rle1_us 232 wire_us 91
+ORACLE-NOTE consumer final length 134857 != oracle final_n 299373 (oracle check disabled in this copy; production has no oracle)
+
+thread 'main' (26530) panicked at src/main.rs:1289:89:
+chase refused
+exit=101
+== case 106
+
+thread 'main' (26533) panicked at src/main.rs:1245:13:
+assertion failed: s.d as u32 <= stop && v >= 256 && v <= (1 << bits)
+exit=101
+== case 107
+vm_split rle1_us 68 wire_us 65
+{"mode":"spi-b","file":"synth/synth-xp-fk2/synth-107.spi","exact":true,"len":183129,"crc":3572134197,"V":16417,"bits":15,"pieces":13678,"D":7,"lam":25,"arena":209,"rle_hits":2,"pages":127,"n":60001,"vm_us":[65,44,147],"vm_total_us":1116}
+fails 0 evict 1
+exit=0

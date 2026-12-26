@@ -1,0 +1,1 @@
+mode=scatter blocks=24 r=1596718 single=0 chk=336

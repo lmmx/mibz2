@@ -1,0 +1,4 @@
+$ ck/target/checked/release/spi-check-ck spi-b synth-xp-fk2/synth-41.spi
+{"mode":"spi-b","file":"/tmp/claude-0/s/999598212557/scratchpad/agr-asmb/synthw/synth-xp-fk2/synth-41.spi","exact":true,"len":43613,"crc":3204917752,"V":4425,"bits":13,"pieces":4401,"D":2856,"lam":20172,"arena":26620,"rle_hits":115,"pages":96,"n":24497,
+fails 0 evict 1
+case41 T: 'xxxx,' occurrences 288 ; 'yyyy,' 137 ; ',,,' runs 0 ; n 24497

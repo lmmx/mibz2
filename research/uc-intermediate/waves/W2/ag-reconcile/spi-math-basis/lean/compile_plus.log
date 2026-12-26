@@ -1,0 +1,34 @@
+'SpiRef.lf_order_preserving_on_sep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.lf_sep_in_bucket' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.lf_lt_bucket_of_sym_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.lf_ge_bucket_end_of_sym_gt' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.q_prime_eq_one_piece' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.q_prime_formula_pieces_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.prefix_free_sep_words' depends on axioms: [propext]
+'SpiRef.word_lex_iff_byte_lex' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.firstReturn_conj_iff' does not depend on any axioms
+'SpiRef.psi_cover_length_le_n' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.psi_cover_eq_n_iff_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.cell_refinement_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiRef.ex_json_eq_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_json_ne_qprime_not_id' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_json_ne_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_bin_qprime_three_pieces' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_bin_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_absent_sep_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_multibyte_sep_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_malformed_hidden_nonsep_rejected' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_malformed_hidden_sep_rejected' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_all_sep_periodic_rejected' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_valid_nonjson_roundtrip' depends on axioms: [propext, Classical.choice]
+'SpiRef.ex_json_eq_qprime_id' depends on axioms: [propext, Classical.choice]
+'SpiRef.r1_allsep_sum_passes_chase_fails' depends on axioms: [propext, Classical.choice]
+'SpiRef.r2_hidden_nonsep_sum_rejects' depends on axioms: [propext, Classical.choice]
+'SpiRef.r3_hidden_sep_sum_rejects' depends on axioms: [propext, Classical.choice]
+'SpiRef.r4_class_qprime_six_pieces' depends on axioms: [propext, Classical.choice]
+'SpiRef.r5_bridge_bounded' depends on axioms: [propext, Classical.choice]
+
+real	0m4.534s
+user	0m5.604s
+sys	0m0.310s
+exit=0

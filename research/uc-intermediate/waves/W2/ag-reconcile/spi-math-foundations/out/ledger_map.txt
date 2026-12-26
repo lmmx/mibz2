@@ -1,0 +1,14 @@
+r                                  ckpt    7,632,909 W1    7,632,909 diff +0
+V                                  ckpt    3,551,230 W1    3,551,230 diff +0
+D (words)                          ckpt      423,427 W1      423,427 diff +0
+Lambda bytes                       ckpt   18,336,766 W1   18,336,766 diff +0
+p_self vs W1 max_pieces            ckpt      762,352 W1      762,352 diff +0
+p_self vs W1 raw_pieces(bwd)       ckpt      762,352 W1      762,356 diff -4
+n_trie vs W1 fwd trie_nodes        ckpt    9,429,522 W1    9,429,522 diff +0
+in1 vs W1 runs_single              ckpt    7,095,330 W1    7,095,212 diff +118
+out1 vs W1 fwd psi_pieces_single   ckpt    6,926,749 W1    6,926,638 diff +111
+blocks with p_self != W1 max_pieces: 0 []
+blocks with D != W1 words: 0 []
+fwd events/r (W1/W2 forward): 1.838247121772315
+x1 scale 2.0370629701456844 r x1 15.548716278391726 V x1 7.234079131470459 p_self x1 1.5529590294165028 D x1 0.8625474622598767 Lambda KiB/blk 153.05126535790598 n 105298817
+n_ref x1 M 18.95024680426336 both1_nonsep x1 M 13.755171963949136 core_nonsep x1 M 1.7935443144425887 r_c/blk 351.94017094017096 patricia/blk 5291.5641025641025 Q' mean 2.8803418803418803

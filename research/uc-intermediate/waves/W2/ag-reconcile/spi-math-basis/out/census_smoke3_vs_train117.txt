@@ -1,0 +1,2 @@
+compared 141 fields on blocks [0, 37, 90] against /tmp/claude-0/s/999598212557/scratchpad/agr-smb/census_train117.json ; diffs 0
+synthetic_suite identical to checkpoint: True

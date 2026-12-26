@@ -1,0 +1,13 @@
+DICT b000 entries=8941 arena_bytes=38267 distinct_words=327 lambda_dedup=1579 pieces=8941 chain_arena=24803
+b000 r=19509 n_11=15526 chains=9277 hops=15526 ev=11895 br=2954 exact=true
+TOTAL r=19509 hops=15526 (0.7958r) ev=11895 (0.6097r)
+exit=0
+DICT b001 entries=8946 arena_bytes=39396 distinct_words=331 lambda_dedup=1621 pieces=8946 chain_arena=25013
+b001 r=19689 n_11=15709 chains=9304 hops=15709 ev=12065 br=3119 exact=true
+TOTAL r=19689 hops=15709 (0.7979r) ev=12065 (0.6128r)
+exit=0
+
+thread 'main' (24911) panicked at src/main.rs:426:25:
+range end index 65541 out of range for slice of length 65536
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit=101

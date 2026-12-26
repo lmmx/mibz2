@@ -1,0 +1,3 @@
+{"id": 101, "fk": "fk2", "con_chk": "ok", "V": 9003, "events": 27437, "pieces": 8941, "words": 327, "max_word": 7, "max_top": 6168, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 102, "fk": "fk2", "con_chk": "ok", "V": 9003, "events": 27790, "pieces": 8946, "words": 331, "max_word": 7, "max_top": 5945, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 103, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}

@@ -1,0 +1,111 @@
+ord=  0 r= 51184 n_ref/r=1.2140 V= 31118 p_self= 5253 D= 2895 patricia= 4258 both1_nonsep/r=0.8828 unary_min_exp:1.527r(u=0.934,maxd=3478) min_exp:1.509r(u=0.934,maxd=3478) min_width:1.718r(u=0.934,maxd=3477) max_width:1.508r(u=0.907,maxd=887) row_order:1.819r(u=0.925,maxd=1962)
+ord=  5 r= 52836 n_ref/r=1.2227 V= 31133 p_self= 5604 D= 2906 patricia= 4344 both1_nonsep/r=0.8815 unary_min_exp:1.556r(u=0.935,maxd=3716) min_exp:1.549r(u=0.934,maxd=3715) min_width:1.766r(u=0.935,maxd=3692) max_width:1.545r(u=0.905,maxd=908) row_order:1.822r(u=0.926,maxd=1681)
+ord= 10 r= 52293 n_ref/r=1.2128 V= 31799 p_self= 5078 D= 3162 patricia= 4628 both1_nonsep/r=0.8782 unary_min_exp:1.523r(u=0.933,maxd=3442) min_exp:1.506r(u=0.933,maxd=3452) min_width:1.705r(u=0.933,maxd=3452) max_width:1.510r(u=0.903,maxd=958) row_order:1.772r(u=0.923,maxd=2288)
+ord= 37 r= 61994 n_ref/r=1.2229 V= 28886 p_self= 6348 D= 3590 patricia= 5242 both1_nonsep/r=0.8919 unary_min_exp:1.572r(u=0.939,maxd=5094) min_exp:1.584r(u=0.939,maxd=4997) min_width:1.767r(u=0.939,maxd=4997) max_width:1.593r(u=0.910,maxd=1436) row_order:1.810r(u=0.934,maxd=1886)
+ord= 90 r=136178 n_ref/r=1.2266 V= 30534 p_self=13258 D= 7895 patricia=11468 both1_nonsep/r=0.8766 unary_min_exp:1.566r(u=0.932,maxd=10164) min_exp:1.561r(u=0.932,maxd=10155) min_width:1.727r(u=0.932,maxd=10169) max_width:1.557r(u=0.897,maxd=1949) row_order:1.736r(u=0.925,maxd=4097)
+
+=== SUMMARY ===
+{
+  "sset": "x1",
+  "sep": 44,
+  "blocks": 5,
+  "elapsed_s": 78.09,
+  "tot_n": 4499865,
+  "tot_r": 354485,
+  "n_ref_over_r": 1.221518540981988,
+  "out1_over_r": 0.9064304554494549,
+  "in1_over_r": 0.9284990902294878,
+  "both1_over_r": 0.8874310619631296,
+  "both1_nonsep_over_r": 0.8811346037208909,
+  "core_nonsep_over_r": 0.11886539627910914,
+  "V_over_r": 0.43293792403063597,
+  "r_c_over_r": 0.006869119990972819,
+  "p_self_over_r": 0.10026094192984188,
+  "p_self_over_D": 1.7381161971830985,
+  "p_word_only_over_r": 0.05768368196115491,
+  "D_over_r": 0.05768368196115491,
+  "lambda_over_r": 2.363707914298207,
+  "n_trie_over_r": 1.2540135689803518,
+  "n_patricia_over_r": 0.08446055545368633,
+  "q_pieces_dist": {
+    "3": 4,
+    "1": 1
+  },
+  "all_single_cycle": true,
+  "g1_star_refusals": 0,
+  "deg_hist_capped4": {
+    "in1_out1": 314581,
+    "in1_out2": 9758,
+    "in1_out3": 1932,
+    "in1_out4": 2868,
+    "in2_out1": 5570,
+    "in2_out2": 13846,
+    "in2_out3": 871,
+    "in2_out4": 379,
+    "in3_out1": 635,
+    "in3_out2": 609,
+    "in3_out3": 1212,
+    "in3_out4": 340,
+    "in4_out1": 530,
+    "in4_out2": 295,
+    "in4_out3": 280,
+    "in4_out4": 779
+  },
+  "elim_summary": {
+    "unary_min_exp": {
+      "blocks": 5,
+      "total_refined_over_r": 1.5535890094080145,
+      "elim_steps_over_r": 0.9928516016192505,
+      "unary_steps_over_r": 0.9341551828709255,
+      "branch_steps_over_r": 0.058696418748325034,
+      "max_live_edges_over_r": 1.2265564188047997,
+      "max_degree_seen": 10164,
+      "final_edges_over_r": 0.1249079650760963,
+      "self_loop_nodes": 95
+    },
+    "min_exp": {
+      "blocks": 5,
+      "total_refined_over_r": 1.5476197864507666,
+      "elim_steps_over_r": 0.9928346756562337,
+      "unary_steps_over_r": 0.9338815464688209,
+      "branch_steps_over_r": 0.058953129187412724,
+      "max_live_edges_over_r": 1.2265564188047997,
+      "max_degree_seen": 10155,
+      "final_edges_over_r": 0.12506311973708337,
+      "self_loop_nodes": 101
+    },
+    "min_width": {
+      "blocks": 5,
+      "total_refined_over_r": 1.7355656797889896,
+      "elim_steps_over_r": 0.9928487806254144,
+      "unary_steps_over_r": 0.9341551828709255,
+      "branch_steps_over_r": 0.05869359775448891,
+      "max_live_edges_over_r": 1.2265564188047997,
+      "max_degree_seen": 10169,
+      "final_edges_over_r": 0.12491078606993243,
+      "self_loop_nodes": 96
+    },
+    "max_width": {
+      "blocks": 5,
+      "total_refined_over_r": 1.5475718295555525,
+      "elim_steps_over_r": 0.9931195960336827,
+      "unary_steps_over_r": 0.9027518794871433,
+      "branch_steps_over_r": 0.09036771654653934,
+      "max_live_edges_over_r": 1.2265564188047997,
+      "max_degree_seen": 1949,
+      "final_edges_over_r": 0.1024133602268079,
+      "self_loop_nodes": 0
+    },
+    "row_order": {
+      "blocks": 5,
+      "total_refined_over_r": 1.7791556765448469,
+      "elim_steps_over_r": 0.9929982932987291,
+      "unary_steps_over_r": 0.9265441415010508,
+      "branch_steps_over_r": 0.06645415179767832,
+      "max_live_edges_over_r": 1.2265564188047997,
+      "max_degree_seen": 4097,
+      "final_edges_over_r": 0.11814040086322411,
+      "self_loop_nodes": 43
+    }
+  }
+}

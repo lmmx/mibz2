@@ -1,0 +1,3 @@
+(a) T=b'abc' L=b'cab' p=0 r=3 p_psi=2 psi=[np.int64(1), np.int64(2), np.int64(0)] single_cycle=True decode_ok=True
+(b) T=b'b,d,ab,c,ab,e,a' single_cycle=True X-rank order words=[b'ab,', b'a', b'ab,', b'b,', b'c,', b'd,', b'e,'] -> 'ab,' rows at X-ranks [0, 2], wrap word 'a' at X-rank 1
+(c) L=b'bbaa' p=0: single_cycle=False; n-step walk from p = b'abab' (bzip2/Open output; bwt('abab') = (b'bbaa', 0))

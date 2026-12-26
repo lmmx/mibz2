@@ -1,0 +1,15 @@
+ord 0: identical=True r=51184 m_open=89874 comma V=31118 pieces=5253 D=2895 Lambda=120673 mixed_cover=40992 dafsa_E=47313 u_int=38653 pat=4258 pref=63118
+ord 37: identical=True r=61994 m_open=90620 comma V=28886 pieces=6348 D=3590 Lambda=153667 mixed_cover=49137 dafsa_E=56352 u_int=47288 pat=5242 pref=74549
+ord 73: identical=True r=57558 m_open=102304 comma V=31577 pieces=6082 D=3238 Lambda=135433 mixed_cover=45721 dafsa_E=53617 u_int=43705 pat=4784 pref=71962
+ord 90: identical=True r=136178 m_open=221139 comma V=30534 pieces=13258 D=7895 Lambda=306920 mixed_cover=107729 dafsa_E=128716 u_int=109903 pat=11468 pref=176457
+checkpoint TRAIN pooled: blocks 117 n 105298817 r 7632909 m 13042101 scale 2.0371
+  V/m 0.2723  pieces/blk 6515.8  pieces x1 1.553 M  D/blk 3619.0  D x1 0.8625 M  Lambda/blk 153.1 KiB  Lambda/r 2.402
+  pref_nodes: 1.2354 r  x1 19.209 M  per blk 80594
+  suf_nodes: 2.0380 r  x1 31.689 M  per blk 132958
+  dafsa_edges: 0.9336 r  x1 14.517 M  per blk 60909
+  dafsa_states: 0.8804 r  x1 13.689 M  per blk 57435
+  unique_interior: 0.7827 r  x1 12.170 M  per blk 51062
+  pat_nodes: 0.0811 r  x1 1.261 M  per blk 5292
+  lz_tokens_ub: 0.6639 r  x1 10.322 M  per blk 43309
+  mixed_cover/r 0.7974  x1 12.398 M; r x1 15.549 M
+  p_extra blocks 113; dom_gap_words total 0

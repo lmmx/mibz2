@@ -1,0 +1,175 @@
+{
+  "blocks": 3,
+  "elapsed_s": 3.94,
+  "tot_n": 2699865,
+  "tot_m_open": 401633,
+  "tot_r": 249356,
+  "mean_r": 83118.66666666667,
+  "max_r": 136178,
+  "min_r": 51184,
+  "frac_r_le_65536": 0.6666666666666666,
+  "max_rb_overall": 8191,
+  "V_per_m": 0.22542470364735964,
+  "V_per_r": 0.36308731291807694,
+  "p_self_per_m": 0.06189481442012982,
+  "p_self_per_r": 0.09969280867514718,
+  "p_img_only_per_r": 0.0883395627135501,
+  "D_per_blk": 4793.333333333333,
+  "Lambda_per_blk": 193753.33333333334,
+  "Lambda_per_r": 2.3310447713309483,
+  "zlib_dict_per_blk": 59259.666666666664,
+  "zlib_ratio_pooled": 0.3058510821319203,
+  "N_pre_per_r": 1.2597410930557116,
+  "N_pat_pre_per_r": 0.08408861226519514,
+  "N_pat_pre_per_D": 1.458136300417246,
+  "N_suf_per_r": 1.9365846420378896,
+  "N_pat_suf_per_r": 0.0810287300085019,
+  "N_frag_per_r": 1.936580631707278,
+  "shared_b_per_r": 0.7899749755369833,
+  "frag_cells_per_r": 2.14659362517846,
+  "edges_gfwd_per_r": 1.2230786506039557,
+  "single_out_share": 0.9299154622307063,
+  "single_in_share": 0.9066916376586086,
+  "unary_share": 0.8887935321387895,
+  "contracted_V_per_r": 0.11120646786121048,
+  "contracted_E_per_r": 0.3342851184651663,
+  "pure_unary_cycles_total": 0,
+  "pure_unary_cycle_nodes_total": 0,
+  "mean_chain_len": 3.2380582815228167,
+  "max_chain_len": 42,
+  "psi_k_survival": {
+    "1": 0.9299154622307063,
+    "2": 0.9117687162129646,
+    "4": 0.8891183689183336,
+    "8": 0.8689744782559874,
+    "16": 0.8509801248014887,
+    "32": 0.8330619676286113,
+    "64": 0.795509231781068
+  },
+  "bits_run_len": 1.8320956415144034,
+  "bits_run_byte": 5.0593293793371785,
+  "bits_target": 15.619334640076383,
+  "bits_delta": 15.632232169729724,
+  "bits_byte_local": 12.052508527505578,
+  "q_prime_comma_hist": {
+    "3": 3
+  },
+  "q_prime_max_seen": 3,
+  "long_gt16_visit_share": 0.847909165212397,
+  "long_gt64_visit_share": 0.04500872561797256,
+  "sep2_sample12": {
+    "\",": {
+      "blocks": 3,
+      "V_per_m": 0.11671849673707091,
+      "p_self_per_m": 0.04505854847584735,
+      "D_per_blk": 4110.333333333333,
+      "Lambda_per_blk": 296166.0,
+      "Lambda_per_r": 3.5631707277947995
+    },
+    "\":": {
+      "blocks": 3,
+      "V_per_m": 0.30784323001347,
+      "p_self_per_m": 0.06624953626818514,
+      "D_per_blk": 4957.0,
+      "Lambda_per_blk": 185700.66666666666,
+      "Lambda_per_r": 2.234163204414572
+    },
+    "\"}": {
+      "blocks": 3,
+      "V_per_m": 0.075013756339743,
+      "p_self_per_m": 0.03270149614200028,
+      "D_per_blk": 3116.0,
+      "Lambda_per_blk": 503325.0,
+      "Lambda_per_r": 6.055498965334702
+    },
+    "\":{\"": {
+      "blocks": 3,
+      "V_per_m": 0.06555985190459947,
+      "p_self_per_m": 0.026384784118834857,
+      "D_per_blk": 2602.3333333333335,
+      "Lambda_per_blk": 468575.3333333333,
+      "Lambda_per_r": 5.637426009400215
+    }
+  },
+  "synthetic_suite": [
+    {
+      "case": "english_prose_space",
+      "n": 1560,
+      "r": 56,
+      "V": 320,
+      "p_self": 14,
+      "D": 12,
+      "Lambda": 59,
+      "q_prime_pieces": 3,
+      "frag_cells_per_r": 1.125
+    },
+    {
+      "case": "binary_proto_0x0a",
+      "n": 1600,
+      "r": 1293,
+      "V": 105,
+      "p_self": 105,
+      "D": 105,
+      "Lambda": 1600,
+      "q_prime_pieces": 3,
+      "frag_cells_per_r": 1.237
+    },
+    {
+      "case": "absent_sep_fallback",
+      "n": 1600,
+      "r": 1293,
+      "V": 4,
+      "p_self": 4,
+      "D": 4,
+      "Lambda": 1600,
+      "q_prime_pieces": 2,
+      "frag_cells_per_r": 1.237
+    },
+    {
+      "case": "uniform_random_1k",
+      "n": 1024,
+      "r": 1020,
+      "V": 4,
+      "p_self": 4,
+      "D": 4,
+      "Lambda": 1024,
+      "q_prime_pieces": 1,
+      "frag_cells_per_r": 1.004
+    },
+    {
+      "case": "comma_dense_adv",
+      "n": 800,
+      "r": 7,
+      "V": 400,
+      "p_self": 5,
+      "D": 5,
+      "Lambda": 10,
+      "q_prime_pieces": 2,
+      "frag_cells_per_r": 1.571
+    },
+    {
+      "case": "malformed_hidden_nonsep",
+      "V": 1,
+      "cycle_len": 1,
+      "psi_cover": 1,
+      "n": 4,
+      "rejected": true
+    },
+    {
+      "case": "malformed_hidden_sep",
+      "V": 2,
+      "cycle_len": 1,
+      "psi_cover": 1,
+      "n": 3,
+      "rejected": true
+    },
+    {
+      "case": "all_sep_periodic",
+      "V": 3,
+      "cycle_len": 1,
+      "psi_cover": 1,
+      "n": 3,
+      "rejected": true
+    }
+  ]
+}

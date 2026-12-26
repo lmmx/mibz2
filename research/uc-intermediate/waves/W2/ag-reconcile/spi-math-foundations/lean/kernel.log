@@ -1,0 +1,10 @@
+'SpiSpec.k9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k10' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k8' depends on axioms: [propext, Classical.choice, Quot.sound]
+
+real	0m4.034s
+user	0m6.744s
+sys	0m0.288s
+exit=0

@@ -1,0 +1,111 @@
+{
+ "functions": {
+  "merge_deg_only": {
+   "Ir": 28.519,
+   "Bcm": 0.2471,
+   "D1mr": 0.1874,
+   "L2mr": 0.181,
+   "L3mr": 0.0,
+   "L3mw": 0.0,
+   "issue_ms": 22.7,
+   "misp_ms": 14.02,
+   "ck_stream_total": 43.57,
+   "w2_stream_total": 38.44,
+   "rand_total": 40.47,
+   "issue_bcm": 36.73
+  },
+  "merge_compact": {
+   "Ir": 45.554,
+   "Bcm": 0.2573,
+   "D1mr": 0.2992,
+   "L2mr": 0.259,
+   "L3mr": 0.0104,
+   "L3mw": 0.0,
+   "issue_ms": 36.27,
+   "misp_ms": 14.6,
+   "ck_stream_total": 60.66,
+   "w2_stream_total": 56.28,
+   "rand_total": 56.94,
+   "issue_bcm": 50.87
+  },
+  "collect_chain_heads": {
+   "Ir": 19.424,
+   "Bcm": 0.3613,
+   "D1mr": 0.5755,
+   "L2mr": 0.1295,
+   "L3mr": 0.0001,
+   "L3mw": 0.0074,
+   "issue_ms": 15.46,
+   "misp_ms": 20.5,
+   "ck_stream_total": 40.86,
+   "w2_stream_total": 37.29,
+   "rand_total": 38.65,
+   "issue_bcm": 35.97
+  },
+  "chase_chains_12": {
+   "Ir": 19.896,
+   "Bcm": 0.3162,
+   "D1mr": 0.6447,
+   "L2mr": 0.1012,
+   "L3mr": 0.0,
+   "L3mw": 0.0,
+   "issue_ms": 15.84,
+   "misp_ms": 17.95,
+   "ck_stream_total": 37.61,
+   "w2_stream_total": 34.75,
+   "rand_total": 35.88,
+   "issue_bcm": 33.79,
+   "Ir_hop": 22.491,
+   "Bcm_hop": 0.3575,
+   "L2_hop": 0.1144,
+   "D1_hop": 0.7288
+  }
+ },
+ "ledgers": {
+  "A_checkpoint_subtotal_rederived": {
+   "constructor": 139.69,
+   "net_1x": -52.84,
+   "net_checked": -101.82
+  },
+  "B_subtotal_W2_formula": {
+   "constructor": 137.99,
+   "net_1x": -51.14,
+   "net_checked": -99.61
+  },
+  "C_B_plus_core_plus_segment_dictionary": {
+   "constructor": 181.8,
+   "net_1x": -94.95,
+   "net_checked": -156.56
+  },
+  "D_checkpoint_floor": {
+   "constructor": 69.68,
+   "net_1x": 17.17,
+   "net_checked": -10.81
+  },
+  "E_floor_plus_measured_head_issue": {
+   "constructor": 85.14,
+   "net_1x": 1.71,
+   "net_checked": -30.9
+  },
+  "F_floor_plus_head_issue_plus_segment_dictionary": {
+   "constructor": 99.8,
+   "net_1x": -12.95,
+   "net_checked": -49.96
+  },
+  "G_elimToSet_at_Open_BM8_step_price": {
+   "elim_steps_x1_M": 15.44,
+   "vs_open": 5.79,
+   "ms_lo": 105.0,
+   "ms_hi": 142.1,
+   "compositions_x1_M": 24.06
+  },
+  "H_required_prices": {
+   "budget_checked": 53.83,
+   "budget_1x": 77.05,
+   "elim_step_ns_checked": 0.938,
+   "elim_step_ns_1x": 2.441,
+   "composition_ns_checked": 0.602,
+   "composition_ns_1x": 1.567
+  }
+ }
+}

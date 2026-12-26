@@ -1,0 +1,4 @@
+== W2 fk2 (guarded B1) xport on RLE1-valid adversarial blocks (advr 1, 2)
+{"id":1,"sset":"adv","n":200000,"admitted":true,"refused":true,"events":100478}
+{"id":2,"sset":"adv","n":400000,"admitted":true,"refused":true,"events":37967}
+exit=0

@@ -1,0 +1,159 @@
+SpiSpec_kernel2.lean:1358:89: error: Tactic `decide` failed to reduce
+  @decide
+    ((match bwtOf (bytesOfStr "banana$") with
+      | (L, p) =>
+        let orig := bytesOfStr "banana$";
+        isSingleCycle L p && psiCoverOk L p (sepByte 97) &&
+          (spellPsiX L p (sepByte 97) p (xRows L p (sepByte 97)).length).fst == orig) =
+      true)
+    (instDecidableEqBool
+      (match bwtOf (bytesOfStr "banana$") with
+      | (L, p) =>
+        let orig := bytesOfStr "banana$";
+        isSingleCycle L p && psiCoverOk L p (sepByte 97) &&
+          (spellPsiX L p (sepByte 97) p (xRows L p (sepByte 97)).length).fst == orig)
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  (List.findIdx
+          (fun x =>
+            match x with
+            | (fst, i) => i == 0)
+          ((List.map (fun i => (List.drop i (bytesOfStr "banana$") ++ List.take i (bytesOfStr "banana$"), i))
+                    (List.range (bytesOfStr "banana$").length)).toArray.qsort
+              fun a b => decide (a.fst < b.fst)).toList).succ.ble
+    (List.map
+        (fun x =>
+          match x with
+          | (fst, i) =>
+            (bytesOfStr "banana$")[(i + (bytesOfStr "banana$").length - 1) % (bytesOfStr "banana$").length]!)
+        ((List.map (fun i => (List.drop i (bytesOfStr "banana$") ++ List.take i (bytesOfStr "banana$"), i))
+                  (List.range (bytesOfStr "banana$").length)).toArray.qsort
+            fun a b => decide (a.fst < b.fst)).toList).length
+SpiSpec_kernel2.lean:1361:112: error: Tactic `decide` failed to reduce
+  @decide
+    ((match bwtOf (bytesOfStr "hello world!") with
+      | (L, p) =>
+        let X := xRows L p (sepByte comma);
+        X == [p] && psiX L p (sepByte comma) p == p && returnWord L p (sepByte comma) p == bytesOfStr "hello world!" &&
+          psiCoverOk L p (sepByte comma)) =
+      true)
+    (instDecidableEqBool
+      (match bwtOf (bytesOfStr "hello world!") with
+      | (L, p) =>
+        let X := xRows L p (sepByte comma);
+        X == [p] && psiX L p (sepByte comma) p == p && returnWord L p (sepByte comma) p == bytesOfStr "hello world!" &&
+          psiCoverOk L p (sepByte comma))
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  (xRows
+        (List.map
+          (fun x =>
+            match x with
+            | (fst, i) =>
+              (bytesOfStr
+                  "hello world!")[(i + (bytesOfStr "hello world!").length - 1) % (bytesOfStr "hello world!").length]!)
+          ((List.map (fun i => (List.drop i (bytesOfStr "hello world!") ++ List.take i (bytesOfStr "hello world!"), i))
+                    (List.range (bytesOfStr "hello world!").length)).toArray.qsort
+              fun a b => decide (a.fst < b.fst)).toList)
+        (List.findIdx
+          (fun x =>
+            match x with
+            | (fst, i) => i == 0)
+          ((List.map (fun i => (List.drop i (bytesOfStr "hello world!") ++ List.take i (bytesOfStr "hello world!"), i))
+                    (List.range (bytesOfStr "hello world!").length)).toArray.qsort
+              fun a b => decide (a.fst < b.fst)).toList)
+        (sepByte comma)).beq
+    [List.findIdx
+        (fun x =>
+          match x with
+          | (fst, i) => i == 0)
+        ((List.map (fun i => (List.drop i (bytesOfStr "hello world!") ++ List.take i (bytesOfStr "hello world!"), i))
+                  (List.range (bytesOfStr "hello world!").length)).toArray.qsort
+            fun a b => decide (a.fst < b.fst)).toList]
+SpiSpec_kernel2.lean:1370:93: error: Tactic `decide` failed to reduce
+  @decide
+    ((let orig := [255, 0, 128, 1, 0, 254, 255, 0];
+      match bwtOf orig with
+      | (L, p) =>
+        isSingleCycle L p && psiCoverOk L p (sepByte 0) &&
+          (spellPsiX L p (sepByte 0) p (xRows L p (sepByte 0)).length).fst == orig) =
+      true)
+    (instDecidableEqBool
+      (let orig := [255, 0, 128, 1, 0, 254, 255, 0];
+      match bwtOf orig with
+      | (L, p) =>
+        isSingleCycle L p && psiCoverOk L p (sepByte 0) &&
+          (spellPsiX L p (sepByte 0) p (xRows L p (sepByte 0)).length).fst == orig)
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  (List.findIdx
+          (fun x =>
+            match x with
+            | (fst, i) => i == 0)
+          ((List.map
+                    (fun i =>
+                      (List.drop i [255, 0, 128, 1, 0, 254, 255, 0] ++ List.take i [255, 0, 128, 1, 0, 254, 255, 0], i))
+                    (List.range [255, 0, 128, 1, 0, 254, 255, 0].length)).toArray.qsort
+              fun a b => decide (a.fst < b.fst)).toList).succ.ble
+    (List.map
+        (fun x =>
+          match x with
+          | (fst, i) =>
+            [255, 0, 128, 1, 0, 254, 255,
+                0][(i + [255, 0, 128, 1, 0, 254, 255, 0].length - 1) % [255, 0, 128, 1, 0, 254, 255, 0].length]!)
+        ((List.map
+                  (fun i =>
+                    (List.drop i [255, 0, 128, 1, 0, 254, 255, 0] ++ List.take i [255, 0, 128, 1, 0, 254, 255, 0], i))
+                  (List.range [255, 0, 128, 1, 0, 254, 255, 0].length)).toArray.qsort
+            fun a b => decide (a.fst < b.fst)).toList).length
+SpiSpec_kernel2.lean:1373:91: error: Tactic `decide` failed to reduce
+  @decide
+    ((match bwtOf (bytesOfStr "ax,by,") with
+      | (L1, p1) =>
+        match bwtOf (bytesOfStr "az,by,") with
+        | (L2, p2) =>
+          isSingleCycle L1 p1 && isSingleCycle L2 p2 &&
+            returnWord L1 p1 (sepByte comma) p1 != returnWord L2 p2 (sepByte comma) p2) =
+      true)
+    (instDecidableEqBool
+      (match bwtOf (bytesOfStr "ax,by,") with
+      | (L1, p1) =>
+        match bwtOf (bytesOfStr "az,by,") with
+        | (L2, p2) =>
+          isSingleCycle L1 p1 && isSingleCycle L2 p2 &&
+            returnWord L1 p1 (sepByte comma) p1 != returnWord L2 p2 (sepByte comma) p2)
+      true)
+to `true` or `false`.
+
+Reduction got stuck at
+  (List.findIdx
+          (fun x =>
+            match x with
+            | (fst, i) => i == 0)
+          ((List.map (fun i => (List.drop i (bytesOfStr "ax,by,") ++ List.take i (bytesOfStr "ax,by,"), i))
+                    (List.range (bytesOfStr "ax,by,").length)).toArray.qsort
+              fun a b => decide (a.fst < b.fst)).toList).succ.ble
+    (List.map
+        (fun x =>
+          match x with
+          | (fst, i) => (bytesOfStr "ax,by,")[(i + (bytesOfStr "ax,by,").length - 1) % (bytesOfStr "ax,by,").length]!)
+        ((List.map (fun i => (List.drop i (bytesOfStr "ax,by,") ++ List.take i (bytesOfStr "ax,by,"), i))
+                  (List.range (bytesOfStr "ax,by,").length)).toArray.qsort
+            fun a b => decide (a.fst < b.fst)).toList).length
+'SpiSpec.k1' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SpiSpec.k2' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SpiSpec.k3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiSpec.k5' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+'SpiSpec.k11' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]
+
+real	0m3.868s
+user	0m6.892s
+sys	0m0.333s
+exit=1

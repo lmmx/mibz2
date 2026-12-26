@@ -1,0 +1,21 @@
+"json_comma: n=25 p=23 V=4 pieces=4 D=4 Q_runs=2 ok=true exact=true reason=ok"
+"prose_space: n=40 p=37 V=10 pieces=9 D=9 Q_runs=3 ok=true exact=true reason=ok"
+"absent_sep: n=6 p=3 V=1 pieces=1 D=1 Q_runs=1 ok=true exact=true reason=ok"
+"all_sep: n=6 p=0 V=6 pieces=0 D=0 Q_runs=1 ok=false exact=false reason=non_single_cycle"
+"single_byte: n=1 p=0 V=1 pieces=1 D=1 Q_runs=1 ok=true exact=true reason=ok"
+"binary_arb: n=10 p=1 V=4 pieces=4 D=4 Q_runs=2 ok=true exact=true reason=ok"
+"wrap_p_check: n=7 p=2 V=3 pieces=2 D=2 Q_runs=2 ok=true exact=true reason=ok"
+"g1_star_witness: true"
+"empty: n=0 p=0 refNone=true spiOk=false decNone=true reason=empty_block"
+"p_oob: n=3 p=3 refNone=true spiOk=false decNone=true reason=invalid_primary"
+"periodic_multi_cycle: n=4 p=0 refNone=true spiOk=false decNone=true reason=non_single_cycle"
+"wrap_proper_prefix: n=7 p=4 V=3 pieces=2 D=2 Q_runs=2 ok=true exact=true reason=ok"
+"wrap_prefix_is_proper: true"
+'SpiFoundations.decodeByReturns_eq_walkLabels' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.qPrime_runs_le_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SpiFoundations.lf_strict_mono_on_sep' does not depend on any axioms
+'SpiFoundations.lexLt_append_of_prefix_free' depends on axioms: [propext]
+'SpiFoundations.prefix_free_of_endsWithUniqueSep' depends on axioms: [propext, Classical.choice]
+'SpiFoundations.cell_refinement_lower_bound' depends on axioms: [Classical.choice]
+'SpiFoundations.distinct_L_distinct_T_of_perm' depends on axioms: [propext, Classical.choice, Quot.sound]
+exit=0

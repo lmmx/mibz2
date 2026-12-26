@@ -1,0 +1,1 @@
+mode=all r=1596718 n_ref=1943104 both1=1412488 heads=424730 hops=1412488 chk=196190

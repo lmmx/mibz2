@@ -1,0 +1,222 @@
+bench-count-u bid=0 r=51184: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1574 L2mr/u=0.1440 L3mr/u=0.0000
+bench-count-u bid=20 r=56032: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1574 L2mr/u=0.1502 L3mr/u=0.0000
+bench-count-u bid=40 r=69929: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1573 L2mr/u=0.1567 L3mr/u=0.0000
+bench-count-u bid=60 r=52818: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1574 L2mr/u=0.1466 L3mr/u=0.0000
+bench-count-u bid=80 r=52437: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1576 L2mr/u=0.1458 L3mr/u=0.0000
+bench-count-u bid=100 r=58117: Ir/u=14.51 Bcm/u=0.0002 D1mr/u=0.1571 L2mr/u=0.1496 L3mr/u=0.0000
+bench-merge-u bid=0 r=51184: Ir/u=38.53 Bcm/u=0.2388 D1mr/u=0.3457 L2mr/u=0.3344 L3mr/u=0.0000
+bench-merge-u bid=20 r=56032: Ir/u=38.53 Bcm/u=0.2670 D1mr/u=0.3458 L2mr/u=0.3380 L3mr/u=0.0000
+bench-merge-u bid=40 r=69929: Ir/u=38.52 Bcm/u=0.2424 D1mr/u=0.3454 L2mr/u=0.3428 L3mr/u=0.0000
+bench-merge-u bid=60 r=52818: Ir/u=38.53 Bcm/u=0.2445 D1mr/u=0.3458 L2mr/u=0.3402 L3mr/u=0.0000
+bench-merge-u bid=80 r=52437: Ir/u=38.53 Bcm/u=0.2431 D1mr/u=0.3458 L2mr/u=0.3398 L3mr/u=0.0000
+bench-merge-u bid=100 r=58117: Ir/u=38.53 Bcm/u=0.2165 D1mr/u=0.3457 L2mr/u=0.3394 L3mr/u=0.0000
+bench-p3 bid=0 r=51184: Ir/u=29.59 Bcm/u=0.2341 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3 bid=20 r=56032: Ir/u=29.53 Bcm/u=0.2604 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3 bid=40 r=69929: Ir/u=29.53 Bcm/u=0.2365 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3 bid=60 r=52818: Ir/u=29.58 Bcm/u=0.2371 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3 bid=80 r=52437: Ir/u=29.58 Bcm/u=0.2384 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3 bid=100 r=58117: Ir/u=29.62 Bcm/u=0.2111 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3-u bid=0 r=51184: Ir/u=18.00 Bcm/u=0.2385 D1mr/u=0.1877 L2mr/u=0.1877 L3mr/u=0.0000
+bench-p3-u bid=20 r=56032: Ir/u=18.00 Bcm/u=0.2668 D1mr/u=0.1877 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3-u bid=40 r=69929: Ir/u=18.00 Bcm/u=0.2422 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3-u bid=60 r=52818: Ir/u=18.00 Bcm/u=0.2443 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3-u bid=80 r=52437: Ir/u=18.00 Bcm/u=0.2429 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-p3-u bid=100 r=58117: Ir/u=18.00 Bcm/u=0.2163 D1mr/u=0.1876 L2mr/u=0.1876 L3mr/u=0.0000
+bench-spell-gallop bid=0 Lambda=120673: Ir/u=48.06 Bcm/u=0.7923 D1mr/u=2.6484 L2mr/u=1.0120 L3mr/u=0.0000
+bench-spell-gallop bid=20 Lambda=150208: Ir/u=50.09 Bcm/u=0.8073 D1mr/u=2.5764 L2mr/u=0.8742 L3mr/u=0.0000
+bench-spell-gallop bid=40 Lambda=183021: Ir/u=50.97 Bcm/u=0.7489 D1mr/u=2.7005 L2mr/u=1.1003 L3mr/u=0.0000
+bench-spell-gallop bid=60 Lambda=127259: Ir/u=48.09 Bcm/u=0.8099 D1mr/u=2.6430 L2mr/u=0.9486 L3mr/u=0.0000
+bench-spell-gallop bid=80 Lambda=121625: Ir/u=47.56 Bcm/u=0.7672 D1mr/u=2.6869 L2mr/u=0.9829 L3mr/u=0.0000
+bench-spell-gallop bid=100 Lambda=140177: Ir/u=47.43 Bcm/u=0.6970 D1mr/u=2.8259 L2mr/u=1.0911 L3mr/u=0.0000
+bench-spell-orig bid=0 Lambda=120673: Ir/u=64.66 Bcm/u=0.5978 D1mr/u=4.0049 L2mr/u=1.2998 L3mr/u=0.0000
+bench-spell-orig bid=20 Lambda=150208: Ir/u=64.99 Bcm/u=0.5971 D1mr/u=3.9328 L2mr/u=1.1933 L3mr/u=0.0000
+bench-spell-orig bid=40 Lambda=183021: Ir/u=62.62 Bcm/u=0.5602 D1mr/u=3.9402 L2mr/u=1.4682 L3mr/u=0.0000
+bench-spell-orig bid=60 Lambda=127259: Ir/u=65.22 Bcm/u=0.6067 D1mr/u=4.0266 L2mr/u=1.2521 L3mr/u=0.0000
+bench-spell-orig bid=80 Lambda=121625: Ir/u=63.40 Bcm/u=0.5804 D1mr/u=3.9632 L2mr/u=1.3033 L3mr/u=0.0000
+bench-spell-orig bid=100 Lambda=140177: Ir/u=61.11 Bcm/u=0.5494 D1mr/u=4.0734 L2mr/u=1.4820 L3mr/u=0.0000
+[
+  {
+    "mode": "bench-count-u",
+    "fn": "f_order_count_pass_u",
+    "unit": "r",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 1702585,
+    "Ir": 14.513342946167151,
+    "Bc": 1.0012422287286684,
+    "Bcm": 0.00020087102846553915,
+    "D1mr": 0.15737070395898003,
+    "D1mw": 0.1373411606468987,
+    "L2mr": 0.1492501108608381,
+    "L2mw": 0.1280564553311582,
+    "L3mr": 0.0,
+    "L3mw": 0.025001982279886172,
+    "ns_issue_4w": 0.7430831588437582,
+    "ns_bcm": 0.0007331792538992179,
+    "ns_mem_mlp": 0.21375385663564522,
+    "ns_mem_dep": 0.4435990273613359,
+    "ns_total_mlp": 0.9575701947333026,
+    "ns_total_dep": 1.1874153654589934
+  },
+  {
+    "mode": "bench-merge-u",
+    "fn": "compact_4b_merge_u",
+    "unit": "r",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 1702585,
+    "Ir": 38.530346502524104,
+    "Bc": 4.502303849734375,
+    "Bcm": 0.2419098018601127,
+    "D1mr": 0.3456755463016531,
+    "D1mw": 0.7899664333939275,
+    "L2mr": 0.3393052329252284,
+    "L2mw": 0.33714851240907207,
+    "L3mr": 0.0,
+    "L3mw": 0.050000440506641375,
+    "ns_issue_4w": 1.9727537409292342,
+    "ns_bcm": 0.8829707767894114,
+    "ns_mem_mlp": 0.48177622849960505,
+    "ns_mem_dep": 1.0043062872044568,
+    "ns_total_mlp": 3.3375007462182507,
+    "ns_total_dep": 3.8600308049231025
+  },
+  {
+    "mode": "bench-p3",
+    "fn": "merge_pass3",
+    "unit": "r",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 1702585,
+    "Ir": 29.568391592783914,
+    "Bc": 7.0,
+    "Bcm": 0.23610568635339793,
+    "D1mr": 0.1876111912180596,
+    "D1mw": 0.5864876056114673,
+    "L2mr": 0.18760825450711713,
+    "L2mw": 0.1293074941926541,
+    "L3mr": 0.0,
+    "L3mw": 0.0,
+    "ns_issue_4w": 1.5139016495505364,
+    "ns_bcm": 0.8617857551899024,
+    "ns_mem_mlp": 0.2495189784944658,
+    "ns_mem_dep": 0.5384356904354262,
+    "ns_total_mlp": 2.6252063832349046,
+    "ns_total_dep": 2.9141230951758645
+  },
+  {
+    "mode": "bench-p3-u",
+    "fn": "merge_pass3_u",
+    "unit": "r",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 1702585,
+    "Ir": 18.000264303984824,
+    "Bc": 3.0,
+    "Bcm": 0.24171010551602418,
+    "D1mr": 0.18762881148371446,
+    "D1mw": 0.5864288713926177,
+    "L2mr": 0.18762587477277198,
+    "L2mw": 0.1293069068504656,
+    "L3mr": 0.0,
+    "L3mw": 0.0,
+    "ns_issue_4w": 0.9216135323640231,
+    "ns_bcm": 0.8822418851334882,
+    "ns_mem_mlp": 0.24954241344778674,
+    "ns_mem_dep": 0.5384862605978556,
+    "ns_total_mlp": 2.053397830945298,
+    "ns_total_dep": 2.3423416780953668
+  },
+  {
+    "mode": "bench-spell-gallop",
+    "fn": "oracle_dict_spell_gallop",
+    "unit": "Lambda",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 4214815,
+    "Ir": 48.88268049724602,
+    "Bc": 11.712399002091432,
+    "Bcm": 0.7687295883686472,
+    "D1mr": 2.6811238452933286,
+    "D1mw": 0.015634138153157374,
+    "L2mr": 1.0060092791735817,
+    "L2mw": 0.015594516010785764,
+    "L3mr": 0.0,
+    "L3mw": 0.0017974691653133055,
+    "ns_issue_4w": 2.5027932414589964,
+    "ns_bcm": 2.8058629975455625,
+    "ns_mem_mlp": 1.339088797491705,
+    "ns_mem_dep": 2.888343087419021,
+    "ns_total_mlp": 6.647745036496264,
+    "ns_total_dep": 8.19699932642358
+  },
+  {
+    "mode": "bench-spell-orig",
+    "fn": "oracle_dict_spell_4b",
+    "unit": "Lambda",
+    "bids": [
+      0,
+      20,
+      40,
+      60,
+      80,
+      100
+    ],
+    "reps": 5,
+    "tot_units": 4214815,
+    "Ir": 63.590004543497166,
+    "Bc": 11.421255737203175,
+    "Bcm": 0.5803006774911829,
+    "D1mr": 3.986654455770894,
+    "D1mw": 0.015634138153157374,
+    "L2mr": 1.3410106967921487,
+    "L2mw": 0.015611835869427246,
+    "L3mr": 0.0,
+    "L3mw": 0.001338611540482797,
+    "ns_issue_4w": 3.255808232627055,
+    "ns_bcm": 2.1180974728428175,
+    "ns_mem_mlp": 1.7843607797732524,
+    "ns_mem_dep": 3.849517252833161,
+    "ns_total_mlp": 7.158266485243125,
+    "ns_total_dep": 9.223422958303033
+  }
+]
+
+real	1m31.830s
+user	1m23.113s
+sys	0m13.911s

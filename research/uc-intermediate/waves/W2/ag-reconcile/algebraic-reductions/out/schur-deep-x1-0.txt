@@ -1,0 +1,11 @@
+[x1:0] dir=lf  ord=dec_freq     r= 51184 final=  5253 out=1.511r other=1.215r splits=0.216r maxL=1.000r nonmono=0 maxOut=3114 maxQ=3595 selfR=159 exact=True
+[x1:0] dir=lf  ord=dec_init_out r= 51184 final=  5253 out=1.604r other=1.256r splits=0.253r maxL=1.000r nonmono=0 maxOut=3342 maxQ=3341 selfR=197 exact=None
+[x1:0] dir=lf  ord=inc_freq     r= 51184 final=  5253 out=1.819r other=1.163r splits=0.195r maxL=1.000r nonmono=0 maxOut=3613 maxQ=4775 selfR=150 exact=None
+[x1:0] dir=psi ord=dec_freq     r= 51184 final=  5253 out=1.484r other=1.215r splits=0.348r maxL=1.000r nonmono=0 maxOut=3733 maxQ=2976 selfR=159 exact=True
+[x1:0] dir=psi ord=dec_init_out r= 51184 final=  5253 out=1.615r other=1.314r splits=0.476r maxL=1.000r nonmono=0 maxOut=3844 maxQ=2776 selfR=187 exact=None
+[x1:0] dir=psi ord=inc_freq     r= 51184 final=  5253 out=1.542r other=1.163r splits=0.397r maxL=1.000r nonmono=0 maxOut=5884 maxQ=2955 selfR=150 exact=None
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/algebraic-reductions/out/schur-deep-x1-0.json
+
+real	0m4.997s
+user	0m5.262s
+sys	0m0.020s

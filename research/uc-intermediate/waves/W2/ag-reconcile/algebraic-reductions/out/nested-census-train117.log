@@ -1,0 +1,61 @@
+[sample   0] r= 51184 E_fwd=1.824r BCSC-LF=1.511r (other=1.215r, maxL=1.000r, nm=0) BCSC-Psi=1.484r (other=1.215r, maxL=1.000r, nm=0) 2lvl_lb=6.209r
+[sample  10] r= 52293 E_fwd=1.785r BCSC-LF=1.522r (other=1.225r, maxL=1.000r, nm=0) BCSC-Psi=1.491r (other=1.225r, maxL=1.000r, nm=0) 2lvl_lb=6.223r
+[sample  20] r= 56032 E_fwd=2.071r BCSC-LF=1.617r (other=1.299r, maxL=1.000r, nm=0) BCSC-Psi=1.585r (other=1.299r, maxL=1.000r, nm=0) 2lvl_lb=5.938r
+[sample  30] r=122470 E_fwd=1.680r BCSC-LF=1.481r (other=1.216r, maxL=1.000r, nm=0) BCSC-Psi=1.458r (other=1.216r, maxL=1.000r, nm=0) 2lvl_lb=3.419r
+[sample  40] r= 69929 E_fwd=1.976r BCSC-LF=1.644r (other=1.323r, maxL=1.000r, nm=0) BCSC-Psi=1.588r (other=1.323r, maxL=1.000r, nm=0) 2lvl_lb=5.034r
+[sample  50] r= 60042 E_fwd=2.056r BCSC-LF=1.623r (other=1.317r, maxL=1.000r, nm=0) BCSC-Psi=1.584r (other=1.317r, maxL=1.000r, nm=0) 2lvl_lb=5.594r
+[sample  60] r= 52818 E_fwd=1.846r BCSC-LF=1.539r (other=1.226r, maxL=1.000r, nm=0) BCSC-Psi=1.504r (other=1.226r, maxL=1.000r, nm=0) 2lvl_lb=6.174r
+[sample  70] r= 47958 E_fwd=1.696r BCSC-LF=1.485r (other=1.202r, maxL=1.000r, nm=0) BCSC-Psi=1.464r (other=1.202r, maxL=1.000r, nm=0) 2lvl_lb=6.689r
+[sample  80] r= 52437 E_fwd=1.817r BCSC-LF=1.567r (other=1.247r, maxL=1.000r, nm=0) BCSC-Psi=1.519r (other=1.247r, maxL=1.000r, nm=0) 2lvl_lb=6.164r
+[sample  90] r=136178 E_fwd=1.895r BCSC-LF=1.522r (other=1.243r, maxL=1.000r, nm=0) BCSC-Psi=1.504r (other=1.243r, maxL=1.000r, nm=0) 2lvl_lb=3.191r
+[sample 100] r= 58117 E_fwd=1.790r BCSC-LF=1.529r (other=1.245r, maxL=1.000r, nm=0) BCSC-Psi=1.493r (other=1.245r, maxL=1.000r, nm=0) 2lvl_lb=5.474r
+[sample 110] r= 60033 E_fwd=1.810r BCSC-LF=1.536r (other=1.248r, maxL=1.000r, nm=0) BCSC-Psi=1.502r (other=1.248r, maxL=1.000r, nm=0) 2lvl_lb=5.333r
+
+=== SUMMARY ===
+{
+  "train_117": {
+    "blocks": 117,
+    "n": 105298817,
+    "r": 7632909,
+    "V_comma": 3551230,
+    "V_over_n": 0.03372526018027344,
+    "D_comma_mean": 3619.034188034188,
+    "Lam_comma_mean_KiB": 153.05126535790598,
+    "P_unlab": 681671,
+    "P_label": 762352,
+    "label_split_overhead_pct": 10.583168929838186,
+    "E_fwd_over_r": 1.838247121772315,
+    "N_pref_nodes_over_r": 1.742206018701389,
+    "N_pref_iv_over_r": 1.742206018701389,
+    "shared_pref_psi_over_r": 0.9039435685660605,
+    "thin_cell_share": 0.6273168323133069,
+    "lit_cell_over_r": 6.550582484345091e-07,
+    "single_fwd_share": 0.9074848134570974,
+    "single_bwd_share": 0.929570888372965,
+    "stop_fwd_over_r": 0.09770442697535107,
+    "non_jumped_over_r": 0.49998735737580524,
+    "patricia_ub_over_r": 0.11093241122093818
+  },
+  "sample_12_bcsc": {
+    "r": 819491,
+    "E_fwd_over_r": 1.8486829019476725,
+    "bcsc_lf_out_over_r": 1.5427185899540081,
+    "bcsc_lf_other_over_r": 1.2494206769811993,
+    "bcsc_lf_splits_over_r": 0.22836858488988898,
+    "bcsc_lf_max_live_over_r": 1.00027352297593,
+    "bcsc_lf_nonmono_total": 0,
+    "bcsc_lf_requeue_single_mean": 0.8160313887946932,
+    "bcsc_psi_out_over_r": 1.5113662017032523,
+    "bcsc_psi_other_over_r": 1.2494206769811993,
+    "bcsc_psi_splits_over_r": 0.3630790332047576,
+    "bcsc_psi_max_live_over_r": 1.00027352297593,
+    "bcsc_psi_nonmono_total": 0,
+    "bcsc_psi_requeue_single_mean": 0.7015918977087817,
+    "two_level_punct_to_comma_lb_over_r": 5.034223682749414
+  }
+}
+Wrote /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/algebraic-reductions/out/nested-census-train117.json
+
+real	2m30.283s
+user	2m29.757s
+sys	0m0.708s

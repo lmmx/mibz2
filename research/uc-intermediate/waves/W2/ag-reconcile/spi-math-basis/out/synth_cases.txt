@@ -1,0 +1,8 @@
+case 101: n 800 p 399 r 7 V 400 psi-cycles 1 :: checkpoint comma_dense_adv, n=800 (a,b,c,d alternating with ',')
+case 102: n 200000 p 99999 r 7 V 100000 psi-cycles 1 :: comma_dense_adv scaled to n=200,000 (periodic body + one 'z')
+case 103: n 79776 p 25527 r 52939 V 20000 psi-cycles 2 :: hidden non-separator cycle: cycle(p)=60,001 B comma text, 2nd cycle 20,000 B without ','
+case 104: n 79777 p 32208 r 52825 V 26681 psi-cycles 2 :: hidden separator cycle: two cycles (60,001 + 20,001 B), both with ','
+case 105: n 79777 p 63310 r 52941 V 20000 psi-cycles 2 :: p's cycle has no ',' (20,001 B); the 2nd cycle holds every ','
+case 106: n 1560 p 1300 r 56 V 1 psi-cycles 1 :: checkpoint english_prose_space (no ',')
+case 107: n 60001 p 47243 r 13691 V 16417 psi-cycles 1 :: RLE1: words ending in a quartet whose count byte is the ',' itself (x48 expansion)
+single-cycle cases decode to their source text: ok

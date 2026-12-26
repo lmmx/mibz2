@@ -1,0 +1,37 @@
+case 1: n 657 p 160 r 69 V 1 psi-cycles 1 :: ckpt non_json_absent_sep
+case 2: n 4000 p 875 r 3979 V 16 psi-cycles 1 :: ckpt random_binary_00_ff
+case 3: n 5031 p 1890 r 26 V 11 psi-cycles 1 :: ckpt non_json_text_with_comma
+case 4: n 4473 p 4248 r 2964 V 1500 psi-cycles 1 :: ckpt comma_dense_high_fanout (n 4473)
+case 5: n 500 p 0 r 1 V 500 psi-cycles 500 :: ckpt all_comma_periodic
+case 6: n 55 p 20 r 52 V 1 psi-cycles 1 :: ckpt all_sep_valid_cycle (run under ',' here)
+case 7: n 6 p 0 r 3 V 3 psi-cycles 2 :: ckpt periodic_sum_eq_n = Lean CE1 (valid periodic ',ab,ab')
+case 8: n 3 p 1 r 3 V 2 psi-cycles 3 :: ckpt hidden_disjoint_cycle = Lean CE2 (not a block-sort output)
+case 9: n 230 p 80 r 18 V 11 psi-cycles 10 :: ckpt periodic_text_refused
+case 10: n 18 p 9 r 13 V 9 psi-cycles 1 :: ckpt comma_run_cross_word
+case 11: n 0 p 0 r 0 V 0 psi-cycles 0 :: ckpt empty_input
+case 12: n 2 p 2 r 2 V 1 psi-cycles 1 :: ckpt bad_primary (p = n)
+case 13: n 3007 p 19 r 60 V 4 psi-cycles 1 :: ckpt adversarial_long_word
+case 20: n 20 p 18 r 12 V 3 psi-cycles 1 :: lean json_comma
+case 21: n 8 p 0 r 1 V 8 psi-cycles 8 :: lean all_sep_periodic ',,,,,,,,'
+case 22: n 1 p 0 r 1 V 1 psi-cycles 1 :: lean single_nonsep 'a'
+case 23: n 18 p 6 r 9 V 6 psi-cycles 1 :: lean repeated_words
+case 24: n 20 p 4 r 7 V 4 psi-cycles 1 :: lean runs_and_seps
+case 25: n 7 p 2 r 5 V 2 psi-cycles 1 :: lean p_extra_prefix 'ab,abx,'
+case 26: n 8 p 6 r 4 V 3 psi-cycles 2 :: lean CE3 'x,abx,ab'
+case 27: n 18 p 8 r 10 V 4 psi-cycles 1 :: lean CE4 'ab,aa:ab,ac:ab,ad,'
+case 28: n 15 p 0 r 13 V 4 psi-cycles 1 :: lean binary_00_ff
+case 40: n 6749 p 3042 r 5859 V 1100 psi-cycles 2 :: scaled CE2: eBWT{A 6538 B with commas, B 211 B without}: hidden cycle with no X row, Psi_X single-cycle on X
+case 41: n 7234 p 5261 r 6305 V 1200 psi-cycles 2 :: scaled CE1-like: eBWT of two comma texts: two cycles, both hold X rows, sum tau == n
+case 42: n 6000 p 0 r 3 V 2001 psi-cycles 2000 :: scaled CE1: valid periodic (',ab') x 2000: 2000 cycles, sum tau == n
+case 43: n 18031 p 13381 r 3004 V 4001 psi-cycles 1 :: scaled CE3: comma words, text ends with 'ab' (strict prefix of 'abx,' 'abxy,' ...): p_extra
+case 44: n 24192 p 16300 r 21150 V 4003 psi-cycles 1 :: scaled comma_run_cross_word: BWT-level ',,,,' + count byte 5 (pre-RLE1 9 commas)
+case 45: n 19676 p 14091 r 16238 V 3290 psi-cycles 1 :: scaled RLE1: 'qqqq' + count byte 44 (',') ending a word (count byte acts as separator)
+case 46: n 18024 p 8350 r 15744 V 3002 psi-cycles 1 :: scaled: three commas at the end of T (cyclic wrap into T[0]; G1* conservative case)
+case 50: n 6541 p 3043 V 1101 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'zq,'}
+case 51: n 6543 p 3044 V 1102 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'qq,r,'}
+case 52: n 6544 p 3044 V 1102 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'xyz,w,'}
+case 53: n 6547 p 3045 V 1103 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'hhh,gg,f,'}
+case 54: n 6545 p 3049 V 1102 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'ab,abc,'}
+case 55: n 6541 p 3043 V 1101 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'pp,'}
+case 56: n 6545 p 3044 V 1102 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'zzzz,y,'}
+case 57: n 6548 p 3050 V 1105 psi-cycles 2 :: eBWT{A 1100 comma words, C = b'a,b,c,d,e,'}

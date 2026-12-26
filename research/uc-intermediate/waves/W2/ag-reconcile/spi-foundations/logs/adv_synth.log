@@ -1,0 +1,3 @@
+case 101 (x1 b0000): n 38478 p 10112 r 19507 V 9003 D 327 word-id runs in X-rank order 328 (= D would mean every word one interval) wrap X-rank 476 word b'a' neighbours' words b'ab,' | b'ab,' :: wrap word 'a' proper prefix of frequent 'ab,'; T starts 'b,m,' (wrap row inside the 'ab,' interval)
+case 102 (x1 b0001): n 39585 p 10527 r 19687 V 9003 D 331 word-id runs in X-rank order 332 (= D would mean every word one interval) wrap X-rank 323 word b'ab' neighbours' words b'abc,' | b'abc,' :: wrap word 'ab' proper prefix of frequent 'abc,'; T starts 'c,k,'
+case 103 (x1 b0002): n 82691 p 9891 r 64967 V 3001 D 326 word-id runs in X-rank order 326 (= D would mean every word one interval) :: valid block with one 70,000 B word (> prototype path_buf 65,536)

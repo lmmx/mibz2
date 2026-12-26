@@ -1,0 +1,6 @@
+check bid=0 r=51184 D=2896 Lambda=120673 variants_equal=true run_single_share=0.9260 spell_steps=120673 nonsingle_step_share=0.2586 bsearch_probes_per_nonsingle=14.18 gallop_probes_per_nonsingle=6.94 max_skip=885
+check bid=20 r=56032 D=3298 Lambda=150208 variants_equal=true run_single_share=0.9249 spell_steps=150208 nonsingle_step_share=0.2587 bsearch_probes_per_nonsingle=14.33 gallop_probes_per_nonsingle=7.83 max_skip=1677
+check bid=40 r=69929 D=4170 Lambda=183021 variants_equal=true run_single_share=0.9318 spell_steps=183021 nonsingle_step_share=0.2438 bsearch_probes_per_nonsingle=14.33 gallop_probes_per_nonsingle=8.75 max_skip=1809
+check bid=60 r=52818 D=2949 Lambda=127259 variants_equal=true run_single_share=0.9254 spell_steps=127259 nonsingle_step_share=0.2607 bsearch_probes_per_nonsingle=14.28 gallop_probes_per_nonsingle=6.88 max_skip=889
+check bid=80 r=52437 D=2878 Lambda=121625 variants_equal=true run_single_share=0.9249 spell_steps=121625 nonsingle_step_share=0.2498 bsearch_probes_per_nonsingle=14.24 gallop_probes_per_nonsingle=7.05 max_skip=932
+check bid=100 r=58117 D=2986 Lambda=140177 variants_equal=true run_single_share=0.9332 spell_steps=140177 nonsingle_step_share=0.2366 bsearch_probes_per_nonsingle=14.19 gallop_probes_per_nonsingle=7.49 max_skip=1036

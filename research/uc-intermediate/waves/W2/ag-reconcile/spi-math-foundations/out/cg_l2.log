@@ -1,0 +1,33 @@
+==24455== Cachegrind, a high-precision tracing profiler
+==24455== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==24455== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==24455== Command: /tmp/claude-0/s/999598212557/scratchpad/agrec-smf-target/release/spi-core-floor all 0 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115
+==24455== 
+--24455-- warning: L3 cache found, using its data for the LL simulation.
+--24455-- warning: specified LL cache: line_size 64  assoc 11  total_size 34,603,008
+--24455-- warning: simulated LL cache: line_size 64  assoc 17  total_size 35,651,584
+mode=all r=1596718 n_ref=1943104 both1=1412488 heads=424730 hops=1412488 chk=196190
+==24455== 
+==24455== I refs:        395,180,014
+==24455== I1  misses:          2,067
+==24455== LLi misses:          2,043
+==24455== I1  miss rate:        0.00%
+==24455== LLi miss rate:        0.00%
+==24455== 
+==24455== D refs:        102,548,060  ( 76,397,060 rd   + 26,151,000 wr)
+==24455== D1  misses:      3,793,574  (  3,186,719 rd   +    606,855 wr)
+==24455== LLd misses:      2,106,350  (  1,529,975 rd   +    576,375 wr)
+==24455== D1  miss rate:         3.7% (        4.2%     +        2.3%  )
+==24455== LLd miss rate:         2.1% (        2.0%     +        2.2%  )
+==24455== 
+==24455== LL refs:         3,795,641  (  3,188,786 rd   +    606,855 wr)
+==24455== LL misses:       2,108,393  (  1,532,018 rd   +    576,375 wr)
+==24455== LL miss rate:          0.4% (        0.3%     +        2.2%  )
+==24455== 
+==24455== Branches:      113,117,899  (113,115,349 cond +      2,550 ind)
+==24455== Mispredicts:     2,690,170  (  2,689,705 cond +        465 ind)
+==24455== Mispred rate:          2.4% (        2.4%     +       18.2%   )
+
+real	0m2.423s
+user	0m2.359s
+sys	0m0.060s

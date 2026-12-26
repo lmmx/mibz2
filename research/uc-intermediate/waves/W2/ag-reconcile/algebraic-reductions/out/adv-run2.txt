@@ -1,0 +1,14 @@
+adv2
+V2 blocks=1 r=59367 final=25006 out=7.0896r other=0.4182r self=6.2502r bad=0
+real	0m1.614s
+user	0m1.603s
+SUMMARY blocks=1 r=59367 final=25006 out=7.0896r other=0.4182r self=6.2502r splits=0.2438r bad=0
+real	0m2.416s
+user	0m2.415s
+adv3
+V2 blocks=1 r=118679 final=49880 out=7.0933r other=0.4195r self=6.2535r bad=0
+real	0m6.380s
+user	0m6.354s
+SUMMARY blocks=1 r=118679 final=49880 out=7.0933r other=0.4195r self=6.2535r splits=0.2433r bad=0
+real	0m9.656s
+user	0m9.649s

@@ -1,0 +1,12 @@
+kernel                         Ir/r   D1mr   D1mw   LLmr   LLmw     Bcm |  IB ns CKPT ns W2S ns |  IB ms CKPT ms W2S ms
+kernel_read_floor              7.51  0.063  0.000  0.063  0.000  0.0001 |   0.38    0.67   0.42 |    6.0    10.3    6.6
+kernel_f_scatter              22.64  0.219  0.137  0.207  0.126  0.0001 |   1.16    2.67   1.36 |   18.0    41.6   21.2
+kernel_seq_psi_row            53.00  0.306  0.078  0.306  0.069  0.2295 |   3.55    5.23   3.78 |   55.2    81.4   58.8
+kernel_sample_lookup         114.60  1.195  0.115  0.755  0.110  1.4454 |  11.14   15.59  11.67 |  173.3   242.3  181.5
+kernel_packed_u64_scatter     15.76  0.157  0.130  0.152  0.127  0.0001 |   0.81    2.06   0.98 |   12.6    32.0   15.2
+kernel_packed_single_in       19.76  0.188  0.130  0.183  0.127  0.0001 |   1.01    2.40   1.20 |   15.7    37.4   18.7
+kernel_lfst_seq               12.00  0.078  0.063  0.073  0.063  0.0000 |   0.61    1.23   0.70 |    9.6    19.1   10.8
+kernel_byte_hist_only          8.01  0.078  0.000  0.078  0.000  0.0000 |   0.41    0.76   0.46 |    6.4    11.8    7.1
+
+lfst_seq + packed_u64_scatter (checkpoint's '51.1 ms' sum): IB 22.1  CKPT 51.1  W2S 26.0 ms x1
+packed_u64_scatter + seq_psi_row (a non-redundant psi-at-run-start pipeline, still no target run id): IB 67.8  CKPT 113.4  W2S 74.0 ms x1

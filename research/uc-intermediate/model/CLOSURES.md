@@ -79,3 +79,24 @@ schedule, an order or a layout of the same events (rescue s3: >= 0.229 L2 misses
   - The length is unexamined.
   - The bar window is 14.1 ns a phrase on rule-4, about 11.2 for the anchored parse.
 - **SPI budgets.** Do not deduct RSF N7's 8.99 ms x1 (rescue s4.2).
+
+## W2 addendum: SPI reconciliation with six independent checkpoints (2026-12-26; waves/W2/SPI-CLOSURE.md)
+
+Checkpoints: research/spi-math-foundations 9f1511b2, ag/spi-math-basis c5561503, research/spi-foundations-lean-bounds
+84a2b8b8, research/spi-algebraic-reductions d7822bc1, research/spi-foundations 62726e27, research/spi-math-basis
+ece9cba1. Reconciliation `waves/W2/ag-reconcile/RECONCILE.md`, checked (`RECONCILE--check.md`: PASS WITH CORRECTIONS,
+M1 and M2 applied in SPI-CLOSURE.md); the principal re-ran both ledgers byte-identically. **The separator-parse
+family is closed for this campaign; owner instruction: no further wave on its variants.**
+
+| family | binding cost | scope | status | reopen only if |
+|---|---|---|---|---|
+| Separator first-return map with interval dictionary, every exact constructor (supersedes the reopen clauses of the W2 SPI row) | best complete exact malformed-safe constructor 393.16 ms x1 (checked net -431.33) against the 53.83 admission line; count-based closure r x the cheapest measured all-in event 11.07 ns = 172.13 [94.23, 238.52] (LB5). Issue-only counting does NOT close at r events (chain steps 21.6 Ir: +52.10 merge free, +13.33 with the measured merge); the closure rests on measured all-in prices. WS > Open's, s4 credit 0; >= +2.37 B/B | c = ',' E1; 10 single bytes, ':', ',:', ',[', '"' E0; x1 TRAIN + HELD, distinct DEV + HELD | **checked** (W2 spi--check + six independent checkpoints + reconciliation check) | **R1**: a forward exact constructor with merge cost M and walk <= (53.83 - 6.35 - 0.83 - M) / 28.583 M ns an event all-in (1.02 at a 22-Ir branchless merge; 0.589 at the measured branchy merge), L1 hits by access order; **R2**: per distinct word <= ~62.4 ns or per piece <= ~34.1-34.7 ns all-in with a copy-class deduplicated dictionary (no per-byte LF/psi steps, no hash dictionary), WS < 1,147 KiB. W2 condition (3) subsumed by R2. Checks on the priced path: SPI-CLOSURE s6 list |
+| SPI by elimination or induction (two-sided WordIET elimination to X_c, any order; byte-class Schur complement / Rauzy-type induction v1, v2; two-level nested parses) | >= 0.993 r eliminations = 15.44 M x1 at 6.8-9.2 ns = 105-142 ms; BCSC complete >= 1,883.3-1,939.4 ms, 48.2 ns an output against 1.548; non-deduplicated dictionary >= 56.1 ms; BCSC v2 accepts malformed columns, quadratic schedule | x1 TRAIN (E0 reproduced by readers), E1 BCSC | inventor E0/E1, reproduced | none in-family |
+| SPI walk and representation variants (1->1 chain contraction; chain collapse with 12-lane relay chase; X-absorbing doubling; degree-1 splices; dual Y_c; multi-separator towers; psi^k; permutation-only Psi_X; two-byte separators; singleton pruning; DAFSA / unique-interior / mixed-cover oracle structures) | contraction 1,138-1,345 at W2 conventions (>= 113 at the cheapest price of every term); chain collapse 132.52 ms of fragments, 181.80 all-in with an assumed core (-156.56); doubling 6.89-7.31 r pieces; splices 1.09-1.13 r; pruning 0.965 r events; each dominated through LB5 or the measured bodies | x1 TRAIN | reproduced by readers | R1 or R2 only. Rice-coded Psi is an R1 candidate bound by random-access decode (unmeasured), not closed by L1 residency |
+
+Amendments: W2 SPI row reopen (1)-(3) -> R1, R2 above; W2 "psi-cover guard" amendment -> "necessary, not sufficient;
+with the chase single-cycle guard the exact single-cycle certificate (paper proof RECONCILE s1.4); each half has an
+admissible counterexample"; W1 SPI row and spi-forest-kernel s2 "one X-rank interval per word" holds except the wrap
+word (exactness unaffected); W2 composition row: BCSC is the same induced first-return map from the free run IET;
+piece basis for R2: 1.577 M raw walk-order (774,363 TRAIN), 1.553 M maximal. Non-claim: no universal inverse-BWT
+impossibility; the Lean files prove semantics and counting identities, no cost bound.

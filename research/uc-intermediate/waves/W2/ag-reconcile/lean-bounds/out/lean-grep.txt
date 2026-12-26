@@ -1,0 +1,24 @@
+546:    let inX : Fin n → Bool := fun z => decide (z = p) || isSep (L z)
+573:    (hpre : List.IsPrefix (returnWord π L (fun z => decide (z = p) || isSep (L z)) x)
+574:                          (returnWord π L (fun z => decide (z = p) || isSep (L z)) y)) :
+575:    returnWord π L (fun z => decide (z = p) || isSep (L z)) x =
+576:    returnWord π L (fun z => decide (z = p) || isSep (L z)) y := by
+577:  let inX : Fin n → Bool := fun z => decide (z = p) || isSep (L z)
+611:  let less := (List.range L.length).countP fun j => decide (L[j]! < c)
+612:  let eqBefore := (List.range i).countP fun j => decide (L[j]! == c)
+620:  change (List.range L.length).countP (fun k => decide (L[k]! < L[i]!)) +
+621:         (List.range i).countP (fun k => decide (L[k]! == L[i]!)) <
+622:         (List.range L.length).countP (fun k => decide (L[k]! < L[j]!)) +
+623:         (List.range j).countP (fun k => decide (L[k]! == L[j]!))
+626:      (List.range a).countP (fun k => decide (L[k]! == L[j]!)) ≤
+627:      (List.range b).countP (fun k => decide (L[k]! == L[j]!)) := by
+632:  have hstep : (List.range i).countP (fun k => decide (L[k]! == L[j]!)) + 1 =
+633:      (List.range (i + 1)).countP (fun k => decide (L[k]! == L[j]!)) := by
+644:  change (List.range L.length).countP (fun k => decide (L[k]! < L[i + 1]!)) +
+645:         (List.range (i + 1)).countP (fun k => decide (L[k]! == L[i + 1]!)) =
+646:         ((List.range L.length).countP (fun k => decide (L[k]! < L[i]!)) +
+647:          (List.range i).countP (fun k => decide (L[k]! == L[i]!))) + 1
+649:  have hself : decide ((L[i]! == L[i + 1]!) = true) = true := by
+979:  let sorted := rots.mergeSort fun a b => decide (a.1 < b.1)
+1001:    isComma ce1_two_3cycles[3]! = true ∧ isComma ce1_two_3cycles[0]! = false := by decide
+1008:    isComma ce2_L[2]! = false ∧ 1 + 1 < ce2_L.length := by decide

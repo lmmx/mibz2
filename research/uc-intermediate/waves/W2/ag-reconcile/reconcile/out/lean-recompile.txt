@@ -1,0 +1,15 @@
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+ag-spi-math-basis_SpiMathBasis.lean exit=0 sha256=c9dd348aaf5c26fc theorems=37 print_axioms=13 nonstd_axioms=0
+lean-bounds_SpiFoundations.lean exit=0 sha256=46802743066f3ff6 theorems=49 print_axioms=13 nonstd_axioms=0
+spi-foundations_SpiFoundations.lean exit=0 sha256=44cf20f48143e43d theorems=16 print_axioms=7 nonstd_axioms=0
+spi-math-basis_SpiRefPlus.lean exit=0 sha256=59e99a1fb2f0874a theorems=55 print_axioms=29 nonstd_axioms=0
+spi-math-foundations_SpiSpec.lean exit=0 sha256=e89b17966b50c39e theorems=59 print_axioms=0 nonstd_axioms=0
+src_SPI.lean exit=0 sha256=d7e592555d18c441 theorems=30 print_axioms=12 nonstd_axioms=0
+axiom sets printed (all six files):
+      1 axioms: [Classical.choice]
+     45 axioms: [propext, Classical.choice, Quot.sound]
+     19 axioms: [propext, Classical.choice]
+      1 axioms: [propext, Quot.sound]
+      5 axioms: [propext]
+      3 does not depend on any axioms
+spi-math-basis_SpiRef.lean (original checkpoint file) exit=0 sha256=2ae11396531d theorems=50 print_axioms=23 nonstd_axioms=0

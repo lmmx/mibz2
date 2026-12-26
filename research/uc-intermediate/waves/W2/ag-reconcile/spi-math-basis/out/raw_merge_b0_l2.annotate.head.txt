@@ -1,0 +1,100 @@
+--------------------------------------------------------------------------------
+-- Metadata
+--------------------------------------------------------------------------------
+Invocation:       /usr/bin/cg_annotate --auto=no --show-percs=no --threshold=0 /tmp/claude-0/s/999598212557/scratchpad/agr-smb/raw_merge_b0_l2.out
+I1 cache:         32768 B, 64 B, 8-way associative
+D1 cache:         32768 B, 64 B, 8-way associative
+LL cache:         262144 B, 64 B, 4-way associative
+Command:          /tmp/claude-0/s/999598212557/scratchpad/agr-smb/target/release/spi-math-basis-probe bench-merge /tmp/claude-0/s/999598212557/scratchpad/uc/data/x1 0 5
+Events recorded:  Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Events shown:     Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Event sort order: Ir I1mr ILmr Dr D1mr DLmr Dw D1mw DLmw Bc Bcm Bi Bim
+Threshold:        0.0%
+Annotation:       off
+
+--------------------------------------------------------------------------------
+-- Summary
+--------------------------------------------------------------------------------
+Ir________ I1mr_ ILmr_ Dr_______ D1mr___ DLmr___ Dw_______ D1mw___ DLmw__ Bc_______ Bcm___ Bi___ Bim 
+
+26,912,754 1,932 1,906 7,358,011 105,155 101,800 2,088,519 210,746 88,445 6,141,144 96,167 1,020 356  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+-- File:function summary
+--------------------------------------------------------------------------------
+  Ir________ I1mr ILmr Dr_______ D1mr___ DLmr__ Dw_______ D1mw___ DLmw__ Bc_______ Bcm___ Bi_ Bim  file:function
+
+< 12,000,697   24   24 4,566,473 102,536 99,645 1,539,499 202,459 80,200 1,411,770 88,218  18   6  /home/user/mibz2/research/uc-intermediate/waves/W2/ag-reconcile/spi-math-basis/rust_probe/src/main.rs:
+   8,451,955    6    6 2,817,735  88,458 85,573 1,539,415 202,446 80,187   511,835 59,880  15   3    spi_math_basis_probe::compact_4b_merge
+   3,548,581    3    3 1,748,690  14,062 14,062        17       3      3   899,932 28,335   0   0    spi_math_basis_probe::build_runs
+         100   10   10        30      15     10        34       9      9         3      3   2   2    spi_math_basis_probe::main
+          32    3    3         9       0      0        19       1      1         0      0   1   1    <spi_math_basis_probe::MergeScratch>::with_cap
+          29    2    2         9       1      0        14       0      0         0      0   0   0    spi_math_basis_probe::load_block
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<  6,036,858    6    6   511,848       5      5         0       0      0 2,815,135      6   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/index.rs:
+   6,036,800    4    4   511,840       0      0         0       0      0 2,815,120      6   0   0    spi_math_basis_probe::compact_4b_merge
+          24    0    0         0       0      0         0       0      0         0      0   0   0    <u64 as core::fmt::Display>::fmt
+          18    2    2         7       5      5         0       0      0         8      0   0   0    spi_math_basis_probe::main
+          10    0    0         0       0      0         0       0      0         5      0   0   0    core::slice::memchr::memrchr_aligned
+           6    0    0         1       0      0         0       0      0         2      0   0   0    <alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<  2,700,006    2    2         8       0      0         0       0      0         0      0   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/non_null.rs:
+   2,699,788    0    0         0       0      0         0       0      0         0      0   0   0    spi_math_basis_probe::build_runs
+         121    1    1         0       0      0         0       0      0         0      0   0   0    core::slice::memchr::memrchr_aligned
+          50    0    0         2       0      0         0       0      0         0      0   0   0    core::fmt::write
+          22    1    1         0       0      0         0       0      0         0      0   0   0    alloc::fmt::format::format_inner
+          18    0    0         6       0      0         0       0      0         0      0   0   0    spi_math_basis_probe::main
+           7    0    0         0       0      0         0       0      0         0      0   0   0    std::rt::lang_start_internal
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<  2,699,978    1    1   899,929       0      0         2       0      0   900,051     38   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/iter/macros.rs:
+   2,699,794    1    1   899,929       0      0         2       0      0   899,930      1   0   0    spi_math_basis_probe::build_runs
+         180    0    0         0       0      0         0       0      0       117     36   0   0    core::slice::memchr::memrchr_aligned
+           4    0    0         0       0      0         0       0      0         4      1   0   0    std::rt::lang_start_internal
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<  1,023,866    7    7   307,165       0      0   255,969       0      0   153,568     27   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/vec/mod.rs:
+   1,023,692    3    3   307,105       0      0   255,928       0      0   153,552     16   0   0    spi_math_basis_probe::build_runs
+          36    0    0        14       0      0         6       0      0         4      0   0   0    <alloc::string::String as core::fmt::Write>::write_str
+          29    1    1        10       0      0        10       0      0         0      0   0   0    <std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+          21    2    2         7       0      0         4       0      0         4      4   0   0    spi_math_basis_probe::main
+          20    0    0         4       0      0         6       0      0         0      0   0   0    alloc::io::read::default_read_to_end::<std::fs::File>
+          18    0    0         6       0      0         6       0      0         0      0   0   0    <alloc::string::String as core::fmt::Write>::write_char
+          17    1    1        10       0      0         2       0      0         5      5   0   0    std::env::args_os
+          14    0    0         2       0      0         2       0      0         2      2   0   0    alloc::io::read::default_read_to_end::small_probe_read::<std::fs::File>
+          12    0    0         2       0      0         4       0      0         0      0   0   0    <std::path::Path>::_join
+           7    0    0         5       0      0         1       0      0         1      0   0   0    <alloc::io::buffered::bufwriter::BufWriter<std::io::stdio::StdoutRaw>>::flush_buf
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<    768,549    4    4        82      23     23         7       0      0   768,425     66   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/iter/range.rs:
+     768,510    1    1        75      23     23         5       0      0   768,410     59   0   0    spi_math_basis_probe::compact_4b_merge
+          22    2    2         5       0      0         2       0      0         6      3   0   0    std::env::args_os
+          12    1    1         2       0      0         0       0      0         8      4   0   0    <core::fmt::Formatter>::pad_integral
+           5    0    0         0       0      0         0       0      0         1      0   0   0    spi_math_basis_probe::main
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<    768,476    2    2   767,776       6      6         0       0      0         5      2   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/cmp.rs:
+     768,410    0    0   767,765       0      0         0       0      0         0      0   0   0    spi_math_basis_probe::compact_4b_merge
+          18    0    0         0       0      0         0       0      0         0      0   0   0    <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+          17    1    1         6       6      6         0       0      0         5      2   0   0    spi_math_basis_probe::main
+          16    0    0         5       0      0         0       0      0         0      0   0   0    std::env::args_os
+           8    0    0         0       0      0         0       0      0         0      0   0   0    <core::fmt::Formatter>::pad_integral
+           4    0    0         0       0      0         0       0      0         0      0   0   0    alloc::io::read::default_read_to_end::<std::fs::File>
+           3    1    1         0       0      0         0       0      0         0      0   0   0    std::sys::pal::unix::stack_overflow::imp::make_handler
+           0    0    0         0       0      0         0       0      0         0      0   0   0    <unspecified>
+
+<    307,503   20   20   204,858      10     10   102,427       0      0        76     16   0   0  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/raw_vec/mod.rs:
+     307,109    3    3   204,736       0      0   102,366       0      0         3      0   0   0    spi_math_basis_probe::build_runs
+          84    4    4        24       0      0        24       0      0         0      0   0   0    <alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>
+          80    3    3        24       0      0        30       0      0         4      0   0   0    <alloc::raw_vec::RawVecInner>::finish_grow
+          49    3    3        24      10     10         0       0      0        18      5   0   0    spi_math_basis_probe::main
+          30    0    0         6       0      0         2       0      0         6      2   0   0    <alloc::string::String as core::fmt::Write>::write_str
+          28    1    1         4       0      0         2       0      0         6      0   0   0    <std::path::Path>::_join
+          26    2    2         0       0      0         0       0      0        12      2   0   0    std::env::args_os
+          24    0    0        12       0      0         0       0      0         6      0   0   0    <alloc::string::String as core::fmt::Write>::write_char
+          20    0    0         2       0      0         3       0      0         5      2   0   0    <spi_math_basis_probe::MergeScratch>::with_cap
+          17    0    0        17       0      0         0       0      0         0      0   0   0    <std::io::stdio::StdoutLock as core::io::write::Write>::write_all
+           8    1    1         4       0      0         0       0      0         4      1   0   0    spi_math_basis_probe::load_block
+           8    1    1         0       0      0         0       0      0         4      2   0   0    std::fs::read::inner

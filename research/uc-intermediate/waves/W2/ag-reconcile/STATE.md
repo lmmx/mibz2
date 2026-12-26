@@ -35,3 +35,4 @@ draft, remaining mechanism) -> one adversarial checker. Outputs: `<slug>.md` + `
 
 - 2026-12-26 run wf_ca231cfb-0ad. Resume: Workflow({scriptPath: <session copy of workflow.js>, resumeFromRunId:
   "wf_ca231cfb-0ad"}).
+- 2026-12-26 completed: 8 agents, 0 errors; RECONCILE.md, RECONCILE--check.md (PASS WITH CORRECTIONS); principal synthesis waves/W2/SPI-CLOSURE.md; ledgers re-run byte-identically.
