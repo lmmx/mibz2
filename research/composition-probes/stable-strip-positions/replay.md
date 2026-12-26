@@ -247,3 +247,51 @@ python3 -B "$P/p10.py" "$W" "$W/p10-check"
 
 The branch readers assume the recorded disassembly. Inspect any
 changed symbol offset before using the PC partitions.
+
+## Incremental ordered prefix queries
+
+Use the same immutable input files, base, W1 and stock worker runs,
+fault corpus and control binaries as above. Run one arm at a time in
+a clean directory tree for each new export. Results in this repository
+used `arm=q3` and `arm=b4`. The x-suffix image adds a **dense**
+pre-edit oracle and double execution for exact testing. It cannot
+enter a paid profile. Unset STRIP_TRACE before launching the census.
+
+```sh
+unset STRIP_TRACE
+all=18446744073709551615
+result="$W/new-$arm"
+mkdir "$result"
+for L in D J; do
+    for M in census whole sim worker; do
+        python3 -B "$P/build.py" "$W" "$arm" "$M" "$L"
+    done
+    python3 -B "$P/build.py" "$W" "${arm}x" census "$L"
+    for a in "$arm" "${arm}x"; do
+        for c in wiki h06; do
+            log="$W/$a-$L-$c"
+            "$W/bin/$a-census-$L" visit "$W/$c.bz2" "$W/$c.raw" 0 "$all" >"$log.tsv" 2>"$log.path"
+        done
+    done
+    for c in wiki x4 h06; do
+        "$W/bin/$arm-whole-$L" whole "$W/$c.bz2" "$W/$c.raw" 10
+    done
+    python3 -B "$P/faults.py" "$W" build "$arm" "$L"
+    python3 -B "$P/faults.py" "$W" check "$arm" "$L" "$result"
+    python3 -B "$P/properties.py" "$W" "$arm" "$L"
+    bash "$P/simulate.sh" "$W" "$arm" "$L" 217
+    for split in train held distinct; do
+        bash "$P/worker.sh" "$W" "$arm" "$L" "$split"
+    done
+done
+python3 -B "$P/profile.py" "$W" "$arm" 217 117 "$result"
+for phase in proof training workers; do
+    python3 -B "$P/rank_results.py" "$W" "$arm" "$phase" "$result"
+done
+```
+
+Also run the complete library and ignored ×4 acceptance check
+in each separate whole export as above with the matching flags.
+The two score directories are alternate denominators on the same
+events. Training compares to the committed P0/W1 boundaries. Each
+worker comparison parses both binaries' logs from the same tree.
