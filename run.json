@@ -5,11 +5,11 @@
   "custodian": "412b0d78d547d761",
   "custody_deadline": "2026-12-26T20:16:57Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5, no refill; shared preference: whole-call i9 x4 decode_parallel pricing model and exact decoder compositions (125.77ms toward 83.88ms); peer 1 own-clone preflight and shared Rust 1.99.1 toolchain verified; peers 2..5 admitted concurrently; native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "pref swarm, owner bound 5, no refill; peer 5 verified terminally retired (research/whole-call-pricing-0538-a005f6-5 @ d1c3dc29, depart exit 0, idle, no procs); peers 1..4 active; native archives=0; verified terminal retirements=1; outstanding custody=4",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T18:16:57Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T18:18:16Z"
+  "updated_at": "2026-12-26T18:39:57Z"
 }
