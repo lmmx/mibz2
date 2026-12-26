@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Judge bench-forward-fallback-adopt-i9 by README.md's rule: `score.py judge RUN_DIR [--rounds N]`.
+
 `grid` prints each `ab run` for run.sh, `machine-code base|cand DISASSEMBLY` checks a build,
 `self-test` checks the rule offline, `power` simulates it at the i9's recorded noise.
 """
@@ -89,10 +90,12 @@ def interval(logs: list, ways: int = 1) -> tuple:
 
 
 def asked(x: tuple, rounds: int) -> int:
+    """The cell's paired rounds when the run is asked for `rounds`."""
     return ROUNDS[x] * rounds // 12
 
 
 def name(x: tuple) -> str:
+    """The cell in words."""
     build, place, decoder, threads, corpus = x
     api = {READER: "BzReader", WHOLE: "decode_parallel"}[decoder]
     return f"{corpus}, {api}, {threads} threads, {place}, {build}"
@@ -135,6 +138,7 @@ def cells(rows: list, rounds: int) -> tuple:
 
 
 def judge(rows: list, rounds: int) -> dict:
+    """The verdict by README.md's rule, with what it rests on."""
     table, bad, missing = cells(rows, rounds)
     if bad:
         return {"verdict": "VOID", "notes": bad, "table": table}
@@ -206,6 +210,7 @@ def judge(rows: list, rounds: int) -> dict:
 
 
 def report(j: dict) -> str:
+    """The verdict and its tables, English Wikipedia apart."""
     out = [f"forward-fallback: {j['verdict']}", *(f"- {n}" for n in j["notes"])]
     head = ["", "| cell | base ms | candidate ms | wall [95%] | CPU | peak RSS [95%] |"]
     head.append("|---|--:|--:|---|--:|---|")
@@ -226,6 +231,7 @@ def report(j: dict) -> str:
 
 
 def machine_code(side: str, text: str) -> list:
+    """What is wrong with a build's disassembly: only the candidate has the forward walk."""
     if bool(WALK.search(text)) != (side == "cand"):
         return [
             "the forward walk is missing" if side == "cand" else "the base has the forward walk"
@@ -265,6 +271,7 @@ def made_up(wall, rss=lambda x: 1.0, noise=lambda x, k: 0.002, rounds=12, seed=1
 
 
 def self_test() -> None:
+    """The rule on made-up runs whose right verdict is known."""
     assert abs(t_quantile(0.975, 11) - 2.20099) < 1e-4
     flat = lambda x: 1.0  # noqa: E731
     text = lambda x: 0.88 if x in TEXT else 1.0  # noqa: E731
@@ -322,6 +329,7 @@ def recorded_noise(x: tuple, k: str) -> float:
 
 
 def power(times: int) -> None:
+    """How often the rule says what, for known true effects."""
     for label, w, r in (
         ("no effect at all", 1.0, 1.0),
         ("text 3% faster, a fifth less memory", 0.97, 0.8),
@@ -360,6 +368,7 @@ def power(times: int) -> None:
 
 
 def main() -> int:
+    """The command line."""
     ap = argparse.ArgumentParser(description=__doc__)
     sub = ap.add_subparsers(dest="cmd", required=True)
     j = sub.add_parser("judge")

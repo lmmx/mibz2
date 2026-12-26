@@ -1,5 +1,7 @@
-"""The inputs bench-forward-fallback-adopt-i9 adds to the shared ones: `inputs.py mixed OUT.bz2`, and
-`inputs.py enwiki DIR WINDOWS_EXE OUT.bz2`, which fetches the pinned ranges of the public dump into DIR.
+"""The inputs bench-forward-fallback-adopt-i9 adds to the shared ones.
+
+`inputs.py mixed OUT.bz2`, and `inputs.py enwiki DIR WINDOWS_EXE OUT.bz2`, which fetches the pinned ranges of the public dump
+into DIR.
 """
 
 import bz2
@@ -17,6 +19,7 @@ REPEATS = 8
 
 
 def sha(data: bytes) -> str:
+    """Its SHA-256, in hex."""
     return hashlib.sha256(data).hexdigest()
 
 
@@ -31,6 +34,7 @@ def mixed(out: Path) -> None:
 
 
 def enwiki(work: Path, windows: str, out: Path) -> None:
+    """The registered article blocks, from pinned ranges of the dump."""
     work.mkdir(parents=True, exist_ok=True)
     index = Path(__file__).with_name("enwiki-windows.tsv")
     raws = []
