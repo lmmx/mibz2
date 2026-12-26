@@ -11,4 +11,4 @@ question = "Reconcile fresh-output-pay-once (396adb69), compressed-front-end (e1
 draws_on = ["396adb69a776ceb39341c9a4f92aec4b82989a4d:research/composition-probes/fresh-output-pay-once", "e1a43808c12b5fd9e3b2947037d727cb35fcbc10:research/explorations/compressed-front-end", "b95d013c8803a65014a7b84bb305a2fd3fc3c377:research/uc-intermediate"]
 checkpoint = "research/cross-model-0538-pricing"
 base = "8e2cd55097063b99e9683c058525523091b0445b"
-released = false
+released = true
