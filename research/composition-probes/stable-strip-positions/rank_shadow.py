@@ -48,6 +48,8 @@ def inject(src,change,arm,test=False):
         f.write("\n"+template)
     if test:
         return
+    if not q:
+        check_arena(src,change)
     path=src/OPEN
     before,after=path.read_text().split("    pub(crate) fn try_program_ranks(")
     old="let (stats, root, bits) = built?;"
@@ -56,3 +58,30 @@ def inject(src,change,arm,test=False):
         let (end,hits,seen,flags)=self.open.audit_prefix(ranks, work, bits);
         eprintln!("query {} {} {} {} {} {}", stats.retained, bits, end.unwrap_or(0), hits, seen, flags);""")
     path.write_text(before+"    pub(crate) fn try_program_ranks("+after)
+
+
+def check_arena(src,change):
+    from build import OSF
+    old="""                return retained::rank_nodes_from_edges::<false>(
+                    ns, n, m, thin, thick, strips_raw, image, e.a, e.tape.limit,
+                    #[cfg(feature = "program-ranks")]
+                    None,
+                );"""
+    change(src,OSF,old,"""                let mut earlier_nodes=e.a.to_vec();
+                let mut earlier_image=image.to_vec();
+                let cuts: [u32;256]=std::array::from_fn(|i| n * i as u32 / 256);
+                let mut mapped=[u32::MAX;257];
+                let earlier=retained::rank_nodes_from_edges::<true>(
+                    ns, n, m, thin, thick, strips_raw, &mut earlier_image,
+                    &mut earlier_nodes, e.tape.limit,
+                    Some(retained::Starts::new(&cuts, &mut mapped)),
+                );
+                assert_eq!(mapped[256],m);
+                assert!(mapped.windows(2).all(|pair| pair[0]<=pair[1]));
+                let direct=retained::rank_nodes_from_edges::<false>(
+                    ns, n, m, thin, thick, strips_raw, image, e.a, e.tape.limit, None,
+                );
+                assert_eq!(earlier, direct);
+                assert_eq!(earlier_image, image);
+                assert_eq!(earlier_nodes, e.a);
+                return direct;""")
