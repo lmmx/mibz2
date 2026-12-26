@@ -1,0 +1,20 @@
+failures jcc32 t 18 joined 2 dense refused
+jcc32 single growth refusal, reservation attempts 3
+verified jcc32 wikidata t 10 10 10 3 27 10 10 9 9 0 431 209700196
+verified jcc32 wikidata t 10 10 10 1 9 10 10 9 9 0 431 209700196
+verified jcc32 wikidata t 4 4 4 2 6 4 4 3 3 0 431 209700196
+verified jcc32 wikidata-x4 t 1 1 1 1 0 1 0 0 0 0 1724 838800784
+verified jcc32 wikidata-x4 t 8 8 8 1 7 8 8 7 7 0 1724 838800784
+verified jcc32 wikidata-x4 t 10 10 10 1 9 10 10 9 9 0 1724 838800784
+verified jcc32 wikidata-x4 t 20 10 10 1 9 10 10 9 9 0 1724 838800784
+verified jcc32 wikidata-distinct t 10 10 10 1 9 10 10 9 9 0 3532 2671200000
+verified jcc32 held-256 t 1 1 1 1 0 1 0 0 0 0 256 186300000
+verified jcc32 held-256 t 8 8 8 1 7 8 8 7 7 0 256 186300000
+verified jcc32 held-256 t 10 10 10 1 9 10 10 9 9 0 256 186300000
+verified jcc32 held-256 t 20 10 10 1 9 10 10 9 9 0 256 186300000
+verified jcc32 text t 10 10 8 2 16 8 10 9 7 2 52 55563809
+verified jcc32 pattern t 10 10 10 2 18 10 10 9 9 0 88 78400000
+verified jcc32 random t 10 10 8 1 9 8 10 9 7 2 36 32000000
+verified jcc32 onebyte t 10 10 2 2 10 2 10 9 1 8 2 80000000
+verified jcc32 runs t 10 10 2 2 10 2 10 9 1 8 2 40000041
+verified jcc32 records t 10 10 8 1 9 8 10 9 7 2 43 38400000

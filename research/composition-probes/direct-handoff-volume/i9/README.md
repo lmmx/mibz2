@@ -146,3 +146,32 @@ reviewed green comparison. The independent review is still required.
 Next, finish the library witness and six-child staging, then validate
 the exact pin. A complete stage split and a public wall comparison still
 need the workstation. No proxy can satisfy that requirement.
+
+### Exact review and CI, 05:54 UTC
+
+[Review #4100](https://github.com/lmmx/mibz2/pull/4100) is open at
+`df265e0787fd0e9f445748cb6e45ea6f175d5079`. This is the isolated
+`research/direct-handoff-volume-i9` branch. Its live row supplies
+the validation manifest. Keep the branch fixed and unmerged.
+The short scheduling reservation was released after publication.
+There is no signal and no workstation measurement.
+
+The [S public checks](../S-CHECKS.md) passed in both layouts. The local
+preliminary build of all six compiled children finished. Each answered
+`ab validate/1 parallel`, the eight loop signatures matched within
+each pair and only the plan changed among the inspected kernels.
+That rehearsal began at `a8e6880de` before the later role checks,
+archived the identical source objects from successive research
+checkpoints and predated the `decoder_base` field. For a scorer
+compatibility check only, supplied the verified base in memory.
+The stored rehearsal files were unchanged. This is not the pin proof.
+
+The [CI validation](https://github.com/lmmx/mibz2/actions/runs/51904095480)
+passed at the exact PR head. The read-only admission verifier accepted
+the pin's recorded key against the plan, branch and validator inputs.
+
+    python3 bench/ab_recipe_ci.py admit df265e0787fd0e9f445748cb6e45ea6f175d5079 bench-direct-handoff-volume-i9 lmmx/mibz2
+
+A separate local replay of the same traced validation is running.
+The full check gate and an independent exact-head review are outstanding.
+No run until those gates and the ordinary queue procedure are complete.

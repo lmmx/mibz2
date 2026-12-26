@@ -46,3 +46,16 @@ matched. The uninstrumented 34 calls, 2,026 public error triples and
 test reported the same five cores against four CPUs as the control.
 The consistent-mask library checks and the second layout are pending.
 No workstation decision yet.
+
+## 05:54 UTC, aligned trial
+
+The default T library suite also passed on the consistent mask (342
+passed, seven ignored), with the separate ×4 witness. The unrestricted
+topology assertion is the same as in the [S controls](S-CHECKS.md).
+The [JCC32 trial](results-T/jcc32-trial.txt) passed the eighteen
+failure cases, both dense refusals and all its per-block checks. It
+also returned the same 34 valid outputs, 2,026 error triples and
+58 successful mutation payloads in the separate public build.
+All nine [JCC32 signatures](results-T/assembly-jcc32.txt) matched.
+Await the aligned control and complete aligned library check before
+deciding T. No dispatcher timing has been taken.
