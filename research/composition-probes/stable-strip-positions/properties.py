@@ -16,6 +16,10 @@ export(src, "whole", "s10" if a.arm=="s10h" else a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm in ("v91","v92"):
+    import early_shadow
+    early_shadow.install(src,change,append,a.arm,test=True)
+    section="rank_prefix_tests"
 elif a.arm in ("h81","k84"):
     import guides_shadow
     guides_shadow.install(src,change,append,a.arm,test=True)

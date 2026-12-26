@@ -6,7 +6,7 @@ import positions_shadow
 
 def install(src,change,append,arm,test=False):
     if test:
-        positions_shadow.properties(src,change,append,"f03")
+        positions_shadow.properties(src,change,append,"f01" if arm in ("v91","v92") else "f03")
     else:
         positions_shadow.install(src,change,append)
         change(src,RANKS,"    // RECOVERY_COUNTERS","""    eprintln!("projection {} {} {} {} {}",
