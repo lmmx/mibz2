@@ -101,7 +101,17 @@ tar -xJf "$P/volume/stock.tar.xz" -C "$d"
 tar -xJf "$P/volume/recycle.tar.xz" -C "$d"
 python3 -B "$P/volume/replay.py" "$d" | diff -u "$P/volume/replay.txt" -
 python3 -B "$P/volume/test_replay.py" "$d" | diff -u "$P/volume/rejected.txt" -
+python3 -B "$P/volume/price.py" "$d" | diff -u "$P/volume/price.txt" -
 ```
+
+The [fixed-order calculation](../TAPE-PRICE.md) checks each recorded
+schedule digest, the source of the vector length, page offsets and
+the old cost profile. `max_small` is a sum of maximum short initialized
+lengths by carrier. `hard` counts the chosen threshold plus a 24-byte
+descriptor for every carrier, even ones that never had a small job.
+`shift_tape` sums logical bytes with different offsets from the base.
+The three fractions in `price` are sensitivity cases for displaced
+cost. The other values after `displacement` are wall ms on paper.
 
 For a new capture using the same scratch inputs as the storage
 census above, use fresh paths. The order itself is nondeterministic.

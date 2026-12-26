@@ -162,8 +162,12 @@ planning. A single carrier alternating short jobs and long tapes
 would be refilled with 203.40 MB of zeros on ×4. In the
 [concurrent traces](RECYCLE.md), 142–152 MB were initialized on
 the four calls requesting ten. Most already fit existing storage.
+At least 78.6% of these bytes receive tape data in the same job.
+[Keeping short results apart](TAPE-PRICE.md) could remove most of
+the fills in those orders. At an older per-byte price, with half the
+cost displaced to the next writer, this is 0.22–0.24 ms on paper.
 
-## State at 09:20 UTC, 26 December
+## State at 09:42 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
