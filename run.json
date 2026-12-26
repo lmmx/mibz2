@@ -5,11 +5,11 @@
   "custodian": "80c505328c7cde0a",
   "custody_deadline": "2026-12-26T23:27:47Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, no refill; peer 1 retired (research/spi-math-foundations @ 9f1511b25ff1f2941ebb979af610d134622d5853, no hold, depart 0); peer 5 retired (research/spi-foundations @ 62726e27d80e2ac4ba4f4d63f4e9dda7506b72f2, no hold, depart 0, 0 procs, clone intact; STOP verdict); env anomaly: -3 and -6 disappeared ~21:44-21:45Z (not launcher), peers 3 and 6 re-cloning (-3, -6b); peers 2, 3, 4, 6 active; native archives=0; verified terminal retirements=2; outstanding custody=4",
+  "reason": "pref swarm 6 complete (SPI mathematical/algorithmic basis, Lean 4.37.1, E0/E1 bounds vs frozen 9.80 ms x1 net bar; no refill, successor or wakeup; requested 6, started 6, refused 0; base d870a2a507ee). All 6 own-clone peers independently audited (depart --repo exit 0, 0 stashes, 1 clean worktree, origin SHAs & Louis Maddox metadata verified, holds released/none, zero lingering procs after clearing 2 hung lean procs from Peers 2 & 4) and retired individually with all 6 clones intact on disk (-1,-2,-3,-4,-5,-6b). P1 research/spi-math-foundations @ 9f1511b25ff1f2941ebb979af610d134622d5853 (no hold); P2 ag/spi-math-basis @ c5561503ddf8ad45983f922743222ef73798e0c6 (hold permutation-product-discovery--spi-math-basis released=true); P3 research/spi-foundations-lean-bounds @ 84a2b8b826f9c692c13b65bcae4eca8cea1b505f (no hold); P4 research/spi-algebraic-reductions @ d7822bc19b561578cdd743605574c9a6bf02e1db (no hold); P5 research/spi-foundations @ 62726e27d80e2ac4ba4f4d63f4e9dda7506b72f2 (no hold); P6 research/spi-math-basis @ ece9cba1bcaf87577052fc8a19cde889d60cf435 (no hold). All 6 converged on STOP against 9.80 ms x1 net bar. claude/focused-mayer-sr9l03 untouched @ af4605347cef16c0dc389a9b139749134290dddd; master untouched @ d870a2a507ee; no production merges, heavy CI, or i9 dispatch. Incident persisted: swarm/incidents:2026-12-26T220100Z-af5b1e.md (-3/-6 clone dir disappearance anomaly, recovered with zero lost work; 2 hung lean procs cleared). departure-feedback skipped on shallow primary checkout; native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-26T21:27:47Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-26T21:54:09Z"
+  "updated_at": "2026-12-26T22:01:29Z"
 }
