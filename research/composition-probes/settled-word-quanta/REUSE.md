@@ -137,14 +137,18 @@ the old hit lists, dictionary and word visits to predict all
 changed counts. Compare the fields including the actual x4
 placements against Offset and require all other counts unchanged.
 
-The [NextZero receipt](results/f32/nextzero-exact.json) matches
-all four builds. For each, verify 5,681 block checks and 4,095
-Programs including Wikidata x4. Test the ten-worker direct path,
-the public API and all 425 mutations. The overlapping outcomes
-include 24 valid streams, 401 errors, 402 refusals and 198 budget
-queries. It skips 177,784 of 226,680 commands on the eight
-external streams. The other two full checks continue. No
-change to the [single i9 attempt](i9/README.md).
+The [NextZero](results/f32/nextzero-exact.json),
+[OneElseFull](results/f32/oneelsefull-exact.json) and
+[PriorZero](results/f32/priorzero-exact.json) receipts each
+match four builds. [All twelve](results/f32/final-audit.txt)
+verify 5,681 blocks and 4,095 Programs per build including
+Wikidata x4. Each checks the ten-worker direct path, the
+public API and all 425 mutations. The overlapping outcomes
+include 24 valid streams, 401 errors, 402 refusals and 198
+budget queries. NextZero and PriorZero skip 177,784 of
+226,680 commands on the eight external streams. OneElseFull
+skips 184,392. No change to the
+[single i9 attempt](i9/README.md).
 
 ```sh
 python3 "$p/reuse_trial.py" code > "$SQ_DIR/f32-code.out"

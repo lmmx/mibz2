@@ -1,0 +1,5 @@
+   Compiling safe_arch v0.7.4
+   Compiling mibz2 v0.5.38 (/workspace/scratch/settled/v11-verify-Many)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6m 09s
+   Compiling safe_arch v0.7.4
+   Compiling mibz2 v0.5.38 (/workspace/scratch/settled/v11-verify-Many)

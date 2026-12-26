@@ -1,0 +1,402 @@
+{
+ "D": {
+  "Look8": {
+   "added": 1.906629622457131,
+   "break_even": -588896.5138172499,
+   "charge": {
+    "added": {
+     "ID loads": 4.482012479707447e-05,
+     "branch": 0.00017673452241815562,
+     "decode": 0.0016047408426682422,
+     "descriptor": 6.264456543630133e-05,
+     "head bytes": 4.482012479707447e-05,
+     "links": 0.0004749626397877817,
+     "more exits": 0.0,
+     "new space": 2.219269117122959e-05,
+     "payload": 8.831519624445323e-06,
+     "prepare": 0.015352684444193437,
+     "source slot": 0.009281558765667317,
+     "split loads": 0.0,
+     "tail": 9.60017786562733e-06
+    },
+    "ceiling": {
+     "long": 0.0017307788667047222,
+     "short": 0.0005014439570824533
+    },
+    "cost": {
+     "added": 0.027083590418426683,
+     "ceiling": 0.0022322228237871755,
+     "removed": 0.0009099270985495476
+    },
+    "free_ms": 0.0009291969002395652,
+    "name": "Preload within the group, filter by first span",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.0009099270985495476
+    },
+    "risk": "Look",
+    "saved_ms": -0.010895187776768012,
+    "stress_ms": -0.013751554597334348,
+    "wall_ms": 125.76813416828651
+   },
+   "checks": 5739,
+   "consumer": {
+    "last": 1458,
+    "lookahead": 5739,
+    "second_load": 1105,
+    "test": 27804
+   },
+   "exposure": {
+    "full": 18,
+    "last": 4,
+    "limits": 6,
+    "probe_width": 20,
+    "span": 76
+   },
+   "forecast": -0.010895187776768012,
+   "grant": 1644.8719043228846,
+   "heads": 281,
+   "high": -0.010944233409261983,
+   "issues": 22584,
+   "long": 282,
+   "no_test": -0.010227189850752438,
+   "other": {
+    "exact_calls": 60,
+    "exact_long": 0,
+    "exact_short": 156,
+    "more_paths": 0
+   },
+   "parent": -0.7116926360641713,
+   "peak": 550,
+   "products": -0.008452111309655397,
+   "read": 0.0013711381703178649,
+   "removed": 0.1707466980171105,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 8,
+    "fallback": false,
+    "family": "Look",
+    "key": "Look8",
+    "label": "Preload within the group, filter by first span",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.011642488905394544,
+   "setup": {
+    "combine": 237,
+    "eligible": 316,
+    "long_lookup": 75,
+    "payload": 747,
+    "row": 574,
+    "sentinel": 550,
+    "smaller": 316,
+    "stamp": 342286,
+    "width": 328
+   },
+   "skipped": 1544,
+   "stress": -0.9281113536322181,
+   "total": -0.7225878238409393
+  },
+  "Many": {
+   "added": 1.9060717987910833,
+   "break_even": -589626.8895825001,
+   "charge": {
+    "added": {
+     "ID loads": 3.7283721167665714e-05,
+     "branch": 5.416057945072512e-05,
+     "decode": 0.0017465212472578312,
+     "descriptor": 8.663610113531036e-06,
+     "head bytes": 4.590567930949708e-05,
+     "links": 5.213004583036629e-05,
+     "more exits": 0.0,
+     "new space": 2.219269117122959e-05,
+     "payload": 1.5118364102864028e-06,
+     "prepare": 0.015275838576000522,
+     "source slot": 0.009281558765667317,
+     "split loads": 0.0,
+     "tail": 0.0
+    },
+    "ceiling": {
+     "long": 0.0008776644607757988,
+     "short": 5.3243653129198685e-05
+    },
+    "cost": {
+     "added": 0.02652576675237897,
+     "ceiling": 0.0009309081139049975,
+     "removed": 0.0003196416859502416
+    },
+    "free_ms": 0.0003875047439846687,
+    "name": "Only the first spans of at least 32 rows",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.0003196416859502416
+    },
+    "risk": "Index",
+    "saved_ms": -0.01090870047538317,
+    "stress_ms": -0.013682445103881946,
+    "wall_ms": 125.76814768098512
+   },
+   "checks": 4774,
+   "consumer": {
+    "second_load": 1104,
+    "test": 38192
+   },
+   "exposure": {
+    "full": 7,
+    "last": 4,
+    "limits": 1,
+    "probe_width": 8,
+    "span": 18
+   },
+   "forecast": -0.010908700475397382,
+   "grant": 577.8151123403674,
+   "heads": 142,
+   "high": -0.010923730588572766,
+   "issues": 7702,
+   "long": 143,
+   "no_test": -0.01018168428691979,
+   "other": {
+    "exact_calls": 0,
+    "exact_long": 0,
+    "exact_short": 0,
+    "more_paths": 0
+   },
+   "parent": -0.7116926360641713,
+   "peak": 550,
+   "products": -0.008452111309655397,
+   "read": 0.0013711381703178649,
+   "removed": 0.17015641260451123,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 32,
+    "fallback": false,
+    "family": "Index",
+    "key": "Many",
+    "label": "Only the first spans of at least 32 rows",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.010990721330969677,
+   "setup": {
+    "combine": 24,
+    "eligible": 316,
+    "long_lookup": 25,
+    "payload": 84,
+    "row": 63,
+    "sentinel": 550,
+    "smaller": 316,
+    "stamp": 342286,
+    "width": 36
+   },
+   "skipped": 277,
+   "stress": -0.9280422441387657,
+   "total": -0.7226013365395687
+  }
+ },
+ "J": {
+  "Look8": {
+   "added": 2.0350380516714623,
+   "break_even": -588414.56381725,
+   "charge": {
+    "added": {
+     "ID loads": 4.482012479707447e-05,
+     "branch": 0.00017673452241815562,
+     "decode": 0.0016047408426682422,
+     "descriptor": 6.264456543630133e-05,
+     "head bytes": 4.482012479707447e-05,
+     "links": 0.0004749626397877817,
+     "more exits": 0.0,
+     "new space": 2.219269117122959e-05,
+     "payload": 8.831519624445323e-06,
+     "prepare": 0.015352684444193437,
+     "source slot": 0.009281558765667317,
+     "split loads": 0.0,
+     "tail": 9.60017786562733e-06
+    },
+    "ceiling": {
+     "long": 0.0017693471420717423,
+     "short": 0.0005014439570824533
+    },
+    "cost": {
+     "added": 0.027083590418426683,
+     "ceiling": 0.0022707910991541956,
+     "removed": 0.0009313474954122285
+    },
+    "free_ms": 0.0009452515349009111,
+    "name": "Preload within the group, filter by first span",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.0009313474954122285
+    },
+    "risk": "Look",
+    "saved_ms": -0.010886271208875087,
+    "stress_ms": -0.01374352968622361,
+    "wall_ms": 125.76812525171862
+   },
+   "checks": 5739,
+   "consumer": {
+    "last": 1458,
+    "lookahead": 5739,
+    "second_load": 1105,
+    "test": 27804
+   },
+   "exposure": {
+    "full": 18,
+    "last": 4,
+    "limits": 6,
+    "probe_width": 20,
+    "span": 76
+   },
+   "forecast": -0.010886271208875087,
+   "grant": 1683.5934777709485,
+   "heads": 281,
+   "high": -0.010935316841369058,
+   "issues": 23151,
+   "long": 282,
+   "no_test": -0.010218273282859514,
+   "other": {
+    "exact_calls": 60,
+    "exact_long": 0,
+    "exact_short": 156,
+    "more_paths": 0
+   },
+   "parent": -0.7651886736231006,
+   "peak": 550,
+   "products": -0.008452111309655397,
+   "read": 0.0013711381703178649,
+   "removed": 0.17066226180746938,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 8,
+    "fallback": false,
+    "family": "Look",
+    "key": "Look8",
+    "label": "Preload within the group, filter by first span",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.011633572337501619,
+   "setup": {
+    "combine": 237,
+    "eligible": 316,
+    "long_lookup": 75,
+    "payload": 747,
+    "row": 574,
+    "sentinel": 550,
+    "smaller": 316,
+    "stamp": 342286,
+    "width": 328
+   },
+   "skipped": 1544,
+   "stress": -0.9949579531186004,
+   "total": -0.7760749448319757
+  },
+  "Many": {
+   "added": 2.0344802280054144,
+   "break_even": -589478.1395825,
+   "charge": {
+    "added": {
+     "ID loads": 3.7283721167665714e-05,
+     "branch": 5.416057945072512e-05,
+     "decode": 0.0017465212472578312,
+     "descriptor": 8.663610113531036e-06,
+     "head bytes": 4.590567930949708e-05,
+     "links": 5.213004583036629e-05,
+     "more exits": 0.0,
+     "new space": 2.219269117122959e-05,
+     "payload": 1.5118364102864028e-06,
+     "prepare": 0.015275838576000522,
+     "source slot": 0.009281558765667317,
+     "split loads": 0.0,
+     "tail": 0.0
+    },
+    "ceiling": {
+     "long": 0.0008972221323271601,
+     "short": 5.3243653129198685e-05
+    },
+    "cost": {
+     "added": 0.02652576675237897,
+     "ceiling": 0.0009504657854563588,
+     "removed": 0.00032625291954983457
+    },
+    "free_ms": 0.0003956459239725143,
+    "name": "Only the first spans of at least 32 rows",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.00032625291954983457
+    },
+    "risk": "Index",
+    "saved_ms": -0.010905948448254321,
+    "stress_ms": -0.013679968279461718,
+    "wall_ms": 125.768144928958
+   },
+   "checks": 4774,
+   "consumer": {
+    "second_load": 1104,
+    "test": 38192
+   },
+   "exposure": {
+    "full": 7,
+    "last": 4,
+    "limits": 1,
+    "probe_width": 8,
+    "span": 18
+   },
+   "forecast": -0.010905948448268532,
+   "grant": 589.7662152564366,
+   "heads": 142,
+   "high": -0.010920978561443917,
+   "issues": 7877,
+   "long": 143,
+   "no_test": -0.010178932259805151,
+   "other": {
+    "exact_calls": 0,
+    "exact_long": 0,
+    "exact_short": 0,
+    "more_paths": 0
+   },
+   "parent": -0.7651886736231006,
+   "peak": 550,
+   "products": -0.008452111309655397,
+   "read": 0.0013711381703178649,
+   "removed": 0.17005716723160696,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 32,
+    "fallback": false,
+    "family": "Index",
+    "key": "Many",
+    "label": "Only the first spans of at least 32 rows",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.010987969303840828,
+   "setup": {
+    "combine": 24,
+    "eligible": 316,
+    "long_lookup": 25,
+    "payload": 84,
+    "row": 63,
+    "sentinel": 550,
+    "smaller": 316,
+    "stamp": 342286,
+    "width": 36
+   },
+   "skipped": 277,
+   "stress": -0.9948943917118385,
+   "total": -0.7760946220713691
+  }
+ }
+}

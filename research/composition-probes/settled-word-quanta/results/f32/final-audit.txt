@@ -1,0 +1,6 @@
+NextZero central True 0.06206458 0.05563148
+NextZero 4 x 5681 blocks, 4095 Programs, 425 mutations. External 177784 of 226680 commands
+OneElseFull central True 0.05694728 0.0627645
+OneElseFull 4 x 5681 blocks, 4095 Programs, 425 mutations. External 184392 of 226680 commands
+PriorZero central True 0.0492634 0.04248555
+PriorZero 4 x 5681 blocks, 4095 Programs, 425 mutations. External 177784 of 226680 commands

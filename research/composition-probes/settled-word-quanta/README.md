@@ -2,6 +2,7 @@
 
 `decoder-composition--settled-word-quanta`, 26 December 2026. Research only.
 The starting control is `935239c7f9eabd1a01b87fd8a29988d78bde0fb6` (0.5.38).
+Start with the [session handoff](HANDOFF.md) for the saved state and rebuild commands.
 The [log](LOG.md) records freezes, results, mistakes and next actions in order.
 
 The objective is elapsed time inside **decode_parallel** with fresh contiguous
@@ -40,7 +41,7 @@ estimates. FIUW8 then saves **0.114 ms** in the weaker held
 layout and Offset **0.463 ms** in the same model. Both can lose
 under adverse cost assumptions. The [sixth list](TILE-PRICES.md)
 prices fifty ways to shorten the CRC jumps and reduce tile
-closures. [Compact](HANDOFF.md) adds +0.059 / +0.070 ms
+closures. [Compact](CRC-HANDOFF.md) adds +0.059 / +0.070 ms
 on held D / J. A [seventh list](PAGE-PRICES.md) prices
 fifty ways to keep the view on the next group. [LB64](PAGES.md)
 leads all four comparisons with +0.134 ms on held, relative
@@ -62,11 +63,13 @@ a replacement. It selects three prior or following command
 checks. The [compiled comparison](REUSE.md) puts NextZero
 first on training and OneElseFull first on held, adding
 +0.056 and +0.063 ms on the weaker held layout respectively.
-All four NextZero builds agree. The [follower census](FOLLOW.md)
+All twelve builds agree with the per-block forecasts.
+The [follower census](FOLLOW.md)
 finds 280,590 visits can share a preceding 128-byte copy
 on training. The [eleventh list](FOLLOW-PRICES.md) prices
 47 ways to check and carry that prediction. Many and Look8
-are selected to check the compiler cost of the added test.
+both lose after compiler charges. [Two of eight checks](results/f35/interrupted/README.md)
+finished before handoff.
 All work after submission leaves the i9 branch and decision
 rule fixed.
 
@@ -150,7 +153,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 16. [Ordered group counts and 37 incremental prices](BATCH.md)
 17. [Completed tile bounds and corrected cycle counts](WINDOWS.md)
 18. [Fifty costs for the CRC handoff and three policies](TILE-PRICES.md)
-19. [Three compiled CRC handoffs](HANDOFF.md)
+19. [Three compiled CRC handoffs](CRC-HANDOFF.md)
 20. [Reuse and exposure across a page](BOUNDS.md)
 21. [Fifty costs for keeping an output bound](PAGE-PRICES.md)
 22. [Window and mark-cursor variants](PAGES.md)
@@ -162,6 +165,11 @@ attempt. No reruns to obtain a pass, no release or production merge.
 28. [Short records at an ordinary LONG address](OVERFLOW.md)
 29. [Shared output, distinct counts and zero runs](REPEATS.md)
 30. [Forty-two prices for reusing an edit](REUSE-PRICES.md)
+31. [Three compiled ways to share an edited spelling](REUSE.md)
+32. [Observing restored links and the next page ID](FOLLOW.md)
+33. [Forty-seven prices for checking a follower](FOLLOW-PRICES.md)
+34. [Follower costs and interrupted checks](results/f35/interrupted/README.md)
+35. [Handoff and recovery instructions](HANDOFF.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

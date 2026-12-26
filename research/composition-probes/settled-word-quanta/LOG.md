@@ -2321,7 +2321,7 @@ tests after seeing the prices, before any implementation.
 **F20.** [All twelve checks](results/f20/exact.json) match
 [the per-block predictions](results/f20/expected.json).
 [Final ranking](results/f20/decision.json) matches the prior
-unobserved screen exactly. [Compact](HANDOFF.md) improves on
+unobserved screen exactly. [Compact](CRC-HANDOFF.md) improves on
 Range on all four cells. Held increment over Offset +0.0594 /
 +0.0703 ms against −0.04 to +0.10 weaker and nominal +0.0837.
 Carry saves state in 13 slots but its last close and each
@@ -3405,3 +3405,49 @@ the highest residual in the producer to consumer transfer.
 F32 AOT verification has now completed for all three.
 Portable PriorZero and the remaining debug check are still
 running. The price list precedes the first F35 decoder change.
+## F35 coverage and earlier final checks, 12:48 UTC
+
+The paired [F34 receipts](results/f34/full-audit.txt) reproduce
+all training, held and external prices. Held Many uses 1,753
+pairs of link reads and skips 40,223 LONGs, just 223 over the
+floor. Look8 skips 225,791 / 80,131 = 2.82 times the total
+visits. All three count forecasts hold. Both increments are
+negative before compiler charges. The unobserved Many D
+page uses 6,901,221 additional instructions on the new
+mix versus 4,432,157 charged, from 133 routes. This is already
+a stop in that cell. Still verify both arms, every layout and
+non-page work. All nine original streams agree in both stock
+observers. The count script initially imported the reference
+name from the trial instead of the patch. Corrected the import
+before generating projections.
+
+[All 12 F32 exactness checks](results/f32/final-audit.txt)
+now agree. The repeated-edit cases save 177,784, 184,392
+and 177,784 commands of 226,680 on the external set. The
+[additional F20 debug builds](results/f20/debug.txt) all met
+their 352 + 14 + ignored x4 test forecast under the original
+four-core quota. No elapsed measurements. #4101 remains
+unreviewed at the approved CI head. Continue the static
+decomposition, specifically work introduced in the ordinary
+short seal and in other LONGs that never use the prediction.
+## Owner-requested stop and preservation, 12:57 UTC
+
+The [F35 static comparison](results/f35/static.json) finished
+as the stop arrived. The weaker training increments are −0.454
+and −0.597 ms. Both meet the negative range forecast and
+fail the gain rule. Neither recovers its consumer work. Held J
+increments are −0.488 and −0.664 ms. These estimates supersede
+paper for the rejection decision only. Two Many D cells passed.
+Both verification processes stopped with status 143 during Many J
+compilation. No Look8 verification cell started. Preserve
+[what did finish](results/f35/interrupted/README.md) and
+[the exact continuation](HANDOFF.md). No further experimental
+work. Earlier F20 handoff notes are now in [CRC-HANDOFF.md](CRC-HANDOFF.md).
+
+The [preservation bundle](results/recovery/README.md) contains
+patches, raw counts, transcripts and disassembly with SHA-256
+manifests. The F29 capture parser now accepts an already loaded
+instruction stream for the F35 comparison. The original F29
+entry point still reads the same input. The existing independent
+review PR #4101 remains at 2622ecdb078c and untouched. No
+hardware attempt, production merge or release.

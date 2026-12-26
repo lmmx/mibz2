@@ -1,0 +1,455 @@
+{
+ "NextZero": {
+  "arm": "NextZero",
+  "cells": [
+   {
+    "added": 10.727285515938963,
+    "arm": "NextZero",
+    "cpu": {
+     "guard": 0.0,
+     "normal": 0.0009199094799794836,
+     "repeat": 0.004186648940225964
+    },
+    "eligible": true,
+    "gain": 0.06342499717463568,
+    "high": 0.06257315127277252,
+    "issues": {
+     "guard": 0,
+     "normal": 6764,
+     "repeat": 30784
+    },
+    "layout": "D",
+    "more": 1340276,
+    "parent": 0.930848522452294,
+    "predicted": 0.06520185564907877,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.584753280897255,
+    "split": "train",
+    "stress": -0.49237064275837383,
+    "total": 0.9942735196269297
+   },
+   {
+    "added": 11.416475832780964,
+    "arm": "NextZero",
+    "cpu": {
+     "guard": 0.00791565515423505,
+     "normal": 0.0013171678464815638,
+     "repeat": 0.005866258945806482
+    },
+    "eligible": true,
+    "gain": 0.06206458221524258,
+    "high": 0.061212736313407845,
+    "issues": {
+     "guard": 58203,
+     "normal": 9685,
+     "repeat": 43134
+    },
+    "layout": "J",
+    "more": 1311528,
+    "parent": 0.6816082790037541,
+    "predicted": 0.06731840083543261,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.55373604001747,
+    "split": "train",
+    "stress": -0.862598419963561,
+    "total": 0.7436728612189967
+   },
+   {
+    "added": 10.458246581054846,
+    "arm": "NextZero",
+    "cpu": {
+     "guard": 0.0,
+     "normal": 0.0013020392835938741,
+     "repeat": 0.003561541082936299
+    },
+    "eligible": true,
+    "gain": 0.058143214093433926,
+    "high": 0.05712994905566404,
+    "issues": {
+     "guard": 0,
+     "normal": 9492,
+     "repeat": 25964
+    },
+    "layout": "D",
+    "more": 1218170,
+    "parent": 0.7057341709925282,
+    "predicted": 0.05983552685661664,
+    "products": 0.36632425832360904,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.653573079424033,
+    "split": "held",
+    "stress": -0.7012373811973305,
+    "total": 0.7638773850859621
+   },
+   {
+    "added": 11.134355681691092,
+    "arm": "NextZero",
+    "cpu": {
+     "guard": 0.009834429456171431,
+     "normal": 0.0019769269021444285,
+     "repeat": 0.004847394037467375
+    },
+    "eligible": true,
+    "gain": 0.055631483261208814,
+    "high": 0.05461821822343893,
+    "issues": {
+     "guard": 71694,
+     "normal": 14412,
+     "repeat": 35338
+    },
+    "layout": "J",
+    "more": 1165546,
+    "parent": 0.46308068454038676,
+    "predicted": 0.061427998130682226,
+    "products": 0.36632425832360904,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.625095673781857,
+    "split": "held",
+    "stress": -1.0637070671942581,
+    "total": 0.5187121678015956
+   }
+  ],
+  "other": {
+   "actions": 110173,
+   "active": 100,
+   "actual_products": 11128046,
+   "final_bytes": -134273,
+   "final_words": -83,
+   "made_heads": -184,
+   "poly_mul": -16957,
+   "programs": 2930,
+   "read": 63005831,
+   "reuse_cut_tape": 894617,
+   "reuse_empty": 98168,
+   "reuse_extra": 0,
+   "reuse_hits": 233767,
+   "reuse_ignored": 45081,
+   "reuse_large_bytes": 768678,
+   "reuse_multiple": 0,
+   "reuse_new": 48896,
+   "reuse_payload": 1312522,
+   "reuse_rows": 226680,
+   "reuse_saved": 177784,
+   "reuse_short": 173582,
+   "reuse_single": 177784,
+   "reuse_tape": 2408803,
+   "reuse_wide": 1658,
+   "seed_bytes": -134273,
+   "seed_words": -83,
+   "unused_heads": -4816,
+   "weighted_partial": -83,
+   "weighted_vectors": -8437
+  },
+  "qualifies": true,
+  "screen": true,
+  "verified": true
+ },
+ "OneElseFull": {
+  "arm": "OneElseFull",
+  "cells": [
+   {
+    "added": 10.731611712321204,
+    "arm": "OneElseFull",
+    "cpu": {
+     "guard": 0.0,
+     "normal": 0.0005287711499349841,
+     "repeat": 0.005797850538291745
+    },
+    "eligible": true,
+    "gain": 0.06289379214355506,
+    "high": 0.06195898737715311,
+    "issues": {
+     "guard": 0,
+     "normal": 3888,
+     "repeat": 42631
+    },
+    "layout": "D",
+    "more": 1329051,
+    "parent": 0.930848522452294,
+    "predicted": 0.0650951791514558,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.587552833732298,
+    "split": "train",
+    "stress": -0.4935728785172415,
+    "total": 0.993742314595849
+   },
+   {
+    "added": 11.434069996201622,
+    "arm": "OneElseFull",
+    "cpu": {
+     "guard": 0.0217117133385341,
+     "normal": 0.00046893079346086033,
+     "repeat": 0.007406468120964325
+    },
+    "eligible": true,
+    "gain": 0.05694727650035247,
+    "high": 0.05601247173395052,
+    "issues": {
+     "guard": 159644,
+     "normal": 3448,
+     "repeat": 54459
+    },
+    "layout": "J",
+    "more": 1203391,
+    "parent": 0.6816082790037541,
+    "predicted": 0.06724229455657849,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.55662344937588,
+    "split": "train",
+    "stress": -0.8706714840886747,
+    "total": 0.7385555555041066
+   },
+   {
+    "added": 10.464830023670766,
+    "arm": "OneElseFull",
+    "cpu": {
+     "guard": 0.0,
+     "normal": 0.0007207031601350837,
+     "repeat": 0.004982920250298259
+    },
+    "eligible": true,
+    "gain": 0.06902459769716529,
+    "high": 0.06767867968626717,
+    "issues": {
+     "guard": 0,
+     "normal": 5254,
+     "repeat": 36326
+    },
+    "layout": "D",
+    "more": 1446148,
+    "parent": 0.7057341709925282,
+    "predicted": 0.0710092086147398,
+    "products": 0.3678805737163683,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.691428805040601,
+    "split": "held",
+    "stress": -0.6904807321460282,
+    "total": 0.7747587686896935
+   },
+   {
+    "added": 11.152053508309667,
+    "arm": "OneElseFull",
+    "cpu": {
+     "guard": 0.021623289560535604,
+     "normal": 0.0006739274125892019,
+     "repeat": 0.006315960469215797
+    },
+    "eligible": true,
+    "gain": 0.06276450100956765,
+    "high": 0.061418582998655324,
+    "issues": {
+     "guard": 157636,
+     "normal": 4913,
+     "repeat": 46044
+    },
+    "layout": "J",
+    "more": 1314992,
+    "parent": 0.46308068454038676,
+    "predicted": 0.07272063244600702,
+    "products": 0.3678805737163683,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.663293260155124,
+    "split": "held",
+    "stress": -1.0586055093192357,
+    "total": 0.5258451855499544
+   }
+  ],
+  "other": {
+   "actions": 110173,
+   "active": 100,
+   "actual_products": 11115961,
+   "final_bytes": -226428,
+   "final_words": -430,
+   "made_heads": -531,
+   "poly_mul": -29042,
+   "programs": 2930,
+   "read": 63005831,
+   "reuse_cut_tape": 3075765,
+   "reuse_empty": 98168,
+   "reuse_extra": 6649,
+   "reuse_hits": 233767,
+   "reuse_ignored": 45081,
+   "reuse_large_bytes": 2897101,
+   "reuse_multiple": 6608,
+   "reuse_new": 42288,
+   "reuse_payload": 3493670,
+   "reuse_rows": 226680,
+   "reuse_saved": 184392,
+   "reuse_short": 173582,
+   "reuse_single": 177784,
+   "reuse_tape": 227655,
+   "reuse_wide": 7762,
+   "seed_bytes": -226428,
+   "seed_words": -430,
+   "unused_heads": -4816,
+   "weighted_partial": -430,
+   "weighted_vectors": -14306
+  },
+  "qualifies": true,
+  "screen": true,
+  "verified": true
+ },
+ "PriorZero": {
+  "arm": "PriorZero",
+  "cells": [
+   {
+    "added": 10.755972766175207,
+    "arm": "PriorZero",
+    "cpu": {
+     "guard": 0.018926960749524654,
+     "normal": 0.006363205906162045,
+     "repeat": 0.006318325638806453
+    },
+    "eligible": true,
+    "gain": 0.053443091653036845,
+    "high": 0.05240711753963012,
+    "issues": {
+     "guard": 139168,
+     "normal": 46788,
+     "repeat": 46458
+    },
+    "layout": "D",
+    "more": 1129342,
+    "parent": 0.930848522452294,
+    "predicted": 0.06444146135265783,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.584753280897255,
+    "split": "train",
+    "stress": -0.5072975262396398,
+    "total": 0.9842916141053308
+   },
+   {
+    "added": 11.453265467283805,
+    "arm": "PriorZero",
+    "cpu": {
+     "guard": 0.0358874857848235,
+     "normal": 0.005930859330636502,
+     "repeat": 0.007885054971947147
+    },
+    "eligible": true,
+    "gain": 0.049263402152433855,
+    "high": 0.04822742803901292,
+    "issues": {
+     "guard": 263877,
+     "normal": 43609,
+     "repeat": 57978
+    },
+    "layout": "J",
+    "more": 1041018,
+    "parent": 0.6816082790037541,
+    "predicted": 0.06655800653901167,
+    "products": 0.41878251220026597,
+    "raw": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.55373604001747,
+    "split": "train",
+    "stress": -0.8817412302022518,
+    "total": 0.730871681156188
+   },
+   {
+    "added": 10.489763857658366,
+    "arm": "PriorZero",
+    "cpu": {
+     "guard": 0.020313431456970718,
+     "normal": 0.009632511859727038,
+     "repeat": 0.00459911221031768
+    },
+    "eligible": true,
+    "gain": 0.04717658345565212,
+    "high": 0.046085767418020396,
+    "issues": {
+     "guard": 148087,
+     "normal": 70222,
+     "repeat": 33528
+    },
+    "layout": "D",
+    "more": 988406,
+    "parent": 0.7057341709925282,
+    "predicted": 0.059196748430309754,
+    "products": 0.36632425832360904,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.653573079424033,
+    "split": "held",
+    "stress": -0.7176368168920533,
+    "total": 0.7529107544481803
+   },
+   {
+    "added": 11.172136107435954,
+    "arm": "PriorZero",
+    "cpu": {
+     "guard": 0.03773211628502429,
+     "normal": 0.009095208038210265,
+     "repeat": 0.005776050374375353
+    },
+    "eligible": true,
+    "gain": 0.04248555127939824,
+    "high": 0.0413947352417523,
+    "issues": {
+     "guard": 275071,
+     "normal": 66305,
+     "repeat": 42108
+    },
+    "layout": "J",
+    "more": 890123,
+    "parent": 0.46308068454038676,
+    "predicted": 0.06078921970437534,
+    "products": 0.36632425832360904,
+    "raw": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.625095673781857,
+    "split": "held",
+    "stress": -1.0833654174481921,
+    "total": 0.505566235819785
+   }
+  ],
+  "other": {
+   "actions": 110173,
+   "active": 100,
+   "actual_products": 11128046,
+   "final_bytes": -134273,
+   "final_words": -83,
+   "made_heads": -184,
+   "poly_mul": -16957,
+   "programs": 2930,
+   "read": 63005831,
+   "reuse_cut_tape": 894617,
+   "reuse_empty": 98168,
+   "reuse_extra": 0,
+   "reuse_hits": 233767,
+   "reuse_ignored": 45081,
+   "reuse_large_bytes": 768678,
+   "reuse_multiple": 0,
+   "reuse_new": 48896,
+   "reuse_payload": 1312522,
+   "reuse_rows": 226680,
+   "reuse_saved": 177784,
+   "reuse_short": 173582,
+   "reuse_single": 177784,
+   "reuse_tape": 2408803,
+   "reuse_wide": 1658,
+   "seed_bytes": -134273,
+   "seed_words": -83,
+   "unused_heads": -4816,
+   "weighted_partial": -83,
+   "weighted_vectors": -8437
+  },
+  "qualifies": true,
+  "screen": true,
+  "verified": true
+ }
+}

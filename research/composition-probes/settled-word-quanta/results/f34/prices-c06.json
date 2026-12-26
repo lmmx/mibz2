@@ -1,0 +1,402 @@
+{
+ "D": {
+  "Look8": {
+   "added": 2.0865265482578064,
+   "break_even": -964505.4686520001,
+   "charge": {
+    "added": {
+     "ID loads": 0.0004756815692568078,
+     "branch": 0.0018011282609772922,
+     "decode": 0.017658224980473647,
+     "descriptor": 0.0005757106946494788,
+     "head bytes": 0.0004756815692568078,
+     "links": 0.004440251798849817,
+     "more exits": 0.0,
+     "new space": 0.00024351994088170947,
+     "payload": 7.43241372227482e-05,
+     "prepare": 0.016579058385743868,
+     "source slot": 0.009330034456824163,
+     "split loads": 0.0,
+     "tail": 5.0069110008296964e-05
+    },
+    "ceiling": {
+     "long": 0.019219816465167426,
+     "short": 0.005304928569809652
+    },
+    "cost": {
+     "added": 0.051703684904144634,
+     "ceiling": 0.024524745034977077,
+     "removed": 0.010000808899359647
+    },
+    "free_ms": 0.010208800314568887,
+    "name": "Preload within the group, filter by first span",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.010000808899359647
+    },
+    "risk": "Look",
+    "saved_ms": -0.017359460131757487,
+    "stress_ms": -0.023156371560574485,
+    "wall_ms": 125.7745984406415
+   },
+   "checks": 62610,
+   "consumer": {
+    "last": 17430,
+    "lookahead": 62610,
+    "second_load": 9460,
+    "test": 318900
+   },
+   "exposure": {
+    "full": 161,
+    "last": 21,
+    "limits": 82,
+    "probe_width": 221,
+    "span": 814
+   },
+   "forecast": -0.017359460131757487,
+   "grant": 18583.385158778936,
+   "heads": 3184,
+   "high": -0.01785929159397881,
+   "issues": 255099,
+   "long": 3219,
+   "no_test": -0.010008953837882473,
+   "other": {
+    "exact_calls": 108,
+    "exact_long": 36,
+    "exact_short": 1014,
+    "more_paths": 0
+   },
+   "parent": -0.6716023246261642,
+   "peak": 846,
+   "products": -0.003343400590062773,
+   "read": 0.006652474354226778,
+   "removed": 0.43142393194766315,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 8,
+    "fallback": false,
+    "family": "Look",
+    "key": "Look8",
+    "label": "Preload within the group, filter by first span",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.02434570473862152,
+   "setup": {
+    "combine": 2214,
+    "eligible": 3172,
+    "long_lookup": 750,
+    "payload": 6945,
+    "row": 5516,
+    "sentinel": 4710,
+    "smaller": 3170,
+    "stamp": 353812,
+    "width": 3152
+   },
+   "skipped": 16943,
+   "stress": -0.9240576150936732,
+   "total": -0.6889617847579217
+  },
+  "Many": {
+   "added": 2.081408195238213,
+   "break_even": -961923.9121675,
+   "charge": {
+    "added": {
+     "ID loads": 0.0004119002759504525,
+     "branch": 0.0004020994578009352,
+     "decode": 0.01916207102123235,
+     "descriptor": 7.844706537453482e-05,
+     "head bytes": 0.00048378053991369574,
+     "links": 0.0005522140562021346,
+     "more exits": 0.0,
+     "new space": 0.00024351994088170947,
+     "payload": 1.2086409462163205e-05,
+     "prepare": 0.01587912854738954,
+     "source slot": 0.009330034456824163,
+     "split loads": 0.0,
+     "tail": 3.0050113519660095e-05
+    },
+    "ceiling": {
+     "long": 0.01284306468362073,
+     "short": 0.0012454444660395438
+    },
+    "cost": {
+     "added": 0.046585331884551336,
+     "ceiling": 0.014088509149660275,
+     "removed": 0.0049940761177759046
+    },
+    "free_ms": 0.0058645574677222275,
+    "name": "Only the first spans of at least 32 rows",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.0049940761177759046
+    },
+    "risk": "Index",
+    "saved_ms": -0.01731299650005269,
+    "stress_ms": -0.02236884683026119,
+    "wall_ms": 125.77455197700979
+   },
+   "checks": 54215,
+   "consumer": {
+    "second_load": 9461,
+    "test": 433720
+   },
+   "exposure": {
+    "full": 36,
+    "last": 21,
+    "limits": 9,
+    "probe_width": 43,
+    "span": 181
+   },
+   "forecast": -0.01731299650005269,
+   "grant": 9279.933347674656,
+   "heads": 2118,
+   "high": -0.017424583200622124,
+   "issues": 124566,
+   "long": 2151,
+   "no_test": -0.009336491284997805,
+   "other": {
+    "exact_calls": 84,
+    "exact_long": 0,
+    "exact_short": 611,
+    "more_paths": 0
+   },
+   "parent": -0.6716023246261642,
+   "peak": 846,
+   "products": -0.003343400590062773,
+   "read": 0.006652474354226778,
+   "removed": 0.4264171991660794,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 32,
+    "fallback": false,
+    "family": "Index",
+    "key": "Many",
+    "label": "Only the first spans of at least 32 rows",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.01818184417959401,
+   "setup": {
+    "combine": 273,
+    "eligible": 3172,
+    "long_lookup": 150,
+    "payload": 888,
+    "row": 686,
+    "sentinel": 4710,
+    "smaller": 3170,
+    "stamp": 353812,
+    "width": 392
+   },
+   "skipped": 5373,
+   "stress": -0.9232700903633742,
+   "total": -0.6889153211262169
+  }
+ },
+ "J": {
+  "Look8": {
+   "added": 2.230456601268703,
+   "break_even": -958741.6186520001,
+   "charge": {
+    "added": {
+     "ID loads": 0.0004756815692568078,
+     "branch": 0.0018011282609772922,
+     "decode": 0.017658224980473647,
+     "descriptor": 0.0005757106946494788,
+     "head bytes": 0.0004756815692568078,
+     "links": 0.004440251798849817,
+     "more exits": 0.0,
+     "new space": 0.00024351994088170947,
+     "payload": 7.43241372227482e-05,
+     "prepare": 0.016579058385743868,
+     "source slot": 0.009330034456824163,
+     "split loads": 0.0,
+     "tail": 5.0069110008296964e-05
+    },
+    "ceiling": {
+     "long": 0.019648106403409797,
+     "short": 0.005304928569809652
+    },
+    "cost": {
+     "added": 0.051703684904144634,
+     "ceiling": 0.02495303497321945,
+     "removed": 0.010250023786856473
+    },
+    "free_ms": 0.010387082553589909,
+    "name": "Preload within the group, filter by first span",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.010250023786856473
+    },
+    "risk": "Look",
+    "saved_ms": -0.017255720622202375,
+    "stress_ms": -0.023063006001976305,
+    "wall_ms": 125.77449470113194
+   },
+   "checks": 62610,
+   "consumer": {
+    "last": 17430,
+    "lookahead": 62610,
+    "second_load": 9460,
+    "test": 318900
+   },
+   "exposure": {
+    "full": 161,
+    "last": 21,
+    "limits": 82,
+    "probe_width": 221,
+    "span": 814
+   },
+   "forecast": -0.017255720622202375,
+   "grant": 19046.47332377245,
+   "heads": 3184,
+   "high": -0.017755552084423698,
+   "issues": 261880,
+   "long": 3219,
+   "no_test": -0.00990521432832736,
+   "other": {
+    "exact_calls": 108,
+    "exact_long": 36,
+    "exact_short": 1014,
+    "more_paths": 0
+   },
+   "parent": -0.7317286899915274,
+   "peak": 846,
+   "products": -0.003343400590062773,
+   "read": 0.006652474354226778,
+   "removed": 0.43116078398637964,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 8,
+    "fallback": false,
+    "family": "Look",
+    "key": "Look8",
+    "label": "Preload within the group, filter by first span",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.02424196522906641,
+   "setup": {
+    "combine": 2214,
+    "eligible": 3172,
+    "long_lookup": 750,
+    "payload": 6945,
+    "row": 5516,
+    "sentinel": 4710,
+    "smaller": 3170,
+    "stamp": 353812,
+    "width": 3152
+   },
+   "skipped": 16943,
+   "stress": -0.9990475586357945,
+   "total": -0.7489844106137298
+  },
+  "Many": {
+   "added": 2.2253382482491095,
+   "break_even": -959487.8121675,
+   "charge": {
+    "added": {
+     "ID loads": 0.0004119002759504525,
+     "branch": 0.0004020994578009352,
+     "decode": 0.01916207102123235,
+     "descriptor": 7.844706537453482e-05,
+     "head bytes": 0.00048378053991369574,
+     "links": 0.0005522140562021346,
+     "more exits": 0.0,
+     "new space": 0.00024351994088170947,
+     "payload": 1.2086409462163205e-05,
+     "prepare": 0.01587912854738954,
+     "source slot": 0.009330034456824163,
+     "split loads": 0.0,
+     "tail": 3.0050113519660095e-05
+    },
+    "ceiling": {
+     "long": 0.013129256562203935,
+     "short": 0.0012454444660395438
+    },
+    "cost": {
+     "added": 0.046585331884551336,
+     "ceiling": 0.014374701028243479,
+     "removed": 0.0050994071703589884
+    },
+    "free_ms": 0.0059836892155116705,
+    "name": "Only the first spans of at least 32 rows",
+    "note": "Only actual in-page consumption can end the current visit",
+    "removed": {
+     "grouped": 0.0050994071703589884
+    },
+    "risk": "Index",
+    "saved_ms": -0.017269150837989855,
+    "stress_ms": -0.022329385734423113,
+    "wall_ms": 125.77450813134773
+   },
+   "checks": 54215,
+   "consumer": {
+    "second_load": 9461,
+    "test": 433720
+   },
+   "exposure": {
+    "full": 36,
+    "last": 21,
+    "limits": 9,
+    "probe_width": 43,
+    "span": 181
+   },
+   "forecast": -0.017269150838004066,
+   "grant": 9475.658267431536,
+   "heads": 2118,
+   "high": -0.0173807375385735,
+   "issues": 127432,
+   "long": 2151,
+   "no_test": -0.00929264562294918,
+   "other": {
+    "exact_calls": 84,
+    "exact_long": 0,
+    "exact_short": 611,
+    "more_paths": 0
+   },
+   "parent": -0.7317286899915274,
+   "peak": 846,
+   "products": -0.003343400590062773,
+   "read": 0.006652474354226778,
+   "removed": 0.4260101673698822,
+   "rule": {
+    "band": "first",
+    "cap": 128,
+    "cut": 32,
+    "fallback": false,
+    "family": "Index",
+    "key": "Many",
+    "label": "Only the first spans of at least 32 rows",
+    "loc": "middle",
+    "no_last": false,
+    "number": 1,
+    "target": "all"
+   },
+   "serial": -0.018137998517531173,
+   "setup": {
+    "combine": 273,
+    "eligible": 3172,
+    "long_lookup": 150,
+    "payload": 888,
+    "row": 686,
+    "sentinel": 4710,
+    "smaller": 3170,
+    "stamp": 353812,
+    "width": 392
+   },
+   "skipped": 5373,
+   "stress": -0.9983139383682413,
+   "total": -0.7489978408295315
+  }
+ }
+}

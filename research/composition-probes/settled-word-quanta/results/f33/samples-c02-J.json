@@ -1,0 +1,11 @@
+{
+ "base": "a60552acc7deef25c68515f50932acc87cb3634f",
+ "corpus": "c02",
+ "exe": "4405d9d9b8413c20e92d56471b4f207218913bc699342a764c520214a8dab49e",
+ "layout": "J",
+ "programs": 350,
+ "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+ "samples": "bad14bcf5773deb3e8218ac8da728a89a2af527e6cd86a5c67d9920d0c66a286",
+ "trace": "d66cadb0c4bc6c2c8bfd218b0673c4b0ac97c972dfd8c741d74c74580d15139b",
+ "visits": 73113853
+}

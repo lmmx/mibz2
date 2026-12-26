@@ -1,0 +1,1996 @@
+{
+ "Look8": {
+  "cells": [
+   {
+    "added": 12.78610269428647,
+    "arm": "Look8",
+    "binary": "e0690ab020a12df16402c491aa9b2c201b9c4ad9d0cab574ffd996dd458903d3",
+    "costs": {
+     "capture": 9.22085492942179e-05,
+     "extra_load": 0.014376747045112282,
+     "extra_store": 0.04073411662781814,
+     "library": 0.018099661771953858,
+     "new_branches": 0.00397314165866482,
+     "prepare": 0.1406123256396552,
+     "stamp": 0.06292730286332748,
+     "test": 0.8340581525557803
+    },
+    "delta": -0.5199471998786009,
+    "eligible": false,
+    "extra": {
+     "last_wide": 131,
+     "medium_changes": 780,
+     "read": 1203200,
+     "stack": 1203200,
+     "write": 1203200
+    },
+    "forecast": -0.13202003996744338,
+    "high": -0.5403075309649665,
+    "layout": "D",
+    "old": 0.930848522452294,
+    "ops": {
+     "capture": 678,
+     "prepare": 1033908,
+     "stamp": 462698,
+     "test": 6132744
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2400,
+       "ops": 17100,
+       "stack": 900,
+       "uses": 150
+      },
+      "enter": {
+       "branches": 323678,
+       "ops": 3765268,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 5200365,
+       "ops": 40467244,
+       "stack": 3575366,
+       "uses": 505542
+      },
+      "ordinary": {
+       "branches": 10811366,
+       "ops": 73196278,
+       "stack": 77369,
+       "uses": 1179464
+      },
+      "wide": {
+       "branches": 3905497,
+       "ops": 27038692,
+       "stack": 3457847,
+       "uses": 193817
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1950,
+       "ops": 14100,
+       "stack": 450,
+       "uses": 150
+      },
+      "enter": {
+       "branches": 377733,
+       "ops": 3873704,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 4707725,
+       "ops": 31820558,
+       "stack": 2527468,
+       "uses": 505542
+      },
+      "ordinary": {
+       "branches": 10847283,
+       "ops": 73179673,
+       "stack": 71834,
+       "uses": 1179464
+      },
+      "wide": {
+       "branches": 3893447,
+       "ops": 25348180,
+       "stack": 2964725,
+       "uses": 193817
+      }
+     },
+     "control": 139212092,
+     "cost": 10248367,
+     "delta": {
+      "absent": 3000,
+      "enter": -108436,
+      "medium": 8646686,
+      "ordinary": 16605,
+      "wide": 1690512
+     },
+     "proposed": 4115623,
+     "series": 144484582
+    },
+    "products": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.967002376975003,
+    "serial": -0.7930799344293433,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 678,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": 0,
+       "empty": 0,
+       "finish/cold": 6,
+       "finish/fallback": 0,
+       "finish/warm": 6,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "total": 678,
+      "uses": {
+       "disabled": 2,
+       "finish/fallback": 4,
+       "finish/warm": 113,
+       "long/again": 2092,
+       "long/last": 21,
+       "overflow/refuse": 2,
+       "placed/again": 1335,
+       "placed/last": 61,
+       "start": 115,
+       "zero/again": 1997,
+       "zero/last": 31
+      }
+     },
+     "fees": {
+      "capture": 678,
+      "prepare": 1033908,
+      "stamp": 462698
+     },
+     "prepare": {
+      "charges": {
+       "entry": 904,
+       "hole": 13950,
+       "hole_end": 0,
+       "long_fit": 195448,
+       "long_miss": 46716,
+       "medium_ends": 0,
+       "new": 40338,
+       "new_end": 286,
+       "none": 272781,
+       "other": 8190,
+       "retained": 189432,
+       "retained_end": 0,
+       "short_fit": 701200,
+       "short_miss": 4020
+      },
+      "entry": {
+       "entry_head": 5,
+       "entry_head_tape": 8,
+       "entry_reuse": 2,
+       "entry_tape": 5
+      },
+      "ops": {
+       "hole": 5,
+       "hole_end": -1,
+       "long_fit": 88,
+       "long_fit_end": 83,
+       "long_miss": 68,
+       "long_miss_end": 63,
+       "new": 27,
+       "new_end": 22,
+       "none": 27,
+       "none_end": 22,
+       "other": 21,
+       "other_end": 16,
+       "retained": 24,
+       "retained_end": 19,
+       "short_fit": 80,
+       "short_fit_end": 75,
+       "short_miss": 60,
+       "short_miss_end": 55
+      },
+      "small": {
+       "long_fit": 2221,
+       "long_miss": 687,
+       "none": 10103,
+       "other": 390,
+       "short_fit": 8765,
+       "short_miss": 67
+      },
+      "total": 1473265
+     },
+     "seal": {
+      "charges": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 32024,
+       "short": 140938,
+       "swar": 107502
+      },
+      "ops": {
+       "literal": 1,
+       "long": 1,
+       "selected": 4,
+       "short": 2,
+       "swar": 2
+      },
+      "total": 546726,
+      "uses": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 8006,
+       "short": 70469,
+       "swar": 53751
+      }
+     },
+     "shortfall": 1497284
+    },
+    "split": "train",
+    "stress": -1.4204329963904883,
+    "total": 0.41090132257369305,
+    "verified": false
+   },
+   {
+    "added": 12.538463231130638,
+    "arm": "Look8",
+    "binary": "e0690ab020a12df16402c491aa9b2c201b9c4ad9d0cab574ffd996dd458903d3",
+    "costs": {
+     "capture": 8.724157020287653e-05,
+     "extra_load": 0.014744317235551073,
+     "extra_store": 0.04177556550072804,
+     "library": 0.017949052357641864,
+     "new_branches": 0.0024589649762924897,
+     "prepare": 0.14354599019237924,
+     "stamp": 0.06844279506379916,
+     "test": 0.8295739183065443
+    },
+    "delta": -0.5564301530055218,
+    "eligible": false,
+    "extra": {
+     "last_wide": 85,
+     "medium_changes": 474,
+     "read": 1223424,
+     "stack": 1223424,
+     "write": 1223424
+    },
+    "forecast": -0.16721409787950847,
+    "high": -0.5761719845119586,
+    "layout": "D",
+    "old": 0.7057341709925282,
+    "ops": {
+     "capture": 636,
+     "prepare": 1046465,
+     "stamp": 498955,
+     "test": 6047679
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2384,
+       "ops": 16986,
+       "stack": 894,
+       "uses": 149
+      },
+      "enter": {
+       "branches": 309354,
+       "ops": 3599720,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 5202109,
+       "ops": 40469034,
+       "stack": 3583467,
+       "uses": 506929
+      },
+      "ordinary": {
+       "branches": 10380600,
+       "ops": 70279886,
+       "stack": 74381,
+       "uses": 1132448
+      },
+      "wide": {
+       "branches": 3624330,
+       "ops": 24914725,
+       "stack": 3217424,
+       "uses": 182375
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1937,
+       "ops": 14006,
+       "stack": 447,
+       "uses": 149
+      },
+      "enter": {
+       "branches": 361011,
+       "ops": 3703304,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 4710883,
+       "ops": 31804623,
+       "stack": 2534403,
+       "uses": 506929
+      },
+      "ordinary": {
+       "branches": 10415175,
+       "ops": 70264193,
+       "stack": 69150,
+       "uses": 1132448
+      },
+      "wide": {
+       "branches": 3625363,
+       "ops": 23373793,
+       "stack": 2784350,
+       "uses": 182375
+      }
+     },
+     "control": 133384836,
+     "cost": 10120432,
+     "delta": {
+      "absent": 2980,
+      "enter": -103584,
+      "medium": 8664411,
+      "ordinary": 15693,
+      "wide": 1540932
+     },
+     "proposed": 4072753,
+     "series": 139280351
+    },
+    "products": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.967551817072971,
+    "serial": -0.8666680029106999,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 636,
+       "long/again": 0,
+       "long/last": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": 0,
+       "empty": 0,
+       "finish/cold": 6,
+       "finish/fallback": 0,
+       "finish/warm": 6,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "total": 636,
+      "uses": {
+       "disabled": 10,
+       "finish/fallback": 10,
+       "finish/warm": 106,
+       "long/again": 2034,
+       "long/last": 17,
+       "placed/again": 918,
+       "placed/last": 62,
+       "start": 106,
+       "zero/again": 1634,
+       "zero/last": 27
+      }
+     },
+     "fees": {
+      "capture": 636,
+      "prepare": 1046465,
+      "stamp": 498955
+     },
+     "prepare": {
+      "charges": {
+       "entry": 848,
+       "hole": 12760,
+       "hole_end": 0,
+       "long_fit": 176528,
+       "long_miss": 48348,
+       "medium_ends": 0,
+       "new": 49815,
+       "new_end": 132,
+       "none": 265518,
+       "other": 4977,
+       "retained": 184968,
+       "retained_end": 0,
+       "short_fit": 745200,
+       "short_miss": 2400
+      },
+      "entry": {
+       "entry_head": 5,
+       "entry_head_tape": 8,
+       "entry_reuse": 2,
+       "entry_tape": 5
+      },
+      "ops": {
+       "hole": 5,
+       "hole_end": -1,
+       "long_fit": 88,
+       "long_fit_end": 83,
+       "long_miss": 68,
+       "long_miss_end": 63,
+       "new": 27,
+       "new_end": 22,
+       "none": 27,
+       "none_end": 22,
+       "other": 21,
+       "other_end": 16,
+       "retained": 24,
+       "retained_end": 19,
+       "short_fit": 80,
+       "short_fit_end": 75,
+       "short_miss": 60,
+       "short_miss_end": 55
+      },
+      "small": {
+       "long_fit": 2006,
+       "long_miss": 711,
+       "none": 9834,
+       "other": 237,
+       "short_fit": 9315,
+       "short_miss": 40
+      },
+      "total": 1491494
+     },
+     "seal": {
+      "charges": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 32640,
+       "short": 157910,
+       "swar": 117652
+      },
+      "ops": {
+       "literal": 1,
+       "long": 1,
+       "selected": 4,
+       "short": 2,
+       "swar": 2
+      },
+      "total": 591631,
+      "uses": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 8160,
+       "short": 78955,
+       "swar": 58826
+      }
+     },
+     "shortfall": 1546056
+    },
+    "split": "held",
+    "stress": -1.6660112797119098,
+    "total": 0.14930401798700643,
+    "verified": false
+   },
+   {
+    "added": 13.700074878173288,
+    "arm": "Look8",
+    "binary": "45f7a75fa4d20058291ba722aa20e464d0a233f3b61725e66eb618e108ceba2b",
+    "costs": {
+     "capture": 9.22085492942179e-05,
+     "extra_load": 0.014376747045112282,
+     "extra_store": 0.04073411662781814,
+     "library": 0.018099661771953858,
+     "new_branches": 0.00397314165866482,
+     "prepare": 0.16471370921365938,
+     "stamp": 0.0,
+     "test": 1.1076584624162364
+    },
+    "delta": -0.5968324358288584,
+    "eligible": false,
+    "extra": {
+     "last_wide": 131,
+     "medium_changes": 780,
+     "read": 1203200,
+     "stack": 1203200,
+     "write": 1203200
+    },
+    "forecast": -0.12721407978450827,
+    "high": -0.6171927669152097,
+    "layout": "J",
+    "old": 0.6816082790037541,
+    "ops": {
+     "capture": 678,
+     "prepare": 1211123,
+     "stamp": 0,
+     "test": 8144499
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2400,
+       "ops": 17700,
+       "stack": 900,
+       "uses": 150
+      },
+      "enter": {
+       "branches": 323678,
+       "ops": 3872400,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 5200365,
+       "ops": 42895355,
+       "stack": 3575366,
+       "uses": 505542
+      },
+      "ordinary": {
+       "branches": 10811366,
+       "ops": 75596658,
+       "stack": 77369,
+       "uses": 1179464
+      },
+      "wide": {
+       "branches": 3905497,
+       "ops": 28178235,
+       "stack": 3457847,
+       "uses": 193817
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1950,
+       "ops": 14550,
+       "stack": 450,
+       "uses": 150
+      },
+      "enter": {
+       "branches": 377733,
+       "ops": 3928085,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 4707725,
+       "ops": 32633608,
+       "stack": 2527468,
+       "uses": 505542
+      },
+      "ordinary": {
+       "branches": 10847283,
+       "ops": 75574518,
+       "stack": 71834,
+       "uses": 1179464
+      },
+      "wide": {
+       "branches": 3893447,
+       "ops": 26149465,
+       "stack": 2964725,
+       "uses": 193817
+      }
+     },
+     "control": 143395583,
+     "cost": 12260122,
+     "delta": {
+      "absent": 3150,
+      "enter": -55685,
+      "medium": 10261747,
+      "ordinary": 22140,
+      "wide": 2028770
+     },
+     "proposed": 4115623,
+     "series": 150560348
+    },
+    "products": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.943714313738589,
+    "serial": -0.9069425191949705,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 678,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": -1,
+       "empty": -2,
+       "finish/cold": 6,
+       "finish/fallback": -1,
+       "finish/warm": 6,
+       "long/again": -1,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": -1,
+       "placed/last": 0,
+       "start": -4,
+       "zero/again": -1,
+       "zero/last": 0
+      },
+      "total": 678,
+      "uses": {
+       "disabled": 2,
+       "finish/fallback": 4,
+       "finish/warm": 113,
+       "long/again": 2092,
+       "long/last": 21,
+       "overflow/refuse": 2,
+       "placed/again": 1335,
+       "placed/last": 61,
+       "start": 115,
+       "zero/again": 1997,
+       "zero/last": 31
+      }
+     },
+     "fees": {
+      "capture": 678,
+      "prepare": 1211123,
+      "stamp": 0
+     },
+     "prepare": {
+      "charges": {
+       "entry": 1017,
+       "hole": 16740,
+       "hole_end": 0,
+       "long_fit": 215437,
+       "long_miss": 52899,
+       "medium_ends": 0,
+       "new": 43326,
+       "new_end": 299,
+       "none": 313193,
+       "other": 9750,
+       "retained": 213111,
+       "retained_end": 0,
+       "short_fit": 780085,
+       "short_miss": 4623
+      },
+      "entry": {
+       "entry_head": 6,
+       "entry_head_tape": 9,
+       "entry_reuse": 3,
+       "entry_tape": 6
+      },
+      "ops": {
+       "hole": 6,
+       "hole_end": -1,
+       "long_fit": 97,
+       "long_fit_end": 91,
+       "long_miss": 77,
+       "long_miss_end": 71,
+       "new": 29,
+       "new_end": 23,
+       "none": 31,
+       "none_end": 25,
+       "other": 25,
+       "other_end": 19,
+       "retained": 27,
+       "retained_end": 21,
+       "short_fit": 89,
+       "short_fit_end": 83,
+       "short_miss": 69,
+       "short_miss_end": 63
+      },
+      "small": {
+       "long_fit": 2221,
+       "long_miss": 687,
+       "none": 10103,
+       "other": 390,
+       "short_fit": 8765,
+       "short_miss": 67
+      },
+      "total": 1650480
+     },
+     "seal": {
+      "charges": {
+       "literal": 0,
+       "long": 0,
+       "selected": 32024,
+       "short": 0,
+       "swar": 0
+      },
+      "ops": {
+       "literal": -2,
+       "long": -1,
+       "selected": 4,
+       "short": -3,
+       "swar": -4
+      },
+      "total": 32024,
+      "uses": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 8006,
+       "short": 70469,
+       "swar": 53751
+      }
+     },
+     "shortfall": 1211801
+    },
+    "split": "train",
+    "stress": -1.9047262377509497,
+    "total": 0.08477584317489573,
+    "verified": false
+   },
+   {
+    "added": 13.42984625596141,
+    "arm": "Look8",
+    "binary": "45f7a75fa4d20058291ba722aa20e464d0a233f3b61725e66eb618e108ceba2b",
+    "costs": {
+     "capture": 8.724157020287653e-05,
+     "extra_load": 0.014744317235551073,
+     "extra_store": 0.04177556550072804,
+     "library": 0.017949052357641864,
+     "new_branches": 0.0024589649762924897,
+     "prepare": 0.16801848518480783,
+     "stamp": 0.0,
+     "test": 1.1006133126016933
+    },
+    "delta": -0.6640844027138826,
+    "eligible": false,
+    "extra": {
+     "last_wide": 85,
+     "medium_changes": 474,
+     "read": 1223424,
+     "stack": 1223424,
+     "write": 1223424
+    },
+    "forecast": -0.16287354665486475,
+    "high": -0.6877018587570092,
+    "layout": "J",
+    "old": 0.46308068454038676,
+    "ops": {
+     "capture": 636,
+     "prepare": 1224872,
+     "stamp": 0,
+     "test": 8023584
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2384,
+       "ops": 17582,
+       "stack": 894,
+       "uses": 149
+      },
+      "enter": {
+       "branches": 309354,
+       "ops": 3702184,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 5202109,
+       "ops": 42899847,
+       "stack": 3583467,
+       "uses": 506929
+      },
+      "ordinary": {
+       "branches": 10380600,
+       "ops": 72584588,
+       "stack": 74381,
+       "uses": 1132448
+      },
+      "wide": {
+       "branches": 3624330,
+       "ops": 25974915,
+       "stack": 3217424,
+       "uses": 182375
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1937,
+       "ops": 14453,
+       "stack": 447,
+       "uses": 149
+      },
+      "enter": {
+       "branches": 361011,
+       "ops": 3755239,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 4710883,
+       "ops": 32618290,
+       "stack": 2534403,
+       "uses": 506929
+      },
+      "ordinary": {
+       "branches": 10415175,
+       "ops": 72563664,
+       "stack": 69150,
+       "uses": 1132448
+      },
+      "wide": {
+       "branches": 3625363,
+       "ops": 24131133,
+       "stack": 2784350,
+       "uses": 182375
+      }
+     },
+     "control": 137414684,
+     "cost": 12096337,
+     "delta": {
+      "absent": 3129,
+      "enter": -53055,
+      "medium": 10281557,
+      "ordinary": 20924,
+      "wide": 1843782
+     },
+     "proposed": 4072753,
+     "series": 145179116
+    },
+    "products": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.946972187766287,
+    "serial": -1.0036329229763794,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 636,
+       "long/again": 0,
+       "long/last": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": -1,
+       "empty": -2,
+       "finish/cold": 6,
+       "finish/fallback": -1,
+       "finish/warm": 6,
+       "long/again": -1,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": -1,
+       "placed/last": 0,
+       "start": -4,
+       "zero/again": -1,
+       "zero/last": 0
+      },
+      "total": 636,
+      "uses": {
+       "disabled": 10,
+       "finish/fallback": 10,
+       "finish/warm": 106,
+       "long/again": 2034,
+       "long/last": 17,
+       "placed/again": 918,
+       "placed/last": 62,
+       "start": 106,
+       "zero/again": 1634,
+       "zero/last": 27
+      }
+     },
+     "fees": {
+      "capture": 636,
+      "prepare": 1224872,
+      "stamp": 0
+     },
+     "prepare": {
+      "charges": {
+       "entry": 954,
+       "hole": 15312,
+       "hole_end": 0,
+       "long_fit": 194582,
+       "long_miss": 54747,
+       "medium_ends": 0,
+       "new": 53505,
+       "new_end": 138,
+       "none": 304854,
+       "other": 5925,
+       "retained": 208089,
+       "retained_end": 0,
+       "short_fit": 829035,
+       "short_miss": 2760
+      },
+      "entry": {
+       "entry_head": 6,
+       "entry_head_tape": 9,
+       "entry_reuse": 3,
+       "entry_tape": 6
+      },
+      "ops": {
+       "hole": 6,
+       "hole_end": -1,
+       "long_fit": 97,
+       "long_fit_end": 91,
+       "long_miss": 77,
+       "long_miss_end": 71,
+       "new": 29,
+       "new_end": 23,
+       "none": 31,
+       "none_end": 25,
+       "other": 25,
+       "other_end": 19,
+       "retained": 27,
+       "retained_end": 21,
+       "short_fit": 89,
+       "short_fit_end": 83,
+       "short_miss": 69,
+       "short_miss_end": 63
+      },
+      "small": {
+       "long_fit": 2006,
+       "long_miss": 711,
+       "none": 9834,
+       "other": 237,
+       "short_fit": 9315,
+       "short_miss": 40
+      },
+      "total": 1669901
+     },
+     "seal": {
+      "charges": {
+       "literal": 0,
+       "long": 0,
+       "selected": 32640,
+       "short": 0,
+       "swar": 0
+      },
+      "ops": {
+       "literal": -2,
+       "long": -1,
+       "selected": 4,
+       "short": -3,
+       "swar": -4
+      },
+      "total": 32640,
+      "uses": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 8160,
+       "short": 78955,
+       "swar": 58826
+      }
+     },
+     "shortfall": 1225508
+    },
+    "split": "held",
+    "stress": -2.137535982920866,
+    "total": -0.20100371817349583,
+    "verified": false
+   }
+  ],
+  "range_hit": true,
+  "sign_hit": true,
+  "survived": false
+ },
+ "Many": {
+  "cells": [
+   {
+    "added": 11.970149149489533,
+    "arm": "Many",
+    "binary": "2eebfae1576eefdf9400e5a2232ca6ac677cb048365b09a544c5b21af396caad",
+    "costs": {
+     "capture": 9.22085492942179e-05,
+     "extra_load": 0.014376747045112282,
+     "extra_store": 0.04073411662781814,
+     "library": 0.003206807988669577,
+     "new_branches": 0.0034018117384835996,
+     "prepare": 0.1001140043876903,
+     "stamp": 0.06292730286332748,
+     "test": 0.33579470435778586
+    },
+    "delta": -0.32249460518727346,
+    "eligible": false,
+    "extra": {
+     "medium_changes": 780,
+     "read": 1203200,
+     "stack": 1203200,
+     "write": 1203200
+    },
+    "forecast": -0.12741378141612358,
+    "high": -0.3283077958666354,
+    "layout": "D",
+    "old": 0.930848522452294,
+    "ops": {
+     "capture": 678,
+     "prepare": 736128,
+     "stamp": 462698,
+     "test": 2469064
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2720,
+       "ops": 17280,
+       "stack": 800,
+       "uses": 160
+      },
+      "enter": {
+       "branches": 323678,
+       "ops": 3765268,
+       "stack": 748946,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 5606598,
+       "ops": 39198526,
+       "stack": 3699750,
+       "uses": 529629
+      },
+      "ordinary": {
+       "branches": 10902183,
+       "ops": 73769515,
+       "stack": 77942,
+       "uses": 1189395
+      },
+      "wide": {
+       "branches": 3784637,
+       "ops": 26407457,
+       "stack": 3292326,
+       "uses": 193845
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 2080,
+       "ops": 15040,
+       "stack": 480,
+       "uses": 160
+      },
+      "enter": {
+       "branches": 377733,
+       "ops": 3873704,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 4915428,
+       "ops": 33181077,
+       "stack": 2648057,
+       "uses": 529629
+      },
+      "ordinary": {
+       "branches": 10938381,
+       "ops": 73794621,
+       "stack": 72396,
+       "uses": 1189395
+      },
+      "wide": {
+       "branches": 3898920,
+       "ops": 25392383,
+       "stack": 2965170,
+       "uses": 193845
+      }
+     },
+     "control": 139212092,
+     "cost": 6901221,
+     "delta": {
+      "absent": 2240,
+      "enter": -108436,
+      "medium": 6017449,
+      "ordinary": -25106,
+      "wide": 1015074
+     },
+     "proposed": 4432157,
+     "series": 143158046
+    },
+    "products": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.718512828050748,
+    "serial": -0.36225149767093967,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 678,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": 0,
+       "empty": 0,
+       "finish/cold": 6,
+       "finish/fallback": 0,
+       "finish/warm": 6,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "total": 678,
+      "uses": {
+       "disabled": 2,
+       "finish/fallback": 4,
+       "finish/warm": 113,
+       "long/again": 2092,
+       "long/last": 21,
+       "overflow/refuse": 2,
+       "placed/again": 1335,
+       "placed/last": 61,
+       "start": 115,
+       "zero/again": 1997,
+       "zero/last": 31
+      }
+     },
+     "fees": {
+      "capture": 678,
+      "prepare": 736128,
+      "stamp": 462698
+     },
+     "prepare": {
+      "charges": {
+       "entry": 904,
+       "hole": 13950,
+       "hole_end": 0,
+       "long_fit": 47256,
+       "long_miss": 11900,
+       "medium_ends": 0,
+       "new": 40338,
+       "new_end": 286,
+       "none": 543483,
+       "other": 8190,
+       "retained": 189432,
+       "retained_end": 0,
+       "short_fit": 79200,
+       "short_miss": 720
+      },
+      "entry": {
+       "entry_head": 5,
+       "entry_head_tape": 8,
+       "entry_reuse": 2,
+       "entry_tape": 5
+      },
+      "ops": {
+       "hole": 5,
+       "hole_end": -1,
+       "long_fit": 88,
+       "long_fit_end": 83,
+       "long_miss": 68,
+       "long_miss_end": 63,
+       "new": 27,
+       "new_end": 22,
+       "none": 27,
+       "none_end": 22,
+       "other": 21,
+       "other_end": 16,
+       "retained": 24,
+       "retained_end": 19,
+       "short_fit": 80,
+       "short_fit_end": 75,
+       "short_miss": 60,
+       "short_miss_end": 55
+      },
+      "small": {
+       "long_fit": 537,
+       "long_miss": 175,
+       "none": 20129,
+       "other": 390,
+       "short_fit": 990,
+       "short_miss": 12
+      },
+      "total": 935659
+     },
+     "seal": {
+      "charges": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 32024,
+       "short": 140938,
+       "swar": 107502
+      },
+      "ops": {
+       "literal": 1,
+       "long": 1,
+       "selected": 4,
+       "short": 2,
+       "swar": 2
+      },
+      "total": 546726,
+      "uses": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 8006,
+       "short": 70469,
+       "swar": 53751
+      }
+     },
+     "shortfall": 1199504
+    },
+    "split": "train",
+    "stress": -1.0889603825998364,
+    "total": 0.6083539172650205,
+    "verified": false
+   },
+   {
+    "added": 11.718108846453388,
+    "arm": "Many",
+    "binary": "2eebfae1576eefdf9400e5a2232ca6ac677cb048365b09a544c5b21af396caad",
+    "costs": {
+     "capture": 8.724157020287653e-05,
+     "extra_load": 0.014744317235551073,
+     "extra_store": 0.04177556550072804,
+     "library": 0.0033088295184209777,
+     "new_branches": 0.0020850615362480148,
+     "prepare": 0.10148649998409999,
+     "stamp": 0.06844279506379916,
+     "test": 0.3300551615749505
+    },
+    "delta": -0.3576592607893332,
+    "eligible": false,
+    "extra": {
+     "medium_changes": 474,
+     "read": 1223424,
+     "stack": 1223424,
+     "write": 1223424
+    },
+    "forecast": -0.16211295224964317,
+    "high": -0.36325925930627534,
+    "layout": "D",
+    "old": 0.7057341709925282,
+    "ops": {
+     "capture": 636,
+     "prepare": 739847,
+     "stamp": 498955,
+     "test": 2406136
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2278,
+       "ops": 14472,
+       "stack": 670,
+       "uses": 134
+      },
+      "enter": {
+       "branches": 309354,
+       "ops": 3599720,
+       "stack": 716414,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 5603675,
+       "ops": 39139330,
+       "stack": 3701176,
+       "uses": 529801
+      },
+      "ordinary": {
+       "branches": 10473649,
+       "ops": 70869615,
+       "stack": 75127,
+       "uses": 1142578
+      },
+      "wide": {
+       "branches": 3523410,
+       "ops": 24378879,
+       "stack": 3080980,
+       "uses": 182415
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1742,
+       "ops": 12596,
+       "stack": 402,
+       "uses": 134
+      },
+      "enter": {
+       "branches": 361011,
+       "ops": 3703304,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 4909863,
+       "ops": 33119114,
+       "stack": 2648941,
+       "uses": 529801
+      },
+      "ordinary": {
+       "branches": 10508583,
+       "ops": 70894031,
+       "stack": 69868,
+       "uses": 1142578
+      },
+      "wide": {
+       "branches": 3633688,
+       "ops": 23444940,
+       "stack": 2784961,
+       "uses": 182415
+      }
+     },
+     "control": 133384836,
+     "cost": 6828031,
+     "delta": {
+      "absent": 1876,
+      "enter": -103584,
+      "medium": 6020216,
+      "ordinary": -24416,
+      "wide": 933939
+     },
+     "proposed": 4421895,
+     "series": 138002016
+    },
+    "products": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.718450116800812,
+    "serial": -0.3988745979312398,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 636,
+       "long/again": 0,
+       "long/last": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": 0,
+       "empty": 0,
+       "finish/cold": 6,
+       "finish/fallback": 0,
+       "finish/warm": 6,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "total": 636,
+      "uses": {
+       "disabled": 10,
+       "finish/fallback": 10,
+       "finish/warm": 106,
+       "long/again": 2034,
+       "long/last": 17,
+       "placed/again": 918,
+       "placed/last": 62,
+       "start": 106,
+       "zero/again": 1634,
+       "zero/last": 27
+      }
+     },
+     "fees": {
+      "capture": 636,
+      "prepare": 739847,
+      "stamp": 498955
+     },
+     "prepare": {
+      "charges": {
+       "entry": 848,
+       "hole": 12760,
+       "hole_end": 0,
+       "long_fit": 48136,
+       "long_miss": 12444,
+       "medium_ends": 0,
+       "new": 49815,
+       "new_end": 132,
+       "none": 544131,
+       "other": 4977,
+       "retained": 184968,
+       "retained_end": 0,
+       "short_fit": 81760,
+       "short_miss": 60
+      },
+      "entry": {
+       "entry_head": 5,
+       "entry_head_tape": 8,
+       "entry_reuse": 2,
+       "entry_tape": 5
+      },
+      "ops": {
+       "hole": 5,
+       "hole_end": -1,
+       "long_fit": 88,
+       "long_fit_end": 83,
+       "long_miss": 68,
+       "long_miss_end": 63,
+       "new": 27,
+       "new_end": 22,
+       "none": 27,
+       "none_end": 22,
+       "other": 21,
+       "other_end": 16,
+       "retained": 24,
+       "retained_end": 19,
+       "short_fit": 80,
+       "short_fit_end": 75,
+       "short_miss": 60,
+       "short_miss_end": 55
+      },
+      "small": {
+       "long_fit": 547,
+       "long_miss": 183,
+       "none": 20153,
+       "other": 237,
+       "short_fit": 1022,
+       "short_miss": 1
+      },
+      "total": 940031
+     },
+     "seal": {
+      "charges": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 32640,
+       "short": 157910,
+       "swar": 117652
+      },
+      "ops": {
+       "literal": 1,
+       "long": 1,
+       "selected": 4,
+       "short": 2,
+       "swar": 2
+      },
+      "total": 591631,
+      "uses": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 8160,
+       "short": 78955,
+       "swar": 58826
+      }
+     },
+     "shortfall": 1239438
+    },
+    "split": "held",
+    "stress": -1.332478105390038,
+    "total": 0.34807491020319503,
+    "verified": false
+   },
+   {
+    "added": 13.033317622151408,
+    "arm": "Many",
+    "binary": "f2aea4fda1ffa79149c4b43f57cae6a27887e8f19ba17a633cc7a80e59ae7914",
+    "costs": {
+     "capture": 9.22085492942179e-05,
+     "extra_load": 0.014376747045112282,
+     "extra_store": 0.04073411662781814,
+     "library": 0.003206807988669577,
+     "new_branches": 0.0034018117384835996,
+     "prepare": 0.11739766734794943,
+     "stamp": 0.0,
+     "test": 0.7654090236070452
+    },
+    "delta": -0.4535659821799811,
+    "eligible": false,
+    "extra": {
+     "medium_changes": 780,
+     "read": 1203200,
+     "stack": 1203200,
+     "write": 1203200
+    },
+    "forecast": -0.1248801940873534,
+    "high": -0.45937917285935725,
+    "layout": "J",
+    "old": 0.6816082790037541,
+    "ops": {
+     "capture": 678,
+     "prepare": 863213,
+     "stamp": 0,
+     "test": 5627974
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2720,
+       "ops": 18240,
+       "stack": 800,
+       "uses": 160
+      },
+      "enter": {
+       "branches": 323678,
+       "ops": 3872400,
+       "stack": 748946,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 5606598,
+       "ops": 41692238,
+       "stack": 3699750,
+       "uses": 529629
+      },
+      "ordinary": {
+       "branches": 10902183,
+       "ops": 77337700,
+       "stack": 77942,
+       "uses": 1189395
+      },
+      "wide": {
+       "branches": 3784637,
+       "ops": 27516882,
+       "stack": 3292326,
+       "uses": 193845
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 2080,
+       "ops": 15520,
+       "stack": 480,
+       "uses": 160
+      },
+      "enter": {
+       "branches": 377733,
+       "ops": 3928085,
+       "stack": 749598,
+       "uses": 53729
+      },
+      "medium": {
+       "branches": 4915428,
+       "ops": 34026767,
+       "stack": 2648057,
+       "uses": 529629
+      },
+      "ordinary": {
+       "branches": 10938381,
+       "ops": 76209609,
+       "stack": 72396,
+       "uses": 1189395
+      },
+      "wide": {
+       "branches": 3898920,
+       "ops": 26197348,
+       "stack": 2965170,
+       "uses": 193845
+      }
+     },
+     "control": 143395583,
+     "cost": 10060131,
+     "delta": {
+      "absent": 2720,
+      "enter": -55685,
+      "medium": 7665471,
+      "ordinary": 1128091,
+      "wide": 1319534
+     },
+     "proposed": 4432157,
+     "series": 150437460
+    },
+    "products": 0.4128960286198796,
+    "read": 0.44432778414453,
+    "removed": 13.688694135110815,
+    "serial": -0.49332287466367575,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 678,
+       "long/again": 0,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": -1,
+       "empty": -2,
+       "finish/cold": 6,
+       "finish/fallback": -1,
+       "finish/warm": 6,
+       "long/again": -1,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": -1,
+       "placed/last": 0,
+       "start": -4,
+       "zero/again": -1,
+       "zero/last": 0
+      },
+      "total": 678,
+      "uses": {
+       "disabled": 2,
+       "finish/fallback": 4,
+       "finish/warm": 113,
+       "long/again": 2092,
+       "long/last": 21,
+       "overflow/refuse": 2,
+       "placed/again": 1335,
+       "placed/last": 61,
+       "start": 115,
+       "zero/again": 1997,
+       "zero/last": 31
+      }
+     },
+     "fees": {
+      "capture": 678,
+      "prepare": 863213,
+      "stamp": 0
+     },
+     "prepare": {
+      "charges": {
+       "entry": 1017,
+       "hole": 16740,
+       "hole_end": 0,
+       "long_fit": 52089,
+       "long_miss": 13475,
+       "medium_ends": 0,
+       "new": 43326,
+       "new_end": 299,
+       "none": 623999,
+       "other": 9750,
+       "retained": 213111,
+       "retained_end": 0,
+       "short_fit": 88110,
+       "short_miss": 828
+      },
+      "entry": {
+       "entry_head": 6,
+       "entry_head_tape": 9,
+       "entry_reuse": 3,
+       "entry_tape": 6
+      },
+      "ops": {
+       "hole": 6,
+       "hole_end": -1,
+       "long_fit": 97,
+       "long_fit_end": 91,
+       "long_miss": 77,
+       "long_miss_end": 71,
+       "new": 29,
+       "new_end": 23,
+       "none": 31,
+       "none_end": 25,
+       "other": 25,
+       "other_end": 19,
+       "retained": 27,
+       "retained_end": 21,
+       "short_fit": 89,
+       "short_fit_end": 83,
+       "short_miss": 69,
+       "short_miss_end": 63
+      },
+      "small": {
+       "long_fit": 537,
+       "long_miss": 175,
+       "none": 20129,
+       "other": 390,
+       "short_fit": 990,
+       "short_miss": 12
+      },
+      "total": 1062744
+     },
+     "seal": {
+      "charges": {
+       "literal": 0,
+       "long": 0,
+       "selected": 32024,
+       "short": 0,
+       "swar": 0
+      },
+      "ops": {
+       "literal": -2,
+       "long": -1,
+       "selected": 4,
+       "short": -3,
+       "swar": -4
+      },
+      "total": 32024,
+      "uses": {
+       "literal": 223292,
+       "long": 42970,
+       "selected": 8006,
+       "short": 70469,
+       "swar": 53751
+      }
+     },
+     "shortfall": 863891
+    },
+    "split": "train",
+    "stress": -1.6533317981487556,
+    "total": 0.22804229682377297,
+    "verified": false
+   },
+   {
+    "added": 12.751491106845082,
+    "arm": "Many",
+    "binary": "f2aea4fda1ffa79149c4b43f57cae6a27887e8f19ba17a633cc7a80e59ae7914",
+    "costs": {
+     "capture": 8.724157020287653e-05,
+     "extra_load": 0.014744317235551073,
+     "extra_store": 0.04177556550072804,
+     "library": 0.0033088295184209777,
+     "new_branches": 0.0020850615362480148,
+     "prepare": 0.11888159117996033,
+     "stamp": 0.0,
+     "test": 0.7501711952275885
+    },
+    "delta": -0.48824106764726594,
+    "eligible": false,
+    "extra": {
+     "medium_changes": 474,
+     "read": 1223424,
+     "stack": 1223424,
+     "write": 1223424
+    },
+    "forecast": -0.16014634029258445,
+    "high": -0.49494043182592407,
+    "layout": "J",
+    "old": 0.46308068454038676,
+    "ops": {
+     "capture": 636,
+     "prepare": 866659,
+     "stamp": 0,
+     "test": 5468825
+    },
+    "passes": false,
+    "path": {
+     "after": {
+      "absent": {
+       "branches": 2278,
+       "ops": 15276,
+       "stack": 670,
+       "uses": 134
+      },
+      "enter": {
+       "branches": 309354,
+       "ops": 3702184,
+       "stack": 716414,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 5603675,
+       "ops": 41631547,
+       "stack": 3701176,
+       "uses": 529801
+      },
+      "ordinary": {
+       "branches": 10473649,
+       "ops": 74297349,
+       "stack": 75127,
+       "uses": 1142578
+      },
+      "wide": {
+       "branches": 3523410,
+       "ops": 25399723,
+       "stack": 3080980,
+       "uses": 182415
+      }
+     },
+     "before": {
+      "absent": {
+       "branches": 1742,
+       "ops": 12998,
+       "stack": 402,
+       "uses": 134
+      },
+      "enter": {
+       "branches": 361011,
+       "ops": 3755239,
+       "stack": 716978,
+       "uses": 51371
+      },
+      "medium": {
+       "branches": 4909863,
+       "ops": 33965675,
+       "stack": 2648941,
+       "uses": 529801
+      },
+      "ordinary": {
+       "branches": 10508583,
+       "ops": 73214121,
+       "stack": 69868,
+       "uses": 1142578
+      },
+      "wide": {
+       "branches": 3633688,
+       "ops": 24207326,
+       "stack": 2784961,
+       "uses": 182415
+      }
+     },
+     "control": 137414684,
+     "cost": 9890720,
+     "delta": {
+      "absent": 2278,
+      "enter": -53055,
+      "medium": 7665872,
+      "ordinary": 1083228,
+      "wide": 1192397
+     },
+     "proposed": 4421895,
+     "series": 145046079
+    },
+    "products": 0.3600996884141461,
+    "read": 0.3936001821678399,
+    "removed": 12.691047963511387,
+    "serial": -0.537547608073055,
+    "source": {
+     "capture": {
+      "charges": {
+       "disabled": 0,
+       "finish/fallback": 0,
+       "finish/warm": 636,
+       "long/again": 0,
+       "long/last": 0,
+       "placed/again": 0,
+       "placed/last": 0,
+       "start": 0,
+       "zero/again": 0,
+       "zero/last": 0
+      },
+      "ops": {
+       "disabled": -1,
+       "empty": -2,
+       "finish/cold": 6,
+       "finish/fallback": -1,
+       "finish/warm": 6,
+       "long/again": -1,
+       "long/last": 0,
+       "overflow/refuse": 0,
+       "placed/again": -1,
+       "placed/last": 0,
+       "start": -4,
+       "zero/again": -1,
+       "zero/last": 0
+      },
+      "total": 636,
+      "uses": {
+       "disabled": 10,
+       "finish/fallback": 10,
+       "finish/warm": 106,
+       "long/again": 2034,
+       "long/last": 17,
+       "placed/again": 918,
+       "placed/last": 62,
+       "start": 106,
+       "zero/again": 1634,
+       "zero/last": 27
+      }
+     },
+     "fees": {
+      "capture": 636,
+      "prepare": 866659,
+      "stamp": 0
+     },
+     "prepare": {
+      "charges": {
+       "entry": 954,
+       "hole": 15312,
+       "hole_end": 0,
+       "long_fit": 53059,
+       "long_miss": 14091,
+       "medium_ends": 0,
+       "new": 53505,
+       "new_end": 138,
+       "none": 624743,
+       "other": 5925,
+       "retained": 208089,
+       "retained_end": 0,
+       "short_fit": 90958,
+       "short_miss": 69
+      },
+      "entry": {
+       "entry_head": 6,
+       "entry_head_tape": 9,
+       "entry_reuse": 3,
+       "entry_tape": 6
+      },
+      "ops": {
+       "hole": 6,
+       "hole_end": -1,
+       "long_fit": 97,
+       "long_fit_end": 91,
+       "long_miss": 77,
+       "long_miss_end": 71,
+       "new": 29,
+       "new_end": 23,
+       "none": 31,
+       "none_end": 25,
+       "other": 25,
+       "other_end": 19,
+       "retained": 27,
+       "retained_end": 21,
+       "short_fit": 89,
+       "short_fit_end": 83,
+       "short_miss": 69,
+       "short_miss_end": 63
+      },
+      "small": {
+       "long_fit": 547,
+       "long_miss": 183,
+       "none": 20153,
+       "other": 237,
+       "short_fit": 1022,
+       "short_miss": 1
+      },
+      "total": 1066843
+     },
+     "seal": {
+      "charges": {
+       "literal": 0,
+       "long": 0,
+       "selected": 32640,
+       "short": 0,
+       "swar": 0
+      },
+      "ops": {
+       "literal": -2,
+       "long": -1,
+       "selected": 4,
+       "short": -3,
+       "swar": -4
+      },
+      "total": 32640,
+      "uses": {
+       "literal": 235699,
+       "long": 47730,
+       "selected": 8160,
+       "short": 78955,
+       "swar": 58826
+      }
+     },
+     "shortfall": 867295
+    },
+    "split": "held",
+    "stress": -1.8804454833194768,
+    "total": -0.02516038310687918,
+    "verified": false
+   }
+  ],
+  "range_hit": true,
+  "sign_hit": true,
+  "survived": false
+ }
+}

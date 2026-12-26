@@ -56,7 +56,10 @@ def summary(ops, path):
 
 
 def capture(arm, l):
-    f = body(arm, l, "capture")
+    return capture_body(arm, l, body(arm, l, "capture"))
+
+
+def capture_body(arm, l, f):
     ops = dict(f)
     record = one(f, r"call .*Program>::record>")
     ret = one(f, "ret")
