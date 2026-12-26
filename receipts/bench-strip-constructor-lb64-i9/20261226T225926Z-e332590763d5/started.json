@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-strip-constructor-lb64-i9/20261226T225926Z-e332590763d5",
+ "batch_seconds": 1500,
+ "batches": 4,
+ "branch": "claude/project-thread-g7dgwk",
+ "budget_seconds": 4500,
+ "cooperative": true,
+ "eta": "2026-12-26T23:49:26Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--strip-constructor-lb64-i9",
+ "investigation_budget_seconds": 4500,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-strip-constructor-lb64-i9-20261226T225915Z.log",
+ "overdue_at": "2026-12-27T00:39:26Z",
+ "overrun_factor": 2,
+ "pin": "e332590763d5760baada98188a9f3f83b0f0150c",
+ "purpose": "comparative-development",
+ "recipe": "bench-strip-constructor-lb64-i9",
+ "registration": "6b63873d3c52d44db6b70633e7620ba0b9ddbb4bfbec678cd76adab23022ac28",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "29ce1ebc829a26a770188988df7dc0b1af9ec30c",
+  "candidate": "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+ },
+ "schema": 1,
+ "started_at": "2026-12-26T22:59:26Z"
+}
