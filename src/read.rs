@@ -255,7 +255,7 @@ impl<R: Read + Send + 'static> BzReader<R> {
     /// sharing each block on 6 or more physical cores: `Plan::for_threads`; pipelined
     /// teams at three teams of three, `parallel::PIPELINED_PLAN`)
     ///
-    /// From eight threads on eight or more physical cores, with their SMT siblings or with one CPU for each thread, and no CPU quota
+    /// From eight threads on eight or more physical cores, with their SMT siblings, and no CPU quota
     /// (`parallel::stream_pool_plan`), a pool of threads reads and decodes whole blocks instead,
     /// while the blocks' headers say that suits them: the same bytes, and the same errors at the same place.
     pub fn parallel(r: R, threads: usize) -> Self {
@@ -1192,7 +1192,10 @@ mod in_memory_tests {
                     });
                     assert!(got == want && want.1.is_none(), "{what}");
                     assert_eq!(plain.len(), 1, "{what}");
-                    assert_eq!(built, plain, "{what}");
+                    // (the pool's reader starts one before it knows, for an input given back whole:
+                    // where the pool is left only part way, that one went unused, and this is another)
+                    let builds = if planned && !start { 2 } else { 1 };
+                    assert_eq!(built, vec![plain[0].clone(); builds], "{what}");
                 }
             }
         }

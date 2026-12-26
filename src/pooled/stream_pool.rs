@@ -794,6 +794,11 @@ impl StreamPool {
     /// through the buffers, that it was without the pool, once the feeder's first chunk is read.
     fn whole(&mut self) -> Option<Par> {
         let threads = self.shared.hand_over?;
+        // (started before the verdict: its threads take about as long to start as the first chunk
+        // to read, which a short input given back would otherwise wait for twice over. An input
+        // that suits the pool drops it unused)
+        let slots = SLOTS_PER_THREAD * threads.max(1);
+        let dec = StreamDecoder::new(threads, slots, self.k);
         let mut st = self.shared.lock();
         while st.segs.is_empty() && st.back.is_none() && !st.source_failed {
             st.caller_waits = true;
@@ -806,8 +811,7 @@ impl StreamPool {
         }
         let r = st.back.take()?;
         drop(st);
-        let slots = SLOTS_PER_THREAD * threads.max(1);
-        Some(Par::new(r, StreamDecoder::new(threads, slots, self.k)))
+        Some(Par::new(r, dec))
     }
 
     /// The next block into `cur`, or false at the input's end

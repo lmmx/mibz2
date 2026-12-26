@@ -4094,8 +4094,8 @@ pub const STREAM_POOL_FROM_THREADS: usize = 8;
 /// The threads that decode, the caller among them, where `BzReader::parallel` runs the
 /// whole-block pool over its source (`pooled::stream_pool`) on machine `m`: from `STREAM_POOL_FROM_THREADS`
 /// threads, a core each at most, on at least `DIRECT_FROM_CORES` physical cores, with an affinity that is
-/// shared (`shared_cores`) or one CPU for each thread, on cores of their own (`pinned_one_a_core`).
-/// `None`, the stream decoder, everywhere else: fewer threads or cores, another affinity, a CPU quota, missing kernels, a forced plan, or `with_general_from(usize::MAX)`.
+/// shared (`shared_cores`). `None`, the stream decoder, everywhere else: fewer threads or cores, another
+/// affinity (one CPU a core among them: at 8 threads its gain was too small), a CPU quota, missing kernels, a forced plan, or `with_general_from(usize::MAX)`.
 #[cfg(feature = "par-fused")]
 #[doc(hidden)]
 pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize> {
@@ -4107,8 +4107,7 @@ pub fn stream_pool_plan(threads: usize, k: Kernels, m: &Machine) -> Option<usize
         return None;
     }
     let t = m.target.as_ref()?;
-    let placed = shared_cores(t) || pinned_one_a_core(threads, t);
-    (placed && t.phys >= from_cores(DIRECT_FROM_CORES).max(2)).then(|| threads.min(t.phys))
+    (shared_cores(t) && t.phys >= from_cores(DIRECT_FROM_CORES).max(2)).then(|| threads.min(t.phys))
 }
 
 /// `stream_pool_plan` on this machine (`Machine::here`), cheap checks before reading affinity
@@ -5703,7 +5702,7 @@ mod plan_tests {
         }
 
         // `BzReader::parallel`'s pool: the shared affinities of eight cores or more, from eight
-        // threads, a core each at most; and eight cores or more with one CPU for each thread
+        // threads, a core each at most; one CPU a core keeps the stream decoder
         #[cfg(feature = "par-fused")]
         {
             for (t, m, want) in [
@@ -5713,8 +5712,6 @@ mod plan_tests {
                 (20, &ten, 10),
                 (8, &eight, 8),
                 (16, &eight, 8),
-                (8, &ten.clone().pinned(8), 8),
-                (10, &ten.clone().pinned(10), 10),
             ] {
                 assert_eq!(stream_pool_plan(t, both, m), on.then_some(want), "{t}T");
                 assert_eq!(stream_pool_plan(t, Kernels::scalar(), m), None);
@@ -5722,7 +5719,14 @@ mod plan_tests {
             for t in 0..8 {
                 assert_eq!(stream_pool_plan(t, both, &ten), None);
             }
-            for m in [&six, &four, &ten.clone().pinned(9), &ten.clone().pinned(4)] {
+            for m in [
+                &six,
+                &four,
+                &ten.clone().pinned(10),
+                &ten.clone().pinned(9),
+                &ten.clone().pinned(8),
+                &ten.clone().pinned(4),
+            ] {
                 for t in [4, 8, 10, 20] {
                     assert_eq!(stream_pool_plan(t, both, m), None);
                 }
