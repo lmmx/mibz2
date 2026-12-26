@@ -1,0 +1,31 @@
+base default
+file ab 7d1a01554b10c58a6344fd6cc5364075e9484ecddf7dfeeddaa7ee530ba122dc disassembly deea065995e62612740f4f280d1a71c7f83d49303be01e41fe5eb52a0ed51ad8
+aa 0000000000135f10 377 ac58dc02a73c782403eb vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 0000000000136b80 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000001b4190 184 0d2650cf51ca79df6cdb vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 000000000016bc40 532 16dd6d9f182ad1134e03 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000001b44b0 2220 db70b42a85f4962cd383 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 00000000001b03a0 282 47ca26042e3eb351059d vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 0000000000136630 295 a7fb822ea81423dbcba5 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 000000000012f740 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 0000000000135790 385 f502b709029c00217e18 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+d default
+file ab 71799ea9d7e55299d2549d596e8481da0864c1c169d217bacc95ebb147a3b3f9 disassembly cae2c414906d4294453062416dbf72b4a93d75ee204ca4e87d3db4463c0275ae
+aa 0000000000135f50 377 ac58dc02a73c782403eb vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 0000000000136bc0 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 00000000001b41d0 184 0d2650cf51ca79df6cdb vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 000000000016bc80 532 16dd6d9f182ad1134e03 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 00000000001b44f0 2220 db70b42a85f4962cd383 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 00000000001b03e0 282 47ca26042e3eb351059d vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 0000000000136670 295 a7fb822ea81423dbcba5 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 000000000012f780 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 00000000001357d0 385 f502b709029c00217e18 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes aa
+same-opcodes avx
+same-opcodes bits
+same-opcodes chase
+same-opcodes front
+same-opcodes plan
+same-opcodes portable
+same-opcodes spell
+same-opcodes wire

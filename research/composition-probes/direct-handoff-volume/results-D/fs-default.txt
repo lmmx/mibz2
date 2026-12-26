@@ -1,0 +1,15 @@
+public-files default wikidata 10 214 90 4 124 431 209700196
+public-files default wikidata-x4 10 214 90 4 124 1724 838800784
+public-files default wikidata-x4 20 49 8 4 41 1724 838800784
+public-files default wikidata-x4 1 41 42 0 -1 1724 838800784
+public-files default wikidata-x4 8 139 180 8 -41 1724 838800784
+public-files default wikidata-distinct 10 214 90 4 124 3532 2671200000
+public-files default held-256 10 214 90 4 124 256 186300000
+public-files default text 10 214 90 4 124 52 55563809
+public-files default pattern 10 214 90 4 124 88 78400000
+public-files default random 10 214 90 4 124 36 32000000
+public-files default onebyte 10 214 90 4 124 2 80000000
+public-files default runs 10 214 90 4 124 2 40000041
+public-files default records 10 214 90 4 124 43 38400000
+default base mutants 284711 16444
+default d mutants 199267 16444
