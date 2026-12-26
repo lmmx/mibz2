@@ -1,0 +1,11 @@
+[package]
+name = "wholeprice"
+version = "0.0.0"
+edition = "2021"
+[dependencies]
+cfe = { path = "/home/user/mibz2/research/explorations/compressed-front-end/cfe" }
+cfe-sim = { path = "/home/user/mibz2/research/explorations/compressed-front-end/sim" }
+iced-x86 = { version = "1.21", default-features = false, features = ["std", "decoder", "instr_info", "intel"] }
+[profile.release]
+opt-level = 3
+[workspace]
