@@ -1,0 +1,3650 @@
+{
+ "D": {
+  "Alias-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.224784876968274,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "late aliases": 0.08329301618362431,
+    "lost reuse on rejection": 0.24646313640832804,
+    "pack and output": 0.6527750566368665,
+    "unknown split": 0.030798587453322167
+   },
+   "at_high": -0.17462618996995616,
+   "at_low": 0.793033321872457,
+   "ceiling": {
+    "offset": 0.6494798930072948,
+    "remaining scalar work": 4.804424416847339
+   },
+   "cost": {
+    "added": 4.375155023097067,
+    "ceiling": 5.453904309854634,
+    "removed": 5.3564823259035395
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685684,
+    "pack": 7,
+    "shifts": 510120,
+    "spared": 4775559,
+    "tests": 1974851
+   },
+   "free_ms": 2.270271105965226,
+   "increment": 0.34145888301266325,
+   "increment_ceiling": 2.270271105965226,
+   "k": 8,
+   "mode": "Alias",
+   "name": "Privatise edited one-byte copies as raw aliases",
+   "narrow": true,
+   "net_core": 2.8368120191969624,
+   "new_miss_allowance": 0.8646531751358537,
+   "note": "Allow the complete width-one class on re-encoding. Credit all new hits.",
+   "removed": {
+    "offset": 0.5520579090562007,
+    "remaining scalar work": 4.804424416847339
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.34145888301267746,
+   "stress": -1.087191155848771,
+   "stress_ms": -0.26978557177108087,
+   "total": 0.9870862255861965,
+   "wall_ms": 125.41578009749706
+  },
+  "Below16-16n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.1340611746811766,
+    "classify": 0.6797929775849334,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05141619429066877,
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": -1.2935882334587205,
+   "at_low": -0.25905817860761715,
+   "ceiling": {
+    "comparison pairs": 2.109248532973987,
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 2.9068598023087255,
+    "ceiling": 3.3358621440162226,
+    "removed": 2.0972458358728936
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 484659,
+    "pack": 0,
+    "shifts": 489318,
+    "spared": 9019164,
+    "tests": 1249612
+   },
+   "free_ms": 1.388603651398698,
+   "increment": -0.7013644920817796,
+   "increment_ceiling": 1.388603651398698,
+   "k": 16,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": -0.13389814067724792,
+   "new_miss_allowance": 0.0406768988621109,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.0546242664869936,
+    "offset": 1.0426215693858998
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.33701419947247757,
+   "stress": -2.1119903193433345,
+   "stress_ms": -0.7268214817630252,
+   "total": -0.055737149508246375,
+   "wall_ms": 126.09425317998222
+  },
+  "Below16-4n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 3.5912752071287337,
+    "classify": 1.3981051926322603,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05350475873242586,
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": -1.965931224999082,
+   "at_low": -0.18726143083560487,
+   "ceiling": {
+    "comparison pairs": 2.8580668177485813,
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 5.099855217868938,
+    "ceiling": 3.986420931450583,
+    "removed": 2.3881344055209923
+   },
+   "facts": {
+    "cls": 3,
+    "hits": 2626884,
+    "pack": 0,
+    "shifts": 823442,
+    "spared": 8296672,
+    "tests": 3426708
+   },
+   "free_ms": 1.6594086992935275,
+   "increment": -0.9693157274148803,
+   "increment_ceiling": 1.6921416885903895,
+   "k": 4,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": -0.7776011739292006,
+   "new_miss_allowance": 0.1600861969431402,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.4290334088742906,
+    "offset": 0.9591009966467018
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -1.1287952736160491,
+   "stress": -2.47980549614023,
+   "stress_ms": -1.758928210496748,
+   "total": -0.323688384841347,
+   "wall_ms": 126.88603425412579
+  },
+  "Below16-8n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.7894245673971425,
+    "classify": 0.8057440078859978,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05281326261312431,
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": -1.1876329221485662,
+   "at_low": 0.11455703055928268,
+   "ceiling": {
+    "comparison pairs": 2.5824595439324693,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 3.696082468435837,
+    "ceiling": 3.884714493576631,
+    "removed": 2.398146479163772
+   },
+   "facts": {
+    "cls": 3,
+    "hits": 1186785,
+    "pack": 0,
+    "shifts": 639586,
+    "spared": 9575347,
+    "tests": 1974851
+   },
+   "free_ms": 1.6170718385644776,
+   "increment": -0.4516248267538572,
+   "increment_ceiling": 1.6170718385644776,
+   "k": 8,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": 0.5575487271184247,
+   "new_miss_allowance": 0.32081639967417575,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.2912297719662347,
+    "offset": 1.1069167071975372
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.5402857121113129,
+   "stress": -1.8421555302820423,
+   "stress_ms": -1.024749946204338,
+   "total": 0.1940025158196761,
+   "wall_ms": 126.29752469262105
+  },
+  "Cells-8n": {
+   "activity": "scalar",
+   "added": {
+    "adjust source": 1.67313745502298,
+    "empty exit": 0.04079344301003047,
+    "map changes": 0.05419469084241047
+   },
+   "at_high": -0.23007170546475209,
+   "at_low": -0.23007170546475209,
+   "ceiling": {
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 1.7681255888754213,
+    "ceiling": 1.3022549496441613,
+    "removed": 1.1069167071975372
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.5420835454401547,
+   "increment": -0.23007170546475209,
+   "increment_ceiling": 0.5420835454401547,
+   "k": 8,
+   "mode": "Cells",
+   "name": "Rebase the cell table so raw literals have high byte zero",
+   "narrow": true,
+   "net_core": 1.194275834712606,
+   "new_miss_allowance": null,
+   "note": "Adding the bias back costs a slot on every code.",
+   "removed": {
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -0.27523831255500397,
+   "stress": -1.3227233295399117,
+   "stress_ms": -0.5053177454622073,
+   "total": 0.4155556371087812,
+   "wall_ms": 126.03247729306474
+  },
+  "Equal-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.6114880157719955,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.3326126366460471,
+   "at_low": 0.6350241120932907,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.8289336676507215,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 6,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": 0.1834602960149283,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Equal",
+   "name": "Byte equality and movemask for literal-only packs",
+   "narrow": true,
+   "net_core": 2.382735891911178,
+   "new_miss_allowance": 0.7421971852458726,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.1834602960149283,
+   "stress": -1.3234179831183752,
+   "stress_ms": -0.5060123990406709,
+   "total": 0.8290876385884616,
+   "wall_ms": 125.57377868449481
+  },
+  "First-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.3261857714524704,
+    "classify": 0.5379770447752873,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "join": 0.10759540895505745,
+    "lost reuse on rejection": 0.2870478138880043,
+    "pack and output": 0.054960647405279256,
+    "unknown split": 0.0039059695373547493
+   },
+   "at_high": -0.4347899832356177,
+   "at_low": -0.2929170463772124,
+   "ceiling": {
+    "offset": 1.1496687046748442,
+    "remaining scalar work": 0.5443302519018859
+   },
+   "cost": {
+    "added": 1.3738764868244828,
+    "ceiling": 1.69399895657673,
+    "removed": 1.5215486508755034
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 40412,
+    "pack": 10,
+    "shifts": 74791,
+    "spared": 8453396,
+    "tests": 791138
+   },
+   "free_ms": 0.7051529814526388,
+   "increment": -0.3591244169111434,
+   "increment_ceiling": 0.7051529814526388,
+   "k": 16,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 0.8233879898096053,
+   "new_miss_allowance": -1.2984826750444722,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.9772183989736175,
+    "remaining scalar work": 0.5443302519018859
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.05138343959728786,
+   "stress": -1.5300091069655224,
+   "stress_ms": -0.14484026938522732,
+   "total": 0.2865029256623899,
+   "wall_ms": 125.70585554091245
+  },
+  "First-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.9917851284635917,
+    "classify": 0.45313402735817304,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "join": 0.11328350683954326,
+    "lost reuse on rejection": 0.06653432353581026,
+    "pack and output": 0.13035242452054638,
+    "unknown split": 0.00264376210029643
+   },
+   "at_high": -0.34215115063382484,
+   "at_low": 0.08922103424430361,
+   "ceiling": {
+    "offset": 1.0724887889074823,
+    "remaining scalar work": 0.5169404720986239
+   },
+   "cost": {
+    "added": 1.829317607252562,
+    "ceiling": 1.589429261006106,
+    "removed": 1.4285559426699836
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 136924,
+    "pack": 7,
+    "shifts": 227406,
+    "spared": 7885900,
+    "tests": 832962
+   },
+   "free_ms": 0.6616242459035739,
+   "increment": -0.11208598536548209,
+   "increment_ceiling": 0.6943572352004359,
+   "k": 4,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 1.5333579738361678,
+   "new_miss_allowance": 0.4051230654849572,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.9116154705713598,
+    "remaining scalar work": 0.5169404720986239
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.16682317396664814,
+   "stress": -1.1375366462063283,
+   "stress_ms": -0.41665936056284636,
+   "total": 0.5335413572080512,
+   "wall_ms": 125.92406215447639
+  },
+  "First-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.6552630828826518,
+    "classify": 0.4453988452790315,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "join": 0.11134971131975788,
+    "lost reuse on rejection": 0.14001058938485286,
+    "pack and output": 0.08224757795585932,
+    "unknown split": 0.0038805239212849002
+   },
+   "at_high": -0.10277196763765062,
+   "at_low": 0.1822315675241981,
+   "ceiling": {
+    "offset": 1.220007371688302,
+    "remaining scalar work": 0.6053421737551248
+   },
+   "cost": {
+    "added": 1.5008653363420927,
+    "ceiling": 1.825349545443427,
+    "removed": 1.6423484396901813
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 86394,
+    "pack": 7,
+    "shifts": 150245,
+    "spared": 8970589,
+    "tests": 818743
+   },
+   "free_ms": 0.7598296735458171,
+   "increment": 0.04922991778200014,
+   "increment_ceiling": 0.7598296735458171,
+   "k": 8,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 1.9969678197385772,
+   "new_miss_allowance": 0.7295508082576593,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 1.0370062659350567,
+    "remaining scalar work": 0.6053421737551248
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.049229917782014354,
+   "stress": -0.9830658835204531,
+   "stress_ms": -0.16566029944276295,
+   "total": 0.6948572603555334,
+   "wall_ms": 125.70800906272773
+  },
+  "Initial-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 5.112316822643864,
+    "classify": 0.6992378294195796,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first code": 0.8057440078859978,
+    "lost reuse on rejection": 0.11465455768477047,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -2.1752922836915047,
+   "at_low": 0.29930341573279406,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 7.478194015054494,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 1172201,
+    "spared": 4775895,
+    "tests": 1285356
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.7565722246178694,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Initial",
+   "name": "Gate the vector check by the first literal",
+   "narrow": true,
+   "net_core": -0.2665244554925934,
+   "new_miss_allowance": 0.3509533256056292,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.8833187815221777,
+   "stress": -2.7019119200266886,
+   "stress_ms": -1.8845063359489842,
+   "total": -0.11094488204433617,
+   "wall_ms": 126.64055776203192
+  },
+  "Integer-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 2.1486506876959943,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 1.3054587207292998,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.7664738075934707,
+   "at_low": 0.22099384605564865,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 6.01882569993937,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 8,
+    "hits": 685636,
+    "pack": 14,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.23056997002271373,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Integer",
+   "name": "Two 64-bit literal masks and integer extraction",
+   "narrow": true,
+   "net_core": 1.1928438596225277,
+   "new_miss_allowance": 0.42128884858670135,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "shift and mask dependency",
+   "saved_ms": -0.2758343940934367,
+   "stress": -1.9425564357407552,
+   "stress_ms": -1.1251508516630508,
+   "total": 0.41505737255081954,
+   "wall_ms": 126.03307337460318
+  },
+  "JumpNext-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 0.14524863863904844,
+    "empty exit": 0.04079344301003047,
+    "test next and write": 0.13506376458640226
+   },
+   "at_high": 0.24776536370090696,
+   "at_low": 0.3109405624431645,
+   "ceiling": {
+    "jump setup": 0.15925681270645997,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 0.32110584623548116,
+    "ceiling": 1.4615117623506213,
+    "removed": 1.1299974046912271
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 33304,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.6083766301322161,
+   "increment": 0.2814588030301053,
+   "increment_ceiling": 0.6083766301322161,
+   "k": 8,
+   "mode": "JumpNext",
+   "name": "Use a zero-gap successor bit on the existing CRC action",
+   "narrow": true,
+   "net_core": 2.6643762748462354,
+   "new_miss_allowance": 3.9414078067852594,
+   "note": "Seeds still need applying to both spans.",
+   "removed": {
+    "jump dispatch": 0.02308069749368985,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.2814588030301195,
+   "stress": -0.5611462739242228,
+   "stress_ms": 0.21420715735729345,
+   "total": 0.9270861456036386,
+   "wall_ms": 125.47578017747962
+  },
+  "Lead4-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.640198425802329,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.20635315923334602,
+    "pack and output": 0.8525077504616136,
+    "rejoin halfway": 0.3653604644835487,
+    "unknown split": 0.017345717668564655
+   },
+   "at_high": -1.1840179692355548,
+   "at_low": 0.05267357512309445,
+   "ceiling": {
+    "offset": 0.8151076636660964,
+    "remaining scalar work": 3.137228521698739
+   },
+   "cost": {
+    "added": 5.218805867096053,
+    "ceiling": 3.9523361853648353,
+    "removed": 3.830070035814921
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 895486,
+    "pack": 7,
+    "shifts": 605370,
+    "spared": 5993403,
+    "tests": 1974851
+   },
+   "free_ms": 1.64522040228714,
+   "increment": -0.48321919138783187,
+   "increment_ceiling": 1.64522040228714,
+   "k": 8,
+   "mode": "Lead4",
+   "name": "Emit four direct literals if the prefix alone matches",
+   "narrow": true,
+   "net_core": 0.4667488851093573,
+   "new_miss_allowance": 0.28440194092022986,
+   "note": "Keep short expansion and possible LONG exit from position four.",
+   "removed": {
+    "offset": 0.692841514116182,
+    "remaining scalar work": 3.137228521698739
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.5780825354561756,
+   "stress": -2.0980225898614293,
+   "stress_ms": -1.280617005783725,
+   "total": 0.1624081511857014,
+   "wall_ms": 126.33532151596592
+  },
+  "Offset-16n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": -0.059649982190251194,
+   "at_low": -0.059649982190251194,
+   "ceiling": {
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 0.034282268222405134,
+    "ceiling": 1.2266136110422352,
+    "removed": 1.0426215693858998
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9019164,
+    "tests": 0
+   },
+   "free_ms": 0.5105966810420768,
+   "increment": -0.059649982190251194,
+   "increment_ceiling": 0.5105966810420768,
+   "k": 16,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 1.6840551269220772,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 1.0426215693858998
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.35085787431818005,
+   "stress": -1.0124005248550958,
+   "stress_ms": 0.3115970326070112,
+   "total": 0.5859773603832821,
+   "wall_ms": 125.40638110619156
+  },
+  "Offset-4n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": 0.34380610621988694,
+   "at_low": 0.34380610621988694,
+   "ceiling": {
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 0.04966287184597695,
+    "ceiling": 1.1283541137020021,
+    "removed": 0.9591009966467018
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 8296672,
+    "tests": 0
+   },
+   "free_ms": 0.469694662043481,
+   "increment": 0.34380610621988694,
+   "increment_ceiling": 0.502427651340343,
+   "k": 4,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 2.843557763219472,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 0.9591009966467018
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3164446004666388,
+   "stress": -0.3874020319018143,
+   "stress_ms": 0.2787519646026624,
+   "total": 0.9894334487934202,
+   "wall_ms": 125.4407943800431
+  },
+  "Offset-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": 0.3709641603797138,
+   "at_low": 0.3709641603797138,
+   "ceiling": {
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 0.04079344301003047,
+    "ceiling": 1.3022549496441613,
+    "removed": 1.1069167071975372
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.5420835454401547,
+   "increment": 0.3709641603797138,
+   "increment_ceiling": 0.5420835454401547,
+   "k": 8,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 2.9216079805779955,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3709641603797138,
+   "stress": -0.4239377902342909,
+   "stress_ms": 0.3288997288736937,
+   "total": 1.016591502953247,
+   "wall_ms": 125.38627482013003
+  },
+  "Pair-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": 0.20248287567078194,
+   "at_low": 0.20248287567078194,
+   "ceiling": {
+    "offset": 0.732604812189551
+   },
+   "cost": {
+    "added": 0.04079344301003047,
+    "ceiling": 0.732604812189551,
+    "removed": 0.6227140903611182
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 5386768,
+    "tests": 0
+   },
+   "free_ms": 0.3049579608868035,
+   "increment": 0.20248287567078194,
+   "increment_ceiling": 0.3049579608868035,
+   "k": 8,
+   "mode": "Pair",
+   "name": "One proof per pair of stores",
+   "narrow": true,
+   "net_core": 2.4374053637415756,
+   "new_miss_allowance": null,
+   "note": "Smaller dependency span. Partial pairs charged at half coverage.",
+   "removed": {
+    "offset": 0.6227140903611182
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.20248287567079615,
+   "stress": -0.6053388624176108,
+   "stress_ms": 0.17726657263567347,
+   "total": 0.8481102182443152,
+   "wall_ms": 125.55475610483894
+  },
+  "Prepared-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 0.5371626719239986,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "map next": 0.08768625035449616,
+    "pack and output": 0.5594823088839856,
+    "read and fill": 5.607406407162576,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -2.155812619259791,
+   "at_low": -0.998213924751667,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 9.356453929839134,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 2,
+    "hits": 685636,
+    "pack": 6,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -1.538426648855463,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Prepared",
+   "name": "Do a complete packing pass after sparse returns",
+   "narrow": true,
+   "net_core": -2.144784370277236,
+   "new_miss_allowance": -0.4788539329257665,
+   "note": "Pay the additional sequential pass and the packed stream read.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.6651732057597712,
+   "stress": -3.679229950323659,
+   "stress_ms": -2.861824366245955,
+   "total": -0.8927993062819297,
+   "wall_ms": 127.42241218626951
+  },
+  "Repeat-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.1377272133416385,
+    "classify": 0.31176417720587946,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "first group split": 0.2151908179101149,
+    "lost reuse on rejection": 0.1221748199423042,
+    "pack and output": 0.18896768569667255,
+    "unknown split": 0.013429645732388721
+   },
+   "at_high": -0.45040347220997035,
+   "at_low": 0.04444552252620326,
+   "ceiling": {
+    "offset": 0.9620588510668935,
+    "remaining scalar work": 1.8715359591398457
+   },
+   "cost": {
+    "added": 2.0454581906400278,
+    "ceiling": 2.833594810206739,
+    "removed": 2.6892859825467053
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 138946,
+    "pack": 10,
+    "shifts": 260869,
+    "spared": 7073920,
+    "tests": 458474
+   },
+   "free_ms": 1.1795271897238038,
+   "increment": -0.1864840083506749,
+   "increment_ceiling": 1.1795271897238038,
+   "k": 16,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 1.3195436176652606,
+   "new_miss_allowance": 0.3173622504021298,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.8177500234068595,
+    "remaining scalar work": 1.8715359591398457
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.22402384815775633,
+   "stress": -1.4419746289121917,
+   "stress_ms": -0.05680579133188246,
+   "total": 0.45914333422285836,
+   "wall_ms": 125.53321513235198
+  },
+  "Repeat-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.552119481759367,
+    "classify": 1.4110062294848407,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "first group split": 0.22656701367908652,
+    "lost reuse on rejection": 0.08385228155054396,
+    "pack and output": 1.6341548628003428,
+    "unknown split": 0.03314335508662275
+   },
+   "at_high": -0.8962168316296015,
+   "at_low": 0.6898822356291419,
+   "ceiling": {
+    "offset": 0.42800202964471223,
+    "remaining scalar work": 6.480591284476789
+   },
+   "cost": {
+    "added": 7.012427658795405,
+    "ceiling": 6.908593314121502,
+    "removed": 6.8443930096747945
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1716539,
+    "pack": 7,
+    "shifts": 814464,
+    "spared": 3147055,
+    "tests": 2593746
+   },
+   "free_ms": 2.8758076586665733,
+   "increment": -0.031107186019696087,
+   "increment_ceiling": 2.9085406479634353,
+   "k": 4,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 1.766084989298136,
+   "new_miss_allowance": 0.5848992027067614,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.3638017251980054,
+    "remaining scalar work": 6.480591284476789
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.06994699338787314,
+   "stress": -1.8054901822968503,
+   "stress_ms": -1.0846128966533541,
+   "total": 0.6145201565538372,
+   "wall_ms": 125.82718597389761
+  },
+  "Repeat-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.8457140168736856,
+    "classify": 0.6289264985689655,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first group split": 0.22269942263951575,
+    "lost reuse on rejection": 0.10646172367052521,
+    "pack and output": 0.5704817824087905,
+    "unknown split": 0.02691590753569236
+   },
+   "at_high": 0.04396869490946642,
+   "at_low": 0.8467531542332409,
+   "ceiling": {
+    "offset": 0.7317731672353708,
+    "remaining scalar work": 4.1987459185287
+   },
+   "cost": {
+    "added": 3.4639143572958293,
+    "ceiling": 4.930519085764071,
+    "removed": 4.820753110678765
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 599242,
+    "pack": 7,
+    "shifts": 423203,
+    "spared": 5380653,
+    "tests": 1156108
+   },
+   "free_ms": 2.052403999387111,
+   "increment": 0.47212040654881093,
+   "increment_ceiling": 2.052403999387111,
+   "k": 8,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 3.2123234697734233,
+   "new_miss_allowance": 1.0410776775747246,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.6220071921500651,
+    "remaining scalar work": 4.1987459185287
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.47212040654882514,
+   "stress": -0.8137487546243847,
+   "stress_ms": 0.003056743740032175,
+   "total": 1.1177477491223442,
+   "wall_ms": 125.28511857396092
+  },
+  "Runs-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.4173256091652862,
+    "classify": 0.35992614411083723,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.04674488417233071,
+    "maintain evidence": 4.590128527788391,
+    "pack and output": 0.3970987015509425,
+    "unknown split": 0.018735518404038646
+   },
+   "at_high": -1.5988932584083955,
+   "at_low": -0.8614139235540961,
+   "ceiling": {
+    "offset": 0.9051562480932188,
+    "remaining scalar work": 2.922646443414938
+   },
+   "cost": {
+    "added": 6.89267439079048,
+    "ceiling": 3.8278026915081567,
+    "removed": 3.692029254294174
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 417118,
+    "pack": 7,
+    "shifts": 324978,
+    "spared": 6655521,
+    "tests": 661625
+   },
+   "free_ms": 1.5933814302837512,
+   "increment": -1.2055709464861053,
+   "increment_ceiling": 1.5933814302837512,
+   "k": 8,
+   "mode": "Runs",
+   "name": "Test only after a prior all-literal group",
+   "narrow": true,
+   "net_core": -1.3451604201058167,
+   "new_miss_allowance": -0.7549371220553681,
+   "note": "The ordinary stores do not produce a previous-all-literal flag.",
+   "removed": {
+    "offset": 0.7693828108792359,
+    "remaining scalar work": 2.922646443414938
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.3323175033903993,
+   "stress": -3.0207047442816446,
+   "stress_ms": -2.2032991602039544,
+   "total": -0.559943603912572,
+   "wall_ms": 127.08955648390014
+  },
+  "Scalar-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 12.380885099616858,
+    "empty exit": 0.04079344301003047,
+    "gate": 3.06008568519226
+   },
+   "at_high": -8.179729830019156,
+   "at_low": -1.7375637891822606,
+   "ceiling": {
+    "literal load and width": 4.011008245919319,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 15.48176422781915,
+    "ceiling": 5.31326319556348,
+    "removed": 3.7809222044770836
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 2838808,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 2.2117270905322766,
+   "increment": -4.7439079415728,
+   "increment_ceiling": 2.2117270905322766,
+   "k": 8,
+   "mode": "Scalar",
+   "name": "One high-byte gate on each literal position",
+   "narrow": true,
+   "net_core": -9.845357306951577,
+   "new_miss_allowance": 0.03295611278853583,
+   "note": "Even crediting two slots per literal, every position still tests.",
+   "removed": {
+    "literal load and width": 2.6740054972795466,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -4.870654498477123,
+   "stress": -7.456577055797354,
+   "stress_ms": -6.639171471719678,
+   "total": -4.098280598999267,
+   "wall_ms": 130.62789347898686
+  },
+  "Short-16n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.1397744738829894,
+    "classify": 1.0196894663774,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05141619429066877,
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": -1.43103455086397,
+   "at_low": -0.3714645832406518,
+   "ceiling": {
+    "comparison pairs": 2.1477073860766653,
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 3.2524695903030043,
+    "ceiling": 3.3743209971189003,
+    "removed": 2.116475262424233
+   },
+   "facts": {
+    "cls": 6,
+    "hits": 493496,
+    "pack": 0,
+    "shifts": 490628,
+    "spared": 9019164,
+    "tests": 1249612
+   },
+   "free_ms": 1.404612737368506,
+   "increment": -0.8372253106882823,
+   "increment_ceiling": 1.404612737368506,
+   "k": 16,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": -0.46027850212018784,
+   "new_miss_allowance": -0.04934783925382358,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.0738536930383327,
+    "offset": 1.0426215693858998
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.47287501807898025,
+   "stress": -2.284617932646185,
+   "stress_ms": -0.8994490950658758,
+   "total": -0.19159796811474905,
+   "wall_ms": 126.23011399858872
+  },
+  "Short-4n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 3.539323436066148,
+    "classify": 2.3301753210537672,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05350475873242586,
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": -2.314934322451336,
+   "at_low": -0.5015892936512785,
+   "ceiling": {
+    "comparison pairs": 2.8722043739672136,
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 5.979973575227859,
+    "ceiling": 4.000558487669216,
+    "removed": 2.3952031836303087
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 2639878,
+    "pack": 0,
+    "shifts": 811530,
+    "spared": 8296672,
+    "tests": 3426708
+   },
+   "free_ms": 1.66529367335406,
+   "increment": -1.3327359711958593,
+   "increment_ceiling": 1.698026662650922,
+   "k": 4,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": -1.6506507531788053,
+   "new_miss_allowance": 0.005626154336503708,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.4361021869836068,
+    "offset": 0.9591009966467018
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -1.492215517397014,
+   "stress": -2.9351106713270525,
+   "stress_ms": -2.2142333856835563,
+   "total": -0.687108628622326,
+   "wall_ms": 127.24945449790675
+  },
+  "Short-8n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.774125137168168,
+    "classify": 1.3429066798099965,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05281326261312431,
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": -1.395455415337338,
+   "at_low": -0.06581620529698284,
+   "ceiling": {
+    "comparison pairs": 2.60727697177201,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 4.21794571013086,
+    "ceiling": 3.9095319214161717,
+    "removed": 2.410555193083542
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 1198190,
+    "pack": 0,
+    "shifts": 636078,
+    "spared": 9575347,
+    "tests": 1974851
+   },
+   "free_ms": 1.6274024725740772,
+   "increment": -0.628892669503557,
+   "increment_ceiling": 1.6274024725740772,
+   "k": 8,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": 0.048094199343170274,
+   "new_miss_allowance": 0.2090896204720658,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.303638485886005,
+    "offset": 1.1069167071975372
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.7523539532283081,
+   "stress": -2.109048692629969,
+   "stress_ms": -1.2916431085522788,
+   "total": 0.016734673069976225,
+   "wall_ms": 126.50959293373805
+  },
+  "Split-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.8302960947282125,
+    "classify": 0.4871472859780649,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first four": 1.0743253438479972,
+    "lost reuse on rejection": 0.040119153822032086,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -1.2783463696786868,
+   "at_low": 0.49145173840884127,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 6.1781286757965885,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 878247,
+    "spared": 4775895,
+    "tests": 895486
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.2860004222696233,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Split",
+   "name": "Gate second half by four literal codes",
+   "narrow": true,
+   "net_core": 1.033540883765312,
+   "new_miss_allowance": 0.4712459070060219,
+   "note": "Two branches. Extract a full pack only if both pass.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.342146694903235,
+   "stress": -2.0254468117529996,
+   "stress_ms": -1.2080412276752952,
+   "total": 0.35962692030390997,
+   "wall_ms": 126.09938567541298
+  },
+  "Tag-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 0.5371626719239986,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "plane": 3.4932734205693694,
+    "read misaligned bits": 0.5371626719239986,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -1.5016893689142563,
+   "at_low": -0.39357284165240003,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 7.785044416296093,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 2,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.8843033985099282,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Tag",
+   "name": "Build a literal bit plane during page construction",
+   "narrow": true,
+   "net_core": -0.5733748567341941,
+   "new_miss_allowance": -0.05505210930017135,
+   "note": "Page starts move after every LONG. Read an unaligned bit range.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.0110499554142365,
+   "stress": -2.861575887391737,
+   "stress_ms": -2.044170303314047,
+   "total": -0.23867605593639496,
+   "wall_ms": 126.76828893592398
+  },
+  "TailVector-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 0.09463142448925274,
+    "empty exit": 0.04079344301003047,
+    "masked final loads": 0.1641301297372265,
+    "masked tail stores": 0.10355142486469822
+   },
+   "at_high": 0.29320454655666595,
+   "at_low": 0.334364030772079,
+   "ceiling": {
+    "offset": 1.3022549496441613,
+    "short suffix": 0.4487228410803589
+   },
+   "cost": {
+    "added": 0.4031064221012079,
+    "ceiling": 1.7509777907245203,
+    "removed": 1.3088419856836986
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 21698,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.728871292861876,
+   "increment": 0.315156271471551,
+   "increment_ceiling": 0.728871292861876,
+   "k": 8,
+   "mode": "TailVector",
+   "name": "Validate a partial group at an exact page tail",
+   "narrow": true,
+   "net_core": 2.7612202799729797,
+   "new_miss_allowance": 6.342715393777178,
+   "note": "Grant near half the old suffix work even though LONG may intervene.",
+   "removed": {
+    "offset": 1.1069167071975372,
+    "short suffix": 0.2019252784861615
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3151562714715652,
+   "stress": -0.5368116530542295,
+   "stress_ms": 0.2345484669425133,
+   "total": 0.9607836140450843,
+   "wall_ms": 125.44208270903817
+  },
+  "Vector-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.3419885630491764,
+    "classify": 0.8497412219811667,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "lost reuse on rejection": 0.40922263383030855,
+    "pack and output": 0.24392833310195183,
+    "unknown split": 0.01733561526974347
+   },
+   "at_high": -0.6348930168249609,
+   "at_low": -0.05120152770091124,
+   "ceiling": {
+    "offset": 0.8851139446995027,
+    "remaining scalar work": 2.4158662110417315
+   },
+   "cost": {
+    "added": 2.918420198043376,
+    "ceiling": 3.300980155741234,
+    "removed": 3.1682130640363084
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 179358,
+    "pack": 10,
+    "shifts": 307704,
+    "spared": 6508152,
+    "tests": 1249612
+   },
+   "free_ms": 1.374083490134366,
+   "increment": -0.3235908892921344,
+   "increment_ceiling": 1.374083490134366,
+   "k": 16,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 0.9255086917515154,
+   "new_miss_allowance": 0.18420985830492737,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.7523468529945773,
+    "remaining scalar work": 2.4158662110417315
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.08691696721628261,
+   "stress": -1.7167797151208646,
+   "stress_ms": -0.3316108775405553,
+   "total": 0.32203645328139885,
+   "wall_ms": 125.67032201329346
+  },
+  "Vector-16u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.3419885630491764,
+    "classify": 0.8497412219811667,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.40922263383030855,
+    "pack and output": 0.24392833310195183,
+    "unknown split": 0.01733561526974347
+   },
+   "at_high": -0.9316910727017955,
+   "at_low": -0.301056525463693,
+   "ceiling": {
+    "remaining scalar work": 2.4158662110417315
+   },
+   "cost": {
+    "added": 2.8841379298209713,
+    "ceiling": 2.4158662110417315,
+    "removed": 2.4158662110417315
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 179358,
+    "pack": 10,
+    "shifts": 307704,
+    "spared": 0,
+    "tests": 1249612
+   },
+   "free_ms": 1.005641269667219,
+   "increment": -0.5734458870549162,
+   "increment_ceiling": 1.005641269667219,
+   "k": 16,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": 0.20744410697934335,
+   "new_miss_allowance": -0.13683516601657686,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 2.4158662110417315
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.19492526683393407,
+   "stress": -1.9807998655062562,
+   "stress_ms": -0.5956310279259469,
+   "total": 0.0721814555186171,
+   "wall_ms": 125.95216424734367
+  },
+  "Vector-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.986321498502893,
+    "classify": 1.8641402568430137,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "lost reuse on rejection": 0.1503866050863542,
+    "pack and output": 1.7645072873208891,
+    "unknown split": 0.03578711718691918
+   },
+   "at_high": -1.1794073615762954,
+   "at_low": 0.642017356332687,
+   "ceiling": {
+    "offset": 0.37213670485019235,
+    "remaining scalar work": 6.997531756575413
+   },
+   "cost": {
+    "added": 7.87272719937467,
+    "ceiling": 7.369668461425605,
+    "removed": 7.313847955698076
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1853463,
+    "pack": 7,
+    "shifts": 914022,
+    "spared": 2736283,
+    "tests": 3426708
+   },
+   "free_ms": 3.067737242526666,
+   "increment": -0.16710397150293943,
+   "increment_ceiling": 3.100470231823528,
+   "k": 4,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 1.3752403947421534,
+   "new_miss_allowance": 0.5277161681271271,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.3163161991226635,
+    "remaining scalar work": 6.997531756575413
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.23264203523888227,
+   "stress": -2.077255215757191,
+   "stress_ms": -1.3563779301136947,
+   "total": 0.47852337107059384,
+   "wall_ms": 125.98988101574862
+  },
+  "Vector-4u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.986321498502893,
+    "classify": 1.8641402568430137,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.1503866050863542,
+    "pack and output": 1.7645072873208891,
+    "unknown split": 0.03578711718691918
+   },
+   "at_high": -1.2904058884723213,
+   "at_low": 0.5492336877002941,
+   "ceiling": {
+    "remaining scalar work": 6.997531756575413
+   },
+   "cost": {
+    "added": 7.8230643275286935,
+    "ceiling": 6.997531756575413,
+    "removed": 6.997531756575413
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1853463,
+    "pack": 7,
+    "shifts": 914022,
+    "spared": 0,
+    "tests": 3426708
+   },
+   "free_ms": 2.9128296459698393,
+   "increment": -0.2598876401353323,
+   "increment_ceiling": 2.9455626352667013,
+   "k": 4,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": 1.1085870674654643,
+   "new_miss_allowance": 0.48758092152795074,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 6.997531756575413
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.3436405621349081,
+   "stress": -2.1699183644015676,
+   "stress_ms": -1.4490410787580714,
+   "total": 0.385739702438201,
+   "wall_ms": 126.10087954264465
+  },
+  "Vector-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.14570357437222015,
+   "at_low": 0.8219331743671177,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.291770995726724,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": 0.3703693582887695,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 2.9198985638351758,
+   "new_miss_allowance": 0.8870674548878746,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.3703693582887695,
+   "stress": -1.043915258100668,
+   "stress_ms": -0.22650967402296374,
+   "total": 1.0159967008623028,
+   "wall_ms": 125.38686962222097
+  },
+  "Vector-8u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.3236147115527075,
+   "at_low": 0.6440220371866445,
+   "ceiling": {
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.250977552716693,
+    "ceiling": 4.804088092283824,
+    "removed": 4.804088092283824
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 0,
+    "tests": 1974851
+   },
+   "free_ms": 1.9997751641363635,
+   "increment": 0.19245822110828215,
+   "increment_ceiling": 1.9997751641363635,
+   "k": 8,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": 2.4085952559576214,
+   "new_miss_allowance": 0.7491713352342937,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.19245822110829636,
+   "stress": -1.2295259866500032,
+   "stress_ms": -0.4121204025723131,
+   "total": 0.8380855636818154,
+   "wall_ms": 125.56478075940144
+  },
+  "VectorCRC-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "empty exit": 0.04079344301003047,
+    "sub-group actions": 2.2602059996693225,
+    "tests": 1.0743253438479972
+   },
+   "at_high": -2.3264098565402946,
+   "at_low": -1.1688111620321706,
+   "ceiling": {
+    "CRC on hits": 0.6642501905938137,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 5.600057327930417,
+    "ceiling": 1.9665051402379752,
+    "removed": 1.1899600911317674
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 510108,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.8185878493591254,
+   "increment": -1.7090238861359666,
+   "increment_ceiling": 0.8185878493591254,
+   "k": 8,
+   "mode": "VectorCRC",
+   "name": "Feed literal packs straight to the reverse CRC recurrence",
+   "narrow": true,
+   "net_core": -2.55461252040816,
+   "new_miss_allowance": -0.5893826753711285,
+   "note": "Assume every eight-byte aligned pack can contribute separately.",
+   "removed": {
+    "aligned CRC": 0.08304338393423032,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -1.8357704430402606,
+   "stress": -3.285487320299424,
+   "stress_ms": -2.46808173622172,
+   "total": -1.0633965435624333,
+   "wall_ms": 127.59300942355
+  },
+  "View-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047,
+    "variable end proof": 0.7139801812410308
+   },
+   "at_high": 0.1569684314775941,
+   "at_low": 0.1569684314775941,
+   "ceiling": {
+    "offset": 1.4186931312763722
+   },
+   "cost": {
+    "added": 0.7547736242510612,
+    "ceiling": 1.4186931312763722,
+    "removed": 1.2058891615849163
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 10431505,
+    "tests": 0
+   },
+   "free_ms": 0.5905527198833317,
+   "increment": 0.1569684314775941,
+   "increment_ceiling": 0.5905527198833317,
+   "k": 8,
+   "mode": "View",
+   "name": "Prove one output interval for the entire view",
+   "narrow": true,
+   "net_core": 2.306600253724344,
+   "new_miss_allowance": null,
+   "note": "Even if the proof hoists, carry an end register.",
+   "removed": {
+    "offset": 1.2058891615849163
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.1569684314776083,
+   "stress": -0.7583653384403704,
+   "stress_ms": 0.04935174132823761,
+   "total": 0.8025957740511274,
+   "wall_ms": 125.60027054903213
+  }
+ },
+ "J": {
+  "Alias-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.224784876968274,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "late aliases": 0.08329301618362431,
+    "lost reuse on rejection": 0.24646313640832804,
+    "pack and output": 0.6527750566368665,
+    "unknown split": 0.030798587453322167
+   },
+   "at_high": -0.17462618996995616,
+   "at_low": 0.793033321872457,
+   "ceiling": {
+    "offset": 0.6494798930072948,
+    "remaining scalar work": 4.804424416847339
+   },
+   "cost": {
+    "added": 4.375155023097067,
+    "ceiling": 5.453904309854634,
+    "removed": 5.3564823259035395
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685684,
+    "pack": 7,
+    "shifts": 510120,
+    "spared": 4775559,
+    "tests": 1974851
+   },
+   "free_ms": 2.270271105965226,
+   "increment": 0.34145888301266325,
+   "increment_ceiling": 2.270271105965226,
+   "k": 8,
+   "mode": "Alias",
+   "name": "Privatise edited one-byte copies as raw aliases",
+   "narrow": true,
+   "net_core": 2.120514192365775,
+   "new_miss_allowance": 0.8646531751358537,
+   "note": "Allow the complete width-one class on re-encoding. Credit all new hits.",
+   "removed": {
+    "offset": 0.5520579090562007,
+    "remaining scalar work": 4.804424416847339
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.34145888301267746,
+   "stress": -1.4544983570108485,
+   "stress_ms": -0.26978557177108087,
+   "total": 0.7378459821376566,
+   "wall_ms": 125.41578009749706
+  },
+  "Below16-16n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.1340611746811766,
+    "classify": 0.6797929775849334,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05141619429066877,
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": -1.22213169474513,
+   "at_low": -0.15842733394701725,
+   "ceiling": {
+    "comparison pairs": 2.109248532973987,
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 2.9068598023087255,
+    "ceiling": 3.3358621440162226,
+    "removed": 2.0972458358728936
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 484659,
+    "pack": 0,
+    "shifts": 489318,
+    "spared": 9019164,
+    "tests": 1249612
+   },
+   "free_ms": 1.388603651398698,
+   "increment": -0.6299079533682033,
+   "increment_ceiling": 1.388603651398698,
+   "k": 16,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": -0.5609904429702279,
+   "new_miss_allowance": 0.12198821120012171,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.0546242664869936,
+    "offset": 1.0426215693858998
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.33701419947247757,
+   "stress": -2.328814740477,
+   "stress_ms": -0.7268214817630252,
+   "total": -0.2335208542432099,
+   "wall_ms": 126.09425317998222
+  },
+  "Below16-4n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 3.5912752071287337,
+    "classify": 1.3981051926322603,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05350475873242586,
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": -2.2600629100694363,
+   "at_low": -0.39222578243600026,
+   "ceiling": {
+    "comparison pairs": 2.8580668177485813,
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 5.099855217868938,
+    "ceiling": 3.986420931450583,
+    "removed": 2.3881344055209923
+   },
+   "facts": {
+    "cls": 3,
+    "hits": 2626884,
+    "pack": 0,
+    "shifts": 823442,
+    "spared": 8296672,
+    "tests": 3426708
+   },
+   "free_ms": 1.6594086992935275,
+   "increment": -1.2634474124852346,
+   "increment_ceiling": 1.6594086992935275,
+   "k": 4,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": -2.0829512244216204,
+   "new_miss_allowance": 0.061672315017529455,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.4290334088742906,
+    "offset": 0.9591009966467018
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -1.1287952736160491,
+   "stress": -3.153615197003816,
+   "stress_ms": -1.758928210496748,
+   "total": -0.8670603133602413,
+   "wall_ms": 126.88603425412579
+  },
+  "Below16-8n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.7894245673971425,
+    "classify": 0.8057440078859978,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05281326261312431,
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": -1.2365626074576994,
+   "at_low": 0.11455703055928268,
+   "ceiling": {
+    "comparison pairs": 2.5824595439324693,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 3.696082468435837,
+    "ceiling": 3.884714493576631,
+    "removed": 2.398146479163772
+   },
+   "facts": {
+    "cls": 3,
+    "hits": 1186785,
+    "pack": 0,
+    "shifts": 639586,
+    "spared": 9575347,
+    "tests": 1974851
+   },
+   "free_ms": 1.6170718385644776,
+   "increment": -0.4624688405161379,
+   "increment_ceiling": 1.6170718385644776,
+   "k": 8,
+   "mode": "Below16",
+   "name": "One top-bit rejection of width 16 and LONG",
+   "narrow": true,
+   "net_core": -0.15874909971276097,
+   "new_miss_allowance": 0.32081639967417575,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.2912297719662347,
+    "offset": 1.1069167071975372
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.5402857121113129,
+   "stress": -2.2094627314441055,
+   "stress_ms": -1.024749946204338,
+   "total": -0.06608174139114453,
+   "wall_ms": 126.29752469262105
+  },
+  "Cells-8n": {
+   "activity": "scalar",
+   "added": {
+    "adjust source": 1.67313745502298,
+    "empty exit": 0.04079344301003047,
+    "map changes": 0.05419469084241047
+   },
+   "at_high": -0.23007170546473787,
+   "at_low": -0.23007170546473787,
+   "ceiling": {
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 1.7681255888754213,
+    "ceiling": 1.3022549496441613,
+    "removed": 1.1069167071975372
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.5420835454401547,
+   "increment": -0.23007170546473787,
+   "increment_ceiling": 0.5420835454401547,
+   "k": 8,
+   "mode": "Cells",
+   "name": "Rebase the cell table so raw literals have high byte zero",
+   "narrow": true,
+   "net_core": 0.4779780078814202,
+   "new_miss_allowance": null,
+   "note": "Adding the bias back costs a slot on every code.",
+   "removed": {
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -0.27523831255500397,
+   "stress": -1.690030530701975,
+   "stress_ms": -0.5053177454622073,
+   "total": 0.1663153936602555,
+   "wall_ms": 126.03247729306474
+  },
+  "Equal-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.6114880157719955,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.3326126366460471,
+   "at_low": 0.6350241120932907,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.8289336676507215,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 6,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": 0.1834602960149283,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Equal",
+   "name": "Byte equality and movemask for literal-only packs",
+   "narrow": true,
+   "net_core": 1.6664380650799906,
+   "new_miss_allowance": 0.7421971852458726,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.1834602960149283,
+   "stress": -1.6907251842804385,
+   "stress_ms": -0.5060123990406709,
+   "total": 0.5798473951399217,
+   "wall_ms": 125.57377868449481
+  },
+  "First-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.3261857714524704,
+    "classify": 0.5379770447752873,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "join": 0.10759540895505745,
+    "lost reuse on rejection": 0.2870478138880043,
+    "pack and output": 0.054960647405279256,
+    "unknown split": 0.0039059695373547493
+   },
+   "at_high": -0.334159138575032,
+   "at_low": -0.1922862017166409,
+   "ceiling": {
+    "offset": 1.1496687046748442,
+    "remaining scalar work": 0.5443302519018859
+   },
+   "cost": {
+    "added": 1.3738764868244828,
+    "ceiling": 1.69399895657673,
+    "removed": 1.5215486508755034
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 40412,
+    "pack": 10,
+    "shifts": 74791,
+    "spared": 8453396,
+    "tests": 791138
+   },
+   "free_ms": 0.7051529814526388,
+   "increment": -0.2584935722505577,
+   "increment_ceiling": 0.7051529814526388,
+   "k": 16,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 0.39629568751662525,
+   "new_miss_allowance": -0.7665057161776198,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.9772183989736175,
+    "remaining scalar work": 0.5443302519018859
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.05138343959728786,
+   "stress": -1.7468335280992022,
+   "stress_ms": -0.14484026938522732,
+   "total": 0.13789352687443568,
+   "wall_ms": 125.70585554091245
+  },
+  "First-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.9917851284635917,
+    "classify": 0.45313402735817304,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "join": 0.11328350683954326,
+    "lost reuse on rejection": 0.06653432353581026,
+    "pack and output": 0.13035242452054638,
+    "unknown split": 0.00264376210029643
+   },
+   "at_high": -0.5767058012535244,
+   "at_low": -0.11574331735607757,
+   "ceiling": {
+    "offset": 1.0724887889074823,
+    "remaining scalar work": 0.5169404720986239
+   },
+   "cost": {
+    "added": 1.829317607252562,
+    "ceiling": 1.589429261006106,
+    "removed": 1.4285559426699836
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 136924,
+    "pack": 7,
+    "shifts": 227406,
+    "spared": 7885900,
+    "tests": 832962
+   },
+   "free_ms": 0.6616242459035739,
+   "increment": -0.3170503369658917,
+   "increment_ceiling": 0.6616242459035739,
+   "k": 4,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 0.22800792334374798,
+   "new_miss_allowance": 0.048764289724472554,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.9116154705713598,
+    "remaining scalar work": 0.5169404720986239
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.16682317396664814,
+   "stress": -1.8113463470699145,
+   "stress_ms": -0.41665936056284636,
+   "total": 0.07933676215910168,
+   "wall_ms": 125.92406215447639
+  },
+  "First-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 0.6552630828826518,
+    "classify": 0.4453988452790315,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "join": 0.11134971131975788,
+    "lost reuse on rejection": 0.14001058938485286,
+    "pack and output": 0.08224757795585932,
+    "unknown split": 0.0038805239212849002
+   },
+   "at_high": -0.10277196763765062,
+   "at_low": 0.1822315675241981,
+   "ceiling": {
+    "offset": 1.220007371688302,
+    "remaining scalar work": 0.6053421737551248
+   },
+   "cost": {
+    "added": 1.5008653363420927,
+    "ceiling": 1.825349545443427,
+    "removed": 1.6423484396901813
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 86394,
+    "pack": 7,
+    "shifts": 150245,
+    "spared": 8970589,
+    "tests": 818743
+   },
+   "free_ms": 0.7598296735458171,
+   "increment": 0.049229917782014354,
+   "increment_ceiling": 0.7598296735458171,
+   "k": 8,
+   "mode": "First",
+   "name": "Vector literal test only at a view entrance",
+   "narrow": true,
+   "net_core": 1.2806699929073915,
+   "new_miss_allowance": 0.7295508082576593,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 1.0370062659350567,
+    "remaining scalar work": 0.6053421737551248
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.049229917782014354,
+   "stress": -1.3503730846825306,
+   "stress_ms": -0.16566029944276295,
+   "total": 0.4456170169070077,
+   "wall_ms": 125.70800906272773
+  },
+  "Initial-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 5.112316822643864,
+    "classify": 0.6992378294195796,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first code": 0.8057440078859978,
+    "lost reuse on rejection": 0.11465455768477047,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -2.224221969000638,
+   "at_low": 0.29930341573279406,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 7.478194015054494,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 1172201,
+    "spared": 4775895,
+    "tests": 1285356
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.8055019099270027,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Initial",
+   "name": "Gate the vector check by the first literal",
+   "narrow": true,
+   "net_core": -0.9828222823237809,
+   "new_miss_allowance": 0.3509533256056292,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.8833187815221777,
+   "stress": -3.069219121188766,
+   "stress_ms": -1.8845063359489842,
+   "total": -0.4091148108020093,
+   "wall_ms": 126.64055776203192
+  },
+  "Integer-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 2.1486506876959943,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 1.3054587207292998,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.8154034929026039,
+   "at_low": 0.22099384605564865,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 6.01882569993937,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 8,
+    "hits": 685636,
+    "pack": 14,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.23056997002271373,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Integer",
+   "name": "Two 64-bit literal masks and integer extraction",
+   "narrow": true,
+   "net_core": 0.4765460327913438,
+   "new_miss_allowance": 0.42128884858670135,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "shift and mask dependency",
+   "saved_ms": -0.2758343940934367,
+   "stress": -2.3098636369028185,
+   "stress_ms": -1.1251508516630508,
+   "total": 0.16581712910227964,
+   "wall_ms": 126.03307337460318
+  },
+  "JumpNext-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 0.14524863863904844,
+    "empty exit": 0.04079344301003047,
+    "test next and write": 0.13506376458640226
+   },
+   "at_high": 0.24776536370090696,
+   "at_low": 0.3109405624431645,
+   "ceiling": {
+    "jump setup": 0.1661810219545669,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 0.32110584623548116,
+    "ceiling": 1.4684359715987283,
+    "removed": 1.1299974046912271
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 33304,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.6112589381623057,
+   "increment": 0.2814588030301053,
+   "increment_ceiling": 0.6112589381623057,
+   "k": 8,
+   "mode": "JumpNext",
+   "name": "Use a zero-gap successor bit on the existing CRC action",
+   "narrow": true,
+   "net_core": 1.9480784480150497,
+   "new_miss_allowance": 3.9414078067852594,
+   "note": "Seeds still need applying to both spans.",
+   "removed": {
+    "jump dispatch": 0.02308069749368985,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.2814588030301195,
+   "stress": -0.9284534750862861,
+   "stress_ms": 0.21420715735729345,
+   "total": 0.6778459021550987,
+   "wall_ms": 125.47578017747962
+  },
+  "Lead4-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.640198425802329,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.20635315923334602,
+    "pack and output": 0.8525077504616136,
+    "rejoin halfway": 0.3653604644835487,
+    "unknown split": 0.017345717668564655
+   },
+   "at_high": -1.232947654544688,
+   "at_low": 0.05267357512310866,
+   "ceiling": {
+    "offset": 0.8151076636660964,
+    "remaining scalar work": 3.137228521698739
+   },
+   "cost": {
+    "added": 5.218805867096053,
+    "ceiling": 3.9523361853648353,
+    "removed": 3.830070035814921
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 895486,
+    "pack": 7,
+    "shifts": 605370,
+    "spared": 5993403,
+    "tests": 1974851
+   },
+   "free_ms": 1.64522040228714,
+   "increment": -0.5002656638610148,
+   "increment_ceiling": 1.64522040228714,
+   "k": 8,
+   "mode": "Lead4",
+   "name": "Emit four direct literals if the prefix alone matches",
+   "narrow": true,
+   "net_core": -0.24954894172183018,
+   "new_miss_allowance": 0.28440194092022986,
+   "note": "Keep short expansion and possible LONG exit from position four.",
+   "removed": {
+    "offset": 0.692841514116182,
+    "remaining scalar work": 3.137228521698739
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.5780825354561756,
+   "stress": -2.465329791023507,
+   "stress_ms": -1.280617005783725,
+   "total": -0.10387856473602142,
+   "wall_ms": 126.33532151596592
+  },
+  "Offset-16n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": 0.0409808624703345,
+   "at_low": 0.0409808624703345,
+   "ceiling": {
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 0.034282268222405134,
+    "ceiling": 1.2266136110422352,
+    "removed": 1.0426215693858998
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9019164,
+    "tests": 0
+   },
+   "free_ms": 0.5105966810420768,
+   "increment": 0.0409808624703345,
+   "increment_ceiling": 0.5105966810420768,
+   "k": 16,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 1.2569628246290971,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 1.0426215693858998
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.35085787431818005,
+   "stress": -1.2292249459887614,
+   "stress_ms": 0.3115970326070112,
+   "total": 0.43736796159532787,
+   "wall_ms": 125.40638110619156
+  },
+  "Offset-4n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": 0.13884175461947734,
+   "at_low": 0.13884175461947734,
+   "ceiling": {
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 0.04966287184597695,
+    "ceiling": 1.1283541137020021,
+    "removed": 0.9591009966467018
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 8296672,
+    "tests": 0
+   },
+   "free_ms": 0.469694662043481,
+   "increment": 0.13884175461947734,
+   "increment_ceiling": 0.469694662043481,
+   "k": 4,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 1.5382077127270524,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 0.9591009966467018
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3164446004666388,
+   "stress": -1.0612117327654147,
+   "stress_ms": 0.2787519646026624,
+   "total": 0.5352288537444707,
+   "wall_ms": 125.4407943800431
+  },
+  "Offset-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": 0.3709641603797138,
+   "at_low": 0.3709641603797138,
+   "ceiling": {
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 0.04079344301003047,
+    "ceiling": 1.3022549496441613,
+    "removed": 1.1069167071975372
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.5420835454401547,
+   "increment": 0.3709641603797138,
+   "increment_ceiling": 0.5420835454401547,
+   "k": 8,
+   "mode": "Offset",
+   "name": "One u16 offset for a whole short group",
+   "narrow": true,
+   "net_core": 2.20531015374681,
+   "new_miss_allowance": null,
+   "note": "Initial view bound plus 128 bytes covers all eight destinations.",
+   "removed": {
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3709641603797138,
+   "stress": -0.7912449913963684,
+   "stress_ms": 0.3288997288736937,
+   "total": 0.7673512595047072,
+   "wall_ms": 125.38627482013003
+  },
+  "Pair-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": 0.20248287567078194,
+   "at_low": 0.20248287567078194,
+   "ceiling": {
+    "offset": 0.732604812189551
+   },
+   "cost": {
+    "added": 0.04079344301003047,
+    "ceiling": 0.732604812189551,
+    "removed": 0.6227140903611182
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 5386768,
+    "tests": 0
+   },
+   "free_ms": 0.3049579608868035,
+   "increment": 0.20248287567078194,
+   "increment_ceiling": 0.3049579608868035,
+   "k": 8,
+   "mode": "Pair",
+   "name": "One proof per pair of stores",
+   "narrow": true,
+   "net_core": 1.7211075369103899,
+   "new_miss_allowance": null,
+   "note": "Smaller dependency span. Partial pairs charged at half coverage.",
+   "removed": {
+    "offset": 0.6227140903611182
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.20248287567079615,
+   "stress": -0.9726460635796741,
+   "stress_ms": 0.17726657263567347,
+   "total": 0.5988699747957753,
+   "wall_ms": 125.55475610483894
+  },
+  "Prepared-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 0.5371626719239986,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "map next": 0.08768625035449616,
+    "pack and output": 0.5594823088839856,
+    "read and fill": 5.607406407162576,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -2.2047423045689243,
+   "at_low": -1.0471436100608003,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 9.356453929839134,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 2,
+    "hits": 685636,
+    "pack": 6,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -1.5873563341645962,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Prepared",
+   "name": "Do a complete packing pass after sparse returns",
+   "narrow": true,
+   "net_core": -2.86108219710842,
+   "new_miss_allowance": -0.4788539329257665,
+   "note": "Pay the additional sequential pass and the packed stream read.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.6651732057597712,
+   "stress": -4.046537151485737,
+   "stress_ms": -2.861824366245955,
+   "total": -1.1909692350396028,
+   "wall_ms": 127.42241218626951
+  },
+  "Repeat-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.1377272133416385,
+    "classify": 0.31176417720587946,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "first group split": 0.2151908179101149,
+    "lost reuse on rejection": 0.1221748199423042,
+    "pack and output": 0.18896768569667255,
+    "unknown split": 0.013429645732388721
+   },
+   "at_high": -0.34977262754938465,
+   "at_low": 0.14507636718678896,
+   "ceiling": {
+    "offset": 0.9620588510668935,
+    "remaining scalar work": 1.8715359591398457
+   },
+   "cost": {
+    "added": 2.0454581906400278,
+    "ceiling": 2.833594810206739,
+    "removed": 2.6892859825467053
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 138946,
+    "pack": 10,
+    "shifts": 260869,
+    "spared": 7073920,
+    "tests": 458474
+   },
+   "free_ms": 1.1795271897238038,
+   "increment": -0.08585316369008922,
+   "increment_ceiling": 1.1795271897238038,
+   "k": 16,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 0.8924513153722806,
+   "new_miss_allowance": 0.4698797543240629,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.8177500234068595,
+    "remaining scalar work": 1.8715359591398457
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.22402384815775633,
+   "stress": -1.6587990500458716,
+   "stress_ms": -0.05680579133188246,
+   "total": 0.31053393543490415,
+   "wall_ms": 125.53321513235198
+  },
+  "Repeat-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.552119481759367,
+    "classify": 1.4110062294848407,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "first group split": 0.22656701367908652,
+    "lost reuse on rejection": 0.08385228155054396,
+    "pack and output": 1.6341548628003428,
+    "unknown split": 0.03314335508662275
+   },
+   "at_high": -1.190348516699956,
+   "at_low": 0.48491788402874647,
+   "ceiling": {
+    "offset": 0.42800202964471223,
+    "remaining scalar work": 6.480591284476789
+   },
+   "cost": {
+    "added": 7.012427658795405,
+    "ceiling": 6.908593314121502,
+    "removed": 6.8443930096747945
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1716539,
+    "pack": 7,
+    "shifts": 814464,
+    "spared": 3147055,
+    "tests": 2593746
+   },
+   "free_ms": 2.8758076586665733,
+   "increment": -0.23607153762009148,
+   "increment_ceiling": 2.8758076586665733,
+   "k": 4,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 0.4607349388057145,
+   "new_miss_allowance": 0.48540048482532194,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.3638017251980054,
+    "remaining scalar work": 6.480591284476789
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.06994699338787314,
+   "stress": -2.4792998831604365,
+   "stress_ms": -1.0846128966533541,
+   "total": 0.1603155615049019,
+   "wall_ms": 125.82718597389761
+  },
+  "Repeat-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.8457140168736856,
+    "classify": 0.6289264985689655,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first group split": 0.22269942263951575,
+    "lost reuse on rejection": 0.10646172367052521,
+    "pack and output": 0.5704817824087905,
+    "unknown split": 0.02691590753569236
+   },
+   "at_high": 0.04396869490946642,
+   "at_low": 0.8467531542332409,
+   "ceiling": {
+    "offset": 0.7317731672353708,
+    "remaining scalar work": 4.1987459185287
+   },
+   "cost": {
+    "added": 3.4639143572958293,
+    "ceiling": 4.930519085764071,
+    "removed": 4.820753110678765
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 599242,
+    "pack": 7,
+    "shifts": 423203,
+    "spared": 5380653,
+    "tests": 1156108
+   },
+   "free_ms": 2.052403999387111,
+   "increment": 0.47212040654881093,
+   "increment_ceiling": 2.052403999387111,
+   "k": 8,
+   "mode": "Repeat",
+   "name": "After any complete group, vector test for raw literals",
+   "narrow": true,
+   "net_core": 2.4960256429422394,
+   "new_miss_allowance": 1.0410776775747246,
+   "note": "Peel the first body. Charge the join and larger loop.",
+   "removed": {
+    "offset": 0.6220071921500651,
+    "remaining scalar work": 4.1987459185287
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.47212040654882514,
+   "stress": -1.181055955786448,
+   "stress_ms": 0.003056743740032175,
+   "total": 0.8685075056738043,
+   "wall_ms": 125.28511857396092
+  },
+  "Runs-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.4173256091652862,
+    "classify": 0.35992614411083723,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.04674488417233071,
+    "maintain evidence": 4.590128527788391,
+    "pack and output": 0.3970987015509425,
+    "unknown split": 0.018735518404038646
+   },
+   "at_high": -1.6478229437175287,
+   "at_low": -0.9103436088632293,
+   "ceiling": {
+    "offset": 0.9051562480932188,
+    "remaining scalar work": 2.922646443414938
+   },
+   "cost": {
+    "added": 6.89267439079048,
+    "ceiling": 3.8278026915081567,
+    "removed": 3.692029254294174
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 417118,
+    "pack": 7,
+    "shifts": 324978,
+    "spared": 6655521,
+    "tests": 661625
+   },
+   "free_ms": 1.5933814302837512,
+   "increment": -1.2545006317952385,
+   "increment_ceiling": 1.5933814302837512,
+   "k": 8,
+   "mode": "Runs",
+   "name": "Test only after a prior all-literal group",
+   "narrow": true,
+   "net_core": -2.061458246937004,
+   "new_miss_allowance": -0.7549371220553681,
+   "note": "The ordinary stores do not produce a previous-all-literal flag.",
+   "removed": {
+    "offset": 0.7693828108792359,
+    "remaining scalar work": 2.922646443414938
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.3323175033903993,
+   "stress": -3.388011945443722,
+   "stress_ms": -2.2032991602039544,
+   "total": -0.8581135326702451,
+   "wall_ms": 127.08955648390014
+  },
+  "Scalar-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 12.380885099616858,
+    "empty exit": 0.04079344301003047,
+    "gate": 3.06008568519226
+   },
+   "at_high": -8.228659515328275,
+   "at_low": -1.7864934744913938,
+   "ceiling": {
+    "literal load and width": 4.011008245919319,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 15.48176422781915,
+    "ceiling": 5.31326319556348,
+    "removed": 3.7809222044770836
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 2838808,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 2.2117270905322766,
+   "increment": -4.792837626881948,
+   "increment_ceiling": 2.2117270905322766,
+   "k": 8,
+   "mode": "Scalar",
+   "name": "One high-byte gate on each literal position",
+   "narrow": true,
+   "net_core": -10.561655133782764,
+   "new_miss_allowance": 0.03295611278853583,
+   "note": "Even crediting two slots per literal, every position still tests.",
+   "removed": {
+    "literal load and width": 2.6740054972795466,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -4.870654498477123,
+   "stress": -7.823884256959431,
+   "stress_ms": -6.639171471719678,
+   "total": -4.396450527756954,
+   "wall_ms": 130.62789347898686
+  },
+  "Short-16n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.1397744738829894,
+    "classify": 1.0196894663774,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05141619429066877,
+    "empty exit": 0.034282268222405134
+   },
+   "at_high": -1.3595780121503793,
+   "at_low": -0.2708337385800661,
+   "ceiling": {
+    "comparison pairs": 2.1477073860766653,
+    "offset": 1.2266136110422352
+   },
+   "cost": {
+    "added": 3.2524695903030043,
+    "ceiling": 3.3743209971189003,
+    "removed": 2.116475262424233
+   },
+   "facts": {
+    "cls": 6,
+    "hits": 493496,
+    "pack": 0,
+    "shifts": 490628,
+    "spared": 9019164,
+    "tests": 1249612
+   },
+   "free_ms": 1.404612737368506,
+   "increment": -0.7657687719747059,
+   "increment_ceiling": 1.404612737368506,
+   "k": 16,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": -0.8873708044131678,
+   "new_miss_allowance": 0.03174636802870168,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.0738536930383327,
+    "offset": 1.0426215693858998
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.47287501807898025,
+   "stress": -2.501442353779865,
+   "stress_ms": -0.8994490950658758,
+   "total": -0.3693816728497126,
+   "wall_ms": 126.23011399858872
+  },
+  "Short-4n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 3.539323436066148,
+    "classify": 2.3301753210537672,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05350475873242586,
+    "empty exit": 0.04966287184597695
+   },
+   "at_high": -2.609066007521676,
+   "at_low": -0.7674440989176645,
+   "ceiling": {
+    "comparison pairs": 2.8722043739672136,
+    "offset": 1.1283541137020021
+   },
+   "cost": {
+    "added": 5.979973575227859,
+    "ceiling": 4.000558487669216,
+    "removed": 2.3952031836303087
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 2639878,
+    "pack": 0,
+    "shifts": 811530,
+    "spared": 8296672,
+    "tests": 3426708
+   },
+   "free_ms": 1.66529367335406,
+   "increment": -1.6268676562661994,
+   "increment_ceiling": 1.66529367335406,
+   "k": 4,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": -2.9560008036712233,
+   "new_miss_allowance": -0.09423229052762794,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.4361021869836068,
+    "offset": 0.9591009966467018
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -1.492215517397014,
+   "stress": -3.6089203721906387,
+   "stress_ms": -2.2142333856835563,
+   "total": -1.230480557141206,
+   "wall_ms": 127.24945449790675
+  },
+  "Short-8n": {
+   "activity": "width",
+   "added": {
+    "changed decisions": 2.774125137168168,
+    "classify": 1.3429066798099965,
+    "constant setup": 0.007307187529541347,
+    "duplicated path": 0.05281326261312431,
+    "empty exit": 0.04079344301003047
+   },
+   "at_high": -1.4443851006464712,
+   "at_low": -0.06581620529698284,
+   "ceiling": {
+    "comparison pairs": 2.60727697177201,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 4.21794571013086,
+    "ceiling": 3.9095319214161717,
+    "removed": 2.410555193083542
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 1198190,
+    "pack": 0,
+    "shifts": 636078,
+    "spared": 9575347,
+    "tests": 1974851
+   },
+   "free_ms": 1.6274024725740772,
+   "increment": -0.6745370816331473,
+   "increment_ceiling": 1.6274024725740772,
+   "k": 8,
+   "mode": "Short",
+   "name": "One exact all-short proof",
+   "narrow": true,
+   "net_core": -0.6682036274880154,
+   "new_miss_allowance": 0.2090896204720658,
+   "note": "At best remove cmp and ja. Retain an explicit mask for safe indexing.",
+   "removed": {
+    "comparison pairs": 1.303638485886005,
+    "offset": 1.1069167071975372
+   },
+   "risk": "wide proof and scalar duplicate",
+   "saved_ms": -0.7523539532283081,
+   "stress": -2.4763558937920465,
+   "stress_ms": -1.2916431085522788,
+   "total": -0.2781499825081539,
+   "wall_ms": 126.50959293373805
+  },
+  "Split-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.8302960947282125,
+    "classify": 0.4871472859780649,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "first four": 1.0743253438479972,
+    "lost reuse on rejection": 0.040119153822032086,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -1.3272760549878058,
+   "at_low": 0.4914517384088555,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 6.1781286757965885,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 878247,
+    "spared": 4775895,
+    "tests": 895486
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.2860004222696233,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Split",
+   "name": "Gate second half by four literal codes",
+   "narrow": true,
+   "net_core": 0.31724305693412447,
+   "new_miss_allowance": 0.4712459070060219,
+   "note": "Two branches. Extract a full pack only if both pass.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.342146694903235,
+   "stress": -2.392754012915063,
+   "stress_ms": -1.2080412276752952,
+   "total": 0.11038667685537007,
+   "wall_ms": 126.09938567541298
+  },
+  "Tag-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 0.5371626719239986,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "plane": 3.4932734205693694,
+    "read misaligned bits": 0.5371626719239986,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -1.5506190542233895,
+   "at_low": -0.39357284165240003,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 7.785044416296093,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 2,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": -0.9332330838190614,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Tag",
+   "name": "Build a literal bit plane during page construction",
+   "narrow": true,
+   "net_core": -1.2896726835653816,
+   "new_miss_allowance": -0.05505210930017135,
+   "note": "Page starts move after every LONG. Read an unaligned bit range.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -1.0110499554142365,
+   "stress": -3.2288830885538147,
+   "stress_ms": -2.044170303314047,
+   "total": -0.5368459846940681,
+   "wall_ms": 126.76828893592398
+  },
+  "TailVector-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 0.09463142448925274,
+    "empty exit": 0.04079344301003047,
+    "masked final loads": 0.1641301297372265,
+    "masked tail stores": 0.10355142486469822
+   },
+   "at_high": 0.29320454655668016,
+   "at_low": 0.334364030772079,
+   "ceiling": {
+    "offset": 1.3022549496441613,
+    "short suffix": 0.4487228410803589
+   },
+   "cost": {
+    "added": 0.4031064221012079,
+    "ceiling": 1.7509777907245203,
+    "removed": 1.3088419856836986
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 21698,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.728871292861876,
+   "increment": 0.315156271471551,
+   "increment_ceiling": 0.728871292861876,
+   "k": 8,
+   "mode": "TailVector",
+   "name": "Validate a partial group at an exact page tail",
+   "narrow": true,
+   "net_core": 2.044922453141794,
+   "new_miss_allowance": 6.342715393777178,
+   "note": "Grant near half the old suffix work even though LONG may intervene.",
+   "removed": {
+    "offset": 1.1069167071975372,
+    "short suffix": 0.2019252784861615
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.3151562714715652,
+   "stress": -0.904118854216307,
+   "stress_ms": 0.2345484669425133,
+   "total": 0.7115433705965444,
+   "wall_ms": 125.44208270903817
+  },
+  "Vector-16n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.3419885630491764,
+    "classify": 0.8497412219811667,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.034282268222405134,
+    "lost reuse on rejection": 0.40922263383030855,
+    "pack and output": 0.24392833310195183,
+    "unknown split": 0.01733561526974347
+   },
+   "at_high": -0.5613291652087185,
+   "at_low": 0.04942931695967445,
+   "ceiling": {
+    "offset": 0.8851139446995027,
+    "remaining scalar work": 2.4158662110417315
+   },
+   "cost": {
+    "added": 2.918420198043376,
+    "ceiling": 3.300980155741234,
+    "removed": 3.1682130640363084
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 179358,
+    "pack": 10,
+    "shifts": 307704,
+    "spared": 6508152,
+    "tests": 1249612
+   },
+   "free_ms": 1.374083490134366,
+   "increment": -0.22296004463154873,
+   "increment_ceiling": 1.374083490134366,
+   "k": 16,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 0.4984163894585354,
+   "new_miss_allowance": 0.3135129831606679,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.7523468529945773,
+    "remaining scalar work": 2.4158662110417315
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.08691696721628261,
+   "stress": -1.9336041362545444,
+   "stress_ms": -0.3316108775405553,
+   "total": 0.17342705449344464,
+   "wall_ms": 125.67032201329346
+  },
+  "Vector-16u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 1.3419885630491764,
+    "classify": 0.8497412219811667,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.40922263383030855,
+    "pack and output": 0.24392833310195183,
+    "unknown split": 0.01733561526974347
+   },
+   "at_high": -0.8602345339882049,
+   "at_low": -0.2004256808031073,
+   "ceiling": {
+    "remaining scalar work": 2.4158662110417315
+   },
+   "cost": {
+    "added": 2.8841379298209713,
+    "ceiling": 2.4158662110417315,
+    "removed": 2.4158662110417315
+   },
+   "facts": {
+    "cls": 5,
+    "hits": 179358,
+    "pack": 10,
+    "shifts": 307704,
+    "spared": 0,
+    "tests": 1249612
+   },
+   "free_ms": 1.005641269667219,
+   "increment": -0.48781902072965977,
+   "increment_ceiling": 1.005641269667219,
+   "k": 16,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": -0.21964819531363666,
+   "new_miss_allowance": -0.007532041160836278,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 2.4158662110417315
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.19492526683393407,
+   "stress": -2.197624286639936,
+   "stress_ms": -0.5956310279259469,
+   "total": -0.0914319216046664,
+   "wall_ms": 125.95216424734367
+  },
+  "Vector-4n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.986321498502893,
+    "classify": 1.8641402568430137,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04966287184597695,
+    "lost reuse on rejection": 0.1503866050863542,
+    "pack and output": 1.7645072873208891,
+    "unknown split": 0.03578711718691918
+   },
+   "at_high": -1.4735390466466356,
+   "at_low": 0.4370530047322774,
+   "ceiling": {
+    "offset": 0.37213670485019235,
+    "remaining scalar work": 6.997531756575413
+   },
+   "cost": {
+    "added": 7.87272719937467,
+    "ceiling": 7.369668461425605,
+    "removed": 7.313847955698076
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1853463,
+    "pack": 7,
+    "shifts": 914022,
+    "spared": 2736283,
+    "tests": 3426708
+   },
+   "free_ms": 3.067737242526666,
+   "increment": -0.3720683231033348,
+   "increment_ceiling": 3.067737242526666,
+   "k": 4,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 0.06989034424973539,
+   "new_miss_allowance": 0.43905514710073085,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.3163161991226635,
+    "remaining scalar work": 6.997531756575413
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.23264203523888227,
+   "stress": -2.751064916620763,
+   "stress_ms": -1.3563779301136947,
+   "total": 0.02431877602165855,
+   "wall_ms": 125.98988101574862
+  },
+  "Vector-4u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 3.986321498502893,
+    "classify": 1.8641402568430137,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.1503866050863542,
+    "pack and output": 1.7645072873208891,
+    "unknown split": 0.03578711718691918
+   },
+   "at_high": -1.5845375735426614,
+   "at_low": 0.34426933609989874,
+   "ceiling": {
+    "remaining scalar work": 6.997531756575413
+   },
+   "cost": {
+    "added": 7.8230643275286935,
+    "ceiling": 6.997531756575413,
+    "removed": 6.997531756575413
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 1853463,
+    "pack": 7,
+    "shifts": 914022,
+    "spared": 0,
+    "tests": 3426708
+   },
+   "free_ms": 2.9128296459698393,
+   "increment": -0.4782927010040794,
+   "increment_ceiling": 2.9128296459698393,
+   "k": 4,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": -0.19676298302695372,
+   "new_miss_allowance": 0.39891990050155446,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 6.997531756575413
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": -0.3436405621349081,
+   "stress": -2.8437280652651538,
+   "stress_ms": -1.4490410787580714,
+   "total": -0.08190560187908602,
+   "wall_ms": 126.10087954264465
+  },
+  "Vector-8n": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "empty exit": 0.04079344301003047,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.14570357437222015,
+   "at_low": 0.8219331743671177,
+   "ceiling": {
+    "offset": 0.6495255892795114,
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.291770995726724,
+    "ceiling": 5.453613681563336,
+    "removed": 5.35618484317141
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 4775895,
+    "tests": 1974851
+   },
+   "free_ms": 2.2701501274927733,
+   "increment": 0.3703693582887695,
+   "increment_ceiling": 2.2701501274927733,
+   "k": 8,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": true,
+   "net_core": 2.2036007370039883,
+   "new_miss_allowance": 0.8870674548878746,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "offset": 0.5520967508875848,
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.3703693582887695,
+   "stress": -1.4112224592627314,
+   "stress_ms": -0.22650967402296374,
+   "total": 0.7667564574137629,
+   "wall_ms": 125.38686962222097
+  },
+  "Vector-8u": {
+   "activity": "literal",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "classify": 1.0743253438479972,
+    "constant setup": 0.02192156258862404,
+    "lost reuse on rejection": 0.2464723130553781,
+    "pack and output": 0.6527293603646499,
+    "unknown split": 0.030796431456977264
+   },
+   "at_high": -0.3236147115527075,
+   "at_low": 0.6440220371866445,
+   "ceiling": {
+    "remaining scalar work": 4.804088092283824
+   },
+   "cost": {
+    "added": 4.250977552716693,
+    "ceiling": 4.804088092283824,
+    "removed": 4.804088092283824
+   },
+   "facts": {
+    "cls": 4,
+    "hits": 685636,
+    "pack": 7,
+    "shifts": 510108,
+    "spared": 0,
+    "tests": 1974851
+   },
+   "free_ms": 1.9997751641363635,
+   "increment": 0.19245822110828215,
+   "increment_ceiling": 1.9997751641363635,
+   "k": 8,
+   "mode": "Vector",
+   "name": "Exclusive-or and vector bit test on the high bytes",
+   "narrow": false,
+   "net_core": 1.6922974291264339,
+   "new_miss_allowance": 0.7491713352342937,
+   "note": "Only codes 512..767 have the original low byte.",
+   "removed": {
+    "remaining scalar work": 4.804088092283824
+   },
+   "risk": "branch and constant lifetimes",
+   "saved_ms": 0.19245822110829636,
+   "stress": -1.5968331878120807,
+   "stress_ms": -0.4121204025723131,
+   "total": 0.5888453202332755,
+   "wall_ms": 125.56478075940144
+  },
+  "VectorCRC-8n": {
+   "activity": "scalar",
+   "added": {
+    "changed decisions": 2.2247325414030668,
+    "empty exit": 0.04079344301003047,
+    "sub-group actions": 2.2942018666959325,
+    "tests": 1.0743253438479972
+   },
+   "at_high": -2.3896882316146986,
+   "at_low": -1.2320895371065745,
+   "ceiling": {
+    "CRC on hits": 0.6604572010266022,
+    "offset": 1.3022549496441613
+   },
+   "cost": {
+    "added": 5.634053194957027,
+    "ceiling": 1.9627121506707637,
+    "removed": 1.1894858982849323
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 510108,
+    "spared": 9575347,
+    "tests": 0
+   },
+   "free_ms": 0.8170089594244214,
+   "increment": -1.7723022612103705,
+   "increment_ceiling": 0.8170089594244214,
+   "k": 8,
+   "mode": "VectorCRC",
+   "name": "Feed literal packs straight to the reverse CRC recurrence",
+   "narrow": true,
+   "net_core": -3.305380407112793,
+   "new_miss_allowance": -0.5986790899014901,
+   "note": "Assume every eight-byte aligned pack can contribute separately.",
+   "removed": {
+    "aligned CRC": 0.08256919108739515,
+    "offset": 1.1069167071975372
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": -1.8501191328055313,
+   "stress": -3.670661297158645,
+   "stress_ms": -2.4859485119188633,
+   "total": -1.3759151620853771,
+   "wall_ms": 127.60735811331527
+  },
+  "View-8n": {
+   "activity": "scalar",
+   "added": {
+    "empty exit": 0.04079344301003047,
+    "variable end proof": 0.7139801812410308
+   },
+   "at_high": 0.1569684314775941,
+   "at_low": 0.1569684314775941,
+   "ceiling": {
+    "offset": 1.4186931312763722
+   },
+   "cost": {
+    "added": 0.7547736242510612,
+    "ceiling": 1.4186931312763722,
+    "removed": 1.2058891615849163
+   },
+   "facts": {
+    "cls": 0,
+    "hits": 0,
+    "pack": 0,
+    "shifts": 0,
+    "spared": 10431505,
+    "tests": 0
+   },
+   "free_ms": 0.5905527198833317,
+   "increment": 0.1569684314775941,
+   "increment_ceiling": 0.5905527198833317,
+   "k": 8,
+   "mode": "View",
+   "name": "Prove one output interval for the entire view",
+   "narrow": true,
+   "net_core": 1.5903024268931585,
+   "new_miss_allowance": null,
+   "note": "Even if the proof hoists, carry an end register.",
+   "removed": {
+    "offset": 1.2058891615849163
+   },
+   "risk": "proved offset may not lower without extra guards",
+   "saved_ms": 0.1569684314776083,
+   "stress": -1.1256725396024478,
+   "stress_ms": 0.04935174132823761,
+   "total": 0.5533555306025875,
+   "wall_ms": 125.60027054903213
+  }
+ }
+}

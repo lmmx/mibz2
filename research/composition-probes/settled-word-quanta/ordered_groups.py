@@ -112,7 +112,21 @@ def groups(t, r):
             # block entry. Each count belongs to one hypothetical site.
             return np.count_nonzero(series != np.r_[False, series][:-1])
 
+        initial_code = literal[a]
+        starts = np.bincount(ends[a[lit]] % 64, minlength=64)
+        assert starts.sum() == np.count_nonzero(lit)
+        assert np.all(initial_code >= lit)
         q = dict(
+            first_literal=initial_code.sum(),
+            initial_changes=transitions(initial_code),
+            initial_rest_changes=transitions(lit[initial_code]),
+            all_short_changes=transitions(complete),
+            small_changes=transitions(easy),
+            width_one_changes=transitions(one),
+            after_first_short=np.sum(complete & repeat),
+            after_first_short_changes=transitions(complete[repeat]),
+            prefix_only=np.sum(prefix & ~lit),
+            prefix_only_full=np.sum(prefix & ~lit & complete),
             repeat_site_changes=transitions(repeated),
             first_site_changes=transitions(first_lit),
             prefix_hits=prefix.sum(),
@@ -144,6 +158,7 @@ def groups(t, r):
             exit_first=np.sum(early == 0),
             exit_other=np.sum(early > 0),
         )
+        q.update({f"offset_{i:02}": n for i, n in enumerate(starts)})
         assert q["narrow"] == q["complete"] * (k - 1) + q["exit_narrow"]
         if k == 8:
             for field, old in {

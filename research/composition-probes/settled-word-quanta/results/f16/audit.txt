@@ -1,0 +1,7 @@
+D Vector-8n 0.370369 1.015997
+D Repeat-8n 0.47212 1.117748
+D Offset-8n 0.370964 1.016592
+J Vector-8n 0.370369 0.766756
+J Repeat-8n 0.47212 0.868508
+J Offset-8n 0.370964 0.767351
+37 prices per layout, 3 leading designs independently reproduced

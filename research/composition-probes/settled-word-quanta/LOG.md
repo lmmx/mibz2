@@ -1449,3 +1449,139 @@ literal group are themselves entirely literal (63.04%). All three
 are in range. 11,405 complete groups contain at least one 16-byte
 word. No new decoder built. Next, price incremental and total costs
 separately for each new change and allow a no-classifier control.
+
+## F14 registration and F16 comparison terms, 06:45 UTC
+
+The review source is cc72fecad8c00cb0d13c15f37cb7e8a85010cfcf and
+the registration head is 2622ecdb078cb9ca929df0aae9b64ebec7b879c0.
+[PR #4101](https://github.com/lmmx/mibz2/pull/4101),
+`research/settled-word-quanta-i9`, registration
+`d5cdca5726075504060da1e47421f2d9d2a2ece86f931b0790587d340b47ea49`.
+Requested the checks for this exact head. The local recipe validator
+uses the six already compiled binaries and verifies their receipts.
+The first strace invocation was blocked by the sandbox. The same
+check with tracing enabled passed with no uncovered reads. The key
+is `2d69907b6aa71db3eccb9701e2950675513d6a5fdf9c8ce9a088bdf1bee9f0bc`.
+The queue's 12 tests pass. The validation-only branch has one
+non-dispatching row. No new default-branch row, grant, tag or attempt.
+Check independent review and CI before any grant. Keep this research
+branch separate and do not reselect after F14 starts.
+
+**F16 terms.** Price the next changes as increments over F13 FIUW8
+on training only. Include the existing code and setup charges for
+that design exactly and audit the no-change row back to F13. Model
+a new group size by the F12 grouping rule, same first-extension
+logic and actual per-path costs from F13 where the code shape is
+unchanged. Extra alignment, loop and exit charges survive. Give no
+credit for changing an observed branch miss into an unobserved
+one. A wider test may reduce transitions without reducing actual
+misses. Use a rate range below and above the observed **changes**
+as scenarios. Keep the observed sequence separate.
+
+On an ordinary full group, no more can disappear than the original
+short work left after the F13 shared-loop credit. Never add another
+credit for the narrowings or the high-byte loads on the same visits.
+The scalar group proof can free at most one instruction for each
+narrowing after the first. Charge the cold path for doing it on
+early exits too. A literal path includes at least the test on every
+attempt, extraction, output, pointer updates, follow-up group test,
+page tail, and the cost of changed control flow. Do not reduce the
+CRC work or sparse insertion costs to make this idea fit.
+
+Only two or three distinct highest-potential implementations, after
+the ranking is committed. Keep the route, bounds and seed coverage,
+all four builds for correctness and all six streams. Require a
+positive **increment** over FIUW8 after compiled-path correction
+on both splits and layouts before crediting an improvement.
+An isolated benefit of one ingredient can justify keeping it
+separately. No physical claim and no change to #4101 from this.
+
+## F15c before final prices, 06:47 UTC
+
+Complete the ordered census with the outcome transitions of
+other candidate tests. In eight-code groups expect 25–65%
+changes on the below-sixteen and exact-short tests, within one
+percentage point of each other. Expect a first-literal gate
+to remove at least 15% of the eight-code attempts. On a hit,
+the eight-byte literal store should straddle a 64-byte line
+7–15% of the time for a hypothetical line-aligned block base.
+Also retain all 64 residues to avoid assuming alignment of
+actual fresh output. Expect no credible second credit from
+avoided split accesses and use a charge for the new stores.
+Check the extra counts against all earlier fields, D and J.
+Use actual ordered changes to estimate a range, and reject
+any whole-group claim that relies on free failed tests or
+on a lookup before the final edits. Training only.
+
+## F15c result, F16 prices, F17 freeze, 06:53 UTC
+
+All F15c predictions met. [BATCH](BATCH.md) and its receipts give
+the results, costs and assumptions. The 37 incremental comparisons
+cover four, eight and sixteen positions, related proof variants,
+tags and packing, full and restricted tests, CRC, alias and tail
+handling. The [arithmetic audit](batch_audit.py) recomputes all
+37 rankings and all three leading costs in both layouts. In
+particular it gives the unchanged F13 base for eight-code groups.
+The ordered two-stage gate on **one** initial literal has more
+than twice the changes of the unconditional vector test. Gating
+on four literals has 878,247 changes versus 510,108, about 1.72
+times. The counts describe different sites and do not add to a
+claim about branch misprediction.
+
+**F17.** Build and check only Repeat-8n (R), Offset-8n (N),
+Vector-8n (V). They are the three strongest central prices in
+the weaker layout. F13 FIUW8 is the incremental control. Hold
+all unrelated code fixed. The only algorithmic changes are in
+the short group of the existing page speller. Specialize only
+the vector extraction for the matched static target. Keep a
+portable semantic witness. No change to the reviewed i9 entry
+and no additional physical attempt.
+
+**Correctness forecast.** All prior traces, block endpoints,
+routes, CRC, committed bytes, malformed and refusal records
+identical. Test the new path at every byte value, high byte and
+position, the width-one aliases, zero-width edits and high
+view offsets. Compare a new external c03 at both layouts to
+libbzip2 and the unmodified Rust block records. Predict 0–8%
+admission on that external stream. The input SHA must agree
+with the already-pinned manifest. A mismatch stops the design
+until explained and corrected. Preserving an ordinary fallback
+does not waive a fast-path mismatch.
+
+**Work forecast.** Across 113 active training Programs R tests
+1,156,108 groups and succeeds 599,242 times. V tests 1,974,851
+and succeeds 685,636 times. N tests no literal groups. The
+exact code coverage and jump and seed counts must match F13
+in every configuration. Predict 25–45% successes for V on held
+and 40–65% for R. Expect the per-site change rate on held to
+be within 10 percentage points of training. Require these
+actual counts for pricing on held after committing the choice.
+
+**Machine-code forecast.** Against FIUW8 at 68/71 instructions,
+N's full eight shorts take 61–63 D and 61–66 J. No stack traffic
+in that loop. Expect 10–15 instructions and one contiguous
+eight-byte store on either packed cycle. A failed vector test
+costs 4–6 instructions on a full group beyond N. Expect at
+most 8 additional instructions on any zero-position exit vs FI
+and no memcpy in grouped continuations. The legacy seed, CRC
+and insertion paths should stay within two instructions/band
+or one instruction/vector of F13.
+
+**Correction rule.** Recompute the F16 prices for both splits.
+Check unobserved release machine paths for every trial and FI.
+Use the actual counts of first and repeated groups, including
+the eight possible exit positions. At an ordinary group allow
+one narrowing instead of eight. At an exit position i allow
+one instead of i. At a successful classifier replace the entire
+group by the 7-instruction pack and updates. Allow four slots per
+actual classifier and two per initial group in R. Compare the
+lowered operation difference to the budget, charge overruns,
+give no bonus for beating the budget. Keep any extra CRC,
+seed or producer cost vs F13. Include called copies if present
+and reject an unaccounted route. Do not relax the miss scenarios.
+Require exactness, both read and product cuts ≥20%, corrected
+positive total and incremental gains in each split and layout.
+Count a *classifier* as useful only if it additionally beats N
+in both splits and layouts. Report weaker-layout held gain over
+F13, predicted +0.10 to +0.43 ms for the best. This measures
+static eligibility alone.
