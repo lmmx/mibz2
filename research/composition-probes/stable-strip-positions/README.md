@@ -343,3 +343,4 @@ The physical decision on W1 stands alone.
   masked stores in both W1 listings.
 - [P15](P15.md) counts one-sided searches and segment continuations.
 - [P16](P16.md) splits new and duplicate LONG copy and flag costs.
+- [Round 3 pricing and gate](round3.md) and [39 more prices](results/prices3/prices.md).
