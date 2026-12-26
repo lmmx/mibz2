@@ -1,14 +1,14 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,P11.md,P12.md,P13.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,P11.md,P12.md,round3.md,Q3.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
 
 # Use stable order to remove reconstructions
 
 232 direct Programs and one older Program on 431 Wikidata blocks.
 Priced 34 ideas. W1 uses plain wire and finds J3 hits on the original
 ordered Band slices, deleting AA list construction and search.
-Weighted simulated held-worker work −1.50% D and −1.63% J vs
+Simulated held-worker work −1.50% D and −1.63% J vs
 −0.2–1.1% forecast, more last-level data misses. Block, distinct,
 ×4, bypass, 1,606 stream and 14,892 edit-state checks matched D/J.
 Control and candidate share a topology test failure at five allowed
@@ -34,6 +34,6 @@ H10 (53318b54d) two-tag matches. AA representation changed at 1,
 exact links, edits, bytes and faults. Two nonmaximal synthetic
 long paths changed eligibility. Held −0.024/+0.026% vs −0.7%. STOP.
 
-P11/12 matched every hit querying the original rank subsequences.
-52,183 vs 231,062 links, 79,624 u16s at spill cuts. Next price
-the cursor, allocation and disjoint seal/wire alternatives.
+P11–16 isolated queue order and long scan. 39 more prices 5faef4c64.
+Q3 aced8c6ed deleted the J2/J3 bounds and J2 table, exact 23,443
+hits. Edit −25/24% vs −32% central on W1. Next held, then B4.
