@@ -99,3 +99,32 @@ def compare_cover(src, change, mode):
     change(src, "src/open.rs", """        assert_eq!(x.aa_band_starts, y.aa_band_starts);
         assert_eq!(x.aa_bands, y.aa_bands);
 """, (HERE/"h10_aa.rs").read_text())
+
+
+def cover(src, change, append):
+    text = (HERE/"e7_tests.rs").read_text()
+    begin = text[:text.index("        fn compare(")] + "    }\n"
+    begin = replace(begin,"mod dual_arrival_tests","mod exact_hint_tests")
+    begin = replace(begin,"self.strips.len() < 615 || self.m < 20 * (self.strips.len() / 3) as u32 + 20",
+                    "self.strips.len() < 3 * 683")
+    end = text[text.index("    #[test]"):text.index("        let events = slots::EVENTS")]
+    end = replace(end,"let mut small = 0;", "let (mut small, mut direct) = (0, 0);")
+    end = replace(end,"assert!(ex.compare(&mut stock, &mut test, &mut work, true, false));",
+                  """let (ok, used) = ex.compare(&mut stock, &mut test, &mut work, true, false);
+                        assert!(ok);
+                        direct += usize::from(used);""")
+    end = replace(end,"            if ex.compare(", "            let (ok,used) = ex.compare(")
+    end = replace(end,"            ) {\n                accepted += 1;",
+                  "            );\n            uses += usize::from(used);\n            if ok {\n                accepted += 1;")
+    end = replace(end, "let mut seed =", """eprintln!("small {small}, direct {direct}");
+        let mut uses = 0;
+        let mut seed =""")
+    end = replace(end,"                width <= 32768\n","                (true, width <= 32768)\n")
+    with (src/OSF).open("a") as f:
+        f.write(begin + (HERE/"h10_tests.rs").read_text() + end + """
+        eprintln!("mixed {accepted} accepted, {uses} direct, {longs} long, {declined} declined, six widths");
+    }
+}
+""")
+    change(src,OSF,"// ENTRY CHECK","assert!(e.narrow_sound());")
+    append(src,HINTS,"h10_path_tests.rs")

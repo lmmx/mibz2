@@ -24,6 +24,10 @@ elif a.arm == "z3":
     import z3
     z3.cover(src)
     section="provisional_tests"
+elif a.arm == "h10":
+    import h10
+    h10.cover(src,change,append)
+    section="exact_hint_tests"
 else:
     raise ValueError(a.arm)
 env = os.environ.copy()
