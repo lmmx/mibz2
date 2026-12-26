@@ -65,9 +65,11 @@ fn quick_tables_are_the_plain_ones() {
         let l = lengths(&mut rng, alpha);
         quick.build(&l, &mut a);
         plain.build(&l, &mut b);
-        assert_eq!((a.min, a.alpha), (b.min, b.alpha), "case {case}");
-        assert!(a.len == b.len && a.limit[1..21] == b.limit[1..21], "case {case}: {l:?}");
-        assert!(a.perm[..alpha] == b.perm[..alpha], "case {case}: {l:?}");
+        assert!((a.alpha, &a.len) == (b.alpha, &b.len), "case {case}: {l:?}");
+        // what the lanes ask where the loops do not go on
+        for bits in (rng.below(499) as u32..1 << 20).step_by(499) {
+            assert_eq!(a.walk(bits), b.walk(bits), "case {case}, {bits}: {l:?}");
+        }
         for (i, (x, y)) in a.root.iter().zip(&b.root).enumerate() {
             assert_eq!(*x as u8, *y as u8, "case {case}, entry {i}: {l:?}");
             let symbols = |e: u32| e >> 8 & ((1u64 << (8 * (e >> 6 & 3))) - 1) as u32;

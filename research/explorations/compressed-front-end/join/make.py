@@ -8,6 +8,7 @@ usage: make.py [TO] [--lanes 1|2] [--on PATCH] [--marks] [--probe]    writes the
 --lanes 1  arm J1: one lane, no blocks paired
 --on       applies another arm's patch to the base first (b2v9.patch, lb64.patch)
 --probe    with `--cfg join_census`: every block's front is also made by the shipped one, and all that the constructor may read compared
+--kernels  another directory with kern/, lanes/ and tables/, to try a change to them
 --marks    marks at the stage boundaries for the tracer, those of `../shipped/make.py`, and `examples/joined.rs`
 
 The kernels are read from `../kern/src/dense.rs`, `../lanes/src` and `../tables` when this runs; every place edited in them and in
@@ -25,6 +26,8 @@ import sys
 import tempfile
 
 HERE = pathlib.Path(__file__).resolve().parent
+# where the kernels are (--kernels)
+FROM = HERE.parent
 ROOT = HERE.parents[3]
 BASE = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
 STOCK = "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d"
@@ -43,7 +46,7 @@ def identity(tree):
 
 
 def kernel_digests():
-    return {k: hashlib.sha256((HERE.parent / k).read_bytes()).hexdigest() for k in KERNELS}
+    return {k: hashlib.sha256((FROM / k).read_bytes()).hexdigest() for k in KERNELS}
 
 
 def apply(patch, tree):
@@ -97,7 +100,7 @@ def old_rust(t):
 
 
 def kernel(path):
-    return Text(path, (HERE.parent / path).read_text())
+    return Text(path, (FROM / path).read_text())
 
 
 def tables(joined, marks):
@@ -133,7 +136,7 @@ def tables(joined, marks):
     t.cut("    /// Whether nothing was written between the tables", "/// Cuts an over-subscribed set", "}\n\n")
     t.s = t.s.replace("    }\n\n}\n\n/// Cuts", "    }\n}\n\n/// Cuts")
     t.put("    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "    pub min: u32,\n")
-    t.put("Some(Made { min, cells: used as u32 })", "Some(Made { min })")
+    t.sub(r"Some\(Made \{ min, cells: used as u32(, \w+)? \}\)", r"Some(Made { min\1 })")
     assert "guard" not in t.s.lower() and "Tab" not in re.sub(r"[Tt]ables?|TABLES", "", t.s), "fast.rs: something of the checks is left"
     (joined / "fast.rs").write_text(old_rust(t).s)
 
@@ -167,7 +170,12 @@ def lanes(joined, marks):
             t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
             t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
             t.sub(r"`src/[^`]*` tests a builder by .*$", "`tests` compares a builder's output with the plain one's.")
-            t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
+            # libbzip2's arrays, which the plain builder reads: in the table, or on their own
+            if "pub struct Canon {" in t.s:
+                t.put("/// libbzip2's three arrays", "#[cfg(test)]\n/// libbzip2's three arrays")
+                t.put("impl Canon {\n", "#[cfg(test)]\nimpl Canon {\n")
+            else:
+                t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
             t.put("/// The slow builder: each entry decoded on its own by `walk`\n", "/// The slow builder: each entry decoded on its own by `walk`\n#[cfg(test)]\n")
             t.put("// SAFETY: every entry is written, from `walk`;", "#[cfg(test)]\n// SAFETY: every entry is written, from `walk`;")
             t.put("/// Whether a code of `l > 10` bits starts with the root index `w`\n", "/// Whether a code of `l > 10` bits starts with the root index `w`\n#[cfg(test)]\n")
@@ -197,7 +205,7 @@ extern "sysv64" {
 }
 
 ''')
-            macros = re.findall(r"^\.macro (\w+)", (HERE.parent / "lanes/src/lanes.s").read_text(), re.M)
+            macros = re.findall(r"^\.macro (\w+)", (FROM / "lanes/src/lanes.s").read_text(), re.M)
             macros.remove("THREE")
             t.put("@PURGE@", ", ".join(f'".purgem {m}"' for m in macros))
             t.put("pub const MOST: usize = 3;", "pub const MOST: usize = 2;")
@@ -309,7 +317,31 @@ struct State {""")
     t.s = "".join(parts)
     assert len(asserts) == 11 and "= const " not in t.s, asserts
     t.put("// what the aligned loads and stores rest on,", "// the numbers in the assembly\nconst _: () = {\n" + "".join(asserts) + "};\n// what the aligned loads and stores rest on,")
+    # Two changes that the kernel may have by the time this runs; then they are not made again, and this says so
+    if t.s.count("ten = in(reg) 10,"):
+        # one register fewer: where the frame pointer is kept, as Cargo's `dev` profile keeps it, there was none left
+        t.put('        "shrx {b:e}, {d:e}, {ten:e}",\n', '        "mov {b:e}, {d:e}",\n        "shr {b:e}, 10",\n')
+        t.put("        ten = in(reg) 10,\n", "")
+    else:
+        print("dense.rs: `strips` has the register to spare already")
+    if t.s.count(ASKED) == 1:
+        # the slow count is asked for by the first block of every worker, where the buffer grows
+        t.put(ASKED, "self.syms.len() - literals >= 4 * most && self.perhaps_long() > most && self.long_runs() > most\n")
+        t.put("    /// 64 for each word of the shipped front's bitmaps", PERHAPS + "    /// 64 for each word of the shipped front's bitmaps")
+    else:
+        print("dense.rs: `declined` no longer asks for the slow count as it did")
     (joined / "dense.rs").write_text(old_rust(t).s)
+
+
+ASKED = "self.syms.len() - literals >= 4 * most && self.long_runs() > most\n"
+PERHAPS = '''    /// No fewer than `long_runs`: the literals with four run symbols after them (three are 14 rows at most), all looked at alike
+    fn perhaps_long(&self) -> usize {
+        let Some(n) = self.syms.len().checked_sub(4) else { return 0 };
+        let [a, b, c, d, e] = [0, 1, 2, 3, 4].map(|k| &self.syms[k..k + n]);
+        (0..n).map(|i| usize::from((a[i] > 1) & (b[i] < 2) & (c[i] < 2) & (d[i] < 2) & (e[i] < 2))).sum()
+    }
+
+'''
 
 
 HAND_OVER = '''impl Dense {
@@ -673,9 +705,11 @@ if __name__ == "__main__":
     a.add_argument("--on", type=pathlib.Path)
     a.add_argument("--marks", action="store_true")
     a.add_argument("--probe", action="store_true")
+    a.add_argument("--kernels", type=pathlib.Path, default=FROM)
     a.add_argument("--stock", action="store_true")
     a.add_argument("--patches", action="store_true")
     a = a.parse_args()
+    FROM = a.kernels.resolve()
     with tempfile.TemporaryDirectory(prefix="join-") as tmp:
         tmp = pathlib.Path(tmp).resolve()
         if a.patches:
