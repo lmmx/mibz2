@@ -1,0 +1,24 @@
+base, x4, 10 threads: medians {'read': 1.414, 'write': 1.84, 'both': 3.254, 'ms': 127.051, 'user': 963.034, 'sys': 254.844, 'flt': 219042.0}
+R1 1.414 in 0.93 1.45
+R2 1.84 in 1.45 1.95
+R3 3.254 in 2.4 3.3
+S1 1.414 in 1.05 1.65
+S2 1.84 in 1.6 2.1
+S3 3.254 in 2.7 3.7
+R4, R5 void; 8 threads (streaming route): {'read': 2.307, 'write': 2.24, 'both': 4.547}
+A2 - base read [172.13, 153.93, 190.32] MB = 2886 lines a block
+A2 - base write [-21.09, -27.5, -14.68] MB = -354 lines a block
+A2 - base both [151.03, 126.68, 175.38] MB = 2532 lines a block
+A2 - base ms [1.16, 0.1, 2.22]  
+A2 - base user [9.34, -4.65, 23.32]  
+A2 - base sys [2.97, -7.71, 13.65]  
+A2 - base flt [-831.17, -1034.32, -628.01]  
+S4 (A2 - base reads within 80 MB): MISS
+scratch refetched a block, if input is read 1x: 19211 lines
+scratch refetched a block, if input is read 2x: 18416 lines
+default call_ms [0.56, 0.24, 0.88]
+default user_us [9.59, 4.55, 14.63]
+default sys_us [-1.43, -5.12, 2.27]
+jcc32 call_ms [0.54, 0.13, 0.95]
+jcc32 user_us [7.74, 2.51, 12.97]
+jcc32 sys_us [-0.16, -4.59, 4.27]

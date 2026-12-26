@@ -7,7 +7,8 @@ Full returns, including every objection, are in `../waves/`.
 
 | mechanism | x4 | what decides it |
 |---|--:|---|
-| **Stage pools: scratch lent by the stage, not owned by the worker** (mix-1, mix-2) | +0.5 to +3.0 on simulated lines, 0.3 at the lowest prices on record | Built, exact, passed its count lines: `../proto/README.md`. The i9 has not priced a line, and #4104's traffic run has not confirmed the count. |
+| **Stage pools: scratch lent by the stage, not owned by the worker** (mix-1, mix-2) | +0.1 to +1.7, centre +0.9, at the i9's own line price (`../TRAFFIC.md`) | Built, exact, passed its count lines: `../proto/README.md`. The i9's traffic fits the replay's least favourable policy. Its count needs its own i9 reading. |
+| **Claim dead scratch with one fill just before it is written** (ClaimDead, `paid-inversion-climb`, stopped 24 December) | unpriced; wave 4 | Reopened: its stop rested partly on an unmeasured premise, that a user-mode fill does not read the line. #4104's i9 run measured it, by removing such a fill. |
 | **2 MiB output pages** (pages-2, outsider-1, huge-1) | -9 to +16, centre about +8; 0 where admission refuses | The time of one owned 2 MiB first touch on the i9 beside nine busy workers, and whether it boots with `init_on_alloc`. The owner's three conditions bar i9 time. See below. |
 | **Idle workers empty retired scratch with `MADV_DONTNEED`** (edges-2, from pages-1) | -0.3 to +1.8, centre +0.5 | How much faster nine threads empty pages than one, on the i9. Four CPUs cannot say: 1.3 to 1.4 times with three threads here, and it needs 1.7. New unsafe on allocator memory. |
 
