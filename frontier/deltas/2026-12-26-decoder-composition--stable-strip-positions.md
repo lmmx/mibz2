@@ -37,4 +37,4 @@ pairs or ordinals. All ten-thread streams and 1,606 faults exact.
 K84 STOP. H81 held −.607/−.379% vs −.36% over X72, cum
 −3.41/−3.38% vs stock. P67 bounds the inlined S install.
 36 prices fd22fd37a. V91/V92 4587902c1 issue B on L and skip
-the S scan. Next check the full relabeling and worker cost.
+the S scan. Both exact but lose on nodes. Next test P71 roots.
