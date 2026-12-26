@@ -30,8 +30,8 @@ def compare(x, y, label, layout, correction=(0., 0.)):
             f"{double:.9f}", *(y[k]-x[k] for k in EVENTS)]
 
 
-def training(where, layouts, copy_units=0.):
-    base = HERE / "results/P0"
+def training(where, layouts, copy_units=0., base=None, extra=None):
+    base = base or HERE / "results/P0"
     rows = []
     for layout in layouts:
         def parts(root):
@@ -44,6 +44,7 @@ def training(where, layouts, copy_units=0.):
         groups["through-seal"] = ["coordinates", "nodes", "eliminate", "bottom", "seal"]
         groups["wire+edit"] = ["wire", "edit"]
         groups["middle"] = list(stock)
+        groups.update(extra or {})
         for label, keys in groups.items():
             before = addition([stock[k] for k in keys])
             after = addition([test[k] for k in keys])
@@ -52,13 +53,13 @@ def training(where, layouts, copy_units=0.):
     return rows
 
 
-def workers(where, work, arm, layouts, splits, copy_units=None):
+def workers(where, work, arm, layouts, splits, copy_units=None, control='stock'):
     raw, rows, checks = [], [], []
     for split in splits:
         for layout in layouts:
             controls = []
             expected = None
-            for src in ("stock", arm):
+            for src in (control, arm):
                 name = f"{src}-worker-{layout}"
                 stem = name+"-"+split
                 check = (work/(stem+".check")).read_text().strip()

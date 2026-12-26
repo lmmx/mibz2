@@ -116,7 +116,8 @@ def main():
     p.add_argument("--layouts", default="DJ")
     a = p.parse_args()
     raw, parts, audit, hashes = [], [], [], []
-    if a.arm == "w1":
+    plain = a.arm in ("w1", "q3", "b4", "s10")
+    if plain:
         LABEL["capture"] += "::<true>"
         LABEL["edit"] += "::<true>"
         del LABEL["wire-aa"]
@@ -126,7 +127,7 @@ def main():
         stem = f"{name}-{a.input}-{a.end}"
         check = (a.work / f"{stem}.check").read_text()
         assert f"{a.end} blocks, " in check, check
-        audit += code(a.work, name, layout, plain=a.arm == "w1")
+        audit += code(a.work, name, layout, plain=plain)
         cg = a.work / f"{stem}.cg"
         names, totals = arcs(cg)
         hashes.append([layout, sha((a.work / "bin" / name).read_bytes()),
