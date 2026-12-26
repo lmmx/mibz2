@@ -5,11 +5,11 @@
   "custodian": "80c505328c7cde0a",
   "custody_deadline": "2026-12-26T23:27:47Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; peer 1 independent-clone preflight verified, Rust 1.99.1 and Lean 4 warmed; admitting peers 2-6 concurrently; shared preference: mathematical and algorithmic basis of separator-parse inverse BWT (SPI); native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 6, no refill; all 6 admitted in own clones after peer 1 preflight and Rust 1.99.1 + Lean 4 + numpy/lbzip2 warm; shared preference: mathematical and algorithmic basis of separator-parse inverse BWT (SPI), Lean reference semantics/laws, structural reductions, refutation and proof-and-price synthesis vs 9.80 ms x1 net bar (no Claude W2 duplication, no Claude campaign edits, no production merges, no heavy CI/i9); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-26T21:27:47Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-26T21:28:30Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-26T21:36:08Z"
 }
