@@ -43,4 +43,5 @@ The 260 k above is for two full blocks of nearly equal length. Wikidata's full b
 
 - The driver must therefore pass over the tiny blocks. Pairing neighbours would throw away most of the second lane's gain.
 - The end of the file, four copies and ten workers claiming in order: pairing to the last block saves 6.45 ms, stopping when a pair a worker is left 6.61, no loss at all 6.57. The rule at the end is worth about 0.1 ms.
-- **H with T, for the whole file: about 6.5 ms, not 6.9.** One lane alone, which needs no pairing at all: 3.7 ms. Still a model price.
+- ~~H with T, for the whole file: about 6.5 ms, not 6.9.~~ That took block 73's 652 k as the shipped mean. Priced over 19 blocks of all sizes the shipped stage is 699 k a full block, the pair 314 k:
+  386 k saved, **7.0 ms** with the end of the file (`J-join.md`). One lane alone, by the same means: about 248 k, 4.6 ms. Still model prices.

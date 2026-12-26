@@ -1,6 +1,6 @@
 //! usage: price WHAT FILE BLOCKS INDEX...: one stage by itself on each block listed, for `trace` and `sim`; mark 9 is the last block's
 //! and 109 the others'. WHAT: `loop` the shipped fill, `rows` this one; `scan` Open's question by the shipped scan, `count` and
-//! `bound` by vectors (once each).
+//! `bound` by vectors (once each). `loop:N` and `rows:N`: only the first records of a block, N rows of them or a few more.
 use cfe_ordinary::{admit, rows};
 use mibz2::cfe::{mark, on, within_cap, Records, Syms};
 
@@ -11,11 +11,17 @@ fn main() {
     let bits: Vec<Vec<u64>> = list.lines().map(|l| l.split_whitespace().map(|x| x.parse().unwrap()).collect()).collect();
     let picked: Vec<usize> = a[3..].iter().map(|x| x.parse().unwrap()).collect();
     let mut r = Records::default();
+    let (what, first) = a[0].split_once(':').map_or((a[0].as_str(), usize::MAX), |(w, n)| (w, n.parse().unwrap()));
     let mut out: Vec<u32> = Vec::with_capacity(900_064);
     let mut sum = 0u64;
     let syms: Vec<Syms> = picked.iter().map(|&b| Syms::read(&d, bits[b][2], bits[b][1] as u32).unwrap()).collect();
     for (i, s) in syms.iter().enumerate() {
         r.front(s).unwrap();
+        if first < r.n {
+            let mut rows = 0;
+            let v: Vec<u16> = r.records().iter().copied().take_while(|x| std::mem::replace(&mut rows, rows + usize::from(x & 255)) < first).collect();
+            r.made(&v);
+        }
         let (n, p, next) = (r.n, s.orig_ptr(), r.next());
         let v = r.records();
         let m = 256_000.min((n as u64 * 27 / 100) as u32);
@@ -26,7 +32,7 @@ fn main() {
         mark(9);
         // SAFETY: the front's records; the CPU has AVX2
         unsafe {
-            match a[0].as_str() {
+            match what {
                 "loop" => r.fill_trusted(next, &mut out),
                 "rows" => rows::fill(v, n as u32, next, &mut out),
                 "scan" => sum += u64::from(within_cap(v, p, m, 16_384)),

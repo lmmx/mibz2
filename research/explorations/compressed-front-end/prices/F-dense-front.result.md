@@ -1,4 +1,4 @@
-# Result F: dense literal front (builder's report; the independent attack is running)
+# Result F: dense literal front (built and attacked: stands; small repairs under way)
 
 Against `F-dense-front.md`, frozen at 02aa7023a and left as it was. Model cycles from traces of code that ran, each block after the block before it. Nothing was timed.
 
@@ -26,4 +26,15 @@ Huffman prices (shipped stage 73; lean lanes, `u32 v4` and `u16 A2` on 73+75) mo
 
 Front 377-380 k and Huffman stage 372 k less a block (T's part is inside the second): about 750 k, 13.9 ms at the forecasts' rate of 0.0185 ms per 1,000 cycles, before any discount and without the cost of pairing blocks. The red
 team discounted wave 1's undiscounted sum by about a quarter. **A model price, to be replaced by the join and then by a timing on the i9.**
-Later: over the whole file and with pairing counted, H with T is 6.5 ms and not 6.9 (`H-lean-lanes.result.md`), so the three come to about 13.5 ms before any discount.
+Later: block means over the whole file are in `J-join.md`: 743 k a block for the three before what the join costs, 13.6 ms before any discount.
+
+## The attack: stands
+
+- **No wrong output, no wrong refusal, no bad access** on any admitted block with valid symbols: some 1.3 M made blocks aimed at the seams (alphabets of every size, ranks 30-34 and at the list's end, queues at their chunk ends, several
+  multiples of 2^16, primary rows in and beside strips, the class borders within 3 rows), compared with the shipped front; memcheck with guards between all arrays; five planted faults caught. The decoder copy gives the right CRC on
+  Wikidata, `librustc_driver`, `cargo` and text.
+- **Price reproduces**: 417.0 k and 797.3 k; the null arm 797.6 k. It holds under perfect prediction, without cache misses, with a dearer restart and with the jump erratum.
+- **Correction: block 73 is one of its best blocks.** Over 19 blocks the ratio is 0.52 to 0.59, and a fit gives 357 k for the mean of the 232 blocks it takes, 795 k down to 438 k: **6.6 ms and not 7.0**. Still above the forecast's 5.3 (4.0-6.3).
+- `librustc_driver` and `cargo`, where the front is admitted: 0.63 to 0.68, since they have 3.5 to 4.7 thousand ranks of 32 and more a block, against 1.0 thousand on Wikidata. It takes 21 blocks of `librustc_driver`, 3 of `cargo` and none of text.
+- Repairs asked for, none of them a fault found in a run: pointers derived so that the aliasing rules hold, a compile-time check of an alignment and of the slack in two arrays. With `short_of_rows` true it would cost about 16 k more.
+- What is left in this form: at most about 12% (slots alone 354 k, perfect prediction 367 k). More must come from outside the loop.

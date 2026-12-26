@@ -126,13 +126,8 @@ impl Maker {
     /// symbols if `pairs` and up to three if `triples` too. Every set of lengths of 1 to 20 is taken, complete or not; another length
     /// panics.
     pub fn build<L: Layout>(&mut self, t: &mut Tab<L>, lens: &Lens, alpha: usize, pairs: bool, triples: bool) {
-        self.build_by::<L, false>(t, lens, alpha, pairs, triples);
-    }
-
-    #[inline(always)]
-    pub(crate) fn build_by<L: Layout, const LEVELS: bool>(&mut self, t: &mut Tab<L>, lens: &Lens, alpha: usize, pairs: bool, triples: bool) {
         // SAFETY: a `Tab` has the room that `Parts` asks for (`Tab::parts`)
-        let m = unsafe { self.parts_by::<L, LEVELS>(t.parts(), lens, alpha, pairs, triples) }.expect("lengths of 1 to 20");
+        let m = unsafe { self.parts::<L>(t.parts(), lens, alpha, pairs, triples) }.expect("lengths of 1 to 20");
         (t.cells, t.min, t.alpha) = (m.cells, m.min, alpha as u32);
     }
 
@@ -141,14 +136,9 @@ impl Maker {
     /// # Safety
     /// `Parts` says what must be writable.
     pub unsafe fn parts<L: Layout>(&mut self, p: Parts, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
-        self.parts_by::<L, false>(p, lens, alpha, pairs, triples)
-    }
-
-    #[inline(always)]
-    unsafe fn parts_by<L: Layout, const LEVELS: bool>(&mut self, p: Parts, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
         assert!((3..=258).contains(&alpha));
         // the features were found when `self` was made
-        build::<L, LEVELS>(p, &mut self.0, lens, alpha, pairs, triples)
+        build::<L>(p, &mut self.0, lens, alpha, pairs, triples)
     }
 
     /// Whether nothing was written between the tables
@@ -367,7 +357,7 @@ unsafe fn strike(table: *mut u32, bits: u32, odd: &[Odd; 2]) {
 /// SAFETY: as for [`Maker::parts`]; `alpha` is 3 to 258 and the processor has the features
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt")]
-unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
+unsafe fn build<L: Layout>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
     const {
         assert!(L::SYMBOL & 31 == 0 && L::HIGH & 31 == 0 && L::STEP % 32 == 0);
         assert!(L::PLACE[0] >= 0 && L::PLACE[1] >= 0 && L::PLACE[2] >= 0);
@@ -542,28 +532,15 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
 
             // ---- `two` and `alone`: the same way
             let bits = 10 - min;
-            if LEVELS {
-                zeros(two, two.add(32));
-                for bits in min..=bits {
-                    // (narrow levels first: a level's overshoot lies in the next one's place)
-                    let to = two.add(1 << bits);
-                    let p = level::<32, false>(to, to, bits, own[1], at.as_ptr(), third);
-                    zeros(to.add(p), to.add(1 << bits));
-                    if short {
-                        strike(to, bits, &odd);
-                    }
-                }
-            } else {
-                let (to, single) = (two.add(1 << bits), alone.add(1 << bits));
-                let p = level::<32, true>(to, single, bits, own[1], at.as_ptr(), third);
-                zeros(to.add(p), to.add(1 << bits));
-                zeros(single.add(p), single.add(1 << bits));
-                if short {
-                    // (`halve` never takes one of these from `alone`: their entries in `two` are 0, so not too long)
-                    strike(to, bits, &odd);
-                }
-                halve::<true>(alone, two, bits);
+            let (to, single) = (two.add(1 << bits), alone.add(1 << bits));
+            let p = level::<32, true>(to, single, bits, own[1], at.as_ptr(), third);
+            zeros(to.add(p), to.add(1 << bits));
+            zeros(single.add(p), single.add(1 << bits));
+            if short {
+                // (`halve` never takes one of these from `alone`: their entries in `two` are 0, so not too long)
+                strike(to, bits, &odd);
             }
+            halve::<true>(alone, two, bits);
         } else {
             zeros(two, two.add(2 << (10 - min)));
         }

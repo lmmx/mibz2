@@ -26,12 +26,11 @@ def edit(root, name, changes):
 
 # ---- both copies: marks inside the inversion, and the private functions a candidate is compared with
 # 8 the question whether Open may take the block, 9 the fill, 10 the walk; 3 the rest of the inversion
-SCAN = "            && !within_cap(recs, p, LIMIT, cap)\n"
 assert (base / "src/open.rs").read_text().count("!within_cap(recs, p, LIMIT, cap)") == 3
 edit(base, "open.rs", [
-    ("within_cap(recs, p, LIMIT, cap)", "asked(recs, p, LIMIT, cap)", 3),
+    ("within_cap(recs, p, LIMIT, cap)", "marked_scan(recs, p, LIMIT, cap)", 3),
     ("fn within_cap(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {",
-     '''fn asked(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
+     '''fn marked_scan(records: &[u16], p: u32, limit: u32, cap: Cap) -> bool {
     crate::cfe::mark(8);
     let x = within_cap(records, p, limit, cap);
     crate::cfe::mark(3);

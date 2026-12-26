@@ -1,0 +1,4 @@
+shipped: loop 609.3 k (fit [5.15 0.88], largest miss 58 k), rest 90.2 k, stage 699.4 k; 19 blocks priced
+lean pair: loop 291.8 k a block (fit [4.68 4.43 0.45], largest miss 47 k a pair), header 12.8 k, tables 9.3 k, stage 313.9 k; 19 pairs priced
+saves 386 k a full block: 7.13 ms by 0.0185 ms a thousand cycles, before the end of the file (about 0.1 ms)
+sample means, no fit: shipped loop 702.7 k, lean loop 336.1 k a block

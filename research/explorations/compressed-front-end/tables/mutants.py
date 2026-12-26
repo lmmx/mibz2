@@ -34,6 +34,9 @@ CHANGES = [
     ("nothing written where a group of four reads past the short codes", "while i < at[11] as usize + 4 {", "while i < at[11] as usize {"),
     ("the order written a vector too far", "for i in 0..alpha.div_ceil(16) {", "for i in 0..alpha.div_ceil(16) + 1 {"),
     ("lengths past the alphabet not cleared", "x = _mm256_and_si256(x, _mm256_loadu_si256(MASK", "let _ = _mm256_and_si256(x, _mm256_loadu_si256(MASK"),
+    # what only `mem` can see, and what it must see by itself
+    ("mem alone: a byte read past the lengths", "let (mut a, mut b) = (zero, zero);", "let (mut a, mut b) = (zero, zero);\n    std::ptr::read_volatile(len.add(288));"),
+    ("mem alone: an entry that depends on what the scratch held", "zeros(third, third.add(2 << (10 - 2 * min)));", ""),
 ]
 shutil.rmtree(copy, ignore_errors=True)
 shutil.copytree(here, copy, ignore=shutil.ignore_patterns("with-lanes", "inplace"))
@@ -53,7 +56,7 @@ for name, a, b in [("nothing", "", "")] + [c for c in CHANGES if only in c[0]]:
     r = subprocess.run(["cargo", "build", "--release", "-j", "2", "--offline", "--features", "guard", "--bin", "check", "--bin", "seams", "--bin", "mem"], cwd=copy, env=env, capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
     said = ""
-    for c in CHECKS:
+    for c in CHECKS[len(random) + 1 :] if name.startswith("mem alone") else CHECKS:
         r = subprocess.run(c, capture_output=True, text=True)
         out = (r.stderr + r.stdout).split("\n")
         # `mem` says itself what came out undefined

@@ -200,3 +200,11 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
     }
     tt.set_len(n as usize);
 }
+
+/// Whether this fill is the better one for a block of `records` records in `n` rows. It does the same work for every row, and the
+/// shipped loop does little for the rows of a long run.
+pub fn takes(records: usize, n: usize) -> bool {
+    n < MOST && records * LEAST >= n
+}
+/// (`takes`) a record for this many rows or fewer
+const LEAST: usize = 16;

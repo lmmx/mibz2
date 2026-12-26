@@ -345,12 +345,11 @@ impl Builder for Shipped {
     }
 }
 
-/// `LEVELS`: the narrow levels of the two-symbol table from the suffix tables too, not by halving
-struct Fast<L: Layout, const LEVELS: bool>(Box<[Tab<L>; 6]>, fast::Maker);
-impl<L: Layout, const LEVELS: bool> Builder for Fast<L, LEVELS> {
+struct Fast<L: Layout>(Box<[Tab<L>; 6]>, fast::Maker);
+impl<L: Layout> Builder for Fast<L> {
     #[inline(never)]
     fn build(&mut self, g: usize, lens: &Lens, alpha: usize, most: usize) {
-        self.1.build_by::<L, LEVELS>(&mut self.0[g], lens, alpha, most > 1, most > 2);
+        self.1.build(&mut self.0[g], lens, alpha, most > 1, most > 2);
     }
     fn root(&self, g: usize) -> &[u32] {
         &self.0[g].root
@@ -394,10 +393,9 @@ pub fn by_name(n: &str) -> Box<dyn Builder> {
     let maker = || fast::Maker::new().expect("AVX2, BMI1, BMI2 and LZCNT");
     match n {
         "shipped" => Box::new(Shipped::default()),
-        "wide" => Box::new(Fast::<Wide, false>(Default::default(), maker())),
-        "lean" => Box::new(Fast::<Lean, false>(Default::default(), maker())),
+        "wide" => Box::new(Fast::<Wide>(Default::default(), maker())),
+        "lean" => Box::new(Fast::<Lean>(Default::default(), maker())),
         "flip" => Box::new(Lanes((0..6).map(|_| Room { root: [0; ROOT], len: [0; 256], sub: [0; 4356], limit: [0; 24], base: [0; 24], perm: [0; 272] }).collect(), maker())),
-        "levels" => Box::new(Fast::<Wide, true>(Default::default(), maker())),
         _ => panic!("no builder {n}"),
     }
 }

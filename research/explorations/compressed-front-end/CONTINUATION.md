@@ -31,8 +31,8 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
   If a directory is missing or half done, start that candidate again from its forecast and `waves/`.
   T and H are built, cheaper than forecast, attacked (both "stand after repair", no wrong output) and in repair; what must be
   repaired is listed in `prices/T-suffix-tables.result.md` and `prices/H-lean-lanes.result.md`. F is built and cheaper than its
-  forecast (`prices/F-dense-front.result.md`); its attack is running, then its repair.
-- By the model, over the whole file with pairing counted: H with T 6.5 ms, F 7.0 ms, before any discount. Not a timing.
+  forecast (`prices/F-dense-front.result.md`); its attack says it stands; small repairs are under way.
+- The join's forecast is frozen, no code yet: `prices/J-join.md`. Means over the file: H with T 7.0 ms, F 6.6 ms by the model, 13.6 together, about 10 to be expected. Not a timing.
 - Trace with `VALGRIND_OPTS=--vex-guest-chase=no` from here on.
 
 - Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`) is done: `prices/wave2-verdicts.md` has the ranking and the forecasts, **frozen**; two builds launched from them, `ordinary/` (admission and fill by rows) and `windows/` (R1, then R2). Texts: `waves/wave2.json`; programs: `waves/wave2-src/`.
@@ -55,7 +55,7 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 ## Next
 
 1. Join F, H and T: the whole front end for two blocks, priced from the first bit to the constructor's input, on a sample of full blocks.
-2. Freeze a forecast for the joined change in the decoder; put it into a copy of the decoder (never `src/` on this branch without a reason); run its test-suite there.
+2. Against `prices/J-join.md`: put the join into a copy of the decoder (never `src/` on this branch without a reason); run its test-suite there.
 3. Finish build wave 2, text and binaries, in the frozen order (`prices/wave2-verdicts.md`): `ordinary/` and `windows/`, each built, attacked, repaired.
 4. A build-free wave from the new baseline: the constructor's side of the interface and whatever has become the largest cost.
 
