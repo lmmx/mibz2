@@ -18,15 +18,15 @@ def rows(file):
 def coverage(work, out):
     training = {int(d["block"]):d for d in rows(P/"results/P7/counts.tsv") if d["rule"] == "D"}
     keep = "out attempt captured program n m strips spirals strip_cap edge_cap".split()
-    names = "strips n m hits removed_rows initial_bytes widest long_chains max_length".split()
-    extra = ["stop", "nodes", "steps", "bands", "old_bands", "edits"]
+    names = "strips n m hits removed_rows direct_bytes widest long_chains max_length".split()
+    extra = ["stop", "nodes", "steps", "bands", "old_bands", "edits","aa_changed","old_aa","new_aa","aa_rows"]
     blocks = []
     identities = []
     for src, prior in (("wiki","stock"), ("h06","distinct")):
         stock = rows(P/"results"/(prior+".tsv"))
         seen = None
         for l in "DJ":
-            stem = work/f"h10-{l}-{src}"
+            stem = work/f"h10aa-{l}-{src}"
             checked = stem.with_suffix(".tsv").read_bytes()
             diagnostics = stem.with_suffix(".path").read_bytes()
             if seen is not None:
@@ -35,7 +35,7 @@ def coverage(work, out):
             data = rows(stem.with_suffix(".tsv"))
             lines = diagnostics.decode().splitlines()
             paths = iter(lines[:-1])
-            identities.append([l,src,sha((work/"bin"/f"h10-census-{l}").read_bytes()),sha(checked),
+            identities.append([l,src,sha((work/"bin"/f"h10aa-census-{l}").read_bytes()),sha(checked),
                                sha(diagnostics),lines[-1]])
             capture = 0
             smaller = 0
@@ -55,14 +55,19 @@ def coverage(work, out):
                 assert all(d[x] == fields[x] for x in ("n","m","strips"))
                 kind, stop = next(paths).split()
                 assert kind == "SEALED"
+                key, changed, old_aa, new_aa, aa_rows = next(paths).split()
+                assert key == "COVER"
                 kind, m, prev, bands, end, edits = next(paths).split()
                 assert (kind,m,prev,bands,end) == ("CHECK",d["m"],old["bands"],d["bands"],d["out"])
                 fields.update(stop=stop,nodes=d["nodes"],steps=d["steps"],bands=bands,
-                              old_bands=prev,edits=edits)
+                              old_bands=prev,edits=edits,aa_changed=changed,old_aa=old_aa,new_aa=new_aa,aa_rows=aa_rows)
                 split = "distinct" if src=="h06" else "train" if k<217 else "held"
                 if split == "train":
                     for field, val in fields.items():
-                        if field in training[k]:
+                        if field == "stop":
+                            r = training[k]
+                            assert int(val) == int(r["stop"])-int(r["initial_bytes"])+int(r["direct_bytes"])
+                        elif field in training[k]:
                             assert training[k][field] == val, (k,field,training[k][field],val)
                 if l=="D":
                     blocks.append([split,k]+[int(fields[x]) for x in names+extra])

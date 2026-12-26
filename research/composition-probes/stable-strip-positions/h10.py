@@ -91,3 +91,11 @@ def apply(src, change, mode):
     text = file.read_text()
     file.write_text(text + entry + seal(text))
     (src/HINTS).write_text(hints)
+
+
+def compare_cover(src, change, mode):
+    assert mode == "census"
+    apply(src, change, mode)
+    change(src, "src/open.rs", """        assert_eq!(x.aa_band_starts, y.aa_band_starts);
+        assert_eq!(x.aa_bands, y.aa_bands);
+""", (HERE/"h10_aa.rs").read_text())
