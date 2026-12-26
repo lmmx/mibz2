@@ -1,0 +1,112 @@
+"""Prepare a disposable control/candidate source export. Never edit the checkout."""
+import argparse
+import os
+from pathlib import Path
+import shutil
+import subprocess as sp
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+BASE = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
+JCC = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
+OSF = "src/open/endpoint/out_scratch_flat.rs"
+
+
+def change(src, path, old, new):
+    file = src / path
+    text = file.read_text()
+    if text.count(old) != 1:
+        raise RuntimeError(f"{file}: expected a unique match for {old!r}")
+    file.write_text(text.replace(old, new))
+
+
+def outline(src):
+    """Make simulation boundaries explicit. No edit inside an unsafe kernel."""
+    change(src, OSF[:-3] + "/retained.rs",
+           "#[inline(always)]\n#[allow(clippy::too_many_arguments)]\npub(super) fn rank_nodes_from_edges",
+           "#[inline(never)]\n#[allow(clippy::too_many_arguments)]\npub(super) fn rank_nodes_from_edges")
+    for path, functions in {
+        "src/open.rs": ["    fn construct_ranks(", "    pub(crate) fn try_program_ranks("],
+        OSF: ["    fn induced_out_scratch_flat_with<L: Links>(", "    fn assign_bottom("],
+        "src/open/interval_rle.rs": ["pub(super) fn edited_length("],
+        "src/open/out_tail_tour/program.rs": ["    fn record(", "    pub(in crate::open) fn capture("],
+        "src/runs/ranks.rs": ["pub(crate) fn try_front("],
+        "src/placed/contiguous.rs": ["    fn plan(", "    fn finish("],
+    }.items():
+        for fn in functions:
+            change(src, path, fn, "#[inline(never)]\n" + fn)
+
+
+def census(src):
+    change(src, "src/open.rs", "let built = self.open.construct_ranks(ranks, work, k.avx2);",
+           """let built = self.open.construct_ranks(ranks, work, k.avx2);
+        crate::placed::contiguous::observe(ranks, built.as_ref().map(|x| x.0),
+            self.open.edges.capacity(), self.open.bands.capacity());""")
+    change(src, "src/placed/contiguous.rs",
+           "self.syms = b.syms;\n                            return Some(Plan {",
+           """SUCCESS.with(|x| x.set(true));
+                            self.syms = b.syms;
+                            return Some(Plan {""")
+    append(src, "src/placed/contiguous.rs", "observe.rs")
+
+
+def append(src, path, snippet):
+    with (src / path).open("a") as out:
+        out.write("\n" + (HERE / snippet).read_text())
+
+
+def export(src, mode, arm):
+    src.mkdir(parents=True, exist_ok=False)
+    with sp.Popen(["git", "archive", BASE, "--", "src", "tests", "examples",
+                   "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md",
+                   "benches"], cwd=ROOT, stdout=sp.PIPE) as pack:
+        sp.run(["tar", "-xC", src], stdin=pack.stdout, check=True)
+        assert pack.wait() == 0
+    if arm != "stock":
+        raise ValueError(arm)
+    if mode != "whole":
+        append(src, "src/placed/contiguous.rs", "visit.rs")
+        if mode == "census":
+            census(src)
+            change(src, "src/placed/contiguous.rs", "// WITNESS", "report(i, p.len, accepted);")
+        if mode == "sim":
+            outline(src)
+    shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
+    if mode == "whole":
+        change(src, "examples/strip_check.rs", '        "visit" => {',
+               '        #[cfg(any())]\n        "visit" => {')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("arm")
+    parser.add_argument("mode", choices=["whole", "visit", "census", "sim"])
+    parser.add_argument("layout", choices=["D", "J"])
+    parser.add_argument("--export-only", action="store_true")
+    args = parser.parse_args()
+    name = f"{args.arm}-{args.mode}-{args.layout}"
+    work = args.work.resolve()
+    src = work / "src" / name
+    export(src, args.mode, args.arm)
+    if args.export_only:
+        return
+    env = os.environ.copy()
+    for k in ["RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS", "CARGO_BUILD_TARGET_DIR"]:
+        env.pop(k, None)
+    if args.layout == "J":
+        env["RUSTFLAGS"] = JCC
+    target = work / "build" / name
+    out = work / "bin"
+    out.mkdir(exist_ok=True)
+    version = sp.check_output(["rustc", "-V"], env=env, cwd=src, text=True).strip()
+    assert version.startswith("rustc 1.99.1 (58cf8f9c3 "), version
+    print(f"{name}: {version} flags={env.get('RUSTFLAGS', '')}", flush=True)
+    sp.run(["cargo", "build", "--locked", "--release", "--target-dir", target,
+            "--example", "strip_check"], cwd=src, env=env, check=True)
+    shutil.copy(target / "release/examples/strip_check", out / name)
+    sp.run(["sha256sum", name], cwd=out, check=True)
+
+
+if __name__ == "__main__":
+    main()
