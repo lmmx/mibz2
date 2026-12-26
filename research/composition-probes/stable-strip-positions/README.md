@@ -424,3 +424,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P62](P62.md) exercises the exact slot bound for carrying the complete A link.
 - [Round 8](round8.md) and [36 prices](results/prices8/prices.md) for feeding the surviving merge.
 - [H81](H81.md), [K84](K84.md) and [P63](P63.md) trace attribution.
+- [P64](P64.md) checks stable positive I supply and both names for S.
