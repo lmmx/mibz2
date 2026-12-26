@@ -82,8 +82,10 @@ impl Front {
                 of[n] = of[live.len()];
                 self.rooms.push(l.room);
                 let syms = SymBuf { bytes: l.out, pos256: l.pos256 };
+                // (a lane reads zeros past the input's end, and leaves it to its caller to see that a block needed them)
+                let inside = l.d.len() as u64 * 8;
                 match (end, heads[j].take()) {
-                    (End::Whole(bit), Some(h)) => {
+                    (End::Whole(bit), Some(h)) if bit <= inside => {
                         tally!(Lane);
                         let b = CompactSymbols {
                             crc: h.crc,

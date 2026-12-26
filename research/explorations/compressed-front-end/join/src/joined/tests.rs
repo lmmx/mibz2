@@ -95,6 +95,13 @@ fn shipped(data: &[u8], bit: u64, level: u32) -> Option<(CompactSymbols, u64)> {
     (!br.overran()).then(|| (b, br.bit_pos()))
 }
 
+/// Whether a block is whole only by the zeros that the readers see past the input
+fn past_the_end(data: &[u8], bit: u64, level: u32) -> bool {
+    let mut br = Bits::at(data, bit);
+    let item = block::read_item_compact_with_scratch(&mut br, level, SymBuf::default(), &mut ScanScratch::default());
+    matches!(item, Ok((CompactItem::Block(_), _))) && br.overran()
+}
+
 fn same(got: &Option<(CompactSymbols, u64)>, want: &Option<(CompactSymbols, u64)>, what: &str) -> bool {
     let (Some((g, a)), Some((w, b))) = (got, want) else {
         assert!(got.is_none(), "{what}: taken, and the shipped stage refuses it");
@@ -131,7 +138,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
     let mut rng = Rng(0x0dd_ba11);
     let mut front = Front::new(k).expect("able");
     let mut pool = Vec::new();
-    let (mut taken, mut refused) = (0, 0);
+    let (mut taken, mut refused, mut zeros) = (0, 0, 0);
     for case in 0..60 {
         let (enc, at) = two(&mut rng);
         for turn in 0..30 {
@@ -149,6 +156,11 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
                 }
             }
             let jobs = at.map(|(bit, level)| Job { data: &d[..], bit, level });
+            if turn == 29 {
+                // the last bits of the last block missing: they read as zeros, and may end the block
+                d = enc[..(shipped(&enc, at[1].0, at[1].1).unwrap().1 as usize - 1) / 8].to_vec();
+                zeros += usize::from(past_the_end(&d, at[1].0, at[1].1));
+            }
             let want = at.map(|(bit, level)| shipped(&d, bit, level));
             for (order, jobs) in [&jobs[..1], &jobs[1..], &jobs[..], &[jobs[1], jobs[0]][..]].into_iter().enumerate() {
                 if jobs.len() > LANES {
@@ -170,7 +182,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
             }
         }
     }
-    assert!(taken > 1_000 && refused > 1_000, "{taken} taken, {refused} refused");
+    assert!(taken > 1_000 && refused > 1_000 && zeros > 0, "{taken} taken, {refused} refused, {zeros} ended past the input");
 }
 
 /// Symbols of a block that the rank front may take: maximal runs over `kinds` bytes
