@@ -5,11 +5,11 @@
   "custodian": "ce80191feb47fb1c",
   "custody_deadline": "2026-12-26T19:22:07Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, no refill; shared preference: multicore scaling of public Rust decode_parallel toward 83.88 ms on Wikidata x4 (research branches only, no heavy CI/i9 dispatch/production merges/release changes); own-clone preflight passed on peer 1; peers 2..6 admitted; bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "pref swarm, owner bound 6, no refill; peer 6 verified terminally retired (branch research/decode-parallel-scaling-heterogeneity @ 2c63081a, hold released, depart exit 0, idle, no procs); peers 1..5 running; native archives=0; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-26T17:22:07Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-26T17:23:26Z"
+  "updated_at": "2026-12-26T18:03:27Z"
 }
