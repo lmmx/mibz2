@@ -3,7 +3,7 @@ import argparse
 import os
 from pathlib import Path
 import subprocess as sp
-from build import JCC, append, export
+from build import JCC, append, export, change
 
 p = argparse.ArgumentParser(description=__doc__)
 p.add_argument("work",type=Path)
@@ -16,6 +16,10 @@ export(src, "whole", a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm == "e7":
+    import e7
+    e7.cover(src,change,append)
+    section="dual_arrival_tests"
 else:
     raise ValueError(a.arm)
 env = os.environ.copy()

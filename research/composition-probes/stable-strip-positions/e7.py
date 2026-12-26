@@ -68,3 +68,32 @@ def apply(src, change, mode):
     text = target.read_text()
     target.write_text(text + entry + seal(text))
     (src/(OSF[:-3]+"/slots.rs")).write_text(slots)
+
+
+def cover(src, change, append):
+    """Count structural witnesses only in the property export."""
+    file = OSF[:-3]+"/slots.rs"
+    with (src/file).open("a") as f:
+        f.write("""
+std::thread_local! {
+    pub(super) static EVENTS: std::cell::Cell<[usize; 9]> = const { std::cell::Cell::new([0;9]) };
+}
+""")
+    old = "        if other_b == j {"
+    change(src, file, old, """        EVENTS.with(|t| {
+            let mut events = t.get();
+            for (k,yes) in [
+                other_b == j,
+                aw < bw,
+                aw > bw,
+                aw == bw && other_b != j,
+                y[2] != 0 && aw < bw,
+                (1..=900000).contains(&x[2]) && aw > bw,
+                other_a == px && aw <= bw && px!=0,
+                other_b == py && aw >= bw && py!=0,
+                (1..=900000).contains(&x[2]) && y[2]!=0,
+            ].into_iter().enumerate() { events[k] += usize::from(yes); }
+            t.set(events);
+        });
+""" + old)
+    append(src,OSF,"e7_tests.rs")
