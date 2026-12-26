@@ -418,6 +418,8 @@ campaign.
 
 ## 11. Files and witness commands
 
+- `ag-reconcile/witnesses/counterexample-columns.tar.xz` (+ sha256, README): every admissible-size counterexample
+  column cited in s4 and s6 (141-402, 901-903, 44, 45, 105), preserved from the scratchpad.
 - `ag-reconcile/<slug>.md` + `ag-reconcile/<slug>/`: one reader per checkpoint, with its Lean recompile, axiom audit,
   witnesses re-run on the campaign captures, primitive costs by evidence class and ledger map.
 - `ag-reconcile/RECONCILE.md`, `reconcile/cmd/{ledger.py, gather_witnesses.py, w2_patch_final_n.py, COMMANDS.sh}`,
