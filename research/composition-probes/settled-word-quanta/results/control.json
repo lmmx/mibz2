@@ -1,0 +1,74 @@
+{
+  "control": {
+    "blocks": 431,
+    "bytes": 209700196,
+    "crc_bytes": 209691304,
+    "edit_words": 11465,
+    "front_accepts": 232,
+    "hits": 12026,
+    "long": 1708051,
+    "long_bytes": 170455512,
+    "program_bytes": 209691304,
+    "programs": 233,
+    "visits": 26567581
+  },
+  "traces": {
+    "D": {
+      "ordered_dictionary_and_pages": "362b591251f1183edcd4b6e8e0ef615802fd74dd1bc7d621d7bd4d71e1acc573",
+      "rows": "76c09313ea70466c9ac1f187ad7b1f5b8dbc8f997a1101c287fdda06acdcf7d5"
+    },
+    "J": {
+      "ordered_dictionary_and_pages": "362b591251f1183edcd4b6e8e0ef615802fd74dd1bc7d621d7bd4d71e1acc573",
+      "rows": "76c09313ea70466c9ac1f187ad7b1f5b8dbc8f997a1101c287fdda06acdcf7d5"
+    }
+  },
+  "training_counts": {
+    "aa_bands": 20625,
+    "bytes": 105295270,
+    "checked_long": 2645,
+    "checked_long_bytes": 247845,
+    "checked_suffix": 47804,
+    "clmul_calls": 3161,
+    "crc_bytes": 105295270,
+    "crc_calls": 3162,
+    "crc_groups": 1643699,
+    "crc_steps": 1640538,
+    "crc_tail": 300838,
+    "dict_bytes": 7276570,
+    "edit_bytes": 696244,
+    "edit_tape_bytes": 675812,
+    "edit_visits": 6370,
+    "edit_words": 6370,
+    "front_accepts": 117,
+    "front_tries": 117,
+    "hits": 6448,
+    "interior_bands": 189,
+    "interior_recheck_bytes": 30611,
+    "literals": 10690030,
+    "live_long": 32752,
+    "live_long_bytes": 3999830,
+    "long": 835642,
+    "long_bytes": 86158697,
+    "over64": 327364,
+    "page_bytes": 29092352,
+    "pages": 56821,
+    "program_bytes": 105295270,
+    "raw_words": 184863,
+    "retained": 13042101,
+    "rle_input": 105298817,
+    "scan_bytes": 3349797,
+    "scan_long": 30691,
+    "scan_short": 53751,
+    "scan_windows": 262730,
+    "seal_long_bytes": 3349797,
+    "suffix_bands": 6330,
+    "visits": 13042101,
+    "zero": 2128
+  },
+  "training_ratios": {
+    "checked_long": 0.0031652310439159352,
+    "grouped_crc": 0.999064212476021,
+    "over64": 0.3917514916674844,
+    "scan": 0.031813366355392794
+  }
+}

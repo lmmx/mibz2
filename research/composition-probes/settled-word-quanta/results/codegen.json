@@ -1,0 +1,123 @@
+{
+  "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67",
+  "flags": {
+    "D": "",
+    "J": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
+  },
+  "arms": {
+    "release35-D": {
+      "pin": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+      "sha256": "030ca6abf74dd98f1e39c88e505591eddf7f76935b1db43eef66b77141e1b595",
+      "hot": {
+        "spell_inline_long_avx2": {
+          "address_mod64": 0,
+          "instructions": 153,
+          "pclmul": 0,
+          "ymm": 8,
+          "jcc": 12
+        },
+        "Program::emit": {
+          "address_mod64": 16,
+          "instructions": 415,
+          "pclmul": 0,
+          "ymm": 0,
+          "jcc": 50
+        },
+        "crc::clmul_update": {
+          "address_mod64": 32,
+          "instructions": 230,
+          "pclmul": 8,
+          "ymm": 0,
+          "jcc": 1
+        }
+      }
+    },
+    "release35-J": {
+      "pin": "de62367f42d7912b58bc93cbffe32e556aa2a11a",
+      "sha256": "18875054a07038df1509b4eaaf620cdf7b21c5f275a9cb4381c1879fe3690cde",
+      "hot": {
+        "spell_inline_long_avx2": {
+          "address_mod64": 0,
+          "instructions": 152,
+          "pclmul": 0,
+          "ymm": 8,
+          "jcc": 12
+        },
+        "Program::emit": {
+          "address_mod64": 32,
+          "instructions": 450,
+          "pclmul": 0,
+          "ymm": 0,
+          "jcc": 50
+        },
+        "crc::clmul_update": {
+          "address_mod64": 0,
+          "instructions": 246,
+          "pclmul": 8,
+          "ymm": 0,
+          "jcc": 1
+        }
+      }
+    },
+    "control-D": {
+      "pin": "935239c7f9eabd1a01b87fd8a29988d78bde0fb6",
+      "sha256": "a5ac4a5fea9a1f3ff7a98ad0cdd6f1d098b168cd2e3a4ada5e33cdd4236c9c3c",
+      "hot": {
+        "spell_inline_long_avx2": {
+          "address_mod64": 0,
+          "instructions": 153,
+          "pclmul": 0,
+          "ymm": 8,
+          "jcc": 12,
+          "same_normalized": true
+        },
+        "Program::emit": {
+          "address_mod64": 48,
+          "instructions": 415,
+          "pclmul": 0,
+          "ymm": 0,
+          "jcc": 50,
+          "same_normalized": true
+        },
+        "crc::clmul_update": {
+          "address_mod64": 0,
+          "instructions": 230,
+          "pclmul": 8,
+          "ymm": 0,
+          "jcc": 1,
+          "same_normalized": true
+        }
+      }
+    },
+    "control-J": {
+      "pin": "935239c7f9eabd1a01b87fd8a29988d78bde0fb6",
+      "sha256": "0f5102825e6981964a8afb1c8eb044a57c741a5802713393623f46dda8bf723d",
+      "hot": {
+        "spell_inline_long_avx2": {
+          "address_mod64": 0,
+          "instructions": 152,
+          "pclmul": 0,
+          "ymm": 8,
+          "jcc": 12,
+          "same_normalized": true
+        },
+        "Program::emit": {
+          "address_mod64": 32,
+          "instructions": 450,
+          "pclmul": 0,
+          "ymm": 0,
+          "jcc": 50,
+          "same_normalized": true
+        },
+        "crc::clmul_update": {
+          "address_mod64": 32,
+          "instructions": 246,
+          "pclmul": 8,
+          "ymm": 0,
+          "jcc": 1,
+          "same_normalized": true
+        }
+      }
+    }
+  }
+}
