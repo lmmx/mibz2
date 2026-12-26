@@ -592,6 +592,8 @@ def put_probe(tree):
          "        (&h.heads, h.in_out, h.used_chunks, &self.spill.next, &self.spill.cuts)\n    }\n\n"),
         ("src/joined/front.rs", "            if ranks::try_front(b, &mut shipped, &mut queues, k, false) != rows {\n",
          "            queues.resize(out.len(), 0);\n"),
+        ("src/joined/dense.rs", "                    widen(st, bytes);\n", "                    crate::joined::tally!(Wide64);\n"),
+        ("src/joined.rs", "        FewRows: \"", "        Plain: \"dense front: done a symbol at a time, chunks having run out\",\n        Wide64: \"dense front: gone on with 64 slots\",\n"),
     ):
         t = Text(path, (tree / path).read_text())
         t.put(old, new + old)
@@ -599,6 +601,8 @@ def put_probe(tree):
             t.put("                tally!(Differs);\n            }\n", "                tally!(Differs);\n            } else if rows.is_some() {\n"
                   "                assert!(interface(r, out) == interface(&shipped, &queues), \"what the constructor reads\");\n                tally!(Same);\n            }\n")
             t.s += PROBE
+        if "dense.rs" in path:
+            t.put("found = self.plain(b);\n", "crate::joined::tally!(Plain);\n            found = self.plain(b);\n")
         (tree / path).write_text(t.s)
 
 

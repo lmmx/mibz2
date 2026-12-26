@@ -1,4 +1,4 @@
-# Result F: dense literal front (built and attacked: stands; small repairs under way)
+# Result F: dense literal front (built, attacked and repaired; the final figures are at the end)
 
 Against `F-dense-front.md`, frozen at 02aa7023a and left as it was. Model cycles from traces of code that ran, each block after the block before it. Nothing was timed.
 
@@ -38,3 +38,23 @@ Later: block means over the whole file are in `J-join.md`: 743 k a block for the
 - `librustc_driver` and `cargo`, where the front is admitted: 0.63 to 0.68, since they have 3.5 to 4.7 thousand ranks of 32 and more a block, against 1.0 thousand on Wikidata. It takes 21 blocks of `librustc_driver`, 3 of `cargo` and none of text.
 - Repairs asked for, none of them a fault found in a run: pointers derived so that the aliasing rules hold, a compile-time check of an alignment and of the slack in two arrays. With `short_of_rows` true it would cost about 16 k more.
 - What is left in this form: at most about 12% (slots alone 354 k, perfect prediction 367 k). More must come from outside the loop.
+
+## After the repair (final)
+
+All six findings of the attack were confirmed and mended.
+
+| | shipped | attacked form | final |
+|---|---:|---:|---:|
+| block 73, cycles | 798 k | 418 k | **413 k** (1,386 k slots, 1,846 mispredicts) |
+| mean of the 232 Wikidata blocks it takes, by a fit over 32 priced ones | 793 k | 438 k | **433 k**: 361 k less, 6.7 ms by the forecast's rule |
+| `librustc_driver` 155 | 911 k | 608 k | 505 k |
+| `cargo` 36 | 1,154 k | 783 k | 666 k |
+| block 73 inside the decoder, front | 789 k | 423 k | 417 k |
+| the same, constructor | 1,652 k | 1,653 k | 1,657 k |
+
+- A block with many deep ranks changes to 64 slots at a batch's end. The rule was fitted to the blocks at hand: every admitted block of the other files changes, no Wikidata block does.
+- The kernel asks `admits` itself, because its memory safety rests on it. This is the outside audit's first finding (`J-reconciliation.md`).
+- `J-join.md` has 357 k for F (795 to 438); this is 4 k better. **The frozen figure is not changed for it.**
+- Exact on all corpus blocks and damaged copies, on some 600,000 made cases in eleven modes, and in the decoder copy. 19 of 22 planted faults caught; one of the others changes nothing and two each cover for the other.
+- Block 270, the one Wikidata block that both fronts refuse, now costs 52 k before it is refused (36 k shipped).
+- Open: no Miri; the unsafe code's review; the strip loop's fifteen registers (`pending/one-register-less.patch`).

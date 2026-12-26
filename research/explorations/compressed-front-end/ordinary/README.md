@@ -126,13 +126,52 @@ and 0.10 outright, so those that reach the fill are either under 1/64, where the
 
 Cycles in thousands / mispredictions in thousands. `rest` is the inversion's own work about the walk.
 
-PRICES
+| block | front | question | fill | walk | rest | finish | sum | slots |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| text 11, shipped | 1,633 / 17.1 | 1,134 / 6.4 | 1,431 / 29.4 | 4,261 / 4.9 | 843 / 13.4 | 1,121 / 10.0 | 10,421 / 81 | 24,050 |
+| text 11, asked once | 1,633 / 17.1 | 522 / 3.2 | 1,432 / 29.5 | 4,264 / 4.8 | 847 / 13.6 | 1,120 / 10.0 | 9,817 / 78 | 22,626 |
+| text 11, asked once, bound | 1,633 / 17.1 | 29 / 0.0 | 1,436 / 29.5 | 4,265 / 4.8 | 848 / 13.6 | 1,121 / 10.1 | 9,331 / 75 | 20,877 |
+| text 11, asked once, count | 1,633 / 17.1 | 38 / 0.0 | 1,433 / 29.3 | 4,264 / 4.7 | 848 / 13.7 | 1,117 / 9.9 | 9,334 / 75 | 20,906 |
+| text 11, fill by rows | 1,634 / 17.1 | 1,042 / 6.5 | 763 / 1.0 | 4,252 / 4.8 | 845 / 13.6 | 1,115 / 9.9 | 9,651 / 53 | 23,872 |
+| text 11, count and rows | 1,633 / 17.1 | 38 / 0.0 | 763 / 1.1 | 4,263 / 4.7 | 846 / 13.6 | 1,117 / 9.9 | 8,660 / 46 | 20,333 |
+| cargo 11, shipped | 8,584 / 174.6 | - | 2,598 / 21.6 | 4,380 / 4.9 | 302 / 3.6 | 359 / 3.7 | 16,223 / 208 | 37,023 |
+| cargo 11, asked once, count | 8,582 / 174.5 | - | 2,596 / 21.4 | 4,379 / 4.8 | 302 / 3.6 | 359 / 3.7 | 16,218 / 208 | 37,023 |
+| cargo 11, fill by rows | 8,590 / 174.8 | - | 1,370 / 0.8 | 4,384 / 4.8 | 301 / 3.6 | 360 / 3.7 | 15,004 / 188 | 33,589 |
+| cargo 11, count and rows | 8,589 / 174.9 | - | 1,370 / 0.8 | 4,374 / 4.8 | 302 / 3.6 | 359 / 3.7 | 14,995 / 188 | 33,589 |
+| text 21, shipped | 1,787 / 18.5 | 1,189 / 5.6 | 1,495 / 28.8 | 4,239 / 4.7 | 849 / 13.7 | 1,158 / 10.3 | 10,717 / 82 | 25,230 |
+| text 21, count and rows | 1,789 / 18.6 | 40 / 0.0 | 798 / 1.0 | 4,229 / 4.7 | 857 / 13.8 | 1,159 / 10.4 | 8,872 / 49 | 21,127 |
+| text 45, shipped | 2,352 / 20.8 | - | 1,811 / 28.0 | 4,273 / 4.9 | 720 / 11.7 | 969 / 11.6 | 10,126 / 77 | 24,165 |
+| text 45, count and rows | 2,352 / 20.8 | - | 951 / 1.0 | 4,266 / 4.8 | 728 / 11.7 | 969 / 11.6 | 9,267 / 50 | 22,715 |
+| cargo 20, shipped | 7,331 / 141.1 | - | 2,428 / 24.0 | 4,351 / 4.8 | 400 / 5.4 | 423 / 4.5 | 14,933 / 180 | 34,318 |
+| cargo 20, count and rows | 7,336 / 141.3 | - | 1,270 / 0.9 | 4,344 / 4.8 | 402 / 5.4 | 424 / 4.6 | 13,777 / 157 | 31,359 |
+| cargo 33, shipped | 2,761 / 48.2 | 1,658 / 12.7 | 1,205 / 20.5 | 4,166 / 4.7 | 369 / 1.5 | 666 / 0.3 | 10,825 / 88 | 25,906 |
+| cargo 33, count and rows | 2,763 / 48.4 | 53 / 0.0 | 735 / 1.2 | 4,163 / 4.8 | 369 / 1.5 | 666 / 0.3 | 8,748 / 56 | 21,051 |
+| rustc 3, shipped | 2,510 / 39.1 | 1,657 / 10.4 | 1,207 / 16.4 | 4,108 / 4.8 | 673 / 0.9 | 1,351 / 0.1 | 11,505 / 72 | 29,952 |
+| rustc 3, count and rows | 2,507 / 39.0 | 55 / 0.0 | 766 / 1.0 | 4,100 / 4.8 | 672 / 0.9 | 1,351 / 0.2 | 9,450 / 46 | 24,807 |
+| rustc 60, shipped | 8,942 / 184.0 | - | 2,667 / 20.1 | 4,422 / 4.8 | 313 / 4.0 | 367 / 4.1 | 16,712 / 217 | 38,172 |
+| rustc 60, count and rows | 8,949 / 184.5 | - | 1,412 / 0.7 | 4,419 / 4.9 | 316 / 4.0 | 367 / 4.1 | 15,462 / 198 | 34,535 |
+
+`slots` are the sum's, in thousands. The symbols come before all this: on text 11 the header and tables are 208 k and the lookups 1,928 k in every
+copy, so that block goes from 12,557 k to 10,798 k; `../ORDINARY.md` has 0.27 M and 6.33 M for cargo 11. The question in the `fill by rows` copy is the shipped
+scan, twice, compiled into a function of its own.
 
 The stages that were not changed keep their prices to within 1%, so nothing moved downstream.
 
 **A slower shared cache** (`l3=90`). The shipped fill hardly notices, as its mispredictions hide its misses; the fill by rows does.
 
-L3
+| `l3=90` | fill, shipped | fill by rows | question, shipped | counted | sum, shipped | both |
+|---|---:|---:|---:|---:|---:|---:|
+| text 11 | 1,447 | 876 | 1,136 | 57 | 13,215 | 11,576 |
+| text 21 | 1,512 | 914 | 1,192 | 61 | 13,497 | 11,768 |
+| text 45 | 1,828 | 1,076 | - | - | 12,933 | 12,184 |
+| cargo 11 | 2,615 | 1,522 | - | - | 19,053 | 17,964 |
+| cargo 20 | 2,444 | 1,414 | - | - | 17,776 | 16,751 |
+| cargo 33 | 1,229 | 851 | 1,663 | 80 | 13,406 | 11,436 |
+| rustc 3 | 1,233 | 879 | 1,662 | 82 | 13,939 | 11,996 |
+| rustc 60 | 2,684 | 1,567 | - | - | 19,577 | 18,458 |
+
+Its gain on text 11 falls from 668 k to 571 k and on cargo 11 from 1,228 k to 1,093 k. It writes the same lines of the table and misses the same ones; the
+missing stores wait in the store buffer, and here nothing else is there to wait for.
 
 ## Exactness
 
@@ -187,7 +226,9 @@ gathering is one store and a load a record; with every pointer in a register of 
 Rejected on paper: expanding in place in the table (as many stores, and lines split between them); 7-bit records with a rotation of bytes (the same store
 port, dearer steps); a lookup table of bytes widened at use (one more step on the port that is already full).
 
-BAND
+**The count for the band under 0.15 too** (feature `band`). Those blocks are asked by Open's own first pass, which is work well spent where the block is taken.
+On rustc 163, refused, the count saves both first passes: 37 k instead of 1,571 k. But 34 blocks of the corpora in that band are taken and would pay
+the count for nothing, and this one is refused. That comes to nothing, so it is not part of `both`.
 
 ## To repeat it
 

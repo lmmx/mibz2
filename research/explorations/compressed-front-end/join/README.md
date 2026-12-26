@@ -49,7 +49,7 @@ reserve 3.6 MB. In executables that is most blocks (34 of 39 in `cargo`, 148 of 
 |---|---|
 | no AVX2, BMI1, BMI2, LZCNT or POPCNT; kernels without AVX2; not x86-64 Linux; Miri; feature `front-ranks` off | no block is full, the pool is the shipped one |
 | tiny block, or all 256 byte values | shipped reader and front |
-| header that the lanes' reader does not take, a code that does not exist, too many symbols, an end past the input | shipped reader from the block's first bit, which decides what is wrong; the other block keeps its symbols |
+| header that the lanes' reader does not take, a code that does not exist, more symbols than the selectors cover, an end past the input | shipped reader from the block's first bit, which decides what is wrong; the other block keeps its symbols |
 | block not admitted by header and tables, or declined by the dense front | the records front, as when the shipped rank front declines |
 | fewer than 65,536 rows, or declined by the constructor | the records front, as shipped |
 | a block that nobody can plan | the attempt fails; the public call decodes the shipped way and reports its error |
