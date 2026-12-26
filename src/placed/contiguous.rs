@@ -147,7 +147,7 @@ impl Decoder {
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             if b.max_len >= 65_536 {
-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k) {
+                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
                     if n >= 65_536 {
                         let program = buf.program.get_or_insert_with(Box::default);
                         if let Some(len) = s.inverse.try_program_ranks(
@@ -790,7 +790,7 @@ mod pooled_contiguous_tests {
                 };
                 let wide = matches!(i, 1 | 2 | 4);
                 assert_eq!(!b.syms.pos256.is_empty(), wide, "stream {i}");
-                let taken = runs::ranks::try_front(&b, &mut ranks, &mut out, k);
+                let taken = runs::ranks::try_front(&b, &mut ranks, &mut out, k, false);
                 assert_eq!(taken.is_some(), on && !wide, "stream {i}");
                 let n = runs::front_compact(&b, &mut got, k).unwrap();
                 assert!(n >= 65_536 && taken.is_none_or(|t| t == n), "stream {i}");

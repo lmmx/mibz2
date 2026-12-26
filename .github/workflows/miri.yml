@@ -152,6 +152,7 @@ jobs:
           grep -q '^runs::ranks::tests::miri_front_ranks_stays_inside_its_buffers:' avx2-list.txt
           grep -q '^runs::ranks::tests::miri_front_ranks_declines_what_it_cannot_finish:' avx2-list.txt
           grep -q '^runs::ranks::tests::miri_front_ranks_counts_strips_before_it_reads_the_runs:' avx2-list.txt
+          grep -q '^runs::ranks::tests::miri_front_ranks_counts_a_short_blocks_rows:' avx2-list.txt
       - name: Miri, the compact AVX2 kernels
         env:
           RUSTFLAGS: -C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq

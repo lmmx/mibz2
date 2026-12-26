@@ -68,7 +68,7 @@
         {
           "name": "Scanner::next_compact",
           "file": "src/stream.rs",
-          "line": 195,
+          "line": 221,
           "role": "Streaming entry point on the dedicated scanner thread (1T and 10T streaming)."
         },
         {
@@ -297,19 +297,19 @@
         {
           "name": "runs::front_compact",
           "file": "src/runs.rs",
-          "line": 930,
+          "line": 925,
           "role": "Dispatches compact 1-byte symbol streams directly to run records `(byte, run_len)` plus symbol counts."
         },
         {
           "name": "runs::front_avx2_u8",
           "file": "src/runs.rs",
-          "line": 1126,
+          "line": 1153,
           "role": "AVX2 hot loop: 2-register 32-byte MTF front, `RUNA`/`RUNB` decoding via 64-bit masks, and run-record emission."
         },
         {
           "name": "runs::front_scalar_compact_with_syms",
           "file": "src/runs.rs",
-          "line": 1003,
+          "line": 1025,
           "role": "Portable scalar twin for non-AVX2/NEON hosts and Miri verification."
         },
         {
@@ -503,7 +503,7 @@
         {
           "name": "Kernel::construct_first_slot8",
           "file": "src/open.rs",
-          "line": 843,
+          "line": 894,
           "role": "Drives Pass 1 over compact run records using 8-byte `(cur, end)` queue descriptors (`Slot8`)."
         },
         {
@@ -1013,13 +1013,13 @@
         {
           "name": "wire_fwd_edges",
           "file": "src/open.rs",
-          "line": 1933,
+          "line": 1984,
           "role": "Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues."
         },
         {
           "name": "wire_xor_edges",
           "file": "src/open.rs",
-          "line": 1891,
+          "line": 1942,
           "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
         },
         {
@@ -1629,7 +1629,7 @@
         {
           "name": "decode_block_compact",
           "file": "src/lib.rs",
-          "line": 641,
+          "line": 665,
           "role": "1T calling-thread path that still calls `invert_runs` followed by separate `finish` (`rle::unrle` + `crc::crc32`)."
         },
         {

@@ -1,0 +1,219 @@
+{
+ "schema": "mibz2-film/1",
+ "machine": "Intel Core i9-10900K, 10 cores",
+ "bundles": {
+  "stream": {
+   "path": "release-scaling/run-20261224T134153Z.tar.gz",
+   "sha256": "7a7a48d8e55f4d286cce60aa8db3035727fc64927c22eceeeeb9d0c57b232c5c",
+   "what": "BzReader::parallel over a file, v0.5.36 and v0.5.35, and lbzip2 2.5"
+  },
+  "readers": {
+   "path": "release-scaling/in-memory-20261224T140039Z.tar.gz",
+   "sha256": "8cb424594aaea83bbc6cde335f65827493ef1b84174183c5d87eee487d81a4b6",
+   "what": "BzReader::parallel and BzReader::parallel_in_memory over the same bytes in memory, v0.5.36"
+  },
+  "whole": {
+   "path": "release-scaling/decode-parallel-20261224T142615Z.tar.gz",
+   "sha256": "62f2a7a68173eb1c34e72ee21e63a2e50fd9e9c598ae1a485523c40773a6778e",
+   "what": "decode_parallel, v0.5.36: peak memory"
+  },
+  "sizes": {
+   "path": "bench-contiguous-large-output-i9/20261223T235017Z-37026838bafb-batch-0000.tar.gz",
+   "sha256": "998d1c76e4e931675fc39fdfc1f4da625e940afc1ab038060e1a4f8130415a94",
+   "what": "decode_parallel by output size: v0.5.35, and commit 1deda13c4263, whose src/placed is v0.5.36's"
+  },
+  "pool": {
+   "path": "par-fused-lowt-i9/run-20261224T032225Z.tar.gz",
+   "sha256": "1d2ba2eda9b5bbc5d04f613fa0625e209a10cf885f00fb68345c462d292f5a4c",
+   "what": "parallel_in_memory at one to four threads: v0.5.36's route against v0.5.35's"
+  },
+  "touch": {
+   "path": "contended-first-touch/run-20261223T164557Z.tar.gz",
+   "sha256": "6239a09c05773b1be79e5d9f3012f1d150faa30447ba9a450c0d2fff4f50fed8",
+   "what": "page faults of one decode_parallel call, v0.5.35, whose route is v0.5.36's at this size"
+  },
+  "first": {
+   "path": "release-scaling/run-20261119T203443Z.tar.gz",
+   "sha256": "06862e3e9d02a5cd3beca83eae18ce8b42ead6870462d89932437a60dc53f5a6",
+   "what": "v0.5.7, the first release with the shorter walk, and v0.5.6"
+  },
+  "load": {
+   "path": "distillate-i9/run-20261218T105848Z.tar.gz",
+   "sha256": "b0d5f0f30f8dd99289aa3150d33950b0102e5fcbaf6e26dad0ada2fcba51d40e",
+   "what": "loads that each need the last one's answer, at random places in tables of several sizes"
+  },
+  "stages": {
+   "path": "research/cost-map/results/i9-stage-counters.json",
+   "sha256": "ef3b548090bdfadcee3bb5268341dde7648c9c5df12cddc4c8b836202754d049",
+   "what": "stage counters, v0.5.33"
+  }
+ },
+ "copy_bytes": 209700196,
+ "copy_compressed": 11854933,
+ "readers": {
+  "copies": 4,
+  "threads": [
+   1,
+   2,
+   4,
+   8,
+   10,
+   12,
+   16,
+   20
+  ],
+  "pinned": 10,
+  "stream": [
+   0.6291,
+   1.09,
+   3.2514,
+   5.6285,
+   5.694,
+   5.6338,
+   5.5673,
+   5.6638
+  ],
+  "stream_workers": [
+   0,
+   2,
+   3,
+   6,
+   7,
+   8,
+   8,
+   8
+  ],
+  "in_memory": [
+   1.0116,
+   1.9616,
+   3.6611,
+   6.7426,
+   7.7533,
+   7.6849,
+   7.7192,
+   7.6999
+  ],
+  "in_memory_read_10": 7.2621,
+  "stream_megabytes": 101,
+  "in_memory_megabytes": 91,
+  "stream_cores_busy": 6.62,
+  "in_memory_cores_busy": 9.52
+ },
+ "scanner": {
+  "milliseconds": 145.5,
+  "ceiling": 5.765,
+  "workers": 7,
+  "scan_cpu_s": 0.13,
+  "work_cpu_s": 0.716,
+  "version": "v0.5.33"
+ },
+ "whole": {
+  "threads": 10,
+  "limit_bytes": 1073741824,
+  "sizes": [
+   {
+    "copies": 1,
+    "bytes": 209700196,
+    "before": 5.3384,
+    "after": 5.384,
+    "megabytes": 271
+   },
+   {
+    "copies": 4,
+    "bytes": 838800784,
+    "before": 6.0829,
+    "after": 6.1086,
+    "megabytes": 944
+   },
+   {
+    "copies": 8,
+    "bytes": 1677601568,
+    "before": 3.0459,
+    "after": 6.2579,
+    "megabytes": 1835
+   }
+  ],
+  "megabytes_x4": 945
+ },
+ "changed": {
+  "copies": 1,
+  "stream_10": 0.9994,
+  "in_memory": [
+   0.5899,
+   0.5476,
+   0.5186,
+   0.8513
+  ]
+ },
+ "touch": {
+  "copies": 4,
+  "page_faults": 218329,
+  "output_pages": 204786,
+  "pool_page_faults": 4232
+ },
+ "load": {
+  "bytes": 4194304,
+  "nanoseconds": 11.34,
+  "cycles": 60.0,
+  "clock_ghz": 5.294
+ },
+ "process": {
+  "copies": 1,
+  "threads": [
+   1,
+   2,
+   4,
+   8,
+   10
+  ],
+  "mibz2_ms": [
+   226,
+   214,
+   73,
+   42,
+   42
+  ],
+  "lbzip2_ms": [
+   2510,
+   1335,
+   713,
+   513,
+   505
+  ]
+ },
+ "first": {
+  "version": "v0.5.7",
+  "before": "v0.5.6",
+  "threads": [
+   8,
+   10,
+   12,
+   16,
+   20
+  ],
+  "ratio": [
+   1.1078,
+   1.0728,
+   1.0813,
+   1.0743,
+   1.0913
+  ]
+ },
+ "costs": {
+  "version": "v0.5.33",
+  "copies": 4,
+  "threads": 1,
+  "cycles": 6009870284,
+  "share": {
+   "huffman": 11.186,
+   "mtf": 9.677,
+   "pass1": 10.599,
+   "induction": 14.956,
+   "wiring": 3.675,
+   "chase": 12.633,
+   "spelling": 13.319,
+   "settle": 20.5,
+   "other": 3.46
+  }
+ }
+}

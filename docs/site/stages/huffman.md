@@ -67,7 +67,7 @@ The hot path splits across four modules: stream-level orchestration in `src/stre
 <!-- stages:begin huffman-rust-table -->
 | Function | Source | Role |
 |---|---|---|
-| [`Scanner::next_compact`](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L195) | [src/stream.rs:195](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L195) | Streaming entry point on the dedicated scanner thread (1T and 10T streaming). |
+| [`Scanner::next_compact`](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | [src/stream.rs:221](https://github.com/lmmx/mibz2/blob/master/src/stream.rs#L221) | Streaming entry point on the dedicated scanner thread (1T and 10T streaming). |
 | [`read_item_compact_with_scratch`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | [src/block.rs:709](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L709) | Reads one block header, selector list, code lengths, and compact 1-byte symbol stream. |
 | [`decode_runs_bmi2`](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | [src/block.rs:256](https://github.com/lmmx/mibz2/blob/master/src/block.rs#L256) | BMI2 target-feature wrapper dispatching coalesced selector runs into `Huff::decode_run`. |
 | [`Huff::fill_lut`](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | [src/huff.rs:521](https://github.com/lmmx/mibz2/blob/master/src/huff.rs#L521) | Builds the 10-bit root lookup table packing up to K=3 symbols per entry. |

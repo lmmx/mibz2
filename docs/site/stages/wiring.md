@@ -85,8 +85,8 @@ Wiring is orchestrated by `wire_fwd_edges` and `wire_xor_edges` in `src/open.rs`
 <!-- stages:begin wiring-rust-table -->
 | Function | Source | Role |
 |---|---|---|
-| [`wire_fwd_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1933) | [src/open.rs:1933](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1933) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
-| [`wire_xor_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1891) | [src/open.rs:1891](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1891) | Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends. |
+| [`wire_fwd_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984) | [src/open.rs:1984](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1984) | Wires forward-only `links[row] = (next_row, word_code)` entries from sealed bands and Pass 1 queues. |
+| [`wire_xor_edges`](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942) | [src/open.rs:1942](https://github.com/lmmx/mibz2/blob/master/src/open.rs#L1942) | Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends. |
 | [`Reader::wire`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155) | [src/open/outq.rs:1155](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1155) | Drains per-byte `OutQ16` rank queues across chunks and writes forward links in 4/8-wide batches. |
 | [`XorReader::wire_xor`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073) | [src/open/outq.rs:1073](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L1073) | 4-wide XOR edge writer (`cell_xor_4x`) matching queue ranks against band destinations. |
 | [`fill_fwd_8`](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692) | [src/open/outq.rs:692](https://github.com/lmmx/mibz2/blob/master/src/open/outq.rs#L692) | Unrolled 8-row forward link pack writing `(dst, code)` pairs without per-row branches. |

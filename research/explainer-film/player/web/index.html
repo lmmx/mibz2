@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>First return: how mibz2 undoes bzip2</title>
+<style>
+  :root { --paper: #f5efe2; --ink: #211d17; --soft: #6b6355; --line: #cfc5b0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.5 "EB Garamond", Georgia, serif; }
+  main { max-width: 1280px; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.5rem; font-weight: 600; margin: 0 0 .75rem; }
+  #stage { position: relative; aspect-ratio: 16 / 9; border: 1px solid var(--line); background: var(--paper); }
+  #stage svg { display: block; width: 100%; height: 100%; }
+  #wait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--soft); }
+  .bar { display: flex; gap: .75rem; align-items: center; padding: .6rem 0; }
+  .bar input { flex: 1; min-width: 0; accent-color: var(--ink); }
+  button { font: inherit; color: inherit; background: none; border: 1px solid var(--ink); border-radius: 2px; padding: .35rem .9rem; min-height: 2.75rem; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #1f5fa8; outline-offset: 2px; }
+  output { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  ol { list-style: none; margin: .25rem 0 0; padding: 0; display: grid; gap: .25rem .75rem; grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr)); }
+  ol button { width: 100%; text-align: left; border-color: transparent; padding-left: .5rem; }
+  ol button[aria-current] { border-color: var(--ink); }
+  ol span { color: var(--soft); font-variant-numeric: tabular-nums; margin-right: .6rem; }
+  .full #stage { border: 0; }
+  main:fullscreen { background: var(--paper); max-width: none; display: flex; flex-direction: column; justify-content: center; }
+  main:fullscreen h1, main:fullscreen ol { display: none; }
+  main:fullscreen #stage { width: min(100%, calc((100vh - 5rem) * 16 / 9)); margin: 0 auto; border: 0; }
+</style>
+</head>
+<body>
+<main id="film">
+  <h1>First return: how mibz2 undoes bzip2</h1>
+  <div id="stage" role="img" aria-label="The film. What it says is in the line of text after the controls."><p id="wait">Loading the film</p></div>
+  <div class="bar">
+    <button id="play" type="button" disabled>Play</button>
+    <input id="seek" type="range" min="0" value="0" step="1" aria-label="Position in the film" disabled>
+    <output id="time">0:00</output>
+    <button id="full" type="button" disabled>Full screen</button>
+  </div>
+  <p id="said" aria-live="polite" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></p>
+  <ol id="chapters" aria-label="Chapters"></ol>
+</main>
+<script type="module" src="player.js"></script>
+</body>
+</html>
