@@ -384,3 +384,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
   supplies interior RLE1 hits all the way back to a retained row.
 - [P31](P31.md) restricts the witnesses to three ordered
   diagonal contacts, [P32](P32.md) checks the cost of the scan.
+- [P33](P33.md) tests the opposite projection against the existing terminal ranks.
