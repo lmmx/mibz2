@@ -30,9 +30,7 @@
   "bench-ordered-rank-j3-i9": {
    "paths": [
     "README.md",
-    "research/composition-probes/stable-strip-positions/i9",
-    "research/composition-probes/stable-strip-positions/w1.py",
-    "research/composition-probes/stable-strip-positions/w1.rs"
+    "research/composition-probes/stable-strip-positions"
    ],
    "builds": true
   },
