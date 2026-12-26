@@ -412,3 +412,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P54](P54.md) checks the cost of each merge decision and its continuation.
 - [P55](P55.md) models simultaneous consumption and overwriting of ordered descriptors.
 - [Revised selection](results/prices7b/prices.md), [X72](X72.md), [C71](C71.md).
+- [Four-list projection and proof](gaps.md), [P56](P56.md) cost attribution.
