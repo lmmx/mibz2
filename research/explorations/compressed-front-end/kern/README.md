@@ -16,7 +16,7 @@ Block 73 by the simulator's present rules (`results/shipped-alone-block73.txt`):
 of the blocks declined alone have every symbol inside the alphabet: the others the Huffman stage cannot make.
 
 Trace with `VALGRIND_OPTS=--vex-guest-chase=no`. Without it the tracer's Valgrind joins a short untaken path to the code before it
-and lists its instructions as run (here 230,000 that never were). The shipped front has no such place: 797 k cycles with it, 798 k without.
+and lists its instructions as run (193,000 in an earlier form of the kernel below). The shipped front has no such place: 797 k cycles with it, 798 k without.
 
 ## `dense`: the dense literal front (candidate F)
 
@@ -50,10 +50,11 @@ version of the loops. If the chunks run out, `plain` does the whole block a symb
 front does.
 
 **Admission.** Literals are counted before anything is written only where the symbols are many enough for the 16% test to fail; every other
-test is made after the last run, from the exact counts. The shipped count of strips from bitmaps is one less than the block's literals
-that head a strip, or equal if the last literal heads one, so it is had from the records. (A block refused late costs a whole pass where the shipped front refuses it
+test is made after the last run, from the exact counts. The shipped count of strips from bitmaps leaves out the run before the first
+literal and the last literal's, so it is had from the records. (A block refused late costs a whole pass where the shipped front refuses it
 after its bitmaps; a batch loop that has more strips than any construction takes stops at once.) The shipped estimate for a file's
-last block, `short`, is not here: the harness and the block-parallel driver pass `false`.
+last block, `short`, is not here: the harness and the block-parallel driver pass `false`, one other caller passes `true` and would keep the
+bitmaps for it.
 
 ### What its unsafe code rests on
 
@@ -74,20 +75,20 @@ last block, `short`, is not here: the harness and the block-parallel driver pass
 
 Model cycles, slots (thousands) and mispredicts, each block after the one before it. Shipped is `price shipped`.
 
-| block | runs | shipped | | | dense | | | ratio |
+| block | literals | shipped | | | dense | | | ratio |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | **73** | 64,630 | **797 k** | 2,583 | 6,691 | **418 k** | 1,415 | 1,749 | 0.52 |
 | 5 | 56,930 | 773 k | 2,385 | 7,799 | 429 k | 1,361 | 2,461 | 0.56 |
-| 20 | | 699 k | 2,173 | 6,820 | 384 k | 1,234 | 2,075 | 0.55 |
+| 20 | 53,087 | 699 k | 2,173 | 6,820 | 384 k | 1,234 | 2,075 | 0.55 |
 | 40 | 118,021 | 1,372 k | 4,618 | 9,467 | 790 k | 2,501 | 4,434 | 0.58 |
-| 52 | | 1,310 k | 4,596 | 6,966 | 733 k | 2,414 | 3,444 | 0.56 |
-| 65 | | 774 k | 2,525 | 6,268 | 401 k | 1,347 | 1,753 | 0.52 |
-| 130 | | 619 k | 1,974 | 5,464 | 331 k | 1,077 | 1,669 | 0.53 |
-| 145 | | 727 k | 2,297 | 6,703 | 395 k | 1,268 | 2,130 | 0.54 |
+| 52 | 122,470 | 1,310 k | 4,596 | 6,966 | 733 k | 2,414 | 3,444 | 0.56 |
+| 65 | 62,436 | 774 k | 2,525 | 6,268 | 401 k | 1,347 | 1,753 | 0.52 |
+| 130 | 47,958 | 619 k | 1,974 | 5,464 | 331 k | 1,077 | 1,669 | 0.53 |
+| 145 | 55,833 | 727 k | 2,297 | 6,703 | 395 k | 1,268 | 2,130 | 0.54 |
 | 160 | 71,526 | 805 k | 2,729 | 5,385 | 475 k | 1,482 | 2,905 | 0.59 |
 | 190 | 57,000 | 720 k | 2,349 | 5,841 | 377 k | 1,280 | 1,510 | 0.52 |
 | 225 | 49,209 | 613 k | 1,993 | 4,969 | 334 k | 1,085 | 1,719 | 0.54 |
-| 240 | | 651 k | 2,046 | 6,147 | 353 k | 1,164 | 1,689 | 0.54 |
+| 240 | 50,022 | 651 k | 2,046 | 6,147 | 353 k | 1,164 | 1,689 | 0.54 |
 | 375 | 85,984 | 1,096 k | 3,482 | 10,008 | 640 k | 2,016 | 3,586 | 0.58 |
 | all 13 | | 10,956 k | | | 6,060 k | | | 0.55 |
 
@@ -105,8 +106,9 @@ It is under the forecast's range in cycles and slots. By the forecast's own rate
 380 k saved on block 73 would be 7.0 ms where 5.3 (4.0-6.3) was forecast. Nothing was timed.
 
 With every branch predicted block 73 is 367 k. The append loop's 303 k are 14 slots a literal and 7 more for each sixteen (about 240 k), and
-1,562 mispredicts at about 33 cycles each: a branch here waits for the chain compare, mask, count, cursor. About 610 of them are ranks of 32
-or more, 300 the carries inside a chunk, 85 full chunks, 160 the tests that tell these apart.
+1,562 mispredicts at about 33 cycles each: a branch here waits for the chain compare, mask, count, cursor. The block has 990 carries: 614 ranks
+of 32 or more, 298 inside a chunk, 78 at a chunk's end. The test of the carry misses 1,074 times, the test that knows a carry inside a chunk 311 times, the
+one between a deep rank and a full chunk 88 times.
 
 Inside the decoder (below) the front of block 73 is 423 k, with the copying of links and totals between the kernel's own structures and the
 decoder's, against 789 k; the constructor that reads its queues is 1,653 k against 1,654 k.
@@ -120,7 +122,7 @@ decoder's, against 789 k; the constructor that reads its queues is 1,653 k again
 | the eight files of `corpora/other`, 48 damaged copies of each block | 543 | 1,932 | 180 | 0 |
 | made blocks, 4 seeds of 5,000 | 222,990 | 31,674 | 0 | 0 |
 | made blocks that take about all the buffer's chunks (`full`) | 4,449 | 475 | 0 | 0 |
-| made blocks with about the most strips that are taken (`many`) | 17,000 | 2,600 | 0 | 0 |
+| made blocks with about the most strips that are taken (`many`) | 16,792 | 2,547 | 0 | 0 |
 
 - All of the 1,895 declined alone hold a symbol outside the alphabet, which the shipped front reads as a byte of the unused end of the list.
 - The made blocks have alphabets of 1 to 256 bytes, and each is tried with about 17 primary rows: at the ends and inside of strips, beside them,
@@ -158,7 +160,8 @@ Block 73, thousands of cycles, each against the version it was tried on.
 
 - Every byte of the alphabet takes a chunk at once and the first chunk is left out: 175.8 chunks a block against 172.7 (at most 7 more, at most 298
   in all), so the flat tape after the queues has about 6 KiB less.
-- `plain` is slow. It is reached only when all 695 chunks are wanted.
+- `plain` is slow. It is reached only when all of the buffer's chunks (695 for a full block) are wanted.
+- A block that is refused after its runs are read has cost a whole pass; the shipped front refuses some of these sooner.
 - The model has no price for other cores or the other hyperthread; it is a price and not a time.
 - `State` is one allocation reached by raw pointers beside short-lived references; it has not been through Miri, which cannot run the assembly.
 
