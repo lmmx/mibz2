@@ -1,0 +1,109 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--cheap-strip-constructor",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "baseline": "935239c7f9eabd1a01b87fd8a29988d78bde0fb6",
+    "reference": "9f4ade92d75d829406659ce557f41001a2473dd4",
+    "candidate": "38ed6ebdd5de7e6bd748f49ae7ce9b2ac546c26f"
+  },
+  "question": "Does b2v9 (3-pass Split-F-Merge with fixed-size safe cell views and full-overlap G\u2229I intersection) beat both stock and H81 in unpinned 10-thread decode_parallel wall time on Wikidata x4 (838,800,784 B) on the i9-10900K across both D and J code layouts, despite +3.6M to +7.1M Ir and +40k to +94k DL vs H81?",
+  "decision_rule": "Score the complete matched grid only (stock, h81, b2v9 and stock32, h8132, b2v932). STOP on any contract or digest failure. Advance b2v9 over H81 for rebase and integration study only if median paired b2v9/h81 wall < 1.000 AND b2v932/h8132 wall < 1.000 on Wikidata x4 at 10 threads with no regression on distinct c06. Otherwise keep H81 (if h81/stock < 1.000) or STOP. No production adoption without a separate PR and exact-head review.",
+  "note": "Registered only; NOT queued and NOT signalled. All three arms (stock, h81, b2v9) and their JCC-aligned counterparts (*32) are compiled from pinned baseline 935239c7f9eabd1a01b87fd8a29988d78bde0fb6 via child.sh and the verified round-trip patches at candidate 38ed6ebdd5de7e6bd748f49ae7ce9b2ac546c26f. Zero new unsafe code. See research/composition-probes/cheap-strip-constructor/README.md for full local Callgrind-3.22.0 evidence and validation.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3)",
+  "prediction": {
+    "default": {
+      "b2v9_over_h81_wall_range": [
+        0.992,
+        1.002
+      ],
+      "b2v9_over_stock_wall_upper": 0.975,
+      "held_total_u_ratio_vs_h81": 0.995578,
+      "held_worker_u_ratio_vs_h81": 0.994415,
+      "held_total_dBcm_vs_h81": -238824,
+      "held_total_dIr_vs_h81": 3961692,
+      "held_total_dDL_vs_h81": 50465,
+      "held_issue_only_vs_h81": 1.003457,
+      "held_double_misses_vs_h81": 0.991703
+    },
+    "jcc32": {
+      "b2v9_over_h81_wall_range": [
+        0.992,
+        1.002
+      ],
+      "b2v9_over_stock_wall_upper": 0.975,
+      "held_total_u_ratio_vs_h81": 0.99556,
+      "held_worker_u_ratio_vs_h81": 0.994313,
+      "held_total_dBcm_vs_h81": -248008,
+      "held_total_dIr_vs_h81": 4365436,
+      "held_total_dDL_vs_h81": 47460,
+      "held_issue_only_vs_h81": 1.003734,
+      "held_double_misses_vs_h81": 0.991506
+    }
+  },
+  "sources": {
+    "research/composition-probes/cheap-strip-constructor/b2v9-vs-base.patch": "71e7e7d5791739d03ab5deb1c90a2dd974f35cdf2df8d5ee0b7c03f4f8e27e46",
+    "research/composition-probes/cheap-strip-constructor/b2v9-vs-h81.patch": "51d00ef8a17f3e2ba81bae6449a75473ea5f2e039697adb40c5fb4f71750764e"
+  },
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 1800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock@research/composition-probes/cheap-strip-constructor/child.sh",
+      "h81@research/composition-probes/cheap-strip-constructor/child.sh",
+      "b2v9@research/composition-probes/cheap-strip-constructor/child.sh",
+      "stock32@research/composition-probes/cheap-strip-constructor/child.sh",
+      "h8132@research/composition-probes/cheap-strip-constructor/child.sh",
+      "b2v932@research/composition-probes/cheap-strip-constructor/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/prefix-budget-placement/wikidata-x4.concat": "c98e9a391e4d590012fb9846afa1eb9b7430210fbdb15802674413fdb72d1a31",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 30,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/cheap-strip-constructor/child.sh": "5c016088ae8455093489c2143ee6684294b1435eb67c03942126d228fa8229c2"
+    }
+  }
+}
