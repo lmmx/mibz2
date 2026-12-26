@@ -1,0 +1,17 @@
+('wikidata', 1, 'fp') 8 median 7453.0 less stock -5739 +- 112 less v2 -4319 +- 210 less 3987 -1334 +- 82 {'40382fa4613ca1ba'} 0
+('wikidata', 1, 'p3987') 8 median 8784.0 less stock -4406 +- 56 less v2 -2985 +- 202 less 3987 0 +- 0 {'40382fa4613ca1ba'} 0
+('wikidata', 1, 'stock') 8 median 13155.5 less stock 0 +- 0 less v2 1421 +- 210 less 3987 4406 +- 56 {'40382fa4613ca1ba'} 0
+('wikidata', 1, 'v2') 8 median 11763.5 less stock -1421 +- 210 less v2 0 +- 0 less 3987 2985 +- 202 {'40382fa4613ca1ba'} 0
+('wikidata', 2, 'fp') 8 median 6514.0 less stock -7868 +- 236 less v2 -5593 +- 185 less 3987 -2120 +- 131 {'40382fa4613ca1ba'} 0
+('wikidata', 2, 'p3987') 8 median 8781.5 less stock -5748 +- 246 less v2 -3473 +- 248 less 3987 0 +- 0 {'40382fa4613ca1ba'} 0
+('wikidata', 2, 'stock') 8 median 14479.5 less stock 0 +- 0 less v2 2276 +- 163 less 3987 5748 +- 246 {'40382fa4613ca1ba'} 0
+('wikidata', 2, 'v2') 8 median 12278.5 less stock -2276 +- 163 less v2 0 +- 0 less 3987 3473 +- 248 {'40382fa4613ca1ba'} 0
+('wikidata-x4', 1, 'fp') 8 median 9922.0 less stock -5996 +- 78 less v2 -5118 +- 128 less 3987 -935 +- 116 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 1, 'p3987') 8 median 10811.0 less stock -5061 +- 61 less v2 -4183 +- 126 less 3987 0 +- 0 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 1, 'stock') 8 median 15875.0 less stock 0 +- 0 less v2 878 +- 135 less 3987 5061 +- 61 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 1, 'v2') 8 median 14968.5 less stock -878 +- 135 less v2 0 +- 0 less 3987 4183 +- 126 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 2, 'fp') 8 median 8461.0 less stock -9165 +- 187 less v2 -6967 +- 281 less 3987 -1995 +- 178 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 2, 'p3987') 8 median 10531.5 less stock -7170 +- 203 less v2 -4972 +- 357 less 3987 0 +- 0 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 2, 'stock') 8 median 17682.0 less stock 0 +- 0 less v2 2198 +- 227 less 3987 7170 +- 203 {'8ce2b0adf3117fb8'} 0
+('wikidata-x4', 2, 'v2') 8 median 15394.5 less stock -2198 +- 227 less v2 0 +- 0 less 3987 4972 +- 357 {'8ce2b0adf3117fb8'} 0
+END

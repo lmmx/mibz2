@@ -1,0 +1,28 @@
+tfp/lru/file/real1 POL=0 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlru/file/real1 POL=2 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/random/file/real1 POL=1 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/lru14/real1 POL=0 L3MB=14 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/lru/from60/real1 POL=0 SHUF=0 FROM=60 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/lru/from60/v2 POL=0 SHUF=0 FROM=60 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/lru/from150/real1 POL=0 SHUF=0 FROM=150 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/lru/from150/v2 POL=0 SHUF=0 FROM=150 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/lru/from240/real1 POL=0 SHUF=0 FROM=240 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/lru/from240/v2 POL=0 SHUF=0 FROM=240 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/lru/from330/real1 POL=0 SHUF=0 FROM=330 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+t3/lru/from330/v2 POL=0 SHUF=0 FROM=330 SWEEP=1 STAGE=30 REL=t3/b2.rel COLS=16
+tfp/lru/s1/real1 POL=0 SHUF=1 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlru/s1/real1 POL=2 SHUF=1 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/random/s1/real1 POL=1 SHUF=1 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/lru/s2/real1 POL=0 SHUF=2 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlru/s2/real1 POL=2 SHUF=2 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/random/s2/real1 POL=1 SHUF=2 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlru/file/wsym1 POL=2 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,1 FRL=0 WH=0
+tfp/random/file/wsym1 POL=1 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,1 FRL=0 WH=0
+tfp/lru/from60/fp1 POL=0 SHUF=0 FROM=60 SWEEP=1 REL=tfp/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+tfp/lru/from150/fp1 POL=0 SHUF=0 FROM=150 SWEEP=1 REL=tfp/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+tfp/lru/from240/fp1 POL=0 SHUF=0 FROM=240 SWEEP=1 REL=tfp/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+tfp/lru/from330/fp1 POL=0 SHUF=0 FROM=330 SWEEP=1 REL=tfp/b2.rel COLS=16 STAGE=0 G=1,2,3,4,0,2,0,5 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+tfp/lru/s2/wsym1 POL=0 SHUF=2 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,1 FRL=0 WH=0
+tfp/qlru14/real1 POL=2 L3MB=14 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlruW8/real1 W=8 POL=2 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0
+tfp/qlruW4/real1 W=4 POL=2 SHUF=0 SWEEP=1 REAL=/tmp/claude-0/s/453378708451/scratchpad/check/replay/real.txt STAGE=0 G=1,6,3,4,0,0,0,5 FRL=0 WH=0

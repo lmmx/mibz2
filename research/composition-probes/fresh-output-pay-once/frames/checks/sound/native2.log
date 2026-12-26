@@ -1,0 +1,13 @@
+   Compiling mibz2 v0.5.38 (/tmp/claude-0/s/453378708451/scratchpad/check/sound/src)
+    Finished `test` profile [optimized + debuginfo] target(s) in 6.16s
+     Running unittests src/lib.rs (../tgt/debug/deps/mibz2-3a05afbb4bccefe0)
+
+running 2 tests
+test placed::contiguous::sound_tests::sound_whole_enough ... programs 3 frames 2000 got true
+ok
+test placed::contiguous::sound_tests::sound_whole_short ... programs 3 frames 400 got true
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 366 filtered out; finished in 0.03s
+
+done

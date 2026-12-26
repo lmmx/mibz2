@@ -1,0 +1,46 @@
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling libm v0.2.16
+   Compiling thiserror v2.0.21
+   Compiling cc v1.10.0
+   Compiling pkg-config v0.3.34
+   Compiling syn v3.0.9
+   Compiling libc v0.2.191
+   Compiling bytemuck v1.25.2
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling fearless_simd v1.2.0
+   Compiling thiserror-impl v2.0.21
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.38 (/tmp/claude-0/s/453378708451/scratchpad/check/sound/src)
+    Finished `test` profile [optimized + debuginfo] target(s) in 6m 19s
+     Running unittests src/lib.rs (../tgt/debug/deps/mibz2-3a05afbb4bccefe0)
+
+running 6 tests
+test open::endpoint::out_scratch_flat::narrow_tests::miri_narrow_sound_refuses_an_arena_outside_i ... ok
+test open::out_tail_tour::program::checks::sound_stale_tape_reads_out_of_bounds ... FAILED
+test placed::contiguous::sound_tests::sound_whole_short ... ok
+test runs::ranks::tests::sound_try_front_in_small ... ok
+test placed::contiguous::sound_tests::sound_whole_enough ... ok
+test runs::ranks::tests::sound_arbitrary_symbols_in_frames ... ok
+
+failures:
+
+---- open::out_tail_tour::program::checks::sound_stale_tape_reads_out_of_bounds stdout ----
+
+thread 'open::out_tail_tour::program::checks::sound_stale_tape_reads_out_of_bounds' (16055) panicked at src/open/out_tail_tour.rs:530:9:
+assertion failed: w < widths.len()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    open::out_tail_tour::program::checks::sound_stale_tape_reads_out_of_bounds
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 362 filtered out; finished in 4.71s
+
+error: test failed, to rerun pass `--lib`
+done
