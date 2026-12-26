@@ -431,3 +431,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P68](P68.md) checks both positive sentinel heads and the width at a join.
 - [Round 9](round9.md) and [36 prices](results/prices9/prices.md) for early B and the positive I visit.
 - [V91](V91.md) and [V92](V92.md) issue B in L order.
+- [P69](P69.md) isolates the cost of the new visit order.
