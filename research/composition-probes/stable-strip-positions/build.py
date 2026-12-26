@@ -8,6 +8,7 @@ import subprocess as sp
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 BASE = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
+UPSTREAM = "1e842bc17d6df7b4390ad546ab805a904e9376f2"
 JCC = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 OSF = "src/open/endpoint/out_scratch_flat.rs"
 
@@ -95,7 +96,8 @@ def append(src, path, snippet):
 
 def export(src, mode, arm):
     src.mkdir(parents=True, exist_ok=False)
-    with sp.Popen(["git", "archive", BASE, "--", "src", "tests", "examples",
+    pin = UPSTREAM if arm == "r4027" else BASE
+    with sp.Popen(["git", "archive", pin, "--", "src", "tests", "examples",
                    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md",
                    "benches"], cwd=ROOT, stdout=sp.PIPE) as pack:
         sp.run(["tar", "-xC", src], stdin=pack.stdout, check=True)
@@ -123,7 +125,7 @@ def export(src, mode, arm):
     elif arm == "z3":
         import z3
         z3.apply(src, change, mode)
-    elif arm != "stock":
+    elif arm not in ("stock", "r4027"):
         raise ValueError(arm)
     shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
     if mode == "whole":

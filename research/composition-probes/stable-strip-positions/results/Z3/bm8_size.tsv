@@ -1,0 +1,9 @@
+layout	arm	mode	instructions	last_offset	stack
+D	stock	sim	301	1231	39
+D	stock	worker	301	1231	39
+D	z3	sim	339	1451	61
+D	z3	worker	339	1451	61
+J	stock	sim	333	1279	39
+J	stock	worker	333	1279	39
+J	z3	sim	371	1503	61
+J	z3	worker	371	1503	61
