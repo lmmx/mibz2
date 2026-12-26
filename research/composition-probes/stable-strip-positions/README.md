@@ -165,3 +165,39 @@ tax on other steps. Above 30% immediate use inspect a bypass.
 Mismatch to P0 blocks the price list. Use training data for design,
 reserve the remaining blocks for frozen comparisons. This census
 builds no candidate and does not claim any speed.
+
+## P1 readback
+
+Run `python3 "$P/inventory.py" "$W/stock.trace" "$W/P1.tsv"` and compare
+to the [per-block ledger](results/P1.tsv). All 117 training blocks agree
+on initial nodes, contacts and band counts. The model labels an edge by
+its two ends, with active coordinates positive and terminal coordinates
+ending at zero. At frontier d, X ends at (d,j), Y at (k,d). A w-wide
+contact leaves the product ending at (k,j), the surviving left remainder
+has both ends reduced by w. No node identities or splice schedule enter
+the calculation. Every final band is accounted for including 5,616 extra
+byte cuts. Sum of (path length + 1) × width equals n on every block.
+
+| prediction | training observation | result |
+|---|---:|---|
+| G / S 0.65–0.80 | 265,159 / 375,526 = 0.706 | inside |
+| I / S 0.60–0.75 | 245,781 / 375,526 = 0.654 | inside |
+| seams / S below 5% | 8,544 / 375,526 = 2.28% | inside |
+| internal / I at least 90% | 237,767 / 245,781 = 96.74% | inside |
+| pure leaves / S 3–15% | 5,817 / 375,526 = 1.55% | **miss** |
+| both terminal 20–40% | 392,872 / 1,299,259 = 30.24% | inside |
+| immediate 10–30% | 1,304 / 1,299,259 = 0.100% | **miss** |
+
+The leaf bound shrinks and immediate reuse is immaterial. The latter
+is also consistent with the 2,626 whole-corpus immediate aliases in
+[one-sided promises](../one-sided-promises/README.md). The same prior
+and [pre-build exclusion](../open-prebuild-node-skip/README.md) should
+have made the two misses foreseeable. 217,763 of 392,872 terminal
+contacts are already literal G∩I, covering 10,692,603 retained rows.
+A fresh merge to find them was paid and failed. Most gaps are visible
+in the per-byte stream, but the remaining 8,014 I hold 1,723,155
+rows. Joining byte boundaries exactly is necessary.
+
+Next, price proposals against these counts and the present direct
+route. In particular distinguish deleting a scatter and its reread
+from relocating the same work into a more expensive mutable list.
