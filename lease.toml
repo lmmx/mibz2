@@ -1,0 +1,10 @@
+id = "ten-worker-memory-traffic-i9-queue"
+holder = "claude-code"
+instance = "a5aba3f283fc55c5"
+session = "37fad4400d2a"
+claimed_at = "2026-12-26T18:05:17+00:00"
+expires = "2026-12-27T06:05:17+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+released = false
