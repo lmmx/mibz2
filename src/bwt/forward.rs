@@ -18,7 +18,7 @@
 //! ```
 //!
 //! The walk starts at up to 512 marked rows and runs 32 lanes. A marked row's entry is replaced
-//! for the walk by the way to its tile's relay line, whose entries lead into the mark's own bank
+//! by the way to its tile's relay line, whose entries lead into the mark's own bank
 //! line. A lane reads those lines harmlessly until it is next looked at, every 30 steps.
 //!
 //! All of it is bounds-checked slices but for `words_mut`.
@@ -492,14 +492,12 @@ impl Forward {
         s.n = 0;
         s.first = 0;
         let mut saved = [(0u32, 0u8); S];
-        let mut saved_words = [[0u8; 2]; S];
         let mut begin = [0u32; S];
         let mut len = [0u32; S];
         let mut suffix = [0u8; S];
         for (id, m) in self.marks.iter().enumerate() {
             saved[id] = read(table, m.row);
-            saved_words[id] =
-                std::mem::replace(&mut table[m.row as usize], (m.dest as u16).to_le_bytes());
+            table[m.row as usize] = (m.dest as u16).to_le_bytes();
         }
         let mut rows: [u32; LANES] = std::array::from_fn(|i| saved[i].0);
         let mut ids: [usize; LANES] = std::array::from_fn(|i| {
@@ -584,9 +582,6 @@ impl Forward {
                 per_lane = 0;
                 active = remaining;
             }
-        }
-        for (id, m) in self.marks.iter().enumerate() {
-            table[m.row as usize] = saved_words[id];
         }
         out.resize(n, 0);
         let mut id = self.first;

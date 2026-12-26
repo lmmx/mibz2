@@ -193,6 +193,30 @@ fn miri_forward_fallback_shares_one_buffer() {
     }
 }
 
+/// Two hundred rare low letters in every tile: their one-row pieces, a line each, share one tile of
+/// the table, which passes the reach of 16-bit offsets (the shorter block) or fills the lines (the
+/// longer). Both are declined, and the ordinary table gives the block.
+#[test]
+fn forward_fallback_declines_a_shape_it_cannot_hold() {
+    let mut rng = Rng(5);
+    let (mut seg, mut r) = (Segmented::default(), Runs::default());
+    for n in [700_000, NMAX] {
+        let mut ll = Vec::with_capacity(n + 40);
+        while ll.len() < n {
+            if rng.below(3) == 0 {
+                ll.push(rng.below(200) as u8);
+            }
+            let c = 200 + rng.below(20) as u8;
+            ll.extend(std::iter::repeat(c).take(1 + rng.below(40)));
+        }
+        ll.truncate(n);
+        assert!(!check(&mut seg, &mut r, &ll, 9));
+        // and the kernel is none the worse for it
+        let next = column(&mut rng, n, 60, 6, true);
+        assert_eq!(check(&mut seg, &mut r, &next, 9), ready());
+    }
+}
+
 /// Records another front wrote, or a test changed, have no histogram: the last block's is not
 /// read for them
 #[test]
