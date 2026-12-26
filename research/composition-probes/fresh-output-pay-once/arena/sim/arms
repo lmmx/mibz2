@@ -1,0 +1,83 @@
+t3/lru/file/v2 POL=0 STAGE=30 REL=t3/b2.rel COLS=16 DETAIL=1
+t3/lru/file/v2F POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,0,0 DETAIL=1
+t3/lru/file/bound POL=0 REL=t3/b2.rel COLS=16 G=1,1,1,1,0,1,0 FRL=1024 DETAIL=1
+t3/lru/file/hold POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/qlru/s1/hold POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/lru/file/hold128 POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,128 WH=0,1,0,0,0,1
+t3/lru/s2/hold128 POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,128 WH=0,1,0,0,0,1
+t0/lru/file/ship POL=0
+t3/lru/file/tape-whole POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,5,0
+t3/lru/file/bytes POL=0 REL=t3/b2.rel COLS=16 G=1,1,2,2,0,1,0
+t3/lru/file/qtape POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,3,0,2,0
+t3/lru/file/tape512 POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,5,0 FRL=0,0,0,0,8 BATCH=0,0,0,0,64
+t3/lru/file/t512-q2k POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,5,0 FRL=0,32,0,0,8 BATCH=0,16,0,0,64
+t3/lru/file/tord2k-q2k-shared POL=0 REL=t3/b2.rel COLS=16 TORD=1 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/file/allbytes2k POL=0 REL=t3/b2.rel COLS=16 TORD=1 G=2,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/file/t512-heap-dict POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,6,5,7 FRL=0,0,0,0,8 BATCH=0,0,0,0,64
+t3/lru/file/all POL=0 REL=t3/b2.rel COLS=16 TORD=1 G=2,2,3,3,6,2,7 FRL=0,32 BATCH=0,16
+t3/lru/file/tord2k POL=0 REL=t3/b2.rel COLS=16 TORD=1 G=1,2,3,4,0,5,0 FRL=0,0,0,0,32 BATCH=0,0,0,0,8
+t3/lru/file/arena POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/s1/arena POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/s2/arena POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/qlru/file/arena POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/qlru/s1/arena POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/qlru/s2/arena POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/random/file/arena POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/random/s1/arena POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/random/s2/arena POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/file/v2 POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/lru/file/arena POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/file/arenaS POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/qlru/file/v2 POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/qlru/file/arena POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/file/arenaS POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/file/v2 POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/random/file/arena POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/file/arenaS POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/lru/s1/v2 POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/lru/s1/arena POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/s1/arenaS POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/qlru/s1/v2 POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/qlru/s1/arena POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s1/arenaS POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/s1/v2 POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/random/s1/arena POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s1/arenaS POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/lru/s2/v2 POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/lru/s2/arena POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/s2/arenaS POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/qlru/s2/v2 POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/qlru/s2/arena POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s2/arenaS POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/s2/v2 POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4
+t3/random/s2/arena POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s2/arenaS POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/file/arena POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/s1/arena POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s1/arena POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s1/arena POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/s2/arena POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s2/arena POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s2/arena POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/file/arenaS POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/qlru/file/arenaS POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/file/arenaS POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/file/arena POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/file/arenaS POL=0 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/qlru/file/arenaS POL=2 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/random/file/arenaS POL=1 SHUF=0 REL=t3/b2.rel COLS=16 G=2,2,3,3,0,2,7 FRL=0,32 BATCH=0,16
+t3/lru/s1/arena POL=0 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s1/arena POL=2 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s1/arena POL=1 SHUF=1 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/s2/arena POL=0 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/qlru/s2/arena POL=2 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/random/s2/arena POL=1 SHUF=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2 FRL=0,32 BATCH=0,16
+t3/lru/file/hold POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/qlru/file/hold POL=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/lru/w8/arena POL=0 W=8 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/w4/arena POL=0 W=4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/qlru/file/arena POL=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/file/hold POL=0 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/qlru/file/hold POL=2 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16 WH=0,1,0,0,0,1
+t3/lru/w8/arena POL=0 W=8 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16
+t3/lru/w4/arena POL=0 W=4 REL=t3/b2.rel COLS=16 G=1,2,3,4,0,2,0 FRL=0,32 BATCH=0,16

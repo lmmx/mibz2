@@ -1,0 +1,366 @@
+Only in src4/src: frames.rs
+diff -ru ../../proto/src3/src/lib.rs src4/src/lib.rs
+--- ../../proto/src3/src/lib.rs	2026-12-26 19:43:50.297752294 +0000
++++ src4/src/lib.rs	2026-12-26 20:17:02.955705786 +0000
+@@ -104,6 +104,7 @@
+ // (the cooperative inverse BWT's pool, build and walk: bwt::Cooperative's)
+ mod coop;
+ pub mod crc;
++pub mod frames;
+ // (research only: the Cells memory-dose experiment's scratch, with the `dose` feature)
+ #[cfg(feature = "dose")]
+ #[doc(hidden)]
+diff -ru ../../proto/src3/src/open/out_tail_tour/program.rs src4/src/open/out_tail_tour/program.rs
+--- ../../proto/src3/src/open/out_tail_tour/program.rs	2026-12-26 19:43:50.322549867 +0000
++++ src4/src/open/out_tail_tour/program.rs	2026-12-26 20:31:26.655581621 +0000
+@@ -1,6 +1,5 @@
+ //! A pending job owns the tour it has already written. No code or dictionary
+ //! byte is copied to publish the job. No output slice exists until finish.
+-#![forbid(unsafe_code)]
+ 
+ #[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::super::long_word;
+@@ -71,7 +70,7 @@
+         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+         if m > (1usize << bits)
+             || pages >= usize::from(NONE_PAGE)
+-            || pages * U16_PAGE_BYTES > n
++            || (pages * U16_PAGE_BYTES > n && !crate::frames::on())
+             || o.lens.len() > stop as usize
+         {
+             return None;
+@@ -116,23 +115,33 @@
+         // out-queues remain in the decoder's own n-byte work area. The
+         // page origin can be anywhere if writer and reader agree.
+         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+-        if bytes > n {
++        if bytes > n && !crate::frames::on() {
+             return None;
+         }
+-        if scratch.len() < bytes {
++        let framed = crate::frames::on();
++        if scratch.len() < bytes && !framed {
+             scratch.reserve_exact(bytes - scratch.len());
+             scratch.resize(bytes, 0);
+         }
++        self.arena.release();
++        self.arena.framed = framed;
+         let end = scratch.len();
+-        let (path, _, head, tail, used) = self
+-            .arena
+-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
++        let got = if framed {
++            #[allow(unsafe_code)]
++            let out = unsafe { &mut *crate::frames::all() };
++            self.arena.chase_pages(links, root, bits, stop, end, max_pages, out)
++        } else {
++            self.arena.chase_pages(links, root, bits, stop, end, max_pages, scratch)
++        };
++        self.arena.framed = false;
++        if got.is_none() { self.arena.release(); }
++        let (path, _, head, tail, used) = got?;
+         self.segments
+             .extend(path.map(|s| (head[s], tail[s], used[s])));
+         Some(())
+     }
+ 
+-    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
++    pub(crate) fn finish(&mut self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+         if self.len != dst.len() {
+             return None;
+         }
+@@ -142,10 +151,14 @@
+     /// Spells each page directly in the assigned interval. The CRC is
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+-    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++    fn emit(&mut self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+         let mut d = 0;
+         let mut at = 0;
+         let mut sum = !0;
++        let frames = std::mem::take(&mut self.arena.frames);
++        let framed = !frames.is_empty();
++        #[allow(unsafe_code)]
++        let scratch = if framed { unsafe { &*crate::frames::all() } } else { scratch };
+         for &(first, last, count) in &self.segments {
+             let mut p = first;
+             loop {
+@@ -154,7 +167,7 @@
+                 } else {
+                     PAGE_CODES
+                 };
+-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
++                let start = if framed { usize::from(frames[usize::from(p)]) * U16_PAGE_BYTES } else { page_start(scratch.len(), p, U16_PAGE_BYTES) };
+                 let raw = scratch.get(start..start + words * 2)?;
+                 #[cfg(feature = "spell-inline-long")]
+                 {
+@@ -171,6 +184,7 @@
+                 {
+                     d += self.spell(raw, dst.get_mut(d..)?)?;
+                 }
++                if framed { crate::frames::give(frames[usize::from(p)]); }
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
+                     at = d;
+diff -ru ../../proto/src3/src/open/out_tail_tour.rs src4/src/open/out_tail_tour.rs
+--- ../../proto/src3/src/open/out_tail_tour.rs	2026-12-26 19:43:50.298818033 +0000
++++ src4/src/open/out_tail_tour.rs	2026-12-26 20:17:02.971540321 +0000
+@@ -14,7 +14,7 @@
+ const LANES: usize = 8;
+ const QUANTUM: usize = 32;
+ /// Exactly eight quanta, so a quantum never straddles a page
+-const PAGE_CODES: usize = 256;
++const PAGE_CODES: usize = 1024;
+ const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
+ const NONE_PAGE: u16 = u16::MAX;
+ /// Local settlement target chunk size (fits comfortably in 32 KiB L1d alongside dictionary).
+@@ -38,7 +38,11 @@
+ #[derive(Default)]
+ pub(super) struct Arena {
+     next_page: Vec<u16>,
++    /// a page's frame in the call's arena (chased tapes only)
++    frames: Vec<u16>,
++    framed: bool,
+ }
++impl Arena { pub(super) fn release(&mut self) { for f in self.frames.drain(..) { if f != crate::frames::NONE { crate::frames::give(f); } } } }
+ 
+ #[inline(always)]
+ fn page_start(n: usize, page_id: u16, page_bytes: usize) -> usize {
+@@ -1542,6 +1546,7 @@
+                     }
+                     let p = num_pages as u16;
+                     num_pages += 1;
++                    if self.framed { self.frames.push(crate::frames::take()?); }
+                     self.next_page.push(NONE_PAGE);
+                     if tpage == NONE_PAGE {
+                         seg_head[part] = p;
+@@ -1552,7 +1557,7 @@
+                     tpage = p;
+                     tlen = 0;
+                 }
+-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
++                let base = if self.framed { usize::from(self.frames[usize::from(tpage)]) * U16_PAGE_BYTES } else { page_start(n, tpage, U16_PAGE_BYTES) } + tlen * 2;
+                 if len == QUANTUM {
+                     write_u16_quantum32_fast(
+                         (&mut out[base..base + 64]).try_into().unwrap(),
+@@ -1671,6 +1676,7 @@
+                     }
+                     let p = num_pages as u16;
+                     num_pages += 1;
++                    if self.framed { self.frames.push(crate::frames::take()?); }
+                     self.next_page.push(NONE_PAGE);
+                     if tpage == NONE_PAGE {
+                         seg_head[part] = p;
+@@ -1681,7 +1687,7 @@
+                     tpage = p;
+                     tlen = 0;
+                 }
+-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
++                let base = if self.framed { usize::from(self.frames[usize::from(tpage)]) * U16_PAGE_BYTES } else { page_start(n, tpage, U16_PAGE_BYTES) } + tlen * 2;
+                 if len == QUANTUM {
+                     write_u16_quantum32_fast(
+                         (&mut out[base..base + 64]).try_into().unwrap(),
+diff -ru ../../proto/src3/src/open/outq.rs src4/src/open/outq.rs
+--- ../../proto/src3/src/open/outq.rs	2026-12-26 19:43:50.298994396 +0000
++++ src4/src/open/outq.rs	2026-12-26 20:17:02.959645894 +0000
+@@ -47,8 +47,10 @@
+ /// The queues' state kept between blocks: the chunks' links, the overflow chunks and the
+ /// epochs' cuts (on the admitted blocks, a few KiB in all)
+ #[derive(Default)]
+-pub(super) struct Spill {
++pub(crate) struct Spill {
+     next: Vec<u32>,
++    /// a chunk's frame in the call's arena, empty where the queues lie in one buffer
++    ids: Vec<Cell<u16>>,
+     ovf: Vec<u8>,
+     cuts: Vec<[u32; 256]>,
+     /// (test only) the chunks the last block's first pass took
+@@ -60,6 +62,11 @@
+ }
+ 
+ impl Spill {
++    #[inline(always)]
++    fn at(&self, id: u32) -> usize { if self.ids.is_empty() { id as usize } else { usize::from(self.ids[id as usize].get()) } }
++    fn done(&self, id: u32) { if let Some(c) = self.ids.get(id as usize) { let f = c.replace(crate::frames::NONE); if f != crate::frames::NONE { crate::frames::give(f); } } }
++    pub(crate) fn release(&mut self) { for id in 0..self.ids.len() { self.done(id as u32); } self.ids.clear(); }
++    pub(crate) fn hold(&mut self, f: u16) { self.ids.push(Cell::new(f)); }
+     /// (test only) the scratch it keeps, in bytes
+     #[cfg(test)]
+     pub(super) fn scratch(&self) -> usize {
+@@ -101,7 +108,7 @@
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+ #[derive(Default)]
+ pub(crate) struct RankQueues {
+-    pub(super) spill: Spill,
++    pub(crate) spill: Spill,
+     pub(super) heads: Option<Heads>,
+ }
+ 
+@@ -111,6 +118,7 @@
+     pub(crate) fn begin(&mut self, chunks: usize, epochs: usize) -> (*mut u32, *mut u32) {
+         self.heads = None;
+         let s = &mut self.spill;
++        s.release();
+         if s.next.len() < chunks {
+             s.next.resize(chunks, NONE);
+         }
+@@ -630,7 +638,7 @@
+     }
+     let take = C.min(cur_cut as usize);
+     let chunk: &'a [u8] = if id < heads.in_out {
+-        let base = id as usize * bytes;
++        let base = spill.at(id) * bytes;
+         &out[base..base + 2 * take]
+     } else {
+         let base = (id - heads.in_out) as usize * bytes;
+@@ -667,12 +675,14 @@
+         cut = spill.cuts.get(epoch as usize).map_or(u32::MAX, |c| c[a]);
+     }
+     if at == C {
+-        id = spill.next[id as usize];
++        let next = spill.next[id as usize];
++        spill.done(id);
++        id = next;
+         at = 0;
+     }
+     let take = (C - at).min((cut - read) as usize);
+     let chunk: &'a [u8] = if id < in_out {
+-        let base = id as usize * bytes + 2 * at;
++        let base = spill.at(id) * bytes + 2 * at;
+         &out[base..base + 2 * take]
+     } else {
+         let base = (id - in_out) as usize * bytes + 2 * at;
+diff -ru ../../proto/src3/src/open.rs src4/src/open.rs
+--- ../../proto/src3/src/open.rs	2026-12-26 19:43:50.323601381 +0000
++++ src4/src/open.rs	2026-12-26 20:25:16.127756402 +0000
+@@ -782,7 +782,8 @@
+         self.extra.clear();
+         self.predecessor = None;
+         self.rle_meta.first = starts(r.rows.0);
+-        let tape = heads.free_offset(STRIDE);
++        let framed = crate::frames::on();
++        let tape = if framed { 0 } else { heads.free_offset(STRIDE) };
+         let cursors = self.induced_rank_edges(
+             ns,
+             n as u32,
+@@ -802,7 +803,7 @@
+         }
+         stats.table_bytes = 4 * m as usize;
+         wire_fwd_edges::<CHUNK, STRIDE>(
+-            out,
++            if framed { unsafe { &*crate::frames::all() } } else { &*out },
+             &r.queues.spill,
+             heads,
+             &self.bands,
+@@ -3840,6 +3841,7 @@
+         shelf: &crate::placed::contiguous::Shelf,
+     ) -> Option<usize> {
+         shelf.build(&mut self.open.edges);
++        if crate::frames::on() && work.len() < crate::frames::word_tape() { *work = Vec::new(); work.reserve_exact(crate::frames::word_tape()); work.resize(crate::frames::word_tape(), 0); }
+         let ns = self.open.seat_strips(ranks)?;
+         shelf.seated(&mut ranks.strips);
+         self.open.rle_meta.enabled = true;
+@@ -3848,6 +3850,7 @@
+         let (stats, root, bits) = built?;
+         // (a refused capture starts again from the block's symbols, with no queues)
+         shelf.wired(work);
++        ranks.queues.spill.release();
+         let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
+diff -ru ../../proto/src3/src/placed/contiguous.rs src4/src/placed/contiguous.rs
+--- ../../proto/src3/src/placed/contiguous.rs	2026-12-26 19:43:50.318881867 +0000
++++ src4/src/placed/contiguous.rs	2026-12-26 20:17:02.979554413 +0000
+@@ -344,7 +344,7 @@
+ const SHORT: usize = 32;
+ 
+ impl Buffer {
+-    fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
++    fn finish(&mut self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+         if let Some(sum) = self.settled_crc {
+             if self.pre.len() != dst.len() {
+                 return None;
+@@ -353,7 +353,7 @@
+             return Some(sum);
+         }
+         #[cfg(feature = "out-scratch-flat")]
+-        if let Some(prog) = &self.program {
++        if let Some(prog) = &mut self.program {
+             if prog.len != 0 {
+                 return prog.finish(&self.pre, dst, k);
+             }
+@@ -496,7 +496,7 @@
+         decoder: &mut Decoder,
+         shelf: &Shelf,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        while let Some(job) = { crate::frames::drain(); self.take() } {
+             match job {
+                 Work::Plan(i, mut buf) => {
+                     let (pre0, ll0) = (buf.pre.as_ptr() as usize, decoder.scratch.ll.as_ptr() as usize);
+@@ -518,7 +518,7 @@
+                         self.moved.notify_all();
+                     }
+                 }
+-                Work::Finish(buf, dst, stored) => {
++                Work::Finish(mut buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+@@ -620,6 +620,8 @@
+     k: Kernels,
+ }
+ 
++impl Drop for Decode<'_> { fn drop(&mut self) { crate::frames::close(); } }
++
+ impl<'a> Decode<'a> {
+     fn new(data: &'a [u8], bits: &'a [u64], workers: usize) -> Option<Self> {
+         if bits.len() > MAX_BLOCKS {
+@@ -636,6 +638,7 @@
+                 level
+             })
+             .collect();
++        if std::env::var_os("NOFRAMES").is_none() { crate::frames::open(); }
+         Some(Decode {
+             data,
+             bits,
+diff -ru ../../proto/src3/src/runs/ranks.rs src4/src/runs/ranks.rs
+--- ../../proto/src3/src/runs/ranks.rs	2026-12-26 19:43:50.299677958 +0000
++++ src4/src/runs/ranks.rs	2026-12-26 20:17:02.963548379 +0000
+@@ -338,8 +338,10 @@
+     );
+     let steps = STEPS.as_ptr();
+ 
+-    if dst.len() < b.max_len + 16 + SPARE {
+-        dst.resize(b.max_len + 16 + SPARE, 0);
++    let framed = crate::frames::on();
++    let room = b.max_len + 16 + SPARE;
++    if dst.len() < room && !framed {
++        dst.resize(room, 0);
+     }
+     // (by the block's bound, not its symbols: one size for every block of a file, so the list is
+     // allocated once)
+@@ -350,10 +352,11 @@
+     let mut sout = strip0;
+     let strip_end = strip0.add(3 * strip_cap);
+ 
+-    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
++    let in_out = u32::try_from(if framed { room } else { dst.len() } / (2 * STRIDE as usize)).ok()?;
+     let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
+     // (byte offsets: `dst` is not known to be aligned for `u16`)
+-    let q = dst.as_mut_ptr();
++    let q = if framed { crate::frames::all().cast::<u8>() } else { dst.as_mut_ptr() };
++    let held: *mut RankQueues = &mut f.queues;
+     let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+     let mut slots = [Slot { cur: 0, end: 0 }; 256];
+     // a byte's retained rows so far are `done[a] + slots[a].cur`
+@@ -402,7 +405,8 @@
+                     *next.add(tails[a] as usize) = id;
+                 }
+                 tails[a] = id;
+-                let base = id * STRIDE;
++                let at = if framed { let t = crate::frames::take()?; (*held).spill.hold(t); u32::from(t) } else { id };
++                let base = at * STRIDE;
+                 done[a] = done[a].wrapping_add(cur + k).wrapping_sub(base);
+                 let rest = _mm256_add_epi16(ranks, _mm256_set1_epi16(k as i16));
+                 _mm256_storeu_si256(q.add(2 * base as usize).cast(), rest);
