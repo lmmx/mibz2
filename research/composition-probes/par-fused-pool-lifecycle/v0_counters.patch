@@ -1,0 +1,298 @@
+--- a/src/pooled/par_fused.rs	2026-12-26 21:07:31.747325710 +0000
++++ b/src/pooled/par_fused.rs	2026-12-26 21:15:13.310759373 +0000
+@@ -27,7 +27,80 @@
+ 
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+-use std::sync::atomic::{AtomicBool, Ordering};
++use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering};
++use std::time::Instant;
++
++static T_SCAN_NS: AtomicU64 = AtomicU64::new(0);
++static T_LEVELS_NS: AtomicU64 = AtomicU64::new(0);
++static T_RESULTS_NS: AtomicU64 = AtomicU64::new(0);
++static T_WSPAWN_NS: AtomicU64 = AtomicU64::new(0);
++static T_JOIN_NS: AtomicU64 = AtomicU64::new(0);
++static T_FREE_DROP_NS: AtomicU64 = AtomicU64::new(0);
++static T_RES_DROP_NS: AtomicU64 = AtomicU64::new(0);
++static C_SPAWNS: AtomicUsize = AtomicUsize::new(0);
++static C_LOCKS: AtomicUsize = AtomicUsize::new(0);
++static C_FRONT_WAITS: AtomicUsize = AtomicUsize::new(0);
++static C_WORK_WAITS: AtomicUsize = AtomicUsize::new(0);
++static C_PEAK_FREE: AtomicUsize = AtomicUsize::new(0);
++static C_PEAK_READY: AtomicUsize = AtomicUsize::new(0);
++static C_FREE_DROPPED: AtomicUsize = AtomicUsize::new(0);
++static C_ALLOC_BYTES: AtomicU64 = AtomicU64::new(0);
++static C_HITS: AtomicUsize = AtomicUsize::new(0);
++static C_MISSES: AtomicUsize = AtomicUsize::new(0);
++static C_SMALL: AtomicUsize = AtomicUsize::new(0);
++static C_MAIN_DEC: AtomicUsize = AtomicUsize::new(0);
++static C_WORK_DEC: AtomicUsize = AtomicUsize::new(0);
++
++fn reset_trace() {
++    T_SCAN_NS.store(0, Ordering::Relaxed);
++    T_LEVELS_NS.store(0, Ordering::Relaxed);
++    T_RESULTS_NS.store(0, Ordering::Relaxed);
++    T_WSPAWN_NS.store(0, Ordering::Relaxed);
++    T_JOIN_NS.store(0, Ordering::Relaxed);
++    T_FREE_DROP_NS.store(0, Ordering::Relaxed);
++    T_RES_DROP_NS.store(0, Ordering::Relaxed);
++    C_SPAWNS.store(0, Ordering::Relaxed);
++    C_LOCKS.store(0, Ordering::Relaxed);
++    C_FRONT_WAITS.store(0, Ordering::Relaxed);
++    C_WORK_WAITS.store(0, Ordering::Relaxed);
++    C_PEAK_FREE.store(0, Ordering::Relaxed);
++    C_PEAK_READY.store(0, Ordering::Relaxed);
++    C_FREE_DROPPED.store(0, Ordering::Relaxed);
++    C_ALLOC_BYTES.store(0, Ordering::Relaxed);
++    C_HITS.store(0, Ordering::Relaxed);
++    C_MISSES.store(0, Ordering::Relaxed);
++    C_SMALL.store(0, Ordering::Relaxed);
++    C_MAIN_DEC.store(0, Ordering::Relaxed);
++    C_WORK_DEC.store(0, Ordering::Relaxed);
++}
++
++fn dump_trace(tag: &str) {
++    if std::env::var_os("PAR_FUSED_TRACE").is_some() {
++        eprintln!(
++            r#"{{"trace":"{tag}","spawns":{},"locks":{},"front_waits":{},"work_waits":{},"peak_free":{},"peak_ready_mb":{:.2},"free_dropped":{},"alloc_mb":{:.2},"hits":{},"misses":{},"small":{},"main_dec":{},"work_dec":{},"scan_ms":{:.4},"levels_ms":{:.4},"results_ms":{:.4},"wspawn_ms":{:.4},"join_ms":{:.4},"free_drop_ms":{:.4},"res_drop_ms":{:.4}}}"#,
++            C_SPAWNS.load(Ordering::Relaxed),
++            C_LOCKS.load(Ordering::Relaxed),
++            C_FRONT_WAITS.load(Ordering::Relaxed),
++            C_WORK_WAITS.load(Ordering::Relaxed),
++            C_PEAK_FREE.load(Ordering::Relaxed),
++            C_PEAK_READY.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0),
++            C_FREE_DROPPED.load(Ordering::Relaxed),
++            C_ALLOC_BYTES.load(Ordering::Relaxed) as f64 / (1024.0 * 1024.0),
++            C_HITS.load(Ordering::Relaxed),
++            C_MISSES.load(Ordering::Relaxed),
++            C_SMALL.load(Ordering::Relaxed),
++            C_MAIN_DEC.load(Ordering::Relaxed),
++            C_WORK_DEC.load(Ordering::Relaxed),
++            T_SCAN_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_LEVELS_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_RESULTS_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_WSPAWN_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_JOIN_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_FREE_DROP_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++            T_RES_DROP_NS.load(Ordering::Relaxed) as f64 * 1e-6,
++        );
++    }
++}
+ use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+ use std::thread::JoinHandle;
+ 
+@@ -113,7 +186,7 @@
+         for i in 1..active {
+             parts.push(
+                 std::thread::Builder::new()
+-                    .spawn_scoped(scope, move || scan_stripe(i))
++                    .spawn_scoped(scope, move || { C_SPAWNS.fetch_add(1, Ordering::Relaxed); scan_stripe(i) })
+                     .ok()?,
+             );
+         }
+@@ -235,8 +308,11 @@
+ impl<D: AsRef<[u8]>> Pool<D> {
+     fn new(data: D, cores: usize, extra: &[u64]) -> Option<Self> {
+         let cores = cores.max(1);
++        reset_trace();
+         let bytes = data.as_ref();
++        let __t_scan = Instant::now();
+         let mut cands = candidates(bytes, cores)?;
++        T_SCAN_NS.store(__t_scan.elapsed().as_nanos() as u64, Ordering::Relaxed);
+         if !extra.is_empty() {
+             cands.extend_from_slice(extra);
+             cands.sort_unstable();
+@@ -245,6 +321,7 @@
+                 return None;
+             }
+         }
++        let __t_lvl = Instant::now();
+         let mut last = None;
+         let levels: Vec<u32> = cands
+             .iter()
+@@ -255,6 +332,8 @@
+                 last.unwrap_or(9)
+             })
+             .collect();
++        T_LEVELS_NS.store(__t_lvl.elapsed().as_nanos() as u64, Ordering::Relaxed);
++        let __t_res = Instant::now();
+         let n = cands.len();
+         let window = (WINDOW_PER_CORE * cores).max(4);
+         let floor = (cores + 4).min(window);
+@@ -270,7 +349,7 @@
+             state: Mutex::new(State {
+                 next: 0,
+                 base: 0,
+-                results: (0..n).map(|_| None).collect(),
++                results: { let r: Vec<_> = (0..n).map(|_| None).collect(); T_RESULTS_NS.store(__t_res.elapsed().as_nanos() as u64, Ordering::Relaxed); r },
+                 ready_bytes: 0,
+                 free: Vec::with_capacity(free_cap),
+                 wait_for: None,
+@@ -284,7 +363,7 @@
+ 
+     #[inline]
+     fn lock(&self) -> MutexGuard<'_, State> {
+-        self.state.lock().unwrap_or_else(|e| e.into_inner())
++        { C_LOCKS.fetch_add(1, Ordering::Relaxed); self.state.lock().unwrap_or_else(|e| e.into_inner()) }
+     }
+ 
+     #[inline]
+@@ -317,6 +396,7 @@
+                 st.next += 1;
+                 return Some(i);
+             }
++            C_WORK_WAITS.fetch_add(1, Ordering::Relaxed);
+             st.workers_waiting += 1;
+             st = self.work_cv.wait(st).unwrap_or_else(|e| e.into_inner());
+             st.workers_waiting -= 1;
+@@ -346,13 +426,13 @@
+     /// initialized length (`pass1`'s `out.resize` avoids redundant zero-fill).
+     fn take_buf(&self, n: usize) -> Vec<u8> {
+         if n < POOLED_FROM {
+-            self.lock().stats.small_blocks += 1;
++            { C_SMALL.fetch_add(1, Ordering::Relaxed); self.lock().stats.small_blocks += 1; }
+             return Vec::new();
+         }
+         let mut st = self.lock();
+         match st.free.pop() {
+             Some(mut v) => {
+-                st.stats.pool_hits += 1;
++                { C_HITS.fetch_add(1, Ordering::Relaxed); st.stats.pool_hits += 1; }
+                 drop(st);
+                 let want = n + 16;
+                 if v.capacity() < want {
+@@ -361,9 +441,12 @@
+                 v
+             }
+             None => {
++                C_MISSES.fetch_add(1, Ordering::Relaxed);
+                 st.stats.pool_misses += 1;
+                 drop(st);
+-                Vec::with_capacity(n + n / 16 + 64)
++                let cap = n + n / 16 + 64;
++                C_ALLOC_BYTES.fetch_add(cap as u64, Ordering::Relaxed);
++                Vec::with_capacity(cap)
+             }
+         }
+     }
+@@ -376,6 +459,8 @@
+             && st.free.len() < self.free_cap
+         {
+             st.free.push(v);
++            let fl = st.free.len();
++            C_PEAK_FREE.fetch_max(fl, Ordering::Relaxed);
+         }
+     }
+ 
+@@ -391,13 +476,14 @@
+     fn publish(&self, i: usize, res: Option<Done>, from_main: bool) {
+         let mut st = self.lock();
+         if from_main {
+-            st.stats.main_decoded += 1;
++            { C_MAIN_DEC.fetch_add(1, Ordering::Relaxed); st.stats.main_decoded += 1; }
+         } else {
+-            st.stats.worker_decoded += 1;
++            { C_WORK_DEC.fetch_add(1, Ordering::Relaxed); st.stats.worker_decoded += 1; }
+         }
+         let wake_front = if i >= st.base {
+             if let Some(ref d) = res {
+                 st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
++                C_PEAK_READY.fetch_max(st.ready_bytes, Ordering::Relaxed);
+             }
+             st.results[i] = Some(res);
+             st.wait_for == Some(i)
+@@ -461,6 +547,7 @@
+         }
+         st.wait_for = Some(i);
+         while st.results[i].is_none() && !self.stop.load(Ordering::Acquire) {
++            C_FRONT_WAITS.fetch_add(1, Ordering::Relaxed);
+             st = self.front_cv.wait(st).unwrap_or_else(|e| e.into_inner());
+         }
+         st.wait_for = None;
+@@ -670,7 +757,9 @@
+             }
+         }
+         let _halt = Halt(pool_ref);
++        let __tw = Instant::now();
+         for _ in 0..bg {
++            C_SPAWNS.fetch_add(1, Ordering::Relaxed);
+             if std::thread::Builder::new()
+                 .spawn_scoped(s, move || pool_ref.worker_loop(k))
+                 .is_err()
+@@ -679,6 +768,7 @@
+                 return false;
+             }
+         }
++        T_WSPAWN_NS.store(__tw.elapsed().as_nanos() as u64, Ordering::Relaxed);
+         let mut walk = Walk::default();
+         let mut dec = Decoder::default();
+         loop {
+@@ -709,7 +799,18 @@
+             }
+         }
+     });
+-    let mut stats = pool.lock().stats;
++    let mut stats = {
++        let mut st = pool.lock();
++        let __tf = Instant::now();
++        C_FREE_DROPPED.store(st.free.len(), Ordering::Relaxed);
++        st.free = Vec::new();
++        T_FREE_DROP_NS.store(__tf.elapsed().as_nanos() as u64, Ordering::Relaxed);
++        let __tr = Instant::now();
++        st.results.iter_mut().for_each(|r| *r = None);
++        T_RES_DROP_NS.store(__tr.elapsed().as_nanos() as u64, Ordering::Relaxed);
++        st.stats
++    };
++    dump_trace("decode_into");
+     stats.blocks_delivered = blocks_delivered;
+     if ok {
+         Ok(stats)
+@@ -756,7 +857,9 @@
+         let pool = Arc::new(pool);
+         let mut handles = Vec::with_capacity(workers);
+         let mut spawn_ok = true;
++        let __tw = Instant::now();
+         for _ in 0..workers {
++            C_SPAWNS.fetch_add(1, Ordering::Relaxed);
+             let p = pool.clone();
+             match std::thread::Builder::new().spawn(move || p.worker_loop(k)) {
+                 Ok(h) => handles.push(h),
+@@ -766,6 +869,7 @@
+                 }
+             }
+         }
++        T_WSPAWN_NS.store(__tw.elapsed().as_nanos() as u64, Ordering::Relaxed);
+         let mut lent = Lent {
+             data,
+             pool: Some(pool),
+@@ -840,18 +944,29 @@
+     }
+ 
+     fn stop(&mut self) {
++        if self.pool.is_none() {
++            return;
++        }
+         if let Some(ref pool) = self.pool {
+             pool.halt();
+         }
++        let __tj = Instant::now();
+         for h in self.workers.drain(..) {
+             let _ = h.join();
+         }
++        T_JOIN_NS.store(__tj.elapsed().as_nanos() as u64, Ordering::Relaxed);
+         if let Some(ref pool) = self.pool {
+             let mut st = pool.lock();
++            let __tf = Instant::now();
++            C_FREE_DROPPED.store(st.free.len(), Ordering::Relaxed);
+             st.free = Vec::new();
++            T_FREE_DROP_NS.store(__tf.elapsed().as_nanos() as u64, Ordering::Relaxed);
++            let __tr = Instant::now();
+             st.results.iter_mut().for_each(|r| *r = None);
++            T_RES_DROP_NS.store(__tr.elapsed().as_nanos() as u64, Ordering::Relaxed);
+             st.ready_bytes = 0;
+         }
++        dump_trace("lent");
+     }
+ }
+ 
