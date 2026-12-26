@@ -1,0 +1,10 @@
+=== TRUE DIRECT-ROUTE 500-CASE MALFORMED PARITY (seed=20261226, W=1:250, W=4:250) ===
+  stock vs a2: mismatches=0 / 500
+  stock vs tile16k: mismatches=0 / 500
+  stock vs h81: mismatches=0 / 500
+  stock vs b2v9: mismatches=0 / 500
+  stock vs lb64: mismatches=0 / 500
+  stock vs a2_b2v9: mismatches=0 / 500
+  stock vs a2_b2v9_tile16k: mismatches=0 / 500
+  stock vs a2_h81_tile16k: mismatches=0 / 500
+  stock vs a2_lb64_tile16k: mismatches=0 / 500

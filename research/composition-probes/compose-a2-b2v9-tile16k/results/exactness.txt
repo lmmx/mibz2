@@ -1,0 +1,7 @@
+=== 1. EXACTNESS MATRIX (all 10 variants x 5 corpora x W=1,4,10) ===
+EXACTNESS: 150/150 PASS (mismatches=0)
+  wiki_train    : bytes=  33300030 fnv1a=f8a5fad506e4fdd2
+  wiki_w02_w03  : bytes=  40500009 fnv1a=b00a71aa1696c280
+  distinct_held : bytes=  24299967 fnv1a=d3eddd3b767b8bd9
+  elf_bin       : bytes=   4640384 fnv1a=b890b5457944b096
+  text          : bytes=   5124257 fnv1a=f79abd6cd4f7631e

@@ -1,0 +1,7 @@
+=== TRUE DIRECT-ROUTE EXACTNESS MATRIX (visit + decode_whole W=4) ===
+REF wiki_train: blocks=63 programs=37 bytes=33300030 hash=f8a5fad506e4fdd2
+REF wiki_w02_w03: blocks=89 programs=45 bytes=40500009 hash=b00a71aa1696c280
+REF distinct_held: blocks=40 programs=23 bytes=24299967 hash=d3eddd3b767b8bd9
+REF elf_bin: blocks=6 programs=0 bytes=4640384 hash=b890b5457944b096
+REF text: blocks=6 programs=0 bytes=5124257 hash=f79abd6cd4f7631e
+ALL 100 DIRECT-ROUTE EXACTNESS CHECKS PASS
