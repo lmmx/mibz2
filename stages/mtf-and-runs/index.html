@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a60552acc7de">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5256,6 +5256,7 @@
 
 <h1 id="2-mtf-and-runs">2. MTF and runs<a class="headerlink" href="#2-mtf-and-runs" title="Permanent link">&para;</a></h1>
 <p>A bzip2 encoder does not feed the Burrows–Wheeler <a href="../../blog/2026-12-08-taking-a-bwt-apart/">last column</a> <span class="arithmatex">\(L\)</span> straight into Huffman coding. Because <span class="arithmatex">\(L\)</span> contains long stretches of identical bytes and strong local recency bias, bzip2 first passes <span class="arithmatex">\(L\)</span> through a move-to-front (MTF) transform, which turns every equal-byte run into a streak of zeros, and then encodes each streak of zeros in bijective base 2 using two special symbols, <code>RUNA</code> and <code>RUNB</code> (known as RLE2). Stage 2 undoes both transforms at once and, on compressible blocks, emits compact two-byte <a href="../../blog/2026-11-08-bwt-runs-from-mtf-codes/">run records</a> <code>(byte, run_len)</code> directly—skipping the step of writing out a full 900 KiB byte column altogether.</p>
+<p><strong>Since 0.5.38, <code>decode_parallel</code> usually goes one step further.</strong> With AVX2, at least eight physical cores and at least as many threads as cores, this stage writes no run records either: it queues each run's ranks for the <a href="../../blog/2026-11-19-open-returns/">Open kernel</a> itself, and <a href="../pass-1/">Pass 1</a> is skipped (<a href="https://github.com/lmmx/mibz2/pull/3940">#3940</a>). The rest of this page describes the stage that writes records, which every other route and every block the new front declines still use.</p>
 <!-- stages:begin mtf-and-runs-summary -->
 <table>
 <thead>
@@ -5970,25 +5971,25 @@ L = c_1^{\,r_1} \, c_2^{\,r_2} \cdots c_\rho^{\,r_\rho}, \qquad \sum_{i=1}^{\rho
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/bench.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/couriers.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/film.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/film.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/blog.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/announce.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/frontier.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/observatory.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/health.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/health.js?v=a60552acc7de"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/katex.js?v=a60552acc7de"></script>
       
     
   </body>

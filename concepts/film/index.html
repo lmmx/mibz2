@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a60552acc7de">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5500,11 +5500,11 @@
 <p><img alt="Ten lanes, one for each thread, filled with blocks and without a gap. Beside them two curves of speed against threads: the stream's goes flat from eight threads on; the in-memory reader's climbs on to ten." src="../../assets/film/lanes.webp" /></p>
 <p>The same decoder can be called in three ways, and each leaves something else waiting. The speeds here are for version 0.5.36 and Wikidata JSON on a ten-core i9-10900K. It packs about 18 to 1, and prose is several times slower.</p>
 <ul>
-<li><strong><code>BzReader::parallel</code></strong> takes any stream. A block does not say how long it is: its end is known only when its codes have been read. So this reader reads all the codes in order, on one thread, and hands the blocks to workers. (lbzip2 lets every thread search the stream for the marks that begin the blocks.) With four threads there are too few workers; from about eight they wait for the one that reads, and the curve goes flat at 5.7 GB/s, just below the 5.8 that one thread can read. Version 0.5.36 changed nothing in this reader. Version 0.5.37 has since made it much faster with two or three threads: one Wikidata copy takes 0.58 of the time at two.</li>
+<li><strong><code>BzReader::parallel</code></strong> takes any stream. A block does not say how long it is: its end is known only when its codes have been read. So this reader reads all the codes in order, on one thread, and hands the blocks to workers. (lbzip2 lets every thread search the stream for the marks that begin the blocks.) With four threads there are too few workers; from about eight they wait for the one that reads, and the curve goes flat at 5.7 GB/s, just below the 5.8 that one thread can read. Version 0.5.36 changed nothing in this reader. Version 0.5.37 has since made it much faster with two or three threads: one Wikidata copy takes 0.58 of the time at two. Version 0.5.38 reads the compressed bytes where they arrive instead of copying them first, which lifts the flat part to 6.0 GB/s at ten threads.</li>
 <li><strong><code>BzReader::parallel_in_memory</code></strong> takes the whole compressed file in memory. Every block begins with the same 48-bit mark, so the threads first search the file for those marks together, and then each reads and decodes blocks of its own. The curve goes on to 7.8 GB/s, with all ten cores busy. With one to three threads version 0.5.35 still read memory like a stream, and 0.5.36 is 1.7 to 1.9 times as fast there.</li>
 </ul>
 <h2 id="choosing">Choosing a call<a class="headerlink" href="#choosing" title="Permanent link">&para;</a></h2>
-<p>The third call, <strong><code>decode_parallel</code></strong>, returns one contiguous result. All of it is new memory, which the system hands out page by page as it is first touched: 204,786 pages for four copies of the file, where a reader sends the same few buffers round again. Past 1 GiB of result, version 0.5.35 had to start again as a stream and gave 3.0 GB/s for eight copies of the file; 0.5.36 does not, and gives 6.3. One and four copies, at 5.4 and 6.1 GB/s, are as before. These four speeds time the call alone, so they do not belong beside the two curves.</p>
+<p>The third call, <strong><code>decode_parallel</code></strong>, returns one contiguous result. All of it is new memory, which the system hands out page by page as it is first touched: 204,786 pages for four copies of the file, where a reader sends the same few buffers round again. Past 1 GiB of result, version 0.5.35 had to start again as a stream and gave 3.0 GB/s for eight copies of the file; 0.5.36 does not, and gives 6.3. One and four copies, at 5.4 and 6.1 GB/s, are as before. (Version 0.5.38 brings those two to 5.8 and 6.7.) These four speeds time the call alone, so they do not belong beside the two curves.</p>
 <table>
 <thead>
 <tr>
@@ -7016,25 +7016,25 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/bench.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/couriers.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/film.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/film.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/blog.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/announce.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/frontier.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/observatory.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/health.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/health.js?v=a60552acc7de"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/katex.js?v=a60552acc7de"></script>
       
     
   </body>

@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=a60552acc7de">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=1e842bc17d6d">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a60552acc7de">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5256,6 +5256,7 @@
 
 <h1 id="3-pass-1-column-layout-and-queues">3. Pass 1: column layout and queues<a class="headerlink" href="#3-pass-1-column-layout-and-queues" title="Permanent link">&para;</a></h1>
 <p>With the run records of the Burrows–Wheeler last column <span class="arithmatex">\(L\)</span> in hand, the decoder enters Open's inversion pipeline. A classical bzip2 decoder would now write out a full <span class="arithmatex">\(4n\)</span>-byte navigation table assigning every single row <span class="arithmatex">\(i \in [0, n)\)</span> its Last-to-First successor <span class="arithmatex">\(\mathrm{LF}(i)\)</span>. Open refuses to pay that cost on compressible text. Instead, Pass 1 makes a single linear sweep over the run records, splitting the column into two classes: short ("thin") runs of at most sixteen rows, whose retained rank coordinates are appended to per-byte queues inside the block's own output buffer, and long ("thick") runs wider than sixteen rows, which are recorded as compact strips for <a href="../induction/">induction and elimination</a>.</p>
+<p><strong>Since 0.5.38, <code>decode_parallel</code> usually skips this stage.</strong> With AVX2, at least eight physical cores and at least as many threads as cores, its <a href="../mtf-and-runs/">move-to-front stage</a> queues the ranks and lists the strips itself, because it already knows each run's byte, width and position when it would have written the record. There is then no run record to write and no sweep to read it back. On an i9-10900K with ten threads, four Wikidata copies took 0.96 of the time against the same source without it (<a href="https://github.com/lmmx/mibz2/pull/3940">#3940</a>). Blocks it declines, and every other way of calling the decoder, still run Pass 1 as described here, and the measurements on this page are of that separate stage.</p>
 <!-- stages:begin pass-1-summary -->
 <table>
 <thead>
@@ -6053,25 +6054,25 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/bench.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/couriers.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/film.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/film.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/blog.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/announce.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/frontier.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/observatory.js?v=a60552acc7de"></script>
       
-        <script src="../../assets/javascripts/health.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/health.js?v=a60552acc7de"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=1e842bc17d6d"></script>
+        <script src="../../assets/javascripts/katex.js?v=a60552acc7de"></script>
       
     
   </body>

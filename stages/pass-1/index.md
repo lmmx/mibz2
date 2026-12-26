@@ -2,6 +2,8 @@
 
 With the run records of the Burrows–Wheeler last column \\(L\\) in hand, the decoder enters Open's inversion pipeline. A classical bzip2 decoder would now write out a full \\(4n\\)-byte navigation table assigning every single row \\(i \\in \[0, n)\\) its Last-to-First successor \\(\\mathrm{LF}(i)\\). Open refuses to pay that cost on compressible text. Instead, Pass 1 makes a single linear sweep over the run records, splitting the column into two classes: short ("thin") runs of at most sixteen rows, whose retained rank coordinates are appended to per-byte queues inside the block's own output buffer, and long ("thick") runs wider than sixteen rows, which are recorded as compact strips for [induction and elimination](<https://lmmx.github.io/mibz2/stages/induction/index.md>).
 
+**Since 0.5.38, `decode_parallel` usually skips this stage.** With AVX2, at least eight physical cores and at least as many threads as cores, its [move-to-front stage](<https://lmmx.github.io/mibz2/stages/mtf-and-runs/index.md>) queues the ranks and lists the strips itself, because it already knows each run's byte, width and position when it would have written the record. There is then no run record to write and no sweep to read it back. On an i9-10900K with ten threads, four Wikidata copies took 0.96 of the time against the same source without it ([\#3940](<https://github.com/lmmx/mibz2/pull/3940>)). Blocks it declines, and every other way of calling the decoder, still run Pass 1 as described here, and the measurements on this page are of that separate stage.
+
 | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
 | --- | --- |
 | **Abstract count** | `mtf_runs` — 16,320,934 total (mean 70,047/block, CV 0.305) |
