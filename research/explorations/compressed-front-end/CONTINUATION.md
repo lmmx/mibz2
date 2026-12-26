@@ -29,10 +29,11 @@ CARGO_TARGET_DIR=../../../../target/cfe cargo build --release
 - Forecasts frozen before any code, at commit 02aa7023a: `prices/F-dense-front.md`, `prices/H-lean-lanes.md`, `prices/T-suffix-tables.md`.
 - Build wave 1 is running: F in `kern/` (kernel `dense`), H in `lanes/`, T in `tables/`; each is built, attacked by a second reader and repaired.
   If a directory is missing or half done, start that candidate again from its forecast and `waves/`.
-  T is built and cheaper than its forecast (`prices/T-suffix-tables.result.md`); its attack is running. F and H are still in their first build.
+  T is built and cheaper than its forecast (`prices/T-suffix-tables.result.md`); its attack is running. H is built and
+  cheaper than its forecast (`prices/H-lean-lanes.result.md`); its attack is running. F is still in its first build.
 
-- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`): four inventors are done, their texts are in `waves/wave2.json`, their programs in `waves/wave2-src/` (paths rewritten to `/tmp/cfe`), **not yet checked**; two red teams
-  are repricing them. If their verdicts are missing here, run that check again on `waves/wave2.json` before believing any price in it. The leading ideas:
+- Wave 2 (build-free, text and binaries; facts in `ORDINARY.md`): four inventors are done, their texts are in `waves/wave2.json`, their programs in `waves/wave2-src/` (paths rewritten to `/tmp/cfe`), **half checked**: of two red teams the one on price is done
+  (`checks` in the same file; its build order: single admission, fill by rows, traced windows, their interleaving, reversed bits, length from the root), the one on exactness is not. If their verdicts are missing here, run that check again on `waves/wave2.json` before believing any price in it. The leading ideas:
   - traced windows of 64 literals with each byte's row count, or its next table entry, kept in its list entry: no branch on the rank, no count array;
   - the table filled eight rows at a time from (occurrence - row), without a loop over a run's width;
   - Huffman with bits reversed inside each byte (index by `bzhi`, no byte swap), also of use to the lanes on Wikidata; four blocks in step by groups of 50 for binaries.
