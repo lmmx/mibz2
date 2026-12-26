@@ -5,11 +5,11 @@
   "custodian": "80c505328c7cde0a",
   "custody_deadline": "2026-12-26T23:27:47Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, no refill; peer 1 verified terminally retired (research/spi-math-foundations @ 9f1511b25ff1f2941ebb979af610d134622d5853, no hold, depart --repo exit 0, 0 lingering procs, clone intact; STOP verdict on SPI constructors vs 9.80 ms x1 bar); env anomaly logged: -3 and -6 dirs disappeared ~21:44-21:45Z (not launcher), peers 3 and 6 re-cloning (-3, -6b); peers 2-6 active; native archives=0; verified terminal retirements=1; outstanding custody=5",
+  "reason": "pref swarm, owner bound 6, no refill; peer 1 retired (research/spi-math-foundations @ 9f1511b25ff1f2941ebb979af610d134622d5853, no hold, depart 0); peer 5 retired (research/spi-foundations @ 62726e27d80e2ac4ba4f4d63f4e9dda7506b72f2, no hold, depart 0, 0 procs, clone intact; STOP verdict); env anomaly: -3 and -6 disappeared ~21:44-21:45Z (not launcher), peers 3 and 6 re-cloning (-3, -6b); peers 2, 3, 4, 6 active; native archives=0; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-26T21:27:47Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-26T21:46:35Z"
+  "updated_at": "2026-12-26T21:54:09Z"
 }
