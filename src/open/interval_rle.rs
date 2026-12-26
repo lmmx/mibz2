@@ -644,6 +644,21 @@ pub(super) fn edited_length(
     let mut final_n = n;
     o.rle_meta.revert.clear();
 
+    #[inline(always)]
+    fn edit_hash_long(bytes: &[u8]) -> usize {
+        let len = bytes.len();
+        let low = u64::from_le_bytes(bytes[0..8].try_into().unwrap());
+        let high = u64::from_le_bytes(bytes[len - 8..len].try_into().unwrap());
+        let mid = u64::from_le_bytes(bytes[len / 2 - 4..len / 2 + 4].try_into().unwrap());
+        let h = low.wrapping_mul(0xBF58_476D_1CE4_E5B9)
+            ^ high.rotate_left(29).wrapping_mul(0x94D0_49BB_1331_11EB)
+            ^ mid.wrapping_mul(0xD6E8_FEB8_6659_FD93)
+            ^ (len as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
+        ((h ^ (h >> 30)) as usize) & 511
+    }
+
+    let mut long_dedup = [0u16; 512];
+    let mut long_dedup_used = false;
     let mut i = 0usize;
     let nhits = o.rle_meta.hits.len();
     'edits: while i < nhits {
@@ -680,18 +695,51 @@ pub(super) fn edited_length(
             decline_reason = 6;
             break;
         }
-        let new_code = o.lens.len();
-        let (len_tag, slot) = if elen <= INLINE {
+        let new_code = if elen <= INLINE {
+            let new_code = o.lens.len();
             let mut slot = [0u8; INLINE];
             slot[..elen].copy_from_slice(&o.rle_meta.edit_buf);
-            (elen as u8, slot)
+            o.lens.push(elen as u8);
+            o.inline16.push(slot);
+            new_code
         } else {
-            let from = o.spelling.len();
-            o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
-            (LONG, long_slot(from as u32, o.spelling.len() as u32))
+            let h = edit_hash_long(&o.rle_meta.edit_buf);
+            let h2 = (h + 1) & 511;
+            let mut found = None;
+            if long_dedup_used {
+                for slot_idx in [h, h2] {
+                    let cand = long_dedup[slot_idx] as usize;
+                    if cand != 0
+                        && cand < o.lens.len()
+                        && o.lens[cand] == LONG
+                        && long_word(&o.inline16[cand], &o.spelling)
+                            == o.rle_meta.edit_buf.as_slice()
+                    {
+                        found = Some(cand);
+                        break;
+                    }
+                }
+            }
+            if let Some(cand) = found {
+                cand
+            } else {
+                let new_code = o.lens.len();
+                let from = o.spelling.len();
+                o.spelling.extend_from_slice(&o.rle_meta.edit_buf);
+                let slot = long_slot(from as u32, o.spelling.len() as u32);
+                o.lens.push(LONG);
+                o.inline16.push(slot);
+                if new_code <= u16::MAX as usize {
+                    if long_dedup[h] == 0 {
+                        long_dedup[h] = new_code as u16;
+                    } else {
+                        long_dedup[h2] = new_code as u16;
+                    }
+                    long_dedup_used = true;
+                }
+                new_code
+            }
         };
-        o.lens.push(len_tag);
-        o.inline16.push(slot);
         o.rle_meta.revert.push((x, e));
         o.edges[x] = ((new_code as u32) << bits) | (e & mask);
     }
