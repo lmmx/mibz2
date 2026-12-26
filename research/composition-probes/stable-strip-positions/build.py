@@ -37,6 +37,24 @@ def outline(src):
             change(src, path, fn, "#[inline(never)]\n" + fn)
 
 
+def fallback(src):
+    change(src, "src/open.rs", """            k.avx2,
+        );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;""", """            k.avx2,
+        );
+        self.open.rle_meta.enabled = false;
+        let (stats, root, bits) = built?;
+        eprintln!("older built {stats:?}");""")
+    change(src, "src/placed/contiguous.rs",
+           "let n = runs::front_compact(&b, &mut s.runs, k).ok()?;",
+           """let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+            if n >= 65536 {
+                eprintln!("older front at {bit} max={} pos256={} literals={}", b.max_len,
+                          b.syms.pos256.len(), b.syms.bytes.iter().filter(|&&x| x>1).count());
+            }""")
+
+
 def census(src):
     change(src, "src/open.rs", "let built = self.open.construct_ranks(ranks, work, k.avx2);",
            """let built = self.open.construct_ranks(ranks, work, k.avx2);
@@ -66,6 +84,8 @@ def export(src, mode, arm):
         raise ValueError(arm)
     if mode != "whole":
         append(src, "src/placed/contiguous.rs", "visit.rs")
+        if mode == "fallback":
+            fallback(src)
         if mode == "census":
             census(src)
             change(src, "src/placed/contiguous.rs", "// WITNESS", "report(i, p.len, accepted);")
@@ -81,7 +101,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("arm")
-    parser.add_argument("mode", choices=["whole", "visit", "census", "sim"])
+    parser.add_argument("mode", choices=["whole", "visit", "census", "sim", "fallback"])
     parser.add_argument("layout", choices=["D", "J"])
     parser.add_argument("--export-only", action="store_true")
     args = parser.parse_args()

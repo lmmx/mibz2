@@ -126,3 +126,42 @@ for accepted block 270. Check these fields and the P0 totals over
 both routes. If wrong, identify which test or count changed. No
 threshold or route changes. Check whole ×1 and ×4 in both layouts,
 forcing only the existing ten-thread test topology.
+
+[P0a](results/P0/older.txt) matched all seven quantities. Block 270 is a
+real accepted Program outside the direct guard. Adding it restores the
+published totals exactly. Whole D and J with default features both matched
+209,700,196 bytes at ×1 and 838,800,784 at ×4. The ten-thread topology is
+the fixed test fixture in `check.rs`. D and J whole binary SHA-256 here
+were `8e7f8685f1be6e16217c12def2ce8c90524e4dde05e70863b5b91080a167139b`
+and `0dec9da34fc9b9a258e586a283e103c9c995c3b198b0c15b99b7e189c25b3d1d`.
+[Reproduction](replay.md).
+
+## P1 · inventory before pricing
+
+Use only the saved front data. Compare the two **initial** partitions
+of [0,n), with G a domain gap, I an image gap, and S a thick strip.
+The stable order of S within a byte is the only extra fact available
+for free. Count the number of seams between bytes, nonempty intra-byte
+gaps and exact coverage of G∩I, G∩S and S∩I. In particular count S
+wholly over a gap on the opposite axis, including S bracketed by gaps
+on both sides of the permutation. Do not call such a strip free to
+skip. The two landing coordinates and any relative order among
+different exits must still be delivered to seal and wiring. Count
+unconditional work and the retained rows per such opportunity.
+The dynamic intersection ledger is a second, independent check using
+a width-only model of the current stock elimination. Check each
+block's initial nodes, step count and final byte-split bands against
+P0. Record contacts by whether the other two ends are terminal,
+whether a terminal survives a split, whether both ends are untouched
+and whether a slot is read again immediately.
+
+Expect 0.65–0.80 G and 0.60–0.75 I per S, under 5% as many byte
+seams as strips and at least 90% of I internal to a byte. Predict
+3–15% of strips wholly between two gaps, 20–40% of steps with two
+terminal exits, and 10–30% of products immediately reused. A count
+miss must change the corresponding price. Above 15% inspect a
+literal-leaf scheme, below it demand a free detector and no extra
+tax on other steps. Above 30% immediate use inspect a bypass.
+Mismatch to P0 blocks the price list. Use training data for design,
+reserve the remaining blocks for frozen comparisons. This census
+builds no candidate and does not claim any speed.
