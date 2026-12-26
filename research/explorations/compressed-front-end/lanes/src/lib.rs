@@ -38,7 +38,7 @@ pub struct Block {
 
 #[derive(Default)]
 pub struct Decoder<B: Build = Plain> {
-    rooms: [Room; 2],
+    rooms: [Room; 3],
     stage: Stage,
     build: B,
 }
@@ -53,7 +53,7 @@ impl<B: Build> Decoder<B> {
     #[inline(never)]
     pub fn one(&mut self, d: &[u8], bit: u64, level: u32, out: &mut Block) {
         assert!(able());
-        let [room, _] = &mut self.rooms;
+        let [room, ..] = &mut self.rooms;
         out.shipped = None;
         // SAFETY: `able`
         out.head = unsafe { head::read(d, bit, level, &mut room.list, &mut room.trees, &mut self.build) };
@@ -72,7 +72,7 @@ impl<B: Build> Decoder<B> {
     #[inline(never)]
     pub fn two(&mut self, d: [&[u8]; 2], bits: [u64; 2], level: u32, out: &mut [Block; 2]) {
         assert!(able());
-        let [r0, r1] = &mut self.rooms;
+        let [r0, r1, _] = &mut self.rooms;
         let [o0, o1] = out;
         (o0.shipped, o1.shipped) = (None, None);
         // SAFETY: `able`
@@ -93,6 +93,36 @@ impl<B: Build> Decoder<B> {
         if let Some(b) = b {
             (ends[1], o1.exits) = (b.end.unwrap(), b.exits);
         }
+        for (k, o) in out.iter_mut().enumerate() {
+            self.finish(d[k], bits[k], level, o, ends[k]);
+        }
+    }
+
+    /// Three blocks together
+    #[inline(never)]
+    pub fn three(&mut self, d: [&[u8]; 3], bits: [u64; 3], level: u32, out: &mut [Block; 3]) {
+        assert!(able());
+        let mut ends = [End::Bad; 3];
+        for ((o, r), k) in out.iter_mut().zip(&mut self.rooms).zip(0..) {
+            o.shipped = None;
+            // SAFETY: `able`
+            o.head = unsafe { head::read(d[k], bits[k], level, &mut r.list, &mut r.trees, &mut self.build) };
+        }
+        mark(6);
+        let mut l: Vec<(usize, Lane)> = out
+            .iter_mut()
+            .zip(&mut self.rooms)
+            .enumerate()
+            .filter_map(|(k, (o, r))| o.head.as_ref().map(|h| (k, Lane::new(d[k], h, &r.trees[..], &mut r.list, &mut o.bytes, &mut o.pos256))))
+            .collect();
+        match &mut l[..] {
+            [a, b, c] => lanes::three([&mut a.1, &mut b.1, &mut c.1]),
+            [a, b] => lanes::two(&mut a.1, &mut b.1),
+            [a] => lanes::one(&mut a.1),
+            _ => {}
+        }
+        mark(1);
+        l.iter().for_each(|(k, l)| ends[*k] = l.end.unwrap());
         for (k, o) in out.iter_mut().enumerate() {
             self.finish(d[k], bits[k], level, o, ends[k]);
         }

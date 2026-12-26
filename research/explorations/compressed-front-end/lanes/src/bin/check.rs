@@ -1,7 +1,7 @@
 //! The lanes against the shipped stage: symbols, places of symbol 256, header fields, end bit, error.
 //!
-//! check file FILE.bz2 [EVERY] [DAMAGED] : every EVERY-th block alone, with its neighbour, and in DAMAGED spoilt copies of
-//!   both kinds; then, on every 40th of those blocks, the input cut at each of the last 200 bytes
+//! check file FILE.bz2 [EVERY] [DAMAGED] : every EVERY-th block alone, with one other, with two others, and in DAMAGED spoilt copies of
+//!   all three kinds; then, on every 40th of those blocks, the input cut at each of the last 200 bytes
 //! check odd CASES [SEED] : blocks written with random codebooks, sound and unsound
 //!
 //! Inputs lie against a page that may not be read, so that one byte too far is a fault.
@@ -76,7 +76,7 @@ struct Tally {
 struct Check {
     stage: Stage,
     s: Decoder,
-    o: [Block; 2],
+    o: [Block; 3],
     /// sound blocks, damaged ones
     t: [Tally; 2],
 }
@@ -101,12 +101,17 @@ impl Check {
         self.count(0, &want, damaged);
         self.back(want);
     }
-    fn two(&mut self, d: [&[u8]; 2], bit: [u64; 2], level: u32, damaged: bool, name: &str) {
-        self.s.two(d, bit, level, &mut self.o);
-        for k in 0..2 {
+    /// Two together, or three
+    fn some(&mut self, d: &[&[u8]], bit: &[u64], level: u32, damaged: bool, name: &str) {
+        match (d, bit) {
+            (&[a, b], &[x, y]) => self.s.two([a, b], [x, y], level, (&mut self.o[..2]).try_into().unwrap()),
+            (&[a, b, c], &[x, y, z]) => self.s.three([a, b, c], [x, y, z], level, &mut self.o),
+            _ => unreachable!(),
+        }
+        for k in 0..d.len() {
             let want = self.stage.read(d[k], bit[k], level);
             if let Some(e) = differ(&self.o[k], &want) {
-                panic!("{name}, lane {k}: {e}");
+                panic!("{name}, lane {k} of {}: {e}", d.len());
             }
             self.count(k, &want, damaged);
             self.back(want);
@@ -209,7 +214,11 @@ fn file(a: &[String]) {
             if l[j].0 != level {
                 continue;
             }
-            c.two([&d, &d], [bit, l[j].1], level, false, &format!("blocks {i} {j}"));
+            c.some(&[&d, &d], &[bit, l[j].1], level, false, &format!("blocks {i} {j}"));
+            let k = r.below(l.len());
+            if l[k].0 == level {
+                c.some(&[&d, &d, &d], &[l[k].1, bit, l[j].1], level, false, &format!("blocks {k} {i} {j}"));
+            }
         }
         // the block cut out, its end the input's
         let cut = |k: usize| (d[(l[k].1 / 8) as usize..l[k].2.div_ceil(8) as usize].to_vec(), l[k].1 % 8);
@@ -221,13 +230,13 @@ fn file(a: &[String]) {
             spoil(&mut x, &mut r, f % 10, b0, p, b0 + end - bit);
             let x = Fence::new(&x);
             let name = format!("block {i} damage {f}");
-            if f % 3 == 0 {
-                let j = r.below(l.len());
-                let (y, b1) = cut(j);
-                let y = Fence::new(&y);
-                let k = r.below(2);
-                let (e, g) = if k == 0 { ([x.bytes(), y.bytes()], [b0, b1]) } else { ([y.bytes(), x.bytes()], [b1, b0]) };
-                c.two(e, g, level, true, &format!("{name} with {j}"));
+            if f % 3 < 2 {
+                // with one or two others, sound ones, in any lane
+                let o: Vec<(Fence, u64, usize)> = (0..1 + f % 3).map(|_| r.below(l.len())).map(|j| (cut(j), j)).map(|((y, b), j)| (Fence::new(&y), b, j)).collect();
+                let mut all: Vec<(&[u8], u64)> = o.iter().map(|y| (y.0.bytes(), y.1)).collect();
+                all.insert(r.below(o.len() + 1), (x.bytes(), b0));
+                let (e, g): (Vec<&[u8]>, Vec<u64>) = all.into_iter().unzip();
+                c.some(&e, &g, level, true, &format!("{name} with {:?}", o.iter().map(|y| y.2).collect::<Vec<_>>()));
             } else {
                 c.one(x.bytes(), b0, level, true, &name);
             }
@@ -295,7 +304,7 @@ fn odd(a: &[String]) {
     let cases: usize = a[0].parse().unwrap();
     let mut r = Rnd(a.get(1).map_or(0x1234_5678_9abc_def1, |x| x.parse::<u64>().unwrap() * 2 + 1));
     let mut c = Check { stage: Stage::default(), s: Decoder::default(), o: Default::default(), t: Default::default() };
-    let mut kept: Option<(Vec<u8>, u64)> = None;
+    let mut kept: Vec<(Vec<u8>, u64)> = Vec::new();
     for i in 0..cases {
         let first = r.below(8) as u32;
         let alpha = match r.below(5) { 0 => 3, 1 => 258, 2 => 257, 3 => 3 + r.below(20), _ => 3 + r.below(256) };
@@ -379,9 +388,11 @@ fn odd(a: &[String]) {
         let f = Fence::new(&w.b);
         let bit = u64::from(first);
         c.one(f.bytes(), bit, 9, false, &format!("case {i}"));
-        if let Some((y, b)) = kept.take() {
-            let y = Fence::new(&y);
-            c.two([f.bytes(), y.bytes()], [bit, b], 9, false, &format!("case {i} and the one before"));
+        if let [y, z] = &kept[..] {
+            let (y, z) = ((Fence::new(&y.0), y.1), (Fence::new(&z.0), z.1));
+            c.some(&[f.bytes(), y.0.bytes()], &[bit, y.1], 9, false, &format!("case {i} and the one two before"));
+            c.some(&[y.0.bytes(), z.0.bytes(), f.bytes()], &[y.1, z.1, bit], 9, false, &format!("case {i} and the two before"));
+            kept.remove(0);
         }
         // cut anywhere near the end
         for _ in 0..4 {
@@ -389,7 +400,7 @@ fn odd(a: &[String]) {
             let x = Fence::new(&w.b[..n]);
             c.one(x.bytes(), bit, 9, true, &format!("case {i} cut to {n}"));
         }
-        kept = Some((w.b, bit));
+        kept.push((w.b, bit));
     }
     c.say();
 }

@@ -494,8 +494,8 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
                 zeros(to.add(p), to.add(1 << bits));
                 zeros(single.add(p), single.add(1 << bits));
                 if short {
+                    // (`halve` never takes one of these from `alone`: their entries in `two` are 0, so not too long)
                     strike(to, bits, &odd);
-                    strike(single, bits, &odd);
                 }
                 halve::<true>(alone, two, bits);
             }

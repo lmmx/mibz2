@@ -34,12 +34,15 @@ struct Regs {
 const _: () = assert!(std::mem::size_of::<Regs>() == 72 && LEN_AT == 4096 && SUB_AT == 4352);
 
 core::arch::global_asm!(include_str!("lanes.s"));
+core::arch::global_asm!(include_str!("three.s"));
 
 unsafe extern "sysv64" {
     /// Runs lane 0 of `r` until it cannot go on; what is returned is a `Left`
     fn cfe_lane_one(r: *mut Regs) -> u64;
     /// Runs both until one cannot go on: `Left`, bit 0 the lane
     fn cfe_lane_two(r: *mut Regs) -> u64;
+    /// Runs three until one cannot go on: the lane, and 4 if it was the guard
+    fn cfe_lane_three(r: *mut Regs) -> u64;
 }
 
 /// Why a lane left (bit 1): an entry that is not for the loop, or a run that may read past the input's end
@@ -289,4 +292,35 @@ pub fn two<'a>(a: &mut Lane<'a>, b: &mut Lane<'a>) {
     }
     one(a);
     one(b);
+}
+
+/// Run three lanes until all blocks end: together while all live, then the two that are left.
+pub fn three<'a>(l: [&mut Lane<'a>; 3]) {
+    if l.iter().all(|l| l.end.is_none()) {
+        let mut r = [l[0].r, l[1].r, l[2].r];
+        while l.iter().all(|l| l.end.is_none()) {
+            for k in 0..3 {
+                r[k] = l[k].r;
+            }
+            // SAFETY: as in `two`
+            let e = unsafe { cfe_lane_three(r.as_mut_ptr()) };
+            for k in 0..3 {
+                l[k].r = r[k];
+                if e as usize & 3 == k {
+                    l[k].meet(e & 4 != 0);
+                } else {
+                    l[k].go(l[k].at());
+                }
+            }
+        }
+    }
+    let [a, b, c] = l;
+    if a.end.is_some() {
+        two(b, c)
+    } else if b.end.is_some() {
+        two(a, c)
+    } else {
+        two(a, b)
+    }
+    [a, b, c].into_iter().for_each(|l| one(l));
 }

@@ -36,7 +36,7 @@ const LEAD: u32 = 15;
 const _: () = assert!(CHUNK + LEAD == STRIDE - 1 && CHUNK + 16 <= STRIDE && STRIDE == 1024);
 
 /// Symbols a batch
-const BATCH: usize = 1024;
+const BATCH: usize = 3072;
 const WORDS: usize = BATCH / 32;
 /// Entries before a batch's first literal
 const PRE: usize = 16;
@@ -829,28 +829,28 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
         }
         pp = pp.add(i);
         lp = lp.add(i);
-        let (w, r) = (u32::from(*pp as u8), usize::from(*pp >> 8));
-        let c = if k < 32 {
-            grow(st, q, k, w, &v)
-        } else {
-            // every slot is one place down the list already, unless the rank is a negative byte
-            if r > 127 {
-                p = _mm256_add_epi8(p, _mm256_set1_epi8(1));
-            }
+        let (w, r) = (u32::from(*pp & 0xFF), usize::from(*pp >> 8));
+        let mut slot = k;
+        let mut full = true;
+        if k >= 32 {
+            // Every slot has gone one place down the list, unless the rank is a negative byte; the one now past the last
+            // place gives its slot to the literal's byte
+            p = _mm256_sub_epi8(p, _mm256_cmpgt_epi8(_mm256_setzero_si256(), _mm256_set1_epi8(r as i8)));
             let e = _mm256_cmpeq_epi8(p, _mm256_set1_epi8(32));
             p = _mm256_andnot_si256(e, p);
-            let k = (_mm256_movemask_epi8(e) as u32).trailing_zeros() as usize;
-            enter(st, k, r);
-            let c = *slots.add(k);
+            slot = (_mm256_movemask_epi8(e) as u32).trailing_zeros() as usize;
+            enter(st, slot, r);
+            let c = *slots.add(slot);
             _mm256_storeu_si256(q.add(2 * (c - LEAD) as usize).cast(), v);
-            if (c & (STRIDE - 1)) + w >= STRIDE {
-                grow(st, q, k, w, &v)
-            } else {
-                *slots.add(k) = c + w;
-                c + w
+            full = (c & (STRIDE - 1)) + w >= STRIDE;
+            if !full {
+                *slots.add(slot) = c + w;
+                *lp = c + w;
             }
-        };
-        *lp = c;
+        }
+        if full {
+            *lp = grow(st, q, slot, w, &v);
+        }
         v = _mm256_add_epi16(v, _mm256_set1_epi16(w as i16));
         pp = pp.add(1);
         lp = lp.add(1);
@@ -859,33 +859,44 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
     _mm256_store_si256((*st).v.as_mut_ptr().cast(), v);
 }
 
-/// The byte at list position `r`, 32 or more, takes slot `k`, whose byte was last of the slots
-#[cold]
-#[inline(never)]
+/// The byte at list position `r`, 32 or more, takes slot `k`, whose byte was last of the slots and is now the first after
+/// them
+///
+/// # Safety
+/// `k < 32`; `32 <= r < 256`
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[inline]
 unsafe fn enter(st: *mut State, k: usize, r: usize) {
-    let s = &mut *st;
-    let t = s.tail.as_mut_ptr();
+    let t = (*st).tail.as_mut_ptr();
     let mut d = r - 32;
-    let (x, y) = (*t.add(d), s.name[k]);
-    *t.sub(1) = y;
-    while d >= 32 {
-        // SAFETY: `d < 224`, so both blocks are within `gap` and `tail`
+    let name = (*st).name.as_mut_ptr().add(k);
+    let (x, y) = (*t.add(d), *name);
+    // tail[0..d] one place on: whole blocks from the far end, then 64 bytes of which those past `d` stay. All of it is
+    // within `gap` and `tail`, for `d < 224`
+    while d >= 64 {
         _mm256_storeu_si256(t.add(d - 31).cast(), _mm256_loadu_si256(t.add(d - 32).cast()));
         d -= 32;
     }
-    let up = _mm256_loadu_si256(t.sub(1).cast());
-    let idx = _mm256_setr_epi8(
+    let iota = _mm256_setr_epi8(
         0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31,
     );
-    let keep = _mm256_cmpgt_epi8(idx, _mm256_set1_epi8(d as i8));
-    _mm256_storeu_si256(t.cast(), _mm256_blendv_epi8(up, _mm256_loadu_si256(t.cast()), keep));
-    s.name[k] = x;
-    let c = s.by[usize::from(x)];
-    *s.undone.get_unchecked_mut(s.undo) = (x, c);
-    s.undo += 1;
-    s.by[usize::from(y)] = s.slots[k];
-    s.slots[k] = c;
+    let last = _mm256_set1_epi8(d as i8);
+    let (at, on) = (t.cast::<__m256i>(), t.sub(1).cast::<__m256i>());
+    let (a, b) = (_mm256_loadu_si256(at), _mm256_loadu_si256(at.add(1)));
+    let (c, e) = (_mm256_loadu_si256(on), _mm256_loadu_si256(on.add(1)));
+    _mm256_storeu_si256(at, _mm256_blendv_epi8(c, a, _mm256_cmpgt_epi8(iota, last)));
+    let next = _mm256_add_epi8(iota, _mm256_set1_epi8(32));
+    _mm256_storeu_si256(at.add(1), _mm256_blendv_epi8(e, b, _mm256_cmpgt_epi8(next, last)));
+    *t = y;
+    *name = x;
+    let by = (*st).by.as_mut_ptr();
+    let slot = (*st).slots.as_mut_ptr().add(k);
+    let c = *by.add(usize::from(x));
+    let undo = (*st).undo;
+    *(*st).undone.as_mut_ptr().add(undo) = (x, c);
+    (*st).undo = undo + 1;
+    *by.add(usize::from(y)) = *slot;
+    *slot = c;
 }
 
 /// A new chunk for slot `k`, whose chunk has no room for `w` ranks more
