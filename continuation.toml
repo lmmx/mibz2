@@ -9,3 +9,6 @@ key = "decoder-composition--stable-strip-positions--fit-ordered-j3-macos-excepti
 next = "Verify the unstarted macOS exception and independently review #4097, 6ce44e191b332fe85aae8896b459eb7385497588, for bench-ordered-rank-j3-i9. Supersedes failed pr probe review-ordered-j3 only. coord checks exit 0, queue_rows.green passed on unstarted 160436078508. Recheck both and review W1, source carry, grid and gate. Record one exact-head verdict and reviewer instance on #4097 if absent. No self-review or duplicate review. Holder handles queue, no adoption."
 priority = 1
 state = "waiting"
+waiter_holder = "d21c6419076dcd69"
+waiter_session = "8cf0aba677cb"
+waiter_until = 1798260705
