@@ -1,0 +1,29 @@
+{
+  "arm": "d04",
+  "binary_sha256": "1c2350a4abd756f438229febc08d533d56077fd8ee419856d1b9396757f04059",
+  "cases": 1606,
+  "corpus_sha256": "0268dc3576dc5f4705e0974eb486be6a1082e7287942b694f6605e0db49f6784",
+  "detail_sha256": "acbafc8678e90e12501551a1697e83d2b9164302434fda172bd2e6b5cb33ad9c",
+  "kinds": {
+    "BadBlockMagic": 198,
+    "BadCodeLength": 47,
+    "BadGroups": 2,
+    "BadHuffmanCode": 44,
+    "BadOrigPtr": 140,
+    "BadSelector": 10,
+    "BlockCrc": 522,
+    "BlockTooLong": 86,
+    "Empty": 11,
+    "NotBz2": 117,
+    "Randomised": 11,
+    "RunTooLong": 17,
+    "RunUnfinished": 19,
+    "SelectorOverrun": 49,
+    "StreamCrc": 180,
+    "Truncated": 78,
+    "ok": 75
+  },
+  "layout": "D",
+  "responses_sha256": "381b277e3fc88e94fa6c0408eb58aa4ebae7a29c65388a2f229c8bce8be82c43",
+  "seed": 26333134144
+}

@@ -382,3 +382,5 @@ Use Q3 as a provisional control. The physical pin stays W1.
 
 - [P30](P30.md) tests whether the existing thick-strip order
   supplies interior RLE1 hits all the way back to a retained row.
+- [P31](P31.md) restricts the witnesses to three ordered
+  diagonal contacts, [P32](P32.md) checks the cost of the scan.
