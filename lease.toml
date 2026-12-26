@@ -1,0 +1,10 @@
+id = "forward-fallback-adopt-i9-queue"
+holder = "claude-code"
+instance = "534185c8dd2236b6"
+session = "701d8a2d4c93"
+claimed_at = "2026-12-26T21:08:04+00:00"
+expires = "2026-12-27T07:08:04+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
+released = false
