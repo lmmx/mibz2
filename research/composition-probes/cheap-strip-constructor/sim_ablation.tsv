@@ -1,0 +1,16 @@
+arm	design	L_M_U	F1_M_U	merge_or_F_M_U	gather_inv_M_U	builder_M_U	proc_M_U	delta_vs_h81_M_U	notes
+stock	shipped-base	10.72	-	6.31	0.07	17.21	534.152	+17.055	archive sim-D baseline (callgrind-3.24.0)
+h81	compact-guide	8.69	-	14.98	1.45	25.37	517.097	0.000	archive sim-D; 482.7k Bcm, 15.26M scalar spills
+b1	split-h81	8.81	-	16.65	1.45	26.93	519.171	+2.074	exact H81 sequence outlined; build_f_h81 spilled 9.23M
+b2	v9-branchless	8.72	5.41	34.42	1.44	50.03	541.042	+23.945	LLVM branched anyway (502k Bcm, 24.7M spill); -0.705M downstream
+b2f	v9-br-64k	8.55	5.55	31.30	1.45	46.86	538.128	+21.031	36.3M spill, 204k Bcm
+b2s	v9-lean	8.55	5.55	11.73	1.44	27.29	519.036	+1.940	31.1M Ir, 5.92M spill, 235k Bcm; -0.70M downstream
+b2v3	v9-packed	8.82	3.69	14.21	1.45	28.19	519.474	+2.377	build_f_s_v9 dropped to 3.69M U, 373k spill, 652 Bcm
+b2v4	v9-combo	8.82	3.69	16.05	1.45	30.03	521.228	+4.132	45.0M Ir, 295k Bcm
+b2v5	v9-lean2	8.54	3.69	12.03	1.44	25.72	517.417	+0.320	28.99M Ir, 293.8k Bcm (if hi==gr hurt Bcm)
+b2v6	no_before	8.90	3.69	12.02	1.43	26.06	517.750	+0.653	compute_active added 52k Bcm
+b2v7	sel_unpred	8.54	3.69	15.35	1.46	29.06	520.714	+3.618	select_unpredictable cut Bcm to 171k but +20M Ir
+b2v8	c_sink	8.54	3.68	14.78	1.44	28.47	519.766	+2.670	39.0M Ir, 311k Bcm
+b2v9	v9-fixed-view-lean	8.55	3.68	11.37	1.44	23.60	515.335	-1.762	worker-D train 3-fn self sum (23.600M U); callgrind-3.22.0; beats local h81 by -1.912M U total
+b2v10a	tight-g-off-slice	8.63	5.78	13.92	1.44	28.33	519.994	+2.897	dropping fixed [u32;65536] added +16.44M Ir bounds checks; DLmw unchanged (339k->342k)
+b2v10b	tight-g-off-i3	8.62	5.67	13.83	1.44	28.12	519.894	+2.797	3-word i_out saved 25k D1mr in merge but +18.8k D1mw/+15.5k DLmw in F1

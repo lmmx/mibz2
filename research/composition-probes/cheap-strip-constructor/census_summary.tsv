@@ -1,0 +1,3 @@
+corpus	programs	spirals	ns_min	ns_max	m_min	m_max	most_max	max_nodes	max_nodes_over_most	sum_nodes	sum_steps	sum_bands	fallback_ns_lt16	fallback_most_gt16383	fallback_min_a_lt_need
+wiki	233	0	0	5264	0	231600	15795	11248	0.851272	1444645	2220183	613859	1	0	5
+h06	136	0	2161	3843	145808	230185	11532	9356	0.873745	1079857	1677195	622241	0	0	0

@@ -1,0 +1,491 @@
+--- a/src/open/endpoint/out_scratch_flat/retained.rs
++++ b/src/open/endpoint/out_scratch_flat/retained.rs
+@@ -765,37 +765,29 @@
+     (slots,width,0)
+ }
+ 
+-#[inline(always)]
++
++#[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-fn project_gaps(
++fn build_l_v9(
+     ns: usize,
+     n: u32,
+     m: u32,
+     thin: &[u32; 256],
+     thick: &[u32; 256],
+     strips_raw: &[u32],
+-    hdr: &mut [u32],
+-    a: &mut [u32],
+-    tape_limit: usize,
++    image: &mut [[u32; WORDS]],
++    cells: &mut [[u32; 4]],
++    g_out: &mut [[u32; 2]],
+     meta: &mut RleMeta,
+-) -> Option<(u32, u32, u32)> {
+-    let most = 3 * ns + 3;
+-    assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
+-    assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
+-    let image = hdr[..WORDS * ns].as_chunks_mut::<WORDS>().0;
++    active: &mut [u32; 256],
++) -> Option<(usize, u32)> {
+     let base = crate::open::starts(*thin);
+     let mut write = crate::open::starts(*thick);
+     let mut last = 0u32;
+     let (mut x, mut widest) = (0u32, 0u32);
+     let mut kept = 0u32;
+-    a[..4].fill(0);
+-    if ns == 0 { return None; }
+-    let mut removed = 0u32;
+-    // Every crossing closes one stable F slice. Include a strip which
+-    // crosses the right boundary only if its left edge is strictly below it.
+-    let mut active = [0u32; 256];
+-    let mut fb = 0;
+-    let mut begin = 0;
++    let mut fb = 0usize;
++    let mut begin = 0u32;
+     let mut next = meta.first[1];
+     meta.ret_start[0] = 0;
+     macro_rules! before {
+@@ -813,14 +805,9 @@
+             }
+         };
+     }
+-    // Position on L is the positive A name. The initial A predecessor of
+-    // S is the preceding ordinal. A later G can be inserted between them.
+     let raw = strips_raw.as_chunks::<3>().0;
+-    let mut count = 0usize;
+-    let guide = 10 * (ns + 1);
+-    let (domain, pairs) = a[..4 * most].split_at_mut(guide);
+-    let offered = pairs.as_chunks_mut::<2>().0;
+-    let cells = domain[..4 * (ns + 1)].as_chunks_mut::<4>().0;
++    let mut ng = 0usize;
++    cells[0] = [0, 0, 0, 0];
+     for (&[from, thin_before, wb], cell) in raw.iter().zip(&mut cells[1..]) {
+         let c = (wb & 255) as usize;
+         let w = wb >> 8;
+@@ -828,10 +815,8 @@
+         let gap = from - x;
+         kept += gap;
+         before!(from, from + w, c);
+-        // One candidate per strip, at most one advance. The candidate
+-        // over a zero gap is overwritten at the next iteration.
+-        offered[count] = [from, (last << 16) | gap];
+-        count += usize::from(gap != 0);
++        g_out[ng] = [from, (last << 16) | gap];
++        ng += usize::from(gap != 0);
+         widest = widest.max(gap).max(w);
+         let k = write[c] as usize;
+         let id = last + 1;
+@@ -844,8 +829,8 @@
+     if x < n {
+         kept += n - x;
+         widest = widest.max(n - x);
+-        offered[count] = [n, (last << 16) | (n - x)];
+-        count += 1;
++        g_out[ng] = [n, (last << 16) | (n - x)];
++        ng += 1;
+     }
+     before!(n, n + 1, 256);
+     assert_eq!(kept, m);
+@@ -853,175 +838,239 @@
+     if widest > super::CERTIFIED_WIDTH {
+         return None;
+     }
+-    let mut at = guide / 2;
+-    let stop = at + count;
+-    // The positive A list initially contains every S in L order. Inserting
+-    // a remaining G after p (possibly zero) works at either end.
+-    a[0] = last | (1 << 16);
+-    a[4 * ns] &= 65535;
+-    // Negative A, negative B and positive B accumulate independently.
+-    // The temporary heads are sentinel words 2, 1 and 3. A word index
+-    // shifted right by two gives the preceding node id, even at a head.
+-    let (mut na, mut nb, mut pb) = (2usize, 1usize, 3usize);
+-    let (mut pa, mut pn, mut pp) = (0u32, 0u32, 0u32);
+-    macro_rules! append {
+-        ($tail:ident, $prior:ident, $side:expr, $next:expr) => {{
+-            let id = $next;
+-            a[$tail] = $prior | (id << 16);
+-            $prior = ($tail >> 2) as u32;
+-            $tail = 4 * id as usize + $side;
+-        }};
++    g_out[ng] = [n + 1, 0];
++    cells[0][0] = last | (1 << 16);
++    cells[ns][0] &= 65535;
++    Some((ng, widest))
++}
++
++#[inline(never)]
++fn build_f_s_v9(
++    n: u32,
++    m: u32,
++    mut widest: u32,
++    image: &mut [[u32; WORDS]],
++    cells: &mut [[u32; 4]; 16384],
++    i_out: &mut [[u32; 2]],
++) -> Option<(usize, u32)> {
++    let mut x = 0u32;
++    let mut mass = 0u32;
++    let mut prev_s = 0u32;
++    let mut ni = 0usize;
++    cells[0][1] = 0;
++    let ns = image.len();
++    assert!(i_out.len() >= ns + 2);
++    for entry in image.iter_mut() {
++        let rank = entry[0];
++        let id = entry[1];
++        let w = entry[3];
++        let gap = rank - x;
++        let end = rank + mass;
++        i_out[ni] = [end, (prev_s << 16) | gap];
++        ni += usize::from(gap != 0);
++        widest = widest.max(gap);
++        let p = (prev_s as usize) & 16383;
++        let cur = (id as usize) & 16383;
++        cells[p][1] = (cells[p][1] & 65535) | (id << 16);
++        cells[cur][1] = prev_s;
++        prev_s = id;
++        entry[1] = end;
++        mass += w;
++        x = rank;
+     }
+-    macro_rules! slot {
+-        ($width:expr, $top:expr) => {{
+-            last += 1;
+-            let off = 4 * last as usize;
+-            a[off..off + 4].copy_from_slice(&[$top, 0, $width, 0]);
+-        }};
++    assert_eq!(mass + m, n);
++    if x < m {
++        let gap = m - x;
++        widest = widest.max(gap);
++        i_out[ni] = [n, (prev_s << 16) | gap];
++        ni += 1;
+     }
+-    let (mut l, mut r, mut after): (u32, u32, u32);
+-    // The high 2(s+1) words hold s+1 checked pairs. Reading the
+-    // qth G leaves space for 2s+2+q cells before the next pair:
+-    // 4(2s+2+q) <= 10(s+1)+2q for 0 <= q <= s+1.
+-    macro_rules! advance {
++    if widest > super::CERTIFIED_WIDTH {
++        return None;
++    }
++    i_out[ni] = [n + 1, 0];
++    let first_s = cells[0][1] >> 16;
++    cells[0][1] = 0;
++    cells[0][3] = prev_s | (first_s << 16);
++    Some((ni, widest))
++}
++
++#[inline(never)]
++fn merge_v9_fast(
++    ns: usize,
++    n: u32,
++    most: usize,
++    g_slice: &[[u32; 2]],
++    i_slice: &[[u32; 2]],
++    cells_buf: &mut [u32; 65536],
++) -> Option<(u32, u32)> {
++    let max_id = most.min(16383) as u32;
++    let mut last = ns as u32;
++    let mut removed = 0u32;
++    let (mut na, mut nb) = (2usize, 1usize);
++    let mut gi = 0usize;
++    let mut ii = 0usize;
++    let mut gl: u32;
++    let mut gr: u32;
++    let (mut gp, mut gs) = (2usize, 2usize);
++    let mut il: u32;
++    let mut ir: u32;
++    let (mut ip, mut is_) = (1usize, 1usize);
++    macro_rules! adv_g {
+         () => {{
+-            if at < stop {
+-                let [right, pack] = a.as_chunks::<2>().0[at];
+-                at += 1;
+-                r = right;
+-                l = r - (pack & 65535);
+-                after = pack >> 16;
++            let [r, p] = g_slice[gi];
++            if r <= n {
++                gi += 1;
++                let aft = p >> 16;
++                gl = r - (p & 65535);
++                gr = r;
++                gp = 4 * aft as usize;
++                gs = if aft as usize == ns { 0 } else { 4 * (aft as usize + 1) };
+             } else {
+-                [l, r, after] = [n + 1, n + 1, 0];
++                gl = n + 1;
++                gr = n + 1;
+             }
+         }};
+     }
+-    advance!();
+-    macro_rules! g_only {
+-        ($width:expr) => {{
+-            let pred = 4 * after as usize;
+-            // Previous G insertions can have changed the low half of
+-            // a[pred]. The next S is still the unmodified successor.
+-            let succ = if after as usize == ns { 0 } else { after + 1 };
+-            debug_assert_eq!(a[pred] >> 16, succ);
+-            debug_assert_eq!(a[4 * succ as usize] & 65535, after);
+-            let link = after | (succ << 16);
+-            slot!($width, link);
+-            a[pred] = (a[pred] & 65535) | (last << 16);
+-            a[4 * succ as usize] ^= after ^ last;
+-            append!(nb, pn, 1, last);
+-        }};
+-    }
+-    macro_rules! i_only {
+-        ($width:expr) => {{
+-            slot!($width, 0);
+-            append!(na, pa, 0, last);
+-            append!(pb, pp, 1, last);
+-        }};
+-    }
+-    macro_rules! common {
+-        ($width:expr, $possible:expr) => {{
+-            let w = $width;
+-            removed += w;
+-            if $possible && na + 1 == nb {
+-                let joined = a[na + 2] + w;
+-                if joined > super::CERTIFIED_WIDTH {
+-                    return None;
+-                }
+-                a[na + 2] = joined;
++    macro_rules! adv_i {
++        () => {{
++            let [r, p] = i_slice[ii];
++            if r <= n {
++                ii += 1;
++                let aft = p >> 16;
++                il = r - (p & 65535);
++                ir = r;
++                ip = if aft == 0 { 3 } else { 4 * aft as usize + 1 };
++                let succ_id = cells_buf[ip & 65535] >> 16;
++                is_ = if succ_id == 0 { 3 } else { 4 * succ_id as usize + 1 };
+             } else {
+-                slot!(w, 0);
+-                append!(na, pa, 0, last);
+-                append!(nb, pn, 1, last);
++                il = n + 1;
++                ir = n + 1;
+             }
+         }};
+     }
+-    // An unequal end consumes only the earlier gap. A common start
+-    // trims the other side. Equal ends consume both gaps, with at
+-    // most one left excess. Every new id has a distinct consumed gap.
+-    macro_rules! consume {
+-        ($left:expr, $right:expr) => {{
+-            let mut b = $left;
+-            let d = $right;
+-            while r < d {
+-                if l == b {
+-                    common!(r - l, true);
+-                    b = r;
+-                } else {
+-                    g_only!(r - l);
+-                }
+-                advance!();
+-            }
+-            if d < r {
+-                if l == b {
+-                    common!(d - b, true);
+-                    l = d;
+-                } else {
+-                    i_only!(d - b);
+-                }
++    adv_g!();
++    adv_i!();
++
++    while gl <= n || il <= n {
++        if gl < il {
++            let hi = gr.min(il);
++            let w = hi - gl;
++            last += 1;
++            if last >= max_id { return None; }
++            let off = 4 * ((last as usize) & 16383);
++            cells_buf[off] = ((gp >> 2) as u32) | (((gs >> 2) as u32) << 16);
++            cells_buf[off + 1] = (nb >> 2) as u32;
++            cells_buf[off + 2] = w;
++            cells_buf[off + 3] = 0;
++            cells_buf[gp & 65535] = (cells_buf[gp & 65535] & 65535) | (last << 16);
++            cells_buf[gs & 65535] = (cells_buf[gs & 65535] & !65535) | last;
++            cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (last << 16);
++            gp = off;
++            nb = off + 1;
++            if hi == gr { adv_g!(); } else { gl = hi; }
++        } else if il < gl {
++            let hi = ir.min(gl);
++            let w = hi - il;
++            last += 1;
++            if last >= max_id { return None; }
++            let off = 4 * ((last as usize) & 16383);
++            cells_buf[off] = (na >> 2) as u32;
++            cells_buf[off + 1] = ((ip >> 2) as u32) | (((is_ >> 2) as u32) << 16);
++            cells_buf[off + 2] = w;
++            cells_buf[off + 3] = 0;
++            cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (last << 16);
++            cells_buf[ip & 65535] = (cells_buf[ip & 65535] & 65535) | (last << 16);
++            cells_buf[is_ & 65535] = (cells_buf[is_ & 65535] & !65535) | last;
++            na = off;
++            ip = off + 1;
++            if hi == ir { adv_i!(); } else { il = hi; }
++        } else {
++            let hi = gr.min(ir);
++            let w = hi - gl;
++            removed += w;
++            if na + 1 == nb {
++                let joined = cells_buf[(na + 2) & 65535] + w;
++                if joined > super::CERTIFIED_WIDTH { return None; }
++                cells_buf[(na + 2) & 65535] = joined;
+             } else {
+-                if l == b {
+-                    common!(d - b, true);
+-                } else if l < b {
+-                    g_only!(b - l);
+-                    common!(d - b, false);
+-                } else {
+-                    i_only!(l - b);
+-                    common!(r - l, false);
+-                }
+-                advance!();
++                last += 1;
++                if last >= max_id { return None; }
++                let off = 4 * ((last as usize) & 16383);
++                cells_buf[off] = (na >> 2) as u32;
++                cells_buf[off + 1] = (nb >> 2) as u32;
++                cells_buf[off + 2] = w;
++                cells_buf[off + 3] = 0;
++                cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (last << 16);
++                cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (last << 16);
++                na = off;
++                nb = off + 1;
+             }
+-        }};
+-    }
+-    x = 0;
+-    let mut mass = 0;
+-    for entry in image.iter_mut() {
+-        let rank = entry[0];
+-        assert!(rank >= x && rank <= m);
+-        let end = rank + mass;
+-        if x < rank {
+-            widest = widest.max(rank - x);
+-            consume!(x + mass, end);
++            if hi == gr { adv_g!(); } else { gl = hi; }
++            if hi == ir { adv_i!(); } else { il = hi; }
+         }
+-        let id = entry[1];
+-        assert!(id > 0 && id as usize <= ns);
+-        append!(pb, pp, 1, id);
+-        entry[1] = end;
+-        mass += entry[3];
+-        x = rank;
+-    }
+-    assert_eq!(mass + m, n);
+-    if x < m {
+-        widest = widest.max(m - x);
+-        consume!(x + mass, n);
+     }
+-    while r <= n {
+-        g_only!(r - l);
+-        advance!();
++
++    assert!(na >= 4 && nb >= 4 && (last as usize) < most && removed < n);
++    let first_pa = cells_buf[0] >> 16;
++    let first_pb = cells_buf[3] >> 16;
++    cells_buf[na & 65535] = (cells_buf[na & 65535] & 65535) | (first_pa << 16);
++    cells_buf[(4 * first_pa as usize) & 65535] = (cells_buf[(4 * first_pa as usize) & 65535] & !65535) | ((na >> 2) as u32);
++    cells_buf[0] = (cells_buf[0] & 65535) | (cells_buf[2] & !65535);
++    cells_buf[nb & 65535] = (cells_buf[nb & 65535] & 65535) | (first_pb << 16);
++    cells_buf[(4 * first_pb as usize + 1) & 65535] = (cells_buf[(4 * first_pb as usize + 1) & 65535] & !65535) | ((nb >> 2) as u32);
++    cells_buf[1] = (cells_buf[1] & !65535) | (cells_buf[3] & 65535);
++    cells_buf[2] = 0;
++    cells_buf[3] = 0;
++    Some((last + 1, removed))
++}
++
++#[inline(always)]
++#[allow(clippy::too_many_arguments)]
++fn project_gaps(
++    ns: usize,
++    n: u32,
++    m: u32,
++    thin: &[u32; 256],
++    thick: &[u32; 256],
++    strips_raw: &[u32],
++    hdr: &mut [u32],
++    a: &mut [u32],
++    tape_limit: usize,
++    meta: &mut RleMeta,
++) -> Option<(u32, u32, u32)> {
++    let most = 3 * ns + 3;
++    assert!(strips_raw.len() == 3 * ns && hdr.len() >= WORDS * ns && most <= 65536);
++    assert!(a.len() >= 4 * most && tape_limit >= 255 && m > 0);
++    if ns < 16 || most > 16383 {
++        return None;
+     }
+-    if widest > super::CERTIFIED_WIDTH {
++    let g_off = 65536usize;
++    let i_off = g_off + 2 * (ns + 2);
++    let end_off = i_off + 2 * (ns + 2);
++    if a.len() < end_off {
+         return None;
+     }
+-    // Close A and B as negative followed by positive. Clear every
+-    // temporary sentinel word before passing the arena to elimination.
+-    assert!(na >= 4 && nb >= 4 && pb >= 4 && (last as usize) < most && removed < n);
+-    let first_a = a[0] >> 16;
+-    let first_b = a[3] >> 16;
+-    a[na] = pa | (first_a << 16);
+-    a[4 * first_a as usize] |= (na >> 2) as u32;
+-    a[0] = (a[0] & 65535) | a[2];
+-    a[nb] = pn | (first_b << 16);
+-    a[pb] = pp;
+-    a[4 * first_b as usize + 1] |= (nb >> 2) as u32;
+-    a[1] |= (pb >> 2) as u32;
+-    a[2] = 0;
+-    a[3] = 0;
+-    // PROJECTED_LISTS
++    let image = hdr[..WORDS * ns].as_chunks_mut::<WORDS>().0;
++    let mut active = [0u32; 256];
++    let (cells_region, gi_region) = a[..end_off].split_at_mut(g_off);
++    let (g_raw, i_raw) = gi_region.split_at_mut(2 * (ns + 2));
++    let cells_buf: &mut [u32; 65536] = cells_region.try_into().ok()?;
++    let g_buf = g_raw.as_chunks_mut::<2>().0;
++    let i_buf = i_raw.as_chunks_mut::<2>().0;
++    let (ng, widest) = {
++        let cells = cells_buf[..4 * (ns + 1)].as_chunks_mut::<4>().0;
++        build_l_v9(ns, n, m, thin, thick, strips_raw, image, cells, g_buf, meta, &mut active)?
++    };
++    let (ni, widest) = {
++        let cells_4: &mut [[u32; 4]; 16384] = cells_buf.as_chunks_mut::<4>().0.try_into().ok()?;
++        build_f_s_v9(n, m, widest, image, cells_4, i_buf)?
++    };
++    let (slots, removed) = merge_v9_fast(ns, n, most, &g_buf[..ng + 1], &i_buf[..ni + 1], cells_buf)?;
+     let images = Images {
+         records: image,
+         m,
+         n,
+-
+     };
+     meta.hits.clear();
+     let mut projection = Project {
+@@ -1031,11 +1080,10 @@
+         rows: 0,
+     };
+     meta.positioned = projection.gather(&meta.first, &active).is_some();
+-    // COUNTERS
+     if !meta.positioned {
+         meta.hits.clear();
+     }
+-    Some((last + 1, widest, removed))
++    Some((slots, widest, removed))
+ }
+ 
+ #[cold]
