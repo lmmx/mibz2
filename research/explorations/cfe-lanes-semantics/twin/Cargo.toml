@@ -1,0 +1,13 @@
+[package]
+name = "cfe-lanes-twin"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+cfe-lanes = { path = "../../compressed-front-end/lanes" }
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+
+[profile.release]
+opt-level = 3
+debug = 1

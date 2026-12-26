@@ -1,0 +1,79 @@
+   Compiling cfe-lanes-twin v0.0.0 (/home/antigravity/peers/20261226T212810Z-c09be7-1/research/explorations/cfe-lanes-semantics/twin)
+    Finished `release` profile [optimized + debuginfo] target(s) in 5.18s
+     Running unittests src/lib.rs (target/cfe-twin/release/deps/cfe_lanes_twin-e0ff0adb89e923b7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests src/bin/audit_corpora.rs (target/cfe-twin/release/deps/audit_corpora-b80b43c2c668170b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/semantic_twin.rs (target/cfe-twin/release/deps/semantic_twin-72706f8870876205)
+
+running 6 tests
+test runend_giveback_all_carrying_pairs_match_lean ... ok
+test valid_buf_transitions_and_k53_tightness ... ok
+test wrapping_32bit_pointer_arithmetic_across_4gb ... ok
+test go_split_cut_restore_conservation ... ok
+test packed_acc_identities_match_lean ... ok
+test boundary_delegation_and_truncation_parity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+   Doc-tests cfe_lanes_twin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.04s
+     Running `target/cfe-twin/release/audit_corpora`
+=== CORPUS: wikidata (431 blocks, 11.31 MB bz2, 24978868 syms, 0 pos256, 2.91s) ===
+  asm parity: one=431 (asked=0), two=430, three=429, 0 mismatches
+  asm exits (whole file): looked=429, guard=13, split=8, careful=2
+  twin batches=3051952/lookups=12207782 (2.046 syms/lookup), refills: step3=3051942 odd=0 sym256=0
+  twin ODD: short_long(11..16)=170098 long(17..20)=0 sym256=0 odd_to_runend=1881
+  twin RUNEND: total=188692 surplus=[89398, 69840, 27573]
+  twin max k: batch_start=23 step0=32 step1=42 step2=52 step3_peek=52 step3_after=17 runend_in=51 runend_out=50 odd_in=7 odd_pre_refill=0 odd_no_refill_out=23
+  step3 k>=40 hist: k=40:168068 k=41:123352 k=42:82224 k=43:51211 k=44:28869 k=45:15507 k=46:7504 k=47:2951 k=48:672 k=49:286 k=50:94 k=51:18 k=52:3
+  min(inp-8)=34 ValidBuf checks=648955 failures=0
+  isolated splits=67 trunc_cases=1459 sound_shipped=12 delegated_sound=0 refused_alike=1447
+  twin splits=8 guards=13 carefuls=2 looked=429
+=== CORPUS: text (35 blocks, 7.40 MB bz2, 16799970 syms, 0 pos256, 13.92s) ===
+  asm parity: one=35 (asked=0), two=34, three=33, 0 mismatches
+  asm exits (whole file): looked=34, guard=7, split=2, careful=1
+  twin batches=2044062/lookups=8176236 (2.055 syms/lookup), refills: step3=2044055 odd=727 sym256=0
+  twin ODD: short_long(11..16)=174553 long(17..20)=727 sym256=0 odd_to_runend=2167
+  twin RUNEND: total=147137 surplus=[63735, 53154, 28081]
+  twin max k: batch_start=23 step0=33 step1=43 step2=53 step3_peek=53 step3_after=17 runend_in=52 runend_out=52 odd_in=7 odd_pre_refill=24 odd_no_refill_out=23
+  step3 k>=40 hist: k=40:94256 k=41:72312 k=42:51725 k=43:34182 k=44:20449 k=45:11056 k=46:5093 k=47:2277 k=48:870 k=49:382 k=50:143 k=51:68 k=52:15 k=53:4
+  min(inp-8)=2798 ValidBuf checks=1257417 failures=0
+  isolated splits=48 trunc_cases=1608 sound_shipped=8 delegated_sound=0 refused_alike=1600
+  twin splits=2 guards=7 carefuls=1 looked=34
+=== CORPUS: cargo (39 blocks, 12.85 MB bz2, 19874469 syms, 15225 pos256, 12.11s) ===
+  asm parity: one=39 (asked=0), two=38, three=39, 0 mismatches
+  asm exits (whole file): looked=38, guard=11, split=5, careful=1
+  twin batches=3640503/lookups=14562000 (1.365 syms/lookup), refills: step3=3640495 odd=10 sym256=15225
+  twin ODD: short_long(11..16)=599447 long(17..20)=10 sym256=15225 odd_to_runend=8849
+  twin RUNEND: total=191845 surplus=[122001, 43148, 17847]
+  twin max k: batch_start=23 step0=33 step1=43 step2=53 step3_peek=53 step3_after=17 runend_in=50 runend_out=50 odd_in=7 odd_pre_refill=24 odd_no_refill_out=23
+  step3 k>=40 hist: k=40:147669 k=41:108406 k=42:75098 k=43:48377 k=44:27964 k=45:15629 k=46:8175 k=47:3765 k=48:1352 k=49:398 k=50:113 k=51:20 k=52:6 k=53:1
+  min(inp-8)=1577 ValidBuf checks=1860419 failures=0
+  isolated splits=43 trunc_cases=1608 sound_shipped=8 delegated_sound=0 refused_alike=1600
+  twin splits=5 guards=11 carefuls=1 looked=38
+=== CORPUS: librustc_driver (170 blocks, 53.43 MB bz2, 86388332 syms, 41110 pos256, 16.40s) ===
+  asm parity: one=170 (asked=0), two=170, three=168, 0 mismatches
+  asm exits (whole file): looked=169, guard=12, split=7, careful=1
+  twin batches=15367458/lookups=61469814 (1.405 syms/lookup), refills: step3=15367448 odd=71 sym256=41110
+  twin ODD: short_long(11..16)=3045454 long(17..20)=71 sym256=41110 odd_to_runend=43784
+  twin RUNEND: total=789713 surplus=[459765, 201833, 84331]
+  twin max k: batch_start=23 step0=33 step1=43 step2=53 step3_peek=53 step3_after=17 runend_in=52 runend_out=51 odd_in=7 odd_pre_refill=24 odd_no_refill_out=23
+  step3 k>=40 hist: k=40:659090 k=41:499249 k=42:349543 k=43:222797 k=44:126783 k=45:72572 k=46:37768 k=47:17325 k=48:6298 k=49:1780 k=50:425 k=51:80 k=52:11 k=53:1
+  min(inp-8)=2110 ValidBuf checks=2056828 failures=0
+  isolated splits=27 trunc_cases=1608 sound_shipped=8 delegated_sound=0 refused_alike=1600
+  twin splits=7 guards=12 carefuls=1 looked=169
