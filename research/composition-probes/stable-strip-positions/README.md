@@ -350,3 +350,13 @@ The physical decision on W1 stands alone.
   the gate. [P17](P17.md) reconciles a second appearance of the
   more expensive common loop in unmodified source.
 - [S10](S10.md) tests the implied terminal byte before appending.
+
+## Round 4
+
+Use Q3 as a provisional control. The physical pin stays W1.
+
+- [P18](P18.md) maps the empty G and I intervals onto common rows.
+- [P19](P19.md) prices the exact and split encounters separately.
+- [P20](P20.md) counts contacts visible to twelve discovery schemes.
+- [P21](P21.md) supplies both ordered lists using one L traversal.
+- [P22](P22.md) separates the scatter, replay and peak scratch.
