@@ -119,6 +119,13 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
+    elif arm in ("f01","f03","f01x","f03x"):
+        import positions
+        positions.install(src,change,append,mode,arm.removesuffix("x"))
+        if arm.endswith("x"):
+            assert mode=="census"
+            import positions_shadow
+            positions_shadow.install(src,change,append)
     elif arm in ("d04","d02","d04x","d02x"):
         import terminal
         terminal.install(src,change,append,mode,arm.removesuffix("x"))
