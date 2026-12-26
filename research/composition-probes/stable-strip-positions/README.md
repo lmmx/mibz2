@@ -388,3 +388,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P34](P34.md) includes the fourth membership test, bound and final hit mapping.
 - [P35](P35.md) relates every suffix length to those same diagonal intervals.
 - [P36](P36.md) combines the sparse unqualified hits and the original prefix.
+- [P37](P37.md) measures the additional work removed by joint discovery.
