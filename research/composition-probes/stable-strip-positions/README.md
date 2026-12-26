@@ -428,3 +428,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P65](P65.md) checks the end of each stable byte slice.
 - [P66](P66.md) measures the nominal data traffic of the two names.
 - [P67](P67.md) checks the costs inside the inlined worker.
+- [P68](P68.md) checks both positive sentinel heads and the width at a join.
