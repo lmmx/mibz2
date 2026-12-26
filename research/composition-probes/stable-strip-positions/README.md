@@ -361,3 +361,6 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P21](P21.md) supplies both ordered lists using one L traversal.
 - [P22](P22.md) separates the scatter, replay and peak scratch.
 - [Round 4 prices and gate](round4.md), [40 more designs](results/prices4/prices.md).
+- [L14](L14.md) eliminates the replay with per-byte I ranges. D
+  misses through-seal and middle. [P23](P23.md) stops L2 on cost.
+- [L17](L17.md) uses dense G S I triples with no inactive addresses.
