@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-forward-fallback-adopt-i9/20261226T211519Z-ce547509dfbc",
+ "ended_at": "2026-12-26T21:41:25Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-forward-fallback-adopt-i9-20261226T211508Z.log",
+ "outcome": "passed",
+ "pin": "ce547509dfbc26513864ae10f918adf41f559272",
+ "recipe": "bench-forward-fallback-adopt-i9",
+ "schema": 1,
+ "started_at": "2026-12-26T21:15:19Z"
+}
