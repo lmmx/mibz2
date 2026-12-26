@@ -1,0 +1,2348 @@
+{
+  "schema": "whole-call-pricing-0538/1",
+  "objective": {
+    "x4_bytes": 838800784,
+    "x4_output_pages": 204786,
+    "v0538_api_ms": 125.77,
+    "target_10gbs_ms": 83.88,
+    "gap_ms": 41.89
+  },
+  "concurrency_law": {
+    "eta_par": 9.942,
+    "eta_par_lo": 9.9028,
+    "eta_par_hi": 9.9931,
+    "t_fixed_ms": 6.616,
+    "t_fixed_lo": 6.09,
+    "t_fixed_hi": 6.895,
+    "c0_core_ms": 24.03,
+    "serial_fixed_ms": 4.973,
+    "c_body_x1_0538": 296.07
+  },
+  "release_rows": [
+    {
+      "bundle": "20261216T154338Z-c6819793deed",
+      "x1_api_ms": 57.812,
+      "x4_api_ms": 212.598,
+      "x1_call_cpu_ms": 396.962,
+      "x4_call_cpu_ms": 1549.648,
+      "dc_per_x1": 384.23,
+      "da_per_x1": 51.595,
+      "eta_par": 7.447,
+      "c0_core_ms": 12.73,
+      "t_fixed_ms": 6.217
+    },
+    {
+      "bundle": "20261216T170124Z-13192fb699e6",
+      "x1_api_ms": 50.034,
+      "x4_api_ms": 170.7715,
+      "x1_call_cpu_ms": 437.384,
+      "x4_call_cpu_ms": 1634.871,
+      "dc_per_x1": 399.16,
+      "da_per_x1": 40.246,
+      "eta_par": 9.9181,
+      "c0_core_ms": 38.22,
+      "t_fixed_ms": 9.788
+    },
+    {
+      "bundle": "20261216T205531Z-9b9e18b4ab8e",
+      "x1_api_ms": 49.2845,
+      "x4_api_ms": 170.2325,
+      "x1_call_cpu_ms": 425.185,
+      "x4_call_cpu_ms": 1633.832,
+      "dc_per_x1": 402.88,
+      "da_per_x1": 40.316,
+      "eta_par": 9.9931,
+      "c0_core_ms": 22.3,
+      "t_fixed_ms": 8.969
+    },
+    {
+      "bundle": "20261217T022854Z-8815e1c89bed",
+      "x1_api_ms": 46.368,
+      "x4_api_ms": 160.6175,
+      "x1_call_cpu_ms": 400.218,
+      "x4_call_cpu_ms": 1538.217,
+      "dc_per_x1": 379.33,
+      "da_per_x1": 38.083,
+      "eta_par": 9.9606,
+      "c0_core_ms": 20.88,
+      "t_fixed_ms": 8.285
+    },
+    {
+      "bundle": "20261217T195650Z-1c8aa9ffdb35",
+      "x1_api_ms": 42.439,
+      "x4_api_ms": 145.1845,
+      "x1_call_cpu_ms": 364.489,
+      "x4_call_cpu_ms": 1386.435,
+      "dc_per_x1": 340.65,
+      "da_per_x1": 34.249,
+      "eta_par": 9.9464,
+      "c0_core_ms": 23.84,
+      "t_fixed_ms": 8.19
+    },
+    {
+      "bundle": "20261221T024256Z-61f817308192",
+      "x1_api_ms": 40.6135,
+      "x4_api_ms": 142.404,
+      "x1_call_cpu_ms": 360.663,
+      "x4_call_cpu_ms": 1375.154,
+      "dc_per_x1": 338.16,
+      "da_per_x1": 33.93,
+      "eta_par": 9.9665,
+      "c0_core_ms": 22.5,
+      "t_fixed_ms": 6.683
+    },
+    {
+      "bundle": "20261222T134050Z-6fc11bc3e203",
+      "x1_api_ms": 39.6315,
+      "x4_api_ms": 137.8425,
+      "x1_call_cpu_ms": 349.131,
+      "x4_call_cpu_ms": 1321.693,
+      "dc_per_x1": 324.19,
+      "da_per_x1": 32.737,
+      "eta_par": 9.9028,
+      "c0_core_ms": 24.94,
+      "t_fixed_ms": 6.895
+    },
+    {
+      "bundle": "20261224T142608Z-610c18390631",
+      "x1_api_ms": 38.913,
+      "x4_api_ms": 137.3825,
+      "x1_call_cpu_ms": 347.213,
+      "x4_call_cpu_ms": 1322.533,
+      "dc_per_x1": 325.11,
+      "da_per_x1": 32.823,
+      "eta_par": 9.9048,
+      "c0_core_ms": 22.11,
+      "t_fixed_ms": 6.09
+    },
+    {
+      "bundle": "20261225T101030Z-72dc6885dc2b",
+      "x1_api_ms": 38.6065,
+      "x4_api_ms": 135.6935,
+      "x1_call_cpu_ms": 342.806,
+      "x4_call_cpu_ms": 1308.444,
+      "dc_per_x1": 321.88,
+      "da_per_x1": 32.362,
+      "eta_par": 9.9461,
+      "c0_core_ms": 20.93,
+      "t_fixed_ms": 6.244
+    },
+    {
+      "bundle": "20261225T233119Z-004d9c30673c",
+      "x1_api_ms": 36.4035,
+      "x4_api_ms": 125.7675,
+      "x1_call_cpu_ms": 320.103,
+      "x4_call_cpu_ms": 1208.318,
+      "dc_per_x1": 296.07,
+      "da_per_x1": 29.788,
+      "eta_par": 9.9393,
+      "c0_core_ms": 24.03,
+      "t_fixed_ms": 6.616
+    }
+  ],
+  "stages_0538": [
+    {
+      "stage": "magic_scan",
+      "lo": 14.4,
+      "mid": 18.0,
+      "hi": 23.9,
+      "kind": "user_par",
+      "basis": "0.5.33 stage-counters 23.9; atlas-magic-avx2 after 0.5.33"
+    },
+    {
+      "stage": "huffman_scan",
+      "lo": 139.0,
+      "mid": 142.6,
+      "hi": 152.0,
+      "kind": "user_par",
+      "basis": "0.5.33 stage-counters 142.6; huff.rs unchanged; 7 cyc/lookup chain"
+    },
+    {
+      "stage": "mtf_pass1_fused",
+      "lo": 158.0,
+      "mid": 162.7,
+      "hi": 168.0,
+      "kind": "user_par",
+      "basis": "0.5.35 (268.0) minus #3940 front-ranks i9 delta (-105.3 core-ms)"
+    },
+    {
+      "stage": "induction_arena_seal",
+      "lo": 160.0,
+      "mid": 175.0,
+      "hi": 190.0,
+      "kind": "user_par",
+      "basis": "0.5.33 212.8 -> V6b/BM8; uc-int 155-181; par_fused 191.4"
+    },
+    {
+      "stage": "wiring_and_edit",
+      "lo": 75.0,
+      "mid": 81.7,
+      "hi": 86.0,
+      "kind": "user_par",
+      "basis": "0.5.33 direct scalar wire 81.7 (par_fused is 55.3); includes cold-tail stall"
+    },
+    {
+      "stage": "chase_12lane",
+      "lo": 120.0,
+      "mid": 145.0,
+      "hi": 160.0,
+      "kind": "user_par",
+      "basis": "0.5.33 170.6; par_fused 152.3; uc-int derived 116.8 (unmeasured on 0.5.38)"
+    },
+    {
+      "stage": "spelling_user",
+      "lo": 155.0,
+      "mid": 168.0,
+      "hi": 182.0,
+      "kind": "user_par",
+      "basis": "0.5.33 (444.6-251=193.6) -> long_visit 8.7 ns; 126 loop + 42 fresh-line write"
+    },
+    {
+      "stage": "rle1_crc_scan",
+      "lo": 58.0,
+      "mid": 65.5,
+      "hi": 70.0,
+      "kind": "user_par",
+      "basis": "0.5.33 rle1 14.6 + crc 51.1 (0.043-0.061 ns/B)"
+    },
+    {
+      "stage": "tape_memset_other",
+      "lo": 14.0,
+      "mid": 19.5,
+      "hi": 25.0,
+      "kind": "user_par",
+      "basis": "0.5.33 excl. 44.1 ms free bug; includes 153.6 MB page-tape memset (~10-13 core-ms)"
+    },
+    {
+      "stage": "kernel_output_faults",
+      "lo": 222.0,
+      "mid": 233.9,
+      "hi": 240.0,
+      "kind": "kernel_par",
+      "basis": "204,786 pages x 1.142 us (in-call 5308 cyc = 222.2; fit = 233.9)"
+    },
+    {
+      "stage": "kernel_scratch_fault",
+      "lo": 14.3,
+      "mid": 16.3,
+      "hi": 17.1,
+      "kind": "kernel_fix",
+      "basis": "13,666-15,000 non-output faults x 1.142 us (one-time per call)"
+    },
+    {
+      "stage": "serial_free_spawn",
+      "lo": 4.0,
+      "mid": 4.7,
+      "hi": 5.3,
+      "kind": "serial_fix",
+      "basis": "scratch free 2.04-2.40 ms + thread spawn/join/drain ~2.4 ms"
+    }
+  ],
+  "stage_closure_0538": {
+    "user_par_sum_core_ms": {
+      "lo": 893.4,
+      "mid": 978.0,
+      "hi": 1056.9
+    },
+    "kernel_output_core_ms": 233.9,
+    "kernel_scratch_core_ms": 16.3,
+    "serial_fixed_ms": 4.7,
+    "bottom_up_total_core_ms": 1232.9,
+    "measured_0538_call_cpu_core_ms": 1208.3,
+    "measured_0538_body_4x_core_ms": 1184.3,
+    "residual_core_ms": 24.6,
+    "residual_pct": 2.04,
+    "bottom_up_api_ms": 128.24,
+    "measured_0538_api_ms": 125.77,
+    "api_residual_ms": 2.47,
+    "note": "The +23.7 core-ms (+2.0%) bottom-up residual is NOT fudged away: it sits inside the unmeasured 0.5.33->0.5.38 shift in chase_12lane [120,160] and induction [160,190]."
+  },
+  "dram_bounds": {
+    "bb_0535": 4.121,
+    "bb_floor": 1.407,
+    "peak_gbs": 33.9,
+    "floor_ms_0535_100pct": 101.97,
+    "floor_ms_0535_85pct": 119.96,
+    "bb_max_10gbs_100pct": 3.39,
+    "bb_max_10gbs_85pct": 2.881
+  },
+  "census": {
+    "x1_all": {
+      "blocks": 233,
+      "n_total": 209697662,
+      "m_total": 26567581,
+      "n_over_m": 7.893,
+      "m_over_n": 0.1267,
+      "thin_runs": 14386587,
+      "strips": 755015,
+      "bands_max": 598260,
+      "lit_visit_frac": 0.8158,
+      "short_visit_frac": 0.1199,
+      "long_visit_frac": 0.0643,
+      "long_byte_frac": 0.8129
+    },
+    "x1_train_lt117": {
+      "blocks": 117,
+      "n_total": 105298817,
+      "m_total": 13042101,
+      "n_over_m": 8.074,
+      "m_over_n": 0.1239,
+      "thin_runs": 7257386,
+      "strips": 375523,
+      "bands_max": 283568,
+      "lit_visit_frac": 0.8199,
+      "short_visit_frac": 0.1161,
+      "long_visit_frac": 0.0641,
+      "long_byte_frac": 0.8183
+    },
+    "x1_held_ge117": {
+      "blocks": 116,
+      "n_total": 104398845,
+      "m_total": 13525480,
+      "n_over_m": 7.719,
+      "m_over_n": 0.1296,
+      "thin_runs": 7129201,
+      "strips": 379492,
+      "bands_max": 314692,
+      "lit_visit_frac": 0.8118,
+      "short_visit_frac": 0.1237,
+      "long_visit_frac": 0.0645,
+      "long_byte_frac": 0.8075
+    },
+    "distinct_all": {
+      "blocks": 119,
+      "n_total": 107094661,
+      "m_total": 24017439,
+      "n_over_m": 4.459,
+      "m_over_n": 0.2243,
+      "thin_runs": 13610734,
+      "strips": 401186,
+      "bands_max": 549174,
+      "lit_visit_frac": 0.7688,
+      "short_visit_frac": 0.179,
+      "long_visit_frac": 0.0522,
+      "long_byte_frac": 0.6194
+    },
+    "distinct_train": {
+      "blocks": 60,
+      "n_total": 53996782,
+      "m_total": 12148478,
+      "n_over_m": 4.445,
+      "m_over_n": 0.225,
+      "thin_runs": 6851458,
+      "strips": 205175,
+      "bands_max": 280003,
+      "lit_visit_frac": 0.7675,
+      "short_visit_frac": 0.1805,
+      "long_visit_frac": 0.052,
+      "long_byte_frac": 0.6164
+    },
+    "distinct_held": {
+      "blocks": 59,
+      "n_total": 53097879,
+      "m_total": 11868961,
+      "n_over_m": 4.474,
+      "m_over_n": 0.2235,
+      "thin_runs": 6759276,
+      "strips": 196011,
+      "bands_max": 269171,
+      "lit_visit_frac": 0.7702,
+      "short_visit_frac": 0.1774,
+      "long_visit_frac": 0.0524,
+      "long_byte_frac": 0.6226
+    }
+  },
+  "heldout_transfer": {
+    "x1_train_vs_held": {
+      "n_over_m_train": 8.074,
+      "n_over_m_held": 7.719,
+      "long_visit_frac_train": 0.0641,
+      "long_visit_frac_held": 0.0645,
+      "long_byte_frac_train": 0.8183,
+      "long_byte_frac_held": 0.8075,
+      "lit_visit_frac_train": 0.8199,
+      "lit_visit_frac_held": 0.8118,
+      "note": "x1 held-out split (ord>=117) matches train (ord<117) closely; distinct-119 is a distinct regime."
+    },
+    "wikidata_vs_distinct": {
+      "m_over_n_ratio_dist_over_x1": 1.77,
+      "n_over_m_ratio_dist_over_x1": 0.565,
+      "long_byte_frac_x1": 0.8129,
+      "long_byte_frac_distinct": 0.6194,
+      "long_byte_frac_distinct_held": 0.6226,
+      "long_visit_frac_x1": 0.0643,
+      "long_visit_frac_distinct": 0.0522,
+      "implication": "Distinct blocks have 1.77x more retained visits per byte (m/n) and 0.76x the long-byte share (61.9% vs 81.3%), explaining why b2v9/H81 shrink (h06 U=0.975 vs 0.962) and LB64/FIUW8 invert or pay for unused CRC seeds."
+    }
+  },
+  "contradictions": [
+    {
+      "id": "C1",
+      "topic": "First-touch cost of fresh output (12.5 vs 25.2 vs 28.1 ms wall)",
+      "claims": {
+        "compressed_fe_BUDGET": "12.5 ms of critical path (under a table summing to ~967 core-ms)",
+        "fresh_output_LEDGER": "252 core-ms kernel (25.2 ms wall @ 10T) gross; 234 core-ms output alone",
+        "uc_intermediate_MODEL": "70.2 ms x1 (280.8 core-ms x4 = 59.2 kernel + 11.0 user fresh-line write)"
+      },
+      "root_cause": "12.5 ms in compressed-front-end comes from release-prices.json first_touch_F_w10_paced, which is the NET fresh-minus-populated delta (4270+1053-2133 = 3190 cyc/page), NOT the gross kernel fault cost inside fresh decode_parallel (5308 cyc/page kernel). Subtracting 12.5 ms from 125.77 ms misstates user decoder budget by ~12 ms.",
+      "resolution": "Separate gross kernel faults (252 core-ms) from populated RFO penalty (-60 to -86 core-ms) and user fresh-line write (~42-44 core-ms)."
+    },
+    {
+      "id": "C2",
+      "topic": "Wiring and chase baseline prices (par_fused vs 10t_direct)",
+      "claims": {
+        "compressed_fe_BUDGET": "wiring 48-55 core-ms, chase 148-152 core-ms (copied from par_fused_stages)",
+        "uc_intermediate_MODEL": "wiring 81.7 core-ms (20.42 x1), chase 116.8 core-ms (29.2 x1 derived)",
+        "i9_stage_counters_0533": "10t_direct wiring 81.7 core-ms, chase 170.6 core-ms; 10t_stream wiring 53.6, chase 164"
+      },
+      "root_cause": "compressed-front-end mixed par_fused (recycled-buffer, pre-V6b) stage shares into fresh 10t_direct, while uc-intermediate derived chase as par_fused_hop*1.12 without confirming 0.5.38's actual 10t_direct counter.",
+      "resolution": "Use 81.7 core-ms [75,86] for 10t_direct wiring and keep chase explicitly wide [120,160] core-ms until 0.5.38 stage counters exist."
+    },
+    {
+      "id": "C3",
+      "topic": "x1 CPU -> x4 wall conversion factor (0.388 vs 0.385/0.322 vs 0.402)",
+      "claims": {
+        "compressed_fe_BUDGET": "cpu/10.3 -> 0.388 ms wall per x1 ms",
+        "uc_intermediate_MODEL": "0.385 single / 0.322 composed (kappa = 1 - 0.1641)",
+        "nine_release_law": "eta_par = 9.94 +- 0.03 cores -> 0.402 ms wall per x1 ms; T_fixed = 6.62 ms"
+      },
+      "root_cause": "Single-point c/api ratios omit T_fixed (6.62 ms serial+one-time), and uc-intermediate's 0.322 conflates parallelism with multi-body stack attenuation (c ~ 0.84-0.88). Using 9.94 marginal cores matches all 9 direct-parallel releases within +-0.82 ms max residual.",
+      "resolution": "Keep eta_par = 9.94 [9.90, 9.99] separate from T_fixed = 6.62 ms and separate from stack attenuation c = 0.88 (when >=2 unmeasured bodies stack)."
+    },
+    {
+      "id": "C4",
+      "topic": "A2 (#4104/#4109) traffic savings and live buffer count",
+      "claims": {
+        "twm_LEDGER": "A2 cuts -68.6 MB/x4 of 2 MiB DLmw write misses, peak_live_buffers=43, peak_pending_cap 41.06->24.77 MB",
+        "fresh_output_replay4": "A2 retraced in 10W shared 20 MiB L3: 11,294 vs 11,239 DRAM lines refetched (+55); pool.c sees 10.5 live buffers"
+      },
+      "root_cause": "Single-worker Cachegrind sees zero-fill write misses separately from subsequent overwrites, and 10 threads on a 4-CPU VM queue up to 43 live buffers vs 10.5 on 10 equal-speed cores. A2 genuinely removes 133.7 MB of memset stores (short-block s.ll swap), NOT cache-line fetches.",
+      "resolution": "Price A2 at 0.9-1.3 ms central (0.5-2.0 ms range; PR #4104 hopeful end 2.8 ms = 0.978x unlikely unless buffer bloat matters more on i9)."
+    },
+    {
+      "id": "C5",
+      "topic": "LB64 (#4111) Callgrind U vs last-level cache misses and FIUW8 (#4101) overlap",
+      "claims": {
+        "pr4111_forecast": "lb64/b2v9 Callgrind U = 0.9834/0.9862 -> -1.1 ms wall (0.60x guess)",
+        "counts_pr4111_raw": "lb64/b2v9 cuts -70.9M Ir/x1 in finish, BUT adds +491k DL/x1 in plan (+415.5k DL net = +106.4 MB/x4!)",
+        "pr4101_FIUW8": "width-coded spelling + long-word CRC seeds: -0.19 to -0.43 ms"
+      },
+      "root_cause": "Callgrind U underweights last-level cache misses (~7-9 cyc vs 17-32 cyc at 10W on the 2 MiB/worker L3 cliff). Moreover LB64 and FIUW8 both number words by width class and precompute long-word CRC seeds.",
+      "resolution": "Price LB64 at -0.3 to -1.1 ms (central -0.7 ms) with explicit DL cliff risk; mark LB64 and FIUW8 mutually exclusive (no double-counting)."
+    },
+    {
+      "id": "C6",
+      "topic": "Overlap among strip-constructor / AA-wire / RLE1-scan PRs",
+      "claims": {
+        "PR_4100_S": "sparse rank handoff for RLE1 + plain vector wire (-1.11 ms forecast)",
+        "PR_4097_W1": "ordered J3 queries + plain vector wire (-0.56 ms forecast)",
+        "PR_4105_H81": "1-pass strip constructor + RLE1 candidates (-2.7 ms forecast, S dropped)",
+        "PR_4111_b2v9": "3-pass strip constructor + RLE1 candidates (-2.9 ms forecast)"
+      },
+      "root_cause": "All four modify the same wiring/AA-filter/interval_rle::edited_length interface.",
+      "resolution": "Treat {S, W1, H81, b2v9} as mutually exclusive competing controls; only ONE enters a valid composition."
+    },
+    {
+      "id": "C7",
+      "topic": "0.5.33 stage-counters free bug (+44.1 ms in main)",
+      "claims": {
+        "raw_0533_wall": "193.84 ms (4.33 GB/s)",
+        "call_only_0533": "149.8 ms (145.2 ms in 0.5.33 release receipt)"
+      },
+      "root_cause": "stage_counters.rs dropped the 838.8 MB output Vec inside the timed block on repetitions 2+.",
+      "resolution": "Exclude 44.1 ms from stage_counters other_overhead; confirmed by release-trajectory.json (145.18 ms)."
+    },
+    {
+      "id": "C8",
+      "topic": "2 MiB output pages replay bug (held/closed owner policy)",
+      "claims": {
+        "fresh_output_wave1": "global-2m lost 8,143 (replay-1) then 5,223 (replay-2) cleared output lines/block -> -8 to +11 ms",
+        "fresh_output_corrected": "replay-5-places: only 53 DRAM / 14,062 L3 output lines/block -> +7 to +14 ms paper before waits/admission"
+      },
+      "root_cause": "Extent alignment cut blocks at 14,062 lines instead of 14,063, clearing next extent one block early.",
+      "resolution": "Record corrected paper bound strictly as a CLOSED/HELD reference boundary; DO NOT reopen or recommend huge pages."
+    }
+  ],
+  "calibration": {
+    "calibration_parameters": {
+      "eta_par_cores": 9.942,
+      "serial_free_x4_ms": 2.22,
+      "serial_free_distinct_ms": 4.11,
+      "fault_sys_us": 1.142,
+      "rfo_penalty_us_page": 0.291
+    },
+    "in_sample_anchor": {
+      "name": "output-reuse x4 BSW vs 0 (calibration anchor)",
+      "d_minflt": 219173.5,
+      "d_sys_ms": -252.25,
+      "implied_us_per_fault": 1.1509,
+      "d_user_ms": 68.8,
+      "implied_rfo_us_per_page": 0.3139,
+      "bsw_pred_ms": -20.67,
+      "bsw_meas_ms": -21.58,
+      "note": "Matches F=1.142 us/fault and R=0.291 us/page (small residual from 15k scratch pages)."
+    },
+    "non_fresh_yardstick_check": {
+      "v0538_fresh_decode_parallel_ms": 125.77,
+      "v0538_in_memory_reader_10t_pinned_ms": 108.09,
+      "gap_fresh_minus_recycled_ms": 17.68,
+      "predicted_fresh_cost_bsw_scaled_ms": 19.68,
+      "note": "Recycled in-memory reader (108.1 ms) sits 17.7 ms below fresh decode_parallel (125.8 ms), matching BSW minus ~2 ms reader overhead."
+    },
+    "blind_results": [
+      {
+        "name": "output-reuse x4 B vs 0",
+        "kind": "positive",
+        "scope": "non-fresh yardstick",
+        "pred_delta_ms": -14.52,
+        "meas_delta_ms": -14.56,
+        "err_ms": 0.05,
+        "abs_err_ms": 0.05,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=+86.0 d_sys=-230.3 ser=0.00"
+      },
+      {
+        "name": "output-reuse x4 S vs 0",
+        "kind": "positive",
+        "scope": "non-fresh yardstick",
+        "pred_delta_ms": -5.59,
+        "meas_delta_ms": -5.87,
+        "err_ms": 0.27,
+        "abs_err_ms": 0.27,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=-13.2 d_sys=-20.3 ser=-2.22"
+      },
+      {
+        "name": "output-reuse x4 W vs 0",
+        "kind": "null",
+        "scope": "non-fresh yardstick",
+        "pred_delta_ms": 0.5,
+        "meas_delta_ms": -0.49,
+        "err_ms": 0.99,
+        "abs_err_ms": 0.99,
+        "pred_decision": "NULL",
+        "meas_decision": "NULL",
+        "sign_match": true,
+        "note": "d_user=+5.2 d_sys=-0.2 ser=0.00"
+      },
+      {
+        "name": "output-reuse x4 SW vs 0",
+        "kind": "positive",
+        "scope": "non-fresh yardstick",
+        "pred_delta_ms": -4.97,
+        "meas_delta_ms": -5.77,
+        "err_ms": 0.8,
+        "abs_err_ms": 0.8,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=-6.7 d_sys=-20.7 ser=-2.22"
+      },
+      {
+        "name": "output-reuse distinct B vs 0",
+        "kind": "positive",
+        "scope": "held-out corpus (non-fresh)",
+        "pred_delta_ms": -17.76,
+        "meas_delta_ms": -17.73,
+        "err_ms": -0.04,
+        "abs_err_ms": 0.04,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=+65.2 d_sys=-241.7 ser=0.00"
+      },
+      {
+        "name": "output-reuse distinct S vs 0",
+        "kind": "positive",
+        "scope": "held-out corpus (non-fresh)",
+        "pred_delta_ms": -8.15,
+        "meas_delta_ms": -7.71,
+        "err_ms": -0.44,
+        "abs_err_ms": 0.44,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=-10.0 d_sys=-30.2 ser=-4.11"
+      },
+      {
+        "name": "output-reuse distinct BSW vs 0",
+        "kind": "positive",
+        "scope": "held-out corpus (non-fresh)",
+        "pred_delta_ms": -23.73,
+        "meas_delta_ms": -24.0,
+        "err_ms": 0.27,
+        "abs_err_ms": 0.27,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_user=+73.1 d_sys=-268.1 ser=-4.11"
+      },
+      {
+        "name": "decode-into-r5 wikidata-x4 later",
+        "kind": "positive",
+        "scope": "held-out API (non-fresh)",
+        "pred_delta_ms": -21.45,
+        "meas_delta_ms": -21.3,
+        "err_ms": -0.15,
+        "abs_err_ms": 0.15,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-191.2 ser=-2.22"
+      },
+      {
+        "name": "decode-into-r5 wikidata-distinct-1200 later",
+        "kind": "positive",
+        "scope": "held-out API (non-fresh)",
+        "pred_delta_ms": -24.15,
+        "meas_delta_ms": -23.46,
+        "err_ms": -0.69,
+        "abs_err_ms": 0.69,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-199.2 ser=-4.11"
+      },
+      {
+        "name": "front-ranks #3940 wikidata",
+        "kind": "positive",
+        "scope": "fresh decode_parallel",
+        "pred_delta_ms": -2.53,
+        "meas_delta_ms": -2.5,
+        "err_ms": -0.03,
+        "abs_err_ms": 0.03,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-25.2 core-ms"
+      },
+      {
+        "name": "front-ranks #3940 wikidata-x4",
+        "kind": "positive",
+        "scope": "fresh decode_parallel",
+        "pred_delta_ms": -10.59,
+        "meas_delta_ms": -10.3,
+        "err_ms": -0.29,
+        "abs_err_ms": 0.29,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-105.3 core-ms"
+      },
+      {
+        "name": "front-ranks #3940 wikidata-x8",
+        "kind": "positive",
+        "scope": "fresh decode_parallel",
+        "pred_delta_ms": -21.78,
+        "meas_delta_ms": -21.6,
+        "err_ms": -0.18,
+        "abs_err_ms": 0.18,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-216.5 core-ms"
+      },
+      {
+        "name": "front-ranks #3940 wikidata-distinct",
+        "kind": "positive",
+        "scope": "fresh decode_parallel",
+        "pred_delta_ms": -57.28,
+        "meas_delta_ms": -57.4,
+        "err_ms": 0.12,
+        "abs_err_ms": 0.12,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_cpu=-569.5 core-ms"
+      },
+      {
+        "name": "release 13192fb6->004d9c30 (full 45ms span)",
+        "kind": "positive",
+        "scope": "fresh decode_parallel x4",
+        "pred_delta_ms": -42.9,
+        "meas_delta_ms": -45.0,
+        "err_ms": 2.1,
+        "abs_err_ms": 2.1,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_ccpu=-426.6 (t_fixed 9.79->6.62)"
+      },
+      {
+        "name": "release 1c8aa9ff(0.5.33)->6fc11bc3(0.5.35)",
+        "kind": "positive",
+        "scope": "fresh decode_parallel x4",
+        "pred_delta_ms": -6.51,
+        "meas_delta_ms": -7.34,
+        "err_ms": 0.83,
+        "abs_err_ms": 0.83,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_ccpu=-64.7 (t_fixed 8.19->6.89)"
+      },
+      {
+        "name": "release 6fc11bc3(0.5.35)->72dc6885(0.5.37)",
+        "kind": "positive",
+        "scope": "fresh decode_parallel x4",
+        "pred_delta_ms": -1.33,
+        "meas_delta_ms": -2.15,
+        "err_ms": 0.82,
+        "abs_err_ms": 0.82,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_ccpu=-13.2 (t_fixed 6.89->6.24)"
+      },
+      {
+        "name": "release 72dc6885(0.5.37)->004d9c30(0.5.38)",
+        "kind": "positive",
+        "scope": "fresh decode_parallel x4",
+        "pred_delta_ms": -10.07,
+        "meas_delta_ms": -9.93,
+        "err_ms": -0.15,
+        "abs_err_ms": 0.15,
+        "pred_decision": "GAIN",
+        "meas_decision": "GAIN",
+        "sign_match": true,
+        "note": "d_ccpu=-100.1 (t_fixed 6.24->6.62)"
+      },
+      {
+        "name": "STOP direct-mpw-128k wikidata-x4",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": -2.55,
+        "meas_delta_ms": 0.4,
+        "err_ms": -2.95,
+        "abs_err_ms": 2.95,
+        "pred_decision": "GAIN",
+        "meas_decision": "STOP/NULL",
+        "sign_match": false,
+        "note": "d_cyc=-124.1M; naive fault-entry prediction (0.94/0.97) FAILED"
+      },
+      {
+        "name": "STOP direct-mpw-block wikidata-x4",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": -1.74,
+        "meas_delta_ms": 5.0,
+        "err_ms": -6.74,
+        "abs_err_ms": 6.74,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "d_cyc=-84.7M; naive fault-entry prediction (0.94/0.97) FAILED"
+      },
+      {
+        "name": "STOP direct-mpw-128k wikidata-distinct-1200",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": -0.65,
+        "meas_delta_ms": 3.3,
+        "err_ms": -3.95,
+        "abs_err_ms": 3.95,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "d_cyc=-31.6M; naive fault-entry prediction (0.94/0.97) FAILED"
+      },
+      {
+        "name": "STOP direct-mpw-block wikidata-distinct-1200",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": 0.42,
+        "meas_delta_ms": 6.3,
+        "err_ms": -5.88,
+        "abs_err_ms": 5.88,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "d_cyc=+20.4M; naive fault-entry prediction (0.94/0.97) FAILED"
+      },
+      {
+        "name": "STOP Arm Q3 (eager own-worker spell) x4",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": 0.0,
+        "meas_delta_ms": 0.63,
+        "err_ms": -0.63,
+        "abs_err_ms": 0.63,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "pool.c: +265/-365 lines/blk (~0 ms); measured 1.0046 [0.9966, 1.0127]"
+      },
+      {
+        "name": "STOP #3992 wide-symbol front x4",
+        "kind": "STOP",
+        "scope": "fresh decode_parallel (i9)",
+        "pred_delta_ms": 0.0,
+        "meas_delta_ms": 0.13,
+        "err_ms": -0.13,
+        "abs_err_ms": 0.13,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "negligible rank>=32 share (1.5% symbols) on Wikidata"
+      },
+      {
+        "name": "SCOPE #4027 settled-ranks on decode_parallel",
+        "kind": "STOP",
+        "scope": "scope boundary (streaming only)",
+        "pred_delta_ms": 0.0,
+        "meas_delta_ms": 0.0,
+        "err_ms": 0.0,
+        "abs_err_ms": 0.0,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "BzReader 1-6T gains 6-8%; 8-20T pooled 1.002; decode_parallel already uses #3940"
+      },
+      {
+        "name": "STOP C1 #4010 twin copies (x1->x4 wall)",
+        "kind": "STOP",
+        "scope": "checked bookkeeping (1.3x margin)",
+        "pred_delta_ms": 10.5,
+        "meas_delta_ms": 13.0,
+        "err_ms": -2.5,
+        "abs_err_ms": 2.5,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "checked 55.56 x 1.3 = 72.2 vs 71.7 measured (exact 1.01x!)"
+      },
+      {
+        "name": "STOP C3 #3993 ordered phrase column",
+        "kind": "STOP",
+        "scope": "checked bookkeeping",
+        "pred_delta_ms": 16.0,
+        "meas_delta_ms": 16.0,
+        "err_ms": 0.0,
+        "abs_err_ms": 0.0,
+        "pred_decision": "STOP/NULL",
+        "meas_decision": "STOP/NULL",
+        "sign_match": true,
+        "note": "8.77 ns/run measured vs 2.82 ns/run break-even"
+      }
+    ],
+    "summary": {
+      "total_cases": 26,
+      "positives": 16,
+      "stops_and_nulls": 10,
+      "decision_accuracy": "25/26",
+      "mae_ms": 1.24,
+      "max_abs_err_ms": 6.74,
+      "max_err_case": "STOP direct-mpw-block wikidata-x4"
+    }
+  },
+  "pareto": {
+    "double_count_guards_passed": true,
+    "singles": [
+      {
+        "name": "single:A2",
+        "members": [
+          "A2"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 124.19,
+          "p50": 124.63,
+          "p90": 124.99
+        },
+        "wall_with_dram100_ms": {
+          "p10": 124.19,
+          "p50": 124.63,
+          "p90": 124.99
+        },
+        "wall_with_dram85_ms": {
+          "p10": 124.19,
+          "p50": 124.63,
+          "p90": 124.99
+        },
+        "dram_bb_p50": 4.095,
+        "gbs_p50": 6.73,
+        "delta_vs_0538_ms": -1.14,
+        "gap_closed_pct": 2.7,
+        "remaining_gap_ms": 40.75,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:H81",
+        "members": [
+          "H81"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 122.63,
+          "p50": 123.05,
+          "p90": 123.48
+        },
+        "wall_with_dram100_ms": {
+          "p10": 122.63,
+          "p50": 123.05,
+          "p90": 123.48
+        },
+        "wall_with_dram85_ms": {
+          "p10": 122.63,
+          "p50": 123.05,
+          "p90": 123.48
+        },
+        "dram_bb_p50": 4.075,
+        "gbs_p50": 6.82,
+        "delta_vs_0538_ms": -2.72,
+        "gap_closed_pct": 6.5,
+        "remaining_gap_ms": 39.17,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:b2v9",
+        "members": [
+          "b2v9"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 122.5,
+          "p50": 122.89,
+          "p90": 123.3
+        },
+        "wall_with_dram100_ms": {
+          "p10": 122.5,
+          "p50": 122.89,
+          "p90": 123.3
+        },
+        "wall_with_dram85_ms": {
+          "p10": 122.5,
+          "p50": 122.89,
+          "p90": 123.3
+        },
+        "dram_bb_p50": 4.085,
+        "gbs_p50": 6.83,
+        "delta_vs_0538_ms": -2.88,
+        "gap_closed_pct": 6.9,
+        "remaining_gap_ms": 39.01,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:LB64",
+        "members": [
+          "LB64"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 2,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 124.87,
+          "p50": 125.19,
+          "p90": 125.62
+        },
+        "wall_with_dram100_ms": {
+          "p10": 124.87,
+          "p50": 125.19,
+          "p90": 125.62
+        },
+        "wall_with_dram85_ms": {
+          "p10": 124.87,
+          "p50": 125.19,
+          "p90": 125.62
+        },
+        "dram_bb_p50": 4.216,
+        "gbs_p50": 6.7,
+        "delta_vs_0538_ms": -0.58,
+        "gap_closed_pct": 1.4,
+        "remaining_gap_ms": 41.31,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:S",
+        "members": [
+          "S"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 124.45,
+          "p50": 124.73,
+          "p90": 125.03
+        },
+        "wall_with_dram100_ms": {
+          "p10": 124.45,
+          "p50": 124.73,
+          "p90": 125.03
+        },
+        "wall_with_dram85_ms": {
+          "p10": 124.45,
+          "p50": 124.73,
+          "p90": 125.03
+        },
+        "dram_bb_p50": 4.111,
+        "gbs_p50": 6.72,
+        "delta_vs_0538_ms": -1.04,
+        "gap_closed_pct": 2.5,
+        "remaining_gap_ms": 40.85,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:W1",
+        "members": [
+          "W1"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 125.01,
+          "p50": 125.28,
+          "p90": 125.6
+        },
+        "wall_with_dram100_ms": {
+          "p10": 125.01,
+          "p50": 125.28,
+          "p90": 125.6
+        },
+        "wall_with_dram85_ms": {
+          "p10": 125.01,
+          "p50": 125.28,
+          "p90": 125.6
+        },
+        "dram_bb_p50": 4.144,
+        "gbs_p50": 6.7,
+        "delta_vs_0538_ms": -0.49,
+        "gap_closed_pct": 1.2,
+        "remaining_gap_ms": 41.4,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:FIUW8",
+        "members": [
+          "FIUW8"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 125.38,
+          "p50": 125.49,
+          "p90": 125.62
+        },
+        "wall_with_dram100_ms": {
+          "p10": 125.38,
+          "p50": 125.49,
+          "p90": 125.62
+        },
+        "wall_with_dram85_ms": {
+          "p10": 125.38,
+          "p50": 125.49,
+          "p90": 125.62
+        },
+        "dram_bb_p50": 4.091,
+        "gbs_p50": 6.68,
+        "delta_vs_0538_ms": -0.28,
+        "gap_closed_pct": 0.7,
+        "remaining_gap_ms": 41.61,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:hosted_links",
+        "members": [
+          "hosted_links"
+        ],
+        "tiers": [
+          "conditional"
+        ],
+        "unsafe_added": 1,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 124.15,
+          "p50": 124.84,
+          "p90": 125.64
+        },
+        "wall_with_dram100_ms": {
+          "p10": 124.15,
+          "p50": 124.84,
+          "p90": 125.64
+        },
+        "wall_with_dram85_ms": {
+          "p10": 124.15,
+          "p50": 124.84,
+          "p90": 125.64
+        },
+        "dram_bb_p50": 3.877,
+        "gbs_p50": 6.72,
+        "delta_vs_0538_ms": -0.93,
+        "gap_closed_pct": 2.2,
+        "remaining_gap_ms": 40.96,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:worker_free",
+        "members": [
+          "worker_free"
+        ],
+        "tiers": [
+          "conditional"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 124.26,
+          "p50": 124.93,
+          "p90": 125.57
+        },
+        "wall_with_dram100_ms": {
+          "p10": 124.26,
+          "p50": 124.93,
+          "p90": 125.57
+        },
+        "wall_with_dram85_ms": {
+          "p10": 124.26,
+          "p50": 124.93,
+          "p90": 125.57
+        },
+        "dram_bb_p50": 4.121,
+        "gbs_p50": 6.71,
+        "delta_vs_0538_ms": -0.84,
+        "gap_closed_pct": 2.0,
+        "remaining_gap_ms": 41.05,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:Q3",
+        "members": [
+          "Q3"
+        ],
+        "tiers": [
+          "stop"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 126.4,
+          "p50": 126.4,
+          "p90": 126.4
+        },
+        "wall_with_dram100_ms": {
+          "p10": 126.4,
+          "p50": 126.4,
+          "p90": 126.4
+        },
+        "wall_with_dram85_ms": {
+          "p10": 126.4,
+          "p50": 126.4,
+          "p90": 126.4
+        },
+        "dram_bb_p50": 4.121,
+        "gbs_p50": 6.64,
+        "delta_vs_0538_ms": 0.63,
+        "gap_closed_pct": -1.5,
+        "remaining_gap_ms": 42.52,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:prefault_128k",
+        "members": [
+          "prefault_128k"
+        ],
+        "tiers": [
+          "stop"
+        ],
+        "unsafe_added": 1,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 125.27,
+          "p50": 126.08,
+          "p90": 126.83
+        },
+        "wall_with_dram100_ms": {
+          "p10": 125.27,
+          "p50": 126.08,
+          "p90": 126.83
+        },
+        "wall_with_dram85_ms": {
+          "p10": 125.27,
+          "p50": 126.08,
+          "p90": 126.83
+        },
+        "dram_bb_p50": 4.171,
+        "gbs_p50": 6.65,
+        "delta_vs_0538_ms": 0.31,
+        "gap_closed_pct": -0.7,
+        "remaining_gap_ms": 42.2,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:prefault_block",
+        "members": [
+          "prefault_block"
+        ],
+        "tiers": [
+          "stop"
+        ],
+        "unsafe_added": 1,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 127.41,
+          "p50": 129.18,
+          "p90": 131.02
+        },
+        "wall_with_dram100_ms": {
+          "p10": 127.41,
+          "p50": 129.18,
+          "p90": 131.02
+        },
+        "wall_with_dram85_ms": {
+          "p10": 127.41,
+          "p50": 129.18,
+          "p90": 131.02
+        },
+        "dram_bb_p50": 4.198,
+        "gbs_p50": 6.49,
+        "delta_vs_0538_ms": 3.41,
+        "gap_closed_pct": -8.1,
+        "remaining_gap_ms": 45.3,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:env_cfe_A1",
+        "members": [
+          "env_cfe_A1"
+        ],
+        "tiers": [
+          "envelope"
+        ],
+        "unsafe_added": 1,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 119.31,
+          "p50": 120.3,
+          "p90": 121.44
+        },
+        "wall_with_dram100_ms": {
+          "p10": 119.31,
+          "p50": 120.3,
+          "p90": 121.44
+        },
+        "wall_with_dram85_ms": {
+          "p10": 119.31,
+          "p50": 120.3,
+          "p90": 121.44
+        },
+        "dram_bb_p50": 4.02,
+        "gbs_p50": 6.97,
+        "delta_vs_0538_ms": -5.47,
+        "gap_closed_pct": 13.1,
+        "remaining_gap_ms": 36.42,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:env_uc_50",
+        "members": [
+          "env_uc_50"
+        ],
+        "tiers": [
+          "envelope"
+        ],
+        "unsafe_added": 2,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 100.18,
+          "p50": 103.17,
+          "p90": 106.56
+        },
+        "wall_with_dram100_ms": {
+          "p10": 100.18,
+          "p50": 103.17,
+          "p90": 106.56
+        },
+        "wall_with_dram85_ms": {
+          "p10": 100.63,
+          "p50": 103.55,
+          "p90": 106.75
+        },
+        "dram_bb_p50": 3.369,
+        "gbs_p50": 8.13,
+        "delta_vs_0538_ms": -22.6,
+        "gap_closed_pct": 54.0,
+        "remaining_gap_ms": 19.29,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:env_huff_50",
+        "members": [
+          "env_huff_50"
+        ],
+        "tiers": [
+          "envelope"
+        ],
+        "unsafe_added": 1,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 118.21,
+          "p50": 119.07,
+          "p90": 120.09
+        },
+        "wall_with_dram100_ms": {
+          "p10": 118.21,
+          "p50": 119.07,
+          "p90": 120.09
+        },
+        "wall_with_dram85_ms": {
+          "p10": 119.11,
+          "p50": 119.67,
+          "p90": 120.09
+        },
+        "dram_bb_p50": 4.106,
+        "gbs_p50": 7.04,
+        "delta_vs_0538_ms": -6.7,
+        "gap_closed_pct": 16.0,
+        "remaining_gap_ms": 35.19,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:env_crc_drop",
+        "members": [
+          "env_crc_drop"
+        ],
+        "tiers": [
+          "envelope"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 122.48,
+          "p50": 122.96,
+          "p90": 123.55
+        },
+        "wall_with_dram100_ms": {
+          "p10": 122.48,
+          "p50": 122.96,
+          "p90": 123.55
+        },
+        "wall_with_dram85_ms": {
+          "p10": 122.48,
+          "p50": 122.96,
+          "p90": 123.55
+        },
+        "dram_bb_p50": 3.82,
+        "gbs_p50": 6.82,
+        "delta_vs_0538_ms": -2.81,
+        "gap_closed_pct": 6.7,
+        "remaining_gap_ms": 39.08,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:BOUND_2M_HELD",
+        "members": [
+          "BOUND_2M_HELD"
+        ],
+        "tiers": [
+          "yardstick_closed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 113.33,
+          "p50": 115.26,
+          "p90": 117.22
+        },
+        "wall_with_dram100_ms": {
+          "p10": 113.34,
+          "p50": 115.26,
+          "p90": 117.22
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.06,
+          "p50": 125.77,
+          "p90": 130.55
+        },
+        "dram_bb_p50": 4.321,
+        "gbs_p50": 7.28,
+        "delta_vs_0538_ms": -10.51,
+        "gap_closed_pct": 25.1,
+        "remaining_gap_ms": 31.38,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "single:YARD_BSW_NONFRESH",
+        "members": [
+          "YARD_BSW_NONFRESH"
+        ],
+        "tiers": [
+          "yardstick_closed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "wall_with_dram100_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "wall_with_dram85_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "dram_bb_p50": 3.321,
+        "gbs_p50": 7.84,
+        "delta_vs_0538_ms": -18.79,
+        "gap_closed_pct": 44.9,
+        "remaining_gap_ms": 23.1,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      }
+    ],
+    "portfolios": [
+      {
+        "name": "baseline_0538",
+        "members": [],
+        "tiers": [],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 125.77,
+          "p50": 125.77,
+          "p90": 125.77
+        },
+        "wall_with_dram100_ms": {
+          "p10": 125.77,
+          "p50": 125.77,
+          "p90": 125.77
+        },
+        "wall_with_dram85_ms": {
+          "p10": 125.77,
+          "p50": 125.77,
+          "p90": 125.77
+        },
+        "dram_bb_p50": 4.121,
+        "gbs_p50": 6.67,
+        "delta_vs_0538_ms": 0.0,
+        "gap_closed_pct": 0.0,
+        "remaining_gap_ms": 41.89,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_safe: b2v9 + A2",
+        "members": [
+          "b2v9",
+          "A2"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 121.58,
+          "p50": 122.14,
+          "p90": 122.65
+        },
+        "wall_with_dram100_ms": {
+          "p10": 121.58,
+          "p50": 122.14,
+          "p90": 122.65
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.58,
+          "p50": 122.14,
+          "p90": 122.65
+        },
+        "dram_bb_p50": 4.058,
+        "gbs_p50": 6.87,
+        "delta_vs_0538_ms": -3.63,
+        "gap_closed_pct": 8.7,
+        "remaining_gap_ms": 38.26,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_safe: H81 + A2",
+        "members": [
+          "H81",
+          "A2"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 121.71,
+          "p50": 122.28,
+          "p90": 122.81
+        },
+        "wall_with_dram100_ms": {
+          "p10": 121.71,
+          "p50": 122.28,
+          "p90": 122.81
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.71,
+          "p50": 122.28,
+          "p90": 122.81
+        },
+        "dram_bb_p50": 4.048,
+        "gbs_p50": 6.86,
+        "delta_vs_0538_ms": -3.49,
+        "gap_closed_pct": 8.3,
+        "remaining_gap_ms": 38.4,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_alt: S + A2 + FIUW8",
+        "members": [
+          "S",
+          "A2",
+          "FIUW8"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 123.07,
+          "p50": 123.55,
+          "p90": 124.0
+        },
+        "wall_with_dram100_ms": {
+          "p10": 123.07,
+          "p50": 123.55,
+          "p90": 124.0
+        },
+        "wall_with_dram85_ms": {
+          "p10": 123.07,
+          "p50": 123.55,
+          "p90": 124.0
+        },
+        "dram_bb_p50": 4.055,
+        "gbs_p50": 6.79,
+        "delta_vs_0538_ms": -2.22,
+        "gap_closed_pct": 5.3,
+        "remaining_gap_ms": 39.67,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_full: b2v9 + LB64 + A2",
+        "members": [
+          "b2v9",
+          "LB64",
+          "A2"
+        ],
+        "tiers": [
+          "proposed"
+        ],
+        "unsafe_added": 2,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 121.0,
+          "p50": 121.64,
+          "p90": 122.25
+        },
+        "wall_with_dram100_ms": {
+          "p10": 121.0,
+          "p50": 121.64,
+          "p90": 122.25
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.17,
+          "p50": 121.84,
+          "p90": 122.67
+        },
+        "dram_bb_p50": 4.154,
+        "gbs_p50": 6.9,
+        "delta_vs_0538_ms": -4.13,
+        "gap_closed_pct": 9.9,
+        "remaining_gap_ms": 37.76,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_plus_cache: b2v9 + LB64 + A2 + hosted_links",
+        "members": [
+          "b2v9",
+          "LB64",
+          "A2",
+          "hosted_links"
+        ],
+        "tiers": [
+          "conditional",
+          "proposed"
+        ],
+        "unsafe_added": 3,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 119.87,
+          "p50": 120.82,
+          "p90": 121.74
+        },
+        "wall_with_dram100_ms": {
+          "p10": 119.87,
+          "p50": 120.82,
+          "p90": 121.74
+        },
+        "wall_with_dram85_ms": {
+          "p10": 119.87,
+          "p50": 120.82,
+          "p90": 121.74
+        },
+        "dram_bb_p50": 3.913,
+        "gbs_p50": 6.94,
+        "delta_vs_0538_ms": -4.95,
+        "gap_closed_pct": 11.8,
+        "remaining_gap_ms": 36.94,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "proposed_plus_lifecycle: b2v9 + LB64 + A2 + hosted_links + worker_free",
+        "members": [
+          "b2v9",
+          "LB64",
+          "A2",
+          "hosted_links",
+          "worker_free"
+        ],
+        "tiers": [
+          "conditional",
+          "proposed"
+        ],
+        "unsafe_added": 3,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 119.03,
+          "p50": 120.06,
+          "p90": 121.15
+        },
+        "wall_with_dram100_ms": {
+          "p10": 119.03,
+          "p50": 120.06,
+          "p90": 121.15
+        },
+        "wall_with_dram85_ms": {
+          "p10": 119.03,
+          "p50": 120.06,
+          "p90": 121.15
+        },
+        "dram_bb_p50": 3.911,
+        "gbs_p50": 6.99,
+        "delta_vs_0538_ms": -5.71,
+        "gap_closed_pct": 13.6,
+        "remaining_gap_ms": 36.18,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "env_fe_plus_proposed: b2v9 + LB64 + A2 + hosted_links + cfe_A1",
+        "members": [
+          "b2v9",
+          "LB64",
+          "A2",
+          "hosted_links",
+          "env_cfe_A1"
+        ],
+        "tiers": [
+          "conditional",
+          "envelope",
+          "proposed"
+        ],
+        "unsafe_added": 4,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 114.48,
+          "p50": 115.94,
+          "p90": 117.32
+        },
+        "wall_with_dram100_ms": {
+          "p10": 114.48,
+          "p50": 115.94,
+          "p90": 117.32
+        },
+        "wall_with_dram85_ms": {
+          "p10": 114.53,
+          "p50": 115.96,
+          "p90": 117.33
+        },
+        "dram_bb_p50": 3.809,
+        "gbs_p50": 7.23,
+        "delta_vs_0538_ms": -9.83,
+        "gap_closed_pct": 23.5,
+        "remaining_gap_ms": 32.06,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "env_uc50_plus_fe: uc50 + A2 + cfe_A1 + hosted_links",
+        "members": [
+          "env_uc_50",
+          "A2",
+          "env_cfe_A1",
+          "hosted_links"
+        ],
+        "tiers": [
+          "conditional",
+          "envelope",
+          "proposed"
+        ],
+        "unsafe_added": 4,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 95.34,
+          "p50": 98.85,
+          "p90": 102.28
+        },
+        "wall_with_dram100_ms": {
+          "p10": 95.34,
+          "p50": 98.85,
+          "p90": 102.28
+        },
+        "wall_with_dram85_ms": {
+          "p10": 95.43,
+          "p50": 98.86,
+          "p90": 102.28
+        },
+        "dram_bb_p50": 3.001,
+        "gbs_p50": 8.49,
+        "delta_vs_0538_ms": -26.92,
+        "gap_closed_pct": 64.3,
+        "remaining_gap_ms": 14.97,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "env_uc50_fe_huff50_crc50: uc50 + A2 + cfe_A1 + huff50 + crc50 + hosted_links + worker_free",
+        "members": [
+          "env_uc_50",
+          "A2",
+          "env_cfe_A1",
+          "env_huff_50",
+          "env_crc_drop",
+          "hosted_links",
+          "worker_free"
+        ],
+        "tiers": [
+          "conditional",
+          "envelope",
+          "proposed"
+        ],
+        "unsafe_added": 5,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 86.0,
+          "p50": 89.83,
+          "p90": 93.61
+        },
+        "wall_with_dram100_ms": {
+          "p10": 86.0,
+          "p50": 89.83,
+          "p90": 93.61
+        },
+        "wall_with_dram85_ms": {
+          "p10": 86.15,
+          "p50": 89.87,
+          "p90": 93.61
+        },
+        "dram_bb_p50": 2.684,
+        "gbs_p50": 9.34,
+        "delta_vs_0538_ms": -35.94,
+        "gap_closed_pct": 85.8,
+        "remaining_gap_ms": 5.95,
+        "p_reach_10gbs_dram100": 0.024,
+        "p_reach_10gbs_dram85": 0.02
+      },
+      {
+        "name": "REF_HELD_2M_only: BOUND_2M_HELD (DO NOT REOPEN)",
+        "members": [
+          "BOUND_2M_HELD"
+        ],
+        "tiers": [
+          "yardstick_closed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 113.33,
+          "p50": 115.26,
+          "p90": 117.22
+        },
+        "wall_with_dram100_ms": {
+          "p10": 113.34,
+          "p50": 115.26,
+          "p90": 117.22
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.06,
+          "p50": 125.77,
+          "p90": 130.55
+        },
+        "dram_bb_p50": 4.321,
+        "gbs_p50": 7.28,
+        "delta_vs_0538_ms": -10.51,
+        "gap_closed_pct": 25.1,
+        "remaining_gap_ms": 31.38,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "REF_HELD_2M_plus_proposed: BOUND_2M_HELD + b2v9 + LB64 + A2",
+        "members": [
+          "BOUND_2M_HELD",
+          "b2v9",
+          "LB64",
+          "A2"
+        ],
+        "tiers": [
+          "proposed",
+          "yardstick_closed"
+        ],
+        "unsafe_added": 2,
+        "stack_attenuation_applied": true,
+        "wall_cpu_only_ms": {
+          "p10": 110.16,
+          "p50": 112.07,
+          "p90": 113.89
+        },
+        "wall_with_dram100_ms": {
+          "p10": 110.34,
+          "p50": 112.23,
+          "p90": 114.04
+        },
+        "wall_with_dram85_ms": {
+          "p10": 121.77,
+          "p50": 126.8,
+          "p90": 131.6
+        },
+        "dram_bb_p50": 4.356,
+        "gbs_p50": 7.47,
+        "delta_vs_0538_ms": -13.54,
+        "gap_closed_pct": 32.3,
+        "remaining_gap_ms": 28.35,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      },
+      {
+        "name": "REF_NONFRESH_BSW: recycled output+scratch (violates objective)",
+        "members": [
+          "YARD_BSW_NONFRESH"
+        ],
+        "tiers": [
+          "yardstick_closed"
+        ],
+        "unsafe_added": 0,
+        "stack_attenuation_applied": false,
+        "wall_cpu_only_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "wall_with_dram100_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "wall_with_dram85_ms": {
+          "p10": 105.43,
+          "p50": 106.98,
+          "p90": 108.28
+        },
+        "dram_bb_p50": 3.321,
+        "gbs_p50": 7.84,
+        "delta_vs_0538_ms": -18.79,
+        "gap_closed_pct": 44.9,
+        "remaining_gap_ms": 23.1,
+        "p_reach_10gbs_dram100": 0.0,
+        "p_reach_10gbs_dram85": 0.0
+      }
+    ],
+    "pareto_frontier_fresh_4k": [
+      "proposed_safe: b2v9 + A2",
+      "proposed_full: b2v9 + LB64 + A2",
+      "proposed_plus_lifecycle: b2v9 + LB64 + A2 + hosted_links + worker_free",
+      "env_uc50_plus_fe: uc50 + A2 + cfe_A1 + hosted_links",
+      "env_uc50_fe_huff50_crc50: uc50 + A2 + cfe_A1 + huff50 + crc50 + hosted_links + worker_free"
+    ],
+    "gap_budget": {
+      "v0538_fresh_ms": 125.77,
+      "target_10gbs_ms": 83.8800784,
+      "total_gap_ms": 41.89,
+      "best_proposed_only_p50_ms": 121.64,
+      "remaining_after_proposed_ms": 37.76,
+      "must_come_from_fresh_4k": [
+        "1. Massive cut in uc-intermediate lane pool (arena+elim+seal+wire+chase+spell_loop = 524-576 core-ms; need 50-70% = -26 to -40 ms wall) AND DRAM traffic cut >= 0.73 B/B (to <=3.39 B/B peak, <=2.88 B/B at 85%).",
+        "2. Compressed-data front-end beyond #3940 (mtf+pass1 = 163 core-ms; A1 targets -5 to -7 ms wall).",
+        "3. Escaping the 7-cycle serial Huffman dependency chain (huffman = 143 core-ms; 50% cut = -7 ms wall).",
+        "4. Removing separate CRC/RLE1 read-back via fused direct-tile folding (65.5 core-ms; -3 to -4 ms wall).",
+        "5. NOTE: even removing 100% of A2 + b2v9 + LB64 + hosted_links + worker_free only reaches ~118-121 ms (~7.0 GB/s), leaving ~35 ms (84% of the gap).",
+        "6. NOTE: 2 MiB output pages remain HELD/CLOSED by owner policy (corrected paper bound +7 to +14 ms before waits/admission; still leaves ~28-35 ms even if owner ever reopened them)."
+      ]
+    },
+    "candidates": [
+      {
+        "cid": "A2",
+        "label": "A2: separate Program::tape + small-block s.ll copy (PR #4104/#4109)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "page_tape"
+        ],
+        "dwall_ms": [
+          -2.0,
+          -1.1,
+          -0.5
+        ],
+        "dbb": [
+          -0.08,
+          -0.02,
+          0.02
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "smaller gain (fewer small blocks n<=64 KiB)",
+        "requires": "PR #4104 i9 run (also measures 0.5.38 IMC traffic)",
+        "reopen_if": "PR #4104 measures ratio < 0.992 on x4 AND no guard regression",
+        "source": "PR #4109; twm-LEDGER.md; fresh-output replay-4-a2.txt"
+      },
+      {
+        "cid": "H81",
+        "label": "H81: 1-pass strip constructor + RLE1 candidates (PR #4105/#4111)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "strip_ctor",
+          "aa_wire_rle1"
+        ],
+        "dwall_ms": [
+          -3.6,
+          -2.8,
+          -2.0
+        ],
+        "dbb": [
+          -0.1,
+          -0.04,
+          0.0
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "h06 U=0.976 (~-1.6 to -2.2 ms equiv)",
+        "requires": "PR #4111 i9 comparison vs stock and b2v9",
+        "reopen_if": "beats both stock and b2v9 on D+J layouts with no c06 regression",
+        "source": "PR #4111 counts-pr4111.tsv"
+      },
+      {
+        "cid": "b2v9",
+        "label": "b2v9: 3-pass strip constructor + RLE1 candidates (PR #4106/#4111)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "strip_ctor",
+          "aa_wire_rle1"
+        ],
+        "dwall_ms": [
+          -3.7,
+          -3.0,
+          -2.2
+        ],
+        "dbb": [
+          -0.08,
+          -0.03,
+          0.0
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "h06 U=0.975 (~-1.7 to -2.3 ms equiv)",
+        "requires": "PR #4111 i9 comparison vs stock and H81",
+        "reopen_if": "beats both stock and H81 on D+J layouts with no c06 regression",
+        "source": "PR #4111 counts-pr4111.tsv"
+      },
+      {
+        "cid": "LB64",
+        "label": "LB64: width-class spelling + long-word CRC seeds on b2v9 (PR #4111)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "word_crc_width"
+        ],
+        "dwall_ms": [
+          -1.2,
+          -0.7,
+          0.2
+        ],
+        "dbb": [
+          0.02,
+          0.09,
+          0.18
+        ],
+        "unsafe_added": 2,
+        "distinct_note": "RISK: h06 U=1.0008/1.0015 (only 4/136 blocks accept it); loss stops LB64",
+        "requires": "PR #4111 i9 run + Rust 1.80 restatement + B5 unsafe review of 2 calls",
+        "reopen_if": "measured lb64/b2v9 < 1.000 on x4 D+J AND no h06 regression",
+        "source": "PR #4111 counts-pr4111.tsv; contradiction C5"
+      },
+      {
+        "cid": "S",
+        "label": "S: sparse rank handoff for RLE1 + plain vector wire (PR #4100)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "aa_wire_rle1"
+        ],
+        "dwall_ms": [
+          -1.6,
+          -1.1,
+          -0.5
+        ],
+        "dbb": [
+          -0.03,
+          -0.01,
+          0.01
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "retains original wiring savings; excludes H81/b2v9",
+        "requires": "PR #4100 i9 comparison (only if H81/b2v9 lose)",
+        "reopen_if": "H81 and b2v9 both lose on i9",
+        "source": "PR #4100 (dropped in PR #4105)"
+      },
+      {
+        "cid": "W1",
+        "label": "W1: ordered J3 queries + plain vector wire (PR #4097)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "aa_wire_rle1"
+        ],
+        "dwall_ms": [
+          -1.0,
+          -0.56,
+          0.1
+        ],
+        "dbb": [
+          0.0,
+          0.02,
+          0.05
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "LL data misses rose on held worker sim",
+        "requires": "PR #4097 i9 comparison (dominated by b2v9/H81 on counts)",
+        "reopen_if": "b2v9, H81, and S all fail on i9",
+        "source": "PR #4097"
+      },
+      {
+        "cid": "FIUW8",
+        "label": "FIUW8: width-coded spelling + word CRCs >=128B (PR #4101)",
+        "tier": "proposed",
+        "overlap_groups": [
+          "word_crc_width"
+        ],
+        "dwall_ms": [
+          -0.5,
+          -0.31,
+          -0.05
+        ],
+        "dbb": [
+          -0.06,
+          -0.03,
+          0.0
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "pays for unused seeds on non-Wikidata stress (-1.37 ms est.)",
+        "requires": "PR #4101 i9 comparison (sub-bar; overlaps LB64)",
+        "reopen_if": "LB64 fails h06 guard AND FIUW8 clears both layouts + stress",
+        "source": "PR #4101"
+      },
+      {
+        "cid": "hosted_links",
+        "label": "Links leased on block's own predicted output (fresh-output cache-1)",
+        "tier": "conditional",
+        "overlap_groups": [
+          "output_hosting"
+        ],
+        "dwall_ms": [
+          -2.3,
+          -1.0,
+          0.5
+        ],
+        "dbb": [
+          -0.38,
+          -0.25,
+          -0.1
+        ],
+        "unsafe_added": 1,
+        "distinct_note": "loss at 4 workers; chase reads links unchecked (B5 OOB risk)",
+        "requires": "PR #4104 IMC traffic confirming PREDICTIONS.md R1-R5 + B5 lease proof",
+        "reopen_if": "0.5.38 IMC confirms >= +0.25 GB read cliff from 8->10 workers",
+        "source": "fresh-output-pay-once/ideas/FRONTIER.md; replay/README.md"
+      },
+      {
+        "cid": "worker_free",
+        "label": "Scratch freed by idle workers (pages-1; built twice, VM STOPs)",
+        "tier": "conditional",
+        "overlap_groups": [
+          "scratch_free"
+        ],
+        "dwall_ms": [
+          -2.1,
+          -0.8,
+          0.3
+        ],
+        "dbb": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "distinct serial free is 4.11 ms (bigger upside if absorbable)",
+        "requires": "real i9 pool replay showing idle worker headroom + new premise",
+        "reopen_if": "i9 pool trace proves tail workers absorb 14k munmap faults without contention",
+        "source": "fresh-output-pay-once/LEDGER.md s2; FRONTIER.md"
+      },
+      {
+        "cid": "Q3",
+        "label": "STOP Arm Q3: early length publish, own worker spells (i9 measured)",
+        "tier": "stop",
+        "overlap_groups": [
+          "page_tape"
+        ],
+        "dwall_ms": [
+          0.63,
+          0.63,
+          0.63
+        ],
+        "dbb": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "x1 measured 1.0126 [1.0054, 1.0198] SLOWER",
+        "requires": "none (closed)",
+        "reopen_if": "i9 trace shows many waiting programs (pool.c says 10.5 avg live)",
+        "source": "2026-12-17-bwt-interval-rle1-tilecrc-spell-readback.md"
+      },
+      {
+        "cid": "prefault_128k",
+        "label": "STOP direct-prefault-128k: MADV_POPULATE_WRITE 128 KiB (i9 measured)",
+        "tier": "stop",
+        "overlap_groups": [
+          "fault_batching"
+        ],
+        "dwall_ms": [
+          -1.2,
+          0.4,
+          1.7
+        ],
+        "dbb": [
+          0.0,
+          0.05,
+          0.1
+        ],
+        "unsafe_added": 1,
+        "distinct_note": "distinct-1200: 1.0103 [1.0012, 1.0194] SLOWER (+3.3 ms)",
+        "requires": "none (closed)",
+        "reopen_if": "different kernel fault entry cost or offcore RFO behavior",
+        "source": "2026-12-22-direct-prefault-128k-readback.md"
+      },
+      {
+        "cid": "prefault_block",
+        "label": "STOP direct-prefault-block: MADV_POPULATE_WRITE per block (i9 measured)",
+        "tier": "stop",
+        "overlap_groups": [
+          "fault_batching"
+        ],
+        "dwall_ms": [
+          0.2,
+          3.4,
+          6.7
+        ],
+        "dbb": [
+          0.0,
+          0.08,
+          0.15
+        ],
+        "unsafe_added": 1,
+        "distinct_note": "distinct-1200: 1.0312 [1.0201, 1.0425] SLOWER",
+        "requires": "none (closed)",
+        "reopen_if": "none on 4 KiB pages",
+        "source": "2026-12-22-direct-prefault-128k-readback.md"
+      },
+      {
+        "cid": "env_cfe_A1",
+        "label": "ENVELOPE compressed-fe A1: late-labels front end (e1a43808, unbuilt)",
+        "tier": "envelope",
+        "overlap_groups": [
+          "front_end"
+        ],
+        "dwall_ms": [
+          -7.5,
+          -5.8,
+          -3.5
+        ],
+        "dbb": [
+          -0.2,
+          -0.1,
+          0.0
+        ],
+        "unsafe_added": 1,
+        "distinct_note": "serves only Open blocks; non-Open needs run-records form",
+        "requires": "compressed-fe wave 1 red-team, build in kern/, i9 verification",
+        "reopen_if": "prototype verifies <=24 slots/lit and exactness across corpora",
+        "source": "compressed-front-end/prices/A1-late-labels.draft.md (e1a43808)"
+      },
+      {
+        "cid": "env_uc_50",
+        "label": "ENVELOPE uc-intermediate: 50% of lane pool removed (unbuilt research)",
+        "tier": "envelope",
+        "overlap_groups": [
+          "strip_ctor",
+          "aa_wire_rle1",
+          "uc_lane_pool"
+        ],
+        "dwall_ms": [
+          -29.0,
+          -24.0,
+          -17.0
+        ],
+        "dbb": [
+          -1.1,
+          -0.75,
+          -0.4
+        ],
+        "unsafe_added": 2,
+        "distinct_note": "must also transfer to m/n=0.225 distinct blocks (n/m=4.46)",
+        "requires": "new exact intermediate representation beating constructor-first pricing",
+        "reopen_if": "body clears >=9.8 ms x1 checked bar AND cuts working set under 2 MiB L3 share",
+        "source": "uc-intermediate/model/MODEL.md (b95d013c)"
+      },
+      {
+        "cid": "env_huff_50",
+        "label": "ENVELOPE Huffman: 50% scan cut (requires multi-stream/new kernel, unbuilt)",
+        "tier": "envelope",
+        "overlap_groups": [
+          "huffman"
+        ],
+        "dwall_ms": [
+          -8.5,
+          -7.1,
+          -5.0
+        ],
+        "dbb": [
+          -0.05,
+          0.0,
+          0.0
+        ],
+        "unsafe_added": 1,
+        "distinct_note": "rolling two-lane interleave (0.89-0.92x Haswell VM) still unclosed",
+        "requires": "escape 7-cycle dependent bit-offset chain without L1d spill",
+        "reopen_if": "register-clean 2-block interleave in pool beats shipped on i9",
+        "source": "compressed-front-end/CLOSED.md; i9-stage-counters.json"
+      },
+      {
+        "cid": "env_crc_drop",
+        "label": "ENVELOPE CRC/RLE1 cut: 50% of post-spell output scan (unbuilt)",
+        "tier": "envelope",
+        "overlap_groups": [
+          "word_crc_width"
+        ],
+        "dwall_ms": [
+          -3.8,
+          -3.0,
+          -1.8
+        ],
+        "dbb": [
+          -0.45,
+          -0.3,
+          -0.15
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "requires fused tile CRC inside spell_inline_long without extra flush",
+        "requires": "fused L1-tile CRC+RLE1 on direct output (avoiding 99 ms tile-flush STOP)",
+        "reopen_if": "word-level CRC seeds carry <0.1 ms setup on short-word blocks",
+        "source": "fresh-output-pay-once/BOUNDS.md; dead-ends.tsv:184"
+      },
+      {
+        "cid": "BOUND_2M_HELD",
+        "label": "HELD BOUNDARY: 2 MiB output pages (CLOSED by owner policy; NOT proposed)",
+        "tier": "yardstick_closed",
+        "overlap_groups": [
+          "held_huge_pages"
+        ],
+        "dwall_ms": [
+          -14.0,
+          -10.5,
+          -7.0
+        ],
+        "dbb": [
+          -0.1,
+          0.2,
+          0.5
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "HELD: mTHP never under 4 KiB contract; clearing rate unmeasured",
+        "requires": "OWNER ONLY (3 reopening conditions; DO NOT reopen here)",
+        "reopen_if": "owner explicitly satisfies the 3 huge-page reopening conditions",
+        "source": "fresh-output-pay-once/BOUNDS.md (replay-5-places corrected)"
+      },
+      {
+        "cid": "YARD_BSW_NONFRESH",
+        "label": "NON-FRESH YARDSTICK: recycled output+scratch+threads (violates objective)",
+        "tier": "yardstick_closed",
+        "overlap_groups": [
+          "nonfresh"
+        ],
+        "dwall_ms": [
+          -21.6,
+          -18.5,
+          -16.5
+        ],
+        "dbb": [
+          -1.1,
+          -0.8,
+          -0.5
+        ],
+        "unsafe_added": 0,
+        "distinct_note": "violates fresh contiguous Vec<u8> objective",
+        "requires": "OWNER API CHANGE (decode_parallel_into / reused buffer)",
+        "reopen_if": "owner changes release objective from fresh allocation to caller buffer",
+        "source": "output-reuse BSW; 0.5.38 in-memory reader 7.76 GB/s"
+      }
+    ]
+  }
+}
