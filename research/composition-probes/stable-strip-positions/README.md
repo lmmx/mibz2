@@ -324,3 +324,5 @@ to price taking work out while keeping the original elimination loop.
 
 [Two-loop audit](P6.md), [bidirectional visibility](P7.md),
 [literal-only differences](P8.md) and the next [30 prices](round2.md).
+
+- [Z3 provisional gaps](Z3.md), [later default check after #4027](P9.md).
