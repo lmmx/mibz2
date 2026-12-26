@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Does the compressed-front-end dense-front rank/strip placement (kern/src/dense.rs) formally refine the shipped rank and open-block interfaces (src/runs/ranks.rs, src/open.rs) across legal, degenerate, and boundary blocks, with Lean 4 proofs of placement/indexing invariants and Rust semantic twin checks on pinned corpora?"
 checkpoint = "research/cfe-dense-front-refinement"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
