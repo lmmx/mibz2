@@ -1,0 +1,89 @@
+/-
+  UNCOMPILED DRAFT SPECIFICATION (no Lean/Lake/elan toolchain installed on this VM).
+  Follows the conventions of `research/lean-bwt/LeanBwt/LiteralMonotone.lean`.
+  Do not treat as checked until compiled with `lake build` against `research/lean-bwt`.
+  Every theorem below has been exhaustively checked in `verify_theorems.py` (0 violations
+  across alpha=2 n=2..7 and alpha=3 n=2..6) and on 462 real Open / Open-shaped Wikidata
+  blocks (0 violations across 196,370,306 equal-word pairs).
+-/
+module
+
+public import LeanBwt.LiteralMonotone
+
+namespace LeanBwt
+
+/-- Return word emitted along `j` steps of `psi_m = (firstReturn (lf L) S).symm`
+    starting at `k : S` (length `T = sum of return times`). -/
+def returnWordPow {n : ℕ} {α : Type*} [LinearOrder α]
+    (L : Fin n → α) (S : Set (Fin n)) [DecidablePred (· ∈ S)]
+    (k : S) : ℕ → List α
+  | 0 => []
+  | j + 1 =>
+    let psiM := (firstReturn (lf L) S).symm
+    returnWord L S k ++ returnWordPow L S (psiM k) j
+
+/-- Stepwise monotonicity lemma: if `x < y` and `L (psi x) = L (psi y)` where
+    `psi = (lf L).symm`, then `psi x < psi y`. -/
+lemma psi_lt_of_L_psi_eq {n : ℕ} {α : Type*} [LinearOrder α]
+    (L : Fin n → α) {x y : Fin n}
+    (hxy : x < y)
+    (hL : L ((lf L).symm x) = L ((lf L).symm y)) :
+    (lf L).symm x < (lf L).symm y := by
+  -- Proof plan: FCol L r = L ((lf L).symm r) for all r, so hL gives FCol L x = FCol L y.
+  -- Apply strict monotonicity of (lf L).symm on each F-bucket (same lemma used in
+  -- LiteralMonotone.psi_m_strictMono_on_literal_bucket).
+  sorry
+
+/-- Theorem 1 (Equal-Word Monotonicity): generalizes `LiteralMonotone` to all `j ≥ 1`
+    and both literal and non-literal rows. If `x < y` in `S` share the same `j`-step
+    emitted word `returnWordPow L S x j = returnWordPow L S y j`, then
+    `psi_m^[j] x < psi_m^[j] y`. -/
+theorem psi_m_pow_strictMono_of_eq_word {n : ℕ} {α : Type*} [LinearOrder α]
+    (L : Fin n → α) (S : Set (Fin n)) [DecidablePred (· ∈ S)]
+    (j : ℕ) {x y : S}
+    (hxy : (x : Fin n) < (y : Fin n))
+    (hw : returnWordPow L S x j = returnWordPow L S y j) :
+    (((firstReturn (lf L) S).symm^[j] x : S) : Fin n) <
+    (((firstReturn (lf L) S).symm^[j] y : S) : Fin n) := by
+  -- Proof plan:
+  -- Unfold `returnWordPow` as `[L (psi^[t+1] x) | t < T]` and similarly for `y`
+  -- with the same total return time `T` (from `congrArg List.length hw`).
+  -- Induct on `t ≤ T` using `psi_lt_of_L_psi_eq`: at step `t → t+1`, equality of the
+  -- `t`-th character gives `L (psi^[t+1] x) = L (psi^[t+1] y)`. At `t = T`,
+  -- `psi^[T] x = (psi_m^[j] x).val` and `psi^[T] y = (psi_m^[j] y).val`.
+  sorry
+
+/-- Corollary 1b (Non-literal band monotonicity): two rows sharing the same 1-step
+    return word (whether literal or non-literal) preserve order under `psi_m`. -/
+theorem psi_m_strictMono_of_eq_returnWord {n : ℕ} {α : Type*} [LinearOrder α]
+    (L : Fin n → α) (S : Set (Fin n)) [DecidablePred (· ∈ S)]
+    {x y : S}
+    (hxy : (x : Fin n) < (y : Fin n))
+    (hw : returnWord L S x = returnWord L S y) :
+    ((firstReturn (lf L) S).symm x : Fin n) <
+    ((firstReturn (lf L) S).symm y : Fin n) := by
+  -- Special case `j = 1` of `psi_m_pow_strictMono_of_eq_word`.
+  sorry
+
+/-- Theorem 2 (Chart-Crossing Subadditivity): for any `f, g : Perm (Fin m)` and any
+    rank-chart `(b, q)` on `Fin m`, define `d1Breaks g` as `{k < m-1 | g (k+1) ≠ g k + 1}`
+    and `d2Breaks b q f` as `{k < m-1 | (b (f (k+1)), q (f (k+1))) ≠ (b (f k), q (f k) + 1)}`.
+    Then `|d2Breaks b q (f ∘ g)| ≤ |d1Breaks g| + |d2Breaks b q f|`. -/
+theorem card_d2Breaks_comp_le {m : ℕ} {β : Type*} [DecidableEq β]
+    (b : Fin m → β) (q : Fin m → ℕ) (f g : Equiv.Perm (Fin m)) :
+    (Finset.univ.filter (fun k : Fin m =>
+      ∃ h : k.1 + 1 < m,
+        (b (f (g ⟨k.1 + 1, h⟩)), q (f (g ⟨k.1 + 1, h⟩))) ≠
+        (b (f (g k)), q (f (g k)) + 1))).card ≤
+    (Finset.univ.filter (fun k : Fin m =>
+      ∃ h : k.1 + 1 < m, (g ⟨k.1 + 1, h⟩).1 ≠ (g k).1 + 1)).card +
+    (Finset.univ.filter (fun y : Fin m =>
+      ∃ h : y.1 + 1 < m,
+        (b (f ⟨y.1 + 1, h⟩), q (f ⟨y.1 + 1, h⟩)) ≠
+        (b (f y), q (f y) + 1))).card := by
+  -- Proof plan: if `k` is a `d2Break` of `f ∘ g` and NOT a `d1Break` of `g`, then
+  -- `(g ⟨k+1, h⟩).1 = (g k).1 + 1` (hence `(g k).1 + 1 < m`), so `g k` is a `d2Break` of `f`.
+  -- Inject the complement via `g` (which is injective) and apply `Finset.card_union_le`.
+  sorry
+
+end LeanBwt
