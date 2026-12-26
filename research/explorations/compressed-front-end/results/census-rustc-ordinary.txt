@@ -1,0 +1,38 @@
+/home/user/mibz2/corpora/other/rustc.bz2: 147 of 170 blocks taken; per taken block:
+  all rows             152649538      1038432.2
+  all symbols           86388332       587675.7
+  blocks                     170            1.2
+  digits                21770987       148102.0
+  length bits             408174         2776.7
+  literals              61105882       415686.3
+  payload bits         432624354      2943022.8
+  retained rows         95326417       648479.0
+  rows                 132297237       899981.2
+  runs                  61105882       415686.3
+  selector bits          3223773        21930.4
+  selector runs           750954         5108.5
+  selectors              1657618        11276.3
+  strips                  655209         4457.2
+  symbols               82876869       563788.2
+ranks        0-1:17.52% 2:9.15% 3:6.16% 4:4.62% 5-7:9.20% 8-15:11.72% 16-31:10.47% 32-63:9.89% >63:21.26%
+run widths   0-1:77.07% 2:11.13% 3:3.95% 4:2.15% 5-8:3.14% 9-16:1.49% 17-32:0.65% 33-64:0.26% 65-128:0.10% 129-1024:0.05% >1024:0.00%
+digit runs   0-1:65.78% 2:21.11% 3:8.02% 4:3.18% 5:1.22% 6:0.45% 7-8:0.21% >8:0.03%
+literals between digit runs  0:0.00% 1:29.38% 2:25.60% 3:11.84% 4:8.35% 5-8:14.27% >8:10.55%
+code bits    0-1:0.19% 2:18.90% 3:18.82% 4:10.90% 5:10.19% 6:7.97% 7:7.65% 8:9.07% 9:9.52% 10:3.12% 11:2.27% 12:1.02% >12:0.36%
+selector runs  0-1:60.07% 2:19.23% 3:8.25% 4:4.18% 5-8:5.45% 9-16:1.97% >16:0.84%
+tables used  {6: 147}
+alphabet      0-64:0.00% 65-90:0.00% 91-96:0.00% 97-100:0.00% 101-128:0.00% 129-200:0.00% 201-257:0.00% >257:100.00%
+lookups root  8 max 2:     64083648  435943.2/block  1.293 symbols each
+lookups root  8 max 3:     61332571  417228.4/block  1.351 symbols each
+lookups root  9 max 3:     58074556  395065.0/block  1.427 symbols each
+lookups root 10 max 1:     82876869  563788.2/block  1.000 symbols each
+lookups root 10 max 2:     58910304  400750.4/block  1.407 symbols each
+lookups root 10 max 3:     54713075  372197.8/block  1.515 symbols each
+lookups root 11 max 3:     51695671  351671.2/block  1.603 symbols each
+lookups root 11 max 4:     50499620  343534.8/block  1.641 symbols each
+lookups root 12 max 3:     48599243  330607.1/block  1.705 symbols each
+lookups root 12 max 4:     47170400  320887.1/block  1.757 symbols each
+lookups root 12 max 8:     46705618  317725.3/block  1.774 symbols each
+lookups root 13 max 4:     44128945  300196.9/block  1.878 symbols each
+lookups root 14 max 6:     40214308  273566.7/block  2.061 symbols each
+lookups root 16 max 8:     33860483  230343.4/block  2.448 symbols each

@@ -1,0 +1,19 @@
+Stage prices of one ordinary block, model of the i9 (mark 1 header and tables, 6 lookups, 2 MTF front, 3 inversion)
+== text block 11
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deliver r
+     1       207159     498902     494161  2.41   2138      223      910      27 | [258953, 0, 234, 73677
+     2      1636274    4586994    5025425  2.80  17247      666    17614     297 | [1422994, 0, 2839, 937
+     3      7705440   19416362   16716475  2.52  54430   947951   920517  863321 | [5956959, 0, 183436, 5
+     4            3         11         12  3.67      0        0        0       0 | [0, 0, 0, 0, 0]
+     6      1927106    3747548    3571441  1.94  14254     6277     7400     121 | [2710644, 0, 0, 142595
+moves executed: [(1, 44262), (2, 115297), (3, 549051), (4, 0), (6, 279809)]
+no measured form: Movdqa (XMM, XMM); Stosb (MemoryESRDI, R8l); Syscall ()
+== cargo block 11
+region       cycles      insts      slots   ipc  misp   l1miss   l2miss  tlbmiss | stall slots: deliver r
+     1       267012     698220     695063  2.61   1999      228     1085      30 | [255769, 0, 7520, 1072
+     2      8576373   17676780   18854296  2.06 174139     1352    37831     637 | [15276796, 0, 3864, 17
+     3      7288832   19426754   17383130  2.67  30278   945039   949391  865046 | [3208453, 0, 192047, 6
+     4            3         11         12  3.67      0        0        0       0 | [0, 0, 0, 0, 0]
+     6      6326209   11607237   11210776  1.83  44472    14638    15989     253 | [9884437, 0, 48, 42091
+moves executed: [(1, 57820), (2, 500753), (3, 183418), (4, 0), (6, 799943)]
+no measured form: Movdqa (XMM, XMM); Stosb (MemoryESRDI, R8l); Syscall ()

@@ -1,3 +1,4 @@
+//! `census FILE [rest]`: (`rest`: the full blocks the rank-writing front does not take)
 //! `census FILE`: exact counts of what the front reads, keeps and hands on, over the blocks the
 //! rank-writing front takes (`open`: at least one symbol in 25 rows, literals at most 16%).
 use cfe::bz::{blocks, runs, Block, Canon};
@@ -57,7 +58,10 @@ fn main() {
         let lit = b.syms.iter().filter(|&&s| s > 1).count();
         add("all symbols", b.syms.len() as f64);
         add("all rows", rows as f64);
-        let open = b.syms.len() * 25 >= max && lit * 100 <= max * 16;
+        let mut open = b.syms.len() * 25 >= max && lit * 100 <= max * 16;
+        if std::env::args().nth(2).is_some() {
+            open = !open && b.syms.len() * 25 >= max;
+        }
         if !open { continue; }
         nopen += 1;
         add("symbols", b.syms.len() as f64);
