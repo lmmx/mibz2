@@ -18,6 +18,8 @@ GROUPED={"group_short":"shorts","group_actions":"selected","exact_calls":"exact_
 def admissions(split):
     path=HOME/f"admission-{split}.tsv"
     receipt=(SAVE.parent/"f8" if split=="train" else SAVE)/("admission-"+split+".json")
+    if split=="c04":
+        receipt=SAVE.parent/"f13/admission-c04.json"
     assert digest(path)==json.loads(receipt.read_text())["digest"]
     return table(path)
 

@@ -85,6 +85,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 11. [Unbiased spelling, vector CRC and full charges](WIRE.md)
 12. [Current default again, direct seal bounds and flag work](SEAL.md)
 13. [Forty-four prices for assignment at seal](DIRECT.md)
+14. [Assign in place, combine raw flags with inverse CRC](MOMENT.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

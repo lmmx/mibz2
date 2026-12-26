@@ -1006,3 +1006,37 @@ Forecast the best held weaker layout between −0.20 and +0.25 ms.
 A passing static screen is only a candidate for the next gate.
 Before i9 require an ordinary deployable dispatch or an accepted
 transfer control, exact pins, green review and one frozen attempt.
+
+## F13a implementation and first witness, 05:24 UTC
+
+[Construction and inverse-seed proof](MOMENT.md). The assembly
+script initially looked for an Ok return in an Option function.
+Corrected that anchor to Some before compiling. No mechanism or
+selection change. The first [unobserved D build](results/f13/first.json)
+has 68 instructions with zero spills for eight shorts, 48 for
+17–128, 96 with 15 stack references for 129–191. There is no
+memcpy reachable in the grouped continuation. **The eight-instruction
+saving used for the continuation missed** even though 96 is just
+within the standalone forecast. F4h D previously took 94. Four-lane
+CRC is 27 on the regular cycle, 69 on a jump. The seed loop is 23
+instructions per vector combined or nine when only computing the
+CRC product. Stock is 27 per 64 bytes with the matched AOT flags.
+
+Every length 129 through 16,384 passed the [polynomial and flag
+oracles](results/f13/deep-aot.txt) on the first AOT D verifier.
+Run that binary with `deep`. The two D verifiers passed the
+capacity, class-containment, canary and page cases. The [first
+Wikidata rows](results/f13/first-work.json) on FIUW8 AOT D have
+all predicted training counts. Read and multiply savings are
+44.43 / 41.29% training and 39.36 / 36.01% held. No unobserved
+seal on any earlier non-Program block. Both c04 references contain
+462 blocks and 374 Programs. The upstream docs change 063bd06ee
+has no source, manifest, lockfile or compiler difference from this
+pin. All remaining verifier and layout work continues.
+
+**Next.** Audit the actual band loop against its control for
+literal, short with and without SWAR, and LONG handling. Count
+the full repeat including node advance on the common no-growth,
+no-quartet insertion. Price on the original ledger, including
+waste and excess over the frozen counts, and keep case failures
+visible. Recheck the deployable ISA path before promotion.

@@ -179,7 +179,7 @@ def summary(rows):
 
 if __name__=="__main__":
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--split",default="train",choices=["train","held","c07","c06","c05"])
+    p.add_argument("--split",default="train",choices=["train","held","c07","c06","c05","c04"])
     opts=p.parse_args()
     d,j=[[one(t,layout,opts.split) for t in traces(opts.split,layout)] for layout in FLAGS]
     assert d==j and d
