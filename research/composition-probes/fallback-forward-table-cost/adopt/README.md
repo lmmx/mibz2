@@ -26,6 +26,20 @@ the ordinary table. The research path that rebuilds records from split runs (`sp
 
 ## Evidence so far (4-CPU VM, direction only)
 
+This port against the same source without the feature, 30 to 60 paired rounds, candidate over base:
+
+| cell | wall | peak RSS |
+|---|--:|--:|
+| `text-x8`, `decode_parallel`, 10 threads | 0.866 [0.852, 0.881] | 0.805 [0.795, 0.815] |
+| `text-x8`, `BzReader::parallel`, 10 threads | 0.837 [0.821, 0.854] | 0.666 [0.647, 0.687] |
+| `text-x8`, 1 thread | 0.916 [0.867, 0.967] | 0.830 [0.829, 0.832] |
+| Wikidata x1, 1 thread | 1.007 [0.993, 1.021] | 0.997 [0.995, 0.999] |
+| `runs`, 1 and 4 threads | 0.948 [0.922, 0.974], 0.972 [0.952, 0.992] | not read |
+| mixed, 1 and 10 threads | 1.021 [0.987, 1.057], 0.986 [0.961, 1.012] | 1.026 [1.024, 1.028], 1.026 [1.001, 1.052] |
+
+**It runs more instructions, not fewer:** at one thread `text` 1.41 times the base's, `pattern` 1.75, `runs` 1.21, Wikidata 1.0004, `random` and `records` 1.0000. What it saves is waiting on
+memory, so the i9's smaller L2 could turn the balance either way. That is the main reason to measure it there.
+
 #4102's panel, six rounds a cell at ten workers: fresh text wall 0.918 [0.766, 1.100], CPU 0.912 [0.764, 1.088], peak RSS 0.762 [0.736, 0.789]; fresh
 English Wikipedia wall 0.878 [0.826, 0.933], RSS 0.790 [0.780, 0.800]; `pattern` wall 0.641 [0.535, 0.768]; Wikidata wall 0.960 [0.878, 1.050], RSS 0.998 [0.975, 1.022].
 
@@ -37,7 +51,7 @@ What the i9 has already shown of the stock decoder (`text-x8`, ten unrestricted 
 **Arms.** One source, this commit's default build, without and with `forward-fallback`; both again with branches aligned to 32 bytes. In the three
 cells that matter most the base also runs from a copy of its own binary.
 
-**Cells.** 33 (`score.py grid`), 12 to 36 paired rounds, one process a decode, about 35 minutes with the builds.
+**Cells.** 33 (`score.py grid`), 12 to 36 paired rounds, one process a decode, about 37 minutes with the builds.
 
 | corpus | through | threads |
 |---|---|---|
@@ -77,18 +91,18 @@ cells that matter most the base also runs from a copy of its own binary.
 
 | if in truth | verdict |
 |---|---|
-| nothing changes | NO GAIN 88%, OWNER OR REPAIR 12% |
-| `text` 5% faster, memory level | ACCEPT 68% |
+| nothing changes | NO GAIN 89%, OWNER OR REPAIR 11% |
+| `text` 5% faster, memory level | ACCEPT 69% |
 | `text` 8% faster, memory level | ACCEPT 94% |
 | `text` 3% faster, a fifth less memory | ACCEPT 94% |
-| `text` 1% slower, a fifth less memory | OWNER OR REPAIR 88% |
+| `text` 1% slower, a fifth less memory | OWNER OR REPAIR 90% |
 
-A Wikidata loss of 0.5% in every cell is caught 90% of the time and one of 1% always. In x4 through `decode_parallel` alone, 1% is caught 36% of
+A Wikidata loss of 0.5% in every cell is caught 88% of the time and one of 1% always. In x4 through `decode_parallel` alone, 1% is caught 36% of
 the time and 2% 96%.
 
 **Predictions.** `text-x8` at ten: `decode_parallel` 0.86 (0.76 to 0.95), the reader 0.96 (0.90 to 1.00), since it already keeps to six workers.
 At one thread 0.95 (0.90 to 1.00). Peak RSS on `text-x8` 0.80 (0.72 to 0.88) through the reader and 0.85 (0.78 to 0.92) through `decode_parallel`, whose output is part of it.
-Wikidata 1.00 (0.995 to 1.005). `pattern` 0.70 (0.55 to 0.85). English Wikipedia 0.92 (0.85 to 1.00). Mixed RSS 1.01 (0.97 to 1.04).
+Wikidata 1.00 (0.995 to 1.005). `pattern` 0.70 (0.55 to 0.85). English Wikipedia 0.92 (0.85 to 1.00). `runs` 1.00 (0.95 to 1.04). Mixed RSS 1.026 (1.00 to 1.05), so its limit of 1.05 may well be met by little.
 
 **Why more than 30 minutes, and why not something cheaper** (policy section 4a). It decides a default and what the two exploratory runs would have led to, a second i9 run for
 adoption. The effect is ten walks sharing this machine's L3, which no VM or simulator we have shows. About half the time is guards.
