@@ -38,6 +38,11 @@ if "try_program_ranks(" in s:
 i = s.index("            let n = runs::front_compact(")
 j = s.index("            if ptr as usize >= n {", i)
 s = s[:j] + "            crate::cfe::mark(3);\n" + s[j:]
+# the ordinary route: 7 is the inverse BWT after the plain MTF front (2)
+k = s.find("            let n = mtf::mtf_compact(")
+if k >= 0:
+    e = s.index("            if ptr as usize >= n {", k)
+    s = s[:e] + "            crate::cfe::mark(7);\n" + s[e:]
 s += '''
 /// Plan (and finish) the blocks at `bits` in turn on one worker, tracing the last `traced`
 pub fn cfe_blocks(data: &[u8], bits: &[u64], level: u32, traced: usize, finish: bool) -> usize {
