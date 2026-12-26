@@ -327,3 +327,5 @@ to price taking work out while keeping the original elimination loop.
 
 - [Z3 provisional gaps](Z3.md), [later default check after #4027](P9.md).
 - [H10 exact matches in both orientations](H10.md).
+- [X1 post-screen budget](P10.md). Both paid bodies stopped. Leave
+  the provisional one-sided third body unbuilt.

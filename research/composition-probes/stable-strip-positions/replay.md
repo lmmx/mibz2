@@ -226,3 +226,24 @@ python3 -B "$P/profile.py" "$W" r4027 217 117 "$W/p9-check"
 python3 -B "$P/score.py" "$W/p9-check"
 python3 -B "$P/p9.py" "$W" "$W/p9-check"
 ```
+
+## H10 and P10
+
+Same build, simulation, worker, property, whole, faults and library
+steps as E7 with `h10`. The strict diagnostic `h10 census` will hit
+the retained AA range cover assertion in block 1 in each layout.
+Keep the failure. Build the separate observer with
+`python3 -B "$P/build.py" "$W" h10aa census "$L"`. Apply the E7
+whole-file census commands to this observer, with both the input
+binary and the output stem named `h10aa`. The worker and simulation
+binaries remain `h10` throughout. At the corresponding boundaries run
+
+```sh
+python3 -B "$P/h10_results.py" "$W" "$W/h10-check" census
+python3 -B "$P/h10_results.py" "$W" "$W/h10-check" training
+python3 -B "$P/h10_results.py" "$W" "$W/h10-check" workers
+python3 -B "$P/p10.py" "$W" "$W/p10-check"
+```
+
+The branch readers assume the recorded disassembly. Inspect any
+changed symbol offset before using the PC partitions.
