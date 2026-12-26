@@ -122,12 +122,16 @@ def main():
         LABEL["edit"] += "::<true>"
         del LABEL["wire-aa"]
         LABEL["wire-plain"] = "::wire_fwd_edges_plain_avx2::<1008, 1024>"
+    builder = "rank_nodes_from_edges"
+    if a.arm == "b4":
+        builder += "::<false>"
+        LABEL["nodes"] = "::" + builder
     for layout in a.layouts:
         name = f"{a.arm}-sim-{layout}"
         stem = f"{name}-{a.input}-{a.end}"
         check = (a.work / f"{stem}.check").read_text()
         assert f"{a.end} blocks, " in check, check
-        audit += code(a.work, name, layout, plain=plain)
+        audit += code(a.work, name, layout, plain=plain, builder=builder)
         cg = a.work / f"{stem}.cg"
         names, totals = arcs(cg)
         hashes.append([layout, sha((a.work / "bin" / name).read_bytes()),
