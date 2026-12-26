@@ -315,3 +315,9 @@ ways to use the same order, via bands and via the raw queue.
 - [Method and gate](screen.md), [exact controls and replay](replay.md).
 - [W1 proof and outcomes](W1.md), [reviewed i9 protocol](i9/README.md).
 - [E7 prospective representation and gate](E7.md).
+
+## Round 2
+
+E7 stopped. W1's independent review and one physical comparison
+remain separate. The next paper list uses the evidence in [P5](P5.md)
+to price taking work out while keeping the original elimination loop.
