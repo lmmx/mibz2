@@ -1,0 +1,104 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--inmem-lifecycle-consolidation",
+  "investigation_budget_seconds": 7200,
+  "roles": {
+    "baseline": "d870a2a507eedc3171ce3de4f20aa15831b74179",
+    "candidate": "0ba617824c503251e6487e805a7a14240048cdec"
+  },
+  "question": "Does one worker generation for scan and decode, with fused take and recycle, no lock for small blocks and counted wakeups, make a fresh BzReader::parallel_in_memory faster at ten unrestricted threads on the i9-10900K, with no loss at four pinned threads, under a hashing consumer, or on any other corpus?",
+  "decision_rule": "One attempt, no repeats, no extension. score.py lifecycle, on api_s: per round log(cand/stock), averaged over cycles of six rounds and over the code layouts (two for ends, one for hash), 95% t interval over eight cycles. Faster means both layouts below 1 and the interval below 1, decoder-only (ends) at ten threads, on Wikidata x4 or x1. Neither faster: STOP, and the change is dropped as a speed change. A Wikidata cell loses if its interval lies above 1 at 97.5% shared over the eight of them; another corpus if its 95% interval lies above 1 with a mean above 1.015; any cell if median peak RSS is above 1.05 of stock's and more than 4 MiB above it. A cell that neither loses nor has its upper bound within 1.015, or that loses in one layout alone, is listed as unresolved beside the verdict, and is never called level. Faster with no loss: PASS, which sends the change to the normal gates and adopts nothing itself. Faster with a loss: LOSS, for Louis.",
+  "note": "Public reader, fresh process, the dispatch as shipped: ten threads unrestricted, four pinned one a core (unrestricted, four to seven threads do not take this pool). Full-hash cells are reported apart from decoder-only ones, and neither is decode_parallel.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Nine fewer threads started and joined a call (0.2 to 0.3 ms), and 0.1 ms for fewer locks and context switches, from local counts. cand/stock, api_s, both layouts.",
+    "wikidata-x4 10T ends": 0.996,
+    "wikidata-x4 10T hash": 0.997,
+    "wikidata 10T ends": 0.99,
+    "wikidata 10T hash": 0.991,
+    "wikidata-x4 4T ends": 0.999,
+    "wikidata 4T ends": 0.997,
+    "text 10T ends": 0.98,
+    "pattern 10T ends": 0.96,
+    "records 10T ends": 0.98,
+    "random 10T ends": 0.98,
+    "runs 10T ends": 0.9,
+    "onebyte 10T ends": 0.9,
+    "verdict": "PASS on wikidata x1; x4 not resolved"
+  },
+  "sources": {
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/arms.py": "a112cfb9fdfe727a495a77e242427441954c7cf9070a45bba28bb340002be4b8",
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/cell.rs": "1b3c07f328da7c390c3f466eedb1214956ecca7d9ec38cb8ed018690347f61ac",
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/score.py": "493531a5a5324d230e357f74b464895ea9ca42a66932592132e60efbdb50ad6a",
+    "research/retained-rank-transfer/clock.rs": "9b8b7d4755f157be198f029e0732e7dc3f91b4e3d7156fe1644c05088796a962"
+  },
+  "batches": 4,
+  "rounds_per_batch": 12,
+  "warmups": 1,
+  "batch_seconds": 900,
+  "budget_seconds": 3600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D.public.ends.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "cand-D.public.ends.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "stock-J.public.ends.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "cand-J.public.ends.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "stock-D.public.hash.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "cand-D.public.hash.fresh.own@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh"
+    ],
+    "threads": [
+      4,
+      10
+    ],
+    "files": {
+      "research/composition-probes/inmem-lifecycle-consolidation/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh": "d0dd8e589f63c4948055d9159d21a2077e99e4263fa8dc7f5acc59b915b14f06"
+    }
+  }
+}

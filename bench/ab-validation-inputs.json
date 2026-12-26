@@ -62,6 +62,28 @@
    ],
    "builds": true
   },
+  "bench-inmem-lent-gap-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-lifecycle-consolidation",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora",
+    "research/retained-rank-transfer/clock.rs"
+   ],
+   "builds": true
+  },
+  "bench-inmem-lifecycle-i9": {
+   "paths": [
+    "README.md",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/inmem-lifecycle-consolidation",
+    "research/composition-probes/middle-workers-open/onebyte.bz2",
+    "research/pooled-division/corpora",
+    "research/retained-rank-transfer/clock.rs"
+   ],
+   "builds": true
+  },
   "bench-wide-symbol-front-i9": {
    "paths": [
     "research/composition-probes/wide-symbol-front-i9"

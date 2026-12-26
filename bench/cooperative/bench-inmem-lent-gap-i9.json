@@ -1,0 +1,111 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--inmem-lifecycle-consolidation",
+  "investigation_budget_seconds": 7200,
+  "roles": {
+    "baseline": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+    "candidate": "d89d109f5d5f2458df3f8b4fb45db764ed0a9d83"
+  },
+  "question": "At ten threads on the i9-10900K, Wikidata x4 took 94.494 ms in #3789 and 108.072 ms in 0.5.38's History. Run side by side, how much of that 13.578 ms comes back, and how does it divide between the decoder's source, the API (internal pool or public lent reader), the consumer (block ends or a hash of every byte), the process's state (warm or fresh), the CPUs (all or one a core) and the two harnesses?",
+  "decision_rule": "A measurement, not an adoption: nothing ships or is rejected on it. score.py gap, on api_s: per round differences in ms, means with a 95% t interval over 46 rounds. The gap is History's own harness, started from idle CPUs as it was, less #3789's own. It is reproduced if 13.578 lies within 2 ms of its interval; whatever it falls short is reported as not reproduced and is attributed to nothing. The parts add up to the measured gap exactly: the source at #3789's cell, each of the four factors' Shapley share over all sixteen cells of 0.5.38, and each harness less the matched cell, and History's idle start. A part is resolved if its interval excludes 0. One attempt, no repeats.",
+  "note": "Decoder-only cells (ends) and full-hash cells (hash) are different quantities and are never pooled. Neither is fresh whole-output decode_parallel. Byte identity is checked apart, by SHA-256 before the first round and by an untimed hash after every timed decode.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "The CPU of the two archived runs (0.5.38 History 1.029 s in the reader's span, S* confirm 0.950 s) spread over ten cores for the hash; the archived medians for the source; local four-CPU ratios for the API and state. The two harness terms and the idle start are guesses.",
+    "gap_ms": 13.5,
+    "parts_ms": {
+      "decoder source, at #3789's cell": 4.1,
+      "api": 0.2,
+      "consumer": 7.0,
+      "state": 0.4,
+      "cpus": 0.3,
+      "harness at History's end": 0.8,
+      "harness at #3789's end": 0.2,
+      "starting from idle CPUs, at History's end": 0.5
+    }
+  },
+  "sources": {
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/arms.py": "a112cfb9fdfe727a495a77e242427441954c7cf9070a45bba28bb340002be4b8",
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/cell.rs": "1b3c07f328da7c390c3f466eedb1214956ecca7d9ec38cb8ed018690347f61ac",
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/score.py": "493531a5a5324d230e357f74b464895ea9ca42a66932592132e60efbdb50ad6a",
+    "research/retained-rank-transfer/clock.rs": "9b8b7d4755f157be198f029e0732e7dc3f91b4e3d7156fe1644c05088796a962"
+  },
+  "batches": 2,
+  "rounds_per_batch": 23,
+  "warmups": 1,
+  "batch_seconds": 1600,
+  "budget_seconds": 3600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "history-idle@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "history@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "clock@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "rank-D.internal.ends.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "rank-D.public.hash.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "stock-D.internal.ends.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "stock-D.public.hash.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.ends.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.ends.warm.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.ends.fresh.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.ends.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.hash.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.hash.warm.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.hash.fresh.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.internal.hash.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.ends.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.ends.warm.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.ends.fresh.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.ends.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.hash.warm.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.hash.warm.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.hash.fresh.all@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh",
+      "v38-D.public.hash.fresh.core@research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/composition-probes/inmem-lifecycle-consolidation/i9/wikidata-x4.made": "41a1d5149fdff069979f4ef479fbca0b6ebbd3e30d2d682d1b85fd4d0d0d0580"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/inmem-lifecycle-consolidation/i9/child.sh": "d0dd8e589f63c4948055d9159d21a2077e99e4263fa8dc7f5acc59b915b14f06"
+    }
+  }
+}
