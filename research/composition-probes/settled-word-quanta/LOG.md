@@ -1221,3 +1221,136 @@ fixtures in a synthetic pilot with D-derived dummy J metadata.
 Repeat with the real J disassembly and all cases. Finish the
 last contender, inspect the library tests and freeze the final
 measurement protocol before seeking review.
+
+## F14b resource plan and test exception, 06:07 UTC
+
+The J-verification work is still live. The D OIUW8 x1 census
+let us apply the committed price rule to the remaining training
+rows. OIUW8 projects +0.616 / +0.351 ms, below FIUW8 on the
+selection criterion. It does not change the three-way ranking.
+Do not use that for a physical claim.
+
+`parallel::plan_tests::the_policy_here` failed while testing
+FIUW8. The machine permits five CPUs in its affinity but a
+four-CPU quota. The untouched test compares the physical core
+count with quota-limited `available_parallelism` and reports
+"5 cores of 4 CPUs". It passed on the identical binary with
+`taskset --cpu-list 0-3`. The parallel module is byte-identical
+to 1e842bc17. Expect the stock test to reproduce that one failure
+and pass with quota-matched affinity. Verify independently,
+keep the first result and run the full tests in the matched
+affinity. The ignored x4 acceptance test with
+`MIBZ2_X4_EXPECT_PROGRAMS=932` passed on FIUW8. This test compares
+the deferred route to the bypass via the public function.
+
+**Before capacity accounting.** Compare logical additional
+storage to the original edited dictionary, block by block.
+Count the spare 17-byte entries plus 34,832 packed bytes, all
+130-byte heads (including obsolete edit slots), the 111-byte
+pad and the tile action buffer. Use the maximum across every
+Wikidata worker-buffer allocation as a conservative bound for
+a 40-item window, ten finish jobs and ten decoders, separating
+stack work and rare dense rollback buffers. Predict 180–235 KiB
+median and <320 KiB peak extra logical storage per successful
+Wikidata Program, below 20 MiB across the pool before spare
+capacity and cold scratch. Report misses and actual operand
+bounds even if a prediction misses. This cannot bound RSS by
+itself. Weigh peak RSS under the standing rule. Receipt validity
+also needs unmodified public API use and a true matched code
+path on each side.
+
+**F14b result.** [Logical byte counts](results/f14/capacity.json)
+for FIUW8 give a median 200,646 B (196 KiB) and maximum
+234,264 B (229 KiB) across the 219 active programs. Adding
+the maxima of separate components in *every* allowed live slot
+gives 14,081,840 B (13.43 MiB). All three forecasts hold.
+For arbitrary legal blocks SLOTS+suffix is capped by 65,535.
+The fixed head vector can request as much as 7,388,030 B.
+Its reservation can fail, in which case the already computed
+program keeps the original emitter. See also the bounds on
+recovery arrays. These are substantial worst-case operands.
+
+**Capacity check.** Reproduce just the vector operations in the
+pinned standard library on the observed Wikidata shapes. Use
+new vectors and one serial reusable pair as two sensitivities.
+No decoder, clock or allocation-time measurement. Account for
+the initial reserve, resize then slot pushes, packed resize and
+exact head reserve. Check the original seal and the direct
+seal. Require the known logical lengths at every step. Forecast
+a fresh maximum of 17,408 entries in the direct slots and at most
+4,096 for stock, a median added reserve of 265–360 KiB and a
+pool projection <24 MiB before cold rollback. Do not confuse
+that counterfactual with the actual queue interleaving. A miss
+changes the recorded memory risk, never the measured gate.
+
+**Vector result, 06:14 UTC.** [reserve.py](i9/reserve.py) feeds
+the actual final shapes through [the same sequence of safe
+vector operations](i9/reserve.rs) on fresh and serially reused
+storage. [Capacity](results/f14/reserve.json) is 17,408 slots vs
+up to 4,096 for the original. Fresh and serial extra medians are
+334,562 and 333,806 B. Combining independent maxima per slot
+gives 21,438,080 B (20.44 MiB) over the pool under that vector
+model. The three predictions hold. The first suffix push doubles
+the 8,704-element prefix. Some of this is reserved and untouched.
+There is no evidence of the actual peak RSS yet.
+
+The J trial `ab` matches the F13 J driver, including 71 on
+shorts, 27/28 regular, 72 jump, 9 isolated and 23 joint per
+seed vector. J plain is 11/31. Await the final matched control.
+
+## F15 prospective census while reviews are prepared, 06:15 UTC
+
+Next question within this investigation: the final code already
+has both a width and a position. Can that also certify a
+*whole group* without a decision or downstream table load at
+each character? Cheap exits, no new representation on the chase,
+and preserving the skipped CRC work remain constraints.
+
+Search with `frontier.py evidence --ref a60552acc` on spelling
+mask, short prefix, spelling group, length class, fixed width,
+spelling unroll, SWAR spelling, packed code, width dispatch,
+lane mask, word prefix, short run. In particular:
+
+* [The A6b four-lane result](../../../docs/journal/2026-11-27-explore/direct-literal-4lane-emit.md)
+  found 44.59% all literal over **unrelated lanes** and lost
+  12.6–23.5%. A classification inside the chase disturbed
+  in-flight dependent loads. Do not try another such branch.
+* [Hot-loop chain spelling](../../../docs/journal/2026-12-19-hot-loop-chain-spelling.md)
+  and dead-ends rows 210–213 retired the variable-trip mask
+  walk, four-code LONG lookahead and two-lane SSE2 variant.
+  No variable-length mask walk here. Our new facts are the
+  **edited** ordered u16 stream, an address encoding width,
+  a destination interval already proved for the whole page and
+  a CRC action for the exceptional visit. No per-visit edits
+  in the chase, separate filter tape or new prefetch.
+* Directly eliminating the narrowing instructions needs no new
+  classifier. A starting offset truncated **once** to u16 plus
+  eight 16-byte advances fits in the current 65,664-byte view.
+  It must agree on exact starts and never narrow an already
+  wrapped offset. Keep the previous whole-page bound at entry.
+
+**Count before pricing.** Use the existing training traces and
+F13 checks, both layouts. No new decoder implementation yet.
+Require the exact 113-block qualification and F13 full-group,
+exception, exact-tail and selected counts at eight codes. Count
+groups wholly literal (`raw id < 256`), wholly width one with
+late aliasing, first and repeat occurrences, and the class-16
+exceptions to a high-bits-only test, for widths 2, 4, 8, 16,
+32. Report ordered transitions as facts, never as predicted
+hardware misses. Measure the gaps between emitted CRC jumps
+by tile and count exact adjacency. The new code must not need
+a second visit to find long-run boundaries.
+
+**Forecast and decision.** At k=8 predict 38–73% of complete
+groups literal, at least 20% of *all* tests including early
+exceptions successful, over half their successes after a
+previous full group. Expect <2% more successes from width-one
+edits. At least 85% of short visits in eight-way grouping should
+avoid an extra narrowing with a once-per-group proof. Expect
+<20% zero and >30% under 64 bytes in the jump gaps. If literal
+success is under 20%, charge the failed classifier anyway,
+test a narrower deployment on paper and require a positive
+incremental price before building. If either held or training
+loses the skipped-CRC threshold, the candidate does not advance.
+Only costed changes after a new committed list, preserving the
+single F14 physical attempt.

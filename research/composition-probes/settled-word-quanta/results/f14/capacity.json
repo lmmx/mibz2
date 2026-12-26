@@ -1,0 +1,36 @@
+{
+  "active": 219,
+  "blocks": 431,
+  "bounded_pool_payload": 14081840,
+  "decoders": 10,
+  "digest": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+  "finish": 10,
+  "marks_per_finish": 4080,
+  "max_queue": 40,
+  "median_active": 200646,
+  "peak": {
+    "extra_dictionary": 138516,
+    "heads": 72670,
+    "packed": 34832,
+    "pad": 111,
+    "program": 234264
+  },
+  "peak_program": {
+    "eligible": 1,
+    "extra_dictionary": 129251,
+    "heads": 70070,
+    "i": 22,
+    "number": 14,
+    "packed": 34832,
+    "pad": 111,
+    "program": 234264
+  },
+  "programs": 233,
+  "retained_capacity_included": false,
+  "sum_of_independent_peaks": 246129,
+  "trial": "FIUW8",
+  "worst_requested_cold_per_decoder": 1376235,
+  "worst_requested_extra_program": 7566589,
+  "worst_requested_heads": 7388030,
+  "worst_requested_prefix": 143616
+}
