@@ -131,6 +131,11 @@ def export(src, mode, arm):
     elif arm == "h10aa":
         import h10
         h10.compare_cover(src, change, mode)
+    elif arm == "p11":
+        assert mode == "visit"
+        import w1, p11_export
+        w1.apply(src,change)
+        p11_export.observe(src,change,append)
     elif arm not in ("stock", "r4027"):
         raise ValueError(arm)
     shutil.copy(HERE / "check.rs", src / "examples/strip_check.rs")
