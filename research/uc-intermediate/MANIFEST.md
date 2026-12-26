@@ -25,11 +25,10 @@ takes the applicable claim first.
 
 | wave | question | state | verdicts | commit |
 |---|---|---|---|---|
-| W0 | foundation: corpora, captures, route map, calibrated model, census | running | captures exact (233 + 119, CRC-checked) | (this commit) |
+| W0 | foundation: corpora, captures, route map, calibrated model, census | **completed** | captures exact (233 + 119, CRC-checked); map/open-route.md (source-cited); model/MODEL.md frozen (bar 9.80 ms x1 net; destination gap 108.8-130.1 ms x1; E2 cap); census/base.py exact (m 26,567,581; intrinsic bands 2,568/blk = prior D2 replica) | 73cc9678 + W0 close |
 
 ## Next actions
 
-1. Finish map/open-route.md (source-cited route map of the shipped route).
-2. Build model/ (calibrated build-free cost model; controls with known measured wins and losses; frozen bar).
-3. Census of capture invariants (census/).
-4. W1: invent, price, check, rank.
+1. W1: invent, price, check, rank (waves/W1/). Inputs: model/MODEL.md (frozen), map/open-route.md,
+   census/out/base-*.tsv, model/inputs/ (prior STOPs and prices).
+2. After W1: commit + tools/checkpoint.sh; record verdicts here and in LOG.md.
