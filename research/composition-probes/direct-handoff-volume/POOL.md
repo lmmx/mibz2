@@ -7,7 +7,9 @@
 Even the coarse clocks force an increase in CPU spent on the call
 under the stated assumptions. **Eight to ten adds 4.32–5.66 ms**,
 but the CPU and unused-capacity split then admits either sign.
-These are archived i9 controls on a different implementation.
+[Separating the fields](TICKS.md) still detects a user-mode
+increase on the full means. These are archived i9 controls on
+a different implementation.
 They cannot fill a missing measurement in [the direct comparison](WIDTH.md).
 
 ## Which work stayed the same?
