@@ -49,7 +49,7 @@ measurements off this machine.
 
 Use an empty scratch directory `$S` and set `P` from the repository root.
 Use Python 3.11 or newer, a Rust installation with 1.99.1, locked crates
-already fetched, GNU objdump, patch, tar, Valgrind 3.24 and libc debuginfo.
+already fetched, GNU objdump, Git, tar, Valgrind 3.24 and libc debuginfo.
 The pre-existing files `corpora/wikidata.bz2` and
 `corpora/wikidata-distinct.bz2` are from `bench/wikidata.py` and
 `bench/wikidata_distinct.py` with their respective repository JSON pins
@@ -66,9 +66,10 @@ The four-copy file is four bytewise concatenations of the first.
     python3 -B "$P/inputs.py" references "$S/inputs" --guards "$S/guards"
     python3 -B "$P/inputs.py" mutations "$S/inputs"
     python3 -B "$P/inputs.py" manifest "$S/inputs" --guards "$S/guards"
-    for step in stage build dis lib audit valid mutants count; do
+    for step in stage build dis audit valid mutants count; do
         python3 -B "$P/local.py" "$S" "$step" || break
     done
+    python3 -B "$P/library.py" "$S" --cpus 4
     python3 -B "$P/read_s.py" "$S"
     python3 -B "$P/archive.py" "$S" "$S/counters.tar.xz"
 
@@ -81,3 +82,26 @@ contains the original eight traces, eight call graphs and four disassembly
 extracts. SHA-256 is `b92e0e33227e12ac3ac640a25f7ac2dcb0e5a61f9bb877f0c35b758f7a4ac35c`.
 The packer reopens the archive and checks every member. No reference or
 candidate bytes are stored with the reports.
+
+## Public and machine checks in progress, 04:15 UTC
+
+All 34 valid calls per build (two arms, two layouts) agree. The four
+mutation logs and their framed byte streams match, with 2,026 errors and
+58 successful outputs in each. Raw case generator and outcomes remain
+separate. No timings from this host.
+
+The VM allows CPUs 0–4 and limits CPU time to four. The unrestricted
+release suite in the default candidate reported 342 passes, seven ignored
+and one failure. `parallel::plan_tests::the_policy_here` saw “5 cores of
+4 CPUs” (`src/parallel.rs` line 7949). The same test also failed in JCC32.
+The unchanged default binary passes that test under `taskset -c 0-3`.
+[library.py](library.py) records the original policy result for all four
+builds and runs each full suite plus the ignored ×4 program witness at
+the consistent mask. The full gate is pending. A discrepancy in any
+decoder result stops S.
+
+The original staging used GNU patch. [stage.py](stage.py) now uses
+`git apply --no-index`, available in the workstation image, and checks
+the resulting Git object ID against that original staged `src/open.rs`.
+An isolated nested checkout produced the same bytes. Both paths use the
+same frozen overlay and input object IDs.

@@ -2,6 +2,7 @@
 """Build a throwaway checkout. Never patch the working repository."""
 from pathlib import Path
 import argparse
+import os
 import shutil
 import subprocess
 
@@ -94,8 +95,15 @@ def stage(w, arm, kind, rev):
     archive = subprocess.check_output(["git", "archive", pin, *INPUTS, "README.md"], cwd=ROOT)
     subprocess.run(["tar", "-xf", "-"], input=archive, cwd=w, check=True)
     if arm == "s":
-        subprocess.run(["patch", "-p1", "--batch", "--fuzz=0", "-i", str(HERE / "s.patch")],
-                       check=True, cwd=w)
+        # Only git is guaranteed in the workstation image. Confine patch
+        # discovery to the staged tree, even under the checkout's target/.
+        env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(w.resolve().parent)}
+        subprocess.run(["git", "apply", "--no-index", str(HERE / "s.patch")],
+                       check=True, cwd=w, env=env)
+        actual = subprocess.check_output(["git", "hash-object", "src/open.rs"], cwd=w,
+                                         text=True, env=env).strip()
+        if actual != "5e114f5f797d5db5ef525f11dceb76d3ecf96e53":
+            raise ValueError(f"wrong overlay result: {actual}")
         shutil.copyfile(HERE / "sparse.rs", w / "src" / "open" / "sparse.rs")
     instrument(w, arm, kind)
     print(pin, arm, kind, w)

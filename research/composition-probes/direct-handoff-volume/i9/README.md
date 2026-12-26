@@ -1,0 +1,84 @@
+# One reviewed comparison of the sparse handoff
+
+Status at 04:15 UTC, 26 December 2026. This is a **proposed** registration.
+There is no workstation result or signal. The question, forecast, one
+attempt, workload, elapsed brackets and decision were [frozen](RULE.md)
+at `a8e6880de`. The candidate is exactly `s.patch` and `sparse.rs` from
+`fd3c78d97`, re-applied only to a private clean archive of the verified
+decoder source. The four public binaries contain no in-decoder meters.
+Two separate builds add the [accounting](meter.rs) hooks. All share the
+same [benchmark-only resource probes](resource.rs). No production edits.
+
+## What the test records
+
+* The API pair is the existing `ab` interval from read completion to return.
+  The resource probes are just outside these marks. They add small costs
+  to read and verification, also visible in child wall. The first and
+  last CPU reads bracket the API. Values include the ordinary sampler.
+  Its whole-run time is reported as a sensitivity, never silently
+  subtracted from API CPU. Minor faults count events in the process.
+  They include scratch, metadata and stacks. Their latency stays unknown.
+* Scan and pool spans use independent worker event pairs. Capacity starts
+  at the API read mark, ends at the API return mark, and uses the scan
+  width. Charge each place from the beginning of the scope to its worker
+  entry, its active span, its time from exit to the last exit and the join
+  tail. `pool_cap` is the unused place-time if fewer workers decode.
+  For each worker subtract exclusive plan and finish jobs, timed mutex
+  acquisitions and condition waits from its span. Name the remainder
+  `dispatch`. It includes critical sections, announcements, bookkeeping
+  and the measurement itself. Each condition wait includes relocking.
+* Prefix lag goes from a plan end to the latest plan end up to that block.
+  The next lag goes to finish start, so includes publication, queueing,
+  growth if any, scheduling and possible pauses. Neither is idle time.
+  A change of thread counts the bytes assigned to a different consumer.
+  It cannot identify a cache line or a DRAM transfer. Wire, lags,
+  `after_last_write_ns` and resource figures overlap the primary ledger.
+* A separate VM driver [logical.py](logical.py) replaces timestamps with
+  ordered integer events. The clock fixture checks the exact output, each
+  job once, the budget identities and the growth case. Its ordered units
+  cannot measure time. Use `python3 -B "$P/i9/logical.py" "$S" --build-and-run`
+  on the [local inputs](../S-HARNESS.md). Use a new scratch area per replay.
+
+## Before review
+
+Generate the schema-2 plan with [registration.py](registration.py) on
+the review branch. [keep-raw.patch](keep-raw.patch) is the complete small
+change to `bench/coop_measure.py` proposed on that pin. The existing
+driver keeps `samples` and `machine` and drops the original records.
+The opt-in adds measured records to `machine` under the batch checksum
+after registration-order matching. No warmups, new execution mode, change
+to normalization, grid verification or trusted host procedure. The same
+grid verifies against the existing default branch. The scorer checks the
+raw and normalized records against one another. It tests both native and
+housed identity rules. Keep the regimes separate.
+
+Local validation before applying the proposal to a reviewed pin, from
+the repository root, with `P=research/composition-probes/direct-handoff-volume`
+and an empty scratch subdirectory `$tmp`
+
+    mkdir "$tmp/bench"
+    cp bench/coop_measure.py "$tmp/bench"
+    patch -s -d "$tmp" -p1 < "$P/i9/keep-raw.patch"
+    COOP_MEASURE_MODULE="$tmp/bench/coop_measure.py" PYTHONPATH="$P/i9" \
+        python3 -B -c 'import validate as v; v.check(v.reg.registration())'
+
+On the pin, `python3 -B "$P/i9/validate.py"` also checks the actual registered
+plan and compiles and validates all six binaries through the parent
+`ab validate run`. No benchmark or corpus download in that command.
+The first discarded warmup verifies / assembles the actual files from
+pre-existing checked corpus bytes or immutable bench-data pieces and
+the pinned scale-16 source. Each launch passes one verified path.
+Subsequent validations recheck the private assets. The outer grid sees
+the four immutable file descriptors.
+
+S alone has two batches of six rounds and an effort ceiling of 3,600 s.
+The investigation ceiling of 7,200 s leaves at most another 3,600 s
+reserved in the plan for different mechanisms if independently earned
+and reviewed. It permits no repeat of S and requests no additional row.
+The [scorer](score.py) takes the exact 40-hex reviewed pin and the
+directory of its verified final cooperative bundle, in that order. An
+incomplete or invalid result confers no second attempt.
+
+Next, finish the full library, logical and compiled-child checks, then
+take the unchanged comparison to the normal independent review and CI
+gates. Preserve a separate moving branch for the launch experiment.

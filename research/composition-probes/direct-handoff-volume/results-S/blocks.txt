@@ -44,7 +44,7 @@ counts len=38400000 ranks=0 links=0 bands=0 baseline_keys=0 aa=0 chunk_cross=0 e
 untouched 43 bytes 38400000
 ordinary open 4 {'m': 796756, 'bands': 4288, 'huff_syms': 797796, 'out_bytes': 3599924, 'num_pages': 3340, 'rle1_runs': 80} wiring-proxy-ms=0.039924
 ordinary small 792 {'m': 0, 'bands': 0, 'huff_syms': 32388, 'out_bytes': 35568, 'num_pages': 0, 'rle1_runs': 12} wiring-proxy-ms=0.000000
-reach 928/932 0.995708 market gross-ms 1.721485
+reach 928/932 0.995708 projected gross-ms 1.721485
 charge probes-ms 0.381266 net-ms 1.340218 adjusted-ms 124.647211 ratio 0.991092
 charge keys-ms 0.641126 net-ms 1.080358 adjusted-ms 124.864428 ratio 0.992820
 paper-charge-filter True

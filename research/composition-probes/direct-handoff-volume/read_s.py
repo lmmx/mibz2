@@ -101,7 +101,7 @@ def prices(rows):
     f = n / n_full
     assert t["unit_key"] == plain["unit_key"] == "m"
     gross = (t["ns"] - plain["ns"]) * cm.c4["m"] / 1e7 * f
-    print(f"reach {n}/{n_full} {f:.6f} market gross-ms {gross:.6f}")
+    print(f"reach {n}/{n_full} {f:.6f} projected gross-ms {gross:.6f}")
     paid = {}
     for k in ["probes", "keys"]:
         charge = (6*a[k] + 6*a["aa"] + 2*256*n)/1e7 + 0.025
@@ -199,7 +199,16 @@ def public(out, layouts):
             path = out/f"errors-{layout}"/arm
             match(path, baseline)
             match(path.with_suffix(".raw"), baseline.with_suffix(".raw"))
-            lib = (out/f"lib-{layout}-{arm}").read_text()
+            suffix = f"{layout}-{arm}"
+            native = (out/f"policy-native-{suffix}").read_text()
+            policy = re.search(r"\d+ cores of \d+ CPUs", native)
+            if not policy:
+                assert "1 passed; 0 failed" in native
+            witness = (out/f"programs-{suffix}").read_text()
+            assert "1 passed; 0 failed" in witness
+            print(layout, arm, "native topology", policy[0] if policy else "passed",
+                  "consistent affinity, x4 witness passed")
+            lib = (out/f"consistent-{suffix}").read_text()
             lines = [l for l in lib.splitlines() if l.startswith("test result:")]
             assert len(lines) == 1 and lines[0].startswith("test result: ok.")
             print(layout, arm, "lib", " ".join(lines[0].split("; finished")[0].split()[3:]))
