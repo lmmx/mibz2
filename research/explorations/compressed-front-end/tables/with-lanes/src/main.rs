@@ -1,13 +1,13 @@
 //! usage: cfe-tables-with-lanes RANDOM FILE.bz2... : `Quick`'s tables against the lanes' own slow builder's
 //!        cfe-tables-with-lanes cost KIND TIMES : one set of lengths TIMES over, for callgrind; `shipped-KIND` by the shipped builder
-use cfe_lanes::tree::{Build, Plain, Tree};
+use cfe_lanes::tree::{turn, Build, Plain, Tree};
 use cfe_tables::sets::{kraft, random, Rng};
 use cfe_tables_with_lanes::Quick;
 use std::hint::black_box;
 
 /// Whether every second-level cell that the root leads to is the same in both
 fn cells(x: &Tree, y: &Tree) -> bool {
-    let far = y.root.iter().filter(|e| **e & 255 == 0).map(|e| e.swap_bytes());
+    let far = y.root.iter().filter(|e| **e & 255 == 0).map(|e| e >> 8);
     far.map(|e| ((e >> 8) as usize, 1 << (64 - (e & 255)))).all(|(at, n)| x.sub[at..at + n] == y.sub[at..at + n])
 }
 
@@ -43,6 +43,10 @@ fn main() {
         x.used = l.len() as u8;
         q.build(l, &mut x);
         p.build(l, &mut y);
+        if !Plain::STRAIGHT {
+            // SAFETY: `Quick` was made, so the processor has AVX2
+            unsafe { turn(&mut y.root) };
+        }
         let k = l.len();
         for (what, same) in [
             ("root", x.root == y.root),

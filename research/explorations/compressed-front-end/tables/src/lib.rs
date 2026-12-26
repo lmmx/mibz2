@@ -32,7 +32,7 @@ impl Default for Lens {
 /// # Safety
 /// The fast builder reads a code's length back from what these functions made of it, and writes where these constants say. So:
 /// `cell(s, l)` is `s * STEP + l + cell(0, 0)` cut to 16 bits for every `s <= 257` and `1 <= l <= 20`, and its low five bits are `l`;
-/// those of `special` are `l` too; `SYMBOL`, `HIGH` and `STEP` have none of these five bits, and no `PLACE` is negative; `PAIRS` lie under
+/// those of `special` are `l` too, if the layout is `MARKED`; `SYMBOL`, `HIGH` and `STEP` have none of these five bits, and no `PLACE` is negative; `PAIRS` lie under
 /// `FIRST_CELL`. (What is about constants alone is asserted where a builder is compiled.)
 ///
 /// So a layout cannot be made in safe code:
@@ -47,8 +47,7 @@ impl Default for Lens {
 ///     fn s256(_: u32) -> u32 { 0 }
 ///     const BAD: u32 = 0;
 ///     const NONE: u32 = 0;
-///     fn plain_pointer(_: u32, _: u32) -> u32 { 0 }
-///     const SWAP: bool = false;
+///     fn pointer(_: u32, _: u32) -> u32 { 0 }
 ///     fn cell(s: u16, l: u32) -> u16 { s << 8 | l as u16 }
 ///     const STEP: u32 = 256;
 ///     const SYMBOL: u32 = 0xff00;
@@ -82,14 +81,8 @@ pub unsafe trait Layout: Copy + Default + 'static {
     /// No code begins so, or its codes' cells did not fit
     const NONE: u32;
     /// The root entry whose codes go on in the `1 << d` cells from cell `at` on; `at` counts from `FIRST_CELL`.
-    /// Its bytes are reversed if `SWAP`, and before that it is linear in `at`
-    fn plain_pointer(d: u32, at: u32) -> u32;
-    const SWAP: bool;
-    #[inline(always)]
-    fn pointer(d: u32, at: u32) -> u32 {
-        let x = Self::plain_pointer(d, at);
-        if Self::SWAP { x.swap_bytes() } else { x }
-    }
+    /// It is linear in `at`
+    fn pointer(d: u32, at: u32) -> u32;
     /// A cell: symbol `s` of a code of `l` bits in all, `s * STEP + l + cell(0, 0)` cut to 16 bits. Its low five bits are `l`
     fn cell(s: u16, l: u32) -> u16;
     const STEP: u32;
@@ -134,10 +127,9 @@ unsafe impl Layout for Wide {
     const BAD: u32 = 1 << 28;
     const NONE: u32 = 0;
     #[inline(always)]
-    fn plain_pointer(d: u32, at: u32) -> u32 {
+    fn pointer(d: u32, at: u32) -> u32 {
         1 << 27 | d << 16 | at
     }
-    const SWAP: bool = false;
     #[inline(always)]
     fn cell(s: u16, l: u32) -> u16 {
         s << 6 | l as u16
@@ -186,10 +178,9 @@ unsafe impl Layout for Lean {
     const BAD: u32 = Self::SUB << 16 | 63 << 8;
     const NONE: u32 = Self::BAD;
     #[inline(always)]
-    fn plain_pointer(d: u32, at: u32) -> u32 {
+    fn pointer(d: u32, at: u32) -> u32 {
         (Self::SUB + Self::FIRST_CELL as u32 + at) << 16 | (64 - d) << 8
     }
-    const SWAP: bool = false;
     #[inline(always)]
     fn cell(s: u16, l: u32) -> u16 {
         s << 8 | 1 << 6 | l as u16
@@ -208,15 +199,14 @@ unsafe impl Layout for Lean {
     const ARRAYS: Option<(i32, bool)> = None;
 }
 
-/// The layout of `../lanes/src/tree.rs` (`with-lanes` tells whether it still is): as `Lean`, but the symbols from byte 3
-/// down (a store with reversed bytes writes them); an exceptional entry's reversed bytes `64 - d | at << 8`, `at` counted from
-/// the second level's first cell; and the cells of a code without a symbol: 0 for the end as for no code, symbol 256's
-/// bits in byte 1. Cells 0 and 1 stay 0, 2 and 3 are a short 256's.
+/// The layout of `../lanes/src/tree.rs` (`with-lanes` tells whether it still is): as `Lean`, but `w`, in the upper half of an exceptional
+/// entry, is counted from the second level's first cell; and the cells of a code without a symbol are 0 for the end as for no code, and
+/// symbol 256's bits in byte 1. Cells 0 and 1 stay 0, 2 and 3 are a short 256's.
 #[derive(Clone, Copy, Default)]
-pub struct Flip;
+pub struct Lane;
 // SAFETY: a cell is `s << 8 | 64 | l`, `special` has `l` in byte 0; the fixed cells are 0 to 3 of `FIRST_CELL` = 4
-unsafe impl Layout for Flip {
-    const PLACE: [i32; 3] = [16, 8, 0];
+unsafe impl Layout for Lane {
+    const PLACE: [i32; 3] = [0, 8, 16];
     const HIGH: u32 = 0;
     #[inline(always)]
     fn end(_: u32) -> u32 {
@@ -224,15 +214,14 @@ unsafe impl Layout for Flip {
     }
     #[inline(always)]
     fn s256(_: u32) -> u32 {
-        (63u32 | 2 << 8).swap_bytes()
+        2 << 16 | 63 << 8
     }
-    const BAD: u32 = 63u32.swap_bytes();
+    const BAD: u32 = 63 << 8;
     const NONE: u32 = Self::BAD;
     #[inline(always)]
-    fn plain_pointer(d: u32, at: u32) -> u32 {
-        64 - d | (Self::FIRST_CELL as u32 + at) << 8
+    fn pointer(d: u32, at: u32) -> u32 {
+        (Self::FIRST_CELL as u32 + at) << 16 | (64 - d) << 8
     }
-    const SWAP: bool = true;
     #[inline(always)]
     fn cell(s: u16, l: u32) -> u16 {
         s << 8 | 1 << 6 | l as u16
@@ -381,7 +370,7 @@ impl Builder for Lanes {
                 base: (&raw mut (*r).base).cast(),
                 perm: (&raw mut (*r).perm).cast(),
             };
-            self.1.parts::<Flip>(p, lens, alpha, most > 1, most > 2).expect("a sound set");
+            self.1.parts::<Lane>(p, lens, alpha, most > 1, most > 2).expect("a sound set");
         }
     }
     fn root(&self, g: usize) -> &[u32] {
@@ -395,7 +384,7 @@ pub fn by_name(n: &str) -> Box<dyn Builder> {
         "shipped" => Box::new(Shipped::default()),
         "wide" => Box::new(Fast::<Wide>(Default::default(), maker())),
         "lean" => Box::new(Fast::<Lean>(Default::default(), maker())),
-        "flip" => Box::new(Lanes((0..6).map(|_| Room { root: [0; ROOT], len: [0; 256], sub: [0; 4356], limit: [0; 24], base: [0; 24], perm: [0; 272] }).collect(), maker())),
+        "lane" => Box::new(Lanes((0..6).map(|_| Room { root: [0; ROOT], len: [0; 256], sub: [0; 4356], limit: [0; 24], base: [0; 24], perm: [0; 272] }).collect(), maker())),
         _ => panic!("no builder {n}"),
     }
 }

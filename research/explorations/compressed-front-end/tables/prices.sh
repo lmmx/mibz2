@@ -2,7 +2,7 @@
 # usage: prices.sh [BUILDER...] : cycles, slots and mispredicts of six tables, for the second of two blocks each of these pairs.
 # ONLY=pattern takes the pairs that match it. (the lists of blocks come from `inplace/compare.sh`)
 cd "$(dirname "$0")" || exit
-B=${*:-shipped wide lean flip}
+B=${*:-shipped wide lean lane}
 D=../../../../target/cfe-tables/lists
 # corpus, the block before, the block. Wikidata 33, 28 and 72 are small ones, with pairs and triples off; runs 1 has triples off
 for q in "wikidata 71 73" "wikidata 73 71" "wikidata 119 120" "wikidata 199 200" "wikidata 299 301" "wikidata 349 350" \

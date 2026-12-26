@@ -563,7 +563,6 @@ unsafe fn build<L: Layout>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize,
     let sub = t.sub.add(L::FIRST_CELL);
     if max > 10 {
         let ramp = _mm256_setr_epi32(0, 1, 2, 3, 4, 5, 6, 7);
-        let swap = _mm256_broadcastsi128_si256(_mm_setr_epi8(3, 2, 1, 0, 7, 6, 5, 4, 11, 10, 9, 8, 15, 14, 13, 12));
         let mut i = at[11] as usize; // the next code
         let mut from = past[11] << 10; // where the codes of the length start, in codes of 20 bits
         for l in 11..=max as usize {
@@ -578,12 +577,11 @@ unsafe fn build<L: Layout>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize,
                 next = used + ((r - w) << d);
             }
             // SAFETY of the pointers: `w` and `r` are at most 1024, so at most 8 entries are written past the root
-            let step = L::plain_pointer(0, 1).wrapping_sub(L::plain_pointer(0, 0)) << d;
-            let mut e = _mm256_add_epi32(_mm256_set1_epi32(L::plain_pointer(d, used as u32) as i32), _mm256_mullo_epi32(ramp, _mm256_set1_epi32(step as i32)));
+            let step = L::pointer(0, 1).wrapping_sub(L::pointer(0, 0)) << d;
+            let mut e = _mm256_add_epi32(_mm256_set1_epi32(L::pointer(d, used as u32) as i32), _mm256_mullo_epi32(ramp, _mm256_set1_epi32(step as i32)));
             let mut k = w;
             loop {
-                let e8 = if L::SWAP { _mm256_shuffle_epi8(e, swap) } else { e };
-                _mm256_storeu_si256(t.root.add(k).cast(), e8);
+                _mm256_storeu_si256(t.root.add(k).cast(), e);
                 k += 8;
                 if k >= r {
                     break;

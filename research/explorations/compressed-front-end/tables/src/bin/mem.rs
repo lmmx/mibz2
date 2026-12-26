@@ -5,7 +5,7 @@
 //! Sections: random (N sets), flat, chain, over (N sets with more codes than patterns), full (N sets that want more cells than there are).
 use cfe_tables::fast::{Maker, Parts};
 use cfe_tables::sets::{cells, kraft, random, Rng};
-use cfe_tables::{memcheck, Flip, Layout, Lean, Lens, Wide, BLOCK, ROOT, SPARE};
+use cfe_tables::{memcheck, Lane, Layout, Lean, Lens, Wide, BLOCK, ROOT, SPARE};
 
 #[derive(Default)]
 struct Count {
@@ -74,7 +74,7 @@ fn main() {
         c.full += u64::from(cells(l) > 1024);
         one::<Wide>(&mut m, l, f, &mut c);
         one::<Lean>(&mut m, l, f, &mut c);
-        one::<Flip>(&mut m, l, f, &mut c);
+        one::<Lane>(&mut m, l, f, &mut c);
     };
     match a[0].as_str() {
         "random" => (0..n).for_each(|i| go(&random(&mut r, i % 8), i / 8)),

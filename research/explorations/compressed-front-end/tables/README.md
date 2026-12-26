@@ -1,27 +1,36 @@
-# Tables: a block's six Huffman tables for 9 to 14 thousand cycles
+# Tables: a block's six Huffman tables for 9 to 15 thousand cycles
 
 Candidate T of `../prices/T-suffix-tables.md`: a replacement for the whole of `Huff::build_into` (counts, limits, bases, canonical
 order, root, second level). All cycles below are the simulator's (`../sim/README.md`), on traces of code that ran; nothing here was timed.
 
 | six tables | shipped | shipped layout (`wide`) | lean lanes' layout (`lean`) |
 |---|---|---|---|
-| Wikidata block 73 | 56,677 | 9,432 | 9,227 |
-| Wikidata block 71 | 64,227 | 9,605 | 9,357 |
+| Wikidata block 73 | 56,614 | 9,479 | 9,265 |
+| Wikidata block 71 | 64,714 | 9,633 | 9,480 |
 
 The forecast was 25 to 42 thousand cycles and at most 60 mispredicts a table. The result is under that range: 1,600 cycles and 19 mispredicts a table.
-In place in the shipped decoder, the Huffman stage outside its lookup loop goes from 81.9 to 35.2 k cycles (block 73) and from 88.6 to 34.5 k (block 71).
+In place in the shipped decoder, the Huffman stage outside its lookup loop goes from about 81 to about 34 k cycles (block 73) and from about 89 to about 33 k (block 71).
+That is for full blocks; for the small ones between them see the prices.
+
+The builder was attacked by somebody else after it was built, and repaired: the section *The attack* says what was found and what became of it. Since then it takes
+**every** set of code lengths of 1 to 20 bits, over-subscribed ones too, with the shipped builder's result and at its own price. The shipped builder is
+left only for processors without AVX2, BMI1, BMI2 and LZCNT.
 
 ## What is here
 
 | file | what |
 |---|---|
 | `src/fast.rs` | the builder: `Maker::build` into a `Tab`, `Maker::parts` into any table that has the room `Parts` names |
-| `src/lib.rs` | the entry layouts, `Layout`: `Wide` (that of `src/huff.rs`), `Lean`, `Flip` (that of `../lanes/src/tree.rs`) |
-| `src/slow.rs` | the same tables entry by entry from the definition: the reference for `Lean`, and the way out for sets that `parts` refuses |
-| `src/bin/check.rs`, `src/sets.rs`, `mutants.py` | exactness; random length sets; whether the check notices a broken builder |
+| `src/lib.rs` | the entry layouts, `Layout` (an unsafe trait): `Wide` (that of `src/huff.rs`), `Lean`, `Flip` (that of `../lanes/src/tree.rs`) |
+| `src/slow.rs` | the same tables entry by entry from the definition: the reference of the checks |
+| `src/bin/check.rs`, `src/sets.rs` | the corpora's tables and random length sets against the shipped builder |
+| `src/bin/seams.rs` | length sets aimed at the builder's borders; first written by the attacker |
+| `src/bin/mem.rs`, `src/memcheck.rs` | every access looked at by Valgrind's memcheck (feature `guard`); first written by the attacker |
+| `mutants.py` | whether those three notice a broken builder |
 | `src/bin/price.rs`, `run.sh`, `prices.sh`, `hot.py`, `lines.py` | prices; by part of the builder; code size |
+| `losers/`, `losers.sh` | what was tried and lost, as patches, to be priced again |
 | `with-lanes/` | `Quick`: the builder as the lanes' `Build`, for their `Tree`, and its check against their `Plain` |
-| `inplace/` | the shipped decoder with this builder in it: `make.py` (the change), `compare.sh` (both decoders on sound and damaged blocks) |
+| `inplace/` | the shipped decoder with this builder in it: `make.py` (the change), `compare.sh` and `compare-made.sh` (both decoders on sound, damaged and made blocks) |
 
 ## How it works
 
@@ -36,7 +45,7 @@ fit loses its last one. The builder takes the first for the root and for the wid
 2. **Counts.** No counter in memory: each symbol adds a vector with a single one, loaded from 64 bytes at an address that slides with the
    length, so byte `31 - l` counts the codes of `l` bits. Two accumulators, each at most 129. This replaces the
    load, add and store per symbol of the shipped loop, whose chain through memory runs for as long as neighbours share a length.
-3. **First places and last codes**: twenty scalar steps. Lengths of 0 or over 20 and over-subscribed sets are refused here.
+3. **First places and last codes**: twenty scalar steps. A length of 0 or over 20 is refused here.
 4. **Canonical order**: a counting sort that writes finished second-level cells (`symbol * STEP + length`) and not bare symbols. It runs from both ends of the
    alphabet at once, one chain up from each length's first place and one down from its last, because half the alphabet (the unused symbols) often shares one length.
 5. **Constants.** Cells widened to entries: each short code as first, second and third symbol of an entry (`own`).
@@ -50,6 +59,13 @@ fit loses its last one. The builder takes the first for the root and for the wid
 Most of the remaining cost was mispredicted loop ends, so trip counts are made not to vary: a span of 16 to 64 entries is always written as 64
 (or 32), one of up to 8 as 8, and the next code covers the overshoot; codes too long for a level have span 0, so the short ones go by fours without a test.
 
+**More codes than patterns.** The shipped decoder reads an over-subscribed set all the same: at the length where the patterns run out the first codes in order take
+what is left, and all others are never met. So what it can reach is a complete set, and from that the tables are made. `cut`, called after step 4 and only for such sets, takes the lost
+codes off the ends of the counts; limits, bases and order are written out for the whole set, as the shipped builder does.
+
+**More cells than fit** (1,024 as shipped; only codes near 20 bits want so many): entries get cells as long as there is room, and the first that has none and all after it
+are `NONE`, since later ones want as many or more. That is the shipped builder's rule too.
+
 ## The lean layouts and their exceptional entries
 
 `Lean`: byte 0 = bits used | symbols << 6, bytes 1 to 3 the symbols, first one lowest. An exceptional entry (code over ten bits, end, 256, no code) has
@@ -62,126 +78,186 @@ A cell of a long code is the low half of a one-symbol entry: byte 0 = bits used 
 byte 1 = 1 is the end and 2 is symbol 256, with the bits used in byte 0. The cell 0 means no code, or cells that did not fit: leave the lane and let the shipped decoder decide.
 
 `Flip` is the layout of `../lanes/src/tree.rs`: symbols from byte 3 down, exceptional entries with their bytes reversed, 0 for the end as for no code, and symbol
-256 with its bits in byte 1. `with-lanes/src/lib.rs` implements the lanes' `Build` for it. That interface was still moving while this was written (symbol 256's cells
-and the field `used` came in between two runs of the check), so run `cfe-tables-with-lanes` again after any change there. To use it, depend on this crate and copy that file.
-Its second level has room for every set that is not over-subscribed: a length `10 + d` takes at most `2^d` cells and one more for each of its codes, the longest
+256 with its bits in byte 1. `with-lanes/src/lib.rs` implements the lanes' `Build` for it; run `cfe-tables-with-lanes` again after any change to `tree.rs`.
+Its second level has room for every set, over-subscribed ones too: a length `10 + d` takes at most `2^d` cells and one more for each of its codes, the longest
 another 1,024, so under 3,400 in all of 4,288.
 
 ## What a caller must do
 
-`parts` refuses (returns `None`) over-subscribed sets, lengths outside 1 to 20 and sets with more than `CELLS` second-level cells (1,024 as shipped). A decoder keeps its present
-builder for those, as `inplace` does: its meaning of over-subscribed sets is kept exactly, and no table of any corpus goes there. `Maker::build` uses `slow.rs`
-instead, which is right for a check but too slow to offer to hostile input. The lengths must be in a buffer of 288 bytes (`Lens`), whatever stands past the alphabet.
+The lengths must be in a buffer of 288 bytes (`Lens`), whatever stands past the alphabet, and be 1 to 20 each, as every reader of the format holds them already: `parts` returns `None` for a set with
+another length, and `build` panics. There is no set to be sent elsewhere.
 
 ## Invariants of the unsafe code
 
 They stand beside the code; in short:
 
 - **Features**: AVX2, BMI1, BMI2 and LZCNT; only `Maker::new` makes a `Maker`, and only after finding them. No `pext` or `pdep`.
+- **Layouts**: the builder writes where a `Layout` says and reads lengths back from what it made, so `Layout` is an unsafe trait with these conditions; those about constants are asserted where a builder is compiled.
 - **Places in the sort**: the counts are of these very lengths, every one 1 to 20, so each length's places stay between its first and the next length's.
-- **Spans**: codes in canonical order tile a level from 0 up. The set is not over-subscribed, so no span ends past `2^bits`, and a write at most `BLOCK` (64) entries past it.
+- **Spans**: codes in canonical order tile a level from 0 up. The set is not over-subscribed, or was cut, so no span ends past `2^bits`, and a write at most `BLOCK` (64) entries past it.
   Every table has those 64 entries of room; the next field of the root is written after the root.
-- **Codes past the short ones**: `own` is read up to 3 past the last short code, into longer codes or cells of length 31, whose span is 0.
-- **Cells**: the codes under a length's entries have as many cells as its pointers were given, checked against `CELLS` before a write; a copy goes at most 48 cells further, and `SPARE` is 64.
+- **Codes past the short ones**: `own` is read up to 3 past the last short code, into longer codes or cells of length 31 (as the lost codes of a cut set are), whose span is 0.
+- **Cells**: the codes under a length's entries have as many cells as its pointers were given, and pointers are given only for cells within `CELLS`; a copy goes at most 48 cells further, and `SPARE` is 64.
 - **Order of writing**: root, cells, then lengths, limits, bases, order: nothing written past an end is written after what stands there.
+- **Pointers**: a caller's six pointers come from one to the whole table, since the root's is written through past the root's end.
 
-The feature `guard` puts filled words between all these fields, and `check` looks at them after every build.
+The feature `guard` puts filled words between all fields of table and scratch; `check` and `seams` look at them after every build, and for `mem` they are out of bounds.
 
 ## Exactness
 
-- `check` on `corpora/wikidata.bz2` and `corpora/other/{text,cargo,records,random,runs}.bz2`: all 2,828 tables of all 603 blocks, each with
+All on the final source, but where a line says otherwise.
+
+- `check`: all 2,828 tables of all 603 blocks of `corpora/wikidata.bz2` and `corpora/other/{text,cargo,records,random,runs}.bz2`, each with
   pairs and triples on and off in all four combinations, so 11,312: each root entry, each used cell, the limits, bases, order and lengths equal to the shipped builder's; each `Lean` entry and every cell behind it, read by the formula
-  above with noise below, equal to the shipped entry's meaning. None went to the slow builder. With `guard`, debug assertions and overflow checks on.
-- Random length sets, 3 to 258 symbols, lengths 1 to 20: 300,000 with `guard` and those checks, 1,000,000 without (498,077 incomplete, 255,438 complete, 246,485 over-subscribed); 1,750,000 tables the same, of which
-  626,480 by the slow builder (over-subscribed, or over 1,024 cells).
-- `mutants.py`: 15 changes that break the builder, one at a time; the check refuses each. (Its first run found a line that did nothing, now removed.)
-- `cfe-tables-with-lanes`: `Quick` equal to the lanes' `Plain` in every field and every cell that the root leads to: 2,828 tables of the corpora and 200,000 random sets.
-- In place, `inplace/compare.sh 200`: the Huffman stage's output, end bit and error the same from both decoders for all 603 blocks and 120,600 damaged copies (one to three bits changed, in three of four copies
-  within the code lengths): 14,005 of those were read and 106,595 refused, at the same bit with the same error. The decoder's own tests that touch the Huffman stage and blocks (42, among them
-  the builder against the reference and against libbzip2's decoding) pass with the new builder.
+  above with noise below, equal to the shipped entry's meaning. With `guard`, debug assertions and overflow checks on, and 100,000 random sets the same way.
+- Random length sets, 3 to 258 symbols, lengths 1 to 20: 1,200,006 (597,568 incomplete, 306,508 complete, 295,930 over-subscribed), 2,100,024 builds the same, 519,010 of them
+  of over-subscribed sets and 233,898 of sets that want too many cells. None is sent elsewhere any more.
+- `seams`: every set of three and of four symbols (192,000 builds), every alphabet at every single length with one odd symbol among them (250,880), the end symbol and 256 at every pair of lengths
+  (174,400), counts beside powers of two (600,000), about 1,024 cells (500,000), sets that take every pattern exactly or one more or less (500,000), sets with a few codes too many at any length
+  (500,000), all the same; 5,664 sets with a length of 0 or 21 to 255 refused.
+- `mem`: 450,579 builds of the three layouts into allocations of just the size asked for, all scratch undefined before each: no error, no undefined output. 180,000 are random, 60,000 over-subscribed, 60,000 without room for all cells, 109,824 flat, 40,755 chains of lengths.
+- `mutants.py`: 24 changes that break the builder, one at a time; each is refused by `check`, `seams` or `mem`, and `mem` alone sees a single byte read too far. Two more of the first run survived: each showed a line of the repair that did nothing, now removed. A third did no harm by itself and was replaced.
+- `cfe-tables-with-lanes`: `Quick` equal to the lanes' `Plain` in every field and every cell that the root leads to: 2,828 tables of the corpora and 250,000 random sets, 61,484 over-subscribed.
+  The lanes themselves with these tables (`../lanes/with-tables`, `check odd` and `check file`): 1,500 made blocks, alone, in pairs and threes, and every eighth block of Wikidata with damaged copies, as the shipped stage reads or refuses them.
+- In place, `inplace/compare.sh 1000`: the Huffman stage's output, end bit and error the same from both decoders for all 603 blocks and 603,000 damaged copies (one to three bits changed, in three of four copies
+  within the code lengths): 70,265 of those were read and 532,735 refused, at the same bit with the same error.
+- In place, `inplace/compare-made.sh`: @MADE@
+- The decoder copy's own library tests: @LIB@
 
 ## Prices
 
-Cycles / slots / mispredicts for six tables, each after those of another block (`prices.sh`):
+Cycles / slots / mispredicts for six tables, each after those of another block (`prices.sh`), with as many symbols an entry as the decoder allows for that block:
 
-| block | shipped | `wide` | `lean` |
-|---|---|---|---|
-| Wikidata 73 (after 71) | 56,677 / 121,881 / 866 | 9,432 / 27,646 / 112 | 9,227 / 27,043 / 111 |
-| Wikidata 71 (after 73) | 64,227 / 132,318 / 1,049 | 9,605 / 28,373 / 115 | 9,357 / 27,747 / 114 |
-| Wikidata 200 | 65,105 / 120,439 / 1,333 | 10,510 / 28,161 / 159 | 10,146 / 27,541 / 148 |
-| Wikidata 350 | 74,901 / 139,264 / 1,474 | 10,696 / 28,866 / 163 | 10,410 / 28,242 / 153 |
-| text 20 | 73,520 / 168,914 / 988 | 11,011 / 34,548 / 106 | 10,810 / 33,877 / 108 |
-| cargo 20 | 75,804 / 198,190 / 821 | 14,102 / 45,970 / 110 | 13,959 / 45,022 / 116 |
-| records 20 | 38,885 / 132,760 / 46 | 11,861 / 44,372 / 19 | 11,578 / 43,148 / 19 |
-| random 20 | 45,829 / 136,337 / 213 | 12,962 / 42,494 / 84 | 12,805 / 41,518 / 88 |
+| block | shipped | `wide` | `lean` | `flip` |
+|---|---|---|---|---|
+| Wikidata 73 (after 71) | 56,614 / 121,917 / 866 | 9,479 / 27,766 / 115 | 9,265 / 27,075 / 113 | 9,516 / 27,951 / 115 |
+| Wikidata 71 (after 73) | 64,714 / 132,354 / 1,076 | 9,633 / 28,489 / 116 | 9,480 / 27,777 / 120 | 9,742 / 28,641 / 123 |
+| Wikidata 120 | 74,900 / 137,435 / 1,528 | 10,689 / 28,892 / 159 | 10,380 / 28,185 / 151 | 10,674 / 29,031 / 158 |
+| Wikidata 200 | 65,037 / 120,475 / 1,341 | 10,701 / 28,275 / 166 | 10,394 / 27,570 / 157 | 10,668 / 28,431 / 163 |
+| Wikidata 301 | 61,500 / 131,359 / 955 | 9,201 / 27,596 / 102 | 9,093 / 26,891 / 107 | 9,368 / 27,744 / 109 |
+| Wikidata 350 | 76,871 / 139,300 / 1,569 | 10,899 / 28,977 / 168 | 10,630 / 28,266 / 162 | 10,928 / 29,140 / 169 |
+| text 20 | 73,676 / 168,950 / 994 | 10,814 / 34,615 / 100 | 10,773 / 33,868 / 110 | 11,254 / 34,953 / 119 |
+| text 40 | 75,147 / 161,775 / 1,168 | 10,999 / 34,204 / 115 | 10,826 / 33,519 / 113 | 11,192 / 34,489 / 120 |
+| cargo 20 | 75,483 / 198,226 / 800 | 14,129 / 46,055 / 114 | 13,702 / 45,036 / 106 | 14,207 / 46,505 / 114 |
+| cargo 33 | 77,306 / 194,741 / 1,005 | 14,441 / 44,552 / 153 | 13,899 / 43,555 / 141 | 14,585 / 45,010 / 156 |
+| records 20 | 38,877 / 132,796 / 46 | 11,879 / 44,472 / 19 | 11,551 / 43,260 / 19 | 11,824 / 44,250 / 19 |
+| random 20 | 45,778 / 136,373 / 211 | 12,995 / 42,501 / 86 | 12,755 / 41,497 / 89 | 13,294 / 42,938 / 96 |
+| runs 1 (no triples) | 48,589 / 147,561 / 375 | 14,577 / 48,563 / 109 | 14,268 / 47,452 / 109 | 14,820 / 48,440 / 122 |
+| Wikidata 33 (small: one symbol an entry) | 3,012 / 6,863 / 53 | 1,930 / 4,780 / 31 | 1,995 / 4,710 / 33 | 2,224 / 5,395 / 37 |
+| Wikidata 28 (small) | 2,514 / 6,543 / 33 | 1,737 / 4,647 / 22 | 1,790 / 4,579 / 24 | 1,986 / 5,264 / 26 |
+| Wikidata 72 (small) | 2,207 / 4,189 / 50 | 1,848 / 3,907 / 39 | 1,879 / 3,851 / 39 | 2,167 / 4,526 / 47 |
+| hostile sets, after sound ones | 51,133 / 105,613 / 643 | 16,974 / 46,503 / 204 | 16,526 / 45,519 / 196 | 17,971 / 48,899 / 224 |
 
-`flip`, the lanes' present layout: 9,536 (73) and 9,639 (71). Block 73 with cold data caches: shipped 57,194, `wide` 10,169, `lean` 9,815. With every branch predicted:
-37,204, 7,807 and 7,622. The first block of a run, block 71 with untrained predictors: 72,493, 11,492, 11,264. Code touched, which the model does not price: 134 lines of 64 bytes shipped, 126 and 120 here.
+So full blocks of all these corpora cost 9 to 15 thousand cycles. Of Wikidata's 431 blocks 198 are small, and for those there is little to win.
+The hostile six are over-subscribed at 1, 8 and 20 bits or want too many cells (`dump hostile`); by instructions such a table is 7,150 to 8,075, a sound one of 258 symbols 6,753, and the shipped builder's 9,949 to 23,875.
+Traced or built again, the shipped builder moves by up to 3.5 per cent (56,113 to 58,077 on block 73), and this one by up to 3; the difference of `lean` from `wide` is at the edge of what that resolves.
 
-The in-place figure for block 73 (81.9 to 35.2 k) is 46.7 k, 0.86 ms by the same rule as the forecast (0.0185 ms a thousand cycles a block); for block 71 it is 54.2 k, 1.0 ms. A model's figure, not a timing.
+Block 73 with cold data caches: shipped 57,153, `wide` 10,103, `lean` 9,937. With every branch predicted:
+37,314, 7,795 and 7,577. The first block of a run, block 71 with untrained predictors: 72,668, 11,516, 11,259. Code touched, which the model does not price: 135 lines of 64 bytes shipped, 129 and 120 here.
 
-By part, both blocks together, so twelve tables (`hot.py`; `wide`, first block with untrained predictors):
+### In place
+
+The stage outside its lookup loop, cycles / slots / mispredicts:
+
+| decoder | block 73 | block 71 |
+|---|---|---|
+| shipped | 81,948 / 187,145 / 993 | 88,611 / 194,831 / 1,209 |
+| shipped, `read_selectors` not inlined | 81,328 / 184,821 / 979 | 88,505 / 192,617 / 1,234 |
+| this builder | 41,414 / 101,469 / 241 | 40,420 / 99,588 / 253 |
+| this builder, `read_selectors` not inlined (what `make.py` makes) | 33,712 / 91,858 / 251 | 32,722 / 90,370 / 255 |
+
+The third row was 35,230 and 34,477 before the repair. The builder is not dearer; the loop that reads the selectors, inlined beside it, now has its bits on the stack instead of in a register. That
+is chance, and it is worth 6,000 cycles a block, so the copy gives that loop a function of its own. With the same done to the shipped decoder the gain is 47.6 k (block 73) and 55.8 k (block 71),
+or 0.88 and 1.03 ms by the forecast's rule (0.0185 ms for a thousand cycles a block, full blocks only). A model's figure, not a timing. The lookup loop is the same in the first, third and fourth row (570 to 571 k and 540 to 542 k). In the second it is 553 and 524 k, and it was that too in a
+build in which nothing had been changed but the directory: so much does the same loop vary by how the function around it falls out.
+
+### By part
+
+Both blocks together, so twelve tables (`hot.py`; `wide`, first block with untrained predictors):
 
 | part | cycles | mispredicts |
 |---|---|---|
-| lengths | 276 | 7 |
+| lengths | 280 | 7 |
 | counts | 1,114 | 8 |
-| first places, last codes | 781 | 2 |
-| canonical order | 3,230 | 8 |
-| end symbol and 256 | 246 | 3 |
-| constants | 220 | 10 |
-| `third` | 1,841 | 53 |
-| `two` and `alone` | 4,725 | 70 |
-| root | 3,575 | 76 |
-| second level | 2,192 | 62 |
-| lengths, limits, bases, order written out | 878 | 5 |
-| the caller's loop and marks | 3,430 | 19 |
+| first places, last codes | 773 | 1 |
+| canonical order | 3,238 | 8 |
+| end symbol and 256 | 223 | 4 |
+| constants | 227 | 11 |
+| `third` | 1,921 | 55 |
+| `two` and `alone` | 4,863 | 70 |
+| root | 3,626 | 78 |
+| second level | 2,207 | 59 |
+| lengths, limits, bases, order written out | 855 | 5 |
+| the caller's loop and marks | 2,959 | 19 |
 
-So counts, first places and order are now about 2,560 cycles a block. The counts' chains through memory are gone; the order is bound by its two stores a symbol.
+## The attack
+
+Every finding was run again before anything was changed.
+
+| finding | verdict | what was done |
+|---|---|---|
+| `Layout` was a safe trait whose constants the safe `build` trusted: a layout of one's own could write out of bounds without `unsafe` | confirmed (it crashed) | an unsafe trait with its conditions stated; constants asserted at compile time; a test that a safe `impl` does not compile |
+| `Tab::parts` took the root's pointer from the root alone, and the builder writes past it | confirmed (32 entries) | all six from one pointer to the table |
+| over-subscribed sets went to the lanes' `Plain`, 4 to 19 times the shipped builder's work, on input that an attacker chooses | confirmed (101,647 and 187,303 instructions a table against 23,875 and 9,949) | the builder takes these sets itself: 7,286 and 7,150. No slow way is left, and the lanes' interface need not change |
+| a set that wants too many cells was refused only after its root was built | confirmed | taken as well |
+| a set of zeros only panicked in a build with overflow checks | confirmed | it is refused, in every build |
+| `Tab::lens` had 288 bytes of which 256 were written | confirmed | it has 256 |
+| "up to 14.1 k" was the range of the blocks priced; two others cost more | confirmed | the text says 9 to 15 thousand, and the two blocks are in the table |
+| all prices had pairs and triples on, and the decoder turns them off for small blocks | confirmed | `price` follows the decoder's gates; three small blocks are in the table |
+
+Nothing was rejected. No wrong table was found then or now.
 
 ## What lost
 
-Wikidata blocks 73 and 71, `wide` unless it says otherwise; the finished builder gives 9,432 and 9,605.
+Cycles of `wide`; the first line is the builder as it is, run in the same way. The patches are in `losers/`, and `losers.sh` prices them.
 
-| variant | 73 | 71 | |
-|---|---|---|---|
-| every level of the suffix tables from the codes, first version | 13,120 | 13,844 | 281 and 309 mispredicts: a loop end a code a level |
-| the same with all later improvements (`levels`, still built) | 10,434 | 10,900 | 172 and 191 mispredicts; fewer slots than the finished one |
-| narrower levels by halving, one loop a level | 10,448 | 10,732 | 171 and 174 mispredicts |
-| four chains in the sort | 9,091 | 9,404 | against 9,130 and 9,465 of two at that time: not worth its code |
-| blocks of 16 entries for `two`, 64 for the root | 9,318 | 9,650 | against 9,130 and 9,465 for 32 and 64 |
-| 64 and 64 | 9,223 | 9,479 | the same |
-| 32 and 32 | 9,226 | 9,577 | the same |
-| 32 and 16 | 9,773 | 9,937 | the same |
-| all of the root by halving | 27 k, on paper | | three passes over 1,024 entries a table where this makes one; not built |
+| variant | 73 | 71 | 200 | cargo 20 | |
+|---|---|---|---|---|---|
+| none | 9,476 | 9,626 | 10,715 | 14,124 | |
+| `levels`: every level of the suffix tables from the codes | 10,180 | 10,890 | 11,971 | 14,893 | fewer slots, 40 to 85 more mispredicts |
+| `alone-first`: `third` from the narrow levels of `alone` (the attacker's) | 10,413 | 10,587 | 11,378 | 15,052 | 1,400 more slots and more mispredicts |
+| `one-loop`: one loop for all spans of 16 and more, no branch between codes | 9,799 | 10,196 | 10,842 | 14,504 | 20 to 40 fewer mispredicts, 1,100 to 1,600 more slots |
+| `halve-32`: halving 32 entries a turn | 9,781 | 9,960 | 11,285 | 14,307 | more slots, no fewer mispredicts |
+| `sort-by-masks`: the sort a length at a time from compare masks | 13,620 | 13,587 | 15,775 | 27,024 | twelve or so lengths a table times two to nine vectors, and loop ends |
+| `four-chains`: the sort in four chains | 9,454 | 9,582 | 10,876 | 14,178 | nothing |
+| `pointers-16`: root entries of long codes 16 at a time | 9,406 | 9,550 | 10,684 | 14,057 | 0.2 to 0.8 per cent, less than the model resolves; an earlier run had two of four blocks dearer. Not taken |
 
-(The later 300 cycles are the limits, bases and order in the shipped arrays' exact form, and the room between fields.)
+From before the repair, at 9,130 and 9,465 for blocks 73 and 71 at that time: the first version, all levels from the codes, 13,120 and 13,844 (281 and 309 mispredicts); halving with one loop a level 10,448 and 10,732;
+blocks of 16 entries for `two` and 64 for the root 9,318 and 9,650; 64 and 64 9,223 and 9,479; 32 and 32 9,226 and 9,577; 32 and 16 9,773 and 9,937. All of the root by halving was priced on paper only, at 27 k: three passes over 1,024 entries a table where this makes one.
+The attacker also tried one and three shorter codes under a pointer without a branch, for two: nothing.
 
 ## Not covered
 
 - The simulator does not price instruction fetch; a builder runs once a block with cold code. It touches fewer lines than the shipped one.
-- Without AVX2, BMI1, BMI2 or LZCNT the shipped builder stays.
-- Codebooks with over 1,024 cells (codes near 20 bits, which present encoders do not write) take the shipped builder in the shipped layout.
+- Each price is one block's after one other block's, with nothing of the decoder between them.
 - `inplace` is a copy made by a script, for the comparison; it is no change to `src/`.
-- The unsafe code was not run under an interpreter that checks each access: the guards see writes past a field, not reads. The reads were reasoned about only, beside the code.
+- The pointer rules (which pointer may reach what) were reasoned about only: no interpreter that checks them was at hand. Memcheck sees every access to memory on the heap; arrays on the stack (counts, places) it does not fence.
 
 ## What remains
 
-A sixth of what is left is mispredicted loop ends in the three placements and the second level (about 18 a table): without them the six tables would take 7,800.
-The sort's 1,600 cycles a block could go only with a different second level. All that together is under 0.1 ms. The rest of the stage outside the lookup loop, about 26 k cycles of header, selectors and code lengths, is now the larger part.
+In the builder, a sixth of the cost is mispredicted loop ends (about 19 a table): without them the six tables would take 7,800. The variants above were the ways named to get at them or at the sort, and none pays. Nothing worth having is left here.
+
+Outside it, the stage in place still spends about 24 k cycles a block on header, selectors and code lengths, most of it on selectors, one at a time. The attacker named a reader that takes several
+at once as the next thing to price. The lanes have it: `../lanes/src/head.rs` reads 57 bits of selectors as two masks, and header, selectors and code lengths together are 10.5 k a block with it (blocks 73 and 75 as a pair, traced here with this builder: 20,972; tables 18,866).
 
 ## How to repeat it
 
 From this directory, with `target/cfe-sim`, `target/cfe` and `target/cfe-shipped` built as `../kern/README.md` says:
 
     export CARGO_TARGET_DIR=$PWD/../../../../target/cfe-tables
+    B=$CARGO_TARGET_DIR/release; C=$PWD/../../../../corpora
     cargo build --release -j 2 --offline
-    ../../../../target/cfe-tables/release/check 1000000 ../../../../corpora/wikidata.bz2 ../../../../corpora/other/{text,cargo,records,random,runs}.bz2
-    cargo build --release --offline --features guard --bin check   # with a target directory of its own; add debug assertions and overflow checks
+    $B/check 300000 $C/wikidata.bz2 $C/other/{text,cargo,records,random,runs}.bz2       # then 300001 and so on: other sets
+    for s in range small flat odd "counts 600000" "cells 500000" "exact 500000" "over 500000"; do $B/seams $s; done
+    cargo test --release --offline --doc                             # a layout in safe code does not compile
+    CARGO_TARGET_DIR=$CARGO_TARGET_DIR/guard-plain cargo build --release --offline --features guard --bin mem
+    for s in "random 60000" "over 20000" "full 20000" flat chain; do valgrind -q --redzone-size=4096 $CARGO_TARGET_DIR/guard-plain/release/mem $s; done
+    CARGO_PROFILE_RELEASE_DEBUG_ASSERTIONS=true CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true CARGO_TARGET_DIR=$CARGO_TARGET_DIR/guard \
+      cargo build --release --offline --features guard --bin check --bin seams           # `check` and `seams` again from there
     python3 mutants.py
-    ./run.sh shipped; ./run.sh wide; ./run.sh lean                 # block 73 after 71: region 2; `run.sh wide 1`: cold caches
-    ./run.sh wide 0 wikidata 17723888 17354504                     # block 71 after 73
-    python3 hot.py ../../../../target/cfe-tables/traces/wide-0-17723888.t
-    (cd with-lanes && cargo build --release --offline && ../../../../../target/cfe-tables/release/cfe-tables-with-lanes 200000 ../../../../../corpora/wikidata.bz2)
-    python3 inplace/make.py                                        # then build both copies as `compare.sh` says; it also writes the lists of blocks that `prices.sh` reads
-    inplace/compare.sh 200 && ./prices.sh
+    (cd with-lanes && cargo build --release --offline && $B/cfe-tables-with-lanes 250000 $C/wikidata.bz2)
+    python3 inplace/make.py                                          # then build both copies as `compare.sh` says
+    inplace/compare.sh 1000; inplace/compare-made.sh 20000 31 32 33  # the first also writes the lists of blocks that `prices.sh` reads
+    ./prices.sh; ./losers.sh
+    ./run.sh wide 1                                                  # block 73, cold caches: region 2
+    ./run.sh wide; python3 hot.py $CARGO_TARGET_DIR/traces/wide-0-17723888.t
