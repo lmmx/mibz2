@@ -1,0 +1,18 @@
+kind	name	value	standing	notes
+reconciliation	v0.5.38_x4_10t_api_ms	125.77	archived_i9	in_api_core_ms=1209.2, busy=9.61, rss=904.2MiB; T=20 identical (126.02ms) due to MAX_WORKERS=10
+reconciliation	v0.5.31_to_v0.5.38_slope	9.48 busy cores	archived_i9	-426.6 core-ms -> -45.00 ms wall; fixed serial/idle residual ~4.85 ms (3.9% of 125.77ms, 5.8% of 83.88ms)
+reconciliation	pool_concurrency_cliff	+96.0 core-ms (7W->9W @4.9 active)	archived_i9	pool-concurrency-sweep PK7M10 (584.0ms, 1.532GB) vs PK9M05 (680.0ms, 2.047GB); 8W->9W +64.2ms
+reconciliation	stage_counters_10d_vs_1t	wiring +80.8% cyc (BE 12.7->48.2%)	archived_i9_v0533	clock -7.2% (5.326->4.943 GHz); chase +9.5% (60.2% BE); ind +15.9%; pass1 +6.4%; huffman +3.8%
+telemetry	x4_29ce1ebc_blocks	1724 total / 932 Open (99.996% B)	vm_measured	out=838800784B, budget_cap=962315200B (+123.5MiB / +14.7% virtual overestimate)
+telemetry	x4_29ce1ebc_pending_bytes	311.99 MiB (0.372 B/B)	vm_measured	prog_heap=59.09MiB (64.9KiB/Open), tape=252.90MiB (277.8KiB/Open)
+telemetry	x4_29ce1ebc_clean_plan_finish	1520.9ms / 350.7ms (81.3:18.7)	vm_measured_min4	VM min-of-4-copies strips CFS preemption; Open CV plan=0.562, finish_warm=0.178
+telemetry	x4_base_cross_worker_handoff	1063/1724 (61.66%) at W=4	vm_measured	peak_pending=15; exact byte match vs public decode_parallel
+cache_model	cg_steady_homo10_60_to_120	580772 LL misses (1.424 B/B)	callgrind_i9_20M_20way	22240 rd + 558532 wr over 26.10MB output (blocks 60..120, init canceled)
+cache_model	cg_steady_homo7_60_to_120	522325 LL misses (1.281 B/B)	callgrind_i9_20M_20way	-10.1% vs homo:10 (-58.4k wr); replicates pool-concurrency-sweep cliff
+cache_model	cg_steady_homo6_60_to_120	523875 LL misses (1.285 B/B)	callgrind_i9_20M_20way	-9.8% vs homo:10 (-56.9k wr); flat below 7 workers
+cache_model	cg_steady_two_phase10_60_to_120	778872 LL misses (1.910 B/B)	callgrind_i9_20M_20way	+34.1% WORSE than homo:10 (+119.9k rd + 78.2k wr; +407.6MB/x4 projected)
+verdict	wave_K	STOP	sim_and_callgrind	wave(10,K=40) barrier tax +37-40ms (7.2MiB); wave(10,K=20) +9.9% LL misses
+verdict	two_phase	STOP	vm_and_callgrind	+34.1% LL misses, +77868 minflt (+304MiB), +375ms (+14.5%) VM CPU, +35-43MiB RSS
+verdict	role_split_fixed_10	STOP	sim_model	strict P+F=10 loses to mismatch (6P4F=128-164ms, 7P3F=137-170ms, 8P2F=125-255ms)
+verdict	fused_scan	MINOR_HYGIENE	vm_measured	-70ms CPU (noisy 4c VM), expected ~0.2-0.5ms on i9 (<2% standalone gate)
+verdict	role_split_smt_10P_F	ADVANCE_FOR_I9_SCREEN	sim_and_vm_verified	OpenCells=10 (+1.0MiB RSS vs #3296 1.71x); discrete floor 81.6-98.9ms (6F); VM has no SMT
