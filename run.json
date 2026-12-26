@@ -5,11 +5,11 @@
   "custodian": "ce80191feb47fb1c",
   "custody_deadline": "2026-12-26T19:22:07Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6, no refill; peer 6 verified terminally retired (branch research/decode-parallel-scaling-heterogeneity @ 2c63081a, hold released, depart exit 0, idle, no procs); peers 1..5 running; native archives=0; verified terminal retirements=1; outstanding custody=5",
+  "reason": "pref swarm, owner bound 6, no refill; peer 6 (research/decode-parallel-scaling-heterogeneity @ 2c63081a) and peer 4 (research/direct-plan-finish-split @ 0d055ac5) verified terminally retired (holds released, depart exit 0, idle, no procs); peers 1,2,3,5 running; native archives=0; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-26T17:22:07Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-26T18:03:27Z"
+  "updated_at": "2026-12-26T18:12:59Z"
 }
