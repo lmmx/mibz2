@@ -1,0 +1,13 @@
+id = "explore--cfe-interface-price-audit"
+holder = "antigravity"
+instance = "0c70a00f1ffc0e9b"
+session = "c31f092874bf"
+claimed_at = "2026-12-26T21:39:23+00:00"
+expires = "2026-12-27T05:39:23+00:00"
+owned_paths = ["research/explorations/cfe-interface-price-audit/"]
+mechanisms = ["cfe-interface-price-double-work-audit"]
+programmes = ["explore"]
+question = "Independent Lean 4 formal cost/accounting model and Rust twin audit of the compressed-front-end interfaces (sim/, prices/J-join.md, waves/pairing/), testing the frozen model assumptions on real blocks (Wikidata x1, cargo, librustc_driver, text) and identifying whether the join must pay any work twice."
+checkpoint = "research/cfe-interface-price-audit"
+base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
+released = false
