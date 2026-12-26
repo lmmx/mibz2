@@ -18,6 +18,21 @@ pub(crate) struct Job<'d> {
     pub(crate) level: u32,
 }
 
+/// Whether the header at `bit` says that its block has all 256 byte values. Only such a block has a symbol 256, and a lane then wants
+/// room for as many places of it as there may be symbols, 3.6 MB; the shipped reader takes room as it finds them. So the pool leaves
+/// those blocks to that reader.
+pub(crate) fn all_bytes(d: &[u8], bit: u64) -> bool {
+    // after the magic, the CRC and the origin: 16 bits of which sixteens there are, and 16 for each
+    let from = bit.saturating_add(48 + 32 + 25);
+    let to = from.saturating_add(272);
+    let Some(d) = d.get((from / 8) as usize..=(to / 8) as usize) else {
+        return false;
+    };
+    let (first, last) = (255u8 >> (from % 8), !(255u8 >> (to % 8)));
+    let n = d.len() - 1;
+    d[0] & first == first && d[n] & last == last && d[1..n].iter().all(|&x| x == 255)
+}
+
 /// A block's symbols as the shipped reader leaves them, and the bit after the block
 pub(crate) type Read = (CompactSymbols, u64);
 
@@ -115,7 +130,7 @@ pub mod census {
         Tiny: "claims of one tiny block",
         Inside: "tiny blocks inside a claim of two",
         Lane: "read by a lane",
-        Wide: "lane: not asked, all 256 byte values",
+        Wide: "candidates of full length with all 256 byte values, planned as the tiny ones",
         Header: "lane: header not taken",
         Bad: "lane: symbols not taken",
         Reread: "shipped stage: sound",

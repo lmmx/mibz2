@@ -2,21 +2,3 @@ Ratios of U here and in the b2v9/LB64 comparison's results/counts.tsv (default l
 plan in counts.txt; the pool's own work is in neither.
 
 pair          set       part             U_base here     published  ratio here   published  issue only   published
-b2v9/stock    wikidata  plan               689437875     687291603     0.95477     0.95140     0.97442     0.97344
-b2v9/stock    wikidata  finish             196146100     196167312     0.99964     1.00009     1.00000     1.00000
-b2v9/stock    wikidata  plan+finish        885583976     883458915     0.96471     0.96221     0.97987     0.97910
-b2v9/stock    h06       plan               644838874     644280162     0.97287     0.96954     0.98495     0.98384
-b2v9/stock    h06       finish             162101774     162091414     0.99934     0.99989     1.00000     1.00000
-b2v9/stock    h06       plan+finish        806940647     806371577     0.97819     0.97564     0.98814     0.98726
-lb64/b2v9     wikidata  plan               658254282     653887073     1.01213     1.01192     1.00985     1.00896
-lb64/b2v9     wikidata  finish             196075408     196184083     0.88617     0.88833     0.82496     0.82496
-lb64/b2v9     wikidata  plan+finish        854329690     850071156     0.98322     0.98340     0.96965     0.96888
-lb64/b2v9     h06       plan               627346247     624658578     0.74867     1.00081     0.74713     0.99971
-lb64/b2v9     h06       finish             161994688     162073562     0.74860     1.00061     0.74806     1.00026
-lb64/b2v9     h06       plan+finish        789340935     786732140     0.74865     1.00077     0.74733     0.99982
-lb64/stock    wikidata  plan               689437875     687291603     0.96635     0.96274     0.98402     0.98216
-lb64/stock    wikidata  finish             196146100     196167312     0.88585     0.88840     0.82496     0.82496
-lb64/stock    wikidata  plan+finish        885583976     883458915     0.94852     0.94623     0.95013     0.94863
-lb64/stock    h06       plan               644838874     644280162     0.72836     0.97033     0.73588     0.98355
-lb64/stock    h06       finish             162101774     162091414     0.74810     1.00050     0.74806     1.00026
-lb64/stock    h06       plan+finish        806940647     806371577     0.73232     0.97640     0.73846     0.98709

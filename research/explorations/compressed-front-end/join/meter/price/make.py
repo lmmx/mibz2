@@ -1,5 +1,5 @@
 """The pricing program: a copy of ../../sim with this directory's main.rs and pipe.rs, and with the lines that move
-between the second level and what lies beyond it counted. Prices are the simulator's own: `check-price.sh` runs both.
+between the second level and what lies beyond it counted. Prices are the simulator's own: `check-model.sh` runs both.
 
 usage: make.py DIRECTORY
 """

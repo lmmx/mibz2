@@ -29,7 +29,7 @@ const TINY: u64 = 400;
 
 fn claims(sizes: &[u64]) -> Claims {
     let (bits, eof) = at(sizes);
-    Claims::new(&bits, eof, true)
+    Claims::new(&bits, eof, true, |_| false)
 }
 
 #[test]
@@ -40,11 +40,18 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     // the last one up to the input's end
     assert!(claims(&[TINY, BIG]).full(1));
     // bits given twice, or out of order, are nobody's length
-    let c = Claims::new(&[500, 100, 100], 9_000_000, true);
+    let c = Claims::new(&[500, 100, 100], 9_000_000, true, |_| false);
     assert_eq!([c.full(0), c.full(1), c.full(2)], [false, false, true]);
+    // nor is one that is not for the lanes
+    let (bits, eof) = at(&[BIG; 3]);
+    let c = Claims::new(&bits, eof, true, |bit| bit == bits[1]);
+    assert_eq!([c.full(0), c.full(1), c.full(2)], [true, false, true]);
+    // and it counts for the window as the full block that it is
+    assert_eq!([c.small(1), c.small(2)], [false; 2]);
+    assert_eq!(c.ahead(0, 2), 2);
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
-    let off = Claims::new(&bits, eof, false);
+    let off = Claims::new(&bits, eof, false, |_| false);
     assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1) == Claim { first: i, last: i }));
     // and the window counts every candidate
     assert!((0..=20).all(|i| off.ahead(0, i) == i));
@@ -85,6 +92,8 @@ fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
         assert_eq!(ahead, [0, 1, 2, 3, 3, 4, 4, 5, 6, 7]);
         assert_eq!(c.ahead(3, 4), 0);
         assert_eq!(c.ahead(4, 9), 4);
+        let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
+        assert_eq!(small, [3, 5]);
     } else {
         assert_eq!(ahead, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
     }
@@ -261,7 +270,7 @@ fn a_pair_whose_blocks_go_different_ways() {
     let enc = bzip2(&raw, "-1");
     let bits = block_magics(&enc, 1);
     let levels = vec![1; bits.len()];
-    let claims = Claims::new(&bits, enc.len() as u64 * 8, true);
+    let claims = Claims::new(&bits, enc.len() as u64 * 8, true, |_| false);
     let mut decoder = Decoder::default();
     for (first, last) in [(0, 1), (1, 2), (0, 2)] {
         for dropped in 0..4 {

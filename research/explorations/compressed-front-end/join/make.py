@@ -403,7 +403,16 @@ def decoder(tree, count):
          ("            if st.next < st.pending.len() && st.next - i < self.window {\n",
           "            if st.next < st.pending.len() && self.claims.ahead(i, st.next) < self.window {\n"),
          ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
-          "                let claim = self.claims.claim(i, st.next, self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, st.free.pop().unwrap_or_default()));\n"),
+          "                let claim = self.claims.claim(i, st.next, self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));\n"),
+         ("    Finish(Buffer, &'a mut [u8], u32),\n", "    Finish(usize, Buffer, &'a mut [u8], u32),\n"),
+         ("                return Some(Work::Finish(buf, dst, plan.crc));\n", "                return Some(Work::Finish(i, buf, dst, plan.crc));\n"),
+         ("                Work::Finish(buf, dst, stored) => {\n", "                Work::Finish(i, buf, dst, stored) => {\n"),
+         ("                    self.state.lock().unwrap().free.push(buf);\n", "                    self.free(&mut self.state.lock().unwrap(), i).push(buf);\n"),
+         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n"),
+         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n"),
+         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n"),
+         ("    /// A ready finish takes precedence.", "    /// Where a buffer for candidate `i` comes from and goes to\n    fn free<'s>(&self, st: &'s mut State<'_>, i: usize) -> &'s mut Vec<Buffer> {\n        if self.claims.small(i) {\n            &mut st.small\n        } else {\n            &mut st.free\n        }\n    }\n\n"
+          "    fn buffer(&self, st: &mut State<'_>, i: usize) -> Buffer {\n        self.free(st, i).pop().unwrap_or_default()\n    }\n\n    /// A ready finish takes precedence."),
          ('''                Work::Plan(i, mut buf) => {
                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
                     let mut st = self.state.lock().unwrap();
@@ -416,7 +425,7 @@ def decoder(tree, count):
 ''', WORK),
          ("    levels: Vec<u32>,\n    decoders: Vec<Decoder>,\n", "    levels: Vec<u32>,\n    claims: Claims,\n    decoders: Vec<Decoder>,\n"),
          ("        Some(Decode {\n            data,\n            bits,\n            levels,\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k: Kernels::detect(),\n",
-          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k)),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
+          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k), |bit| {\n                let odd = joined::all_bytes(data, bit);\n                if odd {\n                    tally!(Wide);\n                }\n                odd\n            }),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
          ("            window: self.decoders.len() * WINDOW_PER_WORKER,\n", "            window: self.decoders.len() * WINDOW_PER_WORKER,\n            workers: self.decoders.len(),\n            claims: &self.claims,\n"),
          )
     # which way the ranks went (nothing without the cfg)
@@ -536,7 +545,7 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                         if i == claim.last || st.failed {
                             break;
                         }
-                        buf = st.free.pop().unwrap_or_default();
+                        buf = self.buffer(&mut st, i + 1);
                     }
                 }
 '''

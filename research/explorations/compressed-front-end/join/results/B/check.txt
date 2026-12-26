@@ -1,2 +1,10 @@
 wikidata 431 blocks, 209700196 bytes the same
 h06 142 blocks, 122400000 bytes the same
+text 52 blocks, 55563809 bytes the same
+cargo 39 blocks, 36148320 bytes the same
+rustc 170 blocks, 158240640 bytes the same
+records 43 blocks, 38400000 bytes the same
+random 36 blocks, 32000000 bytes the same
+runs 2 blocks, 40000041 bytes the same
+pattern 88 blocks, 78400000 bytes the same
+onebyte 2 blocks, 80000000 bytes the same

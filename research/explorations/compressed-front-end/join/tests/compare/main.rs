@@ -6,9 +6,46 @@
 //!        compare compose OUT FILE..             files put together from blocks of FILE.., with levels mixed; prints their names
 //!        compare damage SEED FROM TO FILE..     cases FROM..TO of the damage that SEED gives, on FILE..
 use mibz2::placed::contiguous::decode_direct_within;
+use std::alloc::{GlobalAlloc, Layout, System};
+use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 const BLOCK: u64 = 0x3141_5926_5359;
 const END: u64 = 0x1772_4538_5090;
+
+/// The system's allocator with the bytes that are allocated counted, for `once`
+struct Counted;
+static NOW: AtomicUsize = AtomicUsize::new(0);
+static MOST: AtomicUsize = AtomicUsize::new(0);
+static ALL: AtomicUsize = AtomicUsize::new(0);
+fn more(n: usize) {
+    ALL.fetch_add(n, Relaxed);
+    MOST.fetch_max(NOW.fetch_add(n, Relaxed) + n, Relaxed);
+}
+// SAFETY: the system's allocator, and counters
+unsafe impl GlobalAlloc for Counted {
+    unsafe fn alloc(&self, l: Layout) -> *mut u8 {
+        more(l.size());
+        System.alloc(l)
+    }
+    unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 {
+        more(l.size());
+        System.alloc_zeroed(l)
+    }
+    unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
+        NOW.fetch_sub(l.size(), Relaxed);
+        System.dealloc(p, l)
+    }
+    unsafe fn realloc(&self, p: *mut u8, l: Layout, n: usize) -> *mut u8 {
+        if n > l.size() {
+            more(n - l.size());
+        } else {
+            NOW.fetch_sub(l.size() - n, Relaxed);
+        }
+        System.realloc(p, l, n)
+    }
+}
+#[global_allocator]
+static COUNTED: Counted = Counted;
 
 struct Rng(u64);
 impl Rng {
@@ -262,8 +299,19 @@ fn main() {
         // (nothing else in the process: for its memory)
         "once" => {
             let d = std::fs::read(&a[2]).unwrap();
+            let before = NOW.load(Relaxed);
+            MOST.store(before, Relaxed);
+            ALL.store(0, Relaxed);
             let got = decode_direct_within(&d, n(1) as usize, usize::MAX, usize::MAX).unwrap();
-            println!("{} bytes{}", got.0.len(), if got.1 { " fallback" } else { "" });
+            let k = |n: usize| n / 1000;
+            println!(
+                "{} bytes{}; {} kB at most beside the input, {} beside the output too; {} allocated in all",
+                got.0.len(),
+                if got.1 { " by the fallback" } else { "" },
+                k(MOST.load(Relaxed) - before),
+                k(MOST.load(Relaxed) - before - got.0.len()),
+                k(ALL.load(Relaxed)),
+            );
         }
         "compose" => {
             let files = read(&a[2..]);

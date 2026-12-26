@@ -9,10 +9,11 @@ text = open(sys.argv[1], errors="replace").read()
 names = re.search(r"^events: (.*)$", text, re.M)[1].split()
 WANT = "Ir Dr Dw I1mr D1mr D1mw DLmr DLmw Bc Bcm Bi Bim".split()
 stages, on = {}, False
-# (the trigger's line comes before the totals of the same dump)
-found = re.findall(r"^(?:desc: Trigger|totals): (.*)$", text, re.M)
-assert len(found) % 2 == 0
-for trigger, totals in zip(found[::2], found[1::2]):
+# A dump's lines are its trigger, `summary` and `totals`. The summary is what was counted. The totals are what was given to functions, where
+# this Valgrind takes the lanes of a masked store for instructions.
+found = re.findall(r"^(desc: Trigger|summary|totals): (.*)$", text, re.M)
+assert [x[0] for x in found] == ["desc: Trigger", "summary", "totals"] * (len(found) // 3)
+for (_, trigger), (_, totals) in zip(found[::3], found[1::3]):
     stage = trigger.removeprefix("Client Request: ")
     v = dict(zip(names, map(int, totals.split())))
     if stage == "begin":

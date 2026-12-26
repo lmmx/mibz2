@@ -1,0 +1,317 @@
+--- a/research/explorations/compressed-front-end/lanes/src/check.rs
++++ b/research/explorations/compressed-front-end/lanes/src/check.rs
+@@ -54,10 +54,7 @@
+         t.root.fill(j as u32);
+         t.sub.fill(0xff7f);
+         t.len.fill(j as u8 | 1);
+-        t.limit.fill(j as i32);
+-        t.base.fill(j as i32);
+-        t.perm.fill(j as u16);
+-        (t.min, t.alpha) = (j as u32, j as u32);
++        (t.end, t.end_len, t.alpha) = (j as u32, j as u32, j as u32);
+         self.b.build(lens, t);
+         for e in &mut t.root {
+             let free = match ((*e & 255) >> 6, B::STRAIGHT) {
+--- a/research/explorations/compressed-front-end/lanes/src/tree.rs
++++ b/research/explorations/compressed-front-end/lanes/src/tree.rs
+@@ -8,7 +8,7 @@
+ pub const MAX_ALPHA: usize = 258;
+ /// Second-level entries. A code of `10 + d` bits, `n` of them, neighbours, lie under at most `(n - 1) / 2^d + 2`
+ /// roots of `2^d` entries: `n + 2 * 2^d`. Summed over d = 1..10 and 258 symbols that is under 4,352; the first 4 are fixed.
+-pub const SUB: usize = 4 + 4352;
++pub const SUB: usize = 4 + 2294 + 64;
+ /// Symbols and bits of a root or second-level entry's low byte: `bits | symbols << COUNT`
+ pub const COUNT: u32 = 6;
+ /// Second-level entries 0 and 1, both 0: where a root entry leads that is for the caller
+@@ -31,10 +31,9 @@
+     /// each symbol's code length (0 for symbols the alphabet has not)
+     pub len: [u8; 256],
+     pub sub: [u16; SUB],
+-    pub limit: [i32; 24],
+-    pub base: [i32; 24],
+-    pub perm: [u16; MAX_ALPHA],
+-    pub min: u32,
++    /// the end of block's code, or what no code is where a set of too many lengths has lost it; and its length
++    pub end: u32,
++    pub end_len: u32,
+     pub alpha: u32,
+     /// whether a selector names the table (the header reader's)
+     pub used: u8,
+@@ -65,10 +64,13 @@
+     }
+ }
+ 
++/// `Tree::end` where no code ends a block
++pub const NO_END: u32 = !0;
++
+ impl Default for Tree {
+     /// A table without a code: every lookup leaves the loop
+     fn default() -> Tree {
+-        Tree { root: [STUCK; 1 << ROOT], len: [0; 256], sub: [0; SUB], limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: 20, alpha: 0, used: 0 }
++        Tree { root: [STUCK; 1 << ROOT], len: [0; 256], sub: [0; SUB], end: NO_END, end_len: 1, alpha: 0, used: 0 }
+     }
+ }
+ 
+@@ -89,43 +91,64 @@
+ }
+ 
+ impl Tree {
+-    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length, by libbzip2's three arrays
++    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length: what the loops read, one symbol at a time. They mark
++    /// the end of block and bits that start no code alike, so the end's code is kept beside them.
+     #[inline]
+     pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
++        let e = self.root[(bits >> 10) as usize];
++        if e & 255 != 0 {
++            let s = e >> 8 & 255;
++            return Some((s as u16, self.len[s as usize].into()));
++        }
++        let c = u32::from(self.sub[((e >> 16) + ((bits & 1023) >> ((e >> 8 & 255) - 54))) as usize]);
++        match (c & 63, c >> 8) {
++            (0, 0) => (bits >> (20 - self.end_len) == self.end).then_some((self.alpha as u16 - 1, self.end_len)),
++            (0, l) => Some((256, l)),
++            (l, s) => Some((s as u16, l)),
++        }
++    }
++}
++
++/// libbzip2's three arrays (`huffman.c`, `BZ2_hbCreateDecodeTables`)
++pub struct Canon {
++    pub limit: [i32; 24],
++    base: [i32; 24],
++    perm: [u16; MAX_ALPHA],
++    min: u32,
++    alpha: u32,
++}
++
++impl Canon {
++    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length
++    pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
+         (self.min..=20).find(|&l| (bits >> (20 - l)) as i32 <= self.limit[l as usize]).and_then(|l| {
+             let i = (bits >> (20 - l)) as i32 - self.base[l as usize];
+             (0..self.alpha as i32).contains(&i).then(|| (self.perm[i as usize], l))
+         })
+     }
+ 
+-    /// `limit`, `base`, `perm` and `len` as libbzip2 (`huffman.c`, `BZ2_hbCreateDecodeTables`) defines them; the longest length
+-    fn canon(&mut self, lens: &[u8]) -> u32 {
++    /// The arrays, and the longest length
++    pub fn new(lens: &[u8]) -> (Canon, u32) {
+         let (min, max) = (*lens.iter().min().unwrap() as usize, *lens.iter().max().unwrap() as usize);
+         assert!(min >= 1 && max <= 20 && (3..=MAX_ALPHA).contains(&lens.len()));
+-        self.len.fill(0);
+-        let n = lens.len().min(256);
+-        self.len[..n].copy_from_slice(&lens[..n]);
++        let mut t = Canon { limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: min as u32, alpha: lens.len() as u32 };
+         let mut k = 0;
+         for l in min..=max {
+             for (s, _) in lens.iter().enumerate().filter(|x| usize::from(*x.1) == l) {
+-                self.perm[k] = s as u16;
++                t.perm[k] = s as u16;
+                 k += 1;
+             }
+         }
+-        self.limit = [-1; 24];
+-        self.base = [0; 24];
+         let (mut code, mut before) = (0i32, 0i32);
+         for l in min..=max {
+             let n = lens.iter().filter(|&&x| usize::from(x) == l).count() as i32;
+             // codes `code .. code + n` are the symbols `before .. before + n` of `perm`
+-            self.base[l] = code - before;
+-            self.limit[l] = code + n - 1;
++            t.base[l] = code - before;
++            t.limit[l] = code + n - 1;
+             code = (code + n) * 2;
+             before += n;
+         }
+-        self.min = min as u32;
+-        self.alpha = lens.len() as u32;
+-        max as u32
++        (t, max as u32)
+     }
+ }
+ 
+@@ -136,20 +159,28 @@
+ // SAFETY: every entry is written, from `walk`; `used` stays within `SUB` (see there); `len` is the lengths themselves
+ unsafe impl Build for Plain {
+     fn build(&mut self, lens: &[u8], t: &mut Tree) {
+-        let max = t.canon(lens);
++        let (c, max) = Canon::new(lens);
+         let end = lens.len() as u16 - 1;
++        t.len.fill(0);
++        let n = lens.len().min(256);
++        t.len[..n].copy_from_slice(&lens[..n]);
++        // (the end is the last code of its length)
++        let l = u32::from(lens[usize::from(end)]);
++        let code = c.limit[l as usize] as u32;
++        let has = code < 1 << l && c.walk(code << (20 - l)) == Some((end, l));
++        (t.end, t.end_len, t.alpha) = (if has { code } else { NO_END }, l, lens.len() as u32);
+         // the code at the top of a 10-bit window, if it is whole and a literal
+         let one: Vec<Option<(u16, u32)>> = (0..1u32 << ROOT)
+-            .map(|w| t.walk(w << 10).filter(|&(_, l)| l <= ROOT))
++            .map(|w| c.walk(w << 10).filter(|&(_, l)| l <= ROOT))
+             .collect();
+         let mut used = 4;
+         (t.sub[0], t.sub[1]) = (0, 0);
+         for w in 0..1usize << ROOT {
+-            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(t, w, l)) {
+-                let d = (ROOT + 1..=max).rev().find(|&l| under(t, w, l)).unwrap() - ROOT;
++            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(&c, w, l)) {
++                let d = (ROOT + 1..=max).rev().find(|&l| under(&c, w, l)).unwrap() - ROOT;
+                 t.root[w] = far(d, used as u32);
+                 for x in 0..1usize << d {
+-                    t.sub[used + x] = match t.walk(((w << d | x) as u32) << (10 - d)) {
++                    t.sub[used + x] = match c.walk(((w << d | x) as u32) << (10 - d)) {
+                         Some((s, l)) if l <= ROOT + d && s != end => if s < 256 { s << 8 | (l as u16) | 1 << COUNT } else { (l as u16) << 8 },
+                         _ => 0,
+                     };
+@@ -183,7 +214,7 @@
+ }
+ 
+ /// Whether a code of `l > 10` bits starts with the root index `w`
+-fn under(t: &Tree, w: usize, l: u32) -> bool {
++fn under(t: &Canon, w: usize, l: u32) -> bool {
+     let d = l - ROOT;
+     // the codes of `l` bits that `walk` reaches are `2 * (limit[l - 1] + 1) ..= limit[l]`; `limit` is -1 where there is none
+     let first = (t.min..l).map(|k| (i64::from(t.limit[k as usize]) + 1) << (l - k)).max().unwrap_or(0);
+--- a/research/explorations/compressed-front-end/tables/src/fast.rs
++++ b/research/explorations/compressed-front-end/tables/src/fast.rs
+@@ -62,6 +62,8 @@
+     pub min: u32,
+     /// cells of long codes
+     pub cells: u32,
++    /// the end symbol's code and its length, unless shorter codes have taken every pattern
++    pub end: Option<(u32, u32)>,
+ }
+ 
+ /// Byte 31 is 1: read from byte `l` on, byte `31 - l` is
+@@ -680,5 +682,6 @@
+             *t.perm.add(odd[1].place) = 256;
+         }
+     }
+-    Some(Made { min, cells: used as u32 })
++    let end = (odd[0].len <= 20).then_some((odd[0].code, odd[0].len));
++    Some(Made { min, cells: used as u32, end })
+ }
+--- a/research/explorations/compressed-front-end/tables/src/lib.rs
++++ b/research/explorations/compressed-front-end/tables/src/lib.rs
+@@ -237,8 +237,8 @@
+     const BARE: bool = true;
+     const FIRST_CELL: usize = 4;
+     const PAIRS: Option<(usize, usize)> = Some((0, 2));
+-    const CELLS: usize = 4352 - SPARE;
+-    const ARRAYS: Option<(i32, bool)> = Some((-1, false));
++    const CELLS: usize = 2294;
++    const ARRAYS: Option<(i32, bool)> = None;
+ }
+ 
+ /// Room between the fields that a check fills and looks at (feature `guard`)
+--- a/research/explorations/compressed-front-end/tables/with-lanes/Cargo.toml
++++ b/research/explorations/compressed-front-end/tables/with-lanes/Cargo.toml
+@@ -16,4 +16,9 @@
+ debug = 1
+ panic = "abort"
+ 
++[profile.checked]
++inherits = "release"
++overflow-checks = true
++debug-assertions = true
++
+ [workspace]
+--- a/research/explorations/compressed-front-end/tables/with-lanes/src/lib.rs
++++ b/research/explorations/compressed-front-end/tables/with-lanes/src/lib.rs
+@@ -1,6 +1,6 @@
+ //! The fast builder as the lanes' `Build` (`../lanes/src/tree.rs`), for its `Tree` as it stands. It takes every set of lengths that
+ //! the trait allows, over-subscribed ones too, at the same price, so nothing goes to the lanes' slow builder `Plain`.
+-use cfe_lanes::tree::{Build, Tree, LEN_AT, MAX_ALPHA, SUB, SUB_AT};
++use cfe_lanes::tree::{Build, Tree, LEN_AT, NO_END, SUB, SUB_AT};
+ use cfe_tables::{fast::Maker, fast::Parts, Lane, Layout, Lens, BLOCK, ROOT, SPARE};
+ 
+ pub struct Quick {
+@@ -14,11 +14,10 @@
+     }
+ }
+ 
+-// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it; past `perm`'s 28 bytes that
+-// begin with `min`, `alpha` and `used`: the first two are written after it, `used`, the header reader's, is put back.
++// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it.
+ const _: () = assert!(LEN_AT == 4 * ROOT && SUB_AT >= 4 * (ROOT + BLOCK));
+ const _: () = assert!(Lane::FIRST_CELL + Lane::CELLS + SPARE <= SUB);
+-const _: () = assert!(std::mem::offset_of!(Tree, perm) + 2 * MAX_ALPHA.next_multiple_of(16) <= std::mem::size_of::<Tree>());
++const _: () = assert!(Lane::ARRAYS.is_none());
+ 
+ // SAFETY: `parts` writes every root entry and every second-level cell that one leads to, as `Tree` wants them (`main.rs`
+ // compares them with `Plain`'s); `len` is the lengths themselves
+@@ -27,7 +26,6 @@
+     #[inline(never)]
+     fn build(&mut self, lens: &[u8], t: &mut Tree) {
+         self.lens.0[..lens.len()].copy_from_slice(lens);
+-        let used = t.used;
+         let all: *mut Tree = t;
+         // SAFETY: the assertions above, and one pointer to the whole of `t`
+         let made = unsafe {
+@@ -35,14 +33,16 @@
+                 root: all.cast(),
+                 sub: all.cast::<u8>().add(SUB_AT).cast(),
+                 lens: all.cast::<u8>().add(LEN_AT),
+-                limit: (&raw mut (*all).limit).cast(),
+-                base: (&raw mut (*all).base).cast(),
+-                perm: all.cast::<u8>().add(std::mem::offset_of!(Tree, perm)).cast(),
++                // (not wanted: `ARRAYS`)
++                limit: std::ptr::null_mut(),
++                base: std::ptr::null_mut(),
++                perm: std::ptr::null_mut(),
+             };
+             self.maker.parts::<Lane>(p, &self.lens, lens.len(), true, true)
+         };
+         // (as `Plain` panics)
+         let made = made.expect("lengths of 1 to 20");
+-        (t.min, t.alpha, t.used) = (made.min, lens.len() as u32, used);
++        (t.end, t.end_len) = made.end.unwrap_or((NO_END, 1));
++        t.alpha = lens.len() as u32;
+     }
+ }
+--- a/research/explorations/compressed-front-end/tables/with-lanes/src/main.rs
++++ b/research/explorations/compressed-front-end/tables/with-lanes/src/main.rs
+@@ -1,6 +1,6 @@
+ //! usage: cfe-tables-with-lanes RANDOM FILE.bz2... : `Quick`'s tables against the lanes' own slow builder's
+ //!        cfe-tables-with-lanes cost KIND TIMES : one set of lengths TIMES over, for callgrind; `shipped-KIND` by the shipped builder
+-use cfe_lanes::tree::{turn, Build, Plain, Tree};
++use cfe_lanes::tree::{turn, Build, Canon, Plain, Tree};
+ use cfe_tables::sets::{kraft, random, Rng};
+ use cfe_tables_with_lanes::Quick;
+ use std::hint::black_box;
+@@ -11,6 +11,14 @@
+     far.map(|e| ((e >> 8) as usize, 1 << (64 - (e & 255)))).all(|(at, n)| x.sub[at..at + n] == y.sub[at..at + n])
+ }
+ 
++/// Whether `walk` finds what libbzip2's arrays say: at every length's first and last codes and their neighbours, and at 1,024 more places
++fn symbols(x: &Tree, l: &[u8]) -> bool {
++    let c = Canon::new(l).0;
++    let ends = (1..=20u32).flat_map(|l| (-2..3).flat_map(move |k| [0, 1 << (20 - l) >> 1, (1 << (20 - l)) - 1].map(|low| (l, k, low))));
++    let near = ends.map(|(l, k, low)| ((i64::from(c.limit[l as usize]) + k) << (20 - l)) as u32 & 0xfffff | low);
++    near.chain((0..1024).map(|k: u32| k * 1021 & 0xfffff)).all(|b| x.walk(b) == c.walk(b))
++}
++
+ /// Sets that a hostile file may hold, and a sound one
+ fn cost(kind: &str, times: u32) {
+     let l: Vec<u8> = match kind.trim_start_matches("shipped-") {
+@@ -47,15 +55,13 @@
+             // SAFETY: `Quick` was made, so the processor has AVX2
+             unsafe { turn(&mut y.root) };
+         }
+-        let k = l.len();
+         for (what, same) in [
+             ("root", x.root == y.root),
+             ("lengths", x.len == y.len),
+             ("cells", cells(&x, &y)),
+-            ("limit", x.limit == y.limit),
+-            ("base", x.base == y.base),
+-            ("order", x.perm[..k] == y.perm[..k]),
+-            ("numbers", (x.min, x.alpha, x.used) == (y.min, y.alpha, l.len() as u8)),
++            ("end", (x.end, x.end_len) == (y.end, y.end_len) || (x.end, y.end) == (!0, !0)),
++            ("numbers", (x.alpha, x.used) == (y.alpha, l.len() as u8)),
++            ("symbols", symbols(&x, l)),
+         ] {
+             assert!(same, "{what} of {l:?}: {:x?}", x.root.iter().zip(&y.root).enumerate().find(|(_, (a, b))| a != b));
+         }

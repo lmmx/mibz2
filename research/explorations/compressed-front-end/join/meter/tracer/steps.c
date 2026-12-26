@@ -6,7 +6,7 @@
    request; a one-byte store at pad + id is the mark `id`, and mark 0 leaves the region.
 
    A record: address in bits 0-47, bytes in bits 48-55, kind in bits 56-63
-   (1 instruction, 2 load, 3 store, 4 modify, 5 mark). Checked against lackey: see check-tracer.sh. */
+   (1 instruction, 2 load, 3 store, 4 modify, 5 mark). Checked against lackey: see check-model.sh. */
 #include "pub_tool_basics.h"
 #include "pub_tool_tooliface.h"
 #include "pub_tool_libcassert.h"

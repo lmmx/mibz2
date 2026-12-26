@@ -83,7 +83,7 @@ out = ["Counts by Callgrind, one worker of the production pool, millions. U: see
 GUARDS = ["text", "cargo", "rustc", "records", "random", "runs", "pattern", "onebyte"]
 SETS = ["wikidata", "h06"] + sorted({s for a in arms for s, _ in C[a][0] if s not in FULL}, key=lambda s: (GUARDS.index(s.split()[0]), int(s.split()[1].split("-")[0])))
 for s in SETS:
-    here_ = [a for a in arms if (s, "256k") in C[a][0]]
+    here_ = [a for a in arms if (s, "256k") in C[a][0]] if (s, "256k") in C[base][0] else []
     if not here_:
         continue
     want = C[base][1][s, "256k"]

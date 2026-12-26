@@ -26,28 +26,27 @@ pub(super) struct Claims {
 }
 
 impl Claims {
-    /// `eof`: the input's bits; `on`: whether the lanes can run here
-    pub(super) fn new(bits: &[u64], eof: u64, on: bool) -> Self {
+    /// `eof`: the input's bits; `on`: whether the lanes can run here; `odd`: whether a block is not for them
+    pub(super) fn new(bits: &[u64], eof: u64, on: bool, odd: impl Fn(u64) -> bool) -> Self {
         let mut left = vec![0; bits.len() + 1];
+        let long = |i: usize| bits.get(i + 1).unwrap_or(&eof).saturating_sub(bits[i]) >= FULL;
         if on {
-            let mut end = eof;
-            for (i, &bit) in bits.iter().enumerate().rev() {
-                left[i] = left[i + 1] + u32::from(end.saturating_sub(bit) >= FULL);
-                end = bit;
+            for i in (0..bits.len()).rev() {
+                left[i] = left[i + 1] + u32::from(long(i) && !odd(bits[i]));
             }
         }
         let mut claims = Claims {
             left,
             before: Vec::with_capacity(bits.len() + 1),
         };
-        // Pairs leave the queue twice as fast as single blocks and are planned half as often. Where a writer flushes there is a tiny
-        // block after most full ones, and a window of so many candidates holds only a pair a worker: whoever is done first
-        // would wait for the first in the queue. So a tiny block behind a full one does not count, and the window is as many full
-        // blocks as it is where nobody flushes. Any other counts as ever: few bits can hold many bytes.
+        // Where a writer flushes there is a tiny block after most full ones, and four candidates a worker are then no more than a
+        // pair a worker: whoever is done first would wait until the first in the queue is planned. So a tiny block behind a full one
+        // does not count, and the window is as many full blocks as it is where nobody flushes. Everything else counts as ever, for few
+        // bits can hold many bytes.
         let mut n = 0;
         for i in 0..=bits.len() {
             claims.before.push(n);
-            let free = LANES == 2 && i > 0 && i < bits.len() && claims.full(i - 1) && !claims.full(i);
+            let free = LANES == 2 && i > 0 && i < bits.len() && claims.full(i - 1) && !long(i);
             n += u32::from(!free);
         }
         claims
@@ -56,6 +55,12 @@ impl Claims {
     /// Whether the lanes take candidate `i`
     pub(super) fn full(&self, i: usize) -> bool {
         self.left[i] != self.left[i + 1]
+    }
+
+    /// Whether candidate `i` is one of the tiny blocks that the window does not count. Those have buffers of their own: from one heap all
+    /// of them would grow to a full block's size
+    pub(super) fn small(&self, i: usize) -> bool {
+        self.before[i] == self.before[i + 1]
     }
 
     /// How far candidate `i` is past candidate `front`, as the window counts it: at most `i - front`

@@ -1,0 +1,26 @@
+[package]
+name = "cfe-counterexamples"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# Inputs that once broke a kernel here, or that a proof says are the hardest there are. Each is a test that must hold for the kernels as they stand.
+
+[dependencies]
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+cfe-lanes = { path = "../lanes" }
+cfe-tables = { path = "../tables" }
+cfe-tables-with-lanes = { path = "../tables/with-lanes" }
+cfe-kern = { path = "../kern" }
+
+# (arithmetic that wraps where it should not is a panic: the first of these faults shows no other way)
+[profile.test]
+opt-level = 3
+overflow-checks = true
+debug-assertions = true
+
+[profile.release]
+overflow-checks = true
+debug-assertions = true
+
+[workspace]

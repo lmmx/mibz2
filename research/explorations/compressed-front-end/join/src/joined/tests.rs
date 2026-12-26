@@ -1,9 +1,9 @@
 //! Each part of the joined front end against the shipped stage whose place it takes.
 use super::dense::Way;
-use super::front::{able, has_all_bytes};
+use super::front::able;
 use super::quick::Quick;
 use super::tree::{Build, Plain, Tree};
-use super::{Front, Job, LANES};
+use super::{all_bytes, Front, Job, LANES};
 use crate::bits::Bits;
 use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
 use crate::runs::ranks::{self, Ranks};
@@ -139,7 +139,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
     let mut rng = Rng(0x0dd_ba11);
     let mut front = Front::new(k).expect("able");
     let mut pool = Vec::new();
-    let (mut taken, mut refused, mut wides) = (0, 0, 0);
+    let (mut taken, mut refused, mut wide) = (0, 0, 0);
     for case in 0..60 {
         let (enc, at) = two(&mut rng);
         for turn in 0..30 {
@@ -171,12 +171,11 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
                     let want = &want[usize::from(job.bit != at[0].0)];
                     if same(&got[n], want, &format!("case {case}.{turn}, order {order}, job {n}")) {
                         taken += 1;
+                        wide += usize::from(all_bytes(&d, job.bit));
                     } else {
                         // (a sound block that the lanes leave to the shipped stage is allowed, and rare)
                         refused += usize::from(want.is_none());
-                        let wide = has_all_bytes(&d, job.bit);
-                        wides += usize::from(wide && want.is_some());
-                        assert!(want.is_none() || turn > 0 || wide, "case {case}: a whole block not taken");
+                        assert!(want.is_none() || turn > 0, "case {case}: a whole block not taken");
                     }
                 }
                 pool.extend(got.into_iter().flatten().map(|g| g.0.syms));
@@ -185,7 +184,7 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
         }
     }
     assert!(taken > 1_000 && refused > 1_000, "{taken} taken, {refused} refused");
-    assert!(wides > 30, "{wides} with all bytes");
+    assert!(wide > 100, "{wide} with all bytes");
 }
 
 #[test]
@@ -203,15 +202,15 @@ fn a_block_of_all_bytes_is_known_by_its_header() {
                 d[i + 1] |= w as u8;
             }
             let bit = 32 + lead as u64;
-            assert_eq!(has_all_bytes(&d, bit), kinds == 256, "{kinds} values, {lead}");
+            assert_eq!(all_bytes(&d, bit), kinds == 256, "{kinds} values, {lead}");
             if kinds == 256 {
                 // each of the 272 bits counts, and the end of the input is seen
                 let i = (bit + 105) as usize + rng.below(272);
                 d[i / 8] ^= 128 >> (i % 8);
-                assert!(!has_all_bytes(&d, bit), "bit {i}");
+                assert!(!all_bytes(&d, bit), "bit {i}");
                 d[i / 8] ^= 128 >> (i % 8);
                 d.truncate((bit as usize + 105 + 271) / 8);
-                assert!(!has_all_bytes(&d, bit), "cut");
+                assert!(!all_bytes(&d, bit), "cut");
             }
         }
     }

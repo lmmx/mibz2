@@ -7,8 +7,8 @@ loops, 7 the joined decoder's tables, 2 the front, 3 the constructor, 4 finish; 
   joined FILE LEVEL TRACED CLAIM...
 
 A claim is one or more first bits joined by `+`. The joined decoder reads a claim's first and last block in two lanes, plans all of its
-blocks, and then finishes them; the shipped one plans and finishes each in turn. The last TRACED claims are marked for the tracer. The same
-program with CFE_TRACE unset checks every block's CRC, traced or not.
+blocks, and then finishes them; the shipped one plans and finishes each in turn. The last TRACED claims are marked for the tracer. With CFE_FRONT_ONLY set
+the constructor and the finish are run but not traced (the tracer keeps 60 million instructions). The program checks every block's CRC, traced or not.
 """
 import pathlib
 import re
@@ -28,10 +28,15 @@ def edit(path, *changes):
 shipped = (pathlib.Path(__file__).resolve().parents[2] / "shipped/make.py").read_text()
 # the marks themselves, from there
 marks = shipped[shipped.index("pub mod cfe {"):shipped.index("    /// A block's symbols as the front reads them")]
+assert marks.count("    pub fn mark(id: u32) {\n") == 1
+marks = marks.replace("    pub fn mark(id: u32) {\n", """    pub fn mark(id: u32) {
+        static FRONT: std::sync::LazyLock<bool> = std::sync::LazyLock::new(|| std::env::var_os("CFE_FRONT_ONLY").is_some());
+        let id = if id > 2 && id < 5 && *FRONT { 0 } else { id };
+""")
 
 if joined:
     walk = '''        let claim = Claim { first: 0, last: at.len() - 1 };
-        let claims = Claims::new(&at, u64::MAX, true);
+        let claims = Claims::new(&at, u64::MAX, true, |_| false);
         let mut read = d.read(data, &at, &vec![level; at.len()], &claims, claim, k);
         let mut plans = Vec::new();
         for (i, &bit) in at.iter().enumerate() {
