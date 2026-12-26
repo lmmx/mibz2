@@ -46,7 +46,7 @@ for t in python3 cargo tar git objdump; do
 done
 git cat-file -e "$PIN^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
 
-stamp=$(cat "$here"/probe/*.rs "$here"/patches/*.patch | sha256sum | cut -c1-12)
+stamp=$(cat "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch | sha256sum | cut -c1-12)
 digest() { (cd "$1" && find src -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64); }
 dir() { echo "$W/src-$2-$1-$stamp"; } # ARM VARIANT
 stage() {                            # ARM VARIANT
@@ -62,8 +62,7 @@ stage() {                            # ARM VARIANT
   for p in $(patches_of "$1"); do
     git -C "$d" apply "$here/patches/$p.patch"
   done
-  mkdir "$d/examples/bracket"
-  cp "$here/probe/bracket.rs" "$d/examples/bracket/mod.rs"
+  cp -r "$here/probe/bracket" "$d/examples/"
   cp "$here/probe/$(probe_of "$1").rs" "$d/examples/"
   touch "$d/.staged"
 }
@@ -139,7 +138,7 @@ finish() {
 trap finish EXIT
 
 git rev-parse HEAD | tee "$O/commit.txt"
-{ echo "$PIN $variant"; sha256sum "$here"/patches/*.patch "$here"/probe/*.rs "$here"/*.py; } | tee "$O/pins.txt"
+{ echo "$PIN $variant"; sha256sum "$here"/patches/*.patch "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/*.py; } | tee "$O/pins.txt"
 { rustc -vV; cargo -vV; } > "$O/toolchain.txt"
 {
   uname -r

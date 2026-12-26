@@ -41,6 +41,18 @@ def main():
         got = [(r["build"], r["arm"], r["corpus"]) for r in rows if r["phase"] == phase]
         assert sorted(got) == sorted(plan.verifications(grid)), phase
     assert len({r["fnv64"] for r in rows if r["phase"] == "verify"}) == 1, "the arms disagree"
+    if grid == "lifecycle":
+        # A machine under eight cores never takes the direct route by itself, so it is asked for by name.
+        want = next(r["fnv64"] for r in rows if r["phase"] == "verify")
+        with open(bins) as f:
+            exes = json.load(f)
+        for name, exe in exes.items():
+            for threads in ("1", "3", "10"):
+                go = [exe, small, threads, "--direct", "--verify"]
+                r = json.loads(
+                    subprocess.run(go, capture_output=True, text=True, check=True).stdout
+                )
+                assert r["direct"] and not r["refused"] and r["fnv64"] == want, (name, threads, r)
     if grid == "smt":
         for r in rows:
             if r["phase"] == "machine" or r["arm"] == "ship":

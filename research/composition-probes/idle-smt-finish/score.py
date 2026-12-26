@@ -56,7 +56,8 @@ def number(v):
 def shape_faults(grid, r):
     """What is wrong with a record of an arm that says how it was run"""
     if grid == "lifecycle":
-        return [] if r.get("threads") == plan.CORES else [f"{r.get('threads')} threads"]
+        bad = [] if r.get("threads") == plan.CORES else [f"{r.get('threads')} threads"]
+        return bad + (["the tests' entry, not decode_parallel"] if "direct" in r else [])
     if r.get("asked") != plan.CORES:
         return [f"asked for {r.get('asked')}"]
     if r["arm"] == "ship":

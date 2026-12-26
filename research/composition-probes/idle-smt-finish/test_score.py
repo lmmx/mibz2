@@ -166,6 +166,7 @@ def refusals():
         rows = drop(1, phase="time", corpus="x4", arm=arm)(copy.deepcopy(GOOD[grid]))
         assert score.score(grid, rows)["verdict"] != "INVALID"
     invalid("lifecycle", "eight threads", put("threads", 8, **time), "8 threads")
+    invalid("lifecycle", "the tests' entry", put("direct", True, **time), "not decode_parallel")
     for name, edit, says in [
         ("not pinned", put("pinned", 19, phase="time", arm="sib10"), "pinned"),
         ("pretended", put("pretend", True, phase="time", arm="sib10"), "pretended"),

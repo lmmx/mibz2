@@ -88,7 +88,8 @@ fn main() {
             "{n} cores of two CPUs are needed: {cores:?}"
         );
     }
-    let shadow = (shadows != 0).then(|| Shadow::prepare(&data, n).expect("plan the shadows' blocks"));
+    let shadow =
+        (shadows != 0).then(|| Shadow::prepare(&data, n).expect("plan the shadows' blocks"));
     let placed = AtomicUsize::new(0);
     let start = |role: Role, id: usize| {
         if pinned {
@@ -97,8 +98,14 @@ fn main() {
         }
     };
     let (s, r) = bracket::measure(verify, || {
-        decode_split(&data, n, finish, shadow.as_ref().map(|s| (s, shadows)), &start)
-            .expect("the split pool refused this input")
+        decode_split(
+            &data,
+            n,
+            finish,
+            shadow.as_ref().map(|s| (s, shadows)),
+            &start,
+        )
+        .expect("the split pool refused this input")
     });
     println!(
         "{{{s},\"asked\":{n},\"pretend\":{pretend},\"planners\":{},\"finishers\":{finish},\"shadows\":{shadows},\"pinned\":{},\"blocks\":{},\"finished_by_finishers\":{},\"plan_ns\":{},\"finish_ns\":{},\"shadow_ns\":{},\"shadow_blocks\":{},\"shadow_bytes\":{}}}",

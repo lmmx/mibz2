@@ -8,7 +8,7 @@ SETTLE_S = 2.0
 PRESPIN_MS = 100
 CORES = 10
 
-# corpus: (decoded bytes, the checksum of them that probe/bracket.rs takes); the values are #4104's
+# corpus: (decoded bytes, the checksum of them that probe/bracket/mod.rs takes); the values are #4104's
 CORPORA = {
     "x4": (838_800_784, "d5cc8377f4962d85"),
     "x1": (209_700_196, "38e3c98a3b10adaa"),
