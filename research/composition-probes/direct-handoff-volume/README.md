@@ -19,8 +19,10 @@ removes work at a handoff inside the decoder.
   One long interruption can cost more than the ordinary tail.
   In the [recorded orders](GATE.md) workers could run out of
   eligible jobs before the last plan even started. At request ten
-  this occurred at 12–25 of 1,724 fronts per ×4 order. The time
-  lost on the workstation is unknown.
+  this occurred at 12–25 of 1,724 fronts per ×4 order. The
+  [blocking plans](POSITION.md) span 125 of 233 Program positions
+  in one copy. On the long distinct prefix large runs held the
+  front in 38 of 41 cases. Time lost on the workstation is unknown.
 * [Eight versus ten direct workers](WIDTH.md) in an older build
   cost 10.6–12.1 ms over ideal scaling. The shell and child clocks
   disagree on what to charge to the CPU proxy. The split is unknown.
