@@ -1,0 +1,13 @@
+layout	fn	objdump_sha256	lines	ymm	xmm	vpshufb	tzcnt
+D	ranks::front	470f8e989ae87b21e5785cfbdfc27edb94ace97a783d2f9c20d7b49531eaed89	2227	1167	73	4	3
+D	eliminate_narrow_bm8_avx2	2d9cdb8f1a31a599ee61ebae203ddb097f20842a462ac9233a25ea51ae40e553	301	4	0	0	0
+D	wire_fwd_edges_aa::<1008, 1024>	dae9f033815e43bdd939dc3367ed20609dd67b1ec3ed898ef79b3c6e385ae87a	396	0	62	0	0
+D	rank_nodes_from_edges	117abd917b00478c2b9f41924f572ee0737ab392a8c3c7aeb0ca014138479a48	532	0	3	0	0
+D	run_out_u16_const_bits::<17, 12>	a2f80b10c86bda054ceea4922b392a3666fa0e386b4e8103013bfb302396719b	553	0	71	0	0
+D	run_out_u16_const_bits::<18, 12>	938ae3da087e31bff5dc5602560476ae2084ebff0bc5dbca8ada509d230b8e9c	553	0	71	0	0
+J	ranks::front	4f9fa0a0a86c77915341e35429f9e5c35c1b0a25b599c7d725c2e45065da12d4	2255	1167	73	4	3
+J	eliminate_narrow_bm8_avx2	1488bbebf237781f76eef87cbad8e1d6ccd7fc4e5bb8f80bb21ed728a38e0eb7	333	4	0	0	0
+J	wire_fwd_edges_aa::<1008, 1024>	cc3b4c83399bfe15640a2453f554ef07750a6c171092f79243c2079b3e1c0682	420	0	62	0	0
+J	rank_nodes_from_edges	ecec0c3b85b13e806aaadd7831d2bec2fef9143f6ea4fc239b672de39f26d4d0	559	0	3	0	0
+J	run_out_u16_const_bits::<17, 12>	61ab5e9c96bb5e433204a8904a50292c3f5d1ab03aa0f078edc969ce7c65c0b4	604	0	71	0	0
+J	run_out_u16_const_bits::<18, 12>	7f26ef4c45b4b65785efb46b9d2a4ddaaf7fcafd63318cc4c4a26df5bf89790b	572	0	71	0	0

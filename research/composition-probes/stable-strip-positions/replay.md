@@ -187,3 +187,42 @@ python3 -B "$P/p4.py" "$W" "$W/e7-check"
 
 Run the corresponding library and ×4 assertions in each whole
 export with the same flags and four-CPU affinity used above.
+
+## Z3
+
+Repeat the E7 commands replacing arm names and directories with
+`z3`, except for the result readers which take different arguments.
+At the same three boundaries use
+
+```sh
+python3 -B "$P/z3_results.py" "$W" "$W/z3-check" census
+python3 -B "$P/z3_results.py" "$W" "$W/z3-check" training
+python3 -B "$P/z3_audit.py" "$W" "$W/z3-check"
+python3 -B "$P/z3_results.py" "$W" "$W/z3-check" workers
+python3 -B "$P/z3_bm8.py" "$W" "$W/z3-check"
+```
+
+The last script uses the checked-in P0/Z3 elimination totals and
+requires disassembly of both worker and simulation binaries.
+
+## P9
+
+Independent check on the new upstream pin recorded in `build.py`.
+Use the same census, simulation and whole procedures as above.
+
+```sh
+for L in D J; do
+    for M in census sim whole; do python3 -B "$P/build.py" "$W" r4027 "$M" "$L"; done
+    for src in wiki h06; do
+        stem="$W/r4027-$L-$src"
+        "$W/bin/r4027-census-$L" visit "$W/$src.bz2" "$W/$src.raw" 0 18446744073709551615 > "$stem.tsv" 2> "$stem.path"
+    done
+    for src in wiki x4 h06; do
+        "$W/bin/r4027-whole-$L" whole "$W/$src.bz2" "$W/$src.raw" 10 > "$W/r4027-$L-$src.whole" 2>&1
+    done
+    bash "$P/simulate.sh" "$W" r4027 "$L" 217
+done
+python3 -B "$P/profile.py" "$W" r4027 217 117 "$W/p9-check"
+python3 -B "$P/score.py" "$W/p9-check"
+python3 -B "$P/p9.py" "$W" "$W/p9-check"
+```

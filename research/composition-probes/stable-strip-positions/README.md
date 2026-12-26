@@ -326,3 +326,4 @@ to price taking work out while keeping the original elimination loop.
 [literal-only differences](P8.md) and the next [30 prices](round2.md).
 
 - [Z3 provisional gaps](Z3.md), [later default check after #4027](P9.md).
+- [H10 exact matches in both orientations](H10.md).
