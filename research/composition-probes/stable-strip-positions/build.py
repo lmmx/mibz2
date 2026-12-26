@@ -119,7 +119,7 @@ def export(src, mode, arm):
     if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
-    elif arm in ("l14","l14x"):
+    elif arm in ("l14","l14x","l17","l17x"):
         import one_pass
         one_pass.apply(src,change,append,mode,arm.removesuffix("x"))
         if arm.endswith("x"):

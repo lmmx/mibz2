@@ -16,7 +16,7 @@ export(src, "whole", "s10" if a.arm=="s10h" else a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
-elif a.arm == "l14":
+elif a.arm in ("l14","l17"):
     import one_pass
     one_pass.tests(src,change,append)
     section="rank_prefix_tests"
