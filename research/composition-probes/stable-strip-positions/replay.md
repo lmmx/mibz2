@@ -311,3 +311,7 @@ additional `python3 -B "$P/properties.py" "$W" s10h "$L"` for
 the matched-length check. The armed source, simulator and worker
 are still `s10`. At the recorded addresses run
 `python3 -B "$P/s10_scan.py" "$W" "$result"` on the paid profiles.
+Save the two s10h logs as `$W/s10h-prop-$L.log` with stderr and
+stdout combined, then run
+`python3 -B "$P/seal_lengths.py" "$W" "$result"` to match the old
+reference fingerprints and check the warm vs cold explanation.
