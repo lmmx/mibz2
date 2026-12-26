@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
 
 # Use the existing band order to delete the AA reconstruction
 
@@ -29,3 +29,19 @@ on every block, fault differential and 99,837 generated columns.
 STOP. Eliminating even all the new loop's stack accesses and
 excess vector instructions leaves a 20–22 instruction deficit per
 step. Next price ways to preserve the original contact loop.
+
+P5–P8 found that 140,504 exact whole-strip matches could remove
+21.33% of the training contacts. Every vanished band boundary
+separated two literals with the same translation. Priced another
+30 designs at f9f9d4b2f. Z3 borrowed the triples and issued both
+gap slots provisionally. One slot still branches. The unchanged
+elimination entry acquired 6.26 million instructions with stack
+operands. Held worker +0.22% D and +0.24% J against −0.6%.
+STOP. P9 at upstream 1e842bc17 after #4027 matched all block
+records, middle −0.0054% D and +0.0125% J. Control stays fixed.
+
+H10 (53318b54d) uses the dormant arena to detect exact incidences
+by two full tags derived from strip position and stable byte
+order. Strict AA representation failure on block 1, both layouts.
+Next check whether the changed range cover changes actual rows,
+edits or bytes, and charge the full cost of discovery and traversal.
