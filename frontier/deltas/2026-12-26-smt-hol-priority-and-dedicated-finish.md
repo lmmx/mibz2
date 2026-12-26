@@ -1,10 +1,7 @@
----
-date: 2026-12-26
 claim: decoder-composition--smt-hol-priority-and-dedicated-finish
-status: done
-agent: antigravity
-branch: research/smt-hol-priority-and-dedicated-finish
----
+by: antigravity
+outcome: partial
+evidence: branch `research/smt-hol-priority-and-dedicated-finish` (`research/composition-probes/smt-hol-priority-and-dedicated-finish/results/replay-summary.txt`, `results/verify-output.txt`, `findings.tsv`, `MINIMAL_I9_MATRIX.md`); anchored on `origin/evidence` `042915f9538763ca5525e49e6038dc46aa42d78d` (`ten-worker-memory-traffic/run-20261226T191212Z.tar.gz`) and `0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv`
 
 # SMT 14–20T: v0.5.38-anchored replay, `10P+8F/10F` shift, terminal Condvar bug fix, and minimal i9 matrix
 
