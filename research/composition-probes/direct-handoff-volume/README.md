@@ -93,11 +93,13 @@ of worker cleanup could finish after return.
 
 The [older reuse comparisons](LIFETIME.md) separate a roughly 2 ms
 change in uncovered time on the first ×4 call from costs of faulting
-and disposing of output on later calls. The [worker reuse trial](T-CHECKS.md)
+and disposing of output on later calls. [Matching the controls](COLD.md)
+accounts for 3.21 of 5.03 ms in the older public call. The same
+switches added 2.91 ms of CPU per place. The [worker reuse trial](T-CHECKS.md)
 passed its local screen in both layouts. Older i9 data shows how extra
 CPU could consume its benefit.
 
-## State at 06:21 UTC, 26 December
+## State at 06:53 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
