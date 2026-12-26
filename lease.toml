@@ -11,4 +11,4 @@ question = "For 10P+F (F=4..10) Finish-only SMT helpers on i9-10900K (distinct f
 draws_on = ["0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/PLAN_I9.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/candidate_smt.rs", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous.rs", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous/budget.rs"]
 checkpoint = "research/smt-finish-backpressure"
 base = "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0"
-released = false
+released = true
