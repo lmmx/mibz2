@@ -1,0 +1,12 @@
+[package]
+name = "bcsc-kernel"
+version = "0.1.0"
+edition = "2021"
+
+[profile.release]
+debug = 1
+opt-level = 3
+
+[features]
+default = []
+no-rope = []
