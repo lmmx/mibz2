@@ -2968,3 +2968,144 @@ from the overflow treatment. No new time sample. #4101 is
 unchanged at 2622ecdb078c with eight successful workflow runs
 and no review, checked at 10:59. The research lease remains
 live and separate.
+
+## F30c before counting the baseline editor, 11:12 UTC
+
+[349bc178c](https://github.com/lmmx/mibz2/commit/349bc178c1cf98e80344818750450cf45de03f3c)
+records the two forecasts and initial results. For the paid
+editor compare both F17 Offset AOT binaries. The previous
+[partial comparison](spill_edit.py) covered the suffix
+choices and source lookup but omitted the count application
+loop, including the cold bounds exits. The first source and
+D listing show separate paths for no intervening copy, a
+count of 0, 1 or more than 1, and the final operation.
+Enumerate those classes through the first common tail,
+including the final-row exception. Mark the two append
+helpers and any copy or fill call. Exclude growth and
+refusal, keep the caller's cost only. Never grant any new
+credit for fewer allocations or capacity.
+
+Forecast at least 130 ordinary issued instructions per
+training command under this convention, with the two
+layouts within 15% of each other. Expect more than half
+of the full issued budget to belong to repeated commands
+using exact matching. Only a fraction is avoidable. Every
+edge store, length check, stop, previous value and rollback
+entry remains. Keep the common ordered-search and original
+guard work separately. An unknown additional cost in a
+selected arm cannot earn credit. Prepare a charge against
+all repeated and non-repeated users on the training split,
+including setup of dead words and any extra offset pressure.
+
+## F30c result and F31 before prices, 11:17 UTC
+
+The [fourteen routes](results/f30/editor.json) partition entry,
+source, processing, continuing or final row, and the two slot
+types. They include the call site for every recurring memcpy,
+memset and vector append. The hit loop alone ranges from 43 to
+83 slots in D, 44 to 86 in J. [All training](results/f30/body-train.json)
+gives 184.88 and 194.09 mean instructions per command. Exact
+adjacent matches cover 79.07% and 79.02% as counted. All F30c
+forecasts met. Both [pre-edit source witnesses](results/f30/values.jsonl)
+and every replay agree. The c07 and c06 differences of 5,667
+and 5,949 equal outputs with different operations all have the
+same explanation, a zero count. All 857 extra hits on training
+produce empty words.
+
+**F31 frozen ranking method.** Start with the existing F18
+Offset, without any cap, page or CRC change. Price at least
+twenty distinct strategies using only training scripts and
+sources. Charge each lookup on a nonmatch and on the first
+command as well, all metadata, skipped-end checks, alignment
+changes, any repeated proof of equality and any rollback
+work. One source does not imply one answer. Compare exact
+orders and positions, or final bytes, without probabilistic
+equality. Every original hit validation must still hold. No
+recovery of the four fallback Programs in training. No change
+to ordinary admission. Preserve every logical edit, including
+refusal after the limit and exactly one logged edge per row.
+
+Value ordinary edit-loop work using the F30c caller counts and
+the prior byte rates, with a reserved 30 issued slots per saved
+row for the edge log, length, logical stop and ordinary loop.
+Include no savings from the internals of a helper beyond its
+priced copy payload. Credit only actual physical slot savings,
+initialized heads, and edited-seed work on fast Programs. No
+credit for allocation or raw seed time. Cap positive savings
+at 85%, as in F28. Apply all new costs without a discount,
+including detection, alias pressure and branch exposure.
+Use the same 0.60 miss cost and high case of 1.00, plus a
+separate gross stress on the full ledger. A pre-application
+or validation change needs explicit protection against compiler
+drift. Include a reserve on every relevant row, then debit
+excess in a later screen. Require positive total and positive
+increment on D and J, and no lost read or product coverage.
+
+Expect over half the best-case opportunity to come from the
+editor and its payload. Expect a streaming singleton treatment
+with zero ignored to be among the best three strategies. The
+best weaker training increment over Offset should be +0.02
+to +0.13 ms. Rank each distinct strategy by the weaker layout,
+then stronger, then lower scratch, then ID. Take the best two
+eligible strategies and a third only if its weaker increment
+is at least 85% of the best and still positive at full miss
+exposure. Publish prices and selection before any trial. Keep
+the held test closed until then. Report the external probe
+costs separately. One existing i9 submission remains unchanged.
+
+## F31 choice and F32 freeze, 11:25 UTC
+
+[42 options](REUSE-PRICES.md), nine strategies. The weaker
+training estimates are +0.06520 NextZero, +0.06510 OneElseFull
+and +0.06444 PriorZero, ms beyond Offset on x4. All three
+meet the frozen selection rule. The editor and payload give
+59.5% of the first opportunity. The initial independent
+[auditor](reuse_audit.py) printed the first 90 costs, then
+stopped on an absent key for zero removed products. c07
+and c06 both have zero. Fixed only the report to print
+zero, repeated the audit and confirmed all 96 cells, the
+top three physical counts and the ranking. The first two D
+[OmitPair binary checks](results/f29/omitpair-d.json) also
+match all ten streams and 425 mutations.
+
+**F32 before held counts or code.** Build only NextZero,
+OneElseFull and PriorZero. Apply to the same F17 Offset,
+maintaining the full separate return walk and physical
+placement of each original short return. Expect the number
+of physical pairs to drop by 65–95% of edited rows on held.
+Forecast unchanged final lengths and marks, no lost active
+Program, no read change, and 0.1 to 1.2 percentage points
+more product coverage on held. Expect at least one of the
+three to save more than 20,000 polynomial products on held,
+and the mixed case to save the most physical slots across
+the eight external streams. Keep the earlier cost rates.
+Every decline, corruption and rollback must agree with
+stock, including late decline after matched operations.
+
+Forecast the same page, exact, record, raw seal, seed and
+CRC costs. The previous command key can extend the lifetime
+of state more than the post-commit loop. Expect one repeat
+path below 75 issued instructions per additional one-hit row,
+and at least one of the three above budget on unmatched work.
+The weaker held increment of the leader should be positive
+and less than +0.10 ms after compiler charges. To survive,
+require positive total and increment on training and held
+in both layouts and no lost coverage. Report the high case
+and stress. Do not increase credit from any unexpected
+instruction reduction. Account separately for the retained
+work before applying edits, the ordinary non-reused branch,
+the repeat branch and changes elsewhere. Use the F31 reserves
+for the corresponding rows. If allocations, earlier searches,
+guard work or an unpriced helper introduce a material unknown,
+identify the remaining budget and leave it unqualified.
+
+For each, require the same ten fixtures, each block and x4,
+mutants, edges, refusal and capacity cases under both layouts
+and both AOT and portable. Compare tape and seed savings from
+a pre-edit oracle with actual physical counts on every row
+of the block report. Assert actual byte and length identities
+at every use. Include mixed multi-hit near-matches, incoming
+letters at zero and positive counts, changing row numbers,
+long counts, a hit after a repeat, the logical stop, cold
+recovery and a final guard failure. Ordinary checked Rust
+only. No change to the one pending hardware comparison.

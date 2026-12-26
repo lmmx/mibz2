@@ -103,6 +103,17 @@ three streams. Test both constructions. Preserve a separate
 limit on logical edited rows even if the physical number
 of new entries shrinks.
 
+The [source witnesses](results/f30/values.jsonl) agree in
+both layouts. Replay with a zero count normalizing only the
+letter closes all 857 gaps on [training](results/f30/values-train.json),
+all 5,667 on [c07](results/f30/values-c07.json) and all
+5,949 on [c06](results/f30/values-c06.json). On training
+those extra opportunities are empty edits. A subsequent
+three-byte check could be local for 1,355 of 1,557 repeated
+large counts, but a guard that requires a look across the
+edge cannot share that proof. The [next list](REUSE-PRICES.md)
+keeps every existing validation.
+
 ## Reproduce
 
 Run the control and F27 trace first. Using the shell variables

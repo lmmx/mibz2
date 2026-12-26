@@ -1,0 +1,16 @@
+train D 42 costs, physical counts, coverage, exposure and stress agree
+train J 42 costs, physical counts, coverage, exposure and stress agree
+42 options 9 positive strategies
+train NextZero 5760 77256 0.06520186 0.0673184
+train OneElseFull 5836 77256 0.06509518 0.06724229
+train PriorZero 5760 77256 0.06444146 0.06655801
+c07 D 3 costs, physical counts, coverage, exposure and stress agree
+c07 J 3 costs, physical counts, coverage, exposure and stress agree
+c07 NextZero 20745 0 0.01864397 0.02176044
+c07 OneElseFull 21280 0 0.01880109 0.0220042
+c07 PriorZero 20745 0 0.01456005 0.01767652
+c06 D 3 costs, physical counts, coverage, exposure and stress agree
+c06 J 3 costs, physical counts, coverage, exposure and stress agree
+c06 NextZero 23010 0 0.02411675 0.02752493
+c06 OneElseFull 23206 0 0.02311663 0.02655473
+c06 PriorZero 23010 0 0.02092943 0.02433761

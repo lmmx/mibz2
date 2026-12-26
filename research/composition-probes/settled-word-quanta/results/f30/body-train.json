@@ -1,0 +1,178 @@
+{
+ "D": {
+  "all": {
+   "branches": 203975,
+   "calls": 17003,
+   "freq": {
+    "copy-many": 89,
+    "copy-one": 144,
+    "copy-zero": 3642,
+    "last": 117,
+    "long": 2155,
+    "more": 6253,
+    "normal": 4215,
+    "row": 6370,
+    "short": 4168,
+    "skip-many": 299,
+    "skip-one": 146,
+    "skip-zero": 2128,
+    "start": 117,
+    "wide": 2202
+   },
+   "ops": 1177697,
+   "stack": 216956
+  },
+  "exact": {
+   "branches": 158936,
+   "calls": 13866,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3472,
+    "last": 58,
+    "long": 2056,
+    "more": 4921,
+    "normal": 2923,
+    "row": 4979,
+    "short": 2877,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 1154,
+    "wide": 2102
+   },
+   "ops": 931221,
+   "stack": 172272
+  },
+  "sha": "68d96a64bd161e22d6320a9726a3ee0b4db2f97bc7cbe580a2b9d00a333fe609",
+  "single": {
+   "branches": 155820,
+   "calls": 13562,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3320,
+    "last": 58,
+    "long": 1980,
+    "more": 4845,
+    "normal": 2923,
+    "row": 4903,
+    "short": 2877,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 1154,
+    "wide": 2026
+   },
+   "ops": 912145,
+   "stack": 168700
+  },
+  "zero": {
+   "branches": 186297,
+   "calls": 15580,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3472,
+    "last": 79,
+    "long": 2056,
+    "more": 5757,
+    "normal": 3780,
+    "row": 5836,
+    "short": 3734,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 2011,
+    "wide": 2102
+   },
+   "ops": 1076785,
+   "stack": 198003
+  }
+ },
+ "J": {
+  "all": {
+   "branches": 203975,
+   "calls": 17003,
+   "freq": {
+    "copy-many": 89,
+    "copy-one": 144,
+    "copy-zero": 3642,
+    "last": 117,
+    "long": 2155,
+    "more": 6253,
+    "normal": 4215,
+    "row": 6370,
+    "short": 4168,
+    "skip-many": 299,
+    "skip-one": 146,
+    "skip-zero": 2128,
+    "start": 117,
+    "wide": 2202
+   },
+   "ops": 1236344,
+   "stack": 216956
+  },
+  "exact": {
+   "branches": 158936,
+   "calls": 13866,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3472,
+    "last": 58,
+    "long": 2056,
+    "more": 4921,
+    "normal": 2923,
+    "row": 4979,
+    "short": 2877,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 1154,
+    "wide": 2102
+   },
+   "ops": 976908,
+   "stack": 172272
+  },
+  "sha": "68d96a64bd161e22d6320a9726a3ee0b4db2f97bc7cbe580a2b9d00a333fe609",
+  "single": {
+   "branches": 155820,
+   "calls": 13562,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3320,
+    "last": 58,
+    "long": 1980,
+    "more": 4845,
+    "normal": 2923,
+    "row": 4903,
+    "short": 2877,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 1154,
+    "wide": 2026
+   },
+   "ops": 957072,
+   "stack": 168700
+  },
+  "zero": {
+   "branches": 186297,
+   "calls": 15580,
+   "freq": {
+    "copy-many": 80,
+    "copy-one": 136,
+    "copy-zero": 3472,
+    "last": 79,
+    "long": 2056,
+    "more": 5757,
+    "normal": 3780,
+    "row": 5836,
+    "short": 3734,
+    "skip-many": 140,
+    "skip-one": 73,
+    "skip-zero": 2011,
+    "wide": 2102
+   },
+   "ops": 1130164,
+   "stack": 198003
+  }
+ }
+}
