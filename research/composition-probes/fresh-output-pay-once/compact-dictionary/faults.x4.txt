@@ -1,0 +1,8 @@
+wikidata-x4.bz2 call 1 d less stock -1327 +- 59 (base 15827.0) rss MB -5.1 +- 0.2
+wikidata-x4.bz2 call 1 db less b2 -1442 +- 53 (base 15854.5) rss MB -5.5 +- 0.2
+wikidata-x4.bz2 call 1 df less fp -1485 +- 77 (base 9893.5) rss MB -5.7 +- 0.3
+wikidata-x4.bz2 call 1 dc less fpb -1549 +- 100 (base 9869.5) rss MB -6.0 +- 0.4
+wikidata-x4.bz2 call 2 d less stock -128 +- 134 (base 17547.0) rss MB -4.9 +- 0.4
+wikidata-x4.bz2 call 2 db less b2 -0 +- 145 (base 17012.0) rss MB -4.2 +- 0.5
+wikidata-x4.bz2 call 2 df less fp -728 +- 98 (base 8510.0) rss MB -6.7 +- 0.3
+wikidata-x4.bz2 call 2 dc less fpb -1107 +- 163 (base 8550.5) rss MB -8.2 +- 0.7

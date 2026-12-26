@@ -1,0 +1,8 @@
+m500.bz2 call 1 d less stock +1361 +- 610 (base 26120.5) rss MB +5.4 +- 2.4
+m500.bz2 call 1 db less b2 -328 +- 458 (base 27450.5) rss MB -1.0 +- 1.8
+m500.bz2 call 1 df less fp -305 +- 426 (base 25152.0) rss MB -1.1 +- 1.7
+m500.bz2 call 1 dc less fpb -1381 +- 929 (base 26017.5) rss MB -5.3 +- 3.6
+m500.bz2 call 2 d less stock -148 +- 585 (base 26774.0) rss MB +0.7 +- 2.4
+m500.bz2 call 2 db less b2 -320 +- 497 (base 27047.5) rss MB -2.4 +- 1.5
+m500.bz2 call 2 df less fp -1868 +- 1050 (base 21618.5) rss MB -6.9 +- 2.6
+m500.bz2 call 2 dc less fpb +664 +- 931 (base 21946.5) rss MB +0.8 +- 3.9

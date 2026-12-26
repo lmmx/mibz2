@@ -1,0 +1,331 @@
+## v2 POL=0 SHUF=0
+real return points for 97 blocks
+FILL a block: swept 3351 of which absent 2363
+in 774 pages 14 | W 10 win 40 | scratch: DRAM 9706 L3 72619 | output: L2 14674 L3 40 DRAM 1 | other core 15 | written back 24281 | spelled elsewhere 32% | programs alive 14.1 mean 19 most, 23 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    pages from start 10412
+    pages by class, short then full: 326 0 38 0 0 0 6 8 | 3527 2034 3457 978 0 0 0 38 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:326 2:1912 3:124 4:1975 5:0
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13472 DRAM   3560 other     46 | finish L3    628 DRAM    125 other      0
+    links        plan L3  49338 DRAM   1975 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3640 DRAM   2883 other      0 | finish L3   3734 DRAM    181 other      1
+    dictionary   plan L3    107 DRAM    913 other      0 | finish L3   1631 DRAM     51 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     40 DRAM      1 other      6
+    input        plan L3      0 DRAM    774 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     12 DRAM     17 other      0 | finish L3     59 DRAM      0 other      0
+## fp POL=0 SHUF=0
+FILL a block: swept 4 of which absent 1
+in 774 pages 10 | W 10 win 40 | scratch: DRAM 6619 L3 71649 | output: L2 14673 L3 39 DRAM 1 | other core 15 | written back 21102 | spelled elsewhere 33% | programs alive 14.0 mean 20 most, 22 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 9097 | gets 4.8 locks 9.7 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:341 2:1093 3:104 4:1793 5:0 6:699 7:0 8:391
+    pages by class, short then full: 403 0 177 0 0 0 42 1 | 1138 0 1157 1517 0 0 366 39 | by unit 375 1417 129 1926 0 0 0 410
+    real pool: rest lent 8135 of 23710, taken past the likely 2822, stock 1496, oldest used as spare 0 times
+    own scratch  plan L3  14075 DRAM   3035 other     56 | finish L3    720 DRAM    111 other      0
+    links        plan L3  48460 DRAM   1793 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3026 DRAM    585 other      0 | finish L3   3461 DRAM    148 other      1
+    dictionary   plan L3    233 DRAM    905 other      0 | finish L3   1644 DRAM     33 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     39 DRAM      1 other      5
+    input        plan L3      0 DRAM    774 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      1 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM      8 other      0 | finish L3     23 DRAM      0 other      0
+## v2 POL=2 SHUF=2
+real return points for 97 blocks
+FILL a block: swept 3418 of which absent 1988
+in 801 pages 26 | W 10 win 40 | scratch: DRAM 10144 L3 74071 | output: L2 14729 L3 33 DRAM 3 | other core 10 | written back 24851 | spelled elsewhere 78% | programs alive 18.1 mean 36 most, 36 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    pages from start 11706
+    pages by class, short then full: 303 0 46 0 0 0 7 16 | 3556 1944 4612 1166 0 0 0 56 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:393 2:2125 3:201 4:1849 5:0
+    returned 6.7 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13542 DRAM   3845 other     51 | finish L3    595 DRAM    122 other      0
+    links        plan L3  51319 DRAM   1849 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3749 DRAM   2438 other      0 | finish L3   3213 DRAM    733 other      0
+    dictionary   plan L3    176 DRAM    811 other      0 | finish L3   1405 DRAM    326 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     33 DRAM      3 other      2
+    input        plan L3      0 DRAM    801 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     15 DRAM     16 other      0 | finish L3     57 DRAM      4 other      0
+## fp POL=2 SHUF=2
+FILL a block: swept 19 of which absent 3
+in 798 pages 18 | W 10 win 40 | scratch: DRAM 6981 L3 73776 | output: L2 14786 L3 35 DRAM 3 | other core 8 | written back 21758 | spelled elsewhere 76% | programs alive 16.9 mean 35 most, 38 made | plan 0.73 finish 0.56 ms, idle 0.0%, 0.129 ms a block
+    pages from start 9654 | gets 4.9 locks 9.8 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:358 2:1321 3:116 4:1495 5:0 6:964 7:0 8:423
+    pages by class, short then full: 340 0 247 0 0 0 56 0 | 1151 0 828 1792 0 0 646 76 | by unit 394 1628 132 1939 0 2 0 423
+    real pool: rest lent 8564 of 23710, taken past the likely 3245, stock 2092, oldest used as spare 0 times
+    own scratch  plan L3  14012 DRAM   3318 other     47 | finish L3    657 DRAM    155 other      0
+    links        plan L3  50783 DRAM   1495 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3230 DRAM    669 other      0 | finish L3   3424 DRAM    378 other      0
+    dictionary   plan L3    211 DRAM    709 other      0 | finish L3   1377 DRAM    188 other      1
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      3 other      1
+    input        plan L3      0 DRAM    798 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     55 DRAM     59 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      7 DRAM      7 other      0 | finish L3     19 DRAM      2 other      0
+## v2 POL=1 SHUF=2
+real return points for 97 blocks
+FILL a block: swept 3520 of which absent 2433
+in 806 pages 25 | W 10 win 40 | scratch: DRAM 17993 L3 68814 | output: L2 14838 L3 27 DRAM 41 | other core 8 | written back 30456 | spelled elsewhere 76% | programs alive 18.6 mean 40 most, 40 made | plan 0.79 finish 0.57 ms, idle 0.0%, 0.136 ms a block
+    pages from start 11452
+    pages by class, short then full: 288 0 56 0 0 0 4 20 | 3630 1892 4341 1165 0 0 0 56 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:824 2:3914 3:362 4:4805 5:0
+    returned 6.9 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  11234 DRAM   6590 other     46 | finish L3    520 DRAM    242 other      0
+    links        plan L3  49924 DRAM   4805 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3322 DRAM   3145 other      0 | finish L3   2344 DRAM   1646 other      0
+    dictionary   plan L3    205 DRAM    806 other      0 | finish L3   1203 DRAM    724 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     27 DRAM     41 other      1
+    input        plan L3      0 DRAM    806 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     12 DRAM     19 other      0 | finish L3     51 DRAM     15 other      0
+## fp POL=1 SHUF=2
+FILL a block: swept 19 of which absent 1
+in 814 pages 20 | W 10 win 40 | scratch: DRAM 14182 L3 67172 | output: L2 14613 L3 26 DRAM 37 | other core 10 | written back 27126 | spelled elsewhere 77% | programs alive 17.7 mean 36 most, 38 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.131 ms a block
+    pages from start 9894 | gets 4.9 locks 9.8 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:766 2:2616 3:234 4:4177 5:0 6:2424 7:0 8:803
+    pages by class, short then full: 336 0 249 0 0 0 55 1 | 1176 0 932 1810 0 0 702 75 | by unit 388 1760 127 1852 0 7 0 424
+    real pool: rest lent 8848 of 23710, taken past the likely 3509, stock 1271, oldest used as spare 0 times
+    own scratch  plan L3  11618 DRAM   5900 other     56 | finish L3    556 DRAM    280 other      0
+    links        plan L3  48432 DRAM   4177 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2797 DRAM   1085 other      0 | finish L3   2357 DRAM   1419 other      1
+    dictionary   plan L3    229 DRAM    685 other      0 | finish L3   1104 DRAM    569 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     26 DRAM     37 other      1
+    input        plan L3      0 DRAM    814 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     56 DRAM     55 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      6 DRAM      8 other      0 | finish L3     17 DRAM      5 other      0
+## v2 POL=2 SHUF=0 FROM=150
+real return points for 97 blocks
+FILL a block: swept 3460 of which absent 2300
+in 802 pages 17 | W 10 win 40 | scratch: DRAM 9198 L3 79968 | output: L2 14735 L3 38 DRAM 3 | other core 12 | written back 23899 | spelled elsewhere 45% | programs alive 14.3 mean 25 most, 25 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.133 ms a block
+    pages from start 10926
+    pages by class, short then full: 301 0 39 0 0 0 6 8 | 3767 2026 3744 993 0 0 0 42 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:319 2:1979 3:113 4:1520 5:0
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  14369 DRAM   3581 other     37 | finish L3    653 DRAM    104 other      0
+    links        plan L3  55333 DRAM   1520 other      6 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3926 DRAM   2760 other      0 | finish L3   3792 DRAM    233 other      1
+    dictionary   plan L3    164 DRAM    869 other      0 | finish L3   1655 DRAM    115 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      3 other      5
+    input        plan L3      0 DRAM    802 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     15 DRAM     16 other      0 | finish L3     61 DRAM      1 other      0
+## fp POL=2 SHUF=0 FROM=150
+FILL a block: swept 26 of which absent 3
+in 802 pages 16 | W 10 win 40 | scratch: DRAM 6001 L3 77903 | output: L2 14526 L3 38 DRAM 3 | other core 14 | written back 20561 | spelled elsewhere 38% | programs alive 14.2 mean 22 most, 26 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    pages from start 9040 | gets 4.8 locks 9.6 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:286 2:1065 3:87 4:1478 5:0 6:710 7:0 8:272
+    pages by class, short then full: 335 0 216 0 0 0 52 1 | 1194 0 988 1589 0 0 328 47 | by unit 387 1416 124 2020 0 0 0 343
+    real pool: rest lent 8154 of 23710, taken past the likely 2822, stock 1377, oldest used as spare 0 times
+    own scratch  plan L3  14598 DRAM   2712 other     31 | finish L3    700 DRAM    103 other      0
+    links        plan L3  53767 DRAM   1478 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3441 DRAM    620 other      0 | finish L3   3701 DRAM    183 other      1
+    dictionary   plan L3    207 DRAM    713 other      0 | finish L3   1373 DRAM    121 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      3 other      7
+    input        plan L3      0 DRAM    802 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     90 DRAM     64 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      7 DRAM      6 other      0 | finish L3     18 DRAM      1 other      0
+## v2 POL=1 SHUF=0 FROM=150
+real return points for 97 blocks
+FILL a block: swept 3439 of which absent 2479
+in 804 pages 14 | W 10 win 40 | scratch: DRAM 16394 L3 73531 | output: L2 14651 L3 30 DRAM 42 | other core 13 | written back 28670 | spelled elsewhere 34% | programs alive 14.3 mean 25 most, 25 made | plan 0.77 finish 0.57 ms, idle 0.0%, 0.134 ms a block
+    pages from start 10852
+    pages by class, short then full: 299 0 38 0 0 0 6 8 | 3635 2020 3800 1004 0 0 0 42 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:661 2:3369 3:235 4:4615 5:0
+    returned 6.7 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  12110 DRAM   5766 other     37 | finish L3    549 DRAM    242 other      0
+    links        plan L3  52917 DRAM   4615 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3359 DRAM   3299 other      0 | finish L3   2939 DRAM   1081 other      1
+    dictionary   plan L3    200 DRAM    826 other      0 | finish L3   1389 DRAM    536 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     30 DRAM     42 other      5
+    input        plan L3      0 DRAM    804 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     11 DRAM     19 other      0 | finish L3     56 DRAM      9 other      0
+## fp POL=1 SHUF=0 FROM=150
+FILL a block: swept 26 of which absent 3
+in 805 pages 15 | W 10 win 40 | scratch: DRAM 13221 L3 71632 | output: L2 14653 L3 30 DRAM 37 | other core 15 | written back 26292 | spelled elsewhere 36% | programs alive 14.2 mean 20 most, 27 made | plan 0.75 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+    pages from start 9099 | gets 4.8 locks 9.7 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:713 2:2456 3:210 4:4091 5:0 6:2043 7:0 8:741
+    pages by class, short then full: 333 0 206 0 0 0 55 1 | 1197 0 1036 1644 0 0 347 47 | by unit 391 1449 134 1888 0 0 0 371
+    real pool: rest lent 8210 of 23710, taken past the likely 2889, stock 804, oldest used as spare 0 times
+    own scratch  plan L3  12018 DRAM   5519 other     37 | finish L3    588 DRAM    254 other      0
+    links        plan L3  51632 DRAM   4091 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2965 DRAM   1097 other      0 | finish L3   2916 DRAM   1040 other      1
+    dictionary   plan L3    230 DRAM    693 other      0 | finish L3   1175 DRAM    456 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     30 DRAM     37 other      6
+    input        plan L3      0 DRAM    805 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     85 DRAM     61 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      6 DRAM      7 other      0 | finish L3     17 DRAM      3 other      0
+## v2 POL=2 SHUF=1
+real return points for 97 blocks
+FILL a block: swept 3139 of which absent 2037
+in 794 pages 17 | W 10 win 40 | scratch: DRAM 10439 L3 71835 | output: L2 14436 L3 34 DRAM 3 | other core 10 | written back 24398 | spelled elsewhere 71% | programs alive 16.2 mean 29 most, 29 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.128 ms a block
+    pages from start 10718
+    pages by class, short then full: 185 0 31 0 0 0 2 8 | 3467 2013 3928 1034 0 0 0 50 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:404 2:2225 3:194 4:2048 5:0
+    returned 6.4 acq 4.7 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13143 DRAM   3966 other     42 | finish L3    597 DRAM    111 other      0
+    links        plan L3  49757 DRAM   2048 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3405 DRAM   2604 other      0 | finish L3   3288 DRAM    621 other      0
+    dictionary   plan L3    168 DRAM    786 other      0 | finish L3   1405 DRAM    285 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     34 DRAM      3 other      2
+    input        plan L3      0 DRAM    794 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     14 DRAM     15 other      0 | finish L3     59 DRAM      3 other      0
+## fp POL=2 SHUF=1
+FILL a block: swept 17 of which absent 3
+in 787 pages 13 | W 10 win 40 | scratch: DRAM 7108 L3 71106 | output: L2 14508 L3 33 DRAM 3 | other core 11 | written back 21286 | spelled elsewhere 72% | programs alive 16.1 mean 26 most, 26 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 9047 | gets 4.7 locks 9.2 a block | made g1 10 g3 10 g4 10 g5 9 | DRAM by unit 1:382 2:1383 3:114 4:1538 5:0 6:971 7:0 8:365
+    pages by class, short then full: 221 0 140 0 0 0 34 0 | 1256 0 847 1550 0 0 604 52 | by unit 382 1542 121 1920 0 0 0 378
+    real pool: rest lent 8386 of 23710, taken past the likely 3075, stock 1228, oldest used as spare 0 times
+    own scratch  plan L3  13437 DRAM   3377 other     51 | finish L3    644 DRAM    140 other      0
+    links        plan L3  49017 DRAM   1538 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3022 DRAM    682 other      0 | finish L3   3353 DRAM    386 other      0
+    dictionary   plan L3    232 DRAM    707 other      0 | finish L3   1310 DRAM    215 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     33 DRAM      3 other      2
+    input        plan L3      0 DRAM    787 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     66 DRAM     52 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      6 DRAM      7 other      0 | finish L3     18 DRAM      2 other      0
+## v2 POL=1 SHUF=0
+real return points for 97 blocks
+FILL a block: swept 3342 of which absent 2332
+in 777 pages 15 | W 10 win 40 | scratch: DRAM 15780 L3 66898 | output: L2 14633 L3 32 DRAM 39 | other core 15 | written back 28195 | spelled elsewhere 33% | programs alive 14.1 mean 19 most, 23 made | plan 0.74 finish 0.56 ms, idle 0.0%, 0.130 ms a block
+    pages from start 10605
+    pages by class, short then full: 331 0 39 0 0 0 7 9 | 3666 1974 3608 934 0 0 0 37 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:685 2:3369 3:243 4:4283 5:0
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  11286 DRAM   5768 other     48 | finish L3    540 DRAM    239 other      0
+    links        plan L3  47226 DRAM   4283 other      9 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3368 DRAM   3101 other      0 | finish L3   2890 DRAM   1019 other      1
+    dictionary   plan L3    197 DRAM    837 other      0 | finish L3   1325 DRAM    506 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     32 DRAM     39 other      5
+    input        plan L3      0 DRAM    777 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     11 DRAM     18 other      0 | finish L3     55 DRAM      9 other      0
+## fp POL=1 SHUF=0
+FILL a block: swept 3 of which absent 1
+in 772 pages 11 | W 10 win 40 | scratch: DRAM 12575 L3 65444 | output: L2 14599 L3 30 DRAM 34 | other core 11 | written back 25501 | spelled elsewhere 28% | programs alive 13.9 mean 20 most, 24 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 9328 | gets 4.8 locks 9.6 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:647 2:2270 3:205 4:3849 5:0 6:1835 7:0 8:740
+    pages by class, short then full: 408 0 196 0 0 0 40 1 | 1131 0 1195 1568 0 0 399 41 | by unit 379 1443 130 1982 0 0 0 415
+    real pool: rest lent 8187 of 23710, taken past the likely 2876, stock 1774, oldest used as spare 0 times
+    own scratch  plan L3  11727 DRAM   5331 other     57 | finish L3    601 DRAM    249 other      0
+    links        plan L3  46140 DRAM   3849 other      6 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2632 DRAM    928 other      0 | finish L3   2669 DRAM    930 other      1
+    dictionary   plan L3    312 DRAM    821 other      0 | finish L3   1336 DRAM    454 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     30 DRAM     34 other      4
+    input        plan L3      0 DRAM    772 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      1 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      8 DRAM      9 other      0 | finish L3     19 DRAM      3 other      0
+## v2 POL=0 SHUF=2
+real return points for 97 blocks
+FILL a block: swept 3474 of which absent 2037
+in 811 pages 25 | W 10 win 40 | scratch: DRAM 11387 L3 74265 | output: L2 14822 L3 35 DRAM 1 | other core 11 | written back 26315 | spelled elsewhere 70% | programs alive 17.4 mean 36 most, 36 made | plan 0.77 finish 0.56 ms, idle 0.0%, 0.133 ms a block
+    pages from start 11483
+    pages by class, short then full: 306 0 49 0 0 0 5 17 | 3416 1873 4580 1182 0 0 0 55 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:446 2:2487 3:270 4:2491 5:0
+    returned 6.8 acq 4.9 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13308 DRAM   4474 other     56 | finish L3    599 DRAM    140 other      0
+    links        plan L3  51575 DRAM   2491 other      9 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3732 DRAM   2542 other      0 | finish L3   3304 DRAM    665 other      0
+    dictionary   plan L3    137 DRAM    863 other      0 | finish L3   1538 DRAM    191 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      1 other      2
+    input        plan L3      0 DRAM    811 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     13 DRAM     17 other      0 | finish L3     59 DRAM      3 other      0
+## fp POL=0 SHUF=2
+FILL a block: swept 19 of which absent 2
+in 813 pages 16 | W 10 win 40 | scratch: DRAM 8087 L3 72598 | output: L2 14675 L3 38 DRAM 1 | other core 12 | written back 22725 | spelled elsewhere 74% | programs alive 16.4 mean 33 most, 38 made | plan 0.73 finish 0.55 ms, idle 0.0%, 0.129 ms a block
+    pages from start 9173 | gets 4.9 locks 9.9 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:396 2:1406 3:124 4:2248 5:0 6:1015 7:0 8:488
+    pages by class, short then full: 326 0 242 0 0 0 59 1 | 1165 0 814 1711 0 0 633 71 | by unit 350 1471 125 1786 0 4 0 415
+    real pool: rest lent 8283 of 23710, taken past the likely 2935, stock 827, oldest used as spare 0 times
+    own scratch  plan L3  13853 DRAM   3651 other     53 | finish L3    643 DRAM    163 other      0
+    links        plan L3  49835 DRAM   2248 other      9 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3136 DRAM    760 other      0 | finish L3   3422 DRAM    347 other      0
+    dictionary   plan L3    186 DRAM    748 other      0 | finish L3   1439 DRAM    104 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      1 other      2
+    input        plan L3      0 DRAM    813 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     55 DRAM     58 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      7 DRAM      7 other      0 | finish L3     20 DRAM      1 other      0
+## v2 POL=2 SHUF=0
+real return points for 97 blocks
+FILL a block: swept 3385 of which absent 2137
+in 776 pages 15 | W 10 win 40 | scratch: DRAM 8705 L3 74086 | output: L2 14735 L3 38 DRAM 2 | other core 15 | written back 23305 | spelled elsewhere 36% | programs alive 14.2 mean 22 most, 22 made | plan 0.72 finish 0.56 ms, idle 0.0%, 0.128 ms a block
+    pages from start 10504
+    pages by class, short then full: 328 0 34 0 0 0 8 8 | 3520 2028 3579 963 0 0 0 36 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:285 2:1741 3:100 4:1515 5:0
+    returned 6.6 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  13971 DRAM   3215 other     60 | finish L3    651 DRAM     97 other      0
+    links        plan L3  50070 DRAM   1515 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3874 DRAM   2632 other      0 | finish L3   3697 DRAM    234 other      0
+    dictionary   plan L3    146 DRAM    892 other      0 | finish L3   1606 DRAM    103 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     38 DRAM      2 other      7
+    input        plan L3      0 DRAM    776 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     14 DRAM     16 other      0 | finish L3     59 DRAM      1 other      0
+## fp POL=2 SHUF=0
+FILL a block: swept 4 of which absent 1
+in 777 pages 11 | W 10 win 40 | scratch: DRAM 5723 L3 72682 | output: L2 14595 L3 35 DRAM 3 | other core 10 | written back 20104 | spelled elsewhere 30% | programs alive 14.1 mean 21 most, 22 made | plan 0.70 finish 0.55 ms, idle 0.0%, 0.125 ms a block
+    pages from start 9155 | gets 4.9 locks 9.7 a block | made g1 10 g3 10 g4 10 g5 10 | DRAM by unit 1:284 2:985 3:93 4:1324 5:0 6:602 7:0 8:318
+    pages by class, short then full: 400 0 187 0 0 0 43 0 | 1130 0 1185 1513 0 0 395 42 | by unit 377 1418 130 1917 0 0 0 418
+    real pool: rest lent 8130 of 23710, taken past the likely 2822, stock 1502, oldest used as spare 0 times
+    own scratch  plan L3  14459 DRAM   2717 other     36 | finish L3    721 DRAM     98 other      0
+    links        plan L3  49002 DRAM   1324 other      5 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3123 DRAM    501 other      0 | finish L3   3455 DRAM    140 other      1
+    dictionary   plan L3    288 DRAM    861 other      0 | finish L3   1604 DRAM     73 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      3 other      4
+    input        plan L3      0 DRAM    777 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      1 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      9 DRAM      8 other      0 | finish L3     22 DRAM      1 other      0
+## v2 POL=0 SHUF=1
+real return points for 97 blocks
+FILL a block: swept 3214 of which absent 2031
+in 808 pages 19 | W 10 win 40 | scratch: DRAM 11437 L3 72730 | output: L2 14483 L3 35 DRAM 1 | other core 10 | written back 25780 | spelled elsewhere 73% | programs alive 16.8 mean 30 most, 30 made | plan 0.75 finish 0.55 ms, idle 0.0%, 0.130 ms a block
+    pages from start 10968
+    pages by class, short then full: 194 0 30 0 0 0 4 8 | 3594 2050 4005 1031 0 0 0 52 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:448 2:2569 3:184 4:2568 5:0
+    returned 6.5 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  12931 DRAM   4457 other     52 | finish L3    584 DRAM    137 other      0
+    links        plan L3  50690 DRAM   2568 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3459 DRAM   2663 other      0 | finish L3   3344 DRAM    579 other      0
+    dictionary   plan L3    127 DRAM    860 other      0 | finish L3   1519 DRAM    154 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     35 DRAM      1 other      2
+    input        plan L3      0 DRAM    808 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     13 DRAM     17 other      0 | finish L3     63 DRAM      2 other      0
+## fp POL=0 SHUF=1
+FILL a block: swept 17 of which absent 2
+in 786 pages 14 | W 10 win 40 | scratch: DRAM 8597 L3 70154 | output: L2 14417 L3 36 DRAM 0 | other core 10 | written back 22782 | spelled elsewhere 75% | programs alive 17.2 mean 33 most, 33 made | plan 0.71 finish 0.55 ms, idle 0.0%, 0.126 ms a block
+    pages from start 9561 | gets 4.7 locks 9.3 a block | made g1 10 g3 10 g4 10 g5 9 | DRAM by unit 1:480 2:1534 3:143 4:2331 5:0 6:1270 7:0 8:498
+    pages by class, short then full: 222 0 149 0 0 0 37 1 | 1260 0 1070 1782 0 0 530 63 | by unit 406 1551 121 2001 0 0 0 368
+    real pool: rest lent 8442 of 23710, taken past the likely 3093, stock 1189, oldest used as spare 0 times
+    own scratch  plan L3  13069 DRAM   3830 other     48 | finish L3    628 DRAM    167 other      0
+    links        plan L3  48650 DRAM   2331 other      8 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2968 DRAM    754 other      0 | finish L3   3149 DRAM    587 other      0
+    dictionary   plan L3    225 DRAM    699 other      0 | finish L3   1377 DRAM    157 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     36 DRAM      0 other      1
+    input        plan L3      0 DRAM    786 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     64 DRAM     62 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      6 DRAM      7 other      0 | finish L3     18 DRAM      1 other      0
+## v2 POL=1 SHUF=1
+real return points for 97 blocks
+FILL a block: swept 3244 of which absent 2103
+in 801 pages 18 | W 10 win 40 | scratch: DRAM 16610 L3 68220 | output: L2 14553 L3 27 DRAM 42 | other core 10 | written back 28772 | spelled elsewhere 70% | programs alive 16.5 mean 28 most, 28 made | plan 0.76 finish 0.56 ms, idle 0.0%, 0.132 ms a block
+    pages from start 10709
+    pages by class, short then full: 191 0 29 0 0 0 4 7 | 3505 1929 3989 1006 0 0 0 49 | by unit 0 0 0 0 0 0 0 0
+    v2 units DRAM 1:766 2:3626 3:302 4:4489 5:0
+    returned 6.4 acq 4.8 made syms 10 queues 10 strips 10 links 10 heap 0 | flushed 0 dirty 0
+    own scratch  plan L3  11188 DRAM   6143 other     53 | finish L3    518 DRAM    232 other      0
+    links        plan L3  49209 DRAM   4489 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   3259 DRAM   2900 other      0 | finish L3   2539 DRAM   1408 other      0
+    dictionary   plan L3    200 DRAM    778 other      0 | finish L3   1242 DRAM    628 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     27 DRAM     42 other      2
+    input        plan L3      0 DRAM    801 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3      0 DRAM      0 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3     11 DRAM     18 other      0 | finish L3     53 DRAM     12 other      0
+## fp POL=1 SHUF=1
+FILL a block: swept 17 of which absent 2
+in 791 pages 13 | W 10 win 40 | scratch: DRAM 12839 L3 66549 | output: L2 14462 L3 27 DRAM 39 | other core 10 | written back 25550 | spelled elsewhere 68% | programs alive 16.8 mean 32 most, 32 made | plan 0.72 finish 0.55 ms, idle 0.0%, 0.127 ms a block
+    pages from start 9210 | gets 4.7 locks 9.3 a block | made g1 10 g3 10 g4 10 g5 9 | DRAM by unit 1:721 2:2429 3:227 4:3499 5:0 6:2200 7:0 8:727
+    pages by class, short then full: 217 0 142 0 0 0 45 1 | 1289 0 1042 1721 0 0 462 63 | by unit 379 1540 123 1830 0 0 0 356
+    real pool: rest lent 8396 of 23710, taken past the likely 3072, stock 1166, oldest used as spare 0 times
+    own scratch  plan L3  11482 DRAM   5502 other     35 | finish L3    557 DRAM    260 other      0
+    links        plan L3  47855 DRAM   3499 other      7 | finish L3      0 DRAM      0 other      0
+    tape         plan L3   2690 DRAM   1035 other      0 | finish L3   2504 DRAM   1243 other      1
+    dictionary   plan L3    256 DRAM    673 other      0 | finish L3   1126 DRAM    533 other      0
+    output       plan L3      0 DRAM      0 other      0 | finish L3     27 DRAM     39 other      2
+    input        plan L3      0 DRAM    791 other      0 | finish L3      0 DRAM      0 other      0
+    ll           plan L3     57 DRAM     81 other      0 | finish L3      0 DRAM      0 other      0
+    page list    plan L3      6 DRAM      7 other      0 | finish L3     16 DRAM      4 other      0
+ALLDONE

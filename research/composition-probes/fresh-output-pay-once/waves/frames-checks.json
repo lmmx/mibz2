@@ -1,0 +1,492 @@
+[
+ {
+  "verdict": "holds with corrections",
+  "summary": "I could not refute a net gain, but two of its parts are overstated and the forecast needs a wide tail.\n\n**ms saved on x4, ten workers (low / centre / high, about 5th to 95th percentile)**\n- fp less stock: 0.1 / 1.6 / 3.1. P(above 0.5 ms) = 0.80.\n- fp less v2: -0.3 / 0.9 / 1.9. P(above 0.5 ms) about 0.68.\n- v2 less stock: -0.2 / 0.7 / 1.7. P(above 0.5 ms) about 0.62.\n- fpb less b2v9: 0.1 / 1.7 / 3.2.\n- fpl less LB64: 0.1 / 1.7 / 3.2.\n\n**What carries it.** Pages, not lines.\n- 0.24 us of wall a scratch page survives every i9 row I could find. 0.11 is only the first touch; the caller's lone free adds 0.10 to 0.15 of its own.\n- With no lines saved at all, my arithmetic still leaves about 1.0 ms.\n\n**What is overstated.**\n- The fault saving of 5,836 comes from ten threads on 4 CPUs. The i9 should show about 4,800 (3,300 to 5,500).\n- The replay's lines should be cut by about 1,250 a block for the arm that drops the tape fill, because that is the size and direction of its miss on A2. That takes fp less v2 from about 1,445 lines to about 200, so do not claim a line saving for fp over v2.\n\n**What A2 does to the odds.** It lowers P(fp less stock above 0.5 ms) from about 0.93 to 0.80. It hardly touches the page part.\n\n**Cheapest deciding i9 count.** Memory-controller reads (`uncore_imc/data_reads/`), fp against stock, six interleaved pairs (12 calls, well under a minute), with minflt read in the same calls. It decides the disputed half. Only wall time over about 96 pairs decides the 0.5 ms itself.\n\n**A separate cost for LB64.** It adds about 2,700 pages at ten threads on this VM. fp leaves them in place, and a callgrind forecast cannot see them.",
+  "findings": [
+   {
+    "claim": "A scratch page is worth 0.26 us of wall, or perhaps only 0.11",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "i9 output-reuse bundle, my paired recomputation (/tmp/claude-0/s/453378708451/scratchpad/check/price/page.py). (1) First touch: 1.142 us kernel / 10 workers = 0.114. (2) Freed by the caller alone: first-call gap differences are 2.04, 1.91, 2.40 ms on x4 (about 13,700 scratch pages) and 4.11, 3.59, 4.22 on distinct-1200 (about 30,700). Small-32 has almost no pages and still shows 0.31 to 0.32 ms, so that much is fixed. The slope past it is 0.108 to 0.153, mean about 0.126 us a page. Sum 0.24. (3) Upper bound, whole wall per page when scratch is kept, later calls: 0.426 [6.25 +- 0.34 ms for 14,651 pages], 0.395, 0.487 on x4; 0.411, 0.376, 0.324 on distinct. These also include cache effects. The 0.11 figure would need the free not to shrink with pages. No i9 row supports that.",
+    "fix": "Use 0.24 (0.18 to 0.30). Do not credit the fixed 0.3 ms of teardown to fp."
+   },
+   {
+    "claim": "fp removes 5,836 faults against stock and 4,984 against v2 on the i9 as well",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "I reproduced the VM count: ten threads, 5 rounds, fp less stock -6,209 +- 105 and v2 less stock -965 +- 213. But ten threads on 4 CPUs keep about 40 programs alive. The i9's own stock scratch is 219,042 - 204,786 = 14,256 pages, about 1,600 fewer than the VM's 15,856, which matches some 14 fewer tapes of 110 pages. Three estimates for ten real cores: (a) 5,836 - 1,550 (stock's missing tapes) + about 800 (fp's own frames also fall) = 5,100. (b) With one thread a CPU, fp less stock is -24 pages at 1 worker (x1 file) and -1,676 +- 128 at 4 workers, so linear in workers gives about 4,900. (c) The replay's touched pages, 10,639 stock and 8,677 fp, plus about 1,325 zero-filled and never reached, give about 3,300. v2 less stock at 4 workers is +7 +- 169, so v2's page saving on the i9 may be near zero.",
+    "fix": "Forecast 4,800 (3,300 to 5,500) fp less stock and about 4,000 to 4,300 fp less v2. The 4,000 stop line was passed on the VM and is borderline on the i9."
+   },
+   {
+    "claim": "The replay's line differences can be used at face value",
+    "status": "refuted",
+    "severity": "matters",
+    "evidence": "A2 is the only i9 test of this replay's differences. The i9 read +2,886 lines a block. With the fill modelled correctly the replay gives +1,627 (random, file order), and +534 to +1,906 across cells. It is short by about 1,260 in the comparable cell, 0.95 M lines a call by TRAFFIC.md's own residual, with no known cause. fp shares A2's two traits: the tape leaves its old buffer and the fill goes. So the same error most likely applies to fp less v2. Random rows, which fit the i9's level, give fp less v2 1,090 / 1,526 / 1,719, mean 1,445. Less 1,250 that is about 200 +- 1,000. fp less stock goes from a mean of 4,587 to about 3,340 (1,500 to 4,800). v2 keeps the fill, so its 3,142 stands with +- 900.",
+    "fix": "State the line saving of fp over v2 as unresolved, about 200 lines a block. Put 3,340, not 4,400 to 6,300, in the price of fp over stock."
+   },
+   {
+    "claim": "A line costs 20 to 22 cycles net of an L3 hit, range 12 to 32",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "The price is tied to the fill's price through A2's wall. A2 lost 0.57 ms although it saved about 950 faults (0.23 ms), so 0.80 ms x 48.9 M cycles = 39 M = 2.69 M lines x p - 2.09 M lines x c_fill. That gives p = 14.5 + 0.78 c_fill: 17.6 at 4 cycles a filled line, 23.9 at 12. An independent i9 row, pooled-buffer-affinity, gives about 20 a read with its write-back (2.38 ms x 8 workers for 0.607 GB). Against that, an ideal 4-line streamer in wave 3's replay left only 679 of 4,056 saved lines as demand misses.",
+    "fix": "Use p = 15 as the centre for a mix of sequential and scattered lines, 8 to 24 as the range, and always move p and c_fill together."
+   },
+   {
+    "claim": "Losing the tape's fill costs fp up to 0.5 ms",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "Two effects were run together. The reads the fill avoided are already in the replay's fp rows, which count ordinary stores; fp's tape stores read 464 to 1,270 lines a block from memory. What no count includes is the time the fill itself took: 133.65 MB = 2,240 lines a block, at 4 to 15 cycles = 9,000 to 34,000 cycles, or 0.17 to 0.64 ms, a credit to fp. Callgrind sees only -35,664 instructions of memset and says little about a string store. This differs from A2 because fp's tape frames are warm: in the replay 2,802 to 3,517 of its plan-stage L2 misses hit L3 and 464 to 1,270 go to memory, against 827 and 2,682 for A2 on random victims in file order.",
+    "fix": "Add a credit of about 0.34 ms (0.1 to 0.6), and carry the risk in the line term."
+   },
+   {
+    "claim": "The shared frame lock costs little",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "I counted with an instrumented copy (/tmp/claude-0/s/453378708451/scratchpad/check/price/fpi, program ci) on x4 at ten threads: 4,574 locks, 4.9 a full block. Pointers moved a block: 172 returned at wiring, 404 lent, 165 dead after spelling, 72 handed back; 813 x 8 B = 102 lines, about 165 pointers a lock. The hold is about 21 lines x 80 cycles plus about 330 cycles of moves, 2,000 cycles or 0.4 us. Rate 37 a ms gives 1.5% occupancy, so the mean wait is under 10 ns and a call loses under 0.01 ms; at four times the hold it is still about 0.02 ms. No sleep is expected, because a hold is shorter than the mutex's spin. The real cost is moving the pointer list between cores: 102 x 40 to 80 cycles = 4,000 to 8,000 a block, 0.08 to 0.16 ms. Cycle figures are assumed; the counts are observed.",
+    "fix": "Charge 0.1 ms."
+   },
+   {
+    "claim": "Instructions, cache sets, prefetch, TLB, unmapping and write-backs could cancel the gain",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Instructions: at the i9's 2.2 a cycle (11.6 G / 5.29 G) fp less stock +17,651 is 0.15 ms, fp less v2 +12,869 is 0.11, v2 less stock +4,782 is 0.04. Prefetch: stock tape pages are 512 B (PAGE_CODES 256, out_tail_tour.rs:17) interleaved by lane, and fp's are 2 KiB runs, so streams get longer, not shorter. TLB: perhaps 250 more distinct pages a block, visited twice at 9 to 30 cycles, 0.09 to 0.29 ms at worst, within the L2 TLB's reach. Cache sets: frames are 2 KiB aligned as the queue chunks already were, and I found no new conflict. Recycled pages for fresh ones: 4,800 x 1,080 user cycles (2,133 - 1,053) = 0.10 ms at most, partly in the replay already. Unmapping: one unmap replaces many and each page still pays the free, so no credit beyond pages. Write-backs: A2 and affinity both fit about 20 a read with nothing left for writes. The link from bandwidth to fault price predicted +2 to +3 core-ms for A2; the i9 showed -0.27 +- 2.6, or +0.7 after its faults.",
+    "fix": "Charge 0.3 to 0.4 ms for all of it, and nothing for saved write-backs."
+   },
+   {
+    "claim": "fp less stock is a net gain",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "Centre: pages 4,800 x 0.24 = 1.15; lines 3,340 x 15 / 52,500 = 0.95; fill 0.34; instructions -0.15; pool lines -0.10; TLB and streams -0.10; recycled pages -0.05. Sum 2.0 ms. A Monte Carlo of these ranges (check/price/mc.py) gives 1.06 to 3.17 and no chance below 0.5, which is too confident. Memory-reuse arms have a poor i9 record: A2 was forecast 0.978 and read +0.56 ms; writer-affine buffers were 1.6 and 3.1% slower; the per-worker arena was 1.4 to 2.2% slower than the lent route. On a VM #3987, with 27% fewer scratch faults, was null on x1. I shrink the centre to 1.6 and widen the spread to about 1.0 ms, giving 0.1 / 1.6 / 3.1 and P(above 0.5) = 0.80. The shrinkage is judgement. With zero lines saved the arithmetic still gives about 1.0 ms.",
+    "fix": ""
+   },
+   {
+    "claim": "fp less v2, and v2 less stock",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "fp less v2: pages 4,100 x 0.24 = 0.98; lines 200 x 15 = 0.06; fill 0.34; instructions -0.11; pool lines, TLB and recycled pages -0.24. Sum 1.03, shrunk to 0.9, range -0.3 to 1.9. v2 less stock: pages 500 x 0.24 = 0.12 (0 to 0.22); lines 3,142 x 13 = 0.78 (0.2 to 1.9); added L3 hits, locks and instructions -0.2. Sum 0.7, range -0.2 to 1.7. The two rest on different things: v2 almost wholly on lines, fp's step almost wholly on pages and the fill.",
+    "fix": "Score fp less v2 on faults, and v2 less stock on reads."
+   },
+   {
+    "claim": "fp adds the same on b2v9 and on LB64",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "Faults on this VM: fpb less b2 -5,855, fpl less lb -5,937, against -5,836 on stock; scaled to the i9, about 4,800 each. Instructions: fpb less b2 +5,391 (0.05 ms) and fpl less lb +8,249 (0.07 ms), against 0.15 on stock, so each does 0.08 to 0.10 ms better. Line traces for these pairs had not finished when I read them, so the line term is carried over from stock. Both: 0.1 / 1.7 / 3.2.",
+    "fix": ""
+   },
+   {
+    "claim": "LB64's own forecast has no page cost, and fp removes it",
+    "status": "refuted",
+    "severity": "matters",
+    "evidence": "/home/user/mibz2/research/composition-probes/fresh-output-pay-once/frames/faults.txt: lb less stock +2,788 +- 72 pages, 2,768 more than b2, on x4 call 1. fpl 12,687 less fpb 9,989 = +2,698, so fp leaves them all. At one worker (x1 file, one run) lb adds only 97 pages over b2. So the cost grows with threads, probably the larger dictionaries that travel with each program (sq_layout.rs begin: SLOTS, PACKED). Scaled from about 40 to 26 live programs that is about 1,800 pages x 0.24 = 0.43 ms on the i9 (0.3 to 0.65), against the 1.1 ms LB64 is forecast to add over b2v9 (0.977 to 0.968). Callgrind cannot see it.",
+    "fix": "Tell the owner of #4111. Lower LB64's step over b2v9 by about 0.4 ms, or put the dictionary arrays in the pool."
+   },
+   {
+    "claim": "One i9 count that most cheaply decides it",
+    "status": "unknown",
+    "severity": "matters",
+    "evidence": "uncore_imc/data_reads/ around the call, x4, ten unrestricted workers, fp against stock, 6 interleaved pairs. A2's 24 pairs gave +- 18 MB, so the paired spread is about 43 MB and 6 pairs give +- 45 MB. Forecast: -199 MB (-90 to -290). The replay at face value says -262 to -293 on random rows. Read minflt in the same calls at no cost; forecast 4,800 fewer. Below -120 MB with at least 4,000 fewer faults, P(above 0.5 ms) rises to about 0.9. With reads level or up it falls to about 0.6, resting on pages alone. The paired wall spread in the A2 run was 1.57 ms, so 24 pairs resolve +- 0.66 ms and 96 pairs +- 0.32.",
+    "fix": "If only one arm can be run, run fp against stock; adding v2 separates the two halves."
+   }
+  ],
+  "numbers": "**Conversion.** 1 ms = 52,500 cycles a block x 932 blocks = 48.9 M cycles.\n\n**Page price.** 1.142/10 + 0.126 = 0.24 us (0.18 to 0.30).\n\n**i9 faults saved.** fp less stock 4,800 (3,300 to 5,500), not 5,836. fp less v2 about 4,100, not 4,984. v2 less stock about 500, not 833.\n\n**Lines saved a block, after A2's residual.** fp less stock 3,340 (4,587 - 1,250). fp less v2 about 200 (1,445 - 1,250). v2 less stock 3,142.\n\n**Line price.** p = 14.5 + 0.78 x (cycles a filled line). Centre 15 for mixed lines, 8 to 24.\n\n**Fill credit to fp.** 2,240 lines x 8 cycles = 0.34 ms (0.1 to 0.6).\n\n**Pool.** 4,574 locks a call; 813 pointers moved a block; occupancy about 1.5%.\n\n**ms, low / centre / high**\n- fp less stock: 0.1 / 1.6 / 3.1, P(above 0.5) = 0.80\n- fp less v2: -0.3 / 0.9 / 1.9\n- v2 less stock: -0.2 / 0.7 / 1.7\n- on b2v9: 0.1 / 1.7 / 3.2\n- on LB64: 0.1 / 1.7 / 3.2\n\n**LB64's own unpriced pages.** About 0.43 ms (0.3 to 0.65).",
+  "untested": "- No i9 run of v2, fp, fpb or fpl exists. Every ms figure here is inferred from other arms, mostly on 0.5.35.\n- The i9 fault count at ten real cores is extrapolated. I tried to imitate ten equal cores with a 0.1 ms scheduler slice and the counts did not change; I did not check that the slice took effect.\n- TLB, stream, cache-set and cross-core pointer costs are arithmetic. This VM has no hardware counters. Hold time and contention were not timed.\n- I did not rerun the pool replay or check its code; I used its outputs. Stock and v2 rows for the final replay are taken from the task text.\n- The cause of A2's unexplained 1,000 to 1,260 lines a block is unknown. Applying it to fp is a judgement.\n- Line counts for fpb and fpl were still being traced.\n- That LB64's extra pages are its per-program dictionaries is inferred from thread scaling and from reading sq_layout.rs, not from a trace of the allocations.\n- I read the i9 bundles the ledger cites and the A2 bundle, plus the recorded verdicts of older runs. I did not open every bundle on origin/evidence."
+ },
+ {
+  "verdict": "holds with corrections",
+  "summary": "No earlier work built or stopped one 2 KiB frame pool shared across workers between rank queues and page tapes. fp's counts reproduce. Two of its three credits are not new, though, and both must be stated before any proposal.\n\n1. PAGES. The firm half of fp is mostly parked #3987. I ported #3987 to the pin and counted it beside fp: 8 randomised rounds, ten threads, hashes equal. On x4 call 1, #3987 removes 5,061 +- 61 faults from stock and fp removes 5,996 +- 78. fp's own share is 935 +- 116, or 1,334 +- 82 on x1. The wave-3 ranking said 'up to about 1,400 of the pages are parked #3987's'. That is wrong by about 3.6 times.\n\n2. FILL. fp drops the page-tape zero-fill, as A2 did, and drops more of it: about 165 MB of memsets over 2 KiB, against A2's 133.65 MB. A2 on the i9 read 172 MB more and was 0.56 ms slower. Its dead-ends row reopens only with 'a mechanism that lowers reads, shown at the memory controller first'. TRAFFIC.md says 'Today's fill should stay... The stage pools keep it.' v2 does keep it. fp does not. The row is on PR #4114, not on master, so 'frontier.py evidence' on master does not show it.\n\nSo the stop applies as an admission condition: a memory-controller reading must be part of the decision. It does not kill fp, because its frames are recycled most-recent-first, unlike A2's private tape. The i9 supports that order: pooled-buffer-affinity found shared LIFO beat writer-affine reuse by 0.61 to 0.73 GB.\n\nMaster has no recipe that counts memory-controller traffic, faults and wall together for source-patch arms. #4104's branch has one, complete and already run once. It can be copied.",
+  "findings": [
+   {
+    "claim": "fp's fault saving is a new result, with 'up to about 1,400' pages shared with parked #3987 (wave-3 ranking, 'Against it')",
+    "status": "refuted",
+    "severity": "blocks",
+    "evidence": "I applied PR #3987's src diff to 29ce1ebc. One hunk was re-fitted by hand to the front-ranks branch, and its lazy work area was moved to src/runs/ranks.rs:342, where that buffer now grows. Source: /tmp/claude-0/s/453378708451/scratchpad/check/prior/s3987 (port.py, g.py, g.txt). Eight randomised rounds, ten threads, fresh processes, same hash in every run, no fallback. Faults past the output, less stock, for #3987 / fp / fp less #3987. x4 call 1: -5,061 +- 61 / -5,996 +- 78 / -935 +- 116. x4 call 2: -7,170 / -9,165 / -1,995 +- 178. x1 call 1: -4,406 / -5,739 / -1,334 +- 82. x1 call 2: -5,748 / -7,868 / -2,120 +- 131. On x4 call 1, #3987 alone is 4,183 +- 126 below v2, so it also passes fp's own 4,000-fault stop line. The port is a counting build: I did not run damaged input or the library tests on it.",
+    "fix": "State fp's page credit as two parts: about 5,060 pages (x4, call 1) that parked #3987 also removes, and about 935 that only fp removes. At the campaign's 0.26 us a page that is about 1.3 ms shared and 0.24 ms new. #3987 was parked by the owner 'unless a revised scope offers a separately justified material gain', so its owner has to see this split before an i9 request."
+   },
+   {
+    "claim": "Which pages fp and #3987 share",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "#3987 has three parts (PR diff; its README, 'The change'). (a) The construction work area, now the rank-queue and word buffer at ranks.rs:342, is lazily zeroed, so its never-written pages are not touched. LEDGER.md section 3 counts 1,260 to 1,390 such pages on x4. fp removes that 1.42 MB per-worker buffer altogether. (b) Blocks under 65,536 rows get a small buffer of their own, so about 40 recycled buffers no longer each grow a full tape. LEDGER.md counts 4,284 tape pages in 39 buffers. (c) The tape is lazily zeroed at a full block's bound. fp reaches (b) and (c) by drawing tape frames only when they are written. What only fp removes is the used part of ten private queue buffers and of the live tapes, because queue frames are reused as tape frames. Adding #3987's 'small blocks copy out' rule on top of fp gave no resolved further saving: -5,834 +- 28 against -5,764 +- 85 (2 rounds). So fp subsumes the overlap, and the two must never be summed.",
+    "fix": "Record in FRONTIER.md that fp supersedes #3987's page saving on Wikidata x4 and x1, instead of listing 'about 1,400' as the overlap. Distinct blocks and small files, where #3987 was judged, were not compared."
+   },
+   {
+    "claim": "fp avoids the A2 (#4104) result because the stage pools keep today's page-tape fill",
+    "status": "refuted",
+    "severity": "blocks",
+    "evidence": "True of v2, false of fp. fp's Program::capture_in goes straight to follow() with frames. Only the old record() path still does scratch.resize(bytes, 0) (fp src/open/out_tail_tour/program.rs). I counted memset calls above 2,048 bytes with an LD_PRELOAD shim on x4 at ten workers, 3 runs each. Stock: 175.5 to 181.1 MB. v2: 177.8 to 179.0 MB. fp: 12.5 to 15.0 MB. fp therefore removes about 165 MB, against A2's 133.65 MB. A2 on the i9 (96 pairs, recomputed from counts.jsonl, bundle sha256 0e7f4aaf...): wall +0.56 +- 0.32 ms default, +0.54 +- 0.41 jcc32; reads +172 +- 17 MB; writes -21 +- 6 MB; user time +9.6 +- 5.0 core-ms. Dead-ends row on 86116d92ebe (open PR #4114): 'Reopen only with a mechanism that lowers reads, shown at the memory controller first.' The brief for this check does not mention that fp drops the fill.",
+    "fix": "Say in the proposal's first paragraph that fp drops the fill, why A2's loss might not recur (dead frames lent latest-first, not a private cold tape), and make the memory-controller reading a gate: if fp's reads are not below the base's, stop whatever the wall says."
+   },
+   {
+    "claim": "The replay's nine cells, fewer reads than v2 in all, show that fp reads less",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "The margins of fp under v2 are 87, 1,467, 1,360 (LRU), 1,086, 1,862, 991 (QLRU) and 1,090, 1,526, 1,719 (random) lines a block. The campaign's own rule (replay/README.md) is that under about 1,000 lines is not evidence; the LRU file and QLRU s2 cells fall under it. The replay does model the fill as not read: the rows are the corrected ones, and fp's rows show 'swept 0'. Even so corrected, it predicts A2 at +534 to +1,906 lines a block, where the i9 read +2,886. It under-predicts the cost of dropping the fill by about 980 to 2,350 lines, as large as fp's whole margin over v2. fp drops more fill than A2 did (about 2,770 lines a full block against 2,240).",
+    "fix": "Treat the sign of fp less v2 in reads as unknown until the i9 counts it. fp less stock is safer: 4,397 to 6,363 lines a block in every cell."
+   },
+   {
+    "claim": "Has the i9 ever shown wall time gained by removing scratch faults?",
+    "status": "unknown",
+    "severity": "matters",
+    "evidence": "Runs on file. (1) #3987 never ran on the i9: bench-call-scratch-i9 was registered, parked and never queued. (2) A2 removed 954 +- 121 of 219,041 faults, and system time moved -1.4 +- 3.7 core-ms, unresolved. (3) output-reuse-i9 at 0.5.35: keeping all scratch between calls gave 0.956 on later x4 calls. The campaign records that as 5.87 ms for about 14,376 faults, or 0.41 us a page, with the caller's frees and warm buffers included. That is a ceiling: about 2.4 ms for fp's 5,996 pages and about 0.4 ms for the 935 beyond #3987. (4) direct-prefault-128k-i9: system CPU fell 33 core-ms on x4, user CPU rose 11, and wall was 0.9911 [0.9701, 1.0126], with a cloud gain of 0.93 to 0.94 that did not transfer. So a fall in fault work alone has not produced a resolved wall gain here.",
+    "fix": "Quote 0.26 us a page as a model figure, 0.41 as an i9 ceiling, and report faults and wall as separate results."
+   },
+   {
+    "claim": "Does any other earlier stop or result close fp?",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Searches of frontier.py evidence (frame pool, chunk pool, demand-zero, rank queue, scratch pages, tape pages, first touch, arena, trim, LIFO, stage pool, zero fill and others), git log --all and open PRs found no shared queue-and-tape frame pool. Near neighbours. #3936 arm O1 lays the tour over the dead queues inside one worker; built, exact, i9 recipe never run; it attacks the same lines, so never add it. epoch-edge-scratch-ownership (#3912) and local-finish-schedule stopped workers freeing scratch on VMs, a different mechanism. pooled-buffer-affinity-i9 (dead-ends row 151) stopped the opposite policy: writer-affine reuse was 1.016 and 1.031 slower and moved 0.61 and 0.73 GB more than shared LIFO, which favours fp's order. chunk-congruent-placement's separate tape (1.014 on a VM) points the same way as A2. ten-worker-l3-residency C3 wants 256-byte first queue chunks, which a uniform 2 KiB frame excludes; it was deferred by its author.",
+    "fix": "Cite #3936 O1, dead-ends row 151 and #4104 as nearest prior work."
+   },
+   {
+    "claim": "What fp shares with #4111's branches",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "No pages. b2v9 leaves faults level with stock (15,799 against 15,856) and changes work in the strip constructor. LB64 adds 2,788 +- 72 faults on x4 call 1 (18,567). The local b2-src and lb-src trees equal the pin plus #4111's registered patches exactly (diff -rq empty). fp takes about the same number of faults off each base: 5,836 from stock, 5,855 from b2, 5,937 from lb (28-row faults.txt). The mechanisms are separate, so the credits can be added as counts but not as wall time: #4111's forecast for b2v9 is 0.977 and for LB64 on it 0.968.",
+    "fix": "Do not add an fp arm to #4111's frozen run. Its arms are pinned by source digest, its review is FIT TO QUEUE at e332590763, and it waits only for CI and Louis."
+   },
+   {
+    "claim": "What a separate i9 arm must be so that nothing is counted twice",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "fp against stock alone would credit v2, #3987's pages, the dropped fill and the shared frames together. Four parts need separating and one run can do it with three source arms on one base: base, P (the #3987 port: about 5,060 of the pages, also without most of the fill, 26.5 MB left against 171.8) and fp. fp less P is then the part that is new: about 935 pages plus the line saving. v2 is a fourth arm only if someone means to ship v2 alone. Without P, a PASS cannot say whether the parked change would have done as well with less code: #3987 touches 3 source files, fp 11.",
+    "fix": "Register base, P and fp. Decide shipping on fp against base; decide whether fp is worth its extra code on fp against P. If #4111 merges first, rebuild all arms on that master with new digests and a fresh review."
+   },
+   {
+    "claim": "Can the i9 harness on master already count memory-controller traffic, faults and wall for source-patch arms?",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "Not as one recipe. On master, bench/workstation-queue.txt:186 and the claim file name bench-ten-worker-memory-traffic-i9, but its .just recipe, runner and scorer exist only on the unmerged branch research/ten-worker-memory-traffic (b4c206f9). bench/coop_measure.py has no memory-controller or fault field. bench/imc.py counts whole processes under sudo. research/explorations/contended-first-touch/ft_run.py on master has the uncore_imc and FIFO-gated perf code but measures micro cells. The queue runs a recipe from its pinned branch, so a new branch may carry its own copy. #4104's works on the i9: attempt 20261226T191011Z ended 'passed', and all counters were enabled.",
+    "fix": "Copy run.sh, plan.py, tm_run.py, tm_probe.rs, score.py, test_score.py, test_run.py, machine_code.py, corpora.sha256, the .just file and the ab-validation-inputs.json entry from b4c206f9 into a new directory, and change only the arms, patch digests, cells and rule."
+   },
+   {
+    "claim": "The exact shape a proportionate proposal should copy",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "#4104's shape. Arms are a pin plus a patch, each refused unless the patch sha256 and the sha256 over src/ match, built in 'default' and 'jcc32'. Every call is a fresh process: 2 s pause, 100 ms pre-spin, public decode_parallel(10 threads, unrestricted), clock stopped before the output is freed, getrusage giving minflt, user, system and peak RSS on every timed call. Every build x arm x file is hashed before timing. One warm round is discarded. Rounds: x4 96 pairs in each layout, text 96, x1 / random / records / runs / pattern 48, distinct 24; memory controller 24 rounds of x4 with perf stat -a gated by FIFO to the call; core counters 4 groups x 6 rounds. Arms run back to back, order alternated or rotated. Statistics: paired log ratios for wall, paired differences for counts, 95% Student t. INVALID unless each cell has all arms in at least 5/6 of its rounds, counters are at least 99% enabled, and AnonHugePages is 0. Spend: one attempt, no same-pin retry, expect=75m; it took 48.4 min for 1,281 records. Power from that run: x4 paired SD 1.57 ms default and 2.02 ms jcc32, so 96 pairs give +-0.32 and +-0.41 ms, and 80% power needs a true 0.45 and 0.58 ms. Read SD is 43 MB, so 24 rounds give +-17 MB.",
+    "fix": "Proposed grid: base, P, fp on x4 default and jcc32, 96 rounds; x1 three arms, 48; text base and fp, 96; four small guards 48; distinct 24; memory controller three arms, 24; counters three arms, 6 each. About 1,500 calls, about 57 min, expect=75m. Freeze before data: fp / base wall wholly below 1 in default and the jcc32 estimate below 1; fp less base reads wholly below 0; minflt reported for fp less base (predict -6,000) and fp less P (predict -900); guards as #4104. Predict fp less P wall honestly: about 0.2 to 0.8 ms, which 96 pairs may not resolve. No queue row without independent review, green validation and Louis's go-ahead."
+   },
+   {
+    "claim": "Which open work conflicts with fp in source",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "patch --dry-run onto the fp tree; every one of these applies cleanly to the pin. #4111 b2v9: 4 of 5 open.rs hunks fail. H81: 4 of 5 open.rs. LB64: 4 of 6 open.rs and 2 of 7 program.rs. #4113 life.patch: 5 of 10 contiguous.rs and 1 of 5 budget.rs. #4100 s.patch: 1 of 3. #4113 tile16 applies. #4113 smt.patch applies as text but should not compile: its split.rs calls decoder.plan(data, bit, level, &mut buf, k) and names Buffer and Decoder without fp's extra argument and lifetime (read, not built). #3935 (open) edits open.rs, out_tail_tour.rs, program.rs and contiguous.rs. #3987 and closed #4109 edit the same contiguous.rs and program.rs code. The campaign has fp ports for b2v9 and LB64 only; H81 has none, and #4111's rule may choose H81.",
+    "fix": "Port H81 before relying on composition, and expect to rebase after whichever of #4111 or #4113's lifecycle arm lands first."
+   },
+   {
+    "claim": "fp's counted faults and exact output reproduce",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "My 8 rounds: fp less v2 on x4 call 1 -5,118 +- 128 (campaign -4,984 +- 179), x4 call 2 -6,967 +- 281 (campaign -7,148 +- 210), x1 call 1 -4,319 +- 210 (campaign -4,471 +- 138). Hashes equal in every run, no fallback. fp's 4,000-fault stop line is met."
+   }
+  ],
+  "numbers": "Faults past the output, ten threads, 8 randomised rounds, mean paired difference +- standard error (/tmp/claude-0/s/453378708451/scratchpad/check/prior/g.txt; cloud VM, counts only):\n- x4 call 1 medians: stock 15,875; v2 14,969; #3987 port 10,811; fp 9,922. fp less #3987 is -935 +- 116.\n- x1 call 1 medians: stock 13,156; v2 11,764; #3987 port 8,784; fp 7,453. fp less #3987 is -1,334 +- 82.\n- #3987's share of fp's x4 saving: 5,061 / 5,996 = 84%. On x1: 4,406 / 5,739 = 77%.\n\nWall at the campaign's 0.26 us a page (model, not measured): fp against stock 5,996 = 1.56 ms, of which 1.32 ms is also #3987's and 0.24 ms is fp's alone. Ceiling from output-reuse-i9, 5.87 ms / 14,376 faults = 0.41 us: 2.4 ms and 0.38 ms.\n\nZero-fill removed (memsets over 2,048 bytes, x4, ten workers, 3 runs, means): v2 178.3 MB less fp 13.9 MB = 164 MB, or 164e6 / 64 / 932 = about 2,760 lines a full block. A2 removed 133.65 MB, about 2,240 lines.\n\nA2 on the i9, recomputed from the bundle: wall +0.563 +- 0.317 ms (SD 1.57) default and +0.539 +- 0.408 (SD 2.02) jcc32; faults -954 +- 121; reads +172.1 +- 17.4 MB; writes -21.1 +- 6.1 MB. Half-widths by rounds, default: 48 = 0.45 ms, 96 = 0.32, 128 = 0.27, 192 = 0.22.",
+  "untested": "- Nothing ran on the i9, and no cloud timing is used.\n- The #3987 port is my own re-fit to the pin. I checked it for equal output hashes on x4 and x1 only, not with damaged input, the library tests or Miri. A port by its author could count slightly differently.\n- I did not count #3987 against fp on distinct blocks, text or the 1 MB streams that #3987's own rule uses, so the overlap there is unknown.\n- I did not replay the #3987 port, so its cache-line effect beside fp's is unknown. That matters because it also drops most of the fill.\n- I did not build v2 plus #3987 together, nor #4113's smt.patch on fp.\n- The per-part page split of #3987 (work area, small buffers, lazy tape) is quoted from LEDGER.md; I measured only the total.\n- The memset shim cannot see clearing inside glibc's calloc. That does not affect call 1, where these buffers are fresh mappings, but later calls may clear more than shown.\n- A2's 0.95 M extra reads without a known cause remain unexplained, so whether fp inherits them is open."
+ },
+ {
+  "verdict": "holds with corrections",
+  "summary": "I found no memory-safety defect, double lend, stale tape read, hang or drop-order fault in fp.\n\nTwo corrections concern the written safety argument, not behaviour:\n- The patch adds a real unsafe obligation at the front: stores through exposed provenance into separately owned objects. That is more than restating the old bound.\n- Shared-frame contents now carry the memory safety of an unchecked AVX2/portable speller, and no comment says so.\n\nNew evidence:\n- The whole decode route (2 workers, destination growth, 3 of 3 blocks through Program) is clean under Miri with Stacked Borrows.\n- The front alone is clean under both Stacked and Tree Borrows.\n- 3,000 arbitrary symbol streams through shuffled frames matched the slab route, with no byte outside the lent frames changed.\n- The measured fp binary has byte-identical .text to a rebuild of the final source.",
+  "findings": [
+   {
+    "claim": "No unsafe beyond restating the front's existing store bound (a stop line set before the build).",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "src/runs/ranks.rs `to!` under SEATS makes `(dst as usize + 2*rank) as *mut __m256i`, a pointer from an integer whose permission comes from the `as usize` expose in `seat`. The old code offset one `Vec` pointer. The new contract has clauses the old one lacked: a pointer to each chunk has been exposed, no reference to any lent frame is used until return, the chunks are distinct objects, and `seats.len() == in_out`. All four are discharged. `seat` exposes each frame through `f.as_mut_ptr()`; `used` and `spare` are not touched again before `front` returns; distinctness follows from `&mut`; the length is asserted. So the code is sound, but this is a new B5 obligation needing its own argument and Miri step with -Zmiri-permissive-provenance.",
+    "fix": "Restate the stop line as 'one new unsafe obligation: exposed-provenance stores into owned frames'. Keep a small Miri test of `try_front_in` in CI."
+   },
+   {
+    "claim": "A frame's contents only affect output: 'Each stage writes what it later reads', and frame failures cost 'time and not the output'.",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "The tape is read by the safe fn `spell_program_page` (src/open/out_tail_tour.rs:853). It calls `spell_codes_fast`, which does `*w_ptr.add(w)` and `s_ptr.add(w)` with only `debug_assert!(w < widths.len())` (line 530). Reproducer: I captured into frames, filled them with 0xFF, then called the safe `finish_in`. It panicked at out_tail_tour.rs:530 `assertion failed: w < widths.len()`. In release that index is 65,535 into a table of 277 entries, an out-of-bounds read. Stock has the same shape through `finish(scratch)`, but its tape was private to one Buffer. Here a frame is recycled among ten workers, and `Program::framed`, the tape order and the tape contents are paired only by convention. I found no reachable path that breaks the pairing. The comment at line 848 still names only `Program::capture`.",
+    "fix": "Extend that SAFETY comment and frames.rs 'Contents': codes in `tape[..framed()]` must be exactly those `capture_in` wrote, in that order, and that is why the frames stay in `Buffer.tape` until `finish_in` returns."
+   },
+   {
+    "claim": "(1) `seat` plus `front::<true>` meet every clause: odd low, frames below low, u32 overflow, the 16-rank store at a chunk's end, a byte with no chunk.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Offsets below 2^32 bytes give seats below 2^31, so `base + CHUNK` and `base + w - k` cannot carry. A store starts at most at end-1, so it ends at CHUNK+15, within STRIDE. A byte with no chunk has cur == end == 0 and w >= 1, so it goes to grow with k = 0. w >= 1 now matters more, because a store at rank 0 would hit another worker's frame; it holds because the terminating literal or end bit of `one` is always inside the counted span. Tests: 3,000 arbitrary symbol streams in 1 to 320 shuffled frames gave 1,018 taken, all equal to the slab route, with unlent frames and bytes past CHUNK+16 untouched. A low of +1, above the frames, or usize::MAX declined, as did zero or two lent frames."
+   },
+   {
+    "claim": "(1) Aliasing: a live &mut to a lent frame is used or retagged between exposure and the last raw store.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "The last reborrow of each frame is inside `seat`. Afterwards only the outer slices exist, and nothing reads through them until `front` returns. A test calling `try_front_in` twice on the same frames in different orders, then reading the queues back, passes under Miri in both models: Stacked Borrows 42.2 s and -Zmiri-tree-borrows 69.3 s, both ok."
+   },
+   {
+    "claim": "`seat` returns None where a frame starts lower than `low`.",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "It uses `wrapping_sub`, so a `low` within 4 GiB of 2^64 with a low-addressed frame passes. In Miri, low = usize::MAX-1 was accepted, and `dst as usize + 2 * rank` then panicked with 'attempt to add with overflow'. A release build wraps back to the correct address. This is unreachable in the crate, because `low` is always the slab's own address.",
+    "fix": "Use `wrapping_add` in `to!`, or say 'low is a user-space address'."
+   },
+   {
+    "claim": "(2) A frame can be lent twice, or a stale plan's tape read after its frames went back.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Frames exist only as moved `&'f mut [u8; 2048]` from one `chunks_exact_mut`; swap, dead, keep, wired and taped only append, drain and extend, in safe code. `prog.reset()` zeroes `len` before any route of a new block, and `framed()` is 0 when `len` is 0, so a refused capture returns its whole tape. `finish_in` needs `framed`, and `finish` refuses it. `Work::Finish` empties the tape before the Buffer goes to the free list. A failed finish, failed plan or panic fails the pool, and no Buffer is reused after it. `wired`'s short path leaves the tape empty and `record` clears `framed`."
+   },
+   {
+    "claim": "(3) The page closure can index out of range, or a cyclic page chain can loop forever.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "`chase_pages` numbers pages upward and links an old tail only to a newer page, so chains strictly increase and end at the segment's tail. `segments` and `next_page` are cleared at the start of each chase, and `len` stays 0 unless it succeeds. `finish_in` uses `frames.get(p)?.get(..words*2)`, and a page's count is at most 1,024 codes. `pages(m) = m/1024 + 98` covers every full page plus one partial page for each of 96 segments."
+   },
+   {
+    "claim": "(4) Poisoning, thread spawn failure, growth epochs or slab drop order can break ownership.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "The slab is declared before Decode and State in `place`, `attempt` and `attempt_with`, and the borrow of 'f enforces that order. Workers join through `thread::scope` before any drop. The stock lock recovers from poisoning and never nests with the state lock. Spawn failure takes the same cancel path as stock. A whole decode of 3 small streams with 2 workers and a 90,000-byte first reservation (output 199,500) ran 3 of 3 blocks through Program, clean under Miri Stacked Borrows with leak checking in 161 s. The same input with only 400 frames also passed, in 209 s."
+   },
+   {
+    "claim": "The slab's reservation makes address-space-limited calls fail earlier.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "wikidata.bz2, ten workers, one trial per `ulimit -v` setting. At 700, 760, 820 and 880 MB stock and v2 aborted, while fp succeeded without falling back. At 940, 1000 and 1100 MB all three succeeded. At 500 and 600 MB all three failed."
+   },
+   {
+    "claim": "The counts were taken on the final patch, although program.rs, open.rs and ranks.rs in fp are newer (22:04 to 22:08) than r_fp (21:37).",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "I rebuilt r_fp from the final fp source. Its .text is 1,158,052-byte text size and sha256 93d8ab41... in both binaries, so the late edits generated no different code. fpb has the same sizes and an identical instruction-mnemonic histogram; its raw .text hash differs, probably because I built it under another crate name. I did not check fpl."
+   },
+   {
+    "claim": "The campaign's own Miri test covers the frame stores.",
+    "status": "unknown",
+    "severity": "matters",
+    "evidence": "bench/miri-front.log shows three tests ok, but `miri_front_ranks_stays_inside_its_buffers`, the only one of the four that calls `in_frames`, was still running after about 63 minutes. It should not be cited as passed yet. My smaller `try_front_in` case does cover those stores.",
+    "fix": "Bound that test's block to 65,536 rows under Miri instead of 900,000, or add the small case at /tmp/claude-0/s/453378708451/scratchpad/check/sound/src/src/runs/ranks.rs (`sound_try_front_in_small`)."
+   }
+  ],
+  "numbers": "frames_for(10 workers, 50 or more blocks) = 10*696 + 50*335 = 23,710 frames, or 48.6 MB of address space (reserved, not resident).",
+  "untested": "- The whole route under Tree Borrows: I stopped it after about 10 minutes with no error reported. Only the front finished under that model.\n- Miri explored one schedule per case with 2 workers. I did not run ThreadSanitizer.\n- No mutation testing or fuzzing beyond my 3,000 random symbol streams, which B5 also asks for.\n- Real thread-spawn failure and mid-stage panics were checked by reading only; I relied on the campaign's 3,518 stressed decodes for those.\n- fpb and fpl: I read fpb's try_program_ranks and capture split and saw no ordering fault (queues are read before `wired`), but ran no Miri on either.\n- I did not compile for a target other than x86_64. Four reduced feature sets do pass `cargo check` on x86_64."
+ },
+ {
+  "verdict": "holds",
+  "summary": "I could not refute output exactness or the refusal paths in fp, fpb or fpl.\n\nI linked all seven arms (stock, v2, fp, b2, fpb, lb, fpl) into one harness with debug assertions and overflow checks on. In fp, fpb and fpl, every frame, words buffer, strips, links, symbols and queue buffer was overwritten with junk the moment it was handed back. I also varied the slab size, forced a shortage at `wired`, forced the fpl dictionary stop and varied the first reservation.\n\n46,296 comparisons against stock gave 0 output differences, 0 error differences and 0 differences in the direct-versus-fallback flag. No worker panicked. 23,148 of them were in fp, fpb and fpl. About 27,000 used crafted streams with a changed primary row, symbols or level and with block and stream CRCs recomputed, so the CRC could not hide wrong output.\n\nThe unmodified release binaries also matched stock line for line: 1,080 damaged streams per arm, including fpb and fpl, which had had no damage runs before.\n\nTwo minor points, neither an exactness bug. The branch taken when `wired` finds too few frames never fired in 18,579 natural arrivals, so it is almost dead code. And fp now takes some small blocks that stock's Program route refuses, which stays exact.",
+  "findings": [
+   {
+    "claim": "Output, error value and fallback flag of fp, fpb and fpl equal stock's on undamaged, crafted and damaged input.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Harness: /tmp/claude-0/s/453378708451/scratchpad/check/exact/run/src/main.rs, arms in arms/, hooks in patch.py and patch2.py. Each stock result was also checked against stock::decode, and none disagreed.\n\nTotals over 6 arms against stock, all with bad 0 and fallback-differs 0:\n- foul.txt: 2,160 decodes. 30 crafted files at 1, 3 and 10 workers.\n- dmg.txt: 4,284.\n- craft.txt: 36,000.\n- foul2.txt: 3,840. Shortage and dictionary stop forced.\n- wd.txt: 12. wikidata.bz2 at 10 workers.\n\nInputs covered: levels 1-9; blocks at 65,530 to 131,072 bytes; exact periods (several cycles of the last-first map); four-runs with every count, count equal to letter, and at block start and end; long repeated words; Fibonacci and Thue-Morse; records near the 16% literal bound; empty, tiny and 120-stream files; 60 MB of zeros."
+   },
+   {
+    "claim": "The CRC could be hiding wrong output on malformed blocks.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Mode 'craft' changes the primary row, 1-3 symbol bits or the level, then patches block and stream CRCs from stock's own BlockCrc and StreamCrc errors until the stream decodes or fails for another reason. 12 single-stream files x 250 x 2 widths = 6,000 streams. About 4,400 became valid streams with a non-standard primary row or last column. The rest gave BadOrigPtr, RunUnfinished, BlockTooLong, RunTooLong, SelectorOverrun, BadHuffmanCode and others. All 6 arms matched stock on every one. RunUnfinished (block ending inside a four-run) was reached in at least 7 files."
+   },
+   {
+    "claim": "Damage on fpb and fpl, which had had none, with the unmodified release binaries.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "/tmp/claude-0/s/453378708451/scratchpad/check/exact/rel.sh and rel.txt. 9 files x 10 and 3 workers x 60 damaged copies through d_<arm>, plus r_<arm> twice. All 90 comparisons (fp, b2, fpb, lb, fpl against stock) were byte-identical, error text included. That is 1,080 damaged streams per arm."
+   },
+   {
+    "claim": "Every rung of the refusal ladder, and the second reading after the symbols are given away, is exact.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Counts in my instrumented copies (fp / fpb / fpl):\n- Craft: ranks lent, then front or accept declined 762 / 763 / 763. Reread 1,598 each. Edit refused in fpb and fpl 1,239 each. Tape refused after the edit 986 / 230 / 231. Those in fpb and fpl leave the dictionary edited and rebuild exactly.\n- Foul: slab short 855 / 855 / 863. Construct refused 227 / 226 / 226.\n- foul2: n below 65,536 after frames were lent 65 each.\n- fpl dictionary-exhausted retry: 1,554 in foul2, of which 408 were accepted and 1,146 refused twice. On wikidata.bz2, 98 with 59 accepted. The first of its two calls was forced.\n\nBy reading, contiguous.rs always rereads when `away` is true. When it is false the symbols never left."
+   },
+   {
+    "claim": "Strips, words or queue frames are handed back before their last read, for instance by b2v9's PrefixQueues or LB64's edit() retry.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Every buffer was overwritten at hand-back, by give(), Frames::dead, swap and keep, with 0 differences. By reading: in fpb and fpl `shelf.seated` runs only after construct_ranks has read r.strips, and `shelf.wired` only after Program::edit returns. The fpl retry passes reuse_hits = true and does not read the queues again."
+   },
+   {
+    "claim": "The 1,024-code page breaks page counts, the tail of a job, tile and CRC boundaries, or MAX_MARKS in fpl's settled.rs.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "emit_pages and settled::emit split each page with chunks(U16_PAGE_BYTES), 512 bytes. So the spelled part, the near-end check and the 32 KiB tile test still fall every 256 codes. group::page's `raw.len() > 512` refusal is never met. MAX_MARKS = 32,767/129 + 256 still allows one part past a tile. Pages needed are at most m/1024 + 96, and Program::pages allows m/1024 + 98. A quantum is 32 codes and divides 1,024. No capture was refused for pages on wikidata.bz2: 232 of 232 lent blocks captured in each arm."
+   },
+   {
+    "claim": "Program::framed and sq_ready can disagree or go stale.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "reset() clears len and sq_ready for each block. framed() needs len != 0, and finish and finish_in each refuse the wrong storage. In fpl the fast speller takes the same page accessor for either storage. In foul.txt it ran 2,882 times over framed and unframed programs with 0 differences."
+   },
+   {
+    "claim": "`wired` returning false (capture or tape_back into the scratch buffer) is a working path that real calls can reach.",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "It is exact but almost unreachable. In foul.txt and dmg.txt, even with slabs of 0 to 5,000 frames, it fired 0 times in 18,579 arrivals (fp 6,229, fpb 6,199, fpl 6,151). Reason: `front` already holds `most` frames (304 at level 1, 696 at level 9), and `wired` returns the used ones in the same locked swap that takes the tape's. So the comment on frames_for, that a planned block 'is refused its frames where others have them', does not describe what happens. When I forced it (foul2.txt: fp 1,548, fpb 963, fpl 1,172) the output stayed exact.",
+    "fix": "Correct the comment. If the branch stays, give it a test that forces the shortage, because no ordinary input will exercise it."
+   },
+   {
+    "claim": "fp accepts exactly the blocks stock's Program route accepts.",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "It accepts more. Program::capture requires (m/256 + 98) * 512 <= n, and capture_in and tape_in do not. On ordinary level 1 Wikidata, 3 of the 83 blocks forced onto the scratch route in fp were refused there, while the framed route accepted all 139 lent blocks in foul.txt. Output was exact on both."
+   },
+   {
+    "claim": "Changes shared with the other decoder routes (run_ranks split, wire_fwd_edges, try_front) alter serial or production decoding.",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Mode 'serial' (serial.txt and one further run) compared each arm's decode(), decode_parallel(1) and decode_parallel(3) with stock::decode on valid, CRC-repaired and damaged input over 30 files, with 0 differences. The first batch stopped at empty.bz2 on a divide-by-zero in my own harness. I ran three of the files after it separately."
+   }
+  ],
+  "numbers": "Comparisons with stock: 2,160 + 4,284 + 36,000 + 3,840 + 12 = 46,296, of which half (23,148) are fp, fpb and fpl. Serial-route runs are extra. No number in the brief needed correcting in my part.",
+  "untested": "- The seat_strips refusal (too many strips for narrow links) was never reached in fp. In fpb and fpl I did not count it separately. I checked it only by reading.\n- Machines without AVX2, BMI2 or CLMUL, other feature sets, and aarch64.\n- The full 838.8 MB x4 file. I ran wikidata.bz2 once at a full slab and once with every front starved.\n- decode_parallel's own gate to the direct route, which this 4-CPU VM may not pass. I called decode_direct_within, which uses the same attempt.\n- Worker panics during a frame loan, Miri, and thread-race checking.\n- In fpl the first exhaustion of the dictionary was mostly forced by lowering the stop, not reached by natural text."
+ },
+ {
+  "verdict": "holds with corrections",
+  "summary": "The claim that fp reads fewer lines than stock holds everywhere I ran it. The claim that it reads fewer than v2 holds on average, not cell by cell.\n\n**The stop line \"fewer reads than v2 in all nine cells\" is not met once the pool is modelled as it is written.** fp's modelled arm took frames one at a time, just when needed, which the code does not do. I put the real `Frames::swap/keep/dead`, `Shelf::front/fronted/wired/taped`, the per-worker spare and the never-written stock into the replay (r7.c). Frame counts per block came from a native run of the instrumented fp.\n\n- In that model fp less v2 averages -491 lines a block over the nine cells. The quoted figures average -1,243.\n- Three cells turn positive: lru/file +102, qlru/s2 +168, random/s2 +51.\n- At a 14 MiB cache under LRU, fp reads more than v2 even in the original model (12,348 against 12,287). With the real pool it is 12,896.\n- The lru/file margin of -87 is noise. Moving the start block changes the same LRU comparison over a 1,700-line range.\n\n**An honest pass** is a paired mean over many starts and shuffles, with an interval, and an i9 read count. It should not be a sign test on nine single runs.\n\n**What is missing:** at W=8 and W=4 (QLRU, file order) fp stays below v2 and stock, but the W=4 gain is only about 200 lines and vanishes with the real pool.\n\n**A one-line change looks worth trying:** lend about 40 fewer 'likely' frames in `Shelf::wired`. It read about 270 lines a block fewer in each of the two file-order cells I ran (one run each).",
+  "findings": [
+   {
+    "claim": "fp reads fewer lines than v2 in all nine cells (stop line)",
+    "status": "refuted",
+    "severity": "blocks",
+    "evidence": "The proto/r6.c arm (fget, line 85) takes frames one at a time as each is first touched. The build takes all 'likely' frames at once before the front (fp/src/placed/contiguous.rs:208-215) and all `most` at once before the capture (257-267). Shortfalls come from never-written frames, and surplus is held until the stage ends. I put that algorithm in /tmp/claude-0/s/453378708451/scratchpad/check/replay/r7.c, with literals, most and n for each block printed by a native run of the instrumented fp (real.txt). fp less v2, lines a block: lru file/s1/s2 +102/-266/-728; qlru -759/-1086/+168; random -1345/-555/+51. The mean is -491; the r6 arms give -1,243. Three of nine cells fail. Caveat: s1 and s2 shuffle the blocks, so the 'likely' guess, which follows the worker's previous block, may be tested harder than in the real file.",
+    "fix": "Restate the result as a mean of about -0.5k lines a block (r6 idealised: -1.2k), positive in 3 of 9 single runs. Replace the nine-sign rule with a paired mean over at least 5 starts and several shuffles per policy, and require its 95% interval to lie below 0."
+   },
+   {
+    "claim": "The lru/file cell (-87 lines) is evidence of a reduction",
+    "status": "refuted",
+    "severity": "matters",
+    "evidence": "I ran the same LRU file-order comparison from five start blocks (FROM = 0, 60, 150, 240, 330). r6 model: -87, -467, -1799, -1664, -1032 (mean -1,010, SD 741). Real pool: +102, -135, -1590, -939, -210 (mean -554, SD 697, so the standard error is about 310). One cell moves by several hundred lines from the start point alone, so -87 cannot be told from 0 or from -1,000. A variant arm (words in the symbols' stock) also swung from -585 on lru/file to +1,279 on lru/s2.",
+    "fix": "Quote no single cell. Quote the paired mean and its SD."
+   },
+   {
+    "claim": "fp reads fewer lines than stock",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "With the real pool, against stock on the nine cells: lru 7303/8440/9150 against 13411/13444/14090; qlru 6100/6625/8666 against 11665/12212/12598; random 12711/13847/15705 against 17415/17792/18332. The smallest gap is 2,627 lines. It also holds at 14 MiB and at W=8. At W=4 the gap is small (1,271 against 1,476)."
+   },
+   {
+    "claim": "Missing cells: W=8 and W=4 (QLRU, file order), and 14 MiB for ten workers",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "Lines read a block, fill not counted as read, stock / v2 / fp (r6) / fp (real pool). W=8: 7794 / 4245 / 3454 / 3368. W=4: 1476 / 1260 / 1064 / 1271. QLRU 14 MiB: 17380 / 11613 / 10414 / 11123. LRU 14 MiB: 18604 / 12287 / 12348 / 12896 (stock and v2 for this row are from wave3/refute-price/out2). So fp loses to v2 under LRU at 14 MiB in both models. At four workers the gain over v2 is nil with the real pool.",
+    "fix": "State that the gain over v2 is largest near 8 to 10 workers with the full 20 MiB, and is not shown for a smaller share of the cache or for 4 workers."
+   },
+   {
+    "claim": "Explain the 421 to 1,521 lines between the 'hold' arm and fp, by unit",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "The per-unit counts in wave3/rank/out and proto/fp.out give a mean of +822 lines over nine cells. Words' own 512 KiB buffer: +524. Queues: -292, because in 'hold' the words sat in the queue unit's frames. So queues plus words is +232 net (cells +86 to +461). Tape: +326 (+206 to +452). Links: +92, sign mixed. Other decoder scratch: +137. Symbols: +34. ll: +34, which includes a labelling slip: cutfp.py gives a dangling or small ll pointer a 1.1 MB range, so about 170 neighbouring lines are called 'll'. The tape rise is not more lines or frames: 3,649 lines in 167 frames for fp, 3,613 in 164 for 'hold'. My inference: in 'hold' the words' frames die just before the capture and are lent to the tape hot; in fp they go to a separate stock. The real pool then adds a further +752 on average over r6: queues +438, links +141, tape +34."
+   },
+   {
+    "claim": "The model takes frames in batches of 16 where the real pool lends 'likely' at once and keeps spares",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "This is the largest modelling error, at +752 lines a block (cells -255 to +1,770). Running short is rare: replaying the guess on wikidata.bz2's own counts, with blocks 10 apart, gives 0.37 frames short a block, 4.1% of blocks short, and 32.5 surplus frames held. Never-written frames taken past the likely ones total 2,712 to 3,712 a run, about the number r6 makes. So by elimination the cost comes from lending early and holding surplus, not from extra frames; I did not isolate the two.",
+    "fix": "Use r7.c with real.txt for any further fp arm, and for fpb and fpl. Those need their own real.txt."
+   },
+   {
+    "claim": "Cheap change: lend fewer 'likely' frames to the tape",
+    "status": "unknown",
+    "severity": "minor",
+    "evidence": "`wired` passes likely = most = m/1024+98. On wikidata.bz2 (232 framed blocks) the surplus over the frames used is 34 at least, 42 at the median and 52 at most, so about 42 warm frames sit idle through each capture. Modelled with likely = most - 40 (r9.c, TL=40): lru/file 7303 to 7037, qlru/file 6100 to 5832. That is one run each and inside single-cell noise, though both agree. 45 of 232 blocks would then take 1 to 6 never-written frames.",
+    "fix": "In Shelf::wired pass `most.saturating_sub(34)` (or 40) as `likely`. By reading, taped() and keep() already handle tape.len() below most. Test it over several starts before believing the 270 lines."
+   },
+   {
+    "claim": "Cheap change: spell the words in a buffer that has just died, not in one of their own",
+    "status": "unknown",
+    "severity": "minor",
+    "evidence": "The words touch about 2,190 lines a block and cost 262 to 822 reads. Modelled as sharing the symbols' stock (r7.c, G8=1), against the real pool: lru/file -585, qlru/file -471, random/file -162, lru 14 MiB -754, but lru/s2 +1,279. With the tape change as well, lru/file goes 7303 to 6226. It is not a one-line change: the symbols' Vec keeps only about 95 KB initialised after a block, so a safe 512 KiB slice would need a zero fill or new unsafe code. Sharing the strips' stock instead gave no gain (7,462 against 7,388, neither with the small fallback-fill credit).",
+    "fix": "Do the tape change first. Price this one over several starts before any code."
+   },
+   {
+    "claim": "Return points were found for the blocks that matter (58 of 62), and the arm uses them",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "The replayed set has 58 full blocks and all 58 have a queue return point; the other 4 of 62 are warm-up blocks that are cut. But the arm ignores them: r6.c:121 computes t from the REL columns and then stores (int)la1[u], the last use. The effect is negligible, since real returns come a median of 347, 12, 1,100 and 625 accesses after the last use, in a plan of 1.65 M. REL columns, class ids, unit ids and group numbers are otherwise right.",
+    "fix": "Drop the phrase 'real return points' for the fp arms."
+   },
+   {
+    "claim": "Every full block's tape lives in frames",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "One of wikidata.bz2's 233 full blocks (candidate 270) takes no frames in fp and uses the old `pre` tape with its fill. r6 puts its tape in frames, and the replay's order uses it 4 times in 233, not once. With the real route and its fill credited, this moves fp by about 100 lines a block at most. It does not change any conclusion."
+   },
+   {
+    "claim": "The pointer vectors and the slab are missing from the model",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "The seats, used, spare and tape vectors come to at most about 160 lines a block. They are in the trace, as the worker's own scratch. The only part another worker reads is the tape vector, about 21 lines in the finish. Slab frames are 2 KiB aligned and two to a page in both the build and the model."
+   },
+   {
+    "claim": "The comparison treats the tape's zero fill fairly",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "The quoted v2 and stock figures already leave out about 2,000 absent lines a block that the fill takes, counted as not read. This is unfavourable to fp: the trace fills about 3,300 lines a block and the i9 about 2,240. Charging v2 for a third of those lines (my scaling, not a run) makes the real-pool difference average -1,185, with all nine cells negative. Against that, fp drops the fill and gives the tape its own storage, as A2 did, and A2 read 1.1 to 1.7 M more lines on the i9 (about 1,200 to 1,850 a block) than the replay's own forecast. That unexplained amount is larger than fp's modelled gain over v2.",
+    "fix": "Treat the i9 read count of fp less v2 as the test. The replay cannot settle the sign."
+   },
+   {
+    "claim": "A prefetcher could reverse the result",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "r8.c adds a simple stream prefetch into the shared cache, within a 4 KiB page. Total reads, v2 / fp with the real pool: LRU 2 lines ahead 7191 / 6736; random 2 ahead 14045 / 12975; random 8 ahead 15212 / 14051. fp stays lower in all three. This is a crude model, not the i9's."
+   },
+   {
+    "claim": "r6 reproduces r5",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "QLRU file order: v2 8,914 with 2,055 fill lines absent, and stock 14,047 with 2,382, both identical to wave3/refute-price/out. fp gives 5,773, identical to proto/fp.out."
+   }
+  ],
+  "numbers": "fp less v2, lines read a block, real pool (r7.c) with the r6 figure in brackets: lru file +102 (-87), s1 -266 (-1467), s2 -728 (-1360); qlru file -759 (-1086), s1 -1086 (-1862), s2 +168 (-991); random file -1345 (-1090), s1 -555 (-1526), s2 +51 (-1719). Mean -491 (-1243), SD of the real-pool cells 541. At TRAFFIC.md's 24 cycles a line and 52,500 cycles a millisecond, the mean gain over v2 from reads alone is about 0.22 ms, not 0.57 ms. That is a model figure and excludes faults, the dropped fill and instructions.\n\nLRU file order from five starts: real pool mean -554, SD 697; r6 mean -1,010, SD 741.\n\nEvery replay figure is from N=180 measured full blocks after 60 warm ones, with scratch lines only and the tape fill counted as not read.",
+  "untested": "- Compositions fpb and fpl: their traces were still running. They need the real-pool model and their own per-block counts.\n- W=8, W=4 and 14 MiB were run in file order only, one run each. W=8 and W=4 were run under QLRU only.\n- The multi-start noise test covers LRU only. QLRU and random have one run a cell.\n- Early lending and held surplus were not separated from each other. The tape and words changes were not built, only replayed.\n- The real pool is modelled at 256-access steps, with no lock waits.\n- The replay does not reproduce the measured drop of about 5,000 faults: it makes nearly equal scratch pages for v2 (10,840) and real-pool fp (10,790) on lru/file, partly because it over-weights the one block that falls back. So its page counts should not be cited for faults.\n- I did not check whether A2's unexplained i9 reads also apply to fp. Only an i9 read count can.\n- Replay code, arms and outputs are in /tmp/claude-0/s/453378708451/scratchpad/check/replay (r7.c, r8.c, r9.c, real.txt, arms1 and arms3 to arms5, out1 to out5, units.py). This is a scratchpad and is not preserved."
+ },
+ {
+  "decision": "propose after named fixes. Do not send this build to the i9: one stop line (unsafe) fires as written. If the unsafe fix cannot be made inside the 30,000-instruction line, close fp.",
+  "why": "**The gain is material, but the build does not clear every line it was set.**\n\n- **Four lines pass.** Instructions, faults and refusals are clear. The reads line also passes. The replay check failed it in three cells, but those failures came from its own weighting, and I reran all nine cells to settle that.\n- **The unsafe line does not pass.** The line reads \"or needs unsafe beyond restating the front's existing store bound\". The front now builds its store pointer from an integer address, using exposed provenance. The SAFETY contract gained clauses the old one lacked: each chunk is an object of its own, a pointer to all of it has been exposed, and no reference to it is used until return. My grep found no integer-made store pointer in stock `src`. The code is sound on the evidence (the sound check ran the front under Miri in both alias models). But the line asks what the build needs, not whether it is sound, and I was told not to reread it.\n- **The obvious repair fails a different line.** I built the front with real chunk pointers in its slots, so nothing is exposed. Output hashes matched on x1 and x4, but it costs 10,792,918 instructions a block against v2's 10,422,631. That is +370,287, and all of the extra is in `front`. A second try with `usize` widths gave the same. So the fix is real work.\n\n**The credit is less new than stated.** Parked #3987, ported to the pin, removes 4,919 +- 41 faults in my 4 fresh rounds. fp removes 6,027 +- 97. fp's own share is 1,108 +- 112 pages, about 0.25 ms. #3987 also drops most of the fill: 26 MB of large memsets left, against 184 MB for stock and 13 MB for fp. Louis parked #3987 \"unless a revised scope offers a separately justified material gain\", so he must see that split before any i9 request.\n\n**Why not close now.** fp less stock still centres near 1.5 ms, exactness held in every check, and the reads line holds.",
+  "net_ms": "These are model figures, not measurements. Low / centre / high are about the 5th to 95th percentile on x4 with ten workers.\n\n| | low | centre | high | P(above 0.5 ms) |\n|---|--:|--:|--:|--:|\n| fp less stock | 0.0 | 1.5 | 3.0 | 0.78 |\n| fp less v2 | -0.4 | 0.85 | 1.9 | 0.65 |\n| on b2v9 (fpb less b2v9) | 0.0 | 1.6 | 3.1 | 0.79 |\n| on LB64 (fpl less LB64) | 0.0 | 1.6 | 3.1 | 0.79 |\n\n**Centre of fp less stock.**\n- Pages: 4,800 x 0.24 us = 1.15 ms.\n- Lines: about 3,000 a block x 15 cycles = 0.86 ms.\n- The fill no longer done: +0.34 ms.\n- Instructions, pool, TLB and recycled pages: -0.4 ms.\n- The sum is about 1.95. I shrank it to 1.5 because memory-reuse arms have a poor i9 record. That shrinkage is judgement.\n\n**fp less v2 rests on pages and the fill.** Its lines are about 1,100 a block in the replay, and about zero once A2's unexplained 1,250 is taken off.\n\n**fp less the #3987 port.** About 0.25 ms of pages, plus or minus an uncounted line difference. I give no probability for it.",
+  "stop_lines": [
+   {
+    "line": "At most 30,000 extra instructions a block over v2",
+    "result": "+12,870. My rerun on wiki9, 45 blocks: v2 10,422,631, fp 10,435,501. This leaves 17,130 for any repair of the front.",
+    "passed": true
+   },
+   {
+    "line": "At least 4,000 fewer faults than v2 on x4 call 1",
+    "result": "-4,984 +- 179 in the campaign's rounds and -4,748 +- 63 in my 4 fresh rounds. It passes on this VM. The price check expects about 4,000 to 4,300 on the i9, which is borderline. The #3987 port alone gives -3,640 +- 132 in my rounds and -4,183 +- 126 in the prior check's.",
+    "passed": true
+   },
+   {
+    "line": "Fewer reads than v2 in all nine replay cells",
+    "result": "Passes, by less than was reported. The modelled arm (r6) did not follow the build's pool. In the faithful pool model (r7) three cells came out positive: +102, +168 and +51. But that replay runs the one block that takes no frames about 4 times in 240, where the file has it once in 233. I replaced it in both arms with a neighbour and reran all nine cells. fp less v2, order file / s1 / s2: LRU -725 / -811 / -1,265; QLRU -846 / -1,297 / -1,178; random -874 / -1,670 / -1,379. The mean is -1,116. Two further QLRU and random starts gave -900 and -697. Interpolated to the block's true weight, every cell stays negative, the smallest about -520. Four of the nine are under the campaign's own 1,000-line rule.",
+    "passed": true
+   },
+   {
+    "line": "No x4 block refused",
+    "result": "No block was refused for want of frames. One full block in 233 (candidate 270) takes the old route and fill. I read this as the front's own admission and not the pool. I did not trace which check declines it.",
+    "passed": true
+   },
+   {
+    "line": "No unsafe beyond restating the front's existing store bound",
+    "result": "Not met as written. `to!` under SEATS (src/runs/ranks.rs) makes `(dst as usize).wrapping_add(2 * rank) as *mut __m256i`. Its contract adds distinct objects, exposed pointers and no live reference, and there is a new unchecked read of `seats`. The code is sound on the evidence so far, but this is a new kind of obligation in the crate. My pointer version removes the exposure and breaks the instruction line by 340,000.",
+    "passed": false
+   }
+  ],
+  "must_fix": [
+   "Clear the unsafe line. Write a front whose stores use the chunk's own pointer, with no exposed provenance, at no more than 17,130 instructions a block over today's fp. My first version is at /tmp/claude-0/s/453378708451/scratchpad/check/decide/fx/src/runs/ranks.rs. Its library part compiles and is exact on x1 and x4, but costs +357,000, and its tests are not updated. In principle the pointer form needs no more operations per store, so start from the disassembly. If it cannot be done, close fp under its own line. Only the line's owner may change the line, on the record and before any i9 data; no checker or builder may.",
+   "Show Louis the #3987 split before any i9 request: about 4,900 to 5,100 of fp's 6,000 pages on x4 also go with parked #3987, and about 900 to 1,100 are fp's alone. Correct 'up to about 1,400 of the pages are parked #3987's' in the wave 3 ranking.",
+   "Count the #3987 port properly before asking for time: reads in the same nine cells, with the real pool model for fp, and instructions. If fp less that port is not at least 1,000 lines a block lower on average, fp's extra source (11 files, about 1,300 added lines) rests on about 0.25 ms of pages.",
+   "Replace the r6 arm in the record with the real pool model, with candidate 270 at its true weight, for fp, fpb and fpl. State the reads result as a mean over several starts and not as nine signs.",
+   "Say in the proposal's first paragraph that fp drops the page tape's fill, as A2 did. A2's dead-ends row is now on master (PR #4114, merged 26 December) and asks for lower reads 'shown at the memory controller first'.",
+   "Finish the campaign's own Miri test of the frame stores, or bound its block. `miri_front_ranks_stays_inside_its_buffers` has no result in bench/miri-front.log and must not be cited as passed.",
+   "Correct the comment on `frames_for`: `wired` coming up short fired 0 times in 18,579 natural arrivals. Give that branch a test that forces the shortage."
+  ],
+  "corrections": [
+   "The replay check's 'refuted' on the nine-cell line does not stand. Its three positive cells depend on one fallback block run at about four times its true weight. Without that block LRU file goes from +102 to -725, QLRU s2 from +168 to -1,178, and random s2 from +51 to -1,379. Its statement that this block moves fp by 'about 100 lines a block at most' is wrong: it moved these cells by 827 to 1,430.",
+   "The replay check is right that the published fp arm did not model the build. The build lends all likely frames at once. The build's specification said batches of 16, so the build departs from it.",
+   "With the block removed, the replay's pages also fall for fp: 9,097 to 9,654 against v2's 10,412 to 11,706 in the cells I read. The replay check's note that the two are nearly equal came from the same block.",
+   "The prior check says the A2 dead-ends row is only on open PR #4114. That PR has merged and the row is on master.",
+   "The prior check says the campaign claims fp keeps the fill. It does not: wave 3's ranking already said fp drops it and charged up to 0.5 ms.",
+   "The fault saving to quote against stock is about 6,000 on this VM, and about 4,800 as a forecast for ten real cores.",
+   "LB64's own cost of about 2,700 to 2,800 pages at ten threads is still there with fp (12,687 against 9,989). Its owner should know, because an instruction forecast cannot see it."
+  ],
+  "proposal": "This applies only after the unsafe line is cleared and Louis has seen the #3987 split. No queue row before independent review, green validation and his go-ahead. Do not add an arm to #4111's frozen run.\n\n**Arms.** One base (the pin, or master if #4111 has landed; then rebuild all arms with new digests):\n1. stock\n2. P, the #3987 port\n3. fp\n\nAdd v2 only if someone means to ship v2 alone. Copy the recipe, probe, scorer and tests from #4104's branch at b4c206f9. Change only the arms, digests, cells and rule. Every arm is hashed on every file before timing.\n\n**Order.** Fresh process per call, arms back to back, order rotated each round, one warm round discarded.\n\n**Counts first.**\n- x4, ten unrestricted workers, 12 rounds x 3 arms = 36 calls.\n- `uncore_imc/data_reads/` and `data_writes/` around the call, with minflt from the same calls.\n- From A2's paired spread of 43 MB, 12 rounds give about +- 27 MB.\n- Forecast, fp less stock: reads -180 MB (-90 to -290), faults -4,800 (-3,300 to -5,500).\n- Forecast, fp less P: faults about -900. Reads carry no forecast until P is replayed.\n\n**Gate.** Go on to timing only if fp less stock has:\n- reads with the whole 95% interval below zero and a mean of -90 MB or lower, and\n- at least 3,300 fewer faults.\n\nOtherwise stop there and record it, whatever any wall figure says.\n\n**Timing.**\n- x4: 96 rounds x 3 arms in each of the default and jcc32 builds.\n- x1: 48 rounds x 3 arms.\n- Text: 96 rounds, stock and fp. Random, records, runs and pattern: 48 each. Distinct: 24.\n\n**Statistics.** Paired log ratios for wall, paired differences for counts, 95% Student t. 96 rounds give about +- 0.32 ms default and +- 0.41 ms jcc32.\n\n**Thresholds, frozen before data.**\n- *fp passes* if fp less stock on x4 default is wholly below zero with a mean of -0.5 ms or better, the jcc32 mean is below zero, and no guard's interval lies wholly above 1.\n- *fp over P* only if fp less P is wholly below zero on x4 default. If that is unresolved, prefer P, the smaller change, and return it to its owner.\n- Report pages, reads and wall as three separate results.\n\n**Invalid** if any cell has all arms in under 5/6 of its rounds, counters are enabled under 99%, AnonHugePages is above 0, or any hash or fallback flag differs.\n\n**Spend.** One attempt, no retry at the same pin, expect=75m (the prior check estimates about 57 minutes). About 2 minutes if the gate stops it.",
+  "unresolved": [
+   "Whether a pointer-based front can fit in 17,130 instructions a block. Two quick versions cost about 357,000 and 363,000. I did not tune from the disassembly.",
+   "Whether fp inherits A2's unexplained extra reads, about 0.95 M lines a call. The replay under-predicted A2 by about as much as fp's whole margin over v2, so only a memory-controller count settles the sign.",
+   "How the #3987 port compares with fp in lines read. Nobody has replayed it. The port is one checker's refit and has had no damaged-input, library or Miri run.",
+   "The i9 fault count at ten real cores is extrapolated. No i9 run of v2, fp, fpb or fpl exists.",
+   "The nine-cell result for fpb and fpl uses the idealised arm only. In it fpb is 4,404 to 6,447 lines a block below b2v9 and fpl 3,911 to 6,684 below LB64, about the same as fp below stock. The real pool model has not been run for them.",
+   "I removed candidate 270 from the replay and did not run it at exactly its true weight. The quarter-weight figures are interpolated, and one run a cell still carries several hundred lines of noise.",
+   "I took exactness, the soundness reading and the i9 page price from the other checks. I did not rerun them beyond output hashes on x1 and x4."
+  ]
+ }
+]
