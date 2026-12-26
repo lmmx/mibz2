@@ -70,3 +70,10 @@ Only the validation branch includes the registration and its live row.
 The review branch is for an exact-head verdict and validation. Keep
 it out of master. A separate authorized row would name the final
 head, PR and independent review.
+
+## Further accounting
+
+[Subtracting the caller](CALLER.md) gives a lower limit as well.
+The release's ×4 median uncovered capacity at ten lies between
+3.93 and 6.69 ms per place under the stated accounting assumptions.
+This includes every reason that a worker did not consume CPU.
