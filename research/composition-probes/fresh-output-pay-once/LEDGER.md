@@ -18,10 +18,10 @@ their SHA-256 and prints `data/i9-observations.json`. "Transfers" says whether a
 | later calls, nothing kept / output kept / scratch kept / all kept | 137.9 / 123.4 / 132.0 / 116.3 ms | output-reuse, 0.5.35 | differences roughly; not levels |
 | caller's free of the output, after the call | 38 to 45 ms, 0.2 us a page | decode-into | yes, and outside the call |
 
-## 2. New reading: the caller works alone for 2 ms at the end of every call
+## 2. Serial time at the end of the call: a replication
 
 `model/serial_gap.py` takes wall minus CPU/10 per call: time when some worker is not running. Arms that free scratch
-inside the call against arms that keep it, first calls only, where nothing else differs:
+inside the call against arms that keep it, first calls only:
 
 | | x4 | 1,200 distinct blocks |
 |---|--:|--:|
@@ -29,11 +29,18 @@ inside the call against arms that keep it, first calls only, where nothing else 
 | threads kept - threads and scratch kept | 1.91 [1.69, 2.13] | 3.59 [3.13, 4.05] |
 | output kept - all three kept | 2.40 [2.23, 2.58] | 4.22 [3.87, 4.58] |
 
-`Decode` is dropped by the caller after the join: ten decoders and up to 43 program buffers, one thread. At 0.15 to 0.2 us
-a page that is what 14,000 pages should cost. #3912 and #3921's replication stopped worker-owned freeing on a 4-CPU VM,
-where even a free release (`leak`) gained nothing, and #3912 recorded that "the i9's 2-3% on first calls is therefore
-still unexplained". These rows fit serial time: CPU a worker moves by -0.5 to +1.1 ms on x4, not by 2. The bundle was not collected for this question, so
-this is a retrospective reading of archived rows, by an analysis chosen after seeing them.
+**Not new.** `local-finish-schedule` read the same rows on 23 December (4.2 ms serial or idle, 2.2 with scratch kept; its
+`i9_gap.py`). What is added here is the interval, two more contrasts, and a cause that fits the size: the caller drops ten
+decoders and up to 43 program buffers alone, and 14,000 pages at 0.15 to 0.2 us are 2.1 to 2.8 ms.
+
+Freeing by the workers was built twice and stopped twice, on a 4-CPU VM (#3912 and `local-finish-schedule`).
+
+- On x4 those tests could not have seen it: the release there takes 0.56 ms of 288 (6,500 pages, four workers), and the
+  interval was 1.5% wide on each side. On the i9 it is 1.6% of the call.
+- On text they could, barely: 1.0 ms left the tail and the call did not get shorter, 1.004 [0.984, 1.024], with CPU up 2.2%.
+
+So the size is known on the i9, and whether workers can absorb it there is not. Only the i9 can say. It is not a route
+to reopen here without a new premise.
 
 ## 3. Pages beyond the output, this source (counted on a VM, `census/`)
 
@@ -45,6 +52,9 @@ this is a retrospective reading of archived rows, by an analysis chosen after se
 | links (`open.rs:765`) | 227 | 2,188 | 1,963 |
 | run-order symbols (`mtf.rs:934`) | 125 | 1,616 in 15 | 966 |
 | word spelling, slots | 100 | 1,850 in 54 | 1,360 |
+
+Of the 348 zero-filled pages in each rank-queue buffer about 122 are used by any later block, so ten workers clear, fault and
+free some 2,260 pages for nothing. Zero-filling belongs to A2 (#4104): handed over, not built here.
 
 x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i9 count at 0.5.35 was 13,700 to 14,700.
 
