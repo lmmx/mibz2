@@ -1,13 +1,14 @@
-id = "explore--cfe-interface-price-audit"
+id = "permutation-product-discovery--spi-math-basis"
 holder = "antigravity"
-instance = "0c70a00f1ffc0e9b"
-session = "c31f092874bf"
-claimed_at = "2026-12-26T21:39:23+00:00"
-expires = "2026-12-27T05:39:23+00:00"
-owned_paths = ["research/explorations/cfe-interface-price-audit/"]
-mechanisms = ["cfe-interface-price-double-work-audit"]
-programmes = ["explore"]
-question = "Independent Lean 4 formal cost/accounting model and Rust twin audit of the compressed-front-end interfaces (sim/, prices/J-join.md, waves/pairing/), testing the frozen model assumptions on real blocks (Wikidata x1, cargo, librustc_driver, text) and identifying whether the join must pay any work twice."
-checkpoint = "research/cfe-interface-price-audit"
+instance = "bad8e806ae249085"
+session = "20212b9123fd"
+claimed_at = "2026-12-26T21:52:25+00:00"
+expires = "2026-12-27T05:52:25+00:00"
+owned_paths = ["research/permutation-product-probes/spi-math-basis/"]
+mechanisms = ["spi-first-return-formalization", "spi-event-and-ws-lower-bounds"]
+programmes = ["permutation-product-discovery"]
+question = "Establish the mathematical and algorithmic basis of separator-parse inverse BWT (SPI): Lean 4 executable reference semantics and checked equivalence laws (primal X_c vs dual Y_c, tower law, RLE1 count=c asymmetry, psi-cover, partition-refinement cell bounds, o(r) adversary), exact census bounds across 233+119 real Open blocks, independent alternative factorization probes (k-step Psi^k, monotone-bucket succinct table, multi-separator peeling, permutation-only sufficient stats), and full constructor+consumer proof-and-price synthesis against the frozen 9.80 ms x1 bar."
+draws_on = ["af4605347cef16c0dc389a9b139749134290dddd:research/uc-intermediate/"]
+checkpoint = "ag/spi-math-basis"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
 released = false
