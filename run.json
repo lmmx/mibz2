@@ -5,11 +5,11 @@
   "custodian": "915bb9feed9fb0fa",
   "custody_deadline": "2026-12-26T20:17:45Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 4, no refill; preference: literal visit cost empirical investigation (81.6% visits / 10.3% bytes from b95d013c8803 + e1a43808, no i9/heavy CI/merge); own-clone preflight verified on peer 1; 4 peers launched; bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=4",
+  "reason": "pref swarm, owner bound 4, no refill; peer 1 (research/literal-visit-cost @ 0fe2d2fd31e4, hold explore--literal-visit-cost released @ ee71bb285504 after 1 recovery request, depart exit 0, idle, no procs) verified terminally retired; peers 2,3,4 active; native archives=0; verified terminal retirements=1; outstanding custody=3",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-26T18:17:45Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-26T18:18:45Z"
+  "updated_at": "2026-12-26T18:53:38Z"
 }
