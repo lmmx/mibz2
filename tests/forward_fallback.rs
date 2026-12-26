@@ -98,6 +98,7 @@ fn few_blocks_at_once_keep_the_ordinary_table() {
     mibz2::set_fallback_crossover(shipped);
     assert_eq!(hits(&z, 1), (0, 0));
     assert_eq!(hits(&z, 2), (0, 0));
+    assert_eq!(hits(&z, 3), (0, 0));
     eprintln!("10 threads: {:?} blocks", hits(&z, 10));
     mibz2::set_fallback_crossover(usize::MAX);
     assert_eq!(hits(&z, 10), (0, 0));

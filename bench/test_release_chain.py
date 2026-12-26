@@ -1,6 +1,7 @@
 """bench/release_chain.py: the declaration, the sweep's mechanical verdict, the CI gate, the
 receipt it writes and the plan's order of decisions (fail closed at each)."""
 
+import re
 import subprocess
 import sys
 import tempfile
@@ -70,6 +71,39 @@ class SweepVerdict(unittest.TestCase):
         self.assertTrue(rc.sweep_verdict({"p-verdict.txt": NO_ADOPT}))
         self.assertTrue(rc.sweep_verdict({"finished.txt": b""}))
         self.assertTrue(rc.sweep_verdict({"finished.txt": b"", "p-verdict.txt": b"no choice here\n"}))
+
+    def test_a_shipped_crossover_must_be_retested(self):
+        files = {"finished.txt": b"", "pinned-verdict.txt": NO_ADOPT}
+        self.assertEqual(len(rc.sweep_verdict(files, crossover=True)), 4)
+        files |= {n: NO_ADOPT for n in rc.FALLBACK_VERDICTS}
+        self.assertEqual(rc.sweep_verdict(files, crossover=True), [])
+        # losing to never using the table is a problem even where the other corpus gains
+        head = b"VERDICT for mibz2+crossover-%s at 3 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER\n"
+        name = rc.FALLBACK_VERDICTS[1]
+        self.assertTrue(rc.sweep_verdict(files | {name: head % b"never" + NO_ADOPT}, crossover=True))
+        self.assertEqual(rc.sweep_verdict(files | {name: head % b"3150000" + NO_ADOPT}, crossover=True), [])
+
+    def test_which_builds_ship_a_crossover(self):
+        toml = '[features]\ndefault = ["a"]\na = [%s]\nforward-fallback = []\n'
+        self.assertTrue(rc.ships_crossover(toml % '"forward-fallback"'))
+        self.assertFalse(rc.ships_crossover(toml % ""))
+        self.assertFalse(rc.ships_crossover(None))
+
+    def test_what_moves_the_crossover_makes_a_sweep_stale(self):
+        # scheduling, cache footprint, construction, and the switch itself
+        for path in ("src/parallel.rs", "src/bwt.rs", "src/bwt/forward.rs", "src/bwt/forward/load.rs", "src/runs.rs",
+                     "Cargo.toml"):
+            self.assertTrue((Path(__file__).resolve().parents[1] / path).exists(), path)
+            self.assertEqual(rp.classify_paths([path])["worker_cost"], [path])
+
+    def test_later_sweeps_retest_a_shipped_crossover(self):
+        root = Path(__file__).resolve().parents[1]
+        if not rc.ships_crossover((root / "Cargo.toml").read_text()):
+            return
+        text = "".join(p.read_text() for p in sorted((root / ".just").glob("*.just")))
+        for m in re.finditer(r"^bench-recalibrate-(\d{4})[^\n]*:\n(.*?)(?=^\S)", text, re.M | re.S):
+            if int(m.group(1)) > 538:
+                self.assertIn("fallback_crossover.sh", m.group(2), f"bench-recalibrate-{m.group(1)}")
 
 
 class CiGate(unittest.TestCase):

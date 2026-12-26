@@ -414,5 +414,5 @@ fn forward_fallback_starts_at_the_crossover() {
     load::AT.set(Some(0));
     assert!(!load::crosses(NMIN - 1) && load::crosses(NMIN));
     load::AT.set(None);
-    const { assert!(load::CROSSOVER_ROWS > 2 * NMAX) };
+    const { assert!(load::CROSSOVER_ROWS > 3 * NMAX) };
 }

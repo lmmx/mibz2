@@ -30,7 +30,8 @@ job, until an agent finishes by hand; so does a stale, adopting or unreadable sw
 2. **Start the preflight** when, in addition, the sweep (if declared) has returned evidence
    whose archive digest matches its receipt, finished, measured a commit whose worker-cost
    inputs equal the candidate's, and whose every verdict file shows no adoption, no VOID
-   family and "the reference stays" at every count; and the default branch's queue holds a
+   family and "the reference stays" at every count, the fallback crossover's among them when
+   the candidate ships one (bench/fallback_crossover.sh); and the default branch's queue holds a
    `bench-release-preflight` row with `args=<candidate>,<base_tag>`; and no preflight attempt
    for the candidate has started. Then: marker, and `ready/bench-release-preflight` at the
    current master head (the run-signal ready path, its checks included).
@@ -196,14 +197,35 @@ def members(tar: bytes) -> dict[str, bytes]:
 
 # --- the sweep ----------------------------------------------------------------------------
 
-def sweep_verdict(files: dict[str, bytes]) -> list[str]:
-    """Problems with a §5c sweep bundle's mechanical verdict (empty: no adoption anywhere)."""
+FALLBACK_VERDICTS = tuple(
+    f"fallback-{api}-{corpus}-verdict.txt" for api in ("mibz2", "mibz2-whole") for corpus in ("text-x8", "pattern")
+)
+
+
+def ships_crossover(cargo_toml: str | None) -> bool:
+    """Whether the default build chooses its fallback table by a measured crossover (`forward-fallback`)."""
+    features = tomllib.loads(cargo_toml or "").get("features", {})
+    seen, todo = set(), ["default"]
+    while todo:
+        name = todo.pop()
+        if name not in seen:
+            seen.add(name)
+            todo += features.get(name, [])
+    return "forward-fallback" in seen
+
+
+def sweep_verdict(files: dict[str, bytes], crossover: bool = False) -> list[str]:
+    """Problems with a §5c sweep bundle's mechanical verdict (empty: no adoption anywhere).
+    With `crossover`, the bundle must also have re-tested the fallback's crossover."""
     problems = []
     if "finished.txt" not in files:
         problems.append("the sweep did not finish (no finished.txt)")
     verdicts = {k: v.decode("utf-8", "replace") for k, v in files.items() if k.endswith("-verdict.txt")}
     if not verdicts:
         problems.append("the sweep has no verdict files")
+    if crossover:
+        problems += [f"no {n}: the fallback's crossover was not re-tested (bench/fallback_crossover.sh)"
+                     for n in FALLBACK_VERDICTS if n not in verdicts]
     for name, text in sorted(verdicts.items()):
         choices = [ln for ln in text.splitlines() if ln.startswith("THE CHOICE at ")]
         if not choices:
@@ -213,6 +235,10 @@ def sweep_verdict(files: dict[str, bytes]) -> list[str]:
                 problems.append(f"{name}: {ln.strip()}")
         for ln in text.splitlines():
             if ln.startswith("VERDICT for ") and "NOT ADOPTED" not in ln:
+                problems.append(f"{name}: {ln.strip()[:160]}")
+            elif ln.startswith("VERDICT for ") and "+crossover-never " in ln and "A FINDING" in ln:
+                # faster without the forward table on one corpus, whatever the other does: a loss
+                # that the shipped crossover causes
                 problems.append(f"{name}: {ln.strip()[:160]}")
             if re.search(r"\bVOID\b", ln):
                 problems.append(f"{name}: {ln.strip()[:160]}")
@@ -243,7 +269,7 @@ def sweep_evidence(repo: Path, decl: Declaration) -> tuple[dict | None, list[str
         if stale:
             return None, [f"{a.path}: measured {commit[:8]}; worker-cost inputs changed since "
                           f"({', '.join(stale[:3])}): a new §5c sweep is needed"], True
-        problems = sweep_verdict(files)
+        problems = sweep_verdict(files, ships_crossover(show(repo, decl.candidate, "Cargo.toml")))
         if problems:
             return None, [f"{a.path}: " + p for p in problems] + ["the sweep's verdict is not a plain no-adoption; an agent reads it"], True
         return {"commit": commit, **a.evidence}, [], False

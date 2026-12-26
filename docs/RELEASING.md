@@ -453,6 +453,7 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
      working set or scratch layout, or DRAM bytes per output byte. Examples are a new admission
      line, an extra pre-scan even when the final routes are identical, a new induction, or a store
      or table change. Unchanged admission counts are not evidence of unchanged cost.
+     The same inputs set the fallback's crossover (below).
    - **A measurement shows the knee has moved:** a frozen run reports a different best count
      within the new kernel, or the release scaling or crossover shows the shipped trim losing to
      a neighbouring count.
@@ -463,10 +464,18 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
    contains a guarded architecture choice, include its forced alternatives in this same sweep
    and record architecture, effective workers, window and placement together; revisit the
    choice when either decoder's cost changes. Do not maintain a separate thread threshold
-   or calibration lifecycle. Each placement family's `ab run` takes its settle from
-   `bench/settle_policy.py args --driver "$AB" --family pinned|unpinned --threads <t>` (§5.5),
-   not a fixed `--settle`; `bench/test_settle_policy.py` refuses a sweep recipe after 0.5.33
-   that does not. Arm the release chain (§3.6) so the preflight starts when the sweep returns. A change of trim
+   or calibration lifecycle. When the default build has `forward-fallback`, the sweep also runs
+   `bench/fallback_crossover.sh`: how many rows the fallback must be inverting at once before a
+   block takes its smaller table (`CROSSOVER_ROWS`, `src/bwt/forward/load.rs`), against a block
+   fewer, a block more and never. That number holds for one set of worker counts, one cache and
+   one cost of building each table, so a change to any of them needs it measured again and never
+   inherits it. The release chain (§3.6) refuses a sweep without its four verdicts, or one that
+   finds another crossover better or a loss to never using the table. A trim adopted by the
+   sweep moves the crossover too: test it on the retuned build. Each placement family's `ab run`
+   takes its settle from `bench/settle_policy.py args --driver "$AB" --family pinned|unpinned
+   --threads <t>` (§5.5), not a fixed `--settle`; `bench/test_settle_policy.py` refuses a sweep
+   recipe after 0.5.33 that does not. Arm the release chain (§3.6) so the preflight starts when
+   the sweep returns. A change of trim
    is an adoption registration (C6), with one independent review by a different agent (RULES O2).
 3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the

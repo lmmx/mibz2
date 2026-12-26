@@ -13,13 +13,13 @@
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 /// The rows inverted by the fallback at once, with this block's own (its stream's block size),
-/// from which it takes the forward table: three full blocks, whose ordinary tables hold 10.8 MB.
-/// One worker never reaches it, nor do two.
+/// from which it takes the forward table: four full blocks, whose ordinary tables hold 14.4 MB. A
+/// decode that keeps three workers or fewer on the fallback never reaches it.
 ///
 /// This is a calibration for one cost of the two tables, one set of worker counts and one cache.
 /// The worker-count sweep measures it again whenever one of them may have moved (docs/RELEASING.md
 /// section 5c), against its neighbours and against no forward table at all.
-pub const CROSSOVER_ROWS: usize = 2_250_000;
+pub const CROSSOVER_ROWS: usize = 3_150_000;
 
 static ROWS: AtomicUsize = AtomicUsize::new(0);
 /// (the library's own tests always take the forward table, to reach it in every suite)

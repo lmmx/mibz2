@@ -114,9 +114,11 @@ front-ranks = ["program-ranks"]
 # kept) builds the 0.5.38 routes. Investigation decoder-composition--settled-front-ranks; its i9 run
 # is bench-settled-front-ranks-adopt-i9
 settled-ranks = ["front-ranks"]
-# Off by default until bench-forward-fallback-adopt-i9 is read, then a default or removed: blocks
-# the open kernel declines (text, articles) are inverted through a table of two bytes a row
-# instead of four (src/bwt/forward.rs, AVX2). Investigation
+# Off by default until bench-fallback-crossover-i9 is read, then a default or removed: blocks the
+# open kernel declines (text, articles) are inverted through a table of two bytes a row instead of
+# four (src/bwt/forward.rs, AVX2) while enough of them are inverted at once
+# (src/bwt/forward/load.rs). As a default, its crossover is measured again by the release's
+# worker-count sweep (docs/RELEASING.md 5c). Investigation
 # decoder-composition--fallback-forward-table-cost
 forward-fallback = []
 # Diagnostic only: per-kernel hit counters (src/kernel_hits.rs) for tests/kernel_routes.rs, which
