@@ -958,3 +958,51 @@ preflight for a matched comparison. The four-program deficit is
 from width occupancy. The applied excess over the control is
 pooled over continuations and floored at zero. Pairs retain F10
 counts and the first continuation is charged at most eight fewer.
+
+## F12 result and F13 freeze, 05:11 UTC
+
+[Prices and selection](DIRECT.md). Build only FIUW8, FWUW8 and
+OIUW8, in this order of priority. The +0.494 weaker layout
+prediction is within range. The joint flag scan contributes only
++0.014 ms to that result over a separate weighted seed. The two
+head representations differ by 0.045 ms in J. No stressed pass.
+
+**Exactness.** Use new master 1e842bc17 in immutable scratch.
+For all three require every block of Wikidata x1 and x4, first
+117 and held 116 by Program, c07, c06, c05 and fresh c04.
+Forecast 340–480 blocks of c04 and <20% fast admission there.
+Require public and forced ten-worker, scalar and checked CRC
+equality, every malformed and budget result against the prior
+425 cases, same accepted Program set and exact output. Include
+all 64 residues, synthetic boundary canaries and capacity retries.
+Add a separate oracle for the weighted seed including the last
+one-byte partial, interior quartets crossing vectors and the
+quartet ending exactly at the last character. Any discrepancy
+is a failure until independently identified and retested. Use
+the AOT matched pair and portable witness in D and J. No stored
+index or change in the production tree. No new unsafe code.
+
+**Forecast.** Reproduce all u16 whole8 counts on training including
+113 strict, 1,198,190 groups, 11,250,248 grouped shorts and
+193,751 grouped actions. The complete count includes the exact
+tails as well. All three save 43–46% of reads and 40–43% of
+products, held at least 35% and 32%. Predict 7.5k–8.5k raw
+selected words in the shared scan. Expect 68–72 instructions
+on eight shorts with no spills, no memcpy on any grouped
+continuation, at most 96 on the first extra 64 bytes in D and
+100 in J. Forecast a 27–29 instruction regular CRC group, a
+65–74 instruction jump and ≤28 instructions per full 16-byte
+vector in the shared seed. Forecast ≤25 extra instructions for
+direct short assignment over ordinary short insertion. Check
+actual release layout before updating any prices.
+
+**Screen.** Correct for the compiled paths on both layouts
+against a matched current control. Credit no extra improvement for
+doing better than budget on an individual path. Keep the measured
+producer debits, retries and cold work. Require exact results,
+≥20% fewer reads and multiplications in both Wikidata partitions
+and central savings after charges on both partitions and layouts.
+Forecast the best held weaker layout between −0.20 and +0.25 ms.
+A passing static screen is only a candidate for the next gate.
+Before i9 require an ordinary deployable dispatch or an accepted
+transfer control, exact pins, green review and one frozen attempt.
