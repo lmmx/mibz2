@@ -89,8 +89,8 @@ heart of it. If you only want to know which function to call, start at [Three wa
 The film was made from recorded runs of mibz2 0.5.36, and its breakdown of one thread's time comes from 0.5.33. The method it explains is the
 one in the current release. Some of the speeds in its last chapters have moved, and there are posts about why:
 
-- With two or three threads the parallel reader is [much faster since 0.5.37](2026-12-26-the-second-thread-ran-an-older-decoder.md), because those
-  thread counts were not using the method that the film describes.
+- With two or three threads the parallel reader is [much faster since 0.5.37](2026-12-26-scaling-first-return-induction-down.md), because the method
+  that the film describes now runs there too.
 - The parallel reader and the call that returns the whole text both [gained in 0.5.38](2026-12-26-using-what-the-last-stage-already-knew.md). The first
   levels off at about 6.0 GB a second on our ten-core computer instead of 5.7, and the second reaches 6.7 on 839 MB of output instead of 6.1.
 

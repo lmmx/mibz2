@@ -1,7 +1,7 @@
 ---
-title: "The second thread was running an older decoder"
-image: assets/social/blog-2026-12-26-the-second-thread-ran-an-older-decoder.png
-description: "Two threads hardly outpaced one because they still used an older decoding method, and moving them to the newer one cuts their time on Wikidata by two fifths."
+title: "Scaling first-return induction down to two threads"
+image: assets/social/blog-2026-12-26-scaling-first-return-induction-down.png
+description: "Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths."
 releases: ["0.5.37"]
 ---
 
@@ -12,9 +12,9 @@ releases: ["0.5.37"]
 [mibz2 · Research blog](index.md)
 {: .post-kicker }
 
-# The second thread was running an older decoder
+# Scaling first-return induction down to two threads
 
-Two threads hardly outpaced one because they still used an older decoding method, and moving them to the newer one cuts their time on Wikidata by two fifths.
+Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths.
 {: .post-dek }
 
 26 December 2026 · 8 min read · [Research result](#4-what-did-the-change-do)
@@ -33,14 +33,16 @@ bzip2 compresses a file in separate blocks, so a second thread ought to nearly h
 decompress one. In December, mibz2's second thread was saving a tenth. A reader using one thread took
 228 ms over our 210 MB test file, and with two threads it took 205. Four threads needed only 72.
 
-Nothing was wrong with the way the threads shared the work. The fault was in what each of them had been given to do. mibz2 has
-several ways of undoing the sort at the heart of bzip2, and the best one for this file, which we call Open,
-was used with one thread and with four or more. Two and three threads still ran the method it had replaced.
+The two threads shared the work well. What set them apart was the method they were given. mibz2 has several ways of undoing the sort
+at the heart of bzip2, and chooses between them partly by the number of threads. The newest, which we call Open, keeps
+a small part of each block's rows and works out, for each one, the next kept row that decoding will reach. That is its
+*first return*, and building a smaller problem out of first returns is called *induction*. Open was introduced for many
+threads, where shared cache is scarcest, and has been brought to smaller numbers as each was measured.
 
-Release 0.5.37 gives them Open. At two threads the same file now takes 127 ms, and peak memory falls from 54 to
+Release 0.5.37 brings it to two and three. At two threads the same file now takes 127 ms, and peak memory falls from 54 to
 29 MB. The change to the program is a single number, so most of this post is about the two things around it.
-[Section 2](#2-what-does-the-newer-method-avoid) shows what Open avoids doing, and [section 3](#3-why-were-two-threads-left-behind)
-how a gap like this can survive several rounds of improvement. [Section 4](#4-what-did-the-change-do) has the
+[Section 2](#2-what-does-first-return-induction-avoid) shows what Open avoids doing, and [section 3](#3-why-did-open-start-at-eight-threads)
+why it began with many threads and what allowed it to scale down. [Section 4](#4-what-did-the-change-do) has the
 measurements, and [section 5](#5-does-a-repeated-sample-tell-the-truth) asks how far one test file can be trusted.
 
 ## 1. What did the gap look like?
@@ -61,9 +63,9 @@ to four saved 65%. When threads get in one another's way, the first ones added u
 least. A step in the wrong place suggests that the thread count is choosing between different programs.
 
 It was. With one thread the reader looked at each block and picked the method that suited it, which for most of this
-file is Open. With four or more it used Open for every block that qualified. In between it did not consider Open at all.
+file is Open. With four or more it used Open for every block that qualified. Two and three threads were the counts Open had not yet reached.
 
-## 2. What does the newer method avoid?
+## 2. What does first-return induction avoid?
 
 For each block, bzip2 sorts all rotations of the text and stores only the last column of the sorted table. Decoding means
 finding the way back through it. Every row leads to one other row, and following those links from the right
@@ -92,7 +94,9 @@ saves nothing, and most runs are short.
 
 **Open joins only the long runs.** The rows of short runs are kept as they are, and each will become one stop on
 a final walk. Between one kept row and the next, the path lies entirely in long runs, which have already been
-joined, so a single hop writes everything along the way. [An earlier post](2026-11-19-open-returns.md) follows this
+joined, so a single hop writes everything along the way. The far end of the hop is the row's first return. The older method belongs to
+the same [theory of induction](2026-11-15-induction-width.md), but shrinks the problem one step at a time until a single row is left, where Open
+chooses its rows at the start. [An earlier post](2026-11-19-open-returns.md) follows this
 example to the end, and [the film](2026-12-26-how-bzip2-decompression-works-a-film.md) shows the method in motion on another small text.
 
 On real data the difference is large. We counted both methods' work on the 196 blocks of the test file where one
@@ -103,7 +107,7 @@ Some blocks have too many runs for the older method. For those the decoder fell 
 for each of the block's 900,000 rows, and followed 32 chains through it at once to hide the waiting. Open accepts more of these
 blocks, and there it replaces the whole table.
 
-## 3. Why were two threads left behind?
+## 3. Why did Open start at eight threads?
 
 The dividing line was drawn for a different reason. In November we built a variant of the older method that
 [used less memory and more instructions](2026-11-16-lazy-letters.md). With many threads sharing one cache, the smaller memory won. With few
@@ -119,7 +123,7 @@ was the rule from four threads to seven. Two and three might have been included 
 together had failed its test on 2 December. With one thread, ordinary text came out 2.4% slower, and our rules reject a loss like that. The
 rejection was recorded against the whole package.
 
-What reopened the question was noticing which part had failed. The loss was in the one-thread path, which is separate code. Two
+The way forward was to test the parts separately. The loss was in the one-thread path, which is separate code. Two
 and three workers had passed every check they were given, so that part was tested again alone.
 
 ## 4. What did the change do?
@@ -179,8 +183,8 @@ the parallel reader when it is asked for a single worker. The ordinary one-threa
 
 It is common for a program to choose its method by thread count, by size or by processor, with limits that were
 measured carefully once. Each of those limits is a statement about two particular methods. When one of
-them is replaced, the limit goes on being obeyed, and nothing fails. The symptom to look for is a curve with a step
-that the hardware does not explain.
+them is replaced by something better, the limit is worth measuring again. A curve with a step that the hardware does not explain is a good place
+to look.
 
 ---
 
