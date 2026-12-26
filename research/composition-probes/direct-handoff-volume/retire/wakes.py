@@ -62,8 +62,8 @@ def small(n, w):
     return search.cache_info().currsize, min(counts), max(counts), len(counts)
 
 
-def simulate(jobs, w):
-    """Count front publications in dispatch.py's batched completion convention."""
+def timeline(jobs, w):
+    """Verify the assignment times against dispatch.py's batched completion convention."""
     trial = dispatch.replay(jobs, w)
     free = [0] * w
     n = len(jobs)
@@ -94,6 +94,13 @@ def simulate(jobs, w):
         [trial.early, trial.plans, trial.drains],
         sum(r[2] for r in jobs),
     )
+    return issued, ends, finished
+
+
+def simulate(jobs, w):
+    """Count front publications in a verified timeline."""
+    _, ends, finished = timeline(jobs, w)
+    n = len(ends)
     # The previous finish already issued when this plan publishes.
     front = sum(t > prev for t, prev in zip(ends, [-1, *finished[:-1]], strict=True))
     low, high = limits(n, w)
