@@ -5,11 +5,11 @@
   "custodian": "915bb9feed9fb0fa",
   "custody_deadline": "2026-12-26T20:17:45Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 4, no refill; peer 1 (research/literal-visit-cost @ 0fe2d2fd31e4, hold explore--literal-visit-cost released @ ee71bb285504, depart exit 0) and peer 3 (research/literal-visit-cost-dissection @ 9d0359650ea2, hold decoder-composition--literal-visit-cost-dissection released @ 8e35e3d47031, depart exit 0) verified terminally retired; peers 2,4 active; native archives=0; verified terminal retirements=2; outstanding custody=2",
+  "reason": "pref swarm, owner bound 4 complete (no refill, successor or wakeup; requested 4, started 4, refused 0; preference: literal visit cost empirical investigation from b95d013c8803 + e1a43808, no i9/heavy CI/merge): all 4 own-clone peers completed cleanly, passed independent depart --repo audits (exit 0, 1 clean worktree, 0 untracked/changed, 0 stashes, 0 clone procs), holds verified released=true on origin, and retired individually with clones preserved on disk. Peer 1: research/literal-visit-cost @ 0fe2d2fd31e4 (STOP; hold explore--literal-visit-cost released @ ee71bb285504 after 1 recovery request). Peer 2: research/literal-visit-lower-bounds @ 1155597eea3b (STOP; hold explore--literal-visit-lower-bounds released @ 6eef3cabf383; 1 recovery request cleared orphaned bench-data/depart fetches and shallow.lock and restored single-branch fetch). Peer 3: research/literal-visit-cost-dissection @ 9d0359650ea2 (STOP; hold decoder-composition--literal-visit-cost-dissection released @ 8e35e3d47031). Peer 4: research/two-stream-huffman-l1d @ 01cd9d832b52 (pivoted off held mechanism; sub-bar Wikidata, -37.3% records / -22.5% random; hold decoder-composition--two-stream-huffman-l1d released @ 4f9c663878dd after 1 recovery request that also cleared orphaned bench-data fetch and shallow.lock and restored single-branch fetch). departure-feedback skipped on shallow primary checkout; native archives=0; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-26T18:17:45Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-26T18:58:53Z"
+  "updated_at": "2026-12-26T19:14:26Z"
 }
