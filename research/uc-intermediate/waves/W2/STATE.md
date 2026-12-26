@@ -9,3 +9,6 @@
   (w1-held-verify, destination-ledger); then a rescue critic over every STOP and a ranker + completeness critic.
 - Outputs: `<key>.md` + `<key>/`, `spi--check.md`, `<key>--check.md`, `RESCUE.md`, `RANKING.md`.
 - E1 kernels are isolated crates under each worker's dir with their own target dirs (gitignored).
+- Launched 2026-12-26 as run `wf_1078427f-e86` (task wqr7bn2l2) from the committed `workflow.js` at 43970de3.
+  Resume: Workflow({scriptPath: "<repo>/research/uc-intermediate/waves/W2/workflow.js", resumeFromRunId:
+  "wf_1078427f-e86"}); if the session is gone, rerun workflow.js (results are files here).

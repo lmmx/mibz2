@@ -60,3 +60,7 @@
   constructors (E1), retained-set frontier (break-even cell price per set, composition variant), literal-construction
   share, distinct residency replay, multi-offset cables, overlay stack vs the traffic cap, W1 HELD verification,
   destination ledger; then an integrated SPI check, conditional checks, a rescue critic and a ranker.
+
+## 2026-12-26 W2 launched
+
+- Run wf_1078427f-e86 from waves/W2/workflow.js (committed at 43970de3). Ten workers, integrated SPI check, conditional checks, rescue critic, ranker.
