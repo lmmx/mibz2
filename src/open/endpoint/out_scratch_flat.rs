@@ -474,7 +474,41 @@ impl Kernel {
             stats,
             most,
             scratch_out,
-            Some((m, thick)),
+            Some((m, thick, None)),
+        );
+        if res.is_none() {
+            self.rle_meta.reset();
+            self.bands.clear();
+            self.spelling.clear();
+        }
+        res
+    }
+
+    #[cfg(feature = "retained-ranks")]
+    pub(in crate::open) fn induced_position_edges(
+        &mut self,
+        strips: &[u32],
+        n: u32,
+        m: u32,
+        thin: &[u32; 256],
+        thick: &[u32; 256],
+        stats: &mut Counts,
+        scratch_out: &mut [u8],
+    ) -> Option<[usize; 256]> {
+        let ns = strips.len() / 3;
+        if self.wide(ns) {
+            return None;
+        }
+        self.rle_meta.reset();
+        let most = Self::nodes_most(ns);
+        let res = self.induced_out_scratch_flat_with::<Narrow>(
+            ns,
+            n,
+            thin,
+            stats,
+            most,
+            scratch_out,
+            Some((m, thick, Some(strips))),
         );
         if res.is_none() {
             self.rle_meta.reset();
@@ -492,7 +526,7 @@ impl Kernel {
         stats: &mut Counts,
         most: usize,
         scratch_out: &mut [u8],
-        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256])>,
+        #[cfg(feature = "retained-ranks")] rank: Option<(u32, &[u32; 256], Option<&[u32]>)>,
     ) -> Option<[usize; 256]> {
         let tape = FlatSlice::create(scratch_out)?;
         let Kernel {
@@ -524,9 +558,21 @@ impl Kernel {
             avx2: *elim_avx2,
             _links: std::marker::PhantomData,
         };
+        let mut removed_mass = 0u32;
         #[cfg(feature = "retained-ranks")]
-        let direct = rank.map(|(m, thick)| {
+        let direct = rank.map(|(m, thick, borrowed)| {
             assert_eq!(L::STRIDE, 4);
+            if let Some(strips) = borrowed {
+                assert!(collect_meta);
+                // ORIGINAL_NODES
+                let (count, width, skip) = retained::position_nodes(
+                    ns, n, m, thin, thick, strips, hdr, e.a, e.tape.limit, rle_meta,
+                );
+                let result = (count, width);
+                removed_mass = skip;
+                // CHECK_NODES
+                return result;
+            }
             let (strips_raw, image) = hdr.split_at_mut(3 * ns);
             retained::rank_nodes_from_edges(
                 ns,
@@ -632,7 +678,7 @@ impl Kernel {
             }
             widest
         };
-        let (mut remaining, mut steps) = (n, 0);
+        let (mut remaining, mut steps) = (n - removed_mass, 0);
         let spirals = widest > CERTIFIED_WIDTH;
         stats.spirals = spirals;
         if spirals {
@@ -723,6 +769,7 @@ impl Kernel {
             &mut [][..]
         };
 
+        let collect_flags = collect_meta && !rle_meta.positioned;
         begin_inline_reset(if n >= 65_536 { 2048 } else { 0 }, inline16, lens);
         let mut cursors = [0; 256];
         let mut id = L::next(live, 0, 0);
@@ -747,7 +794,7 @@ impl Kernel {
                     let mut arr = tape.short_array(p);
                     arr[wlen] = a as u8;
                     let code = lens.len() as u32;
-                    if collect_meta {
+                    if collect_flags {
                         let ab = a as u8;
                         if arr[wlen - 1] == ab {
                             let mut max_j = 2u8;
@@ -804,7 +851,7 @@ impl Kernel {
                             spelling.truncate(start);
                             (old as u32, (old_raw >> 16) as u8)
                         } else {
-                            let flags = if collect_meta {
+                            let flags = if collect_flags {
                                 super::super::interval_rle::scan_long_word_flags(bytes)
                             } else {
                                 0
@@ -821,7 +868,7 @@ impl Kernel {
                             (code, flags)
                         }
                     } else {
-                        let flags = if collect_meta {
+                        let flags = if collect_flags {
                             let bytes = &spelling[start..];
                             super::super::interval_rle::scan_long_word_flags(bytes)
                         } else {
@@ -832,7 +879,7 @@ impl Kernel {
                         lens.push(LONG);
                         (code, flags)
                     };
-                    if collect_meta {
+                    if collect_flags {
                         let suff = long_flags & 7;
                         if suff >= 2 {
                             rle_meta
