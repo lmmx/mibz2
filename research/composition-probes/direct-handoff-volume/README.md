@@ -61,6 +61,12 @@ instructions across two inputs and two layouts, including recovery.
 [Checks and prices](S-COUNTS.md) give a reason to test the wall forecast
 of **124.66 ms**. There is no measured speedup for this change yet.
 
+The [cache diagnostic](CACHE.md) failed its original reconciliation.
+An independent count of enabled stores explains the discrepancy down
+to the last lane on a held-out file. On a separate reading of the
+global counters, S trades 36% fewer loads for 2.8% more lower-cache
+data misses in a 256 KiB Wikidata model.
+
 ## Evidence and review
 
 * [Local decision](S-RULE.md), [reproduction](S-HARNESS.md) and
@@ -149,7 +155,7 @@ Job count alone can miss the fraction assigned to another thread by
 At least half the output changing hands would imply at least 116.30 MB
 of the logical data, with no direct inference about cache transfers.
 
-## State at 08:33 UTC, 26 December
+## State at 09:20 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
