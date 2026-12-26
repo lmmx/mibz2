@@ -13,7 +13,7 @@ PRESPIN_MS = 100
 TIME_ROUNDS = 96
 WARM_ROUNDS = 1
 
-# corpus: (decoded bytes, FNV-1a-64 of the decoded bytes)
+# corpus: (decoded bytes, the 64-bit checksum of them that tm_probe.rs takes)
 CORPORA = {
     "x4": (838_800_784, "d5cc8377f4962d85"),
     "x1": (209_700_196, "38e3c98a3b10adaa"),

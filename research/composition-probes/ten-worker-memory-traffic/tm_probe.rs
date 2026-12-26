@@ -7,7 +7,7 @@
 //! - Optional `TM_PERF_CTL` / `TM_PERF_ACK` control FIFOs so `perf stat --delay=-1 --control fifo:...`
 //!   (core PMU or `uncore_imc/data_reads/,uncore_imc/data_writes/`) counts ONLY the decode call.
 //!
-//! Output length and SHA-256 (or sampled check + full FNV-1a) are computed AFTER the bracket
+//! Output length and a 64-bit checksum are computed AFTER the bracket
 //! closes. The output allocation is kept alive until the process exits (or dropped in a separate
 //! timed bracket if requested).
 //!
@@ -172,6 +172,8 @@ fn prespin(ms: u64) {
 #[cfg(not(target_os = "linux"))]
 fn prespin(_ms: u64) {}
 
+/// FNV-1a's form with a multiplier of its own (FNV's prime is 0x100_0000_01b3): a checksum to compare
+/// with the registered values, which were made by this function.
 fn fnv1a64(bytes: &[u8]) -> u64 {
     let mut h = 0xcbf2_9ce4_8422_2325u64;
     for &b in bytes {

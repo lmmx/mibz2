@@ -21,7 +21,7 @@ import score
 import tm_run
 
 PERF = r"""#!/usr/bin/env python3
-import subprocess, sys, threading
+import os, subprocess, sys, threading
 a = sys.argv[1:]
 ctl, events, cmd = None, "", a[a.index("--") + 1:]
 for i, x in enumerate(a[:a.index("--")]):
@@ -44,8 +44,8 @@ for ch in events + ",":
     else: cur += ch
 for n in names:
     n = n.split("name=")[1].rstrip("/") if "name=" in n else n  # as perf prints a named raw event
-    unit = "MiB" if "uncore" in n else ""
-    print(f"{on[0]},{unit},{n},1000000,100.00,,", file=sys.stderr)
+    unit = os.environ.get("TEST_IMC_UNIT", "MiB") if "uncore" in n else ""
+    print(f"{on[0] if ctl else 1},{unit},{n},1000000,100.00,,", file=sys.stderr)
 sys.exit(r.returncode)
 """
 
@@ -65,6 +65,10 @@ def main():
             ).stdout
         )
         assert p["imc"] and all(p["groups"][g] for g in plan.COUNT_GROUPS), p
+        r = subprocess.run(
+            [*run, "probe"], env=env | {"TEST_IMC_UNIT": ""}, capture_output=True, text=True
+        )
+        assert json.loads(r.stdout)["imc"] is False, "a memory count with no unit passed the probe"
 
         files, out = os.path.join(td, "corpora.json"), os.path.join(td, "counts.jsonl")
         with open(files, "w") as f:

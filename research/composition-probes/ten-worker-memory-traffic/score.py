@@ -70,6 +70,10 @@ def counts(row):
             val = float(p[0]) * SCALE.get(p[1], 1.0)
         except ValueError:
             return f"{p[2]}: {p[0]}"
+        if "data_" in p[2] and p[1] not in SCALE:
+            return f"{p[2]}: unit {p[1]!r}"
+        if not math.isfinite(val) or val < 0:
+            return f"{p[2]}: count {p[0]}"
         if len(p) < 5 or not p[4].strip():
             return f"{p[2]}: no enabled percentage"
         try:
@@ -93,6 +97,8 @@ def imc_bytes(row):
     w = [v for k, v in c.items() if "data_writes" in k]
     if len(r) != 1 or len(w) != 1:
         return "not one read and one write counter"
+    if not (r[0] > 0 and w[0] > 0):
+        return f"nothing counted: {r[0]:g} bytes read, {w[0]:g} written"
     return r[0], w[0]
 
 
@@ -141,6 +147,9 @@ def gates(rows):
             continue
         if not number(r.get("call_ms")) or not number(r.get("maxrss_kb")):
             why.append(f"no time or peak memory: {name}")
+            continue
+        if not number(r.get("user_us")):
+            why.append(f"no CPU time: {name}")
             continue
         if r.get("output_bytes") != plan.CORPORA[r["corpus"]][0]:
             why.append(f"wrong length {r.get('output_bytes')}: {name}")

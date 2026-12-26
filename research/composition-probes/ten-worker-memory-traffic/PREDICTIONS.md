@@ -91,8 +91,9 @@ call, or 0.990 to 0.993. The rest of the 2.2% has to come from relief of the sha
   like a wrong one;
 - every registered cell of the time and memory-controller phases has all its arms in at least five sixths of its rounds, x1
   included, no round twice, and no cell that is not registered;
-- no timed decode failed, and each returned the registered length;
-- each memory-controller count carries an enabled percentage, a number of at least 99. An empty or missing one fails;
+- no timed decode failed, and each returned the registered length, its CPU time and its peak memory;
+- each memory-controller count is a finite number above zero in a unit the scorer knows, with an enabled percentage of at
+  least 99. An empty or missing one of these fails;
 - the machine reported 0 kB of `AnonHugePages` before the run with huge pages not always on, and every process reported
   0 kB of its own with its output still held. A process that could not read its value fails.
 
@@ -109,7 +110,9 @@ right. A core-counter group that cannot be read is named and left out: it decide
 - `STOP` otherwise.
 
 **Whether it may ship** is a second reading, by [PERFORMANCE-POLICY](../../../docs/team/PERFORMANCE-POLICY.md) section 2,
-which asks for a gain beyond noise and not for one of 1%:
+which asks for a gain beyond noise and not for one of 1%. **This reading alone decides shipping.** The outcome above says how
+the mechanism did against its forecast, so it can be `STOP` where this is `PASS`: with a faster call and more traffic, say, or
+peak memory between 1.02 and 1.10. Both are reported:
 
 - `OWNER` if any Wikidata cell, in either layout, lies wholly above 1; or another file lies wholly above 1 with an estimate
   over 1.015; or peak memory is over 1.10 of the base's anywhere. Louis decides then;
@@ -129,6 +132,7 @@ that brings the decision to Louis and is not explained away.
 | six timed x1 pairs promised, none run | 48 run and required |
 | a missing x1 verification passed | fails |
 | a missing enabled percentage was read as 100 | fails |
+| a memory-controller count with no unit, or of zero, was accepted | fails, and stops the recipe before it measures |
 | the huge-page gate was written and not checked | checked for the machine and in every process |
 | `base` called 0.5.38 | named for what it is; the tag is a third arm in the memory-controller phase |
 | one code layout | two |

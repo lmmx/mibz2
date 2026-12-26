@@ -20,6 +20,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import plan
+import score
 
 
 def raw(name, ev, um, cm=0):
@@ -71,7 +72,9 @@ def probe():
         capture_output=True,
         text=True,
     )
-    out["imc"] = r.returncode == 0 and not any(b in r.stderr for b in bad)
+    # Read as the scorer will read it: both counters, a known unit, something counted.
+    got = score.imc_bytes({"perf_lines": r.stderr.splitlines()})
+    out["imc"] = r.returncode == 0 and not isinstance(got, str)
     return out
 
 

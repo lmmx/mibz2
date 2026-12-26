@@ -109,6 +109,14 @@ def lines(change, **want):
     return edit
 
 
+def unit(u):
+    return lambda s: ",".join([s.split(",")[0], u, *s.split(",")[2:]])
+
+
+def count(n):
+    return lambda s: n + "," + s.split(",", 1)[1]
+
+
 def some_rounds(keep, **want):
     def edit(rows):
         drop = {id(r) for r in pick(rows, **want)[2 * keep :]}
@@ -206,6 +214,14 @@ def main():
             lines(lambda s: "<not counted>," + s.split(",", 1)[1], **imc),
             "<not counted>",
         ),
+        ("the unit is absent", lines(unit(""), **imc), "unit ''"),
+        ("the unit is unknown", lines(unit("TiB"), **imc), "unit 'TiB'"),
+        ("no traffic was counted", lines(count("0"), **imc), "nothing counted"),
+        ("a memory count is negative", lines(count("-5"), **imc), "count -5"),
+        ("a memory count is not a number", lines(count("nan"), **imc), "count nan"),
+        ("a memory count is infinite", lines(count("inf"), **imc), "count inf"),
+        ("the CPU time is absent", on_first("user_us", None, phase="time"), "no CPU time"),
+        ("the CPU time is zero", on_first("user_us", 0, phase="time"), "no CPU time"),
         ("there are no perf lines", on_first("perf_lines", None, **imc), "no counters"),
         (
             "only the read counter came back",
@@ -253,6 +269,10 @@ def main():
     for c in cases:
         invalid(*c)
 
+    # The two readings answer two questions and may differ; only `production` decides shipping.
+    assert verdict(0.978, 60)[:2] == ("STOP", "PASS")
+    assert verdict(0.978, -110, rss=1.05)[:2] == ("STOP", "PASS")
+
     # A core-counter group that cannot be read is named and not read; it does not void the run.
     rows = copy.deepcopy(GOOD)
     lines(lambda s: ",".join(s.split(",")[:4]), phase="count", group="llc")(rows)
@@ -264,7 +284,7 @@ def main():
     for x in pick(rows, phase="imc", arm="A2", threads=10)[:4]:
         x["failed"] = "perf exit 1"
     assert score.score(rows)["verdict"] == "ADOPT_CANDIDATE"
-    print(f"test_score.py: 12 verdict checks and {len(cases)} incomplete or altered runs refused")
+    print(f"test_score.py: 14 verdict checks and {len(cases)} incomplete or altered runs refused")
 
 
 if __name__ == "__main__":
