@@ -421,3 +421,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P59](P59.md) checks one-word and implicit gaps on 52,002 small orders and the training records.
 - [P60](P60.md) prices simultaneous A formation at nominal data addresses.
 - [P61](P61.md) tests using the preceding physical position at creation.
+- [P62](P62.md) exercises the exact slot bound for carrying the complete A link.
