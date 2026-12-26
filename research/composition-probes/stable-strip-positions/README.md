@@ -201,3 +201,30 @@ rows. Joining byte boundaries exactly is necessary.
 Next, price proposals against these counts and the present direct
 route. In particular distinguish deleting a scatter and its reread
 from relocating the same work into a more expensive mutable list.
+
+## P2 · price the other orientation before picking implementations
+
+A right cut reaches the last part of a terminal first. A left cut
+instead leaves both terminal and active links pointing forward, so
+a two-slot contact could avoid deciding which orientation to store.
+Left-end elimination alone was tried on an older constructor
+([cycle 28 summary](../../../docs/journal/2026-11-22-open-construction/native-report.md)).
+Here the question is whether the same arithmetic as P1 on the reflected
+partitions leaves headroom to price a **different representation**.
+No new order is presumed to win on its own.
+
+On training blocks only, reflect [0,n) and the terminal [−m,0) separately.
+Use P1's right-end width arithmetic with the reversed byte counts.
+I expect ratios in [0.95,1.10] on steps and joins, [0.8,1.25] on
+payload bytes, unchanged final interval counts and byte cuts, and
+at most three new tape refusals. Include the four-byte prefixes when
+length is at least 8,191, the initial 256 and the 32-byte guard.
+The conservative output length is n+16+256×2,048, with 2,048 bytes
+per used chunk (sum of per-byte ceilings at 1,008).
+Compare every ordered width, destination and letter length with
+the right cuts after unreflecting. Any different partition rules
+out an identical-seal claim. Any tape increase requires a charged
+stock retry where the new route fails, even on a single block.
+If the change in elimination cost alone exceeds 10% (4.50 ns/step,
+5.55 ns/join and 0.095 ns/copied byte from the cost map), reject
+the reflected order for this list. No built arm or held-out result.
