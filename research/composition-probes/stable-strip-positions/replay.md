@@ -1,0 +1,154 @@
+# Replaying the control
+
+From the repository root at the P0a commit, set P to
+`research/composition-probes/stable-strip-positions` and W to a fresh
+absolute scratch directory. Keep the branch pin in `build.py`.
+Use the pinned toolchain and locked dependencies. Need git, bzip2,
+lbzip2, Python 3, binutils, and Valgrind 3.24.0 for simulation.
+The corpus check needs the locally fetched bench-data history.
+
+```sh
+git archive 21f17ee6f953542e4b5af5fb3642739f47c90245 windows/wikidata-20261019 | tar -xC "$W"
+cargo build --release --locked --example windows --example cut --target-dir "$W/build/tools"
+python3 bench/wikidata.py build bench/wikidata.json "$W/windows/wikidata-20261019" "$W/build/tools/release/examples/windows" "$W/wiki.bz2"
+bzip2 -dc "$W/wiki.bz2" > "$W/wiki.raw"
+for e in raw bz2; do
+    cat "$W/wiki.$e" "$W/wiki.$e" "$W/wiki.$e" "$W/wiki.$e" > "$W/x4.$e"
+done
+
+for M in census fallback; do python3 "$P/build.py" "$W" stock "$M" D; done
+all=18446744073709551615
+STRIP_TRACE="$W/stock.trace" "$W/bin/stock-census-D" visit "$W/wiki.bz2" "$W/wiki.raw" 0 "$all" > "$W/stock.tsv"
+cmp "$W/stock.tsv" "$P/results/stock.tsv"
+"$W/bin/stock-fallback-D" visit "$W/wiki.bz2" "$W/wiki.raw" 0 "$all"
+for L in D J; do
+    for M in sim whole; do python3 "$P/build.py" "$W" stock "$M" "$L"; done
+    for c in wiki x4; do "$W/bin/stock-whole-$L" whole "$W/$c.bz2" "$W/$c.raw" 10; done
+    bash "$P/simulate.sh" "$W" stock "$L" 217
+done
+python3 "$P/profile.py" "$W" stock 217 117 "$W/P0"
+```
+
+Expected SHA-256 digests follow. Absolute paths, allocator alignment
+and process IDs can change individual binary or raw simulator digests.
+Use the census and disassembly, not a binary hash alone, to confirm
+the route. Raw simulations are intentionally kept outside the tree.
+
+| file | SHA-256 |
+|---|---|
+| wiki.bz2 | 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 |
+| wiki.raw | 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf |
+| x4.bz2 | 0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e |
+| x4.raw | 02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf |
+
+The front trace is a concatenation of little-endian u32 arrays
+`n,m,mark,ns,thin[256],thick[256],rows[256],strip[3*ns]` for all
+direct attempts in ascending block order. The census writer appends.
+Use an absent path for each invocation.
+
+## First comparison
+
+```sh
+bash "$P/distinct.sh" "$W"
+for L in D J; do
+    python3 -B "$P/build.py" "$W" w1 sim "$L"
+    "$W/bin/w1-sim-$L" visit "$W/wiki.bz2" "$W/wiki.raw" 0 217
+    bash "$P/simulate.sh" "$W" w1 "$L" 217
+done
+python3 -B "$P/profile.py" "$W" w1 217 117 "$W/W1"
+python3 -B "$P/score.py" "$W/W1"
+for arm in stock w1; do
+    for L in D J; do
+        python3 -B "$P/build.py" "$W" "$arm" worker "$L"
+        for split in train held distinct; do
+            bash "$P/worker.sh" "$W" "$arm" "$L" "$split"
+        done
+    done
+done
+python3 -B "$P/score.py" "$W/W1" --work "$W" --arm w1
+```
+
+The worker export puts boundaries only on plan and finish. Its held
+slice scans past blocks 0 to 216 and skips their plans and finishes.
+The first held byte comes from the independent P0 stock count. Each
+slice starts with a new worker, so neither the prefix nor previous
+runs warm the held buffers. The original decision still counts every
+file block. The separate h06 oracle log is in [distinct.txt](results/distinct.txt).
+
+## Exact fault differential
+
+```sh
+python3 -B "$P/faults.py" "$W" make
+for L in D J; do
+    for arm in stock w1; do
+        python3 -B "$P/faults.py" "$W" build "$arm" "$L"
+        python3 -B "$P/faults.py" "$W" check "$arm" "$L" "$W/$arm-check"
+    done
+done
+```
+
+Use each arm's whole export after the whole build. Cases file SHA-256
+`0268dc3576dc5f4705e0974eb486be6a1082e7287942b694f6605e0db49f6784`.
+The first attempt to prepare the corpus found that #312 has only 54
+bytes, below the intended large-block cut. Kept it as a tiny control
+and also took #313. No decoder comparison had run. Eleven valid
+streams, each alone and paired, then 16 perturbations with nine seeds
+per stream, for 1,606 cases total. Mutations can be legal. Each
+successful response is compared as **all** its bytes to the
+compressed control record. An error compares the complete Debug
+representation including kind, block and bit. The published hashes
+summarise the evidence after the comparisons. Do not publish input
+or output buffers. Each set is regenerated from the two pinned
+streams plus deterministic generated cases.
+
+## W1 additional checks
+
+```sh
+all=18446744073709551615
+"$W/bin/stock-census-D" visit "$W/h06.bz2" "$W/h06.raw" 0 "$all" > "$W/distinct.tsv"
+for L in D J; do
+    for mode in census whole; do python3 -B "$P/build.py" "$W" w1 "$mode" "$L"; done
+    for c in wiki h06; do
+        "$W/bin/w1-census-$L" visit "$W/$c.bz2" "$W/$c.raw" 0 "$all" > "$W/w1-$L-$c.tsv"
+    done
+    cmp "$P/results/stock.tsv" "$W/w1-$L-wiki.tsv"
+    cmp "$W/distinct.tsv" "$W/w1-$L-h06.tsv"
+    for c in wiki h06 x4; do "$W/bin/w1-whole-$L" whole "$W/$c.bz2" "$W/$c.raw" 10; done
+    "$W/bin/stock-whole-$L" whole "$W/h06.bz2" "$W/h06.raw" 10
+    (unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_BUILD_TARGET_DIR
+     if test "$L" = J; then
+       export RUSTFLAGS="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
+     fi
+     cd "$W/src/w1-whole-$L"
+     cargo test --locked --release --lib --target-dir "$W/build/w1-whole-$L")
+    python3 -B "$P/properties.py" "$W" w1 "$L"
+done
+```
+
+The faults runner expects the whole exports to exist. Build each
+mode once in a fresh directory, regardless of the order of reading
+these instructions.
+
+Collect original and candidate library signals in both layouts, in
+the same environment as above. In this container there were five
+allowed CPUs but a quota of four. To reproduce the control failure
+and the separate affinity check, from each whole export run
+
+```sh
+cargo test --locked --release --lib parallel::plan_tests::the_policy_here -- --exact
+taskset -c 0-3 cargo test --locked --release --lib parallel::plan_tests::the_policy_here -- --exact
+MIBZ2_X4_CORPUS="$W/x4.bz2" MIBZ2_X4_EXPECT_PROGRAMS=932 cargo test --locked --release --lib \
+  parallel::plan_tests::wikidata_x4_programs_accepted -- --ignored --exact --nocapture
+```
+
+After the worker profiles, from the checkout run
+
+```sh
+for arm in stock w1; do
+    for L in D J; do
+        name=$arm-whole-$L
+        objdump -d -C "$W/bin/$name" > "$W/$name.asm"
+    done
+done
+python3 -B "$P/wire_audit.py" "$W" "$W/w1-check"
+```

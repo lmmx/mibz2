@@ -1,0 +1,13 @@
+image	slice	AA	AVX2	plain
+stock-worker-D	train	117	0	0
+stock-worker-D	held	116	0	0
+stock-worker-D	distinct	136	0	0
+stock-worker-J	train	117	0	0
+stock-worker-J	held	116	0	0
+stock-worker-J	distinct	136	0	0
+w1-worker-D	train	0	117	0
+w1-worker-D	held	1	115	0
+w1-worker-D	distinct	0	136	0
+w1-worker-J	train	0	117	0
+w1-worker-J	held	1	115	0
+w1-worker-J	distinct	0	136	0

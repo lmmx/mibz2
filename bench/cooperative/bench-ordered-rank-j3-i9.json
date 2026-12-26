@@ -1,0 +1,100 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--stable-strip-positions",
+  "investigation_budget_seconds": 1500,
+  "roles": {
+    "baseline": "935239c7f9eabd1a01b87fd8a29988d78bde0fb6",
+    "candidate": "914aa637fe72a28643597efaae003a0ea45612e7"
+  },
+  "question": "Does replacing the direct AA summary with ordered J3 band search shorten fresh Wikidata x4 decode_parallel at ten threads on the i9-10900K?",
+  "decision_rule": "One attempt. Require a complete verified grid, correct digest, all spans and RSS. KEEP only for integration study if both geometric means of paired api_s ratios are below 1, the upper pooled 95% interval is below 1, and each median RSS ratio is at most 1.01. Otherwise STOP. Equal weight to layouts. Resample complete eight-round cycles jointly within batches, seed 3940232, 20000 draws. No qualification.",
+  "note": "Locked release default features in all arms. Build from the same pinned inputs. W1 applies the checked-in transformation in isolation. Each batch has one discarded round, then 64 paired rounds. The child is unmodified ab child mibz2-whole 10 on four compressed copies, prepared outside the clock. Require output hash 0bb184f44d120804. Report CPU, peak RSS, inclusive wall and order effects.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "inputs_sha256": [
+    "5f3f6f85f3f956ac1bb05f03fee34a8a53f3ee09f6de5164bf5d071a55604522",
+    "6da1189633b30cecdcb8d475f3686115c0c4bf9fcc08f4f78c6b09dcc0087554"
+  ],
+  "forecast_pin": "442d1011dd6b2dca095b4dfabc10ca78414e3231",
+  "prediction": {
+    "default": {
+      "reference_api_ms": 125.75723898050975,
+      "saving_ms": 0.564,
+      "api_ms": 125.19323898050976,
+      "api_ratio": 0.9955151687125748,
+      "gb_s": 6.700048587532635
+    },
+    "jcc32": {
+      "reference_api_ms": 125.75723898050975,
+      "saving_ms": 0.564,
+      "api_ms": 125.19323898050976,
+      "api_ratio": 0.9955151687125748,
+      "gb_s": 6.700048587532635
+    }
+  },
+  "sources": {
+    "research/composition-probes/stable-strip-positions/w1.py": "c445ca94b81a35ebff7aa7ff9bd1da2d752b0aedfb06f55803586c5b6fbe3566",
+    "research/composition-probes/stable-strip-positions/w1.rs": "f57e0b6d3ff2e1d88a91d79989b39d3d23dac93bc0dd2a766d9103b8d1cd085d",
+    "research/composition-probes/stable-strip-positions/i9/inputs.py": "501efe17e24b5d8838d7787be0faa78731471b16c267cdfbcb1042a707f5582c",
+    "research/composition-probes/stable-strip-positions/i9/readback.py": "e4a25b93473e453c5bfbd8ad85142485bfe94d37d2fe1b78810d8f683678201a",
+    "research/composition-probes/stable-strip-positions/i9/validate.py": "579cfbb7f2b9d7d2b8d70dbdc5b8fde47145b097580f72aeac32016a112a591b"
+  },
+  "batches": 3,
+  "rounds_per_batch": 64,
+  "warmups": 1,
+  "batch_seconds": 1100,
+  "budget_seconds": 1500,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "base@research/composition-probes/stable-strip-positions/i9/child.sh",
+      "ordered@research/composition-probes/stable-strip-positions/i9/child.sh",
+      "base32@research/composition-probes/stable-strip-positions/i9/child.sh",
+      "ordered32@research/composition-probes/stable-strip-positions/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/stable-strip-positions/i9/child.sh": "d695cd83776c6ab4b9fc295a6215f2fd8f9ee4cede09cf1d4d99217bcf928659"
+    }
+  }
+}
