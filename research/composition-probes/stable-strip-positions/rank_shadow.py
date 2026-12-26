@@ -32,6 +32,11 @@ def inject(src,change,arm,test=False):
             }"""
     else:
         template=template.replace("let mut support = 0;","let support = 0;")
+        lo=template.index("        let queues = outq::PrefixQueues {")
+        hi=template.index("        let meta = ",lo)
+        template=template[:lo]+template[hi:]
+        template=template.replace("queues.out, queues.spill, queues.heads, a",
+                                  "&work[..heads.free_offset(STRIDE)], &r.queues.spill, heads, a")
     template=template.replace("// CHECK_SEGMENTS",extra)
     template=template.replace("// CHECK_FRONT","assert_eq!(self.rle_meta.ret_start[a], lo);"
         if q else "assert_eq!(self.rle_meta.aa_band_starts[a], j as u32);")
