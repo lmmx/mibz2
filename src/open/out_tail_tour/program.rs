@@ -7,7 +7,7 @@ use super::super::long_word;
 use super::super::{interval_rle, Kernel};
 #[cfg(any(test, not(feature = "spell-inline-long")))]
 use super::LONG;
-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
+use super::{page_start, u12_page_bytes, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U12_PAGE_BYTES, U16_PAGE_BYTES};
 use crate::{crc, Kernels};
 
 const TILE: usize = 32 << 10;
@@ -29,6 +29,7 @@ pub(crate) mod witness {
 #[derive(Default)]
 pub(crate) struct Program {
     pub(crate) len: usize,
+    compact12: bool,
     arena: Arena,
     // Each descriptor is a segment in final order. The page links already
     // exist. Keeping the first, last and tail count avoids a page rescan.
@@ -81,7 +82,9 @@ impl Program {
         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
             return None;
         }
-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
+        let u12 = o.lens.len() <= 4096;
+        self.compact12 = u12;
+        self.record(&mut o.edges[..m], root, bits, stop, n, pages, u12, scratch)?;
         // Reuse the previous job's vector allocations in this decoder.
         std::mem::swap(&mut self.slots, &mut o.inline16);
         std::mem::swap(&mut self.widths, &mut o.lens);
@@ -104,13 +107,12 @@ impl Program {
         stop: u32,
         n: usize,
         max_pages: usize,
+        u12: bool,
         scratch: &mut Vec<u8>,
     ) -> Option<()> {
         self.segments.clear();
-        // Only the ordered page tape crosses the queue. The endpoints and
-        // out-queues remain in the decoder's own n-byte work area. The
-        // page origin can be anywhere if writer and reader agree.
-        let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+        let page_bytes = if u12 { U12_PAGE_BYTES } else { U16_PAGE_BYTES };
+        let bytes = max_pages.checked_mul(page_bytes)?;
         if bytes > n {
             return None;
         }
@@ -119,9 +121,13 @@ impl Program {
             scratch.resize(bytes, 0);
         }
         let end = scratch.len();
-        let (path, _, head, tail, used) = self
-            .arena
-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
+        let (path, _, head, tail, used) = if u12 {
+            self.arena
+                .chase_pages_mode::<true>(links, root, bits, stop, end, max_pages, scratch)?
+        } else {
+            self.arena
+                .chase_pages_mode::<false>(links, root, bits, stop, end, max_pages, scratch)?
+        };
         self.segments
             .extend(path.map(|s| (head[s], tail[s], used[s])));
         Some(())
@@ -149,22 +155,43 @@ impl Program {
                 } else {
                     PAGE_CODES
                 };
-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
-                let raw = scratch.get(start..start + words * 2)?;
-                #[cfg(feature = "spell-inline-long")]
-                {
-                    d += super::spell_program_page(
-                        raw,
-                        dst.get_mut(d..)?,
-                        &self.slots,
-                        &self.widths,
-                        &self.long,
-                        k.avx2,
-                    )?;
+                if self.compact12 {
+                    let start = page_start(scratch.len(), p, U12_PAGE_BYTES);
+                    let raw = scratch.get(start..start + u12_page_bytes(words))?;
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        d += super::spell_program_page_u12(
+                            raw,
+                            words,
+                            dst.get_mut(d..)?,
+                            &self.slots,
+                            &self.widths,
+                            &self.long,
+                            k.avx2,
+                        )?;
+                    }
+                    #[cfg(not(feature = "spell-inline-long"))]
+                    {
+                        return None;
+                    }
+                } else {
+                    let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+                    let raw = scratch.get(start..start + words * 2)?;
+                    #[cfg(feature = "spell-inline-long")]
+                    {
+                        d += super::spell_program_page(
+                            raw,
+                            dst.get_mut(d..)?,
+                            &self.slots,
+                            &self.widths,
+                            &self.long,
+                            k.avx2,
+                        )?;
+                    }
                 }
                 #[cfg(not(feature = "spell-inline-long"))]
                 {
-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+                    let _ = &self.spell;
                 }
                 if d - at >= TILE {
                     sum = crc::update_with(sum, &dst[at..d], k);

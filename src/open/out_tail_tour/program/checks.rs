@@ -118,7 +118,7 @@ fn miri_reject_a_disconnected_primary_cycle() {
     let mut links: Vec<_> = (0..4096u32).collect();
     let mut scratch = vec![0xa5; 65536];
     assert_eq!(
-        p.record(&mut links, 0, 12, 65535, 65536, 114, &mut scratch),
+        p.record(&mut links, 0, 12, 65535, 65536, 114, false, &mut scratch),
         None
     );
     assert!(p.segments.is_empty());
@@ -139,7 +139,7 @@ fn size_the_tape_independently_of_the_construction_area() {
             .map(|i| (((i & 255) << 13) | ((i + 1) % m)) as u32)
             .collect();
         assert_eq!(
-            p.record(&mut links, root, 13, 65535, 70000, pages, &mut scratch),
+            p.record(&mut links, root, 13, 65535, 70000, pages, false, &mut scratch),
             Some(())
         );
         assert_eq!(

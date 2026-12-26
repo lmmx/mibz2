@@ -16,6 +16,7 @@ const QUANTUM: usize = 32;
 /// Exactly eight quanta, so a quantum never straddles a page
 const PAGE_CODES: usize = 256;
 const U16_PAGE_BYTES: usize = PAGE_CODES * 2;
+const U12_PAGE_BYTES: usize = PAGE_CODES * 3 / 2;
 const NONE_PAGE: u16 = u16::MAX;
 /// Local settlement target chunk size (fits comfortably in 32 KiB L1d alongside dictionary).
 const SETTLE_TARGET: usize = 8192;
@@ -68,6 +69,90 @@ fn write_u16_quantum32_fast(dst: &mut [u8; 64], src: &[u16; QUANTUM]) {
     #[cfg(not(target_endian = "little"))]
     {
         write_u16_slice_le(dst, src);
+    }
+}
+
+
+#[inline(always)]
+fn u12_page_bytes(words: usize) -> usize {
+    (words / 2) * 3 + (words & 1) * 2
+}
+
+#[inline(always)]
+fn pack_u12_slice(dst: &mut [u8], src: &[u16]) {
+    debug_assert_eq!(dst.len(), u12_page_bytes(src.len()));
+    let mut si = 0usize;
+    let mut di = 0usize;
+    while si + 1 < src.len() {
+        let c0 = src[si];
+        let c1 = src[si + 1];
+        debug_assert!(c0 < 4096 && c1 < 4096);
+        dst[di] = c0 as u8;
+        dst[di + 1] = ((c0 >> 8) | ((c1 & 0x0F) << 4)) as u8;
+        dst[di + 2] = (c1 >> 4) as u8;
+        si += 2;
+        di += 3;
+    }
+    if si < src.len() {
+        let c0 = src[si];
+        debug_assert!(c0 < 4096);
+        dst[di] = c0 as u8;
+        dst[di + 1] = (c0 >> 8) as u8;
+    }
+}
+
+#[inline(always)]
+fn pack_u12_quantum32(dst: &mut [u8; 48], src: &[u16; QUANTUM]) {
+    // Pack 32 x u12 -> 48 bytes using SSE2 pmaddwd + SSSE3 pshufb (4x 8->12B).
+    // Precondition: every code in src is < 4096 (guaranteed when widths.len() <= 4096).
+    #[cfg(all(target_arch = "x86_64", target_endian = "little", not(miri)))]
+    {
+        // SAFETY: x86_64 baseline includes SSE2, and we only call this in chase_pages on x86_64
+        // where AVX2/SSSE3 is available (fallback to scalar otherwise).
+        if std::is_x86_feature_detected!("ssse3") {
+            unsafe {
+                pack_u12_quantum32_ssse3(dst, src);
+            }
+            return;
+        }
+    }
+    pack_u12_slice(dst, src);
+}
+
+#[cfg(all(target_arch = "x86_64", target_endian = "little", not(miri)))]
+#[target_feature(enable = "ssse3")]
+#[inline]
+unsafe fn pack_u12_quantum32_ssse3(dst: &mut [u8; 48], src: &[u16; QUANTUM]) {
+    use std::arch::x86_64::*;
+    let mul = _mm_set1_epi32(0x1000_0001u32 as i32);
+    let shuf = _mm_setr_epi8(0, 1, 2, 4, 5, 6, 8, 9, 10, 12, 13, 14, -1, -1, -1, -1);
+    let sp = src.as_ptr() as *const __m128i;
+    let dp = dst.as_mut_ptr();
+    // Each pmaddwd combines (c0, c1) -> c0 + c1*4096 (strictly in 0..=0x00FF_FFFF, no overflow).
+    let p0 = _mm_shuffle_epi8(_mm_madd_epi16(_mm_loadu_si128(sp), mul), shuf);
+    let p1 = _mm_shuffle_epi8(_mm_madd_epi16(_mm_loadu_si128(sp.add(1)), mul), shuf);
+    let p2 = _mm_shuffle_epi8(_mm_madd_epi16(_mm_loadu_si128(sp.add(2)), mul), shuf);
+    let p3 = _mm_shuffle_epi8(_mm_madd_epi16(_mm_loadu_si128(sp.add(3)), mul), shuf);
+    // p0..p2 overwrite their own trailing 4 bytes; p3 stores exact 12 bytes (8 + 4).
+    _mm_storeu_si128(dp as *mut __m128i, p0);
+    _mm_storeu_si128(dp.add(12) as *mut __m128i, p1);
+    _mm_storeu_si128(dp.add(24) as *mut __m128i, p2);
+    _mm_storel_epi64(dp.add(36) as *mut __m128i, p3);
+    let hi = _mm_cvtsi128_si32(_mm_srli_si128::<8>(p3));
+    (dp.add(44) as *mut i32).write_unaligned(hi);
+}
+
+#[inline(always)]
+fn read_u12_at(page: &[u8], wi: usize) -> usize {
+    let bi = (wi / 2) * 3;
+    if wi & 1 == 0 {
+        let b0 = page[bi] as usize;
+        let b1 = page[bi + 1] as usize;
+        b0 | ((b1 & 0x0F) << 8)
+    } else {
+        let b1 = page[bi + 1] as usize;
+        let b2 = page[bi + 2] as usize;
+        (b1 >> 4) | (b2 << 4)
     }
 }
 
@@ -878,6 +963,252 @@ pub(super) fn spell_program_page(
     Some(d)
 }
 
+
+#[cfg(feature = "spell-inline-long")]
+#[inline(always)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_u12_body<const AVX2: bool>(
+    page_bytes: &[u8],
+    mut wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    mut d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    debug_assert!(wi <= cnt);
+    debug_assert_eq!(page_bytes.len(), u12_page_bytes(cnt));
+    debug_assert_eq!(slots.len(), widths.len());
+    debug_assert!(d + (cnt - wi) * INLINE <= limit);
+    let p_base = page_bytes.as_ptr();
+    let w_ptr = widths.as_ptr();
+    let s_ptr = slots.as_ptr();
+    let mut dst = out_ptr.add(d);
+
+    // Peel odd starting code so main pair loop stays 2-code / 3-byte aligned.
+    if wi < cnt && (wi & 1) == 1 {
+        let w = read_u12_at(page_bytes, wi);
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len != LONG {
+            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(len));
+            wi += 1;
+        } else {
+            let ld = dst.offset_from(out_ptr) as usize;
+            let value = long_word(&*s_ptr.add(w), long);
+            let end = ld + value.len();
+            if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+                return ChunkHit::Long { wi, w, d: ld };
+            }
+            if AVX2 {
+                #[cfg(target_arch = "x86_64")]
+                copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+            } else {
+                copy_long_portable(dst, value.as_ptr(), value.len());
+            }
+            dst = out_ptr.add(end);
+            wi += 1;
+        }
+    }
+
+    let mut p_cur = p_base.add((wi / 2) * 3);
+    let rem = cnt - wi;
+    let p_stop = if rem > 2 { p_cur.add(((rem - 1) / 2) * 3) } else { p_cur };
+
+    #[cfg(all(target_arch = "x86_64", not(miri)))]
+    core::arch::asm!(".p2align 6", options(nomem, nostack, preserves_flags));
+
+    // Separate per-code LONG branches preserve base branch predictability (no 2x combined rate).
+    // p_cur < p_stop guarantees >= 3 codes (>= 5 bytes) remain, so 4-byte u32 read is in-bounds.
+    while p_cur < p_stop {
+        let v = u32::from_le((p_cur as *const u32).read_unaligned());
+        let w0 = (v & 0x0FFF) as usize;
+        let w1 = ((v >> 12) & 0x0FFF) as usize;
+        debug_assert!(w0 < widths.len() && w1 < widths.len());
+        let l0 = *w_ptr.add(w0);
+        if l0 != LONG {
+            std::ptr::copy_nonoverlapping(s_ptr.add(w0) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l0));
+        } else {
+            let lwi = (p_cur.offset_from(p_base) as usize / 3) * 2;
+            let ld = dst.offset_from(out_ptr) as usize;
+            let value = long_word(&*s_ptr.add(w0), long);
+            let end = ld + value.len();
+            if end > end_max || end + (cnt - lwi - 1) * INLINE > limit {
+                return ChunkHit::Long { wi: lwi, w: w0, d: ld };
+            }
+            if AVX2 {
+                #[cfg(target_arch = "x86_64")]
+                copy_long_avx2_bl64(dst, value.as_ptr(), value.len());
+            } else {
+                copy_long_portable(dst, value.as_ptr(), value.len());
+            }
+            dst = out_ptr.add(end);
+        }
+        let l1 = *w_ptr.add(w1);
+        if l1 != LONG {
+            std::ptr::copy_nonoverlapping(s_ptr.add(w1) as *const u8, dst, INLINE);
+            dst = dst.add(usize::from(l1));
+        } else {
+            let lwi = (p_cur.offset_from(p_base) as usize / 3) * 2 + 1;
+            let ld2 = dst.offset_from(out_ptr) as usize;
+            let value2 = long_word(&*s_ptr.add(w1), long);
+            let end2 = ld2 + value2.len();
+            if end2 > end_max || end2 + (cnt - lwi - 1) * INLINE > limit {
+                return ChunkHit::Long { wi: lwi, w: w1, d: ld2 };
+            }
+            if AVX2 {
+                #[cfg(target_arch = "x86_64")]
+                copy_long_avx2_bl64(dst, value2.as_ptr(), value2.len());
+            } else {
+                copy_long_portable(dst, value2.as_ptr(), value2.len());
+            }
+            dst = out_ptr.add(end2);
+        }
+        p_cur = p_cur.add(3);
+    }
+
+    // Remaining 0, 1, or 2 codes. p_cur is always at an even code boundary (bi = (wi / 2) * 3).
+    wi = (p_cur.offset_from(p_base) as usize / 3) * 2;
+    d = dst.offset_from(out_ptr) as usize;
+    while wi < cnt {
+        let w = read_u12_at(page_bytes, wi);
+        debug_assert!(w < widths.len());
+        let len = *w_ptr.add(w);
+        if len != LONG {
+            std::ptr::copy_nonoverlapping(s_ptr.add(w) as *const u8, out_ptr.add(d), INLINE);
+            d += usize::from(len);
+        } else {
+            let value = long_word(&*s_ptr.add(w), long);
+            let end = d + value.len();
+            if end > end_max || end + (cnt - wi - 1) * INLINE > limit {
+                return ChunkHit::Long { wi, w, d };
+            }
+            if AVX2 {
+                #[cfg(target_arch = "x86_64")]
+                copy_long_avx2_bl64(out_ptr.add(d), value.as_ptr(), value.len());
+            } else {
+                copy_long_portable(out_ptr.add(d), value.as_ptr(), value.len());
+            }
+            d = end;
+        }
+        wi += 1;
+    }
+    ChunkHit::Done(d)
+}
+
+#[cfg(all(feature = "spell-inline-long", target_arch = "x86_64"))]
+#[target_feature(enable = "avx2")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_u12_avx2(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    spell_inline_long_u12_body::<true>(
+        page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+    )
+}
+
+#[cfg(feature = "spell-inline-long")]
+#[inline(never)]
+#[allow(clippy::too_many_arguments)]
+unsafe fn spell_inline_long_u12_portable(
+    page_bytes: &[u8],
+    start_wi: usize,
+    cnt: usize,
+    out_ptr: *mut u8,
+    d: usize,
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    end_max: usize,
+    limit: usize,
+) -> ChunkHit {
+    spell_inline_long_u12_body::<false>(
+        page_bytes, start_wi, cnt, out_ptr, d, slots, widths, long, end_max, limit,
+    )
+}
+
+#[cfg(feature = "spell-inline-long")]
+#[inline]
+pub(super) fn spell_program_page_u12(
+    page: &[u8],
+    cnt: usize,
+    dst: &mut [u8],
+    slots: &[[u8; INLINE]],
+    widths: &[u8],
+    long: &[u8],
+    avx2: bool,
+) -> Option<usize> {
+    if page.len() != u12_page_bytes(cnt) || slots.len() != widths.len() {
+        return None;
+    }
+    let mut d = 0usize;
+    let mut wi = 0usize;
+    let dst_len = dst.len();
+    if cnt * INLINE <= dst_len {
+        while wi < cnt {
+            let hit = unsafe {
+                #[cfg(target_arch = "x86_64")]
+                if avx2 {
+                    spell_inline_long_u12_avx2(
+                        page, wi, cnt, dst.as_mut_ptr(), d, slots, widths, long, dst_len, dst_len,
+                    )
+                } else {
+                    spell_inline_long_u12_portable(
+                        page, wi, cnt, dst.as_mut_ptr(), d, slots, widths, long, dst_len, dst_len,
+                    )
+                }
+                #[cfg(not(target_arch = "x86_64"))]
+                {
+                    let _ = avx2;
+                    spell_inline_long_u12_portable(
+                        page, wi, cnt, dst.as_mut_ptr(), d, slots, widths, long, dst_len, dst_len,
+                    )
+                }
+            };
+            match hit {
+                ChunkHit::Done(new_d) => return Some(new_d),
+                ChunkHit::Long { wi: lwi, w, d: ld } => {
+                    let bytes = long_word(&slots[w], long);
+                    dst.get_mut(ld..ld + bytes.len())?.copy_from_slice(bytes);
+                    d = ld + bytes.len();
+                    wi = lwi + 1;
+                    if d + (cnt - wi) * INLINE > dst_len {
+                        break;
+                    }
+                }
+            }
+        }
+    }
+    while wi < cnt {
+        let w = read_u12_at(page, wi);
+        let len = widths[w];
+        let bytes = if len == LONG {
+            long_word(&slots[w], long)
+        } else {
+            &slots[w][..usize::from(len)]
+        };
+        dst.get_mut(d..d + bytes.len())?.copy_from_slice(bytes);
+        d += bytes.len();
+        wi += 1;
+    }
+    Some(d)
+}
+
 impl Arena {
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
     /// caller then walks it the stock way, rewriting `out`).
@@ -974,6 +1305,20 @@ impl Arena {
         max_pages: usize,
         out: &mut [u8],
     ) -> Option<Phase1Setup> {
+        self.chase_pages_mode::<false>(links, root, bits, stop, n, max_pages, out)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn chase_pages_mode<const U12: bool>(
+        &mut self,
+        links: &mut [u32],
+        root: u32,
+        bits: u32,
+        stop: u32,
+        n: usize,
+        max_pages: usize,
+        out: &mut [u8],
+    ) -> Option<Phase1Setup> {
         let m = links.len();
         self.next_page.clear();
         let at: [usize; N] = std::array::from_fn(|i| (root as usize + i * m / N) % m);
@@ -994,7 +1339,7 @@ impl Arena {
             #[cfg(feature = "chase-wide-const-bits")]
             {
                 match bits {
-                    17 => self.run_out_u16_const_bits::<17, 12>(
+                    17 => self.run_out_u16_const_bits::<17, 12, U12>(
                         links,
                         &initial,
                         root,
@@ -1006,7 +1351,7 @@ impl Arena {
                         &mut seg_tail,
                         &mut seg_tail_len,
                     ),
-                    18 => self.run_out_u16_const_bits::<18, 12>(
+                    18 => self.run_out_u16_const_bits::<18, 12, U12>(
                         links,
                         &initial,
                         root,
@@ -1018,7 +1363,7 @@ impl Arena {
                         &mut seg_tail,
                         &mut seg_tail_len,
                     ),
-                    _ => self.run_out_u16_v2_fast(
+                    _ => self.run_out_u16_v2_fast::<U12>(
                         links,
                         &initial,
                         root,
@@ -1035,7 +1380,7 @@ impl Arena {
             }
             #[cfg(not(feature = "chase-wide-const-bits"))]
             {
-                self.run_out_u16_v2_fast(
+                self.run_out_u16_v2_fast::<U12>(
                     links,
                     &initial,
                     root,
@@ -1477,7 +1822,7 @@ impl Arena {
     /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
-    unsafe fn run_out_u16_v2_fast(
+    unsafe fn run_out_u16_v2_fast<const U12: bool>(
         &mut self,
         links: &[u32],
         initial: &[u32; N],
@@ -1552,14 +1897,28 @@ impl Arena {
                     tpage = p;
                     tlen = 0;
                 }
-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
-                if len == QUANTUM {
-                    write_u16_quantum32_fast(
-                        (&mut out[base..base + 64]).try_into().unwrap(),
-                        &batch[lane],
-                    );
+                if U12 {
+                    debug_assert!(tlen % 2 == 0);
+                    let base = page_start(n, tpage, U12_PAGE_BYTES) + (tlen / 2) * 3;
+                    if len == QUANTUM {
+                        pack_u12_quantum32(
+                            (&mut out[base..base + 48]).try_into().unwrap(),
+                            &batch[lane],
+                        );
+                    } else {
+                        let nb = u12_page_bytes(len);
+                        pack_u12_slice(&mut out[base..base + nb], &batch[lane][..len]);
+                    }
                 } else {
-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                    if len == QUANTUM {
+                        write_u16_quantum32_fast(
+                            (&mut out[base..base + 64]).try_into().unwrap(),
+                            &batch[lane],
+                        );
+                    } else {
+                        write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    }
                 }
                 seg_tail_len[part] = (tlen + len) as u16;
 
@@ -1603,7 +1962,7 @@ impl Arena {
     #[cfg(feature = "chase-wide-const-bits")]
     #[inline(never)]
     #[allow(clippy::too_many_arguments)]
-    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize>(
+    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize, const U12: bool>(
         &mut self,
         links: &[u32],
         initial: &[u32; N],
@@ -1681,14 +2040,28 @@ impl Arena {
                     tpage = p;
                     tlen = 0;
                 }
-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
-                if len == QUANTUM {
-                    write_u16_quantum32_fast(
-                        (&mut out[base..base + 64]).try_into().unwrap(),
-                        &batch[lane],
-                    );
+                if U12 {
+                    debug_assert!(tlen % 2 == 0);
+                    let base = page_start(n, tpage, U12_PAGE_BYTES) + (tlen / 2) * 3;
+                    if len == QUANTUM {
+                        pack_u12_quantum32(
+                            (&mut out[base..base + 48]).try_into().unwrap(),
+                            &batch[lane],
+                        );
+                    } else {
+                        let nb = u12_page_bytes(len);
+                        pack_u12_slice(&mut out[base..base + nb], &batch[lane][..len]);
+                    }
                 } else {
-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
+                    if len == QUANTUM {
+                        write_u16_quantum32_fast(
+                            (&mut out[base..base + 64]).try_into().unwrap(),
+                            &batch[lane],
+                        );
+                    } else {
+                        write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
+                    }
                 }
                 seg_tail_len[part] = (tlen + len) as u16;
 
@@ -2153,18 +2526,18 @@ mod const_bits_chase_tests {
         let r = unsafe {
             if konst {
                 match bits {
-                    17 => arena.run_out_u16_const_bits::<17, 12>(
+                    17 => arena.run_out_u16_const_bits::<17, 12, false>(
                         &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
                         &mut sl,
                     ),
-                    18 => arena.run_out_u16_const_bits::<18, 12>(
+                    18 => arena.run_out_u16_const_bits::<18, 12, false>(
                         &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
                         &mut sl,
                     ),
                     _ => unreachable!(),
                 }
             } else {
-                arena.run_out_u16_v2_fast(
+                arena.run_out_u16_v2_fast::<false>(
                     &links, &initial, root, bits, stop, n, max_pages, &mut out, &mut sh, &mut st,
                     &mut sl,
                 )
