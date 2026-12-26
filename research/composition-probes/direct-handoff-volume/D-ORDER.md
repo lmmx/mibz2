@@ -3,6 +3,7 @@
 [Forecast](D-ORDER-RULE.md), `a3bbd3f1c` ·
 [Sequence check](admission/order.py) ·
 [Default measurements](results-D/order-default.txt) ·
+[JCC32 measurements](results-D/order-jcc32.txt) ·
 [Full default filesystem fixture](results-D/fs-default.txt).
 These are file operations on a Linux test fixture. Their elapsed
 cost on an i9 is unknown.
@@ -57,7 +58,7 @@ or a different affinity mask.
 | 20, 1, 10, 1 | 124, −1, 41, 0 | 164 |
 | Original ×4 fixture 10, 20, 1, 8 | 124, 41, −1, −41 | 123 |
 
-On the short stream all 48 default comparisons matched the forecast.
+On the short stream all 48 comparisons in each layout matched the forecast.
 The original ×4 sequence was known and excluded from this score.
 Each process verified every output byte against the reference and
 each direct call verified both planned blocks and their finishes.
