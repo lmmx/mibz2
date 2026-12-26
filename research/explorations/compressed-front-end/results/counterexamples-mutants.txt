@@ -1,0 +1,6 @@
+counterexamples/mutants.py, each repair taken out alone
+skip-57              caught: 11 tests ran, failed: lengths_that_fill_the_register
+stale                caught: 11 tests ran, failed: every_kind_of_bad_header, lengths_that_fill_the_register, refused_after_a_sound_one, selectors_past_the_most_and_every_cut
+refill-a-bit-late    caught: 11 tests ran, failed: the_last_bit_of_the_register
+admission            caught: 11 tests ran, failed: a_real_block_with_stand_ins, rows_about_two_to_the_sixteen, what_the_shipped_front_does_not_admit
+cells                caught: 11 tests ran, failed: the_deepest_tables
