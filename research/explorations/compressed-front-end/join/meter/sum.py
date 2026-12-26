@@ -69,6 +69,18 @@ def model(arm):
 
 
 C = {a: counts(a) for a in arms}
+
+
+def whole(arm, s, cache="256k"):
+    """whether the parts of a whole file are all there, end to end"""
+    at, end = 0, {"wikidata": 431, "h06": 142}[s]
+    for lo, hi in sorted(tuple(map(int, x.split("-"))) for x in C[arm][1].get((s, cache), ())):
+        if lo != at:
+            return False
+        at = hi
+    return at == end
+
+
 P = {a: model(a) for a in arms}
 base = arms[0]
 
@@ -193,6 +205,9 @@ for x in ("B", "L"):
         out.append(f"I({x}): " + " ".join(a for a in four if a not in arms) + " not measured yet")
         continue
     for s in ("wikidata", "h06"):
+        if not all(whole(a, s) for a in four):
+            out.append(f"I({x}), {s}: not all parts are there")
+            continue
         out.append(f"I({x}), {s}: {'stage':13}{'U':>9}{'Ir':>9}{'model':>9}")
         j, jx, o, y = ([C[a][0].get((s, "256k"), {}) for a in four])
         m = [mean(a, s, common[s]) for a in four] if s in common and all(P[a][s] for a in four) else None
@@ -216,6 +231,9 @@ if pub.exists():
         s, layout = c[2].split("-")
         s = {"wiki": "wikidata"}.get(s, s)
         if layout != "D" or new not in arms or old not in arms:
+            continue
+        if not (whole(new, s) and whole(old, s)):
+            out.append(f"{c[0]:14}{s:10}{c[1]:14}not all parts are there")
             continue
         pick = {"plan": lambda y: y not in ("finish", "pool"), "finish": lambda y: y == "finish", "plan+finish": lambda y: y != "pool"}[c[1]]
         a, b = (add(e for y, e in C[v][0][s, "256k"].items() if pick(y)) for v in (old, new))

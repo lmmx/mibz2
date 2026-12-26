@@ -58,6 +58,11 @@ counted; it is given all blocks to the file's end, so only the last part ends as
 
 Callgrind counts each byte of a `rep movsb` or `rep stosb` as an instruction. The library's large copies are made of them.
 
+A dump has two lines of sums, `summary` (what was counted) and `totals` (what was given to functions). They should agree. Where a function
+has masked stores (`vpmaskmovd`, in b2v9's and LB64's wiring) Callgrind 3.22 books their lanes as instructions and misses of instructions, and
+only `summary` is right: `totals` had 0.3 million first-level instruction misses in b2v9's wiring of Wikidata that never happened.
+`stages_of.py` reads `summary`, as the comparison's `score.py` does; so must anything that reads such a file by function or by address.
+
 ## Model
 
 The simulator of `../../sim` by its present rules, on the pairs of `../sample.json`: the pair before as warm-up, then both blocks from first bit
