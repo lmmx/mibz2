@@ -5,11 +5,11 @@
   "custodian": "412b0d78d547d761",
   "custody_deadline": "2026-12-26T20:16:57Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5, no refill; peer 5 retired (research/whole-call-pricing-0538-a005f6-5 @ d1c3dc29, depart 0); peer 1 retired (research/whole-call-pricing-0538 @ 14d8ed5d, research/whole-call-a2-b2v9 @ afe04885, hold released, depart 0); peers 2..4 active; native archives=0; verified terminal retirements=2; outstanding custody=3",
+  "reason": "pref swarm, owner bound 5, no refill; peer 5 retired (research/whole-call-pricing-0538-a005f6-5 @ d1c3dc29, depart 0); peer 1 retired (research/whole-call-pricing-0538 @ 14d8ed5d, research/whole-call-a2-b2v9 @ afe04885, hold released, depart 0); peer 3 retired (research/whole-call-composition-model @ 5141c773, research/composition-b2v9-a2-20261226 @ 5b7d4c2a, depart 0); peers 2,4 active; native archives=0; verified terminal retirements=3; outstanding custody=2",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T18:16:57Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T18:44:17Z"
+  "updated_at": "2026-12-26T18:54:16Z"
 }
