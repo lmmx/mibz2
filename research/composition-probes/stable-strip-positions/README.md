@@ -344,3 +344,9 @@ The physical decision on W1 stands alone.
 - [P15](P15.md) counts one-sided searches and segment continuations.
 - [P16](P16.md) splits new and duplicate LONG copy and flag costs.
 - [Round 3 pricing and gate](round3.md) and [39 more prices](results/prices3/prices.md).
+- [Q3](Q3.md) reuses ranked queues and keeps J1 only. Held plan
+  and finish −.353/−.315% vs W1. Separate from the physical pin.
+- [B4](B4.md) removes even J1 using band order. Held saving below
+  the gate. [P17](P17.md) reconciles a second appearance of the
+  more expensive common loop in unmodified source.
+- [S10](S10.md) tests the implied terminal byte before appending.

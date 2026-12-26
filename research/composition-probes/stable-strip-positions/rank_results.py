@@ -8,7 +8,7 @@ from score import training,workers,EVENTS,HERE
 
 
 def digest(work,arm,out):
-    rows,paths=[],[]
+    rows,paths,seals=[],[],[]
     for source in ("wiki","h06"):
         name="stock" if source=="wiki" else "distinct"
         oracle=(HERE/"results"/(name+".tsv")).read_bytes()
@@ -19,6 +19,11 @@ def digest(work,arm,out):
                 assert seen==oracle
                 lines=(work/(key+".path")).read_text().splitlines()
                 binary=work/"bin"/f"{arm}{suffix}-census-{d}"
+                seal=[]
+                if suffix and arm=="s10":
+                    assert len(lines)%2==1
+                    seal=lines[1:-1:2]
+                    lines=lines[:-1:2]+lines[-1:]
                 assert len(lines)==(1+(232 if source=="wiki" else 136) if suffix else 1)
                 rows.append([key,sha(binary.read_bytes()),sha(seen),lines[-1]])
                 if not suffix:
@@ -26,6 +31,17 @@ def digest(work,arm,out):
                 blocks=[int(r["block"]) for r in csv.DictReader(oracle.decode().splitlines(),
                              delimiter="\t") if int(r["captured"])]
                 assert len(blocks)==len(lines)-1
+                if seal:
+                    assert len(seal)==len(blocks)
+                    for i,t in zip(blocks,seal):
+                        tag,*nums=t.split()
+                        assert tag=="seal" and len(nums)==4
+                        req,hits,removed,scans=map(int,nums)
+                        assert req==hits+scans
+                        seals.append([source,d,i,req,hits,removed,scans])
+                    subset=[t[3:] for t in seals if t[0]==source and t[1]==d
+                            and (source!="wiki" or t[2]<217)]
+                    print("seal",source,d,len(subset),list(map(sum,zip(*subset))))
                 flags=0
                 for i,s in zip(blocks,lines[:-1]):
                     tag,*nums=s.split()
@@ -37,6 +53,11 @@ def digest(work,arm,out):
         def seq(layout):
             return [v[2:] for v in paths if v[0]==source and v[1]==layout]
         assert seq("D")==seq("J")
+        if seals:
+            assert [v[2:] for v in seals if v[:2]==[source,"D"]]==[
+                v[2:] for v in seals if v[:2]==[source,"J"]]
+    if seals:
+        save(out/"seal.tsv","source layout block longs hits saved_bytes scans".split(),seals)
     save(out/"census.tsv",["key","binary_sha256","tsv_sha256","check"],rows)
     save(out/"shadow.tsv","source layout block m bits end hits search_ranks widths".split(),paths)
 

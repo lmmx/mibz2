@@ -295,3 +295,11 @@ in each separate whole export as above with the matching flags.
 The two score directories are alternate denominators on the same
 events. Training compares to the committed P0/W1 boundaries. Each
 worker comparison parses both binaries' logs from the same tree.
+
+For `s10`, use the same four ordinary exports and commands as Q3
+with `arm=s10`. The additional `s10x census` checks a second whole
+construction as well as the old edit. Its per-block `seal` lines
+are checked alongside `query` lines by the same result reader. The
+independent property arm also runs the window and collision tests
+in [s10_tests.rs](s10_tests.rs). P17 reuses the already acquired
+stage and worker listings as described in [P17](P17.md).

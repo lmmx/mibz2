@@ -1,7 +1,7 @@
 claim: decoder-composition--stable-strip-positions
 by: codex
 outcome: partial
-evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,P11.md,P12.md,round3.md,Q3.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
+evidence: research/composition-probes/stable-strip-positions/{README.md,round1.md,W1.md,E7.md,round2.md,Z3.md,P9.md,H10.md,P11.md,P12.md,round3.md,Q3.md,B4.md,P17.md,S10.md,results/,i9/}, control 935239c7f, prices 122e02715, forecast 442d1011d, W1 914aa637f, E7 feb875048
 
 # Use stable order to remove reconstructions
 
@@ -36,4 +36,5 @@ long paths changed eligibility. Held −0.024/+0.026% vs −0.7%. STOP.
 
 P11–16 isolated queue order and long scan. 39 more prices 5faef4c64.
 Q3 aced8c6ed deleted the J2/J3 bounds and J2 table, exact 23,443
-hits. Edit −25/24% vs −32% central on W1. Next held, then B4.
+hits. Held −.353/−.315% vs −.4% on W1. B4 drops J1 too, same BM8
+spill as Z3, −.094/−.092%, below .15%. STOP. Next S10 prehash.
