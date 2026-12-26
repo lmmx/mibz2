@@ -5,11 +5,11 @@
   "custodian": "73f498af0eaf7c8c",
   "custody_deadline": "2026-12-26T23:28:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; P1 retired (research/cfe-lanes-semantics @ 7fc4c2432473, hold released, depart --repo exit 0, cleared 1 orphan lean PID 78892); P2 retired (research/cfe-interface-price-audit @ b192d8025dab, hold released, depart --repo exit 0, 0 orphans); awaiting P3-P5 completion; native archives=0; verified terminal retirements=2; outstanding custody=3",
+  "reason": "pref swarm 5 complete (proof-driven compressed front-end investigation from claude/quirky-hopper-j5ap9r @ 7b5b542af55e21259bc3ed1a32a6458c2fac17c0; no refill, successor or wakeup; requested 5, started 5, refused 0). All 5 own-clone peers self-selected all 5 complementary directions, passed depart --repo exit 0 (clean, 0 stashes, 1 worktree), verified full origin SHAs and released holds, zero remaining procs (cleared 1 orphan lean PID 78892 from idle P1), and retired individually with all 5 clones intact on disk. P1 (dir 1) research/cfe-lanes-semantics @ 7fc4c2432473fd180b440592a33064f11d3b17ff (hold explore--cfe-lanes-semantics released); P4 (dir 2) research/cfe-tables-kraft-headers @ 89836189a1a8ce80f33fb9fb184a0faa02281168 (hold explore--cfe-tables-kraft-headers released); P3 (dir 3) research/cfe-dense-front-refinement @ 4bba907bd3d2a5ceead04ed022c80c0e248083da (hold explore--cfe-dense-front-refinement released); P5 (dir 4) research/cfe-diff-oracle-counterexamples @ ae9250ddd4150767abcf10e457d503bb1457c836 (hold explore--cfe-diff-oracle-counterexamples released); P2 (dir 5) research/cfe-interface-price-audit @ b192d8025dab53810f2a1fdbc83b73f2482e9b47 (hold explore--cfe-interface-price-audit released). No edits to src/, claude/quirky-hopper-j5ap9r, master, production defaults, queue, or release; no PRs, heavy CI, or i9 dispatch; native archives=0; verified terminal retirements=5; outstanding custody=0",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T21:28:10Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 5,
-  "updated_at": "2026-12-26T21:51:26Z"
+  "updated_at": "2026-12-26T21:55:32Z"
 }
