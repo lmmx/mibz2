@@ -1,0 +1,214 @@
+{
+  "train_params": {
+    "F_us_per_fault": 1.1422687270333134,
+    "R_us_per_pop_page": 0.2905472053753675,
+    "R_cyc_per_line_489ghz": 22.199622410711672,
+    "W_eff_marginal": 10.0,
+    "W_eff_band": [
+      9.8,
+      10.22
+    ],
+    "inv_W_eff": 0.1,
+    "gap_base_ms": 2.3802499999999753,
+    "gap_free_ms": 1.932750000000003,
+    "gap_fresh_total_ms": 4.312999999999978,
+    "train_rmse_ms": 0.3864066834308093,
+    "train_max_abs_err_ms": 0.5177500000000066
+  },
+  "heldout_checks": [
+    {
+      "id": "reuse_x4_B_later",
+      "outcome": "WIN",
+      "obs_delta_ms": -14.565,
+      "pred_delta_ms": -17.383,
+      "err_ms": -2.818,
+      "class_match": true,
+      "note": "Populated output pushed DRAM to ~33.1 GB/s (97.6% of peak); exposes high-BW RFO nonlinearity."
+    },
+    {
+      "id": "reuse_x4_S_later",
+      "outcome": "WIN",
+      "obs_delta_ms": -5.868,
+      "pred_delta_ms": -3.575,
+      "err_ms": 2.294,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_x4_BSW_later",
+      "outcome": "WIN",
+      "obs_delta_ms": -21.579,
+      "pred_delta_ms": -21.018,
+      "err_ms": 0.561,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_distinct_B_later",
+      "outcome": "WIN",
+      "obs_delta_ms": -17.725,
+      "pred_delta_ms": -17.593,
+      "err_ms": 0.133,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_distinct_S_first",
+      "outcome": "WIN",
+      "obs_delta_ms": -6.074,
+      "pred_delta_ms": -3.127,
+      "err_ms": 2.947,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "reuse_distinct_BSW_later",
+      "outcome": "WIN",
+      "obs_delta_ms": -23.996,
+      "pred_delta_ms": -22.751,
+      "err_ms": 1.245,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x4",
+      "outcome": "WIN",
+      "obs_delta_ms": -10.3,
+      "pred_delta_ms": -10.53,
+      "err_ms": -0.23,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x1",
+      "outcome": "WIN",
+      "obs_delta_ms": -2.5,
+      "pred_delta_ms": -2.52,
+      "err_ms": -0.02,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_x8",
+      "outcome": "WIN",
+      "obs_delta_ms": -21.6,
+      "pred_delta_ms": -21.65,
+      "err_ms": -0.05,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "front_ranks_3940_distinct",
+      "outcome": "WIN",
+      "obs_delta_ms": -57.4,
+      "pred_delta_ms": -56.95,
+      "err_ms": 0.45,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "qbase_vs_fused_3604",
+      "outcome": "WIN",
+      "obs_delta_ms": -13.73,
+      "pred_delta_ms": -13.46,
+      "err_ms": 0.27,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "qearly_Q3_vs_qbase_3604",
+      "outcome": "STOP",
+      "obs_delta_ms": 1.32,
+      "pred_delta_ms": 1.45,
+      "err_ms": 0.13,
+      "class_match": true,
+      "note": ""
+    },
+    {
+      "id": "prefault_block_stop",
+      "outcome": "STOP",
+      "obs_delta_ms": 5.0,
+      "pred_delta_ms": -1.266,
+      "err_ms": -6.266,
+      "class_match": false,
+      "note": "Exposed contradiction: blocking MADV_POPULATE_WRITE tail serialization invisible to median perf counters"
+    },
+    {
+      "id": "prefault_128k_stop",
+      "outcome": "STOP",
+      "obs_delta_ms": 0.4,
+      "pred_delta_ms": 2.255,
+      "err_ms": 1.855,
+      "class_match": true,
+      "note": "128 KiB prefault saved 40.7M kernel cycles (-8.3 core-ms) but added 151.0M user cycles (+30.9 core-ms) and +2.43M offcore RFOs (+46.8%)."
+    },
+    {
+      "id": "width_queue_transfer_stop",
+      "outcome": "STOP",
+      "obs_delta_ms": 0.229,
+      "pred_delta_ms": 0.512,
+      "err_ms": 0.283,
+      "class_match": true,
+      "note": "10t_par_fused (#3780). Local wire savings erased by 842,369 ticket issues."
+    },
+    {
+      "id": "wide_symbol_front_3992_null",
+      "outcome": "NULL",
+      "obs_delta_ms": 0.0,
+      "pred_delta_ms": 0.0,
+      "err_ms": 0.0,
+      "class_match": true,
+      "note": ""
+    }
+  ],
+  "heldout_pass": "15/16",
+  "release_chain_checks": [
+    {
+      "pair": "0.5.34 -> 0.5.35",
+      "outcome": "WIN",
+      "obs_delta_ms": -5.877,
+      "pred_delta_ms": -5.945,
+      "err_ms": -0.068
+    },
+    {
+      "pair": "0.5.35 -> 0.5.36",
+      "outcome": "NULL",
+      "obs_delta_ms": 0.275,
+      "pred_delta_ms": 0.275,
+      "err_ms": -0.0
+    },
+    {
+      "pair": "0.5.36 -> 0.5.37",
+      "outcome": "NULL",
+      "obs_delta_ms": 0.123,
+      "pred_delta_ms": 0.295,
+      "err_ms": 0.172
+    },
+    {
+      "pair": "0.5.37 -> 0.5.38",
+      "outcome": "WIN",
+      "obs_delta_ms": -10.27,
+      "pred_delta_ms": -10.125,
+      "err_ms": 0.145
+    }
+  ],
+  "overlap_controls": {
+    "pf_v6b_p6_c": 0.648,
+    "full_4arm_c": 0.623,
+    "sum_2_pct": 7.27,
+    "obs_2_pct": 4.71,
+    "sum_4_pct": 13.89,
+    "obs_4_pct": 8.65
+  },
+  "bw_fault_refutation": {
+    "w10_slope_ck_per_flt_per_gbs": 90.87,
+    "micro_w4_sep_p0_bw_gbs": 20.88,
+    "micro_w4_sep_p0_pred_ck": 5311.7,
+    "micro_w4_sep_p0_obs_ck": 3772.7,
+    "error_ck": 1539.0
+  },
+  "x1_x4_proc_split": {
+    "c_fixed_proc_ms": 27.92,
+    "c_var_per_x1_proc_ms": 321.58
+  }
+}
