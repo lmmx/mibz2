@@ -116,7 +116,7 @@ def partitions(r, thin, thick, rows, strips, c):
     return out + G + I
 
 
-def contacts(r, thin, edges, c):
+def contacts(r, thin, edges, c, finals=None, check_stock=True):
     # Exact contacts without lists, splices, node slots, words or copying.
     a = {e[0]: e for e in edges}
     b = {e[1]: e for e in edges}
@@ -149,6 +149,8 @@ def contacts(r, thin, edges, c):
         if wx and wy:
             c["put"] += 1
             c["put_bytes"] += wx + wy
+            if finals is not None and wx + wy >= 8191:
+                c["prefix"] += 4
             if wx <= 32 and wy <= 32:
                 c["put_small"] += 1
         else:
@@ -170,7 +172,8 @@ def contacts(r, thin, edges, c):
         assert k not in a and j not in b
         last_product = (k, j, w, wx+wy)
         a[k] = b[j] = last_product
-    assert c["steps"] == r["steps"]
+    if check_stock:
+        assert c["steps"] == r["steps"]
     assert len(a) == len(b) == c["tt"] == c["G"] + c["G_split"] == c["I"] + c["I_split"]
     assert len(a) + c["same"] + c["equal"] == r["nodes"]
     m = r["m"]
@@ -191,7 +194,11 @@ def contacts(r, thin, edges, c):
                 c["mass"] += size * e[2]
             at = end
         assert at == 0
-    assert c["bands"] == r["bands"] and c["mass"] == r["n"]
+    if check_stock:
+        assert c["bands"] == r["bands"]
+    if finals is not None:
+        finals.extend(sorted(a.values()))
+    assert c["mass"] == r["n"]
     return c
 
 

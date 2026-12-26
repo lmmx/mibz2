@@ -228,3 +228,26 @@ stock retry where the new route fails, even on a single block.
 If the change in elimination cost alone exceeds 10% (4.50 ns/step,
 5.55 ns/join and 0.095 ns/copied byte from the cost map), reject
 the reflected order for this list. No built arm or held-out result.
+
+## P2 readback · STOP on reflection
+
+`python3 -B "$P/reflect.py" "$W/stock.trace" > "$W/P2.tsv"`
+produces the [ordered-partition comparison](results/P2.tsv).
+
+| training | right | left | ratio |
+|---|---:|---:|---:|
+| steps | 1,299,259 | 1,403,642 | 1.0803 |
+| nonempty joins | 809,619 | 949,618 | **1.1729, miss** |
+| payload bytes | 16,120,125 | 18,855,950 | 1.1697 |
+| final intervals | 392,872 | 392,872 | 1 |
+| bands | 398,488 | 398,488 | 1 |
+| tape refusals | 0 | 1 | |
+| weighted arithmetic in core-ms | 11.8715 | 13.3781 | **1.1269** |
+
+Zero width, destination or path length differences. The forecast
+missed 140k extra joins. The weighted cost exceeds 1.10 even before
+retry. On block 54 the left orientation advances to 785,958 against
+524,288 available (right ends at 251,833). Retain the right cut.
+Any proposal using two names must now pay for the right-to-left
+active order and left-to-right terminal order, without a reversal
+appearing by assumption.
