@@ -32,6 +32,10 @@ removes work at a handoff inside the decoder.
   stages, 2.77 ms in discovery and 9.58 ms elsewhere, default layout.
   A matched current stage sum is missing. Each figure has its own
   denominator and version.
+* [The enabled clock](CONTEXT.md) gives a [lower bound on activity](COVER.md)
+  independent of per-stage offsets. At least 5.10 of the 12.35 ms
+  gap in the old default build had active task contexts. This can
+  include measurement overhead, stalls and kernel work.
 * [The handoff audit](LEDGER.md#ownership-and-repeated-work-on-the-current-source)
   follows the information from discovery through publication and return.
   [The price list](prices.txt) gives a ceiling, charges and a net prior
@@ -106,6 +110,8 @@ CPU could consume its benefit.
 can each start 18 threads over the call in the original on this fixture.
 Only the latter uses the two direct waves. T saves nine starts but the
 caller still releases 53–57 address ranges after shrinking the result.
+The [handoff protocol](SCANNER.md) preserves the initial scan
+barrier and needs no second barrier to acknowledge the assignments.
 The [resident-page check](resident/README.md) separates disappeared
 space from page counts. [A narrower admission check](D-CHECKS.md)
 saves 124 file reads on a fresh ten-core fixture and 41 on a hit.
@@ -122,7 +128,7 @@ Job count alone can miss the fraction assigned to another thread by
 At least half the output changing hands would imply at least 116.30 MB
 of the logical data, with no direct inference about cache transfers.
 
-## State at 07:59 UTC, 26 December
+## State at 08:33 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
