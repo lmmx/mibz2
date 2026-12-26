@@ -81,6 +81,15 @@ def verdicts():
         lambda b, c, a: 1.03 if c == "text" and a != "base" else two(0.97, 0.97)(b, c, a),
         "OWNER",
     )
+
+    # a change that passes over both levels while its own arm shows a guard loss is Louis's to decide
+    def split(b, c, arm):
+        if c == "text":
+            return {"life": 1.025, "life_t16": 0.985}.get(arm, 1.0)
+        return two(0.97, 1.0)(b, c, arm)
+
+    got = says("lifecycle", split, "OWNER", sd=0.01)
+    assert got["factor"]["life"]["reading"] == "PASS"
     # one layout alone does not carry it
     lone = lambda b, c, a: two(0.97, 0.97)(b, c, a) if b == "default" else two(1.02, 1.02)(b, c, a)  # noqa: E731
     says("lifecycle", lone, "OWNER")
@@ -180,14 +189,21 @@ def refusals():
     ]:
         invalid("smt", name, edit, says)
 
-    # a shadow run that matched too little leaves its round out; too many of them, and the run is invalid
+    # a shadow run that matched too little costs the shadow's own comparisons a round, and no verdict
+    want = score.score("smt", GOOD["smt"])
     for field, low in (("shadow_blocks", 900), ("shadow_bytes", 10**8), ("shadow_bytes", None)):
-        for n, valid in ((8, True), (9, False)):
+        for n in (9, 48):
             rows = copy.deepcopy(GOOD["smt"])
             for r in [r for r in rows if r["phase"] == "time" and r["arm"] == "shadow"][:n]:
                 r[field] = low
             got = score.score("smt", rows)
-            assert (got["verdict"] != "INVALID") == valid, (field, n, got.get("reasons"))
+            assert got["shadow_rounds"] == {"read": 48 - n, "left out": n}, got
+            assert got["verdict"] == want["verdict"]
+            for name, v in want["controls"].items():
+                if "shadow" not in name:
+                    assert got["controls"][name] == v, name
+                elif n == 48:
+                    assert got["controls"][name] is None, name
 
 
 def main():

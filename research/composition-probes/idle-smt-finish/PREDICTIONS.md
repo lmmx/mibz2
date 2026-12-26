@@ -42,20 +42,22 @@ Public `decode_parallel`, a fresh output, 10 threads on any CPU. A 2 x 2:
 **Why a 2 x 2.** Each change is read from all four arms of a round, as the mean of its effect with and without the other, so
 it gets twice the pairs, and the interaction is seen instead of assumed.
 
-**Why these rounds.** #4104's run gives the spread of paired rounds on this machine, this call and this base. One change's
-effect has that spread over the square root of two, if the pairs are independent:
+**Why these rounds.** #4104's run gives the spread of paired rounds on this machine, this call and this base. A factor's
+effect has that spread over the square root of two, if the pairs are independent; one arm against `base` has all of it:
 
-| cell | spread of a pair, #4104 | rounds here | 95% half-width of a change's effect |
-|---|--:|--:|--:|
-| x4, default; `jcc32` | 1.21%; 1.51% | 48 | 0.25%; 0.31% |
-| text | 7.98% | 48 | 1.64% |
-| `random` | 6.30% | 48 | 1.29% |
-| x1 | 3.41% | 24 | 1.02% |
-| `records`; `runs` | 4.47%; 4.01% | 24 | 1.33%; 1.20% |
-| `pattern` | 2.02% | 16 | 0.76% |
-| distinct | 0.63% | 10 | 0.32% |
+| cell | spread of a pair, #4104 | rounds here | 95% half-width, a factor | 95% half-width, one arm against `base` |
+|---|--:|--:|--:|--:|
+| x4, default | 1.21% | 48 | 0.25% | 0.35% |
+| x4, `jcc32` | 1.51% | 48 | 0.31% | 0.44% |
+| text | 7.98% | 48 | 1.64% | 2.32% |
+| `random` | 6.30% | 48 | 1.29% | 1.83% |
+| x1 | 3.41% | 24 | 1.02% | 1.44% |
+| `records` | 4.47% | 24 | 1.33% | 1.89% |
+| `runs` | 4.01% | 24 | 1.20% | 1.69% |
+| `pattern` | 2.02% | 16 | 0.76% | 1.08% |
+| distinct | 0.63% | 10 | 0.32% | 0.45% |
 
-A true gain of 0.7% on x4 ends below 1 essentially always, and one of 0.4% about nine times in ten. Text is the noisy
+For a factor, a true gain of 0.7% on x4 ends below 1 essentially always, and one of 0.4% about nine times in ten. Text is the noisy
 guard: a true loss of 3% is seen about nineteen times in twenty, and one of 1.5% is not reliably seen.
 
 ### Predictions
@@ -88,12 +90,26 @@ buffers relieve the shared cache, and that is the argument A2 was built on, whic
 | verdict | when | what follows |
 |---|---|---|
 | `ADOPT_BOTH` | both factors and the joint arm read `PASS`, and the joint arm is no slower on x4 than either change alone | one production change with both |
-| `ADOPT_LIFE`, `ADOPT_T16` | the factor, and its arm against `base`, read `PASS`; where both do but the joint arm does not qualify, the faster | a production change with that one; the other stops |
-| `OWNER` | none of those, and a factor reads `OWNER` | Louis decides |
+| `ADOPT_LIFE`, `ADOPT_T16` | the factor, *and* its own arm against `base`, read `PASS`; where both do but the joint arm does not qualify, the faster | a production change with that one; the other stops |
+| `OWNER` | none of those, and a factor reads `OWNER`, or a factor reads `PASS` while its own arm reads `OWNER` | Louis decides |
 | `NO_CHANGE` | otherwise | both stop |
 
-An `ADOPT` merges nothing. It starts the normal production gates. Each comparison looks at four Wikidata cells, so a change
-with no effect at all reads `OWNER` about one time in ten by chance; that goes to Louis and is not explained away.
+An `ADOPT` merges nothing. It starts the normal production gates.
+
+**The rule is stricter than the 2 x 2 needs, on purpose.** What ships is an arm and not an average, so a change taken alone
+must also pass by the wider interval of its own arm. A change of a few tenths of a percent can therefore pass as a factor and
+still end as `NO_CHANGE`.
+
+**What the rule does**, in 150 synthetic runs each, at #4104's spread for every file:
+
+| true effect on Wikidata: `life`, `t16` | both | `life` | `t16` | `OWNER` | none |
+|---|--:|--:|--:|--:|--:|
+| 0.994, 0.996 (the forecast) | 109 | 20 | 10 | 9 | 2 |
+| 0.994, 1.000 | 0 | 119 | 0 | 23 | 8 |
+| 1.000, 1.000 | 0 | 0 | 0 | 48 | 102 |
+
+Two changes that do nothing at all still read `OWNER` about one time in three, because eight Wikidata comparisons each have
+their own chance of a small false loss. That goes to Louis and is not explained away.
 
 ## Run 2: `bench-idle-smt-finish-i9`
 
@@ -111,18 +127,21 @@ Today ten workers do both. [smt.patch](patches/smt.patch) lets other threads do 
 | `shadow` | 10 | 10 shadows | as `sib10` | the contention control |
 
 **The contention control.** The planners do all the work, as in `pin0`. Each time a finish starts, a shadow on a second CPU
-repeats one of ten blocks planned before the clock, into memory of its own that
-is reserved before the clock and released after it. So the second CPUs carry the finishers' load
-and give none of their help. It also doubles the output written (the shadows' ten blocks are a little
-larger than x4's mean, so they write about 1.1 times the output), so it overstates the contention: it is an upper bound.
-A shadow run that matched under 95% of the blocks or 85% of the bytes leaves its round out, like a lost one.
+repeats one of ten blocks planned before the clock, into memory of its own that is reserved before the clock and released
+after it. So the second CPUs carry the finishers' load and give none of their help.
+
+It is the finishers' **load without the hand-over**. It overstates the load, because the output is written about 2.1 times
+over and ten more buffers stay live. It leaves out what it costs to take a fresh block from a planner's cache, because
+the shadows reread ten blocks of their own; `cores10 / pin0` is where that shows. So it is a bound on neither side of the
+whole cost, and no verdict reads it. A shadow run that matched under 95% of the blocks or 85% of the bytes is left out of
+the shadow's comparisons only, and the scorer reports how many were.
 
 What the comparisons say, all on x4 in the default build:
 
 | comparison | reads |
 |---|---|
 | `sib10 / pin0` | the net effect with placement held fixed |
-| `shadow / pin0` | contention alone, at most |
+| `shadow / pin0` | the finishers' load without the hand-over |
 | `cores10 / pin0` | the change of structure alone |
 | `sib10 / cores10` | what the second CPUs add |
 | `free10 / sib10` | what the kernel's placement costs |
@@ -169,6 +188,17 @@ earlier attempt with twenty *full* workers was slower (#3296: 192.89 ms and 1.7 
 | `STOP` | `free10 / ship` and `sib10 / pin0` are both estimated at 0.98 or more on x4 | the mechanism is closed at this width |
 | `SMALL` | otherwise | recorded; no work follows by itself |
 
+**At its own forecast this run asks about pinning.** With `free10 / ship` at 0.95 and `sib10 / pin0` at 0.93, synthetic runs
+read `NEEDS_PINNING` nearly always and never `PURSUE`: an interval centred on the bar cannot end below it.
+
+| true `free10 / ship`, `sib10 / pin0` | 60 runs at a 1.5% spread | 60 runs at a 3% spread |
+|---|---|---|
+| 0.93, 0.91 | 60 `PURSUE` | 60 `PURSUE` |
+| 0.94, 0.92 | 60 `PURSUE` | 36 `PURSUE`, 24 `NEEDS_PINNING` |
+| 0.95, 0.93 (the forecast) | 60 `NEEDS_PINNING` | 59 `NEEDS_PINNING`, 1 `SMALL` |
+| 0.97, 0.95 | 60 `SMALL` | 60 `SMALL` |
+| 1.00, 1.00 | 60 `STOP` | 60 `STOP` |
+
 The bar is 5% because the gain costs ten more threads. Processor time is reported beside every ratio. `free6` decides nothing.
 
 ## Both runs
@@ -179,17 +209,19 @@ order that rotates and reverses, cells are interleaved, and one whole round is r
 
 **A run is `INVALID`, and nothing is read, unless:** every build, arm and file has exactly one verification with the
 registered length and checksum; every cell has all its arms in at least five sixths of its rounds, none twice and none
-unregistered (a round that lost an arm is left out whole); no call failed; every call returned the registered length, its
+unregistered (a round that lost an arm is left out whole, except for want of `shadow`); no call failed; every call returned the registered length, its
 time, processor time and peak memory; the machine shows twenty CPUs on ten cores; and neither the machine nor any process
 had huge pages. No repeat, and no waiver.
 
 ## What changed after #4104's run
 
-No arm had been measured. The rules and verdicts are as first written.
+No arm had been measured. The last three rows come from the independent review of head `1d2d2e65`.
 
 | before | now | why |
 |---|---|---|
 | the base could become master with A2 | master | A2 read 1.0044 [1.0019, 1.0069] on x4 and stopped |
 | 64 rounds on x4, 32 on text, 22 on `random` | 48 on each | the measured spreads: x4 is steadier than the 3.0% assumed, text and `random` much less so |
 | lifecycle 0.990, tile 0.994 | 0.994, 0.996 | one argument for the lifecycle failed for A2 |
-| the shadows' memory was released inside the timed call | reserved and released outside it | found in review: it made the contention control slower for a reason that is not contention |
+| the shadows' memory was released inside the timed call | reserved and released outside it | it made that arm slower for a reason that is not contention |
+| a short shadow run voided its round for every arm | for the shadow's comparisons only | a control must not cost the only attempt |
+| a change that passed as a factor while its own arm showed a loss read `NO_CHANGE` | `OWNER` | Louis should see it |

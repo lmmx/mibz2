@@ -139,7 +139,7 @@ def gates(grid, rows):
         faults = shape_faults(grid, r)
         why += [f"{x}: {name}" for x in faults]
         if not faults and unmatched(grid, r):
-            continue  # its round is incomplete
+            continue
         got = cells[key][r["round"]]
         if r["arm"] in got:
             why.append(f"twice: {name}")
@@ -150,7 +150,9 @@ def gates(grid, rows):
     for key, (arms, every) in spec.items():
         n = len(plan.rounds(grid, every))
         # An incomplete round is left out whole, so that every comparison reads the same rounds.
-        whole = {r: by for r, by in cells[key].items() if len(by) == len(arms)}
+        # (`shadow` is no part of that: only its own comparisons leave a round out for want of it)
+        need = set(arms) - plan.CONTROL_ONLY
+        whole = {r: by for r, by in cells[key].items() if need <= set(by)}
         if len(whole) < math.ceil(KEEP * n):
             why.append(f"{' '.join(key)}: {len(whole)} complete rounds of {n}")
         cells[key] = whole
@@ -164,11 +166,18 @@ def show(name, v):
 def compare(cell, *pairs, field="call_ms"):
     """The mean over `pairs` of log(second / first), round by round"""
     log = lambda by, a, b: math.log(by[b][field] / by[a][field])  # noqa: E731
-    return ratio([statistics.mean(log(by, a, b) for a, b in pairs) for by in cell.values()])
+    need = {arm for pair in pairs for arm in pair}
+    logs = [
+        statistics.mean(log(by, a, b) for a, b in pairs) for by in cell.values() if need <= set(by)
+    ]
+    if len(logs) < 2 and need & plan.CONTROL_ONLY:
+        return None  # reported as not read
+    return ratio(logs)
 
 
 def median(cell, arm, f):
-    return statistics.median(f(by[arm]) for by in cell.values())
+    got = [f(by[arm]) for by in cell.values() if arm in by]
+    return statistics.median(got) if got or arm not in plan.CONTROL_ONLY else math.nan
 
 
 def losses(walls, rss):
@@ -238,7 +247,10 @@ def lifecycle(cells):
     if alone:
         best = min(alone, key=lambda f: out["against_base"][f]["wall"]["default x4"][0])
         return f"ADOPT_{best.upper()}", out
-    if any(out["factor"][f]["reading"] == "OWNER" for f in FACTORS):
+    # So does a change that passes over both levels of the other while its own arm shows a loss.
+    asks = [f for f in FACTORS if out["factor"][f]["reading"] == "OWNER"]
+    asks += [f for f in passed if out["against_base"][f]["reading"] == "OWNER"]
+    if asks:
         return "OWNER", out
     return "NO_CHANGE", out
 
@@ -282,6 +294,8 @@ def smt(cells):
         }
         return losses(walls, {k: out["maxrss_ratio"][f"{' '.join(k)} {arm}/ship"] for k in walls})
 
+    kept = sum("shadow" in by for by in cell.values())
+    out["shadow_rounds"] = {"read": kept, "left out": len(cell) - kept}
     out["free10_losses"] = guards("free10")
     material = lambda a: all(compare(cells[k], ("ship", a))[2] < MATERIAL for k in both)  # noqa: E731
     net = compare(cell, ("pin0", "sib10"))

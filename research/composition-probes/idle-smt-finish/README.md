@@ -52,6 +52,12 @@ three calls, writing 1.11 times the output's bytes.
 ten-worker arms were therefore also checked through the direct route's own entry, `direct_lifecycle --direct`, and the
 validation does that on every machine. The split pool is always on that route.
 
+## Before `life` could ship
+
+Two things the review found that do not matter to the run. The patch reserves 24 times the input before it has scanned,
+where master reserves its estimate; only touched pages cost memory, but under an address-space limit too little could be
+left for the decoders. And the comment on `attempt_with` describes the old order. Both belong in a production change.
+
 ## Running them
 
     just submit bench-direct-lifecycle-i9

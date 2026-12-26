@@ -25,6 +25,9 @@ FILES = {"x4": "wikidata-x4", "x1": "wikidata", "distinct": "wikidata-distinct"}
 FOUR = ("base", "life", "t16", "life_t16")
 EIGHT = ("ship", "free0", "free6", "free10", "pin0", "shadow", "sib10", "cores10")
 
+# Read by no verdict, so a run of it that fell short costs its own comparisons a round and nothing else
+CONTROL_ONLY = {"shadow"}
+
 # arm: (planners, finishers, shadows, pinned threads), what a record of it must say
 SMT_SHAPE = {
     "free0": (CORES, 0, 0, 0),
