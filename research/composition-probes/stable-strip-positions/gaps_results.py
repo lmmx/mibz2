@@ -7,14 +7,22 @@ from profile import save,sha
 from score import EVENTS,HERE,training,workers
 
 
+EARLY=("v91","v92")
+def control(arm):
+    if arm in EARLY: return "h81"
+    return "x72" if arm in ("h81","k84") else "f03"
+
+
 def census(work,arm,out,shadow):
     tables=[]
     totals=defaultdict(Counter)
     records=[]
     detail=[]
     used=[]
-    files={"x72":"P53","c71":"P52","h81":"P53","k84":"P53"}
-    key={"x72":"X72","c71":"end","h81":"X72","k84":"X72"}
+    qe=[]
+    ticket={int(r['block']):r for r in p13.table("P65/blocks")} if arm in EARLY else {}
+    files={arm:"P52" if arm=="c71" else "P53"}
+    key={arm:"end" if arm=="c71" else "X72"}
     old=p13.table("Q3/shadow")
     model={int(v["block"]):v for v in p13.table(files[arm]+"/blocks") if v["rule"]==key[arm]}
     ref={(v["source"],v["layout"],int(v["block"])):v for v in p13.table("F03/projection")}
@@ -26,8 +34,11 @@ def census(work,arm,out,shadow):
             image=work/"bin"/f"{prefix}-census-{layout}"
             tsv=(work/(stem+".tsv")).read_bytes()
             logs=(work/(stem+".path")).read_text().splitlines()
-            if arm in ("h81","k84"):
-                original_stem=stem.replace(arm,"x72",1)
+            if arm in EARLY and shadow:
+                items=iter(line for line in logs if line.startswith("early "))
+                logs=[line for line in logs if not line.startswith("early ")]
+            if arm in ("h81","k84",*EARLY):
+                original_stem=stem.replace(arm,control(arm),1)
                 assert tsv==(work/(original_stem+".tsv")).read_bytes()
                 assert logs==(work/(original_stem+".path")).read_text().splitlines()
             check=logs.pop()
@@ -60,6 +71,18 @@ def census(work,arm,out,shadow):
                         assert workrow["nodes"]==int(a["slots"]) and workrow["steps"]==int(a["steps"])
                         assert cost["fewer_bands"]==int(a["saved_bands"])
                 if shadow:
+                    if arm in EARLY:
+                        _,*w=next(items).split()
+                        cnt,tail,mark,jump=map(int,w)
+                        assert cnt<=int(r["strips"]) and tail in (0,1) and cnt+tail>0
+                        assert 0<=jump<=mark<=int(r['strips'])
+                        if arm=="v91": assert mark==jump==0
+                        if split=="train":
+                            t=ticket[b]
+                            assert [cnt,tail]==[int(t[k]) for k in ("entries","tail")]
+                            if arm=="v92":
+                                assert [mark,jump]==[int(t[k]) for k in ("markers","jumps")]
+                        qe.append([source,layout,b,split,cnt,tail,mark,jump])
                     tag,*state=next(it).split()
                     line,*geometry=next(it).split()
                     label,*resolution=next(it).split()
@@ -90,10 +113,15 @@ def census(work,arm,out,shadow):
                 totals[layout,split].update(basic)
                 records.append([source,layout,b,*basic.values()])
             assert next(it,None) is None
+            if arm in EARLY and shadow: assert next(items,None) is None
             print(stem,check)
     save(out/("control.tsv" if shadow else "census.tsv"),"key binary_sha256 tsv_sha256 check".split(),tables)
     if shadow:
         assert used==[[r["source"],r["layout"]]+[int(v) for v in list(r.values())[2:]] for r in old]
+        if arm in EARLY:
+            assert len(qe)==2*368
+            assert [r[:1]+r[2:] for r in qe if r[1]=="D"]==[r[:1]+r[2:] for r in qe if r[1]=="J"]
+            save(out/"ticket.tsv","source layout block split visits tail markers jumps".split(),qe)
         save(out/"gaps.tsv",["source","layout","block",*additional,"longest","probes","positions","packets"],detail)
         save(out/"shadow.tsv",list(old[0]),used)
     for case,c in totals.items():
@@ -106,13 +134,13 @@ def census(work,arm,out,shadow):
 
 
 def main(work,arm,part,out):
-    assert arm in ("x72","c71","h81","k84")
+    assert arm in ("x72","c71","h81","k84",*EARLY)
     out.mkdir(parents=True,exist_ok=True)
     if part in ("proof","census"):
         return census(work,arm,out,part=="proof")
     cuts={"bottom+seal":["bottom","seal"],
         "through-edit":["coordinates","nodes","eliminate","bottom","seal","wire","edit"]}
-    for ctrl in ("stock","x72" if arm in ("h81","k84") else "f03"):
+    for ctrl in ("stock",control(arm)):
         parent=HERE/"results"/("P0" if ctrl=="stock" else ctrl.upper())
         dest=out/("vs-"+ctrl)
         dest.mkdir(exist_ok=True)
