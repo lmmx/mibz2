@@ -68,3 +68,17 @@ for each of the four comparisons and the uncovered proxy residual
 within 2 ms in absolute value. A miss weakens fixed-cost extrapolation.
 A hit does not prove linearity beyond these sizes. None of these outcomes
 decides the still-unmeasured S intervention.
+
+Reproduction uses the [independent bytes](S-HARNESS.md) in `$S` and
+the original git objects. Prepare the references in a scratch file,
+compare with `boundary-inputs.txt` once available, then run the reader.
+
+    python3 -B "$P/boundary_inputs.py" "$S" > "$S/rebuilt-checks"
+    cmp "$S/rebuilt-checks" "$P/boundary-inputs.txt"
+    python3 -B "$P/boundary.py"
+
+The verifier reuses the historical paired-ratio function after checking
+its exact source hash. The ×8 check hashes the two copies through the
+same state. The three small-block controls recompress the independent
+raw ×1 stream at their original levels. At this checkpoint the reference
+generation is still running. Results will follow separately.
