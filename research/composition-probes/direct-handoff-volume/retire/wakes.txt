@@ -1,0 +1,59 @@
+bounds wikidata-x4 1724 queue_locks 6906 1768 3448
+bounds held-256 256 queue_locks 1034 263 512
+us_per_call gap_ms=0.3000000 1768 serial=0.169683 shared=1.696833
+us_per_call gap_ms=0.3000000 3448 serial=0.087007 shared=0.870070
+us_per_call gap_ms=41.8874216 1768 serial=23.691981 shared=236.919805
+us_per_call gap_ms=41.8874216 3448 serial=12.148324 shared=121.483241
+example 1 6 25 12 12 1
+example 2 10 335 12 20 9
+example 3 14 3072 16 28 13
+enumerated 30 14659
+wikidata initial bytes 240578728 eof bits 94839464 weight 209888232 cap workers 10
+wikidata-x4 initial bytes 962315200 eof bits 379357856 weight 839553216 cap workers 10
+Both input shapes matched the block certificates. x4 at ten verified one epoch.
+replay shape copies workers n front fraction total
+replay priced 1 1 431 431 1.000000 862
+replay priced 1 8 431 106 0.245940 537
+replay priced 1 10 431 95 0.220418 526
+replay priced 4 1 1724 1724 1.000000 3448
+replay priced 4 8 1724 411 0.238399 2135
+replay priced 4 10 1724 391 0.226798 2115
+replay_forecast met
+replay spells 1 1 431 431 1.000000 862
+replay spells 1 8 431 103 0.238979 534
+replay spells 1 10 431 105 0.243619 536
+replay spells 4 1 1724 1724 1.000000 3448
+replay spells 4 8 1724 371 0.215197 2095
+replay spells 4 10 1724 385 0.223318 2109
+replay 2us 1 1 431 431 1.000000 862
+replay 2us 1 8 431 108 0.250580 539
+replay 2us 1 10 431 88 0.204176 519
+replay 2us 4 1 1724 1724 1.000000 3448
+replay 2us 4 8 1724 416 0.241299 2140
+replay 2us 4 10 1724 374 0.216937 2098
+replay plan80 1 1 431 431 1.000000 862
+replay plan80 1 8 431 109 0.252900 540
+replay plan80 1 10 431 84 0.194896 515
+replay plan80 4 1 1724 1724 1.000000 3448
+replay plan80 4 8 1724 421 0.244200 2145
+replay plan80 4 10 1724 347 0.201276 2071
+replay plan120 1 1 431 431 1.000000 862
+replay plan120 1 8 431 112 0.259861 543
+replay plan120 1 10 431 83 0.192575 514
+replay plan120 4 1 1724 1724 1.000000 3448
+replay plan120 4 8 1724 433 0.251160 2157
+replay plan120 4 10 1724 376 0.218097 2100
+file layout request arm broadcasts front zero positive successful races maximum zero_fraction
+held-256 default 10 base 289 33 281 8 48 6 9 0.972318
+held-256 default 10 t 294 38 284 10 61 4 9 0.965986
+held-256 jcc32 10 base 282 26 277 5 33 2 9 0.982270
+held-256 jcc32 10 t 278 22 271 7 54 1 9 0.974820
+wikidata-x4 default 10 base 1902 178 1889 13 73 11 9 0.993165
+wikidata-x4 default 10 t 1910 186 1902 8 30 26 8 0.995812
+wikidata-x4 jcc32 10 base 1875 151 1856 19 83 29 9 0.989867
+wikidata-x4 jcc32 10 t 1906 182 1895 11 39 8 9 0.994229
+wikidata-x4 default 20 base 1906 182 1899 7 32 11 8 0.996327
+wikidata-x4 default 20 t 1888 164 1872 16 55 17 9 0.991525
+wikidata-x4 jcc32 20 base 1905 181 1896 9 40 9 9 0.995276
+wikidata-x4 jcc32 20 t 1892 168 1882 10 43 21 8 0.994715
+at_least_90_percent 12 12
