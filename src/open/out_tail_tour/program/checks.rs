@@ -95,20 +95,21 @@ fn disjoint_page_order_and_overflow_tile() {
     last[0] = 276;
     p.segments = vec![(2, 0, tail.len() as u16), (1, 1, last.len() as u16)];
     p.arena.next_page = vec![NONE_PAGE, NONE_PAGE, 0];
-    let mut scratch = vec![0xa5; U16_PAGE_BYTES * 3];
+    let mut tape = vec![0xa5; U16_PAGE_BYTES * 3];
     for (page, codes) in [&tail, &last, &head].into_iter().enumerate() {
-        let start = page_start(scratch.len(), page as u16, U16_PAGE_BYTES);
+        let start = page_start(tape.len(), page as u16, U16_PAGE_BYTES);
         let raw = packed(codes);
-        scratch[start..start + raw.len()].copy_from_slice(&raw);
+        tape[start..start + raw.len()].copy_from_slice(&raw);
     }
+    p.tape = tape;
     let expected = reference(&p, &[head, tail, last].concat());
     p.len = expected.len();
     for k in [Kernels::scalar(), Kernels::detect()] {
         let mut out = vec![0; expected.len()];
         let crc = Some(crc::crc32(&expected, k));
-        assert_eq!(p.emit(&scratch, &mut out, k), crc);
+        assert_eq!(p.emit(&mut out, k), crc);
         assert_eq!(out, expected);
-        assert_eq!(p.finish(&scratch, &mut out[1..], k), None);
+        assert_eq!(p.finish(&mut out[1..], k), None);
     }
 }
 
@@ -116,34 +117,30 @@ fn disjoint_page_order_and_overflow_tile() {
 fn miri_reject_a_disconnected_primary_cycle() {
     let mut p = Program::default();
     let mut links: Vec<_> = (0..4096u32).collect();
-    let mut scratch = vec![0xa5; 65536];
-    assert_eq!(
-        p.record(&mut links, 0, 12, 65535, 65536, 114, &mut scratch),
-        None
-    );
+    p.tape = vec![0xa5; 65536];
+    assert_eq!(p.record(&mut links, 0, 12, 65535, 65536, 114), None);
     assert!(p.segments.is_empty());
 }
 
 #[test]
 fn size_the_tape_independently_of_the_construction_area() {
     let mut p = fixture();
-    let mut scratch = Vec::new();
     let m = 8192;
     let pages = m / PAGE_CODES + N + 2;
     let k = Kernels::detect();
     for (root, reserve) in [(13, 0), (8099, 100_019), (0, 0)] {
         if reserve != 0 {
-            scratch.resize(reserve, 0xa5);
+            p.tape.resize(reserve, 0xa5);
         }
         let mut links: Vec<u32> = (0..m)
             .map(|i| (((i & 255) << 13) | ((i + 1) % m)) as u32)
             .collect();
         assert_eq!(
-            p.record(&mut links, root, 13, 65535, 70000, pages, &mut scratch),
+            p.record(&mut links, root, 13, 65535, 70000, pages),
             Some(())
         );
         assert_eq!(
-            scratch.len(),
+            p.tape.len(),
             if root == 13 {
                 pages * U16_PAGE_BYTES
             } else {
@@ -153,10 +150,7 @@ fn size_the_tape_independently_of_the_construction_area() {
         let expected: Vec<u8> = (0..m).map(|i| (i + root as usize) as u8).collect();
         p.len = m;
         let mut out = vec![0; m];
-        assert_eq!(
-            p.finish(&scratch, &mut out, k),
-            Some(crc::crc32(&expected, k))
-        );
+        assert_eq!(p.finish(&mut out, k), Some(crc::crc32(&expected, k)));
         assert_eq!(out, expected);
     }
 }

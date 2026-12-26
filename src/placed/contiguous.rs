@@ -150,14 +150,10 @@ impl Decoder {
                 if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
                     if n >= 65_536 {
                         let program = buf.program.get_or_insert_with(Box::default);
-                        if let Some(len) = s.inverse.try_program_ranks(
-                            &self.ranks,
-                            n,
-                            &mut s.rle,
-                            &mut buf.pre,
-                            program,
-                            k,
-                        ) {
+                        if let Some(len) =
+                            s.inverse
+                                .try_program_ranks(&self.ranks, n, &mut s.rle, program, k)
+                        {
                             self.syms = b.syms;
                             return Some(Plan {
                                 end: br.bit_pos(),
@@ -176,9 +172,9 @@ impl Decoder {
             #[cfg(feature = "out-scratch-flat")]
             if n >= 65_536 {
                 let program = buf.program.get_or_insert_with(Box::default);
-                if let Some(len) =
-                    s.inverse
-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+                if let Some(len) = s
+                    .inverse
+                    .try_program(&s.runs, n, ptr, &mut s.rle, program, k)
                 {
                     self.syms = b.syms;
                     return Some(Plan {
@@ -223,7 +219,14 @@ impl Decoder {
                 return None;
             }
             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
-                mem::swap(&mut buf.pre, &mut s.ll);
+                // `s.ll` has room for a whole block. A small block leaves it here and takes a
+                // copy, so that the queue doesn't hold a block's room for a few bytes.
+                if n <= 65_536 {
+                    buf.pre.clear();
+                    buf.pre.extend_from_slice(&s.ll);
+                } else {
+                    mem::swap(&mut buf.pre, &mut s.ll);
+                }
             } else {
                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
             }
@@ -257,7 +260,7 @@ impl Buffer {
         #[cfg(feature = "out-scratch-flat")]
         if let Some(prog) = &self.program {
             if prog.len != 0 {
-                return prog.finish(&self.pre, dst, k);
+                return prog.finish(dst, k);
             }
         }
         // A literal block is already contiguous. Read the CRC from hot
@@ -975,6 +978,35 @@ mod pooled_contiguous_tests {
             assert_eq!(&actual[15 + total..], &[0x5d; 17]);
             assert!(buf.finish(&mut actual[..total - 1], k).is_none());
             assert!(buf.finish(&mut actual[..total + 1], k).is_none());
+        }
+    }
+
+    /// A small block takes its rows and not the decoder's room for a whole block. Through the same
+    /// queue buffer, the blocks around it go by the page tape, which is no longer in that room.
+    #[test]
+    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
+    fn a_small_block_leaves_the_decoder_its_room() {
+        use crate::open::witness::{ACCEPTED_HERE, LOCK};
+        let _turn = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        let k = Kernels::detect();
+        let small = bzip2(&noise(5_000), "-9");
+        let large = include_bytes!("../open/out_tail_tour/program/fixtures/runs-185k.bz2");
+        let (mut decoder, mut buf) = (Decoder::default(), Buffer::default());
+        for enc in [&small[..], large, &small[..], large] {
+            let before = ACCEPTED_HERE.with(|c| c.get());
+            let mut out = Vec::new();
+            for bit in candidates(enc, 1).unwrap() {
+                let level = u32::from(enc[3] - b'0');
+                let plan = decoder.plan(enc, bit, level, &mut buf, k).unwrap();
+                let at = out.len();
+                out.resize(at + plan.len, 0);
+                assert_eq!(buf.finish(&mut out[at..], k), Some(plan.crc));
+                // Growing for a copy can double the room, and no more.
+                assert!(buf.pre.capacity() <= 2 * 65_536, "{}", buf.pre.capacity());
+            }
+            let programs = ACCEPTED_HERE.with(|c| c.get()) - before;
+            assert_eq!(programs > 0, enc.len() == large.len());
+            assert!(out == crate::decode_parallel(enc, 1).unwrap());
         }
     }
 

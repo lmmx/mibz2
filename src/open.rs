@@ -3776,7 +3776,6 @@ impl OpenCellsOf<false> {
         n: usize,
         p: u32,
         work: &mut Vec<u8>,
-        scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
     ) -> Option<usize> {
@@ -3788,7 +3787,7 @@ impl OpenCellsOf<false> {
         {
             return None;
         }
-        // The page tape goes to `scratch`; construction uses `work`.
+        // The page tape is `plan`'s own; construction uses `work`.
         self.open.rle_meta.enabled = true;
         let built = self.open.construct_capped::<true, true>(
             recs,
@@ -3802,7 +3801,7 @@ impl OpenCellsOf<false> {
         );
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits);
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }
@@ -3816,7 +3815,6 @@ impl OpenCellsOf<false> {
         ranks: &crate::runs::ranks::Ranks,
         n: usize,
         work: &mut [u8],
-        scratch: &mut Vec<u8>,
         plan: &mut Program,
         k: Kernels,
     ) -> Option<usize> {
@@ -3824,7 +3822,7 @@ impl OpenCellsOf<false> {
         let built = self.open.construct_ranks(ranks, work, k.avx2);
         self.open.rle_meta.enabled = false;
         let (stats, root, bits) = built?;
-        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits, scratch);
+        let captured = plan.capture(&mut self.open, n, stats.retained, root, bits);
         if captured.is_some() {
             kernel_hit!(ProgramCaptured);
         }
