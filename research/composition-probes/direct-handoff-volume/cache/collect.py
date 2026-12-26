@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Collect two fixed cache models, counting only the original wiring bracket."""
+"""Collect two fixed cache models on the original wiring bracket or enclosing direct call."""
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
@@ -17,11 +17,13 @@ from stage import ROOT
 
 SIZES = {256: 4, 2048: 16}  # KiB, ways
 ROLES = list(product(SIZES, local.COUNTED, local.LAYOUTS, local.ARMS))
+TOGGLE = {"cache": "*handoff_wire*", "consumer": "*decode_direct_within"}
 
 
-def folder(root, capacity, item, layout, arm):
+def folder(root, capacity, item, layout, arm, *, scope="cache"):
     """One observation for each original binary, geometry and file."""
-    return root / "out/cache" / f"{capacity}-{item}-{layout}-{arm}"
+    assert scope in TOGGLE
+    return root / "out" / scope / f"{capacity}-{item}-{layout}-{arm}"
 
 
 def assets(root, item, layout, arm):
@@ -48,7 +50,7 @@ def assets(root, item, layout, arm):
     return driver, data, truth, ident[2], row[4]
 
 
-def command(driver, data, size, dest, capacity, debug):
+def command(driver, data, size, dest, capacity, debug, *, scope="cache"):
     """Leave instrumentation on throughout. Toggle only event aggregation."""
     vg = ["valgrind"]
     if debug is not None:
@@ -64,7 +66,7 @@ def command(driver, data, size, dest, capacity, debug):
         "--D1=32768,8,64",
         f"--LL={capacity * 1024},{SIZES[capacity]},64",
         "--collect-atstart=no",
-        "--toggle-collect=*handoff_wire*",
+        f"--toggle-collect={TOGGLE[scope]}",
         f"--callgrind-out-file={dest / 'ir'}",
         f"--log-file={dest / 'trace'}",
         "--error-exitcode=77",
@@ -74,15 +76,15 @@ def command(driver, data, size, dest, capacity, debug):
     ]
 
 
-def observe(root, cell, debug):
+def observe(root, cell, debug, *, scope="cache"):
     """Require byte equality in addition to a full-output digest."""
     capacity, item, layout, arm = cell
-    dest = folder(root, *cell)
+    dest = folder(root, *cell, scope=scope)
     driver, data, truth, exe, expected = assets(root, item, layout, arm)
     dest.mkdir(parents=True, exist_ok=False)
     print("begin", dest.name, flush=True)
     size = truth.stat().st_size
-    cmd = command(driver, data, size, dest, capacity, debug)
+    cmd = command(driver, data, size, dest, capacity, debug, scope=scope)
     total = mismatch = 0
     h = hashlib.sha256()
     with truth.open("rb") as ref, sp.Popen(cmd, stdout=sp.PIPE) as child:
@@ -103,9 +105,10 @@ if __name__ == "__main__":
     cli.add_argument("scratch", type=Path)
     cli.add_argument("--debug", type=Path)
     cli.add_argument("--jobs", type=int, default=2)
+    cli.add_argument("--scope", choices=TOGGLE, default="cache")
     options = cli.parse_args()
     assert sp.check_output(["valgrind", "--version"], text=True).strip() == "valgrind-3.24.0"
     root = options.scratch.resolve()
-    assert not any(folder(root, *cell).exists() for cell in ROLES)
+    assert not any(folder(root, *cell, scope=options.scope).exists() for cell in ROLES)
     with ThreadPoolExecutor(max_workers=options.jobs) as pool:
-        list(pool.map(lambda cell: observe(root, cell, options.debug), ROLES))
+        list(pool.map(lambda cell: observe(root, cell, options.debug, scope=options.scope), ROLES))
