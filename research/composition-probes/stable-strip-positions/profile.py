@@ -49,10 +49,11 @@ def subtract(source, *children):
     return [v - sum(subs) for v, *subs in zip(source, *children)]
 
 
-def stages(raw, blocks):
+def stages(raw, blocks, calls=None):
     for k in LABEL:
         if k not in ("worker", "emit", "front"):
-            assert raw[k][0] == blocks, (k, raw[k][0], blocks)
+            want = (calls or {}).get(k, blocks)
+            assert raw[k][0] == want, (k, raw[k][0], want)
     out = {
         "coordinates": subtract(raw["construct"], raw["reduce"], raw["wire"]),
         "nodes": raw["nodes"],

@@ -30,7 +30,7 @@ def compare(x, y, label, layout, correction=(0., 0.)):
             f"{double:.9f}", *(y[k]-x[k] for k in EVENTS)]
 
 
-def training(where, layouts):
+def training(where, layouts, copy_units=0.):
     base = HERE / "results/P0"
     rows = []
     for layout in layouts:
@@ -47,11 +47,12 @@ def training(where, layouts):
         for label, keys in groups.items():
             before = addition([stock[k] for k in keys])
             after = addition([test[k] for k in keys])
-            rows.append(compare(before, after, label, layout))
+            credit = copy_units if "coordinates" in keys else 0.
+            rows.append(compare(before, after, label, layout, (credit,0.)))
     return rows
 
 
-def workers(where, work, arm, layouts, splits):
+def workers(where, work, arm, layouts, splits, copy_units=None):
     raw, rows, checks = [], [], []
     for split in splits:
         for layout in layouts:
@@ -76,7 +77,8 @@ def workers(where, work, arm, layouts, splits):
                 controls.append({k: dict(zip(EVENTS, data[k][1:])) for k in ("worker", "emit")})
             for k in ("worker", "emit", "total"):
                 before, after = [addition(r.values()) if k == "total" else r[k] for r in controls]
-                rows.append(compare(before, after, split+"-"+k, layout))
+                credit = copy_units[split] if copy_units and k != "emit" else 0.
+                rows.append(compare(before, after, split+"-"+k, layout, (credit,0.)))
     save(where/"worker_arcs.tsv", ["arm","layout","split","arc","calls"]+EVENTS, raw)
     save(where/"worker_inputs.tsv", ["arm","layout","split","binary_sha256","simulation_sha256","check"],
          checks)
