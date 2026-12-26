@@ -5,6 +5,7 @@
 //! verdict stands: every damaged block, and what this kernel has no arithmetic for.
 use std::arch::asm;
 use std::arch::x86_64::*;
+use std::ptr::addr_of_mut;
 
 /// Literals a window, windows a batch
 const W: usize = 64;
@@ -67,6 +68,8 @@ struct State {
     /// the list, oldest first, an entry `rows so far << 8 | byte`; 64 new entries after it; two copies used by turns, `OTHER`
     /// bytes apart so that one bit of an address tells them
     x: [[u32; OTHER / 4]; 2],
+    /// keeps the marks and the widths off the first copy's lines modulo 4 KiB, where a load may wait for a store that is not its own
+    gap: [u8; 1280],
     /// the places read in this window hold its stamp
     m: [u8; 256 + W + 32],
     /// a window's widths `<< 8`, in the order of `SPREAD`, half after half
@@ -106,11 +109,24 @@ pub struct Front {
     pub counts: [u32; 256],
 }
 
+/// A `State` of zeros, made where it stands: it is too large for the stack
+fn zeroed() -> Box<State> {
+    use std::alloc::{alloc_zeroed, handle_alloc_error, Layout};
+    let layout = Layout::new::<State>();
+    // SAFETY: the layout has a size; the memory is new, of a `State`'s layout from the global allocator, and zeros are a `State`, every
+    // field being an integer, a pointer or an array of them
+    unsafe {
+        let p = alloc_zeroed(layout).cast::<State>();
+        if p.is_null() {
+            handle_alloc_error(layout);
+        }
+        Box::from_raw(p)
+    }
+}
+
 impl Default for Front {
     fn default() -> Self {
-        // SAFETY: every field is an integer, a pointer or an array of them
-        let st = unsafe { Box::<State>::new_zeroed().assume_init() };
-        Front { st, runs: Vec::new(), counts: [0; 256] }
+        Front { st: zeroed(), runs: Vec::new(), counts: [0; 256] }
     }
 }
 
@@ -185,7 +201,7 @@ impl Front {
         if b.max_len > LONGEST || m >= 1 << 24 {
             return None;
         }
-        let st = &mut *self.st as *mut State;
+        let st: *mut State = &mut *self.st;
         // ---- the list, and the run before the first literal, which is of its first byte
         let mut sum0 = 0u32;
         for p in 0..la {
@@ -217,8 +233,8 @@ impl Front {
 
         // ---- the batches
         let mut src = Source { syms: b.syms, pos256: b.pos256, at: 0 };
-        let mut cur = &mut (*st).batch[0] as *mut Batch;
-        let mut next = &mut (*st).batch[1] as *mut Batch;
+        let mut cur = addr_of_mut!((*st).batch).cast::<Batch>();
+        let mut next = cur.add(1);
         ((*cur).n, (*cur).longs) = (0, 0);
         work.fill(&mut src, cur)?;
         let mut lits = 0;
@@ -411,7 +427,8 @@ impl Work {
     unsafe fn structure(&mut self, b: *mut Batch, s: *const u8, turns: usize) -> Option<()> {
         let st = self.st;
         let two = _mm256_set1_epi8(2);
-        let (q, lit) = ((*st).q.as_mut_ptr(), (*st).lit.as_mut_ptr());
+        // (from the whole `State` and the whole batch: the assembly goes from `lit` to `far` and `places`, from `s` to `w`)
+        let (q, lit) = (addr_of_mut!((*st).q).cast::<u8>(), addr_of_mut!((*st).lit).cast::<u32>());
         // Two symbols of 0 (one row), 1 (two) or 2 (a literal) in a byte, the first in bits 0-1, the next in bits 2-3
         macro_rules! codes {
             ($v:expr) => {{
@@ -507,7 +524,7 @@ impl Work {
                 )
             };
         }
-        let start = (*b).s.as_mut_ptr().add((*b).n);
+        let start = addr_of_mut!((*b).s).cast::<u8>().add((*b).n);
         let end: *mut u8;
         asm!(
             ".p2align 5",
@@ -532,7 +549,7 @@ impl Work {
 
         // ---- runs of six run symbols or more
         let zero = _mm256_setzero_si256();
-        let far = (*st).far.as_mut_ptr();
+        let far = addr_of_mut!((*st).far).cast::<u32>();
         let mut some = 0u64;
         for k in 0..CHUNK / 1024 {
             let f = |j: usize| {
@@ -615,7 +632,7 @@ impl Work {
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn windows<const TWO: bool, const WOVEN: bool>(&mut self, b: *mut Batch, mut i: usize, end: usize) {
         part(13);
-        let turn = &mut (*self.st).turn as *mut Turn;
+        let turn = addr_of_mut!((*self.st).turn);
         (*turn).end = end;
         while i < end {
             let i0 = i;
@@ -634,7 +651,7 @@ impl Work {
     #[inline]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn last(&mut self, b: *mut Batch, end: usize) -> *mut u16 {
-        let turn = &mut (*self.st).turn as *mut Turn;
+        let turn = addr_of_mut!((*self.st).turn);
         let e = (*self.st).x[1 - self.turn].as_ptr().add(self.la);
         records((*turn).out, e, (*b).w.as_ptr().add(end - W));
         if ((*(*turn).long).0 as usize) < end {
@@ -675,7 +692,7 @@ fn pairs(b: *mut Batch) -> [[*mut u8; 2]; PAIRS] {
     for i in 1..W / 8 {
         for u in (0..i).rev() {
             // SAFETY: both are inside the batch's arrays
-            p[n] = unsafe { [(&raw mut (*b).v).cast::<u8>().add(8 * LANES * i), (&raw mut (*b).t).cast::<u8>().add(8 * LANES * u)] };
+            p[n] = unsafe { [addr_of_mut!((*b).v).cast::<u8>().add(8 * LANES * i), addr_of_mut!((*b).t).cast::<u8>().add(8 * LANES * u)] };
             n += 1;
         }
     }
@@ -1035,7 +1052,7 @@ macro_rules! turns {
             "cmp {i}, qword ptr [{m} + {end}]",
             "jb 2b",
             "7:",
-            b = in(reg) $b, m = in(reg) (&raw mut (*$st).m), x = inout(reg) (&raw mut (*$st).x).cast::<u8>().add(OTHER * $turn) => _,
+            b = in(reg) $b, m = in(reg) addr_of_mut!((*$st).m), x = inout(reg) addr_of_mut!((*$st).x).cast::<u8>().add(OTHER * $turn) => _,
             stamp = inout(reg) $stamp => _, i = inout(reg) $i, code = out(reg) _, ws = out(reg) _, new = out(reg) _,
             rows = out(reg) _, moves = out(reg) _, a = out(reg_abcd) _, e = out(reg_abcd) _,
             other = const OTHER,

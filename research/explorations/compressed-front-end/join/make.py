@@ -137,6 +137,8 @@ def tables(joined, marks):
     t.s = t.s.replace("    }\n\n}\n\n/// Cuts", "    }\n}\n\n/// Cuts")
     t.put("    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "    pub min: u32,\n")
     t.sub(r"Some\(Made \{ min, cells: used as u32(, \w+)? \}\)", r"Some(Made { min\1 })")
+    if "pub end: Option<(u32, u32)>," in t.s:
+        t.put("    pub min: u32,\n", "    #[allow(dead_code)]\n    pub min: u32,\n")
     assert "guard" not in t.s.lower() and "Tab" not in re.sub(r"[Tt]ables?|TABLES", "", t.s), "fast.rs: something of the checks is left"
     (joined / "fast.rs").write_text(old_rust(t).s)
 
@@ -167,7 +169,8 @@ def lanes(joined, marks):
         if name == "tree.rs":
             t.put("//! One Huffman table as the lanes read it, and a plain builder written from the format's definition.\n//!\n//! The interface for a faster builder is `Build`:",
                   "//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.\n//!\n//! The interface for a builder is `Build`:")
-            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
+            after = "/// `Tree::end` where no code ends a block\n"
+            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", after if after in t.s else "impl Default for Tree {")
             t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
             t.sub(r"`src/[^`]*` tests a builder by .*$", "`tests` compares a builder's output with the plain one's.")
             # libbzip2's arrays, which the plain builder reads: in the table, or on their own

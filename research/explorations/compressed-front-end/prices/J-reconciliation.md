@@ -80,3 +80,19 @@ place (8 bytes), `walk` then reads what the loops read, and a worker keeps 64 KB
 (0.1 ms is off each wall figure for the end of the file, and 0.3 more in the lower case.) The stop rules stay where they were: less than 600 saved over the sample, or a later stage dearer by more than 15.
 
 The meter's figures for the join replace this table's when they come. They hold the readback at the model's rate for the second level's misses, not the cost of ten workers sharing the third level: the model has none for that.
+
+## First price of the join itself (interim, 26 December 23:10)
+
+`results/join-interim-model.txt`: the join with `pending/integrated.patch`, by the meter, on the frozen sample's 15 pairs. The join's builder has not ended and no independent review has been made, so **this decides nothing yet**.
+
+| a full block, thousands of cycles | shipped | join | saved | frozen forecast |
+|---|---:|---:|---:|---:|
+| Huffman | 706.8 | 319.7 | 387.1 | 385 (699 to 314) |
+| front | 800.7 | 443.9 | 356.8 | 357 (795 to 438) |
+| all later stages and the pool | 2,563.6 | 2,572.1 | -8.5 | -4 |
+| **all** | **4,071.0** | **3,335.7** | **735.4** | **738 (660-755)** |
+
+- Stop rules, frozen: less than 600 saved: no, 735. A later stage dearer by more than 15: no, the most is 2.1 (constructor, wiring).
+- **The sample is 3% larger than the file** (110,462 symbols a block for 107,171; 67,226 literals for 64,985). Fitted to the file the saving is **717** (715 to 719 by three fits; a block's residual is 25 to 28). The reconciled forecast above had 723.
+- The second block's symbols: the join's Huffman stage has 1.3 more misses of the second level a block than the shipped one (thousands; 4.5 for 3.2), and its front none more. They are in the figures at the model's rate. What ten workers do to one another in the third level is not.
+- 717 a block is 13.3 ms by the rule of 0.0185, 13.2 less the file's end, **9.9 ms with a quarter off. A model's figure, not a physical one.**
