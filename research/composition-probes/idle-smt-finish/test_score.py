@@ -21,7 +21,13 @@ def synth(grid, effect, sd=0.03, seed=1, **fields):
     def row(phase, b, a, c, r):
         n, digest = plan.CORPORA[c]
         x = {"phase": phase, "build": b, "arm": a, "corpus": c, "round": r, "output_bytes": n}
-        x |= {"anon_huge_kb": 0, "user_us": 10**6, "sys_us": 10**5, "minflt": 5, "maxrss_kb": 900_000}
+        x |= {
+            "anon_huge_kb": 0,
+            "user_us": 10**6,
+            "sys_us": 10**5,
+            "minflt": 5,
+            "maxrss_kb": 900_000,
+        }
         x["call_ms"] = 126 * effect(b, c, a) * math.exp(rng.gauss(0, sd / 2**0.5))
         if phase == "verify":
             x["fnv64"] = digest
@@ -70,7 +76,11 @@ def verdicts():
     got = says("lifecycle", two(0.95, 0.97, joint=1.05), "ADOPT_LIFE")
     assert got["interaction"][1] > 1.0
     # both effects positive on Wikidata, but the text guard loses 3%
-    says("lifecycle", lambda b, c, a: 1.03 if c == "text" and a != "base" else two(0.97, 0.97)(b, c, a), "OWNER")
+    says(
+        "lifecycle",
+        lambda b, c, a: 1.03 if c == "text" and a != "base" else two(0.97, 0.97)(b, c, a),
+        "OWNER",
+    )
     # one layout alone does not carry it
     lone = lambda b, c, a: two(0.97, 0.97)(b, c, a) if b == "default" else two(1.02, 1.02)(b, c, a)  # noqa: E731
     says("lifecycle", lone, "OWNER")
@@ -92,7 +102,10 @@ def invalid(grid, name, edit, says):
     rows = copy.deepcopy(GOOD[grid])
     rows = edit(rows) or rows
     got = score.score(grid, rows)
-    assert got["verdict"] == "INVALID" and set(got) == {"verdict", "reasons", "reason_count"}, (grid, name)
+    assert got["verdict"] == "INVALID" and set(got) == {"verdict", "reasons", "reason_count"}, (
+        grid,
+        name,
+    )
     assert any(says in w for w in got["reasons"]), (grid, name, got["reasons"][:4])
 
 
@@ -156,10 +169,18 @@ def refusals():
     for name, edit, says in [
         ("not pinned", put("pinned", 19, phase="time", arm="sib10"), "pinned"),
         ("pretended", put("pretend", True, phase="time", arm="sib10"), "pretended"),
-        ("fewer planners", put("planners", 8, phase="time", arm="free10", corpus="x4"), "8 planners"),
+        (
+            "fewer planners",
+            put("planners", 8, phase="time", arm="free10", corpus="x4"),
+            "8 planners",
+        ),
         ("fewer asked", put("asked", 2, phase="time"), "asked for 2"),
         ("idle shadows", put("shadow_blocks", 900, phase="time", arm="shadow"), "shadows matched"),
-        ("short shadows", put("shadow_bytes", 10**8, phase="time", arm="shadow"), "shadows matched"),
+        (
+            "short shadows",
+            put("shadow_bytes", 10**8, phase="time", arm="shadow"),
+            "shadows matched",
+        ),
         ("no work", put("plan_ns", 0, phase="time", arm="pin0"), "no account"),
     ]:
         invalid("smt", name, edit, says)

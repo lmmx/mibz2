@@ -69,7 +69,9 @@ def shape_faults(grid, r):
     if r["corpus"] in plan.WIKIDATA and r.get("planners") != p:
         bad.append(f"{r.get('planners')} planners of {p}")
     if (r.get("finishers"), r.get("shadows"), r.get("pinned")) != (f, s, pinned):
-        bad.append(f"finishers, shadows, pinned {r.get('finishers')}, {r.get('shadows')}, {r.get('pinned')}")
+        bad.append(
+            f"finishers, shadows, pinned {r.get('finishers')}, {r.get('shadows')}, {r.get('pinned')}"
+        )
     if not all(number(r.get(k)) and r[k] > 0 for k in ("blocks", "plan_ns", "finish_ns")):
         return [*bad, "no account of its work"]
     if s and not (
@@ -78,7 +80,9 @@ def shape_faults(grid, r):
         and r["shadow_blocks"] >= SHADOW_BLOCKS * r["blocks"]
         and r["shadow_bytes"] >= SHADOW_BYTES * r["output_bytes"]
     ):
-        bad.append(f"shadows matched {r.get('shadow_blocks')} blocks, {r.get('shadow_bytes')} bytes")
+        bad.append(
+            f"shadows matched {r.get('shadow_blocks')} blocks, {r.get('shadow_bytes')} bytes"
+        )
     return bad
 
 
@@ -122,9 +126,9 @@ def gates(grid, rows):
         if r.get("round") not in plan.rounds(grid, spec[key][1]):
             why.append(f"unregistered: {name}")
             continue
-        if not all(number(r.get(k)) and r[k] > 0 for k in ("call_ms", "maxrss_kb", "user_us")) or not (
-            number(r.get("sys_us")) and r["sys_us"] >= 0
-        ):
+        if not all(
+            number(r.get(k)) and r[k] > 0 for k in ("call_ms", "maxrss_kb", "user_us")
+        ) or not (number(r.get("sys_us")) and r["sys_us"] >= 0):
             why.append(f"no time, peak memory or CPU time: {name}")
             continue
         if r.get("anon_huge_kb") != 0 or isinstance(r.get("anon_huge_kb"), bool):
@@ -179,7 +183,9 @@ FACTORS = {
 def lifecycle(cells):
     """The 2 x 2 at ten workers: each change by its effect over both levels of the other"""
     main, other = ("default", "x4"), ("jcc32", "x4")
-    rss = lambda c, a, b: median(c, b, lambda r: r["maxrss_kb"]) / median(c, a, lambda r: r["maxrss_kb"])  # noqa: E731
+    rss = lambda c, a, b: (
+        median(c, b, lambda r: r["maxrss_kb"]) / median(c, a, lambda r: r["maxrss_kb"])
+    )  # noqa: E731
     out = {"factor": {}, "against_base": {}}
 
     def read(pairs):
@@ -209,7 +215,8 @@ def lifecycle(cells):
         ]
     )
     out["median_ms"] = {
-        " ".join(k): {a: median(c, a, lambda r: r["call_ms"]) for a in plan.FOUR} for k, c in cells.items()
+        " ".join(k): {a: median(c, a, lambda r: r["call_ms"]) for a in plan.FOUR}
+        for k, c in cells.items()
     }
     out["minor_faults"] = {a: median(cell, a, lambda r: r["minflt"]) for a in plan.FOUR}
 
@@ -264,7 +271,9 @@ def smt(cells):
     }
 
     def guards(arm):
-        walls = {k: compare(c, ("ship", arm)) for k, c in cells.items() if arm in next(iter(c.values()))}
+        walls = {
+            k: compare(c, ("ship", arm)) for k, c in cells.items() if arm in next(iter(c.values()))
+        }
         return losses(walls, {k: out["maxrss_ratio"][f"{' '.join(k)} {arm}/ship"] for k in walls})
 
     out["free10_losses"] = guards("free10")
@@ -272,7 +281,9 @@ def smt(cells):
     net = compare(cell, ("pin0", "sib10"))
     if material("free10"):
         verdict = "OWNER" if out["free10_losses"] else "PURSUE"
-    elif material("sib10") and all(compare(cells[k], ("pin0", "sib10"))[2] < MATERIAL for k in both):
+    elif material("sib10") and all(
+        compare(cells[k], ("pin0", "sib10"))[2] < MATERIAL for k in both
+    ):
         verdict = "NEEDS_PINNING"
     elif compare(cell, ("ship", "free10"))[0] >= NOTHING and net[0] >= NOTHING:
         verdict = "STOP"

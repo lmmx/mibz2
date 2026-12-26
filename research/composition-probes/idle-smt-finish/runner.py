@@ -66,7 +66,10 @@ def main():
     with open(a.bins) as f:
         bins = json.load(f)
     smt = a.grid == "smt"
-    exe = {(b, arm): bins.get(f"{b}/{'smt' if smt else arm}") for b, arm, _ in plan.verifications(a.grid)}
+    exe = {
+        (b, arm): bins.get(f"{b}/{'smt' if smt else arm}")
+        for b, arm, _ in plan.verifications(a.grid)
+    }
     files = {c: os.path.join(a.corpora, plan.FILES.get(c, c) + ".bz2") for c in plan.CORPORA}
     for b, arm, c in plan.verifications(a.grid):
         for p in (exe[b, arm], files[c]):
@@ -83,7 +86,9 @@ def main():
             x = exe[build, arm]
             others = settle(0 if a.smoke else plan.SETTLE_S)
             if not a.smoke:
-                subprocess.run([x, "--prespin", str(plan.PRESPIN_MS)], capture_output=True, check=True)
+                subprocess.run(
+                    [x, "--prespin", str(plan.PRESPIN_MS)], capture_output=True, check=True
+                )
             what = [arm] if smt else [str(plan.CORES)]
             if smt and a.smoke:
                 more = (*more, "--cores", "2", "--pretend-pairs")
