@@ -16,8 +16,8 @@
 //!    ~900 KiB pooled buffer and `pass1`'s `out.resize` avoids redundant zero-fills, and
 //!    avoiding `10t_direct`'s demand-zero page-fault tax on a fresh 839 MB destination);
 //! 5. **Counted condition-variable wakeups** (`front_cv` woken only when the awaited frontier
-//!    block lands; `work_cv` woken once for each candidate that a delivery makes claimable and
-//!    a parked worker can take: `Pool::grant`).
+//!    block lands; `work_cv` woken at most once for each candidate that a delivery makes
+//!    claimable, and for every parked worker once none are left to claim: `Pool::grant`).
 //!
 //! Every delivered block is verified along the exact stream/block/CRC chain before delivery. On
 //! any refusal (false magic on the chain, gap, error, level mismatch, trailing bytes, dense magic
@@ -393,15 +393,21 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     /// After a delivery: grant parked workers a permit for each claimable candidate that has
-    /// none, and return how many to wake.
+    /// none, or all of them one once every candidate is claimed, so that they finish. Returns
+    /// how many to wake.
     ///
     /// The invariant, whenever `state` is unlocked and `stop` is not set: no worker is parked
     /// without a permit while more candidates are claimable than permits are out. A worker
     /// parks only when nothing is claimable; claims and publications only lower `claimable`;
-    /// taking up a permit is followed, under the same lock, by a claim or by finding nothing.
+    /// taking up a permit is followed, under the same lock, by a claim or by finding nothing
+    /// (another thread may have claimed the candidate first).
     #[inline]
     fn grant(&self, st: &mut State) -> usize {
-        let n = self.claimable(st).saturating_sub(st.permits).min(st.parked);
+        let n = if st.next >= st.results.len() {
+            st.parked
+        } else {
+            self.claimable(st).saturating_sub(st.permits).min(st.parked)
+        };
         st.parked -= n;
         st.permits += n;
         n
@@ -971,6 +977,8 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
             let _ = h.join();
         }
         if let Some(ref pool) = self.pool {
+            // (a refused scan leaves the stripes that were in)
+            pool.lock_scan().parts = Vec::new();
             let mut st = pool.lock();
             st.free = Vec::new();
             st.results.iter_mut().for_each(|r| *r = None);
@@ -1366,6 +1374,7 @@ mod tests {
                 finishes("dense", move || {
                     let mut lent = Lent::new(data.clone(), workers);
                     assert!(lent.fell_back && lent.workers.is_empty());
+                    assert!(lent.pool.as_ref().unwrap().lock_scan().parts.is_empty());
                     assert_eq!(lent.next(), Err(0));
                     assert!(read_all(&data, Some(workers)) == read_all(&data, None));
                 });
@@ -1415,7 +1424,7 @@ mod tests {
         const RUN: usize = 4_500_000;
         let runs = compress(&vec![b'z'; RUN], "-1").repeat(40);
         let text = compress(&make_text(6_000_000), "-1");
-        for (enc, workers) in [(runs, 3), (text, 3)] {
+        for (enc, workers) in [(runs, 7), (text, 3)] {
             finishes("stall", move || {
                 let mut lent = Lent::new(enc, workers);
                 let pool = lent.pool.clone().unwrap();
@@ -1428,7 +1437,10 @@ mod tests {
                         let held: usize = st.results.iter().flatten().flatten().count();
                         assert!(st.next - st.base <= pool.window && held <= pool.window);
                         assert!(st.free.len() <= pool.free_cap);
-                        assert!(st.ready_bytes <= READY_BYTE_CAP + (pool.floor + 1) * (RUN + 64));
+                        assert!(st.free.iter().all(|v| v.capacity() <= MAX_POOLED_CAP));
+                        // (each thread may have claimed one block just before the cap closed;
+                        // the whole window of run blocks would be twice this)
+                        assert!(st.ready_bytes <= READY_BYTE_CAP + (workers + 1) * RUN);
                         assert!(st.permits <= workers && st.parked <= workers);
                         if idle {
                             break;
@@ -1442,6 +1454,57 @@ mod tests {
                 }
             });
         }
+    }
+
+    /// A reader slower than its workers parks them all. Once every block is claimed they are let
+    /// go, before the last is read: a caller may stop at the length it expects.
+    #[test]
+    fn workers_finish_once_every_block_is_claimed() {
+        let enc = compress(&make_text(4_000_000), "-1");
+        finishes("tail", move || {
+            let mut lent = Lent::new(enc, 3);
+            let pool = lent.pool.clone().unwrap();
+            let blocks = pool.lock().results.len();
+            assert!(blocks > 2 * pool.window);
+            for _ in 0..blocks - 1 {
+                while {
+                    let st = pool.lock();
+                    st.parked < 3 && st.next < blocks
+                } {
+                    std::thread::yield_now();
+                }
+                assert!(lent.next().unwrap().is_some());
+            }
+            while !lent.workers.iter().all(JoinHandle::is_finished) {
+                std::thread::yield_now();
+            }
+        });
+    }
+
+    /// A chain that breaks part way hands over with nothing of the pool's left behind.
+    #[test]
+    fn falling_back_mid_stream_frees_the_pool() {
+        let raw = make_text(3_000_000);
+        let mut enc = compress(&raw, "-1");
+        let at = enc.len() / 3;
+        enc[at] ^= 0x10;
+        finishes("fallback", move || {
+            let mut lent = Lent::new(enc, 3);
+            let mut n = 0;
+            let err = loop {
+                match lent.next() {
+                    Ok(Some(b)) => n += b.len() as u64,
+                    Ok(None) => panic!("a damaged stream decoded"),
+                    Err(delivered) => break delivered,
+                }
+            };
+            assert_eq!(err, n);
+            assert!(n > 0 && lent.workers.is_empty() && lent.cur().is_empty());
+            let pool = lent.pool.as_ref().unwrap();
+            let st = pool.lock();
+            assert!(st.free.is_empty() && st.results.iter().all(Option::is_none));
+            assert!(pool.lock_scan().parts.is_empty());
+        });
     }
 
     /// `grant`'s count, over every small state: one wakeup for each candidate that is
@@ -1468,8 +1531,14 @@ mod tests {
                                 .saturating_sub(ahead)
                                 .min(len - st.next);
                             assert_eq!(pool.claimable(&st), open);
+                            let all_claimed = st.next == len;
                             let n = pool.grant(&mut st);
-                            assert_eq!(n, parked.min(open.saturating_sub(permits)));
+                            let want = if all_claimed {
+                                parked
+                            } else {
+                                parked.min(open.saturating_sub(permits))
+                            };
+                            assert_eq!(n, want);
                             assert_eq!((st.parked, st.permits), (parked - n, permits + n));
                             assert!(st.parked == 0 || st.permits >= open);
                         }
