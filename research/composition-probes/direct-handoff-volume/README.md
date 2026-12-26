@@ -55,3 +55,18 @@ of **124.66 ms**. There is no measured speedup for this change yet.
   ongoing [investigation branch](https://github.com/lmmx/mibz2/tree/research/direct-handoff-volume/research/composition-probes/direct-handoff-volume)
   also tracks launch and admission work. Keep the three interventions
   separate until their effects are known.
+
+**Local decision.** The [public and library checks](S-CHECKS.md)
+passed the local rule. [Additional shape checks](CLOCK-GRID.md)
+exercise the accounting code beyond the initial ×1 and 256-block
+ordered-event checks. The [moving results](https://github.com/lmmx/mibz2/tree/research/direct-handoff-volume/research/composition-probes/direct-handoff-volume/results-S)
+retain the follow-up records.
+
+To review this registration, check the search against `src/open.rs`
+at `935239c7f9ea`, then run `just validate-bench-direct-handoff-volume-i9`
+on the review branch. The opt-in in `bench/coop_measure.py` preserves
+the diagnostic records that would otherwise be lost during normalization.
+Only the validation branch includes the registration and its live row.
+The review branch is for an exact-head verdict and validation. Keep
+it out of master. A separate authorized row would name the final
+head, PR and independent review.
