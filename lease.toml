@@ -1,13 +1,14 @@
-id = "decoder-composition--decode-parallel-scaling-heterogeneity"
+id = "decoder-composition--direct-plan-finish-split"
 holder = "antigravity"
-instance = "9eecc3b3d939cf79"
-session = "b64638c8ffa2"
-claimed_at = "2026-12-26T17:34:29+00:00"
-expires = "2026-12-27T01:34:29+00:00"
-owned_paths = ["research/composition-probes/decode-parallel-scaling-heterogeneity/"]
-mechanisms = ["direct-pool-admission-and-lifecycle", "outq-cold-bucket-compaction"]
+instance = "e4124dca1c9d6129"
+session = "1f5b00e87e4d"
+claimed_at = "2026-12-26T17:34:59+00:00"
+expires = "2026-12-27T01:34:59+00:00"
+owned_paths = ["research/composition-probes/direct-plan-finish-split/"]
+mechanisms = ["role-split-plan-finish-pool", "temporal-plan-finish-phase-isolation"]
 programmes = ["decoder-composition"]
-question = "On master after 0.5.38 (29ce1ebc), reconcile all archived i9 worker-count sweeps (1-20T) for decode_parallel vs BzReader::parallel_in_memory to separate scaling, concurrency-tax and serial costs toward 83.88 ms on Wikidata x4; then test whether (1) single-scope scan+epoch, runt-exempt/byte-bounded pending admission and targeted wakeups in src/placed/contiguous.rs cut serial gap and pending L3 occupancy (41 MB cap across 43 buffers, 46% tiny blocks), and (2) cold-bucket tiered OutQ16 chunking cuts the 123 KiB/Open-block chunk waste in runs::ranks::front (#1 2 MiB L3 cliff) without hurting hot buckets or duplicating A2 (#4104), H81/b2v9/LB64 (#4105/#4106), #3923, #3936 or ten-worker-l3-residency."
-draws_on = ["decoder-composition--ten-worker-memory-traffic@0e844636e47e541f5058dd55fdc37a09e57d8a06", "research/composition-probes/pool-concurrency-sweep@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/composition-probes/pool-contention-combined@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/explorations/stage-counters-i9/readback/report-smt.md@29ce1ebc829a26a770188988df7dc0b1af9ec30c"]
+question = "On master after 0.5.38 (29ce1ebc), reconcile the worker-count sweeps and stage counters for public Rust decode_parallel (125.77 ms vs 83.88 ms on Wikidata x4), and test two non-overlapping scheduling designs against the super-additive L3 + write-allocate interference between Plan and Finish: (1) role-split P Plan workers + F lightweight Finish-only workers (zero OpenCells scratch) to cap concurrent OpenCells <= 7-8 at T=10 and use idle SMT siblings at T=11..20 without #3296's 19-decoder blowup; and (2) temporal Plan/Finish phase isolation (whole-input Plan-all -> exact alloc -> Finish-all, and bounded K-block wave). Prototype locally, measure exact bytes/cache/wall/scaling, freeze i9 forecasts, stress cases and next steps; no heavy CI, i9 dispatch, production merges or release changes."
+draws_on = ["29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/explorations/stage-counters-i9/readback/report-smt.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/pool-concurrency-sweep/findings.tsv", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/pool-contention-combined/findings.tsv", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/direct-route-wall-ledger/README.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/x4-core-ms-ledger/README.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:docs/journal/2026-12-19-cost-planner.md"]
+checkpoint = "research/direct-plan-finish-split"
 base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
 released = false
