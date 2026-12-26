@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-26T03:37:38Z",
+ "commit": "8fadf7cb574660005f3ec0d16823e5f6ac2a4fde",
+ "components": {
+  "bench": "1876e3e012e7a01d3c8b9e2611b35e000431bf9827f8c7ca1075af1f89c4941c",
+  "build": {
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "9e09d63099ce9cde0d46d7ddf4dc03c232909d55",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "21260f95e33cbd7d04df306f2e98df055cf148c9",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "b8808bf3121c1782b372c47a412e979448343c6c0cfd38ff37d51ac9aef2a78a",
+  "entry": "3c3820a06ca5418442b792f93fa42f98a9ac5912f803cee563a686bed685f1c6",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/program-retained-ranks/i9": "ba0b012226e016216959c3bccfef9be79c6a228e"
+  },
+  "plan": "absent",
+  "preamble": "0dcfc25aa321fa7a2bf3d3f9489e09d441c5f487e605d5f7f94d26cfbfb5a7be",
+  "queue_rows": "1b79e113c5d590a234545715e56eec25c77c91ba3127fee68fdf5b98b0ed5886",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "9e09d63099ce9cde0d46d7ddf4dc03c232909d55",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "a61dea86fa2b850d777e4e5dca667f3fc3883856300098c71fa1ffcd405d2f7d",
+ "recipe": "bench-front-ranks-i9",
+ "run_id": "51890042130",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/51890042130"
+}
