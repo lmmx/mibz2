@@ -113,6 +113,12 @@ comparison with no patch changes. Both entry and retry kept the
 metadata collector off. The compiler moved the plan into a
 separate function on that parent. No timing claim transfers.
 
+The [240 additional input shapes](DENSITY.md) reach recovery on
+100 blocks where the six standard controls never did. When recovery
+reads over half the old endpoint count, it uses 79–81% of the
+gross saving under the branch penalty model. All 960 additional
+error reports matched.
+
 To review this registration, check the search against `src/open.rs`
 at `935239c7f9ea`, then run `just validate-bench-direct-handoff-volume-i9`
 on the review branch. The opt-in in `bench/coop_measure.py` preserves

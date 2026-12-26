@@ -5,6 +5,7 @@ import argparse
 import bz2
 import csv
 import hashlib
+import re
 import struct
 import subprocess
 from collections import Counter
@@ -184,6 +185,8 @@ def check_public(folder):
     assert len(lines) == 960
     types = ["crc", "truncated", "payload", "header"]
     kinds = Counter()
+    encoded = (folder / "inputs/density.bz2").read_bytes()
+    cells = manifest(folder)
     with control.with_suffix(".raw").open("rb") as f:
         for i, s in enumerate(lines):
             j, state, k, *more = s.split()
@@ -193,7 +196,22 @@ def check_public(folder):
                 n = int(k)
                 assert struct.unpack("<Q", f.read(8)) == (n,) and len(f.read(n)) == n
             else:
-                assert state == "error" and len(more) == 2
+                assert state == "error"
+                assert all(re.fullmatch(r"(?:None|Some\(\d+\))", v) for v in more[-2:])
+                if k == "BlockCrc":
+                    detail = re.fullmatch(
+                        r"\{ stored: (\d+), computed: (\d+) \}", " ".join(more[:-2])
+                    )
+                    assert detail
+                    stored, computed = map(int, detail.groups())
+                    assert stored != computed and more[-2:] == ["Some(0)", "Some(32)"]
+                    at = int(cells[i // 4]["offset"]) + 10
+                    crc = int.from_bytes(encoded[at : at + 4], "big")
+                    assert stored == (crc ^ (1 << 24) if i % 4 == 0 else crc)
+                    if i % 4 == 0:
+                        assert crc == computed
+                else:
+                    assert len(more) == 2
             kinds[types[i % 4], state, k if state == "error" else "-"] += 1
         assert not f.read(1)
     errors = sum(count for (_, state, _), count in kinds.items() if state == "error")
@@ -286,7 +304,8 @@ def verify(folder):
     """Cross-check original stable columns, independent frame boundaries, CRCs and outputs."""
     data = folder / "inputs"
     cells = manifest(folder)
-    for f in sorted(data.iterdir()):
+    for name in ("cases.bin", "cells.tsv", "density.bz2", "density.raw"):
+        f = data / name
         print("input", f.name, f.stat().st_size, digest(f))
     rows = read_s.pair(folder / "out", "density", local.LAYOUTS)
     assert len(rows) == len(cells) == 240

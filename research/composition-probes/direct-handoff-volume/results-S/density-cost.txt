@@ -1,0 +1,71 @@
+blocks density 240 matching default+jcc32 base f1fe4143ca192181b5423af0508ac8f3ddcac002e9fce9dc96e8a1a55d5b3ebb s 441e5915999e5fce2182e7b9af4cf2d7cf406e7292fe092bb295ebc819aca992
+routes literal=76 program=40 runs=38 settled=86
+counts len=143735497 ranks=100 links=4525329 bands=464914 baseline_keys=905776 aa=109660 chunk_cross=3596 epoch_cross=71 recovered=100 keys=202948 probes=9528
+aa/bands 0.235872 keys/baseline 0.224060 partition/block 95.280
+untouched 140 bytes 99833172
+ratios layout cohort Ir Bc Bcm U recovery_over_gross
+cohort density-L 44 b7fed14c493cb0891c1787c1e7cc7ec22024430ee3df620625d87609b157d45d 84587ed1cc9c04f7b5e91ba98bc3fc322f58f24b6608f9546563a0dd9f83a991
+members L 3 4 18 19 34 49 63 64 68 69 77 78 79 82 83 84 93 94 98 99 107 109 112 114 137 142 147 153 158 163 167 172 173 177 178 197 202 207 213 218 223 227 232 237
+shapes L {'aa': 2350, 'bands': 233199, 'baseline_keys': 442596, 'chunk_cross': 1715, 'epoch_cross': 34, 'keys': 8529, 'len': 25344822, 'links': 2147679, 'probes': 3735, 'ranks': 44, 'recovered': 44}
+cohort density-M 34 67c7bf5780c64be488e47c97abdbff69408267823f1a9482a623157bc97b7f1a f949e23a81756fc4982ece5573467175a5d71beb95a5dec6af73baffbe4dabef
+members M 0 1 15 16 60 61 62 65 66 67 75 76 80 81 92 97 108 121 122 126 127 132 136 141 152 157 162 168 192 212 222 228 233 238
+shapes M {'aa': 38529, 'bands': 149346, 'baseline_keys': 298442, 'chunk_cross': 1274, 'epoch_cross': 25, 'keys': 71038, 'len': 13775849, 'links': 1584213, 'probes': 3245, 'ranks': 34, 'recovered': 34}
+cohort density-H 22 ebcab8e768a44437386cd6e8f50c13f50e32c3549c0f8be13521094ccae428df 83451aadc472ce0dd844711ad46af9e18ce3b6053934a99b46beeb3486dc9c9b
+members H 30 31 45 46 90 91 95 96 105 106 110 150 151 155 156 165 166 170 171 182 187 217
+shapes H {'aa': 68781, 'bands': 82369, 'baseline_keys': 164738, 'chunk_cross': 607, 'epoch_cross': 12, 'keys': 123381, 'len': 4781654, 'links': 793437, 'probes': 2548, 'ranks': 22, 'recovered': 22}
+profile default L Ir Bc Bcm Bi Bim
+base events 18901596 2847972 190067 12 1 boundary 44 wire_fwd_edges_aa::<1008, 1024> 67 wire-score 21181300 recover-score 0 score 21182400
+s events 13391209 1368260 58660 12 0 boundary 44 wire_fwd_edges_plain_avx2::<1008, 1024> 91 wire-score 13641681 recover-score 451248 score 14095129
+ratio default L 0.7084698 0.4804331 0.3086280 0.6654170 0.0598590 gross 7538519 recovery 451248 net 7087271 nondecrease False
+decision default L Ir met
+decision default L U met
+decision default L share met
+profile default M Ir Bc Bcm Bi Bim
+base events 13339239 2043250 137174 15 0 boundary 34 wire_fwd_edges_aa::<1008, 1024> 53 wire-score 14984477 recover-score 0 score 14985327
+s events 10440672 1266084 57514 15 0 boundary 34 wire_fwd_edges_plain_avx2::<1008, 1024> 66 wire-score 8984361 recover-score 2144779 score 11130840
+ratio default M 0.7827037 0.6196422 0.4192777 0.7427826 0.3575069 gross 5999266 recovery 2144779 net 3854487 nondecrease False
+decision default M Ir met
+decision default M U met
+decision default M share met
+profile default H Ir Bc Bcm Bi Bim
+base events 8263479 1333946 81333 16 0 boundary 22 wire_fwd_edges_aa::<1008, 1024> 28 wire-score 9238925 recover-score 0 score 9239475
+s events 7859432 1162873 44516 16 0 boundary 22 wire_fwd_edges_plain_avx2::<1008, 1024> 30 wire-score 4871862 recover-score 3520662 score 8393624
+ratio default H 0.9511045 0.8717542 0.5473301 0.9084525 0.8062868 gross 4366513 recovery 3520662 net 845851 nondecrease False
+decision default H Ir met
+decision default H U met
+decision default H share met
+total default base 40504314 6225168 408574 43 1
+total default s 31691313 3797217 160690 43 0
+total default recover 5700517 1168540 34681 43 0
+ratio default weighted 0.7824182 0.6099782 0.3932947 0.7404022 0.3416324 gross 17904298 recovery 6116689 net 11787609 nondecrease False
+decision default ordering_Ir met
+decision default ordering_U met
+decision default separation met
+profile jcc32 L Ir Bc Bcm Bi Bim
+base events 19694892 2847972 191106 12 0 boundary 44 wire_fwd_edges_aa::<1008, 1024> 67 wire-score 21987064 recover-score 0 score 21988164
+s events 13670081 1368260 58527 12 0 boundary 44 wire_fwd_edges_plain_avx2::<1008, 1024> 91 wire-score 13904045 recover-score 466160 score 14372405
+ratio jcc32 L 0.6940927 0.4804331 0.3062541 0.6536428 0.0576794 gross 8081919 recovery 466160 net 7615759 nondecrease False
+decision jcc32 L Ir met
+decision jcc32 L U met
+decision jcc32 L share met
+profile jcc32 M Ir Bc Bcm Bi Bim
+base events 13913097 2043250 137815 15 0 boundary 34 wire_fwd_edges_aa::<1008, 1024> 53 wire-score 15566027 recover-score 0 score 15566877
+s events 10688588 1266084 57152 15 0 boundary 34 wire_fwd_edges_plain_avx2::<1008, 1024> 66 wire-score 9152812 recover-score 2219900 score 11374412
+ratio jcc32 M 0.7682393 0.6196422 0.4147009 0.7306804 0.3461905 gross 6412365 recovery 2219900 net 4192465 nondecrease False
+decision jcc32 M Ir met
+decision jcc32 M U met
+decision jcc32 M share met
+profile jcc32 H Ir Bc Bcm Bi Bim
+base events 8602845 1333946 81484 16 0 boundary 22 wire_fwd_edges_aa::<1008, 1024> 28 wire-score 9580103 recover-score 0 score 9580653
+s events 8082026 1162873 44253 16 0 boundary 22 wire_fwd_edges_plain_avx2::<1008, 1024> 30 wire-score 4966043 recover-score 3645919 score 8613062
+ratio jcc32 H 0.9394597 0.8717542 0.5430882 0.8990057 0.7902701 gross 4613510 recovery 3645919 net 967591 nondecrease False
+decision jcc32 H Ir met
+decision jcc32 H U met
+decision jcc32 H share met
+total jcc32 base 42210834 6225168 410405 43 0
+total jcc32 s 32440695 3797217 159932 43 0
+total jcc32 recover 5921015 1168540 34247 43 0
+ratio jcc32 weighted 0.7685395 0.6099782 0.3896931 0.7289567 0.3313820 gross 19107794 recovery 6331979 net 12775815 nondecrease False
+decision jcc32 ordering_Ir met
+decision jcc32 ordering_U met
+decision jcc32 separation met

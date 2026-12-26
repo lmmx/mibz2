@@ -1,0 +1,80 @@
+input cases.bin 18869140 c6548054767343546567b8f0a7d102478e38da436e01d752c39504b795e13ca1
+input cells.tsv 42662 7ae25aebecf6dc0902c7a4a9d96a3c98bb7b71699d6453def262e0470bf02a19
+input density.bz2 4716205 5471d6b20f5c117d0a638a7ddbbed056fa41c38f41f338312ad3a3ee9e0353d4
+input density.raw 143735497 91a388fde2b9622600087e46ada4bb51f6a72328a56785145ad3ab520dcc011f
+blocks density 240 matching default+jcc32 base f1fe4143ca192181b5423af0508ac8f3ddcac002e9fce9dc96e8a1a55d5b3ebb s 441e5915999e5fce2182e7b9af4cf2d7cf406e7292fe092bb295ebc819aca992
+routes literal=76 program=40 runs=38 settled=86
+counts len=143735497 ranks=100 links=4525329 bands=464914 baseline_keys=905776 aa=109660 chunk_cross=3596 epoch_cross=71 recovered=100 keys=202948 probes=9528
+aa/bands 0.235872 keys/baseline 0.224060 partition/block 95.280
+untouched 140 bytes 99833172
+manifest b1cee47a567d80e6d6c6bb1c7aca6105b1e69b88db6588a0cb802b5d28922c46
+eligible 100 of 240
+family one_two 16 Counter({'program': 12, 'settled': 2, 'literal': 2})
+ratio aa bands undefined 0 sum 52997 102415 0.5174730
+min aa 112/737 0.1519674 60
+max aa 1747/1989 0.8783308 155
+ratio keys baseline_keys undefined 0 sum 93725 204830 0.4575746
+min keys 1147/8844 0.1296924 60
+max keys 2129/2494 0.8536488 165
+family two_three 19 Counter({'program': 14, 'settled': 3, 'literal': 2})
+ratio aa bands undefined 0 sum 31120 76086 0.4090109
+min aa 131/1092 0.1199634 121
+max aa 5566/6335 0.8786109 156
+ratio keys baseline_keys undefined 0 sum 57029 152172 0.3747667
+min keys 509/4368 0.1165293 121
+max keys 2781/3242 0.8578038 166
+family four_five 32 Counter({'settled': 32})
+ratio aa bands undefined 0 sum 24192 90555 0.2671526
+min aa 1/41 0.0243902 167
+max aa 325/613 0.5301794 187
+ratio keys baseline_keys undefined 0 sum 45125 181110 0.2491580
+min keys 229/7550 0.0303311 82
+max keys 1291/2452 0.5265090 187
+family one_long 21 Counter({'runs': 15, 'settled': 4, 'program': 2})
+ratio aa bands undefined 0 sum 1340 90175 0.0148600
+min aa 0 0.0000000 3 63 68 93 98 153 158 163 213 218 223
+max aa 124/1703 0.0728127 233
+ratio keys baseline_keys undefined 0 sum 4868 156298 0.0311456
+min keys 3/2618 0.0011459 68
+max keys 91/506 0.1798419 228
+family no_repeat 12 Counter({'program': 12})
+ratio aa bands undefined 0 sum 11 105683 0.0001041
+min aa 0 0.0000000 19 34 99
+max aa 1/1484 0.0006739 49
+ratio keys baseline_keys undefined 0 sum 2201 211366 0.0104132
+min keys 3/2365 0.0012685 69
+max keys 71/1484 0.0478437 49
+family all 100 Counter({'settled': 41, 'program': 40, 'runs': 15, 'literal': 4})
+ratio aa bands undefined 0 sum 109660 464914 0.2358716
+min aa 0 0.0000000 3 19 34 63 68 93 98 99 153 158 163 213 218 223
+max aa 5566/6335 0.8786109 156
+ratio keys baseline_keys undefined 0 sum 202948 905776 0.2240598
+min keys 3/2618 0.0011459 68
+max keys 2781/3242 0.8578038 166
+level [('1', 52), ('4', 36), ('9', 12)]
+alphabet [('2', 45), ('3', 6), ('31', 49)]
+q [('12', 20), ('208', 12), ('232', 20), ('24', 10), ('244', 18), ('250', 6), ('48', 6), ('6', 8)]
+decision reach met
+decision level_1 met
+decision level_4 met
+decision level_9 met
+decision repeat_2 met
+decision repeat_31 met
+decision one_two met
+decision two_three met
+decision over_quarter met
+decision over_half met
+decision within_110 met
+decision empty met
+public 7 143735497 916cbb2ad2a6cbd147adfc1ef460eff29b15a9680122b1e944c2e4a5beb68d8c
+mutations 960 960 errors de9486edbb34c9ae0c1e9ffbb67be6ad357624d962f11edcfe755ddc1864f3ab e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+case crc error BlockCrc 240
+case header error TrailingData 240
+case payload error BlockCrc 169
+case payload error BlockTooLong 55
+case payload error RunUnfinished 12
+case payload error SelectorOverrun 1
+case payload error Truncated 3
+case truncated error Truncated 240
+decision errors met
+decision crc met
