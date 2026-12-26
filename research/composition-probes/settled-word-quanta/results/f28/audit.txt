@@ -1,0 +1,5 @@
+D 59 ledgers, handoff volumes, heads, exposure, high and low cases agree
+J 59 ledgers, handoff volumes, heads, exposure, high and low cases agree
+59 prices, 7 families, choices Heads1024 OmitPair
+Heads1024 116 Programs, weaker increment 0.02349453 ms, high 0.02072148 ms
+OmitPair 117 Programs, weaker increment 0.00685647 ms, high -0.00033161 ms

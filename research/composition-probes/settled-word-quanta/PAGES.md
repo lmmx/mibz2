@@ -62,7 +62,33 @@ RIP-relative accesses. The [increment](page_screen.py) separately
 checks the CRC paths, insertions, seed work, surrounding emit loop
 and every opportunity for a new call. No bonus above paper.
 
-The [first two D configurations](results/f23/w64-d.json)
-match every input and case. The [first comparison](results/f23/w64-static.json)
-on both layouts and [LB64 D](results/f23/lb64-d-static.json)
-are provisional. Follow the [log](LOG.md) for completion.
+## Decision
+
+[All twelve exactness checks](results/f23/exact.json) pass.
+The same nine streams include Wikidata x4 and c07 through c01.
+The independent tests cover 1,357 assignments, 14 window
+rebases, 16,247 negative mark cases, the full 510-mark
+combination and 425 mutations. Every output, CRC, refusal
+and observed error agrees. The new counters agree with
+the reconstruction of the original tape.
+
+| Alternative | Small D / J | First marked D / J | Train increment | Held increment | Held total D / J | Held stress D / J |
+|---|---:|---:|---:|---:|---:|---:|
+| Offset | 48 / 49 | 96 / 100 | 0 | 0 | 0.706 / 0.463 | −0.756 / −1.115 |
+| W64 | 39 / 43 | 79 / 83 | +0.12125 | +0.11889 | 0.825 / 0.582 | −0.654 / −1.012 |
+| LB64 | 36 / 40 | 78 / 83 | +0.13723 | +0.13384 | 0.840 / 0.597 | −0.644 / −1.002 |
+| TB64 | 39 / 42 | 84 / 88 | +0.12839 | +0.12522 | 0.831 / 0.588 | −0.663 / −1.021 |
+
+The first two columns count instructions on a continuing
+path through an initial LONG. Every all-short group still
+costs 61 / 63 slots D / J. No new continuing call. The other
+columns give x4 ms in the model. The ceilings bind in all
+twelve [cells](results/f23/decision.json). The first two
+columns and best weaker increment meet the forecasts.
+LB64 leads in each layout and split. The fixed mark view
+adds pressure. In both held layouts, LB64 removes 1,011,597 stack
+references whereas TB64 adds 1,605,127 relative to Offset.
+Keep LB64 as the lead for a future combined screen, subject
+to a fresh compilation and accounting of shared work. A
+negative stressed total remains in both layouts. No i9
+time is inferred from these paths.

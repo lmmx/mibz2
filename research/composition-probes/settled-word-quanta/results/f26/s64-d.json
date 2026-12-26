@@ -1,0 +1,108 @@
+{
+  "S64": {
+    "cases": "ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722",
+    "exact": "f72ed153ab950ba25c395a467672c73690cfb77a002727566233f94040495dc8",
+    "streams": {
+      "c00": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 70073
+        },
+        "ref": "b05a48defdad7bf4e86cef16be8d1b4a2b3935b5aee2d3cf5791748665840ac3",
+        "rows": 437,
+        "sha": "cecab818c8be2255e84513b4a647d357fd8d2c13b7e6ec414cfa36d3f092cf65"
+      },
+      "c01": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 51224
+        },
+        "ref": "934665a3af86a34a58182b0ed4c23876313a109ed4e72c9330c2d9ca24bef33b",
+        "rows": 463,
+        "sha": "98626c3f80afa9ad945cfe2046035c5dc3bd6d8b62d6dee2615ec8fb780ec956"
+      },
+      "c02": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 33502
+        },
+        "ref": "1722994820ced1b3a86e7d22e479e27067a17001fc3e1386c7e93a8368654bea",
+        "rows": 503,
+        "sha": "a8f546e3e1c6925ed8f092b8cca458c3cdd824c2dca2b7c23e5f768c20783875"
+      },
+      "c03": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 56508
+        },
+        "ref": "037f33d1280bc415e4b7151e547cf38ecf61dc947933f05ed6cc780701a84315",
+        "rows": 427,
+        "sha": "7d9c2b238ec028f0aa6764a0f519e9f3b6ceada499d42b06c30eadb36f6cb867"
+      },
+      "c04": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 57976
+        },
+        "ref": "66ca5453cc7250a7766baab1ef8d707724cc3b73ca3bbc3875ad8e792bfd7d35",
+        "rows": 462,
+        "sha": "dae8bae8ff746eb797e07b66f949765fdaf5e6a744f1786bdfc83ac773b7e504"
+      },
+      "c05": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 17313
+        },
+        "ref": "1c316a6a6e9af16d467f338f75494f7338c88e06c8dc9dbec67c78c6c5666f13",
+        "rows": 462,
+        "sha": "d50dd35a98f5216c1b240fc9ad82d65d4492b2ac91e19a31e24fdd8bfd7e4e0d"
+      },
+      "c06": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 25140
+        },
+        "ref": "1e355304ca24e528f7c64bafdb9135b6eddb6430bb18e1dd583a27ba4756f4b5",
+        "rows": 400,
+        "sha": "166239df5ef415a1059d9464f239ca56450f52add9514715a62cfad4b0613e60"
+      },
+      "c07": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 5866
+        },
+        "ref": "127bcbe3d8f8ec414bb264dc797add602bdb8f4fc10e28fb86981b493f949996",
+        "rows": 372,
+        "sha": "25d3d9538a839886b1feb7cd0175fba37029de323dd232dbfcfcf879b939c5b7"
+      },
+      "wikidata": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 1033015
+        },
+        "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+        "rows": 431,
+        "sha": "e1a8cdca262365730d064d471b5f53b894ab3b6e8f68d3eac0a9ac3df9abeed0"
+      },
+      "wikidata-x4": {
+        "extra": {
+          "extent_consumed": 0,
+          "extent_written": 0,
+          "indexed_lines": 4132060
+        },
+        "ref": "9f669b9f70b2afbed29e03d7d4c09b8b93435a1e365aedc12d40e2734d76a0b6",
+        "rows": 1724,
+        "sha": "ec6f5a7d4ea52bd5956f3dbfb623b5d2dc517fc32e9adf1d9622e3a1e1a31300"
+      }
+    }
+  }
+}

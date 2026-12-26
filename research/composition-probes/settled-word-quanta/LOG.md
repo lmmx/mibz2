@@ -2487,3 +2487,245 @@ the spill-only case from the case with no redirect, and the
 incremental continuation, guard, path and CRC costs. Charge the
 extra heads and every restoration on a real refusal. No change
 to ordinary dictionary construction or allocation evidence.
+
+## F27b before the page replay, 09:42 UTC
+
+[Spill census](results/f27/spill-train.json) by original assignment
+order agrees across layouts. All 117 training Programs fit,
+at least 6,288 slots left below stop. 128 raw overflows cause
+2,769 visits. Another 503 appended edits would overflow if we
+still redirected. Keeping every edited short in its own head
+means 6,984 total short-head visits including 2,128 empty edits,
+0.05355% of 13,042,101 visits, in range. Peak logical arena
+180,830 bytes. The [c07](results/f27/spill-c07.json) and
+[c06](results/f27/spill-c06.json) upper bounds cover every
+Program too, 1.567% and 1.559% short heads. Most excess visits
+are width two. All such exposure is charged.
+
+**F27c before work accounting.** Reconstruct all page control
+paths, entered groups, early exits, tile closures, masked
+bridges, speculative and effective products for every original
+Program. Require exact agreement on Offset. Undo refusal on
+paper only where bounds fit. Compare short spill with and
+without redirect against an ideal fully packed counterfactual.
+Charge all extra copies, real page paths, exact suffix, changed
+outcomes and setup separately. Expect an additional 0.5–3.5
+percentage points of CRC read and product reduction on training,
+and at least 10 points of each on c07/c06. Expect fewer than
+8,000 additional fast exits on training, over one million on
+each external development chunk, and under 0.5% change to
+ordinary complete groups on training. Report every miss. Keep
+all other F27 splits private to the later check.
+
+## F26 S64 D extraction failure and F27c training, 09:44 UTC
+
+The S64 D compiler still peels one line and loops by two. It
+misses the three/four-control single-line forecast. The first
+extractor saw 42/131 paths. Its shared CFG helper iterated by
+adjacent instruction pairs, dropping the outgoing edge of the
+*last* instruction. In this binary the success site is after
+the return, ending in a direct jump from fecae to fec8c. All
+89 missing paths complete by that edge. Correct direct branches
+at the end of a symbol, never fall through to another symbol.
+Require the full path contract, the same call-free continuations,
+unchanged Offset in both layouts and all prior F23 paths. Do
+not change decoder binaries or pricing.
+
+The independent training replay agrees in D and J. Admitting
+all 117 Programs reduces reads by 45.379% and products by
+42.202%, +0.946 / +0.912 points in range. Spill alone raises
+grouped exits by 3,206 against ideal packing and loses 1,450
+ordinary groups. Without redirect these are 6,789 / 2,855.
+
+## F26 single loop and F27d, 09:52 UTC
+
+[S64 lowering](results/f26/s64-static.json) still has a peeled
+singleton and a two-line loop. The corrected extractor recovers
+131/131 paths in D. A fresh comparison of all ten old reports
+(six F23, two Offset and two D32Q) is identical. S64 saves one
+instruction per continued visit in D, two on a singleton and
+one on longer visits in J. It misses both page budgets. Charge
+the original conservative realization discount. Estimated held
+effect −0.01825 / −0.01511 ms. TB64 also passes both D tests.
+
+For training, repricing all Programs under ideal width packing
+recovers 0.06824 / 0.05635 ms before any spill charges. For
+c07 read 13.303% and product 11.894% gains versus stock, but
+1,139,117 extra exits if staying in place. Weighted exposure
+there matters. See [accounting](spill_base.py).
+
+**F27d before reference and allocation count.** Reprofile
+the unchanged a60552acc7 source with a safe observer. For every
+raw nonliteral short test exactly one band per code. In the
+ordinary accepted case expect pre-edit band multiplicity to
+equal final occurrences plus final replacements on every code.
+Compare all ordinary traces, both layouts, existing F2 original
+IDs wherever recorded. Predict at least 2/3 of training and
+1/2 of c07/c06 two-byte overflow visits on codes of multiplicity
+at least 8, and spare potential from at least 40 singleton
+two-byte codes per overflow block on average. Use only creation
+order and the current band width for an online decision. No
+future frequency, order statistic or held count may instruct it.
+Keep every scalar and malformed path correct even if a count
+has no relation to actual visits. No information crosses into
+the chase. This is unrelated to lockstep sibling exits, pair
+merges or a hash lookup. No timing. Compare aliasing empty and
+one-byte edits as well. Price every additional insertion test.
+
+## F26 through D32Q, and training prices in preparation, 10:00 UTC
+
+The [D32Q ledger](results/f26/d32q-exact.json) now covers both
+portable and AOT D/J, ten streams including c00 and x4, all
+width and page witnesses and the full malformed matrix. No
+disagreement. The combination D still misses the paper target,
+591,921 vs 2,105,823 fewer page slots. The held increment in D
+is −0.01831 ms. Finish the whole registered comparison.
+
+For c06, the [projection](results/f27/replay-c06.json) puts
+product savings at 12.608%, reads 14.010%, and 1,139,836 more
+fast exits on Stay. Thus the c06/c07 forecasts held. The
+[original ID ledger](results/f27/band-original.json) independently
+reconstructs pre-edit counts on training. It shows 1,970/2,050
+spilled pair visits on multiplicities ≥8 and 217 singleton
+two-byte codes on two affected blocks, both in range. Keeping
+128 spare cells for spans over two cuts raw spilled visits
+to 1,112 but increases spilled slots from 128 to 437.
+This is a coverage upper bound. Price the additional allocation
+branch at every insertion, and the resulting head cost.
+
+**F27e before detailed placement.** Before any new decoder
+implementation replay keeping edits, leaving them, bypassing
+empty appends, bypassing both empty and single-byte appends
+and reserving short addresses for frequent future arrivals.
+Compute exact page counts and source residues on training
+using only F2 pre-edit counts to plan online reservation. Expect
+the no-return zero case to promote 4,856 visits before exact
+suffix effects, the two-alias case 4,710. At most 5% should fall
+in the exact suffix. Expect some spare-slot rules to lower the
+number of exceptional visits yet increase the cost once every
+insertion pays the guard. Include the original failed-block
+traffic deficit in the accounting. Disallow a full 128 B copy
+of uninitialized bytes or a short class store beyond the legal
+address space. Never infer a program length or a stop from use
+count. Keep the original u16 stop and RLE1 identity on refusal.
+
+## F27e training results and F28 price rule, 10:06 UTC
+
+All 28 [placements](results/f27/placements-train.json) agree
+in D and J using the original F2 data. Empty predicts 4,856
+short-head visits with 136 in the exact suffix, both aliases
+4,710 and 132, as forecast. These use the true surviving byte
+of each one-byte edit, looked up in the independent oracle for
+the count. Implementations would see only the edit payload.
+The [page ledger](band_paths.py) uses real post-edit positions,
+including empty visits. A short travelling via a head can move
+a later LONG into, or out of, the exact suffix. CRC is unchanged.
+
+**F28 before ranking.** Expect the best training increment on
+the weaker layout in +0.005 to +0.060 ms. Start from Offset in
+F18. No credit for unsent work outside the selected subset.
+Compare all occupancy policies with the same native stop. Do
+not credit fewer allocations without an actual skipped entry.
+Charge the positive increase in page slots, exact suffix calls
+and work, full extra writes including overstore, all short head
+payloads and the newly necessary packed table pressure. Restore
+the original charges for any edit returns from a formerly
+abandoned block. Credit only the actual returns that disappear.
+Charge 60% of a miss per promoted visit on fast pages, 100%
+as adverse. Use the original 85% weighting on recoverable work.
+No assumed branch predictor effect of deleting the whole pass.
+Use the complete opportunity on newly admitted blocks for the
+optimistic ceiling. Reject any rule that would depend on using
+future frequencies, bypass the original refusal or have to
+modify an unsafe path.
+
+Use the smaller D/J training increment for selection. Rank by
+best representative of each distinct editing strategy. Caps,
+thresholds, branch spellings and handling empty alone versus
+both aliases are alternatives within a strategy. Break exact
+ties by lower peak storage then name. Take the strongest two
+strategies. Add a third if positive and within 0.025 ms of the
+best, or if it beats both in the full changed-outcome case.
+Require a concrete safe mechanism and a testable rollback.
+No second chance based on held. Fallback and the independent
+chunks are correctness and cost sensitivity, no positive credit
+against the Wikidata objective. The D reference has passed all
+three streams. Require J and exact rechecks of the full F2
+placement ledger before construction. One physical pin remains.
+
+## F23 final, F26 paths and F27d check, 10:18 UTC
+
+[All twelve](results/f23/exact.json) F23 builds agree on
+every input, witness and mutation. The [leader](PAGES.md)
+is LB64 on every split and layout, in range at +0.13384
+held incremental x4 ms. The full model then gives +0.840
+and +0.597 with stress −0.644 and −1.002. These compare
+with Offset, without assuming the separate Compact change.
+The F26 combination loses even more in J than D. A single
+extra instruction on the full short group consumes most of
+its proposed saving. [All six static comparisons](EXTENTS.md)
+are negative. Finish the remaining exact checks.
+
+At a60552acc7 the [observer](results/f27/band-checks.jsonl)
+matched every F2 training ID and all three streams D/J.
+c07 and c06 have 968,860 of 1,027,281 and 920,643 of
+974,367 pair overflow visits at multiplicity ≥8. Singleton
+pairs on affected Programs average 148 and 143. The three
+F27d forecasts hold. Reserving 256 coordinates for bands
+larger than four reduces exposures by more than 3/4 on both
+chunks. The [training replay](DECLINES.md) using the new
+observer independently reproduces the original projections.
+
+## F28 selection and F29 freeze, 10:18 UTC
+
+The [price ledger](SPILL-PRICES.md) and [audit](results/f28/audit.txt)
+price 59 policies in seven families. The two leading strategies
+on weaker training are Heads1024, +0.02349 ms, and OmitPair,
++0.00686 ms. The best meets the forecast. The next alternative
+Masked loses 0.00018 ms and cannot win under the higher exposure
+assumption. The cheapest reservation scheme loses 0.02453 ms.
+Build exactly Heads1024 and OmitPair. No combination with LB64
+or Compact in this round. The study's one submission remains
+#4101 at the original reviewed-candidate pin, awaiting review.
+
+**F29 before held placement and implementation.** Expect
+113–116 of 116 held Programs active with Heads1024, all
+116 with OmitPair, no decrease from the original 106. Predict
+0 to +4 percentage points in read and product coverage over
+Offset. Every guard must preserve original acceptance, exact
+edges and CRC on refusal, even when the real width or stop
+violates that prediction. Held is never used for selection.
+For external streams expect more than a hundred thousand fast
+short-head exits in at least half the c07 to c00 runs for
+OmitPair. Count their cost separately. No credit toward the
+Wikidata goal.
+
+Expect continuing groups, exact suffix, CRC, seed and insertion
+paths unchanged in cost, 61 / 63 slots for a full short group.
+Predict +3 to +10 slots per short head from the unused head.
+Predict the cap to lead and the best weaker held increment
+in −0.04 to +0.06 ms. Reproduce actual old and new page paths,
+heads, acceptance, use of empty and single byte codes and final
+marks for all Wikidata blocks. Use only charges in F28. Debit
+any excess over paper in preparation, hot loops, surrounding
+logic, earlier insertion, edit, redirection and CRC. Give no
+extra credit on a better result. Use full-unit debits before
+the unchanged conservative discount on savings. An unknown
+branch or missing cost prevents qualification. Retain the
+20% read and product gates. Require positive total and positive
+increment on both splits D/J. Report stress and the high miss
+case. No i9 performance inference from compiler output.
+
+Check both layouts, AOT and portable, all ten streams including
+x4, all 425 mutations and original boundary cases. Exercise
+short heads of width 0 through 16, repeated use, near-full
+bands, both sides of the cap, ordinary and exact suffix,
+rollback on a logical stop after aliases and cold retry.
+Keep the same refusal, error, bytes and CRC. No modification
+of unsafe code, no layout-specific tuning or chase field.
+The editor must remain independent of untrusted frequency.
+
+The [second F26 candidate](results/f26/s64-exact.json)
+also matched across ten streams and four builds. S64 counted
+1,033,015 lines on Wikidata without a new extent record.
+The combined variant is still under exact test.

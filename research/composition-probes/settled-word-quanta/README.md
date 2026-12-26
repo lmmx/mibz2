@@ -42,10 +42,16 @@ under adverse cost assumptions. The [sixth list](TILE-PRICES.md)
 prices fifty ways to shorten the CRC jumps and reduce tile
 closures. [Compact](HANDOFF.md) adds +0.059 / +0.070 ms
 on held D / J. A [seventh list](PAGE-PRICES.md) prices
-fifty ways to keep the view on the next group. Three are
-under test. The [next census](TAILS.md) isolates additional
-source accesses. All work after submission leaves the i9
-branch and decision rule fixed.
+fifty ways to keep the view on the next group. [LB64](PAGES.md)
+leads all four comparisons with +0.134 ms on held, relative
+to Offset. Its total estimate 0.840 / 0.597 ms turns negative
+under stress. These numbers cannot be added to Compact's.
+The [eighth list](TAIL-PRICES.md) prices 61 continuation
+strategies. All three compiled alternatives miss the static
+rule. The [ninth list](SPILL-PRICES.md) prices 59 ways to
+handle a full width class and to eliminate the second walk
+over RLE1 edits. Two proceed. All work after submission
+leaves the i9 branch and decision rule fixed.
 
 ## Start at the actual consumer
 
@@ -134,6 +140,8 @@ attempt. No reruns to obtain a pass, no release or production merge.
 23. [Which tail fields can travel with the head](TAILS.md)
 24. [Source metadata and counted tail prices](TAIL-PRICES.md)
 25. [Testing the span and counted tail](EXTENTS.md)
+26. [Recovery and known frequencies](DECLINES.md)
+27. [Fifty-nine overflow and edit prices](SPILL-PRICES.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

@@ -14,14 +14,16 @@ from stage import AOT, tree as old_tree
 def cfg(stream):
     steps = dict(stream)
     flow = {}
-    for (pc,op),(nxt,_) in zip(stream,stream[1:]):
+    # A terminal branch can return to an earlier epilogue. Only
+    # fallthrough needs another instruction inside this symbol.
+    for i,(pc,op) in enumerate(stream):
         successors = []
         if op.startswith("j"):
             t = op.split()[1]
             if re.fullmatch("[0-9a-f]+",t) and int(t,16) in steps:
                 successors.append(int(t,16))
-        if not op.startswith(("jmp","ret","ud2","int3")):
-            successors.append(nxt)
+        if i+1<len(stream) and not op.startswith(("jmp","ret","ud2","int3")):
+            successors.append(stream[i+1][0])
         flow[pc]=successors
     return steps,flow
 

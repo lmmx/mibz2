@@ -81,3 +81,63 @@ python3 "$p/tail_lowering.py" --arm Offset
 python3 "$p/tail_lowering.py" --arm D32Q --layout D J
 python3 "$p/tail_screen.py" --partial "$p/results/f26/d32q-routes.json"
 ```
+
+The [remaining D32Q checks](results/f26/d32q-exact.json) pass in
+both J configurations as well, including 376,152 actions and
+68,857 head records on Wikidata. D32Q stops on cost in both
+layouts.
+
+### S64
+
+The first extraction stopped with 42 of 131 paths. The S64 D
+symbol ends in a jump to an earlier epilogue. The previous
+adjacent-pair control-flow reader had skipped that last edge.
+[Five small controls](tail_regression.py) check the correction.
+All ten earlier reports matched fresh extractions, including
+[all 1,310 page paths](results/f26/regression.txt). On D, fecae
+returns to fec8c after feca9 installs success. All 89 previously
+missing paths reach that edge.
+
+The compiler still produced a two-line loop and a peeled odd
+line. S64 therefore misses the single-step prediction on this
+pair of builds. The [actual comparison](results/f26/s64-static.json)
+preserves the 61/63 short path. In D it saves one instruction
+per continued visit. J saves two on the one-line path, one
+otherwise. The following table includes setup.
+
+| S64 | Page slots saved, forecast | Counted | Extra prep slots | Increment | Stress total |
+|---|---:|---:|---:|---:|---:|
+| D train | 1,137,068 | 193,751 | 0 | −0.02027 | −0.652 |
+| J train | 1,137,068 | 250,888 | 0 | −0.01756 | −1.016 |
+| D held | 1,043,012 | 182,401 | 0 | −0.01825 | −0.848 |
+| J held | 1,043,012 | 248,238 | 0 | −0.01511 | −1.201 |
+
+The negative increments apply the 85% realization discount to
+the original gross opportunity and the full page shortfall as
+registered. Using the small net instruction count alone could
+suggest a saving. The conservative rule asks for enough evidence
+to withstand the overlap assumption.
+
+### Combined descriptor and counted loop
+
+The combined build misses as well. In D a one-line continuation
+saves one instruction and longer visits save two. In J small
+heads save one or two, and long entries save two to three,
+but the ordinary eight-short path grows from 63 to 64. That
+single instruction applies on every complete group and removes
+most of the gain. The 136-byte records still cost five extra
+instructions per populated head on D and ten on J.
+
+| D32Q_S64 | Page slots saved, forecast | Counted | Extra prep slots, budget | Counted | Increment | Stress total |
+|---|---:|---:|---:|---:|---:|---:|
+| D train | 2,105,823 | 591,921 | 87,830 | 158,165 | −0.01940 | −0.674 |
+| J train | 2,105,823 | 145,678 | 87,830 | 316,330 | −0.04800 | −1.084 |
+| D held | 1,955,017 | 549,236 | 87,800 | 158,505 | −0.01831 | −0.870 |
+| J held | 1,955,017 | 151,478 | 87,800 | 317,010 | −0.04486 | −1.267 |
+
+All six unobserved [builds](results/f26/arms.jsonl) and
+[paths](results/f26/routes.json) yield a negative increment
+in the [complete static comparison](results/f26/static.json).
+Best weaker held change was D32Q at −0.01662 ms. The forecast
+interval was −0.06 to +0.06 ms. The point estimates and ranking
+missed. Continue exactness testing before the final decision.

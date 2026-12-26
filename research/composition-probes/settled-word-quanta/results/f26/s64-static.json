@@ -1,0 +1,1258 @@
+[
+ {
+  "added": 11.206575175525918,
+  "after": {
+   "detail": {
+    "flush/four": 69,
+    "next/four": 152456,
+    "next/none": 1531096,
+    "next/stock": 275,
+    "segment/four": 22968,
+    "segment/none": 467370,
+    "segment/stock": 62,
+    "start": 8362,
+    "tail/four": 5559,
+    "tail/stock": 144
+   },
+   "stats": {
+    "calls": 56894,
+    "helpers": 0,
+    "stack": 751904
+   },
+   "total": 2188361
+  },
+  "arm": "S64",
+  "before": {
+   "detail": {
+    "flush/four": 69,
+    "next/four": 152456,
+    "next/none": 1531096,
+    "next/stock": 275,
+    "segment/four": 22968,
+    "segment/none": 467370,
+    "segment/stock": 62,
+    "start": 8362,
+    "tail/four": 5559,
+    "tail/stock": 144
+   },
+   "stats": {
+    "calls": 56894,
+    "helpers": 0,
+    "stack": 751904
+   },
+   "total": 2188361
+  },
+  "binary": "e68c5ef9f774bfde46757f88c0aef068c3f91efa4a40acbdf76f461f18b97a65",
+  "control": 0.930848522452294,
+  "current": {
+   "details": {
+    "enter/again": {
+     "branches": 371539,
+     "calls": 0,
+     "stack": 743078,
+     "total": 3821544
+    },
+    "enter/guard": {
+     "branches": 3260,
+     "calls": 326,
+     "stack": 4890,
+     "total": 29340
+    },
+    "enter/short": {
+     "branches": 2934,
+     "calls": 326,
+     "stack": 1630,
+     "total": 22820
+    },
+    "extension/again": {
+     "branches": 3610459,
+     "calls": 0,
+     "stack": 2720764,
+     "total": 24523658
+    },
+    "extension/empty": {
+     "branches": 2680,
+     "calls": 0,
+     "stack": 1480,
+     "total": 18992
+    },
+    "extension/guard": {
+     "branches": 1355,
+     "calls": 60,
+     "stack": 925,
+     "total": 9210
+    },
+    "extension/short": {
+     "branches": 76818,
+     "calls": 3269,
+     "stack": 46859,
+     "total": 519723
+    },
+    "head/again": {
+     "branches": 5186823,
+     "calls": 0,
+     "stack": 2876820,
+     "total": 35057076
+    },
+    "head/empty": {
+     "branches": 2054,
+     "calls": 0,
+     "stack": 474,
+     "total": 14852
+    },
+    "head/guard": {
+     "branches": 521,
+     "calls": 42,
+     "stack": 252,
+     "total": 3427
+    },
+    "head/short": {
+     "branches": 99057,
+     "calls": 7346,
+     "stack": 36730,
+     "total": 655104
+    },
+    "ordinary/again": {
+     "branches": 10404972,
+     "calls": 0,
+     "stack": 0,
+     "total": 70522588
+    },
+    "ordinary/empty": {
+     "branches": 66084,
+     "calls": 0,
+     "stack": 0,
+     "total": 418532
+    },
+    "ordinary/short": {
+     "branches": 548625,
+     "calls": 36575,
+     "stack": 73150,
+     "total": 3401475
+    }
+   },
+   "stat": {
+    "branches": 20377181,
+    "calls": 47944,
+    "stack": 6507052,
+    "total": 139018341
+   }
+  },
+  "debit": 0.12829187624568397,
+  "eligible": false,
+  "gain": -0.02026810236894505,
+  "layout": "D",
+  "loops": {
+   "first": [
+    -1,
+    -1
+   ],
+   "head": [
+    0,
+    0
+   ],
+   "later": [
+    -1,
+    -1
+   ],
+   "lines": [
+    48,
+    95,
+    105,
+    114,
+    117
+   ],
+   "short": 0,
+   "short_slots": 61
+  },
+  "paper": 0.024371846644172024,
+  "paper_ops": 1137068,
+  "paper_setup": 0,
+  "penalties": {
+   "emit": 0,
+   "joined": 0,
+   "jump": 0,
+   "literal insert": 0,
+   "long insert": 0,
+   "page_shortfall": 943317,
+   "regular": 0,
+   "seed": 0,
+   "selected insert": 0,
+   "setup_shortfall": 0,
+   "short insert": 0,
+   "swar insert": 0
+  },
+  "previous": {
+   "details": {
+    "enter/again": {
+     "branches": 371539,
+     "calls": 0,
+     "stack": 743078,
+     "total": 3821544
+    },
+    "enter/guard": {
+     "branches": 3260,
+     "calls": 326,
+     "stack": 4890,
+     "total": 29340
+    },
+    "enter/short": {
+     "branches": 2934,
+     "calls": 326,
+     "stack": 1630,
+     "total": 22820
+    },
+    "extension/again": {
+     "branches": 3800761,
+     "calls": 0,
+     "stack": 2911066,
+     "total": 24713960
+    },
+    "extension/empty": {
+     "branches": 2800,
+     "calls": 0,
+     "stack": 1600,
+     "total": 19112
+    },
+    "extension/guard": {
+     "branches": 1415,
+     "calls": 60,
+     "stack": 985,
+     "total": 9270
+    },
+    "extension/short": {
+     "branches": 80087,
+     "calls": 3269,
+     "stack": 50128,
+     "total": 522992
+    },
+    "head/again": {
+     "branches": 5186823,
+     "calls": 0,
+     "stack": 2876820,
+     "total": 35057076
+    },
+    "head/empty": {
+     "branches": 2054,
+     "calls": 0,
+     "stack": 474,
+     "total": 14852
+    },
+    "head/guard": {
+     "branches": 521,
+     "calls": 42,
+     "stack": 252,
+     "total": 3427
+    },
+    "head/short": {
+     "branches": 99057,
+     "calls": 7346,
+     "stack": 36730,
+     "total": 655104
+    },
+    "ordinary/again": {
+     "branches": 10404972,
+     "calls": 0,
+     "stack": 0,
+     "total": 70522588
+    },
+    "ordinary/empty": {
+     "branches": 66084,
+     "calls": 0,
+     "stack": 0,
+     "total": 418532
+    },
+    "ordinary/short": {
+     "branches": 548625,
+     "calls": 36575,
+     "stack": 73150,
+     "total": 3401475
+    }
+   },
+   "stat": {
+    "branches": 20570932,
+    "calls": 47944,
+    "stack": 6700803,
+    "total": 139212092
+   }
+  },
+  "products": 0.4128960286198796,
+  "read": 0.44432778414453,
+  "real_ops": 193751,
+  "removed": 13.823515229171003,
+  "setup": {
+   "detail": {
+    "entry": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "forecast": true,
+   "ops": {
+    "entry_head": 0,
+    "entry_head_tape": 0,
+    "entry_reuse": 0,
+    "entry_tape": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "total": 0
+  },
+  "split": "train",
+  "stress": -0.6523107270070483,
+  "total": 0.9105804200833489,
+  "verified": false
+ },
+ {
+  "added": 10.899240799280484,
+  "after": {
+   "detail": {
+    "flush/four": 207,
+    "next/four": 144963,
+    "next/none": 1471930,
+    "next/stock": 165,
+    "segment/four": 19404,
+    "segment/none": 439920,
+    "start": 7844,
+    "tail/four": 5202,
+    "tail/stock": 48
+   },
+   "stats": {
+    "calls": 54340,
+    "helpers": 0,
+    "stack": 717951
+   },
+   "total": 2089683
+  },
+  "arm": "S64",
+  "before": {
+   "detail": {
+    "flush/four": 207,
+    "next/four": 144963,
+    "next/none": 1471930,
+    "next/stock": 165,
+    "segment/four": 19404,
+    "segment/none": 439920,
+    "start": 7844,
+    "tail/four": 5202,
+    "tail/stock": 48
+   },
+   "stats": {
+    "calls": 54340,
+    "helpers": 0,
+    "stack": 717951
+   },
+   "total": 2089683
+  },
+  "binary": "e68c5ef9f774bfde46757f88c0aef068c3f91efa4a40acbdf76f461f18b97a65",
+  "control": 0.7057341709925282,
+  "current": {
+   "details": {
+    "enter/again": {
+     "branches": 355649,
+     "calls": 0,
+     "stack": 711298,
+     "total": 3658104
+    },
+    "enter/guard": {
+     "branches": 2860,
+     "calls": 286,
+     "stack": 4290,
+     "total": 25740
+    },
+    "enter/short": {
+     "branches": 2502,
+     "calls": 278,
+     "stack": 1390,
+     "total": 19460
+    },
+    "extension/again": {
+     "branches": 3381719,
+     "calls": 0,
+     "stack": 2558855,
+     "total": 22789173
+    },
+    "extension/empty": {
+     "branches": 1781,
+     "calls": 0,
+     "stack": 987,
+     "total": 12617
+    },
+    "extension/guard": {
+     "branches": 1324,
+     "calls": 57,
+     "stack": 877,
+     "total": 9070
+    },
+    "extension/short": {
+     "branches": 67699,
+     "calls": 2910,
+     "stack": 41639,
+     "total": 454882
+    },
+    "head/again": {
+     "branches": 5089734,
+     "calls": 0,
+     "stack": 2810810,
+     "total": 34358047
+    },
+    "head/empty": {
+     "branches": 1703,
+     "calls": 0,
+     "stack": 393,
+     "total": 12314
+    },
+    "head/guard": {
+     "branches": 506,
+     "calls": 40,
+     "stack": 240,
+     "total": 3324
+    },
+    "head/short": {
+     "branches": 97375,
+     "calls": 7194,
+     "stack": 35970,
+     "total": 643080
+    },
+    "ordinary/again": {
+     "branches": 9966294,
+     "calls": 0,
+     "stack": 0,
+     "total": 67549326
+    },
+    "ordinary/empty": {
+     "branches": 63132,
+     "calls": 0,
+     "stack": 0,
+     "total": 399836
+    },
+    "ordinary/short": {
+     "branches": 527010,
+     "calls": 35134,
+     "stack": 70268,
+     "total": 3267462
+    }
+   },
+   "stat": {
+    "branches": 19559288,
+    "calls": 45899,
+    "stack": 6237017,
+    "total": 133202435
+   }
+  },
+  "debit": 0.11805197322935185,
+  "eligible": false,
+  "gain": -0.018250848086523774,
+  "layout": "D",
+  "loops": {
+   "first": [
+    -1,
+    -1
+   ],
+   "head": [
+    0,
+    0
+   ],
+   "later": [
+    -1,
+    -1
+   ],
+   "lines": [
+    48,
+    95,
+    105,
+    114,
+    117
+   ],
+   "short": 0,
+   "short_slots": 61
+  },
+  "paper": 0.02282606356267536,
+  "paper_ops": 1043012,
+  "paper_setup": 0,
+  "penalties": {
+   "emit": 0,
+   "joined": 0,
+   "jump": 0,
+   "literal insert": 0,
+   "long insert": 0,
+   "page_shortfall": 860611,
+   "regular": 0,
+   "seed": 0,
+   "selected insert": 0,
+   "setup_shortfall": 0,
+   "short insert": 0,
+   "swar insert": 0
+  },
+  "previous": {
+   "details": {
+    "enter/again": {
+     "branches": 355649,
+     "calls": 0,
+     "stack": 711298,
+     "total": 3658104
+    },
+    "enter/guard": {
+     "branches": 2860,
+     "calls": 286,
+     "stack": 4290,
+     "total": 25740
+    },
+    "enter/short": {
+     "branches": 2502,
+     "calls": 278,
+     "stack": 1390,
+     "total": 19460
+    },
+    "extension/again": {
+     "branches": 3561073,
+     "calls": 0,
+     "stack": 2738209,
+     "total": 22968527
+    },
+    "extension/empty": {
+     "branches": 1861,
+     "calls": 0,
+     "stack": 1067,
+     "total": 12697
+    },
+    "extension/guard": {
+     "branches": 1381,
+     "calls": 57,
+     "stack": 934,
+     "total": 9127
+    },
+    "extension/short": {
+     "branches": 70609,
+     "calls": 2910,
+     "stack": 44549,
+     "total": 457792
+    },
+    "head/again": {
+     "branches": 5089734,
+     "calls": 0,
+     "stack": 2810810,
+     "total": 34358047
+    },
+    "head/empty": {
+     "branches": 1703,
+     "calls": 0,
+     "stack": 393,
+     "total": 12314
+    },
+    "head/guard": {
+     "branches": 506,
+     "calls": 40,
+     "stack": 240,
+     "total": 3324
+    },
+    "head/short": {
+     "branches": 97375,
+     "calls": 7194,
+     "stack": 35970,
+     "total": 643080
+    },
+    "ordinary/again": {
+     "branches": 9966294,
+     "calls": 0,
+     "stack": 0,
+     "total": 67549326
+    },
+    "ordinary/empty": {
+     "branches": 63132,
+     "calls": 0,
+     "stack": 0,
+     "total": 399836
+    },
+    "ordinary/short": {
+     "branches": 527010,
+     "calls": 35134,
+     "stack": 70268,
+     "total": 3267462
+    }
+   },
+   "stat": {
+    "branches": 19741689,
+    "calls": 45899,
+    "stack": 6419418,
+    "total": 133384836
+   }
+  },
+  "products": 0.3600996884141461,
+  "read": 0.3936001821678399,
+  "real_ops": 182401,
+  "removed": 12.875016474053979,
+  "setup": {
+   "detail": {
+    "entry": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "forecast": true,
+   "ops": {
+    "entry_head": 0,
+    "entry_head_tape": 0,
+    "entry_reuse": 0,
+    "entry_tape": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "total": 0
+  },
+  "split": "held",
+  "stress": -0.847739337893529,
+  "total": 0.6874833229060044,
+  "verified": false
+ },
+ {
+  "added": 11.878002290551006,
+  "after": {
+   "detail": {
+    "flush/four": 73,
+    "next/four": 165376,
+    "next/none": 1651972,
+    "next/stock": 300,
+    "segment/four": 24708,
+    "segment/none": 498528,
+    "segment/stock": 67,
+    "start": 8588,
+    "tail/four": 5777,
+    "tail/stock": 150
+   },
+   "stats": {
+    "calls": 56894,
+    "helpers": 0,
+    "stack": 751904
+   },
+   "total": 2355539
+  },
+  "arm": "S64",
+  "before": {
+   "detail": {
+    "flush/four": 73,
+    "next/four": 165376,
+    "next/none": 1651972,
+    "next/stock": 300,
+    "segment/four": 24708,
+    "segment/none": 498528,
+    "segment/stock": 67,
+    "start": 8588,
+    "tail/four": 5777,
+    "tail/stock": 150
+   },
+   "stats": {
+    "calls": 56894,
+    "helpers": 0,
+    "stack": 751904
+   },
+   "total": 2355539
+  },
+  "binary": "04f812ed044a24315465dac6d0d73003ee2cdb68d20f921095c137431a2b2dda",
+  "control": 0.6816082790037541,
+  "current": {
+   "details": {
+    "enter/again": {
+     "branches": 371539,
+     "calls": 0,
+     "stack": 743078,
+     "total": 3874621
+    },
+    "enter/guard": {
+     "branches": 3260,
+     "calls": 326,
+     "stack": 4890,
+     "total": 29992
+    },
+    "enter/short": {
+     "branches": 2934,
+     "calls": 326,
+     "stack": 1630,
+     "total": 23472
+    },
+    "extension/again": {
+     "branches": 3610459,
+     "calls": 0,
+     "stack": 2720764,
+     "total": 25246614
+    },
+    "extension/empty": {
+     "branches": 2680,
+     "calls": 0,
+     "stack": 1480,
+     "total": 19592
+    },
+    "extension/guard": {
+     "branches": 1355,
+     "calls": 60,
+     "stack": 925,
+     "total": 9503
+    },
+    "extension/short": {
+     "branches": 76818,
+     "calls": 3269,
+     "stack": 46859,
+     "total": 537021
+    },
+    "head/again": {
+     "branches": 5186823,
+     "calls": 0,
+     "stack": 2876820,
+     "total": 35932244
+    },
+    "head/empty": {
+     "branches": 2054,
+     "calls": 0,
+     "stack": 474,
+     "total": 15326
+    },
+    "head/guard": {
+     "branches": 521,
+     "calls": 42,
+     "stack": 252,
+     "total": 3539
+    },
+    "head/short": {
+     "branches": 99057,
+     "calls": 7346,
+     "stack": 36730,
+     "total": 677221
+    },
+    "ordinary/again": {
+     "branches": 10404972,
+     "calls": 0,
+     "stack": 0,
+     "total": 72834804
+    },
+    "ordinary/empty": {
+     "branches": 66084,
+     "calls": 0,
+     "stack": 0,
+     "total": 429546
+    },
+    "ordinary/short": {
+     "branches": 548625,
+     "calls": 36575,
+     "stack": 73150,
+     "total": 3511200
+    }
+   },
+   "stat": {
+    "branches": 20377181,
+    "calls": 47944,
+    "stack": 6507052,
+    "total": 143144695
+   }
+  },
+  "debit": 0.12052119795508853,
+  "eligible": false,
+  "gain": -0.017564246966401242,
+  "layout": "J",
+  "loops": {
+   "first": [
+    -2,
+    -2
+   ],
+   "head": [
+    0,
+    0
+   ],
+   "later": [
+    -1,
+    -1
+   ],
+   "lines": [
+    49,
+    98,
+    108,
+    117,
+    120
+   ],
+   "short": 0,
+   "short_slots": 63
+  },
+  "paper": 0.024371846644172024,
+  "paper_ops": 1137068,
+  "paper_setup": 0,
+  "penalties": {
+   "emit": 0,
+   "joined": 0,
+   "jump": 0,
+   "literal insert": 0,
+   "long insert": 0,
+   "page_shortfall": 886180,
+   "regular": 0,
+   "seed": 0,
+   "selected insert": 0,
+   "setup_shortfall": 0,
+   "short insert": 0,
+   "swar insert": 0
+  },
+  "previous": {
+   "details": {
+    "enter/again": {
+     "branches": 371539,
+     "calls": 0,
+     "stack": 743078,
+     "total": 3874621
+    },
+    "enter/guard": {
+     "branches": 3260,
+     "calls": 326,
+     "stack": 4890,
+     "total": 29992
+    },
+    "enter/short": {
+     "branches": 2934,
+     "calls": 326,
+     "stack": 1630,
+     "total": 23472
+    },
+    "extension/again": {
+     "branches": 3800761,
+     "calls": 0,
+     "stack": 2911066,
+     "total": 25493196
+    },
+    "extension/empty": {
+     "branches": 2800,
+     "calls": 0,
+     "stack": 1600,
+     "total": 19728
+    },
+    "extension/guard": {
+     "branches": 1415,
+     "calls": 60,
+     "stack": 985,
+     "total": 9574
+    },
+    "extension/short": {
+     "branches": 80087,
+     "calls": 3269,
+     "stack": 50128,
+     "total": 541120
+    },
+    "head/again": {
+     "branches": 5186823,
+     "calls": 0,
+     "stack": 2876820,
+     "total": 35932244
+    },
+    "head/empty": {
+     "branches": 2054,
+     "calls": 0,
+     "stack": 474,
+     "total": 15326
+    },
+    "head/guard": {
+     "branches": 521,
+     "calls": 42,
+     "stack": 252,
+     "total": 3539
+    },
+    "head/short": {
+     "branches": 99057,
+     "calls": 7346,
+     "stack": 36730,
+     "total": 677221
+    },
+    "ordinary/again": {
+     "branches": 10404972,
+     "calls": 0,
+     "stack": 0,
+     "total": 72834804
+    },
+    "ordinary/empty": {
+     "branches": 66084,
+     "calls": 0,
+     "stack": 0,
+     "total": 429546
+    },
+    "ordinary/short": {
+     "branches": 548625,
+     "calls": 36575,
+     "stack": 73150,
+     "total": 3511200
+    }
+   },
+   "stat": {
+    "branches": 20570932,
+    "calls": 47944,
+    "stack": 6700803,
+    "total": 143395583
+   }
+  },
+  "products": 0.4128960286198796,
+  "read": 0.44432778414453,
+  "real_ops": 250888,
+  "removed": 13.7864151956555,
+  "setup": {
+   "detail": {
+    "entry": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "forecast": true,
+   "ops": {
+    "entry_head": 0,
+    "entry_head_tape": 0,
+    "entry_reuse": 0,
+    "entry_tape": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "total": 0
+  },
+  "split": "train",
+  "stress": -1.0155745985206153,
+  "total": 0.6640440320373528,
+  "verified": false
+ },
+ {
+  "added": 11.554523718476398,
+  "after": {
+   "detail": {
+    "flush/four": 219,
+    "next/four": 157248,
+    "next/none": 1588135,
+    "next/stock": 180,
+    "segment/four": 20874,
+    "segment/none": 469248,
+    "start": 8056,
+    "tail/four": 5406,
+    "tail/stock": 50
+   },
+   "stats": {
+    "calls": 54340,
+    "helpers": 0,
+    "stack": 717951
+   },
+   "total": 2249416
+  },
+  "arm": "S64",
+  "before": {
+   "detail": {
+    "flush/four": 219,
+    "next/four": 157248,
+    "next/none": 1588135,
+    "next/stock": 180,
+    "segment/four": 20874,
+    "segment/none": 469248,
+    "start": 8056,
+    "tail/four": 5406,
+    "tail/stock": 50
+   },
+   "stats": {
+    "calls": 54340,
+    "helpers": 0,
+    "stack": 717951
+   },
+   "total": 2249416
+  },
+  "binary": "04f812ed044a24315465dac6d0d73003ee2cdb68d20f921095c137431a2b2dda",
+  "control": 0.46308068454038676,
+  "current": {
+   "details": {
+    "enter/again": {
+     "branches": 355649,
+     "calls": 0,
+     "stack": 711298,
+     "total": 3708911
+    },
+    "enter/guard": {
+     "branches": 2860,
+     "calls": 286,
+     "stack": 4290,
+     "total": 26312
+    },
+    "enter/short": {
+     "branches": 2502,
+     "calls": 278,
+     "stack": 1390,
+     "total": 20016
+    },
+    "extension/again": {
+     "branches": 3381719,
+     "calls": 0,
+     "stack": 2558855,
+     "total": 23469772
+    },
+    "extension/empty": {
+     "branches": 1781,
+     "calls": 0,
+     "stack": 987,
+     "total": 13017
+    },
+    "extension/guard": {
+     "branches": 1324,
+     "calls": 57,
+     "stack": 877,
+     "total": 9358
+    },
+    "extension/short": {
+     "branches": 67699,
+     "calls": 2910,
+     "stack": 41639,
+     "total": 470155
+    },
+    "head/again": {
+     "branches": 5089734,
+     "calls": 0,
+     "stack": 2810810,
+     "total": 35220663
+    },
+    "head/empty": {
+     "branches": 1703,
+     "calls": 0,
+     "stack": 393,
+     "total": 12707
+    },
+    "head/guard": {
+     "branches": 506,
+     "calls": 40,
+     "stack": 240,
+     "total": 3433
+    },
+    "head/short": {
+     "branches": 97375,
+     "calls": 7194,
+     "stack": 35970,
+     "total": 664822
+    },
+    "ordinary/again": {
+     "branches": 9966294,
+     "calls": 0,
+     "stack": 0,
+     "total": 69764058
+    },
+    "ordinary/empty": {
+     "branches": 63132,
+     "calls": 0,
+     "stack": 0,
+     "total": 410358
+    },
+    "ordinary/short": {
+     "branches": 527010,
+     "calls": 35134,
+     "stack": 70268,
+     "total": 3372864
+    }
+   },
+   "stat": {
+    "branches": 19559288,
+    "calls": 45899,
+    "stack": 6237017,
+    "total": 137166446
+   }
+  },
+  "debit": 0.109020961818272,
+  "eligible": false,
+  "gain": -0.01510845200718336,
+  "layout": "J",
+  "loops": {
+   "first": [
+    -2,
+    -2
+   ],
+   "head": [
+    0,
+    0
+   ],
+   "later": [
+    -1,
+    -1
+   ],
+   "lines": [
+    49,
+    98,
+    108,
+    117,
+    120
+   ],
+   "short": 0,
+   "short_slots": 63
+  },
+  "paper": 0.022826063562661147,
+  "paper_ops": 1043012,
+  "paper_setup": 0,
+  "penalties": {
+   "emit": 0,
+   "joined": 0,
+   "jump": 0,
+   "literal insert": 0,
+   "long insert": 0,
+   "page_shortfall": 794774,
+   "regular": 0,
+   "seed": 0,
+   "selected insert": 0,
+   "setup_shortfall": 0,
+   "short insert": 0,
+   "swar insert": 0
+  },
+  "previous": {
+   "details": {
+    "enter/again": {
+     "branches": 355649,
+     "calls": 0,
+     "stack": 711298,
+     "total": 3708911
+    },
+    "enter/guard": {
+     "branches": 2860,
+     "calls": 286,
+     "stack": 4290,
+     "total": 26312
+    },
+    "enter/short": {
+     "branches": 2502,
+     "calls": 278,
+     "stack": 1390,
+     "total": 20016
+    },
+    "extension/again": {
+     "branches": 3561073,
+     "calls": 0,
+     "stack": 2738209,
+     "total": 23713997
+    },
+    "extension/empty": {
+     "branches": 1861,
+     "calls": 0,
+     "stack": 1067,
+     "total": 13118
+    },
+    "extension/guard": {
+     "branches": 1381,
+     "calls": 57,
+     "stack": 934,
+     "total": 9426
+    },
+    "extension/short": {
+     "branches": 70609,
+     "calls": 2910,
+     "stack": 44549,
+     "total": 473999
+    },
+    "head/again": {
+     "branches": 5089734,
+     "calls": 0,
+     "stack": 2810810,
+     "total": 35220663
+    },
+    "head/empty": {
+     "branches": 1703,
+     "calls": 0,
+     "stack": 393,
+     "total": 12707
+    },
+    "head/guard": {
+     "branches": 506,
+     "calls": 40,
+     "stack": 240,
+     "total": 3433
+    },
+    "head/short": {
+     "branches": 97375,
+     "calls": 7194,
+     "stack": 35970,
+     "total": 664822
+    },
+    "ordinary/again": {
+     "branches": 9966294,
+     "calls": 0,
+     "stack": 0,
+     "total": 69764058
+    },
+    "ordinary/empty": {
+     "branches": 63132,
+     "calls": 0,
+     "stack": 0,
+     "total": 410358
+    },
+    "ordinary/short": {
+     "branches": 527010,
+     "calls": 35134,
+     "stack": 70268,
+     "total": 3372864
+    }
+   },
+   "stat": {
+    "branches": 19741689,
+    "calls": 45899,
+    "stack": 6419418,
+    "total": 137414684
+   }
+  },
+  "products": 0.3600996884141461,
+  "read": 0.3936001821678399,
+  "real_ops": 248238,
+  "removed": 12.84196242502098,
+  "setup": {
+   "detail": {
+    "entry": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "forecast": true,
+   "ops": {
+    "entry_head": 0,
+    "entry_head_tape": 0,
+    "entry_reuse": 0,
+    "entry_tape": 0,
+    "hole": 0,
+    "hole_end": 0,
+    "new": 0,
+    "new_end": 0,
+    "retained": 0,
+    "retained_end": 0,
+    "small": 0,
+    "small_end": 0
+   },
+   "total": 0
+  },
+  "split": "held",
+  "stress": -1.201087091140863,
+  "total": 0.4479722325332034,
+  "verified": false
+ }
+]
