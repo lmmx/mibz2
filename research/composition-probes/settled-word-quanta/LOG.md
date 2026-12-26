@@ -555,3 +555,42 @@ the ordinary kernel route and explicit vector registers. No claim
 of deployable acceleration from ISA-enabled source alone. Reject
 a new design without paid margin in both layouts, representation
 of all edits and capacity failures, and joint copy/scan work removed.
+
+## F8 result and F8a admission test, 04:24 UTC
+
+[Results and denominators](QUANTA.md). Both input layouts identical.
+The 8-byte unbiased token covers 114/117 training Programs strictly,
+but only by redirecting final edits. The tape fits in 16 bits on 111.
+The 10-bit ordinal cut and destination view forecasts hold. Misses
+are short duplicates (47.85%), one additional group at 128 (29.75%),
+and flush-bounded empty gaps (8.39%). No per-short hash proposed.
+The corrected F7 AC8J verification matrix completed, with every
+counter and corpus witness identical across all four builds. Await
+the last DB8J static J rebuild.
+
+**F8a.** Before ranking, count strict *joint* coverage. The latest
+LONG start fitting is weaker than the entire tape fitting. An 8-byte
+aligned token can also address payload directly beyond the short
+prefix with a u16 length stored just before it. Price this both with
+a 14-bit and a 15-bit view limit, real stop and retry, and with wider
+cells to cover more bytes. Test alternatives with a fixed head per
+entry, a 16-bit offset (byte or cell units), and an exact length in
+the token's upper bits through the head. Include all unused records
+and bound appended suffix, input and output guards independently.
+Inspect strict group counts including clipped tails and real eligible
+CRC geometry for pricing. No candidate implementation.
+
+**Forecast and rule.** Only training data. In both layouts, require
+agreement on every input. Expect 100–110 blocks to fit both unbiased
+8-byte cells and a 16-bit tape start. Expect ≥90 blocks to fit an
+8-byte-cell direct start plus header with a 14-bit ID guard, and
+≥105 using the actual wire up to 15 bits. A 128-byte head at a
+fixed stride should clear the actual wire for fewer than 90 blocks
+on a 15-bit guard. With just 32 cells per width, expect at least
+75 blocks to fit all the exact 17–128 classes, all LONGs above
+them and the fallback suffix under the actual stop. At least 97%
+of training shorts should enter the full-view eight-way loop when
+the certificate holds. Require exact agreement of groups plus all
+exits with visited codes and no speculative credit outside admitted
+blocks. Use these results to price ≥20 choices on paper. Recheck
+both old and new guards on real decoder code for any shortlist.
