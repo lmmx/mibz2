@@ -11,4 +11,4 @@ question = "Can the stable strip ordinals from the direct front supply eliminati
 draws_on = ["research/composition-probes/rank-gap-streams@935239c7f9eabd1a01b87fd8a29988d78bde0fb6", "research/composition-probes/program-retained-ranks@935239c7f9eabd1a01b87fd8a29988d78bde0fb6"]
 checkpoint = "research/stable-strip-positions"
 base = "935239c7f9eabd1a01b87fd8a29988d78bde0fb6"
-released = false
+released = true
