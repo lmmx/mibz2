@@ -107,3 +107,11 @@ Both `elim-branch` and `spell-branch` implement `KERNEL_BENCH_COUNTER_ARM` + `Kb
   - Track P: `baseline: "P6"`, `variants: ["P0", "P6", "PB6", "PB8"]`
   - Track T: `baseline: "T5"`, `variants: ["T0", "T5", "TB6", "TB7", "TB8"]`
 - **Decision rule (frozen before i9 execution):** Every variant must pass 233/233 Open Wikidata exactness in both `default` and `jcc32`. Advance to production track (amending or following `#3724` and `hot-loop-chain-spelling-production`) if paired median vs the existing keeper (`V6` / `P6` / `T5`) is `<= 0.96` (`>= 4%` additive gain) in both builds on the physical i9-10900K with `branch-misses` and Top-Down `BadSpec%` falling in the expected direction.
+
+## Readback, 23 December 2026
+
+[The verified grid and structural account](../../research/explorations/branch-misprediction/SPELL-TAIL.md)
+compare the two recorded criteria. BM11 and PB6 clear both. An exact
+first-return count explains why the PB8 128-byte threshold has
+different source-level costs across blocks. The [checker](../../research/explorations/branch-misprediction/validate.py)
+also reconciles the three published Wikidata LONG totals.

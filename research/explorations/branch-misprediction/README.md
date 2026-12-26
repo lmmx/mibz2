@@ -40,3 +40,26 @@ TOUR=~/.cache/mibz2/kernel-bench/82f65ace0731/tour.dump
 cargo run --release --manifest-path research/explorations/branch-misprediction/elim-branch/Cargo.toml -- "$DUMP" 21 A,V6,BM8,BM11,BM12,BM13
 cargo run --release --manifest-path research/explorations/branch-misprediction/spell-branch/Cargo.toml -- "$PROG" "$TOUR" 21
 ```
+
+## 23 December extension, frozen before computing structural comparisons
+
+At 0164e72d0a7fc7e0924d649e4dd2917b80239f30, finish the registered i9
+readback under its original decision rule. Check a second question about its
+copy branches. Can the number of LONG and 64-byte-loop trips be obtained
+without walking retained edges? Which work can that actually remove?
+Keep the three pre-existing ×1 counts separate (sweep, tour counter,
+Program dump). Require exact pre-edit agreement with the length sweep and
+test edited counts against the P histogram. Check small examples, all ×1
+blocks, the consecutive distinct windows [0,32), [1100,1132), [2200,2232),
+[3400,3432), and the five cost-map guards, split by the cost-map 10T
+Open route. No fitting, timing or change to any decoder or frozen verdict.
+Compare a strip calculation and a seal-time calculation to all-row
+counting. Price only via plan.py. Stop at a checked explanation and a
+charged screen of unrolling through 128 bytes against the 64-byte copy
+loop, no adoption from counts. One local census, plus repairs, one Lean
+build and proof checks, at most 70 minutes total, no workstation requests.
+
+[Completed readback and structural study](SPELL-TAIL.md) with the
+[Lean first-return proofs](SpellTail.lean), the two i9 verdicts,
+the reconciliation of all three LONG totals and a charged screen of
+the 64/128-byte copy decision.
