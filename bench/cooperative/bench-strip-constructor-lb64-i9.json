@@ -43,7 +43,7 @@
     "research/composition-probes/strip-constructor-lb64-i9/patches/h81.patch": "10a8d285996734b9f8262c299b78b5cf40f9e38e65758bce6d1eba9c36c23ca5",
     "research/composition-probes/strip-constructor-lb64-i9/patches/b2v9.patch": "95076854acc4473b16db6cc428d4aa20772b71e1a86833bba5dff0549063f83b",
     "research/composition-probes/strip-constructor-lb64-i9/patches/lb64.patch": "742eeca90fc0353ea386b9d576e6642ff3ba30738951efc02772652f56332f15",
-    "research/composition-probes/strip-constructor-lb64-i9/i9/arms.py": "ca3ef403251b0743cee16b80b84f31524516db0dd9642b7b24b7e0ab06ad712a",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/arms.py": "760630b53611124dc0801cf190ff69b8911d053a2f7070725b7b89fababefb09",
     "research/composition-probes/strip-constructor-lb64-i9/i9/score.py": "d7b5fc47ea0c89e9a062b75f0b0b403fab50dfb068c4945c90d40f28c8225e76",
     "research/composition-probes/strip-constructor-lb64-i9/i9/validate.py": "0437afd77a7549ea20733e58a6babf3ff44cb22892b83b8b483959bb3408788c"
   },

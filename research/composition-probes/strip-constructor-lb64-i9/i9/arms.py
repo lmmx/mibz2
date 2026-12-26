@@ -108,7 +108,7 @@ def joined():
 def window():
     """The blocks' own bits after a new header, then the end marker and their combined CRC."""
     fetched(C06.split(":")[0], "bench-data")
-    bits = int.from_bytes(git("cat-file", "blob", C06)[:C06_BYTES], "big")
+    bits = int.from_bytes(git("cat-file", "-p", C06)[:C06_BYTES], "big")
     bits = (bits >> (8 * C06_BYTES - C06_FIRST_BIT - C06_BITS)) & ((1 << C06_BITS) - 1)
     size = 32 + C06_BITS + 80
     stream = (int.from_bytes(b"BZh9", "big") << (C06_BITS + 80)) | (bits << 80) | (0x177245385090 << 32) | C06_CRC
