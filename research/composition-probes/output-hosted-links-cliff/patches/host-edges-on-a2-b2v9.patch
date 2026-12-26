@@ -1,0 +1,394 @@
+diff --git a/tmp/oc-work/src-a2-b2v9/src/open/endpoint/out_scratch_flat.rs b/tmp/oc-work/src-host-a2-b2v9/src/open/endpoint/out_scratch_flat.rs
+index 602982034..0ee17918b 100644
+--- a/tmp/oc-work/src-a2-b2v9/src/open/endpoint/out_scratch_flat.rs
++++ b/tmp/oc-work/src-host-a2-b2v9/src/open/endpoint/out_scratch_flat.rs
+@@ -501,6 +501,22 @@ impl Kernel {
+         thick: &[u32; 256],
+         stats: &mut Counts,
+         scratch_out: &mut [u8],
++    ) -> Option<[usize; 256]> {
++        self.induced_position_edges_in(strips, n, m, thin, thick, stats, scratch_out, None)
++    }
++
++    #[cfg(feature = "retained-ranks")]
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn induced_position_edges_in(
++        &mut self,
++        strips: &[u32],
++        n: u32,
++        m: u32,
++        thin: &[u32; 256],
++        thick: &[u32; 256],
++        stats: &mut Counts,
++        scratch_out: &mut [u8],
++        host: Option<&mut [u32]>,
+     ) -> Option<[usize; 256]> {
+         let ns = strips.len() / 3;
+         if self.wide(ns) {
+@@ -508,7 +524,7 @@ impl Kernel {
+         }
+         self.rle_meta.reset();
+         let most = Self::nodes_most(ns);
+-        let res = self.induced_out_scratch_flat_with::<Narrow>(
++        let res = self.induced_out_scratch_flat_with_in::<Narrow>(
+             ns,
+             n,
+             thin,
+@@ -516,6 +532,7 @@ impl Kernel {
+             most,
+             scratch_out,
+             Some((m, thick, Some(strips))),
++            host,
+         );
+         if res.is_none() {
+             self.rle_meta.reset();
+@@ -534,6 +551,25 @@ impl Kernel {
+         most: usize,
+         scratch_out: &mut [u8],
+         #[cfg(feature = "retained-ranks")] rank: Option<Retained<'_>>,
++    ) -> Option<[usize; 256]> {
++        self.induced_out_scratch_flat_with_in::<L>(
++            ns, n, thin, stats, most, scratch_out,
++            #[cfg(feature = "retained-ranks")] rank,
++            None,
++        )
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    fn induced_out_scratch_flat_with_in<L: Links>(
++        &mut self,
++        ns: usize,
++        n: u32,
++        thin: &[u32; 256],
++        stats: &mut Counts,
++        most: usize,
++        scratch_out: &mut [u8],
++        #[cfg(feature = "retained-ranks")] rank: Option<Retained<'_>>,
++        host: Option<&mut [u32]>,
+     ) -> Option<[usize; 256]> {
+         let tape = FlatSlice::create(scratch_out)?;
+         let Kernel {
+@@ -548,6 +584,10 @@ impl Kernel {
+             elim_avx2,
+             ..
+         } = self;
++        let edges: &mut [u32] = match host {
++            Some(h) => h,
++            None => edges.as_mut_slice(),
++        };
+         let collect_meta = rle_meta.enabled;
+         let nodes_words = L::STRIDE * most;
+         #[cfg(feature = "retained-ranks")]
+diff --git a/tmp/oc-work/src-a2-b2v9/src/open/interval_rle.rs b/tmp/oc-work/src-host-a2-b2v9/src/open/interval_rle.rs
+index 72d85c322..804536fb3 100644
+--- a/tmp/oc-work/src-a2-b2v9/src/open/interval_rle.rs
++++ b/tmp/oc-work/src-host-a2-b2v9/src/open/interval_rle.rs
+@@ -397,6 +397,18 @@ pub(super) fn edited_length<const ORDERED: bool>(
+     mark: u32,
+     bits: u32,
+     queues: Option<super::outq::PrefixQueues<'_>>,
++) -> Option<usize> {
++    edited_length_in::<ORDERED>(o, n, m, mark, bits, queues, None)
++}
++
++pub(super) fn edited_length_in<const ORDERED: bool>(
++    o: &mut Kernel,
++    n: usize,
++    m: usize,
++    mark: u32,
++    bits: u32,
++    queues: Option<super::outq::PrefixQueues<'_>>,
++    mut host: Option<&mut [u32]>,
+ ) -> Option<usize> {
+     if !o.rle_meta.valid || o.predecessor.is_some() || !o.extra.is_empty() || n < 5 || m < 96 {
+         return None;
+@@ -414,7 +426,7 @@ pub(super) fn edited_length<const ORDERED: bool>(
+         if o.rle_meta.raw_mass != n {
+             decline_reason = 1;
+         } else {
+-            let edges = &o.edges[..m];
++            let edges = &host.as_deref().unwrap_or(&o.edges)[..m];
+             let lens = &o.lens[..];
+             let inline16 = &o.inline16[..];
+             let spelling = &o.spelling[..];
+@@ -683,7 +695,7 @@ pub(super) fn edited_length<const ORDERED: bool>(
+             break;
+         }
+         let x = o.rle_meta.hits[i].row as usize;
+-        let e = o.edges[x];
++        let e = host.as_deref().unwrap_or(&o.edges)[x];
+         let orig_code = e >> bits;
+         let w = word_slice(orig_code, &o.lens, &o.inline16, &o.spelling);
+         let wlen = w.len();
+@@ -724,12 +736,12 @@ pub(super) fn edited_length<const ORDERED: bool>(
+         o.lens.push(len_tag);
+         o.inline16.push(slot);
+         o.rle_meta.revert.push((x, e));
+-        o.edges[x] = ((new_code as u32) << bits) | (e & mask);
++        host.as_deref_mut().unwrap_or(&mut o.edges)[x] = ((new_code as u32) << bits) | (e & mask);
+     }
+ 
+     if decline_reason != 0 {
+         for &(row, e) in &o.rle_meta.revert {
+-            o.edges[row] = e;
++            host.as_deref_mut().unwrap_or(&mut o.edges)[row] = e;
+         }
+         o.lens.truncate(saved_codes);
+         o.inline16.truncate(saved_codes);
+diff --git a/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program.rs b/tmp/oc-work/src-host-a2-b2v9/src/open/out_tail_tour/program.rs
+index 7996548b5..368107545 100644
+--- a/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program.rs
++++ b/tmp/oc-work/src-host-a2-b2v9/src/open/out_tail_tour/program.rs
+@@ -56,6 +56,20 @@ impl Program {
+         root: u32,
+         bits: u32,
+         queues: Option<super::super::outq::PrefixQueues<'_>>,
++    ) -> Option<usize> {
++        self.capture_in::<ORDERED>(o, n, m, root, bits, queues, None)
++    }
++
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn capture_in<const ORDERED: bool>(
++        &mut self,
++        o: &mut Kernel,
++        n: usize,
++        m: usize,
++        root: u32,
++        bits: u32,
++        queues: Option<super::super::outq::PrefixQueues<'_>>,
++        mut host: Option<&mut [u32]>,
+     ) -> Option<usize> {
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+@@ -74,7 +88,9 @@ impl Program {
+             return None;
+         }
+         let (codes, spelled) = (o.lens.len(), o.spelling.len());
+-        let Some(end) = interval_rle::edited_length::<ORDERED>(o, n, m, root, bits, queues) else {
++        let Some(end) = interval_rle::edited_length_in::<ORDERED>(
++            o, n, m, root, bits, queues, host.as_deref_mut(),
++        ) else {
+             // a refusal leaves the dictionary as it found it (the documented postcondition)
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+             return None;
+@@ -82,7 +98,11 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages)?;
++        let links = match host {
++            Some(h) => &mut h[..m],
++            None => &mut o.edges[..m],
++        };
++        self.record(links, root, bits, stop, n, pages)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+diff --git a/tmp/oc-work/src-a2-b2v9/src/open.rs b/tmp/oc-work/src-host-a2-b2v9/src/open.rs
+index 6eaf5e1af..a4ddc789b 100644
+--- a/tmp/oc-work/src-a2-b2v9/src/open.rs
++++ b/tmp/oc-work/src-host-a2-b2v9/src/open.rs
+@@ -746,6 +746,17 @@ impl Kernel {
+         r: &crate::runs::ranks::Ranks,
+         out: &mut [u8],
+         avx2: bool,
++    ) -> Option<(Counts, u32, u32)> {
++        self.construct_ranks_in(r, out, avx2, None)
++    }
++
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    fn construct_ranks_in(
++        &mut self,
++        r: &crate::runs::ranks::Ranks,
++        out: &mut [u8],
++        avx2: bool,
++        mut host: Option<&mut [u32]>,
+     ) -> Option<(Counts, u32, u32)> {
+         let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
+         let heads = r.queues.heads.as_ref()?;
+@@ -764,7 +775,7 @@ impl Kernel {
+         if self.rle_meta.enabled {
+             need = need.max(5 * ns + endpoint::PROJECT_WORDS);
+         }
+-        if self.edges.len() < need {
++        if host.is_none() && self.edges.len() < need {
+             self.edges.resize(need, 0);
+         }
+         self.tiles.clear();
+@@ -777,7 +788,7 @@ impl Kernel {
+         self.rle_meta.first = starts(r.rows.0);
+         let tape = heads.free_offset(STRIDE);
+         let cursors = if self.rle_meta.enabled {
+-            self.induced_position_edges(
++            self.induced_position_edges_in(
+                 &r.strips,
+                 n as u32,
+                 m,
+@@ -785,6 +796,7 @@ impl Kernel {
+                 &r.thick.0,
+                 &mut stats,
+                 &mut out[tape..],
++                host.as_deref_mut(),
+             )?
+         } else {
+             self.edges[..3 * ns].copy_from_slice(&r.strips);
+@@ -808,6 +820,10 @@ impl Kernel {
+         }
+         stats.table_bytes = 4 * m as usize;
+         self.rle_meta.enabled = false;
++        let edges_ref: &mut [u32] = match host {
++            Some(h) => h,
++            None => &mut self.edges,
++        };
+         wire_fwd_edges::<CHUNK, STRIDE>(
+             out,
+             &r.queues.spill,
+@@ -816,7 +832,7 @@ impl Kernel {
+             &cursors,
+             bits,
+             false,
+-            &mut self.edges,
++            edges_ref,
+             &mut self.extra,
+             &mut self.rle_meta,
+         );
+@@ -3835,8 +3851,38 @@ impl OpenCellsOf<false> {
+         plan: &mut Program,
+         k: Kernels,
+     ) -> Option<usize> {
++        self.try_program_ranks_hosted(ranks, n, work, plan, k, None)
++    }
++
++    pub(crate) fn try_program_ranks_hosted(
++        &mut self,
++        ranks: &crate::runs::ranks::Ranks,
++        n: usize,
++        work: &mut [u8],
++        plan: &mut Program,
++        k: Kernels,
++        host_bytes: Option<&mut [u8]>,
++    ) -> Option<usize> {
++        // SAFETY (research probe B5 invariant): u8 and u32 have no invalid bit patterns,
++        // `align_to_mut::<u32>()` guarantees 4-byte alignment and valid slice length, and
++        // `mut host` borrows strictly from `host_bytes` for the duration of this call
++        // (dead before `Program::emit` overwrites `dst`).
++        let mut host: Option<&mut [u32]> =
++            host_bytes.map(|bytes| unsafe { bytes.align_to_mut::<u32>().1 });
+         self.open.rle_meta.enabled = true;
+-        let built = self.open.construct_ranks(ranks, work, k.avx2);
++        let ns = ranks.strips.len() / 3;
++        let m = ranks.m;
++        let mut need = (5 * ns + 4 * Kernel::nodes_most(ns)).max(m as usize);
++        if self.open.rle_meta.enabled {
++            need = need.max(5 * ns + endpoint::PROJECT_WORDS);
++        }
++        let use_host = host.as_ref().is_some_and(|h| h.len() >= need);
++        let built = if use_host {
++            let h = host.as_deref_mut().unwrap();
++            self.open.construct_ranks_in(ranks, work, k.avx2, Some(&mut h[..need]))
++        } else {
++            self.open.construct_ranks(ranks, work, k.avx2)
++        };
+         self.open.rle_meta.enabled = false;
+         let (stats, root, bits) = built?;
+         let heads = ranks.queues.heads.as_ref()?;
+@@ -3846,13 +3892,14 @@ impl OpenCellsOf<false> {
+             heads,
+             thin: &ranks.thin.0,
+         };
+-        let captured = plan.capture::<true>(
++        let captured = plan.capture_in::<true>(
+             &mut self.open,
+             n,
+             stats.retained,
+             root,
+             bits,
+             Some(queues),
++            if use_host { host } else { None },
+         );
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
+diff --git a/tmp/oc-work/src-a2-b2v9/src/placed/contiguous.rs b/tmp/oc-work/src-host-a2-b2v9/src/placed/contiguous.rs
+index e61a7e6ca..5a279b54d 100644
+--- a/tmp/oc-work/src-a2-b2v9/src/placed/contiguous.rs
++++ b/tmp/oc-work/src-host-a2-b2v9/src/placed/contiguous.rs
+@@ -115,6 +115,7 @@ impl Decoder {
+     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
++    #[cfg(test)]
+     fn plan(
+         &mut self,
+         data: &[u8],
+@@ -122,6 +123,18 @@ impl Decoder {
+         level: u32,
+         buf: &mut Buffer,
+         k: Kernels,
++    ) -> Option<Plan> {
++        self.plan_hosted(data, bit, level, buf, k, None)
++    }
++
++    fn plan_hosted(
++        &mut self,
++        data: &[u8],
++        bit: u64,
++        level: u32,
++        buf: &mut Buffer,
++        k: Kernels,
++        host: Option<&mut [u8]>,
+     ) -> Option<Plan> {
+         let mut br = Bits::at(item_window(data, bit), bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+@@ -150,10 +163,14 @@ impl Decoder {
+                 if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+-                        if let Some(len) =
+-                            s.inverse
+-                                .try_program_ranks(&self.ranks, n, &mut s.rle, program, k)
+-                        {
++                        if let Some(len) = s.inverse.try_program_ranks_hosted(
++                            &self.ranks,
++                            n,
++                            &mut s.rle,
++                            program,
++                            k,
++                            host,
++                        ) {
+                             self.syms = b.syms;
+                             return Some(Plan {
+                                 end: br.bit_pos(),
+@@ -318,7 +335,7 @@ impl Buffer {
+ }
+ 
+ enum Work<'a> {
+-    Plan(usize, Buffer),
++    Plan(usize, Buffer, Option<&'a mut [u8]>),
+     Finish(Buffer, &'a mut [u8], u32),
+ }
+ 
+@@ -375,7 +392,8 @@ impl<'a> Pool<'a> {
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let host = (n == i && !st.tail.is_empty()).then(|| mem::take(&mut st.tail));
++                return Some(Work::Plan(n, st.free.pop().unwrap_or_default(), host));
+             }
+             st = self.moved.wait(st).unwrap();
+         }
+@@ -391,9 +409,12 @@ impl<'a> Pool<'a> {
+     ) -> Option<()> {
+         while let Some(job) = self.take() {
+             match job {
+-                Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                Work::Plan(i, mut buf, mut host) => {
++                    let plan = decoder.plan_hosted(data, bits[i], levels[i], &mut buf, k, host.as_deref_mut())?;
+                     let mut st = self.state.lock().unwrap();
++                    if let Some(h) = host {
++                        st.tail = h;
++                    }
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+                     if i == st.front {

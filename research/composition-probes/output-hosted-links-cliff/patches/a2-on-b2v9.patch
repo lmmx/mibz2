@@ -1,0 +1,286 @@
+diff --git a/tmp/oc-work/src-b2v9/src/open/out_tail_tour/program/checks.rs b/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program/checks.rs
+index 65fe0b41c..523a73661 100644
+--- a/tmp/oc-work/src-b2v9/src/open/out_tail_tour/program/checks.rs
++++ b/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program/checks.rs
+@@ -95,20 +95,21 @@ fn disjoint_page_order_and_overflow_tile() {
+     last[0] = 276;
+     p.segments = vec![(2, 0, tail.len() as u16), (1, 1, last.len() as u16)];
+     p.arena.next_page = vec![NONE_PAGE, NONE_PAGE, 0];
+-    let mut scratch = vec![0xa5; U16_PAGE_BYTES * 3];
++    let mut tape = vec![0xa5; U16_PAGE_BYTES * 3];
+     for (page, codes) in [&tail, &last, &head].into_iter().enumerate() {
+-        let start = page_start(scratch.len(), page as u16, U16_PAGE_BYTES);
++        let start = page_start(tape.len(), page as u16, U16_PAGE_BYTES);
+         let raw = packed(codes);
+-        scratch[start..start + raw.len()].copy_from_slice(&raw);
++        tape[start..start + raw.len()].copy_from_slice(&raw);
+     }
++    p.tape = tape;
+     let expected = reference(&p, &[head, tail, last].concat());
+     p.len = expected.len();
+     for k in [Kernels::scalar(), Kernels::detect()] {
+         let mut out = vec![0; expected.len()];
+         let crc = Some(crc::crc32(&expected, k));
+-        assert_eq!(p.emit(&scratch, &mut out, k), crc);
++        assert_eq!(p.emit(&mut out, k), crc);
+         assert_eq!(out, expected);
+-        assert_eq!(p.finish(&scratch, &mut out[1..], k), None);
++        assert_eq!(p.finish(&mut out[1..], k), None);
+     }
+ }
+ 
+@@ -116,34 +117,30 @@ fn disjoint_page_order_and_overflow_tile() {
+ fn miri_reject_a_disconnected_primary_cycle() {
+     let mut p = Program::default();
+     let mut links: Vec<_> = (0..4096u32).collect();
+-    let mut scratch = vec![0xa5; 65536];
+-    assert_eq!(
+-        p.record(&mut links, 0, 12, 65535, 65536, 114, &mut scratch),
+-        None
+-    );
++    p.tape = vec![0xa5; 65536];
++    assert_eq!(p.record(&mut links, 0, 12, 65535, 65536, 114), None);
+     assert!(p.segments.is_empty());
+ }
+ 
+ #[test]
+ fn size_the_tape_independently_of_the_construction_area() {
+     let mut p = fixture();
+-    let mut scratch = Vec::new();
+     let m = 8192;
+     let pages = m / PAGE_CODES + N + 2;
+     let k = Kernels::detect();
+     for (root, reserve) in [(13, 0), (8099, 100_019), (0, 0)] {
+         if reserve != 0 {
+-            scratch.resize(reserve, 0xa5);
++            p.tape.resize(reserve, 0xa5);
+         }
+         let mut links: Vec<u32> = (0..m)
+             .map(|i| (((i & 255) << 13) | ((i + 1) % m)) as u32)
+             .collect();
+         assert_eq!(
+-            p.record(&mut links, root, 13, 65535, 70000, pages, &mut scratch),
++            p.record(&mut links, root, 13, 65535, 70000, pages),
+             Some(())
+         );
+         assert_eq!(
+-            scratch.len(),
++            p.tape.len(),
+             if root == 13 {
+                 pages * U16_PAGE_BYTES
+             } else {
+@@ -153,10 +150,7 @@ fn size_the_tape_independently_of_the_construction_area() {
+         let expected: Vec<u8> = (0..m).map(|i| (i + root as usize) as u8).collect();
+         p.len = m;
+         let mut out = vec![0; m];
+-        assert_eq!(
+-            p.finish(&scratch, &mut out, k),
+-            Some(crc::crc32(&expected, k))
+-        );
++        assert_eq!(p.finish(&mut out, k), Some(crc::crc32(&expected, k)));
+         assert_eq!(out, expected);
+     }
+ }
+diff --git a/tmp/oc-work/src-b2v9/src/open/out_tail_tour/program.rs b/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program.rs
+index 6e9db9342..7996548b5 100644
+--- a/tmp/oc-work/src-b2v9/src/open/out_tail_tour/program.rs
++++ b/tmp/oc-work/src-a2-b2v9/src/open/out_tail_tour/program.rs
+@@ -29,6 +29,7 @@ pub(crate) mod witness {
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
++    tape: Vec<u8>,
+     arena: Arena,
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+@@ -54,7 +55,6 @@ impl Program {
+         m: usize,
+         root: u32,
+         bits: u32,
+-        scratch: &mut Vec<u8>,
+         queues: Option<super::super::outq::PrefixQueues<'_>>,
+     ) -> Option<usize> {
+         #[cfg(test)]
+@@ -82,7 +82,7 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        self.record(&mut o.edges[..m], root, bits, stop, n, pages)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -105,7 +105,6 @@ impl Program {
+         stop: u32,
+         n: usize,
+         max_pages: usize,
+-        scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+         self.segments.clear();
+         // Only the ordered page tape crosses the queue. The endpoints and
+@@ -115,24 +114,24 @@ impl Program {
+         if bytes > n {
+             return None;
+         }
+-        if scratch.len() < bytes {
+-            scratch.reserve_exact(bytes - scratch.len());
+-            scratch.resize(bytes, 0);
++        if self.tape.len() < bytes {
++            self.tape.reserve_exact(bytes - self.tape.len());
++            self.tape.resize(bytes, 0);
+         }
+-        let end = scratch.len();
++        let end = self.tape.len();
+         let (path, _, head, tail, used) = self
+             .arena
+-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
++            .chase_pages(links, root, bits, stop, end, max_pages, &mut self.tape)?;
+         self.segments
+             .extend(path.map(|s| (head[s], tail[s], used[s])));
+         Some(())
+     }
+ 
+-    pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
++    pub(crate) fn finish(&self, dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+         if self.len != dst.len() {
+             return None;
+         }
+-        self.emit(scratch, dst, kernels)
++        self.emit(&self.tape, dst, kernels)
+     }
+ 
+     /// Spells each page directly in the assigned interval. The CRC is
+diff --git a/tmp/oc-work/src-b2v9/src/open.rs b/tmp/oc-work/src-a2-b2v9/src/open.rs
+index 3ebf6fcba..6eaf5e1af 100644
+--- a/tmp/oc-work/src-b2v9/src/open.rs
++++ b/tmp/oc-work/src-a2-b2v9/src/open.rs
+@@ -3792,7 +3792,6 @@ impl OpenCellsOf<false> {
+         n: usize,
+         p: u32,
+         work: &mut Vec<u8>,
+-        scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+     ) -> Option<usize> {
+@@ -3819,7 +3818,7 @@ impl OpenCellsOf<false> {
+         self.open.rle_meta.enabled = false;
+         let (stats, root, bits) = built?;
+         let captured =
+-            plan.capture::<false>(&mut self.open, n, stats.retained, root, bits, scratch, None);
++            plan.capture::<false>(&mut self.open, n, stats.retained, root, bits, None);
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
+         }
+@@ -3833,7 +3832,6 @@ impl OpenCellsOf<false> {
+         ranks: &crate::runs::ranks::Ranks,
+         n: usize,
+         work: &mut [u8],
+-        scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
+     ) -> Option<usize> {
+@@ -3854,7 +3852,6 @@ impl OpenCellsOf<false> {
+             stats.retained,
+             root,
+             bits,
+-            scratch,
+             Some(queues),
+         );
+         if captured.is_some() {
+diff --git a/tmp/oc-work/src-b2v9/src/placed/contiguous.rs b/tmp/oc-work/src-a2-b2v9/src/placed/contiguous.rs
+index cefdb6ad5..e61a7e6ca 100644
+--- a/tmp/oc-work/src-b2v9/src/placed/contiguous.rs
++++ b/tmp/oc-work/src-a2-b2v9/src/placed/contiguous.rs
+@@ -150,14 +150,10 @@ impl Decoder {
+                 if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+-                        if let Some(len) = s.inverse.try_program_ranks(
+-                            &self.ranks,
+-                            n,
+-                            &mut s.rle,
+-                            &mut buf.pre,
+-                            program,
+-                            k,
+-                        ) {
++                        if let Some(len) =
++                            s.inverse
++                                .try_program_ranks(&self.ranks, n, &mut s.rle, program, k)
++                        {
+                             self.syms = b.syms;
+                             return Some(Plan {
+                                 end: br.bit_pos(),
+@@ -176,9 +172,9 @@ impl Decoder {
+             #[cfg(feature = "out-scratch-flat")]
+             if n >= 65_536 {
+                 let program = buf.program.get_or_insert_with(Box::default);
+-                if let Some(len) =
+-                    s.inverse
+-                        .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
++                if let Some(len) = s
++                    .inverse
++                    .try_program(&s.runs, n, ptr, &mut s.rle, program, k)
+                 {
+                     self.syms = b.syms;
+                     return Some(Plan {
+@@ -223,7 +219,14 @@ impl Decoder {
+                 return None;
+             }
+             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
+-                mem::swap(&mut buf.pre, &mut s.ll);
++                // `s.ll` has room for a whole block. A small block leaves it here and takes a
++                // copy, so that the queue doesn't hold a block's room for a few bytes.
++                if n <= 65_536 {
++                    buf.pre.clear();
++                    buf.pre.extend_from_slice(&s.ll);
++                } else {
++                    mem::swap(&mut buf.pre, &mut s.ll);
++                }
+             } else {
+                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
+             }
+@@ -257,7 +260,7 @@ impl Buffer {
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = &self.program {
+             if prog.len != 0 {
+-                return prog.finish(&self.pre, dst, k);
++                return prog.finish(dst, k);
+             }
+         }
+         // A literal block is already contiguous. Read the CRC from hot
+@@ -978,6 +981,35 @@ mod pooled_contiguous_tests {
+         }
+     }
+ 
++    /// A small block takes its rows and not the decoder's room for a whole block. Through the same
++    /// queue buffer, the blocks around it go by the page tape, which is no longer in that room.
++    #[test]
++    #[cfg(all(feature = "out-scratch-flat", not(feature = "a6b-endpoint-redesign")))]
++    fn a_small_block_leaves_the_decoder_its_room() {
++        use crate::open::witness::{ACCEPTED_HERE, LOCK};
++        let _turn = LOCK.lock().unwrap_or_else(|e| e.into_inner());
++        let k = Kernels::detect();
++        let small = bzip2(&noise(5_000), "-9");
++        let large = include_bytes!("../open/out_tail_tour/program/fixtures/runs-185k.bz2");
++        let (mut decoder, mut buf) = (Decoder::default(), Buffer::default());
++        for enc in [&small[..], large, &small[..], large] {
++            let before = ACCEPTED_HERE.with(|c| c.get());
++            let mut out = Vec::new();
++            for bit in candidates(enc, 1).unwrap() {
++                let level = u32::from(enc[3] - b'0');
++                let plan = decoder.plan(enc, bit, level, &mut buf, k).unwrap();
++                let at = out.len();
++                out.resize(at + plan.len, 0);
++                assert_eq!(buf.finish(&mut out[at..], k), Some(plan.crc));
++                // Growing for a copy can double the room, and no more.
++                assert!(buf.pre.capacity() <= 2 * 65_536, "{}", buf.pre.capacity());
++            }
++            let programs = ACCEPTED_HERE.with(|c| c.get()) - before;
++            assert_eq!(programs > 0, enc.len() == large.len());
++            assert!(out == crate::decode_parallel(enc, 1).unwrap());
++        }
++    }
++
+     /// Literal and fill pieces around the fixed 32-byte width, ending from
+     /// zero to forty bytes before the end of both the source and the output.
+     #[test]

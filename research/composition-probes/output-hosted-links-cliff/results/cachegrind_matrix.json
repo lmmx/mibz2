@@ -1,0 +1,686 @@
+{
+  "summary": {
+    "stock": {
+      "2m": {
+        "Ir": 3290660898,
+        "I1mr": 264093,
+        "ILmr": 247200,
+        "Dr": 681006601,
+        "D1mr": 39958140,
+        "DLmr": 3744333,
+        "Dw": 522818958,
+        "D1mw": 16554885,
+        "DLmw": 10886342
+      },
+      "16m": {
+        "Ir": 3290663150,
+        "I1mr": 264151,
+        "ILmr": 13087,
+        "Dr": 681006950,
+        "D1mr": 39958142,
+        "DLmr": 3681191,
+        "Dw": 522819137,
+        "D1mw": 16554896,
+        "DLmw": 7274852
+      },
+      "cliff_dlmw": 3611490,
+      "cliff_dlmr": 63142,
+      "cliff_mb_x4": 940.71,
+      "d2m_vs_stock_lines": 0,
+      "d2m_vs_stock_mb_x4": 0.0,
+      "dIr_vs_stock": 0
+    },
+    "a2": {
+      "2m": {
+        "Ir": 3239689770,
+        "I1mr": 262702,
+        "ILmr": 237848,
+        "Dr": 680917463,
+        "D1mr": 39990669,
+        "DLmr": 3743098,
+        "Dw": 472394849,
+        "D1mw": 15755345,
+        "DLmw": 10606982
+      },
+      "16m": {
+        "Ir": 3239689869,
+        "I1mr": 262703,
+        "ILmr": 13049,
+        "Dr": 680917488,
+        "D1mr": 39990670,
+        "DLmr": 3681602,
+        "Dw": 472394851,
+        "D1mw": 15755345,
+        "DLmw": 7218104
+      },
+      "cliff_dlmw": 3388878,
+      "cliff_dlmr": 61496,
+      "cliff_mb_x4": 883.3,
+      "d2m_vs_stock_lines": -280595,
+      "d2m_vs_stock_mb_x4": -71.83,
+      "dIr_vs_stock": -50971128
+    },
+    "b2v9": {
+      "2m": {
+        "Ir": 3224361127,
+        "I1mr": 286316,
+        "ILmr": 265036,
+        "Dr": 658433874,
+        "D1mr": 40018047,
+        "DLmr": 3742879,
+        "Dw": 514445044,
+        "D1mw": 16173481,
+        "DLmw": 10954599
+      },
+      "16m": {
+        "Ir": 3224363529,
+        "I1mr": 286385,
+        "ILmr": 14211,
+        "Dr": 658434247,
+        "D1mr": 40018050,
+        "DLmr": 3681634,
+        "Dw": 514445229,
+        "D1mw": 16173492,
+        "DLmw": 7280819
+      },
+      "cliff_dlmw": 3673780,
+      "cliff_dlmr": 61245,
+      "cliff_mb_x4": 956.17,
+      "d2m_vs_stock_lines": 66803,
+      "d2m_vs_stock_mb_x4": 17.1,
+      "dIr_vs_stock": -66299771,
+      "256k": {
+        "Ir": 3224361166,
+        "I1mr": 286318,
+        "ILmr": 282577,
+        "Dr": 658433879,
+        "D1mr": 40018048,
+        "DLmr": 16229152,
+        "Dw": 514445046,
+        "D1mw": 16173481,
+        "DLmw": 13562823
+      }
+    },
+    "lb64": {
+      "2m": {
+        "Ir": 3162821581,
+        "I1mr": 300079,
+        "ILmr": 288535,
+        "Dr": 654190201,
+        "D1mr": 39428378,
+        "DLmr": 3793984,
+        "Dw": 524139686,
+        "D1mw": 16154033,
+        "DLmw": 11042043
+      },
+      "16m": {
+        "Ir": 3162821602,
+        "I1mr": 300078,
+        "ILmr": 15209,
+        "Dr": 654190216,
+        "D1mr": 39428377,
+        "DLmr": 3687569,
+        "Dw": 524139684,
+        "D1mw": 16154033,
+        "DLmw": 6941959
+      },
+      "cliff_dlmw": 4100084,
+      "cliff_dlmr": 106415,
+      "cliff_mb_x4": 1076.86,
+      "d2m_vs_stock_lines": 205352,
+      "d2m_vs_stock_mb_x4": 52.57,
+      "dIr_vs_stock": -127839317,
+      "256k": {
+        "Ir": 3162821581,
+        "I1mr": 300079,
+        "ILmr": 299509,
+        "Dr": 654190201,
+        "D1mr": 39428378,
+        "DLmr": 16611924,
+        "Dw": 524139686,
+        "D1mw": 16154033,
+        "DLmw": 13471965
+      }
+    },
+    "a2-b2v9": {
+      "2m": {
+        "Ir": 3174017918,
+        "I1mr": 284689,
+        "ILmr": 264488,
+        "Dr": 658432059,
+        "D1mr": 39985522,
+        "DLmr": 3733562,
+        "Dw": 464110826,
+        "D1mw": 15389444,
+        "DLmw": 10694921
+      },
+      "16m": {
+        "Ir": 3174017939,
+        "I1mr": 284687,
+        "ILmr": 14201,
+        "Dr": 658432074,
+        "D1mr": 39985521,
+        "DLmr": 3681641,
+        "Dw": 464110824,
+        "D1mw": 15389444,
+        "DLmw": 7238213
+      },
+      "cliff_dlmw": 3456708,
+      "cliff_dlmr": 51921,
+      "cliff_mb_x4": 898.21,
+      "d2m_vs_stock_lines": -202192,
+      "d2m_vs_stock_mb_x4": -51.76,
+      "dIr_vs_stock": -116642980
+    },
+    "a2-lb64": {
+      "2m": {
+        "Ir": 3112481960,
+        "I1mr": 307402,
+        "ILmr": 287447,
+        "Dr": 654188473,
+        "D1mr": 39492358,
+        "DLmr": 3789434,
+        "Dw": 473804387,
+        "D1mw": 15376095,
+        "DLmw": 10763605
+      },
+      "16m": {
+        "Ir": 3112481981,
+        "I1mr": 307401,
+        "ILmr": 15293,
+        "Dr": 654188488,
+        "D1mr": 39492357,
+        "DLmr": 3687638,
+        "Dw": 473804385,
+        "D1mw": 15376095,
+        "DLmw": 6888566
+      },
+      "cliff_dlmw": 3875039,
+      "cliff_dlmr": 101796,
+      "cliff_mb_x4": 1018.07,
+      "d2m_vs_stock_lines": -77636,
+      "d2m_vs_stock_mb_x4": -19.87,
+      "dIr_vs_stock": -178178938
+    },
+    "host-a2-b2v9": {
+      "2m": {
+        "Ir": 3173696321,
+        "I1mr": 289025,
+        "ILmr": 187285,
+        "Dr": 658413620,
+        "D1mr": 39944844,
+        "DLmr": 3704556,
+        "Dw": 464012342,
+        "D1mw": 15390733,
+        "DLmw": 8660977
+      },
+      "16m": {
+        "Ir": 3173694085,
+        "I1mr": 288961,
+        "ILmr": 14256,
+        "Dr": 658413293,
+        "D1mr": 39944842,
+        "DLmr": 3681236,
+        "Dw": 464012159,
+        "D1mw": 15390720,
+        "DLmw": 7176972
+      },
+      "cliff_dlmw": 1484005,
+      "cliff_dlmr": 23320,
+      "cliff_mb_x4": 385.88,
+      "d2m_vs_stock_lines": -2265142,
+      "d2m_vs_stock_mb_x4": -579.88,
+      "dIr_vs_stock": -116964577
+    },
+    "host-a2-lb64": {
+      "2m": {
+        "Ir": 3112571793,
+        "I1mr": 306874,
+        "ILmr": 225933,
+        "Dr": 655607569,
+        "D1mr": 39480999,
+        "DLmr": 3749905,
+        "Dw": 474277677,
+        "D1mw": 15382401,
+        "DLmw": 8850217
+      },
+      "16m": {
+        "Ir": 3112569587,
+        "I1mr": 306811,
+        "ILmr": 15301,
+        "Dr": 655607247,
+        "D1mr": 39480997,
+        "DLmr": 3687691,
+        "Dw": 474277495,
+        "D1mw": 15382388,
+        "DLmw": 7008675
+      },
+      "cliff_dlmw": 1841542,
+      "cliff_dlmr": 62214,
+      "cliff_mb_x4": 487.36,
+      "d2m_vs_stock_lines": -2030553,
+      "d2m_vs_stock_mb_x4": -519.82,
+      "dIr_vs_stock": -178089105
+    }
+  },
+  "fn_diffs": {
+    "a2 - stock": [
+      {
+        "dDL": -497983,
+        "dDLmr": 0,
+        "dDLmw": -497983,
+        "dIr": -50338170,
+        "fn": "__memset_avx2_unaligned_erms"
+      },
+      {
+        "dDL": 190632,
+        "dDLmr": 0,
+        "dDLmw": 190632,
+        "dIr": 0,
+        "fn": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>"
+      },
+      {
+        "dDL": 97412,
+        "dDLmr": -368,
+        "dDLmw": 97780,
+        "dIr": 0,
+        "fn": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>"
+      },
+      {
+        "dDL": -31774,
+        "dDLmr": 575,
+        "dDLmw": -32349,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::front"
+      }
+    ],
+    "b2v9 - stock": [
+      {
+        "dDL": -560987,
+        "dDLmr": -520,
+        "dDLmw": -560467,
+        "dIr": -85933345,
+        "fn": "mibz2::open::wire_fwd_edges_aa::<1008, 1024>"
+      },
+      {
+        "dDL": 487903,
+        "dDLmr": 1849,
+        "dDLmw": 486054,
+        "dIr": 38537949,
+        "fn": "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024>"
+      },
+      {
+        "dDL": -271398,
+        "dDLmr": -285,
+        "dDLmw": -271113,
+        "dIr": -123259520,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": 184540,
+        "dDLmr": 0,
+        "dDLmw": 184540,
+        "dIr": 65617624,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes"
+      },
+      {
+        "dDL": 106506,
+        "dDLmr": 101,
+        "dDLmw": 106405,
+        "dIr": 2793660,
+        "fn": "mibz2::open::outq::wire_fwd_slow::<1008, 1024>"
+      },
+      {
+        "dDL": 93042,
+        "dDLmr": 0,
+        "dDLmw": 93042,
+        "dIr": 63933030,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::merge_gaps"
+      },
+      {
+        "dDL": 52626,
+        "dDLmr": 0,
+        "dDLmw": 52626,
+        "dIr": 29439947,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::image_links"
+      },
+      {
+        "dDL": -40247,
+        "dDLmr": -362,
+        "dDLmw": -39885,
+        "dIr": -9145741,
+        "fn": "__memcpy_avx_unaligned_erms"
+      }
+    ],
+    "lb64 - b2v9": [
+      {
+        "dDL": -3103039,
+        "dDLmr": -32829,
+        "dDLmw": -3070210,
+        "dIr": -344534177,
+        "fn": "mibz2::open::out_tail_tour::spell_inline_long_avx2"
+      },
+      {
+        "dDL": 1660730,
+        "dDLmr": 34133,
+        "dDLmw": 1626597,
+        "dIr": 260613228,
+        "fn": "mibz2::open::out_tail_tour::program::settled::group::page"
+      },
+      {
+        "dDL": 1180194,
+        "dDLmr": 23685,
+        "dDLmw": 1156509,
+        "dIr": 11482132,
+        "fn": "__memcpy_avx_unaligned_erms"
+      },
+      {
+        "dDL": 68106,
+        "dDLmr": 5,
+        "dDLmw": 68101,
+        "dIr": 2993841,
+        "fn": "__memset_avx2_unaligned_erms"
+      },
+      {
+        "dDL": 57409,
+        "dDLmr": 34,
+        "dDLmw": 57375,
+        "dIr": 4329473,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": 56069,
+        "dDLmr": 360,
+        "dDLmw": 55709,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::front"
+      },
+      {
+        "dDL": 44825,
+        "dDLmr": 540,
+        "dDLmw": 44285,
+        "dIr": 5206169,
+        "fn": "mibz2::open::out_tail_tour::program::settled::prepare"
+      },
+      {
+        "dDL": 40880,
+        "dDLmr": 83,
+        "dDLmw": 40797,
+        "dIr": 0,
+        "fn": "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024>"
+      },
+      {
+        "dDL": 36365,
+        "dDLmr": 0,
+        "dDLmw": 36365,
+        "dIr": 0,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes"
+      },
+      {
+        "dDL": 23665,
+        "dDLmr": 82,
+        "dDLmw": 23583,
+        "dIr": 0,
+        "fn": "mibz2::open::outq::wire_fwd_slow::<1008, 1024>"
+      }
+    ],
+    "a2-b2v9 - stock": [
+      {
+        "dDL": -560987,
+        "dDLmr": -520,
+        "dDLmw": -560467,
+        "dIr": -85933345,
+        "fn": "mibz2::open::wire_fwd_edges_aa::<1008, 1024>"
+      },
+      {
+        "dDL": 490308,
+        "dDLmr": 1727,
+        "dDLmw": 488581,
+        "dIr": 38537949,
+        "fn": "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024>"
+      },
+      {
+        "dDL": -488762,
+        "dDLmr": 0,
+        "dDLmw": -488762,
+        "dIr": -49634660,
+        "fn": "__memset_avx2_unaligned_erms"
+      },
+      {
+        "dDL": -274377,
+        "dDLmr": -250,
+        "dDLmw": -274127,
+        "dIr": -123259520,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": 190591,
+        "dDLmr": 2,
+        "dDLmw": 190589,
+        "dIr": 0,
+        "fn": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>"
+      },
+      {
+        "dDL": 180997,
+        "dDLmr": 0,
+        "dDLmw": 180997,
+        "dIr": 65617624,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes"
+      },
+      {
+        "dDL": 115663,
+        "dDLmr": 64,
+        "dDLmw": 115599,
+        "dIr": 2793660,
+        "fn": "mibz2::open::outq::wire_fwd_slow::<1008, 1024>"
+      },
+      {
+        "dDL": 101274,
+        "dDLmr": -366,
+        "dDLmw": 101640,
+        "dIr": 0,
+        "fn": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<18, 12>"
+      },
+      {
+        "dDL": 93574,
+        "dDLmr": 0,
+        "dDLmw": 93574,
+        "dIr": 63933030,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::merge_gaps"
+      },
+      {
+        "dDL": 52064,
+        "dDLmr": 0,
+        "dDLmw": 52064,
+        "dIr": 29439947,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::image_links"
+      },
+      {
+        "dDL": -49289,
+        "dDLmr": -333,
+        "dDLmw": -48956,
+        "dIr": -9144946,
+        "fn": "__memcpy_avx_unaligned_erms"
+      },
+      {
+        "dDL": -40180,
+        "dDLmr": 1377,
+        "dDLmw": -41557,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::front"
+      }
+    ],
+    "a2-lb64 - a2-b2v9": [
+      {
+        "dDL": -3101082,
+        "dDLmr": -30872,
+        "dDLmw": -3070210,
+        "dIr": -344534177,
+        "fn": "mibz2::open::out_tail_tour::spell_inline_long_avx2"
+      },
+      {
+        "dDL": 1659701,
+        "dDLmr": 33119,
+        "dDLmw": 1626582,
+        "dIr": 260613228,
+        "fn": "mibz2::open::out_tail_tour::program::settled::group::page"
+      },
+      {
+        "dDL": 1165977,
+        "dDLmr": 23916,
+        "dDLmw": 1142061,
+        "dIr": 11482466,
+        "fn": "__memcpy_avx_unaligned_erms"
+      },
+      {
+        "dDL": 61291,
+        "dDLmr": -49,
+        "dDLmw": 61340,
+        "dIr": 4329473,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": 56058,
+        "dDLmr": -1,
+        "dDLmw": 56059,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::front"
+      },
+      {
+        "dDL": 46256,
+        "dDLmr": 365,
+        "dDLmw": 45891,
+        "dIr": 5206169,
+        "fn": "mibz2::open::out_tail_tour::program::settled::prepare"
+      },
+      {
+        "dDL": 43194,
+        "dDLmr": -7,
+        "dDLmw": 43201,
+        "dIr": 0,
+        "fn": "<mibz2::open::out_tail_tour::Arena>::run_out_u16_const_bits::<17, 12>"
+      },
+      {
+        "dDL": 37725,
+        "dDLmr": 0,
+        "dDLmw": 37725,
+        "dIr": 0,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes"
+      },
+      {
+        "dDL": 32959,
+        "dDLmr": 5,
+        "dDLmw": 32954,
+        "dIr": 2993818,
+        "fn": "__memset_avx2_unaligned_erms"
+      },
+      {
+        "dDL": 29792,
+        "dDLmr": 344,
+        "dDLmw": 29448,
+        "dIr": 0,
+        "fn": "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024>"
+      }
+    ],
+    "host-a2-b2v9 - a2-b2v9": [
+      {
+        "dDL": -1654349,
+        "dDLmr": -12355,
+        "dDLmw": -1641994,
+        "dIr": 0,
+        "fn": "mibz2::open::out_tail_tour::spell_inline_long_avx2"
+      },
+      {
+        "dDL": -379791,
+        "dDLmr": -3352,
+        "dDLmw": -376439,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::front"
+      },
+      {
+        "dDL": 263922,
+        "dDLmr": 0,
+        "dDLmw": 263922,
+        "dIr": 0,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::domain_nodes"
+      },
+      {
+        "dDL": -218181,
+        "dDLmr": -379,
+        "dDLmw": -217802,
+        "dIr": 2426,
+        "fn": "__memcpy_avx_unaligned_erms"
+      },
+      {
+        "dDL": -177439,
+        "dDLmr": -2254,
+        "dDLmw": -175185,
+        "dIr": -62960585,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": 149569,
+        "dDLmr": 1198,
+        "dDLmw": 148371,
+        "dIr": 62588512,
+        "fn": "<mibz2::open::Kernel>::induced_out_scratch_flat_with_in::<mibz2::open::endpoint::Narrow>"
+      },
+      {
+        "dDL": -86279,
+        "dDLmr": 0,
+        "dDLmw": -86279,
+        "dIr": 0,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::put_cold_bm8"
+      },
+      {
+        "dDL": 82403,
+        "dDLmr": -770,
+        "dDLmw": 83173,
+        "dIr": 486,
+        "fn": "mibz2::open::wire_fwd_edges_plain_avx2::<1008, 1024>"
+      },
+      {
+        "dDL": 78023,
+        "dDLmr": 0,
+        "dDLmw": 78023,
+        "dIr": 0,
+        "fn": "mibz2::open::endpoint::out_scratch_flat::retained::merge_gaps"
+      },
+      {
+        "dDL": 50343,
+        "dDLmr": -49,
+        "dDLmw": 50392,
+        "dIr": 0,
+        "fn": "mibz2::open::outq::wire_fwd_slow::<1008, 1024>"
+      },
+      {
+        "dDL": -49418,
+        "dDLmr": -270,
+        "dDLmw": -49148,
+        "dIr": 0,
+        "fn": "mibz2::runs::ranks::bitmaps"
+      },
+      {
+        "dDL": -46637,
+        "dDLmr": 0,
+        "dDLmw": -46637,
+        "dIr": 0,
+        "fn": "<mibz2::huff::Huff>::fill_lut"
+      },
+      {
+        "dDL": -44190,
+        "dDLmr": 0,
+        "dDLmw": -44190,
+        "dIr": 0,
+        "fn": "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2"
+      },
+      {
+        "dDL": -24019,
+        "dDLmr": 0,
+        "dDLmw": -24019,
+        "dIr": -106840,
+        "fn": "__memset_avx2_unaligned_erms"
+      }
+    ]
+  }
+}
