@@ -27,7 +27,7 @@
 
 use std::mem;
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::thread::JoinHandle;
 
@@ -62,6 +62,15 @@ pub struct Stats {
     pub pool_misses: u64,
     pub small_blocks: u64,
     pub fallback: bool,
+}
+
+/// Deterministic caller-side coordination counters (zero atomics, zero extra allocations).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[doc(hidden)]
+pub struct CallerStats {
+    pub state_locks: u64,
+    pub spare_reuses: u64,
+    pub cursor_steps: u64,
 }
 
 /// A decoded candidate ready for ordered chain verification and delivery.
@@ -199,6 +208,15 @@ fn decode_candidate(
     })
 }
 
+#[inline]
+fn prepare_pooled_buf(mut v: Vec<u8>, n: usize) -> Vec<u8> {
+    let want = n + 16;
+    if v.capacity() < want {
+        v.reserve((n + n / 16 + 64).saturating_sub(v.len()));
+    }
+    v
+}
+
 struct State {
     /// Next candidate index not yet claimed by any thread.
     next: usize,
@@ -225,6 +243,8 @@ struct Pool<D> {
     floor: usize,
     free_cap: usize,
     stop: AtomicBool,
+    /// Lock-free count of `< POOLED_FROM` blocks (avoids taking `state` mutex solely for a counter).
+    small_blocks: AtomicU64,
     state: Mutex<State>,
     /// Woken specifically when `results[wait_for]` lands or `stop` is set.
     front_cv: Condvar,
@@ -267,6 +287,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             floor,
             free_cap,
             stop: AtomicBool::new(false),
+            small_blocks: AtomicU64::new(0),
             state: Mutex::new(State {
                 next: 0,
                 base: 0,
@@ -324,10 +345,17 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     /// Calling thread: claim one candidate without blocking if any is eligible.
-    fn try_claim_work(&self) -> Option<usize> {
+    /// If no work is eligible and `spare` holds a buffer, return it to `st.free` in the same lock
+    /// so workers can reuse it before the caller sleeps on `front_cv`.
+    fn try_claim_work_or_recycle(
+        &self,
+        spare: &mut Option<Vec<u8>>,
+        caller_stats: &mut CallerStats,
+    ) -> Option<usize> {
         if self.stop.load(Ordering::Acquire) {
             return None;
         }
+        caller_stats.state_locks += 1;
         let mut st = self.lock();
         if st.next < st.base {
             st.next = st.base;
@@ -337,6 +365,9 @@ impl<D: AsRef<[u8]>> Pool<D> {
             st.next += 1;
             Some(i)
         } else {
+            let rejected = spare.take().and_then(|v| self.recycle_locked(&mut st, v));
+            drop(st);
+            drop(rejected);
             None
         }
     }
@@ -346,19 +377,15 @@ impl<D: AsRef<[u8]>> Pool<D> {
     /// initialized length (`pass1`'s `out.resize` avoids redundant zero-fill).
     fn take_buf(&self, n: usize) -> Vec<u8> {
         if n < POOLED_FROM {
-            self.lock().stats.small_blocks += 1;
+            self.small_blocks.fetch_add(1, Ordering::Relaxed);
             return Vec::new();
         }
         let mut st = self.lock();
         match st.free.pop() {
-            Some(mut v) => {
+            Some(v) => {
                 st.stats.pool_hits += 1;
                 drop(st);
-                let want = n + 16;
-                if v.capacity() < want {
-                    v.reserve((n + n / 16 + 64).saturating_sub(v.len()));
-                }
-                v
+                prepare_pooled_buf(v, n)
             }
             None => {
                 st.stats.pool_misses += 1;
@@ -368,33 +395,78 @@ impl<D: AsRef<[u8]>> Pool<D> {
         }
     }
 
+    /// Caller-side buffer acquisition: reuse the caller's own just-consumed `spare` buffer with
+    /// zero mutex lock (and warm L1/L2 lines) when `n >= POOLED_FROM`, leaving `spare` untouched
+    /// on small `< POOLED_FROM` blocks.
+    fn take_buf_with_spare(
+        &self,
+        n: usize,
+        spare: &mut Option<Vec<u8>>,
+        caller_stats: &mut CallerStats,
+    ) -> (Vec<u8>, bool) {
+        if n < POOLED_FROM {
+            self.small_blocks.fetch_add(1, Ordering::Relaxed);
+            return (Vec::new(), false);
+        }
+        if let Some(v) = spare.take() {
+            caller_stats.spare_reuses += 1;
+            return (prepare_pooled_buf(v, n), true);
+        }
+        caller_stats.state_locks += 1;
+        let mut st = self.lock();
+        match st.free.pop() {
+            Some(v) => {
+                st.stats.pool_hits += 1;
+                drop(st);
+                (prepare_pooled_buf(v, n), false)
+            }
+            None => {
+                st.stats.pool_misses += 1;
+                drop(st);
+                (Vec::with_capacity(n + n / 16 + 64), false)
+            }
+        }
+    }
+
     #[inline]
-    fn recycle_locked(&self, st: &mut State, v: Vec<u8>) {
-        if v.len() >= POOLED_FROM
-            && v.capacity() >= POOLED_FROM
-            && v.capacity() <= MAX_POOLED_CAP
-            && st.free.len() < self.free_cap
-        {
+    fn is_poolable(v: &Vec<u8>) -> bool {
+        v.len() >= POOLED_FROM && v.capacity() >= POOLED_FROM && v.capacity() <= MAX_POOLED_CAP
+    }
+
+    /// Keep `v` for reuse if eligible and under cap; otherwise return it so the caller can drop
+    /// (free/munmap) outside the `state` mutex.
+    #[inline]
+    fn recycle_locked(&self, st: &mut State, v: Vec<u8>) -> Option<Vec<u8>> {
+        if Self::is_poolable(&v) && st.free.len() < self.free_cap {
             st.free.push(v);
+            None
+        } else {
+            Some(v)
         }
     }
 
     fn recycle(&self, v: Vec<u8>) {
-        if v.len() < POOLED_FROM || v.capacity() < POOLED_FROM || v.capacity() > MAX_POOLED_CAP {
+        if !Self::is_poolable(&v) {
             return;
         }
         let mut st = self.lock();
-        self.recycle_locked(&mut st, v);
+        let rejected = self.recycle_locked(&mut st, v);
+        drop(st);
+        drop(rejected);
     }
 
     /// Publish candidate `i`'s result, waking `front_cv` only if the calling thread waits on `i`.
-    fn publish(&self, i: usize, res: Option<Done>, from_main: bool) {
+    fn publish(&self, i: usize, res: Option<Done>, from_main: bool, reused_spare: bool) {
         let mut st = self.lock();
         if from_main {
             st.stats.main_decoded += 1;
+            if reused_spare {
+                st.stats.pool_hits += 1;
+            }
         } else {
             st.stats.worker_decoded += 1;
         }
+        let mut rejected = None;
         let wake_front = if i >= st.base {
             if let Some(ref d) = res {
                 st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
@@ -403,27 +475,40 @@ impl<D: AsRef<[u8]>> Pool<D> {
             st.wait_for == Some(i)
         } else {
             if let Some(d) = res {
-                self.recycle_locked(&mut st, d.bytes);
+                rejected = self.recycle_locked(&mut st, d.bytes);
             }
             false
         };
         drop(st);
+        drop(rejected);
         if wake_front {
             self.front_cv.notify_one();
         }
     }
 
     /// Advance `base` to `i` (discarding and recycling any skipped false-magic results in
-    /// `base..i`) and take `results[i]` if already published.
-    fn try_take(&self, i: usize) -> Option<Option<Done>> {
+    /// `base..i`) and take `results[i]` if already published. When `results[i]` is ready,
+    /// recycle `spare` in the **same** mutex acquisition (cutting 1 lock/block vs separate
+    /// `recycle` + `try_take`). When `results[i]` is still in flight, leave `spare` with the
+    /// caller so cooperative decoding can reuse it lock-free.
+    fn try_take_with_recycle(
+        &self,
+        i: usize,
+        spare: &mut Option<Vec<u8>>,
+        caller_stats: &mut CallerStats,
+    ) -> Option<Option<Done>> {
+        caller_stats.state_locks += 1;
         let mut st = self.lock();
         let mut woke_workers = false;
+        let mut discarded: Option<Vec<Vec<u8>>> = None;
         if st.base < i {
             let old = st.base;
             for j in old..i {
                 if let Some(Some(d)) = st.results[j].take() {
                     st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
-                    self.recycle_locked(&mut st, d.bytes);
+                    if let Some(rej) = self.recycle_locked(&mut st, d.bytes) {
+                        discarded.get_or_insert_with(Vec::new).push(rej);
+                    }
                 }
             }
             st.base = i;
@@ -433,9 +518,14 @@ impl<D: AsRef<[u8]>> Pool<D> {
             woke_workers = st.workers_waiting > 0;
         }
         let taken = st.results[i].take();
+        let mut rejected = None;
         if let Some(ref inner) = taken {
             if let Some(ref d) = inner {
                 st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
+            }
+            // Recycle the caller's previously consumed buffer inside the same lock acquisition.
+            if let Some(prev) = spare.take() {
+                rejected = self.recycle_locked(&mut st, prev);
             }
             // Advance base past this delivered block so the window opens immediately.
             st.base = i + 1;
@@ -447,6 +537,8 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
         }
         drop(st);
+        drop(rejected);
+        drop(discarded);
         if woke_workers {
             self.work_cv.notify_all();
         }
@@ -454,7 +546,8 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     /// Park the calling thread until candidate `i` is published (or `stop` is set).
-    fn wait_for(&self, i: usize) {
+    fn wait_for(&self, i: usize, caller_stats: &mut CallerStats) {
+        caller_stats.state_locks += 1;
         let mut st = self.lock();
         if st.results[i].is_some() || self.stop.load(Ordering::Acquire) {
             return;
@@ -473,7 +566,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
             let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
                 self.take_buf(n)
             });
-            self.publish(i, res, false);
+            self.publish(i, res, false, false);
         }
     }
 
@@ -490,6 +583,7 @@ impl<D: AsRef<[u8]>> Pool<D> {
 #[derive(Default)]
 struct Walk {
     bit: u64,
+    cursor: usize,
     started: bool,
     stream: Option<(u32, u32)>,
 }
@@ -502,7 +596,32 @@ enum NextStep {
 }
 
 impl Walk {
-    fn try_next<D: AsRef<[u8]>>(&mut self, pool: &Pool<D>) -> NextStep {
+    #[inline]
+    fn find_cand(
+        &mut self,
+        cands: &[u64],
+        bit: u64,
+        caller_stats: &mut CallerStats,
+    ) -> Option<usize> {
+        while self.cursor < cands.len() && cands[self.cursor] < bit {
+            self.cursor += 1;
+            caller_stats.cursor_steps += 1;
+        }
+        if cands.get(self.cursor) == Some(&bit) {
+            let i = self.cursor;
+            self.cursor += 1;
+            Some(i)
+        } else {
+            None
+        }
+    }
+
+    fn try_next<D: AsRef<[u8]>>(
+        &mut self,
+        pool: &Pool<D>,
+        spare: &mut Option<Vec<u8>>,
+        caller_stats: &mut CallerStats,
+    ) -> NextStep {
         let data = pool.data.as_ref();
         let len_bits = (data.len() as u64) * 8;
         loop {
@@ -535,10 +654,12 @@ impl Walk {
                     self.stream = None;
                 }
                 Some(BLOCK_MAGIC) => {
-                    let Ok(i) = pool.cands.binary_search(&self.bit) else {
+                    let Some(i) = self.find_cand(&pool.cands, self.bit, caller_stats) else {
                         return NextStep::Fallback;
                     };
-                    let Some(ready) = pool.try_take(i) else {
+                    let Some(ready) = pool.try_take_with_recycle(i, spare, caller_stats) else {
+                        // Re-check this same candidate index next iteration without scanning.
+                        self.cursor = i;
                         return NextStep::Waiting(i);
                     };
                     let Some(done) = ready else {
@@ -676,34 +797,46 @@ fn decode_into_inner(
                 .is_err()
             {
                 pool_ref.halt();
-                return false;
+                return (false, CallerStats::default());
             }
         }
         let mut walk = Walk::default();
         let mut dec = Decoder::default();
+        let mut spare: Option<Vec<u8>> = None;
+        let mut cstats = CallerStats::default();
         loop {
-            match walk.try_next(pool_ref) {
+            match walk.try_next(pool_ref, &mut spare, &mut cstats) {
                 NextStep::Done(done) => {
                     delivered += done.bytes.len() as u64;
                     blocks_delivered += 1;
                     sink(&done.bytes);
-                    pool_ref.recycle(done.bytes);
+                    // Retain the buffer locally so the next try_next recycles it in the same lock
+                    // (or cooperative decoding reuses it lock-free on Waiting).
+                    if Pool::<&[u8]>::is_poolable(&done.bytes) {
+                        spare = Some(done.bytes);
+                    }
                 }
-                NextStep::Eof => return true,
-                NextStep::Fallback => return false,
+                NextStep::Eof => return (true, cstats),
+                NextStep::Fallback => return (false, cstats),
                 NextStep::Waiting(need_i) => {
-                    if let Some(j) = pool_ref.try_claim_work() {
+                    if let Some(j) = pool_ref.try_claim_work_or_recycle(&mut spare, &mut cstats) {
+                        let mut reused = false;
                         let res = decode_candidate(
                             data,
                             pool_ref.cands[j],
                             pool_ref.levels[j],
                             k,
                             &mut dec,
-                            |n| pool_ref.take_buf(n),
+                            |n| {
+                                let (v, r) =
+                                    pool_ref.take_buf_with_spare(n, &mut spare, &mut cstats);
+                                reused = r;
+                                v
+                            },
                         );
-                        pool_ref.publish(j, res, true);
+                        pool_ref.publish(j, res, true, reused);
                     } else {
-                        pool_ref.wait_for(need_i);
+                        pool_ref.wait_for(need_i, &mut cstats);
                     }
                 }
             }
@@ -711,6 +844,8 @@ fn decode_into_inner(
     });
     let mut stats = pool.lock().stats;
     stats.blocks_delivered = blocks_delivered;
+    stats.small_blocks = pool.small_blocks.load(Ordering::Relaxed);
+    let (ok, _cstats) = ok;
     if ok {
         Ok(stats)
     } else {
@@ -732,6 +867,10 @@ pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     decoder: Decoder,
     kernels: Kernels,
     cur: Option<Done>,
+    /// Previously delivered poolable buffer awaiting either fused recycle into the next
+    /// `try_take_with_recycle` lock or lock-free reuse by cooperative decoding on `Waiting`.
+    spare: Option<Vec<u8>>,
+    caller_stats: CallerStats,
     delivered: u64,
     fell_back: bool,
 }
@@ -749,6 +888,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 decoder: Decoder::default(),
                 kernels: k,
                 cur: None,
+                spare: None,
+                caller_stats: CallerStats::default(),
                 delivered: 0,
                 fell_back: true,
             };
@@ -774,6 +915,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
             decoder: Decoder::default(),
             kernels: k,
             cur: None,
+            spare: None,
+            caller_stats: CallerStats::default(),
             delivered: 0,
             fell_back: !spawn_ok,
         };
@@ -793,8 +936,8 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
 
     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
         if let Some(d) = self.cur.take() {
-            if let Some(ref pool) = self.pool {
-                pool.recycle(d.bytes);
+            if Pool::<D>::is_poolable(&d.bytes) {
+                self.spare = Some(d.bytes);
             }
         }
         if self.fell_back {
@@ -806,7 +949,10 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         };
         let k = self.kernels;
         loop {
-            match self.walk.try_next(pool) {
+            match self
+                .walk
+                .try_next(pool, &mut self.spare, &mut self.caller_stats)
+            {
                 NextStep::Done(d) => {
                     self.delivered += d.bytes.len() as u64;
                     return Ok(Some(&self.cur.insert(d).bytes));
@@ -821,18 +967,29 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                     return Err(self.delivered);
                 }
                 NextStep::Waiting(need_i) => {
-                    if let Some(j) = pool.try_claim_work() {
+                    if let Some(j) =
+                        pool.try_claim_work_or_recycle(&mut self.spare, &mut self.caller_stats)
+                    {
+                        let mut reused = false;
                         let res = decode_candidate(
                             pool.data.as_ref(),
                             pool.cands[j],
                             pool.levels[j],
                             k,
                             &mut self.decoder,
-                            |n| pool.take_buf(n),
+                            |n| {
+                                let (v, r) = pool.take_buf_with_spare(
+                                    n,
+                                    &mut self.spare,
+                                    &mut self.caller_stats,
+                                );
+                                reused = r;
+                                v
+                            },
                         );
-                        pool.publish(j, res, true);
+                        pool.publish(j, res, true, reused);
                     } else {
-                        pool.wait_for(need_i);
+                        pool.wait_for(need_i, &mut self.caller_stats);
                     }
                 }
             }
@@ -840,6 +997,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
     }
 
     fn stop(&mut self) {
+        self.spare = None;
         if let Some(ref pool) = self.pool {
             pool.halt();
         }
@@ -857,6 +1015,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
 
 impl<D: AsRef<[u8]> + Send + Sync + 'static> Drop for Lent<D> {
     fn drop(&mut self) {
+        self.spare = None;
         if let Some(ref pool) = self.pool {
             pool.halt();
         }
@@ -1064,5 +1223,91 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(ea.kind(), eb.kind());
         assert_eq!(ea.to_string(), eb.to_string());
+    }
+
+    #[test]
+    fn caller_stats_and_fused_recycle_verify_invariants() {
+        // Multi-block stream mixing poolable Open blocks (>= 64 KiB) with a runt block (< 64 KiB)
+        // and injected false magics so Walk::find_cand must advance cursor past false hits.
+        let big = make_text(420_000);
+        let tiny = b"tiny runt block".to_vec();
+        let mut enc = compress(&big, "-1");
+        enc.extend(compress(&tiny, "-1"));
+        enc.extend(compress(&big, "-1"));
+        let want = [big.clone(), tiny, big].concat();
+        let extra: Vec<u64> = (0..(enc.len() as u64) * 8).step_by(97).collect();
+
+        let mut lent = Lent::new(enc.clone(), 0); // 0 background workers => caller decodes every block
+        let mut out = Vec::new();
+        while let Some(b) = lent.next().unwrap() {
+            out.extend_from_slice(b);
+        }
+        assert_eq!(out, want);
+        let cs = lent.caller_stats;
+        assert!(cs.state_locks > 0);
+        // With 0 background workers, every poolable block after the first reuses `spare` lock-free.
+        assert!(
+            cs.spare_reuses >= 1,
+            "expected caller spare reuse, got {cs:?}"
+        );
+        let first_small = lent
+            .pool
+            .as_ref()
+            .unwrap()
+            .small_blocks
+            .load(Ordering::Relaxed);
+        assert!(
+            first_small >= 3,
+            "expected two -1 tail blocks plus tiny runt block, got {first_small}"
+        );
+
+        // With injected false magics, cursor_steps counts every skipped non-chain candidate.
+        let pool = Pool::new(enc.as_slice(), 2, &extra).unwrap();
+        let mut walk = Walk::default();
+        let mut dec = Decoder::default();
+        let mut spare = None;
+        let mut cs2 = CallerStats::default();
+        let mut out2 = Vec::new();
+        let mut delivered = 0u64;
+        loop {
+            match walk.try_next(&pool, &mut spare, &mut cs2) {
+                NextStep::Done(d) => {
+                    delivered += 1;
+                    out2.extend_from_slice(&d.bytes);
+                    if Pool::<&[u8]>::is_poolable(&d.bytes) {
+                        spare = Some(d.bytes);
+                    }
+                }
+                NextStep::Eof => break,
+                NextStep::Fallback => panic!("unexpected fallback"),
+                NextStep::Waiting(need_i) => {
+                    if let Some(j) = pool.try_claim_work_or_recycle(&mut spare, &mut cs2) {
+                        let mut reused = false;
+                        let res = decode_candidate(
+                            enc.as_slice(),
+                            pool.cands[j],
+                            pool.levels[j],
+                            Kernels::detect(),
+                            &mut dec,
+                            |n| {
+                                let (v, r) = pool.take_buf_with_spare(n, &mut spare, &mut cs2);
+                                reused = r;
+                                v
+                            },
+                        );
+                        pool.publish(j, res, true, reused);
+                    } else {
+                        pool.wait_for(need_i, &mut cs2);
+                    }
+                }
+            }
+        }
+        assert_eq!(out2, want);
+        assert!(delivered >= 3);
+        assert!(
+            cs2.cursor_steps > 0,
+            "expected skipped false magics, got {cs2:?}"
+        );
+        assert_eq!(pool.small_blocks.load(Ordering::Relaxed), first_small);
     }
 }
