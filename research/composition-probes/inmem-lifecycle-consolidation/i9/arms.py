@@ -116,23 +116,28 @@ def build(name, cache):
                         *(a for e in exes for a in ("--example", e))], cwd=tree, env=env, check=True)
         for e in exes:
             shutil.copy2(target / "release/examples" / e, home / e)
-    identity(home / "cell", cache)
-    stamp.write_text(stamped())
+    # (no stamp for a build whose bytes were not all checked, as in a dry run without the corpus)
+    if identity(home / "cell", cache):
+        stamp.write_text(stamped())
 
 
 def identity(cell, cache):
-    """Every byte of every input through both APIs, against bzip2's: apart from any clock."""
+    """Every byte of every input through both APIs, against bzip2's: apart from any clock.
+    False if an input was not there to be checked."""
     # The pool on 9 workers wherever this runs; the timed cells take the public dispatch
     env = {**os.environ, "CELL_WORKERS": "9"}
+    every = True
     for name, (path, want) in INPUTS.items():
         path = joined(cache) if path is None else path
         if path is None or not path.is_file():
+            every = False
             continue
         for api in ("internal", "public"):
             with subprocess.Popen([cell, "bytes", api, "10", path], stdout=subprocess.PIPE, env=env) as p:
                 got = hashlib.file_digest(p.stdout, "sha256").hexdigest()
             if p.returncode or got != want:
                 sys.exit(f"arms.py: {cell} {api} {name}: {got}, not the registered {want}")
+    return every
 
 
 if __name__ == "__main__":

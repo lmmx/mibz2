@@ -32,7 +32,8 @@ swarm's window or cap reductions is in it, and neither is `split-flatq`. The fil
 | `inmem-lent-lifecycle` (9e4220bb) | the single lock for take and recycle | wakes one worker for each delivery even when several blocks open; hangs or leaks on a panic |
 
 The panic is an input whose `AsRef` panics on its second use, with three workers. Master and this
-change neither hang nor leak on it; the first branch was not tried. It is a defect of unmerged research code, not of a release.
+change neither hang nor leak on it; the first branch was not tried. It is a
+defect of unmerged research code, not of a release.
 
 ## Correctness
 
@@ -89,6 +90,13 @@ from harnesses that differ in at least five ways.
 
 These recomputations change no historical record and no curve.
 
+## The cell
+
+`i9/cell.rs` is one timed decode, built into every compared source. `api_s` runs from the call until every
+byte is delivered and the workers have ended. The hashing consumer is ab's own hash, copied, on the
+calling thread. The CPU inside the span, `api_cpu`, is printed but is not
+part of the scored samples.
+
 ## Run 1: `bench-inmem-lent-gap-i9`, a diagnostic
 
 Ten threads, Wikidata x4, 23 arms side by side, 46 rounds in two batches. 0.5.38's source is crossed
@@ -110,7 +118,8 @@ factor's Shapley share, the harnesses and the idle start, and these add up exact
 - Decoder-only and full-hash cells are never pooled, and neither stands for fresh whole-output
   `decode_parallel`, which this run does not measure.
 - Byte identity is separate: before timing, every build writes every input through both APIs and its
-  SHA-256 must match bzip2's. An untimed hash follows each timed decode.
+  SHA-256 must match bzip2's. An untimed hash follows each timed decode, except in the two
+  History arms, whose hash is inside the span as it was then.
 - The API's share includes one thing that is not the reader: the internal function frees its scratch
   memory before it returns, inside the span, and the public reader after it.
 - Forecast, mostly from archived CPU time and partly guessed: a gap of 13.5 ms, of which hashing
@@ -141,7 +150,8 @@ Both runs report each child's whole CPU time, because the runner otherwise takes
 decode for another program and waits 2 s after every run. An earlier version of these registrations
 had that fault, and the review found it. One real round of each on the local machine
 waited once, before its first run, and took 34 s for the 23 arms and 28 s for the screen's 96 runs. So
-the runs should take about 30 minutes each, or less on the i9, with their builds. The diagnostic fits its limits even with every wait. The screen does not:
+the runs should take about 30 minutes each, or less on the i9, with their builds. The diagnostic would just about
+fit its limits even with every wait. The screen does not:
 if the waits came back it would hit its time limit and end as failed.
 
 ## Files

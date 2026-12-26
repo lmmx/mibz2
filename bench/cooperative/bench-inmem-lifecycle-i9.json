@@ -29,7 +29,7 @@
     "verdict": "PASS on wikidata x1; x4 not resolved"
   },
   "sources": {
-    "research/composition-probes/inmem-lifecycle-consolidation/i9/arms.py": "a112cfb9fdfe727a495a77e242427441954c7cf9070a45bba28bb340002be4b8",
+    "research/composition-probes/inmem-lifecycle-consolidation/i9/arms.py": "dffa3237fbd72111af4dd9a806f2b2a41714fe9a9738570f767777bae3a074d4",
     "research/composition-probes/inmem-lifecycle-consolidation/i9/cell.rs": "1b3c07f328da7c390c3f466eedb1214956ecca7d9ec38cb8ed018690347f61ac",
     "research/composition-probes/inmem-lifecycle-consolidation/i9/score.py": "493531a5a5324d230e357f74b464895ea9ca42a66932592132e60efbdb50ad6a",
     "research/retained-rank-transfer/clock.rs": "9b8b7d4755f157be198f029e0732e7dc3f91b4e3d7156fe1644c05088796a962"
