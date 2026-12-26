@@ -8,7 +8,7 @@
     "candidate": "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
   },
   "question": "On the i9-10900K, does either way of building the inverse BWT's strips in RLE1 coordinates (H81, b2v9) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers, and does spelling by width class with long-word CRC seeds (LB64) shorten it further on top of b2v9?",
-  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the sixteen eight-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval lies below 1. H81 and b2v9 are judged against stock; LB64 must be faster than stock and than b2v9. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; every other arm is STOP. If both constructors pass the one with the lower x4 mean is taken, except that b2v9 stays when LB64 passes and H81's lead is not resolved. LB64 on h06 is always reported on its own.",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the sixteen eight-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval lies below 1. H81 and b2v9 are judged against stock; LB64 must be faster than stock and than b2v9. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; every other arm is STOP. If both constructors pass the one with the lower x4 mean is taken, except that b2v9 stays when LB64 passes and H81's lead is not resolved. LB64 goes forward only if b2v9 passes and is taken; otherwise its PASS is WAITS and nothing opens from it. LB64 on h06 is always reported on its own.",
   "note": "Supersedes the unrun registrations of #4105 and #4106. All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J). A PASS lets the constructor's production PR go to the normal gates; for LB64 it only opens a production PR with its own unsafe review. research/composition-probes/strip-constructor-lb64-i9/README.md.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
@@ -40,12 +40,12 @@
     ]
   },
   "sources": {
-    "research/composition-probes/strip-constructor-lb64-i9/patches/h81.patch": "f1694c865a1dfdba388d801e818dc0fdd3da358e8976598a5e3e20def04fa9ad",
-    "research/composition-probes/strip-constructor-lb64-i9/patches/b2v9.patch": "6eaf6f6136c36de25b543d3ed54f225a5eb76e16532f5f6ea643232ff8766d51",
-    "research/composition-probes/strip-constructor-lb64-i9/patches/lb64.patch": "1065cc9b07490e9f9d496572c475545b37740d1a65c34c4ae195c4c4add956c3",
-    "research/composition-probes/strip-constructor-lb64-i9/i9/arms.py": "5e38a2a7e7ab0338f487d3f6e1f296460a38e3085e302bc03a731d083e92cd04",
-    "research/composition-probes/strip-constructor-lb64-i9/i9/score.py": "277e7428e1065705d0303086bea6e40868928669c9635f90669445fabf03dc77",
-    "research/composition-probes/strip-constructor-lb64-i9/i9/validate.py": "72143390b6779d93a10c97a684e6503c12639b1c4e587374af16e0cfaaa1b0f3"
+    "research/composition-probes/strip-constructor-lb64-i9/patches/h81.patch": "10a8d285996734b9f8262c299b78b5cf40f9e38e65758bce6d1eba9c36c23ca5",
+    "research/composition-probes/strip-constructor-lb64-i9/patches/b2v9.patch": "95076854acc4473b16db6cc428d4aa20772b71e1a86833bba5dff0549063f83b",
+    "research/composition-probes/strip-constructor-lb64-i9/patches/lb64.patch": "742eeca90fc0353ea386b9d576e6642ff3ba30738951efc02772652f56332f15",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/arms.py": "ca3ef403251b0743cee16b80b84f31524516db0dd9642b7b24b7e0ab06ad712a",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/score.py": "d7b5fc47ea0c89e9a062b75f0b0b403fab50dfb068c4945c90d40f28c8225e76",
+    "research/composition-probes/strip-constructor-lb64-i9/i9/validate.py": "0437afd77a7549ea20733e58a6babf3ff44cb22892b83b8b483959bb3408788c"
   },
   "batches": 4,
   "rounds_per_batch": 32,

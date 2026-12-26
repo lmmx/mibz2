@@ -1,6 +1,6 @@
 Checks on the three patched sources, 26 December 2026, 4-CPU cloud machine. No timing.
 D is the default layout, J the 32-byte branch alignment. Sources are the registered ones; the last
-edit after these runs changed comments only.
+two edits after these runs changed comments only, the second the safety note in `eliminate_plain`.
 
 every block     plan and finish of each block, bytes and CRC against the reference, one worker,
                 under Callgrind: Wikidata 431 blocks, h06 142, D and J, h81 b2v9 lb64: exact

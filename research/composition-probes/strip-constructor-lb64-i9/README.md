@@ -82,7 +82,11 @@ paired standard deviation of 1.7 to 3.2% on ×4, and 3.0% (1.6 to 4.3%) over thi
 over b2v9; at 4.3% it is ±0.57%. The 0.2% between the constructors will not be resolved, and the
 rule says what happens then.
 
-At about 16 s a round, with builds and settling, the run should take about 42 minutes.
+At about 16 s a round, with builds and settling, the run should take about 42 minutes. There is no
+pause between runs (`--settle 0`). The comparison of 17 December kept 2 s because unpinned pairs
+spread wider without it, but over 9,216 runs that is another five hours. The machine settles once
+before each batch. The short guards will be noisier for it, and a noisy guard is less likely to
+show a loss, so every guard's interval is read out with the verdict.
 
 ## Rule
 
@@ -100,6 +104,9 @@ every arm takes every position once, for each layout and for their average.
    waived here. Anything else is **STOP**.
 4. If both constructors pass, the one with the lower ×4 mean is taken. With LB64 passing too,
    b2v9 stays unless H81's lead is resolved, because LB64 is measured only on b2v9.
+   LB64 goes forward only if b2v9 passes and is the one taken. Otherwise its PASS becomes
+   **WAITS**: nothing opens from this run, not b2v9 with LB64 as one change either, and LB64 needs
+   its own comparison on whatever constructor ships.
 5. LB64 against b2v9 on h06 is printed on its own, whatever the verdict.
 
 One attempt. A constructor's PASS sends its production PR to the normal gates. LB64's PASS only

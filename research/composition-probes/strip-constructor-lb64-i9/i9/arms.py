@@ -21,9 +21,9 @@ JCC32 = "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-bran
 SOURCES = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "src", "examples", "tests", "benches"]
 IDENTITY = {
     "stock": "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d",
-    "h81": "a9d4431c713cb57ef183522c495b1c55ecaa7b37f0bc776fba17e11a7f1a44e7",
-    "b2v9": "7a47b36f5477a1104a903a87ddb8f1f1e1c8b0467e824c6cef281c9236df25db",
-    "lb64": "35853c7b7e4d96eb3bb03e58d2abeb7ca62ec9c1455ec3627688c33ac968e31b",
+    "h81": "c35d094ee0cd4e25047a2f89840d4237518571eb6b19d92b26354a5c11944b95",
+    "b2v9": "e6cc90249b12c5dc456b40e3f7f6819a5867e7c57b07a821ec7d4620fb6b557f",
+    "lb64": "f9d533afbd59d270c8fbd89f20a7a0e1d53d3654bfe57f198fb206918f3f5101",
 }
 
 WIKIDATA = "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"

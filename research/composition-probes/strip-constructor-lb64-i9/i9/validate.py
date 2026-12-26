@@ -25,7 +25,7 @@ def grid(plan, api):
             samples.append(dict(round=r, file=f, threads=t, arm=arm, position=k, hash=score.OUTPUT[stem],
                                 cpu=1.4, wall=1.0, read_s=0.02, verify_s=0.06, rss_kb=900_000, err="",
                                 api_s=api(arm.split("@")[0], stem, r), termination="success"))
-        batches.append(dict(index=i, machine={}, samples=samples))
+        batches.append(dict(index=i, machine=dict.fromkeys(score.measure.ALWAYS_EQUAL, "i9"), samples=samples))
     return batches
 
 
@@ -49,7 +49,10 @@ def cases(plan):
     run(["STOP"] * 3, None, {})
     run(["PASS"] * 3, "b2v9", good)
     run(["STOP"] * 3, None, good, noise=0.2)
-    run(["PASS"] * 3, "h81", {**good, ("h81", None, None): 0.97})
+    # LB64 goes forward only on the b2v9 it was measured on: not on H81, nor without a constructor
+    run(["PASS", "PASS", "WAITS"], "h81", {**good, ("h81", None, None): 0.97})
+    slow = {("h81", None, None): 1.06, ("b2v9", None, None): 1.06, ("lb64", None, None): 0.965}
+    run(["STOP", "STOP", "WAITS"], None, slow)
     run(["PASS", "PASS", "STOP"], "b2v9", {**good, ("lb64", None, "J"): 1.02})
     # H81 a little ahead: it is taken unless LB64, measured only on b2v9, passes too
     near = {**good, ("h81", None, None): 0.9755}
@@ -57,9 +60,10 @@ def cases(plan):
     run(["PASS"] * 3, "b2v9", near, noise=0.004)
     # h06 against b2v9, not only against stock: LB64's known weakness is a loss, never waived
     run(["PASS", "PASS", "LOSS"], "b2v9", {**good, ("lb64", h06, None): 1.014})
-    run(["PASS", "LOSS", "PASS"], "h81", {**good, ("b2v9", "wikidata", None): 1.03})
+    run(["PASS", "LOSS", "WAITS"], "h81", {**good, ("b2v9", "wikidata", None): 1.03})
+    run(["PASS", "LOSS", "WAITS"], "h81", {**good, ("b2v9", h06, None): 1.05})
     for stem in score.OTHER_GUARDS:
-        run(["PASS", "LOSS", "PASS"], "h81", {**good, ("b2v9", stem, None): 1.045})
+        run(["PASS", "LOSS", "WAITS"], "h81", {**good, ("b2v9", stem, None): 1.045})
         run(["PASS"] * 3, "b2v9", {**good, ("b2v9", stem, None): 1.035})
 
     whole = grid(plan, lambda arm, stem, r: 0.12)
@@ -69,7 +73,7 @@ def cases(plan):
             if s["arm"].startswith("b2v9"):
                 s["rss_kb"], s["api_s"] = 950_000, 0.11
     assert score.score(plan, heavy)["verdicts"]["b2v9"]["verdict"] == "LOSS"
-    for key, bad in (("hash", "0" * 16), ("api_s", None), ("api_s", float("nan")), ("api_s", 2.0),
+    for key, bad in (("hash", "0" * 16), ("api_s", None), ("api_s", True), ("api_s", float("nan")), ("api_s", 2.0),
                      ("rss_kb", 0), ("position", 99), ("termination", "exit 1"), ("read_s", None)):
         broken = copy.deepcopy(whole)
         broken[1]["samples"][5][key] = bad
@@ -78,12 +82,13 @@ def cases(plan):
         except ValueError:
             continue
         raise AssertionError(f"scored a run whose {key} is {bad}")
-    for batches in (whole[:2], [whole[0], whole[0], whole[2]]):
+    blank = [{**b, "machine": {}} for b in whole]
+    for batches in (whole[:3], [whole[0], whole[0], *whole[2:]], blank):
         try:
             score.score(plan, batches)
         except ValueError:
             continue
-        raise AssertionError("scored a partial grid")
+        raise AssertionError("scored a partial grid, or one without its machine record")
 
 
 def main(dry):

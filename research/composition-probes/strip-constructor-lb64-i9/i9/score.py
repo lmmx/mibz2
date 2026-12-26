@@ -49,13 +49,17 @@ def interval(logs):
 
 def table(plan, batches):
     """{(file stem, arm): its samples in round order}, every one of them checked."""
+    batches = list(batches)
+    # (`verify_grid` compares these between batches; absent from all of them, they would agree)
+    if not all((b.get("machine") or {}).get(k) for b in batches for k in measure.ALWAYS_EQUAL):
+        raise ValueError("a batch without its machine record")
     cells = {}
     for s in measure.verify_grid(plan, batches):
         stem = Path(s["file"]).stem
         if s["hash"] != OUTPUT[stem] or s["termination"] != "success" or s["err"]:
             raise ValueError(f"wrong output or termination: {s}")
         spans = [s.get(k) for k in ("read_s", "api_s", "verify_s")]
-        if not all(isinstance(v, (int, float)) and 0 < v <= s["wall"] for v in spans):
+        if not all(type(v) in (int, float) and 0 < v <= s["wall"] for v in spans):
             raise ValueError(f"missing or impossible span: {s}")
         if type(s["rss_kb"]) is not int or s["rss_kb"] <= 0:
             raise ValueError(f"missing RSS: {s}")
@@ -120,6 +124,9 @@ def score(plan, batches):
         h81 = low > 1 if out["lb64"]["verdict"] == "PASS" else ratio > 1
         passed = ["h81"] if h81 else ["b2v9"]
     out["constructor"] = passed[0] if passed else None
+    if out["lb64"]["verdict"] == "PASS" and out["constructor"] != "b2v9":
+        # it passed on a constructor that does not ship: nothing goes forward from this run
+        out["lb64"]["verdict"] = "WAITS"
     return {
         "verdicts": out,
         "h06_lb64_over_b2v9": rows["wikidata-h06", "lb64", "b2v9"],
