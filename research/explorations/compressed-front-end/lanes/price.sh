@@ -1,7 +1,7 @@
 #!/bin/bash
 # The stage's price on the simulator, in cycles. The WARM (3) full blocks before are run too, under other marks, so that its caches and predictors are warm.
 # price.sh                      Wikidata's blocks 71, 73 and 75: shipped, one lane, two, three
-# price.sh FROM TO [FILE]       the blocks FROM to TO of a file (Wikidata), the same block by block, by rule of pairing, a full block's mean
+# price.sh FROM TO [FILE]       the blocks FROM to TO of a file (Wikidata) by several rules of pairing: a full block's mean (3,200 symbols and more)
 # ROWS : which of these rules, see below. (The tracer stops at 60 million instructions: with blocks of 900,000 symbols, WARM=1 and two blocks.)
 # TABLES=plain : the slow table builder, and not the fast one of `../tables`; SIM : more arguments for `sim`, as jcc=1
 set -e
@@ -33,6 +33,7 @@ if [ $# = 0 ]; then
 fi
 all=$(bits "$1" "$2" 0); full=$(bits "$1" "$2" 3200); n=$(echo "$full" | wc -w)
 echo "blocks $1 to $2: $(echo "$all" | wc -w), $n of them full"
+[ "$n" -gt 0 ] || exit 1
 for r in ${ROWS:-shipped one neighbours next refilled next3 refilled3}; do
   case $r in
     shipped) row "shipped" "$n" 0 "$level" $before $all ;;

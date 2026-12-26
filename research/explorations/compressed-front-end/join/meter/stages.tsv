@@ -1,0 +1,19 @@
+# stage	file	function	how many the file must hold	whether an arm may lack it
+huffman	src/block.rs	read_item_compact_with_scratch	1	no
+front	src/runs/ranks.rs	try_front	1	no
+front	src/runs.rs	takes_runs_compact	1	no
+front	src/runs.rs	front_compact	1	no
+front	src/mtf.rs	mtf_compact	1	no
+constructor	src/open.rs	try_program	1	no
+constructor	src/open.rs	try_program_ranks	1	no
+wiring	src/open.rs	wire_fwd_edges	1	no
+edit	src/open/interval_rle.rs	edited_length	1	no
+edit	src/open/sq_layout.rs	edit	1	yes
+edit	src/open/out_tail_tour/program/settled.rs	prepare	1	yes
+walk	src/open/out_tail_tour/program.rs	record	1	no
+finish	src/placed/contiguous.rs	finish	1	no
+inverse	src/open.rs	invert_and_unrle_runs	2	no
+inverse	src/open.rs	invert_runs	2	no
+inverse	src/open.rs	invert	2	no
+inverse	src/open.rs	invert_in_place	2	no
+inverse	src/rle.rs	plan	1	no

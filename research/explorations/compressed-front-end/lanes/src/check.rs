@@ -120,10 +120,19 @@ impl<B: Build + Default> Check<B> {
             }
             let sound = matches!(want.0, Some(Ok(_)));
             *(if sound { &mut t.sound } else { &mut t.refused }) += 1;
-            t.asked += u64::from(o.shipped.is_some() && sound);
+            let asked = o.shipped.is_some() && sound;
+            t.asked += u64::from(asked);
             (t.looked, t.guard, t.split, t.careful) = (t.looked + o.exits.looked, t.guard + o.exits.guard, t.split + o.exits.split, t.careful + o.exits.careful);
             t.s256 += o.pos256.len() as u64;
             first |= sound && k == 0;
+            if asked {
+                // only where the header ends past the input, which both read as zeros there: with those zeros written out, the lanes take it
+                let (longer, seen) = ([d, &[0; 1000]].concat(), std::mem::take(&mut self.s.build.seen));
+                let mut o = Block::default();
+                self.s.one(&longer, bit, level, &mut o);
+                assert!(o.head.is_some_and(|h| h.bit > d.len() as u64 * 8), "{name}, {k}: sound, and yet the shipped stage was asked");
+                self.s.build.seen = seen;
+            }
             if let Some(Ok(b)) = want.0 {
                 self.stage.give(b);
             }

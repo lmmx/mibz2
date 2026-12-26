@@ -5,8 +5,8 @@ order, root, second level). All cycles below are the simulator's (`../sim/README
 
 | six tables | shipped | shipped layout (`wide`) | lean lanes' layout (`lean`) |
 |---|---|---|---|
-| Wikidata block 73 | 56,614 | 9,479 | 9,265 |
-| Wikidata block 71 | 64,714 | 9,633 | 9,480 |
+| Wikidata block 73 | 56,402 | 9,409 | 9,147 |
+| Wikidata block 71 | 64,499 | 9,746 | 9,436 |
 
 The forecast was 25 to 42 thousand cycles and at most 60 mispredicts a table. The result is under that range: 1,600 cycles and 19 mispredicts a table.
 In place in the shipped decoder, the Huffman stage outside its lookup loop goes from about 81 to about 34 k cycles (block 73) and from about 89 to about 33 k (block 71).
@@ -21,7 +21,7 @@ left only for processors without AVX2, BMI1, BMI2 and LZCNT.
 | file | what |
 |---|---|
 | `src/fast.rs` | the builder: `Maker::build` into a `Tab`, `Maker::parts` into any table that has the room `Parts` names |
-| `src/lib.rs` | the entry layouts, `Layout` (an unsafe trait): `Wide` (that of `src/huff.rs`), `Lean`, `Flip` (that of `../lanes/src/tree.rs`) |
+| `src/lib.rs` | the entry layouts, `Layout` (an unsafe trait): `Wide` (that of `src/huff.rs`), `Lean`, `Lane` (that of `../lanes/src/tree.rs`) |
 | `src/slow.rs` | the same tables entry by entry from the definition: the reference of the checks |
 | `src/bin/check.rs`, `src/sets.rs` | the corpora's tables and random length sets against the shipped builder |
 | `src/bin/seams.rs` | length sets aimed at the builder's borders; first written by the attacker |
@@ -77,8 +77,9 @@ There is always such a cell, so one path of one load serves every kind:
 A cell of a long code is the low half of a one-symbol entry: byte 0 = bits used in all (11 to 20) | 1 << 6, byte 1 the symbol. Bit 6 clear means no symbol:
 byte 1 = 1 is the end and 2 is symbol 256, with the bits used in byte 0. The cell 0 means no code, or cells that did not fit: leave the lane and let the shipped decoder decide.
 
-`Flip` is the layout of `../lanes/src/tree.rs`: symbols from byte 3 down, exceptional entries with their bytes reversed, 0 for the end as for no code, and symbol
-256 with its bits in byte 1. `with-lanes/src/lib.rs` implements the lanes' `Build` for it; run `cfe-tables-with-lanes` again after any change to `tree.rs`.
+`Lane` is the layout of `../lanes/src/tree.rs`: as `Lean`, but `w` counts from the second level's first cell, and a cell without a symbol is 0 for the end as for no code, or has symbol 256's bits
+in byte 1. `with-lanes/src/lib.rs` implements the lanes' `Build` for it; run `cfe-tables-with-lanes` again after any change to `tree.rs`. The lanes first had the symbols from byte 3 down, and turned to this order
+while this was being repaired; the builder writes it directly (`STRAIGHT`), so that the lanes' pass that turns the bytes is not made.
 Its second level has room for every set, over-subscribed ones too: a length `10 + d` takes at most `2^d` cells and one more for each of its codes, the longest
 another 1,024, so under 3,400 in all of 4,288.
 
@@ -128,32 +129,32 @@ All on the final source, but where a line says otherwise.
 
 Cycles / slots / mispredicts for six tables, each after those of another block (`prices.sh`), with as many symbols an entry as the decoder allows for that block:
 
-| block | shipped | `wide` | `lean` | `flip` |
+| block | shipped | `wide` | `lean` | `lane` |
 |---|---|---|---|---|
-| Wikidata 73 (after 71) | 56,614 / 121,917 / 866 | 9,479 / 27,766 / 115 | 9,265 / 27,075 / 113 | 9,516 / 27,951 / 115 |
-| Wikidata 71 (after 73) | 64,714 / 132,354 / 1,076 | 9,633 / 28,489 / 116 | 9,480 / 27,777 / 120 | 9,742 / 28,641 / 123 |
-| Wikidata 120 | 74,900 / 137,435 / 1,528 | 10,689 / 28,892 / 159 | 10,380 / 28,185 / 151 | 10,674 / 29,031 / 158 |
-| Wikidata 200 | 65,037 / 120,475 / 1,341 | 10,701 / 28,275 / 166 | 10,394 / 27,570 / 157 | 10,668 / 28,431 / 163 |
-| Wikidata 301 | 61,500 / 131,359 / 955 | 9,201 / 27,596 / 102 | 9,093 / 26,891 / 107 | 9,368 / 27,744 / 109 |
-| Wikidata 350 | 76,871 / 139,300 / 1,569 | 10,899 / 28,977 / 168 | 10,630 / 28,266 / 162 | 10,928 / 29,140 / 169 |
-| text 20 | 73,676 / 168,950 / 994 | 10,814 / 34,615 / 100 | 10,773 / 33,868 / 110 | 11,254 / 34,953 / 119 |
-| text 40 | 75,147 / 161,775 / 1,168 | 10,999 / 34,204 / 115 | 10,826 / 33,519 / 113 | 11,192 / 34,489 / 120 |
-| cargo 20 | 75,483 / 198,226 / 800 | 14,129 / 46,055 / 114 | 13,702 / 45,036 / 106 | 14,207 / 46,505 / 114 |
-| cargo 33 | 77,306 / 194,741 / 1,005 | 14,441 / 44,552 / 153 | 13,899 / 43,555 / 141 | 14,585 / 45,010 / 156 |
-| records 20 | 38,877 / 132,796 / 46 | 11,879 / 44,472 / 19 | 11,551 / 43,260 / 19 | 11,824 / 44,250 / 19 |
-| random 20 | 45,778 / 136,373 / 211 | 12,995 / 42,501 / 86 | 12,755 / 41,497 / 89 | 13,294 / 42,938 / 96 |
-| runs 1 (no triples) | 48,589 / 147,561 / 375 | 14,577 / 48,563 / 109 | 14,268 / 47,452 / 109 | 14,820 / 48,440 / 122 |
-| Wikidata 33 (small: one symbol an entry) | 3,012 / 6,863 / 53 | 1,930 / 4,780 / 31 | 1,995 / 4,710 / 33 | 2,224 / 5,395 / 37 |
-| Wikidata 28 (small) | 2,514 / 6,543 / 33 | 1,737 / 4,647 / 22 | 1,790 / 4,579 / 24 | 1,986 / 5,264 / 26 |
-| Wikidata 72 (small) | 2,207 / 4,189 / 50 | 1,848 / 3,907 / 39 | 1,879 / 3,851 / 39 | 2,167 / 4,526 / 47 |
-| hostile sets, after sound ones | 51,133 / 105,613 / 643 | 16,974 / 46,503 / 204 | 16,526 / 45,519 / 196 | 17,971 / 48,899 / 224 |
+| Wikidata 73 (after 71) | 56,402 / 121,917 / 854 | 9,409 / 27,766 / 112 | 9,147 / 27,075 / 105 | 9,673 / 27,967 / 123 |
+| Wikidata 71 (after 73) | 64,499 / 132,354 / 1,070 | 9,746 / 28,489 / 123 | 9,436 / 27,777 / 117 | 9,775 / 28,650 / 122 |
+| Wikidata 120 | 74,814 / 137,435 / 1,522 | 10,695 / 28,892 / 159 | 10,381 / 28,185 / 151 | 10,676 / 29,047 / 158 |
+| Wikidata 200 | 65,982 / 120,475 / 1,379 | 10,715 / 28,275 / 168 | 10,381 / 27,570 / 157 | 10,736 / 28,445 / 168 |
+| Wikidata 301 | 61,049 / 131,359 / 930 | 9,211 / 27,596 / 103 | 9,008 / 26,891 / 103 | 9,384 / 27,756 / 111 |
+| Wikidata 350 | 75,769 / 139,300 / 1,521 | 10,904 / 28,977 / 168 | 10,613 / 28,266 / 159 | 10,965 / 29,149 / 171 |
+| text 20 | 74,038 / 168,950 / 1,011 | 10,948 / 34,615 / 106 | 10,892 / 33,868 / 116 | 11,192 / 34,981 / 115 |
+| text 40 | 75,013 / 161,775 / 1,160 | 10,928 / 34,204 / 111 | 10,882 / 33,519 / 119 | 11,253 / 34,515 / 125 |
+| cargo 20 | 75,779 / 198,226 / 822 | 14,090 / 46,055 / 110 | 13,678 / 45,036 / 107 | 14,256 / 46,502 / 114 |
+| cargo 33 | 77,332 / 194,741 / 1,007 | 14,314 / 44,552 / 146 | 14,259 / 43,555 / 158 | 14,464 / 45,015 / 150 |
+| records 20 | 38,881 / 132,796 / 46 | 11,878 / 44,472 / 19 | 11,551 / 43,260 / 19 | 11,818 / 44,250 / 19 |
+| random 20 | 45,875 / 136,373 / 214 | 13,010 / 42,501 / 88 | 12,627 / 41,497 / 84 | 13,357 / 42,970 / 98 |
+| runs 1 (no triples) | 47,924 / 147,561 / 343 | 14,663 / 48,563 / 113 | 14,331 / 47,452 / 112 | 14,685 / 48,435 / 116 |
+| Wikidata 33 (small: one symbol an entry) | 3,014 / 6,863 / 53 | 1,911 / 4,780 / 30 | 1,995 / 4,710 / 33 | 2,229 / 5,404 / 37 |
+| Wikidata 28 (small) | 2,513 / 6,543 / 33 | 1,737 / 4,647 / 22 | 1,822 / 4,579 / 26 | 1,989 / 5,273 / 26 |
+| Wikidata 72 (small) | 2,158 / 4,189 / 48 | 1,831 / 3,907 / 38 | 1,970 / 3,851 / 43 | 2,171 / 4,535 / 47 |
+| hostile sets, after sound ones | 50,782 / 105,613 / 631 | 16,918 / 46,503 / 202 | 16,636 / 45,519 / 201 | 17,888 / 48,935 / 219 |
 
 So full blocks of all these corpora cost 9 to 15 thousand cycles. Of Wikidata's 431 blocks 198 are small, and for those there is little to win.
-The hostile six are over-subscribed at 1, 8 and 20 bits or want too many cells (`dump hostile`); by instructions such a table is 7,150 to 8,075, a sound one of 258 symbols 6,753, and the shipped builder's 9,949 to 23,875.
+The hostile six are over-subscribed at 1, 8 and 20 bits or want too many cells (`dump hostile`); by instructions such a table is 7,083 to 8,187, a sound one of 258 symbols 6,750, and the shipped builder's 9,949 to 23,875.
 Traced or built again, the shipped builder moves by up to 3.5 per cent (56,113 to 58,077 on block 73), and this one by up to 3; the difference of `lean` from `wide` is at the edge of what that resolves.
 
-Block 73 with cold data caches: shipped 57,153, `wide` 10,103, `lean` 9,937. With every branch predicted:
-37,314, 7,795 and 7,577. The first block of a run, block 71 with untrained predictors: 72,668, 11,516, 11,259. Code touched, which the model does not price: 135 lines of 64 bytes shipped, 129 and 120 here.
+Block 73 with cold data caches: shipped 56,895, `wide` 10,026, `lean` 9,813. With every branch predicted:
+37,314, 7,794 and 7,577. The first block of a run, block 71 with untrained predictors: 72,481, 11,425, 11,339. Code touched, which the model does not price: 135 lines of 64 bytes shipped, 129 and 120 here.
 
 ### In place
 
@@ -163,8 +164,8 @@ The stage outside its lookup loop, cycles / slots / mispredicts:
 |---|---|---|
 | shipped | 81,948 / 187,145 / 993 | 88,611 / 194,831 / 1,209 |
 | shipped, `read_selectors` not inlined | 81,328 / 184,821 / 979 | 88,505 / 192,617 / 1,234 |
-| this builder | 41,414 / 101,469 / 241 | 40,420 / 99,588 / 253 |
-| this builder, `read_selectors` not inlined (what `make.py` makes) | 33,712 / 91,858 / 251 | 32,722 / 90,370 / 255 |
+| this builder | 41,373 / 101,469 / 241 | 40,418 / 99,588 / 253 |
+| this builder, `read_selectors` not inlined (what `make.py` makes) | 33,710 / 91,858 / 251 | 32,722 / 90,370 / 255 |
 
 The third row was 35,230 and 34,477 before the repair. The builder is not dearer; the loop that reads the selectors, inlined beside it, now has its bits on the stack instead of in a register. That
 is chance, and it is worth 6,000 cycles a block, so the copy gives that loop a function of its own. With the same done to the shipped decoder the gain is 47.6 k (block 73) and 55.8 k (block 71),
@@ -180,15 +181,15 @@ Both blocks together, so twelve tables (`hot.py`; `wide`, first block with untra
 | lengths | 280 | 7 |
 | counts | 1,114 | 8 |
 | first places, last codes | 773 | 1 |
-| canonical order | 3,238 | 8 |
-| end symbol and 256 | 223 | 4 |
-| constants | 227 | 11 |
-| `third` | 1,921 | 55 |
-| `two` and `alone` | 4,863 | 70 |
-| root | 3,626 | 78 |
-| second level | 2,207 | 59 |
-| lengths, limits, bases, order written out | 855 | 5 |
-| the caller's loop and marks | 2,959 | 19 |
+| canonical order | 3,239 | 8 |
+| end symbol and 256 | 224 | 4 |
+| constants | 228 | 11 |
+| `third` | 1,834 | 49 |
+| `two` and `alone` | 4,848 | 71 |
+| root | 3,582 | 75 |
+| second level | 2,195 | 58 |
+| lengths, limits, bases, order written out | 838 | 5 |
+| the caller's loop and marks | 2,963 | 19 |
 
 ## The attack
 
@@ -198,7 +199,7 @@ Every finding was run again before anything was changed.
 |---|---|---|
 | `Layout` was a safe trait whose constants the safe `build` trusted: a layout of one's own could write out of bounds without `unsafe` | confirmed (it crashed) | an unsafe trait with its conditions stated; constants asserted at compile time; a test that a safe `impl` does not compile |
 | `Tab::parts` took the root's pointer from the root alone, and the builder writes past it | confirmed (32 entries) | all six from one pointer to the table |
-| over-subscribed sets went to the lanes' `Plain`, 4 to 19 times the shipped builder's work, on input that an attacker chooses | confirmed (101,647 and 187,303 instructions a table against 23,875 and 9,949) | the builder takes these sets itself: 7,286 and 7,150. No slow way is left, and the lanes' interface need not change |
+| over-subscribed sets went to the lanes' `Plain`, 4 to 19 times the shipped builder's work, on input that an attacker chooses | confirmed (101,647 and 187,303 instructions a table against 23,875 and 9,949) | the builder takes these sets itself: 7,083 and 8,187. No slow way is left, and the lanes' interface need not change |
 | a set that wants too many cells was refused only after its root was built | confirmed | taken as well |
 | a set of zeros only panicked in a build with overflow checks | confirmed | it is refused, in every build |
 | `Tab::lens` had 288 bytes of which 256 were written | confirmed | it has 256 |
@@ -213,14 +214,14 @@ Cycles of `wide`; the first line is the builder as it is, run in the same way. T
 
 | variant | 73 | 71 | 200 | cargo 20 | |
 |---|---|---|---|---|---|
-| none | 9,476 | 9,626 | 10,715 | 14,124 | |
-| `levels`: every level of the suffix tables from the codes | 10,180 | 10,890 | 11,971 | 14,893 | fewer slots, 40 to 85 more mispredicts |
-| `alone-first`: `third` from the narrow levels of `alone` (the attacker's) | 10,413 | 10,587 | 11,378 | 15,052 | 1,400 more slots and more mispredicts |
-| `one-loop`: one loop for all spans of 16 and more, no branch between codes | 9,799 | 10,196 | 10,842 | 14,504 | 20 to 40 fewer mispredicts, 1,100 to 1,600 more slots |
-| `halve-32`: halving 32 entries a turn | 9,781 | 9,960 | 11,285 | 14,307 | more slots, no fewer mispredicts |
-| `sort-by-masks`: the sort a length at a time from compare masks | 13,620 | 13,587 | 15,775 | 27,024 | twelve or so lengths a table times two to nine vectors, and loop ends |
-| `four-chains`: the sort in four chains | 9,454 | 9,582 | 10,876 | 14,178 | nothing |
-| `pointers-16`: root entries of long codes 16 at a time | 9,406 | 9,550 | 10,684 | 14,057 | 0.2 to 0.8 per cent, less than the model resolves; an earlier run had two of four blocks dearer. Not taken |
+| none | 9,402 | 9,739 | 10,737 | 14,084 | |
+| `levels`: every level of the suffix tables from the codes | 10,244 | 10,705 | 11,943 | 14,647 | fewer slots, 30 to 80 more mispredicts |
+| `alone-first`: `third` from the narrow levels of `alone` (the attacker's) | 10,294 | 10,483 | 11,378 | 15,015 | 1,300 to 1,500 more slots and more mispredicts |
+| `one-loop`: one loop for all spans of 16 and more, no branch between codes | 9,777 | 10,187 | 10,875 | 14,567 | 10 to 40 fewer mispredicts, 1,100 to 1,600 more slots |
+| `halve-32`: halving 32 entries a turn | 9,828 | 10,229 | 11,278 | 14,414 | 900 to 1,400 more slots, no fewer mispredicts |
+| `sort-by-masks`: the sort a length at a time from compare masks | 13,589 | 13,768 | 15,655 | 27,368 | twelve or so lengths a table times two to nine vectors, and loop ends |
+| `four-chains`: the sort in four chains | 9,450 | 9,572 | 10,881 | 14,178 | -1.7 to +1.3 per cent: nothing that the model resolves |
+| `pointers-16`: root entries of long codes 16 at a time | 9,406 | 9,515 | 10,807 | 14,017 | -2.3 to +0.7 per cent, two of four blocks dearer, and more slots on all: nothing that the model resolves. Not taken |
 
 From before the repair, at 9,130 and 9,465 for blocks 73 and 71 at that time: the first version, all levels from the codes, 13,120 and 13,844 (281 and 309 mispredicts); halving with one loop a level 10,448 and 10,732;
 blocks of 16 entries for `two` and 64 for the root 9,318 and 9,650; 64 and 64 9,223 and 9,479; 32 and 32 9,226 and 9,577; 32 and 16 9,773 and 9,937. All of the root by halving was priced on paper only, at 27 k: three passes over 1,024 entries a table where this makes one.
@@ -238,7 +239,7 @@ The attacker also tried one and three shorter codes under a pointer without a br
 In the builder, a sixth of the cost is mispredicted loop ends (about 19 a table): without them the six tables would take 7,800. The variants above were the ways named to get at them or at the sort, and none pays. Nothing worth having is left here.
 
 Outside it, the stage in place still spends about 24 k cycles a block on header, selectors and code lengths, most of it on selectors, one at a time. The attacker named a reader that takes several
-at once as the next thing to price. The lanes have it: `../lanes/src/head.rs` reads 57 bits of selectors as two masks, and header, selectors and code lengths together are 10.5 k a block with it (blocks 73 and 75 as a pair, traced here with this builder: 20,972; tables 18,866).
+at once as the next thing to price. The lanes have it: `../lanes/src/head.rs` reads 57 bits of selectors as two masks, and header, selectors and code lengths together are about 10 k a block with it (10.4 k in their own `price.sh`, traced here with this builder: blocks 73 and 75 as a pair; tables 9.3 k).
 
 ## How to repeat it
 

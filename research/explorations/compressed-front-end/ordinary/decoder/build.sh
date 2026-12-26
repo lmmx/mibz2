@@ -5,5 +5,5 @@ top=$(cd "$(dirname "$0")/../../../../.." && pwd); t=$top/target/cfe-ordinary; m
 for x in "$@"; do
   case $x in base) d=base f=;; both) d=changed f=count,rows;; *) d=changed f=$x;; esac
   (cd "$t/$d" && CARGO_TARGET_DIR=$t/build-decoder cargo build --offline --release -j 2 --features "$f" --example cfe --example each 2>&1 | grep -E "^error|Finished" -A9) || exit 1
-  for e in cfe each; do cp "$t/build-decoder/release/examples/$e" "$t/bin/$x-$e"; done
+  for e in cfe each; do cp "$t/build-decoder/release/examples/$e" "$t/bin/new-$x-$e" && mv "$t/bin/new-$x-$e" "$t/bin/$x-$e"; done
 done

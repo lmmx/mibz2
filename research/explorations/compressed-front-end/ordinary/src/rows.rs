@@ -207,4 +207,4 @@ pub fn takes(records: usize, n: usize) -> bool {
     (2 * ROWS..MOST).contains(&n) && records * LEAST >= n
 }
 /// (`takes`) a record for this many rows or fewer
-const LEAST: usize = 16;
+const LEAST: usize = 12;

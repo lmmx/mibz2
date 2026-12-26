@@ -102,7 +102,7 @@ edit("block.rs", [
     ("    let mut lens = [0u8; MAX_ALPHA];\n    for g in 0..n_groups {\n        if let Err(k) = read_lengths(&mut r, data, &mut lens[..alpha]) {", "    let mut lens = crate::tables::Lens::default();\n    for g in 0..n_groups {\n        if let Err(k) = read_lengths(&mut r, data, &mut lens.0[..alpha]) {"),
     ("            scratch.tables[g].build_into(&lens[..alpha], build_pairs, build_triples);", "            scratch.tables[g].build_padded(&mut scratch.maker, &lens, alpha, build_pairs, build_triples);"),
     # Inlined in the whole block reader, the selectors' loop keeps its bits in a register or on the stack by chance: 6,000 cycles a block
-    # between two builds that differ elsewhere. On its own it does not depend on what stands beside it.
+    # between two builds that differ elsewhere. As a function of its own it depends less on what stands beside it.
     ("#[inline(always)]\nfn read_selectors(", "#[inline(never)]\nfn read_selectors("),
 ])
 c = new / "Cargo.toml"

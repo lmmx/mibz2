@@ -1,0 +1,557 @@
+#!/usr/bin/env python3
+"""The decoder with the joined front end: the lean Huffman lanes, their tables and the dense front in `placed::contiguous`.
+
+usage: make.py [TO] [--lanes 1|2] [--on PATCH] [--marks]    writes the source tree TO (target/cfe-join/src-j)
+       make.py --patches                                     writes patches/{j,j1}.patch and patches/digests.json
+       make.py --stock TO [--marks]                          the base alone, for comparisons
+
+--lanes 1  arm J1: one lane, no blocks paired
+--on       applies another arm's patch to the base first (b2v9.patch, lb64.patch)
+--marks    marks at the stage boundaries for the tracer, those of `../shipped/make.py`, and `examples/joined.rs`
+
+The kernels are read from `../kern/src/dense.rs`, `../lanes/src` and `../tables` when this runs; every place edited in them and in
+the decoder must be found, or this stops. The base is commit BASE from git, not what is checked out.
+"""
+import argparse
+import hashlib
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = pathlib.Path(__file__).resolve().parent
+ROOT = HERE.parents[3]
+BASE = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+STOCK = "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d"
+SOURCES = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "src", "examples", "tests", "benches"]
+KERNELS = ["kern/src/dense.rs", "lanes/src/head.rs", "lanes/src/lanes.rs", "lanes/src/lanes.s", "lanes/src/tree.rs",
+           "tables/src/lib.rs", "tables/src/fast.rs", "tables/with-lanes/src/lib.rs"]
+GLUE = ["claim.rs", "joined.rs", "joined/front.rs", "joined/tests.rs"]
+
+
+def identity(tree):
+    """As `identity` of the constructor comparison's `i9/arms.py`."""
+    h = hashlib.sha256()
+    for path in sorted(p for name in SOURCES for p in [tree / name, *(tree / name).rglob("*")] if p.is_file()):
+        h.update(path.relative_to(tree).as_posix().encode() + b"\0" + hashlib.sha256(path.read_bytes()).digest())
+    return h.hexdigest()
+
+
+def kernel_digests():
+    return {k: hashlib.sha256((HERE.parent / k).read_bytes()).hexdigest() for k in KERNELS}
+
+
+def apply(patch, tree):
+    # (inside another repository's tree `git apply` does nothing and says nothing)
+    subprocess.run(["git", "apply", "--whitespace=nowarn", str(pathlib.Path(patch).resolve())], cwd=tree, check=True,
+                   env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tree.parent)})
+
+
+def base(tree):
+    tree.mkdir(parents=True)
+    tar = subprocess.run(["git", "-C", str(ROOT), "archive", BASE, "--", *SOURCES], check=True, stdout=subprocess.PIPE).stdout
+    subprocess.run(["tar", "-x", "-C", str(tree)], input=tar, check=True)
+    assert identity(tree) == STOCK, "the base is not the registered one"
+
+
+class Text:
+    """A file's text, each edit of which must find its place."""
+
+    def __init__(self, name, text):
+        self.name, self.s = name, text
+
+    def put(self, old, new, n=1):
+        assert self.s.count(old) == n, f"{self.name}: {self.s.count(old)} places, not {n}, for: {old!r}"
+        self.s = self.s.replace(old, new)
+        return self
+
+    def sub(self, pattern, new, least=1):
+        self.s, n = re.subn(pattern, new, self.s, flags=re.M)
+        assert n >= least, f"{self.name}: {n} places for {pattern!r}"
+        return self
+
+    def cut(self, start, end, new=""):
+        """From `start` up to `end`, which stays; to the file's end if `end` is None."""
+        assert self.s.count(start) == 1, f"{self.name}: {self.s.count(start)} places for {start!r}"
+        i = self.s.index(start)
+        j = len(self.s) if end is None else self.s.index(end, i)
+        self.s = self.s[:i] + new + self.s[j:]
+        return self
+
+
+def old_rust(t):
+    """What Rust 1.80, the crate's oldest, does not have yet: the same in its words."""
+    t.sub(r"&raw mut \(\*(\w+)\)\.(\w+)", r"std::ptr::addr_of_mut!((*\1).\2)", 0)
+    t.sub(r"\.expose_provenance\(\)", " as usize", 0)
+    t.sub(r"\.addr\(\)", " as usize", 0)
+    # features on a safe function (1.86): the callers have them, and say so
+    t.sub(r"(#\[target_feature\([^)]*\)\]\n(?:#\[[^\n]*\]\n)*(?:pub(?:\([^)]*\))? )?)fn ", r"\1unsafe fn ", 0)
+    for word in ("&raw", "_provenance", "as_chunks", "select_unpredictable", "new_zeroed", "unsafe extern", "is_none_or", "naked"):
+        assert word not in t.s, f"{t.name}: {word} is newer than Rust 1.80"
+    return t
+
+
+def kernel(path):
+    return Text(path, (HERE.parent / path).read_text())
+
+
+def tables(joined, marks):
+    t = kernel("tables/src/lib.rs")
+    t.cut("//! A block's Huffman tables", "/// Entries of a root table", '''//! How a lane's Huffman table looks to the builder (`fast`).
+
+''')
+    t.cut("/// The layout of `src/huff.rs`", "/// The layout of `../lanes/src/tree.rs`")
+    t.cut("/// Room between the fields that a check fills", None)
+    t.put("/// The layout of `../lanes/src/tree.rs` (`with-lanes` tells whether it still is): as `Lean`, but `w`, in the upper half of an exceptional\n/// entry, is counted from",
+          "/// The layout of `tree`, which says it too. Byte 0 = bits used | symbols << 6, bytes 1 to 3 the symbols from the first up. An exceptional\n/// entry has byte 0 = 0, byte 1 = 64 - d for the next `d` bits, and `w`, in its upper half, is counted from")
+    t.cut("/// So a layout cannot be made in safe code:", "pub unsafe trait Layout")
+    t.put("/// `FIRST_CELL`. (What is about constants alone is asserted where a builder is compiled.)\n///\n", "/// `FIRST_CELL`. (What is about constants alone is asserted where a builder is compiled.)\n")
+    t.cut("    /// The entry of a symbol `s` below 256 with a code of `l` bits:", "    /// How far above its place in a cell")
+    t.put("ordinary symbols is the sum of `literal(0, ..)`, `literal(1, ..)` and `literal(2, ..)`,\n/// with no carry between its fields.",
+          "ordinary symbols is the sum of what each adds: its cell, the symbol `PLACE[k]` higher\n/// for the `k`th, and `HIGH`; with no carry between its fields.")
+    (joined / "layout.rs").write_text(old_rust(t).s)
+
+    t = kernel("tables/src/fast.rs")
+    t.put("use crate::{Layout, Lens, Tab, BLOCK, FILL, GUARD, LONGEST, ROOT, SPARE};", "use super::layout::{Layout, Lens, BLOCK, LONGEST, ROOT, SPARE};")
+    t.put("//! The builder: the root from a table of suffixes, that table's narrow levels from its widest (`README.md` has the idea;\n//! the invariants of the unsafe code are beside it).",
+          "//! The builder of a Huffman table: the root from a table of suffixes, that table's narrow levels from its widest. (The invariants of\n//! the unsafe code are beside it.)")
+    # the filled words between the fields, for a check that stays behind
+    t.sub(r"^ +guard\d: \[u32; GUARD\],\n", "", 7)
+    t.sub(r"^ +guard\d: \[FILL; GUARD\],\n", "", 7)
+    t.put("own: [[u32; 304 + GUARD]; 3],", "own: [[u32; 304]; 3],")
+    t.put("own: [std::array::from_fn(|i| if i < 304 { 0 } else { FILL }); 3],", "own: [[0; 304]; 3],")
+    t.cut("    /// The table of `alpha` symbols (3 to 258, the last the end symbol)", "    /// The same to any place.")
+    t.put("    /// The same to any place. `None`, and nothing written, if a length is outside 1 to 20.\n",
+          "    /// The table of `alpha` symbols (3 to 258, the last the end symbol) with code lengths `lens`, with entries of up to two\n"
+          "    /// symbols if `pairs` and up to three if `triples` too. Every set of lengths of 1 to 20 is taken, complete or not. `None`, and\n"
+          "    /// nothing written, if a length is outside 1 to 20.\n")
+    t.cut("    /// Whether nothing was written between the tables", "/// Cuts an over-subscribed set", "}\n\n")
+    t.s = t.s.replace("    }\n\n}\n\n/// Cuts", "    }\n}\n\n/// Cuts")
+    t.put("    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "    pub min: u32,\n")
+    t.put("Some(Made { min, cells: used as u32 })", "Some(Made { min })")
+    assert "guard" not in t.s.lower() and "Tab" not in re.sub(r"[Tt]ables?|TABLES", "", t.s), "fast.rs: something of the checks is left"
+    (joined / "fast.rs").write_text(old_rust(t).s)
+
+    t = kernel("tables/with-lanes/src/lib.rs")
+    t.cut("//! The fast builder as the lanes'", "use cfe_lanes", '''//! The fast builder (`fast`) as the lanes' `Build`, for their `Tree`. It takes every set of lengths that the trait allows,
+//! over-subscribed ones too.
+''')
+    t.put("use cfe_lanes::tree::{", "use super::tree::{")
+    t.put("use cfe_tables::{fast::Maker, fast::Parts, Lane, Layout, Lens, BLOCK, ROOT, SPARE};",
+          "use super::fast::{Maker, Parts};\nuse super::layout::{Lane, Layout, Lens, BLOCK, ROOT, SPARE};")
+    t.put("    const STRAIGHT: bool = true;\n", "")
+    t.put("(`main.rs`\n// compares them with `Plain`'s)", "(`tests`\n// compares them with `Plain`'s)")
+    (joined / "quick.rs").write_text(old_rust(t).s)
+
+
+def lanes(joined, marks):
+    for name in ("head.rs", "lanes.rs", "tree.rs", "lanes.s"):
+        t = kernel("lanes/src/" + name)
+        t.sub(r"\bcrate::(head|tree|lanes)::", r"super::\1::", 0)
+        if name == "head.rs":
+            t.put("use super::tree::{turn, Build,", "use super::tree::{Build,")
+            t.put("            mibz2::cfe::mark(7);\n", "            crate::cfe::mark(7);\n" if marks else "")
+            t.put("            mibz2::cfe::mark(1);\n", "            crate::cfe::mark(1);\n" if marks else "")
+            t.put("    pub runs: usize,\n", "    #[allow(dead_code)]\n    pub runs: usize,\n")
+            # (the fast builder leaves the entries as the loops read them)
+            t.put("            if !B::STRAIGHT {\n                turn(&mut tree.root);\n            }\n", "")
+            t.put("/// What the lanes rely on, after `Some`:", "/// # Safety\n/// The processor has the features.\n///\n/// What the lanes rely on, after `Some`:")
+            t.put("d.as_ptr().add(pos)", "d.as_ptr().add(pos)")
+        if name == "tree.rs":
+            t.put("//! One Huffman table as the lanes read it, and a plain builder written from the format's definition.\n//!\n//! The interface for a faster builder is `Build`:",
+                  "//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.\n//!\n//! The interface for a builder is `Build`:")
+            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
+            t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
+            t.put("`src/bin/check.rs` tests a builder by its output only.", "`tests` tests a builder by its output only.")
+            t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
+            t.put("/// The slow builder: each entry decoded on its own by `walk`\n", "/// The slow builder: each entry decoded on its own by `walk`\n#[cfg(test)]\n")
+            t.put("// SAFETY: every entry is written, from `walk`;", "#[cfg(test)]\n// SAFETY: every entry is written, from `walk`;")
+            t.put("/// Whether a code of `l > 10` bits starts with the root index `w`\n", "/// Whether a code of `l > 10` bits starts with the root index `w`\n#[cfg(test)]\n")
+            t.put("        // (the order of a builder that is not `STRAIGHT`, so that it can be compared with the one of `../tables`)\n        t.root.iter_mut().for_each(|e| *e = *e & 255 | (*e & !255).swap_bytes() << 8);\n", "")
+            t.put("pub const COUNT: u32", "#[cfg(test)]\npub const COUNT: u32")
+            t.put("const WIDE: u32", "#[cfg(test)]\nconst WIDE: u32")
+        if name == "lanes.rs":
+            t.put("//! The lookup loops: one lane, two over two blocks, three over three. The assembly is in `lanes.s`.",
+                  "//! The lookup loops: one lane, or two over two blocks. The assembly is in `lanes.s`.")
+            # the names of the assembly's functions are global in the object, so they carry the crate's version and this arm
+            t.cut("// (`targets.sh` assembles all three", "/// Beside the lane's number:", '''// The assembler's names are global in an object file, and two versions of this crate may be linked into one program: hence the version.
+macro_rules! symbol {
+    ($after:literal) => {
+        concat!("mibz2_", env!("CARGO_PKG_VERSION_MAJOR"), "_", env!("CARGO_PKG_VERSION_MINOR"), "_", env!("CARGO_PKG_VERSION_PATCH"), "_joined_lane", $after)
+    };
+}
+// (1: ELF. The macros' names are given back at the end: with link-time optimisation two crates' assembly may be one text.)
+core::arch::global_asm!(".set OBJ, 1", include_str!("lanes.s"), concat!("LANES .L, ", symbol!("")), @PURGE@);
+
+extern "sysv64" {
+    /// Runs the lanes of `r`, one or two of them, until one cannot go on: its number, and perhaps `GUARD`
+    #[link_name = symbol!("_one")]
+    fn cfe_lane_one(r: *mut Regs) -> u64;
+    #[link_name = symbol!("_two")]
+    fn cfe_lane_two(r: *mut Regs) -> u64;
+}
+
+''')
+            macros = re.findall(r"^\.macro (\w+)", (HERE.parent / "lanes/src/lanes.s").read_text(), re.M)
+            macros.remove("THREE")
+            t.put("@PURGE@", ", ".join(f'".purgem {m}"' for m in macros))
+            t.put("pub const MOST: usize = 3;", "pub const MOST: usize = 2;")
+            t.put("                3 => cfe_lane_three(p),\n", "")
+            t.sub(r"cfe_lane_", "joined_lane_", 4)
+        if name == "lanes.s":
+            # the loop of three lanes is not used
+            t.cut(".macro THREE p, name\n", ".macro LANES local, name\n")
+            t.put("    THREE   \\local, \\name\\()_three\n", "")
+            t.put("# The lookup loops of one, two and three lanes,", "# The lookup loops of one and two lanes,")
+            t.put("`LANES local, name` at the end of the assembly makes `name_one`, `name_two` and `name_three`:", "`LANES local, name` at the end of the assembly makes `name_one` and `name_two`:")
+        else:
+            old_rust(t)
+        (joined / name).write_text(t.s)
+
+
+def dense(joined, marks):
+    t = kernel("kern/src/dense.rs")
+    t.put("//! The dense literal front: what `runs::ranks::try_front` leaves for the constructor, made in passes\n//! over batches of `BATCH` symbols. `README.md`'s section on this kernel has the design and prices.",
+          "//! The dense literal front: what `runs::ranks::try_front` leaves for the constructor, made in passes\n//! over batches of `BATCH` symbols.")
+    t.put("use crate::Front;\nuse mibz2::cfe::{Canon, Syms};\n", "use crate::block::CompactSymbols;\nuse crate::runs::ranks::Ranks;\n")
+    # the comparison's reader stays behind
+    t.cut("impl Front for Dense {", "impl Dense {\n    /// # Safety\n    /// The CPU has the features.", HAND_OVER)
+    t.put("impl Dense {\n    /// # Safety\n    /// The CPU has the features.\n", "impl Dense {\n    /// The block's queues, strips and totals in this kernel's own fields\n    ///\n    /// # Safety\n    /// The CPU has the features.\n")
+    t.put("unsafe fn attempt(&mut self, s: &Syms) -> Option<()> {", "unsafe fn made(&mut self, s: &CompactSymbols) -> Option<()> {")
+    for x, y, n in [("s.bytes()", "&s.syms.bytes[..]", 1), ("s.max_len()", "s.max_len", 1), ("s.seq()", "&s.seq_to_unseq", 2),
+                    ("s.alphabet()", "usize::from(s.eob)", 3), ("s.orig_ptr()", "s.orig_ptr", 2)]:
+        t.put(x, y, n)
+    t.cut("/// The tracer's mark where a part begins", "/// For each set of literals among eight")
+    t.sub(r"^ +part\(\d+\);\n", "", 5)
+    t.put("    /// for tests: every block by `plain`\n    plainly: bool,", "    /// for tests: every block by `plain`\n    pub(super) plainly: bool,")
+    t.cut("impl Dense {\n    /// The way of blocks that want every chunk, for every block\n", "impl Dense {\n    /// The block's rows")
+    t.put("pub struct Dense {", "pub(super) struct Dense {")
+    t.put("        // SAFETY: every field is an integer, an array of them or a bool\n        let st = unsafe { Box::<State>::new_zeroed().assume_init() };\n",
+          "        let st = zeroed();\n")
+    t.put("#[repr(C, align(64))]\nstruct State {", '''/// A `State` of zeros, made where it stands: it is too large for the stack
+fn zeroed() -> Box<State> {
+    use std::alloc::{alloc_zeroed, handle_alloc_error, Layout};
+    let layout = Layout::new::<State>();
+    // SAFETY: the layout has a size; the memory is new, of a `State`'s layout from the global allocator, and zeros are a
+    // `State`, every field being an integer, an array of them or a bool
+    unsafe {
+        let p = alloc_zeroed(layout).cast::<State>();
+        if p.is_null() {
+            handle_alloc_error(layout);
+        }
+        Box::from_raw(p)
+    }
+}
+
+#[repr(C, align(64))]
+struct State {''')
+    t.put("        let kept = *(*$st).pairs.as_ptr().add(i - 1).cast::<u8>() != 0;\n        $last = std::hint::select_unpredictable(kept, r, $last);\n",
+          '''        let kept = u32::from(*(*$st).pairs.as_ptr().add(i - 1).cast::<u8>());
+        // (a choice that no predictor learns, so not a branch)
+        asm!("test {k:e}, {k:e}", "cmovnz {l:e}, {r:e}", k = in(reg) kept, l = inout(reg) $last, r = in(reg) r, options(pure, nomem, nostack));
+''')
+    (joined / "dense.rs").write_text(old_rust(t).s)
+
+
+HAND_OVER = '''impl Dense {
+    /// The block's rows once its queues are in `out` and `r` is filled, both as `runs::ranks::try_front` leaves them; or `None`, and that
+    /// function says so too. The caller has asked `runs::ranks::admits`.
+    ///
+    /// # Safety
+    /// The CPU has the features.
+    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    pub(super) unsafe fn attempt(&mut self, b: &CompactSymbols, r: &mut Ranks, out: &mut Vec<u8>) -> Option<usize> {
+        std::mem::swap(&mut self.out, out);
+        std::mem::swap(&mut self.strips, &mut r.strips);
+        let made = self.made(b);
+        std::mem::swap(&mut self.out, out);
+        std::mem::swap(&mut self.strips, &mut r.strips);
+        made?;
+        // the links of the chunks taken, the cuts and the tables, 4 to 7 KiB, from this kernel's books to the decoder's
+        let in_out = (out.len() / (2 * STRIDE as usize)) as u32;
+        let (next, cuts) = r.queues.begin(in_out as usize, self.cuts.len());
+        assert!(self.st.chunks <= in_out && self.st.chunks as usize <= CHUNKS);
+        // SAFETY: `begin` made room for `in_out` links and these cuts
+        unsafe {
+            std::ptr::copy_nonoverlapping(self.st.next.as_ptr(), next, self.st.chunks as usize);
+            std::ptr::copy_nonoverlapping(self.cuts.as_ptr().cast(), cuts, 256 * self.cuts.len());
+        }
+        r.queues.finish(self.st.heads, in_out, self.st.chunks, self.cuts.len());
+        (r.rows.0, r.thin.0, r.thick.0) = (self.rows, self.thin, self.thick);
+        (r.m, r.n, r.mark, r.runs) = (self.m, self.n, self.mark, self.runs);
+        Some(r.n)
+    }
+}
+
+'''
+
+
+def decoder(tree, count):
+    joined = tree / "src/joined"
+    shutil.copy(HERE / "src/claim.rs", tree / "src/placed/contiguous/claim.rs")
+    shutil.copy(HERE / "src/joined/front.rs", joined / "front.rs")
+    shutil.copy(HERE / "src/joined/tests.rs", joined / "tests.rs")
+    t = Text("joined.rs", (HERE / "src/joined.rs").read_text())
+    if count != 2:
+        t.put("pub(crate) const LANES: usize = 2;", f"pub(crate) const LANES: usize = {count};")
+    (tree / "src/joined.rs").write_text(t.s)
+
+    def edit(path, *changes):
+        t = Text(path, (tree / path).read_text())
+        for c in changes:
+            t.put(*c)
+        (tree / path).write_text(t.s)
+
+    edit("Cargo.toml", ('check-cfg = ["cfg(mibz2_alternatives)"]', 'check-cfg = ["cfg(join_census)", "cfg(mibz2_alternatives)"]'))
+    edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: two blocks' Huffman symbols in one loop, and the dense literal front\nmod joined;\n#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
+    edit("src/placed/contiguous.rs",
+         ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
+         ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims};\n"),
+         ("    scan: ScanScratch,\n    syms: SymBuf,\n",
+          "    scan: ScanScratch,\n    /// buffers for symbols, those of the block planned last on top: one, or two once blocks are paired\n    syms: Vec<SymBuf>,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n"),
+         ("impl Decoder {\n", READ),
+         ("        level: u32,\n        buf: &mut Buffer,\n        k: Kernels,\n    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);\n", PLAN),
+         ('''        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+            &mut br,
+            level,
+            mem::take(&mut self.syms),
+            &mut self.scan,
+        )
+        .ok()?
+        else {
+            return None;
+        };
+        if br.overran() {
+            return None;
+        }
+''', ""),
+         ("                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {\n",
+          '''                let rows = match &mut self.joined {
+                    Some(front) if by_lane => front.front(&b, &mut self.ranks, &mut s.rle, k),
+                    _ => runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false),
+                };
+                if let Some(n) = rows {
+'''),
+         ("self.syms = b.syms;", "self.syms.push(b.syms);", 3),
+         ("end: br.bit_pos(),", "end,", 3),
+         ("    Plan(usize, Buffer),\n", "    Plan(Claim, Buffer),\n"),
+         ("    /// Candidate i is planned at most once, and exactly once on success.\n", "    /// Candidate i is planned at most once, and exactly once on success. Those before `next` are\n    /// planned or claimed by a worker that will plan them before it waits for anything.\n"),
+         ("    moved: Condvar,\n    window: usize,\n", "    moved: Condvar,\n    window: usize,\n    workers: usize,\n    claims: &'c Claims,\n"),
+         ("struct Pool<'a> {", "struct Pool<'a, 'c> {"),
+         ("impl<'a> Pool<'a> {", "impl<'a> Pool<'a, '_> {"),
+         ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
+          "                let claim = self.claims.claim(st.next, i + self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, st.free.pop().unwrap_or_default()));\n"),
+         ('''                Work::Plan(i, mut buf) => {
+                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+                    let mut st = self.state.lock().unwrap();
+                    st.plans[i] = Some(plan);
+                    st.pending[i] = Some(buf);
+                    if i == st.front {
+                        self.moved.notify_all();
+                    }
+                }
+''', WORK),
+         ("    levels: Vec<u32>,\n    decoders: Vec<Decoder>,\n", "    levels: Vec<u32>,\n    claims: Claims,\n    decoders: Vec<Decoder>,\n"),
+         ("        Some(Decode {\n            data,\n            bits,\n            levels,\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k: Kernels::detect(),\n",
+          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k)),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
+         ("            window: self.decoders.len() * WINDOW_PER_WORKER,\n", "            window: self.decoders.len() * WINDOW_PER_WORKER,\n            workers: self.decoders.len(),\n            claims: &self.claims,\n"),
+         )
+    # which way the ranks went (nothing without the cfg)
+    t = Text("src/placed/contiguous.rs", (tree / "src/placed/contiguous.rs").read_text())
+    i = t.s.index("s.inverse.try_program_ranks(")
+    j = t.s.index("self.syms.push(b.syms);", i)
+    t.s = t.s[:j] + "tally!(Built);\n                            " + t.s[j:]
+    t.put("                            });\n                        }\n                    }\n                }\n            }\n",
+          "                            });\n                        }\n                        tally!(NoRanks);\n                    } else {\n                        tally!(FewRows);\n                    }\n                }\n            }\n")
+    t.put("#[cfg(all(test, not(miri)))]\nmod pooled_contiguous_tests {\n", "#[cfg(all(test, not(miri)))]\nmod pooled_contiguous_tests {\n")
+    t.put("\npub(crate) mod budget;\n", "\n#[cfg(all(test, not(miri)))]\nmod claim_tests;\n\npub(crate) mod budget;\n")
+    (tree / "src/placed/contiguous.rs").write_text(t.s)
+    shutil.copy(HERE / "tests/claim_tests.rs", tree / "src/placed/contiguous/claim_tests.rs")
+
+
+READ = '''impl Decoder {
+    /// The symbols of the claim's first block and, where that is another, its last by the lanes, both in one loop; `None` for a block that
+    /// they do not take, which `plan` then reads as if they had not been asked.
+    fn read(
+        &mut self,
+        data: &[u8],
+        bits: &[u64],
+        levels: &[u32],
+        claims: &Claims,
+        claim: Claim,
+        k: Kernels,
+    ) -> [Option<joined::Read>; LANES] {
+        if !claims.full(claim.first) {
+            tally!(Tiny);
+            return Default::default();
+        }
+        if self.joined.is_none() {
+            self.joined = Front::new(k).map(Box::new);
+        }
+        let Some(front) = &mut self.joined else {
+            return Default::default();
+        };
+        let job = |i: usize| Job {
+            data: item_window(data, bits[i]),
+            bit: bits[i],
+            level: levels[i],
+        };
+        if claim.first == claim.last {
+            tally!(Alone);
+            front.read(&[job(claim.first)], &mut self.syms)
+        } else {
+            tally!(Pair);
+            front.read(&[job(claim.first), job(claim.last)], &mut self.syms)
+        }
+    }
+
+'''
+
+PLAN = '''        level: u32,
+        read: Option<joined::Read>,
+        buf: &mut Buffer,
+        k: Kernels,
+    ) -> Option<Plan> {
+        #[cfg_attr(
+            not(all(feature = "front-ranks", target_arch = "x86_64")),
+            allow(unused_variables)
+        )]
+        let by_lane = read.is_some();
+        let (b, end) = match read {
+            Some(read) => read,
+            None => {
+                tally!(Asked);
+                let mut br = Bits::at(item_window(data, bit), bit);
+                let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+                    &mut br,
+                    level,
+                    self.syms.pop().unwrap_or_default(),
+                    &mut self.scan,
+                )
+                .ok()?
+                else {
+                    return None;
+                };
+                if br.overran() {
+                    return None;
+                }
+                tally!(Reread);
+                (b, br.bit_pos())
+            }
+        };
+'''
+
+WORK = '''                Work::Plan(claim, mut buf) => {
+                    let mut read = decoder.read(data, bits, levels, self.claims, claim, k);
+                    for i in claim.first..=claim.last {
+                        let read = if i == claim.first {
+                            read[0].take()
+                        } else if i == claim.last {
+                            read[LANES - 1].take()
+                        } else {
+                            tally!(Inside);
+                            None
+                        };
+                        let plan = decoder.plan(data, bits[i], levels[i], read, &mut buf, k)?;
+                        let mut st = self.state.lock().unwrap();
+                        st.plans[i] = Some(plan);
+                        st.pending[i] = Some(buf);
+                        if i == st.front {
+                            self.moved.notify_all();
+                        }
+                        // (what is left of a claim is planned even where a block waits for room, so
+                        // that every candidate before `next` is planned when the epoch has joined)
+                        if i == claim.last || st.failed {
+                            break;
+                        }
+                        buf = st.free.pop().unwrap_or_default();
+                    }
+                }
+'''
+
+
+def put_marks(tree, joined):
+    subprocess.run([sys.executable, str(HERE / "tests/marks.py"), str(tree), "joined" if joined else "stock"], check=True)
+
+
+def make(tree, count=2, on=None, marks=False):
+    """The whole source tree, new, in `tree`."""
+    base(tree)
+    if on:
+        apply(on, tree)
+    joined = tree / "src/joined"
+    joined.mkdir()
+    tables(joined, marks)
+    lanes(joined, marks)
+    dense(joined, marks)
+    decoder(tree, count)
+    if marks:
+        put_marks(tree, True)
+
+
+def place(work, to):
+    """`work` in place of what stands at `to`, files that are the same left untouched."""
+    to.mkdir(parents=True, exist_ok=True)
+    new = {p.relative_to(work) for p in work.rglob("*") if p.is_file()}
+    for p in [p for p in to.rglob("*") if p.is_file() and p.relative_to(to) not in new]:
+        p.unlink()
+    for r in new:
+        (to / r).parent.mkdir(parents=True, exist_ok=True)
+        if not (to / r).is_file() or (to / r).read_bytes() != (work / r).read_bytes():
+            shutil.copyfile(work / r, to / r)
+
+
+def patches(tmp):
+    base(tmp / "a")
+    said = {"base": BASE, "stock": STOCK, "kernels": kernel_digests(),
+            "glue": {g: hashlib.sha256((HERE / "src" / g).read_bytes()).hexdigest() for g in GLUE}, "arms": {}}
+    for name, count in (("j", 2), ("j1", 1)):
+        shutil.rmtree(tmp / "b", ignore_errors=True)
+        make(tmp / "b", count)
+        r = subprocess.run(["git", "diff", "--no-index", "--no-color", "--no-renames", "--full-index", "a", "b"], cwd=tmp, stdout=subprocess.PIPE,
+                           env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp.parent), "GIT_CONFIG_GLOBAL": "/dev/null"})
+        assert r.returncode == 1
+        out = HERE / f"patches/{name}.patch"
+        out.write_bytes(r.stdout)
+        # and back: the patch on a new base must give the same tree
+        shutil.rmtree(tmp / "c", ignore_errors=True)
+        base(tmp / "c")
+        apply(out, tmp / "c")
+        want = identity(tmp / "b")
+        assert identity(tmp / "c") == want != STOCK
+        said["arms"][name] = {"tree": want, "patch": hashlib.sha256(r.stdout).hexdigest()}
+        print(name, want)
+    (HERE / "patches/digests.json").write_text(json.dumps(said, indent=1) + "\n")
+
+
+if __name__ == "__main__":
+    a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    a.add_argument("to", nargs="?", type=pathlib.Path)
+    a.add_argument("--lanes", type=int, choices=(1, 2), default=2)
+    a.add_argument("--on", type=pathlib.Path)
+    a.add_argument("--marks", action="store_true")
+    a.add_argument("--stock", action="store_true")
+    a.add_argument("--patches", action="store_true")
+    a = a.parse_args()
+    with tempfile.TemporaryDirectory(prefix="join-") as tmp:
+        tmp = pathlib.Path(tmp).resolve()
+        if a.patches:
+            patches(tmp)
+            sys.exit()
+        work = tmp / "tree"
+        if a.stock:
+            assert a.to, "say where"
+            base(work)
+            if a.on:
+                apply(a.on, work)
+            if a.marks:
+                put_marks(work, False)
+        else:
+            make(work, a.lanes, a.on, a.marks)
+        to = (a.to or ROOT / "target/cfe-join/src-j").resolve()
+        place(work, to)
+        print(to, identity(to))

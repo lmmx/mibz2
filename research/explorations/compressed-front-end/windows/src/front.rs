@@ -95,6 +95,10 @@ struct Turn {
     long: *const (u32, u32),
     pairs: [[*mut u8; 2]; PAIRS],
 }
+// SAFETY: the pointers are written before they are read in every call of `front`, which has the `Front` for itself: between calls they are
+// only bytes.
+unsafe impl Send for Turn {}
+unsafe impl Sync for Turn {}
 
 pub struct Front {
     st: Box<State>,
@@ -378,7 +382,8 @@ impl Work {
                     }
                     break;
                 }
-                if *s.add(p) != 255 {
+                // (one that is no 255, or not after the one before it, the shipped front does not meet)
+                if *s.add(p) != 255 || rest.first().is_some_and(|&q| q as usize <= src.at + p) {
                     return None;
                 }
                 let lit = &(*self.st).lit;

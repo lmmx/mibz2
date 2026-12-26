@@ -1,0 +1,136 @@
+//! The front end of a full block for `placed::contiguous`: its Huffman symbols by one lane or by two over two blocks (`lanes`), with
+//! tables built by `fast`, and what the rank constructor reads by `dense`. All three leave what the shipped stages leave, and whatever
+//! they do not take goes the shipped way from its first bit: they never decide what is wrong with a block.
+//!
+//! x86-64 Linux with AVX2, BMI1, BMI2, LZCNT and POPCNT; elsewhere `able` is false and the pool is the shipped one.
+use crate::block::CompactSymbols;
+
+/// The blocks whose symbols are read in one loop, 1 or 2. With 1 no blocks are paired
+pub(crate) const LANES: usize = 2;
+const _: () = assert!(LANES == 1 || LANES == 2);
+
+/// A block to read: the input, the block's first bit and its stream's level
+#[derive(Clone, Copy)]
+pub(crate) struct Job<'d> {
+    pub(crate) data: &'d [u8],
+    pub(crate) bit: u64,
+    pub(crate) level: u32,
+}
+
+/// A block's symbols as the shipped reader leaves them, and the bit after the block
+pub(crate) type Read = (CompactSymbols, u64);
+
+macro_rules! here {
+    ($($item:item)*) => {
+        $(#[cfg(all(feature = "front-ranks", target_arch = "x86_64", target_pointer_width = "64", target_os = "linux", not(miri)))] $item)*
+    };
+}
+macro_rules! elsewhere {
+    ($($item:item)*) => {
+        $(#[cfg(not(all(feature = "front-ranks", target_arch = "x86_64", target_pointer_width = "64", target_os = "linux", not(miri))))] $item)*
+    };
+}
+
+// Which way every block went, for the checks: nothing without `--cfg join_census`
+macro_rules! tally {
+    ($s:ident) => {
+        #[cfg(join_census)]
+        crate::joined::census::add(crate::joined::census::Site::$s);
+    };
+}
+pub(crate) use tally;
+
+here! {
+    mod dense;
+    mod fast;
+    mod front;
+    mod head;
+    mod lanes;
+    mod layout;
+    mod quick;
+    #[cfg(test)]
+    mod tests;
+    mod tree;
+    pub(crate) use front::{able, Front};
+}
+
+elsewhere! {
+    pub(crate) use none::{able, Front};
+    /// The same names where the lanes cannot run
+    mod none {
+        use super::{Job, Read, LANES};
+        use crate::block::SymBuf;
+        use crate::Kernels;
+
+        /// None can be made
+        pub(crate) enum Front {}
+
+        pub(crate) fn able(_: Kernels) -> bool {
+            false
+        }
+
+        impl Front {
+            pub(crate) fn new(_: Kernels) -> Option<Self> {
+                None
+            }
+
+            pub(crate) fn read(&mut self, _: &[Job<'_>], _: &mut Vec<SymBuf>) -> [Option<Read>; LANES] {
+                match *self {}
+            }
+
+            #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+            pub(crate) fn front(
+                &mut self,
+                _: &crate::block::CompactSymbols,
+                _: &mut crate::runs::ranks::Ranks,
+                _: &mut Vec<u8>,
+                _: Kernels,
+            ) -> Option<usize> {
+                match *self {}
+            }
+        }
+    }
+}
+
+/// How many blocks went each way (`--cfg join_census`)
+#[cfg(join_census)]
+pub mod census {
+    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+
+    macro_rules! sites {
+        ($($name:ident: $what:literal,)*) => {
+            #[derive(Clone, Copy)]
+            #[allow(dead_code)]
+            pub(crate) enum Site { $($name),* }
+            const NAMES: &[&str] = &[$($what),*];
+        };
+    }
+    sites! {
+        Pair: "claims of two full blocks",
+        Alone: "claims of one full block",
+        Tiny: "claims of one tiny block",
+        Inside: "tiny blocks inside a claim of two",
+        Lane: "read by a lane",
+        Header: "lane: header not taken",
+        Bad: "lane: symbols not taken",
+        Reread: "shipped stage: sound",
+        Asked: "shipped stage: asked",
+        Dense: "dense front: taken",
+        NotAdmitted: "dense front: not admitted by header and tables",
+        Declined: "dense front: declined",
+        Differs: "dense front: the shipped rank front says otherwise",
+        FewRows: "ranks: under 65,536 rows",
+        NoRanks: "ranks: constructor declined",
+        Built: "ranks: constructor took it",
+    }
+    static COUNTS: [AtomicU64; NAMES.len()] = [const { AtomicU64::new(0) }; NAMES.len()];
+
+    pub(crate) fn add(s: Site) {
+        COUNTS[s as usize].fetch_add(1, Relaxed);
+    }
+
+    /// The counts since the last call
+    pub fn take() -> Vec<(&'static str, u64)> {
+        NAMES.iter().zip(&COUNTS).map(|(&n, c)| (n, c.swap(0, Relaxed))).collect()
+    }
+}

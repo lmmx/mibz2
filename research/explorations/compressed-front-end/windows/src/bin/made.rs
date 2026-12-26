@@ -1,6 +1,6 @@
 //! usage: made CASES [SEED]
-//! The kernel against the shipped front on blocks made here, for what files hold rarely. Case `i` has an alphabet of `i % 256 + 1` bytes, so
-//! every size comes up in 256 cases. Ranks crowd at the places where the kernel's arithmetic turns and at the last positions;
+//! The kernel against the shipped front on blocks made here, for what files hold rarely. Every alphabet of 1 to 256 bytes comes up in 288
+//! cases, the sizes where the kernel changes more often. Ranks crowd at the places where the kernel's arithmetic turns and at the last positions;
 //! runs go up to 21 run symbols and past them; blocks open with a long run, end inside a window, a batch or a run, and pass their bound.
 use cfe_windows::{Pair, Rnd};
 use mibz2::cfe::block;
@@ -12,7 +12,7 @@ fn main() {
     let mut p = Pair::default();
     let (mut classes, mut long, mut many, mut deepest, mut none, mut symbols) = ([0u64; 2], 0u64, 0u64, 0u64, 0u64, 0u64);
     for case in 0..cases {
-        let bytes = case % 256 + 1;
+        let bytes = if case % 9 == 8 { [256, 193, 256, 192, 255, 241][case / 9 % 6] } else { (case - case / 9) % 256 + 1 };
         let mut seq: [u8; 256] = std::array::from_fn(|x| x as u8);
         for i in 0..255 {
             seq.swap(i, i + r.n(256 - i));
@@ -22,8 +22,10 @@ fn main() {
             seq[bytes..].fill(0);
         }
         let near = |r: &mut Rnd, k: usize| (k + r.n(3)).saturating_sub(1);
-        let mode = r.n(8);
+        let mode = r.n(10);
         let deep = 1 + r.n(bytes);
+        // one rank throughout: a window then names each place after the most moves there can be
+        let still = [1, 2, 61, 62, 63, 64, 65, 127, 128, 254, 255][r.n(11)];
         // literals: few, about whole windows, about whole batches, many
         let want = match r.n(8) {
             0 => r.n(4),
@@ -49,6 +51,8 @@ fn main() {
                 3 => 1 + r.n(last),
                 4 => last - r.n(3).min(last - 1),
                 5 => 1 + r.n(3),
+                8 => still,
+                9 => if r.n(100) == 0 { 1 + r.n(last) } else { still },
                 _ => if r.n(4) == 0 { 1 + r.n(last) } else { r.n(deep) },
             };
             let rank = rank.clamp(1, last);
@@ -85,7 +89,10 @@ fn main() {
             _ => 900_000,
         };
         let eob = bytes as u16 + 1;
+        let left = p.left;
         p.compare(&block(v.clone(), w.clone(), seq, eob, max_len), &|| format!("case {case}: {bytes} bytes, {lits} literals"));
+        // (the kernel's own bound is 4 Mi rows; the format's is 900,000)
+        assert!(p.left == left || max_len > 4 << 20, "case {case}: a sound block was left: {bytes} bytes, {lits} literals, {n} rows, bound {max_len}, opens with {open}, eob {eob}, {} symbols", v.len());
         // and with one thing wrong
         if v.is_empty() {
             continue;

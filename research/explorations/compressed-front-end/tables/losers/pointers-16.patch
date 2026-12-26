@@ -1,16 +1,14 @@
 Root entries of long codes 16 at a time.
 --- a/src/fast.rs
 +++ b/src/fast.rs
-@@ -582,13 +582,15 @@
-             let mut e = _mm256_add_epi32(_mm256_set1_epi32(L::plain_pointer(d, used as u32) as i32), _mm256_mullo_epi32(ramp, _mm256_set1_epi32(step as i32)));
+@@ -581,12 +581,14 @@
+             let mut e = _mm256_add_epi32(_mm256_set1_epi32(L::pointer(d, used as u32) as i32), _mm256_mullo_epi32(ramp, _mm256_set1_epi32(step as i32)));
              let mut k = w;
              loop {
--                let e8 = if L::SWAP { _mm256_shuffle_epi8(e, swap) } else { e };
--                _mm256_storeu_si256(t.root.add(k).cast(), e8);
+-                _mm256_storeu_si256(t.root.add(k).cast(), e);
 -                k += 8;
 +                for _ in 0..2 {
-+                    let e8 = if L::SWAP { _mm256_shuffle_epi8(e, swap) } else { e };
-+                    _mm256_storeu_si256(t.root.add(k).cast(), e8);
++                    _mm256_storeu_si256(t.root.add(k).cast(), e);
 +                    k += 8;
 +                    e = _mm256_add_epi32(e, _mm256_set1_epi32(8 * step as i32));
 +                }
