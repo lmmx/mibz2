@@ -160,3 +160,26 @@ not acceptance criteria. If none fit, use the limiting terms to redesign.
 Print every component and commit the table and rationale before any
 candidate. Freeze the exactness, transfer tests and action-specific
 predictions independently. No i9 spend in F3.
+
+### F3 unit details before computing the ranking, 03:14 UTC
+
+Freeze paper.py against the F0–F2 files. The empirical anchors cover
+only parts of this design space. Added instruction issue costs one
+third of a cycle from ~2.96 IPC in sorted spelling. A branch miss
+costs 3.65 ns. Assume 0.55 additional misses per irregular gap loop,
+0.20 cycles per short for bounds in safe code and two cycles saved per
+fast LONG from combining destination limits. A 128-byte prefix can
+save a fifth of the observed length component. Pay two cycles for wider
+moves below 65. At 65 use only half the earlier rounded-copy difference.
+A dictionary CRC uses each wide body, scalar seed group and tail at
+0.40 ns/B scalar and 12 ns of setup per eligible code. 0.40 ns/B
+is a hypothesis, below the old VM's 0.93, not a measured i9 rate.
+
+Price a four-lane jump like one native step plus mask and addressing.
+A weighted vector pays one cycle and 8 hot bytes premium per vector.
+Price seam exits, ticket emission, guard failures, inverse summaries,
+power accesses and conservative first-use initialization in both.
+Any illustrative fractional coverage without an observed count remains
+a hypothesis, with optimistic credit bounded by the actual event count.
+These choices are intentionally exposed to disassembly and exact
+operation-count checks. They must not be silently refitted after results.
