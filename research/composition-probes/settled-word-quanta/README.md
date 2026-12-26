@@ -59,8 +59,13 @@ count operations can avoid making 601,503 of 627,110
 edited seed bytes a second time in active training Programs.
 A [tenth list](REUSE-PRICES.md) prices 42 ways to share
 a replacement. It selects three prior or following command
-checks. All work after submission leaves the i9 branch and
-decision rule fixed.
+checks. The [compiled comparison](REUSE.md) puts NextZero
+first on training and OneElseFull first on held, adding
++0.056 and +0.063 ms on the weaker held layout respectively.
+All four NextZero builds agree. The [follower census](FOLLOW.md)
+asks how far a single post-edit code determines a second one.
+All work after submission leaves the i9 branch and decision
+rule fixed.
 
 ## Start at the actual consumer
 

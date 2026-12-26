@@ -1,0 +1,44 @@
+{
+ "NextZero": {
+  "cases": null,
+  "exact": null,
+  "streams": {
+   "wikidata": {
+    "extra": {
+     "actions": 385317,
+     "active": 219,
+     "actual_products": 14303179,
+     "final_bytes": -1231098,
+     "final_words": -2945,
+     "made_heads": -3373,
+     "poly_mul": -158251,
+     "programs": 233,
+     "read": 109216789,
+     "reuse_cut_tape": 1287494,
+     "reuse_empty": 3756,
+     "reuse_extra": 0,
+     "reuse_hits": 12026,
+     "reuse_ignored": 1619,
+     "reuse_large_bytes": 1263307,
+     "reuse_multiple": 0,
+     "reuse_new": 1415,
+     "reuse_payload": 1313198,
+     "reuse_rows": 11465,
+     "reuse_saved": 10050,
+     "reuse_short": 6377,
+     "reuse_single": 10050,
+     "reuse_tape": 229007,
+     "reuse_wide": 3082,
+     "seed_bytes": -1231098,
+     "seed_words": -2945,
+     "unused_heads": -4830,
+     "weighted_partial": -2945,
+     "weighted_vectors": -77653
+    },
+    "ref": "32b3ace516fe764385e4faf71cdd9583322c1e41c6c4204eb32496b785eedbf3",
+    "rows": 431,
+    "sha": "029a6fde9d112e47d37927baea98e99481ac0e6b75c90c643d8fa1efdcd82a14"
+   }
+  }
+ }
+}

@@ -1,0 +1,4 @@
+id	strategy	edits	pairs	tape	heads	vectors	products	peak	free_D	free_J	CPU_added_D	CPU_added_J	D	J	high_D	high_J	total_D	total_J	stress_D	stress_J	description
+NextZero	following	4290	4290	646385	3993	39748	80995	0	0.10654640	0.10878769	0.04560140	0.04560140	0.05983553	0.06142800	0.05882226	0.06041473	0.76556970	0.52450868	-0.69870671	-1.05503899	Use the computed length change to match a zero-count letter
+OneElseFull	hybrid	4565	4565	804123	4268	49736	101246	0	0.12508525	0.12749396	0.05134480	0.05134480	0.07100921	0.07272063	0.06966329	0.07137471	0.77674338	0.53580132	-0.68751296	-1.04371717	Try a singleton zero test, then exact ordered multi-hit comparison
+PriorZero	previous	4290	4290	646385	3993	39748	80995	0	0.10654640	0.10878769	0.04743720	0.04743720	0.05919675	0.06078922	0.05810593	0.05969840	0.76493092	0.52386990	-0.69966193	-1.05599422	Compare the incoming letter only for nonzero count

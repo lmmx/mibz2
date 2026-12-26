@@ -10,8 +10,8 @@ from pathlib import Path
 import census
 import preedit
 from control import rows
+from extended_corpora import CORPORA
 from lab import FLAGS, HOME, RUST, append, build, digest, edit, read
-from latest import CORPORA
 
 BASE = "a60552acc7deef25c68515f50932acc87cb3634f"
 SRC = HOME / "band-control"

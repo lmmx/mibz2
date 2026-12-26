@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 
+import band_control
 import hit_control
 import hit_values
 from control import rows
@@ -13,7 +14,7 @@ from repeated import ROOT
 
 
 def check(kind, corpus_names, label):
-    tree = hit_control.SRC if kind == "hits" else hit_values.SRC
+    tree = {"bands": band_control.SRC, "hits": hit_control.SRC, "values": hit_values.SRC}[kind]
     path = HOME / f"f30-{label}.out"
     results = [json.loads(s) for s in path.read_text().splitlines()]
     assert len(results) == len(FLAGS) * len(corpus_names)
@@ -38,7 +39,7 @@ def check(kind, corpus_names, label):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("kind", choices=("hits", "values"))
+    parser.add_argument("kind", choices=("hits", "values", "bands"))
     parser.add_argument("--corpus", nargs="+", default=["wikidata", "c07", "c06"])
     parser.add_argument("--label")
     a = parser.parse_args()

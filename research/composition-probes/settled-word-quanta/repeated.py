@@ -10,8 +10,8 @@ from functools import cache
 import numpy as np
 from band_budget import original
 from decline_census import DEV
+from extended_corpora import CORPORA
 from lab import FLAGS, HERE, HOME, digest
-from latest import CORPORA
 from ordered_groups import plain
 from spill_census import positions, records
 

@@ -1,0 +1,267 @@
+{
+ "arm": "PriorZero",
+ "binary": "c75f4ecfb4c5c6f074dae22fd4d5c50e128fc63903dc64bdc17b4cad5b069696",
+ "layout": "J",
+ "reference": "1e1f9128b1996bc7ec3463d3d8cf223e90709ca2e5cf0398942aef9b49089355",
+ "symbols": {
+  "<alloc::raw_vec::RawVec<mibz2::open::interval_rle::AaBand>>::grow_one": {
+   "current": 28,
+   "parent": 28,
+   "same": true,
+   "sha": "fb5a5d50556f00c0cb9d7c1db3657361df996a2fe2c400a132619c70f48334a6"
+  },
+  "<alloc::raw_vec::RawVec<mibz2::open::interval_rle::SuffixBand>>::grow_one": {
+   "current": 28,
+   "parent": 28,
+   "same": true,
+   "sha": "64b7fbdf5c19610092c768cd3311ea442f34572c2f8c18fdc5c0e6d3ebf8dc99"
+  },
+  "<alloc::raw_vec::RawVec<mibz2::open::out_tail_tour::program::settled::group::Front>>::grow_one": {
+   "current": 28,
+   "parent": 28,
+   "same": true,
+   "sha": "19c93dec94f2fd4098c9f21d0c3959ee37f1e24c1730b2256cbedb60ac111380"
+  },
+  "<alloc::vec::Vec<u8>>::append_elements": {
+   "current": 37,
+   "parent": 37,
+   "same": true,
+   "sha": "d1d675c78b58dfb561cc73d28424296c44ce8103eb705169dae149c1def21cc0"
+  },
+  "<core::option::Option<alloc::boxed::Box<mibz2::open::out_tail_tour::program::Program>>>::get_or_insert_with::<<alloc::boxed::Box<mibz2::open::out_tail_tour::program::Program> as core::default::Default>::default>": {
+   "current": 40,
+   "parent": 40,
+   "same": true,
+   "sha": "0fb0f79fd0ce65816b7271c3561a0054bb793d3a50053b6c68d94baba48a232a"
+  },
+  "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Narrow>": {
+   "current": 3601,
+   "parent": 3601,
+   "same": true,
+   "sha": "ee2665398ce26ccc286c6a29351484cac695db35884ae54def3b7cc6f20274a4"
+  },
+  "<mibz2::open::Kernel>::induced_out_scratch_flat_with::<mibz2::open::endpoint::Wide>": {
+   "current": 3389,
+   "parent": 3389,
+   "same": true,
+   "sha": "392fde242ed7757ea2c9026ee412c1936bb20b9d2b772fb605d225194f3fa154"
+  },
+  "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow": {
+   "current": 315,
+   "parent": 315,
+   "same": true,
+   "sha": "ee18b025fb766014026871a191d1d34ba5ed0e82f77db7719ec01dc5d6749097"
+  },
+  "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::eliminate_narrow_bm8_avx2": {
+   "current": 304,
+   "parent": 304,
+   "same": true,
+   "sha": "f26969b278bc3969dbcf2c99031adcd962eb54985e0fefd81dbef37f65944d3f"
+  },
+  "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Narrow>>::node": {
+   "current": 46,
+   "parent": 46,
+   "same": true,
+   "sha": "4168fed5f05826de3ee310f1884bd7d26d1de7c9667fa967e4eaa39128f67504"
+  },
+  "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Wide>>::node": {
+   "current": 60,
+   "parent": 60,
+   "same": true,
+   "sha": "561462a95c0652f8cd1f3f760a66d4988d1b79d154404fc6dd4ad2227e5fbf26"
+  },
+  "<mibz2::open::endpoint::out_scratch_flat::FlatSliceElim<mibz2::open::endpoint::Wide>>::power": {
+   "current": 378,
+   "parent": 378,
+   "same": true,
+   "sha": "64177b91a9ece0d5ddb12da63ddd8cc4d15b3e53ef28471a60cebd2fccddf5be"
+  },
+  "<mibz2::open::out_tail_tour::program::Program>::capture": {
+   "current": 404,
+   "parent": 404,
+   "same": true,
+   "sha": "12cd95f3d517f6fe654c4321c4909ec453b1a07df4c9ef61447a71f4d08d3039"
+  },
+  "<mibz2::open::out_tail_tour::program::Program>::emit": {
+   "current": 423,
+   "parent": 423,
+   "same": true,
+   "sha": "7a3f8793f0eb95da8d8bc7fd3bc4fd62c9c19048c608d5c1465720756e8eb6d7"
+  },
+  "<mibz2::open::out_tail_tour::program::Program>::record": {
+   "current": 171,
+   "parent": 171,
+   "same": true,
+   "sha": "71e945875d664d52a2ff93e5c8b6d273deab48c0d3cabe5f5c429fad83e0a84e"
+  },
+  "<mibz2::open::sq_layout::Layout>::begin": {
+   "current": 215,
+   "parent": 215,
+   "same": true,
+   "sha": "f8c2faee9b450970555a869c84fc7386bec6b003436b1eb78292e4e3a36ace3e"
+  },
+  "<mibz2::open::sq_layout::Layout>::exchange": {
+   "current": 160,
+   "parent": 160,
+   "same": true,
+   "sha": "1eca347c7b60faf94f0b0b7d8516e25f8a6dbbd0dbe9eb1220e94634eec493c8"
+  },
+  "<mibz2::open::sq_layout::Layout>::finish": {
+   "current": 91,
+   "parent": 91,
+   "same": true,
+   "sha": "bd0702154234d762917bb622787d9706efc099f4bd26877717d6704e565e9189"
+  },
+  "<mibz2::open::sq_layout::Layout>::reconstruct": {
+   "current": 231,
+   "parent": 231,
+   "same": true,
+   "sha": "52f530f4e28a061d4a3ac3e9741911eee3d5f86c15c9c3383b144cf82f458ba3"
+  },
+  "core::ptr::drop_glue::<mibz2::open::sq_layout::Layout>": {
+   "current": 21,
+   "parent": 21,
+   "same": true,
+   "sha": "5d29ff512bca7bc7950b56eefe7b7abe366825f0130f67e111538f9ac183fa17"
+  },
+  "core::slice::sort::shared::pivot::median3_rec::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 84,
+   "parent": 84,
+   "same": true,
+   "sha": "7739b43f952f508e7ab83c11fd652a2b7929cef08053ff8ecbf1a877abe38c58"
+  },
+  "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 81,
+   "parent": 81,
+   "same": true,
+   "sha": "b35a503bcb4ae3be9a9c6c373c893ac42dba858c5116ade2f242a8aebf635457"
+  },
+  "core::slice::sort::shared::smallsort::sort4_stable::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 104,
+   "parent": 104,
+   "same": true,
+   "sha": "24ba12901cf0bfbc8673f64a8a20fb3f7e9e29c0ab81d5fa609e8c82e950661a"
+  },
+  "core::slice::sort::shared::smallsort::sort8_stable::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 241,
+   "parent": 241,
+   "same": true,
+   "sha": "996cceb0393fafa646d37170d14d6234567ee94d9dfc1ec39371a055fb33fae3"
+  },
+  "core::slice::sort::unstable::heapsort::heapsort::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 91,
+   "parent": 91,
+   "same": true,
+   "sha": "5d6db9e2d3d212285be5e597e1fca914e8268a342fd0b2e2294adb3f74804303"
+  },
+  "core::slice::sort::unstable::ipnsort::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 96,
+   "parent": 96,
+   "same": true,
+   "sha": "4b3aeae51aabda08025c227417cd55cacaba183e18bf611446d4a747abe896d5"
+  },
+  "core::slice::sort::unstable::quicksort::quicksort::<mibz2::open::interval_rle::Hit, <mibz2::open::interval_rle::Hit as core::cmp::PartialOrd>::lt>": {
+   "current": 726,
+   "parent": 726,
+   "same": true,
+   "sha": "122bb9ef6ea54eca1311cdca9814d228fd418610924fd5fd6a42d2b96e586829"
+  },
+  "mibz2::crc::update_with": {
+   "current": 212,
+   "parent": 212,
+   "same": true,
+   "sha": "f1a4f1f6b7538e7dc5c9ff006dd2b58d471884734fb121c2476d61d0fec62455"
+  },
+  "mibz2::open::endpoint::out_scratch_flat::begin_inline_reset": {
+   "current": 162,
+   "parent": 162,
+   "same": true,
+   "sha": "152e4089b4375d29208f18febf98a70d924afb9298f2381efe5e8f76d0ed7d47"
+  },
+  "mibz2::open::endpoint::out_scratch_flat::put_cold": {
+   "current": 195,
+   "parent": 195,
+   "same": true,
+   "sha": "829562ea3669f8d45ca9d0156f6604a1be83cc374ea75fcee272057e92706bfd"
+  },
+  "mibz2::open::endpoint::out_scratch_flat::put_cold_bm8": {
+   "current": 212,
+   "parent": 212,
+   "same": true,
+   "sha": "0ec1e443e7dc1804381491303810cf3c03bd4a21847fca9c66ecc67ccd7ac60c"
+  },
+  "mibz2::open::endpoint::out_scratch_flat::step_out_of_range": {
+   "current": 5,
+   "parent": 5,
+   "same": true,
+   "sha": "0d704ef9a0fa6f4dd1cc5d820763d3241c6e29badded3339b801abef48552193"
+  },
+  "mibz2::open::interval_rle::edited_length": {
+   "before": "59dfbde23c6b1fbcc4f4b51e2981a306e3261c969311265736fc5bcd6a66e965",
+   "current": 1909,
+   "parent": 1876,
+   "same": false,
+   "sha": "55ca3bb83a245b914c1cb183dec8a9dfcfe36f88b5e3006741205c9bddd0ea65"
+  },
+  "mibz2::open::interval_rle::emit_band_range_hits": {
+   "current": 194,
+   "parent": 194,
+   "same": true,
+   "sha": "2c7ed87ac724da6e4a5f7d473b7f14b18f1d463089c0a35da9844cb9b6688934"
+  },
+  "mibz2::open::interval_rle::scan_long_word_flags": {
+   "current": 148,
+   "parent": 148,
+   "same": true,
+   "sha": "d23eb6e3151434c54d07639d4535fe7c3e7524bacc52a81763fdf0b914384671"
+  },
+  "mibz2::open::out_tail_tour::program::settled::emit": {
+   "current": 201,
+   "parent": 201,
+   "same": true,
+   "sha": "6a6b8f81a54776a4edf76ae6b17dee2515e9494e9f181b2e1d2ac90eff16c821"
+  },
+  "mibz2::open::out_tail_tour::program::settled::exact": {
+   "current": 245,
+   "parent": 245,
+   "same": true,
+   "sha": "72b25df923e7d51e3d76e7038885fa782e4f473fd325eec414e398450f8853d8"
+  },
+  "mibz2::open::out_tail_tour::program::settled::fold::vector_fold::four": {
+   "current": 475,
+   "parent": 475,
+   "same": true,
+   "sha": "d68ada6e54649fd8586ae4db0fce43a58518a4118a7e29e6002b94daa12b46e1"
+  },
+  "mibz2::open::out_tail_tour::program::settled::group::page": {
+   "current": 297,
+   "parent": 297,
+   "same": true,
+   "sha": "1ce211bf76daf278d978059daeef057cb84dbba9e1c32e83113db2ea4b335561"
+  },
+  "mibz2::open::out_tail_tour::program::settled::prepare": {
+   "current": 267,
+   "parent": 267,
+   "same": true,
+   "sha": "a716b68229d036a05f478cacbb199edd5804659604850de952f6747be9a46e90"
+  },
+  "mibz2::open::sq_layout::translate": {
+   "current": 42,
+   "parent": 42,
+   "same": true,
+   "sha": "af9bf237b4d2ba9fed5bb53c8ed64a9bfe468ef9d9c942ca8365de66827f043b"
+  },
+  "mibz2::open::sq_moment::compute::<false>": {
+   "current": 71,
+   "parent": 71,
+   "same": true,
+   "sha": "f7a28d17edffacc7e16ebf4999f22efb0e9165f92a0ec80ae164d1dce3609532"
+  },
+  "mibz2::open::sq_moment::compute::<true>": {
+   "current": 139,
+   "parent": 139,
+   "same": true,
+   "sha": "5c2a904cc188167b5759bbd616688e4d70fcdd5191fd9266228917972355a9b9"
+  }
+ }
+}

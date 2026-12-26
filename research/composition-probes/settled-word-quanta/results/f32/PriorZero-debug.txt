@@ -1,0 +1,4 @@
+sparse stop 298 terminal, retry, multiple-hit and residual cases
+empty edits through 4095 aliases, refusal on 4096
+reuse changes 6720 positive, zero, unequal, multiple, late expansion and logical stop cases
+exact boundaries 452 assignments, capacities, canaries and refusals

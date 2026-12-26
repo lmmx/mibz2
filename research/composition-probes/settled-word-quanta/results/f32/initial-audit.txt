@@ -1,0 +1,3 @@
+NextZero central True 0.06206458 0.05563148
+OneElseFull central True 0.05694728 0.0627645
+PriorZero central True 0.0492634 0.04248555

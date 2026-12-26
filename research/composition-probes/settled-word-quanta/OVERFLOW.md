@@ -117,12 +117,15 @@ paths. Verify costs field by field against the predicted
 trace including x4 placement offsets. Each D / J observer
 must match in AOT and portable builds. [Four checks](results/f29/heads1024-exact.json)
 for the cap agree. Each checks 5,681 blocks and 4,095
-Programs including x4. A [second calculation](results/f29/audit-first.txt)
+Programs including x4. A [second calculation](results/f29/f29-audit-first.txt)
 checks exactness receipts, every exposure and all four
 increments. This meets the static rule. The two lowest
 increments, +0.00603 ms training and +0.01336 held, are
 too sensitive to justify changing the current i9 submission.
-The OmitPair exact checks continue.
+The remaining [four OmitPair checks](results/f29/omitpair-exact.json)
+also agree on all blocks, guard and mutation cases.
+The [final audit](results/f29/f29-audit.txt) confirms
+the static rejection on training J.
 
 ```sh
 python3 "$p/spill_held.py"

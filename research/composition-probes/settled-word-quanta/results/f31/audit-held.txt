@@ -1,0 +1,5 @@
+held D 3 costs, physical counts, coverage, exposure and stress agree
+held J 3 costs, physical counts, coverage, exposure and stress agree
+held NextZero 4290 80995 0.05983553 0.061428
+held OneElseFull 4565 101246 0.07100921 0.07272063
+held PriorZero 4290 80995 0.05919675 0.06078922

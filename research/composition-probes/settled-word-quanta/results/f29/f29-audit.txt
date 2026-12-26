@@ -1,0 +1,6 @@
+Heads1024 2807 of 2930 9149486 short stores 0.135103 0.120532
+OmitPair 2930 of 2930 10074784 short stores 0.140659 0.125914
+Heads1024 5681 blocks and 4095 Programs in each of four checks
+Heads1024 static pass minimum x4 advantage 0.00602988 0.01336066
+OmitPair 5681 blocks and 4095 Programs in each of four checks
+OmitPair reject minimum x4 advantage -0.00717152 0.02289266

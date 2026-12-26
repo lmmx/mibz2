@@ -1,0 +1,16 @@
+{"src": "v10-verify-NextZero", "flags": "-C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3", "layout": "D", "rustc": "58cf8f9c35b355199727627d07ae34a4e2846d67", "observe": true, "binary": "e41c1817e5c816639eebda61442e5aa1affb86dd54547650b04f0f3066861fba", "lock": "52b1b041984f99964529ee2abfd3738dbe3676558337a4e4d8fc175e4fb17b76"}
+reuse-NextZero-aot-D edges sparse stop 298 terminal, retry, multiple-hit and residual cases
+empty edits through 4095 aliases, refusal on 4096
+reuse changes 6720 positive, zero, unequal, multiple, late expansion and logical stop cases
+exact boundaries 452 assignments, capacities, canaries and refusals
+reuse-NextZero-aot-D stream exact blocks=431 programs=233 bytes=209700196 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=372 programs=358 bytes=322200000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=400 programs=368 bytes=331200000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=462 programs=387 bytes=348300000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=462 programs=374 bytes=336600000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=427 programs=364 bytes=329400005 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=503 programs=350 bytes=324900000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=463 programs=386 bytes=347400000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=437 programs=343 bytes=325800000 direct_workers=10 public=ok
+reuse-NextZero-aot-D stream exact blocks=1724 programs=932 bytes=838800784 direct_workers=10 public=ok
+reuse-NextZero-aot-D cases valid=24 errors=401 refusals=402 budget_queries=198 ced3dccff72121dffb09be4d131889fd213b9bd00ecc9b573f5effb6d1243722

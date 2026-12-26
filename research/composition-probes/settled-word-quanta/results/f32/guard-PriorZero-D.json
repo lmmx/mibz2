@@ -1,0 +1,281 @@
+{
+ "arm": "PriorZero",
+ "control": [
+  "fbe4e",
+  "fb240",
+  "fb243",
+  "fb24a",
+  "fb24b",
+  "fb24d",
+  "fb24f",
+  "fb251",
+  "fb253",
+  "fb254"
+ ],
+ "edges": 91,
+ "final": [
+  "fbfb8",
+  "fb37e",
+  "fb383",
+  "fb388",
+  "fb270",
+  "fb273",
+  "fb27a",
+  "fb27b",
+  "fb27d",
+  "fb27f",
+  "fb281",
+  "fb283",
+  "fb284"
+ ],
+ "held": {
+  "after": 348,
+  "before": 580,
+  "charge": 216415,
+  "extra": 148087,
+  "loops": {
+   "fa590": {
+    "delta": 2,
+    "event": "alpha",
+    "issues": 59392,
+    "trips": 29696
+   },
+   "fa59d": {
+    "delta": 2,
+    "event": "alpha",
+    "issues": 59392,
+    "trips": 29696
+   },
+   "fa618": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 58297,
+    "trips": 58297
+   },
+   "faca2": {
+    "delta": 2,
+    "event": "suffix",
+    "issues": 14080,
+    "trips": 7040
+   },
+   "fadf0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "fae60": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "faec0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "faf09": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "fb763": {
+    "delta": 1,
+    "event": "guard",
+    "issues": 5578,
+    "trips": 5578
+   },
+   "fb819": {
+    "delta": 1,
+    "event": "next",
+    "issues": 8500,
+    "trips": 8500
+   },
+   "fb844": {
+    "delta": 1,
+    "event": "next",
+    "issues": 8500,
+    "trips": 8500
+   }
+  },
+  "recurring": 215487,
+  "reserve": 68328
+ },
+ "initial": 5,
+ "layout": "D",
+ "parts": 200,
+ "returns": {
+  "fa59d>fa590.fa5dd>fa5d0": 0,
+  "fa610>fa618.fa650>fa658": 0,
+  "fa69d>fa618.fa650>fa658": -1,
+  "fa6ec>fa618.fa6e1>fa658": 1,
+  "fa6ec>fa618.fa72c>fa658": 0,
+  "fa71c>fa790.fa75c>fa7d0": 0,
+  "fa77e>fa710.fa7be>fa750": 0,
+  "fa7b0>fa710.fa7f0>fa750": 0,
+  "fa7e9>fa71c.fa829>fa75c": 0,
+  "fa7f7>fa590.fa837>fa5d0": 1,
+  "fa7f9>fa710.fa839>fa750": 0,
+  "fa810>fa590.fa850>fa5d0": 1,
+  "fa832>fa590.fa872>fa5d0": 1,
+  "fa866>fa590.fa8a6>fa5d0": 1,
+  "fa8bf>fa980.fa8ff>fa9c0": 0,
+  "fa934>fa8b0.fa974>fa8f0": 0,
+  "fa960>fa9bc.fa9a0>fa9fc": 0,
+  "fa96d>fa8b0.fa9ad>fa8f0": 0,
+  "fa9a0>fa8b0.fa9e0>fa8f0": 0,
+  "fa9c4>fa8bf.faa04>fa8ff": 0,
+  "fa9d1>fa8b0.faa11>fa8f0": 0,
+  "faa0c>faac0.faa4c>fab00": 0,
+  "faa7f>faa00.faabf>faa40": 0,
+  "faaa0>faafc.faae0>fab3c": 0,
+  "faaad>faa00.faaed>faa40": 0,
+  "faae0>faa00.fab20>faa40": 0,
+  "fab04>faa0c.fab44>faa4c": 0,
+  "fab12>fa590.fab52>fa5d0": 1,
+  "fab14>faa00.fab54>faa40": 0,
+  "fab23>fa590.fab63>fa5d0": 1,
+  "fab56>fa590.fab97>fa5d0": 0,
+  "fab60>fab6b.fac73>fac82": 0,
+  "fab8e>fab6b.fac50>fac82": 0,
+  "fab96>fa590.fab97>fa5d0": 1,
+  "fab96>fa590.fac58>fa5d0": 2,
+  "faba1>fa590.faba2>fa5d0": 2,
+  "fabb0>fa590.fabb0>fa5d0": 2,
+  "fabb0>fabd6.fabb0>fabd6": 0,
+  "fac45>fa59d.fac45>fa5dd": 2,
+  "faca2>fad1e.facf2>fad6e": 0,
+  "facce>fac90.fad1e>face0": 0,
+  "fad41>fac90.fad91>face0": 0,
+  "fad91>fac90.fade1>face0": 0,
+  "fad9b>fac90.fadeb>face0": 0,
+  "fadf0>fae60.fae40>faeb0": 1,
+  "fae54>faec0.faea4>faf10": 1,
+  "fae5e>faf09.faeae>faf59": 1,
+  "fae99>fae54.faee9>faea4": 0,
+  "fae99>fae60.faee9>faeb0": 1,
+  "faec5>fadf0.faf15>fae40": 1,
+  "faf04>faca2.faf54>facf2": 2,
+  "faf6d>fafbc.fafb6>fb005": 0,
+  "fafba>faf6d.fb003>fafb6": 0,
+  "fb050>faf5e.fb090>fafa9": 0,
+  "fb050>fb05c.fb090>fb09c": 0,
+  "fb0a4>faf5e.fb0e4>fafa9": 0,
+  "fb0a4>fb05c.fb0e4>fb09c": 0,
+  "fb100>faf5e.fb130>fafa9": 0,
+  "fb10c>fb100.fb13c>fb130": 0,
+  "fb131>fb100.fb161>fb130": 0,
+  "fb14a>fb100.fb17a>fb130": 0,
+  "fb1a0>fb1e2.fb1d0>fb212": 0,
+  "fb1ae>fb1a0.fb1de>fb1d0": 0,
+  "fb1dd>faf5e.fb20d>fafa9": 0,
+  "fb1dd>fb10c.fb20d>fb13c": 0,
+  "fb2fd>fb302.fb32e>fb333": 0,
+  "fb302>fb2cb.fb333>fb2fc": 0,
+  "fb33e>fb33e.fb38f>fb38f": 0,
+  "fb3d4>fb40e.fb41a>fb454": 0,
+  "fb403>fb416.fb449>fb45c": 0,
+  "fb416>fb40e.fb45c>fb454": 0,
+  "fb42b>fb416.fb471>fb45c": 0,
+  "fb441>fb441.fb487>fb487": 0,
+  "fb4d0>fb50a.fb515>fb54f": 0,
+  "fb4ff>fb512.fb544>fb557": 0,
+  "fb512>fb50a.fb557>fb54f": 0,
+  "fb527>fb512.fb56c>fb557": 0,
+  "fb553>fb553.fb57f>fb57f": 0,
+  "fb5dd>fb613.fb60a>fb640": 0,
+  "fb60c>fb61b.fb639>fb648": 0,
+  "fb61b>fb613.fb648>fb640": 0,
+  "fb631>fb61b.fb65d>fb648": 0,
+  "fb674>fb674.fb682>fb682": 0,
+  "fb6f4>fb763.fb705>fb776": 1,
+  "fb740>fb819.fb753>fb818": 1,
+  "fb740>fb844.fb753>fb843": 1,
+  "fb7e0>fb844.fb887>fb843": 0,
+  "fb819>fb7e0.fb818>fb887": 0,
+  "fb8aa>fb8b4.fb8b9>fb8c3": 0,
+  "fb8bc>fb819.fb8cb>fb818": 1,
+  "fb8bc>fb844.fb8cb>fb843": 1
+ },
+ "reversals": 7,
+ "sites": 49,
+ "train": {
+  "after": 351,
+  "before": 585,
+  "charge": 217948,
+  "extra": 139168,
+  "loops": {
+   "fa590": {
+    "delta": 2,
+    "event": "alpha",
+    "issues": 59904,
+    "trips": 29952
+   },
+   "fa59d": {
+    "delta": 2,
+    "event": "alpha",
+    "issues": 59904,
+    "trips": 29952
+   },
+   "fa618": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 56648,
+    "trips": 56648
+   },
+   "faca2": {
+    "delta": 2,
+    "event": "suffix",
+    "issues": 12660,
+    "trips": 6330
+   },
+   "fadf0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "fae60": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "faec0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "faf09": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "fb763": {
+    "delta": 1,
+    "event": "guard",
+    "issues": 6448,
+    "trips": 6448
+   },
+   "fb819": {
+    "delta": 1,
+    "event": "next",
+    "issues": 9598,
+    "trips": 9598
+   },
+   "fb844": {
+    "delta": 1,
+    "event": "next",
+    "issues": 9598,
+    "trips": 9598
+   }
+  },
+  "recurring": 217012,
+  "reserve": 78780
+ }
+}

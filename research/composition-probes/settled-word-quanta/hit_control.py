@@ -11,8 +11,8 @@ import numpy as np
 import preedit
 from band_control import BASE
 from control import rows
+from extended_corpora import CORPORA
 from lab import FLAGS, HOME, RUST, append, build, digest, edit, read
-from latest import CORPORA
 
 SRC = HOME / "hit-control"
 

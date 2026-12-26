@@ -3109,3 +3109,170 @@ letters at zero and positive counts, changing row numbers,
 long counts, a hit after a repeat, the logical stop, cold
 recovery and a final guard failure. Ordinary checked Rust
 only. No change to the one pending hardware comparison.
+
+## F29 final and F32 first checks, 11:41 UTC
+
+All eight F29 binaries agree on every stream and perturbation.
+The [final decision](results/f29/decision.json) and separate
+[audit](results/f29/f29-audit.txt) confirm the earlier cap result
+and the rejection of OmitPair. No reranking.
+
+The three F32 debug runs pass the new 6,720 cases, 298
+stop/retry cases, 4,095 versus 4,096, and 452 earlier bounds.
+The [held proposal prices](results/f31/held.tsv) save 4,290
+or 4,565 of 5,095 pairs and 80,995 or 101,246 polynomial
+products. The mixed list now leads. Both forecasts of volume
+met. The first NextZero D [Wikidata check](results/f32/nextzero-wikidata-d-aot.json)
+matches all 431 blocks, 12,026 count operations and 11,465
+commands. The first fixture selector accepted only c07
+through c05. Extended it with the same frozen SHA-256 values
+as F13, F17, F20, F23 and F26, then ran the three original
+observers on the six remaining probes. Continue checking.
+
+NextZero D has 42 matching compiled functions outside its
+editor. The graph extractor first misread an indirect jump
+as a PC. It now retains a symbolic operand there. It also
+found an impossible bounds path returning to successful
+code after setting the failed predicate, and a cold jump from
+growth to the commit. The recurring work excludes both.
+First repeat costs at most 71 issues returning to the probe
+and 80 including a conservative exit. Ordinary and probe
+excess together are 37,548 on training and 35,456 held.
+
+**F32 earlier charge before the graph comparison.** The D
+branch lists have 292 and 291 branches or calls before the
+start PC. This alone cannot establish similar costs because
+some loops are frequent. Align from entry to the edit start,
+including out-of-order blocks used by validation. Compare
+successful paths with all steps through each conditional
+jump. Charge a conservative upper bound by loop and command
+population. If a loop can cost more, count or bound its
+traversals on the trace. Expect an excess beyond the earlier
+12-per-hit reserve in one or more builds. Cover the common
+success epilogue too. No credit for a reduction above the
+original ceiling. Unmatched paths cannot yield a positive
+decision unless charged in full.
+The first pre-edit match (NextZero) gives a positive
+loop cost on J for the first binary search. An active
+byte has at least one aa band, so 21,261 held bands times
+20 steps gives a loose 425,220. Expect below 200,000 actual
+steps, positive earlier overrun on J and no earlier overrun
+on D. Count reference trips for each search, intersection,
+band, local seek, guard and inserted hit, retaining only
+Programs with successful capture. Compare every F30 hit
+record and original field to prevent substitution of another
+path. No time source or counter read.
+## F32 in progress, 11:58 UTC
+
+The normalized pre-edit CFGs of the first two builds
+agree over 197 parts, 89 return edges at 49 control sites.
+All 42 compared functions outside edited_length agree.
+OneElseFull has an 11-instruction recurring list comparison
+in D and J. Charge a full comparison for the length of each
+attempt even if an earlier range or row test could reject it.
+Body overrun on held D / J is 41,580 / 50,957 issued slots.
+The D census reports 58,297 low cmp2 steps on held, below the
+200,000 forecast. Await the J corroboration before the debit.
+Both NextZero D transcripts agree on all ten streams, all
+mutations and all cost fields.
+
+PriorZero D has two entry points back into the command
+and the compiler put Vec append and resize into helpers.
+The first extractor stopped on the third append call.
+Both helper bodies are available in the same binary. Price
+their actual successful no-growth paths including call,
+return, stack and library call sites, because their old
+inlined costs were already included. Charge the longer
+incoming route even after a match, with the most expensive
+terminal epilogue. Assign the existing start, retain and
+stop reserves for a physical or skipped row to that row.
+Assign all probe reserves to the alias budget including
+comparisons that failed. Do not move excess allowance back
+to ordinary rows. Expect a more expensive retained body,
+including comparisons with the previous command. If the
+ordinary route remains unaccounted, give no verdict.
+## F33 before inspecting follower frequencies, 12:01 UTC
+
+Prior evidence includes packed-pair-walk-l3 (construction
+budget 0.75 ns/row), piecewise-pair-composition (1.69 rows per
+Q1 piece), ordered-phrase-column, the fallback experiment that
+folds by letter, twins, sibling tags and Astra C's 18 November
+forced paths. Keep every chase step. A different question is
+whether a post-edit ID predicts another ID or literal run
+inside a single Program page. For a LONG shorter than its
+head, the following payload might already fit in the same
+128-byte copy. For a continuing LONG, a predictable follower
+could join the skipped CRC range. Tests must beat the existing
+copy dispatch after checking the right boundary. No row maps,
+neighbour ranks, reads of earlier output at decode time,
+installation passes or changes to the original chase.
+
+First give an oracle, unavailable to an implementation, the
+best single successor per ID within each block. Run this on
+the 117 training Programs, plus c07 and c06 as external probes,
+on D and J. Count real text neighbours in the correct page,
+distinguish repeated sources from singulars, and require the
+F17 active group counts. No credits for inter-page pairs.
+Expect over half the grouped LONGs to have an in-page short
+neighbour, under 30% to have a universally predictable
+successor at a repeated source, an ex-post modal successor
+rate below 70% among repeated LONG visits and fewer than 15%
+of all LONGs eligible for a single fixed four-literal suffix
+per source. Also count the best case before a LONG and among
+shorts. Test multiple-word suffixes only with complete matches.
+
+Price plausible certificates only if the ideal suppression
+beats a two-instruction test per probed LONG or identifies
+a high-coverage all-short family. Otherwise keep these as
+zero-cost ceilings, and use the results to choose the next
+lot of 20 or more. Never build the oracle. No held choices.
+## F32 static check and F33a, 12:07 UTC
+
+Independent arithmetic from saved paths gives weaker training
+and held increments in ms of 0.06206 / 0.05563 for NextZero,
+0.05695 / 0.06276 for OneElseFull and 0.04926 / 0.04249 for
+PriorZero. Priors include both helper bodies. All six compiled
+comparisons stay positive in the central model and negative in
+the adverse total. Both layouts reproduce the full reference
+guard census. NextZero has a 71 / 73 repeat, fulfilling the
+under-75 prediction. The isolated J earlier-loop deficit for
+OneElseFull is 157,636 instructions on held. The code and
+pricing decisions are frozen. Exact checks still in progress.
+
+F33a meets all four forecasts. Of 776,661 active grouped
+LONGs, 525,808 have an in-page short next. The uniform
+repeated count is 122,346. The repeated modal ceiling is
+511,213 of 770,816 and the best constant four-literal suffix
+per ID reaches 23,029. 361,421 modal pairs fit the same
+128-byte head. At two issues per tested LONG, 361,421
+even at eight short instructions each clear the probe.
+This merits a closer look. No credits for overlapping pairs.
+
+**F33b before observing band endpoints.** On the stock
+program construct a temporary verification witness for
+first, middle, last target codes of each band after
+restoration of the links. Verify link restoration, all source
+positions, monotone target rows, target codes, and the
+whole ordered text of visits. Restrict the next analysis
+to training plus c07 and c06. For a raw LONG shorter than
+128, a row sample fits the unused second half of the old
+descriptor. Expect one first-band sample to reach at least
+190,000 but less than 360,000 matches within an existing head,
+at least 40,000 being LONG pairs. A cheap equality test must
+cover both the page end and the actual ID. Every miss keeps
+all visits. Expect lower repeated-pair rates on external
+admissions. If the mode beats the sample by over a third,
+also price two samples and one tournament. No duplicate
+credit for a second skipped follower on an adjacent pair.
+Do not change the chase, RLE1 decision or CRC polynomial.
+## Checkpoint, 12:11 UTC
+
+[NextZero](results/f32/nextzero-exact.json) verified all four
+builds and [OneElseFull D AOT](results/f32/oneelsefull-d-aot.txt)
+has passed the same checks. The audit reproduces all twelve
+static cells. [F32 method and costs](REUSE.md). Next, finish
+the remaining exactness comparisons, inspect the held-back
+band-sample observer on the development split and price the
+work of recognizing and consuming a neighbour without adding
+another scan. Independent review still pending on #4101 at
+2622ecdb078c. No new i9 attempt and no elapsed measurements.

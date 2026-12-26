@@ -1,0 +1,275 @@
+{
+ "arm": "OneElseFull",
+ "control": [
+  "ffe72",
+  "ff1d2",
+  "ff1d5",
+  "ff1dc",
+  "ff1dd",
+  "ff1df",
+  "ff1e1",
+  "ff1e3",
+  "ff1e5",
+  "ff1e6"
+ ],
+ "edges": 89,
+ "final": [
+  "ff33c",
+  "ff33f",
+  "ff346",
+  "ff347",
+  "ff349",
+  "ff34b",
+  "ff34d",
+  "ff34f",
+  "ff350"
+ ],
+ "held": {
+  "after": 0,
+  "before": 580,
+  "charge": 225964,
+  "extra": 157636,
+  "loops": {
+   "fe460": {
+    "delta": 1,
+    "event": "alpha",
+    "issues": 29696,
+    "trips": 29696
+   },
+   "fe46d": {
+    "delta": 1,
+    "event": "alpha",
+    "issues": 29696,
+    "trips": 29696
+   },
+   "fe4e8": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 58297,
+    "trips": 58297
+   },
+   "feabb": {
+    "delta": 1,
+    "event": "lower",
+    "issues": 5813,
+    "trips": 5813
+   },
+   "feec8": {
+    "delta": 1,
+    "event": "interior",
+    "issues": 199,
+    "trips": 199
+   },
+   "ff130": {
+    "delta": 1,
+    "event": "insert",
+    "issues": 3309,
+    "trips": 3309
+   },
+   "ff2da": {
+    "delta": 1,
+    "event": "search_bound",
+    "issues": 2484,
+    "trips": 2484
+   },
+   "ff72c": {
+    "delta": 4,
+    "event": "guard",
+    "issues": 22312,
+    "trips": 5578
+   },
+   "ff7fe": {
+    "delta": 4,
+    "event": "next",
+    "issues": 34000,
+    "trips": 8500
+   },
+   "ff82b": {
+    "delta": 4,
+    "event": "next",
+    "issues": 34000,
+    "trips": 8500
+   },
+   "ff89e": {
+    "delta": 1,
+    "event": "bytes",
+    "issues": 5578,
+    "trips": 5578
+   }
+  },
+  "recurring": 225384,
+  "reserve": 68328
+ },
+ "initial": 5,
+ "layout": "J",
+ "parts": 197,
+ "returns": {
+  "fe46d>fe460.fe5bd>fe5b0": 0,
+  "fe4e0>fe4e8.fe630>fe638": 1,
+  "fe57d>fe4e8.fe6cd>fe638": 0,
+  "fe5d1>fe4e8.fe71c>fe638": 1,
+  "fe60c>fe690.fe74c>fe7d0": 0,
+  "fe673>fe600.fe7b3>fe740": 0,
+  "fe6b0>fe600.fe7f0>fe740": 0,
+  "fe6ee>fe60c.fe82e>fe74c": 0,
+  "fe6fc>fe460.fe83c>fe5b0": 0,
+  "fe6fe>fe600.fe83e>fe740": 0,
+  "fe710>fe460.fe850>fe5b0": 0,
+  "fe732>fe460.fe872>fe5b0": 0,
+  "fe76b>fe460.fe8ab>fe5b0": 0,
+  "fe7bf>fe890.fe8ff>fe9d0": 0,
+  "fe83c>fe7b0.fe97c>fe8f0": 0,
+  "fe870>fe8cc.fe9b0>fea0c": 0,
+  "fe87d>fe7b0.fe9bd>fe8f0": 0,
+  "fe8b0>fe7b0.fe9f0>fe8f0": 0,
+  "fe8d4>fe7bf.fea14>fe8ff": 0,
+  "fe8e2>fe7b0.fea22>fe8f0": 0,
+  "fe92c>fea00.fea6c>feb40": 0,
+  "fe9ab>fe920.feaeb>fea60": 0,
+  "fe9e0>fea3c.feb20>feb7c": 0,
+  "fe9ed>fe920.feb2d>fea60": 0,
+  "fea20>fe920.feb60>fea60": 0,
+  "fea48>fe92c.feb88>fea6c": 0,
+  "fea56>fe460.feb96>fe5b0": 0,
+  "fea58>fe920.feb98>fea60": 0,
+  "fea6d>fe460.febad>fe5b0": 0,
+  "feaa2>fe460.febe2>fe5b0": 0,
+  "feab0>feabb.febf0>febfb": 1,
+  "feade>feabb.fec27>febfb": 1,
+  "feae6>fe460.fec2f>fe5b0": 1,
+  "feaf1>fe460.fec3a>fe5b0": 1,
+  "feb00>fe460.fec50>fe5b0": 1,
+  "feb00>feb2a.fec50>fec7f": 0,
+  "feb99>fe46d.fecf1>fe5bd": 1,
+  "febf2>fec6e.fed4f>fedce": 0,
+  "fec1e>febe0.fed7b>fed40": 0,
+  "fec91>febe0.fedf1>fed40": 0,
+  "fece1>febe0.fee44>fed40": 0,
+  "feceb>febe0.fee4e>fed40": 0,
+  "fed40>fedc0.feea0>fef20": 0,
+  "feda8>fee20.fef08>fef80": 0,
+  "fedb2>fee73.fef12>fefd0": 0,
+  "fedf9>feda8.fef59>fef08": 0,
+  "fedf9>fedc0.fef59>fef20": 0,
+  "fee25>fed40.fef85>feea0": 0,
+  "fee6e>febf2.fefcb>fed4f": 0,
+  "feed7>fef35.ff036>ff095": 0,
+  "fef33>feed7.ff093>ff036": 0,
+  "fefd0>feec8.ff130>ff027": 0,
+  "fefd0>fefdc.ff130>ff13c": 0,
+  "ff030>feec8.ff190>ff027": 0,
+  "ff030>fefdc.ff190>ff13c": 0,
+  "ff080>feec8.ff1e0>ff027": 1,
+  "ff08c>ff080.ff1ec>ff1e0": 0,
+  "ff0b8>ff080.ff218>ff1e0": 0,
+  "ff0d5>ff080.ff235>ff1e0": 0,
+  "ff130>ff172.ff290>ff2d2": -1,
+  "ff13e>ff130.ff29e>ff290": 1,
+  "ff16d>feec8.ff2cd>ff027": 1,
+  "ff16d>ff08c.ff2cd>ff1ec": 0,
+  "ff299>ff29e.ff401>ff406": -1,
+  "ff29e>ff267.ff406>ff3cf": 0,
+  "ff2da>ff2da.ff449>ff449": 1,
+  "ff379>ff3ba.ff4df>ff51a": 0,
+  "ff3af>ff3c5.ff50f>ff525": 0,
+  "ff3c5>ff3ba.ff525>ff51a": -1,
+  "ff3da>ff3c5.ff538>ff525": -1,
+  "ff3f4>ff3f4.ff550>ff550": 0,
+  "ff485>ff4bf.ff5e5>ff61f": 0,
+  "ff4b4>ff4c7.ff614>ff627": 0,
+  "ff4c7>ff4bf.ff627>ff61f": 0,
+  "ff4dc>ff4c7.ff63a>ff627": 0,
+  "ff50a>ff50a.ff670>ff670": -1,
+  "ff599>ff5d6.ff6ff>ff736": 0,
+  "ff5cf>ff5de.ff72f>ff73e": 0,
+  "ff5de>ff5d6.ff73e>ff736": -1,
+  "ff5f4>ff5de.ff751>ff73e": 0,
+  "ff637>ff637.ff776>ff776": 0,
+  "ff6b7>ff72c.ff7f5>ff86c": 4,
+  "ff709>ff7fe.ff849>ff929": 4,
+  "ff709>ff82b.ff849>ff954": 4,
+  "ff7b0>ff82b.ff8f0>ff954": 0,
+  "ff7fe>ff7b0.ff929>ff8f0": -2,
+  "ff894>ff89e.ff9bb>ff9ca": 1,
+  "ff8a6>ff7fe.ff9d2>ff929": 3,
+  "ff8a6>ff82b.ff9d2>ff954": 3
+ },
+ "reversals": 1,
+ "sites": 49,
+ "train": {
+  "after": 0,
+  "before": 585,
+  "charge": 238424,
+  "extra": 159644,
+  "loops": {
+   "fe460": {
+    "delta": 1,
+    "event": "alpha",
+    "issues": 29952,
+    "trips": 29952
+   },
+   "fe46d": {
+    "delta": 1,
+    "event": "alpha",
+    "issues": 29952,
+    "trips": 29952
+   },
+   "fe4e8": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 56648,
+    "trips": 56648
+   },
+   "feabb": {
+    "delta": 1,
+    "event": "lower",
+    "issues": 5695,
+    "trips": 5695
+   },
+   "feec8": {
+    "delta": 1,
+    "event": "interior",
+    "issues": 189,
+    "trips": 189
+   },
+   "ff130": {
+    "delta": 1,
+    "event": "insert",
+    "issues": 3875,
+    "trips": 3875
+   },
+   "ff2da": {
+    "delta": 1,
+    "event": "search_bound",
+    "issues": 2504,
+    "trips": 2504
+   },
+   "ff72c": {
+    "delta": 4,
+    "event": "guard",
+    "issues": 25792,
+    "trips": 6448
+   },
+   "ff7fe": {
+    "delta": 4,
+    "event": "next",
+    "issues": 38392,
+    "trips": 9598
+   },
+   "ff82b": {
+    "delta": 4,
+    "event": "next",
+    "issues": 38392,
+    "trips": 9598
+   },
+   "ff89e": {
+    "delta": 1,
+    "event": "bytes",
+    "issues": 6448,
+    "trips": 6448
+   }
+  },
+  "recurring": 237839,
+  "reserve": 78780
+ }
+}

@@ -1,0 +1,337 @@
+{
+ "arm": "NextZero",
+ "control": [
+  "ffe72",
+  "ff1d2",
+  "ff1d5",
+  "ff1dc",
+  "ff1dd",
+  "ff1df",
+  "ff1e1",
+  "ff1e3",
+  "ff1e5",
+  "ff1e6"
+ ],
+ "edges": 89,
+ "final": [
+  "10017f",
+  "100180",
+  "ff252",
+  "ff255",
+  "ff25c",
+  "ff25d",
+  "ff25f",
+  "ff261",
+  "ff263",
+  "ff265",
+  "ff266"
+ ],
+ "held": {
+  "after": 116,
+  "before": 812,
+  "charge": 140022,
+  "extra": 71694,
+  "loops": {
+   "fe4e8": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 58297,
+    "trips": 58297
+   },
+   "febe0": {
+    "delta": 2,
+    "event": "suffix",
+    "issues": 14080,
+    "trips": 7040
+   },
+   "febf2": {
+    "delta": 4,
+    "event": "suffix",
+    "issues": 28160,
+    "trips": 7040
+   },
+   "fec6e": {
+    "delta": 1,
+    "event": "suffix",
+    "issues": 7040,
+    "trips": 7040
+   },
+   "fed40": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "fedc0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "fee20": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "fee73": {
+    "delta": 1,
+    "event": "full",
+    "issues": 437,
+    "trips": 437
+   },
+   "feec8": {
+    "delta": 2,
+    "event": "interior",
+    "issues": 398,
+    "trips": 199
+   },
+   "feed7": {
+    "delta": 3,
+    "event": "interior",
+    "issues": 597,
+    "trips": 199
+   },
+   "ff3f4": {
+    "delta": 1,
+    "event": "search_bound",
+    "issues": 2484,
+    "trips": 2484
+   },
+   "ff4bf": {
+    "delta": 1,
+    "event": "locate",
+    "issues": 1856,
+    "trips": 1856
+   },
+   "ff4c7": {
+    "delta": 1,
+    "event": "locate",
+    "issues": 1856,
+    "trips": 1856
+   },
+   "ff72c": {
+    "delta": 1,
+    "event": "guard",
+    "issues": 5578,
+    "trips": 5578
+   },
+   "ff7fe": {
+    "delta": 1,
+    "event": "next",
+    "issues": 8500,
+    "trips": 8500
+   },
+   "ff82b": {
+    "delta": 1,
+    "event": "next",
+    "issues": 8500,
+    "trips": 8500
+   }
+  },
+  "recurring": 139094,
+  "reserve": 68328
+ },
+ "initial": 7,
+ "layout": "J",
+ "parts": 197,
+ "returns": {
+  "fe46d>fe460.fe4fd>fe4f0": 0,
+  "fe4e0>fe4e8.fe570>fe578": 1,
+  "fe57d>fe4e8.fe60d>fe578": 0,
+  "fe5d1>fe4e8.fe65c>fe578": 1,
+  "fe60c>fe690.fe68c>fe710": 0,
+  "fe673>fe600.fe6f3>fe680": 0,
+  "fe6b0>fe600.fe730>fe680": 0,
+  "fe6ee>fe60c.fe76e>fe68c": 0,
+  "fe6fc>fe460.fe77c>fe4f0": 0,
+  "fe6fe>fe600.fe77e>fe680": 0,
+  "fe710>fe460.fe790>fe4f0": 0,
+  "fe732>fe460.fe7b2>fe4f0": 0,
+  "fe76b>fe460.fe7eb>fe4f0": 0,
+  "fe7bf>fe890.fe83f>fe910": 0,
+  "fe83c>fe7b0.fe8bc>fe830": 0,
+  "fe870>fe8cc.fe8f0>fe94c": 0,
+  "fe87d>fe7b0.fe8fd>fe830": 0,
+  "fe8b0>fe7b0.fe930>fe830": 0,
+  "fe8d4>fe7bf.fe954>fe83f": 0,
+  "fe8e2>fe7b0.fe962>fe830": 0,
+  "fe92c>fea00.fe9ac>fea80": 0,
+  "fe9ab>fe920.fea2b>fe9a0": 0,
+  "fe9e0>fea3c.fea60>feabc": 0,
+  "fe9ed>fe920.fea6d>fe9a0": 0,
+  "fea20>fe920.feaa0>fe9a0": 0,
+  "fea48>fe92c.feac8>fe9ac": 0,
+  "fea56>fe460.fead6>fe4f0": 0,
+  "fea58>fe920.fead8>fe9a0": 0,
+  "fea6d>fe460.feaed>fe4f0": 0,
+  "feaa2>fe460.feb22>fe4f0": 0,
+  "feab0>feabb.feb30>feb3b": 0,
+  "feade>feabb.feb5e>feb3b": 0,
+  "feae6>fe460.feb66>fe4f0": 0,
+  "feaf1>fe460.feb71>fe4f0": 0,
+  "feb00>fe460.feb80>fe4f0": 0,
+  "feb00>feb2a.feb80>febaa": 0,
+  "feb99>fe46d.fec19>fe4fd": 0,
+  "febf2>fec6e.fec8e>fed0a": 1,
+  "fec1e>febe0.fecba>fec70": 1,
+  "fec91>febe0.fed2d>fec70": 2,
+  "fece1>febe0.fed7d>fec70": 2,
+  "feceb>febe0.fed8a>fec70": 2,
+  "fed40>fedc0.fede0>fee60": 1,
+  "feda8>fee20.fee48>feec0": 1,
+  "fedb2>fee73.fee52>fef13": 1,
+  "fedf9>feda8.fee99>fee48": 0,
+  "fedf9>fedc0.fee99>fee60": 1,
+  "fee25>fed40.feec5>fede0": 1,
+  "fee6e>febf2.fef0e>fec8e": 4,
+  "feed7>fef35.fef70>fefc2": -3,
+  "fef33>feed7.fefbf>fef70": 3,
+  "fefd0>feec8.ff050>fef63": 2,
+  "fefd0>fefdc.ff050>ff05c": 0,
+  "ff030>feec8.ff0b0>fef63": 2,
+  "ff030>fefdc.ff0b0>ff05c": 0,
+  "ff080>feec8.ff100>fef63": 2,
+  "ff08c>ff080.ff10c>ff100": 0,
+  "ff0b8>ff080.ff138>ff100": 0,
+  "ff0d5>ff080.ff155>ff100": 0,
+  "ff130>ff172.ff1b0>ff1f2": 0,
+  "ff13e>ff130.ff1be>ff1b0": 0,
+  "ff16d>feec8.ff1ed>fef63": 2,
+  "ff16d>ff08c.ff1ed>ff10c": 0,
+  "ff299>ff29e.ff319>ff31e": 0,
+  "ff29e>ff267.ff31e>ff2e7": -1,
+  "ff2da>ff2da.ff359>ff359": 0,
+  "ff379>ff3ba.ff3ed>ff432": -1,
+  "ff3af>ff3c5.ff427>ff43a": 0,
+  "ff3c5>ff3ba.ff43a>ff432": -2,
+  "ff3da>ff3c5.ff452>ff43a": -1,
+  "ff3f4>ff3f4.ff469>ff469": 1,
+  "ff485>ff4bf.ff4fe>ff53a": 1,
+  "ff4b4>ff4c7.ff52f>ff545": 1,
+  "ff4c7>ff4bf.ff545>ff53a": 0,
+  "ff4dc>ff4c7.ff559>ff545": 0,
+  "ff50a>ff50a.ff590>ff590": -1,
+  "ff599>ff5d6.ff61f>ff656": 0,
+  "ff5cf>ff5de.ff64f>ff65e": 0,
+  "ff5de>ff5d6.ff65e>ff656": -1,
+  "ff5f4>ff5de.ff672>ff65e": 0,
+  "ff637>ff637.ff697>ff697": 0,
+  "ff6b7>ff72c.ff716>ff78c": 1,
+  "ff709>ff7fe.ff769>ff851": 1,
+  "ff709>ff82b.ff769>ff882": 1,
+  "ff7b0>ff82b.ff810>ff882": -1,
+  "ff7fe>ff7b0.ff851>ff810": 0,
+  "ff894>ff89e.ff8e8>ff8f2": 0,
+  "ff8a6>ff7fe.ff8fa>ff851": 0,
+  "ff8a6>ff82b.ff8fa>ff882": 0
+ },
+ "reversals": 1,
+ "sites": 49,
+ "train": {
+  "after": 117,
+  "before": 819,
+  "charge": 136983,
+  "extra": 58203,
+  "loops": {
+   "fe4e8": {
+    "delta": 1,
+    "event": "lo2",
+    "issues": 56648,
+    "trips": 56648
+   },
+   "febe0": {
+    "delta": 2,
+    "event": "suffix",
+    "issues": 12660,
+    "trips": 6330
+   },
+   "febf2": {
+    "delta": 4,
+    "event": "suffix",
+    "issues": 25320,
+    "trips": 6330
+   },
+   "fec6e": {
+    "delta": 1,
+    "event": "suffix",
+    "issues": 6330,
+    "trips": 6330
+   },
+   "fed40": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "fedc0": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "fee20": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "fee73": {
+    "delta": 1,
+    "event": "full",
+    "issues": 563,
+    "trips": 563
+   },
+   "feec8": {
+    "delta": 2,
+    "event": "interior",
+    "issues": 378,
+    "trips": 189
+   },
+   "feed7": {
+    "delta": 3,
+    "event": "interior",
+    "issues": 567,
+    "trips": 189
+   },
+   "ff3f4": {
+    "delta": 1,
+    "event": "search_bound",
+    "issues": 2504,
+    "trips": 2504
+   },
+   "ff4bf": {
+    "delta": 1,
+    "event": "locate",
+    "issues": 1872,
+    "trips": 1872
+   },
+   "ff4c7": {
+    "delta": 1,
+    "event": "locate",
+    "issues": 1872,
+    "trips": 1872
+   },
+   "ff72c": {
+    "delta": 1,
+    "event": "guard",
+    "issues": 6448,
+    "trips": 6448
+   },
+   "ff7fe": {
+    "delta": 1,
+    "event": "next",
+    "issues": 9598,
+    "trips": 9598
+   },
+   "ff82b": {
+    "delta": 1,
+    "event": "next",
+    "issues": 9598,
+    "trips": 9598
+   }
+  },
+  "recurring": 136047,
+  "reserve": 78780
+ }
+}
