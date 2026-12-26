@@ -1235,6 +1235,220 @@ class ReleaseRefGate(Fixture):
 
 
 
+class Admission(Fixture):
+    """A recipe with a validator is signalled only at a pin the workstation would admit."""
+
+    ROW = f"{RECIPE:<28} {BRANCH:<24} the demo recipe\n"
+
+    def pin(self, row=True, manifest=True, status="passed"):
+        """A new branch head whose recipe has a validator; the PR, review and checks follow it."""
+        w = self.work
+        git(w, "checkout", "-q", BRANCH)
+        (w / "Justfile").write_text(f"validate-{RECIPE}:\n    true\n")
+        (w / "bench" / "ab-validation-inputs.json").write_text(
+            '{"version": 1, "shared": [], "recipes": {}}'
+        )
+        (w / "bench" / "workstation-queue.txt").write_text(self.ROW if row else "# none\n")
+        self.repin(manifest and row, status)
+
+    def repin(self, manifest=True, status="passed"):
+        """Commit the branch, and move the PR, review, checks and manifest to it."""
+        w = self.work
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "with a validator")
+        self.sha = git(w, "rev-parse", "HEAD")
+        git(w, "push", "-q", "origin", BRANCH)
+        git(w, "checkout", "-q", "master")
+        self.api.prs[7]["head"]["sha"] = self.api.reviews[7][0]["commit_id"] = self.sha
+        self.make_green(self.sha)
+        self.api.checks[self.sha]["check_runs"].append(
+            {"id": 5, "name": "ab-recipe-validation", "status": "completed",
+             "conclusion": "success", "head_sha": self.sha, "check_suite": {"id": 1},
+             "app": {"slug": "github-actions"}}
+        )
+        self.api.checks[self.sha]["total_count"] += 1
+        if manifest:
+            import ab_recipe_ci
+
+            key = ab_recipe_ci.validation_key(w, self.sha, RECIPE)[0]
+            text = json.dumps(
+                {"commit": self.sha, "recipes": {RECIPE: {"status": status, "key": key}}}
+            )
+            blob = git(w, "hash-object", "-w", "--stdin", input=text)
+            sub = git(w, "mktree", input=f"100644 blob {blob}\t{self.sha}.json\n")
+            tree = git(w, "mktree", input=f"040000 tree {sub}\tmanifests\n")
+            commit = git(w, "commit-tree", tree, "-m", "manifest")
+            git(w, "push", "-qf", "origin", f"{commit}:refs/heads/{ab_recipe_ci.STORE}")
+
+    def queue_row(self):
+        (self.work / "bench" / "workstation-queue.txt").write_text(
+            f"# repo: o/r\n{RECIPE} {BRANCH} pin={self.sha} claim={CLAIM} pr=7 review=99 demo\n"
+        )
+        git(self.work, "add", "-A")
+        git(self.work, "commit", "-qm", "row")
+        git(self.work, "push", "-q", "origin", "master")
+        return rr.reconcile_rows(self.world(), NOW, apply=True)[0][1]
+
+    def spent(self):
+        return self.tag(f"ready/{RECIPE}"), self.tag(f"run-receipt/{RECIPE}/{self.sha}")
+
+    def test_a_pin_without_its_own_row_is_refused_and_not_spent(self):
+        self.pin(row=False)
+        d = self.queue_row()
+        self.assertEqual((d.outcome, d.gate), ("refused", "admission"))
+        self.assertIn("no live row", d.reason)
+        self.assertEqual(self.spent(), (None, None))
+
+    def test_the_repaired_pin_is_signalled(self):
+        self.pin()
+        self.assertEqual(self.queue_row().outcome, "activated")
+        self.assertEqual(self.spent(), (self.sha, self.sha))
+
+    def refused_unspent(self, **over):
+        self.pin(**over)
+        d = self.queue_row()
+        self.assertEqual((d.outcome, d.gate), ("refused", "admission"))
+        self.assertEqual(self.spent(), (None, None))
+
+    def test_a_pin_with_no_manifest_is_refused(self):
+        self.refused_unspent(manifest=False)
+
+    def test_a_pin_whose_validator_failed_is_refused(self):
+        self.refused_unspent(status="failed")
+
+    # arguments: only what the runner would pass counts (bench/run-queue.sh reads args= from the
+    # third or fourth field, and runs rows without a pin too)
+
+    def with_args(self, *rows, pin_args="args=red", params="colour"):
+        """A pin validated for `pin_args`, and `rows` on the default branch. (row, request)."""
+        self.pin(row=False, manifest=False)
+        w = self.work
+        git(w, "checkout", "-q", BRANCH)
+        (w / "Justfile").write_text(f"validate-{RECIPE} {params}:\n    true\n")
+        (w / "bench" / "workstation-queue.txt").write_text(f"{RECIPE} {BRANCH} {pin_args} demo\n")
+        self.repin()
+        (w / "bench" / "workstation-queue.txt").write_text(
+            "# repo: o/r\n" + "".join(row.format(sha=self.sha) + "\n" for row in rows))
+        git(w, "add", "-A")
+        git(w, "commit", "-qm", "rows")
+        git(w, "push", "-q", "origin", "master")
+        [(_, row)] = rr.reconcile_rows(self.world(), NOW, apply=True)
+        spent = self.spent()
+        self.publish()
+        request = next(d for d in self.reconcile() if d.ref.startswith("refs/"))
+        return row, spent, request
+
+    PINNED = f"{RECIPE} {BRANCH} %s claim={CLAIM} pr=7 review=99 demo"
+
+    def refused_on_both_paths(self, needle, *rows, **pin):
+        row, spent, request = self.with_args(*rows, **pin)
+        self.assertEqual((row.outcome, spent), ("refused", (None, None)))
+        self.assertEqual(request.outcome, "refused")
+        self.assertIn(needle, request.reason)
+        self.assertEqual(self.spent(), (None, None))
+        return row
+
+    def test_arguments_where_the_runner_reads_them_are_signalled(self):
+        for column in ("args=red pin={sha}", "expect=20m args=red pin={sha}"):
+            with self.subTest(column):
+                self.setUp()
+                row, spent, _ = self.with_args(self.PINNED % column)
+                self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
+
+    def test_arguments_the_runner_would_drop_are_refused(self):
+        row = self.refused_on_both_paths(
+            "does not read it", self.PINNED % "expect=20m pin={sha} args=red")
+        self.assertEqual(row.gate, "admission")
+
+    def test_arguments_the_runner_would_split_differently_are_refused(self):
+        for args, params in (("args=-", "colour"), ("args=red,", "colour size")):
+            with self.subTest(args):
+                self.setUp()
+                row = self.refused_on_both_paths(
+                    "no validated queue row carries", self.PINNED % (args + " pin={sha}"),
+                    pin_args=args, params=params)
+                self.assertEqual(row.gate, "admission")
+
+    def test_args_in_the_description_is_prose(self):
+        row, spent, _ = self.with_args(
+            self.PINNED % "args=red pin={sha}" + " with args=blue later")
+        self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
+
+    def test_the_gate_reads_the_queue_with_the_runners_own_commands(self):
+        here = Path(__file__).resolve().parent
+        queue, waiter = (here / "run-queue.sh").read_text(), (here / "await-submit.sh").read_text()
+        for script, theirs, ours in (
+            (queue, "grep -v '^[[:space:]]*#' <<<\"$queue\"", None),
+            (queue, "awk 'NF>=2 {a = \"-\"; for (k=3; k<=4 && k<=NF; k++) "
+                    "if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}'", None),
+            (queue, "read -r recipe branch args ready <<<", None),
+            (queue, "[[ -n $args && $args != - ]]", "[[ -n $given && $given != - ]]"),
+            (waiter, 'IFS=, read -r -a args <<<"$2"', 'IFS=, read -r -a args <<<"$given"'),
+            (waiter, 'exploratory_py" lane --recipe "$recipe" --queue -', None),
+        ):
+            self.assertIn(theirs, script)
+            if "exploratory_py" not in theirs:
+                self.assertIn(ours or theirs, rr.RUNNER_ENTRIES)
+        got = rr.runner_read(
+            "# bench-z b\n  # bench-z b\nbench-a\nbench-a b args=- x\nbench-a b args=x, y\n"
+            "bench-a b args=x,,y\nbench-a b d args=x\nbench-a b d e args=x\n"
+            "bench-a b args=x\u00a0pin=1 y\n  bench-a\tb\targs= args=q\n")
+        self.assertEqual(got, [("bench-a", "b", a) for a in (
+            [], ["x"], ["x", "", "y"], ["x"], [], ["x\u00a0pin=1"], ["q"])])
+
+    def test_rows_in_two_lanes_or_an_unknown_one_are_refused(self):
+        for lane, needle in (("exploratory", "more than one lane"), ("mistake", "unknown lane")):
+            with self.subTest(lane):
+                self.setUp()
+                row = self.refused_on_both_paths(
+                    needle, f"{RECIPE} {BRANCH} args=red lane={lane} demo",
+                    self.PINNED % "args=red pin={sha}")
+                self.assertEqual(row.gate, "admission")
+
+    def test_an_exploratory_row_beside_an_unknown_lane_is_refused(self):
+        row = self.refused_on_both_paths(
+            "unknown lane",
+            f"{RECIPE} {BRANCH} args=red expect=5m pin={{sha}} claim={CLAIM} lane=exploratory demo",
+            f"{RECIPE} {BRANCH} args=red lane=mistake demo")
+        self.assertEqual(row.gate, "admission")
+        self.assertIn("unknown lane", row.reason)
+
+    def test_a_request_cannot_send_an_exploratory_row_to_production(self):
+        self.refused_on_both_paths(
+            "lane, not production", self.PINNED % "args=red pin={sha} lane=exploratory")
+
+    def test_a_separator_only_python_splits_on_is_refused(self):
+        self.refused_on_both_paths(
+            "no validated queue row carries", self.PINNED % "args=red\u00a0pin={sha}")
+
+    def test_equal_rows_are_one_entry(self):
+        row, spent, _ = self.with_args(
+            self.PINNED % "args=red pin={sha}", f"{RECIPE} {BRANCH} args=red again")
+        self.assertEqual((row.outcome, spent), ("activated", (self.sha, self.sha)))
+
+    def test_a_row_without_a_pin_that_the_runner_would_run_is_counted(self):
+        for rows in ((f"{RECIPE} {BRANCH} demo", self.PINNED % "args=red pin={sha}"),
+                     (self.PINNED % "args=red pin={sha}", f"{RECIPE} {BRANCH} demo")):
+            with self.subTest(rows):
+                self.setUp()
+                self.assertEqual(self.refused_on_both_paths("rows that differ", *rows).gate, "duplicate-row")
+
+    def test_rows_with_two_validated_arguments_are_refused_on_both_paths(self):
+        row = self.refused_on_both_paths(
+            "rows that differ", self.PINNED % "args=red pin={sha}",
+            f"{RECIPE} {BRANCH} args=blue demo",
+            pin_args="args=red demo\n" + f"{RECIPE} {BRANCH} args=blue")
+        self.assertEqual(row.gate, "duplicate-row")
+
+    def test_an_explicit_request_takes_the_same_gate(self):
+        self.pin(row=False)
+        self.publish()
+        d = self.reconcile()[0]
+        self.assertEqual(d.outcome, "refused")
+        self.assertIn("no live row", d.reason)
+        self.assertEqual(self.spent(), (None, None))
+
+
 class QueueRows(Fixture):
     """Owner direction 19 December 2026 (claim queue-row-signal): a merged queue row carrying
     pin=, claim=, pr= and review= is itself a run request, under the same gates, with no
@@ -1581,6 +1795,17 @@ class ExploratoryRows(Fixture):
         self.assertEqual(d.outcome, "activated", d)
         self.assertEqual(self.ready_tags(), {RECIPE: pin})
         self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{pin}"), pin)
+
+    def test_the_production_admission_gate_is_not_applied_to_an_exploratory_row(self):
+        for extra in (" note about args=blue", " args=blue note"):
+            with self.subTest(extra):
+                self.setUp()
+                pin = self.candidate("exp/probe", **{"bench__probe.py": "print(1)\n"})
+                self.merge_row(pin, extra=extra)
+                self.attest(pin)
+                d = self.one()
+                self.assertEqual(d.outcome, "activated", d)
+                self.assertEqual(self.tag(f"run-receipt/{RECIPE}/{pin}"), pin)
 
     def test_the_receipt_is_labelled_exploratory(self):
         pin = self.candidate("exp/probe", **{"bench__probe.py": "x\n"})
