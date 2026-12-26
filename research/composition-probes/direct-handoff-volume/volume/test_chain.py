@@ -3,9 +3,11 @@
 
 from collections import Counter
 from copy import deepcopy
+from dataclasses import replace
 import random
 
 import chain
+import meet
 from find_chain import solve
 from test_joint_prices import rejected
 from test_locality import random_case
@@ -53,11 +55,29 @@ def main():
                 p = [price.randrange(-20, 101) for _ in allow]
                 assert brute(q, allow, p) == chain.upper(q, allow, p, 1)
                 total["bounds"] += 1
+                for pivot in (0, tuple(allow)[len(allow) // 2], max(allow) + 1):
+                    assert brute(q, allow, p) == meet.upper(q, allow, p, 1, pivot)
+                    total["orientations"] += 1
                 req = tuple(
                     (t.start, t.end, bool(j % 2)) for j, t in enumerate(q.terms) if j % 3 == i % 3
                 )
                 assert brute(q, allow, p, req) == chain.upper(q, allow, p, 1, req)
                 total["filtered"] += 1
+                fees = [(-1) ** j * (91 + j) for j in range(len(req))]
+                changes = {(a, b): v for (a, b, _), v in zip(req, fees, strict=True)}
+                shift = sum(v for (_, _, paid), v in zip(req, fees, strict=True) if paid)
+                special = replace(
+                    q,
+                    terms=[
+                        replace(t, value=t.value - changes.get((t.start, t.end), 0))
+                        for t in q.terms
+                    ],
+                )
+                pivot = tuple(allow)[i % len(allow)]
+                assert brute(special, allow, p) + shift == meet.upper(
+                    q, allow, p, 1, pivot, req, fees
+                )
+                total["fees"] += 1
                 if q.terms and not i:
                     price_record = {"chain": p}
                     a, b = q.terms[0].start, q.terms[0].end

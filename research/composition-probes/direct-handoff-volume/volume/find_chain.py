@@ -13,7 +13,21 @@ from scipy.sparse import coo_matrix
 
 import chain
 import find_joint
+import find_meet
 from together import Cover, MUL, gates
+
+# Only the optional price search depends on these hints. For orders with a
+# large expansion, choose path columns. The last number is the point at
+# which that search changes ends. The verifier has no lookup table.
+LARGE = {
+    ("default base wikidata-x4 8", 5): 738,
+    ("default base wikidata-x4 10", 11): 1508,
+    ("default base wikidata-x4 20", 5): 989,
+    ("default s wikidata 20", 1): 235,
+    ("default s wikidata-x4 20", 8): 1630,
+    ("jcc32 base wikidata-x4 20", 2): 0,
+    ("jcc32 s wikidata-x4 10", 16): 2274,
+}
 
 
 def propose(piece, allow, required=()):
@@ -144,7 +158,10 @@ def build(root, folder):
         for i, q in enumerate(c.pieces(c.rewards("any")[2])):
             path = folder / f"{key}-{i}.json"
             if not path.is_file():
-                result = solve(q, c.original)
+                generator = propose
+                if (label, i) in LARGE:
+                    generator = find_meet.proposal(q, c.original, LARGE[label, i])
+                result = solve(q, c.original, generator)
                 with path.open("x") as f:
                     json.dump(result, f)
             record.append(json.loads(path.read_bytes()))

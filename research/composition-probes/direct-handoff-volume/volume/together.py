@@ -10,6 +10,7 @@ import sys
 
 import chain
 import gates
+import meet
 import paths
 
 MUL = 1 << 30
@@ -63,6 +64,9 @@ class Piece:
         if bid is None:
             return sum(t.value for t in self.terms)
         if isinstance(bid, dict):
+            if set(bid) == {"meet"}:
+                pivot, prices, pair_prices = bid["meet"]
+                return meet.upper(self, allow, prices, MUL, pivot, required, pair_prices)
             assert set(bid) == {"chain"}
             return chain.upper(self, allow, bid["chain"], MUL, required)
         prices, values = bid
