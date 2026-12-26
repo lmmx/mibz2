@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-ten-worker-memory-traffic-i9/20261226T191011Z-b4c206f9ec7f",
+ "ended_at": "2026-12-26T20:01:57Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-ten-worker-memory-traffic-i9-20261226T190959Z.log",
+ "outcome": "passed",
+ "pin": "b4c206f9ec7fee65f5c308ac9234eb1254a79803",
+ "recipe": "bench-ten-worker-memory-traffic-i9",
+ "schema": 1,
+ "started_at": "2026-12-26T19:10:11Z"
+}
