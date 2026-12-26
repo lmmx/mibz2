@@ -377,3 +377,8 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [Two-order invariant](terminal.md), [D04 moved cells](D04.md)
   and [D02 sparse marks after the tape](D02.md).
 - [P29](P29.md) separates allocator work from unchanged bulk copies.
+
+## After the two-order join
+
+- [P30](P30.md) tests whether the existing thick-strip order
+  supplies interior RLE1 hits all the way back to a retained row.
