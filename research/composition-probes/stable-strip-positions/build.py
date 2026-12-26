@@ -96,7 +96,7 @@ def append(src, path, snippet):
 
 def export(src, mode, arm):
     src.mkdir(parents=True, exist_ok=False)
-    pin = UPSTREAM if arm == "r4027" else BASE
+    pin = UPSTREAM if arm in ("r4027", "w14027") else BASE
     with sp.Popen(["git", "archive", pin, "--", "src", "tests", "examples",
                    "Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md",
                    "benches"], cwd=ROOT, stdout=sp.PIPE) as pack:
@@ -116,7 +116,7 @@ def export(src, mode, arm):
             change(src, "src/placed/contiguous.rs", "// WITNESS", "report(i, p.len, accepted);")
         if mode == "sim":
             outline(src)
-    if arm == "w1":
+    if arm in ("w1", "w14027"):
         import w1
         w1.apply(src, change)
     elif arm == "e7":
