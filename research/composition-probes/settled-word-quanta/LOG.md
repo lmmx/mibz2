@@ -842,3 +842,59 @@ Fewer than 10% of those entries stop that scan on an interior
 quartet. Require the exact flag equality for every raw LONG.
 Keep held and external data out of the next choice. Reserve c04
 for the next pair. Price ≥20 formulations and freeze before code.
+
+## F10c second stop and F11a joint seal inputs, 04:59 UTC
+
+[Both price corrections](WIRE.md). The static F4h implementation
+does remove the first dependency on 17–128 words and saves six
+instructions against O4 D on them. Its weaker price still turns
++0.322 into +0.082 then −0.421 ms on training. Held +0.103 becomes
+−0.149 then −0.715. **Stop F4h too.** No i9 spend. The O4 final
+matrix reproduced the first work file including every case,
+all x4 rows and all c05 rows. F4h first x4 passed. Its remaining
+correctness work is independent of the price decision.
+
+F11 D preliminary. Every old decision, counter and trace byte
+matched on all four corpora at 1e842bc17. All three normalized
+release paths matched the starting pin. Default CRC takes 31
+instructions rather than 26–30. The 27-instruction AOT control
+is specific to AOT. An upper bound from allocated nodes works
+much more often than forecast, 113 of 117 rather than ≤50%.
+On its own the full-store reserve preserves 113 strict bindings.
+The seal oracle agrees over 30,691 raw LONGs on training.
+Await independent layout counts before relying on this census.
+
+**F11a question.** Combine the allocated-node and full-store
+proofs, without a second dictionary pass. Compare a preflight
+against the native reserved stop, and a u16 preflight with a
+stock re-seal on exceeding the actual stop. No guard based on
+a sample maximum. Compare 4-, 8- and 16-code groups and different
+destination thresholds with the original 4,224-byte threshold.
+In particular require the final 4,096 bytes plus the **maximum
+rounded word of the actual dictionary**, known at seal or final
+edit. A smaller reservation can require a separate terminal
+copy decision on every continuation, leaving the spilled memcpy
+path that contributed to the F10 frame. Count incidence of the
+exact terminal clips, continuation quanta, live table storage,
+all raw flags, seed, wasted preparation and edit costs. Include
+the guard for width-zero aliases and actual bytes, not just IDs.
+
+**Forecast.** On training both guards leave ≥109 strict bindings.
+At least 100 Programs have a maximum rounded LONG of ≤4,096 B.
+The dynamic bound loses ≤1.0% of eligible shorts compared with
+the fixed 4,224 test. It eliminates every clipped continuation,
+saving a separate predicate and a potential call. At most 0.20%
+of selected actions actually need a clip with the original bound.
+The strict plus u16 preflight will preserve every eligible group
+and short count from O4 with the original threshold. Any extra
+work on nonqualifying Programs remains chargeable.
+
+**Rule.** Price only after both layouts agree on current stock and
+the operation counts. Use the measured F10 code sizes for unchanged
+components. Compare at least twenty choices including joint vector
+flag and inverse seed, pass-free seal and clipped-tail removal, as
+well as keeping the ordinary CRC. A result that relies on changing
+production ISA flags needs a matching control and a deployable plan.
+Keep the held set and c04 out of selection. Same hard requirement
+for a shared spelling decision and a removed scan. First test the
+selected two or three, then screen the whole path on Wikidata.
