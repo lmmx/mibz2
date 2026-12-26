@@ -11,4 +11,4 @@ question = "Establish the mathematical and algorithmic basis of separator-parse 
 draws_on = ["af4605347cef16c0dc389a9b139749134290dddd:research/uc-intermediate/"]
 checkpoint = "ag/spi-math-basis"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
