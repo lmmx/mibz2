@@ -2,7 +2,7 @@
 # The two registered i9 runs of PREDICTIONS.md, frozen before either ran. Research only: nothing in src/ changes.
 #
 #   run.sh lifecycle            bench-direct-lifecycle-i9: ten workers, a 2 x 2 (about 55 minutes)
-#   run.sh smt                  bench-idle-smt-finish-i9: twenty threads on ten cores (about 45 minutes)
+#   run.sh smt                  bench-idle-smt-finish-i9: twenty threads on ten cores (about 25 minutes)
 #   run.sh GRID validate        builds, scorer and protocol tests; no timing is read
 #   run.sh sources              prints the digest of every arm's src/, as registered in sources.sha256
 set -euo pipefail

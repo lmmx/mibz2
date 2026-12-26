@@ -6,6 +6,7 @@ already stopped, and registers them as two i9 runs. **Nothing here has been time
 - [PREDICTIONS.md](PREDICTIONS.md): both runs, their forecasts and rules, written before either was measured.
 - [EVICTION-AUDIT.md](EVICTION-AUDIT.md): why the cache-eviction candidate stays stopped, read against #4104's
   memory figures by a rule committed before they existed.
+- [SMT-RECONCILIATION.md](SMT-RECONCILIATION.md): five later branches on the idle second CPUs, read against the pool here.
 
 ## What was kept, joined or left out
 
@@ -36,7 +37,7 @@ caller waiting for ever, and an output that outgrew its estimate was thrown away
 **The idle second CPUs.** `candidate_smt.rs` had been compiled and never run. **It hangs**: a finisher asleep when the last
 block is assigned is never woken. On Wikidata with four planners and ten finishers it stopped within 40 calls in each of
 three tries; `text` did not show it. `smt.patch` wakes both roles at the end and has a test with many more finishers than
-blocks. It keeps the shipped budget, growth and checks.
+blocks. It keeps the shipped budget, growth and checks, and never has more than 40 buffers in use.
 
 Both patches are safe Rust and, with the tile, give the registered bytes on Wikidata x1 and x4, `text`, `random`, `records`, `runs`,
 `pattern` and `onebyte`.
@@ -45,8 +46,7 @@ Both patches are safe Rust and, with the tile, give the registered bytes on Wiki
 
 The container has four CPUs and reports no siblings, so no time from it is evidence, and the placement of the pinned arms was
 tested on pretended pairs. Two facts from it are about the instrument and not about speed: the pinned threads
-report the CPUs they were given, and ten shadows matched 1,716 to 1,721 of 1,724 finishes in
-three calls, writing 1.11 times the output's bytes.
+report the CPUs they were given, and finishers did 82 to 88% of the finishing on Wikidata x4 in ten calls.
 
 `decode_parallel` takes the route these patches change only on eight cores or more, so on this machine it never does. The
 ten-worker arms were therefore also checked through the direct route's own entry, `direct_lifecycle --direct`, and the

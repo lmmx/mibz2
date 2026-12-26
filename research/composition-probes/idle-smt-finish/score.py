@@ -23,7 +23,9 @@ RSS_LIMIT = 1.10  # PERFORMANCE-POLICY section 2, rule 4: growth up to here is a
 GUARD_POINT = 1.015  # the same section's envelope for a guard's loss
 MATERIAL = 0.95  # ten more threads for less than 5% is not worth a dispatch rule
 NOTHING = 0.98
-SHADOW_BLOCKS, SHADOW_BYTES = 0.95, 0.85  # what the shadows must have matched of the finishes
+TAKEN = (
+    0.5  # of the blocks: what the finishers of an arm must have done on Wikidata, in the median run
+)
 
 
 def t_crit(df):
@@ -63,30 +65,27 @@ def shape_faults(grid, r):
     if r["arm"] == "ship":
         return []
     bad = [] if r.get("pretend") is False else ["pretended pairs of CPUs"]
-    p, f, s, pinned = plan.SMT_SHAPE[r["arm"]]
+    p, f, pinned = plan.SMT_SHAPE[r["arm"]]
+    wikidata = r["corpus"] in plan.WIKIDATA
     # (the shipped budget gives inputs that compress little fewer workers; pinned arms are Wikidata's)
     if not number(r.get("planners")) or not 1 <= r["planners"] <= p:
         bad.append(f"{r.get('planners')} planners")
-    if r["corpus"] in plan.WIKIDATA and r.get("planners") != p:
+    if wikidata and r.get("planners") != p:
         bad.append(f"{r.get('planners')} planners of {p}")
-    if (r.get("finishers"), r.get("shadows"), r.get("pinned")) != (f, s, pinned):
-        bad.append(
-            f"finishers, shadows, pinned {r.get('finishers')}, {r.get('shadows')}, {r.get('pinned')}"
-        )
-    if not all(number(r.get(k)) and r[k] > 0 for k in ("blocks", "plan_ns", "finish_ns")):
+    if (r.get("finishers"), r.get("pinned")) != (f, pinned):
+        bad.append(f"finishers, pinned {r.get('finishers')}, {r.get('pinned')}")
+    fields = ("blocks", "planned", "plan_ns", "finish_ns", "peak_buffers", "peak_bytes")
+    if not all(number(r.get(k)) and r[k] > 0 for k in fields):
         return [*bad, "no account of its work"]
+    if r["planned"] != r["blocks"]:
+        bad.append(f"{r['planned']} plans for {r['blocks']} blocks")
+    # (each planner may be in a block when the limit is met, and none of these files' holds 2 MiB)
+    if r["peak_buffers"] > plan.WINDOW or r["peak_bytes"] > plan.HELD + (p << 21):
+        bad.append(f"{r['peak_buffers']} buffers, {r['peak_bytes']} bytes at once")
+    done = r.get("finished_by_finishers")
+    if not number(done) or (done != 0 if f == 0 else wikidata and done <= 0):
+        bad.append(f"finishers finished {done} of {r['blocks']}")
     return bad
-
-
-def unmatched(grid, r):
-    """Whether a shadow run fell short of the finishes it was to match."""
-    if grid != "smt" or r["arm"] != "shadow":
-        return False
-    return not (
-        all(number(r.get(k)) for k in ("shadow_blocks", "shadow_bytes"))
-        and r["shadow_blocks"] >= SHADOW_BLOCKS * r["blocks"]
-        and r["shadow_bytes"] >= SHADOW_BYTES * r["output_bytes"]
-    )
 
 
 def gates(grid, rows):
@@ -138,8 +137,6 @@ def gates(grid, rows):
             why.append(f"AnonHugePages {r.get('anon_huge_kb')!r} kB: {name}")
         faults = shape_faults(grid, r)
         why += [f"{x}: {name}" for x in faults]
-        if not faults and unmatched(grid, r):
-            continue
         got = cells[key][r["round"]]
         if r["arm"] in got:
             why.append(f"twice: {name}")
@@ -150,12 +147,16 @@ def gates(grid, rows):
     for key, (arms, every) in spec.items():
         n = len(plan.rounds(grid, every))
         # An incomplete round is left out whole, so that every comparison reads the same rounds.
-        # (`shadow` is no part of that: only its own comparisons leave a round out for want of it)
-        need = set(arms) - plan.CONTROL_ONLY
-        whole = {r: by for r, by in cells[key].items() if need <= set(by)}
+        whole = {r: by for r, by in cells[key].items() if len(by) == len(arms)}
         if len(whole) < math.ceil(KEEP * n):
             why.append(f"{' '.join(key)}: {len(whole)} complete rounds of {n}")
         cells[key] = whole
+        for arm in arms if grid == "smt" and key[1] in plan.WIKIDATA and whole else ():
+            share = median(
+                whole, arm, lambda r: r.get("finished_by_finishers", 0) / r.get("blocks", 1)
+            )
+            if arm != "ship" and plan.SMT_SHAPE[arm][1] and share < TAKEN:
+                why.append(f"{' '.join(key)} {arm}: finishers did {share:.2f} of the work")
     return why, cells
 
 
@@ -166,18 +167,11 @@ def show(name, v):
 def compare(cell, *pairs, field="call_ms"):
     """The mean over `pairs` of log(second / first), round by round"""
     log = lambda by, a, b: math.log(by[b][field] / by[a][field])  # noqa: E731
-    need = {arm for pair in pairs for arm in pair}
-    logs = [
-        statistics.mean(log(by, a, b) for a, b in pairs) for by in cell.values() if need <= set(by)
-    ]
-    if len(logs) < 2 and need & plan.CONTROL_ONLY:
-        return None  # reported as not read
-    return ratio(logs)
+    return ratio([statistics.mean(log(by, a, b) for a, b in pairs) for by in cell.values()])
 
 
 def median(cell, arm, f):
-    got = [f(by[arm]) for by in cell.values() if arm in by]
-    return statistics.median(got) if got or arm not in plan.CONTROL_ONLY else math.nan
+    return statistics.median(f(by[arm]) for by in cell.values())
 
 
 def losses(walls, rss):
@@ -270,22 +264,32 @@ def smt(cells):
             out["cpu_time"][name] = median(c, a, cpu) / median(c, "ship", cpu)
             peak = lambda r: r["maxrss_kb"]  # noqa: E731
             out["maxrss_ratio"][name] = median(c, a, peak) / median(c, "ship", peak)
+    plans, writes = {"field": "plan_ns"}, {"field": "finish_ns"}
     out["controls"] = {
-        "net, same cores (sib10/pin0)": compare(cell, ("pin0", "sib10")),
-        "contention alone (shadow/pin0)": compare(cell, ("pin0", "shadow")),
+        "the finishers, unpinned (free8/free0)": compare(cell, ("free0", "free8")),
+        "the finishers, unpinned (free10/free0)": compare(cell, ("free0", "free10")),
+        "the finishers, same cores (sib8/pin0)": compare(cell, ("pin0", "sib8")),
+        "the finishers, same cores (sib10/pin0)": compare(cell, ("pin0", "sib10")),
         "two roles, no second CPU (cores10/pin0)": compare(cell, ("pin0", "cores10")),
         "the second CPUs (sib10/cores10)": compare(cell, ("cores10", "sib10")),
+        "placement (free8/sib8)": compare(cell, ("sib8", "free8")),
         "placement (free10/sib10)": compare(cell, ("sib10", "free10")),
+        "two cores left alone (sib8/sib10)": compare(cell, ("sib10", "sib8")),
         "the new pool without finishers (free0/ship)": compare(cell, ("ship", "free0")),
-        "a planner's work beside a finisher (sib10/pin0 plan time)": compare(
-            cell, ("pin0", "sib10"), field="plan_ns"
+        "pinning alone (pin0/free0)": compare(cell, ("free0", "pin0")),
+        "planning beside a finisher (sib10/pin0 plan time)": compare(
+            cell, ("pin0", "sib10"), **plans
         ),
-        "a planner's work beside a shadow (shadow/pin0 plan time)": compare(
-            cell, ("pin0", "shadow"), field="plan_ns"
+        "finishing beside a planner (sib10/pin0 finish time)": compare(
+            cell, ("pin0", "sib10"), **writes
         ),
-        "a block's finish on the sibling (sib10/pin0 finish time)": compare(
-            cell, ("pin0", "sib10"), field="finish_ns"
-        ),
+    }
+    # What a core does with both threads busy, one thread alone being 1. Only of pinned arms, where a
+    # role's clock time is its CPU's time.
+    slower = [out["controls"][k][0] for k in list(out["controls"])[-2:]]
+    out["two_threads_of_a_core"] = sum(1 / x for x in slower)
+    out["peak_bytes"] = {
+        a: max(by[a]["peak_bytes"] for by in cell.values()) for a in plan.EIGHT[1:]
     }
 
     def guards(arm):
@@ -294,18 +298,18 @@ def smt(cells):
         }
         return losses(walls, {k: out["maxrss_ratio"][f"{' '.join(k)} {arm}/ship"] for k in walls})
 
-    kept = sum("shadow" in by for by in cell.values())
-    out["shadow_rounds"] = {"read": kept, "left out": len(cell) - kept}
-    out["free10_losses"] = guards("free10")
-    material = lambda a: all(compare(cells[k], ("ship", a))[2] < MATERIAL for k in both)  # noqa: E731
-    net = compare(cell, ("pin0", "sib10"))
-    if material("free10"):
-        verdict = "OWNER" if out["free10_losses"] else "PURSUE"
-    elif material("sib10") and all(
-        compare(cells[k], ("pin0", "sib10"))[2] < MATERIAL for k in both
-    ):
+    # One finisher count is read for each placement: the faster on x4 in the default build.
+    faster = lambda arms, a: min(arms, key=lambda x: compare(cell, (a, x))[0])  # noqa: E731
+    free, sib = faster(("free8", "free10"), "ship"), faster(("sib8", "sib10"), "pin0")
+    out["read"] = [free, sib]
+    out["losses"] = guards(free)
+    material = lambda keys, a, b: all(compare(cells[k], (a, b))[2] < MATERIAL for k in keys)  # noqa: E731
+    # (against `free0` too: a gain of the new pool itself would be a ten-worker matter)
+    if material(both, "ship", free) and material(both[:1], "free0", free):
+        verdict = "OWNER" if out["losses"] else "PURSUE"
+    elif material(both, "ship", sib) and material(both, "pin0", sib):
         verdict = "NEEDS_PINNING"
-    elif compare(cell, ("ship", "free10"))[0] >= NOTHING and net[0] >= NOTHING:
+    elif min(compare(cell, ("ship", free))[0], compare(cell, ("pin0", sib))[0]) >= NOTHING:
         verdict = "STOP"
     else:
         verdict = "SMALL"

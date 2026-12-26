@@ -57,14 +57,15 @@ def main():
         for r in rows:
             if r["phase"] == "machine" or r["arm"] == "ship":
                 continue
-            want = [min(x, 2) for x in plan.SMT_SHAPE[r["arm"]][:3]]
-            pinned = sum(want) if plan.SMT_SHAPE[r["arm"]][3] else 0
-            assert [r["planners"], r["finishers"], r["shadows"]] == want, r
+            want = [min(x, 2) for x in plan.SMT_SHAPE[r["arm"]][:2]]
+            pinned = sum(want) if plan.SMT_SHAPE[r["arm"]][2] else 0
+            assert [r["planners"], r["finishers"]] == want, r
             # (a second epoch, where a file outgrows its estimate, pins its new threads again)
             assert (
                 r["pinned"] % pinned == 0 and r["pinned"] >= pinned if pinned else r["pinned"] == 0
             ), r
-            assert bool(r["shadow_blocks"]) == bool(r["shadows"]) and r["pretend"], r
+            assert r["planned"] == r["blocks"] and r["peak_buffers"] <= 4 * want[0], r
+            assert r["pretend"], r
             assert r["finishers"] or not r["finished_by_finishers"], r
     s = score.score(grid, rows)
     assert s["verdict"] == "INVALID" and any("not a full run" in x for x in s["reasons"]), s

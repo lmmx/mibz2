@@ -4,21 +4,20 @@
 //!        smt_finish --prespin MS
 //!        smt_finish --topology
 //!
-//! | arm | planning threads | other threads | placement |
+//! | arm | planning threads | finishing threads | placement |
 //! |---|---|---|---|
-//! | ship | N, by `decode_parallel` at 2N threads | | the kernel's |
-//! | free0, free6, free10 | N | 0, 6 or N finishers | the kernel's |
-//! | pin0 | N | none | one planner to a core |
-//! | shadow | N | N shadows | planners as pin0, a shadow on each one's sibling CPU |
-//! | sib10 | N | N finishers | planners as pin0, a finisher on each one's sibling CPU |
-//! | cores10 | N | N finishers | planners as pin0, a finisher on the same CPU as each |
+//! | ship | N, by `decode_parallel` at 2N threads | none of their own | the kernel's |
+//! | free0, free8, free10 | N | 0, 8 or N | the kernel's |
+//! | pin0 | N | 0 | one planner to a core |
+//! | sib8, sib10 | N | 8 or N | planners as pin0, a finisher on the sibling CPU of each of the first 8 or N |
+//! | cores10 | N | N | planners as pin0, a finisher on the same CPU as each |
 //!
 //! N is 10 in the registered run. `--pretend-pairs` takes neighbouring CPUs for siblings, to test the arms on a
 //! machine without any; the record says so and the scorer refuses it. The threads that scan for blocks come first and are never pinned.
 #[path = "bracket/mod.rs"]
 mod bracket;
 
-use mibz2::placed::contiguous::split::{decode_split, Role, Shadow};
+use mibz2::placed::contiguous::split::{decode_split, Role};
 use std::sync::atomic::{AtomicUsize, Ordering::Relaxed};
 
 /// The allowed CPUs of each core, by the kernel's own list, in the order of each core's first CPU
@@ -63,14 +62,14 @@ fn main() {
         println!("{{{s},\"asked\":{n}}}");
         return;
     }
-    let (finish, shadows, pinned, sibling) = match arm {
-        "free0" => (0, 0, false, false),
-        "free6" => (6.min(n), 0, false, false),
-        "free10" => (n, 0, false, false),
-        "pin0" => (0, 0, true, false),
-        "shadow" => (0, n, true, true),
-        "sib10" => (n, 0, true, true),
-        "cores10" => (n, 0, true, false),
+    let (finish, pinned, sibling) = match arm {
+        "free0" => (0, false, false),
+        "free8" => (8.min(n), false, false),
+        "free10" => (n, false, false),
+        "pin0" => (0, true, false),
+        "sib8" => (8.min(n), true, true),
+        "sib10" => (n, true, true),
+        "cores10" => (n, true, false),
         _ => panic!("no arm {arm}"),
     };
     let pretend = a.iter().any(|x| x == "--pretend-pairs");
@@ -88,8 +87,6 @@ fn main() {
             "{n} cores of two CPUs are needed: {cores:?}"
         );
     }
-    let mut shadow =
-        (shadows != 0).then(|| Shadow::prepare(&data, n).expect("plan the shadows' blocks"));
     let placed = AtomicUsize::new(0);
     let start = |role: Role, id: usize| {
         if pinned {
@@ -98,25 +95,19 @@ fn main() {
         }
     };
     let (s, r) = bracket::measure(verify, || {
-        decode_split(
-            &data,
-            n,
-            finish,
-            shadow.as_mut().map(|s| (s, shadows)),
-            &start,
-        )
-        .expect("the split pool refused this input")
+        decode_split(&data, n, finish, &start).expect("the split pool refused this input")
     });
     println!(
-        "{{{s},\"asked\":{n},\"pretend\":{pretend},\"planners\":{},\"finishers\":{finish},\"shadows\":{shadows},\"pinned\":{},\"blocks\":{},\"finished_by_finishers\":{},\"plan_ns\":{},\"finish_ns\":{},\"shadow_ns\":{},\"shadow_blocks\":{},\"shadow_bytes\":{}}}",
+        "{{{s},\"asked\":{n},\"pretend\":{pretend},\"planners\":{},\"finishers\":{finish},\"pinned\":{},\"blocks\":{},\"planned\":{},\"finished_by_finishers\":{},\"plan_ns\":{},\"finish_ns\":{},\"peak_buffers\":{},\"peak_bytes\":{},\"epochs\":{}}}",
         r.planners,
         placed.into_inner(),
         r.blocks,
+        r.planned,
         r.finished_by_finishers,
         r.plan_ns,
         r.finish_ns,
-        r.shadow_ns,
-        r.shadow_blocks,
-        r.shadow_bytes,
+        r.peak_buffers,
+        r.peak_bytes,
+        r.epochs,
     );
 }

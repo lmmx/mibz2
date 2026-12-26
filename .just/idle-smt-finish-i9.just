@@ -11,8 +11,8 @@ bench-direct-lifecycle-i9:
 validate-bench-direct-lifecycle-i9:
     bash research/composition-probes/idle-smt-finish/run.sh lifecycle validate
 
-# The high-thread-count question: finishing on the ten idle second CPUs, against decode_parallel at 20
-# threads, with affinity, contention and structure controls. Never a ten-worker result. expect=60m.
+# The high-thread-count question: 8 or 10 finishers on the idle second CPUs, pinned and not, against
+# decode_parallel at 20 threads, with affinity and contention controls. Never a ten-worker result. expect=35m.
 #   just submit bench-idle-smt-finish-i9
 bench-idle-smt-finish-i9:
     bash research/composition-probes/idle-smt-finish/run.sh smt

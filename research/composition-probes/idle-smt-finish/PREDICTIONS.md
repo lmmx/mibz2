@@ -1,12 +1,13 @@
 # Two registered i9 runs from the multicore swarm
 
-Written on 26 December 2026, before any i9 measurement of any arm. Revised the same evening, still before any, once
-#4104's run had returned: [what changed](#what-changed-after-4104s-run) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
+Written on 26 December 2026, before any i9 measurement of any arm. Revised twice the same evening, still before any: once
+#4104's run had returned, and once five more branches on the second question had been read.
+[What changed](#what-changed-and-when) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
 
 | recipe | question | expected |
 |---|---|--:|
 | `bench-direct-lifecycle-i9` | Do two small changes to the direct route make `decode_parallel` faster at **ten** threads? | 55 min |
-| `bench-idle-smt-finish-i9` | Can the ten idle second CPUs take over finishing, for a caller who asks for **twenty** threads? | 45 min |
+| `bench-idle-smt-finish-i9` | Can the ten idle second CPUs take over finishing, for a caller who asks for **twenty** threads? | 25 min |
 
 **The second is not a ten-worker question.** It uses twice the threads. Whatever it reads is reported as a result at
 twenty threads and is never set against the 83.88 ms target, which is for ten.
@@ -116,90 +117,111 @@ their own chance of a small false loss. That goes to Louis and is not explained 
 A planning thread turns a compressed block into a compact program; finishing writes it into the output with its CRC.
 Today ten workers do both. [smt.patch](patches/smt.patch) lets other threads do the finishing and holds no decoder for them.
 
-| arm | planners | others | placement | what it is |
-|---|--:|---|---|---|
+| arm | planners | finishers | placement | what it is |
+|---|--:|--:|---|---|
 | `ship` | 10 | | the kernel's | `decode_parallel(data, 20)`, which uses ten workers |
-| `free0` | 10 | | the kernel's | the new pool, no finishers: does the pool itself cost anything? |
-| `free6`, `free10` | 10 | 6 or 10 finishers | the kernel's | **`free10` is the form that could ship** |
-| `pin0` | 10 | | one planner on each core | the affinity control |
-| `sib10` | 10 | 10 finishers | each on the second CPU of a planner's core | the mechanism as intended |
-| `cores10` | 10 | 10 finishers | each on the *same* CPU as a planner | two roles with the second CPUs idle |
-| `shadow` | 10 | 10 shadows | as `sib10` | the contention control |
-
-**The contention control.** The planners do all the work, as in `pin0`. Each time a finish starts, a shadow on a second CPU
-repeats one of ten blocks planned before the clock, into memory of its own that is reserved before the clock and released
-after it. So the second CPUs carry the finishers' load and give none of their help.
-
-It is the finishers' **load without the hand-over**. It overstates the load, because the output is written about 2.1 times
-over and ten more buffers stay live. It leaves out what it costs to take a fresh block from a planner's cache, because
-the shadows reread ten blocks of their own; `cores10 / pin0` is where that shows. So it is a bound on neither side of the
-whole cost, and no verdict reads it. A shadow run that matched under 95% of the blocks or 85% of the bytes is left out of
-the shadow's comparisons only, and the scorer reports how many were.
+| `free0` | 10 | 0 | the kernel's | the new pool without finishers: what the pool itself is worth |
+| `free8`, `free10` | 10 | 8, 10 | the kernel's | **the form that could ship** |
+| `pin0` | 10 | 0 | one planner on each core | the affinity control |
+| `sib8`, `sib10` | 10 | 8, 10 | each on the second CPU of a planner's core | the mechanism as intended; `sib8` leaves two planners a core to themselves |
+| `cores10` | 10 | 10 | each on the *same* CPU as a planner | the contention control: the same threads and hand-overs, second CPUs idle |
 
 What the comparisons say, all on x4 in the default build:
 
 | comparison | reads |
 |---|---|
-| `sib10 / pin0` | the net effect with placement held fixed |
-| `shadow / pin0` | the finishers' load without the hand-over |
+| `sib8 / pin0`, `sib10 / pin0` | the net effect with placement held fixed |
 | `cores10 / pin0` | the change of structure alone |
 | `sib10 / cores10` | what the second CPUs add |
-| `free10 / sib10` | what the kernel's placement costs |
-| `free0 / ship` | the new pool's own cost |
-| planning time of `sib10`, summed over threads, against `pin0` | how much a finisher slows its neighbour |
+| `free8 / sib8`, `free10 / sib10` | what the kernel's placement costs |
+| `free0 / ship` | the new pool's own cost or gain |
+| `pin0 / free0` | what pinning alone is worth |
+| time planning and time finishing, `sib10` against `pin0` | how much each role slows beside the other |
+
+From the last line the scorer gives **what a core does with both threads busy**, one thread alone being 1: the sum of the
+two inverse slowdowns. Pinned to a CPU of its own, a role's clock time is its CPU's time, so nothing is fitted.
 
 Pinning comes from the kernel's own list of siblings, after the scan for blocks and by a hook in the probe. Nothing looks at
-the CPU's model. A run counts only if every thread that should be pinned was.
+the CPU's model.
+
+**A run counts only if the candidate really ran.** Every record must say that every thread that should be pinned was, that
+each block was planned once, that at most 40 buffers were in use, that the planned ones held at most 16 MiB and one more
+block for each planner, and that finishers finished blocks where there are any and none where there are none. In the median run
+of each such arm on Wikidata they must have done at least half. On the container they did 82 to 88%.
 
 | cell | arms | paired rounds |
 |---|---|--:|
-| x4, default build | all eight | 48 |
-| x4, `jcc32` build | `ship`, `free10`, `pin0`, `sib10` | 48 |
-| text | `ship`, `free0`, `free10` | 48 |
-| x1 | `ship`, `free0`, `free10` | 24 |
-| `random` | `ship`, `free10` | 48 |
-| `records` | `ship`, `free10` | 24 |
-| distinct blocks | `ship`, `free10` | 12 |
+| x4, default build | all eight | 24 |
+| x4, `jcc32` build | all but `free0` and `cores10` | 24 |
+| text | `ship`, `free8`, `free10` | 24 |
+| distinct blocks | `ship`, `free8`, `free10` | 8 |
+
+432 timed calls. This is a screen of a mechanism, not a qualification: x1, `random`, `records`, `runs` and `pattern`
+would belong to a production change. The two guards kept are the ones that could end it. The distinct blocks are the
+steadiest file and the one with the most planning to a finish. Text plans in a different way and outgrows its first
+reservation. **The text guard is coarse**: at #4104's 7.98% spread, 24 rounds give 3.4% either way, so only a loss of some
+5% or more is reliably seen.
 
 ### Predictions
 
 | quantity | prediction | range |
 |---|---|---|
 | `ship`, x4, median | 127 ms | 122 to 132 |
-| `sib10 / pin0` | 0.93 | 0.85 to 1.03 |
-| `free10 / ship` | 0.95 | 0.87 to 1.06 |
-| `shadow / pin0` | 1.15 | 1.04 to 1.35 |
+| `sib10 / pin0` | 0.94 | 0.87 to 1.03 |
+| `sib8 / sib10` | 1.005 | 0.98 to 1.03 |
+| `free10 / ship` | 0.96 | 0.88 to 1.06 |
 | `cores10 / pin0` | 1.01 | 0.98 to 1.06 |
 | `free0 / ship` | 1.000 | 0.985 to 1.015 |
-| planning time, `sib10 / pin0` | 1.25 | 1.10 to 1.50 |
+| two threads of a core | 1.15 | 1.00 to 1.35 |
 | processor time, `free10 / ship` | 1.25 | 1.10 to 1.60 |
 
-Finishing is about a third of a worker's time, so with no contention at all the call's decode would take two thirds as long.
-On one core two threads give perhaps 1.2 times one thread's work, and the memory bus is shared by all twenty. The
-earlier attempt with twenty *full* workers was slower (#3296: 192.89 ms and 1.7 times the memory); this one adds no decoders.
+**The price, from #4104's own readings.** Master's call takes 127.09 ms and 1,216.8 ms of processor time, so 121.7 ms on
+each of ten cores and 5.4 ms outside. Finishing was 34% of the cycles in the last run that split them (`stage-counters-i9`,
+version 0.5.33: 2.50 G of 7.25 G); planning has shrunk since. If the two threads of a core together do *E* times the work of one, finishers that keep up
+leave this much of the call, before any other cost:
+
+| *E* | 1.00 | 1.05 | 1.10 | 1.15 | 1.20 | 1.30 |
+|---|--:|--:|--:|--:|--:|--:|
+| call, against `pin0` | 1.000 | 0.969 | 0.940 | 0.914 | 0.890 | 0.848 |
+
+Two costs come on top. Ten more threads are started and joined, about half a millisecond. And a planned block goes to
+another core more often than today. #4104 prices memory traffic: 151 MB more cost 9.6 ms of processor time. The 932 large
+blocks hold 327 MB when planned, and 62% of blocks already changed threads with four workers on the container, so moving the rest at that price is
+8 ms of processor time, 0.8 ms of the call. Together 1%. **So a gain of 5% needs an *E* of about 1.11, and none is left below
+1.02.** The five branches' replays, which charge more, put the 5% bar at 1.11 to 1.24.
+
+Nothing measured gives *E* for these two roles. For two *whole* workers on a core, blocks took 1.3 to 1.7 times as long
+(`delivery-l3-working-set`), an *E* of 1.2 to 1.5; yet twenty whole workers lost by 25%, with 1.7 times the memory (#3296),
+and `explore-machine-capacity` found no usable capacity in the second CPUs. Finishing is largely the kernel clearing new
+pages, which waits for memory as planning does. Hence 1.15, and a forecast at the edge of the bar.
 
 ### The rule
 
+First one finisher count is chosen for each placement, by the estimate on x4 in the default build: of `free8` and `free10`
+the faster against `ship`, of `sib8` and `sib10` the faster against `pin0`. The rule then reads only those, `free` and `sib`.
+
 | verdict | when | what follows |
 |---|---|---|
-| `PURSUE` | `free10 / ship` ends below 0.95 on x4 in both builds, with no loss as `OWNER` is defined above on any cell | a separate proposal for callers who ask for more threads than cores |
+| `PURSUE` | `free / ship` ends below 0.95 on x4 in both builds, and `free / free0` in the default one, with no loss as `OWNER` is defined above on any cell | a separate proposal for callers who ask for more threads than cores |
 | `OWNER` | the same gain, with such a loss | Louis decides |
-| `NEEDS_PINNING` | not those, but `sib10` ends below 0.95 of `ship` and of `pin0` in both builds | Louis decides whether a library may pin threads |
-| `STOP` | `free10 / ship` and `sib10 / pin0` are both estimated at 0.98 or more on x4 | the mechanism is closed at this width |
+| `NEEDS_PINNING` | not those, but `sib` ends below 0.95 of `ship` and of `pin0` in both builds | Louis decides whether a library may pin threads |
+| `STOP` | `free / ship` and `sib / pin0` are both estimated at 0.98 or more on x4 | the mechanism is closed at 18 and 20 threads |
 | `SMALL` | otherwise | recorded; no work follows by itself |
 
-**At its own forecast this run asks about pinning.** With `free10 / ship` at 0.95 and `sib10 / pin0` at 0.93, synthetic runs
-read `NEEDS_PINNING` nearly always and never `PURSUE`: an interval centred on the bar cannot end below it.
+`free / free0` is there because a gain that the new pool has without finishers would be a ten-worker matter and not this one.
+The bar is 5% because the gain costs eight or ten more threads. Processor time is reported beside every ratio.
 
-| true `free10 / ship`, `sib10 / pin0` | 60 runs at a 1.5% spread | 60 runs at a 3% spread |
+**What the rule does**, in 200 synthetic runs each, text at #4104's spread, eight finishers half a percent behind ten:
+
+| true `free10 / ship`, `sib10 / pin0` | at a 1.5% spread | at a 3% spread |
 |---|---|---|
-| 0.93, 0.91 | 60 `PURSUE` | 60 `PURSUE` |
-| 0.94, 0.92 | 60 `PURSUE` | 36 `PURSUE`, 24 `NEEDS_PINNING` |
-| 0.95, 0.93 (the forecast) | 60 `NEEDS_PINNING` | 59 `NEEDS_PINNING`, 1 `SMALL` |
-| 0.97, 0.95 | 60 `SMALL` | 60 `SMALL` |
-| 1.00, 1.00 | 60 `STOP` | 60 `STOP` |
+| 0.93, 0.91 | 194 `PURSUE`, 6 `OWNER` | 153 `PURSUE`, 42 `NEEDS_PINNING`, 5 `OWNER` |
+| 0.94, 0.92 | 150 `PURSUE`, 45 `NEEDS_PINNING`, 5 `OWNER` | 178 `NEEDS_PINNING`, 17 `PURSUE`, 5 `SMALL` |
+| 0.96, 0.94 (the forecast) | 142 `NEEDS_PINNING`, 58 `SMALL` | 191 `SMALL`, 9 `NEEDS_PINNING` |
+| 0.98, 0.96 | 200 `SMALL` | 200 `SMALL` |
+| 1.00, 1.00 | 200 `STOP` | 200 `STOP` |
 
-The bar is 5% because the gain costs ten more threads. Processor time is reported beside every ratio. `free6` decides nothing.
+**At its own forecast this run does not end in `PURSUE`.** It tells a gain of 7% or more from none, and it measures *E*.
 
 ## Both runs
 
@@ -209,19 +231,31 @@ order that rotates and reverses, cells are interleaved, and one whole round is r
 
 **A run is `INVALID`, and nothing is read, unless:** every build, arm and file has exactly one verification with the
 registered length and checksum; every cell has all its arms in at least five sixths of its rounds, none twice and none
-unregistered (a round that lost an arm is left out whole, except for want of `shadow`); no call failed; every call returned the registered length, its
+unregistered (a round that lost an arm is left out whole); no call failed; every call returned the registered length, its
 time, processor time and peak memory; the machine shows twenty CPUs on ten cores; and neither the machine nor any process
 had huge pages. No repeat, and no waiver.
 
-## What changed after #4104's run
+## What changed, and when
 
-No arm had been measured. The last three rows come from the independent review of head `1d2d2e65`.
+No arm had been measured at either revision. The lifecycle run is untouched by the second.
+
+**After #4104's run.** The last two rows come from the independent review of head `1d2d2e65`.
 
 | before | now | why |
 |---|---|---|
 | the base could become master with A2 | master | A2 read 1.0044 [1.0019, 1.0069] on x4 and stopped |
-| 64 rounds on x4, 32 on text, 22 on `random` | 48 on each | the measured spreads: x4 is steadier than the 3.0% assumed, text and `random` much less so |
+| 64 rounds on x4, 32 on text, 22 on `random` | 48 on each, in the lifecycle run | the measured spreads: x4 is steadier than the 3.0% assumed, text and `random` much less so |
 | lifecycle 0.990, tile 0.994 | 0.994, 0.996 | one argument for the lifecycle failed for A2 |
-| the shadows' memory was released inside the timed call | reserved and released outside it | it made that arm slower for a reason that is not contention |
-| a short shadow run voided its round for every arm | for the shadow's comparisons only | a control must not cost the only attempt |
 | a change that passed as a factor while its own arm showed a loss read `NO_CHANGE` | `OWNER` | Louis should see it |
+
+**After the second SMT swarm**, in the run at twenty threads only. The registration it replaces is `a4ac3fdc`'s; what each
+branch reported and what was found here is in [SMT-RECONCILIATION.md](SMT-RECONCILIATION.md).
+
+| before | now | why |
+|---|---|---|
+| the pool limited blocks ahead by what was *assigned* | by what is *finished*, and by bytes | with late finishers more buffers were in use than the limit says |
+| finishers: 6 and 10 unpinned, 10 pinned | 8 and 10, each unpinned and pinned | every replay that varied the count puts 8 or 10 ahead of 6 |
+| ten shadow threads repeating finishes as the contention control | `cores10`, and each role's own time | the shadows overstated the load, fed no verdict and needed exceptions in the scorer |
+| 960 calls, 48 rounds, seven cells | 432 calls, 24 rounds, four cells | a screen for 5% does not need 48; the other guards belong to a production change |
+| `sib10 / pin0` 0.93, `free10 / ship` 0.95 | 0.94, 0.96 | the hand-over priced by #4104's memory reading |
+| a record showed what an arm was asked to do | and what it did | the first swarm's driver had timed another pool under the candidate's name |

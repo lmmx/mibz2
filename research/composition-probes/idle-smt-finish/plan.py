@@ -23,21 +23,20 @@ WIKIDATA = ("x4", "x1", "distinct")
 FILES = {"x4": "wikidata-x4", "x1": "wikidata", "distinct": "wikidata-distinct"}
 
 FOUR = ("base", "life", "t16", "life_t16")
-EIGHT = ("ship", "free0", "free6", "free10", "pin0", "shadow", "sib10", "cores10")
+EIGHT = ("ship", "free0", "free8", "free10", "pin0", "sib8", "sib10", "cores10")
 
-# Read by no verdict, so a run of it that fell short costs its own comparisons a round and nothing else
-CONTROL_ONLY = {"shadow"}
-
-# arm: (planners, finishers, shadows, pinned threads), what a record of it must say
+# arm: (planners, finishers, pinned threads), what a record of it must say
 SMT_SHAPE = {
-    "free0": (CORES, 0, 0, 0),
-    "free6": (CORES, 6, 0, 0),
-    "free10": (CORES, CORES, 0, 0),
-    "pin0": (CORES, 0, 0, CORES),
-    "shadow": (CORES, 0, CORES, 2 * CORES),
-    "sib10": (CORES, CORES, 0, 2 * CORES),
-    "cores10": (CORES, CORES, 0, 2 * CORES),
+    "free0": (CORES, 0, 0),
+    "free8": (CORES, 8, 0),
+    "free10": (CORES, CORES, 0),
+    "pin0": (CORES, 0, CORES),
+    "sib8": (CORES, 8, CORES + 8),
+    "sib10": (CORES, CORES, 2 * CORES),
+    "cores10": (CORES, CORES, 2 * CORES),
 }
+WINDOW = 40  # buffers a pool of ten planners may have in use
+HELD = 16 << 20  # no plan starts while planned buffers hold this
 
 GRIDS = {
     "lifecycle": {
@@ -55,15 +54,12 @@ GRIDS = {
         },
     },
     "smt": {
-        "rounds": 48,
+        "rounds": 24,
         "cells": {
             ("default", "x4"): (EIGHT, 1),
-            ("jcc32", "x4"): (("ship", "free10", "pin0", "sib10"), 1),
-            ("default", "x1"): (("ship", "free0", "free10"), 2),
-            ("default", "text"): (("ship", "free0", "free10"), 1),
-            ("default", "random"): (("ship", "free10"), 1),
-            ("default", "records"): (("ship", "free10"), 2),
-            ("default", "distinct"): (("ship", "free10"), 4),
+            ("jcc32", "x4"): (("ship", "free8", "free10", "pin0", "sib8", "sib10"), 1),
+            ("default", "text"): (("ship", "free8", "free10"), 1),
+            ("default", "distinct"): (("ship", "free8", "free10"), 3),
         },
     },
 }

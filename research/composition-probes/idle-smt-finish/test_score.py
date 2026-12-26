@@ -35,10 +35,11 @@ def synth(grid, effect, sd=0.03, seed=1, **fields):
             return x | {"threads": 10}
         x["asked"] = 10
         if a != "ship":
-            p, f, s, pinned = plan.SMT_SHAPE[a]
+            p, f, pinned = plan.SMT_SHAPE[a]
             x |= {"pretend": False, "planners": p if c in plan.WIKIDATA else 8, "finishers": f}
-            x |= {"shadows": s, "pinned": pinned, "blocks": 1724, "plan_ns": 9, "finish_ns": 5}
-            x |= {"shadow_blocks": 1720 if s else 0, "shadow_bytes": int(0.9 * n) if s else 0}
+            x |= {"pinned": pinned, "blocks": 1724, "planned": 1724, "plan_ns": 9, "finish_ns": 5}
+            x |= {"finished_by_finishers": 1500 if f else 0, "peak_buffers": 40}
+            x |= {"peak_bytes": 11_000_000, "epochs": 1}
         return x | {k: v(b, c, a) for k, v in fields.items()}
 
     rows += [row("verify", b, a, c, 0) for b, a, c in plan.verifications(grid)]
@@ -94,14 +95,23 @@ def verdicts():
     lone = lambda b, c, a: two(0.97, 0.97)(b, c, a) if b == "default" else two(1.02, 1.02)(b, c, a)  # noqa: E731
     says("lifecycle", lone, "OWNER")
 
-    fast = arms(free10=0.88, free6=0.9, sib10=0.87, shadow=1.1)
+    fast = arms(free8=0.9, free10=0.88, sib8=0.9, sib10=0.87)
     got = says("smt", fast, "PURSUE")
-    assert got["controls"]["contention alone (shadow/pin0)"][1] > 1.0
+    assert got["read"] == ["free10", "sib10"]
+    assert says("smt", arms(free8=0.88, free10=0.93), "PURSUE")["read"][0] == "free8"
+    says("smt", arms(sib8=0.88), "NEEDS_PINNING")
     says("smt", arms(sib10=0.88), "NEEDS_PINNING")
-    says("smt", arms(free10=1.05, sib10=1.02), "STOP")
-    says("smt", arms(free10=0.965, sib10=0.965), "SMALL")
-    says("smt", lambda b, c, a: 1.04 if c == "text" and a == "free10" else fast(b, c, a), "OWNER")
+    says("smt", arms(free8=1.04, free10=1.05, sib8=1.03, sib10=1.02), "STOP")
+    says("smt", arms(free8=0.965, free10=0.965, sib8=0.965, sib10=0.965), "SMALL")
+    # one layout alone does not carry it
+    says("smt", lambda b, c, a: fast(b, c, a) if b == "default" else 1.0, "SMALL")
+    # a gain the new pool has without any finisher is not the finishers'
+    says("smt", arms(free0=0.9, free8=0.9, free10=0.9, pin0=0.9, sib8=0.9, sib10=0.9), "SMALL")
+    says("smt", lambda b, c, a: 1.09 if c == "text" and a == "free10" else fast(b, c, a), "OWNER")
     says("smt", fast, "OWNER", maxrss_kb=lambda _b, _c, a: 1_100_000 if a == "free10" else 900_000)
+    role = lambda alone, beside: lambda _b, _c, a: beside if a == "sib10" else alone  # noqa: E731
+    got = says("smt", fast, "PURSUE", plan_ns=role(100, 150), finish_ns=role(100, 200))
+    assert abs(got["two_threads_of_a_core"] - 7 / 6) < 1e-9
 
 
 GOOD = {}
@@ -152,7 +162,7 @@ def refusals():
             ("huge pages unread", put("anon_huge_kb", None, phase="machine"), "is None"),
             ("huge always", put("thp", "[always] madvise never", phase="machine"), "transparent"),
             ("eight cores", put("cores", ["0,8"], phase="machine"), "cores"),
-            ("not hashed", drop(1, phase="verify", arm=arm, corpus="x1"), "not hashed"),
+            ("not hashed", drop(1, phase="verify", arm=arm, corpus="text"), "not hashed"),
             ("wrong hash", put("fnv64", "0", phase="verify", arm=arm), "output of"),
             ("hashed twice", lambda rs: [*rs, first(rs, phase="verify")], "output of"),
             ("wrong length", put("output_bytes", 5, **time), "wrong length"),
@@ -186,24 +196,34 @@ def refusals():
         ),
         ("fewer asked", put("asked", 2, phase="time"), "asked for 2"),
         ("no work", put("plan_ns", 0, phase="time", arm="pin0"), "no account"),
+        ("no peak", put("peak_bytes", None, phase="time", arm="pin0"), "no account"),
+        ("planned twice", put("planned", 1725, phase="time", arm="free8"), "1725 plans"),
+        ("too many buffers", put("peak_buffers", 41, phase="time", arm="free8"), "41 buffers"),
+        ("too many bytes", put("peak_bytes", 40 << 20, phase="time", arm="sib8"), "at once"),
+        (
+            "no finisher worked",
+            put("finished_by_finishers", 0, phase="time", arm="free10", corpus="x4"),
+            "finished 0",
+        ),
+        (
+            "finishers unread",
+            put("finished_by_finishers", None, phase="time", arm="free10"),
+            "finished None",
+        ),
+        (
+            "finishers in a control",
+            put("finished_by_finishers", 3, phase="time", arm="pin0"),
+            "finished 3",
+        ),
     ]:
         invalid("smt", name, edit, says)
 
-    # a shadow run that matched too little costs the shadow's own comparisons a round, and no verdict
-    want = score.score("smt", GOOD["smt"])
-    for field, low in (("shadow_blocks", 900), ("shadow_bytes", 10**8), ("shadow_bytes", None)):
-        for n in (9, 48):
-            rows = copy.deepcopy(GOOD["smt"])
-            for r in [r for r in rows if r["phase"] == "time" and r["arm"] == "shadow"][:n]:
-                r[field] = low
-            got = score.score("smt", rows)
-            assert got["shadow_rounds"] == {"read": 48 - n, "left out": n}, got
-            assert got["verdict"] == want["verdict"]
-            for name, v in want["controls"].items():
-                if "shadow" not in name:
-                    assert got["controls"][name] == v, name
-                elif n == 48:
-                    assert got["controls"][name] is None, name
+    def idle(rows):
+        for r in rows:
+            if r.get("arm") == "sib8":
+                r["finished_by_finishers"] = 700
+
+    invalid("smt", "idle finishers", idle, "finishers did 0.41")
 
 
 def main():

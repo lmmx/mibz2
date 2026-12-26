@@ -1,8 +1,45 @@
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 77ad63ce079..d4ebe9b671a 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -43,6 +43,14 @@ impl Program {
+         self.len = 0;
+     }
+ 
++    /// The bytes in use, but for the page list's few
++    pub(crate) fn held(&self) -> usize {
++        std::mem::size_of_val(&self.slots[..])
++            + std::mem::size_of_val(&self.segments[..])
++            + self.widths.len()
++            + self.long.len()
++    }
++
+     /// The BWT calculation edits the dictionary. Keep the edited suffix
+     /// alive until the destination becomes available. The caller can
+     /// rebuild the block from its unchanged run records on any refusal.
 diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
-index cefdb6ad57c..1fedeaec541 100644
+index cefdb6ad57c..09d1a1319c2 100644
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
-@@ -1014,4 +1014,6 @@ mod pooled_contiguous_tests {
+@@ -242,6 +242,17 @@ impl Decoder {
+     }
+ }
+ 
++impl Buffer {
++    /// The bytes in use, for `split`
++    fn held(&self) -> usize {
++        #[cfg(feature = "out-scratch-flat")]
++        let program = self.program.as_ref().map_or(0, |p| p.held());
++        #[cfg(not(feature = "out-scratch-flat"))]
++        let program = 0;
++        self.pre.len() + mem::size_of_val(&self.runs[..]) + program
++    }
++}
++
+ /// The width at which `Buffer::finish` writes a piece of at most as many bytes
+ const SHORT: usize = 32;
+ 
+@@ -1014,4 +1025,6 @@ mod pooled_contiguous_tests {
  
  pub(crate) mod budget;
  #[doc(hidden)]
@@ -10,15 +47,27 @@ index cefdb6ad57c..1fedeaec541 100644
 +#[doc(hidden)]
  pub use budget::decode_direct_within;
 diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
-index db4f2038e5f..08e42af5c8a 100644
+index db4f2038e5f..d867965b017 100644
 --- a/src/placed/contiguous/budget.rs
 +++ b/src/placed/contiguous/budget.rs
-@@ -55,6 +55,29 @@ pub(crate) fn attempt_budget(
+@@ -55,6 +55,41 @@ pub(crate) fn attempt_budget(
      data: &[u8],
      workers: usize,
      reserve: usize,
 +) -> Option<(Vec<u8>, usize)> {
 +    attempt_budget_by(data, workers, reserve, Epoch)
++}
++
++/// `attempt_budget_by` whose first reservation is at most `reserve`, so that it has to grow
++#[cfg(test)]
++pub(super) fn attempt_growing_by(
++    data: &[u8],
++    workers: usize,
++    reserve: usize,
++    epoch: impl RunEpoch,
++) -> Option<(Vec<u8>, usize)> {
++    let first = |capacity: usize| crate::demand_zero::try_zeroed(capacity.min(reserve));
++    attempt_with(data, workers, usize::MAX, first, reserve_past, epoch)
 +}
 +
 +/// How one epoch is run on a `Decode`: the shipped pool, or an experiment's.
@@ -43,7 +92,7 @@ index db4f2038e5f..08e42af5c8a 100644
  ) -> Option<(Vec<u8>, usize)> {
      attempt_with(
          data,
-@@ -68,6 +91,7 @@ pub(crate) fn attempt_budget(
+@@ -68,6 +103,7 @@ pub(crate) fn attempt_budget(
              })
          },
          reserve_past,
@@ -51,7 +100,7 @@ index db4f2038e5f..08e42af5c8a 100644
      )
  }
  
-@@ -87,6 +111,7 @@ pub(crate) fn attempt_within(
+@@ -87,6 +123,7 @@ pub(crate) fn attempt_within(
          limit,
          |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve).min(limit)),
          reserve_past,
@@ -59,7 +108,7 @@ index db4f2038e5f..08e42af5c8a 100644
      )
  }
  
-@@ -109,6 +134,7 @@ fn attempt_with(
+@@ -109,6 +146,7 @@ fn attempt_with(
      limit: usize,
      first: impl FnOnce(usize) -> Option<Vec<u8>>,
      mut extend: impl FnMut(&mut Vec<u8>, usize, usize) -> Option<()>,
@@ -67,7 +116,7 @@ index db4f2038e5f..08e42af5c8a 100644
  ) -> Option<(Vec<u8>, usize)> {
      let workers = workers.clamp(1, MAX_WORKERS);
      let bits = candidates(data, workers)?;
-@@ -122,7 +148,7 @@ fn attempt_with(
+@@ -122,7 +160,7 @@ fn attempt_with(
          #[cfg(all(test, not(miri)))]
          EPOCHS.with(|c| c.set(c.get() + 1));
          let end = dst.len();
@@ -76,7 +125,7 @@ index db4f2038e5f..08e42af5c8a 100644
          at = end - state.tail.len();
          let need = state.need;
          // (no destination is referenced past this point: the joined epoch's plans and buffers
-@@ -227,6 +253,7 @@ fn attempt_capped(
+@@ -227,6 +265,7 @@ fn attempt_capped(
          usize::MAX,
          |capacity| crate::demand_zero::try_zeroed(capacity.min(reserve)),
          |dst, at, n| (n <= cap).then(|| reserve_past(dst, at, n)).flatten(),
@@ -86,10 +135,10 @@ index db4f2038e5f..08e42af5c8a 100644
  
 diff --git a/src/placed/contiguous/split.rs b/src/placed/contiguous/split.rs
 new file mode 100644
-index 00000000000..c15a2c26e21
+index 00000000000..5ec86f42261
 --- /dev/null
 +++ b/src/placed/contiguous/split.rs
-@@ -0,0 +1,474 @@
+@@ -0,0 +1,526 @@
 +//! Research only: planning on some threads, finishing on others.
 +//!
 +//! `plan` threads own a decoder each and turn a compressed block into a `Buffer`. `finish` threads
@@ -97,6 +146,11 @@ index 00000000000..c15a2c26e21
 +//! on every thread, so that an experiment can pin it. With no finish threads the policy is the shipped
 +//! pool's: a ready finish goes before the next plan. The budget, the growth past it and
 +//! every check are the shipped ones (`budget::attempt_budget_by`).
++//!
++//! What is planned ahead is limited by what is *finished*, where the shipped pool limits it by what is
++//! assigned: a buffer counts from the start of its plan until its bytes are written. So there are never
++//! more than `window` buffers, however slow the finishers, and none is planned while those that wait or
++//! are being written hold `HELD` bytes.
 +use super::*;
 +use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 +use std::time::Instant;
@@ -106,8 +160,11 @@ index 00000000000..c15a2c26e21
 +pub enum Role {
 +    Plan,
 +    Finish,
-+    Shadow,
 +}
++
++/// No plan starts while planned buffers hold this much, so they hold at most this and one more buffer
++/// for each planner. Under the 20 MiB of a ten-core machine's shared cache.
++const HELD: usize = 16 << 20;
 +
 +/// What a call did. Times are summed over the threads that did the work.
 +#[derive(Debug, Default)]
@@ -117,46 +174,12 @@ index 00000000000..c15a2c26e21
 +    pub finished_by_finishers: u64,
 +    pub plan_ns: u64,
 +    pub finish_ns: u64,
-+    pub shadow_ns: u64,
-+    pub shadow_blocks: u64,
-+    pub shadow_bytes: u64,
-+}
-+
-+/// A planned block, its length and its stored CRC
-+type Planned = (Buffer, usize, u32);
-+
-+/// Blocks planned before the call, for `shadow` threads to finish again and again into memory of
-+/// their own: the finishers' load on a core's second thread, with none of their help.
-+pub struct Shadow {
-+    buffers: Vec<Planned>,
-+    /// Where they are written. It is the caller's, so that no call pays for its release.
-+    private: Vec<u8>,
-+}
-+
-+impl Shadow {
-+    /// The first `n` blocks of `data`, planned by the calling thread
-+    pub fn prepare(data: &[u8], n: usize) -> Option<Self> {
-+        let bits = candidates(data, 1)?;
-+        let levels = Decode::new(data, &bits, 1)?.levels;
-+        let k = Kernels::detect();
-+        let mut decoder = Decoder::default();
-+        let buffers = bits
-+            .iter()
-+            .zip(&levels)
-+            .take(n)
-+            .map(|(&bit, &level)| {
-+                let mut buf = Buffer::default();
-+                let plan = decoder.plan(data, bit, level, &mut buf, k)?;
-+                Some((buf, plan.len, plan.crc))
-+            })
-+            .collect::<Option<Vec<_>>>()?;
-+        if buffers.is_empty() {
-+            return None;
-+        }
-+        // (address space for the most `budget` can answer; only what is written costs memory)
-+        let private = crate::demand_zero::try_zeroed(data.len().checked_mul(24)?)?;
-+        Some(Shadow { buffers, private })
-+    }
++    /// blocks planned: `blocks`, unless some work was done twice
++    pub planned: u64,
++    /// the most buffers in use at once, and the most bytes in those that were planned and unfinished
++    pub peak_buffers: usize,
++    pub peak_bytes: usize,
++    pub epochs: u64,
 +}
 +
 +/// The pool's state, and who sleeps on which condition variable
@@ -164,26 +187,32 @@ index 00000000000..c15a2c26e21
 +    st: State<'a>,
 +    idle_plan: usize,
 +    idle_finish: usize,
-+    /// finishes begun that no shadow thread has yet matched
-+    owed: usize,
-+    idle_shadow: usize,
++    /// buffers being planned, waiting or being written
++    live: usize,
++    /// what the planned ones hold
++    bytes: usize,
++    peak_live: usize,
++    peak_bytes: usize,
++}
++
++impl Shared<'_> {
++    fn may_plan(&self, window: usize) -> bool {
++        self.st.next < self.st.pending.len() && self.live < window && self.bytes < HELD
++    }
 +}
 +
 +struct Split<'a> {
 +    shared: Mutex<Shared<'a>>,
 +    plan_cv: Condvar,
 +    finish_cv: Condvar,
-+    shadow_cv: Condvar,
 +    window: usize,
 +    finishers: usize,
-+    shadows: bool,
 +}
 +
 +impl<'a> Split<'a> {
 +    fn wake_all(&self) {
 +        self.plan_cv.notify_all();
 +        self.finish_cv.notify_all();
-+        self.shadow_cv.notify_all();
 +    }
 +
 +    fn cancel(&self) {
@@ -219,23 +248,12 @@ index 00000000000..c15a2c26e21
 +        let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
 +        st.tail = tail;
 +        st.front += 1;
-+        if self.shadows {
-+            g.owed += 1;
-+            if g.idle_shadow != 0 {
-+                self.shadow_cv.notify_one();
-+            }
-+        }
 +        let st = &g.st;
 +        if st.front == st.pending.len() {
 +            // Every sleeper of either role has to see the end.
 +            self.wake_all();
-+        } else {
-+            if st.pending[st.front].is_some() {
-+                self.front_ready(g);
-+            }
-+            if g.idle_plan != 0 && st.next < st.pending.len() && st.next - st.front < self.window {
-+                self.plan_cv.notify_one();
-+            }
++        } else if st.pending[st.front].is_some() {
++            self.front_ready(g);
 +        }
 +        Some(Work::Finish(buf, dst, plan.crc))
 +    }
@@ -252,9 +270,12 @@ index 00000000000..c15a2c26e21
 +                return self.take_finish(&mut g);
 +            }
 +            if role == Role::Plan {
-+                let n = g.st.next;
-+                if n < g.st.pending.len() && n - g.st.front < self.window {
++                if g.may_plan(self.window) {
++                    let n = g.st.next;
 +                    g.st.next += 1;
++                    g.live += 1;
++                    g.peak_live = g.peak_live.max(g.live);
++                    self.room(&g);
 +                    return Some(Work::Plan(n, g.st.free.pop().unwrap_or_default()));
 +                }
 +                if ready {
@@ -271,22 +292,30 @@ index 00000000000..c15a2c26e21
 +        }
 +    }
 +
-+    /// One finish to match, or `None` at the end: what is then still owed is left, so that a shadow
-+    /// never prolongs the call by more than the block it is in.
-+    fn take_shadow(&self) -> Option<()> {
-+        let mut g = self.shared.lock().unwrap();
-+        loop {
-+            if Self::over(&g.st) {
-+                return None;
-+            }
-+            if g.owed != 0 {
-+                g.owed -= 1;
-+                return Some(());
-+            }
-+            g.idle_shadow += 1;
-+            g = self.shadow_cv.wait(g).unwrap();
-+            g.idle_shadow -= 1;
++    /// Tell one sleeping planner that there is room for a plan. It tells the next.
++    fn room(&self, g: &Shared<'_>) {
++        if g.idle_plan != 0 && g.may_plan(self.window) {
++            self.plan_cv.notify_one();
 +        }
++    }
++
++    fn planned(&self, i: usize, plan: Plan, buf: Buffer) {
++        let mut g = self.shared.lock().unwrap();
++        g.bytes += buf.held();
++        g.peak_bytes = g.peak_bytes.max(g.bytes);
++        g.st.plans[i] = Some(plan);
++        g.st.pending[i] = Some(buf);
++        if i == g.st.front {
++            self.front_ready(&g);
++        }
++    }
++
++    fn finished(&self, buf: Buffer) {
++        let mut g = self.shared.lock().unwrap();
++        g.bytes -= buf.held();
++        g.live -= 1;
++        g.st.free.push(buf);
++        self.room(&g);
 +    }
 +}
 +
@@ -296,9 +325,10 @@ index 00000000000..c15a2c26e21
 +    by_finishers: AtomicU64,
 +    plan_ns: AtomicU64,
 +    finish_ns: AtomicU64,
-+    shadow_ns: AtomicU64,
-+    shadow_blocks: AtomicU64,
-+    shadow_bytes: AtomicU64,
++    planned: AtomicU64,
++    peak_live: AtomicUsize,
++    peak_bytes: AtomicUsize,
++    epochs: AtomicU64,
 +}
 +
 +fn since(t: Instant) -> u64 {
@@ -308,9 +338,6 @@ index 00000000000..c15a2c26e21
 +/// One epoch at a time on two kinds of thread
 +struct Roles<'s> {
 +    finish: usize,
-+    shadow: Option<(&'s [Planned], usize)>,
-+    /// what of the shadows' own memory is unwritten
-+    private: Mutex<&'s mut [u8]>,
 +    start: &'s (dyn Fn(Role, usize) + Sync),
 +    totals: &'s Totals,
 +}
@@ -331,12 +358,8 @@ index 00000000000..c15a2c26e21
 +                    let decoder = decoder.as_deref_mut()?;
 +                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
 +                    self.totals.plan_ns.fetch_add(since(t), Relaxed);
-+                    let mut g = pool.shared.lock().unwrap();
-+                    g.st.plans[i] = Some(plan);
-+                    g.st.pending[i] = Some(buf);
-+                    if i == g.st.front {
-+                        pool.front_ready(&g);
-+                    }
++                    self.totals.planned.fetch_add(1, Relaxed);
++                    pool.planned(i, plan, buf);
 +                }
 +                Work::Finish(buf, dst, stored) => {
 +                    if buf.finish(dst, k)? != stored {
@@ -346,35 +369,25 @@ index 00000000000..c15a2c26e21
 +                    if role == Role::Finish {
 +                        self.totals.by_finishers.fetch_add(1, Relaxed);
 +                    }
-+                    pool.shared.lock().unwrap().st.free.push(buf);
++                    pool.finished(buf);
 +                }
 +            }
 +        }
 +        Some(())
 +    }
++}
 +
-+    fn repeat(&self, pool: &Split<'_>, id: usize, blocks: &[Planned], k: Kernels) -> Option<()> {
-+        (self.start)(Role::Shadow, id);
-+        let mut n = id;
-+        while pool.take_shadow().is_some() {
-+            let (buf, len, stored) = &blocks[n % blocks.len()];
-+            n += 1;
-+            let t = Instant::now();
-+            let piece = {
-+                let mut tail = self.private.lock().unwrap();
-+                let (piece, rest) = mem::take(&mut *tail).split_at_mut_checked(*len)?;
-+                *tail = rest;
-+                piece
-+            };
-+            if buf.finish(piece, k)? != *stored {
-+                return None;
-+            }
-+            self.totals.shadow_ns.fetch_add(since(t), Relaxed);
-+            self.totals.shadow_blocks.fetch_add(1, Relaxed);
-+            self.totals.shadow_bytes.fetch_add(*len as u64, Relaxed);
-+        }
-+        Some(())
-+    }
++#[cfg(test)]
++thread_local! {
++    /// how many more threads a test lets the calling thread start
++    static SPAWNS: std::cell::Cell<usize> = const { std::cell::Cell::new(usize::MAX) };
++}
++
++fn may_spawn() -> bool {
++    #[cfg(test)]
++    return SPAWNS.with(|c| c.replace(c.get().saturating_sub(1)) != 0);
++    #[cfg(not(test))]
++    true
 +}
 +
 +/// Runs `f`; if it refuses or panics, every other thread of the pool leaves.
@@ -390,20 +403,24 @@ index 00000000000..c15a2c26e21
 +        let input = (data, bits, &decode.levels[..], decode.k);
 +        let planners = decode.decoders.len();
 +        self.totals.blocks.store(bits.len(), Relaxed);
++        self.totals.epochs.fetch_add(1, Relaxed);
++        // (what an earlier epoch planned and could not place is still held)
++        let waiting = || state.pending.iter().flatten();
++        let (live, bytes) = (waiting().count(), waiting().map(Buffer::held).sum());
 +        let pool = Split {
 +            shared: Mutex::new(Shared {
 +                st: state,
 +                idle_plan: 0,
 +                idle_finish: 0,
-+                owed: 0,
-+                idle_shadow: 0,
++                live,
++                bytes,
++                peak_live: live,
++                peak_bytes: bytes,
 +            }),
 +            plan_cv: Condvar::new(),
 +            finish_cv: Condvar::new(),
-+            shadow_cv: Condvar::new(),
 +            window: planners * WINDOW_PER_WORKER,
 +            finishers: self.finish,
-+            shadows: self.shadow.is_some(),
 +        };
 +        let (this, pool_ref) = (&*self, &pool);
 +        std::thread::scope(|scope| {
@@ -411,21 +428,17 @@ index 00000000000..c15a2c26e21
 +            let mut spawned = true;
 +            for (id, decoder) in (1..).zip(others) {
 +                let work = move || this.work(pool_ref, input, (Role::Plan, id), Some(decoder));
-+                spawned &= std::thread::Builder::new()
-+                    .spawn_scoped(scope, move || or_cancel(pool_ref, work))
-+                    .is_ok();
++                spawned = spawned && may_spawn() && {
++                    let run = move || or_cancel(pool_ref, work);
++                    std::thread::Builder::new().spawn_scoped(scope, run).is_ok()
++                };
 +            }
 +            for id in 0..this.finish {
 +                let work = move || this.work(pool_ref, input, (Role::Finish, id), None);
-+                spawned &= std::thread::Builder::new()
-+                    .spawn_scoped(scope, move || or_cancel(pool_ref, work))
-+                    .is_ok();
-+            }
-+            for id in 0..this.shadow.map_or(0, |s| s.1) {
-+                let work = move || this.repeat(pool_ref, id, this.shadow?.0, input.3);
-+                spawned &= std::thread::Builder::new()
-+                    .spawn_scoped(scope, move || or_cancel(pool_ref, work))
-+                    .is_ok();
++                spawned = spawned && may_spawn() && {
++                    let run = move || or_cancel(pool_ref, work);
++                    std::thread::Builder::new().spawn_scoped(scope, run).is_ok()
++                };
 +            }
 +            if !spawned {
 +                pool.cancel();
@@ -434,7 +447,10 @@ index 00000000000..c15a2c26e21
 +                this.work(&pool, input, (Role::Plan, 0), Some(primary))
 +            });
 +        });
-+        let st = pool.shared.into_inner().ok()?.st;
++        let g = pool.shared.into_inner().ok()?;
++        self.totals.peak_live.fetch_max(g.peak_live, Relaxed);
++        self.totals.peak_bytes.fetch_max(g.peak_bytes, Relaxed);
++        let st = g.st;
 +        if st.failed {
 +            return None;
 +        }
@@ -446,37 +462,40 @@ index 00000000000..c15a2c26e21
 +}
 +
 +/// `decode_parallel`'s direct attempt with `plan` planning threads (the caller is the first) and
-+/// `finish` finishing ones. With `shadow`, as many more threads as it names repeat each finish into
-+/// memory of their own. The bytes of `decode_parallel`, or `None` on any refusal.
++/// `finish` finishing ones. The bytes of `decode_parallel`, or `None` on any refusal.
 +pub fn decode_split(
 +    data: &[u8],
 +    plan: usize,
 +    finish: usize,
-+    shadow: Option<(&mut Shadow, usize)>,
 +    start: &(dyn Fn(Role, usize) + Sync),
 +) -> Option<(Vec<u8>, Report)> {
++    split_by(finish, start, |roles| {
++        budget::attempt_budget_by(data, plan, MAX_OUTPUT, roles)
++    })
++}
++
++fn split_by(
++    finish: usize,
++    start: &(dyn Fn(Role, usize) + Sync),
++    attempt: impl FnOnce(Roles<'_>) -> Option<(Vec<u8>, usize)>,
++) -> Option<(Vec<u8>, Report)> {
 +    let totals = Totals::default();
-+    let (shadow, private) = match shadow {
-+        Some((s, n)) => (Some((&s.buffers[..], n)), &mut s.private[..]),
-+        None => (None, &mut [][..]),
-+    };
 +    let roles = Roles {
 +        finish,
-+        shadow,
-+        private: Mutex::new(private),
 +        start,
 +        totals: &totals,
 +    };
-+    let (out, planners) = budget::attempt_budget_by(data, plan, MAX_OUTPUT, roles)?;
++    let (out, planners) = attempt(roles)?;
 +    let report = Report {
 +        planners,
 +        blocks: totals.blocks.into_inner(),
 +        finished_by_finishers: totals.by_finishers.into_inner(),
 +        plan_ns: totals.plan_ns.into_inner(),
 +        finish_ns: totals.finish_ns.into_inner(),
-+        shadow_ns: totals.shadow_ns.into_inner(),
-+        shadow_blocks: totals.shadow_blocks.into_inner(),
-+        shadow_bytes: totals.shadow_bytes.into_inner(),
++        planned: totals.planned.into_inner(),
++        peak_buffers: totals.peak_live.into_inner(),
++        peak_bytes: totals.peak_bytes.into_inner(),
++        epochs: totals.epochs.into_inner(),
 +    };
 +    Some((out, report))
 +}
@@ -505,6 +524,22 @@ index 00000000000..c15a2c26e21
 +
 +    fn free(_: Role, _: usize) {}
 +
++    /// `decode_split` whose first reservation is at most `reserve`
++    fn growing(z: &[u8], plan: usize, finish: usize, reserve: usize) -> Option<(Vec<u8>, Report)> {
++        split_by(finish, &free, |roles| {
++            budget::attempt_growing_by(z, plan, reserve, roles)
++        })
++    }
++
++    /// Every output right, every block planned once, and never more in use than the pool allows
++    fn checked(out: &[u8], data: &[u8], r: &Report, finishers: usize) {
++        assert!(out == data, "{finishers} finishers: {r:?}");
++        assert_eq!(r.planned, r.blocks as u64);
++        assert!(r.peak_buffers <= r.planners * WINDOW_PER_WORKER, "{r:?}");
++        assert!(r.finished_by_finishers <= r.blocks as u64);
++        assert!(finishers != 0 || r.finished_by_finishers == 0);
++    }
++
 +    /// Many finishers for few blocks: most of them sleep when the last block is assigned.
 +    #[test]
 +    fn every_thread_leaves_at_the_end() {
@@ -513,54 +548,120 @@ index 00000000000..c15a2c26e21
 +            let z = packed(&data, level);
 +            for _ in 0..20 {
 +                for (p, f) in [(1, 0), (1, 1), (1, 16), (2, 16), (4, 4), (10, 10)] {
-+                    let (out, r) = decode_split(&z, p, f, None, &free).unwrap();
-+                    assert!(out == data, "{p} planners, {f} finishers");
-+                    assert!(r.finished_by_finishers <= r.blocks as u64);
-+                    assert!(f != 0 || r.finished_by_finishers == 0);
++                    let (out, r) = decode_split(&z, p, f, &free).unwrap();
++                    checked(&out, &data, &r, f);
 +                }
 +            }
 +        }
 +    }
 +
++    /// Finishers that come late find the window full, and then finish many blocks at once. Limited by
++    /// what is assigned, the pool would by then have planned as many again.
 +    #[test]
-+    fn shadows_leave_the_output_alone() {
-+        let data = words(2_000_000);
++    fn slow_finishers_do_not_add_buffers() {
++        let late = |role: Role, _: usize| {
++            if role == Role::Finish {
++                std::thread::sleep(std::time::Duration::from_millis(30));
++            }
++        };
++        let data = words(6_000_000);
 +        let z = packed(&data, 1);
-+        let mut shadow = Shadow::prepare(&z, 4).unwrap();
-+        for n in [1, 4, 12] {
-+            let (out, r) = decode_split(&z, 4, 0, Some((&mut shadow, n)), &free).unwrap();
-+            assert!(out == data);
-+            assert!(r.shadow_blocks <= r.blocks as u64);
++        for (p, f) in [(1, 8), (2, 8), (4, 16)] {
++            let (out, r) = decode_split(&z, p, f, &late).unwrap();
++            checked(&out, &data, &r, f);
++            assert_eq!(r.peak_buffers, p * WINDOW_PER_WORKER);
 +        }
 +    }
 +
-+    /// 40 MB from a few dozen bytes: past any estimate, so the destination grows between epochs.
++    /// Blocks that do not compress wait as 900,000 bytes each: the window alone would hold 36 MB.
 +    #[test]
-+    fn growth_is_the_shipped_one() {
-+        let data = vec![b'a'; 40_000_000];
++    fn bytes_ahead_are_limited() {
++        let mut x = 1u64;
++        let data: Vec<u8> = std::iter::repeat_with(|| {
++            x ^= x << 13;
++            x ^= x >> 7;
++            x ^= x << 17;
++            x as u8
++        })
++        .take(36_000_000)
++        .collect();
 +        let z = packed(&data, 9);
-+        for f in [0, 1, 6] {
-+            let (out, _) = decode_split(&z, 3, f, None, &free).unwrap();
-+            assert!(out == data, "{f} finishers");
++        let late = |role: Role, _: usize| {
++            if role == Role::Finish {
++                std::thread::sleep(std::time::Duration::from_millis(1500));
++            }
++        };
++        let (out, r) = decode_split(&z, 10, 2, &late).unwrap();
++        checked(&out, &data, &r, 2);
++        assert!(r.peak_bytes >= HELD, "{r:?}");
++        assert!(r.peak_bytes < HELD + r.planners * (1 << 20), "{r:?}");
++    }
++
++    /// After a small first reservation the destination grows between epochs, and what was planned
++    /// ahead of the growth is kept.
++    #[test]
++    fn growth_plans_nothing_twice() {
++        for (data, level) in [(vec![b'a'; 40_000_000], 9), (words(6_000_000), 1)] {
++            let z = packed(&data, level);
++            for reserve in [0, 1, 150_000, 1 << 20] {
++                for f in [0, 1, 6] {
++                    let (out, r) = growing(&z, 3, f, reserve).unwrap();
++                    checked(&out, &data, &r, f);
++                    assert!(r.epochs > 1, "{r:?}");
++                }
++            }
++            // The last byte holds the end of the combined CRC, met only after the last epoch.
++            let mut bad = z.clone();
++            let at = bad.len() - 2;
++            bad[at] ^= 0x10;
++            for f in [0, 6] {
++                assert!(growing(&bad, 3, f, 1).is_none());
++            }
 +        }
 +    }
 +
 +    #[test]
-+    fn damage_and_a_panic_are_refused() {
++    fn damage_is_refused() {
 +        let data = words(1_500_000);
 +        let z = packed(&data, 1);
 +        for at in (40..z.len()).step_by(z.len() / 40) {
 +            let mut bad = z.clone();
 +            bad[at] ^= 0x10;
 +            for f in [0, 4] {
-+                if let Some((out, _)) = decode_split(&bad, 3, f, None, &free) {
++                if let Some((out, _)) = decode_split(&bad, 3, f, &free) {
 +                    assert_eq!(Some(out), crate::decode(&bad).ok(), "byte {at}");
 +                }
 +            }
 +        }
-+        for role in [Role::Plan, Role::Finish] {
-+            let start = |r: Role, id: usize| assert!(r != role || id != 1, "expected by the test");
-+            assert!(decode_split(&z, 3, 3, None, &start).is_none());
++        for cut in [0, 3, 14, z.len() / 2, z.len() - 1] {
++            assert!(decode_split(&z[..cut], 3, 4, &free).is_none(), "{cut}");
 +        }
++    }
++
++    /// Any thread that panics, at once or among the others' work, and any that cannot be started
++    #[test]
++    fn a_lost_thread_ends_the_call() {
++        let data = words(3_000_000);
++        let z = packed(&data, 1);
++        for role in [Role::Plan, Role::Finish] {
++            for id in 0..3 {
++                for ms in [0, 5] {
++                    let start = |r: Role, i: usize| {
++                        if (r, i) == (role, id) {
++                            std::thread::sleep(std::time::Duration::from_millis(ms));
++                            panic!("expected by the test");
++                        }
++                    };
++                    assert!(decode_split(&z, 3, 3, &start).is_none(), "{role:?} {id}");
++                }
++            }
++        }
++        for n in 0..5 {
++            SPAWNS.with(|c| c.set(n));
++            let got = decode_split(&z, 3, 3, &free);
++            SPAWNS.with(|c| c.set(usize::MAX));
++            assert!(got.is_none(), "{n} threads started");
++        }
++        assert!(decode_split(&z, 3, 3, &free).unwrap().0 == data);
 +    }
 +}
