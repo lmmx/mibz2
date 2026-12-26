@@ -1,0 +1,20 @@
+jcc32 unmodified matrix 34 mutations 2084 d6115124fe857dc3023a5c3d4f98ad93d8363dbdef2baa81de40463d04282ff4 2cec5c820bfc74c2976ad48e7de6fbe662ed53b20ebda71fa623b24ee1f3b02c
+jcc32 consistent test result: ok. 344 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+jcc32 programs test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 350 filtered out
+jcc32 policy-native 5 cores of 4 CPUs
+jcc32 identity test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+jcc32 checks no_dependency_reads_cpu_identity the_library_reads_no_cpu_identity the_machine_facts_hold_no_identity the_scanner_finds_identity
+jcc32 snapshot test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 349 filtered out
+jcc32 decisions 16272 eligible=84 fixtures=113
+jcc32 reads 1 cold None None 0 0 0 0 saved=0
+jcc32 reads 1 hit None None 0 0 0 0 saved=0
+jcc32 followed-by-full 1 214 214 4 4 saved=0
+jcc32 reads 8 cold None None 214 90 4 4 saved=124
+jcc32 reads 8 hit None None 49 8 4 4 saved=41
+jcc32 followed-by-full 8 263 222 8 8 saved=41
+jcc32 reads 10 cold Some(10) Some(10) 214 90 4 4 saved=124
+jcc32 reads 10 hit Some(10) Some(10) 49 8 4 4 saved=41
+jcc32 followed-by-full 10 263 222 8 8 saved=41
+jcc32 reads 20 cold Some(10) Some(10) 214 90 4 4 saved=124
+jcc32 reads 20 hit Some(10) Some(10) 49 8 4 4 saved=41
+jcc32 followed-by-full 20 263 222 8 8 saved=41

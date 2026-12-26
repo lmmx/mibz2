@@ -21,6 +21,7 @@ ARMS = ["base", "d"]
 
 
 def features(root, layout):
+    """Check machine fact transitions and CPU identity policy in the staged crate."""
     tree = root / "build/bare-d"
     env = local.rust(layout)
     for label, args in [
@@ -45,6 +46,7 @@ def features(root, layout):
 
 
 def public(root, layout):
+    """Exercise the public implementation, including all malformed streams."""
     for name in FILES:
         print("bare", layout, name, flush=True)
         data = inputs.compressed(stage.ROOT / "corpora", root / "guards", root / "inputs", name)
@@ -53,10 +55,12 @@ def public(root, layout):
 
 
 def widths(name):
+    """Start with cold direct admission and include two later shaped requests on ×4."""
     return [10, 20, 1, 8] if name == "wikidata-x4" else [10]
 
 
 def fs(root, layout, arm):
+    """Replace only the filesystem so that discovery runs with a complete topology."""
     logs = root / "out" / f"fs-{layout}"
     logs.mkdir(exist_ok=True)
     binary = local.driver(root, "fs", arm, layout)
@@ -73,6 +77,7 @@ def fs(root, layout, arm):
 
 
 def dis(root, layout):
+    """Compare ordinary decoder code generation independently of the fixture."""
     dest = root / "out" / f"dis-admission-{layout}"
     dest.mkdir()
     with (dest / "summary").open("x") as log, contextlib.redirect_stdout(log):
@@ -91,6 +96,7 @@ def dis(root, layout):
 
 
 def fs_check(out, layout):
+    """Compare public outputs, touched blocks, control counts and mutations."""
     logs = out / f"fs-{layout}"
     for name in FILES:
         rows = list(read_s.parse_blocks(out / f"blocks-{layout}" / f"{name}-base"))
@@ -131,6 +137,7 @@ def fs_check(out, layout):
 
 
 def public_check(out, layout):
+    """Verify ordinary calls and extract decision and policy checks without timings."""
     errors = out / f"errors-{layout}"
     for ext in ("", ".raw"):
         read_s.match(errors / ("d" + ext), errors / ("base" + ext))
@@ -161,8 +168,20 @@ def public_check(out, layout):
     for k in ["identity", "snapshot"]:
         lines = (out / f"d-{k}-{layout}").read_text().splitlines()
         (result,) = [l for l in lines if l.startswith("test result: ok.")]
-        assert int(result.split("ok. ")[1].split()[0]) > 0
+        assert int(result.split("ok. ")[1].split()[0]) == (4 if k == "identity" else 2)
         print(layout, k, result.split("; finished")[0])
+        if k == "identity":
+            names = sorted(
+                x.split()[1] for x in lines if x.startswith("test ") and x.endswith(" ... ok")
+            )
+            assert len(names) == 4
+            print(layout, "checks", *names)
+        else:
+            data = [x.split(" ... ")[-1] for x in lines]
+            data = [x for x in data if x.startswith(("decisions ", "reads ", "followed-by-full "))]
+            assert len(data) == 13 and data[0] == "decisions 16272 eligible=84 fixtures=113"
+            for row in data:
+                print(layout, row)
 
 
 if __name__ == "__main__":
