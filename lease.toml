@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does one consolidated par_fused lifecycle (single worker generation for scan and decode, fused take/recycle, no lock for small blocks, exact wakeups) make BzReader::parallel_in_memory faster at ten threads on the i9 with no guard loss, and how do API, full-output hashing and cold/warm state divide the 13.58 ms between the 0.5.38 History cell and #3789?"
 checkpoint = "claude/project-thread-09fugc"
 base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
-released = false
+released = true
