@@ -122,8 +122,9 @@ Only the latter uses the two direct waves. T saves nine starts but the
 caller still releases 53–57 address ranges after shrinking the result.
 The [handoff protocol](SCANNER.md) preserves the initial scan
 barrier and needs no second barrier to acknowledge the assignments.
-The [resident-page check](resident/README.md) separates disappeared
-space from page counts. [A narrower admission check](D-CHECKS.md)
+The [resident-page check](RESIDENT.md) finds at least 18 MB
+disappearing in the state drop and another 31 MB on the final
+return through scratch destructors. [A narrower admission check](D-CHECKS.md)
 saves 124 file reads on a fresh ten-core fixture and 41 on a hit.
 [The order of admission calls](D-ORDER.md) shows when 83 can come back.
 
