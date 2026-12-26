@@ -12,7 +12,7 @@ Full returns, including every objection, are in `../waves/`.
 | **Idle workers empty retired scratch with `MADV_DONTNEED`** (edges-2, from pages-1) | -0.3 to +1.8, centre +0.5 | How much faster nine threads empty pages than one, on the i9. Four CPUs cannot say: 1.3 to 1.4 times with three threads here, and it needs 1.7. New unsafe on allocator memory. |
 
 **Links on the block's own output** (cache-1, order-1) is now `decoder-composition--output-hosted-links-cliff`, another session's,
-built the same day. That build is counted one worker at a time, so it cannot show what workers share. In the pool replay hosting and
+built the same day; its hold is released and the result is on `research/output-hosted-links-cliff` at e25d1887. That build is counted one worker at a time, so it cannot show what workers share. In the pool replay hosting and
 stage pools remove mostly the same lines: pools 7,812, hosting 10,895 with early length, both 5,942 (QLRU, shipped 13,874).
 
 ### 2 MiB pages: why nothing here can move it

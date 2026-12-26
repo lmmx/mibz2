@@ -12,6 +12,16 @@ the wiring. No new `unsafe`; whole `Vec`s move through a mutex. **Research only.
 its first write to its last read. If a capture is refused after the symbols went back, the block is read again from the same bits,
 and from then on no block returns its symbols early, so a hostile file cannot make every block be read twice.
 
+## Corrections from wave 3's independent check (26 December)
+
+- **No page-fault saving may be claimed for v2.** The first count was not paired. In eight randomised rounds later the same day
+  (`../frames/faults.txt`) it was 833 +- 161 fewer on a first x4 call, from buffers whose growth depends on scheduling.
+- "No block was read twice" holds for the files listed here, not for all. Where RLE1 more than doubles a block, the capture is refused
+  after its symbols went away: `double.bz2` in the stress set does this. That call then stops lending symbols early.
+- "0.5% more line accesses" compared two traces of different builds and is withdrawn. The instruction count is 4,800 more a block.
+- The 32-byte-aligned build and an independent reading are now done: library tests pass on both, 3,090 fouled and 840 damaged decodes show no difference.
+- Price: 20 to 22 cycles a line saved, net of the L3 hit, range 12 to 32, with only the L3 hits beyond the lines saved charged on top. **0 to 1.7 ms, centre about 0.8.**
+
 ## Counts
 
 **Since these counts, the i9's traffic was read (`../TRAFFIC.md`).** It fits the random-victim rows best, where the pools save least: 2,822 to 3,488 lines a block.

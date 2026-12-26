@@ -72,6 +72,9 @@ x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i
 ## 4. Unknown, and not invented
 
 - DRAM traffic, L3 misses and stage cycles of 0.5.38 on the i9. A2's registered run would give the first two.
+- (Corrected in wave 3. The gap below was not measured at equal load, and "it is mostly memory being busier" was refuted as an explanation: it
+  remains unexplained. The 4.9 ms is against the 0.5.35 baseline, 4.3 ms against the other one on file. Batching 32 faults took 2.6 to
+  10.2% off kernel cycles, not 2.6 to 7.5. Reordering first touches at 4 KiB does not recover it.)
 - Why a fault costs 1,040 cycles more in the call than in the micro-benchmark (49 core-ms, 4.9 ms of wall at 0.5.35,
   `docs/journal/2026-12-23-contended-first-touch.md`). **It is in the faults, not beside them:** with output, scratch and threads
   all kept, the same pool, locks and wakes run on 342 faults and 1.9 core-ms of kernel time (output-reuse, `BSW`, later calls). So
