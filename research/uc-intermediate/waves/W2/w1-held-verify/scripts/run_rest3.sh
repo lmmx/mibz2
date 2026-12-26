@@ -1,6 +1,6 @@
 #!/bin/sh
 # Second slot (sequential, one process): W1 interval-maps inventor scripts on distinct HELD in chunks of <= 15 blocks
-# (each invocation well under 15 min; resumes from ids already written), then short-context Body A replay on HELD,
+# (each invocation well under 15 min; resumes from ids already written).
 # (the replay and front-fused runs moved to run_rest4.sh)
 D=/home/user/mibz2/research/uc-intermediate/waves/W2/w1-held-verify
 W1=/home/user/mibz2/research/uc-intermediate/waves/W1/interval-maps

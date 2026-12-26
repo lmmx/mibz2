@@ -1,0 +1,6 @@
+distinct inventor scripts (spi_build / fwd_build), pooled; r from the independent census
+  spi comma: blocks 59 exact 59/59; cells/r 3.357; non-jumped backward/r 1.016 (W1 DEV-12 1.027); cells == independent census on 59/59
+  spi colon: blocks 59 exact 59/59; cells/r 2.272; non-jumped backward/r 0.600 (W1 DEV-12 0.603); cells == independent census on 59/59
+  fwd comma: blocks 59 exact 59/59; events/r 2.173; non-jumped forward/r 0.815; events == independent census on 59/59
+  fwd colon: blocks 59 exact 59/59; events/r 2.559; non-jumped forward/r 1.008; events == independent census on 59/59
+  fwd commacolon: blocks 59 exact 59/59; events/r 1.836; non-jumped forward/r 0.692; events == independent census on 59/59

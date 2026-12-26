@@ -12,3 +12,4 @@
 - Launched 2026-12-26 as run `wf_1078427f-e86` (task wqr7bn2l2) from the committed `workflow.js` at 43970de3.
   Resume: Workflow({scriptPath: "<repo>/research/uc-intermediate/waves/W2/workflow.js", resumeFromRunId:
   "wf_1078427f-e86"}); if the session is gone, rerun workflow.js (results are files here).
+- 2026-12-26T22:16:05Z completed: 14 agents, 0 errors; RESCUE.md, RANKING.md written; recorded in MANIFEST, LOG, CLOSURES, MODEL Corrections.

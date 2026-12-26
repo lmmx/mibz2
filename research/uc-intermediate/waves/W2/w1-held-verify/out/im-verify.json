@@ -492,9 +492,25 @@
   },
   "distinct-held": {
    "comma": {
-    "bwd_nonjumped_over_r": 1.0865718929372312,
-    "spi_exact": "2/2",
-    "bwd_cells_over_r": 3.476388174542761
+    "bwd_nonjumped_over_r": 1.0155399769987925,
+    "spi_exact": "59/59",
+    "bwd_cells_over_r": 3.3565772339804236,
+    "fwd_nonjumped_over_r": 0.8150182731496198,
+    "fwd_exact": "59/59",
+    "fwd_events_over_r_inv": 2.173265459786203
+   },
+   "colon": {
+    "bwd_nonjumped_over_r": 0.6004758682136337,
+    "spi_exact": "59/59",
+    "bwd_cells_over_r": 2.272033921820911,
+    "fwd_nonjumped_over_r": 1.0080731391817477,
+    "fwd_exact": "59/59",
+    "fwd_events_over_r_inv": 2.558753362729676
+   },
+   "commacolon": {
+    "fwd_nonjumped_over_r": 0.6921968856209672,
+    "fwd_exact": "59/59",
+    "fwd_events_over_r_inv": 1.8355453915848476
    }
   }
  },
@@ -1363,13 +1379,57 @@
    {
     "name": "I4 bwd_nonjumped_over_r , (inventor scripts)",
     "ref": 0.9438836490779596,
-    "test": 1.0865718929372312,
-    "rel": 0.151171433045437,
+    "test": 1.0155399769987925,
+    "rel": 0.07591648397642126,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r , (inventor scripts)",
+    "ref": 0.6014486744175779,
+    "test": 0.8150182731496198,
+    "rel": 0.3550919767823171,
     "verdict": "OUT-OF-BAND"
    },
    {
     "name": "spi_exact ,",
-    "test": "2/2"
+    "test": "59/59"
+   },
+   {
+    "name": "fwd_exact ,",
+    "test": "59/59"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r : (inventor scripts)",
+    "ref": 0.5747584570967635,
+    "test": 0.6004758682136337,
+    "rel": 0.044744728501733944,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r : (inventor scripts)",
+    "ref": 0.837698575995076,
+    "test": 1.0080731391817477,
+    "rel": 0.20338409073250374,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "spi_exact :",
+    "test": "59/59"
+   },
+   {
+    "name": "fwd_exact :",
+    "test": "59/59"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r ,: (inventor scripts)",
+    "ref": 0.5300452291518214,
+    "test": 0.6921968856209672,
+    "rel": 0.3059204149966992,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "fwd_exact ,:",
+    "test": "59/59"
    }
   ],
   "distinct-held vs distinct-dev": [
@@ -1760,7 +1820,23 @@
    },
    {
     "name": "spi_exact ,",
-    "test": "2/2"
+    "test": "59/59"
+   },
+   {
+    "name": "fwd_exact ,",
+    "test": "59/59"
+   },
+   {
+    "name": "spi_exact :",
+    "test": "59/59"
+   },
+   {
+    "name": "fwd_exact :",
+    "test": "59/59"
+   },
+   {
+    "name": "fwd_exact ,:",
+    "test": "59/59"
    }
   ],
   "distinct-dev vs x1-train": [

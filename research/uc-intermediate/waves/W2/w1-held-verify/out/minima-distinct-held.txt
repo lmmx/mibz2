@@ -1,0 +1,6 @@
+[distinct-held]
+  constructor comma      blocks 59  min origin-tracked cells/r 3.036 (id 225)  min non-jumped/r 0.871 (id 625)
+  constructor colon      blocks 59  min origin-tracked cells/r 2.066 (id 675)  min non-jumped/r 0.529 (id 675)
+  forward     comma      blocks 59  min events/r 1.974 (id 1525)  min non-jumped/r 0.693 (id 1525)
+  forward     colon      blocks 59  min events/r 2.320 (id 1525)  min non-jumped/r 0.871 (id 1525)
+  forward     commacolon blocks 59  min events/r 1.684 (id 1525)  min non-jumped/r 0.586 (id 1525)

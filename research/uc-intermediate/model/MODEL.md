@@ -197,3 +197,20 @@ A body file states, in this order, with formulas and the census numbers they use
   - s6: the alphabet-DAG literal-contraction STOP (atlas product 2026-12-23,
     `research/permutation-product-probes/alphabet-dag-literal-contraction/`) was missing from the atlas; W1 re-entered
     it twice (return-word-quotients b3-nat, literal-regime B2, both refuted). See model/CLOSURES.md.
+- 2026-12-26 (W2 ranker and rescue, accepted by the principal; no frozen price changes):
+  - s6 wiring variants and pic-DECISION's "aliased Links refuted: fallback liveness": the premise is stale for the
+    queue in 0.5.38 (rescue s5.2: the queue's only reader is wiring). The binding obstruction is wiring's write order
+    (sequential byte-major queue reads against random-dst band writes); in-place aliasing needs dst-ordered wiring
+    (closed) or a radix reorder (>= 75.7 ms x1). **Provisional**: the source-level liveness proof is W3 item S2.
+  - Budgets: RSF N7's 8.99 ms x1 wide-slot spelling credit is not available to Open (pic-map_stops-c L245 KILL on
+    transfer, L257 LONG-visit scope; ranker spot-check 4) and must not be deducted from any lane budget.
+  - s2/s3 spelling basis: E1 reproduces Open's spelling issue + mispredict at 31.94 ms x1 (spi-consumer), so the
+    rule-4 (14.8) vs cost-map (31.5) dispute is about DRAM-write hiding, which Cachegrind cannot see. It stays an
+    E3-only question (destination-ledger T5); rule 4 remains the frozen central.
+  - s6 F2 row: the anchored parse (sources restricted to the parse's own earlier phrase starts) has 1.154 z records
+    (TRAIN 3,367,101 against greedy 2,916,970; ranker reproduced blocks 0 and 37 independently) and turns source
+    discovery into a held-anchor predecessor query; the copy length is the unexamined acquisition. Bar window 14.1 ns a
+    phrase on rule-4 (about 11.2 anchored).
+  - s4 fault-traffic coupling (destination-ledger s8): if the measured +65-158 cycles a fault per GB/s transfers, a
+    destination at 3.39 B/B gives back +4.7-14.9 ms x1 of first touch; a coupling-neutral destination needs
+    <= 2.55-2.73 B/B. Never credited toward the bar; a destination risk only.

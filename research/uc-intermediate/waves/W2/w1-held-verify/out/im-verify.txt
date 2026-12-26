@@ -132,8 +132,16 @@
   I2 min cells/r over blocks ,:{}[]            ref    1.8420  test    2.0337  rel +0.104  OUT-OF-BAND
   I3 forward events/r ,:{}[]                   ref    1.5338  test    1.6721  rel +0.090  OUT-OF-BAND
   I3 prefix-trie nodes/r ,:{}[]                ref    1.0850  test    1.1200  rel +0.032  confirmed
-  I4 bwd_nonjumped_over_r , (inventor scripts) ref    0.9439  test    1.0866  rel +0.151  OUT-OF-BAND
-  exactness spi_exact ,: 2/2
+  I4 bwd_nonjumped_over_r , (inventor scripts) ref    0.9439  test    1.0155  rel +0.076  OUT-OF-BAND
+  I4 fwd_nonjumped_over_r , (inventor scripts) ref    0.6014  test    0.8150  rel +0.355  OUT-OF-BAND
+  exactness spi_exact ,: 59/59
+  exactness fwd_exact ,: 59/59
+  I4 bwd_nonjumped_over_r : (inventor scripts) ref    0.5748  test    0.6005  rel +0.045  confirmed
+  I4 fwd_nonjumped_over_r : (inventor scripts) ref    0.8377  test    1.0081  rel +0.203  OUT-OF-BAND
+  exactness spi_exact :: 59/59
+  exactness fwd_exact :: 59/59
+  I4 fwd_nonjumped_over_r ,: (inventor scripts) ref    0.5300  test    0.6922  rel +0.306  OUT-OF-BAND
+  exactness fwd_exact ,:: 59/59
 
 == distinct-held vs distinct-dev (forecast: +-5%) ==
   Open p_self/m (control)                      ref    0.5633  test    0.5688  rel +0.010  confirmed
@@ -191,7 +199,11 @@
   I2 min cells/r over blocks ,:{}[]            ref    1.9024  test    2.0337  rel +0.069  OUT-OF-BAND
   I3 forward events/r ,:{}[]                   ref    1.6834  test    1.6721  rel -0.007  confirmed
   I3 prefix-trie nodes/r ,:{}[]                ref    1.1220  test    1.1200  rel -0.002  confirmed
-  exactness spi_exact ,: 2/2
+  exactness spi_exact ,: 59/59
+  exactness fwd_exact ,: 59/59
+  exactness spi_exact :: 59/59
+  exactness fwd_exact :: 59/59
+  exactness fwd_exact ,:: 59/59
 
 == distinct-dev vs x1-train (forecast: +-5%) ==
   Open p_self/m (control)                      ref    0.5552  test    0.5633  rel +0.015  confirmed

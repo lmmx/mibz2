@@ -64,3 +64,30 @@
 ## 2026-12-26 W2 launched
 
 - Run wf_1078427f-e86 from waves/W2/workflow.js (committed at 43970de3). Ten workers, integrated SPI check, conditional checks, rescue critic, ranker.
+
+## 2026-12-26 W2 complete
+
+- wf_1078427f-e86 completed: 14 agents (10 workers, SPI integrated check, cables check, rescue critic, ranker), 0
+  errors, ~161 min. Files in waves/W2/ (angle and check files, scripts, kernels' sources, outputs; RESCUE.md,
+  RANKING.md; workflow-result.json = the workflow's full return value). Interim checkpoint af460534.
+- **SPI decided (checked).** Consumer measured in E1 at 23.57 ms x1 [18.29, 35.55] (W1 31.50); free-constructor
+  ceiling 79.78 checked / 52.62 rule-4 with W1's fixed terms; admission needs a constructor <= 53.83 ms x1 (77.05 at
+  1.0x), i.e. <= 1.02 (1.83) ns an event over 28.58 M forward events. Two exact constructors built and measured:
+  sequential merge + run-forest DFS 386.54 ms x1 (11.07 ns an event: 73.6 Ir, 0.59 mispredicts, 0.39 L2 misses, a
+  dependent chain; merge 4.10 ns a run), cell DFS 552.8. Idealised floor 80.4 > 77.05; issue alone 153.4. HELD
+  reproduced after a frozen forecast (-418.9 vs -422.72); exact 233/233 x1 + 119/119 distinct; one memory-safety
+  defect (arena overflow on valid comma-dense text inside Open's admission band) found and guarded (+6.62 ms).
+  WS 1,591 KiB > Open's, no cliff credit; >= +2.37 B/B traffic. Lower bound preserved; reopen only by a <= 20 Ir event,
+  per-word / per-piece work, or a class with <= 0.13 r events.
+- Other: retained-set frontier flat, peak 1.867 ns a cell all-in at ',[' (N1 events >= r for every X; N2 forest of
+  chains; N3 >= 2.07 ns lost per saved event); composition variant closed twice (19.36 M exact; <= 0.94 ns needed);
+  literal construction share 6.71 < 9.80 (family closed); distinct residual 37% unit mismatch, residency 22-25%;
+  cables checked STOP (best 4.63, HELD 5.06; >= 3 unpredictable branches an event); overlays floored at 3.416 B/B,
+  QueueTape stacks S3 3.354 / S4 3.147 (unchecked); W1 HELD 39/43 confirmed.
+- Destination ledger (new instrument): lane budget 56.1/41.3/34.8/17.1 ms at the four corners; only the copy-phrase
+  frame (F2) has a ceiling that fits; it needs length + source + resume <= 1.91 ns a phrase at corner A (rule-4,
+  disjoint), below R10's proved 2.19; the copy length is the one unexamined acquisition. Incremental in-scope elements
+  compose to <= ~6.5 ms x1. Closure criterion adopted (ledger s7; RANKING s5).
+- Records: model/CLOSURES.md W2 rows + amendments (principal-verified SPI arithmetic); MODEL Corrections (stale
+  aliasing premise, provisional; no N7 deduction; spelling-basis is E3; anchored parse; fault-traffic coupling);
+  MANIFEST owner questions.
