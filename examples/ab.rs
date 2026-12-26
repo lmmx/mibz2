@@ -1768,6 +1768,25 @@ fn route_of(name: &str) -> (&str, Option<usize>) {
     }
 }
 
+/// `ARM+crossover-ROWS`: an in-process arm whose fallback takes the forward table from ROWS rows
+/// of concurrent fallback inversions (`forward-fallback`; 0 always, `never` never), so one build
+/// measures each candidate crossover. The arm without the suffix has the shipped one.
+fn crossover_of(name: &str) -> Result<(&str, Option<usize>), String> {
+    let Some((base, rows)) = name.split_once("+crossover-") else {
+        return Ok((name, None));
+    };
+    if !cfg!(all(feature = "forward-fallback", target_arch = "x86_64")) {
+        return Err(format!("{name:?}: this build has no forward-fallback"));
+    }
+    match rows {
+        "never" => Ok((base, Some(usize::MAX))),
+        _ => match rows.parse() {
+            Ok(n) => Ok((base, Some(n))),
+            Err(e) => Err(format!("{name:?}: {e}")),
+        },
+    }
+}
+
 /// This child's route (`route_of`), set once from its arm's name
 static ROUTE: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
 
@@ -1775,10 +1794,11 @@ impl std::str::FromStr for Arm {
     type Err = String;
 
     fn from_str(name: &str) -> Result<Self, Self::Err> {
-        let (base, route) = route_of(name);
+        let (rest, crossover) = crossover_of(name)?;
+        let (base, route) = route_of(rest);
         let arm = Self::parse_base(base)?;
-        match (arm, route) {
-            (Self::Program(_), Some(_)) => Err(format!(
+        match arm {
+            Self::Program(_) if route.is_some() || crossover.is_some() => Err(format!(
                 "{name:?}: a route suffix applies to in-process arms only"
             )),
             _ => Ok(arm),
@@ -4400,8 +4420,13 @@ fn main() {
                 None => None,
             };
             let arm = args[1].parse().unwrap_or_else(|e| configuration_error("child", e));
-            if let (_, Some(from)) = route_of(&args[1]) {
+            let (rest, _crossover) = crossover_of(&args[1]).unwrap();
+            if let (_, Some(from)) = route_of(rest) {
                 ROUTE.set(from).unwrap();
+            }
+            #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+            if let Some(rows) = _crossover {
+                mibz2::set_fallback_crossover(rows);
             }
             child(arm, args[2].parse().unwrap(), &args[3], hold)
         }
@@ -7549,6 +7574,21 @@ mod tests {
         }
         assert!("lbzip2+general".parse::<Arm>().is_err());
         assert!("mibz2+fast".parse::<Arm>().is_err());
+    }
+
+    #[test]
+    fn a_crossover_suffix_names_the_rows() {
+        assert_eq!(crossover_of("mibz2+older"), Ok(("mibz2+older", None)));
+        assert!("mibz2+crossover-".parse::<Arm>().is_err());
+        let ours = cfg!(all(feature = "forward-fallback", target_arch = "x86_64"));
+        for (name, base, rows) in [
+            ("mibz2-whole+crossover-0", "mibz2-whole", 0),
+            ("mibz2+crossover-2250000", "mibz2", 2_250_000),
+            ("mibz2+crossover-never", "mibz2", usize::MAX),
+        ] {
+            assert_eq!(crossover_of(name).ok(), ours.then_some((base, Some(rows))));
+            assert_eq!(name.parse::<Arm>().is_ok(), ours, "{name}");
+        }
     }
 
     #[test]

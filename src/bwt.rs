@@ -249,6 +249,8 @@ impl InverseBwt for Segmented {
     fn invert(&mut self, ll: &[u8], counts: &[u32; 256], orig_ptr: u32, out: &mut Vec<u8>) {
         #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
         self.forward.overwritten();
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        let _load = forward::load::enter(ll.len());
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, out, &mut self.seg);
         } else {
@@ -266,6 +268,8 @@ impl InverseBwt for Segmented {
     fn invert_in_place(&mut self, ll: &mut Vec<u8>, counts: &[u32; 256], orig_ptr: u32) -> bool {
         #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
         self.forward.overwritten();
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        let _load = forward::load::enter(ll.len());
         if build_lf(ll, counts, &mut self.tt) {
             walk_back_room(&mut self.tt, orig_ptr, ll, &mut self.seg);
         } else {
@@ -290,11 +294,14 @@ impl InverseBwt for Segmented {
         k: crate::Kernels,
     ) -> bool {
         #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        let _load = forward::load::enter(n);
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
         {
             #[cfg(test)]
             let r_tiles = r.tiles(n).filter(|_| !forward::tests::OFF.get());
             #[cfg(not(test))]
             let r_tiles = r.tiles(n);
+            // (the front counts them only for a block over the crossover)
             if let Some((tiles, counts)) = r_tiles {
                 let (f, tt) = (&mut self.forward, &mut self.tt.0);
                 if f.build(tt, r.records(), counts, n, orig_ptr, tiles)

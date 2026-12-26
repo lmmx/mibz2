@@ -1,5 +1,6 @@
-//! `forward-fallback`: every public decode API sends a text's blocks through the forward table, and
-//! gives the bytes, or the refusal, the sequential decoder gives without it. The input is one of the
+//! `forward-fallback`: every public decode API sends a text's blocks through the forward table when
+//! enough of them are inverted at once, and gives the bytes, or the refusal, the sequential decoder
+//! gives without it. The input is one of the
 //! repository's texts, eight times over: the registered text guard, byte for byte.
 //!
 //!     cargo test --release --features forward-fallback,kernel-hits --test forward_fallback
@@ -15,7 +16,7 @@ use std::sync::Mutex;
 use mibz2::kernel_hits::{self, Site};
 use mibz2::{BzReader, Kernels};
 
-/// The counters are process-wide
+/// The counters and the crossover are process-wide
 static ONE: Mutex<()> = Mutex::new(());
 
 /// One stream, nine blocks
@@ -61,6 +62,7 @@ fn every_api(z: &[u8], threads: usize) -> Vec<(&'static str, Decoded, u64)> {
 #[test]
 fn text_takes_the_forward_table_in_every_api() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    mibz2::set_fallback_crossover(0);
     let k = Kernels::detect();
     let z = text().repeat(8);
     let mut want = Vec::new();
@@ -78,9 +80,33 @@ fn text_takes_the_forward_table_in_every_api() {
     }
 }
 
+/// The blocks of `z` inverted through the forward table by both parallel APIs
+fn hits(z: &[u8], threads: usize) -> (u64, u64) {
+    let all = every_api(z, threads);
+    let of = |api| all.iter().find(|x| x.0 == api).unwrap().2;
+    (of("decode_parallel"), of("BzReader::parallel"))
+}
+
+/// The table follows the blocks inverted at once, not the threads asked: a stream of one block, or
+/// one thread, keeps the ordinary table whatever the count. (That many threads reach the crossover rests
+/// on the scheduler, so only the forced ends are asserted)
+#[test]
+fn few_blocks_at_once_keep_the_ordinary_table() {
+    let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    let shipped = mibz2::FALLBACK_CROSSOVER;
+    let z = text().repeat(8);
+    mibz2::set_fallback_crossover(shipped);
+    assert_eq!(hits(&z, 1), (0, 0));
+    assert_eq!(hits(&z, 2), (0, 0));
+    eprintln!("10 threads: {:?} blocks", hits(&z, 10));
+    mibz2::set_fallback_crossover(usize::MAX);
+    assert_eq!(hits(&z, 10), (0, 0));
+}
+
 #[test]
 fn damaged_text_is_refused_alike_in_every_api() {
     let _one = ONE.lock().unwrap_or_else(|e| e.into_inner());
+    mibz2::set_fallback_crossover(0);
     let z = text();
     let mut x = 0x9e37_79b9_7f4a_7c15u64;
     for case in 0..24 {

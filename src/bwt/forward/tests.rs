@@ -3,6 +3,7 @@
 use std::cell::Cell;
 use std::io::Write;
 
+use super::load;
 use super::{NMAX, NMIN, TILES, TOTAL_U32, WIDTH};
 use crate::block::{self, CompactItem, CompactSymbols, SymBuf};
 use crate::bwt::{InverseBwt, OpenCells, Segmented};
@@ -382,4 +383,36 @@ fn forward_fallback_gives_the_ordinary_errors() {
         built += same(&bad, 2);
     }
     assert!(!ready() || built > cases / 2, "{built} of {cases}");
+}
+
+/// The sum decides, whoever holds it: this block alone is under the crossover, beside enough others
+/// it is over, and an inversion that ends or unwinds takes its rows out
+#[test]
+fn forward_fallback_starts_at_the_crossover() {
+    let mut rng = Rng(7);
+    let k = Kernels::detect();
+    let b = symbols(&column(&mut rng, NMAX, 60, 6, true));
+    let mut r = Runs::default();
+    let mut tiled = |b: &CompactSymbols| {
+        assert_eq!(front_compact(b, &mut r, k), Ok(NMAX));
+        r.tiles(NMAX).is_some()
+    };
+    // (far from the rows that other tests' threads hold just now)
+    let far = 1 << 40;
+    load::AT.set(Some(far + NMAX));
+    assert!(!tiled(&b));
+    let others = load::enter(far);
+    assert_eq!(tiled(&b), ready());
+    drop(others);
+    assert!(!tiled(&b));
+    let unwound = std::panic::catch_unwind(|| {
+        let _others = load::enter(far);
+        panic!("a worker's");
+    });
+    assert!(unwound.is_err() && !tiled(&b));
+    // a stream of small blocks never asks for the tiles
+    load::AT.set(Some(0));
+    assert!(!load::crosses(NMIN - 1) && load::crosses(NMIN));
+    load::AT.set(None);
+    const { assert!(load::CROSSOVER_ROWS > 2 * NMAX) };
 }

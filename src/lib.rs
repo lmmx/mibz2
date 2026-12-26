@@ -90,6 +90,13 @@ pub mod bits;
 pub mod block;
 pub mod bwt;
 mod cells;
+/// Bench arms and tests: the rows of concurrent fallback inversions from which a block takes the
+/// forward table, for this process (0 always, `usize::MAX` never)
+#[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+#[doc(hidden)]
+pub use bwt::forward::load::{
+    set_crossover as set_fallback_crossover, CROSSOVER_ROWS as FALLBACK_CROSSOVER,
+};
 #[cfg(feature = "kernel-hits")]
 #[doc(hidden)]
 pub mod kernel_hits;

@@ -25,6 +25,8 @@
 
 use super::{prefetch, SegScratch, PF_L1};
 
+pub(crate) mod load;
+
 /// The most rows of a block, bzip2's own limit. (Under Miri this, the next two, `LINES` and `S`
 /// are small, so that a block it can interpret has many tiles.)
 pub(crate) const NMAX: usize = if cfg!(miri) { 16_384 } else { 900_000 };
