@@ -1,0 +1,51 @@
+ab b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18 source order and worker cap checked
+caller id, user and system fields, order, flags and tick conversion verified
+rust-src 1.99.1 verified. Scanner joins explicitly. Epoch handles dropped. Same benchmark clocks.
+
+# bench-release-decode-parallel-x4/20261225T233119Z-004d9c30673c pin 004d9c30673c9481c5c61aa607afa5068c3df702 sha256 355dee144106626d681d281cb198038cdf3a4dffdaecf930e319f7aebf2a3b83
+wikidata 10 nominal negative 0 charged_lo/10 hi/10 3.2353 6.9777 physical_hi/10 caller nine 34.9133 34.9133 median_post_envelope 37.4188
+wikidata 10 loose negative 0 charged_lo/10 hi/10 1.1353 8.0777 physical_hi/10 caller nine 36.4040 36.4040 median_post_envelope 42.4188
+wikidata 20 nominal negative 0 charged_lo/10 hi/10 3.1169 6.9595 physical_hi/10 caller nine 35.0942 35.0942 median_post_envelope 37.5214
+wikidata 20 loose negative 0 charged_lo/10 hi/10 1.0169 8.0595 physical_hi/10 caller nine 36.3110 36.3110 median_post_envelope 42.5214
+wikidata-x4 10 nominal negative 0 charged_lo/10 hi/10 3.9255 6.6858 physical_hi/10 caller nine 114.7766 96.9905 median_post_envelope 100.1654
+total_R 0 physical_hi/10 6.6858 median_pack_floor 119.0484 displayed_saving_ceiling 6.7191 max_saving_with_rounding 6.7196
+total_R 1 physical_hi/10 6.7858 median_pack_floor 118.9484 displayed_saving_ceiling 6.8191 max_saving_with_rounding 6.8196
+total_R 9 physical_hi/10 7.5858 median_pack_floor 118.1484 displayed_saving_ceiling 7.6191 max_saving_with_rounding 7.6196
+total_R 45 physical_hi/10 11.1858 median_pack_floor 114.5484 displayed_saving_ceiling 11.2191 max_saving_with_rounding 11.2196
+total_R 90 physical_hi/10 15.6858 median_pack_floor 110.0484 displayed_saving_ceiling 15.7191 max_saving_with_rounding 15.7196
+target requires uniform cap at least 351.6830 if shared over nine 39.0759
+caller-only floor 10.9599 nine-envelope floor 32.0520 above target False
+wikidata-x4 10 loose negative 0 charged_lo/10 hi/10 1.8255 7.7858 physical_hi/10 caller nine 117.2766 102.5905 median_post_envelope 105.1654
+total_R 0 physical_hi/10 7.7858 median_pack_floor 117.9484 displayed_saving_ceiling 7.8191 max_saving_with_rounding 7.8196
+total_R 1 physical_hi/10 7.8858 median_pack_floor 117.8484 displayed_saving_ceiling 7.9191 max_saving_with_rounding 7.9196
+total_R 9 physical_hi/10 8.6858 median_pack_floor 117.0484 displayed_saving_ceiling 8.7191 max_saving_with_rounding 8.7196
+total_R 45 physical_hi/10 12.2858 median_pack_floor 113.4484 displayed_saving_ceiling 12.3191 max_saving_with_rounding 12.3196
+total_R 90 physical_hi/10 16.7858 median_pack_floor 108.9484 displayed_saving_ceiling 16.8191 max_saving_with_rounding 16.8196
+target requires uniform cap at least 340.6830 if shared over nine 37.8537
+caller-only floor 8.4599 nine-envelope floor 26.4520 above target False
+wikidata-x4 20 nominal negative 0 charged_lo/10 hi/10 4.2031 7.5961 physical_hi/10 caller nine 115.5859 98.2819 median_post_envelope 100.4532
+total_R 0 physical_hi/10 7.5961 median_pack_floor 118.4263 displayed_saving_ceiling 7.5957 max_saving_with_rounding 7.5962
+total_R 1 physical_hi/10 7.6961 median_pack_floor 118.3263 displayed_saving_ceiling 7.6957 max_saving_with_rounding 7.6962
+total_R 9 physical_hi/10 8.4961 median_pack_floor 117.5263 displayed_saving_ceiling 8.4957 max_saving_with_rounding 8.4962
+total_R 45 physical_hi/10 12.0961 median_pack_floor 113.9263 displayed_saving_ceiling 12.0957 max_saving_with_rounding 12.0962
+total_R 90 physical_hi/10 16.5961 median_pack_floor 109.4263 displayed_saving_ceiling 16.5957 max_saving_with_rounding 16.5962
+target requires uniform cap at least 345.4622 if shared over nine 38.3847
+caller-only floor 10.3118 nine-envelope floor 27.1305 above target False
+wikidata-x4 20 loose negative 0 charged_lo/10 hi/10 2.1031 8.6961 physical_hi/10 caller nine 118.0859 103.8819 median_post_envelope 105.4532
+total_R 0 physical_hi/10 8.6961 median_pack_floor 117.3263 displayed_saving_ceiling 8.6957 max_saving_with_rounding 8.6962
+total_R 1 physical_hi/10 8.7961 median_pack_floor 117.2263 displayed_saving_ceiling 8.7957 max_saving_with_rounding 8.7962
+total_R 9 physical_hi/10 9.5961 median_pack_floor 116.4263 displayed_saving_ceiling 9.5957 max_saving_with_rounding 9.5962
+total_R 45 physical_hi/10 13.1961 median_pack_floor 112.8263 displayed_saving_ceiling 13.1957 max_saving_with_rounding 13.1962
+total_R 90 physical_hi/10 17.6961 median_pack_floor 108.3263 displayed_saving_ceiling 17.6957 max_saving_with_rounding 17.6962
+target requires uniform cap at least 334.4622 if shared over nine 37.1625
+caller-only floor 7.8118 nine-envelope floor 21.5305 above target False
+ab b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18 source order and worker cap checked
+caller id, user and system fields, order, flags and tick conversion verified
+
+# bench-front-ranks-adopt-i9/20261225T004234Z-21115bc3d440 pin 21115bc3d4400290bd5f465c7b2c7987d012da1b sha256 c395d98d7e4c362421bf5bce50952fe64122189111de6e6ef8c00d0f1dd25ca8
+648 rows, 27 child-wall comparisons reproduced. 12 input and output references matched.
+x4 historical signed. CPU saving is per place. Crossover allowances in worker-ms.
+default 10 wall_saved 10.4570 nominal 7.7283 13.9940 loose 4.5283 17.1940 nominal_majority True loose_positive True excess_R_at_half 24.9978 -7.0022 excess_R_at_zero 77.2828 45.2828
+jcc32 10 wall_saved 11.3587 nominal 8.4653 14.6441 loose 5.2653 17.8441 nominal_majority True loose_positive True excess_R_at_half 27.8600 -4.1400 excess_R_at_zero 84.6533 52.6533
+default 20 wall_saved 10.5614 nominal 8.2008 14.2499 loose 5.0008 17.4499 nominal_majority True loose_positive True excess_R_at_half 29.2005 -2.7995 excess_R_at_zero 82.0076 50.0076
+Original Wikidata payloads checked/negative nominal/negative loose 240 0 0

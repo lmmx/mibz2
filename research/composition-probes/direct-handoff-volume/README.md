@@ -12,7 +12,7 @@ what we can say about idle capacity inside the API. The first test
 removes work at a handoff inside the decoder.
 
 * [The caller's ticks](CALLER.md) bound the hole from below. The
-  [worker exit correction](EXIT-RULE.md) separates CPU charged to
+  [worker exit correction](EXIT.md) separates CPU charged to
   decoding from CPU physically inside the API.
 * [Replaying the queue](DISPATCH.md) at historical block prices
   separates the ordered prefix, last plans and draining writes.
@@ -81,7 +81,21 @@ head, PR and independent review.
 
 ## Further accounting
 
-[Subtracting the caller](CALLER.md) gives a lower limit as well.
-The release's ×4 median uncovered capacity at ten lies between
-3.93 and 6.69 ms per place under the stated accounting assumptions.
-This includes every reason that a worker did not consume CPU.
+The [earlier handoff](BOUNDARY.md) saved 7.47% of default ×4 API
+time on the older i9 pair, 3.92% on whole-process wall. The effect
+grew with the number of blocks. The [historical spread](RESOLUTION.md)
+shows why much smaller changes can be hard to distinguish in twelve
+pairs. [The signed clock analysis](EXIT.md) gives 3.93–6.69 ms per
+place after counting CPU charged to the release call. An unknown share
+of worker cleanup could finish after return.
+
+## State at 06:21 UTC, 26 December
+
+[Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
+is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
+The repository's exact-head checks validated 24 applicable jobs
+and omitted eight by path at policy `a60552acc7de`. The registered
+recipe passed [validation](https://github.com/lmmx/mibz2/actions/runs/51904095480).
+An independent verdict is still required before a workstation request.
+No timing attempt so far. The [worker reuse comparison](T-CHECKS.md)
+and [admission comparison](admission/README.md) remain separate.
