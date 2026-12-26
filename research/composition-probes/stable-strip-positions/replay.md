@@ -45,3 +45,32 @@ The front trace is a concatenation of little-endian u32 arrays
 `n,m,mark,ns,thin[256],thick[256],rows[256],strip[3*ns]` for all
 direct attempts in ascending block order. The census writer appends.
 Use an absent path for each invocation.
+
+## First comparison
+
+```sh
+bash "$P/distinct.sh" "$W"
+for L in D J; do
+    python3 -B "$P/build.py" "$W" w1 sim "$L"
+    "$W/bin/w1-sim-$L" visit "$W/wiki.bz2" "$W/wiki.raw" 0 217
+    bash "$P/simulate.sh" "$W" w1 "$L" 217
+done
+python3 -B "$P/profile.py" "$W" w1 217 117 "$W/W1"
+python3 -B "$P/score.py" "$W/W1"
+for arm in stock w1; do
+    for L in D J; do
+        python3 -B "$P/build.py" "$W" "$arm" worker "$L"
+        for split in train held distinct; do
+            bash "$P/worker.sh" "$W" "$arm" "$L" "$split"
+        done
+    done
+done
+python3 -B "$P/score.py" "$W/W1" --work "$W" --arm w1
+```
+
+The worker export puts boundaries only on plan and finish. Its held
+slice scans past blocks 0 to 216 and skips their plans and finishes.
+The first held byte comes from the independent P0 stock count. Each
+slice starts with a new worker, so neither the prefix nor previous
+runs warm the held buffers. The original decision still counts every
+file block. The separate h06 oracle log is in [distinct.txt](results/distinct.txt).

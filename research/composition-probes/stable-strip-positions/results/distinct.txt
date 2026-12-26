@@ -1,0 +1,6 @@
+h06: 142 whole blocks (bits 147976..100223872), 0 streams ended, 122400000 bytes decoded, every block CRC checked: identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+142 blocks, 122400000 bytes, 0 windows failed
+4d2214a57bd3e021d6eb129911156b94847b1c6b205867048c740f5b5f2f2871  c06full.bin
+af890c279ae1bacc40bc98c75aea0a34c16cb579c7c041fd0b358aecce9ea709  h06.bin
+0b33ed223416946cc086ec44be91cea7acc9a8afa1aa119670ea6d884bc7ee69  h06.bz2
+a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3  h06.raw

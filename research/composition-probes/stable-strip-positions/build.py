@@ -37,6 +37,26 @@ def outline(src):
             change(src, path, fn, "#[inline(never)]\n" + fn)
 
 
+def worker(src):
+    # Only the two worker boundaries. Skip a prefix without running its
+    # plan or finish. Validate the independently counted byte offset.
+    path = "src/placed/contiguous.rs"
+    for fn in ["    fn plan(", "    fn finish("]:
+        change(src, path, fn, "#[inline(never)]\n" + fn)
+    change(src, path,
+           "let (mut at, mut seen, mut programs) = (0, 0, 0);",
+           """let offset: usize = match range.start {
+        0 => 0,
+        217 => 105_300_074,
+        _ => panic!("unexpected first block"),
+    };
+    let (mut at, mut seen, mut programs) = (offset, 0, 0);""")
+    change(src, path, "        if i >= range.end {",
+           "        if i < range.start { continue; }\n        if i >= range.end {")
+    change(src, path, '{at} prefix bytes checked");',
+           '{} bytes checked", at-offset);')
+
+
 def fallback(src):
     change(src, "src/open.rs", """            k.avx2,
         );
@@ -82,6 +102,8 @@ def export(src, mode, arm):
         assert pack.wait() == 0
     if mode != "whole":
         append(src, "src/placed/contiguous.rs", "visit.rs")
+        if mode == "worker":
+            worker(src)
         if mode == "rle":
             import p3
             p3.diagnose(src, change, append)
@@ -107,7 +129,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("arm")
-    parser.add_argument("mode", choices=["whole", "visit", "census", "sim", "fallback", "rle"])
+    parser.add_argument("mode", choices=["whole", "visit", "census", "sim", "fallback", "rle", "worker"])
     parser.add_argument("layout", choices=["D", "J"])
     parser.add_argument("--export-only", action="store_true")
     args = parser.parse_args()

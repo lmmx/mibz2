@@ -74,14 +74,16 @@ def sha(data):
     return hashlib.sha256(data).hexdigest()
 
 
-def code(work, name, label):
+def code(work, name, label, plain=False):
     text = (work / (name + ".asm")).read_text()
     groups = re.split(r"\n(?=[0-9a-f]{16} <)", text)
     hot = []
+    wire = ("wire_fwd_edges_plain_avx2::<1008, 1024>" if plain else
+            "wire_fwd_edges_aa::<1008, 1024>")
     for fn, keys in {
         "ranks::front": ["%ymm", "vpshufb", "tzcnt"],
         "eliminate_narrow_bm8_avx2": ["%ymm"],
-        "wire_fwd_edges_aa::<1008, 1024>": ["%xmm"],
+        wire: ["%ymm"] if plain else ["%xmm"],
         "rank_nodes_from_edges": [],
         "run_out_u16_const_bits::<17, 12>": [],
         "run_out_u16_const_bits::<18, 12>": [],
@@ -113,12 +115,17 @@ def main():
     p.add_argument("--layouts", default="DJ")
     a = p.parse_args()
     raw, parts, audit, hashes = [], [], [], []
+    if a.arm == "w1":
+        LABEL["capture"] += "::<true>"
+        LABEL["edit"] += "::<true>"
+        del LABEL["wire-aa"]
+        LABEL["wire-plain"] = "::wire_fwd_edges_plain_avx2::<1008, 1024>"
     for layout in a.layouts:
         name = f"{a.arm}-sim-{layout}"
         stem = f"{name}-{a.input}-{a.end}"
         check = (a.work / f"{stem}.check").read_text()
         assert f"{a.end} blocks, " in check, check
-        audit += code(a.work, name, layout)
+        audit += code(a.work, name, layout, plain=a.arm == "w1")
         cg = a.work / f"{stem}.cg"
         names, totals = arcs(cg)
         hashes.append([layout, sha((a.work / "bin" / name).read_bytes()),
