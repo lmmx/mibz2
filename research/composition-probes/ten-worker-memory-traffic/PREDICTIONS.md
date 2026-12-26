@@ -1,79 +1,137 @@
-# Predictions and frozen decision rule: `ten-worker-memory-traffic` (i9 comparison)
+# The page tape kept apart, and what the decoder moves through memory: one registered i9 run
 
-Frozen before any i9 measurement of `0.5.38` (`a60552acc7deef25c68515f50932acc87cb3634f`) or `a2.patch`.
-Research only: no `src/` change, no release decision, no queue row appended here.
+`bench-ten-worker-memory-traffic-i9`, frozen on 26 December 2026 before any i9 measurement of either source.
+This replaces the first registration in this pull request (head `edb29e8a`), which never ran and has no data.
+[What changed and why](#what-changed-from-the-first-registration) is at the end. The predictions and the four
+outcomes are the first registration's, unchanged.
 
-## 1. Question
+## Questions
 
-On the physical i9-10900K (Comet Lake-S, 10C/20T, 32 KiB L1d / 256 KiB L2 per core, 20 MiB shared L3),
-running fresh-output `mibz2::decode_parallel` on `wikidata-x4.bz2` (838,800,784 decoded bytes):
+1. **Does A2 make the call faster?** Public Rust `decode_parallel` into a fresh output, Wikidata x4 (838,800,784
+   bytes), 10 threads, any CPU of the i9-10900K.
+2. **What does the decoder move through memory now?** Reads and writes at the memory controller during that call,
+   for the v0.5.38 tag, for the master A2 applies to, and for A2. The last such figure, 3.46 GB, is v0.5.35's.
+   This answer stands whatever happens to A2.
 
-1. **Current traffic baseline:** What are `0.5.38`'s actual wall time (`call_ms`), `getrusage` (`user_us`,
-   `sys_us`, `minflt`, `maxrss_kb`), core PMU (`llc_miss`, `offcore_rfo`, `l2rq_rfo_miss`, `stall_mem`),
-   and machine-wide memory-controller bytes (`uncore_imc/data_reads/` + `uncore_imc/data_writes/`) at
-   10 unpinned threads (and, diagnostically, at 8 threads on 8 physical cores)?
-2. **Intervention (`A2` = `a2.patch`):** Separating `Program::tape` from `Buffer::pre` (monotonic
-   `reserve_exact`, never swapped with `s.ll`) and copying small `mtf_compact` outputs (`n <= 64 KiB`)
-   into `buf.pre` removes **133.65 MB** of repeated `memset` zero-fill at 10 workers (and **202.9 MB**
-   at 1 worker), **-50.22M `Ir` (-2.15%)**, **-50.33M `Dw` (-17.6%)**, **-190.1 MB/x4** of `256 KiB` L2
-   write misses, and **-68.6 MB/x4** of `2 MiB` L3-share write misses in deterministic simulation, while
-   lowering `peak_pending_cap_bytes` from **41.06 MB** to **24.77 MB**. Does it cut **both** wall time
-   **and** measured DRAM traffic on the i9-10900K without regressing guards or peak RSS?
+## The arms
 
-## 2. Exact contract
+| name | source |
+|---|---|
+| `base` | `a60552acc7de`, master just after the 0.5.38 release |
+| `A2` | the same with [a2.patch](a2.patch), sha256 `e2a43b27fb67…`, whose `src/` is git tree `9cea002899e5…` |
+| `v0.5.38` | the release tag, `d89d109f5d5f` |
 
-- **Baseline (`base`):** unmodified `git archive a60552acc7deef25c68515f50932acc87cb3634f` (v0.5.38).
-- **Candidate (`A2`):** same pin + `a2.patch` (SHA-256 `eddcc0c659273a05fa8bf698bc0cbc49e7b45604f8738ab1b9f225d6dd31a69f`),
-  14 lines of safe Rust (`src/open/out_tail_tour/program.rs` + `src/placed/contiguous.rs`).
-- **Build:** `rustc 1.99.1`, `cargo build --locked --release`, default features.
-- **Primary input:** `wikidata-x4.bz2` (4x `corpora/wikidata.bz2`, SHA-256
-  `0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e`, 838,800,784 decoded bytes,
-  FNV-1a-64 `d5cc8377f4962d85`).
-- **Process boundary:** one fresh subprocess per call; output kept live (`--keep`) until after wall,
-  `getrusage`, and `perf stat` brackets close. Output digest verified outside the timing/counter phases
-  (and on one verified check per arm).
-- **Design (one attempt):**
-  - `time` phase: 12 paired rotated rounds of `{base, A2}` at 10 threads unpinned on `wikidata-x4.bz2`,
-    plus 6 paired rounds of `base` and `A2` on `wikidata.bz2` (x1, 10 threads) and `text.bz2` (guard,
-    if present), and 6 rounds of `base` at 8 threads unpinned (diagnostic only, different route noted).
-  - `imc` phase: 6 paired rotated rounds of `{base, A2}` at 10 threads unpinned on `wikidata-x4.bz2`
-    under `perf stat -a --delay=-1 --control fifo` counting `uncore_imc/data_reads/` and
-    `uncore_imc/data_writes/` **together with `call_ms` in the same bracket**, plus 3 diagnostic rounds
-    of `base` at 8 threads.
-  - `count` phase: 3 paired rotated rounds of `{base, A2}` at 10 threads unpinned on `wikidata-x4.bz2`
-    per unmultiplexed group (`priv`, `rfo`, `llc`, `stall`, each <=3 programmable events).
+**`base` is not 0.5.38.** It also has #4027, which gives the streaming reader the front that writes Open's first pass
+and changes four lines of `placed/contiguous.rs`. A2 is judged against `base` only. The tag is there so that
+"0.5.38's traffic" is measured on 0.5.38.
 
-## 3. Predictions (registered before any i9 data)
+A2 gives a captured block's page tape its own allocation instead of the buffer that other blocks swap with their
+decoder's, and lets a block of at most 65,536 rows copy its rows out instead of handing over a block-sized buffer. On
+x4 at ten workers this removes 133.65 of the 153.62 MB that are zeroed only to be written again ([LEDGER.md](LEDGER.md)).
+It is safe Rust, and the kernels are the same: the disassembly of the five hot functions has equal instruction counts.
 
-| Quantity | Prediction | Range |
+## The run
+
+Every call is a new process, after a 2 s pause and 100 ms with all CPUs spinning, as in the release bench. The clock stops
+before the output is freed. All outputs are hashed first, every build, arm and file, outside the timing.
+
+| phase | cell | arms | paired rounds |
+|---|---|---|---:|
+| time | x4, 10 threads, default build | base, A2 | 96 |
+| time | x4, 10 threads, branches kept inside 32-byte lines (`jcc32`) | base, A2 | 96 |
+| time | text (55.6 MB) | base, A2 | 96 |
+| time | x1; `random`; `records`; `runs`; `pattern` | base, A2 | 48 each |
+| time | 3,532 distinct Wikidata blocks (2.67 GB) | base, A2 | 24 |
+| time | x4, 8 threads, diagnostic | base | 12 |
+| memory controller, with the time of the same call | x4, 10 threads | base, A2, v0.5.38 | 24 |
+| memory controller, diagnostic | x4, 8 threads | base | 6 |
+| core counters, four groups, diagnostic | x4, 10 threads | base, A2 | 6 each |
+
+Guards run at 10 threads in the default build. The time cells are interleaved round by round, so drift falls on all of
+them alike, and the two arms of a pair run one after the other in alternating order. One whole round is run first and
+thrown away. [plan.py](plan.py) holds this table for the runner and the scorer both. About 1,200 calls, 65 minutes, one attempt, no repeat.
+
+### Why 96 rounds
+
+[power.py](power.py) takes the spread of paired rounds from the thirteen earlier pairs of arms measured this way on the i9
+([data/power.md](data/power.md)): the standard deviation is 3.0% pooled and 4.3% at worst.
+
+| paired rounds | 95% half-width | chance to read a true 0.978 below 0.990 | chance to read a true 0.990 below 1 |
+|---:|---:|---:|---:|
+| 12, as first registered | 1.93% | 24% | 18% |
+| 48 | 0.88% | 78% | 62% |
+| **96** | **0.62%** | **97%** | **89%** |
+
+At the worst spread, 96 rounds give 77% and 61%. Text needs as many: over 6 rounds its interval would have been about 5% wide
+each way, so its limit of 1.020 would have failed by noise alone.
+
+## Predictions
+
+| quantity | prediction | range |
 |---|---|---|
-| `base` `0.5.38` x4 10T `call_ms` median | 126 ms | 120 to 132 ms |
-| `base` `0.5.38` x4 10T IMC total (`read + write`, decimal GB) | 3.15 GB | 2.70 to 3.60 GB |
-| `A2 / base` x4 10T `call_ms` geometric mean paired ratio | 0.978 | 0.955 to 0.998 |
-| `A2 - base` x4 10T IMC total (`read + write`, MB) | -110 MB | -260 to +10 MB |
-| `A2 - base` x4 10T `user_us` (core-ms) | -25 ms | -50 to -5 ms |
-| `A2 / base` x4 10T `maxrss_kb` ratio | <= 1.00 | 0.97 to 1.02 |
-| `A2 / base` `text.bz2` 10T `call_ms` ratio | 1.000 | 0.985 to 1.015 |
+| `base`, x4, median | 126 ms | 120 to 132 |
+| `base`, x4, memory traffic | 3.15 GB | 2.70 to 3.60 |
+| `A2 / base`, x4 wall, each layout | 0.978 | 0.955 to 0.998 |
+| `A2 - base`, x4 memory traffic | -110 MB | -260 to +10 |
+| `A2 - base`, x4 user time over all cores | -25 ms | -50 to -5 |
+| `A2 / base`, x4 peak memory | at most 1.00 | 0.97 to 1.02 |
+| `A2 / base`, text wall | 1.000 | 0.985 to 1.015 |
+| added now: `v0.5.38 - base`, x4 memory traffic | 0 MB | -60 to +60 |
+| added now: `A2 / base`, x1 and distinct wall | 0.985 | 0.960 to 1.005 |
+| added now: `A2 / base`, the other four guards | 1.000 | 0.980 to 1.020 |
 
-## 4. Frozen decision rule
+**0.978 is the hopeful end.** The zeroing it removes is 13.4 MB a worker, which at 10 to 15 GB/s is 0.9 to 1.3 ms of a 126 ms
+call, or 0.990 to 0.993. The rest of the 2.2% has to come from relief of the shared cache and the memory bus, which only this run can show.
 
-Applied mechanically by `score.py` to `counts.jsonl`:
+## The rule
 
-1. **Validity gates** (all required; failure => `INVALID`):
-   - Both arms decoded exact FNV-1a-64 (`d5cc8377f4962d85` on x4, `38e3c98a3b10adaa` on x1).
-   - At least 10 of 12 paired `time` rounds and 5 of 6 paired `imc` rounds succeeded without failure.
-   - All `imc` events show `enabled_pct >= 99.0`.
-   - `AnonHugePages` == 0 reported in `machine.txt` / untouched THP.
-2. **Primary verdicts** (paired log-ratio 95% t-interval for `A2 / base` on `time` `call_ms`, and paired
-   mean difference 95% t-interval for `A2 - base` on `imc` total decimal MB):
-   - **`ADOPT_CANDIDATE`:** `time` ratio 95% CI upper bound `< 0.990` (at least 1% wall gain resolved),
-     `imc` total delta 95% CI upper bound `< -25.0 MB` (or `<= +25.0 MB` if `time` CI upper `< 0.975`),
-     `maxrss_kb` median ratio `<= 1.020`, and (if run) `text.bz2` `call_ms` ratio 95% CI upper `<= 1.020`.
-   - **`TRAFFIC_ONLY`:** `imc` total delta 95% CI upper bound `< -25.0 MB`, `time` ratio CI overlaps
-     `[0.990, 1.010]` (traffic fell measurably without resolving >=1% wall gain).
-   - **`TIME_ONLY`:** `time` ratio 95% CI upper bound `< 0.990`, `imc` delta CI overlaps `[-25, +25] MB`.
-   - **`STOP`:** neither resolved benefit, or `time` ratio CI lower bound `> 1.005`, or `maxrss_kb` median
-     ratio `> 1.020`, or `text.bz2` CI lower bound `> 1.020`.
+[score.py](score.py) applies all of it. **The run is `INVALID`, and nothing is read, unless:**
 
-No same-pin retry; a failed, noisy, or inconclusive run stands. `base`'s measured traffic and time are
-recorded regardless of `A2`'s verdict to calibrate the `0.5.38` cost map.
+- each build, arm and file has exactly one verification, with the registered length and digest. A missing x1 record fails
+  like a wrong one;
+- every registered cell of the time and memory-controller phases has all its arms in at least five sixths of its rounds, x1
+  included, no round twice, and no cell that is not registered;
+- no timed decode failed, and each returned the registered length;
+- each memory-controller count carries an enabled percentage, a number of at least 99. An empty or missing one fails;
+- the machine reported 0 kB of `AnonHugePages` before the run with huge pages not always on, and every process reported
+  0 kB of its own with its output still held. A process that could not read its value fails.
+
+`run.sh` checks the counters, the CPUs and the machine's huge pages before it measures anything, and stops if they are not
+right. A core-counter group that cannot be read is named and left out: it decides nothing.
+
+**The outcome of the comparison** (default build, x4; intervals are 95%, Student t on paired log ratios or paired differences):
+
+- `STOP` if the wall ratio lies wholly above 1.005, or median peak memory above 1.020, or text wholly above 1.020;
+- `ADOPT_CANDIDATE` if the wall interval ends below 0.990, the traffic interval ends below -25 MB (or at most +25 MB when
+  wall ends below 0.975), and text ends at or below 1.020;
+- `TRAFFIC_ONLY` if traffic ends below -25 MB but wall is not resolved below 0.990;
+- `TIME_ONLY` if wall ends below 0.990 and the traffic interval reaches into [-25, +25] MB, with text as above;
+- `STOP` otherwise.
+
+**Whether it may ship** is a second reading, by [PERFORMANCE-POLICY](../../../docs/team/PERFORMANCE-POLICY.md) section 2,
+which asks for a gain beyond noise and not for one of 1%:
+
+- `OWNER` if any Wikidata cell, in either layout, lies wholly above 1; or another file lies wholly above 1 with an estimate
+  over 1.015; or peak memory is over 1.10 of the base's anywhere. Louis decides then;
+- `NO_GAIN` if x4 in the default build does not end below 1, or the `jcc32` estimate is not below 1;
+- `PASS` otherwise.
+
+`PASS` lets the production change go on to its ordinary gates: review, CI and CI's own bench. It merges nothing. Under any
+other reading it stays unmerged. With five small guards, one of them can cross its line by chance about one run in ten;
+that brings the decision to Louis and is not explained away.
+
+## What changed from the first registration
+
+| before | now |
+|---|---|
+| 12 paired rounds; a 24% chance to resolve the predicted gain | 96 |
+| no pause between calls; without one, unpinned pairs have spread up to four times as wide (`docs/notebook/2026-12-17-settle-zero-verdict.md`) | 2 s, and the pre-spin |
+| six timed x1 pairs promised, none run | 48 run and required |
+| a missing x1 verification passed | fails |
+| a missing enabled percentage was read as 100 | fails |
+| the huge-page gate was written and not checked | checked for the machine and in every process |
+| `base` called 0.5.38 | named for what it is; the tag is a third arm in the memory-controller phase |
+| one code layout | two |
+| text "if present"; no other guard | text required, with four more files and the distinct blocks |
+| `run.sh` alone, no recipe or bundle | a recipe that always bundles, with the machine code checked |
+| a2.patch of 14 added lines beside the old arguments | the production form: the old arguments are gone, same mechanism, 2,518.8 M against 2,519.4 M instructions on x1 |

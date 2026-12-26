@@ -62,6 +62,13 @@
    ],
    "builds": true
   },
+  "bench-ten-worker-memory-traffic-i9": {
+   "paths": [
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
+    "research/composition-probes/ten-worker-memory-traffic"
+   ],
+   "builds": true
+  },
   "bench-wide-symbol-front-i9": {
    "paths": [
     "research/composition-probes/wide-symbol-front-i9"

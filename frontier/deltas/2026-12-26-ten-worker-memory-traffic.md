@@ -1,9 +1,18 @@
-# `decoder-composition--ten-worker-memory-traffic`: 0.5.38 traffic ledger, `A2` reduction, and registered i9 comparison
+claim: decoder-composition--ten-worker-memory-traffic
+by: antigravity
+outcome: partial
+evidence: research/composition-probes/ten-worker-memory-traffic/LEDGER.md, PREDICTIONS.md, data/power.md; PR #4104
 
-- **Claim / session:** `decoder-composition--ten-worker-memory-traffic` (`4bf50fcc6a3c`), base `a60552acc7deef25c68515f50932acc87cb3634f` (v0.5.38).
-- **Status:** partial (research PR opened; i9 run registered, **not queued or signalled**; production `src/` untouched).
-- **Exact ledger & cache simulation:** On `wikidata-x4.bz2` (10 workers, 932 Open + 792 small blocks, 838,800,784 decoded bytes), `base` writes `153.62 MB` of `Program::record` `memset` zero-fill at 10w (`203.40 MB` equiv at 1w), allocates `328.15 MB` for `210.95 MB` of `OutQ16` payload, copies `36.21 MB` of `r.strips` into `edges`, keeps `43` live `Buffer`s (`peak_pending_cap = 41.06 MB`), and transfers `1,308/1,724` blocks across workers (`280.22 MB` live / `1,214.79 MB` cap). Deterministic Cachegrind simulation on `wikidata.bz2` (scaled x4) hits a sharp **2 MiB L3-share cliff**: `DLmw` jumps from `3.47M` (`888.1 MB/x4`) at `16 MiB` to `7.23M` (`1,851.6 MB/x4`, **+963.5 MB/x4**) at `2 MiB`, where one worker's active set (`~1.43 MiB`) plus one fresh output block (`0.88 MiB`) exceeds `2.0 MiB`. Full reconciliation with `0.5.35`'s `3.457 GB` i9 total and unexplained residuals are in `research/composition-probes/ten-worker-memory-traffic/LEDGER.md`.
-- **Surviving reduction (`A2`, `a2.patch`, SHA-256 `eddcc0c659273a05fa8bf698bc0cbc49e7b45604f8738ab1b9f225d6dd31a69f`):** 14 lines of safe Rust separating `Program::tape` (monotonic `reserve_exact`) from `Buffer::pre` (with `Program::finish_own`) and copying small `mtf_compact` outputs (`n <= 64 KiB`) into `buf.pre` instead of swapping a `900 KiB` `s.ll` into the shared buffer pool. Cuts: `sum_tape_zero_fill_bytes` `153.62 -> 19.96 MB` (-87.0% at 10w; `50.85 -> 0.51 MB`, -99.0% at 1w), `sum_tape_cap_bytes` `726.54 -> 374.98 MB` (-48.4%), `peak_pending_cap_bytes` `41.06 -> 24.77 MB` (-39.7%), `Ir` `-50.22M` (-2.15%), `Dw` `-50.33M` (-17.6%), `256 KiB DLmw` `-741.4K` (-189.8 MB/x4), and `2 MiB DLmw` `-267.9K` (-68.6 MB/x4). Exact output on `wikidata.bz2` (1w, `38e3c98a3b10adaa`) and `wikidata-x4.bz2` (10w, `d5cc8377f4962d85`), and 33/33 `out_tail_tour` + `contiguous` unit tests pass.
-- **Rejected variants:** shrinking `OutQ16` `CHUNK/STRIDE` (`496/512`, `240/256`, `112/128`) raised `Ir` (+4.97M to +40.24M) and misses; skipping `r.strips` copy (`C_nostrip`) raised `Ir` (+7.22M) and `2 MiB DLmw` (+46.9K); skipping `s.cuts` re-zero (`D_nocuts`, `D2`) raised `Ir` (+3.61M, +15.83M from an LLVM spill in `ranks::front`).
-- **Registered i9 comparison:** `research/composition-probes/ten-worker-memory-traffic/{PREDICTIONS.md,run.sh,tm_run.py,tm_probe.rs,score.py}` compares `base` (`a60552acc`, capturing `0.5.38`'s first i9 DRAM traffic reading at `W=10` and diagnostic `W=8`) against `A2` (`a2.patch`), measuring `call_ms`, `getrusage`, unmultiplexed core PMU, and `uncore_imc/data_reads/,uncore_imc/data_writes/` together under a frozen rule.
-- **Next action:** independent review of the PR/recipe; once approved, owner/authorized queue appends one row for `run.sh` (not queued or signalled here).
+# Ten workers zero 154 MB only to write it again: a separate page tape, registered for the i9
+
+**The waste.** On Wikidata x4 with ten workers, `decode_parallel` zeroes 153.62 MB of page tape that it then overwrites. The tape shares its buffer with blocks that swap theirs away, so it keeps coming back short and is zeroed to length again. In a cache simulation with each worker's 2 MiB share of the L3, one worker's working set and one block of output no longer fit together.
+
+**The change (A2).** The tape gets its own allocation, and a small block copies its rows out instead of handing over a block-sized buffer. Repeated zeroing falls to 19.96 MB and queued buffer capacity from 41.06 to 24.77 MB at ten workers. One worker runs 2.0% fewer instructions. It is safe Rust, the hot loops are identical, and eight files decode to the same bytes. None of this is a time.
+
+**Twelve variants were tried.** Smaller queue chunks, reading the strips in place and keeping the cuts table each cost more instructions than they saved.
+
+**The registration was replaced before any data.** The first one had 12 paired rounds and no pause between calls. From thirteen earlier pairs of arms on the i9, 12 rounds had a 24% chance to resolve the predicted 2.2%; 96 have 97%. Its scorer also let a missing x1 check or a missing counter percentage pass, never ran the x1 pairs it promised, and did not check huge pages. All of these now fail the run, with a test each. Its `base` was called 0.5.38 but is the master after it, so the tag is now measured too.
+
+**What's next.** Independent review of the exact head of #4104, then Louis's go-ahead, then one attempt. The production change is a separate pull request and does not merge before the result.
+
+incidents: none

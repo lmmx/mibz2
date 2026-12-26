@@ -1,7 +1,8 @@
-# Memory-traffic ledger and avoided-traffic ranking (`0.5.38`, `a60552acc`)
+# Memory-traffic ledger and avoided-traffic ranking (master after 0.5.38, `a60552acc`)
 
 Investigation: `decoder-composition--ten-worker-memory-traffic`
-Baseline pin: `a60552acc7deef25c68515f50932acc87cb3634f` (v0.5.38, default features including
+Baseline pin: `a60552acc7deef25c68515f50932acc87cb3634f` (master after the 0.5.38 release, not the tag: it also has
+#4027; below, "`0.5.38`" means this source. Default features including
 `front-ranks`, `settled-ranks`, `retained-ranks`, `out-scratch-flat`, `spell-inline-long`, `atlas-elim-bm8`,
 `atlas-settle-v6`, `atlas-magic-avx2`, `worker-kernel-stack`).
 Toolchain: `rustc 1.99.1`, Valgrind `3.22.0` (`--cache-sim=yes`).
@@ -126,4 +127,18 @@ cap from `mtf.rs:250`) swapping into `buf.pre`, raising `peak_pending_cap_bytes`
 - `sum_p2f_diff_cap_bytes`: **1,214.79 MB -> 651.23 MB (-46.4%)**
 
 Raw data: `data/census-x1-1w.json`, `data/census-x4-10w.json`, `data/census-A-x1-1w.json`,
-`data/census-A-x4-10w.json`, `data/variants.tsv`, `data/variants2.tsv`, `data/a2-d2.tsv`.
+`data/census-A-x4-10w.json`, `data/census-A2-summary.txt`, `data/variants.tsv`, `data/variants2.tsv`, `data/variants3.tsv`.
+
+## 5. The production form of A2
+
+The first `a2.patch` left the old scratch arguments in place beside the new tape. The registered one removes them and
+updates the tests; the mechanism is the same. One worker on `wikidata.bz2`, cachegrind with a 2 MiB last level, whole process:
+
+| source | instructions | data writes | last-level write misses |
+|---|---:|---:|---:|
+| `base` | 2,569,661,661 | 518,851,363 | 10,898,851 |
+| first `a2.patch` | 2,519,439,463 | 468,517,080 | 10,631,927 |
+| production form | 2,518,802,763 | 468,427,348 | 10,631,837 |
+
+These count the output's own first zeroing too, so the totals are above section 2's. Peak memory at ten workers, median of
+five processes on a 4-CPU VM: x4 935 to 932 MiB, x1 288 to 285, `random` 160 to 159, `records` 181 to 184, text 204 to 203.

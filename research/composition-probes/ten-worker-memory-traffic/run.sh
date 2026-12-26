@@ -1,96 +1,162 @@
 #!/usr/bin/env bash
-# ten-worker-memory-traffic: registered paired i9 comparison of 0.5.38 (a60552acc) vs A2 (a2.patch)
-# measuring wall time, rusage, core PMU, and uncore_imc DRAM traffic together.
-# Research only; no production src/ change, no queue row appended here.
+# bench-ten-worker-memory-traffic-i9 (PREDICTIONS.md, frozen before this recipe ran): the tape kept apart
+# from the shared buffers (a2.patch) against the master it applies to, timed in both code layouts, and
+# the memory-controller traffic of both and of the v0.5.38 tag. Research only: it changes nothing in src/.
+#
+#   run.sh            the full run on the i9 (about 65 minutes)
+#   run.sh validate   builds, scorer and protocol tests; no timing is read
 set -euo pipefail
 
 mode=${1:-run}
 here=$(cd "$(dirname "$0")" && pwd)
-PIN=a60552acc7deef25c68515f50932acc87cb3634f
-X1_SHA=82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
-PATCH_SHA=eddcc0c659273a05fa8bf698bc0cbc49e7b45604f8738ab1b9f225d6dd31a69f
-
-[ "$(sha256sum "$here/a2.patch" | cut -c1-64)" = "$PATCH_SHA" ] || { echo "a2.patch sha256 mismatch"; exit 1; }
-git cat-file -e "$PIN^{commit}" 2>/dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
-
+export RUSTUP_TOOLCHAIN=1.99.1
+unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
+BASE=a60552acc7deef25c68515f50932acc87cb3634f    # master after the 0.5.38 release (it has #4027, 0.5.38 has not)
+RELEASE=d89d109f5d5f2458df3f8b4fb45db764ed0a9d83 # the tag v0.5.38
+PATCH_SHA=e2a43b27fb675406ae29616afeb5d3fd9f656544f10dbf22e403f5abceab314f
+A2_SRC=9cea002899e51f1896e23695b660f14c573decad # git's tree id of src/ with a2.patch applied, the same as in the production change
+JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 W=$PWD/target/ten-worker-memory-traffic
 mkdir -p "$W"
 
-stage_arm() {
-  local name=$1 apply_patch=$2
-  local dir="$W/src-$name-${PIN:0:12}"
-  if [ ! -e "$dir/.staged" ]; then
-    rm -rf "$dir"
-    mkdir -p "$dir"
-    git archive "$PIN" | tar -x -C "$dir"
-    if [ "$apply_patch" = "1" ]; then
-      (cd "$dir" && git init -q && git apply "$here/a2.patch")
-    fi
-    cp "$here/tm_probe.rs" "$dir/examples/tm_probe.rs"
-    touch "$dir/.staged"
+for t in python3 cargo tar git objdump; do
+  command -v "$t" > /dev/null || { echo "$t is not installed"; exit 1; }
+done
+[ "$(sha256sum "$here/a2.patch" | cut -c1-64)" = "$PATCH_SHA" ] || { echo "a2.patch is not the registered one"; exit 1; }
+for p in $BASE $RELEASE; do
+  git cat-file -e "$p^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$p"
+done
+
+stamp=$(cat "$here/tm_probe.rs" "$here/a2.patch" | sha256sum | cut -c1-12)
+stage() { # NAME PIN [PATCH]
+  local d=$W/src-$1-$stamp
+  [ ! -e "$d/.staged" ] || return 0
+  rm -rf "$d"
+  mkdir "$d"
+  git archive "$2" | tar -x -C "$d"
+  if [ -n "${3:-}" ]; then
+    # its own repository, so that `git apply` takes these paths and no others
+    git -C "$d" init -q
+    git -C "$d" apply "$3"
+    git -C "$d" add src
+    [ "$(git -C "$d" rev-parse "$(git -C "$d" write-tree):src")" = "$A2_SRC" ] || { echo "src/ with a2.patch is not the registered tree"; exit 1; }
   fi
-  if [ ! -x "$dir/target/release/examples/tm_probe" ]; then
-    cargo build --locked --release --manifest-path "$dir/Cargo.toml" --example tm_probe > "$W/build-$name.log" 2>&1
-  fi
-  echo "$dir/target/release/examples/tm_probe"
+  cp "$here/tm_probe.rs" "$d/examples/"
+  touch "$d/.staged"
+}
+build() { # NAME LAYOUT
+  local flags=""
+  [ "$2" = default ] || flags=$JCC32
+  RUSTFLAGS=$flags cargo build -q --locked --release --manifest-path "$W/src-$1-$stamp/Cargo.toml" \
+    --target-dir "$W/build-$1-$2-$stamp" --example tm_probe > "$W/build-$1-$2.log" 2>&1 ||
+    { tail -20 "$W/build-$1-$2.log"; exit 1; }
+}
+exe() { echo "$W/build-$1-$2-$stamp/release/examples/tm_probe"; }
+
+stage base $BASE
+stage A2 $BASE "$here/a2.patch"
+stage v0.5.38 $RELEASE
+for l in default jcc32; do
+  build base $l
+  build A2 $l
+done
+build v0.5.38 default
+python3 -I - "$W/bins.json" "$(exe base default)" "$(exe A2 default)" "$(exe v0.5.38 default)" "$(exe base jcc32)" "$(exe A2 jcc32)" << 'PY'
+import json, sys
+names = ["default/base", "default/A2", "default/v0.5.38", "jcc32/base", "jcc32/A2"]
+json.dump(dict(zip(names, sys.argv[2:], strict=True)), open(sys.argv[1], "w"), indent=1)
+PY
+machine_code() {
+  for l in default jcc32; do
+    echo "== $l"
+    python3 -B -I "$here/machine_code.py" "$(exe base $l)" "$(exe A2 $l)"
+  done
 }
 
-BASE_BIN=$(stage_arm base 0)
-CAND_BIN=$(stage_arm A2 1)
-
-if [ "$mode" = "validate" ]; then
+if [ "$mode" = validate ]; then
   python3 -B -I "$here/score.py" --selftest
-  if [ -f corpora/wikidata.bz2 ]; then
-    b=$("$BASE_BIN" corpora/wikidata.bz2 2 --verify --keep)
-    c=$("$CAND_BIN" corpora/wikidata.bz2 2 --verify --keep)
-    python3 -I -c '
-import json, sys
-b, c = json.loads(sys.argv[1]), json.loads(sys.argv[2])
-assert b["fnv64"] == c["fnv64"] == "38e3c98a3b10adaa", (b, c)
-assert b["output_bytes"] == c["output_bytes"] == 209700196, (b, c)
-print("validate: exact x1 match", b["fnv64"])
-' "$b" "$c"
-  else
-    echo "corpora/wikidata.bz2 absent: builds and scorer verified"
-  fi
-  echo "validate-ten-worker-memory-traffic: OK"
+  machine_code
+  python3 -B -I "$here/test_run.py" "$W/bins.json" research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2
+  echo "validate-bench-ten-worker-memory-traffic-i9: builds, machine code, runner and scorer valid"
   exit 0
 fi
+[ "$mode" = run ] || { echo "usage: run.sh [validate]"; exit 2; }
 
-avail_kb=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
-[ "$avail_kb" -ge 6000000 ] || { echo "MemAvailable $avail_kb kB < 6 GB"; exit 1; }
+[ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "the checkout has local changes"; exit 1; }
+avail=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)
+[ "$avail" -ge 8000000 ] || { echo "MemAvailable $avail kB: the 2.67 GB output needs 8 GB free"; exit 1; }
 O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
 mkdir "$O"
+exec 3>&1 4>&2
 exec > >(tee -a "$O/console.log") 2>&1
+finish() {
+  rc=$?
+  exec 1>&3 2>&4
+  wait 2> /dev/null || true
+  cp "$W"/build-*.log "$W/bins.json" "$O/" 2> /dev/null || true
+  bash bench/bundle.sh "$O" || true
+  exit "$rc"
+}
+trap finish EXIT
 
-git rev-parse HEAD > "$O/commit.txt"
-echo "$PIN" > "$O/pin.txt"
-sha256sum "$here/a2.patch" "$BASE_BIN" "$CAND_BIN" | tee "$O/binaries.sha256"
+git rev-parse HEAD | tee "$O/commit.txt"
+printf 'base %s\nA2 %s + a2.patch %s\nv0.5.38 %s\n' $BASE $BASE $PATCH_SHA $RELEASE | tee "$O/pins.txt"
+{ rustc -vV; cargo -vV; } > "$O/toolchain.txt"
 {
-  echo "kernel: $(uname -r)"
+  uname -r
   grep -m1 'model name' /proc/cpuinfo
-  echo "thp enabled: $(cat /sys/kernel/mm/transparent_hugepage/enabled 2>/dev/null)"
+  echo "perf_event_paranoid: $(cat /proc/sys/kernel/perf_event_paranoid)"
+  echo "governor: $(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2> /dev/null)"
+  echo "no_turbo: $(cat /sys/devices/system/cpu/intel_pstate/no_turbo 2> /dev/null)"
+  echo "thp: $(cat /sys/kernel/mm/transparent_hugepage/enabled)"
   grep -E 'MemTotal|MemAvailable|AnonHugePages' /proc/meminfo
-  lscpu | grep -E 'Model name|Thread|Core|L1d|L2|L3|MHz'
+  echo "loadavg: $(cat /proc/loadavg)"
+  perf --version
+  lscpu
 } | tee "$O/machine.txt"
+sha256sum "$(exe base default)" "$(exe A2 default)" "$(exe v0.5.38 default)" "$(exe base jcc32)" "$(exe A2 jcc32)" | tee "$O/binaries.sha256"
+machine_code | tee "$O/machine-code.txt"
 
-probe=$(python3 -B -I "$here/tm_run.py" probe)
-echo "$probe" | tee "$O/probe.json"
-python3 -I -c '
+# Refused here, nothing has been measured: the instruments, the CPUs and the huge-page state.
+python3 -B -I "$here/tm_run.py" probe | tee "$O/probe.json"
+python3 -B -I - "$here" "$O/probe.json" << 'PY'
 import json, sys
-p = json.loads(sys.argv[1])
-ok = p["imc"] and all(p["groups"].get(g) for g in ("priv", "rfo", "llc", "stall"))
-sys.exit(0 if ok else 1)
-' "$probe" || { echo "perf missing required core or uncore_imc events: refusing to spend attempt"; exit 1; }
+sys.path.insert(0, sys.argv[1])
+import plan, tm_run
+p, m = json.load(open(sys.argv[2])), tm_run.machine()
+print(m)
+bad = [g for g in plan.COUNT_GROUPS if not p["groups"].get(g)] + ([] if p["imc"] else ["uncore_imc"])
+if bad: sys.exit(f"perf cannot count {bad}")
+if m["cpus"] < 20: sys.exit(f"{m['cpus']} CPUs allowed, not 20")
+if m["anon_huge_kb"] != 0: sys.exit(f"machine AnonHugePages is {m['anon_huge_kb']} kB, not 0")
+if "[always]" in m["thp"]: sys.exit("transparent huge pages are always on")
+PY
 
-[ -f corpora/wikidata.bz2 ] && [ "$(sha256sum corpora/wikidata.bz2 | cut -c1-64)" = "$X1_SHA" ] || { echo "missing/bad corpora/wikidata.bz2"; exit 1; }
-X4=$W/wikidata-x4.bz2
-[ -s "$X4" ] || cat corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 corpora/wikidata.bz2 > "$X4"
-TEXT_ARG=""
-[ -f research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2 ] && TEXT_ARG="--text research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2"
+C=$W/corpora
+mkdir -p "$C"
+if ! (cd "$C" && sha256sum --quiet -c "$here/corpora.sha256") 2> /dev/null; then
+  B=$W/tools-$stamp
+  cargo build -q --locked --release --manifest-path "$W/src-base-$stamp/Cargo.toml" --target-dir "$B" --example ab --example windows --example cut
+  dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
+  if [ "$(ls "$dir"/*.bin 2> /dev/null | wc -l)" = 0 ]; then
+    git fetch -q origin bench-data:refs/remotes/origin/bench-data && git archive origin/bench-data "$dir" | tar -x || true
+  fi
+  python3 bench/wikidata.py fetch bench/wikidata.json "$dir" > /dev/null
+  python3 bench/wikidata.py build bench/wikidata.json "$dir" "$B/release/examples/windows" "$C/wikidata.bz2" > "$O/windows.txt"
+  cat "$C"/wikidata.bz2 "$C"/wikidata.bz2 "$C"/wikidata.bz2 "$C"/wikidata.bz2 > "$C/wikidata-x4.bz2"
+  ddir=$(python3 -c 'import json; print(json.load(open("bench/wikidata-distinct.json"))["chunks_dir"])')
+  python3 bench/wikidata_distinct.py fetch bench/wikidata-distinct.json "$ddir" | tee "$O/distinct-source.txt"
+  python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$B/release/examples/cut" "$C/wikidata-distinct.bz2"
+  "$B/release/examples/ab" gen "$C" 16 > "$O/gen.txt"
+fi
+(cd "$C" && sha256sum -c "$here/corpora.sha256") | tee "$O/inputs.txt"
+python3 -I - "$C" "$O/corpora.json" << 'PY'
+import json, sys
+names = {"x4": "wikidata-x4", "x1": "wikidata", "distinct": "wikidata-distinct"} | {c: c for c in ("text", "random", "records", "runs", "pattern")}
+json.dump({k: f"{sys.argv[1]}/{v}.bz2" for k, v in names.items()}, open(sys.argv[2], "w"), indent=1)
+PY
 
-# shellcheck disable=SC2086
-python3 -B -I "$here/tm_run.py" run \
-  --out "$O/counts.jsonl" --base "$BASE_BIN" --cand "$CAND_BIN" \
-  --x4 "$X4" --x1 corpora/wikidata.bz2 $TEXT_ARG
+date -u +%FT%TZ | tee "$O/started.txt"
+python3 -B -I "$here/tm_run.py" run --out "$O/counts.jsonl" --bins "$W/bins.json" --corpora "$O/corpora.json"
+date -u +%FT%TZ | tee "$O/finished.txt"
 python3 -B -I "$here/score.py" "$O/counts.jsonl" | tee "$O/score.txt"
