@@ -1,0 +1,7 @@
+name = "CfeTablesProofs"
+version = "0.1.0"
+defaultTargets = ["CfeTablesProofs"]
+
+[[lean_lib]]
+name = "CfeTablesProofs"
+roots = ["Kraft", "Tables", "Headers", "Verify"]

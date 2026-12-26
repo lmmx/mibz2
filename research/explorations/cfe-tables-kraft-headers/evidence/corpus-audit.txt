@@ -1,0 +1,8 @@
+   Compiling cfe-tables-kraft-headers-twin v0.1.0 (/home/antigravity/peers/20261226T212810Z-c09be7-4/research/explorations/cfe-tables-kraft-headers/rust)
+    Finished `release` profile [optimized] target(s) in 1.74s
+     Running `/home/antigravity/peers/20261226T212810Z-c09be7-4/target/cfe-twin/release/corpus_audit /home/antigravity/shared-corpora/wikidata.bz2 /home/antigravity/shared-corpora/cargo.bz2 /home/antigravity/shared-corpora/librustc_driver.bz2 /home/antigravity/shared-corpora/text.bz2`
+file	blocks	tables	complete	incomplete	over	gt1024	max_cells	min_l	max_l	head_ok	head_fail	parity_err
+/home/antigravity/shared-corpora/wikidata.bz2	431	1796	1606	190	0	0	1024	1	20	431	0	0
+/home/antigravity/shared-corpora/cargo.bz2	39	234	234	0	0	0	332	1	17	39	0	0
+/home/antigravity/shared-corpora/librustc_driver.bz2	170	1020	1020	0	0	0	336	1	17	170	0	0
+/home/antigravity/shared-corpora/text.bz2	35	210	210	0	0	0	240	1	17	35	0	0

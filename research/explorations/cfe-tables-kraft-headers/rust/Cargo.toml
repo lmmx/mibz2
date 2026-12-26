@@ -1,0 +1,14 @@
+[package]
+name = "cfe-tables-kraft-headers-twin"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[dependencies]
+cfe-tables = { path = "../../compressed-front-end/tables", features = ["guard"] }
+cfe-lanes = { path = "../../compressed-front-end/lanes" }
+cfe-tables-with-lanes = { path = "../../compressed-front-end/tables/with-lanes" }
+cfe = { path = "../../compressed-front-end/cfe" }
+mibz2 = { path = "../../../../target/cfe-shipped/head" }
+
+[workspace]

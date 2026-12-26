@@ -1,0 +1,31 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/home/antigravity/peers/20261226T212810Z-c09be7-4/target/cfe-twin/debug/deps/cfe_tables_kraft_headers_twin-3a10ba45c157a8a4)
+
+running 6 tests
+
+thread 'tests::head_rs_lengths_tail_live_underflow_repro' (89960) panicked at /home/antigravity/peers/20261226T212810Z-c09be7-4/research/explorations/compressed-front-end/lanes/src/head.rs:65:9:
+attempt to subtract with overflow
+test tests::doc_vs_code_parts_does_not_refuse_oversubscribed_or_over1024 ... ok
+test tests::head_rs_malformed_headers_and_randomised ... ok
+test tests::lean_tables_layout_bare_wrap_twins ... ok
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+CONFIRMED head.rs:65,370 panic in debug build: attempt to subtract with overflow
+test tests::head_rs_lengths_tail_live_underflow_repro ... ok
+test tests::sharp_2294_and_12sym_2048_witnesses_in_all_builders ... ok
+kraft_twins: 50000 random (24915 incomplete, 12782 complete, 12303 over-subscribed) + 12 edge cases OK
+test tests::lean_kraft_and_cut_twins_edge_and_random ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 6.20s
+
+     Running unittests src/bin/corpus_audit.rs (/home/antigravity/peers/20261226T212810Z-c09be7-4/target/cfe-twin/debug/deps/corpus_audit-8e74c8dddeea3c8b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests cfe_tables_kraft_headers_twin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
