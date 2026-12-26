@@ -34,6 +34,14 @@ pub const MAX_OUTPUT_BYTES: usize = MAX_OUTPUT;
 /// rows limit the inverted input to RLE1, not the number of output bytes.
 const PER_BLOCK: usize = 1 << 20;
 
+/// The bytes past a block's rows that construction's work area holds (one inline word)
+#[cfg(feature = "out-scratch-flat")]
+const WORK_SLACK: usize = 16;
+/// A block of fewer rows is queued in a buffer of its own small size. Taking a recycled one
+/// would spread full-size tapes over every block in the look-ahead window, and trading
+/// buffers with the worker would make it supply itself a new one.
+const QUEUED_WHOLE_BELOW: usize = 64 << 10;
+
 /// Same disjoint probe intervals as `pooled::block_magics`. Check the
 /// metadata limit every 64 KiB even inside an adversarial stripe, before a
 /// list proportional to the entire input can be built. Include the caller.
@@ -120,9 +128,9 @@ impl Decoder {
         data: &[u8],
         bit: u64,
         level: u32,
-        buf: &mut Buffer,
+        recycled: impl FnOnce() -> Buffer,
         k: Kernels,
-    ) -> Option<Plan> {
+    ) -> Option<(Plan, Buffer)> {
         let mut br = Bits::at(item_window(data, bit), bit);
         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
             &mut br,
@@ -137,13 +145,22 @@ impl Decoder {
         if br.overran() {
             return None;
         }
+        // Only a block whose rows are counted, and many, takes a recycled buffer.
+        let queue = |n: usize| {
+            if n < QUEUED_WHOLE_BELOW {
+                return Buffer::default();
+            }
+            let mut buf = recycled();
+            #[cfg(feature = "out-scratch-flat")]
+            if let Some(prog) = buf.program.as_mut() {
+                prog.reset();
+            }
+            buf.settled_crc = None;
+            buf
+        };
         let s = &mut self.scratch;
-        #[cfg(feature = "out-scratch-flat")]
-        if let Some(prog) = buf.program.as_mut() {
-            prog.reset();
-        }
         let ptr = b.orig_ptr;
-        buf.settled_crc = None;
+        let mut buf;
         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
             if b.max_len >= 65_536 {
@@ -173,20 +190,28 @@ impl Decoder {
             if ptr as usize >= n {
                 return None;
             }
+            buf = queue(n);
             #[cfg(feature = "out-scratch-flat")]
             if n >= 65_536 {
+                // Construction reads no byte of its work area it has not written, and writes
+                // only part of it. Supplied lazily zeroed, the rest is never touched.
+                if s.rle.capacity() < n + WORK_SLACK {
+                    let rows = n.max(level as usize * 100_000);
+                    s.rle = crate::demand_zero::try_zeroed(rows + WORK_SLACK)?;
+                }
                 let program = buf.program.get_or_insert_with(Box::default);
                 if let Some(len) =
                     s.inverse
                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
                 {
                     self.syms = b.syms;
-                    return Some(Plan {
+                    let plan = Plan {
                         end: br.bit_pos(),
                         level,
                         len,
                         crc: b.crc,
-                    });
+                    };
+                    return Some((plan, buf));
                 }
             }
             buf.pre.reserve(n.saturating_sub(buf.pre.len()));
@@ -222,8 +247,13 @@ impl Decoder {
             if ptr as usize >= n {
                 return None;
             }
+            buf = queue(n);
             if s.inverse.invert_in_place(&mut s.ll, &s.counts, ptr) {
-                mem::swap(&mut buf.pre, &mut s.ll);
+                if n < QUEUED_WHOLE_BELOW {
+                    buf.pre.extend_from_slice(&s.ll);
+                } else {
+                    mem::swap(&mut buf.pre, &mut s.ll);
+                }
             } else {
                 s.inverse.invert(&s.ll, &s.counts, ptr, &mut buf.pre);
             }
@@ -233,12 +263,13 @@ impl Decoder {
             rle::plan(&buf.pre, &mut buf.runs, k).ok()?
         };
         self.syms = b.syms;
-        Some(Plan {
+        let plan = Plan {
             end: br.bit_pos(),
             level,
             len,
             crc: b.crc,
-        })
+        };
+        Some((plan, buf))
     }
 }
 
@@ -315,7 +346,7 @@ impl Buffer {
 }
 
 enum Work<'a> {
-    Plan(usize, Buffer),
+    Plan(usize),
     Finish(Buffer, &'a mut [u8], u32),
 }
 
@@ -372,7 +403,7 @@ impl<'a> Pool<'a> {
             if st.next < st.pending.len() && st.next - i < self.window {
                 let n = st.next;
                 st.next += 1;
-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
+                return Some(Work::Plan(n));
             }
             st = self.moved.wait(st).unwrap();
         }
@@ -388,8 +419,12 @@ impl<'a> Pool<'a> {
     ) -> Option<()> {
         while let Some(job) = self.take() {
             match job {
-                Work::Plan(i, mut buf) => {
-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+                Work::Plan(i) => {
+                    let recycled = || {
+                        let mut st = self.state.lock().unwrap();
+                        st.free.pop().unwrap_or_default()
+                    };
+                    let (plan, buf) = decoder.plan(data, bits[i], levels[i], recycled, k)?;
                     let mut st = self.state.lock().unwrap();
                     st.plans[i] = Some(plan);
                     st.pending[i] = Some(buf);
@@ -401,7 +436,9 @@ impl<'a> Pool<'a> {
                     if buf.finish(dst, k)? != stored {
                         return None;
                     }
-                    self.state.lock().unwrap().free.push(buf);
+                    if buf.pre.capacity() >= QUEUED_WHOLE_BELOW {
+                        self.state.lock().unwrap().free.push(buf);
+                    }
                 }
             }
         }
@@ -725,6 +762,40 @@ mod pooled_contiguous_tests {
             );
             assert!(candidates(&stream.repeat(2), workers).is_none());
         }
+    }
+
+    /// A small block between two programs leaves the recycled buffer, its tape and the
+    /// worker's own areas where they were: none is supplied twice.
+    #[test]
+    #[cfg(feature = "out-scratch-flat")]
+    fn small_blocks_leave_recycled_buffers_and_scratch_in_place() {
+        let big: &[u8] = include_bytes!("../open/out_tail_tour/program/fixtures/runs-185k.bz2");
+        let small = bzip2(&text(300), "-9");
+        let k = Kernels::detect();
+        let mut dec = Decoder::default();
+        let mut plan = |data: &[u8], held: Option<Buffer>| {
+            let asked = std::cell::Cell::new(0);
+            let recycled = || {
+                asked.set(asked.get() + 1);
+                held.unwrap_or_default()
+            };
+            let (plan, buf) = dec.plan(data, 32, 9, recycled, k).expect("plans");
+            let mut out = vec![0; plan.len];
+            assert_eq!(buf.finish(&mut out, k), Some(plan.crc));
+            // (the first block of a stream that may hold more)
+            assert!(crate::decode(data).unwrap().starts_with(&out));
+            (buf, asked.get(), dec.scratch.rle.as_ptr())
+        };
+        let (first, asked, work) = plan(big, None);
+        assert_eq!(asked, 1);
+        assert_ne!(first.program.as_ref().expect("a program").len, 0);
+        let tape = first.pre.as_ptr();
+        let (runt, asked, _) = plan(&small, None);
+        assert_eq!(asked, 0, "a small block asks for no recycled buffer");
+        assert!(runt.pre.capacity() < QUEUED_WHOLE_BELOW);
+        let (again, asked, same_work) = plan(big, Some(first));
+        assert_eq!(asked, 1);
+        assert_eq!((again.pre.as_ptr(), same_work), (tape, work));
     }
 
     #[test]

@@ -11,6 +11,8 @@ use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES}
 use crate::{crc, Kernels};
 
 const TILE: usize = 32 << 10;
+/// A full block's rows: `capture` refuses a block of more, or a tape of more bytes than rows
+const FULL_ROWS: usize = 900_000;
 
 /// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
 /// test can prove the public route really reaches (and depends on) this path.
@@ -114,8 +116,11 @@ impl Program {
         if bytes > n {
             return None;
         }
-        if scratch.len() < bytes {
-            scratch.reserve_exact(bytes - scratch.len());
+        if scratch.capacity() < bytes {
+            // The tape's old content is dead. At a full block's bound it never grows again,
+            // and lazily zeroed it costs only the pages written: always the last ones.
+            *scratch = crate::demand_zero::try_zeroed(n.max(FULL_ROWS))?;
+        } else if scratch.len() < bytes {
             scratch.resize(bytes, 0);
         }
         let end = scratch.len();

@@ -1,0 +1,36 @@
+Base 8cc3954e, first call of a process, 10 workers, 4 KiB pages, mincore over each vector at the join.
+== x1
+B pre        n  42 cap  31.36 MB resident  15.09 MB
+D work       n  10 cap  12.60 MB resident   9.01 MB
+D edges      n  10 cap   7.98 MB resident   8.00 MB
+D ll         n  10 cap   6.45 MB resident   3.42 MB
+D r.runs     n  10 cap   4.14 MB resident   2.59 MB
+B long       n  42 cap   3.15 MB resident   2.58 MB
+B slots      n  42 cap   2.03 MB resident   1.80 MB
+D syms       n  10 cap   9.00 MB resident   1.80 MB
+D spelling   n  10 cap   0.98 MB resident   0.78 MB
+D bands      n  10 cap   0.66 MB resident   0.52 MB
+D inline16   n  10 cap   0.46 MB resident   0.42 MB
+D r.lit      n  10 cap   0.27 MB resident   0.30 MB
+D r.one      n  10 cap   0.27 MB resident   0.27 MB
+D hits       n   1 cap   0.02 MB resident   0.02 MB
+total resident 46.61248
+faults 12282
+== d00
+D seg.tt     n   9 cap  46.80 MB resident  32.40 MB
+B pre        n  41 cap  34.11 MB resident  26.30 MB
+D edges      n  10 cap   9.60 MB resident   9.63 MB
+D work       n  10 cap  12.60 MB resident   9.01 MB
+D ll         n   7 cap   5.88 MB resident   4.76 MB
+D r.runs     n  10 cap   7.15 MB resident   3.02 MB
+B slots      n  40 cap   2.95 MB resident   2.61 MB
+D syms       n  10 cap   9.00 MB resident   2.21 MB
+B long       n  40 cap   2.21 MB resident   1.82 MB
+D inline16   n  10 cap   0.79 MB resident   0.68 MB
+D bands      n  10 cap   0.66 MB resident   0.64 MB
+D spelling   n  10 cap   0.49 MB resident   0.41 MB
+D r.lit      n  10 cap   0.43 MB resident   0.41 MB
+D r.one      n  10 cap   0.43 MB resident   0.34 MB
+D seg.bufs   n   6 cap   0.17 MB resident   0.14 MB
+total resident 94.380032
+faults 29698
