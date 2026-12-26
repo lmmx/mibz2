@@ -172,6 +172,14 @@ the pin's recorded key against the plan, branch and validator inputs.
 
     python3 bench/ab_recipe_ci.py admit df265e0787fd0e9f445748cb6e45ea6f175d5079 bench-direct-handoff-volume-i9 lmmx/mibz2
 
-A separate local replay of the same traced validation is running.
-The full check gate and an independent exact-head review are outstanding.
-No run until those gates and the ordinary queue procedure are complete.
+### Validation complete, 07:59 UTC
+
+The repository gate accepted all 24 applicable checks and omitted
+eight by policy. The separate traced local validation at this exact
+head passed with six compiled children and no uncovered commands.
+It reported recipe key
+`b91fa55b859865ca46741e2ef625d34dcf1911238d304b5e98fc9c289ae26547`,
+no attempt and no run ID. No independent verdict was present at
+this check. Keep the pin unchanged and recheck the gates before
+using an eligible independent verdict. Only the normal reviewed
+queue procedure can request the one physical comparison.

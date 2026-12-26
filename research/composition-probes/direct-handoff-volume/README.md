@@ -102,7 +102,20 @@ switches added 2.91 ms of CPU per place. The [worker reuse trial](T-CHECKS.md)
 passed its local screen in both layouts. Older i9 data shows how extra
 CPU could consume its benefit.
 
-## State at 07:29 UTC, 26 December
+[Public system calls](RETIRE.md) explain why requests of eight and ten
+can each start 18 threads over the call in the original on this fixture.
+Only the latter uses the two direct waves. T saves nine starts but the
+caller still releases 53–57 address ranges after shrinking the result.
+The [resident-page check](resident/README.md) separates disappeared
+space from page counts. [The order of admission calls](D-ORDER.md)
+shows when 83 of 124 saved file reads can come back.
+
+The direct epoch also takes [6,906 mutex entries](WAKE.md) before
+waits and reacquisition. [The front predicate](FRONT-PROOF.md)
+explains why 1,724 finish broadcasts cannot be the first wake
+a waiter needs. The paper price is small. There is no fourth build.
+
+## State at 07:59 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
