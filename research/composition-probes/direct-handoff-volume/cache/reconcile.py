@@ -26,15 +26,16 @@ def row(fields):
     return v
 
 
-def graph(lines):
+def graph(lines, fields=FIELDS, arcs=None):
     """Sum self lines and account for incoming and outgoing calls independently."""
     names = {}
     for line in lines:
         if m := re.match(r"c?fn=\((\d+)\) (.+)$", line):
             assert names.setdefault(m[1], m[2]) == m[2]
-    mapping = {k: [i for i, v in names.items() if v.endswith(k)] for k in FIELDS}
+    mapping = {k: [i for i, v in names.items() if v.endswith(k)] for k in fields}
     assert all(len(ids) <= 1 for ids in mapping.values())
     labels = {i: k for k, ids in mapping.items() for i in ids}
+    assert len(labels) == sum(map(len, mapping.values()))
     direct, incoming, outgoing = (defaultdict(Counter) for _ in range(3))
     calls, collected = Counter(), Counter()
     src = dst = None
@@ -61,15 +62,20 @@ def graph(lines):
                 incoming[dst].update(values)
                 outgoing[src].update(values)
                 calls[dst] += number
+                if arcs is not None and dst in fields:
+                    arcs[src, dst].update(values)
+                    arcs[src, dst]["calls"] += number
                 dst, number = None, 0
         else:
             assert not line.startswith(("jump=", "jcnd=", "0x"))
     assert dst is None and number == 0
-    residual = {k: [direct[k][e] + outgoing[k][e] - incoming[k][e] for e in EVENTS] for k in FIELDS}
+    residual = {k: [direct[k][e] + outgoing[k][e] - incoming[k][e] for e in EVENTS] for k in fields}
     return calls, incoming, collected, residual
 
 
-def certificate(dest, capacity, item, layout, arm):
+def certificate(
+    dest, capacity, item, layout, arm, *, fields=FIELDS, boundary=old.BOUNDARY, arcs=None
+):
     """Check retained file identities even when the original binaries are not installed."""
     cert = P / "results-S"
     profiles = (cert / f"assembly-profile-{layout}.txt").read_text().splitlines()
@@ -105,10 +111,24 @@ def certificate(dest, capacity, item, layout, arm):
     (summary,) = [row(s.split()[1:]) for s in lines if s.startswith("summary:")]
     (total,) = [row(s.split()[1:]) for s in lines if s.startswith("totals:")]
     assert row(logged.split()) == total
-    calls, incoming, collected, residual = graph(lines)
+    calls, incoming, collected, residual = graph(lines, fields, arcs)
     assert collected == total
-    assert incoming[old.BOUNDARY] == summary
+    assert incoming[boundary] == summary
     return summary, total, calls, incoming, residual
+
+
+def attribution(dest, delta, residue, active, count):
+    """Require the same writer-only explanation at whichever scope is collected."""
+    for e, diff in residue.items():
+        if e == active:
+            assert diff == [delta[k] for k in EVENTS], (dest.name, e, diff, delta)
+        else:
+            assert not any(diff), (dest.name, e, diff)
+    for i, w in PAIRS:
+        assert delta[i] == -delta[w]
+    assert all(v == 0 for k, v in delta.items() if k not in {e for pair in PAIRS for e in pair})
+    assert delta["Ir"] == count
+    assert 0 <= delta["ILdmr"] <= delta["ILmr"] <= delta["I1mr"] <= delta["Ir"]
 
 
 def conditional(root, cell, enabled):
@@ -133,16 +153,7 @@ def conditional(root, cell, enabled):
     assert 0 < inc[active]["Ir"] <= inc[old.WIRE]["Ir"]
     assert all(0 <= inc[active][e] <= inc[old.WIRE][e] for e in EVENTS)
     assert all(0 <= inc[old.WIRE][e] + part[e] <= full[e] for e in EVENTS)
-    for e in FIELDS:
-        if e == active:
-            assert residue[e] == list(delta.values()), (dest.name, e, residue[e], delta)
-        else:
-            assert not any(residue[e]), (dest.name, e, residue[e])
-    for i, w in PAIRS:
-        assert delta[i] == -delta[w]
-    assert all(v == 0 for k, v in delta.items() if k not in {e for pair in PAIRS for e in pair})
-    assert delta["Ir"] == (enabled[item] if arm == "s" else 0)
-    assert 0 <= delta["ILdmr"] <= delta["ILmr"] <= delta["I1mr"] <= delta["Ir"]
+    attribution(dest, delta, residue, active, enabled[item] if arm == "s" else 0)
     print("edges", dest.name, calls[active], calls[inactive], calls[old.SPARSE])
     for label, values in (("all", full), ("writer", inc[old.WIRE]), ("recovery", part)):
         print("events", dest.name, label, *[values[k] for k in EVENTS])
