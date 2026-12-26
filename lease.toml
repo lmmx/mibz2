@@ -11,4 +11,4 @@ question = "Separate fallback construction, walk and shared-cache pressure as wo
 draws_on = ["a60552acc7deef25c68515f50932acc87cb3634f:research/composition-probes/forward-psi-lines/README.md", "a60552acc7deef25c68515f50932acc87cb3634f:research/composition-probes/fallback-page-links/README.md"]
 checkpoint = "research/fallback-forward-table-cost"
 base = "a60552acc7deef25c68515f50932acc87cb3634f"
-released = false
+released = true
