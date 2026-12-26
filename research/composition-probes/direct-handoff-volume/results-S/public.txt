@@ -1,0 +1,20 @@
+default base native topology 5 cores of 4 CPUs consistent affinity, x4 witness passed
+default base lib 342 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+default s native topology 5 cores of 4 CPUs consistent affinity, x4 witness passed
+default s lib 343 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+jcc32 base native topology 5 cores of 4 CPUs consistent affinity, x4 witness passed
+jcc32 base lib 342 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+jcc32 s native topology 5 cores of 4 CPUs consistent affinity, x4 witness passed
+jcc32 s lib 343 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+mutants 2084 matching default+jcc32 {'ok': 58, 'Empty': 12, 'NotBz2': 70, 'Truncated': 392, 'BadBlockMagic': 130, 'BlockCrc': 660, 'BadOrigPtr': 77, 'Randomised': 16, 'BadGroups': 59, 'BadSelector': 41, 'StreamCrc': 62, 'BadCodeLength': 103, 'BlockTooLong': 98, 'TrailingData': 16, 'SelectorOverrun': 171, 'BadHuffmanCode': 80, 'RunTooLong': 29, 'NoSymbols': 3, 'RunUnfinished': 7}
+outcomes d6115124fe857dc3023a5c3d4f98ad93d8363dbdef2baa81de40463d04282ff4 framed-bytes 2cec5c820bfc74c2976ad48e7de6fbe662ed53b20ebda71fa623b24ee1f3b02c
+public wikidata 1 8 10 20 force grow limit 209700196
+public wikidata-x4 1 8 10 20 force 838800784
+public wikidata-distinct 1 8 10 20 force 2671200000
+public held-256 1 8 10 20 force 186300000
+public text 10 force 55563809
+public pattern 10 force 78400000
+public random 10 force 32000000
+public onebyte 10 force 80000000
+public runs 10 force 40000041
+public records 10 force 38400000
