@@ -1,0 +1,41 @@
+{
+ "comma": {
+  "V": 3551230,
+  "fwd_events": 14031173,
+  "fwd_jumped": 9440370,
+  "psi_pieces_single": 6926638,
+  "trie_nodes": 9429522,
+  "raw_pieces": 774359,
+  "max_pieces": 762352,
+  "words": 423427,
+  "r": 7632909,
+  "exact_blocks": 117,
+  "mismatch_vs_backward": 0
+ },
+ "colon": {
+  "V": 5092866,
+  "fwd_events": 17547134,
+  "fwd_jumped": 11153057,
+  "psi_pieces_single": 6926640,
+  "trie_nodes": 11549183,
+  "raw_pieces": 876065,
+  "max_pieces": 826847,
+  "words": 440823,
+  "r": 7632909,
+  "exact_blocks": 117,
+  "mismatch_vs_backward": 0
+ },
+ "commacolon": {
+  "V": 8643979,
+  "fwd_events": 12448099,
+  "fwd_jumped": 8402312,
+  "psi_pieces_single": 6926644,
+  "trie_nodes": 8425816,
+  "raw_pieces": 954954,
+  "max_pieces": 907851,
+  "words": 429335,
+  "r": 7632909,
+  "exact_blocks": 117,
+  "mismatch_vs_backward": 0
+ }
+}

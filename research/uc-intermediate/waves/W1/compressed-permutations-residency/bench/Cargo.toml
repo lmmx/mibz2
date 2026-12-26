@@ -1,0 +1,16 @@
+[package]
+name = "qc-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+lto = "fat"
+debug = false
+panic = "abort"
+
+[workspace]

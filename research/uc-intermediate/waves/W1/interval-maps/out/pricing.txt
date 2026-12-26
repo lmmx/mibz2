@@ -1,0 +1,188 @@
+
+===== comma: V 7.23 M x1, pieces 1.553 M, links 119 KiB/blk
+  removed lane total   127.12  [106.22, 131.32]
+  consumer wiring (iota per piece)                      14.98  [12.99, 15.87]
+  consumer chase                                         6.15  [4.70, 7.96]
+  consumer edited_length+tape                            1.09  [0.82, 1.36]
+  consumer spelling per-event                            9.28  [8.00, 13.86]
+  consumer total        31.50  [26.51, 39.05]   room for constructor (central) 95.62
+  B1-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-backward ctor final piece sort by X-rank                       5.44  [4.43, 6.37]
+  B1-backward ctor seal pieces (codes, dictionary entries)         20.19  [13.43, 20.19]
+  B1-backward ctor BFS cells (origin-tracked)                     190.49  [155.12, 326.56]
+  B1-backward ctor fragment table append                           31.69  [15.84, 47.53]
+  B1-backward ctor dictionary materialisation (trie walk, Lambda B)   41.09  [29.88, 56.03]
+  B1-backward constructor total  297.49  [219.70, 472.68]  ->  NET -201.87  [-547.31, -114.89] x1 ms
+  B2-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-backward ctor final piece sort by X-rank                       5.44  [4.43, 6.37]
+  B2-backward ctor seal pieces (codes, dictionary entries)         20.19  [13.43, 20.19]
+  B2-backward ctor run forest targets (one run lookup per run)     44.31  [23.32, 69.19]
+  B2-backward ctor path compression over single runs               21.68  [14.45, 43.36]
+  B2-backward ctor fast-forward events (non-jumped cells)          70.45  [51.37, 117.41]
+  B2-backward ctor dictionary by segments (events) + bytes         22.65  [15.24, 44.66]
+  B2-backward constructor total  193.31  [123.24, 317.18]  ->  NET  -97.69  [-345.16, -18.42] x1 ms
+  B1-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-forward ctor final piece sort by X-rank                       5.44  [4.43, 6.37]
+  B1-forward ctor seal pieces (codes, dictionary entries)         20.19  [13.43, 20.19]
+  B1-forward ctor forward cells (psi-piece cut per cell)         100.04  [81.46, 171.49]
+  B1-forward ctor prefix-trie append                              19.21  [9.60, 28.81]
+  B1-forward ctor dictionary materialisation (trie walk, Lambda B)   41.09  [29.88, 56.03]
+  B1-forward constructor total  194.56  [139.81, 298.89]  ->  NET  -98.94  [-321.39, -34.99] x1 ms
+  B2-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-forward ctor final piece sort by X-rank                       5.44  [4.43, 6.37]
+  B2-forward ctor seal pieces (codes, dictionary entries)         20.19  [13.43, 20.19]
+  B2-forward ctor psi-piece forest targets (one lookup per run)   44.31  [23.32, 69.19]
+  B2-forward ctor path compression over single psi pieces         21.16  [14.11, 42.33]
+  B2-forward ctor fast-forward events (non-jumped cells)          44.89  [32.73, 74.81]
+  B2-forward ctor dictionary by segments (events) + bytes         14.66  [9.91, 28.69]
+  B2-forward constructor total  159.25  [98.94, 257.58]  ->  NET  -63.63  [-267.68, 5.88] x1 ms
+
+===== colon: V 10.37 M x1, pieces 1.684 M, links 170 KiB/blk
+  removed lane total   127.12  [106.22, 131.32]
+  consumer wiring (iota per piece)                      16.79  [14.55, 17.75]
+  consumer chase                                         8.82  [6.74, 11.41]
+  consumer edited_length+tape                            1.56  [1.17, 1.95]
+  consumer spelling per-event                            8.97  [7.48, 12.38]
+  consumer total        36.14  [29.95, 43.49]   room for constructor (central) 90.98
+  B1-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-backward ctor final piece sort by X-rank                       5.90  [4.80, 6.91]
+  B1-backward ctor seal pieces (codes, dictionary entries)         21.90  [14.57, 21.90]
+  B1-backward ctor BFS cells (origin-tracked)                     133.12  [108.40, 228.20]
+  B1-backward ctor fragment table append                           24.28  [12.14, 36.41]
+  B1-backward ctor dictionary materialisation (trie walk, Lambda B)   38.40  [27.93, 52.36]
+  B1-backward constructor total  232.19  [168.83, 361.78]  ->  NET -141.21  [-407.59, -67.46] x1 ms
+  B2-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-backward ctor final piece sort by X-rank                       5.90  [4.80, 6.91]
+  B2-backward ctor seal pieces (codes, dictionary entries)         21.90  [14.57, 21.90]
+  B2-backward ctor run forest targets (one run lookup per run)     44.31  [23.32, 69.19]
+  B2-backward ctor path compression over single runs               21.68  [14.45, 43.36]
+  B2-backward ctor fast-forward events (non-jumped cells)          42.90  [31.28, 71.49]
+  B2-backward ctor dictionary by segments (events) + bytes         14.00  [9.46, 27.40]
+  B2-backward constructor total  159.28  [98.89, 256.25]  ->  NET  -68.30  [-270.40, 2.48] x1 ms
+  B1-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-forward ctor final piece sort by X-rank                       5.90  [4.80, 6.91]
+  B1-forward ctor seal pieces (codes, dictionary entries)         21.90  [14.57, 21.90]
+  B1-forward ctor forward cells (psi-piece cut per cell)         125.11  [101.87, 214.47]
+  B1-forward ctor prefix-trie append                              23.53  [11.76, 35.29]
+  B1-forward ctor dictionary materialisation (trie walk, Lambda B)   38.40  [27.93, 52.36]
+  B1-forward constructor total  223.42  [161.93, 346.92]  ->  NET -132.45  [-388.27, -60.56] x1 ms
+  B2-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-forward ctor final piece sort by X-rank                       5.90  [4.80, 6.91]
+  B2-forward ctor seal pieces (codes, dictionary entries)         21.90  [14.57, 21.90]
+  B2-forward ctor psi-piece forest targets (one lookup per run)   44.31  [23.32, 69.19]
+  B2-forward ctor path compression over single psi pieces         21.17  [14.11, 42.33]
+  B2-forward ctor fast-forward events (non-jumped cells)          62.52  [45.59, 104.20]
+  B2-forward ctor dictionary by segments (events) + bytes         20.13  [13.55, 39.67]
+  B2-forward constructor total  184.52  [116.94, 300.19]  ->  NET  -93.54  [-327.52, -15.57] x1 ms
+
+===== commacolon: V 17.61 M x1, pieces 1.849 M, links 289 KiB/blk
+  removed lane total   127.12  [106.22, 131.32]
+  consumer wiring (iota per piece)                      19.77  [17.13, 20.82]
+  consumer chase                                        19.37  [17.26, 21.13]
+  consumer edited_length+tape                            2.65  [1.99, 3.31]
+  consumer spelling per-event                           12.43  [10.02, 13.88]
+  consumer total        54.21  [46.39, 59.15]   room for constructor (central) 72.91
+  B1-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-backward ctor final piece sort by X-rank                       6.48  [5.27, 7.59]
+  B1-backward ctor seal pieces (codes, dictionary entries)         24.04  [16.00, 24.04]
+  B1-backward ctor BFS cells (origin-tracked)                     129.15  [105.17, 221.40]
+  B1-backward ctor fragment table append                           21.87  [10.93, 32.80]
+  B1-backward ctor dictionary materialisation (trie walk, Lambda B)   29.12  [21.18, 39.72]
+  B1-backward constructor total  219.26  [159.55, 341.55]  ->  NET -146.35  [-396.94, -74.63] x1 ms
+  B2-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-backward ctor final piece sort by X-rank                       6.48  [5.27, 7.59]
+  B2-backward ctor seal pieces (codes, dictionary entries)         24.04  [16.00, 24.04]
+  B2-backward ctor run forest targets (one run lookup per run)     44.31  [23.32, 69.19]
+  B2-backward ctor path compression over single runs               21.68  [14.45, 43.36]
+  B2-backward ctor fast-forward events (non-jumped cells)          41.50  [30.26, 69.16]
+  B2-backward ctor dictionary by segments (events) + bytes         13.42  [9.04, 26.39]
+  B2-backward constructor total  160.03  [99.35, 255.73]  ->  NET  -87.12  [-285.38, -14.42] x1 ms
+  B1-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-forward ctor final piece sort by X-rank                       6.48  [5.27, 7.59]
+  B1-forward ctor seal pieces (codes, dictionary entries)         24.04  [16.00, 24.04]
+  B1-forward ctor forward cells (psi-piece cut per cell)          88.75  [72.27, 152.15]
+  B1-forward ctor prefix-trie append                              17.16  [8.58, 25.75]
+  B1-forward ctor dictionary materialisation (trie walk, Lambda B)   29.12  [21.18, 39.72]
+  B1-forward constructor total  174.16  [124.30, 265.24]  ->  NET -101.25  [-297.73, -39.38] x1 ms
+  B2-forward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-forward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-forward ctor final piece sort by X-rank                       6.48  [5.27, 7.59]
+  B2-forward ctor seal pieces (codes, dictionary entries)         24.04  [16.00, 24.04]
+  B2-forward ctor psi-piece forest targets (one lookup per run)   44.31  [23.32, 69.19]
+  B2-forward ctor path compression over single psi pieces         21.17  [14.11, 42.33]
+  B2-forward ctor fast-forward events (non-jumped cells)          39.56  [28.85, 65.93]
+  B2-forward ctor dictionary by segments (events) + bytes         12.81  [8.64, 25.17]
+  B2-forward constructor total  156.97  [97.19, 250.26]  ->  NET  -84.06  [-278.26, -12.26] x1 ms
+
+===== quote: V 32.39 M x1, pieces 1.910 M, links 531 KiB/blk
+  removed lane total   127.12  [106.22, 131.32]
+  consumer wiring (iota per piece)                      23.45  [20.32, 24.54]
+  consumer chase                                        38.86  [35.63, 45.34]
+  consumer edited_length+tape                            4.88  [3.66, 6.10]
+  consumer spelling per-event                           21.44  [17.11, 22.79]
+  consumer total        88.64  [76.71, 98.76]   room for constructor (central) 38.48
+  B1-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-backward ctor final piece sort by X-rank                       6.68  [5.44, 7.83]
+  B1-backward ctor seal pieces (codes, dictionary entries)         24.83  [16.52, 24.83]
+  B1-backward ctor BFS cells (origin-tracked)                     128.62  [104.73, 220.48]
+  B1-backward ctor fragment table append                           20.79  [10.40, 31.19]
+  B1-backward ctor dictionary materialisation (trie walk, Lambda B)   27.08  [19.70, 36.93]
+  B1-backward constructor total  216.61  [157.79, 337.27]  ->  NET -178.12  [-430.99, -103.18] x1 ms
+  B2-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-backward ctor final piece sort by X-rank                       6.68  [5.44, 7.83]
+  B2-backward ctor seal pieces (codes, dictionary entries)         24.83  [16.52, 24.83]
+  B2-backward ctor run forest targets (one run lookup per run)     44.31  [23.32, 69.19]
+  B2-backward ctor path compression over single runs               21.68  [14.45, 43.36]
+  B2-backward ctor fast-forward events (non-jumped cells)          40.74  [29.71, 67.90]
+  B2-backward ctor dictionary by segments (events) + bytes         13.15  [8.86, 25.88]
+  B2-backward constructor total  160.00  [99.30, 254.99]  ->  NET -121.51  [-324.03, -44.69] x1 ms
+
+===== punct: V 25.85 M x1, pieces 1.924 M, links 424 KiB/blk
+  removed lane total   127.12  [106.22, 131.32]
+  consumer wiring (iota per piece)                      22.17  [19.21, 23.27]
+  consumer chase                                        28.44  [25.33, 31.02]
+  consumer edited_length+tape                            3.89  [2.92, 4.87]
+  consumer spelling per-event                           17.37  [13.89, 18.64]
+  consumer total        71.87  [61.36, 77.80]   room for constructor (central) 55.25
+  B1-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B1-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B1-backward ctor final piece sort by X-rank                       7.06  [5.75, 8.27]
+  B1-backward ctor seal pieces (codes, dictionary entries)         25.01  [16.64, 25.01]
+  B1-backward ctor BFS cells (origin-tracked)                     128.13  [104.33, 219.64]
+  B1-backward ctor fragment table append                           21.36  [10.68, 32.04]
+  B1-backward ctor dictionary materialisation (trie walk, Lambda B)   28.27  [20.56, 38.55]
+  B1-backward constructor total  218.42  [158.96, 339.51]  ->  NET -163.17  [-412.94, -88.99] x1 ms
+  B2-backward ctor front run records (replaces queue pushes)        0.00  [-4.00, 4.00]
+  B2-backward ctor row->run index (n/16 samples + run scan)         8.60  [5.00, 12.00]
+  B2-backward ctor final piece sort by X-rank                       7.06  [5.75, 8.27]
+  B2-backward ctor seal pieces (codes, dictionary entries)         25.01  [16.64, 25.01]
+  B2-backward ctor run forest targets (one run lookup per run)     44.31  [23.32, 69.19]
+  B2-backward ctor path compression over single runs               21.68  [14.45, 43.36]
+  B2-backward ctor fast-forward events (non-jumped cells)          41.76  [30.45, 69.60]
+  B2-backward ctor dictionary by segments (events) + bytes         13.49  [9.09, 26.54]
+  B2-backward constructor total  161.91  [100.70, 257.97]  ->  NET -106.66  [-306.94, -30.74] x1 ms
+
+===== best variant per body and class (central net, [lo, hi]) =====
+  comma       B1: B1-forward   constructor  194.56 [139.81, 298.89]  net   -98.94 [-321.39, -34.99]  room 95.62
+  comma       B2: B2-forward   constructor  159.25 [98.94, 257.58]  net   -63.63 [-267.68, 5.88]  room 95.62
+  colon       B1: B1-forward   constructor  223.42 [161.93, 346.92]  net  -132.45 [-388.27, -60.56]  room 90.98
+  colon       B2: B2-backward  constructor  159.28 [98.89, 256.25]  net   -68.30 [-270.40, 2.48]  room 90.98
+  commacolon  B1: B1-forward   constructor  174.16 [124.30, 265.24]  net  -101.25 [-297.73, -39.38]  room 72.91
+  commacolon  B2: B2-forward   constructor  156.97 [97.19, 250.26]  net   -84.06 [-278.26, -12.26]  room 72.91
+  quote       B1: B1-backward  constructor  216.61 [157.79, 337.27]  net  -178.12 [-430.99, -103.18]  room 38.48
+  quote       B2: B2-backward  constructor  160.00 [99.30, 254.99]  net  -121.51 [-324.03, -44.69]  room 38.48
+  punct       B1: B1-backward  constructor  218.42 [158.96, 339.51]  net  -163.17 [-412.94, -88.99]  room 55.25
+  punct       B2: B2-backward  constructor  161.91 [100.70, 257.97]  net  -106.66 [-306.94, -30.74]  room 55.25

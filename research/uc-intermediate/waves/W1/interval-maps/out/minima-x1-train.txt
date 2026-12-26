@@ -1,0 +1,23 @@
+per-block minimum over TRAIN of fragment-interval cells / r (oracle census), and min N_frag / r:
+  sep:"          min cells/r 1.360  min N_frag/r 1.145  pooled N_frag/Lambda 0.845
+  sep::          min cells/r 1.465  min N_frag/r 1.312  pooled N_frag/Lambda 0.695
+  sep:,          min cells/r 1.921  min N_frag/r 1.765  pooled N_frag/Lambda 0.848
+  sep:{          min cells/r 3.864  min N_frag/r 3.775  pooled N_frag/Lambda 0.767
+  sep:}          min cells/r 3.019  min N_frag/r 2.915  pooled N_frag/Lambda 0.546
+  sep:[          min cells/r 4.503  min N_frag/r 4.461  pooled N_frag/Lambda 0.774
+  sep:]          min cells/r 4.694  min N_frag/r 4.650  pooled N_frag/Lambda 0.586
+  sep:e          min cells/r 1.698  min N_frag/r 1.482  pooled N_frag/Lambda 0.634
+  sep:,:         min cells/r 1.421  min N_frag/r 1.217  pooled N_frag/Lambda 0.826
+  sep:,{[        min cells/r 1.783  min N_frag/r 1.625  pooled N_frag/Lambda 0.850
+  sep:,{}[]      min cells/r 1.778  min N_frag/r 1.587  pooled N_frag/Lambda 0.853
+  sep:,:{}[]     min cells/r 1.378  min N_frag/r 1.172  pooled N_frag/Lambda 0.831
+  sep:",:        min cells/r 1.329  min N_frag/r 1.108  pooled N_frag/Lambda 0.848
+  sep:",:{}[]    min cells/r 1.329  min N_frag/r 1.108  pooled N_frag/Lambda 0.848
+  constructor comma      min origin-tracked cells/r 2.640  min non-jumped/r 0.654
+  constructor colon      min origin-tracked cells/r 1.888  min non-jumped/r 0.427
+  constructor commacolon min origin-tracked cells/r 1.855  min non-jumped/r 0.420
+  constructor quote      min origin-tracked cells/r 1.752  min non-jumped/r 0.391
+  constructor punct      min origin-tracked cells/r 1.842  min non-jumped/r 0.422
+  forward     comma      min events/r 1.446  min non-jumped/r 0.408
+  forward     colon      min events/r 1.982  min non-jumped/r 0.609
+  forward     commacolon min events/r 1.385  min non-jumped/r 0.376

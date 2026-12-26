@@ -25,11 +25,14 @@ takes the applicable claim first.
 
 | wave | question | state | verdicts | commit |
 |---|---|---|---|---|
-| W1 | invent -> price -> check -> rank over 8 angles (waves/W1/STATE.md) | running (wf_34934b57-df2) | - | - |
+| W2 | SPI consumer check + two exact constructor kernels (E1) + retained-set frontier; S2-S5 closure tests; W1 held-out verification; destination ledger -> SPI integrated check, conditional checks, rescue critic, ranker (waves/W2/STATE.md) | launching | - | - |
+| W1 | invent -> price -> check -> rank over 8 angles (waves/W1/STATE.md) | **completed** (wf_34934b57-df2, 11 agents, 0 errors) | native lane empty; 22 bodies, best unchecked +1.60 (FWA), checked bodies refuted (b3-nat -4.76, literal B2 -8.40) or STOP; one destination-scale object: the SPI consumer (separator-parse map, 0.0585 m pieces, Q' = id, free-constructor ceiling +61.4 ms x1, unchecked) whose constructor binds (>= max(r, N_frag) cells; -63.6 best). Closures in model/CLOSURES.md; MODEL corrections appended | W1 close commit |
 | W0 | foundation: corpora, captures, route map, calibrated model, census | **completed** | captures exact (233 + 119, CRC-checked); map/open-route.md (source-cited); model/MODEL.md frozen (bar 9.80 ms x1 net; destination gap 108.8-130.1 ms x1; E2 cap); census/base.py exact (m 26,567,581; intrinsic bands 2,568/blk = prior D2 replica) | 73cc9678 + W0 close |
 
 ## Next actions
 
-1. W1: invent, price, check, rank (waves/W1/). Inputs: model/MODEL.md (frozen), map/open-route.md,
-   census/out/base-*.tsv, model/inputs/ (prior STOPs and prices).
-2. After W1: commit + tools/checkpoint.sh; record verdicts here and in LOG.md.
+1. W2 (waves/W2/workflow.js, STATE.md): ten workers; SPI consumer ceiling check and two exact constructor kernels
+   measured in E1 decide the only destination-scale object; S2-S5 close or open their families; W1 HELD forecasts
+   verified; destination ledger defines the closure criterion.
+2. After W2: commit + tools/checkpoint.sh; record verdicts here, in LOG.md and model/CLOSURES.md; design W3 from
+   RANKING.md + RESCUE.md. Native lane only for an independently checked body at >= 9.80 ms x1 central.

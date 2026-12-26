@@ -1,0 +1,8 @@
+model per-byte ratio distinct/x1: 0.5.38 prices 1.448, 0.5.35 prices 1.475
+measured CPU ratio 1.78: unexplained 0.479 ns/B = 432 us a block = 2.13 ns per retained row (or 3.67 ns per run); model explains 61% of the excess
+measured CPU ratio 1.8: unexplained 0.511 ns/B = 460 us a block = 2.27 ns per retained row (or 3.91 ns per run); model explains 59% of the excess
+measured CPU ratio 1.82: unexplained 0.542 ns/B = 488 us a block = 2.41 ns per retained row (or 4.15 ns per run); model explains 58% of the excess
+distinct DEV: Body A adds 812142 retained rows; at +1.0 ns a row of unmodelled residency: -3.15 x1 ms
+distinct DEV: Body A adds 812142 retained rows; at +2.27 ns a row of unmodelled residency: -7.16 x1 ms
+x1 TRAIN: Body A adds 139003 retained rows; at +1.0 ns a row of unmodelled residency: -0.28 x1 ms
+x1 TRAIN: Body A adds 139003 retained rows; at +2.27 ns a row of unmodelled residency: -0.63 x1 ms

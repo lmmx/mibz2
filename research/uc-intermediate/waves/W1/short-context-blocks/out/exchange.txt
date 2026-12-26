@@ -1,0 +1,10 @@
+x1 TRAIN
+  L16->L18: strips -31581; per strip: steps 3.20, bands 0.76, long bands 0.14, N0 2.05, rows->visits 17.52, LONG visits +0.44; construction removed 55.2 ns, visit cost added 42.0 ns, net +13.2 ns/strip; break-even width w* = 25.5
+  L18->L20: strips -26650; per strip: steps 3.25, bands 0.77, long bands 0.14, N0 2.12, rows->visits 19.50, LONG visits +0.56; construction removed 55.9 ns, visit cost added 47.4 ns, net +8.5 ns/strip; break-even width w* = 25.8
+  L20->L24: strips -51377; per strip: steps 2.98, bands 0.70, long bands 0.12, N0 2.15, rows->visits 22.48, LONG visits +0.30; construction removed 51.6 ns, visit cost added 51.5 ns, net +0.1 ns/strip; break-even width w* = 23.8
+  L24->L32: strips -47104; per strip: steps 3.39, bands 0.94, long bands 0.15, N0 2.25, rows->visits 27.83, LONG visits -0.02; construction removed 60.2 ns, visit cost added 60.2 ns, net +0.1 ns/strip; break-even width w* = 27.8
+distinct DEV
+  L16->L18: strips -20532; per strip: steps 4.51, bands 1.38, long bands 0.24, N0 2.51, rows->visits 17.53, LONG visits -0.20; construction removed 79.1 ns, visit cost added 36.2 ns, net +42.9 ns/strip; break-even width w* = 36.5
+  L18->L20: strips -16908; per strip: steps 4.48, bands 1.42, long bands 0.23, N0 2.55, rows->visits 19.51, LONG visits -0.23; construction removed 79.3 ns, visit cost added 40.3 ns, net +39.0 ns/strip; break-even width w* = 36.5
+  L20->L24: strips -25976; per strip: steps 4.58, bands 1.46, long bands 0.23, N0 2.57, rows->visits 22.54, LONG visits -0.15; construction removed 80.8 ns, visit cost added 47.6 ns, net +33.3 ns/strip; break-even width w* = 37.3
+  L24->L32: strips -33452; per strip: steps 4.62, bands 1.55, long bands 0.23, N0 2.60, rows->visits 28.19, LONG visits -0.30; construction removed 82.9 ns, visit cost added 58.5 ns, net +24.4 ns/strip; break-even width w* = 38.2

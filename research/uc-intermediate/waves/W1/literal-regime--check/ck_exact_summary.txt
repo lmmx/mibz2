@@ -1,0 +1,46 @@
+ck_exact_desc_train.jsonl: blocks 117; all probes agree on 117/117; unprobed composed output == T on 117/117; probe runs 1521; accepted-both with equal bytes 352; unprobed J 3,512,747; max codes 1079
+    code      plain=True      composed=True      x234
+    inbucket  plain=True      composed=True      x1
+    inbucket  plain=taken!=m  composed=taken!=m  x117
+    inbucket  plain=taken>m   composed=taken>m   x116
+    merge     plain=taken!=m  composed=taken!=m  x121
+    merge     plain=taken>m   composed=taken>m   x113
+    none      plain=True      composed=True      x117
+    selfloop  plain=taken!=m  composed=taken!=m  x1
+    selfloop  plain=taken>m   composed=taken>m   x233
+    swap      plain=cycle     composed=cycle     x229
+    swap      plain=taken!=m  composed=taken!=m  x5
+    twocycle  plain=taken>m   composed=taken>m   x234
+ck_exact_parity_train.jsonl: blocks 117; all probes agree on 117/117; unprobed composed output == T on 117/117; probe runs 1521; accepted-both with equal bytes 352; unprobed J 6,312,110; max codes 1897
+    code      plain=True      composed=True      x234
+    inbucket  plain=True      composed=True      x1
+    inbucket  plain=taken!=m  composed=taken!=m  x117
+    inbucket  plain=taken>m   composed=taken>m   x116
+    merge     plain=taken!=m  composed=taken!=m  x121
+    merge     plain=taken>m   composed=taken>m   x113
+    none      plain=True      composed=True      x117
+    selfloop  plain=taken!=m  composed=taken!=m  x1
+    selfloop  plain=taken>m   composed=taken>m   x233
+    swap      plain=cycle     composed=cycle     x229
+    swap      plain=taken!=m  composed=taken!=m  x5
+    twocycle  plain=taken>m   composed=taken>m   x234
+ck_exact_desc_held_sample.jsonl: blocks 6; all probes agree on 6/6; unprobed composed output == T on 6/6; probe runs 78; accepted-both with equal bytes 18; unprobed J 172,534; max codes 783
+    code      plain=True      composed=True      x12
+    inbucket  plain=taken!=m  composed=taken!=m  x6
+    inbucket  plain=taken>m   composed=taken>m   x6
+    merge     plain=taken!=m  composed=taken!=m  x8
+    merge     plain=taken>m   composed=taken>m   x4
+    none      plain=True      composed=True      x6
+    selfloop  plain=taken>m   composed=taken>m   x12
+    swap      plain=cycle     composed=cycle     x12
+    twocycle  plain=taken>m   composed=taken>m   x12
+ck_exact_desc_dheld_sample.jsonl: blocks 4; all probes agree on 4/4; unprobed composed output == T on 4/4; probe runs 52; accepted-both with equal bytes 12; unprobed J 206,586; max codes 1125
+    code      plain=True      composed=True      x8
+    inbucket  plain=taken!=m  composed=taken!=m  x1
+    inbucket  plain=taken>m   composed=taken>m   x7
+    merge     plain=taken!=m  composed=taken!=m  x4
+    merge     plain=taken>m   composed=taken>m   x4
+    none      plain=True      composed=True      x4
+    selfloop  plain=taken>m   composed=taken>m   x8
+    swap      plain=cycle     composed=cycle     x8
+    twocycle  plain=taken>m   composed=taken>m   x8

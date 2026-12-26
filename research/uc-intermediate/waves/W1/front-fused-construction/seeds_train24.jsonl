@@ -1,0 +1,25 @@
+{"id": 0, "bands": 2150, "kbounds": 2063, "seeded": 1016, "strips": 3448}
+{"id": 5, "bands": 2478, "kbounds": 2395, "seeded": 1157, "strips": 3711}
+{"id": 10, "bands": 2217, "kbounds": 2130, "seeded": 932, "strips": 2238}
+{"id": 15, "bands": 2537, "kbounds": 2451, "seeded": 1202, "strips": 3639}
+{"id": 20, "bands": 2970, "kbounds": 2885, "seeded": 1428, "strips": 3722}
+{"id": 25, "bands": 3022, "kbounds": 2932, "seeded": 1259, "strips": 2883}
+{"id": 30, "bands": 2642, "kbounds": 2547, "seeded": 977, "strips": 1949}
+{"id": 35, "bands": 1887, "kbounds": 1803, "seeded": 873, "strips": 2750}
+{"id": 40, "bands": 3002, "kbounds": 2917, "seeded": 1361, "strips": 3940}
+{"id": 45, "bands": 2426, "kbounds": 2342, "seeded": 1231, "strips": 4913}
+{"id": 50, "bands": 2847, "kbounds": 2763, "seeded": 1389, "strips": 4499}
+{"id": 55, "bands": 2789, "kbounds": 2704, "seeded": 1260, "strips": 3812}
+{"id": 60, "bands": 2477, "kbounds": 2392, "seeded": 1179, "strips": 3488}
+{"id": 65, "bands": 2396, "kbounds": 2312, "seeded": 1155, "strips": 3301}
+{"id": 70, "bands": 1861, "kbounds": 1776, "seeded": 904, "strips": 2874}
+{"id": 75, "bands": 2383, "kbounds": 2298, "seeded": 1180, "strips": 3322}
+{"id": 80, "bands": 2481, "kbounds": 2397, "seeded": 1185, "strips": 3514}
+{"id": 85, "bands": 2020, "kbounds": 1926, "seeded": 774, "strips": 1565}
+{"id": 90, "bands": 3857, "kbounds": 3755, "seeded": 1422, "strips": 2729}
+{"id": 95, "bands": 2107, "kbounds": 2019, "seeded": 828, "strips": 1913}
+{"id": 100, "bands": 1947, "kbounds": 1865, "seeded": 957, "strips": 3284}
+{"id": 105, "bands": 2213, "kbounds": 2130, "seeded": 1077, "strips": 3248}
+{"id": 110, "bands": 2134, "kbounds": 2051, "seeded": 1079, "strips": 3373}
+{"id": 116, "bands": 1853, "kbounds": 1773, "seeded": 901, "strips": 3154}
+# 24 train blocks: maximal bands 58696 (2446/blk), k-boundaries 56626, front-seeded 26726 = 0.4720; strips 77269

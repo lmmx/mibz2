@@ -1,0 +1,19 @@
+blocks 60  m 12,148,478  bands 280,003  bits17 1  bits18 59 bits16 0
+edges           1,752,623  0.1443 m  per-block [0.1213, 0.2125]  mean/blk 29,210
+wpairs            528,288  0.0435 m  per-block [0.0347, 0.0864]  mean/blk 8,805
+incid           1,639,528  0.1350 m  per-block [0.1135, 0.1989]  mean/blk 27,325
+base_codes        175,441  0.0144 m  per-block [0.0112, 0.0306]  mean/blk 2,924
+e_s16           1,473,639  0.1213 m  per-block [0.0986, 0.1666]  mean/blk 24,561
+e_s16_nonll       577,260  0.0475 m  per-block [0.0340, 0.0686]  mean/blk 9,621
+w_s16_nonll       249,551  0.0205 m  per-block [0.0142, 0.0370]  mean/blk 4,159
+elig_s16       10,873,633  0.8951 m  per-block [0.8166, 0.9154]  mean/blk 181,227
+elig_ll         7,798,903  0.6420 m  per-block [0.5218, 0.7091]  mean/blk 129,982
+coh_hops          296,583  0.0244 m  per-block [0.0166, 0.0687]  mean/blk 4,943
+fan1            1,372,724  0.1130 m  per-block [0.0834, 0.1685]  mean/blk 22,879
+jw_full      visits    6,075,685  removed   6,072,793 = 0.4999  per-block [0.4998, 0.4999]
+jw_s16       visits    6,580,288  removed   5,568,190 = 0.4583  per-block [0.4277, 0.4660]
+jw_ll        visits    7,940,718  removed   4,207,760 = 0.3464  per-block [0.2895, 0.3798]
+jw_fan1      visits   10,935,812  removed   1,212,666 = 0.0998  per-block [0.0743, 0.1432]
+code space base+edges > stop: 59 blocks  (max use 2.36 of stop)
+code space base+e_s16 > stop: 59 blocks  (max use 2.07 of stop)
+code space base+e_s16_nonll > stop: 2 blocks  (max use 1.01 of stop)

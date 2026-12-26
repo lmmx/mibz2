@@ -185,3 +185,15 @@ A body file states, in this order, with formulas and the census numbers they use
 - 2026-12-26 (W0, naming only, no number changes): "E2 cap" in s0, s1 and s4 is the paid inversion climb's label for
   its traffic seed (b-seed-sys-output-l3-evict, the "E2" body), not this campaign's evidence class E2 (VM timings,
   README rule 2). Read it as the **traffic cap**.
+- 2026-12-26 (W1 ranker, checked by the principal against `ph:research/inversion-discovery/principal/notes.md` P11.2
+  and `ph:.../rounds/R10/`; unit and note corrections, no frozen price changes):
+  - s2 "LZ77 record consumer" and the s6 F2 row: P11.2 measured **K = 22.6-24.5 VM cycles a record, 42.0-47.3 ms x1
+    in total** (z = 5,824,154 records, 7.2-8.1 ns a record), against R7's **38.6 ms x1** kill line. "42-47 cycles
+    (8.6-9.7 ns) a record" mixes units. The F2 STOP stands under either reading.
+  - s2 "removed visit" 2.17 ns includes wire_row 0.214 (pic-vocab_prices.md: chase 1.10 + visit work 0.557 +
+    wire_row 0.214 + record ~0.22). A body that keeps every link wired claims at most **1.956 ns** a removed visit.
+  - s2 L3 primitive 4.45 ns already includes about 3.15 MLP lanes; do not divide it by an MLP factor again.
+  - s6: R10 (`rounds/R10/resume-acquisition-bound.md`) **is** on ref `ph`; "R10 was not pushed" is stale.
+  - s6: the alphabet-DAG literal-contraction STOP (atlas product 2026-12-23,
+    `research/permutation-product-probes/alphabet-dag-literal-contraction/`) was missing from the atlas; W1 re-entered
+    it twice (return-word-quotients b3-nat, literal-regime B2, both refuted). See model/CLOSURES.md.

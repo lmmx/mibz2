@@ -1,0 +1,6 @@
+blocks 60  m 12,148,478  lit 9,323,620 (0.7675)  tested (literal S64 u) 9,255,110 (0.7618)
+fit: cand 0.3608 m  elig 0.3184 m  patched = removed 2,975,750 = 0.2449 m  per-block [0.2028, 0.2652]  pairs/blk mean 810 max 911
+nat: cand 0.3479 m  elig 0.3109 m  patched = removed 2,905,355 = 0.2392 m  per-block [0.2002, 0.2629]  pairs/blk mean 847 max 954
+rev: cand 0.3790 m  elig 0.2902 m  patched = removed 2,796,102 = 0.2302 m  per-block [0.1878, 0.2500]  pairs/blk mean 717 max 807
+code space 1*base+4096+96 > stop: 0 blocks (max use 0.488 of stop)
+code space 2*base+4096+96 > stop: 0 blocks (max use 0.720 of stop)

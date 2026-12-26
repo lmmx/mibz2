@@ -1,0 +1,68 @@
+blocks 117  n 105,298,817  m 13,042,101  z 2,916,970 (literals 10,274)  n/z 36.10  m/z 4.471
+x1 totals: m 26,567,581  n 209,697,662  z 5,824,154;  scale by m 2.0371, by n 1.9915, by z 1.9966
+z scaled by n to x1: 5,809,009 (P11.2 measured 5,824,154)
+recurrence verified: 208,913,377 steps by psi-bucket rank (all steps), 199,957,884 also by direct L count (window <= 1024 rows), 8,955,493 larger windows (rank check only); 0 failures (asserts)
+
+== byte-level greedy LZ77 parse (nearest-in-rank source) ==
+class | copies | bytes | steps | breaks/copy | nobreak | OOL L64-aligned/copy | OOL run16-aligned/copy | OOL rows-radius64/copy | OOL runs-radius16/copy | OOL runs-radius32/copy | OOL run32-aligned/copy
+1 | 108,633 | 108,633 | 108,631 | 1.00 | 0.0002 | 1.00 | 0.99 | 0.99 | 0.99 | 0.97 | 0.99
+2-3 | 1,573,806 | 4,232,027 | 4,232,022 | 2.67 | 0.0000 | 2.35 | 2.51 | 2.15 | 2.35 | 2.12 | 2.36
+4-7 | 599,973 | 2,713,449 | 2,713,447 | 3.87 | 0.0000 | 3.16 | 3.22 | 2.79 | 2.84 | 2.57 | 2.95
+8-15 | 110,444 | 1,189,664 | 1,189,658 | 4.26 | 0.0000 | 5.79 | 3.28 | 4.67 | 2.76 | 2.42 | 2.92
+16-31 | 95,232 | 2,131,807 | 2,131,801 | 5.19 | 0.0000 | 9.95 | 3.83 | 7.54 | 3.15 | 2.68 | 3.34
+32-63 | 127,045 | 5,466,874 | 5,466,857 | 5.41 | 0.0000 | 20.96 | 3.94 | 15.98 | 3.16 | 2.64 | 3.39
+64-127 | 116,212 | 10,574,829 | 10,574,818 | 5.07 | 0.0001 | 17.83 | 3.47 | 10.46 | 2.76 | 2.35 | 2.99
+128-255 | 55,225 | 9,943,005 | 9,942,978 | 7.04 | 0.0000 | 39.85 | 4.64 | 20.62 | 3.48 | 2.76 | 3.83
+>=256 | 120,126 | 68,928,255 | 68,928,214 | 6.69 | 0.0000 | 97.50 | 4.29 | 39.05 | 3.13 | 2.43 | 3.50
+all | 2,906,696 | 105,288,543 | 105,288,426 | 3.46 | 0.0000 | 8.92 | 2.89 | 5.32 | 2.55 | 2.26 | 2.63
+all: steps/copy 36.22; breaks/step 0.0956; steps after the first break / steps 0.479; |d0|<=15 0.880; |d0|=1 0.512
+walk-the-tail steps/copy (from first OOL step): L64-aligned 31.23, run16-aligned 11.68, rows-radius64 5.32, runs-radius16 7.91, runs-radius32 5.45, run32-aligned 9.32
+
+== visit-aligned parse in Open's frame (copy ends at the last target visit <= t + LPF) ==
+class | copies | bytes | steps | breaks/copy | nobreak | OOL L64-aligned/copy | OOL run16-aligned/copy | OOL rows-radius64/copy | OOL runs-radius16/copy | OOL runs-radius32/copy | OOL run32-aligned/copy
+1 | 109,827 | 109,827 | 109,825 | 1.00 | 0.0007 | 0.96 | 0.97 | 0.91 | 0.94 | 0.87 | 0.94
+2-3 | 1,549,794 | 4,162,370 | 4,162,365 | 2.66 | 0.0000 | 2.31 | 2.49 | 2.09 | 2.31 | 2.08 | 2.33
+4-7 | 511,338 | 2,263,778 | 2,263,776 | 3.71 | 0.0001 | 2.86 | 3.07 | 2.47 | 2.70 | 2.43 | 2.80
+8-15 | 93,170 | 1,007,265 | 1,007,261 | 3.67 | 0.0004 | 4.70 | 2.78 | 3.60 | 2.31 | 2.00 | 2.45
+16-31 | 102,851 | 2,214,339 | 2,214,332 | 4.25 | 0.0005 | 6.83 | 3.12 | 4.70 | 2.56 | 2.17 | 2.72
+32-63 | 102,001 | 4,399,107 | 4,399,091 | 4.72 | 0.0002 | 16.09 | 3.34 | 11.03 | 2.66 | 2.19 | 2.85
+64-127 | 103,388 | 9,500,157 | 9,500,146 | 4.74 | 0.0003 | 15.25 | 3.19 | 8.07 | 2.50 | 2.10 | 2.72
+128-255 | 54,428 | 9,786,810 | 9,786,783 | 5.57 | 0.0005 | 31.52 | 3.62 | 14.58 | 2.72 | 2.18 | 3.00
+>=256 | 125,830 | 70,181,415 | 70,181,372 | 5.40 | 0.0002 | 69.71 | 3.35 | 20.94 | 2.39 | 1.83 | 2.70
+all | 2,752,627 | 103,625,068 | 103,624,951 | 3.22 | 0.0001 | 7.26 | 2.69 | 3.93 | 2.37 | 2.10 | 2.45
+all: steps/copy 37.65; breaks/step 0.0855; steps after the first break / steps 0.418; |d0|<=15 0.922; |d0|=1 0.540
+walk-the-tail steps/copy (from first OOL step): L64-aligned 32.07, run16-aligned 9.89, rows-radius64 3.93, runs-radius16 6.17, runs-radius32 4.09, run32-aligned 7.65
+
+== Open-frame (visit-aligned) resume facts ==
+visit copies 2,752,627; visits inside 13,016,206 = 0.9980 m
+resume step break-free (b_l' = a_l' + d0): 349 = 0.00013
+source start row retained (a source visit): 0.9345
+resume step out of the source's line: L64-aligned 0.9911, run16-aligned 0.9920, rows-radius64 0.9810, runs-radius16 0.9842, runs-radius32 0.9708, run32-aligned 0.9841
+constant-offset prefix copies: 432,376 covering 4,154,537 visits = 0.3185 m (|d0| <= 15: 0.3185 m)
+visits per visit copy 1,2-3,4-7,8-15,16-31,32-63,64-127,128+: 0.051 0.618 0.271 0.033 0.007 0.015 0.003 0.001
+
+== Decisive test, priced (x1 ms; premise formula: log a visit + OOL reads + one resume hop a phrase) ==
+byte  L64-aligned   : OOL  51.66 M x1, copies 5.79 M ->  58.11 -  65.00 ms x1
+byte  run16-aligned : OOL  16.72 M x1, copies 5.79 M ->  23.87 -  26.57 ms x1
+byte  rows-radius64 : OOL  30.81 M x1, copies 5.79 M ->  37.67 -  42.07 ms x1
+byte  runs-radius16 : OOL  14.74 M x1, copies 5.79 M ->  21.92 -  24.38 ms x1
+byte  runs-radius32 : OOL  13.06 M x1, copies 5.79 M ->  20.28 -  22.54 ms x1
+byte  run32-aligned : OOL  15.23 M x1, copies 5.79 M ->  22.41 -  24.93 ms x1
+visit L64-aligned   : OOL  39.81 M x1, copies 5.48 M ->  46.19 -  51.63 ms x1
+visit run16-aligned : OOL  14.74 M x1, copies 5.48 M ->  21.62 -  24.05 ms x1
+visit rows-radius64 : OOL  21.53 M x1, copies 5.48 M ->  28.28 -  31.52 ms x1
+visit runs-radius16 : OOL  13.00 M x1, copies 5.48 M ->  19.92 -  22.14 ms x1
+visit runs-radius32 : OOL  11.49 M x1, copies 5.48 M ->  18.44 -  20.48 ms x1
+visit run32-aligned : OOL  13.42 M x1, copies 5.48 M ->  20.33 -  22.60 ms x1
+thresholds (pic-DECISION s6): > 12.2-14.1 closes the corner's visit leg; < 27.2 earns a kernel replay
+literal in-line steps omitted by the formula: byte 196.6 M x1 steps (each needs the source row a_k+1 and a window count)
+
+== constant-offset co-travel greedy oracles (Open frame; theta = min visits a copy 1/2/4/8) ==
+literal (1-byte word) visits / m: 0.8199
+free (nearest-in-rank, both sides)     skip/m 0.4426 0.3945 0.3553 0.3066 | copies x1 (M) 2.193 0.915 0.464 0.203 | visits/copy 5.4 11.5 20.4 40.1 | B/copy 57 108 154 273
+source start a visit, |dr|<=15         skip/m 0.4416 0.3939 0.3549 0.3064 | copies x1 (M) 2.179 0.910 0.462 0.203 | visits/copy 5.4 11.5 20.4 40.1 | B/copy 57 109 155 272
++source start walked                   skip/m 0.3525 0.3099 0.2770 0.2351 | copies x1 (M) 1.948 0.782 0.389 0.161 | visits/copy 4.8 10.5 18.9 38.8 | B/copy 49 99 142 256
++same aligned 16-rank line             skip/m 0.4344 0.3896 0.3521 0.3052 | copies x1 (M) 2.074 0.884 0.453 0.201 | visits/copy 5.6 11.7 20.7 40.3 | B/copy 58 109 154 271
++walked+line16                         skip/m 0.3509 0.3112 0.2793 0.2383 | copies x1 (M) 1.858 0.766 0.385 0.162 | visits/copy 5.0 10.8 19.3 39.0 | B/copy 50 99 142 256
++same aligned 8-rank line              skip/m 0.4245 0.3828 0.3472 0.3023 | copies x1 (M) 1.957 0.849 0.439 0.198 | visits/copy 5.8 12.0 21.0 40.5 | B/copy 59 109 155 271
++walked+line8                          skip/m 0.3475 0.3109 0.2803 0.2408 | copies x1 (M) 1.760 0.743 0.378 0.162 | visits/copy 5.2 11.1 19.7 39.4 | B/copy 52 101 144 258

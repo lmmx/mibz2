@@ -1,0 +1,12 @@
+TRAIN blocks 117 m 13042101 maximal bands 283568 (2423.7/blk)
+bands with consecutive-rank targets 100761 (0.3553 of bands)
+single-level contractible bands 96538, rows removed 421033 (0.0323 of m), rows/event 4.361
+  removed by span: s=1 0.0031, 2-7 0.0094, 8-15 0.0167, >=16 0.0031 of m; events with s>=16: 2427 (20.74/blk)
+  contracted word > 16 B (new LONG) rows: 113657 (0.2699 of removed)
+  targets that are one whole thin run (run-level exact towers): rows 349337 (0.8297 of removed)
+fixpoint cap c16: removed 1087383 (0.0834 of m), events 323005, rows/event 3.366, max rounds 18, LONG visits 835689 vs Open 835689 (+0)
+fixpoint cap c64: removed 2204088 (0.1690 of m), events 757018, rows/event 2.912, max rounds 64, LONG visits 903456 vs Open 835689 (+67767)
+fixpoint cap c256: removed 3487745 (0.2674 of m), events 1711132, rows/event 2.038, max rounds 239, LONG visits 791370 vs Open 835689 (-44319)
+fixpoint cap c16: splits/event 0.978, contracted bands 68657 (586.8/blk), chain steps per contracted band 4.70, materialised bytes 718365
+fixpoint cap c64: splits/event 0.974, contracted bands 86079 (735.7/blk), chain steps per contracted band 8.79, materialised bytes 2744590
+fixpoint cap c256: splits/event 0.983, contracted bands 93977 (803.2/blk), chain steps per contracted band 18.21, materialised bytes 10079013

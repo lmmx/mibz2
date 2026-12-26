@@ -1,0 +1,1 @@
+trials 20000: accepted 11573 refused 8427 (valid-but-refused 676); valid texts reproduced 11415; patched/m 185502/954844 = 0.194; acceptance equivalence and output equality: all assertions held

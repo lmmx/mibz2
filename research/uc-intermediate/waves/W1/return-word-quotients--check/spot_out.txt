@@ -1,0 +1,13 @@
+{"id": 0, "mine": {"id": 0, "m": 89874, "words": 817, "bands": 2150, "P1": 47544, "P2": 54506, "fan1_visits": 7602, "coh_visits": 3141, "edges": 12009, "incid": 11393}, "differs": {}}
+{"id": 13, "mine": {"id": 13, "m": 86381, "words": 820, "bands": 2162, "P1": 47481, "P2": 54372, "fan1_visits": 7766, "coh_visits": 3165, "edges": 11805, "incid": 11200}, "differs": {}}
+{"id": 26, "mine": {"id": 26, "m": 68411, "words": 425, "bands": 1017, "P1": 50460, "P2": 57160, "fan1_visits": 4676, "coh_visits": 994, "edges": 6687, "incid": 6323}, "differs": {}}
+{"id": 39, "mine": {"id": 39, "m": 112169, "words": 938, "bands": 2529, "P1": 59353, "P2": 67888, "fan1_visits": 13882, "coh_visits": 6216, "edges": 13368, "incid": 12720}, "differs": {}}
+{"id": 52, "mine": {"id": 52, "m": 102692, "words": 885, "bands": 2412, "P1": 57004, "P2": 65157, "fan1_visits": 12880, "coh_visits": 5539, "edges": 12770, "incid": 12198}, "differs": {}}
+{"id": 65, "mine": {"id": 65, "m": 91587, "words": 874, "bands": 2396, "P1": 49533, "P2": 56871, "fan1_visits": 7914, "coh_visits": 3409, "edges": 12936, "incid": 12307}, "differs": {}}
+{"id": 78, "mine": {"id": 78, "m": 98449, "words": 944, "bands": 2621, "P1": 52263, "P2": 59955, "fan1_visits": 8710, "coh_visits": 3114, "edges": 14385, "incid": 13657}, "differs": {}}
+{"id": 91, "mine": {"id": 91, "m": 148456, "words": 714, "bands": 2135, "P1": 71047, "P2": 81790, "fan1_visits": 10716, "coh_visits": 2668, "edges": 14747, "incid": 13975}, "differs": {}}
+{"id": 104, "mine": {"id": 104, "m": 94365, "words": 676, "bands": 1846, "P1": 56824, "P2": 64888, "fan1_visits": 9758, "coh_visits": 3349, "edges": 10766, "incid": 10227}, "differs": {}}
+{"id": 116, "mine": {"id": 116, "m": 92290, "words": 725, "bands": 1853, "P1": 54255, "P2": 61801, "fan1_visits": 10235, "coh_visits": 4175, "edges": 10339, "incid": 9847}, "differs": {}}
+TOTAL checker {"m": 984674, "words": 7818, "bands": 21121, "P1": 545764, "P2": 624388, "fan1_visits": 94139, "coh_visits": 35770, "edges": 119812, "incid": 113847}
+TOTAL inventor {"m": 984674, "words": 7818, "bands": 21121, "P1": 545764, "P2": 624388, "fan1_visits": 94139, "coh_visits": 35770, "edges": 119812, "incid": 113847}
+P2/P1 checker 1.1441 inventor 1.1441; P1/m 0.5543; fan1 0.0956; coh 0.0363; incid 0.1156 m

@@ -1,0 +1,8 @@
+Checker forecast for b3-nat, FROZEN 2026-12-26 before any HELD split was read by this checker.
+Inputs: c1_train.jsonl (x1 TRAIN 117), c1_dev.jsonl (distinct DEV 60); prices price_check.py (MODEL.md s2 + cited priors).
+B3 as corrected (finality certificate, no anchor aliases, AaBand sub-range), x1 TRAIN:
+  cut 0.2683, candidates 0.3722, gather L2 misses 0.02897 per m-row (LRU replay), constructor 0.482 [0.284, 0.701] ns/row
+  NET raw -0.92 [-11.80, +7.92] x1 ms; NET checked (1.3x constructor) -4.76 [-17.39, +5.65] x1 ms
+distinct DEV: NET raw -6.63 [-18.42, +5.10], checked -11.79 [-25.75, +2.49] (x1-ms per-row equivalent)
+Decision rule: survive only if the checked central >= 9.80 x1 ms on TRAIN. Held-out is reported, never used to rescue.
+Prediction for HELD: x1 HELD checked central within +-2 x1 ms of TRAIN (-4.76); distinct HELD within +-3 of DEV (-11.79).

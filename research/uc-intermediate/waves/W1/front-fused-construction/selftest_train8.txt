@@ -1,0 +1,1 @@
+blocks 8 mode both exact_iso 8 strips 24049 nodes 56405 nodes/strip 2.3454 fused_patches 78907 patches/strip 3.2811 bytes_with_strips/blk 69.25

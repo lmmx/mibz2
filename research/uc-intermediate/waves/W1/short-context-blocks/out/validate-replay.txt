@@ -1,0 +1,2 @@
+blocks 117 mismatches per field: {'m': 0, 'ns': 0, 'N0': 0, 'Nf': 0, 'steps': 0, 'bot': 0, 'top': 0, 'eq': 0, 'joins': 0, 'tape': 0, 'bands': 0, 'short_bands': 0, 'long_bands': 0, 'long_visits': 14}
+long_visits replay - long_spells: [(9, 18), (10, 14), (15, 2), (16, 9), (19, 6), (34, 2), (36, 16), (38, 20), (52, 2), (66, 19), (80, 22), (107, 1), (109, 13), (115, 1)] sum 145 of 835544

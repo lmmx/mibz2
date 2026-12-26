@@ -1,0 +1,36 @@
+TRAIN m 13,042,101  r 7,632,909  scale to x1 (m-ratio) 2.0371
+
+[comma] sep ',': exact 117/117, oracle mismatches 11
+  V/m 0.2723  V x1 7.234 M   pieces(max)/m 0.0585  pieces x1 1.553 M  raw 1.553 M
+  visit classes x1 (M): <=16 1.160  17-32 4.140  33-64 1.548  >64 0.386 (bytes 34.6 MB)
+  constructor: fragments/r 2.038 (31.69 M x1), origin-tracked cells/r 3.500 (54.43 M x1), fragment cells/r 2.093 (32.55 M x1), chains 86.6%
+  run forest: runs whose whole LF image lies in one L run 0.9296 of r; jumped cells 0.7303 of cells; non-jumped (fast-forward events) 0.944 r (14.68 M x1); min V/n over blocks 0.03128
+  dictionary: words/blk 3619  Lam 153.1 KiB/blk (37.4 MB x1)  fragments per dictionary byte 0.848
+
+[colon] sep ':': exact 117/117, oracle mismatches 12
+  V/m 0.3905  V x1 10.374 M   pieces(max)/m 0.0634  pieces x1 1.684 M  raw 1.684 M
+  visit classes x1 (M): <=16 4.845  17-32 4.368  33-64 1.001  >64 0.160 (bytes 17.2 MB)
+  constructor: fragments/r 1.561 (24.28 M x1), origin-tracked cells/r 2.446 (38.03 M x1), fragment cells/r 1.619 (25.17 M x1), chains 88.9%
+  run forest: runs whose whole LF image lies in one L run 0.9296 of r; jumped cells 0.7650 of cells; non-jumped (fast-forward events) 0.575 r (8.94 M x1); min V/n over blocks 0.04568
+  dictionary: words/blk 3768  Lam 143.0 KiB/blk (34.9 MB x1)  fragments per dictionary byte 0.695
+
+[commacolon] sep ',:': exact 117/117, oracle mismatches 17
+  V/m 0.6628  V x1 17.608 M   pieces(max)/m 0.0696  pieces x1 1.849 M  raw 1.851 M
+  visit classes x1 (M): <=16 15.748  17-32 0.946  33-64 0.782  >64 0.132 (bytes 14.2 MB)
+  constructor: fragments/r 1.406 (21.87 M x1), origin-tracked cells/r 2.373 (36.90 M x1), fragment cells/r 1.463 (22.74 M x1), chains 86.4%
+  run forest: runs whose whole LF image lies in one L run 0.9296 of r; jumped cells 0.7657 of cells; non-jumped (fast-forward events) 0.556 r (8.65 M x1); min V/n over blocks 0.07695
+  dictionary: words/blk 3670  Lam 108.5 KiB/blk (26.5 MB x1)  fragments per dictionary byte 0.826
+
+[quote] sep '"': exact 117/117, oracle mismatches 19
+  V/m 1.2190  V x1 32.387 M   pieces(max)/m 0.0719  pieces x1 1.910 M  raw 1.910 M
+  visit classes x1 (M): <=16 30.821  17-32 0.686  33-64 0.741  >64 0.139 (bytes 16.0 MB)
+  constructor: fragments/r 1.337 (20.79 M x1), origin-tracked cells/r 2.363 (36.75 M x1), fragment cells/r 1.388 (21.58 M x1), chains 83.8%
+  run forest: runs whose whole LF image lies in one L run 0.9296 of r; jumped cells 0.7690 of cells; non-jumped (fast-forward events) 0.546 r (8.49 M x1); min V/n over blocks 0.14442
+  dictionary: words/blk 3321  Lam 100.9 KiB/blk (24.6 MB x1)  fragments per dictionary byte 0.845
+
+[punct] sep ',:{}[]': exact 117/117, oracle mismatches 17
+  V/m 0.9730  V x1 25.851 M   pieces(max)/m 0.0724  pieces x1 1.924 M  raw 2.016 M
+  visit classes x1 (M): <=16 24.328  17-32 0.616  33-64 0.779  >64 0.129 (bytes 13.9 MB)
+  constructor: fragments/r 1.374 (21.36 M x1), origin-tracked cells/r 2.354 (36.61 M x1), fragment cells/r 1.429 (22.22 M x1), chains 85.4%
+  run forest: runs whose whole LF image lies in one L run 0.9296 of r; jumped cells 0.7623 of cells; non-jumped (fast-forward events) 0.560 r (8.70 M x1); min V/n over blocks 0.11119
+  dictionary: words/blk 3594  Lam 105.3 KiB/blk (25.7 MB x1)  fragments per dictionary byte 0.831

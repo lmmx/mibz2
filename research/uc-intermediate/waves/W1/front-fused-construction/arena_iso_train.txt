@@ -1,0 +1,1 @@
+blocks 117 mode both exact_iso 117 strips 375526 nodes 886466 nodes/strip 2.3606 fused_patches 1238566 patches/strip 3.2982 bytes_with_strips/blk 72.03

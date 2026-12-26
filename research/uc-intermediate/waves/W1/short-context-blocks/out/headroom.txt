@@ -1,0 +1,6 @@
+x1 TRAIN: dense blocks 14, rule-L24 blocks 11; headroom at L24 min 0.0340, blocks with headroom < 1% 0, < 2% 0; shipped L16 headroom on dense min 0.0469
+   m24/n = 1.553 r/max_len + 0.0313; residual sd 0.0205 (m/n units), max |err| 0.0398
+   r/max_len vs L24 headroom (dense, sorted): [(0.105, 0.188), (0.107, 0.417), (0.109, 0.19), (0.11, 0.272), (0.123, 0.108), (0.125, 0.197), (0.125, 0.18), (0.13, 0.196), (0.131, 0.034), (0.135, 0.066), (0.136, 0.243), (0.146, -0.015), (0.15, 0.008), (0.151, 0.036)]
+distinct DEV: dense blocks 57, rule-L24 blocks 38; headroom at L24 min 0.0059, blocks with headroom < 1% 1, < 2% 1; shipped L16 headroom on dense min 0.0082
+   m24/n = 1.097 r/max_len + 0.1060; residual sd 0.0109 (m/n units), max |err| 0.0266
+   r/max_len vs L24 headroom (dense, sorted): [(0.142, -0.036), (0.142, 0.0), (0.144, 0.058), (0.146, -0.005), (0.147, 0.041), (0.147, 0.077), (0.149, -0.021), (0.149, -0.027), (0.149, -0.043), (0.149, 0.017), (0.149, -0.082), (0.151, -0.003), (0.152, -0.013), (0.155, -0.075)]

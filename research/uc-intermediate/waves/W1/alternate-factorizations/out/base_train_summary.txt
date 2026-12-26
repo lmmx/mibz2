@@ -1,0 +1,4 @@
+TRAIN blocks 117 n 105298817 m 13042101 thin_runs 7257386 strips 375523
+literal visits 10692603 share 0.8199 literal streaks ~1172322 (0.0899 of m); literal<->word switches ~2344643 (0.1798 of m)
+short visits 1513809 long visits 835689 long bytes share 0.8183
+x1 scale (TRAIN m / x1 m 26,567,581) = 0.4909

@@ -1,0 +1,69 @@
+--- x1 HELD — B3 as corrected (finality certificate, no aliases, AaBand sub-range): blocks 116 m 13,525,480; cut 0.2641 cand 0.3671 gather-L2-miss 0.02967 (sp 0.03018) extra-stream +0.00350 Open literal bands/row 0.0190
+    order reversal                                                           0.0000 0.0100 0.0300 ns/row
+    bucket-end compare                                                       0.0030 0.0050 0.0100 ns/row
+    gather edges[v] + cls + pair + blend (0.49 ns/lane)                      0.1432 0.1799 0.2350 ns/row
+    gather L2 misses (replay x price/miss)                                   0.0415 0.1320 0.1650 ns/row
+    popcount |P|                                                             0.0020 0.0030 0.0050 ns/row
+    anchor test (arithmetic; replaces aliases)                               0.0050 0.0160 0.0350 ns/row
+    pair-region template fill                                                0.0040 0.0100 0.0200 ns/row
+    finality certificate (two-phase literal bands; hi = bitset form 0.19)    0.0883 0.1308 0.1900 ns/row
+    extra queue/store stream misses of two-phase                             0.0014 0.0023 0.0047 ns/row
+    AaBand sub-range from queue values                                       0.0010 0.0030 0.0080 ns/row
+    constructor 0.492 [0.289, 0.703] ns/row = 13.07 [7.69, 18.67] x1 ms; x1.3 = 16.99
+    removed 12.00 [7.72, 15.23] x1 ms; consumer +0.30 [0.00, 1.00]
+    NET raw -1.37 [-11.95, +7.54] x1 ms   NET checked (1.3x constructor) -5.29 [-17.55, +5.23] x1 ms  = -2.04 ms wall; bar 9.8
+--- x1 HELD — sensitivity: certificate only (inventor's L2 term 0.3722x0.146x4.45/4): blocks 116 m 13,525,480; cut 0.2641 cand 0.3671 gather-L2-miss 0.02967 (sp 0.03018) extra-stream +0.00350 Open literal bands/row 0.0190
+    order reversal                                                           0.0000 0.0100 0.0300 ns/row
+    bucket-end compare                                                       0.0030 0.0050 0.0100 ns/row
+    gather edges[v] + cls + pair + blend (0.49 ns/lane)                      0.1432 0.1799 0.2350 ns/row
+    gather L2 misses (replay x price/miss)                                   0.0302 0.0605 0.2418 ns/row
+    popcount |P|                                                             0.0020 0.0030 0.0050 ns/row
+    anchor test (arithmetic; replaces aliases)                               0.0050 0.0160 0.0350 ns/row
+    pair-region template fill                                                0.0040 0.0100 0.0200 ns/row
+    finality certificate (two-phase literal bands; hi = bitset form 0.19)    0.0883 0.1308 0.1900 ns/row
+    extra queue/store stream misses of two-phase                             0.0014 0.0023 0.0047 ns/row
+    AaBand sub-range from queue values                                       0.0010 0.0030 0.0080 ns/row
+    constructor 0.420 [0.278, 0.779] ns/row = 11.17 [7.39, 20.71] x1 ms; x1.3 = 14.52
+    removed 12.00 [7.72, 15.23] x1 ms; consumer +0.30 [0.00, 1.00]
+    NET raw +0.53 [-13.99, +7.84] x1 ms   NET checked (1.3x constructor) -2.82 [-20.20, +5.62] x1 ms  = -1.09 ms wall; bar 9.8
+--- x1 HELD — sensitivity: L2 at MLP 10 for every miss (1.40 ns central): blocks 116 m 13,525,480; cut 0.2641 cand 0.3671 gather-L2-miss 0.02967 (sp 0.03018) extra-stream +0.00350 Open literal bands/row 0.0190
+    order reversal                                                           0.0000 0.0100 0.0300 ns/row
+    bucket-end compare                                                       0.0030 0.0050 0.0100 ns/row
+    gather edges[v] + cls + pair + blend (0.49 ns/lane)                      0.1432 0.1799 0.2350 ns/row
+    gather L2 misses (replay x price/miss)                                   0.0415 0.0415 0.0694 ns/row
+    popcount |P|                                                             0.0020 0.0030 0.0050 ns/row
+    anchor test (arithmetic; replaces aliases)                               0.0050 0.0160 0.0350 ns/row
+    pair-region template fill                                                0.0040 0.0100 0.0200 ns/row
+    finality certificate (two-phase literal bands; hi = bitset form 0.19)    0.0883 0.1308 0.1900 ns/row
+    extra queue/store stream misses of two-phase                             0.0014 0.0023 0.0047 ns/row
+    AaBand sub-range from queue values                                       0.0010 0.0030 0.0080 ns/row
+    constructor 0.401 [0.289, 0.607] ns/row = 10.67 [7.69, 16.13] x1 ms; x1.3 = 13.87
+    removed 12.00 [7.72, 15.23] x1 ms; consumer +0.30 [0.00, 1.00]
+    NET raw +1.03 [-9.41, +7.54] x1 ms   NET checked (1.3x constructor) -2.17 [-14.25, +5.23] x1 ms  = -0.83 ms wall; bar 9.8
+--- x1 HELD — inventor's spec without a certificate (INEXACT; shown only to split the effects): blocks 116 m 13,525,480; cut 0.2641 cand 0.3671 gather-L2-miss 0.02967 (sp 0.03018) extra-stream +0.00350 Open literal bands/row 0.0190
+    order reversal                                                           0.0000 0.0100 0.0300 ns/row
+    bucket-end compare                                                       0.0030 0.0050 0.0100 ns/row
+    gather edges[v] + cls + pair + blend (0.49 ns/lane)                      0.1432 0.1799 0.2350 ns/row
+    gather L2 misses (replay x price/miss)                                   0.0415 0.1320 0.1650 ns/row
+    popcount |P|                                                             0.0020 0.0030 0.0050 ns/row
+    anchor test (arithmetic; replaces aliases)                               0.0050 0.0160 0.0350 ns/row
+    pair-region template fill                                                0.0040 0.0100 0.0200 ns/row
+    constructor 0.356 [0.199, 0.500] ns/row = 9.46 [5.28, 13.28] x1 ms; x1.3 = 12.29
+    removed 12.00 [7.72, 15.23] x1 ms; consumer +0.30 [0.00, 1.00]
+    NET raw +2.24 [-6.56, +9.95] x1 ms   NET checked (1.3x constructor) -0.59 [-10.55, +8.37] x1 ms  = -0.23 ms wall; bar 9.8
+--- A/B control with its L2 misses at MODEL 4.45: raw -1.17, checked -4.12 x1 ms
+--- A/B control with its L2 misses at MLP 10, 1.40: raw +1.18, checked -1.07 x1 ms
+--- distinct HELD — B3 as corrected (finality certificate, no aliases, AaBand sub-range): blocks 59 m 11,868,961; cut 0.2406 cand 0.3494 gather-L2-miss 0.07197 (sp 0.06688) extra-stream +0.00277 Open literal bands/row 0.0161
+    order reversal                                                           0.0000 0.0100 0.0300 ns/row
+    bucket-end compare                                                       0.0030 0.0050 0.0100 ns/row
+    gather edges[v] + cls + pair + blend (0.49 ns/lane)                      0.1363 0.1712 0.2236 ns/row
+    gather L2 misses (replay x price/miss)                                   0.1008 0.3203 0.4003 ns/row
+    popcount |P|                                                             0.0020 0.0030 0.0050 ns/row
+    anchor test (arithmetic; replaces aliases)                               0.0050 0.0160 0.0350 ns/row
+    pair-region template fill                                                0.0040 0.0100 0.0200 ns/row
+    finality certificate (two-phase literal bands; hi = bitset form 0.19)    0.0749 0.1109 0.1900 ns/row
+    extra queue/store stream misses of two-phase                             0.0011 0.0018 0.0037 ns/row
+    AaBand sub-range from queue values                                       0.0010 0.0030 0.0080 ns/row
+    constructor 0.651 [0.328, 0.926] ns/row = 17.30 [8.72, 24.59] x1 ms; x1.3 = 22.49
+    removed 10.93 [7.03, 13.87] x1 ms; consumer +0.30 [0.00, 1.00]
+    NET raw -6.67 [-18.56, +5.16] x1 ms   NET checked (1.3x constructor) -11.86 [-25.94, +2.54] x1 ms  = -4.57 ms wall; bar 9.8

@@ -1,0 +1,10 @@
+   117 out/spi-x1-train-colon.jsonl
+   117 out/spi-x1-train-comma.jsonl
+   117 out/spi-x1-train-commacolon.jsonl
+   117 out/spi-x1-train-punct.jsonl
+   117 out/spi-x1-train-quote.jsonl
+   585 total
+
+real	6m52.146s
+user	26m22.343s
+sys	0m2.350s

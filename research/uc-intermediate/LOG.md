@@ -35,3 +35,28 @@
 ## 2026-12-26 W1 launched
 
 - Workflow wf_34934b57-df2 (waves/W1/workflow.js, STATE.md): 8 angle inventors, adversarial checkers on near-bar bodies, ranker.
+
+## 2026-12-26 W1 complete
+
+- wf_34934b57-df2 completed: 11 agents (8 inventors, 2 checkers, 1 ranker), 0 errors, ~110 min. Files in waves/W1/
+  (angle files, scripts and outputs; RANKING.md). The ranker spot-checked I4 and V on TRAIN blocks 0/37/90.
+- Verdicts: native lane empty. No body reaches 9.80 ms x1. Checked from above zero and refuted: return-word-quotients
+  b3-nat (+4.37 -> -4.76: inexact and memory-unsafe as specified), literal-regime B2 descending sweep (+2.95 -> -8.40:
+  exact, issue-bound). Both are the alphabet-DAG greedy literal-pair mechanism (missing from MODEL s6, now recorded).
+  Positive unchecked: FWA +1.60, short-context A +0.52, QueueTape +0.2 (the only zero-uop traffic element, -0.336 B/B).
+- The one destination-scale object: separator-parse inversion. For X = {L = ','} + p the first-return map is an IET
+  in X-rank coordinates with 0.0585 m pieces (9.5x fewer than Open's), 0.27 m visits, 119 KiB links; free-constructor
+  ceiling +61.4 ms x1 (unchecked). Every exact constructor measured pays >= max(r, N_frag) interval events (forward
+  1.838 r) and a 5x dictionary; at the prior's measured interval-walk floors (K-T16 1.99-2.08 ns/lookup, P9.3 gather
+  2.70-2.85) it is dead, so W2 tests whether a different operation (sequential merges, run-id-direct transitions,
+  L1-resident per-bucket tables, no per-cell scatter) reaches <= ~1-1.8 ns a cell in E1.
+- Other new invariants: literal-band law (exact 117/117, O(strips) merge), run forest (92.96% of L runs map wholly
+  into one run), LZ77 offset recurrence verified exactly (208.9 M steps) and its resume premise closed (20.3-65.0 vs
+  14.1), C-blindness of the fused front (0.024% of literal links decidable before 90% of the stream), retained-set
+  width exchange rate w* = construction per strip / visit price.
+- Records: model/CLOSURES.md (W1 rows), MODEL.md Corrections (K units, 1.956 credit with wiring kept, L3 MLP note,
+  R10 on ref ph, alphabet-DAG STOP), verified by the principal against P11.2 and R10 sources.
+- W2 designed from RANKING S1-S5 plus the critic's gaps: SPI consumer check, cell-kernel and forest-kernel
+  constructors (E1), retained-set frontier (break-even cell price per set, composition variant), literal-construction
+  share, distinct residency replay, multi-offset cables, overlay stack vs the traffic cap, W1 HELD verification,
+  destination ledger; then an integrated SPI check, conditional checks, a rescue critic and a ranker.

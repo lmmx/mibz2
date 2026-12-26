@@ -1,0 +1,9 @@
+[comma] exact 117/117, V/pieces/words mismatches vs backward constructor 0
+  forward events/r 1.838 (28.58 M x1); prefix-trie nodes/r 1.235 (19.21 M x1); single psi pieces 0.9075 of r; jumped 0.6728; non-jumped 0.601 r (9.35 M x1)
+  vs backward: cells 3.500 r, non-jumped 0.944 r, suffix-trie fragments 2.038 r
+[colon] exact 117/117, V/pieces/words mismatches vs backward constructor 0
+  forward events/r 2.299 (35.74 M x1); prefix-trie nodes/r 1.513 (23.53 M x1); single psi pieces 0.9075 of r; jumped 0.6356; non-jumped 0.838 r (13.03 M x1)
+  vs backward: cells 2.446 r, non-jumped 0.575 r, suffix-trie fragments 1.561 r
+[commacolon] exact 117/117, V/pieces/words mismatches vs backward constructor 0
+  forward events/r 1.631 (25.36 M x1); prefix-trie nodes/r 1.104 (17.16 M x1); single psi pieces 0.9075 of r; jumped 0.6750; non-jumped 0.530 r (8.24 M x1)
+  vs backward: cells 2.373 r, non-jumped 0.556 r, suffix-trie fragments 1.406 r

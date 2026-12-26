@@ -1,0 +1,16 @@
+x1 (117 blocks, thin rows 13042097):
+   depth  2: <=2 distinct L 0.024, >=5 distinct 0.936, mean distinct 21.25; in intervals >=17 rows 0.977, of which <=2 distinct L 0.009; in intervals <=2 rows 0.003
+   depth  3: <=2 distinct L 0.203, >=5 distinct 0.629, mean distinct 10.10; in intervals >=17 rows 0.561, of which <=2 distinct L 0.040; in intervals <=2 rows 0.036
+   depth  4: <=2 distinct L 0.677, >=5 distinct 0.214, mean distinct 4.77; in intervals >=17 rows 0.270, of which <=2 distinct L 0.047; in intervals <=2 rows 0.347
+   depth  6: <=2 distinct L 0.810, >=5 distinct 0.143, mean distinct 3.10; in intervals >=17 rows 0.201, of which <=2 distinct L 0.042; in intervals <=2 rows 0.473
+   depth  8: <=2 distinct L 0.830, >=5 distinct 0.134, mean distinct 2.97; in intervals >=17 rows 0.181, of which <=2 distinct L 0.038; in intervals <=2 rows 0.496
+   depth 12: <=2 distinct L 0.858, >=5 distinct 0.109, mean distinct 2.51; in intervals >=17 rows 0.148, of which <=2 distinct L 0.032; in intervals <=2 rows 0.524
+   union over depths (2, 3, 4, 6, 8, 12): thin rows in some >=17-row interval with <=2 distinct L: 1286269 = 0.0986
+distinct (60 blocks, thin rows 12148475):
+   depth  2: <=2 distinct L 0.022, >=5 distinct 0.913, mean distinct 24.83; in intervals >=17 rows 0.980, of which <=2 distinct L 0.010; in intervals <=2 rows 0.004
+   depth  3: <=2 distinct L 0.114, >=5 distinct 0.737, mean distinct 13.52; in intervals >=17 rows 0.682, of which <=2 distinct L 0.029; in intervals <=2 rows 0.032
+   depth  4: <=2 distinct L 0.552, >=5 distinct 0.310, mean distinct 6.69; in intervals >=17 rows 0.394, of which <=2 distinct L 0.048; in intervals <=2 rows 0.304
+   depth  6: <=2 distinct L 0.717, >=5 distinct 0.205, mean distinct 4.06; in intervals >=17 rows 0.278, of which <=2 distinct L 0.045; in intervals <=2 rows 0.439
+   depth  8: <=2 distinct L 0.765, >=5 distinct 0.183, mean distinct 3.74; in intervals >=17 rows 0.228, of which <=2 distinct L 0.035; in intervals <=2 rows 0.491
+   depth 12: <=2 distinct L 0.811, >=5 distinct 0.144, mean distinct 3.07; in intervals >=17 rows 0.172, of which <=2 distinct L 0.021; in intervals <=2 rows 0.547
+   union over depths (2, 3, 4, 6, 8, 12): thin rows in some >=17-row interval with <=2 distinct L: 1125615 = 0.0927

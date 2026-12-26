@@ -1,0 +1,11 @@
+[package]
+name = "e1k"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = 1
+codegen-units = 1

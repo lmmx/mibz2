@@ -1,0 +1,14 @@
+S per block: x1 TRAIN counted 106150 vs cost-map huff_syms 106149; distinct DEV 181087
+stage       x1 ns/B dist ns/B  ratio share of excess
+huff          0.182     0.311   1.71           0.198
+front         0.201     0.362   1.80           0.249
+arena         0.046     0.049   1.07           0.005
+eliminate     0.099     0.137   1.38           0.058
+seal          0.049     0.080   1.62           0.047
+wiring        0.090     0.156   1.74           0.102
+tape          0.019     0.034   1.82           0.023
+chase         0.136     0.247   1.82           0.171
+spelling      0.147     0.242   1.65           0.147
+bytewise      0.480     0.480   1.00           0.000
+total         1.450     2.099   1.45   (x1 total x 209.7 MB = 304.0 ms x1)
+lane stages: x1 0.586 ns/B, distinct 0.946 ns/B, share of the distinct excess 0.554

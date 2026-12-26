@@ -1,0 +1,10 @@
+distinct DEV blocks 60 m 12148478 mean m 202475
+  band contraction c16: removed 0.0515 of m, rows/event 2.293, splits/event 0.989, dLONG +0
+  band contraction c64: removed 0.1119 of m, rows/event 1.821, splits/event 0.990, dLONG +53170
+  band contraction c256: removed 0.2414 of m, rows/event 1.379, splits/event 0.994, dLONG -34060
+  single-level: removed 0.0244 of m, rows/event 3.585, whole-run share 0.7319
+  phase crossing floor parts<=4096: 0.9314 (bucket cuts 0.9553)
+  phase crossing floor parts<=8192: 0.8922 (bucket cuts 0.9250)
+  phase crossing floor parts<=32768: 0.7068 (bucket cuts 0.7531)
+  phase crossing floor parts<=65536: 0.5474 (bucket cuts 0.6075)
+  hop<=4k 0.0862 hop<=32k 0.4304

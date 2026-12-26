@@ -1,0 +1,21 @@
+all TRAIN blocks 117 mean m 111471
+   band contraction c16: removed 0.0834 of m, rows/event 3.366
+   band contraction c64: removed 0.1690 of m, rows/event 2.912
+   band contraction c256: removed 0.2674 of m, rows/event 2.038
+   phase crossing floor parts<=8192 links: 0.8231
+   phase crossing floor parts<=32768 links: 0.5721
+   phase crossing floor parts<=65536 links: 0.3446
+top-quartile m (m >= 109357) blocks 30 mean m 160188
+   band contraction c16: removed 0.0587 of m, rows/event 3.074
+   band contraction c64: removed 0.1268 of m, rows/event 2.537
+   band contraction c256: removed 0.2248 of m, rows/event 1.804
+   phase crossing floor parts<=8192 links: 0.8653
+   phase crossing floor parts<=32768 links: 0.6427
+   phase crossing floor parts<=65536 links: 0.4730
+bottom-quartile m blocks 30 mean m 85731
+   band contraction c16: removed 0.0809 of m, rows/event 3.050
+   band contraction c64: removed 0.1584 of m, rows/event 2.731
+   band contraction c256: removed 0.2468 of m, rows/event 1.961
+   phase crossing floor parts<=8192 links: 0.7864
+   phase crossing floor parts<=32768 links: 0.5119
+   phase crossing floor parts<=65536 links: 0.2192

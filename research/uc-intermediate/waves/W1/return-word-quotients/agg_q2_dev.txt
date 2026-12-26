@@ -1,0 +1,27 @@
+blocks 60  n 53,996,782  m 12,148,478  lit 9,323,620 (0.7675)  long 631,978  words 75,408  bands 280,003
+b1: ctx    280,003  edges  1,752,565 (0.1443 m)  det    1,372,722  0.1130  [0.0834, 0.1685]  rdet    1,223,087  0.1007  [0.0740, 0.1417]  H 3.438 bits/visit
+b2: ctx  1,752,531  edges  4,922,000 (0.4052 m)  det    3,004,576  0.2473  [0.1771, 0.4053]  rdet    1,966,524  0.1619  [0.1129, 0.2586]  H 1.975 bits/visit
+w1: ctx     75,408  edges    528,234 (0.0435 m)  det      525,433  0.0433  [0.0290, 0.0965]  rdet      479,308  0.0395  [0.0261, 0.0864]  H 4.374 bits/visit
+w2: ctx    528,217  edges  2,053,078 (0.1690 m)  det    1,340,223  0.1103  [0.0755, 0.2257]  rdet    1,016,739  0.0837  [0.0562, 0.1646]  H 3.195 bits/visit
+w3: ctx  2,053,038  edges  5,649,134 (0.4650 m)  det    2,773,919  0.2283  [0.1801, 0.4179]  rdet    1,613,638  0.1328  [0.0991, 0.2380]  H 1.827 bits/visit
+w4: ctx  5,649,080  edges  7,457,130 (0.6138 m)  det    7,213,243  0.5938  [0.5396, 0.7458]  rdet    2,687,324  0.2212  [0.1663, 0.3203]  H 0.571 bits/visit
+w8: ctx  9,000,273  edges  9,248,912 (0.7613 m)  det   11,506,371  0.9471  [0.9388, 0.9582]  rdet    2,691,917  0.2216  [0.1603, 0.3105]  H 0.062 bits/visit
+b1_det_lit: 217,602 (0.0233 of literal visits)
+w1_det_lit: 2,318 (0.0002 of literal visits)
+w2_det_lit: 394,294 (0.0423 of literal visits)
+P1:    6,843,218  0.5633  [0.4899, 0.6297]
+P2:    8,064,696  0.6638  [0.5825, 0.7341]
+fan1_visits:    1,372,724  0.1130  [0.0834, 0.1685]
+coh_visits:      296,583  0.0244  [0.0166, 0.0687]
+coh_visits_w2:      259,302  0.0213  [0.0138, 0.0604]
+kgram8_distinct:    9,000,273  0.7409  [0.6555, 0.8089]
+kgram32_distinct:   10,831,707  0.8916  [0.7905, 0.9409]
+twin_lit_32:      215,842  0.0178  [0.0130, 0.0267]
+twin_lit_256:      642,601  0.0529  [0.0384, 0.0825]
+twin_lit_any:    6,369,000  0.5243  [0.4739, 0.5523]
+twin_lit_32 / lit: 0.0232
+twin_lit_256 / lit: 0.0689
+derived top1: returns 604,635 distinct 409,117 distinct/returns 0.6766  mean return length 20.2 codes
+derived top2: returns 571,887 distinct 398,582 distinct/returns 0.6970  mean return length 21.3 codes
+derived top3: returns 554,481 distinct 394,602 distinct/returns 0.7117  mean return length 22.0 codes
+derived topLONG: returns 40,994 distinct 39,851 distinct/returns 0.9721  mean return length 297.8 codes

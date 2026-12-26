@@ -1,0 +1,12 @@
+x1 TRAIN oracle per-block LIMIT (c): +2.22 x1 ms; picks {'L20': 36, 'L24': 22, 'L32': 36, 'L18': 15, 'L16': 8}
+x1 TRAIN oracle per-block LIMIT (fav): +6.20 x1 ms; picks {'L32': 99, 'L24': 13, 'L20': 1, 'L16': 1, 'L18': 3}
+x1 TRAIN oracle per-block LIMIT (unf): +0.10 x1 ms; picks {'L16': 88, 'L18': 14, 'L20': 13, 'L24': 2}
+distinct DEV oracle per-block LIMIT (c): +9.51 x1 ms; picks {'L32': 33, 'L20': 6, 'L16': 2, 'L18': 1, 'L24': 18}
+distinct DEV oracle per-block LIMIT (fav): +16.03 x1 ms; picks {'L32': 34, 'L20': 6, 'L16': 2, 'L18': 1, 'L24': 17}
+distinct DEV oracle per-block LIMIT (unf): +0.64 x1 ms; picks {'L16': 9, 'L18': 27, 'L20': 23, 'L24': 1}
+x1 TRAIN oracle per-block LIMIT, dense cap m <= 256,000 flat (c): +2.31 x1 ms
+x1 TRAIN oracle per-block LIMIT, dense cap m <= 256,000 flat (unf): +0.10 x1 ms
+x1 TRAIN oracle per-block LIMIT, dense cap m <= 256,000 flat (fav): +6.37 x1 ms
+distinct DEV oracle per-block LIMIT, dense cap m <= 256,000 flat (c): +10.95 x1 ms
+distinct DEV oracle per-block LIMIT, dense cap m <= 256,000 flat (unf): +0.68 x1 ms
+distinct DEV oracle per-block LIMIT, dense cap m <= 256,000 flat (fav): +18.69 x1 ms

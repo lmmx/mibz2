@@ -1,0 +1,22 @@
+blocks with r*10 >= max_len: {'x1': 14, 'distinct': 57} of {'x1': 117, 'distinct': 60}
+sparse L20, dense L24 if r/max_len < 0.14 else L16: x1 +1.09 (refused 0), distinct x1-eq +5.72 (refused 0)
+sparse L18, dense L24 if r/max_len < 0.14 else L16: x1 +0.95 (refused 0), distinct x1-eq +5.59 (refused 0)
+sparse L20, dense L24 if r/max_len < 0.145 else L16: x1 +1.09 (refused 0), distinct x1-eq +5.42 (refused 1)
+sparse L18, dense L24 if r/max_len < 0.145 else L16: x1 +0.95 (refused 0), distinct x1-eq +5.29 (refused 1)
+sparse L16, dense L24 if r/max_len < 0.14 else L16: x1 +0.52 (refused 0), distinct x1-eq +5.49 (refused 0)
+sparse L20, dense L24 if r/max_len < 0.135 else L16: x1 +1.01 (refused 0), distinct x1-eq +4.84 (refused 0)
+sparse L16, dense L24 if r/max_len < 0.145 else L16: x1 +0.52 (refused 0), distinct x1-eq +5.19 (refused 1)
+sparse L18, dense L24 if r/max_len < 0.135 else L16: x1 +0.86 (refused 0), distinct x1-eq +4.71 (refused 0)
+best rule on x1 (unf): -3.17 ms (refused 0, picks {20: 103, 24: 11, 16: 3})
+best rule on x1 (c): +1.09 ms (refused 0, picks {20: 103, 24: 11, 16: 3})
+best rule on x1 (fav): +3.24 ms (refused 0, picks {20: 103, 24: 11, 16: 3})
+best rule on distinct (unf): -0.95 ms (refused 0, picks {24: 38, 16: 19, 20: 3})
+best rule on distinct (c): +5.72 ms (refused 0, picks {24: 38, 16: 19, 20: 3})
+best rule on distinct (fav): +9.26 ms (refused 0, picks {24: 38, 16: 19, 20: 3})
+--- forecast rules (d = r / max_len) ---
+sparse L16, dense L24 if d < 0.14 else L16 on x1: central +0.52 [unf -0.05, fav +0.82] refused 0 picks {16: 106, 24: 11}
+sparse L16, dense L24 if d < 0.14 else L16 on distinct: central +5.49 [unf -0.78, fav +8.83] refused 0 picks {24: 38, 16: 22}
+sparse L18, dense L24 if d < 0.14 else L16 on x1: central +0.95 [unf -1.56, fav +2.23] refused 0 picks {18: 103, 24: 11, 16: 3}
+sparse L18, dense L24 if d < 0.14 else L16 on distinct: central +5.59 [unf -0.95, fav +9.07] refused 0 picks {24: 38, 16: 19, 18: 3}
+sparse L20, dense L24 if d < 0.14 else L16 on x1: central +1.09 [unf -3.17, fav +3.24] refused 0 picks {20: 103, 24: 11, 16: 3}
+sparse L20, dense L24 if d < 0.14 else L16 on distinct: central +5.72 [unf -0.95, fav +9.26] refused 0 picks {24: 38, 16: 19, 20: 3}

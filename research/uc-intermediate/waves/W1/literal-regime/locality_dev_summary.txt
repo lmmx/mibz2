@@ -1,0 +1,44 @@
+blocks 60  m 12,148,478  classes lit-w1 4,152,608 (0.3418)  lit-w>=2 5,171,012 (0.4257)  non-literal 2,824,858 (0.2325)
+
+A. chase hop line locality (LRU 32 KiB / 256 KiB, Open 12-lane 96-anchor order), by visited row class
+| class | hops | L1 | L2 | L2 miss |
+|---|---:|---:|---:|---:|
+| lit w=1 | 4,152,608 | 0.065 | 0.301 | 0.634 |
+| lit w>=2 | 5,171,012 | 0.139 | 0.342 | 0.519 |
+| non-literal | 2,824,858 | 0.141 | 0.357 | 0.501 |
+| all | 12,148,478 | 0.114 | 0.332 | 0.554 |
+
+B. composition gather locality (links[y] in wiring order a=L[y], D(y)), by y class, J rows only
+| y class | gathers | L1 | L2 | L2 miss |
+|---|---:|---:|---:|---:|
+| lit w=1 | 3,893,764 | 0.265 | 0.360 | 0.375 |
+| lit w>=2 | 3,901,441 | 0.749 | 0.100 | 0.151 |
+| all | 7,795,205 | 0.507 | 0.230 | 0.263 |
+
+C/E/F. K=2 skip-wiring with width-1 runs included (W0 = 1), walk parity from p
+| variant | J rows | J / m | dead lit-w1 | dead lit-w>=2 | dead | dead / m | dead / literal |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| two-phase (all J) | 7,795,205 | 0.6417 | 2,018,965 | 2,188,795 | 4,207,760 | 0.3464 | 0.4513 |
+| in-place, increasing D | 5,298,460 | 0.4361 | 1,686,569 | 1,976,412 | 3,662,981 | 0.3015 | 0.3929 |
+| two-phase + short-word x | 9,055,973 | 0.7454 | 2,092,915 | 2,836,750 | 4,929,665 | 0.4058 | 0.5287 |
+
+D. bigram pieces (J sources, wiring order): pairs sum 123,602 mean 2060.0 max 2430; runs sum 123,602; runs == pairs on 60/60 blocks
+
+G. in-place sweep gathers (increasing D of x), by y class: all literal sources / J writers only
+| set | y class | gathers | L1 | L2 | L2 miss |
+|---|---|---:|---:|---:|---:|
+| all literal x | lit w=1 | 3,893,762 | 0.261 | 0.252 | 0.487 |
+| all literal x | lit w>=2 | 3,901,448 | 0.748 | 0.070 | 0.183 |
+| all literal x | non-literal | 1,524,003 | 0.597 | 0.130 | 0.274 |
+| all literal x | all | 9,319,213 | 0.520 | 0.156 | 0.325 |
+| J writers | lit w=1 | 2,543,527 | 0.283 | 0.445 | 0.272 |
+| J writers | lit w>=2 | 2,754,933 | 0.756 | 0.127 | 0.117 |
+| J writers | all | 5,298,460 | 0.529 | 0.280 | 0.191 |
+in-place bigram codes: sum 105,859 mean 1764.3 max 2009
+in-place W0=2: J 2,950,073 (0.2428) dead 2,221,394 (0.1829 of m)
+literal anchors 4,407 of 5,760
+m: mean 202475 max 241011 ; bits 17 on 1 blocks, 18 on 59
+in-place dead/m per block: min 0.2558 p10 0.2874 median 0.3037 max 0.3306
+
+scale TRAIN -> x1 (233 blocks) by m: x2.1869
+x1-scaled: literal 20,389,882; J two-phase 17,047,382; dead two-phase 9,201,976; J in-place 11,587,235; dead in-place 8,010,596; dead +short 10,780,715

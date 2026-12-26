@@ -1,0 +1,9 @@
+block m bits chase_ns_hop sweep_ns_cand sweepbm_ns_cand sweepdc_ns_cand scan_ns_cand chase2_ns_hop cand comp pairs touched covered_ok
+  gather-only ns: sweep order 0.807  random order 0.928; full ascending branch-free scan 1.528 ns/row (cand 33669)
+000 89874 17 3.390 10.464 11.900 15.344 3.316 4.179 33669 24609 575 46183 true
+  gather-only ns: sweep order 0.989  random order 1.282; full ascending branch-free scan 1.437 ns/row (cand 67715)
+030 175783 18 4.082 10.275 11.349 14.844 3.146 5.039 67715 49500 871 92310 true
+  gather-only ns: sweep order 0.797  random order 0.949; full ascending branch-free scan 1.498 ns/row (cand 35599)
+060 95113 17 3.241 10.213 12.030 15.126 3.243 4.162 35599 25810 639 48869 true
+  gather-only ns: sweep order 0.931  random order 1.248; full ascending branch-free scan 1.686 ns/row (cand 83456)
+090 221139 18 5.262 10.559 12.446 15.593 3.572 5.908 83456 60074 1001 118076 true

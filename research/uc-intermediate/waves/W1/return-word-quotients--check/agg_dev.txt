@@ -1,0 +1,12 @@
+[distinct DEV] blocks 60  n 53,996,782  m 12,148,478  lit 9,323,620 (0.7675)  lit_s64 0.7618
+  |P| 2,905,355 = 0.2392 m  per-block [0.2002, 0.2629]  jw == m-|P| on 60/60
+  compare-form candidates 0.3481 m; with literal v 0.3125 m; non-anchor v 0.3479 m
+  UNWRITTEN reads in the single-pass spec: 102,778 = 0.00846 m (0.0243 of candidates); blocks with >=1: 60/60; per block min 906 median 1659 max 2736; in the construction-scratch region v < 17ns+12: 1,066
+  AaBand conflicts (maximal literal bands with an 'aa' row and a patched row): 2,188 bands (36.5/block, on 60/60 blocks), patched rows inside 264,432 = 0.0218 m; with a patched first/last row 1,653; literal bands 1660/block
+  alias-code anchors probed by edited_length: cmp2 (panic, w[1] of a 1-byte word) 11 probes on 11/60 blocks; cmp3 (garbage byte) 4 on 4 blocks; AaBand bytes 46.0/block
+  distinct pairs/block mean 847 max 954; code space base+4096+52 max use 0.485 of stop, 2*base+4096+96 max 0.720, over stop 0; base codes mean 2924
+  L2 replay [base]: gather lanes 0.0000 m, gather line accesses 0.0000 m, L2 misses (4-way) 0.00000 m (0.000 of line accesses, 0.000 of lanes), fully-assoc 0.00000 m; store-line misses 0.06874 m (acc 0.0921); queue-line misses 0.03193 m (acc 0.0319)
+  L2 replay [tp]: gather lanes 0.3481 m, gather line accesses 0.1596 m, L2 misses (4-way) 0.07089 m (0.444 of line accesses, 0.204 of lanes), fully-assoc 0.06698 m; store-line misses 0.06637 m (acc 0.0828); queue-line misses 0.03713 m (acc 0.0391)
+  L2 replay [sp]: gather lanes 0.3125 m, gather line accesses 0.1476 m, L2 misses (4-way) 0.06566 m (0.445 of line accesses, 0.210 of lanes), fully-assoc 0.06215 m; store-line misses 0.07015 m (acc 0.0924); queue-line misses 0.03193 m (acc 0.0319)
+  extra store+queue line misses vs shipped single pass [tp]: +0.00284 m
+  extra store+queue line misses vs shipped single pass [sp]: +0.00141 m

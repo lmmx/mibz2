@@ -1,0 +1,8 @@
+x1 blocks [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110]
+  ALL        strips converted   17221  rows->visits   383227  net     +82.2 us  per strip    +4.8 ns
+  NBR_THIN   strips converted   10115  rows->visits   226443  net     +18.6 us  per strip    +1.8 ns
+  NBR_STRIP  strips converted    7106  rows->visits   156784  net    -202.0 us  per strip   -28.4 ns
+  RANK1      strips converted    4352  rows->visits    98018  net     -59.9 us  per strip   -13.8 ns
+  RANK2P     strips converted   12869  rows->visits   285209  net    -105.9 us  per strip    -8.2 ns
+  W17_24     strips converted   12966  rows->visits   263722  net     +57.1 us  per strip    +4.4 ns
+  W25_32     strips converted    4255  rows->visits   119505  net     -77.3 us  per strip   -18.2 ns

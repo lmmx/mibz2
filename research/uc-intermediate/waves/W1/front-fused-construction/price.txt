@@ -1,0 +1,50 @@
+E1 per strip (safe code both sides, equal quality):
+  arena_shipped 130.1 Ir, 0.632 Bcm; fused strip-path increment 126.0 Ir, 0.644 Bcm; stitch 2.28 Ir 0.0172 Bcm; starts_post 15.30 Ir 0.0354 Bcm
+  equal-quality fused total 143.6 Ir / 0.697 Bcm a strip vs separate 130.1 / 0.632 -> +10.4% instructions, +10.2% mispredicts
+  equal-quality fusion-specific delta (IPC 3, 3.65 ns a mispredict): -0.87 ms x1
+
+BODY FWA (front-written Narrow arena), ms x1: central [lo = pessimistic, hi = optimistic]
+  arena stage 9.8 ms = 63.6 cycles a strip; E1 arena 130.1 Ir/strip -> native IPC ~2.05
+  removed: arena stage (incl. strips memcpy and read-back)      9.80  [  8.71,   9.80]
+  added: fused strip path + stitch + ret_start post (137 [137, 64] uops/strip)    5.28  [  7.04,   2.47]
+  added: mispredicts that move with it (0.697 [0.697, 0.10] a strip)    1.92  [  1.92,   0.28]
+  added: arena residency at elimination (front's queue stores evict L2)    1.00  [  2.50,   0.30]
+  NET FWA vs shipped                                            1.60  [ -2.76,   6.76]
+    fusion-attributable (hidden stall of the separate pass - residency)    1.60  [ -2.76,   2.30]
+  fused node creation the prior R2 check needed: <= 5.3 cycles/strip; equal-quality measured here: 137 uops = 34.2 cycles/strip at the 4-wide floor
+
+BODY DQ8 (u8-delta byte queues written by the front), ms x1
+  front: branchless +7 uops/thin run 5.13; branchy +5 uops + escape mispredicts 5.61
+  removed: OutQ16 partial cliff credit (CPU ~3 cycles a line)    0.30  [  0.10,   0.50]
+  removed: half the chunk-end events                            0.08  [  0.05,   0.10]
+  added: front d8 emission (min of branchless/branchy) [+6 uops]    5.13  [  7.82,   2.93]
+  added: wiring decode: +1 uop a row (prefix sum) at IPC 3 [1.8], partly hidden in backend stall [0.5]    1.20  [  1.81,   0.50]
+  added: wiring escape correction (2.06% of entries)            0.90  [  1.90,   0.45]
+  NET DQ8 (k-order wiring, shipped order)                      -6.85  [-11.38,  -3.28]
+  removed: wiring backend excess removed (prior W1: 3.81 realistic [1.91, 7.63 ceiling])    3.81  [  1.91,   7.63]
+  removed: OutQ16 partial cliff credit                          0.30  [  0.10,   0.50]
+  added: W1 non-queue terms (top pass, byte lookup a node, seek, AA bucket)    3.04  [  4.37,   1.71]
+  added: random queue window access, L2 (1.5-2 lines x 1.33 ns a band)    1.93  [  2.20,   1.65]
+  added: prefix decode from the window start + escape probes a band    2.50  [  4.06,   1.00]
+  added: front: window bases (W=128)                            0.73  [  1.47,   0.50]
+  added: front d8 emission                                      5.13  [  7.82,   2.93]
+  added: in-band sequential decode +1 uop a row                 1.20  [  1.81,   0.50]
+  NET DQ8-D (dst-order DBands on the compact queue)           -10.41  [-19.72,  -0.16]
+
+KILLED SKETCH EL (early literal links; needs C before the front)
+  gain <= 38.93% of links out of queue+wiring (20.42 + 8-12 queue)    8.29  [  5.53,  12.62]
+  cost: count pre-pass (MTF re-decode, >= 20 [25.62] slots a literal)   15.42  [ 19.75,  15.42]
+  cost: push test per thin run (retained bitvector + rank, 11 uops)    8.06  [  9.52,   6.59]
+  NET EL                                                      -15.19  [-23.74,  -9.39]
+
+KILLED SKETCH CIE (elimination of block i-1 co-issued into the front of block i)
+  [c] idle-slot ceiling 10.65 x fill 0.5 - swaps 2.45 - guard 1.15 - scratch 2.2 = -0.47
+  [lo] idle-slot ceiling 9.66 x fill 0.25 - swaps 2.7 - guard 1.54 - scratch 2.2 = -4.02
+  [hi] idle-slot ceiling 11.64 x fill 1.0 - swaps 2.2 - guard 0.77 - scratch 2.2 = 6.47
+  traffic: +0.5 MiB per block refetched and written back: +1.17 B/B
+
+SUMMARY (central [lo, hi]) ms x1; bar 9.80; gap 108.8-130.1
+  FWA                  1.60 [ -2.76,   6.76]  gap share 1.2%-1.5%
+  DQ8 k-order         -6.85 [-11.38,  -3.28]  gap share -5.3%--6.3%
+  DQ8-D dst-order    -10.41 [-19.72,  -0.16]  gap share -8.0%--9.6%
+  CIE (bound)         -0.47 [ -4.02,   6.47]

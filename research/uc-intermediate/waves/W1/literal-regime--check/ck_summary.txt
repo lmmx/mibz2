@@ -1,0 +1,80 @@
+blocks 117  m 13,042,101  literal 10,692,603 (81.9853%)
+desc: cand 4,873,858 (37.3702%)  J 3,512,747  dead 3,512,747 (26.9339% of m, 32.8521% of literal)  J/dead 1.0000  dead/cand 0.7207  wasted 0
+desc: touched 6,872,879 (1.4102/cand, 52.6976% of m)  non-cand touched 1,999,021  transitions 52,999 (453.0/blk)  bytes 83.1/blk
+desc: pairs 76,595 runs 76,595 pairs==runs blocks 117/117 max pairs 1079
+desc: dead w1 1,681,387  w>=2 1,831,360; covered==m blocks 117/117; J==dead blocks 117
+desc dead/m per block: min 0.2430 p10 0.2508 median 0.2690 max 0.2987
+parity: cand 10,683,444 (81.9151%)  J 6,312,110  dead 4,330,468 (33.2038%)  J/dead 1.4576  pairs 137,619 max 1897  covered==m 117/117
+parity dead/m per block: min 0.3015 median 0.3321 max 0.3589
+== train: 117 blocks, m 13,042,101
+B2: x1 counts cand 9,928,356 noncand 4,072,132 pairs 156,029 dead 7,155,687 (0.2693 of m) quanta 800,741
+   INV added [7.20, 12.59, 22.21]  removed [10.88, 15.53, 18.60]  NET central +2.94  [lo -11.34, hi +11.40]
+   C1  added [7.13, 15.59, 27.27]  removed [10.88, 14.00, 17.07]  NET central -1.59  [lo -16.39, hi +9.94]
+   C2  added [7.13, 22.39, 33.05]  removed [10.88, 14.00, 17.07]  NET central -8.40  [lo -22.17, hi +9.94]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.779 ns; for the 9.80 bar: 0.020 ns
+B1: x1 counts cand 21,762,848 noncand 0 pairs 280,339 dead 8,821,436 (0.3320 of m) quanta 732,028
+   INV added [14.02, 24.46, 42.00]  removed [13.41, 19.14, 22.94]  NET central -5.32  [lo -28.60, hi +8.92]
+   C1  added [13.95, 30.12, 51.53]  removed [13.41, 17.25, 21.05]  NET central -12.86  [lo -38.12, hi +7.10]
+   C2  added [13.95, 47.94, 68.51]  removed [13.41, 17.25, 21.05]  NET central -30.69  [lo -55.10, hi +7.10]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.345 ns; for the 9.80 bar: -0.001 ns
+
+blocks 60  m 12,148,478  literal 9,323,620 (76.7472%)
+desc: cand 4,256,291 (35.0356%)  J 2,932,205  dead 2,932,205 (24.1364% of m, 31.4492% of literal)  J/dead 1.0000  dead/cand 0.6889  wasted 0
+desc: touched 6,537,531 (1.5360/cand, 53.8136% of m)  non-cand touched 2,281,240  transitions 44,214 (736.9/blk)  bytes 93.7/blk
+desc: pairs 58,175 runs 58,175 pairs==runs blocks 60/60 max pairs 1109
+desc: dead w1 1,392,035  w>=2 1,540,170; covered==m blocks 60/60; J==dead blocks 60
+desc dead/m per block: min 0.2018 p10 0.2291 median 0.2434 max 0.2675
+parity: cand 9,319,213 (76.7110%)  J 5,298,460  dead 3,662,981 (30.1518%)  J/dead 1.4465  pairs 105,859 max 2009  covered==m 60/60
+parity dead/m per block: min 0.2558 median 0.3041 max 0.3306
+== dev: 60 blocks, m 12,148,478
+B2: x1 counts cand 9,308,109 noncand 4,988,858 pairs 127,223 dead 6,412,457 (0.2414 of m) quanta 831,399
+   INV added [6.78, 11.89, 21.10]  removed [9.75, 13.92, 16.67]  NET central +2.02  [lo -11.36, hi +9.89]
+   C1  added [6.71, 14.81, 26.11]  removed [9.75, 12.54, 15.30]  NET central -2.27  [lo -16.37, hi +8.59]
+   C2  added [6.71, 20.81, 30.97]  removed [9.75, 12.54, 15.30]  NET central -8.27  [lo -21.23, hi +8.59]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.746 ns; for the 9.80 bar: -0.063 ns
+B1: x1 counts cand 20,380,244 noncand 0 pairs 231,504 dead 8,010,596 (0.3015 of m) quanta 765,476
+   INV added [13.11, 22.80, 39.27]  removed [12.18, 17.38, 20.83]  NET central -5.41  [lo -27.10, hi +7.71]
+   C1  added [13.04, 28.12, 48.38]  removed [12.18, 15.67, 19.11]  NET central -12.45  [lo -36.20, hi +6.07]
+   C2  added [13.04, 44.81, 64.28]  removed [12.18, 15.67, 19.11]  NET central -29.14  [lo -52.10, hi +6.07]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.330 ns; for the 9.80 bar: -0.040 ns
+
+blocks 116  m 13,525,480  literal 10,980,310 (81.1824%)
+desc: cand 4,991,377 (36.9035%)  J 3,590,237  dead 3,590,237 (26.5442% of m, 32.6970% of literal)  J/dead 1.0000  dead/cand 0.7193  wasted 0
+desc: touched 7,111,073 (1.4247/cand, 52.5754% of m)  non-cand touched 2,119,696  transitions 59,632 (514.1/blk)  bytes 84.4/blk
+desc: pairs 79,304 runs 79,304 pairs==runs blocks 116/116 max pairs 1021
+desc: dead w1 1,599,500  w>=2 1,990,737; covered==m blocks 116/116; J==dead blocks 116
+desc dead/m per block: min 0.2222 p10 0.2548 median 0.2656 max 0.3192
+parity: cand 10,971,334 (81.1160%)  J 6,445,786  dead 4,438,806 (32.8181%)  J/dead 1.4521  pairs 143,837 max 1811  covered==m 116/116
+parity dead/m per block: min 0.2823 median 0.3282 max 0.3905
+== held: 116 blocks, m 13,525,480
+B2: x1 counts cand 9,804,370 noncand 4,163,637 pairs 155,774 dead 7,052,165 (0.2654 of m) quanta 805,011
+   INV added [7.18, 12.55, 22.12]  removed [10.72, 15.30, 18.34]  NET central +2.75  [lo -11.40, hi +11.16]
+   C1  added [7.11, 15.53, 27.13]  removed [10.72, 13.79, 16.83]  NET central -1.73  [lo -16.41, hi +9.72]
+   C2  added [7.11, 22.20, 32.77]  removed [10.72, 13.79, 16.83]  NET central -8.41  [lo -22.05, hi +9.72]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.770 ns; for the 9.80 bar: 0.001 ns
+B1: x1 counts cand 21,550,570 noncand 0 pairs 282,533 dead 8,718,976 (0.3282 of m) quanta 736,255
+   INV added [13.92, 24.32, 41.75]  removed [13.25, 18.92, 22.67]  NET central -5.40  [lo -28.50, hi +8.75]
+   C1  added [13.86, 29.93, 51.18]  removed [13.25, 17.05, 20.80]  NET central -12.87  [lo -37.93, hi +6.95]
+   C2  added [13.86, 47.58, 67.99]  removed [13.25, 17.05, 20.80]  NET central -30.52  [lo -54.74, hi +6.95]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.341 ns; for the 9.80 bar: -0.009 ns
+
+blocks 59  m 11,868,961  literal 9,141,467 (77.0199%)
+desc: cand 4,175,251 (35.1779%)  J 2,881,349  dead 2,881,349 (24.2763% of m, 31.5195% of literal)  J/dead 1.0000  dead/cand 0.6901  wasted 0
+desc: touched 6,370,461 (1.5258/cand, 53.6733% of m)  non-cand touched 2,195,210  transitions 42,981 (728.5/blk)  bytes 93.7/blk
+desc: pairs 57,473 runs 57,473 pairs==runs blocks 59/59 max pairs 1125
+desc: dead w1 1,381,761  w>=2 1,499,588; covered==m blocks 59/59; J==dead blocks 59
+desc dead/m per block: min 0.2145 p10 0.2300 median 0.2439 max 0.2573
+parity: cand 9,137,141 (76.9835%)  J 5,208,425  dead 3,597,248 (30.3080%)  J/dead 1.4479  pairs 104,785 max 2008  covered==m 59/59
+parity dead/m per block: min 0.2735 median 0.3040 max 0.3192
+== dheld: 59 blocks, m 11,868,961
+B2: x1 counts cand 9,345,917 noncand 4,913,776 pairs 128,648 dead 6,449,636 (0.2428 of m) quanta 829,865
+   INV added [6.80, 11.92, 21.15]  removed [9.80, 14.00, 16.77]  NET central +2.08  [lo -11.35, hi +9.97]
+   C1  added [6.72, 14.84, 26.16]  removed [9.80, 12.62, 15.39]  NET central -2.23  [lo -16.36, hi +8.66]
+   C2  added [6.72, 20.90, 31.09]  removed [9.80, 12.62, 15.39]  NET central -8.28  [lo -21.29, hi +8.66]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.748 ns; for the 9.80 bar: -0.058 ns
+B1: x1 counts cand 20,452,652 noncand 0 pairs 234,552 dead 8,052,110 (0.3031 of m) quanta 763,763
+   INV added [13.16, 22.89, 39.43]  removed [12.24, 17.47, 20.94]  NET central -5.42  [lo -27.19, hi +7.77]
+   C1  added [13.09, 28.23, 48.55]  removed [12.24, 15.75, 19.21]  NET central -12.48  [lo -36.31, hi +6.12]
+   C2  added [13.09, 44.98, 64.50]  removed [12.24, 15.75, 19.21]  NET central -29.23  [lo -52.27, hi +6.12]
+   allowance (C1 rules): all-in sweep price per candidate for net>=0: 0.331 ns; for the 9.80 bar: -0.038 ns
+

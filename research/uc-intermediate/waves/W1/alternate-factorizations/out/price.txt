@@ -1,0 +1,10 @@
+B1 phase-partitioned chase (x1 ms; replaces the chase stage, 29.2)
+  parts <= 8192 links (32 KiB): crossing floor 0.8231; net central -35.0, range [-118.6, -4.1]; free ceiling (no crossings) 11.4 (18.6 at hi price)
+  parts <= 65536 links (256 KiB): crossing floor 0.3446; net central -17.1, range [-57.6, +0.9]; free ceiling (no crossings) 4.0 (11.4 at hi price)
+B2 band splice (x1 ms; removes wiring stores, chase hops and spell codes of contracted rows)
+  cap c16: removed 2.215 M rows (0.0834 of m), events 0.658 M (3.37 rows/event), splits 0.643 M, contracted bands 140 K, bytes 1.46 M, dLONG +0 K; net central -6.1, range [-17.2, -0.2]; free ceiling 5.9 (6.8 optimistic)
+     central terms: removed_ms 5.89, constructor_ms 9.62, consumer_delta_ms 2.41
+  cap c64: removed 4.490 M rows (0.1690 of m), events 1.542 M (2.91 rows/event), splits 1.502 M, contracted bands 175 K, bytes 5.59 M, dLONG +138 K; net central -10.4, range [-29.7, -0.4]; free ceiling 10.7 (12.6 optimistic)
+     central terms: removed_ms 11.94, constructor_ms 15.48, consumer_delta_ms 6.87
+  cap c256: removed 7.105 M rows (0.2674 of m), events 3.486 M (2.04 rows/event), splits 3.425 M, contracted bands 191 K, bytes 20.53 M, dLONG -90 K; net central -21.8, range [-57.3, -3.6]; free ceiling 19.7 (22.8 optimistic)
+     central terms: removed_ms 18.90, constructor_ms 28.70, consumer_delta_ms 12.03

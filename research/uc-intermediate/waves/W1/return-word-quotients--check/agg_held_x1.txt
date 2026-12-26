@@ -1,0 +1,13 @@
+[x1 HELD] blocks 116  n 104,398,845  m 13,525,480  lit 10,980,310 (0.8118)  lit_s64 0.8088
+  |P| 3,572,725 = 0.2641 m  per-block [0.2208, 0.3191]  jw == m-|P| on 116/116
+  compare-form candidates 0.3674 m; with literal v 0.3455 m; non-anchor v 0.3671 m
+  UNWRITTEN reads in the single-pass spec: 59,219 = 0.00438 m (0.0119 of candidates); blocks with >=1: 116/116; per block min 24 median 466 max 1285; in the construction-scratch region v < 17ns+12: 2,253
+  previous-block stale model (116 blocks): stale reads with known content 49,076, false patches 28,975 on 115/116 blocks, out-of-range targets 679 on 31 blocks; chase outcome (inventor's taken+pairs check) {'cycle': 60, 'oob': 20, 'taken>m': 34, 'none': 1, 'ACCEPTED-WRONG': 1}; wiring-count check {'-': 115, 'count-refused': 1}
+  AaBand conflicts (maximal literal bands with an 'aa' row and a patched row): 3,497 bands (30.1/block, on 116/116 blocks), patched rows inside 434,230 = 0.0321 m; with a patched first/last row 2,860; literal bands 1113/block
+  alias-code anchors probed by edited_length: cmp2 (panic, w[1] of a 1-byte word) 45 probes on 38/116 blocks; cmp3 (garbage byte) 21 on 18 blocks; AaBand bytes 39.7/block
+  distinct pairs/block mean 639 max 905; code space base+4096+52 max use 0.460 of stop, 2*base+4096+96 max 0.669, over stop 0; base codes mean 1674
+  L2 replay [base]: gather lanes 0.0000 m, gather line accesses 0.0000 m, L2 misses (4-way) 0.00000 m (0.000 of line accesses, 0.000 of lanes), fully-assoc 0.00000 m; store-line misses 0.06640 m (acc 0.0920); queue-line misses 0.03201 m (acc 0.0320)
+  L2 replay [tp]: gather lanes 0.3674 m, gather line accesses 0.1572 m, L2 misses (4-way) 0.02967 m (0.189 of line accesses, 0.081 of lanes), fully-assoc 0.02743 m; store-line misses 0.06539 m (acc 0.0823); queue-line misses 0.03653 m (acc 0.0397)
+  L2 replay [sp]: gather lanes 0.3455 m, gather line accesses 0.1521 m, L2 misses (4-way) 0.03018 m (0.198 of line accesses, 0.087 of lanes), fully-assoc 0.02770 m; store-line misses 0.06780 m (acc 0.0925); queue-line misses 0.03201 m (acc 0.0320)
+  extra store+queue line misses vs shipped single pass [tp]: +0.00350 m
+  extra store+queue line misses vs shipped single pass [sp]: +0.00140 m

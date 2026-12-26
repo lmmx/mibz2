@@ -1,0 +1,13 @@
+0000 m 89874 cand 33669: lean Ir/cand 34.3 D1mr/cand 0.465 LLmr/cand 0.107 | tight Ir/cand 40.6
+     plain chase Ir/hop 8.05 D1mr/hop 0.855 LLmr/hop 0.214 | composed+count Ir/hop 8.82 D1mr/hop 0.826 LLmr/hop 0.188
+     totals: plain Ir 723169 D1mr 76838 LLmr 19250; composed Ir 575631 D1mr 53926 LLmr 12289; removed hops 24609 (0.274); D1mr removed 0.298, LLmr removed 0.362
+0030 m 175783 cand 67715: lean Ir/cand 34.1 D1mr/cand 0.573 LLmr/cand 0.277 | tight Ir/cand 40.4
+     plain chase Ir/hop 7.49 D1mr/hop 0.902 LLmr/hop 0.501 | composed+count Ir/hop 8.23 D1mr/hop 0.856 LLmr/hop 0.426
+     totals: plain Ir 1317258 D1mr 158491 LLmr 87990; composed Ir 1039554 D1mr 108052 LLmr 53855; removed hops 49500 (0.282); D1mr removed 0.318, LLmr removed 0.388
+0090 m 221139 cand 83456: lean Ir/cand 34.5 D1mr/cand 0.543 LLmr/cand 0.304 | tight Ir/cand 40.7
+     plain chase Ir/hop 7.84 D1mr/hop 0.895 LLmr/hop 0.565 | composed+count Ir/hop 8.71 D1mr/hop 0.863 LLmr/hop 0.506
+     totals: plain Ir 1733621 D1mr 197863 LLmr 124877; composed Ir 1402476 D1mr 139029 LLmr 81564; removed hops 60074 (0.272); D1mr removed 0.297, LLmr removed 0.347
+latency-weighted chase share removed (L1 5 / L2 14 / L3 45 cycles):
+  0000: hops removed 0.274, modelled chase time removed 0.314, = 1.15 average hops per removed hop
+  0030: hops removed 0.282, modelled chase time removed 0.350, = 1.24 average hops per removed hop
+  0090: hops removed 0.272, modelled chase time removed 0.321, = 1.18 average hops per removed hop

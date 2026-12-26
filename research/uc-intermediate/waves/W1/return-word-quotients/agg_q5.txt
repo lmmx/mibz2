@@ -1,0 +1,4 @@
+blocks 117 m 13042101 coh 421064 coh_runs 367654 visits/run 1.145
+bands 283568 fan1_bands 145033 0.5115
+B3 elig 4718817 elig64 4698405 0.9957 jw_pi64 removed 3569295 0.2737
+S64 literal coverage 0.9970026942924936
