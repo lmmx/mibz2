@@ -11,4 +11,4 @@ question = "On master after 0.5.38 (29ce1ebc), reconcile the worker-count sweeps
 draws_on = ["29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/explorations/stage-counters-i9/readback/report-smt.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/pool-concurrency-sweep/findings.tsv", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/pool-contention-combined/findings.tsv", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/direct-route-wall-ledger/README.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:research/composition-probes/x4-core-ms-ledger/README.md", "29ce1ebc829a26a770188988df7dc0b1af9ec30c:docs/journal/2026-12-19-cost-planner.md"]
 checkpoint = "research/direct-plan-finish-split"
 base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
-released = false
+released = true
