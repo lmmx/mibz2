@@ -1,0 +1,41 @@
+source 9 Rust files matched e485a88c45db546b73571df7bebfcb4454ba4fb552c492e25fc5b00eeb5bf22d
+data file layout request arm joined join_race reports offers begun_before begun_during begun_after completion races zero report_race worker_race completion_race ambiguous_race same_phase_zero
+data held-256 default 10 base 3 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+data held-256 default 10 t 0 0 1 9 8 1 0 1 0 0 0 0 0 0 0
+headroom held-256 default 10 t driver 390.0
+additional_us held-256 default 10 t 1 249.1 27.67778 24.91000
+additional_us held-256 default 10 t 2 108.2 12.02222 10.82000
+data held-256 jcc32 10 base 2 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+data held-256 jcc32 10 t 0 0 1 9 8 1 0 1 0 0 0 0 0 0 0
+headroom held-256 jcc32 10 t driver 390.0
+additional_us held-256 jcc32 10 t 1 249.1 27.67778 24.91000
+additional_us held-256 jcc32 10 t 2 108.2 12.02222 10.82000
+data wikidata-x4 default 10 base 3 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+data wikidata-x4 default 10 t 0 0 4 8 8 0 0 1 1 1 1 0 0 0 1
+miss wikidata-x4 default 10 t all_woken
+headroom wikidata-x4 default 10 t driver 390.0
+additional_us wikidata-x4 default 10 t 1 249.1 31.13750 20.75833
+additional_us wikidata-x4 default 10 t 2 108.2 13.52500 9.01667
+data wikidata-x4 jcc32 10 base 0 1 0 0 0 0 0 0 0 0 0 0 0 0 0
+data wikidata-x4 jcc32 10 t 0 0 3 9 8 0 1 1 0 0 0 0 0 0 0
+headroom wikidata-x4 jcc32 10 t driver 390.0
+additional_us wikidata-x4 jcc32 10 t 1 249.1 27.67778 20.75833
+additional_us wikidata-x4 jcc32 10 t 2 108.2 12.02222 9.01667
+data wikidata-x4 default 20 base 3 1 0 0 0 0 0 1 0 0 0 0 0 0 0
+data wikidata-x4 default 20 t 0 0 4 9 8 0 1 0 1 1 0 0 1 0 1
+headroom wikidata-x4 default 20 t driver 390.0
+additional_us wikidata-x4 default 20 t 1 249.1 27.67778 19.16154
+additional_us wikidata-x4 default 20 t 2 108.2 12.02222 8.32308
+data wikidata-x4 jcc32 20 base 1 0 0 0 0 0 0 1 0 0 0 0 0 0 0
+data wikidata-x4 jcc32 20 t 0 0 3 9 9 0 0 1 1 1 1 0 0 0 1
+headroom wikidata-x4 jcc32 20 t driver 390.0
+additional_us wikidata-x4 jcc32 20 t 1 249.1 27.67778 20.75833
+additional_us wikidata-x4 jcc32 20 t 2 108.2 12.02222 9.01667
+sum base 12 2 0 0 0 0 0 5 0 0 0 0 0 0 0
+sum t 0 0 16 53 49 2 2 5 3 3 2 0 1 0 3
+decision all_woken met 5
+decision all_woken miss 1
+decision any_report met 1
+decision early met 6
+decision no_native_join met 6
+decision no_worker_park met 6

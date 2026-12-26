@@ -149,6 +149,9 @@ Only the latter uses the two direct waves. T saves nine starts but the
 caller still releases 53–57 address ranges after shrinking the result.
 The [handoff protocol](SCANNER.md) preserves the initial scan
 barrier and needs no second barrier to acknowledge the assignments.
+In [the thread traces](PARK.md), 53 of 54 assignments to retained
+scanners involved a successful wake from the caller. The measured
+order says nothing about their time cost on the i9.
 On the older i9 [first discovery pass](STRIPE.md), the caller used
 55–57% more cycles per instruction than its helpers with about 1%
 fewer instructions. The excess disappeared in all twelve later core
@@ -199,7 +202,7 @@ At least 78.6% of these bytes receive tape data in the same job.
 the fills in those orders. At an older per-byte price, with half the
 cost displaced to the next writer, this is 0.22–0.24 ms on paper.
 
-## State at 11:16 UTC, 26 December
+## State at 11:43 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
