@@ -1,0 +1,11 @@
+shipped@4              W 4 POL 0 blocks 45.7 | scratch: L2 94774 L3 59160 DRAM 1184 | output: L2 14654 L3 35 DRAM 6 | written back 14965 | pages 225 | extents 0
+no-output@4            W 4 POL 0 blocks 45.7 | scratch: L2 90734 L3 58793 DRAM 71 | output: L2 0 L3 0 DRAM 0 | written back 119 | pages 5 | extents 0
+host-edges@4           W 4 POL 0 blocks 45.7 | scratch: L2 95745 L3 54624 DRAM 1070 | output: L2 15131 L3 5105 DRAM 0 | written back 14789 | pages 223 | extents 0
+shipped@6              W 6 POL 0 blocks 68.1 | scratch: L2 94709 L3 57837 DRAM 2601 | output: L2 14639 L3 35 DRAM 6 | written back 16274 | pages 225 | extents 0
+no-output@6            W 6 POL 0 blocks 68.1 | scratch: L2 90672 L3 58580 DRAM 396 | output: L2 0 L3 0 DRAM 0 | written back 642 | pages 5 | extents 0
+shipped@8              W 8 POL 0 blocks 88.2 | scratch: L2 96204 L3 54997 DRAM 6164 | output: L2 14644 L3 31 DRAM 9 | written back 19759 | pages 225 | extents 0
+no-output@8            W 8 POL 0 blocks 88.2 | scratch: L2 92119 L3 58902 DRAM 842 | output: L2 0 L3 0 DRAM 0 | written back 1000 | pages 5 | extents 0
+host-edges@8           W 8 POL 0 blocks 88.2 | scratch: L2 97183 L3 52251 DRAM 4218 | output: L2 15110 L3 5128 DRAM 2 | written back 17813 | pages 224 | extents 0
+shipped/random@8       W 8 POL 1 blocks 88.2 | scratch: L2 95902 L3 49498 DRAM 11995 | output: L2 14640 L3 22 DRAM 22 | written back 24689 | pages 225 | extents 0
+no-output/random@8     W 8 POL 1 blocks 88.2 | scratch: L2 92085 L3 57707 DRAM 2074 | output: L2 0 L3 0 DRAM 0 | written back 2143 | pages 5 | extents 0
+host-edges/random@8    W 8 POL 1 blocks 88.2 | scratch: L2 96903 L3 47682 DRAM 9096 | output: L2 15103 L3 4922 DRAM 214 | written back 22192 | pages 224 | extents 0

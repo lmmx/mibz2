@@ -1,14 +1,14 @@
 """One common address map for the four window traces, then named arms. Needs numpy.
 
     python3 run.py DIR            rewrite DIR/wN.bin to DIR/cN.bin, once
-    python3 run.py DIR ARM ...    replay the arms on ten workers, two at a time
+    python3 run.py DIR ARM[@W] ... replay the arms on W workers (default ten), two at a time
 
 DIR holds what trace.sh made: wN.bin (records), wN.reg (addresses in the traced run) and nN.reg (the same list from a native
 run, with the source line of each allocation).
 """
 import concurrent.futures as cf, os, re, subprocess, sys
 
-SITES = {"syms": "block.rs:732", "rle": "runs/ranks.rs:342", "strips": "runs/ranks.rs:348", "edges": "open.rs:765", "tape": "program.rs:118"}
+SITES = {"syms": "block.rs:732", "rle": "runs/ranks.rs:342", "strips": "runs/ranks.rs:348", "edges": "open.rs:76", "tape": "program.rs:11"}
 HOME = {n: 0x10_0000_0000 + (i << 28) for i, n in enumerate(SITES)}  # where every window's region goes
 SPAN = 16 << 20
 OUT = 0x20_0000_0000
@@ -28,7 +28,7 @@ def common(d):
         new, size, used = l.copy(), {}, {}
         for (x, y), s in zip(at, name):
             lo, hi = int(x, 16) >> 6, (int(y, 16) >> 6) + 1
-            n = "dst" if hi - lo > 200000 else next((n for n, k in SITES.items() if k in s), None)
+            n = "dst" if hi - lo > 200000 else next((n for n, k in SITES.items() if k in s.split("<")[0]), None)
             if n:
                 m = (l >= lo) & (l < hi)
                 new[m] = l[m] - lo + ((OUT if n == "dst" else HOME[n]) >> 6)
@@ -61,10 +61,12 @@ for a in list(ARMS):
     ARMS[a + "/random"] = {**ARMS[a], "POL": "1"}
 
 
-def run(d, arm, w=10):
+def run(d, name):
+    arm, w = (name.split("@") + ["10"])[:2]
+    w = int(w)
     files = [f"{d}/c{i % 4}.bin:{OUT:x}:{OUT + (32 << 20):x}" for i in range(w)]
     r = subprocess.run([f"{d}/replay", *files], env={**os.environ, **ARMS[arm]}, capture_output=True, text=True, check=True)
-    return arm, r.stdout.strip()
+    return name, r.stdout.strip()
 
 
 if __name__ == "__main__":
