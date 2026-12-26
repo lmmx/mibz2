@@ -66,6 +66,8 @@ use empty D destinations and run
         python3 -B "$d/run.py" "$S" "$phase" || break
     done
 
-Both the uninstrumented and filesystem trial trees have been reproduced
-from the patch and compared file by file. Checks on the staged builds
-are in progress.
+Both the uninstrumented and filesystem trial trees were reproduced
+from the patch and compared file by file. The [local decision](../D-CHECKS.md)
+includes the public and library results from both layouts. See the
+[call sequences](../D-ORDER.md) before attributing any saving to a
+process that later needs full discovery.

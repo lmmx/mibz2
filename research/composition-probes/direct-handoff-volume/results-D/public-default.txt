@@ -1,0 +1,20 @@
+default unmodified matrix 34 mutations 2084 d6115124fe857dc3023a5c3d4f98ad93d8363dbdef2baa81de40463d04282ff4 2cec5c820bfc74c2976ad48e7de6fbe662ed53b20ebda71fa623b24ee1f3b02c
+default consistent test result: ok. 344 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+default programs test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 350 filtered out
+default policy-native 5 cores of 4 CPUs
+default identity test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+default checks no_dependency_reads_cpu_identity the_library_reads_no_cpu_identity the_machine_facts_hold_no_identity the_scanner_finds_identity
+default snapshot test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 349 filtered out
+default decisions 16272 eligible=84 fixtures=113
+default reads 1 cold None None 0 0 0 0 saved=0
+default reads 1 hit None None 0 0 0 0 saved=0
+default followed-by-full 1 214 214 4 4 saved=0
+default reads 8 cold None None 214 90 4 4 saved=124
+default reads 8 hit None None 49 8 4 4 saved=41
+default followed-by-full 8 263 222 8 8 saved=41
+default reads 10 cold Some(10) Some(10) 214 90 4 4 saved=124
+default reads 10 hit Some(10) Some(10) 49 8 4 4 saved=41
+default followed-by-full 10 263 222 8 8 saved=41
+default reads 20 cold Some(10) Some(10) 214 90 4 4 saved=124
+default reads 20 hit Some(10) Some(10) 49 8 4 4 saved=41
+default followed-by-full 20 263 222 8 8 saved=41

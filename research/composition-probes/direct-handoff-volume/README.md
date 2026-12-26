@@ -107,8 +107,9 @@ can each start 18 threads over the call in the original on this fixture.
 Only the latter uses the two direct waves. T saves nine starts but the
 caller still releases 53–57 address ranges after shrinking the result.
 The [resident-page check](resident/README.md) separates disappeared
-space from page counts. [The order of admission calls](D-ORDER.md)
-shows when 83 of 124 saved file reads can come back.
+space from page counts. [A narrower admission check](D-CHECKS.md)
+saves 124 file reads on a fresh ten-core fixture and 41 on a hit.
+[The order of admission calls](D-ORDER.md) shows when 83 can come back.
 
 The direct epoch also takes [6,906 mutex entries](WAKE.md) before
 waits and reacquisition. [The front predicate](FRONT-PROOF.md)
@@ -133,4 +134,5 @@ validated the diagnostic reader and reported no uncovered commands
 (recipe key `b91fa55b859865ca46741e2ef625d34dcf1911238d304b5e98fc9c289ae26547`).
 An independent verdict is still required before a workstation request.
 No timing attempt so far. The [worker reuse comparison](T-CHECKS.md)
-and [admission comparison](admission/README.md) remain separate.
+and [admission comparison](D-CHECKS.md) passed local checks and
+remain separate.
