@@ -5,7 +5,7 @@ evidence: `evidence` branch, ten-worker-memory-traffic/run-20261226T191212Z.tar.
 
 # A separate page tape: STOP. It removes the zeroing, reads more memory and is 0.44% slower
 
-`bench-ten-worker-memory-traffic-i9` ran once at the reviewed head, 19:10 to 20:02 UTC. The digest matches, no decode failed, and the frozen scorer rerun offline gives the same file. Outcome `STOP`; production reading `OWNER`. **#4109 does not merge**, unless Louis decides otherwise.
+`bench-ten-worker-memory-traffic-i9` ran once at the reviewed head, 19:10 to 20:02 UTC. The digest matches, no decode failed, and the frozen scorer rerun offline gives the same file. Outcome `STOP`; production reading `OWNER`. Louis parked A2 on this result, so **#4109 is closed unmerged**.
 
 `decode_parallel`, fresh output, ten unrestricted threads, 96 paired rounds on x4 and text, 48 on x1 and the small guards, 24 on the distinct blocks:
 
@@ -35,6 +35,6 @@ A2 against master is **+151 MB [+127, +175]**. This is the figure to use for 0.5
 
 **For the next registration.** The paired spread on x4 was 1.2% (1.5% for `jcc32`), not the 3.0% planned for, so 96 rounds gave a half-width of 0.25%.
 
-**What's next.** Louis decides on #4109; the recommendation is to close it unmerged. Reopening the idea needs a mechanism that lowers reads, shown at the memory controller first.
+**What's next.** Nothing from this run. Reopening the idea needs a mechanism that lowers reads, shown at the memory controller first.
 
 incidents: none
