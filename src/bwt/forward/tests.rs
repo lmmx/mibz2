@@ -180,8 +180,8 @@ fn miri_forward_fallback_shares_one_buffer() {
             }
             2 => {
                 let mut counts = [0; 256];
-                small.iter().for_each(|&c| counts[c as usize] += 1);
-                seg.invert(&small, &counts, 3, &mut out);
+                b.iter().for_each(|&c| counts[c as usize] += 1);
+                seg.invert(&b, &counts, 3, &mut out);
             }
             _ => {
                 let (mut counts, mut ll) = ([0; 256], b.clone());

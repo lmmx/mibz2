@@ -300,6 +300,7 @@ impl InverseBwt for Segmented {
                 if f.build(tt, r.records(), counts, n, orig_ptr, tiles)
                     && f.walk(tt, n, out, &mut self.seg)
                 {
+                    kernel_hit!(ForwardFallback);
                     #[cfg(test)]
                     forward::tests::BUILT.set(forward::tests::BUILT.get() + 1);
                     return true;

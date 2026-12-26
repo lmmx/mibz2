@@ -22,6 +22,7 @@ on:
     types: [labeled] # `ready` asks for it (frontier/OPERATIONS.md, "The merge gates")
     paths:
       - "src/bwt.rs"
+      - "src/bwt/**"
       - "src/cells.rs"
       - "src/cells_lazy.rs"
       - "src/cells_lazy_test.rs"
@@ -50,6 +51,7 @@ on:
     branches: [main, master]
     paths:
       - "src/bwt.rs"
+      - "src/bwt/**"
       - "src/cells.rs"
       - "src/cells_lazy.rs"
       - "src/cells_lazy_test.rs"
@@ -196,3 +198,15 @@ jobs:
           grep -q '^open::lanes::tests::miri_forward_anchor_lanes:' lanes-list.txt
       - name: Miri, the four-lane walk
         run: cargo miri test --features forward-anchor-lanes --lib -- miri_forward_anchor_lanes
+      # the fallback's two-byte forward table (`forward-fallback`): its shared buffer, tags, lanes
+      # and epochs on small blocks. Its front is the AVX2 one, so it needs those target features
+      - name: The forward table's tests are selected
+        env:
+          RUSTFLAGS: "-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq"
+        run: |
+          cargo miri test --features forward-fallback --lib -- miri_forward_fallback --list 2>/dev/null | tee forward-list.txt
+          test "$(grep -c '^bwt::forward::tests::miri_forward_fallback_' forward-list.txt)" = 4
+      - name: Miri, the forward table
+        env:
+          RUSTFLAGS: "-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt,+sse4.2,+pclmulqdq"
+        run: cargo miri test --features forward-fallback --lib -- miri_forward_fallback

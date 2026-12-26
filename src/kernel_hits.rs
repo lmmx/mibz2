@@ -31,6 +31,7 @@ sites! {
     WalkSettleIneligible: "walk settle not applied (predecessor or wide codes)",
     SettleV6Avx2: "atlas-settle-v6 (S): AVX2+CLMUL clean-RLE1 CRC chunk",
     SettleV6Scalar: "atlas-settle-v6 portable chunk (short or no AVX2/CLMUL)",
+    ForwardFallback: "forward-fallback: a block inverted through the two-byte forward table",
     ProgramCaptured: "a run block captured as a Program (direct route)",
     MagicAvx2: "atlas-magic-avx2 (M): find_blocks_stride2 stripe",
     MagicScalar: "scalar find_blocks stripe",

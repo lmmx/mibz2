@@ -122,6 +122,12 @@ jobs:
           cargo test --release --features forward-anchor-lanes --lib
           cargo test --release --features "forward-anchor-lanes a6b-endpoint-redesign mtf-fold" --lib open::
           cargo test --release --features "forward-anchor-lanes mtf-fold" --test mtf_fold
+      # the fallback's two-byte forward table (`forward-fallback`, off until its i9 run is read):
+      # the library's tests with it on, checked, and every public API's route and refusals
+      - name: The forward fallback table (off by default)
+        run: |
+          FORWARD_DAMAGE=1000 cargo test --features forward-fallback --lib
+          cargo test --release --features forward-fallback,kernel-hits --test forward_fallback
       # the ideal-parts oracles (research features `ideal-parts`, `scan-oracle`; claim
       # ideal-parts-model-renewal): Record then Replay byte-identical through the lazy workers,
       # each oracle's removed-work counters, and C reaching both of OpenCells' admitted bands.
