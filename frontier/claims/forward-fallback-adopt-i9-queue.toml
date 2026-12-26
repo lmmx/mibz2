@@ -7,7 +7,7 @@ priority = 2
 status = "open"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-needs_louis = "Say yes to queueing it. Asked with the other reviewed registrations in one list."
+needs_louis = ""
 question = """
 Can the i9 deliver one valid bench-forward-fallback-adopt-i9 record for decoder-composition--fallback-forward-table-cost (PR #4110; cells, rule and predictions frozen in research/composition-probes/fallback-forward-table-cost/adopt/README.md)? It compares this source with and without forward-fallback on text at ten unrestricted threads, with Wikidata, mixed-stream memory and secondary guards, and English Wikipedia reported apart.
 """
@@ -15,7 +15,7 @@ why = """
 Louis asked on 26 December for #4102 to be taken to an i9 result and, where earned, production. Text's tables exceed the i9's L3 at ten workers, which no VM shows. This one run decides the default, and replaces the exploratory runs of #4102 and #4077.
 """
 stop_test = """
-Queue nothing before Louis says yes. One attempt at the exact reviewed head, expect=45m, no same-pin retry, one i9 run at a time, behind release rows. The registration is applied without alteration. Never treat a signal as evidence.
+One attempt at the exact reviewed head, ce547509dfbc26513864ae10f918adf41f559272, which Louis authorised on 26 December 2026, expect=45m, no same-pin retry, one i9 run at a time, behind release rows. The registration is applied without alteration. Never treat a signal as evidence.
 """
 done_when = """
 Read the exact-pin receipt and bundle, validate SHA-256, rerun adopt/score.py offline, publish the result with its missed predictions and with English Wikipedia apart, and retire the row by the normal procedure. ACCEPT hands the pull request to integration with forward-fallback on by default.
