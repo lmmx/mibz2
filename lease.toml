@@ -9,5 +9,5 @@ mechanisms = ["direct-route-traffic-ledger"]
 programmes = ["decoder-composition"]
 question = "On current master (0.5.38, with front-ranks), where do the bytes read and written by each stage and data structure in Wikidata x4 decode_parallel at 10 workers come from, how do they reconcile with the i9 total (and what is unexplained), and which reduction cuts avoidable traffic and full cost enough to warrant one registered i9 time+DRAM comparison?"
 base = "a60552acc7deef25c68515f50932acc87cb3634f"
-released = false
+released = true
 checkpoint = "research/ten-worker-memory-traffic"
