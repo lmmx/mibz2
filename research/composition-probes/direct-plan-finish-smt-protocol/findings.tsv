@@ -1,0 +1,15 @@
+kind	name	value	standing	notes
+data_quality	wd_x4_4ms_quantum_artifact	7 Open blocks (+112.0 ms in min4)	verified_ols	idx 272,277,278,377,379,388,389; true Open plan CV=0.251 (max 3.11ms) vs reported 0.564 (6.78ms)
+residency	pre_cap_s_ll_pool_leak	789/792 tiny & 927/932 Open = 900000 B	verified_csv_and_vm	mean 940.5 KiB/Buffer vs 342.7 KiB used (2.74x bloat); tiny_fix cuts VM pkPCap -69..-77% at 0 extra locks
+backpressure	index_peel_vs_live_buf_F2	177.51 MiB -> 8.69 MiB (-95.1%)	event_sim_A_finish_heavy	W=24 peel_all; index_peel leaves st.ready unbounded (maxRQ=517, wall 180.6ms -> 115.5ms)
+backpressure	index_peel_vs_live_buf_F4	110.36 MiB -> 8.29 MiB (-92.5%)	event_sim_A_finish_heavy	W=24 peel_all; maxRQ 320 -> 11, wall 149.5ms -> 108.2ms
+backpressure	window_sweet_spot_B_F6	W=24 (102.48 ms, 0 stalls)	event_sim_B_central_E135	avgB=3.72MiB peak=7.69MiB; W=16=108.7ms (217 stalls), W=40=104.0ms (7.71MiB), W=64=105.8ms (9.91MiB)
+protocol	sibling_affine_same_core_rate	34.4% (sim) / 62.8% (VM W=12)	sim_and_vm	B_central F=6 W=24: 321/932 vs global_fifo 72/932 (7.7%); VM W=12 120/191 vs 51/191
+replay	base_homo10_cross_core_check	1048/1724 (60.8%)	event_sim_validation	matches direct-plan-finish-split measured 1063/1724 (61.66%)
+falsifier	breakeven_esmt_A_F6_F8_F10	1.073 / 1.049 / 1.042	event_sim_apples_to_apples	vs base_10_tfix (both tiny_inline+1lk); PROMOTE (-5%) needs E_smt >= 1.166 / 1.126 / 1.114
+falsifier	breakeven_esmt_B_F6_F8_F10	1.069 / 1.050 / 1.048	event_sim_apples_to_apples	vs base_10_tfix; PROMOTE (-5%) needs E_smt >= 1.166 / 1.139 / 1.133; ideal E_smt=2 floor 84.2ms
+falsifier	breakeven_esmt_C_F6_F8_F10	1.054 / 1.047 / 1.049	event_sim_apples_to_apples	vs base_10_tfix; PROMOTE (-5%) needs E_smt >= 1.217 / 1.211 / 1.213
+falsifier	breakeven_esmt_G_F6_F8_F10	1.102 / 1.093 / 1.096	event_sim_apples_to_apples	vs base_10_tfix; PROMOTE (-5%) needs E_smt >= 1.531 / 1.505 / 1.516
+microarch	comet_lake_slot_ceiling	E_smt_slot <= 1.55 (non-BE 128.6%)	stage_counters_i9_v0533	Plan BE%=31.7%, Finish BE%=39.7%; before L2 thrash, LFB/SB saturation, branch aliasing & turbo drop
+verification	candidate_smt_v2_vm_suite	240 exact + 50 growth + 20 limit + malformed	vm_verified_no_unsafe	#![forbid(unsafe_code)], 0 warnings, 389 locks all 9 arms, zero CRC bypass, 20x 10P+6F cancel clean
+verdict	direct_plan_finish_smt_protocol	ADVANCE_MINIMAL_5ARM_QUAL_PROPOSAL	research_only_not_queued	distinct 14-20T frontier; VM has no SMT so E_smt remains unmeasured until bare-metal run

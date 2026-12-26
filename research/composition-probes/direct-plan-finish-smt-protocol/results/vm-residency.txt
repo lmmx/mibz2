@@ -1,0 +1,13 @@
+=== VM-ONLY PROTOCOL & BUFFER-RESIDENCY MICRO-BENCH (4 vCPU, NO SMT) ===
+NOTE: Wall times are VM-only sanity checks; NOT i9-10900K SMT speedups.
+Corpus: 128 interleaved blocks (64 Open + 64 tiny), compressed=6228 KiB, out=54 MiB, fnv64=ff67de5413d05f25
+protocol                     tfix  W   | wall_ms | locks  inlin same   cross  | pkUsed pkPCap mxFree freePC
+global_fifo_strict           false  24 |  119.10 |    389     0     68    124 |  3.43M  8.58M     17 13.73M
+global_fifo_strict           true   24 |  118.31 |    389     0     67    125 |  2.58M  2.58M     16  5.15M
+global_fifo_elastic          false  24 |  112.67 |    389     0     80    112 |  3.43M 11.16M     16 13.73M
+global_fifo_elastic          true   24 |  127.35 |    389     0     67    125 |  2.58M  2.58M     16  5.15M
+peel_lpt_elastic             true   24 |  117.68 |    389     0     66    126 |  3.43M  3.43M     19  6.87M
+sibling_affine_elastic       true   12 |  124.10 |    389     0     89    103 |  3.43M  3.43M     12  5.15M
+sibling_affine_elastic       true   24 |  108.67 |    389     0     68    124 |  3.43M  3.43M     19  6.87M
+sibling_affine_elastic       true   40 |  107.90 |    389     0     75    117 |  2.58M  2.58M     16  5.15M
+sibling_affine_solo_protect  true   24 |  108.43 |    389     0     72    120 |  2.58M  2.58M     16  5.15M

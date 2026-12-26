@@ -1,0 +1,16 @@
+=== 1. EXACTNESS PARITY ACROSS CORPORA, LEVELS, PROTOCOLS, tiny_fix ===
+  OK text-1                : 400000 B, fnv64=ef027b37675e5b99 (30 configs exact)
+  OK text-5                : 500000 B, fnv64=2f8f1177f52cdabf (30 configs exact)
+  OK text-9                : 1900000 B, fnv64=b4d7d3bb2f3e7a9a (30 configs exact)
+  OK records-9             : 1000000 B, fnv64=e59f1dcdc1596e03 (30 configs exact)
+  OK random-9              : 400000 B, fnv64=74b1374ba3105411 (30 configs exact)
+  OK pattern-1             : 1000000 B, fnv64=b743dc872a5a6a25 (30 configs exact)
+  OK runs-9                : 1200000 B, fnv64=c597abcd8990635b (30 configs exact)
+  OK interleaved-tiny-big  : 3600240 B, fnv64=88e392360095e5a5 (30 configs exact)
+  Total exactness checks passed: 240
+
+=== 2. MULTI-EPOCH OUTPUT GROWTH (epochs >= 2, zero re-decode) ===
+  OK all 50 multi-epoch growth + 20 hard-limit boundary checks exact
+
+=== 3. MALFORMED INPUT, CANCELLATION & NO EARLY-LENGTH CRC BYPASS ===
+  OK all malformed, stored-CRC, combined-CRC, false-magic, trailing-garbage, and 20x 10P+6F cancel checks passed (zero bypass, zero deadlock)
