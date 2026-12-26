@@ -1,0 +1,2 @@
+small ('assignments', 425857) ('original', 20001) ('pairs', 59610) ('tradeoffs', 12) ('orders', 20001)
+random ('assignments', 497571) ('original', 175) ('pairs', 784) ('tradeoffs', 0) ('orders', 175)

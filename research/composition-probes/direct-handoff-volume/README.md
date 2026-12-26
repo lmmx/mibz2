@@ -177,6 +177,10 @@ between publication and finish.
 If there can be no intervening job on that worker, the [best
 joint assignment](JOINT.md) keeps just 6.37–13.82 MB more local
 on the four orders at ten.
+[Counting other jobs' writes](DISTANCE.md) leaves room for
+8.74–17.03 MB of originally switched data at pickup, even granting
+each job its own best path in a 256 KiB private LRU model. On
+the long prefix only 2.10–4.19 MB passes that test.
 
 [Initializing tape storage](REGROW.md) is another large write in
 planning. A single carrier alternating short jobs and long tapes
