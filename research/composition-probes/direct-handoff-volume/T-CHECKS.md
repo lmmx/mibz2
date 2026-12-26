@@ -1,0 +1,48 @@
+# T, carry scanning workers into the first decode epoch
+
+[Rule](T-RULE.md) at `8ceac7513`. [Implementation](team/README.md)
+and decoder source at `11509491d`. The [failed fixture](results-T/first-fault.txt)
+and its correction at `091c37b71` precede the first valid trial cell.
+
+## Default layout, 05:08 UTC
+
+[Complete trace summary](results-T/default.txt) from
+`team/probe.py "$S" mechanism --layouts default`. The checker consumes
+the original control's records after return and compares all 1,724
+plans and finishes on each ×4 call. It compares every byte on all ten
+files. One early read of the unfinished 20-request log stopped at the
+then end of file. After the worker exited, the same file contained the
+full 6,900 lines and passed. No call was repeated.
+
+| Input | Request | Active | Epochs | Background starts, control → T | First epoch workers also scanning, control → T |
+|---|---:|---:|---:|---:|---:|
+| ×4, forced | 1 | 1 | 1 | 0 → 0 | 1 → 1 |
+| ×4, forced | 8 | 8 | 1 | 14 → 7 | 1 → 8 |
+| ×4, eligible | 10 | 10 | 1 | 18 → 9 | 1 → 10 |
+| ×4, eligible | 20 | 10 | 1 | 18 → 9 | 1 → 10 |
+| Separate dump | 10 | 10 | 1 | 18 → 9 | 1 → 10 |
+| Windows, forced growth | 4 | 4 | 2 | 9 → 6 | 1 → 4 |
+| Text | 10 | 8 | 2 | 23 → 16 | 1 → 8 |
+| One-byte runs | 10 | 2 | 2 | 11 → 10 | 1 → 2 |
+
+At ten both main cells recorded ten channels including the common
+completion queue, nine reports, nine assignment deliveries and no
+surplus. The two-worker case recorded one delivery and eight surplus
+retirements. Failure checks joined all 18 cases, including growth
+refusal. Both dense inputs refused before decode. The additional
+single-denial case succeeded with three reservation attempts, three
+epochs, 27 starts, 431 plans and 209,700,196 verified bytes.
+
+Charge 140.9 µs including the additional small vector. The priced
+690 µs start saving leaves 549.1 µs gross of discount, 408.2 µs
+under double charges, meeting the 300 µs screen. At nine starts that
+stress case needs at least 31.31 µs a start to break even and 64.64 µs
+to clear the screen. No timing proxy was substituted for a start.
+There is no evidence here about migration or cache-line state.
+
+All nine [machine-code signatures](results-T/assembly-default.txt)
+matched. The uninstrumented 34 calls, 2,026 public error triples and
+58 successful mutation payloads matched the original. The native policy
+test reported the same five cores against four CPUs as the control.
+The consistent-mask library checks and the second layout are pending.
+No workstation decision yet.
