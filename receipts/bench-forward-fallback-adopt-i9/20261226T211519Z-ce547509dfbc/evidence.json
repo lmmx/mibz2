@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-forward-fallback-adopt-i9/20261226T211519Z-ce547509dfbc",
+ "bundle": "forward-fallback-adopt/run-20261226T211524Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5dfbc4f0d363ea971e3bff504fbd631bec7d3886",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "forward-fallback-adopt/run-20261226T211524Z",
+ "schema": 1,
+ "sha256": "9bec10391c2c1c15bf9df2a6eaff96fe601642ca9d1fb16b8d9504c617424fd8",
+ "size": 95896
+}
