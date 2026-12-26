@@ -5,11 +5,11 @@
   "custodian": "d1ab193192dfa019",
   "custody_deadline": "2026-12-26T23:22:44Z",
   "mode": "swarm",
-  "reason": "pref swarm 5 active (base d870a2a507eedc3171ce3de4f20aa15831b74179). P1 verified retired: research/scratch-materialization-20261226 @ b8ed1ed36bc8451b06e46e27747c0a1bf06479f2 (no hold). P4 verified retired: research/compact-plan-materialization @ ffa23c0f8d30c8a7aef4135e6e039b40f68d93bb (hold decoder-composition--compact-plan-materialization released=true). P5 verified retired (depart --repo exit 0, 0 procs, hold decoder-composition--scratch-materialization-ledger released=true): research/scratch-materialization-ledger @ eb65b1dec0a3636f6c8eac4a5d77118130fe9cf9 (P3_clean survivor). P2, P3 active; bounded join active; native archives=0; verified terminal retirements=3; outstanding custody=2",
+  "reason": "pref swarm 5 active (base d870a2a507eedc3171ce3de4f20aa15831b74179). P1 verified retired: research/scratch-materialization-20261226 @ b8ed1ed36bc8451b06e46e27747c0a1bf06479f2 (no hold). P4 verified retired: research/compact-plan-materialization @ ffa23c0f8d30c8a7aef4135e6e039b40f68d93bb (hold decoder-composition--compact-plan-materialization released=true). P5 verified retired: research/scratch-materialization-ledger @ eb65b1dec0a3636f6c8eac4a5d77118130fe9cf9 (hold decoder-composition--scratch-materialization-ledger released=true). P3 verified retired (depart --repo exit 0, 0 procs, 0 holds across 1303): research/scratch-materialization-ledger-d5a @ 4467cc79d6f29c1d22c71cb2c357b4849a2fe66b (zero-copy D5a survivor; S1 Strip8 deferred). P2 active; bounded join active; native archives=0; verified terminal retirements=4; outstanding custody=1",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T21:22:44Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T22:27:46Z"
+  "updated_at": "2026-12-26T22:42:28Z"
 }
