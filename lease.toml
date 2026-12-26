@@ -11,4 +11,4 @@ question = "Why do 81.6% of visits in Open's inverse-BWT decoder carry only 10.3
 draws_on = ["b95d013c8803a65014a7b84bb305a2fd3fc3c377:research/uc-intermediate", "e1a43808c12b5fd9e3b2947037d727cb35fcbc10:research/explorations/compressed-front-end"]
 checkpoint = "research/literal-visit-lower-bounds"
 base = "8e2cd55097063b99e9683c058525523091b0445b"
-released = false
+released = true
