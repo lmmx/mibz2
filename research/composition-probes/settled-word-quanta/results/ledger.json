@@ -1,0 +1,2372 @@
+{
+  "calibration": {
+    "alpha": 0.1641,
+    "anchor": 125.75723898050974,
+    "direct_eff": 1.0406632464485506,
+    "rates": {
+      "D": {
+        "clk": 0.2048760499897562,
+        "compact": 0.443747415961658,
+        "copy": 0.017,
+        "copy64": 1.02,
+        "crc": 0.06081021378730614,
+        "cursor": 0.3528173843616855,
+        "flag": 0.11934962470728365,
+        "hop2": 3.91,
+        "hot": 0.006,
+        "inline": 0.52,
+        "issue": 0.06829201666325206,
+        "l1": 1.024,
+        "length": 1.4095472239295226,
+        "long": 9.430547019053474,
+        "miss": 3.65,
+        "ordering": 4.197910264290104,
+        "overlap": 2.8914658663723634,
+        "packet": 0.6323183534283127,
+        "rounded": -0.12732542767068988,
+        "scatter": 0.8627166236337549,
+        "short": 0.6105306289694735,
+        "ticket": 0.4830018102619756,
+        "width_sum": 0.24416731846775513,
+        "zero": 0.045
+      },
+      "J": {
+        "clk": 0.2048760499897562,
+        "compact": 0.4905164416365334,
+        "copy": 0.017,
+        "copy64": 1.02,
+        "crc": 0.06046297639130485,
+        "cursor": 0.4027700789650201,
+        "flag": -0.04090642585746368,
+        "hop2": 3.91,
+        "hot": 0.006,
+        "inline": 0.52,
+        "issue": 0.06829201666325206,
+        "l1": 1.024,
+        "length": 1.4218397869289081,
+        "long": 9.640695144437615,
+        "miss": 3.65,
+        "ordering": 4.376152427781192,
+        "overlap": 3.8582335260824454,
+        "packet": 0.5668290384834523,
+        "rounded": -0.36452912813267235,
+        "scatter": 0.9668097414019114,
+        "short": 0.6105306289694735,
+        "ticket": 0.45794691436216745,
+        "width_sum": 0.3325011977869739,
+        "zero": 0.045
+      }
+    },
+    "reference_bytes": 209691304
+  },
+  "entries": {
+    "D": {
+      "A129": {
+        "added": {
+          "compose neighbours": 0.06020075862107014,
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.23468322403812164,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.6019602283919347,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "test adjacency": 0.05536076178879487,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949,
+          "possible coalescing": 0.13195175859913633
+        },
+        "cost": {
+          "added": 6.552570551003869,
+          "ceiling": 10.487368020638618,
+          "removed": 8.550776278816297
+        },
+        "free_ms": 4.365527380423398,
+        "name": "Compose consecutive jumps in advance",
+        "note": "No pair cache. Combine adjacent actions before folding gap groups.",
+        "removed": {
+          "coalesced bodies": 0.06597587929956816,
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.337416832678647,
+          "shared copy threshold": 0.46765396563068773
+        },
+        "risk": "features",
+        "saved_ms": 0.6952879980991611,
+        "stress_ms": -0.206057374386873,
+        "wall_ms": 125.06195098241058
+      },
+      "C01": {
+        "added": {
+          "GF join": 5.958260116318926,
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "record": 0.23468322403812164,
+          "scalar premium": 9.495632520739582,
+          "scalar seed and tail": 0.7128422614831456,
+          "wide body": 0.24161316432126143
+        },
+        "ceiling": {
+          "word CRC": 6.839005879304819
+        },
+        "cost": {
+          "added": 16.925180074565507,
+          "ceiling": 6.839005879304819,
+          "removed": 6.839005879304819
+        },
+        "free_ms": 2.846840824335231,
+        "name": "Close the register at every large word",
+        "note": "The 129-byte cutoff still creates 14.36 MB of scalar tail.",
+        "removed": {
+          "word CRC": 6.839005879304819
+        },
+        "risk": "fragmentation",
+        "saved_ms": -4.198524312914245,
+        "stress_ms": -6.244549679660125,
+        "wall_ms": 129.95576329342398
+      },
+      "C02": {
+        "added": {
+          "entry setup and inverse": 0.11652429952122256,
+          "four tables": 0.7336824460495881,
+          "inspect final dictionary": 0.05201568586189136,
+          "mark and branch": 0.21198776744904366,
+          "scalar seed and tail": 0.3637720073889739,
+          "tail premium": 4.915979741151481,
+          "wide body": 0.1901112884979862
+        },
+        "ceiling": {
+          "word CRC": 4.142994698473895
+        },
+        "cost": {
+          "added": 6.584073235920187,
+          "ceiling": 4.142994698473895,
+          "removed": 4.142994698473895
+        },
+        "free_ms": 1.7245849251731908,
+        "name": "Byte-table jump at a 257-byte cutoff",
+        "note": "One table per state byte still needs the collapsed incoming state.",
+        "removed": {
+          "word CRC": 4.142994698473895
+        },
+        "risk": "fragmentation",
+        "saved_ms": -1.0161362862458958,
+        "stress_ms": -1.8737750816179926,
+        "wall_ms": 126.77337526675564
+      },
+      "C03": {
+        "added": {
+          "carry and test": 0.003869087048482603,
+          "partial vector": 0.02449923694166637
+        },
+        "ceiling": {
+          "scalar tail": 0.2396427209417935
+        },
+        "cost": {
+          "added": 0.028368323990148974,
+          "ceiling": 0.2396427209417935,
+          "removed": 0.1981528926637104
+        },
+        "free_ms": 0.09975494878522036,
+        "name": "Preserve a tail across ordinary CRC calls",
+        "note": "Remove the tile collapse and leave the last one per block.",
+        "removed": {
+          "tail less last block": 0.1981528926637104
+        },
+        "risk": "tiny",
+        "saved_ms": 0.05907758706626964,
+        "stress_ms": 0.04971500175061294,
+        "wall_ms": 125.69816139344347
+      },
+      "C04": {
+        "added": {
+          "build": 4.623609602995243,
+          "hash lookup": 1.5848161261773475,
+          "mark": 0.23468322403812164,
+          "seams": 1.5774609914502682
+        },
+        "ceiling": {
+          "aligned groups": 5.284991514034706
+        },
+        "cost": {
+          "added": 8.02056994466098,
+          "ceiling": 5.284991514034706,
+          "removed": 2.215396276309577
+        },
+        "free_ms": 2.1999585705793594,
+        "name": "Whole 64-byte groups in a phase cache",
+        "note": "Post-edit block phase reuse gives too few hits to build all phases on first sight.",
+        "removed": {
+          "repeat bytes": 2.215396276309577
+        },
+        "risk": "phase",
+        "saved_ms": -2.416492350361679,
+        "stress_ms": -3.3433828453025143,
+        "wall_ms": 128.17373133087142
+      },
+      "C05": {
+        "added": {
+          "64 inverse recurrences": 1.5672368813750819,
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "loop exits": 0.8136875635040984,
+          "mark": 0.23468322403812164,
+          "one folded jump": 1.5774609914502682,
+          "phase lookup": 1.5848161261773475,
+          "phase stores": 0.08346160492040185,
+          "scalar seed and tail": 0.7128422614831456,
+          "wide body": 0.24161316432126143
+        },
+        "ceiling": {
+          "word CRC": 6.839005879304819
+        },
+        "cost": {
+          "added": 7.097950604934196,
+          "ceiling": 6.839005879304819,
+          "removed": 6.839005879304819
+        },
+        "free_ms": 2.846840824335231,
+        "name": "All suffix residues for unmasked jumps",
+        "note": "Precompute all 64 word prefixes and read a full overlapping gap vector.",
+        "removed": {
+          "word CRC": 6.839005879304819
+        },
+        "risk": "phase",
+        "saved_ms": -0.10778970352967576,
+        "stress_ms": -1.1311314179294243,
+        "wall_ms": 125.86502868403942
+      },
+      "C06": {
+        "added": {
+          "one hot power and offset": 15.96362672069029,
+          "one product": 5.321208906896763,
+          "seal and edit": 0.8812006314883604
+        },
+        "ceiling": {
+          "entire CRC": 12.751373025579003
+        },
+        "cost": {
+          "added": 22.166036259075415,
+          "ceiling": 12.751373025579003,
+          "removed": 12.751373025579003
+        },
+        "free_ms": 5.307954099790209,
+        "name": "Word-by-word suffix powers",
+        "note": "Pay even for literal words. A single multiply per code leaves little.",
+        "removed": {
+          "entire CRC": 12.751373025579003
+        },
+        "risk": "volume",
+        "saved_ms": -3.9189976019160753,
+        "stress_ms": -6.756530937321671,
+        "wall_ms": 129.67623658242582
+      },
+      "C07": {
+        "added": {
+          "align across codes": 7.094945209195684,
+          "residual mask": 0.4545919560431789,
+          "tile transitions": 0.023183106103746704
+        },
+        "ceiling": {
+          "entire CRC": 12.751373025579003
+        },
+        "cost": {
+          "added": 7.57272027134261,
+          "ceiling": 12.751373025579003,
+          "removed": 1.258147824
+        },
+        "free_ms": 5.307954099790209,
+        "name": "Issue a CRC vector beside each payload store",
+        "note": "The carry must absorb short outputs of varying length. All fold arithmetic remains.",
+        "removed": {
+          "readback only": 1.258147824
+        },
+        "risk": "dependency",
+        "saved_ms": -2.6285373851944627,
+        "stress_ms": -3.4689748793581003,
+        "wall_ms": 128.3857763657042
+      },
+      "C08": {
+        "added": {
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "loop exits": 0.8136875635040983,
+          "mark": 0.23468322403812164,
+          "mask": 0.19677195618737964,
+          "one cold power": 0.4150515890551416,
+          "reduced ILP": 3.5474202877645094,
+          "scalar seed and tail": 0.7128422614831456,
+          "two-lane shift": 0.7887304957251341,
+          "wide body": 0.24161316432126143
+        },
+        "ceiling": {
+          "word CRC": 6.839005879304819
+        },
+        "cost": {
+          "added": 7.232949329743262,
+          "ceiling": 6.839005879304819,
+          "removed": 6.839005879304819
+        },
+        "free_ms": 2.846840824335231,
+        "name": "Two-lane variable-length streaming register",
+        "note": "PCLMUL latency leaves less overlap with two dependent lanes.",
+        "removed": {
+          "word CRC": 6.839005879304819
+        },
+        "risk": "chain",
+        "saved_ms": -0.16398498802016093,
+        "stress_ms": -1.2013755235425378,
+        "wall_ms": 125.9212239685299
+      },
+      "C09": {
+        "added": {
+          "each extension": 7.753194356174176,
+          "mark": 0.6581625414864946,
+          "run head": 4.423945254220923,
+          "seam": 0.6210308355338253,
+          "summaries": 0.48750567821449214
+        },
+        "ceiling": {
+          "LONG CRC": 10.433912984361355
+        },
+        "cost": {
+          "added": 13.943838665629912,
+          "ceiling": 10.433912984361355,
+          "removed": 10.433912984361355
+        },
+        "free_ms": 4.343275903786869,
+        "name": "One jump per adjacent LONG run",
+        "note": "Composing actions before the jump recreates per-piece serial joins.",
+        "removed": {
+          "LONG CRC": 10.433912984361355
+        },
+        "risk": "chain",
+        "saved_ms": -1.46106026170483,
+        "stress_ms": -3.346471893456439,
+        "wall_ms": 127.21829924221457
+      },
+      "I129": {
+        "added": {
+          "cross-call accumulators": 1.058658975940087,
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "live registers on all shorts": 0.79389321824983,
+          "marker and gap bounds": 0.2491234280495769,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.6019602283919347,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 8.0548780007458,
+          "ceiling": 10.355416262039482,
+          "removed": 8.48480039951673
+        },
+        "free_ms": 4.310600442232049,
+        "name": "Consume jumps directly inside spelling",
+        "note": "Save the ticket, keep four more registers live across mixed stores.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.337416832678647,
+          "shared copy threshold": 0.46765396563068773
+        },
+        "risk": "features",
+        "saved_ms": 0.14959414829958462,
+        "stress_ms": -1.0124725704791189,
+        "wall_ms": 125.60764483221016
+      },
+      "J129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.23468322403812164,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.6019602283919347,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 6.437009030594005,
+          "ceiling": 10.355416262039482,
+          "removed": 8.48480039951673
+        },
+        "free_ms": 4.310600442232049,
+        "name": "Four moves then a four-lane jump",
+        "note": "One prepared inverse seed, gap suffix mask, no collapse at a hit.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.337416832678647,
+          "shared copy threshold": 0.46765396563068773
+        },
+        "risk": "features",
+        "saved_ms": 0.7125416275238763,
+        "stress_ms": -0.1706441830758365,
+        "wall_ms": 125.04469735298586
+      },
+      "J257": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "independent new test": 0.5731619385641301,
+          "irregular gap loops": 0.3409611191465209,
+          "marker and gap bounds": 0.1043906858642478,
+          "marker write and read": 0.09833977843824893,
+          "mask, operand and position": 0.14434636388364053,
+          "one jump incl mask loads": 0.6855058556721181,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.17391989340275832,
+          "scalar dictionary tails": 0.3637720073889739,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.1901112884979862,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.11652429952122256,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 4.407622763553682,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 4.391624346863914,
+          "ceiling": 7.425622192914515,
+          "removed": 5.555006330391765
+        },
+        "free_ms": 3.0910288392715297,
+        "name": "Defer the jump to the third 128 bytes",
+        "note": "Higher mass per hit, separate class test at the 128-byte exit.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 4.407622763553682,
+          "shared copy threshold": 0.46765396563068773
+        },
+        "risk": "features",
+        "saved_ms": 0.4048059311877097,
+        "stress_ms": -0.20398029313696497,
+        "wall_ms": 125.35243304932203
+      },
+      "J65": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 1.308754025376752,
+          "marker and gap bounds": 0.40069592297989837,
+          "marker write and read": 0.37746996258071575,
+          "mask, operand and position": 0.5394200133711747,
+          "one jump incl mask loads": 2.5617242297197964,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.6675786410888139,
+          "scalar dictionary tails": 1.132323367087984,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0006605572793562332,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24191543266695112,
+          "wider moves": 0.0,
+          "word seed, inverse, store": 0.36940783880210387,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 8.859880486154204,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 8.786030006076594,
+          "ceiling": 11.877879915515038,
+          "removed": 9.645218895929615
+        },
+        "free_ms": 4.944349229522366,
+        "name": "Two moves then a four-lane jump",
+        "note": "Pay one inverse action on every 65+ visit, including adjacent hits.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 8.859880486154204,
+          "shared copy threshold": 0.10560880856801758
+        },
+        "risk": "features",
+        "saved_ms": 0.29896006947639364,
+        "stress_ms": -0.9581763235388223,
+        "wall_ms": 125.45827891103335
+      },
+      "O129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "initial mirror": 0.23492216448183473,
+          "irregular gap loops": 0.8136875635040984,
+          "late escape rollback": 0.08478338622958498,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.23468322403812164,
+          "mask new ID": 1.6539442046871458,
+          "mask, operand and position": 0.3373233534640794,
+          "mirror and reverse map": 0.2508992981880299,
+          "new band code": 0.10838938168482094,
+          "one jump incl mask loads": 1.6019602283919347,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949,
+          "short load": 1.6539442046871458
+        },
+        "cost": {
+          "added": 8.769947465865421,
+          "ceiling": 12.009360466726626,
+          "removed": 9.878881817652399
+        },
+        "free_ms": 4.999080020429845,
+        "name": "Ordinal short dictionary with jump escapes",
+        "note": "Remove short width reads too. Pay reverse lookup and sparse slots.",
+        "removed": {
+          "narrower guard": 0.6623076781620073,
+          "retired full steps": 7.149353945342576,
+          "shared copy threshold": 0.4556676825754611,
+          "short load": 1.6115525115723532
+        },
+        "risk": "features",
+        "saved_ms": 0.38586054215821264,
+        "stress_ms": -0.8622688799950851,
+        "wall_ms": 125.37137843835153
+      },
+      "P129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "keep both powers": 0.0025793913656550686,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.23468322403812164,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.6019602283919347,
+          "page preflight": 0.015455404069164468,
+          "post-jump word multiplication": 0.5811338744215262,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 7.020722296381186,
+          "ceiling": 10.355416262039482,
+          "removed": 8.48480039951673
+        },
+        "free_ms": 4.310600442232049,
+        "name": "Apply word residue after advancing",
+        "note": "Store a normal zero-state residue, shift it across the following seam.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.337416832678647,
+          "shared copy threshold": 0.46765396563068773
+        },
+        "risk": "features",
+        "saved_ms": 0.5094349992202041,
+        "stress_ms": -0.47436865416042906,
+        "wall_ms": 125.24780398128954
+      },
+      "R01": {
+        "added": {
+          "at least once per live node": 0.19740911998301888,
+          "boundary checks": 0.3793628358968733,
+          "spill state": 0.03809149718426
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248,
+          "suffix": 0.020870004324401486
+        },
+        "cost": {
+          "added": 0.6148634530641522,
+          "ceiling": 0.6283053828689262,
+          "removed": 0.6283053828689262
+        },
+        "free_ms": 0.26154172779899054,
+        "name": "Propagate quartet summaries at every concatenation",
+        "note": "Even the surviving joins need prefix, suffix and crossing tests. Dead joins are free here.",
+        "removed": {
+          "interior scan": 0.6074353785445248,
+          "suffix": 0.020870004324401486
+        },
+        "risk": "producer",
+        "saved_ms": 0.004677202319300022,
+        "stress_ms": -0.0845453435750585,
+        "wall_ms": 125.75256177819044
+      },
+      "R02": {
+        "added": {
+          "four sorted interval probes": 1.1199452002475934,
+          "test": 0.013401247832380005
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248
+        },
+        "cost": {
+          "added": 1.1333464480799733,
+          "ceiling": 0.6074353785445248,
+          "removed": 0.4859483028356198
+        },
+        "free_ms": 0.2528542692175398,
+        "name": "Negative certificate from thick self transitions",
+        "note": "Only four equal thick steps can hide a wholly internal quartet.",
+        "removed": {
+          "skip four fifths": 0.4859483028356198
+        },
+        "risk": "induction",
+        "saved_ms": -0.2694893822299065,
+        "stress_ms": -0.4076609231682937,
+        "wall_ms": 126.02672836273965
+      },
+      "R03": {
+        "added": {
+          "combined SWAR": 0.4287779142667233,
+          "two copy ends": 0.02680249566476001
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248
+        },
+        "cost": {
+          "added": 0.4555804099314833,
+          "ceiling": 0.6074353785445248,
+          "removed": 0.6074353785445248
+        },
+        "free_ms": 0.2528542692175398,
+        "name": "Test for quartets while sealing the copy",
+        "note": "Check each 13-byte advance during dictionary copy. Keep the original suffix.",
+        "removed": {
+          "interior scan": 0.6074353785445248
+        },
+        "risk": "small",
+        "saved_ms": 0.05283887222360306,
+        "stress_ms": -0.009484051913048575,
+        "wall_ms": 125.70440010828614
+      },
+      "R04": {
+        "added": {
+          "carry masks": 0.03573149285556027,
+          "checked list": 0.0017326503215462183,
+          "materialize offsets": 0.000205633224974716
+        },
+        "ceiling": {
+          "recheck": 0.016652483200267278
+        },
+        "cost": {
+          "added": 0.03766977640208121,
+          "ceiling": 0.016652483200267278,
+          "removed": 0.016652483200267278
+        },
+        "free_ms": 0.0069318508914480385,
+        "name": "Record exact internal count positions",
+        "note": "Even removing every interior recheck saves little.",
+        "removed": {
+          "recheck": 0.016652483200267278
+        },
+        "risk": "rare",
+        "saved_ms": -0.008748769829978187,
+        "stress_ms": -0.013362110099492952,
+        "wall_ms": 125.76598775033972
+      },
+      "R05": {
+        "added": {
+          "correction": 0.03897980853629473,
+          "lookup": 0.004467082610793335,
+          "two partial gaps": 0.09874099292528615
+        },
+        "ceiling": {
+          "edit rescan": 0.08431591429340773
+        },
+        "cost": {
+          "added": 0.14218788407237423,
+          "ceiling": 0.08431591429340773,
+          "removed": 0.08431591429340773
+        },
+        "free_ms": 0.03509778923834218,
+        "name": "Original-word CRC plus edits",
+        "note": "An edit-specific correction reaches well under one percent of output.",
+        "removed": {
+          "edit rescan": 0.08431591429340773
+        },
+        "risk": "rare",
+        "saved_ms": -0.024090092779417205,
+        "stress_ms": -0.04239684220769391,
+        "wall_ms": 125.78132907328916
+      },
+      "S01": {
+        "added": {
+          "flag premium": 3.099846400098684,
+          "producer": 0.10838938168482094,
+          "reserve and restore": 0.006930601286184873
+        },
+        "ceiling": {
+          "dependency": 1.704087043159109
+        },
+        "cost": {
+          "added": 3.2151663830696897,
+          "ceiling": 1.704087043159109,
+          "removed": 0.0
+        },
+        "free_ms": 0.709352301825948,
+        "name": "Class bits on sealed bands",
+        "note": "A flag removes a dependent test. The matched D flag unit got slower.",
+        "removed": {
+          "observed flag saving": 0.0
+        },
+        "risk": "layout",
+        "saved_ms": -1.3383621944310136,
+        "stress_ms": -1.6729527430387776,
+        "wall_ms": 127.09560117494075
+      },
+      "S02": {
+        "added": {
+          "alias during wire": 0.10838938168482094,
+          "allocate ordinal": 0.13436444791245158,
+          "initialize 10 first users": 0.23492216448183473,
+          "literal locality": 0.9705234855431338,
+          "offset checks": 0.33220534575434013,
+          "populate mirror": 0.10358653357829184,
+          "unsupported rollback": 0.004966314826646579
+        },
+        "ceiling": {
+          "delay": 1.6604101556499806,
+          "width lookup": 1.61753914257189
+        },
+        "cost": {
+          "added": 1.8889576737815197,
+          "ceiling": 3.2779492982218703,
+          "removed": 2.032641681484385
+        },
+        "free_ms": 1.3644965433525278,
+        "name": "Ordinal within a width bucket",
+        "note": "Five width bits carry 0..16 directly. Pay sparse slots and the full fallback.",
+        "removed": {
+          "earlier dispatch": 0.41510253891249516,
+          "width issue": 1.61753914257189
+        },
+        "risk": "footprint",
+        "saved_ms": 0.04999573601661211,
+        "stress_ms": -0.22137803579742865,
+        "wall_ms": 125.70724324449313
+      },
+      "S03": {
+        "added": {
+          "build token": 0.16258407252723142,
+          "escape 16 and zero": 0.39632607068031445,
+          "late overflow": 0.0005553149869550099,
+          "mask offset": 1.3053824200201063
+        },
+        "ceiling": {
+          "width issue": 1.3053824200201065
+        },
+        "cost": {
+          "added": 1.8648478782146072,
+          "ceiling": 1.3053824200201065,
+          "removed": 1.3053824200201065
+        },
+        "free_ms": 0.5433854028299958,
+        "name": "Dense slot offset with four width bits",
+        "note": "In-place masking costs the issue slot that the load saved.",
+        "removed": {
+          "removed load": 1.3053824200201065
+        },
+        "risk": "capacity",
+        "saved_ms": -0.23288605600021128,
+        "stress_ms": -0.4812924609907583,
+        "wall_ms": 125.99012503650995
+      },
+      "S04": {
+        "added": {
+          "move to GPR": 1.6600883132881263,
+          "short escape": 0.39632607068031445,
+          "slot pack": 0.05201568586189136
+        },
+        "ceiling": {
+          "width issue": 1.6600883132881263
+        },
+        "cost": {
+          "added": 2.1084300698303324,
+          "ceiling": 1.6600883132881263,
+          "removed": 0.8300441566440632
+        },
+        "free_ms": 0.691037157399088,
+        "name": "Fold 16-byte short payload plus width",
+        "note": "The last-byte width extends the store-address dependency through the loaded slot.",
+        "removed": {
+          "overlap width and payload": 0.8300441566440632
+        },
+        "risk": "dependency",
+        "saved_ms": -0.5321476938522096,
+        "stress_ms": -0.7861161198600968,
+        "wall_ms": 126.28938667436195
+      },
+      "S05": {
+        "added": {
+          "mask and advance": 2.6606044534483817,
+          "tag per band": 0.10838938168482094,
+          "uncommon group": 0.5682399450539736,
+          "variable exits": 2.4296553545041983
+        },
+        "ceiling": {
+          "all ordering": 6.985941884493552
+        },
+        "cost": {
+          "added": 5.766889134691375,
+          "ceiling": 6.985941884493552,
+          "removed": 3.492970942246776
+        },
+        "free_ms": 2.908005184407186,
+        "name": "Group classifier on four u16 codes",
+        "note": "Block over a four-code stop mask. Every nonempty mask needs an exit.",
+        "removed": {
+          "half ordering": 3.492970942246776
+        },
+        "risk": "branch",
+        "saved_ms": -0.9465532353231225,
+        "stress_ms": -1.692092451425168,
+        "wall_ms": 126.70379221583286
+      },
+      "S06": {
+        "added": {
+          "page summary": 6.341713977151944,
+          "recover edits": 0.0025989754823193276,
+          "use": 0.023183106103746704
+        },
+        "ceiling": {
+          "LONG guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 6.367496058738009,
+          "ceiling": 0.6797296012073949,
+          "removed": 0.6797296012073949
+        },
+        "free_ms": 0.2829478453998665,
+        "name": "Exact prefix bound for a page",
+        "note": "Reducing widths in a second pass costs more than all limits.",
+        "removed": {
+          "LONG guards": 0.6797296012073949
+        },
+        "risk": "producer",
+        "saved_ms": -2.3676198026939943,
+        "stress_ms": -3.058556499257449,
+        "wall_ms": 128.12485878320373
+      },
+      "S07": {
+        "added": {
+          "adjusted loop exit": 0.04452176921998871
+        },
+        "ceiling": {
+          "duplicate store": 0.023534515055679897
+        },
+        "cost": {
+          "added": 0.04452176921998871,
+          "ceiling": 0.023534515055679897,
+          "removed": 0.023534515055679897
+        },
+        "free_ms": 0.009796601936574454,
+        "name": "Peel exact multiples of 64",
+        "note": "Strict inequality removes repeated final groups only at exact multiples.",
+        "removed": {
+          "duplicate store": 0.023534515055679897
+        },
+        "risk": "tiny",
+        "saved_ms": -0.008736265621067218,
+        "stress_ms": -0.01434914270413401,
+        "wall_ms": 125.76597524613081
+      },
+      "S08": {
+        "added": {
+          "new limit": 0.2265765337357983,
+          "source pad": 0.0006605572793562332
+        },
+        "ceiling": {
+          "overlap copy": 4.796595161690085
+        },
+        "cost": {
+          "added": 0.22723709101515455,
+          "ceiling": 4.796595161690085,
+          "removed": 0.21121761713603515
+        },
+        "free_ms": 1.9966561171455257,
+        "name": "Rounded two-vector prefix",
+        "note": "Forward 32-byte rounding needs a tested source and destination guard.",
+        "removed": {
+          "hot copy difference": 0.21121761713603515
+        },
+        "risk": "layout",
+        "saved_ms": -0.006668351077379953,
+        "stress_ms": -0.03910833640854605,
+        "wall_ms": 125.76390733158712
+      },
+      "S09": {
+        "added": {
+          "descriptor": 0.01786833044317334,
+          "near-end check": 0.015455404069164468,
+          "short check": 0.9923665228122874,
+          "source pad": 0.0011638390160086012,
+          "wide moves": 0.41334726234500957
+        },
+        "ceiling": {
+          "length and limit": 3.017999429360833
+        },
+        "cost": {
+          "added": 1.4402013586856433,
+          "ceiling": 3.017999429360833,
+          "removed": 1.1473835668380825
+        },
+        "free_ms": 1.256288433575407,
+        "name": "One fixed 128-byte LONG prefix",
+        "note": "Keep the first four moves regular and pay for the wider overlapping stores.",
+        "removed": {
+          "fewer bounds": 0.6797296012073949,
+          "smaller exit mix": 0.46765396563068773
+        },
+        "risk": "splits",
+        "saved_ms": -0.12188988555278968,
+        "stress_ms": -0.3195279440032266,
+        "wall_ms": 125.87912886606253
+      },
+      "S10": {
+        "added": {
+          "queue push": 0.9635444168292008,
+          "reserve a hole": 5.321208906896763,
+          "second destination load": 1.704087043159109,
+          "variable copy": 0.34094396703238417
+        },
+        "ceiling": {
+          "ordering": 6.985941884493552
+        },
+        "cost": {
+          "added": 8.329784333917457,
+          "ceiling": 6.985941884493552,
+          "removed": 4.890159319145486
+        },
+        "free_ms": 2.908005184407186,
+        "name": "Lane queue of deferred LONG bodies",
+        "note": "The first pass must remember holes even when the second pass is perfectly sorted.",
+        "removed": {
+          "ordering": 4.890159319145486
+        },
+        "risk": "producer",
+        "saved_ms": -1.431796533775298,
+        "stress_ms": -2.5022069373988955,
+        "wall_ms": 127.18903551428504
+      },
+      "S11": {
+        "added": {
+          "fallback": 0.015455404069164468,
+          "successor table": 0.10403137172378273,
+          "test next at LONG": 0.4545919560431789,
+          "unpredictable hit": 1.8222415158781486
+        },
+        "ceiling": {
+          "adjacent order": 2.214096201960522
+        },
+        "cost": {
+          "added": 2.3963202477142747,
+          "ceiling": 2.214096201960522,
+          "removed": 1.5498673413723654
+        },
+        "free_ms": 0.921651416592657,
+        "name": "Catalogue of immediate LONG successors",
+        "note": "Optimistically fold seven in ten adjacent successors. No rescan credited.",
+        "removed": {
+          "eligible adjacency": 1.5498673413723654
+        },
+        "risk": "branch",
+        "saved_ms": -0.35234897179182667,
+        "stress_ms": -0.6662408118049967,
+        "wall_ms": 126.10958795230157
+      },
+      "S12": {
+        "added": {
+          "class change": 0.9111207579390743,
+          "peek and compare": 0.34094396703238417,
+          "store escaped byte": 0.07158212242082813
+        },
+        "ceiling": {
+          "literal": 0.3199720872211018
+        },
+        "cost": {
+          "added": 1.3236468473922867,
+          "ceiling": 0.3199720872211018,
+          "removed": 0.3199720872211018
+        },
+        "free_ms": 0.13319327642417225,
+        "name": "Carry a literal after the LONG",
+        "note": "The successor is a literal in under one third of LONG exits.",
+        "removed": {
+          "literal": 0.3199720872211018
+        },
+        "risk": "coverage",
+        "saved_ms": -0.41779497371928187,
+        "stress_ms": -0.5688613638975681,
+        "wall_ms": 126.17503395422902
+      },
+      "S13": {
+        "added": {
+          "new seals": 0.05360499132952002,
+          "splice and remap": 0.9091839120863578,
+          "successor reads": 6.506816737062614,
+          "validation": 1.773736302298921
+        },
+        "ceiling": {
+          "one removed visit": 4.973936321344258
+        },
+        "cost": {
+          "added": 9.243341942777413,
+          "ceiling": 4.973936321344258,
+          "removed": 3.2330586088737676
+        },
+        "free_ms": 2.0704770879193903,
+        "name": "Contract just the LONG edges",
+        "note": "Even a selective remap must preserve cycle length, anchors and refusal.",
+        "removed": {
+          "disjoint pairs": 3.2330586088737676
+        },
+        "risk": "permutation",
+        "saved_ms": -2.501872386534316,
+        "stress_ms": -3.598374020669567,
+        "wall_ms": 128.25911136704406
+      },
+      "S14": {
+        "added": {
+          "copy back": 0.008112155992263358,
+          "make room": 0.042946708194335416,
+          "preflight": 0.015455404069164468
+        },
+        "ceiling": {
+          "all checked": 0.10781881714591918
+        },
+        "cost": {
+          "added": 0.06651426825576325,
+          "ceiling": 0.10781881714591918,
+          "removed": 0.03649678845449165
+        },
+        "free_ms": 0.04488123211172596,
+        "name": "Terminal-page exact copy specialization",
+        "note": "Protect a local landing pad for the one page that cannot overstore.",
+        "removed": {
+          "half checked": 0.03649678845449165
+        },
+        "risk": "tiny",
+        "saved_ms": -0.012495235192076848,
+        "stress_ms": -0.020936365280221025,
+        "wall_ms": 125.76973421570182
+      },
+      "W129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "epoch guard": 0.056220558910679896,
+          "epoch reduction": 0.0942252335890288,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "irregular powers": 1.582802822522437,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.23468322403812164,
+          "mask and end": 0.14941783409482254,
+          "one weighted word": 0.3321645707327692,
+          "page preflight": 0.015455404069164468,
+          "partial-vector padding": 0.17760953753687822,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24161316432126143,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.337416832678647,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 6.475114417069465,
+          "ceiling": 10.355416262039482,
+          "removed": 7.986389446142902
+        },
+        "free_ms": 4.310600442232049,
+        "name": "Position-weighted gaps with 129+ omissions",
+        "note": "Fewer seams, more table reads. Full gap vectors also need powers.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "shared copy threshold": 0.46765396563068773,
+          "word CRC": 6.839005879304819
+        },
+        "risk": "power table",
+        "saved_ms": 0.5258574604788464,
+        "stress_ms": -0.377195686563482,
+        "wall_ms": 125.2313815200309
+      },
+      "W65": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "epoch guard": 0.08990333556186245,
+          "epoch reduction": 0.0942252335890288,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 1.308754025376752,
+          "irregular powers": 1.2514308974474617,
+          "marker and gap bounds": 0.40069592297989837,
+          "marker write and read": 0.37746996258071575,
+          "mask and end": 0.20124311882247803,
+          "one weighted word": 0.5342612306398645,
+          "page preflight": 0.015455404069164468,
+          "partial-vector padding": 0.26794187558117044,
+          "scalar dictionary tails": 1.132323367087984,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0006605572793562332,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24191543266695112,
+          "wider moves": 0.0,
+          "word seed, inverse, store": 0.36940783880210387,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 8.859880486154204,
+          "length decisions and tails": 2.3382698281534386,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 7.456312813538675,
+          "ceiling": 11.877879915515038,
+          "removed": 8.989660010184279
+        },
+        "free_ms": 4.944349229522366,
+        "name": "Position-weighted gaps with 65+ omissions",
+        "note": "Weight gap vectors and omitted words in epochs, one masked vector per gap.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "shared copy threshold": 0.10560880856801758,
+          "word CRC": 8.204321600408868
+        },
+        "risk": "power table",
+        "saved_ms": 0.5335376072181646,
+        "stress_ms": -0.5118801920963989,
+        "wall_ms": 125.22370137329158
+      }
+    },
+    "J": {
+      "A129": {
+        "added": {
+          "compose neighbours": 0.06020075862107014,
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.22452787798653323,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.5928127437251307,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "test adjacency": 0.05536076178879487,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949,
+          "possible coalescing": 0.13119829002535344
+        },
+        "cost": {
+          "added": 6.531888065112549,
+          "ceiling": 10.465108453633407,
+          "removed": 8.512579935669
+        },
+        "free_ms": 4.356261495117725,
+        "name": "Compose consecutive jumps in advance",
+        "note": "No pair cache. Combine adjacent actions before folding gap groups.",
+        "removed": {
+          "coalesced bodies": 0.06559914501267672,
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.295518846210998,
+          "shared copy threshold": 0.4717323432379322
+        },
+        "risk": "features",
+        "saved_ms": 0.6891939435275987,
+        "stress_ms": -0.2096054538970833,
+        "wall_ms": 125.06804503698214
+      },
+      "C01": {
+        "added": {
+          "GF join": 5.958260116318926,
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "record": 0.22452787798653323,
+          "scalar premium": 9.50535344643933,
+          "scalar seed and tail": 0.7128422614831456,
+          "wide body": 0.24023350914833294
+        },
+        "ceiling": {
+          "word CRC": 6.799953910155798
+        },
+        "cost": {
+          "added": 16.923365999040737,
+          "ceiling": 6.799953910155798,
+          "removed": 6.799953910155798
+        },
+        "free_ms": 2.8305848447372997,
+        "name": "Close the register at every large word",
+        "note": "The 129-byte cutoff still creates 14.36 MB of scalar tail.",
+        "removed": {
+          "word CRC": 6.799953910155798
+        },
+        "risk": "fragmentation",
+        "saved_ms": -4.214025155822199,
+        "stress_ms": -6.2582361404358124,
+        "wall_ms": 129.97126413633194
+      },
+      "C02": {
+        "added": {
+          "entry setup and inverse": 0.11652429952122256,
+          "four tables": 0.7336824460495881,
+          "inspect final dictionary": 0.05201568586189136,
+          "mark and branch": 0.20773235258174697,
+          "scalar seed and tail": 0.3637720073889739,
+          "tail premium": 4.921012357325372,
+          "wide body": 0.1890257184159703
+        },
+        "ceiling": {
+          "word CRC": 4.1193374441880115
+        },
+        "cost": {
+          "added": 6.583764867144764,
+          "ceiling": 4.1193374441880115,
+          "removed": 4.1193374441880115
+        },
+        "free_ms": 1.7147372311543083,
+        "name": "Byte-table jump at a 257-byte cutoff",
+        "note": "One table per state byte still needs the collapsed incoming state.",
+        "removed": {
+          "word CRC": 4.1193374441880115
+        },
+        "risk": "fragmentation",
+        "saved_ms": -1.0258556170443995,
+        "stress_ms": -1.882477552209508,
+        "wall_ms": 126.78309459755414
+      },
+      "C03": {
+        "added": {
+          "carry and test": 0.003869087048482603,
+          "partial vector": 0.024359341836719072
+        },
+        "ceiling": {
+          "scalar tail": 0.2396427209417935
+        },
+        "cost": {
+          "added": 0.028228428885201676,
+          "ceiling": 0.2396427209417935,
+          "removed": 0.19835574692776986
+        },
+        "free_ms": 0.09975494878522036,
+        "name": "Preserve a tail across ordinary CRC calls",
+        "note": "Remove the tile collapse and leave the last one per block.",
+        "removed": {
+          "tail less last block": 0.19835574692776986
+        },
+        "risk": "tiny",
+        "saved_ms": 0.05919684882161391,
+        "stress_ms": 0.049839374407795844,
+        "wall_ms": 125.69804213168813
+      },
+      "C04": {
+        "added": {
+          "build": 4.59720795007085,
+          "hash lookup": 1.5848161261773475,
+          "mark": 0.22452787798653323,
+          "seams": 1.5684534018884118
+        },
+        "ceiling": {
+          "aligned groups": 5.254813249941752
+        },
+        "cost": {
+          "added": 7.975005356123142,
+          "ceiling": 5.254813249941752,
+          "removed": 2.2027459600849486
+        },
+        "free_ms": 2.187396406466097,
+        "name": "Whole 64-byte groups in a phase cache",
+        "note": "Post-edit block phase reuse gives too few hits to build all phases on first sight.",
+        "removed": {
+          "repeat bytes": 2.2027459600849486
+        },
+        "risk": "phase",
+        "saved_ms": -2.4027912809697085,
+        "stress_ms": -3.324413447881412,
+        "wall_ms": 128.16003026147945
+      },
+      "C05": {
+        "added": {
+          "64 inverse recurrences": 1.5672368813750819,
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "loop exits": 0.8136875635040984,
+          "mark": 0.22452787798653323,
+          "one folded jump": 1.5684534018884118,
+          "phase lookup": 1.5848161261773475,
+          "phase stores": 0.08346160492040185,
+          "scalar seed and tail": 0.7128422614831456,
+          "wide body": 0.24023350914833294
+        },
+        "ceiling": {
+          "word CRC": 6.799953910155798
+        },
+        "cost": {
+          "added": 7.077408014147823,
+          "ceiling": 6.799953910155798,
+          "removed": 6.799953910155798
+        },
+        "free_ms": 2.8305848447372997,
+        "name": "All suffix residues for unmasked jumps",
+        "note": "Precompute all 64 word prefixes and read a full overlapping gap vector.",
+        "removed": {
+          "word CRC": 6.799953910155798
+        },
+        "risk": "phase",
+        "saved_ms": -0.11549451544033218,
+        "stress_ms": -1.1350728399584682,
+        "wall_ms": 125.87273349595007
+      },
+      "C06": {
+        "added": {
+          "one hot power and offset": 15.96362672069029,
+          "one product": 5.321208906896763,
+          "seal and edit": 0.8761688153907727
+        },
+        "ceiling": {
+          "entire CRC": 12.67856036321393
+        },
+        "cost": {
+          "added": 22.161004442977827,
+          "ceiling": 12.67856036321393,
+          "removed": 12.67856036321393
+        },
+        "free_ms": 5.2776447151504495,
+        "name": "Word-by-word suffix powers",
+        "note": "Pay even for literal words. A single multiply per code leaves little.",
+        "removed": {
+          "entire CRC": 12.67856036321393
+        },
+        "risk": "volume",
+        "saved_ms": -3.9472124161255664,
+        "stress_ms": -6.781191170459621,
+        "wall_ms": 129.7044513966353
+      },
+      "C07": {
+        "added": {
+          "align across codes": 7.094945209195684,
+          "residual mask": 0.4545919560431789,
+          "tile transitions": 0.023183106103746704
+        },
+        "ceiling": {
+          "entire CRC": 12.67856036321393
+        },
+        "cost": {
+          "added": 7.57272027134261,
+          "ceiling": 12.67856036321393,
+          "removed": 1.258147824
+        },
+        "free_ms": 5.2776447151504495,
+        "name": "Issue a CRC vector beside each payload store",
+        "note": "The carry must absorb short outputs of varying length. All fold arithmetic remains.",
+        "removed": {
+          "readback only": 1.258147824
+        },
+        "risk": "dependency",
+        "saved_ms": -2.6285373851944627,
+        "stress_ms": -3.4689748793581003,
+        "wall_ms": 128.3857763657042
+      },
+      "C08": {
+        "added": {
+          "entry setup and inverse": 0.2301331018025786,
+          "inspect final dictionary": 0.05201568586189136,
+          "loop exits": 0.8136875635040983,
+          "mark": 0.22452787798653323,
+          "mask": 0.19677195618737964,
+          "one cold power": 0.4150515890551416,
+          "reduced ILP": 3.5271638718348783,
+          "scalar seed and tail": 0.7128422614831456,
+          "two-lane shift": 0.7842267009442059,
+          "wide body": 0.24023350914833294
+        },
+        "ceiling": {
+          "word CRC": 6.799953910155798
+        },
+        "cost": {
+          "added": 7.196654117808186,
+          "ceiling": 6.799953910155798,
+          "removed": 6.799953910155798
+        },
+        "free_ms": 2.8305848447372997,
+        "name": "Two-lane variable-length streaming register",
+        "note": "PCLMUL latency leaves less overlap with two dependent lanes.",
+        "removed": {
+          "word CRC": 6.799953910155798
+        },
+        "risk": "chain",
+        "saved_ms": -0.16513253038493758,
+        "stress_ms": -1.197120358639225,
+        "wall_ms": 125.92237151089468
+      },
+      "C09": {
+        "added": {
+          "each extension": 7.753194356174176,
+          "mark": 0.6296821573670802,
+          "run head": 4.398683721092609,
+          "seam": 0.6210308355338253,
+          "summaries": 0.4847219320031874
+        },
+        "ceiling": {
+          "LONG CRC": 10.374333440907257
+        },
+        "cost": {
+          "added": 13.887313002170877,
+          "ceiling": 10.374333440907257,
+          "removed": 10.374333440907257
+        },
+        "free_ms": 4.318475007341723,
+        "name": "One jump per adjacent LONG run",
+        "note": "Composing actions before the jump recreates per-piece serial joins.",
+        "removed": {
+          "LONG CRC": 10.374333440907257
+        },
+        "risk": "chain",
+        "saved_ms": -1.462331485972797,
+        "stress_ms": -3.3393806100356045,
+        "wall_ms": 127.21957046648254
+      },
+      "I129": {
+        "added": {
+          "cross-call accumulators": 1.058658975940087,
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "live registers on all shorts": 0.79389321824983,
+          "marker and gap bounds": 0.2491234280495769,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.5928127437251307,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 8.044350860906068,
+          "ceiling": 10.333910163608053,
+          "removed": 8.446980790656324
+        },
+        "free_ms": 4.301648199747211,
+        "name": "Consume jumps directly inside spelling",
+        "note": "Save the ticket, keep four more registers live across mixed stores.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.295518846210998,
+          "shared copy threshold": 0.4717323432379322
+        },
+        "risk": "features",
+        "saved_ms": 0.14009756549809538,
+        "stress_ms": -1.0211636584153894,
+        "wall_ms": 125.61714141501164
+      },
+      "J129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.22452787798653323,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.5928127437251307,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 6.416326544702684,
+          "ceiling": 10.333910163608053,
+          "removed": 8.446980790656324
+        },
+        "free_ms": 4.301648199747211,
+        "name": "Four moves then a four-lane jump",
+        "note": "One prepared inverse seed, gap suffix mask, no collapse at a hit.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.295518846210998,
+          "shared copy threshold": 0.4717323432379322
+        },
+        "risk": "features",
+        "saved_ms": 0.7065786599692956,
+        "stress_ms": -0.17405112331668704,
+        "wall_ms": 125.05066032054044
+      },
+      "J257": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "independent new test": 0.5731619385641301,
+          "irregular gap loops": 0.3409611191465209,
+          "marker and gap bounds": 0.1043906858642478,
+          "marker write and read": 0.0940843635709522,
+          "mask, operand and position": 0.14434636388364053,
+          "one jump incl mask loads": 0.6815914923860461,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.17391989340275832,
+          "scalar dictionary tails": 0.3637720073889739,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.1890257184159703,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.11652429952122256,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 4.382454434819869,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 4.38236899862853,
+          "ceiling": 7.420845752216924,
+          "removed": 5.533916379265196
+        },
+        "free_ms": 3.0890405727584005,
+        "name": "Defer the jump to the third 128 bytes",
+        "note": "Higher mass per hit, separate class test at the 128-byte exit.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 4.382454434819869,
+          "shared copy threshold": 0.4717323432379322
+        },
+        "risk": "features",
+        "saved_ms": 0.400688008174086,
+        "stress_ms": -0.2070655560885939,
+        "wall_ms": 125.35655097233565
+      },
+      "J65": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 1.308754025376752,
+          "marker and gap bounds": 0.40069592297989837,
+          "marker write and read": 0.3611358675051145,
+          "mask, operand and position": 0.5394200133711747,
+          "one jump incl mask loads": 2.5470963178049892,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.6675786410888139,
+          "scalar dictionary tails": 1.132323367087984,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0006605572793562332,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24053405148671697,
+          "wider moves": 0.0,
+          "word seed, inverse, store": 0.36940783880210387,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 8.80928895494112,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 8.753686617905952,
+          "ceiling": 11.847680272338176,
+          "removed": 9.791373612909041
+        },
+        "free_ms": 4.931778166038358,
+        "name": "Two moves then a four-lane jump",
+        "note": "Pay one inverse action on every 65+ visit, including adjacent hits.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 8.80928895494112,
+          "shared copy threshold": 0.30235505676052643
+        },
+        "risk": "features",
+        "saved_ms": 0.3610695852619159,
+        "stress_ms": -0.8865918126594039,
+        "wall_ms": 125.39616939524782
+      },
+      "O129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "initial mirror": 0.23492216448183473,
+          "irregular gap loops": 0.8136875635040984,
+          "late escape rollback": 0.08478338622958498,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.22452787798653323,
+          "mask new ID": 1.6539442046871458,
+          "mask, operand and position": 0.3373233534640794,
+          "mirror and reverse map": 0.26992292494117137,
+          "new band code": 0.10838938168482094,
+          "one jump incl mask loads": 1.5928127437251307,
+          "page preflight": 0.015455404069164468,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949,
+          "short load": 1.6539442046871458
+        },
+        "cost": {
+          "added": 8.768288606727241,
+          "ceiling": 11.9878543682952,
+          "removed": 9.842031550592031
+        },
+        "free_ms": 4.990127777945008,
+        "name": "Ordinal short dictionary with jump escapes",
+        "note": "Remove short width reads too. Pay reverse lookup and sparse slots.",
+        "removed": {
+          "narrower guard": 0.6623076781620073,
+          "retired full steps": 7.108529832213237,
+          "shared copy threshold": 0.4596415286444332,
+          "short load": 1.6115525115723532
+        },
+        "risk": "features",
+        "saved_ms": 0.37361547488414715,
+        "stress_ms": -0.8752112618055605,
+        "wall_ms": 125.3836235056256
+      },
+      "P129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "keep both powers": 0.0025793913656550686,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.22452787798653323,
+          "mask, operand and position": 0.3373233534640794,
+          "one jump incl mask loads": 1.5928127437251307,
+          "page preflight": 0.015455404069164468,
+          "post-jump word multiplication": 0.5811338744215262,
+          "power address and wait": 0.4150515890551416,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 7.000039810489865,
+          "ceiling": 10.333910163608053,
+          "removed": 8.446980790656324
+        },
+        "free_ms": 4.301648199747211,
+        "name": "Apply word residue after advancing",
+        "note": "Store a normal zero-state residue, shift it across the following seam.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "retired full steps": 7.295518846210998,
+          "shared copy threshold": 0.4717323432379322
+        },
+        "risk": "features",
+        "saved_ms": 0.5034720316656092,
+        "stress_ms": -0.4777755944012796,
+        "wall_ms": 125.25376694884413
+      },
+      "R01": {
+        "added": {
+          "at least once per live node": 0.19740911998301888,
+          "boundary checks": 0.3793628358968733,
+          "spill state": 0.03809149718426
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248,
+          "suffix": 0.020870004324401486
+        },
+        "cost": {
+          "added": 0.6148634530641522,
+          "ceiling": 0.6283053828689262,
+          "removed": 0.6283053828689262
+        },
+        "free_ms": 0.26154172779899054,
+        "name": "Propagate quartet summaries at every concatenation",
+        "note": "Even the surviving joins need prefix, suffix and crossing tests. Dead joins are free here.",
+        "removed": {
+          "interior scan": 0.6074353785445248,
+          "suffix": 0.020870004324401486
+        },
+        "risk": "producer",
+        "saved_ms": 0.004677202319300022,
+        "stress_ms": -0.0845453435750585,
+        "wall_ms": 125.75256177819044
+      },
+      "R02": {
+        "added": {
+          "four sorted interval probes": 1.2785096107333533,
+          "test": 0.013401247832380005
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248
+        },
+        "cost": {
+          "added": 1.2919108585657333,
+          "ceiling": 0.6074353785445248,
+          "removed": 0.4859483028356198
+        },
+        "free_ms": 0.2528542692175398,
+        "name": "Negative certificate from thick self transitions",
+        "note": "Only four equal thick steps can hide a wholly internal quartet.",
+        "removed": {
+          "skip four fifths": 0.4859483028356198
+        },
+        "risk": "induction",
+        "saved_ms": -0.33549424390483296,
+        "stress_ms": -0.49016700026194826,
+        "wall_ms": 126.09273322441457
+      },
+      "R03": {
+        "added": {
+          "combined SWAR": 0.4287779142667233,
+          "two copy ends": 0.02680249566476001
+        },
+        "ceiling": {
+          "interior scan": 0.6074353785445248
+        },
+        "cost": {
+          "added": 0.4555804099314833,
+          "ceiling": 0.6074353785445248,
+          "removed": 0.6074353785445248
+        },
+        "free_ms": 0.2528542692175398,
+        "name": "Test for quartets while sealing the copy",
+        "note": "Check each 13-byte advance during dictionary copy. Keep the original suffix.",
+        "removed": {
+          "interior scan": 0.6074353785445248
+        },
+        "risk": "small",
+        "saved_ms": 0.05283887222360306,
+        "stress_ms": -0.009484051913048575,
+        "wall_ms": 125.70440010828614
+      },
+      "R04": {
+        "added": {
+          "carry masks": 0.03573149285556027,
+          "checked list": 0.0017326503215462183,
+          "materialize offsets": 0.000205633224974716
+        },
+        "ceiling": {
+          "recheck": 0.016652483200267278
+        },
+        "cost": {
+          "added": 0.03766977640208121,
+          "ceiling": 0.016652483200267278,
+          "removed": 0.016652483200267278
+        },
+        "free_ms": 0.0069318508914480385,
+        "name": "Record exact internal count positions",
+        "note": "Even removing every interior recheck saves little.",
+        "removed": {
+          "recheck": 0.016652483200267278
+        },
+        "risk": "rare",
+        "saved_ms": -0.008748769829978187,
+        "stress_ms": -0.013362110099492952,
+        "wall_ms": 125.76598775033972
+      },
+      "R05": {
+        "added": {
+          "correction": 0.03897980853629473,
+          "lookup": 0.004467082610793335,
+          "two partial gaps": 0.0981771638721294
+        },
+        "ceiling": {
+          "edit rescan": 0.08383445506645758
+        },
+        "cost": {
+          "added": 0.14162405501921746,
+          "ceiling": 0.08383445506645758,
+          "removed": 0.08383445506645758
+        },
+        "free_ms": 0.03489737446948195,
+        "name": "Original-word CRC plus edits",
+        "note": "An edit-specific correction reaches well under one percent of output.",
+        "removed": {
+          "edit rescan": 0.08383445506645758
+        },
+        "risk": "rare",
+        "saved_ms": -0.02405580507911509,
+        "stress_ms": -0.042283837413222614,
+        "wall_ms": 125.78129478558886
+      },
+      "S01": {
+        "added": {
+          "flag premium": 0.0,
+          "producer": 0.10838938168482094,
+          "reserve and restore": 0.006930601286184873
+        },
+        "ceiling": {
+          "dependency": 1.704087043159109
+        },
+        "cost": {
+          "added": 0.11531998297100582,
+          "ceiling": 1.704087043159109,
+          "removed": 1.0624552632332154
+        },
+        "free_ms": 0.709352301825948,
+        "name": "Class bits on sealed bands",
+        "note": "A flag removes a dependent test. The matched D flag unit got slower.",
+        "removed": {
+          "observed flag saving": 1.0624552632332154
+        },
+        "risk": "layout",
+        "saved_ms": 0.3295615580401403,
+        "stress_ms": 0.282561197655653,
+        "wall_ms": 125.4276774224696
+      },
+      "S02": {
+        "added": {
+          "alias during wire": 0.10838938168482094,
+          "allocate ordinal": 0.15338807466559304,
+          "initialize 10 first users": 0.23492216448183473,
+          "literal locality": 0.9705234855431338,
+          "offset checks": 0.33220534575434013,
+          "populate mirror": 0.10358653357829184,
+          "unsupported rollback": 0.006763008410829836
+        },
+        "ceiling": {
+          "delay": 1.6604101556499806,
+          "width lookup": 1.61753914257189
+        },
+        "cost": {
+          "added": 1.9097779941188444,
+          "ceiling": 3.2779492982218703,
+          "removed": 2.032641681484385
+        },
+        "free_ms": 1.3644965433525278,
+        "name": "Ordinal within a width bucket",
+        "note": "Five width bits carry 0..16 directly. Pay sparse slots and the full fallback.",
+        "removed": {
+          "earlier dispatch": 0.41510253891249516,
+          "width issue": 1.61753914257189
+        },
+        "risk": "footprint",
+        "saved_ms": 0.04275117723787503,
+        "stress_ms": -0.23221150687459158,
+        "wall_ms": 125.71448780327187
+      },
+      "S03": {
+        "added": {
+          "build token": 0.16258407252723142,
+          "escape 16 and zero": 0.4051577090387318,
+          "late overflow": 0.0005553149869550099,
+          "mask offset": 1.3053824200201063
+        },
+        "ceiling": {
+          "width issue": 1.3053824200201065
+        },
+        "cost": {
+          "added": 1.8736795165730245,
+          "ceiling": 1.3053824200201065,
+          "removed": 1.3053824200201065
+        },
+        "free_ms": 0.5433854028299958,
+        "name": "Dense slot offset with four width bits",
+        "note": "In-place masking costs the issue slot that the load saved.",
+        "removed": {
+          "removed load": 1.3053824200201065
+        },
+        "risk": "capacity",
+        "saved_ms": -0.23656236057841795,
+        "stress_ms": -0.4858878417135202,
+        "wall_ms": 125.99380134108816
+      },
+      "S04": {
+        "added": {
+          "move to GPR": 1.6600883132881263,
+          "short escape": 0.4051577090387318,
+          "slot pack": 0.05201568586189136
+        },
+        "ceiling": {
+          "width issue": 1.6600883132881263
+        },
+        "cost": {
+          "added": 2.1172617081887495,
+          "ceiling": 1.6600883132881263,
+          "removed": 0.8300441566440632
+        },
+        "free_ms": 0.691037157399088,
+        "name": "Fold 16-byte short payload plus width",
+        "note": "The last-byte width extends the store-address dependency through the loaded slot.",
+        "removed": {
+          "overlap width and payload": 0.8300441566440632
+        },
+        "risk": "dependency",
+        "saved_ms": -0.5358239984304163,
+        "stress_ms": -0.7907115005828587,
+        "wall_ms": 126.29306297894016
+      },
+      "S05": {
+        "added": {
+          "mask and advance": 2.6606044534483817,
+          "tag per band": 0.10838938168482094,
+          "uncommon group": 0.5682399450539736,
+          "variable exits": 2.4296553545041983
+        },
+        "ceiling": {
+          "all ordering": 7.282563135811727
+        },
+        "cost": {
+          "added": 5.766889134691375,
+          "ceiling": 7.282563135811727,
+          "removed": 3.6412815679058634
+        },
+        "free_ms": 3.031478318152147,
+        "name": "Group classifier on four u16 codes",
+        "note": "Block over a four-code stop mask. Every nonempty mask needs an exit.",
+        "removed": {
+          "half ordering": 3.6412815679058634
+        },
+        "risk": "branch",
+        "saved_ms": -0.8848166684506396,
+        "stress_ms": -1.6365295412399377,
+        "wall_ms": 126.64205564896038
+      },
+      "S06": {
+        "added": {
+          "page summary": 8.63599398419851,
+          "recover edits": 0.0025989754823193276,
+          "use": 0.023183106103746704
+        },
+        "ceiling": {
+          "LONG guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 8.661776065784576,
+          "ceiling": 0.6797296012073949,
+          "removed": 0.6797296012073949
+        },
+        "free_ms": 0.2829478453998665,
+        "name": "Exact prefix bound for a page",
+        "note": "Reducing widths in a second pass costs more than all limits.",
+        "removed": {
+          "LONG guards": 0.6797296012073949
+        },
+        "risk": "producer",
+        "saved_ms": -3.3226489548520277,
+        "stress_ms": -4.2523429394549765,
+        "wall_ms": 129.07988793536177
+      },
+      "S07": {
+        "added": {
+          "adjusted loop exit": 0.04452176921998871
+        },
+        "ceiling": {
+          "duplicate store": 0.023534515055679897
+        },
+        "cost": {
+          "added": 0.04452176921998871,
+          "ceiling": 0.023534515055679897,
+          "removed": 0.023534515055679897
+        },
+        "free_ms": 0.009796601936574454,
+        "name": "Peel exact multiples of 64",
+        "note": "Strict inequality removes repeated final groups only at exact multiples.",
+        "removed": {
+          "duplicate store": 0.023534515055679897
+        },
+        "risk": "tiny",
+        "saved_ms": -0.008736265621067218,
+        "stress_ms": -0.01434914270413401,
+        "wall_ms": 125.76597524613081
+      },
+      "S08": {
+        "added": {
+          "new limit": 0.2265765337357983,
+          "source pad": 0.0006605572793562332
+        },
+        "ceiling": {
+          "overlap copy": 6.4003467857276375
+        },
+        "cost": {
+          "added": 0.22723709101515455,
+          "ceiling": 6.4003467857276375,
+          "removed": 0.6047101135210529
+        },
+        "free_ms": 2.6642422657727476,
+        "name": "Rounded two-vector prefix",
+        "note": "Forward 32-byte rounding needs a tested source and destination guard.",
+        "removed": {
+          "hot copy difference": 0.6047101135210529
+        },
+        "risk": "layout",
+        "saved_ms": 0.1313440645783288,
+        "stress_ms": 0.09053566691559922,
+        "wall_ms": 125.62589491593141
+      },
+      "S09": {
+        "added": {
+          "descriptor": 0.01786833044317334,
+          "near-end check": 0.015455404069164468,
+          "short check": 0.9923665228122874,
+          "source pad": 0.0011638390160086012,
+          "wide moves": 0.41334726234500957
+        },
+        "ceiling": {
+          "length and limit": 3.038391317397056
+        },
+        "cost": {
+          "added": 1.4402013586856433,
+          "ceiling": 3.038391317397056,
+          "removed": 1.1514619444453271
+        },
+        "free_ms": 1.2647768689374035,
+        "name": "One fixed 128-byte LONG prefix",
+        "note": "Keep the first four moves regular and pay for the wider overlapping stores.",
+        "removed": {
+          "fewer bounds": 0.6797296012073949,
+          "smaller exit mix": 0.4717323432379322
+        },
+        "risk": "splits",
+        "saved_ms": -0.12019219848039597,
+        "stress_ms": -0.31800002563807084,
+        "wall_ms": 125.87743117899014
+      },
+      "S10": {
+        "added": {
+          "queue push": 0.9218493743774786,
+          "reserve a hole": 5.321208906896763,
+          "second destination load": 1.704087043159109,
+          "variable copy": 0.34094396703238417
+        },
+        "ceiling": {
+          "ordering": 7.282563135811727
+        },
+        "cost": {
+          "added": 8.288089291465734,
+          "ceiling": 7.282563135811727,
+          "removed": 5.097794195068208
+        },
+        "free_ms": 3.031478318152147,
+        "name": "Lane queue of deferred LONG bodies",
+        "note": "The first pass must remember holes even when the second pass is perfectly sorted.",
+        "removed": {
+          "ordering": 5.097794195068208
+        },
+        "risk": "producer",
+        "saved_ms": -1.32800914085837,
+        "stress_ms": -2.402723614020246,
+        "wall_ms": 127.08524812136811
+      },
+      "S11": {
+        "added": {
+          "fallback": 0.015455404069164468,
+          "successor table": 0.10403137172378273,
+          "test next at LONG": 0.4545919560431789,
+          "unpredictable hit": 1.8222415158781486
+        },
+        "ceiling": {
+          "adjacent order": 2.3081061431857863
+        },
+        "cost": {
+          "added": 2.3963202477142747,
+          "ceiling": 2.3081061431857863,
+          "removed": 1.6156743002300502
+        },
+        "free_ms": 0.9607844928462255,
+        "name": "Catalogue of immediate LONG successors",
+        "note": "Optimistically fold seven in ten adjacent successors. No rescan credited.",
+        "removed": {
+          "eligible adjacency": 1.6156743002300502
+        },
+        "risk": "branch",
+        "saved_ms": -0.3249558184143382,
+        "stress_ms": -0.6415869737652429,
+        "wall_ms": 126.08219479892408
+      },
+      "S12": {
+        "added": {
+          "class change": 0.9111207579390743,
+          "peek and compare": 0.34094396703238417,
+          "store escaped byte": 0.07158212242082813
+        },
+        "ceiling": {
+          "literal": 0.3199720872211018
+        },
+        "cost": {
+          "added": 1.3236468473922867,
+          "ceiling": 0.3199720872211018,
+          "removed": 0.3199720872211018
+        },
+        "free_ms": 0.13319327642417225,
+        "name": "Carry a literal after the LONG",
+        "note": "The successor is a literal in under one third of LONG exits.",
+        "removed": {
+          "literal": 0.3199720872211018
+        },
+        "risk": "coverage",
+        "saved_ms": -0.41779497371928187,
+        "stress_ms": -0.5688613638975681,
+        "wall_ms": 126.17503395422902
+      },
+      "S13": {
+        "added": {
+          "new seals": 0.05360499132952002,
+          "splice and remap": 0.9091839120863578,
+          "successor reads": 6.506816737062614,
+          "validation": 1.773736302298921
+        },
+        "ceiling": {
+          "one removed visit": 5.084774366221055
+        },
+        "cost": {
+          "added": 9.243341942777413,
+          "ceiling": 5.084774366221055,
+          "removed": 3.3051033380436854
+        },
+        "free_ms": 2.1166151197639893,
+        "name": "Contract just the LONG edges",
+        "note": "Even a selective remap must preserve cycle length, anchors and refusal.",
+        "removed": {
+          "disjoint pairs": 3.3051033380436854
+        },
+        "risk": "permutation",
+        "saved_ms": -2.471882665835338,
+        "stress_ms": -3.5713832720404497,
+        "wall_ms": 128.22912164634508
+      },
+      "S14": {
+        "added": {
+          "copy back": 0.008112155992263358,
+          "make room": 0.042946708194335416,
+          "preflight": 0.015455404069164468
+        },
+        "ceiling": {
+          "all checked": 0.10892575376431532
+        },
+        "cost": {
+          "added": 0.06651426825576325,
+          "ceiling": 0.10892575376431532,
+          "removed": 0.03656153844021286
+        },
+        "free_ms": 0.045342011413691125,
+        "name": "Terminal-page exact copy specialization",
+        "note": "Protect a local landing pad for the one page that cannot overstore.",
+        "removed": {
+          "half checked": 0.03656153844021286
+        },
+        "risk": "tiny",
+        "saved_ms": -0.012468282019938215,
+        "stress_ms": -0.02091210742528915,
+        "wall_ms": 125.76970726252968
+      },
+      "W129": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "epoch guard": 0.056220558910679896,
+          "epoch reduction": 0.0942252335890288,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 0.8136875635040984,
+          "irregular powers": 1.582802822522437,
+          "marker and gap bounds": 0.2491234280495769,
+          "marker write and read": 0.22452787798653323,
+          "mask and end": 0.14941783409482254,
+          "one weighted word": 0.3321645707327692,
+          "page preflight": 0.015455404069164468,
+          "partial-vector padding": 0.176595354729776,
+          "scalar dictionary tails": 0.7128422614831456,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0011638390160086012,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24023350914833294,
+          "wider moves": 0.41334726234500957,
+          "word seed, inverse, store": 0.2301331018025786,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 7.295518846210998,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 6.462565233037846,
+          "ceiling": 10.333910163608053,
+          "removed": 7.951415854601125
+        },
+        "free_ms": 4.301648199747211,
+        "name": "Position-weighted gaps with 129+ omissions",
+        "note": "Fewer seams, more table reads. Full gap vectors also need powers.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "shared copy threshold": 0.4717323432379322,
+          "word CRC": 6.799953910155798
+        },
+        "risk": "power table",
+        "saved_ms": 0.5180547496822072,
+        "stress_ms": -0.3837684125391405,
+        "wall_ms": 125.23918423082753
+      },
+      "W65": {
+        "added": {
+          "descriptor schedule": 0.01786833044317334,
+          "dictionary inspect": 0.05201568586189136,
+          "epoch guard": 0.08990333556186245,
+          "epoch reduction": 0.0942252335890288,
+          "exact final escapes": 0.0014388885715823382,
+          "irregular gap loops": 1.308754025376752,
+          "irregular powers": 1.2514308974474617,
+          "marker and gap bounds": 0.40069592297989837,
+          "marker write and read": 0.3611358675051145,
+          "mask and end": 0.20124311882247803,
+          "one weighted word": 0.5342612306398645,
+          "page preflight": 0.015455404069164468,
+          "partial-vector padding": 0.26641187867173793,
+          "scalar dictionary tails": 1.132323367087984,
+          "short bound premium": 0.9923665228122875,
+          "tape pad": 0.0006605572793562332,
+          "tile initialization": 0.009295658752186563,
+          "wide dictionary fold": 0.24053405148671697,
+          "wider moves": 0.0,
+          "word seed, inverse, store": 0.36940783880210387,
+          "work array and static cold cost": 0.09763952461276255
+        },
+        "ceiling": {
+          "CRC and seams": 8.80928895494112,
+          "length decisions and tails": 2.3586617161896606,
+          "page guards": 0.6797296012073949
+        },
+        "cost": {
+          "added": 7.4370673403734076,
+          "ceiling": 11.847680272338176,
+          "removed": 9.139558087797296
+        },
+        "free_ms": 4.931778166038358,
+        "name": "Position-weighted gaps with 65+ omissions",
+        "note": "Weight gap vectors and omitted words in epochs, one masked vector per gap.",
+        "removed": {
+          "narrower guard": 0.6797296012073949,
+          "shared copy threshold": 0.30235505676052643,
+          "word CRC": 8.157473429829375
+        },
+        "risk": "power table",
+        "saved_ms": 0.5923921481571455,
+        "stress_ms": -0.4457085325739314,
+        "wall_ms": 125.1648468323526
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+c05: 462 whole blocks (bits 235536..267781608), 0 streams ended, 348300000 bytes decoded, every block CRC checked: identical in libbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks
+462 blocks, 348300000 bytes, 0 windows failed
+c05.bz2 33443273 16f02fd30dab36a24f4fb21ea0c11b025c6dee96d9547b8f06de181d62453c4b
+c05.raw 348300000 ecc24f4266f9daca01b07d45a36c450f79f16fa5a7bc2cbfc4ec01f428f3cf09
+exact 462 blocks 387 Programs 348300000 bytes 10 budget workers
+D 287ec42971639d4a042fead9463ed81def264b26df4dfc48c7a51f2ce665fb57 0227a4cceda45328f55144804625ab84a2636441e3d1699ea3cd36a6ee08a223
+exact 462 blocks 387 Programs 348300000 bytes 10 budget workers
+J 1a039b48943946595a6990aeb196dae259d8a11a17f3e5e3538757406b7e2e72 0227a4cceda45328f55144804625ab84a2636441e3d1699ea3cd36a6ee08a223
+f529a1d46f34e63954c4d4eb64831ac868496bf06fbf1b21ac043f2710e5efa0  check-control-aot-D/c05.tsv
+f529a1d46f34e63954c4d4eb64831ac868496bf06fbf1b21ac043f2710e5efa0  check-control-aot-J/c05.tsv
+f529a1d46f34e63954c4d4eb64831ac868496bf06fbf1b21ac043f2710e5efa0  check-control-portable-D/c05.tsv
+f529a1d46f34e63954c4d4eb64831ac868496bf06fbf1b21ac043f2710e5efa0  check-control-portable-J/c05.tsv
