@@ -16,6 +16,10 @@ export(src, "whole", "s10" if a.arm=="s10h" else a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm in ("c71","x72"):
+    import gaps_shadow
+    gaps_shadow.install(src,change,append,a.arm,test=True)
+    section="rank_prefix_tests"
 elif a.arm in ("f01","f03"):
     import positions_shadow
     positions_shadow.properties(src,change,append,a.arm)
