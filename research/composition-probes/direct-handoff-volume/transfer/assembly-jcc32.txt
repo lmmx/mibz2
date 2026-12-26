@@ -1,0 +1,34 @@
+jcc32 base
+program -> <mibz2::open::Kernel>::construct_ranks
+file ab ab8ba7498871c8628fe402898d2edc31e934b66656a1c047a58874e2e84dcd76 disassembly 9354729263741b96ebbefbc4df2a928bde88d9b1b148116e975a5647ef14be90
+aa 000000000013d1a0 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013de80 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 000000000018aa60 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000175540 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 000000000018ae20 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 0000000000189c00 292 3678011d083a3adf551a vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls wire
+portable 000000000013d900 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000136780 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013c9e0 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+jcc32 s
+program -> <mibz2::open::Kernel>::construct_ranks
+file ab 744ec20230b64bf1a90f4c14e836860ecaaeafeb477ddec4e61a5a29f7d62a4b disassembly 4934274e19cdea519ab349051dcc59383cdf3644c39fbcfba7625a8da40135d9
+aa 000000000013d260 376 f79933fc9c100dad3bbd vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+avx 000000000013df40 384 1182af261d9f7e7d037f vpmaskmovd 3 vpmovzxwd 15 vpmovmskb 0 calls -
+bits 000000000018af60 185 81312d95eefaa9bc722e vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 4 calls -
+chase 0000000000175600 535 7a14f06f297c3c1b3b93 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+front 000000000018b320 2222 a28b7dcef3cf7c5e9388 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+plan 0000000000189cc0 321 57bcc1359d9fc11f729c vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls sparse,wire
+portable 000000000013d9c0 296 856ef4143da5247221b8 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+sparse 000000000018a3a0 191 7cfad32d79a31bc3a3f1 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+spell 0000000000136840 141 9feca4020d8819b9bcd9 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls -
+wire 000000000013caa0 387 1b19392d5cdaeeeaf784 vpmaskmovd 0 vpmovzxwd 0 vpmovmskb 0 calls aa,avx,portable
+same-opcodes aa
+same-opcodes avx
+same-opcodes bits
+same-opcodes chase
+same-opcodes front
+inspect-delta plan
+same-opcodes portable
+same-opcodes spell
+same-opcodes wire

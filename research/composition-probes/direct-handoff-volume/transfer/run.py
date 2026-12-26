@@ -18,6 +18,7 @@ FILES = inputs.PRIMARY + inputs.GUARDS
 
 
 def suites(root, layout, arm):
+    """Exercise the published reader, direct witness and identity guards."""
     tree = root / "build" / f"bare-{arm}"
     env = local.rust(layout)
     env.update(
@@ -59,6 +60,7 @@ def suites(root, layout, arm):
 
 
 def exercise(root, layout, arm, phase):
+    """Keep the public and per-block oracles on their own binaries."""
     for name in FILES:
         print(phase, layout, arm, name, flush=True)
         data = inputs.compressed(stage.ROOT / "corpora", root / "guards", root / "inputs", name)
@@ -72,6 +74,7 @@ def exercise(root, layout, arm, phase):
 
 
 def disassemble(root, layout):
+    """Check whether rustc has moved the plan body into construct_ranks."""
     # A second caller can lead rustc to outline construct_ranks. In that
     # case require explicit calls from program construction to the new
     # symbol and from that symbol to the writer (and S recovery).
@@ -113,6 +116,7 @@ def disassemble(root, layout):
 
 
 def verify(orig, out, layout):
+    """Compare stable block facts, mutation output and code shapes across parents."""
     for arm in local.ARMS:
         validated = checked = hits = 0
         for name in FILES:
@@ -157,7 +161,22 @@ def verify(orig, out, layout):
                 assert all(int(a[1]) > 0 and int(a[3]) == 209700196 for a in actual)
                 print("reader n first retry bytes", actual)
                 assert "spent walk expected and observed [2, 1]" in data
-    print("compare assembly", out / f"dis-{layout}/summary")
+    print("compare assembly", f"dis-{layout}/summary")
+
+    def signatures(path):
+        return [
+            (p[0], *p[2:4])
+            for p in map(str.split, path.read_text().splitlines())
+            if p[4:5] == ["vpmaskmovd"]
+        ]
+
+    original = signatures(build.HERE.parent / f"results-S/assembly-public-{layout}.txt")
+    current = signatures(out / f"dis-{layout}/summary")
+    assert len(current) == 19
+    for prev, now in zip(original, current, strict=True):
+        assert prev[0] == now[0]
+        if prev != now:
+            print("source drift", *prev, "->", *now)
 
 
 if __name__ == "__main__":

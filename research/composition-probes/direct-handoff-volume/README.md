@@ -84,6 +84,11 @@ ordered-event checks. [Retrying the same scratch](RETRY.md) covered
 page shortages. The [moving results](https://github.com/lmmx/mibz2/tree/research/direct-handoff-volume/research/composition-probes/direct-handoff-volume/results-S)
 retain the follow-up records.
 
+[The later published reader](TRANSFER.md) also passed the S
+comparison with no patch changes. Both entry and retry kept the
+metadata collector off. The compiler moved the plan into a
+separate function on that parent. No timing claim transfers.
+
 To review this registration, check the search against `src/open.rs`
 at `935239c7f9ea`, then run `just validate-bench-direct-handoff-volume-i9`
 on the review branch. The opt-in in `bench/coop_measure.py` preserves

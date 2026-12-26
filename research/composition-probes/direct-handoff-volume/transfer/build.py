@@ -28,6 +28,7 @@ CHECKS = [HERE.parent / p for p in ["s.patch", "team/t.patch", "admission/d.patc
 
 
 def test_reader(tree):
+    """Check the two reader entry points without changing non-test execution."""
     # Both assertions are compiled only in the dedicated library tests.
     path = tree / "src/open.rs"
     code = path.read_text()
@@ -58,6 +59,7 @@ def test_reader(tree):
 
 
 def install(tree, arm, kind):
+    """Apply one overlay to a verified archive and confirm its resulting blob."""
     ids = sp.check_output(
         ["git", "rev-parse", *(f"{PIN}:{p}" for p in PROGRAM)], cwd=stage.ROOT, text=True
     ).splitlines()
@@ -84,6 +86,7 @@ def install(tree, arm, kind):
 
 
 def setup(root):
+    """Share only fixtures and references with the original scratch tree."""
     here = root / "transfer"
     for d in ["guards", "inputs"]:
         link = here / d

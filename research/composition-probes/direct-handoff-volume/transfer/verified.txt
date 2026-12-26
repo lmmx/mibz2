@@ -1,0 +1,26 @@
+default base public 34 blocks 6166 recoveries 0 mutations 2084
+default base readers 9
+reader n first retry bytes [('1', '232', '0', '209700196'), ('4', '232', '0', '209700196')]
+default base witness 1
+default base identity 4
+default s public 34 blocks 6166 recoveries 4281 mutations 2084
+default s readers 9
+reader n first retry bytes [('1', '232', '0', '209700196'), ('4', '232', '0', '209700196')]
+default s witness 1
+default s identity 4
+compare assembly dis-default/summary
+source drift plan 282 47ca26042e3eb351059d -> plan 292 3678011d083a3adf551a
+source drift plan 302 a7f49608b913fc5638bc -> plan 321 57bcc1359d9fc11f729c
+jcc32 base public 34 blocks 6166 recoveries 0 mutations 2084
+jcc32 base readers 9
+reader n first retry bytes [('1', '232', '0', '209700196'), ('4', '232', '0', '209700196')]
+jcc32 base witness 1
+jcc32 base identity 4
+jcc32 s public 34 blocks 6166 recoveries 4281 mutations 2084
+jcc32 s readers 9
+reader n first retry bytes [('1', '232', '0', '209700196'), ('4', '232', '0', '209700196')]
+jcc32 s witness 1
+jcc32 s identity 4
+compare assembly dis-jcc32/summary
+source drift plan 284 4bb4fd254c50728f5bfb -> plan 292 3678011d083a3adf551a
+source drift plan 302 a7f49608b913fc5638bc -> plan 321 57bcc1359d9fc11f729c

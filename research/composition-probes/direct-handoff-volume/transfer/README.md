@@ -30,5 +30,6 @@ buffers and original control and trial logs still available
         python3 -B "$d/run.py" "$S" "$step" || break
     done
 
-Archives, source checks and independent patch checks passed. Both
-layout builds are in progress.
+The [full readback](../TRANSFER.md) passed on both layouts.
+The final command reproduces [verification](verified.txt) after
+the two disassembly reports have been written.
