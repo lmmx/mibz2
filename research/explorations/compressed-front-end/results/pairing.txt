@@ -1,0 +1,14 @@
+blocks 431, full 233, symbols in full 0.99968
+loop, thousands of cycles a full block
+  one lane                  429.8
+  neighbours, even start    393.2
+  neighbours, odd start     396.3
+  next full block           277.1
+  a lane refilled at once   267.9
+ten workers, x4, ms by the model (only differences mean anything)
+  shipped                   126.74
+  one lane                                  123.00  saves  3.74
+  always in pairs                           120.29  saves  6.45
+  pairs while > 1 pair a worker is left     120.13  saves  6.61
+  pairs while > 2 pairs a worker are left   120.20  saves  6.54
+  no loss at the end: saves 6.57

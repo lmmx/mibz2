@@ -26,3 +26,4 @@ Huffman prices (shipped stage 73; lean lanes, `u32 v4` and `u16 A2` on 73+75) mo
 
 Front 377-380 k and Huffman stage 372 k less a block (T's part is inside the second): about 750 k, 13.9 ms at the forecasts' rate of 0.0185 ms per 1,000 cycles, before any discount and without the cost of pairing blocks. The red
 team discounted wave 1's undiscounted sum by about a quarter. **A model price, to be replaced by the join and then by a timing on the i9.**
+Later: over the whole file and with pairing counted, H with T is 6.5 ms and not 6.9 (`H-lean-lanes.result.md`), so the three come to about 13.5 ms before any discount.

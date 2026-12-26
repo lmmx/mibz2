@@ -48,6 +48,8 @@ second is published one constructor later; at the end of a file two blocks sit o
 a second 107 KB symbol array waits in L2 or L3. Nothing else in `Pool`, `State` or `valid` changes. A block whose lane fails is decoded again by the shipped reader,
 which reports its error or refuses the attempt as now.
 
+The partner must be the next *full* block: 277 k a block over the file, against 393 k with the neighbour and 430 k with one lane (`waves/pairing/pairing.py`). The end of the file costs about 0.1 ms.
+
 ## Next
 
 1. Join F, H and T: the whole front end for two blocks, priced from the first bit to the constructor's input, on a sample of full blocks.

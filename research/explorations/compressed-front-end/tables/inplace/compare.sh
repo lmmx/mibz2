@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: compare.sh DAMAGED : the Huffman stage of every block of the corpora, and of DAMAGED damaged copies of each, by the
-# decoder as shipped and by the one with the new builder (`make.py`, then `cargo build --release --example digest
+# decoder as shipped and by the one with the new builder (`make.py`, then `cargo build --release --example digest --example made
 # --example stage` in both copies with CARGO_TARGET_DIR=target/cfe-tables/build-head and build-inplace)
 cd "$(dirname "$0")/../../../../.." || exit
 D=target/cfe-tables; mkdir -p $D/lists

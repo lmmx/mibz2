@@ -1,5 +1,5 @@
 """usage: make.py : a copy of the marked decoder (`target/cfe-shipped/head`) whose Huffman stage builds its tables with
-`src/fast.rs`, in `target/cfe-tables/inplace`; and `digest` and `stage` as examples of both copies."""
+`src/fast.rs`, in `target/cfe-tables/inplace`; and `digest`, `made` and `stage` as examples of both copies."""
 import pathlib
 import re
 import shutil
@@ -15,14 +15,19 @@ shutil.copytree(old, base)
 for d in (new, base):
     shutil.copy(here / "digest.rs", d / "examples/digest.rs")
     shutil.copy(here / "../../kern/src/bin/stage.rs", d / "examples/stage.rs")
+    (d / "examples/made").mkdir()
+    shutil.copy(here / "made.rs", d / "examples/made/main.rs")
+    shutil.copy(here / "../src/sets.rs", d / "examples/made/sets.rs")
 
 # the builder as a module of the decoder
 m = new / "src/tables"
 m.mkdir()
-for f in ("fast.rs", "slow.rs"):
-    (m / f).write_text((here / "../src" / f).read_text().replace("use crate::{", "use super::{"))
+(m / "fast.rs").write_text((here / "../src/fast.rs").read_text().replace("use crate::{", "use super::{"))
 s = (here / "../src/lib.rs").read_text()
-s = s[: s.index("pub trait Builder {")].replace("pub mod sets;\n", "")
+s = s[: s.index("pub trait Builder {")]
+for x in ('#[cfg(feature = "guard")]\npub mod memcheck;\n', "pub mod sets;\n", "pub mod slow;\n"):
+    assert s.count(x) == 1, x
+    s = s.replace(x, "")
 (m / "mod.rs").write_text(s.replace("//! A block's", "#![allow(dead_code)]\n//! A block's", 1))
 
 
@@ -53,10 +58,11 @@ edit("huff.rs", [
         self.lut.iter().filter(|e| *e >> 27 == 1).map(|e| (e & 0xffff) as usize + (1 << (e >> 16 & 15))).max().unwrap_or(0)
     }
 
-    /// `build_into` from padded lengths
+    /// `build_into` from padded lengths. (The shipped builder is left for processors without the features only: `parts` takes every
+    /// set of lengths of 1 to 20, and the header's reader lets no other through.)
     #[inline(always)]
     pub(crate) fn build_padded(&mut self, m: &mut Option<crate::tables::fast::Maker>, lens: &crate::tables::Lens, alpha: usize, build_pairs: bool, build_triples: bool) {
-        if let Some(m) = m {
+        if let Some(m) = m.as_mut().filter(|_| alpha >= 3) {
             let all: *mut Huff = self;
             // SAFETY: `over` and the longer arrays are the room that `Parts` asks for, and `all` reaches the whole table
             let made = unsafe {
@@ -70,13 +76,12 @@ edit("huff.rs", [
                 };
                 m.parts::<crate::tables::Wide>(p, lens, alpha, build_pairs, build_triples)
             };
-            if let Some(x) = made {
-                self.min_len = x.min;
-                self.alpha = alpha as i32;
-                self.eob = (alpha - 1) as u16;
-                self.multi = build_pairs && 2 * x.min <= LUT_BITS;
-                return;
-            }
+            let x = made.expect("lengths of 1 to 20");
+            self.min_len = x.min;
+            self.alpha = alpha as i32;
+            self.eob = (alpha - 1) as u16;
+            self.multi = build_pairs && 2 * x.min <= LUT_BITS;
+            return;
         }
         self.build_shipped(&lens.0[..alpha], build_pairs, build_triples);
     }
@@ -84,9 +89,6 @@ edit("huff.rs", [
     /// (for the tests, which bring plain slices)
     #[allow(dead_code)]
     pub(crate) fn build_into(&mut self, lens: &[u8], build_pairs: bool, build_triples: bool) {
-        if lens.len() < 3 {
-            return self.build_shipped(lens, build_pairs, build_triples);
-        }
         let mut l = crate::tables::Lens([0xee; 288]);
         l.0[..lens.len()].copy_from_slice(lens);
         self.build_padded(&mut crate::tables::fast::Maker::new(), &l, lens.len(), build_pairs, build_triples);
