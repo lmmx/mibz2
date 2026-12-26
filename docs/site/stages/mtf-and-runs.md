@@ -6,6 +6,8 @@ description: "Stage 2 of mibz2: move-to-front decoding and RLE2 run expansion, i
 
 A bzip2 encoder does not feed the Burrows–Wheeler [last column](../blog/2026-12-08-taking-a-bwt-apart.md) $L$ straight into Huffman coding. Because $L$ contains long stretches of identical bytes and strong local recency bias, bzip2 first passes $L$ through a move-to-front (MTF) transform, which turns every equal-byte run into a streak of zeros, and then encodes each streak of zeros in bijective base 2 using two special symbols, `RUNA` and `RUNB` (known as RLE2). Stage 2 undoes both transforms at once and, on compressible blocks, emits compact two-byte [run records](../blog/2026-11-08-bwt-runs-from-mtf-codes.md) `(byte, run_len)` directly—skipping the step of writing out a full 900 KiB byte column altogether.
 
+**Since 0.5.38, `decode_parallel` usually goes one step further.** With AVX2, at least eight physical cores and at least as many threads as cores, this stage writes no run records either: it queues each run's ranks for the [Open kernel](../blog/2026-11-19-open-returns.md) itself, and [Pass 1](pass-1.md) is skipped ([#3940](https://github.com/lmmx/mibz2/pull/3940)). The rest of this page describes the stage that writes records, which every other route and every block the new front declines still use.
+
 <!-- stages:begin mtf-and-runs-summary -->
 | Dimension | Measured value (Wikidata x4 / 233 Open blocks) |
 |---|---|
