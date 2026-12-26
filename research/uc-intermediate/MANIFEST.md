@@ -31,15 +31,14 @@ takes the applicable claim first.
 
 ## Next actions
 
-1. W3 (waves/W3/workflow.js, STATE.md) from W2 RANKING s6 seeds S1-S4 and the s7 critique: copy-length acquisition
-   for anchored copies (E1 consumer K, E0 length-facts census, a cell-probe bound with l not given, constructive length
-   mechanisms, integrated check); independent check of the S3/S4 traffic compositions; independent HELD reproduction of
-   W2's inventor-only closures; E1 attribution of the distinct residual at matched m; unexamined factorizations
-   (front-assigned coordinates, word-level BWT, Lyndon splitting); then rescue critic and ranker.
-2. After W3: commit + tools/checkpoint.sh; record verdicts here, in LOG.md and model/CLOSURES.md. Native lane only for
-   an independently checked body at >= 9.80 ms x1 central (constructor and consumer together; WS/traffic credit once).
-3. Stop condition: the destination-ledger s7 criterion. When every frame class has a convincing or provisional
-   closure and no in-scope combination reaches corner A, write the closure statement and stop.
+1. **Running: SPI reconciliation** (waves/W2/ag-reconcile/STATE.md, wf_ca231cfb-0ad) with the six independent
+   separator-parse checkpoints. Then write waves/W2/SPI-CLOSURE.md (scoped lower bounds, counterexamples, preserved
+   mathematics, non-claims), update CLOSURES.md / MODEL Corrections / LOG, checkpoint.
+2. Owner instruction: no further wave on interval-dictionary (SPI) variants. W3, when run, is the copy-phrase
+   frame's copy-length acquisition (W2 RANKING s6 S1) plus the non-SPI seeds S2-S4; its premise, cost window and
+   falsifying experiment are stated in SPI-CLOSURE.md s7.
+3. Native lane only for an independently checked body at >= 9.80 ms x1 central (constructor and consumer together;
+   WS/traffic credit once). Stop condition: destination-ledger s7 criterion.
 
 ## Owner questions (recorded here, not in master's needs_louis: discovery makes no master changes)
 

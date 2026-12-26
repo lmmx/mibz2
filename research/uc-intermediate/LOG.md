@@ -91,3 +91,7 @@
 - Records: model/CLOSURES.md W2 rows + amendments (principal-verified SPI arithmetic); MODEL Corrections (stale
   aliasing premise, provisional; no N7 deduction; spelling-basis is E3; anchored parse; fault-traffic coupling);
   MANIFEST owner questions.
+
+## 2026-12-26 SPI reconciliation launched
+
+- Owner instruction to reconcile six independent separator-parse checkpoints (refs and tips in waves/W2/ag-reconcile/STATE.md) with W2; run wf_ca231cfb-0ad (6 readers, reconciler, checker). W3 will not reopen interval-dictionary variants.

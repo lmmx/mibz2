@@ -1,0 +1,69 @@
+{
+  "spi_contract_e1::merge_packed": {
+    "denom": 1596718,
+    "x1_M": 15.549,
+    "Ir": 167.34,
+    "Bcm": 0.4722,
+    "D1mr": 1.8231,
+    "L2mr": 1.5244,
+    "L3mr": 0.3725,
+    "L3mw": 0.4601,
+    "ns_issue": 8.568,
+    "ns_bcm": 1.723,
+    "ns_L2": 1.532,
+    "ns_L3": 1.657,
+    "ns_L3w": 0.283,
+    "ns_total": 13.764,
+    "x1_ms": 214.01
+  },
+  "spi_contract_e1::chase_11_packed": {
+    "denom": 1412466,
+    "x1_M": 13.755,
+    "Ir": 112.6,
+    "Bcm": 0.7008,
+    "D1mr": 1.768,
+    "L2mr": 1.2934,
+    "L3mr": 0.3826,
+    "L3mw": 0.3093,
+    "ns_issue": 5.765,
+    "ns_bcm": 2.558,
+    "ns_L2": 1.211,
+    "ns_L3": 1.702,
+    "ns_L3w": 0.19,
+    "ns_total": 11.427,
+    "x1_ms": 157.18
+  },
+  "spi_contract_e1::dfs_11_packed": {
+    "denom": 1153761,
+    "x1_M": 11.235,
+    "Ir": 362.01,
+    "Bcm": 1.9869,
+    "D1mr": 1.581,
+    "L2mr": 0.7938,
+    "L3mr": 0.1886,
+    "L3mw": 0.0518,
+    "ns_issue": 18.535,
+    "ns_bcm": 7.252,
+    "ns_L2": 0.805,
+    "ns_L3": 0.839,
+    "ns_L3w": 0.032,
+    "ns_total": 27.463,
+    "x1_ms": 308.56
+  },
+  "totals": {
+    "issue_only_ms": 420.77,
+    "bcm_ms": 143.46,
+    "mem_ms": 115.51,
+    "constructor_no_fixed_ms": 679.75,
+    "constructor_with_fixed_ms": 686.1,
+    "net_1x_ms": -599.25,
+    "net_checked_13x_ms": -812.15,
+    "l2mr_per_r": {
+      "merge": 1.5244,
+      "chase": 1.1442,
+      "dfs": 0.5736,
+      "sum": 3.2421
+    },
+    "l3mr_per_r_sum": 0.8471
+  }
+}
