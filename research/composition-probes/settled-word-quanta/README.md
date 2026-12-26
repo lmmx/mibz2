@@ -133,6 +133,7 @@ attempt. No reruns to obtain a pass, no release or production merge.
 22. [Window and mark-cursor variants](PAGES.md)
 23. [Which tail fields can travel with the head](TAILS.md)
 24. [Source metadata and counted tail prices](TAIL-PRICES.md)
+25. [Testing the span and counted tail](EXTENTS.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

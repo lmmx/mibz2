@@ -1,0 +1,22 @@
+{
+  "held": {
+    "entry": 106,
+    "hole": 2552,
+    "hole_end": 89,
+    "new": 1845,
+    "new_end": 6,
+    "retained": 7707,
+    "small": 22132,
+    "small_end": 11
+  },
+  "train": {
+    "entry": 113,
+    "hole": 2790,
+    "hole_end": 92,
+    "new": 1494,
+    "new_end": 13,
+    "retained": 7893,
+    "small": 22225,
+    "small_end": 8
+  }
+}

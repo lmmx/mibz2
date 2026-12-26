@@ -1,0 +1,698 @@
+{
+  "D32Q": {
+    "c00": {
+      "changes": {
+        "extent_consumed": 24405,
+        "extent_written": 7631,
+        "indexed_lines": 0
+      },
+      "products": 0.009231074078555945,
+      "read": 0.01964682147324026,
+      "work": {
+        "active": 25,
+        "active_heads": 7631,
+        "baseline": 308697873,
+        "baseline_mul": 38475696,
+        "heads": 7631,
+        "lines": 70073,
+        "marked": 24405,
+        "mul": 38120524,
+        "programs": 343,
+        "read": 302632941,
+        "sealed": 1277,
+        "speculative": 327212
+      }
+    },
+    "c01": {
+      "changes": {
+        "extent_consumed": 30442,
+        "extent_written": 11534,
+        "indexed_lines": 0
+      },
+      "products": 0.004329435431125517,
+      "read": 0.01475727973236951,
+      "work": {
+        "active": 29,
+        "active_heads": 11534,
+        "baseline": 347397833,
+        "baseline_mul": 43299872,
+        "heads": 11534,
+        "lines": 51224,
+        "marked": 30442,
+        "mul": 43112408,
+        "programs": 386,
+        "read": 342271186,
+        "sealed": 1565,
+        "speculative": 397658
+      }
+    },
+    "c02": {
+      "changes": {
+        "extent_consumed": 7418,
+        "extent_written": 1300,
+        "indexed_lines": 0
+      },
+      "products": -0.001042736878397621,
+      "read": 0.00825992216824134,
+      "work": {
+        "active": 6,
+        "active_heads": 1300,
+        "baseline": 314993525,
+        "baseline_mul": 39260144,
+        "heads": 1300,
+        "lines": 33502,
+        "marked": 7418,
+        "mul": 39301082,
+        "programs": 350,
+        "read": 312391703,
+        "sealed": 262,
+        "speculative": 352867
+      }
+    },
+    "c03": {
+      "changes": {
+        "extent_consumed": 12431,
+        "extent_written": 2551,
+        "indexed_lines": 0
+      },
+      "products": 0.004152268608834664,
+      "read": 0.013366830783022365,
+      "work": {
+        "active": 11,
+        "active_heads": 2551,
+        "baseline": 327598671,
+        "baseline_mul": 40831896,
+        "heads": 2551,
+        "lines": 56508,
+        "marked": 12431,
+        "mul": 40662351,
+        "programs": 364,
+        "read": 323219715,
+        "sealed": 472,
+        "speculative": 353894
+      }
+    },
+    "c04": {
+      "changes": {
+        "extent_consumed": 15071,
+        "extent_written": 3767,
+        "indexed_lines": 0
+      },
+      "products": 0.0043035671823571375,
+      "read": 0.013784925221011046,
+      "work": {
+        "active": 14,
+        "active_heads": 3767,
+        "baseline": 336597691,
+        "baseline_mul": 41953336,
+        "heads": 3767,
+        "lines": 57976,
+        "marked": 15071,
+        "mul": 41772787,
+        "programs": 374,
+        "read": 331957717,
+        "sealed": 660,
+        "speculative": 370032
+      }
+    },
+    "c05": {
+      "changes": {
+        "extent_consumed": 7628,
+        "extent_written": 2070,
+        "indexed_lines": 0
+      },
+      "products": -0.006941639332178617,
+      "read": 0.004409832601659169,
+      "work": {
+        "active": 6,
+        "active_heads": 2070,
+        "baseline": 348298255,
+        "baseline_mul": 43412800,
+        "heads": 2070,
+        "lines": 17313,
+        "marked": 7628,
+        "mul": 43714156,
+        "programs": 387,
+        "read": 346762318,
+        "sealed": 373,
+        "speculative": 476724
+      }
+    },
+    "c06": {
+      "changes": {
+        "extent_consumed": 9463,
+        "extent_written": 2355,
+        "indexed_lines": 0
+      },
+      "products": -0.003343400590062773,
+      "read": 0.006652474354226778,
+      "work": {
+        "active": 8,
+        "active_heads": 2355,
+        "baseline": 331199022,
+        "baseline_mul": 41281024,
+        "heads": 2355,
+        "lines": 25140,
+        "marked": 9463,
+        "mul": 41419043,
+        "programs": 368,
+        "read": 328995729,
+        "sealed": 318,
+        "speculative": 399219
+      }
+    },
+    "c07": {
+      "changes": {
+        "extent_consumed": 1104,
+        "extent_written": 275,
+        "indexed_lines": 0
+      },
+      "products": -0.008452111309655397,
+      "read": 0.0013711381703178649,
+      "work": {
+        "active": 1,
+        "active_heads": 275,
+        "baseline": 322199476,
+        "baseline_mul": 40158960,
+        "heads": 275,
+        "lines": 5866,
+        "marked": 1104,
+        "mul": 40498388,
+        "programs": 358,
+        "read": 321757696,
+        "sealed": 47,
+        "speculative": 392227
+      }
+    },
+    "held": {
+      "changes": {
+        "extent_consumed": 182401,
+        "extent_written": 34342,
+        "indexed_lines": 0
+      },
+      "products": 0.3600996884141461,
+      "read": 0.3936001821678399,
+      "work": {
+        "active": 106,
+        "active_heads": 34342,
+        "baseline": 104396034,
+        "baseline_mul": 13012144,
+        "heads": 34342,
+        "lines": 481790,
+        "marked": 182401,
+        "mul": 8326475,
+        "programs": 116,
+        "read": 63305736,
+        "sealed": 9558,
+        "speculative": 18559
+      }
+    },
+    "train": {
+      "changes": {
+        "extent_consumed": 193751,
+        "extent_written": 34515,
+        "indexed_lines": 0
+      },
+      "products": 0.4128960286198796,
+      "read": 0.44432778414453,
+      "work": {
+        "active": 113,
+        "active_heads": 34515,
+        "baseline": 105295270,
+        "baseline_mul": 13124304,
+        "heads": 34515,
+        "lines": 551225,
+        "marked": 193751,
+        "mul": 7705331,
+        "programs": 117,
+        "read": 58509656,
+        "sealed": 9400,
+        "speculative": 3413
+      }
+    }
+  },
+  "D32Q_S64": {
+    "c00": {
+      "changes": {
+        "extent_consumed": 24405,
+        "extent_written": 7631,
+        "indexed_lines": 70073
+      },
+      "products": 0.009231074078555945,
+      "read": 0.01964682147324026,
+      "work": {
+        "active": 25,
+        "active_heads": 7631,
+        "baseline": 308697873,
+        "baseline_mul": 38475696,
+        "heads": 7631,
+        "lines": 70073,
+        "marked": 24405,
+        "mul": 38120524,
+        "programs": 343,
+        "read": 302632941,
+        "sealed": 1277,
+        "speculative": 327212
+      }
+    },
+    "c01": {
+      "changes": {
+        "extent_consumed": 30442,
+        "extent_written": 11534,
+        "indexed_lines": 51224
+      },
+      "products": 0.004329435431125517,
+      "read": 0.01475727973236951,
+      "work": {
+        "active": 29,
+        "active_heads": 11534,
+        "baseline": 347397833,
+        "baseline_mul": 43299872,
+        "heads": 11534,
+        "lines": 51224,
+        "marked": 30442,
+        "mul": 43112408,
+        "programs": 386,
+        "read": 342271186,
+        "sealed": 1565,
+        "speculative": 397658
+      }
+    },
+    "c02": {
+      "changes": {
+        "extent_consumed": 7418,
+        "extent_written": 1300,
+        "indexed_lines": 33502
+      },
+      "products": -0.001042736878397621,
+      "read": 0.00825992216824134,
+      "work": {
+        "active": 6,
+        "active_heads": 1300,
+        "baseline": 314993525,
+        "baseline_mul": 39260144,
+        "heads": 1300,
+        "lines": 33502,
+        "marked": 7418,
+        "mul": 39301082,
+        "programs": 350,
+        "read": 312391703,
+        "sealed": 262,
+        "speculative": 352867
+      }
+    },
+    "c03": {
+      "changes": {
+        "extent_consumed": 12431,
+        "extent_written": 2551,
+        "indexed_lines": 56508
+      },
+      "products": 0.004152268608834664,
+      "read": 0.013366830783022365,
+      "work": {
+        "active": 11,
+        "active_heads": 2551,
+        "baseline": 327598671,
+        "baseline_mul": 40831896,
+        "heads": 2551,
+        "lines": 56508,
+        "marked": 12431,
+        "mul": 40662351,
+        "programs": 364,
+        "read": 323219715,
+        "sealed": 472,
+        "speculative": 353894
+      }
+    },
+    "c04": {
+      "changes": {
+        "extent_consumed": 15071,
+        "extent_written": 3767,
+        "indexed_lines": 57976
+      },
+      "products": 0.0043035671823571375,
+      "read": 0.013784925221011046,
+      "work": {
+        "active": 14,
+        "active_heads": 3767,
+        "baseline": 336597691,
+        "baseline_mul": 41953336,
+        "heads": 3767,
+        "lines": 57976,
+        "marked": 15071,
+        "mul": 41772787,
+        "programs": 374,
+        "read": 331957717,
+        "sealed": 660,
+        "speculative": 370032
+      }
+    },
+    "c05": {
+      "changes": {
+        "extent_consumed": 7628,
+        "extent_written": 2070,
+        "indexed_lines": 17313
+      },
+      "products": -0.006941639332178617,
+      "read": 0.004409832601659169,
+      "work": {
+        "active": 6,
+        "active_heads": 2070,
+        "baseline": 348298255,
+        "baseline_mul": 43412800,
+        "heads": 2070,
+        "lines": 17313,
+        "marked": 7628,
+        "mul": 43714156,
+        "programs": 387,
+        "read": 346762318,
+        "sealed": 373,
+        "speculative": 476724
+      }
+    },
+    "c06": {
+      "changes": {
+        "extent_consumed": 9463,
+        "extent_written": 2355,
+        "indexed_lines": 25140
+      },
+      "products": -0.003343400590062773,
+      "read": 0.006652474354226778,
+      "work": {
+        "active": 8,
+        "active_heads": 2355,
+        "baseline": 331199022,
+        "baseline_mul": 41281024,
+        "heads": 2355,
+        "lines": 25140,
+        "marked": 9463,
+        "mul": 41419043,
+        "programs": 368,
+        "read": 328995729,
+        "sealed": 318,
+        "speculative": 399219
+      }
+    },
+    "c07": {
+      "changes": {
+        "extent_consumed": 1104,
+        "extent_written": 275,
+        "indexed_lines": 5866
+      },
+      "products": -0.008452111309655397,
+      "read": 0.0013711381703178649,
+      "work": {
+        "active": 1,
+        "active_heads": 275,
+        "baseline": 322199476,
+        "baseline_mul": 40158960,
+        "heads": 275,
+        "lines": 5866,
+        "marked": 1104,
+        "mul": 40498388,
+        "programs": 358,
+        "read": 321757696,
+        "sealed": 47,
+        "speculative": 392227
+      }
+    },
+    "held": {
+      "changes": {
+        "extent_consumed": 182401,
+        "extent_written": 34342,
+        "indexed_lines": 481790
+      },
+      "products": 0.3600996884141461,
+      "read": 0.3936001821678399,
+      "work": {
+        "active": 106,
+        "active_heads": 34342,
+        "baseline": 104396034,
+        "baseline_mul": 13012144,
+        "heads": 34342,
+        "lines": 481790,
+        "marked": 182401,
+        "mul": 8326475,
+        "programs": 116,
+        "read": 63305736,
+        "sealed": 9558,
+        "speculative": 18559
+      }
+    },
+    "train": {
+      "changes": {
+        "extent_consumed": 193751,
+        "extent_written": 34515,
+        "indexed_lines": 551225
+      },
+      "products": 0.4128960286198796,
+      "read": 0.44432778414453,
+      "work": {
+        "active": 113,
+        "active_heads": 34515,
+        "baseline": 105295270,
+        "baseline_mul": 13124304,
+        "heads": 34515,
+        "lines": 551225,
+        "marked": 193751,
+        "mul": 7705331,
+        "programs": 117,
+        "read": 58509656,
+        "sealed": 9400,
+        "speculative": 3413
+      }
+    }
+  },
+  "S64": {
+    "c00": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 70073
+      },
+      "products": 0.009231074078555945,
+      "read": 0.01964682147324026,
+      "work": {
+        "active": 25,
+        "active_heads": 7631,
+        "baseline": 308697873,
+        "baseline_mul": 38475696,
+        "heads": 7631,
+        "lines": 70073,
+        "marked": 24405,
+        "mul": 38120524,
+        "programs": 343,
+        "read": 302632941,
+        "sealed": 1277,
+        "speculative": 327212
+      }
+    },
+    "c01": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 51224
+      },
+      "products": 0.004329435431125517,
+      "read": 0.01475727973236951,
+      "work": {
+        "active": 29,
+        "active_heads": 11534,
+        "baseline": 347397833,
+        "baseline_mul": 43299872,
+        "heads": 11534,
+        "lines": 51224,
+        "marked": 30442,
+        "mul": 43112408,
+        "programs": 386,
+        "read": 342271186,
+        "sealed": 1565,
+        "speculative": 397658
+      }
+    },
+    "c02": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 33502
+      },
+      "products": -0.001042736878397621,
+      "read": 0.00825992216824134,
+      "work": {
+        "active": 6,
+        "active_heads": 1300,
+        "baseline": 314993525,
+        "baseline_mul": 39260144,
+        "heads": 1300,
+        "lines": 33502,
+        "marked": 7418,
+        "mul": 39301082,
+        "programs": 350,
+        "read": 312391703,
+        "sealed": 262,
+        "speculative": 352867
+      }
+    },
+    "c03": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 56508
+      },
+      "products": 0.004152268608834664,
+      "read": 0.013366830783022365,
+      "work": {
+        "active": 11,
+        "active_heads": 2551,
+        "baseline": 327598671,
+        "baseline_mul": 40831896,
+        "heads": 2551,
+        "lines": 56508,
+        "marked": 12431,
+        "mul": 40662351,
+        "programs": 364,
+        "read": 323219715,
+        "sealed": 472,
+        "speculative": 353894
+      }
+    },
+    "c04": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 57976
+      },
+      "products": 0.0043035671823571375,
+      "read": 0.013784925221011046,
+      "work": {
+        "active": 14,
+        "active_heads": 3767,
+        "baseline": 336597691,
+        "baseline_mul": 41953336,
+        "heads": 3767,
+        "lines": 57976,
+        "marked": 15071,
+        "mul": 41772787,
+        "programs": 374,
+        "read": 331957717,
+        "sealed": 660,
+        "speculative": 370032
+      }
+    },
+    "c05": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 17313
+      },
+      "products": -0.006941639332178617,
+      "read": 0.004409832601659169,
+      "work": {
+        "active": 6,
+        "active_heads": 2070,
+        "baseline": 348298255,
+        "baseline_mul": 43412800,
+        "heads": 2070,
+        "lines": 17313,
+        "marked": 7628,
+        "mul": 43714156,
+        "programs": 387,
+        "read": 346762318,
+        "sealed": 373,
+        "speculative": 476724
+      }
+    },
+    "c06": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 25140
+      },
+      "products": -0.003343400590062773,
+      "read": 0.006652474354226778,
+      "work": {
+        "active": 8,
+        "active_heads": 2355,
+        "baseline": 331199022,
+        "baseline_mul": 41281024,
+        "heads": 2355,
+        "lines": 25140,
+        "marked": 9463,
+        "mul": 41419043,
+        "programs": 368,
+        "read": 328995729,
+        "sealed": 318,
+        "speculative": 399219
+      }
+    },
+    "c07": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 5866
+      },
+      "products": -0.008452111309655397,
+      "read": 0.0013711381703178649,
+      "work": {
+        "active": 1,
+        "active_heads": 275,
+        "baseline": 322199476,
+        "baseline_mul": 40158960,
+        "heads": 275,
+        "lines": 5866,
+        "marked": 1104,
+        "mul": 40498388,
+        "programs": 358,
+        "read": 321757696,
+        "sealed": 47,
+        "speculative": 392227
+      }
+    },
+    "held": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 481790
+      },
+      "products": 0.3600996884141461,
+      "read": 0.3936001821678399,
+      "work": {
+        "active": 106,
+        "active_heads": 34342,
+        "baseline": 104396034,
+        "baseline_mul": 13012144,
+        "heads": 34342,
+        "lines": 481790,
+        "marked": 182401,
+        "mul": 8326475,
+        "programs": 116,
+        "read": 63305736,
+        "sealed": 9558,
+        "speculative": 18559
+      }
+    },
+    "train": {
+      "changes": {
+        "extent_consumed": 0,
+        "extent_written": 0,
+        "indexed_lines": 551225
+      },
+      "products": 0.4128960286198796,
+      "read": 0.44432778414453,
+      "work": {
+        "active": 113,
+        "active_heads": 34515,
+        "baseline": 105295270,
+        "baseline_mul": 13124304,
+        "heads": 34515,
+        "lines": 551225,
+        "marked": 193751,
+        "mul": 7705331,
+        "programs": 117,
+        "read": 58509656,
+        "sealed": 9400,
+        "speculative": 3413
+      }
+    }
+  }
+}

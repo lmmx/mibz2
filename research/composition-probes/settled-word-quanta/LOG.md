@@ -2389,3 +2389,101 @@ in all four. Expect the best weaker held increment −0.06 to
 +0.06 ms, D32Q more likely to survive than S64. Report both
 adverse sensitivity and over-budget misses. Do not reopen
 the registered pin or run a second machine trial.
+
+## F26 held facts and setup paths, 09:19 UTC
+
+On [held](results/f24/held.json), 98/106 active Programs fit
+16-bit continued starts (92.45%), 106/106 fit 18 bits. Odd
+114,684/182,401 (62.87%), repeated 177,384/182,401 (97.25%),
+all in range. The [expected changes](results/f26/primary.json)
+are 34,515 / 34,342 heads including holes, 193,751 / 182,401
+grouped actions and 551,225 / 481,790 continued lines. No head
+writes due to fallback in either split.
+
+Before comparing candidate setup, the Offset preparation loop
+spills and reloads the 128 B copy across a grow test. Enumerate
+the four normal entries (front and tape reservation, each reused
+or grown). A successful reserve leaves room for all heads and
+the 111 B pad, so no grow_one or extra resize allocation on a
+real push. Require the actual padding fill. Charge the largest
+matched entry increase on every admitted Program. For a hole,
+ordinary head, retained seed and new seed enumerate successful
+loop and final paths separately, using the sparse last width.
+Do not credit an unexpected decrease outside setup. Expect no
+new call on any path, no more than five extra instructions on a
+head as registered, and entry within six instructions. Keep
+this debit separate from page differences.
+
+## F26 first result and F27 question, 09:31 UTC
+
+On D, [D32Q](results/f26/d32q-d-static.json) misses. Its first line
+saves just one slot and the next three cost three to four more.
+No change on small heads or the eight-short path. Preparation adds
+five per populated head (top of forecast), zero on holes or entry.
+Page savings are −41,711 / +20,033 instructions on training / held
+against +968,755 / +912,005. Charge both the page shortfall and
+70,335 / 70,705 excess setup slots. The increment is −0.01995 /
+−0.01662 ms. No interpretation as elapsed time. Prioritize the
+registered S64 and combination. All other gates remain.
+
+**F27 before counting.** c00 has 25/343 active (7.29%, in range).
+Four external chunks still increase products over stock. Can
+pre-existing bounds on the final dictionary avoid paying the seed
+and sparse dictionary work on rejection? Do not study the front,
+rank steering or chase implementation. Compare only the fact
+available *before* seal (allocated nodes, retained rows and
+the reserved code stop) with actual acceptance and refusal.
+After seal distinguish failure known on a short insertion,
+failure on an edit and later checks. Predict at least 80% of
+unused products on raw rejection across all eight external
+chunks and 25–75% on Wikidata. Among training Programs expect
+a simple conservative guard to retain ≥90% of active Programs
+and avoid at most 50% of unused products. Measure the distinct
+work of duplicating short slots even if no guard avoids it.
+Keep the dirty escape that the real decoder must handle.
+Price threshold families independently of held results.
+Use c07/c06 as secondary development cases for fallback only,
+c05 through c00 as external validation. No rescoring after
+seeing held values. No decoder construction before new prices.
+
+## F23 through LB64, F26 D32Q, F27 training, 09:37 UTC
+
+All four [LB64 runs](results/f23/lb64-exact.json) match every
+block and the 425 mutations. On Wikidata, 103,884 window opens,
+1,507,182 reuses, 18,353 marked uses with negative bias. TB64
+is still being checked. The [D32Q screen](EXTENTS.md) fails
+on both layouts, including ten additional instructions per
+populated head on J, twice the forecast. D32Q direct, fresh
+and malformed checks pass on both D builds including c00 and
+x4. Continue both J builds, S64 and the combination.
+
+The [early census](decline_census.py) reproduces Offset in
+four builds, ten files per stream set. Training raw rejection
+accounts for 1,785/3,413 unused products, the rest on two late
+edits. Testing allocated nodes plus 256 plus 8,704 against the
+native stop rejects 3/113 useful Programs and avoids 890/3,413
+wasted products (range met). In c07 and c06 the 357 and 360
+refusals are all raw width overflows. The native guard avoids
+385,738/392,227 and 384,123/399,219 wasted products but also
+rejects one of eight useful cases in c06. The duplicate
+16-byte short writes alone are 2,007,808 / 12,437,792 /
+12,725,664 bytes. No cost assigned yet. F27 held and external
+still sealed against the next ranking.
+
+**F27b before width spill census.** Can all these Programs use
+the fast consumer anyway? A fixed 128-byte head can also hold
+a short suffix with its actual length. The edit loop has already
+installed that suffix. Using it *unchanged* can delete the whole
+post-edit redirection and its spelling eligibility decision.
+Check the number of visits that would take a 128-byte copy
+instead of a 16-byte copy. Cross-check exact assignment in dense
+creation order, final widths, stop and visit counts. No new
+opportunity on a failed edit or unrepresentable stop. Predict
+at least 116/117 active in training and over 95% in c07 and c06
+with an unrestricted spill, but only 0.02–0.20% of training
+visits and under 5% of either development chunk on short heads.
+Check zero-length edits as visits. Before pricing distinguish
+the spill-only case from the case with no redirect, and the
+incremental continuation, guard, path and CRC costs. Charge the
+extra heads and every restoration on a real refusal. No change
+to ordinary dictionary construction or allocation evidence.

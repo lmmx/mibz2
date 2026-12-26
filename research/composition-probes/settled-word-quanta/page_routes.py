@@ -38,7 +38,7 @@ def identify(x, y, action):
     return f"exit{x}/{(y - 4) // 2}"
 
 
-def extract(shape):
+def extract(shape, guard="cmp rcx,QWORD PTR [rsp+0x48]"):
     f = parse(shape["page"])
     (site,) = set(int(x, 16) for x in shape["anchors"])
     ops, flow = cfg(f)
@@ -47,7 +47,7 @@ def extract(shape):
     (test,) = [
         pc
         for i, (pc, op) in enumerate(f)
-        if op == "cmp rcx,QWORD PTR [rsp+0x48]" and f[i + 1][1].startswith("jb ")
+        if op == guard and f[i + 1][1].startswith("jb ")
     ]
     assert test < site
     (valid,) = [pc for pc, op in f if op == "mov eax,0x1"]
