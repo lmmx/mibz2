@@ -1,13 +1,14 @@
-id = "decoder-composition--idle-smt-finish"
-holder = "claude-code"
-instance = "241cb25b92c86ca7"
-session = "b05a126c890c"
-claimed_at = "2026-12-26T19:04:49+00:00"
-expires = "2026-12-27T07:04:49+00:00"
-owned_paths = ["research/composition-probes/idle-smt-finish/"]
-mechanisms = ["idle-smt-finish-offload", "direct-pool-lifecycle", "program-emit-tile-size"]
+id = "decoder-composition--smt-finish-backpressure"
+holder = "antigravity"
+instance = "aa8a98adcdd96633"
+session = "4fb9e3dc4fa7"
+claimed_at = "2026-12-26T20:01:09+00:00"
+expires = "2026-12-27T00:01:09+00:00"
+owned_paths = ["research/composition-probes/smt-finish-backpressure/"]
+mechanisms = ["smt-finish-backpressure-protocol", "smt-finish-buffer-recycling"]
 programmes = ["decoder-composition"]
-question = "Do idle SMT siblings pay for themselves as Finish-only threads beside ten decoders, against affinity and contention controls; and does one consolidated pool lifecycle change or a 16 KiB CRC tile speed decode_parallel at ten workers on Wikidata x4?"
-checkpoint = "claude/project-thread-x1lvbf"
+question = "For 10P+F (F=4..10) Finish-only SMT helpers on i9-10900K (distinct from primary 10W 83.88ms and from held idle-smt-finish), what bounded-byte backpressure, piggybacked buffer-recycling, waiter-guarded wakeup, and multi-epoch continuation protocol fixes candidate_smt.rs's liveness/growth/residency defects; and under an event-driven per-core-pair SMT-contention replay priced with exact Program+tape transfer, cache pressure, lock/futex, and tail idle from wd-x4-blocks.csv, what measured SMT efficiency falsifies the mechanism?"
+draws_on = ["0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/PLAN_I9.md", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/candidate_smt.rs", "0d055ac5798d815749a3bc34a2e9dde37f2a84e8:research/composition-probes/direct-plan-finish-split/results/wd-x4-blocks.csv", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous.rs", "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0:src/placed/contiguous/budget.rs"]
+checkpoint = "research/smt-finish-backpressure"
 base = "bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0"
 released = false
