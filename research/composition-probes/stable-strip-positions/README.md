@@ -273,3 +273,36 @@ If all ordered slices check, price both a band-index and a front-queue
 route. If query or additional search overhead costs the per-band checks
 saved, require reuse of stock negative certificates or drop it. No
 credit for changing capture, chase or the dictionary on this account.
+
+## P3 readback
+
+```sh
+python3 -B "$P/build.py" "$W" stock rle D
+"$W/bin/stock-rle-D" visit "$W/wiki.bz2" "$W/wiki.raw" 0 217 > "$W/rle.dat"
+python3 "$P/p3.py" "$W/rle.dat" "$W/P3.tsv"
+```
+
+All 117 captures passed the [observer](ordered.rs), including every
+wired code, the order of 13,042,101 queued ranks, and the full AA
+list. [Counts by block](results/P3.tsv). 393,085 of 398,488 bands
+needed the J1 test. 20,625 AA records (5.18% of bands), 6,330 suffix
+and 189 interior bands. The three classes found 1,973 + 600 + 3,875
+= 6,448 candidate hits, 55.1 per block. Both density predictions held.
+
+**Miss.** 2,367 of 10,002 nonempty queues needed a J3 range lookup
+(23.67%, forecast below 5%). Only 2,123 bands actually reached
+`emit_band_range_hits` for J3, 0.53% of all bands. The edit made
+103,604 J2 probes and 38,471 J3 probes plus 5,695 AA cuts. The 9,621
+queues with nonempty J1 would take at most 322,372 single-hop probes
+if none of the negatives survived (four binary searches of the
+entire J1 range). An envelope of first and last ranks leaves 7,715
+queues and a ceiling of 277,872 probes. With the old AA certificate
+there are 6,245 queues and an analogous loose ceiling of 238,188.
+P3 column `aa_bytes` counts byte values, `j2` nonempty J2 from AA,
+`j3` J3 searches started, `searched` nonempty J3, `bands_hit` range
+emitter calls. These differences set the query costs on paper.
+
+A range call for the final letter asks for the **rank y**, never
+its incoming destination. The failed forecast rules out treating
+that search as rare per byte. It is rare per band. Inspect both
+ways to use the same order, via bands and via the raw queue.

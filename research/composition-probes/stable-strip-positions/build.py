@@ -84,6 +84,9 @@ def export(src, mode, arm):
         raise ValueError(arm)
     if mode != "whole":
         append(src, "src/placed/contiguous.rs", "visit.rs")
+        if mode == "rle":
+            import p3
+            p3.diagnose(src, change, append)
         if mode == "fallback":
             fallback(src)
         if mode == "census":
@@ -101,7 +104,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("work", type=Path)
     parser.add_argument("arm")
-    parser.add_argument("mode", choices=["whole", "visit", "census", "sim", "fallback"])
+    parser.add_argument("mode", choices=["whole", "visit", "census", "sim", "fallback", "rle"])
     parser.add_argument("layout", choices=["D", "J"])
     parser.add_argument("--export-only", action="store_true")
     args = parser.parse_args()
