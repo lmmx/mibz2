@@ -65,7 +65,9 @@ The [cache diagnostic](CACHE.md) failed its original reconciliation.
 An independent count of enabled stores explains the discrepancy down
 to the last lane on a held-out file. On a separate reading of the
 global counters, S trades 36% fewer loads for 2.8% more lower-cache
-data misses in a 256 KiB Wikidata model.
+data misses in a 256 KiB Wikidata model. The [next consumer](CONSUMER.md)
+offsets 29–33% of the extra events on two inputs. Whole-call
+instruction counts fall 1.18–1.33% in those simulations.
 
 ## Evidence and review
 
@@ -154,6 +156,11 @@ Job count alone can miss the fraction assigned to another thread by
 45.93 percentage points. Output length reduces this to 8.24 points.
 At least half the output changing hands would imply at least 116.30 MB
 of the logical data, with no direct inference about cache transfers.
+
+[Initializing tape storage](REGROW.md) is another large write in
+planning. A single carrier alternating short jobs and long tapes
+would be refilled with 203.40 MB of zeros on ×4. The
+[concurrent test](RECYCLE-RULE.md) must use the real reuse order.
 
 ## State at 09:20 UTC, 26 December
 
