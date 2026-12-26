@@ -1,0 +1,82 @@
+after file prior_route_or_subset count filled
+growth file blocks programs sum_b extensions bytes max_b bytes_minus_max after_other_including_first size_one short_share bytes_per_program
+after wikidata start 0 0
+after wikidata literal 187 49640806
+after wikidata runs 2 600367
+after wikidata settled 0 0
+after wikidata program 19 607744
+after wikidata short 189 50241173
+growth wikidata 431 233 64765440 208 50848917 513024 50335893 189 0 0.98804804 218235.695
+after wikidata-x4 start 0 0
+after wikidata-x4 literal 748 198563224
+after wikidata-x4 runs 8 2401468
+after wikidata-x4 settled 0 0
+after wikidata-x4 program 76 2430976
+after wikidata-x4 short 756 200964692
+growth wikidata-x4 1724 932 259061760 832 203395668 513024 202882644 756 0 0.98804804 218235.695
+after wikidata-distinct start 1 423424
+after wikidata-distinct literal 548 248977000
+after wikidata-distinct runs 3 1384553
+after wikidata-distinct settled 0 0
+after wikidata-distinct program 486 8544768
+after wikidata-distinct short 551 250361553
+growth wikidata-distinct 3532 2936 1335223808 1038 259329745 534528 258795217 552 0 0.96541780 88327.570
+after held-256 start 1 423424
+after held-256 literal 43 20621098
+after held-256 runs 0 0
+after held-256 settled 0 0
+after held-256 program 21 475136
+after held-256 short 43 20621098
+growth held-256 256 194 88330752 65 21519658 534528 20985130 44 0 0.95824469 110926.072
+after text start 0 0
+after text literal 0 0
+after text runs 0 0
+after text settled 0 0
+after text program 0 0
+after text short 0 0
+growth text 52 0 0 0 0 0 0 0 0 0.00000000 0.000
+after pattern start 0 0
+after pattern literal 0 0
+after pattern runs 0 0
+after pattern settled 0 0
+after pattern program 0 0
+after pattern short 0 0
+growth pattern 88 0 0 0 0 0 0 0 0 0.00000000 0.000
+after random start 0 0
+after random literal 0 0
+after random runs 0 0
+after random settled 0 0
+after random program 0 0
+after random short 0 0
+growth random 36 0 0 0 0 0 0 0 0 0.00000000 0.000
+after onebyte start 0 0
+after onebyte literal 0 0
+after onebyte runs 0 0
+after onebyte settled 0 0
+after onebyte program 0 0
+after onebyte short 0 0
+growth onebyte 2 0 0 0 0 0 0 0 0 0.00000000 0.000
+after runs start 0 0
+after runs literal 0 0
+after runs runs 0 0
+after runs settled 0 0
+after runs program 0 0
+after runs short 0 0
+growth runs 2 0 0 0 0 0 0 0 0 0.00000000 0.000
+after records start 0 0
+after records literal 0 0
+after records runs 0 0
+after records settled 0 0
+after records program 0 0
+after records short 0 0
+growth records 43 0 0 0 0 0 0 0 0 0.00000000 0.000
+x4_ratio 1.00000000 verified_blocks 24664
+decision x1_calls met
+decision x1_bytes met
+decision x1_short met
+decision x4 met
+decision held_per_program met
+decision held_bytes met
+decision held_calls met
+decision held_short met
+decision builds met
