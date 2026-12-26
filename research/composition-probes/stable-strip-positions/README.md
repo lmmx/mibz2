@@ -360,3 +360,4 @@ Use Q3 as a provisional control. The physical pin stays W1.
 - [P20](P20.md) counts contacts visible to twelve discovery schemes.
 - [P21](P21.md) supplies both ordered lists using one L traversal.
 - [P22](P22.md) separates the scatter, replay and peak scratch.
+- [Round 4 prices and gate](round4.md), [40 more designs](results/prices4/prices.md).
