@@ -166,6 +166,10 @@ Job count alone can miss the fraction assigned to another thread by
 45.93 percentage points. Output length reduces this to 8.24 points.
 At least half the output changing hands would imply at least 116.30 MB
 of the logical data, with no direct inference about cache transfers.
+Holding plan assignments and order fixed, the [best choice of
+finisher](LOCALITY.md) can keep just 7.90–16.98 MB more on the same
+worker on the four ×4 orders at ten. The gain is smaller than the
+original U charge even at full transfer exposure.
 
 [Initializing tape storage](REGROW.md) is another large write in
 planning. A single carrier alternating short jobs and long tapes
@@ -177,7 +181,7 @@ At least 78.6% of these bytes receive tape data in the same job.
 the fills in those orders. At an older per-byte price, with half the
 cost displaced to the next writer, this is 0.22–0.24 ms on paper.
 
-## State at 10:01 UTC, 26 December
+## State at 10:28 UTC, 26 December
 
 [Review-only PR #4100](https://github.com/lmmx/mibz2/pull/4100)
 is pinned to `df265e0787fd0e9f445748cb6e45ea6f175d5079`.
