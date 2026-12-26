@@ -123,6 +123,10 @@ attempt. No reruns to obtain a pass, no release or production merge.
 16. [Ordered group counts and 37 incremental prices](BATCH.md)
 17. [Completed tile bounds and corrected cycle counts](WINDOWS.md)
 18. [Fifty costs for the CRC handoff and three policies](TILE-PRICES.md)
+19. [Reuse and exposure across a page](BOUNDS.md)
+20. [Fifty costs for keeping an output bound](PAGE-PRICES.md)
+21. [Window and mark-cursor variants](PAGES.md)
+22. [Which tail fields can travel with the head](TAILS.md)
 
 The [log](LOG.md) gives the freezes and results chronologically. `$p`
 in the reproduction commands means this directory relative to repository

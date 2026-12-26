@@ -2205,3 +2205,113 @@ total and incremental gains in both splits and both layouts.
 Prefer an extra cursor treatment only if it beats W64 on all
 four. Report stress. Do not infer machine time or submit
 another i9 attempt.
+
+## F23 first lowering and F24 plan, 08:47 UTC
+
+Both [held windows](results/f21/held.json) and layouts agree.
+50,807 initial windows and no restart remove 741,516 / 792,323
+setups (93.59%). 9,127 actions have a base before the tile.
+[Both control traces](results/f23/trace-c01.jsonl) match for
+463 new c01 blocks including 386 Programs. All four Offset
+[references](results/f23/control-c01.jsonl) match as well.
+The AOT D launch and the initial observation command read the
+fixture before its manifest existed. Resume unchanged once
+[the manifest](results/f23/fixture-c01.txt) exists. Both W64
+D builds pass 1,357 extra page cases and the original 452.
+
+[W64](results/f23/w64-routes.json) has 61/63 slots for eight
+shorts, 39/43 on the smallest LONG, 79/83 at the first 64 B
+continuation against 96/100 before. The eight extra entry
+instructions and final exact transitions are included. On D
+the trace walker initially omitted the last jump to the return
+epilogue, then found all 131 shapes when included. The two
+checks of the same remaining tape length must agree. Previous
+and new exact code after relocation matches. On both layouts
+the [paper increment](results/f23/w64-static.json) is retained,
++0.121 train and +0.119 held, pending verification. Static only.
+The raw instruction differences exceed paper by 3.95M / 2.30M
+in training. Do not award a bonus. Count the 3,413 / 18,559
+speculative products of the 4 / 10 refused Programs separately.
+F21 observes active pages so its totals alone omit these costs.
+F13 and F20 already account for them in both splits.
+
+**F24 before counting.** Test how much of the actual continuation
+path can consume the extent discovered while building each fixed
+head. Source offset, exact width and rounded limit are distinct
+from the branch that emits a jump. Paired head metadata could
+remove a second dependent read and redundant bounds. A uniform
+transfer quantum might amortize the odd-line test. Neither gets
+credit for a missed branch or a saved slot just for existing.
+
+Use the same first 117 and their actual final words, including
+unreferenced words. Match both layouts, the active suffix count,
+source tape size or a proved upper bound, all 193,751 grouped
+actions and 551,225 continuation lines before pricing. Check
+for intervening edited shorts and gaps in the head indices.
+Expect 97–100% of active Programs to permit an 18-bit tape
+start and at least 90% a 16-bit start, 20–45% of continuations
+to need one line, 40–65% odd, and >60% of the source addresses
+of continuations to be in words used more than four times.
+Measure byte and line spans by residue, do not infer actual
+misses or latencies. Count overlapping reads from the original
+tape, extra initialization and the extra bytes per frame. If
+these data cannot establish the address bound, require a
+checked escape, charge it and do not claim coverage.
+Price at least 20 on this evidence before any more builds.
+Use the F17 Offset control so tests can proceed independently
+of the page variants. Keep the fixed transfer comparison alone.
+
+## F23 through W64 D, F24 counts and F25 freeze, 08:56 UTC
+
+[Both W64 D checks](results/f23/w64-d.json) completed for all
+nine inputs, x4 and cases. [Paired](results/f23/w64-d-aot.txt)
+and [portable](results/f23/w64-d-portable.txt) builds match.
+The [replay](results/f23/expected.json) needed NumPy integers
+cast before JSON output. Admission on c01 is 29 of 386 (7.51%,
+forecast 0–8%). Failed Programs speculate on 2.94 MB there.
+For [LB64 D](results/f23/lb64-d-routes.json) the second raw
+compare is separated from its branch by a reload of the
+address to update. Count it and verify the flags survive.
+61, 36, 78 for the three paths against 61, 39, 79 in W64 D.
+[Training +0.137, held +0.134](results/f23/lb64-d-static.json).
+No selection on these partial results.
+
+[F24](TAILS.md) matches both active populations in the training
+layouts, with holes after every edit region and 1,491 actual
+grouped actions beyond a hole. Start u16 covers 108 of 113
+active Programs for continued words, u18 all. 97.67% of
+grouped continuations are of words used more than four times.
+29.49% are one line and 59.27% odd. The forecasts hold.
+Unconditional 128-byte continuation pairs at the old starting
+offset would overrun the current padding 11 times and add
+7,349,184 bytes. Unchanged starts without more padding or
+a fallback are inadmissible. [Raw counts](results/f24/train.json).
+
+**F25 before pricing.** Work against corrected F17 Offset at the
+producer and on every fast and exact path. Keep F20 and F23 out of
+the prices and keep F14 fixed. Price three families, moving the
+start or extent, changing the continuation loop and combinations.
+At least 20 proposals with separate ceilings and charges. Use
+the original composition law, 85% of old issue work, all new
+issue, preparation, bytes and alignment costs. Give *zero*
+primary benefit to fewer cache misses or split loads. A word's
+slot may still be needed for CRC, and no source establishes a
+per-split gain. Show a separate small alignment sensitivity.
+Do not count a removed branch as a saved misprediction. Price
+at least 0.60 misses per introduced rare outcome, including
+exceptions for ordinary inputs. Charge the full byte increment
+for overlap even on in-range loads. A different group quantum
+that needs more guard must price all affected paths or remain
+out of the build set. No changes to the tape, guard, marks,
+committed output or edited widths in a proposed build.
+
+Forecast local u32 start or packed pre-rounded length leading
+among head variants, and one 64-byte step in a counted loop
+without a parity tail leading among continuations. Expect each
+best train gain in [−0.06,+0.13] x4 ms, weaker layout. Fit
+at most the two best positive families plus their combination
+only if it beats both separately under both D and J. Within
+each family rank by minimum central gain, break ties by less
+extra memory then lower producer complexity. Do not carry a
+nonpositive case just to fill the set. Freeze paths and exact
+tests after seeing the prices, before any implementation.
