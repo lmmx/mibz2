@@ -306,3 +306,8 @@ A range call for the final letter asks for the **rank y**, never
 its incoming destination. The failed forecast rules out treating
 that search as rare per byte. It is rare per band. Inspect both
 ways to use the same order, via bands and via the raw queue.
+
+## Round 1
+
+[Prices, sources and selection](round1.md) and
+[all 34 proposals](results/prices/prices.md). Start with W1, then E7.
