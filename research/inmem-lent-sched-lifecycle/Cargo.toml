@@ -1,0 +1,19 @@
+[workspace]
+
+[package]
+name = "par-fused-reconcile"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../.." }
+
+[features]
+default = []
+v0538-no-settled = []
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

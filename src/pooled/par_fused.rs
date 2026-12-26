@@ -28,7 +28,7 @@
 use std::mem;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard, OnceLock};
 use std::thread::JoinHandle;
 
 use crate::bits::Bits;
@@ -64,6 +64,44 @@ pub struct Stats {
     pub fallback: bool,
 }
 
+#[cfg(test)]
+#[derive(Clone, Copy, Debug, Default)]
+struct Counters {
+    thread_spawns: u64,
+    locks_claim: u64,
+    locks_take_buf: u64,
+    locks_take_buf_small: u64,
+    locks_publish: u64,
+    locks_try_take: u64,
+    locks_recycle: u64,
+    locks_wait_for: u64,
+    locks_halt: u64,
+    work_notify_one: u64,
+    work_notify_all: u64,
+    worker_waits: u64,
+    worker_wasted_wakes: u64,
+    front_waits: u64,
+    front_notify_one: u64,
+    peak_ready_bytes: usize,
+    peak_free_len: usize,
+    alloc_bytes_on_miss: u64,
+    skipped_false_magic: u64,
+}
+
+#[cfg(test)]
+impl Counters {
+    fn locks_total(&self) -> u64 {
+        self.locks_claim
+            + self.locks_take_buf
+            + self.locks_take_buf_small
+            + self.locks_publish
+            + self.locks_try_take
+            + self.locks_recycle
+            + self.locks_wait_for
+            + self.locks_halt
+    }
+}
+
 /// A decoded candidate ready for ordered chain verification and delivery.
 struct Done {
     end: u64,
@@ -80,8 +118,94 @@ struct Decoder {
     syms: SymBuf,
 }
 
-/// Parallel stride-4 magic scan across `cores` threads (including the calling thread as stripe 0),
-/// checking `MAX_BLOCKS` every 64 KiB so hostile dense magics refuse before large allocations.
+/// Candidate positions and levels published once after the parallel magic scan completes.
+struct Meta {
+    cands: Vec<u64>,
+    levels: Vec<u32>,
+}
+
+/// Single-use startup coordination for fusing the parallel magic scan onto the decode worker team.
+struct ScanState {
+    last: usize,
+    width: usize,
+    active: usize,
+    extra: Vec<u64>,
+    parts: Vec<Option<Option<Vec<u64>>>>,
+    arrived: usize,
+    failed: bool,
+}
+
+#[cfg(test)]
+thread_local! {
+    static TEST_LAST_COUNTERS: std::cell::Cell<Option<(Stats, Counters)>> = const { std::cell::Cell::new(None) };
+}
+
+/// Scan one stride-4 stripe `[i * width, min(stop, last))`, checking `MAX_BLOCKS` and `stop` every
+/// 64 KiB so hostile dense magics and early drops abort promptly.
+fn scan_stripe(
+    data: &[u8],
+    last: usize,
+    width: usize,
+    i: usize,
+    stop: Option<&AtomicBool>,
+) -> Option<Vec<u64>> {
+    let mut v = Vec::new();
+    let mut start = i * width;
+    let end_limit = (start + width).min(last);
+    while start < end_limit {
+        if let Some(s) = stop {
+            if s.load(Ordering::Relaxed) {
+                return None;
+            }
+        }
+        let end = (start + (64 << 10)).min(end_limit);
+        find_blocks(data, start, end, &mut v);
+        if v.len() > MAX_BLOCKS {
+            return None;
+        }
+        start = end;
+    }
+    Some(v)
+}
+
+/// Merge per-stripe candidate vectors in stripe order, enforce `MAX_BLOCKS`, merge `extra`,
+/// and derive block levels.
+fn build_meta(
+    parts: Vec<Option<Option<Vec<u64>>>>,
+    extra: &[u64],
+    bytes: &[u8],
+) -> Option<Meta> {
+    let mut cands = Vec::new();
+    for slot in parts {
+        let part = slot??;
+        if cands.len() + part.len() > MAX_BLOCKS {
+            return None;
+        }
+        cands.extend(part);
+    }
+    if !extra.is_empty() {
+        cands.extend_from_slice(extra);
+        cands.sort_unstable();
+        cands.dedup();
+        if cands.len() > MAX_BLOCKS {
+            return None;
+        }
+    }
+    let mut last = None;
+    let levels: Vec<u32> = cands
+        .iter()
+        .map(|&c| {
+            if let Some(l) = header_level(bytes, c) {
+                last = Some(l);
+            }
+            last.unwrap_or(9)
+        })
+        .collect();
+    Some(Meta { cands, levels })
+}
+
+/// Parallel stride-4 magic scan across `cores` threads (kept for direct callers).
+#[allow(dead_code)]
 pub(crate) fn candidates(data: &[u8], cores: usize) -> Option<Vec<u64>> {
     (data.len() as u64).checked_mul(8)?;
     let last = last_probe(data.len());
@@ -91,33 +215,19 @@ pub(crate) fn candidates(data: &[u8], cores: usize) -> Option<Vec<u64>> {
     let cores = cores.max(1);
     let width = last.div_ceil(cores).div_ceil(4).max(1) * 4;
     let active = last.div_ceil(width).clamp(1, cores);
-    let scan_stripe = |i: usize| -> Option<Vec<u64>> {
-        let mut v = Vec::new();
-        let mut start = i * width;
-        let stop = (start + width).min(last);
-        while start < stop {
-            let end = (start + (64 << 10)).min(stop);
-            find_blocks(data, start, end, &mut v);
-            if v.len() > MAX_BLOCKS {
-                return None;
-            }
-            start = end;
-        }
-        Some(v)
-    };
     if active == 1 {
-        return scan_stripe(0);
+        return scan_stripe(data, last, width, 0, None);
     }
     std::thread::scope(|scope| {
         let mut parts = Vec::with_capacity(active - 1);
         for i in 1..active {
             parts.push(
                 std::thread::Builder::new()
-                    .spawn_scoped(scope, move || scan_stripe(i))
+                    .spawn_scoped(scope, move || scan_stripe(data, last, width, i, None))
                     .ok()?,
             );
         }
-        let mut bits = scan_stripe(0)?;
+        let mut bits = scan_stripe(data, last, width, 0, None)?;
         for h in parts {
             let part = h.join().ok()??;
             if bits.len() + part.len() > MAX_BLOCKS {
@@ -214,13 +324,21 @@ struct State {
     wait_for: Option<usize>,
     /// Number of background workers currently parked on `work_cv`.
     workers_waiting: usize,
+    /// Number of `work_cv` wakeups dispatched that have not yet reacquired `state`.
+    wakes_in_flight: usize,
     stats: Stats,
+    #[cfg(test)]
+    counters: Counters,
 }
 
 struct Pool<D> {
     data: D,
-    cands: Vec<u64>,
-    levels: Vec<u32>,
+    meta: OnceLock<Option<Meta>>,
+    scan_last: usize,
+    scan_width: usize,
+    scan_active: usize,
+    scan_state: Mutex<ScanState>,
+    scan_cv: Condvar,
     window: usize,
     floor: usize,
     free_cap: usize,
@@ -228,7 +346,7 @@ struct Pool<D> {
     state: Mutex<State>,
     /// Woken specifically when `results[wait_for]` lands or `stop` is set.
     front_cv: Condvar,
-    /// Woken only when `workers_waiting > 0` and the window/ready cap opens or `stop` is set.
+    /// Woken when `workers_waiting > 0` and slots open (cascade `notify_one`) or `stop` is set.
     work_cv: Condvar,
 }
 
@@ -236,33 +354,38 @@ impl<D: AsRef<[u8]>> Pool<D> {
     fn new(data: D, cores: usize, extra: &[u64]) -> Option<Self> {
         let cores = cores.max(1);
         let bytes = data.as_ref();
-        let mut cands = candidates(bytes, cores)?;
-        if !extra.is_empty() {
-            cands.extend_from_slice(extra);
-            cands.sort_unstable();
-            cands.dedup();
-            if cands.len() > MAX_BLOCKS {
-                return None;
-            }
-        }
-        let mut last = None;
-        let levels: Vec<u32> = cands
-            .iter()
-            .map(|&c| {
-                if let Some(l) = header_level(bytes, c) {
-                    last = Some(l);
-                }
-                last.unwrap_or(9)
-            })
-            .collect();
-        let n = cands.len();
+        (bytes.len() as u64).checked_mul(8)?;
+        let last = last_probe(bytes.len());
         let window = (WINDOW_PER_CORE * cores).max(4);
         let floor = (cores + 4).min(window);
         let free_cap = window;
+        let meta = OnceLock::new();
+        let (scan_width, scan_active, initial_results_len, parts_len) = if last == 0 {
+            let m = build_meta(vec![Some(Some(Vec::new()))], extra, bytes)?;
+            let n = m.cands.len();
+            let _ = meta.set(Some(m));
+            (0, 0, n, 0)
+        } else {
+            let width = last.div_ceil(cores).div_ceil(4).max(1) * 4;
+            let active = last.div_ceil(width).clamp(1, cores);
+            (width, active, 0, active)
+        };
         Some(Pool {
             data,
-            cands,
-            levels,
+            meta,
+            scan_last: last,
+            scan_width,
+            scan_active,
+            scan_state: Mutex::new(ScanState {
+                last,
+                width: scan_width,
+                active: scan_active,
+                extra: extra.to_vec(),
+                parts: (0..parts_len).map(|_| None).collect(),
+                arrived: 0,
+                failed: false,
+            }),
+            scan_cv: Condvar::new(),
             window,
             floor,
             free_cap,
@@ -270,12 +393,15 @@ impl<D: AsRef<[u8]>> Pool<D> {
             state: Mutex::new(State {
                 next: 0,
                 base: 0,
-                results: (0..n).map(|_| None).collect(),
+                results: (0..initial_results_len).map(|_| None).collect(),
                 ready_bytes: 0,
                 free: Vec::with_capacity(free_cap),
                 wait_for: None,
                 workers_waiting: 0,
+                wakes_in_flight: 0,
                 stats: Stats::default(),
+                #[cfg(test)]
+                counters: Counters::default(),
             }),
             front_cv: Condvar::new(),
             work_cv: Condvar::new(),
@@ -288,8 +414,87 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     #[inline]
-    fn can_claim(&self, st: &State) -> bool {
-        if st.next >= self.cands.len() {
+    fn lock_scan(&self) -> MutexGuard<'_, ScanState> {
+        self.scan_state.lock().unwrap_or_else(|e| e.into_inner())
+    }
+
+    /// Run stripe `stripe_id` (if `< scan_active`) and publish `meta` when the last stripe lands.
+    fn finish_scan_stripe(&self, stripe_id: usize) {
+        if stripe_id >= self.scan_active || self.meta.get().is_some() {
+            return;
+        }
+        let part = scan_stripe(
+            self.data.as_ref(),
+            self.scan_last,
+            self.scan_width,
+            stripe_id,
+            Some(&self.stop),
+        );
+        let mut sc = self.lock_scan();
+        if sc.failed || self.meta.get().is_some() {
+            return;
+        }
+        if part.is_none() {
+            sc.failed = true;
+            self.stop.store(true, Ordering::Release);
+            let _ = self.meta.set(None);
+            drop(sc);
+            self.scan_cv.notify_all();
+            self.front_cv.notify_all();
+            self.work_cv.notify_all();
+            return;
+        }
+        sc.parts[stripe_id] = Some(part);
+        sc.arrived += 1;
+        if sc.arrived == sc.active {
+            let parts = mem::take(&mut sc.parts);
+            let extra = mem::take(&mut sc.extra);
+            let _ = (sc.last, sc.width);
+            let built = build_meta(parts, &extra, self.data.as_ref());
+            if let Some(m) = built {
+                let n = m.cands.len();
+                let mut st = self.lock();
+                st.results = (0..n).map(|_| None).collect();
+                drop(st);
+                let _ = self.meta.set(Some(m));
+            } else {
+                sc.failed = true;
+                self.stop.store(true, Ordering::Release);
+                let _ = self.meta.set(None);
+            }
+            drop(sc);
+            self.scan_cv.notify_all();
+            if self.stop.load(Ordering::Acquire) {
+                self.front_cv.notify_all();
+                self.work_cv.notify_all();
+            }
+        }
+    }
+
+    /// Wait until the parallel magic scan completes (or `stop` is set). Returns `None` on
+    /// refusal, dense-magic overflow, or halt.
+    fn wait_meta(&self) -> Option<&Meta> {
+        if let Some(m) = self.meta.get() {
+            return if self.stop.load(Ordering::Acquire) {
+                None
+            } else {
+                m.as_ref()
+            };
+        }
+        let mut sc = self.lock_scan();
+        while self.meta.get().is_none() && !self.stop.load(Ordering::Acquire) && !sc.failed {
+            sc = self.scan_cv.wait(sc).unwrap_or_else(|e| e.into_inner());
+        }
+        if self.stop.load(Ordering::Acquire) || sc.failed {
+            None
+        } else {
+            self.meta.get().and_then(|o| o.as_ref())
+        }
+    }
+
+    #[inline]
+    fn can_claim(&self, meta: &Meta, st: &State) -> bool {
+        if st.next >= meta.cands.len() {
             return false;
         }
         let ahead = st.next.saturating_sub(st.base);
@@ -300,8 +505,15 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     /// Background worker: claim the next eligible candidate, sleeping on `work_cv` if throttled.
-    fn claim_work_blocking(&self) -> Option<usize> {
+    /// Uses cascade `notify_one()` so opening `k` slots wakes `min(k, waiting)` workers instead
+    /// of thundering-herding every sleeping thread.
+    fn claim_work_blocking(&self, meta: &Meta) -> Option<usize> {
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_claim += 1;
+        }
+        let mut woke_from_wait = false;
         loop {
             if self.stop.load(Ordering::Acquire) {
                 return None;
@@ -309,30 +521,61 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if st.next < st.base {
                 st.next = st.base;
             }
-            if st.next >= self.cands.len() {
+            if st.next >= meta.cands.len() {
                 return None;
             }
-            if self.can_claim(&st) {
+            if self.can_claim(meta, &st) {
                 let i = st.next;
                 st.next += 1;
+                let cascade = woke_from_wait
+                    && st.workers_waiting > st.wakes_in_flight
+                    && self.can_claim(meta, &st);
+                if cascade {
+                    st.wakes_in_flight += 1;
+                    #[cfg(test)]
+                    {
+                        st.counters.work_notify_one += 1;
+                    }
+                }
+                drop(st);
+                if cascade {
+                    self.work_cv.notify_one();
+                }
                 return Some(i);
             }
+            #[cfg(test)]
+            if woke_from_wait {
+                st.counters.worker_wasted_wakes += 1;
+            }
+            #[cfg(test)]
+            {
+                st.counters.worker_waits += 1;
+            }
+            woke_from_wait = true;
             st.workers_waiting += 1;
             st = self.work_cv.wait(st).unwrap_or_else(|e| e.into_inner());
             st.workers_waiting -= 1;
+            st.wakes_in_flight = st
+                .wakes_in_flight
+                .saturating_sub(1)
+                .min(st.workers_waiting);
         }
     }
 
     /// Calling thread: claim one candidate without blocking if any is eligible.
-    fn try_claim_work(&self) -> Option<usize> {
+    fn try_claim_work(&self, meta: &Meta) -> Option<usize> {
         if self.stop.load(Ordering::Acquire) {
             return None;
         }
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_claim += 1;
+        }
         if st.next < st.base {
             st.next = st.base;
         }
-        if self.can_claim(&st) {
+        if self.can_claim(meta, &st) {
             let i = st.next;
             st.next += 1;
             Some(i)
@@ -342,14 +585,18 @@ impl<D: AsRef<[u8]>> Pool<D> {
     }
 
     /// Take an output buffer once the block's row count `n` is known.
-    /// Blocks `< POOLED_FROM` use a fresh small buffer so hot pooled buffers keep their ~900 KiB
-    /// initialized length (`pass1`'s `out.resize` avoids redundant zero-fill).
-    fn take_buf(&self, n: usize) -> Vec<u8> {
+    /// Blocks `< POOLED_FROM` use a fresh small buffer with zero mutex acquisitions (counted
+    /// locally in `small_blocks` and folded into `stats` on `publish`).
+    fn take_buf(&self, n: usize, small_blocks: &mut u64) -> Vec<u8> {
         if n < POOLED_FROM {
-            self.lock().stats.small_blocks += 1;
+            *small_blocks += 1;
             return Vec::new();
         }
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_take_buf += 1;
+        }
         match st.free.pop() {
             Some(mut v) => {
                 st.stats.pool_hits += 1;
@@ -362,34 +609,57 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
             None => {
                 st.stats.pool_misses += 1;
+                let cap = n + n / 16 + 64;
+                #[cfg(test)]
+                {
+                    st.counters.alloc_bytes_on_miss += cap as u64;
+                }
                 drop(st);
-                Vec::with_capacity(n + n / 16 + 64)
+                Vec::with_capacity(cap)
             }
         }
     }
 
     #[inline]
+    fn recycle_eligible(v: &Vec<u8>) -> bool {
+        v.len() >= POOLED_FROM && v.capacity() >= POOLED_FROM && v.capacity() <= MAX_POOLED_CAP
+    }
+
+    #[inline]
     fn recycle_locked(&self, st: &mut State, v: Vec<u8>) {
-        if v.len() >= POOLED_FROM
-            && v.capacity() >= POOLED_FROM
-            && v.capacity() <= MAX_POOLED_CAP
-            && st.free.len() < self.free_cap
-        {
+        if Self::recycle_eligible(&v) && st.free.len() < self.free_cap {
             st.free.push(v);
+            #[cfg(test)]
+            if st.free.len() > st.counters.peak_free_len {
+                st.counters.peak_free_len = st.free.len();
+            }
         }
     }
 
     fn recycle(&self, v: Vec<u8>) {
-        if v.len() < POOLED_FROM || v.capacity() < POOLED_FROM || v.capacity() > MAX_POOLED_CAP {
+        if !Self::recycle_eligible(&v) {
             return;
         }
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_recycle += 1;
+        }
         self.recycle_locked(&mut st, v);
     }
 
-    /// Publish candidate `i`'s result, waking `front_cv` only if the calling thread waits on `i`.
-    fn publish(&self, i: usize, res: Option<Done>, from_main: bool) {
+    /// Publish candidate `i`'s result, folding worker-local `small_blocks` and waking `front_cv`
+    /// only if the calling thread waits on `i`.
+    fn publish(&self, i: usize, res: Option<Done>, from_main: bool, small_blocks: &mut u64) {
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_publish += 1;
+        }
+        if *small_blocks > 0 {
+            st.stats.small_blocks += *small_blocks;
+            *small_blocks = 0;
+        }
         if from_main {
             st.stats.main_decoded += 1;
         } else {
@@ -398,6 +668,10 @@ impl<D: AsRef<[u8]>> Pool<D> {
         let wake_front = if i >= st.base {
             if let Some(ref d) = res {
                 st.ready_bytes = st.ready_bytes.saturating_add(d.bytes.len());
+                #[cfg(test)]
+                if st.ready_bytes > st.counters.peak_ready_bytes {
+                    st.counters.peak_ready_bytes = st.ready_bytes;
+                }
             }
             st.results[i] = Some(res);
             st.wait_for == Some(i)
@@ -407,19 +681,42 @@ impl<D: AsRef<[u8]>> Pool<D> {
             }
             false
         };
+        #[cfg(test)]
+        if wake_front {
+            st.counters.front_notify_one += 1;
+        }
         drop(st);
         if wake_front {
             self.front_cv.notify_one();
         }
     }
 
-    /// Advance `base` to `i` (discarding and recycling any skipped false-magic results in
-    /// `base..i`) and take `results[i]` if already published.
-    fn try_take(&self, i: usize) -> Option<Option<Done>> {
+    /// Fused buffer-recycle + advance `base` to `i` (discarding and recycling any skipped
+    /// false-magic results in `base..i`) + take `results[i]` in a single mutex acquisition.
+    /// Wakes `work_cv` only when a worker can actually claim (or when all candidates are done).
+    fn try_take_with_recycle(
+        &self,
+        meta: &Meta,
+        i: usize,
+        recycle: Option<Vec<u8>>,
+    ) -> Option<Option<Done>> {
+        let recycle = recycle.filter(Self::recycle_eligible);
         let mut st = self.lock();
-        let mut woke_workers = false;
+        #[cfg(test)]
+        {
+            st.counters.locks_try_take += 1;
+        }
+        if let Some(v) = recycle {
+            self.recycle_locked(&mut st, v);
+        }
+        let mut skipped = 0usize;
         if st.base < i {
             let old = st.base;
+            skipped = i - old;
+            #[cfg(test)]
+            {
+                st.counters.skipped_false_magic += skipped as u64;
+            }
             for j in old..i {
                 if let Some(Some(d)) = st.results[j].take() {
                     st.ready_bytes = st.ready_bytes.saturating_sub(d.bytes.len());
@@ -430,7 +727,6 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if st.next < i {
                 st.next = i;
             }
-            woke_workers = st.workers_waiting > 0;
         }
         let taken = st.results[i].take();
         if let Some(ref inner) = taken {
@@ -442,13 +738,28 @@ impl<D: AsRef<[u8]>> Pool<D> {
             if st.next < st.base {
                 st.next = st.base;
             }
-            if st.workers_waiting > 0 {
-                woke_workers = true;
+        }
+        let unwoken = st.workers_waiting > st.wakes_in_flight;
+        let wake_all = unwoken && (skipped > 1 || st.next >= meta.cands.len());
+        let wake_one = !wake_all && unwoken && self.can_claim(meta, &st);
+        if wake_all {
+            st.wakes_in_flight = st.workers_waiting;
+            #[cfg(test)]
+            {
+                st.counters.work_notify_all += 1;
+            }
+        } else if wake_one {
+            st.wakes_in_flight += 1;
+            #[cfg(test)]
+            {
+                st.counters.work_notify_one += 1;
             }
         }
         drop(st);
-        if woke_workers {
+        if wake_all {
             self.work_cv.notify_all();
+        } else if wake_one {
+            self.work_cv.notify_one();
         }
         taken
     }
@@ -456,30 +767,63 @@ impl<D: AsRef<[u8]>> Pool<D> {
     /// Park the calling thread until candidate `i` is published (or `stop` is set).
     fn wait_for(&self, i: usize) {
         let mut st = self.lock();
+        #[cfg(test)]
+        {
+            st.counters.locks_wait_for += 1;
+        }
         if st.results[i].is_some() || self.stop.load(Ordering::Acquire) {
             return;
         }
         st.wait_for = Some(i);
         while st.results[i].is_none() && !self.stop.load(Ordering::Acquire) {
+            #[cfg(test)]
+            {
+                st.counters.front_waits += 1;
+            }
             st = self.front_cv.wait(st).unwrap_or_else(|e| e.into_inner());
         }
         st.wait_for = None;
     }
 
-    fn worker_loop(&self, k: Kernels) {
+    /// Single-spawn worker entry point: participate in the magic scan stripe if `< scan_active`,
+    /// wait for published `Meta`, then immediately decode blocks on the same OS thread.
+    fn worker_entry(&self, stripe_id: usize, k: Kernels) {
+        self.finish_scan_stripe(stripe_id);
+        let Some(meta) = self.wait_meta() else {
+            return;
+        };
         let mut dec = Decoder::default();
         let data = self.data.as_ref();
-        while let Some(i) = self.claim_work_blocking() {
-            let res = decode_candidate(data, self.cands[i], self.levels[i], k, &mut dec, |n| {
-                self.take_buf(n)
+        while let Some(i) = self.claim_work_blocking(meta) {
+            let mut small = 0u64;
+            let res = decode_candidate(data, meta.cands[i], meta.levels[i], k, &mut dec, |n| {
+                self.take_buf(n, &mut small)
             });
-            self.publish(i, res, false);
+            self.publish(i, res, false, &mut small);
         }
     }
 
     fn halt(&self) {
         self.stop.store(true, Ordering::Release);
-        let _st = self.lock();
+        {
+            let mut sc = self.lock_scan();
+            sc.failed = true;
+            drop(sc);
+            self.scan_cv.notify_all();
+        }
+        let mut st = self.lock();
+        if st.workers_waiting > 0 {
+            st.wakes_in_flight = st.workers_waiting;
+            #[cfg(test)]
+            {
+                st.counters.work_notify_all += 1;
+            }
+        }
+        #[cfg(test)]
+        {
+            st.counters.locks_halt += 1;
+        }
+        drop(st);
         self.front_cv.notify_all();
         self.work_cv.notify_all();
     }
@@ -502,7 +846,12 @@ enum NextStep {
 }
 
 impl Walk {
-    fn try_next<D: AsRef<[u8]>>(&mut self, pool: &Pool<D>) -> NextStep {
+    fn try_next<D: AsRef<[u8]>>(
+        &mut self,
+        pool: &Pool<D>,
+        meta: &Meta,
+        recycle: &mut Option<Vec<u8>>,
+    ) -> NextStep {
         let data = pool.data.as_ref();
         let len_bits = (data.len() as u64) * 8;
         loop {
@@ -535,10 +884,10 @@ impl Walk {
                     self.stream = None;
                 }
                 Some(BLOCK_MAGIC) => {
-                    let Ok(i) = pool.cands.binary_search(&self.bit) else {
+                    let Ok(i) = meta.cands.binary_search(&self.bit) else {
                         return NextStep::Fallback;
                     };
-                    let Some(ready) = pool.try_take(i) else {
+                    let Some(ready) = pool.try_take_with_recycle(meta, i, recycle.take()) else {
                         return NextStep::Waiting(i);
                     };
                     let Some(done) = ready else {
@@ -670,38 +1019,48 @@ fn decode_into_inner(
             }
         }
         let _halt = Halt(pool_ref);
-        for _ in 0..bg {
+        for idx in 1..=bg {
+            #[cfg(test)]
+            {
+                pool_ref.lock().counters.thread_spawns += 1;
+            }
             if std::thread::Builder::new()
-                .spawn_scoped(s, move || pool_ref.worker_loop(k))
+                .spawn_scoped(s, move || pool_ref.worker_entry(idx, k))
                 .is_err()
             {
                 pool_ref.halt();
                 return false;
             }
         }
+        pool_ref.finish_scan_stripe(0);
+        let Some(meta) = pool_ref.wait_meta() else {
+            return false;
+        };
         let mut walk = Walk::default();
         let mut dec = Decoder::default();
+        let mut pending_recycle: Option<Vec<u8>> = None;
         loop {
-            match walk.try_next(pool_ref) {
+            match walk.try_next(pool_ref, meta, &mut pending_recycle) {
                 NextStep::Done(done) => {
                     delivered += done.bytes.len() as u64;
                     blocks_delivered += 1;
                     sink(&done.bytes);
-                    pool_ref.recycle(done.bytes);
+                    pending_recycle = Some(done.bytes);
                 }
                 NextStep::Eof => return true,
                 NextStep::Fallback => return false,
                 NextStep::Waiting(need_i) => {
-                    if let Some(j) = pool_ref.try_claim_work() {
+                    if let Some(j) = pool_ref.try_claim_work(meta) {
+                        let mut small = 0u64;
                         let res = decode_candidate(
                             data,
-                            pool_ref.cands[j],
-                            pool_ref.levels[j],
+                            meta.cands[j],
+                            meta.levels[j],
                             k,
                             &mut dec,
-                            |n| pool_ref.take_buf(n),
+                            |n| pool_ref.take_buf(n, &mut small),
                         );
-                        pool_ref.publish(j, res, true);
+                        pool_ref.publish(j, res, true, &mut small);
                     } else {
                         pool_ref.wait_for(need_i);
                     }
@@ -709,8 +1068,20 @@ fn decode_into_inner(
             }
         }
     });
-    let mut stats = pool.lock().stats;
+    let (mut stats, _counters) = {
+        let st = pool.lock();
+        #[cfg(test)]
+        {
+            (st.stats, st.counters)
+        }
+        #[cfg(not(test))]
+        {
+            (st.stats, ())
+        }
+    };
     stats.blocks_delivered = blocks_delivered;
+    #[cfg(test)]
+    TEST_LAST_COUNTERS.with(|c| c.set(Some((stats, _counters))));
     if ok {
         Ok(stats)
     } else {
@@ -721,9 +1092,10 @@ fn decode_into_inner(
 }
 
 /// Lending pull-based reader backing `BzReader::parallel_in_memory` under feature `par-fused`.
-/// Spawns `workers` background threads and lets the calling thread cooperatively decode on
-/// `next()` whenever the frontier block is in flight (`workers + 1` active cores total — e.g. 9
-/// background + calling thread = 10 cores on a 10-core machine).
+/// Spawns `workers` background threads once (fusing magic scan + decode onto the same team) and
+/// lets the calling thread cooperatively decode on `next()` whenever the frontier block is in
+/// flight (`workers + 1` active cores total — e.g. 9 background + calling thread = 10 cores on a
+/// 10-core machine).
 pub(crate) struct Lent<D: AsRef<[u8]> + Send + Sync + 'static> {
     data: D,
     pool: Option<Arc<Pool<D>>>,
@@ -756,9 +1128,9 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
         let pool = Arc::new(pool);
         let mut handles = Vec::with_capacity(workers);
         let mut spawn_ok = true;
-        for _ in 0..workers {
+        for idx in 1..=workers {
             let p = pool.clone();
-            match std::thread::Builder::new().spawn(move || p.worker_loop(k)) {
+            match std::thread::Builder::new().spawn(move || p.worker_entry(idx, k)) {
                 Ok(h) => handles.push(h),
                 Err(_) => {
                     spawn_ok = false;
@@ -766,6 +1138,12 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
                 }
             }
         }
+        let meta_ok = if spawn_ok {
+            pool.finish_scan_stripe(0);
+            pool.wait_meta().is_some()
+        } else {
+            false
+        };
         let mut lent = Lent {
             data,
             pool: Some(pool),
@@ -775,9 +1153,9 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
             kernels: k,
             cur: None,
             delivered: 0,
-            fell_back: !spawn_ok,
+            fell_back: !spawn_ok || !meta_ok,
         };
-        if !spawn_ok {
+        if lent.fell_back {
             lent.stop();
         }
         lent
@@ -792,11 +1170,7 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
     }
 
     pub(crate) fn next(&mut self) -> Result<Option<&[u8]>, u64> {
-        if let Some(d) = self.cur.take() {
-            if let Some(ref pool) = self.pool {
-                pool.recycle(d.bytes);
-            }
-        }
+        let mut pending_recycle = self.cur.take().map(|d| d.bytes);
         if self.fell_back {
             return Err(self.delivered);
         }
@@ -804,33 +1178,41 @@ impl<D: AsRef<[u8]> + Clone + Send + Sync + 'static> Lent<D> {
             self.fell_back = true;
             return Err(self.delivered);
         };
+        let Some(meta) = pool.meta.get().and_then(|o| o.as_ref()) else {
+            self.fell_back = true;
+            self.stop();
+            return Err(self.delivered);
+        };
         let k = self.kernels;
         loop {
-            match self.walk.try_next(pool) {
+            match self.walk.try_next(pool, meta, &mut pending_recycle) {
                 NextStep::Done(d) => {
                     self.delivered += d.bytes.len() as u64;
                     return Ok(Some(&self.cur.insert(d).bytes));
                 }
                 NextStep::Eof => {
+                    drop(pending_recycle);
                     self.stop();
                     return Ok(None);
                 }
                 NextStep::Fallback => {
+                    drop(pending_recycle);
                     self.fell_back = true;
                     self.stop();
                     return Err(self.delivered);
                 }
                 NextStep::Waiting(need_i) => {
-                    if let Some(j) = pool.try_claim_work() {
+                    if let Some(j) = pool.try_claim_work(meta) {
+                        let mut small = 0u64;
                         let res = decode_candidate(
                             pool.data.as_ref(),
-                            pool.cands[j],
-                            pool.levels[j],
+                            meta.cands[j],
+                            meta.levels[j],
                             k,
                             &mut self.decoder,
-                            |n| pool.take_buf(n),
+                            |n| pool.take_buf(n, &mut small),
                         );
-                        pool.publish(j, res, true);
+                        pool.publish(j, res, true, &mut small);
                     } else {
                         pool.wait_for(need_i);
                     }
@@ -1064,5 +1446,73 @@ mod tests {
         assert_eq!(a, b);
         assert_eq!(ea.kind(), eb.kind());
         assert_eq!(ea.to_string(), eb.to_string());
+    }
+
+    #[test]
+    #[ignore]
+    fn lifecycle_probe() {
+        let dir = std::env::var("MIBZ2_PROBE_CORPORA").unwrap_or_else(|_| {
+            "/home/antigravity/.gemini/jetski/brain/2c59a16161763162df25c42916d4d041/scratch/corpora"
+                .to_string()
+        });
+        let names = [
+            "wiki_synth_x4",
+            "text_like_x4",
+            "small_100k",
+            "pattern",
+            "runs",
+            "random",
+            "mixed",
+        ];
+        for name in names {
+            let path = format!("{dir}/{name}.bz2");
+            let Ok(data) = std::fs::read(&path) else {
+                continue;
+            };
+            for t in [1usize, 2, 4, 10] {
+                let mut len = 0usize;
+                let mut ends = 0u64;
+                let stats = decode_into_with_stats(&data, t, |s| {
+                    len += s.len();
+                    if let Some(&f) = s.first() {
+                        ends = ends.wrapping_add(u64::from(f));
+                    }
+                    if let Some(&l) = s.last() {
+                        ends = ends.wrapping_add(u64::from(l));
+                    }
+                })
+                .unwrap();
+                assert!(!stats.fallback, "{name} T={t} fell back");
+                let (_, c) = TEST_LAST_COUNTERS.with(|x| x.get()).unwrap();
+                println!(
+                    "PROBE corpus={name} T={t} len={len} ends={ends:016x} blk={} spawns={} locks={} (claim={} take={} take_sm={} pub={} ttake={} rec={} wait={} halt={}) wn1={} wna={} wwait={} wwasted={} fwait={} fnotify={} hits={} miss={} sm={} mdec={} wdec={} pk_ready={} pk_free={} alloc_miss={}",
+                    stats.blocks_delivered,
+                    c.thread_spawns,
+                    c.locks_total(),
+                    c.locks_claim,
+                    c.locks_take_buf,
+                    c.locks_take_buf_small,
+                    c.locks_publish,
+                    c.locks_try_take,
+                    c.locks_recycle,
+                    c.locks_wait_for,
+                    c.locks_halt,
+                    c.work_notify_one,
+                    c.work_notify_all,
+                    c.worker_waits,
+                    c.worker_wasted_wakes,
+                    c.front_waits,
+                    c.front_notify_one,
+                    stats.pool_hits,
+                    stats.pool_misses,
+                    stats.small_blocks,
+                    stats.main_decoded,
+                    stats.worker_decoded,
+                    c.peak_ready_bytes,
+                    c.peak_free_len,
+                    c.alloc_bytes_on_miss,
+                );
+            }
+        }
     }
 }
