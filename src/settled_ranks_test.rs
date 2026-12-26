@@ -122,6 +122,64 @@ fn settled_ranks_give_the_shipped_bytes() {
     }
 }
 
+/// A short last block whose literals are few for its bound and many for its rows is declined from
+/// its bitmaps, with the queues' buffer never made. (CI's `runs` ends in one of 254,432 rows, its
+/// literals 5% of the bound, that was read whole and then refused: 6% to 8% of that file's time.)
+#[test]
+fn settled_ranks_decline_a_short_block_before_reading_it() {
+    let k = Kernels::detect();
+    let mut rng = Rng(0x2545_f491_4f6c_dd1d);
+    let mut data = Vec::new();
+    // `runs`' own shape: three letters in runs of up to 600
+    while data.len() < 10_000_000 {
+        let c = b"xyz"[rng.below(3)];
+        data.extend(std::iter::repeat(c).take(1 + rng.below(600)));
+    }
+    let packed = bz2(&data, 9);
+    let mut br = crate::bits::Bits::at(&packed, 32);
+    let mut s = Scratch::<OpenCells>::default();
+    let Ok((CompactItem::Block(b), _)) = block::read_item_compact(&mut br, 9, SymBuf::default())
+    else {
+        panic!("no block")
+    };
+    let literals = b.syms.bytes.iter().filter(|&&x| x > 1).count();
+    assert!(literals * 100 < b.max_len * 8, "{literals}");
+    assert!(!crate::queue_ranks(&b, k, &mut s));
+    if ready() && crate::runs::ranks::admits(&b, k) {
+        let q = s.settled.as_ref().expect("asked");
+        assert_eq!(
+            (q.refused, q.queues.len()),
+            (1, 0),
+            "read before it was declined"
+        );
+    } else {
+        assert!(!ready(), "the block no longer reaches the check");
+    }
+    same(&packed, 9, k);
+}
+
+/// The footprint ledger (src/trace.rs) accounts for the buffers of a worker whose blocks the front
+/// queued, as CI's occupancy run requires
+#[test]
+fn settled_ranks_keep_the_footprint_ledger() {
+    if !ready() {
+        return;
+    }
+    let k = Kernels::detect();
+    let packed = bz2(&records(&mut Rng(0x51_7cc1_b727_220a), 2_500_000, false), 9);
+    BUILT.set([0; 2]);
+    let mut br = crate::bits::Bits::at(&packed, 32);
+    let mut s = Scratch::<OpenCells>::default();
+    while let Ok((CompactItem::Block(mut b), _)) =
+        block::read_item_compact(&mut br, 9, SymBuf::default())
+    {
+        decode_owned(&mut b, k, &mut s, |n, _| Vec::with_capacity(n)).unwrap();
+    }
+    assert!(BUILT.get()[0] >= 2, "{:?}", BUILT.get());
+    let errors = crate::trace::validate_worker(s.allocation_history(), &s.buffers(), false);
+    assert!(errors.is_empty(), "{errors:?}");
+}
+
 /// `n` short records, the ids of seven digits, each followed by `spaces` spaces
 fn short_records(rng: &mut Rng, n: usize, spaces: usize) -> Vec<u8> {
     let mut v = Vec::new();

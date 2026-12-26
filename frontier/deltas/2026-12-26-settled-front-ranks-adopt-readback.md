@@ -26,8 +26,12 @@ evidence: `evidence` branch at cc4476ae5801453a1952c7dfad83e2ebe0e7a74c, settled
 
 **Predictions.** Missed, all on the good side: x1 at 6 threads (0.933 against 0.98), x1 at 4 (0.917 against 0.94 to 0.98), and memory (at most 1.07 against up to 1.17, so the verdict is ACCEPT and not WEIGH MEMORY). `text` read slightly under its range. x1 at 16 threads read above its range, for the reason given. The rest held.
 
-**What stays open.** `random` at 2 threads was not in this run. CI's bench must show it with the feature on before #4027 merges. How this composes with #3923's pool from 8 threads is not measured on the i9, and the two results must not be multiplied.
+**CI's bench then found a loss this run could not see.** At ee3697ee, with the feature on by default (EPYC 9V74, 10 rounds), `random` is level at 2 threads, 0.992 [0.968, 1.018], but `runs` is 6.5% [4.0, 9.1], 8.0% [3.6, 12.7] and 7.1% [5.0, 9.2] slower at 1, 2 and 4 threads. That is past PERFORMANCE-POLICY section 2 rule 3. CI's `runs` is half the size of the i9's, and its only large block has 254,432 rows against a bound of 900,000. Its literals are 5.0% of the bound and 17.8% of its rows. The check for short blocks looked only from 8% of the bound, so the front read the whole block and the kernel then refused it. The i9's file has 505,000 rows there, which the check caught.
 
-**What's next.** `settled-ranks` joins the defaults in #4027, at a new head with its own review, full CI and CI's bench.
+**Repair.** Every block the streaming routes ask about is now sampled, whatever its share of literals. The 16% limit is unchanged. On a 4-CPU VM with CI's file, `runs` goes from 1.083, 1.061 and 1.063 of the build without the feature to 1.001 [0.988, 1.014], 1.001 [0.988, 1.015] and 0.986 [0.972, 1.000] at 1, 2 and 4 threads (80 rounds). Wikidata x1 pays 0.19% more instructions, 2,772 M against 2,767 M, where the feature saves 7%. In a sweep of `runs`, `text`, `records` and Wikidata cut to 70,000 to 890,000 rows, only two `text` blocks, of 610,000 and 679,000 rows, are still read and then refused, once in their file.
+
+**What stays open.** The i9 has not run the repaired source; its Wikidata cells carry over only as far as that 0.19% allows. How this composes with #3923's pool from 8 threads is not measured on the i9, and the two results must not be multiplied.
+
+**What's next.** `settled-ranks` joins the defaults in #4027, at the repaired head with its own review, full CI and CI's bench.
 
 incidents: none

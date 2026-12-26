@@ -23,9 +23,6 @@ const MIN_SHARE: usize = 25;
 /// is known only near its end. The bitmaps give the count before the runs are read and before
 /// the queues' buffer is touched. (Chosen on `runs`, whose one large block has 17.7%.)
 const MAX_LITERALS: usize = 16;
-/// The literals, per 100 rows the block may have, from which its rows are estimated where asked: a
-/// block with fewer is past `MAX_LITERALS` only if it has fewer than half its bound
-const COUNT_FROM: usize = MAX_LITERALS / 2;
 
 /// Room beyond the block's length for a part-filled chunk of every byte. A small block's own length
 /// holds fewer chunks than it may have bytes in use (48 at 100,000 rows), and running out costs the
@@ -202,8 +199,14 @@ unsafe fn attempt(
     if literals * 100 > b.max_len * MAX_LITERALS || too_many_strips(b, literals, &r.lit, &r.one) {
         return None;
     }
-    if short && literals * 100 > b.max_len * COUNT_FROM && short_of_rows(b, literals, r) {
+    if short && short_of_rows(b, literals, r) {
         return None;
+    }
+    // Made only once a block is to be read (zeroed by the allocator, so only the pages the queues
+    // reach are touched): a file whose blocks are all declined above needs none
+    #[cfg(feature = "settled-ranks")]
+    if short && out.is_empty() {
+        *out = vec![0; ROOM];
     }
     front(b, syms, literals, r, out)
 }

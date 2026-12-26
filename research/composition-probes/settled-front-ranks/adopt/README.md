@@ -132,4 +132,5 @@ pass. NO GAIN: record it and leave the feature off.
 ## Result (26 December 2026)
 
 **ACCEPT**, at `0a90f489`. The readback, with the predictions it missed, is `frontier/deltas/2026-12-26-settled-front-ranks-adopt-readback.md`.
+One check in the source changed after it, for a loss on CI's smaller `runs` file; the readback says what and why.
 `settled-ranks` is a default from #4027 on, so at a later commit `run.sh` would build the same decoder twice: the run is defined by its pin.

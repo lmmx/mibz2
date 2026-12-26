@@ -677,7 +677,7 @@ pub(crate) fn decode_block_compact<I: bwt::InverseBwt>(
             Some((rows, _)) => {
                 s.ll = rows;
                 #[cfg(any(test, feature = "trace"))]
-                s.record_allocation(trace::OutputRoute::Runs, s.ll.len(), b.max_len, k);
+                s.record_allocation(trace::OutputRoute::Cells, s.ll.len(), b.max_len, k);
                 return finish(&s.ll, b.crc, k, out);
             }
             None => s.ll = ll,
@@ -765,10 +765,6 @@ fn queue_ranks<I: bwt::InverseBwt>(
             return false;
         }
         q.refused = PAUSE - 1;
-    }
-    if q.queues.is_empty() {
-        // zeroed by the allocator: only the pages the queues reach are ever touched
-        q.queues = vec![0; runs::ranks::ROOM];
     }
     let queued = runs::ranks::try_front(b, &mut q.ranks, &mut q.queues, k, true)
         .is_some_and(|n| n >= 65_536);
@@ -938,7 +934,8 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
                 #[cfg(any(test, feature = "trace"))]
                 {
                     let staged = s.ll.as_ptr() != ll_before;
-                    let route = trace::OutputRoute::Runs;
+                    // (in the ledger's terms: built in the kernel's own buffers, not in `tt`)
+                    let route = trace::OutputRoute::Cells;
                     s.record_owned(route, rows, b.max_len, k, Some(&out), staged);
                 }
                 let computed = computed?;
