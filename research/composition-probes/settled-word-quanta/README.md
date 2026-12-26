@@ -63,7 +63,10 @@ checks. The [compiled comparison](REUSE.md) puts NextZero
 first on training and OneElseFull first on held, adding
 +0.056 and +0.063 ms on the weaker held layout respectively.
 All four NextZero builds agree. The [follower census](FOLLOW.md)
-asks how far a single post-edit code determines a second one.
+finds 280,590 visits can share a preceding 128-byte copy
+on training. The [eleventh list](FOLLOW-PRICES.md) prices
+47 ways to check and carry that prediction. Many and Look8
+are selected to check the compiler cost of the added test.
 All work after submission leaves the i9 branch and decision
 rule fixed.
 

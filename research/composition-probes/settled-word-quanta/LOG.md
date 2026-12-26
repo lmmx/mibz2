@@ -3276,3 +3276,132 @@ band-sample observer on the development split and price the
 work of recognizing and consuming a neighbour without adding
 another scan. Independent review still pending on #4101 at
 2622ecdb078c. No new i9 attempt and no elapsed measurements.
+## F33b and prospective F33c, 12:19 UTC
+
+The two stock observers agree on every code, every edit and
+every band of the three development inputs. The follower
+reader initially reached c06 J 0345 before that sample had
+been written, so only read it after full observer success.
+On 776,661 grouped starts the first sample gets 303,673
+matches including 79,190 LONG followers. Both forecasts
+hold. Removing overlap leaves 264,221. Midpoint of the
+first band gets 321,443 including 85,340 LONGs and retains
+280,667. Midpoint of the biggest band gets 339,312, at a
+cost. The mode is under one-third better than first. No
+tournament required. The two external samples hit 2,086 of
+6,020 and 20,231 of 65,794, below training. All costs must
+include the first sample even if it does not fit the head.
+
+**F33c before tracing changed page boundaries.** For a
+single midpoint after a raw medium LONG, expect the greedy
+projection to be within 1% of 280,667. Expect to remove at
+least 75,000 grouped LONGs but to change exact suffix counts
+on at least one block. The number of CRC marks and content
+of every CRC tile must stay unchanged even if the mark moves
+to another exit slot. Recompute the unmodified route histogram
+on each block. Verify altered routes separately with a plain
+word-by-word walk. Count multiple followers only if every
+ID matches, no page crossing, no overlap, no mark suppressed.
+Use a limit on the combined length of at most 128. Never
+charge two credits for the same current visit. If the gain
+at free recognition and the old D / J path weights is under
+five instructions per original grouped LONG, stop designs
+requiring a six-instruction test at every LONG and look for
+cheaper transfer. No held selection.
+## F33c result and F34 prices before ranking, 12:25 UTC
+
+The [greedy reference](follow_reference.py) and the independent
+[grouped accounting](follow_walk.py) agree across layouts.
+Suppressing one follower in the original 128-byte space changes
+280,590 visits against the earlier 280,667 (−77), including
+82,440 LONGs and 81,421 fewer actual grouped heads. Every active
+training Program changes an exact suffix count. The path change
+before charging recognition corresponds to 6.973 / 7.144 issues
+per original grouped LONG. A fixed two-followers policy still
+clears five issues. The first sample, midpoint, end, largest band
+and last inserted band are distinct estimates. Use no empirical
+certificate of universal agreement.
+
+**F34 freeze.** Expect the best paid increment in the lower
+training layout between −0.15 and +0.05 ms. Expect selective
+sampling to beat unconditional preparation and at least one
+of the two-code families to lose against the single ID. Use
+the completed F18 Offset as the parent. Require the full block
+decision, exact path and paid output reads and polynomial counts
+to stay unchanged. Classify altered exact suffix lengths and
+call counts directly on the new pages. Charge each positive
+increase, no credit for reductions outside the grouped paths.
+Use 85% on the reduction in the D and J route instruction
+totals, plus the previously charged 0.10 miss per displaced
+grouped exit. Do not add the old 20.49 ordering cycles.
+The other ceiling gives full prior cost of a short and a
+LONG to each skipped visit. Cap realistic credit there.
+
+Charge every lookup and access to already-restored links
+at the cost-map's interleaved L1 / L2 / L3 rates for the
+actual link footprint. This is an optimistic scheduling
+assumption. Report a serial sensitivity with the unshared
+hop rate. Include formation at seal on rejected blocks,
+guard, width tests, copy, changed source layout, split and
+line movement, preparation of holes, comparisons on visited
+heads, marks and code reads, and new unpredictable outcomes
+at 0.60 misses per exposure or 1.00 adverse. Keep the
+90% / 125% aggregate stress. Price a test in every head of
+its intended class even if no prediction succeeds.
+
+Rank by the smaller training D / J increment, tie break by
+the other layout, then less added space and name. Compare
+at least 20 proposals. Choose the top two distinct safe
+consumer layouts even if negative within 0.20 ms when a
+real lowering check could resolve the gap. Add a third only
+if positive on both, within 0.02 ms of the best and exposing a
+different consumer. No build when positive recovery would
+require beating the ceiling. No new proposal based on held
+counts. Require positive complete and incremental savings
+in both splits and layouts after compiler charges to survive,
+and every checked field identical to its projection. No
+second i9 attempt. While cells are compiled, follow the
+remaining specific bottleneck exposed in this comparison.
+## F34 result and F35 precommit, 12:37 UTC
+
+[47 prices](FOLLOW-PRICES.md) and their
+[arithmetic check](results/f34/initial-audit.txt) select Many
+and Look8. The leader is −0.1274 ms on training D, in range.
+Selective sampling beats Index. Both two-code families
+lose to it. No third qualifies. Sixteen would repeat the
+Many consumer. The first pass of the arithmetic checker
+assumed all path keys included a repetition count. Accept
+the direct two-part terminal keys and take their explicit
+cost. The data and ranking are unchanged.
+
+**F35 freeze before held counts and implementation.** Expect
+both to remain negative in both layouts and splits after
+lowering. Expect the weaker training increment for each to
+be between −0.70 and −0.05 ms. Expect the narrower filter
+to do fewer than 4,000 pairs of lookups and skip at least
+40,000 LONGs on held. Expect Look8 to skip 1.5 to 3 times
+as many total visits on held as Many. Require exact projected
+per-block visits and assignment counts in both code layouts,
+every approved path and every fallback, public API, all
+boundaries, x4 and all malformed inputs. Force near misses,
+page-final probes, joined lengths up to and including 128,
+empty aliases, already edited targets and transitions into
+continued words. No new unsafe.
+
+Replace the proposed consumer instruction count with the
+actual difference at the new path frequencies, counting all
+exits, entry or terminal changes, marks and continuations.
+No credit for new paths being cheaper than estimated except
+in place of a corresponding charge. Keep charges outside
+those paths, including the optimistic interleaved lookup
+assumption, and add any unbudgeted source work. Keep raw
+and corrected totals and serial-hop sensitivity. Positive
+increment and positive total required in every Wikidata
+cell with the same exactness and compiler guards as F23.
+No hardware retest. If this fails, quantify the cost of
+the branch or extra arithmetic that still remains. Follow
+the highest residual in the producer to consumer transfer.
+
+F32 AOT verification has now completed for all three.
+Portable PriorZero and the remaining debug check are still
+running. The price list precedes the first F35 decoder change.
