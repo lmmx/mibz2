@@ -16,6 +16,18 @@ export(src, "whole", "s10" if a.arm=="s10h" else a.arm)
 if a.arm == "w1":
     append(src, "src/open/interval_rle.rs", "w1_tests.rs")
     section="ordered_query_tests"
+elif a.arm in ("d04","d02"):
+    import terminal_shadow
+    from build import OSF,HERE
+    terminal_shadow.install(src,change,append,test=True)
+    file=src/"src/open.rs"
+    body=file.read_text().rstrip()
+    assert body.endswith("}")
+    file.write_text(body[:-1]+(HERE/"terminal_columns.rs").read_text()+"}\n")
+    checks=(HERE/"terminal_checks.rs").read_text().replace("RECORD","4" if a.arm=="d04" else "8")
+    with (src/(OSF[:-3]+"/terminal.rs")).open("a") as f:
+        f.write("\n"+checks)
+    section="rank_prefix_tests"
 elif a.arm in ("l14","l17"):
     import one_pass
     one_pass.tests(src,change,append)
