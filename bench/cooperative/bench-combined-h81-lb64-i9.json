@@ -1,0 +1,100 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--combined-h81-s-lb64-i9",
+  "investigation_budget_seconds": 4800,
+  "roles": {
+    "baseline": "a60552acc7deef25c68515f50932acc87cb3634f",
+    "candidate": "a60552acc7deef25c68515f50932acc87cb3634f"
+  },
+  "question": "Does combining H81 (ported past #4027, keeping W1/positioned path and dropping S) with LB64 (compute::<false> synergy) shorten fresh Wikidata x4 decode_parallel at ten threads on the i9-10900K in both D and J layouts, and does LB64 still add a gain over H81 alone?",
+  "decision_rule": "One attempt, 3 batches x 32 paired rounds (96 per layout, 192 pooled), 1 discarded warmup per batch, no retries. Require complete verified grid, matching x4 output (838,800,784 B) and median peak RSS ratio <= 1.05. ADMIT combined (H81+LB64) for runtime-dispatch study if comb-aot/stock-aot geomean < 1 in both D and J with pooled upper 95% CI < 1, AND comb-aot/h81-aot geomean < 1 in both D and J with pooled upper 95% CI < 1, and no secondary guard loses > 5%. ADMIT H81 alone if h81-aot/stock-aot clears in both D and J while comb-aot/h81-aot does not. Otherwise STOP. Record h06 (distinct c06) ratio explicitly.",
+  "note": "Matched AOT builds (+avx2,+pclmulqdq,+sse4.1,+ssse3, safe_arch =0.7.4) from immutable master a60552ac + SHA-256-verified patches under research/composition-probes/combined-h81-s-lb64-i9/patches/. Zero new unsafe code. No queue row or ready signal in this PR; a separate authorized queue-only PR follows independent exact-head review.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "target_features": "-C target-feature=+avx2,+pclmulqdq,+sse4.1,+ssse3",
+  "prediction": {
+    "default": {
+      "reference_api_ms": 125.7675,
+      "comb_vs_stock_aot_ratio": 0.9694,
+      "comb_vs_stock_aot_saving_ms": 3.85,
+      "h81_vs_stock_aot_ratio": 0.9795,
+      "comb_vs_h81_aot_ratio": 0.9896,
+      "note": "60% wall translation of measured Callgrind U savings (-5.099% / -3.424% / -1.734%); range 0.955-0.990 for combined"
+    },
+    "jcc32": {
+      "reference_api_ms": 125.7675,
+      "comb_vs_stock_aot_ratio": 0.972,
+      "comb_vs_stock_aot_saving_ms": 3.52,
+      "h81_vs_stock_aot_ratio": 0.9795,
+      "comb_vs_h81_aot_ratio": 0.9923,
+      "note": "60% wall translation of measured Callgrind U savings (-4.660% / -3.415% / -1.289%); range 0.955-0.990 for combined"
+    }
+  },
+  "sources": {
+    "research/composition-probes/combined-h81-s-lb64-i9/patches/safe-arch-lock.patch": "c6d761cd4c7bdfc94ac02429a02ff286e8354204dce2b16e5c37e580ad8dd928",
+    "research/composition-probes/combined-h81-s-lb64-i9/patches/h81-4027-aot.patch": "3552f19c892d143e9e6d44dc61cd651b919d1c08d54f01a24c85f89f048b91ea",
+    "research/composition-probes/combined-h81-s-lb64-i9/patches/combined-h81-lb64.patch": "652afb51e341d747851f50002f8a08e17c93658d4a049f17afdb0b131e0eed89",
+    "research/composition-probes/combined-h81-s-lb64-i9/i9/inputs.py": "b0d0daaf7fb8617d0b472ef57e6412c6498b0b14d90b4e5414e1128f89c43b6b",
+    "research/composition-probes/combined-h81-s-lb64-i9/i9/validate.py": "c61b4df84b4e329c098d508181fcd93245f86b12086be7036a7b2240e5fbfda2"
+  },
+  "batches": 3,
+  "rounds_per_batch": 32,
+  "warmups": 1,
+  "batch_seconds": 1800,
+  "budget_seconds": 4800,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-aot-D@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh",
+      "h81-aot-D@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh",
+      "comb-aot-D@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh",
+      "stock-aot-J@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh",
+      "h81-aot-J@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh",
+      "comb-aot-J@research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/composition-probes/combined-h81-s-lb64-i9/i9/child.sh": "c4ebc8808edf1d97e80497c1968cf6aabd1fddaa326d998b3764d9cf18022e26"
+    }
+  }
+}

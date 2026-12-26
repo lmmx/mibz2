@@ -1,0 +1,43 @@
+Exactness verification summary (base: a60552acc7deef25c68515f50932acc87cb3634f)
+Compiler: rustc 1.99.1 (58cf8f9c3 2026-10-13), cargo 1.99.1 (5f94df478 2026-08-27)
+Valgrind: valgrind-3.22.0 (--cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,8,64)
+
+Corpora SHA-256:
+  wiki.bz2  82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  (431 blocks, 209,700,196 bytes)
+  wiki.raw  3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+  x4.bz2    0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e  (4 x wiki.bz2, 838,800,784 bytes)
+  h06.bz2   0b33ed223416946cc086ec44be91cea7acc9a8afa1aa119670ea6d884bc7ee69  (142 distinct c06 blocks, 122,400,000 bytes)
+  h06.raw   a9ba1a83d73c0844342c7aa369b6cd30a3b6a5f62d0f08a53f465355360b8db3
+
+12 isolated probe binaries (all 12 distinct SHA-256):
+  stock-D, stock-J         (ordinary release)
+  w1-D, w1-J               (ordinary release, H81 W1 step alone)
+  s-D, s-J                 (ordinary release, S alone)
+  h81-D, h81-J             (ordinary release, H81 with #4027 rle_meta.enabled guard)
+  h81_aot-D, h81_aot-J     (+avx2,+pclmulqdq,+sse4.1,+ssse3, safe_arch =0.7.4 declared unused)
+  h81_lb64-D, h81_lb64-J   (+avx2,+pclmulqdq,+sse4.1,+ssse3, safe_arch =0.7.4, H81 + LB64)
+Plus matched baseline:
+  stock_aot-D, stock_aot-J (+avx2,+pclmulqdq,+sse4.1,+ssse3, safe_arch =0.7.4 declared unused)
+
+Every one of the 12 binaries passed:
+  - decode_parallel(10): wiki (fnv 7e03818a3b10adaa, 209,700,196 B), h06 (fnv b979f4c3cf71e48b, 122,400,000 B), x4 (838,800,784 B)
+  - decode_parallel(10): all 6 guard corpora (onebyte, pattern, random, records, runs, text) exact vs bzip2 -dc
+  - #4027 reader routes (BzReader::new, BzReader::parallel(4), mibz2::decode): wiki, h06, runs exact
+  - 716-case deterministic malformed/boundary differential vs stock-D (697 ERR, 19 OK) on both decode_parallel(10) and decode
+
+Single-worker probe exactness (all 14 binaries including stock_aot-D/J):
+  - wiki: 431/431 blocks, 233/233 Programs accepted, fnv=7e03818a3b10adaa
+  - h06:  142/142 blocks, 136/136 Programs accepted, fnv=b979f4c3cf71e48b
+
+Full library test suite on h81_lb64 (taskset -c 0-3, RUSTFLAGS=+avx2,+pclmulqdq,+sse4.1,+ssse3):
+  - D: 351 passed, 0 failed, 7 ignored; wikidata_x4_programs_accepted: 838,800,784 B, 932 programs accepted
+  - J: 351 passed, 0 failed, 7 ignored; wikidata_x4_programs_accepted: 838,800,784 B, 932 programs accepted
+
+LB64 certification & overflow counts (Callgrind call counts on h81_lb64-D):
+  - wiki: begin=233, finish=233, reconstruct=0, redirect=233, settled::prepare=219, settled::emit=219 (94.0%), spell_inline_long_avx2 pages=10,238 (down from ~115,338)
+  - h06:  begin=136, finish=136, reconstruct=0, redirect=136, settled::prepare=4,   settled::emit=4   (2.9%),  spell_inline_long_avx2 pages=112,369
+
+Patch SHA-256 (clean over a60552acc7deef25c68515f50932acc87cb3634f, no probe hooks, 0 added unsafe lines):
+  safe-arch-lock.patch     c6d761cd4c7bdfc94ac02429a02ff286e8354204dce2b16e5c37e580ad8dd928
+  h81-4027-aot.patch       3552f19c892d143e9e6d44dc61cd651b919d1c08d54f01a24c85f89f048b91ea
+  combined-h81-lb64.patch  652afb51e341d747851f50002f8a08e17c93658d4a049f17afdb0b131e0eed89
