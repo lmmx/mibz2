@@ -1,0 +1,160 @@
+
+=== x4_10w_base_w40 (target/census/x4_10w_base_w40.jsonl) ===
+Summary: c1=False window=40 workers=10 blocks=1724
+  Routes: rank_prog=928 prog=4 fallback=600 small=192
+  Sync:   waits=130 notify_all=1880 notify_one=0 direct_front_hits=0
+  Peak:   pending=39 pending_live=6.90 MB pending_cap=34.33 MB free=44
+  Handoff: p2f_diff=1374/1724 (79.7%), open=678/928 (73.1%)
+           p2f_diff tape_live=197.73 MB, tape_cap=1038.25 MB, direct_front_eligible=156
+  Open block stats (n=928):
+    out_bytes: min=898,817 med=899,985 max=900,000 sum=835.17 MB
+    m (rows):  min=65,112 med=101,980 max=231,600
+    ns (strips): min=1,413 med=3,444 max=5,264
+    syms_len:  med=94.2 KiB max=195.1 KiB
+    rle_len:   med=1390.9 KiB max=1390.9 KiB
+    tape_len:  med=260.5 KiB max=501.0 KiB
+    plan_us:   med=2024 p90=17575 max=56959 (CV=1.04)
+    finish_us: med=1125 p90=13307 max=29234 (CV=1.45)
+  Small blocks (n=192): total_out=1,860 B (0.0002%), total_tape_cap=173.68 MB
+
+  OutQ16 chunk occupancy (928 Open blocks, avg 86.0 active bytes/blk):
+    Shipped (1008/1024): 160,228 chunks (172.7/blk), 328.15 MB alloc (345.3 KiB/blk) vs 210.95 MB payload (222.0 KiB/blk) -> 1.556x
+    Single-chunk active bytes: 51,368/79,784 (64.4%)
+    Last-chunk occupancy hist: {'1..=16': 10696, '17..=32': 7228, '33..=64': 8000, '65..=128': 8132, '129..=256': 9816, '257..=512': 15240, '513..=1008': 20672}
+    Uniform stride bytes (per Open blk / total MB):
+       112/ 128 ( 256 B):  266.0 KiB/blk (252.82 MB,  -79.3 KiB/blk), refills=907,792
+       240/ 256 ( 512 B):  263.5 KiB/blk (250.36 MB,  -81.9 KiB/blk), refills=409,208
+       496/ 512 (1024 B):  285.6 KiB/blk (271.39 MB,  -59.7 KiB/blk), refills=185,244
+      1008/1024 (2048 B):  345.3 KiB/blk (328.15 MB,   +0.0 KiB/blk), refills=80,444
+    Two-tier (1st chunk S1, rest 1008/1024):
+      1st  48/ 64 ( 128 B) + 1008/1024:  307.4 KiB/blk (292.07 MB,  -38.0 KiB/blk), extra_refills=30,464
+      1st 112/128 ( 256 B) + 1008/1024:  296.7 KiB/blk (281.91 MB,  -48.7 KiB/blk), extra_refills=22,628
+      1st 240/256 ( 512 B) + 1008/1024:  296.0 KiB/blk (281.24 MB,  -49.4 KiB/blk), extra_refills=16,112
+      1st 496/512 (1024 B) + 1008/1024:  305.7 KiB/blk (290.52 MB,  -39.6 KiB/blk), extra_refills=8,316
+    FlatQ16 exact (+16 guard/byte):  224.7 KiB/blk (213.50 MB, -120.6 KiB/blk), refills=0
+
+  Mean per-worker active footprint (Open block, KiB):
+    syms=104.3  OutQ16=345.3  FlatSlice~=138.2  edges=444.0  tape=289.6  other=155.1
+    Plan active = 1476.4 KiB (1.44 MiB)
+    + plain dst = 878.9 KiB -> TOTAL = 2.30 MiB/worker (vs 2.00 MiB/w @ 10W, 2.50 MiB/w @ 8W!)
+    + C2 32 KiB =   32.0 KiB -> TOTAL = 1.47 MiB/worker (HEADROOM: +539.6 KiB/w!)
+
+=== x4_10w_c1_w40 (target/census/x4_10w_c1_w40.jsonl) ===
+Summary: c1=True window=40 workers=10 blocks=1724
+  Routes: rank_prog=928 prog=4 fallback=600 small=192
+  Sync:   waits=146 notify_all=823 notify_one=73 direct_front_hits=159
+  Peak:   pending=38 pending_live=6.58 MB pending_cap=33.67 MB free=34
+  Handoff: p2f_diff=1374/1724 (79.7%), open=672/928 (72.4%)
+           p2f_diff tape_live=198.52 MB, tape_cap=1072.66 MB, direct_front_eligible=159
+  Open block stats (n=928):
+    out_bytes: min=898,817 med=899,985 max=900,000 sum=835.17 MB
+    m (rows):  min=65,112 med=101,980 max=231,600
+    ns (strips): min=1,413 med=3,444 max=5,264
+    syms_len:  med=94.2 KiB max=195.1 KiB
+    rle_len:   med=1390.9 KiB max=1390.9 KiB
+    tape_len:  med=263.0 KiB max=501.0 KiB
+    plan_us:   med=1926 p90=17995 max=52586 (CV=1.10)
+    finish_us: med=1126 p90=13242 max=41082 (CV=1.58)
+  Small blocks (n=192): total_out=1,860 B (0.0002%), total_tape_cap=173.82 MB
+
+  OutQ16 chunk occupancy (928 Open blocks, avg 86.0 active bytes/blk):
+    Shipped (1008/1024): 160,228 chunks (172.7/blk), 328.15 MB alloc (345.3 KiB/blk) vs 210.95 MB payload (222.0 KiB/blk) -> 1.556x
+    Single-chunk active bytes: 51,368/79,784 (64.4%)
+    Last-chunk occupancy hist: {'1..=16': 10696, '17..=32': 7228, '33..=64': 8000, '65..=128': 8132, '129..=256': 9816, '257..=512': 15240, '513..=1008': 20672}
+    Uniform stride bytes (per Open blk / total MB):
+       112/ 128 ( 256 B):  266.0 KiB/blk (252.82 MB,  -79.3 KiB/blk), refills=907,792
+       240/ 256 ( 512 B):  263.5 KiB/blk (250.36 MB,  -81.9 KiB/blk), refills=409,208
+       496/ 512 (1024 B):  285.6 KiB/blk (271.39 MB,  -59.7 KiB/blk), refills=185,244
+      1008/1024 (2048 B):  345.3 KiB/blk (328.15 MB,   +0.0 KiB/blk), refills=80,444
+    Two-tier (1st chunk S1, rest 1008/1024):
+      1st  48/ 64 ( 128 B) + 1008/1024:  307.4 KiB/blk (292.07 MB,  -38.0 KiB/blk), extra_refills=30,464
+      1st 112/128 ( 256 B) + 1008/1024:  296.7 KiB/blk (281.91 MB,  -48.7 KiB/blk), extra_refills=22,628
+      1st 240/256 ( 512 B) + 1008/1024:  296.0 KiB/blk (281.24 MB,  -49.4 KiB/blk), extra_refills=16,112
+      1st 496/512 (1024 B) + 1008/1024:  305.7 KiB/blk (290.52 MB,  -39.6 KiB/blk), extra_refills=8,316
+    FlatQ16 exact (+16 guard/byte):  224.7 KiB/blk (213.50 MB, -120.6 KiB/blk), refills=0
+
+  Mean per-worker active footprint (Open block, KiB):
+    syms=104.3  OutQ16=345.3  FlatSlice~=138.2  edges=444.0  tape=290.9  other=155.1
+    Plan active = 1477.8 KiB (1.44 MiB)
+    + plain dst = 878.9 KiB -> TOTAL = 2.30 MiB/worker (vs 2.00 MiB/w @ 10W, 2.50 MiB/w @ 8W!)
+    + C2 32 KiB =   32.0 KiB -> TOTAL = 1.47 MiB/worker (HEADROOM: +538.2 KiB/w!)
+
+=== x4_10w_c1_w20 (target/census/x4_10w_c1_w20.jsonl) ===
+Summary: c1=True window=20 workers=10 blocks=1724
+  Routes: rank_prog=928 prog=4 fallback=600 small=192
+  Sync:   waits=636 notify_all=1426 notify_one=226 direct_front_hits=239
+  Peak:   pending=19 pending_live=3.73 MB pending_cap=17.41 MB free=22
+  Handoff: p2f_diff=1300/1724 (75.4%), open=627/928 (67.6%)
+           p2f_diff tape_live=190.89 MB, tape_cap=1088.43 MB, direct_front_eligible=239
+  Open block stats (n=928):
+    out_bytes: min=898,817 med=899,985 max=900,000 sum=835.17 MB
+    m (rows):  min=65,112 med=101,980 max=231,600
+    ns (strips): min=1,413 med=3,444 max=5,264
+    syms_len:  med=94.2 KiB max=195.1 KiB
+    rle_len:   med=1390.9 KiB max=1390.9 KiB
+    tape_len:  med=263.0 KiB max=501.0 KiB
+    plan_us:   med=1491 p90=11564 max=43196 (CV=1.18)
+    finish_us: med=1107 p90=9888 max=25771 (CV=1.42)
+  Small blocks (n=192): total_out=1,860 B (0.0002%), total_tape_cap=174.23 MB
+
+  OutQ16 chunk occupancy (928 Open blocks, avg 86.0 active bytes/blk):
+    Shipped (1008/1024): 160,228 chunks (172.7/blk), 328.15 MB alloc (345.3 KiB/blk) vs 210.95 MB payload (222.0 KiB/blk) -> 1.556x
+    Single-chunk active bytes: 51,368/79,784 (64.4%)
+    Last-chunk occupancy hist: {'1..=16': 10696, '17..=32': 7228, '33..=64': 8000, '65..=128': 8132, '129..=256': 9816, '257..=512': 15240, '513..=1008': 20672}
+    Uniform stride bytes (per Open blk / total MB):
+       112/ 128 ( 256 B):  266.0 KiB/blk (252.82 MB,  -79.3 KiB/blk), refills=907,792
+       240/ 256 ( 512 B):  263.5 KiB/blk (250.36 MB,  -81.9 KiB/blk), refills=409,208
+       496/ 512 (1024 B):  285.6 KiB/blk (271.39 MB,  -59.7 KiB/blk), refills=185,244
+      1008/1024 (2048 B):  345.3 KiB/blk (328.15 MB,   +0.0 KiB/blk), refills=80,444
+    Two-tier (1st chunk S1, rest 1008/1024):
+      1st  48/ 64 ( 128 B) + 1008/1024:  307.4 KiB/blk (292.07 MB,  -38.0 KiB/blk), extra_refills=30,464
+      1st 112/128 ( 256 B) + 1008/1024:  296.7 KiB/blk (281.91 MB,  -48.7 KiB/blk), extra_refills=22,628
+      1st 240/256 ( 512 B) + 1008/1024:  296.0 KiB/blk (281.24 MB,  -49.4 KiB/blk), extra_refills=16,112
+      1st 496/512 (1024 B) + 1008/1024:  305.7 KiB/blk (290.52 MB,  -39.6 KiB/blk), extra_refills=8,316
+    FlatQ16 exact (+16 guard/byte):  224.7 KiB/blk (213.50 MB, -120.6 KiB/blk), refills=0
+
+  Mean per-worker active footprint (Open block, KiB):
+    syms=104.3  OutQ16=345.3  FlatSlice~=138.2  edges=444.0  tape=296.9  other=155.1
+    Plan active = 1483.8 KiB (1.45 MiB)
+    + plain dst = 878.9 KiB -> TOTAL = 2.31 MiB/worker (vs 2.00 MiB/w @ 10W, 2.50 MiB/w @ 8W!)
+    + C2 32 KiB =   32.0 KiB -> TOTAL = 1.48 MiB/worker (HEADROOM: +532.2 KiB/w!)
+
+=== x4_10w_c1_w16 (target/census/x4_10w_c1_w16.jsonl) ===
+Summary: c1=True window=16 workers=10 blocks=1724
+  Routes: rank_prog=928 prog=4 fallback=600 small=192
+  Sync:   waits=854 notify_all=1439 notify_one=263 direct_front_hits=267
+  Peak:   pending=15 pending_live=3.77 MB pending_cap=13.80 MB free=20
+  Handoff: p2f_diff=1315/1724 (76.3%), open=638/928 (68.8%)
+           p2f_diff tape_live=190.70 MB, tape_cap=1118.63 MB, direct_front_eligible=267
+  Open block stats (n=928):
+    out_bytes: min=898,817 med=899,985 max=900,000 sum=835.17 MB
+    m (rows):  min=65,112 med=101,980 max=231,600
+    ns (strips): min=1,413 med=3,444 max=5,264
+    syms_len:  med=94.2 KiB max=195.1 KiB
+    rle_len:   med=1390.9 KiB max=1390.9 KiB
+    tape_len:  med=261.0 KiB max=501.0 KiB
+    plan_us:   med=1435 p90=9851 max=44632 (CV=1.19)
+    finish_us: med=1096 p90=9060 max=25335 (CV=1.38)
+  Small blocks (n=192): total_out=1,860 B (0.0002%), total_tape_cap=175.12 MB
+
+  OutQ16 chunk occupancy (928 Open blocks, avg 86.0 active bytes/blk):
+    Shipped (1008/1024): 160,228 chunks (172.7/blk), 328.15 MB alloc (345.3 KiB/blk) vs 210.95 MB payload (222.0 KiB/blk) -> 1.556x
+    Single-chunk active bytes: 51,368/79,784 (64.4%)
+    Last-chunk occupancy hist: {'1..=16': 10696, '17..=32': 7228, '33..=64': 8000, '65..=128': 8132, '129..=256': 9816, '257..=512': 15240, '513..=1008': 20672}
+    Uniform stride bytes (per Open blk / total MB):
+       112/ 128 ( 256 B):  266.0 KiB/blk (252.82 MB,  -79.3 KiB/blk), refills=907,792
+       240/ 256 ( 512 B):  263.5 KiB/blk (250.36 MB,  -81.9 KiB/blk), refills=409,208
+       496/ 512 (1024 B):  285.6 KiB/blk (271.39 MB,  -59.7 KiB/blk), refills=185,244
+      1008/1024 (2048 B):  345.3 KiB/blk (328.15 MB,   +0.0 KiB/blk), refills=80,444
+    Two-tier (1st chunk S1, rest 1008/1024):
+      1st  48/ 64 ( 128 B) + 1008/1024:  307.4 KiB/blk (292.07 MB,  -38.0 KiB/blk), extra_refills=30,464
+      1st 112/128 ( 256 B) + 1008/1024:  296.7 KiB/blk (281.91 MB,  -48.7 KiB/blk), extra_refills=22,628
+      1st 240/256 ( 512 B) + 1008/1024:  296.0 KiB/blk (281.24 MB,  -49.4 KiB/blk), extra_refills=16,112
+      1st 496/512 (1024 B) + 1008/1024:  305.7 KiB/blk (290.52 MB,  -39.6 KiB/blk), extra_refills=8,316
+    FlatQ16 exact (+16 guard/byte):  224.7 KiB/blk (213.50 MB, -120.6 KiB/blk), refills=0
+
+  Mean per-worker active footprint (Open block, KiB):
+    syms=104.3  OutQ16=345.3  FlatSlice~=138.2  edges=444.0  tape=292.4  other=155.1
+    Plan active = 1479.3 KiB (1.44 MiB)
+    + plain dst = 878.9 KiB -> TOTAL = 2.30 MiB/worker (vs 2.00 MiB/w @ 10W, 2.50 MiB/w @ 8W!)
+    + C2 32 KiB =   32.0 KiB -> TOTAL = 1.48 MiB/worker (HEADROOM: +536.7 KiB/w!)

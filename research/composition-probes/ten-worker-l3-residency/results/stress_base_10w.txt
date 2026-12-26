@@ -1,0 +1,21 @@
+01_empty.bz2	direct: ok len=0 fnv=cbf29ce484222325 fb=true	par: ok len=0 fnv=cbf29ce484222325
+02_one_byte.bz2	direct: ok len=1 fnv=af64174c860250cc fb=false	par: ok len=1 fnv=af64174c860250cc
+03_tiny_4b.bz2	direct: ok len=4 fnv=ce81dce90ee1e688 fb=false	par: ok len=4 fnv=ce81dce90ee1e688
+04_rle1_gt900k.bz2	direct: ok len=3000000 fnv=7b494bd3d8b6861d fb=false	par: ok len=3000000 fnv=7b494bd3d8b6861d
+05_runs_multi.bz2	direct: ok len=1798300 fnv=6fe16d76b8fac05b fb=false	par: ok len=1798300 fnv=6fe16d76b8fac05b
+06_random_2mb.bz2	direct: ok len=2000000 fnv=2d3f5d82ec5fbd5c fb=false	par: ok len=2000000 fnv=2d3f5d82ec5fbd5c
+07_records_3mb.bz2	direct: ok len=3060890 fnv=a3fca4ab53755cc6 fb=false	par: ok len=3060890 fnv=a3fca4ab53755cc6
+08_pattern_l1.bz2	direct: ok len=2240000 fnv=849ac1515ebd5525 fb=false	par: ok len=2240000 fnv=849ac1515ebd5525
+09_pattern_l9.bz2	direct: ok len=2240000 fnv=849ac1515ebd5525 fb=false	par: ok len=2240000 fnv=849ac1515ebd5525
+10_concat_mixed.bz2	direct: ok len=8060891 fnv=1accaf728555405c fb=false	par: ok len=8060891 fnv=1accaf728555405c
+11_rle_boundary.bz2	direct: ok len=2043984 fnv=2e46800019eeef24 fb=false	par: ok len=2043984 fnv=2e46800019eeef24
+12_tile_edge.bz2	direct: ok len=131072 fnv=f5293b1c543746e6 fb=false	par: ok len=131072 fnv=f5293b1c543746e6
+13_tiny_concat32.bz2	direct: ok len=128 fnv=5365c2266158b5f5 fb=false	par: ok len=128 fnv=5365c2266158b5f5
+14_uniform_mod.bz2	direct: ok len=500000 fnv=e65d41a53d446371 fb=false	par: ok len=500000 fnv=e65d41a53d446371
+90_empty_file.bz2	direct: err kind=Empty block=None bit=Some(0)	par: err kind=Empty block=None bit=Some(0)
+91_bad_magic.bz2	direct: err kind=BadBlockMagic block=Some(0) bit=Some(32)	par: err kind=BadBlockMagic block=Some(0) bit=Some(32)
+92_truncated_mid.bz2	direct: err kind=Truncated block=Some(1) bit=Some(1879)	par: err kind=Truncated block=Some(1) bit=Some(1879)
+93_corrupt_mid.bz2	direct: err kind=BadBlockMagic block=Some(1) bit=Some(1879)	par: err kind=BadBlockMagic block=Some(1) bit=Some(1879)
+94_corrupt_stream_crc.bz2	direct: err kind=StreamCrc { stored: 2266153400, computed: 2266153272 } block=Some(3) bit=Some(5591)	par: err kind=StreamCrc { stored: 2266153400, computed: 2266153272 } block=Some(3) bit=Some(5591)
+95_trailing_garbage.bz2	direct: err kind=TrailingData block=None bit=Some(5672)	par: err kind=TrailingData block=None bit=Some(5672)
+96_bad_level.bz2	direct: err kind=NotBz2 block=None bit=Some(0)	par: err kind=NotBz2 block=None bit=Some(0)

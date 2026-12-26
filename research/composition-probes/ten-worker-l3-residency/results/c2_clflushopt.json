@@ -1,0 +1,16 @@
+[
+  {
+    "label": "c2_clflushopt",
+    "geom": "2M_10w",
+    "ll": "2097152,16,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3069617409,
+    "Dr": 592150411,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3701991,
+    "DLmw": 7233967,
+    "ILmr": 234225,
+    "Dw": 416449490
+  }
+]

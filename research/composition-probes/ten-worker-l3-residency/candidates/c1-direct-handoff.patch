@@ -1,0 +1,152 @@
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -329,6 +329,8 @@
+     plans: Vec<Option<Plan>>,
+     pending: Vec<Option<Buffer>>,
+     free: Vec<Buffer>,
++    /// Number of workers currently blocked in `Condvar::wait`.
++    waiters: usize,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -346,35 +348,67 @@
+         self.moved.notify_all();
+     }
+ 
++    #[inline]
++    fn wake_locked(&self, st: &State<'a>) {
++        if st.waiters == 0 {
++            return;
++        }
++        if st.failed || st.need != 0 || st.front == st.pending.len() {
++            self.moved.notify_all();
++        } else {
++            let ready_finish = st.pending[st.front].is_some();
++            let ready_plan = st.next < st.pending.len() && st.next - st.front < self.window;
++            if ready_finish && ready_plan {
++                self.moved.notify_all();
++            } else if ready_finish || ready_plan {
++                self.moved.notify_one();
++            }
++        }
++    }
++
+     /// A ready finish takes precedence. When a long inversion holds the
+     /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    fn take(&self, local: &mut Option<Buffer>) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+             let i = st.front;
+             if st.failed || st.need != 0 || i == st.pending.len() {
++                if let Some(prev) = local.take() {
++                    st.free.push(prev);
++                }
+                 return None;
+             }
+             if st.pending[i].is_some() {
+                 let plan = st.plans[i].expect("buffer accompanies its plan");
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
++                    if let Some(prev) = local.take() {
++                        st.free.push(prev);
++                    }
+                     self.moved.notify_all();
+                     return None;
+                 }
++                if let Some(prev) = local.take() {
++                    st.free.push(prev);
++                }
+                 let buf = st.pending[i].take().unwrap();
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+                 st.tail = tail;
+                 st.front += 1;
+-                self.moved.notify_all();
++                self.wake_locked(&st);
+                 return Some(Work::Finish(buf, dst, plan.crc));
+             }
+             if st.next < st.pending.len() && st.next - i < self.window {
+                 let n = st.next;
+                 st.next += 1;
+-                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));
++                let buf = local
++                    .take()
++                    .unwrap_or_else(|| st.free.pop().unwrap_or_default());
++                return Some(Work::Plan(n, buf));
+             }
++            st.waiters += 1;
+             st = self.moved.wait(st).unwrap();
++            st.waiters -= 1;
+         }
+     }
+ 
+@@ -386,22 +420,45 @@
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        let mut local: Option<Buffer> = None;
++        while let Some(job) = self.take(&mut local) {
+             match job {
+                 Work::Plan(i, mut buf) => {
+                     let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
+-                    let mut st = self.state.lock().unwrap();
+-                    st.plans[i] = Some(plan);
+-                    st.pending[i] = Some(buf);
+-                    if i == st.front {
+-                        self.moved.notify_all();
++                    // Fast path: if this plan is at `st.front`, peel its destination under the
++                    // same lock and run `finish` immediately on this worker while `buf` is hot.
++                    let direct = {
++                        let mut st = self.state.lock().unwrap();
++                        st.plans[i] = Some(plan);
++                        if i == st.front && !st.failed && st.need == 0 {
++                            if plan.len > st.tail.len() {
++                                st.pending[i] = Some(buf);
++                                st.need = plan.len;
++                                self.moved.notify_all();
++                                return Some(());
++                            }
++                            let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
++                            st.tail = tail;
++                            st.front += 1;
++                            self.wake_locked(&st);
++                            Some((buf, dst))
++                        } else {
++                            st.pending[i] = Some(buf);
++                            None
++                        }
++                    };
++                    if let Some((buf, dst)) = direct {
++                        if buf.finish(dst, k)? != plan.crc {
++                            return None;
++                        }
++                        local = Some(buf);
+                     }
+                 }
+                 Work::Finish(buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
+-                    self.state.lock().unwrap().free.push(buf);
++                    local = Some(buf);
+                 }
+             }
+         }
+@@ -466,6 +523,7 @@
+             plans: vec![None; count],
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
++            waiters: 0,
+             failed: false,
+             need: 0,
+         }
+@@ -483,6 +541,7 @@
+             plans: self.plans,
+             pending: self.pending,
+             free: self.free,
++            waiters: 0,
+             failed: self.failed,
+             need: 0,
+         }

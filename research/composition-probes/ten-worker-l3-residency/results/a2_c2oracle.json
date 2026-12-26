@@ -1,0 +1,30 @@
+[
+  {
+    "label": "a2_c2oracle",
+    "geom": "2M_10w",
+    "ll": "2097152,16,64",
+    "stdout": "len=209700196 fnv=eba0b28b0c574ca1 fallback=false",
+    "Ir": 3016588262,
+    "Dr": 591834128,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3665734,
+    "DLmw": 863326,
+    "ILmr": 45836,
+    "Dw": 366017993
+  },
+  {
+    "label": "a2_c2oracle",
+    "geom": "2.5M_8w",
+    "ll": "2621440,20,64",
+    "stdout": "len=209700196 fnv=eba0b28b0c574ca1 fallback=false",
+    "Ir": 3016588262,
+    "Dr": 591834128,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3654453,
+    "DLmw": 358787,
+    "ILmr": 17128,
+    "Dw": 366017993
+  }
+]

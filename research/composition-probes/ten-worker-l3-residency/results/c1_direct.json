@@ -1,0 +1,16 @@
+[
+  {
+    "label": "c1_direct",
+    "geom": "2M_10w",
+    "ll": "2097152,16,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3070098780,
+    "Dr": 592626419,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3702147,
+    "DLmw": 7229741,
+    "ILmr": 232289,
+    "Dw": 416551645
+  }
+]

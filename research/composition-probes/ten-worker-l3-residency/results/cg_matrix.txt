@@ -1,0 +1,19 @@
+label             geom     Ir              Dr            Dw            DLmr(MBx4)  DLmw(MBx4)  ILmr     stdout
+base_master       2M_10w    3,070,166,265   592,470,223   416,558,811      947.76     1851.09  233,408  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+base_master       2.5M_8w   3,070,166,265   592,470,223   416,558,811      938.66     1343.65  123,340  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+base_master       4M_5w     3,070,168,530   592,470,711   416,559,087      935.19      983.40   13,786  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+base_master       16M_1w    3,070,168,578   592,470,727   416,559,087      934.22      887.99    5,036  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+a2_ctrl           2M_10w    3,019,311,590   592,382,230   366,136,399      947.11     1783.22  222,179  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+a2_ctrl           2.5M_8w   3,019,311,590   592,382,230   366,136,399      938.15     1289.15  114,080  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c1_direct         2M_10w    3,070,098,780   592,626,419   416,551,645      947.75     1850.81  232,289  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c2_clflushopt     2M_10w    3,069,617,409   592,150,411   416,449,490      947.71     1851.90  234,225  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c3_tier2_outq     2M_10w    3,086,229,876   597,041,890   422,999,613      947.37     1852.46  235,663  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c3_tier2_outq     2.5M_8w   3,086,229,876   597,041,890   422,999,613      938.54     1318.54  119,642  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c3_tier2_outq     16M_1w    3,086,232,207   597,042,399   422,999,889      934.25      887.75    5,081  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+a2_c3             2M_10w    3,035,375,484   596,953,252   372,577,459      946.48     1777.98  223,089  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+a2_c3             2.5M_8w   3,035,375,484   596,953,252   372,577,459      938.30     1267.95  111,915  len=209700196 fnv=7c8f9ec6cf35f47a fallback=false
+c2_oracle_32k     2M_10w    3,066,929,664   591,836,206   416,353,287      938.62      269.77   52,821  len=209700196 fnv=eba0b28b0c574ca1 fallback=false
+c2_oracle_32k     2.5M_8w   3,066,929,664   591,836,206   416,353,287      935.62      114.58   18,459  len=209700196 fnv=eba0b28b0c574ca1 fallback=false
+c2_oracle_32k     4M_5w     3,066,934,232   591,837,188   416,353,839      934.89       47.64    5,174  len=209700196 fnv=eba0b28b0c574ca1 fallback=false
+a2_c2oracle       2M_10w    3,016,588,262   591,834,128   366,017,993      938.43      221.01   45,836  len=209700196 fnv=eba0b28b0c574ca1 fallback=false
+a2_c2oracle       2.5M_8w   3,016,588,262   591,834,128   366,017,993      935.54       91.85   17,128  len=209700196 fnv=eba0b28b0c574ca1 fallback=false

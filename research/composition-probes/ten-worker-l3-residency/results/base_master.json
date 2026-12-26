@@ -1,0 +1,58 @@
+[
+  {
+    "label": "base_master",
+    "geom": "2M_10w",
+    "ll": "2097152,16,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3070166265,
+    "Dr": 592470223,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3702190,
+    "DLmw": 7230822,
+    "ILmr": 233408,
+    "Dw": 416558811
+  },
+  {
+    "label": "base_master",
+    "geom": "2.5M_8w",
+    "ll": "2621440,20,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3070166265,
+    "Dr": 592470223,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3666632,
+    "DLmw": 5248631,
+    "ILmr": 123340,
+    "Dw": 416558811
+  },
+  {
+    "label": "base_master",
+    "geom": "4M_5w",
+    "ll": "4194304,16,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3070168530,
+    "Dr": 592470711,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3653090,
+    "DLmw": 3841419,
+    "ILmr": 13786,
+    "Dw": 416559087
+  },
+  {
+    "label": "base_master",
+    "geom": "16M_1w",
+    "ll": "16777216,16,64",
+    "stdout": "len=209700196 fnv=7c8f9ec6cf35f47a fallback=false",
+    "Ir": 3070168578,
+    "Dr": 592470727,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3649314,
+    "DLmw": 3468722,
+    "ILmr": 5036,
+    "Dw": 416559087
+  }
+]

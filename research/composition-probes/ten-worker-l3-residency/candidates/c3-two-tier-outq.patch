@@ -1,0 +1,348 @@
+diff --git a/src/open/outq.rs b/src/open/outq.rs
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -30,6 +30,11 @@
+ pub(crate) const CHUNK: usize = 1008;
+ /// Power-of-2 chunk stride (ranks) on the shipped path
+ pub(crate) const STRIDE: usize = 1024;
++/// Two-tier `OutQ16` first chunk per active byte (`240` usable ranks in `512 B` = 8 cache lines).
++/// 64.4% of active byte queues on Wikidata fit in one chunk; overflow chunks use `CHUNK/STRIDE`.
++pub(crate) const FIRST_CHUNK: usize = 240;
++/// Power-of-2 sub-slot stride (ranks) for two-tier `OutQ16` (`STRIDE / FIRST_STRIDE == 4`).
++pub(crate) const FIRST_STRIDE: usize = 256;
+ /// Usable ranks per chunk on the `mtf-fold` path
+ #[cfg(feature = "mtf-fold")]
+ pub(super) const FOLD_CHUNK: usize = 1008;
+@@ -123,7 +128,7 @@
+     pub(crate) fn ranks(&self, out: &[u8], a: usize, len: usize) -> Vec<u32> {
+         let mut v = vec![0; len];
+         let h = self.heads.as_ref().expect("finished");
+-        ReaderOf::<CHUNK, STRIDE>::new(out, &self.spill, h, a).wire(&mut v, 0);
++        Tier2Reader::new(out, &self.spill, h, a).wire(&mut v, 0);
+         v
+     }
+ 
+@@ -1204,6 +1209,153 @@
+     }
+ }
+ 
++/// Two-tier queue reader: each byte's first chunk (`id == head`) holds `FIRST_CHUNK` ranks in a
++/// `2 * FIRST_STRIDE` byte (512 B) slot; every subsequent chunk holds `CHUNK` ranks in four
++/// contiguous sub-slots (`2 * STRIDE` = 2048 B). Hot-path `wire_with` is identical to `ReaderOf`.
++pub(super) struct Tier2Reader<'a> {
++    out: &'a [u8],
++    spill: &'a Spill,
++    head: u32,
++    a: usize,
++    st: CursorState<'a>,
++}
++
++#[cold]
++#[inline(never)]
++#[allow(clippy::too_many_arguments)]
++fn cursor_refill_tier2<'a>(
++    out: &'a [u8],
++    spill: &'a Spill,
++    head: u32,
++    a: usize,
++    mut id: u32,
++    mut at: usize,
++    read: u32,
++    mut epoch: u32,
++    mut cut: u32,
++) -> CursorState<'a> {
++    const SUB_BYTES: usize = 2 * FIRST_STRIDE;
++    while read == cut {
++        epoch += 1;
++        cut = spill.cuts.get(epoch as usize).map_or(u32::MAX, |c| c[a]);
++    }
++    let cap = if id == head { FIRST_CHUNK } else { CHUNK };
++    if at == cap {
++        id = spill.next[id as usize];
++        at = 0;
++    }
++    let cur_cap = if id == head { FIRST_CHUNK } else { CHUNK };
++    let take = (cur_cap - at).min((cut - read) as usize);
++    let base = id as usize * SUB_BYTES + 2 * at;
++    CursorState {
++        cur: &out[base..base + 2 * take],
++        id,
++        at_end: at + take,
++        read_end: read + take as u32,
++        epoch,
++        cut,
++    }
++}
++
++#[cold]
++#[inline(never)]
++fn wire_fwd_slow_tier2<'a>(
++    out: &'a [u8],
++    spill: &'a Spill,
++    head: u32,
++    a: usize,
++    mut st: CursorState<'a>,
++    mut dst: &mut [u32],
++    pack: u32,
++) -> CursorState<'a> {
++    while !dst.is_empty() {
++        if st.cur.is_empty() {
++            st = cursor_refill_tier2(
++                out,
++                spill,
++                head,
++                a,
++                st.id,
++                st.at_end,
++                st.read_end,
++                st.epoch,
++                st.cut,
++            );
++        }
++        let take = dst.len().min(st.cur.len() / 2);
++        let (src, rest) = st.cur.split_at(take * 2);
++        st.cur = rest;
++        let (now, drest) = dst.split_at_mut(take);
++        fill_fwd_overlap(now, src, pack | (st.epoch << 16));
++        dst = drest;
++    }
++    st
++}
++
++impl<'a> Tier2Reader<'a> {
++    #[inline(always)]
++    pub(super) fn new(out: &'a [u8], spill: &'a Spill, heads: &Heads, a: usize) -> Self {
++        const SUB_BYTES: usize = 2 * FIRST_STRIDE;
++        let head = heads.heads[a];
++        let cut = spill.cuts.first().map_or(u32::MAX, |c| c[a]);
++        let st = if head == NONE {
++            CursorState {
++                cur: &[],
++                id: head,
++                at_end: 0,
++                read_end: 0,
++                epoch: 0,
++                cut,
++            }
++        } else {
++            let mut epoch = 0u32;
++            let mut cur_cut = cut;
++            while cur_cut == 0 {
++                epoch += 1;
++                cur_cut = spill.cuts.get(epoch as usize).map_or(u32::MAX, |c| c[a]);
++            }
++            let take = FIRST_CHUNK.min(cur_cut as usize);
++            let base = head as usize * SUB_BYTES;
++            CursorState {
++                cur: &out[base..base + 2 * take],
++                id: head,
++                at_end: take,
++                read_end: take as u32,
++                epoch,
++                cut: cur_cut,
++            }
++        };
++        Tier2Reader {
++            out,
++            spill,
++            head,
++            a,
++            st,
++        }
++    }
++
++    #[inline(always)]
++    pub(super) fn wire(&mut self, dst: &mut [u32], pack: u32) {
++        let bytes_need = dst.len() * 2;
++        if bytes_need <= self.st.cur.len() {
++            let (src, rest) = self.st.cur.split_at(bytes_need);
++            self.st.cur = rest;
++            fill_fwd_overlap(dst, src, pack | (self.st.epoch << 16));
++        } else {
++            self.st = wire_fwd_slow_tier2(
++                self.out,
++                self.spill,
++                self.head,
++                self.a,
++                self.st,
++                dst,
++                pack,
++            );
++        }
++    }
++
++}
++
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -300,6 +300,8 @@
+     // what the queue store and the 16-bit ranks below rest on
+     const {
+         assert!(open::CHUNK + 16 <= open::STRIDE);
++        assert!(open::FIRST_CHUNK + 16 <= open::FIRST_STRIDE);
++        assert!(open::STRIDE % open::FIRST_STRIDE == 0);
+         assert!(LIMIT <= 16);
+         assert!(open::EPOCH == 1 << 16);
+     }
+@@ -350,7 +352,7 @@
+     let mut sout = strip0;
+     let strip_end = strip0.add(3 * strip_cap);
+ 
+-    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
++    let in_out = u32::try_from(dst.len() / (2 * open::FIRST_STRIDE)).ok()?;
+     let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
+     // (byte offsets: `dst` is not known to be aligned for `u16`)
+     let q = dst.as_mut_ptr();
+@@ -374,6 +376,10 @@
+     let litp = f.lit.as_ptr();
+     let onep = f.one.as_ptr();
+ 
++    const FIRST_CHUNK: u32 = open::FIRST_CHUNK as u32;
++    const FIRST_STRIDE: u32 = open::FIRST_STRIDE as u32;
++    const SUBS_BIG: u32 = STRIDE / FIRST_STRIDE;
++
+     // the `w` ranks from here, 1 to 16 of them, under byte `a`
+     macro_rules! queue {
+         ($a:expr, $w:expr) => {{
+@@ -390,25 +396,31 @@
+                 if k > 0 {
+                     _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
+                 }
+-                if chunks == in_out {
++                let is_first = heads[a] == NONE;
++                let (take, cap) = if is_first {
++                    (1u32, FIRST_CHUNK)
++                } else {
++                    (SUBS_BIG, CHUNK)
++                };
++                if chunks + take > in_out {
+                     return None;
+                 }
+                 let id = chunks;
+-                chunks += 1;
++                chunks += take;
+                 *next.add(id as usize) = NONE;
+-                if heads[a] == NONE {
++                if is_first {
+                     heads[a] = id;
+                 } else {
+                     *next.add(tails[a] as usize) = id;
+                 }
+                 tails[a] = id;
+-                let base = id * STRIDE;
++                let base = id * FIRST_STRIDE;
+                 done[a] = done[a].wrapping_add(cur + k).wrapping_sub(base);
+                 let rest = _mm256_add_epi16(ranks, _mm256_set1_epi16(k as i16));
+                 _mm256_storeu_si256(q.add(2 * base as usize).cast(), rest);
+                 *s = Slot {
+                     cur: base + w - k,
+-                    end: base + CHUNK,
++                    end: base + cap,
+                 };
+             }
+             let (l, crossed) = low.overflowing_add(w as u16);
+diff --git a/src/open.rs b/src/open.rs
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -773,7 +773,7 @@
+         self.extra.clear();
+         self.predecessor = None;
+         self.rle_meta.first = starts(r.rows.0);
+-        let tape = heads.free_offset(STRIDE);
++        let tape = heads.free_offset(outq::FIRST_STRIDE);
+         let cursors = self.induced_rank_edges(
+             ns,
+             n as u32,
+@@ -792,16 +792,14 @@
+             return None;
+         }
+         stats.table_bytes = 4 * m as usize;
+-        wire_fwd_edges::<CHUNK, STRIDE>(
++        wire_fwd_edges_tier2(
+             out,
+             &r.queues.spill,
+             heads,
+             &self.bands,
+             &cursors,
+             bits,
+-            false,
+             &mut self.edges,
+-            &mut self.extra,
+             &mut self.rle_meta,
+         );
+         Some((stats, r.mark, bits))
+@@ -2297,6 +2295,61 @@
+     rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
+ }
+ 
++/// Two-tier `OutQ16` forward wiring loop (C3: 1st chunk 240/256, overflow 1008/1024).
++/// Matches `wire_fwd_edges_aa` exactly with `outq::Tier2Reader`.
++#[inline(never)]
++#[allow(clippy::too_many_arguments)]
++fn wire_fwd_edges_tier2(
++    out: &[u8],
++    spill: &outq::Spill,
++    heads: &outq::Heads,
++    bands: &[Band],
++    cursors: &[usize; 256],
++    bits: u32,
++    edges: &mut [u32],
++    rle_meta: &mut interval_rle::RleMeta,
++) {
++    let collect_aa = rle_meta.enabled && rle_meta.valid;
++    let mask = (1u32 << bits) - 1;
++    let mut k = 0;
++    for a in 0..256 {
++        if collect_aa {
++            rle_meta.aa_band_starts[a] = rle_meta.aa_bands.len() as u32;
++        }
++        let end = cursors.get(a + 1).copied().unwrap_or(bands.len());
++        let bslice = &bands[cursors[a]..end];
++        if bslice.is_empty() {
++            continue;
++        }
++        let mut queue = outq::Tier2Reader::new(out, spill, heads, a);
++        let lo1 = rle_meta.ret_start[a];
++        let hi1 = rle_meta.ret_start[a + 1];
++        for &b in bslice {
++            let bend = b.end();
++            let span = (bend - k) as usize;
++            let dst = b.dst() as usize;
++            let pack = b.code() << bits;
++            queue.wire(&mut edges[dst..dst + span], pack);
++            if collect_aa && lo1 < hi1 {
++                let y_first = edges[dst] & mask;
++                let y_last = edges[dst + span - 1] & mask;
++                if y_last >= lo1 && y_first < hi1 {
++                    rle_meta.aa_bands.push(interval_rle::AaBand {
++                        dst: dst as u32,
++                        span: span as u32,
++                        y_first,
++                        y_last,
++                    });
++                }
++            }
++            k = bend;
++        }
++    }
++    if collect_aa {
++        rle_meta.aa_band_starts[256] = rle_meta.aa_bands.len() as u32;
++    }
++}
++
+ /// Emit from borrowed Open slices (zero copy): called both from `Kernel::walk` and directly on
+ /// `&ideal::construction::Built`.
+ #[allow(clippy::too_many_arguments)]
+@@ -3467,7 +3520,7 @@
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+ pub(crate) use outq::RankQueues;
+ #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-pub(crate) use outq::{CHUNK, EPOCH, STRIDE};
++pub(crate) use outq::{CHUNK, EPOCH, FIRST_CHUNK, FIRST_STRIDE, STRIDE};
+ 
+ #[cfg(test)]
+ mod checks;

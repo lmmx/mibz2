@@ -1,0 +1,44 @@
+[
+  {
+    "label": "c2_oracle_32k",
+    "geom": "2M_10w",
+    "ll": "2097152,16,64",
+    "stdout": "len=209700196 fnv=eba0b28b0c574ca1 fallback=false",
+    "Ir": 3066929664,
+    "Dr": 591836206,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3666492,
+    "DLmw": 1053773,
+    "ILmr": 52821,
+    "Dw": 416353287
+  },
+  {
+    "label": "c2_oracle_32k",
+    "geom": "2.5M_8w",
+    "ll": "2621440,20,64",
+    "stdout": "len=209700196 fnv=eba0b28b0c574ca1 fallback=false",
+    "Ir": 3066929664,
+    "Dr": 591836206,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3654783,
+    "DLmw": 447597,
+    "ILmr": 18459,
+    "Dw": 416353287
+  },
+  {
+    "label": "c2_oracle_32k",
+    "geom": "4M_5w",
+    "ll": "4194304,16,64",
+    "stdout": "len=209700196 fnv=eba0b28b0c574ca1 fallback=false",
+    "Ir": 3066934232,
+    "Dr": 591837188,
+    "D1mr": null,
+    "D1mw": null,
+    "DLmr": 3651906,
+    "DLmw": 186082,
+    "ILmr": 5174,
+    "Dw": 416353839
+  }
+]

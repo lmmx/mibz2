@@ -1,0 +1,97 @@
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -20,6 +20,64 @@
+ /// Local settlement target chunk size (fits comfortably in 32 KiB L1d alongside dictionary).
+ const SETTLE_TARGET: usize = 8192;
+ 
++/// Evict strictly interior 64-byte-aligned cache lines of a dead, already-CRC'd output tile
++/// so freshly written output bytes stop displacing the worker's reusable scratch from the
++/// shared L3. Never evicts partial boundary lines shared with the next tile or block.
++///
++/// Safety (B5):
++/// - Gated on runtime CPUID.(EAX=07H, ECX=0):EBX.CLFLUSHOPT[bit 23] (cached once).
++/// - Under `miri`, or on CPUs without `clflushopt`, compiles to a no-op.
++/// - Every flushed pointer `addr` satisfies `tile.as_ptr() as usize <= addr` and
++///   `addr + 64 <= tile.as_ptr() as usize + tile.len()`, so it lies strictly inside the live
++///   borrowed slice (never past-the-end, zero mutation of Rust memory contents).
++/// - `asm!` omits `nomem`/`readonly` so the compiler preserves program ordering after
++///   `crc::update_with`; no per-line `sfence` is issued so writebacks pipeline asynchronously.
++#[inline]
++pub(super) fn evict_dead_tile(tile: &[u8]) {
++    #[cfg(all(target_arch = "x86_64", not(miri)))]
++    {
++        use std::sync::atomic::{AtomicU8, Ordering};
++        static HAS_CLFLUSHOPT: AtomicU8 = AtomicU8::new(0);
++        let state = HAS_CLFLUSHOPT.load(Ordering::Relaxed);
++        let has = if state == 0 {
++            let max_leaf = core::arch::x86_64::__cpuid(0).eax;
++            let det = if max_leaf >= 7
++                && (core::arch::x86_64::__cpuid_count(7, 0).ebx & (1 << 23)) != 0
++            {
++                2
++            } else {
++                1
++            };
++            HAS_CLFLUSHOPT.store(det, Ordering::Relaxed);
++            det == 2
++        } else {
++            state == 2
++        };
++        if has && tile.len() >= 64 {
++            let base = tile.as_ptr() as usize;
++            let start = (base + 63) & !63;
++            let end = (base + tile.len()) & !63;
++            let mut addr = start;
++            while addr < end {
++                // SAFETY: `start >= base` and `addr + 64 <= end <= base + tile.len()`,
++                // and CPUID confirmed `clflushopt` support above.
++                unsafe {
++                    core::arch::asm!(
++                        "clflushopt [{p}]",
++                        p = in(reg) addr,
++                        options(nostack, preserves_flags),
++                    );
++                }
++                addr += 64;
++            }
++        }
++    }
++    #[cfg(any(not(target_arch = "x86_64"), miri))]
++    {
++        let _ = tile;
++    }
++}
++
+ /// Phase 1 setup: the eight chase starts, the first run length, and three u16 page lanes.
+ type Phase1Setup = ([usize; N], usize, [u16; N], [u16; N], [u16; N]);
+ 
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -135,7 +135,8 @@
+     }
+ 
+     /// Spells each page directly in the assigned interval. The CRC is
+-    /// folded over each completed 32 KiB tile while it is still hot.
++    /// folded over each completed 32 KiB tile while it is still hot,
++    /// then strictly interior cache lines of the dead tile are evicted.
+     #[inline(never)]
+     fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
+         let mut d = 0;
+@@ -168,6 +169,7 @@
+                 }
+                 if d - at >= TILE {
+                     sum = crc::update_with(sum, &dst[at..d], k);
++                    super::evict_dead_tile(&dst[at..d]);
+                     at = d;
+                 }
+                 if p == last {
+@@ -177,6 +179,7 @@
+             }
+         }
+         sum = crc::update_with(sum, &dst[at..d], k);
++        super::evict_dead_tile(&dst[at..d]);
+         (d == self.len).then_some(!sum)
+     }
+ 
