@@ -1,0 +1,96 @@
+spi-a-warm-L2-train      rle1   blk 24 hops   732693  Ir/h   3.50  D1rd/h  0.084 D1wr/h  0.000  LLrd/h  0.084 LLwr/h  0.000  mis/h  0.005  per-piece Ir    16.2
+spi-a-warm-L3-train      rle1   blk 24 hops   732693  Ir/h   3.50  D1rd/h  0.084 D1wr/h  0.000  LLrd/h  0.000 LLwr/h  0.000  mis/h  0.005  per-piece Ir    16.2
+spi-a-cold-L2-train      rle1   blk 24 hops   732693  Ir/h   3.50  D1rd/h  0.084 D1wr/h  0.000  LLrd/h  0.084 LLwr/h  0.000  mis/h  0.005  per-piece Ir    16.2
+spi-a-cold-L3-train      rle1   blk 24 hops   732693  Ir/h   3.50  D1rd/h  0.084 D1wr/h  0.000  LLrd/h  0.000 LLwr/h  0.000  mis/h  0.005  per-piece Ir    16.2
+spi-b-warm-L2-train      rle1   blk 24 hops   732693  Ir/h   3.94  D1rd/h  0.086 D1wr/h  0.001  LLrd/h  0.085 LLwr/h  0.001  mis/h  0.007  per-piece Ir    18.2
+spi-b-warm-L3-train      rle1   blk 24 hops   732693  Ir/h   3.94  D1rd/h  0.086 D1wr/h  0.001  LLrd/h  0.000 LLwr/h  0.000  mis/h  0.007  per-piece Ir    18.2
+spi-b-cold-L2-train      rle1   blk 24 hops   732693  Ir/h   3.94  D1rd/h  0.086 D1wr/h  0.001  LLrd/h  0.085 LLwr/h  0.001  mis/h  0.007  per-piece Ir    18.2
+spi-b-cold-L3-train      rle1   blk 24 hops   732693  Ir/h   3.94  D1rd/h  0.086 D1wr/h  0.001  LLrd/h  0.000 LLwr/h  0.000  mis/h  0.007  per-piece Ir    18.2
+
+open-warm-L2-train       wire   blk 24 hops  2658176  Ir/h   3.77  D1rd/h  0.040 D1wr/h  0.071  LLrd/h  0.037 LLwr/h  0.066  mis/h  0.039  per-piece Ir   166.2
+open-warm-L3-train       wire   blk 24 hops  2658176  Ir/h   3.77  D1rd/h  0.040 D1wr/h  0.071  LLrd/h  0.000 LLwr/h  0.062  mis/h  0.039  per-piece Ir   166.2
+open-cold-L2-train       wire   blk 24 hops  2658176  Ir/h   3.77  D1rd/h  0.040 D1wr/h  0.071  LLrd/h  0.037 LLwr/h  0.066  mis/h  0.039  per-piece Ir   166.2
+open-cold-L3-train       wire   blk 24 hops  2658176  Ir/h   3.77  D1rd/h  0.040 D1wr/h  0.071  LLrd/h  0.000 LLwr/h  0.062  mis/h  0.039  per-piece Ir   166.2
+spi-a-warm-L2-train      wire   blk 24 hops   732693  Ir/h  13.58  D1rd/h  0.062 D1wr/h  0.063  LLrd/h  0.054 LLwr/h  0.063  mis/h  0.034  per-piece Ir    62.9
+spi-a-warm-L3-train      wire   blk 24 hops   732693  Ir/h  13.58  D1rd/h  0.062 D1wr/h  0.063  LLrd/h  0.009 LLwr/h  0.063  mis/h  0.034  per-piece Ir    62.9
+spi-a-cold-L2-train      wire   blk 24 hops   732693  Ir/h  13.58  D1rd/h  0.062 D1wr/h  0.063  LLrd/h  0.054 LLwr/h  0.063  mis/h  0.034  per-piece Ir    62.9
+spi-a-cold-L3-train      wire   blk 24 hops   732693  Ir/h  13.58  D1rd/h  0.062 D1wr/h  0.063  LLrd/h  0.009 LLwr/h  0.063  mis/h  0.034  per-piece Ir    62.9
+spi-b-warm-L2-train      wire   blk 24 hops   732693  Ir/h  10.83  D1rd/h  0.077 D1wr/h  0.063  LLrd/h  0.058 LLwr/h  0.063  mis/h  0.024  per-piece Ir    50.1
+spi-b-warm-L3-train      wire   blk 24 hops   732693  Ir/h  10.83  D1rd/h  0.077 D1wr/h  0.063  LLrd/h  0.006 LLwr/h  0.063  mis/h  0.024  per-piece Ir    50.1
+spi-b-cold-L2-train      wire   blk 24 hops   732693  Ir/h  10.83  D1rd/h  0.077 D1wr/h  0.063  LLrd/h  0.058 LLwr/h  0.063  mis/h  0.024  per-piece Ir    50.1
+spi-b-cold-L3-train      wire   blk 24 hops   732693  Ir/h  10.83  D1rd/h  0.077 D1wr/h  0.063  LLrd/h  0.006 LLwr/h  0.063  mis/h  0.024  per-piece Ir    50.1
+
+open-warm-L2-train       chase  blk 24 hops  2658176  Ir/h   8.89  D1rd/h  0.893 D1wr/h  0.047  LLrd/h  0.337 LLwr/h  0.033  mis/h  0.016  per-piece Ir   392.0
+open-warm-L3-train       chase  blk 24 hops  2658176  Ir/h   8.89  D1rd/h  0.893 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.032  mis/h  0.016  per-piece Ir   392.0
+open-cold-L2-train       chase  blk 24 hops  2658176  Ir/h   8.89  D1rd/h  0.893 D1wr/h  0.046  LLrd/h  0.337 LLwr/h  0.033  mis/h  0.016  per-piece Ir   392.0
+open-cold-L3-train       chase  blk 24 hops  2658176  Ir/h   8.89  D1rd/h  0.893 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.032  mis/h  0.016  per-piece Ir   392.0
+spi-a-warm-L2-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.662 D1wr/h  0.048  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-a-warm-L3-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.662 D1wr/h  0.048  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-a-cold-L2-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.661 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-a-cold-L3-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.661 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-b-warm-L2-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.662 D1wr/h  0.048  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-b-warm-L3-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.662 D1wr/h  0.048  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-b-cold-L2-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.661 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+spi-b-cold-L3-train      chase  blk 24 hops   732693  Ir/h   9.61  D1rd/h  0.661 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.025  per-piece Ir    44.5
+
+open-warm-L2-train       emit   blk 24 hops  2658176  Ir/h  15.60  D1rd/h  0.126 D1wr/h  0.127  LLrd/h  0.047 LLwr/h  0.127  mis/h  0.111  per-piece Ir   688.1
+open-warm-L3-train       emit   blk 24 hops  2658176  Ir/h  15.60  D1rd/h  0.126 D1wr/h  0.127  LLrd/h  0.001 LLwr/h  0.127  mis/h  0.111  per-piece Ir   688.1
+open-cold-L2-train       emit   blk 24 hops  2658176  Ir/h  15.60  D1rd/h  0.126 D1wr/h  0.127  LLrd/h  0.047 LLwr/h  0.127  mis/h  0.111  per-piece Ir   688.1
+open-cold-L3-train       emit   blk 24 hops  2658176  Ir/h  15.60  D1rd/h  0.126 D1wr/h  0.127  LLrd/h  0.040 LLwr/h  0.127  mis/h  0.111  per-piece Ir   688.1
+spi-a-warm-L2-train      emit   blk 24 hops   732693  Ir/h  50.06  D1rd/h  0.438 D1wr/h  0.461  LLrd/h  0.192 LLwr/h  0.461  mis/h  0.248  per-piece Ir   231.8
+spi-a-warm-L3-train      emit   blk 24 hops   732693  Ir/h  50.06  D1rd/h  0.438 D1wr/h  0.461  LLrd/h  0.022 LLwr/h  0.430  mis/h  0.248  per-piece Ir   231.8
+spi-a-cold-L2-train      emit   blk 24 hops   732693  Ir/h  50.06  D1rd/h  0.437 D1wr/h  0.461  LLrd/h  0.195 LLwr/h  0.461  mis/h  0.248  per-piece Ir   231.8
+spi-a-cold-L3-train      emit   blk 24 hops   732693  Ir/h  50.06  D1rd/h  0.437 D1wr/h  0.461  LLrd/h  0.140 LLwr/h  0.461  mis/h  0.248  per-piece Ir   231.8
+spi-b-warm-L2-train      emit   blk 24 hops   732693  Ir/h  18.88  D1rd/h  0.390 D1wr/h  0.455  LLrd/h  0.160 LLwr/h  0.455  mis/h  0.073  per-piece Ir    87.4
+spi-b-warm-L3-train      emit   blk 24 hops   732693  Ir/h  18.88  D1rd/h  0.390 D1wr/h  0.455  LLrd/h  0.000 LLwr/h  0.436  mis/h  0.073  per-piece Ir    87.4
+spi-b-cold-L2-train      emit   blk 24 hops   732693  Ir/h  18.88  D1rd/h  0.391 D1wr/h  0.455  LLrd/h  0.165 LLwr/h  0.455  mis/h  0.073  per-piece Ir    87.4
+spi-b-cold-L3-train      emit   blk 24 hops   732693  Ir/h  18.88  D1rd/h  0.391 D1wr/h  0.455  LLrd/h  0.120 LLwr/h  0.455  mis/h  0.073  per-piece Ir    87.4
+
+spi-a-warm-L2-dev        rle1   blk  6 hops   184452  Ir/h   6.86  D1rd/h  0.165 D1wr/h  0.000  LLrd/h  0.165 LLwr/h  0.000  mis/h  0.012  per-piece Ir    16.5
+spi-a-warm-L3-dev        rle1   blk  6 hops   184452  Ir/h   6.86  D1rd/h  0.165 D1wr/h  0.000  LLrd/h  0.039 LLwr/h  0.000  mis/h  0.012  per-piece Ir    16.5
+spi-a-cold-L2-dev        rle1   blk  6 hops   184452  Ir/h   6.86  D1rd/h  0.165 D1wr/h  0.000  LLrd/h  0.165 LLwr/h  0.000  mis/h  0.012  per-piece Ir    16.5
+spi-a-cold-L3-dev        rle1   blk  6 hops   184452  Ir/h   6.86  D1rd/h  0.165 D1wr/h  0.000  LLrd/h  0.039 LLwr/h  0.000  mis/h  0.012  per-piece Ir    16.5
+spi-b-warm-L2-dev        rle1   blk  6 hops   184452  Ir/h   7.84  D1rd/h  0.169 D1wr/h  0.002  LLrd/h  0.168 LLwr/h  0.001  mis/h  0.017  per-piece Ir    18.8
+spi-b-warm-L3-dev        rle1   blk  6 hops   184452  Ir/h   7.84  D1rd/h  0.169 D1wr/h  0.002  LLrd/h  0.038 LLwr/h  0.001  mis/h  0.017  per-piece Ir    18.8
+spi-b-cold-L2-dev        rle1   blk  6 hops   184452  Ir/h   7.84  D1rd/h  0.169 D1wr/h  0.002  LLrd/h  0.167 LLwr/h  0.002  mis/h  0.017  per-piece Ir    18.8
+spi-b-cold-L3-dev        rle1   blk  6 hops   184452  Ir/h   7.84  D1rd/h  0.169 D1wr/h  0.002  LLrd/h  0.038 LLwr/h  0.001  mis/h  0.017  per-piece Ir    18.8
+
+open-warm-L2-dev         wire   blk  6 hops  1181482  Ir/h   3.77  D1rd/h  0.039 D1wr/h  0.072  LLrd/h  0.038 LLwr/h  0.068  mis/h  0.039  per-piece Ir   162.9
+open-warm-L3-dev         wire   blk  6 hops  1181482  Ir/h   3.77  D1rd/h  0.039 D1wr/h  0.072  LLrd/h  0.000 LLwr/h  0.062  mis/h  0.039  per-piece Ir   162.9
+open-cold-L2-dev         wire   blk  6 hops  1181482  Ir/h   3.77  D1rd/h  0.039 D1wr/h  0.072  LLrd/h  0.038 LLwr/h  0.068  mis/h  0.039  per-piece Ir   162.9
+open-cold-L3-dev         wire   blk  6 hops  1181482  Ir/h   3.77  D1rd/h  0.039 D1wr/h  0.072  LLrd/h  0.000 LLwr/h  0.062  mis/h  0.039  per-piece Ir   162.9
+spi-a-warm-L2-dev        wire   blk  6 hops   184452  Ir/h  24.30  D1rd/h  0.118 D1wr/h  0.063  LLrd/h  0.109 LLwr/h  0.063  mis/h  0.044  per-piece Ir    58.4
+spi-a-warm-L3-dev        wire   blk  6 hops   184452  Ir/h  24.30  D1rd/h  0.118 D1wr/h  0.063  LLrd/h  0.068 LLwr/h  0.063  mis/h  0.044  per-piece Ir    58.4
+spi-a-cold-L2-dev        wire   blk  6 hops   184452  Ir/h  24.30  D1rd/h  0.118 D1wr/h  0.063  LLrd/h  0.109 LLwr/h  0.063  mis/h  0.044  per-piece Ir    58.4
+spi-a-cold-L3-dev        wire   blk  6 hops   184452  Ir/h  24.30  D1rd/h  0.118 D1wr/h  0.063  LLrd/h  0.068 LLwr/h  0.063  mis/h  0.044  per-piece Ir    58.4
+spi-b-warm-L2-dev        wire   blk  6 hops   184452  Ir/h  18.59  D1rd/h  0.146 D1wr/h  0.063  LLrd/h  0.121 LLwr/h  0.063  mis/h  0.027  per-piece Ir    44.7
+spi-b-warm-L3-dev        wire   blk  6 hops   184452  Ir/h  18.59  D1rd/h  0.146 D1wr/h  0.063  LLrd/h  0.040 LLwr/h  0.063  mis/h  0.027  per-piece Ir    44.7
+spi-b-cold-L2-dev        wire   blk  6 hops   184452  Ir/h  18.59  D1rd/h  0.146 D1wr/h  0.063  LLrd/h  0.120 LLwr/h  0.063  mis/h  0.027  per-piece Ir    44.7
+spi-b-cold-L3-dev        wire   blk  6 hops   184452  Ir/h  18.59  D1rd/h  0.146 D1wr/h  0.063  LLrd/h  0.039 LLwr/h  0.063  mis/h  0.027  per-piece Ir    44.7
+
+open-warm-L2-dev         chase  blk  6 hops  1181482  Ir/h   8.97  D1rd/h  0.901 D1wr/h  0.045  LLrd/h  0.565 LLwr/h  0.033  mis/h  0.015  per-piece Ir   387.9
+open-warm-L3-dev         chase  blk  6 hops  1181482  Ir/h   8.97  D1rd/h  0.901 D1wr/h  0.045  LLrd/h  0.000 LLwr/h  0.032  mis/h  0.015  per-piece Ir   387.9
+open-cold-L2-dev         chase  blk  6 hops  1181482  Ir/h   8.97  D1rd/h  0.902 D1wr/h  0.046  LLrd/h  0.565 LLwr/h  0.033  mis/h  0.015  per-piece Ir   387.9
+open-cold-L3-dev         chase  blk  6 hops  1181482  Ir/h   8.97  D1rd/h  0.902 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.032  mis/h  0.015  per-piece Ir   387.9
+spi-a-warm-L2-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.620 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-a-warm-L3-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.620 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-a-cold-L2-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.621 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-a-cold-L3-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.621 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-b-warm-L2-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.620 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-b-warm-L3-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.620 D1wr/h  0.046  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-b-cold-L2-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.621 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+spi-b-cold-L3-dev        chase  blk  6 hops   184452  Ir/h   9.68  D1rd/h  0.621 D1wr/h  0.047  LLrd/h  0.000 LLwr/h  0.034  mis/h  0.026  per-piece Ir    23.2
+
+open-warm-L2-dev         emit   blk  6 hops  1181482  Ir/h  14.77  D1rd/h  0.115 D1wr/h  0.071  LLrd/h  0.045 LLwr/h  0.071  mis/h  0.073  per-piece Ir   638.5
+open-warm-L3-dev         emit   blk  6 hops  1181482  Ir/h  14.77  D1rd/h  0.115 D1wr/h  0.071  LLrd/h  0.006 LLwr/h  0.071  mis/h  0.073  per-piece Ir   638.5
+open-cold-L2-dev         emit   blk  6 hops  1181482  Ir/h  14.77  D1rd/h  0.114 D1wr/h  0.071  LLrd/h  0.045 LLwr/h  0.071  mis/h  0.073  per-piece Ir   638.5
+open-cold-L3-dev         emit   blk  6 hops  1181482  Ir/h  14.77  D1rd/h  0.114 D1wr/h  0.071  LLrd/h  0.037 LLwr/h  0.071  mis/h  0.073  per-piece Ir   638.5
+spi-a-warm-L2-dev        emit   blk  6 hops   184452  Ir/h  49.74  D1rd/h  0.801 D1wr/h  0.459  LLrd/h  0.396 LLwr/h  0.457  mis/h  0.233  per-piece Ir   119.5
+spi-a-warm-L3-dev        emit   blk  6 hops   184452  Ir/h  49.74  D1rd/h  0.801 D1wr/h  0.459  LLrd/h  0.106 LLwr/h  0.357  mis/h  0.233  per-piece Ir   119.5
+spi-a-cold-L2-dev        emit   blk  6 hops   184452  Ir/h  49.74  D1rd/h  0.804 D1wr/h  0.458  LLrd/h  0.397 LLwr/h  0.457  mis/h  0.233  per-piece Ir   119.5
+spi-a-cold-L3-dev        emit   blk  6 hops   184452  Ir/h  49.74  D1rd/h  0.804 D1wr/h  0.458  LLrd/h  0.219 LLwr/h  0.457  mis/h  0.233  per-piece Ir   119.5
+spi-b-warm-L2-dev        emit   blk  6 hops   184452  Ir/h  18.62  D1rd/h  0.737 D1wr/h  0.454  LLrd/h  0.326 LLwr/h  0.452  mis/h  0.062  per-piece Ir    44.7
+spi-b-warm-L3-dev        emit   blk  6 hops   184452  Ir/h  18.62  D1rd/h  0.737 D1wr/h  0.454  LLrd/h  0.000 LLwr/h  0.386  mis/h  0.062  per-piece Ir    44.7
+spi-b-cold-L2-dev        emit   blk  6 hops   184452  Ir/h  18.62  D1rd/h  0.735 D1wr/h  0.453  LLrd/h  0.330 LLwr/h  0.452  mis/h  0.062  per-piece Ir    44.7
+spi-b-cold-L3-dev        emit   blk  6 hops   184452  Ir/h  18.62  D1rd/h  0.735 D1wr/h  0.453  LLrd/h  0.183 LLwr/h  0.452  mis/h  0.062  per-piece Ir    44.7
+

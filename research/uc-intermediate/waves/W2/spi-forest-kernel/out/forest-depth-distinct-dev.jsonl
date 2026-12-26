@@ -1,0 +1,2 @@
+{"id": 700, "r": 118781, "pass_through": 106620, "max_depth": 41, "mean_depth_pt": 4.783, "p99": 23, "doubling_rounds": 6, "live_element_rounds_per_r": 1.652, "cycles": false}
+{"id": 0, "r": 117923, "pass_through": 106493, "max_depth": 41, "mean_depth_pt": 4.977, "p99": 25, "doubling_rounds": 6, "live_element_rounds_per_r": 1.706, "cycles": false}

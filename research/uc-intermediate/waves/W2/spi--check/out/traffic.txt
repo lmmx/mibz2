@@ -1,0 +1,5 @@
+x1 output bytes 214.5 MB (TRAIN n 105298817 x 2.0371)
+B1 working set per block (E0 TRAIN mean): front lists 765 + run records 510 + edges 317 + dfs2 arena (touched, 16 B x high-water: median 42, max 157 KiB) + dictionary 167 + pieces 103 = 1,591 KiB peak (walk phase 1,129); DEV distinct 2,974 KiB (arena max 226 KiB); consumer phase 532 + 270 handed over
+s4: 1,591 KiB + 0.88 MiB = 2492 KiB > 2,048 KiB (distinct 3875 KiB); Open's per-block set ~1.43 MiB = 1,464 KiB, so the new set is LARGER than the one it replaces: the removed share of the excess is 0 and no cliff miss is credited
+constructor LL(2 MiB) misses x1: reads 0.72 M lines, writes 3.62 M lines -> DRAM >= 509 MB x1 = 2.37 B/B added (lower bound: no output stream, one process)
+even crediting the removed OutQ16 + wiring-edge cliff traffic in full (166 MB x1 = 0.77 B/B, which s4 forbids here), the net delta is >= +1.60 B/B against the 4.121 B/B measured and the 3.39 B/B needed

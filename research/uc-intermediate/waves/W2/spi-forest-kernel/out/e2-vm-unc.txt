@@ -1,0 +1,4 @@
+0 r 51184 events 93348 us_merge 1062 (20.74 ns/run) us_dfs 7610 (81.52 ns/event)
+37 r 61994 events 118916 us_merge 2490 (40.16 ns/run) us_dfs 6863 (57.71 ns/event)
+73 r 57558 events 105851 us_merge 1437 (24.97 ns/run) us_dfs 5079 (47.98 ns/event)
+90 r 136178 events 258008 us_merge 2161 (15.87 ns/run) us_dfs 23232 (90.05 ns/event)

@@ -1,0 +1,10 @@
+0: random-binary            n   6000 runs   3050 m   6000 single-cycle True
+1: random-4                 n  20000 runs  14913 m  20000 single-cycle True
+2: repeat-300x-a8-m1        n  30000 runs   1545 m   2180 single-cycle True
+3: repeat-64x-a4-m5         n  20000 runs   2327 m   6405 single-cycle True
+4: repeat-1000x-a26-m0.2    n  40000 runs   1330 m    772 single-cycle True
+5: idlines                  n  30000 runs  23162 m  26226 single-cycle True
+6: thue-morse+noise         n  16384 runs    303 m    552 single-cycle True
+7: fibonacci+noise          n  17711 runs    197 m    338 single-cycle True
+8: rle1-contexts            n  20000 runs   1133 m   1033 single-cycle True
+9: near-periodic-ab         n  12000 runs    202 m    214 single-cycle True

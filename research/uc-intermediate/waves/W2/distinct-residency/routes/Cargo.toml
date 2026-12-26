@@ -1,0 +1,15 @@
+[package]
+name = "dr-routes"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Route census of a corpus prefix (counts only, no timing). Built against the checkout's own crate with its
+# default features; `moonshot` only makes `Runs::records` public and changes no decoder code.
+[dependencies]
+mibz2 = { path = "../../../../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+
+[workspace]

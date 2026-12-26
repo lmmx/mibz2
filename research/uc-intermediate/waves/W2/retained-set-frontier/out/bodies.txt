@@ -1,0 +1,7 @@
+RSF-1   sep:,[      E_ch  27.29 M  fixed  34.45  cells  77.76  dict 11.13 [6.68,58.65]  constructor  123.34 [84.26, 192.94]  consumer  31.93  removed 127.12  net   -28.15 [-183.70, 20.40]  net@K-T16 2.0   -4.96
+RSF-1b  sep:,       E_ch  28.58 M  fixed  34.22  cells  81.46  dict 11.47 [6.88,60.30]  constructor  127.16 [86.91, 198.89]  consumer  31.50  removed 127.12  net   -31.53 [-191.39, 17.91]  net@K-T16 2.0   -7.24
+RSF-2   comp:,      E_ch  19.36 M  fixed  25.62  cells  55.17  dict 11.47 [6.88,60.30]  constructor   92.27 [63.46, 197.20]  consumer  31.50  removed  85.12  net   -38.65 [-227.99, -3.85]  net@K-T16 2.0  -22.19
+RSF-3   hyb:,/w>=8  E_ch  26.18 M  fixed  47.77  cells  74.61  dict  9.65 [5.79,48.12]  constructor  132.03 [90.45, 192.34]  consumer  49.07  removed 127.12  net   -53.98 [-202.03, 0.20]  net@K-T16 2.0  -31.73
+RSF-3b  hyb:,/all   E_ch   3.67 M  fixed  23.63  cells  10.46  dict  0.76 [0.46,4.32]  constructor   34.85 [23.27, 44.74]  consumer  93.54  removed 127.12  net    -1.28 [-60.69, 28.11]  net@K-T16 2.0    1.84
+RSF-4   cap:,/64    E_ch  28.15 M  fixed  35.16  cells  80.21  dict 11.17 [6.70,57.28]  constructor  126.54 [86.50, 195.32]  consumer  29.59  removed 127.12  net   -29.02 [-183.57, 20.13]  net@K-T16 2.0   -5.09
+RSF-5   heads       E_ch  76.07 M  fixed 122.46  cells 216.79  dict 18.62 [11.17,106.76]  constructor  357.86 [247.66, 502.99]  consumer  98.55  removed 127.12  net  -329.29 [-659.38, -199.10]  net@K-T16 2.0 -264.63

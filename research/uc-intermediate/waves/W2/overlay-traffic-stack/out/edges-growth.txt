@@ -1,0 +1,9 @@
+# edges extent beyond the block's own need (KiB) under each overlay; FlatSlice placement
+x1	flat	blocks growing edges 43/117	mean growth 14.9 KiB	max growth 151.4	max extent 905 KiB
+x1	flat+strip+lit	blocks growing edges 46/117	mean growth 15.1 KiB	max growth 151.4	max extent 905 KiB
+x1	flat+strip+lit+syms	blocks growing edges 57/117	mean growth 18.0 KiB	max growth 151.4	max extent 905 KiB
+x1	FlatSlice start (17ns+12)*4 mean 213.2 KiB; used span mean 134.8 max 245.9 KiB (shipped limit <= 512 KiB)
+distinct	flat	blocks growing edges 1/60	mean growth 2.4 KiB	max growth 145.9	max extent 941 KiB
+distinct	flat+strip+lit	blocks growing edges 1/60	mean growth 2.4 KiB	max growth 145.9	max extent 941 KiB
+distinct	flat+strip+lit+syms	blocks growing edges 1/60	mean growth 2.4 KiB	max growth 145.9	max extent 941 KiB
+distinct	FlatSlice start (17ns+12)*4 mean 227.2 KiB; used span mean 114.8 max 208.6 KiB (shipped limit <= 512 KiB)

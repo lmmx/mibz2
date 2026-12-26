@@ -1,0 +1,27 @@
+{"id": 1, "fk": "fk2", "con_chk": "ok", "V": 1000, "events": 4, "pieces": 1, "words": 1, "max_word": 4, "max_top": 1, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:chase"}
+{"id": 2, "fk": "fk2", "con_chk": "ok", "V": 1, "events": 2, "pieces": 1, "words": 1, "max_word": 2, "max_top": 1, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 3, "fk": "fk2", "con_chk": "ok", "V": 1, "events": 1, "pieces": 1, "words": 1, "max_word": 1, "max_top": 1, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 4, "fk": "fk2", "con_chk": "ok", "V": 5000, "events": 1, "pieces": 1, "words": 1, "max_word": 1, "max_top": 1, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:G1*"}
+{"id": 5, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}
+{"id": 6, "fk": "fk2", "con_chk": "ok", "V": 1, "events": 60000, "pieces": 1, "words": 1, "max_word": 60000, "max_top": 18677, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 7, "fk": "fk2", "con_chk": "ok", "V": 6578, "events": 19062, "pieces": 6278, "words": 472, "max_word": 27, "max_top": 10519, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:G1*"}
+{"id": 8, "fk": "fk2", "con_chk": "ok", "V": 30214, "events": 127560, "pieces": 7232, "words": 3602, "max_word": 283, "max_top": 2942, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:pieces/psi-cover"}
+{"id": 9, "fk": "fk2", "con_chk": "ok", "V": 30214, "events": 118575, "pieces": 6835, "words": 3142, "max_word": 283, "max_top": 2798, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:pieces/psi-cover"}
+{"id": 10, "fk": "fk2", "con_chk": "ok", "V": 30214, "events": 112948, "pieces": 6688, "words": 2987, "max_word": 283, "max_top": 2798, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 11, "fk": "fk2", "con_chk": "ok", "V": 30214, "events": 112948, "pieces": 6688, "words": 2988, "max_word": 283, "max_top": 2797, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 12, "fk": "fk2", "con_chk": "refuse:admission"}
+{"id": 13, "fk": "fk2", "con_chk": "ok", "V": 1, "events": 1, "pieces": 1, "words": 1, "max_word": 1, "max_top": 1, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 14, "fk": "fk2", "con_chk": "ok", "V": 2, "events": 2, "pieces": 2, "words": 2, "max_word": 1, "max_top": 2, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 15, "fk": "fk2", "con_chk": "ok", "V": 3956, "events": 29920, "pieces": 3953, "words": 3295, "max_word": 13, "max_top": 7686, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:G1*"}
+{"id": 16, "fk": "fk2", "con_chk": "ok", "V": 4201, "events": 24122, "pieces": 3997, "words": 13, "max_word": 16, "max_top": 8639, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 17, "fk": "fk2", "con_chk": "ok", "V": 4040, "events": 25683, "pieces": 4001, "words": 2977, "max_word": 901, "max_top": 8769, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 18, "fk": "fk2", "con_chk": "ok", "V": 9, "events": 300000, "pieces": 9, "words": 9, "max_word": 40000, "max_top": 3023, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:V<256 or D>stop"}
+{"id": 19, "fk": "fk2", "con_chk": "ok", "V": 30215, "events": 152940, "pieces": 7558, "words": 3808, "max_word": 474, "max_top": 2800, "own_exact": true, "covered_ok": false, "con_unc": "ok", "con_same_unc": true, "consumer": "refuse:pieces/psi-cover"}
+{"id": 20, "fk": "fk2", "con_chk": "ok", "V": 364, "events": 100000, "pieces": 364, "words": 364, "max_word": 1753, "max_top": 731, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 30, "fk": "fk2", "con_chk": "ok", "V": 24025, "events": 49307, "pieces": 20682, "words": 7, "max_word": 3, "max_top": 29346, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 31, "fk": "fk2", "con_chk": "ok", "V": 47968, "events": 106793, "pieces": 44058, "words": 13, "max_word": 3, "max_top": 59730, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 32, "fk": "fk2", "con_chk": "ok", "V": 39899, "events": 114609, "pieces": 39029, "words": 85, "max_word": 4, "max_top": 58926, "own_exact": true, "covered_ok": true, "con_unc": "ok", "con_same_unc": true, "consumer": "exact"}
+{"id": 33, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}
+{"id": 34, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}
+{"id": 35, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}
+{"id": 36, "fk": "fk2", "con_chk": "refuse:MAXD/CAP/FCAP"}

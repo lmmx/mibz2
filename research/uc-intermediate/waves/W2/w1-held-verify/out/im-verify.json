@@ -1,0 +1,2154 @@
+{
+ "pooled": {
+  "x1-train": {
+   "blocks": 117,
+   "n": 105298817,
+   "m": 13042101,
+   "r": 7632909,
+   "m_over_n": 0.12385800117773403,
+   "r_per_blk": 65238.53846153846,
+   "single_plain": 0.929570888372965,
+   "lit_law_exact": 117,
+   "lit_bands_per_blk": 990.7435897435897,
+   "lit_over_m": 0.819852798256968,
+   "open_pself_over_m": 0.5552342371831042,
+   "open_D_per_blk": 839.1367521367522,
+   "open_Lam_kib": 30.591463007478634,
+   "T_equal": 117,
+   "comma": {
+    "V_over_m": 0.2722897177379626,
+    "pself_over_m": 0.05845315873569757,
+    "pieces_per_blk": 6515.82905982906,
+    "D_per_blk": 3619.034188034188,
+    "Lam_kib": 153.05126535790598,
+    "long_share": 0.8396448554444517,
+    "links_kib": 118.5640357905983,
+    "frag_over_r": 2.038034647078853,
+    "frag_per_lam": 0.8483575020807922,
+    "cells_over_r": 3.50039126629179,
+    "cells_over_r_min": 2.6397294410822356,
+    "fwd_over_r": 1.838247121772315,
+    "trie_over_r": 1.2353772329789336,
+    "single_spi": 0.9295554289983019,
+    "psi_single": 0.9074702711639822,
+    "max_word": 849
+   },
+   "colon": {
+    "V_over_m": 0.39049429229232313,
+    "pself_over_m": 0.06339829755957264,
+    "pieces_per_blk": 7067.068376068376,
+    "D_per_blk": 3767.7179487179487,
+    "Lam_kib": 143.03221821581195,
+    "long_share": 0.5329494237625729,
+    "links_kib": 170.03425480769232,
+    "frag_over_r": 1.5612964860448355,
+    "frag_per_lam": 0.695433767784653,
+    "cells_over_r": 2.446109078465366,
+    "cells_over_r_min": 1.887879185325364,
+    "fwd_over_r": 2.298878972617124,
+    "trie_over_r": 1.5130775173659217,
+    "single_spi": 0.929555822033251,
+    "psi_single": 0.9074705331872815,
+    "max_word": 1519
+   },
+   "commacolon": {
+    "V_over_m": 0.6627750390830435,
+    "pself_over_m": 0.0696092600417678,
+    "pieces_per_blk": 7759.410256410257,
+    "D_per_blk": 3669.5299145299145,
+    "Lam_kib": 108.48618623130342,
+    "long_share": 0.10565099706975226,
+    "links_kib": 288.5943843482906,
+    "frag_over_r": 1.4063902766297882,
+    "frag_per_lam": 0.8259156193958028,
+    "cells_over_r": 2.373221009185358,
+    "cells_over_r_min": 1.8553896310730547,
+    "fwd_over_r": 1.6308459854558728,
+    "trie_over_r": 1.1038800541182923,
+    "single_spi": 0.9295563460798497,
+    "psi_single": 0.9074710572338803,
+    "max_word": 841
+   },
+   "quote": {
+    "V_over_m": 1.2190426987185576,
+    "pself_over_m": 0.07188795731607966,
+    "pieces_per_blk": 8013.418803418804,
+    "D_per_blk": 3321.2478632478633,
+    "Lam_kib": 100.88326322115384,
+    "long_share": 0.048362972531772366,
+    "links_kib": 530.8118990384615,
+    "frag_over_r": 1.3373095369013308,
+    "frag_per_lam": 0.8445338987187653,
+    "cells_over_r": 2.3633723394317947,
+    "cells_over_r_min": 1.7519064660583463,
+    "fwd_over_r": 1.517757646527687,
+    "trie_over_r": 1.062279269934962,
+    "single_spi": 0.9295573941730473,
+    "psi_single": 0.9074723673503772,
+    "max_word": 1507
+   },
+   "punct": {
+    "V_over_m": 0.9730327191914862,
+    "pself_over_m": 0.07241202931950919,
+    "pieces_per_blk": 8071.8376068376065,
+    "D_per_blk": 3593.7521367521367,
+    "Lam_kib": 105.29962106036325,
+    "long_share": 0.058929311161492186,
+    "links_kib": 423.6909388354701,
+    "frag_over_r": 1.3737429595977104,
+    "frag_per_lam": 0.8311567528714335,
+    "cells_over_r": 2.354372887191502,
+    "cells_over_r_min": 1.8419553690206292,
+    "fwd_over_r": 1.533756920199101,
+    "trie_over_r": 1.0850096601439896,
+    "single_spi": 0.9295567391147989,
+    "psi_single": 0.9074714502688294,
+    "max_word": 839
+   }
+  },
+  "x1-held": {
+   "blocks": 116,
+   "n": 104398845,
+   "m": 13525480,
+   "r": 7508693,
+   "m_over_n": 0.12955583943481366,
+   "r_per_blk": 64730.112068965514,
+   "single_plain": 0.9292686490178783,
+   "lit_law_exact": 116,
+   "lit_bands_per_blk": 1112.7586206896551,
+   "lit_over_m": 0.8118240535640879,
+   "open_pself_over_m": 0.5258180855688671,
+   "open_D_per_blk": 930.1637931034483,
+   "open_Lam_kib": 32.429308661099135,
+   "T_equal": 116,
+   "comma": {
+    "V_over_m": 0.26143419679005847,
+    "pself_over_m": 0.05620843031079119,
+    "pieces_per_blk": 6553.8448275862065,
+    "D_per_blk": 3540.2758620689656,
+    "Lam_kib": 152.6619241648707,
+    "long_share": 0.8238057275079942,
+    "links_kib": 119.07405037715517,
+    "frag_over_r": 2.0401168352468266,
+    "frag_per_lam": 0.8447548814109171,
+    "cells_over_r": 3.608835119507483,
+    "cells_over_r_min": 1.9655224145978263,
+    "fwd_over_r": 1.9466407802263324,
+    "trie_over_r": 1.2778001444459108,
+    "single_spi": 0.9292535997942651,
+    "psi_single": 0.9066893532602811,
+    "max_word": 933
+   },
+   "colon": {
+    "V_over_m": 0.3741126377769957,
+    "pself_over_m": 0.06052842486920982,
+    "pieces_per_blk": 7057.551724137931,
+    "D_per_blk": 3817.2241379310344,
+    "Lam_kib": 148.64579404633622,
+    "long_share": 0.5218042182562119,
+    "links_kib": 170.3951037176724,
+    "frag_over_r": 1.657706607528101,
+    "frag_per_lam": 0.7049550817472442,
+    "cells_over_r": 2.472796530634559,
+    "cells_over_r_min": 1.3646067166003601,
+    "fwd_over_r": 2.3484092371335463,
+    "trie_over_r": 1.5283907598832447,
+    "single_spi": 0.929253200257355,
+    "psi_single": 0.906688953723371,
+    "max_word": 1188
+   },
+   "commacolon": {
+    "V_over_m": 0.6355382581616327,
+    "pself_over_m": 0.06649930353673215,
+    "pieces_per_blk": 7753.75,
+    "D_per_blk": 3630.9741379310344,
+    "Lam_kib": 109.41343952047414,
+    "long_share": 0.1028763512161527,
+    "links_kib": 289.46524784482756,
+    "frag_over_r": 1.426488205071109,
+    "frag_per_lam": 0.8241455473699745,
+    "cells_over_r": 2.380223295851888,
+    "cells_over_r_min": 1.3455481963861045,
+    "fwd_over_r": 1.6862657722189467,
+    "trie_over_r": 1.1252056782718378,
+    "single_spi": 0.9292541325101452,
+    "psi_single": 0.9066898859761612,
+    "max_word": 882
+   },
+   "quote": {
+    "V_over_m": 1.1583962269730907,
+    "pself_over_m": 0.06839712897435063,
+    "pieces_per_blk": 7975.0344827586205,
+    "D_per_blk": 3234.7327586206898,
+    "Lam_kib": 103.49235587284483,
+    "long_share": 0.04806340876692517,
+    "links_kib": 527.6086004849138,
+    "frag_over_r": 1.382042121045567,
+    "frag_per_lam": 0.8441495794923322,
+    "cells_over_r": 2.4716324132575402,
+    "cells_over_r_min": 1.288167048207499,
+    "fwd_over_r": 1.6070513203829215,
+    "trie_over_r": 1.0898001822687384,
+    "single_spi": 0.9292559970157256,
+    "psi_single": 0.9066914841238016,
+    "max_word": 1180
+   },
+   "punct": {
+    "V_over_m": 0.9225808621949092,
+    "pself_over_m": 0.06905196710209176,
+    "pieces_per_blk": 8051.387931034483,
+    "D_per_blk": 3553.206896551724,
+    "Lam_kib": 106.204345703125,
+    "long_share": 0.059754860198252185,
+    "links_kib": 420.2030239762931,
+    "frag_over_r": 1.3945574815750224,
+    "frag_per_lam": 0.8300428913063795,
+    "cells_over_r": 2.3646481484860282,
+    "cells_over_r_min": 1.3428311070610983,
+    "fwd_over_r": 1.579517500582325,
+    "trie_over_r": 1.1054234072427784,
+    "single_spi": 0.9292543988680853,
+    "psi_single": 0.9066901523341013,
+    "max_word": 882
+   }
+  },
+  "distinct-dev": {
+   "blocks": 60,
+   "n": 53996782,
+   "m": 12148478,
+   "r": 7056633,
+   "m_over_n": 0.22498522226750475,
+   "r_per_blk": 117610.55,
+   "single_plain": 0.9323046841177655,
+   "lit_law_exact": 60,
+   "lit_bands_per_blk": 1659.7333333333333,
+   "lit_over_m": 0.767472271012056,
+   "open_pself_over_m": 0.5632983819043011,
+   "open_D_per_blk": 1256.8,
+   "open_Lam_kib": 24.933935546875,
+   "T_equal": 60,
+   "comma": {
+    "V_over_m": 0.1522845083968543,
+    "pself_over_m": 0.06685784013437733,
+    "pieces_per_blk": 13537.016666666666,
+    "D_per_blk": 6936.3,
+    "Lam_kib": 277.88505859375,
+    "long_share": 0.8294347373684139,
+    "links_kib": 120.4443359375,
+    "frag_over_r": 1.916963940168066,
+    "frag_per_lam": 0.7923098801646411,
+    "cells_over_r": 3.3795526846868755,
+    "cells_over_r_min": 2.9207024923043003,
+    "fwd_over_r": 2.1877291903943425,
+    "trie_over_r": 1.4618396620597953,
+    "single_spi": 0.9322958980578981,
+    "psi_single": 0.9020568307860136,
+    "max_word": 1041
+   },
+   "colon": {
+    "V_over_m": 0.21719000520065146,
+    "pself_over_m": 0.07097613380046455,
+    "pieces_per_blk": 14370.866666666667,
+    "D_per_blk": 7942.833333333333,
+    "Lam_kib": 267.256982421875,
+    "long_share": 0.5144315315206054,
+    "links_kib": 171.77916666666667,
+    "frag_over_r": 1.5995285570327946,
+    "frag_per_lam": 0.6873995791420957,
+    "cells_over_r": 2.285132016926486,
+    "cells_over_r_min": 1.9219066679104162,
+    "fwd_over_r": 2.578006394834477,
+    "trie_over_r": 1.596627315038206,
+    "single_spi": 0.9322958980578981,
+    "psi_single": 0.9020568307860136,
+    "max_word": 1313
+   },
+   "commacolon": {
+    "V_over_m": 0.3694695747072185,
+    "pself_over_m": 0.08449099549754298,
+    "pieces_per_blk": 17107.283333333333,
+    "D_per_blk": 7111.75,
+    "Lam_kib": 185.71819661458332,
+    "long_share": 0.10376355716718284,
+    "links_kib": 292.21959635416664,
+    "frag_over_r": 1.2890447894909653,
+    "frag_per_lam": 0.797186387376007,
+    "cells_over_r": 2.2723341287551726,
+    "cells_over_r_min": 1.9265819814988605,
+    "fwd_over_r": 1.848672022478709,
+    "trie_over_r": 1.1446488714943799,
+    "single_spi": 0.9322961814791842,
+    "psi_single": 0.9020571142072997,
+    "max_word": 1013
+   },
+   "quote": {
+    "V_over_m": 0.6834841368606009,
+    "pself_over_m": 0.09056739453287893,
+    "pieces_per_blk": 18337.6,
+    "D_per_blk": 5744.466666666666,
+    "Lam_kib": 160.19303385416666,
+    "long_share": 0.04813681127918903,
+    "links_kib": 540.57890625,
+    "frag_over_r": 1.1377088761736653,
+    "frag_per_lam": 0.8157063519963911,
+    "cells_over_r": 2.107297347049223,
+    "cells_over_r_min": 1.7686286814277112,
+    "fwd_over_r": 1.656654526315879,
+    "trie_over_r": 1.0998810622573116,
+    "single_spi": 0.9322973151643283,
+    "psi_single": 0.9020578227605148,
+    "max_word": 1305
+   },
+   "punct": {
+    "V_over_m": 0.540935333627801,
+    "pself_over_m": 0.09010750153229072,
+    "pieces_per_blk": 18244.483333333334,
+    "D_per_blk": 6922.35,
+    "Lam_kib": 181.156103515625,
+    "long_share": 0.05978460759812653,
+    "links_kib": 427.83470052083334,
+    "frag_over_r": 1.2670060919988329,
+    "frag_per_lam": 0.8032894375687261,
+    "cells_over_r": 2.248958107924842,
+    "cells_over_r_min": 1.9024024151353,
+    "fwd_over_r": 1.6833522446186446,
+    "trie_over_r": 1.1220291603658572,
+    "single_spi": 0.9322968900323994,
+    "psi_single": 0.9020578227605148,
+    "max_word": 1013
+   }
+  },
+  "distinct-held": {
+   "blocks": 59,
+   "n": 53097879,
+   "m": 11868961,
+   "r": 6955287,
+   "m_over_n": 0.2235298513524429,
+   "r_per_blk": 117886.22033898305,
+   "single_plain": 0.9325064515669879,
+   "lit_law_exact": 59,
+   "lit_bands_per_blk": 1627.593220338983,
+   "lit_over_m": 0.7701994302618401,
+   "open_pself_over_m": 0.5688276336909356,
+   "open_D_per_blk": 1229.6271186440679,
+   "open_Lam_kib": 24.81538003177966,
+   "T_equal": 59,
+   "comma": {
+    "V_over_m": 0.15390209808592345,
+    "pself_over_m": 0.06691217537912543,
+    "pieces_per_blk": 13460.64406779661,
+    "D_per_blk": 6901.186440677966,
+    "Lam_kib": 277.48301774364404,
+    "long_share": 0.8267924263874245,
+    "links_kib": 120.93869173728814,
+    "frag_over_r": 1.9117224062788494,
+    "frag_per_lam": 0.7931430230725631,
+    "cells_over_r": 3.3565772339804236,
+    "cells_over_r_min": 3.035690414704542,
+    "fwd_over_r": 2.173265459786203,
+    "trie_over_r": 1.4546897920962858,
+    "single_spi": 0.9324973937092746,
+    "psi_single": 0.9028294590863037,
+    "max_word": 1197
+   },
+   "colon": {
+    "V_over_m": 0.21915566156127736,
+    "pself_over_m": 0.07074738892477614,
+    "pieces_per_blk": 14232.169491525423,
+    "D_per_blk": 7871.71186440678,
+    "Lam_kib": 265.39059189618644,
+    "long_share": 0.516209368932972,
+    "links_kib": 172.215969279661,
+    "frag_over_r": 1.5865918976456328,
+    "frag_per_lam": 0.6882445737570755,
+    "cells_over_r": 2.272033921820911,
+    "cells_over_r_min": 2.0657427036676923,
+    "fwd_over_r": 2.558753362729676,
+    "trie_over_r": 1.5896564728385758,
+    "single_spi": 0.9324982563623903,
+    "psi_single": 0.9028303217394192,
+    "max_word": 1195
+   },
+   "commacolon": {
+    "V_over_m": 0.37305278869818514,
+    "pself_over_m": 0.08431226625481371,
+    "pieces_per_blk": 16961.0,
+    "D_per_blk": 7085.271186440678,
+    "Lam_kib": 185.4255329713983,
+    "long_share": 0.10218036297902162,
+    "links_kib": 293.15075476694915,
+    "frag_over_r": 1.286487099669647,
+    "frag_per_lam": 0.798728142373929,
+    "cells_over_r": 2.258168498294894,
+    "cells_over_r_min": 2.0557167221894574,
+    "fwd_over_r": 1.8355453915848476,
+    "trie_over_r": 1.1420847191496195,
+    "single_spi": 0.9324982563623903,
+    "psi_single": 0.9028303217394192,
+    "max_word": 1189
+   },
+   "quote": {
+    "V_over_m": 0.6896923833518368,
+    "pself_over_m": 0.09033208551279256,
+    "pieces_per_blk": 18172.0,
+    "D_per_blk": 5720.779661016949,
+    "Lam_kib": 160.4255329713983,
+    "long_share": 0.04756709437605883,
+    "links_kib": 541.9711334745763,
+    "frag_over_r": 1.1405214479287482,
+    "frag_per_lam": 0.8184516958825637,
+    "cells_over_r": 2.0971261142782462,
+    "cells_over_r_min": 1.8921370164336835,
+    "fwd_over_r": 1.6453812761428823,
+    "trie_over_r": 1.0977541257463568,
+    "single_spi": 0.9324985439134287,
+    "psi_single": 0.9028306092904578,
+    "max_word": 1186
+   },
+   "punct": {
+    "V_over_m": 0.5456671396931879,
+    "pself_over_m": 0.08992480470700005,
+    "pieces_per_blk": 18090.06779661017,
+    "D_per_blk": 6896.169491525424,
+    "Lam_kib": 180.94814287605934,
+    "long_share": 0.05872722651826557,
+    "links_kib": 428.79382944915255,
+    "frag_over_r": 1.2649141581073506,
+    "frag_per_lam": 0.8047667236575232,
+    "cells_over_r": 2.2350243778581675,
+    "cells_over_r_min": 2.033720133254698,
+    "fwd_over_r": 1.6721133146626443,
+    "trie_over_r": 1.1199672996959005,
+    "single_spi": 0.9324984001379095,
+    "psi_single": 0.9028304655149385,
+    "max_word": 1188
+   }
+  }
+ },
+ "inventor": {
+  "x1-train": {
+   "comma": {
+    "bwd_nonjumped_over_r": 0.9438836490779596,
+    "spi_exact": "117/117",
+    "fwd_nonjumped_over_r": 0.6014486744175779,
+    "fwd_exact": "117/117"
+   },
+   "colon": {
+    "bwd_nonjumped_over_r": 0.5747584570967635,
+    "spi_exact": "117/117",
+    "fwd_nonjumped_over_r": 0.837698575995076,
+    "fwd_exact": "117/117"
+   },
+   "commacolon": {
+    "bwd_nonjumped_over_r": 0.556033224030314,
+    "spi_exact": "117/117",
+    "fwd_nonjumped_over_r": 0.5300452291518214,
+    "fwd_exact": "117/117"
+   },
+   "quote": {
+    "bwd_nonjumped_over_r": 0.5458498195118008,
+    "spi_exact": "117/117"
+   },
+   "punct": {
+    "bwd_nonjumped_over_r": 0.5595464324283179,
+    "spi_exact": "117/117"
+   }
+  },
+  "x1-held": {
+   "comma": {
+    "bwd_nonjumped_over_r": 0.9921412421575899,
+    "spi_exact": "116/116",
+    "bwd_cells_over_r": 3.608835119507483,
+    "fwd_nonjumped_over_r": 0.635179384747785,
+    "fwd_exact": "116/116",
+    "fwd_events_over_r_inv": 1.9466407802263324
+   },
+   "colon": {
+    "bwd_nonjumped_over_r": 0.5949378939850117,
+    "spi_exact": "116/116",
+    "bwd_cells_over_r": 2.472796530634559,
+    "fwd_nonjumped_over_r": 0.858160135192636,
+    "fwd_exact": "116/116",
+    "fwd_events_over_r_inv": 2.3484092371335463
+   },
+   "commacolon": {
+    "bwd_nonjumped_over_r": 0.5721392524637776,
+    "spi_exact": "116/116",
+    "bwd_cells_over_r": 2.380223295851888,
+    "fwd_nonjumped_over_r": 0.553225441498274,
+    "fwd_exact": "116/116",
+    "fwd_events_over_r_inv": 1.6862657722189467
+   },
+   "quote": {
+    "bwd_nonjumped_over_r": 0.5814383408670457,
+    "spi_exact": "116/116",
+    "bwd_cells_over_r": 2.4716324132575402
+   },
+   "punct": {
+    "bwd_nonjumped_over_r": 0.5775174188104375,
+    "spi_exact": "116/116",
+    "bwd_cells_over_r": 2.3646481484860282
+   }
+  },
+  "distinct-held": {
+   "comma": {
+    "bwd_nonjumped_over_r": 1.0865718929372312,
+    "spi_exact": "2/2",
+    "bwd_cells_over_r": 3.476388174542761
+   }
+  }
+ },
+ "table": {
+  "x1-held vs x1-train": [
+   {
+    "name": "Open p_self/m (control)",
+    "ref": 0.5552342371831042,
+    "test": 0.5258180855688671,
+    "rel": -0.0529797149460296,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "Open lit/m",
+    "ref": 0.819852798256968,
+    "test": 0.8118240535640879,
+    "rel": -0.009792910032080715,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (plain)",
+    "ref": 0.929570888372965,
+    "test": 0.9292686490178783,
+    "rel": -0.00032513857616134345,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (spi, ',')",
+    "ref": 0.9295554289983019,
+    "test": 0.9292535997942651,
+    "rel": -0.0003247027499607702,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single psi-piece share (fwd, ',')",
+    "ref": 0.9074702711639822,
+    "test": 0.9066893532602811,
+    "rel": -0.0008605437869599886,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,",
+    "ref": 0.2722897177379626,
+    "test": 0.26143419679005847,
+    "rel": -0.039867539024558196,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m ,",
+    "ref": 0.05845315873569757,
+    "test": 0.05620843031079119,
+    "rel": -0.0384021748945369,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,",
+    "ref": 118.5640357905983,
+    "test": 119.07405037715517,
+    "rel": 0.00430159603758451,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,",
+    "ref": 153.05126535790598,
+    "test": 152.6619241648707,
+    "rel": -0.002543861314212692,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,",
+    "ref": 2.038034647078853,
+    "test": 2.0401168352468266,
+    "rel": 0.0010216647547960367,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,",
+    "ref": 0.8483575020807922,
+    "test": 0.8447548814109171,
+    "rel": -0.004246583145712468,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,",
+    "ref": 3.50039126629179,
+    "test": 3.608835119507483,
+    "rel": 0.030980494740685094,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,",
+    "ref": 2.6397294410822356,
+    "test": 1.9655224145978263,
+    "rel": -0.255407624732934,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,",
+    "ref": 1.838247121772315,
+    "test": 1.9466407802263324,
+    "rel": 0.05896577079882026,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,",
+    "ref": 1.2353772329789336,
+    "test": 1.2778001444459108,
+    "rel": 0.03434004637164989,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m :",
+    "ref": 0.39049429229232313,
+    "test": 0.3741126377769957,
+    "rel": -0.04195107288037936,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m :",
+    "ref": 0.06339829755957264,
+    "test": 0.06052842486920982,
+    "rel": -0.04526734629847318,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk :",
+    "ref": 170.03425480769232,
+    "test": 170.3951037176724,
+    "rel": 0.0021222130234181957,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk :",
+    "ref": 143.03221821581195,
+    "test": 148.64579404633622,
+    "rel": 0.03924693261803647,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r :",
+    "ref": 1.5612964860448355,
+    "test": 1.657706607528101,
+    "rel": 0.061750040652110316,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte :",
+    "ref": 0.695433767784653,
+    "test": 0.7049550817472442,
+    "rel": 0.01369118729008778,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r :",
+    "ref": 2.446109078465366,
+    "test": 2.472796530634559,
+    "rel": 0.010910164392969879,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks :",
+    "ref": 1.887879185325364,
+    "test": 1.3646067166003601,
+    "rel": -0.2771747645677979,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r :",
+    "ref": 2.298878972617124,
+    "test": 2.3484092371335463,
+    "rel": 0.02154539891242524,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r :",
+    "ref": 1.5130775173659217,
+    "test": 1.5283907598832447,
+    "rel": 0.010120593519875598,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:",
+    "ref": 0.6627750390830435,
+    "test": 0.6355382581616327,
+    "rel": -0.041095061393822574,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m ,:",
+    "ref": 0.0696092600417678,
+    "test": 0.06649930353673215,
+    "rel": -0.04467733895130588,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,:",
+    "ref": 288.5943843482906,
+    "test": 289.46524784482756,
+    "rel": 0.0030176037503417685,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:",
+    "ref": 108.48618623130342,
+    "test": 109.41343952047414,
+    "rel": 0.008547201458384057,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,:",
+    "ref": 1.4063902766297882,
+    "test": 1.426488205071109,
+    "rel": 0.014290434721635492,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:",
+    "ref": 0.8259156193958028,
+    "test": 0.8241455473699745,
+    "rel": -0.002143163277530946,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:",
+    "ref": 2.373221009185358,
+    "test": 2.380223295851888,
+    "rel": 0.002950541327347178,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:",
+    "ref": 1.8553896310730547,
+    "test": 1.3455481963861045,
+    "rel": -0.27478941681488545,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:",
+    "ref": 1.6308459854558728,
+    "test": 1.6862657722189467,
+    "rel": 0.033982232079126984,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:",
+    "ref": 1.1038800541182923,
+    "test": 1.1252056782718378,
+    "rel": 0.019318787466070297,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m \"",
+    "ref": 1.2190426987185576,
+    "test": 1.1583962269730907,
+    "rel": -0.049749259652034916,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m \"",
+    "ref": 0.07188795731607966,
+    "test": 0.06839712897435063,
+    "rel": -0.04855929243309043,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk \"",
+    "ref": 530.8118990384615,
+    "test": 527.6086004849138,
+    "rel": -0.0060347150456693255,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk \"",
+    "ref": 100.88326322115384,
+    "test": 103.49235587284483,
+    "rel": 0.025862492631422818,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r \"",
+    "ref": 1.3373095369013308,
+    "test": 1.382042121045567,
+    "rel": 0.03344968603744913,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte \"",
+    "ref": 0.8445338987187653,
+    "test": 0.8441495794923322,
+    "rel": -0.0004550666669700387,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r \"",
+    "ref": 2.3633723394317947,
+    "test": 2.4716324132575402,
+    "rel": 0.045807455735803915,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks \"",
+    "ref": 1.7519064660583463,
+    "test": 1.288167048207499,
+    "rel": -0.26470558036938185,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r \"",
+    "ref": 1.517757646527687,
+    "test": 1.6070513203829215,
+    "rel": 0.05883262987310256,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r \"",
+    "ref": 1.062279269934962,
+    "test": 1.0898001822687384,
+    "rel": 0.025907417298524082,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:{}[]",
+    "ref": 0.9730327191914862,
+    "test": 0.9225808621949092,
+    "rel": -0.05185011356914959,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,:{}[]",
+    "ref": 0.07241202931950919,
+    "test": 0.06905196710209176,
+    "rel": -0.04640198940691975,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,:{}[]",
+    "ref": 423.6909388354701,
+    "test": 420.2030239762931,
+    "rel": -0.008232214898821422,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:{}[]",
+    "ref": 105.29962106036325,
+    "test": 106.204345703125,
+    "rel": 0.008591907868719773,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,:{}[]",
+    "ref": 1.3737429595977104,
+    "test": 1.3945574815750224,
+    "rel": 0.015151686006388942,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:{}[]",
+    "ref": 0.8311567528714335,
+    "test": 0.8300428913063795,
+    "rel": -0.0013401341698854319,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:{}[]",
+    "ref": 2.354372887191502,
+    "test": 2.3646481484860282,
+    "rel": 0.004364330455224996,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:{}[]",
+    "ref": 1.8419553690206292,
+    "test": 1.3428311070610983,
+    "rel": -0.2709752203306186,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:{}[]",
+    "ref": 1.533756920199101,
+    "test": 1.579517500582325,
+    "rel": 0.029835614614396322,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:{}[]",
+    "ref": 1.0850096601439896,
+    "test": 1.1054234072427784,
+    "rel": 0.01881434594423781,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r , (inventor scripts)",
+    "ref": 0.9438836490779596,
+    "test": 0.9921412421575899,
+    "rel": 0.05112663316794519,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r , (inventor scripts)",
+    "ref": 0.6014486744175779,
+    "test": 0.635179384747785,
+    "rel": 0.05608244188562028,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "spi_exact ,",
+    "test": "116/116"
+   },
+   {
+    "name": "fwd_exact ,",
+    "test": "116/116"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r : (inventor scripts)",
+    "ref": 0.5747584570967635,
+    "test": 0.5949378939850117,
+    "rel": 0.035109421425791876,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r : (inventor scripts)",
+    "ref": 0.837698575995076,
+    "test": 0.858160135192636,
+    "rel": 0.024425920950449598,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "spi_exact :",
+    "test": "116/116"
+   },
+   {
+    "name": "fwd_exact :",
+    "test": "116/116"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r ,: (inventor scripts)",
+    "ref": 0.556033224030314,
+    "test": 0.5721392524637776,
+    "rel": 0.028965946165449896,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 fwd_nonjumped_over_r ,: (inventor scripts)",
+    "ref": 0.5300452291518214,
+    "test": 0.553225441498274,
+    "rel": 0.043732517663720216,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "spi_exact ,:",
+    "test": "116/116"
+   },
+   {
+    "name": "fwd_exact ,:",
+    "test": "116/116"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r \" (inventor scripts)",
+    "ref": 0.5458498195118008,
+    "test": 0.5814383408670457,
+    "rel": 0.06519837523638783,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "spi_exact \"",
+    "test": "116/116"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r ,:{}[] (inventor scripts)",
+    "ref": 0.5595464324283179,
+    "test": 0.5775174188104375,
+    "rel": 0.032117060069758896,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "spi_exact ,:{}[]",
+    "test": "116/116"
+   }
+  ],
+  "distinct-held vs x1-train": [
+   {
+    "name": "Open p_self/m (control)",
+    "ref": 0.5552342371831042,
+    "test": 0.5688276336909356,
+    "rel": 0.0244822736018504,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "Open lit/m",
+    "ref": 0.819852798256968,
+    "test": 0.7701994302618401,
+    "rel": -0.060563759861151256,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I4 single-run share (plain)",
+    "ref": 0.929570888372965,
+    "test": 0.9325064515669879,
+    "rel": 0.0031579766865990067,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (spi, ',')",
+    "ref": 0.9295554289983019,
+    "test": 0.9324973937092746,
+    "rel": 0.0031649158503039843,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single psi-piece share (fwd, ',')",
+    "ref": 0.9074702711639822,
+    "test": 0.9028294590863037,
+    "rel": -0.00511401003993861,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,",
+    "ref": 0.2722897177379626,
+    "test": 0.15390209808592345,
+    "rel": -0.4347854947867301,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,",
+    "ref": 0.05845315873569757,
+    "test": 0.06691217537912543,
+    "rel": 0.14471444873794148,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,",
+    "ref": 118.5640357905983,
+    "test": 120.93869173728814,
+    "rel": 0.02002846757750243,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,",
+    "ref": 153.05126535790598,
+    "test": 277.48301774364404,
+    "rel": 0.8130070149682069,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,",
+    "ref": 2.038034647078853,
+    "test": 1.9117224062788494,
+    "rel": -0.06197747471126103,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,",
+    "ref": 0.8483575020807922,
+    "test": 0.7931430230725631,
+    "rel": -0.06508397565036306,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,",
+    "ref": 3.50039126629179,
+    "test": 3.3565772339804236,
+    "rel": -0.041085130595620134,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,",
+    "ref": 2.6397294410822356,
+    "test": 3.035690414704542,
+    "rel": 0.15000059000742527,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,",
+    "ref": 1.838247121772315,
+    "test": 2.173265459786203,
+    "rel": 0.1822488032462608,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,",
+    "ref": 1.2353772329789336,
+    "test": 1.4546897920962858,
+    "rel": 0.17752679364869928,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 V/m :",
+    "ref": 0.39049429229232313,
+    "test": 0.21915566156127736,
+    "rel": -0.4387737135035563,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m :",
+    "ref": 0.06339829755957264,
+    "test": 0.07074738892477614,
+    "rel": 0.1159193803003602,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk :",
+    "ref": 170.03425480769232,
+    "test": 172.215969279661,
+    "rel": 0.012831029103142821,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk :",
+    "ref": 143.03221821581195,
+    "test": 265.39059189618644,
+    "rel": 0.8554602257217039,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r :",
+    "ref": 1.5612964860448355,
+    "test": 1.5865918976456328,
+    "rel": 0.016201542645418288,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte :",
+    "ref": 0.695433767784653,
+    "test": 0.6882445737570755,
+    "rel": -0.010337712030405344,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r :",
+    "ref": 2.446109078465366,
+    "test": 2.272033921820911,
+    "rel": -0.07116410227857284,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 min cells/r over blocks :",
+    "ref": 1.887879185325364,
+    "test": 2.0657427036676923,
+    "rel": 0.09421340079644702,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r :",
+    "ref": 2.298878972617124,
+    "test": 2.558753362729676,
+    "rel": 0.11304396325688337,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r :",
+    "ref": 1.5130775173659217,
+    "test": 1.5896564728385758,
+    "rel": 0.05061138943229326,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 V/m ,:",
+    "ref": 0.6627750390830435,
+    "test": 0.37305278869818514,
+    "rel": -0.4371351262499147,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,:",
+    "ref": 0.0696092600417678,
+    "test": 0.08431226625481371,
+    "rel": 0.21122198690552985,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,:",
+    "ref": 288.5943843482906,
+    "test": 293.15075476694915,
+    "rel": 0.015788146498234346,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:",
+    "ref": 108.48618623130342,
+    "test": 185.4255329713983,
+    "rel": 0.7092086966358324,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,:",
+    "ref": 1.4063902766297882,
+    "test": 1.286487099669647,
+    "rel": -0.08525597691664366,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:",
+    "ref": 0.8259156193958028,
+    "test": 0.798728142373929,
+    "rel": -0.03291798385138034,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:",
+    "ref": 2.373221009185358,
+    "test": 2.258168498294894,
+    "rel": -0.04847947597175417,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:",
+    "ref": 1.8553896310730547,
+    "test": 2.0557167221894574,
+    "rel": 0.10797036253810721,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:",
+    "ref": 1.6308459854558728,
+    "test": 1.8355453915848476,
+    "rel": 0.1255173130721814,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:",
+    "ref": 1.1038800541182923,
+    "test": 1.1420847191496195,
+    "rel": 0.0346094350457693,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m \"",
+    "ref": 1.2190426987185576,
+    "test": 0.6896923833518368,
+    "rel": -0.4342344332345104,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m \"",
+    "ref": 0.07188795731607966,
+    "test": 0.09033208551279256,
+    "rel": 0.25656770459643274,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk \"",
+    "ref": 530.8118990384615,
+    "test": 541.9711334745763,
+    "rel": 0.021022954565127705,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk \"",
+    "ref": 100.88326322115384,
+    "test": 160.4255329713983,
+    "rel": 0.5902095932376548,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r \"",
+    "ref": 1.3373095369013308,
+    "test": 1.1405214479287482,
+    "rel": -0.14715223629419316,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte \"",
+    "ref": 0.8445338987187653,
+    "test": 0.8184516958825637,
+    "rel": -0.030883547570761394,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r \"",
+    "ref": 2.3633723394317947,
+    "test": 2.0971261142782462,
+    "rel": -0.11265521759366948,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 min cells/r over blocks \"",
+    "ref": 1.7519064660583463,
+    "test": 1.8921370164336835,
+    "rel": 0.08004454181326537,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r \"",
+    "ref": 1.517757646527687,
+    "test": 1.6453812761428823,
+    "rel": 0.08408696204375676,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r \"",
+    "ref": 1.062279269934962,
+    "test": 1.0977541257463568,
+    "rel": 0.03339503727072346,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:{}[]",
+    "ref": 0.9730327191914862,
+    "test": 0.5456671396931879,
+    "rel": -0.4392098755460202,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,:{}[]",
+    "ref": 0.07241202931950919,
+    "test": 0.08992480470700005,
+    "rel": 0.24184897940393157,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,:{}[]",
+    "ref": 423.6909388354701,
+    "test": 428.79382944915255,
+    "rel": 0.012043898384298535,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:{}[]",
+    "ref": 105.29962106036325,
+    "test": 180.94814287605934,
+    "rel": 0.7184120992451664,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,:{}[]",
+    "ref": 1.3737429595977104,
+    "test": 1.2649141581073506,
+    "rel": -0.07922064366555837,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:{}[]",
+    "ref": 0.8311567528714335,
+    "test": 0.8047667236575232,
+    "rel": -0.0317509652935376,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:{}[]",
+    "ref": 2.354372887191502,
+    "test": 2.2350243778581675,
+    "rel": -0.05069227138259469,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:{}[]",
+    "ref": 1.8419553690206292,
+    "test": 2.033720133254698,
+    "rel": 0.10410934350490297,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:{}[]",
+    "ref": 1.533756920199101,
+    "test": 1.6721133146626443,
+    "rel": 0.09020751113910719,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:{}[]",
+    "ref": 1.0850096601439896,
+    "test": 1.1199672996959005,
+    "rel": 0.032218735773533735,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 bwd_nonjumped_over_r , (inventor scripts)",
+    "ref": 0.9438836490779596,
+    "test": 1.0865718929372312,
+    "rel": 0.151171433045437,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "spi_exact ,",
+    "test": "2/2"
+   }
+  ],
+  "distinct-held vs distinct-dev": [
+   {
+    "name": "Open p_self/m (control)",
+    "ref": 0.5632983819043011,
+    "test": 0.5688276336909356,
+    "rel": 0.009815848872035016,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "Open lit/m",
+    "ref": 0.767472271012056,
+    "test": 0.7701994302618401,
+    "rel": 0.003553430335910157,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (plain)",
+    "ref": 0.9323046841177655,
+    "test": 0.9325064515669879,
+    "rel": 0.00021641792930959802,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (spi, ',')",
+    "ref": 0.9322958980578981,
+    "test": 0.9324973937092746,
+    "rel": 0.0002161284328250357,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single psi-piece share (fwd, ',')",
+    "ref": 0.9020568307860136,
+    "test": 0.9028294590863037,
+    "rel": 0.0008565184297943951,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,",
+    "ref": 0.1522845083968543,
+    "test": 0.15390209808592345,
+    "rel": 0.010622155241514664,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m ,",
+    "ref": 0.06685784013437733,
+    "test": 0.06691217537912543,
+    "rel": 0.0008126981762930363,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,",
+    "ref": 120.4443359375,
+    "test": 120.93869173728814,
+    "rel": 0.004104433769676508,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,",
+    "ref": 277.88505859375,
+    "test": 277.48301774364404,
+    "rel": -0.0014467882949176225,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,",
+    "ref": 1.916963940168066,
+    "test": 1.9117224062788494,
+    "rel": -0.0027342892473799507,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,",
+    "ref": 0.7923098801646411,
+    "test": 0.7931430230725631,
+    "rel": 0.0010515366888381728,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,",
+    "ref": 3.3795526846868755,
+    "test": 3.3565772339804236,
+    "rel": -0.006798370331835946,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,",
+    "ref": 2.9207024923043003,
+    "test": 3.035690414704542,
+    "rel": 0.03936995387350173,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 forward events/r ,",
+    "ref": 2.1877291903943425,
+    "test": 2.173265459786203,
+    "rel": -0.006611298451218439,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,",
+    "ref": 1.4618396620597953,
+    "test": 1.4546897920962858,
+    "rel": -0.004891008329487412,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m :",
+    "ref": 0.21719000520065146,
+    "test": 0.21915566156127736,
+    "rel": 0.009050399712500212,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m :",
+    "ref": 0.07097613380046455,
+    "test": 0.07074738892477614,
+    "rel": -0.003222842150454208,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk :",
+    "ref": 171.77916666666667,
+    "test": 172.215969279661,
+    "rel": 0.0025428148329649236,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk :",
+    "ref": 267.256982421875,
+    "test": 265.39059189618644,
+    "rel": -0.006983505197040718,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r :",
+    "ref": 1.5995285570327946,
+    "test": 1.5865918976456328,
+    "rel": -0.008087795200830916,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte :",
+    "ref": 0.6873995791420957,
+    "test": 0.6882445737570755,
+    "rel": 0.0012292626306731336,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r :",
+    "ref": 2.285132016926486,
+    "test": 2.272033921820911,
+    "rel": -0.00573187676184761,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks :",
+    "ref": 1.9219066679104162,
+    "test": 2.0657427036676923,
+    "rel": 0.07484028135125897,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r :",
+    "ref": 2.578006394834477,
+    "test": 2.558753362729676,
+    "rel": -0.007468186325440551,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r :",
+    "ref": 1.596627315038206,
+    "test": 1.5896564728385758,
+    "rel": -0.004365979545742249,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:",
+    "ref": 0.3694695747072185,
+    "test": 0.37305278869818514,
+    "rel": 0.009698265395211791,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m ,:",
+    "ref": 0.08449099549754298,
+    "test": 0.08431226625481371,
+    "rel": -0.0021153643850068127,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,:",
+    "ref": 292.21959635416664,
+    "test": 293.15075476694915,
+    "rel": 0.0031865022893740047,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:",
+    "ref": 185.71819661458332,
+    "test": 185.4255329713983,
+    "rel": -0.001575847970311628,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,:",
+    "ref": 1.2890447894909653,
+    "test": 1.286487099669647,
+    "rel": -0.0019841745160216195,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:",
+    "ref": 0.797186387376007,
+    "test": 0.798728142373929,
+    "rel": 0.001933995640588826,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:",
+    "ref": 2.2723341287551726,
+    "test": 2.258168498294894,
+    "rel": -0.006233955773061739,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:",
+    "ref": 1.9265819814988605,
+    "test": 2.0557167221894574,
+    "rel": 0.06702789807580967,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:",
+    "ref": 1.848672022478709,
+    "test": 1.8355453915848476,
+    "rel": -0.0071005731326323485,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:",
+    "ref": 1.1446488714943799,
+    "test": 1.1420847191496195,
+    "rel": -0.0022401213233301798,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m \"",
+    "ref": 0.6834841368606009,
+    "test": 0.6896923833518368,
+    "rel": 0.00908323420606627,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m \"",
+    "ref": 0.09056739453287893,
+    "test": 0.09033208551279256,
+    "rel": -0.00259816483956532,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk \"",
+    "ref": 540.57890625,
+    "test": 541.9711334745763,
+    "rel": 0.0025754375697604193,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk \"",
+    "ref": 160.19303385416666,
+    "test": 160.4255329713983,
+    "rel": 0.001451368462397129,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r \"",
+    "ref": 1.1377088761736653,
+    "test": 1.1405214479287482,
+    "rel": 0.0024721366018889412,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte \"",
+    "ref": 0.8157063519963911,
+    "test": 0.8184516958825637,
+    "rel": 0.003365603172579945,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r \"",
+    "ref": 2.107297347049223,
+    "test": 2.0971261142782462,
+    "rel": -0.004826671843543684,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks \"",
+    "ref": 1.7686286814277112,
+    "test": 1.8921370164336835,
+    "rel": 0.06983282375940614,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r \"",
+    "ref": 1.656654526315879,
+    "test": 1.6453812761428823,
+    "rel": -0.006804828643462879,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r \"",
+    "ref": 1.0998810622573116,
+    "test": 1.0977541257463568,
+    "rel": -0.0019337877375483759,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:{}[]",
+    "ref": 0.540935333627801,
+    "test": 0.5456671396931879,
+    "rel": 0.008747452368572217,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 pieces/m ,:{}[]",
+    "ref": 0.09010750153229072,
+    "test": 0.08992480470700005,
+    "rel": -0.002027542903574986,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 links KiB/blk ,:{}[]",
+    "ref": 427.83470052083334,
+    "test": 428.79382944915255,
+    "rel": 0.002241821262164212,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:{}[]",
+    "ref": 181.156103515625,
+    "test": 180.94814287605934,
+    "rel": -0.0011479637480044103,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments/r ,:{}[]",
+    "ref": 1.2670060919988329,
+    "test": 1.2649141581073506,
+    "rel": -0.001651084319714613,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:{}[]",
+    "ref": 0.8032894375687261,
+    "test": 0.8047667236575232,
+    "rel": 0.0018390458279500255,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:{}[]",
+    "ref": 2.248958107924842,
+    "test": 2.2350243778581675,
+    "rel": -0.006195637890085592,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:{}[]",
+    "ref": 1.9024024151353,
+    "test": 2.033720133254698,
+    "rel": 0.06902730835213888,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,:{}[]",
+    "ref": 1.6833522446186446,
+    "test": 1.6721133146626443,
+    "rel": -0.0066765170462266266,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:{}[]",
+    "ref": 1.1220291603658572,
+    "test": 1.1199672996959005,
+    "rel": -0.0018376177222385603,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "spi_exact ,",
+    "test": "2/2"
+   }
+  ],
+  "distinct-dev vs x1-train": [
+   {
+    "name": "Open p_self/m (control)",
+    "ref": 0.5552342371831042,
+    "test": 0.5632983819043011,
+    "rel": 0.014523860708066438,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "Open lit/m",
+    "ref": 0.819852798256968,
+    "test": 0.767472271012056,
+    "rel": -0.06389016096093669,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I4 single-run share (plain)",
+    "ref": 0.929570888372965,
+    "test": 0.9323046841177655,
+    "rel": 0.0029409222889773545,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single-run share (spi, ',')",
+    "ref": 0.9295554289983019,
+    "test": 0.9322958980578981,
+    "rel": 0.0029481502383881253,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I4 single psi-piece share (fwd, ',')",
+    "ref": 0.9074702711639822,
+    "test": 0.9020568307860136,
+    "rel": -0.005965418978436499,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,",
+    "ref": 0.2722897177379626,
+    "test": 0.1522845083968543,
+    "rel": -0.44072618803988417,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,",
+    "ref": 0.05845315873569757,
+    "test": 0.06685784013437733,
+    "rel": 0.1437848968382096,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,",
+    "ref": 118.5640357905983,
+    "test": 120.4443359375,
+    "rel": 0.01585894183142167,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,",
+    "ref": 153.05126535790598,
+    "test": 277.88505859375,
+    "rel": 0.815633852774257,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,",
+    "ref": 2.038034647078853,
+    "test": 1.916963940168066,
+    "rel": -0.05940561760533336,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,",
+    "ref": 0.8483575020807922,
+    "test": 0.7923098801646411,
+    "rel": -0.06606604147270623,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,",
+    "ref": 3.50039126629179,
+    "test": 3.3795526846868755,
+    "rel": -0.034521449864353904,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,",
+    "ref": 2.6397294410822356,
+    "test": 2.9207024923043003,
+    "rel": 0.10644009452228986,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 forward events/r ,",
+    "ref": 1.838247121772315,
+    "test": 2.1877291903943425,
+    "rel": 0.19011702207104797,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,",
+    "ref": 1.2353772329789336,
+    "test": 1.4618396620597953,
+    "rel": 0.18331439420716888,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 V/m :",
+    "ref": 0.39049429229232313,
+    "test": 0.21719000520065146,
+    "rel": -0.44380747814346155,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m :",
+    "ref": 0.06339829755957264,
+    "test": 0.07097613380046455,
+    "rel": 0.11952744052427189,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk :",
+    "ref": 170.03425480769232,
+    "test": 171.77916666666667,
+    "rel": 0.010262119600240815,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk :",
+    "ref": 143.03221821581195,
+    "test": 267.256982421875,
+    "rel": 0.868508967809116,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r :",
+    "ref": 1.5612964860448355,
+    "test": 1.5995285570327946,
+    "rel": 0.02448738681581908,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 fragments per Lambda byte :",
+    "ref": 0.695433767784653,
+    "test": 0.6873995791420957,
+    "rel": -0.011552773268618699,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r :",
+    "ref": 2.446109078465366,
+    "test": 2.285132016926486,
+    "rel": -0.0658094370999488,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 min cells/r over blocks :",
+    "ref": 1.887879185325364,
+    "test": 1.9219066679104162,
+    "rel": 0.018024184412620547,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 forward events/r :",
+    "ref": 2.298878972617124,
+    "test": 2.578006394834477,
+    "rel": 0.12141892876578209,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r :",
+    "ref": 1.5130775173659217,
+    "test": 1.596627315038206,
+    "rel": 0.055218451608304964,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 V/m ,:",
+    "ref": 0.6627750390830435,
+    "test": 0.3694695747072185,
+    "rel": -0.4425415066650915,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,:",
+    "ref": 0.0696092600417678,
+    "test": 0.08449099549754298,
+    "rel": 0.2137895941839585,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,:",
+    "ref": 288.5943843482906,
+    "test": 292.21959635416664,
+    "rel": 0.012561616588841806,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:",
+    "ref": 108.48618623130342,
+    "test": 185.71819661458332,
+    "rel": 0.7119064008629956,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,:",
+    "ref": 1.4063902766297882,
+    "test": 1.2890447894909653,
+    "rel": -0.08343735667742558,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:",
+    "ref": 0.8259156193958028,
+    "test": 0.797186387376007,
+    "rel": -0.034784706022163214,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:",
+    "ref": 2.373221009185358,
+    "test": 2.2723341287551726,
+    "rel": -0.042510528956094196,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:",
+    "ref": 1.8553896310730547,
+    "test": 1.9265819814988605,
+    "rel": 0.03837056607060596,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 forward events/r ,:",
+    "ref": 1.6308459854558728,
+    "test": 1.848672022478709,
+    "rel": 0.13356628336792142,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:",
+    "ref": 1.1038800541182923,
+    "test": 1.1446488714943799,
+    "rel": 0.036932289177605604,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m \"",
+    "ref": 1.2190426987185576,
+    "test": 0.6834841368606009,
+    "rel": -0.4393271559896377,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m \"",
+    "ref": 0.07188795731607966,
+    "test": 0.09056739453287893,
+    "rel": 0.2598409791318568,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk \"",
+    "ref": 530.8118990384615,
+    "test": 540.57890625,
+    "rel": 0.018400128612849453,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk \"",
+    "ref": 100.88326322115384,
+    "test": 160.19303385416666,
+    "rel": 0.5879049580602422,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r \"",
+    "ref": 1.3373095369013308,
+    "test": 1.1377088761736653,
+    "rel": -0.14925539317558334,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte \"",
+    "ref": 0.8445338987187653,
+    "test": 0.8157063519963911,
+    "rel": -0.03413426834151734,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r \"",
+    "ref": 2.3633723394317947,
+    "test": 2.107297347049223,
+    "rel": -0.10835152299537254,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 min cells/r over blocks \"",
+    "ref": 1.7519064660583463,
+    "test": 1.7686286814277112,
+    "rel": 0.009545153062302747,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 forward events/r \"",
+    "ref": 1.517757646527687,
+    "test": 1.656654526315879,
+    "rel": 0.09151453139172716,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r \"",
+    "ref": 1.062279269934962,
+    "test": 1.0998810622573116,
+    "rel": 0.03539727582620711,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 V/m ,:{}[]",
+    "ref": 0.9730327191914862,
+    "test": 0.540935333627801,
+    "rel": -0.4440728220554846,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 pieces/m ,:{}[]",
+    "ref": 0.07241202931950919,
+    "test": 0.09010750153229072,
+    "rel": 0.24437199701588863,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I1 links KiB/blk ,:{}[]",
+    "ref": 423.6909388354701,
+    "test": 427.83470052083334,
+    "rel": 0.009780151769949397,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I1 Lambda KiB/blk ,:{}[]",
+    "ref": 105.29962106036325,
+    "test": 181.156103515625,
+    "rel": 0.7203870412010016,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments/r ,:{}[]",
+    "ref": 1.3737429595977104,
+    "test": 1.2670060919988329,
+    "rel": -0.07769784503946398,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I2 fragments per Lambda byte ,:{}[]",
+    "ref": 0.8311567528714335,
+    "test": 0.8032894375687261,
+    "rel": -0.03352835094755957,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 origin-tracked cells/r ,:{}[]",
+    "ref": 2.354372887191502,
+    "test": 2.248958107924842,
+    "rel": -0.044774037213964,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I2 min cells/r over blocks ,:{}[]",
+    "ref": 1.8419553690206292,
+    "test": 1.9024024151353,
+    "rel": 0.03281678108564079,
+    "verdict": "confirmed"
+   },
+   {
+    "name": "I3 forward events/r ,:{}[]",
+    "ref": 1.533756920199101,
+    "test": 1.6833522446186446,
+    "rel": 0.09753522376943824,
+    "verdict": "OUT-OF-BAND"
+   },
+   {
+    "name": "I3 prefix-trie nodes/r ,:{}[]",
+    "ref": 1.0850096601439896,
+    "test": 1.1220291603658572,
+    "rel": 0.03411905126905035,
+    "verdict": "confirmed"
+   }
+  ]
+ }
+}

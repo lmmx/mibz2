@@ -1,0 +1,1283 @@
+{
+"blocks": 117,
+"m": 13042101,
+"n": 105298817,
+"base_quanta": 43247,
+"th": [
+16,
+32,
+64,
+128,
+256
+],
+"tot": {
+"c_lanes_so": [
+{
+"events": 77009,
+"skip": 3440516,
+"skip_lit": 2713979,
+"probes_ok": 0,
+"probes_fail": 0,
+"probes_far": 0,
+"probe_visits": 0,
+"bytes": 21635037,
+"dist_ev": [
+28304,
+23980,
+13049,
+11676
+],
+"dist_bytes": [
+7970590,
+7421772,
+3656447,
+2586228
+],
+"hh": [
+0,
+0,
+0,
+0,
+26278,
+41742,
+7462,
+1527
+],
+"segs": [
+0,
+77009,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"b2b": 0,
+"rev_events": 25164,
+"rev_skip": 1104881,
+"rev_bytes": 6616543,
+"regs": 79159,
+"regs_over": 389,
+"regs_dead": 604,
+"regs_shadow": 3181,
+"recs_unused": 2150,
+"stack_drop_visited": 7281,
+"stacks_started": 3955859,
+"quanta": 32351,
+"wasted_wait": 0,
+"stack_steps": 11581936,
+"walked": 9601585,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 53983,
+"skip": 3089110,
+"skip_lit": 2460369,
+"probes_ok": 0,
+"probes_fail": 0,
+"probes_far": 0,
+"probe_visits": 0,
+"bytes": 19453193,
+"dist_ev": [
+22386,
+18341,
+7317,
+5939
+],
+"dist_bytes": [
+7665246,
+6885143,
+2922114,
+1980690
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+44294,
+7999,
+1690
+],
+"segs": [
+0,
+53983,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"b2b": 0,
+"rev_events": 16154,
+"rev_skip": 965698,
+"rev_bytes": 5637297,
+"regs": 55379,
+"regs_over": 272,
+"regs_dead": 475,
+"regs_shadow": 1833,
+"recs_unused": 1396,
+"stack_drop_visited": 8072,
+"stacks_started": 4113382,
+"quanta": 33355,
+"wasted_wait": 0,
+"stack_steps": 12707970,
+"walked": 9952991,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 10648,
+"skip": 1180073,
+"skip_lit": 850533,
+"probes_ok": 0,
+"probes_fail": 0,
+"probes_far": 0,
+"probe_visits": 0,
+"bytes": 5256046,
+"dist_ev": [
+3849,
+2908,
+2203,
+1688
+],
+"dist_bytes": [
+1193804,
+1243323,
+1676170,
+1142749
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+8732,
+1916
+],
+"segs": [
+0,
+10648,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"b2b": 0,
+"rev_events": 3724,
+"rev_skip": 439610,
+"rev_bytes": 1999673,
+"regs": 11267,
+"regs_over": 97,
+"regs_dead": 218,
+"regs_shadow": 574,
+"recs_unused": 619,
+"stack_drop_visited": 12027,
+"stacks_started": 4616956,
+"quanta": 39233,
+"wasted_wait": 0,
+"stack_steps": 19541463,
+"walked": 11862028,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 2290,
+"skip": 532822,
+"skip_lit": 333822,
+"probes_ok": 0,
+"probes_fail": 0,
+"probes_far": 0,
+"probe_visits": 0,
+"bytes": 2476238,
+"dist_ev": [
+374,
+481,
+827,
+608
+],
+"dist_bytes": [
+179560,
+488655,
+1070037,
+737986
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2290
+],
+"segs": [
+0,
+2290,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"b2b": 0,
+"rev_events": 1024,
+"rev_skip": 234967,
+"rev_bytes": 1159955,
+"regs": 2551,
+"regs_over": 33,
+"regs_dead": 113,
+"regs_shadow": 250,
+"recs_unused": 261,
+"stack_drop_visited": 12716,
+"stacks_started": 4896168,
+"quanta": 41438,
+"wasted_wait": 0,
+"stack_steps": 21137505,
+"walked": 12509279,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 651,
+"skip": 294856,
+"skip_lit": 173530,
+"probes_ok": 0,
+"probes_fail": 0,
+"probes_far": 0,
+"probe_visits": 0,
+"bytes": 1240892,
+"dist_ev": [
+18,
+130,
+303,
+200
+],
+"dist_bytes": [
+15966,
+276159,
+589691,
+359076
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+651
+],
+"segs": [
+0,
+651,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"b2b": 0,
+"rev_events": 272,
+"rev_skip": 120606,
+"rev_bytes": 527923,
+"regs": 747,
+"regs_over": 15,
+"regs_dead": 72,
+"regs_shadow": 68,
+"recs_unused": 96,
+"stack_drop_visited": 12983,
+"stacks_started": 4989330,
+"quanta": 42165,
+"wasted_wait": 0,
+"stack_steps": 21885338,
+"walked": 12747245,
+"dmove": [
+0,
+0,
+0,
+0
+]
+}
+],
+"c_lanes_mo8": [
+{
+"events": 81323,
+"skip": 3680201,
+"skip_lit": 2885314,
+"probes_ok": 293861,
+"probes_fail": 21677,
+"probes_far": 0,
+"probe_visits": 147375,
+"bytes": 25422902,
+"dist_ev": [
+29928,
+25278,
+13705,
+12412
+],
+"dist_bytes": [
+9309254,
+8920399,
+4148759,
+3044490
+],
+"hh": [
+0,
+0,
+0,
+0,
+28892,
+42701,
+8064,
+1666
+],
+"segs": [
+0,
+8479,
+22323,
+32743,
+13225,
+3312,
+871,
+370
+],
+"b2b": 0,
+"rev_events": 26209,
+"rev_skip": 1174390,
+"rev_bytes": 7769199,
+"regs": 85068,
+"regs_over": 499,
+"regs_dead": 629,
+"regs_shadow": 3383,
+"recs_unused": 3745,
+"stack_drop_visited": 7089,
+"stacks_started": 3801973,
+"quanta": 31604,
+"wasted_wait": 0,
+"stack_steps": 11312154,
+"walked": 9361900,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 55408,
+"skip": 3284861,
+"skip_lit": 2601209,
+"probes_ok": 362148,
+"probes_fail": 27558,
+"probes_far": 0,
+"probe_visits": 104968,
+"bytes": 22788197,
+"dist_ev": [
+22742,
+18839,
+7426,
+6401
+],
+"dist_bytes": [
+8964284,
+8301107,
+3259747,
+2263059
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+44807,
+8734,
+1867
+],
+"segs": [
+0,
+3848,
+14603,
+24192,
+9817,
+2338,
+502,
+108
+],
+"b2b": 0,
+"rev_events": 16663,
+"rev_skip": 1029274,
+"rev_bytes": 6652509,
+"regs": 57589,
+"regs_over": 330,
+"regs_dead": 474,
+"regs_shadow": 1858,
+"recs_unused": 2181,
+"stack_drop_visited": 7779,
+"stacks_started": 3983720,
+"quanta": 32763,
+"wasted_wait": 0,
+"stack_steps": 12429230,
+"walked": 9757240,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 11738,
+"skip": 1307373,
+"skip_lit": 943797,
+"probes_ok": 627199,
+"probes_fail": 41978,
+"probes_far": 0,
+"probe_visits": 22923,
+"bytes": 6223945,
+"dist_ev": [
+4328,
+3241,
+2362,
+1807
+],
+"dist_bytes": [
+1541542,
+1472958,
+1909931,
+1299514
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+9643,
+2095
+],
+"segs": [
+0,
+1444,
+2676,
+4146,
+2317,
+849,
+248,
+58
+],
+"b2b": 0,
+"rev_events": 4025,
+"rev_skip": 481218,
+"rev_bytes": 2294431,
+"regs": 12677,
+"regs_over": 108,
+"regs_dead": 238,
+"regs_shadow": 538,
+"recs_unused": 939,
+"stack_drop_visited": 12029,
+"stacks_started": 4501208,
+"quanta": 38850,
+"wasted_wait": 0,
+"stack_steps": 19491482,
+"walked": 11734728,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 2472,
+"skip": 593544,
+"skip_lit": 374297,
+"probes_ok": 670092,
+"probes_fail": 46035,
+"probes_far": 0,
+"probe_visits": 5171,
+"bytes": 2791380,
+"dist_ev": [
+459,
+530,
+841,
+642
+],
+"dist_bytes": [
+231890,
+518013,
+1176008,
+865469
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2472
+],
+"segs": [
+0,
+497,
+395,
+630,
+510,
+288,
+105,
+47
+],
+"b2b": 0,
+"rev_events": 1056,
+"rev_skip": 256635,
+"rev_bytes": 1258043,
+"regs": 2904,
+"regs_over": 56,
+"regs_dead": 122,
+"regs_shadow": 213,
+"recs_unused": 432,
+"stack_drop_visited": 12833,
+"stacks_started": 4804652,
+"quanta": 41261,
+"wasted_wait": 0,
+"stack_steps": 21252215,
+"walked": 12448557,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 734,
+"skip": 332141,
+"skip_lit": 194217,
+"probes_ok": 686846,
+"probes_fail": 47828,
+"probes_far": 0,
+"probe_visits": 1479,
+"bytes": 1420736,
+"dist_ev": [
+23,
+126,
+327,
+258
+],
+"dist_bytes": [
+20159,
+266641,
+667761,
+466175
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+734
+],
+"segs": [
+0,
+221,
+107,
+128,
+114,
+93,
+46,
+25
+],
+"b2b": 0,
+"rev_events": 327,
+"rev_skip": 144503,
+"rev_bytes": 636739,
+"regs": 974,
+"regs_over": 29,
+"regs_dead": 77,
+"regs_shadow": 82,
+"recs_unused": 240,
+"stack_drop_visited": 13152,
+"stacks_started": 4905850,
+"quanta": 42079,
+"wasted_wait": 0,
+"stack_steps": 22053292,
+"walked": 12709960,
+"dmove": [
+0,
+0,
+0,
+0
+]
+}
+],
+"c_lanes_mo16": [
+{
+"events": 74188,
+"skip": 3576474,
+"skip_lit": 2813185,
+"probes_ok": 137116,
+"probes_fail": 9219,
+"probes_far": 0,
+"probe_visits": 128825,
+"bytes": 24550103,
+"dist_ev": [
+27775,
+23409,
+12143,
+10861
+],
+"dist_bytes": [
+9198191,
+8686826,
+3909487,
+2755599
+],
+"hh": [
+0,
+0,
+0,
+0,
+21589,
+42670,
+8233,
+1696
+],
+"segs": [
+0,
+8273,
+21785,
+29802,
+10937,
+2570,
+619,
+202
+],
+"b2b": 0,
+"rev_events": 23869,
+"rev_skip": 1139043,
+"rev_bytes": 7449115,
+"regs": 77080,
+"regs_over": 480,
+"regs_dead": 556,
+"regs_shadow": 3075,
+"recs_unused": 2892,
+"stack_drop_visited": 7257,
+"stacks_started": 3869347,
+"quanta": 31941,
+"wasted_wait": 0,
+"stack_steps": 11506269,
+"walked": 9465627,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 55180,
+"skip": 3273571,
+"skip_lit": 2593056,
+"probes_ok": 176233,
+"probes_fail": 12505,
+"probes_far": 0,
+"probe_visits": 103634,
+"bytes": 22739287,
+"dist_ev": [
+22718,
+18798,
+7403,
+6261
+],
+"dist_bytes": [
+8971469,
+8300357,
+3247450,
+2220011
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+44579,
+8743,
+1858
+],
+"segs": [
+0,
+3907,
+14793,
+24091,
+9581,
+2239,
+471,
+98
+],
+"b2b": 0,
+"rev_events": 16547,
+"rev_skip": 1023214,
+"rev_bytes": 6624707,
+"regs": 57290,
+"regs_over": 357,
+"regs_dead": 464,
+"regs_shadow": 1870,
+"recs_unused": 2110,
+"stack_drop_visited": 7826,
+"stacks_started": 4004931,
+"quanta": 32788,
+"wasted_wait": 0,
+"stack_steps": 12393414,
+"walked": 9768530,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 11692,
+"skip": 1304043,
+"skip_lit": 941531,
+"probes_ok": 424357,
+"probes_fail": 25294,
+"probes_far": 0,
+"probe_visits": 22688,
+"bytes": 6206756,
+"dist_ev": [
+4330,
+3224,
+2343,
+1795
+],
+"dist_bytes": [
+1543879,
+1461402,
+1903491,
+1297984
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+9605,
+2087
+],
+"segs": [
+0,
+1452,
+2686,
+4134,
+2309,
+819,
+241,
+51
+],
+"b2b": 0,
+"rev_events": 4003,
+"rev_skip": 479966,
+"rev_bytes": 2288121,
+"regs": 12636,
+"regs_over": 132,
+"regs_dead": 236,
+"regs_shadow": 552,
+"recs_unused": 944,
+"stack_drop_visited": 11982,
+"stacks_started": 4522932,
+"quanta": 38863,
+"wasted_wait": 0,
+"stack_steps": 19407153,
+"walked": 11738058,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 2465,
+"skip": 592549,
+"skip_lit": 373760,
+"probes_ok": 455882,
+"probes_fail": 28201,
+"probes_far": 0,
+"probe_visits": 5134,
+"bytes": 2786855,
+"dist_ev": [
+459,
+528,
+843,
+635
+],
+"dist_bytes": [
+231967,
+516229,
+1177096,
+861563
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2465
+],
+"segs": [
+0,
+492,
+403,
+627,
+511,
+287,
+101,
+44
+],
+"b2b": 0,
+"rev_events": 1049,
+"rev_skip": 255772,
+"rev_bytes": 1255384,
+"regs": 2902,
+"regs_over": 65,
+"regs_dead": 122,
+"regs_shadow": 214,
+"recs_unused": 437,
+"stack_drop_visited": 12762,
+"stacks_started": 4826115,
+"quanta": 41264,
+"wasted_wait": 0,
+"stack_steps": 21149527,
+"walked": 12449552,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 734,
+"skip": 332089,
+"skip_lit": 194200,
+"probes_ok": 467304,
+"probes_fail": 29308,
+"probes_far": 0,
+"probe_visits": 1473,
+"bytes": 1420297,
+"dist_ev": [
+23,
+126,
+327,
+258
+],
+"dist_bytes": [
+20159,
+266641,
+667701,
+465796
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+734
+],
+"segs": [
+0,
+221,
+108,
+129,
+114,
+92,
+45,
+25
+],
+"b2b": 0,
+"rev_events": 327,
+"rev_skip": 144473,
+"rev_bytes": 636420,
+"regs": 972,
+"regs_over": 32,
+"regs_dead": 77,
+"regs_shadow": 81,
+"recs_unused": 238,
+"stack_drop_visited": 13082,
+"stacks_started": 4927658,
+"quanta": 42079,
+"wasted_wait": 0,
+"stack_steps": 21943346,
+"walked": 12710012,
+"dmove": [
+0,
+0,
+0,
+0
+]
+}
+],
+"c_lanes_mo32": [
+{
+"events": 75558,
+"skip": 3533335,
+"skip_lit": 2781234,
+"probes_ok": 93536,
+"probes_fail": 5791,
+"probes_far": 0,
+"probe_visits": 89092,
+"bytes": 24017354,
+"dist_ev": [
+28106,
+23736,
+12476,
+11240
+],
+"dist_bytes": [
+9047178,
+8493099,
+3815684,
+2661393
+],
+"hh": [
+0,
+0,
+0,
+0,
+25516,
+40179,
+8175,
+1688
+],
+"segs": [
+0,
+30137,
+14141,
+21442,
+7769,
+1665,
+333,
+71
+],
+"b2b": 0,
+"rev_events": 24453,
+"rev_skip": 1125574,
+"rev_bytes": 7237638,
+"regs": 78173,
+"regs_over": 440,
+"regs_dead": 568,
+"regs_shadow": 3140,
+"recs_unused": 2615,
+"stack_drop_visited": 7310,
+"stacks_started": 3898557,
+"quanta": 32062,
+"wasted_wait": 0,
+"stack_steps": 11546222,
+"walked": 9508766,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 53082,
+"skip": 3204527,
+"skip_lit": 2541858,
+"probes_ok": 102471,
+"probes_fail": 6575,
+"probes_far": 0,
+"probe_visits": 97356,
+"bytes": 22322486,
+"dist_ev": [
+22298,
+18205,
+6950,
+5629
+],
+"dist_bytes": [
+8945562,
+8144978,
+3146936,
+2085010
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+42468,
+8748,
+1866
+],
+"segs": [
+0,
+3912,
+14919,
+23276,
+8591,
+1902,
+399,
+83
+],
+"b2b": 0,
+"rev_events": 15705,
+"rev_skip": 995689,
+"rev_bytes": 6433408,
+"regs": 54815,
+"regs_over": 364,
+"regs_dead": 455,
+"regs_shadow": 1750,
+"recs_unused": 1733,
+"stack_drop_visited": 8027,
+"stacks_started": 4044751,
+"quanta": 32997,
+"wasted_wait": 0,
+"stack_steps": 12622181,
+"walked": 9837574,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 11583,
+"skip": 1295688,
+"skip_lit": 935807,
+"probes_ok": 321579,
+"probes_fail": 17061,
+"probes_far": 0,
+"probe_visits": 22206,
+"bytes": 6161737,
+"dist_ev": [
+4323,
+3197,
+2297,
+1766
+],
+"dist_bytes": [
+1542841,
+1455560,
+1877439,
+1285897
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+9494,
+2089
+],
+"segs": [
+0,
+1468,
+2721,
+4080,
+2264,
+782,
+219,
+49
+],
+"b2b": 0,
+"rev_events": 3968,
+"rev_skip": 476857,
+"rev_bytes": 2272314,
+"regs": 12465,
+"regs_over": 137,
+"regs_dead": 230,
+"regs_shadow": 544,
+"recs_unused": 882,
+"stack_drop_visited": 12026,
+"stacks_started": 4542823,
+"quanta": 38880,
+"wasted_wait": 0,
+"stack_steps": 19381847,
+"walked": 11746413,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 2441,
+"skip": 589063,
+"skip_lit": 371779,
+"probes_ok": 347227,
+"probes_fail": 19408,
+"probes_far": 0,
+"probe_visits": 4962,
+"bytes": 2770989,
+"dist_ev": [
+458,
+527,
+828,
+628
+],
+"dist_bytes": [
+231235,
+518661,
+1166219,
+854874
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+2441
+],
+"segs": [
+0,
+495,
+420,
+625,
+495,
+283,
+82,
+41
+],
+"b2b": 0,
+"rev_events": 1027,
+"rev_skip": 252047,
+"rev_bytes": 1241495,
+"regs": 2865,
+"regs_over": 65,
+"regs_dead": 120,
+"regs_shadow": 232,
+"recs_unused": 424,
+"stack_drop_visited": 12768,
+"stacks_started": 4844984,
+"quanta": 41267,
+"wasted_wait": 0,
+"stack_steps": 21111937,
+"walked": 12453038,
+"dmove": [
+0,
+0,
+0,
+0
+]
+},
+{
+"events": 729,
+"skip": 331269,
+"skip_lit": 193725,
+"probes_ok": 354969,
+"probes_fail": 20078,
+"probes_far": 0,
+"probe_visits": 1406,
+"bytes": 1416357,
+"dist_ev": [
+23,
+126,
+322,
+258
+],
+"dist_bytes": [
+20159,
+268060,
+661519,
+466619
+],
+"hh": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+729
+],
+"segs": [
+0,
+227,
+112,
+127,
+110,
+93,
+37,
+23
+],
+"b2b": 0,
+"rev_events": 326,
+"rev_skip": 144265,
+"rev_bytes": 635835,
+"regs": 951,
+"regs_over": 32,
+"regs_dead": 77,
+"regs_shadow": 91,
+"recs_unused": 222,
+"stack_drop_visited": 13062,
+"stacks_started": 4946238,
+"quanta": 42080,
+"wasted_wait": 0,
+"stack_steps": 21887703,
+"walked": 12710832,
+"dmove": [
+0,
+0,
+0,
+0
+]
+}
+]
+}
+}

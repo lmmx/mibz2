@@ -1,0 +1,12 @@
+[x1-train] blocks 117: r/n mean 0.0725 [min 0.0533, max 0.1513]; m/n 0.1239; ',' V/n 0.03373, pieces/n 0.00724, Lambda/n 0.1741
+      backward cells/n 0.2537 (= 2.485 r/n + 0.0736); forward events/n 0.1333 (= 1.874 r/n + -0.0026); blocks with r/n > 0.10: 14
+      densest blocks: id 90 r/n 0.151 cells/r 2.878 fwd/r 1.895 cells/n 0.435; id 33 r/n 0.150 cells/r 2.824 fwd/r 1.806 cells/n 0.423; id 24 r/n 0.146 cells/r 2.893 fwd/r 1.934 cells/n 0.422
+[x1-held] blocks 116: r/n mean 0.0719 [min 0.0533, max 0.2000]; m/n 0.1296; ',' V/n 0.03387, pieces/n 0.00728, Lambda/n 0.1737
+      backward cells/n 0.2596 (= 1.918 r/n + 0.1216); forward events/n 0.1400 (= 1.551 r/n + 0.0284); blocks with r/n > 0.10: 17
+      densest blocks: id 145 r/n 0.200 cells/r 1.966 fwd/r 1.229 cells/n 0.393; id 150 r/n 0.147 cells/r 2.775 fwd/r 1.732 cells/n 0.407; id 210 r/n 0.143 cells/r 2.805 fwd/r 1.734 cells/n 0.401
+[distinct-dev] blocks 60: r/n mean 0.1307 [min 0.0737, max 0.1555]; m/n 0.2250; ',' V/n 0.03426, pieces/n 0.01504, Lambda/n 0.3162
+      backward cells/n 0.4417 (= 2.236 r/n + 0.1494); forward events/n 0.2859 (= 2.162 r/n + 0.0033); blocks with r/n > 0.10: 57
+      densest blocks: id 1100 r/n 0.156 cells/r 3.369 fwd/r 2.310 cells/n 0.524; id 1200 r/n 0.152 cells/r 3.249 fwd/r 2.252 cells/n 0.493; id 1000 r/n 0.151 cells/r 3.116 fwd/r 2.136 cells/n 0.472
+[distinct-held] blocks 59: r/n mean 0.1310 [min 0.0727, max 0.1583]; m/n 0.2235; ',' V/n 0.03440, pieces/n 0.01496, Lambda/n 0.3157
+      backward cells/n 0.4397 (= 2.384 r/n + 0.1274); forward events/n 0.2847 (= 2.288 r/n + -0.0151); blocks with r/n > 0.10: 57
+      densest blocks: id 325 r/n 0.158 cells/r 3.203 fwd/r 2.150 cells/n 0.507; id 275 r/n 0.158 cells/r 3.488 fwd/r 2.418 cells/n 0.551; id 2175 r/n 0.148 cells/r 3.352 fwd/r 2.275 cells/n 0.497

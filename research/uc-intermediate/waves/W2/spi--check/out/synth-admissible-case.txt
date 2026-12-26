@@ -1,0 +1,1 @@
+case 36: n 900000 p 111337 r 109762 r/n 0.1220 (Open admission needs 1/64 <= r/n < 0.21) T==text True

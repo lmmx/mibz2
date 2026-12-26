@@ -1,0 +1,7 @@
+{"id": 0, "r": 51184, "pass_through": 45771, "max_depth": 41, "mean_depth_pt": 4.841, "p99": 23, "doubling_rounds": 6, "live_element_rounds_per_r": 1.692, "cycles": false}
+{"id": 37, "r": 61994, "pass_through": 55736, "max_depth": 40, "mean_depth_pt": 4.602, "p99": 20, "doubling_rounds": 6, "live_element_rounds_per_r": 1.661, "cycles": false}
+{"id": 73, "r": 57558, "pass_through": 51286, "max_depth": 41, "mean_depth_pt": 4.642, "p99": 21, "doubling_rounds": 6, "live_element_rounds_per_r": 1.643, "cycles": false}
+{"id": 90, "r": 136178, "pass_through": 121536, "max_depth": 42, "mean_depth_pt": 4.806, "p99": 23, "doubling_rounds": 6, "live_element_rounds_per_r": 1.667, "cycles": false}
+{"id": 13, "r": 51025, "pass_through": 45490, "max_depth": 38, "mean_depth_pt": 4.584, "p99": 20, "doubling_rounds": 6, "live_element_rounds_per_r": 1.646, "cycles": false}
+{"id": 61, "r": 55150, "pass_through": 49275, "max_depth": 38, "mean_depth_pt": 4.58, "p99": 21, "doubling_rounds": 6, "live_element_rounds_per_r": 1.634, "cycles": false}
+{"id": 100, "r": 58117, "pass_through": 52341, "max_depth": 41, "mean_depth_pt": 5.014, "p99": 22, "doubling_rounds": 6, "live_element_rounds_per_r": 1.781, "cycles": false}

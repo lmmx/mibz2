@@ -1,0 +1,5 @@
+[x1-train-repro] blocks 117 (dense r*10>=max_len: 14); Body A central +0.52 [unf -0.05, fav +0.82] x1(-eq) ms; refused 0; picks {16: 106, 24: 11}; min L24 cap headroom 0.034
+[distinct-dev-repro] blocks 60 (dense r*10>=max_len: 57); Body A central +5.49 [unf -0.78, fav +8.83] x1(-eq) ms; refused 0; picks {24: 38, 16: 22}; min L24 cap headroom 0.0059
+[x1-held] blocks 116 (dense r*10>=max_len: 17); Body A central +0.61 [unf -0.23, fav +1.04] x1(-eq) ms; refused 0; picks {16: 102, 24: 14}; min L24 cap headroom 0.0179
+[distinct-held] blocks 59 (dense r*10>=max_len: 57); Body A central +1.18 [unf -4.66, fav +4.30] x1(-eq) ms; refused 3; picks {24: 40, 16: 19}; min L24 cap headroom -0.0236
+distinct-held decomposition (x1-eq ms): accepted L24 blocks +5.16, refusal charge -3.98 on 3 blocks: id 75 m24 243,674 > cap 242,983 (r/max_len 0.1352); id 375 m24 247,779 > 243,000 (0.1392); id 2075 m24 248,727 > 243,000 (0.1300)

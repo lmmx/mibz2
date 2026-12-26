@@ -1,0 +1,6 @@
+open heads sep:, sep:: sep:" sep:e sep:{ sep:} sep:[ sep:] sep:,: sep:,{[ sep:,{}[] sep:,:{}[] sep:",: sep:",:{}[]
+hyb:,/all hyb:,/w>=2 hyb:,/w>=4 hyb:,/w>=8 hyb:,/w<=1 hyb:,/w<=2
+hyb:,/bytes=2d30313233343536373839 hyb:,/fb=2d30313233343536373839 hyb:,/bytes=4142434445464748494a4b4c4d4e4f505152535455565758595a
+sepheads:,
+cap:,/8 cap:,/16 cap:,/24 cap:,/32 cap:,/48 cap:,/64 cap::,/16 cap:,:/16
+comp:, comp:: comp:,:

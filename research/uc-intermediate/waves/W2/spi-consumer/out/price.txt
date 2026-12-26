@@ -1,0 +1,17 @@
+chase: Open additive 2.752 ns/hop (MODEL 1.10 -> additive over-prices x2.50); SPI additive 1.462; SPI issue+mis 0.582; SPI Open-ratio 0.584; used {'lo': 0.53, 'c': 0.6, 'hi': 0.86} ns -> 4.34 [3.83, 6.22]
+wire: Open additive 21.22 ms x1 vs measured 20.42 (k 0.962); SPI ns/row 1.159 [0.887, 1.445] -> 8.38 [6.41, 10.45]; Ir/piece 50.1
+rle1 scan+edit: ns/visit 0.418 [0.229, 0.607] -> 3.02 [1.66, 4.39]
+tape: page ratio 0.409 -> 1.64 [1.23, 2.05]
+spell: Open issue+mis 31.94 ms x1 (cost map 31.5, k 0.986; PMU 14.8, k 0.463); SPI issue+mis 8.91 -> cost 8.79 / pmu 4.13
+  random dictionary lines/blk Open D1 10062 LL 1376; SPI D1 10835 LL 3895; tape lines/blk Open D1 3898 LL 3779 SPI D1 1086 LL 987
+  random-miss term Open 4.24 SPI 6.29 delta +2.05 ms x1; cold finish extra random lines x1 0.415 M -> 3.64 ms; band 2.05 [1.03, 3.64]
+[cost] spelling 8.79; consumer 28.23 [22.95, 35.55]; removed 127.12 [122.92, 131.32]; ceiling 64.66 [53.14, 74.14]; budget all-in 89.09 [77.57, 98.57]; cells+trie+dict 54.86 [43.34, 64.34]; composition removed 85.12 [84.12, 86.12] induction budget 47.09 [38.77, 53.37]
+[pmu] spelling 4.13; consumer 23.57 [18.29, 30.89]; removed 110.42 [106.22, 114.62]; ceiling 52.62 [41.10, 62.10]; budget all-in 77.05 [65.53, 86.53]; cells+trie+dict 42.82 [31.30, 52.30]; composition removed 68.42 [67.42, 69.42] induction budget 35.05 [26.73, 41.33]
+DEV [cost] V/m 0.1561 pieces/V 0.4163: SPI consumer 0.877 ns/Open visit vs Open removed consumer 3.204 -> net 2.327; parts {"wire": 0.286, "rle1": 0.131, "chase": 0.094, "tape": 0.038, "spell": 0.181, "dmem": 0.148, "open_issue_mis_ns": 1.023}
+DEV [pmu] V/m 0.1561 pieces/V 0.4163: SPI consumer 0.781 ns/Open visit vs Open removed consumer 2.575 -> net 1.794; parts {"wire": 0.286, "rle1": 0.131, "chase": 0.094, "tape": 0.038, "spell": 0.085, "dmem": 0.148, "open_issue_mis_ns": 1.023}
+spread SPI/Open consumer (cost basis, issue-level) x1 min 0.179 median 0.305 max 0.382; distinct [0.198, 0.204, 0.192, 0.188, 0.231, 0.185]
+composition: X in R 0.0287; Open steps per piece walk 14.13; steps x1 21.94 M (0.826 m); rank conversions 6.21 ms
+  [pmu] keep_wiring: removed 48.00, induction floor 30.35, net ceiling -5.92
+  [pmu] no_links: removed 68.42, induction floor 50.10, net ceiling -5.25
+  [cost] keep_wiring: removed 64.70, induction floor 30.35, net ceiling +6.12
+  [cost] no_links: removed 85.12, induction floor 50.10, net ceiling +6.79

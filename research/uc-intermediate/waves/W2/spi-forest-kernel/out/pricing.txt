@@ -1,0 +1,25 @@
+E1 TRAIN (4 blocks, 306914 runs, 576123 events); per unit, unchecked build (checked in brackets)
+  merge3 / run: Ir 57.7 [61.6]  Bcm 0.165 [0.163]  D1mr 0.188  L2-miss(rd) 0.185  L3-miss(rd) 0.0467  D1mw 0.204  L2-miss(wr) 0.204  L3-miss(wr) 0.1992
+     central terms ns: issue 2.957, mispredict 0.604, L2 0.004, L3 0.615, DRAM 0.883
+  dfs2 / event: Ir 78.0 [100.0]  Bcm 0.628 [0.733]  D1mr 0.786  L2-miss(rd) 0.428  L3-miss(rd) 0.0363  D1mw 0.069  L2-miss(wr) 0.039  L3-miss(wr) 0.0232
+     central terms ns: issue 3.999, mispredict 2.294, L2 0.477, L3 1.742, DRAM 1.012
+  merge ns/run central 5.06 lo 1.57 hi 14.74;  dfs ns/event central 9.52 lo 3.72 hi 16.38
+
+constructor x1 ms (x1 runs 15.549 M, events 28.583 M = 1.8383 r):
+  front: row-order run list + per-byte run records (vs queue pushes)         3.10 [0.00, 7.10]
+  merge3: run graph (one sequential merge)                                  78.73 [24.34, 229.20]
+  roots + chunks                                                             0.42 [0.42, 0.84]
+  dictionary copies (memcpy from the path buffer)                            0.57 [0.35, 1.13]
+  dfs2: forward trie DFS incl. dictionary + final pieces                   272.21 [106.28, 468.28]
+  row->run index / final piece sort / piece seal (W1 fixed terms 34.2)       0.00 [0.00, 5.44]
+  TOTAL constructor                                                        355.03 [131.40, 712.00]  (pass budget 85.8 = 127.12 - 31.50 - 9.80)
+consumer (W1, unchanged) 31.5 [26.51, 39.05]; removed 127.12 [106.22, 131.32]
+NET central -259.41  [lo -644.83, hi -26.59]   (lo = removed_lo - consumer_hi - constructor_hi; hi = removed_hi - consumer_lo - constructor_lo)
+per-run budget all-in: 5.52 ns/run = 3.00 ns/event (whole constructor)
+measured all-in per run: merge 5.06 + 1.8383 x dfs 9.52 = 22.57 ns/run (4.09x the budget)
+zero-mispredict floor: dfs 2.00 ns/event; constructor 85.7 ms x1 vs budget 85.8; net central-form 9.97, net with removed_hi/consumer_lo 19.16
+dfs memory per event: MLP-inclusive 3.23 ns, fully serial latency 7.66 ns; memory alone x events = 92.4 [218.9 serial] ms x1
+
+DEV distinct (block 700): merge Ir 59.1/run Bcm 0.173; dfs Ir 86.0/event Bcm 0.848 D1mr 0.754 L2m 0.447 L3m 0.0628
+  ns/run merge 5.72, ns/event dfs 11.38; events/r 2.188; r/blk 117611
+  constructor per block at i9 prices: DEV 3600 us/blk vs TRAIN 1472 us/blk (2.44x)

@@ -1,0 +1,16 @@
+TRAIN blocks 117 m 13042101 twins text 5800662 lane 5790828 base rounds 43130 (inventor base quanta 43247)
+ text_so_1      vs text_so       th  1: skip  5799169/ 5799169 ev 1998002/1998002 rev      0/     0 regs       0/      0 bytes 61518166/61518166 probes 0/0 IDENTICAL
+ text_so_8      vs text_so       th  8: skip  3938509/ 3938509 ev  120419/ 120419 rev      0/     0 regs       0/      0 bytes 26042721/26042721 probes 0/0 IDENTICAL
+ text_so_32     vs text_so       th 32: skip  3304006/ 3304006 ev   54579/  54579 rev      0/     0 regs       0/      0 bytes 20867353/20867353 probes 0/0 IDENTICAL
+ text_mo_1      vs text_mo       th  1: skip  6863314/ 6863314 ev 1609097/1609097 rev      0/     0 regs       0/      0 bytes 68755621/68755621 probes 1774344/1688665 IDENTICAL
+ text_mo_8      vs text_mo       th  8: skip  4446489/ 4446489 ev  163090/ 163090 rev      0/     0 regs       0/      0 bytes 32644458/32644458 probes 315876/305347 IDENTICAL
+ text_mo_32     vs text_mo       th 32: skip  3483100/ 3483100 ev   56007/  56007 rev      0/     0 regs       0/      0 bytes 24052383/24052383 probes 112877/108150 IDENTICAL
+ lanes_so_4     vs lanes_so      th  4: skip  4445332/ 4445332 ev  297099/ 297099 rev  88792/ 88792 regs  303496/ 303496 bytes 32891683/32891683 probes 0/0 IDENTICAL
+ lanes_so_8     vs lanes_so      th  8: skip  3827257/ 3827257 ev  126321/ 126321 rev  43074/ 43074 regs  129531/ 129531 bytes 25437802/25437802 probes 0/0 IDENTICAL
+ lanes_so_16    vs lanes_so      th 16: skip  3440535/ 3440535 ev   77010/  77010 rev  25164/ 25164 regs   79160/  79160 bytes 21635065/21635065 probes 0/0 IDENTICAL
+ lanes_so_32    vs lanes_so      th 32: skip  3089112/ 3089112 ev   53983/  53983 rev  16154/ 16154 regs   55379/  55379 bytes 19453199/19453199 probes 0/0 IDENTICAL
+ lanes_mo4_8    vs lanes_mo4     th  8: skip  4264795/ 4264795 ev  159036/ 159036 rev  51084/ 51084 regs  169339/ 169339 bytes 31072639/31072639 probes 710196/712613 IDENTICAL
+ lanes_mo8_8    vs lanes_mo8     th  8: skip  3991709/ 3991709 ev  119171/ 119171 rev  40215/ 40215 regs  124979/ 124979 bytes 28270352/28270352 probes 222054/223903 IDENTICAL
+ lanes_mo16_16  vs lanes_mo16    th 16: skip  3576665/ 3576665 ev   74174/  74174 rev  23863/ 23863 regs   77115/  77115 bytes 24544659/24544659 probes 145058/146527 IDENTICAL
+ lanes_mo32_28  vs c_lanes_mo32  th 28: skip  3252241/ 3252144 ev   55840/  55849 rev  16882/ 16882 regs   57808/  57787 bytes 22431749/22431649 probes 105505/106324 differs
+ lanes_mo32_32  vs c_lanes_mo32  th 32: skip  3203829/ 3204527 ev   53072/  53082 rev  15697/ 15705 regs   54856/  54815 bytes 22319719/22322486 probes 108256/109046 differs

@@ -1,0 +1,171 @@
+regime x1: blocks 117, m 13,042,101, n 105,298,817; scaled to x1 by m (x2.0371)
+units: ms x1 (x1-eq by m for DEV). net = removed - 1.3 x (K1 + bookkeeping); [lo, hi]
+
+=== tau0, reversed design R1 (chase-only credit) ===
+ TBC single offset (lanes)
+  th 16: skip 0.2638 m ev   156.9K rev 0.327 probes     0.0K | removed  11.65 K1 1.48 trk  0.00 prb  0.00 reg 0.34 chase 0.94 emit  2.13 rev 0.23 off 0.25 | NET    4.67 [  -4.17,   8.45]  (W1 conv   5.11; 1.0x   6.28)
+  th 32: skip 0.2369 m ev   110.0K rev 0.299 probes     0.0K | removed  10.51 K1 1.48 trk  0.00 prb  0.00 reg 0.24 chase 0.66 emit  1.59 rev 0.15 off 0.25 | NET    4.84 [  -2.55,   8.13]  (W1 conv   5.29; 1.0x   6.15)
+  th 64: skip 0.0905 m ev    21.7K rev 0.350 probes     0.0K | removed   3.88 K1 1.48 trk  0.00 prb  0.00 reg 0.05 chase 0.13 emit  0.38 rev 0.03 off 0.25 | NET    0.86 [  -3.62,   2.32]  (W1 conv   1.31; 1.0x   1.56)
+  th 128: skip 0.0409 m ev     4.7K rev 0.447 probes     0.0K | removed   1.68 K1 1.48 trk  0.00 prb  0.00 reg 0.01 chase 0.03 emit  0.13 rev 0.01 off 0.25 | NET   -0.79 [  -4.49,   0.15]  (W1 conv  -0.35; 1.0x  -0.22)
+  th 256: skip 0.0226 m ev     1.3K rev 0.418 probes     0.0K | removed   0.95 K1 1.48 trk  0.00 prb  0.00 reg 0.00 chase 0.01 emit  0.06 rev 0.00 off 0.25 | NET   -1.39 [  -4.83,  -0.59]  (W1 conv  -0.95; 1.0x  -0.85)
+ MOC multi-offset, probe at h >= 8 (lanes)
+  th 16: skip 0.2822 m ev   165.7K rev 0.322 probes   642.8K | removed  12.47 K1 1.48 trk  0.00 prb  3.02 reg 0.36 chase 0.99 emit  2.32 rev 0.24 off 0.25 | NET    1.21 [ -11.81,   8.30]  (W1 conv   1.65; 1.0x   3.81)
+  th 32: skip 0.2519 m ev   112.9K rev 0.301 probes   793.9K | removed  11.17 K1 1.48 trk  0.00 prb  3.73 reg 0.25 chase 0.68 emit  1.67 rev 0.15 off 0.25 | NET    0.50 [ -11.72,   7.74]  (W1 conv   0.94; 1.0x   2.96)
+  th 64: skip 0.1002 m ev    23.9K rev 0.343 probes  1363.2K | removed   4.31 K1 1.48 trk  0.00 prb  6.41 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET   -7.13 [ -19.58,   0.98]  (W1 conv  -6.69; 1.0x  -4.49)
+  th 128: skip 0.0455 m ev     5.0K rev 0.427 probes  1458.8K | removed   1.89 K1 1.48 trk  0.00 prb  6.86 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET   -9.53 [ -21.67,  -1.53]  (W1 conv  -9.09; 1.0x  -6.90)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1496.6K | removed   1.05 K1 1.48 trk  0.00 prb  7.03 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET  -10.45 [ -22.49,  -2.43]  (W1 conv -10.00; 1.0x  -7.79)
+ MOC multi-offset, probe at h >= 16 (lanes)
+  th 16: skip 0.2742 m ev   151.1K rev 0.322 probes   298.1K | removed  12.13 K1 1.48 trk  0.00 prb  1.40 reg 0.33 chase 0.91 emit  2.13 rev 0.22 off 0.25 | NET    3.41 [  -7.15,   8.68]  (W1 conv   3.85; 1.0x   5.42)
+  th 32: skip 0.2510 m ev   112.4K rev 0.300 probes   384.5K | removed  11.13 K1 1.48 trk  0.00 prb  1.81 reg 0.25 chase 0.67 emit  1.67 rev 0.15 off 0.25 | NET    2.98 [  -6.86,   8.25]  (W1 conv   3.43; 1.0x   4.86)
+  th 64: skip 0.1000 m ev    23.8K rev 0.342 probes   916.0K | removed   4.30 K1 1.48 trk  0.00 prb  4.31 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET   -4.41 [ -14.30,   1.55]  (W1 conv  -3.96; 1.0x  -2.40)
+  th 128: skip 0.0454 m ev     5.0K rev 0.426 probes   986.1K | removed   1.88 K1 1.48 trk  0.00 prb  4.63 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET   -6.65 [ -16.07,  -0.92]  (W1 conv  -6.20; 1.0x  -4.68)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1011.6K | removed   1.05 K1 1.48 trk  0.00 prb  4.75 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET   -7.48 [ -16.76,  -1.80]  (W1 conv  -7.04; 1.0x  -5.51)
+ MOC multi-offset, probe at h >= 32 (lanes)
+  th 16: skip 0.2709 m ev   153.9K rev 0.324 probes   202.3K | removed  11.98 K1 1.48 trk  0.00 prb  0.95 reg 0.33 chase 0.92 emit  2.14 rev 0.22 off 0.25 | NET    3.79 [  -6.22,   8.59]  (W1 conv   4.24; 1.0x   5.68)
+  th 32: skip 0.2457 m ev   108.1K rev 0.296 probes   222.1K | removed  10.91 K1 1.48 trk  0.00 prb  1.04 reg 0.23 chase 0.65 emit  1.61 rev 0.14 off 0.25 | NET    3.89 [  -4.84,   8.30]  (W1 conv   4.33; 1.0x   5.51)
+  th 64: skip 0.0993 m ev    23.6K rev 0.343 probes   689.8K | removed   4.27 K1 1.48 trk  0.00 prb  3.24 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET   -3.04 [ -11.63,   1.82]  (W1 conv  -2.60; 1.0x  -1.35)
+  th 128: skip 0.0452 m ev     5.0K rev 0.421 probes   746.9K | removed   1.88 K1 1.48 trk  0.00 prb  3.51 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET   -5.19 [ -13.25,  -0.62]  (W1 conv  -4.75; 1.0x  -3.56)
+  th 256: skip 0.0254 m ev     1.5K rev 0.447 probes   764.0K | removed   1.05 K1 1.48 trk  0.00 prb  3.59 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET   -5.97 [ -13.83,  -1.48]  (W1 conv  -5.53; 1.0x  -4.35)
+
+=== tau0, reversed design R2 (role flip: later region memcpy) ===
+ TBC single offset (lanes)
+  th 16: skip 0.2638 m ev   156.9K rev 0.327 probes     0.0K | removed  13.71 K1 1.48 trk  0.00 prb  0.00 reg 0.34 chase 0.94 emit  3.14 rev 0.30 off 0.25 | NET    5.33 [  -5.54,  10.37]  (W1 conv   5.77; 1.0x   7.26)
+  th 32: skip 0.2369 m ev   110.0K rev 0.299 probes     0.0K | removed  12.31 K1 1.48 trk  0.00 prb  0.00 reg 0.24 chase 0.66 emit  2.25 rev 0.19 off 0.25 | NET    5.72 [  -3.07,  10.00]  (W1 conv   6.16; 1.0x   7.24)
+  th 64: skip 0.0905 m ev    21.7K rev 0.350 probes     0.0K | removed   4.70 K1 1.48 trk  0.00 prb  0.00 reg 0.05 chase 0.13 emit  0.60 rev 0.04 off 0.25 | NET    1.39 [  -3.72,   3.24]  (W1 conv   1.83; 1.0x   2.15)
+  th 128: skip 0.0409 m ev     4.7K rev 0.447 probes     0.0K | removed   2.12 K1 1.48 trk  0.00 prb  0.00 reg 0.01 chase 0.03 emit  0.24 rev 0.01 off 0.25 | NET   -0.50 [  -4.57,   0.64]  (W1 conv  -0.05; 1.0x   0.11)
+  th 256: skip 0.0226 m ev     1.3K rev 0.418 probes     0.0K | removed   1.17 K1 1.48 trk  0.00 prb  0.00 reg 0.00 chase 0.01 emit  0.10 rev 0.00 off 0.25 | NET   -1.22 [  -4.82,  -0.33]  (W1 conv  -0.78; 1.0x  -0.67)
+ MOC multi-offset, probe at h >= 8 (lanes)
+  th 16: skip 0.2822 m ev   165.7K rev 0.322 probes   642.8K | removed  14.66 K1 1.48 trk  0.00 prb  3.02 reg 0.36 chase 0.99 emit  3.40 rev 0.31 off 0.25 | NET    1.91 [ -13.31,  10.32]  (W1 conv   2.35; 1.0x   4.85)
+  th 32: skip 0.2519 m ev   112.9K rev 0.301 probes   793.9K | removed  13.09 K1 1.48 trk  0.00 prb  3.73 reg 0.25 chase 0.68 emit  2.39 rev 0.20 off 0.25 | NET    1.44 [ -12.28,   9.73]  (W1 conv   1.88; 1.0x   4.12)
+  th 64: skip 0.1002 m ev    23.9K rev 0.343 probes  1363.2K | removed   5.21 K1 1.48 trk  0.00 prb  6.41 reg 0.05 chase 0.14 emit  0.67 rev 0.05 off 0.25 | NET   -6.56 [ -19.69,   1.99]  (W1 conv  -6.11; 1.0x  -3.84)
+  th 128: skip 0.0455 m ev     5.0K rev 0.427 probes  1458.8K | removed   2.36 K1 1.48 trk  0.00 prb  6.86 reg 0.01 chase 0.03 emit  0.27 rev 0.01 off 0.25 | NET   -9.21 [ -21.75,  -1.00]  (W1 conv  -8.77; 1.0x  -6.54)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1496.6K | removed   1.32 K1 1.48 trk  0.00 prb  7.03 reg 0.00 chase 0.01 emit  0.13 rev 0.00 off 0.25 | NET  -10.25 [ -22.51,  -2.12]  (W1 conv  -9.81; 1.0x  -7.58)
+ MOC multi-offset, probe at h >= 16 (lanes)
+  th 16: skip 0.2742 m ev   151.1K rev 0.322 probes   298.1K | removed  14.25 K1 1.48 trk  0.00 prb  1.40 reg 0.33 chase 0.91 emit  3.11 rev 0.28 off 0.25 | NET    4.17 [  -8.39,  10.70]  (W1 conv   4.61; 1.0x   6.50)
+  th 32: skip 0.2510 m ev   112.4K rev 0.300 probes   384.5K | removed  13.04 K1 1.48 trk  0.00 prb  1.81 reg 0.25 chase 0.67 emit  2.37 rev 0.19 off 0.25 | NET    3.92 [  -7.40,  10.23]  (W1 conv   4.36; 1.0x   6.02)
+  th 64: skip 0.1000 m ev    23.8K rev 0.342 probes   916.0K | removed   5.20 K1 1.48 trk  0.00 prb  4.31 reg 0.05 chase 0.14 emit  0.67 rev 0.05 off 0.25 | NET   -3.83 [ -14.40,   2.55]  (W1 conv  -3.39; 1.0x  -1.75)
+  th 128: skip 0.0454 m ev     5.0K rev 0.426 probes   986.1K | removed   2.36 K1 1.48 trk  0.00 prb  4.63 reg 0.01 chase 0.03 emit  0.26 rev 0.01 off 0.25 | NET   -6.32 [ -16.16,  -0.39]  (W1 conv  -5.88; 1.0x  -4.32)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1011.6K | removed   1.32 K1 1.48 trk  0.00 prb  4.75 reg 0.00 chase 0.01 emit  0.13 rev 0.00 off 0.25 | NET   -7.29 [ -16.77,  -1.49]  (W1 conv  -6.84; 1.0x  -5.30)
+ MOC multi-offset, probe at h >= 32 (lanes)
+  th 16: skip 0.2709 m ev   153.9K rev 0.324 probes   202.3K | removed  14.08 K1 1.48 trk  0.00 prb  0.95 reg 0.33 chase 0.92 emit  3.13 rev 0.29 off 0.25 | NET    4.51 [  -7.51,  10.58]  (W1 conv   4.96; 1.0x   6.72)
+  th 32: skip 0.2457 m ev   108.1K rev 0.296 probes   222.1K | removed  12.77 K1 1.48 trk  0.00 prb  1.04 reg 0.23 chase 0.65 emit  2.27 rev 0.18 off 0.25 | NET    4.82 [  -5.30,  10.25]  (W1 conv   5.26; 1.0x   6.66)
+  th 64: skip 0.0993 m ev    23.6K rev 0.343 probes   689.8K | removed   5.16 K1 1.48 trk  0.00 prb  3.24 reg 0.05 chase 0.14 emit  0.66 rev 0.05 off 0.25 | NET   -2.47 [ -11.73,   2.82]  (W1 conv  -2.03; 1.0x  -0.71)
+  th 128: skip 0.0452 m ev     5.0K rev 0.421 probes   746.9K | removed   2.35 K1 1.48 trk  0.00 prb  3.51 reg 0.01 chase 0.03 emit  0.26 rev 0.01 off 0.25 | NET   -4.87 [ -13.33,  -0.09]  (W1 conv  -4.43; 1.0x  -3.21)
+  th 256: skip 0.0254 m ev     1.5K rev 0.447 probes   764.0K | removed   1.32 K1 1.48 trk  0.00 prb  3.59 reg 0.00 chase 0.01 emit  0.12 rev 0.00 off 0.25 | NET   -5.78 [ -13.84,  -1.17]  (W1 conv  -5.33; 1.0x  -4.14)
+
+=== tau.30, reversed design R1 (chase-only credit) ===
+ TBC single offset (lanes)
+  th 16: skip 0.2638 m ev   156.9K rev 0.327 probes     0.0K | removed  11.65 K1 1.48 trk  5.87 prb  0.00 reg 0.34 chase 0.94 emit  2.13 rev 0.23 off 0.25 | NET   -2.96 [ -19.43,   5.40]  (W1 conv  -2.52; 1.0x   0.41)
+  th 32: skip 0.2369 m ev   110.0K rev 0.299 probes     0.0K | removed  10.51 K1 1.48 trk  6.08 prb  0.00 reg 0.24 chase 0.66 emit  1.59 rev 0.15 off 0.25 | NET   -3.06 [ -18.37,   4.96]  (W1 conv  -2.62; 1.0x   0.07)
+  th 64: skip 0.0905 m ev    21.7K rev 0.350 probes     0.0K | removed   3.88 K1 1.48 trk  7.25 prb  0.00 reg 0.05 chase 0.13 emit  0.38 rev 0.03 off 0.25 | NET   -8.56 [ -22.47,  -1.45]  (W1 conv  -8.12; 1.0x  -5.69)
+  th 128: skip 0.0409 m ev     4.7K rev 0.447 probes     0.0K | removed   1.68 K1 1.48 trk  7.64 prb  0.00 reg 0.01 chase 0.03 emit  0.13 rev 0.01 off 0.25 | NET  -10.73 [ -24.37,  -3.82]  (W1 conv -10.28; 1.0x  -7.86)
+  th 256: skip 0.0226 m ev     1.3K rev 0.418 probes     0.0K | removed   0.95 K1 1.48 trk  7.79 prb  0.00 reg 0.00 chase 0.01 emit  0.06 rev 0.00 off 0.25 | NET  -11.52 [ -25.08,  -4.64]  (W1 conv -11.07; 1.0x  -8.64)
+ MOC multi-offset, probe at h >= 8 (lanes)
+  th 16: skip 0.2822 m ev   165.7K rev 0.322 probes   642.8K | removed  12.47 K1 1.48 trk  5.72 prb  3.02 reg 0.36 chase 0.99 emit  2.32 rev 0.24 off 0.25 | NET   -6.23 [ -26.68,   5.32]  (W1 conv  -5.78; 1.0x  -1.91)
+  th 32: skip 0.2519 m ev   112.9K rev 0.301 probes   793.9K | removed  11.17 K1 1.48 trk  5.96 prb  3.73 reg 0.25 chase 0.68 emit  1.67 rev 0.15 off 0.25 | NET   -7.25 [ -27.22,   4.64]  (W1 conv  -6.81; 1.0x  -3.00)
+  th 64: skip 0.1002 m ev    23.9K rev 0.343 probes  1363.2K | removed   4.31 K1 1.48 trk  7.17 prb  6.41 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET  -16.45 [ -38.23,  -2.75]  (W1 conv -16.01; 1.0x -11.66)
+  th 128: skip 0.0455 m ev     5.0K rev 0.427 probes  1458.8K | removed   1.89 K1 1.48 trk  7.61 prb  6.86 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET  -19.42 [ -41.44,  -5.49]  (W1 conv -18.98; 1.0x -14.50)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1496.6K | removed   1.05 K1 1.48 trk  7.77 prb  7.03 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET  -20.54 [ -42.69,  -6.47]  (W1 conv -20.10; 1.0x -15.56)
+ MOC multi-offset, probe at h >= 16 (lanes)
+  th 16: skip 0.2742 m ev   151.1K rev 0.322 probes   298.1K | removed  12.13 K1 1.48 trk  5.78 prb  1.40 reg 0.33 chase 0.91 emit  2.13 rev 0.22 off 0.25 | NET   -4.11 [ -22.19,   5.67]  (W1 conv  -3.67; 1.0x  -0.37)
+  th 32: skip 0.2510 m ev   112.4K rev 0.300 probes   384.5K | removed  11.13 K1 1.48 trk  5.97 prb  1.81 reg 0.25 chase 0.67 emit  1.67 rev 0.15 off 0.25 | NET   -4.78 [ -22.38,   5.15]  (W1 conv  -4.33; 1.0x  -1.11)
+  th 64: skip 0.1000 m ev    23.8K rev 0.342 probes   916.0K | removed   4.30 K1 1.48 trk  7.17 prb  4.31 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET  -13.73 [ -32.95,  -2.18]  (W1 conv -13.29; 1.0x  -9.57)
+  th 128: skip 0.0454 m ev     5.0K rev 0.426 probes   986.1K | removed   1.88 K1 1.48 trk  7.61 prb  4.63 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET  -16.54 [ -35.85,  -4.88]  (W1 conv -16.09; 1.0x -12.29)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1011.6K | removed   1.05 K1 1.48 trk  7.77 prb  4.75 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET  -17.58 [ -36.95,  -5.84]  (W1 conv -17.14; 1.0x -13.28)
+ MOC multi-offset, probe at h >= 32 (lanes)
+  th 16: skip 0.2709 m ev   153.9K rev 0.324 probes   202.3K | removed  11.98 K1 1.48 trk  5.81 prb  0.95 reg 0.33 chase 0.92 emit  2.14 rev 0.22 off 0.25 | NET   -3.76 [ -21.33,   5.57]  (W1 conv  -3.32; 1.0x  -0.13)
+  th 32: skip 0.2457 m ev   108.1K rev 0.296 probes   222.1K | removed  10.91 K1 1.48 trk  6.01 prb  1.04 reg 0.23 chase 0.65 emit  1.61 rev 0.14 off 0.25 | NET   -3.93 [ -20.47,   5.18]  (W1 conv  -3.49; 1.0x  -0.50)
+  th 64: skip 0.0993 m ev    23.6K rev 0.343 probes   689.8K | removed   4.27 K1 1.48 trk  7.18 prb  3.24 reg 0.05 chase 0.14 emit  0.43 rev 0.04 off 0.25 | NET  -12.38 [ -30.29,  -1.91]  (W1 conv -11.93; 1.0x  -8.53)
+  th 128: skip 0.0452 m ev     5.0K rev 0.421 probes   746.9K | removed   1.88 K1 1.48 trk  7.61 prb  3.51 reg 0.01 chase 0.03 emit  0.15 rev 0.01 off 0.25 | NET  -15.08 [ -33.03,  -4.57]  (W1 conv -14.64; 1.0x -11.17)
+  th 256: skip 0.0254 m ev     1.5K rev 0.447 probes   764.0K | removed   1.05 K1 1.48 trk  7.77 prb  3.59 reg 0.00 chase 0.01 emit  0.07 rev 0.00 off 0.25 | NET  -16.07 [ -34.03,  -5.52]  (W1 conv -15.63; 1.0x -12.12)
+
+=== tau.30, reversed design R2 (role flip: later region memcpy) ===
+ TBC single offset (lanes)
+  th 16: skip 0.2638 m ev   156.9K rev 0.327 probes     0.0K | removed  13.71 K1 1.48 trk  5.87 prb  0.00 reg 0.34 chase 0.94 emit  3.14 rev 0.30 off 0.25 | NET   -2.30 [ -20.80,   7.32]  (W1 conv  -1.85; 1.0x   1.40)
+  th 32: skip 0.2369 m ev   110.0K rev 0.299 probes     0.0K | removed  12.31 K1 1.48 trk  6.08 prb  0.00 reg 0.24 chase 0.66 emit  2.25 rev 0.19 off 0.25 | NET   -2.19 [ -18.88,   6.83]  (W1 conv  -1.74; 1.0x   1.16)
+  th 64: skip 0.0905 m ev    21.7K rev 0.350 probes     0.0K | removed   4.70 K1 1.48 trk  7.25 prb  0.00 reg 0.05 chase 0.13 emit  0.60 rev 0.04 off 0.25 | NET   -8.04 [ -22.57,  -0.53]  (W1 conv  -7.59; 1.0x  -5.10)
+  th 128: skip 0.0409 m ev     4.7K rev 0.447 probes     0.0K | removed   2.12 K1 1.48 trk  7.64 prb  0.00 reg 0.01 chase 0.03 emit  0.24 rev 0.01 off 0.25 | NET  -10.43 [ -24.44,  -3.33]  (W1 conv  -9.99; 1.0x  -7.54)
+  th 256: skip 0.0226 m ev     1.3K rev 0.418 probes     0.0K | removed   1.17 K1 1.48 trk  7.79 prb  0.00 reg 0.00 chase 0.01 emit  0.10 rev 0.00 off 0.25 | NET  -11.35 [ -25.08,  -4.38]  (W1 conv -10.91; 1.0x  -8.46)
+ MOC multi-offset, probe at h >= 8 (lanes)
+  th 16: skip 0.2822 m ev   165.7K rev 0.322 probes   642.8K | removed  14.66 K1 1.48 trk  5.72 prb  3.02 reg 0.36 chase 0.99 emit  3.40 rev 0.31 off 0.25 | NET   -5.53 [ -28.19,   7.35]  (W1 conv  -5.09; 1.0x  -0.87)
+  th 32: skip 0.2519 m ev   112.9K rev 0.301 probes   793.9K | removed  13.09 K1 1.48 trk  5.96 prb  3.73 reg 0.25 chase 0.68 emit  2.39 rev 0.20 off 0.25 | NET   -6.32 [ -27.79,   6.63]  (W1 conv  -5.87; 1.0x  -1.84)
+  th 64: skip 0.1002 m ev    23.9K rev 0.343 probes  1363.2K | removed   5.21 K1 1.48 trk  7.17 prb  6.41 reg 0.05 chase 0.14 emit  0.67 rev 0.05 off 0.25 | NET  -15.88 [ -38.33,  -1.74]  (W1 conv -15.44; 1.0x -11.01)
+  th 128: skip 0.0455 m ev     5.0K rev 0.427 probes  1458.8K | removed   2.36 K1 1.48 trk  7.61 prb  6.86 reg 0.01 chase 0.03 emit  0.27 rev 0.01 off 0.25 | NET  -19.10 [ -41.53,  -4.95]  (W1 conv -18.66; 1.0x -14.15)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1496.6K | removed   1.32 K1 1.48 trk  7.77 prb  7.03 reg 0.00 chase 0.01 emit  0.13 rev 0.00 off 0.25 | NET  -20.35 [ -42.70,  -6.16]  (W1 conv -19.90; 1.0x -15.35)
+ MOC multi-offset, probe at h >= 16 (lanes)
+  th 16: skip 0.2742 m ev   151.1K rev 0.322 probes   298.1K | removed  14.25 K1 1.48 trk  5.78 prb  1.40 reg 0.33 chase 0.91 emit  3.11 rev 0.28 off 0.25 | NET   -3.35 [ -23.43,   7.69]  (W1 conv  -2.91; 1.0x   0.71)
+  th 32: skip 0.2510 m ev   112.4K rev 0.300 probes   384.5K | removed  13.04 K1 1.48 trk  5.97 prb  1.81 reg 0.25 chase 0.67 emit  2.37 rev 0.19 off 0.25 | NET   -3.84 [ -22.92,   7.12]  (W1 conv  -3.40; 1.0x   0.05)
+  th 64: skip 0.1000 m ev    23.8K rev 0.342 probes   916.0K | removed   5.20 K1 1.48 trk  7.17 prb  4.31 reg 0.05 chase 0.14 emit  0.67 rev 0.05 off 0.25 | NET  -13.16 [ -33.05,  -1.18]  (W1 conv -12.72; 1.0x  -8.92)
+  th 128: skip 0.0454 m ev     5.0K rev 0.426 probes   986.1K | removed   2.36 K1 1.48 trk  7.61 prb  4.63 reg 0.01 chase 0.03 emit  0.26 rev 0.01 off 0.25 | NET  -16.22 [ -35.94,  -4.34]  (W1 conv -15.77; 1.0x -11.93)
+  th 256: skip 0.0255 m ev     1.5K rev 0.446 probes  1011.6K | removed   1.32 K1 1.48 trk  7.77 prb  4.75 reg 0.00 chase 0.01 emit  0.13 rev 0.00 off 0.25 | NET  -17.39 [ -36.97,  -5.53]  (W1 conv -16.94; 1.0x -13.07)
+ MOC multi-offset, probe at h >= 32 (lanes)
+  th 16: skip 0.2709 m ev   153.9K rev 0.324 probes   202.3K | removed  14.08 K1 1.48 trk  5.81 prb  0.95 reg 0.33 chase 0.92 emit  3.13 rev 0.29 off 0.25 | NET   -3.04 [ -22.62,   7.55]  (W1 conv  -2.60; 1.0x   0.91)
+  th 32: skip 0.2457 m ev   108.1K rev 0.296 probes   222.1K | removed  12.77 K1 1.48 trk  6.01 prb  1.04 reg 0.23 chase 0.65 emit  2.27 rev 0.18 off 0.25 | NET   -2.99 [ -20.93,   7.12]  (W1 conv  -2.55; 1.0x   0.64)
+  th 64: skip 0.0993 m ev    23.6K rev 0.343 probes   689.8K | removed   5.16 K1 1.48 trk  7.18 prb  3.24 reg 0.05 chase 0.14 emit  0.66 rev 0.05 off 0.25 | NET  -11.81 [ -30.39,  -0.92]  (W1 conv -11.36; 1.0x  -7.89)
+  th 128: skip 0.0452 m ev     5.0K rev 0.421 probes   746.9K | removed   2.35 K1 1.48 trk  7.61 prb  3.51 reg 0.01 chase 0.03 emit  0.26 rev 0.01 off 0.25 | NET  -14.77 [ -33.12,  -4.05]  (W1 conv -14.32; 1.0x -10.82)
+  th 256: skip 0.0254 m ev     1.5K rev 0.447 probes   764.0K | removed   1.32 K1 1.48 trk  7.77 prb  3.59 reg 0.00 chase 0.01 emit  0.12 rev 0.00 off 0.25 | NET  -15.88 [ -34.04,  -5.21]  (W1 conv -15.43; 1.0x -11.91)
+
+=== best per family (central net, 1.3x margin incl. K1) ===
+ tau.30 c_lanes_mo16   th 16 R2: NET   -3.35 [ -23.43,   7.69]  removed 14.25  skip 0.2742 m  events 151.1K x1
+ tau.30 c_lanes_mo32   th 32 R2: NET   -2.99 [ -20.93,   7.12]  removed 12.77  skip 0.2457 m  events 108.1K x1
+ tau.30 c_lanes_mo8    th 16 R2: NET   -5.53 [ -28.19,   7.35]  removed 14.66  skip 0.2822 m  events 165.7K x1
+ tau.30 c_lanes_so     th 32 R2: NET   -2.19 [ -18.88,   6.83]  removed 12.31  skip 0.2369 m  events 110.0K x1
+ tau0   c_lanes_mo16   th 16 R2: NET    4.17 [  -8.39,  10.70]  removed 14.25  skip 0.2742 m  events 151.1K x1
+ tau0   c_lanes_mo32   th 32 R2: NET    4.82 [  -5.30,  10.25]  removed 12.77  skip 0.2457 m  events 108.1K x1
+ tau0   c_lanes_mo8    th 16 R2: NET    1.91 [ -13.31,  10.32]  removed 14.66  skip 0.2822 m  events 165.7K x1
+ tau0   c_lanes_so     th 32 R2: NET    5.72 [  -3.07,  10.00]  removed 12.31  skip 0.2369 m  events 110.0K x1
+
+=== sentinel flag design (no per-hop flag test; chase saving from measured quanta) ===
+
+=== MO's marginal value over SO at equal theta, tau = 0, R1 (probes priced / free) ===
+ hp  8 th 16: d skip +0.0184 m, d events +8.8K, d removed +0.83; d net -3.46 (probes free: +0.47)
+ hp 16 th 16: d skip +0.0104 m, d events -5.7K, d removed +0.48; d net -1.26 (probes free: +0.56)
+
+=== ceilings (text-order oracle counts, zero bookkeeping, all forward) ===
+
+=== break-even all-in event price for the 9.80 bar at tau = 0 (TBC, lanes counts, central credit) ===
+ event price = registrations + chase-side flag/record/resume + emit escape/offset/memcpy + source lines + reversed
+ R1 th  16: removed  11.65, events   156.9K x1, priced all-in  23.2 ns/event; break-even   -2.0 ns/event (zero-event ceiling   9.40)
+ R1 th  32: removed  10.51, events   110.0K x1, priced all-in  23.9 ns/event; break-even  -10.8 ns/event (zero-event ceiling   8.26)
+ R1 th  64: removed   3.88, events    21.7K x1, priced all-in  27.4 ns/event; break-even -289.5 ns/event (zero-event ceiling   1.64)
+ R1 th 128: removed   1.68, events     4.7K x1, priced all-in  37.6 ns/event; break-even -1708.4 ns/event (zero-event ceiling  -0.56)
+ R1 th 256: removed   0.95, events     1.3K x1, priced all-in  55.4 ns/event; break-even -6435.8 ns/event (zero-event ceiling  -1.30)
+ R2 th  16: removed  13.71, events   156.9K x1, priced all-in  30.1 ns/event; break-even    8.2 ns/event (zero-event ceiling  11.46)
+ R2 th  32: removed  12.31, events   110.0K x1, priced all-in  30.4 ns/event; break-even    1.8 ns/event (zero-event ceiling  10.06)
+ R2 th  64: removed   4.70, events    21.7K x1, priced all-in  38.0 ns/event; break-even -260.4 ns/event (zero-event ceiling   2.46)
+ R2 th 128: removed   2.12, events     4.7K x1, priced all-in  61.7 ns/event; break-even -1636.1 ns/event (zero-event ceiling  -0.12)
+ R2 th 256: removed   1.17, events     1.3K x1, priced all-in  89.1 ns/event; break-even -6305.3 ns/event (zero-event ceiling  -1.07)
+ floor of one event: copier flag mispredict 3.65 + emitter COPY escape 3.65 + record write and read 0.6 (L1) .. 2.66 (L2) = 7.9-10.0 ns, plus source lines (central, by distance class):
+   th  16: source lines 4.32 ns/event (no partial-line extra) -> floor 12.22-14.32 ns/event
+   th  32: source lines 5.00 ns/event (no partial-line extra) -> floor 12.90-15.00 ns/event
+   th  64: source lines 11.95 ns/event (no partial-line extra) -> floor 19.85-21.95 ns/event
+   th 128: source lines 34.34 ns/event (no partial-line extra) -> floor 42.24-44.34 ns/event
+   th 256: source lines 61.58 ns/event (no partial-line extra) -> floor 69.48-71.58 ns/event
+
+=== floor-event sensitivity, tau = 0, R2 (every event at its floor 7.9 ns + source lines; MARK 1.33 on reversed; K1 + zero fill + offset table at central; 1.3x margin) ===
+ c_lanes_so    th  16: floor event 12.66 ns, probes  0.00 ms -> NET   8.88; credit needed for 9.80: 2.087 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_so    th  32: floor event 13.30 ns, probes  0.00 ms -> NET   8.16; credit needed for 9.80: 2.216 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_so    th  64: floor event 20.31 ns, probes  0.00 ms -> NET   1.88; credit needed for 9.80: 5.249 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_so    th 128: floor event 42.83 ns, probes  0.00 ms -> NET  -0.38; credit needed for 9.80: 11.337 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_so    th 256: floor event 70.04 ns, probes  0.00 ms -> NET  -1.19; credit needed for 9.80: 20.255 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo16  th  16: floor event 13.22 ns, probes  1.40 ms -> NET   7.59; credit needed for 9.80: 2.260 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo16  th  32: floor event 13.88 ns, probes  1.81 ms -> NET   6.42; credit needed for 9.80: 2.463 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo16  th  64: floor event 20.76 ns, probes  4.31 ms -> NET  -3.29; credit needed for 9.80: 6.883 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo16  th 128: floor event 44.87 ns, probes  4.63 ms -> NET  -6.20; credit needed for 9.80: 15.213 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo16  th 256: floor event 75.30 ns, probes  4.75 ms -> NET  -7.25; credit needed for 9.80: 27.159 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo32  th  16: floor event 13.00 ns, probes  0.95 ms -> NET   8.00; credit needed for 9.80: 2.207 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo32  th  32: floor event 13.85 ns, probes  1.04 ms -> NET   7.22; credit needed for 9.80: 2.351 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo32  th  64: floor event 20.75 ns, probes  3.24 ms -> NET  -1.93; credit needed for 9.80: 6.402 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo32  th 128: floor event 44.95 ns, probes  3.51 ms -> NET  -4.75; credit needed for 9.80: 14.083 ns a removed visit (central 1.956, hi 2.386)
+ c_lanes_mo32  th 256: floor event 75.68 ns, probes  3.59 ms -> NET  -5.74; credit needed for 9.80: 24.983 ns a removed visit (central 1.956, hi 2.386)
+
+=== probe price sensitivity, tau = 0 (SO's break handling is inside tau, so at tau = 0 a probe's incremental price is its near-line load + compare + 5% failure mispredicts, ~1.0 ns; also probes free) ===
+ probe 4.7 (frozen central)  : best central NET   5.72 (c_lanes_so, th 32, R2)
+ probe 1.0 (incremental)     : best central NET   5.89 (c_lanes_mo32, th 32, R2)
+ probes free                 : best central NET   6.29 (c_lanes_mo8, th 32, R2)
+
+=== removed-visit credit needed for the 9.80 bar at the frozen event prices, tau = 0, central (vs 1.956) ===
+ TBC single offset (lanes)                   : 2.594 ns a removed visit (th 16, R2; net at 1.956 5.33)
+ MOC multi-offset, probe at h >= 8 (lanes)   : 3.009 ns a removed visit (th 16, R2; net at 1.956 1.91)
+ MOC multi-offset, probe at h >= 16 (lanes)  : 2.729 ns a removed visit (th 16, R2; net at 1.956 4.17)
+ MOC multi-offset, probe at h >= 32 (lanes)  : 2.690 ns a removed visit (th 16, R2; net at 1.956 4.51)

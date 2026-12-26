@@ -1,0 +1,6 @@
+theta  1: probes 1,672,761  grow 1,672,680 (0.99995)  equal  21  shrink  60  leave window 1,009,252 (0.6033)  extra skip per probe 0.632  skip/m SO 0.4446 MO 0.5257  blocks 117
+theta  2: probes 1,710,419  grow 1,710,324 (0.99994)  equal  26  shrink  69  leave window 1,024,490 (0.5990)  extra skip per probe 0.987  skip/m SO 0.3876 MO 0.5171  blocks 117
+theta  4: probes   909,540  grow   909,465 (0.99992)  equal  13  shrink  62  leave window   414,391 (0.4556)  extra skip per probe 1.184  skip/m SO 0.3482 MO 0.4308  blocks 117
+theta  8: probes   302,206  grow   302,185 (0.99993)  equal   5  shrink  16  leave window   133,626 (0.4422)  extra skip per probe 1.669  skip/m SO 0.3020 MO 0.3407  blocks 117
+theta 16: probes   151,647  grow   151,642 (0.99997)  equal   2  shrink   3  leave window    67,989 (0.4483)  extra skip per probe 1.706  skip/m SO 0.2752 MO 0.2951  blocks 117
+theta 32: probes   107,336  grow   107,331 (0.99995)  equal   1  shrink   4  leave window    49,307 (0.4594)  extra skip per probe 1.659  skip/m SO 0.2533 MO 0.2670  blocks 117

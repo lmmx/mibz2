@@ -1,0 +1,28 @@
+pass 0 block 31: plan 490842 fin 401048 entries
+pass 0 block 30: plan 493072 fin 404908 entries
+pass 0 block 22: plan 498542 fin 419217 entries
+pass 0 block 93: plan 461844 fin 420466 entries
+pass 0 block 89: plan 461350 fin 422926 entries
+pass 0 block 29: plan 502409 fin 425240 entries
+pass 0 block 86: plan 536916 fin 459108 entries
+pass 0 block 94: plan 559808 fin 481850 entries
+pass 0 block 23: plan 603919 fin 481968 entries
+pass 0 block 90: plan 617120 fin 497861 entries
+pass 0 block 33: plan 610042 fin 515285 entries
+pass 0 block 24: plan 638978 fin 519135 entries
+pass 1 block 31: plan 490842 fin 401048 entries
+pass 1 block 30: plan 493072 fin 404908 entries
+pass 1 block 22: plan 498542 fin 419217 entries
+pass 1 block 93: plan 461844 fin 420466 entries
+pass 1 block 89: plan 461350 fin 422926 entries
+pass 1 block 29: plan 502409 fin 425240 entries
+pass 1 block 86: plan 536916 fin 459108 entries
+pass 1 block 94: plan 559808 fin 481850 entries
+pass 1 block 23: plan 603919 fin 481968 entries
+pass 1 block 90: plan 617120 fin 497861 entries
+pass 1 block 33: plan 610042 fin 515285 entries
+pass 1 block 24: plan 638978 fin 519135 entries
+geometry L3_2M done
+geometry L3_4M done
+geometry L3_16M done
+geometry L3_2M_ni done

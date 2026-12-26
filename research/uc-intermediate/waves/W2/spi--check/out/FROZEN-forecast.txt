@@ -1,0 +1,35 @@
+# spi--check FROZEN forecast (TRAIN + DEV only; written 2026-12-26T20:53:40Z before any HELD block was read)
+# Decision rules for the HELD reading:
+#  R1 exactness: forest constructor (checked and unchecked builds) -> SPI1 -> checked consumer (checked and default builds) must give output == unrle(T) and CRC == manifest on every admitted, non-refused HELD block; one mismatch refutes the composed body.
+#  R2 refusals: every HELD refusal is charged as wasted constructor work + Open's full route (fallback); counted.
+#  R3 held-out net: the frozen per-unit prices below x HELD counts (r, events, V, m) at the x1 scale of the HELD split; verdict STOP unless the held-out checked net >= 9.80 ms x1.
+#  R4 verdict per body frozen here: B1 STOP (checked central -422.72, 1.0x -299.69); K-iii STOP; K-floor/B3/K-i STOP (floor 80.4 > budget 77.05); SPI-consumer: composition target only (no constructor exists within its 77.05 budget).
+E0 TRAIN (117 blocks, this checker's run, exact 117/117): r 7,632,909 events 14,031,293 = 1.8383 r; chain steps 0.8002 r; V/blk 30352.4; raw pieces/blk 6618.5; words/blk 3619.0; Lambda KiB/blk 153.05
+x1 scale 2.0371: runs 15.549 M, events 28.583 M, raw pieces 1.577 M, words 0.863 M
+
+E1 primary sample (24 TRAIN blocks, 1596718 runs, 2921098 events, 1.8294 events/run):
+  merge3/run: Ir 57.44 [chk 61.29] Bcm 0.1629 D1mr 0.1880 L2mr 0.1855 L3mr 0.0185 D1mw 0.2025 L3mw 0.1906
+  dfs2/event: Ir 76.22 [chk 97.88] Bcm 0.5882 D1mr 0.7790 L2mr 0.3933 L3mr 0.0151 D1mw 0.0656 L3mw 0.0229
+  dfs2 split: chain-path record loads 0.594/event with D1mr 0.3943 L2mr 0.1986 L3mr 0.0065; other loads D1mr 0.3846 L2mr 0.1947 L3mr 0.0086
+  statistics counters inside dfs2 (covered/events/chain/frames): 2.64 Ir/event, removed from the issue term
+  merge3/run ns: central 4.10 [2.86, 6.05]  central terms issue 2.941, mispredict 0.595, stream_mem 0.451, writes 0.116
+  dfs2/event ns: central 11.07 [6.06, 15.34]  central terms issue 3.767, mispredict 2.147, chain_mem 3.819, other_mem 1.322, writes 0.014
+  inventor blocks 0 37 73 90 (pristine fk0): dfs2 Ir 78.02 Bcm 0.6284 D1mr 0.7867 L2mr 0.4276 L3mr 0.0363; merge3 Ir 57.69; inventor conversion reproduced: dfs2 9.52 ns/event (inventor 9.52), merge3 5.06 ns/run (inventor 5.06)
+  the checker's central differs from the inventor's by: the 24-block sample (L3 misses 0.0151 vs 0.0363), the chain-path loads at MLP 1, merge streams at prefetched prices, and the 2.6 Ir statistics removal
+  K-iii reproduced: cells Ir 153.61 D1m 1.053 L2m 0.605 L3m 0.0143 Bcm 0.323 -> inventor conversion 13.80 ns/cell (inventor 13.37); issue alone 7.86 ns/cell; prepass Ir 104.1/run, issue alone 5.33 ns/run
+
+constructor ledger, B1 (merge3 + dfs2) composed with the checked consumer, x1 ms central [lo, hi]:
+  front: row-order run list + per-byte run records replacing the OutQ16 push (inventor estimate, accepted)     3.10 [0.00, 7.10]
+  merge3 run graph                                                                                        63.80 [44.41, 94.13]
+  roots + chunk copy (E1 Ir/4)                                                                             0.42 [0.42, 0.84]
+  dfs2 forward trie walk                                                                                 316.39 [173.21, 438.44]
+  dictionary copies 12.8 Ir/word + arena write lines (0.571 M x1 at 0.61 [0, 4.45])                        0.92 [0.35, 3.67]
+  word meta (u64 off|len) + raw lengths for the consumer, 1 [0.5, 2] ns/word                               0.86 [0.43, 1.73]
+  composition: order-free wiring (pieces in walk order; random-start iota, range + sum guards)             1.05 [0.00, 2.10]
+  TOTAL constructor + composition                                                                        386.54 [218.82, 548.01]
+removed 110.42 [106.22, 131.32]; checked consumer 23.57 [18.29, 35.55]; bar 9.8
+NET B1 at 1.0x: -299.69;  checked central (1.3x on added work): -422.72 [lo -652.41, hi -105.79];  0.88 on removed (if stacked): -312.94
+constructor all-in budget at the checked consumer: 77.05 ms x1 (1.3x form: 53.83); after the non-walk terms (6.35) and the measured merge (63.80): walk budget 6.90 ms = 0.24 ns/event; with the merge at a 22-Ir floor (17.51): 1.86 ns/event
+bounds: issue alone (measured Ir, 4-wide, no stalls) = 153.4 ms; walk memory alone at MLP-inclusive prices for every miss = 74.8 ms; chain-path L3/DRAM misses alone at idle dependent latency (8.8 / 87.8 ns) = 64.6 ms; budget 77.05
+idealised floors: inventor zero-mispredict floor 80.4 ms (inventor 85.7); same floor with the chain path at idle dependent latency and 0 merge mispredicts: 132.8 ms; budget 77.05
+DEV distinct 0 700 1500: events/r 2.082; dfs2 Ir 86.6 Bcm 0.845 D1mr 0.778 L2mr 0.456 L3mr 0.0659 (chain L2 0.2125 L3 0.0277) -> 15.05 ns/event; merge3 5.50 ns/run; constructor 23.04 ns per Open visit vs the consumer net 1.794 (2.327 cost map) ns per Open visit

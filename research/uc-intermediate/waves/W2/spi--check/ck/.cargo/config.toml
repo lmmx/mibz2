@@ -1,0 +1,4 @@
+# link with the system linker: valgrind 3.22 cannot read the symbols of some rust-lld layouts (link-time only;
+# code generation is unchanged)
+[build]
+rustflags = ["-Clinker-features=-lld"]

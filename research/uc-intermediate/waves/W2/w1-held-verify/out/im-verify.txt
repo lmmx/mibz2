@@ -1,0 +1,253 @@
+[x1-train] blocks 117 n 105,298,817 m 13,042,101 (m/n 0.1239) r 7,632,909 (65,239/blk) T'==T 117/117  lit-law exact 117/117
+[x1-held] blocks 116 n 104,398,845 m 13,525,480 (m/n 0.1296) r 7,508,693 (64,730/blk) T'==T 116/116  lit-law exact 116/116
+[distinct-dev] blocks 60 n 53,996,782 m 12,148,478 (m/n 0.2250) r 7,056,633 (117,611/blk) T'==T 60/60  lit-law exact 60/60
+[distinct-held] blocks 59 n 53,097,879 m 11,868,961 (m/n 0.2235) r 6,955,287 (117,886/blk) T'==T 59/59  lit-law exact 59/59
+
+== x1-held vs x1-train (forecast: +-5%) ==
+  Open p_self/m (control)                      ref    0.5552  test    0.5258  rel -0.053  OUT-OF-BAND
+  Open lit/m                                   ref    0.8199  test    0.8118  rel -0.010  confirmed
+  I4 single-run share (plain)                  ref    0.9296  test    0.9293  rel -0.000  confirmed
+  I4 single-run share (spi, ',')               ref    0.9296  test    0.9293  rel -0.000  confirmed
+  I4 single psi-piece share (fwd, ',')         ref    0.9075  test    0.9067  rel -0.001  confirmed
+  I1 V/m ,                                     ref    0.2723  test    0.2614  rel -0.040  confirmed
+  I1 pieces/m ,                                ref    0.0585  test    0.0562  rel -0.038  confirmed
+  I1 links KiB/blk ,                           ref  118.5640  test  119.0741  rel +0.004  confirmed
+  I1 Lambda KiB/blk ,                          ref  153.0513  test  152.6619  rel -0.003  confirmed
+  I2 fragments/r ,                             ref    2.0380  test    2.0401  rel +0.001  confirmed
+  I2 fragments per Lambda byte ,               ref    0.8484  test    0.8448  rel -0.004  confirmed
+  I2 origin-tracked cells/r ,                  ref    3.5004  test    3.6088  rel +0.031  confirmed
+  I2 min cells/r over blocks ,                 ref    2.6397  test    1.9655  rel -0.255  OUT-OF-BAND
+  I3 forward events/r ,                        ref    1.8382  test    1.9466  rel +0.059  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,                     ref    1.2354  test    1.2778  rel +0.034  confirmed
+  I1 V/m :                                     ref    0.3905  test    0.3741  rel -0.042  confirmed
+  I1 pieces/m :                                ref    0.0634  test    0.0605  rel -0.045  confirmed
+  I1 links KiB/blk :                           ref  170.0343  test  170.3951  rel +0.002  confirmed
+  I1 Lambda KiB/blk :                          ref  143.0322  test  148.6458  rel +0.039  confirmed
+  I2 fragments/r :                             ref    1.5613  test    1.6577  rel +0.062  OUT-OF-BAND
+  I2 fragments per Lambda byte :               ref    0.6954  test    0.7050  rel +0.014  confirmed
+  I2 origin-tracked cells/r :                  ref    2.4461  test    2.4728  rel +0.011  confirmed
+  I2 min cells/r over blocks :                 ref    1.8879  test    1.3646  rel -0.277  OUT-OF-BAND
+  I3 forward events/r :                        ref    2.2989  test    2.3484  rel +0.022  confirmed
+  I3 prefix-trie nodes/r :                     ref    1.5131  test    1.5284  rel +0.010  confirmed
+  I1 V/m ,:                                    ref    0.6628  test    0.6355  rel -0.041  confirmed
+  I1 pieces/m ,:                               ref    0.0696  test    0.0665  rel -0.045  confirmed
+  I1 links KiB/blk ,:                          ref  288.5944  test  289.4652  rel +0.003  confirmed
+  I1 Lambda KiB/blk ,:                         ref  108.4862  test  109.4134  rel +0.009  confirmed
+  I2 fragments/r ,:                            ref    1.4064  test    1.4265  rel +0.014  confirmed
+  I2 fragments per Lambda byte ,:              ref    0.8259  test    0.8241  rel -0.002  confirmed
+  I2 origin-tracked cells/r ,:                 ref    2.3732  test    2.3802  rel +0.003  confirmed
+  I2 min cells/r over blocks ,:                ref    1.8554  test    1.3455  rel -0.275  OUT-OF-BAND
+  I3 forward events/r ,:                       ref    1.6308  test    1.6863  rel +0.034  confirmed
+  I3 prefix-trie nodes/r ,:                    ref    1.1039  test    1.1252  rel +0.019  confirmed
+  I1 V/m "                                     ref    1.2190  test    1.1584  rel -0.050  confirmed
+  I1 pieces/m "                                ref    0.0719  test    0.0684  rel -0.049  confirmed
+  I1 links KiB/blk "                           ref  530.8119  test  527.6086  rel -0.006  confirmed
+  I1 Lambda KiB/blk "                          ref  100.8833  test  103.4924  rel +0.026  confirmed
+  I2 fragments/r "                             ref    1.3373  test    1.3820  rel +0.033  confirmed
+  I2 fragments per Lambda byte "               ref    0.8445  test    0.8441  rel -0.000  confirmed
+  I2 origin-tracked cells/r "                  ref    2.3634  test    2.4716  rel +0.046  confirmed
+  I2 min cells/r over blocks "                 ref    1.7519  test    1.2882  rel -0.265  OUT-OF-BAND
+  I3 forward events/r "                        ref    1.5178  test    1.6071  rel +0.059  OUT-OF-BAND
+  I3 prefix-trie nodes/r "                     ref    1.0623  test    1.0898  rel +0.026  confirmed
+  I1 V/m ,:{}[]                                ref    0.9730  test    0.9226  rel -0.052  OUT-OF-BAND
+  I1 pieces/m ,:{}[]                           ref    0.0724  test    0.0691  rel -0.046  confirmed
+  I1 links KiB/blk ,:{}[]                      ref  423.6909  test  420.2030  rel -0.008  confirmed
+  I1 Lambda KiB/blk ,:{}[]                     ref  105.2996  test  106.2043  rel +0.009  confirmed
+  I2 fragments/r ,:{}[]                        ref    1.3737  test    1.3946  rel +0.015  confirmed
+  I2 fragments per Lambda byte ,:{}[]          ref    0.8312  test    0.8300  rel -0.001  confirmed
+  I2 origin-tracked cells/r ,:{}[]             ref    2.3544  test    2.3646  rel +0.004  confirmed
+  I2 min cells/r over blocks ,:{}[]            ref    1.8420  test    1.3428  rel -0.271  OUT-OF-BAND
+  I3 forward events/r ,:{}[]                   ref    1.5338  test    1.5795  rel +0.030  confirmed
+  I3 prefix-trie nodes/r ,:{}[]                ref    1.0850  test    1.1054  rel +0.019  confirmed
+  I4 bwd_nonjumped_over_r , (inventor scripts) ref    0.9439  test    0.9921  rel +0.051  OUT-OF-BAND
+  I4 fwd_nonjumped_over_r , (inventor scripts) ref    0.6014  test    0.6352  rel +0.056  OUT-OF-BAND
+  exactness spi_exact ,: 116/116
+  exactness fwd_exact ,: 116/116
+  I4 bwd_nonjumped_over_r : (inventor scripts) ref    0.5748  test    0.5949  rel +0.035  confirmed
+  I4 fwd_nonjumped_over_r : (inventor scripts) ref    0.8377  test    0.8582  rel +0.024  confirmed
+  exactness spi_exact :: 116/116
+  exactness fwd_exact :: 116/116
+  I4 bwd_nonjumped_over_r ,: (inventor scripts) ref    0.5560  test    0.5721  rel +0.029  confirmed
+  I4 fwd_nonjumped_over_r ,: (inventor scripts) ref    0.5300  test    0.5532  rel +0.044  confirmed
+  exactness spi_exact ,:: 116/116
+  exactness fwd_exact ,:: 116/116
+  I4 bwd_nonjumped_over_r " (inventor scripts) ref    0.5458  test    0.5814  rel +0.065  OUT-OF-BAND
+  exactness spi_exact ": 116/116
+  I4 bwd_nonjumped_over_r ,:{}[] (inventor scripts) ref    0.5595  test    0.5775  rel +0.032  confirmed
+  exactness spi_exact ,:{}[]: 116/116
+
+== distinct-held vs x1-train (forecast: +-5%) ==
+  Open p_self/m (control)                      ref    0.5552  test    0.5688  rel +0.024  confirmed
+  Open lit/m                                   ref    0.8199  test    0.7702  rel -0.061  OUT-OF-BAND
+  I4 single-run share (plain)                  ref    0.9296  test    0.9325  rel +0.003  confirmed
+  I4 single-run share (spi, ',')               ref    0.9296  test    0.9325  rel +0.003  confirmed
+  I4 single psi-piece share (fwd, ',')         ref    0.9075  test    0.9028  rel -0.005  confirmed
+  I1 V/m ,                                     ref    0.2723  test    0.1539  rel -0.435  OUT-OF-BAND
+  I1 pieces/m ,                                ref    0.0585  test    0.0669  rel +0.145  OUT-OF-BAND
+  I1 links KiB/blk ,                           ref  118.5640  test  120.9387  rel +0.020  confirmed
+  I1 Lambda KiB/blk ,                          ref  153.0513  test  277.4830  rel +0.813  OUT-OF-BAND
+  I2 fragments/r ,                             ref    2.0380  test    1.9117  rel -0.062  OUT-OF-BAND
+  I2 fragments per Lambda byte ,               ref    0.8484  test    0.7931  rel -0.065  OUT-OF-BAND
+  I2 origin-tracked cells/r ,                  ref    3.5004  test    3.3566  rel -0.041  confirmed
+  I2 min cells/r over blocks ,                 ref    2.6397  test    3.0357  rel +0.150  OUT-OF-BAND
+  I3 forward events/r ,                        ref    1.8382  test    2.1733  rel +0.182  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,                     ref    1.2354  test    1.4547  rel +0.178  OUT-OF-BAND
+  I1 V/m :                                     ref    0.3905  test    0.2192  rel -0.439  OUT-OF-BAND
+  I1 pieces/m :                                ref    0.0634  test    0.0707  rel +0.116  OUT-OF-BAND
+  I1 links KiB/blk :                           ref  170.0343  test  172.2160  rel +0.013  confirmed
+  I1 Lambda KiB/blk :                          ref  143.0322  test  265.3906  rel +0.855  OUT-OF-BAND
+  I2 fragments/r :                             ref    1.5613  test    1.5866  rel +0.016  confirmed
+  I2 fragments per Lambda byte :               ref    0.6954  test    0.6882  rel -0.010  confirmed
+  I2 origin-tracked cells/r :                  ref    2.4461  test    2.2720  rel -0.071  OUT-OF-BAND
+  I2 min cells/r over blocks :                 ref    1.8879  test    2.0657  rel +0.094  OUT-OF-BAND
+  I3 forward events/r :                        ref    2.2989  test    2.5588  rel +0.113  OUT-OF-BAND
+  I3 prefix-trie nodes/r :                     ref    1.5131  test    1.5897  rel +0.051  OUT-OF-BAND
+  I1 V/m ,:                                    ref    0.6628  test    0.3731  rel -0.437  OUT-OF-BAND
+  I1 pieces/m ,:                               ref    0.0696  test    0.0843  rel +0.211  OUT-OF-BAND
+  I1 links KiB/blk ,:                          ref  288.5944  test  293.1508  rel +0.016  confirmed
+  I1 Lambda KiB/blk ,:                         ref  108.4862  test  185.4255  rel +0.709  OUT-OF-BAND
+  I2 fragments/r ,:                            ref    1.4064  test    1.2865  rel -0.085  OUT-OF-BAND
+  I2 fragments per Lambda byte ,:              ref    0.8259  test    0.7987  rel -0.033  confirmed
+  I2 origin-tracked cells/r ,:                 ref    2.3732  test    2.2582  rel -0.048  confirmed
+  I2 min cells/r over blocks ,:                ref    1.8554  test    2.0557  rel +0.108  OUT-OF-BAND
+  I3 forward events/r ,:                       ref    1.6308  test    1.8355  rel +0.126  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,:                    ref    1.1039  test    1.1421  rel +0.035  confirmed
+  I1 V/m "                                     ref    1.2190  test    0.6897  rel -0.434  OUT-OF-BAND
+  I1 pieces/m "                                ref    0.0719  test    0.0903  rel +0.257  OUT-OF-BAND
+  I1 links KiB/blk "                           ref  530.8119  test  541.9711  rel +0.021  confirmed
+  I1 Lambda KiB/blk "                          ref  100.8833  test  160.4255  rel +0.590  OUT-OF-BAND
+  I2 fragments/r "                             ref    1.3373  test    1.1405  rel -0.147  OUT-OF-BAND
+  I2 fragments per Lambda byte "               ref    0.8445  test    0.8185  rel -0.031  confirmed
+  I2 origin-tracked cells/r "                  ref    2.3634  test    2.0971  rel -0.113  OUT-OF-BAND
+  I2 min cells/r over blocks "                 ref    1.7519  test    1.8921  rel +0.080  OUT-OF-BAND
+  I3 forward events/r "                        ref    1.5178  test    1.6454  rel +0.084  OUT-OF-BAND
+  I3 prefix-trie nodes/r "                     ref    1.0623  test    1.0978  rel +0.033  confirmed
+  I1 V/m ,:{}[]                                ref    0.9730  test    0.5457  rel -0.439  OUT-OF-BAND
+  I1 pieces/m ,:{}[]                           ref    0.0724  test    0.0899  rel +0.242  OUT-OF-BAND
+  I1 links KiB/blk ,:{}[]                      ref  423.6909  test  428.7938  rel +0.012  confirmed
+  I1 Lambda KiB/blk ,:{}[]                     ref  105.2996  test  180.9481  rel +0.718  OUT-OF-BAND
+  I2 fragments/r ,:{}[]                        ref    1.3737  test    1.2649  rel -0.079  OUT-OF-BAND
+  I2 fragments per Lambda byte ,:{}[]          ref    0.8312  test    0.8048  rel -0.032  confirmed
+  I2 origin-tracked cells/r ,:{}[]             ref    2.3544  test    2.2350  rel -0.051  OUT-OF-BAND
+  I2 min cells/r over blocks ,:{}[]            ref    1.8420  test    2.0337  rel +0.104  OUT-OF-BAND
+  I3 forward events/r ,:{}[]                   ref    1.5338  test    1.6721  rel +0.090  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,:{}[]                ref    1.0850  test    1.1200  rel +0.032  confirmed
+  I4 bwd_nonjumped_over_r , (inventor scripts) ref    0.9439  test    1.0866  rel +0.151  OUT-OF-BAND
+  exactness spi_exact ,: 2/2
+
+== distinct-held vs distinct-dev (forecast: +-5%) ==
+  Open p_self/m (control)                      ref    0.5633  test    0.5688  rel +0.010  confirmed
+  Open lit/m                                   ref    0.7675  test    0.7702  rel +0.004  confirmed
+  I4 single-run share (plain)                  ref    0.9323  test    0.9325  rel +0.000  confirmed
+  I4 single-run share (spi, ',')               ref    0.9323  test    0.9325  rel +0.000  confirmed
+  I4 single psi-piece share (fwd, ',')         ref    0.9021  test    0.9028  rel +0.001  confirmed
+  I1 V/m ,                                     ref    0.1523  test    0.1539  rel +0.011  confirmed
+  I1 pieces/m ,                                ref    0.0669  test    0.0669  rel +0.001  confirmed
+  I1 links KiB/blk ,                           ref  120.4443  test  120.9387  rel +0.004  confirmed
+  I1 Lambda KiB/blk ,                          ref  277.8851  test  277.4830  rel -0.001  confirmed
+  I2 fragments/r ,                             ref    1.9170  test    1.9117  rel -0.003  confirmed
+  I2 fragments per Lambda byte ,               ref    0.7923  test    0.7931  rel +0.001  confirmed
+  I2 origin-tracked cells/r ,                  ref    3.3796  test    3.3566  rel -0.007  confirmed
+  I2 min cells/r over blocks ,                 ref    2.9207  test    3.0357  rel +0.039  confirmed
+  I3 forward events/r ,                        ref    2.1877  test    2.1733  rel -0.007  confirmed
+  I3 prefix-trie nodes/r ,                     ref    1.4618  test    1.4547  rel -0.005  confirmed
+  I1 V/m :                                     ref    0.2172  test    0.2192  rel +0.009  confirmed
+  I1 pieces/m :                                ref    0.0710  test    0.0707  rel -0.003  confirmed
+  I1 links KiB/blk :                           ref  171.7792  test  172.2160  rel +0.003  confirmed
+  I1 Lambda KiB/blk :                          ref  267.2570  test  265.3906  rel -0.007  confirmed
+  I2 fragments/r :                             ref    1.5995  test    1.5866  rel -0.008  confirmed
+  I2 fragments per Lambda byte :               ref    0.6874  test    0.6882  rel +0.001  confirmed
+  I2 origin-tracked cells/r :                  ref    2.2851  test    2.2720  rel -0.006  confirmed
+  I2 min cells/r over blocks :                 ref    1.9219  test    2.0657  rel +0.075  OUT-OF-BAND
+  I3 forward events/r :                        ref    2.5780  test    2.5588  rel -0.007  confirmed
+  I3 prefix-trie nodes/r :                     ref    1.5966  test    1.5897  rel -0.004  confirmed
+  I1 V/m ,:                                    ref    0.3695  test    0.3731  rel +0.010  confirmed
+  I1 pieces/m ,:                               ref    0.0845  test    0.0843  rel -0.002  confirmed
+  I1 links KiB/blk ,:                          ref  292.2196  test  293.1508  rel +0.003  confirmed
+  I1 Lambda KiB/blk ,:                         ref  185.7182  test  185.4255  rel -0.002  confirmed
+  I2 fragments/r ,:                            ref    1.2890  test    1.2865  rel -0.002  confirmed
+  I2 fragments per Lambda byte ,:              ref    0.7972  test    0.7987  rel +0.002  confirmed
+  I2 origin-tracked cells/r ,:                 ref    2.2723  test    2.2582  rel -0.006  confirmed
+  I2 min cells/r over blocks ,:                ref    1.9266  test    2.0557  rel +0.067  OUT-OF-BAND
+  I3 forward events/r ,:                       ref    1.8487  test    1.8355  rel -0.007  confirmed
+  I3 prefix-trie nodes/r ,:                    ref    1.1446  test    1.1421  rel -0.002  confirmed
+  I1 V/m "                                     ref    0.6835  test    0.6897  rel +0.009  confirmed
+  I1 pieces/m "                                ref    0.0906  test    0.0903  rel -0.003  confirmed
+  I1 links KiB/blk "                           ref  540.5789  test  541.9711  rel +0.003  confirmed
+  I1 Lambda KiB/blk "                          ref  160.1930  test  160.4255  rel +0.001  confirmed
+  I2 fragments/r "                             ref    1.1377  test    1.1405  rel +0.002  confirmed
+  I2 fragments per Lambda byte "               ref    0.8157  test    0.8185  rel +0.003  confirmed
+  I2 origin-tracked cells/r "                  ref    2.1073  test    2.0971  rel -0.005  confirmed
+  I2 min cells/r over blocks "                 ref    1.7686  test    1.8921  rel +0.070  OUT-OF-BAND
+  I3 forward events/r "                        ref    1.6567  test    1.6454  rel -0.007  confirmed
+  I3 prefix-trie nodes/r "                     ref    1.0999  test    1.0978  rel -0.002  confirmed
+  I1 V/m ,:{}[]                                ref    0.5409  test    0.5457  rel +0.009  confirmed
+  I1 pieces/m ,:{}[]                           ref    0.0901  test    0.0899  rel -0.002  confirmed
+  I1 links KiB/blk ,:{}[]                      ref  427.8347  test  428.7938  rel +0.002  confirmed
+  I1 Lambda KiB/blk ,:{}[]                     ref  181.1561  test  180.9481  rel -0.001  confirmed
+  I2 fragments/r ,:{}[]                        ref    1.2670  test    1.2649  rel -0.002  confirmed
+  I2 fragments per Lambda byte ,:{}[]          ref    0.8033  test    0.8048  rel +0.002  confirmed
+  I2 origin-tracked cells/r ,:{}[]             ref    2.2490  test    2.2350  rel -0.006  confirmed
+  I2 min cells/r over blocks ,:{}[]            ref    1.9024  test    2.0337  rel +0.069  OUT-OF-BAND
+  I3 forward events/r ,:{}[]                   ref    1.6834  test    1.6721  rel -0.007  confirmed
+  I3 prefix-trie nodes/r ,:{}[]                ref    1.1220  test    1.1200  rel -0.002  confirmed
+  exactness spi_exact ,: 2/2
+
+== distinct-dev vs x1-train (forecast: +-5%) ==
+  Open p_self/m (control)                      ref    0.5552  test    0.5633  rel +0.015  confirmed
+  Open lit/m                                   ref    0.8199  test    0.7675  rel -0.064  OUT-OF-BAND
+  I4 single-run share (plain)                  ref    0.9296  test    0.9323  rel +0.003  confirmed
+  I4 single-run share (spi, ',')               ref    0.9296  test    0.9323  rel +0.003  confirmed
+  I4 single psi-piece share (fwd, ',')         ref    0.9075  test    0.9021  rel -0.006  confirmed
+  I1 V/m ,                                     ref    0.2723  test    0.1523  rel -0.441  OUT-OF-BAND
+  I1 pieces/m ,                                ref    0.0585  test    0.0669  rel +0.144  OUT-OF-BAND
+  I1 links KiB/blk ,                           ref  118.5640  test  120.4443  rel +0.016  confirmed
+  I1 Lambda KiB/blk ,                          ref  153.0513  test  277.8851  rel +0.816  OUT-OF-BAND
+  I2 fragments/r ,                             ref    2.0380  test    1.9170  rel -0.059  OUT-OF-BAND
+  I2 fragments per Lambda byte ,               ref    0.8484  test    0.7923  rel -0.066  OUT-OF-BAND
+  I2 origin-tracked cells/r ,                  ref    3.5004  test    3.3796  rel -0.035  confirmed
+  I2 min cells/r over blocks ,                 ref    2.6397  test    2.9207  rel +0.106  OUT-OF-BAND
+  I3 forward events/r ,                        ref    1.8382  test    2.1877  rel +0.190  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,                     ref    1.2354  test    1.4618  rel +0.183  OUT-OF-BAND
+  I1 V/m :                                     ref    0.3905  test    0.2172  rel -0.444  OUT-OF-BAND
+  I1 pieces/m :                                ref    0.0634  test    0.0710  rel +0.120  OUT-OF-BAND
+  I1 links KiB/blk :                           ref  170.0343  test  171.7792  rel +0.010  confirmed
+  I1 Lambda KiB/blk :                          ref  143.0322  test  267.2570  rel +0.869  OUT-OF-BAND
+  I2 fragments/r :                             ref    1.5613  test    1.5995  rel +0.024  confirmed
+  I2 fragments per Lambda byte :               ref    0.6954  test    0.6874  rel -0.012  confirmed
+  I2 origin-tracked cells/r :                  ref    2.4461  test    2.2851  rel -0.066  OUT-OF-BAND
+  I2 min cells/r over blocks :                 ref    1.8879  test    1.9219  rel +0.018  confirmed
+  I3 forward events/r :                        ref    2.2989  test    2.5780  rel +0.121  OUT-OF-BAND
+  I3 prefix-trie nodes/r :                     ref    1.5131  test    1.5966  rel +0.055  OUT-OF-BAND
+  I1 V/m ,:                                    ref    0.6628  test    0.3695  rel -0.443  OUT-OF-BAND
+  I1 pieces/m ,:                               ref    0.0696  test    0.0845  rel +0.214  OUT-OF-BAND
+  I1 links KiB/blk ,:                          ref  288.5944  test  292.2196  rel +0.013  confirmed
+  I1 Lambda KiB/blk ,:                         ref  108.4862  test  185.7182  rel +0.712  OUT-OF-BAND
+  I2 fragments/r ,:                            ref    1.4064  test    1.2890  rel -0.083  OUT-OF-BAND
+  I2 fragments per Lambda byte ,:              ref    0.8259  test    0.7972  rel -0.035  confirmed
+  I2 origin-tracked cells/r ,:                 ref    2.3732  test    2.2723  rel -0.043  confirmed
+  I2 min cells/r over blocks ,:                ref    1.8554  test    1.9266  rel +0.038  confirmed
+  I3 forward events/r ,:                       ref    1.6308  test    1.8487  rel +0.134  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,:                    ref    1.1039  test    1.1446  rel +0.037  confirmed
+  I1 V/m "                                     ref    1.2190  test    0.6835  rel -0.439  OUT-OF-BAND
+  I1 pieces/m "                                ref    0.0719  test    0.0906  rel +0.260  OUT-OF-BAND
+  I1 links KiB/blk "                           ref  530.8119  test  540.5789  rel +0.018  confirmed
+  I1 Lambda KiB/blk "                          ref  100.8833  test  160.1930  rel +0.588  OUT-OF-BAND
+  I2 fragments/r "                             ref    1.3373  test    1.1377  rel -0.149  OUT-OF-BAND
+  I2 fragments per Lambda byte "               ref    0.8445  test    0.8157  rel -0.034  confirmed
+  I2 origin-tracked cells/r "                  ref    2.3634  test    2.1073  rel -0.108  OUT-OF-BAND
+  I2 min cells/r over blocks "                 ref    1.7519  test    1.7686  rel +0.010  confirmed
+  I3 forward events/r "                        ref    1.5178  test    1.6567  rel +0.092  OUT-OF-BAND
+  I3 prefix-trie nodes/r "                     ref    1.0623  test    1.0999  rel +0.035  confirmed
+  I1 V/m ,:{}[]                                ref    0.9730  test    0.5409  rel -0.444  OUT-OF-BAND
+  I1 pieces/m ,:{}[]                           ref    0.0724  test    0.0901  rel +0.244  OUT-OF-BAND
+  I1 links KiB/blk ,:{}[]                      ref  423.6909  test  427.8347  rel +0.010  confirmed
+  I1 Lambda KiB/blk ,:{}[]                     ref  105.2996  test  181.1561  rel +0.720  OUT-OF-BAND
+  I2 fragments/r ,:{}[]                        ref    1.3737  test    1.2670  rel -0.078  OUT-OF-BAND
+  I2 fragments per Lambda byte ,:{}[]          ref    0.8312  test    0.8033  rel -0.034  confirmed
+  I2 origin-tracked cells/r ,:{}[]             ref    2.3544  test    2.2490  rel -0.045  confirmed
+  I2 min cells/r over blocks ,:{}[]            ref    1.8420  test    1.9024  rel +0.033  confirmed
+  I3 forward events/r ,:{}[]                   ref    1.5338  test    1.6834  rel +0.098  OUT-OF-BAND
+  I3 prefix-trie nodes/r ,:{}[]                ref    1.0850  test    1.1220  rel +0.034  confirmed
+
+lit-law (I6) exact blocks: x1-train 117/117, x1-held 116/116, distinct-dev 60/60, distinct-held 59/59

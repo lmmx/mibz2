@@ -1,0 +1,7 @@
+blocks {'sep:,[': 117, 'hyb:,/w>=8': 117, 'hyb:,/all': 117, 'open': 117}
+exact {'sep:,[': 117, 'hyb:,/w>=8': 117, 'hyb:,/all': 117, 'open': 117}
+census mismatches {'sep:,[': 0, 'hyb:,/w>=8': 0, 'hyb:,/all': 0, 'open': 0}
+sep:,[ nonjumped/r 0.577 jumped share 0.671 single/r 0.9075 raw/max pieces 778477 768976
+hyb:,/w>=8 nonjumped/r 0.573 jumped share 0.664 single/r 0.9075 raw/max pieces 1200381 1165279
+hyb:,/all nonjumped/r 1.023 jumped share 0.063 single/r 0.9075 raw/max pieces 7322997 7280451
+open nonjumped/r 1.11 jumped share 0.146 single/r 0.9075 raw/max pieces 7282713 7241421

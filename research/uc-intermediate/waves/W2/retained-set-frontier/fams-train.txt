@@ -1,0 +1,1 @@
+open sep:, sep:,[ sep:,{[ sep:: sep:" sep:,: sep:,:{}[] hyb:,/all hyb:,/w>=8 hyb:,/w<=2 cap:,/64 heads comp:,

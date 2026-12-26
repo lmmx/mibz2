@@ -1,0 +1,22 @@
+[x1-train] blocks 117 r 7,632,909
+  comma      backward cells/r 3.500 = 1.000 L-run start + 1.240 fragment boundary + 0.000 X-membership change + 1.260 arrival rank not +1
+             forward events/r 1.838 = 1.000 psi-piece start + 0.571 step differs + 0.236 owner rank not +1 + 0.031 prefix differs + 0.000 p adjacency
+  colon      backward cells/r 2.446 = 1.000 L-run start + 0.760 fragment boundary + 0.000 X-membership change + 0.686 arrival rank not +1
+             forward events/r 2.299 = 1.000 psi-piece start + 0.784 step differs + 0.461 owner rank not +1 + 0.054 prefix differs + 0.000 p adjacency
+  commacolon backward cells/r 2.373 = 1.000 L-run start + 0.628 fragment boundary + 0.000 X-membership change + 0.746 arrival rank not +1
+             forward events/r 1.631 = 1.000 psi-piece start + 0.423 step differs + 0.194 owner rank not +1 + 0.013 prefix differs + 0.000 p adjacency
+  quote      backward cells/r 2.363 = 1.000 L-run start + 0.569 fragment boundary + 0.000 X-membership change + 0.794 arrival rank not +1
+             forward events/r 1.518 = 1.000 psi-piece start + 0.299 step differs + 0.201 owner rank not +1 + 0.018 prefix differs + 0.000 p adjacency
+  punct      backward cells/r 2.354 = 1.000 L-run start + 0.597 fragment boundary + 0.000 X-membership change + 0.758 arrival rank not +1
+             forward events/r 1.534 = 1.000 psi-piece start + 0.338 step differs + 0.184 owner rank not +1 + 0.013 prefix differs + 0.000 p adjacency
+[x1-held] blocks 116 r 7,508,693
+  comma      backward cells/r 3.609 = 1.000 L-run start + 1.240 fragment boundary + 0.000 X-membership change + 1.369 arrival rank not +1
+             forward events/r 1.947 = 1.000 psi-piece start + 0.627 step differs + 0.286 owner rank not +1 + 0.034 prefix differs + 0.000 p adjacency
+  colon      backward cells/r 2.473 = 1.000 L-run start + 0.852 fragment boundary + 0.000 X-membership change + 0.621 arrival rank not +1
+             forward events/r 2.348 = 1.000 psi-piece start + 0.809 step differs + 0.486 owner rank not +1 + 0.053 prefix differs + 0.000 p adjacency
+  commacolon backward cells/r 2.380 = 1.000 L-run start + 0.646 fragment boundary + 0.000 X-membership change + 0.735 arrival rank not +1
+             forward events/r 1.686 = 1.000 psi-piece start + 0.450 step differs + 0.221 owner rank not +1 + 0.016 prefix differs + 0.000 p adjacency
+  quote      backward cells/r 2.472 = 1.000 L-run start + 0.611 fragment boundary + 0.000 X-membership change + 0.861 arrival rank not +1
+             forward events/r 1.607 = 1.000 psi-piece start + 0.329 step differs + 0.256 owner rank not +1 + 0.021 prefix differs + 0.000 p adjacency
+  punct      backward cells/r 2.365 = 1.000 L-run start + 0.615 fragment boundary + 0.000 X-membership change + 0.750 arrival rank not +1
+             forward events/r 1.580 = 1.000 psi-piece start + 0.354 step differs + 0.210 owner rank not +1 + 0.015 prefix differs + 0.000 p adjacency

@@ -1,0 +1,9 @@
+ivm-train13.jsonl: 13/13 lines identical to W1 ivm-x1-train.jsonl
+spi-train13-comma.jsonl: 13/13 lines identical to W1 spi-x1-train-comma.jsonl
+spi-train13-colon.jsonl: 13/13 lines identical to W1 spi-x1-train-colon.jsonl
+spi-train13-commacolon.jsonl: 13/13 lines identical to W1 spi-x1-train-commacolon.jsonl
+spi-train13-quote.jsonl: 13/13 lines identical to W1 spi-x1-train-quote.jsonl
+spi-train13-punct.jsonl: 13/13 lines identical to W1 spi-x1-train-punct.jsonl
+fwd-train13-comma.jsonl: 13/13 lines identical to W1 fwd-x1-train-comma.jsonl
+fwd-train13-colon.jsonl: 13/13 lines identical to W1 fwd-x1-train-colon.jsonl
+fwd-train13-commacolon.jsonl: 13/13 lines identical to W1 fwd-x1-train-commacolon.jsonl

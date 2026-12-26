@@ -1,0 +1,20 @@
+[package]
+name = "spi-forest-kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[features]
+# unchecked indexing in the hot loops (realism variant); the default build is fully bounds-checked
+unchecked = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]

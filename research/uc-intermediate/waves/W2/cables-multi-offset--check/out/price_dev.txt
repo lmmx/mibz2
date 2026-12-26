@@ -1,0 +1,84 @@
+distinct DEV (x1-eq by m): 60 blocks, m 12,148,478, n 53,996,782; x1 scale by m x2.1869; base rounds 39974
+net = removed - U3 - 1.3 x (constructor + bookkeeping + U1 + U2) - U4; inv = inventor convention (no U1-U4)
+
+=== tau 0.00, design R2 ===
+ lanes_mo16_16   skip 0.1967 m ev  114.9K rev 0.381 q 0.8047 | removed 10.22 cons 1.48 prb  1.15 reg 0.25 chase 0.69 emit 2.48 rev 0.25 off 0.25 trk 0.00 | U1 0.43 U2 0.16 U3 0.00 U4 0.23 | inv   1.71 NET   0.71 [ -10.78,   7.30]
+ lanes_mo32_28   skip 0.1590 m ev   64.7K rev 0.372 q 0.8417 | removed  8.26 cons 1.48 prb  0.60 reg 0.14 chase 0.39 emit 1.54 rev 0.14 off 0.25 trk 0.00 | U1 0.24 U2 0.09 U3 0.00 U4 0.21 | inv   2.37 NET   1.73 [  -6.82,   6.43]
+ lanes_mo8_8     skip 0.2688 m ev  301.2K rev 0.395 q 0.7391 | removed 13.97 cons 1.48 prb  2.83 reg 0.66 chase 1.81 emit 5.86 rev 0.69 off 0.25 trk 0.00 | U1 1.15 U2 0.43 U3 0.00 U4 0.29 | inv  -3.68 NET  -6.03 [ -27.94,   6.43]
+ lanes_so_4      skip 0.3104 m ev  746.1K rev 0.373 q 0.7139 | removed 16.13 cons 1.48 prb  0.00 reg 1.60 chase 4.48 emit 13.26 rev 1.61 off 0.25 trk 0.00 | U1 2.78 U2 1.02 U3 0.00 U4 0.43 | inv -13.34 NET -18.70 [ -53.30,  -1.58]
+ lanes_so_8      skip 0.2535 m ev  318.3K rev 0.394 q 0.7540 | removed 13.17 cons 1.48 prb  0.00 reg 0.68 chase 1.91 emit 6.06 rev 0.72 off 0.25 trk 0.00 | U1 1.18 U2 0.46 U3 0.00 U4 0.29 | inv  -1.25 NET  -3.67 [ -22.27,   5.86]
+ lanes_so_12     skip 0.2120 m ev  173.7K rev 0.387 q 0.7909 | removed 11.02 cons 1.48 prb  0.00 reg 0.37 chase 1.04 emit 3.49 rev 0.39 off 0.25 trk 0.00 | U1 0.64 U2 0.25 U3 0.00 U4 0.25 | inv   1.89 NET   0.49 [ -11.90,   7.05]
+ lanes_so_16     skip 0.1888 m ev  119.4K rev 0.383 q 0.8126 | removed  9.81 cons 1.48 prb  0.00 reg 0.25 chase 0.72 emit 2.50 rev 0.26 off 0.25 trk 0.00 | U1 0.44 U2 0.17 U3 0.00 U4 0.23 | inv   2.71 NET   1.69 [  -8.35,   7.03]
+ lanes_so_20     skip 0.1736 m ev   92.2K rev 0.381 q 0.8272 | removed  9.02 cons 1.48 prb  0.00 reg 0.20 chase 0.55 emit 2.00 rev 0.20 off 0.25 trk 0.00 | U1 0.34 U2 0.13 U3 0.00 U4 0.22 | inv   2.94 NET   2.11 [  -6.74,   6.80]
+ lanes_so_24     skip 0.1626 m ev   76.5K rev 0.378 q 0.8387 | removed  8.45 cons 1.48 prb  0.00 reg 0.16 chase 0.46 emit 1.70 rev 0.17 off 0.25 trk 0.00 | U1 0.28 U2 0.11 U3 0.00 U4 0.22 | inv   2.97 NET   2.25 [  -5.93,   6.53]
+ lanes_so_32     skip 0.1482 m ev   59.6K rev 0.371 q 0.8528 | removed  7.70 cons 1.48 prb  0.00 reg 0.13 chase 0.36 emit 1.39 rev 0.13 off 0.25 trk 0.00 | U1 0.22 U2 0.08 U3 0.00 U4 0.21 | inv   2.85 NET   2.25 [  -5.20,   6.07]
+ lanes_so_40     skip 0.1390 m ev   51.2K rev 0.368 q 0.8615 | removed  7.23 cons 1.48 prb  0.00 reg 0.11 chase 0.31 emit 1.24 rev 0.11 off 0.25 trk 0.00 | U1 0.19 U2 0.07 U3 0.00 U4 0.21 | inv   2.69 NET   2.15 [  -4.92,   5.71]
+
+=== tau 0.00, design R1 ===
+ lanes_mo16_16   skip 0.1967 m ev  114.9K rev 0.381 q 0.8047 | removed  8.43 cons 1.48 prb  1.15 reg 0.25 chase 0.69 emit 1.55 rev 0.19 off 0.25 trk 0.00 | U1 0.43 U2 0.16 U3 0.00 U4 0.23 | inv   1.21 NET   0.21 [  -9.19,   5.92]
+ lanes_mo32_28   skip 0.1590 m ev   64.7K rev 0.372 q 0.8417 | removed  6.84 cons 1.48 prb  0.60 reg 0.14 chase 0.39 emit 0.97 rev 0.11 off 0.25 trk 0.00 | U1 0.24 U2 0.09 U3 0.00 U4 0.21 | inv   1.72 NET   1.08 [  -6.11,   5.18]
+ lanes_mo8_8     skip 0.2688 m ev  301.2K rev 0.395 q 0.7391 | removed 11.45 cons 1.48 prb  2.83 reg 0.66 chase 1.81 emit 3.56 rev 0.53 off 0.25 trk 0.00 | U1 1.15 U2 0.43 U3 0.00 U4 0.29 | inv  -3.01 NET  -5.36 [ -22.47,   5.29]
+ lanes_so_4      skip 0.3104 m ev  746.1K rev 0.373 q 0.7139 | removed 13.26 cons 1.48 prb  0.00 reg 1.60 chase 4.48 emit 8.28 rev 1.24 off 0.25 trk 0.00 | U1 2.78 U2 1.02 U3 0.00 U4 0.43 | inv  -9.26 NET -14.61 [ -39.65,  -0.91]
+ lanes_so_8      skip 0.2535 m ev  318.3K rev 0.394 q 0.7540 | removed 10.80 cons 1.48 prb  0.00 reg 0.68 chase 1.91 emit 3.68 rev 0.56 off 0.25 trk 0.00 | U1 1.18 U2 0.46 U3 0.00 U4 0.29 | inv  -0.32 NET  -2.74 [ -16.48,   4.97]
+ lanes_so_12     skip 0.2120 m ev  173.7K rev 0.387 q 0.7909 | removed  9.06 cons 1.48 prb  0.00 reg 0.37 chase 1.04 emit 2.15 rev 0.30 off 0.25 trk 0.00 | U1 0.64 U2 0.25 U3 0.00 U4 0.25 | inv   1.80 NET   0.40 [  -9.15,   5.81]
+ lanes_so_16     skip 0.1888 m ev  119.4K rev 0.383 q 0.8126 | removed  8.09 cons 1.48 prb  0.00 reg 0.25 chase 0.72 emit 1.55 rev 0.20 off 0.25 trk 0.00 | U1 0.44 U2 0.17 U3 0.00 U4 0.23 | inv   2.30 NET   1.28 [  -6.68,   5.75]
+ lanes_so_20     skip 0.1736 m ev   92.2K rev 0.381 q 0.8272 | removed  7.44 cons 1.48 prb  0.00 reg 0.20 chase 0.55 emit 1.24 rev 0.16 off 0.25 trk 0.00 | U1 0.34 U2 0.13 U3 0.00 U4 0.22 | inv   2.40 NET   1.57 [  -5.57,   5.53]
+ lanes_so_24     skip 0.1626 m ev   76.5K rev 0.378 q 0.8387 | removed  6.98 cons 1.48 prb  0.00 reg 0.16 chase 0.46 emit 1.07 rev 0.13 off 0.25 trk 0.00 | U1 0.28 U2 0.11 U3 0.00 U4 0.22 | inv   2.37 NET   1.65 [  -5.04,   5.29]
+ lanes_so_32     skip 0.1482 m ev   59.6K rev 0.371 q 0.8528 | removed  6.38 cons 1.48 prb  0.00 reg 0.13 chase 0.36 emit 0.88 rev 0.10 off 0.25 trk 0.00 | U1 0.22 U2 0.08 U3 0.00 U4 0.21 | inv   2.23 NET   1.63 [  -4.58,   4.90]
+ lanes_so_40     skip 0.1390 m ev   51.2K rev 0.368 q 0.8615 | removed  5.99 cons 1.48 prb  0.00 reg 0.11 chase 0.31 emit 0.79 rev 0.08 off 0.25 trk 0.00 | U1 0.19 U2 0.07 U3 0.00 U4 0.21 | inv   2.07 NET   1.53 [  -4.41,   4.59]
+
+=== tau 0.30, design R2 ===
+ lanes_mo16_16   skip 0.1967 m ev  114.9K rev 0.381 q 0.8047 | removed 10.22 cons 1.48 prb  1.15 reg 0.25 chase 0.69 emit 2.48 rev 0.25 off 0.25 trk 6.40 | U1 0.43 U2 0.16 U3 0.00 U4 0.23 | inv  -6.62 NET  -7.62 [ -19.11,  -1.02]
+ lanes_mo32_28   skip 0.1590 m ev   64.7K rev 0.372 q 0.8417 | removed  8.26 cons 1.48 prb  0.60 reg 0.14 chase 0.39 emit 1.54 rev 0.14 off 0.25 trk 6.70 | U1 0.24 U2 0.09 U3 0.00 U4 0.21 | inv  -6.34 NET  -6.98 [ -15.53,  -2.29]
+ lanes_mo8_8     skip 0.2688 m ev  301.2K rev 0.395 q 0.7391 | removed 13.97 cons 1.48 prb  2.83 reg 0.66 chase 1.81 emit 5.86 rev 0.69 off 0.25 trk 5.83 | U1 1.15 U2 0.43 U3 0.00 U4 0.29 | inv -11.25 NET -13.61 [ -35.51,  -1.14]
+ lanes_so_4      skip 0.3104 m ev  746.1K rev 0.373 q 0.7139 | removed 16.13 cons 1.48 prb  0.00 reg 1.60 chase 4.48 emit 13.26 rev 1.61 off 0.25 trk 5.50 | U1 2.78 U2 1.02 U3 0.00 U4 0.43 | inv -20.49 NET -25.84 [ -60.45,  -8.73]
+ lanes_so_8      skip 0.2535 m ev  318.3K rev 0.394 q 0.7540 | removed 13.17 cons 1.48 prb  0.00 reg 0.68 chase 1.91 emit 6.06 rev 0.72 off 0.25 trk 5.95 | U1 1.18 U2 0.46 U3 0.00 U4 0.29 | inv  -8.99 NET -11.41 [ -30.00,  -1.87]
+ lanes_so_12     skip 0.2120 m ev  173.7K rev 0.387 q 0.7909 | removed 11.02 cons 1.48 prb  0.00 reg 0.37 chase 1.04 emit 3.49 rev 0.39 off 0.25 trk 6.28 | U1 0.64 U2 0.25 U3 0.00 U4 0.25 | inv  -6.27 NET  -7.67 [ -20.07,  -1.11]
+ lanes_so_16     skip 0.1888 m ev  119.4K rev 0.383 q 0.8126 | removed  9.81 cons 1.48 prb  0.00 reg 0.25 chase 0.72 emit 2.50 rev 0.26 off 0.25 trk 6.47 | U1 0.44 U2 0.17 U3 0.00 U4 0.23 | inv  -5.69 NET  -6.71 [ -16.76,  -1.37]
+ lanes_so_20     skip 0.1736 m ev   92.2K rev 0.381 q 0.8272 | removed  9.02 cons 1.48 prb  0.00 reg 0.20 chase 0.55 emit 2.00 rev 0.20 off 0.25 trk 6.59 | U1 0.34 U2 0.13 U3 0.00 U4 0.22 | inv  -5.62 NET  -6.45 [ -15.30,  -1.77]
+ lanes_so_24     skip 0.1626 m ev   76.5K rev 0.378 q 0.8387 | removed  8.45 cons 1.48 prb  0.00 reg 0.16 chase 0.46 emit 1.70 rev 0.17 off 0.25 trk 6.67 | U1 0.28 U2 0.11 U3 0.00 U4 0.22 | inv  -5.71 NET  -6.43 [ -14.61,  -2.15]
+ lanes_so_32     skip 0.1482 m ev   59.6K rev 0.371 q 0.8528 | removed  7.70 cons 1.48 prb  0.00 reg 0.13 chase 0.36 emit 1.39 rev 0.13 off 0.25 trk 6.79 | U1 0.22 U2 0.08 U3 0.00 U4 0.21 | inv  -5.97 NET  -6.58 [ -14.03,  -2.75]
+ lanes_so_40     skip 0.1390 m ev   51.2K rev 0.368 q 0.8615 | removed  7.23 cons 1.48 prb  0.00 reg 0.11 chase 0.31 emit 1.24 rev 0.11 off 0.25 trk 6.86 | U1 0.19 U2 0.07 U3 0.00 U4 0.21 | inv  -6.23 NET  -6.77 [ -13.84,  -3.21]
+
+=== tau 0.30, design R1 ===
+ lanes_mo16_16   skip 0.1967 m ev  114.9K rev 0.381 q 0.8047 | removed  8.43 cons 1.48 prb  1.15 reg 0.25 chase 0.69 emit 1.55 rev 0.19 off 0.25 trk 6.40 | U1 0.43 U2 0.16 U3 0.00 U4 0.23 | inv  -7.11 NET  -8.11 [ -17.52,  -2.40]
+ lanes_mo32_28   skip 0.1590 m ev   64.7K rev 0.372 q 0.8417 | removed  6.84 cons 1.48 prb  0.60 reg 0.14 chase 0.39 emit 0.97 rev 0.11 off 0.25 trk 6.70 | U1 0.24 U2 0.09 U3 0.00 U4 0.21 | inv  -6.99 NET  -7.63 [ -14.82,  -3.54]
+ lanes_mo8_8     skip 0.2688 m ev  301.2K rev 0.395 q 0.7391 | removed 11.45 cons 1.48 prb  2.83 reg 0.66 chase 1.81 emit 3.56 rev 0.53 off 0.25 trk 5.83 | U1 1.15 U2 0.43 U3 0.00 U4 0.29 | inv -10.58 NET -12.94 [ -30.05,  -2.29]
+ lanes_so_4      skip 0.3104 m ev  746.1K rev 0.373 q 0.7139 | removed 13.26 cons 1.48 prb  0.00 reg 1.60 chase 4.48 emit 8.28 rev 1.24 off 0.25 trk 5.50 | U1 2.78 U2 1.02 U3 0.00 U4 0.43 | inv -16.40 NET -21.76 [ -46.80,  -8.05]
+ lanes_so_8      skip 0.2535 m ev  318.3K rev 0.394 q 0.7540 | removed 10.80 cons 1.48 prb  0.00 reg 0.68 chase 1.91 emit 3.68 rev 0.56 off 0.25 trk 5.95 | U1 1.18 U2 0.46 U3 0.00 U4 0.29 | inv  -8.05 NET -10.47 [ -24.21,  -2.77]
+ lanes_so_12     skip 0.2120 m ev  173.7K rev 0.387 q 0.7909 | removed  9.06 cons 1.48 prb  0.00 reg 0.37 chase 1.04 emit 2.15 rev 0.30 off 0.25 trk 6.28 | U1 0.64 U2 0.25 U3 0.00 U4 0.25 | inv  -6.36 NET  -7.77 [ -17.32,  -2.35]
+ lanes_so_16     skip 0.1888 m ev  119.4K rev 0.383 q 0.8126 | removed  8.09 cons 1.48 prb  0.00 reg 0.25 chase 0.72 emit 1.55 rev 0.20 off 0.25 trk 6.47 | U1 0.44 U2 0.17 U3 0.00 U4 0.23 | inv  -6.10 NET  -7.12 [ -15.08,  -2.66]
+ lanes_so_20     skip 0.1736 m ev   92.2K rev 0.381 q 0.8272 | removed  7.44 cons 1.48 prb  0.00 reg 0.20 chase 0.55 emit 1.24 rev 0.16 off 0.25 trk 6.59 | U1 0.34 U2 0.13 U3 0.00 U4 0.22 | inv  -6.16 NET  -6.99 [ -14.14,  -3.04]
+ lanes_so_24     skip 0.1626 m ev   76.5K rev 0.378 q 0.8387 | removed  6.98 cons 1.48 prb  0.00 reg 0.16 chase 0.46 emit 1.07 rev 0.13 off 0.25 trk 6.67 | U1 0.28 U2 0.11 U3 0.00 U4 0.22 | inv  -6.30 NET  -7.02 [ -13.72,  -3.39]
+ lanes_so_32     skip 0.1482 m ev   59.6K rev 0.371 q 0.8528 | removed  6.38 cons 1.48 prb  0.00 reg 0.13 chase 0.36 emit 0.88 rev 0.10 off 0.25 trk 6.79 | U1 0.22 U2 0.08 U3 0.00 U4 0.21 | inv  -6.60 NET  -7.20 [ -13.40,  -3.93]
+ lanes_so_40     skip 0.1390 m ev   51.2K rev 0.368 q 0.8615 | removed  5.99 cons 1.48 prb  0.00 reg 0.11 chase 0.31 emit 0.79 rev 0.08 off 0.25 trk 6.86 | U1 0.19 U2 0.07 U3 0.00 U4 0.21 | inv  -6.85 NET  -7.40 [ -13.33,  -4.33]
+
+=== best design per variant (central NET, tau 0) ===
+ lanes_mo16_16   R2: NET   0.71 [ -10.78,   7.30]  inv   1.71  probes-free NET   2.20
+ lanes_mo32_28   R2: NET   1.73 [  -6.82,   6.43]  inv   2.37  probes-free NET   2.51
+ lanes_mo8_8     R1: NET  -5.36 [ -22.47,   5.29]  inv  -3.01  probes-free NET  -1.68
+ lanes_so_12     R2: NET   0.49 [ -11.90,   7.05]  inv   1.89  probes-free NET   0.49
+ lanes_so_16     R2: NET   1.69 [  -8.35,   7.03]  inv   2.71  probes-free NET   1.69
+ lanes_so_20     R2: NET   2.11 [  -6.74,   6.80]  inv   2.94  probes-free NET   2.11
+ lanes_so_24     R2: NET   2.25 [  -5.93,   6.53]  inv   2.97  probes-free NET   2.25
+ lanes_so_32     R2: NET   2.25 [  -5.20,   6.07]  inv   2.85  probes-free NET   2.25
+ lanes_so_4      R1: NET -14.61 [ -39.65,  -0.91]  inv  -9.26  probes-free NET -14.61
+ lanes_so_40     R2: NET   2.15 [  -4.92,   5.71]  inv   2.69  probes-free NET   2.15
+ lanes_so_8      R1: NET  -2.74 [ -16.48,   4.97]  inv  -0.32  probes-free NET  -2.74
+
+=== break-even all-in event price at tau 0, R2, SO lanes (central credit, 1.3x margin, U3/U4 central) ===
+ E* = (removed - U3 - U4 - 9.80 - 1.3 x (K1 + zero fill + offset table)) / (1.3 x events)
+ lanes_so_4      E*  3.78 ns/event | branch floor 12.38 (+ record 0.6 + source lines 1.50 = 14.48) -> margin -10.71
+ lanes_so_8      E*  2.03 ns/event | branch floor 12.45 (+ record 0.6 + source lines 2.71 = 15.75) -> margin -13.73
+ lanes_so_12     E* -5.64 ns/event | branch floor 12.42 (+ record 0.6 + source lines 3.94 = 16.96) -> margin -22.60
+ lanes_so_16     E* -15.85 ns/event | branch floor 12.40 (+ record 0.6 + source lines 4.83 = 17.83) -> margin -33.68
+ lanes_so_20     E* -27.07 ns/event | branch floor 12.39 (+ record 0.6 + source lines 5.55 = 18.54) -> margin -45.61
+ lanes_so_24     E* -38.32 ns/event | branch floor 12.37 (+ record 0.6 + source lines 6.20 = 19.18) -> margin -57.50
+ lanes_so_32     E* -58.80 ns/event | branch floor 12.35 (+ record 0.6 + source lines 7.29 = 20.24) -> margin -79.03
+ lanes_so_40     E* -75.51 ns/event | branch floor 12.35 (+ record 0.6 + source lines 8.05 = 21.00) -> margin -96.51
+
+=== decomposition for the inventor's three bodies (central, tau 0) ===
+ TBC-L32  (lanes_so_32, R2): removed 7.70; constructor 1.48; consumer delta (inv) 2.25; U1 0.22 U2 0.08 U3 0.00 U4 0.21; inv 2.85; NET   2.25 [  -5.20,   6.07]
+ MOC-32   (lanes_mo32_28, R2): removed 8.26; constructor 1.48; consumer delta (inv) 3.05; U1 0.24 U2 0.09 U3 0.00 U4 0.21; inv 2.37; NET   1.73 [  -6.82,   6.43]
+ MOC-16   (lanes_mo16_16, R2): removed 10.22; constructor 1.48; consumer delta (inv) 5.07; U1 0.43 U2 0.16 U3 0.00 U4 0.23; inv 1.71; NET   0.71 [ -10.78,   7.30]
+ TBC-L8   (lanes_so_8, R1): removed 10.80; constructor 1.48; consumer delta (inv) 7.08; U1 1.18 U2 0.46 U3 0.00 U4 0.29; inv -0.32; NET  -2.74 [ -16.48,   4.97]

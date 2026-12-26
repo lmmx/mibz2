@@ -1,0 +1,222 @@
+{
+"tag": "open-cold-L2-dev",
+"mode": "open",
+"temp": "cold",
+"ll": "L2",
+"split": "dev",
+"cmd": "MALLOC_MMAP_THRESHOLD_=131072 valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 --cachegrind-out-file=/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/cg/open-cold-L2-dev.out /home/user/mibz2/research/uc-intermediate/waves/W2/spi-consumer/kernel/target/release/spi-consumer-kernel open --cold /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-0.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-500.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-1000.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-1500.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-2000.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-2500.opn",
+"stages": {
+"rle1": {
+"Ir": 0,
+"I1mr": 0,
+"ILmr": 0,
+"Dr": 0,
+"D1mr": 0,
+"DLmr": 0,
+"Dw": 0,
+"D1mw": 0,
+"DLmw": 0,
+"Bc": 0,
+"Bcm": 0,
+"Bi": 0,
+"Bim": 0
+},
+"wire": {
+"Ir": 4451427,
+"I1mr": 138,
+"ILmr": 138,
+"Dr": 1074075,
+"D1mr": 46540,
+"DLmr": 44369,
+"Dw": 468301,
+"D1mw": 85116,
+"DLmw": 80169,
+"Bc": 529350,
+"Bcm": 46573,
+"Bi": 0,
+"Bim": 0
+},
+"chase": {
+"Ir": 10599221,
+"I1mr": 286,
+"ILmr": 286,
+"Dr": 2155548,
+"D1mr": 1065212,
+"DLmr": 667309,
+"Dw": 1891787,
+"D1mw": 53874,
+"DLmw": 39397,
+"Bc": 604429,
+"Bcm": 17645,
+"Bi": 631,
+"Bim": 18
+},
+"emit": {
+"Ir": 17447328,
+"I1mr": 117,
+"ILmr": 117,
+"Dr": 4336881,
+"D1mr": 135132,
+"DLmr": 53579,
+"Dw": 1480625,
+"D1mw": 84036,
+"DLmw": 84036,
+"Bc": 2801162,
+"Bcm": 86311,
+"Bi": 6093,
+"Bim": 2
+},
+"evict": {
+"Ir": 15728699,
+"I1mr": 12,
+"ILmr": 12,
+"Dr": 1572872,
+"D1mr": 1572871,
+"DLmr": 1572871,
+"Dw": 1572865,
+"D1mw": 0,
+"DLmw": 0,
+"Bc": 3145737,
+"Bcm": 17,
+"Bi": 0,
+"Bim": 0
+},
+"other": {
+"Ir": 185277024,
+"I1mr": 4107,
+"ILmr": 4083,
+"Dr": 43521384,
+"D1mr": 603897,
+"DLmr": 584674,
+"Dw": 14237125,
+"D1mw": 228422,
+"DLmw": 222474,
+"Bc": 27247269,
+"Bcm": 113781,
+"Bi": 3256,
+"Bim": 540
+}
+},
+"blocks": [
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-0.opn",
+"exact": true,
+"len": 899998,
+"crc": 1588343106,
+"m": 186731,
+"bits": 18,
+"bands": 3493,
+"aa": 144,
+"D": 2142,
+"pages": 777,
+"n": 900000,
+"vm_us": [
+21612,
+43137,
+44209
+],
+"vm_total_us": 354171
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-500.opn",
+"exact": true,
+"len": 900000,
+"crc": 2842367101,
+"m": 197560,
+"bits": 18,
+"bands": 4451,
+"aa": 174,
+"D": 2807,
+"pages": 816,
+"n": 899964,
+"vm_us": [
+8249,
+26590,
+34854
+],
+"vm_total_us": 224089
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-1000.opn",
+"exact": true,
+"len": 900000,
+"crc": 3054524028,
+"m": 225966,
+"bits": 18,
+"bands": 4534,
+"aa": 146,
+"D": 2851,
+"pages": 928,
+"n": 899987,
+"vm_us": [
+9064,
+31080,
+18692
+],
+"vm_total_us": 180083
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-1500.opn",
+"exact": true,
+"len": 900000,
+"crc": 1003805955,
+"m": 208603,
+"bits": 18,
+"bands": 4537,
+"aa": 200,
+"D": 2729,
+"pages": 865,
+"n": 899970,
+"vm_us": [
+4440,
+13612,
+17142
+],
+"vm_total_us": 110948
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-2000.opn",
+"exact": true,
+"len": 900000,
+"crc": 3617691919,
+"m": 157831,
+"bits": 18,
+"bands": 5800,
+"aa": 188,
+"D": 3638,
+"pages": 662,
+"n": 899965,
+"vm_us": [
+4472,
+12406,
+15807
+],
+"vm_total_us": 102628
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/distinct-2500.opn",
+"exact": true,
+"len": 900000,
+"crc": 895553034,
+"m": 204791,
+"bits": 18,
+"bands": 4509,
+"aa": 156,
+"D": 2743,
+"pages": 850,
+"n": 899950,
+"vm_us": [
+4419,
+14889,
+17992
+],
+"vm_total_us": 112827
+}
+]
+}

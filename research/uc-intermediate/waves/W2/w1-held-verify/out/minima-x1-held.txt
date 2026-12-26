@@ -1,0 +1,9 @@
+[x1-held]
+  constructor comma      blocks 116  min origin-tracked cells/r 1.966 (id 145)  min non-jumped/r 0.447 (id 145)
+  constructor colon      blocks 116  min origin-tracked cells/r 1.365 (id 145)  min non-jumped/r 0.252 (id 145)
+  constructor commacolon blocks 116  min origin-tracked cells/r 1.346 (id 145)  min non-jumped/r 0.245 (id 145)
+  constructor quote      blocks 116  min origin-tracked cells/r 1.288 (id 145)  min non-jumped/r 0.227 (id 145)
+  constructor punct      blocks 116  min origin-tracked cells/r 1.343 (id 145)  min non-jumped/r 0.245 (id 145)
+  forward     comma      blocks 116  min events/r 1.229 (id 145)  min non-jumped/r 0.223 (id 145)
+  forward     colon      blocks 116  min events/r 1.628 (id 145)  min non-jumped/r 0.440 (id 145)
+  forward     commacolon blocks 116  min events/r 1.226 (id 145)  min non-jumped/r 0.223 (id 145)

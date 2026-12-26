@@ -1,0 +1,24 @@
+[x1-train (W1)] blocks 117: 32 KiB floor 0.8231 (min block 0.7270), 256 KiB 0.3446, 16 KiB 0.8937, bucket-cut 32 KiB 0.8768; hops<=4k 0.1495 <=32k 0.6253
+      contraction c16 0.0834 of m at 3.366 rows/event (splits/event 0.978); c64 0.1690; c256 0.2674; single-level 0.0323 at 4.361, whole-thin-run share 0.8297; consecutive-target bands 0.3553
+[x1-held] blocks 116: 32 KiB floor 0.8278 (min block 0.7700), 256 KiB 0.3591, 16 KiB 0.8976, bucket-cut 32 KiB 0.8795; hops<=4k 0.1447 <=32k 0.6197
+      contraction c16 0.0929 of m at 3.541 rows/event (splits/event 0.980); c64 0.1887; c256 0.2962; single-level 0.0355 at 4.556, whole-thin-run share 0.8326; consecutive-target bands 0.3485
+   FROZEN: floor 0.8278 in (0.78, 0.86) -> confirmed; contraction 0.0929 in (0.06, 0.1) -> confirmed; rows/event 3.541 in (3.0, 3.7) -> confirmed
+[distinct-dev (W1)] blocks 60: 32 KiB floor 0.8922 (min block 0.8446), 256 KiB 0.5474, 16 KiB 0.9314, bucket-cut 32 KiB 0.9250; hops<=4k 0.0862 <=32k 0.4304
+      contraction c16 0.0515 of m at 2.293 rows/event (splits/event 0.989); c64 0.1119; c256 0.2414; single-level 0.0244 at 3.585, whole-thin-run share 0.7319; consecutive-target bands 0.3068
+[distinct-held] blocks 59: 32 KiB floor 0.8916 (min block 0.8302), 256 KiB 0.5483, 16 KiB 0.9319, bucket-cut 32 KiB 0.9250; hops<=4k 0.0860 <=32k 0.4298
+      contraction c16 0.0490 of m at 2.234 rows/event (splits/event 0.989); c64 0.1065; c256 0.2345; single-level 0.0235 at 3.526, whole-thin-run share 0.7297; consecutive-target bands 0.3048
+   FROZEN: floor 0.8916 in (0.86, 0.92) -> confirmed; contraction 0.0490 in (0.04, 0.07) -> confirmed
+
+== inventor price.py on x1-held (x1 ms) ==
+  B1 parts <= 8192: floor 0.8278; net -35.3 [-119.3, -4.2]; free 11.4 (18.6)
+  B1 parts <= 65536: floor 0.3591; net -17.8 [-59.8, +0.5]; free 4.0 (11.4)
+  B2 cap c16: removed 2.469 M (0.0929 of m), 3.54 rows/event; net -5.9 [-17.5, +0.3]; free 6.6 (7.6)
+  B2 cap c64: removed 5.014 M (0.1887 of m), 3.03 rows/event; net -10.4 [-30.9, +0.3]; free 11.9 (14.1)
+  B2 cap c256: removed 7.870 M (0.2962 of m), 2.13 rows/event; net -21.9 [-59.5, -2.6]; free 21.7 (25.1)
+
+== inventor price.py on x1-all (x1 ms) ==
+  B1 parts <= 8192: floor 0.8255; net -35.2 [-119.0, -4.2]; free 11.4 (18.6)
+  B1 parts <= 65536: floor 0.3520; net -17.4 [-58.7, +0.7]; free 4.0 (11.4)
+  B2 cap c16: removed 2.344 M (0.0882 of m), 3.46 rows/event; net -6.0 [-17.3, +0.0]; free 6.2 (7.2)
+  B2 cap c64: removed 4.757 M (0.1790 of m), 2.97 rows/event; net -10.4 [-30.3, -0.0]; free 11.3 (13.4)
+  B2 cap c256: removed 7.494 M (0.2821 of m), 2.08 rows/event; net -21.9 [-58.4, -3.1]; free 20.7 (24.0)

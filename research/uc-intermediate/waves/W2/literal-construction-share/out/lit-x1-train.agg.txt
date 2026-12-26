@@ -1,0 +1,64 @@
+blocks 117; exact 117/117
+n                         105,298,817     899,989.9/blk
+m                          13,042,101     111,470.9/blk
+ns                            375,526       3,209.6/blk
+N0                            886,466       7,576.6/blk
+dgaps                         265,159       2,266.3/blk
+igaps                         245,781       2,100.7/blk
+Nf                            392,872       3,357.9/blk
+lit_rows                   10,692,603      91,389.8/blk
+steps                       1,299,259      11,104.8/blk
+self                                0           0.0/blk
+bot                           299,818       2,562.5/blk
+top                           505,847       4,323.5/blk
+eq                            493,594       4,218.8/blk
+joins                         809,619       6,919.8/blk
+tape                       16,120,125     137,778.8/blk
+lit_steps                     217,763       1,861.2/blk
+lit_bot                        49,483         422.9/blk
+lit_top                        20,772         177.5/blk
+lit_eq                        147,508       1,260.8/blk
+half_steps                    271,877       2,323.7/blk
+bands                         398,488       3,405.9/blk
+lit_nodes                     217,763       1,861.2/blk
+lit_bands_open                223,292       1,908.5/blk
+short_bands                   124,220       1,061.7/blk
+long_bands                     50,976         435.7/blk
+lit_rows_check             10,692,603      91,389.8/blk
+isects                        217,763       1,861.2/blk
+lit_bands_max                 115,917         990.7/blk
+merge_advances                510,940       4,367.0/blk
+dgaps_all_lit                 180,935       1,546.5/blk
+igaps_all_lit                 134,216       1,147.1/blk
+dgaps_with_lit                210,528       1,799.4/blk
+igaps_with_lit                195,896       1,674.3/blk
+c_steps                     1,081,496       9,243.6/blk
+c_self                              0           0.0/blk
+c_bot                         216,271       1,848.5/blk
+c_top                         469,019       4,008.7/blk
+c_eq                          396,206       3,386.4/blk
+c_joins                       809,619       6,919.8/blk
+c_tape                     16,120,125     137,778.8/blk
+c_lit_steps                         0           0.0/blk
+c_lit_bot                           0           0.0/blk
+c_lit_top                           0           0.0/blk
+c_lit_eq                            0           0.0/blk
+c_half_steps                  271,877       2,323.7/blk
+c_N0                          571,315       4,883.0/blk
+c_dgaps                        84,224         719.9/blk
+c_igaps                       111,565         953.5/blk
+c_Nf                          175,109       1,496.7/blk
+c_lit_nodes                         0           0.0/blk
+c_bands_nonlit                175,196       1,497.4/blk
+nonlit_bands_open             175,196       1,497.4/blk
+premerged_bands               291,113       2,488.1/blk
+interleave_switches           160,514       1,371.9/blk
+
+lit_steps / steps 0.1676 ; lit eq/bot/top share of lit steps 0.6774 0.2272 0.0954
+lit_rows / m 0.8199
+c_N0 / N0 0.6445 ; gap nodes removed 315151 = 2693.6/blk
+dgaps vanish 0.6824 ; igaps vanish 0.5461
+lit_bands_open / bands 0.5603 ; lit_bands_max / lit_bands_open 0.5191
+premerged_bands / bands 0.7305 ; removed bands 107375 = 917.7/blk
+c_Nf / Nf 0.4457 ; merge advances / strips 1.3606 ; isects / merge advances 0.4262
+c_steps / steps 0.8324 ; half steps share 0.2093 ; joins share 0.6231

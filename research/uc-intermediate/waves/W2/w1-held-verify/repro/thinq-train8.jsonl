@@ -1,0 +1,15 @@
+{"id": 0, "m": 89874, "u16_payload": 179748, "u16_span": 307200, "d8_esc": 1880, "d8_bytes": 97394, "q_runs": 47333, "w16_bytes": 155709, "d16_bytes": 119378, "w32_bytes": 176912, "d32_bytes": 108402, "w64_bytes": 183967, "d64_bytes": 102898, "w128_bytes": 186301, "d128_bytes": 100166}
+{"id": 16, "m": 96835, "u16_payload": 193670, "u16_span": 315392, "d8_esc": 1980, "d8_bytes": 104755, "q_runs": 49027, "w16_bytes": 166716, "d16_bytes": 128547, "w32_bytes": 188668, "d32_bytes": 116639, "w64_bytes": 197178, "d64_bytes": 110683, "w128_bytes": 202002, "d128_bytes": 107731}
+{"id": 33, "m": 230034, "u16_payload": 460068, "u16_span": 598016, "d8_esc": 4760, "d8_bytes": 249074, "q_runs": 132034, "w16_bytes": 393901, "d16_bytes": 305358, "w32_bytes": 441704, "d32_bytes": 277214, "w64_bytes": 461216, "d64_bytes": 263186, "w128_bytes": 470920, "d128_bytes": 256150}
+{"id": 49, "m": 103476, "u16_payload": 206952, "u16_span": 331776, "d8_esc": 1904, "d8_bytes": 111092, "q_runs": 61498, "w16_bytes": 178030, "d16_bytes": 136392, "w32_bytes": 200677, "d32_bytes": 123724, "w64_bytes": 209261, "d64_bytes": 117372, "w128_bytes": 215219, "d128_bytes": 114192}
+{"id": 66, "m": 98761, "u16_payload": 197522, "u16_span": 321536, "d8_esc": 2175, "d8_bytes": 107461, "q_runs": 49998, "w16_bytes": 170485, "d16_bytes": 131593, "w32_bytes": 193869, "d32_bytes": 119469, "w64_bytes": 202956, "d64_bytes": 113445, "w128_bytes": 205754, "d128_bytes": 110445}
+{"id": 82, "m": 143719, "u16_payload": 287438, "u16_span": 405504, "d8_esc": 2758, "d8_bytes": 154751, "q_runs": 66136, "w16_bytes": 242660, "d16_bytes": 189939, "w32_bytes": 276414, "d32_bytes": 172351, "w64_bytes": 291050, "d64_bytes": 163555, "w128_bytes": 294551, "d128_bytes": 159163}
+{"id": 99, "m": 87678, "u16_payload": 175356, "u16_span": 301056, "d8_esc": 1700, "d8_bytes": 94478, "q_runs": 54677, "w16_bytes": 151780, "d16_bytes": 115982, "w32_bytes": 171686, "d32_bytes": 105218, "w64_bytes": 179059, "d64_bytes": 99858, "w128_bytes": 184027, "d128_bytes": 97158}
+{"id": 116, "m": 92290, "u16_payload": 184580, "u16_span": 301056, "d8_esc": 1648, "d8_bytes": 98882, "q_runs": 54092, "w16_bytes": 159542, "d16_bytes": 121494, "w32_bytes": 179456, "d32_bytes": 110210, "w64_bytes": 187211, "d64_bytes": 104558, "w128_bytes": 192616, "d128_bytes": 101730}
+# pooled 8 train blocks, m 942667 (117833/blk)
+# u16 payload 2.000 B/row; chunk span 3.057 B/row (351.8 KiB/blk)
+# d8: escapes 18805 = 0.0199 of entries; 1.0798 B/row; Q-runs/row 0.5461
+# W=16: windowed-offset 1.7173 B/row (197.6 KiB/blk, 8/8 blocks > 128 KiB); windowed-delta 1.3246 B/row (152.4 KiB/blk, 4/8 > 128 KiB)
+# W=32: windowed-offset 1.9406 B/row (223.3 KiB/blk, 8/8 blocks > 128 KiB); windowed-delta 1.2021 B/row (138.3 KiB/blk, 2/8 > 128 KiB)
+# W=64: windowed-offset 2.0282 B/row (233.4 KiB/blk, 8/8 blocks > 128 KiB); windowed-delta 1.1410 B/row (131.3 KiB/blk, 2/8 > 128 KiB)
+# W=128: windowed-offset 2.0701 B/row (238.2 KiB/blk, 8/8 blocks > 128 KiB); windowed-delta 1.1104 B/row (127.8 KiB/blk, 2/8 > 128 KiB)

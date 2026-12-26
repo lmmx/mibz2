@@ -1,0 +1,20 @@
+## x1: 117 blocks
+variant	basis	floor WS mean KiB	fit (WS + 878.9 < 2048)	binding stage counts	Open WS mean	best stack WS mean
+hazard	alloc	1135.1	93/117	{'W': 99, 'C5': 18}	1454.7	1148.6
+hazard	touched	996.1	94/117	{'W': 99, 'C5': 18}	1315.7	1009.6
+strict	alloc	1238.8	75/117	{'W': 99, 'C5': 18}	1454.7	1249.4
+strict	touched	1099.7	93/117	{'W': 99, 'C5': 18}	1315.7	1110.4
+QT hazard	alloc	868.6	104/117	{'W': 99, 'C5': 18}	1454.7	882.2
+QT hazard	touched	770.7	107/117	{'W': 99, 'C5': 18}	1315.7	784.2
+QT strict	alloc	972.3	100/117	{'W': 99, 'C5': 18}	1454.7	983.0
+QT strict	touched	874.4	104/117	{'W': 99, 'C5': 18}	1315.7	885.0
+## distinct: 60 blocks
+variant	basis	floor WS mean KiB	fit (WS + 878.9 < 2048)	binding stage counts	Open WS mean	best stack WS mean
+hazard	alloc	1899.1	0/60	{'W': 59, 'C5': 1}	2295.7	1900.1
+hazard	touched	1744.5	0/60	{'W': 59, 'C5': 1}	2141.0	1745.4
+strict	alloc	2076.0	0/60	{'W': 59, 'C5': 1}	2295.7	2077.0
+strict	touched	1921.3	0/60	{'W': 59, 'C5': 1}	2141.0	1922.3
+QT hazard	alloc	1454.9	2/60	{'W': 59, 'C5': 1}	2295.7	1455.9
+QT hazard	touched	1337.9	5/60	{'W': 59, 'C5': 1}	2141.0	1338.9
+QT strict	alloc	1631.8	0/60	{'W': 59, 'C5': 1}	2295.7	1632.8
+QT strict	touched	1514.8	2/60	{'W': 59, 'C5': 1}	2141.0	1515.8

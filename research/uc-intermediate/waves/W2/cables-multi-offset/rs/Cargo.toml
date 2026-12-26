@@ -1,0 +1,11 @@
+[package]
+name = "mo-census"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = false
+overflow-checks = true

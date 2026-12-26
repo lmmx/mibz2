@@ -1,0 +1,54 @@
+blocks 60 m 12,148,478 n 53,996,782 n/m 4.445 base quanta 40,034
+c_lanes_so       th  4 skip/m 0.3106 ev   340,908 vis/ev 11.07 B/ev   55.7 rev_ev 0.373 rev_sk 0.380 regs/ev 1.019 unused 0.019 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.7142 stk/w 1.05
+c_lanes_so       th  8 skip/m 0.2538 ev   145,325 vis/ev 21.21 B/ev  101.7 rev_ev 0.394 rev_sk 0.384 regs/ev 1.017 unused 0.016 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.7542 stk/w 1.21
+c_lanes_so       th 16 skip/m 0.1891 ev    54,418 vis/ev 42.22 B/ev  198.1 rev_ev 0.383 rev_sk 0.375 regs/ev 1.014 unused 0.014 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.8126 stk/w 1.32
+c_lanes_so       th 32 skip/m 0.1489 ev    27,234 vis/ev 66.42 B/ev  315.5 rev_ev 0.371 rev_sk 0.367 regs/ev 1.013 unused 0.013 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.8521 stk/w 1.36
+c_lanes_mo1      th  4 skip/m 0.4089 ev   600,767 vis/ev  8.27 B/ev   44.8 rev_ev 0.379 rev_sk 0.381 regs/ev 1.130 unused 0.115 probes/ev   7.02 on-ev 1.82 fail 0.093 q 0.6391 stk/w 1.15
+c_lanes_mo1      th  8 skip/m 0.3045 ev   199,559 vis/ev 18.54 B/ev   92.7 rev_ev 0.387 rev_sk 0.384 regs/ev 1.076 unused 0.071 probes/ev  31.24 on-ev 1.98 fail 0.093 q 0.7085 stk/w 1.41
+c_lanes_mo1      th 16 skip/m 0.2150 ev    66,496 vis/ev 39.28 B/ev  197.2 rev_ev 0.383 rev_sk 0.376 regs/ev 1.048 unused 0.046 probes/ev 113.84 on-ev 2.13 fail 0.099 q 0.7874 stk/w 1.59
+c_lanes_mo1      th 32 skip/m 0.1605 ev    29,222 vis/ev 66.73 B/ev  345.0 rev_ev 0.372 rev_sk 0.367 regs/ev 1.033 unused 0.032 probes/ev 280.07 on-ev 2.15 fail 0.098 q 0.8406 stk/w 1.65
+c_lanes_mo2      th  4 skip/m 0.3976 ev   548,020 vis/ev  8.81 B/ev   46.0 rev_ev 0.377 rev_sk 0.380 regs/ev 1.095 unused 0.087 probes/ev   2.40 on-ev 1.66 fail 0.060 q 0.6450 stk/w 1.05
+c_lanes_mo2      th  8 skip/m 0.3033 ev   197,972 vis/ev 18.61 B/ev   92.7 rev_ev 0.387 rev_sk 0.384 regs/ev 1.072 unused 0.067 probes/ev  11.54 on-ev 1.95 fail 0.057 q 0.7099 stk/w 1.26
+c_lanes_mo2      th 16 skip/m 0.2146 ev    66,237 vis/ev 39.37 B/ev  197.4 rev_ev 0.383 rev_sk 0.376 regs/ev 1.047 unused 0.045 probes/ev  45.04 on-ev 2.11 fail 0.059 q 0.7878 stk/w 1.43
+c_lanes_mo2      th 32 skip/m 0.1605 ev    29,215 vis/ev 66.73 B/ev  344.9 rev_ev 0.372 rev_sk 0.367 regs/ev 1.033 unused 0.032 probes/ev 112.73 on-ev 2.15 fail 0.058 q 0.8406 stk/w 1.49
+c_lanes_mo4      th  4 skip/m 0.3406 ev   314,027 vis/ev 13.18 B/ev   65.2 rev_ev 0.373 rev_sk 0.379 regs/ev 1.061 unused 0.057 probes/ev   1.80 on-ev 1.59 fail 0.050 q 0.6824 stk/w 1.10
+c_lanes_mo4      th  8 skip/m 0.3008 ev   193,640 vis/ev 18.87 B/ev   93.3 rev_ev 0.388 rev_sk 0.384 regs/ev 1.065 unused 0.061 probes/ev   4.21 on-ev 1.91 fail 0.054 q 0.7120 stk/w 1.19
+c_lanes_mo4      th 16 skip/m 0.2141 ev    65,909 vis/ev 39.47 B/ev  197.5 rev_ev 0.383 rev_sk 0.376 regs/ev 1.045 unused 0.043 probes/ev  19.39 on-ev 2.10 fail 0.054 q 0.7884 stk/w 1.36
+c_lanes_mo4      th 32 skip/m 0.1604 ev    29,206 vis/ev 66.73 B/ev  344.5 rev_ev 0.372 rev_sk 0.368 regs/ev 1.032 unused 0.031 probes/ev  49.56 on-ev 2.14 fail 0.054 q 0.8406 stk/w 1.42
+c_lanes_mo8      th  4 skip/m 0.3219 ev   328,453 vis/ev 11.91 B/ev   60.3 rev_ev 0.373 rev_sk 0.382 regs/ev 1.038 unused 0.036 probes/ev   0.66 on-ev 0.60 fail 0.048 q 0.7023 stk/w 1.07
+c_lanes_mo8      th  8 skip/m 0.2692 ev   137,596 vis/ev 23.76 B/ev  117.0 rev_ev 0.395 rev_sk 0.385 regs/ev 1.049 unused 0.047 probes/ev   2.02 on-ev 1.80 fail 0.050 q 0.7388 stk/w 1.24
+c_lanes_mo8      th 16 skip/m 0.2128 ev    64,926 vis/ev 39.82 B/ev  199.1 rev_ev 0.383 rev_sk 0.376 regs/ev 1.042 unused 0.041 probes/ev   6.73 on-ev 2.07 fail 0.050 q 0.7897 stk/w 1.32
+c_lanes_mo8      th 32 skip/m 0.1603 ev    29,155 vis/ev 66.78 B/ev  344.6 rev_ev 0.372 rev_sk 0.368 regs/ev 1.032 unused 0.031 probes/ev  18.29 on-ev 2.14 fail 0.051 q 0.8406 stk/w 1.38
+c_lanes_mo16     th  4 skip/m 0.3141 ev   336,138 vis/ev 11.35 B/ev   57.9 rev_ev 0.373 rev_sk 0.380 regs/ev 1.025 unused 0.024 probes/ev   0.20 on-ev 0.18 fail 0.055 q 0.7106 stk/w 1.05
+c_lanes_mo16     th  8 skip/m 0.2592 ev   141,909 vis/ev 22.19 B/ev  110.1 rev_ev 0.394 rev_sk 0.384 regs/ev 1.028 unused 0.027 probes/ev   0.68 on-ev 0.61 fail 0.053 q 0.7486 stk/w 1.22
+c_lanes_mo16     th 16 skip/m 0.1969 ev    52,324 vis/ev 45.72 B/ev  228.3 rev_ev 0.382 rev_sk 0.374 regs/ev 1.033 unused 0.032 probes/ev   2.16 on-ev 1.95 fail 0.054 q 0.8048 stk/w 1.33
+c_lanes_mo16     th 32 skip/m 0.1598 ev    28,984 vis/ev 66.98 B/ev  346.0 rev_ev 0.371 rev_sk 0.367 regs/ev 1.030 unused 0.029 probes/ev   5.23 on-ev 2.12 fail 0.054 q 0.8409 stk/w 1.36
+c_lanes_so_sent  th  4 skip/m 0.3118 ev   341,459 vis/ev 11.09 B/ev   55.8 rev_ev 0.377 rev_sk 0.384 regs/ev 1.018 unused 0.018 probes/ev   0.00 on-ev 0.00 fail 0.000 q 1.4131 stk/w 1.04
+c_lanes_so_sent  th  8 skip/m 0.2547 ev   145,688 vis/ev 21.24 B/ev  101.8 rev_ev 0.395 rev_sk 0.386 regs/ev 1.016 unused 0.015 probes/ev   0.00 on-ev 0.00 fail 0.000 q 1.0069 stk/w 1.21
+c_lanes_so_sent  th 16 skip/m 0.1896 ev    54,518 vis/ev 42.25 B/ev  198.1 rev_ev 0.383 rev_sk 0.375 regs/ev 1.014 unused 0.014 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.8986 stk/w 1.32
+c_lanes_so_sent  th 32 skip/m 0.1493 ev    27,290 vis/ev 66.46 B/ev  315.8 rev_ev 0.371 rev_sk 0.368 regs/ev 1.013 unused 0.013 probes/ev   0.00 on-ev 0.00 fail 0.000 q 0.8922 stk/w 1.36
+c_lanes_mo4_sent th  4 skip/m 0.3417 ev   314,590 vis/ev 13.20 B/ev   65.3 rev_ev 0.377 rev_sk 0.383 regs/ev 1.059 unused 0.056 probes/ev   1.79 on-ev 1.59 fail 0.050 q 1.3281 stk/w 1.10
+c_lanes_mo4_sent th  8 skip/m 0.3019 ev   194,074 vis/ev 18.90 B/ev   93.4 rev_ev 0.392 rev_sk 0.387 regs/ev 1.064 unused 0.060 probes/ev   4.20 on-ev 1.91 fail 0.054 q 1.0690 stk/w 1.19
+c_lanes_mo4_sent th 16 skip/m 0.2147 ev    66,042 vis/ev 39.50 B/ev  197.6 rev_ev 0.383 rev_sk 0.376 regs/ev 1.044 unused 0.042 probes/ev  19.36 on-ev 2.10 fail 0.054 q 0.8945 stk/w 1.36
+c_lanes_mo4_sent th 32 skip/m 0.1609 ev    29,262 vis/ev 66.79 B/ev  345.1 rev_ev 0.372 rev_sk 0.368 regs/ev 1.031 unused 0.030 probes/ev  49.45 on-ev 2.14 fail 0.054 q 0.8843 stk/w 1.42
+c_text_so    th  1 skip/m 0.4366 ev 2,260,169 vis/ev  2.35 B/ev   14.3 probes/ev 0.00 far/ev 0.00 b2b 0.498 lit 0.647
+c_text_so    th  2 skip/m 0.3701 ev   808,555 vis/ev  5.56 B/ev   31.6 probes/ev 0.00 far/ev 0.00 b2b 0.313 lit 0.660
+c_text_so    th  4 skip/m 0.3155 ev   342,932 vis/ev 11.18 B/ev   56.1 probes/ev 0.00 far/ev 0.00 b2b 0.204 lit 0.689
+c_text_so    th  8 skip/m 0.2590 ev   145,160 vis/ev 21.67 B/ev  103.6 probes/ev 0.00 far/ev 0.00 b2b 0.116 lit 0.717
+c_text_so    th 16 skip/m 0.1947 ev    53,696 vis/ev 44.04 B/ev  206.4 probes/ev 0.00 far/ev 0.00 b2b 0.083 lit 0.757
+c_text_so    th 32 skip/m 0.1557 ev    27,280 vis/ev 69.35 B/ev  328.3 probes/ev 0.00 far/ev 0.00 b2b 0.055 lit 0.782
+c_text_mo    th  1 skip/m 0.5320 ev 1,780,191 vis/ev  3.63 B/ev   20.2 probes/ev 1.07 far/ev 0.00 b2b 0.556 lit 0.679
+c_text_mo    th  2 skip/m 0.5213 ev 1,541,836 vis/ev  4.11 B/ev   22.1 probes/ev 1.27 far/ev 0.00 b2b 0.475 lit 0.685
+c_text_mo    th  4 skip/m 0.4230 ev   618,400 vis/ev  8.31 B/ev   44.5 probes/ev 1.81 far/ev 0.00 b2b 0.338 lit 0.679
+c_text_mo    th  8 skip/m 0.3165 ev   204,669 vis/ev 18.79 B/ev   92.8 probes/ev 1.98 far/ev 0.00 b2b 0.212 lit 0.701
+c_text_mo    th 16 skip/m 0.2234 ev    66,955 vis/ev 40.53 B/ev  201.8 probes/ev 2.14 far/ev 0.00 b2b 0.128 lit 0.742
+c_text_mo    th 32 skip/m 0.1692 ev    29,573 vis/ev 69.51 B/ev  355.3 probes/ev 2.17 far/ev 0.00 b2b 0.101 lit 0.770
+c_text_mof   th  1 skip/m 0.5746 ev 1,615,988 vis/ev  4.32 B/ev   22.8 probes/ev 1.69 far/ev 0.61 b2b 0.589 lit 0.702
+c_text_mof   th  2 skip/m 0.5655 ev 1,398,356 vis/ev  4.91 B/ev   25.0 probes/ev 1.99 far/ev 0.72 b2b 0.510 lit 0.708
+c_text_mof   th  4 skip/m 0.5195 ev   943,712 vis/ev  6.69 B/ev   32.5 probes/ev 2.63 far/ev 1.07 b2b 0.375 lit 0.717
+c_text_mof   th  8 skip/m 0.3471 ev   250,974 vis/ev 16.80 B/ev   84.9 probes/ev 2.89 far/ev 0.94 b2b 0.278 lit 0.704
+c_text_mof   th 16 skip/m 0.2351 ev    73,348 vis/ev 38.94 B/ev  199.6 probes/ev 3.10 far/ev 0.94 b2b 0.152 lit 0.739
+c_text_mof   th 32 skip/m 0.1729 ev    30,299 vis/ev 69.31 B/ev  364.7 probes/ev 3.06 far/ev 0.89 b2b 0.116 lit 0.767
+c_lanes_so th 8: source bytes >= 256K back 8.22 MB x1-eq, copied bytes 32.33 MB x1-eq, records a block 2462
+c_lanes_so th 32: source bytes >= 256K back 3.89 MB x1-eq, copied bytes 18.79 MB x1-eq, records a block 460
+c_lanes_mo16 th 16: source bytes >= 256K back 5.70 MB x1-eq, copied bytes 26.12 MB x1-eq, records a block 900

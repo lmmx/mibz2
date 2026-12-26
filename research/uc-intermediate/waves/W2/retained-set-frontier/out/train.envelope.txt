@@ -1,0 +1,52 @@
+== 1. net(c), central, x1 ms (bar 9.8); blocks 117
+c            open    cap:,/64      sep:,[       sep:,     sep:,{[       sep::      sep:,:      comp:,  hyb:,/w>=8  sep:,:{}[]   hyb:,/all       sep:"
+0.25       26.92       55.33       53.92       54.25       47.56       45.65       27.46       23.16       23.74        9.00        9.03       -7.53   envelope(excl open) cap:,/64 55.33
+0.50       25.19       48.29       47.10       47.11       41.02       36.71       21.12       18.32       17.19        3.08        8.11      -13.43   envelope(excl open) cap:,/64 48.29
+0.75       23.47       41.26       40.28       39.96       34.48       27.78       14.78       13.48       10.65       -2.83        7.19      -19.33   envelope(excl open) cap:,/64 41.26
+1.00       21.74       34.22       33.45       32.82       27.93       18.84        8.44        8.64        4.10       -8.75        6.27      -25.23   envelope(excl open) cap:,/64 34.22
+1.25       20.02       27.18       26.63       25.67       21.39        9.91        2.10        3.80       -2.44      -14.66        5.36      -31.13   envelope(excl open) cap:,/64 27.18
+1.50       18.29       20.15       19.81       18.53       14.85        0.97       -4.24       -1.04       -8.98      -20.58        4.44      -37.03   envelope(excl open) cap:,/64 20.15
+1.75       16.57       13.11       12.99       11.38        8.31       -7.97      -10.58       -5.88      -15.53      -26.49        3.52      -42.93   envelope(excl open) cap:,/64 13.11
+2.00       14.84        6.07        6.17        4.23        1.76      -16.90      -16.92      -10.72      -22.07      -32.41        2.60      -48.83   envelope(excl open) sep:,[ 6.17
+2.25       13.12       -0.96       -0.65       -2.91       -4.78      -25.84      -23.26      -15.56      -28.62      -38.32        1.69      -54.73   envelope(excl open) hyb:,/all 1.69
+2.50       11.39       -8.00       -7.47      -10.06      -11.32      -34.78      -29.60      -20.40      -35.16      -44.24        0.77      -60.63   envelope(excl open) hyb:,/all 0.77
+2.75        9.67      -15.04      -14.30      -17.20      -17.86      -43.71      -35.94      -25.24      -41.71      -50.15       -0.15      -66.53   envelope(excl open) hyb:,/all -0.15
+3.00        7.95      -22.07      -21.12      -24.35      -24.41      -52.65      -42.28      -30.08      -48.25      -56.07       -1.06      -72.43   envelope(excl open) hyb:,/all -1.06
+3.25        6.22      -29.11      -27.94      -31.49      -30.95      -61.58      -48.62      -34.92      -54.80      -61.98       -1.98      -78.33   envelope(excl open) hyb:,/all -1.98
+3.50        4.50      -36.15      -34.76      -38.64      -37.49      -70.52      -54.96      -39.76      -61.34      -67.90       -2.90      -84.23   envelope(excl open) hyb:,/all -2.90
+3.75        2.77      -43.18      -41.58      -45.79      -44.04      -79.46      -61.30      -44.60      -67.89      -73.81       -3.82      -90.12   envelope(excl open) hyb:,/all -3.82
+4.00        1.05      -50.22      -48.40      -52.93      -50.58      -88.39      -67.63      -49.44      -74.43      -79.73       -4.73      -96.02   envelope(excl open) hyb:,/all -4.73
+envelope (excluding the Open/P8 control) >= bar up to c = 1.75
+
+== 2. exchange rate vs sep:, (ns of budget lost per chargeable event removed; >0 = hybrid pays)
+  open                                     dV/m  +0.728  dE  -21.68 M  dB   -32.76  rate   +1.51 ns/event
+  cap:,/64                                 dV/m  +0.017  dE   -0.44 M  dB    +0.97  rate   -2.21 ns/event
+  sep:,[                                   dV/m  +0.041  dE   -1.30 M  dB    -0.66  rate   +0.51 ns/event
+  sep:,{[                                  dV/m  +0.155  dE   -2.41 M  dB    -7.29  rate   +3.02 ns/event
+  sep::                                    dV/m  +0.118  dE   +7.16 M  dB    -6.81  rate   -0.95 ns/event
+  sep:,:                                   dV/m  +0.390  dE   -3.22 M  dB   -27.60  rate   +8.56 ns/event
+  comp:,                                   dV/m  +0.000  dE   -9.22 M  dB   -33.40  rate   +3.62 ns/event
+  hyb:,/w>=8                               dV/m  +0.247  dE   -2.40 M  dB   -31.12  rate  +12.94 ns/event
+  sep:,:{}[]                               dV/m  +0.701  dE   -4.92 M  dB   -46.49  rate   +9.44 ns/event
+  hyb:,/all                                dV/m  +0.992  dE  -24.91 M  dB   -51.46  rate   +2.07 ns/event
+  sep:"                                    dV/m  +0.947  dE   -4.98 M  dB   -63.03  rate  +12.65 ns/event
+  heads                                    dV/m  +0.313  dE  +47.48 M  dB  -155.28  rate   -3.27 ns/event
+  hyb:,/w<=2                               dV/m  +0.542  dE  -18.53 M  dB   -67.10  rate   +3.62 ns/event
+
+== 3. per-block oracle choice among sep:* classes
+  c 0.25  oracle per-block net   54.27   best single   54.25   picks [('sep:,', 97), ('sep:,[', 20)]
+  c 0.50  oracle per-block net   47.21   best single   47.11   picks [('sep:,', 62), ('sep:,[', 55)]
+  c 0.75  oracle per-block net   40.30   best single   40.28   picks [('sep:,[', 111), ('sep:,', 6)]
+  c 1.00  oracle per-block net   33.46   best single   33.45   picks [('sep:,[', 114), ('sep:,', 3)]
+  c 1.25  oracle per-block net   26.63   best single   26.63   picks [('sep:,[', 116), ('sep:,', 1)]
+  c 1.50  oracle per-block net   19.81   best single   19.81   picks [('sep:,[', 117)]
+  c 1.75  oracle per-block net   12.99   best single   12.99   picks [('sep:,[', 117)]
+  c 2.00  oracle per-block net    6.17   best single    6.17   picks [('sep:,[', 117)]
+  c 2.25  oracle per-block net   -0.64   best single   -0.65   picks [('sep:,[', 115), ('sep:,{[', 2)]
+  c 2.50  oracle per-block net   -7.42   best single   -7.47   picks [('sep:,[', 112), ('sep:,{[', 5)]
+  c 2.75  oracle per-block net  -14.20   best single  -14.30   picks [('sep:,[', 110), ('sep:,{[', 7)]
+  c 3.00  oracle per-block net  -20.96   best single  -21.12   picks [('sep:,[', 110), ('sep:,{[', 7)]
+  c 3.25  oracle per-block net  -27.72   best single  -27.94   picks [('sep:,[', 109), ('sep:,{[', 8)]
+  c 3.50  oracle per-block net  -34.47   best single  -34.76   picks [('sep:,[', 108), ('sep:,{[', 9)]
+  c 3.75  oracle per-block net  -41.22   best single  -41.58   picks [('sep:,[', 106), ('sep:,{[', 11)]
+  c 4.00  oracle per-block net  -47.96   best single  -48.40   picks [('sep:,[', 105), ('sep:,{[', 12)]

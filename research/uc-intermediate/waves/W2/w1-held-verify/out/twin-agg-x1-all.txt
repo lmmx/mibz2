@@ -1,0 +1,6 @@
+blocks 233  m 26,567,581  twins 12,214,176 = 0.4597 m
+nearest      skip/m 0.3652 0.3222 0.2902 0.2477  copies 1,952,655 786,774 403,840 172,744  visits/copy 4.97 10.88 19.09 38.10  bad words 0
+best         skip/m 0.4597 0.4096 0.3719 0.3227  copies 2,465,417 969,798 497,908 224,491  visits/copy 4.95 11.22 19.84 38.19  bad words 0
+best_strict  skip/m 0.4596 0.4043 0.3666 0.3193  copies 4,084,655 1,359,594 623,180 265,068  visits/copy 2.99 7.90 15.63 32.00  bad words 0
+rust v2     skip/m 0.3624 0.3210 0.2895 0.2474  copies 1,901,868 777,428 401,463 172,230
+nearest / rust v2 skip ratio 1.0078 1.0038 1.0024 1.0013

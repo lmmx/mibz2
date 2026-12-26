@@ -1,0 +1,99 @@
+{
+ "pool": 137.12,
+ "nonlane": 171.29,
+ "budget": {
+  "realistic|A": 32.3148051948052,
+  "realistic|B": 17.477733175915006,
+  "realistic|C": 11.02683229813664,
+  "realistic|D": -6.713145115753832,
+  "disjoint|A": 56.1148051948052,
+  "disjoint|B": 41.277733175915,
+  "disjoint|C": 34.82683229813664,
+  "disjoint|D": 17.086854884246165,
+  "hard|A": 59.79162028136534,
+  "hard|B": 44.95454826247513,
+  "hard|C": 38.50364738469676,
+  "hard|D": 20.76366997080629,
+  "generous|A": 76.2248051948052,
+  "generous|B": 61.387733175915,
+  "generous|C": 54.936832298136636,
+  "generous|D": 37.196854884246164
+ },
+ "frames": {
+  "Open today": [
+   130.92000000000002,
+   137.12,
+   143.32
+  ],
+  "Open frame, every lane stage at modelled floor (R4 d_2, maximal bands)": [
+   82.728282649,
+   82.728282649,
+   82.728282649
+  ],
+  "Open constructor floor + R1 minimum visits at floor consumer price": [
+   54.58120530225509,
+   54.58120530225509,
+   54.58120530225509
+  ],
+  "SPI(',') free constructor, checked consumer (W2 spi-consumer +52.62 [41.10, 74.14])": [
+   62.980000000000004,
+   84.5,
+   96.02000000000001
+  ],
+  "SPI(',') free constructor, W1 consumer (+61.4)": [
+   75.72,
+   75.72,
+   75.72
+  ],
+  "SPI(',') forest zero-mispredict floor 85.7 all-in (W2), checked consumer": [
+   136.0,
+   136.0,
+   136.0
+  ],
+  "F2 greedy LZ77, free acquisition (K delta 25.6-30.9, queue removed)": [
+   25.62,
+   28.27,
+   30.919999999999998
+  ],
+  "F2 + R10 resume floor (z x 1.643 x 1.33)": [
+   38.34688307926,
+   40.99688307926,
+   43.64688307926
+  ],
+  "F2 anchored parse (1.154 z) + R10 resume + 1 L2 source probe, free length": [
+   55.73321774819482,
+   58.792139248194815,
+   61.85106074819481
+  ],
+  "F2 anchored + R10 + 2 L2 probes (bit-vector + time table), free length": [
+   64.67464708916901,
+   67.73356858916901,
+   70.79249008916901
+  ],
+  "F2 with measured BWT source discovery 276 ns/copy": [
+   1633.0865039999999,
+   1633.0865039999999,
+   1633.0865039999999
+  ],
+  "F2 greedy LZ77, free acquisition (K delta 25.6-30.9, queue removed) [rule-4 basis]": [
+   42.321857383,
+   44.971857383,
+   47.621857383
+  ],
+  "F2 + R10 resume floor (z x 1.643 x 1.33) [rule-4 basis]": [
+   55.04874046226,
+   57.698740462260005,
+   60.34874046226
+  ],
+  "F2 anchored parse (1.154 z) + R10 resume + 1 L2 source probe, free length [rule-4 basis]": [
+   72.43507513119482,
+   75.49399663119482,
+   78.55291813119482
+  ],
+  "F2 anchored + R10 + 2 L2 probes (bit-vector + time table), free length [rule-4 basis]": [
+   81.37650447216902,
+   84.43542597216901,
+   87.49434747216901
+  ]
+ }
+}

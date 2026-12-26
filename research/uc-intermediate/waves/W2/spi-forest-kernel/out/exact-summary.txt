@@ -1,0 +1,6 @@
+out/exact-distinct-dev-chk.jsonl: 60/60 exact, 60 coverage-ok, 0 refused, 0 not-single-cycle notes
+out/exact-distinct-dev-unc.jsonl: 60/60 exact, 60 coverage-ok, 0 refused, 0 not-single-cycle notes
+out/exact-synth-chk.jsonl: 4/5 exact, 3 coverage-ok, 1 refused, 2 not-single-cycle notes
+out/exact-x1-train-chk.jsonl: 117/117 exact, 117 coverage-ok, 0 refused, 0 not-single-cycle notes
+out/exact-x1-train-unc.jsonl: 117/117 exact, 117 coverage-ok, 0 refused, 0 not-single-cycle notes
+out/exact-x1-train-v1-k8m32.jsonl: 117/117 exact, 117 coverage-ok, 0 refused, 0 not-single-cycle notes

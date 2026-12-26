@@ -1,0 +1,33 @@
+geometry L3_2M, order imm
+calibration: x1 sample chase at central prices 1.056 ns a retained row (MODEL s1: 1.10 derived; lo 0.646, hi 1.544)
+calibration: x1 sample wiring store misses 7.91 ms x1 at central (MODEL s1: 7.63 ms backend stall on the cold links tail of 20.42)
+
+stream     class  basis             x1 ns/event   x1dense ns/event  distinct ns/event     excess dist ns/B c [lo, hi]  dense ns/B c
+anchor     store  n                      0.0002             0.0003             0.0003    +0.0001 [+0.0000, +0.0001]       +0.0001
+arena      dep    steps                  3.8482             3.5127             3.9953    +0.0023 [+0.0019, +0.0093]       -0.0046
+bmp        seq    S                      0.0016             0.0022             0.0022    +0.0001 [+0.0001, +0.0010]       +0.0001
+build      store  ns                     4.2379             7.3778             7.3409    +0.0104 [+0.0003, +0.0104]       +0.0091
+chase      chase  m                      1.0559             1.3083             1.3759    +0.0710 [+0.0284, +0.1218]       +0.0561
+crc        seq    n                      0.0000             0.0000             0.0000    +0.0000 [+0.0000, +0.0000]       +0.0000
+in         seq    S                      0.0001             0.0000             0.0001    +0.0000 [+0.0000, +0.0000]       -0.0000
+long_r     dict   long_visits            0.3086             0.2007             0.2423    -0.0008 [-0.0072, -0.0002]       -0.0013
+out        out    n                      0.0000             0.0000             0.0000    +0.0000 [+0.0000, +0.0000]       +0.0000
+page_r     seq    m                      0.0013             0.0038             0.0041    +0.0006 [+0.0003, +0.0016]       +0.0006
+page_w     store  m                      0.2780             0.2764             0.2764    -0.0003 [-0.0003, -0.0000]       -0.0003
+q_push     store  r                      0.3340             0.4401             0.4373    +0.0136 [+0.0001, +0.0136]       +0.0138
+q_read     seq    m                      0.0000             0.0002             0.0002    +0.0000 [+0.0000, +0.0002]       +0.0000
+seal_long  store  bands_open             1.0951             0.6321             0.5590    -0.0030 [-0.0030, -0.0002]       -0.0021
+seal_slot  store  bands_open             1.0401             1.2358             1.2358    +0.0011 [+0.0001, +0.0011]       +0.0009
+seal_w     store  bands_open             0.6629             0.9194             0.9188    +0.0014 [+0.0000, +0.0014]       +0.0012
+slots      dict   m                      0.0178             0.0207             0.0267    +0.0020 [+0.0005, +0.0030]       +0.0006
+strip      store  r                      0.0563             0.0351             0.0405    -0.0021 [-0.0021, -0.0003]       -0.0028
+sym        seq    S                      0.0058             0.0089             0.0090    +0.0006 [+0.0003, +0.0016]       +0.0006
+tape       dep    steps                  3.2307             2.6389             2.8977    -0.0051 [-0.0307, -0.0036]       -0.0080
+widths     dict   m                      0.0012             0.0009             0.0014    +0.0000 [+0.0000, +0.0001]       -0.0001
+wire_band  seq    bands_open             0.0000             0.0000             0.0000    +0.0000 [+0.0000, +0.0001]       +0.0000
+wire_e     store  m                      0.3014             0.4350             0.4294    +0.0284 [+0.0007, +0.0284]       +0.0297
+
+TOTAL residency excess, distinct DEV sample vs x1 sample: +0.1205 ns/B [+0.0283, +0.1504] = +25.26 x1-eq ms; x1-dense sample vs x1: +0.0937 ns/B
+  share of W1 residual (user ratio x user+sys model) [0.480, 0.540] ns/B: central 22%-25%; range 5%-31%
+  share of corrected like-for-like residual (user+sys) [0.278, 0.345] ns/B: central 35%-43%; range 8%-54%
+  share of corrected, minus kernel excess and the RlePlan composition term [0.118, 0.291] ns/B: central 41%-102%; range 10%-127%

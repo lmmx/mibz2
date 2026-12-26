@@ -1,0 +1,54 @@
+TRAIN units: {'ns': 375526, 'steps': 1299259, 'bands': 398488, 'lit_steps': 217763, 'premerged_bands': 291113, 'N0': 886466, 'c_N0': 571315} 
+x1 scale: {'arena': 2.0106, 'elim': 2.0542, 'seal': 2.0775}
+
+-- formula x1 ms per group (issue / D1 / L2miss / mispredict)
+base  arena    8.544  =  4.091 +  1.715 +  1.076 +  1.662   Ir   39,719,632 D1   641,400 L2m  120,289 Bm   226,433
+base  elim    35.979  = 20.128 +  3.719 +  2.593 +  9.540   Ir  191,279,462 D1 1,361,109 L2m  283,614 Bm 1,272,390
+base  seal    11.645  =  5.998 +  1.641 +  1.524 +  2.481   Ir   56,364,409 D1   593,968 L2m  164,876 Bm   327,237
+pre2  arena   20.497  = 10.489 +  3.134 +  4.645 +  2.228   Ir  101,847,812 D1 1,172,068 L2m  519,133 Bm   303,658
+pre2  elim    30.315  = 17.870 +  3.150 +  2.438 +  6.857   Ir  169,825,951 D1 1,153,024 L2m  266,702 Bm   914,507
+pre2  seal    10.169  =  5.233 +  1.226 +  1.298 +  2.413   Ir   49,174,319 D1   443,719 L2m  140,354 Bm   318,166
+pre3  arena   20.078  = 10.076 +  3.134 +  4.643 +  2.225   Ir   97,838,204 D1 1,171,945 L2m  518,920 Bm   303,168
+pre3  elim    30.315  = 17.870 +  3.150 +  2.438 +  6.856   Ir  169,825,951 D1 1,153,024 L2m  266,699 Bm   914,401
+pre3  seal    10.169  =  5.233 +  1.226 +  1.298 +  2.412   Ir   49,174,319 D1   443,719 L2m  140,353 Bm   318,087
+ceil  arena    7.579  =  3.344 +  1.312 +  1.490 +  1.433   Ir   32,471,315 D1   490,609 L2m  166,544 Bm   195,253
+ceil  elim    30.353  = 17.870 +  3.123 +  2.502 +  6.857   Ir  169,825,951 D1 1,143,201 L2m  273,689 Bm   914,545
+ceil  seal    10.109  =  5.233 +  1.226 +  1.237 +  2.414   Ir   49,174,319 D1   443,609 L2m  133,751 Bm   318,313
+
+-- constructor overhead of the body over the free-contraction ceiling (arena group, x1 ms):
+   pre2 raw 12.918 (issue 7.145 d1 1.822 l2 3.155 bm 0.796)  calibrated x k_arena 14.817   Ir/strip 184.7
+   pre3 raw 12.499 (issue 6.732 d1 1.822 l2 3.153 bm 0.792)  calibrated x k_arena 14.336   Ir/strip 174.1
+
+-- pre3 constructor by function (x1 ms, arena scale)
+   p1_dgaps_scatter    3.253   Ir/strip   43.5  Bm/strip 0.001
+   p2_igaps            1.557   Ir/strip   22.0  Bm/strip 0.000
+   p3_merge_m          3.282   Ir/strip   51.5  Bm/strip 0.001
+   p4_coalesce         2.618   Ir/strip   36.4  Bm/strip 0.285
+   arena_pre2          9.368   Ir/strip  107.2  Bm/strip 0.520
+
+-- calibration k = MODEL stage / formula(base)
+   arena  formula   8.54  MODEL (9.8, 9.8)  k 1.147-1.147
+   elim   formula  35.98  MODEL (18.2, 24.6)  k 0.506-0.684
+   seal   formula  11.65  MODEL (10.8, 10.8)  k 0.927-0.927
+
+-- deltas (base - path), x1 ms: raw formula | calibrated [lo, hi]
+   ceil  arena  raw  +0.965  cal [ +1.107,  +1.107]
+   ceil  elim   raw  +5.627  cal [ +2.846,  +3.847]
+   ceil  seal   raw  +1.536  cal [ +1.425,  +1.425]
+   ceil  TOTAL  raw  +8.127  cal [ +5.377,  +6.378]
+   pre2  arena  raw -11.953  cal [-13.710, -13.710]
+   pre2  elim   raw  +5.664  cal [ +2.865,  +3.873]
+   pre2  seal   raw  +1.476  cal [ +1.369,  +1.369]
+   pre2  TOTAL  raw  -4.813  cal [ -9.476,  -8.469]
+   pre3  arena  raw -11.534  cal [-13.230, -13.230]
+   pre3  elim   raw  +5.665  cal [ +2.866,  +3.873]
+   pre3  seal   raw  +1.476  cal [ +1.369,  +1.369]
+   pre3  TOTAL  raw  -4.393  cal [ -8.995,  -7.987]
+
+-- per removed literal step (TRAIN): {'Ir': 98.518, 'D1': 0.956, 'LL': 0.075, 'LL3': -0.003, 'Bm': 1.643}  formula ns 12.66  base ns/step 13.48  Ir/step 147.2
+-- removed bands TRAIN 107375 x1 223071 wire credit 3.5-4.0 ns: 0.781 0.892
+
+== ceiling (free pre-merge, calibrated): [6.158, 7.270] central 6.714; generous raw 9.020
+   share of the pool arena+eliminate+seal+wire (59.22, 65.62): 0.0938 - 0.1228
+== LBM constructor over the ceiling: central (issue + mispredict, misses prefetched) 7.524; floor 17.85 cycles a strip = 2.761; as built calibrated 14.336
+== LBM net central -0.810 [-8.178, +4.509]

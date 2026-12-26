@@ -1,0 +1,110 @@
+# per-source-line steady-state counts (cg_annotate --diff reps1 reps3, TRAIN 4 blocks, 2 reps = 822,558 cells, 452,126 runs), LL 256K
+# columns Ir D1mr DLmr D1mw DLmw Bcm source
+== mode iii
+ 10,750,478           8           8           8           8           0 <unknown (line 0)>
+ 10,247,538     413,104     328,302           0           0           0 *a.get_unchecked(i)
+    904,252          58           6           0           0           0 rows[b] += l;
+    452,126          62          16           0           0           0 cnt[b] += 1;
+  1,356,378          66          22           0           0           0 sub[b] += (l - 1) >> LOG_G;
+    904,252         298          80           0           0           0 let t = cur[b] as usize;
+    904,252           0           0           0           0           0 cur[b] = t as u32 + 1;
+    904,252         318          74     115,346     113,848           0 gm(rec, t).lfst = pos[b];
+    904,252      28,268      27,732           0           0           0 pos[b] += g(rlen, j);
+    452,126         528          96           0           0           0 let t = cur[b] as usize;
+  1,356,378           0           0           0           0           0 cur[b] = t as u32 + 1;
+  3,338,482           0           0           0           0     101,442 while fq_end <= st {
+    452,114           0           0           0           0           0 q += 1;
+  4,527,260          48          46           0           0         880 while seg[bq + 1] as usize <= q {
+    452,126           0           0           0           0           0 let end = st + len;
+  2,714,906          48          48           0           0           0 let mut flag = if end > cst[bq + 1] { F_SLOW } else { 0 };
+  3,164,882           0           0           0           0           8 if st <= p && p < end {
+    904,252           0           0           0           0      16,716 if len > (1u32 << LOG_G) {
+    403,476           0           0           0           0      15,484 while yk < end {
+  1,822,250       8,778       7,240           0           0      19,422 while g(rec, qq + 1).lfst <= yk {
+    452,126           0           0           0           0           0 r.sub = sb;
+  2,260,630           0           0           0           0           0 r.tgt = ((q as u32) << 8) | bq as u32 | flag;
+    906,402           0           0           0           0       2,258 if b as u8 == COMMA {
+    899,952           0           0           0           0           0 r.d = st.wrapping_sub(lf);
+    776,532           0           0           0           0           0 let k = y.wrapping_sub(r.lfst) >> LOG_G;
+    776,532           0           0           0           0      68,548 if k == 0 {
+  4,758,240      96,980      54,290           0           0           0 let c = (g(rec, q + 1).lfst <= y) as usize
+  2,379,120     394,436     220,208           0           0           0 + (g(rec, q + 2).lfst <= y) as usize
+    793,040     101,926      57,108           0           0           0 + (g(rec, q + 3).lfst <= y) as usize
+    793,040     103,616      58,350           0           0           0 + (g(rec, q + 4).lfst <= y) as usize;
+    793,040           0           0           0           0           0 q += c;
+  1,586,080           0           0           0           0      12,687 if c < 4 {
+  1,095,112           0           0           0           0           0 if d > MAXD || gp.b as usize != st.cells.len() {
+    547,556           0           0         164          90           0 *gm(&mut st.path, d - 1) = gp.byte;
+  1,642,668           0           0           0           0      25,929 if gp.byte == COMMA {
+    776,712           0           0           0           0           0 let fe = g(rec, q + 1).lfst;
+  1,553,424           0           0           0           0           0 let wp = w.min(fe - y);
+  3,106,848           0           0           0           0         182 if r.tgt & F_SLOW == 0 {
+    776,532           0           0           0           0           0 let cb = r.tgt & 255;
+  1,553,064           0           0           0           0      21,356 if cb != last {
+  2,286,996           0           0           0           0      20,784 if w == 0 {
+    522,128           0           0           0           0           0 k.b = st.cells.len() as u32;
+  1,044,260           0           0           0           0           0 let nk = st.cells.len() - base;
+    522,130           0           0           0           0           0 st.cells.truncate(gp.a as usize + nk);
+  3,234,312           0           0           0           0           0 st.grp.push(Grp { a: k.a - shift, b: k.b - shift, byte: k.byte, depth: k.depth });
+== mode ii
+ 28,009,064       8,148         568          48          48           0 <unknown (line 0)>
+ 16,708,256     766,660     474,634           0           0           0 *a.get_unchecked(i)
+    904,252          58           6           0           0           0 rows[b] += l;
+    452,126          62          16           0           0           0 cnt[b] += 1;
+  1,356,378          66          22           0           0           0 sub[b] += (l - 1) >> LOG_G;
+    904,252         298          80           0           0           0 let t = cur[b] as usize;
+    904,252           0           0           0           0           0 cur[b] = t as u32 + 1;
+    904,252         318          74     115,346     113,810           0 gm(rec, t).lfst = pos[b];
+    904,252      28,268      27,732           0           0           0 pos[b] += g(rlen, j);
+    452,126         528          96           0           0           0 let t = cur[b] as usize;
+  1,356,378           0           0           0           0           0 cur[b] = t as u32 + 1;
+  3,338,482           0           0           0           0     101,442 while fq_end <= st {
+    452,114           0           0           0           0           0 q += 1;
+  4,527,260          48          46           0           0         880 while seg[bq + 1] as usize <= q {
+    452,126           0           0           0           0           0 let end = st + len;
+  2,714,906          48          48           0           0           0 let mut flag = if end > cst[bq + 1] { F_SLOW } else { 0 };
+  3,164,882           0           0           0           0           8 if st <= p && p < end {
+    904,252           0           0           0           0      16,716 if len > (1u32 << LOG_G) {
+    403,476           0           0           0           0      15,484 while yk < end {
+  1,822,250       8,778       7,240           0           0      19,422 while g(rec, qq + 1).lfst <= yk {
+    452,126           0           0           0           0           0 r.sub = sb;
+  2,260,630           0           0           0           0           0 r.tgt = ((q as u32) << 8) | bq as u32 | flag;
+    906,402           0           0           0           0       2,260 if b as u8 == COMMA {
+    899,952           0           0           0           0           0 r.d = st.wrapping_sub(lf);
+    776,532           0           0           0           0           0 let k = y.wrapping_sub(r.lfst) >> LOG_G;
+    776,532           0           0           0           0      53,756 if k == 0 {
+  4,758,240      93,498      77,744           0           0           0 let c = (g(rec, q + 1).lfst <= y) as usize
+  2,379,120     382,586     317,714           0           0           0 + (g(rec, q + 2).lfst <= y) as usize
+    793,040      99,424      83,094           0           0           0 + (g(rec, q + 3).lfst <= y) as usize
+    793,040     101,332      84,244           0           0           0 + (g(rec, q + 4).lfst <= y) as usize;
+    793,040           0           0           0           0           0 q += c;
+  1,586,080           0           0           0           0      13,228 if c < 4 {
+  2,334,260       4,052         730           0           0           0 let mut t = self.tail[cb];
+  2,284,636           0           0           0           0      71,139 if p == CH || t == NONE {
+  8,558,176           0           0     220,432      40,350           0 *gm(&mut self.cells, (t * CH + p) as usize) = cell;
+  3,110,792           0           0       1,288         316           0 self.tpos[cb] = p + 1;
+  1,522,842           0           0          36          36           0 let h = self.head[c];
+  3,075,164           0           0           0           0          22 if h == NONE {
+  1,692,668         182          48           0           0      66,696 let end = if h == self.tail[c] { self.tpos[c] } else { CH };
+    846,334       1,238         432           0           0           0 let hp = self.hpos[c];
+  1,692,668         286          70           0           0      71,124 if hp < end {
+  2,291,476           0           0           0           0           0 self.hpos[c] = hp + 1;
+  1,602,844           0           0           0           0           0 return Some(g(&self.cells, (h * CH + hp) as usize));
+  2,336,592       4,526         794           0           0      22,072 if stamp_g[cb] == gid {
+    927,348           0           0           0           0           0 return Ok(stamp_c[cb]);
+    547,556           0           0           0           0           0 stamp_g[cb] = gid;
+    547,556          24          24           0           0           0 let cgid = *next_gid;
+  1,095,112           0           0           0           0           0 *next_gid += 1;
+  2,303,826           0           0           0           0       2,706 let (buf, ncap) = if !*first_done && d < (1u32 << capl) { (gbuf, capl) } else { ii_newbuf(arena, top
+  1,095,112           0           0     432,362     173,920           0 *gm(arena, (buf + d) as usize) = cb as u8;
+  1,095,334           0           0           0           0           0 let ch = (cgid, buf, (d + 1) | (ncap << 24));
+  3,285,684           0           0      11,578       1,800           0 stamp_c[cb] = ch;
+    419,840       5,270       1,854           0           0      20,976 if st.q.head[c] == NONE {
+  1,467,496           0           0           0           0      82,734 if cell.gid != cur {
+  1,553,424           0           0           0           0           0 let fe = g(rec, q + 1).lfst;
+  1,553,424           0           0           0           0           0 let wp = w.min(fe - y);
+  2,330,136           0           0           0           0         206 if r.tgt & F_SLOW == 0 {
+    776,532           0           0           0           0           0 let cb = (r.tgt & 255) as usize;
+  1,094,680          28          28           0           0           0 let ch = ii_child(&mut st.stamp_g, &mut st.stamp_c, &mut st.arena, &mut st.top, &mut st.next_gid, &m
+    776,532           0           0           0           0           0 st.q.push(cb, Cell { q: hint(&pre.sub_arr, r, y), y: y.wrapping_add(r.d), w: wp, org, gid: ch.0, buf
+  1,553,600           0           0           0           0      22,362 if w == 0 {

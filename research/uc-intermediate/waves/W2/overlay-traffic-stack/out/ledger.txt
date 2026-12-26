@@ -1,0 +1,43 @@
+# cliff attribution (x4 MB): flat 112.07 (put_cold_bm8 + FlatSliceElim); lit/one 23.65 (bitmaps);
+#   strips = front 192.02 x 0.190 = 36.5 (FA 0.259, SA 0.121); syms = memcpy 129.05 x 0.652 = 84.2 (FA 0.701, SA 0.603); queue share of front 0.773 = 148.4; spelling share of memcpy 0.261
+#   tape after A2 (QT's removed structure) = 163.04 - 68.6 = 94.44
+
+## x1 (117 blocks; output 878.9 KiB, share 2048 KiB)
+stack	WS alloc mean	fit alloc	mean excess	WS touched mean	fit touched	removed KiB (alloc)	credited MB x4 (frozen, + A2)	B/B	note
+A2 only	1432.7	6/117	269.7	1293.7	41/117	0.0	68.6	-0.164 (4.121->3.957)	 | B/B FA-attr 3.957, SA-attr 3.957, touched 3.957
+A2+O1 flat	1312.8	41/117	163.9	1173.7	89/117	119.9	150.2	-0.358 (4.121->3.763)	flat:81.6@0.728 | B/B FA-attr 3.763, SA-attr 3.763, touched 3.721
+A2+O1+O2	1275.1	60/117	141.8	1136.1	93/117	157.5	191.4	-0.456 (4.121->3.665)	flat:92.9@0.829 strips:29.8@0.818 | B/B FA-attr 3.639, SA-attr 3.691, touched 3.640
+A2+O1+O2+O3	1249.4	73/117	128.5	1110.4	93/117	183.3	214.9	-0.512 (4.121->3.609)	flat:97.1@0.867 strips:31.3@0.858 litone:17.8@0.754 | B/B FA-attr 3.582, SA-attr 3.636, touched 3.592
+A2+O1+O2+O3+O4 (syms, hazard)	1148.6	93/117	92.7	1009.6	94/117	284.1	295.7	-0.705 (4.121->3.416)	flat:103.5@0.924 strips:33.5@0.918 litone:19.8@0.836 syms:70.4@0.836 | B/B FA-attr 3.374, SA-attr 3.457, touched 3.400
+A2+O1+O3 (no strip)	1286.8	52/117	146.3	1147.8	93/117	145.9	174.0	-0.415 (4.121->3.706)	flat:89.1@0.795 litone:16.3@0.687 | B/B FA-attr 3.706, SA-attr 3.706, touched 3.673
+A2+O1+O3+O4 (no strip)	1183.1	88/117	99.4	1044.1	94/117	249.5	259.4	-0.619 (4.121->3.502)	flat:102.3@0.913 litone:19.4@0.821 syms:69.1@0.821 | B/B FA-attr 3.490, SA-attr 3.515, touched 3.487
+QT over A2 (W1 C)	1166.2	88/117	76.9	1068.3	98/117	266.5	150.1	-0.358 (4.121->3.763)	tape:81.5@0.863 | B/B FA-attr 3.763, SA-attr 3.763, touched 3.756
+A2+O1+QT	1046.3	94/117	56.9	948.4	103/117	386.4	261.3	-0.623 (4.121->3.498)	flat:107.2@0.957 tape:85.5@0.905 | B/B FA-attr 3.498, SA-attr 3.498, touched 3.491
+A2+O1+O2+O3+QT	983.0	100/117	45.4	885.0	104/117	449.7	321.7	-0.767 (4.121->3.354)	flat:108.5@0.968 strips:35.2@0.965 litone:21.9@0.927 tape:87.5@0.927 | B/B FA-attr 3.324, SA-attr 3.384, touched 3.347
+A2+O1+O2+O3+O4+QT	882.2	104/117	25.7	784.2	107/117	550.5	408.7	-0.974 (4.121->3.147)	flat:110.1@0.983 strips:35.8@0.981 litone:22.7@0.960 syms:80.8@0.960 tape:90.7@0.960 | B/B FA-attr 3.101, SA-attr 3.192, touched 3.136
+LUT in WS: A2 only	1454.7	5/117	290.8	1315.7	34/117	0.0	68.6	-0.164 (4.121->3.957)	 | B/B FA-attr 3.957, SA-attr 3.957, touched 3.957
+LUT in WS: A2+O1+O2+O3+O4	1170.6	91/117	97.4	1031.6	94/117	284.1	294.8	-0.703 (4.121->3.418)	flat:103.2@0.921 strips:33.4@0.915 litone:19.7@0.831 syms:70.0@0.831 | B/B FA-attr 3.377, SA-attr 3.459, touched 3.403
+LUT in WS: A2+O1+O2+O3+O4+O5	1148.6	93/117	92.7	1009.6	94/117	306.1	315.4	-0.752 (4.121->3.369)	flat:103.8@0.926 strips:33.6@0.921 litone:19.9@0.840 syms:70.7@0.840 lut:18.8@0.890 | B/B FA-attr 3.327, SA-attr 3.411, touched 3.352
+LUT in WS: A2+O1+O2+O3+O5	1249.4	73/117	128.5	1110.4	93/117	205.3	233.4	-0.557 (4.121->3.564)	flat:97.8@0.872 strips:31.5@0.864 litone:18.0@0.763 lut:17.5@0.826 | B/B FA-attr 3.537, SA-attr 3.592, touched 3.546
+LUT in WS: A2+O1+O2+O3+O4+O5+QT	882.2	104/117	25.7	784.2	107/117	572.5	429.6	-1.024 (4.121->3.097)	flat:110.2@0.983 strips:35.8@0.981 litone:22.7@0.961 syms:80.9@0.961 lut:20.7@0.977 tape:90.7@0.961 | B/B FA-attr 3.051, SA-attr 3.142, touched 3.086
+LUT in WS: A2+O1+O2+O3+O5+QT	983.0	100/117	45.4	885.0	104/117	471.7	342.3	-0.816 (4.121->3.305)	flat:108.5@0.969 strips:35.2@0.966 litone:22.0@0.929 lut:20.3@0.957 tape:87.7@0.928 | B/B FA-attr 3.275, SA-attr 3.335, touched 3.298
+
+## distinct (60 blocks; output 878.9 KiB, share 2048 KiB)
+stack	WS alloc mean	fit alloc	mean excess	WS touched mean	fit touched	removed KiB (alloc)	credited MB x4 (frozen, + A2)	B/B	note
+A2 only	2273.7	0/60	1104.6	2119.0	0/60	0.0	-	-	
+A2+O1 flat	2161.3	0/60	992.2	2006.6	0/60	112.4	-	-	
+A2+O1+O2	2121.2	0/60	952.1	1966.5	0/60	152.5	-	-	
+A2+O1+O2+O3	2077.0	0/60	907.9	1922.3	0/60	196.7	-	-	
+A2+O1+O2+O3+O4 (syms, hazard)	1900.1	0/60	731.0	1745.4	0/60	373.6	-	-	
+A2+O1+O3 (no strip)	2117.1	0/60	948.0	1962.4	0/60	156.7	-	-	
+A2+O1+O3+O4 (no strip)	1940.2	0/60	771.1	1785.5	0/60	333.5	-	-	
+QT over A2 (W1 C)	1829.5	0/60	660.4	1712.5	0/60	444.2	-	-	
+A2+O1+QT	1717.1	0/60	548.0	1600.1	0/60	556.6	-	-	
+A2+O1+O2+O3+QT	1632.8	0/60	463.7	1515.8	2/60	640.9	-	-	
+A2+O1+O2+O3+O4+QT	1455.9	2/60	288.4	1338.9	5/60	817.8	-	-	
+LUT in WS: A2 only	2295.7	0/60	1126.6	2141.0	0/60	0.0	-	-	
+LUT in WS: A2+O1+O2+O3+O4	1922.1	0/60	753.0	1767.4	0/60	373.6	-	-	
+LUT in WS: A2+O1+O2+O3+O4+O5	1900.1	0/60	731.0	1745.4	0/60	395.6	-	-	
+LUT in WS: A2+O1+O2+O3+O5	2077.0	0/60	907.9	1922.3	0/60	218.7	-	-	
+LUT in WS: A2+O1+O2+O3+O4+O5+QT	1455.9	2/60	288.4	1338.9	5/60	839.8	-	-	
+LUT in WS: A2+O1+O2+O3+O5+QT	1632.8	0/60	463.7	1515.8	2/60	662.9	-	-	

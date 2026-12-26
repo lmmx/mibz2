@@ -1,0 +1,28 @@
+==3989== Cachegrind, a high-precision tracing profiler
+==3989== Copyright (C) 2002-2017, and GNU GPL'd, by Nicholas Nethercote et al.
+==3989== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==3989== Command: ./kernel/target/release/lcs-kernel setup /tmp/claude-0/s/999598212557/scratchpad/lcs-e1 0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116
+==3989== 
+--3989-- warning: L3 cache found, using its data for the LL simulation.
+--3989-- warning: specified LL cache: line_size 64  assoc 11  total_size 34,603,008
+--3989-- warning: simulated LL cache: line_size 64  assoc 17  total_size 35,651,584
+==3989== 
+==3989== I refs:        6,654,460
+==3989== I1  misses:        1,972
+==3989== LLi misses:        1,941
+==3989== I1  miss rate:      0.03%
+==3989== LLi miss rate:      0.03%
+==3989== 
+==3989== D refs:        10,026,028  (5,043,639 rd   + 4,982,389 wr)
+==3989== D1  misses:      319,634  (  162,687 rd   +   156,947 wr)
+==3989== LLd misses:       78,138  (    6,805 rd   +    71,333 wr)
+==3989== D1  miss rate:       3.2% (      3.2%     +       3.2%  )
+==3989== LLd miss rate:       0.8% (      0.1%     +       1.4%  )
+==3989== 
+==3989== LL refs:         321,606  (  164,659 rd   +   156,947 wr)
+==3989== LL misses:        80,079  (    8,746 rd   +    71,333 wr)
+==3989== LL miss rate:        0.5% (      0.1%     +       1.4%  )
+==3989== 
+==3989== Branches:      4,891,168  (4,885,741 cond +     5,427 ind)
+==3989== Mispredicts:      12,269  (   11,467 cond +       802 ind)
+==3989== Mispred rate:        0.3% (      0.2%     +      14.8%   )

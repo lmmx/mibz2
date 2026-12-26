@@ -1,0 +1,5 @@
+cells: D1 1.053 L2 0.605 L3 0.0143 Bcm 0.323 Ir 153.61 -> 12.66 [8.16, 19.85] ns/cell
+pre:   D1 1.029 L2 0.937 L3 0.0592 Bcm 0.346 Ir 104.14 -> 12.27 ns/run (inventor E1 15.03)
+K-iii constructor x1: 552.8 [285.2, 871.1] (inventor 615.8 [353.6, 800.6])
+K-iii net at the checked consumer: 1.0x -465.9; checked (1.3x) -638.8 [lo -1072.5, hi -172.2]
+issue alone: cells 224.8 + pre 82.9 ms x1 vs the 77.05 budget

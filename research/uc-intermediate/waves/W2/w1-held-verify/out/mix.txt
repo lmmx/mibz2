@@ -1,0 +1,5 @@
+comma.fwd_events/r: TRAIN 1.8382; HELD 1.9466 (+0.059); HELD predicted from TRAIN fit on HELD r/n 1.8433 (measured/predicted +0.056); HELD without 1 block(s) above TRAIN max r/n 0.151: 1.9643 (+0.069)
+comma.cells/r: TRAIN 3.5004; HELD 3.6088 (+0.031); HELD predicted from TRAIN fit on HELD r/n 3.4530 (measured/predicted +0.045); HELD without 1 block(s) above TRAIN max r/n 0.151: 3.6492 (+0.043)
+colon.frag_distinct/r: TRAIN 1.5613; HELD 1.6577 (+0.062); HELD predicted from TRAIN fit on HELD r/n 1.5763 (measured/predicted +0.052); HELD without 1 block(s) above TRAIN max r/n 0.151: 1.6705 (+0.070)
+quote.fwd_events/r: TRAIN 1.5178; HELD 1.6071 (+0.059); HELD predicted from TRAIN fit on HELD r/n 1.5212 (measured/predicted +0.056); HELD without 1 block(s) above TRAIN max r/n 0.151: 1.6178 (+0.066)
+comma.p_self/r: TRAIN 0.0999; HELD 0.1012 (+0.014); HELD predicted from TRAIN fit on HELD r/n 0.1001 (measured/predicted +0.012); HELD without 1 block(s) above TRAIN max r/n 0.151: 0.1025 (+0.026)

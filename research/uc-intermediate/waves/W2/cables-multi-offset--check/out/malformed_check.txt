@@ -1,0 +1,42 @@
+x1 TRAIN sample, corrupt k=0
+36 variant-blocks compared, 0 mismatches
+ lanes_mo32_28   blocks 9, copies executed 3660, blocks whose walk covers all m (Open would accept) 9
+ lanes_mo4_8     blocks 9, copies executed 9228, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_32     blocks 9, copies executed 3527, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_8      blocks 9, copies executed 7646, blocks whose walk covers all m (Open would accept) 9
+x1 TRAIN sample, corrupt k=1
+36 variant-blocks compared, 0 mismatches
+ lanes_mo32_28   blocks 9, copies executed 3664, blocks whose walk covers all m (Open would accept) 9
+ lanes_mo4_8     blocks 9, copies executed 9231, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_32     blocks 9, copies executed 3522, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_8      blocks 9, copies executed 7661, blocks whose walk covers all m (Open would accept) 9
+x1 TRAIN sample, corrupt k=7
+36 variant-blocks compared, 0 mismatches
+ lanes_mo32_28   blocks 9, copies executed 3674, blocks whose walk covers all m (Open would accept) 9
+ lanes_mo4_8     blocks 9, copies executed 9255, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_32     blocks 9, copies executed 3537, blocks whose walk covers all m (Open would accept) 9
+ lanes_so_8      blocks 9, copies executed 7725, blocks whose walk covers all m (Open would accept) 9
+x1 TRAIN sample, corrupt k=200
+36 variant-blocks compared, 0 mismatches
+ lanes_mo32_28   blocks 9, copies executed 3541, blocks whose walk covers all m (Open would accept) 2
+ lanes_mo4_8     blocks 9, copies executed 10079, blocks whose walk covers all m (Open would accept) 2
+ lanes_so_32     blocks 9, copies executed 3225, blocks whose walk covers all m (Open would accept) 2
+ lanes_so_8      blocks 9, copies executed 9262, blocks whose walk covers all m (Open would accept) 2
+synthetic, corrupt k=1
+40 variant-blocks compared, 0 mismatches
+ lanes_mo1_1     blocks 10, copies executed 8427, blocks whose walk covers all m (Open would accept) 10
+ lanes_mo4_8     blocks 10, copies executed 260, blocks whose walk covers all m (Open would accept) 10
+ lanes_so_1      blocks 10, copies executed 12181, blocks whose walk covers all m (Open would accept) 10
+ lanes_so_4      blocks 10, copies executed 740, blocks whose walk covers all m (Open would accept) 10
+synthetic, corrupt k=3
+40 variant-blocks compared, 0 mismatches
+ lanes_mo1_1     blocks 10, copies executed 8391, blocks whose walk covers all m (Open would accept) 10
+ lanes_mo4_8     blocks 10, copies executed 262, blocks whose walk covers all m (Open would accept) 10
+ lanes_so_1      blocks 10, copies executed 12135, blocks whose walk covers all m (Open would accept) 10
+ lanes_so_4      blocks 10, copies executed 744, blocks whose walk covers all m (Open would accept) 10
+synthetic, corrupt k=30
+40 variant-blocks compared, 0 mismatches
+ lanes_mo1_1     blocks 10, copies executed 8326, blocks whose walk covers all m (Open would accept) 3
+ lanes_mo4_8     blocks 10, copies executed 235, blocks whose walk covers all m (Open would accept) 3
+ lanes_so_1      blocks 10, copies executed 11937, blocks whose walk covers all m (Open would accept) 3
+ lanes_so_4      blocks 10, copies executed 700, blocks whose walk covers all m (Open would accept) 3

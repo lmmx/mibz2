@@ -1,0 +1,28 @@
+== train_main
+ lanes_so_24     central   4.47 -> credit needed 2.776 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_28     central   4.56 -> credit needed 2.778 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_32     central   4.63 -> credit needed 2.782 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_20     central   4.24 -> credit needed 2.785 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_16     central   3.86 -> credit needed 2.806 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_14     central   3.53 -> credit needed 2.834 ns (frozen 1.956 [1.71, 2.386])
+== held_main
+ lanes_so_28     central   4.97 -> credit needed 2.643 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_32     central   5.06 -> credit needed 2.645 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_24     central   4.80 -> credit needed 2.650 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_20     central   4.53 -> credit needed 2.664 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_40     central   5.00 -> credit needed 2.695 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_16     central   4.00 -> credit needed 2.703 ns (frozen 1.956 [1.71, 2.386])
+== dev_main
+ lanes_so_16     central   1.69 -> credit needed 3.572 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_12     central   0.49 -> credit needed 3.609 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_20     central   2.11 -> credit needed 3.624 ns (frozen 1.956 [1.71, 2.386])
+ lanes_mo16_16   central   0.71 -> credit needed 3.696 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_24     central   2.25 -> credit needed 3.704 ns (frozen 1.956 [1.71, 2.386])
+ lanes_mo32_28   central   1.73 -> credit needed 3.866 ns (frozen 1.956 [1.71, 2.386])
+== dheld_main
+ lanes_so_16     central   1.53 -> credit needed 3.659 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_12     central   0.31 -> credit needed 3.685 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_20     central   1.97 -> credit needed 3.719 ns (frozen 1.956 [1.71, 2.386])
+ lanes_mo16_16   central   0.58 -> credit needed 3.772 ns (frozen 1.956 [1.71, 2.386])
+ lanes_so_24     central   2.10 -> credit needed 3.808 ns (frozen 1.956 [1.71, 2.386])
+ lanes_mo32_28   central   1.61 -> credit needed 3.962 ns (frozen 1.956 [1.71, 2.386])

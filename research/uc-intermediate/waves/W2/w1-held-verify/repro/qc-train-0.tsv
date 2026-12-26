@@ -1,0 +1,2 @@
+id	n	m	r	ns	root	bits	used_chunks	q_payload_kib	q_alloc_kib	q_touch_kib	bands_max	chunk_split	epoch_split	anchor_new	pieces	granules	w_kib	db_kib	delta_min	delta_max	pieces_per_granule_max	pre_max	epochs	exact
+0	899931	89874	51184	3448	35272	17	150	175.54	300.0	182.62	2150	62	51	179	2442	2809	21.95	19.08	-88028	149069	13	2441	2	1

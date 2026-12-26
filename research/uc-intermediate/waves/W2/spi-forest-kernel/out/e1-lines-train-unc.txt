@@ -1,0 +1,32 @@
+main.rs lines: total Bcm 539024
+      Bcm  share         Ir     D1mr     DLmr  source
+   160932  29.9%   20147598    56246    53467  while j < n && l[j] == b {
+    96738  17.9%    1216848        0        0  if rr & STOP != 0 {
+    67917  12.6%    1852523    16037     9420  base += half * (at!(edges, off + base + half - 1).hi <= a) as usize;
+    37762   7.0%     599384        0        0  if rr & F_MULTI == 0 {
+    32254   6.0%     613828        0        0  if ke <= fe {
+    31361   5.8%     566594        0        0  while len > 1 {
+    23815   4.4%     848948        0        0  if byte != gb {
+    22460   4.2%     322794        0        0  if deg <= 8 {
+    15096   2.8%     542969        0        0  if h >= end {
+    15075   2.8%     796457        0        0  if rr & (F_SEP | F_KP) == 0 {
+    14645   2.7%      94201        0        0  if done {
+    12658   2.3%     485732        0        0  if e - s == 1 {
+     3774   0.7%     380116     6936     1421  while lo > 0 && out.pieces[lo - 1][3] == out.pieces[hi - 1][3] {
+     3306   0.6%     139905        0        0  if fe > ke {
+      302   0.1%     277324        0        0  } else if gb != u32::MAX {
+      235   0.0%     834274        0        0  if fi >= nb {
+      231   0.0%     521336        0        0  if gb == sep {
+      194   0.0%     188402        0        0  if fi >= nb {
+       72   0.0%       1910        0        0  while fi >= nb && fbyte < 255 {
+       56   0.0%       2880        0        0  while fi >= nb && fbyte < 255 {
+       24   0.0%    1841488        0        0  if i <= p && p < j {
+       24   0.0%     242866        0        0  if d >= MAXD - 2 || top + 4096 > CAP {
+       13   0.0%     242866        0        0  while ftop > 0 {
+       10   0.0%       6786        0        0  if !p_done && st > p {
+        9   0.0%     242858        0        0  if ftop >= FCAP {
+        9   0.0%       7456        0        0  if f[0] == id {
+        7   0.0%      94971        0        0  } else if rr & F_SEP != 0 {
+        7   0.0%       6787        0        0  if !g.p_extra && st <= p && p < st + len {
+        4   0.0%     494084        0        0  if d >= MAXD - 2 {
+        4   0.0%      35236        0        0  while hi > 0 {

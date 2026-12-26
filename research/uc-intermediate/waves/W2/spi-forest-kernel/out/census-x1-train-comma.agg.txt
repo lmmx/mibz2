@@ -1,0 +1,28 @@
+out/census-x1-train-comma.jsonl: blocks 117, exact 117/117
+  r/blk 65239  n/blk 899990  V/blk 30352  sep runs/blk 352
+  edges                      1.2188 r      79510.5/blk   x1  18.950 M
+  single_runs                0.9075 r      59203.0/blk   x1  14.110 M
+  deg_ge3                    0.0245 r       1599.3/blk   x1   0.381 M
+  events                     1.8383 r     119925.6/blk   x1  28.583 M
+  chain_steps                0.8002 r      52203.7/blk   x1  12.442 M
+  chain_runs                 0.2075 r      13536.8/blk   x1   3.226 M
+  chain_distinct_runs        0.6887 r      44932.4/blk   x1  10.709 M
+  split_cells                1.0084 r      65783.3/blk   x1  15.679 M
+  single_run_cell_steps      1.2420 r      81026.9/blk   x1  19.312 M
+  multi_run_cell_steps       0.5002 r      32633.1/blk   x1   7.778 M
+  scanned_edges              8.5608 r     558491.5/blk   x1 133.109 M
+  wasted_edges               6.7225 r     438565.9/blk   x1 104.526 M
+  bsearch_steps              1.3846 r      90332.2/blk   x1  21.529 M
+  simd8_loads                2.2546 r     147084.4/blk   x1  35.056 M
+  trie_nodes                 1.2354 r      80594.2/blk   x1  19.209 M
+  single_cell_nodes          1.0918 r      71228.5/blk   x1  16.976 M
+  nodes_multi_cell           0.0881 r       5748.6/blk   x1   1.370 M
+  cells_in_multi_nodes       0.6504 r      42431.5/blk   x1  10.113 M
+  final_cells                0.1015 r       6618.5/blk   x1   1.577 M
+  pieces                     0.0999 r       6515.8/blk   x1   1.553 M
+  words                      0.0555 r       3619.0/blk   x1   0.863 M
+  Lambda KiB/blk 153.1   Lambda x1 37.35 MB   max_stack_cells max 1977
+  multi-run cell steps by run degree [2, 3-4, 5-8, 9-16, 17-64, >64]: [0.425, 0.2186, 0.1094, 0.0564, 0.0629, 0.1277]
+  chain steps per chain 3.856; chain steps per distinct chain run 1.162
+  jump-compression accesses (distinct runs + jumps) / chain steps = 1.120
+  events/r per block: min 1.446 (id 27), max 2.136 (id 23)

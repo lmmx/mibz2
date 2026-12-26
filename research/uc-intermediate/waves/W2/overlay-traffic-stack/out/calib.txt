@@ -1,0 +1,15 @@
+## 0.5.38 layout, one worker (#blocks	117	events	8337129	lines	1788966): cliff (2 MiB - 16 MiB write misses) per Open block, lines
+function	ledger	model_FA	model_SA	FA/ledger	SA/ledger
+front	3219	2214	2986	0.69	0.93
+wire	3469	3614	2912	1.04	0.84
+memset	2165	3215	3094	1.49	1.43
+memcpy	2163	1995	1816	0.92	0.84
+induced	1693	1097	1537	0.65	0.91
+flat	1879	1964	1394	1.05	0.74
+chase	568	430	444	0.76	0.78
+bitmaps	396	388	311	0.98	0.78
+fill_lut	355	325	250	0.92	0.71
+listed sum	15908	15241	14743	0.96	0.93
+all writes	16154	15241	14743
+A2 control (fa2048): model -2839 write-miss lines per Open block; ledger -1,150 (-267.9K x1 / 233)
+A2 control (sa2048): model -2360 write-miss lines per Open block; ledger -1,150 (-267.9K x1 / 233)

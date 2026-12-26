@@ -1,0 +1,18 @@
+# distinct DEV (60 blocks): mean per-block frozen-rule credit fraction f = min(1, removed/excess), alloc basis
+A2 only	mean f 0.000	min 0.000	max 0.000
+A2+O1 flat	mean f 0.105	min 0.063	max 0.213
+A2+O1+O2	mean f 0.143	min 0.089	max 0.299
+A2+O1+O2+O3	mean f 0.184	min 0.125	max 0.346
+A2+O1+O2+O3+O4 (syms, hazard)	mean f 0.346	min 0.268	max 0.543
+A2+O1+O3 (no strip)	mean f 0.146	min 0.099	max 0.260
+A2+O1+O3+O4 (no strip)	mean f 0.308	min 0.242	max 0.462
+QT over A2 (W1 C)	mean f 0.407	min 0.364	max 0.584
+A2+O1+QT	mean f 0.513	min 0.427	max 0.768
+A2+O1+O2+O3+QT	mean f 0.591	min 0.491	max 0.866
+A2+O1+O2+O3+O4+QT	mean f 0.751	min 0.635	max 1.000
+LUT in WS: A2 only	mean f 0.000	min 0.000	max 0.000
+LUT in WS: A2+O1+O2+O3+O4	mean f 0.339	min 0.263	max 0.522
+LUT in WS: A2+O1+O2+O3+O4+O5	mean f 0.359	min 0.279	max 0.561
+LUT in WS: A2+O1+O2+O3+O5	mean f 0.200	min 0.138	max 0.363
+LUT in WS: A2+O1+O2+O3+O4+O5+QT	mean f 0.755	min 0.641	max 1.000
+LUT in WS: A2+O1+O2+O3+O5+QT	mean f 0.599	min 0.499	max 0.871

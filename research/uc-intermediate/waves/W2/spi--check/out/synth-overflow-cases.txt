@@ -1,0 +1,6 @@
+case 30: n 60000 alphabet ab words 1-2: r 27050, ',' runs (root cells) 6003
+case 31: n 120000 alphabet abc words 1-2: r 63916, ',' runs (root cells) 12035
+case 32: n 120000 alphabet abcd words 1-3: r 79302, ',' runs (root cells) 15418
+case 33: n 200000 alphabet ab words 1-3: r 105495, ',' runs (root cells) 25933
+case 34: n 200000 alphabet abcdef words 1-2: r 123354, ',' runs (root cells) 20060
+case 35: n 300000 alphabet abc words 1-2: r 160049, ',' runs (root cells) 30163

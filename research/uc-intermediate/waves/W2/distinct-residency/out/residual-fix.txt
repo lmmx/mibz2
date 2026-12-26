@@ -1,0 +1,32 @@
+E3 bundle 4cc6dcbb, arm 0, medians (ns per output byte; faults per MB):
+  wikidata-distinct-1200   first calls 12: call 0.2721  user 2.3016  sys 0.3472  user+sys 2.6488  faults/MB 280.7
+  wikidata-distinct-1200   later calls 60: call 0.2700  user 2.3143  sys 0.3190  user+sys 2.6333  faults/MB 265.7
+  wikidata-x4              first calls 12: call 0.1627  user 1.2731  sys 0.2985  user+sys 1.5716  faults/MB 260.4
+  wikidata-x4              later calls 60: call 0.1644  user 1.2909  sys 0.3030  user+sys 1.5939  faults/MB 261.7
+
+Model per byte (W1 count model, 0.5.35 front), user+sys: x1 TRAIN 1.5693; distinct DEV all-60 2.3149; DEV inside the measured 1200-block prefix (19 blocks, idx < 1200) 2.3039
+  mean m: x1 111471; DEV all 202475; DEV prefix 203560; r/n DEV all 0.1307, prefix 0.1307
+
+Measured-corpus composition: RlePlan (non-Program) share 0.0222 of bytes
+
+[first calls] measured ratio user 1.808, user+sys 1.685, sys 1.163
+  x1 model check: model 1.5693 vs measured user+sys 1.5716 (-0.15%); model user 1.2870 vs measured user 1.2731 (+1.09%)
+  W1 formula (user ratio x user+sys model): residual 0.522 ns/B
+  like-for-like vs DEV all: residual (ratio x model x1) 0.330 ns/B; absolute 0.334 ns/B; model explains 69% of the excess ratio
+  like-for-like vs DEV prefix: residual (ratio x model x1) 0.341 ns/B; absolute 0.345 ns/B; model explains 68% of the excess ratio
+  absolute split: user 0.280 ns/B; sys 0.065 ns/B (x4 sys - model kernel +0.016); sys excess over x4 per byte +0.049
+    RlePlan term at Segmented 4.0 ns/B: +0.038 ns/B (user+sys)
+    RlePlan term at Segmented 6.5 ns/B: +0.093 ns/B (user+sys)
+    RlePlan term at Segmented 7.32 ns/B: +0.111 ns/B (user+sys)
+
+[later calls] measured ratio user 1.793, user+sys 1.652, sys 1.053
+  x1 model check: model 1.5693 vs measured user+sys 1.5939 (-1.54%); model user 1.2870 vs measured user 1.2909 (-0.30%)
+  W1 formula (user ratio x user+sys model): residual 0.498 ns/B
+  like-for-like vs DEV all: residual (ratio x model x1) 0.278 ns/B; absolute 0.318 ns/B; model explains 73% of the excess ratio
+  like-for-like vs DEV prefix: residual (ratio x model x1) 0.289 ns/B; absolute 0.329 ns/B; model explains 72% of the excess ratio
+  absolute split: user 0.293 ns/B; sys 0.037 ns/B (x4 sys - model kernel +0.021); sys excess over x4 per byte +0.016
+    RlePlan term at Segmented 4.0 ns/B: +0.038 ns/B (user+sys)
+    RlePlan term at Segmented 6.5 ns/B: +0.093 ns/B (user+sys)
+    RlePlan term at Segmented 7.32 ns/B: +0.111 ns/B (user+sys)
+
+per-row conversion (DEV prefix): n 899932, m 203560: 0.1 ns/B = 0.442 ns a retained row

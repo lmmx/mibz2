@@ -1,0 +1,23 @@
+chase, calibrated ns per retained row (central / lo / hi price ends)
+  x1        turns/row 1.277  chase 1.100 [1.100, 1.100]  L2-resident floor 0.416  residency value 0.684 [0.684, 0.684]
+  x1dense   turns/row 1.234  chase 1.363 [1.279, 1.405]  L2-resident floor 0.402  residency value 0.961 [0.877, 1.002]
+  distinct  turns/row 1.185  chase 1.433 [1.318, 1.491]  L2-resident floor 0.386  residency value 1.047 [0.932, 1.105]
+free ceiling of perfect link residency: x1 18.2 ms x1; distinct 49.4 x1-eq ms (one radix pass over m 4 B records at 2.9 ns = 77.0 ms x1 / 136.8 x1-eq)
+
+B1 phase-partitioned chase re-priced (W1 alternate-factorizations.md s3 form; crossing floors from its N1)
+  x1        128 KiB slices: crossing 0.5721; new chase 1.754 [1.038, 4.158] ns/row vs shipped 1.100; net -17.4 [-81.3, +1.6] ms x1; break-even park 0.86 ns
+  x1        256 KiB slices: crossing 0.3446; new chase 1.486 [0.811, 3.328] ns/row vs shipped 1.100; net -10.3 [-59.3, +7.6] ms x1; break-even park 0.88 ns
+  distinct  128 KiB slices: crossing 0.7068; new chase 1.993 [1.143, 4.895] ns/row vs shipped 1.433; net -26.5 [-168.8, +16.4] x1-eq ms; break-even park 1.21 ns
+  distinct  256 KiB slices: crossing 0.5474; new chase 1.861 [0.983, 4.454] ns/row vs shipped 1.433; net -20.2 [-148.0, +23.9] x1-eq ms; break-even park 1.22 ns
+
+R1 bit-packed links (per-block rank + code widths, 30 bits on distinct, 29.5 on x1)
+  x1        links 435 -> 401 KiB: chase misses/row -0.0323, wiring DRAM lines/row -0.0021; removed 2.09 [0.74, 3.16]; constructor 6.80; consumer 3.72 [1.06, 6.38]; net -8.4 [-12.4, -4.7]
+  distinct  links 791 -> 741 KiB: chase misses/row -0.0140, wiring DRAM lines/row -0.0027; removed 2.37 [0.62, 3.20]; constructor 12.08; consumer 6.61 [1.89, 11.32]; net -16.3 [-22.8, -10.8]
+
+R2 cliff lines (wiring + queue pushes + arena build DRAM lines at the 2 MiB share): free ceilings
+  x1        0.0559 DRAM lines/row: at the frozen s4 CPU value 0.61 ns 0.91; at the s1-calibrated 8.78 ns 13.0 (not creditable under s4)
+  distinct  0.0840 DRAM lines/row: at the frozen s4 CPU value 0.61 ns 2.42; at the s1-calibrated 8.78 ns 34.8 (not creditable under s4)
+
+R4 2 MiB pages for worker scratch (replay DR_FRAMES=huge vs 4 KiB random frames)
+  x1        chase L2 misses/row saved +0.0360; removed +3.81 [+0.92, +5.01]
+  distinct  chase L2 misses/row saved +0.0038; removed -2.03 [-2.03, -0.02]

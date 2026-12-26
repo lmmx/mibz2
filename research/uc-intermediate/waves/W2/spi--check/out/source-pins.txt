@@ -1,0 +1,7 @@
+8f6261c6826c0db5e8bd9ed548b549e68cf4b1f22c1eeafeb48fc1d6b2cf86f3  /home/user/mibz2/research/uc-intermediate/waves/W2/spi-forest-kernel/kernel/src/main.rs
+f0cb84fd1a25e9497307d8beffbb01c168a1905eb91a9b0affce84a671b98647  /home/user/mibz2/research/uc-intermediate/waves/W2/spi-consumer/kernel/src/main.rs
+2294f2045874d2f899372fd021e2a7fb2ed9cf8a2cd3b08f3a3b69d8f698813e  /home/user/mibz2/research/uc-intermediate/waves/W2/spi-cell-kernel/kern/src/main.rs
+9396fde2340f5ebc66e809ff6d44d2404fba5e97a6d474e4830861b7d0b6dbe5  fk/src/main.rs
+1cf7b2d23a3245d4ac63d330ad80526571e7269b17b443c41e04be081af56370  fk2/src/main.rs
+c97de469df8739d5b36e17acddc66cc4f21253a0e7644fcfb1ec1ee45b3a3e03  ck/src/main.rs
+2294f2045874d2f899372fd021e2a7fb2ed9cf8a2cd3b08f3a3b69d8f698813e  cellk0/src/main.rs

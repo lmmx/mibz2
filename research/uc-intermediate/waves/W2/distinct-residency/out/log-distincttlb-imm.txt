@@ -1,0 +1,25 @@
+pass 0 block 0: plan 509051 fin 424929 entries
+pass 0 block 150: plan 476066 fin 413987 entries
+pass 0 block 300: plan 624177 fin 495130 entries
+pass 0 block 450: plan 509101 fin 403614 entries
+pass 0 block 600: plan 548713 fin 431463 entries
+pass 0 block 750: plan 516693 fin 432491 entries
+pass 0 block 900: plan 565289 fin 480195 entries
+pass 0 block 1050: plan 556198 fin 471178 entries
+pass 0 block 1200: plan 587596 fin 505338 entries
+pass 0 block 1350: plan 478852 fin 428168 entries
+pass 0 block 1500: plan 569745 fin 468779 entries
+pass 0 block 1650: plan 576151 fin 475441 entries
+pass 1 block 0: plan 509051 fin 424929 entries
+pass 1 block 150: plan 476066 fin 413987 entries
+pass 1 block 300: plan 624177 fin 495130 entries
+pass 1 block 450: plan 509101 fin 403614 entries
+pass 1 block 600: plan 548713 fin 431463 entries
+pass 1 block 750: plan 516693 fin 432491 entries
+pass 1 block 900: plan 565289 fin 480195 entries
+pass 1 block 1050: plan 556198 fin 471178 entries
+pass 1 block 1200: plan 587596 fin 505338 entries
+pass 1 block 1350: plan 478852 fin 428168 entries
+pass 1 block 1500: plan 569745 fin 468779 entries
+pass 1 block 1650: plan 576151 fin 475441 entries
+geometry TLB done

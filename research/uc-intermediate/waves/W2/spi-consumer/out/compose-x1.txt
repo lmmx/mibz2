@@ -1,0 +1,26 @@
+x1 0 V 31118 m 89874 X in R 0.0154 pieces 5253 piece walk 71412 D 2895
+x1 5 V 31133 m 99505 X in R 0.0184 pieces 5604 piece walk 75382 D 2906
+x1 10 V 31799 m 96864 X in R 0.0377 pieces 5078 piece walk 76206 D 3162
+x1 15 V 30950 m 100535 X in R 0.0196 pieces 5834 piece walk 79610 D 3016
+x1 20 V 30454 m 99793 X in R 0.0247 pieces 5984 piece walk 84560 D 3297
+x1 25 V 29942 m 141226 X in R 0.0547 pieces 7680 piece walk 120180 D 4754
+x1 30 V 31005 m 175783 X in R 0.0396 pieces 10864 piece walk 168197 D 6601
+x1 35 V 32054 m 75105 X in R 0.0214 pieces 4820 piece walk 70027 D 3080
+x1 40 V 29002 m 111813 X in R 0.0403 pieces 7387 piece walk 97457 D 4169
+x1 45 V 29505 m 92351 X in R 0.0134 pieces 6475 piece walk 80737 D 3575
+x1 50 V 29275 m 98997 X in R 0.0211 pieces 6405 piece walk 81729 D 3438
+x1 55 V 29196 m 107784 X in R 0.0342 pieces 7170 piece walk 93257 D 4115
+x1 60 V 31623 m 95113 X in R 0.0205 pieces 5472 piece walk 76053 D 2948
+x1 65 V 31748 m 91587 X in R 0.0164 pieces 5463 piece walk 75764 D 2951
+x1 70 V 32456 m 78264 X in R 0.0116 pieces 4580 piece walk 66672 D 2753
+x1 75 V 32061 m 88635 X in R 0.0163 pieces 5304 piece walk 71855 D 2861
+x1 80 V 31464 m 96466 X in R 0.0202 pieces 5644 piece walk 74867 D 2877
+x1 85 V 30375 m 156404 X in R 0.0305 pieces 7793 piece walk 125233 D 4424
+x1 90 V 30534 m 221139 X in R 0.1084 pieces 13258 piece walk 196837 D 7895
+x1 95 V 30466 m 170939 X in R 0.0297 pieces 9394 piece walk 141955 D 5057
+x1 100 V 29258 m 93546 X in R 0.0251 pieces 5555 piece walk 76323 D 2985
+x1 105 V 29246 m 96509 X in R 0.0303 pieces 5827 piece walk 78749 D 3158
+x1 110 V 28978 m 94682 X in R 0.0274 pieces 5887 piece walk 78553 D 3143
+x1 115 V 29051 m 85262 X in R 0.0143 pieces 5524 piece walk 74510 D 2993
+TOTAL {'V': 732693, 'm': 2658176, 'XinR': 21021, 'piece_walk': 2236125, 'word_walk': 1959688, 'pieces': 158255, 'D': 89053, 'notR_offset': 711672}
+X in R share 0.0287; Open visits per piece walk 14.130; per distinct word 22.006; induction walk / m 1.5785

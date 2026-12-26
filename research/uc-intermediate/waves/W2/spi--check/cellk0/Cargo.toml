@@ -1,0 +1,26 @@
+[package]
+name = "spi-check-cellk"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Isolated E1 kernel crate (no dependency on the main crate). Build with its own target dir:
+#   CARGO_TARGET_DIR=$PWD/target/chk cargo build --release --features g32           (checked indexing; exactness reference)
+#   CARGO_TARGET_DIR=$PWD/target/u   cargo build --release --features unchecked,g32 (E1 measurement variant)
+#   CARGO_TARGET_DIR=$PWD/target/s   cargo build --release --features stats,g32     (counters, checked)
+#   entry-point spacing G: default 16, g32 = 32, g64 = 64, g0 = none (k0 hint only)
+[features]
+g32 = []
+g64 = []
+g0 = []
+unchecked = []
+stats = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]

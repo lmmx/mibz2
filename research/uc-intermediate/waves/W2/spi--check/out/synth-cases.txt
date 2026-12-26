@@ -1,0 +1,20 @@
+case 1: n 4000 p 1000 r 4 psi-cycles 1000 :: periodic 'abc,'x1000: valid, 1000 psi cycles, every cycle holds X rows
+case 2: n 4000 p 0 r 2 psi-cycles 2000 :: periodic 'ab'x2000: valid, no separator, X = {p}, 2000 cycles
+case 3: n 5000 p 1234 r 1 psi-cycles 5000 :: one-byte alphabet 'a'x5000 (psi = identity: 5000 cycles)
+case 4: n 5000 p 17 r 1 psi-cycles 5000 :: one-byte alphabet ','x5000 (X = every row, psi = identity)
+case 5: n 150000 p 101229 r 126306 psi-cycles 1 :: valid 150,000 B block with one 70,000 B word (> MAXD 65,536)
+case 6: n 60000 p 56112 r 47746 psi-cycles 1 :: valid 60,000 B text with no ',' (V = 1, one 60,000 B word < MAXD)
+case 7: n 20000 p 5690 r 13257 psi-cycles 5 :: random L over 'ab,' with random p: not a block-sort output
+case 8: n 900000 p 37926 r 56932 psi-cycles 23 :: TRAIN x1 block 3, L[352067] 34 -> 35 (one corrupt byte)
+case 9: n 900000 p 37926 r 56931 psi-cycles 16 :: TRAIN x1 block 3, L[235] <-> L[298863] swapped (bytes 100, 36)
+case 10: n 900000 p 0 r 56930 psi-cycles 1 :: TRAIN x1 block 3 with p = 0 (valid edge: a rotation of T)
+case 11: n 900000 p 899999 r 56930 psi-cycles 1 :: TRAIN x1 block 3 with p = n - 1
+case 12: n 900000 p 900000 r 56930 psi-cycles 1 :: TRAIN x1 block 3 with p = n (invalid primary)
+case 13: n 1 p 0 r 1 psi-cycles 1 :: n = 1, L = ','
+case 14: n 2 p 0 r 2 psi-cycles 1 :: n = 2, L = 'a,', p = 0
+case 15: n 30007 p 20991 r 26388 psi-cycles 1 :: valid text with a run of 8 commas (G1* refusal expected)
+case 16: n 40000 p 29275 r 6431 psi-cycles 1 :: valid text with RLE1 quartets and count bytes inside words (edit path)
+case 17: n 60028 p 37947 r 21667 psi-cycles 1 :: valid text: a 900 B word visited 40 times (LONG > 64 B path) plus short words
+case 18: n 300000 p 0 r 288374 psi-cycles 1 :: valid 300,000 B text, ',' every 40,000 B (V = 9, words ~40 KB)
+case 19: n 900000 p 37926 r 56930 psi-cycles 23 :: TRAIN x1 block 3, L[389] -> ',' (adds an X row; corrupt)
+case 20: n 100000 p 63797 r 99621 psi-cycles 1 :: valid 100,000 B uniform random bytes (r ~ n; Open's r/n admission would refuse)

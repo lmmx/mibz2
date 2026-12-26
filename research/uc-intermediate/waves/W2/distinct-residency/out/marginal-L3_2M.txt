@@ -1,0 +1,10 @@
+[central] linear fit all 36: E = -117,043 + 1.029 m ns/blk; m > 150K only (24 blks): slope 1.197 ns/row; capacity fit chase misses/blk = 0.766 m - 42,548: marginal miss 0.766 vs x1 average 0.390 -> chase marginal excess 0.701 ns/row
+    Body A distinct net at p = 1.029: +2.24 x1-eq ms
+    Body A distinct net at p = 1.197: +1.71 x1-eq ms
+[lo] linear fit all 36: E = -36,848 + 0.324 m ns/blk; m > 150K only (24 blks): slope 0.382 ns/row; capacity fit chase misses/blk = 0.766 m - 42,548: marginal miss 0.766 vs x1 average 0.391 -> chase marginal excess 0.307 ns/row
+    Body A distinct net at p = 0.324: +4.47 x1-eq ms
+    Body A distinct net at p = 0.382: +4.29 x1-eq ms
+[hi] linear fit all 36: E = -169,339 + 1.490 m ns/blk; m > 150K only (24 blks): slope 1.766 ns/row; capacity fit chase misses/blk = 0.766 m - 42,548: marginal miss 0.766 vs x1 average 0.390 -> chase marginal excess 1.170 ns/row
+    Body A distinct net at p = 1.490: +0.79 x1-eq ms
+    Body A distinct net at p = 1.766: -0.08 x1-eq ms
+Body A flip point: p* = 1.741 ns per added row

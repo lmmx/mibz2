@@ -1,0 +1,11 @@
+# E1 Cachegrind summaries (cgsum.py), build: kern features unchecked,g32; geometry I1/D1 32768,8,64; LL 262144,4,64 and 2097152,16,64
+# TRAIN x1 ords 17 99 76 47 (one rep each, steady state = (reps3 - reps1)/2)
+t4: blocks 4, cells 411279 (102820/blk), runs 226063 (56516/blk); per-rep steady state
+  pre (P1+P3+P4)   per run: Ir  104.14  D1m  1.029 (rd 0.736)  L2m  0.935 (rd 0.652)  L3m 0.0623  Bcm  0.346  =>  15.03 ns/run [issue 5.33 d1 1.37 l2 4.16 l3 2.90 br 1.26]  block   849.2 us
+  ii constructor   per cell: Ir  143.52  D1m  2.325 (rd 1.437)  L2m  1.278 (rd 0.955)  L3m 0.0204  Bcm  0.533  =>  19.02 ns/cell [issue 7.35 d1 3.09 l2 5.69 l3 0.95 br 1.94]  block  1955.9 us
+  iii constructor  per cell: Ir  153.61  D1m  1.053 (rd 0.998)  L2m  0.605 (rd 0.560)  L3m 0.0050  Bcm  0.323  =>  13.37 ns/cell [issue 7.87 d1 1.40 l2 2.69 l3 0.23 br 1.18]  block  1374.6 us
+# distinct DEV ord 2150
+d1: blocks 1, cells 274869 (274869/blk), runs 126353 (126353/blk); per-rep steady state
+  pre (P1+P3+P4)   per run: Ir   99.68  D1m  1.017 (rd 0.742)  L2m  0.956 (rd 0.688)  L3m 0.5916  Bcm  0.313  =>  39.39 ns/run [issue 5.11 d1 1.35 l2 4.25 l3 27.54 br 1.14]  block  4977.6 us
+  ii constructor   per cell: Ir  142.23  D1m  2.436 (rd 1.482)  L2m  1.632 (rd 1.122)  L3m 0.2465  Bcm  0.536  =>  31.22 ns/cell [issue 7.29 d1 3.24 l2 7.26 l3 11.47 br 1.96]  block  8580.8 us
+  iii constructor  per cell: Ir  155.00  D1m  0.949 (rd 0.894)  L2m  0.646 (rd 0.604)  L3m 0.1226  Bcm  0.405  =>  19.26 ns/cell [issue 7.94 d1 1.26 l2 2.87 l3 5.71 br 1.48]  block  5294.4 us

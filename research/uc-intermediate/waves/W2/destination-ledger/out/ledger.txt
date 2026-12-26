@@ -1,0 +1,240 @@
+
+== A. destination arithmetic
+gap 108.8 (single, 0.385) .. 130.1 (composed, 0.322) ms x1; with c=0.88: 123.6 .. 147.8 priced saving
+lane pool 137.12 [130.92, 143.32]; non-lane 171.29; stage sum 308.41 (s1 states total ~300-306: the rows over-sum by 5.4)
+  basis total 303: T_dest = 194.2 (single) / 172.9 (composed); minus fixed output path 90.14 -> 104.1 / 82.8 for magic+Huffman+front+lane+other (today 212.9)
+  basis stage sum: T_dest = 199.6 (single) / 178.3 (composed); minus fixed output path 90.14 -> 109.5 / 88.2 for magic+Huffman+front+lane+other (today 218.3)
+
+== B. per-stage floors (x1 ms): today, floor, class
+  magic scan                                           today    3.60  floor    0.00  [modelled] fusable DRAM-bound scan; paper ceiling 3.60 (prior)
+  scan + Huffman                                       today   38.55  floor   17.86  [modelled] hard chain 3.49 cyc/sym x 24.98 M syms (i9-floors; plausible 4.525 cyc -> 23.16)
+  MTF/RLE2                                             today       -  floor   14.89  [modelled] p5 RThroughput 4.45 cyc/run x 16.33 M runs
+  Pass 1 thin path                                     today       -  floor   13.28  [modelled] llvm-mca 3.97 cyc/run
+  front non-queue (MTF+Pass1 after #3940)              today   32.00  floor   28.16  [modelled] sum of the two hard floors; plausible floors 22.48 + 17.39 = 39.87
+  constructor, Open frame                              today   42.00  floor   19.18  [proved count x modelled price] R4 d_2 x step floor 5.327 + strips x 7.785 + maximal bands x 5.921
+  constructor, Open frame at MEASURED prices           today   42.00  floor   28.94  [proved count x measured price] d_2 x 6.8 + strips x 11.54 + maximal bands x 13.0
+  constructor, any cell-processing frame               today       -  floor   13.02  [proved count (I2/N1) x measured price] events >= r x cheapest measured per-run op (thin run in a vector pass 0.86)
+  constructor, cell frame at measured random-event price today       -  floor  272.08  [measured (W2 E1)] 1.838 r events x 9.52 ns (forest dfs) ; cell kernel 13.37 -> 382
+  consumer, inline-only tours                          today   85.12  floor   25.64  [proved count x model price] R1 A1 V >= n/16 = 13.11 M x 1.956 ns (removed-visit value, wiring kept)
+  consumer, Open frame at modelled floors              today   85.12  floor   55.55  [modelled] wiring 5.72 + tape 3 + chase 24.78 + spell 4.05 cyc/row
+  consumer, copy decoders (K)                          today       -  floor   42.00  [VM-measured (E2: may only reject)] P11.2 K 42.0-47.3 incl. RLE1+CRC; minus today's 16.38 RLE1+CRC -> delta 25.6-30.9
+  resume acquisition, copy decoders                    today       -  floor   12.73  [proved count x model price] R10 RS-mem >= 1.643 probes a phrase x 1.33 (L2 with MLP)
+  first touch (fresh 4 KiB pages)                      today   70.20  floor   70.20  [measured (E3)] 218,452 faults x4 x 5,308 cycles
+  CRC                                                  today   12.75  floor    9.40  [modelled] Skylake p5 settle-crc 14 cyc / 64 B
+  RLE1 + stores                                        today    7.19  floor    7.19  [measured] byte-proportional
+  output path vs sequential DRAM write                 today  121.64  floor  129.93  [measured (E3)] 209.7 MB x 0.6196 ns/B = 129.9 (MODEL s3.4)
+
+== C. non-lane in-scope saving assumptions (x1 ms)
+    4.00  realistic (prior STOP realistic: FJ1 0.7, MTF 1.88, Huffman 0-2.9, magic/CRC/sched 0)
+   27.80  disjoint ceilings (front 7.8 at hard floors, Huffman 9.0, magic 3.6, CRC 4.9, scheduling 2.5)
+   31.48  hard floors (every non-lane non-output stage at its section-B modelled floor)
+   47.91  generous (overlapping paper ceilings: Huffman 9.0 + magic 3.6 + MTF 8.53 + FJ1 11.1 + format 8.28 + sched 2.5 + CRC 4.9)
+
+== D. lane residual budget R = pool - (need - nonlane) at four corners
+  non-lane assumption       A gap 108.8, c 1    B gap 108.8 / 0.88      C gap 130.1, c 1    D gap 130.1 / 0.88
+  realistic               32.3 (2.13 ns/run)    17.5 (1.15 ns/run)    11.0 (0.73 ns/run)    -6.7 (-0.44 ns/run)
+  disjoint ceilings       56.1 (3.71 ns/run)    41.3 (2.73 ns/run)    34.8 (2.30 ns/run)    17.1 (1.13 ns/run)
+  hard floors             59.8 (3.95 ns/run)    45.0 (2.97 ns/run)    38.5 (2.54 ns/run)    20.8 (1.37 ns/run)
+  generous                76.2 (5.03 ns/run)    61.4 (4.05 ns/run)    54.9 (3.63 ns/run)    37.2 (2.46 ns/run)
+  today's lane per run: 9.06 ns; per visit 5.16 ns
+
+== E. lane frames: residual lane cost (construction + consumption, all lane stages), x1 ms
+     137.1 [ 130.9,  143.3]  Open today
+            fits corners (non-lane r/d/h/g x A-D): none
+      82.7 [  82.7,   82.7]  Open frame, every lane stage at modelled floor (R4 d_2, maximal bands)
+            fits corners (non-lane r/d/h/g x A-D): none
+      54.6 [  54.6,   54.6]  Open constructor floor + R1 minimum visits at floor consumer price
+            fits corners (non-lane r/d/h/g x A-D): Ad Ag Bg Cg Ah
+      84.5 [  63.0,   96.0]  SPI(',') free constructor, checked consumer (W2 spi-consumer +52.62 [41.10, 74.14])
+            fits corners (non-lane r/d/h/g x A-D): none
+      75.7 [  75.7,   75.7]  SPI(',') free constructor, W1 consumer (+61.4)
+            fits corners (non-lane r/d/h/g x A-D): Ag
+     136.0 [ 136.0,  136.0]  SPI(',') forest zero-mispredict floor 85.7 all-in (W2), checked consumer
+            fits corners (non-lane r/d/h/g x A-D): none
+      28.3 [  25.6,   30.9]  F2 greedy LZ77, free acquisition (K delta 25.6-30.9, queue removed)
+            fits corners (non-lane r/d/h/g x A-D): Ad Bd Cd Ag Bg Cg Dg Ah Bh Ch Ar
+      41.0 [  38.3,   43.6]  F2 + R10 resume floor (z x 1.643 x 1.33)
+            fits corners (non-lane r/d/h/g x A-D): Ad Bd Ag Bg Cg Ah Bh
+      58.8 [  55.7,   61.9]  F2 anchored parse (1.154 z) + R10 resume + 1 L2 source probe, free length
+            fits corners (non-lane r/d/h/g x A-D): Ag Bg Ah
+      67.7 [  64.7,   70.8]  F2 anchored + R10 + 2 L2 probes (bit-vector + time table), free length
+            fits corners (non-lane r/d/h/g x A-D): Ag
+    1633.1 [1633.1, 1633.1]  F2 with measured BWT source discovery 276 ns/copy
+            fits corners (non-lane r/d/h/g x A-D): none
+      45.0 [  42.3,   47.6]  F2 greedy LZ77, free acquisition (K delta 25.6-30.9, queue removed) [rule-4 basis]
+            fits corners (non-lane r/d/h/g x A-D): Ad Ag Bg Cg Ah
+      57.7 [  55.0,   60.3]  F2 + R10 resume floor (z x 1.643 x 1.33) [rule-4 basis]
+            fits corners (non-lane r/d/h/g x A-D): Ag Bg Ah
+      75.5 [  72.4,   78.6]  F2 anchored parse (1.154 z) + R10 resume + 1 L2 source probe, free length [rule-4 basis]
+            fits corners (non-lane r/d/h/g x A-D): Ag
+      84.4 [  81.4,   87.5]  F2 anchored + R10 + 2 L2 probes (bit-vector + time table), free length [rule-4 basis]
+            fits corners (non-lane r/d/h/g x A-D): none
+  rule-4 remainder kept by a copy lane: 16.70 ms x1
+
+== E2. Open-like frames: visits allowed per corner, constructor at its R4 floor (19.18 + queue 8)
+  non-lane disjoint   corner A: V <=  13.84 M = 0.521 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane disjoint   corner B: V <=   6.74 M = 0.254 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane disjoint   corner C: V <=   3.66 M = 0.138 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane disjoint   corner D: V <=  -4.83 M = -0.182 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane generous   corner A: V <=  23.46 M = 0.883 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane generous   corner B: V <=  16.36 M = 0.616 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane generous   corner C: V <=  13.28 M = 0.500 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane generous   corner D: V <=   4.79 M = 0.180 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane hard       corner A: V <=  15.60 M = 0.587 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane hard       corner B: V <=   8.50 M = 0.320 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane hard       corner C: V <=   5.42 M = 0.204 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane hard       corner D: V <=  -3.07 M = -0.115 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane realistic  corner A: V <=   2.46 M = 0.092 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane realistic  corner B: V <=  -4.64 M = -0.175 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane realistic  corner C: V <=  -7.72 M = -0.291 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+  non-lane realistic  corner D: V <= -16.21 M = -0.610 m (R1 inline floor n/16 = 0.493 m; per-visit floor price 2.091 ns)
+
+== F. F2 acquisition budget per phrase (length + source + resume), ns, central K
+  non-lane disjoint   corner A: acquisition <=    27.8 ms =   4.78 ns/phrase greedy,   3.12 anchored | rule-4:    11.1 ms =   1.91 greedy,   0.63 anchored
+  non-lane disjoint   corner B: acquisition <=    13.0 ms =   2.23 ns/phrase greedy,   0.91 anchored | rule-4:    -3.7 ms =  -0.63 greedy,  -1.57 anchored
+  non-lane disjoint   corner C: acquisition <=     6.6 ms =   1.13 ns/phrase greedy,  -0.05 anchored | rule-4:   -10.1 ms =  -1.74 greedy,  -2.53 anchored
+  non-lane disjoint   corner D: acquisition <=   -11.2 ms =  -1.92 ns/phrase greedy,  -2.69 anchored | rule-4:   -27.9 ms =  -4.79 greedy,  -5.17 anchored
+  non-lane generous   corner A: acquisition <=    48.0 ms =   8.23 ns/phrase greedy,   6.11 anchored | rule-4:    31.3 ms =   5.37 greedy,   3.62 anchored
+  non-lane generous   corner B: acquisition <=    33.1 ms =   5.69 ns/phrase greedy,   3.90 anchored | rule-4:    16.4 ms =   2.82 greedy,   1.42 anchored
+  non-lane generous   corner C: acquisition <=    26.7 ms =   4.58 ns/phrase greedy,   2.94 anchored | rule-4:    10.0 ms =   1.71 greedy,   0.46 anchored
+  non-lane generous   corner D: acquisition <=     8.9 ms =   1.53 ns/phrase greedy,   0.30 anchored | rule-4:    -7.8 ms =  -1.33 greedy,  -2.18 anchored
+  non-lane hard       corner A: acquisition <=    31.5 ms =   5.41 ns/phrase greedy,   3.66 anchored | rule-4:    14.8 ms =   2.54 greedy,   1.18 anchored
+  non-lane hard       corner B: acquisition <=    16.7 ms =   2.86 ns/phrase greedy,   1.46 anchored | rule-4:    -0.0 ms =  -0.00 greedy,  -1.03 anchored
+  non-lane hard       corner C: acquisition <=    10.2 ms =   1.76 ns/phrase greedy,   0.50 anchored | rule-4:    -6.5 ms =  -1.11 greedy,  -1.99 anchored
+  non-lane hard       corner D: acquisition <=    -7.5 ms =  -1.29 ns/phrase greedy,  -2.14 anchored | rule-4:   -24.2 ms =  -4.16 greedy,  -4.63 anchored
+  non-lane realistic  corner A: acquisition <=     4.0 ms =   0.69 ns/phrase greedy,  -0.42 anchored | rule-4:   -12.7 ms =  -2.17 greedy,  -2.91 anchored
+  non-lane realistic  corner B: acquisition <=   -10.8 ms =  -1.85 ns/phrase greedy,  -2.63 anchored | rule-4:   -27.5 ms =  -4.72 greedy,  -5.11 anchored
+  non-lane realistic  corner C: acquisition <=   -17.2 ms =  -2.96 ns/phrase greedy,  -3.59 anchored | rule-4:   -33.9 ms =  -5.83 greedy,  -6.07 anchored
+  non-lane realistic  corner D: acquisition <=   -35.0 ms =  -6.01 ns/phrase greedy,  -6.23 anchored | rule-4:   -51.7 ms =  -8.87 greedy,  -8.71 anchored
+  floors: R10 resume 2.19; + 1 L2 source probe 3.52; + 2 probes 4.85; measured BWT discovery 276
+  bar condition (F2 alone): acquisition <= 99.1 ms = 17.0 ns/phrase; rule-4 82.3 ms = 14.1 ns/phrase
+
+== G. SPI composition target (W1 numbers, then W2 checked)
+  W1 free-constructor ceiling 61.4: bar -> constructor (cells+trie+dict) <= 51.6 ms = 1.81 ns/cell
+     non-lane disjoint   corner A: lane saving needed   81.0 -> constructor <=   -19.6 ms ( -0.69 ns/cell)
+     non-lane disjoint   corner B: lane saving needed   95.8 -> constructor <=   -34.4 ms ( -1.21 ns/cell)
+     non-lane disjoint   corner C: lane saving needed  102.3 -> constructor <=   -40.9 ms ( -1.43 ns/cell)
+     non-lane disjoint   corner D: lane saving needed  120.0 -> constructor <=   -58.6 ms ( -2.05 ns/cell)
+     non-lane generous   corner A: lane saving needed   60.9 -> constructor <=     0.5 ms (  0.02 ns/cell)
+     non-lane generous   corner B: lane saving needed   75.7 -> constructor <=   -14.3 ms ( -0.50 ns/cell)
+     non-lane generous   corner C: lane saving needed   82.2 -> constructor <=   -20.8 ms ( -0.73 ns/cell)
+     non-lane generous   corner D: lane saving needed   99.9 -> constructor <=   -38.5 ms ( -1.35 ns/cell)
+     non-lane hard       corner A: lane saving needed   77.3 -> constructor <=   -15.9 ms ( -0.56 ns/cell)
+     non-lane hard       corner B: lane saving needed   92.2 -> constructor <=   -30.8 ms ( -1.08 ns/cell)
+     non-lane hard       corner C: lane saving needed   98.6 -> constructor <=   -37.2 ms ( -1.30 ns/cell)
+     non-lane hard       corner D: lane saving needed  116.4 -> constructor <=   -55.0 ms ( -1.92 ns/cell)
+     non-lane realistic  corner A: lane saving needed  104.8 -> constructor <=   -43.4 ms ( -1.52 ns/cell)
+     non-lane realistic  corner B: lane saving needed  119.6 -> constructor <=   -58.2 ms ( -2.04 ns/cell)
+     non-lane realistic  corner C: lane saving needed  126.1 -> constructor <=   -64.7 ms ( -2.26 ns/cell)
+     non-lane realistic  corner D: lane saving needed  143.8 -> constructor <=   -82.4 ms ( -2.88 ns/cell)
+  W2 checked 52.62: bar -> constructor (cells+trie+dict) <= 42.8 ms = 1.50 ns/cell
+     non-lane disjoint   corner A: lane saving needed   81.0 -> constructor <=   -28.4 ms ( -0.99 ns/cell)
+     non-lane disjoint   corner B: lane saving needed   95.8 -> constructor <=   -43.2 ms ( -1.51 ns/cell)
+     non-lane disjoint   corner C: lane saving needed  102.3 -> constructor <=   -49.7 ms ( -1.74 ns/cell)
+     non-lane disjoint   corner D: lane saving needed  120.0 -> constructor <=   -67.4 ms ( -2.36 ns/cell)
+     non-lane generous   corner A: lane saving needed   60.9 -> constructor <=    -8.3 ms ( -0.29 ns/cell)
+     non-lane generous   corner B: lane saving needed   75.7 -> constructor <=   -23.1 ms ( -0.81 ns/cell)
+     non-lane generous   corner C: lane saving needed   82.2 -> constructor <=   -29.6 ms ( -1.03 ns/cell)
+     non-lane generous   corner D: lane saving needed   99.9 -> constructor <=   -47.3 ms ( -1.66 ns/cell)
+     non-lane hard       corner A: lane saving needed   77.3 -> constructor <=   -24.7 ms ( -0.86 ns/cell)
+     non-lane hard       corner B: lane saving needed   92.2 -> constructor <=   -39.5 ms ( -1.38 ns/cell)
+     non-lane hard       corner C: lane saving needed   98.6 -> constructor <=   -46.0 ms ( -1.61 ns/cell)
+     non-lane hard       corner D: lane saving needed  116.4 -> constructor <=   -63.7 ms ( -2.23 ns/cell)
+     non-lane realistic  corner A: lane saving needed  104.8 -> constructor <=   -52.2 ms ( -1.83 ns/cell)
+     non-lane realistic  corner B: lane saving needed  119.6 -> constructor <=   -67.0 ms ( -2.35 ns/cell)
+     non-lane realistic  corner C: lane saving needed  126.1 -> constructor <=   -73.5 ms ( -2.57 ns/cell)
+     non-lane realistic  corner D: lane saving needed  143.8 -> constructor <=   -91.2 ms ( -3.19 ns/cell)
+  W2 measured: cell kernel K-iii 13.37 ns/cell (615.8 ms), idealised floor 3.85 [2.51, 7.63]; forest dfs 9.52 ns/event + merge 5.06 ns/run (355.0 ms), zero-mispredict floor 85.7 ms
+
+== H. owner levers (not campaign scope) and combinations
+  lane                    non-lane    owner                     sum   x0.88  reaches
+  F2 free                 realistic   none                     112.9   99.3  A
+  F2 free                 realistic   page 16-64 KiB folios    150.8  132.7  ABCD
+  F2 free                 realistic   SMT first-touch helpers  160.6  141.3  ABCD
+  F2 free                 realistic   reused output            183.1  161.1  ABCD
+  F2 free                 disjoint    none                     136.7  120.3  ABC
+  F2 free                 disjoint    page 16-64 KiB folios    174.6  153.6  ABCD
+  F2 free                 disjoint    SMT first-touch helpers  184.4  162.3  ABCD
+  F2 free                 disjoint    reused output            206.9  182.0  ABCD
+  F2 free                 hard        none                     140.3  123.5  ABC
+  F2 free                 hard        page 16-64 KiB folios    178.2  156.8  ABCD
+  F2 free                 hard        SMT first-touch helpers  188.1  165.5  ABCD
+  F2 free                 hard        reused output            210.5  185.3  ABCD
+  F2 free                 generous    none                     156.8  137.9  ABCD
+  F2 free                 generous    page 16-64 KiB folios    194.7  171.3  ABCD
+  F2 free                 generous    SMT first-touch helpers  204.5  180.0  ABCD
+  F2 free                 generous    reused output            227.0  199.7  ABCD
+  F2 anchored 1-probe     realistic   none                      82.3   72.4  -
+  F2 anchored 1-probe     realistic   reused output            152.5  134.2  ABCD
+  F2 anchored 1-probe     disjoint    none                     106.1   93.4  -
+  F2 anchored 1-probe     disjoint    reused output            176.3  155.2  ABCD
+  F2 anchored 1-probe     hard        none                     109.8   96.6  A
+  F2 anchored 1-probe     hard        reused output            180.0  158.4  ABCD
+  F2 anchored 1-probe     generous    none                     126.2  111.1  AB
+  F2 anchored 1-probe     generous    reused output            196.4  172.9  ABCD
+  F2 free rule-4          realistic   none                      96.1   84.6  -
+  F2 free rule-4          realistic   reused output            166.3  146.4  ABCD
+  F2 free rule-4          disjoint    none                     119.9  105.6  A
+  F2 free rule-4          disjoint    reused output            190.1  167.3  ABCD
+  F2 free rule-4          hard        none                     123.6  108.8  A
+  F2 free rule-4          hard        reused output            193.8  170.6  ABCD
+  F2 free rule-4          generous    none                     140.1  123.3  ABC
+  F2 free rule-4          generous    reused output            210.3  185.0  ABCD
+  F2 R10 rule-4           realistic   none                      83.4   73.4  -
+  F2 R10 rule-4           realistic   reused output            153.6  135.2  ABCD
+  F2 R10 rule-4           disjoint    none                     107.2   94.4  -
+  F2 R10 rule-4           disjoint    reused output            177.4  156.1  ABCD
+  F2 R10 rule-4           hard        none                     110.9   97.6  A
+  F2 R10 rule-4           hard        reused output            181.1  159.4  ABCD
+  F2 R10 rule-4           generous    none                     127.3  112.1  AB
+  F2 R10 rule-4           generous    reused output            197.5  173.8  ABCD
+  SPI free (checked)      realistic   none                      56.6   49.8  -
+  SPI free (checked)      realistic   reused output            126.8  111.6  AB
+  SPI free (checked)      disjoint    none                      80.4   70.8  -
+  SPI free (checked)      disjoint    reused output            150.6  132.5  ABCD
+  SPI free (checked)      hard        none                      84.1   74.0  -
+  SPI free (checked)      hard        reused output            154.3  135.8  ABCD
+  SPI free (checked)      generous    none                     100.5   88.5  -
+  SPI free (checked)      generous    reused output            170.7  150.2  ABCD
+  Open floors             realistic   none                      58.4   51.4  -
+  Open floors             realistic   reused output            128.6  113.2  AB
+  Open floors             disjoint    none                      82.2   72.3  -
+  Open floors             disjoint    reused output            152.4  134.1  ABCD
+  Open floors             hard        none                      85.9   75.6  -
+  Open floors             hard        reused output            156.1  137.3  ABCD
+  Open floors             generous    none                     102.3   90.0  -
+  Open floors             generous    reused output            172.5  151.8  ABCD
+  measured lane bodies (W realistic   none                       9.7    8.6  -
+  measured lane bodies (W realistic   reused output             79.9   70.3  -
+  measured lane bodies (W disjoint    none                      33.5   29.5  -
+  measured lane bodies (W disjoint    reused output            103.7   91.3  -
+  measured lane bodies (W hard        none                      37.2   32.7  -
+  measured lane bodies (W hard        reused output            107.4   94.5  -
+  measured lane bodies (W generous    none                      53.6   47.2  -
+  measured lane bodies (W generous    reused output            123.8  109.0  AB
+  none                    realistic   none                       4.0    3.5  -
+  none                    realistic   page 16-64 KiB folios     41.9   36.9  -
+  none                    realistic   SMT first-touch helpers   51.8   45.5  -
+  none                    realistic   reused output             74.2   65.3  -
+  none                    disjoint    none                      27.8   24.5  -
+  none                    disjoint    page 16-64 KiB folios     65.7   57.8  -
+  none                    disjoint    SMT first-touch helpers   75.5   66.5  -
+  none                    disjoint    reused output             98.0   86.2  -
+  none                    hard        none                      31.5   27.7  -
+  none                    hard        page 16-64 KiB folios     69.4   61.1  -
+  none                    hard        SMT first-touch helpers   79.2   69.7  -
+  none                    hard        reused output            101.7   89.5  -
+  none                    generous    none                      47.9   42.2  -
+  none                    generous    page 16-64 KiB folios     85.8   75.5  -
+  none                    generous    SMT first-touch helpers   95.7   84.2  -
+  none                    generous    reused output            118.1  103.9  A
+
+== I. traffic and the fault-traffic coupling (reported separately, UNKNOWN transfer)
+  B 3.390 B/B -> 33.90 GB/s at the destination; vs today 25.45: +8.45 GB/s -> first-touch penalty  +6.1 .. +14.9 ms x1
+  B 3.390 B/B -> 33.90 GB/s at the destination; vs today 27.5: +6.40 GB/s -> first-touch penalty  +4.7 .. +11.3 ms x1
+  B 2.880 B/B -> 28.80 GB/s at the destination; vs today 25.45: +3.35 GB/s -> first-touch penalty  +2.4 ..  +5.9 ms x1
+  B 2.880 B/B -> 28.80 GB/s at the destination; vs today 27.5: +1.30 GB/s -> first-touch penalty  +0.9 ..  +2.3 ms x1
+  B 2.730 B/B -> 27.30 GB/s at the destination; vs today 25.45: +1.85 GB/s -> first-touch penalty  +1.3 ..  +3.3 ms x1
+  B 2.730 B/B -> 27.30 GB/s at the destination; vs today 27.5: -0.20 GB/s -> first-touch penalty  -0.1 ..  -0.4 ms x1
+  B 2.545 B/B -> 25.45 GB/s at the destination; vs today 25.45: +0.00 GB/s -> first-touch penalty  +0.0 ..  +0.0 ms x1
+  B 2.545 B/B -> 25.45 GB/s at the destination; vs today 27.5: -2.05 GB/s -> first-touch penalty  -1.5 ..  -3.6 ms x1

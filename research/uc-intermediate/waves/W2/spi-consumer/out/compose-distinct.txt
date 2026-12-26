@@ -1,0 +1,8 @@
+distinct 0 V 31329 m 186731 X in R 0.1185 pieces 11990 piece walk 164424 D 6971
+distinct 500 V 31565 m 197560 X in R 0.1202 pieces 13384 piece walk 175271 D 6764
+distinct 1000 V 31658 m 225966 X in R 0.1666 pieces 14892 piece walk 205689 D 8074
+distinct 1500 V 30297 m 208603 X in R 0.1263 pieces 13398 piece walk 198825 D 7468
+distinct 2000 V 28850 m 157831 X in R 0.1082 pieces 10934 piece walk 129289 D 5418
+distinct 2500 V 30753 m 204791 X in R 0.1284 pieces 12191 piece walk 169165 D 6399
+TOTAL {'V': 184452, 'm': 1181482, 'XinR': 23677, 'piece_walk': 1042663, 'word_walk': 860723, 'pieces': 76789, 'D': 41094, 'notR_offset': 160775}
+X in R share 0.1284; Open visits per piece walk 13.578; per distinct word 20.945; induction walk / m 1.6110

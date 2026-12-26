@@ -1,0 +1,582 @@
+{
+"tag": "open-cold-L2-train",
+"mode": "open",
+"temp": "cold",
+"ll": "L2",
+"split": "train",
+"cmd": "MALLOC_MMAP_THRESHOLD_=131072 valgrind --tool=cachegrind --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 --cachegrind-out-file=/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/cg/open-cold-L2-train.out /home/user/mibz2/research/uc-intermediate/waves/W2/spi-consumer/kernel/target/release/spi-consumer-kernel open --cold /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-0.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-5.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-10.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-15.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-20.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-25.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-30.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-35.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-40.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-45.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-50.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-55.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-60.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-65.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-70.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-75.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-80.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-85.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-90.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-95.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-100.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-105.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-110.opn /tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-115.opn",
+"stages": {
+"rle1": {
+"Ir": 0,
+"I1mr": 0,
+"ILmr": 0,
+"Dr": 0,
+"D1mr": 0,
+"DLmr": 0,
+"Dw": 0,
+"D1mw": 0,
+"DLmw": 0,
+"Bc": 0,
+"Bcm": 0,
+"Bi": 0,
+"Bim": 0
+},
+"wire": {
+"Ir": 10010766,
+"I1mr": 461,
+"ILmr": 461,
+"Dr": 2400274,
+"D1mr": 105781,
+"DLmr": 99306,
+"Dw": 1059988,
+"D1mw": 188822,
+"DLmw": 175145,
+"Bc": 1203450,
+"Bcm": 104065,
+"Bi": 0,
+"Bim": 0
+},
+"chase": {
+"Ir": 23619208,
+"I1mr": 1121,
+"ILmr": 1121,
+"Dr": 4811669,
+"D1mr": 2372714,
+"DLmr": 896066,
+"Dw": 4196242,
+"D1mw": 122060,
+"DLmw": 88635,
+"Bc": 1383658,
+"Bcm": 42213,
+"Bi": 2526,
+"Bim": 66
+},
+"emit": {
+"Ir": 41457381,
+"I1mr": 453,
+"ILmr": 453,
+"Dr": 10319706,
+"D1mr": 335013,
+"DLmr": 124489,
+"Dw": 3654747,
+"D1mw": 336483,
+"DLmw": 336483,
+"Bc": 6609704,
+"Bcm": 293904,
+"Bi": 8463,
+"Bim": 2
+},
+"evict": {
+"Ir": 62914745,
+"I1mr": 48,
+"ILmr": 48,
+"Dr": 6291482,
+"D1mr": 6291481,
+"DLmr": 6291481,
+"Dw": 6291457,
+"D1mw": 0,
+"DLmw": 0,
+"Bc": 12582939,
+"Bcm": 53,
+"Bi": 0,
+"Bim": 0
+},
+"other": {
+"Ir": 650955018,
+"I1mr": 10835,
+"ILmr": 10811,
+"Dr": 155641402,
+"D1mr": 1961273,
+"DLmr": 1913090,
+"Dw": 51410784,
+"D1mw": 671979,
+"DLmw": 660871,
+"Bc": 95090561,
+"Bcm": 432757,
+"Bi": 9245,
+"Bim": 1084
+}
+},
+"blocks": [
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-0.opn",
+"exact": true,
+"len": 900000,
+"crc": 3567409756,
+"m": 89874,
+"bits": 17,
+"bands": 2201,
+"aa": 109,
+"D": 1351,
+"pages": 394,
+"n": 899931,
+"vm_us": [
+10969,
+19094,
+15820
+],
+"vm_total_us": 159125
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-5.opn",
+"exact": true,
+"len": 899966,
+"crc": 1752233900,
+"m": 99505,
+"bits": 17,
+"bands": 2528,
+"aa": 116,
+"D": 1540,
+"pages": 439,
+"n": 900000,
+"vm_us": [
+2410,
+6966,
+9705
+],
+"vm_total_us": 79089
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-10.opn",
+"exact": true,
+"len": 899959,
+"crc": 4283893746,
+"m": 96864,
+"bits": 17,
+"bands": 2267,
+"aa": 102,
+"D": 1443,
+"pages": 430,
+"n": 900000,
+"vm_us": [
+5494,
+15953,
+20567
+],
+"vm_total_us": 181978
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-15.opn",
+"exact": true,
+"len": 900000,
+"crc": 3355867041,
+"m": 100535,
+"bits": 17,
+"bands": 2592,
+"aa": 110,
+"D": 1555,
+"pages": 446,
+"n": 899939,
+"vm_us": [
+2440,
+6984,
+9676
+],
+"vm_total_us": 77679
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-20.opn",
+"exact": true,
+"len": 900000,
+"crc": 3551419502,
+"m": 99793,
+"bits": 17,
+"bands": 3026,
+"aa": 154,
+"D": 1895,
+"pages": 443,
+"n": 899976,
+"vm_us": [
+2689,
+6828,
+9524
+],
+"vm_total_us": 77300
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-25.opn",
+"exact": true,
+"len": 899921,
+"crc": 3977354134,
+"m": 141226,
+"bits": 18,
+"bands": 3142,
+"aa": 130,
+"D": 1995,
+"pages": 598,
+"n": 900000,
+"vm_us": [
+3270,
+21672,
+12304
+],
+"vm_total_us": 102686
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-30.opn",
+"exact": true,
+"len": 900000,
+"crc": 3161826311,
+"m": 175783,
+"bits": 18,
+"bands": 2764,
+"aa": 158,
+"D": 1683,
+"pages": 735,
+"n": 899809,
+"vm_us": [
+3443,
+11687,
+14863
+],
+"vm_total_us": 100121
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-35.opn",
+"exact": true,
+"len": 899876,
+"crc": 2826797334,
+"m": 75105,
+"bits": 17,
+"bands": 1946,
+"aa": 119,
+"D": 1359,
+"pages": 346,
+"n": 900000,
+"vm_us": [
+1821,
+5171,
+7278
+],
+"vm_total_us": 68859
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-40.opn",
+"exact": true,
+"len": 899996,
+"crc": 3123792334,
+"m": 111813,
+"bits": 17,
+"bands": 3058,
+"aa": 183,
+"D": 1888,
+"pages": 485,
+"n": 900000,
+"vm_us": [
+2913,
+8677,
+11366
+],
+"vm_total_us": 85810
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-45.opn",
+"exact": true,
+"len": 899986,
+"crc": 1998080828,
+"m": 92351,
+"bits": 17,
+"bands": 2475,
+"aa": 155,
+"D": 1532,
+"pages": 407,
+"n": 900000,
+"vm_us": [
+2421,
+6149,
+9417
+],
+"vm_total_us": 76081
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-50.opn",
+"exact": true,
+"len": 899993,
+"crc": 925491282,
+"m": 98997,
+"bits": 17,
+"bands": 2904,
+"aa": 148,
+"D": 1784,
+"pages": 436,
+"n": 900000,
+"vm_us": [
+2565,
+7081,
+10019
+],
+"vm_total_us": 78328
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-55.opn",
+"exact": true,
+"len": 899976,
+"crc": 503941497,
+"m": 107784,
+"bits": 17,
+"bands": 2851,
+"aa": 135,
+"D": 1786,
+"pages": 468,
+"n": 900000,
+"vm_us": [
+2845,
+7571,
+10661
+],
+"vm_total_us": 81357
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-60.opn",
+"exact": true,
+"len": 899960,
+"crc": 103821857,
+"m": 95113,
+"bits": 17,
+"bands": 2536,
+"aa": 110,
+"D": 1539,
+"pages": 420,
+"n": 900000,
+"vm_us": [
+2311,
+6543,
+9307
+],
+"vm_total_us": 76413
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-65.opn",
+"exact": true,
+"len": 899963,
+"crc": 2347921270,
+"m": 91587,
+"bits": 17,
+"bands": 2452,
+"aa": 118,
+"D": 1513,
+"pages": 402,
+"n": 900000,
+"vm_us": [
+2406,
+6727,
+8792
+],
+"vm_total_us": 75254
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-70.opn",
+"exact": true,
+"len": 899958,
+"crc": 2752820631,
+"m": 78264,
+"bits": 17,
+"bands": 1919,
+"aa": 110,
+"D": 1209,
+"pages": 357,
+"n": 900000,
+"vm_us": [
+1937,
+5221,
+7799
+],
+"vm_total_us": 69974
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-75.opn",
+"exact": true,
+"len": 899960,
+"crc": 2948197165,
+"m": 88635,
+"bits": 17,
+"bands": 2438,
+"aa": 133,
+"D": 1479,
+"pages": 394,
+"n": 900000,
+"vm_us": [
+2205,
+5889,
+8625
+],
+"vm_total_us": 72965
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-80.opn",
+"exact": true,
+"len": 899967,
+"crc": 4119193211,
+"m": 96466,
+"bits": 17,
+"bands": 2536,
+"aa": 154,
+"D": 1515,
+"pages": 432,
+"n": 900000,
+"vm_us": [
+2346,
+7003,
+9310
+],
+"vm_total_us": 76373
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-85.opn",
+"exact": true,
+"len": 900000,
+"crc": 315855809,
+"m": 156404,
+"bits": 18,
+"bands": 2153,
+"aa": 147,
+"D": 1274,
+"pages": 661,
+"n": 899935,
+"vm_us": [
+2873,
+10721,
+13045
+],
+"vm_total_us": 93151
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-90.opn",
+"exact": true,
+"len": 900000,
+"crc": 1413443793,
+"m": 221139,
+"bits": 18,
+"bands": 4061,
+"aa": 159,
+"D": 2558,
+"pages": 914,
+"n": 899934,
+"vm_us": [
+4503,
+15664,
+18533
+],
+"vm_total_us": 117392
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-95.opn",
+"exact": true,
+"len": 899968,
+"crc": 1407653443,
+"m": 170939,
+"bits": 18,
+"bands": 2224,
+"aa": 146,
+"D": 1379,
+"pages": 719,
+"n": 900000,
+"vm_us": [
+2942,
+11459,
+13952
+],
+"vm_total_us": 97224
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-100.opn",
+"exact": true,
+"len": 899985,
+"crc": 455998686,
+"m": 93546,
+"bits": 17,
+"bands": 2001,
+"aa": 106,
+"D": 1334,
+"pages": 420,
+"n": 900000,
+"vm_us": [
+2024,
+6250,
+8994
+],
+"vm_total_us": 73799
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-105.opn",
+"exact": true,
+"len": 899986,
+"crc": 2011288960,
+"m": 96509,
+"bits": 17,
+"bands": 2265,
+"aa": 110,
+"D": 1476,
+"pages": 430,
+"n": 900000,
+"vm_us": [
+2194,
+7353,
+9259
+],
+"vm_total_us": 76174
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-110.opn",
+"exact": true,
+"len": 899967,
+"crc": 2274868447,
+"m": 94682,
+"bits": 17,
+"bands": 2187,
+"aa": 119,
+"D": 1460,
+"pages": 423,
+"n": 900000,
+"vm_us": [
+2164,
+6442,
+9245
+],
+"vm_total_us": 74906
+},
+{
+"mode": "open",
+"file": "/tmp/claude-0/s/999598212557/scratchpad/spi-consumer/export/x1-115.opn",
+"exact": true,
+"len": 899994,
+"crc": 1315521531,
+"m": 85262,
+"bits": 17,
+"bands": 1724,
+"aa": 88,
+"D": 1151,
+"pages": 384,
+"n": 900000,
+"vm_us": [
+1828,
+5658,
+8625
+],
+"vm_total_us": 71234
+}
+]
+}

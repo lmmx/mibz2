@@ -1,0 +1,40 @@
+[x1-all] substitutions: M_TR, N_TR = 26567581, 209697662; cop_A = 5803621 * SN; steps_A = 209676896 * SN; ool_best = 13000111 * SN; ool_r16 = 14683161 * SN; COV = {1: 0.4596, 2: 0.4043, 4: 0.3666, 8: 0.3193}; COP = {1: 4084655, 2: 1359594, 4: 623180, 8: 265068}
+=== Body A: recurrence-logged resume (RLR) for greedy LZ77 copies (free sources) ===
+  removed (0.998 m visits)                            57.54  [68.94, 45.34]
+  constructor: byte-level row log                     14.26  [14.26, 14.26]
+  consumer: LZ77 records                              52.81  [49.91, 56.30]
+  resume, literal formula (visit log + OOL + hop)     21.36  [20.23, 24.34]
+  resume, in-line source steps                        33.44  [13.37, 72.77]
+  net (sources FREE, 276 ns/copy discovery not charged): -64.3 [-122.3, -28.8]
+  net with the literal formula only (in-line steps and row log free): -16.6 [-35.3, -1.2]
+  same with K = 42-47 ms x1 total (P11.2 reading): full -56.0 [-113.0, -20.9], literal formula only -8.3 [-26.0, 6.7]
+  traffic: byte-level row log 4 B written + 4 B read per output byte = +8 B/B (cap 3.39 B/B total)
+  source discovery if charged at the 276 ns/copy floor: 1602 ms
+
+=== Body B: twin-bitmap co-travel copies (TBC) in Open's frame ===
+ theta 4: skipped 8.28 M x1 (0.312 m), copies 0.530 M x1
+    removed (chase + spelling per event; reversed: chase only)   15.02  [20.31, 10.71]
+    K1 twin bitmap                                                1.33  [0.93, 3.45]
+    tracking tau x chased visits                                  5.49  [2.08, 11.56]
+    registrations                                                 1.45  [1.17, 3.96]
+    copy events, chase                                            3.18  [2.96, 4.21]
+    forward copies, emit + source lines                           6.63  [5.70, 11.52]
+    reversed copies, remote page read                             0.74  [0.66, 0.83]
+    emit offset table                                             0.25  [0.17, 0.42]
+    NET -4.05  [lo -25.24, hi 6.65];  at 1.3x bookkeeping -9.37; free-bookkeeping ceiling 13.69 [7.25, 19.38]
+    tracking fully hidden (tau = 0): 1.44  [lo -13.68, hi 8.73]
+    break-even tau for the 9.80 bar at central: -0.457 ns per chased visit
+ theta 8: skipped 7.21 M x1 (0.271 m), copies 0.225 M x1
+    removed (chase + spelling per event; reversed: chase only)   13.08  [17.69, 9.33]
+    K1 twin bitmap                                                1.33  [0.93, 3.45]
+    tracking tau x chased visits                                  5.81  [2.22, 12.12]
+    registrations                                                 0.62  [0.50, 1.69]
+    copy events, chase                                            1.35  [1.26, 1.79]
+    forward copies, emit + source lines                           3.32  [2.99, 6.40]
+    reversed copies, remote page read                             0.32  [0.28, 0.35]
+    emit offset table                                             0.25  [0.17, 0.42]
+    NET 0.09  [lo -16.89, hi 9.35];  at 1.3x bookkeeping -3.41; free-bookkeeping ceiling 11.75 [5.87, 16.76]
+    tracking fully hidden (tau = 0): 5.90  [lo -4.77, hi 11.57]
+    break-even tau for the 9.80 bar at central: -0.202 ns per chased visit
+ family free ceiling (theta 1, f_real 1, all forward, 2.6 ns a visit, zero bookkeeping): 31.7 ms x1 = 24.4%-29.2% of the 108.8-130.1 gap
+ best body: theta 8, net 0.09 [-16.89, 9.35]

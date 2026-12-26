@@ -1,0 +1,17 @@
+[package]
+name = "lcs-kernel"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+debug = 1
+codegen-units = 1
+lto = "fat"
+panic = "abort"
+incremental = false
+
+[workspace]

@@ -1,0 +1,31 @@
+# blocks 117
+# mean m              111470.9  min   65112.0  max  231600.0
+# mean B                3405.9  min    1314.0  max    5429.0
+# mean pieces_open      3856.5  min    1576.0  max    6116.0
+# mean links             435.4  min     254.3  max     904.7
+# mean arena             181.1  min      77.9  max     261.4
+# mean tape_res          266.5  min     176.0  max     501.0
+# mean q_alloc           340.8  min     254.0  max     592.0
+# mean w                  27.2  min      15.9  max      56.5
+# mean db                 30.1  min      12.3  max      47.8
+# mean ws_open          1432.7  min     932.0  max    2474.9
+# mean ws_open_t        1293.7  min     788.5  max    2323.3
+# mean ws_a             1235.7  min     783.8  max    1828.1
+# mean ws_a_t           1096.7  min     640.3  max    1676.6
+# mean ws_b             1055.1  min     705.8  max    1668.0
+# mean ws_b_t            917.4  min     562.3  max    1516.4
+# mean ws_c             1166.2  min     756.0  max    1973.9
+# mean ws_c_t           1068.3  min     655.0  max    1859.4
+# ws_open    blocks with WS + output < 2 MiB: 6/117; mean excess over 2 MiB 269.7 KiB
+# ws_open_t  blocks with WS + output < 2 MiB: 41/117; mean excess over 2 MiB 152.5 KiB
+# ws_a       blocks with WS + output < 2 MiB: 43/117; mean excess over 2 MiB 92.3 KiB
+# ws_a_t     blocks with WS + output < 2 MiB: 98/117; mean excess over 2 MiB 39.5 KiB
+# ws_b       blocks with WS + output < 2 MiB: 101/117; mean excess over 2 MiB 37.3 KiB
+# ws_b_t     blocks with WS + output < 2 MiB: 104/117; mean excess over 2 MiB 19.1 KiB
+# ws_c       blocks with WS + output < 2 MiB: 88/117; mean excess over 2 MiB 76.9 KiB
+# ws_c_t     blocks with WS + output < 2 MiB: 98/117; mean excess over 2 MiB 54.7 KiB
+# credit body A: 155.2 MB x4 write misses credited (fractions {'links': 0.75}); traffic -0.370 B/B (4.121 -> 3.751); lines x1 606,191; CPU at 3 cycles/line, 4.85 GHz 0.37 ms x1
+# credit body B: 346.7 MB x4 write misses credited (fractions {'links': 0.9348, 'tape_res': 0.94}); traffic -0.827 B/B (4.121 -> 3.294); lines x1 1,354,260; CPU at 3 cycles/line, 4.85 GHz 0.84 ms x1
+#   increment over A2 (tape cliff less A2's 68.6 MB, same fraction): 282.2 MB x4, -0.673 B/B
+# credit body C: 140.7 MB x4 write misses credited (fractions {'tape_res': 0.8632}); traffic -0.336 B/B (4.121 -> 3.785); lines x1 549,759; CPU at 3 cycles/line, 4.85 GHz 0.34 ms x1
+#   increment over A2 (tape cliff less A2's 68.6 MB, same fraction): 81.5 MB x4, -0.194 B/B
