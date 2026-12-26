@@ -1,0 +1,14 @@
+id = "decoder-composition--cheap-strip-constructor"
+holder = "antigravity"
+instance = "dd1404d1af555ecf"
+session = "fb30080727e3"
+claimed_at = "2026-12-26T13:34:06+00:00"
+expires = "2026-12-26T19:34:06+00:00"
+owned_paths = ["research/composition-probes/cheap-strip-constructor/"]
+mechanisms = ["low-pressure-strip-builder"]
+programmes = ["decoder-composition"]
+question = "Dissect H81's +45-48% builder cost over stock, resolve P75 slot-ownership supply, and design/build a cheaper strip constructor that preserves H81's downstream elimination/bottom/seal/wire/edit savings on Wikidata x4."
+draws_on = ["9f4ade92d75d829406659ce557f41001a2473dd4:research/composition-probes/stable-strip-positions/HANDOFF.md", "9f4ade92d75d829406659ce557f41001a2473dd4:research/composition-probes/stable-strip-positions/P75.md", "docs/journal/2026-12-22-ground-up-decoder.md@a60552acc7deef25c68515f50932acc87cb3634f"]
+checkpoint = "research/cheap-strip-constructor"
+base = "a60552acc7deef25c68515f50932acc87cb3634f"
+released = false
