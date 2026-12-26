@@ -87,3 +87,68 @@ branch model and additional placement work before final
 selection. Use P53 and follow-up evidence to correct
 **these same** prices. Freeze final prices, test gates
 and forecasts before any decoder bodies.
+
+## Updated selection before code
+
+[Revised prices](results/prices7b/prices.md), [rank](results/prices7b/rank.tsv),
+[charges](results/prices7b/ledger.json), [placement sensitivity](results/prices7b/placement.tsv)
+and [calculator](round7_final.py). Replay with
+`python3 -B "$P/round7_final.py" "$W/new-prices7b"`.
+Only the two leaders were advanced through P53–55. All
+other first prices stand, including the optimistic
+upper estimates for the slower one-sided mergers.
+
+P53–55 raised control cost enough to erase the first
+savings in isolation. Replace the joint charges with
+the actual counts. Each consumed original G frees its
+full 29-instruction emitter in place of the 27-instruction
+I estimate. Price each new node at that 27 plus specific
+surcharges for positive A insertion, negative terminals,
+and separate creation vs extension. Charge the extra
+compare and branch instruction at each actual decision
+and the direct-to-next-leaf 70/30 miss mixture. A return
+to a central dispatch would have to pay P54's extra
+transition. Group arithmetic, progress, pointer pressure,
+data charges and guards are separate. The P55 addresses
+replace the generic .78 U per event estimate. The seven
+instructions per S reserved for state and the allowance
+for serial work are assumptions. No benefit for code
+generation, wire or tape placement. No specialization
+from held observations.
+
+X71 now −.077629 ms, X72 +.041475 with a three-word
+internal guide. X72 has no reinsertions, its storage
+bound follows from the number of consumed gaps, and
+negative terminal counts are smaller. C71 +.021966 ms
+is second. C74 shares its entire representation and
+loses more matches than the saved decision pays for.
+Build **X72** and **C71** only. Both are fragile on the
+central price, below the .15% worker cutoff. Both upper
+sensitivities exceed it. This is a test of the combined
+savings and actual placement, including any effect
+of erasing those bands in the consumer.
+
+## Gate
+
+[Protocol](screen.md), pinned D and J layouts. Before
+each paid comparison require byte and error agreement
+for both Wikidata partitions and the distinct stream,
+old admission and original guard, both layouts and
+whole API, no new unsafe. Include the original scratch
+entry, ordered edits, dictionary words and links under
+new partitions, test cold and reused storage, wide and
+minimum grants, exhaustion, cycles and malformed input.
+Counts of nodes, steps and bands are expected to change.
+Report allocations. No growth of the edge grant.
+
+Charge all fallback and recovery. Compare unadjusted
+guest U against F03 in both layouts since neither copies
+the triples. Require a reduction **over .15% each** on
+training coordinates through seal, training construction
+through edit, training full middle and held plan+finish.
+Stop the arm on any miss. Report issue-only, doubled
+misses, full held, distinct and stock, charging the
+Round 6 strip-copy correction only against stock.
+One comparison per boundary. No search over layout or
+recompilation on a performance miss. No new hardware
+request or change to the pinned W1 gate.
