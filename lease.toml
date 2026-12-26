@@ -1,0 +1,14 @@
+id = "decoder-composition--scratch-materialization-ledger"
+holder = "antigravity"
+instance = "cdfa39f1fdb0f024"
+session = "08fbecd229d4"
+claimed_at = "2026-12-26T21:30:37+00:00"
+expires = "2026-12-27T01:30:37+00:00"
+owned_paths = ["research/composition-probes/scratch-materialization-ledger/"]
+mechanisms = ["plan-finish-intermediate-materialization"]
+programmes = ["decoder-composition"]
+question = "Which active Plan->Finish intermediate buffers in mibz2 v0.5.38 unnecessarily materialize full-width/full-size data before last use (orthogonal to the 2 KiB shared frame pool and SMT lifecycle), and what exact smaller representations / bounded views / redundant-state eliminations reduce the ten-worker active working set with net positive whole-call cost?"
+draws_on = ["54b17ed55cb9b2544f3ab10aa0858ba502a8d8ac:research/composition-probes/fresh-output-pay-once/ideas/FRONTIER.md", "decoder-composition--ten-worker-memory-traffic@b4c206f9ec7fee65f5c308ac9234eb1254a79803", "decoder-composition--strip-constructor-lb64-i9@e332590763d5760baada98188a9f3f83b0f0150c"]
+checkpoint = "research/scratch-materialization-ledger"
+base = "d870a2a507eedc3171ce3de4f20aa15831b74179"
+released = false
