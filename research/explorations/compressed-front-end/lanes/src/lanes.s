@@ -8,6 +8,11 @@
 # tab   the table's address + 54, so that its low six bits are the shift that leaves the root's ten bits
 # stop  the address of the run's end
 # inp   the next byte to load: the next bit is bit 8 * inp - 63 + k
+#
+# Bits: a refill leaves k <= 7. It stands inside the fourth lookup of a batch, after the root index is taken and before the bits are
+# dropped, so a batch begins with k <= 7 + 10 (7 + 16 after a long code), and k <= 53 when the fourth lookup takes its ten bits: they are
+# there. A run end within a batch only makes k smaller. A long code reads 20 bits right after a refill. What makes the loads
+# and stores stay in their buffers is said in lanes.rs.
 
 .macro REFILL buf, acc, accd, inp
     mov     rbp, qword ptr [\inp]
@@ -52,7 +57,7 @@
 .endm
 
 # The run is over; the last lookup may have gone 1 or 2 symbols past it. Take their bits back, start the next run at the exact bit.
-# In: eax the symbols just stored, rbx where (from stop: -1 to -3, the symbols that count), acc = surplus * 64 + k.
+# In: eax the symbols just stored, rbx where (from stop: -1 to -3, the symbols that count), acc = surplus * 64 + k. No branch but the guard's.
 .macro RUNEND buf, acc, accd, tab, tabd, stop, inp, name, frame, guard
 \name\()_end:
     neg     ebx

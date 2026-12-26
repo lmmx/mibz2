@@ -64,7 +64,12 @@ impl Default for Tree {
 /// Code lengths in (one a symbol, `3..=258` symbols, each `1..=20`, the last the end of block), a table out.
 ///
 /// Whatever `t` held before must not matter. `used` is not the builder's.
-pub trait Build {
+///
+/// # Safety
+/// The loops trust a table, so `root` and `sub` must be as `Tree` says for every index: a root entry with symbols uses at most 10 bits
+/// and holds at most 3; an exceptional one has `1 <= d <= 10` and `at + 2^d <= SUB`; a `sub` entry uses at most 20 bits; and `len`
+/// gives each literal that a root entry holds the bits it took there. `src/bin/check.rs` tests a builder by its output only.
+pub unsafe trait Build {
     fn build(&mut self, lens: &[u8], t: &mut Tree);
 }
 
@@ -113,7 +118,8 @@ impl Tree {
 #[derive(Default)]
 pub struct Plain;
 
-impl Build for Plain {
+// SAFETY: every entry is written, from `walk`; `used` stays within `SUB` (see there); `len` is the lengths themselves
+unsafe impl Build for Plain {
     fn build(&mut self, lens: &[u8], t: &mut Tree) {
         let max = t.canon(lens);
         let end = lens.len() as u16 - 1;

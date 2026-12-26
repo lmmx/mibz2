@@ -82,7 +82,7 @@ pub fn build<L: Layout>(t: &mut Tab<L>, lens: &[u8], pairs: bool, triples: bool)
                 Some(s) => {
                     if let Some((a, b)) = L::PAIRS {
                         let at = if s == end { a } else { b };
-                        t.sub[at..at + 2].fill(L::special(s == end, l));
+                        t.sub[at..at + 2].fill(L::bare(L::special(s == end, l)));
                     }
                     if s == end { L::end(l) } else { L::s256(l) }
                 }
@@ -127,8 +127,8 @@ pub fn build<L: Layout>(t: &mut Tab<L>, lens: &[u8], pairs: bool, triples: bool)
                     (r.lo[l as usize] <= p && p <= r.hi[l as usize]).then(|| (l, r.symbol(l, p)))
                 });
                 t.sub[L::FIRST_CELL + used + c as usize] = match long {
-                    Some((l, Some(s))) if L::MARKED && s == end => L::special(true, l),
-                    Some((l, Some(256))) if L::MARKED => L::special(false, l),
+                    Some((l, Some(s))) if L::MARKED && s == end => L::bare(L::special(true, l)),
+                    Some((l, Some(256))) if L::MARKED => L::bare(L::special(false, l)),
                     Some((l, Some(s))) => L::cell(s, l),
                     _ => L::NO_CELL,
                 };

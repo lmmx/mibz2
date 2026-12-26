@@ -3,10 +3,10 @@ use cfe_lanes::tree::{Build, Plain, Tree};
 use cfe_tables::sets::{random, Rng};
 use cfe_tables_with_lanes::Quick;
 
-/// The second-level cells that the root leads to
-fn reach(t: &Tree) -> usize {
-    let far = t.root.iter().filter(|e| **e & 255 == 0).map(|e| e.swap_bytes());
-    far.map(|e| (e >> 8) as usize + (1 << (64 - (e & 255)))).max().unwrap_or(0)
+/// Whether every second-level cell that the root leads to is the same in both
+fn cells(x: &Tree, y: &Tree) -> bool {
+    let far = y.root.iter().filter(|e| **e & 255 == 0).map(|e| e.swap_bytes());
+    far.map(|e| ((e >> 8) as usize, 1 << (64 - (e & 255)))).all(|(at, n)| x.sub[at..at + n] == y.sub[at..at + n])
 }
 
 fn main() {
@@ -14,20 +14,21 @@ fn main() {
     let (mut q, mut p) = (Quick::default(), Plain);
     let (mut x, mut y) = (Box::<Tree>::default(), Box::<Tree>::default());
     let mut one = |l: &[u8]| {
+        // what a table held before must not matter, but for `used`
+        x.used = l.len() as u8;
         q.build(l, &mut x);
         p.build(l, &mut y);
-        let n = reach(&y);
         let k = l.len();
         for (what, same) in [
             ("root", x.root == y.root),
             ("lengths", x.len == y.len),
-            ("cells", x.sub[..n] == y.sub[..n]),
+            ("cells", cells(&x, &y)),
             ("limit", x.limit == y.limit),
             ("base", x.base == y.base),
             ("order", x.perm[..k] == y.perm[..k]),
-            ("numbers", (x.min, x.alpha) == (y.min, y.alpha)),
+            ("numbers", (x.min, x.alpha, x.used) == (y.min, y.alpha, l.len() as u8)),
         ] {
-            assert!(same, "{what} of {l:?}: {:x?} not {:x?}, cells to {n}", x.root.iter().zip(&y.root).enumerate().find(|(_, (a, b))| a != b), &y.sub[..4]);
+            assert!(same, "{what} of {l:?}: {:x?}", x.root.iter().zip(&y.root).enumerate().find(|(_, (a, b))| a != b));
         }
         q.refused
     };

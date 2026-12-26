@@ -63,6 +63,7 @@ pub fn by_name(n: &str) -> Box<dyn Front> {
     match n {
         "control" => Box::new(Control::default()),
         "dense" => Box::new(dense::Dense::default()),
+        "dense-plain" => Box::new(dense::Dense::plainly()),
         _ => panic!("no kernel {n}"),
     }
 }

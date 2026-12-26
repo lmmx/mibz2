@@ -106,6 +106,13 @@ struct State {
     ends: [u8; BATCH + 2 * OVER],
 }
 
+/// The tracer's mark where a part begins, for prices by part: nothing without the feature `parts`
+#[inline(always)]
+fn part(_id: u32) {
+    #[cfg(feature = "parts")]
+    mibz2::cfe::mark(_id);
+}
+
 /// For each set of literals among eight, the places of their pairs of bytes in order
 static PACK: Pack = pack();
 #[repr(align(64))]
@@ -141,6 +148,8 @@ pub struct Dense {
     mark: u32,
     runs: usize,
     cut: Option<(u32, u32)>,
+    /// for tests: every block by `plain`
+    plainly: bool,
 }
 
 impl Default for Dense {
@@ -160,7 +169,15 @@ impl Default for Dense {
             mark: 0,
             runs: 0,
             cut: None,
+            plainly: false,
         }
+    }
+}
+
+impl Dense {
+    /// The way of blocks that want every chunk, for every block
+    pub fn plainly() -> Self {
+        Dense { plainly: true, ..Default::default() }
     }
 }
 
@@ -225,7 +242,15 @@ impl Dense {
         if syms.len() * 100 > max_len * MAX_LITERALS && count(syms) * 100 > max_len * MAX_LITERALS {
             return None;
         }
-        let literals = self.front(syms, s.seq(), s.alphabet(), max_len, s.orig_ptr())?;
+        self.st.failed = self.plainly;
+        let mut found = None;
+        if !self.plainly {
+            found = self.front(syms, s.seq(), s.alphabet(), max_len, s.orig_ptr());
+        }
+        if found.is_none() && self.st.failed {
+            found = self.plain(syms, s.seq(), s.alphabet(), max_len, s.orig_ptr());
+        }
+        let literals = found?;
         // (the shipped front decides this one before the runs too; nothing here rests on it)
         let most = if literals * DENSE_FROM >= max_len { DENSE_STRIPS } else { NARROW_STRIPS };
         if syms.len() - literals >= 4 * most && strip_runs(syms) > most {
@@ -271,6 +296,7 @@ impl Dense {
         }
         let in_out = (self.out.len() / (2 * STRIDE as usize)).min(CHUNKS);
         if bytes + 1 > in_out {
+            self.st.failed = true;
             return None;
         }
         // room for the strips of `max_len` rows and a batch more: the rows are held to `max_len` at each batch's end
@@ -303,9 +329,11 @@ impl Dense {
                 }
             } else if p >= first {
                 sout = piece(st, sout, seq[0], 0, 0, first);
+                (*st).rows = u64::from(first);
             } else {
                 (m, mark) = (1, 0);
                 sout = self.pieces(st, sout, seq[0], 0, 0, first, p);
+                (*st).rows = u64::from(first) - 1;
             }
             for k in 0..m {
                 q.add(2 * ((*st).slots[0] - LEAD + k) as usize).cast::<u16>().write_unaligned(k as u16);
@@ -331,16 +359,21 @@ impl Dense {
             };
             let some = left.min(BATCH);
             let words = some.div_ceil(64) * 2;
+            part(10);
             let (all, held) = structure(st, sp, words, eob)?;
+            part(2);
             let mut dense = all - (32 * words - some);
             literals += dense;
             end_pairs(st, dense);
             save(st);
+            part(11);
             append(st, q, dense);
+            part(12);
             let rows0 = (*st).rows;
             ((*st).lead, (*st).last) = ((m & !0xFFFF) + 1, (m & 0xFFFF).wrapping_sub(1));
             let from = sout;
             sout = strips(st, sp, q, held, sout)?;
+            part(2);
             let mut m1 = reached(st, m);
             if m1 >> 16 != m >> 16 {
                 lift(from, sout, m, rows0);
@@ -413,16 +446,106 @@ impl Dense {
         self.strips.set_len(sout.offset_from(sout0) as usize);
         self.thin = [0; 256];
         lengths(st, &seq[..bytes], &mut self.thin);
-        for a in 0..256 {
-            let t = (*st).thick[a];
-            self.thick[a] = (t >> 32) as u32;
-            self.rows[a] = self.thin[a] + t as u32;
-        }
+        self.totals();
         for a in 0..256 {
             (*st).heads[a] |= if self.thin[a] == 0 { NONE } else { 0 };
         }
         (self.m, self.n, self.mark) = (m, n, mark);
         self.runs = literals + usize::from(first > 0);
+        Some(literals)
+    }
+
+    /// `thick` and `rows`
+    fn totals(&mut self) {
+        for a in 0..256 {
+            let t = self.st.thick[a];
+            self.thick[a] = (t >> 32) as u32;
+            self.rows[a] = self.thin[a] + t as u32;
+        }
+    }
+
+    /// The same, a symbol at a time, when chunks have run out: a byte takes its first at its first retained row, and no
+    /// chunk is left out, so that a block is refused for want of one only if the shipped front refuses it
+    #[cold]
+    #[inline(never)]
+    unsafe fn plain(&mut self, syms: &[u8], seq: &[u8; 256], eob: usize, max_len: usize, p: u32) -> Option<usize> {
+        let st = &mut *self.st as *mut State;
+        self.out.resize(self.out.len().max(max_len + 16 + SPARE), 0);
+        let in_out = (self.out.len() / (2 * STRIDE as usize)).min(CHUNKS) as u32;
+        ((*st).heads, (*st).tails, (*st).thick, (*st).chunks) = ([NONE; 256], [NONE; 256], [0; 256], 0);
+        self.strips.clear();
+        self.cuts.clear();
+        (self.cut, self.thin) = (None, [0; 256]);
+        let (mut m, mut n, mut runs, mut mark) = (0u32, 0u32, 0, NONE);
+        let mut list = *seq;
+        let (mut i, mut literals) = (0, 0);
+        loop {
+            let a = usize::from(list[0]);
+            let digits = syms[i..].iter().take(22).take_while(|&&s| s < 2).count();
+            if digits > 21 {
+                return None;
+            }
+            let more: u32 = syms[i..i + digits].iter().enumerate().map(|(k, &s)| (1 + u32::from(s)) << k).sum();
+            let w = more + u32::from(literals > 0);
+            i += digits;
+            if n as usize + w as usize > max_len {
+                return None;
+            }
+            runs += usize::from(w > 0);
+            let holds = p.wrapping_sub(n) < w;
+            if holds {
+                mark = m + if w > LIMIT { 0 } else { p - n };
+            }
+            let kept = if w <= LIMIT { w } else { u32::from(holds) };
+            if w > LIMIT {
+                let mut r = [0; 6];
+                // (two records at most)
+                let end = if holds {
+                    self.pieces(st, r.as_mut_ptr(), a as u8, n, self.thin[a], w, p)
+                } else {
+                    piece(st, r.as_mut_ptr(), a as u8, n, self.thin[a], w)
+                };
+                self.strips.extend(&r[..end.offset_from(r.as_ptr()) as usize]);
+            }
+            for _ in 0..kept {
+                let k = self.thin[a] % CHUNK;
+                if k == 0 {
+                    if (*st).chunks == in_out {
+                        return None;
+                    }
+                    let id = (*st).chunks;
+                    (*st).chunks += 1;
+                    match (*st).tails[a] {
+                        NONE => (*st).heads[a] = id,
+                        t => (*st).next[t as usize] = id,
+                    }
+                    ((*st).tails[a], (*st).next[id as usize]) = (id, NONE);
+                }
+                let at = 2 * ((*st).tails[a] * STRIDE + k) as usize;
+                self.out[at..at + 2].copy_from_slice(&(m as u16).to_le_bytes());
+                self.thin[a] += 1;
+                m += 1;
+                if m % (1 << 16) == 0 {
+                    self.cuts.push(self.thin);
+                }
+            }
+            n += w;
+            if i == syms.len() {
+                break;
+            }
+            let r = usize::from(syms[i]) - 1;
+            if r + 1 >= eob {
+                return None;
+            }
+            i += 1;
+            literals += 1;
+            list[..=r].rotate_right(1);
+        }
+        if p >= n {
+            return None;
+        }
+        self.totals();
+        (self.m, self.n, self.mark, self.runs) = (m, n as usize, mark, runs);
         Some(literals)
     }
 
@@ -549,6 +672,14 @@ unsafe fn piece(st: *mut State, out: *mut u32, a: u8, from: u32, count: u32, w: 
     out.add(3)
 }
 
+/// `x`, which the compiler cannot see through: a constant stays in its register and a pointer is not made an index
+#[inline(always)]
+fn opaque(mut x: u64) -> u64 {
+    // SAFETY: nothing is done
+    unsafe { asm!("/* {0} */", inout(reg) x, options(pure, nomem, nostack, preserves_flags)) };
+    x
+}
+
 /// Ranks and widths of the literals among `32 * words` symbols, and the masks the strip pass reads.
 /// Returns the literals and the entries of `some`; nothing if a symbol is past the alphabet's last.
 ///
@@ -574,7 +705,7 @@ unsafe fn structure(st: *mut State, mut s: *const u8, words: usize, eob: usize) 
         ($k:expr) => {{
             let c = _mm256_min_epu8(two, _mm256_loadu_si256(s.add($k).cast()));
             let d = _mm256_min_epu8(two, _mm256_loadu_si256(s.add($k + 1).cast()));
-            (_mm256_or_si256(c, _mm256_slli_epi16::<2>(d)), _mm256_cmpeq_epi8(c, two))
+            _mm256_or_si256(c, _mm256_slli_epi16::<2>(d))
         }};
     }
     let pairs = (*st).pairs.as_mut_ptr();
@@ -582,10 +713,10 @@ unsafe fn structure(st: *mut State, mut s: *const u8, words: usize, eob: usize) 
     let some = (*st).some.as_mut_ptr();
     let mut held = 0;
     let mut n = PRE;
-    let (mut c, mut lit) = code!(0);
+    let mut c = code!(0);
     let mut off = 0;
     while off < 8 * words {
-        let (c2, lit2) = code!(32);
+        let c2 = code!(32);
         let mid = _mm256_permute2x128_si256::<0x21>(c, c2);
         let one = _mm256_alignr_epi8::<1>(mid, c);
         let three = _mm256_alignr_epi8::<3>(mid, c);
@@ -597,11 +728,11 @@ unsafe fn structure(st: *mut State, mut s: *const u8, words: usize, eob: usize) 
         let most = _mm256_avg_epu8(_mm256_min_epu8(two, _mm256_loadu_si256(s.add(5).cast())), limit);
         let strip = _mm256_cmpgt_epi8(w, most);
         let w = _mm256_andnot_si256(strip, w);
-        let x = _mm256_loadu_si256(s.cast());
-        top = _mm256_max_epu8(top, x);
-        let r = _mm256_add_epi8(less, x);
-        let m = _mm256_movemask_epi8(lit) as u32;
-        let far = _mm256_movemask_epi8(_mm256_and_si256(strip, lit)) as u32;
+        top = _mm256_max_epu8(top, _mm256_loadu_si256(s.cast()));
+        let r = _mm256_add_epi8(less, _mm256_loadu_si256(s.cast()));
+        // (a literal's own bits are 2)
+        let m = _mm256_movemask_epi8(_mm256_slli_epi16::<6>(c)) as u32;
+        let far = _mm256_movemask_epi8(strip) as u32 & m;
         *some.add(held) = (far, off as u32);
         held += usize::from(far != 0);
         let (lo, hi) = (_mm256_unpacklo_epi8(w, r), _mm256_unpackhi_epi8(w, r));
@@ -629,8 +760,8 @@ unsafe fn structure(st: *mut State, mut s: *const u8, words: usize, eob: usize) 
         _mm_storeu_si128(pairs.add(n).cast(), _mm256_extracti128_si256::<1>(hi));
         n += d.count_ones() as usize;
         *to.add(off).cast::<(u32, u32)>() = (m, n as u32);
-        (c, lit) = (c2, lit2);
-        s = s.add(32);
+        c = c2;
+        s = opaque(s.add(32) as u64) as *const u8;
         off += 8;
     }
     // the end of `some`: a set of one, and a number with the sign bit
@@ -726,20 +857,20 @@ unsafe fn append(st: *mut State, q: *mut u8, n: usize) {
             concat!(
                 "vpbroadcastb {b}, byte ptr [{pp} + 2*", $i, " + 1]\n",
                 "vpcmpeqb {e}, {p}, {b}\n",
-                "vpmovmskb {k:e}, {e}\n",
-                "tzcnt {k:e}, {k:e}\n",
                 "vpcmpgtb {b}, {b}, {p}\n",
                 "vpsubb {p}, {p}, {b}\n",
                 "vpandn {p}, {e}, {p}\n",
+                "vpmovmskb {k:e}, {e}\n",
+                "tzcnt {k:e}, {k:e}\n",
                 "mov {c:e}, dword ptr [{slots} + 4*{k}]\n",
                 "vmovdqu ymmword ptr [{q} + 2*{c}], {v}\n",
                 "add {c:l}, byte ptr [{wide} + ", $at, "]\n",
                 "jc 7", $name, "f\n",
                 "6", $name, ":\n",
-                "mov dword ptr [{slots} + 4*{k}], {c:e}\n",
-                "mov dword ptr [{lp} + 4*", $i, "], {c:e}\n",
                 "vpbroadcastd {b}, dword ptr [{wide} + ", $at, "]\n",
                 "vpaddw {v}, {v}, {b}\n",
+                "mov dword ptr [{slots} + 4*{k}], {c:e}\n",
+                "mov dword ptr [{lp} + 4*", $i, "], {c:e}\n",
             )
         };
     }
@@ -932,7 +1063,7 @@ unsafe fn grow(st: *mut State, q: *mut u8, k: usize, w: u32, v: &__m256i) -> u32
 
 /// The strip at symbol `at`, literal `i`: its record at `out`, and its width, 0 if the run is too long
 macro_rules! strip {
-    ($st:ident, $s:ident, $q:ident, $two:ident, $rows:ident, $last:ident, $lead:ident, $ten:ident, $at:expr, $i:expr, $out:ident) => {{
+    ($st:ident, $s:ident, $q:ident, $two:ident, $rows:ident, $last:ident, $ten:ident, $at:expr, $i:expr, $out:ident) => {{
         let i = $i;
         let c = _mm256_min_epu8($two, _mm256_loadu_si256($s.add($at + 1).cast()));
         let k = (_mm256_movemask_epi8(_mm256_slli_epi16::<6>(c)) as u32).trailing_zeros();
@@ -946,9 +1077,9 @@ macro_rules! strip {
         let r = u32::from($q.wrapping_add(2 * prior).wrapping_sub(2 * LEAD as usize + 2).cast::<u16>().read_unaligned());
         let kept = *(*$st).pairs.as_ptr().add(i - 1).cast::<u8>() != 0;
         $last = std::hint::select_unpredictable(kept, r, $last);
-        let id = _shrx_u32(cur, $ten) as usize;
+        let id = (u64::from(cur) >> ($ten & 63)) as usize;
         let a = *(*$st).owner.as_ptr().add(id);
-        *$out = $last.wrapping_add($rows as u32).wrapping_add($lead);
+        *$out = $last.wrapping_add($rows as u32);
         *$out.add(1) = cur.wrapping_add(*(*$st).base.as_ptr().add(id));
         *$out.add(2).cast::<u8>() = a;
         // (the fourth byte is the next record's first)
@@ -957,15 +1088,6 @@ macro_rules! strip {
         $rows += u64::from(w);
         *(*$st).thick.as_mut_ptr().add(usize::from(a)) += u64::from(w) | 1 << 32;
     }};
-}
-
-#[target_feature(enable = "bmi2")]
-#[inline]
-fn _shrx_u32(x: u32, by: u32) -> u32 {
-    let y: u32;
-    // SAFETY: registers only
-    unsafe { asm!("shrx {0:e}, {1:e}, {2:e}", out(reg) y, in(reg) x, in(reg) by, options(pure, nomem, nostack, preserves_flags)) };
-    y
 }
 
 /// The records of the batch's strips, those of the `held` entries of `some`.
@@ -979,35 +1101,37 @@ unsafe fn strips(st: *mut State, s: *const u8, q: *const u8, held: usize, mut ou
         return Some(out);
     }
     let two = _mm256_set1_epi8(2);
-    let (mut rows, mut last, lead, ten) = ((*st).rows, (*st).last, (*st).lead, 10);
+    // (with `lead` in it on the way)
+    let mut rows = (*st).rows + u64::from((*st).lead);
+    let mut last = (*st).last;
+    let ten = opaque(10);
     let mut e = (*st).some.as_ptr();
-    let (mut far, mut off) = ((*e).0 as usize, (*e).1 as i32);
+    let (mut far, mut off) = ((*e).0 as usize, (*e).1 as usize);
     let words = (*st).words.as_ptr().cast::<u8>();
     loop {
         let bit = (far as u32).trailing_zeros();
-        let (lit, end) = *words.add(off as usize).cast::<(u32, u32)>();
+        let (lit, end) = *words.add(off).cast::<(u32, u32)>();
         let i = (end - (lit >> bit).count_ones()) as usize;
-        let at = 4 * off as usize + bit as usize;
+        let at = 4 * off + bit as usize;
         // the next: of this set, or the first of the next set
         asm!(
-            "xor {t:e}, {t:e}",
+            "lea {t}, [{e} + 8]",
             "blsr {far:e}, {far:e}",
             "cmovz {far:e}, dword ptr [{e} + 8]",
             "cmovz {off:e}, dword ptr [{e} + 12]",
-            "setz {t:l}",
-            "lea {e}, [{e} + 8*{t}]",
-            t = out(reg_abcd) _,
+            "cmovz {e}, {t}",
+            t = out(reg) _,
             far = inout(reg) far,
             off = inout(reg) off,
             e = inout(reg) e,
             options(readonly, nostack),
         );
-        strip!(st, s, q, two, rows, last, lead, ten, at, i, out);
-        if off < 0 {
+        strip!(st, s, q, two, rows, last, ten, at, i, out);
+        if (off as i32) < 0 {
             break;
         }
     }
-    ((*st).rows, (*st).last) = (rows, last);
+    ((*st).rows, (*st).last) = (rows - u64::from((*st).lead), last);
     Some(out)
 }
 
@@ -1028,13 +1152,16 @@ unsafe fn strips_listed(
     mut out: *mut u32,
 ) -> Option<*mut u32> {
     let two = _mm256_set1_epi8(2);
-    let (mut rows, mut last, lead, ten) = ((*st).rows, (*st).last, (*st).lead, 10);
+    // (with `lead` in it on the way)
+    let mut rows = (*st).rows + u64::from((*st).lead);
+    let mut last = (*st).last;
+    let ten = opaque(10);
     while l < end {
         let at = usize::from(*l);
         l = l.add(1);
-        strip!(st, s, q, two, rows, last, lead, ten, at, index(st, at) + shift, out);
+        strip!(st, s, q, two, rows, last, ten, at, index(st, at) + shift, out);
     }
-    ((*st).rows, (*st).last) = (rows, last);
+    ((*st).rows, (*st).last) = (rows - u64::from((*st).lead), last);
     Some(out)
 }
 

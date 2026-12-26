@@ -1,4 +1,18 @@
-//! The lookup loops: one lane, or two over two blocks. The assembly is in `lanes.s`.
+//! The lookup loops: one lane, two over two blocks, three over three. The assembly is in `lanes.s` and `three.s`.
+//!
+//! What makes the assembly's reads and writes sound, for each lane, whenever a loop is entered or a run begins in it:
+//!
+//! 1. Input. A symbol takes at most 20 bits, so a group 125 bytes. `inp` is at most 8 bytes past the next bit's byte, and a refill
+//!    reads 8 bytes there. A run begins only where `inp` + 125 bytes a group is at least `MARGIN` = 16 bytes before the end: `go`
+//!    sees to that by cutting a run short, a run end by its guard (200 bytes a group, one `lea`). A run end also reads the 8 bytes before
+//!    `inp`; they are in the input because a block's header comes before its first symbol.
+//! 2. Output. `stop` is at most `MAX_OUT` bytes into the buffer (at an end mark, whose table has no codes, a group more, but nothing
+//!    moves there). A lookup writes 4 bytes from the next symbol's place, which is before `stop` and at most `MAX_OUT`; `SLACK` holds the rest.
+//! 3. Tables. `tab` is one of `trees`, all of them as `Build` promises; the index is 10 bits, the second level's `at` + `d` bits.
+//! 4. Runs. `next` is at most the end mark's record, for a lane never gets past the end mark: it has 50 symbols to come, and no lookup there gives one.
+//! 5. Places of symbol 256. One is noted for a symbol at most, and only with a table of 258 symbols, for which `new` reserves `MAX_OUT`.
+//!
+//! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has them borrowed.
 use crate::head::{Head, GROUP, RUNS, TABLES};
 use crate::tree::{LEN_AT, ROOT, SUB_AT, TREE, Tree};
 
@@ -8,12 +22,12 @@ const _: () = assert!(SHIFT == 54 && std::mem::align_of::<Tree>() % 64 == 0);
 
 /// Bytes the loops may write past the last symbol
 pub const SLACK: usize = 4;
-/// Bytes behind a run's furthest bit that a refill may read
+/// Bytes that must follow a run's furthest `inp` (point 1)
 const MARGIN: usize = 16;
 
 /// A lane's registers and what its run ends read. The layout is the assembly's.
 ///
-/// `lanes.s` says what the first five hold.
+/// `lanes.s` says what the first five hold. All addresses are of borrowed buffers whose provenance was exposed in `Lane::new`.
 #[repr(C)]
 #[derive(Clone, Copy, Debug)]
 struct Regs {
@@ -81,7 +95,8 @@ pub struct Lane<'a> {
 }
 
 impl<'a> Lane<'a> {
-    /// A lane at the first bit after `h`. `list` holds its runs and the end mark, `trees` its tables and, last, the one without codes.
+    /// A lane at the first bit after `h`. `list` holds its runs and the end mark, `trees` its tables and, last, the one without codes: all
+    /// as `head::read` left them.
     pub fn new(d: &'a [u8], h: &Head, trees: &'a [Tree], list: &'a mut [u64; RUNS], out: &'a mut Vec<u8>, pos256: &'a mut Vec<u32>) -> Lane<'a> {
         let most: usize = MAX_OUT + SLACK;
         out.clear();
@@ -263,10 +278,10 @@ pub const MAX_OUT: usize = crate::head::MAX_SELECTORS * GROUP;
 
 /// Run a lane to its block's end.
 ///
-/// The caller has seen BMI1 and BMI2.
+/// The caller has seen BMI1 and BMI2 (`able`), as for `two` and `three`.
 pub fn one(a: &mut Lane) {
     while a.end.is_none() {
-        // SAFETY: see `lanes.s`; `go` has set the lane up, and every register was made from the lane's own borrows
+        // SAFETY: points 1 to 5 above; `go` has set the lane up
         let e = unsafe { cfe_lane_one(&mut a.r) };
         a.meet(e & GUARD != 0);
     }
@@ -277,7 +292,7 @@ pub fn two<'a>(a: &mut Lane<'a>, b: &mut Lane<'a>) {
     if a.end.is_none() && b.end.is_none() {
         let mut r = [a.r, b.r];
         loop {
-            // SAFETY: as in `one`; the two lanes share no memory that either writes
+            // SAFETY: as in `one`, for each; the lanes share no memory that either writes
             let e = unsafe { cfe_lane_two(r.as_mut_ptr()) };
             (a.r, b.r) = (r[0], r[1]);
             let (x, y) = if e & 1 == 0 { (&mut *a, &mut *b) } else { (&mut *b, &mut *a) };

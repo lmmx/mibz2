@@ -64,9 +64,13 @@ pub trait Layout: Copy + Default + 'static {
     const NO_CELL: u16;
     /// Whether the end symbol and 256 have cells of a kind of their own, `special`
     const MARKED: bool;
-    /// Its low five bits are `l`; if `BARE`, that is only so while the table is built, and what is left is 0
+    /// Its low five bits are `l`; if `BARE`, that is only so while the table is built, and byte 0 is 0 in the end
     fn special(end: bool, l: u32) -> u16;
     const BARE: bool = false;
+    #[inline(always)]
+    fn bare(c: u16) -> u16 {
+        if Self::BARE { c & 0xff00 } else { c }
+    }
     /// Where the cells of long codes start, and the pairs of cells of a short end symbol and 256 (if any)
     const FIRST_CELL: usize;
     const PAIRS: Option<(usize, usize)>;
@@ -167,9 +171,10 @@ impl Layout for Lean {
     const ARRAYS: Option<(i32, bool)> = None;
 }
 
-/// The layout of `../lanes/src/tree.rs` as it stands: as `Lean`, but the symbols from byte 3 down (a store with
-/// reversed bytes writes them), an exceptional entry's reversed bytes `64 - d | at << 8`, `at` counted from the
-/// second level's first cell, and one cell, 0, for the end, 256 and no code alike. Cells 0 and 1 stay 0.
+/// The layout of `../lanes/src/tree.rs` (`with-lanes` tells whether it still is): as `Lean`, but the symbols from byte 3
+/// down (a store with reversed bytes writes them); an exceptional entry's reversed bytes `64 - d | at << 8`, `at` counted from
+/// the second level's first cell; and the cells of a code without a symbol: 0 for the end as for no code, symbol 256's
+/// bits in byte 1. Cells 0 and 1 stay 0, 2 and 3 are a short 256's.
 #[derive(Clone, Copy, Default)]
 pub struct Flip;
 impl Layout for Flip {
@@ -181,7 +186,7 @@ impl Layout for Flip {
     }
     #[inline(always)]
     fn s256(_: u32) -> u32 {
-        Self::BAD
+        (63u32 | 2 << 8).swap_bytes()
     }
     const BAD: u32 = 63u32.swap_bytes();
     const NONE: u32 = Self::BAD;
@@ -199,12 +204,12 @@ impl Layout for Flip {
     const NO_CELL: u16 = 0;
     const MARKED: bool = true;
     #[inline(always)]
-    fn special(_: bool, l: u32) -> u16 {
-        l as u16
+    fn special(end: bool, l: u32) -> u16 {
+        if end { l as u16 } else { (l << 8 | l) as u16 }
     }
     const BARE: bool = true;
     const FIRST_CELL: usize = 4;
-    const PAIRS: Option<(usize, usize)> = None;
+    const PAIRS: Option<(usize, usize)> = Some((0, 2));
     const CELLS: usize = 4352 - SPARE;
     const ARRAYS: Option<(i32, bool)> = Some((-1, false));
 }

@@ -95,6 +95,10 @@ fn last(d: &[u8], pos: usize) -> u64 {
 }
 
 /// The header at `bit`: runs into `list`, tables into `trees` (those that a selector names).
+///
+/// What the lanes rely on, after `Some`: `list[..runs]` names only trees that `b` has built, its runs together hold at most
+/// `MAX_OUT` symbols, each a whole number of groups and at least one, and `list[runs]` is the end mark, on `trees[TABLES]`; and `bit` is
+/// past byte 8 of `d` and inside it.
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
 pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
     if d.len() < 8 || bit / 8 >= d.len() as u64 {
@@ -285,7 +289,7 @@ fn many(r: &mut Rd, tables: usize, sels: usize, list: &mut [u64; RUNS], trees: &
 }
 
 /// What 8 bits say of the code lengths that begin there. Byte 0: the bits used. Byte 1: the lengths ended (0 to 4). Byte 2: the
-/// change over all of them, or -100 where steps go both ways within the entry's bits (the slow way then). Bytes 4 to 7: each ended length's
+/// change over all of them, or -100 where steps go both ways within the entry's bits (the range check fails then, and the slow way is taken). Bytes 4 to 7: each ended length's
 /// change from the start, as one sum (a change down borrows from the byte above, and the addition of the start gives it back).
 ///
 /// An entry takes lengths as long as none turns back, so that every value on the way is between the first and the last.
@@ -353,7 +357,6 @@ fn lengths<'a>(mut r: Rd<'a>, lens: &mut [u8; MAX_ALPHA + 8], alpha: usize) -> O
             return None;
         }
     }
-    let _ = n;
     for l in lens[..alpha].iter_mut().skip(n) {
         r.fill();
         // the first zero among the first bits of the pairs

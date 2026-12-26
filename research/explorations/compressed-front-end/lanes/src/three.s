@@ -1,7 +1,9 @@
-# Three lanes. As `lanes.s`, but there are not registers enough: `inp` of every lane and `stop` of the last are in the frame.
+# Three lanes in one loop. The steps, the run end and the way out are those of lanes.s, where they are explained; there are not registers
+# enough, so every lane's `inp` and the last lane's `stop` are in the frame.
 #
-# Lane 0: r8 buf, r9 acc, r10 tab, rdx stop. Lane 1: r11, r12, r13, rsi. Lane 2: r14, r15, rdi. rcx = 6; rax, rbx, rbp are scratch.
-# Frame: [rsp] the `Regs`, then for each lane 48 bytes: next, trees, end, marks, inp, stop.
+# Lane 0: r8 buf, r9 acc, r10 tab, rdx stop. Lane 1: r11, r12, r13, rsi. Lane 2: r14, r15, rdi, and `mem`, the frame's. rcx = 6;
+# rax, rbx, rbp are scratch. Frame: [rsp] the `Regs`, then for each lane 48 bytes: next, trees, end, marks, inp, stop.
+# Out: the lane (0 to 2), and 4 if its guard stopped it. After a step rbx is the place from `stop`, but in the last lane the address.
 
 .macro REFILL3 buf, acc, accd, frame
     mov     rbp, qword ptr [rsp + \frame + 32]

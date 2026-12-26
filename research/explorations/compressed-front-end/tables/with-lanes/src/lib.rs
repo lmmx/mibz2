@@ -15,16 +15,19 @@ impl Default for Quick {
     }
 }
 
-// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it; past `perm`'s the
-// 28 bytes of `min`, `alpha` and the padding, written after it too.
+// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it; past `perm`'s 28 bytes that
+// begin with `min`, `alpha` and `used`: the first two are written after it, `used`, the header reader's, is put back.
 const _: () = assert!(LEN_AT == 4 * ROOT && SUB_AT >= 4 * (ROOT + BLOCK));
 const _: () = assert!(Flip::FIRST_CELL + Flip::CELLS + SPARE <= SUB);
 const _: () = assert!(std::mem::offset_of!(Tree, perm) + 2 * MAX_ALPHA.next_multiple_of(16) <= std::mem::size_of::<Tree>());
 
-impl Build for Quick {
+// SAFETY: `parts` writes every root entry and every second-level cell that one leads to, as `Tree` wants them (`main.rs`
+// compares them with `Plain`'s); `len` is the lengths themselves
+unsafe impl Build for Quick {
     #[inline(never)]
     fn build(&mut self, lens: &[u8], t: &mut Tree) {
         self.lens.0[..lens.len()].copy_from_slice(lens);
+        let used = t.used;
         let all: *mut Tree = t;
         // SAFETY: the assertions above, and one pointer to the whole of `t`
         let made = unsafe {
@@ -38,6 +41,7 @@ impl Build for Quick {
             };
             self.maker.parts::<Flip>(p, &self.lens, lens.len(), true, true)
         };
+        t.used = used;
         match made {
             Some(m) => (t.min, t.alpha) = (m.min, lens.len() as u32),
             None => {

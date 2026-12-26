@@ -1,0 +1,19 @@
+[package]
+name = "cfe-lanes-with-tables"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+# the lanes with the fast table builder of `../../tables`: the whole stage
+
+[dependencies]
+cfe-lanes = { path = ".." }
+cfe-tables-with-lanes = { path = "../../tables/with-lanes" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = 1
+panic = "abort"
+
+[workspace]

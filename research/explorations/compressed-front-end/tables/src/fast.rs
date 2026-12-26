@@ -587,11 +587,11 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
         fill(sub.add(o), L::NO_CELL, used - o);
     }
     if L::BARE {
-        // a cell without a symbol (bit 6 clear) kept its length only for the loop above
-        let mut q = 0;
+        // a cell without a symbol (bit 6 clear) had its length in byte 0 only for the loop above
+        let (mut q, high) = (0, _mm256_set1_epi16(!0xff));
         while q < used {
             let x = _mm256_loadu_si256(sub.add(q).cast());
-            let whole = _mm256_srai_epi16(_mm256_slli_epi16(x, 9), 15);
+            let whole = _mm256_or_si256(_mm256_srai_epi16(_mm256_slli_epi16(x, 9), 15), high);
             _mm256_storeu_si256(sub.add(q).cast(), _mm256_and_si256(x, whole));
             q += 16;
         }
@@ -606,7 +606,7 @@ unsafe fn build<L: Layout, const LEVELS: bool>(t: Parts, z: &mut Scratch, lens: 
         if let (Some((a, b)), true) = (L::PAIRS, short) {
             for o in odd.iter().filter(|o| o.len <= 10) {
                 let at = t.sub.add(if o.end { a } else { b });
-                (*at, *at.add(1)) = (L::special(o.end, o.len), L::special(o.end, o.len));
+                (*at, *at.add(1)) = (L::bare(L::special(o.end, o.len)), L::bare(L::special(o.end, o.len)));
             }
         }
     }

@@ -1,11 +1,16 @@
-//! Huffman lanes that end a selector run without a tail loop: a block's symbols from its first bit, for one block or
-//! for two in one loop. What is unusual goes to the shipped stage, from the block's first bit.
-pub mod head;
-pub mod lanes;
+//! Huffman lanes that end a selector run without a tail loop: a block's symbols from its first bit, for one block, or
+//! for two or three in one loop. A block that is not sound goes to the shipped stage, from its first bit.
+pub mod check;
+mod head;
+mod lanes;
+pub mod price;
 pub mod tree;
 
-use head::{Head, RUNS, TABLES};
-use lanes::{End, Exits, Lane};
+pub use head::{Head, GROUP};
+pub use lanes::Exits;
+
+use head::{RUNS, TABLES};
+use lanes::{End, Lane};
 use mibz2::cfe::{mark, Stage, Syms};
 use tree::{Build, Plain, Tree};
 
