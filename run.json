@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ce80191feb47fb1c",
   "custody_deadline": "2026-12-26T19:22:07Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 6, no refill; shared preference: multicore scaling of public Rust decode_parallel toward 83.88 ms on Wikidata x4 (research branches only, no heavy CI/i9 dispatch/production merges/release changes); peer 1 own-clone preflight started; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-26T17:22:07Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-26T17:22:07Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-26T17:22:31Z"
 }
