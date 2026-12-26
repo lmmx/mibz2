@@ -162,7 +162,7 @@ fn miri_forward_fallback_shares_one_buffer() {
     let mut rng = Rng(0x2545_f491_4f6c_dd1d);
     let k = Kernels::detect();
     let (mut seg, mut r) = (Segmented::default(), Runs::default());
-    let n = if cfg!(miri) { 4 * WIDTH } else { NMAX };
+    let n = if cfg!(miri) { 5 * WIDTH } else { NMAX };
     let a = column(&mut rng, n, 60, 6, true);
     let b = column(&mut rng, n - 1, 60, 6, true);
     let small = column(&mut rng, NMIN / 2, 60, 6, true);
