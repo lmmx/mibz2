@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ca0676bb8ab6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5491,7 +5491,7 @@
 <p>The last word is the count from the beginning: two more of the letter before it. That letter is the end of the word before, so repeats have to be expanded across the seams between words. Then the checksum of the finished text is compared with the stored one. (<a href="../../stages/settle/">Settle</a>) The ordinary walk and the shorter one give the same bytes, one by 33 steps that wait for each other, the other by fourteen joins and then six hops.</p>
 <h2 id="wikidata">A block from Wikidata<a class="headerlink" href="#wikidata" title="Permanent link">&para;</a></h2>
 <p>In the real block 6.7% of the 51,184 runs are 17 letters or longer, and they hold 90% of the rows. So one row in ten is kept, and 11,215 joins turn 899,931 steps into 89,874 hops, about three joins for each long run. The list that has to be walked shrinks from 3.6 MB to 0.36. Five hops in six still write a single letter, but one in thirteen writes a word of 17 letters or more, and those write 86% of the text.</p>
-<p>The hops of one walk still depend on one another. But a walk can start at any kept row, so mibz2 starts at 96 of them, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. (<a href="../../stages/chase/">The tour's chase</a> describes an earlier version of this, with eight walkers.)</p>
+<p>The hops of one walk still depend on one another. But a walk can start at any kept row, so mibz2 starts at 96 of them, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. (<a href="../../stages/chase/">The tour's chase</a> follows this same block.)</p>
 <h2 id="work">Where does the time go?<a class="headerlink" href="#work" title="Permanent link">&para;</a></h2>
 <p><img alt="One thread's time as a bar in parts: unpack 21%, prepare and join 29%, hop and write 26%, expand and check 20%, and a little for the rest." src="../../assets/film/work.webp" /></p>
 <p>A tenth of the steps is not a tenth of the time. In version 0.5.33, the last with published shares, preparing the shortcuts took 29% of one thread's cycles, and following them and writing the words 26%. The rest goes on unpacking the codes, expanding repeats and checking the sum, and is the same whatever the walk was like. (<a href="../../stages/">The stages and their cost</a>) When mibz2 first used the method, in version 0.5.7, it decoded Wikidata 7 to 11% faster than 0.5.6 on eight threads or more.</p>
@@ -7016,25 +7016,25 @@
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/bench.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/film.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/film.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/blog.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/announce.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/health.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/health.js?v=ca0676bb8ab6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/katex.js?v=ca0676bb8ab6"></script>
       
     
   </body>

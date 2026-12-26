@@ -86,7 +86,7 @@ The last word is the count from the beginning: two more of the letter before it.
 
 In the real block 6.7% of the 51,184 runs are 17 letters or longer, and they hold 90% of the rows. So one row in ten is kept, and 11,215 joins turn 899,931 steps into 89,874 hops, about three joins for each long run. The list that has to be walked shrinks from 3.6 MB to 0.36. Five hops in six still write a single letter, but one in thirteen writes a word of 17 letters or more, and those write 86% of the text.
 
-The hops of one walk still depend on one another. But a walk can start at any kept row, so mibz2 starts at 96 of them, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. ([The tour's chase](<https://lmmx.github.io/mibz2/stages/chase/index.md>) describes an earlier version of this, with eight walkers.)
+The hops of one walk still depend on one another. But a walk can start at any kept row, so mibz2 starts at 96 of them, and twelve walkers take turns on one thread: while one waits for its answer, the others go on. In the end the 96 parts are put in the text's order. ([The tour's chase](<https://lmmx.github.io/mibz2/stages/chase/index.md>) follows this same block.)
 
 ## Where does the time go?
 

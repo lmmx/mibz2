@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=ca0676bb8ab6">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=a60552acc7de">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=ca0676bb8ab6">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -5255,7 +5255,7 @@
 
 
 <h1 id="7-spelling-return-words">7. Spelling return words<a class="headerlink" href="#7-spelling-return-words" title="Permanent link">&para;</a></h1>
-<p><a href="../chase/">The tour's chase</a> leaves behind a linear sequence of <span class="arithmatex">\(m\)</span> sixteen-bit word codes stored across compact tour pages, with zero remaining pointer chasing. Spelling walks those pages in order and translates every code into its actual return word—either a single literal byte, a short inline word up to sixteen bytes, or a <code>LONG</code> slice copied off the flat tape—emitting all <span class="arithmatex">\(n\)</span> pre-RLE1 bytes of the block into the output buffer. On the ten-thread streaming path, spelling also triggers L1-hot <a href="../settle/">settlement</a> after every 8 KiB chunk so the bytes are checked for RLE1 runs and folded into the block CRC before they ever leave L1 cache.</p>
+<p><a href="../chase/">The tour's chase</a> leaves behind a linear sequence of <span class="arithmatex">\(m\)</span> sixteen-bit word codes stored across compact tour pages, with zero remaining pointer chasing. The pages belong to 96 segments that were walked out of order, so spelling visits the segments in the order that <code>trace_cycle</code> recovered, reads each one's pages in turn, and translates every code into its actual return word—either a single literal byte, a short inline word up to sixteen bytes, or a <code>LONG</code> slice copied off the flat tape—emitting all <span class="arithmatex">\(n\)</span> pre-RLE1 bytes of the block into the output buffer. On the ten-thread streaming path, spelling also triggers L1-hot <a href="../settle/">settlement</a> after every 8 KiB chunk so the bytes are checked for RLE1 runs and folded into the block CRC before they ever leave L1 cache.</p>
 <!-- stages:begin spelling-summary -->
 <table>
 <thead>
@@ -5302,10 +5302,10 @@
 <p>Production executes spelling through two distinct hot paths:</p>
 <ul>
 <li><strong>In-place out-tail tour (<code>src/open/out_tail_tour.rs</code>, Track T):</strong> used by single-thread <code>mibz2::decode</code> (<code>spell_direct_no_settle</code>) and ten-thread <code>StreamDecoder</code> (<code>spell_direct_settle</code>). Because the chased tour pages initially live in the tail of the block's own output buffer to save memory, the speller watches the gap between the growing output cursor and the remaining tour pages; once they approach each other (which happens on every Wikidata Open block, covering roughly 30.6% of codes), <code>evacuate_to_edges_u16</code> copies the remaining pages into <code>edges</code> before spelling continues.</li>
-<li><strong>Deferred-tour direct placement (<code>src/open/out_tail_tour/program.rs</code>, Track P):</strong> used by ten-thread <code>decode_parallel</code> (<code>Program::spell</code>). Here the tour pages have already been recorded and sized, so the worker spells directly into its slice of the caller's contiguous destination buffer.</li>
+<li><strong>Deferred-tour direct placement (<code>src/open/out_tail_tour/program.rs</code>, Track P):</strong> used by ten-thread <code>decode_parallel</code> (<code>Program::emit</code>). Here the block's decoded length was found before the chase, and its tour pages wait in a buffer of their own, so the worker spells directly into its slice of the caller's contiguous destination buffer.</li>
 </ul>
 <aside class="il-gloss">
-<p><strong>Why spelling pays two completely different taxes at 1T and 10T direct.</strong> On one thread, spelling is a classic branch-misprediction stage: <code>LONG</code> exits happen on 6.4% of codes (10.9% of pairs), and copying variable-length <code>LONG</code> slices drives 35% Bad Speculation at 5.7% BrMiss%. On ten-thread <code>decode_parallel</code>, writing directly into a freshly allocated 838.8 MB buffer adds more than a billion kernel first-touch page-fault cycles, driving spelling's IPC down from 2.19 to 1.06 and making it 30% of the entire direct decode.</p>
+<p><strong>Why spelling pays two completely different taxes at 1T and 10T direct.</strong> On one thread, in the v0.5.33 counters below, spelling is a classic branch-misprediction stage: <code>LONG</code> exits happen on 6.4% of codes (10.9% of pairs), and copying variable-length <code>LONG</code> slices drives 35% Bad Speculation at 5.7% BrMiss%. On ten-thread <code>decode_parallel</code>, writing directly into a freshly allocated 838.8 MB buffer adds more than a billion kernel first-touch page-fault cycles, driving spelling's IPC down from 2.19 to 1.06 and making it 30% of the entire direct decode.</p>
 </aside>
 <h2 id="the-mathematics">The mathematics<a class="headerlink" href="#the-mathematics" title="Permanent link">&para;</a></h2>
 <p>Given a well-formed <code>WordIET</code> <span class="arithmatex">\(S\)</span> representing <span class="arithmatex">\((\mathrm{LF}_L, L)\)</span> on <span class="arithmatex">\([0, m)\)</span> and the starting pair <span class="arithmatex">\((p_0, r_0)\)</span> satisfying <span class="arithmatex">\(p_0 &lt; m\)</span>, <span class="arithmatex">\(r_0 &lt; |S.\mathrm{wordAt}(p_0)|\)</span>, and <span class="arithmatex">\(\mathrm{LF}_L^{r_0}(p_0) = \mathrm{origPtr}\)</span>, <a href="https://github.com/lmmx/mibz2/blob/master/research/lean-bwt/LeanBwt/Inversion.lean"><code>LeanBwt/Inversion.lean</code></a> (<a href="../../blog/2026-12-19-proving-what-unsafe-rust-takes-on-trust/">Proving what unsafe Rust takes on trust</a>) defines the complete tour-and-spelling readout (<code>tourReadout</code>) over the stage's <a href="../../blog/2026-11-12-rauzy-technical-companion/">return words</a>:</p>
@@ -5408,9 +5408,9 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 <td>10T streaming speller fusing 8 KiB L1-resident page settlement (<code>PageSettlement::settle</code>) into spelling.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L297"><code>spell_codes_until_long</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L297">src/open/out_tail_tour.rs:297</a></td>
-<td>2x scalar inner pair loop emitting short inline words until a <code>LONG</code> code triggers <code>ChunkHit::Long</code>.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773"><code>spell_codes_fast</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L773">src/open/out_tail_tour.rs:773</a></td>
+<td>Default inner loop since v0.5.35 (<code>spell-inline-long</code>): one code at a time, with <code>LONG</code> words copied in place, by AVX2 where the CPU has it. It replaced the 2x pair loop <code>spell_codes_until_long</code>.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour.rs#L1140"><code>evacuate_to_edges_u16</code></a></td>
@@ -5418,9 +5418,9 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 <td>Copies remaining tour code pages into <code>edges</code> when the growing spelled output approaches the tour tail.</td>
 </tr>
 <tr>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L189"><code>Program::spell</code></a></td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L189">src/open/out_tail_tour/program.rs:189</a></td>
-<td>Deferred-tour speller used by <code>decode_parallel</code> (<code>10t_direct</code>), writing straight into the contiguous output.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140"><code>Program::emit</code></a></td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/src/open/out_tail_tour/program.rs#L140">src/open/out_tail_tour/program.rs:140</a></td>
+<td>Deferred-tour speller used by <code>decode_parallel</code> (<code>10t_direct</code>), writing straight into the contiguous output and folding the CRC over 32 KiB tiles.</td>
 </tr>
 <tr>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/research/composition-probes/carried-facts/trials/interior.rs#L104"><code>interior::visit</code></a></td>
@@ -5535,7 +5535,7 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 <p><strong>A direct price for the <code>LONG</code> visit (23 December 2026).</strong> The <code>long_spells</code> slopes above are regression coefficients on settled-walk time at the pre-P6 pin, with <code>m</code> correlated 0.86 with the long count in the same fit; they are not a kernel price. A registered i9 PMU split of the 0.5.35 spelling kernel (233 Wikidata blocks plus two distinct 150-block chunks) prices one <code>LONG</code> visit at 46 cycles, 8.5 to 8.8 ns single-thread warm, or 15.1 to 15.7 short codes: 0.42 to 0.45 a 58-instruction floor, 0.44 to 0.49 extra mispredicts (about 25 cycles each), 0.06 to 0.15 the bytes. All visit work is 4.1 to 4.2% of the fresh x4 decode (journal <code>2026-12-22-long-visit-residual</code>, Round 4). Track T evacuation and settle are not in that figure.</p>
 <h3 id="inside-the-stage">Inside the stage<a class="headerlink" href="#inside-the-stage" title="Permanent link">&para;</a></h3>
 <!-- stages:begin spelling-substage-table -->
-<p>From the 19 December spelling and branch-misprediction screens over all 233 Open Wikidata blocks (26,567,581 codes, 209,697,662 pre-RLE1 bytes; mean 7.89 B/code).</p>
+<p>From the 19 December spelling and branch-misprediction screens over all 233 Open Wikidata blocks (26,567,581 codes, 209,697,662 pre-RLE1 bytes; mean 7.89 B/code). The timings are from before the v0.5.35 spelling loop.</p>
 <table>
 <thead>
 <tr>
@@ -5577,7 +5577,7 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 <h2 id="permutation-atlas-role">Permutation atlas role<a class="headerlink" href="#permutation-atlas-role" title="Permanent link">&para;</a></h2>
 <p><strong>Atlas role: Edge (consumer output).</strong> Spelling traverses no permutation of its own; it consumes the flat code stream emitted by <a href="../chase/">the tour's chase</a> and materialises the return words defined by <a href="../induction/">induction</a>. Any atlas representation that changes inline word width (today 16 bytes), caps maximum word length, or alters how <code>LONG</code> words are stored changes spelling's <code>m</code> and <code>long_spells</code> slopes directly.</p>
 <h2 id="levers-tried">Levers tried<a class="headerlink" href="#levers-tried" title="Permanent link">&para;</a></h2>
-<p>Fusing 8 KiB L1-hot settlement into streaming spelling (<code>v0.5.32</code>) cut the combined cost of spelling, RLE1, and CRC by 44% against separate single-thread passes. On the spelling loops themselves, the 19 December hot-loop and branch-misprediction screens identified two strong, additive candidates: <strong><code>P6</code> / <code>T5</code></strong> (in-loop <code>LONG</code> handling with AVX2 32B/64B copying, removing <code>ChunkHit::Long</code> re-entry and <code>memcpy@PLT</code> register clobbers) and <strong><code>PB6</code> / <code>PB8</code></strong> (returning to a 1x loop to halve the <code>LONG</code> branch rate and adding branchless 4×16B copies for the 61.3% of <code>LONG</code> words in <code>16..=64</code> bytes).</p>
+<p>Fusing 8 KiB L1-hot settlement into streaming spelling (<code>v0.5.32</code>) cut the combined cost of spelling, RLE1, and CRC by 44% against separate single-thread passes. On the spelling loops themselves, the 19 December hot-loop and branch-misprediction screens identified two strong, additive levers, and their combination has been the default since v0.5.35 (<code>spell-inline-long</code>, a 1x loop that copies <code>LONG</code> words in place): <strong><code>P6</code> / <code>T5</code></strong> (in-loop <code>LONG</code> handling with AVX2 32B/64B copying, removing <code>ChunkHit::Long</code> re-entry and <code>memcpy@PLT</code> register clobbers) and <strong><code>PB6</code> / <code>PB8</code></strong> (returning to a 1x loop to halve the <code>LONG</code> branch rate and adding branchless 4×16B copies for the 61.3% of <code>LONG</code> words in <code>16..=64</code> bytes).</p>
 <!-- stages:begin spelling-levers-table -->
 <table>
 <thead>
@@ -5598,17 +5598,17 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 <td><a href="https://github.com/lmmx/mibz2/releases/tag/v0.5.32">v0.5.32 release</a></td>
 </tr>
 <tr>
-<td>P6 / T5 unified 2x in-loop <code>LONG</code> + AVX2 32B/64B copy (<code>#3721</code>)</td>
-<td><strong>Candidate</strong></td>
+<td>P6 in-loop <code>LONG</code> + AVX2 32B/64B copy (<code>#3721</code>; <code>spell-inline-long</code>, v0.5.35)</td>
+<td><strong>Kept</strong></td>
 <td>Eliminates <code>ChunkHit::Long</code> exit/re-entry and dead <code>memcpy@PLT</code> spills; doubles <code>LONG</code> copy bandwidth 16→32 B/cyc.</td>
-<td>−18.6% def / −14.3% 32B vs <code>P0</code>; −14.5% def / −11.7% 32B vs <code>T0</code> (frames −53% to −63%); <code>t5</code> queued in <code>bench-v6-in-context-i9</code>.</td>
-<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-spelling.md">Spelling hot-loop journal</a></td>
+<td>−18.6% def / −14.3% 32B vs <code>P0</code>; −14.5% def / −11.7% 32B vs <code>T0</code> (frames −53% to −63%). On i9 with PB6, whole-decode time ×0.949 at 10T (<code>par_fused</code>, Wikidata x4; ×0.970 in <code>jcc32</code>). The 2x variant T5 was dropped.</td>
+<td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-overnight.md#earlier-i9-comparisons-used-to-choose-the-parent">i9 readback</a></td>
 </tr>
 <tr>
-<td>PB6 / PB8: 1x loop + branchless <code>16..=64</code> 4×16B <code>LONG</code> copy</td>
-<td><strong>Candidate</strong></td>
+<td>PB6: 1x loop + branchless <code>16..=64</code> 4×16B <code>LONG</code> copy (<code>spell-inline-long</code>, v0.5.35)</td>
+<td><strong>Kept</strong></td>
 <td>Layered on P6: returns to 1x (LONG hit rate 10.86%→6.43%, zero 50/50 <code>l0!=LONG</code> branch) and copies 61.3% of LONGs branchlessly.</td>
-<td>−5.2% def / −9.1% 32B additive on top of P6 (−22.9% Callgrind mispredicts, 2.97 GB/s); awaiting i9 kernel bench.</td>
+<td>−5.2% def / −9.1% 32B additive on top of P6 (−22.9% Callgrind mispredicts, 2.97 GB/s). Shipped with P6; the row above has their i9 result.</td>
 <td><a href="https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md">Branch misprediction journal</a></td>
 </tr>
 <tr>
@@ -5712,7 +5712,7 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
 
 <h2 id="open-questions">Open questions<a class="headerlink" href="#open-questions" title="Permanent link">&para;</a></h2>
 <ol>
-<li><strong>Landing <code>P6</code>/<code>T5</code> + <code>PB6</code> with placement-stable alignment on the i9 (Rank 4 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> <code>spell_settle_bundle</code> has the largest per-stage fixed-count headroom in the <code>#3759</code> planner (<code>106.5 ms</code> 10T CPU / <code>265.7 ms</code> 1T). In <code>v6-in-context</code> VM brackets, <code>T5</code> alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the <code>v6b_t5</code> composite and lost most of that default-build gain until aligned. Confirming <code>P6</code>/<code>T5</code> and <code>PB6</code>/<code>PB8</code> on the i9 (recording function offsets in <code>layout.tsv</code>) is the immediate next step.</li>
+<li><strong>What is left of the spelling headroom since <code>P6</code> + <code>PB6</code> shipped (Rank 4 in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> <code>spell_settle_bundle</code> had the largest per-stage fixed-count headroom in the <code>#3759</code> planner, priced on v0.5.33 (<code>106.5 ms</code> 10T CPU / <code>265.7 ms</code> 1T). In <code>v6-in-context</code> VM brackets, <code>T5</code> alone saved 9% of spelling, yet shifted from 0 mod 64 to 16 mod 64 inside the <code>v6b_t5</code> composite and lost most of that default-build gain until aligned. The kernel that shipped in v0.5.35 fixes its loop alignment at 64 bytes for that reason. The stage counters on this page have not been repeated on it.</li>
 <li><strong>Eliminating <code>10t_direct</code>'s demand-zero page-fault tax.</strong> Direct <code>spelling</code> spends 2.17 G cycles against streaming <code>spell_settle</code>'s 1.14 G cycles—an excess of over a billion backend-bound cycles caused by kernel first-touch zero-page faults on fresh 838.8 MB outputs. Transparent huge pages (<code>bench-direct-output-hugetlb-i9</code>) and recycled-buffer <code>10t_par_fused</code> (Rank 1 in <code>#3759</code>) directly target this gap.</li>
 <li><strong>Inline word width (<code>INLINE = 16</code> confirmed 10T optimum in <a href="https://github.com/lmmx/mibz2/pull/3759">#3759</a>).</strong> A pure-count model mis-picks <code>INLINE = 64</code> (<code>−5.1%</code>), but once Skylake's 32 KiB L1d and SIMD copy width are priced, the <code>#3759</code> sweep (<code>INLINE ∈ {4..64}</code>) puts the exact 10T optimum back at shipped <strong><code>INLINE = 16</code></strong> (<code>inline+lens</code> mean <code>27.5 KiB</code> / median <code>18.0 KiB</code>, fitting beside the 8 KiB settle tile, vs <code>53.4 KiB</code> spilling L1d at <code>INLINE = 32</code>). Per-block 2D <code>(LIMIT, INLINE)</code> switching adds only <code>~0.8–1.2%</code> before dispatch tax.</li>
 </ol>
@@ -5878,25 +5878,25 @@ L_{\text{spell}} = \mathrm{spelledLength}(S, p_0, r_0, n) = n.
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/bench.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/couriers.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/film.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/film.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/blog.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/announce.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/frontier.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/observatory.js?v=ca0676bb8ab6"></script>
       
-        <script src="../../assets/javascripts/health.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/health.js?v=ca0676bb8ab6"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=a60552acc7de"></script>
+        <script src="../../assets/javascripts/katex.js?v=ca0676bb8ab6"></script>
       
     
   </body>
