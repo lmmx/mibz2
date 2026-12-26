@@ -648,3 +648,28 @@ read and multiply reductions predicted on training. Hold held,
 c06–7 and new c05 out. Check collateral costs separately, never
 veto on price from a different corpus. No workstation or candidate
 decoder until prices and independent F10 conditions are committed.
+
+### F9 price formulas before ranking, 04:31 UTC
+
+Freeze [46 choices](ordinals.py). Each full group removes 3k−4
+instructions from 11k in D, two fewer removed in J. Pay no partial
+group saving. Pay 3 for each early exit, 5 per page, 6 for the
+clamped view, the F7 exact suffix and changed predictors, 5 for
+continuation limits, and the applicable start guards. Price 20 cold
+sets of spare and packed vectors (allowing two per worker), clearing
+all width tags on each Program, payload population and a hot-byte
+transfer debit. Keep every original slot live for rejection. Measure
+the split allowance from the mean exposure at the four 16-byte
+alignment residues, not just nominal offset zero. A direct source
+can hide up to one initial address dependency, centrally one quarter
+of the L1 load prior. Count no data miss or first-touch saving.
+
+Keep F3's J ledger, including its 21 marker/position instructions
+per jump in addition to a full group. Above 27+21 instructions,
+charge the excess. Use 101 for scalar swaps, 69 for reversed vectors
+and explicit masks, 65 with a 4 KiB precomputed shuffle that reverses
+and zeroes in the same instruction. Pay its footprint and lookup.
+Charge full-group costs above the stock 27 steps (50 in the scalar
+control). Include a first 64-byte load in each tile for eligibility,
+plus an upper count of the seeded polynomial work. The exactness
+and future instruction audit apply regardless of nominal eligibility.
