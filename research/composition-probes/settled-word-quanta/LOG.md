@@ -941,3 +941,20 @@ are within 0.10 ms. Choose two or three qualified options only, commit
 before build, freeze another explicit forecast before checking the
 build. No inference of physical speed. The held Programs, external
 fixtures and new c04 remain outside ranking.
+
+### F12 charges fixed, 05:10 UTC
+
+[Price script](seal_prices.py) before ranking. Forty-four options.
+The fixed-store cursor receives 19 incremental instructions over
+an ordinary insert, two per band for the mode and six per unique
+LONG for setup. Charge 13 per weighted vector plus a full key read,
+one shuffle per partial and 36 instructions plus four clocks at
+finish. The shared scan removes 13 instructions per **observed**
+SWAR window, adds ten and a 16-byte load per equality vector plus
+28 per word. Count the final high reduction as one extra product.
+The dense comparison keeps the original IDs and adds a table read
+at every grouped code. It receives the same coverage as the u16
+preflight for a matched comparison. The four-program deficit is
+from width occupancy. The applied excess over the control is
+pooled over continuations and floored at zero. Pairs retain F10
+counts and the first continuation is charged at most eight fewer.
