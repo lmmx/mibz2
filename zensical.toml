@@ -356,7 +356,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "stages/pass-1.md" = "Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick-vs-thin run splitting, per-byte rank queues, Lean LF theorems, i9 cost decomposition, and levers tried." },
   { "stages/induction.md" = "Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried." },
   { "stages/wiring.md" = "Stage 5 of mibz2: wiring the compressed permutation into navigable links, Lean flip/toPerm theorems, Rust OutQ16 batch writers, i9 cost decomposition, and levers tried." },
-  { "stages/chase.md" = "Stage 6 of mibz2: the tour's chase across the compressed permutation, multi-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried." },
+  { "stages/chase.md" = "Stage 6 of mibz2: the tour's chase across the compressed permutation, 12-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried." },
   { "stages/spelling.md" = "Stage 7 of mibz2: spelling return words along the chased tour, evacuation, Lean tourReadout and spelledLength theorems, i9 cost decomposition, and levers tried." },
   { "stages/settle.md" = "Stage 8 of mibz2: settle — bzip2 initial run-length expansion (RLE1) and IEEE CRC-32 verification, fused L1-hot settlement vs separate passes, i9 cost decomposition, and levers tried." },
 ]
