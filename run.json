@@ -5,11 +5,11 @@
   "custodian": "d1ab193192dfa019",
   "custody_deadline": "2026-12-26T23:22:44Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 5; all 5 admitted in own clones after peer 1 preflight and Rust 1.99.1 warm; base d870a2a507eedc3171ce3de4f20aa15831b74179; shared preference: orthogonal active ten-worker scratch-footprint reduction (Plan/Finish materialization, live-range traces, constructor-first price ceiling; no frame-pool rebuild, A2, production edits/merges, heavy CI or i9 dispatch); bounded join active; native archives=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "pref swarm 5 active (base d870a2a507eedc3171ce3de4f20aa15831b74179). P1 verified terminally retired (clone intact on disk, depart --repo exit 0, 0 procs, 0 holds across 1303 checked): research/scratch-materialization-20261226 @ b8ed1ed36bc8451b06e46e27747c0a1bf06479f2 (M1a v2 dict-packed-lit survivor; M3 overlaps b2v9; M2 v2/M4/M5/M6 STOP). P2-P5 active in own clones; bounded join active; native archives=0; verified terminal retirements=1; outstanding custody=4",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-26T21:22:44Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-26T21:23:54Z"
+  "updated_at": "2026-12-26T22:21:35Z"
 }
