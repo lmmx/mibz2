@@ -339,3 +339,7 @@ The physical decision on W1 stands alone.
 - [P12](P12.md) prices removal of J1 against queue and epoch costs.
 - [P13](P13.md) tests the storage, packing and refill assumptions
   behind wiring at seal.
+- [P14](P14.md) locates the removable work and reconciles the
+  masked stores in both W1 listings.
+- [P15](P15.md) counts one-sided searches and segment continuations.
+- [P16](P16.md) splits new and duplicate LONG copy and flag costs.
