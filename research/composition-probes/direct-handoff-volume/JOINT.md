@@ -206,3 +206,14 @@ do
 done
 diff -u "$d/joint.txt.scores" "$d/recheck.scores"
 ```
+
+A fresh search from the unpacked orders on 26 December gave 830
+leaves instead of 840. Verification again accepted 104 assignments
+and matched all upper bounds. `joint.txt.scores` and `recheck.scores`
+had the same SHA-256,
+`ebaa5212523b6b2eb4e72fb135e4b07ebe8c0bdce6eec2bd7f501bdcc151adda`.
+This includes the four missed forecasts. A separate fresh-basis
+search of the 104-start piece also attained 8,614,370 without
+a split. On JCC32 a second writer found the component file already
+present and refused to replace it. Only the verified complete
+searches enter the comparison.
