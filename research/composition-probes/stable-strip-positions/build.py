@@ -122,6 +122,11 @@ def export(src, mode, arm):
     elif arm in ("q3","b4"):
         import rank_query
         rank_query.apply(src,change,append,arm)
+    elif arm in ("q3x","b4x"):
+        assert mode=="census"
+        import rank_query,rank_shadow
+        rank_query.apply(src,change,append,arm[:-1])
+        rank_shadow.inject(src,change,arm[:-1])
     elif arm == "e7":
         import e7
         e7.apply(src, change, mode)
