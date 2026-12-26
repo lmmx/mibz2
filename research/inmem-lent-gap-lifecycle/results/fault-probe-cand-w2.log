@@ -1,0 +1,11 @@
+   Compiling mibz2 v0.5.38 (/home/antigravity/lmmx/peers/20261226T205950Z-cdd93c-3)
+    Finished `release` profile [optimized + debuginfo] target(s) in 39.39s
+=== W=2 ===
+call=0 t=4 wall=1019.16ms user=1004.27ms sys=16.74ms minflt=4381 nvcsw=561 maxrss=93864kB delivered=1724 main=577 worker=1147 hits=925 misses=7 small=792 out=838800784 ends=42fc4
+call=1 t=4 wall=997.34ms user=972.92ms sys=2.88ms minflt=4132 nvcsw=486 maxrss=93864kB delivered=1724 main=583 worker=1141 hits=925 misses=7 small=792 out=838800784 ends=42fc4
+call=2 t=4 wall=1095.71ms user=976.32ms sys=10.78ms minflt=4450 nvcsw=583 maxrss=93864kB delivered=1724 main=619 worker=1105 hits=925 misses=7 small=792 out=838800784 ends=42fc4
+pub_lent t=4 wall=994.69ms user=981.58ms sys=11.71ms minflt=3881 nvcsw=565 maxrss=93864kB blk=1724 out=838800784 ends=42fc4
+call=0 t=10 wall=750.37ms user=1032.00ms sys=61.08ms minflt=9762 nvcsw=1834 maxrss=93812kB delivered=1724 main=333 worker=1391 hits=917 misses=15 small=792 out=838800784 ends=42fc4
+call=1 t=10 wall=667.13ms user=975.34ms sys=14.35ms minflt=10184 nvcsw=1847 maxrss=93812kB delivered=1724 main=312 worker=1412 hits=916 misses=16 small=792 out=838800784 ends=42fc4
+call=2 t=10 wall=642.26ms user=914.88ms sys=41.43ms minflt=10759 nvcsw=2430 maxrss=98556kB delivered=1724 main=281 worker=1443 hits=918 misses=14 small=792 out=838800784 ends=42fc4
+pub_lent t=10 wall=663.35ms user=935.67ms sys=41.59ms minflt=10609 nvcsw=2035 maxrss=101012kB blk=1724 out=838800784 ends=42fc4

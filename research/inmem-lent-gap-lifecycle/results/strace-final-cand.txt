@@ -1,0 +1,18 @@
+strace: Process 193143 attached
+strace: Process 193144 attached
+strace: Process 193145 attached
+strace: Process 193142 attached
+strace: Process 193146 attached
+strace: Process 193147 attached
+strace: Process 193148 attached
+strace: Process 193150 attached
+strace: Process 193149 attached
+{"mode":"pub-end_fresh","threads":10,"wall_ms":1017.079,"user_ms":976.591,"sys_ms":116.991,"cpu_ms":1093.582,"minflt":12073,"nvcsw":21872,"nivcsw":554,"rss_kb":96104,"create_ms":25.660,"first_ms":0.004,"mid_ms":978.685,"eof_ms":12.730,"drop_ms":5.743,"hash_ms":0.000,"blocks":1724,"bytes":838800784,"ends":"42fc4","hash":"0000000000000000"}
+% time     seconds  usecs/call     calls    errors syscall
+------ ----------- ----------- --------- --------- ----------------
+ 93.52    0.463373          59      7838      1107 futex
+  4.55    0.022531         186       121           mmap
+  1.92    0.009510          95       100           munmap
+  0.01    0.000064           7         9           clone3
+------ ----------- ----------- --------- --------- ----------------
+100.00    0.495478          61      8068      1107 total

@@ -1,0 +1,11 @@
+   Compiling mibz2 v0.5.38 (/home/antigravity/lmmx/peers/20261226T205950Z-cdd93c-3)
+    Finished `release` profile [optimized + debuginfo] target(s) in 17.87s
+=== W=4 (single-lock worker_entry) ===
+call=0 t=4 wall=577.13ms user=941.47ms sys=28.82ms minflt=5764 nvcsw=731 maxrss=93872kB delivered=1724 main=445 worker=1279 hits=919 misses=13 small=792 out=838800784 ends=42fc4
+call=1 t=4 wall=608.96ms user=919.50ms sys=8.91ms minflt=5622 nvcsw=707 maxrss=93872kB delivered=1724 main=438 worker=1286 hits=919 misses=13 small=792 out=838800784 ends=42fc4
+call=2 t=4 wall=573.76ms user=951.97ms sys=13.47ms minflt=6409 nvcsw=427 maxrss=93872kB delivered=1724 main=442 worker=1282 hits=919 misses=13 small=792 out=838800784 ends=42fc4
+pub_lent t=4 wall=580.51ms user=958.89ms sys=21.37ms minflt=5944 nvcsw=529 maxrss=93872kB blk=1724 out=838800784 ends=42fc4
+call=0 t=10 wall=526.64ms user=982.13ms sys=41.75ms minflt=12238 nvcsw=4311 maxrss=96664kB delivered=1724 main=134 worker=1590 hits=906 misses=26 small=792 out=838800784 ends=42fc4
+call=1 t=10 wall=502.45ms user=985.44ms sys=37.86ms minflt=12215 nvcsw=3705 maxrss=101320kB delivered=1724 main=163 worker=1561 hits=906 misses=26 small=792 out=838800784 ends=42fc4
+call=2 t=10 wall=474.98ms user=1005.65ms sys=21.46ms minflt=13150 nvcsw=4739 maxrss=107360kB delivered=1724 main=107 worker=1617 hits=907 misses=25 small=792 out=838800784 ends=42fc4
+pub_lent t=10 wall=574.80ms user=943.65ms sys=51.08ms minflt=14087 nvcsw=6179 maxrss=108712kB blk=1724 out=838800784 ends=42fc4

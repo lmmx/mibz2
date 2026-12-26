@@ -1,0 +1,17 @@
+{"mode":"hash_only","bytes":838800784,"cold_ms":159.905,"hot_ms":424.213,"hash":"0bb184f44d120804","hot_hash":"581ed872d4fd8bf5"}
+{"mode":"hash_only","bytes":838800784,"cold_ms":194.783,"hot_ms":406.248,"hash":"0bb184f44d120804","hot_hash":"581ed872d4fd8bf5"}
+{"mode":"hash_only","bytes":838800784,"cold_ms":247.313,"hot_ms":408.089,"hash":"0bb184f44d120804","hot_hash":"581ed872d4fd8bf5"}
+--- threads=4 ---
+  int-end_warm     cpu=  956.8ms  wall=  595.2ms  hash=   0.0ms  minflt= 5522  create= 0.00ms  eof= 0.00ms  nvcsw= 558
+  pub-end_warm     cpu= 1015.8ms  wall=  513.3ms  hash=   0.0ms  minflt= 5447  create= 4.57ms  eof= 2.25ms  nvcsw= 508
+  int-end_fresh    cpu=  991.7ms  wall=  485.6ms  hash=   0.0ms  minflt= 5662  create= 0.00ms  eof= 0.00ms  nvcsw= 341
+  pub-end_fresh    cpu=  949.6ms  wall=  439.4ms  hash=   0.0ms  minflt= 5478  create= 3.95ms  eof= 1.43ms  nvcsw= 387
+  int-hash_warm    cpu= 1094.6ms  wall=  492.5ms  hash= 106.0ms  minflt= 5565  create= 0.00ms  eof= 0.00ms  nvcsw= 469
+  pub-hash_warm    cpu= 1081.3ms  wall=  654.8ms  hash= 112.7ms  minflt= 5569  create= 5.08ms  eof= 0.87ms  nvcsw= 542
+--- threads=10 ---
+  int-end_warm     cpu=  993.6ms  wall=  530.0ms  hash=   0.0ms  minflt=12592  create= 0.00ms  eof= 0.00ms  nvcsw=4042
+  pub-end_warm     cpu= 1003.4ms  wall=  520.8ms  hash=   0.0ms  minflt=12511  create= 6.69ms  eof= 2.88ms  nvcsw=4060
+  int-end_fresh    cpu= 1003.8ms  wall=  469.9ms  hash=   0.0ms  minflt=12196  create= 0.00ms  eof= 0.00ms  nvcsw=2186
+  pub-end_fresh    cpu= 1046.0ms  wall=  492.8ms  hash=   0.0ms  minflt=12067  create= 3.25ms  eof= 3.58ms  nvcsw=2873
+  int-hash_warm    cpu= 1186.3ms  wall=  674.8ms  hash= 111.5ms  minflt=12379  create= 0.00ms  eof= 0.00ms  nvcsw=5131
+  pub-hash_warm    cpu= 1160.2ms  wall=  657.8ms  hash= 114.2ms  minflt=12722  create= 4.93ms  eof= 2.44ms  nvcsw=5530

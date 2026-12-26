@@ -1,0 +1,14 @@
+
+=== threads=4 (10 paired rounds, alternating order) ===
+  int-end_fresh   cpu  942.5-> 929.7 (0.9932 [0.9548,1.0333])  wall_r=0.9638  create  0.00-> 0.00  flt  5636-> 5674  nvcsw  537-> 552  rss  93828-> 93836
+  int-end_warm    cpu  923.0-> 913.3 (0.9919 [0.9641,1.0205])  wall_r=0.9799  create  0.00-> 0.00  flt  5696-> 5643  nvcsw  566-> 532  rss  93828-> 93836
+  pub-end_fresh   cpu 1029.3-> 994.9 (0.9945 [0.9405,1.0515])  wall_r=1.0067  create  3.22-> 3.38  flt  5540-> 5637  nvcsw  368-> 412  rss  93828-> 93836
+  pub-end_warm    cpu  938.4-> 936.0 (1.0068 [0.9624,1.0532])  wall_r=0.9791  create  8.10->10.59  flt  5546-> 5530  nvcsw  842-> 726  rss  93852-> 93836
+  pub-hash_fresh  cpu 1049.8->1026.5 (0.9819 [0.9392,1.0266])  wall_r=1.0084  create  5.36-> 7.15  flt  5656-> 5585  nvcsw  810-> 844  rss  93828-> 93836
+
+=== threads=10 (10 paired rounds, alternating order) ===
+  int-end_fresh   cpu  993.3->1005.6 (1.0213 [0.9782,1.0664])  wall_r=1.0200  create  0.00-> 0.00  flt 12122->12040  nvcsw 1511->1504  rss  96304-> 95876
+  int-end_warm    cpu 1052.7->1050.9 (0.9835 [0.9431,1.0257])  wall_r=1.0199  create  0.00-> 0.00  flt 12503->12454  nvcsw 1401->3131  rss 102638->102480
+  pub-end_fresh   cpu 1029.6->1036.7 (1.0165 [0.9843,1.0498])  wall_r=1.0521  create  7.53->13.57  flt 12079->12203  nvcsw 2326->3430  rss  96104-> 96540
+  pub-end_warm    cpu 1047.0->1028.2 (0.9856 [0.9605,1.0113])  wall_r=0.9287  create  7.94->11.34  flt 12660->12594  nvcsw 3900->3764  rss 103298->103006
+  pub-hash_fresh  cpu 1181.2->1140.5 (0.9767 [0.9607,0.9930])  wall_r=0.9767  create  6.48-> 9.97  flt 12110->12151  nvcsw 5007->5454  rss  96206-> 96372

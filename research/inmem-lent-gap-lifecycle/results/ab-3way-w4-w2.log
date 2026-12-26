@@ -1,0 +1,16 @@
+=== t=4 pub-end_fresh ===
+  base_w4    wall= 652.6  cpu= 977.3  hash=  0.0  flt= 5557  nvcsw= 409  create= 6.97  eof=0.77  rss= 93850
+  cand_w4    wall= 545.8  cpu= 923.0  hash=  0.0  flt= 5602  nvcsw= 444  create= 6.48  eof=0.95  rss= 93836
+  cand_w2    wall= 717.6  cpu= 991.2  hash=  0.0  flt= 4592  nvcsw= 903  create= 8.81  eof=1.19  rss= 93836
+=== t=4 pub-hash_fresh ===
+  base_w4    wall= 844.7  cpu=1060.3  hash=123.5  flt= 5700  nvcsw= 709  create= 8.56  eof=1.46  rss= 93828
+  cand_w4    wall= 801.0  cpu=1031.4  hash=101.8  flt= 5680  nvcsw= 968  create=10.23  eof=0.68  rss= 93868
+  cand_w2    wall= 964.7  cpu=1046.7  hash= 95.2  flt= 4501  nvcsw=1633  create= 8.59  eof=0.54  rss= 93862
+=== t=10 pub-end_fresh ===
+  base_w4    wall= 566.0  cpu=1022.6  hash=  0.0  flt=12085  nvcsw=1485  create=10.10  eof=5.59  rss= 96084
+  cand_w4    wall= 573.6  cpu=1020.3  hash=  0.0  flt=12164  nvcsw=2724  create=14.77  eof=5.32  rss= 96328
+  cand_w2    wall= 645.7  cpu=1007.4  hash=  0.0  flt= 9738  nvcsw=4222  create=18.36  eof=2.29  rss= 93862
+=== t=10 pub-hash_fresh ===
+  base_w4    wall= 611.8  cpu=1110.8  hash=136.3  flt=12014  nvcsw=1992  create= 8.34  eof=5.20  rss= 95768
+  cand_w4    wall= 642.2  cpu=1124.4  hash=125.0  flt=12072  nvcsw=1596  create= 8.73  eof=1.66  rss= 96016
+  cand_w2    wall= 738.8  cpu=1144.1  hash=112.2  flt= 9698  nvcsw=4650  create=11.85  eof=2.07  rss= 93822
