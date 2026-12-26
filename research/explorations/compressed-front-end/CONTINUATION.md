@@ -54,10 +54,15 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 
 ## Next
 
-1. Join F, H and T: the whole front end for two blocks, priced from the first bit to the constructor's input, on a sample of full blocks.
-2. Against `prices/J-join.md`: put the join into a copy of the decoder (never `src/` on this branch without a reason); run its test-suite there.
-3. Finish build wave 2, text and binaries, in the frozen order (`prices/wave2-verdicts.md`): `ordinary/` and `windows/`, each built, attacked, repaired.
-4. A build-free wave from the new baseline: the constructor's side of the interface and whatever has become the largest cost.
+1. The three repairs (`kern/`, `lanes/`, `tables/`) end; their final prices go into `prices/*.result.md`.
+2. The join, arms J and J1, in `join/` (built by `join/make.py` into `target/cfe-join/src-j`; patches in `join/patches/`), judged by `prices/J-join.md` and `prices/J-protocol.md`, both frozen before its code.
+   The meter for every arm is `join/meter/`, its figures `join/results/`.
+3. Independent checks of the join: assembly and other unsafe code; malformed input, fallback and the pool; prices on the whole file and on held-out h06; the combinations with b2v9 and LB64 (JB, JL). Then repairs and a last review.
+4. If it survives: the candidate as patches with source digests, a revised whole-call model, and a frozen proposal for the smallest i9 run that could decide it. **No CI and no i9 dispatch from here.**
+5. Text and binaries stay a separate change with separate prices: `ordinary/` and `windows/` (`prices/wave2-verdicts.md`).
+
+b2v9 and LB64 are the strip constructor and the page speller of another branch (`research/composition-probes/strip-constructor-lb64-i9` at e332590763d, not yet run on the i9). Their base is this branch's base and neither touches
+`src/runs/ranks.rs`. To lay the sources out again: `git archive` that directory, `i9/arms.py`'s `source(KIND, DIR)` into a directory **outside** this checkout (inside it `git apply` does nothing and says nothing), and `window()` for h06.
 
 ## Capturing traces again
 
@@ -69,6 +74,7 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
+- Checkpoint 8: join, protocol and held-out set frozen; join and meter in build.
 - Checkpoint 7: F built; T and H attacked; pairing priced over the whole file.
 - Checkpoint 6: T and H built, both cheaper than forecast, under attack; wave 2 checked and frozen; compact tables reconciled.
 - Checkpoint 5: text and binaries measured (`ORDINARY.md`), wave 2's inventions saved unchecked, snapshots of the kernels in build.
