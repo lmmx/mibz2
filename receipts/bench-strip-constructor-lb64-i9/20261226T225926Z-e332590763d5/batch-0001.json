@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-26T23:19:31Z",
+ "active_started_at": "2026-12-26T23:12:42Z",
+ "attempt": "bench-strip-constructor-lb64-i9/20261226T225926Z-e332590763d5",
+ "batch_seconds": 1500,
+ "bundle": "bench-strip-constructor-lb64-i9/20261226T225926Z-e332590763d5-batch-0001.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 409.8252163287252,
+ "event": "batch-0001",
+ "evidence_commit": "e96ffab7f3720f538d4122a649cebdcd1abb40d5",
+ "head": "e332590763d5760baada98188a9f3f83b0f0150c",
+ "index": 1,
+ "occupancy_seconds": 5.192,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-26T23:19:37Z",
+ "registration": "6b63873d3c52d44db6b70633e7620ba0b9ddbb4bfbec678cd76adab23022ac28",
+ "repo": "lmmx/mibz2",
+ "run": "bench-strip-constructor-lb64-i9/20261226T225926Z-e332590763d5-batch-0001",
+ "schema": 1,
+ "sha256": "de38625ab22b8ad461a064c2c4eed59266b7912b16bbc6988b01050afaf236e7",
+ "size": 57352
+}
