@@ -1287,9 +1287,15 @@ mod tests {
                 );
             }
             if name.contains("simd-slack") && kernels.avx2 {
+                // `Segmented` with `forward-fallback` reserves `n + 8` exactly
+                let exact = cfg!(all(feature = "forward-fallback", target_arch = "x86_64"));
                 assert_eq!(
                     get(&scratch.buffers(), "tt").cap,
-                    800_000,
+                    if exact && !cooperative {
+                        400_032
+                    } else {
+                        800_000
+                    },
                     "n+8 reservation doubles at 99,992 -> 100,000 rows"
                 );
             }

@@ -166,6 +166,10 @@ pub struct Runs {
     /// Whether `seq_to_unseq[..in_use]` was injective for the last completed `front*` call,
     /// guaranteeing no two adjacent records share a byte unless the first has width `CAP`.
     injective: bool,
+    /// `forward-fallback`: the records' histogram by tile, from the compact AVX2 front only, when
+    /// it found the block over the crossover (`bwt::forward::load`)
+    #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+    tiles: Option<Box<crate::bwt::forward::Tiles>>,
     /// Research (`split-flatq`): co-designed `LIMIT = 16` split run stream and thick strips.
     #[cfg(feature = "split-flatq")]
     pub(crate) split: split16::SplitRuns,
@@ -185,6 +189,8 @@ impl Default for Runs {
             trusted: false,
             len: 0,
             injective: false,
+            #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+            tiles: None,
             #[cfg(feature = "split-flatq")]
             split: split16::SplitRuns::default(),
         }
@@ -192,6 +198,28 @@ impl Default for Runs {
 }
 
 impl Runs {
+    /// The records are about to change: nothing that vouches for them holds
+    #[inline]
+    fn distrust(&mut self) {
+        self.trusted = false;
+        #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+        if let Some(t) = &mut self.tiles {
+            t.count = 0;
+        }
+    }
+
+    /// `forward-fallback`: the histogram by tile of the records of these `n` rows, if the front
+    /// that wrote them counted it, with each byte's rows
+    #[cfg(all(feature = "forward-fallback", target_arch = "x86_64"))]
+    pub(crate) fn tiles(&self, n: usize) -> Option<(&crate::bwt::forward::Tiles, &[u32; 256])> {
+        #[cfg(feature = "ideal-mtf")]
+        if self.shared_runs.is_some() {
+            return None;
+        }
+        let t = self.tiles.as_deref()?;
+        (self.trusted && self.len == n && t.count != 0).then_some((t, &self.counts))
+    }
+
     /// Whether the records are guaranteed injective (no adjacent equal-byte records except
     /// `CAP`-split continuations), established in O(256) from `seq_to_unseq`.
     #[inline]
@@ -252,7 +280,7 @@ impl Runs {
         counts: &[u32; 256],
         per: &[u32; 256],
     ) {
-        self.trusted = false;
+        self.distrust();
         self.len = 0;
         self.injective = false;
         self.shared_runs = Some(runs);
@@ -289,7 +317,7 @@ impl Runs {
 
     /// The records, to break them
     pub(crate) fn records_mut(&mut self) -> &mut Vec<u16> {
-        self.trusted = false;
+        self.distrust();
         self.len = 0;
         self.injective = false;
         &mut self.runs
@@ -401,7 +429,7 @@ fn front_scalar_with_syms(b: &Symbols, syms: &[u16], r: &mut Runs) -> Result<usi
             left -= len;
         }
     }
-    r.trusted = false;
+    r.distrust();
     r.len = 0;
     r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
@@ -606,7 +634,7 @@ unsafe fn second(
 unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::arch::x86_64::*;
     use std::mem::MaybeUninit;
-    f.trusted = false;
+    f.distrust();
     f.len = 0;
     f.injective = false;
     let m = syms.len();
@@ -991,13 +1019,19 @@ fn front_compact_with_syms(
     r.injective = false;
     #[cfg(target_arch = "x86_64")]
     if front_fast(k) {
+        #[cfg(feature = "forward-fallback")]
+        let tiled = crate::bwt::forward::load::crosses(b.max_len);
+        #[cfg(not(feature = "forward-fallback"))]
+        let tiled = false;
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
-        // detected. `pos256` changes which move a symbol makes, never a bound.
+        // detected. `pos256` and `tiled` change which move a symbol makes and what is counted,
+        // never a bound.
         let front = unsafe {
-            if pos256.is_empty() {
-                front_avx2_u8::<false>(b, bytes, pos256, r)
-            } else {
-                front_avx2_u8::<true>(b, bytes, pos256, r)
+            match (pos256.is_empty(), tiled) {
+                (true, false) => front_avx2_u8::<false, false>(b, bytes, pos256, r),
+                (false, false) => front_avx2_u8::<true, false>(b, bytes, pos256, r),
+                (true, true) => front_avx2_u8::<false, true>(b, bytes, pos256, r),
+                (false, true) => front_avx2_u8::<true, true>(b, bytes, pos256, r),
             }
         };
         if let Some(n) = front {
@@ -1047,7 +1081,7 @@ pub(crate) fn front_scalar_compact_with_syms(
             left -= len;
         }
     }
-    r.trusted = false;
+    r.distrust();
     r.len = 0;
     r.injective = false;
     let (runs, counts) = (&mut r.runs, &mut r.counts);
@@ -1136,6 +1170,9 @@ pub(crate) fn front_scalar_compact_with_syms(
 /// comparisons). Pass 2 runs the identical 2-cycle 128-bit `(f0, f1)` `STEPS` loop reading
 /// single-byte symbols (`movzbl`).
 ///
+/// `TILED` (`forward-fallback`) also counts the records by tile, for the forward table. It adds
+/// about 3% to a text's instructions, so only a block that is to take that table asks for it.
+///
 /// # Safety
 ///
 /// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available. All pointer arithmetic obeys the
@@ -1150,7 +1187,7 @@ pub(crate) fn front_scalar_compact_with_syms(
 ///   `m < 2^24` and `max_len < 2^31`, and `tail` holds 224 initialized bytes at 64B alignment.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn front_avx2_u8<const WIDE: bool>(
+unsafe fn front_avx2_u8<const WIDE: bool, const TILED: bool>(
     b: &crate::block::CompactSymbols,
     syms: &[u8],
     pos256: &[u32],
@@ -1158,7 +1195,7 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
 ) -> Option<usize> {
     use std::arch::x86_64::*;
     use std::mem::MaybeUninit;
-    f.trusted = false;
+    f.distrust();
     f.len = 0;
     f.injective = false;
     let m = syms.len();
@@ -1243,6 +1280,52 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
     let out0 = f.runs.as_mut_ptr();
     let mut out = out0;
     let mut cnt = [0u32; 256];
+    #[cfg(not(feature = "forward-fallback"))]
+    macro_rules! tally {
+        ($c:expr, $len:expr) => {
+            cnt[$c as usize] += $len as u32
+        };
+    }
+    // Each record counted in the tile it starts in. No block within `max_len` fills the tiles, so
+    // running out of them is a block too long, declined like any other.
+    #[cfg(feature = "forward-fallback")]
+    use crate::bwt::forward::{Tiles, TILES, WIDTH};
+    #[cfg(feature = "forward-fallback")]
+    let Tiles {
+        rows: hist,
+        hi,
+        count,
+    } = &mut **f.tiles.get_or_insert_with(Default::default);
+    #[cfg(feature = "forward-fallback")]
+    let (mut tile, mut tile_end, mut pos) = (0usize, WIDTH, 0usize);
+    #[cfg(feature = "forward-fallback")]
+    let mut row = &mut hist[0];
+    #[cfg(feature = "forward-fallback")]
+    if TILED {
+        *row = [0; 256];
+    }
+    #[cfg(feature = "forward-fallback")]
+    macro_rules! tally {
+        ($c:expr, $len:expr) => {{
+            if TILED {
+                if pos >= tile_end {
+                    hi[tile] = pos as u32;
+                    tile += 1;
+                    if tile == TILES {
+                        return None;
+                    }
+                    row = &mut hist[tile];
+                    *row = [0; 256];
+                    tile_end += WIDTH;
+                }
+                // (at most `WIDTH + CAP - 1` rows a tile, below 2^16)
+                row[$c as u8 as usize] += $len as u16;
+                pos += $len as usize;
+            } else {
+                cnt[$c as usize] += $len as u32;
+            }
+        }};
+    }
     let mut big = 0u64;
     let litp = f.lit.as_ptr();
     let onep = f.one.as_ptr();
@@ -1256,7 +1339,9 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
                 return None;
             }
             slack -= more;
-            cnt[c as usize] += total as u32;
+            if !TILED {
+                cnt[c as usize] += total as u32;
+            }
             let mut left = total;
             while left > 0 {
                 let len = left.min(CAP as u64);
@@ -1265,6 +1350,9 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
                 // deducted from `slack` above.
                 *out = ((c << 8) | len) as u16;
                 out = out.add(1);
+                if TILED {
+                    tally!(c, len);
+                }
                 left -= len;
             }
         }};
@@ -1283,7 +1371,7 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
                 *(out as *mut u8) = total as u8;
                 *(out as *mut u8).add(1) = c as u8;
                 out = out.add(1);
-                cnt[c as usize] += total as u32;
+                tally!(c, total);
             }
         }};
     }
@@ -1375,9 +1463,22 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
             }
         }
     }
+    #[cfg(feature = "forward-fallback")]
+    if TILED {
+        hi[tile] = pos as u32;
+        for row in &hist[..=tile] {
+            for (x, &y) in cnt.iter_mut().zip(row) {
+                *x += u32::from(y);
+            }
+        }
+    }
     let n: u64 = cnt.iter().map(|&x| x as u64).sum();
     if n > b.max_len as u64 {
         return None;
+    }
+    #[cfg(feature = "forward-fallback")]
+    if TILED {
+        *count = tile + 1;
     }
     // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
     f.runs.set_len(out.offset_from(out0) as usize);
@@ -1411,7 +1512,7 @@ unsafe fn front_avx2_u8<const WIDE: bool>(
 unsafe fn front_neon(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     use std::arch::aarch64::*;
 
-    f.trusted = false;
+    f.distrust();
     f.len = 0;
     let m = syms.len();
     let sp = syms.as_ptr();
@@ -1594,7 +1695,7 @@ unsafe fn front_neon_compact(
     f: &mut Runs,
 ) -> Option<usize> {
     use std::arch::aarch64::*;
-    f.trusted = false;
+    f.distrust();
     f.len = 0;
     let m = syms.len();
     if b.max_len >= 1 << 31 || m >= 1 << 24 {
@@ -2317,6 +2418,7 @@ impl Runs {
     #[cold]
     #[inline(never)]
     pub(crate) fn materialize_split_to_cap127(&mut self) {
+        self.distrust();
         self.split
             .materialize_cap127(&mut self.runs, &mut self.counts);
         self.len = self.split.n;
