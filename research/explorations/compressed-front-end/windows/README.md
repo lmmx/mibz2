@@ -71,7 +71,13 @@ A block of a binary with a small alphabet (cargo 37) or few literals (rustc 156)
 
 | region of the decoder | text 11, shipped | with this front | cargo 11, shipped | with this front |
 |---|---:|---:|---:|---:|
-@DEC@
+| the front | 1,639 | 789 | 8,575 | 2,261 |
+| lookups of the Huffman stage | 1,929 | 1,930 | 6,331 | 6,332 |
+| the rest of the Huffman stage | 208 | 208 | 268 | 268 |
+| the stage after the front | 7,739 | 7,760 | 7,410 | 7,375 |
+| the last | 1,123 | 1,121 | 359 | 359 |
+
+So the front takes 0.48 and 0.26 of what it took: 850 k of 12.6 M a block of text, 6.3 M of 22.9 M a block of `cargo`. No other stage moves by more than 0.5%.
 
 Against the frozen forecasts (`../prices/wave2-verdicts.md`):
 

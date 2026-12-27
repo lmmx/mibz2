@@ -1,4 +1,4 @@
-# Result W: the records front by traced windows, for text and binaries (built and attacked: stands after repair)
+# Result W: the records front by traced windows, for text and binaries (built, attacked, repaired)
 
 Against `wave2-verdicts.md`, frozen before any code and left as it was. Model cycles in thousands, from traces of code that ran. Nothing was timed. **Secondary targets: no Wikidata block that the rank-writing front takes comes here.**
 
@@ -24,3 +24,23 @@ Both together, whole front: text 11 865 (0.51 of shipped), text 2 860, text 13 9
 - **The price leans on the third address port** (without it 15% dearer: cargo 11 2,762, text 11 993, still inside the frozen ranges) and on places 4 KiB apart (a gap of 1,280 bytes answers that at no cost). At worst 0.34 of shipped on cargo and 0.62 on text.
 - Correction: 5.0 to 6.0 cycles a literal on binaries, and those with small alphabets gain about half, as text does.
 - The larger question is still the frozen one: does the i9 mispredict 174,000 times in the shipped front on cargo 11?
+
+## After the repair (27 December): these are the figures to use
+
+| k cycles, whole front | shipped | as attacked | **final** | ratio |
+|---|---:|---:|---:|---:|
+| text 11 | 1,686 | 865 | **782** | 0.46 |
+| text 2, 13, 44 | 1,726, 1,912, 2,387 | | 801, 880, 1,103 | 0.46 |
+| cargo 11 | 8,707 | 2,401 | **2,251** | 0.26 |
+| cargo 3, 13, 26, 37 | 10,322, 6,653, 10,453, 1,659 | | 2,162, 1,675, 2,526, 822 | 0.21 to 0.50 |
+| rustc 3, 7, 111, 156 | 2,553, 4,014, 9,153, 763 | | 855, 1,073, 2,411, 402 | 0.26 to 0.53 |
+
+Inside a decoder: text 11 1,639 to 789, cargo 11 8,575 to 2,261; no other stage moves by more than 0.5%.
+
+- All eight findings of the attack were right and are mended, the pointers and the oldest compiler (1.80; there by reading and lint, no such compiler at hand) among them.
+- **The repair made a memory error of its own and found it**: a count that could go below zero on a damaged block with a small alphabet. The quick checks passed; the long run of made blocks crashed on five seeds of eight. Made blocks aimed at it and a planted fault now stand for it.
+- 31 planted faults, all caught; 863 blocks with the right checksum in the copy of the decoder, 473 of them by this front.
+- It pays from about 410 literals on text and 135 on binaries; used from 512, the most it loses below is 1,200 cycles a block.
+- Still leaning on the third address port: without it cargo 11 is 2,712 and text 11 949. With that, 5 cycles an alias and a slow third level together: 2,777 and 983.
+- Three of the four figures are now better than the frozen ranges. A forecast missed on the good side is still a forecast missed: the paper prices of this family run high by 10 to 15%.
+- What is left in this family lies outside the front: blocks that go by `mtf_compact` would save 21 to 25 cycles a literal here if a fill from records were built for them (about 19 M on a block of random bytes). Not built, not claimed.
