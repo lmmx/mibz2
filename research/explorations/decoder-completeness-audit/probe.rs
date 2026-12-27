@@ -4,6 +4,34 @@ fn main() {
     let mut data = Vec::new();
     io::stdin().read_to_end(&mut data).unwrap();
     let result = match std::env::args().nth(1).as_deref() {
+        Some("synthetic") => {
+            // Deliberately outside the parsed-block contract. No bitstream is claimed.
+            let mut b = mibz2::block::Symbols {
+                crc: 0,
+                orig_ptr: 0,
+                seq_to_unseq: [0; 256],
+                syms: vec![0],
+                eob: 2,
+                max_len: 100_000,
+            };
+            b.seq_to_unseq[0] = 65;
+            let mut col = Vec::new();
+            let mut counts = [0; 256];
+            assert_eq!(mibz2::mtf::mtf_scalar(&b, &mut col, &mut counts), Ok(0));
+            b.syms.push(2);
+            assert_eq!(mibz2::mtf::mtf_scalar(&b, &mut col, &mut counts), Ok(1));
+            assert_eq!(col, b"A");
+            b.orig_ptr = 8;
+            b.eob = 3;
+            b.seq_to_unseq[1] = 65;
+            b.syms = vec![0, 0, 0, 0, 2, 0, 3];
+            assert_eq!(mibz2::mtf::mtf_scalar(&b, &mut col, &mut counts), Ok(17));
+            assert_eq!(col, [65; 17]);
+            println!(
+                "synthetic Symbols: missing EOB -> Ok(0), EOB -> A, duplicate alphabet -> A^17"
+            );
+            return;
+        }
         Some("recover") => {
             let expected = mibz2::decode(&data).unwrap_err();
             assert_eq!(mibz2::decode_parallel(&data, 2).unwrap_err(), expected);

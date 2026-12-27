@@ -4,8 +4,9 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 129 fully qualified Lean names to
-nodes. The replay verifies that each resolves and checks its transitive axiom
+[declarations.tsv](declarations.tsv) maps 135 fully qualified Lean names to
+nodes and source locations. The replay verifies the lines, resolves
+each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
 discharge of the node. The concurrent proof replay is separate from this
 baseline inventory.
@@ -51,7 +52,7 @@ PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
 FULL      K         <- BASE, STEP, tracked origin until closure
 IMAGE     K/A       <- FULL, sorted rotations, genuine origin
 SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
-QUEUE     A+M/R       <- SPLIT
+QUEUE     A+M/R     <- SPLIT
 ARENA     A+M/R     <- SPLIT, LF
 WEIGHTED  A         <- STEP
 CUT       A         <- ARENA (both boundaries), STEP                   stage 4
@@ -66,7 +67,7 @@ RLE       D+A/R     <- INVERSE                                         stage 8
 BLOCK     D+A/R     <- RLE, CRC convention, FRAME
 CHAIN     D+A+M/R   <- FRAME, HUFF, BLOCK, P
 SPEC      M/R       <- CHAIN, candidate plans
-PLACE     A+M/R       <- SPEC, BLOCK, exact sizes
+PLACE     A+M/R     <- SPEC, BLOCK, exact sizes
 SERIAL    R         <- CHAIN, INVERSE, parser and error refinement
 PARALLEL  M/R       <- SPEC, PLACE, ordered streaming route, clean retry
 WHOLE     M/R       <- SERIAL, PARALLEL, totality and error priority
@@ -206,8 +207,9 @@ given rank. It is parametric in both rank and slot bijections. There is
 no remaining need to postulate first-return behaviour of the output graph.
 Still prove the queue, strip and terminal lists induce those bijections
 and initial equations, and physical scatter realises the rule. The abstract
-theorem covers one byte at every index below n with n visits, not a particular
-multi-lane stopping rule.
+theorem covers one byte at every index below n with n visits. This is
+sufficient for Audit.from_read on the successful MTF column. It leaves
+the particular multi-lane stopping rule open.
 
 **CHASE, OPEN, OTHER, INVERSE.** Show actual anchors, sentinels and lane
 joins reconstruct the marked cycle alone in order, with exact handling of
@@ -297,8 +299,15 @@ Block(alphabet, symbols incl EOB, limit, primary, expected CRC)
   pass_eq and abstract_pass compare four producers including cap-127
   partition/recombination. This discharges an abstract transformation,
   not legal-table initialisation, symbol parsing or proof of bounded Rust
-  implementations. The type allows any natural symbols and alphabet.
-  Audit.unused_suffix exhibits EOB ignoring arbitrary list suffixes.
+  implementations. Audit.maximal proves that a successful model MTF output with a
+  duplicate-free alphabet equals RankGaps.runs of its expanded column.
+  Audit.prepared then identifies every prepare result with the input to
+  Audit.admission and Audit.fifo. The type itself allows any natural
+  symbols and alphabet. Audit.duplicate_alphabet breaks maximality and
+  changes the retained width. Audit.wide_literal separates checksum
+  success from the byte type. Audit.unused_suffix and Audit.missing_end
+  delimit the EOB contract. The latter differs from the Rust scalar
+  helper on a synthetic input outside the parser image.
 * **The bypass matters.** Program.program projects `unpack z.1` from a
   pair of pieces and arena. Replacing the second projection by any arena
   leaves that readout unchanged. Inductor requires its result equal
@@ -329,6 +338,10 @@ Block(alphabet, symbols incl EOB, limit, primary, expected CRC)
   natural lists including malformed ends. Audit.program_spec then reduces
   every abstract producer, consumer, route and target to the same MTF,
   bounds check, stable walk, list expansion and checksum computation.
+  Audit.from_read lifts pointwise agreement through clipping before
+  RLE1. Given successful MTF and a valid primary, settlement of any
+  spelling with that n-byte prefix equals the whole program result,
+  including an unfinished quartet or failed checksum.
   Missing here are byte/field bounds from parsing, error mapping and
   implementation refinement, not the existence of RLE or CRC mathematics.
 * **CHAIN.** Stream.worker_eq and stream_split compare lists of already

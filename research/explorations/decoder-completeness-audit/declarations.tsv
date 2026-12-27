@@ -1,130 +1,136 @@
-node	declaration
-HUFF	LeanBwt.LawAwareMath.u16LutPair_exact
-COLUMN	LeanBwt.LawAwareMath.affineMtfApply_eq_mtfMove
-COLUMN	LeanBwt.Observability.mtf_list_rigid
-LF	LeanBwt.lf_lt_lf_iff
-LF	LeanBwt.lf_val_eq_count
-LF	LeanBwt.lf_const_run_translate
-BASE	LeanBwt.WordIET.ofColumn_wellFormed
-BASE	LeanBwt.WordIET.ofColumn_totalWidth
-BASE	LeanBwt.WordIET.ofColumn_word_pos
-BASE	LeanBwt.WordIET.ofColumn_wordAt
-BASE	LeanBwt.WordIET.ofColumn_eval_eq_lf
-BASE	LeanBwt.WordIET.ofColumn_represents
-STEP	LeanBwt.firstReturn_symm_comp
-STEP	LeanBwt.returnWord_getElem
-STEP	LeanBwt.firstReturn_subset_one
-STEP	LeanBwt.firstReturn_subset_two
-STEP	LeanBwt.WordIET.step_eval_wordAt
-STEP	LeanBwt.WordIET.step_wellFormed
-STEP	LeanBwt.WordIET.step_totalWidth
-STEP	LeanBwt.WordIET.step_represents
-PREFIX	LeanBwt.elimToWidth_spec
-PREFIX	LeanBwt.elimToWidth_represents
-PREFIX	LeanBwt.tourReadout_eq_walk
-PREFIX	LeanBwt.startRow_spec
-PREFIX	LeanBwt.tourReadout_startRow_eq_walk
-PREFIX	LeanBwt.tourReadout_bwt
-FULL	LeanBwt.elimToPrefix_spec
-FULL	LeanBwt.elimToPrefix_zero_fixed
-FULL	LeanBwt.tourReadout_of_fixed
-FULL	LeanBwt.invertBWT_eq_walk
-IMAGE	LeanBwt.rotation_bwtPerm_iterate_lf
-IMAGE	LeanBwt.bwtLast_iterate_psi_origPtr
-IMAGE	LeanBwt.invertBWT_bwt
-IMAGE	LeanBwt.Observability.bwt_pair_injective
-IMAGE	Audit.any_sort
-IMAGE	Audit.tied_origin
-IMAGE	Audit.last_of_sorted
-STEP	LeanBwt.AnnealBridge.toWordIET_wellFormed_iff
-STEP	LeanBwt.AnnealBridge.toWordIET_step
-STEP	LeanBwt.AnnealBridge.toWordIET_elimToWidth
-STEP	LeanBwt.AnnealBridge.mirror_step_represents
-STEP	LeanBwt.AnnealBridge.mirror_elimToWidth_represents
-PREFIX	Audit.sentinel
-PREFIX	Audit.overshoot
-PREFIX	Audit.mirror_read
-SPLIT	Decoder.unpack_split
-SPLIT	Decoder.splitMTF
-SPLIT	Decoder.prepare_eq
-SPLIT	Decoder.pass_eq
-SPLIT	Decoder.abstract_pass
-SPLIT	LeanBwt.LawAwareMath.prefixPass1_eq_serialPass1
-SPLIT	Audit.admission
-QUEUE	LeanBwt.RankGaps.scatter_rank
-QUEUE	LeanBwt.BigLeaps.directBandScatter_exact_per_byte
-QUEUE	Audit.fifo
-QUEUE	Audit.epoch
-ARENA	LeanBwt.RankGaps.order_eq
-ARENA	LeanBwt.RankGaps.arena_eq
-ARENA	LeanBwt.Observability.pass1_thinRuns_unobservable
-ARENA	Audit.boundaries
-ARENA	Audit.repeated_gap
-ARENA	Audit.image_correction
-ARENA	Audit.corrected_separation
-WEIGHTED	Audit.weighted
-CUT	Audit.exactCut
-CUT	LeanBwt.twoStepLitElim_valid
-CUT	LeanBwt.RankGapIntervals.intervalCut_valid
-BANDS	Audit.band
-BANDS	LeanBwt.Observability.listBandMaps_mergeCoherentBands
-BANDS	Decoder.FlatPairs.replay_ok
-BANDS	Decoder.FlatPairs.seal_view
-WIRE	LeanBwt.WordIET.eval_flip_eval
-WIRE	LeanBwt.WordIET.toPerm
-WIRE	LeanBwt.TicketWire.wire_of_counters
-WIRE	LeanBwt.TicketWire.packed_fields
-WIRE	LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket
-WIRE	Decoder.graph_words
-WIRE	Decoder.renumber
-RANKWALK	Audit.ranked
-RANKWALK	Audit.open_read
-CHASE	LeanBwt.tourWords_tourLength_spec
-CHASE	LeanBwt.tourReadout_eq_take_tourLength
-CHASE	LeanBwt.tourLength_eq_totalWidth_of_singleCycle
-CHASE	LeanBwt.spelledLength_eq
-CHASE	LeanBwt.LawAwareMath.clusteredAnchors_concat_eq
-CHASE	LeanBwt.Observability.orbitOutput_conj
-CHASE	LeanBwt.Observability.orbitOutput_off_orbit
-CHASE	Decoder.Lane.lane_law
-CHASE	Decoder.Lane.follower_law
-CHASE	Decoder.Lane.joins96
-OPEN	LeanBwt.LawAwareMath.spellLitPrefix_eq_spellStream
-OPEN	LeanBwt.Observability.spellTape_relabel
-OPEN	LeanBwt.Observability.spellTape_merge_two
-OPEN	LeanBwt.Observability.spellTape_unused_dict
-OPEN	Decoder.clip
-OPEN	Decoder.stream_spell
-OPEN	Decoder.par_fused
-INVERSE	Decoder.route_eq
-INVERSE	Decoder.roundtrip
-INVERSE	Decoder.decode_eq
-INVERSE	Decoder.inductor_eq
-INVERSE	Decoder.runRoute_eq
-INVERSE	Decoder.correct
-INVERSE	Decoder.FlatPairs.through_crc
-RLE	LeanBwt.CertifiedInterior.triple_iff
-RLE	LeanBwt.CertifiedInterior.clean_iff
-RLE	LeanBwt.LawAwareMath.rle1Quartet_adj_eq
-RLE	LeanBwt.Observability.rle1_collision_n10_valid
-RLE	LeanBwt.Observability.rle1_collision_n5_unfinished
-RLE	LeanBwt.BigLeaps.dictRLE1_clean_compose
-RLE	LeanBwt.AdditionalFacts.tail_bytes
-RLE	Decoder.Lane.append
-RLE	Decoder.Lane.implements
-RLE	Decoder.Lane.consume_eq
-RLE	Audit.settlement
-BLOCK	LeanBwt.BigLeaps.dictCRC_homomorphic
-BLOCK	LeanBwt.BigLeaps.laneSplitCRC_homomorphic
-BLOCK	Decoder.Lane.crc_affine
-BLOCK	Decoder.Lane.shift_crc
-BLOCK	Decoder.Lane.glue_eq
-BLOCK	Decoder.Lane.stitch_eq
-BLOCK	Audit.program_spec
-BLOCK	Audit.unused_suffix
-CHAIN	Decoder.worker_eq
-CHAIN	Decoder.stream_split
-CHAIN	Audit.verified
-CHAIN	Audit.first_error
-PLACE	Audit.placement
-PLACE	Audit.completion
+node	declaration	source
+HUFF	LeanBwt.LawAwareMath.u16LutPair_exact	research/lean-bwt/LeanBwt/LawAwareMath.lean:72
+COLUMN	LeanBwt.LawAwareMath.affineMtfApply_eq_mtfMove	research/lean-bwt/LeanBwt/LawAwareMath.lean:106
+COLUMN	LeanBwt.Observability.mtf_list_rigid	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean:93
+COLUMN	Audit.missing_end	research/explorations/decoder-completeness-audit/SettlementBridge.lean:148
+COLUMN	Audit.wide_literal	research/explorations/decoder-completeness-audit/SettlementBridge.lean:162
+SPLIT	Audit.duplicate_alphabet	research/explorations/decoder-completeness-audit/SettlementBridge.lean:153
+SPLIT	Audit.maximal	research/explorations/decoder-completeness-audit/SettlementBridge.lean:278
+SPLIT	Audit.prepared	research/explorations/decoder-completeness-audit/SettlementBridge.lean:292
+LF	LeanBwt.lf_lt_lf_iff	research/lean-bwt/LeanBwt/BWT.lean:61
+LF	LeanBwt.lf_val_eq_count	research/lean-bwt/LeanBwt/BWT.lean:85
+LF	LeanBwt.lf_const_run_translate	research/lean-bwt/LeanBwt/BWT.lean:140
+BASE	LeanBwt.WordIET.ofColumn_wellFormed	research/lean-bwt/LeanBwt/IET.lean:350
+BASE	LeanBwt.WordIET.ofColumn_totalWidth	research/lean-bwt/LeanBwt/IET.lean:377
+BASE	LeanBwt.WordIET.ofColumn_word_pos	research/lean-bwt/LeanBwt/IET.lean:392
+BASE	LeanBwt.WordIET.ofColumn_wordAt	research/lean-bwt/LeanBwt/IET.lean:419
+BASE	LeanBwt.WordIET.ofColumn_eval_eq_lf	research/lean-bwt/LeanBwt/IET.lean:533
+BASE	LeanBwt.WordIET.ofColumn_represents	research/lean-bwt/LeanBwt/Elimination.lean:305
+STEP	LeanBwt.firstReturn_symm_comp	research/lean-bwt/LeanBwt/FirstReturn.lean:97
+STEP	LeanBwt.returnWord_getElem	research/lean-bwt/LeanBwt/FirstReturn.lean:137
+STEP	LeanBwt.firstReturn_subset_one	research/lean-bwt/LeanBwt/FirstReturn.lean:161
+STEP	LeanBwt.firstReturn_subset_two	research/lean-bwt/LeanBwt/FirstReturn.lean:180
+STEP	LeanBwt.WordIET.step_eval_wordAt	research/lean-bwt/LeanBwt/Elimination.lean:912
+STEP	LeanBwt.WordIET.step_wellFormed	research/lean-bwt/LeanBwt/Elimination.lean:317
+STEP	LeanBwt.WordIET.step_totalWidth	research/lean-bwt/LeanBwt/Elimination.lean:429
+STEP	LeanBwt.WordIET.step_represents	research/lean-bwt/LeanBwt/Elimination.lean:935
+PREFIX	LeanBwt.elimToWidth_spec	research/lean-bwt/LeanBwt/Cost.lean:253
+PREFIX	LeanBwt.elimToWidth_represents	research/lean-bwt/LeanBwt/Cost.lean:358
+PREFIX	LeanBwt.tourReadout_eq_walk	research/lean-bwt/LeanBwt/Inversion.lean:165
+PREFIX	LeanBwt.startRow_spec	research/lean-bwt/LeanBwt/Inversion.lean:61
+PREFIX	LeanBwt.tourReadout_startRow_eq_walk	research/lean-bwt/LeanBwt/Inversion.lean:214
+PREFIX	LeanBwt.tourReadout_bwt	research/lean-bwt/LeanBwt/Inversion.lean:229
+FULL	LeanBwt.elimToPrefix_spec	research/lean-bwt/LeanBwt/Inversion.lean:270
+FULL	LeanBwt.elimToPrefix_zero_fixed	research/lean-bwt/LeanBwt/Inversion.lean:339
+FULL	LeanBwt.tourReadout_of_fixed	research/lean-bwt/LeanBwt/Inversion.lean:403
+FULL	LeanBwt.invertBWT_eq_walk	research/lean-bwt/LeanBwt/Inversion.lean:463
+IMAGE	LeanBwt.rotation_bwtPerm_iterate_lf	research/lean-bwt/LeanBwt/BWT.lean:231
+IMAGE	LeanBwt.bwtLast_iterate_psi_origPtr	research/lean-bwt/LeanBwt/BWT.lean:248
+IMAGE	LeanBwt.invertBWT_bwt	research/lean-bwt/LeanBwt/Inversion.lean:478
+IMAGE	LeanBwt.Observability.bwt_pair_injective	research/lean-bwt/LeanBwt/Observability/FrontRigidity.lean:29
+IMAGE	Audit.any_sort	research/explorations/decoder-completeness-audit/Interfaces.lean:39
+IMAGE	Audit.tied_origin	research/explorations/decoder-completeness-audit/Interfaces.lean:21
+IMAGE	Audit.last_of_sorted	research/explorations/decoder-completeness-audit/Interfaces.lean:11
+STEP	LeanBwt.AnnealBridge.toWordIET_wellFormed_iff	research/lean-bwt/LeanBwt/AnnealBridge.lean:146
+STEP	LeanBwt.AnnealBridge.toWordIET_step	research/lean-bwt/LeanBwt/AnnealBridge.lean:163
+STEP	LeanBwt.AnnealBridge.toWordIET_elimToWidth	research/lean-bwt/LeanBwt/AnnealBridge.lean:331
+STEP	LeanBwt.AnnealBridge.mirror_step_represents	research/lean-bwt/LeanBwt/AnnealBridge.lean:340
+STEP	LeanBwt.AnnealBridge.mirror_elimToWidth_represents	research/lean-bwt/LeanBwt/AnnealBridge.lean:352
+PREFIX	Audit.sentinel	research/explorations/decoder-completeness-audit/Interfaces.lean:108
+PREFIX	Audit.overshoot	research/explorations/decoder-completeness-audit/Interfaces.lean:114
+PREFIX	Audit.mirror_read	research/explorations/decoder-completeness-audit/Interfaces.lean:87
+SPLIT	Decoder.unpack_split	research/composition-probes/decoder-algebra/Laws.lean:35
+SPLIT	Decoder.splitMTF	research/composition-probes/decoder-algebra/Laws.lean:84
+SPLIT	Decoder.prepare_eq	research/composition-probes/decoder-algebra/Program.lean:48
+SPLIT	Decoder.pass_eq	research/composition-probes/decoder-algebra/Program.lean:53
+SPLIT	Decoder.abstract_pass	research/composition-probes/decoder-algebra/Program.lean:62
+SPLIT	LeanBwt.LawAwareMath.prefixPass1_eq_serialPass1	research/lean-bwt/LeanBwt/LawAwareMath.lean:227
+SPLIT	Audit.admission	research/explorations/decoder-completeness-audit/Admission.lean:91
+QUEUE	LeanBwt.RankGaps.scatter_rank	research/lean-bwt/LeanBwt/RankGaps.lean:156
+QUEUE	LeanBwt.BigLeaps.directBandScatter_exact_per_byte	research/lean-bwt/LeanBwt/BigLeaps.lean:211
+QUEUE	Audit.fifo	research/explorations/decoder-completeness-audit/Admission.lean:201
+QUEUE	Audit.epoch	research/explorations/decoder-completeness-audit/Interfaces.lean:117
+ARENA	LeanBwt.RankGaps.order_eq	research/lean-bwt/LeanBwt/RankGaps.lean:50
+ARENA	LeanBwt.RankGaps.arena_eq	research/lean-bwt/LeanBwt/RankGaps.lean:80
+ARENA	LeanBwt.Observability.pass1_thinRuns_unobservable	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean:169
+ARENA	Audit.boundaries	research/explorations/decoder-completeness-audit/Cut.lean:182
+ARENA	Audit.repeated_gap	research/explorations/decoder-completeness-audit/Cut.lean:193
+ARENA	Audit.image_correction	research/explorations/decoder-completeness-audit/SettlementBridge.lean:131
+ARENA	Audit.corrected_separation	research/explorations/decoder-completeness-audit/SettlementBridge.lean:136
+WEIGHTED	Audit.weighted	research/explorations/decoder-completeness-audit/Interfaces.lean:188
+CUT	Audit.exactCut	research/explorations/decoder-completeness-audit/Cut.lean:137
+CUT	LeanBwt.twoStepLitElim_valid	research/lean-bwt/LeanBwt/TwoStepSelection.lean:177
+CUT	LeanBwt.RankGapIntervals.intervalCut_valid	research/lean-bwt/LeanBwt/RankGapIntervals.lean:29
+BANDS	Audit.band	research/explorations/decoder-completeness-audit/Open.lean:26
+BANDS	LeanBwt.Observability.listBandMaps_mergeCoherentBands	research/lean-bwt/LeanBwt/Observability/InductionWiring.lean:166
+BANDS	Decoder.FlatPairs.replay_ok	research/composition-probes/decoder-algebra/FlatPairs.lean:128
+BANDS	Decoder.FlatPairs.seal_view	research/composition-probes/decoder-algebra/FlatPairs.lean:250
+WIRE	LeanBwt.WordIET.eval_flip_eval	research/lean-bwt/LeanBwt/IET.lean:247
+WIRE	LeanBwt.WordIET.toPerm	research/lean-bwt/LeanBwt/IET.lean:263
+WIRE	LeanBwt.TicketWire.wire_of_counters	research/lean-bwt/LeanBwt/TicketWire.lean:165
+WIRE	LeanBwt.TicketWire.packed_fields	research/lean-bwt/LeanBwt/TicketWire.lean:180
+WIRE	LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket	research/lean-bwt/LeanBwt/LiteralMonotone.lean:40
+WIRE	Decoder.graph_words	research/composition-probes/decoder-algebra/GraphView.lean:12
+WIRE	Decoder.renumber	research/composition-probes/decoder-algebra/GraphView.lean:20
+RANKWALK	Audit.ranked	research/explorations/decoder-completeness-audit/Interfaces.lean:57
+RANKWALK	Audit.open_read	research/explorations/decoder-completeness-audit/Open.lean:79
+CHASE	LeanBwt.tourWords_tourLength_spec	research/lean-bwt/LeanBwt/Cost.lean:493
+CHASE	LeanBwt.tourReadout_eq_take_tourLength	research/lean-bwt/LeanBwt/Cost.lean:520
+CHASE	LeanBwt.tourLength_eq_totalWidth_of_singleCycle	research/lean-bwt/LeanBwt/Cost.lean:791
+CHASE	LeanBwt.spelledLength_eq	research/lean-bwt/LeanBwt/Cost.lean:536
+CHASE	LeanBwt.LawAwareMath.clusteredAnchors_concat_eq	research/lean-bwt/LeanBwt/LawAwareMath.lean:296
+CHASE	LeanBwt.Observability.orbitOutput_conj	research/lean-bwt/LeanBwt/Observability/WiringChase.lean:71
+CHASE	LeanBwt.Observability.orbitOutput_off_orbit	research/lean-bwt/LeanBwt/Observability/WiringChase.lean:82
+CHASE	Decoder.Lane.lane_law	research/composition-probes/decoder-algebra/Lanes.lean:99
+CHASE	Decoder.Lane.follower_law	research/composition-probes/decoder-algebra/Lanes.lean:114
+CHASE	Decoder.Lane.joins96	research/composition-probes/decoder-algebra/Lanes.lean:146
+OPEN	LeanBwt.LawAwareMath.spellLitPrefix_eq_spellStream	research/lean-bwt/LeanBwt/LawAwareMath.lean:256
+OPEN	LeanBwt.Observability.spellTape_relabel	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean:46
+OPEN	LeanBwt.Observability.spellTape_merge_two	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean:61
+OPEN	LeanBwt.Observability.spellTape_unused_dict	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean:52
+OPEN	Decoder.clip	research/composition-probes/decoder-algebra/Laws.lean:118
+OPEN	Decoder.stream_spell	research/composition-probes/decoder-algebra/Laws.lean:130
+OPEN	Decoder.par_fused	research/composition-probes/decoder-algebra/Laws.lean:142
+INVERSE	Decoder.route_eq	research/composition-probes/decoder-algebra/Decoder.lean:133
+INVERSE	Decoder.roundtrip	research/composition-probes/decoder-algebra/Decoder.lean:150
+INVERSE	Decoder.decode_eq	research/composition-probes/decoder-algebra/Decoder.lean:163
+INVERSE	Decoder.inductor_eq	research/composition-probes/decoder-algebra/Program.lean:116
+INVERSE	Decoder.runRoute_eq	research/composition-probes/decoder-algebra/Program.lean:140
+INVERSE	Decoder.correct	research/composition-probes/decoder-algebra/Program.lean:157
+INVERSE	Decoder.FlatPairs.through_crc	research/composition-probes/decoder-algebra/PaidPairs.lean:267
+RLE	LeanBwt.CertifiedInterior.triple_iff	research/lean-bwt/LeanBwt/CertifiedInterior.lean:52
+RLE	LeanBwt.CertifiedInterior.clean_iff	research/lean-bwt/LeanBwt/CertifiedInterior.lean:63
+RLE	LeanBwt.LawAwareMath.rle1Quartet_adj_eq	research/lean-bwt/LeanBwt/LawAwareMath.lean:310
+RLE	LeanBwt.Observability.rle1_collision_n10_valid	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean:122
+RLE	LeanBwt.Observability.rle1_collision_n5_unfinished	research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean:133
+RLE	LeanBwt.BigLeaps.dictRLE1_clean_compose	research/lean-bwt/LeanBwt/BigLeaps.lean:280
+RLE	LeanBwt.AdditionalFacts.tail_bytes	research/lean-bwt/LeanBwt/AdditionalFacts.lean:152
+RLE	Decoder.Lane.append	research/composition-probes/decoder-algebra/Settlement.lean:48
+RLE	Decoder.Lane.implements	research/composition-probes/decoder-algebra/Settlement.lean:77
+RLE	Decoder.Lane.consume_eq	research/composition-probes/decoder-algebra/Settlement.lean:106
+RLE	Audit.settlement	research/explorations/decoder-completeness-audit/SettlementBridge.lean:51
+BLOCK	LeanBwt.BigLeaps.dictCRC_homomorphic	research/lean-bwt/LeanBwt/BigLeaps.lean:272
+BLOCK	LeanBwt.BigLeaps.laneSplitCRC_homomorphic	research/lean-bwt/LeanBwt/BigLeaps.lean:259
+BLOCK	Decoder.Lane.crc_affine	research/composition-probes/decoder-algebra/Settlement.lean:158
+BLOCK	Decoder.Lane.shift_crc	research/composition-probes/decoder-algebra/Settlement.lean:172
+BLOCK	Decoder.Lane.glue_eq	research/composition-probes/decoder-algebra/Synchronize.lean:66
+BLOCK	Decoder.Lane.stitch_eq	research/composition-probes/decoder-algebra/Synchronize.lean:84
+BLOCK	Audit.program_spec	research/explorations/decoder-completeness-audit/SettlementBridge.lean:58
+BLOCK	Audit.from_read	research/explorations/decoder-completeness-audit/SettlementBridge.lean:306
+BLOCK	Audit.unused_suffix	research/explorations/decoder-completeness-audit/SettlementBridge.lean:70
+CHAIN	Decoder.worker_eq	research/composition-probes/decoder-algebra/Stream.lean:65
+CHAIN	Decoder.stream_split	research/composition-probes/decoder-algebra/Stream.lean:69
+CHAIN	Audit.verified	research/explorations/decoder-completeness-audit/SettlementBridge.lean:88
+CHAIN	Audit.first_error	research/explorations/decoder-completeness-audit/SettlementBridge.lean:96
+PLACE	Audit.placement	research/explorations/decoder-completeness-audit/Interfaces.lean:126
+PLACE	Audit.completion	research/explorations/decoder-completeness-audit/Interfaces.lean:234

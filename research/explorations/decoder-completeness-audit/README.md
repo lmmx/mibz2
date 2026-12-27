@@ -18,10 +18,15 @@ route. The strongest new result here is [Audit.open_read](Open.lean).
 For a well-formed auxiliary exchange with specified terminal and strip
 equations, two prefix boundaries, rank and slot bijections, and the stated
 scatter, it proves each byte of the marked walk. It permits empty terminal
-words, periodic input and unrelated cycles. The residual mathematical work
-is now more concrete. Derive the equations from the split and sorted piece
-lists, relate stable slots to queue drains, prove actual itinerary construction, and
-supply the bit grammar, error policy and speculative composition. The
+words, periodic input and unrelated cycles.
+[Audit.from_read](SettlementBridge.lean) proves that, given a successful
+MTF result and a valid primary, clipping any such spelling before RLE1
+yields the post-Huffman reference result, including any RLE1 or CRC error.
+
+The remaining mathematical work includes deriving the equations from
+the split and sorted piece lists, relating stable slots to queue drains,
+proving actual itinerary construction and supplying the bit grammar,
+error policy and speculative composition. The
 separate refinement question is whether each Rust path realises those
 interfaces. No shipped Rust source, core proof or external checkpoint was changed.
 
@@ -37,23 +42,33 @@ pinned fetch in CHECKPOINTS.md.
 At this branch head, from the repository root, use the repository Lean
 toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3
 with bz2, shared libbz2 and the bzip2 command. I used x86-64 Linux,
-Rust 1.90.0, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
+Rust 1.90.0 and the pinned 1.99.1, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
 features and an additional build with trace for direct route observations.
-These were debug builds on the available compatible compiler.
+These were debug builds. The 46 tests passed with both compilers.
 With a fresh Lean checkout fetch the dependency cache first.
 
 ```sh
 (cd research/lean-bwt && lake exe cache get)
 d=research/explorations/decoder-completeness-audit
 "$d/run.sh"
-cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes front_ranks_is_the_first_pass settled_ranks_ speculative_candidates refuse_after_writing runs_across_tiles false_candidates_stay_exact wire_and_wire_xor_overflow_and_epoch_boundaries wire_and_wire_xor_small_and_span_boundaries recovery_matches_error_kind_block_and_bit
+cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes \
+  front_ranks_is_the_first_pass settled_ranks_ speculative_candidates \
+  refuse_after_writing runs_across_tiles false_candidates_stay_exact \
+  wire_and_wire_xor_overflow_and_epoch_boundaries wire_and_wire_xor_small_and_span_boundaries \
+  recovery_matches_error_kind_block_and_bit bits::tests:: block::tests:: \
+  rle::tests::edge_runs_at_every_offset rle::tests::low_alphabet_interference \
+  rle::tests::random_blocks rle::tests::tile_boundaries rle::tests::two_runs_at_every_seam_offset \
+  crc::tests::pieces_make_the_whole crc::tests::clean_rle1_v6_matches_bytewise_and_prefix \
+  malformed_and_truncated_parity refuses_or_matches_on_malformed_input \
+  empty_streams_and_short_destinations
 ```
 
-The last command ran 23 targeted library tests. The script builds the library,
+The last command ran 46 targeted library tests. The script builds the library,
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. All 129 inventoried declarations passed the axiom check. Printed proof dependencies were subsets of propext, Classical.choice
+them. All 135 inventoried declarations passed the axiom check. Printed
+proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses a separate
 pinned Git object. No inference here depends on a build badge.
@@ -89,6 +104,11 @@ symbol gate, and forcing Open directly still returns AB. On all 642 small
 pairs normal Open declined, its fallback succeeded and forced Open succeeded.
 Both variants reached Open for mark-17, reverse-35, straddle and skip.
 EOB as symbol 50 or 51 gave end bit 306 or 309 respectively.
+
+[Prefix checks](prefixes.py) compare all 269 byte prefixes of seven
+short inputs, retaining inclusive byte-length ranges of identical
+observations in [prefixes.tsv](prefixes.tsv). These include successful
+shorter streams and repeated prefixes shared by different fixtures.
 
 ## Separating witnesses
 
@@ -134,6 +154,31 @@ They do not assert that Rust makes the corresponding mistake.
   checks duplicate node values on A B^17 A. Audit.boundaries proves both
   terminal prefix widths equal the thin count for either arena convention.
   These issues arise even in unbounded lists.
+
+### The symbol-list boundary
+
+The three examples here are synthetic inputs to helpers. A legal in-use
+bitmap cannot express duplicates or out-of-byte entries. A successful
+Huffman reader must supply EOB. These preconditions are mathematically
+relevant even when all buffers are unbounded.
+
+* **Missing end.** With alphabet [65] the model rejects symbols [0] as
+  missingEnd. Rust mtf_scalar returns Ok(0), with an unflushed run. With
+  [0,2] it returns one A. The Rust routine relies on the parser. Conversely
+  the mathematical front ignores any suffix following that EOB.
+* **Maximality.** With alphabet [65,65], symbols [0,0,0,0,2,0,3] give
+  consecutive runs A^15 and A^2. Splitting the records separately retains
+  17 rows at threshold 16. Recounting from the same expanded bytes retains
+  one. This is the shortest column where a distinction at threshold 16 is
+  possible. [Audit.maximal and Audit.prepared](SettlementBridge.lean) prove
+  that a duplicate-free alphabet suffices to make the model produce exactly
+  the maximal run list and the correct primary split. Each MTF move permutes
+  the table and takes a genuinely different head. The synthetic Rust probe
+  independently confirms the 17-byte column.
+* **Byte range.** The natural-number model accepts [321] with symbols [0,2]
+  and its settlement accepts the resulting literal with the CRC of A. A
+  successful comparison cannot supply the missing hypothesis that every
+  table entry came from the byte map.
 
 ### Wiring and order
 
@@ -229,6 +274,14 @@ They do not assert that Rust makes the corresponding mistake.
   across serial, parallel and decode_direct_within at limits 0, 1 and
   1024. Zero skips the attempt. A parallel worker's earliest completion
   cannot replace the earliest input failure.
+* **Precedence.** At length zero Rust reports Empty. A BZh1 header plus
+  one to five x bytes gives Truncated, while direct libbz2 already
+  gives a data error. At six x bytes Rust reports BadBlockMagic. A
+  randomisation bit seen at length 15 suffices for Randomised in this
+  block. One to three bytes of a second BZh1 after a complete first
+  stream produce TrailingData. A complete second header with no block
+  gives Truncated at bit 320. The bad-block fixture reports BlockCrc
+  from length 26 even without its footer.
 * **Speculation.** In the 152-byte nested fixture, bits [950,1126) are a
   real, separately CRC-valid one-byte block inside the outer Huffman payload.
   decode_blocks returns A there. Whole decoding emits 27 bytes starting

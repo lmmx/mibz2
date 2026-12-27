@@ -16,6 +16,9 @@ trap 'rm -rf "$scratch"' EXIT
 python3 -B "$here/cases.py" "$out/audit-probe" | tee "$scratch/observed"
 sed '/^nested block/,$d' "$scratch/observed" >"$scratch/results.tsv"
 diff -u "$here/results.tsv" "$scratch/results.tsv"
+"$out/audit-probe" synthetic </dev/null
+python3 -B "$here/prefixes.py" "$out/audit-probe" > "$scratch/prefixes.tsv"
+diff -u "$here/prefixes.tsv" "$scratch/prefixes.tsv"
 python3 -B "$here/model.py" "$out/audit-probe"
 python3 -B "$here/routes.py" "$out/audit-routes" "$out/audit-probe" | tee "$scratch/routes.tsv"
 diff -u "$here/routes.tsv" "$scratch/routes.tsv"
@@ -36,11 +39,17 @@ lean -DwarningAsError=true -R "$here" -o "$scratch/SettlementBridge.olean" \
     awk 'NR > 1 { print "#print axioms " $2 }' "$here/declarations.tsv"
 } > "$scratch/Ledger.lean"
 lean -DwarningAsError=true "$scratch/Ledger.lean" | tee "$scratch/ledger.log"
-python3 - "$here/declarations.tsv" "$scratch/ledger.log" <<'PYTHON'
+python3 - "$here/declarations.tsv" "$scratch/ledger.log" "$root" <<'PYTHON'
 from pathlib import Path
 import csv, re, sys
 with open(sys.argv[1]) as f:
-    names = [d["declaration"] for d in csv.DictReader(f, delimiter="\t")]
+    entries = list(csv.DictReader(f, delimiter="\t"))
+names = [d["declaration"] for d in entries]
+for d in entries:
+    path, index = d["source"].rsplit(":", 1)
+    line = (Path(sys.argv[3]) / path).read_text().splitlines()[int(index)-1]
+    if d["declaration"].split(".")[-1] not in line:
+        raise SystemExit(f"Stale source location {d}")
 log = Path(sys.argv[2]).read_text()
 seen = []
 for name, deps in re.findall(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", log):
