@@ -37,6 +37,9 @@ for name, term in [("bad-orig","badOrigin"),("bad-block","badCrc"),("bad-footer"
         literal = samples.split(f"def {term} : List UInt8 := [")[1].split("]")[0]
         assert rows[name][:26] == bytes(map(int, re.findall(r"\d+",literal)))
     subprocess.run([sys.argv[1],name],input=rows[name],check=True)
+for name in ["two","swapped-fold","late-bad","empty-input"]:
+    data = b"" if name == "empty-input" else rows[name]
+    subprocess.run([sys.argv[1],"read-"+name],input=data,check=True)
 for name in ["empty-input","late","second","short","footer","level-1","level-2"]:
     data = b"" if name == "empty-input" else rows["late-bad" if name in ("late","second") else "single"]
     subprocess.run([sys.argv[1],name],input=data,check=True)
@@ -80,7 +83,7 @@ compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockF
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
 checks=(CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck
-        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck RangeCheck)
+        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck RangeCheck ReaderCheck)
 for f in "${checks[@]}"; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean"
 done

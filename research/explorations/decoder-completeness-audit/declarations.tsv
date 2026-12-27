@@ -80,6 +80,16 @@ ARENA	Audit.Gaps.links	research/explorations/decoder-completeness-audit/GapLabel
 ARENA	Audit.Gaps.distinct	research/explorations/decoder-completeness-audit/GapLabel.lean:107
 ARENA	Audit.image_correction	research/explorations/decoder-completeness-audit/SettlementBridge.lean:131
 ARENA	Audit.corrected_separation	research/explorations/decoder-completeness-audit/SettlementBridge.lean:136
+ARENA	Audit.Pieces.retained	research/explorations/decoder-completeness-audit/PieceOrder.lean:15
+ARENA	Audit.Pieces.perm	research/explorations/decoder-completeness-audit/PieceOrder.lean:69
+ARENA	Audit.Pieces.sorted	research/explorations/decoder-completeness-audit/PieceOrder.lean:72
+ARENA	Audit.Pieces.action	research/explorations/decoder-completeness-audit/PieceOrder.lean:126
+ARENA	Audit.Pieces.locations	research/explorations/decoder-completeness-audit/PieceOrder.lean:174
+ARENA	Audit.Pieces.increasing	research/explorations/decoder-completeness-audit/PieceOrder.lean:177
+ARENA	Audit.Pieces.whole	research/explorations/decoder-completeness-audit/PieceOrder.lean:181
+ARENA	Audit.Pieces.head_at	research/explorations/decoder-completeness-audit/PieceOrder.lean:186
+ARENA	Audit.Pieces.subset_at	research/explorations/decoder-completeness-audit/PieceOrder.lean:197
+ARENA	Audit.Pieces.retained_image	research/explorations/decoder-completeness-audit/PieceOrder.lean:224
 WEIGHTED	Audit.weighted	research/explorations/decoder-completeness-audit/Interfaces.lean:188
 CUT	Audit.exactCut	research/explorations/decoder-completeness-audit/Cut.lean:137
 CUT	LeanBwt.twoStepLitElim_valid	research/lean-bwt/LeanBwt/TwoStepSelection.lean:177

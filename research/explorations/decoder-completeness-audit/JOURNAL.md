@@ -51,3 +51,7 @@
 - 11:53–11:55 · The d1d66de9 replay passed. Checked 476 further table cases. All agreed between Rust and Lean. In 27 cases the prefix was A before Truncated. In 106 cases BadHuffmanCode corresponded to libbz2 unexpected EOF.
 - 11:56 · Verified e38f939978724a6f907a7ab342a37e42451ae24d on origin. Discovered the threshold-16 equal-gap swap on genuine B¹⁷ A, primary 0.
 - 11:58–11:59 · Checked both erased orders, well-formedness, two exact cuts, all 18 elimination steps, logical wires and different RLE1 outputs of length 213. Both Rust Open paths took the block at end bit 220. Rust and libbz2 gave CRC 6aa96892.
+- 12:00 · Verified 6cc39b73bea9dfe61c1be320f1638e31f2f4f85b on origin. Started a complete replay with both strengthened inventories.
+- 12:01 · Compared PRs 4132–4137 against the six pinned SHAs and their theorem statements. The frontend description explicitly claims overrun precedence contradicted by the 20- and 24-byte witnesses.
+- 12:05–12:06 · Audit.Delivery.drain checked without a completion premise. One capacity-two read on two blocks gives A in all three Rust paths and AB in the merged model. A forced pool returns Empty on a first zero-capacity read. The other two paths defer it, then all repeat the same error.
+- 12:11–12:12 · Audit.Pieces.whole and retained_image checked for arbitrary columns, thresholds and primary indices. Replayed all 297 names at 6cc39b73, 1,569 of 1,577 equal observations, the three compact nested cases and all 476 table cases. The expanded published inventory now checks 151 names.

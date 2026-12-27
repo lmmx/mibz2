@@ -70,12 +70,67 @@ fn check_scan(data: &[u8], case: &str) {
     );
 }
 
+// A pending error may be exposed by fill_buf before the caller's first
+// positive read. The result after an error has been returned is sticky.
+fn check_delivery(data: &[u8], case: &str) {
+    use mibz2::{BzReader, Error};
+    use std::io::Cursor;
+    fn call(r: &mut impl Read, cap: usize) -> Result<Vec<u8>, Error> {
+        let mut buf = vec![0xcc; cap];
+        let n = r.read(&mut buf).map_err(|e| {
+            e.get_ref()
+                .and_then(|x| x.downcast_ref::<Error>())
+                .unwrap()
+                .clone()
+        })?;
+        buf.truncate(n);
+        Ok(buf)
+    }
+    let (prefix, terminal) = match case {
+        "two" => {
+            assert_eq!(mibz2::decode(data).unwrap(), b"AB");
+            ("AB", None)
+        }
+        "empty-input" => ("", Some(mibz2::decode(data).unwrap_err())),
+        "late-bad" => ("A", Some(mibz2::decode(data).unwrap_err())),
+        "swapped-fold" => ("AB", Some(mibz2::decode(data).unwrap_err())),
+        _ => unreachable!(),
+    };
+    let run = |mut reader: Box<dyn Read + '_>, pool: bool| {
+        // Even with space for both blocks only one is returned.
+        for x in prefix.bytes() {
+            assert_eq!(call(&mut reader, 2), Ok(vec![x]));
+        }
+        let eof = terminal.clone().map_or_else(|| Ok(vec![]), Err);
+        assert_eq!(
+            call(&mut reader, 0),
+            if pool { eof.clone() } else { Ok(vec![]) }
+        );
+        for n in [2, 0, 2] {
+            assert_eq!(call(&mut reader, n), eof);
+        }
+    };
+    run(Box::new(BzReader::new(data)), false);
+    run(
+        Box::new(BzReader::parallel(Cursor::new(data.to_vec()), 2)),
+        false,
+    );
+    run(
+        Box::new(BzReader::parallel_in_memory_as(data.to_vec(), 2, Some(1))),
+        true,
+    );
+    println!("reader {case} prefix {prefix:?}, pending {terminal:?}");
+}
+
 fn main() {
     let mut data = Vec::new();
     io::stdin().read_to_end(&mut data).unwrap();
     let k = Kernels::detect();
     let mut out = vec![0xcc];
     let case = std::env::args().nth(1).unwrap();
+    if let Some(reader_case) = case.strip_prefix("read-") {
+        return check_delivery(&data, reader_case);
+    }
     if matches!(case.as_str(), "bad-orig" | "bad-block" | "bad-footer") {
         return check_scan(&data, &case);
     }

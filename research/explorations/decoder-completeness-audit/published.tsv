@@ -141,3 +141,12 @@ RLE	LeanBwt.Settlement.scanLongWordFlags_interior_iff	LeanBwt/Settlement/SwarQua
 RLE	LeanBwt.Settlement.spiralElim_intervalRle_endToEnd	LeanBwt/Settlement.lean:53
 BLOCK	LeanBwt.Settlement.spiralElim_pageSettlement_endToEnd	LeanBwt/Settlement.lean:103
 CUT	LeanBwt.Settlement.spiralStep_eq_iterate_step	LeanBwt/Settlement/Spiral.lean:383
+READER	Audit.Delivery.empty_ok	ReaderCheck.lean:15
+READER	Audit.Delivery.enough	ReaderCheck.lean:38
+READER	Audit.Delivery.drain	ReaderCheck.lean:72
+READER	Audit.Delivery.split	ReaderCheck.lean:80
+READER	Audit.Delivery.delayed	ReaderCheck.lean:86
+READER	Audit.Delivery.pending	ReaderCheck.lean:92
+READER	LeanBwt.Parallel.sticky_error_after_failure	LeanBwt/Parallel/OrderedOutput.lean:976
+READER	LeanBwt.Parallel.readStep_invariant	LeanBwt/Parallel/OrderedOutput.lean:989
+READER	LeanBwt.Parallel.runReadSchedule_conservation	LeanBwt/Parallel/OrderedOutput.lean:1048

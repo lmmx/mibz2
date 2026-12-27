@@ -4,12 +4,12 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 155 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 165 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
 discharge of the node. [published.tsv](published.tsv) does the same for
-142 more declarations in the six reference families and the independent
+151 more declarations in the six reference families and the independent
 interface checks. Paths beginning with LeanBwt/ there use the corresponding
 [pinned source tree](CHECKPOINTS.md#published-reference-modules).
 Bare filenames refer to this directory.
@@ -78,7 +78,7 @@ ROUNDTRIP M         <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
 
 SCAN      M/R       <- FRAME, HUFF, stored checksum fold
 RANGE     M/R       <- FRAME, HUFF, BLOCK, supplied level and bit range
-READER    M/R       <- CHAIN, ordered outcomes, source and read semantics
+READER    A+M/R     <- CHAIN, ordered outcomes, source and read semantics
 ```
 
 The final three rows describe additional public observations. A proof of WHOLE
@@ -183,7 +183,16 @@ m + x, x not retained    → m + π(x)          [L[x]]
 
 The domain order prepends image terminals and the image order prepends domain
 terminals. Prove this representation from the exact strip and gap partition,
-including gap identities, ties and omitted zero widths. RankGaps.order_eq and
+including gap identities, ties and omitted zero widths.
+[PieceOrder.lean](PieceOrder.lean) proves the row-order component.
+Expanding split pieces into (piece, original position) pairs gives
+the original column with positions 0 through n−1. In the image, equal-byte
+pieces remain in domain order. Consequently the pair at domain row x
+occurs at image index LF(x) (`Audit.Pieces.whole`). After filtering both
+sequences to retained pairs the corresponding indices are ρ(x) and σ(x)
+(`retained_image`). Both use uniqueness of the sorted order on byte and
+original position. The proof covers either side of a split primary.
+RankGaps.order_eq and
 arena_eq compare two coordinate conventions for given pieces. They do not
 identify this exchange with LF on the original rows. [Cut.lean](Cut.lean) proves Audit.exactCut by preserving a list boundary of cumulative width m on both sides.
 Above m, both tails then fit in the suffix. Splitting a winner replaces its
@@ -318,6 +327,11 @@ stream segmentation and ordered assembly. For the sequential and parallel
 readers, establish the maximal committed prefix, pending errors, EOF and
 the effect of the caller's buffer sizes. A theorem about an already supplied
 list of worker outcomes leaves their origin and publication open.
+[Audit.Delivery.drain](ReaderCheck.lean) supplies a sufficient number of
+positive reads for any grouping in the reference model. A schedule for
+the combined prefix [can finish earlier](CHECKPOINTS.md#when-does-a-read-schedule-finish)
+than for the original blocks. The pool can also surface a pending error
+on a zero-capacity call.
 
 ## Evidence added after the baseline
 
@@ -345,7 +359,7 @@ takes one path through these snapshots without equating all their definitions.
 | CHASE → RLE → BLOCK | Settlement.scanLongWordFlags_interior_iff, countOnlyEdit_eq_unrleRef, SettleState.complete_sound and Audit.Pages.chunks | Establish guards, chunk spelling, retry reconstruction and page safety conditions. |
 | CHAIN → SPEC | Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix instantiated by Audit.Join.oracle and recovery. Audit.Chain.accepts with a reachable-level condition. Audit.Nested.candidate and crossed separate even a verified local item from a chain position | Resolve precedence, establish the actual candidate to worker relation or retry. BackEnd.decodeStreams still takes a separate body parser. |
 | HUFF → SCAN, RANGE | Parallel.decodeBlocksRange_single_span and [Audit.Ranges.consecutive](RangeCheck.lean) on matching contiguous successful items. Audit.Ranges.separation rules out inferring this API from every sequential whole-stream observation | Construct actual scanner spans and keep EOB positions through primary failure. Prove mutable prefix and range metadata. |
-| CHAIN → READER | Parallel.bzreader_parallel_in_memory_eq_sequential, drainReady_any_perm_eq_seq and drainReader_to_completion_eq | Connect the underlying source, indexed outcomes and actual read schedule to the premises. |
+| CHAIN → READER | Parallel.bzreader_parallel_in_memory_eq_sequential, drainReady_any_perm_eq_seq, drainReader_to_completion_eq and Audit.Delivery.drain | Connect the underlying source, indexed outcomes and actual read schedule to the premises. |
 | SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat and runEpochs_eq_concat | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
 
 The new composed model has the following shorter, **checked** path.

@@ -103,8 +103,8 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. The axiom check passed for all 155 baseline and audit declarations
-and 142 more in the published replay. Printed
+them. The axiom check passed for all 165 baseline and audit declarations
+and 151 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional
@@ -342,6 +342,11 @@ relevant even when all buffers are unbounded.
   BadOrigPtr for both requests. [Audit.Ranges.separation](RangeCheck.lean)
   shows that even equality of *all* sequential observations would leave
   range behaviour undetermined.
+* **Reader completion.** A capacity-two read on two one-byte blocks
+  returns only A. The combined-block model gives AB and considers the
+  schedule complete. The [forced pool](CHECKPOINTS.md#when-does-a-read-schedule-finish)
+  exposes Empty on an initial zero-capacity read, earlier than the other
+  two paths. The prefixes and errors after draining agree.
 * **Speculation.** In the 152-byte nested fixture, bits [950,1126) are a
   real, separately CRC-valid one-byte block inside the outer Huffman payload.
   decode_blocks returns A there. Whole decoding emits 27 bytes starting

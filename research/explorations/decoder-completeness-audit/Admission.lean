@@ -136,10 +136,10 @@ open LeanBwt.RankGaps LeanBwt.BigLeaps
 def retainedRuns (ps : List Piece) :=
   (ps.filter Piece.keep).map fun p => (p.byte, p.width)
 
-private def expand (rs : List (ℕ × ℕ)) :=
+def expand (rs : List (ℕ × ℕ)) :=
   rs.flatMap fun r => List.replicate r.2 r.1
 
-private theorem runs_ok (xs : List ℕ) : expand (runs xs) = xs := by
+theorem runs_ok (xs : List ℕ) : expand (runs xs) = xs := by
   induction xs with
   | nil => rfl
   | cons c xs ih =>

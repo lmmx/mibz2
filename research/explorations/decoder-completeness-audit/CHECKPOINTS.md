@@ -218,6 +218,21 @@ commits into a fresh tree. This checks that the cited definitions coexist.
 It does not use the changed umbrella import lists, run other agents' scripts
 or imply a merged reference decoder. It also exercises the [range API](ranges.rs).
 
+### Reading the six published claims
+
+I compared the PR descriptions and head SHAs on 27 December at 12:01 UTC.
+All six had base b1ae85b5. The immutable objects above pin the statements.
+The qualifications below apply even if a branch title describes the shipped route.
+
+| PR and reviewed head | What the proof warrants |
+|---|---|
+| [4132](https://github.com/lmmx/mibz2/pull/4132) · 2799b783 | The primary rejection iff is unconditional. Correct bytes on a valid primary require sound fast paths. The [one-byte wrong success](CellsCheck.lean) isolates this difference. |
+| [4133](https://github.com/lmmx/mibz2/pull/4133) · e52952eb | A fallen-back prefix is recoverable in the model. Excluding a short replay in src/read.rs:95 or src/pooled/par_fused.rs:600 needs the actual reader and delivered count to implement it. [RealCheck.lean](RealCheck.lean) rules out the global completeness premise on an ordinary stream. |
+| [4134](https://github.com/lmmx/mibz2/pull/4134) · 41cb75bd | The body parser remains a parameter. The 15-byte flag case separates the surrounding parser's error order from Rust independently of that parameter. |
+| [4135](https://github.com/lmmx/mibz2/pull/4135) · 3b112f47 | Exact overrun-first precedence as described fails on the 20- and 24-byte examples. Successful block results stand. `deltaEntry_eq_readLengthsRef` specifically covers an in-bounds eight-bit window with the intermediate lengths in range. |
+| [4136](https://github.com/lmmx/mibz2/pull/4136) · 3b48363b | Plain/backward walk equivalence covers arbitrary columns. Shipped-route equivalence quantifies over proof-carrying attempts. [GapLabel.lean](GapLabel.lean) separates an equal initial view from a correct representing graph. |
+| [4137](https://github.com/lmmx/mibz2/pull/4137) · bcfe776e | Local spiral iteration is exact. Its stop agrees under [two boundaries](SpiralCheck.lean). Both settlement compositions have source and spelling premises. Interval editing also needs its count guards. |
+
 ### Parallel placement and recovery
 
 [d528ad82](https://github.com/lmmx/mibz2/tree/d528ad82a3840d7a1bf54d73beffef7035e1ac0d/research/lean-bwt/LeanBwt/Parallel)
@@ -670,3 +685,44 @@ report BadHuffmanCode while libbz2 returns −7 (unexpected EOF). One
 After RUNA the unassigned prefix 11 cannot complete any code of [2,2,2].
 Appending three zero bytes changes libbz2's response to −4 (data error).
 This is a further reason to specify the malformed-input policy.
+
+### When does a read schedule finish?
+
+In Parallel/EndToEnd.lean:176 the initial state uses `[sf.1]`, a single
+list containing the entire prefix. In OrderedOutput.lean:955 a call returns
+at most what is left in the current block. Once two blocks have been joined,
+even the completion predicate can change.
+
+| Input and capacities | One combined block | Separate blocks and Rust |
+|---|---|---|
+| `two`, [2] | AB, no bytes pending | A, B pending |
+| `swapped-fold`, [2,2] | AB then StreamCrc | A then B, footer error pending |
+| empty input, [0] | Ok(0), Empty pending | Ok(0) for sequential and parallel, immediate Empty for the forced pool |
+
+[ReaderCheck.lean](ReaderCheck.lean) proves the first two distinctions
+(`split` and `delayed`) and the model's zero-capacity response (`pending`).
+A single capacity-two request on two one-byte blocks is the smallest
+positive example of the partition issue. The terminal error is observed
+on the next positive call after B. On `late-bad` the same zero-capacity
+distinction occurs after A with BlockCrc at 208.
+
+[ranges.rs](ranges.rs) checks the exact call results on the public
+sequential and parallel readers and forces the pool via
+`parallel_in_memory_as(data,2,Some(1))`. The pool calls fill_buf even
+when the buffer is empty (src/read.rs:447). The sequential reader and
+parallel decoder check for zero space before advancing (src/read.rs:587,
+src/parallel.rs:1030). After the first error all three returned the same
+error again at both capacities. This is a difference in call timing. It
+does not refute the aggregate theorem or show lost bytes.
+
+**A sufficient condition without the completion hypothesis.**
+`Audit.Delivery.drain` proves that for *any* partition, including empty
+blocks, L positive-capacity reads suffice for L successful bytes. Add
+one positive read when a terminal error is due. Arbitrary zero-capacity
+calls may be interleaved. A successful empty positive read implies clean
+EOF (`empty_ok`). Otherwise each success consumes at least one byte
+while the error remains pending, so the existing conservation theorem
+applies by the end of this schedule. This is a condition on executions
+of the published read model. Actual progress, block production and
+handover still require refinement. Returning all bytes of a successful
+stream does not in itself force the caller to observe an EOF read.
