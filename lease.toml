@@ -1,0 +1,14 @@
+id = "explore--lean-bzip2-backend-rle1-crc"
+holder = "antigravity"
+instance = "1230619a80036e81"
+session = "fc1ce2194bf5"
+claimed_at = "2026-12-27T09:46:28+00:00"
+expires = "2026-12-27T11:46:28+00:00"
+owned_paths = ["research/explorations/lean-bzip2-backend-rle1-crc/"]
+mechanisms = ["lean-rle1-inplace-boundary-bridge", "lean-crc32-slice16-clmul-barrett", "lean-bwt-rle1-crc-stream-compose"]
+programmes = ["explore"]
+question = "Formalize in Lean 4 (LeanBwt/BackEnd/) the concrete executable bzip2 decoder back-end matching shipped src/rle.rs, src/crc.rs, src/open/lanes.rs (SliceRleCrcAssembler), src/open/interval_rle.rs, and src/stream.rs/src/lib.rs block/stream verification: RLE1 decoder and encoder round-trip, find_runs/plan exact output length, Expand piecewise equivalence, unrle_in_place prefix-growth high-water shift safety and exactness, AVX2/NEON sliding-window quartet mask equivalence, boundary-bridged streaming RLE1 state monoid; CRC-32/BZIP2 bitwise polynomial specification, GF(2) linearity and piecewise/tiled composition, bytewise table and slice-by-8/slice-by-16 XOR-tree equivalence, 4x128-bit CLMUL/PMULL 512-bit folding and Barrett reduction congruence, fused quartet-free clean-RLE1+CRC fast path; block/stream combined CRC recurrence and explicit ErrorKind malformed-input semantics; formal end-to-end single-block and concatenated-stream composition with LeanBwt.BWT/Inversion; plus a stage audit and back-end theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
+checkpoint = "research/lean-bzip2-backend-rle1-crc"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
