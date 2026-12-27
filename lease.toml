@@ -1,0 +1,14 @@
+id = "explore--lean-bzip2-inversion-routes"
+holder = "antigravity"
+instance = "c258abd1303d54e9"
+session = "50d5edc99819"
+claimed_at = "2026-12-27T09:47:04+00:00"
+expires = "2026-12-27T13:47:04+00:00"
+owned_paths = ["research/explorations/lean-bzip2-inversion-routes/"]
+mechanisms = ["lean-fallback-bwt-psi-two-byte", "lean-open-route-refusal-dispatch", "lean-open-program-tape-spelling"]
+programmes = ["explore"]
+question = "Formalize in Lean 4 (LeanBwt/Routes/) the concrete executable BWT inversion routes and formal composition with preserved LeanBwt.BWT/FirstReturn/IET/Elimination/Inversion matching shipped src/bwt.rs, src/open.rs, src/open/dense.rs, src/open/endpoint.rs, src/open/out_scratch_flat.rs, src/open/flatq.rs, src/open/outq.rs, src/open/out_tail_tour.rs, src/open/out_tail_tour/program.rs, src/runs/ranks.rs, src/runs/fold.rs, src/run_fed.rs, and src/handover.rs: concrete executable fallback BWT inversion (bucket-sorted LF/Psi table, 2-byte merged table, multi-lane/chunked chase, run-fed rank construction, origPtr bounds and explicit malformed-input semantics); shipped Open inversion bridge (front-ranks/Pass-1 strip construction into WordIET, dense admission/refusal guard, endpoint elimination and ticket/queue wiring, out_tail_tour chase and Program SHORT/LONG code-tape spelling equivalence to tourReadout); total Open-with-refusal-fallback router equivalence to reference invertBWT on every column (L, origPtr) including arbitrary non-BWT/multi-cycle inputs; plus a complete shipped inversion-route audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/FirstReturn.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Elimination.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/WordIETMirror.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
+checkpoint = "research/lean-bzip2-inversion-routes"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
