@@ -1,6 +1,7 @@
 module
 
 public import Batteries.Data.Except
+public import LeanBwt.Bzip2.Error
 public import LeanBwt.Parallel.MagicScan
 
 /-!
@@ -41,40 +42,20 @@ namespace LeanBwt.Parallel
 
 /-! ## 1. Explicit Error Taxonomy (`src/lib.rs:333-417`) -/
 
-/-- Exact malformed-input and runtime error taxonomy matching `src/lib.rs:333-370`. -/
-inductive ErrorKind where
-  | empty
-  | notBz2
-  | badBlockMagic
-  | randomised
-  | badOrigPtr
-  | noSymbols
-  | badGroups
-  | badSelectors
-  | badSelector
-  | badCodeLength
-  | badHuffmanCode
-  | selectorOverrun
-  | runTooLong
-  | blockTooLong
-  | runUnfinished
-  | blockCrc (stored computed : UInt32)
-  | streamCrc (stored computed : UInt32)
-  | truncated
-  | trailingData
-  | blockTooLarge
-  | rangeOvershoot
-  | cancelled
-  | io (msg : String)
-  | internal (msg : String)
-  deriving DecidableEq, Repr
+/-- Exact malformed-input and runtime error taxonomy matching `src/lib.rs:333-370`,
+unified via `LeanBwt.Bzip2.ErrorKind`. -/
+abbrev ErrorKind := LeanBwt.Bzip2.ErrorKind
 
-/-- Exact located error matching `src/lib.rs:413-417` (`Error { kind, block, bit }`). -/
-structure BzError where
-  kind : ErrorKind
-  block : Option ℕ := none
-  bit : Option ℕ := none
-  deriving DecidableEq, Repr
+namespace ErrorKind
+export LeanBwt.Bzip2.ErrorKind (empty notBz2 badBlockMagic randomised badOrigPtr noSymbols
+  badGroups badSelectors badSelector badCodeLength badHuffmanCode selectorOverrun runTooLong
+  blockTooLong runUnfinished blockCrc streamCrc truncated trailingData blockTooLarge
+  rangeOvershoot cancelled io internal)
+end ErrorKind
+
+/-- Exact located error matching `src/lib.rs:413-417` (`Error { kind, block, bit }`),
+unified via `LeanBwt.Bzip2.DecodeError`. -/
+abbrev BzError := LeanBwt.Bzip2.DecodeError
 
 /-! ## 2. Stream Framing Helpers (`src/stream.rs`, `src/lib.rs:1560`) -/
 

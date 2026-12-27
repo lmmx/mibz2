@@ -1,6 +1,7 @@
 module
 
 public import LeanBwt.Inversion
+public import LeanBwt.Bzip2.Order
 public import LeanBwt.Settlement.SwarQuartet
 
 /-!
@@ -36,25 +37,7 @@ and `src/placed/contiguous.rs` for deferred exact-length placement):
 
 namespace LeanBwt.Settlement
 
-/-- Diamond-free `LinearOrder UInt8` reusing Lean core's `LE`, `LT`, `Min`, `Max`, `Ord`, and
-decidable comparison instances so `LeanBwt.BWT` / `tourReadout_bwt` instantiate directly on
-bytes `UInt8`. -/
-instance instLinearOrderUInt8 : LinearOrder UInt8 where
-  le_refl a := Nat.le_refl a.toNat
-  le_trans _ _ _ h1 h2 := Nat.le_trans h1 h2
-  lt_iff_le_not_ge a b := by
-    rw [UInt8.lt_iff_toNat_lt, UInt8.le_iff_toNat_le, UInt8.le_iff_toNat_le]; omega
-  le_antisymm _ _ h1 h2 := UInt8.toNat_inj.mp (Nat.le_antisymm h1 h2)
-  le_total a b := Nat.le_total a.toNat b.toNat
-  toDecidableLE := inferInstance
-  toDecidableEq := inferInstance
-  toDecidableLT := inferInstance
-  min := min
-  max := max
-  min_def _ _ := rfl
-  max_def _ _ := rfl
-  compare := compare
-  compare_eq_compareOfLessAndEq _ _ := rfl
+-- `LinearOrder UInt8` is provided by `LeanBwt.Bzip2.Order`.
 
 section GreedyRle1
 

@@ -1,6 +1,7 @@
 module
 
 public import LeanBwt.Inversion
+public import LeanBwt.Bzip2.Order
 public import LeanBwt.BackEnd.Error
 public import LeanBwt.BackEnd.Rle1
 public import LeanBwt.BackEnd.Crc32
@@ -42,11 +43,7 @@ matching every block-finishing and validation path shipped in `src/lib.rs` and `
 
 namespace LeanBwt.BackEnd
 
-/-! ## 1. `LinearOrder UInt8` Bridge (for composing `UInt8` blocks with `LeanBwt.BWT`) -/
-
-/-- `UInt8` inherits a linear order from its canonical `toNat : UInt8 → Nat` embedding. -/
-instance instLinearOrderUInt8 : LinearOrder UInt8 :=
-  LinearOrder.lift' UInt8.toNat (fun _ _ h => UInt8.eq_of_toBitVec_eq (BitVec.eq_of_toNat_eq h))
+/-! ## 1. `LinearOrder UInt8` Bridge (imported from `LeanBwt.Bzip2.Order`) -/
 
 /-! ## 2. Block Finishing Paths (`src/lib.rs:finish`, `decode_owned`, clean-RLE1 fast path) -/
 

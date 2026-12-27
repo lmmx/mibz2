@@ -1,5 +1,7 @@
 module
 
+public import LeanBwt.Bzip2.Error
+
 /-!
 # bzip2 / mibz2 Error Semantics and Format Constants
 
@@ -14,43 +16,18 @@ reference decoders and downstream proof modules can depend on it cheaply.
 
 namespace LeanBwt.FrontEnd
 
-/-- Exact mirror of `mibz2`'s `ErrorKind` (`src/lib.rs`). Every malformed-input condition
-across stream framing, block header, Huffman coding, MTF/RLE2, BWT primary index, RLE1,
-CRC checks, and range/reader boundaries is represented explicitly. -/
-inductive ErrorKind where
-  | empty
-  | notBz2
-  | badBlockMagic
-  | randomised
-  | badOrigPtr
-  | noSymbols
-  | badGroups
-  | badSelectors
-  | badSelector
-  | badCodeLength
-  | badHuffmanCode
-  | selectorOverrun
-  | runTooLong
-  | blockTooLong
-  | runUnfinished
-  | blockCrc (stored computed : UInt32)
-  | streamCrc (stored computed : UInt32)
-  | truncated
-  | trailingData
-  | blockTooLarge
-  | rangeOvershoot
-  | cancelled
-  | io (msg : String)
-  | internal (msg : String)
-  deriving DecidableEq, Repr, BEq
+/-- Exact mirror of `mibz2`'s `ErrorKind` (`src/lib.rs`), unified via `LeanBwt.Bzip2.ErrorKind`. -/
+abbrev ErrorKind := LeanBwt.Bzip2.ErrorKind
 
-/-- Exact mirror of `mibz2`'s `Error` (`src/lib.rs`), pairing an `ErrorKind` with optional
-block number and starting bit offset in the input stream. -/
-structure DecodeError where
-  kind : ErrorKind
-  block : Option Nat := none
-  bit : Option Nat := none
-  deriving DecidableEq, Repr, BEq
+namespace ErrorKind
+export LeanBwt.Bzip2.ErrorKind (empty notBz2 badBlockMagic randomised badOrigPtr noSymbols
+  badGroups badSelectors badSelector badCodeLength badHuffmanCode selectorOverrun runTooLong
+  blockTooLong runUnfinished blockCrc streamCrc truncated trailingData blockTooLarge
+  rangeOvershoot cancelled io internal)
+end ErrorKind
+
+/-- Exact mirror of `mibz2`'s `Error` (`src/lib.rs`), unified via `LeanBwt.Bzip2.DecodeError`. -/
+abbrev DecodeError := LeanBwt.Bzip2.DecodeError
 
 /-- 48-bit bzip2 block header magic (`0x314159265359`, ASCII `"1AY&SY"`, digits of π). -/
 def blockMagic : Nat := 0x314159265359

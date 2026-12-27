@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Data.UInt
 public import LeanBwt.Inversion
+public import LeanBwt.Bzip2.Order
 
 /-!
 # Concrete Executable Fallback BWT Inversion (`src/bwt.rs`, `src/lib.rs`)
@@ -43,17 +44,7 @@ guard in `src/lib.rs` (`ErrorKind::BadOrigPtr`), composing them directly with th
 
 namespace LeanBwt.Routes
 
-/-- Standard `LinearOrder` on `UInt8`, extending Core's `LE`/`LT`/`Min`/`Max` by unsigned byte value
-(no order diamond with Core `UInt8`). -/
-instance instLinearOrderUInt8 : LinearOrder UInt8 where
-  le_refl a := Nat.le_refl a.toNat
-  le_trans _ _ _ := Nat.le_trans
-  le_antisymm _ _ h1 h2 := UInt8.eq_of_toBitVec_eq (BitVec.eq_of_toNat_eq (Nat.le_antisymm h1 h2))
-  le_total a b := Nat.le_total a.toNat b.toNat
-  toDecidableLE := inferInstance
-  toDecidableEq := inferInstance
-  toDecidableLT := inferInstance
-  lt_iff_le_not_ge a b := Nat.lt_iff_le_and_not_ge
+-- `LinearOrder UInt8` is provided by `LeanBwt.Bzip2.Order`.
 
 /-- Malformed-input errors at the BWT inversion boundary (`src/lib.rs`). -/
 inductive InvertError where
