@@ -62,7 +62,7 @@ smaller buffers are not a nicety: they pay for the lane's state.
 Tree `e19d8b0dd094...` (`digests.json`), frozen before its prices, its exactness run and its sweeps. The rules above apply to it as they stand, with one lane's forecast of 582 and 939 k saved within 4 k. What it does otherwise than the tree that this was written for (tiny blocks by the shipped reader) is worth 2 to 6 k a full block on Wikidata by
 an old figure that is good to a few thousand only; a result above 586 k is therefore not a failure of the forecast, and one below 578 k is.
 
-## Verdict: one lane is stopped by the memory rule too (27 December, 07:35 UTC)
+## Verdict: one lane is stopped by the memory rule too (27 December, 07:30 UTC)
 
 An independent reader of the frozen candidate made valid files that break the 5%, seen again here to the byte with the supplied programs, at one worker and without scatter:
 

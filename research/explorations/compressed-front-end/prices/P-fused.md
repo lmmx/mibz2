@@ -1,4 +1,4 @@
-# The fifth candidate: one block at a time, its lookups and its front in one loop. Frozen before it is built (27 December, 08:10 UTC)
+# The fifth candidate: one block at a time, its lookups and its front in one loop. Frozen before it is built (27 December, 07:43 UTC)
 
 `../one-lane` is stopped: by the memory rule, and it was under the line of 600 before that. This is another candidate with its own forecast. It is not a repair of that one, and it is said here that it takes over most of its code. Two things are new.
 
