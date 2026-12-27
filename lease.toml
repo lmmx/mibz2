@@ -1,10 +1,10 @@
 id = "inmem-lent-gap-i9-queue"
 holder = "claude-code"
 instance = "ca946ab71361cb8a"
-session = "f7341d4f1895"
-claimed_at = "2026-12-27T05:18:25+00:00"
-expires = "2026-12-27T13:18:25+00:00"
+session = "e4586582750a"
+claimed_at = "2026-12-27T12:18:15+00:00"
+expires = "2026-12-27T16:18:15+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "1198fe74be68915710a8beb714be65cc87ccd72b"
-released = true
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
