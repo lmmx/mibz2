@@ -1,4 +1,46 @@
 I(X) = (J - JX) - (S - X), a full block, by stage. Counts: thousands of U and of instructions. Model: thousands of cycles.
 
-I(B): J JB not measured yet
-I(L): J JL not measured yet
+I(B), wikidata: stage                U       Ir    model
+                huffman           -0.2     -0.5     -1.2
+                front             -0.2     -0.1      0.4
+                constructor        1.0      2.3      0.8
+                wiring            -0.1     -0.0     -0.1
+                edit               1.1     -0.3      0.4
+                walk              -0.6      0.0      1.5
+                inverse           -0.0     -0.0      0.0
+                finish            -0.6     -0.0      1.7
+                pool              -0.3     -0.1      0.1
+                all               -0.0      1.3      3.5
+I(B), h06: stage                U       Ir    model
+                huffman            0.2     -0.0     -0.8
+                front              0.3      0.0     -0.2
+                constructor        0.2      0.3      0.3
+                wiring            -0.2     -0.0      1.2
+                edit               1.8      0.3      0.2
+                walk              -0.1      0.0      7.4
+                inverse           -0.0     -0.0      0.0
+                finish            -1.0     -0.0      1.1
+                pool              -0.2     -0.1      0.2
+                all                0.9      0.5      9.3
+I(L), wikidata: stage                U       Ir    model
+                huffman            0.1     -0.4     -1.6
+                front             -0.9      0.0      0.5
+                constructor        0.4      1.6    -11.7
+                wiring             0.1     -0.0      0.1
+                edit               0.4     -1.7      0.7
+                walk              -0.2     -0.0      1.3
+                inverse           -0.1     -0.0      0.0
+                finish            -4.0      0.0      0.4
+                pool              -0.1     -0.0      0.3
+                all               -4.2     -0.6    -10.0
+I(L), h06: stage                U       Ir    model
+                huffman            0.7     -0.0     -0.2
+                front             -0.5      0.0      0.0
+                constructor        0.0     -0.1    -11.6
+                wiring            -0.1     -0.0      0.7
+                edit               1.1     -0.0      0.3
+                walk               0.3      0.0      0.6
+                inverse           -0.0     -0.0      0.0
+                finish            -0.2      0.0      4.0
+                pool              -0.0     -0.0      0.2
+                all                1.3     -0.1     -6.0

@@ -72,8 +72,7 @@ pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
             i += WINDOW;
         }
         let k = to.offset_from(list) as usize;
-        // every place may be written, and one more than are kept
-        runs.reserve(k + 1);
+        runs.reserve(k);
         let mut out = runs.as_mut_ptr().add(runs.len());
         for j in 0..k {
             // SAFETY: the first `k` entries were written; a place is at most `i + 61` for its window, and `i + 66 <= n`
@@ -81,7 +80,7 @@ pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
             let byte = u64::from(*p.add(from as usize)) << (8 * offset_of!(Run, 1));
             let count = u64::from(*p.add(from as usize + 4)) << (8 * offset_of!(Run, 2));
             let x = u64::from(from) << (8 * offset_of!(Run, 0)) | byte | count;
-            // SAFETY: at most `j` runs were kept, and there is room for `k + 1`
+            // SAFETY: at most `j` places before this one were kept, and there is room for `k` more than there were
             out.cast::<u64>().write_unaligned(x);
             let run = from >= free;
             out = out.add(usize::from(run));

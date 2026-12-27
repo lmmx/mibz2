@@ -1,7 +1,8 @@
-//! usage: guard CASES SEED: the fill and the counts on made blocks whose records and table are allocated to the byte, with a page that
-//! may not be touched behind them, and in every other case before them (then the end is up to 63 bytes from the page)
-use cfe_ordinary::{admit, rows};
-use mibz2::cfe::{within_cap, Records};
+//! usage: guard CASES SEED: the fill, the counts and the scan for RLE1's runs on made blocks whose records, table, bytes and list of runs are
+//! allocated to the byte, with a page that may not be touched behind them, and in every other case before them (then the end is up to 63
+//! bytes from the page)
+use cfe_ordinary::{admit, fours, rows};
+use mibz2::cfe::{find_runs_from, within_cap, Records};
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicU8, Ordering::Relaxed};
 use std::sync::Mutex;
@@ -89,6 +90,24 @@ fn main() {
             assert!(count.is_none_or(|x| x == scan) && !(over && scan), "case {case}");
         }
         drop((out, exact));
+        // bytes in runs of 1 to 9, so that there are many places with four equal ones, some in a run already
+        let size = below([140, 700, 4200, 9000][case % 4]) as usize;
+        let mut v: Vec<u8> = Vec::new();
+        while v.len() < size {
+            let c = below(bytes.min(4)) as u8;
+            v.extend(std::iter::repeat_n(c, 1 + below(9) as usize));
+        }
+        v.truncate(size);
+        let mut scalar = Vec::new();
+        let end = find_runs_from(&v, &mut scalar, 0);
+        HOW.store(1 + (case / 4 % 2) as u8, Relaxed);
+        let exact = Vec::from(&v[..]).into_boxed_slice();
+        let mut found = Vec::new();
+        // SAFETY: the CPU has AVX2, BMI1 and POPCNT
+        let from = unsafe { fours::find(&exact, &mut found) };
+        HOW.store(0, Relaxed);
+        assert!(find_runs_from(&exact, &mut found, from) == end && found == scalar, "case {case}: the runs");
+        drop((found, exact));
     }
     println!("{} cases, {rows} rows, none touched a page beyond", a[0]);
 }

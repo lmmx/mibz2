@@ -30,7 +30,7 @@ All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 | stop below 600 saved over the sample | 736 | holds |
 | stop if a later stage is dearer by more than 15 | 2.1 (h06: 3.2) | holds |
 | h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
-| stop if peak memory is 5% above shipped | being measured | |
+| stop if peak memory is 5% above shipped | -0.7%, 0.0%, -1.2% (Wikidata, x4, h06; ten workers) | holds |
 | the interaction with b2v9 and LB64 is under 10 | +3.5 and -9.9 (h06: +9.2 and -6.1) | holds, close to the limit of the meter |
 
 ## Counts, whole files (Callgrind; U = Ir/4 + 14 a mispredict + D1 misses + 4 a 256 KiB miss + 8 an I1 miss)
@@ -45,6 +45,18 @@ that a tiny block had cut short. The model, which prices such a fill as a fill, 
 
 Guards, U to shipped: text 0.949 and 0.953; `cargo` 1.000 and 0.966; `librustc_driver` 1.000 and 0.881; runs 0.986; pattern 1.000; records 1.001; random 1.000; onebyte 1.003 (0.08 million in all). None loses anything that a clock could see.
 Text and binaries gain only what the shipped and the dense front take of them; most of their blocks still go the shipped way.
+
+## Memory (counting allocator, MB of 1e6, medians of five runs; one worker, two)
+
+| peak live, the contiguous attempt | 1 worker, shipped | join | 4, shipped | join | 10, shipped | join |
+|---|---:|---:|---:|---:|---:|---:|
+| Wikidata | 456.8 | 456.8 | 473.9 | 473.8 | 504.0 | 500.5 |
+| Wikidata x4 | 1,807.7 | 1,807.7 | 1,826.1 | 1,826.0 | 1,859.8 | 1,859.2 |
+| h06 | 271.2 | 271.0 | 286.9 | 286.5 | 315.9 | 311.9 |
+
+The destination is most of it. Without pieces of 32 MiB and more the workers hold 95.3 for 89.6 on Wikidata and 119.1 for 107.2 on x4 at ten workers: +6% and +11%, about 0.6 and 1.2 MB a worker. The rule is about the peak, and holds; the
+working memory is given so that nobody is surprised by it. The join's builder measured other files with another program (`join/README.md`): medians up to +3.6% (text), and single runs further apart than 5% on text and `cargo`, where the
+shipped decoder's own runs are 7% apart.
 
 ## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
 
