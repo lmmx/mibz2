@@ -5,11 +5,11 @@
   "custodian": "010ca56d4b85bd64",
   "custody_deadline": "2026-12-27T11:28:02Z",
   "mode": "swarm",
-  "reason": "5 of 6 peers verified terminally retired (idle, 0 clone procs, depart --repo exit 0, origin PR/ref/release verified, native kills succeeded, clones intact): Peer 1 PR #4135 (3b112f47b490, hold explore--lean-bzip2-frontend released=true), Peer 2 PR #4132 (2799b783390d, hold explore--lean-bzip2-cells-lanes-coop released=true), Peer 3 PR #4133 (e52952eb1e17, hold explore--lean-bzip2-parallel-placement released=true), Peer 5 PR #4136 (3b48363b95d2, hold explore--lean-bzip2-inversion-routes released=true), Peer 6 PR #4134 (41cb75bd7d8f, hold explore--lean-bzip2-backend released=true). Peer 4 active under bounded join (PR #4137 light CI check); custody deadline 2026-12-27T11:28:02Z. No refill. native archives=0; physical retirements=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Final custody close (pref swarm, devbox bound 6, requested 6, started 6, refused 0; no refill, no successor, no wakeup; closed ~34m ahead of 2026-12-27T11:28:02Z deadline; Rust 1.99.1, Lean v4.37.1, Mathlib cache pre-warmed). All 6 independent own-clone peers completed disjoint Lean 4 mathematical decoder formalisation tranches with zero src/ edits, zero cost modelling, zero Rust MIR, zero performance experiments, zero heavy CI (ready unrequested) and zero i9 dispatch. All 6 passed independent custodian checks (native idle, 0 clone procs, swarm.py depart --repo exit 0, single worktree, 0 untracked/changed, 0 stashes, exact origin branch/PR and hold released=true verified, native individual kill succeeded, clones retained intact on disk): Peer 1 PR #4135 (origin/research/lean-bzip2-frontend @ 3b112f47b490, LeanBwt.FrontEnd, hold released 0376363a); Peer 2 PR #4132 (origin/research/lean-bzip2-cells-lanes-coop @ 2799b783390d, LeanBwt.CellsLanes, hold released c155b1bd); Peer 3 PR #4133 (origin/research/lean-bzip2-parallel-placement @ e52952eb1e17, LeanBwt.Parallel, hold released 17d591b1); Peer 4 PR #4137 (origin/research/lean-bzip2-interval-rle-settlement @ bcfe776e036a, LeanBwt.Settlement, hold released f9bc3351); Peer 5 PR #4136 (origin/research/lean-bzip2-inversion-routes @ 3b48363b95d2, LeanBwt.Routes, hold released 75287d60); Peer 6 PR #4134 (origin/research/lean-bzip2-backend @ 41cb75bd7d8f, LeanBwt.BackEnd, hold released b040373a). Primary checkout depart exit 0; departure-feedback checkpoint skipped on shallow primary checkout (cursor unchanged). Incidents: none. native archives=0; physical retirements=6; verified terminal retirements=6; outstanding custody=0; stop_reason=all_peers_accounted_for",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-27T09:28:02Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-27T10:51:30Z"
+  "updated_at": "2026-12-27T10:54:12Z"
 }
