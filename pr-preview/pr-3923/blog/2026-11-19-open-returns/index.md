@@ -102,7 +102,7 @@ Measured on the i9-10900K, 10 paired rounds (release-scaling/run-20261119T203443
 
 **Update, 22 December 2026.** Since release 0.5.25 Open keeps its temporary words and the record of its walk in the part of the block's own output buffer that is still unwritten ([using a block's unwritten output as its own scratch space](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>)).
 
-**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
+**Update, 25 December 2026.** Open now runs at every thread count below 8 as well, the counts that a smaller machine would ask for. ([A later post](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-26-scaling-first-return-induction-down/index.md>) explains why two and three threads came last.) The table gives the main steps, each compared with the decoder just before it, on Wikidata and the same i9-10900K. (With one core per thread on a ten-core machine, 6 threads had it from 0.5.7 and 4 threads from 0.5.26.)
 
 | threads | since release | time against before | peak memory against before |
 | --- | --- | --- | --- |

@@ -587,6 +587,34 @@
     "section": " · Research blog",
     "title": "When returning the output becomes the bottleneck"
   },
+  "assets/social/blog-2026-12-26-how-bzip2-decompression-works-a-film.png": {
+    "description": "A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps.",
+    "foot": "lmmx.github.io/mibz2 · 26 December 2026",
+    "kind": "synthesis",
+    "section": " · Research blog",
+    "title": "How bzip2 decompression works, in a narrated film"
+  },
+  "assets/social/blog-2026-12-26-outgrowing-the-output-buffer.png": {
+    "description": "A bzip2 file never records how large its contents are, so mibz2 now keeps every finished block when its initial estimate proves insufficient.",
+    "foot": "lmmx.github.io/mibz2 · 26 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Outgrowing the output buffer without starting again"
+  },
+  "assets/social/blog-2026-12-26-scaling-first-return-induction-down.png": {
+    "description": "Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths.",
+    "foot": "lmmx.github.io/mibz2 · 26 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Scaling first-return induction down to two threads"
+  },
+  "assets/social/blog-2026-12-26-using-what-the-last-stage-already-knew.png": {
+    "description": "The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them.",
+    "foot": "lmmx.github.io/mibz2 · 26 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Decoding faster by using what the last stage already knew"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

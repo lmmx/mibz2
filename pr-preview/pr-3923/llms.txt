@@ -18,6 +18,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Concepts
 
 - [Concepts](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/concepts/index.md>): What mibz2 decodes, what it checks, and how it decodes in parallel.
+- [The decoder as a film](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/concepts/film/index.md>): A narrated twenty-minute film of how mibz2 undoes bzip2's sort, in 17 short chapters, with still pictures, subtitles and an account in words.
 - [Why 32 couriers beat one](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/concepts/couriers/index.md>): mibz2's premise, memory-level parallelism in the inverse BWT, explained through couriers and a dispatcher: independent lanes, prefetching, the per-step cost that binds next, and the measurements.
 - [What is checked, and when](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/concepts/checks/index.md>): Which CRCs mibz2 checks and when, what its errors report, and the inputs it refuses.
 - [How it works](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/concepts/how-it-works/index.md>): How mibz2's threads, eight-stage Open pipeline, deferred direct placement, fallback walks, Lean proofs, and SIMD kernels fit together.
@@ -31,7 +32,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [3\. Pass 1](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/pass-1/index.md>): Stage 3 of mibz2: Pass 1 symbol counting, BWT column layout, thick-vs-thin run splitting, per-byte rank queues, Lean LF theorems, i9 cost decomposition, and levers tried.
 - [4\. Induction and elimination](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/induction/index.md>): Stage 4 of mibz2: Rauzy–Veech induction and right-end elimination, Poincaré first-return mathematics, Lean theorems, Rust flat-tape loop, i9 cost decomposition, and levers tried.
 - [5\. Wiring](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/wiring/index.md>): Stage 5 of mibz2: wiring the compressed permutation into navigable links, Lean flip/toPerm theorems, Rust OutQ16 batch writers, i9 cost decomposition, and levers tried.
-- [6\. The tour's chase](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/chase/index.md>): Stage 6 of mibz2: the tour's chase across the compressed permutation, multi-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried.
+- [6\. The tour's chase](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/chase/index.md>): Stage 6 of mibz2: the tour's chase across the compressed permutation, 12-lane memory-level parallelism, Lean tourLength theorem, i9 cost decomposition, and levers tried.
 - [7\. Spelling](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/spelling/index.md>): Stage 7 of mibz2: spelling return words along the chased tour, evacuation, Lean tourReadout and spelledLength theorems, i9 cost decomposition, and levers tried.
 - [8\. Settle](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/stages/settle/index.md>): Stage 8 of mibz2: settle — bzip2 initial run-length expansion (RLE1) and IEEE CRC-32 verification, fused L1-hot settlement vs separate passes, i9 cost decomposition, and levers tried.
 
@@ -44,6 +45,10 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [How bzip2 decompression works: the film](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-26-how-bzip2-decompression-works-a-film/index.md>): A twenty-minute film follows one short text through bzip2's sort and back again, and shows how mibz2 reaches the end in six hops instead of thirty-three steps.
+- [Using what the last stage already knew](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-26-using-what-the-last-stage-already-knew/index.md>): The early stages of a bzip2 decoder kept rediscovering facts that a previous stage had already established, and mibz2 no longer pays for three of them.
+- [Scaling first-return induction down](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-26-scaling-first-return-induction-down/index.md>): Open decodes a block from the first returns of a small part of its rows, and bringing it to two threads cuts their Wikidata time by two fifths.
+- [Outgrowing the output buffer](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-26-outgrowing-the-output-buffer/index.md>): A bzip2 file never records how large its contents are, so mibz2 now keeps every finished block when its initial estimate proves insufficient.
 - [Unwritten output as scratch space](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-22-unwritten-output-as-scratch-space/index.md>): Memory that will soon be overwritten is free until then, and borrowing it as scratch cuts mibz2's decoding time on Wikidata by 12% at eight threads.
 - [When returning the output becomes the bottleneck](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-22-when-returning-the-output-becomes-the-bottleneck/index.md>): When decoding outruns the supply of fresh memory, returning the result becomes the slowest step and changing where each thread writes is the remedy.
 - [Costs defined by the proof](<https://lmmx.github.io/mibz2/pr-preview/pr-3923/blog/2026-12-19-costs-defined-by-the-proof/index.md>): Defining exact cost counts inside our Lean proof lets hardware stage timings split what the algorithm demands from what the machine adds.

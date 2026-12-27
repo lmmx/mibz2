@@ -218,7 +218,6 @@
 .bh-hero .bh-tick {
   font-size: 11px;
 }
-}
 .bh-hero .bh-marker {
   stroke: var(--md-default-bg-color);
   stroke-width: 1.5;
@@ -845,4 +844,174 @@
 .bh-hero .bh-dp-col:focus-visible > rect {
   stroke: var(--bh-ink-2);
   stroke-dasharray: 3 3;
+}
+
+/* Two-level History header: top-level View toggle and structured Release scaling submenu */
+.bh-hero .bh-hero-head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.45rem;
+}
+.bh-hero .bh-hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+}
+.bh-hero .bh-submenu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.9rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--bh-grid);
+}
+.bh-hero .bh-control {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  max-width: 100%;
+}
+.bh-hero .bh-control-label {
+  font-size: 0.64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--bh-ink-2);
+}
+.bh-hero .bh-single-pill {
+  font-size: 0.68rem;
+  color: var(--md-default-fg-color);
+  padding: 0.18rem 0.55rem;
+  border: 1px solid var(--bh-grid);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--bh-grid) 35%, transparent);
+}
+.bh-hero .bh-release-picker {
+  flex: 0 1 auto;
+  align-items: center;
+}
+.bh-hero .bh-release-picker button,
+.bh-hero .bh-release-picker select {
+  min-height: 30px;
+  font-size: 0.68rem;
+}
+.bh-hero .bh-legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.6rem;
+  margin-top: 0.1rem;
+}
+.bh-hero .bh-scaling-legend {
+  margin: 0;
+  flex: 1 1 auto;
+}
+.bh-hero .bh-reset-focus {
+  font: inherit;
+  font-size: 0.66rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--bh-ink-2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+.bh-hero .bh-reset-focus[hidden] {
+  display: none;
+}
+.bh-hero .bh-reset-focus:hover {
+  background: color-mix(in srgb, var(--bh-grid) 55%, transparent);
+}
+.bh-hero .bh-callout {
+  margin: 0.35rem 0 0.45rem;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--bh-grid);
+  border-left: 3px solid var(--bh-s1);
+  border-radius: 6px;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--bh-ink-2);
+  background: color-mix(in srgb, var(--bh-grid) 22%, transparent);
+  overflow-wrap: anywhere;
+}
+.bh-hero .bh-callout strong {
+  color: var(--md-default-fg-color);
+}
+.bh-hero .bh-screen-callout {
+  border-left-color: var(--bh-s2);
+}
+.bh-hero .bh-x4-callout {
+  border-left-color: var(--bh-s1);
+}
+.bh-hero .bh-callout-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin-top: 0.35rem;
+}
+.bh-hero .bh-callout-btn {
+  font: inherit;
+  font-size: 0.66rem;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--bh-s2);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--md-default-fg-color);
+  cursor: pointer;
+}
+.bh-hero .bh-callout-btn:hover {
+  background: color-mix(in srgb, var(--bh-s2) 15%, transparent);
+}
+.bh-hero .bh-matrix-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.8rem;
+  margin: 0.7rem 0 0.2rem;
+}
+.bh-hero .bh-tip {
+  max-width: calc(100% - 8px);
+}
+@media (max-width: 40em) {
+  .bh-hero .bh-hero-top {
+    gap: 0.3rem;
+  }
+  .bh-hero .bh-submenu {
+    gap: 0.3rem;
+    padding-top: 0.35rem;
+  }
+  .bh-hero .bh-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.35rem;
+    width: 100%;
+  }
+  .bh-hero .bh-control-label {
+    font-size: 0.58rem;
+    margin-right: 0.1rem;
+  }
+  .bh-hero .bh-seg {
+    gap: 0.2rem;
+  }
+  .bh-hero .bh-seg button,
+  .bh-hero .bh-release-picker button,
+  .bh-hero .bh-release-picker select,
+  .bh-hero .bh-callout-btn,
+  .bh-hero .bh-reset-focus {
+    font-size: 0.64rem;
+    padding: 0.16rem 0.45rem;
+    min-height: 28px;
+  }
+  .bh-hero .bh-release-picker select {
+    max-width: 100%;
+    flex: 1 1 6.5rem;
+  }
 }
