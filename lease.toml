@@ -1,9 +1,9 @@
-id = "direct-lifecycle-i9-queue"
-holder = "claude-code"
-instance = "0ff57cf8e52e89d8"
-session = "686b8c04ce42"
-claimed_at = "2026-12-27T06:15:30+00:00"
-expires = "2026-12-27T18:15:30+00:00"
+id = "fallback-crossover-i9-queue"
+holder = "claude"
+instance = "534185c8dd2236b6"
+session = "70d4fb25d007"
+claimed_at = "2026-12-27T06:24:02+00:00"
+expires = "2026-12-27T09:24:02+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 base = "5a24fe531bb37be480538893213e86e7c01f750b"
