@@ -10,7 +10,16 @@ static NOW: AtomicUsize = AtomicUsize::new(0);
 static MOST: AtomicUsize = AtomicUsize::new(0);
 static SLEEP: AtomicU64 = AtomicU64::new(0);
 fn more(n: usize) { MOST.fetch_max(NOW.fetch_add(n, Relaxed) + n, Relaxed); }
-fn wait(n: usize) { let t = SLEEP.load(Relaxed); if t > 0 && n >= 100_000 { std::thread::sleep(std::time::Duration::from_millis(t)) } }
+static JITTER: AtomicU64 = AtomicU64::new(0);
+fn wait(n: usize) {
+    let t = SLEEP.load(Relaxed);
+    if t > 0 && n >= 100_000 {
+        // (JITTER=1: any time up to that instead, so that runs go through many schedules)
+        let j = JITTER.load(Relaxed);
+        let x = if j == 0 { 0 } else { (JITTER.fetch_add(0x9E37_79B9_7F4A_7C15, Relaxed) ^ j >> 29).wrapping_mul(0xBF58_476D_1CE4_E5B9) >> 32 };
+        std::thread::sleep(std::time::Duration::from_micros(if j == 0 { t * 1000 } else { x * t * 1000 >> 32 }))
+    }
+}
 unsafe impl GlobalAlloc for C {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 { more(l.size()); let p = System.alloc(l); wait(l.size()); p }
     unsafe fn alloc_zeroed(&self, l: Layout) -> *mut u8 { more(l.size()); let p = System.alloc_zeroed(l); wait(l.size()); p }
@@ -30,6 +39,9 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let (w, runs): (usize, usize) = (a[0].parse().unwrap(), a[1].parse().unwrap());
     let ms = std::env::var("OVERLAP").map_or(0, |x| x.parse().unwrap());
+    if std::env::var_os("JITTER").is_some() {
+        JITTER.store(std::time::UNIX_EPOCH.elapsed().unwrap().as_nanos() as u64 | 1, SeqCst);
+    }
     for f in &a[2..] {
         let d = std::fs::read(f).unwrap();
         let mut all = String::new();

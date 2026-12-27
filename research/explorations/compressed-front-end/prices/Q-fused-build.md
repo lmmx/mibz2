@@ -1,6 +1,6 @@
 # The fifth candidate while it is built: what was done otherwise than the forecast says, and how memory is measured
 
-Written 27 December, 08:45 UTC, with the two halves tried apart and joined for the first time, before the joined decoder has been priced and before its memory at more than one worker is known. `P-fused.md` stays as it was frozen: its figures, its lines and its rules are not changed here. Known when this was written:
+Written 27 December, 08:38 UTC, with the two halves tried apart and joined for the first time, before the joined decoder has been priced and before its memory at more than one worker is known. `P-fused.md` stays as it was frozen: its figures, its lines and its rules are not changed here. Known when this was written:
 the loop saved 172 thousand cycles a block over the sample in the kernel's own tree (its line: 140 on the file's mean block), and what section 2 reports.
 
 ## 1. Departures from the design

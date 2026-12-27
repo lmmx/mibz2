@@ -1,5 +1,5 @@
 //! Blocks made bit by bit: inputs that broke an earlier form of these kernels, and those that meet the bounds with nothing to spare.
-use super::head::room;
+use super::head::{self, room, TABLES};
 use super::quick::Quick;
 use super::tests::{alone, buffer, on, read_back, same, shipped, Rng};
 use super::tree::{Build, Tree, SUB};
@@ -434,6 +434,35 @@ fn a_refused_header_costs_no_buffer() {
             let syms = buffer(alone(&mut front, job, SymBuf::default()));
             let took = syms.bytes.capacity();
             assert_eq!(took > 0, bad == 4, "{sels} selectors, {bad}: {took} bytes");
+        }
+    }
+}
+
+/// A header that runs past the input's end is not taken, even where the zeros past it would end it well: the lane must begin inside the input. Whether
+/// the buffer grows for it, and the header is read through first, or is large enough
+#[test]
+fn a_header_ends_inside_the_input() {
+    if on().is_none() {
+        return;
+    }
+    let mut trees: [Tree; TABLES + 1] = std::array::from_fn(|_| Tree::default());
+    for sels in 1..20 {
+        let mut b = Bits::head(0, 0, &XYZ, 2, sels);
+        (0..sels).for_each(|_| b.push(0, 1));
+        // (all codes as long: every length but the first is a zero bit)
+        (0..2).for_each(|_| b.lengths(&[3; 5]));
+        let end = b.n as u64;
+        for bytes in b.bytes.len() - 2..b.bytes.len() + 3 {
+            let mut d = b.bytes.clone();
+            d.resize(bytes, 0);
+            for large in [false, true] {
+                let mut out = Vec::with_capacity(if large { room(18_002) } else { 0 });
+                let (until, quick) = (end + 1000, &mut Quick::default());
+                // SAFETY: `on` has seen the features
+                let h = unsafe { head::read(&d, 0, until, 9, &mut out, &mut trees, quick) };
+                let want = (end <= bytes as u64 * 8).then_some(end);
+                assert_eq!(h.map(|h| h.bit), want, "{sels} selectors, {bytes} bytes");
+            }
         }
     }
 }

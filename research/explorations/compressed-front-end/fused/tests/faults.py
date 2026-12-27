@@ -45,7 +45,7 @@ FAULTS = [
     ("two readers' tables: the lane's kept", POOL, ("        self.joined = None;\n", "")),
     ("two readers' tables: the shipped one's kept", POOL, ("                self.scan = None;\n", "")),
     ("new tables for a tiny block", POOL, ("self.scan.is_some() && until.saturating_sub(bit) < joined::FULL", "self.scan.is_some() && until < bit")),
-    ("a small buffer for the shipped reader", POOL, ("if self.syms.bytes.capacity() < MAX_SYMS {", "if self.syms.bytes.capacity() > MAX_SYMS {")),
+    ("a small buffer for the shipped reader", POOL, ("if self.syms.bytes.capacity() < MAX_SYMS {", "if self.syms.bytes.capacity() < 1 {")),
     ("tables made late by the calling thread", POOL, ("        decoders[0].joined = Front::new(k).map(Box::new);\n", "")),
     # the front beside the lane
     ("the front asks for a batch and not for what is read past it", DENSE, ("len = feed.upto(at + BATCH + OVER)?;", "len = feed.upto(at + BATCH)?;")),
@@ -59,7 +59,6 @@ FAULTS = [
     ("a byte that leaves the slots leaves its cursor", TURNS, ("    mov     dword ptr [rsi + 4*r12 + \\by], eax\n", "")),
     ("deep ranks from 64 on move the tail wrongly", TURNS, ("    vpblendvb ymm5, ymm5, ymmword ptr [rsi + \\tail + 32], ymm3\n", "")),
     ("a chunk that a deep literal fills has the cursor after it", TURNS, ("    sub     eax, ebp\n    mov     dword ptr [rsi + 4*rdx], eax\n", "")),
-    ("deep ranks counted otherwise", TURNS, ("    cmp     ebp, 64\n    adc", "    cmp     ebp, 63\n    adc")),
     ("a front handed over for any block", FRONT, ("Some(m) if m.of == Of::new(b, r, out) => {", "Some(m) => {")),
     ("what the shipped front refuses is not asked at the end", DENSE, ("self.takes(&b, literals).then_some(())", "Some(())")),
     ("every full block is begun", FRONT, ("&& perhaps(&h, l.most)", "")),

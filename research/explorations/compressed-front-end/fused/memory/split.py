@@ -18,7 +18,7 @@ for k in range(0, len(files), 20):
             go(n, files[k:k + 20])
 rows = sorted(((100 * median(got[f, name]) / median(got[f, "stock"]) - 100, 100 * max(got[f, name]) / max(got[f, "stock"]) - 100, median(got[f, "stock"]), median(got[f, name]), max(got[f, "stock"]), max(got[f, name]), f)
                for f in files if max(got[f, "stock"]) > 0), reverse=True)
-sys.stdout.write(f"{len(files)} files, {w} workers, {runs} runs, overlap {slow}: {sum(refused[f, name] == {True} for f in files)} refused; most held at a refusal {max(held[f, 'stock'] for f in files)} and {max(held[f, name] for f in files)};"
+sys.stdout.write(f"{len(files)} files, {w} workers, {runs} runs, overlap {slow}: {sum(refused[f, name] == {True} for f in files)} refused; most held at a refusal {max(held[f, 'stock'] for f in files)} and {max(held[f, name] for f in files)}, not the same in {sum(held[f, 'stock'] != held[f, name] for f in files)};"
                  f" refused by one alone {sum(refused[f, 'stock'] != refused[f, name] for f in files)}; attempt's peak: median above 5%: {sum(r[0] > 5 for r in rows)}, highest above 5%: {sum(r[1] > 5 for r in rows)};"
                  f" worst median {rows[0][0]:+.2f}%, worst highest {max(r[1] for r in rows):+.2f}%, mean {sum(r[0] for r in rows) / len(rows):+.2f}%\n")
 for r in rows[:int(os.environ.get("SHOW", 8))]:

@@ -177,6 +177,7 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
             (899_900, all),
         ],
         [(300, few), (5_000, all), (300, few), (100_000, few)],
+        [(600_000, few), (5_000, all), (700_000, few), (300, all)],
     ] {
         let parts = blocks.map(|(len, kinds)| noise(&mut rng, len, kinds));
         let enc: Vec<u8> = parts.iter().flat_map(|p| bzip2(p, "-9")).collect();
@@ -203,6 +204,8 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
             } else {
                 MAX_SYMS
             });
+            let has = b.syms.bytes.capacity();
+            assert!(has <= most, "block {i}: {has} for {most}, read once");
             decoder.syms = b.syms;
             let mut buf = Buffer::default();
             let plan = decoder
@@ -215,4 +218,14 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
             assert!(dst == *part, "block {i}");
         }
     }
+}
+
+/// The calling thread has the lane's tables before the others start: a malformed first block then ends the attempt before they have made anything
+#[test]
+fn the_calling_thread_begins_with_tables() {
+    let enc = bzip2(&noise(&mut Rng(22), 3000, 200), "-9");
+    let bits = block_magics(&enc, 1);
+    let decode = Decode::new(&enc, &bits, 1).expect("a stream");
+    let has = decode.decoders[0].joined.is_some();
+    assert_eq!(has, Front::able(Kernels::detect()));
 }
