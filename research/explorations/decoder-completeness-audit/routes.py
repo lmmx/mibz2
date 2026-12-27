@@ -84,6 +84,21 @@ def check(probe, api):
         ("switch-51", b"BA" * 25, 311),
     ]:
         print(name, *inspect(probe, L, 0, grammar[name], end), sep="\t")
+    # Selector rank 1 moves table 1 to front. Rank 0 then selects it again.
+    L = b"BA" * 25
+    plain = unrle(walk(L, 0))
+    body, check_crc = block(L, 0, plain)
+    assert body[155:] == "00" + ("00010" + "0000") * 2 + "10" * 50 + "11"
+    alt = body[:155] + "100" + "00010" + "0000" + "00011" + "0000" + "010" * 50 + "011"
+    for name, col, data, end, expected in [
+        ("selector-mtf", L, stream((alt, check_crc)), 361, plain),
+        ("runb", b"AAB", stream(block(b"AAB", 0, b"AAA")), 212, b"AAA"),
+        ("zero", b"\0", stream(block(b"\0", 0, b"\0")), 208, b"\0"),
+    ]:
+        assert lib(data) == first_stream(data) == expected
+        assert rust(api, "serial", data) == rust(api, "parallel", data) == expected
+        print(name, *inspect(probe, col, 0, data, end), sep="\t")
+    assert crc(b"\0") == 0xB1F7404B
     for name, L, byte, ranks, period in long_cases():
         o = ranks[0]
         S = retained(L, o)

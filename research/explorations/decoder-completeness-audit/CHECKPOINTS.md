@@ -4,16 +4,25 @@
 
 I inspected the trial at
 [c0ead177d9d876f5e3b97d5b10f100faf3d9ad42](https://github.com/lmmx/mibz2/tree/c0ead177d9d876f5e3b97d5b10f100faf3d9ad42/research/explorations/elimination-chain-production/anneal).
-This is **later** than the 11-body receipt in
-[the trial journal](../../../docs/journal/2026-12-19-anneal-trial.md).
-Use the commit, not the moving branch name.
+The [overview, line 222](../../../docs/site/stages/index.md#L222)
+describes the parent ad6bd04c0, where Bridge.lean has three holes at
+229, 259 and 295 and is excluded from the receipt. [The trial journal,
+sections 9–10](../../../docs/journal/2026-12-19-anneal-trial.md#L255)
+records both states. At c0ead177d the bridge is included, all three holes
+are closed and `elimLoopBridgePost p` appears in `Spec.property`.
+The recorded replay count goes from 7,890 to 8,104. These commits
+select the same 18 bodies out of 28 required bodies. Ten more required
+bodies are constants or derived Clone. Five additional required census
+entries are struct/impl owners without bodies. The [receipt checker](receipt.py)
+compares the two snapshots and checks the newer source bindings.
 
 ```sh
-git fetch --no-tags origin c0ead177d9d876f5e3b97d5b10f100faf3d9ad42
+git fetch --no-tags origin ad6bd04c06062521ff2571cbf2544fb714f10ca6 \
+  c0ead177d9d876f5e3b97d5b10f100faf3d9ad42
 python3 research/explorations/decoder-completeness-audit/receipt.py
 ```
 
-The JSON SHA-256 is 9f031a35a61df34ab000e97476e4b4bed6aa62899231947fe3127ffa191d5e11.
+The later JSON SHA-256 is 9f031a35a61df34ab000e97476e4b4bed6aa62899231947fe3127ffa191d5e11.
 The script compares the recorded digests with the trial Rust source, all
 eight project Lean files and the baseline mirror. The identical mirror has
 SHA-256 15228800904b040890710bc9dbe469022c8d2a16228664839a668c596a133070.
@@ -376,8 +385,9 @@ agree for all arguments. This does **not** guarantee admission.
   boundaries, rank and slot bijections, marked rank and scatter equation.
   It uses `Audit.band` and works for a supplied graph with unrelated
   cycles. This removes the need to postulate first return directly.
-  Constructing the exchange and discharging the scatter equation from
-  real queue and wire operations are still separate obligations.
+  [Audit.Slots.read](Slots.lean) derives both bijections and the logical
+  queue-pop law from the split. Constructing the exchange and realising
+  the indexed writes with the physical queues remain obligations.
 
 ### Spiral and settlement
 
@@ -495,3 +505,55 @@ The resulting executable path starts at bytes. It is a composed model
 with concrete, falsified error-equivalence claims, separate from the
 baseline inversion proofs. Restoring a reliable overrun/precedence result
 is a mathematical specification issue before any Rust refinement proof.
+
+### Two successful items, one stream boundary
+
+[compact.py](compact.py) constructs this stream independently of the
+reference parser. All ranges are half-open bit intervals.
+
+```text
+425a68313141592653599071c479000002c0007e00200040c006010c50564994d675ab54168000000800000208000840409c5dc914e1424241c711e4
+```
+
+* At bit 32 the outer block ends at 398, producing 592 bytes with CRC
+  9071c479. The alphabet is 00 through 05. There is no RLE1 quartet. The
+  sorted rotations are all different, row 5 is the original text, and
+  `bzip2 -1c` of the text gives the same last column and pre-RLE1 output.
+  The compressed encoding can differ.
+* At bit 218 a complete block ends at 394, producing 1b with CRC d6ad505a.
+  [Audit.Nested.inside](NestedCheck.lean) checks this on the executable
+  oracle by kernel reduction. `candidate` deduces scanner membership
+  for every worker count. `crossed` checks the outer frontend consumes
+  61 symbols including EOB and crosses the entire inner item. The outer
+  checksum and complete output are checked by execution.
+* Rust `scan` lists just [32,398). Independent calls to `decode_blocks`
+  accept both spans. The serial, parallel and four kernel wrappers,
+  the composed Lean oracle, Python bz2 and the direct libbz2 call agree
+  on all outer bytes. Direct placement refuses even with capacity 1,024.
+  The budget wrapper retries and returns the correct bytes.
+
+The one-byte inner item occupies 176 bits. Prepend 100 and append 0, then
+interpret the result as 60 width-three outer codes. Invert MTF and run
+coding on those codes to find the outer column. The outer header uses
+215 bits, then 180 payload bits, a three-bit EOB and an 80-bit footer.
+Two pad bits bring the total to 60 bytes.
+
+**Minimality within cases.block.** Require two equal-width tables and a
+176-bit item wholly inside the non-EOB codes. At width two, either alignment
+of the marker forces 11, an EOB or unassigned code. At width three, every
+alignment forces at least symbol 5, so at least five used bytes are needed.
+Count 187 bits through the selector count, at least two selector bits, at
+least 2 × (5 + 5 + 2) table bits, at least 3 × (59 + 1) symbol bits and
+80 footer bits. This gives 473 bits, exceeding 59 bytes. `lower_bound`
+checks every alignment and widths 2 through 9, including that larger
+widths cannot fit in 59 bytes. Variable-width coding is outside this bound.
+
+The same replay tests [217,393) → 1a in a 60-byte nonimage case with 455
+zero output bytes and [228,404) → 41 in a 61-byte genuine transform with
+336 output bytes. All three are additional to [comparison.tsv](comparison.tsv).
+After a default-target build the Rust and libbz2 checks can be run alone.
+
+```sh
+d=research/explorations/decoder-completeness-audit
+python3 -B "$d/compact.py" target/debug/audit-routes target/debug/audit-probe
+```

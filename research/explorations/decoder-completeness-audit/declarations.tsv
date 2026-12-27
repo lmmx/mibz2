@@ -56,10 +56,16 @@ SPLIT	Decoder.pass_eq	research/composition-probes/decoder-algebra/Program.lean:5
 SPLIT	Decoder.abstract_pass	research/composition-probes/decoder-algebra/Program.lean:62
 SPLIT	LeanBwt.LawAwareMath.prefixPass1_eq_serialPass1	research/lean-bwt/LeanBwt/LawAwareMath.lean:227
 SPLIT	Audit.admission	research/explorations/decoder-completeness-audit/Admission.lean:91
+SPLIT	Audit.Slots.increasing	research/explorations/decoder-completeness-audit/Slots.lean:28
+SPLIT	Audit.Slots.mark	research/explorations/decoder-completeness-audit/Slots.lean:40
 QUEUE	LeanBwt.RankGaps.scatter_rank	research/lean-bwt/LeanBwt/RankGaps.lean:156
 QUEUE	LeanBwt.BigLeaps.directBandScatter_exact_per_byte	research/lean-bwt/LeanBwt/BigLeaps.lean:211
 QUEUE	Audit.fifo	research/explorations/decoder-completeness-audit/Admission.lean:201
 QUEUE	Audit.epoch	research/explorations/decoder-completeness-audit/Interfaces.lean:117
+QUEUE	Audit.Slots.order	research/explorations/decoder-completeness-audit/Slots.lean:50
+QUEUE	Audit.Slots.tokens	research/explorations/decoder-completeness-audit/Slots.lean:63
+QUEUE	Audit.Slots.position	research/explorations/decoder-completeness-audit/Slots.lean:97
+QUEUE	Audit.Slots.fifo_at	research/explorations/decoder-completeness-audit/Slots.lean:120
 ARENA	LeanBwt.RankGaps.order_eq	research/lean-bwt/LeanBwt/RankGaps.lean:50
 ARENA	LeanBwt.RankGaps.arena_eq	research/lean-bwt/LeanBwt/RankGaps.lean:80
 ARENA	LeanBwt.Observability.pass1_thinRuns_unobservable	research/lean-bwt/LeanBwt/Observability/Pass1Induction.lean:169
@@ -82,8 +88,10 @@ WIRE	LeanBwt.TicketWire.packed_fields	research/lean-bwt/LeanBwt/TicketWire.lean:
 WIRE	LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket	research/lean-bwt/LeanBwt/LiteralMonotone.lean:40
 WIRE	Decoder.graph_words	research/composition-probes/decoder-algebra/GraphView.lean:12
 WIRE	Decoder.renumber	research/composition-probes/decoder-algebra/GraphView.lean:20
+WIRE	Audit.Slots.drain	research/explorations/decoder-completeness-audit/Slots.lean:133
 RANKWALK	Audit.ranked	research/explorations/decoder-completeness-audit/Interfaces.lean:57
 RANKWALK	Audit.open_read	research/explorations/decoder-completeness-audit/Open.lean:79
+RANKWALK	Audit.Slots.read	research/explorations/decoder-completeness-audit/Slots.lean:157
 CHASE	LeanBwt.tourWords_tourLength_spec	research/lean-bwt/LeanBwt/Cost.lean:493
 CHASE	LeanBwt.tourReadout_eq_take_tourLength	research/lean-bwt/LeanBwt/Cost.lean:520
 CHASE	LeanBwt.tourLength_eq_totalWidth_of_singleCycle	research/lean-bwt/LeanBwt/Cost.lean:791

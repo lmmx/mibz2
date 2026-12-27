@@ -8,7 +8,7 @@ open LeanBwt.RankGaps
 def rows (ps : List Piece) :=
   ps.flatMap fun p => if p.keep then List.range' p.pos p.width else []
 
-private theorem total (xs : List ℕ) : ((runs xs).map Prod.snd).sum = xs.length := by
+theorem total (xs : List ℕ) : ((runs xs).map Prod.snd).sum = xs.length := by
   induction xs with
   | nil => rfl
   | cons c xs ih =>
@@ -26,7 +26,7 @@ private theorem mem (x w o : ℕ) : o ∈ List.range' x w ↔ x ≤ o ∧ o < x+
   simp only [List.mem_range', one_mul]
   exact ⟨by rintro ⟨i,h,rfl⟩; omega, fun h => ⟨o-x, by omega, by omega⟩⟩
 
-private theorem coverage (k o x : ℕ) (rs : List (ℕ × ℕ)) :
+theorem coverage (k o x : ℕ) (rs : List (ℕ × ℕ)) :
     let r := rows (split k o x rs)
     let n := (rs.map Prod.snd).sum
     r.Sublist (List.range' x n) ∧ (x ≤ o → o < x+n → o ∈ r) := by

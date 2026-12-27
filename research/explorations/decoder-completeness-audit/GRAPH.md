@@ -4,7 +4,7 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 135 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 143 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
@@ -140,7 +140,17 @@ inclusion in the original range, and an exact filter count for the mark.
 Audit.fifo then proves BigLeaps.buildFlatQ applied to those retained
 runs is exactly the retained bytes of the input column zipped with ranks
 starting at zero. Stable filtering therefore yields, for each byte a,
-exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove that
+exactly [ρ(x) for x in S with L[x]=a] in increasing order.
+
+[Audit.Slots](Slots.lean) constructs the increasing enumeration from
+Fin m onto the actual retained set. Its inverse is ρ. Write C[r] for
+the letter at domain rank r. The image slot σ(x) = LF_C(ρ(x)) is a
+bijection and σ(x) < σ(y) iff LF_L(x) < LF_L(y). By `position`,
+σ(x) is exactly the number of smaller-byte tokens plus the number of
+earlier same-byte tokens. `fifo_at` retrieves ρ(x) at that within-byte
+ordinal. `drain` therefore proves that the existing `queueWireByte`
+yields (dst(σ(x)), ρ(x)) for any global destination function dst.
+This discharges the logical FIFO interface. Prove that
 the physical queues implement this order, with the correct
 counts, cursors, spill/chunk order, snapshot cuts, crossing convention and
 absence of logical loss at capacity, or clean refusal. RankGaps.scatter_rank
@@ -205,8 +215,10 @@ Audit.open_read derives those two equations from Audit.band and the
 scatter rule, using inverse first return to exhibit the slot feeding any
 given rank. It is parametric in both rank and slot bijections. There is
 no remaining need to postulate first-return behaviour of the output graph.
-Still prove the queue, strip and terminal lists induce those bijections
-and initial equations, and physical scatter realises the rule. The abstract
+`Audit.Slots.read` now instantiates the rank and slot bijections from
+the split and derives scatter from the indexed writes of `queueWireByte`.
+Still realise the three initial equations from the labelled strip and
+terminal lists, then verify the physical queue and writes. The abstract
 theorem covers one byte at every index below n with n visits. This is
 sufficient for Audit.from_read on the successful MTF column. It leaves
 the particular multi-lane stopping rule open.
@@ -288,13 +300,13 @@ takes one path through these snapshots without equating all their definitions.
 | Edge | Additional checked evidence | Remaining implication |
 |---|---|---|
 | BITS → HUFF → COLUMN | Audit.Cursor.progress, FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Entire accepted table domain, exact cursor and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
-| SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact and Audit.represents | Realise both ranks, the lifted exchange and actual scatter. The lazy predicate alone is insufficient. |
+| SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact and Audit.represents | Realise the lifted exchange at the derived ranks and the actual scatter. The lazy predicate alone is insufficient. |
 | CUT → BANDS | Settlement.spiralStep_eq_iterate_step and Audit.Batch.same | Identify a common boundary in the actual labelled state. An arbitrary target need not work. |
 | BANDS → CHASE | CellsLanes.repeatDoubling_cycleSegWords_eq_walkWords and Audit.stitched on arbitrary retained ranks | Realise the graph and the anchor segments. |
 | OPEN, OTHER → INVERSE | Routes.walkPlain_eq_refCheckedInvert, walkBack_eq_walkPlain, runOpenEmitter_sound, all_shipped_routes_eq_refCheckedInvert, CellsLanes.cooperative_eq_walk and cellsStep_commutes_wordIET | Establish VerifiedAttempt or EngineFastPaths.Sound for all actual successes. |
 | COLUMN → INVERSE → RLE → BLOCK | Audit.Join.finish_eq, Audit.Items.routed, BackEnd.finishBlockInPlaceTiled_eq, crcUpdateSliced_eq_bitwise, Audit.Backend.consume and stream | Recover the right body, bounds, cursor, error payload and stored checksum. |
 | CHASE → RLE → BLOCK | Settlement.scanLongWordFlags_interior_iff, countOnlyEdit_eq_unrleRef, SettleState.complete_sound and Audit.Pages.chunks | Establish guards, chunk spelling, retry reconstruction and page safety conditions. |
-| CHAIN → SPEC | Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix instantiated by Audit.Join.oracle and recovery. Audit.Chain.accepts with a reachable-level condition | Resolve precedence, establish the actual candidate to worker relation or retry. BackEnd.decodeStreams still takes a separate body parser. |
+| CHAIN → SPEC | Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix instantiated by Audit.Join.oracle and recovery. Audit.Chain.accepts with a reachable-level condition. Audit.Nested.candidate and crossed separate even a verified local item from a chain position | Resolve precedence, establish the actual candidate to worker relation or retry. BackEnd.decodeStreams still takes a separate body parser. |
 | SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat, runEpochs_eq_concat, drainReady_any_perm_eq_seq, drainReader_to_completion_eq | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
 
 The new composed model has the following shorter, **checked** path.

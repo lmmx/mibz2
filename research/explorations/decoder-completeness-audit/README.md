@@ -25,33 +25,45 @@ delivered prefix agreed. [Audit.Real.accepts](RealCheck.lean) proves a
 nonvacuous sufficient condition for accepting a real one-block stream even
 though no pool can meet the original all-level condition.
 
-The [eight stages](../../../docs/site/stages/index.md) describe the Open
-route. The main result for this route is [Audit.open_read](Open.lean).
-For a well-formed auxiliary exchange with specified terminal and strip
-equations, two prefix boundaries, rank and slot bijections, and the stated
-scatter, it proves each byte of the marked walk. It permits empty terminal
+**Open inversion.** [Audit.Slots.read](Slots.lean) derives the retained ranks, mark,
+stable image slots and FIFO addressing from the mathematical split. Given
+a well-formed auxiliary exchange with the three stated row equations, two
+boundary facts and implementation of each prescribed indexed write, it
+proves every byte of the marked walk. The proof allows empty terminal
 words, periodic input and unrelated cycles.
-[Audit.from_read](SettlementBridge.lean) proves that, given a successful
-MTF result and a valid primary, clipping any such spelling before RLE1
-yields the post-Huffman reference result, including any RLE1 or CRC error.
+[Audit.from_read](SettlementBridge.lean) then connects a clipped spelling
+to the post-Huffman result, including any RLE1 or CRC error.
 
-The remaining mathematical work includes deriving the equations from
-the split and sorted piece lists, relating stable slots to queue drains,
-proving actual itinerary construction and establishing the full bit grammar,
-error policy and speculative plan invariants. The
-separate refinement question is whether each Rust path realises those
-interfaces. No shipped Rust source, core proof or external checkpoint was changed.
+The remaining mathematical work includes deriving the exchange equations
+from labelled pieces, proving the itinerary construction and settling the
+bit grammar, error priority and speculative plan invariants. Establishing
+how each Rust path implements those equations is separate. No shipped
+Rust source, core proof or external checkpoint was changed.
 
-The first [concurrent backend checkpoint](CHECKPOINTS.md#backend-published-at-1021)
-strengthens RLE1. The [independent checks](BackendCheck.lean) confirm
-agreement with the older model and prove exactly when an entire schedule
-of requested chunk lengths can be filled. Its encoder round trip allows
-a different run split from bzip2 1.0.8. The later [checkpoint audit](CHECKPOINTS.md#published-reference-modules)
-gives credit for real parsing, inversion, backend and placement theorems.
-It also checks malformed-input disagreements, a completeness condition
-impossible on the published passing witness, and a genuine column
-whose original primary cannot index the retained graph. Follow
-the pinned fetch instructions there and run `run.sh --published`.
+## Reading the eight stages
+
+The [overview](../../../docs/site/stages/index.md#L216) describes the Open
+path. The [graph](GRAPH.md) also covers refusal and other inverse engines.
+These are the corrections and qualifications most relevant to correctness.
+The later reference proofs are [pinned separately](CHECKPOINTS.md#published-reference-modules).
+
+| Stage at b1ae85b5 | Scope and decisive check |
+|---|---|
+| [1 · Huffman](../../../docs/site/stages/huffman.md#L51) | Upstream of the inversion argument. There is a small permutation even here. The unary selectors in `100` encode ranks 1,0, choosing tables 1,1. Treating them as table IDs changes the second group. |
+| [2 · MTF and runs](../../../docs/site/stages/mtf-and-runs.md#L57) | Nonzero RUNB leaves byte MTF order intact. With alphabet AB, codes [1,2,3] give AAB. A maximal run of 128 becomes 127+1 in the capped representation. Coalesce before classifying it. |
+| [3 · Pass 1](../../../docs/site/stages/pass-1.md#L55) | Stable LF on the original column is checked. Preserve the primary inside a thick run, even when both residual pieces are short. Domain rank, image slot and original row are different indices. |
+| [4 · Induction](../../../docs/site/stages/induction.md#L83) | Step preservation assumes representation. A stop at width ≤ m is exact with common boundaries. Empty terminals require a word law that permits zero length. |
+| [5 · Wiring](../../../docs/site/stages/wiring.md#L59) | Flip inverts the exchange in its coordinates. BA separates flip alone from wired Ψ. [Slots.lean](Slots.lean) supplies the queue conversion. |
+| [6 · Chase](../../../docs/site/stages/chase.md#L369) | A single tour need not visit m ranks. Reassemble the marked cycle and repeat or clip to the required byte budget. |
+| [7 · Spelling](../../../docs/site/stages/spelling.md#L44) | A surviving row and offset are needed. A malformed column has a walk, sometimes no encoder preimage. Distinguish recovery of supplied text from agreement with the walk. |
+| [8 · Settle](../../../docs/site/stages/settle.md#L62) | Expand counts after clipping. The finalised CRC is affine at fixed length. Even one zero byte has CRC b1f7404b. Prove byte and order equality independently. |
+
+[StageCheck.lean](StageCheck.lean) checks the selector, RUNB, cap and
+zero-byte facts on the published definitions. [routes.py](routes.py)
+constructs the streams. The selector example has 50 width-three literals
+followed by EOB in the next group. The first table has width two.
+Rust reports end bit 361. The resulting 434 bytes agree with libbz2.
+The [overview's bridge status](CHECKPOINTS.md#anneal) is also superseded.
 
 ## Reproduce
 
@@ -79,15 +91,19 @@ cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes \
   empty_streams_and_short_destinations
 ```
 
-The last command ran 46 targeted library tests. The script builds the library,
+To include the six reference snapshots and the 1,577 comparisons, follow the
+[fetch instructions](CHECKPOINTS.md#published-reference-modules) and run
+`"$d/run.sh" --published`. It includes the baseline checks.
+
+The last Cargo command ran 46 targeted library tests. The script builds the library,
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. All 135 inventoried declarations passed the axiom check. Printed
+them. All 143 inventoried declarations passed the axiom check. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
-Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses a separate
-pinned Git object. No inference here depends on a build badge.
+Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional
+pinned Git objects. No inference here depends on a build badge.
 
 [Cases](cases.py) writes tiny independent streams using fixed-width canonical
 codes, explicit MTF/run encoding, checksums and framing. Named cases return
@@ -304,6 +320,15 @@ relevant even when all buffers are unbounded.
   14895115. Even local success cannot certify a boundary. A 72-byte direct
   attempt refuses and the budget wrapper retries successfully. This example
   demonstrates reachability, without a shortest-stream claim.
+* **A shorter genuine transform.** [compact.py](compact.py) reduces this
+  to [60 bytes](CHECKPOINTS.md#two-successful-items-one-stream-boundary).
+  The outer item [32,398) emits 592 bytes. Its 592 rotations are distinct
+  and its primary is 5. The inner item [218,394) emits the single byte 1b.
+  Both pass CRC. Rust `scan` reports only the outer item, while
+  `decode_blocks` succeeds on either range. Even capacity 1,024 leads
+  to refusal and successful retry. [NestedCheck.lean](NestedCheck.lean)
+  proves the inner decode, scanner membership for every worker count and
+  the outer cursor advance. Minimality is scoped to this equal-width writer.
 * **Fallback and exact placement.** On two one-byte blocks, capacity one
   gives None with a written 41. Capacity two gives Some(2) and 4142.
   A one-byte bad-footer attempt also leaves 41 on refusal. Those bytes

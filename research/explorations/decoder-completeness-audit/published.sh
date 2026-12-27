@@ -18,6 +18,7 @@ for pin in "$crc" "$cells" "$parallel" "$frontend" "$backend" "$routes" "$interv
     git cat-file -e "$pin^{commit}" || { echo "Fetch $pin as in CHECKPOINTS.md" >&2; exit 1; }
 done
 out=${CARGO_TARGET_DIR:-target}/debug
+out=$(realpath "$out")
 rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/ranges.rs" -o "$dir/ranges"
 PYTHONPATH="$here" python3 -B - "$dir/ranges" "$out/audit-probe" <<'PY'
 import subprocess, sys
@@ -71,7 +72,7 @@ compile_checkpoint "$backend" BackEnd/{BlockCompose,Stream,Tests} BackEnd
 compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockFrontEnd}
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
-for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck CursorCheck OracleCheck ReachCheck RealCheck; do
+for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean" | tee -a "$dir/proofs"
 done
 python3 - "$dir/proofs" <<'PY'
@@ -89,3 +90,4 @@ rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/observe.rs" -o "
 cd research/lean-bwt
 python3 -B "$here/compare.py" "$dir/observe" > "$dir/comparison.tsv"
 diff -u "$here/comparison.tsv" "$dir/comparison.tsv"
+python3 -B "$here/compact.py" "$out/audit-routes" "$out/audit-probe" --lean

@@ -19,5 +19,8 @@ lanes-272	272	271	701	86	true	true	true	e770db61
 delta-loop	1	0	212	2	true	false	true	81b02d8b
 literal-256	1	0	972	2	false	false	true	000000ff
 switch-51	50	0	311	51	false	false	true	3efb1fe1
+selector-mtf	50	0	361	51	false	false	true	3efb1fe1
+runb	3	0	212	3	true	false	true	9c70cfe8
+zero	1	0	208	2	true	false	true	b1f7404b
 straddle	65537	65535	62063	20482	true	true	true	c90f1dc5
 skip	131075	0	123919	40964	true	true	true	60d0a7c3

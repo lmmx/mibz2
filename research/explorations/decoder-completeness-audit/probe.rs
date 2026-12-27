@@ -45,6 +45,13 @@ fn main() {
             );
             return;
         }
+        Some("span") => {
+            let mut iter = mibz2::scan(&data);
+            let span = iter.next().unwrap().unwrap();
+            assert!(iter.next().is_none());
+            println!("{} {} {:08x}", span.start_bit, span.end_bit, span.crc);
+            return;
+        }
         Some("range") => {
             let mut out = Vec::new();
             let arg = |n| std::env::args().nth(n).unwrap().parse::<u64>().unwrap();

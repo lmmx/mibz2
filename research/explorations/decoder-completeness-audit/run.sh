@@ -20,12 +20,15 @@ diff -u "$here/results.tsv" "$scratch/results.tsv"
 python3 -B "$here/prefixes.py" "$out/audit-probe" > "$scratch/prefixes.tsv"
 diff -u "$here/prefixes.tsv" "$scratch/prefixes.tsv"
 python3 -B "$here/model.py" "$out/audit-probe"
+if [[ ${1:-} != --published ]]; then
+    python3 -B "$here/compact.py" "$out/audit-routes" "$out/audit-probe"
+fi
 python3 -B "$here/routes.py" "$out/audit-routes" "$out/audit-probe" | tee "$scratch/routes.tsv"
 diff -u "$here/routes.tsv" "$scratch/routes.tsv"
 cd research/lean-bwt
 lake build LeanBwt
 export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
-for f in Interfaces Cut Open Admission; do
+for f in Interfaces Cut Open Admission Slots; do
     lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 probe=../composition-probes/decoder-algebra
@@ -35,7 +38,7 @@ done
 lean -DwarningAsError=true -R "$here" -o "$scratch/SettlementBridge.olean" \
     "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
 {
-    printf '%s\n' 'import LeanBwt' 'import PaidPairs' 'import Open' 'import Admission' 'import SettlementBridge'
+    printf '%s\n' 'import LeanBwt' 'import PaidPairs' 'import Open' 'import Admission' 'import Slots' 'import SettlementBridge'
     awk 'NR > 1 { print "#print axioms " $2 }' "$here/declarations.tsv"
 } > "$scratch/Ledger.lean"
 lean -DwarningAsError=true "$scratch/Ledger.lean" | tee "$scratch/ledger.log"
