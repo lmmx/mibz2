@@ -315,7 +315,11 @@ impl Shared {
             }
             // (until the verdict, the head alone: an input given back is read again from here, so more
             // would delay it by the time to read and copy it)
-            let ask = if told { chunk } else { chunk.min(predict::HEAD) };
+            let ask = if told {
+                chunk
+            } else {
+                chunk.min(predict::HEAD)
+            };
             let n = match catch_unwind(AssertUnwindSafe(|| {
                 // (nothing after a whole chunk may be a pause, as within one: ask again)
                 match crate::read::read_full(&mut r, &mut buf[len..len + ask]) {
