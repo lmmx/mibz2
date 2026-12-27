@@ -34,3 +34,4 @@ public import LeanBwt.FrontEnd.MtfRle2
 public import LeanBwt.FrontEnd.Huffman
 public import LeanBwt.FrontEnd.BlockFrontEnd
 public import LeanBwt.CellsLanes
+public import LeanBwt.Parallel
