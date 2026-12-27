@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T02:30:44+00:00",
+ "at": "2026-12-27T03:05:27+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": null
   }
  ],
- "default_head": "d7c4a0733fdb5ce0b351142e24c10587190ae6ee",
+ "default_head": "f301d46d961bd6d9939baacb00d8cc4a4799c30d",
  "rows": [
   {
    "gate": "",
@@ -119,6 +119,12 @@
    "outcome": "done",
    "pin": "2d864b5a9e87aac31f36efa6333361f2b6b4a94a",
    "recipe": "bench-stream-source-pool-i9"
+  },
+  {
+   "gate": "ci",
+   "outcome": "refused",
+   "pin": "7837a5269a01e98986bf67f36c57e52b02f66729",
+   "recipe": "bench-fallback-crossover-i9"
   }
  ],
  "version": 1
