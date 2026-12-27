@@ -1,0 +1,14 @@
+id = "explore--lean-bzip2-rle1-crc"
+holder = "antigravity"
+instance = "c258abd1303d54e9"
+session = "94f56275fa5c"
+claimed_at = "2026-12-27T09:46:22+00:00"
+expires = "2026-12-27T13:46:22+00:00"
+owned_paths = ["research/explorations/lean-bzip2-rle1-crc/"]
+mechanisms = ["lean-rle1-state-monoid", "lean-crc32-gf2-combine", "lean-stream-crc-framing-compose"]
+programmes = ["explore"]
+question = "Formalize in Lean 4 (LeanBwt/RleCrc/) the concrete executable post-BWT bzip2 back-end and integrity layer matching shipped src/rle.rs, src/crc.rs, src/stream.rs, src/lib.rs, src/whole.rs, and RLE1/CRC fusion in src/open/out_tail_tour/program.rs: RLE1 state-machine decoding/encoding round-trip, chunk-boundary state-monoid homomorphism, exact output-length and expansion bounds, randomized R_NUMS semantics, and fused Program-word RLE1 boundary-edit equivalence; MSB-first CRC-32 (0x04C11DB7) GF(2) linearity, bitwise-to-byte-table/slicing-by-8/PCLMUL/crc_combine/constant-run equivalence; block CRC, rotl1^crc combined stream CRC, stream framing and concatenated multi-stream explicit ErrorKind malformed-input semantics; formal composition with preserved LeanBwt.BWT/FirstReturn/Inversion theorems plus stage audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/FirstReturn.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Observability/ChaseSpelling.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
+checkpoint = "research/lean-bzip2-rle1-crc"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
