@@ -13,8 +13,20 @@ those algorithms and commits exactly the verified output.
 [Lean inventory](declarations.tsv) · [Executed fixtures](results.tsv) ·
 [Dated evidence](JOURNAL.md)
 
+**Later published models.** The [independent join](CHECKPOINTS.md#an-executable-join-and-a-smaller-completeness-hypothesis)
+now runs from bytes to the emitted prefix and any located error.
+[Audit.Join.recovery](OracleCheck.lean) proves agreement with that sequential
+model for any sound speculative pool. This shifts the boundary. The models
+still need an independent grammar and error policy, actual worker results,
+correct output plans and refinement to the shipped code.
+[Eight observations](comparison.tsv) out of 1,577 differed from Rust, all
+on error kind after truncation. All 45 named fixtures and every
+delivered prefix agreed. [Audit.Real.accepts](RealCheck.lean) proves a
+nonvacuous sufficient condition for accepting a real one-block stream even
+though no pool can meet the original all-level condition.
+
 The [eight stages](../../../docs/site/stages/index.md) describe the Open
-route. The strongest new result here is [Audit.open_read](Open.lean).
+route. The main result for this route is [Audit.open_read](Open.lean).
 For a well-formed auxiliary exchange with specified terminal and strip
 equations, two prefix boundaries, rank and slot bijections, and the stated
 scatter, it proves each byte of the marked walk. It permits empty terminal
@@ -25,8 +37,8 @@ yields the post-Huffman reference result, including any RLE1 or CRC error.
 
 The remaining mathematical work includes deriving the equations from
 the split and sorted piece lists, relating stable slots to queue drains,
-proving actual itinerary construction and supplying the bit grammar,
-error policy and speculative composition. The
+proving actual itinerary construction and establishing the full bit grammar,
+error policy and speculative plan invariants. The
 separate refinement question is whether each Rust path realises those
 interfaces. No shipped Rust source, core proof or external checkpoint was changed.
 
@@ -36,9 +48,9 @@ agreement with the older model and prove exactly when an entire schedule
 of requested chunk lengths can be filled. Its encoder round trip allows
 a different run split from bzip2 1.0.8. The later [checkpoint audit](CHECKPOINTS.md#published-reference-modules)
 gives credit for real parsing, inversion, backend and placement theorems.
-It also checks two different malformed-input disagreements, a completeness
-condition impossible on the authors’ own passing witness, and a genuine
-column whose original primary cannot index the retained graph. Follow
+It also checks malformed-input disagreements, a completeness condition
+impossible on the published passing witness, and a genuine column
+whose original primary cannot index the retained graph. Follow
 the pinned fetch instructions there and run `run.sh --published`.
 
 ## Reproduce

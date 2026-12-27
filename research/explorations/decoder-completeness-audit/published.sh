@@ -71,7 +71,7 @@ compile_checkpoint "$backend" BackEnd/{BlockCompose,Stream,Tests} BackEnd
 compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockFrontEnd}
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
-for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck; do
+for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck CursorCheck OracleCheck ReachCheck RealCheck; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean" | tee -a "$dir/proofs"
 done
 python3 - "$dir/proofs" <<'PY'
@@ -83,3 +83,9 @@ for group in groups:
     assert not (set(re.split(r",\s*", group)) - {"propext","Classical.choice","Quot.sound"}), group
 print("Checked published modules and independent challenges")
 PY
+# Exercise the composition on real item bits, including errors after good blocks.
+cd "$(git rev-parse --show-toplevel)"
+rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/observe.rs" -o "$dir/observe"
+cd research/lean-bwt
+python3 -B "$here/compare.py" "$dir/observe" > "$dir/comparison.tsv"
+diff -u "$here/comparison.tsv" "$dir/comparison.tsv"

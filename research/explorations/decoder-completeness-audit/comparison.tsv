@@ -1,0 +1,9 @@
+fixture	Lean	Rust	lib-first	Lean-prefix-hex	Rust-prefix-hex
+single.24	0 32 BadCodeLength	0 32 Truncated	BZ(-7)	-	-
+bad-block.24	0 32 BadCodeLength	0 32 Truncated	BZ(-7)	-	-
+two.24	0 32 BadCodeLength	0 32 Truncated	BZ(-7)	-	-
+two.46	1 208 BadCodeLength	1 208 Truncated	BZ(-7)	41	41
+concat.24	0 32 BadCodeLength	0 32 Truncated	BZ(-7)	-	-
+concat.60	1 320 BadCodeLength	1 320 Truncated	b'A'	41	41
+H.20	0 32 NoSymbols	0 32 Truncated	BZ(-7)	-	-
+H.24	0 32 BadCodeLength	0 32 Truncated	BZ(-7)	-	-

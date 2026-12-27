@@ -428,3 +428,70 @@ positive excursion alone, over and above unfinished runs. On a retry
 src/open.rs:856–869 rebuilds from preserved queues. `resolveSettleOutcome`
 instead receives the raw bytes directly. Proving those bytes survive
 or can be recovered is essential to a refinement.
+
+### An executable join and a smaller completeness hypothesis
+
+The following are **additional independent interface proofs**, built from
+the six isolated snapshots above. No parser or inversion routine is copied.
+
+1. [CursorCheck.lean](CursorCheck.lean) proves the bit readers agree
+   and `Audit.Cursor.progress` establishes the obligations that were
+   missing from the successful frontend specification. At arbitrary
+   starting bit p a footer ends exactly at p+80. A block ends at least
+   at p+139 (a deliberately loose bound from the fixed fields). Both
+   ends are in bounds and the 48-bit markers agree with the scanner.
+   The proof tracks successful bitmap, selector, length, table, symbol
+   and group transitions. It makes no assertion about failed reads.
+2. [OracleCheck.lean](OracleCheck.lean) uses those facts to construct a
+   `Parallel.BlockOracle`. It passes the published frontend's absolute
+   cursor directly, uses `Routes.walkPlain` and `BackEnd.finishBlock`
+   and preserves their errors. `Audit.Join.finish_eq` connects this
+   executable block to the noncomputable `decodeBlockFull` on frontend
+   success. `finish_errors` excludes all backend errors except an
+   unfinished group or a block checksum mismatch at this stage. This
+   matters since even the nominal error types differ in their I/O fields.
+   `recovery` gives prefix and first-error equality on every byte list
+   for every pool satisfying `pool_sound`. This is an internal equality
+   to `seqDecodePrefix` using the same parser, so any parser error is
+   shared by both sides.
+3. [ReachCheck.lean](ReachCheck.lean) proves `Audit.Chain.accepts`.
+   Starting at bit zero, follow stream headers, successful blocks and
+   verified aligned footers. Require a candidate with a successful result
+   at the reached level only when such a block is parsed. The pool soundness
+   invariant forces the saved end, CRC and bytes. This suffices for zero
+   fallback on valid inputs. Candidate scanning supplies membership for
+   these positions. Worker success at the right level is still required.
+4. [RealCheck.lean](RealCheck.lean) kernel-checks the actual 36-byte
+   `single` fixture. Item 32 succeeds at both levels 1 and 2, ends at 208,
+   and gives A with CRC 81b02d8b. The only reachable level is 1. No pool
+   can satisfy `IsCompleteFor`. A one-entry pool satisfies `Covers` and
+   accepts exactly [[65]]. These statements coexist with every published
+   theorem.
+
+**Differential replay.** [compare.py](compare.py) drives
+[OracleProbe.lean](OracleProbe.lean) and [observe.rs](observe.rs) on 1,577
+observations (1,446 distinct inputs). It compares every byte emitted before
+EOF or failure and the whole terminal status, including error location and
+CRC fields. The Rust probe reads three bytes at a time with BzReader::new,
+parallel and parallel_in_memory (two threads) and checks decode as well.
+All 45 named cases, 584 individual bit flips across `single` and
+`partial-cycle` and 642 small binary column/primary inputs agreed.
+Of 306 prefix observations, eight (six distinct inputs) differed solely
+in error kind. [comparison.tsv](comparison.tsv) records all differences.
+The lib-first column observes only the first stream. A there means a good
+first stream before the second truncated one.
+
+Besides H.20 above, the 24-byte prefix of `single` is
+`425a683131415926535981b02d8b00000004002000200021`.
+Only 192 bits exist. The first length table starts at bit 188 and consumes
+through 196 using implicit zeros. A second length starts at 196 and fails
+with BadCodeLength. BlockFrontEnd.lean:408–411 reports the pre-table
+position 188. `Audit.Real.length_error` checks all these results.
+Rust returns Truncated. This also recurs after the first delivered A at
+bit 208 or 320. The terminal status differs even though the delivered
+prefix and the error location agree.
+
+The resulting executable path starts at bytes. It is a composed model
+with concrete, falsified error-equivalence claims, separate from the
+baseline inversion proofs. Restoring a reliable overrun/precedence result
+is a mathematical specification issue before any Rust refinement proof.
