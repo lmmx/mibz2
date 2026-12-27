@@ -42,8 +42,8 @@ def main():
                          "it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; "
                          "every other arm is STOP. If both pass, j is taken only if it is faster than j1 by the same test, else j1. If j's pooled mean against "
                          f"stock is {score.HALF} or more, less than half of the modelled saving arrived, and the model ranks no further front end until that is explained.",
-        "note": "All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J; it does "
-                "not reach the hand-written loops). A PASS only opens a production PR with its own unsafe review. "
+        "note": "All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J; it "
+                "reaches the hand-written loops too, with 4 no-ops in one and 8 in the other). A PASS only opens a production PR with its own unsafe review. "
                 "research/explorations/compressed-front-end/join/i9/README.md.",
         "compiler": arms.COMPILER,
         "jcc32": arms.JCC32,

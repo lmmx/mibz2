@@ -174,7 +174,7 @@ Loop only, thousands of cycles: one lane on 73, two on 73 and 75, three on 71, 7
 | 11 | 418.1 | 519.3 | 664.2 | symbol 256 inside the loop; before, each was an exit (about 7,800 a block of records) |
 | 12 | 416.9 | 513.2 | 646.9 | **7 slots a lookup**: the bits and count loaded by themselves (byte 0), the symbols from byte 1 |
 | 13 | 418.0 | 513.8 | 646.1 | all ones for `andn` from the frame, which frees a register; give-back by shifting the symbols |
-| 14 | 417.5 | 514.5 | 645.8 | **kept**: prefixes so that no jump of the loops touches the end of a 32-byte window |
+| 14 | 417.5 | 514.5 | 645.8 | **kept**: prefixes so that no jump of the loops touches the end of a 32-byte window (of the main path: at the ends of runs 4 jumps of one lane's loop and 8 of two lanes' still do) |
 
 Version 14 costs nothing by the model's usual rules. With its rule for the processor's jump erratum (`jcc=1`) the three lanes are 648.9 with the prefixes and 655.7 without, 677.4 in version 12; two are 517.3 and 516.0.
 

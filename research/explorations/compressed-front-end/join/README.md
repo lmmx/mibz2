@@ -223,7 +223,7 @@ The rule: stop and report if J's peak is more than 5% above shipped **on any inp
 | `librustc_driver` | +1.5% | -0.5% | +0.5% | +0.1% | -1.1% | +1.3% |
 | records, random | 0.0% | +0.1%, +0.7% | 0.0%, -0.7% | 0.0% | -0.8%, 0.0% | -0.1%, +0.1% |
 
-- **J is above 5% on text that hardly compresses, and on made files. J1 is not, on any file here** (5.0% once, as a median; single runs of both lie further apart).
+- **J is above 5% on text that hardly compresses, and on made files.** J1 is not on the files of this table (5.0% once, as a median; single runs of both lie further apart). **On others it is**: see "The last reader" below. This line first said "on any file here", and other pages took it for a rule that J1 keeps. It does not keep it.
 - What the bytes are, on base64 text: the second block's symbols (0.7 MB a worker), the second room of tables (0.2 MB), and one finished block more a worker that waits. All three belong to reading two blocks at once. The third symbol buffer was the only one that cost nothing to give up.
 - On the last made file nothing holds much: 13 to 46 MB in all. Twice as many blocks wait there, because tiny ones do not count.
 - **A way to meet the rule on ordinary files, tried and not built in**: never pair a block of 4 million bits or more. Medians of three runs were then +0.7, +1.5 and -0.5% on base64 and +3.2, +0.3 and +1.9% on random bytes but one value. No block of the corpora but `random` is so long (the
@@ -277,6 +277,18 @@ All against the shipped tree built the same way. Nothing differs in any row.
 The whole files, damaged files and made blocks ran on programs built before the last change, which touched one comment and one test: rebuilt from the trees above, the machine code of all four is the same.
 
 LB64 alone on the shipped tree fails on 1.80 with the same 41 errors, all in files of its own (`sq_moment.rs`, `settled.rs`, `settled/fold.rs`, `settled/group.rs`): `target_feature` on functions that are not `unsafe`. That is for its own branch.
+
+### The last reader
+
+Somebody who had seen none of the reports read the repaired trees and ran files of their own on them: 4,000 made and damaged ones against a decoder of their own, 31 programs and texts of this machine, memcheck, two copies in one program, builds with the i9 plan's alignment flags. **No wrong output, wrong error, panic or memory fault; no fault in the
+assembly or the pool by reading.** And four things that keep the join from a proposal as it lies:
+
+1. **One lane breaks the frozen memory rule too** (`../prices/M-memory.md`): `openssl` at level 1 +6.4% at one worker. The papers said that it does not. Two lanes: seven programs at level 1 +5.8 to +11.6%, 3 MB of source text at level 9 +12.3%.
+2. One lane is under the line of 600 (585). Known.
+3. The i9 plan said that its alignment flags do not reach the loops. They do. Corrected, and both builds with them were checked by the reader on 31 files and 500 made cases.
+4. The figures for a shared third level are the first candidate's; on the repaired one, Wikidata, one run: 5,102 lines read from memory a block for two lanes, 3,868 for one, 3,589 shipped. To be counted again on x4.
+
+So the candidate changes once more, in what it holds and not in how it decodes: `../prices/N-memory-forecast.md`.
 
 ### Not done, and why
 

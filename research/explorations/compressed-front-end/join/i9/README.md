@@ -21,7 +21,7 @@ cycles saved a block over the sample, and `j1` saves 584 (`j` 736). The line was
 the second lane (below); without that question it can be left out. The strip constructor and the page speller (b2v9, LB64) are not here. They wait for a run of
 their own; if one of them ships first, both arms are made again on it (`make.py --on`), checked again and frozen again.
 
-Each arm runs in the default code layout (D) and with branches kept off 32-byte boundaries (J). The flags of J do not reach the hand-written loops, which are laid out for that by hand.
+Each arm runs in the default code layout (D) and with branches kept off 32-byte boundaries (J). The flags of J reach the hand-written loops too (this page first said that they do not): the assembler adds 4 no-ops to the loop of one lane and 8 to that of two. As laid out by hand, 4 and 8 jumps at the ends of runs still cross or end at a 32-byte line; with the flags 1 and 2 do.
 
 ## Forecast, frozen with the plan
 
@@ -53,7 +53,7 @@ factor of two. One batch would not settle the last (+-0.9 to 1.3%). About 12 s a
 ## Rule (`score.py`; `validate.py` tries it on made attempts)
 
 1. An arm is **faster** if its x4 mean is below 1 in both layouts and the pooled interval lies below 1.
-2. A guard **loses** if its pooled interval lies above 1 (Wikidata x1, h06), or that and a mean above 1.015 (text, runs, pattern, records, random, onebyte). Peak memory loses above 1.05 on any input.
+2. A guard **loses** if its pooled interval lies above 1 (Wikidata x1, h06), or that and a mean above 1.015 (text, runs, pattern, records, random, onebyte). Peak memory loses above 1.05 on any input, by the largest of all rounds and both layouts and not by medians.
 3. Faster and no loss is **PASS**; faster with a loss is **LOSS**, for Louis; anything else **STOP**.
 4. If both pass, `j` is taken only if it is faster than `j1` by rule 1. Otherwise `j1`.
 5. If `j` against stock is 0.947 or more, less than half of the modelled saving arrived. The verdict stands as it is, but the model then ranks no further front end until the gap is explained.
