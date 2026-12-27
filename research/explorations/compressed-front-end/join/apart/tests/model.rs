@@ -10,7 +10,7 @@
 //! in `read` and lost no buffer; the last one has planned and finished every candidate once; at most a block a worker is in `read`, at
 //! most two buffers for symbols a worker are ever made; a ready finish goes first, then what is read.
 //!
-//! usage: model             the sound pool, then one line for each planted fault, which must be seen
+//! usage: model [--more]    the sound pool, then one line for each planted fault, which must be seen, and for three wakes that are not needed
 use std::collections::{BTreeMap, HashMap};
 
 #[allow(dead_code)]
@@ -40,13 +40,13 @@ enum Fault {
     RestOfClaimDroppedAtNeed,
 }
 use Fault::*;
-const PLANTED: [Fault; 14] = [
+/// Wakes of the shipped pool that no order of steps needs: a block that is published at the front wakes everybody, and nobody goes to
+/// sleep while a finish is ready. Left in the code; here to be shown harmless
+const NEEDLESS: [Fault; 3] = [NoWakeAtNeed, NoWakeAtFinish, OneWakeAtFinish];
+const PLANTED: [Fault; 11] = [
     NoWakeAtHandingOver,
     RoomBeforeRead,
-    NoWakeAtNeed,
     NoWakeAtPublish,
-    NoWakeAtFinish,
-    OneWakeAtFinish,
     NoWakeAtCancel,
     ReadOnlyInTheWindow,
     ReadBeforeFinish,
@@ -570,6 +570,7 @@ fn main() {
     sets.push(("two workers, refusals", some(&["FF", "FtF", "FFFF", "FtFtF", "WFFF"]), case(2, 3, 1, 1, 1, true)));
     sets.push(("two workers, the pool's window and rule", some(&["FFFFFFF", "FFFtFFFF", "FtFFFFFF"]), case(2, 8, 2, 1, 1, false)));
     sets.push(("two workers, three epochs", some(&["FFFFF", "FtFtFF"]), case(2, 3, 1, 3, 0, false)));
+    sets.push(("two workers, eight blocks", some(&["FFFFFFFF"]), case(2, 8, 1, 0, 0, false)));
     for window in [2, 3, 4, 12] {
         sets.push(("three workers", some(&["FFFF", "FtFF", "FFtF", "FFFFF", "FtFtF", "tFFFF"]), case(3, window, 1, 1, 1, false)));
     }
@@ -581,7 +582,7 @@ fn main() {
         sets.push(("four workers, one fault", some(&["FFFF"]), case(4, 3, 1, 1, 1, false)));
     }
     println!("{:44}{:>6}{:>12}{:>8}{:>8} | takes of a read block: by a sleeper, at a need, window full | most read, syms", "the sound pool", "cases", "states", "ends", "failed");
-    let mut bad = 0;
+    let mut bad = 0i32;
     for (name, files, c) in &sets {
         let mut seen = Seen::default();
         for kinds in files {
@@ -599,7 +600,8 @@ fn main() {
         println!("{head:44}{:6}{:12}{:8}{:8} | {:9} {:9} {:9} | {} {}", files.len(), seen.states, seen.ends, seen.failed, seen.by_sleeper, seen.at_need, seen.past_window, seen.most_read, seen.most_syms);
     }
     println!("\nplanted");
-    for fault in PLANTED {
+    for fault in PLANTED.into_iter().chain(NEEDLESS) {
+        let wanted = !NEEDLESS.contains(&fault);
         let mut seen = Seen::default();
         let found = sets.iter().find_map(|(name, files, c)| {
             files.iter().find_map(|kinds| {
@@ -608,10 +610,13 @@ fn main() {
             })
         });
         match found {
-            Some((name, kinds, window, why, steps)) => println!("{:28}seen: {why} ({name}, {kinds}, window {window}, {steps} steps)", format!("{fault:?}")),
+            Some((name, kinds, window, why, steps)) => {
+                bad += i32::from(!wanted);
+                println!("{:28}seen: {why} ({name}, {kinds}, window {window}, {steps} steps)", format!("{fault:?}"));
+            }
             None => {
-                bad += 1;
-                println!("{:28}NOT SEEN in {} states", format!("{fault:?}"), seen.states);
+                bad += i32::from(wanted);
+                println!("{:28}{} in {} states", format!("{fault:?}"), if wanted { "NOT SEEN" } else { "does no harm" }, seen.states);
             }
         }
     }

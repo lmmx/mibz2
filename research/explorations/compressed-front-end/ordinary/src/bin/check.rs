@@ -413,12 +413,23 @@ fn main() {
                             (bytes, style) = (1 + g.below(4), g.below(4));
                             change = v.len() + 1 + g.below(6000) as usize;
                         }
+                        // hardly any run, for as long as this lasts: stretches that the shipped form of the scan is for, some of them just up to
+                        // a place where a part of 64 windows may end, with runs after it
+                        if style == 3 {
+                            v.push(v.len() as u8 | 128);
+                            if g.below(600) == 0 {
+                                v.extend(std::iter::repeat_n(g.below(4) as u8, 4 + g.below(12) as usize));
+                            }
+                            let part = v.len() % (64 * 62);
+                            if part > 64 * 62 - 40 && g.below(12) == 0 {
+                                change = 0;
+                            }
+                            continue;
+                        }
                         let c = g.below(bytes) as u8;
                         let k = match style {
                             0 => [1, 3, 4, 5, 9, 1 + g.below(12)][g.below(6) as usize],
                             1 => 1 + g.below(200),
-                            // hardly any run: a part of the block that the shipped scan is for
-                            3 => [1, 1, 1, 1, 1, 1, 1, 1 + g.below(6)][g.below(8) as usize],
                             _ => 1,
                         };
                         v.extend(std::iter::repeat_n(c, k as usize));

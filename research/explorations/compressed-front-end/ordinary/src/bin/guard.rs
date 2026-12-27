@@ -100,6 +100,11 @@ fn main() {
                 v.push(v.len() as u8);
                 continue;
             }
+            // runs of just four with a count and a byte of their own after them: no place of the list is dropped
+            if case % 3 == 0 {
+                v.extend([1, 1, 1, 1, 2, 3]);
+                continue;
+            }
             let c = below(bytes.min(4)) as u8;
             v.extend(std::iter::repeat_n(c, 1 + below(9) as usize));
         }

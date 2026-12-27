@@ -1,6 +1,6 @@
 # The joined front end: what was measured of it, against what was frozen
 
-Not final: of the independent check's four parts two have reported, on prices and on the combinations (their corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
+Not final: of the independent check's four parts three have reported, on prices, on malformed input and on the combinations (their corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
 
 Candidate: `join/patches/j.patch` (J1: `j1.patch`). Measured on the tree `da16b3029c04...`, which is the frozen one (`e9e3449fb32b...`) but for one statement that does nothing. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
 before this result: `J-reconciliation.md`. Meter: `join/meter`.
@@ -30,7 +30,8 @@ All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 | stop below 600 saved over the sample | 736 | holds |
 | stop if a later stage is dearer by more than 15 | 2.1 (h06: 3.2) | holds |
 | h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
-| stop if peak memory is 5% above shipped | -0.7%, 0.0%, -1.2% (Wikidata, x4, h06; ten workers) | holds |
+| stop if peak memory is 5% above shipped **on any input** | -0.7%, 0.0%, -1.2% (Wikidata, x4, h06; ten workers) | holds on these |
+| the same, other inputs [audit] | base64 text +10% at 4 workers, +5 to +6% at 10; random bytes without one value +14% and +9%; a file made for it +47% | **fired**. First given here as "holds": the rule says any input, and only the three files had been looked at |
 | the interaction with b2v9 is under 10, in all and by stage | +3.5 (h06: +9.3); largest stage 7.4 | holds |
 | the same with LB64 | -10.01 (h06: -6.0); the constructor alone -11.7 and -11.6 | **does not hold** [audit]: first given here as "-9.9, holds", which was rounding and left the stages out. In counts it holds. A forecast with a limit, not a stop rule. With a longer warm-up the constructor's part goes away and the sign turns; see below |
 | **J1** by the line of 600 | 584 (h06: 941) | **under it** [audit]. The line was written for the join of two lanes and is not moved for this. J1 is one lane: 476 of Huffman for 320. It is in the proposal as the smaller change to compare with |
@@ -84,6 +85,14 @@ for such a line that is 26 a block on x4, at 250 it is 87. What is left of the j
 | memory 250 dearer | 0.931 | 0.935 | 0.996 |
 
 The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes from one**; by the proposal's rule one lane then goes on. An order of work that answers this is priced, not built, in `A-apart.md`.
+
+## Malformed input, fallback and the pool [audit]
+
+- **Bytes and errors as shipped in every case**: 32,500 generated files at 1 to 32 workers, limits, small files by hand, headers of 63 and 66 MiB, damaged copies of the corpora. The way taken (direct or fallback) was the same each time too.
+- **No deadlock, hole or lost buffer** in all interleavings of up to 6 blocks and 3 workers (365 million states), nor with a panic at each of 31 places in the real code (8,653 stops), nor with random pauses.
+- **A claim can be far too long.** It passes over whatever lies between two full blocks, large blocks with all 256 byte values too: up to 40 blocks for one worker while the others wait. In a model of the order that is 2.1 to 2.8 times the shipped time on files made of one full block
+  and 14 to 30 of those by turns. No corpus has it (the longest claim is 4 on Wikidata, 2 on the binaries). To be mended: `join/REVIEW.md`, decided before the repair.
+- The made files prove less than they said: the deepest table and the tightest refills have all 256 byte values, which no lane reads. The kernels' own tests do reach both. To be mended.
 
 ## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
 

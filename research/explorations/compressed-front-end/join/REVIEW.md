@@ -19,7 +19,21 @@ Put these to the finished join; none of them is settled by the outside proofs, w
 1. **Ways round admission.** `Front::front` is the one caller of `Dense::attempt` and asks `runs::ranks::admits` first; `plan` calls it only for a block that a lane read. Is that still so, tests and census included?
 2. **Does it build everywhere it says?** `cargo build` in the `dev` profile and `-C force-frame-pointers=yes` in release (`strips` in `dense.rs` wanted 15 registers, mended 27 December: is it?).
 3. **Tiny blocks that the window does not count.** A block under 65,536 bits behind a full one is free. Such a block can still hold 900,000 bytes before the last run stage. What does a file made of a full block and such a one, over and over, do to peak memory at
-   ten workers, against stock? The stop rule (5%) is for the corpora; this is for whoever sends files on purpose.
+   ten workers, against stock? (Corrected 27 December: this said that the stop rule of 5% is for the corpora. `prices/J-protocol.md` says "on any input", and that is what counts.)
 4. **A pair whose first block fails.** `plan` returns `None`, the pool is cancelled, the second block's symbols are dropped. Is every buffer, count and waiting worker right after it, and at a panic between `rooms.pop()` and `rooms.push()`?
 5. **The counterexamples.** `join/tests/made_files.py` on the final builds, J, J1, JB and JL. (An earlier script, `whole.py`, gave every file a wrong checksum and proved nothing; it is gone.)
 6. **The refill bound** is met only where a 17-bit code ends a run. Does the join's own test reach that place? (`counterexamples/`: `tight`.)
+
+## Decided before the repair (27 December, after three of four parts had reported)
+
+For whoever repairs. What the checks found stands in their own reports; this says what is wanted of it.
+
+1. **Claims.** A claim ends at the first block that is neither *full* nor *small* (as `Claims` uses the words), so that a pair passes over nothing but the tiny blocks the window does not count, and not over many of those: at most four blocks a claim. As built, one worker
+   can claim up to a whole window of large blocks (all 256 byte values, or tiny ones with many rows) and plan them alone, for as much as 2.8 times the shipped time in a model of the order. Tests: such blocks between two full ones, in `claim.rs` and in a whole file; the third kind of block in `tests/order.py`.
+2. **Memory.** The frozen rule reads "stop and report if J's peak is above S's by more than 5% on **any** input". It has fired: +47% on a file made for it, +5 to +10% on base64 text, +9 to +14% on random bytes without one value. The rule is not moved.
+   - The made file: tiny blocks go uncounted by the window only while the bytes of planned ones that wait stay under a bound; past it they count like everything else. Choose the bound so that Wikidata and h06 never meet it, and show that.
+   - Ordinary text: find what the bytes are (two symbol buffers a worker, the shipped one beside them, what each reserves against what it uses, more finished blocks waiting) and take off what costs nothing. Nothing that costs more than 5 k a block.
+   - Then measure again on those three files, on text and on the corpora, at 1, 4 and 10 workers, seven runs, medians and ranges, and write what the rule says of the result, whatever it is. J1 beside J.
+3. **The made files.** Forms of `deepest` and `tight-*` with 255 byte values, so that a lane reads them; blocks about 65,536 rows that the dense front takes; the census printed with the result; only lines that went the direct way counted as evidence.
+4. **The README** says "at most 0.5%" of files made to get the most out of the window. That is wrong and goes.
+5. Not part of the repair: planning a pair's blocks apart (`prices/A-apart.md`), b2v9, LB64, text and binaries.
