@@ -63,3 +63,43 @@ By this rule, on those cases: none that would be paired is above 5%. Wikidata is
 
 Forecast besides the one above: on x4 at ten workers the first ten claims go alone, 10 of some 454 pairs: 2 to 4 thousand cycles a block of the mean less than the repaired tree's (the model of one worker does not see it, and is measured in builds that always pair).
 Rules as above.
+
+## The rule 2' was built, measured and is dropped (27 December, 04:36 UTC)
+
+Built as written (`571675cce`), and it fails on both sides:
+
+- **It leaves Wikidata out at ten workers**: 13 pairs of some 106. The estimate above took H from the file's first eight blocks (0.75 MB with symbols). The most that one of its blocks holds is 1.28 MB and its symbols, since a tape's buffer doubles as it grows. By the rule of this page it is not taken.
+- **It learns too late.** 220 blocks of Wikidata and then 40 that hold 3.9 MB each: +6.7% at ten workers (medians of 3; 475.7 to 493.9 MB against 458.0 to 469.8). Every worker had claimed a pair when the first of them was planned. Any rule from what blocks *have* held has this hole.
+
+At one worker it kept the rule on 82 files (most +4.4%, one lane's own), x4 kept 446 of 454 pairs, and Wikidata held 7.6% less than shipped. (`join/results/memory-sweeps/learned-rule-late.txt`)
+
+## Third and last design, frozen before it is built
+
+**A budget of extra blocks, which nothing that is learned about their size changes.** A decoder may have E large blocks more in hand than shipped would, with
+
+        E  =  5% of (F x L  +  W x 0.6 MB x level)  /  (0.25 MB x level)
+
+F: full blocks in the file; L: what one writes on average so far, at most the level's block size; W: workers. 2.25 MB at level 9 is a little above the most that one extra block cost in the sweeps: (two lanes less one lane) / (extra blocks out by `order.py`, some 17 at ten workers) = 2.1 MB for six letters three times each,
+1.7 for four letters, 1.4 for fours after Wikidata. It is **not** the most that a block can hold (3.9 MB and its symbols seen), so this is a rule from measurements and not a proof.
+
+1. **At most E second blocks of pairs** are claimed and not yet written. Else a claim is of one block.
+2. **At most E blocks that count are claimed beyond shipped's own window** (4 a worker, tiny ones counted). This takes the place of "tiny blocks do not count", which let twice as many large blocks wait in a file like Wikidata: by simulation most of the extra there comes from that and not from the pairs.
+3. **The second block's symbols go into a buffer from a common stock**, so there are at most E of those and not one for each worker that has ever read a pair.
+
+What it gives, by the formula, and what that is worth by simulation (`order.py`'s costs; share of shipped's time; one lane 0.858, two lanes without a bound 0.823):
+
+| | E | time |
+|---|---:|---:|
+| **Wikidata x4, 10 workers** | 19 | 0.821 to 0.823: all of it |
+| Wikidata, 10 workers | 5 | 0.834 to 0.850: about half of what pairs give |
+| Wikidata, 4 workers | 5 | all |
+| h06, 10 workers | 3 | 0.846: about a third |
+| either, 1 worker | 2 to 5 | all: one is enough |
+| text, 52 blocks | 1 | (its blocks are the shipped reader's or alone in any case) |
+
+**Whether this "leaves out" Wikidata at ten workers** is a matter of reading: some 50 of its 106 pairs are made, and about half of the pairs' gain is lost there. The target is x4, where nothing is lost. It is taken if at least 40% of the pairs on Wikidata at ten workers are made (43), and not if fewer.
+
+Forecast: memory on every file of this page's list, the sweeps' and the late ones: medians at most +4.5% at 1, 4 and 10 workers. late-fours9 at ten workers +1 to +4% (was +6.7%); six letters three times each, 224 blocks, +2 to +4.5% (was +10.0%); Wikidata -8 to 0%.
+Model of one worker: as the repaired trees', to 4 k a block.
+
+**If a median is above +5% on any of them, clear of the scatter, two lanes are stopped by the memory rule and there is no fourth design in this campaign.** The result is then written for one lane as it is, 585 k against the line of 600.
