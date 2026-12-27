@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-direct-lifecycle-i9/20261227T104330Z-19b5a774306e",
+ "ended_at": "2026-12-27T10:48:10Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-direct-lifecycle-i9-20261227T104318Z.log",
+ "outcome": "failed",
+ "pin": "19b5a774306e823a957ea0e317d2560bd475319c",
+ "recipe": "bench-direct-lifecycle-i9",
+ "schema": 1,
+ "started_at": "2026-12-27T10:43:30Z"
+}
