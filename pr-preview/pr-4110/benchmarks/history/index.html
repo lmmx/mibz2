@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=6b3f9eb531a7">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=e4ba48c0f832">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=6b3f9eb531a7">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -8319,14 +8319,23 @@
 Loading the chart…
 </div>
 
-<p><strong>Whole-output ×4</strong> follows released Rust versions on 838,800,784 bytes of Wikidata output.
-It measures the full <code>decode_parallel</code> API call (<code>api_s</code>), including allocation and return of
-the complete contiguous vector. Input reading and verification of the returned bytes are part of
-process wall time. Each dot marks a requested thread count measured on the workstation.
-<strong>All releases</strong> shows compatible runs together, with a placement control for the earlier
-pinned sweep. Individual comparisons retain the paired intervals and links to the raw archives.</p>
-<p>The ×4 archive starts at 0.5.30. Earlier whole-output release archives in History cover the
-single-copy corpus, and the in-memory reader has its own timing and delivery contract.</p>
+<p>The chart at the top offers two views: <strong>CI, merge by merge</strong> (GitHub runners, up to 4 threads)
+and <strong>Release scaling</strong> (workstation comparisons across releases). Under <strong>Release scaling</strong>,
+choose the API (<strong>Streaming reader</strong>, <strong>Whole-output <code>decode_parallel</code></strong>, or <strong>In-memory reader</strong>),
+then the compatible corpus, placement or timing boundary, delivery method, and release. Every
+multi-release API defaults to <strong>All releases</strong>, overlaying compatible release curves on shared axes
+with a single-release selector for individual comparisons.</p>
+<p><strong>Whole-output <code>decode_parallel</code></strong> combines the single-copy (<code>Wikidata ×1</code>, <code>text</code>, <code>random</code>) and
+four-copy (<code>Wikidata ×4</code>, 838,800,784 bytes) archives under one submenu while keeping their timing
+boundaries strictly separate: <strong>Process wall</strong> covers input reading, <code>decode_parallel</code>, and output
+verification hashing; <strong>API call (<code>api_s</code>)</strong> times the <code>decode_parallel</code> call alone, including
+allocation and return of the contiguous vector. <strong>Wikidata ×4</strong> (<code>api_s</code>, from 0.5.30) under
+<strong>Unrestricted</strong> placement has only 10T and 20T requested thread counts measured, both running at
+most 10 production workers on this 10-core CPU; the separately measured <strong>Pinned sweep</strong> (4T, 10T,
+20T) stays separate. <strong>In-memory reader</strong> defaults to <strong>All releases</strong> (<code>0.5.27</code>–<code>0.5.38</code>) with
+<strong>In-memory, lent</strong> selected and easy switching across all four reader/delivery variants; individual
+releases preserve the four-way comparison. The frozen 0.5.27 research screen is kept separately
+labelled and never blended into release curves; <strong>Text</strong> has only that historical research screen.</p>
 <p>How mibz2's decoding speed, CPU time and peak memory have changed, merge by merge. The
 figures are measured on GitHub's runners (<a href="../">methodology</a>).</p>
 <ul>
@@ -8376,16 +8385,19 @@ figures are measured on GitHub's runners (<a href="../">methodology</a>).</p>
   at, tapped or chosen. It quotes the release's CHANGELOG section (the first sentence of each
   summary, and its changes with their pull requests) and links the blog posts that explain it.
   Every release's notes are <a href="#what-changed-release-by-release">at the foot of the page</a>.</li>
-<li><strong>Whole-output decode_parallel.</strong> The chart's third view times <code>decode_parallel</code>, which
-  returns a whole decompressed file in one buffer (Python's <code>mibz2.decompress</code>), apart from
-  the streaming reader. It shows each release against the one before it on the i9-10900K:
-  both releases' MB/s of output by thread count and the new release's paired wall change with
-  its 95% interval. Its <strong>All releases</strong> choice chains consecutive records, in absolute MB/s or
-  relative to the oldest release. Its figures and the Release scaling view's are never combined
-  (<a href="#whole-output-decode_parallel">below</a>).</li>
-<li><strong>The in-memory reader.</strong> The chart's fourth view times <code>BzReader::parallel_in_memory</code>, read and
-  lent, against <code>BzReader::parallel</code> over the same bytes in memory, on one or four copies of
-  Wikidata, with the 6.30 GB/s milestone ringed (<a href="#the-in-memory-reader">below</a>).</li>
+<li><strong>Whole-output decode_parallel.</strong> Under <strong>Release scaling → Whole-output <code>decode_parallel</code></strong>,
+  this view times <code>decode_parallel</code> (which returns a whole decompressed file in one buffer,
+  Python's <code>mibz2.decompress</code>) separately from the streaming reader. It groups <code>Wikidata ×4</code>
+  (<code>api_s</code> from 0.5.30, Unrestricted 10T/20T only and the separate Pinned sweep), <code>Wikidata ×1</code>
+  (Process wall from 0.5.25 and <code>api_s</code> from 0.5.27), and the 0.5.26 in-binary A/B on <code>text</code> and
+  <code>random</code>, never blending timing boundaries. It defaults to <strong>All releases</strong> overlays, in
+  absolute MB/s or relative to the baseline (<a href="#whole-output-decode_parallel">below</a>).</li>
+<li><strong>The in-memory reader.</strong> Under <strong>Release scaling → In-memory reader</strong>, this view defaults to
+  an <strong>All releases</strong> overlay (<code>0.5.27</code>–<code>0.5.38</code>) of <strong>In-memory, lent</strong>, with controls for all
+  four reader/delivery variants (<code>parallel_in_memory</code> and <code>BzReader::parallel</code>, lent through
+  <code>fill_buf</code> or read through <code>Read</code>). Individual-release mode keeps the four-way comparison. The
+  0.5.27 research screen is kept separately labelled; <code>text</code> has only that research screen
+  (<a href="#the-in-memory-reader">below</a>).</li>
 <li><strong><code>text</code></strong> is generated from mibz2's own sources, so its content changes from merge to
   merge, and its chain multiplies ratios measured on different files.</li>
 </ul>
@@ -8448,8 +8460,8 @@ mean of its 10 rounds with its 95% interval as a whisker.</p>
 <p>CI's runners have 4 vCPUs on 2 physical cores, so CI's figures stop at 4 threads. A
 release-scaling run (<code>just bench-release-scaling</code>) fills in the rest. It runs two releases
 and lbzip2 on one machine of a developer's, with the same harness and paired rounds, from 1
-thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
-the <strong>Release scaling</strong> view.</p>
+thread to every CPU the machine has. When one is recorded, the chart at the top offers it under
+<strong>Release scaling → Streaming reader</strong>.</p>
 <p><strong>These runs time the streaming reader</strong>, <code>BzReader::parallel</code> (the <code>mibz2</code> arm), which
 decodes into a stream the caller reads. Whole-output <code>decode_parallel</code>, which Python's
 <code>mibz2.decompress</code> calls to return one buffer, is a different path. A change to it does not
@@ -8479,9 +8491,10 @@ pre-release regression gate or any required target-machine validation of a chang
 is kept as it was recorded, with its machine, its date and its raw records, in
 <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling"><code>bench/release-scaling/</code></a>.
 Runs on different machines are never compared or combined.</p>
-<p><strong>All releases</strong>, the view's first choice, puts every release against every other without
-re-running the old ones. It is inferred from one machine's pairwise runs; no single run had
-every release in it. lbzip2, the same build in every run, is a fixed anchor:</p>
+<p><strong>All releases</strong>, the view's default choice, puts every release against every other on shared axes
+without re-running the old ones (in absolute modelled MB/s or relative to the oldest release). It is
+inferred from one machine's pairwise runs; no single run had every release in it. lbzip2, the same
+build in every run, is a fixed anchor:</p>
 <ul>
 <li><strong>Pooling.</strong> At each thread count, each release's figure is its wall time relative to
   lbzip2's. That is the mean over a run's rounds of the paired log ratio. A release measured
@@ -12608,14 +12621,19 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 <p><code>decode_parallel</code> decodes a whole <code>.bz2</code> held in memory into one output buffer. It is what
 Python's <code>mibz2.decompress</code> runs. Release scaling, above, does not time it, so changes to it
 are recorded here, from the same machine's release validation, and never mixed into the
-streaming reader's curves. The chart at the top offers them as its <strong>Whole-output
-decode_parallel</strong> view: each record's MB/s by thread count and its paired change, and, once two
-consecutive releases are recorded, every release chained.</p>
+streaming reader's curves. Under <strong>Release scaling → Whole-output <code>decode_parallel</code></strong>, the
+submenu brings together <code>Wikidata ×4</code> (<code>api_s</code> from 0.5.30, Unrestricted 10T/20T only — both
+capped at 10 production workers on this 10-core CPU — plus the separately measured Pinned sweep),
+<code>Wikidata ×1</code> (Process wall from 0.5.25 and <code>api_s</code> from 0.5.27), and the 0.5.26 in-binary A/B on
+<code>text</code> and <code>random</code>. Each multi-release combination defaults to <strong>All releases</strong> on shared axes;
+single-release mode keeps both releases' MB/s and the paired 95% interval. Timing boundaries are
+never blended.</p>
 <p>From 0.5.27, each release's record comes from <code>just bench-release-decode-parallel</code>. That recipe
 runs the new release's and the last release's own <code>decode_parallel</code> from their own harness
 builds, beside the release-scaling run and with the same thread counts and rounds (release
-runbook §5). Each time is the harness's whole call: <code>decode_parallel</code> returning its buffer and
-the harness hashing that buffer to check it, in both arms alike.</p>
+runbook §5). Process wall covers <code>decode_parallel</code> returning its buffer plus input reading and
+output verification hashing; <code>api_s</code> (available from 0.5.28 onward, covering 0.5.27–0.5.38) times
+the <code>decode_parallel</code> call alone.</p>
 <p><strong>0.5.26's whole-output first-touch</strong> writes ahead of the decoder into the output buffer, so
 the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20
 threads, <code>decode_parallel</code> returns its 210 MB about 22% sooner than 0.5.25's assembly:
@@ -13664,14 +13682,21 @@ The records, with their raw samples and evidence checksum, are in
 </table>
 <h2 id="the-in-memory-reader">The in-memory reader<a class="headerlink" href="#the-in-memory-reader" title="Permanent link">&para;</a></h2>
 <p><a href="https://github.com/lmmx/mibz2/pull/3364"><code>BzReader::parallel_in_memory</code></a>, new in 0.5.27,
-reads a <code>.bz2</code> held whole in memory. The chart's <strong>In-memory reader</strong> view draws it against its
-matched reference, <code>BzReader::parallel</code> over the same bytes in memory, in one build:</p>
+reads a <code>.bz2</code> held whole in memory. Under <strong>Release scaling → In-memory reader</strong>, the view
+defaults to <strong>All releases</strong> (<code>0.5.27</code>–<code>0.5.38</code>) on shared axes with <strong>In-memory, lent</strong>
+selected, and lets you switch among all four reader/delivery variants:</p>
 <ul>
-<li><strong>Two deliveries.</strong> Each reader is shown read through <code>Read</code> (dashed) and with each block lent
-  through <code>fill_buf</code> (solid), as MB/s of output by thread count, with the in-memory reader's
-  paired wall change against the reference below.</li>
-<li><strong>Two corpus sizes.</strong> <strong>Wikidata ×1</strong> is the 210 MB corpus. <strong>Wikidata ×4</strong> is four copies,
-  838.8 MB, where the 6.30 GB/s milestone was measured; it is ringed on the chart.</li>
+<li><strong>All releases overlay.</strong> Select <strong>In-memory, lent</strong> (default), <strong>In-memory, Read</strong>,
+  <strong><code>BzReader::parallel</code>, lent</strong>, or <strong><code>BzReader::parallel</code>, Read</strong> in absolute MB/s or relative
+  to 0.5.27. Point details include each build's within-build paired 95% interval against
+  <code>BzReader::parallel</code> for the in-memory arms.</li>
+<li><strong>Individual-release comparison.</strong> Choosing a release (or the research screen) shows all four
+  arms together — <code>Read</code> (dashed) and <code>fill_buf</code> lent (solid) — with paired lent and <code>Read</code> 95%
+  intervals below.</li>
+<li><strong>Corpora and research screen.</strong> <strong>Wikidata ×1</strong> (210 MB) and <strong>Wikidata ×4</strong> (838.8 MB) have
+  full release runs from 0.5.27–0.5.38. The frozen 0.5.27 research screen (<code>bench-pool-lent-bzreader</code>,
+  pin <code>c1e36815</code>, unpinned, hashing outside clock) is kept separately labelled and never blended
+  into release curves; <strong>Text</strong> has only that historical research screen (10 and 20 threads).</li>
 <li><strong>What a time covers.</strong> Building the reader over input already in memory, decoding, and
   delivering every byte: in a release run, ab's <code>last_byte_s − read_s</code>, every byte hashed as it
   is delivered; in the frozen research screen, to the last byte after the reader is dropped,
@@ -16572,25 +16597,25 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/bench.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/couriers.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/film.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/film.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/blog.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/announce.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/frontier.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/observatory.js?v=6b3f9eb531a7"></script>
       
-        <script src="../../assets/javascripts/health.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/health.js?v=6b3f9eb531a7"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=e4ba48c0f832"></script>
+        <script src="../../assets/javascripts/katex.js?v=6b3f9eb531a7"></script>
       
     
   </body>
