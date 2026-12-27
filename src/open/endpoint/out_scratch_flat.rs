@@ -489,7 +489,7 @@ impl Kernel {
         res
     }
 
-    #[cfg(feature = "retained-ranks")]
+    #[cfg(all(feature = "retained-ranks", target_arch = "x86_64"))]
     pub(in crate::open) fn induced_position_edges(
         &mut self,
         strips: &[u32],

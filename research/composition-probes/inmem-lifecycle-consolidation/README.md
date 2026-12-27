@@ -4,8 +4,9 @@
 pool of threads that each decode whole blocks. Five research branches changed how that pool starts,
 hands over blocks and wakes its threads. This investigation reconciles them into one change to
 `src/pooled/par_fused.rs`, and registers two i9 runs: a diagnostic of an old 13.58 ms discrepancy
-between those two entry points, and a screen of the change. **Louis approved one attempt of
-the diagnostic on 27 December 2026, once its CI and review clear. The screen is not approved.** `decode_parallel` has its own lifecycle work (#4113) and is not touched.
+between those two entry points, and a screen of the change. **The diagnostic ran on
+27 December 2026: the gap comes back, and hashing is 10 of its 13.6 ms ([results](results/gap.md)). The
+screen is not approved and has not run.** `decode_parallel` has its own lifecycle work (#4113) and is not touched.
 
 ## The change
 
