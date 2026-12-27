@@ -2,7 +2,7 @@
 
 Not final: the independent check has not been made. Model prices and counts of one worker. **No figure here is a time, and none is a physical result.**
 
-Candidate: `join/make.py` with both waiting changes (tables of 2,294 cells without libbzip2's arrays; `strips` in one register less), source digest `da16b3029c04...`. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
+Candidate: `join/patches/j.patch` (J1: `j1.patch`). Measured on the tree `da16b3029c04...`, which is the frozen one (`e9e3449fb32b...`) but for one statement that does nothing. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
 before this result: `J-reconciliation.md`. Meter: `join/meter`.
 
 ## Model, thousands of cycles a full block
@@ -31,7 +31,7 @@ All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 | stop if a later stage is dearer by more than 15 | 2.1 (h06: 3.2) | holds |
 | h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
 | stop if peak memory is 5% above shipped | being measured | |
-| the interaction with b2v9 and LB64 is under 10 | being measured | |
+| the interaction with b2v9 and LB64 is under 10 | +3.5 and -9.9 (h06: +9.2 and -6.1) | holds, close to the limit of the meter |
 
 ## Counts, whole files (Callgrind; U = Ir/4 + 14 a mispredict + D1 misses + 4 a 256 KiB miss + 8 an I1 miss)
 
@@ -45,6 +45,21 @@ that a tiny block had cut short. The model, which prices such a fill as a fill, 
 
 Guards, U to shipped: text 0.949 and 0.953; `cargo` 1.000 and 0.966; `librustc_driver` 1.000 and 0.881; runs 0.986; pattern 1.000; records 1.001; random 1.000; onebyte 1.003 (0.08 million in all). None loses anything that a clock could see.
 Text and binaries gain only what the shipped and the dense front take of them; most of their blocks still go the shipped way.
+
+## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
+
+Each pair of changes was built and priced as one decoder. Savings a full block against shipped, thousands of model cycles:
+
+| | alone | on the join | both together | interaction, model | interaction, counts (instructions) |
+|---|---:|---:|---:|---:|---:|
+| b2v9, Wikidata | 126.0 | 129.5 | **865.9** | +3.5 | +1.3 |
+| b2v9, h06 | 109.9 | 119.1 | **1,333.0** | +9.2 | +0.5 |
+| LB64 (on b2v9), Wikidata | 146.4 | 136.5 | **872.9** | -9.9 | -0.6 |
+| LB64 (on b2v9), h06 | 93.1 | 87.0 | **1,300.9** | -6.1 | -0.1 |
+
+- The join and b2v9 do not stand in each other's way: what the constructor reads twice is still there in the form it wants, and its saving arrives whole.
+- **LB64 adds 7 on Wikidata and loses 32 on h06 once the other two are in.** 7 is what the meter can just tell from nothing. By this model it has no place in the first run of the join. Its own branch prices it a little better alone.
+- LB64's constructor is 11.7 dearer on the join in both files, with no more instructions. Not explained yet; it may be how the code lies.
 
 ## In milliseconds, by the rule of 0.0185 a thousand cycles a block (still a model)
 
