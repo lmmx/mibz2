@@ -887,7 +887,7 @@
       "primary_model": "m + bands",
       "atlas": {
         "role": "Constructor",
-        "permutations": "Materialises the compressed permutation `Ψ_m` as a flat 4-byte-per-row `links` array (or bidirectional XOR links on large blocks) by pairing each sealed band's domain interval with the per-byte rank queues collected in Pass 1."
+        "permutations": "Materialises the compressed permutation `Ψ_m` as a flat 4-byte-per-row `links` array (or bidirectional XOR links on large blocks with too many word codes for the forward walks) by pairing each sealed band's domain interval with the per-byte rank queues collected in Pass 1."
       },
       "substage_note": "From the cost map (`m + bands` explains 98.43% of block-to-block variance) and i9 stage counters (`#3718`).",
       "substage_rows": [
@@ -1020,7 +1020,7 @@
           "name": "wire_xor_edges",
           "file": "src/open.rs",
           "line": 1942,
-          "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks walked from both ends."
+          "role": "Wires bidirectional XOR links (`prev ^ next`) for large blocks whose word codes don't fit the forward walks."
         },
         {
           "name": "Reader::wire",
@@ -1163,9 +1163,9 @@
       "primary_model": "m (tour_len)",
       "atlas": {
         "role": "Consumer",
-        "permutations": "Follows the compressed permutation `Ψ_m` around its cycle of `m` retained rows across 8 interleaved lanes (32-step quanta), recording the stream of word codes into tour pages. Every single-cycle block visits every retained row exactly once (`tour_len = m`)."
+        "permutations": "Follows the compressed permutation `Ψ_m` around its cycle of `m` retained rows across 12 interleaved lanes when a row index takes 17 or 18 bits and 8 otherwise (32-step quanta), recording the stream of word codes into tour pages. Every single-cycle block visits every retained row exactly once (`tour_len = m`)."
       },
-      "substage_note": "From the cost map (`analysis-summary.json`), physical i9 `distillate-i9` `m3` per-block settled-walk timings, and `#3718` stage counters.",
+      "substage_note": "From the cost map (`analysis-summary.json`), physical i9 `distillate-i9` `m3` per-block settled-walk timings, and `#3718` stage counters. All were measured on the 8-lane kernel (`run_out_u16_v2_fast`), before the 12-lane kernel became the default in v0.5.35.",
       "substage_rows": [
         {
           "part": "Working-set scaling (`4 B × m` links table vs 256 KiB L2)",
@@ -1239,28 +1239,40 @@
       ],
       "rust_functions": [
         {
+          "name": "Arena::run_out_u16_const_bits",
+          "file": "src/open/out_tail_tour.rs",
+          "line": 1606,
+          "role": "Default since v0.5.35 when a row index takes 17 or 18 bits: 12-lane interleaved pointer-chase kernel, compiled once per width, writing 32-step quanta of 16-bit word codes to tour pages."
+        },
+        {
           "name": "Arena::run_out_u16_v2_fast",
           "file": "src/open/out_tail_tour.rs",
           "line": 1480,
-          "role": "8-lane interleaved pointer-chase kernel writing 32-step quanta of 16-bit word codes to tour pages."
+          "role": "Fallback for every row-index width other than 17 or 18 bits: the 8-lane kernel, with the width as a run-time argument and the same 32-step quanta and tour pages."
         },
         {
           "name": "Arena::phase1_setup",
           "file": "src/open/out_tail_tour.rs",
           "line": 929,
-          "role": "Selects anchor rows, flags them in `links`, and drives the multi-lane chase on 1T and 10T streaming."
+          "role": "Checks the block and calls `chase_pages` with the tour pages at the end of the output buffer. Used by every route but `decode_parallel`'s."
         },
         {
           "name": "Arena::chase_pages",
           "file": "src/open/out_tail_tour.rs",
           "line": 967,
-          "role": "Executes the decoupled chase into page buffers for `Program::record` on the 10T direct deferred-tour route."
+          "role": "Places the 96 anchors and their sentinels in `links`, picks the 12-lane or the 8-lane kernel, and puts the links back."
+        },
+        {
+          "name": "trace_cycle",
+          "file": "src/open/out_tail_tour.rs",
+          "line": 1958,
+          "role": "Follows `follower` from segment 0 to give the 96 segments in the order of the text, or refuses if they are not one cycle."
         },
         {
           "name": "Program::record",
           "file": "src/open/out_tail_tour/program.rs",
           "line": 99,
-          "role": "Captures chased tour pages so `10t_direct` can learn exact post-RLE1 block length before spelling."
+          "role": "Runs `chase_pages` into a separate page buffer for `decode_parallel`, which spells the block later, straight into its place in the result."
         },
         {
           "name": "count::cache",
@@ -1273,23 +1285,31 @@
         {
           "lever": "Decoupled 8-lane chase into u16 code pages (`run_out_u16_v2_fast`)",
           "status": "Kept",
-          "change": "Overlaps 8 independent cache-missing pointer loads in 32-step quanta with zero register spills.",
-          "outcome": "55–60% backend-bound on i9 (3.8–4.0% BadSpec); MLP hides most L3 latency.",
+          "change": "Overlaps 8 independent cache-missing pointer loads in 32-step quanta with zero register spills. This stage's only kernel in v0.5.33 and v0.5.34, and since v0.5.35 the fallback for row indices of other than 17 or 18 bits.",
+          "outcome": "On v0.5.33: 55–60% backend-bound on i9 (3.8–4.0% BadSpec); MLP hides most L3 latency.",
           "record_label": "Four lanes forward",
           "record_url": "../blog/2026-11-28-four-lanes-forward.md"
         },
         {
+          "lever": "12-lane chase with a compile-time index width (`run_out_u16_const_bits`, `chase-wide-const-bits`, v0.5.35)",
+          "status": "Kept",
+          "change": "Compiles the chase separately for 17-bit and 18-bit row indices, so the shift and mask are immediates and 12 lane states fit in registers.",
+          "outcome": "0 lane spills. Alone on i9, whole-decode time ×0.956 [0.925, 0.988] at 10T (`par_fused`, Wikidata x4), but ×0.983 [0.953, 1.014] in the `jcc32` build, where the interval includes no change, so it was not adopted alone. Shipped as part of `worker-kernel-stack`, which together measured ×0.914 [0.882, 0.946].",
+          "record_label": "i9 readback",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-overnight.md#earlier-i9-comparisons-used-to-choose-the-parent"
+        },
+        {
           "lever": "Deferred interval tour (`Program::record`, v0.5.33)",
           "status": "Kept",
-          "change": "Records chased tour pages first so `interval_rle::edited_length` learns exact block output size before spelling straight into the contiguous destination.",
+          "change": "Finds the block's exact output size first (`interval_rle::edited_length`), then chases into a separate page buffer, so the block can be spelled straight into the contiguous destination.",
           "outcome": "−9.0% `decode_parallel` API time at 10T on i9 (160.4→145.6 ms, 5.76 GB/s).",
           "record_label": "v0.5.33 release",
           "record_url": "https://github.com/lmmx/mibz2/releases/tag/v0.5.33"
         },
         {
-          "lever": "12-lane & 16-lane scalar chase and AVX2 `vpgatherdd` (`wide-lane-chase`)",
+          "lever": "12-lane & 16-lane scalar chase with a run-time index width, and AVX2 `vpgatherdd` (`wide-lane-chase`)",
           "status": "Killed",
-          "change": "Raised decoupled chase lanes from 8 to 12/16 (scalar and gather) to extract more MLP.",
+          "change": "Raised decoupled chase lanes from 8 to 12/16 (scalar and gather) to extract more MLP. `bits` stayed a run-time value, unlike in the 12-lane kernel that shipped.",
           "outcome": "Scalar spilled 24 (12L) and 42 (16L) `rsp` ops vs 0 at 8L; failed frozen spill/speed rule.",
           "record_label": "frontier/dead-ends.tsv",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/frontier/dead-ends.tsv"
@@ -1343,7 +1363,7 @@
         "role": "Edge (consumer output)",
         "permutations": "Walks no permutation of its own; it reads the linear sequence of `m` word codes produced by the chase and expands each code into its return word (1-byte literal, ≤16-byte inline word, or >16-byte `LONG` slice), emitting all `n` pre-RLE1 bytes."
       },
-      "substage_note": "From the 19 December spelling and branch-misprediction screens over all 233 Open Wikidata blocks (26,567,581 codes, 209,697,662 pre-RLE1 bytes; mean 7.89 B/code).",
+      "substage_note": "From the 19 December spelling and branch-misprediction screens over all 233 Open Wikidata blocks (26,567,581 codes, 209,697,662 pre-RLE1 bytes; mean 7.89 B/code). The timings are from before the v0.5.35 spelling loop.",
       "substage_rows": [
         {
           "part": "1-byte literals (single-byte return words)",
@@ -1441,10 +1461,10 @@
           "role": "10T streaming speller fusing 8 KiB L1-resident page settlement (`PageSettlement::settle`) into spelling."
         },
         {
-          "name": "spell_codes_until_long",
+          "name": "spell_codes_fast",
           "file": "src/open/out_tail_tour.rs",
-          "line": 297,
-          "role": "2x scalar inner pair loop emitting short inline words until a `LONG` code triggers `ChunkHit::Long`."
+          "line": 773,
+          "role": "Default inner loop since v0.5.35 (`spell-inline-long`): one code at a time, with `LONG` words copied in place, by AVX2 where the CPU has it. It replaced the 2x pair loop `spell_codes_until_long`."
         },
         {
           "name": "evacuate_to_edges_u16",
@@ -1453,10 +1473,10 @@
           "role": "Copies remaining tour code pages into `edges` when the growing spelled output approaches the tour tail."
         },
         {
-          "name": "Program::spell",
+          "name": "Program::emit",
           "file": "src/open/out_tail_tour/program.rs",
-          "line": 189,
-          "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output."
+          "line": 140,
+          "role": "Deferred-tour speller used by `decode_parallel` (`10t_direct`), writing straight into the contiguous output and folding the CRC over 32 KiB tiles."
         },
         {
           "name": "interior::visit",
@@ -1475,18 +1495,18 @@
           "record_url": "https://github.com/lmmx/mibz2/releases/tag/v0.5.32"
         },
         {
-          "lever": "P6 / T5 unified 2x in-loop `LONG` + AVX2 32B/64B copy (`#3721`)",
-          "status": "Candidate",
+          "lever": "P6 in-loop `LONG` + AVX2 32B/64B copy (`#3721`; `spell-inline-long`, v0.5.35)",
+          "status": "Kept",
           "change": "Eliminates `ChunkHit::Long` exit/re-entry and dead `memcpy@PLT` spills; doubles `LONG` copy bandwidth 16→32 B/cyc.",
-          "outcome": "−18.6% def / −14.3% 32B vs `P0`; −14.5% def / −11.7% 32B vs `T0` (frames −53% to −63%); `t5` queued in `bench-v6-in-context-i9`.",
-          "record_label": "Spelling hot-loop journal",
-          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-hot-loop-chain-spelling.md"
+          "outcome": "−18.6% def / −14.3% 32B vs `P0`; −14.5% def / −11.7% 32B vs `T0` (frames −53% to −63%). On i9 with PB6, whole-decode time ×0.949 at 10T (`par_fused`, Wikidata x4; ×0.970 in `jcc32`). The 2x variant T5 was dropped.",
+          "record_label": "i9 readback",
+          "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-20-astra-overnight.md#earlier-i9-comparisons-used-to-choose-the-parent"
         },
         {
-          "lever": "PB6 / PB8: 1x loop + branchless `16..=64` 4×16B `LONG` copy",
-          "status": "Candidate",
+          "lever": "PB6: 1x loop + branchless `16..=64` 4×16B `LONG` copy (`spell-inline-long`, v0.5.35)",
+          "status": "Kept",
           "change": "Layered on P6: returns to 1x (LONG hit rate 10.86%→6.43%, zero 50/50 `l0!=LONG` branch) and copies 61.3% of LONGs branchlessly.",
-          "outcome": "−5.2% def / −9.1% 32B additive on top of P6 (−22.9% Callgrind mispredicts, 2.97 GB/s); awaiting i9 kernel bench.",
+          "outcome": "−5.2% def / −9.1% 32B additive on top of P6 (−22.9% Callgrind mispredicts, 2.97 GB/s). Shipped with P6; the row above has their i9 result.",
           "record_label": "Branch misprediction journal",
           "record_url": "https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-19-branch-misprediction.md"
         },
@@ -1618,7 +1638,7 @@
           "name": "interval_rle::edited_length",
           "file": "src/open/interval_rle.rs",
           "line": 387,
-          "role": "Computes exact post-RLE1 block length directly from tour pages and long-word flags for `10t_direct`."
+          "role": "Computes exact post-RLE1 block length before the chase, from the return words and their bands, for `10t_direct`."
         },
         {
           "name": "crc::clmul_update",

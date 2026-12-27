@@ -1,0 +1,23 @@
+id = "strip-constructor-lb64-i9-queue"
+title = "Queue the i9 comparison of two strip constructors, and of width-class spelling on one of them"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-strip-constructor-lb64-i9 record for decoder-composition--strip-constructor-lb64-i9 (PR #4111; arms, forecast, rounds and rule frozen in research/composition-probes/strip-constructor-lb64-i9/README.md)? It compares decode_parallel into a fresh output at ten unrestricted threads on Wikidata x4 between master 29ce1ebc82, two constructors that place the RLE1 candidates while the strips are linked (H81, b2v9), and width-class spelling on b2v9 (LB64), with eight guards in two code layouts.
+"""
+why = """
+Weighted instruction counts put both constructors about 4% below master's block planning and finishing on Wikidata and cannot choose between them. Only the i9 can say what either is worth in wall time at ten workers. This one run replaces the unrun registrations of #4105 and #4106.
+"""
+stop_test = """
+One attempt at the exact reviewed head, e332590763d5760baada98188a9f3f83b0f0150c, which Louis authorised on 26 December 2026, expect=50m, no same-pin retry, one i9 run at a time, behind release rows. The registration is applied without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun i9/score.py offline, publish the result with its missed predictions and LB64 on h06 apart, and retire the row. A constructor's PASS hands #4111 to its ordinary gates.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4111", "https://github.com/lmmx/mibz2/pull/4105", "https://github.com/lmmx/mibz2/pull/4106"]

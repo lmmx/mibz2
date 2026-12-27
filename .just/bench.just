@@ -4417,7 +4417,27 @@ bench-recalibrate-0537-r3 COPIES="4" ROUNDS="12" ROUNDS_P8="12" REPS="5" DRY="":
     # the guards, generated afresh for this run (text comes from the pinned tag's source tree)
     G=$W/gen-${O##*/}
     mkdir "$G"
+    # The three inputs of this recipe's runs at 24c75b11 and 1167b7d6. `ab gen` takes this checkout's
+    # tree for the text, and only warns, where git cannot read the pinned commit (v0.5.22's), so
+    # the bytes are checked before anything is timed. The missing commit is fetched into a scratch
+    # repository that `gen` reads beside this one, whose own history and shallow list stay as they are.
+    TEXT_PIN=88178376434fea67bcdb08db1eecc4f73f2ed1f6
+    inputs_match() {
+      sha256sum -c --quiet - <<SUMS
+    0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e  $W/wikidata-x{{COPIES}}.bz2
+    2329ab0e69c0b109a26afcbe9ed59b227ceb1a8eeadf9e7a2b44571f21f5ee01  $G/text.bz2
+    f24831b171e595ef5e93d9f3f56fd267ec3122cfa482f55cf6c73547c0af20e1  $G/random.bz2
+    SUMS
+    }
     "$AB" gen "$G" 16 >/dev/null
+    if ! inputs_match; then
+      echo "bench-recalibrate-0537-r3: fetching the pinned text commit $TEXT_PIN and generating again"
+      T=$W/text-pin.git
+      [ -d "$T" ] || git init -q --bare "$T"
+      git -C "$T" fetch -q --depth=1 --no-tags "$(git remote get-url origin)" "$TEXT_PIN"
+      GIT_ALTERNATE_OBJECT_DIRECTORIES="$T/objects" "$AB" gen "$G" 16 >/dev/null
+      inputs_match || { echo "bench-recalibrate-0537-r3: an input is not the registered bytes; nothing was timed"; exit 1; }
+    fi
     sha256sum "$W/wikidata-x{{COPIES}}.bz2" "$G/text.bz2" "$G/random.bz2" "$W/wikidata.bz2" | tee "$O/inputs.sha256"
     "$AB" env > "$O/env.json"
     lscpu > "$O/lscpu.txt"

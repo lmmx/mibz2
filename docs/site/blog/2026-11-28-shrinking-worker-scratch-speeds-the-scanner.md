@@ -248,6 +248,16 @@ from 4 MiB to 512 KiB halved single-worker Wikidata memory on the workstation, b
 secondary pattern-corpus slowdown triggered by allocator threshold shifts. That input-window change
 has not shipped and remains under follow-up rescue investigation.
 
+*Update (26 December 2026).* A different change to the same buffering has now shipped, in
+[mibz2 0.5.38](https://github.com/lmmx/mibz2/releases/tag/v0.5.38). The input chunks stay at 4 MiB,
+but the scanner reads each one where it arrived instead of copying it into a window of its own first;
+only the bytes on either side of a chunk boundary are copied. At ten threads the scanner sets the pace
+of the whole decoder, so every copy it made was paid for in elapsed time. Measured on the released
+versions on the same i9-10900K, one Wikidata copy takes 4.3% less time than in 0.5.37 at ten threads
+(3.8% to 4.7%) and 3.3% less at eight (1.7% to 4.8%). Peak memory falls by 4% at both, and by 10% at
+four threads. It is not free everywhere: continuous integration measured the small synthetic *pattern*
+file 5.4% slower at four threads (1.3% to 9.7%, about 1 ms), and the release accepted that.
+
 ---
 
 **Sources:**

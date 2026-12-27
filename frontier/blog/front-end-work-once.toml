@@ -1,0 +1,52 @@
+id = "front-end-work-once"
+title = "Decoding faster by using what the last stage already knew"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+post = "docs/site/blog/2026-12-26-using-what-the-last-stage-already-knew.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+rank = 3
+news_kind = "advance"
+news = "Three early stages of the decoder each recreated something the stage before had established (a list of runs, a second copy of the input, the positions of one rare symbol); removing them takes about 8% off the whole-output call at ten threads and about 4% off the streaming reader."
+changes = [3940, 4025, 3992]
+evidence = [
+  "docs/journal/2026-12-23-front-writes-the-first-pass.md",
+  "frontier/deltas/2026-12-25-front-ranks-adopt-readback.md",
+  "frontier/deltas/2026-12-25-scanner-input-window-i9-readback.md",
+  "frontier/deltas/2026-12-25-scanner-input-window-text-i9-readback.md",
+  "frontier/deltas/2026-12-25-scanner-input-window-landed.md",
+  "frontier/deltas/2026-12-25-wide-symbol-front-i9-readback.md",
+  "frontier/deltas/2026-12-26-release-0-5-38-history-readback.md",
+]
+premises = [
+  "docs/journal/2026-12-23-front-writes-the-first-pass.md",
+]
+links = [
+  "docs/site/blog/2026-11-19-open-returns.md",
+  "docs/site/stages/pass-1.md",
+  "docs/site/stages/mtf-and-runs.md",
+]
+reader = """
+A programmer who builds pipelines of stages. They need to know only that bzip2 sorts blocks and stores runs.
+"""
+question = """
+What did each stage redo, what did removing it save alone, and what did the release measure? The three experiments use different clocks and callers and are never multiplied. Work merged after 0.5.38 is described as unreleased.
+"""
+unproven = """
+The causes of the small losses in CI at four threads and of the slow rounds at 12 threads.
+"""
+why = """
+One question asked at each boundary found all three, and it is one a profile does not answer.
+"""
+stop_test = """
+Every figure checked against its readback; single experiments and release comparisons kept apart; strict build, render check and reader gate; Louis's review.
+"""
+done_when = """
+Louis has reviewed the post and it is merged on master.
+"""
