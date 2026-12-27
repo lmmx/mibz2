@@ -1,18 +1,25 @@
 #!/usr/bin/env python3
-"""The builds of one layout carry the same hot loops for the same instruction set.
+"""Every build of one layout has the hot functions, with 256-bit code wherever the base has it.
 
   machine_code.py BASE_EXE EXE...
 
 For each hot function of the direct route: its instructions, and those that use a 256-bit register, in
 each binary. It fails if a function is absent from any, or if one lacks the 256-bit code the base has.
-The frame pool compiles some of them twice, for frames and for a plain buffer, so sizes are only shown.
+Presence only: it says nothing of how much of a function is 256-bit, or which part. The frame pool
+compiles some of them twice, for frames and for a plain buffer, so sizes are shown and not compared.
 """
 
 import re
 import subprocess
 import sys
 
-HOT = ("spell_inline_long_avx2", "ranks::front", "wire_fwd_edges", "run_out_u16_const_bits", "edited_length")
+HOT = (
+    "spell_inline_long_avx2",
+    "ranks::front",
+    "wire_fwd_edges",
+    "run_out_u16_const_bits",
+    "edited_length",
+)
 
 
 def census(exe):
@@ -41,6 +48,6 @@ for h in HOT:
 print(
     f"machine code: DIFFERS in {', '.join(bad)}"
     if bad
-    else "machine code: same hot functions, same instruction set"
+    else "machine code: every hot function present, with 256-bit code wherever the base has it"
 )
 sys.exit(bool(bad))

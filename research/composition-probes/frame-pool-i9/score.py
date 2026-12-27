@@ -116,11 +116,13 @@ def name(r):
     return " ".join(str(r.get(k)) for k in ("phase", "layout", "arm", "file", "round"))
 
 
-def faults_of_run(r):
+def faults_of_run(r, builds):
     """What is wrong with one decode's record, whatever phase it is from."""
     if r.get("failed") is not None:
         return [f"failed: {name(r)}: {r['failed']}"]
     bad = []
+    if r.get("exe_sha256") != builds[f"{r['layout']}/{r['arm']}"]:
+        bad.append(f"not its arm's build: {name(r)}")
     size, digest, _ = plan.FILES[r["file"]]
     if r.get("output_bytes") != size or r.get("hash") != digest:
         bad.append(f"wrong output: {name(r)}")
@@ -132,7 +134,7 @@ def faults_of_run(r):
         if r.get("workers") != plan.THREADS:
             bad.append(f"{r.get('workers')} workers, not {plan.THREADS}: {name(r)}")
         return bad
-    for f in ("api_ms", "maxrss_kb", "minflt"):
+    for f in ("api_ms", "peak_kb", "minflt"):
         if not number(r.get(f)):
             bad.append(f"no {f}: {name(r)}")
     if not zero(r.get("anon_huge_kb")):
@@ -156,6 +158,15 @@ def read(rows):
     m = [r for r in rows if r.get("phase") == "machine"]
     if len(m) != 1:
         why.append(f"{len(m)} machine records, not one")
+    builds = (m[0].get("builds") if m else None) or {}
+    want = [f"{x}/{a}" for x in plan.LAYOUTS for a in plan.ARMS]
+    if (
+        sorted(builds) != sorted(want)
+        or not all(builds.values())
+        or len(set(builds.values())) != len(want)
+    ):
+        why.append("the builds are not six different files, one for each arm and layout")
+        builds = dict.fromkeys(want, "unknown")
     for r in m:
         if r.get("smoke") is not False:
             why.append("not a full run")
@@ -164,14 +175,14 @@ def read(rows):
         if "[madvise]" not in (r.get("thp") or "") and "[never]" not in (r.get("thp") or ""):
             why.append(f"transparent huge pages: {r.get('thp')!r}")
     for r in rows:
-        if r.get("phase") == "machine":
+        if r.get("phase") in ("machine", "end"):
             continue
         key, rnd = (r.get("phase"), r.get("layout"), r.get("file")), r.get("round")
         known = key in g and r.get("arm") in plan.ARMS
         if not known or type(rnd) is not int or not 0 <= rnd < g[key]:
             why.append(f"unregistered: {name(r)}")
             continue
-        why += faults_of_run(r)
+        why += faults_of_run(r, builds)
         if r["arm"] in cells[key][rnd]:
             why.append(f"twice: {name(r)}")
         cells[key][rnd][r["arm"]] = r
@@ -193,7 +204,9 @@ def gate(rows):
     whole = {}
     for rnd, by in sorted(cells[("gate", "default", "x4")].items()):
         got = {a: imc_bytes(r) for a, r in by.items()}
-        why += [f"memory counters, {a} round {rnd}: {b}" for a, b in got.items() if isinstance(b, str)]
+        why += [
+            f"memory counters, {a} round {rnd}: {b}" for a, b in got.items() if isinstance(b, str)
+        ]
         if set(got) == set(plan.ARMS) and not any(isinstance(b, str) for b in got.values()):
             whole[rnd] = {a: (*got[a], by[a].get("minflt")) for a in got}
     if len(whole) < math.ceil(KEEP * plan.GATE_ROUNDS):
@@ -233,14 +246,18 @@ def times(cells):
         for a, b in (("base", "frames"), ("base", "lazy-pages"), ("lazy-pages", "frames")):
             logs = [[math.log(c[r][b]["api_ms"] / c[r][a]["api_ms"]) for r in whole] for c in both]
             pooled = [statistics.mean(v) for v in zip(*logs, strict=True)]
-            ms = [statistics.mean(c[r][b]["api_ms"] - c[r][a]["api_ms"] for c in both) for r in whole]
-            rss = [[c[r][x]["maxrss_kb"] for c in both for r in whole] for x in (a, b)]
+            ms = [
+                statistics.mean(c[r][b]["api_ms"] - c[r][a]["api_ms"] for c in both) for r in whole
+            ]
+            rss = [[c[r][x]["peak_kb"] for c in both for r in whole] for x in (a, b)]
             ratio[f][f"{b} / {a}"] = {
                 "pooled": tuple(math.exp(v) for v in ci_mean(pooled)),
                 **{
-                    x: tuple(math.exp(v) for v in ci_mean(v)) for x, v in zip(plan.LAYOUTS, logs, strict=True)
+                    x: tuple(math.exp(v) for v in ci_mean(v))
+                    for x, v in zip(plan.LAYOUTS, logs, strict=True)
                 },
-                "ms": ci_mean(ms),
+                "ms": ci_mean(ms),  # of the paired differences, the two layouts averaged by round
+                "rounds": len(whole),
                 "peak memory": statistics.median(rss[1]) / statistics.median(rss[0]),
             }
         for a in plan.ARMS:
@@ -305,6 +322,9 @@ def forecast(g, ratio):
 
 def score(rows):
     why, cells = read(rows)
+    # the runner's last record says how many came before it: a run cut short has none
+    if not rows or rows[-1] != {"phase": "end", "records": len(rows) - 1}:
+        why.append("the run did not reach its end")
     g = gate(rows)
     timed = any(r.get("phase") in ("time", "warm") for r in rows)
     if g["decision"] == "INVALID":
@@ -332,6 +352,8 @@ def score(rows):
         "verdict": verdict,
         "passes": {k: not v for k, v in no.items()},
         "reasons": no,
+        # decides nothing: every file on which the pool loses to #3987 by the guard rule
+        "frames losing to lazy-pages": losses(ratio, "frames / lazy-pages", plan.FILES),
         "gate": g,
         "ratios": ratio,
         "median_ms": median,

@@ -4,7 +4,8 @@
 //! same bracket has the process's faults and CPU time and, where `TM_PERF_CTL` and `TM_PERF_ACK`
 //! name `perf stat --control` FIFOs, what `perf` counts. The output is hashed, whole and in every
 //! run, after the bracket. `anon_huge_kb` is this process's own `AnonHugePages` with the output
-//! held, -1 where the kernel does not say, which the scorer refuses.
+//! held and `peak_kb` its `VmHWM`, each -1 where the kernel does not say, which the scorer refuses.
+//! (`getrusage`'s peak is kept across `exec`, so on a small file it is the runner's, not this one's.)
 //!
 //!   fp_probe FILE THREADS             one call
 //!   fp_probe FILE THREADS --route     which route that call takes here, and whether it falls back
@@ -92,7 +93,7 @@ extern "C" {
 }
 
 #[cfg(unix)]
-fn rusage() -> (u64, u64, i64, i64, i64) {
+fn rusage() -> (u64, u64, i64, i64) {
     let mut ru = Ru::default();
     // SAFETY: `ru` is a properly sized, writable Linux x86_64 struct rusage outliving the call.
     // RUSAGE_SELF is 0 on Linux.
@@ -104,22 +105,21 @@ fn rusage() -> (u64, u64, i64, i64, i64) {
         us(ru.st_s, ru.st_us),
         ru.minflt,
         ru.majflt,
-        ru.maxrss,
     )
 }
 
 #[cfg(not(unix))]
-fn rusage() -> (u64, u64, i64, i64, i64) {
-    (0, 0, 0, 0, 0)
+fn rusage() -> (u64, u64, i64, i64) {
+    (0, 0, 0, 0)
 }
 
-/// This process's `AnonHugePages` in kB, or -1 if it cannot be read.
-fn anon_huge_kb() -> i64 {
-    let Ok(s) = fs::read_to_string("/proc/self/smaps_rollup") else {
+/// A field of a file of this process's in `/proc/self`, in kB, or -1 if it cannot be read.
+fn own_kb(file: &str, field: &str) -> i64 {
+    let Ok(s) = fs::read_to_string(format!("/proc/self/{file}")) else {
         return -1;
     };
     s.lines()
-        .find_map(|l| l.strip_prefix("AnonHugePages:"))
+        .find_map(|l| l.strip_prefix(field))
         .and_then(|v| v.split_whitespace().next()?.parse().ok())
         .unwrap_or(-1)
 }
@@ -227,23 +227,24 @@ fn main() {
     }
     let mut gate = PerfGate::open();
 
-    let (u0, s0, mf0, jf0, _) = rusage();
+    let (u0, s0, mf0, jf0) = rusage();
     gate.enable();
     let t0 = Instant::now();
     let out = mibz2::decode_parallel(&data, threads).expect("decode_parallel");
     let api_ns = t0.elapsed().as_nanos() as u64;
     gate.disable();
-    let (u1, s1, mf1, jf1, maxrss_kb) = rusage();
+    let (u1, s1, mf1, jf1) = rusage();
+    let peak_kb = own_kb("status", "VmHWM:");
 
     println!(
-        "{{\"threads\":{threads},\"output_bytes\":{},\"api_ms\":{:.4},\"user_us\":{},\"sys_us\":{},\"minflt\":{},\"majflt\":{},\"maxrss_kb\":{maxrss_kb},\"anon_huge_kb\":{},\"hash\":\"{:016x}\"}}",
+        "{{\"threads\":{threads},\"output_bytes\":{},\"api_ms\":{:.4},\"user_us\":{},\"sys_us\":{},\"minflt\":{},\"majflt\":{},\"peak_kb\":{peak_kb},\"anon_huge_kb\":{},\"hash\":\"{:016x}\"}}",
         out.len(),
         api_ns as f64 / 1e6,
         u1.saturating_sub(u0),
         s1.saturating_sub(s0),
         mf1 - mf0,
         jf1 - jf0,
-        anon_huge_kb(),
+        own_kb("smaps_rollup", "AnonHugePages:"),
         ab_hash(&out),
     );
     // the process ends here and the kernel takes the output back, outside every bracket

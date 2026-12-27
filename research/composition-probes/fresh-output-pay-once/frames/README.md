@@ -88,7 +88,7 @@ reduces. That is not added: one reviewer would put 2.7 ms on the pages alone fro
   the filter of the repository's AVX2 job, which it did not.
 - Output equals stock's on 17 files at 1, 4 and 10 workers, two calls, alone and on b2v9.
 - First build, independent check: 46,296 comparisons with foul frames, forced shortage, panics and re-checksummed damage, no difference. Pointer build, same harness: 3,936 more, on stock and on H81.
-- Address-space limits: at 700 to 880 MB stock aborts on x1 and the pool completes. No limit was found where it does worse.
+- Address-space limits: at 700 to 880 MB stock aborts on x1 and the pool completes. **Corrected 27 December:** limits where it does worse exist. The smallest that completes rises by about the frame slab (4.6 MB for one worker, 12 to 14 MB for ten on a 4.5 MB file), and just below it the pool aborts where stock completes (`waves/frame-pool-i9-review-24a1d05c.json`).
 
 ## Restart
 

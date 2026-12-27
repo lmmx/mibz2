@@ -4,8 +4,9 @@
 # decode_parallel. The memory controller and the page faults are read first, and unless the pool reads
 # at least 90 MB less nothing is timed. Research only: it changes nothing in src/.
 #
-#   run.sh            the full run on the i9 (about 25 minutes, or 6 if the gate stops it)
-#   run.sh validate   builds, inputs, scorer and protocol tests; no timing is read
+#   run.sh            the full run on the i9 (about 20 minutes, or 5 if the gate stops it)
+#   run.sh validate   builds, inputs, scorer and protocol tests; no timing is read. Where there is no
+#                     corpora/wikidata.bz2 it says so and tests the protocol without x4 and x1
 set -euo pipefail
 
 mode=${1:-run}
@@ -16,12 +17,12 @@ BASE=b1ae85b5fc506e857441ca9871f6a59bf9b482ae
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 ARMS="base lazy-pages frames"
 declare -A PATCH=(
-  [lazy-pages]=9625a005a9d33ab0b17c5cde9bf223f8b687f8f32307715e5809923acf00eb6d
+  [lazy-pages]=c062acffd75f97924a4c6441750603c4ad7ae34dee183780c7d1cfbcb95acf76
   [frames]=99861413a851ad19c3360d1ede2520adadaf212258115ef8ebd68aed2a87c71f
 )
 declare -A SRC=( # of every file of src/ in the arm (`src_digest`)
   [base]=fbc167b08b1ccb0923713045da2cb220d53f5eaab6dac09837f378f955aaab2f
-  [lazy-pages]=a397e54a5a2daf83f6e1b4c51e2102274cea4e02d790a14024571bb62e9ab1e0
+  [lazy-pages]=fcbfb1cc5f5f67cf495432dd5fd63e555b1ea708496ad69c92307bea8c014b45
   [frames]=6019b182ec6a3f7c3c1e6c734d8f4970e9f13e7bf3d5209deae26851f407d4ad
 )
 W=$PWD/target/frame-pool-i9
@@ -84,7 +85,7 @@ mkdir -p "$W/inputs"
 if [ "$mode" = validate ]; then
   python3 -B -I "$here/score.py" --selftest
   machine_code
-  python3 -B -I "$here/inputs.py" "$W/inputs" "$W/files.json"
+  python3 -B -I "$here/inputs.py" "$W/inputs" "$W/files.json" --without-corpus
   python3 -B -I "$here/test_run.py" "$W/bins.json" "$W/files.json"
   echo "validate-bench-frame-pool-i9: builds, machine code, inputs, outputs, runner and scorer valid"
   exit 0
