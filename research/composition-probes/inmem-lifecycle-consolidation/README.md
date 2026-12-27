@@ -2,13 +2,19 @@
 
 `BzReader::parallel_in_memory` and the internal `pooled::par_fused::decode_into_with_stats` share one
 pool of threads that each decode whole blocks. Five research branches changed how that pool starts,
-hands over blocks and wakes its threads. This investigation reconciles them into one change to
-`src/pooled/par_fused.rs`, and registers two i9 runs: a diagnostic of an old 13.58 ms discrepancy
+hands over blocks and wakes its threads. This investigation reconciled them into one change to
+`src/pooled/par_fused.rs`, and registered two i9 runs: a diagnostic of an old 13.58 ms discrepancy
 between those two entry points, and a screen of the change. **The diagnostic ran on
 27 December 2026: the gap comes back, and hashing is 10 of its 13.6 ms ([results](results/gap.md)). The
-screen is not approved and has not run.** `decode_parallel` has its own lifecycle work (#4113) and is not touched.
+screen has not run.**
 
-## The change
+**The change is parked** (Louis, 27 December 2026) and is not in the library. Its source is commit
+0ba617824c503251e6487e805a7a14240048cdec, kept in the history of PR #4119 (`refs/pull/4119/head`).
+No Wikidata gain was resolved locally, and the screen as registered
+[could not resolve the one forecast on x4](results/gap.md#what-it-means-for-the-lifecycle-screen).
+Anyone reviving it should register a more precise screen first. `decode_parallel` has its own lifecycle work (#4113) and is not touched.
+
+## The parked change
 
 | | before | after |
 |---|---|---|
@@ -51,8 +57,8 @@ defect of unmerged research code, not of a release.
   decoding kernels among them, are identical before and after, and as many use 256-bit
   instructions. What differs is the pool, code inlined into it, and one table of CPU topology whose
   instructions differ but not their number.
-- Not run: the full test suite, Miri and the heavy checks. They wait behind the runs already in the
-  queue. A failed thread spawn was reasoned about but never provoked.
+- The full suite and the other heavy checks passed with the change in place, at 6db96b4c. Miri did not
+  run: its path filter leaves this file out. A failed thread spawn was reasoned about but never provoked.
 
 ## Local timings: screening only
 
@@ -131,7 +137,7 @@ factor's Shapley share, the harnesses and the idle start, and these add up exact
   7.0, source 4.1, harnesses 1.0, idle start 0.5, the rest under 1.
 - It adopts nothing. One attempt.
 
-## Run 2: `bench-inmem-lifecycle-i9`, the screen
+## Run 2: `bench-inmem-lifecycle-i9`, the screen (parked, never queued)
 
 The change against its base (d870a2a5), fresh public reader, eight inputs, four threads pinned one a
 core and ten unrestricted. (Unrestricted, four to seven threads do not take this pool on the i9.)
