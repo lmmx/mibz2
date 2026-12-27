@@ -1,0 +1,23 @@
+source 2c1af5414cedd48e
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+marks (stage, file, function, how many):
+huffman	src/block.rs	read_item_compact_with_scratch	1
+front	src/runs/ranks.rs	try_front	1
+front	src/runs.rs	takes_runs_compact	1
+front	src/runs.rs	front_compact	1
+front	src/mtf.rs	mtf_compact	1
+constructor	src/open.rs	try_program	1
+constructor	src/open.rs	try_program_ranks	1
+wiring	src/open.rs	wire_fwd_edges	1
+edit	src/open/interval_rle.rs	edited_length	1
+edit	src/open/sq_layout.rs	edit	not in this arm
+edit	src/open/out_tail_tour/program/settled.rs	prepare	not in this arm
+walk	src/open/out_tail_tour/program.rs	record	1
+finish	src/placed/contiguous.rs	finish	1
+inverse	src/open.rs	invert_and_unrle_runs	2
+inverse	src/open.rs	invert_runs	2
+inverse	src/open.rs	invert	2
+inverse	src/open.rs	invert_in_place	2
+inverse	src/rle.rs	plan	1
+huffman	src/joined/front.rs	read	1
+front	src/joined/front.rs	front	1
