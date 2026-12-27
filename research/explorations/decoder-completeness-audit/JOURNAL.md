@@ -82,5 +82,7 @@
 - 12:44–12:46 · The short review commands passed. Wrong pre-RLE offsets overlap at byte 6 and skip byte 70 under all six completion orders. Audit.Payload.no_body separates the two whole APIs independently of the body parser. The ledgers now contain 209 and 183 distinct checked declarations.
 - 12:46–12:48 · Verified 4adfa0511960b999d621cf63f8ba5094f1378be2 on origin. The earlier 40e03337 replay passed 209 + 161 declarations. Editing its running shell script interrupted the last comparisons. Independent replay of that section passed all three nested cases, 476 table cases, 1,569 of 1,577 matching observations and both receipt checks. Began a clean detached replay of 4adfa051.
 - 12:49–12:52 · Rendered the dependency diagram. Reconciled 35 graph nodes with both ledgers. Distinct citations cover 73 baseline, 31 decoder-algebra, 72 published reference and 216 independent results. The clean replay passed all 209 baseline names.
+- 12:52 · Verified 2916f5ee81665b9873c8b46fae99ce4a6828846a on origin. The diagram regenerates identically under Graphviz 2.42.4.
+- 12:53–12:56 · All 651 Rust successes agreed bytewise with both Python policies. Strict whole-chain library acceptance differed only on two distinct flagged inputs among 1,446. The direct C API returned A on 35 incomplete second streams. The [policy report](policies.tsv) matched across both Rust probes.
 
 </details>

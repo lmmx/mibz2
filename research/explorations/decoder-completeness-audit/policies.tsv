@@ -1,0 +1,11 @@
+category	lib-first	Python-bz2	strict-chain	Rust-serial	observations	distinct
+all reject	BZ(-4)	reject	reject	reject	565	562
+all reject	BZ(-5)	reject	reject	reject	58	58
+all reject	BZ(-7)	reject	reject	reject	254	150
+bad block CRC in second stream	first ok	ok	reject	reject	1	1
+complete concatenation	first ok	ok	ok	ok	2	1
+identical bytes	first ok	ok	ok	ok	649	635
+incomplete second stream	first ok	reject	reject	reject	35	35
+randomised flag	first ok	ok	ok	reject	4	2
+trailing junk	first ok	ok	reject	reject	1	1
+zero input bytes	BZ(-7)	ok	reject	reject	8	1

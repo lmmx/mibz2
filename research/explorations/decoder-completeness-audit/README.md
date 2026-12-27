@@ -13,7 +13,7 @@ those algorithms and commits exactly the verified output.
 [Failed implications and replacements](GRAPH.md#counterexamples-that-change-the-statement) ·
 [Anneal and parallel research checkpoints](CHECKPOINTS.md) ·
 [Baseline inventory](declarations.tsv) · [Reference inventory](published.tsv) ·
-[Executed fixtures](results.tsv) ·
+[Executed fixtures](results.tsv) · [Library policies](policies.tsv) ·
 [Dated evidence](JOURNAL.md)
 
 **Later published models.** The [independent join](CHECKPOINTS.md#an-executable-join-and-a-smaller-completeness-hypothesis)
@@ -83,7 +83,7 @@ The later reference proofs are [pinned separately](CHECKPOINTS.md#published-refe
 | [4 · Induction](../../../docs/site/stages/induction.md#L83) | Step preservation assumes representation. A stop at width ≤ m is exact with common boundaries. Empty terminals require a word law that permits zero length. |
 | [5 · Wiring](../../../docs/site/stages/wiring.md#L59) | Flip inverts the exchange in its coordinates. BA separates flip alone from wired Ψ. [Slots.lean](Slots.lean) supplies the queue conversion. |
 | [6 · Chase](../../../docs/site/stages/chase.md#L369) | A single tour need not visit m ranks. Reassemble the marked cycle and repeat or clip to the required byte budget. |
-| [7 · Spelling](../../../docs/site/stages/spelling.md#L44) | A surviving row and offset are needed. A malformed column has a walk, sometimes no encoder preimage. Distinguish recovery of supplied text from agreement with the walk. |
+| [7 · Spelling](../../../docs/site/stages/spelling.md#L44) | The tour proof requires a surviving row and offset. A malformed column has a walk, sometimes no encoder preimage. Distinguish recovery of supplied text from agreement with the walk. |
 | [8 · Settle](../../../docs/site/stages/settle.md#L62) | Expand counts after clipping. The finalised CRC is affine at fixed length. Even one zero byte has CRC b1f7404b. Prove byte and order equality independently. |
 
 [StageCheck.lean](StageCheck.lean) checks the selector, RUNB, cap and
@@ -110,7 +110,7 @@ python3 -B research/explorations/decoder-completeness-audit/model.py
 ```
 
 For the complete replay at this branch head, use the repository Lean
-toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3
+toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3.10+
 with bz2, shared libbz2 and the bzip2 command. I used x86-64 Linux,
 Rust 1.90.0 and the pinned 1.99.1, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
 features and an additional build with trace for direct route observations.
@@ -185,6 +185,41 @@ EOB as symbol 50 or 51 gave end bit 306 or 309 respectively.
 short inputs, retaining inclusive byte-length ranges of identical
 observations in [prefixes.tsv](prefixes.tsv). These include successful
 shorter streams and repeated prefixes shared by different fixtures.
+
+### Cross-check the three library policies
+
+After the baseline script, the same 1,577 observations can be compared
+without fetching the reference branches. From the repository root
+
+```sh
+d=research/explorations/decoder-completeness-audit
+python3 -B "$d/policies.py" "${CARGO_TARGET_DIR:-target}/debug/audit-probe" | diff -u "$d/policies.tsv" -
+```
+
+[policies.py](policies.py) compares full bytes from Rust decode, the
+direct one-stream C API (system libbz2 1.0.8), Python 3.12.14 bz2.decompress
+and a deliberately stricter loop over BZ2Decompressor. The loop requires
+at least one complete stream, keeps consuming unused_data and rejects a
+failing or incomplete suffix. It leaves all block decoding to the library.
+
+* Rust accepted 651 observations (636 distinct inputs). Both Python
+  variants agreed on every output byte. The C call stopped at A instead
+  of AB on the two observations of the same concatenated pair.
+* Python bz2.decompress accepted 14 more observations. Eight were the
+  empty slice, one had trailing junk, one had a bad CRC in a second
+  stream and four had the randomisation flag set.
+* The stricter loop removed the first ten differences. The remaining
+  four observations are two distinct inputs. Toggling bit 112 on
+  `single` or `partial-cycle` gives A or ABA under the library and
+  Randomised under mibz2. The former repeats as a named fixture
+  and as its own full-length prefix.
+* For 35 incomplete second streams the C call returned the complete
+  first A. Both Python policies and Rust rejected the whole input.
+
+[policies.tsv](policies.tsv) groups these results by acceptance.
+This is separate from [comparison.tsv](comparison.tsv), which tests
+the joined Lean parser against Rust including located errors and
+prefix bytes. No equivalence of error taxonomies with libbz2 is assumed.
 
 ## Separating witnesses
 
