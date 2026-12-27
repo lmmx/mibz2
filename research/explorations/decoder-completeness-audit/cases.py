@@ -148,6 +148,8 @@ def fixtures():
     yield "reverse-35", stream(block(b"B" * 17 + b"A" * 18, 0, b"A" + b"AB" * 17))
     yield "lifo", stream(block(b"ABA", 0, b"AAA"))
     yield "late-bad", stream(A, block(b"B", 0, b"B", check=0))
+    yield "concat-bad", stream(A) + stream(block(b"B", 0, b"B", check=0))
+    yield "two-bad", stream(block(b"A", 0, b"A", check=0), block(b"B", 0, b"B", check=0))
     yield "boundary-run", stream(block(b"AAA", 0, b"AAA"), A)
     odd = block(b"AB", 0, b"AA")
     assert len(odd[0]) % 8
@@ -218,13 +220,19 @@ def label(x):
 
 
 if __name__ == "__main__":
-    print("case\tsize\tpython-bz2\tlib-first\tserial\tparallel2")
+    print("case\tsize\tpython-bz2\tlib-first\tserial\tparallel2\terror-block\terror-bit")
     for name, data in fixtures():
         outputs = [lib(data), first_stream(data)] + [
             rust(sys.argv[1], mode, data) for mode in ("serial", "parallel")
         ]
-        print(name, len(data), *map(label, outputs), sep="\t")
         oracle, first, serial, parallel = outputs
+        location = ["-", "-"]
+        if isinstance(serial, str):
+            loc = subprocess.check_output([sys.argv[1], "recover"], input=data, timeout=15)
+            block_index, bit, reason = loc.decode().strip().split(" ", 2)
+            assert reason == serial
+            location = [block_index, bit]
+        print(name, len(data), *map(label, outputs), *location, sep="\t")
         if isinstance(oracle, bytes):
             assert first == (b"A" if name == "concat" else oracle), (name, outputs)
         else:
@@ -237,6 +245,11 @@ if __name__ == "__main__":
                 oracle == b"A"
                 and serial == {"junk": "TrailingData", "random-flag": "Randomised"}[name]
             )
+        elif name == "concat-bad":
+            # Python discards an invalid later stream after one success.
+            assert first == oracle == b"A" and serial.startswith("BlockCrc")
+            assert first_stream(data[len(stream(block(b"A", 0, b"A"))) :]) == "BZ(-4)"
+            assert subprocess.run(["bzip2", "-dc"], input=data, capture_output=True).returncode == 2
         elif isinstance(oracle, bytes):
             assert serial == oracle, (name, outputs)
         else:

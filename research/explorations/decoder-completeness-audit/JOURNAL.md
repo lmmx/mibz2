@@ -14,3 +14,8 @@
 - 10:03 · Third push verified at dee1f24c1982929a3930fcea22bb87430898145f. Added BA raw-flip separator (35 named fixtures total) and exercised all 40 unfinished cases, not just the successful fold.
 - 10:05 · Checked both terminal prefix widths in RankGaps.arena and a repeated-gap identity counterexample. The list equality theorem cannot directly supply distinct piece labels.
 - 10:07 · Full run.sh passed with exact TSV replay, fresh sibling proofs and no nonstandard axiom reported. Origin still showed no published research/lean-bzip2-* head.
+- 10:08 · Fourth checkpoint verified at bca84a5b411c3cae01fe6730c43f287be2482304.
+- 10:09–10:10 · Audit.admission checked for all thresholds and primaries. Extended to 37 cases, including exact block and bit agreement on 13 errors with direct limits 0, 1 and 1024. On concat-bad Python bz2 returns A. Rust reports block 1 at bit 320 and bzip2 -dc exits 2.
+- 10:12 · Audit.fifo checked. The older 7271eb73 branch's walkOrbit_periodic_eq handles partial laps. Its unrleScalar drops a complete counted group outside the theorem's clean domain, verified against unrleList by Lean.
+- 10:15 · With trace, checked exact EOB bit, MTF column and pre-RLE1 bytes on the 642 small cases. Open succeeded on 0 normal and 642 forced direct calls. Two larger queue witnesses passed both direct Open variants, the default whole decoder and bzip2 -dc.
+- 10:17 · Now 23 targeted Rust tests passed, including both wire_and_wire_xor boundary tests and recovery_matches_error_kind_block_and_bit. No new reference branch on origin at 10:16.

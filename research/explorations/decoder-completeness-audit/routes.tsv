@@ -1,0 +1,17 @@
+case	n	origin	end-bit	symbols	takes-runs	normal-open	forced-open	walk-crc
+nonimage	2	0	212	3	true	false	true	5c505bd2
+miss	2	1	212	3	true	false	true	23f822d8
+periodic	2	1	208	2	true	false	true	5c505bd2
+raw-flip	2	0	212	3	false	false	true	51137d0b
+partial-cycle	3	1	214	4	true	false	true	ee9b903b
+lifo	3	0	214	4	true	false	true	9c70cfe8
+four-eof	4	0	210	3	true	false	true	e16e6571
+thin-16	16	8	214	5	true	true	true	97cea3c2
+mark-17	17	8	214	5	true	true	true	74498410
+reverse-35	35	0	228	11	true	true	true	3266b918
+cap-128	128	0	220	8	true	true	true	5a389d29
+extra-selectors	1	0	18210	2	true	false	true	81b02d8b
+EOB-50	49	0	306	50	false	false	true	777ddce1
+EOB-51	50	0	309	51	false	false	true	3efb1fe1
+straddle	65537	65535	62063	20482	true	true	true	c90f1dc5
+skip	131075	0	123919	40964	true	true	true	60d0a7c3

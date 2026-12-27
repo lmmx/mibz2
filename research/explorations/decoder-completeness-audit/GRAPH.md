@@ -44,8 +44,8 @@ STEP      K         <- well-formed IET
 PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
 FULL      K         <- BASE, STEP, tracked origin until closure
 IMAGE     K/A       <- FULL, sorted rotations, genuine origin
-SPLIT     D+M/R     <- COLUMN, LF                                      stage 3
-QUEUE     M/R       <- SPLIT
+SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
+QUEUE     A+M/R       <- SPLIT
 ARENA     A+M/R     <- SPLIT, LF
 WEIGHTED  A         <- STEP
 CUT       A         <- ARENA (both boundaries), STEP                   stage 4
@@ -126,8 +126,14 @@ FrontRigidity.bwt_pair_injective is not surjectivity.
 **SPLIT, QUEUE.** For maximal runs of width ≤16 keep all rows. In a wider
 one keep only o if present. Neither short fragment is reclassified by length.
 For domain rows S in increasing order write ρ(x) = number of earlier kept
-rows. Prove m = |S| > 0, mark = ρ(o), and for each byte a the FIFO contains
-exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove the correct
+rows. [Audit.admission](Admission.lean) proves strict order, |S| = m,
+mark < m iff o < n, and S[mark] = o given o < n, for RankGaps.runs,
+split and count at any limit. This uses width preservation, sublist
+inclusion in the original range, and an exact filter count for the mark.
+Audit.fifo then proves BigLeaps.buildFlatQ applied to those retained
+runs is exactly the retained bytes of the input column zipped with ranks
+starting at zero. Stable filtering therefore yields, for each byte a,
+exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove that the physical queues implement this order, with the correct
 counts, cursors, spill/chunk order, snapshot cuts, crossing convention and
 absence of logical loss at capacity, or clean refusal. RankGaps.scatter_rank
 establishes the stable thin offset for a supplied piece list.
@@ -199,7 +205,11 @@ multi-lane stopping rule.
 **CHASE, OPEN, OTHER, INVERSE.** Show actual anchors, sentinels and lane
 joins reconstruct the marked cycle alone in order, with exact handling of
 short cycles, offsets, dictionary expansion and truncation after n bytes.
+The definition tourReadout uses n visits. tourWords_tourLength_spec
+and tourReadout_eq_take_tourLength justify the shorter budget-based
+readout on the stage page. spelledLength_eq proves the resulting byte count.
 Cost.tourLength_eq_totalWidth_of_singleCycle has a cycle hypothesis.
+The chase page also describes refusal when its one-tour checks fail.
 LawAwareMath.clusteredAnchors_concat_eq assumes the equality it returns.
 spellLitPrefix_eq_spellStream covers abstract literal expansion.
 See open.rs emit, open/lanes.rs and open/out_tail_tour. Separately establish

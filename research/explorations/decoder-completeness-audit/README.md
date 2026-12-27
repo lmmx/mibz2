@@ -19,10 +19,10 @@ equations, two prefix boundaries, rank and slot bijections, and the stated
 scatter, it proves each byte of the marked walk. It permits empty terminal
 words, periodic input and unrelated cycles. The residual mathematical work
 is now more concrete. Derive the equations from the split and sorted piece
-lists, prove queue enumeration, prove actual itinerary construction, and
+lists, relate stable slots to queue drains, prove actual itinerary construction, and
 supply the bit grammar, error policy and speculative composition. The
 separate refinement question is whether each Rust path realises those
-interfaces. No Rust source, core proof or external checkpoint was changed.
+interfaces. No shipped Rust source, core proof or external checkpoint was changed.
 
 ## Reproduce
 
@@ -30,17 +30,18 @@ At this branch head, from the repository root, use the repository Lean
 toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3
 with bz2, shared libbz2 and the bzip2 command. I used x86-64 Linux,
 Rust 1.90.0, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
-features. I used the available compatible compiler, not a release build.
+features and an additional build with trace for direct route observations.
+These were debug builds on the available compatible compiler.
 With a fresh Lean checkout fetch the dependency cache first.
 
 ```sh
 (cd research/lean-bwt && lake exe cache get)
 d=research/explorations/decoder-completeness-audit
 "$d/run.sh"
-cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes front_ranks_is_the_first_pass settled_ranks_ speculative_candidates refuse_after_writing runs_across_tiles false_candidates_stay_exact
+cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes front_ranks_is_the_first_pass settled_ranks_ speculative_candidates refuse_after_writing runs_across_tiles false_candidates_stay_exact wire_and_wire_xor_overflow_and_epoch_boundaries wire_and_wire_xor_small_and_span_boundaries recovery_matches_error_kind_block_and_bit
 ```
 
-The last command ran 20 targeted library tests. The script builds the library,
+The last command ran 23 targeted library tests. The script builds the library,
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
@@ -59,14 +60,27 @@ bytes, so individual reproducers need no binary fixtures. For example
 python3 -B "$d/model.py"  # mathematical checks alone
 ```
 
-The TSV reports length, up to eight prefix bytes in hex and computed CRC,
-or the error. The harness compares full bytes before accepting a run. It
-checks Rust decode, decode_parallel(2) and decode_with for Plain, Segmented,
+The [whole-input TSV](results.tsv) reports length, up to eight prefix bytes in hex and computed CRC,
+or the error with Rust block and bit indices. The harness compares full bytes before
+accepting a run. It checks Rust decode, decode_parallel(2) and decode_with for Plain, Segmented,
 Cells and ForcedOpenCells. A wrapper may decline internally. These comparisons
 are not path coverage claims. `lib-first` calls BZ2_bzBuffToBuffDecompress
 on the first stream alone. Python bz2 handles concatenation. Direct placement
 tests explicitly enter the public testable contiguous functions, independent
 of the wrapper's route choice. Keep Python assertions enabled.
+
+[Route checks](routes.py) use a [second probe](routes.rs). Starting
+after a BZh header it calls read_item, checks the exact EOB bit cursor
+against the independent writer, checks the materialised column and counts,
+and feeds runs::front records directly to both OpenCellsOf variants. It
+compares their full **pre-RLE1** output to Plain and the Python walk.
+In [routes.tsv](routes.tsv), takes-runs is the separate symbol-based gate.
+The next two columns use each kernel's trace flag, set on Open success.
+They describe these direct calls only. For example, BA would miss the
+symbol gate, and forcing Open directly still returns AB. On all 642 small
+pairs normal Open declined, its fallback succeeded and forced Open succeeded.
+Both variants reached Open for mark-17, reverse-35, straddle and skip.
+EOB as symbol 50 or 51 gave end bit 306 or 309 respectively.
 
 ## Separating witnesses
 
@@ -99,7 +113,10 @@ They do not assert that Rust makes the corresponding mistake.
   singleton. Both residual width-eight fragments remain thick. Keeping
   only originally thin runs gives zero survivors. Reclassifying fragments
   gives 17. Here the surviving row is **8**, its rank **0**. After RLE1
-  this block produces 209 A bytes.
+  this block produces 209 A bytes. [Audit.admission](Admission.lean) proves
+  the actual RankGaps.count formula indexes the primary in the strictly
+  ordered retained rows for **every** threshold and in-bounds primary.
+  Conversely its mark is out of range on every out-of-bounds primary.
 * **Empty words.** Even one retained A gives two distinct terminal nodes
   of width one carrying empty words in the auxiliary exchange. Its sealed
   excursion is empty. Appending the retained A gives the actual edge.
@@ -118,13 +135,27 @@ They do not assert that Rust makes the corresponding mistake.
   even with the correct edge labels. Actual Ψ swaps, giving AB. The wiring
   page's inverse identities apply to their own coordinate system. The queue
   converts back to domain rank. Successor bijectivity alone is insufficient.
+  The same BA has two literal successors in descending order, across
+  different F buckets. The same-bucket hypothesis in LiteralMonotone
+  is essential to the page's no-descent statement.
 * **Queue order.** ABA with all rows kept and origin 0 has A ranks [0,2].
   Reversing ties preserves counts and bijection but changes AAA to ABA.
   A 16-bit rank alone cannot distinguish 0 from 65536. The allowable
   sparse sequence [0,131073] has increasing lows [0,1] despite skipping
   an entire epoch. Cuts [0,1,1,2] recover both. Audit.epoch requires
-  correct cuts, including equality at a fence. A synthetically sparse
-  queue is not a claim about which Rust admission gate will run.
+  correct cuts, including equality at a fence. Audit.fifo proves the flat
+  queue builder pairs every retained byte with its domain rank, in order.
+  This is distinct from reconstructing a stored low half.
+* **Real queue boundaries.** In `skip`, B (A^16 C^16)^4096 B C has all rows
+  kept and exactly those two B ranks. The 117,064-row orbit from 0 visits
+  both. In `straddle`, take the first 65,535 letters of (B^16 C^16)^2048
+  and append AA. The A run crosses the fence, and both A ranks are on the
+  737-row orbit from 65,535. The correct expanded lengths are 659,773 and
+  234,820 respectively. Rust and bzip2 agree byte for byte. The shipped
+  outq.rs uses 1,008 usable ranks with stride 1,024. The Pass 1 page's
+  512 refers to another layout. The cap-128 case tests a maximal run
+  stored as 127+1. Treating that final record in isolation would
+  incorrectly keep its last row in addition to primary zero.
 * **Concatenation.** BAA, origin 1, retained set {1}, reads ABA. Reversing
   the joined words gives BAA. This is an abstract mask. At threshold 16
   use B^17 A^18, origin 0, which keeps only row 0. The correct text is
@@ -169,6 +200,15 @@ They do not assert that Rust makes the corresponding mistake.
   stream succeeds under Python's trailing-garbage policy but Rust returns
   TrailingData. The direct library call stops after A on concatenated A,B.
   Rust and Python return AB. State the policy before claiming equivalence.
+* **Error order.** Corrupt B's block CRC after a correct A. Within one
+  stream Rust reports block 1 at bit 208. As two streams it reports
+  block 1 at bit 320. Python bz2 returns just A in that latter case.
+  Direct libbz2 on the second stream returns −4 and bzip2 -dc exits 2
+  on the concatenation. With two bad blocks Rust reports block 0 at bit
+  32. The probe checks the whole Error value on all rejected fixtures
+  across serial, parallel and decode_direct_within at limits 0, 1 and
+  1024. Zero skips the attempt. A parallel worker's earliest completion
+  cannot replace the earliest input failure.
 * **Speculation.** In the 152-byte nested fixture, bits [950,1126) are a
   real, separately CRC-valid one-byte block inside the outer Huffman payload.
   decode_blocks returns A there. Whole decoding emits 27 bytes starting

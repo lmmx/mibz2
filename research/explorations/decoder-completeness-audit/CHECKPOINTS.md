@@ -61,10 +61,57 @@ under `research/lean-bzip2-`.
 | rle1-crc, backend-rle1-crc, interval-rle-settlement | Require exact count consumption at seams, dangling quartet rejection and clipping before settlement. Separate correctly computing a checksum from inferring the bytes from it. |
 | parallel-streams, parallel-placement | Test the nested valid block, footer failure after writing, unequal lengths and rejection after an accepted prefix. List equality for preordered jobs alone does not suffice. |
 
-At 10:07 the exact query below returned no research refs. The frontend
+At 10:16 the exact query below returned no research refs. The frontend
 hold 3795cea16ade3ab8d62c89b9365fe3e44a3d29dd was live. I assigned no
 theorem credit to unpublished work.
 
 ```sh
 git ls-remote --heads origin 'refs/heads/research/lean-bzip2-*'
+```
+
+## Separate older witness branch
+
+At [7271eb73](https://github.com/lmmx/mibz2/blob/7271eb73d0847b17bae19adabd93345d6aa18ff1/research/lean-bwt/LeanBwt/Counterexample/Witnesses.lean)
+(20 December), I rebuilt SmallDec and Witnesses over the baseline library.
+This branch is separate from both the baseline and the concurrent decoder.
+The useful `walkOrbit_periodic_eq` is stronger than an image-only repetition
+rule. It covers partial laps for any map with a positive return p ≤ n.
+Still show that the reported p really returns to the mark. The name
+`cycleCover_gap_witness` denotes the arithmetic proposition
+`2 * 4 = 8 ∧ 2 < 4`. It does not construct a cover.
+
+The line 313 description of `unrleScalar` suggests a scalar decoder. Outside
+the clean domain it discards the repeated quartet and the count, emitting
+nothing. The theorem `unrle_clean_eq` on clean lists remains correct. These
+two kernel checks at the first possible complete run distinguish it from
+the settlement model and both shipped decoders (fixture count-0).
+
+From the repository root after run.sh, on Linux with GNU cp
+
+```sh
+git fetch --no-tags origin 7271eb73d0847b17bae19adabd93345d6aa18ff1
+(
+set -eu
+cd research/lean-bwt
+dir=$(mktemp -d)
+trap 'rm -rf "$dir"' EXIT
+mkdir -p "$dir/LeanBwt/Counterexample"
+cp -as "$PWD/.lake/build/lib/lean/LeanBwt/." "$dir/LeanBwt/"
+export LEAN_PATH="$dir:$(lake env printenv LEAN_PATH)"
+for f in SmallDec Witnesses; do
+  base="$dir/LeanBwt/Counterexample/$f"
+  git show "7271eb73:research/lean-bwt/LeanBwt/Counterexample/$f.lean" >"$base.lean"
+  lean -R "$dir" -o "$base.olean" "$base.lean"
+done
+cat >"$dir/probe.lean" <<'LEAN'
+import LeanBwt.Counterexample.Witnesses
+import LeanBwt.Observability.ChaseSpelling
+open LeanBwt.Counterexample LeanBwt.Observability
+example : unrleScalar 1 [65,65,65,65,0] = some [] := by decide +kernel
+example : unrleList [65,65,65,65,0] = some [65,65,65,65] := by decide +kernel
+#print axioms LeanBwt.Counterexample.walkOrbit_periodic_eq
+#print axioms LeanBwt.Counterexample.unrle_clean_eq
+LEAN
+lean "$dir/probe.lean"
+)
 ```

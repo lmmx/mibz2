@@ -4,6 +4,19 @@ fn main() {
     let mut data = Vec::new();
     io::stdin().read_to_end(&mut data).unwrap();
     let result = match std::env::args().nth(1).as_deref() {
+        Some("recover") => {
+            let expected = mibz2::decode(&data).unwrap_err();
+            assert_eq!(mibz2::decode_parallel(&data, 2).unwrap_err(), expected);
+            for limit in [0, 1, 1024] {
+                let got = mibz2::placed::contiguous::decode_direct_within(&data, 2, 1, limit);
+                assert_eq!(got.unwrap_err(), expected);
+            }
+            println!(
+                "{:?} {:?} {:?}",
+                expected.block, expected.bit, expected.kind
+            );
+            return;
+        }
         Some("range") => {
             let mut out = Vec::new();
             let arg = |n| std::env::args().nth(n).unwrap().parse::<u64>().unwrap();
