@@ -1,8 +1,12 @@
-//! usage: check fill FILE BLOCKS EVERY | fill made CASES SEED | fill edges | admit FILE BLOCKS EVERY | admit made CASES SEED
+//! usage: check fill FILE BLOCKS EVERY | fill made CASES SEED | fill edges | fill seams CASES SEED | fill most
+//!        check admit FILE BLOCKS EVERY | admit made CASES SEED | admit seams CASES SEED
+//!        check fours FILE BLOCKS EVERY | fours made CASES SEED
 //!
-//! `fill`: this fill against the shipped one, bit for bit. `admit`: the count and the bound against the shipped scan.
-use cfe_ordinary::{admit, rows};
-use mibz2::cfe::{cap, scans, within_cap, Records, Syms};
+//! `fill`: this fill against the shipped one, bit for bit; `seams` and `most` against a table written one entry at a time. `admit`: the count
+//! and the bound against the shipped scan, for `seams` against one written again here too. `fours`: the list against the shipped scan
+//! and its scalar loop.
+use cfe_ordinary::{admit, fours, rows};
+use mibz2::cfe::{cap, find_runs, find_runs_from, scans, within_cap, Records, Syms};
 
 struct Rnd(u64);
 impl Rnd {
@@ -44,6 +48,150 @@ fn blocks(file: &str, list: &str, every: usize, mut f: impl FnMut(u64, Syms)) {
         let x: Vec<u64> = l.split_whitespace().map(|x| x.parse().unwrap()).collect();
         f(x[0], Syms::read(&d, x[2], x[1] as u32).unwrap());
     }
+}
+
+/// The table one entry at a time, with nothing of the decoder's
+fn plain_table(r: &[u16]) -> (Vec<u32>, [u32; 256]) {
+    let mut next = [0u32; 256];
+    for &x in r {
+        next[usize::from(x >> 8)] += u32::from(x & 255);
+    }
+    let mut sum = 0;
+    for x in &mut next {
+        (*x, sum) = (sum, sum + *x);
+    }
+    let first = next;
+    let mut t = Vec::with_capacity(sum as usize);
+    for &x in r {
+        let c = usize::from(x >> 8);
+        for _ in 0..x & 255 {
+            t.push(next[c] << 8 | c as u32);
+            next[c] += 1;
+        }
+    }
+    (t, first)
+}
+
+fn against_plain(r: &[u16], what: &str) {
+    let (t, next) = plain_table(r);
+    // (what the vector held before must not matter)
+    let mut out = vec![7; 3];
+    // SAFETY: records of 1 to 127 rows with their own sums; the CPU has AVX2
+    unsafe { rows::fill(r, t.len() as u32, next, &mut out) };
+    assert!(out == t, "{what} differs");
+}
+
+/// Records that steer where the turns of a tile end: `tiles` full tiles, each flushed at a row chosen here, with the record over the middle
+/// starting at a distance chosen here, then a last tile of any size
+fn seams(g: &mut Rnd) -> Vec<u16> {
+    let full = rows::ROWS as u64;
+    let bytes = [1, 2, 3, 256][g.below(4) as usize];
+    let mut r: Vec<u16> = Vec::new();
+    let mut at = 0;
+    for _ in 0..1 + g.below(3) {
+        // the last turn starts below `full` and takes `over` rows
+        let start = if g.below(3) == 0 { full - 1 } else { full - 1 - g.below(128) };
+        let over = [8, 8 * 127, 8 + g.below(8 * 127 - 7), 8 * 127 - 1][g.below(4) as usize].max(full - start);
+        let half = ((start + over) & !31) / 2;
+        let middle = half - [1, 127, 126, 8, 7, 9, 1 + g.below(127)][g.below(7) as usize];
+        let mut w: Vec<u64> = Vec::new();
+        let mut left = middle - at;
+        while left > 0 {
+            let most = [127, 4, 40][g.below(3) as usize];
+            w.push((1 + g.below(most)).min(left));
+            left -= w[w.len() - 1];
+        }
+        w.push((start - middle).min(127));
+        let mut left = start - middle - w[w.len() - 1];
+        // so many records that the turn ends at `start`
+        let mut more = left.div_ceil(100);
+        while more < left && !(r.len() + w.len() + more as usize).is_multiple_of(8) {
+            more += 1;
+        }
+        for k in (0..more).rev() {
+            w.push(if k == 0 { left } else { (left - k).min(100) });
+            left -= w[w.len() - 1];
+        }
+        let mut left = over;
+        for k in (0..8).rev() {
+            let least = left.saturating_sub(k * 127).max(1);
+            w.push(least + g.below((left - k).min(127) - least + 1));
+            left -= w[w.len() - 1];
+        }
+        for w in w {
+            r.push((255 - g.below(bytes) as u16) << 8 | w as u16);
+            at += w;
+            if at >= full && r.len().is_multiple_of(8) {
+                at &= 31;
+            }
+        }
+    }
+    for _ in 0..g.below(24) {
+        r.push((255 - g.below(bytes) as u16) << 8 | (1 + g.below(127)) as u16);
+    }
+    r
+}
+
+/// Open's scan written again from its description: maximal runs, then their sums. The totals of rows and strips.
+fn totals(r: &[u16], p: u32) -> (u32, usize) {
+    let mut runs: Vec<(u16, u32)> = Vec::new();
+    for &x in r {
+        match runs.last_mut() {
+            Some(y) if y.0 == x >> 8 => y.1 += u32::from(x & 255),
+            _ => runs.push((x >> 8, u32::from(x & 255))),
+        }
+    }
+    let (mut at, mut m, mut strips) = (0, 0, 0);
+    for (_, w) in runs {
+        if w <= 16 {
+            m += w;
+        } else if (at..at + w).contains(&p) {
+            m += 1;
+            strips += usize::from(p > at) + usize::from(p + 1 < at + w);
+        } else {
+            strips += 1;
+        }
+        at += w;
+    }
+    (m, strips)
+}
+
+/// RLE1's runs three ways
+#[derive(Default)]
+struct Fours {
+    list: Vec<(u32, u8, u8)>,
+    blocks: usize,
+    runs: usize,
+    bad: usize,
+}
+
+impl Fours {
+    fn one(&mut self, v: &[u8], what: &str) {
+        let (mut shipped, mut scalar) = (Vec::new(), Vec::new());
+        let ends = (find_runs(v, &mut shipped), find_runs_from(v, &mut scalar, 0));
+        self.list.clear();
+        // SAFETY: the CPU has AVX2, BMI1 and POPCNT
+        let from = unsafe { fours::find(v, &mut self.list) };
+        assert!(from + 70 > v.len(), "{what}: left too much");
+        let end = find_runs_from(v, &mut self.list, from);
+        // (what was found before an unfinished run is read too)
+        assert!((end, end) == ends && self.list == shipped && shipped == scalar, "{what} differs");
+        self.blocks += 1;
+        self.runs += scalar.len();
+        self.bad += usize::from(!end);
+    }
+}
+
+/// The inverted block, by the table and one step at a time
+fn inverted(r: &mut Records, p: u32) -> Vec<u8> {
+    let mut v = vec![0; r.n];
+    let t = r.fill();
+    let mut at = p as usize;
+    for x in v.iter_mut().rev() {
+        *x = t[at] as u8;
+        at = (t[at] >> 8) as usize;
+    }
+    v
 }
 
 /// Records of runs of the widths and bytes given
@@ -180,6 +328,110 @@ fn main() {
                     }
                 }
             }
+        }
+        ("fill", "seams") => {
+            let mut g = seed(3);
+            for case in 0..n(2) {
+                against_plain(&seams(&mut g), &format!("case {case}"));
+            }
+            #[cfg(feature = "checked")]
+            rows::SEEN.with_borrow(|s| {
+                let of = |f: fn(&(usize, usize, usize)) -> usize| {
+                    let v: std::collections::BTreeSet<usize> = s.iter().map(f).collect();
+                    format!("{} values from {} to {}", v.len(), v.first().unwrap(), v.last().unwrap())
+                };
+                println!("rows of a full tile: {}; left over: {}; middle to the record before it: {}", of(|x| x.0), of(|x| x.1), of(|x| x.2));
+            });
+            println!("{} cases the same", n(2));
+            return;
+        }
+        ("fill", "most") => {
+            for size in [900_000, 900_001, (1 << 20) - 1] {
+                for (bytes, w) in [(1, 127), (2, 127), (256, 127), (256, 1), (3, 5), (256, 12)] {
+                    let mut left: usize = size;
+                    let mut r: Vec<u16> = Vec::new();
+                    while left > 0 {
+                        r.push((255 - (r.len() % bytes) as u16) << 8 | left.min(w) as u16);
+                        left -= left.min(w);
+                    }
+                    against_plain(&r, &format!("{size} rows, {bytes} bytes, width {w}"));
+                }
+            }
+            println!("the largest blocks: the same");
+            return;
+        }
+        ("admit", "seams") => {
+            // so many records that they end about a vector or a sum of 1,024, runs cut at 127 across every one of them, and both caps within one of
+            // the totals
+            let mut g = seed(3);
+            let (mut cases, mut edge) = (0, 0);
+            for case in 0..n(2) {
+                let want = [case / 3 % 50, 1010 + case / 3 % 50, 2030 + case / 3 % 50][case % 3];
+                let mut runs: Vec<(u8, u32)> = Vec::new();
+                while cut(&runs).len() < want {
+                    let mut c = g.below(3) as u8 * 127;
+                    if runs.last().is_some_and(|x| x.0 == c) {
+                        c = c.wrapping_add(1);
+                    }
+                    let w = [1 + g.below(3), 15 + g.below(4), 126 + g.below(4), 253 + g.below(4), 127 * (1 + g.below(20)) + g.below(18)];
+                    runs.push((c, w[g.below(5) as usize].max(1) as u32));
+                }
+                let r = cut(&runs);
+                let size: u32 = runs.iter().map(|x| x.1).sum();
+                let places: Vec<u32> = if size < 700 { (0..size.max(1)).collect() } else { (0..60).map(|_| g.below(u64::from(size)) as u32).chain([0, size - 1]).collect() };
+                for p in places {
+                    let (m, strips) = totals(&r, p);
+                    for (dm, ds) in (0..9).map(|k| (k / 3 - 1, k % 3 - 1)) {
+                        let (cm, cs) = ((i64::from(m) + dm).max(0) as u32, (strips as i64 + ds).max(0) as usize);
+                        let want = m <= cm && strips <= cs;
+                        assert_eq!(want, within_cap(&r, p, cm, cs), "the two scans");
+                        // SAFETY: the CPU has AVX2
+                        let (count, over) = unsafe { (admit::count(&r, cm, cs), admit::surely_over(&r, cm)) };
+                        assert!(count.is_none_or(|x| x == want) && !(over && want), "case {case}, row {p}, caps {cm} and {cs}");
+                        cases += 1;
+                        edge += usize::from(count.is_none());
+                    }
+                }
+            }
+            println!("{cases} cases, none wrong; {edge} left to the scan");
+            return;
+        }
+        ("fours", kind) => {
+            let mut f = Fours::default();
+            if kind == "made" {
+                let mut g = seed(3);
+                for case in 0..n(2) {
+                    // about nothing, one window, a few, and one part of the list and two
+                    let size = [g.below(70), 60 + g.below(80), g.below(400), 3900 + g.below(200), 7900 + g.below(300)][case % 5] as usize;
+                    let bytes = 1 + g.below(4);
+                    let style = g.below(3);
+                    let mut v: Vec<u8> = Vec::new();
+                    while v.len() < size {
+                        let c = g.below(bytes) as u8;
+                        let k = match style {
+                            0 => [1, 3, 4, 5, 9, 1 + g.below(12)][g.below(6) as usize],
+                            1 => 1 + g.below(200),
+                            _ => 1,
+                        };
+                        v.extend(std::iter::repeat_n(c, k as usize));
+                    }
+                    v.truncate(size);
+                    // in a third of them the block ends in four equal bytes and no count
+                    if case % 3 == 0 && size > 4 {
+                        v[size - 4..].fill(9);
+                        v[size - 5] = 8;
+                    }
+                    f.one(&v.into_boxed_slice(), &format!("case {case}"));
+                }
+            } else {
+                let mut r = Records::default();
+                blocks(kind, &a[2], n(3), |i, s| {
+                    r.front(&s).unwrap();
+                    f.one(&inverted(&mut r, s.orig_ptr()), &format!("block {i}"));
+                });
+            }
+            println!("{:?}: {} the same, {} runs, {} of them ending in an unfinished one", &a[1..], f.blocks, f.runs, f.bad);
+            return;
         }
         ("fill", file) => blocks(file, &a[2], n(3), |i, s| {
             f.r.front(&s).unwrap();

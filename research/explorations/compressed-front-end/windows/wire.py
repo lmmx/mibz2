@@ -30,6 +30,10 @@ s = (here / "src/front.rs").read_text()
 s = re.sub(r"^//!.*\n", "", s, flags=re.M)
 s = s.replace('    #[cfg(feature = "parts")]\n    mibz2::cfe::mark(_id);\n', "")
 s = s.replace('if cfg!(feature = "plain")', "if false")
+s = s.replace('if cfg!(feature = "guards") { 4096 } else { 0 }', "0").replace('        #[cfg(not(feature = "guards"))]\n', "")
+s = re.sub(r'        #\[cfg\(feature = "guards"\)\]\n.*\n', "", s)
+s = re.sub(r'#\[cfg\(feature = "guards"\)\]\nimpl Front \{\n.*?\n\}\n\n', "", s, flags=re.S)
+assert "guards" not in re.sub(r"//.*", "", s), "what the tests' build adds is still there"
 s = "#![allow(missing_docs)]\n" + s + '''
 pub(crate) static TAKEN: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 '''

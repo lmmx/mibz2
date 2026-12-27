@@ -5941,7 +5941,7 @@ index 0000000000000000000000000000000000000000..a36c8dc34674ac89cdbdbbd1f0c90d41
 +    }
 +}
 diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
-index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced64534f8d 100644
+index cefdb6ad57cc01610e1ac970442b05785958887e..fd9950c5c29db6917ff88d772e846a0d01d512b7 100644
 --- a/src/placed/contiguous.rs
 +++ b/src/placed/contiguous.rs
 @@ -12,6 +12,7 @@ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
@@ -6022,7 +6022,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
      /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
      /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
      /// The column path transfers its scratch allocation to the same buffer.
-@@ -120,23 +169,34 @@ impl Decoder {
+@@ -120,23 +169,35 @@ impl Decoder {
          data: &[u8],
          bit: u64,
          level: u32,
@@ -6042,6 +6042,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
 -        else {
 -            return None;
 +        let by_lane = read.is_some();
++        let _ = full; // (unused where there is no rank front)
 +        let (b, end) = match read {
 +            Some(read) => read,
 +            None => {
@@ -6070,7 +6071,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
          let s = &mut self.scratch;
          #[cfg(feature = "out-scratch-flat")]
          if let Some(prog) = buf.program.as_mut() {
-@@ -147,7 +207,13 @@ impl Decoder {
+@@ -147,7 +208,13 @@ impl Decoder {
          let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
              #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
              if b.max_len >= 65_536 {
@@ -6085,7 +6086,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
                      if n >= 65_536 {
                          let program = buf.program.get_or_insert_with(Box::default);
                          if let Some(len) = s.inverse.try_program_ranks(
-@@ -158,14 +224,18 @@ impl Decoder {
+@@ -158,14 +225,18 @@ impl Decoder {
                              program,
                              k,
                          ) {
@@ -6106,7 +6107,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
                      }
                  }
              }
-@@ -180,9 +250,9 @@ impl Decoder {
+@@ -180,9 +251,9 @@ impl Decoder {
                      s.inverse
                          .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
                  {
@@ -6118,7 +6119,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
                          level,
                          len,
                          crc: b.crc,
-@@ -232,9 +302,9 @@ impl Decoder {
+@@ -232,9 +303,9 @@ impl Decoder {
              }
              rle::plan(&buf.pre, &mut buf.runs, k).ok()?
          };
@@ -6130,7 +6131,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
              level,
              len,
              crc: b.crc,
-@@ -315,12 +385,13 @@ impl Buffer {
+@@ -315,12 +386,13 @@ impl Buffer {
  }
  
  enum Work<'a> {
@@ -6147,7 +6148,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
      next: usize,
      /// Every earlier candidate has a unique, gapless destination from the
      /// start of the output. The finish jobs may run in any order.
-@@ -329,23 +400,40 @@ struct State<'a> {
+@@ -329,23 +401,40 @@ struct State<'a> {
      plans: Vec<Option<Plan>>,
      pending: Vec<Option<Buffer>>,
      free: Vec<Buffer>,
@@ -6190,7 +6191,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
      /// A ready finish takes precedence. When a long inversion holds the
      /// prefix, other workers can still plan up to a fixed window ahead.
      fn take(&self) -> Option<Work<'a>> {
-@@ -367,12 +455,12 @@ impl<'a> Pool<'a> {
+@@ -367,12 +456,12 @@ impl<'a> Pool<'a> {
                  st.tail = tail;
                  st.front += 1;
                  self.moved.notify_all();
@@ -6208,7 +6209,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
              }
              st = self.moved.wait(st).unwrap();
          }
-@@ -388,20 +476,48 @@ impl<'a> Pool<'a> {
+@@ -388,20 +477,48 @@ impl<'a> Pool<'a> {
      ) -> Option<()> {
          while let Some(job) = self.take() {
              match job {
@@ -6266,7 +6267,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
                  }
              }
          }
-@@ -466,6 +582,7 @@ impl State<'static> {
+@@ -466,6 +583,7 @@ impl State<'static> {
              plans: vec![None; count],
              pending: (0..count).map(|_| None).collect(),
              free: Vec::new(),
@@ -6274,7 +6275,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
              failed: false,
              need: 0,
          }
-@@ -483,6 +600,7 @@ impl State<'_> {
+@@ -483,6 +601,7 @@ impl State<'_> {
              plans: self.plans,
              pending: self.pending,
              free: self.free,
@@ -6282,7 +6283,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
              failed: self.failed,
              need: 0,
          }
-@@ -493,6 +611,7 @@ struct Decode<'a> {
+@@ -493,6 +612,7 @@ struct Decode<'a> {
      data: &'a [u8],
      bits: &'a [u64],
      levels: Vec<u32>,
@@ -6290,7 +6291,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
      decoders: Vec<Decoder>,
      k: Kernels,
  }
-@@ -513,12 +632,22 @@ impl<'a> Decode<'a> {
+@@ -513,12 +633,22 @@ impl<'a> Decode<'a> {
                  level
              })
              .collect();
@@ -6314,7 +6315,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
          })
      }
  
-@@ -527,6 +656,8 @@ impl<'a> Decode<'a> {
+@@ -527,6 +657,8 @@ impl<'a> Decode<'a> {
              state: Mutex::new(state),
              moved: Condvar::new(),
              window: self.decoders.len() * WINDOW_PER_WORKER,
@@ -6323,7 +6324,7 @@ index cefdb6ad57cc01610e1ac970442b05785958887e..eb675f372ccbeecda83fcb4b57e09ced
          };
          let run = |decoder: &mut Decoder| {
              // Wake every waiter even when a speculative parse panics. No
-@@ -1012,6 +1143,9 @@ mod pooled_contiguous_tests {
+@@ -1012,6 +1144,9 @@ mod pooled_contiguous_tests {
      }
  }
  

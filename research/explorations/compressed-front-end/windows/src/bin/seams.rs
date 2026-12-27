@@ -271,16 +271,18 @@ impl Test {
     }
 
     fn anything(&mut self) {
-        for c in 0..6000 {
+        for c in 0..20_000 {
             let seq: [u8; 256] = std::array::from_fn(|_| self.n(256) as u8);
             let n = [self.n(300), 2048 - 3 + self.n(6), 2208 - 3 + self.n(6), 4096 + self.n(200), self.n(9000), 16384 + self.n(3)][self.n(6)];
-            let mode = self.n(5);
+            // (5: one symbol throughout, most often past a small alphabet)
+            let (mode, one) = (self.n(6), self.n(256) as u8);
             let v: Vec<u8> = (0..n)
                 .map(|_| match mode {
                     0 => self.n(256) as u8,
                     1 => 255,
                     2 => 2 + self.n(254) as u8,
                     3 => [254, 255, 2, 65, 64, 66][self.n(6)],
+                    5 if self.n(400) != 0 => one,
                     _ if self.n(3) == 0 => self.n(2) as u8,
                     _ => self.n(256) as u8,
                 })
@@ -294,7 +296,7 @@ impl Test {
             if self.n(2) == 0 {
                 w = (0..n).filter(|&i| v[i] == 255).map(|i| i as u32).collect();
             }
-            let (eob, max) = (self.n(400) as u16, [1 + self.n(20_000), 900_000, 0, 4 << 20][self.n(4)]);
+            let (eob, max) = (if self.n(2) == 0 { self.n(400) } else { self.n(140) } as u16, [1 + self.n(20_000), 900_000, 0, 4 << 20][self.n(4)]);
             self.go(&Made { v, w }, &seq, eob, max, false, &|| format!("case {c}: mode {mode}, end of block {eob}, {n} symbols, bound {max}"));
         }
     }

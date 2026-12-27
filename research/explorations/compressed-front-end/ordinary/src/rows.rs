@@ -6,9 +6,10 @@
 
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
+use std::mem::MaybeUninit;
 
 /// Rows gathered in the tile before a pass over it
-const ROWS: usize = 2048;
+pub const ROWS: usize = 2048;
 /// Rows of one step of that pass
 const STEP: usize = 32;
 /// Records of one step of the gathering
@@ -63,6 +64,20 @@ unsafe fn last_of(y: __m256i, last: __m256i) -> __m256i {
     x
 }
 
+/// The bounds the text beside the code claims, asserted where the crate is built with `checked` (`check fill seams`)
+macro_rules! holds {
+    ($($x:tt)*) => {
+        if cfg!(feature = "checked") {
+            assert!($($x)*);
+        }
+    };
+}
+#[cfg(feature = "checked")]
+thread_local! {
+    /// What the full tiles were like: rows done, rows left over, distance from the middle back to the record before it
+    pub static SEEN: std::cell::RefCell<std::collections::BTreeSet<(usize, usize, usize)>> = const { std::cell::RefCell::new(std::collections::BTreeSet::new()) };
+}
+
 /// `p` in a register of its own: an address without an index takes one slot in every instruction, and a store to it can use the third
 /// address port
 #[cfg(target_arch = "x86_64")]
@@ -87,14 +102,20 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
     tt.clear();
     tt.reserve(n as usize + 8);
     let mut out = tt.as_mut_ptr();
+    let (first, room) = (out, n as usize + 8);
     for (c, v) in next.iter_mut().enumerate() {
         *v = *v << 8 | c as u32;
     }
     let next = next.as_mut_ptr();
-    let mut tile = Tile([NONE; ROOM]);
-    let tile = own(tile.0.as_mut_ptr());
-
     let none = _mm256_set1_epi32(NONE as i32);
+    // (written here once; `Tile([NONE; ROOM])` is built elsewhere on the stack and copied)
+    let mut tile = MaybeUninit::<Tile>::uninit();
+    let tile = own(tile.as_mut_ptr().cast::<u32>());
+    const { assert!(ROOM % 8 == 0) };
+    for at in (0..ROOM).step_by(8) {
+        _mm256_store_si256(tile.add(at).cast(), none);
+    }
+
     let last = _mm256_set1_epi32(7);
     let nearest = NEAREST.0.as_ptr().cast::<u8>();
     let (one, two) = (_mm256_set1_epi32(8 << 8), _mm256_set1_epi32(16 << 8));
@@ -112,6 +133,8 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
         ($k:expr) => {{
             let w = *rec.add($k).cast::<u8>() as u32;
             let c = *rec.add($k).cast::<u8>().add(1) as usize;
+            holds!(rec.add($k) < end && (1..=CAP).contains(&(w as usize)));
+            holds!(at >= tile && at < tile.add(ROOM) && *at == NONE);
             let v = *next.add(c);
             *at = v;
             at = own(at.add(w as usize));
@@ -121,6 +144,8 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
     // eight rows: `at` in the tile, their entries to `to`
     macro_rules! eight {
         ($at:expr, $to:expr, $rows:expr, $carry:expr) => {{
+            holds!($at >= tile && $at.add(8) <= tile.add(ROOM) && ($at.offset_from(tile) as usize).is_multiple_of(8));
+            holds!($to >= first && $to.offset_from(first) as usize + 8 <= room);
             let at = $at.cast::<__m256i>();
             let t = _mm256_sub_epi32($rows, _mm256_load_si256(at));
             let empty = _mm256_movemask_ps(_mm256_castsi256_ps(t)) as u32 as usize;
@@ -153,6 +178,7 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
         let half = whole / 2;
         let mut before = half;
         let set = loop {
+            holds!(before >= 8);
             before -= 8;
             let t = _mm256_load_si256(tile.add(before).cast());
             let set = !_mm256_movemask_ps(_mm256_castsi256_ps(t)) & 255;
@@ -178,6 +204,12 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
         }
         carry = carry2;
         out = out.add(whole);
+        #[cfg(feature = "checked")]
+        {
+            let left = at.offset_from(tile) as usize - whole;
+            assert!(left < STEP && whole + STEP <= ROOM);
+            SEEN.with_borrow_mut(|s| s.insert((whole, left, half - before)));
+        }
         // the rows left over
         for k in 0..STEP / 8 {
             let from = tile.add(whole + 8 * k).cast::<__m256i>();
@@ -186,6 +218,7 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
             _mm256_store_si256(tile.add(8 * k).cast(), t);
         }
         at = at.sub(whole);
+        holds!((STEP..ROOM).all(|k| *tile.add(k) == NONE));
     }
     while rec < end {
         record!(0);
@@ -198,6 +231,7 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
         a = a.add(8);
         out = out.add(8);
     }
+    holds!(rec == end && out.offset_from(first) - a.offset_from(tile) + at.offset_from(tile) == n as isize);
     tt.set_len(n as usize);
 }
 

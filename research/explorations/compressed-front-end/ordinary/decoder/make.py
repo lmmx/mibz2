@@ -1,5 +1,5 @@
 """usage: make.py [REVISION]: two copies of the marked decoder under target/cfe-ordinary: `base`, whose code between the marks is the
-revision's own, and `changed`, where cargo features choose the changes of this directory (`once`, `count`, `bound`, `rows`)."""
+revision's own, and `changed`, where cargo features choose the changes of this directory (see change.py)."""
 import pathlib
 import shutil
 import subprocess
@@ -158,6 +158,14 @@ p.write_text(t.replace(a, '''    static ROUTE: AtomicU32 = AtomicU32::new(0);
     pub fn cap(records: usize, n: usize, p: u32) -> Option<(u32, usize)> {
         crate::open::OpenCells::cap(records, n, p).map(|c| (c.m, c.strips))
     }
+    /// `rle::find_runs`: RLE1's runs in an inverted block, and whether it ends well
+    pub fn find_runs(rle: &[u8], runs: &mut Vec<(u32, u8, u8)>) -> bool {
+        crate::rle::find_runs(rle, runs, crate::Kernels::detect()).is_ok()
+    }
+    /// The same by its scalar loop, from the place `from` on, after what `runs` holds
+    pub fn find_runs_from(rle: &[u8], runs: &mut Vec<(u32, u8, u8)>, from: usize) -> bool {
+        crate::rle::find_runs_scalar(rle, runs, from).is_ok()
+    }
     /// Whether the shipped routes scan the records of such a block
     pub fn scans(records: usize, n: usize, p: u32) -> bool {
         cap(records, n, p).is_some_and(|c| c.0 != u32::MAX) && !crate::cells::lazy_counts_admit(records, n)
@@ -177,6 +185,7 @@ edit(base, "lib.rs", [
             }
 """, 1),
 ])
+edit(base, "rle.rs", [("\nfn find_runs_scalar(", "\npub(crate) fn find_runs_scalar(", 1)])
 p = base / "src/runs.rs"
 t = p.read_text()
 a = "unsafe fn fill_avx2_trusted(runs: &[u16]"
@@ -250,6 +259,52 @@ fn main() {
                 d[(b / 8) as usize] ^= 128 >> (b % 8);
             }
         }
+    }
+}
+''')
+(base / "examples/api.rs").write_text('''//! usage: api FILE [HURT SEED]: every public way to decode a whole file: length and hash of its bytes, or the error and where it came;
+//! with HURT, for that many copies of the file with one bit turned over
+use std::hash::Hasher;
+use std::io::Read;
+
+fn show(tag: &str, r: Result<Vec<u8>, String>) {
+    match r {
+        Ok(v) => {
+            let mut h = std::hash::DefaultHasher::new();
+            h.write(&v);
+            println!("{tag} len {} hash {:016x}", v.len(), h.finish());
+        }
+        Err(e) => println!("{tag} error {e}"),
+    }
+}
+
+fn all(tag: &str, d: &[u8]) {
+    show(&format!("{tag} decode"), mibz2::decode(d).map_err(|e| format!("{e:?}")));
+    for t in [1, 2, 3, 5] {
+        show(&format!("{tag} parallel {t}"), mibz2::decode_parallel(d, t).map_err(|e| format!("{e:?}")));
+    }
+    show(&format!("{tag} whole"), mibz2::placed::contiguous::decode_whole(d, 2, 2).map(|x| x.0).map_err(|e| format!("{e:?}")));
+    let mut v = Vec::new();
+    let r = mibz2::BzReader::new(d).read_to_end(&mut v).map(|_| ()).map_err(|e| format!("{e:?} after {}", v.len()));
+    show(&format!("{tag} reader"), r.map(|()| v));
+}
+
+fn main() {
+    let a: Vec<String> = std::env::args().skip(1).collect();
+    let mut d = std::fs::read(&a[0]).unwrap();
+    let hurt: u64 = a.get(1).map_or(0, |x| x.parse().unwrap());
+    let mut x: u64 = 0x1234_5678_9ABC_DEF1 ^ a.get(2).map_or(0, |x| x.parse().unwrap());
+    if hurt == 0 {
+        all("0", &d);
+    }
+    for h in 0..hurt {
+        x ^= x << 13;
+        x ^= x >> 7;
+        x ^= x << 17;
+        let b = 32 + (x >> 9) % (d.len() as u64 * 8 - 32);
+        d[(b / 8) as usize] ^= 128 >> (b % 8);
+        all(&format!("{h} bit {b}"), &d);
+        d[(b / 8) as usize] ^= 128 >> (b % 8);
     }
 }
 ''')

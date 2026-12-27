@@ -4,6 +4,10 @@ version = "0.0.0"
 edition = "2021"
 publish = false
 
+[features]
+# assert in `rows::fill` the bounds its text claims
+checked = []
+
 [dependencies]
 # the copy `decoder/make.py` writes
 mibz2 = { path = "../../../../target/cfe-ordinary/base" }

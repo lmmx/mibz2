@@ -17,7 +17,7 @@ and `../prices/J-protocol.md`. **Nothing here was timed, and no price here is a 
 The kernels are read from their own directories when `make.py` runs, so a repair made there arrives by running it again. It stops
 if any place that it edits is not found. `patches/digests.json` has the SHA-256 of each source tree (as `identity` in the constructor
 comparison's `i9/arms.py` computes it), of each kernel file and of each file here. The two changes in `../pending` were tried by `--kernels`: the
-tree compiles with them. **Only their part under `kern/`, `lanes/` and `tables/` is still to be applied**; the part of
+tree compiles with them and its own tests pass. **Only their part under `kern/`, `lanes/` and `tables/` is still to be applied**; the part of
 `integrated.patch` under `join/` is in these files already.
 
 `make.py` changes two things in its copy of `dense.rs` unless the kernel has them:
@@ -48,8 +48,9 @@ unfinished block is given its place in the output. A panic, or a block that cann
 **The window.** Where a writer flushes, a tiny block follows most full ones. 40 candidates are then 20 full blocks, one pair a
 worker, and in a simulation of the pool's order (`tests/order.py`) workers waited where they do not today. So a tiny block right
 behind a full one does not count for the window. Its buffers are kept apart from the full blocks', or they would all grow to
-a full block's size. Every other tiny block counts as before, because few bits can hold many bytes. With a file made to get the most out
-of this (full blocks alternating with blocks of 19,000 or 63,000 bits that hold 890,000 bytes) the peak was at most 3.3% above stock.
+a full block's size. Every other tiny block counts as before, because few bits can hold many bytes. With two files made to get the most out
+of this (full blocks alternating with blocks of 19,000 or 63,000 bits that hold 890,000 bytes; two runs each at 4 and at 10 workers) the highest
+peak was at most 0.5% above stock's highest.
 
 **Tiny blocks go by one lane** if the file has a full block at all. That is somewhat dearer than the shipped reader. Adding tiny block
 74 between Wikidata's blocks 73 and 75 costs 7.5 k model cycles before the constructor in the joined tree and 4.9 k in the base, of which Huffman 5.6 k and
@@ -80,4 +81,93 @@ once and leaves chunk 0 unused, so chunk numbers differ and somewhat more chunks
 and is a little shorter. The queues and strips are swapped, not copied. Links, one or two cuts of 1 KB and three tables of 1 KB are copied, 4 to 7
 KB a block; that is inside the front's price below and was not priced apart.
 
-@@RESULTS@@
+## Results
+
+Run on a shared virtual machine that is not the target, on trees `4c1f45b8…` (J) and `64c70275…` (J1). The final trees, `49d86c4a…` and
+`1cf773be…` in `patches/digests.json`, have one statement more, against a warning where the feature `front-ranks` is off. It makes no code: the
+release programs of both pairs of trees have the same machine code, byte for byte, and differ in line numbers.
+
+**Same as stock.** Each comparison is with the stock source built the same way, by the direct route (which also shows whether the
+fallback was used) and by the public one. Zero lines differ in all of these:
+
+| what | J | J1 | J on b2v9 | J on LB64 |
+|---|---|---|---|---|
+| whole files: Wikidata, joined twice and four times, h06, the eight of `corpora/other`, 12 files of mixed levels, 30 small ones | 540 cases, at 1, 2, 3, 4 and 10 threads | 454 | 454 | 454 |
+| damaged files (`run.py damage`) | 5,000 | 1,000 | 1,000 | 1,000 |
+| made blocks in files with right checksums (`made_files.py`) | 1,064 lines, 528 of them bytes | the same | the same | the same |
+
+J1 and the two compositions ran the whole files at fewer thread counts, and without the joined Wikidata files, `records` and `random`.
+
+**`../counterexamples/whole.py` shows less than it seems to.** It writes 0 for every checksum and leaves zeros after a made block, so all 1,592
+lines are errors, also for the file of sound blocks only. The shipped decoder reports those errors after the attempt has failed, so they
+would be the same whatever the lanes did. Its "0 differ", which these builds also give, says that nothing crashed. `tests/made_files.py`
+sets the checksums and cuts the blocks at their last bit; 12 of the 22 made blocks are then sound, and it fails if they do not decode.
+
+**The crate's tests.** Library: 379 of 379 pass on J, each test in a process of its own. On stock 357 of 358 passed and one, `room_walk_crafted_permutations`, was
+stopped at 280 s; run again without that limit it passed. Integration tests (`--tests`): the 27 programs give 93 passed, 0 failed, 2 ignored on J and on stock.
+`cargo test --test '*'` was not used: one test there needs a feature that is off.
+
+**Own tests**: 21, all pass, also with the pending kernels. `tests/faults.py` plants 14 faults: 12 fail the test that is meant for them,
+one (the rest of a claim dropped) makes the pool wait for ever, as it should, and one has its place only in the pending tables. A
+fault that no test sees: a block that a lane has read is read again by the shipped reader. Output stays right and work is lost; only the counts show it.
+
+**Memory checker**: valgrind's memcheck on five small files, 60 damaged ones and four of the made ones: no errors. It cannot see an overrun
+that stays inside a buffer.
+
+**Which way the blocks went** (`run.py census`, one worker):
+
+| file | pairs | alone | tiny | all 256 values | dense front took | not admitted | declined | constructor took |
+|---|---|---|---|---|---|---|---|---|
+| Wikidata | 116 | 1 | 198 | 0 | 232 | 0 | 1 | 232 |
+| h06 | 68 | 0 | 6 | 0 | 136 | 0 | 0 | 136 |
+| cargo | 2 | 1 | 0 | 34 | 3 | 1 | 1 | 3 |
+| rustc | 11 | 0 | 0 | 148 | 21 | 0 | 1 | 20 |
+| text | 26 | 0 | 0 | 0 | 0 | 51 | 1 | 0 |
+
+With ten workers Wikidata has 106 pairs and 21 alone (it varies from run to run). What the constructor reads was the same as the shipped front's for every block that the
+dense front took, 100 made blocks and 155 blocks of 300 damaged files among them.
+
+**Memory**, most bytes allocated at once beside the input, five runs each (one worker: one run), stock against J:
+
+| file | 1 worker | 4 workers | 10 workers |
+|---|---|---|---|
+| Wikidata | +0.9% | +1.5% | +2.1% |
+| Wikidata four times | +0.3% | +0.9% | +1.4% |
+| h06 | +0.6% | +0.9% | +0.4% |
+| text | +2.8% | +3.5% | +3.6% |
+| cargo | +2.3% | +2.4% | -0.9% |
+| rustc | +1.7% | +2.5% | +0.3% |
+| records | 0 | 0 | +0.7% |
+| random | 0 | -0.1% | -0.1% |
+
+These are medians. The peak depends on how the threads fall: J's highest run against stock's lowest is above 5% for text (8.2% at 4
+workers, 6.0% at 10) and cargo (12.1% at 4, where stock's own runs are 7% apart). The output is in both numbers; it is most of them.
+
+A worker keeps: two rooms of 7 tables and 18,003 selectors (240,792 bytes each), the dense front's state (37,504 bytes), the table builder's
+scratch (16,512 bytes), 3,584 bytes for the rest, and two buffers for symbols, as long as the blocks' symbols. One plan more is in work while a pair is.
+
+## Model prices
+
+In thousands of model cycles for both blocks of a pair, from `../sim` with the marks of `../shipped`. **They are not measurements.**
+
+| | Wikidata 73+75, stock | J | h06 18+19, stock | J |
+|---|---|---|---|---|
+| Huffman | 1,281 | 567 | 2,479 | 1,151 |
+| front | 1,539 | 811 | 2,782 | 1,602 |
+| both | 2,820 | 1,378 | 5,261 | 2,753 |
+| constructor | 3,302 | 3,305 | - | - |
+| finish | 1,506 | 1,501 | - | - |
+| all | 7,629 | 6,183 | - | - |
+| instructions, Huffman and front | 7,782 | 4,104 | 14,708 | 7,658 |
+
+The forecast for 73+75 was 1,400 (1,370 to 1,490). For h06 it was a mean of 1,290 a block over all blocks; this pair has 1,376 and saves 1,254 a block
+(forecast 1,050 to 1,300). These are pairs in a warm process. A process's first pair saves less: 1,470 for Wikidata's 69+71 and 1,979 for h06's
+16+17, against 2,508 for 18+19. The constructor and the finish of the h06 pair ran but were not traced.
+
+## What is open
+
+- The kernels in `../pending` (smaller tables, one register less) are not in this tree. With them it compiles and the 21 tests pass; nothing else was run.
+- Only one compiler (1.99.1) and one target were at hand. That 1.80 builds it is by reading; the way without lanes was compiled with
+  the feature `front-ranks` off and with `--cfg miri`, not for Windows, macOS or ARM.
+- Assembly bodies were read against their invariants and run under the memory checker, not proved. An independent review is still due.
+- Two builds of the same version linked into one program would define the lanes' two symbols twice: an error at link time.

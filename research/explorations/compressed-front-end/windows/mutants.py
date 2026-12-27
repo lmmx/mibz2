@@ -41,11 +41,12 @@ MUTANTS = [
     ("a window's widths in the order of the literals", "s[k % 16 / 4][k / 16 * 16", "s[k % 16 / 4 ^ 1][k / 16 * 16"),
     ("the structure's first pass a step short", '            first!("96", "12"),\n', ""),
     # these for `seams`
+    ("the pack's length without a sign", '"jl 5f",', '"jb 5f",', '"jge 4b",', '"jae 4b",'),
     ("symbols read past their end", "if left >= CHUNK + OVER {", "if left >= CHUNK + 64 {"),
     ("a chunk's masks past their array", "let turns = n.div_ceil(64) * 2;", "let turns = n.div_ceil(64) * 2 + 2;"),
     ("records past their buffer", "b.max_len / CAP as usize + 2 + 2 * W + 32", "b.max_len / CAP as usize"),
 ]
-MEMORY = 3
+MEMORY = 4
 first = int(sys.argv[1]) if len(sys.argv) > 1 else 0
 last = int(sys.argv[2]) if len(sys.argv) > 2 else len(MUTANTS)
 shutil.copytree(here, to, dirs_exist_ok=True)
@@ -67,9 +68,12 @@ def run(*command):
         return subprocess.CompletedProcess(command, "time", "", "")
 
 
-for i, (name, a, b) in list(enumerate(MUTANTS))[first:last]:
-    assert source.count(a) == 1, (name, source.count(a))
-    (to / "src/front.rs").write_text(source.replace(a, b))
+for i, (name, *changes) in list(enumerate(MUTANTS))[first:last]:
+    changed = source
+    for a, b in zip(changes[::2], changes[1::2]):
+        assert changed.count(a) == 1, (name, changed.count(a))
+        changed = changed.replace(a, b)
+    (to / "src/front.rs").write_text(changed)
     if i < len(MUTANTS) - MEMORY:
         bin = build("build-mutant")
         runs = [("made", run(bin / "made", 1280, 5)), ("cargo", run(bin / "check", root / "corpora/other/cargo.bz2", root / "target/cfe/cargo.blocks", 30))]

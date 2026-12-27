@@ -2,7 +2,7 @@
 //! The kernel against the shipped front on blocks made here, for what files hold rarely. Every alphabet of 1 to 256 bytes comes up in 288
 //! cases, the sizes where the kernel changes more often. Ranks crowd at the places where the kernel's arithmetic turns and at the last positions;
 //! runs go up to 21 run symbols and past them; blocks open with a long run, end inside a window, a batch or a run, and pass their bound.
-//! Before them a few fixed blocks with symbol 256's places out of order.
+//! Before them a few fixed blocks: symbol 256's places out of order, one long run about the ends of windows and batches.
 use cfe_windows::{Pair, Rnd};
 use mibz2::cfe::block;
 
@@ -19,6 +19,25 @@ fn main() {
         let seq = std::array::from_fn(|x| x as u8);
         assert!(p.compare(&block(v.clone(), vec![i, k], seq, 257, 900_000), &|| format!("case of symbol 256 at {i} and {k}")));
         p.compare(&block(v, vec![k, i], seq, 257, 900_000), &|| format!("case of symbol 256 at {i} and {k}, changed over"));
+    }
+    // One run over 127 rows, or two, at the literals about the ends of windows and batches; without other runs, so that chunks of symbols end where
+    // batches do, and with some, so that a batch hands what it has too much to the next
+    for lits in [1, 64, 2048, 2049, 4096, 4097, 5000] {
+        for at in [0, 63, 64, 1791, 1792, 2046, 2047, 2048, 2049, 4095, 4096] {
+            for (next, short) in [(false, 5000), (true, 5000), (false, 10), (true, 10)] {
+                let mut v = Vec::new();
+                for i in 0..lits {
+                    v.push(2 + (i * 7 % 199) as u8);
+                    if i == at || next && i == at + 1 {
+                        v.extend([1, 0, 0, 1, 0, 0, 1]);
+                    } else if i % short == 3 {
+                        v.push(1);
+                    }
+                }
+                let seq = std::array::from_fn(|x| x as u8);
+                assert!(p.compare(&block(v, Vec::new(), seq, 201, 900_000), &|| format!("case of a long run at {at} of {lits}")));
+            }
+        }
     }
     for case in 0..cases {
         let bytes = if case % 9 == 8 { [256, 193, 256, 192, 255, 241][case / 9 % 6] } else { (case - case / 9) % 256 + 1 };

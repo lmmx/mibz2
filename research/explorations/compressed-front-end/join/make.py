@@ -532,6 +532,7 @@ PLAN = '''        level: u32,
         k: Kernels,
     ) -> Option<Plan> {
         let by_lane = read.is_some();
+        let _ = full; // (unused where there is no rank front)
         let (b, end) = match read {
             Some(read) => read,
             None => {

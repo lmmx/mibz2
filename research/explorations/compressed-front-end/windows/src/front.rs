@@ -1273,15 +1273,17 @@ macro_rules! turns {
             concat!("mov {rows}, qword ptr [{m} + ", at!(read), "]"),
             "sub {rows}, {moves}",
             "lea {moves}, [rip + {tables}]",
+            // (signed: places that no sound block has may all be past the list, and the pack's beginning with them, at 192 at most. Then nothing or
+            // 32 entries are gone over, inside the array.)
             "sub {rows}, 64",
-            "jb 5f",
+            "jl 5f",
             "4:",
             close_up_32!("0", "0 - 128"),
             close_up_32!("32", "128 - 128"),
             "add {code}, 256",
             "add {new}, 64",
             "sub {rows}, 64",
-            "jae 4b",
+            "jge 4b",
             "5:",
             "test {rows:l}, 32",
             "jz 6f",
@@ -1335,8 +1337,8 @@ macro_rules! pair {
 /// `i` and `turn.end` are multiples of 64, `i` under `end`, `end` at most `BATCH`; with `WOVEN` `turn.pairs` point into another batch's
 /// `v` and `t`, to 256 bytes each, or 512 with `INSIDE`. `la` is a multiple of 32, at most 256, and 192 without `TWO`. Every place that is read
 /// is under 256 + `W`, whatever the ranks: one class's are a byte, and two classes' have the ninth bit only with a low byte under 64. So what is
-/// read and written at places is inside the list and the marks. The pack reads `la + W` entries, a multiple of 32, and writes eight where
-/// at most those it has read have gone, so none past those. `turn.out` has room for 64 records a window, `turn.long` points to a list that
+/// read and written at places is inside the list and the marks. The pack reads to entry `la + W`, a multiple of 32, or 32 entries from one
+/// that is at most 192, and writes eight where at most those it has read have gone, so none past those. `turn.out` has room for 64 records a window, `turn.long` points to a list that
 /// ends with a literal past all. `stamp` is under 256 for every window, and no mark holds one of theirs.
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
