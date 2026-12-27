@@ -1,0 +1,43 @@
+{
+ "at": "2026-12-27T02:59:30Z",
+ "commit": "7837a5269a01e98986bf67f36c57e52b02f66729",
+ "components": {
+  "bench": "8416b5245d77a8e25a8defe14ff91523ee6589ab34257f820e75104a83d42b55",
+  "build": {
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "8fa28c7ad6e5e7e8e97c370c500cc3dfbb6ff9cb",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "80ee5279a4e3d0499516e81a0f30905a1eab0fd6",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "6f392f95c29e651cb5132ae1e5f78ff92be6350e",
+   "tests": "2e0600c00b2aff07005497de81b446f446bb82dc"
+  },
+  "definition": "3b1a35c6f282a881e120731951b3fdc5f3f66598a4f4a9069d7fee1f37452109",
+  "entry": "83a2e88a694a20705d20000065cf1e7669fd0bb3a0d4b563d79e4d1181cfc9d5",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "research/composition-probes/fallback-forward-table-cost/crossover": "32fb7beefeaf39d668677c56810d1dca0884eaa8"
+  },
+  "plan": "absent",
+  "preamble": "7f8d936c304b32782a652e9a71ec712ba0df0e69ed2f0fc55c5aaf5f12a0eaa6",
+  "queue_rows": "c5c8e318498c805ac27b8078178223dbcdf566966236ef7d82c38c378fd078c2",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "8fa28c7ad6e5e7e8e97c370c500cc3dfbb6ff9cb",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "531ec8fc6ba58a474422680ae0f702ca42fb4601",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "3d857362c76bc60b1be2b8eeb561ffefea4823203f872889e4d9f8527807e40b",
+ "recipe": "bench-fallback-crossover-i9",
+ "run_id": "52040018450",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52040018450"
+}
