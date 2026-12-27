@@ -1,0 +1,13 @@
+id = "explore--lean-bzip2-integrated"
+holder = "antigravity"
+instance = "f75133e9125e9ed8"
+session = "ab6b2d02672a"
+claimed_at = "2026-12-27T11:37:53+00:00"
+expires = "2026-12-28T11:37:53+00:00"
+owned_paths = ["research/explorations/lean-bzip2-integrated/"]
+mechanisms = ["lean-bzip2-end-to-end-glue"]
+programmes = ["explore"]
+question = "Integrate the six Lean bzip2 tranches (#4132-#4137) into one branch, factor the UInt8 order instance and the 24-variant ErrorKind, instantiate BackEnd BodyParseOutcome and Parallel BlockOracle from the concrete FrontEnd/inversion/settlement/CRC models, and prove one bitstream-to-verified-output theorem across every shipped entry point (exact consumption, malformed inputs, speculative recovery) with a non-vacuity audit; Lean only, no src/ changes"
+checkpoint = "research/lean-bzip2-integrated"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
