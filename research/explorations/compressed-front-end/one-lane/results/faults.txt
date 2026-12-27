@@ -1,0 +1,28 @@
+ 0 none                                      as wanted: 19 ran, failed: none 
+ 1 57 bits of 56                             as wanted: 19 ran, failed: lengths_that_fill_the_register 
+ 2 a refill from 18 bits on                  as wanted: 19 ran, failed: the_last_bit_of_the_register 
+ 3 no admission                              as wanted: 19 ran, failed: what_is_not_admitted_is_left_alone 
+ 4 a cell too few                            as wanted: 19 ran, failed: the_table_with_the_most_cells 
+ 5 a refused block's buffer lost             as wanted: 19 ran, failed: bad_headers_between_sound_blocks, the_lane_reads_as_the_shipped_stage 
+ 6 the same, refused by its header           as wanted: 19 ran, failed: bad_headers_between_sound_blocks, lengths_that_fill_the_register, the_lane_reads_as_the_shipped_stage 
+ 7 no check of the input's end               as wanted: 19 ran, failed: a_block_ended_by_the_zeros_past_the_input_is_refused 
+ 8 a limit too high                          as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask, bad_headers_between_sound_blocks, symbol_256_about_a_groups_ends, lengths_that_fill_the_register, the_last_bit_of_the_register, a_block_ended_by_the_zeros_past_the_input_is_refused, the_lane_reads_as_the_shipped_stage 
+ 9 the guard's exit taken for the other      NOT AS WANTED: waits for ever 
+10 the first block's level for all           as wanted: 19 ran, failed: mixed_levels_and_tiny_blocks_at_every_worker_count 
+11 the lane asked for all 256 bytes          as wanted: 19 ran, failed: each_block_has_its_reader_and_all_have_one_buffer 
+12 the header's bytes a bit off              as wanted: 19 ran, failed: a_block_of_all_bytes_is_known_by_its_header, each_block_has_its_reader_and_all_have_one_buffer 
+13 an entry too few                          as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask, bad_headers_between_sound_blocks, symbol_256_about_a_groups_ends, lengths_that_fill_the_register, the_last_bit_of_the_register, a_block_ended_by_the_zeros_past_the_input_is_refused, the_lane_reads_as_the_shipped_stage, an_epoch_that_ends_for_want_of_room, blocks_for_either_reader_in_every_order, damage_in_any_block_is_refused, each_block_has_its_reader_and_all_have_one_buffer, mixed_levels_and_tiny_blocks_at_every_worker_count, the_lane_is_for_files_with_full_blocks 
+14 the same where all are asked for          as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask 
+15 no end mark by the slow reader            as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask 
+16 a list that grows once                    NOT AS WANTED: 19 ran, failed: the_last_bit_of_the_register, the_lane_reads_as_the_shipped_stage, an_epoch_that_ends_for_want_of_room, blocks_for_either_reader_in_every_order, each_block_has_its_reader_and_all_have_one_buffer, mixed_levels_and_tiny_blocks_at_every_worker_count 
+17 a list for any block                      as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask 
+18 a group too few                           as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask 
+19 groups by the header alone                as wanted: 19 ran, failed: a_list_as_long_as_the_block_may_ask 
+20 the block's own bit for the next one's    as wanted: 19 ran, failed: the_lane_is_for_files_with_full_blocks 
+21 the input's end for the next one's        as wanted: 19 ran, failed: the_lane_is_for_files_with_full_blocks 
+22 the shipped reader's for the dense front  as wanted: 19 ran, failed: each_block_has_its_reader_and_all_have_one_buffer 
+23 tiny blocks for the lane                  as wanted: 19 ran, failed: each_block_has_its_reader_and_all_have_one_buffer, the_lane_is_for_files_with_full_blocks 
+24 room for any block's symbols              as wanted: 19 ran, failed: each_block_has_its_reader_and_all_have_one_buffer 
+25 a buffer that grows to twice its size     as wanted: 19 ran, failed: each_block_has_its_reader_and_all_have_one_buffer 
+26 strips that grow to twice their size      as wanted: 19 ran, failed: dense_front_leaves_what_the_rank_front_leaves 
+exit 1

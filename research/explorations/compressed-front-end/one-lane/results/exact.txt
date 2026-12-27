@@ -1,0 +1,48 @@
+/home/user/mibz2/target/cfe-one/jb/bin/one
+/home/user/mibz2/target/cfe-one/jb/bin/onec
+== made files
+25 of 35 made blocks are sound; 211 files, threads 1,2,3,10: 1688 lines
+  the direct route: 568 with bytes and no fallback, 276 errors
+  the public function: 844, of which 142 with bytes and at least as many threads as the 4 cores here, so by the direct route if the machine allows it
+  0 differ, 0 not sound as expected
+what became of all blocks, over both routes and all threads:
+      320 tiny blocks, for the shipped reader
+     2559 read by a lane
+      276 blocks with all 256 byte values, for the shipped reader
+        0 lane: header not taken
+        0 lane: symbols not taken
+      376 shipped stage: sound
+      596 shipped stage: asked
+     1393 dense front: taken
+      352 dense front: not admitted by header and tables
+      462 dense front: declined
+        0 dense front: the shipped rank front says otherwise
+        0 dense front: all that a constructor may read is as the shipped rank front leaves it
+       72 ranks: under 65,536 rows
+      637 ranks: constructor declined
+      684 ranks: constructor took it
+  deepest-255 alone: 1 read by a lane
+  rows-in-all-65535 alone: 1 ranks: under 65,536 rows
+  rows-in-all-65536 alone: 1 dense front: taken
+  rows-in-all-65537 alone: 1 dense front: taken
+  rows-taken-0 alone: 1 dense front: taken
+  rows-taken-65535 alone: 1 dense front: taken
+  rows-taken-65536 alone: 1 dense front: taken
+  rows-taken-65567 alone: 1 dense front: taken
+  rows-taken-65600 alone: 1 dense front: taken
+  tight-255-0 alone: 1 read by a lane
+  tight-255-1 alone: 1 read by a lane
+  tight-255-2 alone: 1 read by a lane
+  tight-255-3 alone: 1 read by a lane
+== whole
+640 cases, 0 differ, 0 more lines in stock; {'bytes': 640}
+== whole, the memory files and the readers'
+1410 cases, 0 differ, 0 more lines in stock; {'bytes': 1395, 'bytes, by the fallback': 15}
+== damage
+-- seed 501
+3000 cases, 0 differ, 0 more lines in stock; {'BlockCrc': 1014, 'BadCodeLength': 356, 'SelectorOverrun': 85, 'bytes': 282, 'BlockTooLong': 97, 'BadSelector': 159, 'StreamCrc': 128, 'Randomised': 10, 'BadHuffmanCode': 181, 'BadOrigPtr': 133, 'BadBlockMagic': 195, 'BadGroups': 50, 'Truncated': 263, 'RunTooLong': 39, 'RunUnfinished': 4, 'BadSelectors': 3, 'TrailingData': 1}
+-- seed 502
+3000 cases, 0 differ, 0 more lines in stock; {'BadHuffmanCode': 160, 'bytes': 284, 'BlockCrc': 1031, 'BlockTooLong': 97, 'BadBlockMagic': 194, 'BadSelector': 155, 'BadCodeLength': 307, 'Truncated': 309, 'StreamCrc': 117, 'BadOrigPtr': 163, 'RunTooLong': 30, 'BadGroups': 36, 'SelectorOverrun': 90, 'RunUnfinished': 11, 'Randomised': 14, 'BadSelectors': 2}
+-- seed 503
+3000 cases, 0 differ, 0 more lines in stock; {'BadOrigPtr': 177, 'BlockTooLong': 96, 'BadBlockMagic': 219, 'BadCodeLength': 284, 'BadHuffmanCode': 182, 'Truncated': 304, 'BadSelector': 154, 'bytes': 328, 'BlockCrc': 979, 'RunTooLong': 34, 'StreamCrc': 106, 'BadGroups': 44, 'Randomised': 18, 'SelectorOverrun': 66, 'BadSelectors': 1, 'RunUnfinished': 7, 'TrailingData': 1}
+FINISHED
