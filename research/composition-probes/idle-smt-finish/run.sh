@@ -65,7 +65,7 @@ stage() {                         # ARM
   # its own repository, so that `git apply` takes these paths and no others
   git -C "$d" init -q
   # `ab gen` reads v0.5.22 through the tree it was built in, so that repository borrows this one's objects
-  realpath "$(git rev-parse --git-path objects)" > "$d/.git/objects/info/alternates"
+  realpath "$(git rev-parse --git-common-dir)/objects" > "$d/.git/objects/info/alternates"
   for p in $(patches_of "$1"); do
     git -C "$d" apply "$here/patches/$p.patch"
   done
