@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-27T10:42:59Z",
+ "active_started_at": "2026-12-27T10:36:04Z",
+ "attempt": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55",
+ "batch_seconds": 1600,
+ "bundle": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 414.56863608490676,
+ "event": "batch-0000",
+ "evidence_commit": "f2ee18d00243c0cd7af9a78c7ac86dabf6a637a7",
+ "head": "6db96b4c9d5563afbda9fbd52dfe5383ae18abf9",
+ "index": 0,
+ "occupancy_seconds": 5.249,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-27T10:43:04Z",
+ "registration": "dbbfb8e71250a12d8dbfa4074073a2332ada2695f484a5a1c4bc729b6cf094b9",
+ "repo": "lmmx/mibz2",
+ "run": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55-batch-0000",
+ "schema": 1,
+ "sha256": "5e3307bd53b4017fe36077150da7c6f927b6e422f2015bb2970e8b5939024aea",
+ "size": 19030
+}
