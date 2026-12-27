@@ -117,8 +117,25 @@ def schedule():
         assert all(r["exe_sha256"] == f"sha-{r['layout']}-{r['arm']}" for r in rows if "arm" in r)
         counted = [i for i, c in enumerate(log[2::3]) if c[0] == "counted"]
         assert len(counted) == 36 and counted == list(range(counted[0], counted[0] + 36))
+        done = [
+            tuple(r[k] for k in ("round", "file", "layout", "arm"))
+            for r in rows
+            if r["phase"] == "gate"
+        ]
+        assert done == [
+            (r, "x4", "default", a) for r in range(12) for a in plan.order(plan.ARMS, r)
+        ]
+        done = [
+            tuple(r[k] for k in ("round", "file", "layout", "arm"))
+            for r in rows
+            if r["phase"] == "time"
+        ]
+        assert done == (list(plan.visits()) if verdict == "FRAMES" else [])
         if verdict == "STOP_AT_GATE":
             assert counted[-1] == len(log) // 3 - 1, "something ran behind a closed gate"
+    # a decode that dies is recorded as failed, whatever it had printed
+    died = fp_run.decode([sys.executable, "-c", "print('{}'); raise SystemExit('no')"])[0]
+    assert (died["failed"], died["exit"]) == ("no", 1)
     assert plan.PRESPIN_MS == 100 and plan.THREADS == 10
 
     assert {tuple(plan.order(plan.ARMS, i)) for i in range(6)} == set(
