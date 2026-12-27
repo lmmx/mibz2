@@ -5,11 +5,11 @@
   "custodian": "010ca56d4b85bd64",
   "custody_deadline": "2026-12-27T11:28:02Z",
   "mode": "swarm",
-  "reason": "pref swarm (owner preference: full Lean 4 mathematical description of mibz2 as a bzip2 decoder from master and research/lean-bwt, concrete executable reference + composition of Open/fallback/speculative scan/deferred placement/ordered output + coverage matrix + final read-only integration audit; no cost modelling, Rust MIR, performance experiments, src/ edits, heavy CI or i9 dispatch). Devbox bound 6 own-clone peers (4 CPU, 15 GiB RAM, 80 GB free disk, ~7.8 GB per .lake; Rust 1.99.1, Lean v4.37.1 and Mathlib cache pre-warmed). Peer 1 launched for independent-clone and live-hold preflight; no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm active (owner preference: complete Lean 4 mathematical description of mibz2 as a full bzip2 decoder from master and research/lean-bwt, retaining WordIET/first-return/inversion proofs, auditing shipped stages, concrete executable reference + explicit malformed-input semantics, formal composition of Open/fallback/speculative block finding/deferred exact-length placement/ordered output, coverage matrix, read-only integration audit; no cost modelling, Rust MIR, performance experiments, src/ edits, heavy CI or i9 dispatch). Requested 6, started 6, refused 0; no refill. Peer 1 independent own-clone (single worktree, no alternates) and live GitHub atomic hold (explore--lean-bzip2-frontend on origin) verified before concurrent admission of Peers 2-6. Rust 1.99.1, Lean v4.37.1 and Mathlib cache pre-warmed. Bounded join active; custody deadline 2026-12-27T11:28:02Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-27T09:28:02Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-27T09:28:23Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-27T09:35:54Z"
 }
