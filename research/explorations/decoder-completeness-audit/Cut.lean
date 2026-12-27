@@ -1,4 +1,5 @@
 import LeanBwt.AnnealBridge
+import LeanBwt.RankGaps
 
 /- Sufficient condition for exact-width termination, including zero-letter terminals. -/
 open LeanBwt
@@ -151,3 +152,49 @@ theorem exactCut (s : WordIET B I) (wf : s.WellFormed)
     exact ih _ (WordIET.step_totalWidth wf t u).2 _ (WordIET.step_wellFormed wf) ht' hb' rfl
 end Audit
 #print axioms Audit.exactCut
+
+namespace Audit
+open LeanBwt.RankGaps
+
+def width : Node → ℕ
+  | .strip p => p.width
+  | .gap _ w => w
+
+private theorem gap_mass (s : Bool) (n : ℕ) :
+    (((gap s n).filter terminal).map width).sum = n := by
+  by_cases h : n = 0
+  · simp [gap, h]
+  · rw [gap, ite_eq_right h]; exact Nat.add_zero n
+
+private theorem terminal_mass (s : Bool) (ps : List Piece) (a b : ℕ) (h : a ≤ b) :
+    (((order true s a b ps).filter terminal).map width).sum = b - a + thin ps := by
+  induction ps generalizing a b with
+  | nil => simp [order, gap_mass, thin]
+  | cons p ps ih =>
+    cases keep : p.keep
+    · simp only [order, keep, Bool.false_eq_true, ↓reduceIte, List.filter_append,
+        List.map_append, List.sum_append, gap_mass]
+      simp [terminal, ih b b le_rfl, show thin (p :: ps) = thin ps by simp [thin, keep]]
+    · rw [show thin (p :: ps) = p.width + thin ps by simp [thin, keep]]
+      simp only [order, keep, ↓reduceIte, ih a (b+p.width) (by omega)]
+      omega
+
+theorem boundaries (ps : List Piece) (r : Bool) :
+    Boundary width (arena r ps).1 (thin ps) ∧ Boundary width (arena r ps).2 (thin ps) := by
+  have same : arena r ps = arena true ps := by cases r; exact arena_eq ps; rfl
+  have mass : thin (image ps) = thin ps :=
+    List.Perm.sum_eq ((List.mergeSort_perm ps _).map _)
+  rw [same]
+  exact ⟨⟨_,_,rfl,by simpa [mass] using terminal_mass true (image ps) 0 0 le_rfl⟩,
+         ⟨_,_,rfl,by simpa using terminal_mass false ps 0 0 le_rfl⟩⟩
+
+/-- Gaps of equal width need occurrence identities before building a WordIET.
+    At threshold 16 take A B^17 A, primary zero. -/
+theorem repeated_gap :
+    ¬ (arena true (RankGaps.split 16 0 0 [(65,1),(66,17),(65,1)])).1.Nodup := by
+  intro nd
+  have bad : ¬ (order true false 0 0 (RankGaps.split 16 0 0 [(65,1),(66,17),(65,1)])).Nodup := by decide +kernel
+  exact bad (List.nodup_append.mp nd).2.1
+end Audit
+#print axioms Audit.boundaries
+#print axioms Audit.repeated_gap

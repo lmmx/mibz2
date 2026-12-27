@@ -61,7 +61,7 @@ under `research/lean-bzip2-`.
 | rle1-crc, backend-rle1-crc, interval-rle-settlement | Require exact count consumption at seams, dangling quartet rejection and clipping before settlement. Separate correctly computing a checksum from inferring the bytes from it. |
 | parallel-streams, parallel-placement | Test the nested valid block, footer failure after writing, unequal lengths and rejection after an accepted prefix. List equality for preordered jobs alone does not suffice. |
 
-At 10:01 the exact query below returned no research refs. The frontend
+At 10:07 the exact query below returned no research refs. The frontend
 hold 3795cea16ade3ab8d62c89b9365fe3e44a3d29dd was live. I assigned no
 theorem credit to unpublished work.
 

@@ -143,6 +143,7 @@ def fixtures():
     yield "no-selectors", stream(block(b"A", 0, b"A", selectors=0))
     yield "unequal", stream(A, block(b"AAAAA", 2, b"A" * 69), B)
     yield "mark-17", stream(block(b"A" * 17, 8, b"A" * 209))
+    yield "raw-flip", stream(block(b"BA", 0, b"AB"))
     yield "reverse", stream(block(b"BAA", 1, b"ABA"))
     yield "reverse-35", stream(block(b"B" * 17 + b"A" * 18, 0, b"A" + b"AB" * 17))
     yield "lifo", stream(block(b"ABA", 0, b"AAA"))

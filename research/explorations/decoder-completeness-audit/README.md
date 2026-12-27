@@ -1,0 +1,197 @@
+# Completeness audit of mibz2 decoding
+
+**Verdict at [b1ae85b5](https://github.com/lmmx/mibz2/tree/b1ae85b5fc506e857441ca9871f6a59bf9b482ae), 27 December 2026.** The verified inversion theorem starts with a
+last column and a valid row index. Its conclusion is a fixed-length walk,
+or recovery of the BWT input (still RLE1-encoded) on genuine transforms. A separate checked
+model extends from **already decoded Huffman symbols** through a block
+checksum and a fold over **already ordered jobs**. Neither proves that the
+shipped whole-input API consumes exactly the right bits, executes one of
+those algorithms and commits exactly the verified output.
+
+[Dependency graph and theorem ledger](GRAPH.md) ·
+[Anneal and parallel research checkpoints](CHECKPOINTS.md) ·
+[Executed fixtures](results.tsv) · [Dated evidence](JOURNAL.md)
+
+The [eight stages](../../../docs/site/stages/index.md) describe the Open
+route. The strongest new result here is [Audit.open_read](Open.lean).
+For a well-formed auxiliary exchange with specified terminal and strip
+equations, two prefix boundaries, rank and slot bijections, and the stated
+scatter, it proves each byte of the marked walk. It permits empty terminal
+words, periodic input and unrelated cycles. The residual mathematical work
+is now more concrete. Derive the equations from the split and sorted piece
+lists, prove queue enumeration, prove actual itinerary construction, and
+supply the bit grammar, error policy and speculative composition. The
+separate refinement question is whether each Rust path realises those
+interfaces. No Rust source, core proof or external checkpoint was changed.
+
+## Reproduce
+
+At this branch head, from the repository root, use the repository Lean
+toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3
+with bz2, shared libbz2 and the bzip2 command. I used x86-64 Linux,
+Rust 1.90.0, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
+features. I used the available compatible compiler, not a release build.
+With a fresh Lean checkout fetch the dependency cache first.
+
+```sh
+(cd research/lean-bwt && lake exe cache get)
+d=research/explorations/decoder-completeness-audit
+"$d/run.sh"
+cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes front_ranks_is_the_first_pass settled_ranks_ speculative_candidates refuse_after_writing runs_across_tiles false_candidates_stay_exact
+```
+
+The last command ran 20 targeted library tests. The script builds the library,
+links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
+builds LeanBwt, and checks the independent Lean files with temporary oleans.
+It also recompiles the required sibling decoder-algebra files without editing
+them. Printed proof dependencies were subsets of propext, Classical.choice
+and Quot.sound. The library has an unrelated unused simp argument warning in
+Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses a separate
+pinned Git object. No inference here depends on a build badge.
+
+[Cases](cases.py) writes tiny independent streams using fixed-width canonical
+codes, explicit MTF/run encoding, checksums and framing. Named cases return
+bytes, so individual reproducers need no binary fixtures. For example
+
+```sh
+(cd "$d" && python3 -B -c 'from cases import fixtures; print(dict(fixtures())["nonimage"].hex())')
+(cd "$d" && python3 -B -c 'from cases import nested; print(nested()[1:])')
+python3 -B "$d/model.py"  # mathematical checks alone
+```
+
+The TSV reports length, up to eight prefix bytes in hex and computed CRC,
+or the error. The harness compares full bytes before accepting a run. It
+checks Rust decode, decode_parallel(2) and decode_with for Plain, Segmented,
+Cells and ForcedOpenCells. A wrapper may decline internally. These comparisons
+are not path coverage claims. `lib-first` calls BZ2_bzBuffToBuffDecompress
+on the first stream alone. Python bz2 handles concatenation. Direct placement
+tests explicitly enter the public testable contiguous functions, independent
+of the wrapper's route choice. Keep Python assertions enabled.
+
+## Separating witnesses
+
+Origins and bit offsets are zero-based. A column is **nonimage** if no text
+has that cyclic last column. A nonimage column can occur in a stream the
+decoders accept. Mutants below deliberately break a claimed implication.
+They do not assert that Rust makes the corresponding mistake.
+
+### Inversion, origins and elimination
+
+* **Periodic.** AA has identity LF, hence two singleton orbits. Origin 1
+  misses the nonempty prefix [0,1) yet still gives AA. At origin 0 with
+  only row 0 retained, one visit emits only A. With all rows retained,
+  stopping at the first return still gives only A. BBAA at origin 1 gives
+  ABAB by repeating a two-cycle. Stable sorting preserves rotation values,
+  not a prescribed row-number decrement inside ties. [Audit.any_sort](Interfaces.lean)
+  covers any monotone rotation permutation and its corresponding origin.
+* **Nonimage.** For two distinct letters the only cyclic last column is BA.
+  AB at 0 yields AA, at 1 yields BB. Substituting retained row 0 for the
+  missed origin changes bytes. ABA at 1 follows Ψ = [0,2,1] and emits ABA.
+  The orbit length need not divide n. Take the last partial lap. A genuine
+  BA at origin 1 also needs its offset if only row 0 survives. Starting
+  there at offset zero rotates BA to AB. The spelling page's universal
+  statement needs the start hypotheses of tourReadout_eq_walk.
+* **Elimination.** A single width-two self-closing interval with target one
+  leaves zero, not one. A width-one label-zero mirror state is WellFormed
+  but stalls at target zero. Audit.overshoot and Audit.sentinel check these.
+  [Audit.exactCut](Cut.lean) proves the sufficient common-boundary rule.
+  At threshold 16, A repeated 17 times with origin 8 must retain that
+  singleton. Both residual width-eight fragments remain thick. Keeping
+  only originally thin runs gives zero survivors. Reclassifying fragments
+  gives 17. Here the surviving row is **8**, its rank **0**. After RLE1
+  this block produces 209 A bytes.
+* **Empty words.** Even one retained A gives two distinct terminal nodes
+  of width one carrying empty words in the auxiliary exchange. Its sealed
+  excursion is empty. Appending the retained A gives the actual edge.
+  The positive-word premise of elimToWidth_represents fails at entry.
+  Audit.weighted proves the path law without it.
+  Equal-size gaps also require distinct occurrence IDs. Audit.repeated_gap
+  checks duplicate node values on A B^17 A. Audit.boundaries proves both
+  terminal prefix widths equal the thin count for either arena convention.
+  These issues arise even in unbounded lists.
+
+### Wiring and order
+
+* **Flip alone.** With BA all kept, the stable queue is [1,0]. Terminal
+  induction maps image slots to equal-numbered domain ranks. Using that
+  inverse directly as a domain successor gives identity, hence AA at 0
+  even with the correct edge labels. Actual Ψ swaps, giving AB. The wiring
+  page's inverse identities apply to their own coordinate system. The queue
+  converts back to domain rank. Successor bijectivity alone is insufficient.
+* **Queue order.** ABA with all rows kept and origin 0 has A ranks [0,2].
+  Reversing ties preserves counts and bijection but changes AAA to ABA.
+  A 16-bit rank alone cannot distinguish 0 from 65536. The allowable
+  sparse sequence [0,131073] has increasing lows [0,1] despite skipping
+  an entire epoch. Cuts [0,1,1,2] recover both. Audit.epoch requires
+  correct cuts, including equality at a fence. A synthetically sparse
+  queue is not a claim about which Rust admission gate will run.
+* **Concatenation.** BAA, origin 1, retained set {1}, reads ABA. Reversing
+  the joined words gives BAA. This is an abstract mask. At threshold 16
+  use B^17 A^18, origin 0, which keeps only row 0. The correct text is
+  A followed by 17 copies of AB. The reversed mutant moves the double A.
+  At least two different removed letters are needed for this mutant.
+  At width 34 the only two thick runs are 17+17, with identity or two-cycles,
+  so no such excursion can contain both letters before returning. Width 35
+  suffices. This concerns the split rule, not all production route gates.
+* **A source correction.** Observability/Pass1Induction.lean attributes
+  witnessL2 to 00110010 at limit 1. Stable order gives the two 00 strips,
+  the thin 0, the 11 strip and the thin 1. Gaps are [0,0,1,1], not
+  [1,0,1,0]. Audit.image_correction computes both examples with primary
+  in a singleton. Audit.corrected_separation verifies that dropping zero
+  gaps still loses trace information. The original theorem over two
+  structures remains true. The header's buildAuxIET_eq_of_gapProfile and
+  elimCost_eq_of_gapProfile are not named theorems at this pin.
+  pass1_thinRuns_unobservable starts with a supplied profile and an observer
+  factoring through it. It says nothing about erasing FIFO order for wiring.
+
+### Settlement, acceptance and delivery
+
+* **RLE1.** AA and AA independently finish. Their concatenation is an
+  unfinished quartet. A fourth A requires a count even at EOF. Count 0
+  emits four, count 65 emits 69, count 255 emits 259. Consume the count
+  exactly once even when it equals the letter. Clip the walk before
+  settlement. Carry state across words and reset it across blocks. Two
+  blocks AAA and A are valid. Four bytes is the earliest count obligation.
+* **CRC.** ABCDE and hex 40468259f2 both have CRC c9421a8c, so even a
+  one-block footer and exact length do not prove output equality. Their
+  XOR is the degree-32 generator 0104c11db7. A nonzero fixed-length
+  difference of at most four bytes cannot be divisible by this polynomial
+  after shifting by 32, since its constant coefficient is one. Five is
+  minimal at equal length. This directly challenges the universal rejection
+  comment in open.rs emit. bad-block has a consistent stored footer but
+  wrong expanded data checksum. bad-footer isolates the opposite failure.
+  swapped-fold rejects a valid pair of block CRCs folded in reverse order.
+* **Parsing.** A single A with 18,003 selectors decodes, with zero it fails.
+  Surplus selectors still occupy bits. The 24-bit primary 1 on one row
+  passes the coarse header bound but fails after expansion. Nonzero final
+  padding in the padding case is accepted. A one-byte randomised example
+  succeeds in libbz2 but Rust returns Randomised. Appending x to a valid
+  stream succeeds under Python's trailing-garbage policy but Rust returns
+  TrailingData. The direct library call stops after A on concatenated A,B.
+  Rust and Python return AB. State the policy before claiming equivalence.
+* **Speculation.** In the 152-byte nested fixture, bits [950,1126) are a
+  real, separately CRC-valid one-byte block inside the outer Huffman payload.
+  decode_blocks returns A there. Whole decoding emits 27 bytes starting
+  14895115. Even local success cannot certify a boundary. A 72-byte direct
+  attempt refuses and the budget wrapper retries successfully. This example
+  demonstrates reachability, without a shortest-stream claim.
+* **Fallback and exact placement.** On two one-byte blocks, capacity one
+  gives None with a written 41. Capacity two gives Some(2) and 4142.
+  A one-byte bad-footer attempt also leaves 41 on refusal. Those bytes
+  are private speculative state. Retrying by appending would duplicate a
+  prefix. With expanded lengths [1,69,1] the exact starts are [0,1,70],
+  not [0,1,6] from pre-RLE lengths. The 72-byte buffer holds 71 valid
+  bytes ending B and an untouched cc canary in this run. Disjoint complete
+  intervals assigned in completion order can still yield BA instead of AB.
+  A correct proof must tie indices to block order and report valid length.
+
+[model.py](model.py) compares every nonempty binary column of length 1–7
+and every nonempty retained mask against independent forward stepping,
+including every edge and all marked reads. There were 21,590 graphs and
+72,818 reads. The LIFO and reverse-join mutants first disagree at n=3
+in this search. Through length six, all 642 column/origin pairs were also
+encoded. The 602 successful RLE inputs decoded in one stream to 16,688
+bytes. The 40 unfinished cases were checked separately against libbz2 and
+Rust. Three longer compressor round trips cover periodic, all-byte and
+large-expansion inputs. These finite checks cannot prove unbounded
+correctness or imply that every internal route was exercised.

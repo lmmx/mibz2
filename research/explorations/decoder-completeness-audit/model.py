@@ -31,7 +31,7 @@ def reference(L, S):
     return edges
 
 
-def auxiliary(L, S, reverse=False, lifo=False):
+def auxiliary(L, S, reverse=False, lifo=False, raw_flip=False):
     """Induce on terminal gaps then wire with queues."""
     # Top prefix = gaps in image order. Bottom prefix = gaps in domain order.
     # Distinct identities even for identical widths and letters.
@@ -94,7 +94,10 @@ def auxiliary(L, S, reverse=False, lifo=False):
     for u in top:
         for i in range(w[u]):
             r = queue[len(result)]
-            result[bottom.index((u, i))] = (r, words[u] + bytes([L[S[r]]]))
+            result[bottom.index((u, i))] = (
+                len(result) if raw_flip else r,
+                words[u] + bytes([L[S[r]]]),
+            )
     assert len(result) == len(S)
     return result
 
@@ -158,6 +161,11 @@ def checks():
     print("binary n=1..7, nonempty retained sets, marked reads", *totals)
     print("first in length/column/mask/origin order", first)
     assert first["nonimage"] == b"AB"
+    assert read(auxiliary(b"BA", [0, 1], raw_flip=True), 0, 2) == b"AA"
+    assert walk(b"BA", 0) == b"AB"
+    assert read(reference(b"AB", [0]), 0, 2) == b"AA" != walk(b"AB", 1)
+    assert read(reference(b"BA", [0]), 0, 2) == b"AB" != walk(b"BA", 1)
+    assert walk(b"BA", 1) == b"BA"
     assert read(auxiliary(b"ABA", [0, 1, 2], lifo=True), 0, 3) == b"ABA"
     column = b"B" * 17 + b"A" * 18
     assert retained(column, 0) == [0] and walk(column, 0) == b"A" + b"AB" * 17
@@ -183,20 +191,24 @@ def checks():
 
 
 def cross(exe):
-    """Compare complete output bytes via four entry points."""
+    """Compare valid streams and check unfinished blocks separately."""
     import bz2, subprocess
-    from cases import block, stream, lib, rust
+    from cases import block, stream, lib, rust, first_stream
 
     blocks = []
     out = bytearray()
-    skipped = 0
+    unfinished = 0
     for n in range(1, 7):
         for t in product(b"AB", repeat=n):
             L = bytes(t)
             for o in range(n):
                 raw = unrle(walk(L, o))
                 if raw is None:
-                    skipped += 1
+                    unfinished += 1
+                    data = stream(block(L, o, b""))
+                    assert first_stream(data) == "BZ(-4)"
+                    for mode in ("serial", "parallel", "open"):
+                        assert rust(exe, mode, data) == "RunUnfinished", (L, o, mode)
                     continue
                 blocks.append(block(L, o, raw))
                 out.extend(raw)
@@ -204,12 +216,15 @@ def cross(exe):
     def compare(data, plain):
         assert lib(data) == plain
         assert subprocess.check_output(["bzip2", "-dc"], input=data, timeout=30) == plain
-        for mode in ("serial", "parallel"):
+        for mode in ("serial", "parallel", "plain", "cells", "segmented", "open"):
             assert rust(exe, mode, data) == plain, mode
 
     compare(stream(*blocks), out)
     print(
-        "binary n=1..6 valid RLE blocks, skipped unfinished, bytes", len(blocks), skipped, len(out)
+        "binary n=1..6 valid RLE blocks, unfinished checked separately, bytes",
+        len(blocks),
+        unfinished,
+        len(out),
     )
     # Periodic walks and RLE at a real multi-block size.
     for t in [b"AB" * 100001, bytes(range(256)) * 1024, b"A" * 300000 + b"B"]:

@@ -27,43 +27,44 @@ supported streams. A successful checksum comparison alone implies neither.
 ## Dependency graph
 
 D denotes a checked decoder-algebra result outside the core library.
+File names prefix some declarations here for navigation, not as Lean namespaces.
 Each line is a theorem schema. Read the prerequisites on the right conjunctively.
 K = existing checked fact. A = checked here. M = missing mathematical implication
 or specification. R = refinement of actual implementation still needed. Mixed
 rows distinguish available sublemmas below. No arrow presumes that a route runs.
 
 ```text
-BITS      M/R  <- finite input, policy P
-FRAME     M/R  <- BITS
-HUFF      M/R  <- FRAME, BITS                                  stage 1
-COLUMN    D+M/R  <- HUFF                                         stage 2
-LF        K    <- arbitrary L, n, o : Fin n
-BASE      K    <- LF
-STEP      K    <- well-formed IET
-PREFIX    K    <- BASE, STEP, represented surviving origin or orbit hit
-FULL      K    <- BASE, STEP, tracked origin until closure
-IMAGE     K/A  <- FULL, sorted rotations, genuine origin
-SPLIT     D+M/R  <- COLUMN, LF                                   stage 3
-QUEUE     M/R  <- SPLIT
-ARENA     M/R  <- SPLIT, LF
-WEIGHTED  A    <- STEP
-CUT       A    <- ARENA (both boundaries), STEP                                  stage 4
-BANDS     A/R  <- ARENA, CUT, WEIGHTED
-WIRE      A+M/R  <- BANDS, QUEUE                                 stage 5
-RANKWALK  A    <- wire and word equations on retained rows
-CHASE     M/R  <- WIRE, RANKWALK, retained mark                 stage 6
-OPEN      M/R  <- CHASE, dictionary realization, byte limit     stage 7
-OTHER     M/R  <- COLUMN, LF, FULL
-INVERSE   D+M/R  <- OPEN, OTHER, route selection and clean retry
-RLE       D+A/R  <- INVERSE                                      stage 8
-BLOCK     D+A/R  <- RLE, CRC convention, FRAME
-CHAIN     D+A+M/R  <- FRAME, HUFF, BLOCK, P
-SPEC      M/R  <- CHAIN, candidate plans
-PLACE     M/R  <- SPEC, BLOCK, exact sizes
-SERIAL    R    <- CHAIN, INVERSE, parser and error refinement
-PARALLEL  M/R  <- SPEC, PLACE, ordered streaming route, clean retry
-WHOLE     M/R  <- SERIAL, PARALLEL, totality and error priority
-ROUNDTRIP M    <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
+BITS      M/R       <- finite input, policy P
+FRAME     M/R       <- BITS
+HUFF      M/R       <- FRAME, BITS                                     stage 1
+COLUMN    D+M/R     <- HUFF                                            stage 2
+LF        K         <- arbitrary L, n, o : Fin n
+BASE      K         <- LF
+STEP      K         <- well-formed IET
+PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
+FULL      K         <- BASE, STEP, tracked origin until closure
+IMAGE     K/A       <- FULL, sorted rotations, genuine origin
+SPLIT     D+M/R     <- COLUMN, LF                                      stage 3
+QUEUE     M/R       <- SPLIT
+ARENA     A+M/R     <- SPLIT, LF
+WEIGHTED  A         <- STEP
+CUT       A         <- ARENA (both boundaries), STEP                   stage 4
+BANDS     A/R       <- ARENA, CUT, WEIGHTED
+WIRE      A+M/R     <- BANDS, QUEUE                                    stage 5
+RANKWALK  A         <- wire and word equations on retained rows
+CHASE     M/R       <- WIRE, RANKWALK, retained mark                   stage 6
+OPEN      M/R       <- CHASE, dictionary realization, byte limit       stage 7
+OTHER     M/R       <- COLUMN, LF, FULL
+INVERSE   D+M/R     <- OPEN, OTHER, route selection and clean retry
+RLE       D+A/R     <- INVERSE                                         stage 8
+BLOCK     D+A/R     <- RLE, CRC convention, FRAME
+CHAIN     D+A+M/R   <- FRAME, HUFF, BLOCK, P
+SPEC      M/R       <- CHAIN, candidate plans
+PLACE     M/R       <- SPEC, BLOCK, exact sizes
+SERIAL    R         <- CHAIN, INVERSE, parser and error refinement
+PARALLEL  M/R       <- SPEC, PLACE, ordered streaming route, clean retry
+WHOLE     M/R       <- SERIAL, PARALLEL, totality and error priority
+ROUNDTRIP M         <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
 ```
 
 FULL provides the functional oracle. PREFIX is an independently verified
@@ -156,7 +157,13 @@ identify this exchange with LF on the original rows. [Cut.lean](Cut.lean) proves
 Above m, both tails then fit in the suffix. Splitting a winner replaces its
 interval by two adjacent widths with the same sum on that side. On the
 other side only suffix width is lost. Equal widths replace in place or close.
-Show that the constructed lists supply the two boundaries and that accelerated steps agree with the unbatched loop.
+Audit.boundaries proves that both RankGaps.arena lists have precisely
+this boundary for either coordinate convention. This holds for any supplied
+piece list. Transfer it through occurrence labelling and show accelerated
+steps agree with the unbatched loop. Audit.repeated_gap shows why an extra
+labelling step is necessary. On A B^17 A at primary zero, the domain side
+contains two equal Node.gap false 1 values. Taking those values as identities
+fails Nodup. Rust allocates distinct node IDs.
 Generic WellFormed alone is too weak.
 
 Audit.weighted proves a nonempty original path for each surviving edge,
@@ -213,8 +220,8 @@ and lib.rs finish. CertifiedInterior.triple_iff/clean_iff assume certification.
 LawAwareMath.rle1Quartet_adj_eq is local. BigLeaps.dictRLE1_clean_compose
 assumes clean inputs and seam. dictCRC_homomorphic and laneSplitCRC_homomorphic
 use an abstract monoid. AdditionalFacts.tail_bytes is length arithmetic.
-Outside this library the concrete state action (MSB-first 0x04c11db7, init and final XOR
-0xffffffff) and length-aware composition exist. Prove agreement with the actual checks.
+The sibling model supplies the concrete state action (MSB-first
+0x04c11db7, init and final XOR 0xffffffff) and length-aware composition. Prove agreement with the actual checks.
 
 **CHAIN, SPEC.** Prove progress and exact coverage starting at bit zero,
 each block starting at the preceding parser end, never at a mere magic hit.

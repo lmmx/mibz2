@@ -7,20 +7,25 @@ cd "$root"
 cargo build --locked --lib
 out=${CARGO_TARGET_DIR:-target}/debug
 rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/probe.rs" -o "$out/audit-probe"
-python3 -B "$here/cases.py" "$out/audit-probe"
-python3 -B "$here/model.py" "$out/audit-probe"
-cd research/lean-bwt
-lake build LeanBwt
 # Keep external composition probes out of the user's Lean library.
 mkdir -p "$root/target"
 scratch=$(mktemp -d "$root/target/audit-lean.XXXXXX")
 trap 'rm -rf "$scratch"' EXIT
+python3 -B "$here/cases.py" "$out/audit-probe" | tee "$scratch/observed"
+sed '/^nested block/,$d' "$scratch/observed" >"$scratch/results.tsv"
+diff -u "$here/results.tsv" "$scratch/results.tsv"
+python3 -B "$here/model.py" "$out/audit-probe"
+cd research/lean-bwt
+lake build LeanBwt
 export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
 for f in Interfaces Cut Open; do
-    lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean"
+    lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 probe=../composition-probes/decoder-algebra
 for f in Decoder Laws Settlement Separation Synchronize Lanes GraphView Program Stream FlatPairs PaidPairs; do
     lean -DwarningAsError=true -R "$probe" -o "$scratch/$f.olean" "$probe/$f.lean"
 done
-lean -DwarningAsError=true "$here/SettlementBridge.lean"
+lean -DwarningAsError=true "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
+if grep -E 'sorryAx|ofReduceBool|nativeDecide' "$scratch/proofs"; then
+    exit 1
+fi
