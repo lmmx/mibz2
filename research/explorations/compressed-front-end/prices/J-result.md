@@ -1,6 +1,6 @@
 # The joined front end: what was measured of it, against what was frozen
 
-Not final: of the independent check's four parts only the one on prices has reported (its corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
+Not final: of the independent check's four parts two have reported, on prices and on the combinations (their corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
 
 Candidate: `join/patches/j.patch` (J1: `j1.patch`). Measured on the tree `da16b3029c04...`, which is the frozen one (`e9e3449fb32b...`) but for one statement that does nothing. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
 before this result: `J-reconciliation.md`. Meter: `join/meter`.
@@ -32,7 +32,7 @@ All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 | h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
 | stop if peak memory is 5% above shipped | -0.7%, 0.0%, -1.2% (Wikidata, x4, h06; ten workers) | holds |
 | the interaction with b2v9 is under 10, in all and by stage | +3.5 (h06: +9.3); largest stage 7.4 | holds |
-| the same with LB64 | -10.01 (h06: -6.0); the constructor alone -11.7 and -11.6 | **does not hold** [audit]: first given here as "-9.9, holds", which was rounding and left the stages out. In counts it holds. A forecast with a limit, not a stop rule |
+| the same with LB64 | -10.01 (h06: -6.0); the constructor alone -11.7 and -11.6 | **does not hold** [audit]: first given here as "-9.9, holds", which was rounding and left the stages out. In counts it holds. A forecast with a limit, not a stop rule. With a longer warm-up the constructor's part goes away and the sign turns; see below |
 | **J1** by the line of 600 | 584 (h06: 941) | **under it** [audit]. The line was written for the join of two lanes and is not moved for this. J1 is one lane: 476 of Huffman for 320. It is in the proposal as the smaller change to compare with |
 | the sample without the blocks priced while the kernels were made | J 653, J1 519 (7 pairs left); without every list that could be found J 676, J1 538 (4 pairs) | reported as asked; it was missing [audit]. The pairs left are smaller blocks; the fit by size gives 713-720 for the file with or without them |
 
@@ -95,8 +95,14 @@ Each pair of changes was built and priced as one decoder. Savings a full block a
 | LB64 (on b2v9), h06 | 93.1 | 87.0 | **1,300.9** | -6.1 | -0.1 |
 
 - The join and b2v9 do not stand in each other's way: what the constructor reads twice is still there in the form it wants, and its saving arrives whole.
-- **LB64 adds 7 on Wikidata and loses 32 on h06 once the other two are in.** 7 is what the meter can just tell from nothing. By this model it has no place in the first run of the join. Its own branch prices it a little better alone.
-- LB64's constructor is 11.7 dearer on the join in both files, with no more instructions. The check on combinations is looking into it.
+- **Exact** [audit]: both joined versions with the other branch's changes gave stock's bytes and errors on whole files, 4,000 damaged copies, made files, forced refusals of the constructor and builds with assertions. Everything that b2v9 and LB64 read of the front
+  is as the shipped front leaves it (18 properties, compared after each of some 2,400 blocks). One thing differs and nothing rests on it: the dense front uses 1 to 7 more chunks. At level 1 a block that needs 302 chunks of 304 may lose the constructor that little earlier; the bytes are the same.
+- **LB64's constructor is not dearer on the join** [audit]. The join keeps two plans waiting, so three sets of the constructor's buffers go round, not two; with one pair to warm up, the measured pair paid for growing the third. A worker pays that a few times a file, not once a block.
+- With three pairs to warm up (8 Wikidata pairs, 6 of h06), the same six arms: the join's own saving does not move (822 to 819; 1,240 to 1,244). Interactions: b2v9 +8.1 (Wikidata) and +3.5 (h06), LB64 **+12.6** and +2.7, for -10.2 and -5.4 on the same pairs before.
+  So the frozen test for LB64 on Wikidata fails by a little on either side of nothing, and which side depends on the warm-up. None of it is a gain to count on: one arm against itself differs by 4.
+- LB64 on top of the join and b2v9, warmed so: **20 less on Wikidata, 6 more on h06**, for "7 less" and "32 more", which this page first said and takes back. That h06 loses is within what the meter can tell from nothing.
+
+**For the i9** [audit]: the join and shipped decide whether it is worth having; one lane answers another question, whether the second lane pays, and costs the second batch. b2v9 and LB64 wait for a run of their own; if b2v9 goes first, the arms are made again on it.
 
 ## In milliseconds, by the rule of 0.0185 a thousand cycles a block (still a model)
 

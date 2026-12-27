@@ -65,7 +65,7 @@ only `summary` is right: `totals` had 0.3 million first-level instruction misses
 
 ## Model
 
-The simulator of `../../sim` by its present rules, on the pairs of `../sample.json`: the pair before as warm-up, then both blocks from first bit
+The simulator of `../../sim` by its present rules, on the pairs of `../sample.json`: the pair before as warm-up (`WARM=3`: three pairs, into another `RESULTS`; needed where the page speller is in, see `prices/J-result.md`), then both blocks from first bit
 to last byte. The tiny blocks between full ones are left out.
 
 `tracer/steps.c` is a small Valgrind tool that writes what lackey prints, in binary and only between the marks: 38 million instructions in about

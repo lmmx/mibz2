@@ -4,8 +4,12 @@ usage: plan.py SET LISTS KINDS
 Full blocks (65,536 rows and more) are numbered from 0 and paired in order. A part of a file begins at an even one, after a
 warm-up of two pairs, so a worker that takes two at a time stands still there too. The pool is always given every block to the end
 of the file, so the end is an end in the last part only.
+WARM: the pairs that warm the model up before the one it prices (1, as the protocol's first figures were made). The join keeps two plans
+waiting and swaps three sets of buffers: with 1 the third is still growing in the pair priced. 3 is enough; give RESULTS another
+directory then, as the keys are the same.
 """
 import json
+import os
 import pathlib
 import sys
 
@@ -52,8 +56,9 @@ if "model" in kinds and name in ("wikidata", "h06"):
     for p in json.loads((here.parent / "sample.json").read_text())[name]:
         k = pairs.index(p)
         assert k > 0
-        # the pair before it, the pair, and full blocks after it that are never reached
-        print("model", f"{name}/{p[0]}+{p[1]}", 2, 4, *(bits[i] for i in full[2 * k - 2:2 * k + 12]))
+        w = min(k, int(os.environ.get("WARM", 1)))
+        # the pairs before it, the pair, and full blocks after it that are never reached
+        print("model", f"{name}/{p[0]}+{p[1]}", 2 * w, 2 * w + 2, *(bits[i] for i in full[2 * (k - w):2 * k + 12]))
 if "bytes" in kinds:
     for s in sets:
         for route in ("direct", "public"):
