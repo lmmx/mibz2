@@ -1,0 +1,340 @@
+diff --git a/src/placed/contiguous/claim.rs b/src/placed/contiguous/claim.rs
+index 43b887e17acaa54028d84a09dd06efc1b845ab96..4095cedbc2cb63f83b644722496483f8fad5d919 100644
+--- a/src/placed/contiguous/claim.rs
++++ b/src/placed/contiguous/claim.rs
+@@ -1,8 +1,9 @@
+ //! Which candidates a worker plans in one go: a full block and the next full one, whose Huffman symbols it then reads in one
+ //! loop (`crate::joined`), with the tiny blocks between them. Everything else is claimed one at a time.
+ //!
+-//! A claim is a range of the pool's queue. Its worker plans all of it, in order, each block published when it is planned, before it
+-//! asks the pool for anything: so nobody waits for a block that a waiting worker holds.
++//! A claim is a range of the pool's queue. Its worker hands the second full block's symbols over to whoever asks next and plans the rest,
++//! in order, each block published when it is planned, before it asks the pool for anything: so nobody waits for a block that a waiting
++//! worker holds.
+ use crate::joined::LANES;
+ 
+ /// The compressed bits from which a block counts as full. On the files looked at a block has either under 5,000 bits, what a writer
+@@ -81,8 +82,8 @@ impl Claims {
+ 
+     /// The claim that starts at candidate `next`, all of it less than `window` ahead of `front`, for one of `workers` workers
+     ///
+-    /// Two blocks on one worker keep the others from the second for as long as the first's construction takes, which costs nothing while
+-    /// there is other work. So a pair is claimed only while more than a pair a worker is left; one worker waits for nobody.
++    /// Two blocks' symbols keep one worker longer than one block's, which costs nothing while there is other work; at the end each block
++    /// has a worker. So a pair is claimed only while more than a pair a worker is left; one worker waits for nobody.
+     pub(super) fn claim(&self, front: usize, next: usize, window: usize, workers: usize) -> Claim {
+         let alone = Claim {
+             first: next,
+diff --git a/src/placed/contiguous/claim_tests.rs b/src/placed/contiguous/claim_tests.rs
+index a36c8dc34674ac89cdbdbbd1f0c90d417fe9772a..7bc3b311c2b353e617d3dbf5348fc3471255c839 100644
+--- a/src/placed/contiguous/claim_tests.rs
++++ b/src/placed/contiguous/claim_tests.rs
+@@ -333,3 +333,100 @@ fn a_pair_whose_blocks_go_different_ways() {
+         }
+     }
+ }
++
++/// What a worker is given, in order: a ready finish, the first block that is read, then a new claim; and where the front block has no
++/// room, or the window is full, still what is read
++#[test]
++fn a_block_that_is_read_comes_before_a_claim_and_after_a_finish() {
++    if LANES < 2 {
++        return;
++    }
++    let claims = claims(&[BIG; 40]);
++    let planned = |len| Plan {
++        end: 0,
++        level: 9,
++        len,
++        crc: 0,
++    };
++    let ready = |st: &mut State<'_>, i: usize, len| {
++        st.plans[i] = Some(planned(len));
++        st.pending[i] = Some(Buffer::default());
++    };
++    let (mut lanes, mut dst) = (Vec::new(), [0; 10]);
++    let pool = Pool {
++        state: Mutex::new(State::fresh(40).rebind(&mut dst)),
++        moved: Condvar::new(),
++        window: 8,
++        workers: 2,
++        claims: &claims,
++    };
++    let mut say = || match pool.take(&mut lanes) {
++        Some(Work::Plan(claim, _)) => format!("claim {}-{}", claim.first, claim.last),
++        Some(Work::Read(i, read, _)) => format!("read {i} {}", read.is_some()),
++        Some(Work::Finish(i, _, dst, _)) => format!("finish {i} {}", dst.len()),
++        None => "none".into(),
++    };
++    assert_eq!([say(), say()], ["claim 0-1", "claim 2-3"]);
++    {
++        let mut st = pool.state.lock().unwrap();
++        st.read.extend([(3, None), (1, None)]);
++        ready(&mut st, 0, 7);
++    }
++    assert_eq!(
++        [say(), say(), say(), say(), say()],
++        [
++            "finish 0 7",
++            "read 1 false",
++            "read 3 false",
++            "claim 4-5",
++            "claim 6-7"
++        ]
++    );
++    // the window ends before 9 while 1 is the first; then nothing is left but what is read
++    assert_eq!(say(), "claim 8-8");
++    pool.state.lock().unwrap().read.insert(7, None);
++    assert_eq!(say(), "read 7 false");
++    // 4 bytes do not fit in 3
++    {
++        let mut st = pool.state.lock().unwrap();
++        st.read.extend([(5, None)]);
++        ready(&mut st, 1, 4);
++    }
++    assert_eq!([say(), say(), say()], ["read 5 false", "none", "none"]);
++    let mut st = pool.state.lock().unwrap();
++    assert_eq!((st.need, st.front, st.next), (4, 1, 9));
++    // a pool that has failed gives nothing more
++    st.need = 0;
++    st.failed = true;
++    st.read.insert(3, None);
++    drop(st);
++    assert_eq!(say(), "none");
++}
++
++/// The buffers for symbols go from worker to worker and are all there when an epoch has joined, two a worker at most
++#[test]
++fn the_buffers_for_symbols_come_back() {
++    let mut rng = Rng(12);
++    let raw = noise(&mut rng, 3_300_000, 250);
++    let enc = bzip2(&raw, "-1");
++    let bits = block_magics(&enc, 1);
++    assert!(bits.len() > 2 * MAX_WORKERS);
++    let on = joined::able(Kernels::detect());
++    for workers in [1, 2, 3, MAX_WORKERS] {
++        for room in [250_000, 1_000_000, raw.len()] {
++            let mut decode = Decode::new(&enc, &bits, workers).unwrap();
++            let mut dst = vec![0; raw.len()];
++            let st = decode
++                .epoch(State::fresh(bits.len()).rebind(&mut dst[..room]))
++                .unwrap();
++            assert_eq!(st.need == 0, room == raw.len());
++            assert!(st.read.is_empty() && decode.decoders.iter().all(|d| d.lanes.is_empty()));
++            assert!(st.syms.len() <= LANES * workers);
++            assert!(st.syms.iter().all(|s| s.bytes.capacity() > 0));
++            // (a pair was read, so there were two)
++            assert!(!on || st.syms.len() >= LANES);
++            let (syms, st) = (st.syms.len(), st.rebind(&mut []));
++            assert_eq!(st.syms.len(), syms);
++        }
++    }
++}
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index fd9950c5c29db6917ff88d772e846a0d01d512b7..c778704794ada34f643b03734ea9389d5aef242f 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -16,6 +16,7 @@ use crate::joined::{self, tally, Front, Job, LANES};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
++use std::collections::BTreeMap;
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
+ use std::sync::{Condvar, Mutex};
+@@ -104,7 +105,8 @@ struct Decoder {
+     syms: SymBuf,
+     /// made for the first full block, where the lanes can run
+     joined: Option<Box<Front>>,
+-    /// the lanes' buffers for symbols, as many as blocks are read at once and each as large as those blocks were
++    /// the lanes' buffers for symbols, from the pool's store and back to it when this worker asks for work: symbols that one worker
++    /// reads and another plans would leave the first without and the second with one too many
+     lanes: Vec<SymBuf>,
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+@@ -385,14 +387,19 @@ impl Buffer {
+     }
+ }
+ 
++#[allow(clippy::large_enum_variant)]
+ enum Work<'a> {
++    /// A claim to read, and the buffer for its first block
+     Plan(Claim, Buffer),
++    /// A block of `State::read` to plan
++    Read(usize, Option<joined::Read>, Buffer),
+     Finish(usize, Buffer, &'a mut [u8], u32),
+ }
+ 
+ struct State<'a> {
+     /// Candidate i is planned at most once, and exactly once on success. Those before `next` are
+-    /// planned or claimed by a worker that will plan them before it waits for anything.
++    /// planned, in `read`, or claimed by a worker that will plan them, or put them in `read`,
++    /// before it asks for work.
+     next: usize,
+     /// Every earlier candidate has a unique, gapless destination from the
+     /// start of the output. The finish jobs may run in any order.
+@@ -403,6 +410,12 @@ struct State<'a> {
+     free: Vec<Buffer>,
+     /// the same for `Claims::small`
+     small: Vec<Buffer>,
++    /// The second blocks of pairs, read and not yet planned, with what `Decoder::read` gave for each. While there is one nobody claims,
++    /// waits, or leaves an epoch that has not failed: so there is at most one a worker, and none when such an epoch has joined.
++    read: BTreeMap<usize, Option<joined::Read>>,
++    /// The lanes' buffers for symbols that are free, each as large as the largest block it had. One is made only for a claim that finds
++    /// none here. `read` is then empty and every buffer with a worker, so there are never more than two a worker.
++    syms: Vec<SymBuf>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+@@ -435,21 +448,24 @@ impl<'a> Pool<'a, '_> {
+         self.free(st, i).pop().unwrap_or_default()
+     }
+ 
+-    /// A ready finish takes precedence. When a long inversion holds the
+-    /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    /// A ready finish takes precedence, then a block whose symbols are
++    /// read. When a long inversion holds the prefix, other workers can
++    /// still plan up to a fixed window ahead. `lanes`: the worker's
++    /// buffers for symbols, all of them free, for those of its next claim.
++    fn take(&self, lanes: &mut Vec<SymBuf>) -> Option<Work<'a>> {
+         let mut st = self.state.lock().unwrap();
++        st.syms.append(lanes);
+         loop {
+             let i = st.front;
+-            if st.failed || st.need != 0 || i == st.pending.len() {
++            if st.failed || i == st.pending.len() {
+                 return None;
+             }
+-            if st.pending[i].is_some() {
++            if st.need == 0 && st.pending[i].is_some() {
+                 let plan = st.plans[i].expect("buffer accompanies its plan");
+                 if plan.len > st.tail.len() {
+                     st.need = plan.len;
+                     self.moved.notify_all();
+-                    return None;
++                    continue;
+                 }
+                 let buf = st.pending[i].take().unwrap();
+                 let (dst, tail) = mem::take(&mut st.tail).split_at_mut(plan.len);
+@@ -458,15 +474,35 @@ impl<'a> Pool<'a, '_> {
+                 self.moved.notify_all();
+                 return Some(Work::Finish(i, buf, dst, plan.crc));
+             }
++            // (also where a block waits for room, so that every candidate before `next` is
++            // planned when the epoch has joined: whoever puts one here asks again after it)
++            if let Some((i, read)) = st.read.pop_first() {
++                return Some(Work::Read(i, read, self.buffer(&mut st, i)));
++            }
++            if st.need != 0 {
++                return None;
++            }
+             if st.next < st.pending.len() && self.claims.ahead(i, st.next) < self.window {
+                 let claim = self.claims.claim(i, st.next, self.window, self.workers);
+                 st.next = claim.last + 1;
++                lanes.extend(st.syms.pop());
++                if claim.last != claim.first {
++                    lanes.extend(st.syms.pop());
++                }
+                 return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));
+             }
+             st = self.moved.wait(st).unwrap();
+         }
+     }
+ 
++    fn publish(&self, st: &mut State<'_>, i: usize, plan: Plan, buf: Buffer) {
++        st.plans[i] = Some(plan);
++        st.pending[i] = Some(buf);
++        if i == st.front {
++            self.moved.notify_all();
++        }
++    }
++
+     fn worker(
+         &self,
+         data: &[u8],
+@@ -475,7 +511,7 @@ impl<'a> Pool<'a, '_> {
+         k: Kernels,
+         decoder: &mut Decoder,
+     ) -> Option<()> {
+-        while let Some(job) = self.take() {
++        while let Some(job) = self.take(&mut decoder.lanes) {
+             match job {
+                 Work::Plan(claim, mut buf) => {
+                     #[cfg(join_census)]
+@@ -487,11 +523,19 @@ impl<'a> Pool<'a, '_> {
+                         tally!(Pair);
+                     }
+                     let mut read = decoder.read(data, bits, levels, self.claims, claim, k);
+-                    for i in claim.first..=claim.last {
++                    let mut last = claim.last;
++                    if last != claim.first {
++                        // The second block's symbols, or that no lane took them, are for whoever asks next: its plan
++                        // would wait here for the first one's. (One that is woken and finds other work first, a
++                        // finish, wakes all the others.)
++                        let second = read[LANES - 1].take();
++                        self.state.lock().unwrap().read.insert(last, second);
++                        self.moved.notify_one();
++                        last -= 1;
++                    }
++                    for i in claim.first..=last {
+                         let read = if i == claim.first {
+                             read[0].take()
+-                        } else if i == claim.last {
+-                            read[LANES - 1].take()
+                         } else {
+                             tally!(Inside);
+                             let alone = Claim { first: i, last: i };
+@@ -501,19 +545,20 @@ impl<'a> Pool<'a, '_> {
+                         let plan =
+                             decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
+                         let mut st = self.state.lock().unwrap();
+-                        st.plans[i] = Some(plan);
+-                        st.pending[i] = Some(buf);
+-                        if i == st.front {
+-                            self.moved.notify_all();
+-                        }
++                        self.publish(&mut st, i, plan, buf);
+                         // (what is left of a claim is planned even where a block waits for room, so
+                         // that every candidate before `next` is planned when the epoch has joined)
+-                        if i == claim.last || st.failed {
++                        if i == last || st.failed {
+                             break;
+                         }
+                         buf = self.buffer(&mut st, i + 1);
+                     }
+                 }
++                Work::Read(i, read, mut buf) => {
++                    let full = self.claims.full(i);
++                    let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
++                    self.publish(&mut self.state.lock().unwrap(), i, plan, buf);
++                }
+                 Work::Finish(i, buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+@@ -584,6 +629,8 @@ impl State<'static> {
+             pending: (0..count).map(|_| None).collect(),
+             free: Vec::new(),
+             small: Vec::new(),
++            read: BTreeMap::new(),
++            syms: Vec::new(),
+             failed: false,
+             need: 0,
+         }
+@@ -602,6 +649,8 @@ impl State<'_> {
+             pending: self.pending,
+             free: self.free,
+             small: self.small,
++            read: self.read,
++            syms: self.syms,
+             failed: self.failed,
+             need: 0,
+         }
+@@ -689,6 +738,7 @@ impl<'a> Decode<'a> {
+         if st.failed {
+             return None;
+         }
++        debug_assert!(st.read.is_empty() && st.plans[..st.next].iter().all(Option::is_some));
+         if st.need == 0 && (st.front != self.bits.len() || !valid(self.data, self.bits, &st.plans))
+         {
+             return None;

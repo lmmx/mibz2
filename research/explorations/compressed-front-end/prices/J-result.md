@@ -1,6 +1,6 @@
 # The joined front end: what was measured of it, against what was frozen
 
-Not final: of the independent check's four parts three have reported, on prices, on malformed input and on the combinations (their corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
+Not final: the independent check's four parts have reported (their corrections are in, marked **[audit]**), the repair is being made, and everything is measured again after it. Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
 
 Candidate: `join/patches/j.patch` (J1: `j1.patch`). Measured on the tree `da16b3029c04...`, which is the frozen one (`e9e3449fb32b...`) but for one statement that does nothing. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
 before this result: `J-reconciliation.md`. Meter: `join/meter`.
@@ -93,6 +93,14 @@ The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes
 - **A claim can be far too long.** It passes over whatever lies between two full blocks, large blocks with all 256 byte values too: up to 40 blocks for one worker while the others wait. In a model of the order that is 2.1 to 2.8 times the shipped time on files made of one full block
   and 14 to 30 of those by turns. No corpus has it (the longest claim is 4 on Wikidata, 2 on the binaries). To be mended: `join/REVIEW.md`, decided before the repair.
 - The made files prove less than they said: the deepest table and the tightest refills have all 256 byte values, which no lane reads. The kernels' own tests do reach both. To be mended.
+
+## Unsafe code and assembly [audit]
+
+- **No memory fault, wrong output or hang**: every line read; closed pages on both sides of every allocation (1.6 million lane readings, 260,000 code sets, 128,000 dense blocks), canaries between fields, Memcheck. 12 builds, frame pointers and assertions among them. No instruction beyond what is asked of the processor.
+  Of the faults planted, all that can do harm are seen. The refill bound is exact and has no spare: a general generator misses it in 93,749 readings, one aimed at it does not.
+- **Must be mended: two copies of the crate in one program.** Two *different* versions do not build with `lto = "fat"` (the loops' labels are fixed names), and the same version from two sources does not link at all. The shipped crate does both. A cure of some 20 lines takes the names from a static of the build; tried on the real crate.
+- To be tidied: two functions that are safe in name only; one layout of a pair that Rust does not promise.
+- **Not checked by anyone: Rust 1.80 itself** (no such compiler here; reading and lint only), Miri on the lanes (it cannot run them), processors other than this one.
 
 ## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
 

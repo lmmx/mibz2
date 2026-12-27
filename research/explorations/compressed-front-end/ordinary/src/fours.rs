@@ -8,7 +8,7 @@
 
 #[cfg(target_arch = "x86_64")]
 use std::arch::x86_64::*;
-use std::mem::{offset_of, size_of, MaybeUninit};
+use std::mem::MaybeUninit;
 
 /// `rle::Run`: where the four bytes start, their byte, the count after them
 pub type Run = (u32, u8, u8);
@@ -54,12 +54,11 @@ unsafe fn window(p: *const u8) -> u64 {
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1,popcnt")]
 pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
-    const { assert!(size_of::<Run>() == 8) };
     let n = rle.len();
     let p = rle.as_ptr();
     let mut list = [MaybeUninit::<u32>::uninit(); ROOM];
     let list = list.as_mut_ptr().cast::<u32>();
-    // the next window, and the first byte past the last run
+    // the next window, and the first byte past the last run of the list (one found as shipped ends at `i` or before)
     let (mut i, mut free) = (0, 0u32);
     let mut many = false;
     // (every window here ends four bytes or more before the block's end)
@@ -85,7 +84,6 @@ pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
                     s &= u64::MAX << (at + 5 + WINDOW - i);
                 }
             }
-            free = i as u32;
         } else {
             // where the next window's places go
             let mut to = list;
@@ -113,11 +111,8 @@ pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
             for j in 0..k {
                 // SAFETY: the first `k` entries were written; a place is at most 61 past its window's first, and its fifth byte 65
                 let from = *list.add(j);
-                let byte = u64::from(*p.add(from as usize)) << (8 * offset_of!(Run, 1));
-                let count = u64::from(*p.add(from as usize + 4)) << (8 * offset_of!(Run, 2));
-                let x = u64::from(from) << (8 * offset_of!(Run, 0)) | byte | count;
                 // SAFETY: at most `j` places before this one were kept, and there is room for `k` more than there were
-                out.cast::<u64>().write_unaligned(x);
+                out.write((from, *p.add(from as usize), *p.add(from as usize + 4)));
                 let run = from >= free;
                 out = out.add(usize::from(run));
                 free = if run { from + 5 } else { free };

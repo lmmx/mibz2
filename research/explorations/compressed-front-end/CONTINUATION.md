@@ -77,6 +77,7 @@ b2v9 and LB64 are the strip constructor and the page speller of another branch (
 
 ## Log
 
+- Checkpoint 12: the independent check of the join is in (`prices/J-result.md`, [audit]): exact and memory-safe; to be mended: two copies in one program do not build, claims can be far too long, the memory rule has fired outside the corpora. Repair running.
 - Checkpoint 11: the audit of the prices: figures reproduce; ten workers read 1,350 more lines a block from memory with pairs, LB64's interaction does not hold as frozen, J1 is under the 600 line. The windows front repaired (0.26 and 0.46 of shipped).
 - Checkpoint 10: the join finished and priced: 736 k a block on Wikidata, 1,214 k on held-out h06, both inside the frozen ranges; candidate frozen for the independent check.
 - Checkpoint 1: earlier evidence digested, block census, price list, closed list. No candidate built.
