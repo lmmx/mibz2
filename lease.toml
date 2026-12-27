@@ -1,14 +1,14 @@
-id = "explore--lean-bzip2-interval-rle-settlement"
-holder = "antigravity"
-instance = "1230619a80036e81"
-session = "95a6dea4f6c7"
-claimed_at = "2026-12-27T09:48:51+00:00"
-expires = "2026-12-27T11:24:51+00:00"
-owned_paths = ["research/explorations/lean-bzip2-interval-rle-settlement/"]
-mechanisms = ["lean-interval-rle-dict-edit", "lean-page-settlement-v6-prefix-crc", "lean-wordiet-spiral-flatslice"]
-programmes = ["explore"]
-question = "Formalize in Lean 4 (LeanBwt/Settlement/) the shipped Open pre-spelling RLE1 exact-length dictionary editor, local-page fused RLE1+CRC settlement, and spiral/FlatSlice word-tape accelerations matching src/open/interval_rle.rs, src/open/spirals.rs, src/open/out_tail_tour.rs (PageSettlement and SettleOutcome), src/crc.rs (CleanRle1Result prefix-CRC hand-back under atlas-settle-v6), and src/open/endpoint/out_scratch_flat.rs (FlatSlice): (1) Deferred interval-tour RLE1 (RleMeta AaBand/SuffixBand/InteriorBand quartet completeness across return-word boundaries, SWAR-u128 interior-quartet bit-hack zero-false-negative/zero-false-positive theorem, count-byte localization, in-place dictionary edit and revert-on-refusal soundness, proving edited_length equals exact post-RLE1 length and post-edit tour spelling equals unrle(tourReadout)); (2) Local 8 KiB PageSettlement chunked RLE1+CRC with safe non-quartet boundary carry, CleanRle1Result prefix-CRC hand-back reuse guard (prefix_len <= first_rel), and NotApplied/RetryFromRuns fallback soundness; (3) Euclidean spiral acceleration of WordIET right-end elimination (exact equivalence to q iterations of LeanBwt.WordIET.step preserving Represents and tourReadout_bwt) and FlatSlice compact escaped-length tape soundness; plus a stage audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
-draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Elimination.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
-checkpoint = "research/lean-bzip2-interval-rle-settlement"
-base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+id = "decoder-composition--fresh-output-pay-once"
+holder = "claude"
+instance = "74df4fbd12390295"
+session = "3653ef28aa7f"
+claimed_at = "2026-12-26T17:01:28+00:00"
+expires = "2026-12-27T18:30:10+00:00"
+owned_paths = ["research/composition-probes/fresh-output-pay-once/"]
+mechanisms = ["fresh-output-lifetime-event-ledger"]
+programmes = ["decoder-composition"]
+question = "On master after 0.5.38, which parts of the mandatory fresh-output work of decode_parallel (page allocation, zeroing, fault, store, CRC read-back, cache displacement, hand-off and block ordering) are paid more than once per output byte or page, what is the lower bound of each, and does any new relationship between spelling, RLE1, CRC, final placement, page ownership and finishing order remove whole-call time after its construction, ordering, guards and memory are charged? Discovery only: no PR, CI, i9 or master change."
+draws_on = ["research/explorations/contended-first-touch@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/explorations/output-page-install@29ce1ebc829a26a770188988df7dc0b1af9ec30c", "research/composition-probes/owned-huge-first-touch@29ce1ebc829a26a770188988df7dc0b1af9ec30c"]
+checkpoint = "claude/loving-goodall-dg1hv3"
+base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
 released = false
