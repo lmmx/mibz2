@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# build.sh STOCK JOIN APART: the programs that ten.sh and memory.sh run, into target/cfe-apart/bin/{S,J,A}: `bytes` of ../meter from each tree as
+# build.sh STOCK JOIN APART: the programs for ten.sh, into target/cfe-apart/bin/{S,J,A}: `bytes` (for memory; not run, see README.md) from each tree as
 # it is, `waits` from a copy that counts waiting plans (waits.py). Default release profile, no flags.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd) top=$(cd "$(dirname "$0")/../../../../.." && pwd)

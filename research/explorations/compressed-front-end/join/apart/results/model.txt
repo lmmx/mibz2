@@ -1,0 +1,35 @@
+the sound pool                               cases      states    ends  failed | takes of a read block: by a sleeper, at a need, window full | most read, syms
+one worker, all files of up to 6 (window 4)   1092      477262    7534   71305 |         0      4178      2764 | 1 2
+two workers, all files of up to 5 (window 1)    62      157625     492    8770 |         0         0         0 | 0 2
+two workers, all files of up to 5 (window 2)    62      201297     458   10945 |      1663      1164      4087 | 1 3
+two workers, all files of up to 5 (window 3)    62      329341     652   18133 |      1345      2128      5254 | 1 3
+two workers, all files of up to 5 (window 8)    62      388681     773   21506 |      1493      3508      7297 | 2 4
+two workers, refusals (window 3)                 5       34407      74    1793 |       304       344      1065 | 1 3
+two workers, the pool's window and rule (window 8)     3      163652     108    8986 |       114       886       391 | 2 4
+two workers, three epochs (window 3)             2       15329      70       0 |       281       498      1414 | 1 3
+two workers, eight blocks (window 8)             1       11784      17       0 |       100         0       668 | 2 4
+three workers (window 2)                         6      194410      97    2862 |      3134      1036      7251 | 1 4
+three workers (window 3)                         6      313903     123    4209 |      3974      2400     11306 | 1 4
+three workers (window 4)                         6      366587     138    4600 |      5403      4676     16899 | 2 5
+three workers (window 12)                        6      406738     146    4930 |      6269      6637     21556 | 2 5
+three workers, six blocks (window 4)             1       53296      33       0 |      2680      2614      8935 | 2 5
+three workers, seven blocks (window 5)           2      271007     106       0 |      6957     15490     25445 | 2 5
+three workers, the pool's rule (window 12)       1       89928      22       0 |       120         0       353 | 1 4
+four workers (window 4)                          4      382642     121       0 |     24776     19552     70807 | 2 6
+four workers, one fault (window 3)               1      122951      24     621 |      2334      1239      6457 | 1 4
+
+planted
+NoWakeAtHandingOver         seen: a worker sleeps while it could go on to PlanningRead(1, true) (two workers, all files of up to 5, FF, window 2, 6 steps)
+RoomBeforeRead              seen: a worker leaves blocks that are read (one worker, all files of up to 6, FF, window 4, 7 steps)
+NoWakeAtPublish             seen: a worker sleeps while it could go on to Finishing(0) (two workers, all files of up to 5, FtF, window 2, 12 steps)
+NoWakeAtCancel              seen: a worker sleeps while it could go on to Gone (two workers, all files of up to 5, F, window 1, 7 steps)
+ReadOnlyInTheWindow         seen: a candidate before `next` is not planned when the epoch has joined (one worker, all files of up to 6, FF, window 4, 8 steps)
+ReadBeforeFinish            seen: a ready finish is passed over (one worker, all files of up to 6, FF, window 4, 7 steps)
+ClaimBeforeRead             seen: a claim while a block is read (one worker, all files of up to 6, FFF, window 4, 10 steps)
+ReadNotRemoved              seen: block 1 is planned twice (one worker, all files of up to 6, FF, window 4, 12 steps)
+BuffersDropped              seen: a buffer for symbols is lost (one worker, all files of up to 6, F, window 4, 5 steps)
+BuffersOfOnesOwn            seen: more than two buffers for symbols a worker (two workers, eight blocks, FFFFFFFF, window 8, 49 steps)
+RestOfClaimDroppedAtNeed    seen: a candidate before `next` is not planned when the epoch has joined (two workers, all files of up to 5, FttF, window 3, 15 steps)
+NoWakeAtNeed                does no harm in 3980840 states
+NoWakeAtFinish              does no harm in 3980840 states
+OneWakeAtFinish             does no harm in 3980840 states

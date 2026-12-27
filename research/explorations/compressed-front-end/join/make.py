@@ -484,6 +484,17 @@ READ = '''impl Decoder {
         i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
     }
 
+    /// A small block's bytes into a buffer of about their size. The literal front puts every block into the worker's own room, which is for the largest,
+    /// and that room then changes places with the buffer: here it goes back
+    fn fit(&mut self, buf: &mut Buffer) {
+        let own = &mut self.scratch.ll;
+        if own.capacity().max(2 * buf.pre.len()) < buf.pre.capacity() {
+            own.clear();
+            own.extend_from_slice(&buf.pre);
+            mem::swap(own, &mut buf.pre);
+        }
+    }
+
     /// The symbols of the claim's first block and, where that is another, its last by the lanes, both in one loop; `None` for a block that
     /// they are not asked for or do not take, which `plan` then reads as if there were no lanes.
     fn read(
@@ -584,8 +595,12 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                         };
                         let full = self.claims.full(i);
                         let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
+                        let small = self.claims.small(i);
+                        if small {
+                            decoder.fit(&mut buf);
+                        }
                         let mut st = self.state.lock().unwrap();
-                        if self.claims.small(i) {
+                        if small {
                             st.held += buf.bytes();
                             #[cfg(join_census)]
                             joined::census::most(st.held / self.workers);

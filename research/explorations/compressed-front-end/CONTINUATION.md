@@ -65,7 +65,7 @@ frame pointers kept.
 1. **The candidate is frozen** as `join/patches/{j,j1}.patch` with `digests.json` (J `e9e3449fb32b...`, J1 `3fde44f37fdb...`); the trees come from `join/make.py`. Its figures against the frozen rules: `prices/J-result.md`. Its own checks: `results/join-rc1-checks.txt`.
 2. The independent check of it: unsafe code and assembly; malformed input, fallback and the pool; prices; the combinations JB and JL. Then one repair, everything measured again on the repaired tree, and a last reader. Findings go to the end of `join/README.md`.
 3. If it survives: digests, forecast and plan of `join/i9/` frozen (`freeze.py`, `validate.py`), with the cost of a shared third level said beside the forecast and J1 named as under the line of 600 (`prices/J-result.md`, [audit]). It is a proposal. **No CI, no registration and no i9 dispatch from here.**
-   After it, apart from the candidate: the order of work of `prices/A-apart.md` (frozen; in build as `join/apart/`, a patch on the frozen tree).
+   Closed: planning a pair's blocks apart (`prices/A-apart.md`): built, exact, stopped by its first rule (1,122 extra lines from memory a block for at most 700).
    Rust 1.80 (`join/tests/oldest.sh`): the sources build, dev and release; still to do: decode with a program built by it, and `ordinary/`, which does not build there (`avx` beside `avx2`; `iter_repeat_n`, `is_multiple_of`).
 4. Text and binaries stay a separate change with separate prices: `ordinary/` and `windows/` (`prices/wave2-verdicts.md`, `prices/*.result.md`). Open: the run finder of the last stage, 837 k to 474 k on text (a prototype of the attack on `ordinary/`).
 

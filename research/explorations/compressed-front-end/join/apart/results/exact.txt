@@ -1,0 +1,11 @@
+== whole
+448 cases, 0 differ, 0 more lines in stock; {'bytes': 448}
+== made
+12 of 22 made blocks are sound; 133 files, threads 1,2,3,10: 1064 lines, 528 with bytes and no fallback, 536 others; 0 differ, 0 not sound as expected
+== damage 991 0 1000
+1000 cases, 0 differ, 0 more lines in stock; {'BadCodeLength': 106, 'BlockCrc': 347, 'BadBlockMagic': 66, 'SelectorOverrun': 23, 'bytes': 96, 'BadOrigPtr': 58, 'BadSelector': 40, 'Truncated': 113, 'BadHuffmanCode': 49, 'RunTooLong': 9, 'RunUnfinished': 3, 'StreamCrc': 39, 'BlockTooLong': 32, 'Randomised': 2, 'BadGroups': 17}
+== damage 992 1000 2000
+1000 cases, 0 differ, 0 more lines in stock; {'BadSelector': 54, 'BadHuffmanCode': 67, 'BlockCrc': 324, 'StreamCrc': 42, 'BadBlockMagic': 64, 'SelectorOverrun': 36, 'Truncated': 85, 'BadCodeLength': 96, 'bytes': 106, 'BadOrigPtr': 55, 'Randomised': 2, 'RunTooLong': 13, 'BlockTooLong': 40, 'BadGroups': 11, 'RunUnfinished': 5}
+== damage 993 2000 3000
+1000 cases, 0 differ, 0 more lines in stock; {'SelectorOverrun': 20, 'BadBlockMagic': 66, 'bytes': 102, 'RunTooLong': 13, 'BadCodeLength': 123, 'BlockCrc': 322, 'BadOrigPtr': 53, 'BadHuffmanCode': 62, 'StreamCrc': 42, 'Truncated': 97, 'BadSelector': 46, 'BadGroups': 15, 'BlockTooLong': 31, 'RunUnfinished': 4, 'BadSelectors': 1, 'NoSymbols': 1, 'TrailingData': 1, 'Randomised': 1}
+finished

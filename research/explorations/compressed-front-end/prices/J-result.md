@@ -84,7 +84,7 @@ for such a line that is 26 a block on x4, at 250 it is 87. What is left of the j
 | memory 100 dearer | 0.924 | | 0.987 |
 | memory 250 dearer | 0.931 | 0.935 | 0.996 |
 
-The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes from one**; by the proposal's rule one lane then goes on. An order of work that answers this is priced, not built, in `A-apart.md`.
+The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes from one**; by the proposal's rule one lane then goes on. An order of work meant to answer this was built and stopped by its own rule: it takes away 28% of the extra lines (`A-apart.md`).
 
 ## Malformed input, fallback and the pool [audit]
 

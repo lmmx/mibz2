@@ -34,3 +34,19 @@ The same with no jitter and with 40%, and with 4 and 20 workers. A smaller windo
 
 **Stop:** more than 700 extra lines a block over shipped in the same count; or one worker dearer by more than 5; or any new wait in a model of all interleavings.
 **What it cannot say:** whether a line from memory costs 100 or 250 more on the target. The run of the join itself says more about that than any model.
+
+# Result (27 December): stopped by the first rule
+
+Built (`join/apart/`, 68 lines more in the pool), exact in every case run (448 whole files, 1,064 lines of made files, 3,000 damaged copies), no deadlock or lost buffer in 4.0 million states. Then counted with ten real threads and one last level of 20 MiB, three runs an arm:
+
+| lines read from memory a full block | shipped | join | apart | apart over shipped |
+|---|---:|---:|---:|---:|
+| x4 | 3,562 (3,358-3,741) | 5,121 (4,984-5,236) | 4,684 (4,339-5,018) | **+1,122** (limit 700; forecast 420, 250-700) |
+| Wikidata | 3,940 (3,355-4,732) | 5,378 (4,834-5,830) | 4,786 (3,964-5,231) | +846 |
+
+- **What was wrong in the forecast:** it took the lines in proportion to the plans that wait. They lie on a bending curve: the first plans that wait cost about 410 lines each, the later ones 150. The change takes away 53% of the join's extra waiting plans and 28% of its extra lines.
+- What it would have given back: 8 to 28 k cycles a block over the join, less up to 10 for symbols that change cores. At most 0.5 ms, more likely nothing that a run could show.
+- One worker: +1.6 on the mean of three pairs, within the rule of 5. Memory at ten workers, the rest of the library's tests and an independent attack were not done: the rule had fired.
+- The counts come from threads that run in turns, with more plans waiting than in the simulation for every decoder. Only the i9's own counters could reopen this: if the join there reads 1,000 lines a block or more from memory over shipped **and** they cost more than 200 cycles each, the patch is ready.
+
+**Closed.** The candidate stays as it was; its price keeps the cost of the shared third level (`J-result.md`).

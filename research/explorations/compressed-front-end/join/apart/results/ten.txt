@@ -1,0 +1,44 @@
+wikidata: a full block of 233; plans that waited for an earlier block, others waiting when one is planned (mean, most), buffers made
+  S  read   4732  written   27494 | waited  87% of 233, others  7.68, most 20, buffers 42
+  S  read   3734  written   27911 | waited  84% of 233, others  5.67, most 18, buffers 41
+  S  read   3355  written   28066 | waited  83% of 233, others  5.45, most 18, buffers 41
+  S  mean of 3: read 3940 (+0), written 27824 (+0)
+  J  read   5830  written   26871 | waited  90% of 233, others 12.80, most 31, buffers 39
+  J  read   5471  written   26429 | waited  91% of 233, others 14.33, most 38, buffers 40
+  J  read   4834  written   26948 | waited  86% of 233, others  9.87, most 36, buffers 40
+  J  mean of 3: read 5378 (+1438), written 26749 (-1075)
+  A  read   5163  written   27441 | waited  91% of 233, others  9.73, most 25, buffers 29
+  A  read   5231  written   27496 | waited  90% of 233, others 10.67, most 39, buffers 41
+  A  read   3964  written   27793 | waited  88% of 233, others  6.21, most 21, buffers 29
+  A  mean of 3: read 4786 (+846), written 27577 (-247)
+     mibz2::open::out_tail_tour::spell_inline_long_avx2         S   2286/ 14019  J   3421/ 14019  A   3006/ 14019
+     mibz2::magic_avx2::find_blocks_avx2_stride2                S    795/     0  J    795/     0  A    795/     0
+     mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>     S    728/     8  J      0/     0  A      0/     0
+     mibz2_0_5_38_joined_lane_two                               S      0/     0  J    641/   806  A    652/   689
+     mibz2::joined::dense::structure                            S      0/     0  J    166/    27  A     51/    30
+     __memcpy_avx_unaligned_erms                                S     25/  1867  J    149/  1288  A     84/  1324
+     mibz2_0_5_38_joined_lane_one                               S      0/     0  J    105/   114  A    102/    97
+     <mibz2::huff::Huff>::decode_entry_slow                     S     32/     0  J      0/     0  A      0/     0
+     <mibz2::open::out_tail_tour::program::Program>::emit       S     20/     1  J     30/     1  A     26/     1
+x4: a full block of 932; plans that waited for an earlier block, others waiting when one is planned (mean, most), buffers made
+  S  read   3741  written   27218 | waited  85% of 932, others  6.24, most 21, buffers 42
+  S  read   3358  written   26938 | waited  84% of 932, others  5.54, most 22, buffers 41
+  S  read   3586  written   27123 | waited  85% of 932, others  5.92, most 22, buffers 41
+  S  mean of 3: read 3562 (+0), written 27093 (+0)
+  J  read   5142  written   25303 | waited  90% of 932, others 11.62, most 38, buffers 41
+  J  read   4984  written   25351 | waited  88% of 932, others 10.99, most 37, buffers 40
+  J  read   5236  written   25475 | waited  89% of 932, others 12.21, most 34, buffers 40
+  J  mean of 3: read 5121 (+1559), written 25376 (-1716)
+  A  read   4694  written   26187 | waited  89% of 932, others  8.38, most 26, buffers 34
+  A  read   4339  written   26180 | waited  89% of 932, others  7.40, most 21, buffers 29
+  A  read   5018  written   25925 | waited  91% of 932, others 10.05, most 31, buffers 39
+  A  mean of 3: read 4684 (+1122), written 26098 (-995)
+     mibz2::open::out_tail_tour::spell_inline_long_avx2         S   1920/ 14019  J   3304/ 14019  A   2948/ 14019
+     mibz2::magic_avx2::find_blocks_avx2_stride2                S    795/     0  J    795/     0  A    795/     0
+     mibz2::block::decode_runs_bmi2::<mibz2::block::SymBuf>     S    746/     9  J      0/     0  A      0/     0
+     mibz2_0_5_38_joined_lane_two                               S      0/     0  J    716/   966  A    721/   710
+     mibz2::joined::dense::structure                            S      0/     0  J    121/    29  A     56/    30
+     mibz2_0_5_38_joined_lane_one                               S      0/     0  J     61/    97  A     57/    87
+     __memcpy_avx_unaligned_erms                                S     11/  1748  J     41/   972  A     35/  1013
+     <mibz2::huff::Huff>::decode_entry_slow                     S     33/     0  J      0/     0  A      0/     0
+     <mibz2::open::out_tail_tour::program::Program>::emit       S     17/     1  J     28/     0  A     26/     1
