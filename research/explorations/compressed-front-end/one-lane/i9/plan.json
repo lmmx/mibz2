@@ -1,53 +1,44 @@
 {
   "schema": 2,
   "purpose": "comparative-development",
-  "investigation": "decoder-composition--joined-front-i9",
-  "investigation_budget_seconds": 2700,
+  "investigation": "decoder-composition--one-lane-front-i9",
+  "investigation_budget_seconds": 1500,
   "roles": {
     "baseline": "29ce1ebc829a26a770188988df7dc0b1af9ec30c",
     "candidate": "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
   },
-  "question": "On the i9-10900K, does the joined front end (lean Huffman lanes, a fast table builder and a dense literal front) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers, and does reading two blocks at once (j) shorten it further than one (j1)?",
-  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the twelve six-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval lies below 1. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; every other arm is STOP. If both pass, j is taken only if it is faster than j1 by the same test, else j1. If j's pooled mean against stock is 0.947 or more, less than half of the modelled saving arrived, and the model ranks no further front end until that is explained.",
-  "note": "All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J; it reaches the hand-written loops too, with 4 no-ops in one and 8 in the other). A PASS only opens a production PR with its own unsafe review. research/explorations/compressed-front-end/join/i9/README.md.",
+  "question": "On the i9-10900K, does the new front end (a lean Huffman loop, a fast table builder and a dense literal front, one block at a time in the shipped pool) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the nine four-round cycles, in each code layout and pooled. STOP unless the x4 mean is below 1 in both layouts and the pooled interval lies below 1. Then PASS if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. With a loss it is LOSS, for Louis to decide. If the pooled x4 mean is 0.958 or more, less than half of the modelled saving arrived, and the model ranks no further front end until that is explained.",
+  "note": "Both arms are ordinary default release builds of one commit, the new one with one patch, each in the default layout (D) and with 32-byte branch alignment (J; it reaches the hand-written loop too). A PASS only opens a production PR with its own unsafe review. research/explorations/compressed-front-end/one-lane/i9/README.md.",
   "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
   "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
   "prediction": {
-    "basis": "Priced traces of whole blocks (prices/J-result.md), fitted from the sample to the file, 0.0185 ms a thousand cycles a block, three quarters of each difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
-    "j/stock": [
-      0.921,
-      0.921
-    ],
-    "j1/stock": [
+    "basis": "Priced traces of whole blocks (../../prices/O-one-lane-memory.md), fitted from the sample to the file, 0.0185 ms a thousand cycles a block, three quarters of the difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
+    "one/stock": [
       0.937,
       0.937
     ],
-    "j/j1": [
-      0.983,
-      0.983
+    "range one/stock, half to all of it carried": [
+      0.958,
+      0.916
     ],
-    "range j/stock, half to all of it carried": [
-      0.947,
-      0.895
-    ],
-    "h06 j/stock": [
-      0.918,
-      0.918
+    "h06 one/stock": [
+      0.936,
+      0.936
     ]
   },
   "sources": {
-    "research/explorations/compressed-front-end/join/patches/j.patch": "903783b31111db375db50fd783d040190bdca59aa0440f762e663995c25c57f6",
-    "research/explorations/compressed-front-end/join/patches/j1.patch": "a35791265cac2e43ee71bc03c05c9d4ad03c4c0fd98dda3f42e765f6b0bd9fd3",
-    "research/explorations/compressed-front-end/join/patches/digests.json": "49b7ed62e7cf5c37fa7342b67c57ce5c3dee50de3ec2d7389a3b3f566f6c0c00",
-    "research/explorations/compressed-front-end/join/i9/arms.py": "15e022bdce07516a5cff7e325da6aa1bb4df5308ce55b256e08d926abab6888e",
-    "research/explorations/compressed-front-end/join/i9/score.py": "b7a98cfb8cabc900edfde6d457981faf193ccb91c2509594c616d906f5291aa4",
-    "research/explorations/compressed-front-end/join/i9/validate.py": "75d066773ce3ef9efcb77c4f71795aedf5d229885ac45732c8f769d45b7c07de"
+    "research/explorations/compressed-front-end/one-lane/patches/one.patch": "ae7a34ee368b648d5a902f7cd9b749f6d904659f89cb0baa074010ff775f5e56",
+    "research/explorations/compressed-front-end/one-lane/patches/digests.json": "3e286ac561a4d8166e1dac6734deeea8f08c990de09ba8b0b095f990ffa27c70",
+    "research/explorations/compressed-front-end/one-lane/i9/arms.py": "a50c67687ed4bb95233c73b7044310484234a17fb60074e05d3362a1fac64f48",
+    "research/explorations/compressed-front-end/one-lane/i9/score.py": "93fe4200a5dcfb72d35b1096d22f9f42e0443fa12953875f37c86871603adcda",
+    "research/explorations/compressed-front-end/one-lane/i9/validate.py": "607faf5cac9c20f0e204f559cdc6acb367bd760bc8a3818e635862556d2e7a43"
   },
-  "batches": 2,
+  "batches": 1,
   "rounds_per_batch": 36,
   "warmups": 1,
   "batch_seconds": 1500,
-  "budget_seconds": 2700,
+  "budget_seconds": 1500,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [
@@ -59,20 +50,18 @@
       "--locked"
     ],
     "arms": [
-      "stock-D@research/explorations/compressed-front-end/join/i9/child.sh",
-      "j1-D@research/explorations/compressed-front-end/join/i9/child.sh",
-      "j-D@research/explorations/compressed-front-end/join/i9/child.sh",
-      "stock-J@research/explorations/compressed-front-end/join/i9/child.sh",
-      "j1-J@research/explorations/compressed-front-end/join/i9/child.sh",
-      "j-J@research/explorations/compressed-front-end/join/i9/child.sh"
+      "stock-D@research/explorations/compressed-front-end/one-lane/i9/child.sh",
+      "one-D@research/explorations/compressed-front-end/one-lane/i9/child.sh",
+      "stock-J@research/explorations/compressed-front-end/one-lane/i9/child.sh",
+      "one-J@research/explorations/compressed-front-end/one-lane/i9/child.sh"
     ],
     "threads": [
       10
     ],
     "files": {
-      "research/explorations/compressed-front-end/join/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "research/explorations/compressed-front-end/one-lane/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
       "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
-      "research/explorations/compressed-front-end/join/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/explorations/compressed-front-end/one-lane/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
       "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
       "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
       "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
@@ -107,7 +96,7 @@
       ]
     },
     "builds": {
-      "research/explorations/compressed-front-end/join/i9/child.sh": "f96bb8bcc3685dd26148da960e594468f5b8cf6c99f5e3601c972a571dc62985"
+      "research/explorations/compressed-front-end/one-lane/i9/child.sh": "a3f2e50e9bea3cd4e5595d4e51dcc7b10534a4dbd90a1b3c95464e8bd4d833da"
     }
   }
 }
