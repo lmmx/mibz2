@@ -4,6 +4,7 @@ Written on 26 December 2026, before any i9 measurement of any arm. Revised three
 had returned, once five more branches on the second question had been read, and on 27 December once #4111 had merged.
 [What changed](#what-changed-and-when) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
 On 27 December Louis approved run 1 only, to follow H81's merge, a fresh registration on it and a fresh review. Run 2's forecast lies below its own bar and it stays unqueued.
+**Run 1's attempt of 27 December stopped before any timed call**, so no arm has been measured. [What happened](#the-attempt-that-stopped) is at the end. A second attempt needs Louis's yes.
 
 | recipe | question | expected |
 |---|---|--:|
@@ -286,3 +287,25 @@ branch reported and what was found here is in [SMT-RECONCILIATION.md](SMT-RECONC
 | 127 ms for the unchanged arm on x4 | 126 ms | #4111 read 0.9918 of its stock, 125.88 against 126.83 ms |
 | `run.sh` kept a staged tree when only the base changed | the base is part of the tree's name | the old tree was reused after the base moved; the digest check would have refused it on a machine that had one |
 | two runs to be decided | run 1 approved, run 2 left out of the queue file | Louis's choice of 27 December |
+
+## The attempt that stopped
+
+`bench-direct-lifecycle-i9` started at `19b5a7743069` on 27 December 2026 at 10:43:30 UTC and ended at 10:48:10 with exit 1.
+All eight builds and the check of hot functions had passed. The check of the inputs then refused `text.bz2`, and nothing was
+run after it: the bundle has no `counts.jsonl`, and **no arm was timed or verified**. The bundle is
+`idle-smt-finish/lifecycle-20261227T104649Z.tar.gz` on the `evidence` branch, SHA-256 `c3380a98d0bb...`.
+
+**Why.** `ab gen` packs its text from the sources of v0.5.22, commit `88178376434f`, and falls back to the working tree with a
+warning when git cannot read them. It asks git in the tree it was built in. `run.sh` makes each staged tree a repository of
+its own, so that `git apply` stays inside it, and that repository held no objects. So the file had 55,847,524 bytes and not
+55,563,809. The other seven files matched. The failure repeats with the same wrong bytes in any clone, whether or not the
+clone has the commit. `validate` never made the files, and so neither it nor two reviews could see this.
+
+| before | now |
+|---|---|
+| a staged tree's repository was empty | it borrows the clone's objects |
+| only the base was fetched, if its commit was missing | the base and v0.5.22 are both read first and fetched if they cannot be, and the run stops there if that fails |
+| `validate` did not make the generated files | it makes all five and checks their registered digests |
+| a staged tree was reused unless the base, a patch or a probe changed | or unless `run.sh` did |
+
+The patches, probes, base, arms, cells, rounds, forecasts and rule are unchanged, and nothing measured could have informed a change.

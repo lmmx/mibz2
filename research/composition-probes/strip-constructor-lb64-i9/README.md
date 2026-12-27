@@ -6,14 +6,15 @@ in place of the unrun ones in #4105 and #4106.
 **Result, 26 December 2026: H81 passes and is taken, b2v9 passes, LB64 stops.** On Wikidata ×4 H81
 takes 0.9918 [0.9884, 0.9951] of stock's time, about 1 ms, and LB64 1.0332 [1.0290, 1.0373].
 [The read-back](../../../frontier/deltas/2026-12-26-strip-constructor-lb64-readback.md) has the
-figures. What follows, but for this paragraph and the one on `src/` below, was frozen before the run.
+figures. What follows was frozen before the run, but for this paragraph, the one on `src/` below, and the
+name of the base: it said "the decoder of 0.5.38" and left out #4027, which every arm has.
 
 The number at stake is one fresh public `decode_parallel` of Wikidata ×4 (838,800,784 bytes) at ten
 unrestricted workers on the i9-10900K: 125.77 ms for 0.5.38, and 83.88 ms at 10 GB/s.
 
 ## The four sources
 
-All start from master at `29ce1ebc82` (the decoder of 0.5.38) and are built as shipped: default
+All start from master at `29ce1ebc82` (0.5.38 and #4027) and are built as shipped: default
 features, no target flags. [`i9/arms.py`](i9/arms.py) makes each from git and one patch, and refuses
 any source whose digest differs.
 

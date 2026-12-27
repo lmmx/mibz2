@@ -13,6 +13,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 export RUSTUP_TOOLCHAIN=1.99.1
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
 PIN=d7c4a0733fdb5ce0b351142e24c10587190ae6ee    # master on 27 December 2026, with #4111
+TEXT=88178376434fea67bcdb08db1eecc4f73f2ed1f6   # v0.5.22, whose sources are the text that `ab gen` packs
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 patches_of() { # ARM
   case $1 in
@@ -38,9 +39,20 @@ mkdir -p "$W"
 for t in python3 cargo tar git objdump; do
   command -v "$t" > /dev/null || { echo "$t is not installed"; exit 1; }
 done
-git cat-file -e "$PIN^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
+# A commit counts as here only if its files can be read. Only a clone that is shallow already gets a shallow fetch.
+have() { git archive "$1" src tests examples README.md > /dev/null 2>&1; }
+need() {
+  local depth=()
+  have "$1" && return 0
+  [ "$(git rev-parse --is-shallow-repository)" = false ] || depth=(--depth=1)
+  git fetch -q --no-tags "${depth[@]}" origin "$1" && have "$1" ||
+    { echo "commit $1 cannot be read from this clone"; exit 1; }
+}
+need "$PIN"
+[ "$grid" = sources ] || need "$TEXT"
 
-stamp=$({ echo "$PIN"; cat "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch; } | sha256sum | cut -c1-12)
+# this script is in it, so that no tree staged or built another way is reused
+stamp=$(cat "$here"/run.sh "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch | sha256sum | cut -c1-12)
 digest() { (cd "$1" && find src -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64); }
 dir() { echo "$W/src-$1-$stamp"; } # ARM
 stage() {                         # ARM
@@ -52,6 +64,8 @@ stage() {                         # ARM
   git archive "$PIN" | tar -x -C "$d"
   # its own repository, so that `git apply` takes these paths and no others
   git -C "$d" init -q
+  # `ab gen` reads v0.5.22 through the tree it was built in, so that repository borrows this one's objects
+  realpath "$(git rev-parse --git-path objects)" > "$d/.git/objects/info/alternates"
   for p in $(patches_of "$1"); do
     git -C "$d" apply "$here/patches/$p.patch"
   done
@@ -102,7 +116,22 @@ machine_code() { # the lifecycle arms change no kernel; the smt arms are one bin
   done
 }
 
+tools() { # the base's own generators, into $B
+  B=$W/tools-$stamp
+  cargo build -q --locked --release --manifest-path "$(dir "${arms%% *}")/Cargo.toml" --target-dir "$B" \
+    --example ab --example windows --example cut
+}
+generated() { # DIR: the five made files, refused unless they are the registered ones
+  "$B/release/examples/ab" gen "$1" 16
+  (cd "$1" && grep -E ' (text|random|records|runs|pattern)[.]bz2$' "$here/corpora.sha256" | sha256sum -c)
+}
+
 if [ "$mode" = validate ]; then
+  tools
+  rm -rf "$W/made"
+  mkdir "$W/made"
+  generated "$W/made"
+  rm -rf "$W/made"
   python3 -B -I "$here/score.py" --selftest
   machine_code
   python3 -B -I "$here/test_run.py" "$grid" "$W/bins-$grid.json" research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2
@@ -157,9 +186,7 @@ PY
 C=$W/corpora
 mkdir -p "$C"
 if ! (cd "$C" && sha256sum --quiet -c "$here/corpora.sha256") 2> /dev/null; then
-  a=${arms%% *}
-  B=$W/tools-$stamp
-  cargo build -q --locked --release --manifest-path "$(dir "$a")/Cargo.toml" --target-dir "$B" --example ab --example windows --example cut
+  tools
   dir=$(python3 -c 'import json; print(json.load(open("bench/wikidata.json"))["windows_dir"])')
   if [ "$(ls "$dir"/*.bin 2> /dev/null | wc -l)" = 0 ]; then
     git fetch -q origin bench-data:refs/remotes/origin/bench-data && git archive origin/bench-data "$dir" | tar -x || true
@@ -170,7 +197,7 @@ if ! (cd "$C" && sha256sum --quiet -c "$here/corpora.sha256") 2> /dev/null; then
   ddir=$(python3 -c 'import json; print(json.load(open("bench/wikidata-distinct.json"))["chunks_dir"])')
   python3 bench/wikidata_distinct.py fetch bench/wikidata-distinct.json "$ddir" | tee "$O/distinct-source.txt"
   python3 bench/wikidata_distinct.py build bench/wikidata-distinct.json "$ddir" "$B/release/examples/cut" "$C/wikidata-distinct.bz2"
-  "$B/release/examples/ab" gen "$C" 16 > "$O/gen.txt"
+  generated "$C" > "$O/gen.txt" || { cat "$O/gen.txt"; exit 1; }
 fi
 (cd "$C" && sha256sum -c "$here/corpora.sha256") | tee "$O/inputs.txt"
 

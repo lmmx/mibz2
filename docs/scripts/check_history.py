@@ -49,6 +49,14 @@ POINT_VALUES_JS = r"""
 }))
 """
 
+SINGLE_DOT_VALUES_JS = r"""
+() => [...document.querySelectorAll('#bench-hero svg circle.bh-dot[data-arm][data-thread][data-value]')].map(el => ({
+  arm: el.dataset.arm,
+  thread: el.dataset.thread,
+  value: Number(el.dataset.value),
+}))
+"""
+
 
 def assert_close(actual, expected, tol, label):
     assert abs(actual - expected) <= tol, f"{label}: got {actual}, expected {expected} (tol {tol})"
@@ -301,6 +309,37 @@ def exercise(browser, url, output, layout, theme):
     check_layout("dp-random")
 
     # --- 3. In-memory reader (All releases overlay, ZERO stacked cards, 4 deliveries) ---
+    def assert_no_milestone(ctx_name):
+        expect(hero.locator(".bh-milestone, .bh-milestone-mark")).to_have_count(0)
+        # Exclude archived per-release CHANGELOG notes (<aside class="bh-rn">), which legitimately
+        # quote 0.5.27's own release notes; check all chart/control/callout text directly.
+        chart_text = page.evaluate("""() => {
+          const clone = document.querySelector('#bench-hero').cloneNode(true);
+          for (const rn of clone.querySelectorAll('.bh-rn')) rn.remove();
+          return clone.innerText || clone.textContent || '';
+        }""")
+        assert "Ringed" not in chart_text, f"{ctx_name}: unexpected 'Ringed' text"
+        assert "milestone" not in chart_text.lower(), f"{ctx_name}: unexpected 'milestone' text"
+        svg_el = hero.locator(".bh-hero-chart svg")
+        svg_text = svg_el.text_content() or ""
+        assert "6.30 GB/s" not in svg_text, f"{ctx_name}: unexpected '6.30 GB/s' in SVG"
+        assert "milestone" not in svg_text.lower(), f"{ctx_name}: unexpected 'milestone' in SVG"
+        dashed_circles = page.evaluate(
+            "() => [...document.querySelectorAll('#bench-hero svg circle[stroke-dasharray]')].length"
+        )
+        assert dashed_circles == 0, f"{ctx_name}: unexpected dashed milestone circle ({dashed_circles})"
+
+    def assert_single_inmem_points(run, corpus_key, label):
+        expected_pts = {}
+        for arm_key in ("inmem_lent", "inmem", "mem_lent", "mem"):
+            for t, mb in (run["corpora"][corpus_key]["mbps"].get(arm_key) or {}).items():
+                if mb:
+                    expected_pts[(arm_key, t)] = mb
+        actual_pts = {(p["arm"], p["thread"]): p["value"] for p in page.evaluate(SINGLE_DOT_VALUES_JS)}
+        assert set(actual_pts) == set(expected_pts), f"{label}: dot keys mismatch {set(actual_pts) ^ set(expected_pts)}"
+        for key, exp_val in expected_pts.items():
+            assert_close(actual_pts[key], exp_val, 0.1, f"{label} {key[0]}@{key[1]}T")
+
     select("In-memory reader", "API")
     choice("Wikidata ×4", "Corpus")
     expect(all_button).to_have_attribute("aria-pressed", "true")
@@ -312,6 +351,8 @@ def exercise(browser, url, output, layout, theme):
     assert hero.locator('.bh-dp-series[data-release="0.5.27"]').count() == 1
     expect(hero.locator(".bh-screen-callout")).to_contain_text("Research screen (separate timing contract)")
     expect(hero.get_by_role("button", name="Inspect 0.5.27 research screen", exact=True)).to_be_visible()
+    expect(hero.locator(".bh-screen-callout a")).to_be_visible()
+    assert_no_milestone("in-memory-all-initial")
 
     # Exact duplicate disambiguation in dropdown
     im_opts = picker.locator("option").all_text_contents()
@@ -329,6 +370,7 @@ def exercise(browser, url, output, layout, theme):
         ):
             select(deliv_label, "Delivery")
             select("Absolute", "Scale")
+            assert_no_milestone(f"im-all-{corpus_key}-{arm_key}-abs")
             pts_im = {(p["release"], p["thread"]): p["value"] for p in page.evaluate(POINT_VALUES_JS)}
             assert len(pts_im) == len(im_rel_runs) * 8, (corpus_key, arm_key, len(pts_im))
             for r in im_rel_runs:
@@ -341,6 +383,7 @@ def exercise(browser, url, output, layout, theme):
                 check_focus_reset("0.5.37")
         select("In-memory, lent", "Delivery")
         select("Relative", "Scale")
+        assert_no_milestone(f"im-all-{corpus_key}-rel")
         base_run = im_rel_runs[-1]
         newest_run = im_rel_runs[0]
         pts_im_r = {(p["release"], p["thread"]): p["value"] for p in page.evaluate(POINT_VALUES_JS)}
@@ -356,6 +399,8 @@ def exercise(browser, url, output, layout, theme):
     expect(hero.locator("h3.bh-run-title")).to_contain_text("0.5.27 · Research screen (separate timing contract) · Text")
     expect(hero.locator("p.bh-hero-note")).to_contain_text("7,937,675 output bytes")
     expect(hero.locator(".bh-scaling-readout")).to_contain_text("541 MB/s lent")
+    assert_no_milestone("im-text-screen")
+    assert_single_inmem_points(im_screen, "text", "im-text-screen")
     check_layout("in-memory-text-screen")
     if layout in ("desktop", "mobile"):
         screenshot("in-memory-text")
@@ -367,15 +412,49 @@ def exercise(browser, url, output, layout, theme):
     expect(hero.locator("h3.bh-run-title")).to_contain_text(f"{im_rel_runs[0]['release']} · Release run · Wikidata ×4")
     expect(hero.locator(".bh-hero-chart svg polyline")).to_have_count(4)
     expect(hero.locator("p.bh-hero-note")).to_contain_text("838,800,784 output bytes")
+    assert_no_milestone("im-single-latest")
+    assert_single_inmem_points(im_rel_runs[0], "wikidata-x4", "im-single-latest")
     check_layout("in-memory-single-4way")
     if layout == "desktop" and theme == "default":
         screenshot("in-memory-single")
+
+    # 0.5.27 release run: no milestone ring/text and y-axis is not inflated by research screen
+    im_0527_rel = next(r for r in im_rel_runs if r["release"] == "0.5.27")
+    picker.select_option(im_0527_rel["id"])
+    expect(hero.locator("h3.bh-run-title")).to_contain_text("0.5.27 · Release run · Wikidata ×4")
+    assert_no_milestone("im-single-0527-release")
+    assert_single_inmem_points(im_0527_rel, "wikidata-x4", "im-single-0527-release")
+    max_0527_val = max(
+        mb
+        for arm_key in ("inmem_lent", "inmem", "mem_lent", "mem")
+        for mb in (im_0527_rel["corpora"]["wikidata-x4"]["mbps"].get(arm_key) or {}).values()
+        if mb
+    )
+    y_ticks_0527 = page.evaluate("""() => {
+      const out = [];
+      for (const el of document.querySelectorAll('#bench-hero svg text.bh-tick')) {
+        if (el.getAttribute('text-anchor') !== 'end') continue;
+        const raw = el.textContent.trim().replaceAll(',', '');
+        if (/^\\d+(\\.\\d+)?$/.test(raw)) out.push(Number(raw));
+      }
+      return out;
+    }""")
+    assert y_ticks_0527, "missing numeric y-axis ticks on 0.5.27 release run"
+    # With no milestone projection, top tick stays within one tick step above the run's own max.
+    step_0527 = (y_ticks_0527[1] - y_ticks_0527[0]) if len(y_ticks_0527) >= 2 else 1000
+    assert max(y_ticks_0527) >= max_0527_val, (y_ticks_0527, max_0527_val)
+    assert max(y_ticks_0527) < max_0527_val + step_0527, (
+        f"0.5.27 release y-axis appears inflated: ticks={y_ticks_0527}, max_val={max_0527_val}"
+    )
+    check_layout("in-memory-0527-release")
 
     # Direct Inspect research screen button from All releases overlay
     all_button.click()
     hero.get_by_role("button", name="Inspect 0.5.27 research screen", exact=True).click()
     expect(hero.locator("h3.bh-run-title")).to_contain_text("0.5.27 · Research screen")
     expect(hero.locator(".bh-hero-chart svg polyline")).to_have_count(4)
+    assert_no_milestone("im-screen-4way")
+    assert_single_inmem_points(im_screen, "wikidata-x4", "im-screen-4way")
     check_layout("in-memory-screen-4way")
 
     # --- 4. Keyboard nav, persistence & legacy localStorage migration ---
