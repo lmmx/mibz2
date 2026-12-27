@@ -46,14 +46,14 @@ impl Front {
         let mut of = [0; LANES];
         for (j, job) in jobs.iter().enumerate() {
             let mut room = self.rooms.pop().expect("a room a job");
-            let (list, trees) = (&mut room.list[..], &mut room.trees[..]);
+            let (list, trees) = (&mut room.list, &mut room.trees[..]);
             // SAFETY: the features `read` is compiled for were found when `self` was made
             let head = unsafe {
                 head::read(
                     job.data,
                     job.bit,
                     job.level,
-                    list.try_into().expect("a list's length"),
+                    list,
                     trees.try_into().expect("a room's tables"),
                     &mut self.quick,
                 )

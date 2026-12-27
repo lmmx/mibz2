@@ -6,8 +6,6 @@ use std::arch::x86_64::*;
 pub const GROUP: usize = 50;
 pub const MAX_SELECTORS: usize = 18002;
 pub const TABLES: usize = 6;
-/// Entries of a run list: the runs and an end mark
-pub const RUNS: usize = MAX_SELECTORS + 1;
 
 /// A selector run for the lanes: the table's offset in bytes, and above it the run's symbols
 pub fn run(table: usize, groups: usize) -> u64 {
@@ -100,7 +98,7 @@ fn last(d: &[u8], pos: usize) -> u64 {
 /// `MAX_OUT` symbols, each a whole number of groups and at least one, and `list[runs]` is the end mark, on `trees[TABLES]`; and `bit` is
 /// past byte 8 of `d` and inside it.
 #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
+pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut Vec<u64>, trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
     if d.len() < 8 || bit / 8 >= d.len() as u64 {
         return None;
     }
@@ -136,6 +134,12 @@ pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut [u64; RUNS], tr
     }
     let alpha = n + 2;
     trees.iter_mut().for_each(|t| t.used = 0);
+    // (as many entries as this block may need and not as the largest may: 16 KB for 144 at level 1)
+    let need = sels.min(MAX_SELECTORS) + 1;
+    if list.len() < need {
+        list.reserve_exact(need - list.len());
+        list.resize(need, 0);
+    }
     let runs = if sels <= MAX_SELECTORS && r.pos + sels + 16 <= d.len() {
         let at = r.bit();
         let (runs, at) = selectors(d, at, tables, sels, list, trees)?;
@@ -183,8 +187,8 @@ static TAKE: [[u32; 8]; 8] = {
 ///
 /// The caller has seen that `sels + 16` bytes from `at` on are in `d`.
 #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
-fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1]) -> Option<(usize, u64)> {
-    assert!((at / 8) as usize + sels + 16 <= d.len() && sels <= MAX_SELECTORS);
+fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64], trees: &mut [Tree; TABLES + 1]) -> Option<(usize, u64)> {
+    assert!((at / 8) as usize + sels + 16 <= d.len() && sels < list.len());
     let trees = trees.as_mut_ptr().cast::<u8>();
     let first = list.as_mut_ptr().cast::<[u32; 2]>();
     let mut to = first;
@@ -232,7 +236,7 @@ fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64;
             let (s, e) = (i64::from(starts.trailing_zeros()), i64::from(ends.trailing_zeros()));
             starts &= starts - 1;
             ends &= ends - 1;
-            // SAFETY: every run holds a selector of its own, so there are at most `sels <= RUNS - 1` with the last one; `now` is an
+            // SAFETY: every run holds a selector of its own, so there are at most `sels < list.len()` with the last one, and a place is left for the mark; `now` is an
             // offset of one of the first six trees (`order` holds only those in its first six places, and `j < tables` by `far`)
             unsafe {
                 *to = [now, (s - began) as u32 * GROUP as u32];
@@ -263,7 +267,7 @@ fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64;
 /// are read and dropped, as libbzip2 1.0.8 does
 #[cold]
 #[inline(never)]
-fn many(r: &mut Rd, tables: usize, sels: usize, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1]) -> Option<usize> {
+fn many(r: &mut Rd, tables: usize, sels: usize, list: &mut [u64], trees: &mut [Tree; TABLES + 1]) -> Option<usize> {
     let mut order = [0usize, 1, 2, 3, 4, 5];
     let (mut n, mut run_, mut g) = (0, 0, 0);
     for i in 0..sels {

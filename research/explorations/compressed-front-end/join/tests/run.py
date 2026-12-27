@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compares what two decoder trees make of the same inputs.
 
-usage: run.py build NAME TREE [--census]     builds `compare` with TREE as target/join-build/bin/NAME
+usage: run.py build NAME TREE [--census] [--pairs]     builds `compare` with TREE as target/join-build/bin/NAME; --pairs: blocks are
+                                               paired in every file, and not only where there are enough of them (`claim.rs`, `enough`)
        run.py inputs                         writes the inputs that are made (small files, mixed levels) to target/join-build/in
        run.py whole A B [THREADS,..]         sound files, A's lines against B's
        run.py damage A B SEED FROM TO        damaged ones
@@ -23,7 +24,7 @@ OUT = pathlib.Path(os.environ.get("JOIN_BUILD", ROOT / "target/join-build"))
 IN = OUT / "in"
 
 
-def build(name, tree, census):
+def build(name, tree, census, pairs=False):
     crate = OUT / "crates" / name
     crate.mkdir(parents=True, exist_ok=True)
     (crate / "Cargo.toml").write_text(f'''[package]
@@ -39,7 +40,7 @@ path = "{HERE}/compare/main.rs"
 mibz2 = {{ path = "{pathlib.Path(tree).resolve()}" }}
 
 [lints.rust]
-unexpected_cfgs = {{ level = "warn", check-cfg = ["cfg(join_census)"] }}
+unexpected_cfgs = {{ level = "warn", check-cfg = ["cfg(join_census)", "cfg(join_pairs)"] }}
 
 [profile.release]
 debug = 1
@@ -48,8 +49,9 @@ debug = 1
 ''')
     target = OUT / "compare" / name
     env = {**os.environ, "CARGO_TARGET_DIR": str(target)}
-    if census:
-        env["RUSTFLAGS"] = "--cfg join_census"
+    flags = ["--cfg join_census"] * census + ["--cfg join_pairs"] * pairs
+    if flags:
+        env["RUSTFLAGS"] = " ".join(flags)
     lock = pathlib.Path(tree).resolve() / "Cargo.lock"
     if lock.exists() and not (crate / "Cargo.lock").exists():
         (crate / "Cargo.lock").write_bytes(lock.read_bytes())
@@ -131,7 +133,7 @@ if __name__ == "__main__":
     if not a:
         sys.exit(__doc__)
     if a[0] == "build":
-        build(a[1], a[2], "--census" in a)
+        build(a[1], a[2], "--census" in a, "--pairs" in a)
     elif a[0] == "inputs":
         inputs()
     elif a[0] == "mixed":

@@ -397,7 +397,7 @@ def decoder(tree, count):
             t.put(*c)
         (tree / path).write_text(t.s)
 
-    edit("Cargo.toml", ('check-cfg = ["cfg(mibz2_alternatives)"]', 'check-cfg = ["cfg(join_census)", "cfg(mibz2_alternatives)"]'))
+    edit("Cargo.toml", ('check-cfg = ["cfg(mibz2_alternatives)"]', 'check-cfg = ["cfg(join_census)", "cfg(join_pairs)", "cfg(mibz2_alternatives)"]'))
     edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: two blocks' Huffman symbols in one loop, and the dense literal front\nmod joined;\n#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
     edit("src/placed/contiguous.rs",
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
@@ -461,7 +461,7 @@ def decoder(tree, count):
 ''', WORK),
          ("    levels: Vec<u32>,\n    decoders: Vec<Decoder>,\n", "    levels: Vec<u32>,\n    claims: Claims,\n    decoders: Vec<Decoder>,\n"),
          ("        Some(Decode {\n            data,\n            bits,\n            levels,\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k: Kernels::detect(),\n",
-          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k), |bit| {\n                let odd = joined::all_bytes(data, bit);\n                if odd {\n                    tally!(Wide);\n                }\n                odd\n            }),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
+          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k), claim::enough(workers), |bit| {\n                let odd = joined::all_bytes(data, bit);\n                if odd {\n                    tally!(Wide);\n                }\n                odd\n            }),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
          ("            window: self.decoders.len() * WINDOW_PER_WORKER,\n", "            window: self.decoders.len() * WINDOW_PER_WORKER,\n            workers: self.decoders.len(),\n            claims: &self.claims,\n"),
          )
     # which way the ranks went (nothing without the cfg)

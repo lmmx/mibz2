@@ -15,7 +15,7 @@
 //!
 //! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has the input borrowed
 //! and owns the rest, all of it in vectors whose length and capacity nobody changes until the block has ended.
-use crate::head::{Head, GROUP, RUNS, TABLES};
+use crate::head::{Head, GROUP, TABLES};
 use crate::tree::{LEN_AT, ROOT, SUB_AT, TREE, Tree};
 
 /// What leaves ten bits of a word; the table registers carry it in their low six bits
@@ -113,7 +113,7 @@ pub struct Room {
 
 impl Default for Room {
     fn default() -> Room {
-        Room { trees: (0..=TABLES).map(|_| Tree::default()).collect(), list: vec![0; RUNS] }
+        Room { trees: (0..=TABLES).map(|_| Tree::default()).collect(), list: Vec::new() }
     }
 }
 
