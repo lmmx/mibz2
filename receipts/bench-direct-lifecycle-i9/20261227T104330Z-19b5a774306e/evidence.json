@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-direct-lifecycle-i9/20261227T104330Z-19b5a774306e",
+ "bundle": "idle-smt-finish/lifecycle-20261227T104649Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "54a6b8667edc1e53028dc654519518211de6ee40",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "idle-smt-finish/lifecycle-20261227T104649Z",
+ "schema": 1,
+ "sha256": "c3380a98d0bb8f53fc2d88425c0c9465bc55600cd553daa49e5d2d2a493379c9",
+ "size": 4994
+}
