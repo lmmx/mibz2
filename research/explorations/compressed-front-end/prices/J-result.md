@@ -48,6 +48,8 @@ that a tiny block had cut short. The model, which prices such a fill as a fill, 
 
 Guards, U to shipped: text 0.949 and 0.953; `cargo` 1.000 and 0.966; `librustc_driver` 1.000 and 0.881; runs 0.986; pattern 1.000; records 1.001; random 1.000; onebyte 1.003 (0.08 million in all). None loses anything that a clock could see.
 Text and binaries gain only what the shipped and the dense front take of them; most of their blocks still go the shipped way.
+On text and runs the join's constructor and finish run 3.8% and 1% more instructions with not one more write, miss or mispredict, and with b2v9 on top exactly twice that fewer: a loop that nobody changed, compiled with an instruction more or
+less. Some 41 k instructions a block on text; it is in the figures above.
 
 ## Memory (counting allocator, MB of 1e6, medians of five runs; one worker, two)
 
