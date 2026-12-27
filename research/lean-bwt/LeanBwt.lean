@@ -28,3 +28,16 @@ public import LeanBwt.Observability.ChaseSpelling
 public import LeanBwt.Observability.FrontRigidity
 public import LeanBwt.HillClimbCounts
 public import LeanBwt.Primitives.Catalogue
+public import LeanBwt.Bzip2.Error
+public import LeanBwt.Bzip2.Order
+public import LeanBwt.FrontEnd.Errors
+public import LeanBwt.FrontEnd.Bitstream
+public import LeanBwt.FrontEnd.MtfRle2
+public import LeanBwt.FrontEnd.Huffman
+public import LeanBwt.FrontEnd.BlockFrontEnd
+public import LeanBwt.CellsLanes
+public import LeanBwt.Parallel
+public import LeanBwt.BackEnd
+public import LeanBwt.Routes
+public import LeanBwt.Settlement
+public import LeanBwt.EndToEnd
