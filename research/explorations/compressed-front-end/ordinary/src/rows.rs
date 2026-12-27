@@ -9,7 +9,7 @@ use std::arch::x86_64::*;
 use std::mem::MaybeUninit;
 
 /// Rows gathered in the tile before a pass over it
-pub const ROWS: usize = 2048;
+pub const ROWS: usize = 2560;
 /// Rows of one step of that pass
 const STEP: usize = 32;
 /// Records of one step of the gathering
