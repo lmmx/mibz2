@@ -128,8 +128,8 @@ pub unsafe fn run(l: &mut Lane) -> End {
 
 
 READ = '''impl Decoder {
-    /// The block at `bit`, which ends before `until` if it is sound: its symbols, the bit after it, and whether they are for the dense front.
-    /// By the lane, where that can run and the block is for it. By the shipped reader else, and where the lane leaves the block: from its first bit.
+    /// The block at `bit`, which ends before `until` if it is sound: its symbols, the bit after it, and whether the lane has read them.
+    /// It reads full blocks, where it can run, but for those of all 256 byte values. The shipped reader has the others, and what the lane leaves: from its first bit.
     fn read(
         &mut self,
         data: &[u8],
@@ -139,22 +139,23 @@ READ = '''impl Decoder {
         k: Kernels,
     ) -> Option<(CompactSymbols, u64, bool)> {
         let data = item_window(data, bit);
-        let full = until.saturating_sub(bit) >= joined::FULL;
-        // (what the lane needs is made for the first full block; without one the shipped reader is the cheaper)
-        if full && self.joined.is_none() {
-            self.joined = Front::new(k).map(Box::new);
-        }
-        if let Some(front) = &mut self.joined {
-            if joined::all_bytes(data, bit) {
-                tally!(Wide);
-            } else {
+        if until.saturating_sub(bit) < joined::FULL {
+            tally!(Tiny);
+        } else if joined::all_bytes(data, bit) {
+            tally!(Wide);
+        } else {
+            if self.joined.is_none() {
+                self.joined = Front::new(k).map(Box::new);
+            }
+            if let Some(front) = &mut self.joined {
                 match front.read(Job { data, bit, until, level }, mem::take(&mut self.syms)) {
-                    Ok((b, end)) => return Some((b, end, full)),
+                    Ok((b, end)) => return Some((b, end, true)),
                     Err(syms) => self.syms = syms,
                 }
             }
         }
         tally!(Asked);
+        self.scan.fitted = true;
         let mut br = Bits::at(data, bit);
         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
             &mut br,
@@ -193,8 +194,15 @@ def decoder(tree):
     edit("Cargo.toml", ('check-cfg = ["cfg(mibz2_alternatives)"]', 'check-cfg = ["cfg(join_census)", "cfg(mibz2_alternatives)"]'))
     edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: its own lookup loop, and the dense literal front\nmod joined;\n"
                         "#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
-    # a buffer that the lane made is as large as its blocks, and is not to grow to twice that
-    edit("src/block.rs", ("        syms.bytes.reserve(MAX_SYMS);\n", "        syms.bytes.reserve_exact(MAX_SYMS);\n"))
+    # the shipped reader for the pool: room for what the block's own selectors allow. The lane's state would else be over a twentieth of what a small file takes
+    edit("src/block.rs",
+         ("    chunk: Box<[u8; CHUNK_LEN]>,\n    patches: Box<Patches>,\n}\n",
+          "    chunk: Box<[u8; CHUNK_LEN]>,\n    patches: Box<Patches>,\n    /// whether a buffer for symbols is only made as large as the block's own selectors allow, and not as large as any block's may.\n"
+          "    /// For a caller whose buffers are of the size of the blocks that they had: such a one would grow to twice that\n    pub(crate) fitted: bool,\n}\n"),
+         ("            patches: Box::default(),\n        }\n", "            patches: Box::default(),\n            fitted: false,\n        }\n"),
+         ("    if syms.bytes.capacity() < MAX_SYMS {\n        syms.bytes.reserve(MAX_SYMS);\n    }\n",
+          "    if scratch.fitted {\n        let groups = scratch.runs[..n_runs].iter().map(|&(_, n)| usize::from(n));\n        syms.bytes.reserve_exact(groups.sum::<usize>() * GROUP);\n"
+          "    } else if syms.bytes.capacity() < MAX_SYMS {\n        syms.bytes.reserve(MAX_SYMS);\n    }\n"))
     edit("src/placed/contiguous.rs",
          ("use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};\n",
           "use crate::block::{\n    self, CompactItem, CompactSymbols, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC,\n};\n"),
@@ -216,10 +224,10 @@ def decoder(tree):
         if br.overran() {
             return None;
         }
-''', "        let (b, end, dense) = self.read(data, bit, until, level, k)?;\n        let _ = dense; // (unused where there is no rank front)\n"),
+''', "        let (b, end, by_lane) = self.read(data, bit, until, level, k)?;\n        let _ = by_lane; // (unused where there is no rank front)\n"),
          ("                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {\n",
           '''                let rows = match &mut self.joined {
-                    Some(front) if dense => front.front(&b, &mut self.ranks, &mut s.rle, k),
+                    Some(front) if by_lane => front.front(&b, &mut self.ranks, &mut s.rle, k),
                     _ => runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false),
                 };
                 if let Some(n) = rows {

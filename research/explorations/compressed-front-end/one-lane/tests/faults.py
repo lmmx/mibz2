@@ -29,7 +29,7 @@ join.FAULTS = [
     ("a limit too high", FRONT, "max_len: h.max_len,", "max_len: h.max_len + 1,", LANE),
     ("the guard's exit taken for the other", "joined/lanes.rs", "l.meet(why == GUARD);", "l.meet(why != GUARD);", LANE),
     ("the first block's level for all", POOL, "until, levels[i], &mut buf", "until, levels[0], &mut buf", "mixed_levels_and_tiny_blocks_at_every_worker_count"),
-    ("the lane asked for all 256 bytes", POOL, "if joined::all_bytes(data, bit) {", "if joined::all_bytes(data, bit) && level > 9 {", READERS),
+    ("the lane asked for all 256 bytes", POOL, "} else if joined::all_bytes(data, bit) {", "} else if joined::all_bytes(data, bit) && level > 9 {", READERS),
     ("the header's bytes a bit off", "joined.rs", "bit.saturating_add(48 + 32 + 25)", "bit.saturating_add(48 + 32 + 24)", "a_block_of_all_bytes_is_known_by_its_header"),
     ("an entry too few", HEAD, ENTRIES, "let need = sels.min(most);", LIST),
     ("the same where all are asked for", HEAD, ENTRIES, "let need = (sels + 1).min(most);", LIST),
@@ -40,9 +40,10 @@ join.FAULTS = [
     ("groups by the header alone", FRONT, "groups(&job),", "groups(&job).max(1 << 20),", LIST),
     ("the block's own bit for the next one's", POOL, "bits.get(i + 1).copied()", "bits.get(i).copied()", FULL),
     ("the input's end for the next one's", POOL, "bits.get(i + 1).copied()", "bits.get(i + 1).copied().filter(|&b| b == 0)", FULL),
-    ("tiny blocks for the dense front", POOL, "Some((b, end, full))", "Some((b, end, full || end > 0))", READERS),
-    ("the shipped reader's for the dense front", POOL, "Some((b, br.bit_pos(), false))", "Some((b, br.bit_pos(), full))", READERS),
-    ("a buffer that grows to twice its size", "block.rs", "reserve_exact(MAX_SYMS)", "reserve(MAX_SYMS)", READERS),
+    ("the shipped reader's for the dense front", POOL, "Some((b, br.bit_pos(), false))", "Some((b, br.bit_pos(), until > bit))", READERS),
+    ("tiny blocks for the lane", "joined.rs", "FULL: u64 = 1 << 16;", "FULL: u64 = 1;", READERS),
+    ("room for any block's symbols", POOL, "self.scan.fitted = true;", "self.scan.fitted = false;", READERS),
+    ("a buffer that grows to twice its size", "block.rs", "syms.bytes.reserve_exact(", "syms.bytes.reserve(", READERS),
     ("strips that grow to twice their size", "joined/dense.rs", ".reserve_exact(3 * (max_len", ".reserve(3 * (max_len", "dense_front_leaves_what_the_rank_front_leaves"),
 ]
 

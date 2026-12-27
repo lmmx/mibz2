@@ -125,6 +125,7 @@ pub mod census {
         };
     }
     sites! {
+        Tiny: "tiny blocks, for the shipped reader",
         Lane: "read by a lane",
         Wide: "blocks with all 256 byte values, for the shipped reader",
         Header: "lane: header not taken",

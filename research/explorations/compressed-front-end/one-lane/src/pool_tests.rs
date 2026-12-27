@@ -162,42 +162,37 @@ fn false_candidates_end_the_attempt() {
     }
 }
 
-/// Every sound block meant for the lane is read by it, and a tiny one once there has been a full one; and a worker has the one buffer for
-/// symbols, never larger than the shipped reader makes it. Once that reader made one of twice the size out of the lane's
+/// Every sound block meant for the lane is read by it, and no other; and a worker's one buffer for symbols is what its largest block wants, whichever
+/// reader had it before. Once the shipped one made a buffer of twice the largest block there may be out of the lane's
 #[test]
 fn each_block_has_its_reader_and_all_have_one_buffer() {
     let k = Kernels::detect();
     let mut rng = Rng(21);
-    let shipped = block::MAX_SYMS;
     let (few, all) = (255, 256);
     for blocks in [
         [(300, few), (600_000, few), (300, few), (700_000, few)],
         [(500_000, all), (550_000, few), (850_000, all), (300, all)],
-        [(899_900, few), (100_000, all), (899_900, few), (300, few)],
+        [(899_900, few), (100_000, all), (700_000, few), (899_900, all)],
     ] {
         let parts = blocks.map(|(len, kinds)| noise(&mut rng, len, kinds));
         let enc: Vec<u8> = parts.iter().flat_map(|p| bzip2(p, "-9")).collect();
         let bits = block_magics(&enc, 1);
         assert_eq!(bits.len(), parts.len());
-        let (mut decoder, mut had, mut most) = (Decoder::default(), false, 0);
+        let (mut decoder, mut most) = (Decoder::default(), 0);
         for (i, part) in parts.iter().enumerate() {
             let until = bits.get(i + 1).copied().unwrap_or(enc.len() as u64 * 8);
-            let full = part.len() > 10_000;
-            had |= full && Front::new(k).is_some();
-            let by_lane = had && !joined::all_bytes(&enc, bits[i]);
-            let (b, end, dense) = decoder.read(&enc, bits[i], until, 9, k).expect("a sound block");
-            assert_eq!(dense, by_lane && full, "block {i}");
+            let (b, end, by_lane) = decoder.read(&enc, bits[i], until, 9, k).expect("a sound block");
+            let meant = part.len() > 10_000 && blocks[i].1 == few;
+            assert_eq!(by_lane, meant && Front::new(k).is_some(), "block {i}");
             assert!(end < until);
-            // the lane makes room for the block's own groups, the shipped reader for any block's
-            most = most.max(if by_lane { b.syms.bytes.len() + 100 } else { shipped });
-            assert!(b.syms.bytes.capacity() <= most, "block {i}: {} for {most}", b.syms.bytes.capacity());
+            most = most.max(b.syms.bytes.len() + 100);
             decoder.syms = b.syms;
             let mut buf = Buffer::default();
             let plan = decoder.plan(&enc, bits[i], until, 9, &mut buf, k).expect("a plan");
+            assert!(decoder.syms.bytes.capacity() <= most, "block {i}: {} for {most}", decoder.syms.bytes.capacity());
             let mut dst = vec![0; plan.len];
             assert_eq!(buf.finish(&mut dst, k), Some(plan.crc));
             assert!(dst == *part, "block {i}");
-            assert!(decoder.syms.bytes.capacity() <= most, "block {i}, planned");
         }
     }
 }
