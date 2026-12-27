@@ -10,7 +10,8 @@ those algorithms and commits exactly the verified output.
 
 [Dependency graph and theorem ledger](GRAPH.md) ·
 [Anneal and parallel research checkpoints](CHECKPOINTS.md) ·
-[Executed fixtures](results.tsv) · [Dated evidence](JOURNAL.md)
+[Lean inventory](declarations.tsv) · [Executed fixtures](results.tsv) ·
+[Dated evidence](JOURNAL.md)
 
 The [eight stages](../../../docs/site/stages/index.md) describe the Open
 route. The strongest new result here is [Audit.open_read](Open.lean).
@@ -23,6 +24,13 @@ lists, relate stable slots to queue drains, prove actual itinerary construction,
 supply the bit grammar, error policy and speculative composition. The
 separate refinement question is whether each Rust path realises those
 interfaces. No shipped Rust source, core proof or external checkpoint was changed.
+
+The first [concurrent backend checkpoint](CHECKPOINTS.md#backend-published-at-1021)
+strengthens RLE1. The [independent checks](BackendCheck.lean) confirm
+agreement with the older model and prove exactly when an entire schedule
+of requested chunk lengths can be filled. Its encoder round trip allows
+a different run split from bzip2 1.0.8. Replay with backend.sh after the
+pinned fetch in CHECKPOINTS.md.
 
 ## Reproduce
 
@@ -45,7 +53,7 @@ The last command ran 23 targeted library tests. The script builds the library,
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. Printed proof dependencies were subsets of propext, Classical.choice
+them. All 129 inventoried declarations passed the axiom check. Printed proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses a separate
 pinned Git object. No inference here depends on a build badge.
@@ -60,7 +68,7 @@ bytes, so individual reproducers need no binary fixtures. For example
 python3 -B "$d/model.py"  # mathematical checks alone
 ```
 
-The [whole-input TSV](results.tsv) reports length, up to eight prefix bytes in hex and computed CRC,
+The [45 whole-input cases](results.tsv) report length, up to eight prefix bytes in hex and computed CRC,
 or the error with Rust block and bit indices. The harness compares full bytes before
 accepting a run. It checks Rust decode, decode_parallel(2) and decode_with for Plain, Segmented,
 Cells and ForcedOpenCells. A wrapper may decline internally. These comparisons
@@ -199,7 +207,19 @@ They do not assert that Rust makes the corresponding mistake.
   succeeds in libbz2 but Rust returns Randomised. Appending x to a valid
   stream succeeds under Python's trailing-garbage policy but Rust returns
   TrailingData. The direct library call stops after A on concatenated A,B.
-  Rust and Python return AB. State the policy before claiming equivalence.
+  Rust and Python return AB. An empty stream is legal, a zero-row
+  block fails. State the policy before claiming equivalence.
+* **Huffman cursor and syntax.** In switch-51 the first selector covers
+  50 data symbols. Selector 1 then chooses a table with width three for
+  EOB. With the unchanged table and selector 0 the end bit is 309.
+  Changing both gives 311 with identical column and decoded output.
+  Removing the second selector fails. An out-of-range 18,003rd selector
+  fails even though its group is never needed. The unused second table
+  still needs valid lengths. In delta-loop the initial length goes
+  2→3→2. Delta-dip has the same final length via 2→1→0→1→2 and is
+  rejected. The net delta alone loses information. Literal-256 uses
+  the full alphabet to encode one ff via MTF symbol 256 then EOB 257.
+  Dropping the compact symbol patch would turn 256 into RUNA and give 00.
 * **Error order.** Corrupt B's block CRC after a correct A. Within one
   stream Rust reports block 1 at bit 208. As two streams it reports
   block 1 at bit 320. Python bz2 returns just A in that latter case.
@@ -223,7 +243,9 @@ They do not assert that Rust makes the corresponding mistake.
   not [0,1,6] from pre-RLE lengths. The 72-byte buffer holds 71 valid
   bytes ending B and an untouched cc canary in this run. Disjoint complete
   intervals assigned in completion order can still yield BA instead of AB.
-  A correct proof must tie indices to block order and report valid length.
+  Audit.completion proves the abstract write result under arbitrary
+  interleaving given exact address assignment. It does not supply a
+  correct plan or bound the physical writes of a speculative attempt.
 
 [model.py](model.py) compares every nonempty binary column of length 1–7
 and every nonempty retained mask against independent forward stepping,

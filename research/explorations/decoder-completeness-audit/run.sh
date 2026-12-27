@@ -29,7 +29,26 @@ probe=../composition-probes/decoder-algebra
 for f in Decoder Laws Settlement Separation Synchronize Lanes GraphView Program Stream FlatPairs PaidPairs; do
     lean -DwarningAsError=true -R "$probe" -o "$scratch/$f.olean" "$probe/$f.lean"
 done
-lean -DwarningAsError=true "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
-if grep -E 'sorryAx|ofReduceBool|nativeDecide' "$scratch/proofs"; then
-    exit 1
-fi
+lean -DwarningAsError=true -R "$here" -o "$scratch/SettlementBridge.olean" \
+    "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
+{
+    printf '%s\n' 'import LeanBwt' 'import PaidPairs' 'import Open' 'import Admission' 'import SettlementBridge'
+    awk 'NR > 1 { print "#print axioms " $2 }' "$here/declarations.tsv"
+} > "$scratch/Ledger.lean"
+lean -DwarningAsError=true "$scratch/Ledger.lean" | tee "$scratch/ledger.log"
+python3 - "$here/declarations.tsv" "$scratch/ledger.log" <<'PYTHON'
+from pathlib import Path
+import csv, re, sys
+with open(sys.argv[1]) as f:
+    names = [d["declaration"] for d in csv.DictReader(f, delimiter="\t")]
+log = Path(sys.argv[2]).read_text()
+seen = []
+for name, deps in re.findall(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", log):
+    seen.append(name)
+    extra = set(deps.split(", ")) - {"", "propext", "Classical.choice", "Quot.sound"}
+    if extra:
+        raise SystemExit(f"{name}: unexpected proof dependencies {extra}")
+if seen != names or len(set(names)) != len(names):
+    raise SystemExit(f"Check ledger output and names: {set(names) ^ set(seen)}")
+print(f"Checked {len(names)} declarations and their axiom dependencies")
+PYTHON

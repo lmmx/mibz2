@@ -133,12 +133,43 @@ def encoded(t):
     return stream(block(bytes(r[-1] for r in rots), rots.index(t), t))
 
 
+def grammar_cases():
+    """Single-field and code-path differences around EOB."""
+    # Here one 16-symbol mapping group is present. Relative to block magic:
+    # 105 + 32 + 3 + 15 bits precede the selectors.
+    at = 155
+    one, c = block(b"A", 0, b"A")
+    assert one[at:] == "0" + ("00010" + "000") * 2 + "0010"
+    yield "empty-block", stream(block(b"", 0, b"", alphabet=[65]))
+    yield "literal-256", stream(block(b"\xff", 0, b"\xff", alphabet=list(range(256))))
+    # Same final length two, but intermediate lengths differ.
+    p = at + 1 + 5
+    yield "delta-loop", stream((one[:p] + "10" + "11" + one[p:], c))
+    yield "delta-dip", stream((one[:p] + "11" * 2 + "10" * 2 + one[p:], c))
+    # The second table is never selected but its initial length must be legal.
+    p = at + 1 + 8
+    yield "bad-unused", stream((one[:p] + "00000" + one[p + 5 :], c))
+    extra, c = block(b"A", 0, b"A", selectors=18003)
+    p = at + 18002
+    yield "bad-surplus", stream((extra[:p] + "110" + extra[p + 1 :], c))
+    # Fifty literal index-one moves, followed by EOB. Group 1 has width 3.
+    L = b"BA" * 25
+    assert walk(L, 0) == b"AAAAABAB" * 6 + b"AA"
+    plain = (b"A" * 69 + b"BAB") * 6 + b"AA"
+    yield "overrun-51", stream(block(L, 0, plain, selectors=1))
+    body, c = block(L, 0, plain)
+    assert body[at:] == "00" + ("00010" + "0000") * 2 + "10" * 50 + "11"
+    switched = body[:at] + "010" + "00010" + "0000" + "00011" + "0000" + "10" * 50 + "011"
+    yield "switch-51", stream((switched, c))
+
+
 def fixtures():
     """Yield named streams, including deliberate errors."""
     A = block(b"A", 0, b"A")
     B = block(b"B", 0, b"B")
     yield "empty", stream()
     yield "single", stream(A)
+    yield from grammar_cases()
     yield "extra-selectors", stream(block(b"A", 0, b"A", selectors=18003))
     yield "no-selectors", stream(block(b"A", 0, b"A", selectors=0))
     yield "unequal", stream(A, block(b"AAAAA", 2, b"A" * 69), B)

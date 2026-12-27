@@ -194,3 +194,55 @@ theorem weighted (s : WordIET B I) (wf : s.WellFormed) (target : ℕ) :
     (carry s.eval s.wordAt t.totalWidth target s wf le_rfl (fun j _ => .one j)).2 i hi⟩
 end Audit
 #print axioms Audit.weighted
+
+namespace Audit
+variable {B : Type}
+
+/-- Each job gets its final addresses before the jobs are reordered. -/
+def assign (start : ℕ) : List (List B) → List (List (B × ℕ))
+  | [] => []
+  | b :: rest => b.zipIdx start :: assign (start + b.length) rest
+
+private theorem assigned (start : ℕ) (blocks : List (List B)) :
+    (assign start blocks).flatten = blocks.flatten.zipIdx start := by
+  induction blocks generalizing start with
+  | nil => rfl
+  | cons b bs ih => rw [assign, List.flatten_cons, ih, List.flatten_cons, List.zipIdx_append]
+
+/-- Observe a single address during a sequence of completed byte writes. -/
+def finish (writes : List (B × ℕ)) (i : ℕ) (old : B) : B :=
+  writes.foldl (fun v p => if p.2 = i then p.1 else v) old
+
+private theorem last_write (writes : List (B × ℕ)) (i : ℕ) (old answer : B)
+    (hit : ∀ b, (b,i) ∈ writes → b = answer)
+    (miss : (∀ b, (b,i) ∉ writes) → old = answer) :
+    finish writes i old = answer := by
+  induction writes generalizing old with
+  | nil => exact miss (by simp)
+  | cons p writes ih =>
+    obtain ⟨b,j⟩ := p
+    apply ih _ (fun v h => hit _ (List.mem_cons_of_mem _ h))
+    intro absent
+    by_cases h : j = i
+    · subst j
+      simpa using hit b (by simp)
+    · simp only [ite_eq_right h]
+      exact miss fun v => by simp [absent v, Ne.symm h]
+
+/-- Completion in any order (even interleaved bytes) preserves exact
+    block order at every assigned address and leaves the suffix alone. -/
+theorem completion (blocks : List (List B)) (writes : List (B × ℕ))
+    (all : writes.Perm (assign 0 blocks).flatten) (i : ℕ) (old : B) :
+    finish writes i old = (blocks.flatten[i]?).getD old := by
+  rw [assigned] at all
+  apply last_write
+  · intro b h
+    rw [List.mk_mem_zipIdx_iff_getElem?.mp (all.mem_iff.mp h)]
+    rfl
+  · intro absent
+    cases h : blocks.flatten[i]? with
+    | none => rfl
+    | some b =>
+      exact False.elim (absent b (all.mem_iff.mpr (List.mk_mem_zipIdx_iff_getElem?.mpr h)))
+end Audit
+#print axioms Audit.completion

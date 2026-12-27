@@ -4,7 +4,7 @@ from itertools import product
 import subprocess
 import sys
 
-from cases import block, crc, lib, psi, rust, stream, walk
+from cases import block, crc, grammar_cases, lib, psi, rust, stream, walk
 from model import retained, unrle
 
 
@@ -17,12 +17,19 @@ def trace(probe, L, o, selectors=None):
     if len(L) > 100000:
         assert len(L) <= 200000
         data = b"BZh2" + data[4:]
+    row = inspect(probe, L, o, data, 32 + len(body[0]))
+    return data, plain, row
+
+
+def inspect(probe, L, o, data, expected_end):
+    """Check framing and the entire bytes returned on both sides of inversion."""
+    raw = walk(L, o)
     observed = subprocess.run([probe], input=data, capture_output=True, check=True, timeout=20)
     end, count, gate, normal, forced = observed.stderr.decode().split()
     assert raw and observed.stdout == L + raw
-    assert int(end) == 32 + len(body[0])
+    assert int(end) == expected_end
     assert forced == "true"
-    return data, plain, [len(L), o, end, count, gate, normal, forced, f"{crc(raw):08x}"]
+    return [len(L), o, end, count, gate, normal, forced, f"{crc(raw):08x}"]
 
 
 def long_cases():
@@ -58,6 +65,13 @@ def check(probe, api):
         if plain is not None:
             assert lib(data) == plain == rust(api, "serial", data)
         print(name, *row, sep="\t")
+    grammar = dict(grammar_cases())
+    for name, L, end in [
+        ("delta-loop", b"A", 212),
+        ("literal-256", b"\xff", 972),
+        ("switch-51", b"BA" * 25, 311),
+    ]:
+        print(name, *inspect(probe, L, 0, grammar[name], end), sep="\t")
     for name, L, byte, ranks, period in long_cases():
         o = ranks[0]
         S = retained(L, o)

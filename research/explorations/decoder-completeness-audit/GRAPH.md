@@ -4,6 +4,12 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
+[declarations.tsv](declarations.tsv) maps 129 fully qualified Lean names to
+nodes. The replay verifies that each resolves and checks its transitive axiom
+dependencies. A row is evidence for the scoped claim below, never a blanket
+discharge of the node. The concurrent proof replay is separate from this
+baseline inventory.
+
 ## Target
 
 Fix a policy P for the whole finite byte slice. Define a deterministic reference
@@ -60,7 +66,7 @@ RLE       D+A/R     <- INVERSE                                         stage 8
 BLOCK     D+A/R     <- RLE, CRC convention, FRAME
 CHAIN     D+A+M/R   <- FRAME, HUFF, BLOCK, P
 SPEC      M/R       <- CHAIN, candidate plans
-PLACE     M/R       <- SPEC, BLOCK, exact sizes
+PLACE     A+M/R       <- SPEC, BLOCK, exact sizes
 SERIAL    R         <- CHAIN, INVERSE, parser and error refinement
 PARALLEL  M/R       <- SPEC, PLACE, ordered streaming route, clean retry
 WHOLE     M/R       <- SERIAL, PARALLEL, totality and error priority
@@ -133,7 +139,8 @@ inclusion in the original range, and an exact filter count for the mark.
 Audit.fifo then proves BigLeaps.buildFlatQ applied to those retained
 runs is exactly the retained bytes of the input column zipped with ranks
 starting at zero. Stable filtering therefore yields, for each byte a,
-exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove that the physical queues implement this order, with the correct
+exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove that
+the physical queues implement this order, with the correct
 counts, cursors, spill/chunk order, snapshot cuts, crossing convention and
 absence of logical loss at capacity, or clean refusal. RankGaps.scatter_rank
 establishes the stable thin offset for a supplied piece list.
@@ -246,9 +253,12 @@ placed/contiguous.rs candidates/valid and pooled/par_fused.rs.
 
 **PLACE, SERIAL, PARALLEL, WHOLE.** Each verified expanded block i has interval
 [sum of earlier lengths, sum through i). Audit.placement proves the pointwise
-list law. Show checked additions, capacity and exact prefix assignment,
-single publication, complete writes, stable retained bytes across growth,
-order-independent completion of assigned disjoint slices and no stale tail.
+list law. Audit.assign computes these starts recursively. Audit.completion
+proves that any permutation of those addressed byte writes yields the
+flattened block list, leaving the old suffix untouched. Thus assignment
+and coverage suffice for this ideal overwrite model. In Rust show checked
+additions, capacity, exact prefix assignment, single publication, complete
+writes, stable retained bytes across growth and no stale tail.
 Prove final acceptance only after joins, plan validation and checksums.
 On refusal discard all speculative output. On streamed failure identify the
 first observable error and prefix even if later workers finish first.
@@ -257,6 +267,16 @@ lib.rs decode_parallel_direct/decode_parallel_shaped, parallel.rs publish
 and whole.rs. Progress needs explicit worker and resource assumptions.
 A sequential reference plus these simulations implies WHOLE. ROUNDTRIP
 also needs encoder-side correctness and supported policy assumptions.
+
+## Evidence added after the baseline
+
+The [backend checkpoint and independent checks](CHECKPOINTS.md#backend-published-at-1021)
+add a BZh level lemma to FRAME, byte-level scalar, plan and list-buffer
+equivalence to RLE and a left inverse for one RLE encoder to ROUNDTRIP.
+Audit.Backend.agree connects this RLE definition to the sibling model.
+Audit.Backend.exact_requests supplies the missing exact sum condition for
+PLACE in the abstract chunk model. The checkpoint has no full grammar,
+schedule, physical destination or Rust refinement.
 
 ## A second checked path, outside the stage pages
 

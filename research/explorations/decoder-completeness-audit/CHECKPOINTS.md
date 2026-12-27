@@ -61,13 +61,79 @@ under `research/lean-bzip2-`.
 | rle1-crc, backend-rle1-crc, interval-rle-settlement | Require exact count consumption at seams, dangling quartet rejection and clipping before settlement. Separate correctly computing a checksum from inferring the bytes from it. |
 | parallel-streams, parallel-placement | Test the nested valid block, footer failure after writing, unequal lengths and rejection after an accepted prefix. List equality for preordered jobs alone does not suffice. |
 
-At 10:16 the exact query below returned no research refs. The frontend
-hold 3795cea16ade3ab8d62c89b9365fe3e44a3d29dd was live. I assigned no
-theorem credit to unpublished work.
+At 10:16 the query below returned no research heads. At 10:25 the
+backend head below was published. I assign no theorem credit to holds.
 
 ```sh
 git ls-remote --heads origin 'refs/heads/research/lean-bzip2-*'
 ```
+
+### Backend published at 10:21
+
+I fetched [5ce36cdb1ccc39c189e7a67f42c7017cbae58cb3](https://github.com/lmmx/mibz2/tree/5ce36cdb1ccc39c189e7a67f42c7017cbae58cb3/research/lean-bwt/LeanBwt/BackEnd)
+by object ID and built the unchanged Error.lean and Rle1.lean against the
+pinned dependencies. This commit adds those two files only. Both compiled
+with warnings treated as errors. [BackendCheck.lean](BackendCheck.lean)
+imports them in isolation. All its printed axiom lists were subsets of
+propext, Classical.choice and Quot.sound. From the root after run.sh
+
+```sh
+git fetch --no-tags origin 5ce36cdb1ccc39c189e7a67f42c7017cbae58cb3
+research/explorations/decoder-completeness-audit/backend.sh
+```
+
+**Credit.** Error.lean proves header level bounds and valid BZh construction.
+Rle1.lean proves scalar suffix decoding, run finding including error agreement,
+exact length given successful find and decode, an in-place list transformation,
+saturating chunk semantics, a list seam lemma and a constructive encoder
+round trip. In particular `unrleInPlace_eq_unrle` is a nontrivial equality
+over all byte lists. The length theorem at line 383 is
+`planLength_eq_unrle_length`, not the header's `plan_length_eq`.
+There is no declaration `planRle1`. My `Audit.Backend.agree` connects the
+reference to the older `unrleList` for all lists of UInt8 by mapping bytes
+to naturals and errors to none. This extends the checked RLE edge of the DAG.
+
+**Where the conclusions stop.**
+
+* **Requests.** Rle1.lean:934 proves take/drop and spacing preservation.
+  At 1079 the sum of chunk sizes need only be **at least** the output
+  length. This is sufficient for the saturating list operation. Rust
+  `Expand::fill_next` also reports failure if the destination is longer
+  than the remaining output. Request [2] on [65] returns [65] in Lean.
+  The exact Rust source at rle.rs:327,434–489, compiled separately because
+  the type is private, returns false and leaves [41,cc] in hex.
+  `Audit.Backend.fit` proves that every request yields the requested
+  length iff their sum fits the remainder. `exact_requests` proves that
+  full requests **and** whole-output equality hold iff their sum equals
+  the decoded length, given a successful plan and decode. Partial writes
+  and an incorrect return flag remain possible in an implementation
+  until a refinement proof excludes them.
+* **Restart.** Rust rle.rs:349–416 uses a different branch if shift > n.
+  The checkpoint at 550 implements the shifted transform without that
+  branch, width bounds or tiled CRC. The first complete group can already
+  separate the control flows. For [65,65,65,65,7] n is five and shift is
+  six. At count six shift is exactly five. `shift_refusal` checks the
+  arithmetic and the eleven-byte result at seven. Whole Rust and libbz2
+  decode both fixtures correctly. Which production caller enters the
+  routine is a separate question.
+* **State on errors.** The result type omits the output buffer on error.
+  The public Rust scalar routine accepts a pre-existing vector and appends.
+  With an empty destination and input BAAAA it returns RunUnfinished
+  leaving B. No partial output can be recovered from the Lean error alone.
+  This is relevant to scratch reuse, without implying public exposure.
+  DecodeError also uses optional naturals for Rust u64 locations and a
+  string for the I/O error kind. The matching variant list supplies
+  neither the representation relation nor first-error selection.
+* **Encoding.** Rle1.lean:1310 caps a run at 259. `unrle_rle1Encode` proves
+  a left inverse. Equality with libbzip2's encoder would be stronger.
+  `encode256` computes the pre-BWT bytes 41414141fc for 256 copies of A.
+  Reading the compressed output of bzip2 1.0.8 via the direct route probe
+  gives 41414141fb41. At 259 copies it gives 41414141fb4141414100.
+  Rust and libbz2 accept both run conventions.
+* **Seams.** `cross_seam_bits` is a correct identity on two arbitrary
+  masks. `hasRle1Quartet_append` decomposes the byte-list predicate.
+  Relating the actual masks, input windows, first and last partial
+  regions and any CRC prefix to that predicate is still required.
 
 ## Separate older witness branch
 

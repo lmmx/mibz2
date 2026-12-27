@@ -1,6 +1,14 @@
 case	size	python-bz2	lib-first	serial	parallel2	error-block	error-bit
 empty	14	0::00000000	0::00000000	0::00000000	0::00000000	-	-
 single	36	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	-	-
+empty-block	36	OSError	BZ(-4)	BadOrigPtr	BadOrigPtr	Some(0)	Some(32)
+literal-256	132	1:ff:000000ff	1:ff:000000ff	1:ff:000000ff	1:ff:000000ff	-	-
+delta-loop	37	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	-	-
+delta-dip	37	OSError	BZ(-4)	BadCodeLength	BadCodeLength	Some(0)	Some(32)
+bad-unused	36	OSError	BZ(-4)	BadCodeLength	BadCodeLength	Some(0)	Some(32)
+bad-surplus	2287	OSError	BZ(-4)	BadSelector	BadSelector	Some(0)	Some(32)
+overrun-51	49	OSError	BZ(-4)	SelectorOverrun	SelectorOverrun	Some(0)	Some(32)
+switch-51	49	434:4141414141414141:f0e13034	434:4141414141414141:f0e13034	434:4141414141414141:f0e13034	434:4141414141414141:f0e13034	-	-
 extra-selectors	2287	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	1:41:81b02d8b	-	-
 no-selectors	36	OSError	BZ(-4)	BadSelectors	BadSelectors	Some(0)	Some(32)
 unequal	81	71:4141414141414141:c84914b4	71:4141414141414141:c84914b4	71:4141414141414141:c84914b4	71:4141414141414141:c84914b4	-	-
