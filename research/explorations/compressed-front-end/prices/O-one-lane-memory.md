@@ -42,3 +42,22 @@ With G groups of 50 symbols in the largest block, one lane holds at most 122 kB 
 - Exactness, damaged input, planted faults, Rust 1.80 and the builds all again on the new trees.
 - **The line of 600 stays.** One lane saves 582 k and does not meet it, whatever this repair brings.
 - **Two lanes stay stopped.** They share this code and will hold less by it too, but it was written that nothing of theirs is measured for the rule again, and that stands. Their trees are made and checked for exactness only.
+
+# Added after the build (27 December, 07:10 UTC). Nothing above was changed
+
+## The repair is in a smaller candidate
+
+The repair was first built into the tree of the two lanes with `--lanes 1` (J1 `7772802ac670...`, `../join`). It held on all it was measured on: 17,540 cases of 3,508 ordinary files at levels 1, 2, 3, 5 and 9, at most **+1.46%**, on average -24%; the worst made file +3.00%.
+But one lane never pairs blocks, and that tree still carried all that pairs need: claims of several blocks, a budget, two heaps of buffers, a stock of second buffers, the two-lane loop. **`../one-lane` is the same decoder without it**, and is the candidate from here on:
+
+- the pool's scheduling is the shipped one, untouched; the change to `placed/contiguous.rs` is one new function, `Decoder::read`, and the lines that call it (73 added, 13 removed, for 254 added before);
+- the lookup loop is the same machine code, 1,130 bytes, compared byte for byte (`one-lane/asm.py`); the second lane's is gone, and so are the conditions for it;
+- **only full blocks go to the lane.** Tiny ones went there too, for memory alone: the shipped reader wanted 900,100 bytes for symbols whatever the block. It now takes what the block's selectors allow, and reads a tiny block for fewer cycles.
+
+One form in between was tried and dropped: the shipped reader left as it is, with `reserve_exact` for `reserve`. One word, and enough at level 9; at level 1 it is **+5.1 to +8.9%** on small files with a block of each reader, since 122 kB of state is then a twentieth of everything. So the
+smaller buffers are not a nicety: they pay for the lane's state.
+
+## Frozen: the fourth candidate, `../one-lane/patches/one.patch`
+
+Tree `e19d8b0dd094...` (`digests.json`), frozen before its prices, its exactness run and its sweeps. The rules above apply to it as they stand, with one lane's forecast of 582 and 939 k saved within 4 k. What it does otherwise than the tree that this was written for (tiny blocks by the shipped reader) is worth 2 to 6 k a full block on Wikidata by
+an old figure that is good to a few thousand only; a result above 586 k is therefore not a failure of the forecast, and one below 578 k is.
