@@ -1,0 +1,23 @@
+id = "frame-pool-i9-queue"
+title = "Queue the i9 comparison of the shared 2 KiB frame pool and #3987's lazy pages at ten workers"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-frame-pool-i9 record for decoder-composition--fresh-output-pay-once (PR #4139; arms, gate, rule and forecast frozen in research/composition-probes/frame-pool-i9/REGISTRATION.md)? One fresh public decode_parallel of Wikidata x4 at ten unrestricted threads, on master b1ae85b5, with #3987's demand-zero pages, and with scratch buffers shared between the workers, the rank queue and page tape in 2 KiB frames. Memory reads and page faults come first: unless the frame pool reads at least 90 MB less and takes at least 3,300 fewer faults than master, nothing is timed.
+"""
+why = """
+The frame pool avoids about 5,700 page faults a call on a container and #3987, a far smaller change, about 4,900. Only a cache simulation says the pool also reads less memory, and that simulation was wrong about #4104, which dropped a similar fill and was slower on the i9. This one run decides whether either is worth a production change, and prefers the smaller one.
+"""
+stop_test = """
+One attempt at the exact reviewed head, 58b4ce5b0990e3d17aed8c3bc81a726a1a11ec99. On 27 December 2026 Louis asked for this comparison to be prepared, and then, once independently reviewed at its exact head, for one attempt to be registered and signalled behind the approved i9 work, with no repeat to chase a pass and no production merge or release without the usual gates; for this comparison only, that lifts #3987's parking. expect=30m, about 20 of them running, or 5 if the gate stops it. No same-pin retry, one i9 run at a time, behind release rows and #4113's ten-worker run. #4119's run finished on 27 December. #4113's first attempt stopped at its input check without timing anything; its repaired recipe was reviewed again the same day and keeps its place ahead of this row if it is queued before this run starts. A stop before the first decode uses up this one attempt too. The registration is applied without alteration. If a change to src/ that alters the x86-64 code merges before the run starts, the row is withdrawn and the recipe ported, reviewed and registered again. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun score.py offline, publish the verdict against its forecast, whatever it is, and retire the row. STOP_AT_GATE closes the frame pool and leaves #3987 parked. LAZY_PAGES returns #3987 to its owner with its measured reads. FRAMES opens a production change under the ordinary gates, B5 included. No verdict merges anything.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4139", "https://github.com/lmmx/mibz2/pull/3987", "https://github.com/lmmx/mibz2/pull/4104"]
