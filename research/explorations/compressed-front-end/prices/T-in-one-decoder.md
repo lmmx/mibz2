@@ -26,6 +26,21 @@ The Huffman stage is left out as in S and L's tables; it is the shipped one in e
 
 Neither stop rule fired. Stage by stage nothing after the front moves by more than 0.6% when the front is put in.
 
-Exact: all 863 blocks of nine files and 1,412 damaged copies of six go the same way to the same end, checksum and bytes as shipped.
+Seven more blocks, named before they were priced only by being the ones S, L and R had been priced on:
 
-Model prices of one worker, nothing timed. Text and binaries only: no figure here is part of the Wikidata forecast.
+| k cycles, front to finish | shipped | S, L and R | all four | of shipped | of shipped, third level at 90 |
+|---|---:|---:|---:|---:|---:|
+| text 5 | 9,966 | 8,837 | 7,722 | 0.77 | 0.84 |
+| text 21 | 10,717 | 8,510 | 7,560 | 0.71 | 0.78 |
+| text 45 | 10,126 | 8,939 | 7,695 | 0.76 | |
+| cargo 20 | 14,933 | 13,668 | 8,359 | 0.56 | 0.64 |
+| cargo 33 | 10,825 | 8,759 | 6,798 | 0.63 | 0.71 |
+| rustc 3 | 11,505 | 9,461 | 7,796 | 0.68 | 0.75 |
+| rustc 60 | 16,712 | 15,430 | 8,821 | 0.53 | 0.61 |
+
+With text 11 and cargo 11: **0.71 to 0.77 of shipped on text, 0.53 to 0.68 on binaries**. The Huffman stage before it is not in these figures and is not changed by them (2,136 on text 11: with it 12,557 to 9,571, 0.76).
+
+Exact: all 863 blocks of nine files, 1,412 damaged copies of six, 902 made blocks and 3,608 damaged copies of those go the same way to the same end, checksum and bytes as shipped; 352 unit tests pass, 7 ignored. Builds on Rust 1.80.
+Not done: the decoder's integration tests, any build without AVX2, more than one worker, memory, and the guards' prices (records and random do not come this way).
+
+Model prices of one worker, nothing timed. Text and binaries only: no figure here is part of the Wikidata forecast. More than half of it is mispredicted branches of the shipped front (175 k a block on cargo 11): **the first thing to read on the i9 is that counter, on the shipped decoder, before anything is built further**.
