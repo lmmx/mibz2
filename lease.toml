@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does A2 (the page tape kept apart from the shared buffer pool) make public decode_parallel on Wikidata x4 at ten unrestricted workers faster on the i9-10900K, and what DRAM traffic does the 0.5.38 source move there? Takes PR 4104 through review to one registered i9 run, and prepares A2 as an unmerged production PR."
 checkpoint = "research/ten-worker-memory-traffic"
 base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
-released = false
+released = true
