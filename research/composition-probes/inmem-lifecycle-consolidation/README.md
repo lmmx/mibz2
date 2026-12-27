@@ -109,7 +109,11 @@ over all sixteen combinations of four factors:
 | state | the process's second decode (warm) | its first (fresh) |
 | CPUs | all | one a core |
 
-#3789's source and master (d870a2a5, before #4111) run at both corners. The two historical harnesses run as they were, and
+#3789's source and master (d870a2a5, before #4111) run at both corners. #3789's source
+uses its pool only when a process may run on both CPUs of a core, so its public arm on one CPU a core
+is given 0.5.38's nine workers directly. That arm shows what its decoder does there, not what its
+reader would have chosen, and no part of the gap rests on it. The dry run asks every public arm's own
+source which pool it gets on the i9. The two historical harnesses run as they were, and
 History's runs twice: after the same 100 ms spin as the other arms, and after 2 s of sleep, since its
 own runs started from a settled machine. `score.py gap` splits today's gap into the source, each
 factor's Shapley share, the harnesses and the idle start, and these add up exactly. Whatever part of

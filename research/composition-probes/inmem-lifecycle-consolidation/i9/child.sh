@@ -6,13 +6,15 @@
 # threads unrestricted). Three more run the historical harnesses themselves: `history` is 0.5.38's
 # ab mibz2-inmem-lent, pinned; `history-idle` is the same after 2 s of sleep, since History's own
 # runs started from a settled machine and not from spinning CPUs; `clock` is #3789's clock.rs on
-# its own source.
+# its own source. `dispatch ARM THREADS` times nothing: it prints the pool's workers a public arm
+# gets on the i9, 0 for the stream decoder, which `cell` refuses to time.
 set -euo pipefail
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$here/../../../.." && pwd)"
 case ${1:-} in
     validate) [[ $# == 3 && $2 == --arms ]] || exit 2; arm=$3 ;;
     child) [[ $# == 4 ]] || exit 2; arm=$2; threads=$3; file=$4 ;;
+    dispatch) [[ $# == 3 ]] || exit 2; arm=$2; threads=$3 ;;
     *) exit 2 ;;
 esac
 cache="$root/target/inmem-lifecycle-consolidation"
@@ -32,6 +34,18 @@ fi
 # The timed cells take the public dispatch. validate.py alone, on a machine where that is not the
 # pool, forces it.
 [[ ${CELL_DRY:-} == 1 ]] || unset CELL_WORKERS
+# #3789's source keeps its pool for processes that may use both CPUs of a core. Its one public arm
+# on one CPU a core is given the nine workers that 0.5.38 picks there.
+[[ $arm != rank-D.public.*.core ]] || export CELL_WORKERS=9
+if [[ $1 == dispatch ]]; then
+    case $cpus:$threads in
+        core:10) allowed=(10 10) ;;
+        own:4) allowed=(4 4) ;;
+        all:10 | own:10) allowed=(10 20) ;;
+        *) exit 2 ;;
+    esac
+    exec "$cache/$build/cell" dispatch "$threads" "${allowed[@]}"
+fi
 one=$file
 case $file in
     *.made) file="$cache/$(basename "$file" .made).bz2" ;;

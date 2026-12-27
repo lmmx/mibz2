@@ -144,6 +144,15 @@ def main(which, dry):
         subprocess.run([m["ab"], "validate", "run", f"target/{path.stem}-dry.jsonl", "--arms", ",".join(m["arms"]),
                         "--threads", threads, "--round-start", "0", "--rounds", str(plan["rounds_per_batch"]),
                         *m["args"], *m["files"]], check=True, cwd=score.ROOT)
+        # the pool every public arm gets on the i9, by its own source's dispatch: the decodes below
+        # force one, so they cannot tell
+        env = {k: v for k, v in os.environ.items() if k not in ("CELL_DRY", "CELL_WORKERS")}
+        for arm in m["arms"]:
+            name, child = arm.split("@")
+            for t in m["threads"] if ".public." in name else []:
+                got = subprocess.run([child, "dispatch", name, str(t)], check=True, cwd=score.ROOT, env=env,
+                                     capture_output=True, text=True).stdout
+                assert int(got) == t - 1, f"{name} at {t} threads: {got.strip()} pool workers on the i9"
         # every arm on every input once through the runner's child, against the registered output
         env = {**os.environ, "CELL_WORKERS": "9"}
         for f in m["files"]:

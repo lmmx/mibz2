@@ -13,9 +13,11 @@
 //! the file is decoded again through the same API and hashed; the timed run's own result must
 //! agree. `cpu` is the whole process's, the untimed work with it: `ab` takes it off the machine's
 //! busy time, and would call the rest another program's and wait for it.
-//! `cell bytes API THREADS FILE` writes the output instead, for a SHA-256.
+//! `cell bytes API THREADS FILE` writes the output instead, for a SHA-256, and `cell dispatch THREADS
+//! PHYSICAL LOGICAL` prints the pool's workers on that many cores and CPUs of the i9, 0 for no pool.
+use mibz2::parallel::{pool_workers, Machine, Quota, Topology};
 use mibz2::pooled::par_fused::decode_into_with_stats;
-use mibz2::BzReader;
+use mibz2::{BzReader, Kernels};
 use std::io::{BufRead, Write};
 use std::sync::Arc;
 use std::time::Instant;
@@ -176,6 +178,28 @@ fn cpu_s() -> f64 {
     t.s as f64 + t.ns as f64 / 1e9
 }
 
+/// The workers `public` runs the pool on where this process may use `logical` CPUs of `phys` cores
+/// of an i9-10900K, by this source's own dispatch, and 0 where it takes the stream decoder
+fn dispatch(threads: &str, phys: &str, logical: &str) -> usize {
+    if let Ok(w) = std::env::var("CELL_WORKERS") {
+        return w.parse().unwrap();
+    }
+    let at = |phys, logical| Topology {
+        phys,
+        logical,
+        l3: 20 << 20,
+    };
+    let phys = phys.parse().unwrap();
+    let i9 = Machine {
+        phys: Some(phys),
+        l3: Some(20 << 20),
+        target: Some(at(phys, logical.parse().unwrap())),
+        machine: Some(at(10, 20)),
+        quota: Quota::Unlimited,
+    };
+    pool_workers(threads.parse().unwrap(), Kernels::detect(), &i9).unwrap_or(0)
+}
+
 fn peak_kib() -> u64 {
     let text = std::fs::read_to_string("/proc/self/status").unwrap();
     let line = text.lines().find(|s| s.starts_with("VmHWM:")).unwrap();
@@ -192,6 +216,10 @@ fn main() {
         decode(api, &data, threads.parse().unwrap(), |b| {
             out.write_all(b).unwrap()
         });
+        return;
+    }
+    if let ["dispatch", threads, phys, logical] = args[..] {
+        println!("{}", dispatch(threads, phys, logical));
         return;
     }
     let [api @ ("internal" | "public"), sink @ ("ends" | "hash"), state @ ("fresh" | "warm"), threads, file] =
