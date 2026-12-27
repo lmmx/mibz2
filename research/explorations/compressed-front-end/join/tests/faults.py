@@ -63,8 +63,11 @@ def main():
                 print(f"{number:2} {name:38}passed over: {sound.count(old)} places", flush=True)
                 continue
             p.write_text(sound.replace(old, new))
-        run = ["nice", "timeout", "-k", "5", "900", "cargo", "test", "--offline", "-j", "2", "--config", "profile.dev.opt-level=1", "--config", "profile.dev.debug=0", "--lib", "--"]
-        r = subprocess.run([*run, "joined::", "claim_tests::", "--test-threads", "2"], cwd=copy, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        run = ["cargo", "test", "--offline", "-j", "2", "--config", "profile.dev.opt-level=1", "--config", "profile.dev.debug=0", "--lib"]
+        # (built first, so that the limit is on the tests alone: they take 5 s, and one that waits for ever is known sooner)
+        subprocess.run(["nice", *run, "--no-run"], cwd=copy, env=env, capture_output=True)
+        r = subprocess.run(["nice", "timeout", "-k", "5", "240", *run, "--", "joined::", "claim_tests::", "--test-threads", "2"], cwd=copy, env=env, stdout=subprocess.PIPE,
+                           stderr=subprocess.STDOUT, text=True)
         ran = re.findall(r"^test \S+::(\w+) \.\.\.", r.stdout, re.M)
         failed = re.findall(r"^test \S+::(\w+) \.\.\. FAILED", r.stdout, re.M)
         if "signal:" in r.stdout and ran:

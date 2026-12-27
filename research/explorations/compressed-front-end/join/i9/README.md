@@ -14,7 +14,11 @@ All from master at `29ce1ebc82`, built as shipped: default features, no target f
 | `j1` | the joined front end, one block at a time: the shipped order of work, a new Huffman loop, table builder and literal front |
 | `j` | the same, two blocks in one Huffman loop, and the claim of blocks in pairs that this needs |
 
-`j1` is there because it is the smaller change: no pairing, less assembly. If the second lane does not earn its place, `j1` is what should ship. The strip constructor and the page speller (b2v9, LB64) are not here. They wait for a run of
+`j1` is there because it is the smaller change: no pairing, less assembly. If the second lane does not earn its place, `j1` is what should ship. **By the frozen line it would have been stopped before a run**: `../../prices/J-join.md` stops below 600 thousand model
+cycles saved a block over the sample, and `j1` saves 584 (`j` 736). The line was written for the join of two lanes and is not moved for this. One lane reads slower (476 for the Huffman stage and not 320), and that is all of the difference. On the held-out file `j1` saves 941.
+
+**What the run must have is `stock` and `j`.** They decide whether the join is worth shipping, and one batch would settle it. `j1` answers another question, whether the second lane pays, and is what makes the second batch necessary. It is kept because of what ten workers may do to
+the second lane (below); without that question it can be left out. The strip constructor and the page speller (b2v9, LB64) are not here. They wait for a run of
 their own; if one of them ships first, both arms are made again on it (`make.py --on`), checked again and frozen again.
 
 Each arm runs in the default code layout (D) and with branches kept off 32-byte boundaries (J). The flags of J do not reach the hand-written loops, which are laid out for that by hand.
@@ -29,6 +33,17 @@ Each arm runs in the default code layout (D) and with branches kept off 32-byte 
 
 It comes from a processor model with one worker. The model has no other cores, no shared third-level cache and no memory. Three quarters is a planning figure and no measurement supports it.
 What could make it smaller at ten workers: the second block's symbols are read back from further away, and a pair's first block is published one Huffman stage later.
+
+**One such cost was counted after the forecast was frozen.** With pairs about twice as many planned full blocks wait to be written out (32 for 16 on x4 in `../tests/order.py`), and their pages have left the shared third level when they are read again. With ten threads and one last level of
+20 MiB, Cachegrind counts 5,122 lines read from memory a full block for `j`, 3,528 for `j1` and 3,773 for `stock` on x4. By what such a line costs over one from the third level:
+
+| x4, three quarters carried | `j` / stock | `j` / `j1` |
+|---|---:|---:|
+| nothing (the frozen forecast) | 0.921 | 0.983 |
+| 100 cycles | 0.924 | 0.987 |
+| 250 cycles | 0.931 | 0.996 |
+
+The frozen forecast is not changed for it. But at the last line two batches do not tell `j` from `j1`, and rule 4 then takes `j1`.
 
 ## Rounds
 

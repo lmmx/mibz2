@@ -148,6 +148,15 @@ Stated beside it: `src/lanes.rs`, points 1 to 5 (input, output, tables, runs, pl
 `Build`'s contract in `src/tree.rs` (an unsafe trait, for the loops trust a table), what `head::read` promises them, and each `SAFETY` note. In short: a run is entered only if 125 bytes a group and 16
 more are left; no run list holds more symbols than the buffer; the end mark's table has no codes, so a lane cannot pass it.
 AVX2, BMI1, BMI2, LZCNT and POPCNT are tested at each call; `pext` and `pdep` are not used.
+`Lane::new` and `run` are `unsafe fn`: the assembly follows `Room`, `Head` and the lane's own addresses unseen, and their `# Safety` sections say what a caller owes.
+
+**Three bounds have nothing to spare, and a general generator misses each.** What sees one less, each planted once more on 27 December:
+
+| bound | one less, or none | seen by |
+|---|---|---|
+| a refill from 17 bits on (`cmp ebp, 64 + 17`) | 18 | `the_last_bit_of_the_register` in `../counterexamples/tests/lanes.rs` and in the join (`joined/made.rs`): wrong symbols |
+| `SLACK`, 4 bytes past the last symbol | 3 | `guarded after wide 120 1`: a closed page is written to |
+| `MARGIN`, 16 bytes before the input's end | 0 (7 is not seen: 16 is more than the reads want) | `guarded after odd 400 3`: a closed page is read |
 
 ## Tried
 

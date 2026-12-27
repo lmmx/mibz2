@@ -11,7 +11,7 @@ use crate::joined::LANES;
 const FULL: u64 = 1 << 16;
 
 /// What planned `small` blocks may hold, in bytes a worker, while they wait and are not counted for the window. On Wikidata and h06
-/// they never hold 2,000, with one worker or ten. A block of a few hundred bits can hold three million.
+/// they held under 2,000 in every run that was counted, with one worker to ten. A block of a few hundred bits can hold three million.
 pub(super) const FREE: usize = 256 << 10;
 
 /// Blocks `first..=last`. Two lanes read `first` and `last` if they differ.

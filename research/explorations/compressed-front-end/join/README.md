@@ -18,20 +18,23 @@ The kernels are read from their own directories when `make.py` runs, so a repair
 if any place that it edits is not found. `patches/digests.json` has the SHA-256 of each source tree (as `identity` in the constructor
 comparison's `i9/arms.py` computes it), of each kernel file and of each file here.
 
-`make.py` changes one thing of the code in its copy of `dense.rs`, unless the kernel has it:
+`make.py` changes two things of the code in its copies, unless the kernel has the first:
 
-- `declined` asks a cheap question before it counts long runs. The count runs for the first block of every worker, where the queues' buffer is
+- `declined` in `dense.rs` asks a cheap question before it counts long runs. The count runs for the first block of every worker, where the queues' buffer is
   made, and took 3,000 k model cycles on blocks with 65,536 run symbols or more: 9 of the first 20 full blocks of h06, none of
   Wikidata's first 20.
+- The loops of `lanes.s` get their names from a static of the crate's build (`sym HERE` in `global_asm!`, and in the `asm!` that takes a loop's address), symbols and
+  labels both. So a program can hold two copies of the crate, two versions or one from two sources, with any link-time optimisation (`tests/two_copies.py`).
 
 ## What a worker does
 
 A candidate block is *full* if the next candidate, or the end of the input, is 65,536 bits or more away, and it does not have all
-256 byte values. A worker claims the next candidate. If that is full, it goes on to the next full one, with the tiny blocks between
-them, as one range `first..=last` of the pool's queue (`src/claim.rs`), but only
+256 byte values. A worker claims the next candidate. If that is full, it takes the next full one with it, and the tiny block that may lie between
+them, as one range `first..=last` of the pool's queue (`src/claim.rs`), three blocks at most, but only
 
-- while more than one pair a worker is left (one worker always pairs), and
-- while the second block is inside the window, 4 blocks a worker from the first unfinished one.
+- while more than one pair a worker is left (one worker always pairs),
+- while the second block is inside the window, 4 blocks a worker from the first unfinished one, and
+- if nothing else lies between: a large block with all 256 byte values, or a second tiny one, ends the claim. That is work for the others.
 
 It reads the Huffman symbols of both full blocks in one loop. Then it plans the claimed blocks in order: the first block's
 front and constructor, any tiny blocks, the last one's. It publishes each as soon as it is planned.
@@ -45,9 +48,9 @@ unfinished block is given its place in the output. A panic, or a block that cann
 **The window.** Where a writer flushes, a tiny block follows most full ones. 40 candidates are then 20 full blocks, one pair a
 worker, and in a simulation of the pool's order (`tests/order.py`) workers waited where they do not today. So a tiny block right
 behind a full one does not count for the window. Its buffers are kept apart from the full blocks', or they would all grow to
-a full block's size. Every other tiny block counts as before, because few bits can hold many bytes. With two files made to get the most out
-of this (full blocks alternating with blocks of 19,000 or 63,000 bits that hold 890,000 bytes; two runs each at 4 and at 10 workers) the highest
-peak was at most 0.5% above stock's highest.
+a full block's size, and its bytes are put into a buffer of about their size. Every other tiny block counts as before. **Few bits can hold many bytes**,
+so the tiny blocks go uncounted only while those that wait hold at most 256 KiB a worker together; past that every block counts, as shipped. On Wikidata and h06 they
+hold under 2 KB a worker and the bound is never met. What memory this leaves is in "The independent check".
 
 **Tiny blocks go by one lane** if the file has a full block at all. That is somewhat dearer than the shipped reader. Adding tiny block
 74 between Wikidata's blocks 73 and 75 costs 7.5 k model cycles before the constructor in the joined tree and 4.9 k in the base, of which Huffman 5.6 k and
@@ -75,7 +78,8 @@ Queues, strips, rows, thin and thick tables, heads, links, cuts, mark and counts
 `PrefixQueues` and the scratch buffer) and in the shipped format: chunks of 1,008 ranks at a stride of 1,024, a cut at every 65,536
 retained rows. `--probe` compares all of it for every block. One thing differs: the dense front gives every byte of the alphabet a chunk at
 once and leaves chunk 0 unused, so chunk numbers differ and somewhat more chunks are used. The constructor's tape begins after them
-and is a little shorter. The queues and strips are swapped, not copied. Links, one or two cuts of 1 KB and three tables of 1 KB are copied, 4 to 7
+and is a little shorter. Of the 695 chunks there are at level 9 the check counted at most 298 in use (392 blocks of Wikidata, h06 and the binaries). At level 1 there are 304, and a block that needs 302 or more
+may have too little tape and lose the constructor where the shipped front would just have kept it: it then goes the shipped way, with the same bytes. The queues and strips are swapped, not copied. Links, one or two cuts of 1 KB and three tables of 1 KB are copied, 4 to 7
 KB a block; that is inside the front's price below and was not priced apart.
 
 ## Results
@@ -138,8 +142,10 @@ dense front took, 100 made blocks and 155 blocks of 300 damaged files among them
 These are medians. The peak depends on how the threads fall: J's highest run against stock's lowest is above 5% for text (8.2% at 4
 workers, 6.0% at 10) and cargo (12.1% at 4, where stock's own runs are 7% apart). The output is in both numbers; it is most of them.
 
-A worker keeps: two rooms of 7 tables and 18,003 selectors (240,792 bytes each), the dense front's state (37,504 bytes), the table builder's
-scratch (16,512 bytes), 3,584 bytes for the rest, and two buffers for symbols, as long as the blocks' symbols. One plan more is in work while a pair is.
+A worker keeps: two rooms of 7 tables and 18,003 selectors (208,536 bytes each: 7 x 9,216 + 18,003 x 8), the dense front's state (37,504 bytes), the table builder's
+scratch (16,512 bytes), 3,584 bytes for the rest, and two buffers for symbols, as long as the blocks' symbols. The shipped reader has no third one of its own any more: it takes
+the largest of those two. One plan more is in work while a pair is. On text at ten workers the memory held by the process grew by 7.3% (142.5 to 153.0 MB) and its peak of live bytes by 0.3%; one worker's memory
+without the output is 11.2 MB for 7.9 on Wikidata four times (figures of the check, before the repair).
 
 ## Model prices
 
@@ -161,7 +167,7 @@ The forecast for 73+75 was 1,400 (1,370 to 1,490). For h06 it was a mean of 1,29
 
 ## What is open
 
-- Only one compiler (1.99.1) and one target were at hand. That 1.80 builds it is by reading; the way without lanes was compiled with
-  the feature `front-ranks` off and with `--cfg miri`, not for Windows, macOS or ARM.
-- Assembly bodies were read against their invariants and run under the memory checker, not proved. An independent review is still due.
-- Two builds of the same version linked into one program would define the lanes' two symbols twice: an error at link time.
+- Compilers: 1.99.1, and 1.80.0 for the library in both profiles (`tests/oldest.sh`; no tests there, a development dependency wants a newer edition). Only one target
+  was at hand: the way without lanes was compiled with the feature `front-ranks` off and with `--cfg miri`, not for Windows, macOS or ARM.
+- Assembly bodies were read against their invariants, run against closed pages and under the memory checker, not proved.
+- The memory rule: see "The independent check".
