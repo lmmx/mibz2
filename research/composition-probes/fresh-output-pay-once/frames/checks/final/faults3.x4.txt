@@ -1,0 +1,6 @@
+wikidata-x4.bz2 call 1 pm less h1 -4949 +- 77 (base 15786.5) rss MB -19.1 +- 0.3
+wikidata-x4.bz2 call 1 fph less h1 -5662 +- 69 (base 15786.5) rss MB -21.9 +- 0.3
+wikidata-x4.bz2 call 1 fph less pm -714 +- 91 (base 10824.5) rss MB -2.8 +- 0.3
+wikidata-x4.bz2 call 2 pm less h1 -6858 +- 215 (base 17637.0) rss MB -28.8 +- 0.8
+wikidata-x4.bz2 call 2 fph less h1 -8302 +- 169 (base 17637.0) rss MB -31.6 +- 0.6
+wikidata-x4.bz2 call 2 fph less pm -1444 +- 142 (base 10638.0) rss MB -2.8 +- 0.6

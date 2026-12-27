@@ -3,7 +3,7 @@
 **A proposal. Nothing is registered, queued or dispatched.** Frozen 27 December 2026, before any i9 number for these builds. A change after this commit makes a new proposal.
 
 **Read first.** The pool drops the page tape's zero-fill, as A2 did, and A2 made x4 0.44% slower on the i9 with 160 MB more reads. Master's `dead-ends.tsv` asks that such a mechanism show lower
-reads at the memory controller before anything else. That is the gate below. And most of the pages this saves (84%) are also saved by parked #3987, a far smaller change, so #3987 is
+reads at the memory controller before anything else. That is the gate below. And most of the pages this saves (87%) are also saved by parked #3987, a far smaller change, so #3987 is
 an arm. Louis parked it "unless a revised scope offers a separately justified material gain". Whether to open this comparison is therefore his to decide.
 
 ## Question
@@ -13,20 +13,15 @@ better than #3987?
 
 ## Arms
 
-| arm | source |
-|---|---|
-| base | the decoder on master when this is registered. If a constructor of #4111 has landed, that |
-| P | base and `compose/lazy-pages-3987-on-pin.patch` |
-| F | base and `frames-with-pointers.patch`, `compose/frames-on-h81.patch` or `compose/frames-on-b2v9.patch` to match the base |
+Base is master at `d7c4a073`, where #4111 landed H81 on 27 December. Its `src` is byte for byte the H81 source these builds were made and checked on.
 
-| patch | sha256 |
-|---|---|
-| `frames-with-pointers.patch` | `3bab7d85220082eb4d6c8935750df8285aeb60f2395b8debcc2481235f46b756` |
-| `compose/frames-on-h81.patch` | `832f4a99d70cddb71fd959dc21099014a1b9a69e2a7093adc04b343f0707ae67` |
-| `compose/frames-on-b2v9.patch` | `659df37622cfd53d9c7a387c74483885c65af091be5cf8f90ea01d21674ac3ab` |
-| `compose/lazy-pages-3987-on-pin.patch` | `1b7fca9d9da237515cedb56e836cf7a2c667027e48fd59295ce877122f8016f2` |
+| arm | source, on the base with `patch -p1` | sha256 of the patch |
+|---|---|---|
+| base | master `d7c4a073` | |
+| P | `compose/lazy-pages-3987-on-master-d7c4a073.patch` | `ca52bb7eec83a40c730901241feb5877f9b62f1b1a82869bdd59bef641c5f0dc` |
+| F | `compose/frames-on-master-d7c4a073.patch` | `cbc98c45045ccf59d1db8870863be9c69b50207235ac558deb1fa85f1932e2eb` |
 
-Each patch applies to `29ce1ebc`, whose `src` equals master's at `280b71b94aa`. P exists on that base only. On another it has to be ported and checked first. Default release builds, in the default layout
+If master's `src` has moved by the time this is registered, both are ported and checked again first. Default release builds, in the default layout
 (D) and with 32-byte branch alignment (J), by #4111's flags. No other arm: not v2, which nobody means to ship alone, and not the compact dictionary, worth less than the run can see.
 
 ## Counts first (D, about 2 minutes)
@@ -62,7 +57,7 @@ At #4111's spread (2.3 ms for the average of the two) 129 rounds give +-0.4 ms, 
 | x4 | F less base | P less base |
 |---|--:|--:|
 | reads | -180 MB (-290 to -90) | about +50 MB (-60 to +160) |
-| faults beyond the output | -4,800 (-5,500 to -3,300) | -4,000 (-5,000 to -2,800) |
+| faults beyond the output | -4,800 (-5,500 to -3,300) | -4,200 (-5,000 to -2,800) |
 | time | **-1.4 ms (-3.2 to +0.3)** | about -1 ms (-2.2 to +0.5) |
 
 x1 should gain about as many pages in a third of the time: F less base -1.2 ms (-2.5 to +0.2). On distinct text (h06) the replay saves three times the lines and this VM
@@ -70,5 +65,5 @@ fewer pages, 900 to 2,800 on a first call. No figure is given for it, only that 
 
 ## Cost and what must come before
 
-About 15 minutes of i9 time, builds included, or a few if the gate stops it. Before registering: P's port reviewed and tested as F was; an independent B5 review of the front's stores and of the tape's contents rule; the
+About 15 minutes of i9 time, builds included, or a few if the gate stops it. Before registering: P's port reviewed as F was (it passes the library tests, 354, and the 17 files at three worker counts, but has had no damage or Miri run); an independent B5 review of the front's stores and of the tape's contents rule; the
 recipe, probe and scorer made from #4104's and #4111's and tested on synthetic attempts; Louis's go-ahead.

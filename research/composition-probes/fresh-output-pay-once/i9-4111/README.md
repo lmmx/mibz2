@@ -11,7 +11,7 @@ Read here only to calibrate. The run belongs to #4111, whose owner reads it back
 | b2v9 / stock | 0.9924 [0.9894, 0.9955] PASS | 0.977 | 0.974 |
 | LB64 / b2v9 | **1.0411 [1.0369, 1.0452]** STOP | 0.990 | 1.003 |
 
-The rule takes H81, on a lead over b2v9 that is not resolved (1.0007 [0.9972, 1.0041]).
+#4111 merged with H81 on 27 December (`d7c4a073`). The rule takes H81, on a lead over b2v9 that is not resolved (1.0007 [0.9972, 1.0041]).
 
 ## What changes here
 

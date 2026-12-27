@@ -8,7 +8,7 @@ large buffers and few of their lines stay in the shared cache. Here both are lis
 next to start gets the ones that died last. This sits on the stage pools of `../proto/` (v2), which lend the whole buffers of the other stages.
 
 `frames-with-pointers.patch` applies to `29ce1ebc` with `patch -p1` and is the whole change, pools included. `compose/frames-on-h81.patch` and `compose/frames-on-b2v9.patch` do the same with a
-constructor of #4111. `stage-pools-and-frames.patch` is the build the first five checks read. It is superseded: it made store pointers from integers.
+constructor of #4111. #4111 landed H81 on 27 December, and `compose/frames-on-master-d7c4a073.patch` is the same build as a change to that master. `stage-pools-and-frames.patch` is the build the first five checks read. It is superseded: it made store pointers from integers.
 
 ## Invariants
 
@@ -52,7 +52,8 @@ constructor of #4111. `stage-pools-and-frames.patch` is the build the first five
 - **The residency cliff.** In simulation the frames read about a third fewer scratch lines than stock at ten workers, in every cell. The stage pools give most of it. The frames
   add about 1,100 a block, or 490 if the declined block is left in. The i9 has contradicted this same replay once, on A2, by 1,200 to 1,850 lines a block. That is more than the frames' own
   margin over the pools, so only the memory controller can settle it. At four workers there is no cliff and nothing is gained.
-- **Overlap with #3987.** It takes 84% of the pages by a much smaller change. The pool differs by the cache lines it saves, and by about 935 pages.
+- **Overlap with #3987.** It takes 84% of the pages by a much smaller change, and 87% on today's master (-4,949 +- 77 against -5,662 +- 69, paired). The pool differs by the cache lines it saves, and by 700 to 935 pages.
+  #3987 also runs fewer instructions: 10,135,529 a block on master, against 10,178,999 for master and 10,189,086 for the pool.
   The record of wave 3 said "up to about 1,400 of the pages are parked #3987's". That was wrong.
 - **It drops the page tape's fill, as A2 did**, and A2 made x4 0.56 ms slower on the i9 with 172 MB more reads. Why is about 90% known for at most 111 MB of it and unknown for
   the rest (`../TRAFFIC.md`). The pool must show the opposite sign at the memory controller before any time counts.
