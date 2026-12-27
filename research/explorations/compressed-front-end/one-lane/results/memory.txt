@@ -1,0 +1,11 @@
+One lane's peak against shipped at 1 to 10 workers: ordinary files at all levels, made ones, and two searches that mutate mixtures of blocks. Percent.
+
+set              cases   median  highest  above 5%
+made, readers                       495   -3.87  +26.52      1
+ordinary, half 1                   8770  -23.48   +0.38      0
+ordinary, half 2                   8770  -22.94   +1.46      0
+every level                        2808  -19.23   -0.30      0
+search, encoder output            22964   +1.78   +2.94      0
+search, selectors in excess too   36499   +0.00   +7.96  15240
+
+The one made file above 5% is damaged and its peak the fallback's: +26.5% in one run, by the fallback's own chance.

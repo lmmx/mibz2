@@ -1,0 +1,47 @@
+The frozen one-lane tree: builds of many kinds, the oldest compiler, two copies, the memory checker, the crate's own tests. 27 December 2026
+
+== builds
+ok   dev (0 warnings)
+ok   dev, frame pointers (0 warnings)
+ok   release, frame pointers (0 warnings)
+ok   opt-level s (0 warnings)
+ok   opt-level 1 (0 warnings)
+ok   fat lto, one unit (0 warnings)
+ok   overflow checks, debug assertions (0 warnings)
+ok   no default features (0 warnings)
+ok   target-cpu x86-64 (0 warnings)
+ok   target-cpu x86-64-v3 (0 warnings)
+ok   clippy (0 warnings)
+ok   check x86_64-unknown-linux-gnu (0 warnings)
+== the oldest compiler
+ok   1.80 
+ok   1.80 --release
+/home/user/mibz2/target/rust180/join/bin/one
+336 cases, 0 differ, 0 more lines in stock; {'bytes': 336}
+1500 cases, 0 differ, 0 more lines in stock; {'BadHuffmanCode': 81, 'BadSelector': 83, 'BlockCrc': 518, 'Truncated': 157, 'BadOrigPtr': 77, 'bytes': 136, 'StreamCrc': 46, 'BlockTooLong': 42, 'BadCodeLength': 185, 'BadBlockMagic': 103, 'BadGroups': 18, 'RunTooLong': 12, 'SelectorOverrun': 32, 'RunUnfinished': 5, 'Randomised': 4, 'BadSelectors': 1}
+== two copies of the crate in one program (run again with the registry's cache in reach: the first run had cargo offline and could not check out the second copy)
+ok   all six builds, fat link-time optimisation with them
+== memory checker (valgrind, --vex-guest-max-insns=30: with its default it stops itself on the long assembly blocks, "VEX temporary storage exhausted")
+ok   11 files of 11, no report
+== the crate's suite
+exit 0
+      6 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.78s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.14s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.15s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.66s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 15.05s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+      1 test result: ok. 371 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 200.06s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.60s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.70s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.34s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.89s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 25.57s
+      1 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 21.11s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 9.62s
+      1 test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.07s

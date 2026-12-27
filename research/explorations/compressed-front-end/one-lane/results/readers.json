@@ -1,0 +1,182 @@
+{
+ "readers": [
+  {
+   "summary": "I found no load or store outside its allocation, no read of undefined bytes, no register or clobber error, and no unwinding fault in the patch. The one finding is formal undefined behaviour in dense.rs `count()`: a `ptr::add` that leaves the allocation. That pointer is only compared, never read through, and I saw no wrong effect from it.\n\nI worked out the bounds from the code itself, then tested them on copies of the tree in readers/safety. There, every allocation sat in its own pages with a closed page directly after it (mode 1) or before it (mode 2).\n\nResults under the guard, none with an access outside an allocation:\n- Random, cut and flipped blocks against the shipped reader: about 586,000 readings (three seeds in mode 1, two in mode 2), all equal.\n- Blocks naming 1 to 32,767 selectors, with 1-bit and 20-bit codes, with and without an end symbol, cut at the end: 40 taken in each mode.\n- The dense front on 7,500 random symbol streams in each mode, with 256-byte canaries behind the State arrays, against the shipped front: all equal, no canary touched.\n- 2,000,000 table builds in one run, plus 300,000 for each of two seeds in both modes: at most 2,260 second-level cells. My own dynamic programme for the largest possible number gives 2,294, the size the code uses.\n- Whole files (wikidata, corpora/other, jb/in, made) with 1 and 3 threads, in both modes.\n\nAs a control, reserving 1 byte less for the symbol buffer crashed the harness at once, so it does detect a one-byte overrun there.\n\nValgrind memcheck, with ordinary allocations, reported nothing on 14,206 block readings, 40 dense streams, 3,000 table builds and two whole files.\n\nSome early safety_dense runs failed. One cause was an arithmetic error in my own stream generator. The other was that I gave the two fronts output buffers of different sizes, which changes when a front declines. Neither was a fault in the patch, and the counts above are from the corrected harness.",
+   "findings": [
+    {
+     "title": "count() forms a pointer up to 7,552 bytes past the end of the symbol buffer with ptr::add, which is undefined behaviour by add's contract",
+     "severity": "minor",
+     "where": "/home/user/mibz2/target/cfe-one/tree/src/joined/dense.rs:934, `let stop = p.add(128 * 60).min(end);` in `unsafe fn count`; reached from `declined()` (line 389) and from line 579",
+     "scenario": "Whenever fewer than 7,680 bytes lie between p and the end of the Vec's capacity on the last outer step, `p.add(7680)` points beyond one past the end of the allocation before `.min(end)` pulls it back. By arithmetic: 100,000 symbols in a buffer with about 100,004 bytes of capacity; the last step starts at p = 99,840 and forms 107,520. The pointer is only compared and never read through, so no byte outside the buffer is touched and I saw no wrong result. But `add` promises the compiler an in-bounds result, so the optimiser may rely on it, and Miri would reject it. The function's SAFETY comment covers only the reads and does not mention this. Seen with counters in an instrumented copy, measured against the Vec's capacity: 7 of 21 steps when decoding target/cfe-one/jb/in/wiki-1.bz2; 9 of 707 steps, by up to 5,996 bytes, for wikidata, text and runs; about 1,000 of 12,700 steps, by up to 7,552 bytes, on 2,500 generated streams.",
+     "seen": true,
+     "fix": "Use `p.wrapping_add(128 * 60).min(end)`, or step by lengths: `let stop = p.add((end as usize - p as usize).min(128 * 60));`. Behaviour is the same. Extend the SAFETY comment to the pointer arithmetic."
+    }
+   ],
+   "looked_at": [
+    "lanes.s, every load and store by hand: root index at most 1,023 and the dword at entry+1 ending inside `len`; second-level index inside `sub`; a lookup's 4-byte store reaching at most sum+3 and the end mark's store sum..sum+4, against a capacity of sum+4; input reads against go()'s cut (125 bytes a group plus margins) and the guard; [inp-8] always after the header; the mark's record as the last one read",
+    "lanes.s frame: 64-byte frame, no calls, no red zone used, callee-saved registers restored, no direction-flag use; CFI checked at every push and pop with readelf on the built `one` binary",
+    "lanes.rs: Lane::new sizing, step(), careful(), put(), meet(), the cut record, set_len over written bytes only, exposed provenance of the lane's Vecs, pos256 reserved only when a symbol 256 can exist",
+    "head.rs: both selector readers, with fewer, exactly and more selectors than `most`; the run list and its end mark; the lengths reader at the end of the input",
+    "tree.rs, layout.rs, quick.rs, fast.rs: root and second-level overshoots, the 2,294 cells (confirmed by my own dynamic programme for 258 symbols), the 48-cell store inside SPARE, reads of `keys`, the seventh table without codes",
+    "dense.rs: append<32>, append<64>, strips and the smaller asm! blocks, for operands, clobbers, options, balanced call/ret and stack alignment (also in the disassembly); chunk cursors, pairs, log, some/words, tail shifts, strips' capacity; State aliasing through one raw pointer; admits() and structure() as what keeps ranks in range",
+    "front.rs, joined.rs, the diffs of block.rs (`fitted`), placed/contiguous.rs (Decoder::read, plan), lib.rs and Cargo.toml; the feature check (avx2, bmi1, bmi2, lzcnt, popcnt) standing before any Front exists",
+    "Guard-page harness on a copy of the tree, one mapping for each allocation, junk-filled and never reused, closed page after or before: safety_blocks, safety_giants, safety_dense, safety_tables, safety_files (counts in the summary)",
+    "Copy with 256-byte canaries behind the arrays inside State and the table maker's scratch, where a guard page cannot see an overrun: none touched in the dense, table and whole-file runs",
+    "Control for the harness: symbol buffer reserved 1 byte short, crash (exit 139)",
+    "Valgrind memcheck with the system allocator: 14,206 block readings, 40 dense streams (13 taken), 3,000 table builds, and wiki-1.bz2 and mixed-0.bz2 with 1 and 3 threads: no report"
+   ],
+   "not_looked_at": [
+    "Miri: not run, and the lane is compiled out under it, so aliasing and provenance are judged by reading only",
+    "Valgrind on the blocks with up to 32,767 selectors: stopped unfinished for time, with no report up to then; those cases did pass under both guard modes",
+    "Valgrind with its default superblock size on whole files: Valgrind itself aborts ('VEX temporary storage exhausted') while translating dense.rs's long assembly; the file runs reported here used --vex-guest-max-insns=12",
+    "AddressSanitizer or other compiler sanitizers",
+    "The minimum compiler, Rust 1.80: I built only with the installed toolchain, so inline-assembly behaviour on 1.80 is not checked",
+    "Processors without the required features, and AMD or other Intel models: only this machine was used, and the feature gate was checked by reading",
+    "A panic unwinding out of the lane or the front in the middle of a block: judged by reading, not provoked",
+    "A planted overrun other than the symbol buffer's: I did not plant faults in the tables, the run list, the State arrays or the input reads",
+    "Memory rule, wrong-output and error-text questions beyond the comparisons with the shipped reader and front that the harness makes"
+   ]
+  },
+  {
+   "summary": "I found no input for which the patched crate gives other bytes, another error kind or another error position than the shipped one. I report two minor remarks; neither changes an answer.\n\n**Why a wrong answer is hard to reach.** A block that the lane refuses goes to the shipped reader from its first bit. Any refusal or panic in a worker drops the whole direct attempt, and the unchanged production route then decides the bytes or the error. Every accepted block must also match its CRC, its end bit and the chain of blocks. So a wrong answer needs a block that the lane accepts and the shipped reader does not, with matching checksums. Neither reading nor running produced one.\n\n**Whole files, against the shipped tree.** I wrote my own bit-level generator and compared about 12,000 files at 1, 2 and 4 workers.\n- The outputs were identical, with 0 panics and 0 results unlike what the generator meant.\n- About half of the direct attempts in the large runs were accepted directly. The rest fell back or were errors.\n- The public decoder, `decode_whole`, `try_decode_into` and an attempt that has to grow its buffer agreed with the direct result in every case.\n- 2,000 of these files were repeated with debug assertions and overflow checks on in the patched build: same output, no panic.\n\n**Single blocks, inside a copy of the patched tree.** I compared the lane, the shipped reader and the shipped reader with `fitted` set, field by field.\n- This covered about 425,000 reads. Both readers took the block in about 123,000, and the lane never took one that the shipped reader refused.\n- The scratch state was carried from case to case, including over damaged blocks.\n- `until`, the level and the place where the input was cut were random.\n\n**Dense front against the shipped rank front.**\n- About 40,000 blocks and about 212,000 made-up symbol lists were taken by the dense front, and everything a constructor may read was equal.\n- For about 6,700 blocks I also ran the constructor on both results: the same decision and the same bytes.\n\n**Is the test sharp enough?** Changing one constant in `lanes.s` by one (the refill bound, 64 + 17 to 64 + 18) made my block test fail at seed 52.\n\n**Corpora.** Wikidata, `corpora/other`, and the campaign's own input and made files gave identical results at 1, 2 and 4 workers.",
+   "findings": [
+    {
+     "title": "A block header padded with no-op length steps costs about 2.7 times the shipped processor time",
+     "severity": "minor",
+     "where": "src/joined/head.rs, `lengths` (lines 397-442) and its fallback `one_by_one` (line 448)",
+     "scenario": "A sound file of 62.9 MB with one block of 99,979 bytes, whose first code-length table begins with about 60 MB of steps up and down (0b10 0b11 ...). My generator makes it with `gen::padded`, seed 3. The answer is the same in both trees. With `once 1 FILE`, the shipped program used 0.37 to 0.39 s of user time in six runs, the patched one 1.01 to 1.06 s. The census says the lane read the block. From the code, the fast pass runs through the padding, marks the lengths as doubtful because more than 28 steps came in a row, and `one_by_one` then reads the same table again from its start. If the header is refused after that, the shipped reader reads it once more. The factor is bounded and only a hostile file meets it; these are rough user times on a loaded machine, not a measurement.",
+     "seen": true,
+     "fix": "In `lengths`, leave the fast pass as soon as one length has more steps than a fill can hold (two == 56) or `met` has a bad bit, instead of finishing the table first. Going on from the current position rather than from `before` would avoid the second reading. Otherwise state the bounded factor in the README."
+    },
+    {
+     "title": "The census of the patch prints a line that is always 0 and reads as if the two fronts never agreed",
+     "severity": "comment or document",
+     "where": "src/joined.rs line 139 (`Same`), src/joined/front.rs lines 115-125",
+     "scenario": "Build the patched tree with `--cfg join_census` and decode any file. The line 'dense front: all that a constructor may read is as the shipped rank front leaves it' shows 0 although 4,732 blocks were taken by the dense front (my 1,000-file run). `Same` is declared but nothing in the patch counts it; only the separate `--probe` build of `make.py` adds that count and the full comparison. In the patch as it stands the census compares only the number of rows, so 'Differs: 0' is weaker evidence than it looks. My own full comparison found no difference, so this is about the wording only.",
+     "seen": true,
+     "fix": "Move the declaration of `Same` into the probe build as well, or do the full comparison under `join_census`, and word `Differs` as 'another number of rows'."
+    }
+   ],
+   "looked_at": [
+    "Read in full: the changes to src/block.rs, src/lib.rs, Cargo.toml and src/placed/contiguous.rs; src/joined.rs and src/joined/{front,head,lanes,layout,quick,tree,fast,dense}.rs and lanes.s; the shipped table builder, block readers, bit reader and rank front they replace. Read in part: the constructor's side (src/open/outq.rs) and src/placed/contiguous/budget.rs",
+    "Own generator: /home/user/mibz2/target/cfe-one/readers/answers/gen.rs. Real BWT blocks, dense, tiny, full, long-coded, all-256-value and odd blocks; blocks that hold block magics, whole small blocks, stream headers or end magics inside their data; incomplete and over-subscribed codes; extra selectors up to 32,767; faults in origin, CRC, randomised bit, table count, selectors, lengths, missing end and too many rows; joined streams, garbage between and after streams; damage anywhere in the file",
+    "Black box, stock against patched at 1, 2 and 4 workers: seeds 0-200, 0-300 (census build), 1000-6000, 100000-106000, and 0-500 with levels 1 to 9. All outputs identical, no panic, no result unlike the generator's intent",
+    "The same program built with debug assertions and overflow checks, patched tree, seeds 100000-102000: output identical to stock, no panic",
+    "Per file also: the public decode_parallel (with the core threshold lowered so that it reaches the pool on this machine), decode_whole, try_decode_into, and a direct attempt that starts with a small buffer and must grow",
+    "White box (answers_blocks, in /home/user/mibz2/target/cfe-one/readers/answers/wb/src/joined/answers.rs): lane against shipped reader against shipped reader with `fitted`, for every candidate, with random `until`, level and input cut and with damaged headers, all scratch kept between cases, debug assertions and overflow checks on. About 425,000 reads, no difference",
+    "The flag `fitted`: set only on the pool's own scratch; other users of ScanScratch keep the default. The exact reserve is harmless because appending uses checked Vec growth; the runs agree",
+    "Dense front against runs::ranks::try_front: totals, tables, strips and every byte's queue, on blocks (about 40,000 taken) and on made-up symbol lists (142,000 seeds, about 212,000 taken), including over-long runs and row counts at and over the limit; the constructor run on both results for about 6,700 blocks",
+    "Block longer than item_window's 64 MiB and near it: nine files with headers padded by 0 to 70 MB, both trees the same, including BlockTooLarge at block 0, bit 32",
+    "Selectors above 18,002, the limit `groups()` at small levels and short distances, false candidates, last block and trailing garbage: by reasoning and in the generated files",
+    "Corpora at 1, 2 and 4 workers by the direct and public routes, stock against patched: wikidata.bz2, corpora/other/*.bz2, jb/in/*.bz2 (without the attack-steps files) and made/*.bz2. Identical",
+    "Sensitivity: lanes.s with the refill bound off by one is caught by my block test at seed 52",
+    "Least stack for the direct route at 1 worker: the same in both trees (91 KiB in release, 391 KiB in dev)"
+   ],
+   "not_looked_at": [
+    "Other processors, other systems, and the paths taken without AVX2, BMI or LZCNT: only this Xeon was used",
+    "Rust 1.80 and other feature sets: all runs used the installed compiler and the default build",
+    "More than 4 workers, and single files that decode to several gigabytes",
+    "A panic forced inside a worker: none occurred, so what the caller then sees (the attempt is cancelled and production decides; with panic=abort the process ends, as in the shipped tree) is reasoned only",
+    "Memory safety as such (reads and writes out of bounds that change no answer), peak memory and speed: these were not my question. No sanitizer or Miri run was made",
+    "The Python binding and the stream and pooled readers were not run separately; by reading, they do not reach the new reader and keep `fitted` false",
+    "Exhaustive or formal proof: the comparison is by sampling, so a very rare combination of codes at a buffer edge could still be missed"
+   ]
+  },
+  {
+   "summary": "The 5% memory rule is broken at every worker count, by small valid files that `bzip2 -t` accepts and both trees decode alike. All files named are in /home/user/mibz2/target/cfe-one/readers/memory/in/.\n\n**Largest ratios found**\n\n| workers | file | median, shipped -> patched | ratio |\n|---|---|---|---|\n| 1 | claim-padded-9.bz2, 114,787 bytes, one block, valid | 1,619,992 -> 1,886,090 bytes | +16.43%, the same every run |\n| 1 | bad-900000+two-junk15500.bz2, damaged, both trees give the same error | 1,332.0 -> 1,598.2 kB | +19.98% |\n| 2 | streams-padded-9x4.bz2, valid | 3,126 -> 4,573 kB | +46.3% (two sets, 41 and 31 runs) |\n| 4 | streams-padded-9x6.bz2, valid | 4,301 -> 6,929 kB | +61.1% (31 runs); +32.8% in another set of 41 |\n| 10 | streams-padded-9x14.bz2, valid | 10,318 -> 14,658 kB | +42.1% (41 runs); +20.0% in a set of 31 |\n| 10 | streams-padded-9x20.bz2, valid | 13,988 -> 18,595 kB | +32.9% (both sets) |\n\n**No scatter needed.** claim-padded-9.bz2 gives the same +16.43% at 2, 4 and 10 workers, because one block means one worker.\n\n**Scatter with several workers.** The peak moves in steps of one worker's buffers, about 0.9 MB shipped and 1.2 MB patched. It depends on how many workers get a block before the file is done. The machine was loaded (load 7 to 20). Where the same number of workers is busy in both trees the gain is +10.7% to +17%. The larger medians also reflect more workers being active in the patched tree.\n\n**Formula, per worker that meets a full block**\n- extra = 122,112 (trees 64,512 + front state 37,504 + maker 16,512 + Box 3,584) + 8 x (min(selectors declared, (100,000 x level + 1)/50, bits to the next candidate/50) + 1) - (900,100 - the largest symbol buffer the patched worker made).\n- The last term is meant to pay for the first two. It is zero whenever a header claims about 18,000 selectors, whatever the block holds.\n- The least shipped total beside it is about 1.16 MB (900,100 + two scan scratches of 118 kB + small state) plus half a byte of output estimate per compressed bit.\n- With a full list that is 266 kB over 1.62 MB.\n\n**Plain bzip2 output.** I found no reproducible case above about +3.0%, so the author's figure held there. The worst was one level 9 block of 899,900 random bytes from fewer than 256 values: +3.01% at 1 worker, +3.03% at 2, 4 and 10. One 15-run set of plain-rnd255-5blocks-9.bz2 at 2 workers gave +6.2%. Repeated 41 times in turn it was -1.5% by median and +2.0% by mean: two states 0.9 MB apart.\n\n**Checked and dropped.** Several damaged files showed +5 to +20% in single runs at 1 worker. All six that I repeated 31 times (among them the largest, +19.6%) went to about 0; that is the fallback's own scatter. The 5-run hits at 2 to 10 workers that I repeated (13 file and worker-count pairs) were all at or below shipped.",
+   "findings": [
+    {
+     "title": "One valid 115 kB file takes 16.4% more memory at every worker count: a header that claims 18,002 selectors and pads its code lengths",
+     "severity": "memory rule",
+     "where": "src/joined/front.rs `groups()`; src/joined/head.rs `read` (`need = sels.min(most) + 1`); src/joined/lanes.rs `Lane::new` (`out.reserve_exact(most)`)",
+     "scenario": "File in/claim-padded-9.bz2 (decodes to the one byte 'a'; `bzip2 -t` accepts it). It is one level 9 block that declares 18,002 selectors, all zero bits. Its first table's code lengths carry 900,000 bits of steps up and down again (`1011` repeated), which the format allows. `groups()` bounds the block by the bits up to the next candidate, header included, so the padding counts as room for symbols. The lane then takes a list of 144,016 bytes and a symbol buffer of 900,054 bytes for two symbols. With 122,112 bytes of fixed state and nothing saved on symbols, the peak goes from 1,619,992 to 1,886,090 bytes, +16.43%. There is no scatter, and it is the same with 1, 2, 4 and 10 workers. The given jb/bin/stock and jb/bin/one print 1619 and 1886 kB. A mutation search of 700 steps over valid made files (level, claims, padding, content, number of blocks and streams) ended at this same file (in/best-w1-valid-1.bz2 is identical).",
+     "seen": true,
+     "fix": "Not tried. Bound the groups by the bits left after the header (`until - h.bit`), not from the block's first bit, and cut the run list to that bound, because the assembly trusts the list. Make the list as long as the coalesced runs and not the declared selectors, or reuse the 72 kB run array that ScanScratch already holds."
+    },
+    {
+     "title": "With 2, 4 and 10 workers, several such streams give medians of +46%, +61% and +42%",
+     "severity": "memory rule",
+     "where": "src/placed/contiguous.rs `Decoder::read` (one `Front` and one symbol buffer per worker); same causes as above",
+     "scenario": "Files in/streams-padded-9xN.bz2 are N copies of the stream above, joined; all are valid. Single processes of the two programs were run in turn. 2 workers, x4: 3,126 -> 4,573 kB, +46.3% in both a 41-run and a 31-run set. 2 workers, x6: 4,959 -> 5,491 kB, +10.7%. 4 workers, x6: +61.1% (31 runs) and +32.8% (41 runs). 4 workers, x10: 7,967 -> 9,946 kB, +24.8%. 10 workers, x14: +42.1% (41 runs) and +20.0% (31 runs). 10 workers, x20: 13,988 -> 18,595 kB, +32.9% in both sets. Scatter: the peak steps by one worker's buffers; for x4 at 2 workers shipped is at 3.1 or 4.0 MB, and patched was at 4.6 MB in all of the last 31 runs. With both workers busy in both trees (x2, highest against highest) it is 3,122 -> 3,654 kB, +17.0%. The rest is that more workers get a block in the patched tree. The machine was loaded, so the medians will move elsewhere, but every set of these named files was above 5%.",
+     "seen": true,
+     "fix": "As for the first finding. The fixed 122 kB a worker also has to be paid for by a symbol buffer that follows what the block holds, not what it declares."
+    },
+    {
+     "title": "The `fitted` shipped reader takes 50 bytes for every selector declared, so a tiny block that claims 18,002 cancels the saving meant to pay for the lane's state",
+     "severity": "memory rule",
+     "where": "src/block.rs `read_item_compact_with_scratch`: `syms.bytes.reserve_exact(groups.sum::<usize>() * GROUP)`",
+     "scenario": "File in/claim-tiny+small-1.bz2 (11,081 bytes, level 1, valid) has no padding. It holds a block of one byte that declares 18,002 selectors, then an ordinary small full block (70,354 bits, 9,000 random bytes). The tiny block goes to the shipped reader, which reserves 900,100 bytes, as much as the shipped tree. The second block makes the `Front`. One worker: 1,455,387 -> 1,578,971 bytes, +8.49%, no scatter. At 2, 4 and 10 workers the medians of 31 runs are 1,584 -> 1,707 kB, +7.8%. The same file at level 9 (in/claim-tiny+small-9.bz2) gives +5.23% at one worker. `groups()` caps the lane's room by the level's rows, but this path has no such cap. A block that the lane leaves is read again by this same path.",
+     "seen": true,
+     "fix": "Not tried. Cap the reservation by the level's rows + 1 and by the bits from the end of the header to the next candidate + 1. The writes are checked appends, so a bound that is too small costs only a growth, but that growth must be exact or it doubles."
+    },
+    {
+     "title": "Damaged input: up to +20% at one worker, and +17.7% at every worker count, where the attempt's peak is above the fallback's",
+     "severity": "memory rule",
+     "where": "src/placed/contiguous.rs `Decoder::read` (`Front::new` and the run list are made before the header is known to be good); src/joined/head.rs `read`",
+     "scenario": "File in/noise-before-padded-9.bz2 is the first file with one byte 'X' in front. The pool still finds and plans the block; the fallback then stops at byte 0. Peak 1,502.2 -> 1,768.3 kB, +17.71%, identical in all runs at 1, 2, 4 and 10 workers. File in/bad-900000+two-junk15500.bz2 has a header that is refused in its second table, then two false candidates that only add to the output estimate. Shipped has taken no symbol buffer by then; patched has taken the state and the 144 kB list. One worker: 1,332.0 -> 1,598.2 kB, +19.98% (31 runs). Both trees report the same error in each case. Most damaged files show 0%, because the fallback's own peak (about 1.2 to 2.2 MB) hides the attempt's.",
+     "seen": true,
+     "fix": "The bounds above, and keep the run list in the scan scratch that the worker already has, so that a refused header costs no more than the fixed tables."
+    },
+    {
+     "title": "The memory claims in the documents and in comments are wrong as stated",
+     "severity": "comment or document",
+     "where": "/home/user/mibz2/target/cfe-wt4/research/explorations/compressed-front-end/one-lane/README.md; .../prices/O-one-lane-memory.md; src/joined/front.rs, comment on `groups`",
+     "scenario": "The README says that the shipped reader making its buffer 'as large as the block's own selectors allow' pays for 'the 122 kB that a worker keeps for the lane and the front'. It does not when the selectors are only declared. O-one-lane-memory.md calls +2.5 to +3.2% 'the most there is', and says one lane holds more only from some 670,000 symbols a block on. A block of 2 symbols gives +16.43%. That document also says list and room are 'held to what the block can hold'; they are held to declared selectors and to a bit count that includes the header's own padding. For plain bzip2 output the +3.0% held in everything I tried.",
+     "seen": true,
+     "fix": "State the bound for plain encoder output only, or repair the bounds and give the formula with declared and held selectors apart."
+    }
+   ],
+   "looked_at": [
+    "The difference between /home/user/mibz2/target/cfe-rc1/stock and /home/user/mibz2/target/cfe-one/tree: block.rs, lib.rs, Cargo.toml, placed/contiguous.rs, joined.rs, joined/front.rs, head.rs, lanes.rs and quick.rs, and the allocating parts of dense.rs",
+    "Where buffers are made and grown in Decoder, Buffer, State, attempt_with and budget, ScanScratch, SymBuf, Ranks, Dense, Front, Room, Runs and the open kernel's work buffer",
+    "Live allocations by size at the peak in both trees, with my own counting allocator (/home/user/mibz2/target/cfe-one/readers/memory/tool/src/main.rs, built as bin/stock and bin/one); the main files were checked again with the given jb/bin/stock, one and onec",
+    "Made files at the bit level (generator tools/bz.py): declared selectors, padded code lengths, tiny blocks beside full ones, many streams, bad CRC, bad origin, bad header, noise in front, false candidates; the valid ones were checked with libbz2",
+    "A mutation search of 700 steps over valid made files at one worker (tools/madesearch.py)",
+    "Plain bzip2 output at one worker: levels 1, 3, 5, 7, 8 and 9, alphabets of 4 to 255 values, all 256 values beside a dense block, and a 1,500-step search over joined .bz2 files cut from the corpora",
+    "Plain level 9 files of 2 to 20 dense blocks at 1, 2, 4 and 10 workers, 15 to 41 runs",
+    "731 files already on the machine at one worker, and 604 of them (under 1.5 MB) at 2, 4 and 10 workers with 5 runs each. The largest ratios and the ordinary-file cases above 5% were repeated 31 or 41 times in turn, and none of those repeated stayed above 5%",
+    "Whether growth by doubling remains: strips between the two fronts at mixed levels, the queues' buffer, the symbol buffer and the list. I found no case where the patched tree doubles and the shipped one does not, by reading and in the live lists that I printed",
+    "A suspected 218 kB list of strips for blocks that the shipped front declines from its bitmaps, after a level 9 block had made the queues' buffer long: the files I made for it did not reach it, and the shipped total there is 8.7 MB or more"
+   ],
+   "not_looked_at": [
+    "Correctness, memory safety and speed of the assembly, the tables and the dense front, except that all files compared gave the same length or error in both trees",
+    "Resident memory and what the system's realloc holds for a moment while it copies: only requested bytes were counted, as the rule says",
+    "The public decode_parallel route on its own: everything went through decode_direct_within",
+    "corpora/wikidata.bz2, its x2 and x4 forms and the other larger files at 2, 4 and 10 workers (the sweep there stopped at 1.5 MB)",
+    "The 5-run hits above 5% at 2 to 10 workers that I did not repeat, most of them damaged files",
+    "A quiet machine: other checks ran throughout, so the figures for several workers include that load",
+    "A prototype of any repair: the fixes named are untested"
+   ]
+  }
+ ],
+ "verdicts": {
+  "verdicts": [
+   {
+    "title": "One valid 115 kB file takes 16.4% more memory at every worker count: a header that claims 18,002 selectors and pads its code lengths",
+    "verdict": "confirmed by a run",
+    "why": "I wrote my own stream maker and my own allocation meter, and built both from copies of the two trees; the patch applied to the stock tree gives exactly the reviewed tree. My file /home/user/mibz2/target/cfe-one/readers/sceptic/in/p1-L9.bz2 is three bytes 'qqq', with the padding in the second table, which no selector names. `bzip2 -t` accepts it. Its peak goes from 1,620,002 to 1,886,100 bytes, +16.43%, identical in 3 of 3 runs at 1, 2, 4 and 10 workers. The reviewer's file gives 1,619,992 -> 1,886,090 with my meter and 1619 -> 1886 kB with the supplied programs. The blocks live at the peak are as claimed: a 900,054-byte symbol buffer against 900,100, plus the 144,016-byte run list, plus about 122 kB of tables and state. Both the claim and the padding are needed: one selector with the same padding gives -48%, and 18,002 selectors with 200,000 bits of padding gives -41%. The cause was tested in a copy. Cutting the runs to the bits left after the header (`until - h.bit`) before the buffer is reserved brings the same file to 986,150 bytes, -39%. The effect needs a level of about 8 or 9: level 7 gives +2.3%, and lower levels are below shipped."
+   },
+   {
+    "title": "With 2, 4 and 10 workers, several such streams give medians of +46%, +61% and +42%",
+    "verdict": "confirmed by a run",
+    "why": "The breach is real, but the large medians are mostly about which workers got a block. I ran 31 interleaved triples of shipped, patched, shipped. The reviewer's x4 at 2 workers gives +46.3%, x6 at 2 gives +10.7%, x6 at 4 gives +61.1%, x10 at 4 gives +24.8%, x14 at 10 gives +30.5% (they reported +42.1% and +20.0%), and x20 at 10 gives +24.8%. My own files give +12.1% (x2 at 2 workers), +32.8% (x6 at 4) and +20.0% (x14 at 10). The scatter is large. For my x4 file at 2 workers the two shipped medians were 4,040 and 3,126 kB, 22.6% apart, so the same patched runs read as +13.2% or +46.3%. To remove the scheduling I put a 4 ms sleep before every plan in copies of both trees, so that all workers hold a block. The peaks are then constant over 15 runs, and patched is above shipped every time: x2 at 2 workers +17.0%, x4 at 2 +13.2%, x6 at 2 +10.7%, x6 at 4 +15.1%, x10 at 4 +12.0%, x14 at 10 +14.3%, x20 at 10 +12.1%. So +11 to +17% belongs to the patch's buffers. The rest comes from more workers being busy at once. With the runs cut to the bits after the header, the same busy runs fall well below shipped (4,040 -> 2,773 kB, 7,044 -> 4,509 kB, 14,890 -> 9,819 kB)."
+   },
+   {
+    "title": "The `fitted` shipped reader takes 50 bytes for every selector declared, so a tiny block that claims 18,002 cancels the saving meant to pay for the lane's state",
+    "verdict": "confirmed by a run",
+    "why": "In src/block.rs `reserve_exact` takes the sum of the run counts times 50, with no other bound, for any block that `Decoder::read` hands to the shipped reader. My file in/p3-L1.bz2 is a one-byte block that declares 18,002 selectors, then the block that bzip2 itself writes for 9,500 bytes; `bzip2 -t` accepts it. One worker: 1,457,387 -> 1,581,051 bytes, +8.49%, no scatter. Both trees hold 900,100 bytes for symbols, and patched holds about 124 kB more. Without the claim the same file is at -54.7%. The reviewer's files give the reported figures: 1,455,387 -> 1,578,971 (+8.49%) at level 1 and +5.23% at level 9. At 2, 4 and 10 workers the medians of 31 runs are +7.8%, with both shipped sets equal. The order of the two blocks does not matter. Capping the reservation at the level's rows + 1 in a copy brings level 1 to 780,952 bytes, but leaves level 9 at 2,498,897, so level 9 also needs the bound by bits."
+   },
+   {
+    "title": "Damaged input: up to +20% at one worker, and +17.7% at every worker count, where the attempt's peak is above the fallback's",
+    "verdict": "confirmed by a run",
+    "why": "My own file in/p4-X.bz2 is my padded stream with one 'X' in front: 1,502,224 -> 1,768,322 bytes, +17.71%, with the same error in both trees; the 31 runs at 10 workers do not vary. The reviewer's noise-before-padded-9 gives the same at 1, 2, 4 and 10 workers. For the refused header I made my own files, whose second table starts at length 0, followed by two false candidates. One worker gives +19.59% (1,316,235 -> 1,574,186) and +19.84%. The reviewer's file gives 1,332,030 -> 1,598,174, +19.98%, in all 31 runs. In my refused-header file the patched peak holds the 144,016-byte run list and the lane's tables with no symbol buffer, as the finding says. A refused header with nothing after it shows 0%, because the fallback's peak hides it, also as reported. The title understates the case for several workers: the reviewer's file gives medians of +26.6% at 2 workers and +32.1% at 4 and at 10 (31 runs each, shipped constant)."
+   }
+  ],
+  "missed": [
+   "A damaged file with no padding also breaks the 5%, and the proposed bound by the bits after the header does not help it. in/p5-X-endless455000.bz2 is an 'X', then a level 9 block with 18,002 selectors and 455,000 real two-bit symbols that never reach an end of block. Its peak goes from 2,530,648 to 2,796,746 bytes, +10.5%, at 1 worker and in all 31 runs at 4 workers. It is unchanged with the runs cut to the bits after the header, because those bits are really there. The 144 kB run list and the 122 kB of state come on top of a full symbol buffer. Without the list the rest would be about +4.9% (by arithmetic, not run).",
+   "The tiny block with a large claim is worse at level 9 than the +5.23% reported. With a second block of 16,000 bytes of 20 values (in/q3-v20-n16000-L9.bz2, valid) one worker goes from 1,544,453 to 1,669,149 bytes, +8.07%. With 34,000 bytes of 4 values it is +7.55%. Capping the reservation by the level's rows alone leaves this at 1,669,050 bytes, so the bound by bits is needed there.",
+   "Scope of the one-worker figures: they are for `decode_direct_within`, which forces the direct route. The public `decode_parallel` takes that route only with at least 8 physical cores and at least 8 threads. On this 4-core machine the public call on the padded file shows no such rise (2,187,557 -> 2,187,701 bytes at 1 thread). A larger machine at 8 or more threads would take the direct route; I reasoned this from the dispatch code and did not run it.",
+   "No difference in results was seen: the supplied stock and patched programs printed identical lines (length, checksum, error) for all of my first two sets of files and the reviewer's padded, claim and bad files, by both routes at 1 and 4 workers (552 lines each)."
+  ]
+ }
+}
