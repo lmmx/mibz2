@@ -33,7 +33,8 @@ A candidate block is *full* if the next candidate, or the end of the input, is 6
 them, as one range `first..=last` of the pool's queue (`src/claim.rs`), three blocks at most, but only
 
 - while more than one pair a worker is left (one worker always pairs),
-- while the second block is inside the window, 4 blocks a worker from the first unfinished one, and
+- while fewer than E second blocks are claimed and not yet written,
+- while the second block is inside the window, 4 blocks a worker from the first unfinished one, or among the next E beyond it, and
 - if nothing else lies between: a large block with all 256 byte values, or a second tiny one, ends the claim. That is work for the others.
 
 It reads the Huffman symbols of both full blocks in one loop. Then it plans the claimed blocks in order: the first block's
@@ -45,12 +46,18 @@ first in the queue always gets there, and an epoch that did not fail ends withou
 attempt has failed. The order of publication does not matter: plans and buffers lie at their block's index, and only the first
 unfinished block is given its place in the output. A panic, or a block that cannot be planned, cancels the pool as before.
 
+**The budget E** (`claim.rs`, `extra`) is how many blocks more a decoder may have in hand than shipped would: 5% of what the file takes in any case (its full blocks times what one has written on average so far, and 0.6 MB a worker for each level) in units of 0.25 MB for each level.
+Wikidata four times at ten workers has 19, Wikidata 5, h06 3, and a file with under 45 blocks has none at one worker. Until a block has been planned E is 0, so the first claims are of one block. With one lane E is 0 and the order of work is shipped's.
+In the crate's own tests and under `--cfg join_pairs` E is a whole window, or no small file would ever be paired; the checks are run both ways.
+
 **The window.** Where a writer flushes, a tiny block follows most full ones. 40 candidates are then 20 full blocks, one pair a
-worker, and in a simulation of the pool's order (`tests/order.py`) workers waited where they do not today. So a tiny block right
-behind a full one does not count for the window. Its buffers are kept apart from the full blocks', or they would all grow to
-a full block's size, and its bytes are put into a buffer of about their size. Every other tiny block counts as before. **Few bits can hold many bytes**,
-so the tiny blocks go uncounted only while those that wait hold at most 256 KiB a worker together; past that every block counts, as shipped. On Wikidata and h06 they
-hold under 2 KB a worker and the bound is never met. What memory this leaves is in "The independent check".
+worker, and in a simulation of the pool's order (`tests/order.py`) workers waited where they do not today. So up to E blocks are claimed from beyond it, and there a tiny block right
+behind a full one does not count. Its buffers are kept apart from the full blocks', or they would all grow to
+a full block's size, and its bytes are put into a buffer of about their size. **Few bits can hold many bytes**,
+so nothing is claimed from beyond the window while the tiny blocks that wait hold more than 256 KiB a worker together. On Wikidata and h06 they
+hold under 2 KB a worker and the bound is never met.
+
+**A second buffer for symbols** comes from a common stock with the claim and goes back when the pair is planned, so there are at most E of them.
 
 **Tiny blocks go by one lane** if the file has a full block at all. That is somewhat dearer than the shipped reader. Adding tiny block
 74 between Wikidata's blocks 73 and 75 costs 7.5 k model cycles before the constructor in the joined tree and 4.9 k in the base, of which Huffman 5.6 k and
@@ -174,15 +181,27 @@ The forecast for 73+75 was 1,400 (1,370 to 1,490). For h06 it was a mean of 1,29
 - Assembly bodies were read against their invariants, run against closed pages and under the memory checker, not proved.
 - The memory rule: see "The independent check".
 
+## The third candidate: one lane goes on, two lanes are stopped
+
+Its reasons, forecasts and memory figures: `../prices/N-memory-forecast.md`. **Its checks, prices and independent reading are running; until they are here, nothing below speaks for these trees.**
+
+| tree | digest | |
+|---|---|---|
+| `j1` | `0bc288f004e6…` | one lane; `patches/j1.patch` |
+| `j` | `4bcf255a55cd…` | two lanes with a budget, stopped by the memory rule; `patches/j.patch` |
+| `jb`, `jl` | `3a2f4f469b63…`, `0a34c6425059…` | `j` on b2v9, `j` on LB64 |
+
 ## The independent check
 
 Four parts attacked the first frozen candidate (`e9e3449fb32b…`; its patches are kept in `patches/rc1`): unsafe code, malformed input, prices, and the other branch's changes on top. No wrong output, wrong error, memory fault, hang
 or deadlock was found. Everything below was seen again on the frozen trees, or in their source where it says "by reading", before it was mended. **The figures here are counts and model prices. None is a time.**
 
+The trees after that repair, the second candidate:
+
 | tree | digest | |
 |---|---|---|
-| `j` | `d2d9c1122e59…` | two lanes; `patches/j.patch` |
-| `j1` | `a7224439067d…` | one lane; `patches/j1.patch` |
+| `j` | `d2d9c1122e59…` | two lanes; `patches/rc2/j.patch` |
+| `j1` | `a7224439067d…` | one lane; `patches/rc2/j1.patch` |
 | `jb`, `jl` | `a00b00d48272…`, `475e7ab314f2…` | `j` on b2v9, `j` on LB64 |
 
 ### Found and mended
