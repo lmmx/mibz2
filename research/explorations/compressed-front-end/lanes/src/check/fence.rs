@@ -65,7 +65,12 @@ impl Drop for Fence {
     }
 }
 
-/// Every allocation of a page or more in pages of its own, against the closed page after it or before it (`BEFORE`), and full of junk
+/// Whether an allocation is guarded: those of a page or more, and of whatever size those of 8-byte words, as a lane's list of runs is
+fn large(l: Layout) -> bool {
+    l.size() >= PAGE || l.align() == 8
+}
+
+/// Every such allocation in pages of its own, against the closed page after it or before it (`BEFORE`), and full of junk
 pub struct Guarded;
 pub static BEFORE: AtomicBool = AtomicBool::new(false);
 
@@ -73,7 +78,7 @@ pub static BEFORE: AtomicBool = AtomicBool::new(false);
 // (at most a page, else abort)
 unsafe impl GlobalAlloc for Guarded {
     unsafe fn alloc(&self, l: Layout) -> *mut u8 {
-        if l.size() < PAGE {
+        if !large(l) {
             // SAFETY: the caller's
             return unsafe { System.alloc(l) };
         }
@@ -100,7 +105,7 @@ unsafe impl GlobalAlloc for Guarded {
     unsafe fn dealloc(&self, p: *mut u8, l: Layout) {
         // SAFETY: the caller's; a large one begins in the first of its open pages
         unsafe {
-            if l.size() < PAGE {
+            if !large(l) {
                 return System.dealloc(p, l);
             }
             close(p.sub(p as usize % PAGE), l.size());

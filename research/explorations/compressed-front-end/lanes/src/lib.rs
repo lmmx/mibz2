@@ -63,7 +63,7 @@ impl<B: Build> Decoder<B> {
                 mark(1);
                 let mut room = self.rooms.pop().unwrap();
                 // SAFETY: `able`
-                o.head = unsafe { head::read(d, bit, level, &mut room.list, (&mut room.trees[..]).try_into().unwrap(), &mut self.build) };
+                o.head = unsafe { head::read(d, bit, level, head::MAX_SELECTORS, &mut room.list, (&mut room.trees[..]).try_into().unwrap(), &mut self.build) };
                 if let Some(h) = &o.head {
                     mark(6);
                     // SAFETY: `able`; `h` and `room` are as `read` has just made them of `d`

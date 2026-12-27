@@ -169,7 +169,8 @@ fn lanes_read_as_the_shipped_stage_one_and_two_at_a_time() {
                 // the last bits of the last block missing
                 d = enc[..(shipped(&enc, at[1].0, at[1].1).unwrap().1 as usize - 1) / 8].to_vec();
             }
-            let jobs = at.map(|(bit, level)| Job { data: &d[..], bit, level });
+            let eof = d.len() as u64 * 8;
+            let jobs = [(at[0], at[1].0), (at[1], eof)].map(|((bit, level), until)| Job { data: &d[..], bit, until, level });
             let want = at.map(|(bit, level)| shipped(&d, bit, level));
             for (order, jobs) in [&jobs[..1], &jobs[1..], &jobs[..], &[jobs[1], jobs[0]][..]].into_iter().enumerate() {
                 if jobs.len() > LANES {
@@ -252,7 +253,7 @@ fn a_block_ended_by_the_zeros_past_the_input_is_refused() {
     for whole in [false, true] {
         let want = shipped(&d, 0, 1);
         assert_eq!(want.is_some(), whole);
-        let job = Job { data: &d, bit: 0, level: 1 };
+        let job = Job { data: &d, bit: 0, until: d.len() as u64 * 8, level: 1 };
         for jobs in [&[job][..], &[job, job][..LANES]] {
             for got in front.read(jobs, &mut Vec::new()).iter().take(jobs.len()) {
                 assert_eq!(same(got, &want, "ended by zeros"), whole);
@@ -336,4 +337,15 @@ fn dense_front_leaves_what_the_rank_front_leaves() {
         }
     }
     assert!(taken > 50 && refused > 50, "{taken} taken, {refused} refused");
+    // the list of strips that the shipped front has made is a little small for this one, which wants no more than that
+    front.dense_way(Way::Own);
+    let mut both = 0;
+    while both < 5 {
+        let (mut r, mut out, s) = (Ranks::default(), Vec::new(), runs(&mut rng, 40, 2));
+        if ranks::try_front(&s, &mut r, &mut out, k, false).is_some() {
+            assert!(front.front(&s, &mut r, &mut out, k).is_some());
+            assert!(r.strips.capacity() <= 3 * (s.max_len / 17) + 1_600, "{} for {}", r.strips.capacity(), s.max_len);
+            both += 1;
+        }
+    }
 }

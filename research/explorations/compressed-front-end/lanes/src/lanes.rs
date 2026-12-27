@@ -10,7 +10,8 @@
 //!    moves there). A lookup writes 4 bytes from the next symbol's place, which is before `stop` and at most `MAX_OUT`; `SLACK` holds the rest.
 //! 3. Tables. `tab` is one of `trees`, all of them as `Build` promises; the index is 10 bits, the second level's `at` + `d` bits. A lookup reads one byte
 //!    past its entry, after the last one of `root` the first of `len`.
-//! 4. Runs. `next` is at most the end mark's record, for a lane never gets past the end mark: it has 50 symbols to come, and no lookup there gives one.
+//! 4. Runs. The last record read is the end mark's, for a lane never gets past it: it has 50 symbols to come, and no lookup there gives one. `next` is then
+//!    one past that record, perhaps the list's end, and nothing is read there.
 //! 5. Places of symbol 256. One is noted for a symbol at most, and only with a table of 258 symbols, for which `new` reserves `MAX_OUT`.
 //!
 //! After `new`, only the assembly, `go`, `step`, `put` and `meet` change the registers. The buffers do not move while a lane lives: it has the input borrowed

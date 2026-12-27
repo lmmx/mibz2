@@ -399,6 +399,52 @@ def decoder(tree, count):
 
     edit("Cargo.toml", ('check-cfg = ["cfg(mibz2_alternatives)"]', 'check-cfg = ["cfg(join_census)", "cfg(join_pairs)", "cfg(mibz2_alternatives)"]'))
     edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: two blocks' Huffman symbols in one loop, and the dense literal front\nmod joined;\n#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
+    # the shipped reader for the pool: room for what the block's own selectors allow
+    edit("src/block.rs",
+         ("""pub(crate) fn read_item_compact_with_scratch(
+    br: &mut Bits,
+    level: u32,
+    mut syms: SymBuf,
+    scratch: &mut ScanScratch,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+""", """pub(crate) fn read_item_compact_with_scratch(
+    br: &mut Bits,
+    level: u32,
+    syms: SymBuf,
+    scratch: &mut ScanScratch,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+    compact_item(br, level, syms, scratch, false)
+}
+
+/// The same, with `syms` made only as large as this block's selectors allow, where it is smaller, and not as large as any block's may.
+/// For a caller whose buffers are of the size of the blocks that they had: such a one would grow to twice that.
+pub(crate) fn read_item_compact_fitted(
+    br: &mut Bits,
+    level: u32,
+    syms: SymBuf,
+    scratch: &mut ScanScratch,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+    compact_item(br, level, syms, scratch, true)
+}
+
+fn compact_item(
+    br: &mut Bits,
+    level: u32,
+    mut syms: SymBuf,
+    scratch: &mut ScanScratch,
+    fitted: bool,
+) -> Result<(CompactItem, Option<SymBuf>), (ErrorKind, SymBuf)> {
+"""),
+         ("""    if syms.bytes.capacity() < MAX_SYMS {
+        syms.bytes.reserve(MAX_SYMS);
+    }
+""", """    if fitted {
+        let groups = scratch.runs[..n_runs].iter().map(|&(_, n)| usize::from(n));
+        syms.bytes.reserve_exact(groups.sum::<usize>() * GROUP);
+    } else if syms.bytes.capacity() < MAX_SYMS {
+        syms.bytes.reserve(MAX_SYMS);
+    }
+"""))
     edit("src/placed/contiguous.rs",
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
          ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims, Hand, Seen};\n"),
@@ -479,7 +525,7 @@ def decoder(tree, count):
 
 
 READ = '''impl Decoder {
-    /// The largest buffer for symbols, for the shipped reader, which takes room for any block: so at most one grows to that
+    /// The largest buffer for symbols, for the shipped reader: so of two the smaller stays as it is
     fn largest(&mut self) -> SymBuf {
         let i = (0..self.syms.len()).max_by_key(|&i| self.syms[i].bytes.capacity());
         i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
@@ -528,6 +574,7 @@ READ = '''impl Decoder {
         let job = |i: usize| Job {
             data: item_window(data, bits[i]),
             bit: bits[i],
+            until: bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8),
             level: levels[i],
         };
         if claim.first == claim.last {
@@ -564,7 +611,7 @@ PLAN = '''        level: u32,
             None => {
                 tally!(Asked);
                 let mut br = Bits::at(item_window(data, bit), bit);
-                let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+                let (CompactItem::Block(b), _) = block::read_item_compact_fitted(
                     &mut br,
                     level,
                     self.largest(),

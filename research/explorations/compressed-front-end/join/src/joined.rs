@@ -9,12 +9,13 @@ use crate::block::CompactSymbols;
 pub(crate) const LANES: usize = 2;
 const _: () = assert!(LANES == 1 || LANES == 2);
 
-/// A block to read: the input, the block's first bit and its stream's level
+/// A block to read: the input, the block's first bit, a bit that it ends before if it is sound, and its stream's level
 #[derive(Clone, Copy)]
 #[allow(dead_code)] // (where there are no lanes nobody reads one)
 pub(crate) struct Job<'d> {
     pub(crate) data: &'d [u8],
     pub(crate) bit: u64,
+    pub(crate) until: u64,
     pub(crate) level: u32,
 }
 

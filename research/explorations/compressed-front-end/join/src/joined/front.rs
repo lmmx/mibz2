@@ -1,6 +1,6 @@
 //! What a worker keeps for the lanes and the dense front, and how it runs them.
 use super::dense::Dense;
-use super::head::{self, Head};
+use super::head::{self, Head, GROUP};
 use super::lanes::{run, End, Lane, Room};
 use super::quick::Quick;
 use super::{Job, Read, LANES};
@@ -16,6 +16,15 @@ pub(crate) fn able(k: Kernels) -> bool {
         && std::is_x86_feature_detected!("bmi2")
         && std::is_x86_feature_detected!("lzcnt")
         && std::is_x86_feature_detected!("popcnt")
+}
+
+/// The most groups of symbols that a block may have which the decoder can use. Each symbol but the last is a row or more, of which there are at most as many
+/// as its level says; and each is a bit or more, of those before the next candidate. A header may ask for the room of ten such blocks, and then a
+/// lane reads this much of it: the block has an end by then, or the shipped reader says what is wrong with it.
+fn groups(job: &Job<'_>) -> usize {
+    let rows = 100_000 * job.level as usize + 1;
+    let bits = usize::try_from(job.until.saturating_sub(job.bit)).unwrap_or(usize::MAX);
+    rows.min(bits).div_ceil(GROUP)
 }
 
 /// A worker's tables, runs and queues' books. To have one is to have the features (`new`)
@@ -53,6 +62,7 @@ impl Front {
                     job.data,
                     job.bit,
                     job.level,
+                    groups(job),
                     list,
                     trees.try_into().expect("a room's tables"),
                     &mut self.quick,
@@ -131,6 +141,12 @@ impl Front {
             }
         }
         rows
+    }
+
+    /// (test only) how many entries the longest list of runs has room for
+    #[cfg(test)]
+    pub(super) fn listed(&self) -> usize {
+        self.rooms.iter().map(|r| r.list.capacity()).max().unwrap_or(0)
     }
 
     /// (test only) the ways of the dense front that few blocks ask for, for every block

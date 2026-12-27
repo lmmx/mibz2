@@ -94,11 +94,13 @@ fn last(d: &[u8], pos: usize) -> u64 {
 
 /// The header at `bit`: runs into `list`, tables into `trees` (those that a selector names).
 ///
+/// `most`: as many groups as the caller will have read. Selectors past them are read and dropped, as those past `MAX_SELECTORS` are always.
+///
 /// What the lanes rely on, after `Some`: `list[..runs]` names only trees that `b` has built, its runs together hold at most
 /// `MAX_OUT` symbols, each a whole number of groups and at least one, and `list[runs]` is the end mark, on `trees[TABLES]`; and `bit` is
 /// past byte 8 of `d` and inside it.
 #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
-pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut Vec<u64>, trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
+pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, most: usize, list: &mut Vec<u64>, trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
     if d.len() < 8 || bit / 8 >= d.len() as u64 {
         return None;
     }
@@ -135,18 +137,19 @@ pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut Vec<u64>, trees
     let alpha = n + 2;
     trees.iter_mut().for_each(|t| t.used = 0);
     // (as many entries as this block may need and not as the largest may: 16 KB for 144 at level 1)
-    let need = sels.min(MAX_SELECTORS) + 1;
+    let most = most.clamp(1, MAX_SELECTORS);
+    let need = sels.min(most) + 1;
     if list.len() < need {
         list.reserve_exact(need - list.len());
         list.resize(need, 0);
     }
-    let runs = if sels <= MAX_SELECTORS && r.pos + sels + 16 <= d.len() {
+    let runs = if sels <= most && r.pos + sels + 16 <= d.len() {
         let at = r.bit();
         let (runs, at) = selectors(d, at, tables, sels, list, trees)?;
         r = Rd::at(d, at);
         runs
     } else {
-        many(&mut r, tables, sels, list, trees)?
+        many(&mut r, tables, sels, most, list, trees)?
     };
     let mut lens = [0u8; MAX_ALPHA + 8];
     for tree in &mut trees[..tables] {
@@ -263,11 +266,11 @@ fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64]
     }
 }
 
-/// The same a selector at a time: near the input's end; and where there are more than a block can use, those past the limit
-/// are read and dropped, as libbzip2 1.0.8 does
+/// The same a selector at a time: near the input's end; and where there are more than `most`, those past it
+/// are read and dropped, as libbzip2 1.0.8 does past its own limit
 #[cold]
 #[inline(never)]
-fn many(r: &mut Rd, tables: usize, sels: usize, list: &mut [u64], trees: &mut [Tree; TABLES + 1]) -> Option<usize> {
+fn many(r: &mut Rd, tables: usize, sels: usize, most: usize, list: &mut [u64], trees: &mut [Tree; TABLES + 1]) -> Option<usize> {
     let mut order = [0usize, 1, 2, 3, 4, 5];
     let (mut n, mut run_, mut g) = (0, 0, 0);
     for i in 0..sels {
@@ -277,7 +280,7 @@ fn many(r: &mut Rd, tables: usize, sels: usize, list: &mut [u64], trees: &mut [T
             return None;
         }
         r.skip(j as u32 + 1);
-        if i >= MAX_SELECTORS {
+        if i >= most {
             continue;
         }
         order[..=j].rotate_right(1);

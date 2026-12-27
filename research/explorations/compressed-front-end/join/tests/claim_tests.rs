@@ -441,6 +441,37 @@ fn false_candidates_end_the_attempt() {
     }
 }
 
+/// Every sound block meant for the lanes is read by them; and a worker's room for symbols is what its largest block wants, whichever reader had it before. Once
+/// the shipped one made a buffer of twice the largest block there may be out of a lane's
+#[test]
+fn a_worker_holds_what_its_blocks_need() {
+    let k = Kernels::detect();
+    if !joined::able(k) {
+        return;
+    }
+    let mut rng = Rng(21);
+    // (all 256 values: by the shipped reader)
+    for blocks in [[(600_000, 255), (300, 256), (700_000, 255)], [(500_000, 256), (550_000, 255), (850_000, 256)]] {
+        let parts = blocks.map(|(len, kinds)| noise(&mut rng, len, kinds));
+        let enc: Vec<u8> = parts.iter().flat_map(|p| bzip2(p, "-9")).collect();
+        let bits = block_magics(&enc, 1);
+        assert_eq!(bits.len(), 3);
+        let decode = Decode::new(&enc, &bits, 1).unwrap();
+        let (mut decoder, mut most) = (Decoder::default(), 0);
+        for (i, part) in parts.iter().enumerate() {
+            let one = Claim { first: i, last: i };
+            let read = decoder.read(&enc, &bits, &decode.levels, &decode.claims, one, k)[0].take();
+            assert_eq!(read.is_some(), decode.claims.lane(i), "block {i} by a lane");
+            let plan = decoder.plan(&enc, bits[i], 9, read, decode.claims.full(i), &mut Buffer::default(), k);
+            assert_eq!(plan.map(|p| p.len), Some(part.len()));
+            most = most.max(part.len());
+            let holds: usize = decoder.syms.iter().map(|s| s.bytes.capacity()).sum();
+            assert!(holds <= most + 100, "{holds} bytes for {most} symbols, block {i}");
+        }
+        assert!(decode.claims.lane(if blocks[0].1 == 255 { 0 } else { 1 }));
+    }
+}
+
 /// The lanes and the shipped reader in one worker, in both orders, on the same buffers
 #[test]
 fn a_pair_whose_blocks_go_different_ways() {

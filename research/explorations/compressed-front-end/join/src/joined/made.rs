@@ -99,13 +99,12 @@ fn all() -> Vec<u8> {
 /// `b` alone and beside a sound block, in buffers that hold what sound blocks left. How often it was taken
 fn holds(front: &mut Front, pool: &mut Vec<SymBuf>, what: &str, b: &[u8]) -> usize {
     let good = block(&XYZ, &balanced(5), &[2, 3].repeat(700), 0);
-    let job = |data| Job { data, bit: 0, level: 9 };
     let mut taken = 0;
     for set in [&[&good[..]][..], &[b], &[b, &good], &[&good, b], &[b, b]] {
         if set.len() > LANES {
             continue;
         }
-        let jobs: Vec<_> = set.iter().map(|d| job(d)).collect();
+        let jobs: Vec<_> = set.iter().map(|d| Job { data: d, bit: 0, until: d.len() as u64 * 8, level: 9 }).collect();
         let got = front.read(&jobs, pool);
         for (g, d) in got.iter().zip(set) {
             let took = same(g, &shipped(d, 0, 9), what);
@@ -170,6 +169,49 @@ fn bad_headers_beside_sound_blocks() {
     let whole = block(&XYZ, &balanced(5), &syms, 0);
     for n in 0..whole.len() {
         holds(&mut front, &mut pool, &format!("{n} bytes"), &whole[..n]);
+    }
+}
+
+/// The list of runs has an entry for each selector that the header names and the block may use, and one more, which is the end mark's when every selector begins a
+/// run: so in a new list, by both readers of selectors, with an end of block and without one. And it has no more, whatever the header asks for
+#[test]
+fn a_list_as_long_as_the_block_may_ask() {
+    let Some(k) = on() else { return };
+    let lens = balanced(5);
+    let c = codes(&lens);
+    for sels in [1, 2, 57, 100, 101, 1_999, 2_000, 2_001, 2_002, 2_003, 18_000, 18_001, 18_002, 18_003, 32_767] {
+        for (level, end, room) in [(1, false, 0), (1, true, 40_000), (9, false, 0), (9, false, 40_000), (9, true, 0)] {
+            let mut b = Bits::head(0, 0, &XYZ, 2, sels);
+            (0..sels).for_each(|i| b.push([0, 0b10][usize::from(i > 0)], 1 + u32::from(i > 0)));
+            (0..2).for_each(|_| b.lengths(&lens));
+            let n = sels.min(18_002) * 50 - usize::from(end);
+            (0..n).for_each(|i| b.push(c[1 + i % 3].into(), lens[1 + i % 3].into()));
+            if end {
+                b.push(c[4].into(), lens[4].into());
+            }
+            let mut d = b.bytes;
+            d.resize(d.len() + room, 0);
+            let want = shipped(&d, 0, level);
+            assert_eq!(want.is_some(), end);
+            // the next candidate at the input's end, or so near that the block may have 100 groups
+            for until in [d.len() * 8, 5_000] {
+                let most = (100_000 * level as usize + 1).min(until).div_ceil(50);
+                for jobs in [1, LANES] {
+                    let what = format!("{sels} selectors, level {level}, {end}, {room}, up to {until}, {jobs}");
+                    let mut front = Front::new(k).expect("able");
+                    let job = Job { data: &d, bit: 0, until: until as u64, level };
+                    for g in &front.read(&[job; LANES][..jobs], &mut Vec::new())[..jobs] {
+                        assert_eq!(same(g, &want, &what), end && sels.min(18_002) <= most, "{what}");
+                        assert!(g.iter().all(|g| g.0.syms.bytes.capacity() <= sels * 50 + 4), "{what}: symbols");
+                    }
+                    assert!(front.listed() <= sels.min(most) + 1, "{what}: {} runs", front.listed());
+                }
+            }
+            // the header alone: the slow reader of selectors
+            let d = &d[..(13 + 4 + 3 + sels / 4 + 12).min(d.len())];
+            let job = Job { data: d, bit: 0, until: d.len() as u64 * 8, level };
+            assert!(Front::new(k).expect("able").read(&[job], &mut Vec::new())[0].is_none(), "{sels}: a header alone");
+        }
     }
 }
 

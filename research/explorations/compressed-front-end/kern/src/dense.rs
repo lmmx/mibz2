@@ -473,7 +473,8 @@ impl Dense {
         }
         // room for the strips of `max_len` rows and a batch more: the rows are held to `max_len` at each batch's end
         self.strips.clear();
-        self.strips.reserve(3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2);
+        // (exactly: the shipped front may have made this list a little smaller, and it would grow to twice that)
+        self.strips.reserve_exact(3 * (max_len / (LIMIT as usize + 1) + 4 + BATCH / 4) + 2);
         self.cuts.clear();
         self.cut = None;
         // Every pointer into these three comes from the one here, and the fields are not named again until the block is done
