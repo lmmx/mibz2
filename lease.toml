@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can deferring frame allocation preserve the measured gain and avoid both small guard regressions?"
 checkpoint = "research/frame-demand"
 base = "a5d34f78d7c81512705e994c4400872fa7534593"
-released = false
+released = true
