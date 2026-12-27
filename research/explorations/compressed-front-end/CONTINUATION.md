@@ -62,11 +62,12 @@ frame pointers kept.
 
 ## Next
 
-1. **The candidate is frozen** as `join/patches/{j,j1}.patch` with `digests.json` (J `e9e3449fb32b...`, J1 `3fde44f37fdb...`); the trees come from `join/make.py`. Its figures against the frozen rules: `prices/J-result.md`. Its own checks: `results/join-rc1-checks.txt`.
-2. The independent check of it: unsafe code and assembly; malformed input, fallback and the pool; prices; the combinations JB and JL. Then one repair, everything measured again on the repaired tree, and a last reader. Findings go to the end of `join/README.md`.
+1. **The candidate is repaired and frozen again** as `join/patches/{j,j1}.patch` with `digests.json` (J `d2d9c1122e59...`, J1 `a7224439067d...`; the first one is in `join/patches/rc1`); the trees come from `join/make.py`, the combinations with `--on join/patches/other-branch/*.patch`. What the independent check found and what was mended: end of `join/README.md`.
+2. Running: a last fresh reader; the whole measurement again on the repaired trees (`join/meter`, one and three warm-up pairs); the crate's whole test suite on them; decoding by programs that Rust 1.80 built. Then `prices/J-result.md` gets the repaired figures.
+   **The 5% memory rule fires for two lanes, and one lane is under the line of 600**: `prices/M-memory.md`, with an option (never pair blocks of 4 million bits or more) that mends ordinary text and not every made file. The rules are not moved; what follows from a breach is the owner's to say.
 3. If it survives: digests, forecast and plan of `join/i9/` frozen (`freeze.py`, `validate.py`), with the cost of a shared third level said beside the forecast and J1 named as under the line of 600 (`prices/J-result.md`, [audit]). It is a proposal. **No CI, no registration and no i9 dispatch from here.**
    Closed: planning a pair's blocks apart (`prices/A-apart.md`): built, exact, stopped by its first rule (1,122 extra lines from memory a block for at most 700).
-   Rust 1.80 (`join/tests/oldest.sh`): the join's sources, `windows/` and `ordinary/` build, dev and release. Still to do: decode with the repaired join built by it.
+   Rust 1.80 (`join/tests/oldest.sh`): the join, `windows/` and `ordinary/` build, dev and release; LB64 does not, on its own account.
 4. Text and binaries stay a separate change with separate prices: `ordinary/` (S, L and, apart, R) and `windows/` (W), all built, attacked and repaired: `prices/*.result.md`, `prices/R-run-finder.md`. All four in one decoder (`ordinary/decoder/four.sh`): `prices/T-in-one-decoder.md`, 0.71 to 0.77 of shipped on text and 0.53 to 0.68 on binaries, as forecast. Open there: memory, integration tests, and a patch against the base.
 
 b2v9 and LB64 are the strip constructor and the page speller of another branch (`research/composition-probes/strip-constructor-lb64-i9` at e332590763d, not yet run on the i9). Their base is this branch's base and neither touches
