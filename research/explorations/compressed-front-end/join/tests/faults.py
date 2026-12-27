@@ -54,6 +54,8 @@ FAULTS = [
     ("room for any block's symbols", POOL, "block::read_item_compact_fitted(", "block::read_item_compact_with_scratch(", "a_worker_holds_what_its_blocks_need"),
     ("strips that grow to twice their size", "joined/dense.rs", ".reserve_exact(3 * (max_len", ".reserve(3 * (max_len", "dense_front_leaves_what_the_rank_front_leaves"),
 ]
+# the tests that are run
+TESTS = ["joined::", "claim_tests::"]
 # about pairs
 TWO = {7, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20}
 # Not here: the second block of a pair given to the shipped reader though a lane has read it. The output is right and work is lost;
@@ -65,7 +67,7 @@ def main():
     only = set(map(int, sys.argv[3:])) or set(range(len(FAULTS)))
     env = {**os.environ, "CARGO_TARGET_DIR": str(work / "build")}
     copy, bad = work / "tree", 0
-    one = "pub(crate) const LANES: usize = 1;" in (tree / "src/joined.rs").read_text()
+    one = "pub(crate) const LANES: usize = 2;" not in (tree / "src/joined.rs").read_text()
     shutil.rmtree(copy, ignore_errors=True)
     shutil.copytree(tree, copy, ignore=shutil.ignore_patterns("target"))
     for number, (name, file, old, new, test) in enumerate(FAULTS):
@@ -85,7 +87,7 @@ def main():
         run = ["cargo", "test", "--offline", "-j", "2", "--config", "profile.dev.opt-level=1", "--config", "profile.dev.debug=0", "--lib"]
         # (built first, so that the limit is on the tests alone: they take 5 s, and one that waits for ever is known sooner)
         subprocess.run(["nice", *run, "--no-run"], cwd=copy, env=env, capture_output=True)
-        r = subprocess.run(["nice", "timeout", "-k", "5", "240", *run, "--", "joined::", "claim_tests::", "--test-threads", "2"], cwd=copy, env=env, stdout=subprocess.PIPE,
+        r = subprocess.run(["nice", "timeout", "-k", "5", "240", *run, "--", *TESTS, "--test-threads", "2"], cwd=copy, env=env, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, text=True)
         ran = re.findall(r"^test \S+::(\w+) \.\.\.", r.stdout, re.M)
         failed = re.findall(r"^test \S+::(\w+) \.\.\. FAILED", r.stdout, re.M)
