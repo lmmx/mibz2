@@ -61,6 +61,7 @@ import ".just/one-construction-i9.just"
 import ".just/low-thread-worker-only-i9.just"
 import ".just/stream-dispatch-i9.just"
 import ".just/stream-placement-i9.just"
+import ".just/stream-shared-i9.just"
 import ".just/ten-worker-memory-traffic-i9.just"
 
 default: clippy

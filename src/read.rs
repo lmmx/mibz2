@@ -581,6 +581,7 @@ impl Par {
                 // the read's error and cancels the decode, so the reader is not left
                 // waiting for input that will never come)
                 let _unwind = CancelOnUnwind(&d, &e);
+                let mut filled = false;
                 loop {
                     // (a chunk the scanner is done with, where there is one: its bytes are
                     // overwritten, so it is not zeroed again unless it grows; else a new one,
@@ -590,7 +591,12 @@ impl Par {
                         buf = vec![0u8; CHUNK];
                     }
                     buf.resize(CHUNK, 0);
-                    let n = match read_full(&mut r, &mut buf) {
+                    let got = match read_full(&mut r, &mut buf) {
+                        // (nothing after a whole chunk may be a pause, as within one: ask again)
+                        Ok(0) if filled => read_full(&mut r, &mut buf),
+                        got => got,
+                    };
+                    let n = match got {
                         Ok(n) => n,
                         Err(err) => {
                             *e.lock().unwrap_or_else(|p| p.into_inner()) = Some(err);
@@ -601,6 +607,7 @@ impl Par {
                     if n == 0 {
                         break;
                     }
+                    filled = n == CHUNK;
                     buf.truncate(n);
                     if d.write(buf).is_err() {
                         return;
@@ -1195,7 +1202,7 @@ mod in_memory_tests {
                     // (the pool's reader starts one before it knows, for an input given back whole:
                     // where the pool is left only part way, that one went unused, and this is another)
                     let builds = if planned && !start { 2 } else { 1 };
-                    assert_eq!(built, vec![plain[0].clone(); builds], "{what}");
+                    assert_eq!(built, vec![plain[0]; builds], "{what}");
                 }
             }
         }
@@ -1218,6 +1225,39 @@ mod in_memory_tests {
             assert!(buf[..] == text[..read]);
             drop(r);
         }
+    }
+
+    /// A source that gives nothing once, just where a chunk was filled, has not ended
+    #[test]
+    fn asks_again_after_a_whole_chunk() {
+        struct Pauses(io::Cursor<Vec<u8>>, u64, bool);
+        impl Read for Pauses {
+            fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+                let left = self.1.saturating_sub(self.0.position()) as usize;
+                if left == 0 && !self.2 {
+                    self.2 = true;
+                    return Ok(0);
+                }
+                let n = if self.2 {
+                    buf.len()
+                } else {
+                    left.min(buf.len())
+                };
+                self.0.read(&mut buf[..n])
+            }
+        }
+        let mut x = 1u64;
+        let noise: Vec<u8> = (0..CHUNK + CHUNK / 2)
+            .map(|_| {
+                x = x.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+                (x >> 56) as u8
+            })
+            .collect();
+        let enc = bzip2(&noise, "-1");
+        assert!(enc.len() > CHUNK);
+        let r = Pauses(io::Cursor::new(enc), CHUNK as u64, false);
+        let got = drain(BzReader::parallel_with(r, 2, 8, Kernels::detect()), 0);
+        assert!(got.0 == noise && got.1.is_none(), "{:?}", got.1);
     }
 
     /// Off the measured cell, `parallel_in_memory` is `parallel`
