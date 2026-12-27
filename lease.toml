@@ -7,4 +7,4 @@ expires = "2026-12-28T04:23:11+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
 base = "8d68f7e0c1fa6e022edb953dca0a5e2bdc399a5d"
-released = false
+released = true
