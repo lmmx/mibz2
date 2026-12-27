@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-frame-pool-i9/20261227T192712Z-58b4ce5b0990",
+ "bundle": "frame-pool-i9/run-20261227T192942Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5b10990724c67d81a2bb303d16adffe984c0c6e0",
+ "head": "",
+ "outcome": "LAZY_PAGES",
+ "repo": "lmmx/mibz2",
+ "run": "frame-pool-i9/run-20261227T192942Z",
+ "schema": 1,
+ "sha256": "6c279b34109baf27422dc9a3bb369449cabfadba1ab838fc4f0a18b52b69486a",
+ "size": 98485
+}
