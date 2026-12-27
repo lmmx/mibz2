@@ -1,6 +1,6 @@
 diff -urN a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
---- a/src/open/endpoint/out_scratch_flat.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open/endpoint/out_scratch_flat.rs	2026-12-26 23:46:01.236511779 +0000
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
 @@ -3370,8 +3370,8 @@
              if k_ref.edges.len() < m_r as usize {
                  k_ref.edges.resize(m_r as usize, 0);
@@ -13,8 +13,8 @@ diff -urN a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratc
                  &heads_r,
                  &k_ref.bands,
 diff -urN a/src/open/out_tail_tour/program/checks.rs b/src/open/out_tail_tour/program/checks.rs
---- a/src/open/out_tail_tour/program/checks.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open/out_tail_tour/program/checks.rs	2026-12-26 23:46:01.236933065 +0000
+--- a/src/open/out_tail_tour/program/checks.rs
++++ b/src/open/out_tail_tour/program/checks.rs
 @@ -113,6 +113,51 @@
  }
  
@@ -68,8 +68,8 @@ diff -urN a/src/open/out_tail_tour/program/checks.rs b/src/open/out_tail_tour/pr
      let mut p = Program::default();
      let mut links: Vec<_> = (0..4096u32).collect();
 diff -urN a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
---- a/src/open/out_tail_tour/program.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open/out_tail_tour/program.rs	2026-12-26 23:46:01.236892084 +0000
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
 @@ -7,11 +7,16 @@
  use super::super::{interval_rle, Kernel};
  #[cfg(any(test, not(feature = "spell-inline-long")))]
@@ -333,8 +333,8 @@ diff -urN a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.r
                  if p == last {
                      break;
 diff -urN a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
---- a/src/open/out_tail_tour.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open/out_tail_tour.rs	2026-12-26 23:46:01.236324707 +0000
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
 @@ -34,6 +34,41 @@
      RetryFromRuns,
  }
@@ -596,8 +596,8 @@ diff -urN a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
                  )
              }
 diff -urN a/src/open/outq.rs b/src/open/outq.rs
---- a/src/open/outq.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open/outq.rs	2026-12-26 23:46:01.236372036 +0000
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
 @@ -44,6 +44,28 @@
  /// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
  const OVF_BIT: u32 = 1 << 31;
@@ -782,8 +782,8 @@ diff -urN a/src/open/outq.rs b/src/open/outq.rs
                  self.spill,
                  self.in_out,
 diff -urN a/src/open.rs b/src/open.rs
---- a/src/open.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/open.rs	2026-12-26 23:46:01.234528229 +0000
+--- a/src/open.rs
++++ b/src/open.rs
 @@ -738,20 +738,36 @@
          Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
      }
@@ -1086,8 +1086,8 @@ diff -urN a/src/open.rs b/src/open.rs
              kernel_hit!(ProgramCaptured);
          }
 diff -urN a/src/placed/contiguous/budget/pooled_budget_tests.rs b/src/placed/contiguous/budget/pooled_budget_tests.rs
---- a/src/placed/contiguous/budget/pooled_budget_tests.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/placed/contiguous/budget/pooled_budget_tests.rs	2026-12-26 23:46:01.237191456 +0000
+--- a/src/placed/contiguous/budget/pooled_budget_tests.rs
++++ b/src/placed/contiguous/budget/pooled_budget_tests.rs
 @@ -148,3 +148,70 @@
          parity(&damaged, 1 + i % 3, MAX_OUTPUT);
      }
@@ -1160,8 +1160,8 @@ diff -urN a/src/placed/contiguous/budget/pooled_budget_tests.rs b/src/placed/con
 +    UNTAPED.with(|u| u.set(false));
 +}
 diff -urN a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
---- a/src/placed/contiguous/budget.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/placed/contiguous/budget.rs	2026-12-26 23:46:01.237148109 +0000
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
 @@ -112,7 +112,8 @@
  ) -> Option<(Vec<u8>, usize)> {
      let workers = workers.clamp(1, MAX_WORKERS);
@@ -1192,8 +1192,8 @@ diff -urN a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
      Some((bits.len(), v.capacity, v.workers))
  }
 diff -urN a/src/placed/contiguous/frames.rs b/src/placed/contiguous/frames.rs
---- a/src/placed/contiguous/frames.rs	1970-01-01 00:00:00.000000000 +0000
-+++ b/src/placed/contiguous/frames.rs	2026-12-26 23:46:01.237210302 +0000
+--- a/src/placed/contiguous/frames.rs
++++ b/src/placed/contiguous/frames.rs
 @@ -0,0 +1,192 @@
 +//! 2 KiB frames that the workers of one call share, for a block's rank queues and then its codes.
 +//!
@@ -1388,8 +1388,8 @@ diff -urN a/src/placed/contiguous/frames.rs b/src/placed/contiguous/frames.rs
 +    }
 +}
 diff -urN a/src/placed/contiguous.rs b/src/placed/contiguous.rs
---- a/src/placed/contiguous.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/placed/contiguous.rs	2026-12-26 23:46:01.237092054 +0000
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
 @@ -8,6 +8,8 @@
  //! stream marker, level, block CRC and combined CRC. Otherwise the caller
  //! discards this destination and uses the production decoder.
@@ -1980,8 +1980,8 @@ diff -urN a/src/placed/contiguous.rs b/src/placed/contiguous.rs
  #[doc(hidden)]
  pub use budget::decode_direct_within;
 diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
---- a/src/runs/ranks.rs	2026-12-26 23:06:44.000000000 +0000
-+++ b/src/runs/ranks.rs	2026-12-26 23:46:01.237345336 +0000
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
 @@ -11,6 +11,8 @@
  
  use super::{seq_is_injective, CAP, STEPS};

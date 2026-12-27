@@ -1,0 +1,116 @@
+[
+ {
+  "verdict": "holds with corrections",
+  "summary": "I found no input or path that makes the new code read or write outside its buffers. All three Miri filters and the requested unit filters pass in w-d; the 'interval_rle' filter matches no test. I also built audit copies of d and dc with AddressSanitizer, debug assertions and hard asserts. The asserts say every link code and every page code is below the word count, the word lengths sum to the block length, and tape and dictionary agree at the end. 1,860 damaged copies and 14 whole-file runs with forced refusals raised no sanitizer report and no failed assert. Whole-file hashes were unchanged under the forced refusals, and the 8 files I looked up match the stock decoder.\n\nThe corrections are to the written argument. The SAFETY comment says Program::capture verified every code; nothing does. The bound comes from the constructor's wiring, the edit's stop check and the tour visiting each link once. It also depends on tape and dictionary being from the same capture, which rests on Program::reset.\n\nB5 argument for spell_dict_body, in my words:\n(1) Page reads. The cursor moves by 2 from start_wi*2 to cnt*2 == page.len(), so each unaligned 2-byte read is inside an initialised slice.\n(2) Offset reads. Each code w has w+1 < offs.len(). This holds because all m links were wired with codes below the word count or rewritten by edited_length with the code of a word that then exists. The dictionary was not shortened afterwards, and the tape was recorded from those links in the same capture.\n(3) Dictionary reads. take() proved that offs never falls and that its last entry was bytes.len() before 16 initialised zero bytes were added. So from <= from+len <= bytes.len()-16, the subtraction cannot wrap, and both the whole word and the 16 bytes at from are readable. This covers zero-length words.\n(4) Output writes. The loop keeps dst + 16*(codes left) <= limit. A word of up to 16 bytes writes 16, which fits because at least one code is left, then advances by len <= 16 while the codes left fall by one. A longer word is copied exactly, and only after the check ld+len+16*(codes left after it) <= limit, which is the same invariant for the short words that follow. If that check fails, nothing is written and the safe caller makes a bounds-checked copy, then re-tests the condition before re-entering.\n(5) page, dict and dst are separate borrows, and the AVX2 body runs only when the detected kernel flag is set.\n\nThe code comments state (1), (3) and the preconditions of (4) and (5). They do not state the loop invariant in (4), and for (2) they give the wrong reason.",
+  "findings": [
+   {
+    "claim": "Every u16 code on the tape is below the number of words when Dict::take has swapped.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "By reading w-d:\n- The constructor gives each band code c == offsets.len()-1 and then pushes one offset.\n- assign_bottom asserts that the surviving nodes tile rows 0..m (out_scratch_flat.rs:1507, 1517), and sealing asserts it consumed the whole list (line 913). So every link of edges[..m] is written with a real code.\n- edited_length refuses at interval_rle.rs:629 when offsets.len() > stop, so a new code is <= stop-1 and fits u16. A reused code is one it pushed earlier in the same call.\n- A refusal restores the links before truncating offsets.\n- capture re-checks words <= stop, so the sentinel is never a real code. The chase refuses unless it visited exactly m links (out_tail_tour.rs:1672, 1801).\n\nBy running: hard asserts of this at capture and on every page, in audit copies of d and dc under AddressSanitizer. 1,860 damaged copies (bit flips, cuts, insertions, noise, origPtr bits, symbol-map bits) gave thousands of captures and spelled programs, with 0 assertion failures and 0 sanitizer reports (check/dsafe/go.log)."
+   },
+   {
+    "claim": "The SAFETY comment in spell_program_page says 'Program::capture verified every code'. No code is verified there.",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "w-d/src/open/out_tail_tour.rs:947, and the precondition at line 929. program.rs capture (lines 45-88) checks only the word count, the length and the page count. record and chase_pages never compare a code with the word count, and Dict::take sees no codes. The bound is true, but it comes from the constructor and edited_length. spell_program_page and Program::finish are safe functions, so given a page or scratch buffer that is not the capture's own they would read past offs. The shipped code relied on the same unstated argument.",
+    "fix": "Replace the comment with the real chain: all m links are wired with codes below the word count or rewritten by edited_length with an existing word's code; the tape is recorded from those links and the dictionary taken in the same capture; the caller passes back the same unmodified scratch or frames; and reset() makes len 0 for anything else. Alternatively, make it literally true with a maximum over the links' codes in capture."
+   },
+   {
+    "claim": "The B5 comment on spell_dict_body does not state the loop invariant that keeps short words after a long word in bounds.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "out_tail_tour.rs, spell_dict_body: the doc gives the entry bound d + (cnt - start_wi)*INLINE <= limit. It never says that each step preserves it, or that the long-word check end + (cnt - wi - 1)*INLINE > limit is the same invariant re-established. The bound itself is correct. My random test compares spell_program_page with a reference, using exact boxes, dictionaries of up to 700-byte words and rooms from too short to ample. Under Miri with +avx2 it ran 480 calls through both loops; natively under AddressSanitizer it ran 480,000 calls (355,969 fit, 124,031 refused). All passed.",
+    "fix": "Add one line: at the loop head, dst + INLINE * (codes left) <= limit; a short word writes INLINE and advances at most INLINE; a long word is copied only if the bound still holds after it, otherwise it is returned unwritten."
+   },
+   {
+    "claim": "A program cannot be spelled with another block's dictionary after a refusal, a retry, an early return or a reset, in the routes that exist.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Program::len is set only after take succeeds (program.rs:80-81). contiguous.rs resets it to 0 before any capture of a new block and uses the program only when len != 0. A failed read ends the whole attempt before the reset matters.\n\nForced refusals in audit copies of d and dc, at three points: after edited_length, inside take (after the tape is recorded), and in the middle of the edits. Example, d on s1400.bz2 with take refusing every 2nd call: 76 captures reached take, 38 programs were spelled, and the hash 3d3461fa7bc92e2b equals r_stock's. All 14 whole-file forced runs matched, and an assert that the spelled length equals the tape's length never fired."
+   },
+   {
+    "claim": "That safety depends on the caller calling reset(). capture itself leaves the old len in place, so take returning None after record leaves a new tape, an old dictionary and a non-zero len.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "By reading: program.rs:78 records, line 80 can return None, and nothing before line 81 clears self.len. It is the same in w-dc program.rs tape(). In the shipped code nothing could fail after record, so this state is new. It is unreachable today because contiguous.rs always resets first and take cannot fail for any block the edit accepts.",
+    "fix": "Set self.len = 0 as the first statement of capture (and of tape() in df and dc)."
+   },
+   {
+    "claim": "u32 offsets cannot wrap before Dict::take's u32 check.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Construction: each new word adds no more than its width*length to raw_mass, a usize, and edited_length refuses unless raw_mass == n <= 900,000 (interval_rle.rs:395). Edits: at most 4,095 hits (line 560), each from a word of at most n bytes, with total growth of at most n. So all edited bytes are at most 4096*900,000 = 3.69e9, below 2^32, even with no assumption about rows; with distinct rows the total is about 3n. The largest dictionary seen in the runs was 45,725 bytes. Dict::take's test is also complete on its own: offsets that never fall and end at a true length below 2^32 cannot have wrapped."
+   },
+   {
+    "claim": "rle_meta.valid is never stale or wrong where words() reads it, so the code-width check uses the right vector.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "In all four trees the only 'valid = true' is at the end of induced_out_scratch_flat_with (w-d out_scratch_flat.rs:915, w-db and w-dc line 976), in a call that built offsets. finish resets it for every block (open.rs:1108), and construct_ranks resets it inside induced_rank_edges or induced_position_edges before words() is called. A failed build resets it and refills lens. The b2-based trees clear 'enabled' before the wiring but not 'valid', so words() stays right there. A panic could leave 'enabled' set, but contiguous.rs then fails the attempt and drops the decoder."
+   },
+   {
+    "claim": "Dict::take's 'falls' check and end check establish the invariant the unsafe body needs.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Non-decreasing offsets whose last entry equals bytes.len() give offs[c] <= offs[c+1] <= the end for every c, and the 16 zero bytes are appended after that. An empty offsets vector is refused because last() is None. The check matters: a falling pair would make len wrap, and ld+len could wrap past the limit test. The fields are visible to the child module program, but only take writes them."
+   },
+   {
+    "claim": "The requested tests pass in w-d, but the 'interval_rle' filter matches no test.",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "Miri (nightly, default MIRIFLAGS): miri_dictionary 1 passed (94.69s), a_dictionary 1 passed, miri_spell 2 passed.\nRelease with debug-assertions and overflow-checks: 'program' 6 passed and 1 ignored (needs the x4 corpus); 'interval_rle' '0 passed; 361 filtered out'; 'direct_spell' 8 passed.\nLogs: check/dsafe/miri.log and unit.log.\nThe repository's Miri test never takes the AVX2 loop, because it passes avx2 = !cfg!(miri) && ...; I covered that with -Ctarget-feature=+avx2 in my copy. No unit test covers the new 512-entry reuse table directly. It was exercised end to end: 550 of 1,022 edits reused a word on w0.raw.bz2.",
+    "fix": "Add a unit test of edited_length under a name containing interval_rle: reuse of a long word, rollback after a reuse, and words == stop."
+   }
+  ],
+  "untested": "- w-db and w-df were only read, not run with the audit asserts; w-dc, which contains both changes, was.\n- The full library test suite was not run on any tree, and Miri was run only on w-d and on my copy of it.\n- No input brought the word count near the 65,535 limit or the hit count near 4,096 (the most words seen was 3,802), so those limits rest on reading. The mid-edit rollback was reached only by forced refusals and ordinary declines.\n- 32-bit and big-endian targets, builds with non-default features, and CPUs without AVX2 were not run; the portable loop ran only in unit tests.\n- That the eliminator keeps the same nodes in both of its lists is existing code. I relied on its asserts and my runtime checks, not on a proof.\n- The damaged inputs were random, not guided by coverage."
+ },
+ {
+  "verdict": "holds",
+  "summary": "I found no input where d, db, df or dc differs from stock in bytes, error value, accept/refuse, or in whether the direct path itself finished the file. That covers 24,432 comparisons with debug assertions and overflow checks on, with no panic, plus 112 of 112 identical release-binary comparisons on 14 files. The runs reached what this change could break:\n- millions of reused edited words\n- forced collisions and evictions in the 512-entry table\n- edited words of 15, 16 and 17 bytes\n- refusals after thousands of reuses, with the rollback checked against a snapshot each time\n\nThe word limit is applied at the same point as in stock. In real blocks the found-run cap (4,096) keeps it almost out of reach, so reuse accepted no extra natural block in any run. When I forced a low limit, the new arms accepted blocks stock refuses, and the output was the same.\n\nThis applies to the committed heads: d 57ddf70, db 08c99e1, df 8e7f9d1, dc 10a4deb. The w-d and w-db working trees were edited at 00:01 UTC on 27 December, after I built. The w-d edit is comments plus `self.len = 0` at the top of `capture`; I did not open the w-db one. Neither is covered.",
+  "findings": [
+   {
+    "claim": "Output, error value, accept/refuse and direct-or-fallback are the same as stock for d, db, df and dc.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Harness: /tmp/claude-0/s/453378708451/scratchpad/check/dexact (run2; results in o.*). Every mode ended 'bad 0 fallback-differs 0' with no PANIC line. Decodes per mode: plain 64, foul 7616 + 288 + 1280, craft (checksums repaired) 6288 + 800, dmg 3280 + 400, serial and decode_parallel 4416. Worker counts were 1, 2, 3, 4 and 10. The fallback flag matters because a wrong program would fail its CRC and be hidden by the fallback path; it never differed."
+   },
+   {
+    "claim": "Release binaries on damaged copies match stock.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "rel.sh / rel.txt: d_<arm> with 60 damaged copies each, plus r_<arm>, on 14 files at 10 and 2 workers for the four arms. 112 lines read 'same' and none 'DIFFERS'. Files: runs4, runs-few, recs, long-words-l1, wiki-l1, edge-65536, few-distinct, len-16, many-distinct, rep-edits, l1-mix, a-L10-r65, o-1-n870-L60-h3500, j0 (18+ streams)."
+   },
+   {
+    "claim": "The 512-entry reuse table is exact under collisions, including a word equal to one already evicted.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "I masked the table index to 1, 2 or 8 slots in three quarters of the foul, craft, dmg and serial iterations. In o.foul alone, arm d had 1,838,056 reuses, 35,397 evictions and 3,297 words made again after eviction, with no difference. By reading, interval_rle.rs edited_length compares the full word before reuse, so a hash match alone never selects a word. Slot value 0 is safe as 'empty' because new codes are at least 256."
+   },
+   {
+    "claim": "The rollback in edited_length is right after some words were reused.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "I added a snapshot of edges[..m], offsets and spelling, with an assert on every refusal. In o.foul, arm d had 252 natural 'more than twice the block' refusals after reuse and 187 word-limit refusals after reuse under a lowered limit; the assert never fired. Files such as s/o-1-n870-L100-h3500.bz2 refuse after 3,214 reuses with no forcing. Stock refuses at the same row there (3,316 edited words counted in both). By reading, `revert` holds one entry per edited row whether or not its word was reused, and the truncations cover only words appended in this call."
+   },
+   {
+    "claim": "The limit on the number of words is applied where stock applies it. Reuse can in principle accept more blocks, and that is harmless.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "`offsets.len() > stop` is the same test as stock's `lens.len() >= stop`, and it runs before each row in both. Stock's word-limit refusal (reason 4) never fired without forcing: none in o.plain, o.craft, o.dmg, o.serial, o.craftj or o.dmgj. The reason is that at most 4,095 rows are edited, and for m >= 65,536 the constructor must have words-1 <= 2^31>>bits. At bits=19 that leaves at most 4,097 + 4,095 words against a limit of 8,191, so only one extreme corner can refuse. With m < 65,536 the limit is 65,535. With the same lowered limit in stock and the new arms (one foul iteration in four), the new arms accept more and the output is identical. Codes stay below `stop`, which I also asserted. Extra work is linear, since the words of all rows total n bytes and the edited total is capped at 2n."
+   },
+   {
+    "claim": "Words of 0, 15, 16 and 17 bytes and longer, pages near the end of the output, and 65,535-word dictionaries are spelled exactly.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Direct probe of Dict::take plus spell_program_page against a naive speller, AVX2 and portable: 184,000 calls over random dictionaries (one in 50 with 65,535 words), room 0, 1-16, 15, 16 or more. None were wrong, no guard byte past the slice was touched, and outputs 1-40 bytes too short were always refused. Through real blocks, o.foul arm d edited words to 15 bytes 31,134 times, 16 bytes 43,166, 17 bytes 50,282 and 0 bytes 29,449."
+   },
+   {
+    "claim": "No reader uses the old lens/inline16 for an offsets-form block, or stale vectors handed back by Dict::take.",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "With fouling on, I emptied lens and inline16 whenever begin_offsets ran, and filled the vectors swapped back by take with garbage. There was no panic or difference. By reading, rle_meta.reset() runs before each program build (open.rs construct_capped; out_scratch_flat.rs induced_rank_edges), so Kernel::words() cannot see a `valid` left from an earlier block."
+   }
+  ],
+  "untested": "- Edits made to the w-d and w-db working trees at 00:01 UTC on 27 December, after my build. The w-d edit adds comments and `self.len = 0` at the start of capture. I did not open the w-db edit.\n- A real block whose dictionary comes near 65,535 words. The largest seen were 10,526 words in stock and 8,329 in the new arms, both on damaged input. Sizes up to 65,535 were covered only by the direct dictionary probe, and the limit only by lowering it.\n- The single natural corner where the word limit could fire (bits=19, 4,097 words before editing, 4,095 edited rows) was worked out by reading, not built.\n- Two different long words with the same full edit_hash were not confirmed to occur; collisions were forced by masking the table index.\n- Library tests, Miri, non-default features (including builds without spell-inline-long), non-x86 targets and timing. Safety of the unsafe loop was exercised only through debug assertions and guard bytes, not a sanitizer."
+ }
+]

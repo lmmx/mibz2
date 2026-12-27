@@ -1,0 +1,8 @@
+wiki9  d   less stock Ir     +4003 Dr    +63763 Dw     -4786 D1mr     -2586 D1mw      -327 DLmr       -21 DLmw      -797 Bcm      -604   (base Ir 10645331)
+wiki9  db  less b2    Ir    -21131 Dr    +65517 Dw     -7080 D1mr     -2458 D1mw      -394 DLmr       -24 DLmw      -742 Bcm      -763   (base Ir 10464381)
+wiki9  df  less fp    Ir     +8808 Dr    +64677 Dw     -4796 D1mr     -2442 D1mw      -398 DLmr       -28 DLmw      -757 Bcm      -826   (base Ir 10589724)
+wiki9  dc  less fpb   Ir     -5548 Dr    +70027 Dw     -8305 D1mr     -2236 D1mw      -412 DLmr       -10 DLmw      -697 Bcm      -708   (base Ir 10376572)
+s1400  d   less stock Ir    +52186 Dr   +120670 Dw     -1774 D1mr     -3506 D1mw      -321 DLmr      -207 DLmw      -398 Bcm      -195   (base Ir 14787355)
+s1400  db  less b2    Ir    +31222 Dr   +121224 Dw     -7761 D1mr     -3216 D1mw      -456 DLmr      -148 DLmw      -416 Bcm      -287   (base Ir 14623373)
+s1400  df  less fp    Ir    +56852 Dr   +119700 Dw     -3550 D1mr     -3367 D1mw      -387 DLmr      -100 DLmw      -540 Bcm      -483   (base Ir 14652786)
+s1400  dc  less fpb   Ir    +43591 Dr   +124319 Dw     -9335 D1mr     -3134 D1mw      -454 DLmr       -74 DLmw      -471 Bcm      -275   (base Ir 14463064)
