@@ -17,6 +17,8 @@
 #
 # `name_turns` returns in rax why it stopped: 8 after the turn that reached the end of the pairs, else what the lane says (lanes.s: 4 its
 # guard, 0 an entry that is not for the loop). `Turns` then has the lane, exact to the bit, and the first pair and log entry not done.
+#
+# No block with a symbol 256 comes here (`made_beside` in dense.rs), so neither loop has the way for it.
 
 # Literal `i` of a turn: `append`'s `literal`, its width's word at `w` from `slots`. The list step is over before the carry is tested, and
 # nothing after the test is done.
@@ -69,7 +71,7 @@
     jmp     \p\()left
 .endm
 .macro RARER k, done, p
-    ODD     r8, r9, r10, r11, r14, \p\()a\k, 16, 0, \p\()a\k\()_out
+    ODD     r8, r9, r10, r11, r14, \p\()a\k, 16, 0, \p\()a\k\()_out, , 0
     RARE    \k, \done, \p
 .endm
 
@@ -271,7 +273,7 @@
     RUNEND  r8, r9, r10, r11, rsi, \p\()g\k, 16, 0, \p\()gout, , 64
 .endr
     RUNEND  r8, r9, r10, r11, rsi, \p\()g3, 16, 0, \p\()gout, \p\()gtop, 64
-    ODD     r8, r9, r10, r11, rsi, \p\()g3, 16, 0, \p\()gout, \p\()gtop
+    ODD     r8, r9, r10, r11, rsi, \p\()g3, 16, 0, \p\()gout, \p\()gtop, 0
 \p\()gout:
     mov     rbx, qword ptr [rsp]
     GIVE    r8, r9, r10, r11, rsi, 16, 0

@@ -25,10 +25,11 @@
 //!    `dense::end_pairs` puts literals of no width behind a batch's last. None of it says that the block is sound, and nothing here takes
 //!    it to be.
 //! 3. A turn begins at a pair below `end` and reads 16; it writes as many entries of the log. `end_pairs` and `PAST` have both.
-//! 4. The two halves write to different places: the lane to the symbols, the places of symbol 256 and its own `Regs`; the literals to
-//!    `State` and the queues. A block with a symbol 256 in its alphabet is not read here (`dense::beside`).
-//! 5. `far` is called with the stack as its convention wants it, and with every register of the lane kept. It never unwinds: a panic in an
-//!    `extern "sysv64"` function ends the program.
+//! 4. The two halves write to different places: the lane to the symbols and its own `Regs`, the literals to `State` and the queues. A block
+//!    with a symbol 256 in its alphabet is not read here (`dense::beside`). These loops have no way for that symbol: they would leave it to
+//!    `meet`, as they leave what no code is.
+//! 5. `far` is called with the stack as its convention wants it, and with every register of the lane kept. It never unwinds: what it holds
+//!    while it runs ends the program when a panic drops it. (The compiler does that for an `extern "sysv64"` function only from 1.81 on.)
 use super::lanes::{run, End, Lane, Regs, GUARD};
 
 /// Its mangled name makes this file's names in assembly, as `lanes::HERE` does that file's
@@ -216,12 +217,15 @@ unsafe fn solo(lane: &mut Lane, n: usize) {
     };
     // SAFETY: the caller's; the goal is only compared with
     let why = unsafe { goal_loop()(&mut g) };
+    #[cfg(test)]
+    seen::alone(why);
     lane.r = g.lane;
     // (at the goal it stands as it does at its guard: exact, and to be set up again)
     lane.meet(why == GUARD || why == DONE);
 }
 
-/// Why turns were left on this thread, and with how many of a turn's literals done; and the symbols that they have read
+/// Why turns were left on this thread, and with how many of a turn's literals done; the symbols that they have read; why the lane alone
+/// stopped; and calls of `far`
 #[cfg(test)]
 pub(super) mod seen {
     use std::cell::Cell;
@@ -229,6 +233,8 @@ pub(super) mod seen {
     thread_local! {
         static AT: [Cell<[usize; 16]>; 9] = const { [const { Cell::new([0; 16]) }; 9] };
         static READ: Cell<usize> = const { Cell::new(0) };
+        static ALONE: Cell<[usize; 9]> = const { Cell::new([0; 9]) };
+        static FAR: Cell<usize> = const { Cell::new(usize::MAX) };
     }
 
     pub(super) fn note(why: u64, literals: usize) {
@@ -241,6 +247,31 @@ pub(super) mod seen {
 
     pub(super) fn read(symbols: usize) {
         READ.with(|r| r.set(r.get() + symbols));
+    }
+
+    pub(super) fn alone(why: u64) {
+        ALONE.with(|a| {
+            let mut x = a.get();
+            x[why as usize] += 1;
+            a.set(x);
+        });
+    }
+
+    /// How often the lane alone stopped for each reason, since it was last asked
+    pub(in crate::joined) fn alones() -> [usize; 9] {
+        ALONE.with(Cell::take)
+    }
+
+    /// `far` has been called: a panic, if one is due
+    pub(in crate::joined) fn far() {
+        let left = FAR.get();
+        FAR.set(left.wrapping_sub(1));
+        assert!(left != 0, "a panic below the assembly");
+    }
+
+    /// The call of `far` after `n` more is to panic
+    pub(in crate::joined) fn panic_after(n: usize) {
+        FAR.set(n);
     }
 
     /// The symbols, since it was last asked

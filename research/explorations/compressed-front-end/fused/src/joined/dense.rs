@@ -325,6 +325,18 @@ impl Dense {
             && !matches!(self.way, Way::Apart | Way::Plain)
     }
 
+    /// (test only) whether chunks ran out for the last block
+    #[cfg(test)]
+    pub(super) fn spent(&self) -> bool {
+        self.st.failed
+    }
+
+    /// (test only) the slots of the last block
+    #[cfg(test)]
+    pub(super) fn slots(&self) -> usize {
+        self.st.count
+    }
+
     /// The caller's buffers for the kernel's own, and back
     /// (their room, and that `out` keeps its length, are as they are for the shipped front)
     fn swap(&mut self, r: &mut Ranks, out: &mut Vec<u8>) {
@@ -1742,6 +1754,15 @@ unsafe fn append<const SLOTS: usize>(st: *mut State, q: *mut u8, from: usize, n:
     _mm256_store_si256(addr_of_mut!((*st).v).cast(), v);
 }
 
+/// Ends the program when it is dropped. `far` holds one until it returns, so only a panic drops it
+struct Unwinds;
+
+impl Drop for Unwinds {
+    fn drop(&mut self) {
+        std::process::abort();
+    }
+}
+
 /// What `far` returns, in two registers
 #[repr(C)]
 pub(super) struct Placed {
@@ -1753,6 +1774,10 @@ pub(super) struct Placed {
 /// of no slot (`k` is 32) with a rank past 95. Its ranks are stored; its slot, and the slot's cursor after it, are returned, for the turn
 /// to keep. What `append` does after its loop, for 32 slots
 ///
+/// It never unwinds, since only the assembly is above it: a panic ends the program. From 1.81 on the compiler sees to that in every such
+/// function; before, the panic would go on through the assembly. None is known to be possible here or in `grow`: a slot is below 32, a
+/// chunk below `in_out`, which is `CHUNKS` at most, a byte indexes 256 entries, and no sum of a cursor leaves 32 bits.
+///
 /// # Safety
 /// Only `DEEP` of `fused.s` calls it, as `append` would come to it: `slots` is `State::slots`, `q` the queues' buffer less `LEAD` ranks,
 /// `pair` the literal's; `P` and the next ranks are in `State`.
@@ -1763,11 +1788,15 @@ pub(super) unsafe extern "sysv64" fn far(
     k: u64,
     pair: *const u16,
 ) -> Placed {
+    let unwinds = Unwinds;
+    #[cfg(test)]
+    super::fused::seen::far();
     let st = slots.byte_sub(offset_of!(State, slots)).cast::<State>();
     let q = q.wrapping_add(2 * LEAD as usize);
     let (w, r) = (u32::from(*pair & 0xFF), usize::from(*pair >> 8));
     let v = _mm256_load_si256(addr_of!((*st).v).cast());
     let mut slot = k as u32 as usize;
+    let mut fits = None;
     if slot >= 32 {
         // as in `append`: every slot has gone one place down the list, unless the rank is a negative byte
         let at = addr_of_mut!((*st).p).cast::<__m256i>();
@@ -1780,14 +1809,16 @@ pub(super) unsafe extern "sysv64" fn far(
         let c = *slots.add(slot);
         _mm256_storeu_si256(q.add(2 * (c - LEAD) as usize).cast(), v);
         if (c & (STRIDE - 1)) + w < STRIDE {
-            return Placed {
-                cursor: u64::from(c + w),
-                slot: slot as u64,
-            };
+            fits = Some(c + w);
         }
     }
+    let cursor = match fits {
+        Some(c) => c,
+        None => grow(st, q, slot, w, &v),
+    };
+    std::mem::forget(unwinds);
     Placed {
-        cursor: grow(st, q, slot, w, &v).into(),
+        cursor: cursor.into(),
         slot: slot as u64,
     }
 }

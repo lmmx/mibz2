@@ -32,3 +32,15 @@ The forecast's +1.5% for one worker is missed, though not the rule: the +3.4% ar
 
 **With several workers** what a run holds depends on which of them find a block. Two figures are given for each file: the medians and highest of runs in turn, as the frozen rule asks, and the same with every thread made to wait some milliseconds behind each large request and before it gives one back, so that all hold what they hold at once: the schedule's worst and not its chance.
 **The verdict is by the frozen procedure where it can tell the two programs apart.** Where it stops the candidate but also stops shipped against shipped on that file, that is said, both figures are given, and Louis decides; it does not count as passed.
+
+## 3. With the strip constructor b2v9 and the page speller LB64 (first joined tree, 27 December)
+
+Measured together, not added. Thousands of model cycles a full block, three warm-ups, the sample's 15 pairs of Wikidata and 17 of h06:
+
+| | shipped | fused | b2v9 | b2v9 on fused | LB64 | LB64 on fused |
+|---|---:|---:|---:|---:|---:|---:|
+| Wikidata | 4,060 | 3,301 | 3,934 | **3,158** | 3,920 | **3,137** |
+| h06 | 6,462 | 5,183 | 6,348 | **5,050** | 6,350 | **5,049** |
+
+`J-protocol.md` forecast an interaction under 10. It is **+18 and +19 with b2v9, +24 and +20 with LB64**: that line is missed, in the pleasant direction, and it is **not a gain to be counted**. It lies in the constructor, which reads the same bytes in every arm, and has 71 thousand
+instructions a block fewer with the same mispredictions and misses: in the b2v9 program the compiler puts the constructor's loop inside `try_program_ranks`, in b2v9 on fused it leaves it a function of its own (`construct_ranks`). A compiler's choice that any other change can turn round. By the model the two do not get in each other's way; the figures in the table hold for these programs and no others.

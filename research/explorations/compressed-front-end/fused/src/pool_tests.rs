@@ -78,6 +78,56 @@ fn blocks_for_either_reader_in_every_order() {
     decodes(&raw, &enc, &bits, kinds);
 }
 
+/// Records of a few kinds with two numbers in each: blocks with runs enough for the front that is made beside the lane
+fn records(rng: &mut Rng, len: usize) -> Vec<u8> {
+    let kinds: Vec<_> = (0..50)
+        .map(|_| {
+            let n = 30 + rng.below(40);
+            noise(rng, n, 26)
+        })
+        .collect();
+    let mut out = Vec::new();
+    while out.len() < len {
+        out.extend(&kinds[rng.below(50)]);
+        out.extend(format!("{} {}\n", rng.below(3_000), rng.below(70)).bytes());
+    }
+    out.truncate(len);
+    out
+}
+
+/// The pool gives the reader the places in which it later asks for the front, so that each is made once: the first of a file's level after the
+/// lane, for the queues' buffer has to grow for it, and all others beside it
+#[test]
+fn fronts_are_made_beside_the_lane_and_handed_over() {
+    let mut rng = Rng(77);
+    for (level, blocks) in [("-9", 4), ("-2", 5)] {
+        let (mut raw, mut enc) = (Vec::new(), Vec::new());
+        for _ in 0..blocks {
+            // (a stream each, nearly as much as a block holds)
+            let part = records(&mut rng, 95_000 * usize::from(level.as_bytes()[1] - b'0'));
+            enc.extend(bzip2(&part, level));
+            raw.extend(part);
+        }
+        let bits = block_magics(&enc, 1);
+        assert_eq!(bits.len(), blocks);
+        let mut dst = vec![0; raw.len()];
+        let mut decode = Decode::new(&enc, &bits, 1).unwrap();
+        assert!(decode
+            .epoch(State::fresh(blocks).rebind(&mut dst))
+            .is_some_and(|st| st.need == 0));
+        assert!(dst == raw, "{level}");
+        #[cfg(all(
+            feature = "front-ranks",
+            target_arch = "x86_64",
+            target_pointer_width = "64",
+            target_os = "linux"
+        ))]
+        if let Some(front) = &decode.decoders[0].joined {
+            assert_eq!(front.handed, blocks - 1, "{level}");
+        }
+    }
+}
+
 /// An epoch that ends for want of room keeps every plan
 #[test]
 fn an_epoch_that_ends_for_want_of_room() {
@@ -177,7 +227,7 @@ fn each_block_has_its_reader_and_a_worker_one_readers_tables() {
             (899_900, all),
         ],
         [(300, few), (5_000, all), (300, few), (100_000, few)],
-        [(600_000, few), (5_000, all), (700_000, few), (300, all)],
+        [(600_000, few), (5_000, all), (700_000, few), (5_000, all)],
     ] {
         let parts = blocks.map(|(len, kinds)| noise(&mut rng, len, kinds));
         let enc: Vec<u8> = parts.iter().flat_map(|p| bzip2(p, "-9")).collect();

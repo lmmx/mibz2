@@ -56,9 +56,11 @@ pub(crate) struct Front {
     dense: Dense,
     /// the last block read, if its front was made with it and has not been asked for
     made: Option<Made>,
-    /// (test only) blocks whose front was begun with the lane
+    /// (test only) blocks whose front was begun with the lane, and those whose front `front` handed over
     #[cfg(test)]
     pub(super) begun: usize,
+    #[cfg(test)]
+    pub(crate) handed: usize,
 }
 
 impl Front {
@@ -80,6 +82,8 @@ impl Front {
             made: None,
             #[cfg(test)]
             begun: 0,
+            #[cfg(test)]
+            handed: 0,
         })
     }
 
@@ -182,6 +186,10 @@ impl Front {
         let rows = match made {
             Some(m) if m.of == Of::new(b, r, out) => {
                 tally!(Beside);
+                #[cfg(test)]
+                {
+                    self.handed += 1;
+                }
                 Some(m.rows)
             }
             // SAFETY: the features `attempt` is compiled for were found when `self` was made, and the block is admitted
@@ -206,6 +214,18 @@ impl Front {
     #[cfg(test)]
     pub(super) fn has_made(&self) -> bool {
         self.made.is_some()
+    }
+
+    /// (test only) whether chunks ran out for the last front that was begun
+    #[cfg(test)]
+    pub(super) fn spent(&self) -> bool {
+        self.dense.spent()
+    }
+
+    /// (test only) the slots that it ended with
+    #[cfg(test)]
+    pub(super) fn slots(&self) -> usize {
+        self.dense.slots()
     }
 
     /// (test only) the ways of the dense front that few blocks ask for, for every block

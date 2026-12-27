@@ -1,0 +1,15 @@
+{
+  "basis": "Priced traces of whole blocks (../../prices/P-fused.md and Q-fused-build.md), fitted from the sample to the file: 740 thousand cycles a full block, 0.0185 ms a thousand, three quarters of the difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
+  "fused/stock": [
+    0.918,
+    0.918
+  ],
+  "range fused/stock, half to all of it carried": [
+    0.946,
+    0.891
+  ],
+  "h06 fused/stock": [
+    0.914,
+    0.914
+  ]
+}

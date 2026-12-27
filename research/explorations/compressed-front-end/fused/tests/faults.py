@@ -3,7 +3,8 @@
 
 usage: faults.py TREE WORK [NUMBER..]    (number 0: none is planted, and all tests must pass)
 
-A fault is a name, a file under src, and one or more (old, new)."""
+A fault is a name, a file under src, and one or more (old, new). Two that were tried change no answer and no test sees them: the solo lane's goal compared with a
+run's end, and a bad block that looks ended to the front, which `made_beside` asks about again."""
 import os
 import pathlib
 import re
@@ -66,7 +67,37 @@ FAULTS = [
     ("the lane does not move by a turn", FUSED, ("            lane.r = t.lane;\n            // SAFETY: both", "            // SAFETY: both")),
     ("room one byte short", DENSE, ("self.need(max_len, out.is_empty()) <= out.len()", "self.need(max_len, out.is_empty()) <= out.len() + 1")),
     ("strips that grow to twice their size", DENSE, (".reserve_exact(3 * (max_len", ".reserve(3 * (max_len")),
+    # what the two checkers of the loop planted and the tests of then did not notice
+    ("a panic below the assembly is not stopped", DENSE, ("        std::process::abort();\n", "")),
+    ("one byte less behind the symbols", HEAD, ("groups * GROUP + SLACK + 8 + 7", "groups * GROUP + SLACK + 8 + 6")),
+    ("the guard reckons with 16 bits a symbol", LOOP, ("    lea     rax, [\\inp + rbx*4]", "    lea     rax, [\\inp + rbx*2]")),
+    ("one chunk too many handed out", DENSE, ("if s.chunks == s.in_out {", "if s.chunks > s.in_out {")),
+    ("a block that ran out of chunks is not refused", DENSE, ("if (*st).failed || many", "if many")),
+    ("a block that runs out of chunks is not marked", DENSE, ("        s.failed = true;\n        s.slots[k] = (c", "        s.slots[k] = (c")),
+    ("the mark of a block that ran out of chunks stays for the next", DENSE, ("    s.failed = false;\n", "")),
+    ("a literal past 95 with one rank too many for its chunk", DENSE, ("+ w < STRIDE {\n            fits =", "+ w <= STRIDE {\n            fits =")),
+    ("the record of a made front is not cleared when a block is read", FRONT, ("        self.made = None;\n        let trees", "        let trees")),
+    ("a made front is for any `Ranks`", FRONT, ("            ranks: std::ptr::from_ref(r) as usize,", "            ranks: std::ptr::from_ref(r) as usize & 0,")),
+    ("a made front is for any buffer of queues", FRONT, ("            queues: of(out),", "            queues: (0, out.len() & 0),")),
+    ("only blocks of the first level are made beside the lane", DENSE, ("            || b.max_len > MAX_ROWS\n            || b.most", "            || b.max_len > 100_000\n            || b.most")),
+    ("the pool gives `read` another buffer than it asks `front` with", POOL, ("                    queues: &mut self.scratch.rle,", "                    queues: &mut self.scratch.ll,")),
+    ("ranks of 32 to 63 are not counted", TURNS, ("    adc     dword ptr [rsi + \\deep], 0\n", "")),
+    ("ranks of 32 to 63 are counted from the block's start", DENSE, ("let deep = ((*st).deep - deep0) as usize;", "let deep = ((*st).deep) as usize;")),
+    ("the lane alone does not look at its guard", LOOP, ("    ja      \\name\\()_guard\n", "")),
+    ("a block of all 256 byte values is made beside the lane", DENSE, ("if !(3..=256).contains(&b.eob)", "if !(3..=257).contains(&b.eob)")),
+    # (its text is made from the tree's own: `long_code`)
+    ("no refill after a long code in lookup 11 of a turn", TURNS),
 ]
+
+
+def long_code(tree):
+    """A second ODD with a later limit, which lookup 11 of a turn takes"""
+    loop, turns = ((tree / "src" / f).read_text() for f in (LOOP, TURNS))
+    odd = loop[loop.index(".macro ODD buf"):]
+    odd = odd[:odd.index(".endm") + 6].replace(".macro ODD", ".macro ODDX").replace("cmp     ebp, 64 + 17", "cmp     ebp, 64 + 20")
+    call = next(x for x in turns.splitlines(True) if x.startswith("    ODD ") and "\\k" in x)
+    rare, purge = "# Its rare ways. They return behind it", '".purgem FUSED",'
+    return [(rare, odd + rare), (call, ".if \\k == 11\n" + call.replace("ODD ", "ODDX ") + ".else\n" + call + ".endif\n"), (purge, purge + ' ".purgem ODDX",', FUSED)]
 
 
 def main():
@@ -79,17 +110,19 @@ def main():
     for number, (name, file, *changes) in enumerate(FAULTS):
         if number not in only:
             continue
-        if file:
-            p = copy / "src" / file
-            sound = s = p.read_text()
-            places = [sound.count(old) for old, _ in changes]
-            for old, new in changes:
-                s = s.replace(old, new)
-            if any(n != 1 for n in places):
-                print(f"{number:2} {name}: NOT PLANTED, places {places}", flush=True)
-                bad += 1
-                continue
-            p.write_text(s)
+        sound, places = {}, []
+        for old, new, *other in changes or (long_code(tree) if file else []):
+            p = copy / "src" / (other[0] if other else file)
+            s = p.read_text()
+            sound.setdefault(p, s)
+            places.append(s.count(old))
+            p.write_text(s.replace(old, new))
+        if any(n != 1 for n in places):
+            print(f"{number:2} {name}: NOT PLANTED, places {places}", flush=True)
+            bad += 1
+            for p, s in sound.items():
+                p.write_text(s)
+            continue
         # (built first, so that the limit is on the tests alone)
         b = subprocess.run(["nice", *run, "--no-run"], cwd=copy, env=env, capture_output=True, text=True)
         r = b if b.returncode else subprocess.run(["nice", "timeout", "-k", "5", "240", *run, "--", "joined::", "pool_tests::", "--test-threads", "2"], cwd=copy, env=env,
@@ -102,8 +135,8 @@ def main():
         bad += not ok
         said = "does not compile " + b.stderr[-400:] if b.returncode else "waits for ever" if r.returncode == 124 else f"killed; failed: {', '.join(failed)}" if killed else f"{len(ran)} ran, failed: {', '.join(failed) or 'none'}"
         print(f"{number:2} {name}: {'as wanted' if ok else 'NOT CAUGHT' if file else 'NOT AS WANTED'}: {said}", flush=True)
-        if file:
-            p.write_text(sound)
+        for p, s in sound.items():
+            p.write_text(s)
     sys.exit(bool(bad))
 
 

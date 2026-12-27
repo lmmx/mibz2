@@ -80,6 +80,8 @@ here! {
     mod layout;
     mod quick;
     #[cfg(test)]
+    mod closed;
+    #[cfg(test)]
     mod made;
     #[cfg(test)]
     mod tests;

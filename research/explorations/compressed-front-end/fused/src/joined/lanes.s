@@ -148,7 +148,8 @@
 
 # The lane stands still: a code over ten bits (one symbol, by the second level), or something that is not for this loop.
 # In: eax the entry's data, rbx where the next symbol goes (from stop).
-.macro ODD buf, acc, tab, stop, inp, name, fr, code, out, on
+# `wide`: with a way for symbol 256. Without it that symbol leaves the loop like an entry of no code, for `meet` to do.
+.macro ODD buf, acc, tab, stop, inp, name, fr, code, out, on, wide=1
 \name\()_odd:
     mov     rbp, \buf
     shl     rbp, 10
@@ -179,10 +180,13 @@
     REFILL  \buf, \acc, \inp, \fr
     jmp     \name\()_full
 \name\()_look:
+.if \wide
     shr     eax, 8
     jnz     \name\()_256
+.endif
     mov     eax, \code
     jmp     \out
+.if \wide
 \name\()_256:                           # symbol 256, eax its bits: a stand-in stored, and where it stands noted
     shlx    \buf, \buf, rax
     lea     \acc, [\acc + rax + 64]
@@ -193,6 +197,7 @@
     mov     qword ptr [rsp + \fr + 40], rbp
     xor     eax, eax
     jmp     \name\()_long
+.endif
 .endm
 
 # A lane from the `Regs` at rbx + at, and back to them

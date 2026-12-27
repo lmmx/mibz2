@@ -488,7 +488,13 @@ fn rows_of(syms: &[u16]) -> usize {
 
 /// `n` symbols, and some 90% of `most` rows, that the front takes if it takes their number: of 100 ranks `deep` are any of `kinds`, the
 /// others among the first twelve. A block has strips for most of its rows, since the constructor wants under one run for ten rows
-fn some_runs(rng: &mut Rng, kinds: usize, deep: usize, n: usize, most: usize) -> Vec<u16> {
+pub(super) fn some_runs(
+    rng: &mut Rng,
+    kinds: usize,
+    deep: usize,
+    n: usize,
+    most: usize,
+) -> Vec<u16> {
     // (a third of the symbols are literals)
     let strip = (5 * most * 27 / 10 / n).clamp(38, 6_000) - 18;
     widths(rng, kinds, deep, n, most, |rng| match rng.below(1_000) {
@@ -545,39 +551,53 @@ fn choice(rng: &mut Rng, tables: usize, groups: usize) -> Vec<usize> {
 }
 
 /// Two workers' scratch: one makes the front beside the lane, the other after it. And the shipped front's
-struct Pair {
+pub(super) struct Pair {
     k: Kernels,
+    level: u32,
     fronts: [Front; 2],
-    syms: [SymBuf; 2],
+    pub(super) syms: [SymBuf; 2],
+    /// whether chunks ran out for the last block that `check` had begun
+    pub(super) spent: bool,
     ranks: [Ranks; 3],
     queues: [Vec<u8>; 3],
 }
 
 impl Pair {
-    fn new(k: Kernels) -> Pair {
+    pub(super) fn new(k: Kernels) -> Pair {
+        Pair::of(k, 1)
+    }
+
+    /// For blocks of this level
+    pub(super) fn of(k: Kernels, level: u32) -> Pair {
         let mut fronts = [0, 1].map(|_| Front::new(k).expect("able"));
         fronts[1].dense_way(Way::Apart);
-        // (a buffer as a block of the first level leaves it, and nothing of it is right)
-        let queues = [0, 1, 2].map(|_| vec![0x5A; 100_016 + (1 << 19)]);
+        // (a buffer as a block of this level leaves it, and nothing of it is right)
+        let queues = [0, 1, 2].map(|_| vec![0x5A; 100_000 * level as usize + 16 + (1 << 19)]);
+        let syms = [0, 1].map(|_| SymBuf {
+            bytes: Vec::with_capacity(40_000),
+            ..SymBuf::default()
+        });
         Pair {
             k,
+            level,
             fronts,
-            syms: Default::default(),
+            syms,
+            spent: false,
             ranks: Default::default(),
             queues,
         }
     }
 
-    fn read(&mut self, i: usize, d: &[u8], level: u32) -> Result<Read, SymBuf> {
+    fn read(&mut self, i: usize, d: &[u8]) -> Result<Read, SymBuf> {
         let mut syms = std::mem::take(&mut self.syms[i]);
         // what is not written yet is no symbol of any alphabet here
         syms.bytes.clear();
-        syms.bytes.resize(syms.bytes.capacity().max(40_000), 0xFF);
+        syms.bytes.resize(syms.bytes.capacity(), 0xFF);
         let job = Job {
             data: d,
             bit: 0,
             until: 1 << 40,
-            level,
+            level: self.level,
         };
         let to = Place {
             queues: &mut self.queues[i],
@@ -586,11 +606,12 @@ impl Pair {
         self.fronts[i].read(job, syms, to)
     }
 
-    /// The block at the start of `d`, of the first level, read both ways and by the shipped reader; its fronts, and the shipped one.
+    /// The block at the start of `d` read both ways and by the shipped reader; its fronts, and the shipped one.
     /// Whether it was read; whether its front was made beside the lane; whether it was taken
-    fn check(&mut self, what: &str, d: &[u8]) -> [bool; 3] {
-        let want = shipped(d, 0, 1);
-        let got = [0, 1].map(|i| self.read(i, d, 1));
+    pub(super) fn check(&mut self, what: &str, d: &[u8]) -> [bool; 3] {
+        let want = shipped(d, 0, self.level);
+        let got = [0, 1].map(|i| self.read(i, d));
+        self.spent = self.fronts[0].spent();
         assert!(!self.fronts[1].has_made());
         let read = [0, 1].map(|i| same(&got[i], &want, what))[0];
         assert!(read || want.is_none(), "{what}: not taken");
@@ -628,7 +649,7 @@ impl Pair {
 }
 
 /// A block of these symbols and the end, with tables and selectors at random
-fn encoded(rng: &mut Rng, p: usize, kinds: usize, syms: &[u16]) -> Vec<u8> {
+pub(super) fn encoded(rng: &mut Rng, p: usize, kinds: usize, syms: &[u16]) -> Vec<u8> {
     let tables: Vec<_> = (0..2 + rng.below(5))
         .map(|_| {
             if rng.below(3) == 0 {
@@ -847,12 +868,6 @@ fn a_late_refusal_leaves_nothing_behind() {
     // (every case begins in the middle of a batch far behind the first)
     let with = |at: usize, put: &[u16]| [&syms[..at], put, &syms[at..]].concat();
     let literals = |n: usize| -> Vec<u16> { (0..n).map(|i| 2 + (i % 200) as u16).collect() };
-    let wide = |n: usize| -> Vec<u16> {
-        // literals of 16 rows of so many bytes in turn: retained rows without end
-        (0..n)
-            .flat_map(|_| [200, 0, 0, 0, 1].into_iter().take(5))
-            .collect()
-    };
     for (what, p, taken, s) in [
         ("a run of 21 digits", 0, false, with(9_000, &[0; 21])),
         ("a run of 22 digits", 0, false, with(9_000, &[1; 22])),
@@ -891,12 +906,6 @@ fn a_late_refusal_leaves_nothing_behind() {
         ),
         ("too many runs for the rows", 0, false, literals(9_000)),
         (
-            "no chunk left",
-            0,
-            false,
-            [&syms[..5_000], &wide(5_000)[..]].concat(),
-        ),
-        (
             "a run of 90 rows and nothing else",
             0,
             true,
@@ -911,8 +920,179 @@ fn a_late_refusal_leaves_nothing_behind() {
             "{what}: {made}, {took}"
         );
         assert_eq!(x.fronts[0].begun, begun + 1, "{what}: not begun");
+        assert!(!x.spent, "{what}: for want of a chunk");
         x.sound(what, &good);
     }
+}
+
+/// Two bytes in turn, of 16 rows each, where 250 bytes have a chunk: they want more than are left. The front beside the lane drops the
+/// block, and the one after the lane takes it, as the shipped one does. The next block has all chunks again
+#[test]
+fn chunks_run_out_beside_the_lane() {
+    let Some(k) = on() else { return };
+    let mut rng = Rng(0xc4a);
+    let mut x = Pair::new(k);
+    let syms = some_runs(&mut rng, 250, 5, 12_000, 100_000);
+    let good = encoded(&mut rng, 4_321, 250, &syms);
+    x.sound("first", &good);
+    for turns in [3_700, 4_300] {
+        let d = encoded(&mut rng, 77, 250, &in_turn(&syms[..4_100], turns));
+        let begun = x.fronts[0].begun;
+        let what = format!("{turns} times 16 rows");
+        assert_eq!(x.check(&what, &d), [true, false, true], "{what}");
+        assert!(x.fronts[0].begun == begun + 1 && x.spent, "{what}");
+        x.sound("the next", &good);
+    }
+}
+
+/// `head`, and `n` times 16 rows, of two bytes in turn
+pub(super) fn in_turn(head: &[u16], n: usize) -> Vec<u16> {
+    let two = [2, 0, 0, 0, 0].into_iter().cycle().take(5 * n);
+    head.iter().copied().chain(two).collect()
+}
+
+/// A literal of a rank past 95 is done by `far`, which asks itself whether its ranks fit the chunk
+#[test]
+fn a_literal_past_95_fills_its_chunk_to_the_last_place_and_one_more() {
+    let Some(k) = on() else { return };
+    let mut rng = Rng(0x95);
+    let mut x = Pair::new(k);
+    for last in 1..=16 {
+        // 97 bytes in turn, always the list's last. One of them has 1,009 - `last` ranks when `last` more come: a chunk has 1,008
+        let mut syms: Vec<u8> = Vec::new();
+        for visit in 0..64 {
+            let w = match visit {
+                0 => 17 - last,
+                63 => last,
+                _ => 16,
+            };
+            for i in 0..97 {
+                syms.push(97);
+                digits(&mut syms, if i == 0 { w - 1 } else { 0 });
+            }
+        }
+        // (more to read, so that the lane is at work all the while; and the rows that the constructor wants)
+        syms.extend((0..9_000).map(|i| 2 + (i * 7 % 90) as u8));
+        for _ in 0..12 {
+            syms.push(2);
+            digits(&mut syms, 5_000);
+        }
+        let syms: Vec<u16> = syms.iter().map(|&s| s.into()).collect();
+        x.sound(&format!("{last} ranks"), &encoded(&mut rng, 77, 97, &syms));
+    }
+}
+
+/// After a code of 17 bits or more in the fourth lookup of a batch the next three may use ten bits each, and a run may end in the third of
+/// them, which leaves only the bits that `inp` vouches for: too few without the refill behind that code. In `made.rs` the lane's own loop
+/// is asked the same
+#[test]
+fn long_codes_before_lookups_of_ten_bits() {
+    let Some(k) = on() else { return };
+    let mut x = Pair::new(k);
+    // (the lengths from symbol 7 on are such that the codes of 19 bits begin with ten ones)
+    let mut lens = vec![19; 42];
+    (lens[2], lens[3], lens[4], lens[5], lens[6]) = (3, 3, 3, 4, 4);
+    (lens[7..16].iter_mut().zip(2..)).for_each(|(x, l)| *x = l);
+    let mut syms: Vec<u8> = [30, 2, 3, 5, 3, 4, 6, 2, 3, 6].repeat(700);
+    for _ in 0..16 {
+        syms.push(2);
+        digits(&mut syms, 5_000);
+    }
+    let mut syms: Vec<u16> = syms.iter().map(|&s| s.into()).collect();
+    syms.push(41);
+    // (two equal tables in turn: a run ends right before every fifth long code)
+    let of: Vec<usize> = (0..syms.len().div_ceil(50)).map(|i| i % 2).collect();
+    let d = super::made::coded(77, 40, &[lens.clone(), lens], &of, &syms).done();
+    x.sound("long codes", &d);
+}
+
+/// Blocks of higher levels: ranks past several multiples of 2^16
+#[test]
+fn fronts_beside_the_lane_at_higher_levels() {
+    let Some(k) = on() else { return };
+    let mut rng = Rng(0x9_0002);
+    for (level, blocks) in [(2, 6), (3, 4), (5, 4), (9, 6)] {
+        let mut x = Pair::of(k, level);
+        let most = 100_000 * level as usize;
+        let mut epochs = 0;
+        for case in 0..blocks {
+            let kinds = [250, 60, 2 + rng.below(253)][case % 3];
+            let n = most * (22 + rng.below(6)) / 100;
+            // (half of all rows retained, or few)
+            let syms = if case % 2 == 0 {
+                widths(&mut rng, kinds, 3, n, most, |rng| match rng.below(20) {
+                    0 => 80 + rng.below(100),
+                    y => y % 16 + 1,
+                })
+            } else {
+                some_runs(&mut rng, kinds, 5, n, most)
+            };
+            let what = format!("level {level}, case {case}: {n} symbols of {kinds}");
+            let p = rng.below(rows_of(&syms));
+            x.sound(&what, &encoded(&mut rng, p, kinds, &syms));
+            epochs = epochs.max(x.ranks[0].m >> 16);
+        }
+        assert!(epochs >= level * 2 / 3, "level {level}: {epochs} epochs");
+    }
+}
+
+/// Beside the lane as after it, a block goes on with 64 slots where enough of its ranks are 32 to 63. Those of the first batches are not
+/// counted
+#[test]
+fn a_block_of_deep_ranks_goes_on_with_64_slots() {
+    let Some(k) = on() else { return };
+    let mut rng = Rng(0x40);
+    let mut x = Pair::of(k, 2);
+    // (of the first kind three ranks in ten are 32 to 63, of the second none)
+    let deep = some_runs(&mut rng, 64, 60, 27_000, 190_000);
+    let flat = some_runs(&mut rng, 64, 0, 27_000, 190_000);
+    for (what, slots, syms) in [
+        ("deep ranks", 64, deep.clone()),
+        ("none", 32, flat.clone()),
+        (
+            "only at first",
+            32,
+            [&deep[..8_192], &flat[8_192..]].concat(),
+        ),
+        (
+            "all but at first",
+            64,
+            [&flat[..8_192], &deep[8_192..]].concat(),
+        ),
+    ] {
+        x.sound(what, &encoded(&mut rng, 5, 64, &syms));
+        assert_eq!([0, 1].map(|i| x.fronts[i].slots()), [slots; 2], "{what}");
+    }
+}
+
+/// A panic in what the assembly calls ends the program there, by `far`'s own guard: only from 1.81 on does the compiler do as much, and it
+/// says so. In a program of its own
+#[test]
+fn a_panic_below_the_assembly_ends_the_program() {
+    use std::os::unix::process::ExitStatusExt;
+    let Some(k) = on() else { return };
+    let name = "a_panic_below_the_assembly_ends_the_program";
+    if std::env::var_os("MIBZ2_PANIC_BELOW").is_some() {
+        let mut rng = Rng(0xfa2);
+        let mut x = Pair::new(k);
+        // (every tenth rank is any of 200: many past 95)
+        let syms = some_runs(&mut rng, 200, 10, 12_000, 90_000);
+        let d = encoded(&mut rng, 5, 200, &syms);
+        super::fused::seen::panic_after(20);
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| x.check(name, &d)));
+        println!("the panic went through the assembly");
+        return;
+    }
+    let out = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", &format!("joined::tests::{name}"), "--nocapture"])
+        .env("MIBZ2_PANIC_BELOW", "1")
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&out.stderr);
+    // (6: SIGABRT)
+    assert_eq!(out.status.signal(), Some(6), "{:?}\n{said}", out.status);
+    assert!(said.contains("a panic below the assembly"), "{said}");
+    assert!(!said.contains("cannot unwind"), "not by the guard: {said}");
 }
 
 /// The header alone sends a block to the lane and then the front: too few or too many symbols by its selectors, all bytes, one byte, no
@@ -944,9 +1124,13 @@ fn blocks_for_the_front_after_the_lane() {
                 queues: &mut queues,
                 ranks: &mut ranks,
             };
+            let _ = super::fused::seen::alones();
             let got = front.read(job, SymBuf::default(), to);
             assert!(same(&got, &shipped(&d, 0, 1), what), "{what}");
             assert_eq!(front.begun - before, usize::from(begun), "{what}");
+            // (the front asks for no symbol of a block that may have a symbol 256: `fused.s` has no way for it)
+            let asked = super::fused::seen::alones() != [0; 9];
+            assert_eq!(asked, begun && kinds < 256, "{what}");
         };
     let (far, room) = (1 << 30, 100_016 + (1 << 19));
     begins("any", 100, 200, far, room, true);
@@ -963,12 +1147,12 @@ fn blocks_for_the_front_after_the_lane() {
     begins("just far enough", 100, 200, super::FULL, room, true);
 }
 
-/// `front` hands over what was made for the block it is asked for, in the places it is given, and once
+/// `front` hands over what was made for the block it is asked for, in the places it is given, and once; and nothing once another block has
+/// been read, though that was a bad one
 #[test]
 fn a_front_is_for_its_block_alone() {
     let Some(k) = on() else { return };
     let mut rng = Rng(0x0f0f);
-    let mut x = Pair::new(k);
     let blocks = [0, 1].map(|_| {
         let syms = some_runs(&mut rng, 60, 5, 8_000, 90_000);
         encoded(&mut rng, 5, 60, &syms)
@@ -980,22 +1164,36 @@ fn a_front_is_for_its_block_alone() {
         (rows, read_back(&r, &out))
     });
     assert!(want[0].0.is_some() && want[1].0.is_some() && want[0].1 != want[1].1);
-    for ask in 0..4 {
-        let (b, _) = x.read(0, &blocks[0], 1).expect("sound");
+    for ask in 0..7 {
+        // (places that no front has filled yet)
+        let mut x = Pair::new(k);
+        let (b, _) = x.read(0, &blocks[0]).expect("sound");
         assert!(x.fronts[0].has_made());
+        if ask == 5 {
+            // (into other symbols, for this block still has its own)
+            assert!(x.read(0, &blocks[1][..blocks[1].len() * 3 / 4]).is_err());
+            assert!(!x.fronts[0].has_made());
+        }
+        let handed = x.fronts[0].handed;
         let (f, r) = (&mut x.fronts[0], &mut x.ranks);
-        let mut ask_for = |b: &CompactSymbols, to: usize, n: usize| {
-            let rows = f.front(b, &mut r[to], &mut x.queues[to], k);
+        let mut ask_for = |b: &CompactSymbols, (to, queues): (usize, usize), n: usize| {
+            let rows = f.front(b, &mut r[to], &mut x.queues[queues], k);
             assert!(!f.has_made());
-            assert!((rows, read_back(&r[to], &x.queues[to])) == want[n], "{ask}");
+            assert!(rows == want[n].0, "{ask}");
+            assert!(read_back(&r[to], &x.queues[queues]) == want[n].1, "{ask}");
+            f.handed - handed
         };
         match ask {
-            0 => (0..3).for_each(|_| ask_for(&b, 0, 0)),
-            1 => ask_for(&sound[1], 0, 1),
-            2 => ask_for(&b, 1, 0),
+            0 => assert_eq!([0; 3].map(|_| ask_for(&b, (0, 0), 0)), [1; 3]),
+            1 => assert_eq!(ask_for(&sound[1], (0, 0), 1), 0),
+            // (either place alone is another)
+            2 => assert_eq!(ask_for(&b, (1, 1), 0), 0),
+            3 => assert_eq!(ask_for(&b, (1, 0), 0), 0),
+            4 => assert_eq!(ask_for(&b, (0, 1), 0), 0),
+            5 => assert_eq!(ask_for(&b, (0, 0), 0), 0),
             _ => {
                 x.syms[0] = b.syms;
-                let (b, _) = x.read(0, &blocks[1], 1).expect("sound");
+                let (b, _) = x.read(0, &blocks[1]).expect("sound");
                 let rows = x.fronts[0].front(&b, &mut x.ranks[0], &mut x.queues[0], k);
                 assert!((rows, read_back(&x.ranks[0], &x.queues[0])) == want[1]);
             }
