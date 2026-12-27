@@ -1,15 +1,11 @@
 {
-  "basis": "Priced traces of whole blocks (../../prices/P-fused.md and Q-fused-build.md), fitted from the sample to the file: 740 thousand cycles a full block, 0.0185 ms a thousand, three quarters of the difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
+  "basis": "Priced traces of whole blocks of tree 1fa05e28 (../../prices/Q-fused-build.md, section 4), fitted from the sample to the file: 730 thousand cycles a full block, less 7 for the block that the front refuses and the one behind it and 2 for each worker's first: 721 on x4. 0.0185 ms a thousand, three quarters of the difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
   "fused/stock": [
-    0.918,
-    0.918
+    0.92,
+    0.92
   ],
   "range fused/stock, half to all of it carried": [
-    0.946,
-    0.891
-  ],
-  "h06 fused/stock": [
-    0.914,
-    0.914
+    0.947,
+    0.894
   ]
 }

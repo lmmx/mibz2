@@ -1,0 +1,5 @@
+Movaps (XMM, XMM)
+Movdqa (XMM, XMM)
+Movsb (MemoryESRDI, MemorySegRSI)
+Stosb (MemoryESRDI, R8l)
+Syscall ()

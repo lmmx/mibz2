@@ -1,7 +1,7 @@
 # One lane whose lookups share a loop with its own front
 
 The shipped decoder, whose workers read a full block's Huffman symbols by a lean lookup loop and make the rank constructor's queues **in the same loop**, one batch of 2,048 symbols behind the lookups. One block at a time, so which worker plans which block, and when, is as shipped.
-And a worker's memory is arranged so that no input should make it larger than the shipped one's by more than a few kB. The fifth candidate of this campaign; four are stopped (`../CONTINUATION.md`).
+A worker's memory is arranged so that no input should make it larger than the shipped one's by more than a few kB; that did not hold. The fifth candidate of this campaign, and the fifth to be stopped (`../CONTINUATION.md`).
 
     python3 make.py TO                   writes the source tree; --on b2v9.patch: on another arm's patch; --alone: the same with the front after the lane
     python3 make.py --patches            patches/fused.patch and patches/digests.json (the tree's digest names the candidate)
@@ -10,7 +10,8 @@ And a worker's memory is arranged so that no input should make it larger than th
     tests/guard.rs                       a program with every buffer between closed pages
     bash memory/build.sh WORK NAME=TREE  peaks and split: allocated bytes at the peak, and of the attempt alone
 
-**Status: frozen for its independent review, which has not ended. No price here is a physical result.** Verdicts are by rules frozen before the code: `../prices/P-fused.md`; what was built otherwise than planned, how memory is measured, and what it makes together with b2v9 and LB64: `../prices/Q-fused-build.md`.
+**Stopped, 27 December, by the frozen memory rule.** Made files with a level 9 block in front of a level 3 one take 7.25% more memory than shipped at one worker, and about 6% more at 2, 4 and 10: a front of a low level is begun beside the lane because the queues' buffer happens to be long, and makes a list that the shipped decoder never makes there. The verdict, the cause and what would close it: `../prices/P-fused.md`, at the end.
+Everything else held: 748 thousand model cycles saved a full Wikidata block (line 600), the loop 160 (line 140), no difference in bytes or errors. What was built otherwise than planned, how memory is measured, prices with b2v9 and LB64: `../prices/Q-fused-build.md`. **No price here is a physical result.**
 
 ## What a worker does
 

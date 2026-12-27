@@ -1,0 +1,18 @@
+666 files, 2 workers, 3 runs, overlap 3: 157 refused; most held at a refusal 18446744073709551416 and 117818, not the same in 4; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 3; worst median +39.42%, worst highest +14.47%, mean -12.76%
+   +39.42%   -4.29%  median 9937630 13854658  highest 14475192 13854658  made/rows-taken-65536-two.bz2
+   +33.21%   -0.86%  median 10519729 14013821  highest 14201325 14079357  6/made-rows-65536-15.bz2
+   +13.98%  +14.47%  median 37200067 42401892  highest 38287729 43826333  in/p8.bz2
+    +7.66%   +0.03%  median 11802342 12706716  highest 12702342 12706716  mem/full8k-9.bz2
+    +5.32%   +0.00%  median 5643246 5943262  highest 5943246 5943262  f/turns12.bz2
+666 files, 4 workers, 3 runs, overlap 3: 157 refused; most held at a refusal 117818 and 117818, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 5, highest above 5%: 11; worst median +81.81%, worst highest +99.22%, mean -16.53%
+   +81.81%  +81.81%  median 5829858 10598992  highest 5829858 10598992  made/steps-7-second.bz2
+   +81.81%  +81.81%  median 5829858 10598992  highest 5829858 10598992  made/steps-6-second.bz2
+   +81.81%  +81.81%  median 5829858 10598992  highest 5829858 10598992  made/steps-4-second.bz2
+   +39.28%  +39.28%  median 166824 232360  highest 166824 232360  in/16385.bz2
+    +8.46%   +1.18%  median 26333855 28560700  highest 28421124 28756722  2/made-rows-100000-11.bz2
+666 files, 10 workers, 3 runs, overlap 3: 157 refused; most held at a refusal 117818 and 18446744073709551472, not the same in 2; refused by one alone 0; attempt's peak: median above 5%: 9, highest above 5%: 12; worst median +89.87%, worst highest +183.13%, mean -18.69%
+   +89.87% +183.13%  median 6785792 12884412  highest 6785792 19212727  made/steps-2-two.bz2
+   +81.81%  +81.81%  median 5829834 10598968  highest 5829834 10598968  made/steps-1-second.bz2
+   +81.81%  +81.81%  median 5829858 10598992  highest 5829858 10598992  made/steps-6-second.bz2
+   +81.81%  +81.81%  median 5829858 10598992  highest 5829858 10598992  made/steps-3-second.bz2
+   +81.81%  -11.44%  median 5829858 10598992  highest 11967622 10598992  made/steps-4-second.bz2

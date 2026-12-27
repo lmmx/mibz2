@@ -1,0 +1,7 @@
+666 files, 1 workers, 1 runs, overlap 0: 157 refused; most held at a refusal 117818 and 117818, not the same in 0; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 0; worst median +3.40%, worst highest +3.40%, mean -6.39%
+    +3.40%   +3.40%  median 128266 132632  highest 128266 132632  in/empty.bz2
+    +3.40%   +3.40%  median 128590 132956  highest 128590 132956  made/steps-1-alone.bz2
+    +3.40%   +3.40%  median 128590 132956  highest 128590 132956  made/steps-0-alone.bz2
+    +3.40%   +3.40%  median 128594 132960  highest 128594 132960  made/steps-7-alone.bz2
+    +3.40%   +3.40%  median 128594 132960  highest 128594 132960  made/steps-6-alone.bz2
+    +3.40%   +3.40%  median 128594 132960  highest 128594 132960  made/steps-5-alone.bz2

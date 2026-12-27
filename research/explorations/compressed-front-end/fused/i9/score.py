@@ -37,7 +37,7 @@ CYCLE = 4  # rounds in which each of the four arms takes each position once
 CYCLES = 9
 T95 = 2.306004  # Student's t, 97.5%, 8 degrees of freedom: nine cycles
 # The new front end against stock on x4: at or above this, less than half of the modelled saving arrived (README.md, rule 4)
-HALF = 0.946
+HALF = 0.947
 RSS_MOST = 1.05
 SECONDARY_MOST = 1.015  # docs/team/PERFORMANCE-POLICY.md, section 2
 

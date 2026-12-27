@@ -27,20 +27,38 @@ So the two are counted apart (`fused/memory/split.rs`: a call at the moment of t
 - the attempt's own peak;
 - the bytes held when it is refused: if they are the same in both, everything after is the same program from the same state, and no difference in it can be ours.
 
-With one worker the attempt's peak is the same in every run. **Over the 666 files of all readers so far, 157 of them refused: the attempt's peak at most +3.40%, on average -6.4%; held at a refusal the same number of bytes in both; no file refused by one and not by the other.** (Measured on the first joined tree.)
+With one worker the attempt's peak is the same in every run. **(Superseded by the independent reader's files, +7.25%: `P-fused.md`, verdict.) Over the 666 files of all readers so far, 157 of them refused: the attempt's peak at most +3.40%, on average -6.4%; held at a refusal the same number of bytes in both; no file refused by one and not by the other.** (Measured on the first joined tree.)
 The forecast's +1.5% for one worker is missed, though not the rule: the +3.4% are 4,366 bytes on a file without any block, where a shipped decoder holds 128 kB. The forecast had taken a full block's 1.16 MB for the least.
 
 **With several workers** what a run holds depends on which of them find a block. Two figures are given for each file: the medians and highest of runs in turn, as the frozen rule asks, and the same with every thread made to wait some milliseconds behind each large request and before it gives one back, so that all hold what they hold at once: the schedule's worst and not its chance.
 **The verdict is by the frozen procedure where it can tell the two programs apart.** Where it stops the candidate but also stops shipped against shipped on that file, that is said, both figures are given, and Louis decides; it does not count as passed.
 
-## 3. With the strip constructor b2v9 and the page speller LB64 (first joined tree, 27 December)
+## 3. With the strip constructor b2v9 and the page speller LB64
 
-Measured together, not added. Thousands of model cycles a full block, three warm-ups, the sample's 15 pairs of Wikidata and 17 of h06:
+Measured together, not added. The frozen tree (`1fa05e28`), thousands of model cycles a full block, three warm-ups, the sample's 15 pairs of Wikidata and 17 of h06 (`fused/results/meter-warm3`; b2v9's and LB64's own rows are the join's, `join/results/rc2/warm3`):
 
 | | shipped | fused | b2v9 | b2v9 on fused | LB64 | LB64 on fused |
 |---|---:|---:|---:|---:|---:|---:|
-| Wikidata | 4,060 | 3,301 | 3,934 | **3,158** | 3,920 | **3,137** |
-| h06 | 6,462 | 5,183 | 6,348 | **5,050** | 6,350 | **5,049** |
+| Wikidata | 4,060 | 3,311 | 3,934 | **3,160** | 3,920 | **3,141** |
+| h06 | 6,462 | 5,193 | 6,348 | **5,054** | 6,350 | **5,053** |
 
-`J-protocol.md` forecast an interaction under 10. It is **+18 and +19 with b2v9, +24 and +20 with LB64**: that line is missed, in the pleasant direction, and it is **not a gain to be counted**. It lies in the constructor, which reads the same bytes in every arm, and has 71 thousand
-instructions a block fewer with the same mispredictions and misses: in the b2v9 program the compiler puts the constructor's loop inside `try_program_ranks`, in b2v9 on fused it leaves it a function of its own (`construct_ranks`). A compiler's choice that any other change can turn round. By the model the two do not get in each other's way; the figures in the table hold for these programs and no others.
+`J-protocol.md` forecast an interaction under 10. It is **+26 and +25 with b2v9, +30 and +28 with LB64**: that line is missed, in the pleasant direction, and it is **not a gain to be counted**.
+
+- 17 to 22 of it is the constructor's, which reads the same bytes in every arm and has 71 thousand instructions a block fewer with the same mispredictions and misses: in the b2v9 program the compiler puts the constructor's loop inside `try_program_ranks`, in b2v9 on fused it leaves it a function of its own (`construct_ranks`). A compiler's choice that any other change can turn round.
+- 6 to 9 is the wiring's: in the fused program alone it costs 7 more than in shipped's, with the same instructions and 0.3 thousand more mispredictions a block (where its branches lie in the predictor), and with b2v9 or LB64 in the program it does not. The tree before the last repairs did not have those 7 either (section 4).
+
+By the model the changes do not get in each other's way; the figures in the table hold for these programs and no others. LB64 does not build on Rust 1.80, on its own account.
+
+## 4. The frozen tree's price
+
+| saved, thousands of model cycles a full block | before the repairs | **frozen tree** | line |
+|---|---:|---:|---:|
+| Wikidata, the sample | 758 | **748** | 600 |
+| Wikidata, fitted to the file's mean full block (`fused/mean.py`) | 740 | **730** | |
+| h06, the sample | 1,270 | **1,259** | |
+| the loop against the same tree without it, Wikidata, the sample | 178 | **166** | |
+| the same, fitted to the file's mean block | 172 | **160** | 140 |
+| the same, only the two stages that it is in | | 170 | |
+| largest later stage | +2.8 | **+7.1** (wiring) | +15 |
+
+The repairs took ten thousand off, and none of it is in what they changed: the lookups and the front cost what they did (747.1), and the wiring, whose code is the same, costs 7 to 8 more for its place in the program. The meter's null for functions placed otherwise is 4 to 5 on the mean and up to 10. So both columns are one candidate's price to within what the meter resolves; **the lower one is used from here on.**

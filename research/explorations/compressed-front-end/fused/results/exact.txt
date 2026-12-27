@@ -1,0 +1,38 @@
+== made files
+25 of 35 made blocks are sound; 211 files, threads 1,2,3,10: 1688 lines
+  the direct route: 568 with bytes and no fallback, 276 errors
+  the public function: 844, of which 142 with bytes and at least as many threads as the 4 cores here, so by the direct route if the machine allows it
+  0 differ, 0 not sound as expected
+what became of all blocks, over both routes and all threads:
+        0 tiny blocks behind one for the shipped reader, for it too
+     2671 read by a lane
+      309 blocks with all 256 byte values, for the shipped reader
+      231 lane: header not taken
+        0 lane: symbols not taken
+      309 shipped stage: sound
+      309 shipped stage: asked
+     1400 dense front: taken
+      253 dense front: begun beside the lane
+      193 dense front: taken, and made beside the lane
+      447 dense front: not admitted by header and tables
+      470 dense front: declined
+        0 dense front: the shipped rank front says otherwise
+     1400 dense front: all that a constructor may read is as the shipped rank front leaves it
+        0 dense front: done a symbol at a time, chunks having run out
+        0 dense front: gone on with 64 slots
+       72 ranks: under 65,536 rows
+      640 ranks: constructor declined
+      688 ranks: constructor took it
+  deepest-255 alone: 1 read by a lane
+  rows-in-all-65535 alone: 1 ranks: under 65,536 rows
+  rows-in-all-65536 alone: 1 dense front: taken
+  rows-in-all-65537 alone: 1 dense front: taken
+  rows-taken-0 alone: 1 dense front: taken
+  rows-taken-65535 alone: 1 dense front: taken
+== whole
+824 cases, 0 differ, 0 more lines in stock; {'bytes': 824}
+== damage
+3000 cases, 0 differ, 0 more lines in stock; {'BlockCrc': 1009, 'Truncated': 296, 'bytes': 311, 'BlockTooLong': 115, 'BadSelector': 145, 'BadOrigPtr': 174, 'StreamCrc': 116, 'BadGroups': 36, 'BadBlockMagic': 206, 'SelectorOverrun': 87, 'BadHuffmanCode': 154, 'Randomised': 10, 'BadCodeLength': 310, 'RunTooLong': 26, 'RunUnfinished': 4, 'NotBz2': 1}
+3000 cases, 0 differ, 0 more lines in stock; {'BadSelector': 164, 'BlockCrc': 994, 'SelectorOverrun': 73, 'BadCodeLength': 298, 'BadOrigPtr': 166, 'Truncated': 295, 'bytes': 299, 'BadBlockMagic': 203, 'BadHuffmanCode': 161, 'StreamCrc': 132, 'RunTooLong': 38, 'BlockTooLong': 106, 'BadGroups': 48, 'RunUnfinished': 8, 'Randomised': 12, 'BadSelectors': 1, 'NotBz2': 1, 'NoSymbols': 1}
+3000 cases, 0 differ, 0 more lines in stock; {'BadHuffmanCode': 182, 'BadCodeLength': 278, 'BlockCrc': 990, 'Truncated': 305, 'BadGroups': 45, 'RunTooLong': 32, 'BadBlockMagic': 216, 'BadOrigPtr': 164, 'RunUnfinished': 6, 'bytes': 330, 'StreamCrc': 99, 'BadSelector': 146, 'BlockTooLong': 109, 'SelectorOverrun': 84, 'BadSelectors': 1, 'Randomised': 11, 'TrailingData': 2}
+FINISHED

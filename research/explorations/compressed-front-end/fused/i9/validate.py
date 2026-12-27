@@ -42,7 +42,8 @@ def cases(plan):
         got = score.score(plan, grid(plan, api))
         assert got["verdict"] == want and model in (None, got["model"]), (ratios, got)
 
-    good = {(None, None): 0.918}
+    good = {(None, None): 0.920}
+    at = lambda ratio: ratio / 0.920  # (what brings a guard to `ratio`)
     run("STOP", {}, model="less than half arrived")
     run("PASS", good, model="carries")
     run("PASS", {(None, None): 0.97}, model="less than half arrived")
@@ -51,10 +52,11 @@ def cases(plan):
     run("STOP", {**good, (None, "J"): 1.10})
     # a loss is never waived here
     for stem in score.WIKIDATA_GUARDS:
-        run("LOSS", {**good, (stem, None): 1.08})
+        run("LOSS", {**good, (stem, None): at(1.012)})
+        run("PASS", {**good, (stem, None): at(0.995)})
     for stem in score.OTHER_GUARDS:
-        run("LOSS", {**good, (stem, None): 1.09})
-        run("PASS", {**good, (stem, None): 1.08})
+        run("LOSS", {**good, (stem, None): at(1.021)})
+        run("PASS", {**good, (stem, None): at(1.010)})
 
     whole = grid(plan, lambda arm, stem, r: 0.12)
     heavy = copy.deepcopy(whole)
@@ -107,9 +109,10 @@ def main(dry):
             if not (score.ROOT / CORPUS).is_file() and Path(f).stem in ("wikidata", score.X4):
                 print(f"no {CORPUS}: {f} not decoded")
                 continue
-            out = subprocess.run([m["arms"][0].split("@")[1], "child", NAMES[0], "10", f], check=True,
-                                 cwd=score.ROOT, capture_output=True, text=True).stdout
-            assert json.loads(out.splitlines()[-1])["hash"] == score.OUTPUT[Path(f).stem], (f, out)
+            for name in NAMES:
+                out = subprocess.run([m["arms"][0].split("@")[1], "child", name, "10", f], check=True,
+                                     cwd=score.ROOT, capture_output=True, text=True).stdout
+                assert json.loads(out.splitlines()[-1])["hash"] == score.OUTPUT[Path(f).stem], (name, f, out)
     print("bench-fused-front-i9 (a proposal):", score.coop.registration_digest(plan), "dry run" if dry else "smoke")
 
 

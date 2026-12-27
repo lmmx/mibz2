@@ -46,3 +46,29 @@ Memory, one worker: every file at most **+1.5%** (16 kB of 1.16 MB, the least th
 - Bytes and errors as shipped on everything; planted faults for each new condition (the front never reads a symbol that is not written; the list is never overtaken; a bad block leaves nothing behind); guard pages on both sides; Rust 1.80; two copies in one program; frame pointers.
 - An independent review of the finished patch before any proposal. **No i9 run without Louis.**
 - One build. If a rule stops it, the reason is written here and there is no sixth form of it.
+
+---
+
+# Verdict (27 December, 13:08 UTC): stopped by the memory rule
+
+Everything above this line is as it was frozen. The build is `../fused`, tree `1fa05e28`.
+
+| rule | result | |
+|---|---|---|
+| saved over the sample, 600 | **748** (median pair 676, range 597 to 1,214) | holds |
+| the loop at the file's mean block, 140 | **160** | holds |
+| no later stage above +15 | +7.1 (wiring: the same code in another place) | holds; the forecast's +5 is missed |
+| memory above +5% on any input | **+7.25% at one worker; +6.65 / +6.50% at two (median / highest of 31 runs in turn); +6.36 / +6.18% at four; +5.69 / +6.35% at ten. Shipped against itself on the same files: 0.00 to 0.16%** | **fires** |
+
+Found by the independent reader of the frozen tree, made again here with the campaign's own program. `../fused/results/review/memory` has the file for one worker and the programs that made them all.
+
+**The files.** Valid, taken by the pool, accepted by `bzip2 -t`, and not what any encoder writes: joined streams, first a level 9 block of 824,310 rows with few symbols whose header claims all 18,002 selectors, then a level 3 block of 30 rows with a header padded past 65,536 bits.
+
+**The cause.** `Dense::has_room` asks whether the queues' buffer is large enough, and that buffer also serves the shipped records path, which leaves it as long as its last block. So behind such a level 9 block a front of level 1 to 3 is begun beside the lane, and makes its list of strips (218 kB at level 3). Shipped makes no such list for this block, since its front declines it.
+A worker then holds up to 222 kB more, not the 16 kB that this page promised "on any input". The bound took for granted that shipped has a list of strips wherever we make one. The 666 files that the figure of +3.4% rests on had no such order of blocks.
+
+**What it does not touch.** What encoders write: plain bzip2 files joined by `cat` come to +0.02% at most from this cause; on average over the 666 files the peak is 6% lower than shipped's.
+
+**What would close it.** The reader tried it in a copy: begin a front beside the lane only where the list of strips is already large enough, and have the front that comes after the lane decline first. The same files then give +0.14%, and a search over 3,744 made files stays under +3.4%. That copy was not priced, not reviewed and is not in this repository.
+
+**This page said: one build, no repair, no sixth form.** So nothing of the kind is built. Whether it may be is not for this campaign to decide after the result. It is put to Louis.
