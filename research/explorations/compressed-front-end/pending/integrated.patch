@@ -1,352 +1,58 @@
 diff --git a/research/explorations/compressed-front-end/join/make.py b/research/explorations/compressed-front-end/join/make.py
-index e46fb1b6dc8..eb19ed8f0b3 100644
+index 039e6df09c3..f3d0b21c622 100644
 --- a/research/explorations/compressed-front-end/join/make.py
 +++ b/research/explorations/compressed-front-end/join/make.py
-@@ -31,7 +31,7 @@ STOCK = "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d"
- SOURCES = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "src", "examples", "tests", "benches"]
- KERNELS = ["kern/src/dense.rs", "lanes/src/head.rs", "lanes/src/lanes.rs", "lanes/src/lanes.s", "lanes/src/tree.rs",
-            "tables/src/lib.rs", "tables/src/fast.rs", "tables/with-lanes/src/lib.rs"]
--GLUE = ["claim.rs", "joined.rs", "joined/front.rs", "joined/tests.rs"]
-+GLUE = ["claim.rs", "joined.rs", "joined/front.rs", "joined/made.rs", "joined/tests.rs"]
- 
- 
- def identity(tree):
-@@ -132,8 +132,8 @@ def tables(joined, marks):
+@@ -135,10 +135,8 @@ def tables(joined, marks):
            "    /// nothing written, if a length is outside 1 to 20.\n")
      t.cut("    /// Whether nothing was written between the tables", "/// Cuts an over-subscribed set", "}\n\n")
      t.s = t.s.replace("    }\n\n}\n\n/// Cuts", "    }\n}\n\n/// Cuts")
 -    t.put("    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "    pub min: u32,\n")
--    t.put("Some(Made { min, cells: used as u32 })", "Some(Made { min })")
+-    t.sub(r"Some\(Made \{ min, cells: used as u32(, \w+)? \}\)", r"Some(Made { min\1 })")
+-    if "pub end: Option<(u32, u32)>," in t.s:
+-        t.put("    pub min: u32,\n", "    #[allow(dead_code)]\n    pub min: u32,\n")
 +    t.put("    /// the shortest code\n    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "")
 +    t.put("Some(Made { min, cells: used as u32, end })", "Some(Made { end })")
      assert "guard" not in t.s.lower() and "Tab" not in re.sub(r"[Tt]ables?|TABLES", "", t.s), "fast.rs: something of the checks is left"
      (joined / "fast.rs").write_text(old_rust(t).s)
  
-@@ -167,7 +167,8 @@ def lanes(joined, marks):
-             t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
+@@ -169,16 +167,11 @@ def lanes(joined, marks):
+         if name == "tree.rs":
+             t.put("//! One Huffman table as the lanes read it, and a plain builder written from the format's definition.\n//!\n//! The interface for a faster builder is `Build`:",
+                   "//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.\n//!\n//! The interface for a builder is `Build`:")
+-            after = "/// `Tree::end` where no code ends a block\n"
+-            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", after if after in t.s else "impl Default for Tree {")
++            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
              t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
              t.sub(r"`src/[^`]*` tests a builder by .*$", "`tests` compares a builder's output with the plain one's.")
--            t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
+-            # libbzip2's arrays, which the plain builder reads: in the table, or on their own
+-            if "pub struct Canon {" in t.s:
+-                t.put("/// libbzip2's three arrays", "#[cfg(test)]\n/// libbzip2's three arrays")
+-                t.put("impl Canon {\n", "#[cfg(test)]\nimpl Canon {\n")
+-            else:
+-                t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
 +            t.put("/// libbzip2's three arrays (", "#[cfg(test)]\n/// libbzip2's three arrays (")
 +            t.put("impl Canon {\n", "#[cfg(test)]\nimpl Canon {\n")
              t.put("/// The slow builder: each entry decoded on its own by `walk`\n", "/// The slow builder: each entry decoded on its own by `walk`\n#[cfg(test)]\n")
              t.put("// SAFETY: every entry is written, from `walk`;", "#[cfg(test)]\n// SAFETY: every entry is written, from `walk`;")
              t.put("/// Whether a code of `l > 10` bits starts with the root index `w`\n", "/// Whether a code of `l > 10` bits starts with the root index `w`\n#[cfg(test)]\n")
-@@ -350,6 +351,7 @@ def decoder(tree, count):
-     joined = tree / "src/joined"
-     shutil.copy(HERE / "src/claim.rs", tree / "src/placed/contiguous/claim.rs")
-     shutil.copy(HERE / "src/joined/front.rs", joined / "front.rs")
-+    shutil.copy(HERE / "src/joined/made.rs", joined / "made.rs")
-     shutil.copy(HERE / "src/joined/tests.rs", joined / "tests.rs")
-     t = Text("joined.rs", (HERE / "src/joined.rs").read_text())
-     if count != 2:
-diff --git a/research/explorations/compressed-front-end/join/src/joined.rs b/research/explorations/compressed-front-end/join/src/joined.rs
-index 2a865eefa4f..831046db590 100644
---- a/research/explorations/compressed-front-end/join/src/joined.rs
-+++ b/research/explorations/compressed-front-end/join/src/joined.rs
-@@ -67,6 +67,8 @@ here! {
-     mod layout;
-     mod quick;
-     #[cfg(test)]
-+    mod made;
-+    #[cfg(test)]
-     mod tests;
-     #[allow(clippy::precedence)]
-     mod tree;
-diff --git a/research/explorations/compressed-front-end/join/src/joined/made.rs b/research/explorations/compressed-front-end/join/src/joined/made.rs
-new file mode 100644
-index 00000000000..c83d1d20248
---- /dev/null
-+++ b/research/explorations/compressed-front-end/join/src/joined/made.rs
-@@ -0,0 +1,283 @@
-+//! Blocks made bit by bit: inputs that broke an earlier form of these kernels, and those that meet the bounds with nothing to spare.
-+use super::quick::Quick;
-+use super::tests::{on, read_back, same, shipped, Rng};
-+use super::tree::{Build, Tree, SUB};
-+use super::{Front, Job, LANES};
-+use crate::block::{CompactSymbols, SymBuf};
-+use crate::runs::ranks::{self, Ranks};
-+
-+#[derive(Default)]
-+struct Bits {
-+    bytes: Vec<u8>,
-+    n: usize,
-+}
-+
-+impl Bits {
-+    fn push(&mut self, v: u64, n: u32) {
-+        for i in (0..n).rev() {
-+            if self.n % 8 == 0 {
-+                self.bytes.push(0);
-+            }
-+            *self.bytes.last_mut().unwrap() |= ((v >> i & 1) as u8) << (7 - self.n % 8);
-+            self.n += 1;
-+        }
-+    }
-+
-+    /// The bytes and 64 zero bytes
-+    fn done(mut self) -> Vec<u8> {
-+        self.bytes.resize(self.bytes.len() + 64, 0);
-+        self.bytes
-+    }
-+
-+    /// A block's header up to its selectors
-+    fn head(random: u64, p: u64, used: &[u8], tables: usize, selectors: usize) -> Bits {
-+        let mut b = Bits::default();
-+        b.push(0x3141_5926_5359, 48);
-+        b.push(7, 32);
-+        b.push(random, 1);
-+        b.push(p, 24);
-+        let mut rows = [0u16; 16];
-+        used.iter().for_each(|&b| rows[usize::from(b >> 4)] |= 0x8000 >> (b & 15));
-+        b.push(rows.iter().fold(0, |v, r| v << 1 | u64::from(*r != 0)), 16);
-+        rows.iter().filter(|r| **r != 0).for_each(|r| b.push((*r).into(), 16));
-+        b.push(tables as u64, 3);
-+        b.push(selectors as u64, 15);
-+        b
-+    }
-+
-+    /// One table's lengths
-+    fn lengths(&mut self, lens: &[u8]) {
-+        let mut at = lens[0];
-+        self.push(at.into(), 5);
-+        for &l in lens {
-+            while at != l {
-+                self.push(if at < l { 0b10 } else { 0b11 }, 2);
-+                at = if at < l { at + 1 } else { at - 1 };
-+            }
-+            self.push(0, 1);
-+        }
-+    }
-+}
-+
-+fn codes(lens: &[u8]) -> Vec<u32> {
-+    let (mut out, mut code) = (vec![0; lens.len()], 0);
-+    for l in 1..=20 {
-+        for (o, _) in out.iter_mut().zip(lens).filter(|x| *x.1 == l) {
-+            *o = code;
-+            code += 1;
-+        }
-+        code <<= 1;
-+    }
-+    out
-+}
-+
-+/// Lengths that differ by one at most
-+fn balanced(alpha: usize) -> Vec<u8> {
-+    let k = alpha.next_power_of_two();
-+    (0..alpha).map(|s| k.trailing_zeros() as u8 - u8::from(s < k - alpha)).collect()
-+}
-+
-+/// A block of `syms` and the end, with the same lengths in both tables and `more` selectors than it needs
-+fn block(used: &[u8], lens: &[u8], syms: &[u16], more: usize) -> Vec<u8> {
-+    let selectors = (syms.len() + 1).div_ceil(50) + more;
-+    let mut b = Bits::head(0, 0, used, 2, selectors);
-+    (0..selectors).for_each(|_| b.push(0, 1));
-+    (0..2).for_each(|_| b.lengths(lens));
-+    let c = codes(lens);
-+    for s in syms.iter().map(|s| usize::from(*s)).chain([lens.len() - 1]) {
-+        b.push(c[s].into(), lens[s].into());
-+    }
-+    b.done()
-+}
-+
-+const XYZ: [u8; 3] = *b"xyz";
-+
-+fn all() -> Vec<u8> {
-+    (0..=255).collect()
-+}
-+
-+/// `b` alone and beside a sound block, in buffers that hold what sound blocks left. How often it was taken
-+fn holds(front: &mut Front, pool: &mut Vec<SymBuf>, what: &str, b: &[u8]) -> usize {
-+    let good = block(&XYZ, &balanced(5), &[2, 3].repeat(700), 0);
-+    let job = |data| Job { data, bit: 0, level: 9 };
-+    let mut taken = 0;
-+    for set in [&[&good[..]][..], &[b], &[b, &good], &[&good, b], &[b, b]] {
-+        if set.len() > LANES {
-+            continue;
-+        }
-+        let jobs: Vec<_> = set.iter().map(|d| job(d)).collect();
-+        let got = front.read(&jobs, pool);
-+        for (g, d) in got.iter().zip(set) {
-+            let took = same(g, &shipped(d, 0, 9), what);
-+            assert!(took || !std::ptr::eq(*d, &good[..]), "{what}: the sound block beside it was not taken");
-+            taken += usize::from(took && !std::ptr::eq(*d, &good[..]));
-+        }
-+        pool.extend(got.into_iter().flatten().map(|g| g.0.syms));
-+        assert!(pool.len() <= LANES, "{what}: a buffer lost or made");
-+    }
-+    taken
-+}
-+
-+/// 28 steps up from a length of 20 fill the 56 bits that the reader of lengths has. It took 57
-+#[test]
-+fn lengths_that_fill_the_register() {
-+    let Some(k) = on() else { return };
-+    let (mut front, mut pool) = (Front::new(k).expect("able"), Vec::new());
-+    for lead in 0..8 {
-+        for turns in (0..32).chain([55, 56, 57, 84, 1000]) {
-+            for step in [0, 2, 3] {
-+                let mut b = Bits::head(0, 0, &[0], 2, 8 + lead);
-+                (0..8 + lead).for_each(|_| b.push(0, 1));
-+                b.push(20, 5);
-+                (0..turns).for_each(|k| b.push(if step == 0 { 2 | k & 1 } else { step }, 2));
-+                b.push(0, 1);
-+                holds(&mut front, &mut pool, &format!("{turns} steps of kind {step} after {lead} bits"), &b.done());
-+            }
-+        }
-+    }
-+}
-+
-+#[test]
-+fn bad_headers_beside_sound_blocks() {
-+    let Some(k) = on() else { return };
-+    let (mut front, mut pool) = (Front::new(k).expect("able"), Vec::new());
-+    let mut bad = vec![
-+        ("randomised", Bits::head(1, 0, &XYZ, 2, 1)),
-+        ("a row past the block's", Bits::head(0, 900_011, &XYZ, 2, 1)),
-+        ("no bytes", Bits::head(0, 0, &[], 2, 1)),
-+        ("one table", Bits::head(0, 0, &XYZ, 1, 1)),
-+        ("seven tables", Bits::head(0, 0, &XYZ, 7, 1)),
-+        ("no selector", Bits::head(0, 0, &XYZ, 2, 0)),
-+    ];
-+    for (what, ones) in [("a selector of 2 for 2 tables", 2), ("a selector without end", 60)] {
-+        let mut b = Bits::head(0, 0, &XYZ, 2, 1);
-+        b.push((1 << ones) - 1, ones);
-+        bad.push((what, b));
-+    }
-+    for (what, l) in [("a length of 0", 0), ("a length of 21", 21), ("a length of 31", 31)] {
-+        let mut b = Bits::head(0, 0, &XYZ, 2, 1);
-+        b.push(0, 1);
-+        b.push(l, 5);
-+        bad.push((what, b));
-+    }
-+    for (what, b) in bad {
-+        assert_eq!(holds(&mut front, &mut pool, what, &b.done()), 0, "{what}");
-+    }
-+    let syms = [2, 3].repeat(60);
-+    for more in [0, 17_998, 17_999, 18_000, 18_001, 18_050] {
-+        holds(&mut front, &mut pool, &format!("{more} selectors more"), &block(&XYZ, &balanced(5), &syms, more));
-+    }
-+    let whole = block(&XYZ, &balanced(5), &syms, 0);
-+    for n in 0..whole.len() {
-+        holds(&mut front, &mut pool, &format!("{n} bytes"), &whole[..n]);
-+    }
-+}
-+
-+/// The driver gives no block with a symbol 256 to the lanes, which take one all the same
-+#[test]
-+fn symbol_256_about_a_groups_ends() {
-+    let Some(k) = on() else { return };
-+    let (mut front, mut pool) = (Front::new(k).expect("able"), Vec::new());
-+    for at in [0, 1, 48, 49, 50, 99, 100, 149] {
-+        for len in [at + 1, at + 10] {
-+            let mut syms: Vec<u16> = (0..len as u16).collect();
-+            syms[at] = 256;
-+            let took = holds(&mut front, &mut pool, &format!("256 at {at} of {len}"), &block(&all(), &balanced(258), &syms, 0));
-+            assert!(took > 0, "256 at {at} of {len}");
-+        }
-+    }
-+}
-+
-+/// Runs of 50 symbols that end in a code of 17 bits, and begin with codes of ten bits that differ in the last one. A run's end reads the register again, with
-+/// 63 - k bits for certain, k at most 7 before the long code: with 17 more there are 39, and four lookups want 40. With a refill from
-+/// 18 bits on in place of 17 this fails
-+#[test]
-+fn the_last_bit_of_the_register() {
-+    let Some(k) = on() else { return };
-+    let (mut front, mut pool) = (Front::new(k).expect("able"), Vec::new());
-+    let lens: Vec<u8> = (0..258).map(|s| if s < 127 { 7 } else if s < 134 { 10 } else { 17 }).collect();
-+    let c = codes(&lens);
-+    let mut g = Rng(0xcfe0_0011);
-+    for case in 0..24 {
-+        let mut b = Bits::head(0, 0, &all(), 2, 61);
-+        // (the tables are the same, and the selectors take turns: every group is a run)
-+        b.push(0, 1);
-+        (0..60).for_each(|_| b.push(0b10, 2));
-+        (0..2).for_each(|_| b.lengths(&lens));
-+        let mut put = |s: usize| b.push(c[s].into(), lens[s].into());
-+        for _ in 0..60 {
-+            let ten = 4 + g.below(4);
-+            (0..ten).for_each(|_| put(127 + g.below(7)));
-+            (0..49 - ten).for_each(|_| put(if g.below(8) == 0 { 127 + g.below(7) } else { g.below(127) }));
-+            put(134 + g.below(122));
-+        }
-+        put(257);
-+        assert!(holds(&mut front, &mut pool, &format!("tight block {case}"), &b.done()) > 0, "{case}");
-+    }
-+}
-+
-+/// 258 lengths that want the most second-level cells there are, 2,294: every root pattern but the last is full, and has as few codes as its depth lets it
-+#[test]
-+fn the_table_with_the_most_cells() {
-+    if on().is_none() {
-+        return;
-+    }
-+    let mut l: Vec<u8> = Vec::new();
-+    for (from, to) in [(1, 1), (1, 2), (2, 4), (4, 5), (5, 6), (6, 7), (7, 10)] {
-+        l.extend(std::iter::repeat(10 + from).take((1 << from) - 1));
-+        l.extend((from + 1..=to).map(|d| 10 + d).chain([10 + to]));
-+    }
-+    l.push(20);
-+    assert_eq!(l.len(), 258);
-+    let mut t = Box::<Tree>::default();
-+    Quick::default().build(&l, &mut t);
-+    let far = t.root.iter().filter(|e| **e & 255 == 0).map(|e| ((e >> 16) as usize, 1usize << (64 - (e >> 8 & 255))));
-+    let cells = far.filter(|x| x.0 >= 4).inspect(|x| assert!(x.0 + x.1 <= SUB)).map(|x| x.1).sum::<usize>();
-+    assert_eq!(cells, 2294);
-+    let c = codes(&l);
-+    for (s, (&c, &l)) in c.iter().zip(&l).enumerate() {
-+        assert_eq!(t.walk(c << (20 - l)), Some((s as u16, l.into())));
-+    }
-+}
-+
-+/// What `ranks::admits` refuses never reaches the dense front, whose memory safety rests on that. An earlier form of it, asked alone, read the stand-ins of
-+/// symbol 256 as ranks and went out of its lists where a byte stood in the alphabet twice
-+#[test]
-+fn what_is_not_admitted_is_left_alone() {
-+    let Some(k) = on() else { return };
-+    let mut front = Front::new(k).expect("able");
-+    let turns = |n: usize, run: usize| -> Vec<u8> {
-+        (0..n).flat_map(|i| std::iter::once(2 + (i & 1) as u8).chain(std::iter::repeat(0).take(run))).collect()
-+    };
-+    let block = |bytes: Vec<u8>, seq: &[u8], max_len| CompactSymbols {
-+        syms: SymBuf { bytes, pos256: Vec::new() },
-+        eob: seq.len() as u16 + 1,
-+        seq_to_unseq: std::array::from_fn(|i| seq.get(i).copied().unwrap_or(0)),
-+        orig_ptr: 0,
-+        crc: 0,
-+        max_len,
-+    };
-+    let mut wide = block(turns(20_000, 5), &all(), 900_000);
-+    wide.syms.bytes[60] = 255;
-+    wide.syms.pos256.push(60);
-+    // strips at the most there may be, and one more, that is the last run or is not
-+    let most = (1 << 16) / 3 - 1;
-+    let and = |n, last: usize| [turns(n, 5), vec![2; last]].concat();
-+    for (what, admitted, taken, s) in [
-+        ("sound", true, true, block(turns(20_000, 5), b"abc", 900_000)),
-+        ("a byte twice", false, false, block(turns(20_000, 5), b"aab", 900_000)),
-+        ("a symbol 256", false, false, wide),
-+        ("too many symbols", false, false, block([turns(750, 3), turns(251, 4)].concat(), b"abc", 10_016)),
-+        ("no rows", false, false, block(turns(100, 4), b"abc", 0)),
-+        ("the most strips", true, true, block(and(most, 1), b"abc", 900_000)),
-+        ("one more, itself last", true, true, block(and(most + 1, 0), b"abc", 900_000)),
-+        ("one more", true, false, block(and(most + 1, 1), b"abc", 900_000)),
-+    ] {
-+        assert_eq!(ranks::admits(&s, k), admitted, "{what}");
-+        let (mut a, mut b, mut x, mut y) = (Ranks::default(), Ranks::default(), Vec::new(), Vec::new());
-+        let rows = front.front(&s, &mut a, &mut x, k);
-+        assert_eq!(rows, ranks::try_front(&s, &mut b, &mut y, k, false), "{what}");
-+        assert_eq!(rows.is_some(), taken, "{what}");
-+        assert!(!taken || read_back(&a, &x) == read_back(&b, &y), "{what}");
-+    }
-+}
+@@ -321,12 +314,6 @@ struct State {""")
+     assert len(asserts) == 11 and "= const " not in t.s, asserts
+     t.put("// what the aligned loads and stores rest on,", "// the numbers in the assembly\nconst _: () = {\n" + "".join(asserts) + "};\n// what the aligned loads and stores rest on,")
+     # Two changes that the kernel may have by the time this runs; then they are not made again, and this says so
+-    if t.s.count("ten = in(reg) 10,"):
+-        # one register fewer: where the frame pointer is kept, as Cargo's `dev` profile keeps it, there was none left
+-        t.put('        "shrx {b:e}, {d:e}, {ten:e}",\n', '        "mov {b:e}, {d:e}",\n        "shr {b:e}, 10",\n')
+-        t.put("        ten = in(reg) 10,\n", "")
+-    else:
+-        print("dense.rs: `strips` has the register to spare already")
+     if t.s.count(ASKED) == 1:
+         # the slow count is asked for by the first block of every worker, where the buffer grows
+         t.put(ASKED, "self.syms.len() - literals >= 4 * most && self.perhaps_long() > most && self.long_runs() > most\n")
 diff --git a/research/explorations/compressed-front-end/join/src/joined/tests.rs b/research/explorations/compressed-front-end/join/src/joined/tests.rs
-index ea9cf895ca6..c9d51a13168 100644
+index 16a6eac8798..c9d51a13168 100644
 --- a/research/explorations/compressed-front-end/join/src/joined/tests.rs
 +++ b/research/explorations/compressed-front-end/join/src/joined/tests.rs
-@@ -2,14 +2,14 @@
+@@ -2,7 +2,7 @@
  use super::dense::Way;
  use super::front::able;
  use super::quick::Quick;
@@ -355,36 +61,14 @@ index ea9cf895ca6..c9d51a13168 100644
  use super::{all_bytes, Front, Job, LANES};
  use crate::bits::Bits;
  use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
- use crate::runs::ranks::{self, Ranks};
- use crate::Kernels;
- 
--struct Rng(u64);
-+pub(super) struct Rng(pub(super) u64);
- 
- impl Rng {
-     fn next(&mut self) -> u64 {
-@@ -18,12 +18,12 @@ impl Rng {
-         self.0 ^= self.0 << 17;
-         self.0.wrapping_mul(0x2545_f491_4f6c_dd1d) >> 11
-     }
--    fn below(&mut self, n: usize) -> usize {
-+    pub(super) fn below(&mut self, n: usize) -> usize {
-         (self.next() % n as u64) as usize
-     }
- }
- 
--fn on() -> Option<Kernels> {
-+pub(super) fn on() -> Option<Kernels> {
-     Some(Kernels::detect()).filter(|&k| able(k))
- }
- 
-@@ -65,9 +65,18 @@ fn quick_tables_are_the_plain_ones() {
+@@ -65,10 +65,17 @@ fn quick_tables_are_the_plain_ones() {
          let l = lengths(&mut rng, alpha);
          quick.build(&l, &mut a);
          plain.build(&l, &mut b);
--        assert_eq!((a.min, a.alpha), (b.min, b.alpha), "case {case}");
--        assert!(a.len == b.len && a.limit[1..21] == b.limit[1..21], "case {case}: {l:?}");
--        assert!(a.perm[..alpha] == b.perm[..alpha], "case {case}: {l:?}");
+-        assert!((a.alpha, &a.len) == (b.alpha, &b.len), "case {case}: {l:?}");
+-        // what the lanes ask where the loops do not go on
+-        for bits in (rng.below(499) as u32..1 << 20).step_by(499) {
+-            assert_eq!(a.walk(bits), b.walk(bits), "case {case}, {bits}: {l:?}");
 +        assert!((a.alpha, a.len) == (b.alpha, b.len), "case {case}: {l:?}");
 +        assert!((a.end, a.end_len) == (b.end, b.end_len) || (a.end, b.end) == (NO_END, NO_END), "case {case}: {l:?}");
 +        // the loops' tables read one symbol at a time, against libbzip2's arrays: about every length's first and last code
@@ -396,80 +80,9 @@ index ea9cf895ca6..c9d51a13168 100644
 +                    assert_eq!(a.walk(bits), c.walk(bits), "case {case}, {bits:#x}: {l:?}");
 +                }
 +            }
-+        }
+         }
          for (i, (x, y)) in a.root.iter().zip(&b.root).enumerate() {
              assert_eq!(*x as u8, *y as u8, "case {case}, entry {i}: {l:?}");
-             let symbols = |e: u32| e >> 8 & ((1u64 << (8 * (e >> 6 & 3))) - 1) as u32;
-@@ -86,7 +95,7 @@ fn quick_tables_are_the_plain_ones() {
-     }
- }
- 
--fn shipped(data: &[u8], bit: u64, level: u32) -> Option<(CompactSymbols, u64)> {
-+pub(super) fn shipped(data: &[u8], bit: u64, level: u32) -> Option<(CompactSymbols, u64)> {
-     let mut br = Bits::at(data, bit);
-     let (CompactItem::Block(b), _) =
-         block::read_item_compact_with_scratch(&mut br, level, SymBuf::default(), &mut ScanScratch::default()).ok()?
-@@ -103,7 +112,7 @@ fn past_the_end(data: &[u8], bit: u64, level: u32) -> bool {
-     matches!(item, Ok((CompactItem::Block(_), _))) && br.overran()
- }
- 
--fn same(got: &Option<(CompactSymbols, u64)>, want: &Option<(CompactSymbols, u64)>, what: &str) -> bool {
-+pub(super) fn same(got: &Option<(CompactSymbols, u64)>, want: &Option<(CompactSymbols, u64)>, what: &str) -> bool {
-     let (Some((g, a)), Some((w, b))) = (got, want) else {
-         assert!(got.is_none(), "{what}: taken, and the shipped stage refuses it");
-         return false;
-@@ -297,7 +306,7 @@ fn digits(to: &mut Vec<u8>, mut left: usize) {
- 
- /// What the constructor reads of a block: the totals, the strips, each byte's ranks through the shipped reader; and the links as
- /// far as they are followed, with every chunk but a byte's last one full
--fn read_back(r: &Ranks, out: &[u8]) -> impl PartialEq + std::fmt::Debug {
-+pub(super) fn read_back(r: &Ranks, out: &[u8]) -> impl PartialEq + std::fmt::Debug {
-     let ranks: Vec<_> = (0..256).map(|a| r.queues.ranks(out, a, r.thin.0[a] as usize)).collect();
-     ((r.m, r.n, r.mark, r.runs), (r.rows.0.to_vec(), r.thin.0.to_vec(), r.thick.0.to_vec()), r.strips.clone(), ranks)
- }
-diff --git a/research/explorations/compressed-front-end/join/tests/faults.py b/research/explorations/compressed-front-end/join/tests/faults.py
-new file mode 100644
-index 00000000000..123fdb4976d
---- /dev/null
-+++ b/research/explorations/compressed-front-end/join/tests/faults.py
-@@ -0,0 +1,37 @@
-+#!/usr/bin/env python3
-+"""Puts faults into a copy of a joined source tree, one at a time, and asks that the test meant for it fails (`src/joined/made.rs`).
-+
-+usage: faults.py TREE WORK    TREE: what `make.py` wrote; WORK: a directory for the copy and the builds
-+Built with checks on arithmetic, without which the first fault does no harm."""
-+import os, pathlib, re, shutil, subprocess, sys
-+tree, work = pathlib.Path(sys.argv[1]).resolve(), pathlib.Path(sys.argv[2]).resolve()
-+FAULTS = [
-+    ("none", None, "", "", None),
-+    ("57 bits of 56", "head.rs", "r.skip((two + 1).min(56))", "r.skip(two + 1)", "lengths_that_fill_the_register"),
-+    ("a refill from 18 bits on", "lanes.s", "cmp     ebp, 64 + 17 ", "cmp     ebp, 64 + 18 ", "the_last_bit_of_the_register"),
-+    ("no admission", "front.rs", "if !ranks::admits(b, k) {", "if ranks::admits(b, k) != ranks::admits(b, k) {", "what_is_not_admitted_is_left_alone"),
-+    ("a cell too few", "layout.rs", "const CELLS: usize = 2294;", "const CELLS: usize = 2293;", "the_table_with_the_most_cells"),
-+    ("symbols of a refused block kept", "front.rs", "                        pool.push(syms);\n", "                        drop(syms);\n                        pool.push(SymBuf { bytes: vec![1; 9], pos256: vec![] });\n                        pool.push(SymBuf::default());\n", "bad_headers_beside_sound_blocks"),
-+]
-+work.mkdir(parents=True, exist_ok=True)
-+bad = 0
-+for name, file, old, new, test in FAULTS:
-+    copy = work / "tree"
-+    shutil.rmtree(copy, ignore_errors=True)
-+    shutil.copytree(tree, copy, ignore=shutil.ignore_patterns("target"))
-+    if file:
-+        p = copy / "src/joined" / file
-+        s = p.read_text()
-+        assert s.count(old) == 1, (name, s.count(old))
-+        p.write_text(s.replace(old, new))
-+    for f in copy.rglob("*"):   # (cargo goes by the files' times)
-+        if f.is_file(): os.utime(f)
-+    r = subprocess.run(["nice", "cargo", "test", "--release", "--offline", "-j", "2", "--config", "profile.release.overflow-checks=true", "--config", "profile.release.debug-assertions=true",
-+                        "--lib", "joined::", "--", "--test-threads", "1"], cwd=copy, env={**os.environ, "CARGO_TARGET_DIR": str(work / "build")}, capture_output=True, text=True)
-+    out = r.stdout + r.stderr
-+    ran, failed = re.findall(r"^test \S+::(\w+) \.\.\.", out, re.M), re.findall(r"^test \S+::(\w+) \.\.\. FAILED", out, re.M)
-+    if "signal:" in out and ran: failed.append(ran[-1])   # (the one that was running)
-+    ok = (r.returncode == 0 and len(ran) >= 11) if test is None else test in failed
-+    bad += not ok
-+    print(f"{name:34}{'as wanted' if ok else 'NOT AS WANTED'}: {len(ran)} ran, failed: {', '.join(failed) or 'none'}", "" if ran else out[-600:], flush=True)
-+sys.exit(bool(bad))
 diff --git a/research/explorations/compressed-front-end/kern/src/dense.rs b/research/explorations/compressed-front-end/kern/src/dense.rs
 index 0c173a91d14..71e7c51045a 100644
 --- a/research/explorations/compressed-front-end/kern/src/dense.rs

@@ -1,0 +1,48 @@
+# The joined front end: what was measured of it, against what was frozen
+
+Not final: the independent check has not been made. Model prices and counts of one worker. **No figure here is a time, and none is a physical result.**
+
+Candidate: `join/make.py` with both waiting changes (tables of 2,294 cells without libbzip2's arrays; `strips` in one register less), source digest `da16b3029c04...`. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
+before this result: `J-reconciliation.md`. Meter: `join/meter`.
+
+## Model, thousands of cycles a full block
+
+| | Wikidata, shipped | join | saved | h06 (held out), shipped | join | saved |
+|---|---:|---:|---:|---:|---:|---:|
+| Huffman | 706.8 | 319.9 | 386.8 | 1,192.5 | 545.9 | 646.6 |
+| front | 800.7 | 444.0 | 356.7 | 1,362.6 | 786.6 | 576.0 |
+| constructor | 833.5 | 835.4 | -1.8 | 971.3 | 973.8 | -2.5 |
+| wiring | 232.7 | 233.0 | -0.3 | 371.4 | 372.6 | -1.2 |
+| edit | 62.9 | 63.3 | -0.4 | 79.8 | 80.0 | -0.2 |
+| walk | 609.1 | 611.2 | -2.1 | 1,267.1 | 1,270.3 | -3.2 |
+| finish | 824.7 | 826.5 | -1.7 | 1,221.4 | 1,222.3 | -0.9 |
+| pool | 0.6 | 1.3 | -0.7 | 0.6 | 1.4 | -0.8 |
+| **all** | **4,071.0** | **3,334.6** | **736.5** | **6,466.8** | **5,252.9** | **1,213.9** |
+| frozen forecast | | | 738 (660-755) | | | 1,205 (1,050-1,300) |
+
+All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
+
+| frozen rule | figure | |
+|---|---|---|
+| stop below 600 saved over the sample | 736 | holds |
+| stop if a later stage is dearer by more than 15 | 2.1 (h06: 3.2) | holds |
+| h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
+| stop if peak memory is 5% above shipped | being measured | |
+| the interaction with b2v9 and LB64 is under 10 | being measured | |
+
+## Counts, whole files (Callgrind; U = Ir/4 + 14 a mispredict + D1 misses + 4 a 256 KiB miss + 8 an I1 miss)
+
+| ratio to shipped | instructions | mispredicts | D1 misses | 256 KiB misses | 2 MiB misses | U |
+|---|---:|---:|---:|---:|---:|---:|
+| Wikidata, as counted | 0.790 | 0.847 | 1.011 | 0.971 | 1.023 | 0.832 |
+| Wikidata, the walk taken as unchanged | 0.810 | 0.847 | 1.026 | 1.008 | 1.013 | **0.849** |
+
+**The walk's 46 million fewer instructions are not work.** They are one instruction a byte of buffers zeroed again (`out.resize(n, 0)` in `src/open.rs`, a `rep stosb` that Callgrind counts byte by byte): full blocks no longer get a buffer
+that a tiny block had cut short. The model, which prices such a fill as a fill, has the walk 2 k dearer. So the second line is the one to quote.
+
+Guards, U to shipped: text 0.949 and 0.953; `cargo` 1.000 and 0.966; `librustc_driver` 1.000 and 0.881; runs 0.986; pattern 1.000; records 1.001; random 1.000; onebyte 1.003 (0.08 million in all). None loses anything that a clock could see.
+Text and binaries gain only what the shipped and the dense front take of them; most of their blocks still go the shipped way.
+
+## In milliseconds, by the rule of 0.0185 a thousand cycles a block (still a model)
+
+Sample to file: the sample's blocks are 3% larger; the file's saving is 717 (`J-reconciliation.md`). 717 is 13.3 ms; less the file's end, where nothing is paired, 13.2; **9.9 with a quarter off**; 6.6 with half off. The whole call was 125.77.

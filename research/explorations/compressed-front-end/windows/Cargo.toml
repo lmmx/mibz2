@@ -13,6 +13,8 @@ mibz2 = { path = "../../../../target/cfe-windows/head" }
 parts = []
 # every batch's trace on its own, before the windows of the batch before it: the design without its second half, for its price
 plain = []
+# 4 KiB between the arrays that the kernel stores to, for `seams`
+guards = []
 
 [profile.release]
 opt-level = 3

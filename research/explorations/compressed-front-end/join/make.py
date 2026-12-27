@@ -694,10 +694,10 @@ def patches(tmp):
     for name, count in (("j", 2), ("j1", 1)):
         shutil.rmtree(tmp / "b", ignore_errors=True)
         make(tmp / "b", count)
-        r = subprocess.run(["git", "diff", "--no-index", "--no-color", "--no-renames", "--full-index", "a", "b"], cwd=tmp, stdout=subprocess.PIPE,
+        r = subprocess.run(["git", "diff", "--no-index", "--no-color", "--no-renames", "--no-prefix", "--full-index", "a", "b"], cwd=tmp, stdout=subprocess.PIPE,
                            env={**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp.parent), "GIT_CONFIG_GLOBAL": "/dev/null"})
         assert r.returncode == 1
-        out = HERE / f"patches/{name}.patch"
+        out = tmp / f"{name}.patch"
         out.write_bytes(r.stdout)
         # and back: the patch on a new base must give the same tree
         shutil.rmtree(tmp / "c", ignore_errors=True)
@@ -705,6 +705,8 @@ def patches(tmp):
         apply(out, tmp / "c")
         want = identity(tmp / "b")
         assert identity(tmp / "c") == want != STOCK
+        (HERE / "patches").mkdir(exist_ok=True)
+        shutil.copy(out, HERE / f"patches/{name}.patch")
         said["arms"][name] = {"tree": want, "patch": hashlib.sha256(r.stdout).hexdigest()}
         print(name, want)
     (HERE / "patches/digests.json").write_text(json.dumps(said, indent=1) + "\n")

@@ -21,12 +21,13 @@ const ALONE: u8 = 0;
 const INSIDE: u8 = 1;
 const ACROSS: u8 = 2;
 const INSIDES: usize = 4;
-const _: () = assert!(std::mem::offset_of!(State, m) % 256 == 0 && std::mem::offset_of!(State, m) + 256 + W + 32 <= 4096);
+/// The marks' addresses differ in their low byte alone for places under 256, in the low two for all (a `State` begins a page)
+const _: () = assert!(FROM_M % 256 == 0 && FROM_M / 4096 == (FROM_M + 256 + W + 31) / 4096);
 /// What is stored and loaded aligned
 const _: () = {
     use std::mem::offset_of;
     assert!(offset_of!(State, m) % 32 == 0 && offset_of!(State, ws) % 32 == 0 && offset_of!(State, q) % 32 == 0 && offset_of!(State, far) % 32 == 0);
-    assert!(offset_of!(State, lit) % 32 == 0 && offset_of!(Batch, w) % 32 == 0 && offset_of!(Batch, t) % 32 == 0 && offset_of!(Batch, v) % 32 == 0);
+    assert!(offset_of!(State, fresh) % 32 == 0 && offset_of!(State, lit) % 32 == 0 && offset_of!(Batch, w) % 32 == 0 && offset_of!(Batch, t) % 32 == 0 && offset_of!(Batch, v) % 32 == 0);
     assert!(offset_of!(Batch, off) % 32 == 0 && offset_of!(Batch, s) == 0 && offset_of!(State, places16) % 32 == 0);
 };
 /// The most rows a record holds
@@ -46,20 +47,29 @@ pub struct Block<'a> {
     pub max_len: usize,
 }
 
+/// Nothing; in the tests' build with guards 4 KiB between the arrays, which no store may reach
+type Guard = [u8; if cfg!(feature = "guards") { 4096 } else { 0 }];
+
 /// 2,048 literals and what is worked out about them
 #[repr(C, align(64))]
 struct Batch {
     /// each literal's symbol (rank + 1; 0 for symbol 256) and its run's rows (at most 127)
     s: [u8; BATCH + CHUNK + 64],
+    g0: Guard,
     w: [u8; BATCH + CHUNK + 64],
+    g1: Guard,
     /// by rows, literal `i` of the 32 windows: the ranks less a bias. Once they are traced: each literal's place, or its low byte
     /// (and a window's worth more, which is read and not used)
     t: [u8; BATCH + W],
+    g2: Guard,
     /// by rows: the positions traced back; two classes: what brings a rank under 64 to the scale of the others
     v: [u8; BATCH],
+    g3: Guard,
     off: [u8; BATCH],
+    g4: Guard,
     /// the runs over 127 rows: the literal, the rows
     long: [(u32, u32); BATCH + CHUNK + 1],
+    g5: Guard,
     longs: usize,
     n: usize,
 }
@@ -69,22 +79,35 @@ struct State {
     /// the list, oldest first, an entry `rows so far << 8 | byte`; 64 new entries after it, and room for what a store of eight writes
     /// past them
     x: [u32; 256 + W + 64],
+    h0: Guard,
     /// the places read in this window hold its stamp
     m: [u8; 256 + W + 32],
+    h1: Guard,
     /// a window's widths `<< 8`, in the order of `SPREAD`, half after half
     ws: [u32; W],
+    h2: Guard,
+    /// the bytes of the window's literals, for the records that are made a window later
+    fresh: [u8; W],
+    h3: Guard,
     /// two classes: its places, of every 32 in the order 0-7, 16-23, 8-15, 24-31
     places16: [u16; W],
+    h4: Guard,
     /// what the turn of a window keeps out of its registers
     turn: Turn,
+    h5: Guard,
     /// a chunk of symbols: each and the next in a byte; for each 32 the literals, the widths of 64 and more, and the low half of
     /// the address that the batch's next literal went to
     q: [u8; CHUNK + OVER],
+    h6: Guard,
     lit: [u32; CHUNK / 32 + 8],
+    h7: Guard,
     far: [u32; CHUNK / 32],
+    h8: Guard,
     places: [u32; CHUNK / 32],
+    h9: Guard,
     /// the block's last symbols, with literals after them
     ends: [u8; CHUNK + 2 * OVER],
+    h10: Guard,
     batch: [Batch; 2],
 }
 
@@ -106,10 +129,66 @@ struct Turn {
 unsafe impl Send for Turn {}
 unsafe impl Sync for Turn {}
 
+/// The distances that the assembly has as numbers: `const` operands came with a later compiler than the crate asks for. Each is
+/// asserted; the second number is for the build with guards between the arrays.
+macro_rules! offsets {
+    ($($name:ident = $plain:literal, $guarded:literal: $is:expr;)*) => {
+        #[cfg(not(feature = "guards"))]
+        macro_rules! at { $(($name) => { $plain };)* }
+        #[cfg(feature = "guards")]
+        macro_rules! at { $(($name) => { $guarded };)* }
+        const _: () = { $(assert!($is == at!($name));)* };
+    };
+}
+const FROM_M: usize = std::mem::offset_of!(State, m);
+const TURN: usize = std::mem::offset_of!(State, turn) - FROM_M;
+offsets! {
+    apart = 0, 0: std::mem::offset_of!(Batch, w) - std::mem::offset_of!(Batch, s);
+    w = 0, 0: std::mem::offset_of!(Batch, w);
+    t = 0, 0: std::mem::offset_of!(Batch, t);
+    off = 0, 0: std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v);
+    far = 0, 0: std::mem::offset_of!(State, far) - std::mem::offset_of!(State, lit);
+    places = 0, 0: std::mem::offset_of!(State, places) - std::mem::offset_of!(State, lit);
+    widths = 0, 0: std::mem::offset_of!(State, ws) - FROM_M;
+    fresh = 0, 0: std::mem::offset_of!(State, fresh) - FROM_M;
+    places16 = 0, 0: std::mem::offset_of!(State, places16) - FROM_M;
+    la4 = 0, 0: TURN + std::mem::offset_of!(Turn, la4);
+    m4 = 0, 0: TURN + std::mem::offset_of!(Turn, m4);
+    read = 0, 0: TURN + std::mem::offset_of!(Turn, read);
+    out = 0, 0: TURN + std::mem::offset_of!(Turn, out);
+    end = 0, 0: TURN + std::mem::offset_of!(Turn, end);
+    long = 0, 0: TURN + std::mem::offset_of!(Turn, long);
+    pairs = 0, 0: TURN + std::mem::offset_of!(Turn, pairs);
+    base = 0, 0: TURN + std::mem::offset_of!(Turn, base);
+    live = 0, 0: std::mem::offset_of!(Tables, live);
+    bytes = 0, 0: std::mem::offset_of!(Tables, bytes);
+}
+
 pub struct Front {
     st: Box<State>,
     pub runs: Vec<u16>,
     pub counts: [u32; 256],
+}
+
+#[cfg(feature = "guards")]
+impl Front {
+    /// Every guard, by its name
+    fn guards(&mut self) -> Vec<(&'static str, &mut Guard)> {
+        macro_rules! of {
+            ($s:expr, $($g:ident)*) => { [$((stringify!($g), &mut $s.$g)),*] };
+        }
+        let st = &mut *self.st;
+        let mut v = Vec::from(of!(st, h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10));
+        st.batch.iter_mut().for_each(|b| v.extend(of!(b, g0 g1 g2 g3 g4 g5)));
+        v
+    }
+    pub fn arm(&mut self) {
+        self.guards().into_iter().for_each(|(_, g)| g.fill(0xA5));
+    }
+    /// The guards that something was stored in, and where
+    pub fn broken(&mut self) -> Vec<(&'static str, usize)> {
+        self.guards().into_iter().filter_map(|(n, g)| g.iter().position(|&x| x != 0xA5).map(|p| (n, p))).collect()
+    }
 }
 
 /// A `State` of zeros, made where it stands: it is too large for the stack
@@ -275,7 +354,7 @@ impl Front {
                 work.windows::<TWO, ALONE>(cur, 0, n.next_multiple_of(W));
             }
             part(16);
-            out = (*st).turn.out;
+            out = work.last(cur, n.next_multiple_of(W));
             // the rows so far, from the list's entries
             if work.rows(sum0) as usize > b.max_len {
                 return None;
@@ -466,10 +545,10 @@ impl Work {
                     "vpshufb {", $x, ":x}, {", $x, ":x}, {k:x}\n",
                     "vpshufb {", $y, ":x}, {", $y, ":x}, {k:x}\n",
                     "vmovq qword ptr [{to}], {", $x, ":x}\n",
-                    "vmovq qword ptr [{to} + {apart}], {", $y, ":x}\n",
+                    "vmovq qword ptr [{to} + ", at!(apart), "], {", $y, ":x}\n",
                     "add {to}, qword ptr [{t} + 8*{i} + 4096]\n",
                     "vmovhps qword ptr [{to}], {", $x, ":x}\n",
-                    "vmovhps qword ptr [{to} + {apart}], {", $y, ":x}\n",
+                    "vmovhps qword ptr [{to} + ", at!(apart), "], {", $y, ":x}\n",
                     "add {to}, qword ptr [{t} + 8*{j} + 4096]\n",
                 )
             };
@@ -478,7 +557,7 @@ impl Work {
         macro_rules! second {
             ($at:literal, $lit:literal) => {
                 concat!(
-                    "mov dword ptr [{lit} + ", $lit, " + {places}], {to:e}\n",
+                    "mov dword ptr [{lit} + ", $lit, " + ", at!(places), "], {to:e}\n",
                     "vmovdqu {a}, ymmword ptr [{q} + ", $at, " + 1]\n",
                     "vmovdqu {c}, ymmword ptr [{q} + ", $at, " + 3]\n",
                     "vpshufb {e}, {sixteen}, ymmword ptr [{q} + ", $at, " + 5]\n",
@@ -492,7 +571,7 @@ impl Work {
                     "vpaddb {a}, {a}, {e}\n",
                     "vpcmpgtb {e}, {a}, {big}\n",
                     "vpmovmskb {i:e}, {e}\n",
-                    "mov dword ptr [{lit} + ", $lit, " + {far}], {i:e}\n",
+                    "mov dword ptr [{lit} + ", $lit, " + ", at!(far), "], {i:e}\n",
                     "vmovdqu {c}, ymmword ptr [{p} + ", $at, "]\n",
                     "vpmaxub {top}, {top}, {c}\n",
                     "vmovdqu {f:x}, xmmword ptr [{p} + ", $at, " + 16]\n",
@@ -524,9 +603,6 @@ impl Work {
             "jb 2b",
             p = inout(reg) s => _, q = inout(reg) q => _, lit = inout(reg) lit => _, end = in(reg) q.add(32 * turns),
             to = inout(reg) start => end, t = in(reg) &TABLES, i = out(reg) _, j = out(reg) _,
-            apart = const std::mem::offset_of!(Batch, w) - std::mem::offset_of!(Batch, s),
-            far = const std::mem::offset_of!(State, far) - std::mem::offset_of!(State, lit),
-            places = const std::mem::offset_of!(State, places) - std::mem::offset_of!(State, lit),
             two = in(ymm_reg) _mm256_set1_epi8(2), one = in(ymm_reg) one, both = in(ymm_reg) both, four = in(ymm_reg) four, sixteen = in(ymm_reg) sixteen,
             big = in(ymm_reg) _mm256_set1_epi8(63), top = inout(ymm_reg) self.top,
             a = out(ymm_reg) _, c = out(ymm_reg) _, e = out(ymm_reg) _, f = out(ymm_reg) _, k = out(ymm_reg) _, options(nostack),
@@ -628,10 +704,28 @@ impl Work {
             i = turns::<TWO, WOVEN>(self.st, b, self.stamp + 1, i);
             self.stamp += ((i - i0) / W) as u32;
             // (it stops for a window whose records it has made as if no run were over 127 rows)
-            if ((*(*turn).long).0 as usize) < i {
-                (*turn).out = self.in_pieces((*turn).out.sub(W), i - W);
+            if i >= 2 * W && ((*(*turn).long).0 as usize) < i - W {
+                (*turn).out = self.in_pieces((*turn).out.sub(W), i - 2 * W);
             }
         }
+    }
+
+    /// The last window's records
+    #[inline]
+    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    unsafe fn last(&mut self, b: *mut Batch, end: usize) -> *mut u16 {
+        let turn = addr_of_mut!((*self.st).turn);
+        let (a, w) = (addr_of_mut!((*self.st).fresh).cast::<u8>(), addr_of_mut!((*b).w).cast::<u8>().add(end - W));
+        for h in 0..2 {
+            let a = _mm256_load_si256(a.add(32 * h).cast());
+            let w = _mm256_permute4x64_epi64::<0b11_01_10_00>(_mm256_load_si256(w.add(32 * h).cast()));
+            _mm256_storeu_si256((*turn).out.add(32 * h).cast(), _mm256_unpacklo_epi8(w, a));
+            _mm256_storeu_si256((*turn).out.add(32 * h + 16).cast(), _mm256_unpackhi_epi8(w, a));
+        }
+        if ((*(*turn).long).0 as usize) < end {
+            return self.in_pieces((*turn).out, end - W);
+        }
+        (*turn).out.add(W)
     }
 
     /// The records of the window from literal `from`, at `out`, with runs over 127 rows: each is given its pieces, and the records after
@@ -706,17 +800,36 @@ const fn spread() -> [[u8; 32]; 4] {
 
 // ---- transpositions
 
-/// Four rounds of unpacks: byte `c` of lane-half row `k` to byte `k` of row `c`
+/// Byte `c` of row `k` of sixteen to byte `k` of row `c`, in each half. Four rounds, each trading a bit of the row's number for one of the
+/// byte's: two of unpacks by fours of rows, then one that trades four bytes and one that trades eight, which are mostly shifts and blends
+/// since one port has all the shuffles. Row `c` is then in `$r[at(c)]`.
 macro_rules! turned {
     ($r:ident) => {
-        for _ in 0..4 {
-            let q = $r;
-            for k in 0..8 {
-                $r[2 * k] = _mm256_unpacklo_epi8(q[k], q[k + 8]);
-                $r[2 * k + 1] = _mm256_unpackhi_epi8(q[k], q[k + 8]);
+        for q in 0..4 {
+            let q = 4 * q;
+            let (a, b) = (_mm256_unpacklo_epi8($r[q], $r[q + 1]), _mm256_unpackhi_epi8($r[q], $r[q + 1]));
+            let (c, d) = (_mm256_unpacklo_epi8($r[q + 2], $r[q + 3]), _mm256_unpackhi_epi8($r[q + 2], $r[q + 3]));
+            ($r[q], $r[q + 2]) = (_mm256_unpacklo_epi16(a, c), _mm256_unpackhi_epi16(a, c));
+            ($r[q + 1], $r[q + 3]) = (_mm256_unpacklo_epi16(b, d), _mm256_unpackhi_epi16(b, d));
+        }
+        for q in 0..4 {
+            for h in [0, 8] {
+                let (a, b) = ($r[q + h], $r[q + h + 4]);
+                $r[q + h] = _mm256_blend_epi32::<0b1010_1010>(a, _mm256_slli_epi64::<32>(b));
+                $r[q + h + 4] = _mm256_blend_epi32::<0b1010_1010>(_mm256_srli_epi64::<32>(a), b);
+            }
+            for h in [0, 4] {
+                let (a, b) = ($r[q + h], $r[q + h + 8]);
+                let t = _mm256_castps_si256(_mm256_shuffle_ps::<0b01_00_11_10>(_mm256_castsi256_ps(a), _mm256_castsi256_ps(b)));
+                $r[q + h] = _mm256_blend_epi32::<0b1100_1100>(a, t);
+                $r[q + h + 8] = _mm256_blend_epi32::<0b1100_1100>(t, b);
             }
         }
     };
+}
+/// (the row's number with its bits in another order)
+const fn at(c: usize) -> usize {
+    (c >> 1 & 1) << 3 | (c & 1) << 2 | (c >> 2 & 1) << 1 | c >> 3
 }
 
 /// Literal `i` of the 32 windows side by side, less a bias
@@ -733,7 +846,7 @@ unsafe fn rows_in<const TWO: bool>(b: *mut Batch) {
         });
         turned!(r);
         for k in 0..16 {
-            _mm256_store_si256(t.add(32 * (16 * c + k)).cast(), _mm256_add_epi8(bias, r[k]));
+            _mm256_store_si256(t.add(32 * (16 * c + k)).cast(), _mm256_add_epi8(bias, r[at(k)]));
         }
     }
 }
@@ -753,8 +866,8 @@ unsafe fn rows_out<const TWO: bool>(b: *mut Batch, la: usize) {
         turned!(r);
         for k in 0..16 {
             let p = z.add(W * k + 16 * c);
-            _mm_store_si128(p.cast(), _mm256_castsi256_si128(r[k]));
-            _mm_store_si128(p.add(16 * W).cast(), _mm256_extracti128_si256::<1>(r[k]));
+            _mm_store_si128(p.cast(), _mm256_castsi256_si128(r[at(k)]));
+            _mm_store_si128(p.add(16 * W).cast(), _mm256_extracti128_si256::<1>(r[at(k)]));
         }
     }
 }
@@ -885,7 +998,7 @@ macro_rules! woven {
         concat!(
             "vmovdqa ymm15, ymmword ptr [{moves} + 32*", $u, "]\n",
             eight!(2, $c, $w0, $w1, $i, row2!("0", "ymm8"), row2!("1", "ymm9"), row2!("2", "ymm10"), row2!("3", "ymm11"), row2!("4", "ymm12"),
-                row2!("5", "ymm13"), row2!("6", "ymmword ptr [{rows} + 32*6 + {off}]"), row2!("7", "ymmword ptr [{rows} + 32*7 + {off}]")),
+                row2!("5", "ymm13"), row2!("6", "ymmword ptr [{rows} + 32*6 + ", at!(off), "]"), row2!("7", "ymmword ptr [{rows} + 32*7 + ", at!(off), "]")),
         )
     };
 }
@@ -900,12 +1013,12 @@ macro_rules! offs_load {
     (1, $r:literal) => { "" };
     (2, $r:literal) => {
         concat!(
-            "vmovdqa ymm8, ymmword ptr [{rows} + 32*0 + {off} + ", $r, "]\n",
-            "vmovdqa ymm9, ymmword ptr [{rows} + 32*1 + {off} + ", $r, "]\n",
-            "vmovdqa ymm10, ymmword ptr [{rows} + 32*2 + {off} + ", $r, "]\n",
-            "vmovdqa ymm11, ymmword ptr [{rows} + 32*3 + {off} + ", $r, "]\n",
-            "vmovdqa ymm12, ymmword ptr [{rows} + 32*4 + {off} + ", $r, "]\n",
-            "vmovdqa ymm13, ymmword ptr [{rows} + 32*5 + {off} + ", $r, "]\n",
+            "vmovdqa ymm8, ymmword ptr [{rows} + 32*0 + ", at!(off), " + ", $r, "]\n",
+            "vmovdqa ymm9, ymmword ptr [{rows} + 32*1 + ", at!(off), " + ", $r, "]\n",
+            "vmovdqa ymm10, ymmword ptr [{rows} + 32*2 + ", at!(off), " + ", $r, "]\n",
+            "vmovdqa ymm11, ymmword ptr [{rows} + 32*3 + ", at!(off), " + ", $r, "]\n",
+            "vmovdqa ymm12, ymmword ptr [{rows} + 32*4 + ", at!(off), " + ", $r, "]\n",
+            "vmovdqa ymm13, ymmword ptr [{rows} + 32*5 + ", at!(off), " + ", $r, "]\n",
         )
     };
 }
@@ -917,7 +1030,7 @@ macro_rules! row {
     (2, $r:literal, "3") => { row2!("3", "ymm11") };
     (2, $r:literal, "4") => { row2!("4", "ymm12") };
     (2, $r:literal, "5") => { row2!("5", "ymm13") };
-    (2, $r:literal, $k:literal) => { row2!($k, concat!("ymmword ptr [{rows} + 32*", $k, " + {off} + ", $r, "]")) };
+    (2, $r:literal, $k:literal) => { row2!($k, concat!("ymmword ptr [{rows} + 32*", $k, " + ", at!(off), " + ", $r, "]")) };
 }
 /// The same after the eight's move `$u` is loaded
 macro_rules! first_row {
@@ -941,7 +1054,7 @@ macro_rules! begin_row {
             "vmovdqa ymm", $k, ", ymmword ptr [{moves} + 32*", $k, " + ", $r, "]\n",
             "vpcmpgtb ", $off, ", ymm15, ymm", $k, "\n",
             "vpand ", $off, ", ", $off, ", ymmword ptr [rip + {sixty_four}]\n",
-            "vmovdqa ymmword ptr [{rows} + 32*", $k, " + {off} + ", $r, "], ", $off, "\n",
+            "vmovdqa ymmword ptr [{rows} + 32*", $k, " + ", at!(off), " + ", $r, "], ", $off, "\n",
             "vpaddb ymm", $k, ", ymm", $k, ", ", $off, "\n",
             "vpaddb ymm", $k, ", ymm", $k, ", ymmword ptr [rip + {less}]\n",
         )
@@ -980,9 +1093,9 @@ macro_rules! spread {
         )
     };
 }
-/// Half a window's records
-macro_rules! half {
-    ($e:literal, $first:literal, $w:literal, $out:literal) => {
+/// The bytes of half a window's new entries, their first eight `$first`
+macro_rules! fresh {
+    ($e:literal, $first:literal, $to:literal) => {
         concat!(
             "vpand ymm0, ymm3, ", $first, "\n",
             "vpand ymm1, ymm3, ymmword ptr [{code} + ", $e, " + 32]\n",
@@ -990,9 +1103,18 @@ macro_rules! half {
             "vpand ymm1, ymm3, ymmword ptr [{code} + ", $e, " + 64]\n",
             "vpand ymm2, ymm3, ymmword ptr [{code} + ", $e, " + 96]\n",
             "vpackusdw ymm1, ymm1, ymm2\n",
-            "vpermq ymm2, ymmword ptr [{b} + {i} + {w} + ", $w, "], 0xD8\n",
             "vpackuswb ymm0, ymm0, ymm1\n",
             "vpermd ymm0, ymm4, ymm0\n",
+            "vmovdqa ymmword ptr [{m} + ", at!(fresh), " + ", $to, "], ymm0\n",
+        )
+    };
+}
+/// Half of the records of the window before
+macro_rules! half {
+    ($h:literal, $out:literal) => {
+        concat!(
+            "vmovdqa ymm0, ymmword ptr [{m} + ", at!(fresh), " + ", $h, "]\n",
+            "vpermq ymm2, ymmword ptr [{b} + {i} + ", at!(w), " - 64 + ", $h, "], 0xD8\n",
             "vpunpcklbw ymm1, ymm2, ymm0\n",
             "vmovdqu ymmword ptr [{ws} + ", $out, "], ymm1\n",
             "vpunpckhbw ymm0, ymm2, ymm0\n",
@@ -1000,15 +1122,45 @@ macro_rules! half {
         )
     };
 }
+/// The first of the 32s of entries that has a dead one, from the window's places: those before it stay where they are
+macro_rules! first_dead {
+    (1) => {
+        concat!(
+            "vmovdqa ymm0, ymmword ptr [{b} + {i} + ", at!(t), "]\n",
+            "vpminub ymm0, ymm0, ymmword ptr [{b} + {i} + ", at!(t), " + 32]\n",
+            "vextracti128 xmm1, ymm0, 1\n",
+            "vpminub xmm0, xmm0, xmm1\n",
+            "vpsrlw xmm1, xmm0, 8\n",
+            "vpminub xmm0, xmm0, xmm1\n",
+            "vphminposuw xmm0, xmm0\n",
+            "vmovd {moves:e}, xmm0\n",
+            "and {moves:e}, 0xC0\n",
+        )
+    };
+    (2) => {
+        concat!(
+            "vmovdqa ymm0, ymmword ptr [{m} + ", at!(places16), "]\n",
+            "vpminuw ymm0, ymm0, ymmword ptr [{m} + ", at!(places16), " + 32]\n",
+            "vpminuw ymm0, ymm0, ymmword ptr [{m} + ", at!(places16), " + 64]\n",
+            "vpminuw ymm0, ymm0, ymmword ptr [{m} + ", at!(places16), " + 96]\n",
+            "vextracti128 xmm1, ymm0, 1\n",
+            "vpminuw xmm0, xmm0, xmm1\n",
+            "vphminposuw xmm0, xmm0\n",
+            "vmovd {moves:e}, xmm0\n",
+            "sub {moves:e}, {m:e}\n",
+            "and {moves:e}, 0x1C0\n",
+        )
+    };
+}
 /// Eight entries at `$at`, `$a` the dead ones among them: the others go to the end of the list, and as many as they are count
 macro_rules! close_up_eight {
     ($a:literal, $at:expr) => {
         concat!(
-            "vpbroadcastd ymm1, dword ptr [{moves} + 4*", $a, " + {live}]\n",
+            "vpbroadcastd ymm1, dword ptr [{moves} + 4*", $a, " + ", at!(live), "]\n",
             "vpsrlvd ymm1, ymm1, ymm2\n",
             "vpermd ymm1, ymm1, ymmword ptr [{code} + ", $at, "]\n",
             "vmovdqu ymmword ptr [{ws}], ymm1\n",
-            "add {ws}, qword ptr [{moves} + 8*", $a, " + {bytes}]\n",
+            "add {ws}, qword ptr [{moves} + 8*", $a, " + ", at!(bytes), "]\n",
         )
     };
 }
@@ -1031,8 +1183,8 @@ macro_rules! close_up_32 {
 }
 /// Where a window's places are, and 64 bytes more
 macro_rules! code_at {
-    (1) => { "lea {code}, [{b} + {i} + {t} + 64]" };
-    (2) => { "lea {code}, [{m} + {places16} + 64]" };
+    (1) => { concat!("lea {code}, [{b} + {i} + ", at!(t), " + 64]") };
+    (2) => { concat!("lea {code}, [{m} + ", at!(places16), " + 64]") };
 }
 /// Two classes: the next window's places in 16 bits (`ready` says why the ninth is right)
 macro_rules! widen {
@@ -1049,16 +1201,16 @@ macro_rules! widen {
     };
     ($at:literal, $to:literal) => {
         concat!(
-            "vmovdqa ymm0, ymmword ptr [{code} + {t} + ", $at, "]\n",
+            "vmovdqa ymm0, ymmword ptr [{code} + ", at!(t), " + ", $at, "]\n",
             "vpaddb ymm1, ymm4, ymmword ptr [{code} + ", $at, "]\n",
             "vpor ymm1, ymm1, ymm0\n",
             "vpsubusb ymm1, ymm6, ymm1\n",
             "vpcmpeqb ymm1, ymm1, ymm5\n",
-            "vpaddb ymm1, ymm1, ymmword ptr [{m} + {base}]\n",
+            "vpaddb ymm1, ymm1, ymmword ptr [{m} + ", at!(base), "]\n",
             "vpunpcklbw ymm2, ymm0, ymm1\n",
-            "vmovdqa ymmword ptr [{m} + {places16} + ", $to, "], ymm2\n",
+            "vmovdqa ymmword ptr [{m} + ", at!(places16), " + ", $to, "], ymm2\n",
             "vpunpckhbw ymm0, ymm0, ymm1\n",
-            "vmovdqa ymmword ptr [{m} + {places16} + ", $to, " + 32], ymm0\n",
+            "vmovdqa ymmword ptr [{m} + ", at!(places16), " + ", $to, " + 32], ymm0\n",
         )
     };
 }
@@ -1066,53 +1218,52 @@ macro_rules! widen {
 macro_rules! turns {
     ($st:ident, $b:ident, $stamp:ident, $i:ident, $n:tt, [$($body:expr),*]) => {
         asm!(
-            "/* {pairs} and {off} are for the woven ones, {places16}, {base}, {first} and {less} for two classes, {t} */",
+            "/* {first} and {less} are for two classes */",
             ".p2align 5",
             "2:",
             // -- the window's literals. (The displacements are from the middle, so that each is a byte.)
             code_at!($n),
-            "lea {ws}, [{m} + {widths} + 128]",
+            concat!("lea {ws}, [{m} + ", at!(widths), " + 128]"),
             // (`{a}` holds the marks' address, and a literal's place is written over its low byte or two: so the mark goes to an address of
             // one register, which a third port can make)
             "mov {a}, {m}",
             "mov {y}, {x}",
-            "sub {y}, qword ptr [{m} + {m4}]",
-            "mov {new}, qword ptr [{m} + {la4}]",
+            concat!("sub {y}, qword ptr [{m} + ", at!(m4), "]"),
+            concat!("mov {new}, qword ptr [{m} + ", at!(la4), "]"),
             "lea {new}, [{x} + {new} + 128]",
             $($body,)*
+            first_dead!($n),
             // -- what the next window wants ready, while the last marks and entries leave the store queue. (After the batch's last
             // window: something, from arrays that are longer.)
-            "vmovdqa ymm0, ymmword ptr [{b} + {i} + {w} + 64]",
-            "vmovdqa ymm1, ymmword ptr [{b} + {i} + {w} + 96]",
+            concat!("vmovdqa ymm0, ymmword ptr [{b} + {i} + ", at!(w), " + 64]"),
+            concat!("vmovdqa ymm1, ymmword ptr [{b} + {i} + ", at!(w), " + 96]"),
             spread!("0"),
             spread!("1"),
             spread!("2"),
             spread!("3"),
             widen!($n),
-            // -- the first of the 32s of entries that has a dead one: those before it stay where they are. (A place over 255 counts
-            // with its low byte: too early, which costs time and nothing else.)
-            "vmovdqa ymm0, ymmword ptr [{b} + {i} + {t}]",
-            "vpminub ymm0, ymm0, ymmword ptr [{b} + {i} + {t} + 32]",
-            "vextracti128 xmm1, ymm0, 1",
-            "vpminub xmm0, xmm0, xmm1",
-            "vpsrlw xmm1, xmm0, 8",
-            "vpminub xmm0, xmm0, xmm1",
-            "vphminposuw xmm0, xmm0",
-            "vmovd {e:e}, xmm0",
-            "and {e:e}, 0xE0",
             // (the pack may write over the first eight of the new entries)
-            "mov {y}, qword ptr [{m} + {la4}]",
+            concat!("mov {y}, qword ptr [{m} + ", at!(la4), "]"),
             "vmovdqu ymm5, ymmword ptr [{x} + {y}]",
+            // -- the window before's records, a window late: their stores may miss the cache, and what comes next has few stores
+            "test {i}, {i}",
+            "jz 3f",
+            concat!("mov {ws}, qword ptr [{m} + ", at!(out), "]"),
+            half!("0", "0"),
+            half!("32", "64"),
+            "sub {ws}, -128",
+            concat!("mov qword ptr [{m} + ", at!(out), "], {ws}"),
+            "3:",
             // -- the entries whose places do not hold the stamp, in order, to the front
             "vmovd xmm0, {stamp:e}",
             "vpbroadcastb ymm0, xmm0",
             "vmovdqa ymm2, ymmword ptr [rip + {bits}]",
-            "lea {moves}, [rip + {tables}]",
-            "lea {ws}, [{x} + 4*{e}]",
+            "lea {ws}, [{x} + 4*{moves}]",
             "lea {code}, [{ws} + 128]",
-            "lea {new}, [{m} + {e}]",
-            "mov {rows}, qword ptr [{m} + {read}]",
-            "sub {rows}, {e}",
+            "lea {new}, [{m} + {moves}]",
+            concat!("mov {rows}, qword ptr [{m} + ", at!(read), "]"),
+            "sub {rows}, {moves}",
+            "lea {moves}, [rip + {tables}]",
             "sub {rows}, 64",
             "jb 5f",
             "4:",
@@ -1127,43 +1278,26 @@ macro_rules! turns {
             "jz 6f",
             close_up_32!("0", "0 - 128"),
             "6:",
-            // -- the window's records: the new entries have left the store queue
+            // -- the bytes of the new entries, which have left the store queue
             "lea {code}, [{x} + {y}]",
-            "mov {ws}, qword ptr [{m} + {out}]",
             "vmovdqa ymm3, ymmword ptr [rip + {byte}]",
             "vmovdqa ymm4, ymmword ptr [rip + {order}]",
-            half!("0", "ymm5", "0", "0"),
-            half!("128", "ymmword ptr [{code} + 128]", "32", "64"),
-            "sub {ws}, -128",
-            "mov qword ptr [{m} + {out}], {ws}",
+            fresh!("0", "ymm5", "0"),
+            fresh!("128", "ymmword ptr [{code} + 128]", "32"),
             // -- a run over 127 rows among those records: out
             "inc {stamp:e}",
-            "mov {a}, qword ptr [{m} + {long}]",
+            concat!("mov {a}, qword ptr [{m} + ", at!(long), "]"),
+            "mov {e}, {i}",
             "add {i}, 64",
-            "cmp dword ptr [{a}], {i:e}",
+            "cmp dword ptr [{a}], {e:e}",
             "jb 7f",
-            "cmp {i}, qword ptr [{m} + {end}]",
+            concat!("cmp {i}, qword ptr [{m} + ", at!(end), "]"),
             "jb 2b",
             "7:",
             b = in(reg) $b, m = in(reg) addr_of_mut!((*$st).m), x = in(reg) addr_of_mut!((*$st).x),
             stamp = inout(reg) $stamp => _, i = inout(reg) $i, code = out(reg) _, ws = out(reg) _, new = out(reg) _,
             rows = out(reg) _, moves = out(reg) _, y = out(reg) _, a = out(reg_abcd) _, e = out(reg_abcd) _,
-            t = const std::mem::offset_of!(Batch, t),
-            places16 = const std::mem::offset_of!(State, places16) - std::mem::offset_of!(State, m),
             sixty_four = sym SIXTY_FOUR, first = sym FIRST, less = sym LESS,
-            w = const std::mem::offset_of!(Batch, w),
-            widths = const std::mem::offset_of!(State, ws) - std::mem::offset_of!(State, m),
-            la4 = const at_turn(std::mem::offset_of!(Turn, la4)),
-            m4 = const at_turn(std::mem::offset_of!(Turn, m4)),
-            base = const at_turn(std::mem::offset_of!(Turn, base)),
-            read = const at_turn(std::mem::offset_of!(Turn, read)),
-            out = const at_turn(std::mem::offset_of!(Turn, out)),
-            end = const at_turn(std::mem::offset_of!(Turn, end)),
-            long = const at_turn(std::mem::offset_of!(Turn, long)),
-            pairs = const at_turn(std::mem::offset_of!(Turn, pairs)),
-            off = const std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v),
-            live = const std::mem::offset_of!(Tables, live),
-            bytes = const std::mem::offset_of!(Tables, bytes),
             spread = sym SPREAD, byte = sym BYTE, order = sym ORDER, bits = sym BITS, tables = sym TABLES,
             out("ymm0") _, out("ymm1") _, out("ymm2") _, out("ymm3") _, out("ymm4") _, out("ymm5") _, out("ymm6") _, out("ymm7") _,
             out("ymm8") _, out("ymm9") _, out("ymm10") _, out("ymm11") _, out("ymm12") _, out("ymm13") _, out("ymm14") _, out("ymm15") _,
@@ -1171,17 +1305,14 @@ macro_rules! turns {
         )
     };
 }
-const fn at_turn(field: usize) -> usize {
-    std::mem::offset_of!(State, turn) - std::mem::offset_of!(State, m) + field
-}
 /// The pair of eights that a window has: its 16th of `i`
 macro_rules! pair {
     () => {
         concat!(
             "mov {moves}, {i}\n",
             "shr {moves}, 2\n",
-            "mov {rows}, qword ptr [{m} + {moves} + {pairs}]\n",
-            "mov {moves}, qword ptr [{m} + {moves} + {pairs} + 8]\n",
+            "mov {rows}, qword ptr [{m} + {moves} + ", at!(pairs), "]\n",
+            "mov {moves}, qword ptr [{m} + {moves} + ", at!(pairs), " + 8]\n",
         )
     };
 }
