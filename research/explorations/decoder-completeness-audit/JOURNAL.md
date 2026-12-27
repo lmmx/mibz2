@@ -49,3 +49,5 @@
 - 11:46 · Twelfth checkpoint verified on origin at d1d66de9f0ee3b365a90705c2dc04514d7d5679b.
 - 11:48–11:51 · Rust reports RangeOvershoot at requested end 33 on the 26-byte bad-orig prefix. The joined Lean range reports BadOrigPtr. Audit.Ranges.separation proves identical whole-stream semantics can give distinct range errors. Audit.Ranges.consecutive supplies the positive chain law. All 142 names in the new supplemental inventory passed.
 - 11:53–11:55 · The d1d66de9 replay passed. Checked 476 further table cases. All agreed between Rust and Lean. In 27 cases the prefix was A before Truncated. In 106 cases BadHuffmanCode corresponded to libbz2 unexpected EOF.
+- 11:56 · Verified e38f939978724a6f907a7ab342a37e42451ae24d on origin. Discovered the threshold-16 equal-gap swap on genuine B¹⁷ A, primary 0.
+- 11:58–11:59 · Checked both erased orders, well-formedness, two exact cuts, all 18 elimination steps, logical wires and different RLE1 outputs of length 213. Both Rust Open paths took the block at end bit 220. Rust and libbz2 gave CRC 6aa96892.

@@ -10,6 +10,7 @@ capped-7	7	0	212	4	true	false	true	f8db9aad
 outright-11	11	0	212	4	true	true	true	81524eeb
 thin-16	16	8	214	5	true	true	true	97cea3c2
 mark-17	17	8	214	5	true	true	true	74498410
+equal-gaps	18	0	220	7	true	true	true	a290bcd0
 reverse-35	35	0	228	11	true	true	true	3266b918
 cap-128	128	0	220	8	true	true	true	5a389d29
 extra-selectors	1	0	18210	2	true	false	true	81b02d8b

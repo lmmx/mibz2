@@ -31,7 +31,7 @@ def reference(L, S):
     return edges
 
 
-def auxiliary(L, S, reverse=False, lifo=False, raw_flip=False):
+def auxiliary(L, S, reverse=False, lifo=False, raw_flip=False, swap_gaps=False):
     """Induce on terminal gaps then wire with queues."""
     # Top prefix = gaps in image order. Bottom prefix = gaps in domain order.
     # Distinct identities even for identical widths and letters.
@@ -60,6 +60,10 @@ def auxiliary(L, S, reverse=False, lifo=False, raw_flip=False):
 
     dg, dom = axis(range(len(L)), 0)
     ig, img = axis(psi(L), 1)
+    if swap_gaps:
+        # Keep both Node lists unchanged after erasure of occurrence IDs.
+        assert len(dg) == 2 and w[dg[0]] == w[dg[1]]
+        dg.reverse()
     top, bot = ig + dom, dg + img
     left = len(L)
     while left:
@@ -167,6 +171,18 @@ def checks():
     assert read(reference(b"BA", [0]), 0, 2) == b"AB" != walk(b"BA", 1)
     assert walk(b"BA", 1) == b"BA"
     assert read(auxiliary(b"ABA", [0, 1, 2], lifo=True), 0, 3) == b"ABA"
+    L = b"B" * 17 + b"A"
+    assert retained(L, 0) == [0, 17]
+    honest = auxiliary(L, [0, 17])
+    changed = auxiliary(L, [0, 17], swap_gaps=True)
+    assert honest == {0: (1, b"A"), 1: (0, b"B" * 17)}
+    assert changed == {0: (0, b"B" * 17), 1: (1, b"A")}
+    raw = read(honest, 0, 18)
+    other = read(changed, 0, 18)
+    assert raw == walk(L, 0) == b"A" + b"B" * 17 and other == b"B" * 18
+    assert bwt(raw) == L and all(raw < raw[i:] + raw[:i] for i in range(1, len(raw)))
+    assert unrle(raw) == b"A" + b"B" * 212 and unrle(other) == b"B" * 213
+    assert crc(unrle(raw)) == 0x6AA96892 and crc(unrle(other)) == 0x82EB5958
     column = b"B" * 17 + b"A" * 18
     assert retained(column, 0) == [0] and walk(column, 0) == b"A" + b"AB" * 17
     assert read(auxiliary(column, [0], reverse=True), 0, 35) != walk(column, 0)
@@ -219,6 +235,11 @@ def cross(exe):
         for mode in ("serial", "parallel", "plain", "cells", "segmented", "open"):
             assert rust(exe, mode, data) == plain, mode
 
+    good = b"A" + b"B" * 212
+    example = stream(block(b"B" * 17 + b"A", 0, good))
+    assert first_stream(example) == good
+    compare(example, good)
+    print("equal gaps", example.hex())
     compare(stream(*blocks), out)
     print(
         "binary n=1..6 valid RLE blocks, unfinished checked separately, bytes",

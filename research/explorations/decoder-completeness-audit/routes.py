@@ -70,6 +70,7 @@ def check(probe, api):
         ("outright-11", b"A" * 11, 0),
         ("thin-16", b"A" * 16, 8),
         ("mark-17", b"A" * 17, 8),
+        ("equal-gaps", b"B" * 17 + b"A", 0),
         ("reverse-35", b"B" * 17 + b"A" * 18, 0),
         ("cap-128", b"A" * 128, 0),
         ("extra-selectors", b"A", 0),

@@ -28,7 +28,7 @@ diff -u "$here/routes.tsv" "$scratch/routes.tsv"
 cd research/lean-bwt
 lake build LeanBwt
 export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
-for f in Interfaces Cut Open Admission Slots Scatter; do
+for f in Interfaces Cut Open Admission Slots Scatter GapLabel; do
     lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 probe=../composition-probes/decoder-algebra
@@ -38,7 +38,7 @@ done
 lean -DwarningAsError=true -R "$here" -o "$scratch/SettlementBridge.olean" \
     "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
 python3 -B "$here/ledger.py" "$here/declarations.tsv" "$root" \
-    LeanBwt PaidPairs Open Admission Scatter SettlementBridge
+    LeanBwt PaidPairs Open Admission GapLabel SettlementBridge
 if [[ ${1:-} == --published ]]; then
     cd "$root"
     "$here/backend.sh" --published "$scratch"

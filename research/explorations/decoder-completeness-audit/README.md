@@ -103,7 +103,7 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. The axiom check passed for all 148 baseline and audit declarations
+them. The axiom check passed for all 155 baseline and audit declarations
 and 142 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
@@ -139,7 +139,7 @@ The next two columns use each kernel's trace flag, set on Open success.
 They describe these direct calls only. For example, BA would miss the
 symbol gate, and forcing Open directly still returns AB. On all 642 small
 pairs normal Open declined, its fallback succeeded and forced Open succeeded.
-Both variants reached Open for mark-17, reverse-35, lanes-272, straddle and skip.
+Both variants reached Open for mark-17, equal-gaps, reverse-35, lanes-272, straddle and skip.
 EOB as symbol 50 or 51 gave end bit 306 or 309 respectively.
 
 [Prefix checks](prefixes.py) compare all 269 byte prefixes of seven
@@ -191,6 +191,16 @@ They do not assert that Rust makes the corresponding mistake.
   checks duplicate node values on A B^17 A. Audit.boundaries proves both
   terminal prefix widths equal the thin count for either arena convention.
   These issues arise even in unbounded lists.
+* **Equal gaps, different texts.** [GapLabel.lean](GapLabel.lean) checks a
+  shortest repeated-gap example at threshold 16. For the genuine column
+  B¹⁷ A, origin 0, the retained rows are 0 and 17. Swapping just the two
+  domain gap IDs in the bottom prefix preserves both unlabelled orders,
+  every width and word, well-formedness and both boundaries. The real
+  elimination loop stops at width two in both cases. Correct wiring emits
+  A B¹⁷. The swap emits B¹⁸. Both settle to 213 bytes with different first
+  bytes. This [identifies the missing condition](GRAPH.md#gap-identity)
+  on top of RankGaps.arena_eq. Rust, including both direct Open paths,
+  and libbz2 agree on the correct output.
 
 ### The symbol-list boundary
 

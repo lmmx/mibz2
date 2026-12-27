@@ -4,7 +4,7 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 148 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 155 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
@@ -196,7 +196,9 @@ steps agree with the unbatched loop. Audit.repeated_gap shows why an extra
 labelling step is necessary. On A B^17 A at primary zero, the domain side
 contains two equal Node.gap false 1 values. Taking those values as identities
 fails Nodup. Rust allocates distinct node IDs.
-Generic WellFormed alone is too weak.
+Generic WellFormed alone is too weak. [A shorter witness](#gap-identity)
+even preserves well-formedness on both sides of the comparison and
+changes actual settled bytes.
 
 Audit.weighted proves a nonempty original path for each surviving edge,
 with every internal coordinate outside the **actual** residual prefix and
@@ -439,3 +441,47 @@ monotone cut, prefix-group-decoder/Fusion.fused_eq_ref for a two-lookup
 reader and low-thread-worker-only-adopt/Marked.chase with an explicit cycle
 hypothesis. None is a simulation of all shipped alternatives. These files
 were source-inspected separately from the modules rebuilt by run.sh.
+
+
+## Gap identity
+
+[Audit.Gaps.view](GapLabel.lean) shows that equality in RankGaps.arena
+does not uniquely determine a semantic exchange. Use the split of B¹⁷ A
+at primary 0, with limit 16. The true text A B¹⁷ has 18 distinct rotations
+and is its least rotation. The retained domain ranks are 0 for B at row 0
+and 1 for A at row 17. In image order the two tokens appear as A then B.
+Write I for the one image terminal of width two, D₀ and D₁ for the two
+domain terminals of width one, X for the remaining B strip of width 16.
+
+| Order | Faithful labels | Changed labels |
+|---|---|---|
+| Top | I D₀ X D₁ | I D₀ X D₁ |
+| Bottom | D₀ D₁ I X | D₁ D₀ I X |
+| Sealed slot destinations | 0, 1 | 1, 0 |
+| Links from domain rank 0 | 1 via A | 0 via B¹⁷ |
+| Links from domain rank 1 | 0 via B¹⁷ | 1 via A |
+
+Both label assignments erase to the **same pair of Node lists**.
+The same function from Nodes supplies widths and initial words.
+`wf` and `cuts` establish both structural checks. `exit` isolates the
+wrong exit at position 2, even though every row in the strip translates
+correctly. `halt` relates 18 ordinary steps to the library's actual
+`elimToWidth` result. `links` checks the logical queue wiring, and
+`distinct` checks the 18-byte read and scalar RLE1 result. The correct
+output is A followed by 212 B bytes with CRC 6aa96892. Interchanging the
+labels yields 213 B bytes with CRC 82eb5958. Uniqueness and exact
+assignment of destinations cannot replace the exit-row equation.
+
+At width ≤16 all rows are retained, giving only one gap on each axis.
+At width 17 either all are kept or a single thick run contains only
+one retained row. Thus 18 is minimal for two nonempty gaps on the same
+axis. [model.py](model.py) constructs both labellings and compares the
+correct output against Rust and libbz2 using this 38-byte input.
+
+```text
+425a68313141592653596aa9689200000004003000200021008240b1772453850906aa968920
+```
+
+The separation concerns the information in an unlabelled equality.
+Constructing terminals in a matching occurrence order can avoid it.
+The shipped Rust probe follows the faithful result at end bit 220.
