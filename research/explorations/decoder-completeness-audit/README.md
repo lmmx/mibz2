@@ -28,18 +28,26 @@ found full agreement between the joined oracle and Rust.
 nonvacuous sufficient condition for accepting a real one-block stream even
 though no pool can meet the original all-level condition.
 
-**Open inversion.** [Audit.Slots.read](Slots.lean) derives the retained ranks, mark,
-stable image slots and FIFO addressing from the mathematical split. Given
-a well-formed auxiliary exchange with the three stated row equations and
-two boundary facts, [Audit.Slots.assembled](Scatter.lean) constructs the
-logical successor permutation and proves every byte of the marked walk.
-Each destination is written exactly once. Empty terminal words, periodic
-input and unrelated cycles are allowed.
-[Audit.from_read](SettlementBridge.lean) then connects a clipped spelling
-to the post-Huffman result, including any RLE1 or CRC error.
+**New checked path through Open.** [Audit.Marked.clipped](Marked.lean)
+starts with an arbitrary column, a valid primary and any split threshold.
+It constructs the labelled exchange, cuts at the exact retained width,
+wires the stable queues and spells the marked path. The first n bytes
+equal the reference walk. Each logical destination has exactly one write.
+Empty terminal words, periodic inputs and unrelated cycles are allowed.
+[Audit.Marked.block](Marked.lean) connects this to the sibling block
+program, preserving RLE1 and CRC failures.
 
-The remaining mathematical work includes deriving the exchange equations
-from labelled pieces, proving the itinerary construction and settling the
+[Audit.Marked.streams](MarkedCheck.lean) substitutes that Open construction
+for Plain in the joined reference decoder **on every finite input**.
+It preserves the emitted prefix and error, including the reference
+parser's discrepancies. The proof also covers the published spiral loop,
+a repeated marked cycle and an arbitrary anchor set containing the mark.
+The [proof chain](GRAPH.md#the-labelled-exchange) uses the actual
+RankGaps split and core elimination. The order and graph operations here
+are mathematical functions. The differential tests execute the equal
+Plain oracle and compare the Rust paths separately.
+
+The remaining mathematical work includes the actual itinerary rules,
 bit grammar, error priority and speculative plan invariants. Establishing
 how each Rust path implements those equations is separate. No shipped
 Rust source, core proof or external checkpoint was changed.
@@ -95,7 +103,8 @@ cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes \
   empty_streams_and_short_destinations
 ```
 
-To include the six reference snapshots and the 1,577 comparisons, follow the
+To include the six snapshots, 1,577 comparisons, the 476 table cases and
+the labelled Open substitution, follow the
 [fetch instructions](CHECKPOINTS.md#published-reference-modules) and run
 `"$d/run.sh" --published`. It includes the baseline checks.
 
@@ -103,8 +112,8 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. The axiom check passed for all 165 baseline and audit declarations
-and 151 more in the published replay. Printed
+them. The axiom check passed for all 187 baseline and audit declarations
+and 161 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional

@@ -403,8 +403,9 @@ agree for all arguments. This does **not** guarantee admission.
   [Audit.Slots.read](Slots.lean) derives both bijections and the logical
   queue-pop law from the split. [Audit.Slots.assembled](Scatter.lean)
   supplies a permutation and words meeting every such prescription.
-  Constructing the exchange and realising
-  the indexed writes with the physical queues remain obligations.
+  [The labelled construction](GRAPH.md#the-labelled-exchange) now
+  supplies the exchange. The indexed writes with physical queues remain
+  an implementation obligation.
 
 ### Spiral and settlement
 
@@ -726,3 +727,27 @@ applies by the end of this schedule. This is a condition on executions
 of the published read model. Actual progress, block production and
 handover still require refinement. Returning all bytes of a successful
 stream does not in itself force the caller to observe an EOF read.
+
+### Substituting Open in the reference decoder
+
+[MarkedCheck.lean](MarkedCheck.lean) checks four interfaces against the
+separately published tranches.
+
+* `batched` discharges both boundary premises of Audit.Batch.same. The
+  published spiral loop gives exactly the same exchange at retained width.
+* `represented` supplies Routes.WiredOpenGraph.Represents for the logical
+  graph actually obtained from the labelled split and queue. `repeated`
+  then proves the marked cycle can be repeated to n bytes.
+* `anchored` applies the CellsLanes anchor theorem to this permutation.
+  Any anchor set including the retained mark works if the model follows
+  one full marked anchor cycle. Other cycles are irrelevant. The theorem
+  does not establish the link log or itinerary produced in Rust.
+* `replace` gives equality of the whole BlockOracle using the ordinary
+  n-visit spelling and the same FrontEnd, settlement and error conversion.
+  The proof includes unsigned byte order, conversion to and from ℕ and
+  invalid primary indices. `streams` now has only the input, threshold
+  and a pool satisfying its soundness contract. The sequential equality
+  also follows from `replace` without a pool. The new functions use
+  mathematical permutations. The executable joined oracle remains the
+  Plain representative. Each [comparison](comparison.tsv), including
+  the two kinds of truncation discrepancies, transfers by equality.

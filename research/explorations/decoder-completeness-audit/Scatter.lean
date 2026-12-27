@@ -75,6 +75,23 @@ theorem once (t : WordIET B I) (wf : t.WellFormed)
   have other : e r' = y := Fin.ext h.symm
   exact congrArg _ (e.injective (other.trans hit.symm))
 
+/-- The inverse destination map and ordered payload implement every pop. -/
+theorem fill (t : WordIET ℕ I) (wf : t.WellFormed)
+    (size : t.totalWidth = (count k o xs).m) :
+    let e := destinations xs k o t wf size
+    ∀ (c j : ℕ) (r y : R xs k o), popAt xs k o t.eval y.val (c,j,r.val) →
+      e.symm y = r ∧ t.wordAt (lf (letter xs k o) (e.symm y)) ++
+        [letter xs k o (e.symm y)] = t.wordAt (start xs k o c + j) ++ [c] := by
+
+  intro e c j r y hp
+  obtain ⟨r',pair,h⟩ := (pop_iff xs k o _ _ _).mp hp
+  have hit : e.symm y = r' := e.symm_apply_eq.mpr (Fin.ext h)
+  obtain ⟨hc,p⟩ := Prod.mk.inj pair
+  obtain ⟨hj,hr⟩ := Prod.mk.inj p
+  change c = letter xs k o r' at hc
+  change j = ordinal xs k o r' at hj
+  exact ⟨hit.trans (Fin.ext hr.symm),by simp only [hit,hc,hj,position]⟩
+
 /-- Construct an actual logical successor permutation and word array
     satisfying every write required by Slots.read, from this sealed map. -/
 theorem realize (t : WordIET ℕ I) (wf : t.WellFormed)
@@ -85,14 +102,7 @@ theorem realize (t : WordIET ℕ I) (wf : t.WellFormed)
   let e := destinations xs k o t wf size
   refine ⟨e.symm, fun y => t.wordAt (lf (letter xs k o) (e.symm y)) ++
     [letter xs k o (e.symm y)], ?_⟩
-  intro c j r y hp
-  obtain ⟨r',pair,h⟩ := (pop_iff xs k o _ _ _).mp hp
-  have hit : e.symm y = r' := e.symm_apply_eq.mpr (Fin.ext h)
-  obtain ⟨hc,p⟩ := Prod.mk.inj pair
-  obtain ⟨hj,hr⟩ := Prod.mk.inj p
-  change c = letter xs k o r' at hc
-  change j = ordinal xs k o r' at hj
-  exact ⟨hit.trans (Fin.ext hr.symm),by simp only [hit,hc,hj,position]⟩
+  exact fill xs k o t wf size
 
 /-- The logical queue and exchange alone suffice. The constructed graph
     satisfies every pop and reads the marked column in forward order. -/

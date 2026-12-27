@@ -150,3 +150,13 @@ READER	Audit.Delivery.pending	ReaderCheck.lean:92
 READER	LeanBwt.Parallel.sticky_error_after_failure	LeanBwt/Parallel/OrderedOutput.lean:976
 READER	LeanBwt.Parallel.readStep_invariant	LeanBwt/Parallel/OrderedOutput.lean:989
 READER	LeanBwt.Parallel.runReadSchedule_conservation	LeanBwt/Parallel/OrderedOutput.lean:1048
+LF	Audit.Marked.sorting	MarkedCheck.lean:12
+INVERSE	Audit.Marked.plain	MarkedCheck.lean:33
+BLOCK	Audit.Marked.block_result	MarkedCheck.lean:50
+CHAIN	Audit.Marked.agrees	MarkedCheck.lean:60
+CHAIN	Audit.Marked.replace	MarkedCheck.lean:76
+SPEC	Audit.Marked.streams	MarkedCheck.lean:83
+CUT	Audit.Marked.batched	MarkedCheck.lean:102
+WIRE	Audit.Marked.represented	MarkedCheck.lean:109
+CHASE	Audit.Marked.repeated	MarkedCheck.lean:118
+CHASE	Audit.Marked.anchored	MarkedCheck.lean:127

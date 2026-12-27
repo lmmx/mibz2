@@ -83,7 +83,7 @@ compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockF
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
 checks=(CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck
-        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck RangeCheck ReaderCheck)
+        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck RangeCheck ReaderCheck MarkedCheck)
 for f in "${checks[@]}"; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean"
 done

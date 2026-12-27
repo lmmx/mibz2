@@ -4,12 +4,12 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 165 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 187 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
 discharge of the node. [published.tsv](published.tsv) does the same for
-151 more declarations in the six reference families and the independent
+161 more declarations in the six reference families and the independent
 interface checks. Paths beginning with LeanBwt/ there use the corresponding
 [pinned source tree](CHECKPOINTS.md#published-reference-modules).
 Bare filenames refer to this directory.
@@ -56,14 +56,14 @@ FULL      K         <- BASE, STEP, tracked origin until closure
 IMAGE     K/A       <- FULL, sorted rotations, genuine origin
 SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
 QUEUE     A/R       <- SPLIT
-ARENA     A+M/R     <- SPLIT, LF
+ARENA     A/R       <- SPLIT, LF
 WEIGHTED  A         <- STEP
 CUT       A         <- ARENA (both boundaries), STEP                   stage 4
 BANDS     A/R       <- ARENA, CUT, WEIGHTED
 WIRE      A/R       <- BANDS, QUEUE                                    stage 5
 RANKWALK  A         <- wire and word equations on retained rows
-CHASE     M/R       <- WIRE, RANKWALK, retained mark                   stage 6
-OPEN      M/R       <- CHASE, dictionary realization, byte limit       stage 7
+CHASE     A+M/R     <- WIRE, RANKWALK, retained mark                   stage 6
+OPEN      A+M/R     <- CHASE, dictionary realization, byte limit       stage 7
 OTHER     M/R       <- COLUMN, LF, FULL
 INVERSE   D+M/R     <- OPEN, OTHER, route selection and clean retry
 RLE       D+A/R     <- INVERSE                                         stage 8
@@ -182,8 +182,11 @@ m + x, x not retained    → m + π(x)          [L[x]]
 ```
 
 The domain order prepends image terminals and the image order prepends domain
-terminals. Prove this representation from the exact strip and gap partition,
-including gap identities, ties and omitted zero widths.
+terminals. The following results prove all three equations directly from
+the split pieces, including ties and omitted zero widths.
+
+### The labelled exchange
+
 [PieceOrder.lean](PieceOrder.lean) proves the row-order component.
 Expanding split pieces into (piece, original position) pairs gives
 the original column with positions 0 through n−1. In the image, equal-byte
@@ -192,16 +195,38 @@ occurs at image index LF(x) (`Audit.Pieces.whole`). After filtering both
 sequences to retained pairs the corresponding indices are ρ(x) and σ(x)
 (`retained_image`). Both use uniqueness of the sorted order on byte and
 original position. The proof covers either side of a split primary.
-RankGaps.order_eq and
-arena_eq compare two coordinate conventions for given pieces. They do not
-identify this exchange with LF on the original rows. [Cut.lean](Cut.lean) proves Audit.exactCut by preserving a list boundary of cumulative width m on both sides.
+RankGaps.order_eq and arena_eq compare coordinate conventions. Their
+result alone cannot identify the exchange.
+
+[Labelled.lean](Labelled.lean) numbers each terminal by its side and
+position in its original node list. A strip retains its piece identity
+on both axes. Prepend the **same tagged terminals in their original
+order** on the opposite list. Erasure recovers both lists of
+RankGaps.arena for either coordinate convention (`erase`).
+`projection` expands each axis to cell resolution. Hide terminal tokens,
+leaving exactly a blank at each retained cell and the strip label plus
+its offset everywhere else. The filtered terminals are precisely those
+blanks in order. The labelled lists have the same two prefix boundaries
+(`cuts`). [LabelWF.lean](LabelWF.lean) proves positive widths, uniqueness
+on both sides and permutation. The strip proof uses disjoint original
+row positions. Each nonempty gap is unique even when widths repeat.
+
+[Ends.lean](Ends.lean) uses `covered` to recover the *same label and
+offset* at an original retained cell and its filtered index.
+With the two index theorems this proves both terminal equations.
+`uncovered` and stable image order give the strip equation.
+`route` uses locate_eq_some_iff on the opposite list to derive eval.
+`Audit.Labelled.assembled` therefore needs only a valid primary.
+
+[Cut.lean](Cut.lean) proves Audit.exactCut by preserving a list boundary
+of cumulative width m on both sides.
 Above m, both tails then fit in the suffix. Splitting a winner replaces its
 interval by two adjacent widths with the same sum on that side. On the
 other side only suffix width is lost. Equal widths replace in place or close.
 Audit.boundaries proves that both RankGaps.arena lists have precisely
 this boundary for either coordinate convention. This holds for any supplied
-piece list. Transfer it through occurrence labelling and show accelerated
-steps agree with the unbatched loop. Audit.repeated_gap shows why an extra
+piece list. Audit.Marked.batched applies the published spiral equivalence
+to this labelled initial state. Audit.repeated_gap shows why an extra
 labelling step is necessary. On A B^17 A at primary zero, the domain side
 contains two equal Node.gap false 1 values. Taking those values as identities
 fails Nodup. Rust allocates distinct node IDs.
@@ -245,11 +270,15 @@ using the inverse composite. `assembled` proves its whole marked readout.
 Single assignment requires no semantic identification with the original
 column. That identification is essential to the byte result.
 
-Still realise the three initial equations from the labelled strip and
-terminal lists, then verify the physical queue and writes. The abstract
-theorem covers one byte at every index below n with n visits. This is
-sufficient for Audit.from_read on the successful MTF column. It leaves
-the particular multi-lane stopping rule open.
+[Marked.lean](Marked.lean) gives explicit functions for
+the graph. `next` is the inverse destination permutation.
+`edge` appends the retained byte to the corresponding return word.
+`writes` is the indexed FIFO law for every pop and `scatter` gives the
+same statement in row coordinates. `clipped` proves the first n bytes
+after n visits agree with Decoder.walk. `block` uses Audit.prepared and
+Audit.from_read for the same pieces at threshold 16 after successful
+MTF with a distinct alphabet and a valid primary. This leaves the physical
+queue, labels, dictionary and writes to be verified against the model.
 
 **CHASE, OPEN, OTHER, INVERSE.** Show actual anchors, sentinels and lane
 joins reconstruct the marked cycle alone in order, with exact handling of
@@ -351,9 +380,9 @@ takes one path through these snapshots without equating all their definitions.
 | Edge | Additional checked evidence | Remaining implication |
 |---|---|---|
 | BITS → HUFF → COLUMN | Audit.Cursor.progress, Audit.Codes.decode_iff and tables, FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Group-level composition, real input bounds and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
-| SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact and Audit.represents | Realise the lifted exchange at the derived ranks and the actual scatter. The lazy predicate alone is insufficient. |
-| CUT → BANDS | Settlement.spiralStep_eq_iterate_step and Audit.Batch.same | Identify a common boundary in the actual labelled state. An arbitrary target need not work. |
-| BANDS → CHASE | CellsLanes.repeatDoubling_cycleSegWords_eq_walkWords and Audit.stitched on arbitrary retained ranks | Realise the graph and the anchor segments. |
+| SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact, Audit.Marked.represented and scatter | Prove the actual storage implements those labelled pieces and scatter. The lazy predicate alone is insufficient. |
+| CUT → BANDS | Settlement.spiralStep_eq_iterate_step, Audit.Batch.same and Audit.Marked.batched | Refine the actual update and stopping rule. An arbitrary target need not work. |
+| BANDS → CHASE | Audit.Marked.repeated and anchored instantiate the published marked-cycle and anchor laws | Show the actual scheduler follows the required segments. |
 | OPEN, OTHER → INVERSE | Routes.walkPlain_eq_refCheckedInvert, walkBack_eq_walkPlain, runOpenEmitter_sound, all_shipped_routes_eq_refCheckedInvert, CellsLanes.cooperative_eq_walk and cellsStep_commutes_wordIET | Establish VerifiedAttempt or EngineFastPaths.Sound for all actual successes. |
 | COLUMN → INVERSE → RLE → BLOCK | Audit.Join.finish_eq, Audit.Items.routed, BackEnd.finishBlockInPlaceTiled_eq, crcUpdateSliced_eq_bitwise, Audit.Backend.consume and stream | Recover the right body, bounds, cursor, error payload and stored checksum. |
 | CHASE → RLE → BLOCK | Settlement.scanLongWordFlags_interior_iff, countOnlyEdit_eq_unrleRef, SettleState.complete_sound and Audit.Pages.chunks | Establish guards, chunk spelling, retry reconstruction and page safety conditions. |
@@ -367,13 +396,20 @@ The new composed model has the following shorter, **checked** path.
 ```text
 bytes → Parallel.seqDecodePrefix using Audit.Join.oracle
          ├─ BZh framing and item cursor → FrontEnd.decodeBlockToBwtInput
-         ├─ successful block → Routes.walkPlain → BackEnd.finishBlock
+         ├─ successful block → Audit.Marked.inverse = Routes.walkPlain → BackEnd.finishBlock
          └─ stream fold, footer, alignment and concatenation → prefix + terminal error
 pool_sound → streamFallback = that prefix and terminal error
 pool_sound + Covers + sequential success → walkChain accepts those blocks
 ```
 
-This does not certify the sequential definition against P. The overrun
+[MarkedCheck.lean](MarkedCheck.lean) lifts across byte types using
+`lf_val_eq_count` and preservation of unsigned order by UInt8.toNat.
+`plain` includes the invalid-primary case. `replace` proves equality of
+the entire block oracles as functions, even at unreached positions and
+levels. `streams` transports prefix and first-error equality under pool
+soundness. The mathematical Open path can thus replace Plain without
+changing the sequential definition. That definition still needs a
+correctness theorem against P. The overrun
 separations disprove exact error agreement as it stands. The input to
 `pool_sound` is an abstract worker relation. No theorem here connects that
 relation or the reader and placement transitions to all Rust executions.
