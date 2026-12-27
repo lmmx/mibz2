@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3923-stream-shared"
+holder = "claude-code"
+instance = "e6afde874d1b1b31"
+session = "b3d6834d95e7"
+claimed_at = "2026-12-27T21:36:05+00:00"
+expires = "2026-12-28T00:36:05+00:00"
+owned_paths = ["research/composition-probes/review-3923-stream-shared/"]
+mechanisms = ["review-3923-stream-shared"]
+programmes = ["decoder-composition"]
+question = "Is #3923 at e334e25e854d fit to queue as bench-stream-shared-i9?"
+checkpoint = "claude/project-thread-ca9zp3"
+base = "bb2c986bbabce0a73a71db08e3c933ffc4017fc5"
+released = false
