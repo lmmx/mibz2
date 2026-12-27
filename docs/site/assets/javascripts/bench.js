@@ -1182,7 +1182,7 @@
   function releaseOverlayChart(box, {
     releases, threads, point, unit, shortUnit = null, abs = true, zoom = false,
     discrete = false, xLabel = null, guideThread = null, refCurve = null,
-    milestone = null, legendExtras = [], ariaLabel = null,
+    legendExtras = [], ariaLabel = null,
   }) {
     const body = el("div", { class: "bh-hero-chart bh-whole-output-chart" }, box);
     const legendBar = el("div", { class: "bh-legend-bar" }, box);
@@ -1200,7 +1200,6 @@
     const allPts = series.flat().filter(Boolean);
     const values = allPts.flatMap((p) => p.y);
     if (refCurve) refCurve.points.forEach((p) => values.push(p.y));
-    if (milestone) values.push(milestone.value);
     if (!values.length) {
       readout.textContent = "No comparable measurements for this selection.";
       resetBtn.remove();
@@ -1496,26 +1495,6 @@
         });
       });
     });
-
-    // Optional separate milestone marker (e.g. 6.30 GB/s research screen on Wikidata x4)
-    if (milestone && xMap.has(milestone.thread)) {
-      const mx = x(milestone.thread), my = y(milestone.value);
-      const mg = svg("g", { class: "bh-milestone-mark" }, s);
-      svg("circle", {
-        cx: mx, cy: my, r: 8.5, fill: "none", stroke: "var(--bh-s2)",
-        "stroke-width": 2, "stroke-dasharray": "3 2",
-      }, mg);
-      svg("circle", { cx: mx, cy: my, r: 3, fill: "var(--bh-s2)" }, mg);
-      const mlbl = narrow && milestone.shortLabel ? milestone.shortLabel : milestone.label;
-      const mw = textW(mlbl, "bh-unit");
-      const anchor = mx + 11 + mw <= right - 2 ? "start" : "end";
-      let lx = anchor === "start" ? mx + 11 : mx - 11;
-      if (anchor === "start" && lx + mw > W - 4) lx = W - 4 - mw;
-      if (anchor === "end" && lx - mw < 4) lx = 4 + mw;
-      const ly = my - 10 >= M.t + 10 ? my - 10 : Math.min(bottom - 4, my + 18);
-      svg("text", { x: lx, y: ly, class: "bh-unit", "text-anchor": anchor }, mg).textContent = mlbl;
-      svg("title", {}, mg).textContent = milestone.title || mlbl;
-    }
 
     // Move raise <use> to top layer (after groups, before end labels)
     s.appendChild(raise);
@@ -2274,7 +2253,7 @@
       const callout = el("p", { class: "bh-callout bh-screen-callout" }, box);
       callout.textContent = `${wikiName(corpus)} has only the historical ${screen.release} research screen (${screen.date}, pin ${(screen.pin || "").slice(0, 8)}, unpinned, hashing outside clock) at ${screen.corpora[corpus].threads.join(" and ")} threads. No release runs measure ${wikiName(corpus)} in the in-memory archive.`;
       rnShow(screen.release);
-      inMemoryRun(screen, runs, corpus, box);
+      inMemoryRun(screen, corpus, box);
       return;
     }
 
@@ -2297,7 +2276,7 @@
         text: `Historical research screen (${selected.date}, pin ${(selected.pin || "").slice(0, 8)}, unpinned, hashing outside clock). Separate timing contract from release runs.`,
       }, box);
     }
-    inMemoryRun(selected, runs, corpus, box);
+    inMemoryRun(selected, corpus, box);
   }
 
   function inMemoryOverlay(releaseRuns, screenRuns, corpus, box, change) {
@@ -2327,17 +2306,9 @@
     }
 
     const screen = screenRuns[0] || null;
-    const ms = abs && screen && screen.milestone && screen.milestone.corpus === corpus && arm === screen.milestone.arm
-      ? {
-        thread: screen.milestone.threads,
-        value: screen.corpora[corpus].mbps[screen.milestone.arm][String(screen.milestone.threads)],
-        label: `${(screen.corpora[corpus].mbps[screen.milestone.arm][String(screen.milestone.threads)] / 1000).toFixed(2)} GB/s milestone (0.5.27 screen)`,
-        shortLabel: `${(screen.corpora[corpus].mbps[screen.milestone.arm][String(screen.milestone.threads)] / 1000).toFixed(2)} GB/s (screen)`,
-        title: `${screen.milestone.text} — frozen research screen (pin ${(screen.pin || "").slice(0, 8)}, separate timing contract)`,
-      } : null;
 
     releaseOverlayChart(box, {
-      releases, threads, abs, milestone: ms,
+      releases, threads, abs,
       unit: abs
         ? `MB/s of output (${armLabel}, median of rounds)`
         : `Throughput vs ${baseline} (${armLabel}, measured medians)`,
@@ -2368,7 +2339,7 @@
 
     if (screen) {
       const scBox = el("div", { class: "bh-callout bh-screen-callout" }, box);
-      const scT = String(screen.milestone?.corpus === corpus ? screen.milestone.threads : 10);
+      const scT = screen.corpora[corpus].threads.includes(10) ? "10" : String(screen.corpora[corpus].threads.at(-1));
       const scVal = screen.corpora[corpus].mbps.inmem_lent?.[scT];
       const scText = el("span", {}, scBox);
       el("strong", { text: `${screen.release} · Research screen (separate timing contract): ` }, scText);
@@ -2419,16 +2390,13 @@
     }
   }
 
-  function inMemoryRun(run, runs, corpus, box) {
+  function inMemoryRun(run, corpus, box) {
     const c = run.corpora[corpus];
     const ts = c.threads.map(String);
     const mb = (a, t) => (c.mbps[a] || {})[t];
     const cpu = shortCpu(run.cpu);
     const tw = (t) => `${t} thread${t === "1" ? "" : "s"}`;
-    const ms = run.milestone && run.milestone.corpus === corpus ? run.milestone : null;
-    const msRun = runs.find((r) => r.milestone && r.milestone.corpus === corpus);
-    const msRef = !ms && msRun ? { ...msRun.milestone, value: msRun.corpora[corpus].mbps[msRun.milestone.arm][String(msRun.milestone.threads)], from: msRun } : null;
-    const peak = ms ? String(ms.threads) : ts.reduce((a, t) => ((mb("inmem_lent", t) || 0) > (mb("inmem_lent", a) || 0) ? t : a), ts[0]);
+    const peak = ts.reduce((a, t) => ((mb("inmem_lent", t) || 0) > (mb("inmem_lent", a) || 0) ? t : a), ts[0]);
 
     el("h3", {
       class: "bh-run-title",
@@ -2440,8 +2408,6 @@
     }, lead);
     const chPeak = (c.change.lent || {})[peak];
     if (chPeak) lead.append(`. Lent wall time ${fmtPct(chPeak[0])} (95%: ${fmtPct(chPeak[1])} to ${fmtPct(chPeak[2])}); below 0 is faster.`);
-    if (ms) lead.append(` Ringed: ${ms.text}.`);
-    else if (msRef) lead.append(` Ringed: the milestone, ${(msRef.value / 1000).toFixed(2)} GB/s at ${tw(String(msRef.threads))}, from the research screen at ${(msRef.from.pin || "").slice(0, 8)} (unpinned), not this run.`);
 
     const body = el("div", { class: "bh-hero-chart" }, box);
     const legend = el("p", { class: "bh-hero-commit" }, box);
@@ -2452,7 +2418,7 @@
     const H1 = narrow ? 220 : 260, H2 = narrow ? 120 : 140, gap = 36;
     const H = H1 + gap + H2;
     const arms = ["inmem_lent", "inmem", "mem_lent", "mem"];
-    const vals = arms.flatMap((a) => ts.map((t) => mb(a, t)).filter((v) => v)).concat(msRef ? [msRef.value] : []);
+    const vals = arms.flatMap((a) => ts.map((t) => mb(a, t)).filter((v) => v));
     const yt = ticks(0, Math.max(...vals), narrow ? 4 : 5);
     while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
     const chs = ["read", "lent"].flatMap((p) => ts.map((t) => (c.change[p] || {})[t]).filter(Boolean));
@@ -2469,6 +2435,7 @@
     const textW = (t, cls = "bh-tick") => { meas.setAttribute("class", cls); meas.textContent = t; return meas.getComputedTextLength(); };
     const maxTw = Math.max(26, ...yt.map((v) => textW(v.toLocaleString())), ...y2t.map((v) => textW(fmtPct(v))));
     const M = { l: Math.ceil(maxTw) + 12, r: 16, t: 22, b: 36 };
+    meas.remove();
     const y1 = (v) => M.t + (H1 - M.t) * (1 - v / yt[yt.length - 1]);
     const top2 = H1 + gap;
     const y2 = (v) => top2 + (H2 - 4) * (1 - (v - y2t[0]) / (y2t[y2t.length - 1] - y2t[0] || 1));
@@ -2497,34 +2464,18 @@
 
     const style = { inmem_lent: ["var(--bh-s1)", null], inmem: ["var(--bh-s1)", "6 4"], mem_lent: ["var(--bh-s2)", null], mem: ["var(--bh-s2)", "6 4"] };
     for (const a of ["mem", "mem_lent", "inmem", "inmem_lent"]) {
-      const pts = ts.map((t, i) => [x(i), mb(a, t)]).filter(([, m]) => m);
+      const pts = ts.map((t, i) => [t, x(i), mb(a, t)]).filter(([, , m]) => m);
       const [col, dash] = style[a];
-      svg("polyline", { points: pts.map(([px, m]) => `${px},${y1(m)}`).join(" "), class: "bh-line", stroke: col, fill: "none", "stroke-dasharray": dash }, s);
-      for (const [px, m] of pts) {
-        svg("circle", { cx: px, cy: y1(m), r: dash ? 3 : 4, class: "bh-dot", fill: dash ? "var(--md-default-bg-color)" : col, style: dash ? `stroke: ${col}` : null }, s);
+      svg("polyline", { points: pts.map(([, px, m]) => `${px},${y1(m)}`).join(" "), class: "bh-line", stroke: col, fill: "none", "stroke-dasharray": dash }, s);
+      for (const [t, px, m] of pts) {
+        svg("circle", {
+          cx: px, cy: y1(m), r: dash ? 3 : 4, class: "bh-dot",
+          fill: dash ? "var(--md-default-bg-color)" : col,
+          style: dash ? `stroke: ${col}` : null,
+          "data-arm": a, "data-thread": t, "data-value": m.toFixed(1),
+        }, s);
       }
     }
-    const drawMilestone = (tIdx, v, labelText, dashed) => {
-      const mx = x(tIdx), my = y1(v);
-      svg("circle", { cx: mx, cy: my, r: 9, fill: "none", stroke: "var(--bh-s1)", "stroke-width": 2, "stroke-dasharray": dashed ? "3 3" : null, class: "bh-milestone" }, s);
-      if (dashed) svg("circle", { cx: mx, cy: my, r: 3, fill: "var(--bh-s1)" }, s);
-      const mw = textW(labelText, "bh-unit");
-      const anchor = mx + 12 + mw <= W - 4 ? "start" : "end";
-      let lx = anchor === "start" ? mx + 12 : mx - 12;
-      if (anchor === "start" && lx + mw > W - 4) lx = W - 4 - mw;
-      if (anchor === "end" && lx - mw < 4) lx = 4 + mw;
-      const ly = my - 10 >= M.t + 10 ? my - 10 : my + 18;
-      svg("text", { x: lx, y: ly, class: "bh-unit", "text-anchor": anchor }, s).textContent = labelText;
-    };
-    if (ms) {
-      const i = ts.indexOf(String(ms.threads)), v = mb(ms.arm, String(ms.threads));
-      if (i >= 0 && v) drawMilestone(i, v, `${(v / 1000).toFixed(2)} GB/s`, false);
-    }
-    if (msRef) {
-      const i = ts.indexOf(String(msRef.threads));
-      if (i >= 0) drawMilestone(i, msRef.value, narrow ? `${(msRef.value / 1000).toFixed(2)} GB/s (screen)` : `${(msRef.value / 1000).toFixed(2)} GB/s milestone (research screen)`, true);
-    }
-    meas.remove();
 
     for (const a of arms) {
       const item = el("span", { class: "bh-ws-key" }, legend);
