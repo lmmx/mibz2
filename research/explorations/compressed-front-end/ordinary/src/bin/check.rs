@@ -401,16 +401,24 @@ fn main() {
             if kind == "made" {
                 let mut g = seed(3);
                 for case in 0..n(2) {
-                    // about nothing, one window, a few, and one part of the list and two
-                    let size = [g.below(70), 60 + g.below(80), g.below(400), 3900 + g.below(200), 7900 + g.below(300)][case % 5] as usize;
-                    let bytes = 1 + g.below(4);
-                    let style = g.below(3);
+                    // about nothing, one window, a few, one part of 64 windows and two; and longer ones whose runs come and go, so that the
+                    // scan changes its form
+                    let (few, many) = (g.below(8000), 8000 + g.below(24_000));
+                    let size = [g.below(70), 60 + g.below(80), g.below(400), 3900 + g.below(200), 7900 + g.below(300), few, many][case % 7] as usize;
+                    let (mut bytes, mut style) = (1 + g.below(4), g.below(3));
                     let mut v: Vec<u8> = Vec::new();
+                    let mut change = if case % 7 < 5 { usize::MAX } else { g.below(6000) as usize };
                     while v.len() < size {
+                        if v.len() >= change {
+                            (bytes, style) = (1 + g.below(4), g.below(4));
+                            change = v.len() + 1 + g.below(6000) as usize;
+                        }
                         let c = g.below(bytes) as u8;
                         let k = match style {
                             0 => [1, 3, 4, 5, 9, 1 + g.below(12)][g.below(6) as usize],
                             1 => 1 + g.below(200),
+                            // hardly any run: a part of the block that the shipped scan is for
+                            3 => [1, 1, 1, 1, 1, 1, 1, 1 + g.below(6)][g.below(8) as usize],
                             _ => 1,
                         };
                         v.extend(std::iter::repeat_n(c, k as usize));

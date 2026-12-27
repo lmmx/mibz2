@@ -1,0 +1,37 @@
+# The frozen candidate's own checks (join/tests; trees of join/patches/digests.json). Counts of comparisons, no times. Not the independent check.
+# Order of the lines under 'made files', 'whole' and 'damage': see the script's order j, j1, jb, jl (whole: j, j1).
+== builds
+/home/user/mibz2/target/join-build/bin/j
+/home/user/mibz2/target/join-build/bin/j1
+/home/user/mibz2/target/join-build/bin/jb
+/home/user/mibz2/target/join-build/bin/jl
+== made files
+12 of 22 made blocks are sound; 133 files, threads 1,2,3,10: 1064 lines, 528 with bytes and no fallback, 536 others; 0 differ, 0 not sound as expected
+12 of 22 made blocks are sound; 133 files, threads 1,2,3,10: 1064 lines, 528 with bytes and no fallback, 536 others; 0 differ, 0 not sound as expected
+12 of 22 made blocks are sound; 133 files, threads 1,2,3,10: 1064 lines, 528 with bytes and no fallback, 536 others; 0 differ, 0 not sound as expected
+12 of 22 made blocks are sound; 133 files, threads 1,2,3,10: 1064 lines, 528 with bytes and no fallback, 536 others; 0 differ, 0 not sound as expected
+== whole
+448 cases, 0 differ, 0 more lines in stock; {'bytes': 448}
+448 cases, 0 differ, 0 more lines in stock; {'bytes': 448}
+== damage
+3000 cases, 0 differ, 0 more lines in stock; {'bytes': 283, 'BlockCrc': 983, 'Truncated': 334, 'BlockTooLong': 107, 'BadOrigPtr': 175, 'BadSelector': 145, 'BadBlockMagic': 214, 'BadCodeLength': 318, 'StreamCrc': 92, 'BadHuffmanCode': 170, 'BadGroups': 36, 'SelectorOverrun': 89, 'RunUnfinished': 8, 'Randomised': 11, 'RunTooLong': 32, 'NoSymbols': 1, 'BadSelectors': 2}
+1500 cases, 0 differ, 0 more lines in stock; {'BlockCrc': 494, 'Truncated': 164, 'BadCodeLength': 156, 'BadSelector': 73, 'BlockTooLong': 44, 'StreamCrc': 54, 'bytes': 160, 'BadOrigPtr': 74, 'BadHuffmanCode': 75, 'BadGroups': 26, 'SelectorOverrun': 40, 'BadBlockMagic': 109, 'RunUnfinished': 4, 'RunTooLong': 20, 'BadSelectors': 1, 'Randomised': 5, 'NoSymbols': 1}
+1500 cases, 0 differ, 0 more lines in stock; {'bytes': 152, 'BlockCrc': 494, 'BadCodeLength': 148, 'StreamCrc': 54, 'BadSelector': 87, 'BadOrigPtr': 95, 'RunTooLong': 13, 'Truncated': 153, 'SelectorOverrun': 35, 'BadHuffmanCode': 84, 'Randomised': 6, 'BadBlockMagic': 100, 'BlockTooLong': 58, 'BadGroups': 18, 'RunUnfinished': 2, 'NoSymbols': 1}
+1500 cases, 0 differ, 0 more lines in stock; {'bytes': 140, 'Truncated': 155, 'BlockCrc': 513, 'BadSelector': 79, 'BadCodeLength': 149, 'BadOrigPtr': 89, 'SelectorOverrun': 32, 'BlockTooLong': 41, 'StreamCrc': 69, 'BadBlockMagic': 92, 'RunTooLong': 14, 'BadGroups': 29, 'BadHuffmanCode': 85, 'Randomised': 4, 'RunUnfinished': 9}
+== faults
+ 0 none                                  as wanted: 21 ran, failed: none 
+ 1 57 bits of 56                         as wanted: 21 ran, failed: lengths_that_fill_the_register 
+ 2 a refill from 18 bits on              as wanted: 21 ran, failed: the_last_bit_of_the_register 
+ 3 no admission                          as wanted: 21 ran, failed: what_is_not_admitted_is_left_alone 
+ 4 a cell too few                        as wanted: 21 ran, failed: the_table_with_the_most_cells 
+ 5 a refused block's symbols kept        as wanted: 21 ran, failed: bad_headers_beside_sound_blocks, lanes_read_as_the_shipped_stage_one_and_two_at_a_time 
+ 6 no check of the input's end           as wanted: 21 ran, failed: a_block_ended_by_the_zeros_past_the_input_is_refused 
+ 7 two lanes' blocks mixed up            as wanted: 21 ran, failed: bad_headers_beside_sound_blocks, lengths_that_fill_the_register, symbol_256_about_a_groups_ends, the_last_bit_of_the_register, a_block_ended_by_the_zeros_past_the_input_is_refused, lanes_read_as_the_shipped_stage_one_and_two_at_a_time, a_claim_outlives_the_epoch_that_made_it, a_pair_whose_blocks_go_different_ways, damage_in_either_block_of_a_pair_is_refused, mixed_levels_and_tiny_blocks_at_every_worker_count 
+ 8 a limit too high                      as wanted: 21 ran, failed: lengths_that_fill_the_register, bad_headers_beside_sound_blocks, symbol_256_about_a_groups_ends, the_last_bit_of_the_register, a_block_ended_by_the_zeros_past_the_input_is_refused, lanes_read_as_the_shipped_stage_one_and_two_at_a_time 
+ 9 the first block's level for both      as wanted: 21 ran, failed: mixed_levels_and_tiny_blocks_at_every_worker_count 
+10 the rest of a claim dropped           as wanted: waits for ever 
+11 a pair past the window                as wanted: 21 ran, failed: claims_tile_the_queue, pairs_go_over_tiny_blocks_and_stay_in_the_window 
+12 pairs to the end                      as wanted: 21 ran, failed: pairs_go_over_tiny_blocks_and_stay_in_the_window, pairs_stop_when_a_pair_a_worker_is_left 
+13 tiny blocks' buffers with the others  as wanted: 21 ran, failed: the_window_counts_full_blocks_and_tiny_ones_among_themselves 
+14 the header's bytes a bit off          as wanted: 21 ran, failed: a_block_of_all_bytes_is_known_by_its_header 
+finished

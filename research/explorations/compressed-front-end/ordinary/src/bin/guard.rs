@@ -90,10 +90,16 @@ fn main() {
             assert!(count.is_none_or(|x| x == scan) && !(over && scan), "case {case}");
         }
         drop((out, exact));
-        // bytes in runs of 1 to 9, so that there are many places with four equal ones, some in a run already
-        let size = below([140, 700, 4200, 9000][case % 4]) as usize;
+        // bytes in runs of 1 to 9, so that there are many places with four equal ones, some in a run already; and a stretch with none,
+        // so that both forms of the scan come to the block's end
+        let size = below([140, 700, 8200, 20_000][case % 4]) as usize;
         let mut v: Vec<u8> = Vec::new();
+        let (from, to) = (below(size as u64 + 1) as usize, below(2 * size as u64 + 1) as usize);
         while v.len() < size {
+            if (from..to).contains(&v.len()) {
+                v.push(v.len() as u8);
+                continue;
+            }
             let c = below(bytes.min(4)) as u8;
             v.extend(std::iter::repeat_n(c, 1 + below(9) as usize));
         }

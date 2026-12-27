@@ -18,7 +18,7 @@ const WINDOW: usize = 62;
 /// Windows of a part
 const PART: usize = 64;
 /// A part with a run for every this many windows, or more, has the next one listed
-const FEWEST: usize = 2;
+const FEWEST: usize = 8;
 /// Places stored without a look at how many there are
 const FEW: usize = 3;
 /// The most places of a part, and what the last window's last turn of stores may write past them
