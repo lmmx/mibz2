@@ -20,6 +20,6 @@ The Linux x86-64 wheel, installed from PyPI into a fresh environment, decodes a 
 
 **The notes say what was measured.** Streaming: 0.92 to 0.94 of the time on Wikidata at 1 to 6 threads, against the same source without #4027. Whole output: 0.992 on Wikidata x4 at ten threads, against the same source without #4111. Neither is stated against 0.5.38.
 
-**Still to do: the History runs of section 5.** They are the first direct timing of 0.5.39's `decode_parallel` against 0.5.38's. Their four queue rows still name 0.5.38. The queue file is owned by `frame-pool-i9-queue`'s hold until 28 December 14:21 UTC, unless it is released sooner, so the rows wait for that and nothing is signalled. The i9 then takes #4113's run first.
+**Still to do: the History runs of section 5.** They are the first direct timing of 0.5.39's `decode_parallel` against 0.5.38's. Their four queue rows still name 0.5.38. The queue file belongs to #4113's queue hold while its ten-worker run has the i9 (started 21:11 UTC, about 80 minutes), so the rows change, and are signalled, after that hold is released.
 
 incidents: none
