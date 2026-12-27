@@ -9,7 +9,7 @@ nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
 discharge of the node. [published.tsv](published.tsv) does the same for
-161 more declarations in the six reference families and the independent
+183 more declarations in the six reference families and the independent
 interface checks. Paths beginning with LeanBwt/ there use the corresponding
 [pinned source tree](CHECKPOINTS.md#published-reference-modules).
 Bare filenames refer to this directory.
@@ -436,7 +436,7 @@ takes one path through these snapshots without equating all their definitions.
 
 | Edge | Additional checked evidence | Remaining implication |
 |---|---|---|
-| BITS → HUFF → COLUMN | Audit.Cursor.progress, Audit.Codes.decode_iff and tables, FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Group-level composition, real input bounds and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
+| BITS → HUFF → COLUMN | Audit.Cursor.progress, Audit.Codes.decode_iff and tables, [Audit.Payload.item_iff and no_suffix](PayloadCheck.lean), FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Independent header grammar, real input bounds and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
 | SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact, Audit.Marked.represented and scatter | Prove the actual storage implements those labelled pieces and scatter. The lazy predicate alone is insufficient. |
 | CUT → BANDS | Settlement.spiralStep_eq_iterate_step, Audit.Batch.same and Audit.Marked.batched | Refine the actual update and stopping rule. An arbitrary target need not work. |
 | BANDS → CHASE | Audit.Marked.repeated and anchored instantiate the published marked-cycle and anchor laws | Show the actual scheduler follows the required segments. |
@@ -446,7 +446,11 @@ takes one path through these snapshots without equating all their definitions.
 | CHAIN → SPEC | Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix instantiated by Audit.Join.oracle and recovery. Audit.Chain.accepts with a reachable-level condition. Audit.Nested.candidate and crossed separate even a verified local item from a chain position | Resolve precedence, establish the actual candidate to worker relation or retry. BackEnd.decodeStreams still takes a separate body parser. |
 | HUFF → SCAN, RANGE | Parallel.decodeBlocksRange_single_span and [Audit.Ranges.consecutive](RangeCheck.lean) on matching contiguous successful items. Audit.Ranges.separation rules out inferring this API from every sequential whole-stream observation | Construct actual scanner spans and keep EOB positions through primary failure. Prove mutable prefix and range metadata. |
 | CHAIN → READER | Parallel.bzreader_parallel_in_memory_eq_sequential, drainReady_any_perm_eq_seq, drainReader_to_completion_eq and Audit.Delivery.drain | Connect the underlying source, indexed outcomes and actual read schedule to the premises. |
-| SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat and runEpochs_eq_concat | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
+| SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat and runEpochs_eq_concat. [Audit.Place.direct](PlanCheck.lean) constructs plans, writes and retry for the common-reply model | Show that actual delayed finishes give the same lengths and writes. Produce the indexed outcomes and prove progress. |
+
+The two available whole-input definitions are provably incompatible
+on a 15-byte input. [Audit.Payload.no_body](PayloadCheck.lean) rules
+out resolving this by providing any parser to BackEnd alone.
 
 The new composed model has the following shorter, **checked** path.
 
@@ -457,6 +461,9 @@ bytes → Parallel.seqDecodePrefix using Audit.Join.oracle
          └─ stream fold, footer, alignment and concatenation → prefix + terminal error
 pool_sound → streamFallback = that prefix and terminal error
 pool_sound + Covers + sequential success → walkChain accepts those blocks
+guessed positions and levels → call the oracle → pool_sound
+pool_sound → compute len and offsets → permuted writes into private buffer
+           → gate + capacity or discard + retry → same whole result
 ```
 
 [MarkedCheck.lean](MarkedCheck.lean) lifts across byte types using
@@ -470,6 +477,21 @@ correctness theorem against P. The overrun
 separations disprove exact error agreement as it stands. The input to
 `pool_sound` is an abstract worker relation. No theorem here connects that
 relation or the reader and placement transitions to all Rust executions.
+
+The stronger [placement path](CHECKPOINTS.md#deriving-speculative-addresses-and-retry)
+does not need Covers. `Place.work` calls the same oracle for each guessed
+level. `Place.recover` works with *any* sound worker replies, including
+missing ones. A common reply supplies both the plan and the final bytes.
+This is a sufficient interface for WHOLE relative to that oracle, with
+list writes. It gives no necessity or completeness result for direct
+admission. In particular even a correct first reply can be discarded.
+
+On the frontend path [PayloadCheck.lean](PayloadCheck.lean) removes
+the successful Huffman lookup and grouping steps from the assumptions.
+The remaining parser dependency is the raw header, including the selector
+and length transducers. `item_iff` still uses the reference readBits
+convention. No lookup after the returned payload cursor can justify a
+successful symbol.
 
 ## A second checked path, outside the stage pages
 

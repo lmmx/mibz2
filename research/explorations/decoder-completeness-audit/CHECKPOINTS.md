@@ -378,6 +378,14 @@ returns −7 on both. `Audit.Items.F.lost_overrun` and
 The `overran` and cursor proofs for the bit reader by themselves cannot
 determine which errors mask one another in the composed parser.
 
+[Audit.Payload.no_body](PayloadCheck.lean) lifts the first witness
+to both **whole-input** APIs. There is no body parser whatsoever
+for which BackEnd.decodeBzip2Streams and Parallel.seqDecode using the
+joined oracle agree on all inputs, even observing just the proposition
+“failed with Truncated at block zero, bit 32”. Changing a parser argument
+or unifying the error types cannot rectify that disagreement. The flag
+check and the position of the truncation check matter.
+
 **CRC.** Crc32.lean proves list-update equivalence with the bit recurrence,
 including `crcUpdateSliced_eq_bitwise`, `clmulUpdate_eq_bitwise`, and
 `combineCrcs_append`. These are mathematical algorithm equalities.
@@ -631,6 +639,26 @@ still pads with zeros. Require v ≤ 8 × input length before claiming
 physical consumption. Neither exact failure precedence nor the Rust lookup
 layout follows from this law.
 
+### Successful payloads, including partial last groups
+
+[PayloadCheck.lean](PayloadCheck.lean) takes the step from one code
+to all groups of a block. `Token` is an integer canonical-code equality,
+the symbol range, the exact bit increment and a physical end bound.
+`Group` either consumes the allotted slots without EOB, or terminates
+at the first EOB within them. `Body` follows one selector per 50 slots,
+allowing an unused selector suffix only in the terminal clause.
+Neither grammar calls a Huffman decoder. The physical bound matters
+because the underlying readBits is total with zero padding.
+
+`item_iff` proves both directions for every input and block result,
+including the published header, all symbols and exact end bit. It
+handles tables like the preceding example. `header` derives agreement
+of every table's EOB with the block header. `no_suffix` gives
+syms = ys ++ [EOB], EOB absent in ys, and |ys| < 50 × selector count.
+This rules out the synthetic missing and surplus symbol cases in the
+successful parser image. It leaves raw header correctness, which error
+is returned on a **failed** parse and implementation refinement open.
+
 ### Same whole decoder, different range errors
 
 [RangeCheck.lean](RangeCheck.lean) checks the split between parsing the
@@ -762,3 +790,48 @@ separately published tranches.
   mathematical permutations. The executable joined oracle remains the
   Plain representative. Each [comparison](comparison.tsv), including
   the two kinds of truncation discrepancies, transfers by equality.
+
+### Deriving speculative addresses and retry
+
+[PlanCheck.lean](PlanCheck.lean) connects three separately published
+abstractions, the pool, contiguous validation and writes. It proves a
+sufficient construction, without assuming success of a placement attempt
+or that the produced write list already has the correct addresses.
+
+* Given any sound pool, take the plans **and** payloads from the same
+  indexed replies. A missing reply contributes no bytes and no plan.
+  Each present plan uses the expanded length. The proof of `chain`
+  supplies the per-candidate finish premise to `contiguousValid_sound`
+  from `pool_sound`. This needs no global candidate-coverage premise.
+* Issue a job using the exclusive sum of the preceding plan lengths.
+  `layout` derives both equality to `prefixWrites` and the actual
+  flattened length. For any permutation of these jobs, `placed` gives
+  the exact prefix and untouched suffix upon validation and a capacity
+  check. No claim is made about useful bytes on refusal.
+* `recover` returns that prefix only on both checks. Otherwise it
+  disregards the whole private buffer and uses `pooledRecover`, which
+  can itself fall back to the sequential decoder. `direct` obtains
+  the sound pool by applying the labelled Open oracle at the supplied
+  guesses. For **all byte strings, candidate lists, level guesses,
+  thresholds, initial buffers and job permutations** the result equals
+  `seqDecode Join.oracle`. This includes the oracle's known differences
+  in error priority. In particular the proof requires no successful
+  worker on a malformed input.
+
+Lean checks the following cases on [Real.single](RealCheck.lean). Rust
+range decoding at levels 1 and 2 also returns A and end bit 208.
+The duplicate is a deliberate adversarial input to the mathematical
+interface, with no assertion that the Rust scanner duplicates hits.
+
+| Position list and guessed level | Private result and publication |
+|---|---|
+| [32], 1 | The genuine one-byte reply leads to direct success. Substitution of length zero still passes the chain gate alone. |
+| [32,32], 1 | Reversed jobs write 4141 hex. The extra entry invalidates the direct attempt. Only 41 is returned. |
+| [32], 2 | The private byte is correct. The header rejects the guessed level and both speculative paths decline. Sequential replay returns 41. |
+
+The implementation question is whether the actual planning and delayed
+finish stages agree as these common replies do. The ideal worker here
+knows the final bytes. Rust can plan before it materialises them.
+The proof does not assume honest lengths suffice if jobs can be lost,
+repeated after assignment, written to other addresses, or published
+despite refusal.

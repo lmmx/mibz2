@@ -53,8 +53,16 @@ slot, including its word bytes. [Audit.Image.criterion](Image.lean)
 characterises which columns can actually arise from a cyclic transform.
 `CBCABA` has two equal-length, equally balanced cycles and no preimage.
 
+**From bits to placed output.** [Audit.Payload.item_iff](PayloadCheck.lean)
+gives a two-way payload grammar after the raw header, including exact
+end bit and EOB. [Audit.Place.direct](PlanCheck.lean) constructs ideal
+worker results and derives the actual address list for that model.
+For any candidate positions, level guesses, capacity and job permutation,
+direct placement with clean retry agrees with the sequential oracle.
+
 The remaining mathematical work includes the actual itinerary rules,
-bit grammar, error priority and speculative plan invariants. Establishing
+raw header and framing grammar, error priority and the conditions
+under which deferred plans have those same lengths and payloads. Establishing
 how each Rust path implements those equations is separate. No shipped
 Rust source, core proof or external checkpoint was changed.
 
@@ -85,7 +93,21 @@ The [overview's bridge status](CHECKPOINTS.md#anneal) is also superseded.
 
 ## Reproduce
 
-At this branch head, from the repository root, use the repository Lean
+For the shortest review path from the repository root, start with
+[Interfaces.lean](Interfaces.lean) and the independent binary model.
+The module imports just Inversion and AnnealBridge. This path needs no
+reference-branch objects. With the baseline Lake dependencies installed
+
+```sh
+python3 -B research/explorations/decoder-completeness-audit/model.py
+(
+  cd research/lean-bwt
+  lake build LeanBwt
+  lake env lean -DwarningAsError=true ../explorations/decoder-completeness-audit/Interfaces.lean
+)
+```
+
+For the complete replay at this branch head, use the repository Lean
 toolchain (4.37.1 with the checked-in Lake manifest), Rust/Cargo, Python 3
 with bz2, shared libbz2 and the bzip2 command. I used x86-64 Linux,
 Rust 1.90.0 and the pinned 1.99.1, Python 3.12 and bzip2 1.0.8. Cargo used the locked default
@@ -110,7 +132,7 @@ cargo test --locked --lib -- short_cycle periodic open_and_fallback_routes \
 ```
 
 To include the six snapshots, 1,577 comparisons, the 476 table cases and
-the labelled Open substitution, follow the
+the payload grammar, labelled Open and placement proofs, follow the
 [fetch instructions](CHECKPOINTS.md#published-reference-modules) and run
 `"$d/run.sh" --published`. It includes the baseline checks.
 
@@ -119,7 +141,7 @@ links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
 them. The axiom check passed for all 209 baseline and audit declarations
-and 161 more in the published replay. Printed
+and 183 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional
@@ -394,11 +416,16 @@ relevant even when all buffers are unbounded.
   are private speculative state. Retrying by appending would duplicate a
   prefix. With expanded lengths [1,69,1] the exact starts are [0,1,70],
   not [0,1,6] from pre-RLE lengths. The 72-byte buffer holds 71 valid
-  bytes ending B and an untouched cc canary in this run. Disjoint complete
+  bytes ending B and an untouched cc canary in this run. In all six
+  completion orders, the wrong starts hit slot 6 twice and miss slot 70.
+  Their two possible corrupt results are checked by model.py. Disjoint complete
   intervals assigned in completion order can still yield BA instead of AB.
   Audit.completion proves the abstract write result under arbitrary
   interleaving given exact address assignment. It does not supply a
   correct plan or bound the physical writes of a speculative attempt.
+  [PlanCheck.lean](CHECKPOINTS.md#deriving-speculative-addresses-and-retry)
+  proves how to obtain the addresses from common worker replies and checks
+  a real one-byte stream with a duplicate candidate and a wrong level.
 
 [model.py](model.py) compares every nonempty binary column of length 1–7
 and every nonempty retained mask against independent forward stepping,

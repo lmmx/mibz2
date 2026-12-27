@@ -1,6 +1,6 @@
 """Compare open-complement induction, retained edges and direct stable walks."""
 
-from itertools import groupby, product
+from itertools import accumulate, groupby, permutations, product
 from cases import psi, walk, crc
 
 
@@ -137,6 +137,38 @@ def unrle(t):
     return bytes(out)
 
 
+def placement():
+    """Check complete buffers, including overwritten and untouched addresses."""
+
+    def write(parts, starts, order):
+        total = sum(map(len, parts))
+        out = bytearray([0xCC] * (total + 1))
+        touches = [0] * len(out)
+        for i in order:
+            for j, x in enumerate(parts[i], starts[i]):
+                out[j] = x
+                touches[j] += 1
+        return bytes(out), touches
+
+    pair = [b"A", b"B"]
+    for order in permutations(range(2)):
+        assert write(pair, [0, 1], order) == (b"AB\xcc", [1, 1, 0])
+        assert write(pair, [1, 0], order) == (b"BA\xcc", [1, 1, 0])
+
+    raw = [b"A", b"AAAAA", b"B"]
+    parts = list(map(unrle, raw))
+    offsets = list(accumulate(map(len, parts), initial=0))[:-1]
+    wrong = list(accumulate(map(len, raw), initial=0))[:-1]
+    assert offsets == [0, 1, 70] and wrong == [0, 1, 6]
+    corrupt = set()
+    for order in permutations(range(3)):
+        assert write(parts, offsets, order) == (b"A" * 70 + b"B\xcc", [1] * 71 + [0])
+        out, touches = write(parts, wrong, order)
+        assert touches[6] == 2 and touches[70:] == [0, 0]
+        corrupt.add(out)
+    assert corrupt == {b"A" * 70 + b"\xcc\xcc", b"A" * 6 + b"B" + b"A" * 63 + b"\xcc\xcc"}
+
+
 def checks():
     """Check all small binary columns and retained masks."""
     # All masks, including sets meeting just one of several cycles.
@@ -201,8 +233,7 @@ def checks():
     ] == q
     assert unrle(b"AAAA") is None and unrle(b"AA") + unrle(b"AA") == b"AAAA"
     assert unrle(b"AAAA\0") == b"AAAA" and unrle(b"AAAA\xff") == b"A" * 259
-    # Exact tiling with destinations exchanged still corrupts the output.
-    assert sorted([(1, 2), (0, 1)]) == [(0, 1), (1, 2)] and b"BA" != b"AB"
+    placement()
     assert crc(b"ABCDE") == crc(bytes.fromhex("40468259f2")) == 0xC9421A8C
 
 
