@@ -1,0 +1,212 @@
+{
+ "memory of one lane": {
+  "verdict": "The claim is false. At one worker, where the counts are deterministic, 53 of 3,508 ordinary files (one per cent or so of those sampled, all at level 1, up to 370 kB raw) peak 5.0% to 5.9% above shipped. A 0.76 MB pair of ordinary files at level 9 gives +5.8%, files made with plain bzip2 give up to +12.8%, and a sound 9 kB file with many selectors gives +77.8%. Fixed state is only one cause: two buffers also grow to twice what shipped holds, so the excess reaches 0.6 to 1.8 MB at level 9, and at 2, 4 and 10 workers the hand-made files stay above +5% clear of all scatter.",
+  "findings": [
+   {
+    "title": "The symbol buffer doubles: after a lane block with 450,051 to 900,099 bytes reserved, the shipped reader grows it to up to 1.8 MB where stock holds 0.9 MB",
+    "severity": "must-fix",
+    "where": "target/cfe-rc3/j1/src/block.rs:732 (`syms.bytes.reserve(MAX_SYMS)` on a buffer the lane made with `reserve_exact(most)`, joined/lanes.rs:154), reached through Decoder::largest / plan in placed/contiguous.rs:200",
+    "evidence": "`Vec::reserve` takes max(2 x capacity, wanted). Allocations at the peak, stock -> j1, one worker. keep/param-sweep-blocks.tsv-then-png-L9.bz2 (two ordinary files at level 9, one after the other): 9,950,363 -> 10,531,317 bytes, +5.84%, of which block.rs:732 +357,808, selector list +100,640, tables +64,512, dense state +37,504, table scratch +16,512. mw/m2-hex-L9-then-widetext-L2.bz2 (hex text, then a stream with all 256 values, plain bzip2): 9,009,394 -> 10,161,884, +12.79%, of which +887,008 here. mw-done/m-b64-w256-x12-L9.bz2 (8.1 MB file, 24 blocks): 21,826 -> 22,970 kB, +5.24%. The room is taken from the number of selectors and not from the symbols, so it also happens at level 1: f/sel17990-w.bz2 (9,353 bytes, sound, 17,990 selectors declared): 1,498,125 -> 2,663,467, +77.79%, of which +898,908 here and +143,928 for the list. With the 256-value block first (f/w-sel17990.bz2) it is +17.8%. The comment on `largest`, 'at most one grows to that', is wrong: it grows to twice that. Reproduce: `target/cfe-rc3-checks/jb/bin/{stock,j1} once 1 target/cfe-rc3-readers/memory/f/sel17990-w.bz2`.",
+    "reproduced": true,
+    "remedy": "Not tested: `reserve_exact` there, or drop the smaller buffer before making the full one. This removes the doubling only; the fixed state below still breaks the rule."
+   },
+   {
+    "title": "Fixed state of the lanes and the dense front (122 kB and the selector list) puts ordinary small files at level 1 above +5%",
+    "severity": "must-fix",
+    "where": "joined/lanes.rs:127 (64,512 bytes), joined/dense.rs:81 (37,504), joined/fast.rs:100 (16,512), the boxed Front (3,584), joined/head.rs:157 (8 bytes a selector)",
+    "evidence": "3,508 ordinary files at levels 1, 2, 3, 5 and 9, one worker: 53 files above +5%, all at level 1; 76 of the 3,508 above +4% at level 1. Worst, kB: gong.wav 2276 -> 2411 (+5.93%), drama.wav 2290 -> 2422 (+5.76%), ko.gresource 2302 -> 2434 (+5.73%); also libjava.so +5.17%, ruby +5.15%, libitm.a +5.13%. It needs one block for a lane (65,536 bits or more, not all 256 values) and one for the shipped reader, so that stock's 900,100-byte symbol buffer is there in both. gong.wav byte by byte: +64,512 +37,504 +16,512 +13,256 (list) +3,568 +410 = +135,762. Smaller files by plain bzip2 are worse: f/plain-nz9k-w256-L1.bz2 (9,495 bytes) 1419 -> 1542 kB, +8.67%, and the same data is above +5% at every level up to 6 (+5.08%). The forecast for this candidate, +4.0 to +4.8% as the nearest to the line, does not hold. Files: target/cfe-rc3-readers/memory/keep/*-L1.bz2; `<program> once 1 FILE`.",
+    "reproduced": true,
+    "remedy": "Not tested: let the shipped reader reserve what the block's own selectors allow instead of 900,100 bytes for any block. At level 1 that may free more than the lanes add."
+   },
+   {
+    "title": "The dense front's strip list doubles when the shipped rank front made it first",
+    "severity": "must-fix",
+    "where": "target/cfe-rc3/j1/src/joined/dense.rs:513 (`self.strips.reserve(3 * (max_len / 17 + 4 + BATCH / 4) + 2)`) on the list that runs/ranks.rs:348 reserved with 3 * (max_len / 17 + 4)",
+    "evidence": "The dense front wants 1,538 entries more than the shipped front reserved, so the list grows to twice its size: 70,632 -> 141,264 bytes at level 1, 211,812 -> 423,624 at level 3, 352,980 -> 705,960 at level 5, 635,340 -> 1,270,680 at level 9. It happens when a block under 65,536 bits that the rank front admits comes before the first full one. Ordinary: keep/apis_map.cpython-314.pyc-360454-L1.bz2 3,468,321 -> 3,663,189 (+5.62%); keep/ld.bfd-1359128-L3.bz2 (/usr/bin/x86_64-linux-gnu-ld.bfd) 8,004,964 -> 8,339,653 (+4.18%, the largest above +4% at any level but 1). Plain bzip2: f/few-wdfull-w-L5.bz2 4920 -> 5400 kB, +9.76%. Made: f/cheap-wdfull-w-L9.bz2 7313 -> 8075, +10.42%; with the symbol buffer's doubling too, f/cheap-b64-w-wdfull-L9.bz2 13549 -> 15335, +13.18%.",
+    "reproduced": true,
+    "remedy": "Not tested: `reserve_exact`, or ask for the larger size in both places."
+   },
+   {
+    "title": "The list that grows with the header's count gives no protection against a header that declares many selectors",
+    "severity": "should-fix",
+    "where": "target/cfe-rc3/j1/src/joined/head.rs:155-159",
+    "evidence": "A small level 1 block may declare 18,002 selectors, and the list is then 144,024 bytes again, as in the earlier candidate. f/sel18002-w.bz2 (9,343 bytes, decodes to 6,456, python's bz2 agrees) 1498 -> 1764 kB, +17.76%. f/sel18002-turns12.bz2 (24 blocks, 215,938 bytes) 4,195,168 -> 4,461,900, +6.36%, with no doubling: list +144,024 and fixed state +122,096. bzip2 does not write such files, but the claim is for any input.",
+    "reproduced": true
+   },
+   {
+    "title": "With 2, 4 and 10 workers the claim breaks too: clear of all scatter on made files, by medians on ordinary ones",
+    "severity": "must-fix",
+    "where": "program j1 at 2, 4 and 10 workers; the same allocations, once for each worker that reads both kinds of block",
+    "evidence": "Medians of 15 runs of j1 between two sets of 15 of stock (kB; every row is in out/mw.tsv). f/sel17990-w.bz2: 2791 against 1626 at 2, 4 and 10 workers, +71.7%; j1's lowest run is above the highest of 30 stock runs (2527). mw-done/m-sel17990-w256-x200-L1.bz2 (400 blocks): +5.03% at 2 (28543 -> 29978) and +9.06% at 4 (31650, runs to 31751 -> 34517, runs from 34517), both clear; +11.8% at 10, ranges touch (stock to 40047, j1 from 39880). Plain bzip2: f/plain-nz9k-w256-L1.bz2 1547 -> 1671, +8.02% at 2, 4 and 10. Ordinary, both stock medians alike: drama.wav 2418 -> 2550 (+5.46%) at 2, 4 and 10; ko.gresource +5.39% at all three; test_loc.pyc +5.23% at all three; gong.wav +5.66% at 2 and 10. Scatter: small files have two or three outcomes by which worker gets which block, and single stock runs go up to 3631 for a median of 2418, so the plain and ordinary medians are above +5% but not clear of stock's highest runs.",
+    "reproduced": true
+   },
+   {
+    "title": "Claims cost 9 bytes a candidate, enough with the fixed state for +4.8% on files of very many small streams",
+    "severity": "note",
+    "where": "target/cfe-rc3/j1/src/placed/contiguous/claim.rs:73, 75, 85 (left, before, lane)",
+    "evidence": "f/streams-one-x16382.bz2 (16,383 streams, one block of 8,600 bytes among them): 5,614,342 -> 5,885,669, +4.83%: left +65,536, before +65,536, lane +16,383, fixed state +122,096. A sound file whose symbols spell the block magic 16,300 times, f/nz9-w-false-magics-16300.bz2 (the attempt fails and the shipped decoder answers): 6,136,373 -> 6,421,252, +4.64%, 146,735 of it here. Alone it is little: 16,381 one-byte blocks give +1.25%. With one lane, `before` is never used for a decision.",
+    "reproduced": true
+   }
+  ],
+  "checked": [
+   "Ordinary files, one worker: 3,508 files of 50 kB to 20 MB (programs, libraries, .pyc, source, JSON, TSV, logs, fonts, images, sounds, message catalogues; 608 of 1 MB or more), each at levels 1, 2, 3, 5 and 9, 17,540 cases, j1 beside stock. Above +5%: 53, all at level 1, raw size up to 370,288 bytes. Most at level 2 +3.98%, level 3 +4.19%, level 5 +2.63%, level 9 +1.73%. No fallback; both programs gave the same length everywhere. Tables: out/ord-*.tsv; `python3 scripts/sum.py 50` prints them.",
+   "Ten worst ordinary files (all level 1, one worker, kB stock -> j1): gong.wav 2276 -> 2411 +5.93%; drama.wav 2290 -> 2422 +5.76%; ko.gresource 2302 -> 2434 +5.73%; it.gresource 2330 -> 2463 +5.71%; apis_map.cpython-314.pyc 3468 -> 3663 +5.62%; pandas pytables.cpython-313.pyc 2350 -> 2482 +5.62%; vim.mo pl.UTF-8 2315 -> 2445 +5.62%; vim.mo pt_BR 2325 -> 2455 +5.59%; vim.mo pl.cp1250 2313 -> 2442 +5.58%; rich _emoji_codes.cpython-312.pyc 2336 -> 2466 +5.57%. (gbk.so 2423 -> 2558 is also +5.57%.)",
+   "Ordinary files put together at level 9 (22 files with many symbols in one block; each alone at levels 6 and 9, followed by a PNG's own .bz2, and in a tar with it): worst param-sweep-blocks.tsv then PNG +5.84%, go117.base64 and PNG in a tar +4.86%, gsutil test.txt then PNG +4.65%, go117.base64 then PNG +4.46%. Alone, all but three were at or below stock (those at most +1.73%).",
+   "Ten worst made files, one worker, distinct kinds: sel17990-w +77.77% (a random search found one of the same kind at +79.60%, file not kept); sel17990-w-x8 +48.87%; sel17990-w-false-magics-16300 +21.38%; cheap-wdfull-sel17990-w-L9 +20.19%; m-sel17990-w256-x40-L1 +18.12%; w-sel17990 +17.84%; sel18002-w +17.76%; cheap-b64-w-wdfull-L9 +13.18%; m2-hex-L9-then-widetext-L2 +12.79% (plain bzip2 output); L9-nz898k-then-tinywide-2streams +11.95% (plain bzip2 output).",
+   "Made files in all, one worker: some 1,900 cases, of which 1,758 by a random search with mutation over 15 kinds of data, sizes, levels and orders of streams (347 of 776 with bzip2's own blocks above +5%, 573 of 982 with added selectors; the search steers towards bad cases, so these are not frequencies).",
+   "One worker does not vary: 15 runs each of stock, j1 and stock on five files gave one value a program. Exception: where the shipped fallback answers, its own memory varies (f/fallback-4000.bz2: 3149 to 4136 kB for stock itself, the same medians for both), so the +26% seen once on f/nz9-w-false-magics-4000.bz2 is noise and not a finding.",
+   "All 170 files kept (keep, f, mw, mw-done) were decoded again at the end by both programs at one worker: the lengths agree with python's bz2 on every one. Figures in out/verified.tsv.",
+   "Byte tables: a program with a recording allocator lists the live allocations at the peak by source line for stock and j1 (scripts/peak.rs, scripts/pd.py). Its totals agree with the kB of the supplied programs to about 1 kB. The other ordinary cases above +4% differ by 119 to 137 kB, the size of the fixed state and the list.",
+   "Suspected and sound: files where only lanes read hold much less than stock (down to -52%), because the 900,100-byte buffer is not made; Wikidata and text at level 1 hold 6% to 20% less at 1 to 10 workers. Files of tiny blocks only are at most +1.25%. The queues' buffer is swapped and not held twice.",
+   "2, 4 and 10 workers, 15 runs of j1 beside twice 15 of stock on 43 files. Scatter: second stock median mostly within 1% of the first on files of 2 MB or more, but up to 40% apart on small files with several outcomes (turns12 at 4 workers: 4564 and 6400 kB). Larger ordinary files (cargo 1 to 6 MB, libflite, python3.12, text, Wikidata) have no median above +5% but cargo 1 MB at 10 workers, +7.8%, where the second stock set is +10.6% itself."
+  ],
+  "not_checked": [
+   "None of the remedies was built or measured; they come from reading the code.",
+   "Damaged input that ends in an error: `once` stops there without printing a peak, so nothing was counted. Sound files that go to the fallback were.",
+   "Real memory of the process (resident pages, and old and new buffer together while one is moved): only allocated bytes were counted, as the task defines the peak.",
+   "More than 10 workers, the two-lane program, and the public route (`decode_parallel`), which may choose another way for small inputs or few threads.",
+   "Levels 4, 6, 7 and 8 on ordinary files (6 only for the 22 files with many symbols); made files cover all nine.",
+   "Where the maximum lies: the search was not run to exhaustion, so +77.8% and +79.6% are examples and not a bound.",
+   "One slip in my own work, repaired: two of my sweeps wrote the same temporary file for a while and showed false figures (+26% for clippy-driver, +19% for cpack). That shard was thrown away and run again alone; both files are at most +0.7%. Also, in the first minutes I built my recording program and ran single files while two sweeps were going, which is more than two processes at once."
+  ]
+ },
+ "the list of runs": {
+  "verdict": "I found no memory or correctness defect in the growing list. In both trees nothing is written or read past entry min(selectors, 18,002), a growth always gives exactly min(selectors, 18,002) + 1 entries, and no stale entry or stale pointer is ever followed. What is wrong is the testing around it: three planted faults at the list's limits pass all of the tree's own tests, and one of them passes every existing tool in X that I tried. A 40-line test that I wrote and ran catches all three.",
+  "findings": [
+   {
+    "title": "The tree's own tests miss three faults at the list's limits, two of which make unsafe code go out of bounds",
+    "severity": "should-fix",
+    "where": "target/cfe-rc3/{j,j1}/src/joined/made.rs (bad_headers_beside_sound_blocks) and tests.rs; the code they should guard is joined/head.rs, `read`, `selectors`, `many`",
+    "evidence": "Each fault was planted alone in a copy of tree j. The tests `joined::` and `claim_tests::` (25) passed with all three, and so did `joined:: placed:: parallel::` (121 passed; for (a) run only with the assertion in place).\n(a) `need = (sels + 1).min(MAX_SELECTORS)`, one entry too few at 18,002 selectors only. It passes even with the assertion in `selectors` kept, because that assertion is never reached at the limit: the made blocks with 18,002 selectors are so short that they go through `many`, and as one single run. Without the assertion it is an 8-byte write past the list: my guard page reports 'FAULT (write) at byte 144016 of an allocation of 144016 bytes'.\n(b) The list sized by the level's block (2,000 a level + 3) and not by the header, assertion removed: a level-1 header with 2,003 or more alternating selectors writes past the list ('FAULT (write) at byte 16024 of an allocation of 16024 bytes').\n(c) The end mark not written in `many`: a block without an end then runs on into what stands behind its runs.\njoin/tests/run.py damage (1,500 cases, pairs forced) and made_files.py also show 0 differences with (b), (c) and the unchecked form of (a). X/lanes `check`: `wide` catches (a) and (c). Nothing in X that I ran catches (b), because `check` always reads made blocks at level 9.\nLogs in /home/user/mibz2/target/cfe-rc3-readers/list: own-j.txt, own-j2.txt, full.txt, damage.txt, lanes-own.txt, mine-j.txt. To repeat: `python3 -B own.py j few-at-most bylevel-unchecked nomark-many` there.",
+    "reproduced": true,
+    "remedy": "Append /home/user/mibz2/target/cfe-rc3-readers/list/newtest.rs to made.rs. It uses alternating selectors in the counts 1, 2, 57, 2,002, 2,003, 2,100, 18,001, 18,002, 18,003 and 32,767, at levels 1 and 9, with and without an end of block, each in a new `Front`. It passes on the unchanged j and j1 (about 0.5 s) and fails with each of the three faults (own-new.txt)."
+   },
+   {
+    "title": "X/lanes `guarded` no longer guards the list when it has fewer than 512 entries",
+    "severity": "note",
+    "where": "research/explorations/compressed-front-end/lanes/src/check/fence.rs, `Guarded::alloc` (`if l.size() < PAGE` goes to the system allocator)",
+    "evidence": "Before the change every list was 144,024 bytes and so always had a closed page behind it. Now a header with up to 510 selectors makes a list under 4,096 bytes, which is an ordinary heap block there. With the fault 'one entry too few, no assertion' (`few-unchecked`), `guarded after odd 150 1` exits 0. `guarded heads` and `guarded wide` notice it only through a Rust index check, never through a closed page (lanes-own.txt). In my allocator, which guards every size, the same fault stops at the first header: 'FAULT (write) at byte 8 of an allocation of 8 bytes'.",
+    "reproduced": true,
+    "remedy": "Guard allocations of every size, or at least those of alignment 8. My harness/src/guard.rs does this, and whole corpora still run with it."
+   },
+   {
+    "title": "join/tests/faults.py is out of date for this candidate and plants nothing in the list",
+    "severity": "note",
+    "where": "research/explorations/compressed-front-end/join/tests/faults.py, FAULTS numbers 11, 14, 16 and 20",
+    "evidence": "The texts to replace for 11 ('a pair past the window'), 14 ('tiny blocks never counted') and 16 ('the same, not looked at') occur 0 times in target/cfe-rc3/j/src. The tool then prints 'passed over' and does not count it as bad. The test that 14 and 20 want, `the_window_counts_full_blocks_and_tiny_ones_among_themselves`, no longer exists, so 20 would print 'NOT AS WANTED'. No entry touches the list's length or its end marks. I counted the texts and test names by script; I did not run the tool.",
+    "reproduced": true,
+    "remedy": "Write 11, 14, 16 and 20 for the new `Claims::open` and the new test names, and let a passed-over fault fail the run. Add the three list faults of the first finding."
+   },
+   {
+    "title": "Point 4 of the soundness note is inexact: `next` stands one record past the end mark, which can now be one past the allocation",
+    "severity": "note",
+    "where": "target/cfe-rc3/{j,j1}/src/joined/lanes.rs, module comment, point 4 ('`next` is at most the end mark's record')",
+    "evidence": "When a lane takes the end mark's record, both `step` and RUNEND add 8 to `next`, so it is then list + runs + 1. With the exact list and every selector beginning a run, that is the end of the allocation; the fixed array had that only at 18,002 runs. It is not read. A lane run on a list cut to exactly runs + 1 entries, with a closed page behind it, reads soundly for 1, 2, 18,001, 18,002, 18,003 and 32,767 selectors. The wording is wrong, not the code.",
+    "reproduced": true,
+    "remedy": "Say: the last record read is the end mark's; `next` is then one past it, perhaps the end of the list, and is not read, because a lane never leaves the mark's run."
+   }
+  ],
+  "checked": [
+   "Largest index written: for every number of selectors from 0 to 18,099 and for 20,000, 32,766 and 32,767, with 2 and 6 tables, by the quick reader (`selectors`) and the slow one (`many`), with all selectors alternating and all alike, each in a new list. The end mark is at entry `runs`, at most min(selectors, 18,002), and nothing is written behind it. That is entry 1 for 1 selector, 2 for 2, 18,001 for 18,001, and 18,002 for 18,002 or more. With 0 selectors the header is refused and the list is not touched. 289,648 headers with closed pages behind and in front, plus 107,552 more at levels 1 to 9.",
+   "Largest index read: the list was cut to exactly runs + 1 entries (sound) and to exactly runs entries, before a closed page. With a whole block nothing past the last run is read. With a block that has no end, the mark (entry `runs`) is read and nothing behind it; with the mark cut off, the assembly faults at exactly that entry. One lane, 1, 2, 18,001, 18,002, 18,003 and 32,767 selectors. To repeat: `bin/j1 behind exact 18002 -1 full 1 6000` and the same with 0 in place of -1.",
+   "More than 18,002 selectors: the extra ones are read and dropped as the shipped reader does. Results were equal to the shipped reader's for 18,003, 18,050 and 32,767 selectors, in one lane and two.",
+   "Pointer across a growth: `Lane::new` takes the pointer after `head::read` has grown the list, the room then moves into the lane without its heap block moving, and a second block grows only its own room's list. My allocator never grows in place and closes the old pages for good, so an old pointer would fault: none did. A planted growth after the pointer is taken ('moved') is caught by the tree's own tests and by mine.",
+   "Refused, cut and damaged headers before other blocks in the same room: 520,000 random headers in sequences, many of them refused right after a growth. The list held natural leftovers, all ones, a run of 18,002 groups, or random junk. Runs, mark, first bit and tables named always equalled a plain reading that I wrote from the format, and entries behind the mark kept what they had.",
+   "Stale entries of a longer earlier list: with all-ones entries put right behind the mark a lane decodes the same. Made blocks of all sizes in rooms that had read larger ones agree with shipped: one lane 97,896 taken and 58,104 refused alike, two lanes 170,176 and 101,824, none left to shipped though sound.",
+   "Real blocks: onebyte, pattern, runs, text and cargo (every block), wikidata (every 4th), records, random and rustc (every 12th), and 30 small files, by one lane and two, with closed pages behind and in front, whole and with damage mostly in the number of selectors and the selectors. Sound: 936 (one lane) and 2,808 (two lanes) taken alike, none missed. Spoilt: 5,528 and 16,584 alike.",
+   "Whole files by the pool with every allocation of the process guarded: j, j1 and j with pairs forced, 261 files each (made files from the counterexamples among them) behind and in front at 4 threads, forced pairs also at 1 and 10 threads on six files, and records, random and rustc with j and j1. 0 lines differ from the shipped tree and 0 went by the fallback.",
+   "Arithmetic: `need` is at most 18,003 entries (144,024 bytes). `reserve_exact(need - len)` followed by `resize` gave a capacity of exactly `need` at every growth, and no change of length, capacity or address when no growth was due. A run's symbols are at most 900,100, which fits the 32 bits of its record.",
+   "Bounds in `selectors`: the assertion `sels < list.len()` is a plain `assert!` and stays in release builds. With it removed and nothing else changed no test of mine fails, so the growth alone is enough. `many` uses checked indexing throughout.",
+   "Unsafe code in the diff from the previous candidate: only head.rs (the reader's list type and the growth, the assertion and safety comment in `selectors`) and lanes.rs (an empty list for a new room) are concerned. contiguous.rs and claim.rs contain no `unsafe`. joined/head.rs, lanes.rs, lanes.s and front.rs are identical in j, j1, jb and jl.",
+   "Valgrind memcheck on j: made blocks of 60 and 700 selectors, 150 random headers and 25 pairs of made blocks, no error.",
+   "Planted faults caught by the tree's own tests: an entry too few for every size, with the assertion (a panic) and without it (an abort); no growth, with and without the assertion; growth only once; end mark not written in the quick reader; mark written over the last run; list moved under a lane. Mine catches these too, except that I did not run mine on 'no growth' with the assertion kept.",
+   "Planted faults caught only by my harness, or only by mine and X/lanes `check`: the three of the first finding. An entry for each selector past 18,002 and `reserve_exact(need)` are seen only by mine (length and capacity); they cost memory and nothing else.",
+   "Growth without fill is caught by nothing, mine included: no entry behind the mark is ever read, so it has no effect that can be seen. The code as it stands does fill."
+  ],
+  "not_checked": [
+   "Miri: not run; the lanes are left out of Miri builds in any case.",
+   "Lists cut to runs + 1 or runs entries were run with one lane only. Two lanes were run against closed pages with the list at its natural length, which is the same place when every selector begins a run.",
+   "Peak memory while a list grows: old and new may both be alive for a moment, at most about 288 KB a room. From reading, tests/compare's `realloc` counts only the difference, so memory.py would not show it. I did not measure it.",
+   "The budget for pairs, the window and the exchange of symbol buffers in contiguous.rs, beyond reading the diff for unsafe code and running whole files.",
+   "Builds with Rust 1.80, other systems, and link-time optimisation.",
+   "The complete library test suite with the three missed faults: I stopped it in the slow `bwt` tests and ran `joined::`, `placed::` and `parallel::` instead."
+  ]
+ },
+ "the pool": {
+  "verdict": "I found no order of threads, mix of blocks, failure or ended epoch in which the pool stops for ever, leaves or repeats a block, or loses a buffer. With one lane (j1) the order of work is shipped's, block by block and worker by worker, in all 21,040 schedules I compared. With two lanes (j) the budget E is not the bound its comment gives: it assumes blocks still to come write as much as those already seen, and files with large blocks first then take 11 to 17% more memory than shipped. The tests never run the shipped branch of `extra`, the fault planter no longer fits this tree, and four comments are out of date.",
+  "findings": [
+   {
+    "title": "Two lanes: E is far too large when large full blocks come before small ones, and memory is then 11 to 17% above shipped",
+    "severity": "should-fix",
+    "where": "src/placed/contiguous/claim.rs, `Claims::budget` (`holds = left[0] * writes + ...`) and the comment on `Claims::extra`; tree j only, since E is 0 in j1",
+    "evidence": "`left[0]` counts every full block of the file, and each is taken to write what the blocks planned so far wrote on average. In a file of 42 blocks of 890,000 random non-zero bytes followed by 400 blocks of 8,450 bytes that just count as full, an instrumented copy of j shows E = 9; by the file's real output the formula gives 2.\n\nMost bytes at once, medians against shipped:\n- nz42-then-400, 10 workers, 15 runs: +10.8% (j 182.0 to 184.9 MB, shipped 161.1 to 166.8, no overlap)\n- nz42-then-400, 4 workers, 7 runs: +14.4%\n- nz42-then-1200, 10 workers, 15 runs: +12.3%\n- nz42-then-1200, 4 workers, 7 runs: +13.8%\n- 100 blocks of 899,000 bytes then 12,000 of 8,600, 10 workers, 5 runs: +16.8% (732.4 MB for 626.8). There E is 242, and up to 139 blocks lay between the front and `next` where shipped's window allows 32.\n\nControls: the 42 large blocks alone give +4.5%, and the same 442 blocks with the small ones first give +3.8%. j1 on nz42-then-400 is +2.9% and +2.5% (31 runs, 4 workers).\n\nSo the comment's 'to be a twentieth of what the decoder holds without at the most' does not hold, and 'E too large' is an ordinary state of the pool in such a file.\n\nReproduce in /home/user/mibz2/target/cfe-rc3-readers/pool: `python3 -B mem.py 10 15 nz42-then-400`, or `SAY=1 inst/out/bin/inst once 10 mem/nz42-then-400.bz2` to see E.",
+    "reproduced": true,
+    "remedy": "Estimate the output still to come from the compressed bits of the full blocks (bytes written per bit seen, times their bits), or count only what planned blocks have written. Add a file with large blocks first to the memory tests."
+   },
+   {
+    "title": "No test of the crate sees that pairs are never made, or that the budget is not used",
+    "severity": "should-fix",
+    "where": "claim.rs `Claims::extra` (`cfg!(any(test, join_pairs))`), contiguous.rs `st.seen.add`, `State::rebind`; claim_tests.rs",
+    "evidence": "I planted 18 faults in a copy of tree j and ran the library tests `joined::` and `contiguous` (53 tests) for each. In the test build `extra` returns a whole window, so its real branch never runs there.\n\nNo test failed for:\n- `seen.add` removed (E then stays 0 outside the tests, so no pair is ever made)\n- `seen.add` for tiny blocks too\n- `extra` returning 1000 in place of the budget\n- `rebind` forgetting `seconds`\n- `rebind` forgetting `seen`\n- the first block of a pair put into `seconds` in place of the last\n- the larger symbol buffer given back in place of the smaller\n- the budget capped by the highest level in place of the lowest\n\nOf the faults you named:\n- 'seconds never given back' and 'spare never given back' are each seen by one test, `tiny_blocks_that_wait_count_by_what_they_hold`, which returns at once where LANES < 2.\n- E one too many is seen: for seconds by 2 tests, beyond the window by 3.\n- `front + window` without the bound is seen by 27 tests. A variant with the index clamped is equivalent to the original, so nothing fails, rightly.\n\nReproduce: `python3 faults2.py [NUMBER..]` in my directory; results in faults2.txt.",
+    "reproduced": true,
+    "remedy": "Run one test on the real branch of `extra`: a pool given a made `Seen` and enough full blocks, asserting that a pair is claimed at E >= 1 and none at `seconds == E`. Also assert `seconds` and `seen` after an epoch that ended with `need`."
+   },
+   {
+    "title": "The fault planter no longer fits this tree: three faults are skipped without failing, one is reported wrong, and the new parts have none",
+    "severity": "should-fix",
+    "where": "research/explorations/compressed-front-end/join/tests/faults.py, faults 11, 14, 16 and 20",
+    "evidence": "Run on target/cfe-rc3/j, faults 11 ('a pair past the window'), 14 ('tiny blocks never counted') and 16 ('the same, not looked at') print 'passed over: 0 places' and the script exits 0, because `self.ahead(` and `let held = ...` are gone.\n\nFault 20 prints 'NOT AS WANTED', because the test it names, `the_window_counts_full_blocks_and_tiny_ones_among_themselves`, has been renamed.\n\nNothing is planted for `seconds`, `spare`, `seen`, `extra` or `open`. A clean run therefore says less about the third candidate than it did about the second.\n\nReproduce: `faults.py /home/user/mibz2/target/cfe-rc3/j WORK 11 14 16 20`.",
+    "reproduced": true,
+    "remedy": "Update the four texts, let a fault with 0 places count as bad unless marked optional, and add the faults of faults2.py."
+   },
+   {
+    "title": "Comments that are no longer true, or never were",
+    "severity": "note",
+    "where": "claim.rs lines 13, 55 and 108; contiguous.rs line 472",
+    "evidence": "(1) claim.rs line 108: 'over sixteen kinds of block with 1 to 20 workers'. The pool never has more than 10 workers (`MAX_WORKERS`), and at most 8 where the input has more bits than the blocks have rows. In an instrumented run, asking for 20 or 32 on nz42-then-400.bz2 and 20 on text-9.bz2 gave 8. So the '20 workers' rows of the sweeps are runs with 10 or 8.\n\n(2) Line 13: small blocks 'are not counted for the window'. In this candidate every block counts within the window; only beyond it are they not counted.\n\n(3) Line 55: `before` is 'what the candidates before it count for the pool's window'. It is used only beyond the window.\n\n(4) contiguous.rs line 472: others 'can still plan up to a fixed window ahead'. With two lanes the reach is the window plus E blocks plus small ones, and E changes while the file is decoded.",
+    "reproduced": true,
+    "remedy": "Reword the four places."
+   },
+   {
+    "title": "Two lanes: buffers of small blocks stay in a list of their own and are held to the end when the file changes kind",
+    "severity": "note",
+    "where": "contiguous.rs `Pool::free` and `State::small`",
+    "evidence": "File mem/heaps-turned.bz2: 80 full blocks, then 40 full ones each followed by a tiny block of many rows. By 41 runs at 10 workers j holds +6.8% against shipped. The same tree with one list for all buffers holds +1.0%; a second set of shipped runs is +0.5%.\n\nWith the two halves the other way round (heaps.bz2) it is j +3.9% and one list +5.6%. The separate list therefore helps in one order and costs in the other, and E does not account for it. The runs scatter by about 8% either way.\n\nReproduce: heaps.py makes the files and heaps41.py ran them. The one-list tree is in oneheap/tree; its program is inst/out/bin/oneheap.",
+    "reproduced": true,
+    "remedy": "None needed while the two-lane arm is stopped. Otherwise let an empty list take from the other one."
+   },
+   {
+    "title": "Two lanes: on files with a tiny block after each full one, workers wait where shipped's order would not",
+    "severity": "note",
+    "where": "claim.rs `Claims::claim`, comment 'which costs nothing while there is other work'",
+    "evidence": "This is a simulation of the order of work using the real `claim` and `budget`. Every block costs the same whoever reads it, so it shows only the waiting; no run was timed.\n\nWith 233 full and 232 tiny blocks, 10 workers and block costs that differ by up to four times, over 40 orders workers found nothing to claim 271 times where shipped's order had 4, and the end came 0.5% later. With 60 and 60 blocks it was 109 for 3, and 2.3% later.\n\nWhere two tiny blocks follow each full one, the new order waits less than shipped (104 for 1,339). This does not apply to j1.\n\nReproduce: `bin/model sim` in my directory.",
+    "reproduced": true,
+    "remedy": "None needed; the comment could say 'little' for 'nothing'."
+   }
+  ],
+  "checked": [
+   "Model of all interleavings with the real claim.rs, E chosen freely at every step, any failure, any place without room, epochs taken up again. Every mix of full, odd and tiny blocks up to 6 blocks with 1 to 3 workers and pairs allowed to the end; 7 blocks with 1 worker; 5 blocks with 4 workers. With the real pairing rule: 8 blocks at 2 workers, 9 blocks at 3. Over 300 million states: no standstill, no gap, no block planned twice, `seconds` empty at the end, at most one symbol buffer a worker.",
+   "The pool's own text (take, worker, rebind, largest, spare) under a seeded scheduler with 1 to 10 threads: about 130,000 schedules with two lanes, 190,000 pairs, plan and finish failures, panics, and epochs ended for want of room. Every buffer made was found again after each epoch that did not fail, `held` was exact, and `spare` never exceeded E or the number of threads.",
+   "That harness and the model report `seconds` or `spare` not given back, the rest of a claim dropped when `need` is set, and both notifications removed. Removing either notification alone does no harm.",
+   "One lane: contiguous.rs and claim.rs are byte for byte the same in j and j1. In 21,040 schedules j1's pool and shipped's planned and finished the same blocks in the same order by the same worker, failures included.",
+   "Exactness of the bound: over all interleavings at 8 blocks and 2 workers, the most blocks in hand that are not small is 4, 5 and 6 for E = 0, 1 and 2 with a window of 4.",
+   "Arithmetic of `budget`, `open` and `claim` with overflow checks on: 8.46 million calls with 0 to 16,384 blocks, mixed levels, input ends of 0 and the largest number, 46.6 million bytes a block, up to 32 workers, and front + window past the end. No panic. `low` and `high` cannot be 0, because a header's level is 1 to 9.",
+   "`held` cannot underflow: the buffer is the same one when added and when taken away, and rebind keeps it.",
+   "E may fall below the number of seconds already claimed (the test is `>=`), and E is not told to sleeping workers. Both are harmless: shipped would sleep there too, and the front block is always in a running worker's hands.",
+   "Real programs j, j1 and jp against stock on 30 files of my own with up to 32 workers asked for (level mixes, tiny blocks of many rows, all 256 values, growing outputs, 16,384 and 16,385 candidates, empty streams, late damage, cut files): 2,532 lines of bytes, errors and way taken, 0 differ.",
+   "Damaged files: 700 cases each for j, jp and j1 against stock, 0 differ.",
+   "The real code with random pauses at the pool's steps, with the real budget and with pairs forced: 4,272 lines against stock, 0 differ. `seconds` and `held` were empty at the end, and no worker kept two symbol buffers.",
+   "E = 0 until a full block has been planned, and E = 0 for one lane, as the comments say.",
+   "The figure in the comment on `FREE`: on Wikidata the waiting tiny blocks held 1,217 bytes a worker at 1 worker and 353 at 10, under the 2,000 stated.",
+   "`fit` copies a program's tape whole: by reading, the buffer is resized to its length."
+  ],
+  "not_checked": [
+   "All interleavings with four or more workers under the real pairing rule: that needs 9 or more full blocks. My run with 4 workers and 7 blocks was stopped at its time limit; only the seeded schedules cover it.",
+   "Memory of j1 on the whole list of files: I measured only my own files, where the highest median by 31 runs was +2.9%.",
+   "The comments' figures for h06 (`FREE`) and for the bits of full and tiny blocks in other files.",
+   "Failure to start a thread: read only, the code there is unchanged.",
+   "Builds without the lanes (other processors, Miri, the feature off) and the trees jb and jl.",
+   "The correctness of what the lanes and the dense front leave in the buffers: not my subject."
+  ]
+ }
+}

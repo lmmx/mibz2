@@ -141,3 +141,10 @@ the other corpora at most 3.3% more (text, 4 workers), on 82 files at one worker
 
 **What goes on is one lane with the list that grows**, against its own two lines: memory (to be measured on the whole list at 4 and 10 workers by 15 runs), and 585 k saved a block where 600 were asked, which it does not meet and which is not moved.
 Two lanes are kept as an arm that is exact and stopped, checked like the other so that a waiver would find it ready.
+
+## Added later (27 December, 06:55 UTC): two lanes are further over the line than this page knew
+
+An independent reader of the pool (`join/results/rc3/readers.json`) found what the budget E assumes and must not: that blocks still to come write as much as those already seen. **Where large full blocks come before many small ones, two lanes hold 11 to 17% more than shipped.** The verdict above needed no more; "the excess is 0.3 and 0.7 points" was
+true of the seven files and is not true of all.
+
+One lane had its own trouble with the rule, found the same day by another reader and mended: `O-one-lane-memory.md`.
