@@ -1,0 +1,48 @@
+{
+ "at": "2026-12-27T03:27:39Z",
+ "commit": "6db96b4c9d5563afbda9fbd52dfe5383ae18abf9",
+ "components": {
+  "bench": "be1880e016c09076b9c2ee97a92eb62575ccbc8f14cf487d159a6d108ae0db80",
+  "build": {
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "20f0a698f2d884f11932f825601f5ef65122ae6d",
+   "benches": "a22d2879f0cfe3f20918740caca569929a016947",
+   "build.rs": "absent",
+   "examples": "f183f85231dd184c19f67151360e8286931a7c99",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7",
+   "src": "81d8db784de89e3ff4d534415c97350d1f37421a",
+   "tests": "0eba696d163a1c90ce1ec7b238318e60db943fe8"
+  },
+  "definition": "b9c6877bb6ef3b24a5d7b611e644551f1eab85d0a7137023db4ad0c64d04b1ca",
+  "entry": "8bfaeec88306382e72fd2f47f99b7b5234fa16ef50055ed5a7462ca6a560b1b2",
+  "listed": {
+   "frontier/tools": "fe4015fd5172fb3f516c0a4aabbcc16fd3b938ae1cc036638c0e989760dc7271"
+  },
+  "paths": {
+   "README.md": "fe49407ccdf2cb709b837c00e449dbd7a2a65e16",
+   "research/composition-probes/a6b-aos6fp-ship-i9/corpora": "97730a390473362943c1c1c2f7167816e2b960af",
+   "research/composition-probes/inmem-lifecycle-consolidation": "ebb7ff00eea27a351f2c232c3b6f882d616dfb2b",
+   "research/composition-probes/middle-workers-open/onebyte.bz2": "edb040ef1ce370c9963f14fcc2750c6c4e541235",
+   "research/pooled-division/corpora": "6039680a6bfea312b859b63d31c6cc2a6beb6b9e",
+   "research/retained-rank-transfer/clock.rs": "ab7c09bfb7f03451853f203b3f73313e170e6b35"
+  },
+  "plan": "6e5204bea7f3456a0f22b9e8ed2a9903e4e9430b",
+  "preamble": "0dd7ebf33279c64007b61ba93c23a8bcc058d20a0d5711c818b2a22e0f4b950b",
+  "queue_rows": "6bb897e41e1b9a98db8020d7696673db36e69239168990bdceb76cd75fa95ae1",
+  "shared": {
+   ".github/workflows/ab-recipe-validation.yml": "f67df270ed8727d4b770df0734b7c709553edac6",
+   "Cargo.lock": "48200199f6dbdefd6ac50848fb9d34ea27512f70",
+   "Cargo.toml": "20f0a698f2d884f11932f825601f5ef65122ae6d",
+   "bench/ab_recipe_ci.py": "0edd737e5a8bb76fb0b427737dd98ea7efc63707",
+   "examples/ab.rs": "b0a09e0fe2ddb9c8dc432e3ff5f86df714cd6c18",
+   "frontier/tools/experiment_lifecycle.py": "fab9a8ce231b235e899cedf3b3032c8429b08f42",
+   "rust-toolchain.toml": "9ee8d3dc265028f3c048b0e8688e2032c3b06aa7"
+  },
+  "version": 1
+ },
+ "full": false,
+ "key": "9efc40d4a673beb2819bfa5cb599ae0d475a5be045710d3208e5435ca1b25f52",
+ "recipe": "bench-inmem-lent-gap-i9",
+ "run_id": "52048218076",
+ "run_url": "https://github.com/lmmx/mibz2/actions/runs/52048218076"
+}
