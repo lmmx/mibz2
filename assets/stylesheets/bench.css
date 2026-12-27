@@ -218,7 +218,6 @@
 .bh-hero .bh-tick {
   font-size: 11px;
 }
-}
 .bh-hero .bh-marker {
   stroke: var(--md-default-bg-color);
   stroke-width: 1.5;
@@ -976,12 +975,6 @@
   align-items: center;
   gap: 0.35rem 0.8rem;
   margin: 0.7rem 0 0.2rem;
-}
-.bh-hero .bh-milestone-mark text {
-  paint-order: stroke;
-  stroke: var(--md-default-bg-color);
-  stroke-width: 3px;
-  stroke-linejoin: round;
 }
 .bh-hero .bh-tip {
   max-width: calc(100% - 8px);
