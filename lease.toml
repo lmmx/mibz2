@@ -1,10 +1,10 @@
-id = "inmem-lent-gap-i9-queue"
-holder = "claude-code"
-instance = "ca946ab71361cb8a"
-session = "f7341d4f1895"
-claimed_at = "2026-12-27T05:18:25+00:00"
-expires = "2026-12-27T13:18:25+00:00"
+id = "fallback-crossover-i9-queue"
+holder = "claude"
+instance = "534185c8dd2236b6"
+session = "f21f9287dd80"
+claimed_at = "2026-12-27T06:07:29+00:00"
+expires = "2026-12-27T12:07:29+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "1198fe74be68915710a8beb714be65cc87ccd72b"
+base = "47946bf93cfd4d3f8bc4b9616d2f950609a1dee0"
 released = false
