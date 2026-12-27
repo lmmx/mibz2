@@ -1,6 +1,7 @@
 """A private copy of the decoder whose records front is `front.rs`: every stage after it reads what this kernel wrote.
 
-usage: python3 wire.py [TO]    from anywhere; TO is target/cfe-windows/wired by default
+usage: python3 wire.py [TO [FROM]]    from anywhere; TO is target/cfe-windows/wired by default. FROM: another copy to put the kernel into, for
+one that has more changes in it: target/cfe-ordinary/changed, for every change to text and binaries in one decoder (`../ordinary/decoder/four.sh`)
 
 Reads target/cfe-windows/head (`make.py`), which it leaves alone. In the copy `runs::front_compact` asks the kernel first and goes on as
 shipped where that declines; with SHIPPED_FRONT set it does not ask. The example `cfe` decodes blocks, checks each CRC and says how many
@@ -13,7 +14,7 @@ import sys
 
 here = pathlib.Path(__file__).resolve().parent
 root = here.parents[3]
-head = root / "target/cfe-windows/head"
+head = pathlib.Path(sys.argv[2]).resolve() if len(sys.argv) > 2 else root / "target/cfe-windows/head"
 to = pathlib.Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else root / "target/cfe-windows/wired"
 shutil.copytree(head, to, dirs_exist_ok=True)
 

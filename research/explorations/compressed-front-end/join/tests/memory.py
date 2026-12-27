@@ -41,7 +41,7 @@ def slow(block, steps):
 def make(to):
     to.mkdir(parents=True, exist_ok=True)
     r = random.Random(9)
-    no_zero = lambda n: r.randbytes(n * 257 // 256 + 2000).replace(b"\\0", b"")[:n]
+    no_zero = lambda n: r.randbytes(n * 257 // 256 + 2000).replace(b"\0", b"")[:n]
     fours = lambda letters, n: b"".join(bytes([97 + c]) * 4 for c in (r.randrange(letters) for _ in range(n)))
     write = lambda name, make: (to / f"{name}.bz2").exists() or (to / f"{name}.bz2").write_bytes(make())
     write("base64", lambda: bz2.compress(base64.encodebytes(r.randbytes(24 * 660_000)), 9))
@@ -59,7 +59,7 @@ def make(to):
 
 def most(program, workers, path):
     r = subprocess.run(["nice", program, "once", str(workers), str(path)], capture_output=True, text=True)
-    m = re.search(r"bytes( by the fallback)?; (\\d+) kB at most beside the input", r.stdout)
+    m = re.search(r"bytes( by the fallback)?; (\d+) kB at most beside the input", r.stdout)
     assert r.returncode == 0 and m and not m[1], (program, path, r.stdout, r.stderr[-300:])
     return int(m[2])
 
