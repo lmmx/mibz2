@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT / "bench"))
 import coop_measure as measure
 import cooperative as coop
 
-# (once registered: bench/cooperative/bench-joined-front-i9.json, the same bytes)
+# (once registered: bench/cooperative/bench-one-lane-front-i9.json, the same bytes)
 PLAN = HERE / "plan.json"
 X4 = "wikidata-x4"
 # ab's hash of each file's decoded bytes
@@ -31,13 +31,13 @@ OUTPUT = {
 }
 WIKIDATA_GUARDS = ("wikidata", "wikidata-h06")
 OTHER_GUARDS = ("text", "runs", "pattern", "records", "random", "onebyte")
-KINDS = ("stock", "j1", "j")
-PAIRS = (("j1", "stock"), ("j", "stock"), ("j", "j1"))
-CYCLE = 6  # rounds in which each of the six arms takes each position once
-CYCLES = 12
-T95 = 2.200985  # Student's t, 97.5%, 11 degrees of freedom: twelve cycles
-# J against stock on x4: at or above this, less than half of the modelled saving arrived (README.md, "What it says of the model")
-HALF = 0.947
+KINDS = ("stock", "one")
+PAIRS = (("one", "stock"),)
+CYCLE = 4  # rounds in which each of the four arms takes each position once
+CYCLES = 9
+T95 = 2.306004  # Student's t, 97.5%, 8 degrees of freedom: nine cycles
+# The new front end against stock on x4: at or above this, less than half of the modelled saving arrived (README.md, rule 4)
+HALF = 0.958
 RSS_MOST = 1.05
 SECONDARY_MOST = 1.015  # docs/team/PERFORMANCE-POLICY.md, section 2
 
@@ -111,23 +111,18 @@ def score(plan, batches):
         raise ValueError("a registered input is not scored")
     rows = {(s, a, b): compare(cells, s, a, b) for s in stems for a, b in PAIRS}
 
-    def verdict(new, *olds):
-        """PASS, LOSS (faster on x4, a guard or memory loses: Louis's decision) or STOP."""
-        lost = {old: losses(rows, new, old) for old in olds}
-        heavy = [s for s in stems for old in olds if rows[s, new, old]["peak_rss"] > RSS_MOST]
-        if not all(faster(rows[X4, new, old]) for old in olds):
-            return {"verdict": "STOP", "losses": lost, "memory": heavy}
-        return {"verdict": "LOSS" if heavy or any(lost.values()) else "PASS", "losses": lost, "memory": heavy}
-
-    out = {k: verdict(k, "stock") for k in ("j1", "j")}
-    passed = [k for k in ("j1", "j") if out[k]["verdict"] == "PASS"]
-    # The second lane brings the pairing of blocks and the larger assembly: it is taken only for a resolved gain
-    if len(passed) == 2 and not faster(rows[X4, "j", "j1"]):
-        passed = ["j1"]
-    out["taken"] = passed[-1] if passed else None
-    out["model"] = "carries" if rows[X4, "j", "stock"]["pooled"][0] < HALF else "less than half arrived"
+    lost = losses(rows, "one", "stock")
+    heavy = [s for s in stems if rows[s, "one", "stock"]["peak_rss"] > RSS_MOST]
+    x4 = rows[X4, "one", "stock"]
+    out = {
+        # PASS, LOSS (faster on x4, but a guard or memory loses: Louis's decision) or STOP
+        "verdict": "STOP" if not faster(x4) else "LOSS" if heavy or lost else "PASS",
+        "losses": lost,
+        "memory": heavy,
+        "model": "carries" if x4["pooled"][0] < HALF else "less than half arrived",
+    }
     return {
-        "verdicts": out,
+        **out,
         "api_ms": {f"{s} {k}-{x}": 1000 * median(r["api_s"] for r in cells[s, f"{k}-{x}"])
                    for s in stems for k in KINDS for x in "DJ"},
         "ratios": {f"{s} {a}/{b}": c for (s, a, b), c in rows.items()},

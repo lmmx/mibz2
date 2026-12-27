@@ -1,5 +1,5 @@
 """Writes `plan.json`, the proposed registration, from what lies here: `freeze.py`. A registration is these bytes copied to
-bench/cooperative/bench-joined-front-i9.json; nothing here registers, queues or runs anything."""
+bench/cooperative/bench-one-lane-front-i9.json; nothing here registers, queues or runs anything."""
 import hashlib
 import json
 
@@ -31,30 +31,29 @@ def main():
     plan = {
         "schema": 2,
         "purpose": "comparative-development",
-        "investigation": "decoder-composition--joined-front-i9",
-        "investigation_budget_seconds": 2700,
+        "investigation": "decoder-composition--one-lane-front-i9",
+        "investigation_budget_seconds": 1500,
         "roles": {"baseline": arms.BASE, "candidate": arms.BASE},
-        "question": "On the i9-10900K, does the joined front end (lean Huffman lanes, a fast table builder and a dense literal front) shorten one fresh public "
-                    "decode_parallel of Wikidata x4 at ten unrestricted workers, and does reading two blocks at once (j) shorten it further than one (j1)?",
-        "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the twelve "
-                         "six-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval "
-                         "lies below 1. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if "
-                         "it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; "
-                         "every other arm is STOP. If both pass, j is taken only if it is faster than j1 by the same test, else j1. If j's pooled mean against "
-                         f"stock is {score.HALF} or more, less than half of the modelled saving arrived, and the model ranks no further front end until that is explained.",
-        "note": "All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J; it "
-                "reaches the hand-written loops too, with 4 no-ops in one and 8 in the other). A PASS only opens a production PR with its own unsafe review. "
-                "research/explorations/compressed-front-end/join/i9/README.md.",
+        "question": "On the i9-10900K, does the new front end (a lean Huffman loop, a fast table builder and a dense literal front, one block at a time in the "
+                    "shipped pool) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers?",
+        "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the nine four-round "
+                         "cycles, in each code layout and pooled. STOP unless the x4 mean is below 1 in both layouts and the pooled interval lies below 1. Then PASS if no "
+                         "guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if "
+                         f"peak RSS is above 1.05. With a loss it is LOSS, for Louis to decide. If the pooled x4 mean is {score.HALF} or more, less than half of the modelled "
+                         "saving arrived, and the model ranks no further front end until that is explained.",
+        "note": "Both arms are ordinary default release builds of one commit, the new one with one patch, each in the default layout (D) and with 32-byte branch alignment "
+                "(J; it reaches the hand-written loop too). A PASS only opens a production PR with its own unsafe review. "
+                "research/explorations/compressed-front-end/one-lane/i9/README.md.",
         "compiler": arms.COMPILER,
         "jcc32": arms.JCC32,
         "prediction": forecast,
-        "sources": {p: digest(p) for p in [f"{patches}/j.patch", f"{patches}/j1.patch", f"{patches}/digests.json",
+        "sources": {p: digest(p) for p in [f"{patches}/one.patch", f"{patches}/digests.json",
                                            *(f"{MINE}/{f}" for f in ("arms.py", "score.py", "validate.py"))]},
-        "batches": 2,
+        "batches": 1,
         "rounds_per_batch": 36,
         "warmups": 1,
         "batch_seconds": 1500,
-        "budget_seconds": 2700,
+        "budget_seconds": 1500,
         "measure": {
             "ab": "target/release/examples/ab",
             "prepare": ["cargo", "build", "--release", "--example", "ab", "--locked"],

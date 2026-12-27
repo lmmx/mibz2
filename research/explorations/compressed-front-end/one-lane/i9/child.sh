@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ARM@child.sh for the proposed bench-joined-front-i9 (README.md). A run is one fresh process that
+# ARM@child.sh for the proposed bench-one-lane-front-i9 (README.md). A run is one fresh process that
 # decodes one file once through decode_parallel (`mibz2-whole`) and reports ab's own spans.
 #
 # `ab run` validates every arm before its first round: that call builds the arm and writes the two
@@ -12,8 +12,8 @@ case ${1:-} in
     child) [[ $# == 4 ]] || exit 2; arm=$2; threads=$3; file=$4 ;;
     *) exit 2 ;;
 esac
-[[ $arm =~ ^(stock|j|j1)-(D|J)$ ]] || exit 2
-cache="$root/target/joined-front-i9"
+[[ $arm =~ ^(stock|one)-(D|J)$ ]] || exit 2
+cache="$root/target/one-lane-front-i9"
 if [[ $1 == validate ]]; then
     python3 -B "$here/arms.py" "$arm" "$cache" >&2
     exec "$cache/$arm/ab" validate --arms mibz2-whole

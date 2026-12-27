@@ -43,7 +43,7 @@ With G groups of 50 symbols in the largest block, one lane holds at most 122 kB 
 - **The line of 600 stays.** One lane saves 582 k and does not meet it, whatever this repair brings.
 - **Two lanes stay stopped.** They share this code and will hold less by it too, but it was written that nothing of theirs is measured for the rule again, and that stands. Their trees are made and checked for exactness only.
 
-# Added after the build (27 December, 07:10 UTC). Nothing above was changed
+# Added after the build (27 December, 06:40 UTC). Nothing above was changed
 
 ## The repair is in a smaller candidate
 

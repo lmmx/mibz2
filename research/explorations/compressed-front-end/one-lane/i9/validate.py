@@ -30,58 +30,50 @@ def grid(plan, api):
 
 
 def cases(plan):
-    def run(want, taken, ratios, noise=0.0, model=None):
-        """`ratios`: {(kind, stem or None, layout or None): time over stock's}."""
+    def run(want, ratios, noise=0.0, model=None):
+        """`ratios`: {(stem or None, layout or None): the new arm's time over stock's}."""
         def api(arm, stem, r):
             kind, layout = arm.split("-")
             v = 0.12
-            for (k, s, x), q in ratios.items():
-                if k == kind and s in (None, stem) and x in (None, layout):
+            for (s, x), q in ratios.items():
+                if kind == "one" and s in (None, stem) and x in (None, layout):
                     v *= q
-            swing = {"stock": 0, "j": -1}.get(kind, 1) * (1 if (r // score.CYCLE) % 2 else -1)
-            return v * (1 + noise * swing)
-        got = score.score(plan, grid(plan, api))["verdicts"]
-        shown = [got[k]["verdict"] for k in ("j1", "j")]
-        assert (shown, got["taken"]) == (want, taken) and model in (None, got["model"]), (ratios, got)
+            return v * (1 + noise * (kind == "one") * (1 if (r // score.CYCLE) % 2 else -1))
+        got = score.score(plan, grid(plan, api))
+        assert got["verdict"] == want and model in (None, got["model"]), (ratios, got)
 
-    good = {("j1", None, None): 0.935, ("j", None, None): 0.92}
-    h06 = "wikidata-h06"
-    run(["STOP"] * 2, None, {}, model="less than half arrived")
-    run(["PASS"] * 2, "j", good, model="carries")
-    run(["STOP"] * 2, None, good, noise=0.3)
-    # the second lane is taken only for a resolved gain over one lane, in both layouts
-    run(["PASS"] * 2, "j1", {**good, ("j", None, None): 0.935})
-    run(["PASS"] * 2, "j1", {**good, ("j", None, None): 0.930}, noise=0.01)
-    run(["PASS"] * 2, "j1", {**good, ("j", None, "J"): 1.02})
-    run(["PASS"] * 2, "j1", {**good, ("j", None, None): 0.96}, model="less than half arrived")
+    good = {(None, None): 0.937}
+    run("STOP", {}, model="less than half arrived")
+    run("PASS", good, model="carries")
+    run("PASS", {(None, None): 0.97}, model="less than half arrived")
+    run("STOP", good, noise=0.3)
     # faster in one layout only
-    run(["PASS", "STOP"], "j1", {**good, ("j", None, "J"): 1.10})
+    run("STOP", {**good, (None, "J"): 1.10})
     # a loss is never waived here
     for stem in score.WIKIDATA_GUARDS:
-        run(["PASS", "LOSS"], "j1", {**good, ("j", stem, None): 1.10})
-        run(["LOSS", "PASS"], "j", {**good, ("j1", stem, None): 1.08})
+        run("LOSS", {**good, (stem, None): 1.08})
     for stem in score.OTHER_GUARDS:
-        run(["PASS", "LOSS"], "j1", {**good, ("j", stem, None): 1.11})
-        run(["PASS"] * 2, "j", {**good, ("j", stem, None): 1.10})
+        run("LOSS", {**good, (stem, None): 1.09})
+        run("PASS", {**good, (stem, None): 1.08})
 
     whole = grid(plan, lambda arm, stem, r: 0.12)
     heavy = copy.deepcopy(whole)
     for b in heavy:
         for s in b["samples"]:
-            if s["arm"].startswith("j-"):
+            if s["arm"].startswith("one-"):
                 s["rss_kb"], s["api_s"] = 950_000, 0.11
-    assert score.score(plan, heavy)["verdicts"]["j"]["verdict"] == "LOSS"
+    assert score.score(plan, heavy)["verdict"] == "LOSS"
     for key, bad in (("hash", "0" * 16), ("api_s", None), ("api_s", True), ("api_s", float("nan")), ("api_s", 2.0),
                      ("rss_kb", 0), ("position", 99), ("termination", "exit 1"), ("read_s", None)):
         broken = copy.deepcopy(whole)
-        broken[1]["samples"][5][key] = bad
+        broken[0]["samples"][5][key] = bad
         try:
             score.score(plan, broken)
         except ValueError:
             continue
         raise AssertionError(f"scored a run whose {key} is {bad}")
     blank = [{**b, "machine": {}} for b in whole]
-    for batches in (whole[:1], [whole[0], whole[0]], blank):
+    for batches in ([], [whole[0], whole[0]], blank):
         try:
             score.score(plan, batches)
         except ValueError:
@@ -106,7 +98,7 @@ def main(dry):
     cases(plan)
     if dry:
         score.measure.prepare_batch(plan)
-        subprocess.run([m["ab"], "validate", "run", "target/joined-front-dry.jsonl",
+        subprocess.run([m["ab"], "validate", "run", "target/one-lane-front-dry.jsonl",
                         "--arms", ",".join(m["arms"]), "--threads", "10", "--round-start", "0",
                         "--rounds", str(plan["rounds_per_batch"]), *m["args"], *m["files"]],
                        check=True, cwd=score.ROOT)
@@ -118,7 +110,7 @@ def main(dry):
             out = subprocess.run([m["arms"][0].split("@")[1], "child", NAMES[0], "10", f], check=True,
                                  cwd=score.ROOT, capture_output=True, text=True).stdout
             assert json.loads(out.splitlines()[-1])["hash"] == score.OUTPUT[Path(f).stem], (f, out)
-    print("bench-joined-front-i9 (a proposal):", score.coop.registration_digest(plan), "dry run" if dry else "smoke")
+    print("bench-one-lane-front-i9 (a proposal):", score.coop.registration_digest(plan), "dry run" if dry else "smoke")
 
 
 if __name__ == "__main__":

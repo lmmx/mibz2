@@ -23,8 +23,7 @@ SOURCES = ["Cargo.toml", "Cargo.lock", "rust-toolchain.toml", "README.md", "src"
 DIGESTS = json.loads((HERE.parent / "patches/digests.json").read_text())
 IDENTITY = {
     "stock": "c5e194c234dcd6c8fc5bcd3bb8795e424551d97367f2bc86e0c193a7fafbeb7d",
-    "j": DIGESTS["arms"]["j"]["tree"],
-    "j1": DIGESTS["arms"]["j1"]["tree"],
+    "one": DIGESTS["arms"]["one"]["tree"],
 }
 
 WIKIDATA = "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"

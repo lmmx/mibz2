@@ -1,0 +1,6 @@
+{
+  "basis": "Priced traces of whole blocks (../../prices/O-one-lane-memory.md), fitted from the sample to the file, 0.0185 ms a thousand cycles a block, three quarters of the difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
+  "one/stock": [0.937, 0.937],
+  "range one/stock, half to all of it carried": [0.958, 0.916],
+  "h06 one/stock": [0.936, 0.936]
+}

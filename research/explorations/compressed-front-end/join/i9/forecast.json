@@ -1,8 +1,0 @@
-{
-  "basis": "Priced traces of whole blocks (prices/J-result.md), fitted from the sample to the file, 0.0185 ms a thousand cycles a block, three quarters of each difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
-  "j/stock": [0.921, 0.921],
-  "j1/stock": [0.937, 0.937],
-  "j/j1": [0.983, 0.983],
-  "range j/stock, half to all of it carried": [0.947, 0.895],
-  "h06 j/stock": [0.918, 0.918]
-}
