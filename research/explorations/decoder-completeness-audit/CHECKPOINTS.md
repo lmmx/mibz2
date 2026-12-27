@@ -68,6 +68,14 @@ use the baseline mirror, independently of the receipt.
 
 ## Concurrent reference work
 
+**Evidence cutoff, 27 December 2026 at 13:00 UTC.** The origin query
+below still listed exactly the [six reviewed heads](#reading-the-six-published-claims),
+with master at b1ae85b5. An integration hold at aa7586bd5 named
+`research/lean-bzip2-integrated`. No such research head was published at
+the cutoff. Results about the byte-stream join and the no-body theorem
+refer to the six pins in this report. They make no claim about a future
+revision that changes the parsers.
+
 I used origin refs and read-only blob inspection. A hold describes intended
 work. A released hold is also insufficient evidence of a proof. The following
 checkpoint names were obtained from the leases, including superseded ones,

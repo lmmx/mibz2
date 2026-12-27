@@ -8,7 +8,7 @@
 | 11:56–12:12 | Separated range and whole errors, per-call and drained readers, and equal-gap identities. A gap swap changes the first of 213 output bytes. |
 | 12:13–12:35 | Proved [labelled Open](Marked.lean), the [cyclic preimage criterion](Cycles.lean) and equal [mirror slots](Mirror.lean). Checked all 26 primary indices on the three balanced nonimage witnesses. |
 | 12:36–12:46 | Derived [placement and clean retry](PlanCheck.lean) and the [canonical payload grammar](PayloadCheck.lean). No body parser reconciles the whole-input truncation policies at byte 15. |
-| 12:47 onward | Rebuilt from detached 4adfa051. Cross-checked the [35-node graph](GRAPH.md#full-theorem-dependencies) and the pinned inventories. Detailed replay and remote receipts follow. |
+| 12:47–13:00 | Clean detached replay of 4adfa051 passed all 392 names and comparisons. All 46 targeted Rust tests passed. Strict library acceptance differed on two flagged inputs. The [35-node graph](GRAPH.md#full-theorem-dependencies) separates proof gaps from implementation work. |
 
 <details>
 <summary>Time-stamped observations, commands and checkpoint IDs</summary>
@@ -84,5 +84,8 @@
 - 12:49–12:52 · Rendered the dependency diagram. Reconciled 35 graph nodes with both ledgers. Distinct citations cover 73 baseline, 31 decoder-algebra, 72 published reference and 216 independent results. The clean replay passed all 209 baseline names.
 - 12:52 · Verified 2916f5ee81665b9873c8b46fae99ce4a6828846a on origin. The diagram regenerates identically under Graphviz 2.42.4.
 - 12:53–12:56 · All 651 Rust successes agreed bytewise with both Python policies. Strict whole-chain library acceptance differed only on two distinct flagged inputs among 1,446. The direct C API returned A on 35 incomplete second streams. The [policy report](policies.tsv) matched across both Rust probes.
+- 12:56–12:57 · Verified c22aabec68ceb3cc9e0526bf0a659cd7faed9273 on origin. Reproduced policies.tsv with the documented command. The 46 targeted Rust tests passed again on 1.99.1. Git archive matched the working files.
+- 12:59 · Clean detached 4adfa0511960b999d621cf63f8ba5094f1378be2 completed run.sh --published and receipt.py, exit 0. All 392 declaration names and their axiom sets matched. The eight differences, 476 table cases and three compact nested inputs reproduced. No tracked changes after replay.
+- 13:00 · Rechecked master at b1ae85b5 and all six pinned research heads. No integrated reference branch was published. The separate integration hold remains outside the proof evidence.
 
 </details>

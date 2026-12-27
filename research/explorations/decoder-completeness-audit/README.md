@@ -16,7 +16,8 @@ those algorithms and commits exactly the verified output.
 [Executed fixtures](results.tsv) · [Library policies](policies.tsv) ·
 [Dated evidence](JOURNAL.md)
 
-**Later published models.** The [independent join](CHECKPOINTS.md#an-executable-join-and-a-smaller-completeness-hypothesis)
+**Later published models.** At the [13:00 UTC cutoff](CHECKPOINTS.md#concurrent-reference-work)
+six reference branches were available. The [independent join](CHECKPOINTS.md#an-executable-join-and-a-smaller-completeness-hypothesis)
 now runs from bytes to the emitted prefix and any located error.
 [Audit.Join.recovery](OracleCheck.lean) proves agreement with that sequential
 model for any sound speculative pool. This shifts the boundary. The models
