@@ -31,7 +31,7 @@ const MUCH: usize = claim::FREE + 1;
 
 fn claims(sizes: &[u64]) -> Claims {
     let (bits, eof) = at(sizes);
-    Claims::new(&bits, eof, true, 2, |_| false)
+    Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false)
 }
 
 #[test]
@@ -42,11 +42,11 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     // the last one up to the input's end
     assert!(claims(&[TINY, BIG]).full(1));
     // bits given twice, or out of order, are nobody's length
-    let c = Claims::new(&[500, 100, 100], 9_000_000, true, 2, |_| false);
+    let c = Claims::new(&[500, 100, 100], &[9; 3], 9_000_000, true, |_| false);
     assert_eq!([c.full(0), c.full(1), c.full(2)], [false, false, true]);
     // nor is one that is not for the lanes
     let (bits, eof) = at(&[BIG; 3]);
-    let c = Claims::new(&bits, eof, true, 2, |bit| bit == bits[1]);
+    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| bit == bits[1]);
     assert_eq!([c.full(0), c.full(1), c.full(2)], [true, false, true]);
     assert_eq!([c.lane(0), c.lane(1), c.lane(2)], [true, false, true]);
     // and it counts for the window as the full block that it is
@@ -54,14 +54,14 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     assert_eq!(c.ahead(0, 2, 0), 2);
     // a tiny block goes by a lane only where there is a full one to make a lane for
     let (bits, eof) = at(&[TINY, BIG, TINY]);
-    let c = Claims::new(&bits, eof, true, 2, |_| false);
+    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false);
     assert_eq!([0, 1, 2].map(|i| (c.full(i), c.lane(i))), [(false, true), (true, true), (false, true)]);
     let (bits, eof) = at(&[TINY; 3]);
-    let c = Claims::new(&bits, eof, true, 2, |_| false);
+    let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |_| false);
     assert!((0..3).all(|i| !c.full(i) && !c.lane(i)));
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
-    let off = Claims::new(&bits, eof, false, 2, |_| false);
+    let off = Claims::new(&bits, &vec![9; bits.len()], eof, false, |_| false);
     assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1, 0) == Claim { first: i, last: i }));
     // and the window counts every candidate
     assert!((0..=20).all(|i| off.ahead(0, i, 0) == i));
@@ -94,24 +94,42 @@ fn pairs_go_over_a_tiny_block_and_stay_in_the_window() {
     assert_eq!(of(0, 6, 2, 0), (0, 0));
 }
 
-/// A file with few full blocks is planned a block at a time, and its tiny blocks count
+/// While pairs would hold too much beside, a block at a time is planned and tiny ones count
 #[test]
-fn a_small_file_is_not_planned_in_pairs() {
+fn nothing_is_paired_while_pairs_do_not_pay() {
     let sizes: Vec<_> = (0..40).map(|i| [BIG, TINY][i % 2]).collect();
-    let (bits, eof) = at(&sizes);
-    let of = |enough| Claims::new(&bits, eof, true, enough, |_| false);
-    let (few, many) = (of(21), of(20));
+    let c = claims(&sizes);
     for i in 0..40 {
-        assert_eq!(few.claim(i, i, 40, 1, 0), Claim { first: i, last: i });
-        assert!(!few.small(i) && few.ahead(0, i, 0) == i);
-        // the lanes read it all the same
-        assert!(few.lane(i) && few.full(i) == (i % 2 == 0));
-        assert_eq!(many.small(i), LANES == 2 && i % 2 == 1);
+        assert_eq!(c.claim(i, i, 40, 1, claim::ALONE), Claim { first: i, last: i });
+        assert_eq!(c.ahead(0, i, claim::ALONE), i);
     }
-    assert_eq!(many.claim(0, 0, 40, 1, 0).last, if LANES == 2 { 2 } else { 0 });
-    // what a decoder is given where nothing is tested: the file that the lanes are for is large enough for as many workers as it was measured with
-    assert!(claim::pairs_from(10) <= 233 && claim::pairs_from(1) >= 32);
-    assert!((1..MAX_WORKERS).all(|w| claim::pairs_from(w) < claim::pairs_from(w + 1)));
+    // F full blocks at level 9, so many workers, and what a block holds and writes
+    let pays = |full: usize, workers, holds, writes| {
+        let c = claims(&vec![BIG; full]);
+        assert!(!c.pays(&Seen::default(), workers));
+        let mut seen = Seen::default();
+        seen.add(holds, writes);
+        c.pays(&seen, workers)
+    };
+    // Wikidata, and four times
+    assert!(pays(233, 10, 720_000, 890_000) && pays(932, 40, 720_000, 890_000) && pays(40, 1, 720_000, 890_000));
+    // base 64, and letters three times each, which hold as much as three blocks of Wikidata and write no more
+    assert!(!pays(24, 1, 1_700_000, 890_000) && !pays(200, 10, 1_700_000, 890_000) && pays(1000, 10, 1_700_000, 890_000));
+    assert!(!pays(224, 10, 2_900_000, 890_000) && !pays(224, 4, 2_900_000, 890_000));
+    // the most that one held counts, and what they write on average
+    let c = claims(&[BIG; 100]);
+    let mut seen = Seen::default();
+    seen.add(700_000, 900_000);
+    assert!(c.pays(&seen, 3));
+    seen.add(2_000_000, 900_000);
+    seen.add(700_000, 900_000);
+    assert!(!c.pays(&seen, 3));
+    // a file of level 1 has less besides
+    let (bits, eof) = at(&[BIG; 20]);
+    let c = |level| Claims::new(&bits, &[level; 20], eof, true, |_| false);
+    let mut seen = Seen::default();
+    seen.add(60_000, 80_000);
+    assert!(c(1).pays(&seen, 1) && c(9).pays(&seen, 20) && !c(1).pays(&seen, 20));
 }
 
 /// Work that others could do is not left inside a claim: one worker had up to a whole window of large blocks, and the others waited
@@ -120,7 +138,7 @@ fn a_claim_ends_at_a_block_for_others() {
     // full-size blocks for the shipped reader (the second and those to the last but one), one or many
     for many in [1, 2, 14, 30] {
         let (bits, eof) = at(&vec![BIG; many + 2]);
-        let c = Claims::new(&bits, eof, true, 2, |bit| bit != bits[0] && bit != bits[many + 1]);
+        let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| bit != bits[0] && bit != bits[many + 1]);
         assert!(c.full(0) && c.full(many + 1) && !c.full(1));
         assert_eq!(c.claim(0, 0, 40, 1, 0), Claim { first: 0, last: 0 }, "{many}");
         // and tiny ones: any may have as many rows as a full one, so one goes along and no more
@@ -181,7 +199,7 @@ fn claims_tile_the_queue() {
         let sizes: Vec<_> = (0..n).map(|_| if rng.below(4) < tiny { TINY } else { BIG }).collect();
         let (bits, eof) = at(&sizes);
         let odd: Vec<_> = bits.iter().copied().filter(|_| rng.below(6) == 0).collect();
-        let c = Claims::new(&bits, eof, true, 2, |bit| odd.contains(&bit));
+        let c = Claims::new(&bits, &vec![9; bits.len()], eof, true, |bit| odd.contains(&bit));
         let workers = 1 + rng.below(MAX_WORKERS);
         let window = workers * WINDOW_PER_WORKER;
         let (mut front, mut next) = (0, 0);
@@ -416,7 +434,7 @@ fn a_pair_whose_blocks_go_different_ways() {
     let enc = bzip2(&raw, "-1");
     let bits = block_magics(&enc, 1);
     let levels = vec![1; bits.len()];
-    let claims = Claims::new(&bits, enc.len() as u64 * 8, true, 2, |_| false);
+    let claims = Claims::new(&bits, &levels, enc.len() as u64 * 8, true, |_| false);
     let mut decoder = Decoder::default();
     for (first, last) in [(0, 1), (1, 2), (0, 2)] {
         for dropped in 0..4 {

@@ -14,22 +14,25 @@ const FULL: u64 = 1 << 16;
 /// they held under 2,000 in every run that was counted, with one worker to ten. A block of a few hundred bits can hold three million.
 pub(super) const FREE: usize = 256 << 10;
 
-/// From how many full blocks on a file's blocks are planned in pairs, by so many workers.
-///
-/// A pair holds more than a block: the second one's symbols and tables, and the first one's plan until the second is made. That is some
-/// megabytes a worker, whatever the file, so a small file is planned a block at a time and holds what it did without pairs. The
-/// numbers are from a sweep of files of blocks that hold the most. `--cfg join_pairs` and the tests pair in every file.
-pub(super) fn enough(workers: usize) -> usize {
-    if cfg!(any(test, join_pairs)) {
-        2
-    } else {
-        pairs_from(workers)
-    }
+/// Said for what the `small` blocks hold: nothing is paired now, and every block counts
+pub(super) const ALONE: usize = usize::MAX;
+
+/// What the full blocks planned so far have shown of what such a block holds until it is written, and of what it writes
+#[derive(Clone, Copy, Default)]
+pub(super) struct Seen {
+    blocks: u64,
+    /// the most of any, its symbols with it
+    holds: u64,
+    /// all of them
+    writes: u64,
 }
 
-/// `enough` where nothing is being tested
-pub(super) fn pairs_from(workers: usize) -> usize {
-    64 + 12 * workers
+impl Seen {
+    pub(super) fn add(&mut self, holds: usize, writes: usize) {
+        self.blocks += 1;
+        self.holds = self.holds.max(holds as u64);
+        self.writes += writes as u64;
+    }
 }
 
 /// Blocks `first..=last`. Two lanes read `first` and `last` if they differ.
@@ -47,14 +50,14 @@ pub(super) struct Claims {
     before: Vec<u32>,
     /// whether a lane reads it, full or not
     lane: Vec<bool>,
-    /// whether blocks are planned in pairs
-    pairs: bool,
+    /// the lowest level of any candidate's stream
+    level: u32,
 }
 
 impl Claims {
-    /// `eof`: the input's bits; `on`: whether the lanes can run here; `enough`: the full blocks from which on blocks are paired; `odd`:
-    /// whether a block is not for the lanes
-    pub(super) fn new(bits: &[u64], eof: u64, on: bool, enough: usize, odd: impl Fn(u64) -> bool) -> Self {
+    /// `levels`: of each candidate's stream; `eof`: the input's bits; `on`: whether the lanes can run here; `odd`: whether a block is
+    /// not for them
+    pub(super) fn new(bits: &[u64], levels: &[u32], eof: u64, on: bool, odd: impl Fn(u64) -> bool) -> Self {
         let mut left = vec![0; bits.len() + 1];
         let long = |i: usize| bits.get(i + 1).unwrap_or(&eof).saturating_sub(bits[i]) >= FULL;
         let mut lane: Vec<bool> = bits.iter().map(|&bit| on && !odd(bit)).collect();
@@ -65,24 +68,42 @@ impl Claims {
         if left[0] == 0 {
             lane.fill(false);
         }
-        let pairs = LANES == 2 && left[0] as usize >= enough;
         let mut claims = Claims {
             left,
             before: Vec::with_capacity(bits.len() + 1),
             lane,
-            pairs,
+            level: levels.iter().copied().min().unwrap_or(0),
         };
         // Where a writer flushes there is a tiny block after most full ones, and four candidates a worker are then no more than a
         // pair a worker: whoever is done first would wait until the first in the queue is planned. So a tiny block behind a full one
         // does not count, and the window is as many full blocks as it is where nobody flushes, as long as such blocks hold little
-        // (`FREE`). Everything else counts as ever, for few bits can hold many bytes; and all of it where nothing is paired.
+        // (`FREE`). Everything else counts as ever, for few bits can hold many bytes, and all of it while nothing is paired (`ALONE`).
         let mut n = 0;
         for i in 0..=bits.len() {
             claims.before.push(n);
-            let free = pairs && i > 0 && i < bits.len() && claims.full(i - 1) && !long(i);
+            let free = LANES == 2 && i > 0 && i < bits.len() && claims.full(i - 1) && !long(i);
             n += u32::from(!free);
         }
         claims
+    }
+
+    /// Whether full blocks are to be paired, by what those planned have shown.
+    ///
+    /// Pairs hold more than single blocks: the second one's symbols and tables, the first one's plan until the second is made, and for
+    /// as long as the first in the queue is not ready what the others plan meanwhile. All of it was at most 1.7 times what one block holds, a worker, over
+    /// sixteen kinds of block with 1 to 20 workers. It is to be within a twentieth of what the decoder holds without: at the least the
+    /// output, and 6 bytes a worker for each that the smallest block may hold. A worker's first block is so planned alone, and a small file's are all.
+    ///
+    /// The tests are of small files, and so are those that `--cfg join_pairs` is for: there it is always so.
+    pub(super) fn worth(&self, seen: &Seen, workers: usize) -> bool {
+        cfg!(any(test, join_pairs)) || self.pays(seen, workers)
+    }
+
+    /// `worth` where nothing is being tested
+    pub(super) fn pays(&self, seen: &Seen, workers: usize) -> bool {
+        let (full, workers) = (u64::from(self.left[0]), workers as u64);
+        let base = |each: u64| full * each + workers * 600_000 * u64::from(self.level);
+        seen.blocks > 0 && 34 * workers * seen.holds <= base(seen.writes / seen.blocks)
     }
 
     /// Whether a lane reads candidate `i`: a full block, or a tiny one in a file with full ones. Else the shipped reader does
@@ -102,7 +123,7 @@ impl Claims {
     }
 
     /// How far candidate `i` is past candidate `front`, as the window counts it: at most `i - front`. `held`: the bytes a worker that `small`
-    /// blocks hold which are planned and wait. While they are few those blocks do not count; else every block does
+    /// blocks hold which are planned and wait, or `ALONE`. While they are few those blocks do not count; else every block does
     pub(super) fn ahead(&self, front: usize, i: usize, held: usize) -> usize {
         if held <= FREE {
             (self.before[i] - self.before[front]) as usize
@@ -124,7 +145,7 @@ impl Claims {
             last: next,
         };
         let left = self.left[next] as usize;
-        if !self.pairs || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
+        if LANES < 2 || held == ALONE || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
             return alone;
         }
         let mut near = (next + 1..self.left.len() - 1)

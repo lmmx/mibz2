@@ -38,3 +38,28 @@ Nothing that decodes a symbol or a rank is touched.
 - If the bound leaves out Wikidata at ten workers (233 full blocks) it is not taken: the change would then buy the rule with the thing it is for. If it leaves out h06 (136) at ten workers, that is said, and nothing is done about it.
 - More than 5 k a block lost on Wikidata: stop.
 - The lists' new length is unsafe code's business (the assembly and `selectors` write and read them unseen): a reader who has not written it checks it, with guard pages and planted faults.
+
+## The design changed after the sweeps, and before any two-lane tree with the change was measured (27 December, 04:25 UTC)
+
+Change 2 above does not work as written, and by this page's own rule it is not taken: with random bytes but one value two lanes hold 5.9% more at ten workers in a file of 200 blocks, so a bound by blocks alone would have to be above Wikidata's 233. Tried on the *repaired* trees since, each measured and each dropped (`join/results/memory-sweeps/`):
+
+| tried | dropped because |
+|---|---|
+| a block of 4 million bits or more is planned alone | blocks of 3.8 million (18 letters at random): +11.1% at ten workers, 168 blocks |
+| a block of more than one bit for each byte of the level's block size is planned alone | 0.83 million bits (six letters, each three times): +10.0% at ten workers, 224 blocks |
+| the second of a pair at most so many blocks from the front (simulated, `order.py`) | the most blocks that wait does not fall: it comes from the front being slow |
+| a shorter window (simulated) | fewer wait, and workers wait instead: 24 for 40 costs 1.2 to 1.7% of the whole on x4 |
+
+**What it depends on is what a plan holds**, 0.5 MB for a Wikidata block and 2.4 for the six letters, both of which write 0.89, and the decoder knows that when it has made one. So:
+
+2'. **Blocks are paired while what that holds beside is within 5% of what the file holds in any case.** With W workers, F full blocks in the file, H the most that a planned full block has held so far with its symbols, and L what one writes on average so far: pairs while
+
+        1.7 x W x H  <=  5% of (F x L  +  W x 0.6 MB x level)
+
+    The left side is a bound seen in 106 measured cases of 16 kinds of block at 1 to 20 workers: none held more, and the worst kinds held just that (30.5 MB for 30.6). The second term on the right is what a worker holds at the least. Until a full block has been planned nothing is known and nothing is paired, so every worker's first block goes alone.
+3'. While nothing is paired, tiny blocks count for the window.
+
+By this rule, on those cases: none that would be paired is above 5%. Wikidata is paired at up to 11 workers, x4 at any number. **h06 (136 blocks) is paired at 4 workers and not at 6 or more**, although it would have kept the rule there (+0.0% to +0.2% measured): the bound is one for the worst. Its saving at ten workers is then one lane's, 940 and not 1,213.
+
+Forecast besides the one above: on x4 at ten workers the first ten claims go alone, 10 of some 454 pairs: 2 to 4 thousand cycles a block of the mean less than the repaired tree's (the model of one worker does not see it, and is measured in builds that always pair).
+Rules as above.

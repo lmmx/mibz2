@@ -401,7 +401,7 @@ def decoder(tree, count):
     edit("src/lib.rs", ("mod huff;\n", "mod huff;\n// the direct placement's front end for full blocks: two blocks' Huffman symbols in one loop, and the dense literal front\nmod joined;\n#[cfg(join_census)]\n#[doc(hidden)]\npub use joined::census as join_census;\n"))
     edit("src/placed/contiguous.rs",
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
-         ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims};\n"),
+         ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims, Seen, ALONE};\n"),
          ("    scan: ScanScratch,\n    syms: SymBuf,\n",
           "    scan: ScanScratch,\n    /// for symbols, whoever reads them: as many as blocks are read at once, and each as large as those blocks were\n    syms: Vec<SymBuf>,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n"),
          ("impl Decoder {\n", READ),
@@ -436,7 +436,7 @@ def decoder(tree, count):
          ("struct Pool<'a> {", "struct Pool<'a, 'c> {"),
          ("impl<'a> Pool<'a> {", "impl<'a> Pool<'a, '_> {"),
          ("            if st.next < st.pending.len() && st.next - i < self.window {\n",
-          "            let held = st.held / self.workers;\n            if st.next < st.pending.len() && self.claims.ahead(i, st.next, held) < self.window {\n                #[cfg(join_census)]\n                if held > claim::FREE {\n                    tally!(Held);\n                }\n"),
+          "            let held = if self.claims.worth(&st.seen, self.workers) {\n                st.held / self.workers\n            } else {\n                ALONE\n            };\n            if st.next < st.pending.len() && self.claims.ahead(i, st.next, held) < self.window {\n                #[cfg(join_census)]\n                if held > claim::FREE && held != ALONE {\n                    tally!(Held);\n                }\n"),
          ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
           "                let claim = self.claims.claim(i, st.next, self.window, self.workers, held);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));\n"),
          ("    Finish(Buffer, &'a mut [u8], u32),\n", "    Finish(usize, Buffer, &'a mut [u8], u32),\n"),
@@ -444,9 +444,9 @@ def decoder(tree, count):
           "                if self.claims.small(i) {\n                    st.held -= buf.bytes();\n                }\n                return Some(Work::Finish(i, buf, dst, plan.crc));\n"),
          ("                Work::Finish(buf, dst, stored) => {\n", "                Work::Finish(i, buf, dst, stored) => {\n"),
          ("                    self.state.lock().unwrap().free.push(buf);\n", "                    self.free(&mut self.state.lock().unwrap(), i).push(buf);\n"),
-         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n    /// what the buffers of such blocks hold which are planned and wait\n    held: usize,\n"),
-         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n            held: 0,\n"),
-         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n            held: self.held,\n"),
+         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n    /// what the buffers of such blocks hold which are planned and wait\n    held: usize,\n    seen: Seen,\n"),
+         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n            held: 0,\n            seen: Seen::default(),\n"),
+         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n            held: self.held,\n            seen: self.seen,\n"),
          ("    /// A ready finish takes precedence.", "    /// Where a buffer for candidate `i` comes from and goes to\n    fn free<'s>(&self, st: &'s mut State<'_>, i: usize) -> &'s mut Vec<Buffer> {\n        if self.claims.small(i) {\n            &mut st.small\n        } else {\n            &mut st.free\n        }\n    }\n\n"
           "    fn buffer(&self, st: &mut State<'_>, i: usize) -> Buffer {\n        self.free(st, i).pop().unwrap_or_default()\n    }\n\n    /// A ready finish takes precedence."),
          ('''                Work::Plan(i, mut buf) => {
@@ -461,7 +461,8 @@ def decoder(tree, count):
 ''', WORK),
          ("    levels: Vec<u32>,\n    decoders: Vec<Decoder>,\n", "    levels: Vec<u32>,\n    claims: Claims,\n    decoders: Vec<Decoder>,\n"),
          ("        Some(Decode {\n            data,\n            bits,\n            levels,\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k: Kernels::detect(),\n",
-          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            levels,\n            claims: Claims::new(bits, eof, joined::able(k), claim::enough(workers), |bit| {\n                let odd = joined::all_bytes(data, bit);\n                if odd {\n                    tally!(Wide);\n                }\n                odd\n            }),\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
+          "        let k = Kernels::detect();\n        // (`candidates` has seen that the input's bits can be counted)\n        let eof = data.len() as u64 * 8;\n        Some(Decode {\n            data,\n            bits,\n            claims: Claims::new(bits, &levels, eof, joined::able(k), |bit| {\n                let odd = joined::all_bytes(data, bit);\n                if odd {\n                    tally!(Wide);\n                }\n                odd\n            }),\n            levels,\n            decoders: (0..workers).map(|_| Decoder::default()).collect(),\n            k,\n"),
+         ("        let levels = bits\n", "        let levels: Vec<u32> = bits\n"),
          ("            window: self.decoders.len() * WINDOW_PER_WORKER,\n", "            window: self.decoders.len() * WINDOW_PER_WORKER,\n            workers: self.decoders.len(),\n            claims: &self.claims,\n"),
          )
     # which way the ranks went (nothing without the cfg)
@@ -594,12 +595,16 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                             decoder.read(data, bits, levels, self.claims, alone, k)[0].take()
                         };
                         let full = self.claims.full(i);
+                        let symbols = read.as_ref().map_or(0, |(b, _)| b.syms.bytes.capacity());
                         let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
                         let small = self.claims.small(i);
                         if small {
                             decoder.fit(&mut buf);
                         }
                         let mut st = self.state.lock().unwrap();
+                        if full {
+                            st.seen.add(buf.bytes() + symbols, plan.len);
+                        }
                         if small {
                             st.held += buf.bytes();
                             #[cfg(join_census)]

@@ -36,7 +36,7 @@ marks = marks.replace("    pub fn mark(id: u32) {\n", """    pub fn mark(id: u32
 
 if joined:
     walk = '''        let claim = Claim { first: 0, last: at.len() - 1 };
-        let claims = Claims::new(&at, u64::MAX, true, 2, |_| false);
+        let claims = Claims::new(&at, &vec![level; at.len()], u64::MAX, true, |_| false);
         let mut read = d.read(data, &at, &vec![level; at.len()], &claims, claim, k);
         let mut plans = Vec::new();
         for (i, &bit) in at.iter().enumerate() {
