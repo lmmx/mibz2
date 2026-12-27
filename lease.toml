@@ -11,4 +11,4 @@ question = "Formalize in Lean 4 (LeanBwt/Parallel/) the shipped parallel bzip2 d
 draws_on = ["research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/parallel.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/placed.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/pooled.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
 checkpoint = "research/lean-bzip2-parallel-placement"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
-released = false
+released = true
