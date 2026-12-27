@@ -1,0 +1,23 @@
+id = "direct-lifecycle-repair-i9-queue"
+title = "Queue the repaired i9 attempt of the 2 x 2 of one thread scope and a 16 KiB emit tile at ten workers"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid bench-direct-lifecycle-i9 record for decoder-composition--idle-smt-finish (PR #4113; arms, forecast, rounds and rule frozen in research/composition-probes/idle-smt-finish/PREDICTIONS.md)? It compares decode_parallel into a fresh output at ten unrestricted threads on Wikidata x4 between master d7c4a073, one set of threads for scan and decode with at most sixteen blocks planned ahead, a 16 KiB emit tile, and both, in two code layouts, with seven guards.
+"""
+why = """
+Four branches of the multicore swarm proposed the same lifecycle change and two the same tile. The forecasts are small, 0.994 and 0.996 of master's time, and a container cannot resolve them. This one run decides whether either goes to a production change or both stop.
+"""
+stop_test = """
+One repaired attempt at the exact reviewed head, eb7434d3c75812a50b8556255805a9b3b1931217 (review 6521489670), which Louis approved on 27 December 2026. The attempt at 19b5a774306e823a957ea0e317d2560bd475319c, approved the same day, stopped before any timed call because the recipe made the wrong text file. This is the last attempt whatever it returns. The ten-worker test only. expect=80m, about 55 of them measuring, no retry, one i9 run at a time, behind release rows. The registration is applied without alteration. If another change to src/placed/contiguous* or src/open* that alters the x86-64 code merges first, the row is withdrawn and the recipe registered again. bench-idle-smt-finish-i9 is not approved and is not part of this claim. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, check the SHA-256, rerun score.py lifecycle offline, publish the result with its missed predictions, and retire the row. An ADOPT verdict opens a production change under the ordinary gates and merges nothing; NO_CHANGE stops both.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/4113", "https://github.com/lmmx/mibz2/pull/4111"]

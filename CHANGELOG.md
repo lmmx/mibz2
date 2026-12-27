@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.39](https://github.com/lmmx/mibz2/compare/v0.5.38...v0.5.39) - 2026-12-27
+
+### Performance
+
+- `decode_parallel` is slightly faster on Wikidata. On an i9-10900K with 10 threads and every CPU allowed, four copies take 0.992 of the time (0.988 to 0.995), against the same source without the change.
+- `BzReader` and `BzReader::parallel` are faster on Wikidata at 1 to 6 threads. On an i9-10900K with one CPU a core they take 0.92 to 0.94 of the time, against the same source without the change. From 8 threads the time is unchanged. Peak memory rises by up to 7%, and incompressible data can take about 2% longer.
 ## [0.5.38](https://github.com/lmmx/mibz2/compare/v0.5.37...v0.5.38) - 2026-12-25
 
 ### Performance
