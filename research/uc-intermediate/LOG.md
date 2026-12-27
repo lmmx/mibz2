@@ -115,3 +115,15 @@
   CLOSURES.md addendum; MODEL Corrections (E1 level mapping, s4 cliff value and penalty side, new primitives).
 - Remaining genuinely different mechanism: copy-length acquisition for the anchored copy-phrase parse (W3-S1), with
   premise, cost window and falsifier in SPI-CLOSURE s9. Not launched in this session.
+
+## 2026-12-27 Departure check (incident, environment)
+
+- `python3 frontier/tools/swarm.py depart` (read-only) reported `departure: UNKNOWN (origin could not be fetched or
+  listed; nothing changed)` twice: its full `git fetch --prune origin` (6,614 live branches) fails in this container
+  with `fatal: missing blob object ... did not send all necessary objects` (the session's git access serves fetches by
+  branch name). `git ls-remote --heads origin` works.
+- Manual equivalent, all true: working tree clean, no stash, one worktree; `claude/focused-mayer-sr9l03` local tip ==
+  origin tip; the only other local branch, clone-time `master` 29ce1ebc, is an ancestor of origin/master f10d99c7
+  (redundant). No frontier hold was taken; no sibling sessions were created.
+- Session end state: W2 complete; SPI closed (waves/W2/SPI-CLOSURE.md); W3 designed, not launched (MANIFEST Next
+  actions 2).
