@@ -1,0 +1,16 @@
+shipped       window                       115750 states  ok
+shipped       cap                          147363 states  ok
+shipped       cap, mixed                    20957 states  ok
+shipped       false magics                 153664 states  ok
+shipped       false magics that decode      17258 states  ok
+shipped       one block                       239 states  ok
+shipped       no worker                        27 states  ok
+one-per-take  one wakeup for each delivery, however many candidates it opens: caught by {'cap': 'counted', 'cap, mixed': 'counted', 'false magics': 'counted', 'false magics that decode': 'counted'}
+none-on-skip  no wakeup when only skipped false magics open the window: caught by {'false magics': 'counted', 'false magics that decode': 'counted'}
+silent-halt   a halt that wakes nobody: caught by {'window': 'ends', 'cap': 'ends', 'cap, mixed': 'ends', 'false magics': 'ends', 'false magics that decode': 'ends'}
+barrier       1 stripes, 0 workers            10 states  ok
+barrier       1 stripes, 3 workers           270 states  ok
+barrier       3 stripes, 2 workers           192 states  ok
+barrier       4 stripes, 3 workers           848 states  ok
+barrier       2 stripes, 4 workers          1188 states  ok
+panic-unseen  a scan that panics without counting its stripe in: caught by ends: (3, False, False, ('S', 'X', 'X', 'X'))
