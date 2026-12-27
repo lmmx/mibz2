@@ -1,14 +1,14 @@
-id = "explore--lean-bzip2-cells-lanes-coop"
+id = "explore--lean-bzip2-interval-rle-settlement"
 holder = "antigravity"
-instance = "a1a1c8c03791ff3c"
-session = "127846c0b8bc"
-claimed_at = "2026-12-27T09:48:12+00:00"
-expires = "2026-12-27T13:48:12+00:00"
-owned_paths = ["research/explorations/lean-bzip2-cells-lanes-coop/"]
-mechanisms = ["lean-cells-lazy-slp-grammar-equiv", "lean-open-lanes-slab-permute-stitch", "lean-coop-segmented-multilane-stitch"]
+instance = "1230619a80036e81"
+session = "95a6dea4f6c7"
+claimed_at = "2026-12-27T09:48:51+00:00"
+expires = "2026-12-27T11:24:51+00:00"
+owned_paths = ["research/explorations/lean-bzip2-interval-rle-settlement/"]
+mechanisms = ["lean-interval-rle-dict-edit", "lean-page-settlement-v6-prefix-crc", "lean-wordiet-spiral-flatslice"]
 programmes = ["explore"]
-question = "Formalize in Lean 4 (LeanBwt/CellsLanes/) the concrete executable semantics and correctness theorems for the unclaimed shipped BWT inversion and emission engines matching src/cells.rs, src/cells_lazy.rs, src/cells_lazy_induce.rs, src/cells_w12.rs, src/cells_owned.rs, src/open/lanes.rs, src/open/interval_rle.rs, src/open/mux.rs, src/open/spirals.rs, src/open/checks.rs, and src/coop.rs: (1) Cells and LazyCells/W12/CellsOwned SLP grammar-cell induction, lazy-letter stream equivalence to eager WordIET elimination, DAG word expansion, origPtr tracking, and budget/density/sparse refusal-safe cascade to Segmented; (2) Open 4-lane anchored forward chase (open/lanes.rs) including 16-anchor tagging, bounded-step/byte fallback guard, out-of-order fixed-SLAB chunk flushing, in-place cycle-order chunk permutation, backward right-shift tail insertion, and equivalence to tourReadout; (3) Cooperative multi-thread counting-sort and seeded-bitmap segmented BWT walk (src/coop.rs) unified via a general First-Return Multi-Lane Segment Stitching Theorem over any permutation and non-empty anchor set; (4) Open interval-RLE/mux/spiral/checks invariants and calling-thread entry-point dispatch (decode/decode_blocks R_rec_sym routing across OpenCells, Cells, LazyCells, Segmented, Cooperative); plus a stage audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
-draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/FirstReturn.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Elimination.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/cells.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/cells_lazy.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/open/lanes.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/coop.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
-checkpoint = "research/lean-bzip2-cells-lanes-coop"
+question = "Formalize in Lean 4 (LeanBwt/Settlement/) the shipped Open pre-spelling RLE1 exact-length dictionary editor, local-page fused RLE1+CRC settlement, and spiral/FlatSlice word-tape accelerations matching src/open/interval_rle.rs, src/open/spirals.rs, src/open/out_tail_tour.rs (PageSettlement and SettleOutcome), src/crc.rs (CleanRle1Result prefix-CRC hand-back under atlas-settle-v6), and src/open/endpoint/out_scratch_flat.rs (FlatSlice): (1) Deferred interval-tour RLE1 (RleMeta AaBand/SuffixBand/InteriorBand quartet completeness across return-word boundaries, SWAR-u128 interior-quartet bit-hack zero-false-negative/zero-false-positive theorem, count-byte localization, in-place dictionary edit and revert-on-refusal soundness, proving edited_length equals exact post-RLE1 length and post-edit tour spelling equals unrle(tourReadout)); (2) Local 8 KiB PageSettlement chunked RLE1+CRC with safe non-quartet boundary carry, CleanRle1Result prefix-CRC hand-back reuse guard (prefix_len <= first_rel), and NotApplied/RetryFromRuns fallback soundness; (3) Euclidean spiral acceleration of WordIET right-end elimination (exact equivalence to q iterations of LeanBwt.WordIET.step preserving Represents and tourReadout_bwt) and FlatSlice compact escaped-length tape soundness; plus a stage audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Elimination.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
+checkpoint = "research/lean-bzip2-interval-rle-settlement"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
 released = false
