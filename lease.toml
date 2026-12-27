@@ -11,4 +11,4 @@ question = "On current master, which positioned strip constructor (H81 or b2v9) 
 draws_on = ["b12a65708481c01268481fc4961b9b26ac2f7731:research/composition-probes/combined-h81-s-lb64-i9/README.md", "c57a570638a955090fe06264c67c9b4cbd3ca300:research/composition-probes/cheap-strip-constructor/README.md"]
 checkpoint = "claude/project-thread-g7dgwk"
 base = "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
-released = false
+released = true
