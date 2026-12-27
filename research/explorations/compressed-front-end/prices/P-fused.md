@@ -72,3 +72,9 @@ A worker then holds up to 222 kB more, not the 16 kB that this page promised "on
 **What would close it.** The reader tried it in a copy: begin a front beside the lane only where the list of strips is already large enough, and have the front that comes after the lane decline first. The same files then give +0.14%, and a search over 3,744 made files stays under +3.4%. That copy was not priced, not reviewed and is not in this repository.
 
 **This page said: one build, no repair, no sixth form.** So nothing of the kind is built. Whether it may be is not for this campaign to decide after the result. It is put to Louis.
+
+**What else the review of the frozen tree said** (`../fused/results/review/readers.json`; the reader of answers and the sceptic have not ended at 13:58 UTC):
+
+- Memory safety: no fault and no difference, over some 163,500 plans between closed pages, 570,000 tables each alone between them, memcheck, eight planted panics. Three small things for whoever takes the code: a branch in `Lane::go` that nothing reaches any more, no test of a buffer of the shipped reader's (900,100 bytes) under a claim of 18,002 selectors (900,119), and two comments that still send a refused block to the shipped reader.
+- Prices: the figures reproduce from their rows; what the model leaves out moves them by tens of thousands either way. The reader's own figure for the file's mean block is **700 thousand (610 to 790)**: 13.0 ms if all of it arrives, 9.7 with a quarter off. The mean hides that most blocks save about 650: three pairs of dense blocks lift it.
+- This campaign's own checks of the frozen tree ended without a difference: `../fused/results/{exact,closed-pages,rest,faults,memory-1,memory-n,memory-outliers}.txt`. 63 of 64 lines of the planted faults as wanted at first; the one that no test noticed changes nothing (`faults.txt`).

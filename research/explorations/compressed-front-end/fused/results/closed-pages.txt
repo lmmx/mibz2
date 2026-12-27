@@ -1,0 +1,5 @@
+f-end-1.txt: 1778 lines, the same as shipped
+f-end-255.txt: 1778 lines, the same as shipped
+f-start-1.txt: 1778 lines, the same as shipped
+f-start-255.txt: 1778 lines, the same as shipped
+254 files and 6 damaged copies of each, 2 workers; end/start: the closed page behind or before each buffer; 1, 255: what new memory is full of

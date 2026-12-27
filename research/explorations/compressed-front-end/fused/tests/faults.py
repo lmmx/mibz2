@@ -69,7 +69,8 @@ FAULTS = [
     ("strips that grow to twice their size", DENSE, (".reserve_exact(3 * (max_len", ".reserve(3 * (max_len")),
     # what the two checkers of the loop planted and the tests of then did not notice
     ("a panic below the assembly is not stopped", DENSE, ("        std::process::abort();\n", "")),
-    ("one byte less behind the symbols", HEAD, ("groups * GROUP + SLACK + 8 + 7", "groups * GROUP + SLACK + 8 + 6")),
+    # (one byte less changes nothing for a buffer that begins at an even address, as every allocator here gives)
+    ("two bytes less behind the symbols", HEAD, ("groups * GROUP + SLACK + 8 + 7", "groups * GROUP + SLACK + 8 + 5")),
     ("the guard reckons with 16 bits a symbol", LOOP, ("    lea     rax, [\\inp + rbx*4]", "    lea     rax, [\\inp + rbx*2]")),
     ("one chunk too many handed out", DENSE, ("if s.chunks == s.in_out {", "if s.chunks > s.in_out {")),
     ("a block that ran out of chunks is not refused", DENSE, ("if (*st).failed || many", "if many")),

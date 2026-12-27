@@ -1,0 +1,66 @@
+-- final
+36 files, 2 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551472 and 18446744073709551416, not the same in 11; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 2; worst median +4.15%, worst highest +96.56%, mean -9.38%
+    +4.15%   +0.06%  median 38457158 40051308  highest 44186915 44212869  in/p8.bz2
+    +0.66%   -0.62%  median 10827455 10898679  highest 11806722 11734020  nat/libstdc++.so.6-1.bz2
+    +0.50%   -1.32%  median 28989094 29132945  highest 30990932 30580485  in/p5.bz2
+    +0.26%   -0.99%  median 16234912 16277800  highest 16894211 16726990  nat/libcrypto.so.3-1.bz2
+36 files, 2 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551568 and 18446744073709551568, not the same in 5; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 4; worst median +30.95%, worst highest +78.16%, mean -9.56%
+   +30.95%  +11.85%  median 8986220 11767643  highest 12530526 14015460  made/tight-2-two.bz2
+    +5.26%   -0.34%  median 39789016 41880630  highest 43977247 43826333  in/p8.bz2
+    +2.27%   +1.04%  median 13592907 13901636  highest 14201325 14348925  6/made-rows-65536-15.bz2
+    +0.79%   +2.45%  median 7694645 7755602  highest 7873264 8066475  mw/o2-python3.12-2MB-L1.bz2
+-- again
+36 files, 2 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551568 and 18446744073709551472, not the same in 9; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 1; worst median +60.22%, worst highest +25.69%, mean +1.73%
+   +60.22%   -1.94%  median 2989108 4789123  highest 5194872 5093845  keep/race_linux_arm64.syso-567296-L1.bz2
+    +4.94%   +0.00%  median 36442330 38242474  highest 38242618 38242618  mw-done/m-b64-w256-x12-L9.bz2
+    +0.57%   -0.20%  median 10976346 11038425  highest 11614765 11591683  nat/libstdc++.so.6-1.bz2
+    +0.27%   -0.31%  median 20498971 20555114  highest 21907316 21838693  2/made-rows-100000-11.bz2
+36 files, 2 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551464 and 18446744073709551568, not the same in 6; refused by one alone 0; attempt's peak: median above 5%: 2, highest above 5%: 0; worst median +45.66%, worst highest +2.28%, mean +0.42%
+   +45.66%   +0.00%  median 9937602 14474856  highest 14869354 14869354  made/rows-taken-65535-two.bz2
+    +5.60%   +0.76%  median 40269825 42525253  highest 43900855 44235022  in/p8.bz2
+    +2.34%   +2.28%  median 37342250 38214218  highest 38242682 39114250  mw-done/m-b64-w256-x12-L9.bz2
+    +1.19%   +0.00%  median 9820826 9937626  highest 14871834 14871834  made/rows-taken-65600-two.bz2
+-- final
+36 files, 4 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551472 and 18446744073709551472, not the same in 13; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 6; worst median +0.54%, worst highest +43.86%, mean -13.41%
+    +0.54%   +1.69%  median 23175759 23300102  highest 24891183 25312497  nat/libcrypto.so.3-1.bz2
+    +0.25%   +1.86%  median 16511661 16553491  highest 17667875 17997114  nat/libstdc++.so.6-1.bz2
+    +0.00%   +0.00%  median 232280 232280  highest 232360 232360  in/16385.bz2
+    -0.58%   +0.05%  median 6099778 6064686  highest 9069802 9074192  f/turns12.bz2
+36 files, 4 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551464 and 18446744073709551464, not the same in 9; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 21; worst median +0.59%, worst highest +183.13%, mean -11.67%
+    +0.59%  +15.80%  median 16950329 17049494  highest 17284645 20015826  6/made-rows-65536-15.bz2
+    +0.44%   -1.21%  median 24708446 24817240  highest 25758095 25446215  nat/libcrypto.so.3-1.bz2
+    +0.05%   -1.03%  median 8669802 8674192  highest 8869802 8778694  f/turns12.bz2
+    +0.04%   +0.05%  median 22928898 22937646  highest 23829042 23841876  mem/full8k-9.bz2
+-- again
+36 files, 4 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551416 and 18446744073709551464, not the same in 12; refused by one alone 0; attempt's peak: median above 5%: 1, highest above 5%: 6; worst median +14.12%, worst highest +105.26%, mean +0.33%
+   +14.12%   -0.00%  median 12993630 14828130  highest 23828914 23828898  mem/full8k-9.bz2
+    +1.04%   +0.70%  median 16573316 16745216  highest 17370868 17492942  nat/libstdc++.so.6-1.bz2
+    +1.00%   +0.68%  median 26996476 27265682  highest 29486545 29688038  2/made-rows-100000-11.bz2
+    +0.89%   +2.85%  median 38333476 38675073  highest 40703826 41864604  in/p5.bz2
+36 files, 4 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551416 and 18446744073709551416, not the same in 5; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 4; worst median +0.74%, worst highest +105.26%, mean -0.08%
+    +0.74%   -0.32%  median 26965895 27166023  highest 28865047 28773959  2/made-rows-100000-11.bz2
+    +0.52%   +0.97%  median 12448860 12513608  highest 12877689 13002870  mw/o2-python3.12-2MB-L1.bz2
+    +0.36%   -0.88%  median 40563507 40710958  highest 43346937 42964887  in/p5.bz2
+    +0.15%  -15.30%  median 16936014 16960780  highest 20384108 17265231  6/made-rows-65536-15.bz2
+-- final
+36 files, 10 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551472 and 18446744073709551568, not the same in 10; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 11; worst median +2.12%, worst highest +126.99%, mean -13.24%
+    +2.12%   +4.39%  median 32450899 33139721  highest 35598779 37161949  nat/libcrypto.so.3-1.bz2
+    +0.00%   +0.03%  median 251736 251736  highest 251736 251816  in/16385.bz2
+    -0.78%   +0.82%  median 19430586 19278610  highest 24172779 24371553  nat/libstdc++.so.6-1.bz2
+    -0.93%   +0.32%  median 92855622 91995217  highest 98666894 98982094  mw-done/m-b64-w256-x12-L9.bz2
+36 files, 10 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551464 and 18446744073709551416, not the same in 10; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 9; worst median +1.20%, worst highest +127.00%, mean -13.02%
+    +1.20%   -0.02%  median 92014754 93114716  highest 98941982 98921162  mw-done/m-b64-w256-x12-L9.bz2
+    +0.17%   -1.05%  median 20852543 20887767  highest 21720223 21492184  mw/o2-python3.12-2MB-L1.bz2
+    +0.00%   +0.00%  median 251736 251736  highest 251816 251816  in/16385.bz2
+    -0.33%   -0.34%  median 35866086 35746683  highest 36787474 36662937  nat/libcrypto.so.3-1.bz2
+-- again
+36 files, 10 workers, 31 runs, overlap 0: 23 refused; most held at a refusal 18446744073709551568 and 18446744073709551416, not the same in 10; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 3; worst median +2.54%, worst highest +55.40%, mean -1.73%
+    +2.54%   +0.69%  median 14824631 15201879  highest 19191943 19324542  mw/o2-python3.12-2MB-L1.bz2
+    +1.92%   +5.59%  median 33642090 34288615  highest 39991048 42227774  2/made-rows-100000-11.bz2
+    +1.63%   +0.47%  median 47934434 48714454  highest 50514590 50754526  in/16384.bz2
+    +0.59%   -1.55%  median 33565830 33763144  highest 36921131 36348805  nat/libcrypto.so.3-1.bz2
+36 files, 10 workers, 31 runs, overlap 4: 23 refused; most held at a refusal 18446744073709551416 and 18446744073709551416, not the same in 6; refused by one alone 0; attempt's peak: median above 5%: 0, highest above 5%: 4; worst median +2.62%, worst highest +105.28%, mean -0.10%
+    +2.62%   -2.37%  median 34381754 35281626  highest 37982026 37081626  mem/full8k-9.bz2
+    +0.31%   -1.10%  median 25448319 25527235  highest 26379649 26090671  nat/libstdc++.so.6-1.bz2
+    +0.08%   +0.38%  median 20799760 20815496  highest 21463794 21544804  mw/o2-python3.12-2MB-L1.bz2
+    +0.00% +105.28%  median 5829858 5829858  highest 5829858 11967622  made/steps-5-second.bz2

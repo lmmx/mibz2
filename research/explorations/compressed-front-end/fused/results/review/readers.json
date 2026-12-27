@@ -1,0 +1,206 @@
+{
+ "prices": {
+  "summary": "The claimed prices reproduce from the rows, but they belong to the tree before its last repairs. The frozen tree is about 10 thousand cycles (k) a block dearer. No rule of P-fused.md fires on it. Nothing I tried brings the saving near 600, and I found no part of the model that favours the new loop. In fused/i9, the check validate.py fails on its own test cases.\n\n**Recomputed with my own script (k cycles a full block, over the sample)**\n\n| | Wikidata | h06 |\n|---|---:|---:|\n| earlier tree | 758.1 (4,071.0 to 3,312.9) | 1,269.9 |\n| frozen tree, one warm-up pair | 748.4 (4,071.0 to 3,322.6) | 1,259.2 |\n| frozen tree, three warm-up pairs | 748.6 | 1,269.4 |\n\n- **The loop alone:** on the frozen tree 166.4 over the sample and 160 at the file's mean block. The line is 140.\n- **Q's section 3:** its interaction figures (+18, +19, +24, +20) reproduce. They too are of the first joined tree.\n\n**Marks**\n- All new per-block code runs under `Front::read` or `Front::front`. What lies outside (`Decoder::read`'s glue) shows under `pool`: 0.6 k before, 0.8 k now.\n- `Front::new` for the calling thread runs before the meter starts, but it happens once a call, and shipped's tables also fall outside the priced pairs.\n- Page faults on Wikidata x1: +83 with one worker and about +260 with ten, of 55,000 to 67,000. That is under 2 k a block.\n- The tiny blocks that the sample leaves out cost the same Huffman and front work in both trees (5.2 and 4.9 k each).\n\n**Sample against file**\n- The sample's blocks are 3.1% (symbols) and 3.4% (literals) larger than the file's.\n- Fits on literals, symbols or both give 726 to 730 over the 233 blocks.\n- I traced two blocks that the fits get wrong. Block 270 is refused by the front and saves nothing there. Block 272, after it, goes apart. Together they take 7 k off the mean, leaving 721.\n- With ten workers each worker's first block also goes apart: about 719 on x4, 713 on x1, and some 24 k a block less on h06.\n\n**What the model leaves out or fixes by assumption (k a block, minus = saving smaller)**\n\nPriced with a copy of the simulator, mostly on pair 97+99:\n- 4 KiB aliasing at 9 cycles an event: -5. Together with the micro-op cache it is -15 on one h06 pair and on one pair of dense Wikidata blocks.\n- Micro-op cache of 32 sets by 8 ways: -3.\n- Loads sent before an older store's address is known, and page-split stores: 0.\n- Tree-PLRU in L1 instead of LRU: +2.\n- L2 latency 12 or 18 instead of 14: +8 or -19.\n- L3 latency 45 or 75: +1 or -4.\n- Restart 18 or 21 instead of 15: +21 or +42. BUDGET.md gives 17.8 cycles a mispredict, so I take +10.\n- Smaller or larger branch predictors: -11 to +1.\n- Other heap placements: -2 to 0.\n\nBy reasoning only:\n- Loop stream detector: 0. The turn is about 350 slots and could never fit it.\n- `vpblendvb`, `adc` to memory, `shlx`, `bextr`, `cmov`: 0. The table has them with plausible Skylake ports and slots, and the first two run only for deep ranks.\n- Forwarding from 4-byte stores to wider loads: 0. The model already waits for the commit, and a batch's symbols are long written when the front reads them.\n- A loop so close to its limits (108 modelled cycles a turn, about 88 by slots, 84 by the lookups' chain): -15, range -50 to 0.\n- Shared cache and memory at ten workers: +2, give or take 5.\n- Page faults: -1.\n\n**My figure:** central 700 k a block on the file's mean, range 610 to 790. That is 13.0 ms (11.3 to 14.6) if all of it arrives; it already includes the sample correction. Three quarters of it is 9.7 ms.\n\n**Overstated:** 758 and 1,270; \"no later stage by more than 5\"; about 172 for the loop; the i9 forecast's 740; \"9 no-ops\" in the shared loop.\n\n`arms.py` builds exactly the reviewed tree (1fa05e28), and `score.py` applies the rule its README states. The J build used 2 jobs, and at times my runs overlapped other checks. My builds and traces are deleted; scripts and small outputs are left in my directory.",
+  "findings": [
+   {
+    "title": "fused/i9/validate.py fails on its own cases, so the proposal's check of the rule has never passed",
+    "severity": "test gap",
+    "where": "target/cfe-wt4/research/explorations/compressed-front-end/fused/i9/validate.py lines 45 to 57",
+    "scenario": "In a copy of fused/i9, `python3 -B freeze.py` writes plan.json, then `python3 -B validate.py` stops with an AssertionError. The case with a guard ratio of 1.08 expects LOSS, but 0.918 x 1.08 = 0.991 is below 1 and score.py rightly says PASS. The next group fails too: 0.918 x 1.09 = 1.0006 is not above 1.015. The factors were copied from one-lane/i9, where the forecast was 0.937. `--dry` stops at the same place before it builds anything. With the factors rescaled by 0.937/0.918 all cases pass, so score.py itself is right. No plan.json lies in the directory, though the README calls the forecast 'frozen with the plan'.",
+    "seen": true,
+    "fix": "Give each guard case its final ratio (1.012 or 1.021) divided by the forecast in `good`. Add a case between 1 and 1.015 for the other guards. Run freeze.py and validate.py, and keep plan.json."
+   },
+   {
+    "title": "The claimed prices are of the tree before the last repairs; the frozen tree saves about 10 k less and its wiring stage is dearer by 7 to 10",
+    "severity": "price or count",
+    "where": "Claims: 758 k, 1,270 k, 'no later stage dearer by more than 5'; CONTINUATION.md, Q-fused-build.md section 3, fused/results/model-warm3.txt. Rows: target/cfe-fused/meter/FIN/model.tsv and meter3/FIN/model.tsv",
+    "scenario": "One warm-up pair: Wikidata 748.4 instead of 758.1, h06 1,259.2 instead of 1,269.9. Wiring is dearer than shipped's by 7.1 on Wikidata and 9.7 on h06 (6.3 and 8.6 with three warm-ups). Forecast P-fused gives each later stage under +5, so that line is missed; the rule of 15 and the line of 600 are not. The wiring stage runs the same number of instructions with some 0.3 to 0.4 thousand more modelled mispredicts a block, so it is where the code lies in this build and not work added. model-warm3.txt names no source and is of the earlier tree.",
+    "seen": true,
+    "fix": "Replace the figures by the frozen tree's, name the source digest beside each table, and say that the +5 forecast is missed by code placement."
+   },
+   {
+    "title": "The i9 forecast is built on 740 k a block; the frozen tree gives about 721 on the file, about 719 on x4 with ten workers",
+    "severity": "price or count",
+    "where": "target/cfe-wt4/research/explorations/compressed-front-end/fused/i9/forecast.json and README.md; HALF in score.py",
+    "scenario": "740 is the earlier tree's fit. For the frozen tree the fits give 726 to 730. The fit also credits block 270 (179,972 literals), which the front refuses: traced, its Huffman and front stages cost 2,677 k in both trees, where the fit says about 1,550 saved. The next full block goes apart and saves 811 where the fit says about 1,055. Together that is -7 a block, so 721. First blocks of ten workers take about 2 more on x4 and 8 on x1. At 0.0185 ms this is 13.3 ms: ratios 0.894, 0.920 and 0.947 instead of 0.891, 0.918 and 0.946. The arithmetic from 740 itself is right. The h06 ratio of 0.914 is derived nowhere, and it does not say that 10 of h06's 136 full blocks go apart at ten workers (about 24 k a block).",
+    "seen": true,
+    "fix": "Refit on the frozen rows, take off the refused block, its successor and the first blocks, restate the ratios, and write down how the h06 ratio is made."
+   },
+   {
+    "title": "The loop's saving is quoted over the sample against a line that is for the file's mean block, and it is lower on the frozen tree",
+    "severity": "price or count",
+    "where": "Q-fused-build.md, opening paragraph ('172 thousand cycles a block over the sample ... its line: 140 on the file's mean block'); rows meter/FINA and meter/FIN",
+    "scenario": "FINA less FIN over the sample's 15 pairs is 166.4 (121 to 310 by pair); at the file's mean block 159 to 161 by three fits; 170 if only the Huffman and front stages are counted. By the builder's own census 221 of 232 blocks are made beside the lane when ten workers read Wikidata x1, so there the file gets about 152 a block. The line of 140 is still met.",
+    "seen": true,
+    "fix": "Quote 160 at the file's mean block, and about 152 on x1 with ten workers."
+   },
+   {
+    "title": "The mean hides a skewed file: most Wikidata blocks save about 650, not 750",
+    "severity": "price or count",
+    "where": "Every place that says '758 thousand cycles saved a full Wikidata block'",
+    "scenario": "The 15 pairs of the frozen tree save 597, 605, 621, 626, 637, 640, 642, 676, 680, 698, 709, 749, 932, 1,200 and 1,214. The median is 676, and three pairs of dense blocks lift the mean. By a fit on symbols and literals the median block of the file saves 654, and 10 of 233 save less than 600. The rule is about the mean over the sample, so it is not broken.",
+    "seen": true,
+    "fix": "Give the median and the range beside the mean."
+   },
+   {
+    "title": "The branch-alignment flags add 22 no-ops to the shared loop's function, not 9, and none of them in the turn",
+    "severity": "comment or document",
+    "where": "target/cfe-wt4/research/explorations/compressed-front-end/fused/i9/README.md, section 'Two sources'",
+    "scenario": "I built the frozen tree's `ab` with the J flags and compared it with a default build. `HERE_lane_one` has 4 more no-ops, as said. `HERE_turns` has 22 more, all behind the turn in its rare ways. `HERE_goal`, the lookup loop up to a goal, has 9 more. In the default build no jump of the turn itself crosses or ends at a 32-byte border.",
+    "seen": true,
+    "fix": "Write: 4 in the lookup loop, 9 in the loop up to a goal, 22 in the rare ways of the shared one, none in its turn."
+   },
+   {
+    "title": "The dry run decodes with the stock arm only, so the fused arm's output is first checked in the measured attempt",
+    "severity": "minor",
+    "where": "target/cfe-wt4/research/explorations/compressed-front-end/fused/i9/validate.py, end of main, and README.md 'Commands'",
+    "scenario": "The loop over the files runs `child NAMES[0]`, and NAMES[0] is `stock-D`. The README says of `--dry` that it builds every arm and decodes every input once. By reading, no other step of validate.py compares the fused arm's hash with the registered output. A bad fused build would show only once the single attempt is running.",
+    "seen": false,
+    "fix": "Loop over all four names, or at least fused-D and fused-J, and compare each hash."
+   },
+   {
+    "title": "The i9 memory guard cannot see what the candidate's memory rule is about",
+    "severity": "minor",
+    "where": "target/cfe-wt4/research/explorations/compressed-front-end/fused/i9/score.py, RSS_MOST; README.md rule 2",
+    "scenario": "The guard compares the whole process's resident memory, with the output in it. On Wikidata x1 with ten workers shipped held 332 MB at most, 122 MB of it beside the output. Five percent of the whole is 17 MB, so the workers' own memory could grow by about 14% unseen; on x4 by more. P-fused's rule is +5% of the peak of allocated bytes. The README does not claim they are the same, but 'Peak memory loses above 1.05' can be read so.",
+    "seen": false,
+    "fix": "Say that this guard is a coarse one and that the rule on allocated bytes is settled before the run."
+   }
+  ],
+  "looked_at": [
+   "Every row of S, FUSED, ALONE, FIN and FINA (one warm-up pair) and of S, B, L, FUSED, FUSEDB, FUSEDL and FIN (three), recomputed by my own script: totals, stages, spread by pair, and Q's interaction figures",
+   "Whole-file Callgrind counts of FUSED and FIN against S on all ten files. Weighted cost: 0.853 of shipped on Wikidata, 0.836 on h06, at most 1.0004 on any other file",
+   "Fits of the saving on literals, symbols, both, and strips, with one pair left out at a time, applied to all 233 full Wikidata blocks and h06's 136",
+   "My own traces of S and FIN: pairs 97+99 and 278+279 of Wikidata, 67+68 of h06, blocks 270 and 272, and eight full blocks with and without the six tiny ones between them",
+   "The simulator's source line by line, and its price table for the instructions of the turn, its run ends and its deep-rank path",
+   "A copy of the simulator with 4 KiB aliasing, loads that pass unknown store addresses, page-split stores, a micro-op cache with its sets, and tree-PLRU added; some 20 changes of parameters, five of the branch predictor, and three other heap placements",
+   "The marks: which new functions are under a stage, what `pool` holds, what runs before the meter starts, and page faults at one and ten workers",
+   "The machine code of the turn in the default and the aligned build: windows, no-ops, jumps at 32-byte borders",
+   "fused/i9: freeze.py and validate.py run in a copy; arms.py's sources built from git, both digests equal to the frozen trees; score.py read against README.md; the arithmetic of ratios and intervals",
+   "The two earlier reports on the loop, after my own analysis"
+  ],
+  "not_looked_at": [
+   "No physical time: every figure here is the core model's or a count",
+   "The frozen tree on b2v9 and LB64 (FINB, FINL): no complete rows were there while I worked",
+   "validate.py --dry, and score.py on a real attempt",
+   "Whether a file made of blocks that the front refuses late could be dearer than shipped. Block 270, refused for too many literals, costs the same Huffman and front work in both trees; a block refused only at its very end may cost more",
+   "The memory figures of P-fused.md and Q-fused-build.md (+3.40%, -6.4% on average), the 4,512 refusals and the exactness claims",
+   "The model's treatment of the later stages beyond their differences between the trees",
+   "The queues' buffer after each kind of older block on text and binaries",
+   "My extra effects were priced on one to three pairs, not over the whole sample"
+  ]
+ },
+ "memory": {
+  "summary": "The memory rule is broken at every worker count, on valid files that decode in the pool's own attempt (never refused) and that `bzip2 -t` accepts.\n\nLARGEST RATIO PER WORKER COUNT (files under target/cfe-fused/review/memory; 31 runs of stock, again and final in turn; null = stock against again)\n- 1 worker: best-w1-1.bz2 (206 kB in, 824 kB out). 3,065,640 -> 3,287,939 bytes, +7.25%. Exact in every run; null 0. f/e6-w1.bz2 gives +7.15%.\n- 2 workers: f/h-w2-m4-3000000.bz2. Median +6.50%, highest +6.50%; null 0.00 / 0.00.\n- 4 workers: f/h-w4-m10-4000000.bz2. Median +6.42%, highest +6.18%; null 0.00 / 0.00.\n- 10 workers: f/h-w10-m10-3000000.bz2. Median +5.69%, highest +6.21%; null +0.06 / 0.00. (The shipped budget should cap this one at 8 workers in both trees, by my reading.)\n- With OVERLAP=5 (7 runs): +6.26 / +6.50, +6.18 / +6.18, +6.45 / +6.21; null within 0.22.\nThe authors' own peaks.py and split.py on my rebuild of the frozen tree say the same. So does mem/jb/bin/final: `once 1` prints 3,287 kB against 3,065.\n\nCAUSE. Dense::has_room asks only for the LENGTH of the queues' buffer. That buffer is Scratch::rle, which the shipped records path also uses and resizes to n+16. After a level-9 block of 824,288 rows or more on that path, a level 1 to 3 block finds 'room'. Its front is begun beside the lane, and Dense::front reserves the strips' list (217,964 bytes at level 3). Shipped never makes that list, because its rank front is not admitted or declines first.\n\nFORMULA. A worker holds 4*(3*(100,000*L/17 + 516) + 2) + about 4,350 bytes more: 222,299 at level 3. It needs n+16 >= 100,000*L + 16 + 524,288 rows from the earlier block, so L <= 3. The smallest shipped total I found for it is 3.07 MB. This refutes 'at most 16 kB more on any input'.\n\nWHAT IT DOES NOT HIT. Plain bzip2 output joined with `cat` does not break the rule this way: at most +0.02% in 15 files, and -20% without a full block before. The symbols' buffer must be as large as shipped's, which takes a header that claims 18,002 selectors.\n\nREST OF THE BOUND. With this one path closed in a copy of the tree, the same files fall to +0.14%. A search of 3,744 random files then stays under +3.4% at one worker, which is the authors' fixed 4.4 kB. I found no second cause.\n\nCOUNTING THE ATTEMPT APART. The argument is sound as far as I could test it. No file was refused by one tree alone in some 10,000 random files, and what is held at a refusal is 0 in both but for -152 or -200 bytes now and then, seen in either tree. It does not help here, since these files are not refused.\n\nRESIDENT MEMORY. No difference on the i9 inputs I ran. On tiny plain files at one worker it is 160 to 290 kB more, up to +8.5%.",
+  "findings": [
+   {
+    "title": "A level 1 to 3 block behind a level-9 block reserves a strips' list that the shipped decoder never makes: peak +7.25% at 1 worker, over +5% at 2, 4 and 10",
+    "severity": "memory rule",
+    "where": "src/joined/dense.rs:323 (has_room), src/joined/dense.rs:634 (reserve_exact in Dense::front), called from Front::read in src/joined/front.rs",
+    "scenario": "One worker, a valid file of joined streams. (1) A level-9 block of 824,310 rows with few symbols (about 14,600 used, but 18,002 selectors claimed), so that the rank front is not admitted (symbols*25 < 900,000). It goes by the records path, whose constructor resizes Scratch::rle to n+16. (2) Empty streams, so that the block has 900,000 bits up to the next candidate and the lane's symbols' buffer is as large as shipped's. (3) A level-3 block of 30 rows with 1,000 selectors claimed and its header padded past 65,536 bits. has_room(300,000) needs 300,016+524,288 = 824,304 bytes and finds rle.len() = n+16, so the front is begun beside the lane and reserves 217,964 bytes of strips. Shipped's rank front is not admitted for that block and reserves none. best-w1-1.bz2: 3,065,640 bytes shipped, 3,287,939 patched, +7.25%, the same in all 31 runs. With W such level-9 blocks followed by several level-3 ones, medians / highest of 31 runs are +6.50/+6.50% (2 workers), +6.42/+6.18% (4), +5.69/+6.21% (10), with shipped against itself at 0.00 to 0.06%. By the frozen rule this stops the candidate, and by the frozen procedure itself: the null is flat on these files, so the exception in Q-fused-build.md section 2 does not apply.",
+    "seen": true,
+    "fix": "By P-fused.md the candidate is stopped and not repaired. For the record: begin a front only if r.strips.capacity() >= 3*(max_len/17+4), and in Dense::made ask declined() also where the strips' list is smaller than that. In a copy with these two changes the same files give +0.14%, and 3,744 random files at one worker stay under +3.4%."
+   },
+   {
+    "title": "The stated bound of 16 kB more a worker (README: 'a few kB') on any input is wrong by a factor of 14",
+    "severity": "comment or document",
+    "where": "prices/P-fused.md:21 and 37, fused/README.md:4 (Memory), prices/Q-fused-build.md section 2",
+    "scenario": "A worker holds 222,299 bytes more on best-w1-1.bz2, not 16 kB. In general it is 4*(3*(100,000*L/17+516)+2) + about 4,350 bytes for a level L <= 3 block behind a level-9 block that went by the records path. The bound counted '6 kB of strips' as the difference between two lists, and took for granted that shipped has a list wherever the patched tree makes one. The 666 files of the readers so far show +3.40% at most, so none of them had this order of blocks with a full-size symbols' buffer.",
+    "seen": true,
+    "fix": "Correct the bound and the +3.40% figure in the documents, and give the level mix and the shared Scratch::rle as the reason the candidate is stopped."
+   },
+   {
+    "title": "No test asserts that a worker's allocations stay within shipped's over a sequence of blocks",
+    "severity": "test gap",
+    "where": "src/placed/contiguous/pool_tests.rs, fused/memory/*, tests/faults.py",
+    "scenario": "The rule was checked only by sweeping files that already existed. The case that breaks it needs state left by another route: a level-9 records-path block, then a level-3 block. A search over sequences of blocks with mixed levels, claimed selectors, padded headers and empty streams comes near it within a minute: +3.6% with the level-9 block in its library, before any tuning. I looked at the sweeps and their results, and did not read every test in the tree.",
+    "seen": false,
+    "fix": "Any successor should have a test that compares the capacities a worker holds in both trees after each block of a random sequence. The scripts for making such files are in review/memory/s (bz.py, fuzz.py)."
+   },
+   {
+    "title": "Small files at one worker take 160 to 290 kB more resident memory, up to +8.5%, plain bzip2 output included",
+    "severity": "minor",
+    "where": "src/joined/lanes.rs trees(), src/joined/tree.rs Tree::default, src/placed/contiguous.rs Decode::new (decoders[0].joined)",
+    "scenario": "Peak resident set of a fresh process, 41 runs, one worker. all256.bz2 (`bzip2` of the 256 byte values): median 3,356 -> 3,640 kB (+8.5%, highest +8.6%). text-100.bz2: +5.9%. a.bz2 (one byte): +4.7%, highest +7.2%. Shipped against itself is within 1.8%. The likely reason, by reading: making a Front writes all seven tables (64,512 bytes) at once, where shipped's tables come zeroed and are touched as used; for all256 the Front is made and dropped before the first block; and the program text is 74 kB larger. The i9 plan says peak memory 'loses above 1.05 on any input'. None of the i9 inputs I ran is affected: at 10 workers onebyte, runs, pattern, text and wikidata are within the null's own spread, and at 1 worker wikidata, text, records, random and runs are within +0.5%.",
+    "seen": true,
+    "fix": "Do not make a Front for a first block that will go to the shipped reader, and build the empty tables lazily. Or state that the resident-memory guard covers only the listed large inputs."
+   }
+  ],
+  "looked_at": [
+   "Every allocation and growth in both trees, by reading: Decoder, Front (tables, builder's scratch, State), Lane and its symbols' buffer, pos256, Dense (out, strips, cuts), Ranks (lit, one, strips, queues), Scratch::rle/ll/runs, Buffer, the constructor's edges, spelling and tape, the output's first estimate and its growth in budget.rs, and the eager per-worker tables in shipped",
+   "Whether the dense front's early refusals (declined, long_runs, perhaps_long) agree with shipped's too_many_strips and strip_runs, so that the 1.4 MB queues' buffer grows for the same blocks: by reading they agree",
+   "The live allocations at the peak, listed one by one in both trees for some 60 made files (a program of my own with a recording allocator)",
+   "One worker: files without a block, of one byte, all 256 values, empty streams, garbage, plain bzip2 blocks, blocks with 18,002 or 32,767 selectors claimed, padded headers, false candidates and flipped bits",
+   "Random sequences of blocks at one worker with split (attempt, held at refusal, fallback): 1,740 + 3,240 files with mixed levels, 1,380 with one level per file, and 3,744 with the found path closed. No file was refused by one tree alone",
+   "Tuning for the largest ratio at 1 worker (301 structures of the first block), and for 2, 4 and 10 workers with every worker made to have one block of each kind",
+   "31 runs in turn of stock, again and final at 1, 2, 4 and 10 workers on the final files, 7 runs with OVERLAP=5 at 2, 4 and 10, and the authors' peaks.py and split.py on the same files",
+   "Plain bzip2 output joined with cat (level 9 and level 3, with and without a full block of 898,000 symbols first): at most +0.02%",
+   "40 random files of mixed blocks at 4 workers with OVERLAP=2, 12 runs: at most +0.23%",
+   "Peak resident set at 1 and 10 workers on several corpora files, tiny files, the worst files, and files whose blocks grow step by step (the symbols' buffer is given back and asked for again): no growth beyond the null except on tiny files at one worker",
+   "The argument for counting the attempt apart from the decoder behind it, with bytes held at the refusal in both trees"
+  ],
+  "not_looked_at": [
+   "The candidate on top of b2v9 and LB64 (the same code reserves the list there; not run)",
+   "Whether a schedule changed by faster planning leaves more finished blocks waiting on large files at 10 workers, beyond the resident-memory runs given",
+   "h06 and cargo at 10 workers for resident memory, and the i9 harness's own program",
+   "Headers past the 64 MiB window, and address-space limits where the first reservation of the output fails",
+   "Correctness of bytes and errors, safety of the assembly, and prices, except that every kept file decodes and passes bzip2 -t",
+   "Processors without the features, and builds without front-ranks"
+  ]
+ },
+ "safety": {
+  "summary": "I found no memory-safety defect in the joined tree and no difference in output. That comes from reading every unsafe block, contract and assembly file, and from the runs below. The three findings are minor: a branch with an unsafe read that nothing reaches, one untested border of the buffer's growth, and two stale comments.\n\n**How I tested.** I copied the tree and drove `Decoder::plan` with blocks of my own making. One decoder used the lane, with every allocation of 1 byte or more between closed pages. A second decoder was held to the shipped reader. I compared plan fields, output bytes and checksums. The worker's state was carried from block to block, including changes between the two readers.\n\n**Closed pages.**\n- About 163,500 plans over 144 seeds, with allocations ending at a closed page or starting at one, and new memory filled with junk.\n- About 63,000 fronts were begun beside the lane, about 12,000 were handed over, and about 8,000 ran out of chunks. No fault and no difference.\n- On 31 of these seeds I also compared every front handed over with the shipped front's own books. They were equal.\n\n**Directed cases, all alike with shipped.**\n- Codes of 17 to 20 bits, with the input cut anywhere.\n- A new run for every group.\n- 17,999 to 32,767 claimed selectors, read into a 900,100-byte buffer that the shipped reader had left.\n- About 570,000 code tables, each alone between closed pages, checked against what `tree::Build` promises and against the plain arrays.\n- The same harness at opt-level 0 with frame pointers and overflow checks.\n\n**Whole files.** All the test files except `wikidata.bz2` went through the pool at 1 to 4 workers, sound and damaged. That gave about 840 sound runs and 3,270 refused ones, all as the serial decoder answers.\n\n**Memcheck.** Run with `--vex-guest-max-insns=12` (20 for part of the border cases), it reported 0 errors.\n\n**Panics.** I planted panics at eight places: in the header, the table build, `Lane::new`, inside the lane, the front, `hand`, `front` and after the lane. With 1 and 4 workers, also in the middle of a file, each ended in the fallback with the right bytes or error.\n\n**Two copies.** Two versions in one program, without link-time optimisation and with the fat kind, decoded alike on four threads.\n\n**Planted faults.** I planted 14 faults; the harness noticed 11. It caught them by a crash, a memcheck report or a panic:\n- the list one record short, not moved, or its end mark left behind (the last was run only against the tree's own tests, which crashed);\n- the input guard too weak, in the assembly or in `go`;\n- one chunk too many, or the cursor kept after chunks run out;\n- too little room for strips, reads past a batch, symbols read before they are written, a wrong slot cursor, and the growth border.\n\nThe three it did not notice cannot change anything in the pool: the two in the unreachable branch, and a made front's record neither cleared nor compared. The tree's own tests do catch that last one.\n\n**The record of a made front.** Two blocks can share a key only if the record outlives a read. Every `Front::read` clears it, every `front` takes it, and the shipped path drops the whole `Front`. With both the clearing and the comparison removed, some 14,000 plans still gave no wrong answer, so in the pool the key is a second line of defence.\n\n**What `Lane::new` does not assert.** It does not check the table offsets in the records, that the end mark is there, or that the named tables were built. It relies on its stated contract for these. `selectors` and `many` keep to it, and the tree's own tests crash when the mark is left behind.",
+  "findings": [
+   {
+    "title": "The branch in `Lane::go` that makes a cut run whole again is never reached, and wrong arithmetic in it goes unnoticed",
+    "severity": "minor",
+    "where": "target/cfe-fused/final/src/joined/lanes.rs line 221 (`if self.next() == self.cut`), which holds an unsafe read of the record and changes `stop`, `acc` and `next`",
+    "scenario": "The branch needs the lane to stop inside a shortened run and then go on through `meet`. The guard and the goal stop only where a run begins, and by then `next` is past the cut record. The turns' normal exit does not call `meet`. The lane's own loop handles symbol 256 itself, and every other exit ends the block. I put a print in the branch: 0 hits in the tree's 40 `joined::` and `pool_tests::` tests, and 0 in about 1,800 blocks of mine that cut runs often. Two faults planted there one at a time (`stop` 50 too high, `acc` 50 symbols off) passed all 40 tests, and the first also passed 20 seeds of my harness. By reading, the code as it stands is right. The risk is a later change to the exits that makes it reachable, untested, in code that decides where the assembly writes.",
+    "seen": true,
+    "fix": "Remove the branch and assert that `next() != cut` there. Or keep it and add a unit test that stops the lane inside a cut run and compares the symbols."
+   },
+   {
+    "title": "No test in the tree gives the lane a buffer left by the shipped reader for a block that claims the most selectors",
+    "severity": "test gap",
+    "where": "target/cfe-fused/final/src/joined/head.rs lines 169 and 175 (`out.capacity() < room(groups)`); tests in joined/{made,closed,tests}.rs and placed/contiguous/pool_tests.rs",
+    "scenario": "The shipped reader leaves 900,100 bytes, and `room(18_002)` is 900,119. It is the only case where a kept buffer is too short by less than a group. I planted the fault `capacity < room(groups) - 24` in line 169: all 40 tests of the tree pass. In my test a block of all 256 byte values is followed by one that claims 18,002 selectors. With the fault, the worker then panics with 'range end index 900119 out of range for slice of length 900100' and the attempt is lost. The checked slice behind it keeps this from being a memory fault. The code as it stands handles the case correctly: I ran 217 such pairs, and in most of them the shipped reader's buffer was still there.",
+    "seen": true,
+    "fix": "Add a pool or `made` test: a block of all 256 byte values, then level 9 blocks with 18,001, 18,002 and more selectors on the same worker, checked against the shipped reader. `review_handoff` in target/cfe-fused/review/safety/keep/rev_tests.rs does this."
+   },
+   {
+    "title": "Two comments still say that the shipped reader is asked after a refusal, which is no longer so",
+    "severity": "comment or document",
+    "where": "target/cfe-fused/final/src/joined/head.rs lines 1-2 ('the shipped reader is asked instead, which finds the same thing and names it') and lanes.rs line 86 ('for the shipped decoder to name')",
+    "scenario": "As built, `Decoder::read` returns `None` as soon as the lane refuses a block. That cancels the pool, and the decoder behind it reads the file from its first bit. `joined.rs`, `contiguous.rs` and the README say so. Someone relying on the comment in head.rs would think that a sound block wrongly refused costs one more reading of that block, when it costs the whole attempt.",
+    "seen": false,
+    "fix": "Say in head.rs that anything irregular is `None`, that the attempt then ends, and that the decoder behind the pool reads the file and names the fault. Change the note on `End::Bad` in the same way."
+   }
+  ],
+  "looked_at": [
+   "By reading, all of src/joined (head, lanes, fused, dense, fast, quick, layout, tree and front, with lanes.s and fused.s), joined.rs, placed/contiguous.rs, and what they rest on in runs/ranks.rs, open/outq.rs, block.rs and open.rs",
+   "The list of runs: `room`, its alignment at buffers of every base alignment, the move to the end, the end mark, what is written when run i is read, cut runs, more and fewer groups than claimed, larger buffers from an earlier block, and buffers made by the shipped reader",
+   "The other questions by reading: every early return and panic of `Front::read`, `front`, `beside` and `hand`; the pool's `catch_unwind`; Send by inference, with no unsafe impl; the feature checks in `Front::able`, `Front::new` and `Maker::new`; `set_len` and `MaybeUninit`",
+   "Closed pages, block by block against the shipped reader: 144 seeds, about 163,500 plans, at levels 1 to 9, with random, over-subscribed and incomplete codes, damaged headers and symbols, cuts anywhere, false ends, and queues' buffers of exactly the least length",
+   "Blocks at the borders: only 17 to 20 bit codes, a new run for every group, all selectors used with no end symbol, chunks used up beside the lane about 8,000 times, and 17,999 to 32,767 claimed selectors at level 9 behind a block of the shipped reader",
+   "The table builder: about 570,000 tables, each alone between closed pages over junk, every root and second-level entry held to the contract; at most 2,292 of the 2,298 cells that may be in use",
+   "Every front handed over in 31 seeds, compared with the shipped front's rows, ranks and queues",
+   "Whole files between closed pages at 1 to 4 workers, sound and damaged: cfe-one/made, mem/tiny, mem/made, mem/jb/in, verify-repair/made, corpora/other and h06.bz2, compared with the serial decoder",
+   "Memcheck over the same harness: 0 errors. It did report the planted faults I tried there, except the list one record short, which a panic stopped first",
+   "The harness at opt-level 0 with forced frame pointers, overflow checks and the standard library's own checks of unsafe calls",
+   "Panics planted at eight places, with 1 and 4 workers, at the first block and after 40",
+   "14 planted faults against my harness or the tree's own 40 tests, most of them against both",
+   "Two versions of the crate in one program, without link-time optimisation and with the fat kind, both copies running at once on four threads",
+   "The two earlier reports on the loop, read after I had my own view"
+  ],
+  "not_looked_at": [
+   "Rust 1.80: I built only with 1.99.1. That `far` ends the program there on a panic was seen by others in the loop's tree, not by me in the joined one",
+   "The aliasing rules under an interpreter: the joined code is left out under Miri and has global assembly, so provenance was judged by reading only",
+   "A real processor without the features: the checks were read, not run on such a machine or an emulated one",
+   "Two copies of the same version from two sources, and thin link-time optimisation",
+   "Running out of memory in the new allocations, by run: `reserve_exact` and `handle_alloc_error` end the program, by reading",
+   "`wikidata.bz2` between closed pages, and files with items over the 64 MiB window",
+   "Data races under a race detector: the pool's locking is not changed by the patch",
+   "Memory use, prices, and answers beyond comparing bytes, checksums and errors, which belong to other reviewers"
+  ]
+ }
+}

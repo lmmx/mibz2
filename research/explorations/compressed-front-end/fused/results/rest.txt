@@ -1,0 +1,61 @@
+== builds
+ok   dev (0 warnings)
+ok   dev, frame pointers (0 warnings)
+ok   release, frame pointers (0 warnings)
+ok   opt-level s (0 warnings)
+ok   opt-level 1 (0 warnings)
+ok   fat lto, one unit (0 warnings)
+ok   overflow checks, debug assertions (0 warnings)
+ok   no default features (0 warnings)
+ok   target-cpu x86-64 (0 warnings)
+ok   target-cpu x86-64-v3 (0 warnings)
+ok   clippy (0 warnings)
+ok   check x86_64-unknown-linux-gnu (0 warnings)
+== the oldest compiler
+ok   1.80 
+ok   1.80 --release
+target/rust180/join/bin/fused
+336 cases, 0 differ, 0 more lines in stock; {'bytes': 336}
+1500 cases, 0 differ, 0 more lines in stock; {'RunTooLong': 13, 'BadBlockMagic': 110, 'BlockCrc': 517, 'bytes': 146, 'StreamCrc': 60, 'Truncated': 147, 'BadCodeLength': 144, 'BadHuffmanCode': 95, 'BadSelector': 77, 'BadOrigPtr': 68, 'SelectorOverrun': 38, 'BadGroups': 22, 'BlockTooLong': 54, 'RunUnfinished': 3, 'Randomised': 6}
+== two copies
+two versions, lto off: builds, both decode alike
+two versions, lto thin: builds, both decode alike
+two versions, lto fat: builds, both decode alike
+one version, two sources, lto off: builds, both decode alike
+one version, two sources, lto thin: builds, both decode alike
+one version, two sources, lto fat: builds, both decode alike
+== memcheck
+ok   wiki-1.bz2
+ok   flushed-1.bz2
+ok   noise-1.bz2
+ok   dna-2.bz2
+ok   binary-1.bz2
+ok   deepest-255-alone.bz2
+ok   rows-65600-second.bz2
+ok   rows-taken-65567-first.bz2
+ok   steps-2-two.bz2
+ok   strips-the-most-last.bz2
+ok   tight-255-3-both.bz2
+== the crate's suite
+exit 0
+      6 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.66s
+      1 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+      1 test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.66s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.90s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.08s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 19.08s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.07s
+      1 test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+      1 test result: ok. 392 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out; finished in 210.94s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.78s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.33s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.07s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+      1 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+      1 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.37s
+      1 test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 43.82s
+      1 test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 37.20s
+      1 test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.79s
+      1 test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.09s
+RESTDONE
