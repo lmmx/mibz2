@@ -8,6 +8,9 @@ and slower at one: `text` by 3 to 7%, `pattern` by 28%. The table costs more ins
 
 **The repair.** A block takes the smaller table only while enough fallback inversions run together. Otherwise it takes the ordinary one, by the ordinary path.
 
+**Added on 27 December 2026, before any data.** Master now has #4111 (H81, a new strip constructor for the open kernel), and this source is merged with it. Both arms are built from this one commit, so H81 is in the base and in the
+candidate alike. It does not touch the fallback. Cells, rounds, rule and forecasts are unchanged; Wikidata's absolute times will be lower than in the first run.
+
 **This is not progress on `decode_parallel`'s Wikidata x4 time.** That input's blocks take the open kernel. Here x4 is a guard.
 
 ## The change
