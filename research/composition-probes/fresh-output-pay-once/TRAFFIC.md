@@ -64,4 +64,4 @@ The stall is on loads. Stalls on a full store buffer *fell* by 23 M cycles. Over
 ## What follows
 
 - **Claiming more dead scratch this way is closed** (`claim/README.md`): the fill costs as much as the reads it saves.
-- **Today's fill should stay.** Any change that gives the tape its own buffer and drops the fill repeats A2. The stage pools keep it.
+- **Today's fill should stay.** Any change that gives the tape its own buffer and drops the fill repeats A2. The stage pools keep it. **Corrected 27 December: this is wrong.** Two changes that drop more fill than A2 ran on the i9 and both were faster, one of them while reading more (`i9-frame-pool/`). A2's own loss is unexplained.

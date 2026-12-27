@@ -62,3 +62,11 @@ clearing rate is still unmeasured on the i9. With it, everything here at its bes
 - Core work was worth about a third of its counted price on two arms of two. Any saving given in instructions or mispredictions is to be cut to that.
 - LB64 lost 5.2 ms where counts forecast a gain of 1.2. No price list explains it, so every forecast made from counts carries an error beyond its own interval.
 - What is left on this side: the frames at 1.4 ms (-0.3 to +3.2), and 2 MiB pages, barred. H81 or b2v9 took 1.0 ms. The goal needs 42.
+
+## After the run of the shared frames (27 December)
+
+`i9-frame-pool/README.md`. The frames took 9.4 ms off x4 where 1.4 was forecast, and #3987 took 2.75 where 1.0 was. Line counts and faults were as forecast.
+
+- **The 10 to 20 ms above is not exceeded, but it is not a safe ceiling any more.** It prices a line of memory at a rate this run contradicts, and prices writes at nothing.
+- No new bound replaces it. What a line costs on ten busy workers is not known: this run cannot separate reads, writes and private-cache misses.
+- The goal is still out of reach of what has been measured: the frames' x4 median is 115.5 ms against 83.88.

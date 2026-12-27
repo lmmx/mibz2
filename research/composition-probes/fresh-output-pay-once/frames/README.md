@@ -1,6 +1,8 @@
 # 2 KiB frames that a call's workers share
 
-**State, 27 December 2026: survives, priced at 1.4 ms of the 126 ms x4 call (-0.3 to +3.2), and has not run on the i9.** `PROPOSAL.md` is the frozen
+**It ran on the i9 on 27 December 2026: 9.4 ms faster on x4, 7.5%, but two small guards lost, so the frozen rule returned #3987 (`../i9-frame-pool/`). The price below was far too low.**
+
+**State before that run: survives, priced at 1.4 ms of the 126 ms x4 call (-0.3 to +3.2), and has not run on the i9.** `PROPOSAL.md` is the frozen
 comparison it would need. Nothing is queued and nothing here is a production change.
 
 A block's rank queues and later its page tape are lists of 2 KiB pieces. In stock each worker owns the first and each planned block the second, so ten workers keep twenty or more
