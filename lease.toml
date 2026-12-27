@@ -11,4 +11,4 @@ question = "Which theorem interfaces separate the shipped eight-stage routes fro
 draws_on = ["research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
 checkpoint = "research/decoder-completeness-audit"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
-released = false
+released = true
