@@ -135,10 +135,8 @@ def tables(joined, marks):
           "    /// nothing written, if a length is outside 1 to 20.\n")
     t.cut("    /// Whether nothing was written between the tables", "/// Cuts an over-subscribed set", "}\n\n")
     t.s = t.s.replace("    }\n\n}\n\n/// Cuts", "    }\n}\n\n/// Cuts")
-    t.put("    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "    pub min: u32,\n")
-    t.sub(r"Some\(Made \{ min, cells: used as u32(, \w+)? \}\)", r"Some(Made { min\1 })")
-    if "pub end: Option<(u32, u32)>," in t.s:
-        t.put("    pub min: u32,\n", "    #[allow(dead_code)]\n    pub min: u32,\n")
+    t.put("    /// the shortest code\n    pub min: u32,\n    /// cells of long codes\n    pub cells: u32,\n", "")
+    t.put("Some(Made { min, cells: used as u32, end })", "Some(Made { end })")
     assert "guard" not in t.s.lower() and "Tab" not in re.sub(r"[Tt]ables?|TABLES", "", t.s), "fast.rs: something of the checks is left"
     (joined / "fast.rs").write_text(old_rust(t).s)
 
@@ -169,16 +167,11 @@ def lanes(joined, marks):
         if name == "tree.rs":
             t.put("//! One Huffman table as the lanes read it, and a plain builder written from the format's definition.\n//!\n//! The interface for a faster builder is `Build`:",
                   "//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.\n//!\n//! The interface for a builder is `Build`:")
-            after = "/// `Tree::end` where no code ends a block\n"
-            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", after if after in t.s else "impl Default for Tree {")
+            t.cut("/// The byte order of a builder that is not `STRAIGHT`, and back", "impl Default for Tree {")
             t.cut("    /// Whether `build` leaves root entries as `Tree` says.", "    fn build(&mut self, lens")
             t.sub(r"`src/[^`]*` tests a builder by .*$", "`tests` compares a builder's output with the plain one's.")
-            # libbzip2's arrays, which the plain builder reads: in the table, or on their own
-            if "pub struct Canon {" in t.s:
-                t.put("/// libbzip2's three arrays", "#[cfg(test)]\n/// libbzip2's three arrays")
-                t.put("impl Canon {\n", "#[cfg(test)]\nimpl Canon {\n")
-            else:
-                t.put("    /// `limit`, `base`, `perm` and `len` as libbzip2", "    #[cfg(test)]\n    /// `limit`, `base`, `perm` and `len` as libbzip2")
+            t.put("/// libbzip2's three arrays (", "#[cfg(test)]\n/// libbzip2's three arrays (")
+            t.put("impl Canon {\n", "#[cfg(test)]\nimpl Canon {\n")
             t.put("/// The slow builder: each entry decoded on its own by `walk`\n", "/// The slow builder: each entry decoded on its own by `walk`\n#[cfg(test)]\n")
             t.put("// SAFETY: every entry is written, from `walk`;", "#[cfg(test)]\n// SAFETY: every entry is written, from `walk`;")
             t.put("/// Whether a code of `l > 10` bits starts with the root index `w`\n", "/// Whether a code of `l > 10` bits starts with the root index `w`\n#[cfg(test)]\n")
@@ -321,12 +314,6 @@ struct State {""")
     assert len(asserts) == 11 and "= const " not in t.s, asserts
     t.put("// what the aligned loads and stores rest on,", "// the numbers in the assembly\nconst _: () = {\n" + "".join(asserts) + "};\n// what the aligned loads and stores rest on,")
     # Two changes that the kernel may have by the time this runs; then they are not made again, and this says so
-    if t.s.count("ten = in(reg) 10,"):
-        # one register fewer: where the frame pointer is kept, as Cargo's `dev` profile keeps it, there was none left
-        t.put('        "shrx {b:e}, {d:e}, {ten:e}",\n', '        "mov {b:e}, {d:e}",\n        "shr {b:e}, 10",\n')
-        t.put("        ten = in(reg) 10,\n", "")
-    else:
-        print("dense.rs: `strips` has the register to spare already")
     if t.s.count(ASKED) == 1:
         # the slow count is asked for by the first block of every worker, where the buffer grows
         t.put(ASKED, "self.syms.len() - literals >= 4 * most && self.perhaps_long() > most && self.long_runs() > most\n")

@@ -16,4 +16,9 @@ codegen-units = 1
 debug = 1
 panic = "abort"
 
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
+
 [workspace]

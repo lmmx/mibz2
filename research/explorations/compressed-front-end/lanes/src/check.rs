@@ -54,10 +54,7 @@ unsafe impl<B: Build> Build for Junk<B> {
         t.root.fill(j as u32);
         t.sub.fill(0xff7f);
         t.len.fill(j as u8 | 1);
-        t.limit.fill(j as i32);
-        t.base.fill(j as i32);
-        t.perm.fill(j as u16);
-        (t.min, t.alpha) = (j as u32, j as u32);
+        (t.end, t.end_len, t.alpha) = (j as u32, j as u32, j as u32);
         self.b.build(lens, t);
         for e in &mut t.root {
             let free = match ((*e & 255) >> 6, B::STRAIGHT) {

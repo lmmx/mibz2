@@ -55,21 +55,17 @@ The partner must be the next *full* block: 277 k a block over the file, against 
 ## The outside proofs and audits (26 December)
 
 Five branches of proofs and audits made from 7b5b542af were read and put to the present code: `prices/J-reconciliation.md` has each finding, its state in the kernels and in the join, and the forecast's corrections. The frozen files were not touched.
-Two changes wait in `pending/` until the agents that edit those files have ended. `pending/integrated.patch` is both of them on a7782f40f, with what `join/make.py` and the join's tests need (`git apply` it, then `join/make.py`, then every check again):
+Two changes came of them and are in the kernels and the join since 27 December: tables of 2,294 cells without `limit`/`base`/`perm`, and `strips` in one register less, without which nothing compiled in Cargo's `dev` profile or with
+frame pointers kept.
 
-- `tables-2294-no-arrays.patch`: smaller tables, no `limit`/`base`/`perm`. Checked exact on its own copy (lanes' `check` in the `checked` profile, all kinds; `counterexamples/`). Worth 0.3 k a block at most, and memory.
-- `one-register-less.patch`: without it neither the dense front nor the join compiles in Cargo's `dev` profile or with frame pointers kept. **Required before the join is proposed.**
-
-`counterexamples/`: `cargo test`, `mutants.py` (each repair taken out must fail its test), `whole.py DIR STOCK OTHER` (whole decoders side by side on the made blocks; builds of `join/tests/compare`).
+`counterexamples/`: `cargo test`, `mutants.py` (each repair taken out must fail its test), and `join/tests/made_files.py` (whole decoders side by side on the made blocks, with right checksums; builds of `join/tests/compare`).
 
 ## Next
 
-1. The three repairs (`kern/`, `lanes/`, `tables/`) end; their final prices go into `prices/*.result.md`.
-2. The join, arms J and J1, in `join/` (built by `join/make.py` into `target/cfe-join/src-j`; patches in `join/patches/`), judged by `prices/J-join.md` and `prices/J-protocol.md`, both frozen before its code.
-   The meter for every arm is `join/meter/`, its figures `join/results/`.
-3. Independent checks of the join: assembly and other unsafe code; malformed input, fallback and the pool; prices on the whole file and on held-out h06; the combinations with b2v9 and LB64 (JB, JL). Then repairs and a last review.
-4. If it survives: the candidate as patches with source digests, a revised whole-call model, and a frozen proposal for the smallest i9 run that could decide it. **No CI and no i9 dispatch from here.**
-5. Text and binaries stay a separate change with separate prices: `ordinary/` and `windows/` (`prices/wave2-verdicts.md`).
+1. **The candidate is frozen** as `join/patches/{j,j1}.patch` with `digests.json` (J `e9e3449fb32b...`, J1 `3fde44f37fdb...`); the trees come from `join/make.py`. Its figures against the frozen rules: `prices/J-result.md`. Its own checks: `results/join-rc1-checks.txt`.
+2. The independent check of it: unsafe code and assembly; malformed input, fallback and the pool; prices; the combinations JB and JL. Then one repair, everything measured again on the repaired tree, and a last reader. Findings go to the end of `join/README.md`.
+3. If it survives: digests, forecast and plan of `join/i9/` frozen (`freeze.py`, `validate.py`). It is a proposal. **No CI, no registration and no i9 dispatch from here.**
+4. Text and binaries stay a separate change with separate prices: `ordinary/` and `windows/` (`prices/wave2-verdicts.md`, `prices/*.result.md`). Open: the run finder of the last stage, 837 k to 474 k on text (a prototype of the attack on `ordinary/`).
 
 b2v9 and LB64 are the strip constructor and the page speller of another branch (`research/composition-probes/strip-constructor-lb64-i9` at e332590763d, not yet run on the i9). Their base is this branch's base and neither touches
 `src/runs/ranks.rs`. To lay the sources out again: `git archive` that directory, `i9/arms.py`'s `source(KIND, DIR)` into a directory **outside** this checkout (inside it `git apply` does nothing and says nothing), and `window()` for h06.
@@ -80,11 +76,12 @@ b2v9 and LB64 are the strip constructor and the page speller of another branch (
 
 ## Log
 
+- Checkpoint 10: the join finished and priced: 736 k a block on Wikidata, 1,214 k on held-out h06, both inside the frozen ranges; candidate frozen for the independent check.
 - Checkpoint 1: earlier evidence digested, block census, price list, closed list. No candidate built.
 - Checkpoint 2: trace-driven core model, shipped stages traced and priced, joint statistics.
 - Checkpoint 3: facts pack, harness, secondary censuses; wave 1 launched.
 - Checkpoint 4: wave 1's results, model corrected, forecasts frozen, builds launched.
-- Checkpoint 9: outside proofs and audits reconciled, their counterexamples made permanent tests, two changes ready in `pending/`.
+- Checkpoint 9: outside proofs and audits reconciled, their counterexamples made permanent tests, two changes ready.
 - Checkpoint 8: join, protocol and held-out set frozen; join and meter in build.
 - Checkpoint 7: F built; T and H attacked; pairing priced over the whole file.
 - Checkpoint 6: T and H built, both cheaper than forecast, under attack; wave 2 checked and frozen; compact tables reconciled.

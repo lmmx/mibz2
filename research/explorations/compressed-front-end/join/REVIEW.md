@@ -17,9 +17,9 @@ the second block's failure cannot reach the first's symbols.
 Put these to the finished join; none of them is settled by the outside proofs, which are about models of an earlier kernel.
 
 1. **Ways round admission.** `Front::front` is the one caller of `Dense::attempt` and asks `runs::ranks::admits` first; `plan` calls it only for a block that a lane read. Is that still so, tests and census included?
-2. **Does it build everywhere it says?** `cargo build` in the `dev` profile and `-C force-frame-pointers=yes` in release (`strips` in `dense.rs` wanted 15 registers; `pending/one-register-less.patch`).
+2. **Does it build everywhere it says?** `cargo build` in the `dev` profile and `-C force-frame-pointers=yes` in release (`strips` in `dense.rs` wanted 15 registers, mended 27 December: is it?).
 3. **Tiny blocks that the window does not count.** A block under 65,536 bits behind a full one is free. Such a block can still hold 900,000 bytes before the last run stage. What does a file made of a full block and such a one, over and over, do to peak memory at
    ten workers, against stock? The stop rule (5%) is for the corpora; this is for whoever sends files on purpose.
 4. **A pair whose first block fails.** `plan` returns `None`, the pool is cancelled, the second block's symbols are dropped. Is every buffer, count and waiting worker right after it, and at a panic between `rooms.pop()` and `rooms.push()`?
-5. **The counterexamples.** `counterexamples/whole.py DIR STOCK JOIN 1,2,3,10` on the final builds, J, J1, JB and JL.
+5. **The counterexamples.** `join/tests/made_files.py` on the final builds, J, J1, JB and JL. (An earlier script, `whole.py`, gave every file a wrong checksum and proved nothing; it is gone.)
 6. **The refill bound** is met only where a 17-bit code ends a run. Does the join's own test reach that place? (`counterexamples/`: `tight`.)

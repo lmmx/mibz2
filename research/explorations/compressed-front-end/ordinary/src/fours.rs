@@ -48,7 +48,6 @@ pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
         // where the next window's places go
         let mut to = list;
         for _ in 0..windows {
-            _mm_prefetch::<_MM_HINT_T0>(p.wrapping_add(i + 512).cast());
             // SAFETY (the loads): the last byte read is `i + 64`, and `i + 66 <= n`
             let equal = |at: usize| {
                 let next = _mm256_loadu_si256(p.add(at + 1).cast());

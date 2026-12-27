@@ -2,7 +2,7 @@
 use super::dense::Way;
 use super::front::able;
 use super::quick::Quick;
-use super::tree::{Build, Plain, Tree};
+use super::tree::{Build, Canon, Plain, Tree, NO_END};
 use super::{all_bytes, Front, Job, LANES};
 use crate::bits::Bits;
 use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
@@ -65,10 +65,17 @@ fn quick_tables_are_the_plain_ones() {
         let l = lengths(&mut rng, alpha);
         quick.build(&l, &mut a);
         plain.build(&l, &mut b);
-        assert!((a.alpha, &a.len) == (b.alpha, &b.len), "case {case}: {l:?}");
-        // what the lanes ask where the loops do not go on
-        for bits in (rng.below(499) as u32..1 << 20).step_by(499) {
-            assert_eq!(a.walk(bits), b.walk(bits), "case {case}, {bits}: {l:?}");
+        assert!((a.alpha, a.len) == (b.alpha, b.len), "case {case}: {l:?}");
+        assert!((a.end, a.end_len) == (b.end, b.end_len) || (a.end, b.end) == (NO_END, NO_END), "case {case}: {l:?}");
+        // the loops' tables read one symbol at a time, against libbzip2's arrays: about every length's first and last code
+        let c = Canon::new(&l).0;
+        for k in 1..=20 {
+            for near in -2..3 {
+                for low in [0, (1 << (20 - k)) >> 1, (1 << (20 - k)) - 1] {
+                    let bits = ((i64::from(c.limit[k]) + near) << (20 - k)) as u32 & 0xf_ffff | low;
+                    assert_eq!(a.walk(bits), c.walk(bits), "case {case}, {bits:#x}: {l:?}");
+                }
+            }
         }
         for (i, (x, y)) in a.root.iter().zip(&b.root).enumerate() {
             assert_eq!(*x as u8, *y as u8, "case {case}, entry {i}: {l:?}");

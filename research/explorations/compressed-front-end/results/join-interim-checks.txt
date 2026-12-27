@@ -7,6 +7,8 @@ a cell too few                    as wanted: 11 ran, failed: the_table_with_the_
 symbols of a refused block kept   as wanted: 11 ran, failed: bad_headers_beside_sound_blocks, lanes_read_as_the_shipped_stage_one_and_two_at_a_time 
 
 counterexamples/whole.py and join/tests/run.py, the same join (j) and its one-lane form (j1) against stock
+(CORRECTION, 27 December: the two lines of 199 files below prove nothing. Every made file had a wrong checksum, so all lines are errors whatever was decoded.
+The script is deleted; join/tests/made_files.py takes its place.)
 j: 199 files, threads 1,2,3,10: 1592 lines, 0 differ; 1592 errors among them
 j1: 199 files, threads 1,2,3,10: 1592 lines, 0 differ; 1592 errors among them
 j whole: 330 cases, 0 differ, 0 more lines in stock; {'bytes': 330}

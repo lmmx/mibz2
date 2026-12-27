@@ -1,6 +1,6 @@
 //! usage: cfe-tables-with-lanes RANDOM FILE.bz2... : `Quick`'s tables against the lanes' own slow builder's
 //!        cfe-tables-with-lanes cost KIND TIMES : one set of lengths TIMES over, for callgrind; `shipped-KIND` by the shipped builder
-use cfe_lanes::tree::{turn, Build, Plain, Tree};
+use cfe_lanes::tree::{turn, Build, Canon, Plain, Tree};
 use cfe_tables::sets::{kraft, random, Rng};
 use cfe_tables_with_lanes::Quick;
 use std::hint::black_box;
@@ -9,6 +9,14 @@ use std::hint::black_box;
 fn cells(x: &Tree, y: &Tree) -> bool {
     let far = y.root.iter().filter(|e| **e & 255 == 0).map(|e| e >> 8);
     far.map(|e| ((e >> 8) as usize, 1 << (64 - (e & 255)))).all(|(at, n)| x.sub[at..at + n] == y.sub[at..at + n])
+}
+
+/// Whether `walk` finds what libbzip2's arrays say: at every length's first and last codes and their neighbours, and at 1,024 more places
+fn symbols(x: &Tree, l: &[u8]) -> bool {
+    let c = Canon::new(l).0;
+    let ends = (1..=20u32).flat_map(|l| (-2..3).flat_map(move |k| [0, 1 << (20 - l) >> 1, (1 << (20 - l)) - 1].map(|low| (l, k, low))));
+    let near = ends.map(|(l, k, low)| ((i64::from(c.limit[l as usize]) + k) << (20 - l)) as u32 & 0xfffff | low);
+    near.chain((0..1024).map(|k: u32| k * 1021 & 0xfffff)).all(|b| x.walk(b) == c.walk(b))
 }
 
 /// Sets that a hostile file may hold, and a sound one
@@ -47,15 +55,13 @@ fn main() {
             // SAFETY: `Quick` was made, so the processor has AVX2
             unsafe { turn(&mut y.root) };
         }
-        let k = l.len();
         for (what, same) in [
             ("root", x.root == y.root),
             ("lengths", x.len == y.len),
             ("cells", cells(&x, &y)),
-            ("limit", x.limit == y.limit),
-            ("base", x.base == y.base),
-            ("order", x.perm[..k] == y.perm[..k]),
-            ("numbers", (x.min, x.alpha, x.used) == (y.min, y.alpha, l.len() as u8)),
+            ("end", (x.end, x.end_len) == (y.end, y.end_len) || (x.end, y.end) == (!0, !0)),
+            ("numbers", (x.alpha, x.used) == (y.alpha, l.len() as u8)),
+            ("symbols", symbols(&x, l)),
         ] {
             assert!(same, "{what} of {l:?}: {:x?}", x.root.iter().zip(&y.root).enumerate().find(|(_, (a, b))| a != b));
         }

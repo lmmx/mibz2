@@ -237,8 +237,8 @@ unsafe impl Layout for Lane {
     const BARE: bool = true;
     const FIRST_CELL: usize = 4;
     const PAIRS: Option<(usize, usize)> = Some((0, 2));
-    const CELLS: usize = 4352 - SPARE;
-    const ARRAYS: Option<(i32, bool)> = Some((-1, false));
+    const CELLS: usize = 2294;
+    const ARRAYS: Option<(i32, bool)> = None;
 }
 
 /// Room between the fields that a check fills and looks at (feature `guard`)

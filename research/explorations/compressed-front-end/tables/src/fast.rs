@@ -62,6 +62,8 @@ pub struct Made {
     pub min: u32,
     /// cells of long codes
     pub cells: u32,
+    /// the end symbol's code and its length, unless shorter codes have taken every pattern
+    pub end: Option<(u32, u32)>,
 }
 
 /// Byte 31 is 1: read from byte `l` on, byte `31 - l` is
@@ -680,5 +682,6 @@ unsafe fn build<L: Layout>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize,
             *t.perm.add(odd[1].place) = 256;
         }
     }
-    Some(Made { min, cells: used as u32 })
+    let end = (odd[0].len <= 20).then_some((odd[0].code, odd[0].len));
+    Some(Made { min, cells: used as u32, end })
 }

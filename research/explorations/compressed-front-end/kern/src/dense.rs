@@ -1664,7 +1664,8 @@ unsafe fn strips(st: *mut State, s: *const u8, q: *const u8, mut out: *mut u32) 
         "lea {b:e}, [{rows} + {last:r}]",
         "mov dword ptr [{out}], {b:e}",
         // its byte and the ranks that byte had
-        "shrx {b:e}, {d:e}, {ten:e}",
+        "mov {b:e}, {d:e}",
+        "shr {b:e}, 10",
         "movzx {c:e}, byte ptr [{st} + {b:r} + {owner}]",
         "add {d:e}, dword ptr [{st} + 4*{b:r} + {base}]",
         "mov dword ptr [{out} + 4], {d:e}",
@@ -1683,7 +1684,6 @@ unsafe fn strips(st: *mut State, s: *const u8, q: *const u8, mut out: *mut u32) 
         st = in(reg) st,
         s = in(reg) s,
         q = in(reg) q.wrapping_sub(2 * LEAD as usize + 2),
-        ten = in(reg) 10,
         most = const DIGITS,
         out = inout(reg) out,
         e = inout(reg) e,

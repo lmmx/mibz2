@@ -57,4 +57,4 @@ All six findings of the attack were confirmed and mended.
 - `J-join.md` has 357 k for F (795 to 438); this is 4 k better. **The frozen figure is not changed for it.**
 - Exact on all corpus blocks and damaged copies, on some 600,000 made cases in eleven modes, and in the decoder copy. 19 of 22 planted faults caught; one of the others changes nothing and two each cover for the other.
 - Block 270, the one Wikidata block that both fronts refuse, now costs 52 k before it is refused (36 k shipped).
-- Open: no Miri; the unsafe code's review; the strip loop's fifteen registers (`pending/one-register-less.patch`).
+- Open: no Miri; the unsafe code's review; (the strip loop's fifteen registers: mended 27 December).

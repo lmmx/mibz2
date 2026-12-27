@@ -4,8 +4,8 @@
 usage: made_files.py MADE OUT STOCK OTHER [THREADS,..] [-v]
 MADE: what `cfe-counterexamples MADE` wrote; OUT: a directory for the files; STOCK, OTHER: the two programs
 
-../../counterexamples/whole.py puts 0 for every block's and stream's checksum, so each of its files ends in an error, which the shipped
-decoder reports after the attempt has failed. The same line then comes out whatever the lanes and the dense front did. Here a made
+With a wrong checksum a file ends in an error, which the shipped decoder reports after the attempt has failed: the same line then comes
+out whatever the lanes and the dense front did. Here a made
 block is cut at its last bit (there it has zeros up to a whole byte, so what follows is not found) and gets the checksum that the stock program
 computes for it, and the stream's is worked out, so a file of blocks that can be decoded is
 sound: both programs must give its bytes by the direct route, without the fallback. A block that is an error in itself stays as it is.

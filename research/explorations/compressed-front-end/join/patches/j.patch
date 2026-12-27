@@ -1906,10 +1906,10 @@ index 0000000000000000000000000000000000000000..c65eb5b2f62341ee6fa7dfed63f23607
 +}
 diff --git b/src/joined/fast.rs b/src/joined/fast.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..c40b004fa438d4d9fe1c7fb951d1c20e9a36f91c
+index 0000000000000000000000000000000000000000..b6c3005161d6e5f0601bfdb783a5b4c3e595da68
 --- /dev/null
 +++ b/src/joined/fast.rs
-@@ -0,0 +1,769 @@
+@@ -0,0 +1,770 @@
 +//! The builder of a Huffman table: the root from a table of suffixes, that table's narrow levels from its widest. (The invariants of
 +//! the unsafe code are beside it.)
 +use super::layout::{Layout, Lens, BLOCK, LONGEST, ROOT, SPARE};
@@ -1963,8 +1963,8 @@ index 0000000000000000000000000000000000000000..c40b004fa438d4d9fe1c7fb951d1c20e
 +/// What the builder says of a table
 +#[derive(Clone, Copy)]
 +pub struct Made {
-+    /// the shortest code
-+    pub min: u32,
++    /// the end symbol's code and its length, unless shorter codes have taken every pattern
++    pub end: Option<(u32, u32)>,
 +}
 +
 +/// Byte 31 is 1: read from byte `l` on, byte `31 - l` is
@@ -2677,7 +2677,8 @@ index 0000000000000000000000000000000000000000..c40b004fa438d4d9fe1c7fb951d1c20e
 +            *t.perm.add(odd[1].place) = 256;
 +        }
 +    }
-+    Some(Made { min })
++    let end = (odd[0].len <= 20).then_some((odd[0].code, odd[0].len));
++    Some(Made { end })
 +}
 diff --git b/src/joined/front.rs b/src/joined/front.rs
 new file mode 100644
@@ -4080,7 +4081,7 @@ index 0000000000000000000000000000000000000000..80cd2fc022ea5c4b5973c34be89fffab
 +.endm
 diff --git b/src/joined/layout.rs b/src/joined/layout.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..bdfb377694b11b8931f605c46ebd675f8d4a75d9
+index 0000000000000000000000000000000000000000..1cdd2c33648d21b89085781d9538d25240d4e43a
 --- /dev/null
 +++ b/src/joined/layout.rs
 @@ -0,0 +1,122 @@
@@ -4203,8 +4204,8 @@ index 0000000000000000000000000000000000000000..bdfb377694b11b8931f605c46ebd675f
 +    const BARE: bool = true;
 +    const FIRST_CELL: usize = 4;
 +    const PAIRS: Option<(usize, usize)> = Some((0, 2));
-+    const CELLS: usize = 4352 - SPARE;
-+    const ARRAYS: Option<(i32, bool)> = Some((-1, false));
++    const CELLS: usize = 2294;
++    const ARRAYS: Option<(i32, bool)> = None;
 +}
 diff --git b/src/joined/made.rs b/src/joined/made.rs
 new file mode 100644
@@ -4603,15 +4604,15 @@ index 0000000000000000000000000000000000000000..dd397b3dbc0e795ca01d7659e9d5064b
 +}
 diff --git b/src/joined/quick.rs b/src/joined/quick.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..e8d2016007a5da38e21777a6eadf7efec773f591
+index 0000000000000000000000000000000000000000..9c8307f8c5d369a4e2416981eccd1d3eb12710b0
 --- /dev/null
 +++ b/src/joined/quick.rs
-@@ -0,0 +1,58 @@
+@@ -0,0 +1,52 @@
 +//! The fast builder (`fast`) as the lanes' `Build`, for their `Tree`. It takes every set of lengths that the trait allows,
 +//! over-subscribed ones too.
 +use super::fast::{Maker, Parts};
 +use super::layout::{Lane, Layout, Lens, BLOCK, ROOT, SPARE};
-+use super::tree::{Build, Tree, LEN_AT, MAX_ALPHA, SUB, SUB_AT};
++use super::tree::{Build, Tree, LEN_AT, NO_END, SUB, SUB_AT};
 +
 +pub struct Quick {
 +    maker: Maker,
@@ -4627,14 +4628,10 @@ index 0000000000000000000000000000000000000000..e8d2016007a5da38e21777a6eadf7efe
 +    }
 +}
 +
-+// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it; past `perm`'s 28 bytes that
-+// begin with `min`, `alpha` and `used`: the first two are written after it, `used`, the header reader's, is put back.
++// What `Parts` asks for. Past the root's end lie `len`'s 256 bytes, which are written after it.
 +const _: () = assert!(LEN_AT == 4 * ROOT && SUB_AT >= 4 * (ROOT + BLOCK));
 +const _: () = assert!(Lane::FIRST_CELL + Lane::CELLS + SPARE <= SUB);
-+const _: () = assert!(
-+    std::mem::offset_of!(Tree, perm) + 2 * MAX_ALPHA.next_multiple_of(16)
-+        <= std::mem::size_of::<Tree>()
-+);
++const _: () = assert!(Lane::ARRAYS.is_none());
 +
 +// SAFETY: `parts` writes every root entry and every second-level cell that one leads to, as `Tree` wants them (`tests`
 +// compares them with `Plain`'s); `len` is the lengths themselves
@@ -4642,7 +4639,6 @@ index 0000000000000000000000000000000000000000..e8d2016007a5da38e21777a6eadf7efe
 +    #[inline(never)]
 +    fn build(&mut self, lens: &[u8], t: &mut Tree) {
 +        self.lens.0[..lens.len()].copy_from_slice(lens);
-+        let used = t.used;
 +        let all: *mut Tree = t;
 +        // SAFETY: the assertions above, and one pointer to the whole of `t`
 +        let made = unsafe {
@@ -4650,32 +4646,31 @@ index 0000000000000000000000000000000000000000..e8d2016007a5da38e21777a6eadf7efe
 +                root: all.cast(),
 +                sub: all.cast::<u8>().add(SUB_AT).cast(),
 +                lens: all.cast::<u8>().add(LEN_AT),
-+                limit: (std::ptr::addr_of_mut!((*all).limit)).cast(),
-+                base: (std::ptr::addr_of_mut!((*all).base)).cast(),
-+                perm: all
-+                    .cast::<u8>()
-+                    .add(std::mem::offset_of!(Tree, perm))
-+                    .cast(),
++                // (not wanted: `ARRAYS`)
++                limit: std::ptr::null_mut(),
++                base: std::ptr::null_mut(),
++                perm: std::ptr::null_mut(),
 +            };
 +            self.maker
 +                .parts::<Lane>(p, &self.lens, lens.len(), true, true)
 +        };
 +        // (as `Plain` panics)
 +        let made = made.expect("lengths of 1 to 20");
-+        (t.min, t.alpha, t.used) = (made.min, lens.len() as u32, used);
++        (t.end, t.end_len) = made.end.unwrap_or((NO_END, 1));
++        t.alpha = lens.len() as u32;
 +    }
 +}
 diff --git b/src/joined/tests.rs b/src/joined/tests.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..74b98bbcf2d2dffd54edb5b9d01fb660ca2c920f
+index 0000000000000000000000000000000000000000..45380f92aa8c0c4a76a8066735a1c0e9701eb191
 --- /dev/null
 +++ b/src/joined/tests.rs
-@@ -0,0 +1,423 @@
+@@ -0,0 +1,433 @@
 +//! Each part of the joined front end against the shipped stage whose place it takes.
 +use super::dense::Way;
 +use super::front::able;
 +use super::quick::Quick;
-+use super::tree::{Build, Plain, Tree};
++use super::tree::{Build, Canon, Plain, Tree, NO_END};
 +use super::{all_bytes, Front, Job, LANES};
 +use crate::bits::Bits;
 +use crate::block::{self, CompactItem, CompactSymbols, ScanScratch, SymBuf};
@@ -4740,10 +4735,20 @@ index 0000000000000000000000000000000000000000..74b98bbcf2d2dffd54edb5b9d01fb660
 +        let l = lengths(&mut rng, alpha);
 +        quick.build(&l, &mut a);
 +        plain.build(&l, &mut b);
-+        assert!((a.alpha, &a.len) == (b.alpha, &b.len), "case {case}: {l:?}");
-+        // what the lanes ask where the loops do not go on
-+        for bits in (rng.below(499) as u32..1 << 20).step_by(499) {
-+            assert_eq!(a.walk(bits), b.walk(bits), "case {case}, {bits}: {l:?}");
++        assert!((a.alpha, a.len) == (b.alpha, b.len), "case {case}: {l:?}");
++        assert!(
++            (a.end, a.end_len) == (b.end, b.end_len) || (a.end, b.end) == (NO_END, NO_END),
++            "case {case}: {l:?}"
++        );
++        // the loops' tables read one symbol at a time, against libbzip2's arrays: about every length's first and last code
++        let c = Canon::new(&l).0;
++        for k in 1..=20 {
++            for near in -2..3 {
++                for low in [0, (1 << (20 - k)) >> 1, (1 << (20 - k)) - 1] {
++                    let bits = ((i64::from(c.limit[k]) + near) << (20 - k)) as u32 & 0xf_ffff | low;
++                    assert_eq!(a.walk(bits), c.walk(bits), "case {case}, {bits:#x}: {l:?}");
++                }
++            }
 +        }
 +        for (i, (x, y)) in a.root.iter().zip(&b.root).enumerate() {
 +            assert_eq!(*x as u8, *y as u8, "case {case}, entry {i}: {l:?}");
@@ -5096,21 +5101,22 @@ index 0000000000000000000000000000000000000000..74b98bbcf2d2dffd54edb5b9d01fb660
 +}
 diff --git b/src/joined/tree.rs b/src/joined/tree.rs
 new file mode 100644
-index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c2b91ba60
+index 0000000000000000000000000000000000000000..85d6594d85fcef458c402c379a2db50923b12026
 --- /dev/null
 +++ b/src/joined/tree.rs
-@@ -0,0 +1,207 @@
+@@ -0,0 +1,245 @@
 +//! One Huffman table as the lanes read it, and for the tests a plain builder written from the format's definition.
 +//!
 +//! The interface for a builder is `Build`: code lengths in, a `Tree` out. The lanes read `root`, `len`
-+//! and `sub`; `limit`, `base`, `perm`, `min` and `alpha` are read only by `Tree::walk`, for a block's last symbols.
++//! and `sub`; `end`, `end_len` and `alpha` are read only by `Tree::walk`, for a block's last symbols.
 +
 +/// Bits a root lookup takes
 +pub const ROOT: u32 = 10;
 +pub const MAX_ALPHA: usize = 258;
-+/// Second-level entries. A code of `10 + d` bits, `n` of them, neighbours, lie under at most `(n - 1) / 2^d + 2`
-+/// roots of `2^d` entries: `n + 2 * 2^d`. Summed over d = 1..10 and 258 symbols that is under 4,352; the first 4 are fixed.
-+pub const SUB: usize = 4 + 4352;
++/// Second-level entries: 4 that are fixed; those of the codes over ten bits, at most the alphabet and 2,036, so 2,294 (a root whose codes go
++/// down to `10 + d` bits has `2^d` entries and at least `d + 1` codes, but for the last one, and no root is shallower than the one before it); and 64
++/// that the fast builder may write past them. It also stops there if there were more: the block would then be read the shipped way.
++pub const SUB: usize = 4 + 2294 + 64;
 +/// Symbols and bits of a root or second-level entry's low byte: `bits | symbols << COUNT`
 +#[cfg(test)]
 +pub const COUNT: u32 = 6;
@@ -5119,6 +5125,8 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +/// Second-level entries 2 and 3: symbol 256, where its code has ten bits or fewer
 +#[cfg(test)]
 +const WIDE: u32 = 2;
++/// `Tree::end` where no code ends a block
++pub const NO_END: u32 = !0;
 +
 +/// Layout (used by the assembly): `root` at 0, `len` at 4096, `sub` at 4352. Size a multiple of 256.
 +///
@@ -5135,10 +5143,9 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +    /// each symbol's code length (0 for symbols the alphabet has not)
 +    pub len: [u8; 256],
 +    pub sub: [u16; SUB],
-+    pub limit: [i32; 24],
-+    pub base: [i32; 24],
-+    pub perm: [u16; MAX_ALPHA],
-+    pub min: u32,
++    /// the end of block's code, or what no code is where a set of too many lengths has lost it; and its length
++    pub end: u32,
++    pub end_len: u32,
 +    pub alpha: u32,
 +    /// whether a selector names the table (the header reader's)
 +    pub used: u8,
@@ -5164,10 +5171,8 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +            root: [STUCK; 1 << ROOT],
 +            len: [0; 256],
 +            sub: [0; SUB],
-+            limit: [-1; 24],
-+            base: [0; 24],
-+            perm: [0; MAX_ALPHA],
-+            min: 20,
++            end: NO_END,
++            end_len: 1,
 +            alpha: 0,
 +            used: 0,
 +        }
@@ -5187,8 +5192,39 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +}
 +
 +impl Tree {
-+    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length, by libbzip2's three arrays
++    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length: what the loops read, one symbol at a time. They mark
++    /// the end of block and bits that start no code alike, so the end's code is kept beside them.
 +    #[inline]
++    pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
++        let e = self.root[(bits >> 10) as usize];
++        if e & 255 != 0 {
++            let s = e >> 8 & 255;
++            return Some((s as u16, self.len[s as usize].into()));
++        }
++        let c =
++            u32::from(self.sub[((e >> 16) + ((bits & 1023) >> ((e >> 8 & 255) - 54))) as usize]);
++        match (c & 63, c >> 8) {
++            (0, 0) => (bits >> (20 - self.end_len) == self.end)
++                .then_some((self.alpha as u16 - 1, self.end_len)),
++            (0, l) => Some((256, l)),
++            (l, s) => Some((s as u16, l)),
++        }
++    }
++}
++
++#[cfg(test)]
++/// libbzip2's three arrays (`huffman.c`, `BZ2_hbCreateDecodeTables`)
++pub struct Canon {
++    pub limit: [i32; 24],
++    base: [i32; 24],
++    perm: [u16; MAX_ALPHA],
++    min: u32,
++    alpha: u32,
++}
++
++#[cfg(test)]
++impl Canon {
++    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length
 +    pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
 +        (self.min..=20)
 +            .find(|&l| (bits >> (20 - l)) as i32 <= self.limit[l as usize])
@@ -5200,38 +5236,37 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +            })
 +    }
 +
-+    #[cfg(test)]
-+    /// `limit`, `base`, `perm` and `len` as libbzip2 (`huffman.c`, `BZ2_hbCreateDecodeTables`) defines them; the longest length
-+    fn canon(&mut self, lens: &[u8]) -> u32 {
++    /// The arrays, and the longest length
++    pub fn new(lens: &[u8]) -> (Canon, u32) {
 +        let (min, max) = (
 +            *lens.iter().min().unwrap() as usize,
 +            *lens.iter().max().unwrap() as usize,
 +        );
 +        assert!(min >= 1 && max <= 20 && (3..=MAX_ALPHA).contains(&lens.len()));
-+        self.len.fill(0);
-+        let n = lens.len().min(256);
-+        self.len[..n].copy_from_slice(&lens[..n]);
++        let mut t = Canon {
++            limit: [-1; 24],
++            base: [0; 24],
++            perm: [0; MAX_ALPHA],
++            min: min as u32,
++            alpha: lens.len() as u32,
++        };
 +        let mut k = 0;
 +        for l in min..=max {
 +            for (s, _) in lens.iter().enumerate().filter(|x| usize::from(*x.1) == l) {
-+                self.perm[k] = s as u16;
++                t.perm[k] = s as u16;
 +                k += 1;
 +            }
 +        }
-+        self.limit = [-1; 24];
-+        self.base = [0; 24];
 +        let (mut code, mut before) = (0i32, 0i32);
 +        for l in min..=max {
 +            let n = lens.iter().filter(|&&x| usize::from(x) == l).count() as i32;
 +            // codes `code .. code + n` are the symbols `before .. before + n` of `perm`
-+            self.base[l] = code - before;
-+            self.limit[l] = code + n - 1;
++            t.base[l] = code - before;
++            t.limit[l] = code + n - 1;
 +            code = (code + n) * 2;
 +            before += n;
 +        }
-+        self.min = min as u32;
-+        self.alpha = lens.len() as u32;
-+        max as u32
++        (t, max as u32)
 +    }
 +}
 +
@@ -5244,20 +5279,28 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +// SAFETY: every entry is written, from `walk`; `used` stays within `SUB` (see there); `len` is the lengths themselves
 +unsafe impl Build for Plain {
 +    fn build(&mut self, lens: &[u8], t: &mut Tree) {
-+        let max = t.canon(lens);
++        let (c, max) = Canon::new(lens);
 +        let end = lens.len() as u16 - 1;
++        t.len.fill(0);
++        let n = lens.len().min(256);
++        t.len[..n].copy_from_slice(&lens[..n]);
++        // (the end is the last code of its length)
++        let l = u32::from(lens[usize::from(end)]);
++        let code = c.limit[l as usize] as u32;
++        let has = code < 1 << l && c.walk(code << (20 - l)) == Some((end, l));
++        (t.end, t.end_len, t.alpha) = (if has { code } else { NO_END }, l, lens.len() as u32);
 +        // the code at the top of a 10-bit window, if it is whole and a literal
 +        let one: Vec<Option<(u16, u32)>> = (0..1u32 << ROOT)
-+            .map(|w| t.walk(w << 10).filter(|&(_, l)| l <= ROOT))
++            .map(|w| c.walk(w << 10).filter(|&(_, l)| l <= ROOT))
 +            .collect();
 +        let mut used = 4;
 +        (t.sub[0], t.sub[1]) = (0, 0);
 +        for w in 0..1usize << ROOT {
-+            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(t, w, l)) {
-+                let d = (ROOT + 1..=max).rev().find(|&l| under(t, w, l)).unwrap() - ROOT;
++            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(&c, w, l)) {
++                let d = (ROOT + 1..=max).rev().find(|&l| under(&c, w, l)).unwrap() - ROOT;
 +                t.root[w] = far(d, used as u32);
 +                for x in 0..1usize << d {
-+                    t.sub[used + x] = match t.walk(((w << d | x) as u32) << (10 - d)) {
++                    t.sub[used + x] = match c.walk(((w << d | x) as u32) << (10 - d)) {
 +                        Some((s, l)) if l <= ROOT + d && s != end => {
 +                            if s < 256 {
 +                                s << 8 | (l as u16) | 1 << COUNT
@@ -5296,7 +5339,7 @@ index 0000000000000000000000000000000000000000..adf4e946187910cccfe086c2054d6a2c
 +
 +/// Whether a code of `l > 10` bits starts with the root index `w`
 +#[cfg(test)]
-+fn under(t: &Tree, w: usize, l: u32) -> bool {
++fn under(t: &Canon, w: usize, l: u32) -> bool {
 +    let d = l - ROOT;
 +    // the codes of `l` bits that `walk` reaches are `2 * (limit[l - 1] + 1) ..= limit[l]`; `limit` is -1 where there is none
 +    let first = (t.min..l)

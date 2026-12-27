@@ -16,13 +16,10 @@ and `../prices/J-protocol.md`. **Nothing here was timed, and no price here is a 
 
 The kernels are read from their own directories when `make.py` runs, so a repair made there arrives by running it again. It stops
 if any place that it edits is not found. `patches/digests.json` has the SHA-256 of each source tree (as `identity` in the constructor
-comparison's `i9/arms.py` computes it), of each kernel file and of each file here. The two changes in `../pending` were tried by `--kernels`: the
-tree compiles with them and its own tests pass. **Only their part under `kern/`, `lanes/` and `tables/` is still to be applied**; the part of
-`integrated.patch` under `join/` is in these files already.
+comparison's `i9/arms.py` computes it), of each kernel file and of each file here.
 
-`make.py` changes two things in its copy of `dense.rs` unless the kernel has them:
+`make.py` changes one thing of the code in its copy of `dense.rs`, unless the kernel has it:
 
-- `strips` takes one register less. Without that the crate does not compile in Cargo's `dev` profile or with frame pointers kept.
 - `declined` asks a cheap question before it counts long runs. The count runs for the first block of every worker, where the queues' buffer is
   made, and took 3,000 k model cycles on blocks with 65,536 run symbols or more: 9 of the first 20 full blocks of h06, none of
   Wikidata's first 20.
@@ -98,17 +95,15 @@ fallback was used) and by the public one. Zero lines differ in all of these:
 
 J1 and the two compositions ran the whole files at fewer thread counts, and without the joined Wikidata files, `records` and `random`.
 
-**`../counterexamples/whole.py` shows less than it seems to.** It writes 0 for every checksum and leaves zeros after a made block, so all 1,592
-lines are errors, also for the file of sound blocks only. The shipped decoder reports those errors after the attempt has failed, so they
-would be the same whatever the lanes did. Its "0 differ", which these builds also give, says that nothing crashed. `tests/made_files.py`
-sets the checksums and cuts the blocks at their last bit; 12 of the 22 made blocks are then sound, and it fails if they do not decode.
+**Made files.** `tests/made_files.py` sets the made blocks of `../counterexamples` into whole files with their right checksums, cut at their last bit; 12 of the 22 made blocks
+are then sound, and it fails if they do not decode. (An earlier script there, `whole.py`, wrote wrong checksums: every line was an error whatever the lanes did. It is deleted, and its "0 differ" is no evidence.)
 
 **The crate's tests.** Library: 379 of 379 pass on J, each test in a process of its own. On stock 357 of 358 passed and one, `room_walk_crafted_permutations`, was
 stopped at 280 s; run again without that limit it passed. Integration tests (`--tests`): the 27 programs give 93 passed, 0 failed, 2 ignored on J and on stock.
 `cargo test --test '*'` was not used: one test there needs a feature that is off.
 
-**Own tests**: 21, all pass, also with the pending kernels. `tests/faults.py` plants 14 faults: 12 fail the test that is meant for them,
-one (the rest of a claim dropped) makes the pool wait for ever, as it should, and one has its place only in the pending tables. A
+**Own tests**: 21, all pass. `tests/faults.py` plants 14 faults: 13 fail the test that is meant for them and
+one (the rest of a claim dropped) makes the pool wait for ever, as it should. A
 fault that no test sees: a block that a lane has read is read again by the shipped reader. Output stays right and work is lost; only the counts show it.
 
 **Memory checker**: valgrind's memcheck on five small files, 60 damaged ones and four of the made ones: no errors. It cannot see an overrun
@@ -166,7 +161,6 @@ The forecast for 73+75 was 1,400 (1,370 to 1,490). For h06 it was a mean of 1,29
 
 ## What is open
 
-- The kernels in `../pending` (smaller tables, one register less) are not in this tree. With them it compiles and the 21 tests pass; nothing else was run.
 - Only one compiler (1.99.1) and one target were at hand. That 1.80 builds it is by reading; the way without lanes was compiled with
   the feature `front-ranks` off and with `--cfg miri`, not for Windows, macOS or ARM.
 - Assembly bodies were read against their invariants and run under the memory checker, not proved. An independent review is still due.

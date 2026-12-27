@@ -1,4 +1,4 @@
-//! usage: cfe-counterexamples DIR : the made blocks as files in DIR, each a stream of its own with no end mark; `whole.py` sets them between sound ones
+//! usage: cfe-counterexamples DIR : the made blocks as files in DIR, each a stream of its own with no end mark; `../join/tests/made_files.py` sets them between sound ones
 //! and has whole decoders compared
 use cfe_counterexamples::*;
 

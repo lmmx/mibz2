@@ -1,20 +1,23 @@
 //! One Huffman table as the lanes read it, and a plain builder written from the format's definition.
 //!
 //! The interface for a faster builder is `Build`: code lengths in, a `Tree` out. The lanes read `root`, `len`
-//! and `sub`; `limit`, `base`, `perm`, `min` and `alpha` are read only by `Tree::walk`, for a block's last symbols.
+//! and `sub`; `end`, `end_len` and `alpha` are read only by `Tree::walk`, for a block's last symbols.
 
 /// Bits a root lookup takes
 pub const ROOT: u32 = 10;
 pub const MAX_ALPHA: usize = 258;
-/// Second-level entries. A code of `10 + d` bits, `n` of them, neighbours, lie under at most `(n - 1) / 2^d + 2`
-/// roots of `2^d` entries: `n + 2 * 2^d`. Summed over d = 1..10 and 258 symbols that is under 4,352; the first 4 are fixed.
-pub const SUB: usize = 4 + 4352;
+/// Second-level entries: 4 that are fixed; those of the codes over ten bits, at most the alphabet and 2,036, so 2,294 (a root whose codes go
+/// down to `10 + d` bits has `2^d` entries and at least `d + 1` codes, but for the last one, and no root is shallower than the one before it); and 64
+/// that the fast builder may write past them. It also stops there if there were more: the block would then be read the shipped way.
+pub const SUB: usize = 4 + 2294 + 64;
 /// Symbols and bits of a root or second-level entry's low byte: `bits | symbols << COUNT`
 pub const COUNT: u32 = 6;
 /// Second-level entries 0 and 1, both 0: where a root entry leads that is for the caller
 const LEAVE: u32 = 0;
 /// Second-level entries 2 and 3: symbol 256, where its code has ten bits or fewer
 const WIDE: u32 = 2;
+/// `Tree::end` where no code ends a block
+pub const NO_END: u32 = !0;
 
 /// Layout (used by the assembly): `root` at 0, `len` at 4096, `sub` at 4352. Size a multiple of 256.
 ///
@@ -31,10 +34,9 @@ pub struct Tree {
     /// each symbol's code length (0 for symbols the alphabet has not)
     pub len: [u8; 256],
     pub sub: [u16; SUB],
-    pub limit: [i32; 24],
-    pub base: [i32; 24],
-    pub perm: [u16; MAX_ALPHA],
-    pub min: u32,
+    /// the end of block's code, or what no code is where a set of too many lengths has lost it; and its length
+    pub end: u32,
+    pub end_len: u32,
     pub alpha: u32,
     /// whether a selector names the table (the header reader's)
     pub used: u8,
@@ -68,7 +70,7 @@ pub fn turn(root: &mut [u32; 1 << ROOT]) {
 impl Default for Tree {
     /// A table without a code: every lookup leaves the loop
     fn default() -> Tree {
-        Tree { root: [STUCK; 1 << ROOT], len: [0; 256], sub: [0; SUB], limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: 20, alpha: 0, used: 0 }
+        Tree { root: [STUCK; 1 << ROOT], len: [0; 256], sub: [0; SUB], end: NO_END, end_len: 1, alpha: 0, used: 0 }
     }
 }
 
@@ -89,8 +91,35 @@ pub unsafe trait Build {
 }
 
 impl Tree {
-    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length, by libbzip2's three arrays
+    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length: what the loops read, one symbol at a time. They mark
+    /// the end of block and bits that start no code alike, so the end's code is kept beside them.
     #[inline]
+    pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
+        let e = self.root[(bits >> 10) as usize];
+        if e & 255 != 0 {
+            let s = e >> 8 & 255;
+            return Some((s as u16, self.len[s as usize].into()));
+        }
+        let c = u32::from(self.sub[((e >> 16) + ((bits & 1023) >> ((e >> 8 & 255) - 54))) as usize]);
+        match (c & 63, c >> 8) {
+            (0, 0) => (bits >> (20 - self.end_len) == self.end).then_some((self.alpha as u16 - 1, self.end_len)),
+            (0, l) => Some((256, l)),
+            (l, s) => Some((s as u16, l)),
+        }
+    }
+}
+
+/// libbzip2's three arrays (`huffman.c`, `BZ2_hbCreateDecodeTables`)
+pub struct Canon {
+    pub limit: [i32; 24],
+    base: [i32; 24],
+    perm: [u16; MAX_ALPHA],
+    min: u32,
+    alpha: u32,
+}
+
+impl Canon {
+    /// The symbol whose code starts `bits` (20 bits, first bit highest) and its length
     pub fn walk(&self, bits: u32) -> Option<(u16, u32)> {
         (self.min..=20).find(|&l| (bits >> (20 - l)) as i32 <= self.limit[l as usize]).and_then(|l| {
             let i = (bits >> (20 - l)) as i32 - self.base[l as usize];
@@ -98,34 +127,28 @@ impl Tree {
         })
     }
 
-    /// `limit`, `base`, `perm` and `len` as libbzip2 (`huffman.c`, `BZ2_hbCreateDecodeTables`) defines them; the longest length
-    fn canon(&mut self, lens: &[u8]) -> u32 {
+    /// The arrays, and the longest length
+    pub fn new(lens: &[u8]) -> (Canon, u32) {
         let (min, max) = (*lens.iter().min().unwrap() as usize, *lens.iter().max().unwrap() as usize);
         assert!(min >= 1 && max <= 20 && (3..=MAX_ALPHA).contains(&lens.len()));
-        self.len.fill(0);
-        let n = lens.len().min(256);
-        self.len[..n].copy_from_slice(&lens[..n]);
+        let mut t = Canon { limit: [-1; 24], base: [0; 24], perm: [0; MAX_ALPHA], min: min as u32, alpha: lens.len() as u32 };
         let mut k = 0;
         for l in min..=max {
             for (s, _) in lens.iter().enumerate().filter(|x| usize::from(*x.1) == l) {
-                self.perm[k] = s as u16;
+                t.perm[k] = s as u16;
                 k += 1;
             }
         }
-        self.limit = [-1; 24];
-        self.base = [0; 24];
         let (mut code, mut before) = (0i32, 0i32);
         for l in min..=max {
             let n = lens.iter().filter(|&&x| usize::from(x) == l).count() as i32;
             // codes `code .. code + n` are the symbols `before .. before + n` of `perm`
-            self.base[l] = code - before;
-            self.limit[l] = code + n - 1;
+            t.base[l] = code - before;
+            t.limit[l] = code + n - 1;
             code = (code + n) * 2;
             before += n;
         }
-        self.min = min as u32;
-        self.alpha = lens.len() as u32;
-        max as u32
+        (t, max as u32)
     }
 }
 
@@ -136,20 +159,28 @@ pub struct Plain;
 // SAFETY: every entry is written, from `walk`; `used` stays within `SUB` (see there); `len` is the lengths themselves
 unsafe impl Build for Plain {
     fn build(&mut self, lens: &[u8], t: &mut Tree) {
-        let max = t.canon(lens);
+        let (c, max) = Canon::new(lens);
         let end = lens.len() as u16 - 1;
+        t.len.fill(0);
+        let n = lens.len().min(256);
+        t.len[..n].copy_from_slice(&lens[..n]);
+        // (the end is the last code of its length)
+        let l = u32::from(lens[usize::from(end)]);
+        let code = c.limit[l as usize] as u32;
+        let has = code < 1 << l && c.walk(code << (20 - l)) == Some((end, l));
+        (t.end, t.end_len, t.alpha) = (if has { code } else { NO_END }, l, lens.len() as u32);
         // the code at the top of a 10-bit window, if it is whole and a literal
         let one: Vec<Option<(u16, u32)>> = (0..1u32 << ROOT)
-            .map(|w| t.walk(w << 10).filter(|&(_, l)| l <= ROOT))
+            .map(|w| c.walk(w << 10).filter(|&(_, l)| l <= ROOT))
             .collect();
         let mut used = 4;
         (t.sub[0], t.sub[1]) = (0, 0);
         for w in 0..1usize << ROOT {
-            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(t, w, l)) {
-                let d = (ROOT + 1..=max).rev().find(|&l| under(t, w, l)).unwrap() - ROOT;
+            if one[w].is_none() && (ROOT + 1..=max).any(|l| under(&c, w, l)) {
+                let d = (ROOT + 1..=max).rev().find(|&l| under(&c, w, l)).unwrap() - ROOT;
                 t.root[w] = far(d, used as u32);
                 for x in 0..1usize << d {
-                    t.sub[used + x] = match t.walk(((w << d | x) as u32) << (10 - d)) {
+                    t.sub[used + x] = match c.walk(((w << d | x) as u32) << (10 - d)) {
                         Some((s, l)) if l <= ROOT + d && s != end => if s < 256 { s << 8 | (l as u16) | 1 << COUNT } else { (l as u16) << 8 },
                         _ => 0,
                     };
@@ -183,7 +214,7 @@ unsafe impl Build for Plain {
 }
 
 /// Whether a code of `l > 10` bits starts with the root index `w`
-fn under(t: &Tree, w: usize, l: u32) -> bool {
+fn under(t: &Canon, w: usize, l: u32) -> bool {
     let d = l - ROOT;
     // the codes of `l` bits that `walk` reaches are `2 * (limit[l - 1] + 1) ..= limit[l]`; `limit` is -1 where there is none
     let first = (t.min..l).map(|k| (i64::from(t.limit[k as usize]) + 1) << (l - k)).max().unwrap_or(0);

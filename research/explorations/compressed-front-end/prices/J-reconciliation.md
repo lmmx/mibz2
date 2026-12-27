@@ -37,13 +37,17 @@ way that lanes are refilled have changed since**, so each finding is put to the 
 
 **New, not in the audits.** `dense`'s strip loop asks for 15 general registers. A compiler that keeps the frame pointer has 14, so the kernel, and with it the join, does not
 compile in Cargo's `dev` profile or with `-C force-frame-pointers=yes`. A decoder with this in it could not be built by a plain `cargo build` of any program that uses it.
-`pending/one-register-less.patch` takes a constant out of a register (one more instruction a strip, about 3,200 a block): both builds then pass. **This must be in the join before anything is proposed.**
+The repair takes a constant out of a register (one more instruction a strip, about 3,200 a block): both builds then pass. In the kernel and the join since 27 December.
 
 ## Permanent tests
 
 `counterexamples/` has every input above as a test that must hold: header steps at all alignments, refused blocks between sound ones in one to three lanes with buffers used again, twelve kinds of
 bad header, every cut, symbol 256 about group ends, tight registers, the 2,294-cell table, `librustc_driver`'s block 149, admission, strips at the most, rows about 2^16. `mutants.py` takes each repair out again in a copy and
-asks that the right test fails. `cfe-counterexamples DIR` writes the made blocks as files, and `whole.py` sets them first, last, between sound blocks and next to one another, with and without the room that a pair wants. The joins J and J1 as built on 26 December, 22:30, say what the stock decoder says on all 199 files at 1, 2 (J only) and 10 threads, 796 lines a pair of thread counts, error for error. To be run again on the finished join.
+asks that the right test fails. `cfe-counterexamples DIR` writes the made blocks as files, and `join/tests/made_files.py` sets them first, last, between sound blocks and next to one another, with their right checksums.
+
+**Corrected 27 December.** This place said that the joins J and J1 agree with stock on 199 such files, "error for error". True, and worth little: the script (`whole.py`, now deleted) wrote a zero checksum into every file, so stock and join alike ended in an error
+that the shipped decoder reports after the attempt has failed, whatever the lanes had made of the blocks. The join's builder found it. `made_files.py` gives every block its checksum: 133 files, of whose 1,064 lines 528 are bytes decoded without falling back. The tests inside
+the kernels and the join (`cargo test`, `mutants.py`, `join/tests/faults.py`) never rested on that script.
 
 ## Prices
 
@@ -58,8 +62,7 @@ All are model prices, thousands of cycles a full Wikidata block unless said othe
 | and without `limit`, `base`, `perm` | 9,216 | 208,536 | 436.3 | 276.9 | 8.9 |
 
 The bound alone changes no price: cells that no code reaches were never touched. The arrays are worth 0.3, under a hundredth of a millisecond. They are dropped all the same: the end symbol's code and length take their
-place (8 bytes), `walk` then reads what the loops read, and a worker keeps 64 KB less. Equal to libbzip2's arrays at every length's first and last code on Wikidata's 1,796 tables and 20,000 random sets, 4,938 over-subscribed.
-`pending/tables-2294-no-arrays.patch`.
+place (8 bytes), `walk` then reads what the loops read, and a worker keeps 64 KB less. Equal to libbzip2's arrays at every length's first and last code on Wikidata's 1,796 tables and 20,000 random sets, 4,938 over-subscribed. In the kernels since 27 December.
 
 **Counting symbols.** The audit read `count(syms)` as a pass over every block. The present front takes the literals from its own pass; `count` runs only where a worker's buffer has to grow, once or twice a file. Nothing is left to save, and nothing is added for it.
 
@@ -83,7 +86,7 @@ The meter's figures for the join replace this table's when they come. They hold 
 
 ## First price of the join itself (interim, 26 December 23:10)
 
-`results/join-interim-model.txt`: the join with `pending/integrated.patch`, by the meter, on the frozen sample's 15 pairs. The join's builder has not ended and no independent review has been made, so **this decides nothing yet**.
+`results/join-interim-model.txt`: the join with the two changes above, by the meter, on the frozen sample's 15 pairs. The join's builder has not ended and no independent review has been made, so **this decides nothing yet**.
 
 | a full block, thousands of cycles | shipped | join | saved | frozen forecast |
 |---|---:|---:|---:|---:|
