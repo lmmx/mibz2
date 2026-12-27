@@ -12,7 +12,7 @@ mode=${2:-run}
 here=$(cd "$(dirname "$0")" && pwd)
 export RUSTUP_TOOLCHAIN=1.99.1
 unset RUSTFLAGS CARGO_ENCODED_RUSTFLAGS CARGO_TARGET_DIR CARGO_BUILD_TARGET_DIR
-PIN=bfa29cfd1ed54bc47b1376b6f72c2fbd9b8522b0    # master on 26 December 2026
+PIN=d7c4a0733fdb5ce0b351142e24c10587190ae6ee    # master on 27 December 2026, with #4111
 JCC32="-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp"
 patches_of() { # ARM
   case $1 in
@@ -40,7 +40,7 @@ for t in python3 cargo tar git objdump; do
 done
 git cat-file -e "$PIN^{commit}" 2> /dev/null || git fetch -q --no-tags --depth=1 origin "$PIN"
 
-stamp=$(cat "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch | sha256sum | cut -c1-12)
+stamp=$({ echo "$PIN"; cat "$here"/probe/*.rs "$here"/probe/bracket/mod.rs "$here"/patches/*.patch; } | sha256sum | cut -c1-12)
 digest() { (cd "$1" && find src -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -c1-64); }
 dir() { echo "$W/src-$1-$stamp"; } # ARM
 stage() {                         # ARM

@@ -1,7 +1,7 @@
 # Two registered i9 runs from the multicore swarm
 
-Written on 26 December 2026, before any i9 measurement of any arm. Revised twice the same evening, still before any: once
-#4104's run had returned, and once five more branches on the second question had been read.
+Written on 26 December 2026, before any i9 measurement of any arm. Revised three times, still before any: once #4104's run
+had returned, once five more branches on the second question had been read, and on 27 December once #4111 had merged.
 [What changed](#what-changed-and-when) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
 On 27 December Louis approved run 1 only, to follow H81's merge, a fresh registration on it and a fresh review. Run 2's forecast lies below its own bar and it stays unqueued.
 
@@ -17,10 +17,11 @@ twenty threads and is never set against the 83.88 ms target, which is for ten.
 
 ## The base
 
-Both runs apply their patches to master `bfa29cfd1ed0`. #4104's change (A2) was slower and stopped, so it is not part of
-the base. [sources.sha256](sources.sha256) registers the digest of every arm's `src/`, and `run.sh` stops if a tree differs.
-If a change to `src/placed/contiguous*` or `src/open*` merges first (#4111, for one), the base and the digests are
-registered again, with a fresh review, before the run.
+Both runs apply their patches to master `d7c4a0733fdb`, which has #4111's strip constructor (H81). #4104's change (A2) was
+slower and stopped, so it is not part of the base. [sources.sha256](sources.sha256) registers the digest of every arm's `src/`, and `run.sh` stops if a tree differs.
+If another change to `src/placed/contiguous*` or `src/open*` merges first, the base and the digests are registered again, with
+a fresh review, before the run. The joined front end (`research/explorations/compressed-front-end/join`, not on master) is
+the likely one: `life.patch` does not apply on either of its two forms, and `tile16.patch` does.
 
 ## Run 1: `bench-direct-lifecycle-i9`
 
@@ -66,7 +67,7 @@ guard: a true loss of 3% is seen about nineteen times in twenty, and one of 1.5%
 
 | quantity | prediction | range |
 |---|---|---|
-| `base`, x4, median | 127 ms | 122 to 132 |
+| `base`, x4, median | 126 ms | 121 to 131 |
 | `life`, x4 wall | 0.994 | 0.980 to 1.004 |
 | `t16`, x4 wall | 0.996 | 0.985 to 1.005 |
 | interaction, x4 | 1.000 | 0.990 to 1.012 |
@@ -109,6 +110,12 @@ still end as `NO_CHANGE`.
 | 0.994, 0.996 (the forecast) | 109 | 20 | 10 | 9 | 2 |
 | 0.994, 1.000 | 0 | 119 | 0 | 23 | 8 |
 | 1.000, 1.000 | 0 | 0 | 0 | 48 | 102 |
+
+**If the spread is wider, the forecast is often missed.** #4111's run, by another runner that does not spin the CPUs up before
+a call, had paired spreads on x4 of 2.56% and 2.11% where #4104's had 1.21% and 1.51%. This run uses #4104's procedure, so its
+spreads are the ones planned with. At #4111's the forecast ends in an `ADOPT` in 56 of 150 synthetic runs and in `NO_CHANGE`
+in 72; true effects of 0.990 and 0.994 still end in an `ADOPT` in 123. So `NO_CHANGE` here means "no gain near 1%", and it
+rules out 0.6% only if the measured spread is near #4104's.
 
 Two changes that do nothing at all still read `OWNER` about one time in three, because eight Wikidata comparisons each have
 their own chance of a small false loss. That goes to Louis and is not explained away.
@@ -172,7 +179,7 @@ reservation. **The text guard is coarse**: at #4104's 7.98% spread, 24 rounds gi
 
 | quantity | prediction | range |
 |---|---|---|
-| `ship`, x4, median | 127 ms | 122 to 132 |
+| `ship`, x4, median | 126 ms | 121 to 131 |
 | `sib10 / pin0` | 0.94 | 0.87 to 1.03 |
 | `sib8 / sib10` | 1.005 | 0.98 to 1.03 |
 | `free10 / ship` | 0.96 | 0.88 to 1.06 |
@@ -181,7 +188,7 @@ reservation. **The text guard is coarse**: at #4104's 7.98% spread, 24 rounds gi
 | two threads of a core | 1.15 | 1.00 to 1.35 |
 | processor time, `free10 / ship` | 1.25 | 1.10 to 1.60 |
 
-**The price, from #4104's own readings.** Master's call takes 127.09 ms and 1,216.8 ms of processor time, so 121.7 ms on
+**The price, from #4104's own readings.** Master's call, before #4111, takes 127.09 ms and 1,216.8 ms of processor time, so 121.7 ms on
 each of ten cores and 5.4 ms outside. Finishing was 34% of the cycles in the last run that split them (`stage-counters-i9`,
 version 0.5.33: 2.50 G of 7.25 G); planning has shrunk since. If the two threads of a core together do *E* times the work of one, finishers that keep up
 leave this much of the call, before any other cost, **if the two roles share a busy core equally**:
@@ -246,7 +253,7 @@ had huge pages. No repeat, and no waiver.
 
 ## What changed, and when
 
-No arm had been measured at either revision. The lifecycle run is untouched by the second.
+No arm had been measured at any revision. The lifecycle run is untouched by the second.
 
 **After #4104's run.** The last two rows come from the independent review of head `1d2d2e65`.
 
@@ -270,3 +277,12 @@ branch reported and what was found here is in [SMT-RECONCILIATION.md](SMT-RECONC
 | *E* as the sum of the two inverse slowdowns, at `82e3fb9a` | from each role's busy time | the sum reads 1.16 for a core that gains nothing (review of that head) |
 | `cores10` with idle finishers voided the run, at `82e3fb9a` | loses its own comparisons | a control must not cost the only attempt (the same review) |
 | a record showed what an arm was asked to do | and what it did | the first swarm's driver had timed another pool under the candidate's name |
+
+**After #4111 merged.** Patches, probes, grids, rounds, forecasts as ratios, and rules are unchanged.
+
+| before | now | why |
+|---|---|---|
+| base `bfa29cfd1ed0` | `d7c4a0733fdb`, and new digests for all five trees | #4111 changes `src/open*`, which every arm uses |
+| 127 ms for the unchanged arm on x4 | 126 ms | #4111 read 0.9918 of its stock, 125.88 against 126.83 ms |
+| `run.sh` kept a staged tree when only the base changed | the base is part of the tree's name | the old tree was reused after the base moved; the digest check would have refused it on a machine that had one |
+| two runs to be decided | run 1 approved, run 2 left out of the queue file | Louis's choice of 27 December |
