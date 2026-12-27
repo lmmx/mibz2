@@ -62,14 +62,13 @@ frame pointers kept.
 
 ## Next
 
-1. **Two lanes are stopped by the 5% memory rule** (`prices/N-memory-forecast.md`, last section): +5.3% and +5.7% on two of seven files by 61 runs, after three designs. No fourth one. Only the owner can waive the rule.
-   **One lane goes on** with a list of selector runs that grows. It holds the memory rule as far as measured, and is under the line of 600 thousand cycles saved a block (585).
-2. The third candidate is frozen: `join/patches/{j,j1}.patch`, `digests.json` (J1 `0bc288f004e6...`, J `4bcf255a55cd...`); the earlier two are in `join/patches/rc1` and `rc2`. Trees: `join/make.py`, combinations with `--on join/patches/other-branch/*.patch`; here in `target/cfe-rc3/{j,j1,jb,jl}`.
-   Running (27 December, 05:15 UTC): exactness, as it is and with pairs in every file (`run.py build .. --pairs`), into `target/cfe-rc3-checks/exact.txt`; the meter into `target/cfe-rc3-meter` (two-lane arms are built with `METER_FLAGS="--cfg join_pairs"`, since the meter's slices are small files); three independent readers (list, pool, memory of one lane) in `target/cfe-rc3-readers`.
-   Then: memory of one lane on all files at 4 and 10 workers by 15 runs; planted faults, two copies, builds, Rust 1.80, the crate's suite; lines from memory on x4 with ten threads; `prices/J-result.md`, `join/README.md` ("The third candidate") and `join/i9/` with these trees' figures.
-3. `join/i9/` is a draft and may only become a proposal for an arm that the owner lets past the line it fails (J: memory; J1: 600), with the cost of a shared third level said beside the forecast. **No CI, no registration and no i9 dispatch from here.**
-   Closed: planning a pair's blocks apart (`prices/A-apart.md`): built, exact, stopped by its first rule (1,122 extra lines from memory a block for at most 700).
-   Rust 1.80 (`join/tests/oldest.sh`): the join, `windows/` and `ordinary/` build, dev and release; LB64 does not, on its own account.
+1. **Stopped, by rules frozen before the code:** two lanes (`join/`, memory above +5% after three designs) and one lane in four forms, the last in `one-lane/` (memory +16.5% on made files, and 583 thousand cycles saved a block where 600 were asked). Nothing was found wrong with what they decode.
+2. **Live: the fifth candidate, `fused/`** (forecast `prices/P-fused.md`, frozen; what was built otherwise, and how memory is measured: `prices/Q-fused-build.md`). One lane whose lookups share a loop with the block's own front, and a worker's memory bounded for every input.
+   `fused/make.py TO` lays the tree out; `fused/take.sh TREE` takes the sources back from one that was worked on. Here: `target/cfe-fused/try` (worked on), `priced` (what was metered), `kernel/` (the loop alone, by its builder), `check/{safety,answers}` (two independent checks of the loop, running on 27 December, 09:50 UTC), `meter`, `meter3`.
+   First prices, by the model: 758 thousand cycles saved a full Wikidata block (line 600, forecast 755), 1,270 on h06 (1,260), the loop 172 at the file's mean block (line 140), no later stage above +3. Memory at one worker at most +3.4% over 666 files. **Not final: the checks of the loop and the independent review of the joined tree are still to come.**
+   Then: mend, repeat meter, exactness, `fused/tests/faults.py`, `guard.rs`, `fused/memory/{peaks,split}`, builds, Rust 1.80, two copies, memcheck, suite; `make.py --patches` freezes it; the review; and only then a proposal for the i9 in the manner of `one-lane/i9`.
+3. **No CI, no registration and no i9 dispatch from here.** `join/i9/` and `one-lane/i9/` describe stopped versions.
+   Closed: planning a pair's blocks apart (`prices/A-apart.md`). Rust 1.80 (`join/tests/oldest.sh`): the join, `one-lane/`, `fused/`, `windows/` and `ordinary/` build, dev and release; LB64 does not, on its own account.
 4. Text and binaries stay a separate change with separate prices: `ordinary/` (S, L and, apart, R) and `windows/` (W), all built, attacked and repaired: `prices/*.result.md`, `prices/R-run-finder.md`. All four in one decoder (`ordinary/decoder/four.sh`): `prices/T-in-one-decoder.md`, 0.71 to 0.77 of shipped on text and 0.53 to 0.68 on binaries, as forecast. Open there: memory, integration tests, and a patch against the base.
 
 b2v9 and LB64 are the strip constructor and the page speller of another branch (`research/composition-probes/strip-constructor-lb64-i9` at e332590763d, not yet run on the i9). Their base is this branch's base and neither touches
@@ -81,6 +80,7 @@ b2v9 and LB64 are the strip constructor and the page speller of another branch (
 
 ## Log
 
+- Checkpoint 13: four forms stopped by memory or the 600 line; wave 3 found the fused loop (`prices/wave3-verdicts.md`); the fifth candidate built, joined and priced for the first time.
 - Checkpoint 12: the independent check of the join is in (`prices/J-result.md`, [audit]): exact and memory-safe; to be mended: two copies in one program do not build, claims can be far too long, the memory rule has fired outside the corpora. Repair running.
 - Checkpoint 11: the audit of the prices: figures reproduce; ten workers read 1,350 more lines a block from memory with pairs, LB64's interaction does not hold as frozen, J1 is under the 600 line. The windows front repaired (0.26 and 0.46 of shipped).
 - Checkpoint 10: the join finished and priced: 736 k a block on Wikidata, 1,214 k on held-out h06, both inside the frozen ranges; candidate frozen for the independent check.
