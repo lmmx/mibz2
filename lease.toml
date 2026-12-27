@@ -1,10 +1,10 @@
 id = "direct-lifecycle-repair-i9-queue"
 holder = "claude-code"
 instance = "0ff57cf8e52e89d8"
-session = "88c0520575e7"
-claimed_at = "2026-12-27T21:08:34+00:00"
-expires = "2026-12-28T09:08:34+00:00"
+session = "2423c1fd864e"
+claimed_at = "2026-12-27T22:23:11+00:00"
+expires = "2026-12-28T04:23:11+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "aa44a5d6e241be4d6276f6721419367f7c87ea54"
-released = true
+base = "8d68f7e0c1fa6e022edb953dca0a5e2bdc399a5d"
+released = false
