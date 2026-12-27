@@ -1,0 +1,56 @@
+// Render with Graphviz. Dashed arrows show the reference quantities used for comparison.
+digraph evidence {
+  graph [rankdir=TB, nodesep=0.32, ranksep=0.4, pad=0.14, bgcolor="#ffffff",
+    fontname="DejaVu Sans", outputorder=edgesfirst]
+  node [shape=box, style="rounded,filled", margin="0.16,0.09", fontname="DejaVu Sans",
+    group="core", fontsize=12, color="#267564", fillcolor="#e6f5ed", fontcolor="#123d32", penwidth=1.2]
+  edge [fontname="DejaVu Sans", fontsize=11, fontcolor="#405768", arrowsize=0.65, color="#536572", penwidth=1.1]
+
+  raw     [label="Reference header functions\nBITS · FRAME", fillcolor="#eaf0f9", color="#465d85", fontcolor="#273858"]
+  payload [label="Physical codes through EOB\nHUFF · COLUMN"]
+  stable  [label="Stable order and n-step walk\nLF · BASE · FULL"]
+  build   [label="Labelled exchange and queues\nSPLIT · ARENA · QUEUE"]
+  cut     [label="First return at the common cut\nSTEP · CUT · WEIGHTED"]
+  wire    [label="Per-slot words and exact scatter\nBANDS · WIRE"]
+  chase   [label="Repeat and clip the marked path\nRANKWALK · CHASE · OPEN"]
+  inverse [label="Open agrees with Plain\nINVERSE"]
+  block   [label="Expand and verify each block\nRLE · BLOCK"]
+  chain   [label="Ordered output or first error\nCHAIN"]
+  place   [label="Compute addresses and retry\nSPEC · PLACE · PARALLEL"]
+  model   [label="Same whole-input result\nas the sequential model", fillcolor="#175749", fontcolor="#ffffff", penwidth=1.6]
+  node [group="side"]
+  start   [group="left", label="Core library input\nColumn and valid primary", fillcolor="#eaf0f9", color="#465d85", fontcolor="#273858"]
+  sibling [group="left", label="Decoder-algebra input\nDecoded symbols and alphabet", fillcolor="#eaf0f9", color="#465d85", fontcolor="#273858"]
+  image   [label="Cyclic preimage criterion\nIMAGE"]
+  mirror  [label="One-based trial equations\nMIRROR"]
+  policy  [group="left", label="Missing grammar and error agreement\nFinite-input policy, including truncation",
+    shape=box, style=filled, color="#a86024", fillcolor="#fff3df", fontcolor="#71390c"]
+  rust    [label="Missing Rust refinement\nParser, storage, routes, writes, progress",
+    shape=box, style=filled, color="#a86024", fillcolor="#fff3df", fontcolor="#71390c"]
+  whole   [group="core", label="Goal  ·  Verified shipped output\nSERIAL · PARALLEL · WHOLE",
+    shape=box, style=filled, fillcolor="#fff3df", color="#a86024", fontcolor="#71390c", penwidth=1.8]
+
+  raw -> payload
+  payload -> stable
+  stable -> image
+  stable -> build -> cut -> wire -> chase -> inverse
+  wire -> mirror
+  plain [label="Plain and backward walks\nOTHER", group="side", fillcolor="#e6f5ed", color="#267564", fontcolor="#123d32"]
+  stable -> plain -> inverse [style=dashed]
+  {rank=same; cut plain}
+  cut -> plain [style=invis]
+  start -> stable
+  sibling -> block [style=dashed]
+  {rank=same; start payload}
+  {rank=same; sibling inverse}
+  start -> payload [style=invis]
+  sibling -> inverse [style=invis]
+  inverse -> block -> chain -> place -> model
+  model -> whole
+  policy -> whole
+  rust -> whole
+  {rank=same; build image}
+  {rank=same; chase mirror}
+  {rank=same; policy model rust}
+  policy -> model -> rust [style=invis]
+}

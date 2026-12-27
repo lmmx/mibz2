@@ -8,7 +8,9 @@ checksum and a fold over **already ordered jobs**. Neither proves that the
 shipped whole-input API consumes exactly the right bits, executes one of
 those algorithms and commits exactly the verified output.
 
-[Dependency graph and theorem ledger](GRAPH.md) ·
+[Dependency diagram](GRAPH.md#dependency-graph) ·
+[Full theorem ledger](GRAPH.md#full-theorem-dependencies) ·
+[Failed implications and replacements](GRAPH.md#counterexamples-that-change-the-statement) ·
 [Anneal and parallel research checkpoints](CHECKPOINTS.md) ·
 [Baseline inventory](declarations.tsv) · [Reference inventory](published.tsv) ·
 [Executed fixtures](results.tsv) ·

@@ -1,5 +1,18 @@
 # Evidence log · 2026-12-27 UTC
 
+| Time | Evidence |
+|---|---|
+| 09:37–10:19 | Pinned b1ae85b5 and the superseding [Anneal receipt](CHECKPOINTS.md#anneal). Matched 21,590 retained sets and 72,818 marked reads. Lean checked the weighted path, common cut, retained mark and FIFO. |
+| 10:21–11:08 | Rebuilt the [six reference families](CHECKPOINTS.md#published-reference-modules) by SHA. Joined their item, inversion, checksum and stream interfaces without editing their branches. |
+| 11:09–11:55 | Found [eight error-kind differences](comparison.tsv) in 1,577 observations and no byte differences. Checked 476 more table cases. A [60-byte stream](compact.py) has a separately valid block inside the outer payload. |
+| 11:56–12:12 | Separated range and whole errors, per-call and drained readers, and equal-gap identities. A gap swap changes the first of 213 output bytes. |
+| 12:13–12:35 | Proved [labelled Open](Marked.lean), the [cyclic preimage criterion](Cycles.lean) and equal [mirror slots](Mirror.lean). Checked all 26 primary indices on the three balanced nonimage witnesses. |
+| 12:36–12:46 | Derived [placement and clean retry](PlanCheck.lean) and the [canonical payload grammar](PayloadCheck.lean). No body parser reconciles the whole-input truncation policies at byte 15. |
+| 12:47 onward | Rebuilt from detached 4adfa051. Cross-checked the [35-node graph](GRAPH.md#full-theorem-dependencies) and the pinned inventories. Detailed replay and remote receipts follow. |
+
+<details>
+<summary>Time-stamped observations, commands and checkpoint IDs</summary>
+
 - 09:37 · Pinned origin/master b1ae85b5fc506e857441ca9871f6a59bf9b482ae (crate 0.5.38). Independent audit only. Frontend hold 3795cea1 records an intention, no proof. I use read-only snapshots of other work.
 - 09:40 · Generated small streams directly from chosen columns. Python bz2 and both Rust whole-input APIs decode AB at origin 0 to AA. Rust decode_blocks accepts the nested block at [950,1126) as A inside a 27-byte-output stream. Different five-byte results share c9421a8c.
 - 09:42 · Built LeanBwt on Lean 4.37.1 with pinned dependencies. Audit.any_sort and Audit.ranked checked with only propext, Classical.choice and Quot.sound. Compared the external 18-body Anneal receipt c0ead177 and mirror. No MIR replay attempted.
@@ -67,3 +80,7 @@
 - 12:37–12:40 · Audit.Place.direct checked for arbitrary guesses, capacities and schedules. On the single A fixture the chain gate accepts length zero, a duplicate candidate dirties two private bytes, and a wrong level forces final retry.
 - 12:41–12:43 · Audit.Payload.item_iff checks both directions from the raw header through exact EOB. Audit.Payload.no_suffix excludes trailing or missing EOB in successful payloads. All 181 names in the extended published inventory resolved with approved proof dependencies.
 - 12:44–12:46 · The short review commands passed. Wrong pre-RLE offsets overlap at byte 6 and skip byte 70 under all six completion orders. Audit.Payload.no_body separates the two whole APIs independently of the body parser. The ledgers now contain 209 and 183 distinct checked declarations.
+- 12:46–12:48 · Verified 4adfa0511960b999d621cf63f8ba5094f1378be2 on origin. The earlier 40e03337 replay passed 209 + 161 declarations. Editing its running shell script interrupted the last comparisons. Independent replay of that section passed all three nested cases, 476 table cases, 1,569 of 1,577 matching observations and both receipt checks. Began a clean detached replay of 4adfa051.
+- 12:49–12:52 · Rendered the dependency diagram. Reconciled 35 graph nodes with both ledgers. Distinct citations cover 73 baseline, 31 decoder-algebra, 72 published reference and 216 independent results. The clean replay passed all 209 baseline names.
+
+</details>

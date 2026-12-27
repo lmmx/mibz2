@@ -36,50 +36,75 @@ supported streams. A successful checksum comparison alone implies neither.
 
 ## Dependency graph
 
-D denotes a checked decoder-algebra result outside the core library.
-File names prefix some declarations here for navigation, not as Lean namespaces.
-Each line is a theorem schema. Read the prerequisites on the right conjunctively.
-K = existing checked fact. A = checked here. M = missing mathematical implication
-or specification. R = refinement of actual implementation still needed. Mixed
-rows distinguish available sublemmas below. No arrow presumes that a route runs.
+The figure follows one route through the baseline, the six snapshots
+and this audit. Blue boxes are starting interfaces. Green boxes show
+specific checked results, with comparison paths dashed. The two lower
+side boxes name outstanding prerequisites for the shipped guarantee.
+The colour applies to the named result only. For example the OTHER
+comparison covers Plain and the backward walk, leaving other engines open.
+
+[![From reference headers through Open and private placement to the two outstanding proof obligations](dependencies.svg)](dependencies.svg)
+
+[Graphviz source](dependencies.dot) ·
+[Detailed evidence for the later snapshots](#evidence-added-after-the-baseline)
+
+Regenerate in this directory with
+`dot -Tsvg dependencies.dot -o dependencies.svg`.
+
+### Full theorem dependencies
+
+Each line gives one theorem schema. The inputs at right are needed together.
+The four numeric columns count distinct cited declarations in the two ledgers.
+**Core** is the pinned LeanBwt library. **Older** is decoder-algebra.
+**Six** covers the published reference branches. **Audit** covers new
+interface theorems and counterexamples here. Each citation is filed once,
+even when several nodes use it. Counts show where to look for evidence,
+without measuring progress. For example the two WHOLE entries establish a separation.
+
+**M** marks a missing mathematical implication or specification, including
+claims that need repair. **R** marks missing implementation refinement.
+A dash closes only the mathematical statement under its displayed premises.
+These are gaps local to each row. Unresolved prerequisites propagate through
+the arrows. The short file names below are locators, not Lean namespaces.
 
 ```text
-BITS      M/R       <- finite input, policy P
-FRAME     M/R       <- BITS
-HUFF      M/R       <- FRAME, BITS                                     stage 1
-COLUMN    D+M/R     <- HUFF                                            stage 2
-LF        K         <- arbitrary L, n, o : Fin n
-BASE      K         <- LF
-STEP      K         <- well-formed IET
-PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
-FULL      K         <- BASE, STEP, tracked origin until closure
-IMAGE     K/A       <- FULL, stable LF order, sorted rotations
-SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
-QUEUE     A/R       <- SPLIT
-ARENA     A/R       <- SPLIT, LF
-WEIGHTED  A         <- STEP
-CUT       A         <- ARENA (both boundaries), STEP                   stage 4
-BANDS     A/R       <- ARENA, CUT, WEIGHTED
-MIRROR    K+A/R     <- ARENA, CUT, WEIGHTED, BANDS                   Anneal side edge
-WIRE      A/R       <- BANDS, QUEUE                                    stage 5
-RANKWALK  A         <- wire and word equations on retained rows
-CHASE     A+M/R     <- WIRE, RANKWALK, retained mark                   stage 6
-OPEN      A+M/R     <- CHASE, dictionary realization, byte limit       stage 7
-OTHER     M/R       <- COLUMN, LF, FULL
-INVERSE   D+M/R     <- OPEN, OTHER, route selection and clean retry
-RLE       D+A/R     <- INVERSE                                         stage 8
-BLOCK     D+A/R     <- RLE, CRC convention, FRAME
-CHAIN     D+A+M/R   <- FRAME, HUFF, BLOCK, P
-SPEC      M/R       <- CHAIN, candidate plans
-PLACE     A+M/R     <- SPEC, BLOCK, exact sizes
-SERIAL    R         <- CHAIN, INVERSE, parser and error refinement
-PARALLEL  M/R       <- SPEC, PLACE, ordered streaming route, clean retry
-WHOLE     M/R       <- SERIAL, PARALLEL, totality and error priority
-ROUNDTRIP M         <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
+Node       Core Older Six Audit  Gap   Prerequisites
+BITS          0     0   0     1  M/R   <- finite input, policy P
+FRAME         0     0   0     6  M/R   <- BITS
+HUFF          1     0  12    18  M/R   <- FRAME, BITS   stage 1
+COLUMN        2     0   1     5  M/R   <- HUFF   stage 2
+LF            3     0   0     1  –     <- arbitrary L, n, o : Fin n
+BASE          6     0   0     0  –     <- LF
+STEP         13     0   0     0  –     <- well-formed IET
+PREFIX        6     0   0     3  –     <- BASE, STEP, represented surviving origin or orbit hit
+FULL          4     0   0     0  –     <- BASE, STEP, tracked origin until closure
+IMAGE         4     0   1    16  –     <- FULL, stable LF order, sorted rotations
+SPLIT         1     5   2     8  R     <- COLUMN, LF   stage 3
+QUEUE         2     0   0     6  R     <- SPLIT
+ARENA         3     0   0    35  R     <- SPLIT, LF
+WEIGHTED      0     0   0     1  –     <- STEP
+CUT           2     0   1     7  –     <- ARENA (both boundaries), STEP   stage 4
+BANDS         1     2   0     1  R     <- ARENA, CUT, WEIGHTED
+MIRROR        0     0   0     8  R     <- ARENA, CUT, WEIGHTED, BANDS   Anneal side edge
+WIRE          5     2   0    10  R     <- BANDS, QUEUE   stage 5
+RANKWALK      0     0   0     7  –     <- wire and word equations on retained rows
+CHASE         7     3   1     4  M/R   <- WIRE, RANKWALK, retained mark   stage 6
+OPEN          4     3   3     0  M/R   <- CHASE, dictionary realization, byte limit   stage 7
+OTHER         0     0   7     0  M/R   <- COLUMN, LF, FULL
+INVERSE       0     7   4     3  M/R   <- OPEN, OTHER, route selection and clean retry
+RLE           7     3  10     4  R     <- INVERSE   stage 8
+BLOCK         2     4   6    17  R     <- RLE, CRC convention, FRAME
+CHAIN         0     2   2     9  M/R   <- FRAME, HUFF, BLOCK, P
+SPEC          0     0   8    12  M/R   <- CHAIN, candidate plans
+PLACE         0     0   2    12  M/R   <- SPEC, BLOCK, exact sizes
+SERIAL        0     0   0     0  R     <- CHAIN, INVERSE, parser and error refinement
+PARALLEL      0     0   4     4  M/R   <- SPEC, PLACE, ordered streaming route, clean retry
+WHOLE         0     0   0     2  M/R   <- SERIAL, PARALLEL, totality and error priority
+ROUNDTRIP     0     0   2     1  M     <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
 
-SCAN      M/R       <- FRAME, HUFF, stored checksum fold
-RANGE     M/R       <- FRAME, HUFF, BLOCK, supplied level and bit range
-READER    A+M/R     <- CHAIN, ordered outcomes, source and read semantics
+SCAN          0     0   0     0  M/R   <- FRAME, HUFF, stored checksum fold
+RANGE         0     0   1     9  M/R   <- FRAME, HUFF, BLOCK, supplied level and bit range
+READER        0     0   5     6  M/R   <- CHAIN, ordered outcomes, source and read semantics
 ```
 
 The final three rows describe additional public observations. A proof of WHOLE
@@ -88,6 +113,26 @@ PREFIX gives an independently verified alternative for applicable routes.
 MIRROR is a side result. It connects the mathematical trial loop to the
 same destinations and words. Using the Rust trial postcondition still
 requires its full entry relation and successful return.
+
+### Counterexamples that change the statement
+
+These failures occur in mathematical interfaces. Proving the Rust
+representation faithful could not make the original implications true.
+The final column gives a usable replacement or states what to specify.
+
+| Node | Hypothesis that fails | Checked witness | Replacement |
+|---|---|---|---|
+| HUFF | Success implies a Kraft-valid table | [Codes.overfull](CodeCheck.lean) | Match reachable integer codes within the physical payload, [Payload.item_iff](PayloadCheck.lean). |
+| IMAGE | Equal periods and symbol counts suffice | [Image.malformed](Image.lean) | Require every walk to be a rotation of the same word, [Image.all_rows](Cycles.lean). |
+| CUT | Any requested width is reached | [overshoot](Interfaces.lean) | Establish both cumulative boundaries, [exactCut](Cut.lean). |
+| ARENA | Equal node lists and valid exchanges determine the read | [Gaps.view and distinct](GapLabel.lean) | Preserve occurrence identity across axes, [Labelled.assembled](Ends.lean). |
+| RLE | At least enough requested space ensures all fills succeed | [Backend.overrequest](BackendCheck.lean) | Require the exact sum for full calls and exhaustion, [exact_requests](BackendCheck.lean). |
+| BLOCK | Equal length and CRC determine bytes | [Backend.same_checksum](CrcCheck.lean) | Prove byte equality before acceptance. Protect block order separately from the fold. |
+| INVERSE | A correct fallback repairs any fast path | [wrong_success](CellsCheck.lean) | Every reported success must be sound. Keep unverified writes private on refusal. |
+| SPEC | The global completeness premise is available on all valid inputs | [Real.impossible](RealCheck.lean) | Cover the successful blocks at reachable levels, [Chain.accepts](ReachCheck.lean). |
+| PLACE | Passing the chain gate checks plan lengths | [Place.blind](PlanCheck.lean) | Tie the lengths to the same worker results as the bytes, [Place.placed](PlanCheck.lean). |
+| WHOLE | A suitable body parser can reconcile the two whole-input error policies | [Payload.no_body](PayloadCheck.lean) | Specify the order of flag and overrun checks before entering the body. |
+| RANGE | The whole result determines range behaviour | [Ranges.separation](RangeCheck.lean) | Keep the end bit and relative block index through the range check. |
 
 ## Proof obligations and evidence
 
@@ -132,7 +177,7 @@ residual width above by the target. elimToWidth_represents transports
 representation and positive words. Inversion.tourReadout_eq_walk needs a
 survivor p and offset r inside its word with π^r p = o. startRow_spec and
 tourReadout_startRow_eq_walk obtain these given orbit intersection.
-tourReadout_bwt specialises to a genuine transform. In contrast elimToPrefix_spec,
+tourReadout_bwt specialises to a genuine transform. The lemmas elimToPrefix_spec,
 elimToPrefix_zero_fixed and tourReadout_of_fixed support stopping on the
 origin cycle even when that intersection would fail. invertBWT_eq_walk holds
 for arbitrary columns. BWT.bwtLast_iterate_psi_origPtr and invertBWT_bwt
@@ -388,7 +433,7 @@ and coverage suffice for this ideal overwrite model. In Rust show checked
 additions, capacity, exact prefix assignment, single publication, complete
 writes, stable retained bytes across growth and no stale tail.
 Prove final acceptance only after joins, plan validation and checksums.
-On refusal discard all speculative output. On streamed failure identify the
+On direct refusal exclude unverified output from the retry. On streamed failure identify the
 first observable error and prefix even if later workers finish first.
 See placed/contiguous.rs State, Pool::take, Decode::epoch, budget.rs,
 lib.rs decode_parallel_direct/decode_parallel_shaped, parallel.rs publish
@@ -497,7 +542,7 @@ successful symbol.
 
 The strongest existing model is broader than the library root. In
 `research/composition-probes/decoder-algebra` the following path is real.
-The dependency graph above marks this contribution D. The `*.lean` file names
+The graph files this contribution under Older. The `*.lean` file names
 here are locators, while `Decoder` and `Decoder.Lane` are namespaces.
 
 ```text
