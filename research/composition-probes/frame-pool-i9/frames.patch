@@ -1,0 +1,2645 @@
+diff --git a/src/open.rs b/src/open.rs
+index 320713a..4d8d439 100644
+--- a/src/open.rs
++++ b/src/open.rs
+@@ -738,20 +738,38 @@ impl Kernel {
+         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
+     }
+ 
++    /// Copy the front's strips to where `construct_ranks` reads them, and size the links' storage
++    /// for the block. How many strips there are, or `None` where they need wide links.
++    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++    fn seat_strips(&mut self, r: &crate::runs::ranks::Ranks) -> Option<usize> {
++        let ns = r.strips.len() / 3;
++        if self.wide(ns) {
++            return None;
++        }
++        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(r.m as usize);
++        if self.edges.len() < need {
++            self.edges.resize(need, 0);
++        }
++        if !self.rle_meta.enabled {
++            self.edges[..3 * ns].copy_from_slice(&r.strips);
++        }
++        Some(ns)
++    }
++
+     /// `front-ranks`: a Program's construction where the front has queued the ranks in
+-    /// `out` and listed the strips. `None` where any step declines.
++    /// `queues` and `seat_strips` has copied its `ns` strips. The words are first spelled in
++    /// `tape`, which is free after. `None` where any step declines.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-    fn construct_ranks(
++    fn construct_ranks<Q: outq::Chunks + ?Sized>(
+         &mut self,
+         r: &crate::runs::ranks::Ranks,
+-        out: &mut [u8],
++        ns: usize,
++        queues: &Q,
++        tape: &mut [u8],
+         avx2: bool,
+     ) -> Option<(Counts, u32, u32)> {
+-        let (ns, m, n) = (r.strips.len() / 3, r.m, r.n);
++        let (m, n) = (r.m, r.n);
+         let heads = r.queues.heads.as_ref()?;
+-        if self.wide(ns) {
+-            return None;
+-        }
+         self.elim_avx2 = avx2;
+         let mut stats = Counts {
+             n,
+@@ -760,10 +778,6 @@ impl Kernel {
+             thick: ns,
+             ..Counts::default()
+         };
+-        let need = (5 * ns + 4 * Self::nodes_most(ns)).max(m as usize);
+-        if self.edges.len() < need {
+-            self.edges.resize(need, 0);
+-        }
+         self.tiles.clear();
+         self.bands.clear();
+         self.spelling.clear();
+@@ -772,28 +786,12 @@ impl Kernel {
+         self.extra.clear();
+         self.predecessor = None;
+         self.rle_meta.first = starts(r.rows.0);
+-        let tape = heads.free_offset(STRIDE);
+         let cursors = if self.rle_meta.enabled {
+             self.induced_position_edges(
+-                &r.strips,
+-                n as u32,
+-                m,
+-                &r.thin.0,
+-                &r.thick.0,
+-                &mut stats,
+-                &mut out[tape..],
++                &r.strips, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape,
+             )?
+         } else {
+-            self.edges[..3 * ns].copy_from_slice(&r.strips);
+-            self.induced_rank_edges(
+-                ns,
+-                n as u32,
+-                m,
+-                &r.thin.0,
+-                &r.thick.0,
+-                &mut stats,
+-                &mut out[tape..],
+-            )?
++            self.induced_rank_edges(ns, n as u32, m, &r.thin.0, &r.thick.0, &mut stats, tape)?
+         };
+         kernel_hit!(RankBuilt);
+         stats.bands = self.bands.len();
+@@ -805,8 +803,8 @@ impl Kernel {
+         }
+         stats.table_bytes = 4 * m as usize;
+         self.rle_meta.enabled = false;
+-        wire_fwd_edges::<CHUNK, STRIDE>(
+-            out,
++        wire_fwd_edges::<CHUNK, STRIDE, _>(
++            queues,
+             &r.queues.spill,
+             heads,
+             &self.bands,
+@@ -833,7 +831,12 @@ impl Kernel {
+     ) -> Option<(Vec<u8>, Option<u32>)> {
+         let n = r.n;
+         self.rle_meta.reset();
+-        let (mut stats, mut mark, mut bits) = self.construct_ranks(r, queues, k.avx2)?;
++        let ns = self.seat_strips(r)?;
++        // (past the chunks the queues used, their buffer is free)
++        let used = r.queues.heads.as_ref()?.free_offset(STRIDE);
++        let (queues, tape) = queues.split_at_mut(used);
++        let (mut stats, mut mark, mut bits) =
++            self.construct_ranks(r, ns, &*queues, tape, k.avx2)?;
+         #[cfg(test)]
+         crate::settled_ranks_test::count(0);
+         let mut out = take(n);
+@@ -859,8 +862,9 @@ impl Kernel {
+                 // the block) with the table spent. The queues are untouched: the same table is
+                 // built again, for the plain walk.
+                 out_tail_tour::SettleOutcome::RetryFromRuns => {
++                    self.seat_strips(r).expect("seated once");
+                     (stats, mark, bits) = self
+-                        .construct_ranks(r, queues, k.avx2)
++                        .construct_ranks(r, ns, &*queues, tape, k.avx2)
+                         .expect("built once from the same queues");
+                     #[cfg(test)]
+                     crate::settled_ranks_test::count(1);
+@@ -1467,8 +1471,8 @@ impl Kernel {
+                 &mut self.edges,
+             ));
+         } else if QUEUE {
+-            wire_fwd_edges::<CHUNK, STRIDE>(
+-                out,
++            wire_fwd_edges::<CHUNK, STRIDE, _>(
++                &*out,
+                 &self.spill,
+                 heads,
+                 &self.bands,
+@@ -1994,8 +1998,8 @@ fn wire_xor_edges<const CHUNK: usize, const STRIDE: usize>(
+ /// loop isolated from `Kernel::finish` / `StreamDecoder`.
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+-    out: &[u8],
++fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
++    out: &Q,
+     spill: &outq::Spill,
+     heads: &outq::Heads,
+     bands: &[Band],
+@@ -2014,17 +2018,19 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+             if crate::Kernels::detect().avx2 {
+                 // SAFETY: `Kernels::detect().avx2` confirmed AVX2 on the running CPU.
+                 unsafe {
+-                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE>(
++                    wire_fwd_edges_plain_avx2::<CHUNK, STRIDE, _>(
+                         out, spill, heads, bands, cursors, bits, edges,
+                     );
+                 }
+                 return;
+             }
+-            wire_fwd_edges_plain::<CHUNK, STRIDE>(out, spill, heads, bands, cursors, bits, edges);
++            wire_fwd_edges_plain::<CHUNK, STRIDE, _>(
++                out, spill, heads, bands, cursors, bits, edges,
++            );
+             return;
+         }
+         if !wide {
+-            wire_fwd_edges_aa::<CHUNK, STRIDE>(
++            wire_fwd_edges_aa::<CHUNK, STRIDE, _>(
+                 out, spill, heads, bands, cursors, bits, edges, rle_meta,
+             );
+             return;
+@@ -2041,7 +2047,7 @@ fn wire_fwd_edges<const CHUNK: usize, const STRIDE: usize>(
+         if bslice.is_empty() {
+             continue;
+         }
+-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
++        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
+         let lo1 = rle_meta.ret_start[a];
+         let hi1 = rle_meta.ret_start[a + 1];
+         for &b in bslice {
+@@ -2197,8 +2203,12 @@ pub(super) unsafe fn wire_band_avx2(
+ #[target_feature(enable = "avx2")]
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+-    out: &[u8],
++unsafe fn wire_fwd_edges_plain_avx2<
++    const CHUNK: usize,
++    const STRIDE: usize,
++    Q: outq::Chunks + ?Sized,
++>(
++    out: &Q,
+     spill: &outq::Spill,
+     heads: &outq::Heads,
+     bands: &[Band],
+@@ -2214,7 +2224,7 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+         if bslice.is_empty() {
+             continue;
+         }
+-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
++        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
+         for &b in bslice {
+             let bend = b.end();
+             let span = (bend - k) as usize;
+@@ -2232,8 +2242,8 @@ unsafe fn wire_fwd_edges_plain_avx2<const CHUNK: usize, const STRIDE: usize>(
+ #[cfg(feature = "wire-branchless")]
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+-    out: &[u8],
++fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
++    out: &Q,
+     spill: &outq::Spill,
+     heads: &outq::Heads,
+     bands: &[Band],
+@@ -2248,7 +2258,7 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+         if bslice.is_empty() {
+             continue;
+         }
+-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
++        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
+         for &b in bslice {
+             let bend = b.end();
+             let span = (bend - k) as usize;
+@@ -2264,8 +2274,8 @@ fn wire_fwd_edges_plain<const CHUNK: usize, const STRIDE: usize>(
+ #[cfg(feature = "wire-branchless")]
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
+-    out: &[u8],
++fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize, Q: outq::Chunks + ?Sized>(
++    out: &Q,
+     spill: &outq::Spill,
+     heads: &outq::Heads,
+     bands: &[Band],
+@@ -2283,7 +2293,7 @@ fn wire_fwd_edges_aa<const CHUNK: usize, const STRIDE: usize>(
+         if bslice.is_empty() {
+             continue;
+         }
+-        let mut queue = outq::ReaderOf::<CHUNK, STRIDE>::new(out, spill, heads, a);
++        let mut queue = outq::ReaderOf::<CHUNK, STRIDE, _>::new(out, spill, heads, a);
+         let lo1 = rle_meta.ret_start[a];
+         let hi1 = rle_meta.ret_start[a + 1];
+         for &b in bslice {
+@@ -3780,6 +3790,13 @@ pub(crate) use out_tail_tour::program::witness;
+ #[cfg(feature = "out-scratch-flat")]
+ pub(crate) use out_tail_tour::program::Program;
+ 
++impl OpenCellsOf<false> {
++    /// The links' storage, for a caller that lends it by the block
++    pub(crate) fn links(&mut self) -> &mut Vec<u32> {
++        &mut self.open.edges
++    }
++}
++
+ #[cfg(feature = "out-scratch-flat")]
+ impl OpenCellsOf<false> {
+     #[allow(clippy::too_many_arguments)]
+@@ -3823,37 +3840,47 @@ impl OpenCellsOf<false> {
+         captured
+     }
+ 
+-    /// `try_program` where the front queued the ranks in `work` (`front-ranks`)
++    /// `try_program` where the front queued the ranks in the frames `lent` holds (`front-ranks`)
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+-    pub(crate) fn try_program_ranks(
++    #[allow(clippy::too_many_arguments)]
++    pub(crate) fn try_program_ranks<'f>(
+         &mut self,
+-        ranks: &crate::runs::ranks::Ranks,
++        ranks: &mut crate::runs::ranks::Ranks,
+         n: usize,
+-        work: &mut [u8],
++        lent: &mut crate::placed::contiguous::Lent<'f>,
++        tape: &mut Vec<&'f mut crate::placed::contiguous::frames::Frame>,
+         scratch: &mut Vec<u8>,
+         plan: &mut Program,
+         k: Kernels,
++        shelf: &crate::placed::contiguous::Shelf<'f>,
+     ) -> Option<usize> {
++        shelf.build(&mut self.open.edges);
+         self.open.rle_meta.enabled = true;
+-        let built = self.open.construct_ranks(ranks, work, k.avx2);
++        shelf.spell(&mut lent.words);
++        let built = self.open.seat_strips(ranks).and_then(|ns| {
++            self.open
++                .construct_ranks(ranks, ns, &lent.used[..], &mut lent.words, k.avx2)
++        });
+         self.open.rle_meta.enabled = false;
+         let (stats, root, bits) = built?;
+-        let heads = ranks.queues.heads.as_ref()?;
++        // (the strips are read where the front left them)
++        shelf.seated(&mut ranks.strips);
++        let m = stats.retained;
+         let queues = outq::PrefixQueues {
+-            out: &work[..heads.free_offset(STRIDE)],
++            out: &lent.used[..],
+             spill: &ranks.queues.spill,
+-            heads,
++            heads: ranks.queues.heads.as_ref()?,
+             thin: &ranks.thin.0,
+         };
+-        let captured = plan.capture::<true>(
+-            &mut self.open,
+-            n,
+-            stats.retained,
+-            root,
+-            bits,
+-            scratch,
+-            Some(queues),
+-        );
++        // (a refused capture starts again from the block's symbols, with no queues)
++        let end = Program::edit::<true, _>(&mut self.open, n, m, root, bits, Some(queues))?;
++        let captured = if shelf.wired(lent, tape, Program::pages(m)) {
++            let captured = plan.tape_in(&mut self.open, m, root, bits, end, &mut tape[..]);
++            shelf.taped(lent, tape, plan.framed());
++            captured
++        } else {
++            plan.tape_back(&mut self.open, n, m, root, bits, end, scratch)
++        };
+         if captured.is_some() {
+             kernel_hit!(ProgramCaptured);
+         }
+diff --git a/src/open/endpoint/out_scratch_flat.rs b/src/open/endpoint/out_scratch_flat.rs
+index d198153..3eaf00a 100644
+--- a/src/open/endpoint/out_scratch_flat.rs
++++ b/src/open/endpoint/out_scratch_flat.rs
+@@ -3437,8 +3437,8 @@ mod fused_seal_wire_tests {
+             if k_ref.edges.len() < m_r as usize {
+                 k_ref.edges.resize(m_r as usize, 0);
+             }
+-            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }>(
+-                &out_ref,
++            wire_fwd_edges::<{ outq::CHUNK }, { outq::STRIDE }, _>(
++                &out_ref[..],
+                 &k_ref.spill,
+                 &heads_r,
+                 &k_ref.bands,
+diff --git a/src/open/interval_rle.rs b/src/open/interval_rle.rs
+index 72d85c3..332a909 100644
+--- a/src/open/interval_rle.rs
++++ b/src/open/interval_rle.rs
+@@ -390,13 +390,13 @@ fn emit_band_range_hits(
+ /// Main entry point called from `Kernel::walk` when a pre-tour RLE1 arm is active.
+ /// Returns `true` if the block was completely spelled (post-RLE1) into `out` and handled;
+ /// returns `false` (leaving `edges`, `inline16`, `lens`, `spelling` pristine) on decline.
+-pub(super) fn edited_length<const ORDERED: bool>(
++pub(super) fn edited_length<const ORDERED: bool, Q: super::outq::Chunks + ?Sized>(
+     o: &mut Kernel,
+     n: usize,
+     m: usize,
+     mark: u32,
+     bits: u32,
+-    queues: Option<super::outq::PrefixQueues<'_>>,
++    queues: Option<super::outq::PrefixQueues<'_, Q>>,
+ ) -> Option<usize> {
+     if !o.rle_meta.valid || o.predecessor.is_some() || !o.extra.is_empty() || n < 5 || m < 96 {
+         return None;
+@@ -872,9 +872,9 @@ impl Prefix<'_> {
+     }
+ 
+     #[inline]
+-    fn find(
++    fn find<Q: super::outq::Chunks + ?Sized>(
+         &self,
+-        queues: super::outq::PrefixQueues<'_>,
++        queues: super::outq::PrefixQueues<'_, Q>,
+         starts: &[u32; 257],
+         suffix: &[SuffixBand],
+         hits: &mut Vec<Hit>,
+diff --git a/src/open/out_tail_tour.rs b/src/open/out_tail_tour.rs
+index 1041f53..7844fc1 100644
+--- a/src/open/out_tail_tour.rs
++++ b/src/open/out_tail_tour.rs
+@@ -34,6 +34,41 @@ pub(super) enum SettleOutcome {
+     RetryFromRuns,
+ }
+ 
++/// Where a chase writes its pages of codes
++pub(super) trait Tape {
++    /// Codes a page holds: whole quanta, so a quantum never straddles a page
++    const CODES: usize;
++    /// `len` codes of a page, `at` codes in, two bytes each
++    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8];
++}
++
++/// Pages of one buffer, backwards from its byte `n`
++pub(super) struct Back<'a> {
++    out: &'a mut [u8],
++    n: usize,
++}
++
++impl Tape for Back<'_> {
++    const CODES: usize = PAGE_CODES;
++    #[inline(always)]
++    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
++        let base = page_start(self.n, page, U16_PAGE_BYTES) + at * 2;
++        &mut self.out[base..base + len * 2]
++    }
++}
++
++/// Codes a frame holds
++const FRAME_CODES: usize = 1024;
++
++/// A page a frame
++impl Tape for &mut [&mut [u8; 2 * FRAME_CODES]] {
++    const CODES: usize = FRAME_CODES;
++    #[inline(always)]
++    fn codes(&mut self, page: u16, at: usize, len: usize) -> &mut [u8] {
++        &mut self[usize::from(page)][at * 2..(at + len) * 2]
++    }
++}
++
+ /// The tour's only retained state: the page list
+ #[derive(Default)]
+ pub(super) struct Arena {
+@@ -955,7 +990,7 @@ impl Arena {
+         if out.len() < n + INLINE {
+             out.resize(n + INLINE, 0);
+         }
+-        self.chase_pages(links, root, bits, stop, n, max_pages, out)
++        self.chase_pages(links, root, bits, stop, max_pages, &mut Back { out, n })
+     }
+ 
+     /// Phase 1: chase the `N` anchored segments of `links` and write their codes as pages of
+@@ -964,15 +999,14 @@ impl Arena {
+     /// Shared by the shipped walk (`phase1_setup`) and a deferred `Program`
+     /// (`program::Program::record`), which supplies its own page tape.
+     #[allow(clippy::too_many_arguments)]
+-    fn chase_pages(
++    fn chase_pages<T: Tape>(
+         &mut self,
+         links: &mut [u32],
+         root: u32,
+         bits: u32,
+         stop: u32,
+-        n: usize,
+         max_pages: usize,
+-        out: &mut [u8],
++        out: &mut T,
+     ) -> Option<Phase1Setup> {
+         let m = links.len();
+         self.next_page.clear();
+@@ -994,24 +1028,22 @@ impl Arena {
+             #[cfg(feature = "chase-wide-const-bits")]
+             {
+                 match bits {
+-                    17 => self.run_out_u16_const_bits::<17, 12>(
++                    17 => self.run_out_u16_const_bits::<17, 12, T>(
+                         links,
+                         &initial,
+                         root,
+                         stop,
+-                        n,
+                         max_pages,
+                         out,
+                         &mut seg_head,
+                         &mut seg_tail,
+                         &mut seg_tail_len,
+                     ),
+-                    18 => self.run_out_u16_const_bits::<18, 12>(
++                    18 => self.run_out_u16_const_bits::<18, 12, T>(
+                         links,
+                         &initial,
+                         root,
+                         stop,
+-                        n,
+                         max_pages,
+                         out,
+                         &mut seg_head,
+@@ -1024,7 +1056,6 @@ impl Arena {
+                         root,
+                         bits,
+                         stop,
+-                        n,
+                         max_pages,
+                         out,
+                         &mut seg_head,
+@@ -1041,7 +1072,6 @@ impl Arena {
+                     root,
+                     bits,
+                     stop,
+-                    n,
+                     max_pages,
+                     out,
+                     &mut seg_head,
+@@ -1477,16 +1507,15 @@ impl Arena {
+     /// Every entry `e` in `links` and `initial` must satisfy `((e & ((1 << bits) - 1)) as usize) < links.len()`.
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+-    unsafe fn run_out_u16_v2_fast(
++    unsafe fn run_out_u16_v2_fast<T: Tape>(
+         &mut self,
+         links: &[u32],
+         initial: &[u32; N],
+         root: u32,
+         bits: u32,
+         stop: u32,
+-        n: usize,
+         max_pages: usize,
+-        out: &mut [u8],
++        out: &mut T,
+         seg_head: &mut [u16; N],
+         seg_tail: &mut [u16; N],
+         seg_tail_len: &mut [u16; N],
+@@ -1536,7 +1565,7 @@ impl Arena {
+                 }
+                 let mut tpage = seg_tail[part];
+                 let mut tlen = usize::from(seg_tail_len[part]);
+-                if tpage == NONE_PAGE || tlen == PAGE_CODES {
++                if tpage == NONE_PAGE || tlen == T::CODES {
+                     if num_pages >= max_pages {
+                         return None;
+                     }
+@@ -1552,14 +1581,11 @@ impl Arena {
+                     tpage = p;
+                     tlen = 0;
+                 }
+-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
++                let to = out.codes(tpage, tlen, len);
+                 if len == QUANTUM {
+-                    write_u16_quantum32_fast(
+-                        (&mut out[base..base + 64]).try_into().unwrap(),
+-                        &batch[lane],
+-                    );
++                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
+                 } else {
+-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
++                    write_u16_slice_le(to, &batch[lane][..len]);
+                 }
+                 seg_tail_len[part] = (tlen + len) as u16;
+ 
+@@ -1603,15 +1629,14 @@ impl Arena {
+     #[cfg(feature = "chase-wide-const-bits")]
+     #[inline(never)]
+     #[allow(clippy::too_many_arguments)]
+-    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize>(
++    unsafe fn run_out_u16_const_bits<const BITS: u32, const L: usize, T: Tape>(
+         &mut self,
+         links: &[u32],
+         initial: &[u32; N],
+         root: u32,
+         stop: u32,
+-        n: usize,
+         max_pages: usize,
+-        out: &mut [u8],
++        out: &mut T,
+         seg_head: &mut [u16; N],
+         seg_tail: &mut [u16; N],
+         seg_tail_len: &mut [u16; N],
+@@ -1665,7 +1690,7 @@ impl Arena {
+                 }
+                 let mut tpage = seg_tail[part];
+                 let mut tlen = usize::from(seg_tail_len[part]);
+-                if tpage == NONE_PAGE || tlen == PAGE_CODES {
++                if tpage == NONE_PAGE || tlen == T::CODES {
+                     if num_pages >= max_pages {
+                         return None;
+                     }
+@@ -1681,14 +1706,11 @@ impl Arena {
+                     tpage = p;
+                     tlen = 0;
+                 }
+-                let base = page_start(n, tpage, U16_PAGE_BYTES) + tlen * 2;
++                let to = out.codes(tpage, tlen, len);
+                 if len == QUANTUM {
+-                    write_u16_quantum32_fast(
+-                        (&mut out[base..base + 64]).try_into().unwrap(),
+-                        &batch[lane],
+-                    );
++                    write_u16_quantum32_fast(to.try_into().unwrap(), &batch[lane]);
+                 } else {
+-                    write_u16_slice_le(&mut out[base..base + len * 2], &batch[lane][..len]);
++                    write_u16_slice_le(to, &batch[lane][..len]);
+                 }
+                 seg_tail_len[part] = (tlen + len) as u16;
+ 
+@@ -2153,19 +2175,41 @@ mod const_bits_chase_tests {
+         let r = unsafe {
+             if konst {
+                 match bits {
+-                    17 => arena.run_out_u16_const_bits::<17, 12>(
+-                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
++                    17 => arena.run_out_u16_const_bits::<17, 12, _>(
++                        &links,
++                        &initial,
++                        root,
++                        stop,
++                        max_pages,
++                        &mut Back { out: &mut out, n },
++                        &mut sh,
++                        &mut st,
+                         &mut sl,
+                     ),
+-                    18 => arena.run_out_u16_const_bits::<18, 12>(
+-                        &links, &initial, root, stop, n, max_pages, &mut out, &mut sh, &mut st,
++                    18 => arena.run_out_u16_const_bits::<18, 12, _>(
++                        &links,
++                        &initial,
++                        root,
++                        stop,
++                        max_pages,
++                        &mut Back { out: &mut out, n },
++                        &mut sh,
++                        &mut st,
+                         &mut sl,
+                     ),
+                     _ => unreachable!(),
+                 }
+             } else {
+                 arena.run_out_u16_v2_fast(
+-                    &links, &initial, root, bits, stop, n, max_pages, &mut out, &mut sh, &mut st,
++                    &links,
++                    &initial,
++                    root,
++                    bits,
++                    stop,
++                    max_pages,
++                    &mut Back { out: &mut out, n },
++                    &mut sh,
++                    &mut st,
+                     &mut sl,
+                 )
+             }
+diff --git a/src/open/out_tail_tour/program.rs b/src/open/out_tail_tour/program.rs
+index 6e9db93..8d99aec 100644
+--- a/src/open/out_tail_tour/program.rs
++++ b/src/open/out_tail_tour/program.rs
+@@ -7,11 +7,17 @@ use super::super::long_word;
+ use super::super::{interval_rle, Kernel};
+ #[cfg(any(test, not(feature = "spell-inline-long")))]
+ use super::LONG;
+-use super::{page_start, Arena, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES};
++use super::{
++    page_start, Arena, Back, Tape, FRAME_CODES, INLINE, N, NONE_PAGE, PAGE_CODES, U16_PAGE_BYTES,
++};
++use crate::open::outq::{Chunks, PrefixQueues};
+ use crate::{crc, Kernels};
+ 
+ const TILE: usize = 32 << 10;
+ 
++/// A page of codes in a storage of its own
++type Frame = [u8; 2 * FRAME_CODES];
++
+ /// Route witnesses for tests: programs accepted, and a switch that refuses every capture so a
+ /// test can prove the public route really reaches (and depends on) this path.
+ #[cfg(test)]
+@@ -29,6 +35,8 @@ pub(crate) mod witness {
+ #[derive(Default)]
+ pub(crate) struct Program {
+     pub(crate) len: usize,
++    /// the pages are frames, `next_page.len()` of them, and not in the scratch buffer
++    framed: bool,
+     arena: Arena,
+     // Each descriptor is a segment in final order. The page links already
+     // exist. Keeping the first, last and tail count avoids a page rescan.
+@@ -55,7 +63,78 @@ impl Program {
+         root: u32,
+         bits: u32,
+         scratch: &mut Vec<u8>,
+-        queues: Option<super::super::outq::PrefixQueues<'_>>,
++        queues: Option<PrefixQueues<'_, [u8]>>,
++    ) -> Option<usize> {
++        let pages = m / PAGE_CODES + N + 2;
++        if pages >= usize::from(NONE_PAGE) || pages * U16_PAGE_BYTES > n {
++            return None;
++        }
++        let end = Self::edit::<ORDERED, [u8]>(o, n, m, root, bits, queues)?;
++        self.tape_back(o, n, m, root, bits, end, scratch)
++    }
++
++    /// The frames a capture of `m` codes can need: the full ones and one a segment
++    pub(crate) fn pages(m: usize) -> usize {
++        m / FRAME_CODES + N + 2
++    }
++
++    /// The frames that hold the job's codes, the first so many of those given to `capture_in`
++    pub(crate) fn framed(&self) -> usize {
++        if self.framed && self.len != 0 {
++            self.arena.next_page.len()
++        } else {
++            0
++        }
++    }
++
++    /// `capture`'s second half
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn tape_back(
++        &mut self,
++        o: &mut Kernel,
++        n: usize,
++        m: usize,
++        root: u32,
++        bits: u32,
++        end: usize,
++        scratch: &mut Vec<u8>,
++    ) -> Option<usize> {
++        let pages = m / PAGE_CODES + N + 2;
++        if pages >= usize::from(NONE_PAGE) || pages * U16_PAGE_BYTES > n {
++            return None;
++        }
++        self.tape(o, m, bits, end, |p, links, stop| {
++            p.record(links, root, bits, stop, n, pages, scratch)
++        })
++    }
++
++    /// `capture`'s second half with each page of codes in a frame of its own. `end` is from `edit`.
++    #[allow(clippy::too_many_arguments)]
++    pub(in crate::open) fn tape_in(
++        &mut self,
++        o: &mut Kernel,
++        m: usize,
++        root: u32,
++        bits: u32,
++        end: usize,
++        frames: &mut [&mut Frame],
++    ) -> Option<usize> {
++        let pages = frames.len().min(usize::from(NONE_PAGE));
++        self.tape(o, m, bits, end, |p, links, stop| {
++            p.framed = true;
++            p.follow(links, root, bits, stop, pages, &mut { frames })
++        })
++    }
++
++    /// `capture`'s first half: the job's length once its dictionary is edited. After it the block's
++    /// queues are not read again.
++    pub(in crate::open) fn edit<const ORDERED: bool, Q: Chunks + ?Sized>(
++        o: &mut Kernel,
++        n: usize,
++        m: usize,
++        root: u32,
++        bits: u32,
++        queues: Option<PrefixQueues<'_, Q>>,
+     ) -> Option<usize> {
+         #[cfg(test)]
+         if witness::BYPASS.load(std::sync::atomic::Ordering::Relaxed) {
+@@ -64,17 +143,13 @@ impl Program {
+         if m < N || m > n || n > 900_000 || root as usize >= m || !(1..=20).contains(&bits) {
+             return None;
+         }
+-        let pages = m / PAGE_CODES + N + 2;
+         let stop = (u32::MAX >> bits).min(u16::MAX as u32);
+-        if m > (1usize << bits)
+-            || pages >= usize::from(NONE_PAGE)
+-            || pages * U16_PAGE_BYTES > n
+-            || o.lens.len() > stop as usize
+-        {
++        if m > (1usize << bits) || o.lens.len() > stop as usize {
+             return None;
+         }
+         let (codes, spelled) = (o.lens.len(), o.spelling.len());
+-        let Some(end) = interval_rle::edited_length::<ORDERED>(o, n, m, root, bits, queues) else {
++        let Some(end) = interval_rle::edited_length::<ORDERED, Q>(o, n, m, root, bits, queues)
++        else {
+             // a refusal leaves the dictionary as it found it (the documented postcondition)
+             debug_assert_eq!((o.lens.len(), o.spelling.len()), (codes, spelled));
+             return None;
+@@ -82,7 +157,19 @@ impl Program {
+         if end == 0 || end > 2 * n || o.lens.len() > stop as usize {
+             return None;
+         }
+-        self.record(&mut o.edges[..m], root, bits, stop, n, pages, scratch)?;
++        Some(end)
++    }
++
++    fn tape(
++        &mut self,
++        o: &mut Kernel,
++        m: usize,
++        bits: u32,
++        end: usize,
++        record: impl FnOnce(&mut Self, &mut [u32], u32) -> Option<()>,
++    ) -> Option<usize> {
++        let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++        record(self, &mut o.edges[..m], stop)?;
+         // Reuse the previous job's vector allocations in this decoder.
+         std::mem::swap(&mut self.slots, &mut o.inline16);
+         std::mem::swap(&mut self.widths, &mut o.lens);
+@@ -107,69 +194,116 @@ impl Program {
+         max_pages: usize,
+         scratch: &mut Vec<u8>,
+     ) -> Option<()> {
+-        self.segments.clear();
++        self.framed = false;
+         // Only the ordered page tape crosses the queue. The endpoints and
+         // out-queues remain in the decoder's own n-byte work area. The
+         // page origin can be anywhere if writer and reader agree.
+         let bytes = max_pages.checked_mul(U16_PAGE_BYTES)?;
+         if bytes > n {
++            self.segments.clear();
+             return None;
+         }
+         if scratch.len() < bytes {
+             scratch.reserve_exact(bytes - scratch.len());
+             scratch.resize(bytes, 0);
+         }
+-        let end = scratch.len();
++        let n = scratch.len();
++        self.follow(
++            links,
++            root,
++            bits,
++            stop,
++            max_pages,
++            &mut Back { out: scratch, n },
++        )
++    }
++
++    fn follow(
++        &mut self,
++        links: &mut [u32],
++        root: u32,
++        bits: u32,
++        stop: u32,
++        max_pages: usize,
++        tape: &mut impl Tape,
++    ) -> Option<()> {
++        self.segments.clear();
+         let (path, _, head, tail, used) = self
+             .arena
+-            .chase_pages(links, root, bits, stop, end, max_pages, scratch)?;
++            .chase_pages(links, root, bits, stop, max_pages, tape)?;
+         self.segments
+             .extend(path.map(|s| (head[s], tail[s], used[s])));
+         Some(())
+     }
+ 
+     pub(crate) fn finish(&self, scratch: &[u8], dst: &mut [u8], kernels: Kernels) -> Option<u32> {
+-        if self.len != dst.len() {
++        if self.len != dst.len() || self.framed {
+             return None;
+         }
+         self.emit(scratch, dst, kernels)
+     }
+ 
++    /// `finish` for a job captured in `frames`
++    pub(crate) fn finish_in(
++        &self,
++        frames: &[&mut Frame],
++        dst: &mut [u8],
++        kernels: Kernels,
++    ) -> Option<u32> {
++        if self.len != dst.len() || !self.framed {
++            return None;
++        }
++        let page = |p: u16, words: usize| frames.get(usize::from(p))?.get(..words * 2);
++        self.emit_pages(FRAME_CODES, page, dst, kernels)
++    }
++
++    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++        let page = |p: u16, words: usize| {
++            let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
++            scratch.get(start..start + words * 2)
++        };
++        self.emit_pages(PAGE_CODES, page, dst, k)
++    }
++
+     /// Spells each page directly in the assigned interval. The CRC is
+     /// folded over each completed 32 KiB tile while it is still hot.
+     #[inline(never)]
+-    fn emit(&self, scratch: &[u8], dst: &mut [u8], k: Kernels) -> Option<u32> {
++    fn emit_pages<'s>(
++        &self,
++        full: usize,
++        page: impl Fn(u16, usize) -> Option<&'s [u8]>,
++        dst: &mut [u8],
++        k: Kernels,
++    ) -> Option<u32> {
+         let mut d = 0;
+         let mut at = 0;
+         let mut sum = !0;
+         for &(first, last, count) in &self.segments {
+             let mut p = first;
+             loop {
+-                let words = if p == last {
+-                    count as usize
+-                } else {
+-                    PAGE_CODES
+-                };
+-                let start = page_start(scratch.len(), p, U16_PAGE_BYTES);
+-                let raw = scratch.get(start..start + words * 2)?;
+-                #[cfg(feature = "spell-inline-long")]
+-                {
+-                    d += super::spell_program_page(
+-                        raw,
+-                        dst.get_mut(d..)?,
+-                        &self.slots,
+-                        &self.widths,
+-                        &self.long,
+-                        k.avx2,
+-                    )?;
+-                }
+-                #[cfg(not(feature = "spell-inline-long"))]
+-                {
+-                    d += self.spell(raw, dst.get_mut(d..)?)?;
+-                }
+-                if d - at >= TILE {
+-                    sum = crc::update_with(sum, &dst[at..d], k);
+-                    at = d;
++                let words = if p == last { count as usize } else { full };
++                // (in parts of one size whatever a page holds: near the job's end a part that might
++                // not fit is spelled with care, and a checksum tile ends with a part)
++                for raw in page(p, words)?.chunks(U16_PAGE_BYTES) {
++                    #[cfg(feature = "spell-inline-long")]
++                    {
++                        d += super::spell_program_page(
++                            raw,
++                            dst.get_mut(d..)?,
++                            &self.slots,
++                            &self.widths,
++                            &self.long,
++                            k.avx2,
++                        )?;
++                    }
++                    #[cfg(not(feature = "spell-inline-long"))]
++                    {
++                        d += self.spell(raw, dst.get_mut(d..)?)?;
++                    }
++                    if d - at >= TILE {
++                        sum = crc::update_with(sum, &dst[at..d], k);
++                        at = d;
++                    }
+                 }
+                 if p == last {
+                     break;
+diff --git a/src/open/out_tail_tour/program/checks.rs b/src/open/out_tail_tour/program/checks.rs
+index 65fe0b4..dfd04a1 100644
+--- a/src/open/out_tail_tour/program/checks.rs
++++ b/src/open/out_tail_tour/program/checks.rs
+@@ -112,6 +112,51 @@ fn disjoint_page_order_and_overflow_tile() {
+     }
+ }
+ 
++#[test]
++fn miri_codes_in_frames_finish_like_codes_in_one_buffer() {
++    let m = if cfg!(miri) { 2000 } else { 40_000 };
++    let bits = usize::BITS - (m - 1usize).leading_zeros();
++    let stop = (u32::MAX >> bits).min(u16::MAX as u32);
++    let mut p = fixture();
++    let mut slab = vec![0xa5u8; Program::pages(m) * 2 * FRAME_CODES];
++    let mut frames: Vec<&mut Frame> = slab
++        .chunks_exact_mut(2 * FRAME_CODES)
++        .rev()
++        .map(|f| f.try_into().unwrap())
++        .collect();
++    for root in [0, 13, m as u32 - 1] {
++        let links: Vec<u32> = (0..m)
++            .map(|i| (((i % 251) << bits) | ((i + 1) % m)) as u32)
++            .collect();
++        let (n, pages) = (900_000, m / PAGE_CODES + N + 2);
++        let (mut a, mut b, mut scratch) = (links.clone(), links.clone(), Vec::new());
++        let k = Kernels::scalar();
++        p.len = m;
++        p.record(&mut a, root, bits, stop, n, pages, &mut scratch)
++            .unwrap();
++        assert_eq!((p.framed(), a), (0, links.clone()));
++        let mut want = vec![0; m];
++        let sum = p.finish(&scratch, &mut want, k);
++        assert!(sum.is_some());
++        assert_eq!(p.finish_in(&frames, &mut want, k), None);
++        let most = frames.len();
++        // too few frames, then enough: the links are whole after either
++        for lent in [N - 1, most] {
++            p.framed = true;
++            let got = p.follow(&mut b, root, bits, stop, lent, &mut &mut frames[..lent]);
++            assert_eq!(got.is_some(), lent == most);
++            assert_eq!(b, links);
++        }
++        let mut out = vec![0; m];
++        assert!(p.framed() >= N && p.framed() <= most);
++        assert_eq!(p.finish_in(&frames[..p.framed()], &mut out, k), sum);
++        assert_eq!(out, want);
++        assert_eq!(p.finish_in(&frames[..1], &mut out, k), None);
++        assert_eq!(p.finish(&scratch, &mut out, k), None);
++        p.framed = false;
++    }
++}
++
+ #[test]
+ fn miri_reject_a_disconnected_primary_cycle() {
+     let mut p = Program::default();
+diff --git a/src/open/outq.rs b/src/open/outq.rs
+index f2be5af..7e6e993 100644
+--- a/src/open/outq.rs
++++ b/src/open/outq.rs
+@@ -44,6 +44,28 @@ pub(crate) const EPOCH: u32 = 1 << 16;
+ /// enabled: folds `tail < in_out` into the single `f.wrapping_add(w) <= C` check on the fast path
+ const OVF_BIT: u32 = 1 << 31;
+ 
++/// Where the chunks lie: in one buffer, or each in a frame of its own
++pub(crate) trait Chunks {
++    /// `len` bytes of chunk `id`, `at` bytes in, for chunks `size` bytes apart
++    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8];
++}
++
++impl Chunks for [u8] {
++    #[inline(always)]
++    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8] {
++        let base = id as usize * size + at;
++        &self[base..base + len]
++    }
++}
++
++impl Chunks for [&mut [u8; 2 * STRIDE]] {
++    #[inline(always)]
++    fn part(&self, id: u32, size: usize, at: usize, len: usize) -> &[u8] {
++        debug_assert_eq!(size, 2 * STRIDE);
++        &self[id as usize][at..at + len]
++    }
++}
++
+ /// The queues' state kept between blocks: the chunks' links, the overflow chunks and the
+ /// epochs' cuts (on the admitted blocks, a few KiB in all)
+ #[derive(Default)]
+@@ -120,13 +142,19 @@ impl RankQueues {
+ 
+     /// (test only) byte `a`'s `len` ranks, read through the shipped cursor
+     #[cfg(test)]
+-    pub(crate) fn ranks(&self, out: &[u8], a: usize, len: usize) -> Vec<u32> {
++    pub(crate) fn ranks<Q: Chunks + ?Sized>(&self, out: &Q, a: usize, len: usize) -> Vec<u32> {
+         let mut v = vec![0; len];
+         let h = self.heads.as_ref().expect("finished");
+-        ReaderOf::<CHUNK, STRIDE>::new(out, &self.spill, h, a).wire(&mut v, 0);
++        ReaderOf::<CHUNK, STRIDE, _>::new(out, &self.spill, h, a).wire(&mut v, 0);
+         v
+     }
+ 
++    /// The chunks the block's ranks fill, from the first
++    #[cfg(feature = "out-scratch-flat")]
++    pub(crate) fn chunks(&self) -> usize {
++        self.heads.as_ref().map_or(0, |h| h.used_chunks as usize)
++    }
++
+     pub(crate) fn finish(&mut self, heads: [u32; 256], in_out: u32, chunks: u32, cuts: usize) {
+         self.spill.cuts.truncate(cuts);
+         self.heads = Some(Heads {
+@@ -603,8 +631,8 @@ struct CursorState<'a> {
+ }
+ 
+ #[inline(always)]
+-fn cursor_init<'a, const C: usize, const STRIDE: usize>(
+-    out: &'a [u8],
++fn cursor_init<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
++    out: &'a Q,
+     spill: &'a Spill,
+     heads: &Heads,
+     a: usize,
+@@ -630,8 +658,7 @@ fn cursor_init<'a, const C: usize, const STRIDE: usize>(
+     }
+     let take = C.min(cur_cut as usize);
+     let chunk: &'a [u8] = if id < heads.in_out {
+-        let base = id as usize * bytes;
+-        &out[base..base + 2 * take]
++        out.part(id, bytes, 0, 2 * take)
+     } else {
+         let base = (id - heads.in_out) as usize * bytes;
+         &spill.ovf[base..base + 2 * take]
+@@ -650,8 +677,8 @@ fn cursor_init<'a, const C: usize, const STRIDE: usize>(
+ #[cold]
+ #[inline(never)]
+ #[allow(clippy::too_many_arguments)]
+-fn cursor_refill<'a, const C: usize, const STRIDE: usize>(
+-    out: &'a [u8],
++fn cursor_refill<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
++    out: &'a Q,
+     spill: &'a Spill,
+     in_out: u32,
+     a: usize,
+@@ -672,8 +699,7 @@ fn cursor_refill<'a, const C: usize, const STRIDE: usize>(
+     }
+     let take = (C - at).min((cut - read) as usize);
+     let chunk: &'a [u8] = if id < in_out {
+-        let base = id as usize * bytes + 2 * at;
+-        &out[base..base + 2 * take]
++        out.part(id, bytes, 2 * at, 2 * take)
+     } else {
+         let base = (id - in_out) as usize * bytes + 2 * at;
+         &spill.ovf[base..base + 2 * take]
+@@ -953,7 +979,7 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
+ ) -> (CursorState<'a>, usize, EpochSlice<'e>) {
+     while left > 0 {
+         if st.cur.is_empty() {
+-            st = cursor_refill::<C, STRIDE>(
++            st = cursor_refill::<C, STRIDE, _>(
+                 out,
+                 spill,
+                 in_out,
+@@ -1003,8 +1029,8 @@ fn wire_xor_slow<'a, 'e, const C: usize, const STRIDE: usize>(
+ 
+ #[cold]
+ #[inline(never)]
+-fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize>(
+-    out: &'a [u8],
++fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized>(
++    out: &'a Q,
+     spill: &'a Spill,
+     in_out: u32,
+     a: usize,
+@@ -1014,7 +1040,7 @@ fn wire_fwd_slow<'a, const C: usize, const STRIDE: usize>(
+ ) -> CursorState<'a> {
+     while !dst.is_empty() {
+         if st.cur.is_empty() {
+-            st = cursor_refill::<C, STRIDE>(
++            st = cursor_refill::<C, STRIDE, _>(
+                 out,
+                 spill,
+                 in_out,
+@@ -1048,7 +1074,7 @@ impl<'a, 'e, const C: usize, const STRIDE: usize> XorReaderOf<'a, 'e, C, STRIDE>
+         mark: u32,
+         mark_byte: u8,
+     ) -> Self {
+-        let st = cursor_init::<C, STRIDE>(out, spill, heads, a);
++        let st = cursor_init::<C, STRIDE, _>(out, spill, heads, a);
+         let ep_off = (st.epoch as usize) << 16;
+         let ep = epoch_slice(cells, ep_off);
+         XorReaderOf {
+@@ -1125,8 +1151,11 @@ impl<'a, 'e, const C: usize, const STRIDE: usize> XorReaderOf<'a, 'e, C, STRIDE>
+ }
+ 
+ /// A byte's queue read in order for forward wiring, holding a register-resident chunk cursor.
+-pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
+-    out: &'a [u8],
++pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK, Q = [u8]>
++where
++    Q: Chunks + ?Sized,
++{
++    out: &'a Q,
+     spill: &'a Spill,
+     in_out: u32,
+     a: usize,
+@@ -1137,16 +1166,16 @@ pub(super) struct ReaderOf<'a, const C: usize, const STRIDE: usize = CHUNK> {
+ #[cfg(test)]
+ pub(super) type Reader<'a> = ReaderOf<'a, CHUNK, STRIDE>;
+ 
+-impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
++impl<'a, const C: usize, const STRIDE: usize, Q: Chunks + ?Sized> ReaderOf<'a, C, STRIDE, Q> {
+     /// Byte `a`'s queue, from its first rank
+     #[inline(always)]
+-    pub(super) fn new(out: &'a [u8], spill: &'a Spill, heads: &Heads, a: usize) -> Self {
++    pub(super) fn new(out: &'a Q, spill: &'a Spill, heads: &Heads, a: usize) -> Self {
+         ReaderOf {
+             out,
+             spill,
+             in_out: heads.in_out,
+             a,
+-            st: cursor_init::<C, STRIDE>(out, spill, heads, a),
++            st: cursor_init::<C, STRIDE, _>(out, spill, heads, a),
+         }
+     }
+ 
+@@ -1159,7 +1188,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
+             self.st.cur = rest;
+             fill_fwd_overlap(dst, src, pack | (self.st.epoch << 16));
+         } else {
+-            self.st = wire_fwd_slow::<C, STRIDE>(
++            self.st = wire_fwd_slow::<C, STRIDE, _>(
+                 self.out,
+                 self.spill,
+                 self.in_out,
+@@ -1191,7 +1220,7 @@ impl<'a, const C: usize, const STRIDE: usize> ReaderOf<'a, C, STRIDE> {
+             self.st.cur = &cur[bytes_need..];
+             fast(edges, cur, pack | (self.st.epoch << 16));
+         } else {
+-            self.st = wire_fwd_slow::<C, STRIDE>(
++            self.st = wire_fwd_slow::<C, STRIDE, _>(
+                 self.out,
+                 self.spill,
+                 self.in_out,
+@@ -1444,15 +1473,15 @@ mod tests {
+ // Borrow the already complete rank queues. Only the direct front passes
+ // this view, before any write to the used-chunk prefix of the work area.
+ #[derive(Clone, Copy)]
+-pub(super) struct PrefixQueues<'a> {
+-    pub(super) out: &'a [u8],
++pub(super) struct PrefixQueues<'a, Q: ?Sized> {
++    pub(super) out: &'a Q,
+     pub(super) spill: &'a Spill,
+     pub(super) heads: &'a Heads,
+     pub(super) thin: &'a [u32; 256],
+ }
+ 
+ #[forbid(unsafe_code)]
+-impl PrefixQueues<'_> {
++impl<Q: Chunks + ?Sized> PrefixQueues<'_, Q> {
+     // Each callback sees exactly one nonempty portion of a physical
+     // chunk within a single relevant epoch. True ends this byte's search.
+     #[inline(always)]
+@@ -1492,8 +1521,8 @@ impl PrefixQueues<'_> {
+                 // The direct front refuses before taking an overflow chunk.
+                 // In particular id is always a physical, in-buffer index.
+                 debug_assert!(id < self.heads.in_out as usize);
+-                let start = 2 * (id * STRIDE + offset);
+-                if test(&self.out[start..start + 2 * n], (epoch as u32) << 16)? {
++                let part = self.out.part(id as u32, 2 * STRIDE, 2 * offset, 2 * n);
++                if test(part, (epoch as u32) << 16)? {
+                     return Some(());
+                 }
+                 read += n;
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+index cefdb6a..69cdd99 100644
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -8,6 +8,8 @@
+ //! stream marker, level, block CRC and combined CRC. Otherwise the caller
+ //! discards this destination and uses the production decoder.
+ 
++use frames::{Frame, Frames, Slab};
++
+ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+ use crate::bits::Bits;
+ use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
+@@ -17,6 +19,7 @@ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+ use std::mem;
+ use std::panic::{catch_unwind, AssertUnwindSafe};
++use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
+ use std::sync::{Condvar, Mutex};
+ 
+ /// Use the ten physical cores of the target at most, including the
+@@ -77,7 +80,12 @@ fn candidates(data: &[u8], workers: usize) -> Option<Vec<u64>> {
+ }
+ 
+ #[derive(Default)]
+-struct Buffer {
++struct Buffer<'f> {
++    /// `program`'s codes, where it has `framed()` pages
++    #[cfg(feature = "out-scratch-flat")]
++    tape: Vec<&'f mut Frame>,
++    #[cfg(not(feature = "out-scratch-flat"))]
++    tape: std::marker::PhantomData<&'f mut Frame>,
+     #[cfg(feature = "out-scratch-flat")]
+     program: Option<Box<crate::open::Program>>,
+     pre: Vec<u8>,
+@@ -93,14 +101,203 @@ struct Plan {
+     crc: u32,
+ }
+ 
++/// Buffers a stage fills and a later stage of the same block empties, shared by the call's workers.
++/// A block holds one of each kind from the first write to the last read. The one returned last is
++/// lent next: its lines are the likeliest to be in the shared cache still, and nothing in it is read.
++/// The rank queues and the codes, whose sizes vary most, are in `frames` instead.
++#[cfg_attr(
++    not(all(feature = "front-ranks", target_arch = "x86_64")),
++    allow(dead_code)
++)]
++pub(crate) struct Shelf<'f> {
++    symbols: Mutex<Vec<Vec<u8>>>,
++    /// the queues of a block whose front leaves run records
++    queues: Mutex<Vec<Vec<u8>>>,
++    strips: Mutex<Vec<Vec<u32>>>,
++    links: Mutex<Vec<Vec<u32>>>,
++    words: Mutex<Vec<Vec<u8>>>,
++    frames: Frames<'f>,
++    /// A block has needed its symbols again. No other returns them before it is planned.
++    refused: AtomicBool,
++    /// Tests: no block gets frames for its codes
++    #[cfg(test)]
++    untaped: bool,
++}
++
++/// What a worker holds of the shelf between the front and the capture of a block
++#[derive(Default)]
++#[cfg_attr(
++    not(all(feature = "front-ranks", target_arch = "x86_64")),
++    allow(dead_code)
++)]
++pub(crate) struct Lent<'f> {
++    /// the frames of the block's queues
++    pub(crate) used: Vec<&'f mut Frame>,
++    /// frames kept from block to block, most never written: what a block needs past those lent
++    spare: Vec<&'f mut Frame>,
++    /// where the block's words are first spelled
++    pub(crate) words: Vec<u8>,
++    /// the last block's literals, and the frames its queues filled
++    last: (usize, usize),
++    /// the frames of a tape that had been written before
++    warm: usize,
++}
++
++/// Bytes of `Lent::words`: all that a word's 19-bit place reaches, and the room past it that the
++/// speller keeps
++const WORDS: usize = (1 << 19) + 32;
++
++/// The frames a call can use: the queues of a full block for every worker, and the codes of as many
++/// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
++/// a worker holds frames it has not filled, some blocks come up short and take the older buffers.
++fn frames_for(workers: usize, blocks: usize) -> usize {
++    let queues = (900_000 + 16) / frames::BYTES + 257;
++    let codes = 900_000 * 27 / 100 / (frames::BYTES / 2) + 98;
++    workers * queues + blocks.min(workers * (WINDOW_PER_WORKER + 1)) * codes
++}
++
++/// Fill an empty `own` from the shelf, or leave it empty to be allocated by its first writer.
++fn borrow<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>) {
++    if own.capacity() == 0 {
++        if let Some(v) = shelf.lock().unwrap_or_else(|e| e.into_inner()).pop() {
++            *own = v;
++        }
++    }
++}
++
++fn give<T>(shelf: &Mutex<Vec<Vec<T>>>, own: &mut Vec<T>) {
++    if own.capacity() != 0 {
++        let v = mem::take(own);
++        shelf.lock().unwrap_or_else(|e| e.into_inner()).push(v);
++    }
++}
++
++#[cfg_attr(
++    not(all(feature = "front-ranks", target_arch = "x86_64")),
++    allow(dead_code)
++)]
++impl<'f> Shelf<'f> {
++    fn new(frames: Frames<'f>) -> Self {
++        Shelf {
++            symbols: Mutex::default(),
++            queues: Mutex::default(),
++            strips: Mutex::default(),
++            links: Mutex::default(),
++            words: Mutex::default(),
++            frames,
++            refused: AtomicBool::new(false),
++            #[cfg(test)]
++            untaped: UNTAPED.with(|u| u.get()),
++        }
++    }
++
++    /// Before a block is read
++    fn read(&self, syms: &mut SymBuf) {
++        borrow(&self.symbols, &mut syms.bytes);
++    }
++
++    /// Once the front has queued the block's ranks. `false` where the symbols stay with it.
++    fn queued(&self, syms: &mut SymBuf) -> bool {
++        // (no other data depends on the flag: read late, it costs one more block a second reading)
++        if self.refused.load(Relaxed) {
++            return false;
++        }
++        give(&self.symbols, &mut syms.bytes);
++        true
++    }
++
++    /// Before the front queues a block's ranks: `most` frames, or `None` where the call is short.
++    ///
++    /// A block's frames follow its literals: on Wikidata one for every 576, and some 60 for the
++    /// chunks its bytes leave part filled. The count is within 32 of the last block's, corrected for
++    /// the literals between them, 19 times in 20. A frame too few takes a page never written.
++    fn front<'l>(
++        &self,
++        lent: &'l mut Lent<'f>,
++        literals: usize,
++        most: usize,
++    ) -> Option<[&'l mut [&'f mut Frame]; 2]> {
++        let (was, filled) = lent.last;
++        let likely = (filled + 32 + literals / 576).saturating_sub(was / 576);
++        lent.last.0 = literals;
++        self.frames
++            .swap(
++                &mut Vec::new(),
++                &mut lent.used,
++                &mut lent.spare,
++                likely,
++                most,
++            )
++            .then(|| [&mut lent.used[..], &mut lent.spare[..]])
++    }
++
++    /// Once it has queued them in the first `n`
++    fn fronted(&self, lent: &mut Lent<'f>, n: usize) {
++        self.frames.keep(&mut lent.used, &mut lent.spare, n);
++        lent.last.1 = n;
++    }
++
++    /// Before the links' first write
++    pub(crate) fn build(&self, links: &mut Vec<u32>) {
++        borrow(&self.links, links);
++    }
++
++    /// Once the strips are beside the links
++    pub(crate) fn seated(&self, strips: &mut Vec<u32>) {
++        give(&self.strips, strips);
++    }
++
++    /// Before the block's words are spelled
++    pub(crate) fn spell(&self, words: &mut Vec<u8>) {
++        borrow(&self.words, words);
++        if words.is_empty() {
++            *words = vec![0; WORDS];
++        }
++    }
++
++    /// Once the links are wired: the queues' frames for the `most` its codes can need, those of the
++    /// queues first. `false`, with none, where the call is short of them.
++    pub(crate) fn wired(
++        &self,
++        lent: &mut Lent<'f>,
++        tape: &mut Vec<&'f mut Frame>,
++        most: usize,
++    ) -> bool {
++        give(&self.words, &mut lent.words);
++        tape.clear();
++        #[cfg(test)]
++        if self.untaped {
++            // (as a swap that comes up short leaves the used ones)
++            self.frames.dead(&mut lent.used);
++            return false;
++        }
++        let all = self
++            .frames
++            .swap(&mut lent.used, tape, &mut lent.spare, most, most);
++        lent.warm = tape.len();
++        if all {
++            let from = lent.spare.len() - (most - tape.len());
++            tape.extend(lent.spare.drain(from..));
++        }
++        all
++    }
++
++    /// Once the codes are in the first `n`
++    pub(crate) fn taped(&self, lent: &mut Lent<'f>, tape: &mut Vec<&'f mut Frame>, n: usize) {
++        lent.spare.extend(tape.drain(lent.warm.max(n)..));
++        self.frames.keep(tape, &mut lent.spare, n);
++    }
++}
++
+ #[derive(Default)]
+-struct Decoder {
++struct Decoder<'f> {
+     scratch: Scratch<OpenCells>,
+     scan: ScanScratch,
+     syms: SymBuf,
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+     ranks: runs::ranks::Ranks,
++    lent: Lent<'f>,
+ }
+ 
+ /// Match the 64 MiB limit in stream::Scanner even for a Huffman table
+@@ -111,7 +308,7 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+     &data[..until.min(data.len())]
+ }
+ 
+-impl Decoder {
++impl<'f> Decoder<'f> {
+     /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+     /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+     /// The column path transfers its scratch allocation to the same buffer.
+@@ -120,23 +317,46 @@ impl Decoder {
+         data: &[u8],
+         bit: u64,
+         level: u32,
+-        buf: &mut Buffer,
++        buf: &mut Buffer<'f>,
+         k: Kernels,
++        shelf: &Shelf<'f>,
+     ) -> Option<Plan> {
+-        let mut br = Bits::at(item_window(data, bit), bit);
+-        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+-            &mut br,
+-            level,
+-            mem::take(&mut self.syms),
+-            &mut self.scan,
+-        )
+-        .ok()?
+-        else {
+-            return None;
++        let plan = self.plan_block(data, bit, level, buf, k, shelf);
++        // whatever the block's route left it holding
++        give(&shelf.symbols, &mut self.syms.bytes);
++        #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++        give(&shelf.strips, &mut self.ranks.strips);
++        shelf.frames.dead(&mut self.lent.used);
++        give(&shelf.words, &mut self.lent.words);
++        give(&shelf.queues, &mut self.scratch.rle);
++        give(&shelf.links, self.scratch.inverse.links());
++        plan
++    }
++
++    #[cfg_attr(
++        not(all(feature = "front-ranks", target_arch = "x86_64")),
++        allow(unused_mut)
++    )]
++    fn plan_block(
++        &mut self,
++        data: &[u8],
++        bit: u64,
++        level: u32,
++        buf: &mut Buffer<'f>,
++        k: Kernels,
++        shelf: &Shelf<'f>,
++    ) -> Option<Plan> {
++        let mut read = |mut syms: SymBuf| {
++            shelf.read(&mut syms);
++            let mut br = Bits::at(item_window(data, bit), bit);
++            let (CompactItem::Block(b), _) =
++                block::read_item_compact_with_scratch(&mut br, level, syms, &mut self.scan).ok()?
++            else {
++                return None;
++            };
++            (!br.overran()).then_some((b, br))
+         };
+-        if br.overran() {
+-            return None;
+-        }
++        let (mut b, mut br) = read(mem::take(&mut self.syms))?;
+         let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+@@ -147,16 +367,26 @@ impl Decoder {
+         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             if b.max_len >= 65_536 {
+-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
++                borrow(&shelf.strips, &mut self.ranks.strips);
++                let lent = &mut self.lent;
++                if let Some(n) =
++                    runs::ranks::try_front_in(&b, &mut self.ranks, k, |literals, most| {
++                        shelf.front(lent, literals, most)
++                    })
++                {
++                    shelf.fronted(&mut self.lent, self.ranks.queues.chunks());
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
++                        let away = shelf.queued(&mut b.syms);
+                         if let Some(len) = s.inverse.try_program_ranks(
+-                            &self.ranks,
++                            &mut self.ranks,
+                             n,
+-                            &mut s.rle,
++                            &mut self.lent,
++                            &mut buf.tape,
+                             &mut buf.pre,
+                             program,
+                             k,
++                            shelf,
+                         ) {
+                             self.syms = b.syms;
+                             return Some(Plan {
+@@ -166,9 +396,16 @@ impl Decoder {
+                                 crc: b.crc,
+                             });
+                         }
++                        if away {
++                            // Another block's by now. The same bits give the same symbols.
++                            shelf.refused.store(true, Relaxed);
++                            (b, br) = read(mem::take(&mut b.syms))?;
++                        }
+                     }
+                 }
+             }
++            // (small blocks too, so that every buffer lent has been through a full one's growth)
++            shelf.build(s.inverse.links());
+             let n = runs::front_compact(&b, &mut s.runs, k).ok()?;
+             if ptr as usize >= n {
+                 return None;
+@@ -176,6 +413,7 @@ impl Decoder {
+             #[cfg(feature = "out-scratch-flat")]
+             if n >= 65_536 {
+                 let program = buf.program.get_or_insert_with(Box::default);
++                borrow(&shelf.queues, &mut s.rle);
+                 if let Some(len) =
+                     s.inverse
+                         .try_program(&s.runs, n, ptr, &mut s.rle, &mut buf.pre, program, k)
+@@ -245,7 +483,7 @@ impl Decoder {
+ /// The width at which `Buffer::finish` writes a piece of at most as many bytes
+ const SHORT: usize = 32;
+ 
+-impl Buffer {
++impl Buffer<'_> {
+     fn finish(&self, dst: &mut [u8], k: Kernels) -> Option<u32> {
+         if let Some(sum) = self.settled_crc {
+             if self.pre.len() != dst.len() {
+@@ -257,6 +495,9 @@ impl Buffer {
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = &self.program {
+             if prog.len != 0 {
++                if prog.framed() != 0 {
++                    return prog.finish_in(&self.tape, dst, k);
++                }
+                 return prog.finish(&self.pre, dst, k);
+             }
+         }
+@@ -314,12 +555,12 @@ impl Buffer {
+     }
+ }
+ 
+-enum Work<'a> {
+-    Plan(usize, Buffer),
+-    Finish(Buffer, &'a mut [u8], u32),
++enum Work<'a, 'f> {
++    Plan(usize, Buffer<'f>),
++    Finish(Buffer<'f>, &'a mut [u8], u32),
+ }
+ 
+-struct State<'a> {
++struct State<'a, 'f> {
+     /// Candidate i is planned at most once, and exactly once on success.
+     next: usize,
+     /// Every earlier candidate has a unique, gapless destination from the
+@@ -327,20 +568,20 @@ struct State<'a> {
+     front: usize,
+     tail: &'a mut [u8],
+     plans: Vec<Option<Plan>>,
+-    pending: Vec<Option<Buffer>>,
+-    free: Vec<Buffer>,
++    pending: Vec<Option<Buffer<'f>>>,
++    free: Vec<Buffer<'f>>,
+     failed: bool,
+     /// Whole length required by the next unassigned block. Zero while running.
+     need: usize,
+ }
+ 
+-struct Pool<'a> {
+-    state: Mutex<State<'a>>,
++struct Pool<'a, 'f> {
++    state: Mutex<State<'a, 'f>>,
+     moved: Condvar,
+     window: usize,
+ }
+ 
+-impl<'a> Pool<'a> {
++impl<'a, 'f> Pool<'a, 'f> {
+     fn cancel(&self) {
+         self.state.lock().unwrap_or_else(|e| e.into_inner()).failed = true;
+         self.moved.notify_all();
+@@ -348,7 +589,7 @@ impl<'a> Pool<'a> {
+ 
+     /// A ready finish takes precedence. When a long inversion holds the
+     /// prefix, other workers can still plan up to a fixed window ahead.
+-    fn take(&self) -> Option<Work<'a>> {
++    fn take(&self) -> Option<Work<'a, 'f>> {
+         let mut st = self.state.lock().unwrap();
+         loop {
+             let i = st.front;
+@@ -384,12 +625,13 @@ impl<'a> Pool<'a> {
+         bits: &[u64],
+         levels: &[u32],
+         k: Kernels,
+-        decoder: &mut Decoder,
++        decoder: &mut Decoder<'f>,
++        shelf: &Shelf<'f>,
+     ) -> Option<()> {
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k, shelf)?;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -397,10 +639,13 @@ impl<'a> Pool<'a> {
+                         self.moved.notify_all();
+                     }
+                 }
+-                Work::Finish(buf, dst, stored) => {
++                #[cfg_attr(not(feature = "out-scratch-flat"), allow(unused_mut))]
++                Work::Finish(mut buf, dst, stored) => {
+                     if buf.finish(dst, k)? != stored {
+                         return None;
+                     }
++                    #[cfg(feature = "out-scratch-flat")]
++                    shelf.frames.dead(&mut buf.tape);
+                     self.state.lock().unwrap().free.push(buf);
+                 }
+             }
+@@ -457,7 +702,7 @@ fn valid(data: &[u8], bits: &[u64], plans: &[Option<Plan>]) -> bool {
+     !data.is_empty() && bit / 8 == data.len() as u64 && next == bits.len()
+ }
+ 
+-impl State<'static> {
++impl State<'static, '_> {
+     fn fresh(count: usize) -> Self {
+         State {
+             next: 0,
+@@ -472,10 +717,10 @@ impl State<'static> {
+     }
+ }
+ 
+-impl State<'_> {
++impl<'f> State<'_, 'f> {
+     /// Rebind only after an epoch has joined. Completed prefixes cannot
+     /// be referenced, and a pending block has no assigned destination.
+-    fn rebind(self, tail: &mut [u8]) -> State<'_> {
++    fn rebind(self, tail: &mut [u8]) -> State<'_, 'f> {
+         State {
+             next: self.next,
+             front: self.front,
+@@ -489,16 +734,17 @@ impl State<'_> {
+     }
+ }
+ 
+-struct Decode<'a> {
++struct Decode<'a, 'f> {
+     data: &'a [u8],
+     bits: &'a [u64],
+     levels: Vec<u32>,
+-    decoders: Vec<Decoder>,
++    decoders: Vec<Decoder<'f>>,
++    shelf: Shelf<'f>,
+     k: Kernels,
+ }
+ 
+-impl<'a> Decode<'a> {
+-    fn new(data: &'a [u8], bits: &'a [u64], workers: usize) -> Option<Self> {
++impl<'a, 'f> Decode<'a, 'f> {
++    fn new(data: &'a [u8], bits: &'a [u64], workers: usize, frames: Frames<'f>) -> Option<Self> {
+         if bits.len() > MAX_BLOCKS {
+             return None;
+         }
+@@ -518,22 +764,30 @@ impl<'a> Decode<'a> {
+             bits,
+             levels,
+             decoders: (0..workers).map(|_| Decoder::default()).collect(),
++            shelf: Shelf::new(frames),
+             k: Kernels::detect(),
+         })
+     }
+ 
+-    fn epoch<'b>(&mut self, state: State<'b>) -> Option<State<'b>> {
++    fn epoch<'b>(&mut self, state: State<'b, 'f>) -> Option<State<'b, 'f>> {
+         let pool = Pool {
+             state: Mutex::new(state),
+             moved: Condvar::new(),
+             window: self.decoders.len() * WINDOW_PER_WORKER,
+         };
+-        let run = |decoder: &mut Decoder| {
++        let run = |decoder: &mut Decoder<'f>| {
+             // Wake every waiter even when a speculative parse panics. No
+             // reference to the destination survives the enclosing scope.
+             if !matches!(
+                 catch_unwind(AssertUnwindSafe(|| {
+-                    pool.worker(self.data, self.bits, &self.levels, self.k, decoder)
++                    pool.worker(
++                        self.data,
++                        self.bits,
++                        &self.levels,
++                        self.k,
++                        decoder,
++                        &self.shelf,
++                    )
+                 })),
+                 Ok(Some(()))
+             ) {
+@@ -565,8 +819,29 @@ impl<'a> Decode<'a> {
+     }
+ }
+ 
++#[cfg(test)]
++thread_local! {
++    /// Tests: the frames of the calls made on this thread, if not `frames_for`
++    static FRAMES: std::cell::Cell<Option<usize>> = const { std::cell::Cell::new(None) };
++    /// Tests: whether those calls refuse every block frames for its codes, as no ordinary call does
++    static UNTAPED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
++}
++
++/// The frames' memory for a call. Made before what borrows it, so that it goes after.
++fn slab(workers: usize, blocks: usize) -> Slab {
++    #[cfg(test)]
++    if let Some(n) = FRAMES.with(|n| n.get()) {
++        return Slab::new(n);
++    }
++    Slab::new(frames_for(
++        workers.clamp(1, MAX_WORKERS).min(blocks.max(1)),
++        blocks,
++    ))
++}
++
+ fn place(data: &[u8], bits: &[u64], output: &mut [u8], workers: usize) -> Option<usize> {
+-    let mut decode = Decode::new(data, bits, workers)?;
++    let mut slab = slab(workers, bits.len());
++    let mut decode = Decode::new(data, bits, workers, slab.frames())?;
+     let size = output.len();
+     let st = decode.epoch(State::fresh(bits.len()).rebind(output))?;
+     (st.need == 0).then_some(size - st.tail.len())
+@@ -605,7 +880,8 @@ fn attempt(
+         .saturating_mul(24)
+         .min(bits.len().saturating_mul(PER_BLOCK))
+         .min(MAX_OUTPUT);
+-    let mut decode = Decode::new(data, &bits, workers)?;
++    let mut slab = slab(workers, bits.len());
++    let mut decode = Decode::new(data, &bits, workers, slab.frames())?;
+     let mut carry = State::fresh(bits.len());
+     let mut dst = Vec::new();
+     let mut at = 0;
+@@ -1013,5 +1289,6 @@ mod pooled_contiguous_tests {
+ }
+ 
+ pub(crate) mod budget;
++pub(crate) mod frames;
+ #[doc(hidden)]
+ pub use budget::decode_direct_within;
+diff --git a/src/placed/contiguous/budget.rs b/src/placed/contiguous/budget.rs
+index db4f203..bc41be1 100644
+--- a/src/placed/contiguous/budget.rs
++++ b/src/placed/contiguous/budget.rs
+@@ -112,7 +112,8 @@ fn attempt_with(
+ ) -> Option<(Vec<u8>, usize)> {
+     let workers = workers.clamp(1, MAX_WORKERS);
+     let bits = candidates(data, workers)?;
+-    let mut decode = Decode::new(data, &bits, 1)?;
++    let mut slab = slab(workers, bits.len());
++    let mut decode = Decode::new(data, &bits, 1, slab.frames())?;
+     let shape = budget(data, &bits, &decode.levels, workers)?;
+     let mut dst = first(shape.capacity.min(limit))?;
+     decode.decoders.resize_with(shape.workers, Decoder::default);
+@@ -194,7 +195,7 @@ fn grow_toward(
+     }
+ }
+ 
+-impl State<'_> {
++impl State<'_, '_> {
+     /// The bytes expected from the first unassigned block on: the exact lengths of the blocks
+     /// planned, and for each one not yet planned the longest of those
+     fn projected(&self) -> usize {
+@@ -299,7 +300,8 @@ fn guarded(data: &[u8], threads: usize) -> Result<(Vec<u8>, usize), Error> {
+ #[cfg(all(test, not(miri)))]
+ fn projected(data: &[u8], workers: usize) -> Option<(usize, usize, usize)> {
+     let bits = candidates(data, workers.clamp(1, MAX_WORKERS))?;
+-    let dec = Decode::new(data, &bits, 1)?;
++    let mut none = Slab::new(0);
++    let dec = Decode::new(data, &bits, 1, none.frames())?;
+     let v = budget(data, &bits, &dec.levels, workers)?;
+     Some((bits.len(), v.capacity, v.workers))
+ }
+diff --git a/src/placed/contiguous/budget/pooled_budget_tests.rs b/src/placed/contiguous/budget/pooled_budget_tests.rs
+index 93aa9ab..102db61 100644
+--- a/src/placed/contiguous/budget/pooled_budget_tests.rs
++++ b/src/placed/contiguous/budget/pooled_budget_tests.rs
+@@ -148,3 +148,70 @@ fn deterministic_differential_damage() {
+         parity(&damaged, 1 + i % 3, MAX_OUTPUT);
+     }
+ }
++
++/// Whatever number of frames a call has, none included, its output and its error are the same: with
++/// too few for all who ask, with buffers that hold frames across growth, and on damaged input.
++#[test]
++fn any_number_of_frames_gives_one_answer() {
++    use crate::placed::contiguous::FRAMES;
++    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
++    let good = one.repeat(3);
++    let raw = crate::decode(&good).unwrap();
++    let given = noise(64, 90125);
++    for (i, n) in [0, 1, 150, 300, 696, 700, 1100, 3000]
++        .into_iter()
++        .enumerate()
++    {
++        FRAMES.with(|f| f.set(Some(n)));
++        for w in [1, 3, 8] {
++            assert!(
++                attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
++                "{n} frames, {w}"
++            );
++            // a first reservation of one block: the destination grows with plans pending
++            let ((out, fell), epochs) =
++                epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
++            assert!(
++                out == raw && !fell && epochs > 1,
++                "{n} frames, {w}, {epochs} epochs"
++            );
++        }
++        for j in 0..8 {
++            let mut z = good.clone();
++            let k = (given[8 * i + j] as usize * 7919 + 40 * j) % z.len();
++            match j % 3 {
++                0 => z[k] ^= 4,
++                1 => z.truncate(k),
++                _ => z[k..].iter_mut().take(9).for_each(|b| *b = 0x5A),
++            }
++            parity(&z, 1 + j % 4, MAX_OUTPUT);
++        }
++    }
++    FRAMES.with(|f| f.set(None));
++}
++
++/// Blocks whose queues are in frames and whose codes get none: the codes go to the worker's own
++/// buffer, and the block is spelled before the worker reads another.
++#[test]
++fn codes_that_get_no_frames_give_one_answer() {
++    use crate::placed::contiguous::UNTAPED;
++    let one = include_bytes!("../../../open/out_tail_tour/program/fixtures/runs-185k.bz2");
++    let good = one.repeat(3);
++    let raw = crate::decode(&good).unwrap();
++    UNTAPED.with(|u| u.set(true));
++    for w in [1, 3, 8] {
++        assert!(
++            attempt_budget(&good, w, MAX_OUTPUT).unwrap().0 == raw,
++            "{w}"
++        );
++        let ((out, fell), epochs) =
++            epochs(|| decode_direct_within(&good, w, raw.len() / 5, MAX_OUTPUT).unwrap());
++        assert!(out == raw && !fell && epochs > 1, "{w}, {epochs} epochs");
++    }
++    for k in (300..good.len()).step_by(good.len() / 24) {
++        let mut z = good.clone();
++        z[k] ^= 4;
++        parity(&z, 3, MAX_OUTPUT);
++    }
++    UNTAPED.with(|u| u.set(false));
++}
+diff --git a/src/placed/contiguous/frames.rs b/src/placed/contiguous/frames.rs
+new file mode 100644
+index 0000000..3367407
+--- /dev/null
++++ b/src/placed/contiguous/frames.rs
+@@ -0,0 +1,189 @@
++//! 2 KiB frames that the workers of one call share, for a block's rank queues and then its codes.
++//!
++//! A frame is written by one stage, read by a later stage of the same block, and dead after that.
++//! The next stage to start, of any block, is lent the frames that died last, whose lines are the
++//! likeliest to be in the shared cache still.
++//!
++//! **Ownership.** `Slab` owns the bytes. `Slab::frames` cuts them once, by `chunks_exact_mut`, so a
++//! frame is a unique `&mut [u8; BYTES]` and can only be moved: in the stock, or with the one worker
++//! or the one planned block that holds it. No frame is known by number and none is copied.
++//!
++//! **Lifetime.** `'f` is the borrow of the slab, which an attempt makes before its decoders and its
++//! plans and so drops after them. Plans outlive an epoch (the threads join, the destination grows,
++//! new threads start) and take their frames with them.
++//!
++//! **Failure.** A worker that refuses, fails or panics may drop frames it holds. They are then lost
++//! to the call, never lent twice, and the slab still frees them. A stage that cannot have all it
++//! may need takes none and uses the buffers it used before there were frames. So a slab that could
++//! not be allocated, or one too small, costs time and not the output.
++//!
++//! **Contents.** Lent as another block left them. Each stage writes what it later reads.
++
++use std::slice::ChunksExactMut;
++use std::sync::Mutex;
++
++pub(crate) const BYTES: usize = 2048;
++pub(crate) type Frame = [u8; BYTES];
++
++/// The bytes of a call's frames: address space until a frame is written
++pub(crate) struct Slab(Vec<u8>);
++
++impl Slab {
++    /// Room for `n` frames, or for none where that cannot be reserved
++    pub(crate) fn new(n: usize) -> Slab {
++        let bytes = n.checked_add(1).and_then(|n| n.checked_mul(BYTES));
++        Slab(
++            bytes
++                .and_then(crate::demand_zero::try_zeroed)
++                .unwrap_or_default(),
++        )
++    }
++
++    /// The slab cut into frames, each on a multiple of its size
++    pub(crate) fn frames(&mut self) -> Frames<'_> {
++        let from = self.0.as_ptr().align_offset(BYTES).min(self.0.len());
++        let bytes = &mut self.0[from..];
++        Frames {
++            stock: Mutex::new(Stock {
++                used: Vec::new(),
++                rest: bytes.chunks_exact_mut(BYTES),
++            }),
++        }
++    }
++}
++
++struct Stock<'f> {
++    /// read for the last time, the latest at the end
++    used: Vec<&'f mut Frame>,
++    /// never lent
++    rest: ChunksExactMut<'f, u8>,
++}
++
++/// The frames no stage holds
++pub(crate) struct Frames<'f> {
++    stock: Mutex<Stock<'f>>,
++}
++
++impl<'f> Frames<'f> {
++    fn stock(&self) -> std::sync::MutexGuard<'_, Stock<'f>> {
++        // (no code that can leave the stock half changed runs under the lock)
++        self.stock.lock().unwrap_or_else(|e| e.into_inner())
++    }
++
++    /// Exchange what a stage has read for what the next writes: `done` goes back, then `used` gets
++    /// at most `likely` frames, the latest dead first, and `spare` is filled up to `most` in both:
++    /// with frames never written while there are any, for they cost nothing until they are.
++    /// `false`, with `used` empty, where there are not so many.
++    pub(crate) fn swap(
++        &self,
++        done: &mut Vec<&'f mut Frame>,
++        used: &mut Vec<&'f mut Frame>,
++        spare: &mut Vec<&'f mut Frame>,
++        likely: usize,
++        most: usize,
++    ) -> bool {
++        debug_assert!(used.is_empty());
++        let mut s = self.stock();
++        s.used.append(done);
++        let from = s.used.len().saturating_sub(likely.min(most));
++        used.extend(s.used.drain(from..).rev());
++        while used.len() + spare.len() < most {
++            let Some(f) = s.rest.next().and_then(|f| f.try_into().ok()) else {
++                break;
++            };
++            spare.push(f);
++        }
++        let short = most.saturating_sub(used.len() + spare.len());
++        if short > s.used.len() {
++            s.used.extend(used.drain(..).rev());
++            return false;
++        }
++        spare.extend(s.used.drain(..short));
++        true
++    }
++
++    /// Frames a stage has read for the last time
++    pub(crate) fn dead(&self, done: &mut Vec<&'f mut Frame>) {
++        if !done.is_empty() {
++            self.stock().used.append(done);
++        }
++    }
++
++    /// Keep the first `n` of the frames lent, `used` then `spare`, in `used`. The rest of `used`
++    /// goes back under what dies next, in the order it came. The rest of `spare` stays with the worker.
++    pub(crate) fn keep(
++        &self,
++        used: &mut Vec<&'f mut Frame>,
++        spare: &mut Vec<&'f mut Frame>,
++        n: usize,
++    ) {
++        if n < used.len() {
++            self.stock().used.extend(used.drain(n..).rev());
++        } else {
++            let more = n - used.len();
++            used.extend(spare.drain(..more));
++        }
++    }
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    fn at(f: &Frame) -> usize {
++        f.as_ptr() as usize
++    }
++
++    #[test]
++    fn miri_a_frame_has_one_holder_and_the_latest_dead_goes_first() {
++        let mut slab = Slab::new(8);
++        let frames = slab.frames();
++        let (mut a, mut b, mut new, mut none) = (vec![], vec![], vec![], vec![]);
++        assert!(frames.swap(&mut none, &mut a, &mut new, 3, 4));
++        assert_eq!((a.len(), new.len()), (0, 4));
++        frames.keep(&mut a, &mut new, 3);
++        assert_eq!((a.len(), new.len()), (3, 1));
++        for (i, f) in a.iter_mut().enumerate() {
++            assert_eq!(at(f) % BYTES, 0);
++            f.fill(i as u8 + 1);
++        }
++        // the third written is the latest dead
++        frames.dead(&mut a);
++        assert!(frames.swap(&mut none, &mut b, &mut new, 2, 3));
++        assert_eq!((b.len(), new.len(), b[0][0], b[1][9]), (2, 1, 3, 2));
++        // what is not needed is lent again in the same order
++        frames.keep(&mut b, &mut new, 0);
++        assert!(frames.swap(&mut none, &mut b, &mut new, 9, 3));
++        assert_eq!((b[0][0], b[1][0], b[2][0]), (3, 2, 1));
++        // eight at most, each once
++        let mut c = vec![];
++        assert!(frames.swap(&mut none, &mut a, &mut c, 9, 4));
++        let mut all: Vec<_> = a
++            .iter()
++            .chain(&b)
++            .chain(&new)
++            .chain(&c)
++            .map(|f| at(f))
++            .collect();
++        all.sort_unstable();
++        all.dedup();
++        assert_eq!(all.len(), 8);
++        // with none never written left, dead ones are spare
++        frames.dead(&mut a);
++        assert!(frames.swap(&mut none, &mut a, &mut c, 1, 8 - b.len() - new.len()));
++        frames.dead(&mut a);
++        // short: nothing used is kept
++        frames.dead(&mut b);
++        assert!(!frames.swap(&mut none, &mut b, &mut new, 2, 9));
++        assert!(b.is_empty());
++        assert!(frames.swap(&mut none, &mut b, &mut new, 3, 3));
++        assert_eq!(b.len(), 3);
++    }
++
++    #[test]
++    fn miri_no_slab_lends_nothing() {
++        let mut slab = Slab::new(usize::MAX);
++        let frames = slab.frames();
++        assert!(!frames.swap(&mut vec![], &mut vec![], &mut vec![], 1, 1));
++    }
++}
+diff --git a/src/runs/ranks.rs b/src/runs/ranks.rs
+index 1ec714d..0fb7d40 100644
+--- a/src/runs/ranks.rs
++++ b/src/runs/ranks.rs
+@@ -11,7 +11,10 @@
+ 
+ use super::{seq_is_injective, CAP, STEPS};
+ use crate::open::{self, OpenCells, RankQueues, LIMIT};
++#[cfg(feature = "out-scratch-flat")]
++use crate::placed::contiguous::frames::Frame;
+ use crate::Kernels;
++use std::marker::PhantomData;
+ 
+ /// The least symbols worth an attempt: one for every `MIN_SHARE` rows the block may have. What
+ /// the front saves grows with its runs, and a block of a few long runs would pay for the queues'
+@@ -81,6 +84,7 @@ pub(crate) fn admits(b: &crate::block::CompactSymbols, k: Kernels) -> bool {
+ /// With `short`, a block that may be short of its bound has its rows estimated from the bitmaps, so
+ /// that one whose literals are too many for the rows it has is declined before its runs are read:
+ /// a stream's last block is mostly the short one, and the bound does not say so.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ pub(crate) fn try_front(
+     b: &crate::block::CompactSymbols,
+     r: &mut Ranks,
+@@ -93,11 +97,60 @@ pub(crate) fn try_front(
+     }
+     // SAFETY: the CPU has every feature this enables
+     let records = unsafe { attempt(b, r, out, short) }?;
+-    let t = &*r;
++    accept(b, r, records)
++}
++
++/// `try_front` with each chunk a frame of its own: chunk `i` is `used[i]`, or `spare[i - used.len()]`.
++/// `lend` is asked once the block is to be read. It has the block's literals and how many frames any
++/// block of its bound may need, and gives as many, or declines.
++#[cfg(feature = "out-scratch-flat")]
++pub(crate) fn try_front_in<'l, 'f: 'l>(
++    b: &crate::block::CompactSymbols,
++    r: &mut Ranks,
++    k: Kernels,
++    lend: impl FnOnce(usize, usize) -> Option<[&'l mut [&'f mut Frame]; 2]>,
++) -> Option<usize> {
++    if !admits(b, k) {
++        return None;
++    }
++    // SAFETY: the CPU has every feature this enables
++    let literals = unsafe { screen(b, r) }?;
++    let [used, spare] = lend(literals, room(b) / (2 * open::STRIDE))?;
++    let mut seats = seat(used, spare);
++    // SAFETY: the CPU has every feature this enables, and `screen` has filled `r`'s bitmaps from `b`
++    let records = unsafe { front(b, literals, r, &mut seats) }?;
++    accept(b, r, records)
++}
++
++/// Where each frame starts, to write all of it. The frames stay borrowed for `'a`, so nothing else
++/// reaches them while this lives, and each is as long as the front's stores need.
++struct Seats<'a>(Vec<*mut u8>, PhantomData<&'a mut [u8; 2 * open::STRIDE]>);
++
++impl<'a> FromIterator<&'a mut [u8; 2 * open::STRIDE]> for Seats<'a> {
++    fn from_iter<I: IntoIterator<Item = &'a mut [u8; 2 * open::STRIDE]>>(frames: I) -> Self {
++        let starts = frames.into_iter().map(|f| f.as_mut_ptr());
++        Seats(starts.collect(), PhantomData)
++    }
++}
++
++fn seat<'a, 'f>(used: &'a mut [&'f mut Frame], spare: &'a mut [&'f mut Frame]) -> Seats<'a> {
++    used.iter_mut()
++        .chain(spare.iter_mut())
++        .map(|f| &mut **f)
++        .collect()
++}
++
++/// Whether the open kernel takes a block the front has read
++fn accept(b: &crate::block::CompactSymbols, t: &Ranks, records: usize) -> Option<usize> {
+     let cap = OpenCells::cap(records, t.n, b.orig_ptr)?;
+     (t.m > 0 && t.m <= cap.m && t.strips.len() / 3 <= cap.strips).then_some(t.n)
+ }
+ 
++/// The bytes of queues a block may have
++fn room(b: &crate::block::CompactSymbols) -> usize {
++    b.max_len + 16 + SPARE
++}
++
+ /// Whether the block has more strips than any construction here takes, which is otherwise known
+ /// only when every run has been read: past the dense cap's where the literals alone, a record
+ /// each at least, hold the block to that cap, and past what narrow links hold anywhere.
+@@ -144,6 +197,7 @@ fn strip_runs(lit: &[u64], one: &[u64]) -> usize {
+ ///
+ /// # Safety
+ /// The CPU has POPCNT and the rest. (The bitmaps are read as slices, with their bounds checked.)
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ #[inline(never)]
+ unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Ranks) -> bool {
+@@ -161,6 +215,7 @@ unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &R
+ ///
+ /// # Safety
+ /// As `short_of_rows`.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ #[inline]
+ unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usize, usize) {
+@@ -186,6 +241,7 @@ unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usiz
+ ///
+ /// # Safety
+ /// The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
++#[cfg_attr(not(feature = "settled-ranks"), allow(dead_code))]
+ #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+ unsafe fn attempt(
+     b: &crate::block::CompactSymbols,
+@@ -193,12 +249,7 @@ unsafe fn attempt(
+     out: &mut Vec<u8>,
+     short: bool,
+ ) -> Option<usize> {
+-    let syms = &b.syms.bytes;
+-    bitmaps(syms, r);
+-    let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
+-    if literals * 100 > b.max_len * MAX_LITERALS || too_many_strips(b, literals, &r.lit, &r.one) {
+-        return None;
+-    }
++    let literals = screen(b, r)?;
+     if short && short_of_rows(b, literals, r) {
+         return None;
+     }
+@@ -208,7 +259,28 @@ unsafe fn attempt(
+     if short && out.is_empty() {
+         *out = vec![0; ROOM];
+     }
+-    front(b, syms, literals, r, out)
++    if out.len() < room(b) {
++        out.resize(room(b), 0);
++    }
++    let mut seats: Seats = out
++        .chunks_exact_mut(2 * open::STRIDE)
++        .map(|c| c.try_into().expect("a chunk"))
++        .collect();
++    front(b, literals, r, &mut seats)
++}
++
++/// The bitmaps, and the block's literals if they do not decline it
++///
++/// # Safety
++/// As `attempt`.
++#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
++#[inline]
++unsafe fn screen(b: &crate::block::CompactSymbols, r: &mut Ranks) -> Option<usize> {
++    bitmaps(&b.syms.bytes, r);
++    let literals: usize = r.lit.iter().map(|w| w.count_ones() as usize).sum();
++    let no =
++        literals * 100 > b.max_len * MAX_LITERALS || too_many_strips(b, literals, &r.lit, &r.one);
++    (!no).then_some(literals)
+ }
+ 
+ /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
+@@ -272,11 +344,12 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+ /// # Safety
+ /// - The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
+ /// - Bitmaps: `bitmaps` has filled `f` from `syms`; a length other than `m / 64 + 3` words is refused.
+-/// - Queues: a chunk is `open::STRIDE` ranks of `out`, `open::CHUNK` of them used, and only
+-///   chunks below `in_out = out.len() / (2 * STRIDE)` are taken. A byte's cursor is in its last
+-///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
+-///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
+-///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
++/// - Queues: chunk `id` is the `2 * open::STRIDE` bytes from seat `id`, and `Seats` keeps every other
++///   access away until this returns. Only chunks below the number of seats are taken, `open::CHUNK`
++///   ranks of each used. A byte's cursor is in its last chunk at most `CHUNK` ranks in, so a 16-rank
++///   store there ends within the chunk (`CHUNK + 16 <= STRIDE`). A byte with no chunk has null for its
++///   cursor and its end and nothing is stored at its cursor: a run has at least one row, so it goes to
++///   `grow`, which skips that store.
+ /// - `next` holds `in_out` links, and a link is written only for a chunk taken. `cuts` holds
+ ///   `EPOCHS` rows of 256, and a crossing with `epoch == EPOCHS` returns before it writes one: thin
+ ///   runs are not held to `max_len` as they come, only at the end.
+@@ -286,15 +359,13 @@ unsafe fn bitmaps(syms: &[u8], f: &mut Ranks) {
+ #[inline(never)]
+ unsafe fn front(
+     b: &crate::block::CompactSymbols,
+-    syms: &[u8],
+     literals: usize,
+     f: &mut Ranks,
+-    dst: &mut Vec<u8>,
++    seats: &mut Seats<'_>,
+ ) -> Option<usize> {
+     use std::arch::x86_64::*;
+     use std::mem::MaybeUninit;
+     const CHUNK: u32 = open::CHUNK as u32;
+-    const STRIDE: u32 = open::STRIDE as u32;
+     const NONE: u32 = u32::MAX;
+     const EPOCHS: usize = 900_000 / open::EPOCH as usize + 1;
+     // what the queue store and the 16-bit ranks below rest on
+@@ -303,13 +374,7 @@ unsafe fn front(
+         assert!(LIMIT <= 16);
+         assert!(open::EPOCH == 1 << 16);
+     }
+-    #[derive(Clone, Copy)]
+-    #[repr(C)]
+-    struct Slot {
+-        cur: u32,
+-        end: u32,
+-    }
+-
++    let syms = &b.syms.bytes[..];
+     let m_syms = syms.len();
+     let sp = syms.as_ptr();
+     if b.max_len > 900_000 || m_syms >= (1 << 24) {
+@@ -338,9 +403,6 @@ unsafe fn front(
+     );
+     let steps = STEPS.as_ptr();
+ 
+-    if dst.len() < b.max_len + 16 + SPARE {
+-        dst.resize(b.max_len + 16 + SPARE, 0);
+-    }
+     // (by the block's bound, not its symbols: one size for every block of a file, so the list is
+     // allocated once)
+     let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
+@@ -350,14 +412,20 @@ unsafe fn front(
+     let mut sout = strip0;
+     let strip_end = strip0.add(3 * strip_cap);
+ 
+-    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
++    let in_out = u32::try_from(seats.0.len()).ok()?;
+     let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
+-    // (byte offsets: `dst` is not known to be aligned for `u16`)
+-    let q = dst.as_mut_ptr();
++    let seats = seats.0.as_ptr();
+     let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
+-    let mut slots = [Slot { cur: 0, end: 0 }; 256];
+-    // a byte's retained rows so far are `done[a] + slots[a].cur`
++    // where a byte's next rank goes, and where its chunk ends (byte pointers: a chunk is not known to
++    // be aligned for `u16`): the 256 cursors, then the 256 ends, so that one index does for both
++    let mut at = [std::ptr::null_mut::<u8>(); 512];
++    // twice a byte's rows so far, less its cursor's address, in 32 bits
+     let mut done = [0u32; 256];
++    macro_rules! rows {
++        ($a:expr) => {
++            done[$a].wrapping_add(at[$a] as usize as u32) / 2
++        };
++    }
+     let (mut heads, mut tails) = ([NONE; 256], [NONE; 256]);
+     let mut chunks = 0u32;
+     let mut thick = [0u32; 256];
+@@ -377,18 +445,19 @@ unsafe fn front(
+     // the `w` ranks from here, 1 to 16 of them, under byte `a`
+     macro_rules! queue {
+         ($a:expr, $w:expr) => {{
+-            let (a, w): (usize, u32) = ($a, $w);
+-            let s = slots.as_mut_ptr().add(a);
+-            let cur = (*s).cur;
++            let (a, w): (usize, usize) = ($a, $w);
++            let cur = at.as_mut_ptr().add(a);
++            let end = cur.add(256);
++            let (at, to) = (*cur, (*cur).wrapping_add(2 * w));
+             let ranks = _mm256_add_epi16(_mm256_set1_epi16(low as i16), iota16);
+-            if cur + w <= (*s).end {
+-                _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
+-                (*s).cur = cur + w;
++            if to <= *end {
++                _mm256_storeu_si256(at.cast(), ranks);
++                *cur = to;
+             } else {
+                 // the chunk's last ranks, then the rest in a new one
+-                let k = (*s).end - cur;
++                let k = (*end as usize - at as usize) / 2;
+                 if k > 0 {
+-                    _mm256_storeu_si256(q.add(2 * cur as usize).cast(), ranks);
++                    _mm256_storeu_si256(at.cast(), ranks);
+                 }
+                 if chunks == in_out {
+                     return None;
+@@ -402,14 +471,14 @@ unsafe fn front(
+                     *next.add(tails[a] as usize) = id;
+                 }
+                 tails[a] = id;
+-                let base = id * STRIDE;
+-                done[a] = done[a].wrapping_add(cur + k).wrapping_sub(base);
++                let base = *seats.add(id as usize);
++                done[a] = done[a]
++                    .wrapping_add(*end as usize as u32)
++                    .wrapping_sub(base as usize as u32);
+                 let rest = _mm256_add_epi16(ranks, _mm256_set1_epi16(k as i16));
+-                _mm256_storeu_si256(q.add(2 * base as usize).cast(), rest);
+-                *s = Slot {
+-                    cur: base + w - k,
+-                    end: base + CHUNK,
+-                };
++                _mm256_storeu_si256(base.cast(), rest);
++                *cur = base.add(2 * (w - k));
++                *end = base.add(2 * CHUNK as usize);
+             }
+             let (l, crossed) = low.overflowing_add(w as u16);
+             low = l;
+@@ -420,7 +489,7 @@ unsafe fn front(
+                 }
+                 let row = cuts.add(256 * epoch);
+                 for j in 0..256 {
+-                    *row.add(j) = done[j].wrapping_add(slots[j].cur);
++                    *row.add(j) = rows!(j);
+                 }
+                 *row.add(a) -= u32::from(l);
+                 epoch += 1;
+@@ -434,7 +503,7 @@ unsafe fn front(
+                 return None;
+             }
+             *sout = $from;
+-            *sout.add(1) = done[a].wrapping_add(slots[a].cur);
++            *sout.add(1) = rows!(a);
+             *sout.add(2) = (w << 8) | a as u32;
+             sout = sout.add(3);
+             thick[a] += 1;
+@@ -447,7 +516,7 @@ unsafe fn front(
+             let (c, total): (u64, u64) = ($c, $total);
+             let a = c as usize;
+             if total <= LIMIT as u64 {
+-                queue!(a, total as u32);
++                queue!(a, total as usize);
+             } else {
+                 let from = ((epoch as u32) << 16 | u32::from(low)) + strip_rows;
+                 if $span > 22 || u64::from(from) + total > max_len {
+@@ -467,7 +536,7 @@ unsafe fn front(
+                         strip!(a, from, p - from);
+                     }
+                     mark = (epoch as u32) << 16 | u32::from(low);
+-                    queue!(a, 1u32);
++                    queue!(a, 1);
+                     if p + 1 < from + w {
+                         strip!(a, p + 1, from + w - p - 1);
+                     }
+@@ -561,7 +630,7 @@ unsafe fn front(
+     f.strips.set_len(sout.offset_from(strip0) as usize);
+     f.queues.finish(heads, in_out, chunks, epoch);
+     for a in 0..256 {
+-        f.thin.0[a] = done[a].wrapping_add(slots[a].cur);
++        f.thin.0[a] = rows!(a);
+         f.rows.0[a] = f.thin.0[a] + thick_rows[a];
+     }
+     f.thick.0 = thick;
+@@ -669,7 +738,7 @@ mod tests {
+         assert_eq!((t.thick.0, t.rows.0), (thick, rows));
+         for (a, queue) in queues.iter().enumerate() {
+             assert_eq!(t.thin.0[a] as usize, queue.len());
+-            assert_eq!(&t.queues.ranks(&out, a, queue.len()), queue, "byte {a}");
++            assert_eq!(&t.queues.ranks(&out[..], a, queue.len()), queue, "byte {a}");
+         }
+         let mut shipped = Runs::default();
+         assert_eq!(
+@@ -677,6 +746,62 @@ mod tests {
+             Ok(n as usize)
+         );
+         assert_eq!(records, shipped.records().len());
++        #[cfg(feature = "out-scratch-flat")]
++        in_frames(&b, &r, &out, records);
++    }
++
++    /// The same block with each chunk in a frame, the frames in no order and full of another
++    /// block's bytes, against `r` and its queues in `out`. One frame too few declines.
++    #[cfg(feature = "out-scratch-flat")]
++    fn in_frames(b: &CompactSymbols, r: &Ranks, out: &[u8], records: usize) {
++        if cfg!(miri) {
++            return; // `miri_front_ranks_in_frames_on_a_small_block`: these are too many frames for it
++        }
++        let need = r.queues.chunks();
++        for (lent, split) in [(need + 3, need / 2), (need, need), (need - 1, 0)] {
++            let mut bytes = vec![0xC3u8; (2 * lent + 2) * 2 * open::STRIDE];
++            let mut every: Vec<&mut Frame> = bytes
++                .chunks_exact_mut(2 * open::STRIDE)
++                .map(|f| f.try_into().unwrap())
++                .collect();
++            // every second frame is not lent
++            let kept: Vec<_> = (0..every.len())
++                .rev()
++                .filter(|i| i % 2 == 0)
++                .map(|i| every.swap_remove(i))
++                .collect();
++            let mut all = every;
++            all.truncate(lent);
++            let mut spare = all.split_off(split);
++            spare.reverse();
++            let mut f = Ranks::default();
++            // SAFETY: `on` has checked the CPU's features
++            let got = unsafe {
++                let literals = screen(b, &mut f).expect("taken");
++                let mut seats = seat(&mut all, &mut spare);
++                front(b, literals, &mut f, &mut seats)
++            };
++            assert!(kept.iter().all(|f| f.iter().all(|&b| b == 0xC3)));
++            if lent < need {
++                assert_eq!(got, None);
++                continue;
++            }
++            assert_eq!(got, Some(records));
++            assert_eq!(f.queues.chunks(), need);
++            all.append(&mut spare);
++            assert_eq!((f.n, f.m, f.mark, f.runs), (r.n, r.m, r.mark, r.runs));
++            assert_eq!(f.strips, r.strips);
++            assert_eq!(
++                (f.rows.0, f.thin.0, f.thick.0),
++                (r.rows.0, r.thin.0, r.thick.0)
++            );
++            for (a, &len) in r.thin.0.iter().enumerate() {
++                assert_eq!(
++                    f.queues.ranks(&all[..], a, len as usize),
++                    r.queues.ranks(out, a, len as usize)
++                );
++            }
++        }
+     }
+ 
+     fn on() -> bool {
+@@ -999,4 +1124,142 @@ mod tests {
+         b.syms.bytes.clear();
+         assert!(run(&b, N9).is_none());
+     }
++
++    /// The safe route on a small block, twice over the same frames in different orders, and lends it
++    /// must decline: small enough for Miri, which checks the stores by address
++    #[cfg(feature = "out-scratch-flat")]
++    #[test]
++    fn miri_front_ranks_in_frames_on_a_small_block() {
++        if !on() {
++            if cfg!(target_feature = "avx2") {
++                panic!("built for the front, yet it is off");
++            }
++            return;
++        }
++        // 65_536 bound: >= 2622 symbols, <= 10485 literals
++        let mut runs: Vec<(u8, u32)> = (0..1300u32).map(|i| ((i % 5) as u8, 1 + i % 16)).collect();
++        runs.extend((0..60u32).map(|i| (7 + (i % 3) as u8, 900)));
++        let b = symbols(&runs, 77, 65_536);
++        let most = room(&b) / (2 * open::STRIDE);
++        let mut slab = crate::placed::contiguous::frames::Slab::new(most);
++        let frames = slab.frames();
++        let (mut used, mut spare) = (vec![], vec![]);
++        assert!(frames.swap(&mut vec![], &mut used, &mut spare, 0, most));
++        spare.reverse();
++        used.extend(spare.drain(..7));
++        used[3].fill(0xEE);
++        let mut r = Ranks::default();
++        for round in 0..2 {
++            let n = try_front_in(&b, &mut r, Kernels::detect(), |_, m| {
++                assert_eq!(m, most);
++                Some([&mut used[..], &mut spare[..]])
++            });
++            assert_eq!(n, Some(runs.iter().map(|r| r.1 as usize).sum()), "{round}");
++            let k = r.queues.chunks();
++            frames.keep(&mut used, &mut spare, k);
++            let mut m = 0;
++            let mut q = vec![vec![]; 256];
++            for &(c, w) in &runs {
++                if w <= LIMIT {
++                    q[c as usize].extend(m..m + w);
++                    m += w;
++                }
++            }
++            for a in 0..10 {
++                assert_eq!(r.queues.ranks(&used[..], a, r.thin.0[a] as usize), q[a]);
++            }
++            used.rotate_left(1);
++        }
++        // none lent, then too few
++        assert_eq!(
++            try_front_in(&b, &mut r, Kernels::detect(), |_, _| Some([
++                &mut [],
++                &mut []
++            ])),
++            None
++        );
++        assert_eq!(
++            try_front_in(&b, &mut r, Kernels::detect(), |_, _| Some([
++                &mut used[..2],
++                &mut []
++            ])),
++            None
++        );
++    }
++
++    /// Arbitrary symbols through frames against the slab route; no byte outside lent frames changes
++    #[cfg(all(not(miri), feature = "out-scratch-flat"))]
++    #[test]
++    fn front_ranks_agrees_on_arbitrary_symbols_in_frames() {
++        let mut seed = 0xD1B5_4A32_D192_ED03u64;
++        let mut next = move |k: u64| {
++            seed ^= seed << 13;
++            seed ^= seed >> 7;
++            seed ^= seed << 17;
++            (seed >> 20) % k
++        };
++        let (mut taken, mut out) = (0, vec![0u8; N9 + 16 + SPARE]);
++        for case in 0..3000 {
++            let (len, rn, top) = (next(9000) as usize, next(100), 2 + next(253));
++            let mut b = symbols(&[(0, 1)], next(200) as u32, 1 + next(200_000) as usize);
++            b.syms.bytes = (0..len)
++                .map(|_| {
++                    (if next(100) < rn {
++                        next(2)
++                    } else {
++                        2 + next(top)
++                    }) as u8
++                })
++                .collect();
++            let mut r = Ranks::default();
++            let lits = b.syms.bytes.iter().filter(|&&s| s > 1).count();
++            let got = unsafe { attempt(&b, &mut r, &mut out, false) };
++            let lent = 1 + next(320) as usize;
++            let mut bytes = vec![0xC3u8; 700 * 2048];
++            let mut every: Vec<&mut Frame> = bytes
++                .chunks_exact_mut(2048)
++                .map(|f| f.try_into().unwrap())
++                .collect();
++            for i in (1..every.len()).rev() {
++                every.swap(i, next(i as u64 + 1) as usize);
++            }
++            let mut mine = every.split_off(700 - lent);
++            let mut f = Ranks::default();
++            let res = unsafe {
++                match screen(&b, &mut f) {
++                    None => None,
++                    Some(l) => {
++                        let mut seats = seat(&mut mine, &mut []);
++                        front(&b, l, &mut f, &mut seats)
++                    }
++                }
++            };
++            assert!(
++                every.iter().all(|f| f.iter().all(|&b| b == 0xC3)),
++                "{case}: {lits}"
++            );
++            // guard: ranks past CHUNK + 16 of a frame are never written
++            assert!(mine
++                .iter()
++                .all(|f| f[2 * (open::CHUNK + 16)..].iter().all(|&b| b == 0xC3)));
++            if let Some(rec) = got {
++                let need = r.queues.chunks();
++                assert_eq!(res, (need <= lent).then_some(rec), "{case} {need} {lent}");
++                if res.is_some() {
++                    taken += 1;
++                    for a in 0..256 {
++                        let l = r.thin.0[a] as usize;
++                        assert_eq!(
++                            f.queues.ranks(&mine[..], a, l),
++                            r.queues.ranks(&out[..], a, l)
++                        );
++                    }
++                }
++            } else {
++                assert_eq!(res, None);
++            }
++        }
++        eprintln!("taken {taken}");
++        assert!(taken > 100);
++    }
+ }

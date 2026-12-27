@@ -60,6 +60,7 @@ import ".just/factorial-sstar-guardrail-followup-i9.just"
 import ".just/one-construction-i9.just"
 import ".just/low-thread-worker-only-i9.just"
 import ".just/ten-worker-memory-traffic-i9.just"
+import ".just/frame-pool-i9.just"
 
 default: clippy
 
