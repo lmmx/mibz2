@@ -1,6 +1,6 @@
 # The joined front end: what was measured of it, against what was frozen
 
-Not final: the independent check has not been made. Model prices and counts of one worker. **No figure here is a time, and none is a physical result.**
+Not final: of the independent check's four parts only the one on prices has reported (its corrections are in, marked **[audit]**). Model prices and counts, of one worker unless said. **No figure here is a time, and none is a physical result.**
 
 Candidate: `join/patches/j.patch` (J1: `j1.patch`). Measured on the tree `da16b3029c04...`, which is the frozen one (`e9e3449fb32b...`) but for one statement that does nothing. Frozen beforehand: `J-join.md`, `J-protocol.md`. Corrections made
 before this result: `J-reconciliation.md`. Meter: `join/meter`.
@@ -31,7 +31,10 @@ All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 | stop if a later stage is dearer by more than 15 | 2.1 (h06: 3.2) | holds |
 | h06 outside 1,050-1,300 weakens the Wikidata forecast | 1,214 | inside |
 | stop if peak memory is 5% above shipped | -0.7%, 0.0%, -1.2% (Wikidata, x4, h06; ten workers) | holds |
-| the interaction with b2v9 and LB64 is under 10 | +3.5 and -9.9 (h06: +9.2 and -6.1) | holds, close to the limit of the meter |
+| the interaction with b2v9 is under 10, in all and by stage | +3.5 (h06: +9.3); largest stage 7.4 | holds |
+| the same with LB64 | -10.01 (h06: -6.0); the constructor alone -11.7 and -11.6 | **does not hold** [audit]: first given here as "-9.9, holds", which was rounding and left the stages out. In counts it holds. A forecast with a limit, not a stop rule |
+| **J1** by the line of 600 | 584 (h06: 941) | **under it** [audit]. The line was written for the join of two lanes and is not moved for this. J1 is one lane: 476 of Huffman for 320. It is in the proposal as the smaller change to compare with |
+| the sample without the blocks priced while the kernels were made | J 653, J1 519 (7 pairs left); without every list that could be found J 676, J1 538 (4 pairs) | reported as asked; it was missing [audit]. The pairs left are smaller blocks; the fit by size gives 713-720 for the file with or without them |
 
 ## Counts, whole files (Callgrind; U = Ir/4 + 14 a mispredict + D1 misses + 4 a 256 KiB miss + 8 an I1 miss)
 
@@ -58,6 +61,28 @@ The destination is most of it. Without pieces of 32 MiB and more the workers hol
 working memory is given so that nobody is surprised by it. The join's builder measured other files with another program (`join/README.md`): medians up to +3.6% (text), and single runs further apart than 5% on text and `cargo`, where the
 shipped decoder's own runs are 7% apart.
 
+**[audit]** On text at ten workers the memory held by the process grows by 7.3% (142.5 to 153.0 MB; J1 by 0.3%), while its peak live bytes grow by 0.3%. One worker's working memory on x4 is 11.2 for 7.9.
+
+## Ten workers and one third level [audit]: a cost that is in no figure above
+
+The model has one worker and no shared cache. Counted with ten real threads and one last level of 20 MiB (Cachegrind), lines read from memory a full block:
+
+| | shipped | one lane | two lanes |
+|---|---:|---:|---:|
+| Wikidata (medians of 3) | 3,595 | 3,266 | **5,513** |
+| x4 (means of 2) | 3,773 | 3,528 | **5,122** |
+
+Writes go the other way, by 1,500 to 1,800 a block. **A pair's first block often waits for others before it can be written out, so twice as many finished buffers are out at once (35 for 17), and their pages have left the cache when they are read.** At 100 cycles more
+for such a line that is 26 a block on x4, at 250 it is 87. What is left of the join is then 685 or 624 (for 711), and of what pairing earns over one lane 112 or 37 (for 149).
+
+| whole call, x4, ten workers, three quarters carried | j / stock | j1 / stock | j / j1 |
+|---|---:|---:|---:|
+| no third level (as frozen) | 0.922 | 0.937 | 0.983 |
+| memory 100 dearer | 0.924 | | 0.987 |
+| memory 250 dearer | 0.931 | 0.935 | 0.996 |
+
+The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes from one**; by the proposal's rule one lane then goes on. An order of work that answers this is priced, not built, in `A-apart.md`.
+
 ## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
 
 Each pair of changes was built and priced as one decoder. Savings a full block against shipped, thousands of model cycles:
@@ -71,7 +96,7 @@ Each pair of changes was built and priced as one decoder. Savings a full block a
 
 - The join and b2v9 do not stand in each other's way: what the constructor reads twice is still there in the form it wants, and its saving arrives whole.
 - **LB64 adds 7 on Wikidata and loses 32 on h06 once the other two are in.** 7 is what the meter can just tell from nothing. By this model it has no place in the first run of the join. Its own branch prices it a little better alone.
-- LB64's constructor is 11.7 dearer on the join in both files, with no more instructions. Not explained yet; it may be how the code lies.
+- LB64's constructor is 11.7 dearer on the join in both files, with no more instructions. The check on combinations is looking into it.
 
 ## In milliseconds, by the rule of 0.0185 a thousand cycles a block (still a model)
 

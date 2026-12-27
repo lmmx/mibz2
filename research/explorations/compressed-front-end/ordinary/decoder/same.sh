@@ -8,7 +8,7 @@ one() { # label, file, list, damage
   c=$1; f=$2; l=$3; shift 3
   for x in base "$name"; do "$t/bin/$x-each" "$f" "$l" "$@" > "$tmp-$x" || { echo "$x failed on $c"; exit 1; }; done
   if [ "$name" != base ] && cmp -s "$tmp-base" "$tmp-$name"; then
-    echo "$name $c: $(grep -c . "$tmp-base") the same, $(grep -c refused "$tmp-base") of them refused; ways $(sed 's/.* way \([0-9]*\) .*/\1/' "$tmp-base" | sort -n | uniq -c | awk '{printf "%s of %s, ", $1, $2}')"
+    echo "$name $c: $(grep -c . "$tmp-base") the same, $(grep -c "refused$" "$tmp-base") of them refused, $(grep -c "refused at" "$tmp-base") by their checksum alone; ways $(sed 's/.* way \([0-9]*\) .*/\1/' "$tmp-base" | sort -n | uniq -c | awk '{printf "%s of %s, ", $1, $2}')"
   else
     echo "$name $c: DIFFERS"; bad=1
     diff "$tmp-base" "$tmp-$name" | head -5

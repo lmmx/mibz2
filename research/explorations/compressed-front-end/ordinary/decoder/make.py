@@ -71,8 +71,10 @@ a = "        crate::cfe::mark(9);\n"
 p.write_text(t.replace(a, "        crate::cfe::route(32);\n" + a))
 p = base / "src/placed/contiguous.rs"
 p.write_text(p.read_text() + '''
-/// One worker plans and finishes the blocks at `bits`: for each its route, length, stored CRC and bytes, or `None` where it is refused
-pub fn cfe_each(data: &[u8], bits: &[u64], level: u32, mut f: impl FnMut(usize, u32, Option<(u64, u32, &[u8])>)) {
+/// One worker plans and finishes the blocks at `bits`: for each its route and, where there is a plan, its end, stored CRC, the finisher's CRC
+/// (another one: refused) and bytes
+#[allow(clippy::type_complexity)]
+pub fn cfe_each(data: &[u8], bits: &[u64], level: u32, mut f: impl FnMut(usize, u32, Option<(u64, u32, Option<u32>, &[u8])>)) {
     let k = Kernels::detect();
     let mut d = Decoder::default();
     let mut buf = Buffer::default();
@@ -81,11 +83,12 @@ pub fn cfe_each(data: &[u8], bits: &[u64], level: u32, mut f: impl FnMut(usize, 
         crate::cfe::routed();
         let plan = d.plan(data, bit, level, &mut buf, k);
         let route = crate::cfe::routed();
-        let done = plan.and_then(|p| {
+        let done = plan.map(|p| {
+            dst.clear();
             dst.resize(p.len, 0);
-            (buf.finish(&mut dst, k) == Some(p.crc)).then_some((p.end, p.crc))
+            (p.end, p.crc, buf.finish(&mut dst, k))
         });
-        f(i, route, done.map(|(e, c)| (e, c, &dst[..])));
+        f(i, route, done.map(|(e, c, sum)| (e, c, sum, &dst[..])));
     }
 }
 ''')
@@ -213,7 +216,7 @@ impl Runs {
 }
 ''')
 (base / "examples/each.rs").write_text('''//! usage: each FILE BLOCKS [HURT SEED]: a line for each listed block: its way through the decoder, end, stored CRC and its bytes' hash;
-//! with HURT, that many damaged copies of each block after it
+//! with HURT, that many damaged copies of each block instead. A block whose bytes do not have its CRC is refused, but its bytes are compared too.
 use std::hash::Hasher;
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -227,11 +230,12 @@ fn main() {
         x ^= x << 17;
         (x >> 9) % n
     };
-    let line = |tag: &str, route: u32, r: Option<(u64, u32, &[u8])>| match r {
-        Some((end, crc, bytes)) => {
+    let line = |tag: &str, route: u32, r: Option<(u64, u32, Option<u32>, &[u8])>| match r {
+        Some((end, crc, sum, bytes)) => {
             let mut h = std::hash::DefaultHasher::new();
             h.write(bytes);
-            println!("{tag} way {route} end {end} crc {crc:08x} len {} hash {:016x}", bytes.len(), h.finish());
+            let answer = if sum == Some(crc) { "taken".to_string() } else { format!("refused at the end {sum:08x?}") };
+            println!("{tag} way {route} end {end} crc {crc:08x} len {} hash {:016x} {answer}", bytes.len(), h.finish());
         }
         None => println!("{tag} way {route} refused"),
     };
