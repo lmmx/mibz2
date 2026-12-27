@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55",
+ "ended_at": "2026-12-27T10:54:19Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-inmem-lent-gap-i9-20261227T104823Z.log",
+ "outcome": "passed",
+ "pin": "6db96b4c9d5563afbda9fbd52dfe5383ae18abf9",
+ "recipe": "bench-inmem-lent-gap-i9",
+ "schema": 1,
+ "started_at": "2026-12-27T10:35:17Z"
+}
