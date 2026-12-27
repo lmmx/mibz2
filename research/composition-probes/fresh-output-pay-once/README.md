@@ -20,7 +20,7 @@ until the owner's conditions are met. All of it together, at its best, misses th
 | `claim/` | filling dead scratch so that it is not read: built, exact, closed on price |
 | `proto/` | the stage pools, as patches on the pinned source, and their counts |
 | [frames/README.md](frames/README.md) | **the shared 2 KiB frames: invariants, checks, price** |
-| [frames/PROPOSAL.md](frames/PROPOSAL.md) | the i9 comparison it would need. Not registered |
+| [frames/PROPOSAL.md](frames/PROPOSAL.md) | the i9 comparison it needed, frozen. Registered as [`bench-frame-pool-i9`](../frame-pool-i9/REGISTRATION.md), reviewed at `58b4ce5b` and signalled once on 27 December 2026; the result goes in a readback delta |
 | [compact-dictionary/README.md](compact-dictionary/README.md) | one dictionary from eight branches, on six bases, and why it closes |
 | [i9-4111/README.md](i9-4111/README.md) | what #4111's run did to every price here that rests on counts |
 
@@ -40,4 +40,4 @@ python3 -I model/price.py data/i9-observations.json; python3 -I model/serial_gap
 # pool: use replay/real (its README section); replay/blocks.py and pool.c read the superseded traces
 ```
 
-Then read "Open" in `ideas/FRONTIER.md`. If the owner opens `frames/PROPOSAL.md`, start from its last section. If not, the campaign is bounded: see `BOUNDS.md`, last section.
+Then read "Open" in `ideas/FRONTIER.md`. The owner opened `frames/PROPOSAL.md`: its one i9 attempt is `../frame-pool-i9/`, pinned at `58b4ce5b` (#4139, claim `frame-pool-i9-queue`). Read its receipt under `receipts/bench-frame-pool-i9/` on the `evidence` branch, check the SHA-256, run `score.py` and publish the verdict as it stands. There is no second attempt. Beyond it the campaign is bounded: see `BOUNDS.md`, last section.

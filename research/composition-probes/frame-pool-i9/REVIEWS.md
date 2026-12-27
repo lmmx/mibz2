@@ -1,6 +1,6 @@
 # Independent reviews of this recipe
 
-Five reviewers, none of them its author, each read the whole recipe at `24a1d05c24b` and worked on one part in a separate copy. Their findings, what each ran and what each did not are kept whole in
+Five reviewers, none of them its author, each worked on one part of the recipe at `24a1d05c24b` in a separate copy, and says what it did not check. Their findings, what each ran and what each did not are kept whole in
 [`waves/frame-pool-i9-review-24a1d05c.json`](../fresh-output-pay-once/waves/frame-pool-i9-review-24a1d05c.json). A change lapses a review, so the commit that is queued has a review of its own, on the pull request.
 
 | part | verdict | what it ran |
@@ -30,3 +30,15 @@ No reviewer found a wrong output, a memory fault, or a number in the forecast th
 - Three safety comments still describe the state before frames.
 - Under an address-space limit the smallest decode that completes needs about one slab more (4.6 MB for one worker), and below that the process aborts where the base does not.
 - In a process that decodes small files again and again the slab comes from recycled heap and is filled, so peak memory can be a quarter higher. This run makes one call a process and cannot see it.
+
+## The commit that was queued: `58b4ce5b`
+
+Four more reviewers, none of them the author, took this exact commit: the code, the scripts, the text, and one that checked the other three and decided. The decision was **fit to queue**, with nothing to change in the commit. It is review 6521639938 on #4139, and every return is in [`waves/frame-pool-i9-final-review-58b4ce5b.json`](../fresh-output-pay-once/waves/frame-pool-i9-final-review-58b4ce5b.json). Later commits on this branch are records only: the run is of `58b4ce5b`.
+
+To keep in mind when the result is read:
+
+- The peak-memory guard on `random` has a chance of its own, about 0.4 to 1%, on top of the 12 to 15% registered for a neutral arm failing a guard.
+- The scorer also compares peak memory between the two arms on x1 and h06. The text does not say so plainly. It can only make `FRAMES` harder to reach.
+- A probe killed by a signal ends the run without a verdict. Read that as `INVALID`.
+- The fill each arm drops, 171 and 158 MB in the registration, was counted on another basis than A2's 134 MB. A second count gives about 165 and 145.
+- On files made only of blocks under 64 Ki rows, `lazy-pages` holds up to about 7% more memory than the base. It does not grow, and no registered input is of that kind.
