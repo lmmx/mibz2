@@ -72,18 +72,12 @@ compile_checkpoint "$backend" BackEnd/{BlockCompose,Stream,Tests} BackEnd
 compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockFrontEnd}
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
-for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck; do
-    lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean" | tee -a "$dir/proofs"
+checks=(CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck
+        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck)
+for f in "${checks[@]}"; do
+    lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean"
 done
-python3 - "$dir/proofs" <<'PY'
-import re, sys
-with open(sys.argv[1]) as f:
-    groups = re.findall(r"depends on axioms: \[([^\]]*)\]", f.read())
-assert groups
-for group in groups:
-    assert not (set(re.split(r",\s*", group)) - {"propext","Classical.choice","Quot.sound"}), group
-print("Checked published modules and independent challenges")
-PY
+python3 -B "$here/ledger.py" "$here/published.tsv" "$dir" BackendCheck "${checks[@]}"
 # Exercise the composition on real item bits, including errors after good blocks.
 cd "$(git rev-parse --show-toplevel)"
 rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/observe.rs" -o "$dir/observe"

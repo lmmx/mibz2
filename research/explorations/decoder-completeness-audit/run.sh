@@ -28,7 +28,7 @@ diff -u "$here/routes.tsv" "$scratch/routes.tsv"
 cd research/lean-bwt
 lake build LeanBwt
 export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
-for f in Interfaces Cut Open Admission Slots; do
+for f in Interfaces Cut Open Admission Slots Scatter; do
     lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 probe=../composition-probes/decoder-algebra
@@ -37,33 +37,8 @@ for f in Decoder Laws Settlement Separation Synchronize Lanes GraphView Program 
 done
 lean -DwarningAsError=true -R "$here" -o "$scratch/SettlementBridge.olean" \
     "$here/SettlementBridge.lean" | tee -a "$scratch/proofs"
-{
-    printf '%s\n' 'import LeanBwt' 'import PaidPairs' 'import Open' 'import Admission' 'import Slots' 'import SettlementBridge'
-    awk 'NR > 1 { print "#print axioms " $2 }' "$here/declarations.tsv"
-} > "$scratch/Ledger.lean"
-lean -DwarningAsError=true "$scratch/Ledger.lean" | tee "$scratch/ledger.log"
-python3 - "$here/declarations.tsv" "$scratch/ledger.log" "$root" <<'PYTHON'
-from pathlib import Path
-import csv, re, sys
-with open(sys.argv[1]) as f:
-    entries = list(csv.DictReader(f, delimiter="\t"))
-names = [d["declaration"] for d in entries]
-for d in entries:
-    path, index = d["source"].rsplit(":", 1)
-    line = (Path(sys.argv[3]) / path).read_text().splitlines()[int(index)-1]
-    if d["declaration"].split(".")[-1] not in line:
-        raise SystemExit(f"Stale source location {d}")
-log = Path(sys.argv[2]).read_text()
-seen = []
-for name, deps in re.findall(r"'([^']+)' (?:does not depend on any axioms|depends on axioms: \[([^\]]*)\])", log):
-    seen.append(name)
-    extra = set(deps.split(", ")) - {"", "propext", "Classical.choice", "Quot.sound"}
-    if extra:
-        raise SystemExit(f"{name}: unexpected proof dependencies {extra}")
-if seen != names or len(set(names)) != len(names):
-    raise SystemExit(f"Check ledger output and names: {set(names) ^ set(seen)}")
-print(f"Checked {len(names)} declarations and their axiom dependencies")
-PYTHON
+python3 -B "$here/ledger.py" "$here/declarations.tsv" "$root" \
+    LeanBwt PaidPairs Open Admission Scatter SettlementBridge
 if [[ ${1:-} == --published ]]; then
     cd "$root"
     "$here/backend.sh" --published "$scratch"

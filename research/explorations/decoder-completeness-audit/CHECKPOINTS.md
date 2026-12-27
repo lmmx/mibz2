@@ -386,7 +386,9 @@ agree for all arguments. This does **not** guarantee admission.
   It uses `Audit.band` and works for a supplied graph with unrelated
   cycles. This removes the need to postulate first return directly.
   [Audit.Slots.read](Slots.lean) derives both bijections and the logical
-  queue-pop law from the split. Constructing the exchange and realising
+  queue-pop law from the split. [Audit.Slots.assembled](Scatter.lean)
+  supplies a permutation and words meeting every such prescription.
+  Constructing the exchange and realising
   the indexed writes with the physical queues remain obligations.
 
 ### Spiral and settlement
@@ -557,3 +559,47 @@ After a default-target build the Rust and libbz2 checks can be run alone.
 d=research/explorations/decoder-completeness-audit
 python3 -B "$d/compact.py" target/debug/audit-routes target/debug/audit-probe
 ```
+
+### An accepted overfull code table
+
+[CodeCheck.lean](CodeCheck.lean) and [routes.py](routes.py) agree on the
+exact input below. The 36 bytes form a complete stream.
+
+```text
+425a68313141592653595c505bd20000000400200020002130411772453850905c505bd2
+```
+
+There is one used byte A. Table 0 has lengths [2,1,1], table 1 has
+[2,2,2]. The only selector picks table 0. Code 0 means RUNB, code 1
+means EOB. Code 4 for RUNA cannot fit two bits. The payload 01 gives
+two As, the end position 208 and CRC 5c505bd2. Rust, Python bz2, direct
+libbz2 and the joined Lean parser accept. `Audit.Codes.accepted` and
+`overfull` kernel-check the selected lengths, symbols, output and excess
+Kraft mass, 5/4. The unselected table plays no part in this failure
+of the proposed implication from success to Kraft admissibility.
+
+This is a shortest successful stream containing a nonempty block under
+the stated grammar. It needs at least 32 header bits, 105 fixed block
+bits, 32 map bits, 18 group/selector count bits, one unary selector bit,
+two tables each of at least 5+3 bits, two one-bit symbols (data and EOB)
+and 80 footer bits. The sum is 286, requiring at least 36 bytes.
+
+**A sufficient interface.** The published `canonicalCode_lt_pow` and
+`decodeSlow_canonical_roundtrip` require `KraftValid`. The latter is a
+one-way statement. `Audit.Codes.decode_iff` assumes just 1–20 for every
+length. It proves that `decodeSlow` from p succeeds with (s,v) iff s is
+in the alphabet, v = p + length[s] and the next length[s] bits equal
+the integer canonical code for s. In particular no unreachable symbol
+can be returned. There is no premise of nonempty input or Kraft validity.
+
+The key is a lower bound on the current prefix, initially zero. A failed
+length comparison establishes the next lower bound by doubling. At a hit,
+the canonical permutation index belongs to the unique cumulative-count
+interval for that length. Conversely, a matching code precludes a shorter
+hit by `firstCode_mono_shift`. `Audit.Codes.tables` lifts this to the
+published single-symbol root lookup for every table built by a successful
+`readAllTables` starting with an empty accumulator. This uses
+`readLengthsRef_bounds` and `decodeRootLut1_eq_decodeSlow`. The bit reader
+still pads with zeros. Require v ≤ 8 × input length before claiming
+physical consumption. Neither exact failure precedence nor the Rust lookup
+layout follows from this law.

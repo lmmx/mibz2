@@ -89,9 +89,14 @@ WIRE	LeanBwt.LiteralMonotone.psi_m_strictMono_on_literal_bucket	research/lean-bw
 WIRE	Decoder.graph_words	research/composition-probes/decoder-algebra/GraphView.lean:12
 WIRE	Decoder.renumber	research/composition-probes/decoder-algebra/GraphView.lean:20
 WIRE	Audit.Slots.drain	research/explorations/decoder-completeness-audit/Slots.lean:133
+WIRE	Audit.Slots.pop_iff	research/explorations/decoder-completeness-audit/Scatter.lean:16
+WIRE	Audit.Slots.in_bounds	research/explorations/decoder-completeness-audit/Scatter.lean:58
+WIRE	Audit.Slots.once	research/explorations/decoder-completeness-audit/Scatter.lean:66
+WIRE	Audit.Slots.realize	research/explorations/decoder-completeness-audit/Scatter.lean:80
 RANKWALK	Audit.ranked	research/explorations/decoder-completeness-audit/Interfaces.lean:57
 RANKWALK	Audit.open_read	research/explorations/decoder-completeness-audit/Open.lean:79
 RANKWALK	Audit.Slots.read	research/explorations/decoder-completeness-audit/Slots.lean:157
+RANKWALK	Audit.Slots.assembled	research/explorations/decoder-completeness-audit/Scatter.lean:99
 CHASE	LeanBwt.tourWords_tourLength_spec	research/lean-bwt/LeanBwt/Cost.lean:493
 CHASE	LeanBwt.tourReadout_eq_take_tourLength	research/lean-bwt/LeanBwt/Cost.lean:520
 CHASE	LeanBwt.tourLength_eq_totalWidth_of_singleCycle	research/lean-bwt/LeanBwt/Cost.lean:791

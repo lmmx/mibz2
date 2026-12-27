@@ -10,7 +10,8 @@ those algorithms and commits exactly the verified output.
 
 [Dependency graph and theorem ledger](GRAPH.md) ·
 [Anneal and parallel research checkpoints](CHECKPOINTS.md) ·
-[Lean inventory](declarations.tsv) · [Executed fixtures](results.tsv) ·
+[Baseline inventory](declarations.tsv) · [Reference inventory](published.tsv) ·
+[Executed fixtures](results.tsv) ·
 [Dated evidence](JOURNAL.md)
 
 **Later published models.** The [independent join](CHECKPOINTS.md#an-executable-join-and-a-smaller-completeness-hypothesis)
@@ -27,10 +28,11 @@ though no pool can meet the original all-level condition.
 
 **Open inversion.** [Audit.Slots.read](Slots.lean) derives the retained ranks, mark,
 stable image slots and FIFO addressing from the mathematical split. Given
-a well-formed auxiliary exchange with the three stated row equations, two
-boundary facts and implementation of each prescribed indexed write, it
-proves every byte of the marked walk. The proof allows empty terminal
-words, periodic input and unrelated cycles.
+a well-formed auxiliary exchange with the three stated row equations and
+two boundary facts, [Audit.Slots.assembled](Scatter.lean) constructs the
+logical successor permutation and proves every byte of the marked walk.
+Each destination is written exactly once. Empty terminal words, periodic
+input and unrelated cycles are allowed.
 [Audit.from_read](SettlementBridge.lean) then connects a clipped spelling
 to the post-Huffman result, including any RLE1 or CRC error.
 
@@ -99,7 +101,8 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. All 143 inventoried declarations passed the axiom check. Printed
+them. The axiom check passed for all 148 baseline and audit declarations
+and 135 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional
@@ -286,6 +289,11 @@ relevant even when all buffers are unbounded.
   TrailingData. The direct library call stops after A on concatenated A,B.
   Rust and Python return AB. An empty stream is legal, a zero-row
   block fails. State the policy before claiming equivalence.
+* **Oversubscribed Huffman table.** The [36-byte AA stream](CHECKPOINTS.md#an-accepted-overfull-code-table)
+  selects [2,1,1]. Its Kraft sum is 5/4. RUNA cannot fit its nominal
+  width. RUNB and EOB work. [Audit.Codes.decode_iff](CodeCheck.lean)
+  proves exact matching for every returned symbol with bounded lengths.
+  A global Kraft inequality is unnecessary for this decoder contract.
 * **Huffman cursor and syntax.** In switch-51 the first selector covers
   50 data symbols. Selector 1 then chooses a table with width three for
   EOB. With the unchanged table and selector 0 the end bit is 309.

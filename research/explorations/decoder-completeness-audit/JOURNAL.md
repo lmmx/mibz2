@@ -41,3 +41,8 @@
 - 11:24 · Compared the two Anneal receipts. The earlier ad6bd04c excludes the three-hole bridge. The later c0ead177 includes it. Both select 18 of 28 required bodies, with reported replay counts 7,890 and 8,104.
 - 11:26–11:30 · Reduced the nested example to 60 bytes, minimal within the stated equal-width construction. Lean verified the inner item [218,394) and the outer cursor [32,398). Rust and libbz2 gave the genuine 592-byte outer text. Rust accepted 1b on the inner range.
 - 11:33 · Detached replay passed with 143 declarations, all six snapshot families and 1,569 identical observations out of 1,577. Rechecked all six heads on origin.
+- 11:35 · Verified 0fa2f34d8ad8d0025f6a5fc6fd48a6695e91efd0 on origin. The 46 targeted shipped tests passed again under Rust 1.99.1.
+- 11:36–11:38 · Audit.Slots.once excludes conflicting or missing logical writes, even without the three LF equations. Audit.Slots.assembled uses those equations to construct the graph and prove the marked read.
+- 11:40 · Observed the integration lease aa7586bd, with no published integrated branch yet. The six research heads were unchanged.
+- 11:41–11:42 · The shortest overfull-table example is 36 bytes. Rust, libbz2 and Lean accept AA with a selected Kraft sum of 5/4. The full 0fa2f34d replay passed, including all three compact nested streams.
+- 11:44–11:45 · Audit.Codes.decode_iff and tables checked on arbitrary bounded lengths, with a separate EOF requirement. The two inventories resolved 148 and 135 names. Only propext, Classical.choice and Quot.sound occurred.

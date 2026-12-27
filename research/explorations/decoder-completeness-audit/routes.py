@@ -1,6 +1,8 @@
 """Check actual pre-RLE1 routes, bit cursor, bytes and admission."""
 
 from itertools import product
+from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -30,6 +32,19 @@ def inspect(probe, L, o, data, expected_end):
     assert int(end) == expected_end
     assert forced == "true"
     return [len(L), o, end, count, gate, normal, forced, f"{crc(raw):08x}"]
+
+
+def overfull():
+    """Use RUNB and EOB on a selected table with Kraft sum 5/4."""
+    body, check = block(b"AA", 0, b"AA")
+    # The RUNA code 4 cannot fit two bits. RUNB and EOB both fit.
+    table = "00010" + "0" + "110" + "0"
+    second = "00010" + "000"
+    sample = stream((body[:156] + table + second + "01", check))
+    text = Path(__file__).with_name("CodeCheck.lean").read_text()
+    literal = text.split("def sample : List UInt8 := [")[1].split("]")[0]
+    assert len(sample) == 36 and sample == bytes(map(int, re.findall(r"\d+", literal)))
+    return sample
 
 
 def long_cases():
@@ -91,6 +106,7 @@ def check(probe, api):
     assert body[155:] == "00" + ("00010" + "0000") * 2 + "10" * 50 + "11"
     alt = body[:155] + "100" + "00010" + "0000" + "00011" + "0000" + "010" * 50 + "011"
     for name, col, data, end, expected in [
+        ("overfull-36", b"AA", overfull(), 208, b"AA"),
         ("selector-mtf", L, stream((alt, check_crc)), 361, plain),
         ("runb", b"AAB", stream(block(b"AAB", 0, b"AAA")), 212, b"AAA"),
         ("zero", b"\0", stream(block(b"\0", 0, b"\0")), 208, b"\0"),

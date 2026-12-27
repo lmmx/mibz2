@@ -4,12 +4,15 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 143 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 148 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
-discharge of the node. The concurrent proof replay is separate from this
-baseline inventory.
+discharge of the node. [published.tsv](published.tsv) does the same for
+135 more declarations in the six reference families and the independent
+interface checks. Paths beginning with LeanBwt/ there use the corresponding
+[pinned source tree](CHECKPOINTS.md#published-reference-modules).
+Bare filenames refer to this directory.
 
 ## Target
 
@@ -52,12 +55,12 @@ PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
 FULL      K         <- BASE, STEP, tracked origin until closure
 IMAGE     K/A       <- FULL, sorted rotations, genuine origin
 SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
-QUEUE     A+M/R     <- SPLIT
+QUEUE     A/R       <- SPLIT
 ARENA     A+M/R     <- SPLIT, LF
 WEIGHTED  A         <- STEP
 CUT       A         <- ARENA (both boundaries), STEP                   stage 4
 BANDS     A/R       <- ARENA, CUT, WEIGHTED
-WIRE      A+M/R     <- BANDS, QUEUE                                    stage 5
+WIRE      A/R       <- BANDS, QUEUE                                    stage 5
 RANKWALK  A         <- wire and word equations on retained rows
 CHASE     M/R       <- WIRE, RANKWALK, retained mark                   stage 6
 OPEN      M/R       <- CHASE, dictionary realization, byte limit       stage 7
@@ -217,6 +220,15 @@ given rank. It is parametric in both rank and slot bijections. There is
 no remaining need to postulate first-return behaviour of the output graph.
 `Audit.Slots.read` now instantiates the rank and slot bijections from
 the split and derives scatter from the indexed writes of `queueWireByte`.
+[Audit.Slots.pop_iff](Scatter.lean) proves the converse, so there are no
+extra logical pops. For any well-formed sealed map of width m the destination
+function is the composition of two permutations, stable LF on C and the
+sealed map. `in_bounds` and `once` give exactly one (byte, ordinal, rank)
+per destination and exclude stray writes. `realize` constructs the graph
+using the inverse composite. `assembled` proves its whole marked readout.
+Single assignment requires no semantic identification with the original
+column. That identification is essential to the byte result.
+
 Still realise the three initial equations from the labelled strip and
 terminal lists, then verify the physical queue and writes. The abstract
 theorem covers one byte at every index below n with n visits. This is
@@ -299,7 +311,7 @@ takes one path through these snapshots without equating all their definitions.
 
 | Edge | Additional checked evidence | Remaining implication |
 |---|---|---|
-| BITS → HUFF → COLUMN | Audit.Cursor.progress, FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Entire accepted table domain, exact cursor and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
+| BITS → HUFF → COLUMN | Audit.Cursor.progress, Audit.Codes.decode_iff and tables, FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Group-level composition, real input bounds and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
 | SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact and Audit.represents | Realise the lifted exchange at the derived ranks and the actual scatter. The lazy predicate alone is insufficient. |
 | CUT → BANDS | Settlement.spiralStep_eq_iterate_step and Audit.Batch.same | Identify a common boundary in the actual labelled state. An arbitrary target need not work. |
 | BANDS → CHASE | CellsLanes.repeatDoubling_cycleSegWords_eq_walkWords and Audit.stitched on arbitrary retained ranks | Realise the graph and the anchor segments. |
