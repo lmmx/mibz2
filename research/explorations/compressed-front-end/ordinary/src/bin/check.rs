@@ -105,7 +105,7 @@ fn seams(g: &mut Rnd) -> Vec<u16> {
         let mut left = start - middle - w[w.len() - 1];
         // so many records that the turn ends at `start`
         let mut more = left.div_ceil(100);
-        while more < left && !(r.len() + w.len() + more as usize).is_multiple_of(8) {
+        while more < left && (r.len() + w.len() + more as usize) % 8 != 0 {
             more += 1;
         }
         for k in (0..more).rev() {
@@ -121,7 +121,7 @@ fn seams(g: &mut Rnd) -> Vec<u16> {
         for w in w {
             r.push((255 - g.below(bytes) as u16) << 8 | w as u16);
             at += w;
-            if at >= full && r.len().is_multiple_of(8) {
+            if at >= full && r.len() % 8 == 0 {
                 at &= 31;
             }
         }
@@ -387,7 +387,7 @@ fn main() {
                         assert_eq!(want, within_cap(&r, p, cm, cs), "the two scans");
                         // SAFETY: the CPU has AVX2
                         let (count, over) = unsafe { (admit::count(&r, cm, cs), admit::surely_over(&r, cm)) };
-                        assert!(count.is_none_or(|x| x == want) && !(over && want), "case {case}, row {p}, caps {cm} and {cs}");
+                        assert!(count.map_or(true, |x| x == want) && !(over && want), "case {case}, row {p}, caps {cm} and {cs}");
                         cases += 1;
                         edge += usize::from(count.is_none());
                     }
@@ -418,7 +418,7 @@ fn main() {
                         if style == 3 {
                             v.push(v.len() as u8 | 128);
                             if g.below(600) == 0 {
-                                v.extend(std::iter::repeat_n(g.below(4) as u8, 4 + g.below(12) as usize));
+                                v.extend(std::iter::repeat(g.below(4) as u8).take(4 + g.below(12) as usize));
                             }
                             let part = v.len() % (64 * 62);
                             if part > 64 * 62 - 40 && g.below(12) == 0 {
@@ -432,7 +432,7 @@ fn main() {
                             1 => 1 + g.below(200),
                             _ => 1,
                         };
-                        v.extend(std::iter::repeat_n(c, k as usize));
+                        v.extend(std::iter::repeat(c).take(k as usize));
                     }
                     v.truncate(size);
                     // in a third of them the block ends in four equal bytes and no count

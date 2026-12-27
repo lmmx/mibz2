@@ -56,7 +56,7 @@ const fn nearest() -> [[u32; 8]; 256] {
 
 /// Every lane the last lane of `y`; `last` holds sevens. (Written out because the compiler makes two shuffles of it.)
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 #[inline]
 unsafe fn last_of(y: __m256i, last: __m256i) -> __m256i {
     let x;
@@ -97,7 +97,7 @@ fn own<T>(p: *mut T) -> *mut T {
 /// AVX2 must be available. `runs` must tile `[0, n)` with `n < MOST`: every record has `1 <= (x & 0xff) <= 127`, and the records of
 /// each byte `c` sum to its count, of which `next` holds the exclusive prefix sums (whose total is `n`).
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>) {
     debug_assert!((n as usize) < MOST);
     tt.clear();
@@ -145,7 +145,7 @@ pub unsafe fn fill(runs: &[u16], n: u32, mut next: [u32; 256], tt: &mut Vec<u32>
     // eight rows: `at` in the tile, their entries to `to`
     macro_rules! eight {
         ($at:expr, $to:expr, $rows:expr, $carry:expr) => {{
-            holds!($at >= tile && $at.add(8) <= tile.add(ROOM) && ($at.offset_from(tile) as usize).is_multiple_of(8));
+            holds!($at >= tile && $at.add(8) <= tile.add(ROOM) && $at.offset_from(tile) % 8 == 0);
             holds!($to >= first && $to.offset_from(first) as usize + 8 <= room);
             let at = $at.cast::<__m256i>();
             let t = _mm256_sub_epi32($rows, _mm256_load_si256(at));

@@ -18,7 +18,7 @@ from collections import namedtuple
 
 FULL = 1 << 16
 # what a tiny block may hold a worker while it waits and does not count, and what one holds, in kB (`claim.rs`)
-FREE, HOLDS = 512, {"t": 20, "r": 3000}
+FREE, HOLDS = 256, {"t": 1, "r": 3000}
 Block = namedtuple("Block", "bits weight kind")
 
 

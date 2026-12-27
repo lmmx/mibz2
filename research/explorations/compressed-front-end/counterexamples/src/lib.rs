@@ -123,27 +123,29 @@ pub fn steps(lead: usize, turns: usize, step: u64) -> Vec<u8> {
     b.done(64)
 }
 
-/// 258 lengths that take the most second-level cells there are, 2,294. Each root pattern but the last is full: it begins with as many codes `from` bits below it
-/// as it can, the last of which is split down to `to` bits. The last pattern has one code, of 20 bits
-pub fn deepest() -> Vec<u8> {
+/// Lengths for `values` byte values, 256 or 255, that take the most second-level cells there are: 2,294 for 256, 2,292 for 255. Each root pattern but the last
+/// is full: it begins with as many codes `from` bits below it as it can, the last of which is split down to `to` bits. The last pattern has codes of 20 bits,
+/// one or two. (No lane reads a block of all 256 values in the pool, which gives those to the shipped reader)
+pub fn deepest(values: usize) -> Vec<u8> {
+    let roots = [(1u8, 1), (1, 2), (2, 4), (4, 5), (5, 6), (6, 7), (7, 10)];
     let mut l = vec![];
-    for (from, to) in [(1u8, 1), (1, 2), (2, 4), (4, 5), (5, 6), (6, 7), (7, 10)] {
+    for (from, to) in &roots[usize::from(values == 255)..] {
         // a full root: codes of `from` bits but for one, which is split down to `to`
         l.extend(std::iter::repeat_n(10 + from, (1 << from) - 1));
-        l.extend((from + 1..=to).map(|d| 10 + d));
+        l.extend((from + 1..=*to).map(|d| 10 + d));
         l.push(10 + to);
     }
-    l.push(20);
+    l.resize(values + 2, 20);
     l
 }
 
 /// A block whose lookups use up the bit register. Every run is of 50 symbols and ends in a code of 17 bits; the next begins with codes of ten bits that differ in
 /// the last one. A run's end reads the register again, with 63 - k bits for certain, where k was at most 7 before the long code: with 17 more there
 /// are 39, and four lookups want 40. So the loop refills from 17 bits on. (Within a run the long code leaves 47, and no block would tell)
-pub fn tight(g: &mut Rng, groups: usize) -> Vec<u8> {
-    let used: Vec<u8> = (0..=255).collect();
+pub fn tight(g: &mut Rng, values: usize, groups: usize) -> Vec<u8> {
+    let used: Vec<u8> = (0..=255).take(values).collect();
     // 127/128 by codes of seven bits, 7/1024 of ten, the last root pattern with codes of 17
-    let lens: Vec<u8> = (0..258).map(|s| if s < 127 { 7 } else if s < 134 { 10 } else { 17 }).collect();
+    let lens: Vec<u8> = (0..values + 2).map(|s| if s < 127 { 7 } else if s < 134 { 10 } else { 17 }).collect();
     let c = codes(&lens);
     let mut b = Bits::default();
     b.head(0, false, 0, &used, 2, groups + 1);
@@ -156,9 +158,9 @@ pub fn tight(g: &mut Rng, groups: usize) -> Vec<u8> {
         let ten = 4 + g.below(4);
         (0..ten).for_each(|_| put(127 + g.below(7)));
         (0..49 - ten).for_each(|_| put(if g.below(8) == 0 { 127 + g.below(7) } else { g.below(127) }));
-        put(134 + g.below(122));
+        put(134 + g.below(values - 134));
     }
-    put(257);
+    put(values + 1);
     b.done(64)
 }
 

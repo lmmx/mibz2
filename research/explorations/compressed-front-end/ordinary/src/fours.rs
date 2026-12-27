@@ -30,7 +30,7 @@ const ROOM: usize = PART * WINDOW + FEW;
 ///
 /// AVX2; 65 bytes at `p`.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 #[inline]
 unsafe fn window(p: *const u8) -> u64 {
     let equal = |p: *const u8| {
@@ -52,7 +52,7 @@ unsafe fn window(p: *const u8) -> u64 {
 ///
 /// AVX2, BMI1 and POPCNT must be available, and `rle` must be shorter than 2^32 bytes.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2,bmi1,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,popcnt")]
 pub unsafe fn find(rle: &[u8], runs: &mut Vec<Run>) -> usize {
     let n = rle.len();
     let p = rle.as_ptr();

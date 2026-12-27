@@ -1,23 +1,37 @@
 #!/usr/bin/env python3
 """The made blocks of ../../counterexamples in whole files with right checksums, by two builds of tests/compare: every line must be the same.
 
-usage: made_files.py MADE OUT STOCK OTHER [THREADS,..] [-v]
-MADE: what `cfe-counterexamples MADE` wrote; OUT: a directory for the files; STOCK, OTHER: the two programs
+usage: made_files.py MADE OUT STOCK OTHER [THREADS,..] [--census PROGRAM] [-v]
+MADE: what `cfe-counterexamples MADE` wrote; OUT: a directory for the files; STOCK, OTHER: the two programs; PROGRAM: OTHER with its census
 
 With a wrong checksum a file ends in an error, which the shipped decoder reports after the attempt has failed: the same line then comes
 out whatever the lanes and the dense front did. Here a made
 block is cut at its last bit (there it has zeros up to a whole byte, so what follows is not found) and gets the checksum that the stock program
 computes for it, and the stream's is worked out, so a file of blocks that can be decoded is
 sound: both programs must give its bytes by the direct route, without the fallback. A block that is an error in itself stays as it is.
-Files of sound blocks only must be sound, or the check itself has failed. Nothing is timed."""
+Files of sound blocks only must be sound, or the check itself has failed. Nothing is timed.
+
+Only lines of the direct route count as evidence for the new code. The public function takes that route where it is asked for as many threads as there are
+cores, and does not say so: its lines are compared, and counted apart. With --census the made blocks named in `WAYS` must have gone the way that they were made
+for, each alone in its file, and what became of all blocks is printed."""
 import bz2
 import itertools
+import os
 import pathlib
 import random
 import re
 import subprocess
 import sys
 
+# made blocks, and what the census must say of each when it is alone in a file. `deepest`, `tight-0` to `-3` have all 256 byte values, so no lane is given them;
+# `rows-*` have too many runs for the dense front: they stay as blocks that go the shipped way
+WAYS = [
+    (r"deepest-255", "read by a lane"),
+    (r"tight-255-\d", "read by a lane"),
+    (r"rows-taken-\d+", "dense front: taken"),
+    (r"rows-in-all-65535", "ranks: under 65,536 rows"),
+    (r"rows-in-all-6553[67]", "dense front: taken"),
+]
 BLOCK, END = f"{0x314159265359:048b}", f"{0x177245385090:048b}"
 
 
@@ -33,6 +47,11 @@ def file(blocks, level=9):
     s = bits(b"BZh%d" % level) + "".join(blocks) + END + f"{crc:032b}"
     s += "0" * (-len(s) % 8)
     return int(s, 2).to_bytes(len(s) // 8, "big")
+
+
+def streams(blocks):
+    """Blocks and their levels as a file: a stream for those of one level that stand together"""
+    return b"".join(file([b for b, _ in g], level) for level, g in itertools.groupby(blocks, key=lambda x: x[1]))
 
 
 def length(s):
@@ -105,35 +124,48 @@ def said(program, threads, files):
     return r.stdout.splitlines()
 
 
+def ways(program, threads, files):
+    """The census of `files` in one process"""
+    r = subprocess.run(["nice", program, "whole", threads, *map(str, files)], capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr[-600:]
+    got = {m[2]: int(m[1]) for m in re.finditer(r"^census +(\d+) (.*)$", r.stdout + r.stderr, re.M)}
+    assert got, f"{program} has no census"
+    return got
+
+
 def main():
-    made, out, stock, other = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2]), sys.argv[3], sys.argv[4]
-    threads = sys.argv[5] if len(sys.argv) > 5 and sys.argv[5] != "-v" else "1,2,3,10"
+    argv = sys.argv[1:]
+    verbose = "-v" in argv and not argv.remove("-v")
+    census = argv.pop(argv.index("--census") + 1) if "--census" in argv else None
+    argv = [x for x in argv if x != "--census"]
+    made, out, stock, other = pathlib.Path(argv[0]), pathlib.Path(argv[1]), argv[2], argv[3]
+    threads = argv[4] if len(argv) > 4 else "1,2,3,10"
     out.mkdir(parents=True, exist_ok=True)
     for p in out.glob("*.bz2"):
         p.unlink()
     blocks, sound = {}, set()
     for p in sorted(made.glob("*.bz2")):
-        s = bits(p.read_bytes())
+        s, level = bits(p.read_bytes()), int(p.read_bytes()[3:4])
         end = length(s[32:])
         # (one that is an error in itself: the end mark follows its last bit that is set)
         b = s[32 : 32 + end] if end else s[32:].rstrip("0")
         alone = out / "alone.bz2"
         # (twice: the first run says the block's checksum, the second that nothing else is wrong)
         for _ in range(2):
-            alone.write_bytes(file([b]))
+            alone.write_bytes(file([b], level))
             line = said(stock, "1", [alone])[0]
             crc = re.search(r"BlockCrc \{ stored: \d+, computed: (\d+)", line)
             if crc:
                 b = b[:48] + f"{int(crc[1]):032b}" + b[80:]
-        blocks[p.stem] = b
+        blocks[p.stem] = b, level
         if " bytes " in line:
             sound.add(p.stem)
         alone.unlink()
-        if "-v" in sys.argv:
+        if verbose:
             print(p.stem, len(b), line[:110])
-    S = [words(1, 4000, 100_000), records(2, 14_000), words(3, 300, 120_000), records(4, 15_000)]
+    S = [(b, 9) for b in (words(1, 4000, 100_000), records(2, 14_000), words(3, 300, 120_000), records(4, 15_000))]
     names, good = list(blocks), {"sound": True}
-    (out / "sound.bz2").write_bytes(file(S * 3))
+    (out / "sound.bz2").write_bytes(streams(S * 3))
     for k, n in enumerate(names):
         x, m = blocks[n], names[(k + 7) % len(names)]
         y = blocks[m]
@@ -146,14 +178,31 @@ def main():
             ("both", [x, x] * 6, n in sound),
         ]:
             good[f"{n}-{how}"] = ok
-            (out / f"{n}-{how}.bz2").write_bytes(file(bs))
+            (out / f"{n}-{how}.bz2").write_bytes(streams(bs))
     files = sorted(out.glob("*.bz2"))
     one, two = said(stock, threads, files), said(other, threads, files)
     differ = [(x, y) for x, y in itertools.zip_longest(one, two) if x != y]
     bad = [x for x in one + two if good[x.split(".bz2")[0]] != (" bytes " in x and not x.endswith("fallback"))]
-    got = sum(" bytes " in x and not x.endswith("fallback") for x in two)
-    print(f"{len(sound)} of {len(names)} made blocks are sound; {len(files)} files, threads {threads}: {len(one)} lines, {got} with bytes and no fallback, "
-          f"{len(two) - got} others; {len(differ)} differ, {len(bad)} not sound as expected")
+    kinds = [re.fullmatch(r".* (\d+) (direct|public): (\d+ bytes )?.*?( fallback)?", x) for x in two]
+    got = sum(k[2] == "direct" and bool(k[3]) and not k[4] for k in kinds)
+    refused = sum(k[2] == "direct" for k in kinds) - got
+    public = sum(k[2] == "public" for k in kinds)
+    there = sum(k[2] == "public" and int(k[1]) >= os.cpu_count() and bool(k[3]) for k in kinds)
+    print(f"{len(sound)} of {len(names)} made blocks are sound; {len(files)} files, threads {threads}: {len(one)} lines\n"
+          f"  the direct route: {got} with bytes and no fallback, {refused} errors\n"
+          f"  the public function: {public}, of which {there} with bytes and at least as many threads as the {os.cpu_count()} cores here, so by the direct route if the machine allows it\n"
+          f"  {len(differ)} differ, {len(bad)} not sound as expected")
+    if census:
+        print("what became of all blocks, over both routes and all threads:")
+        for what, n in ways(census, threads, files).items():
+            print(f"  {n:7} {what}")
+        for name in names:
+            for of, want in WAYS:
+                if re.fullmatch(of, name):
+                    went = ways(census, "4", [out / f"{name}-alone.bz2"]).get(want, 0)
+                    print(f"  {name} alone: {went} {want}")
+                    if not went or name not in sound:
+                        bad.append(f"{name} did not go the way it was made for")
     for x in differ[:10] + bad[:10]:
         print("   ", x)
     sys.exit(bool(differ or bad) or not got)

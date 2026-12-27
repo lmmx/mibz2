@@ -121,7 +121,7 @@ fn the_last_bit_of_the_register() {
     let mut d = Decoder::<Quick>::default();
     let g = &mut Rng(0xCFE0_0011);
     for k in 0..24 {
-        holds(&mut d, &format!("tight block {k}"), &tight(g, 60));
+        holds(&mut d, &format!("tight block {k}"), &tight(g, 256 - k % 2, 60));
     }
 }
 
@@ -131,7 +131,7 @@ fn the_deepest_tables() {
     let mut q = Quick::default();
     let mut t = Box::<Tree>::default();
     let mut most = 0;
-    let mut sets = vec![deepest(), [vec![11, 12, 13, 14, 15, 16, 17, 18, 19], vec![20; 3]].concat(), vec![1; 258], vec![20; 258], vec![20; 3], vec![11; 3], vec![1, 20, 20]];
+    let mut sets = vec![deepest(256), [vec![11, 12, 13, 14, 15, 16, 17, 18, 19], vec![20; 3]].concat(), vec![1; 258], vec![20; 258], vec![20; 3], vec![11; 3], vec![1, 20, 20]];
     sets.push([vec![10; 64], vec![20; 194]].concat());
     let g = &mut Rng(0xCFE0_D1FF);
     for _ in 0..20_000 {
@@ -155,9 +155,14 @@ fn the_deepest_tables() {
         most = most.max(cells);
     }
     assert_eq!(most, 2294, "the bound, reached and not passed");
+    q.build(&deepest(255), &mut t);
+    let cells = |e: &u32| if e & 255 == 0 && (e >> 16) >= 4 { 1usize << (64 - (e >> 8 & 255)) } else { 0 };
+    assert_eq!(t.root.iter().map(cells).sum::<usize>(), 2292, "the most with 255 byte values");
     // and as a block's, so that the lanes read them
     let mut d = Decoder::<Quick>::default();
     let all: Vec<u8> = (0..=255).collect();
-    let syms: Vec<u16> = (0..257).chain((0..257).rev()).collect();
-    holds(&mut d, "the deepest tables", &block(&all, &deepest(), &syms, 0, 2, 0).done(64));
+    for n in [256, 255] {
+        let syms: Vec<u16> = (0..n as u16 + 1).chain((0..n as u16 + 1).rev()).collect();
+        holds(&mut d, &format!("the deepest tables, {n} byte values"), &block(&all[..n], &deepest(n), &syms, 0, 2, 0).done(64));
+    }
 }

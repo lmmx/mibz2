@@ -10,9 +10,9 @@ use crate::joined::LANES;
 /// false candidate inside a block cuts it short, and makes the whole attempt fail wherever it stands.
 const FULL: u64 = 1 << 16;
 
-/// The bytes a worker that planned `small` blocks may hold while they wait and are not counted for the window. On Wikidata and h06
-/// they hold under a tenth of it; a block of a few hundred bits can hold three million.
-pub(super) const FREE: usize = 512 << 10;
+/// What planned `small` blocks may hold, in bytes a worker, while they wait and are not counted for the window. On Wikidata and h06
+/// they never hold 2,000, with one worker or ten. A block of a few hundred bits can hold three million.
+pub(super) const FREE: usize = 256 << 10;
 
 /// Blocks `first..=last`. Two lanes read `first` and `last` if they differ.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

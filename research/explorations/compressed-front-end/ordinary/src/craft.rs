@@ -12,7 +12,7 @@ struct Bits {
 impl Bits {
     fn put(&mut self, value: u64, bits: u32) {
         for k in (0..bits).rev() {
-            if self.len.is_multiple_of(8) {
+            if self.len % 8 == 0 {
                 self.bytes.push(0);
             }
             *self.bytes.last_mut().unwrap() |= ((value >> k & 1) as u8) << (7 - self.len % 8);
@@ -42,7 +42,7 @@ fn plain(column: &[u8], p: usize) -> Vec<u8> {
         let c = column[row];
         row = from[row] as usize;
         if same == 4 {
-            out.extend(std::iter::repeat_n(last.unwrap(), usize::from(c)));
+            out.extend(std::iter::repeat(last.unwrap()).take(usize::from(c)));
             (same, last) = (0, None);
             continue;
         }

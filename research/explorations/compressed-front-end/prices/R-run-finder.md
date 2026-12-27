@@ -24,3 +24,19 @@ Two a window: 595 and 290. Six: 478 and 386.
 **Must hold.** The runs, the bytes and the error of `find_runs_scalar` for every input; no store past what is reserved; `Run` is a tuple, whose layout Rust does not promise, so the prototype's one 64-bit store must become a write of the type itself or the type a `repr(C)` one.
 
 **Most doubtful.** All the gain is mispredicts that the model charges at its own rate. Whether the i9 mispredicts these branches as often is not known; read its counter for them first.
+
+# Result (27 December, `ordinary/src/fours.rs`)
+
+| k cycles, front to finish, with S and L in | without | with R | saved | forecast |
+|---|---:|---:|---:|---:|
+| text 11 | 8,671 | 8,290 | **381** | 360 (320-380), one over |
+| text 5, 35 | | | 383, 376 | 250-420 |
+| cargo 11, rustc 40, rustc 100 | | | 1, 9, 7 | within 20 |
+| rustc 3, cargo 33 | | | **-11** each | stop at -30 |
+
+- **No stop rule fired by the model's ordinary setting, in which all these forecasts were made. With a third level of 90 cycles rustc 3 is 59 dearer and cargo 33 32, which is over the line.** The rule does not say which setting it means; that is a gap in the rule, and it is not filled in afterwards. So R stays a change of its own, off by
+  default, and whoever takes it reads the i9's mispredicts on text first.
+- It was made another way than the prototype: a part of 64 windows is listed only after one with a run in every eighth window. The prototype's form cost 270 for 107 on a Wikidata block and 685 for 640 on rustc 3.
+- What had to hold does: the same runs and the same error on 863 blocks and 600,000 made strings; a run is written as the type itself, at no cost.
+- It changes `rle::find_runs`, which other routes call too.
+

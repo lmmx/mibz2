@@ -87,7 +87,7 @@ fn main() {
         // (only a block with no byte twice in a row is the count's)
         if v.windows(2).all(|x| x[0] >> 8 != x[1] >> 8 || x[0] & 255 == 127) {
             let scan = within_cap(&exact, p, n as u32 / 4, 100);
-            assert!(count.is_none_or(|x| x == scan) && !(over && scan), "case {case}");
+            assert!(count.map_or(true, |x| x == scan) && !(over && scan), "case {case}");
         }
         drop((out, exact));
         // bytes in runs of 1 to 9, so that there are many places with four equal ones, some in a run already; and a stretch with none,
@@ -106,7 +106,7 @@ fn main() {
                 continue;
             }
             let c = below(bytes.min(4)) as u8;
-            v.extend(std::iter::repeat_n(c, 1 + below(9) as usize));
+            v.extend(std::iter::repeat(c).take(1 + below(9) as usize));
         }
         v.truncate(size);
         let mut scalar = Vec::new();

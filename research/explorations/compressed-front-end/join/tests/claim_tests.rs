@@ -221,6 +221,98 @@ fn mixed_levels_and_tiny_blocks_at_every_worker_count() {
     }
 }
 
+/// The same of a whole file, whose blocks' own headers say which are for others: every claim is of one block, or of two for the lanes with a tiny one between at most
+#[test]
+fn a_file_with_blocks_for_others_between_the_pairs() {
+    let mut rng = Rng(256);
+    let (mut raw, mut enc) = (Vec::new(), Vec::new());
+    let kinds = "FWWWWWWFFWWFtFttFWF";
+    for kind in kinds.bytes() {
+        let part = match kind {
+            b'F' => noise(&mut rng, 80_000, 255),
+            // all 256 byte values, so no lane reads it
+            b'W' => noise(&mut rng, 80_000, 256),
+            _ => noise(&mut rng, 23, 5),
+        };
+        enc.extend(bzip2(&part, "-1"));
+        raw.extend(part);
+    }
+    let bits = block_magics(&enc, 2);
+    assert_eq!(bits.len(), kinds.len());
+    let decode = Decode::new(&enc, &bits, 1).unwrap();
+    let mut next = 0;
+    let mut got = Vec::new();
+    while next < bits.len() {
+        let c = decode.claims.claim(next, next, 40, 1, 0);
+        got.push(&kinds[c.first..=c.last]);
+        next = c.last + 1;
+    }
+    if joined::able(Kernels::detect()) && LANES == 2 {
+        assert_eq!(got, ["F", "W", "W", "W", "W", "W", "W", "FF", "W", "W", "FtF", "t", "t", "F", "W", "F"]);
+    } else {
+        assert!(got.iter().all(|c| c.len() == 1));
+    }
+    for workers in [1, 2, 3, MAX_WORKERS] {
+        let mut dst = vec![0; raw.len()];
+        assert_eq!(place(&enc, &bits, &mut dst, workers), Some(raw.len()), "{workers} workers");
+        assert!(dst == raw, "{workers} workers");
+    }
+}
+
+/// A tiny block that waits keeps no more than it holds, and what it holds is told to the pool: past `FREE` it takes a place in the window
+#[test]
+fn tiny_blocks_that_wait_count_by_what_they_hold() {
+    if !joined::able(Kernels::detect()) || LANES < 2 {
+        return;
+    }
+    let mut rng = Rng(12);
+    let full = [noise(&mut rng, 80_000, 200), noise(&mut rng, 80_000, 200)];
+    for (tiny, much) in [(noise(&mut rng, 23, 5), false), (b"aaaabbbb".repeat(80_000), true)] {
+        let raw = [&full[0][..], &tiny, &full[1]].concat();
+        let enc: Vec<u8> = [&full[0], &tiny, &full[1]].iter().flat_map(|p| bzip2(p, "-9")).collect();
+        let bits = block_magics(&enc, 2);
+        assert_eq!(bits.len(), 3);
+        // no room at all: the one worker plans the pair, and all three wait
+        let mut decode = Decode::new(&enc, &bits, 1).unwrap();
+        let mut st = decode.epoch(State::fresh(3)).unwrap();
+        assert!(st.need == 80_000 && st.next == 3 && st.pending.iter().all(|p| p.is_some()));
+        assert_eq!(st.held, st.pending[1].as_ref().unwrap().bytes());
+        assert_eq!(st.held > claim::FREE, much, "{} bytes", st.held);
+        assert!(much || st.held < 1000, "{} bytes for a block of 23", st.held);
+        // a place for the next claim, with a window of three and the first block still being planned: only if the second does not count
+        let first = st.pending[0].take();
+        st.need = 0;
+        let sizes = [BIG, TINY, BIG, BIG];
+        let more = claims(&sizes);
+        st.plans.push(None);
+        st.pending.push(None);
+        let pool = Pool {
+            state: Mutex::new(st),
+            moved: Condvar::new(),
+            window: 3,
+            workers: 1,
+            claims: &more,
+        };
+        let given = std::thread::scope(|s| {
+            let asks = s.spawn(|| matches!(pool.take(), Some(Work::Plan(Claim { first: 3, last: 3 }, _))));
+            // (whoever finds no place waits until this)
+            std::thread::sleep(std::time::Duration::from_millis(300));
+            pool.cancel();
+            asks.join().unwrap()
+        });
+        assert_eq!(given, !much);
+        // and it is told when the block is written
+        let mut st = pool.state.into_inner().unwrap();
+        st.plans.pop();
+        st.pending.pop();
+        (st.pending[0], st.failed, st.next) = (first, false, 3);
+        let mut dst = vec![0; raw.len()];
+        let st = decode.epoch(st.rebind(&mut dst)).unwrap();
+        assert_eq!((st.need, st.front, st.held), (0, 3, 0));
+        assert!(dst == raw);
+    }
+}
+
 /// An epoch that ends for want of room, wherever that is in a pair, keeps every plan
 #[test]
 fn a_claim_outlives_the_epoch_that_made_it() {

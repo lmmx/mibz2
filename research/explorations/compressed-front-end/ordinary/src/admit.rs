@@ -26,7 +26,7 @@ const PART: usize = 1024;
 ///
 /// AVX2 must be available.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 pub unsafe fn count(records: &[u16], cap_m: u32, cap_strips: usize) -> Option<bool> {
     let (mut m, mut strips) = (0u64, 0u64);
     let one = |x: u16, before: Option<u16>, m: &mut u64, strips: &mut u64| {
@@ -87,7 +87,7 @@ pub unsafe fn count(records: &[u16], cap_m: u32, cap_strips: usize) -> Option<bo
 ///
 /// AVX2 must be available.
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 pub unsafe fn surely_over(records: &[u16], cap_m: u32) -> bool {
     let low = _mm256_set1_epi16(0xff);
     let limit = _mm256_set1_epi16(LIMIT);
@@ -112,7 +112,7 @@ pub unsafe fn surely_over(records: &[u16], cap_m: u32) -> bool {
 
 /// The sum of the four lanes
 #[cfg(target_arch = "x86_64")]
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 #[inline]
 unsafe fn sum(x: __m256i) -> u64 {
     let y = _mm_add_epi64(_mm256_castsi256_si128(x), _mm256_extracti128_si256::<1>(x));
