@@ -1,0 +1,14 @@
+id = "explore--lean-bzip2-backend"
+holder = "antigravity"
+instance = "71911ca97608a8be"
+session = "96f464f4835a"
+claimed_at = "2026-12-27T09:46:10+00:00"
+expires = "2026-12-27T13:46:10+00:00"
+owned_paths = ["research/explorations/lean-bzip2-backend/"]
+mechanisms = ["lean-rle1-roundtrip-state-machine", "lean-crc32-lut-slice-affine", "lean-concatenated-stream-framing"]
+programmes = ["explore"]
+question = "Formalize in Lean 4 (LeanBwt/BackEnd/) the concrete executable bzip2 decoder back-end matching shipped src/rle.rs, src/crc.rs, src/stream.rs, and src/lib.rs: RLE1 state-machine decoding, roundtrip invertibility, chunk/tile composition and explicit malformed/EOF semantics; MSB-first bzip2 CRC-32 bit-level spec, 256-entry LUT and slice-by-N equivalence, GF(2) affine/combine homomorphism (underpinning PCLMUL and tiled CRC stitching), and combined stream CRC; single-stream and concatenated multi-stream framing (BZh[1-9], block/EOS magic, randomized-block rejection, byte-alignment padding, trailing-byte and explicit ErrorKind malformed-input semantics) composed with LeanBwt.BWT/Inversion; plus a stage audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "explore--lean-bzip2-frontend", "explore--lean-bzip2-parallel-placement"]
+checkpoint = "research/lean-bzip2-backend"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
