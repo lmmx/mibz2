@@ -54,3 +54,11 @@ clearing rate is still unmeasured on the i9. With it, everything here at its bes
 - **The shipped 2 MiB rule cannot be the one.** Arm R clears one page at a time, each waiting for the one before, so ten workers wait
   above about 170 us a page. A rule that lets a blocked worker clear the next page removes the waits up to about 340 us (simulated).
 - **Together:** 10 to 20 perfectly removed, plus 2 MiB pages at their best 16, is 36 of the 42 ms needed. The conclusion stands.
+
+## After the strip-constructor run (27 December)
+
+`i9-4111/README.md`. No bound above rests on instruction counts, so none moves. Forecasts do.
+
+- Core work was worth about a third of its counted price on two arms of two. Any saving given in instructions or mispredictions is to be cut to that.
+- LB64 lost 5.2 ms where counts forecast a gain of 1.2. No price list explains it, so every forecast made from counts carries an error beyond its own interval.
+- What is left on this side: the frames at 1.4 ms (-0.3 to +3.2), and 2 MiB pages, barred. H81 or b2v9 took 1.0 ms. The goal needs 42.

@@ -3,10 +3,10 @@
 How much of the work of making a fresh output can `decode_parallel` pay once instead of several times? Research only: no
 production change, no pull request, no i9 run. Target: Wikidata x4, ten workers, i9-10900K, 125.77 ms at 0.5.38, goal 83.88.
 
-**State, 26 December 2026.** Two waves done. Without larger pages, everything avoidable, removed perfectly, is worth 10 to 20 ms; what
-survived checking is 0 to 5. 2 MiB output pages are worth -9 to +16, unpriced on the i9 and barred until the owner's conditions are
-met. Both together, at their best, miss the goal. One idea was new, cheap and exact enough to build: scratch lent by the stage
-(`proto/`). It is being counted.
+**State, 27 December 2026.** Without larger pages, everything avoidable, removed perfectly, is worth 10 to 20 ms. What survived checking is one thing: scratch lent
+between workers in 2 KiB frames (`frames/`), exact, safe and priced at **1.4 ms (-0.3 to +3.2)**. It has not run on the i9. A frozen proposal is written and waits for the owner. The
+compact dictionary built from the eight scratch-materialization branches (`compact-dictionary/`) is exact and safe and worth about 0.4 ms: closed. 2 MiB output pages stay barred
+until the owner's conditions are met. All of it together, at its best, misses the goal.
 
 | read | for |
 |---|---|
@@ -19,6 +19,10 @@ met. Both together, at their best, miss the goal. One idea was new, cheap and ex
 | [TRAFFIC.md](TRAFFIC.md) | **the i9 run, scored: levels hit, the one difference missed, and why. Read before using any line count** |
 | `claim/` | filling dead scratch so that it is not read: built, exact, closed on price |
 | `proto/` | the stage pools, as patches on the pinned source, and their counts |
+| [frames/README.md](frames/README.md) | **the shared 2 KiB frames: invariants, checks, price** |
+| [frames/PROPOSAL.md](frames/PROPOSAL.md) | the i9 comparison it would need. Not registered |
+| [compact-dictionary/README.md](compact-dictionary/README.md) | one dictionary from eight branches, on six bases, and why it closes |
+| [i9-4111/README.md](i9-4111/README.md) | what #4111's run did to every price here that rests on counts |
 
 ## Pins
 
@@ -36,5 +40,4 @@ python3 -I model/price.py data/i9-observations.json; python3 -I model/serial_gap
 # pool: use replay/real (its README section); replay/blocks.py and pool.c read the superseded traces
 ```
 
-Then read "Open" and "Asked" in `ideas/FRONTIER.md` and take the first item without an answer. Check `origin/evidence` for
-`bench-ten-worker-memory-traffic-i9` first (started 26 December, 19:10 UTC) and score both prediction files.
+Then read "Open" in `ideas/FRONTIER.md`. If the owner opens `frames/PROPOSAL.md`, start from its last section. If not, the campaign is bounded: see `BOUNDS.md`, last section.

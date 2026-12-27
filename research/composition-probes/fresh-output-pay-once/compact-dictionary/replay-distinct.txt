@@ -1,0 +1,11 @@
+cell d df fp stock
+lru/file  30855 (dict 922, wb 44609)  9668 (dict 728, wb 23554)  12347 (dict 2087, wb 26173)  31563 (dict 1963, wb 44920)
+lru/s1  29606 (dict 937, wb 43532)  10161 (dict 775, wb 23864)  11061 (dict 2149, wb 24802)  30146 (dict 2043, wb 43851)
+lru/s2  29236 (dict 973, wb 42252)  11413 (dict 824, wb 24972)  12813 (dict 2183, wb 26552)  29815 (dict 2076, wb 42861)
+qlru/file  28798 (dict 1060, wb 41566)  7633 (dict 705, wb 21391)  9813 (dict 2040, wb 23359)  30407 (dict 2199, wb 42783)
+qlru/s1  27173 (dict 1072, wb 39652)  8655 (dict 797, wb 22332)  9406 (dict 2143, wb 23233)  28717 (dict 2169, wb 40675)
+qlru/s2  27910 (dict 1068, wb 40345)  9620 (dict 832, wb 23241)  11336 (dict 2248, wb 24874)  28698 (dict 2256, wb 40855)
+random/file  35247 (dict 1314, wb 42679)  22517 (dict 1127, wb 33095)  22022 (dict 2634, wb 32702)  36604 (dict 2586, wb 43681)
+random/s1  34440 (dict 1328, wb 42101)  20784 (dict 1141, wb 31743)  22462 (dict 2689, wb 32991)  36005 (dict 2649, wb 43204)
+random/s2  34978 (dict 1354, wb 42413)  21891 (dict 1146, wb 32503)  22746 (dict 2729, wb 33206)  36577 (dict 2654, wb 43482)
+mean {'d': 30916, 'df': 13594, 'fp': 14890, 'stock': 32059}

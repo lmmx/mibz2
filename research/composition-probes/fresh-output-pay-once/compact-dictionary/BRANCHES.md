@@ -38,3 +38,8 @@ LB64, the other arm of #4111, keeps its own dictionary: 8,704 fixed slots of 16 
 class, and each long word's checksum seed in the unused half of its slot. It needs the slots. The offset layout cannot be put under it
 without redesigning LB64, so there is no such composition here. If LB64 is adopted, this dictionary is closed by that, and only the
 reuse of long words could be carried over.
+
+## After #4111's run (27 December)
+
+It has reported: LB64 STOP, H81 and b2v9 PASS, H81 chosen by the rule (`../i9-4111/README.md`). So the LB64 clash above no longer matters, and nobody waits on it here. H81 also removes the
+strip copy, and this dictionary was built and counted on it as on b2v9. Strip8 stays unbuilt: whoever owns it has to price it against H81. The verdict is in `README.md`: closed.

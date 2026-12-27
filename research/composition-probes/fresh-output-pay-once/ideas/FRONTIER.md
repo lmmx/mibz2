@@ -3,6 +3,18 @@
 Net milliseconds of the 125.77 ms x4 call, after an independent check of price, exactness and prior work. Negative is slower.
 Full returns, including every objection, are in `../waves/`.
 
+## Now, 27 December
+
+| mechanism | x4 | state |
+|---|--:|---|
+| **Shared 2 KiB frames for rank queues and page tape, on the stage pools** (`../frames/`) | -0.3 to +3.2, centre +1.4 | Survives. Waits for the owner: `../frames/PROPOSAL.md`. It contains the stage pools, whose own row below is not to be added |
+| **2 MiB output pages** | -9 to +16 | Barred by the owner's conditions |
+| **Compact dictionary** (`../compact-dictionary/`) | -0.4 to +1.2, centre +0.4 | **Closed.** Reopens if LB64's excess on the i9 is shown to be memory stalls |
+| **LB64 on the frames** | | **Closed** with LB64's STOP (`../i9-4111/`) |
+
+Corrections to wave 3's record (`../waves/`, kept as written): "up to about 1,400 of the frames' pages are parked #3987's" is wrong, about 4,900 to 5,100 of 6,000 are. The frames drop the page
+tape's zero-fill, as A2 did, which that record did not say. LB64 costs about 2,600 more pages than stock, frames or not.
+
 ## Open after wave 2
 
 | mechanism | x4 | what decides it |

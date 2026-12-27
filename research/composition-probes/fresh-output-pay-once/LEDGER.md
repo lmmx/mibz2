@@ -89,3 +89,8 @@ x1 pays nearly the same scratch as x4, so it is a fifth of all its faults. The i
   reaches it: 792 of x4's 1,724 blocks do.)
 - Whether the i9 boots with `init_on_alloc` on. It decides whether a 2 MiB page is cleared once or twice there.
 - Whether the serial time in section 2 is the same at 0.5.38. The freed pages are about as many.
+
+## 5. The strip-constructor run (added 27 December)
+
+`bench-strip-constructor-lb64-i9`, 128 rounds, 0.5.38's source, x4, ten workers: stock median 126.8 ms in the default layout; H81 less stock -1.05 +- 0.37 ms, b2v9 less stock -0.96 +- 0.39 ms, both
+layouts averaged. LB64 less b2v9 +5.21 +- 0.42 ms of wall and +47.6 +- 4.2 ms of processor time. Paired spread 3.3 ms in one layout, 2.3 for the average of two. `i9-4111/`.

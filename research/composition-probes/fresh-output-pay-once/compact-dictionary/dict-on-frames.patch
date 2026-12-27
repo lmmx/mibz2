@@ -2442,9 +2442,9 @@ diff -urN a/src/placed/contiguous.rs b/src/placed/contiguous.rs
 +/// speller keeps
 +const WORDS: usize = (1 << 19) + 32;
 +
-+/// The frames a call can use: the queues of any block for every worker, and the codes of as many
-+/// blocks as can be planned at once. With so many no block has been seen to come up short, for its
-+/// queues or for its codes (`Shelf::wired`).
++/// The frames a call can use: the queues of a full block for every worker, and the codes of as many
++/// blocks as can be planned at once where each keeps at most 27% of its rows. Where they keep more, or
++/// a worker holds frames it has not filled, some blocks come up short and take the older buffers.
 +fn frames_for(workers: usize, blocks: usize) -> usize {
 +    let queues = (900_000 + 16) / frames::BYTES + 257;
 +    let codes = 900_000 * 27 / 100 / (frames::BYTES / 2) + 98;
@@ -2562,7 +2562,7 @@ diff -urN a/src/placed/contiguous.rs b/src/placed/contiguous.rs
 +        tape.clear();
 +        #[cfg(test)]
 +        if self.untaped {
-+            // (as a swap that comes up short leaves them)
++            // (as a swap that comes up short leaves the used ones)
 +            self.frames.dead(&mut lent.used);
 +            return false;
 +        }
@@ -2953,16 +2953,18 @@ diff -urN a/src/placed/contiguous.rs b/src/placed/contiguous.rs
 diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 --- a/src/runs/ranks.rs
 +++ b/src/runs/ranks.rs
-@@ -11,6 +11,8 @@
+@@ -11,7 +11,10 @@
  
  use super::{seq_is_injective, CAP, STEPS};
  use crate::open::{self, OpenCells, RankQueues, LIMIT};
 +#[cfg(feature = "out-scratch-flat")]
 +use crate::placed::contiguous::frames::Frame;
  use crate::Kernels;
++use std::marker::PhantomData;
  
  /// The least symbols worth an attempt: one for every `MIN_SHARE` rows the block may have. What
-@@ -81,6 +83,7 @@
+ /// the front saves grows with its runs, and a block of a few long runs would pay for the queues'
+@@ -81,6 +84,7 @@
  /// With `short`, a block that may be short of its bound has its rows estimated from the bitmaps, so
  /// that one whose literals are too many for the rows it has is declined before its runs are read:
  /// a stream's last block is mostly the short one, and the bound does not say so.
@@ -2970,7 +2972,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  pub(crate) fn try_front(
      b: &crate::block::CompactSymbols,
      r: &mut Ranks,
-@@ -93,11 +96,52 @@
+@@ -93,11 +97,60 @@
      }
      // SAFETY: the CPU has every feature this enables
      let records = unsafe { attempt(b, r, out, short) }?;
@@ -2994,20 +2996,28 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +    // SAFETY: the CPU has every feature this enables
 +    let literals = unsafe { screen(b, r) }?;
 +    let [used, spare] = lend(literals, room(b) / (2 * open::STRIDE))?;
-+    let seats = seat(used, spare);
-+    // SAFETY: the CPU has every feature this enables. Each seat is a frame's own pointer, made from
-+    // the reference that holds the frame alone. `used` and `spare` are borrowed until this returns,
-+    // and nothing reaches a frame through them before it does.
-+    let records = unsafe { front(b, literals, r, &seats) }?;
++    let mut seats = seat(used, spare);
++    // SAFETY: the CPU has every feature this enables, and `screen` has filled `r`'s bitmaps from `b`
++    let records = unsafe { front(b, literals, r, &mut seats) }?;
 +    accept(b, r, records)
 +}
 +
-+/// Where each frame starts, to write all of it
-+#[cfg(feature = "out-scratch-flat")]
-+fn seat<'f>(used: &mut [&'f mut Frame], spare: &mut [&'f mut Frame]) -> Vec<*mut u8> {
-+    const { assert!(std::mem::size_of::<Frame>() == 2 * open::STRIDE) };
-+    let every = used.iter_mut().chain(spare.iter_mut());
-+    every.map(|f| f.as_mut_ptr()).collect()
++/// Where each frame starts, to write all of it. The frames stay borrowed for `'a`, so nothing else
++/// reaches them while this lives, and each is as long as the front's stores need.
++struct Seats<'a>(Vec<*mut u8>, PhantomData<&'a mut [u8; 2 * open::STRIDE]>);
++
++impl<'a> FromIterator<&'a mut [u8; 2 * open::STRIDE]> for Seats<'a> {
++    fn from_iter<I: IntoIterator<Item = &'a mut [u8; 2 * open::STRIDE]>>(frames: I) -> Self {
++        let starts = frames.into_iter().map(|f| f.as_mut_ptr());
++        Seats(starts.collect(), PhantomData)
++    }
++}
++
++fn seat<'a, 'f>(used: &'a mut [&'f mut Frame], spare: &'a mut [&'f mut Frame]) -> Seats<'a> {
++    used.iter_mut()
++        .chain(spare.iter_mut())
++        .map(|f| &mut **f)
++        .collect()
 +}
 +
 +/// Whether the open kernel takes a block the front has read
@@ -3024,7 +3034,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  /// Whether the block has more strips than any construction here takes, which is otherwise known
  /// only when every run has been read: past the dense cap's where the literals alone, a record
  /// each at least, hold the block to that cap, and past what narrow links hold anywhere.
-@@ -144,6 +188,7 @@
+@@ -144,6 +197,7 @@
  ///
  /// # Safety
  /// The CPU has POPCNT and the rest. (The bitmaps are read as slices, with their bounds checked.)
@@ -3032,7 +3042,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
  #[inline(never)]
  unsafe fn short_of_rows(b: &crate::block::CompactSymbols, literals: usize, r: &Ranks) -> bool {
-@@ -161,6 +206,7 @@
+@@ -161,6 +215,7 @@
  ///
  /// # Safety
  /// As `short_of_rows`.
@@ -3040,7 +3050,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
  #[inline]
  unsafe fn rows_in(lit: &[u64], one: &[u64], m_syms: usize, step: usize) -> (usize, usize) {
-@@ -186,6 +232,7 @@
+@@ -186,6 +241,7 @@
  ///
  /// # Safety
  /// The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
@@ -3048,7 +3058,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
  unsafe fn attempt(
      b: &crate::block::CompactSymbols,
-@@ -193,12 +240,7 @@
+@@ -193,12 +249,7 @@
      out: &mut Vec<u8>,
      short: bool,
  ) -> Option<usize> {
@@ -3062,7 +3072,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      if short && short_of_rows(b, literals, r) {
          return None;
      }
-@@ -208,7 +250,28 @@
+@@ -208,7 +259,28 @@
      if short && out.is_empty() {
          *out = vec![0; ROOM];
      }
@@ -3070,11 +3080,11 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +    if out.len() < room(b) {
 +        out.resize(room(b), 0);
 +    }
-+    let seats: Vec<_> = out
++    let mut seats: Seats = out
 +        .chunks_exact_mut(2 * open::STRIDE)
-+        .map(|c| c.as_mut_ptr())
++        .map(|c| c.try_into().expect("a chunk"))
 +        .collect();
-+    front(b, literals, r, &seats)
++    front(b, literals, r, &mut seats)
 +}
 +
 +/// The bitmaps, and the block's literals if they do not decline it
@@ -3092,22 +3102,25 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
  }
  
  /// The bitmaps `front` reads, `lit` and `one` of `f`: `m / 64 + 3` words each, the literals and
-@@ -272,10 +335,11 @@
+@@ -272,11 +344,12 @@
  /// # Safety
  /// - The CPU has AVX2, BMI1, BMI2, LZCNT and POPCNT.
  /// - Bitmaps: `bitmaps` has filled `f` from `syms`; a length other than `m / 64 + 3` words is refused.
 -/// - Queues: a chunk is `open::STRIDE` ranks of `out`, `open::CHUNK` of them used, and only
 -///   chunks below `in_out = out.len() / (2 * STRIDE)` are taken. A byte's cursor is in its last
-+/// - Queues: chunk `id` is `2 * open::STRIDE` bytes from `seats[id]`, a pointer to write all of
-+///   them, and they are the caller's alone to write until this returns. No two overlap. Only chunks
-+///   below `seats.len()` are taken, `open::CHUNK` ranks of each used. A byte's cursor is in its last
- ///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
+-///   chunk at most `CHUNK` ranks in, so a 16-rank store there ends within the chunk
 -///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has `cur == end == 0` and nothing is stored
-+///   (`CHUNK + 16 <= STRIDE`). A byte with no chunk has null for its cursor and its end and nothing is stored
- ///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
+-///   at its cursor: a run has at least one row, so it goes to `grow`, which skips that store.
++/// - Queues: chunk `id` is the `2 * open::STRIDE` bytes from seat `id`, and `Seats` keeps every other
++///   access away until this returns. Only chunks below the number of seats are taken, `open::CHUNK`
++///   ranks of each used. A byte's cursor is in its last chunk at most `CHUNK` ranks in, so a 16-rank
++///   store there ends within the chunk (`CHUNK + 16 <= STRIDE`). A byte with no chunk has null for its
++///   cursor and its end and nothing is stored at its cursor: a run has at least one row, so it goes to
++///   `grow`, which skips that store.
  /// - `next` holds `in_out` links, and a link is written only for a chunk taken. `cuts` holds
  ///   `EPOCHS` rows of 256, and a crossing with `epoch == EPOCHS` returns before it writes one: thin
-@@ -286,15 +350,13 @@
+ ///   runs are not held to `max_len` as they come, only at the end.
+@@ -286,15 +359,13 @@
  #[inline(never)]
  unsafe fn front(
      b: &crate::block::CompactSymbols,
@@ -3115,7 +3128,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      literals: usize,
      f: &mut Ranks,
 -    dst: &mut Vec<u8>,
-+    seats: &[*mut u8],
++    seats: &mut Seats<'_>,
  ) -> Option<usize> {
      use std::arch::x86_64::*;
      use std::mem::MaybeUninit;
@@ -3124,7 +3137,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      const NONE: u32 = u32::MAX;
      const EPOCHS: usize = 900_000 / open::EPOCH as usize + 1;
      // what the queue store and the 16-bit ranks below rest on
-@@ -303,13 +365,7 @@
+@@ -303,13 +374,7 @@
          assert!(LIMIT <= 16);
          assert!(open::EPOCH == 1 << 16);
      }
@@ -3139,7 +3152,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      let m_syms = syms.len();
      let sp = syms.as_ptr();
      if b.max_len > 900_000 || m_syms >= (1 << 24) {
-@@ -338,9 +394,6 @@
+@@ -338,9 +403,6 @@
      );
      let steps = STEPS.as_ptr();
  
@@ -3149,16 +3162,16 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      // (by the block's bound, not its symbols: one size for every block of a file, so the list is
      // allocated once)
      let strip_cap = b.max_len / (LIMIT as usize + 1) + 4;
-@@ -350,14 +403,20 @@
+@@ -350,14 +412,20 @@
      let mut sout = strip0;
      let strip_end = strip0.add(3 * strip_cap);
  
 -    let in_out = u32::try_from(dst.len() / (2 * STRIDE as usize)).ok()?;
-+    let in_out = u32::try_from(seats.len()).ok()?;
++    let in_out = u32::try_from(seats.0.len()).ok()?;
      let (next, cuts) = f.queues.begin(in_out as usize, EPOCHS);
 -    // (byte offsets: `dst` is not known to be aligned for `u16`)
 -    let q = dst.as_mut_ptr();
-+    let seats = seats.as_ptr();
++    let seats = seats.0.as_ptr();
      let iota16 = _mm256_setr_epi16(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15);
 -    let mut slots = [Slot { cur: 0, end: 0 }; 256];
 -    // a byte's retained rows so far are `done[a] + slots[a].cur`
@@ -3175,7 +3188,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      let (mut heads, mut tails) = ([NONE; 256], [NONE; 256]);
      let mut chunks = 0u32;
      let mut thick = [0u32; 256];
-@@ -377,18 +436,19 @@
+@@ -377,18 +445,19 @@
      // the `w` ranks from here, 1 to 16 of them, under byte `a`
      macro_rules! queue {
          ($a:expr, $w:expr) => {{
@@ -3203,7 +3216,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
                  }
                  if chunks == in_out {
                      return None;
-@@ -402,14 +462,14 @@
+@@ -402,14 +471,14 @@
                      *next.add(tails[a] as usize) = id;
                  }
                  tails[a] = id;
@@ -3225,7 +3238,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
              }
              let (l, crossed) = low.overflowing_add(w as u16);
              low = l;
-@@ -420,7 +480,7 @@
+@@ -420,7 +489,7 @@
                  }
                  let row = cuts.add(256 * epoch);
                  for j in 0..256 {
@@ -3234,7 +3247,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
                  }
                  *row.add(a) -= u32::from(l);
                  epoch += 1;
-@@ -434,7 +494,7 @@
+@@ -434,7 +503,7 @@
                  return None;
              }
              *sout = $from;
@@ -3243,7 +3256,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
              *sout.add(2) = (w << 8) | a as u32;
              sout = sout.add(3);
              thick[a] += 1;
-@@ -447,7 +507,7 @@
+@@ -447,7 +516,7 @@
              let (c, total): (u64, u64) = ($c, $total);
              let a = c as usize;
              if total <= LIMIT as u64 {
@@ -3252,7 +3265,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
              } else {
                  let from = ((epoch as u32) << 16 | u32::from(low)) + strip_rows;
                  if $span > 22 || u64::from(from) + total > max_len {
-@@ -467,7 +527,7 @@
+@@ -467,7 +536,7 @@
                          strip!(a, from, p - from);
                      }
                      mark = (epoch as u32) << 16 | u32::from(low);
@@ -3261,7 +3274,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
                      if p + 1 < from + w {
                          strip!(a, p + 1, from + w - p - 1);
                      }
-@@ -561,7 +621,7 @@
+@@ -561,7 +630,7 @@
      f.strips.set_len(sout.offset_from(strip0) as usize);
      f.queues.finish(heads, in_out, chunks, epoch);
      for a in 0..256 {
@@ -3270,7 +3283,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
          f.rows.0[a] = f.thin.0[a] + thick_rows[a];
      }
      f.thick.0 = thick;
-@@ -669,7 +729,7 @@
+@@ -669,7 +738,7 @@
          assert_eq!((t.thick.0, t.rows.0), (thick, rows));
          for (a, queue) in queues.iter().enumerate() {
              assert_eq!(t.thin.0[a] as usize, queue.len());
@@ -3279,7 +3292,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
          }
          let mut shipped = Runs::default();
          assert_eq!(
-@@ -677,6 +737,62 @@
+@@ -677,6 +746,62 @@
              Ok(n as usize)
          );
          assert_eq!(records, shipped.records().len());
@@ -3292,7 +3305,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +    #[cfg(feature = "out-scratch-flat")]
 +    fn in_frames(b: &CompactSymbols, r: &Ranks, out: &[u8], records: usize) {
 +        if cfg!(miri) {
-+            return; // `miri_front_in_frames_on_a_small_block`: these are too many frames for it
++            return; // `miri_front_ranks_in_frames_on_a_small_block`: these are too many frames for it
 +        }
 +        let need = r.queues.chunks();
 +        for (lent, split) in [(need + 3, need / 2), (need, need), (need - 1, 0)] {
@@ -3312,11 +3325,11 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +            let mut spare = all.split_off(split);
 +            spare.reverse();
 +            let mut f = Ranks::default();
-+            // SAFETY: `on` has checked the CPU's features, and `seat` the frames
++            // SAFETY: `on` has checked the CPU's features
 +            let got = unsafe {
 +                let literals = screen(b, &mut f).expect("taken");
-+                let seats = seat(&mut all, &mut spare);
-+                front(b, literals, &mut f, &seats)
++                let mut seats = seat(&mut all, &mut spare);
++                front(b, literals, &mut f, &mut seats)
 +            };
 +            assert!(kept.iter().all(|f| f.iter().all(|&b| b == 0xC3)));
 +            if lent < need {
@@ -3342,7 +3355,7 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
      }
  
      fn on() -> bool {
-@@ -999,4 +1115,139 @@
+@@ -999,4 +1124,142 @@
          b.syms.bytes.clear();
          assert!(run(&b, N9).is_none());
      }
@@ -3351,8 +3364,11 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +    /// must decline: small enough for Miri, which checks the stores by address
 +    #[cfg(feature = "out-scratch-flat")]
 +    #[test]
-+    fn miri_front_in_frames_on_a_small_block() {
++    fn miri_front_ranks_in_frames_on_a_small_block() {
 +        if !on() {
++            if cfg!(target_feature = "avx2") {
++                panic!("built for the front, yet it is off");
++            }
 +            return;
 +        }
 +        // 65_536 bound: >= 2622 symbols, <= 10485 literals
@@ -3448,8 +3464,8 @@ diff -urN a/src/runs/ranks.rs b/src/runs/ranks.rs
 +                match screen(&b, &mut f) {
 +                    None => None,
 +                    Some(l) => {
-+                        let seats = seat(&mut mine, &mut []);
-+                        front(&b, l, &mut f, &seats)
++                        let mut seats = seat(&mut mine, &mut []);
++                        front(&b, l, &mut f, &mut seats)
 +                    }
 +                }
 +            };

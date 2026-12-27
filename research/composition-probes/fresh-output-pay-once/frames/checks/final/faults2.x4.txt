@@ -1,0 +1,6 @@
+wikidata-x4.bz2 call 1 fq less stock -5749 +- 82 (base 15817.0) rss MB -22.1 +- 0.3
+wikidata-x4.bz2 call 1 fph less h1 -5702 +- 60 (base 15857.5) rss MB -21.9 +- 0.3
+wikidata-x4.bz2 call 1 dh less fph -1305 +- 69 (base 10095.0) rss MB -5.1 +- 0.3
+wikidata-x4.bz2 call 2 fq less stock -8682 +- 248 (base 17655.5) rss MB -33.0 +- 0.7
+wikidata-x4.bz2 call 2 fph less h1 -8589 +- 227 (base 17679.5) rss MB -33.2 +- 0.9
+wikidata-x4.bz2 call 2 dh less fph -866 +- 210 (base 9241.0) rss MB -7.4 +- 0.9

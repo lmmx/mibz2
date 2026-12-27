@@ -1,0 +1,293 @@
+[
+ {
+  "verdict": "Both decisions survive, with corrections. (A) Close the dictionary: holds. My centre is 0.4 ms (-0.4 to 1.2), about 1 chance in 8 of more than 1 ms. It should name one reopening condition. (B) Keep the frame pool as an unrun proposal: holds. My centre is 1.4 ms (-0.3 to 3.2), P(above 0.5 ms) about 0.8. Its timing arithmetic is wrong if #4111's spread applies: 96 rounds then give +-0.68 ms, not +-0.32.",
+  "summary": "**Method.**\n- I recomputed i9 wall and CPU from #4111's raw samples: 128 pairs, two layouts.\n- I recounted the whole Wikidata file with callgrind at the i9's L1 and L2 sizes (32 KiB, and 256 KiB 4-way), at one worker, and at ten threads without the cache model. I multiplied by four.\n- I took ceilings on prices from #4104's own counters: 5,976 M cycles a call, 10,083 M instructions, 1,453 M cycles stalled on memory, 4.9 GHz. So 49 M cycles is 1 ms of wall at ten workers.\n\n**What the new result does to prices**\n\n| item | price now | basis |\n|---|---|---|\n| instruction | at most about 0.26 cycles, 0.37 at the top of the interval | b2v9 saves 175 M instructions and 5.8 M mispredictions, but only 45 M cycles |\n| all core work | about a third of the usual count price | b2v9 0.33 and H81 0.37 of 0.25 a instruction plus 16 a misprediction |\n| L1 miss that hits L2 | 1 to 5 cycles | assumed; no i9 data |\n| L2 miss | average cannot exceed about 16 to 18 | L1-miss stalls 936 M, simulated load misses 53 M |\n| DRAM line | 22 [12, 32] on top of an L3 hit | unchanged, from A2 |\n| scratch page | 0.24 us of wall | unchanged. LB64's per-call part, 1.1 ms for about 2,100 to 2,700 pages, does not suggest it is too high |\n\n- **LB64 is not explained by any single price list.** It spends 233 M more cycles where counts forecast a saving.\n- **It widens every forecast from counts.** The four arms I can compare all came out worse than their counts said.\n\n**(A) The dictionary, x4**\n- Lines: 0.35 ms. The L2 misses saved and the DRAM lines saved are the same lines, so I count them once.\n- L1 misses 0.1 ms, mispredictions under 0.1, pages 0.22.\n- That sums to 0.66 (0.33 to 1.02). After an allowance for how such forecasts have missed, it is 0.42 (-0.4 to 1.24).\n\n**Is there an LB64 reading that makes it worth over 1 ms?**\n- Only one: every extra dictionary line stalls a core for its full latency. The dictionary would then be worth up to about 3 ms.\n- I give that under one in ten. In the replay LB64's extra DRAM lines are nearly all on the planning side, where they are stores. The finishing side, where loads could stall, gains about 300 L3 hits and no DRAM lines.\n\n**The one cheap observation.** Six interleaved pairs of the existing LB64 and b2v9 binaries on x4, reading cycles, instructions, task-clock and memory-stall cycles.\n- In #4104 six pairs resolved stalls to +-26 M. The excess here is 233 to 290 M.\n- If stalls rise by 150 M or more, reopen the dictionary.\n- If the clock falls about 4%, or the extra cycles are not memory stalls, it stays closed.\n\n**(B) The frame pool.** Pages 1.03 ms, lines about 1.0, the fill no longer done about 0.4, less its own costs. Pages alone keep it above 0.5 ms in my model. The new result does not touch the page price, and it makes the pool's extra instructions cheaper.\n\n**Rounds to resolve 0.5 ms on x4**\n\n| spread used | paired sd, ms | 95% half-width of 0.5 | 80% power |\n|---|--:|--:|--:|\n| #4111, one layout | 3.34 | 174 | 352 |\n| #4111, both layouts averaged | 2.34 | 86 | 174 |\n| #4111, one layout, 20% trimmed mean | about 2.0 | 63 | 127 |\n| #4104, two arms | 1.57 | 39 | 79 |\n\nPairing bought nothing in #4111: calls in one round correlate at 0.004.",
+  "findings": [
+   {
+    "claim": "Decision A: the compact dictionary is worth about 0.4 ms on x4 (-0.3 to 1.1) and is not worth an i9 arm",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "My own price: 0.66 ms (0.33 to 1.02) from counts, 0.42 (-0.40 to 1.24) after an allowance for past misses; P(>0.5) 0.43, P(>1) 0.12. Whole-file counts, x4, dictionary less stock: instructions -3.2 M, mispredictions -0.60 M, L1 load misses -2.60 M, 256 KiB L2 load misses -0.55 M, L2 store misses -0.34 M. On H81: instructions +24.8 M, L2 load misses -0.62 M. The VM's one-worker figures (-0.09+-0.38% stock, -0.43+-0.39% on H81) agree with a small effect. At #4111's spread, 0.4 ms needs about 271 rounds for an interval that just clears zero and about 550 for 80% power. The allowance for misses is my judgement.",
+    "fix": "Keep it closed. Add one reopening condition: LB64's excess on the i9 is shown to be memory stalls (see the observation finding)."
+   },
+   {
+    "claim": "The dictionary does nothing on distinct text",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "The VM paired figures are adverse there, not null: +0.39+-0.28% on stock and +0.91+-0.45% on fq. counts.txt shows 25,000 to 57,000 more instructions a block on the three distinct windows.",
+    "fix": "Write 'slightly slower on distinct text on the VM' as a second reason to close."
+   },
+   {
+    "claim": "L1, L2, L3 and DRAM savings of the dictionary can be added up",
+    "status": "refuted",
+    "severity": "matters",
+    "evidence": "They are mostly the same lines. The i9-size L2 model saves 0.55 M load misses a call. The ten-worker replay saves 476 to 592 DRAM lines a block on stock and fp, which is 0.44 to 0.55 M a call, while L3-served lines stay level (72,126 on fp against 72,132 with the dictionary). So each saved L2 miss is a saved DRAM line, and adding both counts it twice.",
+    "fix": "Price one set of lines at an L3 hit plus 22 cycles (about 32 in all), and price only the 2.05 M L1 misses that hit L2 separately, at 1 to 5 cycles."
+   },
+   {
+    "claim": "b2v9 came in at 0.9924 where counts forecast 0.977 and the VM shows 0.974",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "score.json: x4 b2v9/stock 0.9924 [0.9894, 0.9955], H81/stock 0.9918 [0.9884, 0.9951]. From raw samples, both layouts averaged: b2v9 -0.96+-0.39 ms wall and -9.3+-3.8 ms CPU; H81 -1.05+-0.37 and -9.8+-3.7. On x1 b2v9 is -0.09+-0.18 ms. Thread count does not change the counts: callgrind at ten threads gives -181 M instructions and -5.75 M mispredictions, against -175 M and -5.78 M at one worker. So the shortfall is on the i9 side and its cause is unknown.",
+    "fix": "Multiply core-work forecasts from counts by about 0.35 (0.2 to 0.5). The README's 60% carry is already too generous."
+   },
+   {
+    "claim": "The two constructors give separate i9 prices for an instruction and a misprediction",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "The two arms are nearly collinear. Solving them gives 0.06 cycles an instruction (-0.10 to 0.22) and 6 a misprediction (-0.7 to 12.6). Only the ceiling is firm: charge nothing to branches and an instruction is worth 45.5/175 = 0.26 cycles, 0.37 at the top of the interval.",
+    "fix": "Quote the ceiling and the combined factor, not two prices."
+   },
+   {
+    "claim": "LB64 over b2v9 reads 1.041 on the i9 where counts forecast 0.990",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "1.0411 [1.0369, 1.0452]; +5.21+-0.42 ms wall, +47.6+-4.2 ms CPU, or 233 M cycles. x1: +2.13+-0.25 ms, +16.8 ms CPU. Subtracting x1 from x4 leaves about 1.1 ms a call fixed and 1.03 ms for each copy of x1. Counts, LB64 less b2v9, x4: instructions -283 M, mispredictions +0.83 M, L2 load misses +1.67 M, L2 store misses -0.45 M. Extra resident memory 8.6 MB on x1 and 9.1 MB on x4, about 2,100 to 2,200 pages, which explains only the fixed part."
+   },
+   {
+    "claim": "LB64's result means cache misses or lines cost much more than assumed",
+    "status": "refuted",
+    "severity": "matters",
+    "evidence": "By replay (fpl less fpb) LB64 adds 1,120 DRAM lines and 1,500 L3 hits a block. Its shortfall against counts is about 311,000 cycles a full block. A uniform price that pays for it is about 52 cycles an L3 hit and 208 a DRAM line. Stock's own 14,551 DRAM lines and about 72,000 L3 hits would then cost 6.8 M cycles a block. The i9 spends 5.1 M user cycles a block, of which about 1.56 M are memory stalls. The DRAM price also contradicts A2's measured 22.",
+    "fix": "Treat LB64's excess as a term outside the counts. Do not raise the line or miss price."
+   },
+   {
+    "claim": "There is a reading of LB64 under which the dictionary is worth over 1 ms",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "It exists but is weak. LB64's dictionary unit grows by 670 L3 and 505 DRAM lines a block in the replay (9-cell means). At full latency (about 75 and 340 cycles, my assumption) that is about 222,000 cycles, some 70% of the shortfall. The compact dictionary saves 554 L3 and 336 DRAM lines in the same unit, which at those prices is about 156,000 cycles a block, or 3.0 ms. Against it: LB64's extra DRAM lines are on the planning side (+524), where they are stores, and the finishing side gains +296 L3 and -19 DRAM. Finishing loads alone explain about 7% of the excess. I put this reading under one in ten.",
+    "fix": "Record it as the only reading that would reopen the dictionary."
+   },
+   {
+    "claim": "What single cheap observation would tell",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "Six interleaved pairs of the existing LB64 and b2v9 binaries on x4 at ten workers, counting cycles, instructions, task-clock and memory-stall cycles in one group. #4104's stall group had six pairs and a 95% half-width of about 26 M cycles. The excess to explain is 233 to 290 M. It takes about a dozen calls and needs no new build.",
+    "fix": "Rule to freeze first: stalls up by 150 M or more reopens the dictionary. A clock drop of about 4%, or extra cycles that are not memory stalls, keeps it closed."
+   },
+   {
+    "claim": "LB64's loss could be libc's string-copy instruction on long words, or the gather slowdown",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "LB64 does route long words through memcpy: 45.9 M more instructions and 4.45 M more lines stored there. But my copy shim shows nearly all of those copies are under 1,024 bytes. Only about 2 MB on x1 is in copies of 4 KiB or more, near the size where that instruction starts. No binary contains a gather. Syscalls add only about 50 mmap, 50 munmap and 60 mprotect calls."
+   },
+   {
+    "claim": "The dictionary may cost thousands of extra mprotect calls (4,521 in ev4111/st.d)",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Nine fresh runs on x4 at ten workers gave 185 to 216 mprotect calls for the dictionary and 242 to 264 for stock. The 4,521 did not recur, so I treat it as a one-off allocator state.",
+    "fix": "Do not cite that trace."
+   },
+   {
+    "claim": "Decision B: the frame pool centres at 1.5 ms, -0.5 to 4",
+    "status": "confirmed",
+    "severity": "matters",
+    "evidence": "My price: 1.90 (1.07 to 2.92) from counts, 1.43 (-0.29 to 3.19) after the allowance for past misses; P(>0) 0.91, P(>0.5) 0.81. Pages: 4,800 x 0.24 us = 1.03 ms at the median. Lines: 3,340 a block, after taking off A2's unexplained residual, at 22 cycles with a discount. The fill credit of 0.4 ms is linked to the line price through A2, so I kept it at 8 cycles a line and not A2's gross 15. The upper end of 4 is a little generous. #4111 changes no input that carries this, and lowers the price of the pool's extra instructions.",
+    "fix": "Quote -0.3 to 3.2, centre 1.4. Keep the memory-controller gate, since A2 went the wrong way on exactly this kind of claim."
+   },
+   {
+    "claim": "fq executes fewer instructions than stock on the whole file",
+    "status": "corrected",
+    "severity": "minor",
+    "evidence": "Callgrind shows -167 M instructions on x4. The page tape's fill accounts for -202 M of that, executed as a vector loop under Valgrind. On the i9 a fill that size should be one string instruction (TRAFFIC.md's premise). Everything else is about +35 M, which at 0.16 to 0.26 cycles is 0.1 to 0.2 ms against the pool.",
+    "fix": "Do not credit the 167 M. The fill is already priced per line."
+   },
+   {
+    "claim": "96 x4 rounds give about +-0.32 ms default and +-0.41 ms aligned (the proposal's arithmetic)",
+    "status": "corrected",
+    "severity": "matters",
+    "evidence": "Those come from #4104, where I get paired sd 1.57 and 2.02 ms. In #4111 the paired sd on x4 is 3.34 ms (2.73 to 3.88 over twelve arm pairs), so 96 rounds give +-0.68 in one layout and +-0.47 with both averaged. Arms in the same round correlate at 0.004, and the spread hardly depends on how close two arms ran (3.2 to 3.8). The noise is a slow tail: stock's 10th, 50th, 90th and 98th percentiles are 125.9, 126.8, 131.5 and 134.1 ms. #4111 differed in having eight arms, nine files and no settling pause; which of these caused it is not known.",
+    "fix": "Plan for the larger spread: 174 rounds in one layout, or 86 with both averaged, to resolve 0.5 ms. Or freeze a 20% trimmed mean, whose effective sd is about 2.0: 63 rounds for the interval, 127 for 80% power. For a true 1.2 ms, 96 rounds still have about 94% power at the larger spread."
+   },
+   {
+    "claim": "#4111's x4 comparison is biased by position in the round",
+    "status": "refuted",
+    "severity": "minor",
+    "evidence": "Position matters: the first arm in a round runs 1.0 ms faster and the second 0.8 ms faster than average. But every arm takes every position equally often, and the four batches agree (LB64 +4.75, +5.35, +5.50, +5.60 ms in the default layout).",
+    "fix": "Keep full rotation in the frame pool's recipe. With three arms, use a multiple of three rounds."
+   }
+  ],
+  "numbers": "Conversion: 5,976 M cycles a call (x4, ten workers, #4104), 4.9 GHz, so 49 M cycles = 1 ms of wall. 932 full blocks.\n\ni9 #4111, x4, both layouts averaged, 128 rounds (wall ms / CPU ms):\n- H81 less stock: -1.05+-0.37 / -9.8+-3.7\n- b2v9 less stock: -0.96+-0.39 / -9.3+-3.8\n- LB64 less b2v9: +5.21+-0.42 / +47.6+-4.2\n- b2v9 less H81: +0.09+-0.43 / +0.6+-4.2\nx1 LB64 less b2v9: +2.13+-0.25 / +16.8+-2.2. h06: +0.51+-0.15 / +2.9+-1.2.\n\nMy callgrind counts, whole file x4, millions, L1 32 KiB and L2 256 KiB 4-way, one worker (instructions, mispredictions, L1 load misses, L2 load misses, L2 store misses):\n- stock: 9,292 / 46.1 / 147.0 / 52.8 / 39.7\n- b2v9 less stock: -174.8 / -5.78 / -0.13 / -0.17 / -0.61\n- H81 less stock: -229.7 / -3.83 / -1.51 / -0.47 / -1.05\n- LB64 less b2v9: -283.4 / +0.83 / -2.15 / +1.67 / -0.45\n- dictionary less stock: -3.2 / -0.60 / -2.60 / -0.55 / -0.34\n- dictionary less H81: +24.8 / +0.23 / -2.34 / -0.62 / -0.36\n- fq less stock: -166.7 (fill -202.1, rest about +35) / -0.18 / -0.64 / -0.48 / -2.92\nTen threads: b2v9 -181.1 / -5.75, LB64 -267.9 / +0.83, dictionary -2.9 / -0.61 (instructions / mispredictions).\n\nReplay, dictionary unit, nine-cell means, lines a block (plan L3, plan DRAM, finish L3, finish DRAM): fp 248, 727, 1310, 271; dictionary on fp 221, 492, 783, 170; fpb 213, 734, 1301, 295; fpl 587, 1258, 1597, 276.\n\nPrice model, ms of wall, 5th / 50th / 95th percentile:\n- dictionary from counts: 0.33 / 0.66 / 1.02; with allowance -0.40 / 0.42 / 1.24\n- fq less stock from counts: 1.07 / 1.90 / 2.92; with allowance -0.29 / 1.43 / 3.19\nThe allowance (dictionary -0.25+-0.45, pool -0.5+-0.9) is judgement, set from the direction and size of past misses.\n\nScripts: /tmp/claude-0/s/453378708451/scratchpad/check/price2/sp.py (spreads), /tmp/claude-0/s/453378708451/scratchpad/check/price2/t2.py (counts), /tmp/claude-0/s/453378708451/scratchpad/check/price2/dict.py (replay unit), /tmp/claude-0/s/453378708451/scratchpad/check/price2/mc.py (price model).\n\nNot settled: what causes LB64's excess, and why the constructors kept only a third of their forecast. I read no i9 stall or clock figures for any #4111 arm, because that run recorded none. I did not check whether the replay models LB64's separate array of long-word heads."
+ },
+ {
+  "verdict": "The premise holds: the i9 loss is real and is worker CPU, not waiting. No single hidden mechanism explains it. The best account is three costs that add.\n(1) A once-a-call cost of about 6 ms CPU plus 0.5 ms serial. The fault count saw it but it was under-priced. It is most of the loss on x1 and on the distinct file, and I reproduced it on the VM with ten workers on ONE CPU.\n(2) Savings that Callgrind counted but that never became time, already visible at one worker: about 18 us a block in i9 terms.\n(3) A steady footprint cost with ten workers of about 40 us a block. The replay saw its lines, but its latencies price them at only about 8 us. This part is inferred and only partly explained.\nLock contention, false sharing, stage order, AVX licence and transitions, and per-block clearing are refuted or negligible.",
+  "summary": "**Decomposition (from the raw i9 samples, 128 rounds, D and J pooled)**\n\n| | extra api_s | extra CPU | implied serial part | implied parallel CPU |\n|---|--:|--:|--:|--:|\n| x4 | +5.21 ms | +47.6 ms | 0.49 ms (0.41 to 0.58) | 47.1 ms |\n| x1 | +2.13 ms | +16.8 ms | 0.50 ms (0.43 to 0.57) | 16.3 ms |\n| h06 | +0.51 ms | +2.9 ms | 0.24 ms (0.18 to 0.30) | 2.65 ms |\n\n- The split assumes no extra idle time. The serial part is equal on x1 and x4, and smaller on h06 where RSS grew less. That fits freeing pages on the calling thread: about 0.22 us a page.\n- Fitting x1 and x4 gives a fixed cost of 6.0 ms CPU (95% 2.8 to 9.4) plus 44 us a block (37 to 51). This explains why x1 looks worse per block than x4 (72 against 51 us): the fixed cost is spread over 233 blocks, not 932.\n- Counts promised about -14 us a block, so the steady gap is about 58 us.\n\n**Ranked explanations, with the share of the x4 CPU gap (promised saving included, about 60 ms)**\n\nProbabilities are my judgement that each is a material part.\n1. Fixed memory growth: faults, realloc copies, mm calls, serial free. P 0.95. About 6 ms of x4, about 6 of 16.8 ms on x1, most of h06.\n2. Counted savings not realised on one thread. P 0.85. About 17 ms on x4.\n3. More lines through the 256 KiB L2, L3 and DRAM with ten programs in flight, priced too low. P 0.75 that it is the main steady term, about 37 ms. The price it needs, about 35 ns a DRAM read, is above what I can support independently (5 to 25 ns), so 0 to 25 us a block may still be unexplained.\n4. TLB shootdowns from about 220 to 255 extra mm calls. P 0.3 to matter, at most a few ms, fixed per call. Not tested.\n5. Stage order, locks, false sharing, AVX licence, 4 KiB aliasing: each under 0.05 as a main cause.\n\n**For our own model**\n- Price a kept page at about 2.6 us CPU at ten workers (1.2 to 4.1, realloc and mm calls included) plus about 0.22 us serial, not the replay's 1.09 us alone.\n- Do not bank instruction savings one for one. H81 and b2v9 realised about a third of their counted cycles on the i9 (about 10 of 29 us a block).\n- Do not calibrate the DRAM line price from LB64 alone.\n\n**What carries over**\n- fq: the fixed term is a gain. It takes about 5,450 fewer faults on x1 and 5,700 on x4, worth roughly -2.6 ms on both (about -7% of x1, -2% of x4). The steady footprint term is also a gain. The unrealised-savings term is a risk to any instruction saving claimed, and extra indirection should be checked at one worker.\n- Compact dictionary: same direction, much smaller. About 720 fewer faults on x1 and 1,300 on x4, about -0.35 and -0.6 ms. The replay gives about -700 DRAM lines and -930 write-backs a block. Any instruction-count gain should be cut to about a third.\n\nScripts and data: /tmp/claude-0/s/453378708451/scratchpad/check/lb64why (a.py, vm2.py, r6x.c, lb.diff, instrumented source ins/).",
+  "findings": [
+   {
+    "claim": "The LB64 loss is real, is CPU time in the workers, and splits into a fixed cost per call plus a steady cost per block.",
+    "status": "confirmed",
+    "severity": "high",
+    "evidence": "Measured on the i9 (my reading of batch-000?.json): extra api_s x4 +5.30/+5.11 ms (D/J), x1 +2.16/+2.09, h06 +0.49/+0.52; extra cpu +48.4/+46.8, +17.3/+16.3, +3.1/+2.7 ms. Ten times the extra api_s is only 4 to 5 ms above the extra cpu on x1 and x4, so idle time or serial work is about 0.5 ms of wall. Fit of x1 and x4: fixed 6.0 ms CPU (bootstrap 95% 2.8 to 9.4), steady 44.1 us a block (37.3 to 50.7). read_s and verify_s do not move.",
+    "fix": "Score future arms with this two-term fit, not CPU per block from one file size."
+   },
+   {
+    "claim": "Rank 1 (P 0.95): once-a-call memory growth. The fault count found it, but its price left out realloc copies, mm system calls and the serial free.",
+    "status": "confirmed",
+    "severity": "high",
+    "evidence": "Counted on the VM at 10 workers: faults beyond the output x1 13,134 to 15,858, x4 15,873 to 18,620; realloc moves +129 on x1 and +105 on x4, copying +10 and +13 MB; mprotect+mmap+munmap+mremap 554 to 776 on x1 and 622 to 875 on x4. Cause: sq_layout.rs begin() resizes the slots to exactly 8,704 entries (139,264 B), then pushing the long words (314 a ready block) doubles it to about 278 KB in every program; sq_packed is another 139,280 B; sq_heads is 130 B a long word. Reproduced without parallelism: 10 workers on one CPU, x1 +12.0 +-3.4 ms CPU, against +1.5 +-0.7 ms at one worker (+100 faults only). Predicts the same cost on x1 and x4, less on h06, almost none at one worker; all four are seen.",
+    "fix": "Price about 2.6 us CPU a page at ten workers plus about 0.22 us serial. Applies to fq and the compact dictionary as a gain."
+   },
+   {
+    "claim": "'Only 4 of 136 blocks use the new speller' understates how many distinct blocks pay for it.",
+    "status": "corrected",
+    "severity": "medium",
+    "evidence": "The refusal pause is kept per worker (Layout.refused/pause in sq_layout.rs, 3 refusals then 15 blocks). My instrumented build on three distinct files of 38 to 53 blocks at 10 workers: 23, 31 and 30 blocks begin the layout and 0, 2 and 0 finish with it; at one worker only 5 to 6 begin. So about 30 to 35 attempts are likely on h06 (inferred; I did not have that file). On distinct/s1400.bz2, 10 workers on one CPU, LB64 costs +3.59 +-0.84 ms CPU, close to the i9's +2.9 ms on h06.",
+    "fix": "Count per-worker warm-up attempts at the real worker count, not at one worker."
+   },
+   {
+    "claim": "Rank 2 (P 0.85): the saving Callgrind counted does not appear as time even on one thread.",
+    "status": "confirmed",
+    "severity": "high",
+    "evidence": "counts.tsv, wiki-D plan+finish: -70.9M instructions, +162k mispredictions, about -15.4M cycles, or -14 us a block at 4.88 GHz. VM, one worker, 230 pairs on x1: +1.50 +-0.69 ms CPU where the counts imply about -4 to -5.5 ms. That is about 18 us a block in i9 terms (inferred conversion). The VM has 1 MiB of L2, so this is not the 256 KiB L2. The mechanism is not identified; candidates read in the code are the long word's length now loaded from a 130-byte head on the output-offset chain (group.rs), and 16-byte loads at 4-byte steps that straddle lines for 3 of 16 offsets. The same shortfall shows for h81 and b2v9: about 29 us a block counted, about 10 measured on the i9.",
+    "fix": "Carry about one third of counted cycles, and require a one-worker timing before believing a count. Affects any instruction saving claimed for fq, H81 or the compact dictionary."
+   },
+   {
+    "claim": "Rank 3 (P 0.75 as the main steady term): extra lines from a larger dictionary, with a 256 KiB L2 and about 15 programs alive.",
+    "status": "unknown",
+    "severity": "high",
+    "evidence": "Mean of the nine replay pairs in cmp.out: +1,157 DRAM reads, +1,315 write-backs, +1,028 L3 lines a block. At the replay's own latencies (25 and 8 cycles) that is about 8 us, but about 40 us a block is needed. Finish takes +877 L3 lines on heads and packed cells; at the i9's measured 13.3 ns loaded L3 latency, on the dependent chain, that is up to 12 us. My replay at W=1 with 1 MiB L2 and 33 MB L3 gives +6 DRAM lines, consistent with a small effect at one worker. Full bandwidth pricing (33.1 GB/s, 19 ns CPU a bus line) would give 48 us, but modelled traffic is about 21 to 27 GB/s, so bandwidth is not shown to bind. i9 CPU per block for 0.5.38 rises only 1.27 to 1.49 ms from 2 to 10 pinned cores on a different route, which argues for 5 to 25 ns a DRAM line. My x4 runs with 10 workers on one CPU were too noisy to test it (-14 +-77 and +49 +-59 ms).",
+    "fix": "Treat the DRAM price as 5 to 25 ns, not a fitted 35 to 40. An i9 run with L2/L3 miss and stall counters would settle it. For fq (mean -7,600 DRAM reads and -7,200 write-backs in the b2v9 replay) and the compact dictionary (about -700 and -930) the sign is a gain."
+   },
+   {
+    "claim": "The replay priced the extra lines at nothing.",
+    "status": "corrected",
+    "severity": "medium",
+    "evidence": "cmp.out already shows LB64 slower: plan+finish +0.01 to +0.06 ms in all nine pairs, mean +31 us a block. That figure charges fixed cycles per memory record and LB64 has 2.8% more records in its trace (550 against 535 MB), so it is not a clean prediction, but its sign was against LB64 while the counts said -1.4 to -1.7%.",
+    "fix": "Combine count and replay in one figure per arm instead of reading them separately."
+   },
+   {
+    "claim": "Per-block work outside plan/finish, or buffers cleared, grown, allocated or freed on every block, explain the loss.",
+    "status": "refuted",
+    "severity": "low",
+    "evidence": "The LB64 patch touches only files under src/open and open.rs, all reached from plan or finish. Per block, begin() rewrites 8,704 B of widths, 8 KB of literals and 1 KB of cells; the slots are truncated, not cleared, because swapped buffers keep their length. The 4 KB mark array is initialised once a finish. Extra allocations are about the same on x1 and x4 (reallocs of 256 KB class +55 and +58), so they are warm-up, not per block. The serial free of decoders and programs after the join is outside the toggle: about 0.5 ms.",
+    "fix": "Add teardown of decoders and programs to the counted region."
+   },
+   {
+    "claim": "False sharing, longer locks, stage order or a blocked output front explain it.",
+    "status": "refuted",
+    "severity": "low",
+    "evidence": "The patch does not touch placed/contiguous.rs, so locks and the order of stages are unchanged and a length is still known at the end of plan. No new shared atomics. Futex calls at 10 workers are close: 1,872 against 1,981 on x1, 6,616 against 6,805 on x4. Replay: lines from another core +9 a block on average, idle about 0%, programs alive 14.7 in both. The i9 loss is CPU, not waiting. These would also need concurrency, yet x1 and the distinct file lose on one CPU.",
+    "fix": "None for LB64. fq does add shared pools and pool locks, so this result does not clear fq."
+   },
+   {
+    "claim": "AVX2/PCLMUL frequency, SSE/AVX transitions, 4 KiB aliasing or store forwarding explain it.",
+    "status": "unknown",
+    "severity": "low",
+    "evidence": "Not measured directly on the i9. The new code uses 128-bit PCLMUL and byte copies with no 256-bit multiply, and b2v9 already runs AVX2 spelling and CLMUL CRC, so a new frequency licence is unlikely (P under 0.03). Transitions, aliasing and forwarding are one-thread effects and the VM CPU is the same core family, so they are capped by the one-worker gap (rank 2) and may be part of it.",
+    "fix": "Only i9 cycle and frequency counters would exclude them fully."
+   },
+   {
+    "claim": "The fixed cost carries over to fq and the compact dictionary with the opposite sign.",
+    "status": "confirmed",
+    "severity": "high",
+    "evidence": "Fault counts measured on the VM, 10 workers, two runs each. x1: stock 13,054/13,133, fq 7,677/7,617, d 12,264/12,482, df 7,496/6,390. x4: stock 15,769/15,692, fq 9,997/10,028, d 14,381/14,485, df 8,186/8,347. The time is inferred from LB64's price: fq about -2.6 ms on x1 and -2.7 ms on x4; compact dictionary about -0.35 and -0.6 ms. The interval is wide because the page price is 1.2 to 4.1 us.",
+    "fix": "Forecast fq's fixed gain separately from its steady gain, and expect x1 to show it most in percent."
+   }
+  ],
+  "numbers": "i9, LB64 minus b2v9 (D/J): x4 api +5.30/+5.11 ms, cpu +48.4/+46.8 ms, rss +9.1/+8.7 MB; x1 +2.16/+2.09, +17.3/+16.3, +8.5/+8.3; h06 +0.49/+0.52, +3.1/+2.7, +3.0/+3.1.\nFit: fixed 6.0 ms CPU (2.8 to 9.4), steady 44.1 us a block (37.3 to 50.7), serial 0.49 / 0.50 / 0.24 ms on x4 / x1 / h06.\nVM, pinned to one CPU, trimmed paired CPU: x1 at 1 worker +1.09 +-3.25 (70 pairs) and +1.50 +-0.69 ms (230 pairs); x1 at 10 workers +11.99 +-3.42 ms; distinct s1400 at 10 workers +3.59 +-0.84 ms; x4 at 10 workers -14 +-77 and +49 +-59 ms (unresolved; other jobs were loading the VM).\nDictionary at x1: 233 blocks begun, 219 ready, 314 long heads a ready block (about 41 KB), 36.6 KB of long text, 9,035 slots a block.\nReplay mean of nine pairs, LB64 minus b2v9: DRAM +1,157, L3 +1,028, written back +1,315, other core +9, pages +1,953. fpb minus b2v9: DRAM -7,630, L3 +4,584, written back -7,163, pages -3,233.\nReplay variants (60 blocks, one policy), b2v9 to LB64: W=1, 1 MiB L2, 33 MB L3: DRAM 152 to 158, L3 26,296 to 27,934. W=1, 256 KiB L2: DRAM 269 to 272, L3 79,696 to 82,353. W=10, 64 MB L3: DRAM 1,366 to 1,844, L3 78,251 to 83,979.\ni9 0.5.38 CPU per x1 block, less read and verify, pinned: 1.27 ms at 2 cores, 1.36 at 4, 1.43 at 8, 1.49 at 10 (stream route, not the direct one)."
+ },
+ {
+  "verdict": "The front in fq is sound: I found no input or lend that breaks it. As written it does need slightly more unsafe than restating the store bound. The bound (CHUNK + 16 <= STRIDE) is unchanged, but the unsafe fn now has a new caller obligation: every seat is writable for 2,048 bytes, no two overlap, and all are exclusive until front() returns. Putting the borrow in the seat type (tested) removes that obligation, and then the answer is no. Two things to fix before it is called reviewed. The Miri evidence on file is vacuous for the front (AVX2 was off, so the tests returned at once), although the front does pass when run properly. The CI filter also misses the new frames test. B5 applies either way, because unsafe code changed.",
+  "summary": "Paths: fq = /tmp/claude-0/s/453378708451/scratchpad/fq. My work is in /tmp/claude-0/s/453378708451/scratchpad/check/ptrsafe: t = probes plus the typed-seat variant, p = pristine copy, miri.tb, miri.sb, mut.res, ranks.probe.rs. Nothing outside that directory was changed.\n\nB5 ARGUMENT, in my own words (x86_64, the front only)\n1. Where pointers come from. Each seat is the as_mut_ptr() of a unique &mut to exactly 2,048 bytes. In try_front_in these are the shared frames; in attempt() they are chunks of out from chunks_exact_mut. The references are disjoint because safe code produced them. Stores use the seat pointer or offsets derived from it. Nothing makes a pointer from an integer.\n2. Who else can touch them. In try_front_in, used and spare are borrowed for a caller-chosen lifetime, so the caller cannot reach a frame until return. The body calls only seat, then front, then accept, and accept never sees a frame. In attempt(), out is not mentioned between the collect and front's return. front itself reads no frame. Later reads go through the parent references, after the raw pointers' last use.\n3. Which seat is read. seats[id] is read only after the check chunks == in_out (= seats.len()) has declined. An empty list declines at the first run. links[id] has the same bound.\n4. Where stores land. For a byte with a chunk at base, base <= cur <= end = base + 2016. A store happens at cur only when cur < end: on the fast path because w >= 1 and cur + 2w <= end, on the slow path because k > 0. cur - base is even, so cur <= base + 2014 and the 32 bytes end by base + 2046. The store at a new base ends at base + 32, and the new cursor is base + 2(w - k) <= base + 32.\n5. Bytes with no chunk. cur = end = null. to = null + 2w has address 2 to 32, which is above 0, so the slow path runs with k = 0 and stores nothing at the cursor. This needs w >= 1. It holds because each run's count includes the set bit of the next literal or of the end marker, the opening run is guarded by open_len > 0, and the split primary row passes 1.\n6. Comparisons. *const <= compares addresses. to and end always belong to the same chunk or are both null, and to <= base + 2048, so it never wraps or crosses allocations. wrapping_add is needed only for null; both add calls are in bounds.\n7. Counts. done + cur = 2 x rows (mod 2^32) at all times: the base cancels, so its parity and its high bits do not matter. A crossing with epoch == 14 returns, so rows < 15 x 65,536 = 983,040 and 2 x rows < 2^21. The halving is exact. These counts do not guard any store in front.\n8. Refusals and threads. Ranks holds no raw pointer; the Vec and the 512-entry table are locals. begin() clears heads, and strips has length 0 until success. A refused lend leaves the previous block's heads, but the only caller reads chunks() only after Some. Frames may hold partial ranks, which are plain initialised bytes.\nScope: this argument covers the front. The tape read by spell_program_page has its own argument.",
+  "findings": [
+   {
+    "claim": "The Miri results in bench/fq.miri and bench/fq.miri-strict cover the front",
+    "status": "refuted",
+    "severity": "important (evidence, not code)",
+    "evidence": "/tmp/claude-0/s/453378708451/scratchpad/bench/fqsafe.sh sets no target features. I ran a tiny program under the same nightly Miri: is_x86_feature_detected!(\"avx2\") is false without -C target-feature and true with it. on() is then false and miri_front_in_frames_on_a_small_block returns at once (ranks.rs, `if !on() { return; }`). Timing agrees: the logged strict run took 0.29 s for 2 tests, while the frames test alone takes 20.4 s with the features on. The other files' tests in that log (miri_codes_in_frames, miri_a_frame) do not depend on this.",
+    "fix": "Rerun with RUSTFLAGS=\"-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt\", and make the frames test panic when built for avx2 but off, as miri_front_ranks_stays_inside_its_buffers does. My runs below supply the missing evidence."
+   },
+   {
+    "claim": "The front in fq passes Miri when it really runs",
+    "status": "confirmed",
+    "evidence": "Pristine copy of fq with the features on, filter miri_front: 5 of 5 passed under Tree Borrows + strict provenance (542.07 s) and 5 of 5 under Stacked Borrows + strict provenance (541.99 s). Logs: /tmp/claude-0/s/453378708451/scratchpad/check/ptrsafe/miri.tb and miri.sb. They cover the slab route, the frames route twice over the same frames in different orders, an empty lend and a short lend."
+   },
+   {
+    "claim": "CI would run the new frames test on the AVX2 front",
+    "status": "refuted",
+    "severity": "important (coverage)",
+    "evidence": "The AVX2 step in /home/user/mibz2/.github/workflows/miri.yml selects by name, including `miri_front_ranks`. The new test is called miri_front_in_frames_on_a_small_block and does not match. It would run only in the general miri_ step, which has no AVX2, so it would pass without doing anything.",
+    "fix": "Rename it miri_front_ranks_in_frames_on_a_small_block and add its grep line to the list check."
+   },
+   {
+    "claim": "seat() pointers have valid provenance, and nothing reads or reborrows a frame between seat() and front()'s return, on both routes",
+    "status": "confirmed",
+    "evidence": "fq ranks.rs:106-131 (try_front_in, seat) and attempt(): only front, then accept, follow the collect, and accept reads Ranks alone. Miri passes in both borrow models. The rule is held by comment and reading only: seat() returns Vec<*mut u8> with no lifetime, so a later edit could touch a frame in between and still compile.",
+    "fix": "Return a type that carries the borrow (next finding)."
+   },
+   {
+    "claim": "The change needs unsafe beyond restating the front's existing store bound",
+    "status": "confirmed",
+    "severity": "minor",
+    "evidence": "Stock front took `dst: &mut Vec<u8>`, resized it itself and derived in_out from its length, so the function established its own validity and exclusivity. fq's front takes `&[*mut u8]` and must be promised validity, disjointness and exclusivity. There are two new non-test unsafe calls (screen and front in try_front_in) and one new unsafe fn (screen). The numeric bound is the same.",
+    "fix": "I built and tested `struct Seats<'a>(Vec<*mut u8>, PhantomData<&'a mut [u8; 2 * STRIDE]>)`, made only from an iterator of &'a mut frames, with front taking &mut Seats<'_>. The borrow checker then holds the new obligation and front's own contract is again CPU features plus bitmaps. 17 of 17 selected tests passed natively, and the frames test passed Miri with AVX2 under both models (20.4 s and 20.3 s). I expect the same machine code because the pointer vector is unchanged; I did not compare it. Source: /tmp/claude-0/s/453378708451/scratchpad/check/ptrsafe/t/src/runs/ranks.rs."
+   },
+   {
+    "claim": "Null cursors for a byte with no chunk are handled, including k == 0",
+    "status": "confirmed",
+    "evidence": "See steps 4 and 5 of the argument. The w >= 1 dependency is sharper than in stock: w = 0 there would have written into chunk 0, and here it would write to null. The bit arithmetic rules out w = 0. Mutating `if k > 0` to `if true` crashes the existing tests (exit 139), so they do exercise that path."
+   },
+   {
+    "claim": "Pointer comparisons across allocations could decide wrongly, or `to` could wrap",
+    "status": "refuted",
+    "evidence": "Both sides always come from the same chunk or are both null, and to <= base + 2016 + 32 = base + 2048, one past the chunk at most. w <= 16 comes from total <= LIMIT, with LIMIT <= 16 asserted at compile time."
+   },
+   {
+    "claim": "rows! is right for odd frame addresses, addresses past 4 GiB, and any total the front can reach",
+    "status": "confirmed",
+    "evidence": "The sum is 2 x rows mod 2^32 whatever the base is, and rows < 983,040. Probe built with overflow checks and debug assertions: 32 blocks of at least 260,000 rows, at 8 frame offsets (1, 2, 777, 1024, 2015, 2016, 2047, 0), frames shuffled on both sides of a multiple of 2^32, 5 used frames straddling it. Every count, strip and queue equalled the slab route. No existing test reaches an odd or straddling frame. In fq itself the slab is aligned to 2,048, so this is margin, not a live case."
+   },
+   {
+    "claim": "Epoch rows and the subtraction for the crossing byte are right",
+    "status": "confirmed",
+    "evidence": "The cursor is advanced before the row is written, so rows!(a) includes all w, and l < w <= rows!(a) rules out underflow. The epoch == EPOCHS check comes before the write. Overflow-checked runs of the epoch tests pass."
+   },
+   {
+    "claim": "Refusal paths leave Ranks usable",
+    "status": "confirmed",
+    "severity": "note",
+    "evidence": "Refusal inside front after begin(): heads is None and strips has length 0. Refusal before it (admits, screen, lend): the previous block's heads remain, so queues.chunks() would return the old count. The one production caller (contiguous.rs:373-377) reads it only after Some. lent.used goes back to the stock at the end of plan(). Tests reuse one Ranks after refusals.",
+    "fix": "Optional: set heads to None at the start of try_front_in so a stale count cannot be read later."
+   },
+   {
+    "claim": "No raw pointer is kept in a struct, so Send and Sync are unaffected",
+    "status": "confirmed",
+    "evidence": "seats and at are locals. Ranks sits in Decoder, which is sent to scoped threads, so adding a *mut field without an unsafe impl would fail to compile. fp's seats field in Ranks is gone."
+   },
+   {
+    "claim": "fq uses no exposed addresses",
+    "status": "corrected",
+    "severity": "nit",
+    "evidence": "No pointer is made from an address, and strict provenance passes. But `as usize` on pointers in rows!, k and done still formally exposes them.",
+    "fix": "The crate's stated rust-version is 1.80 and ptr::addr() was stabilised in 1.84, so either leave it or say in a comment that the addresses are only subtracted."
+   },
+   {
+    "claim": "Mutation testing of the store bound",
+    "status": "confirmed",
+    "evidence": "4 mutants on the pristine copy against the front_ranks tests: null store crashed; end at STRIDE instead of CHUNK failed 3 tests; taking one seat too many crashed; dropping the base's low bit in done[] survived. The survivor is equivalent, because the halving floors the extra 1. This is a small sample, not the full B5 mutation run. I ran no fuzzing."
+   },
+   {
+    "claim": "UNTAPED is a sound test-only hook",
+    "status": "confirmed",
+    "severity": "nit",
+    "evidence": "It is cfg(test) throughout. It is read once in Shelf::new on the calling thread and stored in a field, so workers see it. The refusal returns the queue frames and the codes go to scratch. Its comment '(as a swap that comes up short leaves them)' is true of used only: a real short swap has also moved every never-written frame into that worker's spare. A failed assertion leaves the thread-local set, which matters only when tests share a thread.",
+    "fix": "Say 'leaves the used ones'. Reset the flag through a guard if tests are ever run on one thread."
+   },
+   {
+    "claim": "The frames_for comment: enough for 'the queues of any block for every worker, and the codes of as many blocks as can be planned at once'",
+    "status": "corrected",
+    "severity": "minor (comment and time, never output)",
+    "evidence": "Queues: 696 per worker against at most 695 needed, correct for one block. Codes: 335 a block assumes at most 27% of rows retained, which only Cap::dense enforces. A block with fewer than 10% records gets Cap::NONE. I generated such blocks: m 578,407 of 898,160 rows (64%), which ask for 663 code frames, and others that ask for 710. Workers can also hold more than 696: one lend was 709 seats, because spare is kept across blocks. With the first block delayed by 6 s to fill the window, blocks were declined at the front: 1 of 60 with 2 workers, 2 with 3, 3 with 5 and 0 with 10. Without the delay, 0 of 60. Output was correct every time. wired() itself never came up short in my runs, so I have not refuted 'as no ordinary call does' in the UNTAPED comment, but nothing guarantees it.",
+    "fix": "State it as sizing: 'enough where blocks retain at most 27% of their rows; a call with denser blocks can come up short, and those blocks take the older buffers'. Drop 'any block' and 'as many blocks as can be planned at once', and drop 'no block has been seen to come up short' or limit it to the corpora tried."
+   },
+   {
+    "claim": "The front is the only memory-safety surface fq changes",
+    "status": "refuted",
+    "severity": "note for the B5 scope",
+    "evidence": "spell_program_page (out_tail_tour.rs:854) is a safe fn that trusts its codes. In fq those codes live in shared frames, so the order and ownership of Buffer::tape between capture_in and finish_in now carry memory safety. A part-filled frame read under the wrong page number would expose another block's codes. I traced wired, capture_in, taped and finish_in: the first framed() frames keep their order, a refused capture has framed() = 0, and tapes go back only after finish returns. I found no break. frames.rs documents the rule. The generic chase loops were also re-signed over Tape, whose slices stay bounds-checked.",
+    "fix": "Name this surface in the B5 record beside the front."
+   }
+  ],
+  "numbers": "CHUNK 1008 ranks, STRIDE 1024 ranks, frame 2,048 bytes, last stored byte ends at or before base + 2046. Rows < 983,040, so 2 x rows < 2^21. Miri with AVX2 on: 5/5 under Tree Borrows (542.07 s) and 5/5 under Stacked Borrows (541.99 s), both with strict provenance. The logged strict run took 0.29 s because the front never ran. Native with overflow checks and debug assertions: 17/17 selected tests, for fq with probes and for the typed-seat variant. Mutants: 3 killed, 1 equivalent. frames_for(10 workers, 50 or more blocks) = 10 x 696 + 50 x 335 = 23,710 frames, or 48.6 MB of address space. All runs were on the 4-CPU VM and say nothing about i9 speed."
+ }
+]
