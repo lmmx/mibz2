@@ -1,6 +1,8 @@
 """Small independent bzip2 fixture writer. Only equal-length canonical codes."""
 
 import bz2
+import ctypes as ct
+from ctypes.util import find_library
 import itertools
 import subprocess
 import sys
@@ -142,6 +144,7 @@ def fixtures():
     yield "unequal", stream(A, block(b"AAAAA", 2, b"A" * 69), B)
     yield "mark-17", stream(block(b"A" * 17, 8, b"A" * 209))
     yield "reverse", stream(block(b"BAA", 1, b"ABA"))
+    yield "reverse-35", stream(block(b"B" * 17 + b"A" * 18, 0, b"A" + b"AB" * 17))
     yield "lifo", stream(block(b"ABA", 0, b"AAA"))
     yield "late-bad", stream(A, block(b"B", 0, b"B", check=0))
     yield "boundary-run", stream(block(b"AAA", 0, b"AAA"), A)
@@ -194,6 +197,18 @@ def lib(data):
         return type(e).__name__
 
 
+def first_stream(data):
+    """Direct libbz2 one-stream API. The named cases fit in 1024 bytes."""
+    fn = ct.CDLL(find_library("bz2") or "libbz2.so.1").BZ2_bzBuffToBuffDecompress
+    fn.argtypes = [ct.c_void_p, ct.POINTER(ct.c_uint), ct.c_char_p, ct.c_uint, ct.c_int, ct.c_int]
+    fn.restype = ct.c_int
+    buf = ct.create_string_buffer(1024)
+    size = ct.c_uint(len(buf))
+    rc = fn(buf, ct.byref(size), data, len(data), 0, 0)
+    assert rc in (0, -4, -5, -7), rc
+    return f"BZ({rc})" if rc else buf.raw[: size.value]
+
+
 def label(x):
     """Summarise bytes after full comparison."""
     if isinstance(x, bytes):
@@ -202,11 +217,19 @@ def label(x):
 
 
 if __name__ == "__main__":
-    print("case\tsize\tpython-bz2\tserial\tparallel2")
+    print("case\tsize\tpython-bz2\tlib-first\tserial\tparallel2")
     for name, data in fixtures():
-        outputs = [lib(data)] + [rust(sys.argv[1], mode, data) for mode in ("serial", "parallel")]
+        outputs = [lib(data), first_stream(data)] + [
+            rust(sys.argv[1], mode, data) for mode in ("serial", "parallel")
+        ]
         print(name, len(data), *map(label, outputs), sep="\t")
-        oracle, serial, parallel = outputs
+        oracle, first, serial, parallel = outputs
+        if isinstance(oracle, bytes):
+            assert first == (b"A" if name == "concat" else oracle), (name, outputs)
+        else:
+            assert isinstance(first, str), (name, outputs)
+        for mode in ("plain", "segmented", "cells", "open"):
+            assert rust(sys.argv[1], mode, data) == serial, (name, mode)
         assert serial == parallel, (name, outputs)
         if name in ("junk", "random-flag"):
             assert (

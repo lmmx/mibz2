@@ -158,6 +158,10 @@ def checks():
     print("binary n=1..7, nonempty retained sets, marked reads", *totals)
     print("first in length/column/mask/origin order", first)
     assert first["nonimage"] == b"AB"
+    assert read(auxiliary(b"ABA", [0, 1, 2], lifo=True), 0, 3) == b"ABA"
+    column = b"B" * 17 + b"A" * 18
+    assert retained(column, 0) == [0] and walk(column, 0) == b"A" + b"AB" * 17
+    assert read(auxiliary(column, [0], reverse=True), 0, 35) != walk(column, 0)
     assert len(first["reverse"][0]) == 3 and len(first["lifo"][0]) == 3
     assert psi(b"AA") == [0, 1] and bwt(b"AA") == b"AA"
     assert walk(b"ABA", 1) == b"ABA" and psi(b"ABA") == [0, 2, 1]

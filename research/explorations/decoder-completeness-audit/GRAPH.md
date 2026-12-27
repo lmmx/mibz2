@@ -1,0 +1,309 @@
+# What a completeness proof has to compose
+
+The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
+`src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
+and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
+
+## Target
+
+Fix a policy P for the whole finite byte slice. Define a deterministic reference
+result on **every** slice, with bounded arithmetic, first error and absolute
+cursor. On success it has consumed the complete sequence of streams and returns
+the concatenation of expanded blocks in stream order. An empty stream has no
+blocks and a zero combined checksum. Membership in the cyclic encoder image is
+not a parsing condition. At each block use the exact n-step walk below, even if
+the permutation has several cycles. Check expanded block CRCs and each footer.
+The mibz2 policy rejects randomisation and trailing garbage. Specify padding,
+selector excess, truncation precedence and error location too.
+
+Prove termination, success iff reference success, byte and length equality on
+success, and the specified error on failure, separately for decode and
+decode_parallel with admissible thread counts and sufficient resources. For
+streaming consumers qualify this by the already observable prefix, including
+late failure. A range or scanner API has a different postcondition. Separately
+prove agreement with the defined libbzip2 domain and encoder round trip for
+supported streams. A successful checksum comparison alone implies neither.
+
+## Dependency graph
+
+D denotes a checked decoder-algebra result outside the core library.
+Each line is a theorem schema. Read the prerequisites on the right conjunctively.
+K = existing checked fact. A = checked here. M = missing mathematical implication
+or specification. R = refinement of actual implementation still needed. Mixed
+rows distinguish available sublemmas below. No arrow presumes that a route runs.
+
+```text
+BITS      M/R  <- finite input, policy P
+FRAME     M/R  <- BITS
+HUFF      M/R  <- FRAME, BITS                                  stage 1
+COLUMN    D+M/R  <- HUFF                                         stage 2
+LF        K    <- arbitrary L, n, o : Fin n
+BASE      K    <- LF
+STEP      K    <- well-formed IET
+PREFIX    K    <- BASE, STEP, represented surviving origin or orbit hit
+FULL      K    <- BASE, STEP, tracked origin until closure
+IMAGE     K/A  <- FULL, sorted rotations, genuine origin
+SPLIT     D+M/R  <- COLUMN, LF                                   stage 3
+QUEUE     M/R  <- SPLIT
+ARENA     M/R  <- SPLIT, LF
+WEIGHTED  A    <- STEP
+CUT       A    <- ARENA (both boundaries), STEP                                  stage 4
+BANDS     A/R  <- ARENA, CUT, WEIGHTED
+WIRE      A+M/R  <- BANDS, QUEUE                                 stage 5
+RANKWALK  A    <- wire and word equations on retained rows
+CHASE     M/R  <- WIRE, RANKWALK, retained mark                 stage 6
+OPEN      M/R  <- CHASE, dictionary realization, byte limit     stage 7
+OTHER     M/R  <- COLUMN, LF, FULL
+INVERSE   D+M/R  <- OPEN, OTHER, route selection and clean retry
+RLE       D+A/R  <- INVERSE                                      stage 8
+BLOCK     D+A/R  <- RLE, CRC convention, FRAME
+CHAIN     D+A+M/R  <- FRAME, HUFF, BLOCK, P
+SPEC      M/R  <- CHAIN, candidate plans
+PLACE     M/R  <- SPEC, BLOCK, exact sizes
+SERIAL    R    <- CHAIN, INVERSE, parser and error refinement
+PARALLEL  M/R  <- SPEC, PLACE, ordered streaming route, clean retry
+WHOLE     M/R  <- SERIAL, PARALLEL, totality and error priority
+ROUNDTRIP M    <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
+```
+
+FULL provides the functional oracle. PREFIX is an independently verified
+alternative, not a prerequisite for every route. The Anneal side edge is
+`entry relation + trial success → mirror loop → WEIGHTED` (or PREFIX with
+stronger hypotheses). It does not furnish ARENA, the CUT premises, or the production loop.
+
+## Proof obligations and evidence
+
+**BITS, FRAME, HUFF.** Show the MSB register simulation with real bit position,
+bounded lookahead, zero-fill versus actual overrun, exact EOB rewind and the
+same failure order. Parse BZh1..9, markers, stored CRC, flag, 24-bit primary,
+in-use masks, 2..6 groups, selectors (consume surplus), bounded length deltas
+and canonical code assignment. Prove every accepted lookup, including packed
+multi-symbol entries, unused tables, partial last group, group changes every
+50 symbols and compact EOB, agrees with a sequential parser on symbols **and
+cursor**. Decide malformed and incomplete tables against the chosen policy.
+See bits.rs, block.rs read_block_header/read_selectors/read_lengths,
+decode_runs_inner, huff.rs and stream.rs Scanner::next_compact.
+LawAwareMath.u16LutPair_exact is field arithmetic. It does not establish which
+code a bitstring denotes.
+
+**COLUMN.** Prove selector MTF separately from byte MTF. Starting with the
+ordered used alphabet, RUNA and RUNB add 1 and 2 times successive powers of
+two, least significant first. Flush before a nonrun or EOB. A nonrun data code
+s selects position s−1 and moves it to front. Prove nonempty bounded expansion,
+final primary bound, and equivalence of compact symbols, runs (including
+record splits), counts and materialised column on every accepted block.
+LawAwareMath.affineMtfApply_eq_mtfMove covers one mathematical update.
+Observability/FrontRigidity.mtf_list_rigid is a distinguishability result.
+Neither implies runs.rs front_compact, runs/ranks.rs try_front or mtf.rs
+implements that transducer.
+
+**LF, BASE.** Let π = LF = inverse of stable sort of L and Ψ = π⁻¹. The
+reference byte j is L[Ψ^(j+1)(o)] for 0 ≤ j < n. BWT.lf_lt_lf_iff,
+lf_val_eq_count and lf_const_run_translate give the stable occurrence mapping.
+IET.WordIET.ofColumn uses maximal equal runs, labels starting at **zero**,
+and single letters. ofColumn_wellFormed, ofColumn_totalWidth, ofColumn_word_pos,
+ofColumn_wordAt, ofColumn_eval_eq_lf and Elimination.ofColumn_represents
+connect it to π. This construction assumes L is already available.
+
+**STEP, PREFIX, FULL, IMAGE.** FirstReturn.firstReturn_symm_comp,
+returnWord_getElem and firstReturn_subset_one/two establish positive return,
+orientation and one/two-hop composition under their subset hypotheses.
+Elimination.WordIET.step_eval_wordAt, step_wellFormed, step_totalWidth and
+step_represents justify right-end induction. Cost.elimToWidth_spec bounds
+residual width above by the target. elimToWidth_represents transports
+representation and positive words. Inversion.tourReadout_eq_walk needs a
+survivor p and offset r inside its word with π^r p = o. startRow_spec and
+tourReadout_startRow_eq_walk obtain these given orbit intersection.
+tourReadout_bwt specialises to a genuine transform. In contrast elimToPrefix_spec,
+elimToPrefix_zero_fixed and tourReadout_of_fixed support stopping on the
+origin cycle even when that intersection would fail. invertBWT_eq_walk holds
+for arbitrary columns. BWT.bwtLast_iterate_psi_origPtr and invertBWT_bwt
+give the encoder-image theorem. Audit.any_sort removes the encoder tie-order
+assumption using Tuple.unique_monotone and rotation_bwtPerm_iterate_lf.
+FrontRigidity.bwt_pair_injective is not surjectivity.
+
+**SPLIT, QUEUE.** For maximal runs of width ≤16 keep all rows. In a wider
+one keep only o if present. Neither short fragment is reclassified by length.
+For domain rows S in increasing order write ρ(x) = number of earlier kept
+rows. Prove m = |S| > 0, mark = ρ(o), and for each byte a the FIFO contains
+exactly [ρ(x) for x in S with L[x]=a] in increasing order. Prove the correct
+counts, cursors, spill/chunk order, snapshot cuts, crossing convention and
+absence of logical loss at capacity, or clean refusal. RankGaps.scatter_rank
+establishes the stable thin offset for a supplied piece list.
+LawAwareMath.prefixPass1_eq_serialPass1 has no primary argument.
+BigLeaps.directBandScatter_exact_per_byte takes bandDst as input.
+TicketWire.wire_of_counters and packed_fields handle conditional clip and
+field identities. Audit.epoch proves recovery given exact per-byte cuts.
+See open.rs split/take_marked, runs/ranks.rs emit and queue, open/outq.rs.
+Prove the actual admission predicates imply these invariants for every version.
+
+**ARENA, CUT, WEIGHTED.** Distinguish retained ranks from original rows.
+Let Q[k] be the domain rank at stable image position k among the retained
+rows. Put m extra positions before the n original coordinates. The required
+initial exchange and edge labels are
+
+```text
+k < m                    → m + π(S[Q[k]])   []
+m + x, x retained        → ρ(x)              []
+m + x, x not retained    → m + π(x)          [L[x]]
+```
+
+The domain order prepends image terminals and the image order prepends domain
+terminals. Prove this representation from the exact strip and gap partition,
+including gap identities, ties and omitted zero widths. RankGaps.order_eq and
+arena_eq compare two coordinate conventions for given pieces. They do not
+identify this exchange with LF on the original rows. [Cut.lean](Cut.lean) proves Audit.exactCut by preserving a list boundary of cumulative width m on both sides.
+Above m, both tails then fit in the suffix. Splitting a winner replaces its
+interval by two adjacent widths with the same sum on that side. On the
+other side only suffix width is lost. Equal widths replace in place or close.
+Show that the constructed lists supply the two boundaries and that accelerated steps agree with the unbatched loop.
+Generic WellFormed alone is too weak.
+
+Audit.weighted proves a nonempty original path for each surviving edge,
+with every internal coordinate outside the **actual** residual prefix and
+the edge word equal to reverse-path concatenation. It needs positive widths,
+allows empty words and uses the checked step, without requiring that this
+arena already represents a unit-letter permutation. For a cut exactly at m,
+the displayed map follows π from x = S[Q[k]] up to its next retained y.
+The terminal edges contribute no letters. [Open.lean](Open.lean) proves Audit.band for exactly these three row equations and the two boundaries. It identifies that first hit and word uniformly. Still realise sealing and band splitting
+in open/endpoint.rs, including dictionary entries, long words and any batched
+steps. An alternate two-step cut must separately prove its admission premises
+(TwoStepSelection.twoStepLitElim_valid, RankGapIntervals.intervalCut_valid).
+No independence result for arbitrary subsets follows from these lemmas.
+
+**BANDS, WIRE, RANKWALK.** At k seal destination ρ(y), append L[x] to
+the excursion, and scatter to edge slot ρ(y) with successor Q[k]. Show every
+slot is written exactly once with the right payload. WordIET.eval_flip_eval
+and toPerm give inverse identities for an abstract well-formed exchange.
+They cannot establish queue order or packed link contents. For any rank r,
+row(next r) must first-return under π to row(r), and edge(r) must be
+returnWord at row(next r). Audit.ranked proves every byte index i < k of
+k such edge visits equals the forward walk. It does not require a single
+cycle, injectivity of the rank representation or visitation of all ranks.
+Audit.open_read derives those two equations from Audit.band and the
+scatter rule, using inverse first return to exhibit the slot feeding any
+given rank. It is parametric in both rank and slot bijections. There is
+no remaining need to postulate first-return behaviour of the output graph.
+Still prove the queue, strip and terminal lists induce those bijections
+and initial equations, and physical scatter realises the rule. The abstract
+theorem covers one byte at every index below n with n visits, not a particular
+multi-lane stopping rule.
+
+**CHASE, OPEN, OTHER, INVERSE.** Show actual anchors, sentinels and lane
+joins reconstruct the marked cycle alone in order, with exact handling of
+short cycles, offsets, dictionary expansion and truncation after n bytes.
+Cost.tourLength_eq_totalWidth_of_singleCycle has a cycle hypothesis.
+LawAwareMath.clusteredAnchors_concat_eq assumes the equality it returns.
+spellLitPrefix_eq_spellStream covers abstract literal expansion.
+See open.rs emit, open/lanes.rs and open/out_tail_tour. Separately establish
+Cells, Segmented, table walks and cooperative paths against the same arbitrary
+walk or prove a path unreachable for the stated entry point. See cells.rs,
+bwt.rs build/walk/walk_back, parallel.rs and coop.rs. Prove each successful
+route agrees, each terminal error is justified, and each refusal restores
+enough original input and scratch invariants for retry, even across blocks.
+See lib.rs decode_block_compact, queue_ranks, invert_queued and open.rs
+SeqRouted, OpenCells::cap. No theorem needs a heuristic to choose optimally.
+
+**RLE, BLOCK.** For each block reset RLE state, expand exactly four equal
+literals followed by an unsigned count into 4+count bytes, consume that
+count once, and reject a dangling quartet. Prove state carry across internal
+tiles and word seams, exact output length, plan/finish equivalence and CRC on
+expanded bytes. See rle.rs unrle_scalar/plan, open/interval_rle.rs, crc.rs
+and lib.rs finish. CertifiedInterior.triple_iff/clean_iff assume certification.
+LawAwareMath.rle1Quartet_adj_eq is local. BigLeaps.dictRLE1_clean_compose
+assumes clean inputs and seam. dictCRC_homomorphic and laneSplitCRC_homomorphic
+use an abstract monoid. AdditionalFacts.tail_bytes is length arithmetic.
+Outside this library the concrete state action (MSB-first 0x04c11db7, init and final XOR
+0xffffffff) and length-aware composition exist. Prove agreement with the actual checks.
+
+**CHAIN, SPEC.** Prove progress and exact coverage starting at bit zero,
+each block starting at the preceding parser end, never at a mere magic hit.
+Fold checked block CRCs from zero by rotate-left-one then XOR, in order.
+Check end marker and footer before byte alignment, restart at the next header
+with reset CRC, exhaust input. A speculative success must be a witness of
+this chain with matching levels and no extra plans. A false hit, omitted
+candidate, limit, bad plan or partial success must cause refusal or exact
+reference failure as appropriate. Completeness may come from fallback even
+if the scanner misses hits. See stream.rs, lib.rs combine/decode_blocks,
+placed/contiguous.rs candidates/valid and pooled/par_fused.rs.
+
+**PLACE, SERIAL, PARALLEL, WHOLE.** Each verified expanded block i has interval
+[sum of earlier lengths, sum through i). Audit.placement proves the pointwise
+list law. Show checked additions, capacity and exact prefix assignment,
+single publication, complete writes, stable retained bytes across growth,
+order-independent completion of assigned disjoint slices and no stale tail.
+Prove final acceptance only after joins, plan validation and checksums.
+On refusal discard all speculative output. On streamed failure identify the
+first observable error and prefix even if later workers finish first.
+See placed/contiguous.rs State, Pool::take, Decode::epoch, budget.rs,
+lib.rs decode_parallel_direct/decode_parallel_shaped, parallel.rs publish
+and whole.rs. Progress needs explicit worker and resource assumptions.
+A sequential reference plus these simulations implies WHOLE. ROUNDTRIP
+also needs encoder-side correctness and supported policy assumptions.
+
+## A second checked path, outside the stage pages
+
+The strongest existing model is broader than the library root. In
+`research/composition-probes/decoder-algebra` the following path is real.
+The dependency graph above marks this contribution D. The `*.lean` file names
+here are locators, while `Decoder` and `Decoder.Lane` are namespaces.
+
+```text
+Block(alphabet, symbols incl EOB, limit, primary, expected CRC)
+  → Decoder.mtf → expand → primary check → walk → consume
+  → Result → ordered list of results → verifyStream
+```
+
+* **COLUMN and SPLIT.** Decoder.lean supplies an executable MTF/run/error
+  model. Laws.splitMTF proves direct split production agrees with that
+  model. unpack_split preserves the expanded column. Program.prepare_eq,
+  pass_eq and abstract_pass compare four producers including cap-127
+  partition/recombination. This discharges an abstract transformation,
+  not legal-table initialisation, symbol parsing or proof of bounded Rust
+  implementations. The type allows any natural symbols and alphabet.
+  Audit.unused_suffix exhibits EOB ignoring arbitrary list suffixes.
+* **The bypass matters.** Program.program projects `unpack z.1` from a
+  pair of pieces and arena. Replacing the second projection by any arena
+  leaves that readout unchanged. Inductor requires its result equal
+  `(induce xs.get t).1` by subtype. Consequently inductor_eq obtains
+  equality by construction. The model rebuilds ofColumn and invokes a
+  prefix route with an existential orbit test and plain walk fallback.
+  Decoder.route_eq, roundtrip, decode_eq, runRoute_eq, correct and
+  FlatPairs.through_crc are useful checked equalities in that model.
+  They do not use the terminal arena to produce Open's links.
+  FlatPairs.replay_ok and seal_view concern abstract views and tapes
+  satisfying agreement, not packed production dictionaries.
+* **WIRE through OPEN.** GraphView.graph_words and renumber link
+  flip.eval to the graph model. Observability.orbitOutput_conj and
+  orbitOutput_off_orbit justify relabelling and irrelevance of untouched
+  orbits under their hypotheses. listBandMaps_mergeCoherentBands preserves
+  the supplied relation. spellTape_relabel, spellTape_merge_two and
+  spellTape_unused_dict are representation laws. Lane.lane_law handles
+  the constructed itinerary with visits summing to k. Laws.clip,
+  stream_spell and par_fused account for clipping before settlement.
+  This is stronger than just list concatenation. Still show the concrete
+  scheduler produced that itinerary and the seal produced those bands.
+* **RLE and BLOCK.** Observability/ChaseSpelling.unrleList is a second
+  executable RLE1 definition, with rle1_collision_n10_valid and
+  rle1_collision_n5_unfinished. Settlement.lean defines state transfer
+  and proves Lane.append, implements, consume_eq, crc_affine and shift_crc
+  for actual UInt32 crcByte. Synchronize.glue_eq and stitch_eq compose
+  summaries. Audit.settlement proves agreement with unrleList on all
+  natural lists including malformed ends. Audit.program_spec then reduces
+  every abstract producer, consumer, route and target to the same MTF,
+  bounds check, stable walk, list expansion and checksum computation.
+  Missing here are byte/field bounds from parsing, error mapping and
+  implementation refinement, not the existence of RLE or CRC mathematics.
+* **CHAIN.** Stream.worker_eq and stream_split compare lists of already
+  supplied jobs under the *same* verifyStream. Audit.verified exposes
+  the exact flatten and ordered UInt32 fold for success inputs.
+  Audit.first_error proves leftmost block failure wins even over a bad
+  footer. The input has no offsets, bit parser, candidate set, multi-stream
+  reset or worker memory. These are genuine remaining interfaces.
+
+Other scoped results include cell-return-trace/Cells.same_time and unique_slot
+on excursions, ordered-phrase-column/Ordered.ordered_column for its own
+monotone cut, prefix-group-decoder/Fusion.fused_eq_ref for a two-lookup
+reader and low-thread-worker-only-adopt/Marked.chase with an explicit cycle
+hypothesis. None is a simulation of all shipped alternatives. These files
+were source-inspected separately from the modules rebuilt by run.sh.

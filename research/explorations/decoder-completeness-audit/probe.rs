@@ -29,9 +29,17 @@ fn main() {
                 out
             })
         }
+        Some("plain") => mibz2::decode_with::<mibz2::bwt::Plain>(&data, mibz2::Kernels::detect()),
+        Some("segmented") => {
+            mibz2::decode_with::<mibz2::bwt::Segmented>(&data, mibz2::Kernels::detect())
+        }
+        Some("cells") => mibz2::decode_with::<mibz2::bwt::Cells>(&data, mibz2::Kernels::detect()),
+        Some("open") => {
+            mibz2::decode_with::<mibz2::bwt::ForcedOpenCells>(&data, mibz2::Kernels::detect())
+        }
         Some("serial") => mibz2::decode(&data),
         Some("parallel") => mibz2::decode_parallel(&data, 2),
-        _ => panic!("expected serial, parallel, range, place or budget"),
+        _ => panic!("unknown probe mode"),
     };
     match result {
         Ok(bytes) => io::stdout().write_all(&bytes).unwrap(),
