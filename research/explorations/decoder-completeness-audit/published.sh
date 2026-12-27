@@ -13,7 +13,8 @@ frontend=3b112f47b49053dbc5f8f5ce4bb8f034e5c7f2e0
 routes=3b48363b95d29ebe8f919c649c2fbd8a594a7aff
 parallel=e52952eb1e1797b7f48c4639b8db3431db8af052
 cells=2799b783390d6c1f68a1dd2d522e93f289b82487
-for pin in "$crc" "$cells" "$parallel" "$frontend" "$backend" "$routes"; do
+interval=bcfe776e036a87fcffa8ce3f4ff48ddb54fd36a9
+for pin in "$crc" "$cells" "$parallel" "$frontend" "$backend" "$routes" "$interval"; do
     git cat-file -e "$pin^{commit}" || { echo "Fetch $pin as in CHECKPOINTS.md" >&2; exit 1; }
 done
 out=${CARGO_TARGET_DIR:-target}/debug
@@ -21,6 +22,12 @@ rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/ranges.rs" -o "$
 PYTHONPATH="$here" python3 -B - "$dir/ranges" "$out/audit-probe" <<'PY'
 import subprocess, sys
 from cases import block, stream, fixtures, first_stream, lib, rust
+from model import bwt, unrle
+for raw, expected in [(b'A'*5+b'\0', b'A'*69+b'\0'), (b'A'*4+b'B'*4+b'\0', b'A'*70+b'B'*3+b'\0')]:
+    o = sorted(raw[i:]+raw[:i] for i in range(len(raw))).index(raw)
+    data = stream(block(bwt(raw), o, expected))
+    assert first_stream(data) == lib(data) == rust(sys.argv[2],"serial",data) == rust(sys.argv[2],"parallel",data) == expected == unrle(raw)
+    print("overlapping quartet", raw.hex(), bwt(raw).hex(), o, len(expected))
 rows = dict(fixtures())
 for name in ["empty-input","late","second","short","footer","level-1","level-2"]:
     data = b"" if name == "empty-input" else rows["late-bad" if name in ("late","second") else "single"]
@@ -41,7 +48,7 @@ for k in (30,31):
     assert (x == y) == (k == 31)
 PY
 cd research/lean-bwt
-lake build Mathlib.Data.Nat.Bitwise Mathlib.Data.UInt Mathlib.Dynamics.PeriodicPts.Lemmas Mathlib.Algebra.Polynomial.Div Mathlib.Data.ZMod.Basic \
+lake build Mathlib.Tactic Mathlib.Data.Nat.Bitwise Mathlib.Data.UInt Mathlib.Dynamics.PeriodicPts.Lemmas Mathlib.Algebra.Polynomial.Div Mathlib.Data.ZMod.Basic \
     Mathlib.Data.Finset.Basic Mathlib.Algebra.BigOperators.Group.Finset.Basic \
     Mathlib.Tactic.IntervalCases Mathlib.Tactic.Abel
 export LEAN_PATH="$dir:$audit:$(lake env printenv LEAN_PATH)"
@@ -63,7 +70,8 @@ git diff --exit-code "$crc" "$backend" -- LeanBwt/BackEnd/{Error,Rle1,Crc32}.lea
 compile_checkpoint "$backend" BackEnd/{BlockCompose,Stream,Tests} BackEnd
 compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockFrontEnd}
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
-for f in CrcCheck CellsCheck ParallelCheck FrontCheck; do
+compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
+for f in CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean" | tee -a "$dir/proofs"
 done
 python3 - "$dir/proofs" <<'PY'

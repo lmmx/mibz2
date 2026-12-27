@@ -51,6 +51,8 @@ def check(probe, api):
         ("partial-cycle", b"ABA", 1),
         ("lifo", b"ABA", 0),
         ("four-eof", b"AAAA", 0),
+        ("capped-7", b"A" * 7, 0),
+        ("outright-11", b"A" * 11, 0),
         ("thin-16", b"A" * 16, 8),
         ("mark-17", b"A" * 17, 8),
         ("reverse-35", b"B" * 17 + b"A" * 18, 0),

@@ -197,6 +197,7 @@ git fetch --no-tags origin \
   3b112f47b49053dbc5f8f5ce4bb8f034e5c7f2e0 \
   3b48363b95d29ebe8f919c649c2fbd8a594a7aff \
   2799b783390d6c1f68a1dd2d522e93f289b82487 \
+  bcfe776e036a87fcffa8ce3f4ff48ddb54fd36a9 \
   e52952eb1e1797b7f48c4639b8db3431db8af052
 research/explorations/decoder-completeness-audit/run.sh --published
 ```
@@ -355,3 +356,75 @@ of C, B as separate one-byte blocks, both orders give 7a8ecfc3.
 With 30 copies the footers are ffffffff and 741d4a4a. Rust, Python and
 direct libbz2 agree on full bytes for all four streams. Stream order
 has to be proved through the block chain and placement.
+
+### From admission to links
+
+[RouteCheck.lean](RouteCheck.lean) checks the interface of 3b112f47,
+3b48363b and 2799b783. `Audit.records_eq` transports the actual frontend
+records into Routes, `Audit.gates` proves the two preliminary Open decisions
+agree for all arguments. This does **not** guarantee admission.
+
+* With one record A⁷, primary 0, the lazy gate passes. The retained width
+  is seven and the dense cap is one. `Audit.preliminary_only` checks both.
+  Seven is the first positive n admitting one record at 20r < 3n.
+  Eleven is the first with 10r < n. In [routes.tsv](routes.tsv) both
+  full decodes pass. Normal Open declines the first and takes the second,
+  forced Open takes both. The first yields 71 copies of A after RLE1.
+  See src/open.rs:2803–2814 (may skip the precheck) and 729 (actual cap).
+* `Audit.represents` constructs the proof-carrying
+  `WiredOpenGraph.Represents` from the auxiliary exchange laws, two
+  boundaries, rank and slot bijections, marked rank and scatter equation.
+  It uses `Audit.band` and works for a supplied graph with unrelated
+  cycles. This removes the need to postulate first return directly.
+  Constructing the exchange and discharging the scatter equation from
+  real queue and wire operations are still separate obligations.
+
+### Spiral and settlement
+
+[bcfe776e](https://github.com/lmmx/mibz2/tree/bcfe776e036a87fcffa8ce3f4ff48ddb54fd36a9/research/lean-bwt/LeanBwt/Settlement)
+built unchanged. Its `spiralStep_eq_iterate_step` is a strong local result.
+It gives a batch of exactly q ordinary steps. The stopping tests are
+different. [SpiralCheck.lean](SpiralCheck.lean) exhibits top [0,1], bottom
+[1,0], widths [1,3], target 3. The target is a bottom boundary only.
+One ordinary step stops at 3, the batch takes two and stops at 2.
+Two labels and widths 1 and 3 are minimal for q ≥ 2 because the widths
+are positive and the quotient is (larger − 1) / smaller.
+
+`Audit.Batch.same` proves **equality of final states** when the target is
+a boundary in both orders, even for empty terminal words. A contraction
+can shrink only a last interval. The unaffected prefix in the order
+ending in that interval gives the lower bound m. The local iterate
+theorem, monotonicity of width and `Audit.keep` then give the same stop.
+This addresses exact stopping without assuming an orbit meets the cut.
+
+The two `spiralElim_*_endToEnd` statements in Settlement.lean start with
+a true BWT, an orbit meeting the surviving prefix and a supplied list
+whose flattening is already the tour. The interval proof also takes
+`IntervalRleGuards`. The SWAR interior test
+`scanLongWordFlags_interior_iff` and `guardA_rules_out_unfinished` are
+useful. The latter requires exclusion over **all** cyclic quartet hits.
+One must still obtain their coverage from the scanner and boundary
+handling, then prove the exact count predicate and both exclusions in
+IntervalRle.lean:193–200.
+
+[IntervalCheck.lean](IntervalCheck.lean) proves that the two scalar RLE1
+definitions agree, that the CRC functions agree and that **every** chunk
+partition settles to the backend bytes and CRC or retries on an unfinished
+run. It needs no source text. The witnesses below separate the hypotheses.
+The numbers use ASCII A = 65, B = 66 and a final byte of value zero.
+
+| Raw input | Consequence |
+|---|---|
+| A⁵ 00 | Greedy gives A⁶⁹ 00. Editing count slots 4 and 5 drops the zero. A count equal to the letter creates the second hit. |
+| A⁴ B⁴ 00 | Greedy gives A⁷⁰ B³ 00. Editing 4 and 8 drops the zero. A quartet starts at the count itself. |
+| A⁴ 07 | An 11-byte success, already larger than 2n when n = 5. This model of chunk settlement cannot retry here. |
+
+The first two are shortest for those overlaps with two in-bounds count
+slots (starts separated by one and four). Both were turned into real
+streams. Rust and libbz2 agree on the full 70 and 74 bytes respectively.
+The third tests the **predicate**, without claiming a tiny block reaches
+the specialised path. src/open/out_tail_tour.rs:218–236 can decline on
+positive excursion alone, over and above unfinished runs. On a retry
+src/open.rs:856–869 rebuilds from preserved queues. `resolveSettleOutcome`
+instead receives the raw bytes directly. Proving those bytes survive
+or can be recovered is essential to a refinement.

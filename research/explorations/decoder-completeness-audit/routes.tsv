@@ -6,6 +6,8 @@ raw-flip	2	0	212	3	false	false	true	51137d0b
 partial-cycle	3	1	214	4	true	false	true	ee9b903b
 lifo	3	0	214	4	true	false	true	9c70cfe8
 four-eof	4	0	210	3	true	false	true	e16e6571
+capped-7	7	0	212	4	true	false	true	f8db9aad
+outright-11	11	0	212	4	true	true	true	81524eeb
 thin-16	16	8	214	5	true	true	true	97cea3c2
 mark-17	17	8	214	5	true	true	true	74498410
 reverse-35	35	0	228	11	true	true	true	3266b918

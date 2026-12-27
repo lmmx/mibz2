@@ -287,9 +287,12 @@ overlay in addition to the baseline ledger.
 | Edge | Additional checked evidence | Remaining implication |
 |---|---|---|
 | BITS → HUFF → COLUMN | FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Entire accepted table domain, exact cursor and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
+| SPLIT → QUEUE → WIRE | Audit.records_eq, Audit.gates, Routes.withinCap_iff_exact and Audit.represents | Realise both ranks, the lifted exchange and actual scatter. The lazy predicate alone is insufficient. |
+| CUT → BANDS | Settlement.spiralStep_eq_iterate_step and Audit.Batch.same | Identify a common boundary in the actual labelled state. An arbitrary target need not work. |
 | BANDS → CHASE | CellsLanes.repeatDoubling_cycleSegWords_eq_walkWords and Audit.stitched on arbitrary retained ranks | Realise the graph and the anchor segments. |
 | OPEN, OTHER → INVERSE | Routes.walkPlain_eq_refCheckedInvert, walkBack_eq_walkPlain, runOpenEmitter_sound, all_shipped_routes_eq_refCheckedInvert, CellsLanes.cooperative_eq_walk and cellsStep_commutes_wordIET | Establish VerifiedAttempt or EngineFastPaths.Sound for all actual successes. |
 | COLUMN → INVERSE → RLE → BLOCK | Audit.Items.routed, BackEnd.finishBlockInPlaceTiled_eq, crcUpdateSliced_eq_bitwise, Audit.Backend.consume and stream | Recover the right body, bounds, cursor, error payload and stored checksum. |
+| CHASE → RLE → BLOCK | Settlement.scanLongWordFlags_interior_iff, countOnlyEdit_eq_unrleRef, SettleState.complete_sound and Audit.Pages.chunks | Establish guards, chunk spelling, retry reconstruction and page safety conditions. |
 | CHAIN → SPEC | BackEnd.decodeStreams with parser parameter, Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix | Instantiate a compatible oracle, resolve flag precedence, prove chain-local completeness or rely on retry. |
 | SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat, runEpochs_eq_concat, drainReady_any_perm_eq_seq, drainReader_to_completion_eq | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
 

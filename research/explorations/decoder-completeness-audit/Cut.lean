@@ -13,7 +13,7 @@ theorem Boundary.le (h : Boundary w l m) : m ≤ (l.map w).sum := by
   obtain ⟨p,s,rfl,rfl⟩ := h
   simp
 
-private theorem pop (h : Boundary w l m) (lt : m < (l.map w).sum) :
+theorem pop (h : Boundary w l m) (lt : m < (l.map w).sum) :
     Boundary w l.dropLast m := by
   obtain ⟨p,s,rfl,rfl⟩ := h
   have ne : s ≠ [] := by intro e; simp [e] at lt
@@ -39,7 +39,7 @@ private theorem popped (nd : l.Nodup) (ne : l ≠ []) :
   obtain ⟨a,_,d⟩ := List.nodup_append.mp h
   exact ⟨a, fun e => d _ e _ (by simp) rfl⟩
 
-private theorem narrow (h : Boundary w l.dropLast m) (nd : l.Nodup)
+theorem narrow (h : Boundary w l.dropLast m) (nd : l.Nodup)
     (ne : l ≠ []) (v : ℕ) : Boundary (Function.update w (l.getLast ne) v) l m := by
   obtain ⟨p,s,hp,rfl⟩ := h
   have absent := (popped nd ne).2
@@ -93,7 +93,7 @@ private theorem tie (h : Boundary w l m) (x y : I) (eq : w x = w y) :
   · refine ⟨p,s.replace y x,?_,rfl⟩
     simp [List.replace_append, a]
 
-private theorem keep (s : WordIET B I) (wf : s.WellFormed)
+theorem keep (s : WordIET B I) (wf : s.WellFormed)
     (ht : Boundary s.width s.top m) (hb : Boundary s.width s.bot m)
     (lt : m < s.totalWidth) :
     Boundary s.step.width s.step.top m ∧ Boundary s.step.width s.step.bot m := by
