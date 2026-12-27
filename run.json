@@ -5,11 +5,11 @@
   "custodian": "010ca56d4b85bd64",
   "custody_deadline": "2026-12-27T11:28:02Z",
   "mode": "swarm",
-  "reason": "Peer 1 (PR #4135 at 3b112f47b490, hold explore--lean-bzip2-frontend released=true), Peer 2 (PR #4132 at 2799b783390d, hold explore--lean-bzip2-cells-lanes-coop released=true), and Peer 3 (PR #4133 at e52952eb1e17, hold explore--lean-bzip2-parallel-placement released=true) verified terminally retired (idle, 0 clone procs, depart --repo exit 0, origin PR/ref/release verified, native kills succeeded, clones intact). Peers 4, 5, 6 active under bounded join; custody deadline 2026-12-27T11:28:02Z. No refill. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "5 of 6 peers verified terminally retired (idle, 0 clone procs, depart --repo exit 0, origin PR/ref/release verified, native kills succeeded, clones intact): Peer 1 PR #4135 (3b112f47b490, hold explore--lean-bzip2-frontend released=true), Peer 2 PR #4132 (2799b783390d, hold explore--lean-bzip2-cells-lanes-coop released=true), Peer 3 PR #4133 (e52952eb1e17, hold explore--lean-bzip2-parallel-placement released=true), Peer 5 PR #4136 (3b48363b95d2, hold explore--lean-bzip2-inversion-routes released=true), Peer 6 PR #4134 (41cb75bd7d8f, hold explore--lean-bzip2-backend released=true). Peer 4 active under bounded join (PR #4137 light CI check); custody deadline 2026-12-27T11:28:02Z. No refill. native archives=0; physical retirements=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-27T09:28:02Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-27T10:50:20Z"
+  "updated_at": "2026-12-27T10:51:30Z"
 }
