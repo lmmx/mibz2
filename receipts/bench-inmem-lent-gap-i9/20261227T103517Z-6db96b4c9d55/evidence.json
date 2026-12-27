@@ -1,0 +1,21 @@
+{
+ "attempt": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55",
+ "batches": 2,
+ "bundle": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55-batch-0001.tar.gz",
+ "completeness": "final",
+ "event": "evidence",
+ "evidence_commit": "59bbf02b8a7a792185b99f6e4df649d5c7f20923",
+ "head": "6db96b4c9d5563afbda9fbd52dfe5383ae18abf9",
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "published_at": "2026-12-27T10:54:06Z",
+ "registration": "dbbfb8e71250a12d8dbfa4074073a2332ada2695f484a5a1c4bc729b6cf094b9",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "b607368cb83d9449b9428da01ed86b6e6b2c4481",
+  "candidate": "d89d109f5d5f2458df3f8b4fb45db764ed0a9d83"
+ },
+ "run": "bench-inmem-lent-gap-i9/20261227T103517Z-6db96b4c9d55-batch-0001",
+ "schema": 1,
+ "sha256": "ba8b83dc16a19a87b7457186121250bfa13b8517bbfddd5da716c8b82d2f839c",
+ "size": 38767
+}
