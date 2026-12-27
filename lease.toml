@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Integrate the six Lean bzip2 tranches (#4132-#4137) into one branch, factor the UInt8 order instance and the 24-variant ErrorKind, instantiate BackEnd BodyParseOutcome and Parallel BlockOracle from the concrete FrontEnd/inversion/settlement/CRC models, and prove one bitstream-to-verified-output theorem across every shipped entry point (exact consumption, malformed inputs, speculative recovery) with a non-vacuity audit; Lean only, no src/ changes"
 checkpoint = "research/lean-bzip2-integrated"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
-released = false
+released = true
