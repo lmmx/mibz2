@@ -66,6 +66,7 @@ frame pointers kept.
 2. The independent check of it: unsafe code and assembly; malformed input, fallback and the pool; prices; the combinations JB and JL. Then one repair, everything measured again on the repaired tree, and a last reader. Findings go to the end of `join/README.md`.
 3. If it survives: digests, forecast and plan of `join/i9/` frozen (`freeze.py`, `validate.py`), with the cost of a shared third level said beside the forecast and J1 named as under the line of 600 (`prices/J-result.md`, [audit]). It is a proposal. **No CI, no registration and no i9 dispatch from here.**
    After it, apart from the candidate: the order of work of `prices/A-apart.md` (frozen; in build as `join/apart/`, a patch on the frozen tree).
+   Rust 1.80 (`join/tests/oldest.sh`): the sources build, dev and release; still to do: decode with a program built by it, and `ordinary/`, which does not build there (`avx` beside `avx2`; `iter_repeat_n`, `is_multiple_of`).
 4. Text and binaries stay a separate change with separate prices: `ordinary/` and `windows/` (`prices/wave2-verdicts.md`, `prices/*.result.md`). Open: the run finder of the last stage, 837 k to 474 k on text (a prototype of the attack on `ordinary/`).
 
 b2v9 and LB64 are the strip constructor and the page speller of another branch (`research/composition-probes/strip-constructor-lb64-i9` at e332590763d, not yet run on the i9). Their base is this branch's base and neither touches

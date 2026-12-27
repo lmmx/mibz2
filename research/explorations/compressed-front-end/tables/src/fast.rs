@@ -358,7 +358,7 @@ unsafe fn strike(table: *mut u32, bits: u32, odd: &[Odd; 2]) {
 
 /// SAFETY: as for [`Maker::parts`]; `alpha` is 3 to 258 and the processor has the features
 #[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt")]
 unsafe fn build<L: Layout>(t: Parts, z: &mut Scratch, lens: &Lens, alpha: usize, pairs: bool, triples: bool) -> Option<Made> {
     const {
         assert!(L::SYMBOL & 31 == 0 && L::HIGH & 31 == 0 && L::STEP % 32 == 0);

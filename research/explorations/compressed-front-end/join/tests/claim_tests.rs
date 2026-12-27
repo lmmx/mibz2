@@ -26,6 +26,8 @@ fn at(sizes: &[u64]) -> (Vec<u64>, u64) {
 
 const BIG: u64 = 2_000_000;
 const TINY: u64 = 400;
+/// Held by tiny blocks that wait: too much for them to stay uncounted
+const MUCH: usize = claim::FREE + 1;
 
 fn claims(sizes: &[u64]) -> Claims {
     let (bits, eof) = at(sizes);
@@ -49,7 +51,7 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     assert_eq!([c.lane(0), c.lane(1), c.lane(2)], [true, false, true]);
     // and it counts for the window as the full block that it is
     assert_eq!([c.small(1), c.small(2)], [false; 2]);
-    assert_eq!(c.ahead(0, 2), 2);
+    assert_eq!(c.ahead(0, 2, 0), 2);
     // a tiny block goes by a lane only where there is a full one to make a lane for
     let (bits, eof) = at(&[TINY, BIG, TINY]);
     let c = Claims::new(&bits, eof, true, |_| false);
@@ -60,46 +62,63 @@ fn full_is_judged_by_the_distance_to_the_next_candidate() {
     // nothing is full where the lanes cannot run, so every claim is one block
     let (bits, eof) = at(&[BIG; 20]);
     let off = Claims::new(&bits, eof, false, |_| false);
-    assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1) == Claim { first: i, last: i }));
+    assert!((0..20).all(|i| !off.full(i) && off.claim(0, i, 20, 1, 0) == Claim { first: i, last: i }));
     // and the window counts every candidate
-    assert!((0..=20).all(|i| off.ahead(0, i) == i));
+    assert!((0..=20).all(|i| off.ahead(0, i, 0) == i));
 }
 
 #[test]
-fn pairs_go_over_tiny_blocks_and_stay_in_the_window() {
-    let c = claims(&[BIG, TINY, TINY, BIG, TINY, BIG, BIG]);
-    let of = |next, window, workers| {
-        let c = c.claim(0, next, window, workers);
+fn pairs_go_over_a_tiny_block_and_stay_in_the_window() {
+    let c = claims(&[BIG, TINY, BIG, TINY, BIG, BIG]);
+    let of = |next, window, workers, held| {
+        let c = c.claim(0, next, window, workers, held);
         (c.first, c.last)
     };
     if LANES < 2 {
-        assert!((0..7).all(|i| of(i, 7, 1) == (i, i)));
+        assert!((0..6).all(|i| of(i, 6, 1, 0) == (i, i)));
         return;
     }
-    assert_eq!(of(0, 7, 1), (0, 3));
-    assert_eq!(of(0, 70, 1), (0, 3));
-    assert_eq!(of(0, 3, 1), (0, 3));
-    // the second full block is outside
-    assert_eq!(of(0, 2, 1), (0, 0));
-    assert_eq!(of(0, 1, 1), (0, 0));
+    assert_eq!(of(0, 6, 1, 0), (0, 2));
+    assert_eq!(of(0, 70, 1, 0), (0, 2));
+    assert_eq!(of(0, 2, 1, 0), (0, 2));
+    // the second full block is outside, or it is once the tiny one counts
+    assert_eq!(of(0, 1, 1, 0), (0, 0));
+    assert_eq!(of(0, 2, 1, MUCH), (0, 0));
+    assert_eq!(of(0, 3, 1, MUCH), (0, 2));
     // a tiny one first is planned alone
-    assert_eq!(of(1, 7, 1), (1, 1));
-    assert_eq!(of(4, 7, 1), (4, 4));
-    assert_eq!(of(5, 7, 1), (5, 6));
-    assert_eq!(of(6, 7, 1), (6, 6));
+    assert_eq!(of(1, 6, 1, 0), (1, 1));
+    assert_eq!(of(3, 6, 1, 0), (3, 3));
+    assert_eq!(of(4, 6, 1, 0), (4, 5));
+    assert_eq!(of(5, 6, 1, 0), (5, 5));
     // four full blocks are not more than a pair a worker for two of them
-    assert_eq!(of(0, 7, 2), (0, 0));
+    assert_eq!(of(0, 6, 2, 0), (0, 0));
+}
+
+/// Work that others could do is not left inside a claim: one worker had up to a whole window of large blocks, and the others waited
+#[test]
+fn a_claim_ends_at_a_block_for_others() {
+    // full-size blocks for the shipped reader (the second and those to the last but one), one or many
+    for many in [1, 2, 14, 30] {
+        let (bits, eof) = at(&vec![BIG; many + 2]);
+        let c = Claims::new(&bits, eof, true, |bit| bit != bits[0] && bit != bits[many + 1]);
+        assert!(c.full(0) && c.full(many + 1) && !c.full(1));
+        assert_eq!(c.claim(0, 0, 40, 1, 0), Claim { first: 0, last: 0 }, "{many}");
+        // and tiny ones: any may have as many rows as a full one, so one goes along and no more
+        let sizes: Vec<_> = [vec![BIG], vec![TINY; many], vec![BIG]].concat();
+        let last = if LANES == 2 && many == 1 { 2 } else { 0 };
+        assert_eq!(claims(&sizes).claim(0, 0, 40, 1, 0), Claim { first: 0, last }, "{many}");
+    }
 }
 
 /// Only a tiny block right behind a full one is free, and only where blocks are paired
 #[test]
 fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
     let c = claims(&[TINY, TINY, BIG, TINY, BIG, TINY, TINY, TINY, BIG]);
-    let ahead: Vec<_> = (0..=9).map(|i| c.ahead(0, i)).collect();
+    let ahead: Vec<_> = (0..=9).map(|i| c.ahead(0, i, claim::FREE)).collect();
     if LANES == 2 {
         assert_eq!(ahead, [0, 1, 2, 3, 3, 4, 4, 5, 6, 7]);
-        assert_eq!(c.ahead(3, 4), 0);
-        assert_eq!(c.ahead(4, 9), 4);
+        assert_eq!(c.ahead(3, 4, 0), 0);
+        assert_eq!(c.ahead(4, 9, 0), 4);
         let small: Vec<_> = (0..9).filter(|&i| c.small(i)).collect();
         assert_eq!(small, [3, 5]);
     } else {
@@ -111,7 +130,9 @@ fn the_window_counts_full_blocks_and_tiny_ones_among_themselves() {
     let c = claims(&sizes);
     for i in 0..400 {
         for j in i..400 {
-            assert!(c.ahead(i, j) <= j - i && 2 * c.ahead(i, j) + 1 >= j - i);
+            assert!(c.ahead(i, j, 0) <= j - i && 2 * c.ahead(i, j, 0) + 1 >= j - i);
+            // and every one, when those that do not count hold too much
+            assert_eq!(c.ahead(i, j, MUCH), j - i);
         }
     }
 }
@@ -124,7 +145,7 @@ fn pairs_stop_when_a_pair_a_worker_is_left() {
     for workers in 2..=MAX_WORKERS {
         let c = claims(&vec![BIG; 60]);
         for next in 0..60 {
-            let pair = c.claim(next, next, 60, workers).last != next;
+            let pair = c.claim(next, next, 60, workers, 0).last != next;
             assert_eq!(pair, 60 - next > 2 * workers, "{workers} workers at {next}");
         }
     }
@@ -138,21 +159,25 @@ fn claims_tile_the_queue() {
         let n = 1 + rng.below(60);
         let tiny = rng.below(4);
         let sizes: Vec<_> = (0..n).map(|_| if rng.below(4) < tiny { TINY } else { BIG }).collect();
-        let c = claims(&sizes);
+        let (bits, eof) = at(&sizes);
+        let odd: Vec<_> = bits.iter().copied().filter(|_| rng.below(6) == 0).collect();
+        let c = Claims::new(&bits, eof, true, |bit| odd.contains(&bit));
         let workers = 1 + rng.below(MAX_WORKERS);
         let window = workers * WINDOW_PER_WORKER;
         let (mut front, mut next) = (0, 0);
         while next < n {
-            if c.ahead(front, next) >= window || rng.below(3) == 0 && front < next {
+            let held = [0, claim::FREE, MUCH][rng.below(3)];
+            if c.ahead(front, next, held) >= window || rng.below(3) == 0 && front < next {
                 front += 1;
                 continue;
             }
-            let got = c.claim(front, next, window, workers);
+            let got = c.claim(front, next, window, workers, held);
             assert!(got.first == next && got.last >= next && got.last < n);
-            assert!(c.ahead(front, got.last) < window && got.last - front < 2 * window);
+            assert!(c.ahead(front, got.last, held) < window && got.last - front < 2 * window);
+            assert!(held <= claim::FREE || got.last - front < window);
             if got.last != next {
-                assert!(LANES == 2 && c.full(next) && c.full(got.last));
-                assert!((next + 1..got.last).all(|i| !c.full(i)));
+                assert!(LANES == 2 && c.full(next) && c.full(got.last) && got.last - next <= 2);
+                assert!((next + 1..got.last).all(|i| c.small(i)));
             }
             next = got.last + 1;
         }
@@ -291,7 +316,7 @@ fn a_pair_whose_blocks_go_different_ways() {
                 let taken = if dropped >> which & 1 == 0 {
                     taken
                 } else {
-                    decoder.lanes.push(taken.unwrap().0.syms);
+                    decoder.syms.push(taken.unwrap().0.syms);
                     None
                 };
                 let mut buf = Buffer::default();
@@ -304,7 +329,7 @@ fn a_pair_whose_blocks_go_different_ways() {
                     break;
                 }
             }
-            assert!(decoder.lanes.len() <= LANES);
+            assert!(decoder.syms.len() <= LANES);
         }
     }
 }

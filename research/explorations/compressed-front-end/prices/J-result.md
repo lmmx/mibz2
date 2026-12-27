@@ -100,7 +100,8 @@ The frozen forecast stays 0.921 and 0.983. **The run may well not tell two lanes
   Of the faults planted, all that can do harm are seen. The refill bound is exact and has no spare: a general generator misses it in 93,749 readings, one aimed at it does not.
 - **Must be mended: two copies of the crate in one program.** Two *different* versions do not build with `lto = "fat"` (the loops' labels are fixed names), and the same version from two sources does not link at all. The shipped crate does both. A cure of some 20 lines takes the names from a static of the build; tried on the real crate.
 - To be tidied: two functions that are safe in name only; one layout of a pair that Rust does not promise.
-- **Not checked by anyone: Rust 1.80 itself** (no such compiler here; reading and lint only), Miri on the lanes (it cannot run them), processors other than this one.
+- **Must be mended: the frozen candidate does not build on Rust 1.80**, the crate's oldest compiler, and shipped does. Reading and lint had found nothing; a 1.80.0 toolchain said it at once (found after the four reports). `avx` has to be named beside `avx2`; done in the sources, the machine code on 1.99 is the same.
+- Not checked: Miri on the lanes (it cannot run them), processors other than this one.
 
 ## With the strip constructor (b2v9) and the page speller (LB64) of the other branch
 

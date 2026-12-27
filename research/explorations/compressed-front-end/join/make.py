@@ -94,8 +94,9 @@ def old_rust(t):
     t.sub(r"\.addr\(\)", " as usize", 0)
     # features on a safe function (1.86): the callers have them, and say so
     t.sub(r"(#\[target_feature\([^)]*\)\]\n(?:#\[[^\n]*\]\n)*(?:pub(?:\([^)]*\))? )?)fn ", r"\1unsafe fn ", 0)
-    for word in ("&raw", "_provenance", "as_chunks", "repeat_n", "select_unpredictable", "new_zeroed", "unsafe extern", "is_none_or", "naked"):
+    for word in ("&raw", "_provenance", "as_chunks", "repeat_n", "select_unpredictable", "new_zeroed", "is_none_or", "naked"):
         assert word not in t.s, f"{t.name}: {word} is newer than Rust 1.80"
+    assert not re.search(r'unsafe extern "\w+" \{', t.s), f"{t.name}: an unsafe block of foreign functions is newer than Rust 1.80"
     return t
 
 
@@ -182,22 +183,32 @@ def lanes(joined, marks):
         if name == "lanes.rs":
             t.put("//! The lookup loops: one lane, two over two blocks, three over three. The assembly is in `lanes.s`.",
                   "//! The lookup loops: one lane, or two over two blocks. The assembly is in `lanes.s`.")
-            # the names of the assembly's functions are global in the object, so they carry the crate's version and this arm
-            t.cut("// (`targets.sh` assembles all three", "/// Beside the lane's number:", '''// The assembler's names are global in an object file, and two versions of this crate may be linked into one program: hence the version.
-macro_rules! symbol {
-    ($after:literal) => {
-        concat!("mibz2_", env!("CARGO_PKG_VERSION_MAJOR"), "_", env!("CARGO_PKG_VERSION_MINOR"), "_", env!("CARGO_PKG_VERSION_PATCH"), "_joined_lane", $after)
-    };
-}
-// (1: ELF. The macros' names are given back at the end: with link-time optimisation two crates' assembly may be one text.)
-core::arch::global_asm!(".set OBJ, 1", include_str!("lanes.s"), concat!("LANES .L, ", symbol!("")), @PURGE@);
+            # Names and labels of the assembly's text are made from a static's mangled name, which no other build of the crate has: neither another
+            # version, nor the same version from another source, with link-time optimisation or without (`tests/two_copies.py`)
+            t.cut("// (`targets.sh` assembles all three", "/// Beside the lane's number:", '''/// Its mangled name is this build's own, and the lanes' names and labels are made from it: so any two copies of this crate may be
+/// linked into one program, with link-time optimisation too, which makes one text of both copies' assembly. (A `static`, for
+/// one is never merged with another of the same value; `used`, or an optimiser may rename it after the text has its name.)
+#[used]
+static HERE: u8 = 0;
 
-extern "sysv64" {
-    /// Runs the lanes of `r`, one or two of them, until one cannot go on: its number, and perhaps `GUARD`
-    #[link_name = symbol!("_one")]
-    fn cfe_lane_one(r: *mut Regs) -> u64;
-    #[link_name = symbol!("_two")]
-    fn cfe_lane_two(r: *mut Regs) -> u64;
+// (1: ELF. The macros' names are given back at the end, for the same reason.)
+core::arch::global_asm!(".set OBJ, 1", include_str!("lanes.s"), "LANES .L{0}, {0}_lane", @PURGE@, sym HERE);
+
+/// Runs the lanes of `r`, one or two of them, until one cannot go on: its number, and perhaps `GUARD`
+type Loop = unsafe extern "sysv64" fn(r: *mut Regs) -> u64;
+
+/// The loop of `lanes.s` for `n` lanes. Only the assembler knows its name, so it is asked for the address.
+fn lanes_loop(n: usize) -> Loop {
+    let f: *const ();
+    // SAFETY: each takes the address of a function that `LANES` has made, of this type, and does nothing else
+    unsafe {
+        match n {
+            1 => core::arch::asm!("lea {0}, [rip + {1}_lane_one]", out(reg) f, sym HERE, options(pure, nomem, nostack, preserves_flags)),
+            2 => core::arch::asm!("lea {0}, [rip + {1}_lane_two]", out(reg) f, sym HERE, options(pure, nomem, nostack, preserves_flags)),
+            n => panic!("{n} lanes"),
+        }
+        std::mem::transmute::<*const (), Loop>(f)
+    }
 }
 
 ''')
@@ -205,7 +216,8 @@ extern "sysv64" {
             macros.remove("THREE")
             t.put("@PURGE@", ", ".join(f'".purgem {m}"' for m in macros))
             t.put("pub const MOST: usize = 3;", "pub const MOST: usize = 2;")
-            t.put("                3 => cfe_lane_three(p),\n", "")
+            t.cut("            match l.len() {\n", "        };\n        let n = l.len();", "            lanes(p)\n")
+            t.put("    let mut r = [Regs::default(); MOST];\n", "    let (lanes, mut r) = (lanes_loop(l.len()), [Regs::default(); MOST]);\n")
             # room for what the block's own runs may hold, and not for what any block's may
             t.put("        let most: usize = MAX_OUT + SLACK;\n",
                   "        let most = room.list[..h.runs].iter().map(|x| (x >> 32) as usize).sum::<usize>() + SLACK;\n        assert!(most <= MAX_OUT + SLACK);\n")
@@ -213,7 +225,7 @@ extern "sysv64" {
             t.put("        assert!(n < MAX_OUT);\n", "        assert!(n < self.out.capacity());\n")
             t.put("2. Output. `stop` is at most `MAX_OUT` bytes into the buffer", "2. Output. `stop` is at most as many bytes into the buffer as the block's runs have symbols, `MAX_OUT` or fewer")
             t.put("which is before `stop` and at most `MAX_OUT`; `SLACK` holds the rest.", "which is before `stop` and at most that many; `SLACK` holds the rest.")
-            t.sub(r"cfe_lane_", "joined_lane_", 4)
+            assert "cfe_lane" not in t.s
         if name == "lanes.s":
             # the loop of three lanes is not used
             t.cut(".macro THREE p, name\n", ".macro LANES local, name\n")
@@ -340,7 +352,7 @@ HAND_OVER = '''impl Dense {
     ///
     /// # Safety
     /// The CPU has the features, and `runs::ranks::admits` takes the block.
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     pub(super) unsafe fn attempt(&mut self, b: &CompactSymbols, r: &mut Ranks, out: &mut Vec<u8>) -> Option<usize> {
         // (their room, and that `out` keeps its length, are as they are for the shipped front)
         std::mem::swap(&mut self.out, out);
@@ -391,7 +403,7 @@ def decoder(tree, count):
          ("use crate::bwt::{InverseBwt, OpenCells};\n", "use crate::bwt::{InverseBwt, OpenCells};\nuse crate::joined::{self, tally, Front, Job, LANES};\n"),
          ("use std::sync::{Condvar, Mutex};\n", "use std::sync::{Condvar, Mutex};\n\nmod claim;\nuse claim::{Claim, Claims};\n"),
          ("    scan: ScanScratch,\n    syms: SymBuf,\n",
-          "    scan: ScanScratch,\n    syms: SymBuf,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n    /// the lanes' buffers for symbols, as many as blocks are read at once and each as large as those blocks were\n    lanes: Vec<SymBuf>,\n"),
+          "    scan: ScanScratch,\n    /// for symbols, whoever reads them: as many as blocks are read at once, and each as large as those blocks were\n    syms: Vec<SymBuf>,\n    /// made for the first full block, where the lanes can run\n    joined: Option<Box<Front>>,\n"),
          ("impl Decoder {\n", READ),
          ("        level: u32,\n        buf: &mut Buffer,\n        k: Kernels,\n    ) -> Option<Plan> {\n        let mut br = Bits::at(item_window(data, bit), bit);\n", PLAN),
          ('''        let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
@@ -415,25 +427,26 @@ def decoder(tree, count):
                 };
                 if let Some(n) = rows {
 '''),
-         ("self.syms = b.syms;", "keep(b.syms, by_lane, &mut self.syms, &mut self.lanes);", 3),
-         ("\nimpl Decoder {\n", KEEP),
+         ("self.syms = b.syms;", "self.syms.push(b.syms);", 3),
          ("end: br.bit_pos(),", "end,", 3),
+         ("impl Buffer {\n", BYTES),
          ("    Plan(usize, Buffer),\n", "    Plan(Claim, Buffer),\n"),
          ("    /// Candidate i is planned at most once, and exactly once on success.\n", "    /// Candidate i is planned at most once, and exactly once on success. Those before `next` are\n    /// planned or claimed by a worker that will plan them before it waits for anything.\n"),
          ("    moved: Condvar,\n    window: usize,\n", "    moved: Condvar,\n    window: usize,\n    workers: usize,\n    claims: &'c Claims,\n"),
          ("struct Pool<'a> {", "struct Pool<'a, 'c> {"),
          ("impl<'a> Pool<'a> {", "impl<'a> Pool<'a, '_> {"),
          ("            if st.next < st.pending.len() && st.next - i < self.window {\n",
-          "            if st.next < st.pending.len() && self.claims.ahead(i, st.next) < self.window {\n"),
+          "            let held = st.held / self.workers;\n            if st.next < st.pending.len() && self.claims.ahead(i, st.next, held) < self.window {\n                #[cfg(join_census)]\n                if held > claim::FREE {\n                    tally!(Held);\n                }\n"),
          ("                let n = st.next;\n                st.next += 1;\n                return Some(Work::Plan(n, st.free.pop().unwrap_or_default()));\n",
-          "                let claim = self.claims.claim(i, st.next, self.window, self.workers);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));\n"),
+          "                let claim = self.claims.claim(i, st.next, self.window, self.workers, held);\n                st.next = claim.last + 1;\n                return Some(Work::Plan(claim, self.buffer(&mut st, claim.first)));\n"),
          ("    Finish(Buffer, &'a mut [u8], u32),\n", "    Finish(usize, Buffer, &'a mut [u8], u32),\n"),
-         ("                return Some(Work::Finish(buf, dst, plan.crc));\n", "                return Some(Work::Finish(i, buf, dst, plan.crc));\n"),
+         ("                return Some(Work::Finish(buf, dst, plan.crc));\n",
+          "                if self.claims.small(i) {\n                    st.held -= buf.bytes();\n                }\n                return Some(Work::Finish(i, buf, dst, plan.crc));\n"),
          ("                Work::Finish(buf, dst, stored) => {\n", "                Work::Finish(i, buf, dst, stored) => {\n"),
          ("                    self.state.lock().unwrap().free.push(buf);\n", "                    self.free(&mut self.state.lock().unwrap(), i).push(buf);\n"),
-         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n"),
-         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n"),
-         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n"),
+         ("    free: Vec<Buffer>,\n", "    free: Vec<Buffer>,\n    /// the same for `Claims::small`\n    small: Vec<Buffer>,\n    /// what the buffers of such blocks hold which are planned and wait\n    held: usize,\n"),
+         ("            free: Vec::new(),\n", "            free: Vec::new(),\n            small: Vec::new(),\n            held: 0,\n"),
+         ("            free: self.free,\n", "            free: self.free,\n            small: self.small,\n            held: self.held,\n"),
          ("    /// A ready finish takes precedence.", "    /// Where a buffer for candidate `i` comes from and goes to\n    fn free<'s>(&self, st: &'s mut State<'_>, i: usize) -> &'s mut Vec<Buffer> {\n        if self.claims.small(i) {\n            &mut st.small\n        } else {\n            &mut st.free\n        }\n    }\n\n"
           "    fn buffer(&self, st: &mut State<'_>, i: usize) -> Buffer {\n        self.free(st, i).pop().unwrap_or_default()\n    }\n\n    /// A ready finish takes precedence."),
          ('''                Work::Plan(i, mut buf) => {
@@ -454,7 +467,7 @@ def decoder(tree, count):
     # which way the ranks went (nothing without the cfg)
     t = Text("src/placed/contiguous.rs", (tree / "src/placed/contiguous.rs").read_text())
     i = t.s.index("s.inverse.try_program_ranks(")
-    j = t.s.index("keep(b.syms, by_lane,", i)
+    j = t.s.index("self.syms.push(b.syms);", i)
     t.s = t.s[:j] + "tally!(Built);\n                            " + t.s[j:]
     t.put("                            });\n                        }\n                    }\n                }\n            }\n",
           "                            });\n                        }\n                        tally!(NoRanks);\n                    } else {\n                        tally!(FewRows);\n                    }\n                }\n            }\n")
@@ -464,20 +477,13 @@ def decoder(tree, count):
     shutil.copy(HERE / "tests/claim_tests.rs", tree / "src/placed/contiguous/claim_tests.rs")
 
 
-KEEP = '''
-/// A block's buffer for symbols back to where it came from, for the next one
-fn keep(from: SymBuf, by_lane: bool, shipped: &mut SymBuf, lanes: &mut Vec<SymBuf>) {
-    if by_lane {
-        lanes.push(from);
-    } else {
-        *shipped = from;
-    }
-}
-
-impl Decoder {
-'''
-
 READ = '''impl Decoder {
+    /// The largest buffer for symbols, for the shipped reader, which takes room for any block: so at most one grows to that
+    fn largest(&mut self) -> SymBuf {
+        let i = (0..self.syms.len()).max_by_key(|&i| self.syms[i].bytes.capacity());
+        i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
+    }
+
     /// The symbols of the claim's first block and, where that is another, its last by the lanes, both in one loop; `None` for a block that
     /// they are not asked for or do not take, which `plan` then reads as if there were no lanes.
     fn read(
@@ -504,10 +510,22 @@ READ = '''impl Decoder {
             level: levels[i],
         };
         if claim.first == claim.last {
-            front.read(&[job(claim.first)], &mut self.lanes)
+            front.read(&[job(claim.first)], &mut self.syms)
         } else {
-            front.read(&[job(claim.first), job(claim.last)], &mut self.lanes)
+            front.read(&[job(claim.first), job(claim.last)], &mut self.syms)
         }
+    }
+
+'''
+
+BYTES = '''impl Buffer {
+    /// What a planned block keeps allocated, near enough: a program has its dictionary beside the tape in `pre`
+    fn bytes(&self) -> usize {
+        #[cfg(feature = "out-scratch-flat")]
+        let program = if self.program.is_some() { 256 << 10 } else { 0 };
+        #[cfg(not(feature = "out-scratch-flat"))]
+        let program = 0;
+        self.pre.capacity() + self.runs.capacity() * mem::size_of::<Run>() + program
     }
 
 '''
@@ -528,7 +546,7 @@ PLAN = '''        level: u32,
                 let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
                     &mut br,
                     level,
-                    mem::take(&mut self.syms),
+                    self.largest(),
                     &mut self.scan,
                 )
                 .ok()?
@@ -567,6 +585,11 @@ WORK = '''                Work::Plan(claim, mut buf) => {
                         let full = self.claims.full(i);
                         let plan = decoder.plan(data, bits[i], levels[i], read, full, &mut buf, k)?;
                         let mut st = self.state.lock().unwrap();
+                        if self.claims.small(i) {
+                            st.held += buf.bytes();
+                            #[cfg(join_census)]
+                            joined::census::most(st.held / self.workers);
+                        }
                         st.plans[i] = Some(plan);
                         st.pending[i] = Some(buf);
                         if i == st.front {

@@ -62,7 +62,8 @@ impl Front {
                 Some(h) => {
                     let s = pool.pop().unwrap_or_default();
                     of[live.len()] = j;
-                    live.push(Lane::new(job.data, h, room, s.bytes, s.pos256));
+                    // SAFETY: the features were found when `self` was made; `h` and `room` are as `head::read` has just made them of this input
+                    live.push(unsafe { Lane::new(job.data, h, room, s.bytes, s.pos256) });
                 }
                 None => {
                     tally!(Header);
@@ -74,7 +75,8 @@ impl Front {
         let mut got: [Option<Read>; LANES] = Default::default();
         while !live.is_empty() {
             // (until one lane or more has ended: those left go on alone)
-            run(&mut live);
+            // SAFETY: every lane is from `new` above, and nobody but `run` has touched one since
+            unsafe { run(&mut live) };
             for n in (0..live.len()).rev() {
                 let Some(end) = live[n].end else { continue };
                 let l = live.swap_remove(n);

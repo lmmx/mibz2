@@ -145,15 +145,25 @@ pub mod census {
         FewRows: "ranks: under 65,536 rows",
         NoRanks: "ranks: constructor declined",
         Built: "ranks: constructor took it",
+        Held: "claims while tiny blocks that wait hold too much, and count",
     }
     static COUNTS: [AtomicU64; NAMES.len()] = [const { AtomicU64::new(0) }; NAMES.len()];
+
+    static MOST: AtomicU64 = AtomicU64::new(0);
 
     pub(crate) fn add(s: Site) {
         COUNTS[s as usize].fetch_add(1, Relaxed);
     }
 
+    /// What tiny blocks that wait hold, in bytes a worker
+    pub(crate) fn most(held: usize) {
+        MOST.fetch_max(held as u64, Relaxed);
+    }
+
     /// The counts since the last call
     pub fn take() -> Vec<(&'static str, u64)> {
-        NAMES.iter().zip(&COUNTS).map(|(&n, c)| (n, c.swap(0, Relaxed))).collect()
+        let counts = NAMES.iter().zip(&COUNTS).map(|(&n, c)| (n, c));
+        let most = ("bytes a worker, the most that tiny blocks held which waited and did not count", &MOST);
+        counts.chain([most]).map(|(n, c)| (n, c.swap(0, Relaxed))).collect()
     }
 }

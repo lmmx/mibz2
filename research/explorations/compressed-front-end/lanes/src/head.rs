@@ -99,7 +99,7 @@ fn last(d: &[u8], pos: usize) -> u64 {
 /// What the lanes rely on, after `Some`: `list[..runs]` names only trees that `b` has built, its runs together hold at most
 /// `MAX_OUT` symbols, each a whole number of groups and at least one, and `list[runs]` is the end mark, on `trees[TABLES]`; and `bit` is
 /// past byte 8 of `d` and inside it.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 pub fn read<B: Build>(d: &[u8], bit: u64, level: u32, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1], b: &mut B) -> Option<Head> {
     if d.len() < 8 || bit / 8 >= d.len() as u64 {
         return None;
@@ -182,7 +182,7 @@ static TAKE: [[u32; 8]; 8] = {
 /// zeros that end them, and the runs are read off the masks, with nothing carried from one to the next but the order.
 ///
 /// The caller has seen that `sels + 16` bytes from `at` on are in `d`.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 fn selectors(d: &[u8], mut at: u64, tables: usize, sels: usize, list: &mut [u64; RUNS], trees: &mut [Tree; TABLES + 1]) -> Option<(usize, u64)> {
     assert!((at / 8) as usize + sels + 16 <= d.len() && sels <= MAX_SELECTORS);
     let trees = trees.as_mut_ptr().cast::<u8>();
@@ -334,7 +334,7 @@ static STEPS: [u64; 256] = {
 };
 
 /// One table's code lengths: 5 bits to start from, then for each some steps (`10` up, `11` down) and a `0`
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 fn lengths<'a>(mut r: Rd<'a>, lens: &mut [u8; MAX_ALPHA + 8], alpha: usize) -> Option<Rd<'a>> {
     let before = r;

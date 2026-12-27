@@ -118,8 +118,12 @@ impl Default for Room {
 }
 
 impl<'d> Lane<'d> {
-    /// A lane at the first bit after `h`, `room` as `head::read` left it
-    pub fn new(d: &'d [u8], h: &Head, mut room: Room, mut out: Vec<u8>, mut pos256: Vec<u32>) -> Lane<'d> {
+    /// A lane at the first bit after `h`
+    ///
+    /// # Safety
+    /// `h` is what `head::read` made of `d`, and `room` as it left it, not changed since: the assembly follows its list and its tables unseen. The
+    /// processor has BMI1 and BMI2. What `run` then relies on besides is the lane's own: nobody else changes `room`, `out` or `pos256` before `end` is set.
+    pub unsafe fn new(d: &'d [u8], h: &Head, mut room: Room, mut out: Vec<u8>, mut pos256: Vec<u32>) -> Lane<'d> {
         let most: usize = MAX_OUT + SLACK;
         out.clear();
         pos256.clear();
@@ -299,7 +303,10 @@ impl<'d> Lane<'d> {
 pub const MAX_OUT: usize = crate::head::MAX_SELECTORS * GROUP;
 
 /// Runs all of `l` until one has ended.
-pub fn run(l: &mut [Lane]) {
+///
+/// # Safety
+/// Each is from `Lane::new`, whose contract still holds.
+pub unsafe fn run(l: &mut [Lane]) {
     let mut r = [Regs::default(); MOST];
     while l.iter().all(|l| l.end.is_none()) {
         for (r, l) in r.iter_mut().zip(&*l) {

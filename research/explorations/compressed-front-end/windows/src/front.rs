@@ -283,7 +283,7 @@ impl Front {
         }
     }
 
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn block<const TWO: bool>(&mut self, b: &Block, la: usize) -> Option<usize> {
         let m = b.syms.len();
         if b.max_len > LONGEST || m >= 1 << 24 {
@@ -386,7 +386,7 @@ impl Front {
 
 /// A run's records but for its last are of 127 rows. Stores up to 15 past the last.
 #[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn pieces(out: *mut u16, byte: u16, rows: u32) -> *mut u16 {
     let more = ((rows - 1) / CAP) as usize;
     let v = _mm256_set1_epi16((byte | CAP as u16) as i16);
@@ -419,7 +419,7 @@ struct Work {
 }
 
 /// What a batch has past its 2,048 literals begins the next
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn hand_over(from: *mut Batch, to: *mut Batch) {
     let n = (*from).n.saturating_sub(BATCH);
     let (s, w) = ((*from).s.as_ptr().add(BATCH), (*from).w.as_ptr().add(BATCH));
@@ -443,7 +443,7 @@ unsafe fn hand_over(from: *mut Batch, to: *mut Batch) {
 
 impl Work {
     /// The rows in the list's entries
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn rows(&self, bytes: u32) -> u32 {
         let x = (*self.st).x.as_ptr();
         let mut a = _mm256_setzero_si256();
@@ -458,7 +458,7 @@ impl Work {
     }
 
     /// Literals until the batch has 2,048 or the symbols are over; then literals that change nothing, to its end
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn fill(&mut self, src: &mut Source, b: *mut Batch) -> Option<()> {
         part(10);
         let m = src.syms.len();
@@ -511,7 +511,7 @@ impl Work {
     /// literals. (So a store of 8 ends inside the batch's arrays, which have room for a chunk more and 64. The first pass reads to
     /// `32 * turns + 129` and leaves 128 bytes and four masks more than there are symbols, for which `q` and `lit` have room.)
     #[inline]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn structure(&mut self, b: *mut Batch, s: *const u8, turns: usize) -> Option<()> {
         let st = self.st;
         // (from the whole `State` and the whole batch: the assembly goes from `lit` to `far` and `places`, from `s` to `w`)
@@ -646,7 +646,7 @@ impl Work {
 
     /// The runs of six run symbols or more in the 32s of symbols that `some` names: those of seven are over 127 rows, and are noted
     #[inline(never)]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn far(&mut self, b: *mut Batch, s: *const u8, mut some: u64) -> Option<()> {
         let st = self.st;
         let one = _mm256_set1_epi8(1);
@@ -683,7 +683,7 @@ impl Work {
 
     /// What the turns of a batch's windows want ready
     #[inline]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn begin<const TWO: bool>(&mut self, b: *mut Batch, out: *mut u16) {
         let st = self.st;
         ready::<TWO>(st, b);
@@ -701,7 +701,7 @@ impl Work {
     /// The windows that hold the batch's literals from `i` to `end`, their places known: records, and the list after them. `WOVEN`:
     /// what of the next batch's trace is in their loops.
     #[inline]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn windows<const TWO: bool, const WOVEN: u8>(&mut self, b: *mut Batch, mut i: usize, end: usize) {
         part(13);
         let turn = addr_of_mut!((*self.st).turn);
@@ -719,7 +719,7 @@ impl Work {
 
     /// The last window's records
     #[inline]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn last(&mut self, b: *mut Batch, end: usize) -> *mut u16 {
         let turn = addr_of_mut!((*self.st).turn);
         let (a, w) = (addr_of_mut!((*self.st).fresh).cast::<u8>(), addr_of_mut!((*b).w).cast::<u8>().add(end - W));
@@ -738,7 +738,7 @@ impl Work {
     /// The records of the window from literal `from`, at `out`, with runs over 127 rows: each is given its pieces, and the records after
     /// it move on. The rows over 127 go to the byte's count here: only their sum is wanted, so they need not go through the list.
     #[inline(never)]
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn in_pieces(&mut self, mut out: *mut u16, from: usize) -> *mut u16 {
         let mut r = [0u16; 2 * W];
         std::ptr::copy_nonoverlapping(out, r.as_mut_ptr(), W);
@@ -840,7 +840,7 @@ const fn row_of(c: usize) -> usize {
 }
 
 /// Literal `i` of the 32 windows side by side, less a bias
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn rows_in<const TWO: bool>(b: *mut Batch) {
     // rank - 64, or rank ^ 0x80 (rank - 128)
     let bias = _mm256_set1_epi8(if TWO { 127 } else { -65 });
@@ -859,7 +859,7 @@ unsafe fn rows_in<const TWO: bool>(b: *mut Batch) {
 }
 
 /// The places, window by window
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn rows_out<const TWO: bool>(b: *mut Batch, la: usize) {
     // place = la - 66 - v, or la - 130 - v and 64 more for ranks under 64 (`off`); its low byte
     let from = _mm256_set1_epi8((la as i32 - if TWO { 130 } else { 66 }) as u8 as i8);
@@ -881,7 +881,7 @@ unsafe fn rows_out<const TWO: bool>(b: *mut Batch, la: usize) {
 
 /// What a batch's first window wants ready: its widths and, with two classes, its places. (Every other window's are made in the turn
 /// before its own.)
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn ready<const TWO: bool>(st: *mut State, b: *mut Batch) {
     let (w, s, z) = ((*b).w.as_ptr(), (*b).s.as_ptr(), (*b).t.as_ptr());
     let (ws, code) = ((*st).ws.as_mut_ptr(), (*st).places16.as_mut_ptr());
@@ -905,7 +905,7 @@ unsafe fn ready<const TWO: bool>(st: *mut State, b: *mut Batch) {
 
 /// The list position of each literal's byte before its window: back through the moves of the literals before it. (All of it at once, for a
 /// block's first batch; the others' is in the loops of the batch before.)
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn trace<const TWO: bool>(b: *mut Batch) {
     let t = (*b).t.as_ptr().cast::<__m256i>();
     let v = (*b).v.as_mut_ptr().cast::<__m256i>();
@@ -1341,7 +1341,7 @@ macro_rules! pair {
 /// that is at most 192, and writes eight where at most those it has read have gone, so none past those. `turn.out` has room for 64 records a window, `turn.long` points to a list that
 /// ends with a literal past all. `stamp` is under 256 for every window, and no mark holds one of theirs.
 #[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn turns<const TWO: bool, const WOVEN: u8>(st: *mut State, b: *mut Batch, stamp: u32, mut i: usize) -> usize {
     match (TWO, WOVEN) {
         (false, ALONE) => turns!(st, b, stamp, i, 1, [

@@ -7,7 +7,7 @@ usage: run.py build NAME TREE [--census]     builds `compare` with TREE as targe
        run.py damage A B SEED FROM TO        damaged ones
        run.py census NAME what..             A's counts on what: `whole FILE..` or `damage SEED FROM TO`
 
-A and B are names given to `build`. Nothing here is timed.
+A and B are names given to `build`. JOIN_BUILD in the environment stands for target/join-build. Nothing here is timed.
 """
 import bz2
 import os
@@ -19,7 +19,7 @@ import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parents[4]
-OUT = ROOT / "target/join-build"
+OUT = pathlib.Path(os.environ.get("JOIN_BUILD", ROOT / "target/join-build"))
 IN = OUT / "in"
 
 

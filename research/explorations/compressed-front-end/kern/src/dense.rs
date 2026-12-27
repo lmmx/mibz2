@@ -132,6 +132,8 @@ struct State {
 // what the aligned loads and stores rest on, and `append`'s store over the byte before `tail`
 const _: () = assert!(offset_of!(State, p) % 32 == 0 && offset_of!(State, v) % 32 == 0 && offset_of!(State, wide) % 32 == 0);
 const _: () = assert!(offset_of!(State, tail) == offset_of!(State, name) + 64);
+// `strips` reads the halves of `words`' and `some`'s pairs at 0 and 4, an order that the language does not promise
+const _: () = assert!(std::mem::size_of::<(u32, u32)>() == 8 && offset_of!((u32, u32), 0) == 0 && offset_of!((u32, u32), 1) == 4);
 
 /// The tracer's mark where a part begins, for prices by part: nothing without the feature `parts`
 #[inline(always)]
@@ -389,7 +391,7 @@ impl Dense {
     ///
     /// # Safety
     /// The CPU has the features, and the block is one that `admits` takes: no byte is twice in its alphabet.
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn attempt(&mut self, s: &Syms) -> Option<()> {
         let b = &Block { syms: s.bytes(), seq: s.seq(), eob: s.alphabet(), max_len: s.max_len(), p: s.orig_ptr() };
         if b.max_len > MAX_ROWS || b.syms.len() >= 1 << 24 || b.eob < 2 {
@@ -457,7 +459,7 @@ impl Dense {
     ///
     /// # Safety
     /// The CPU has the features; `out` has `max_len + 16 + SPARE` bytes.
-    #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+    #[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn front(&mut self, b: &Block) -> Option<usize> {
         let (syms, max_len, p) = (b.syms, b.max_len, b.p);
         let bytes = b.eob - 1;
@@ -783,7 +785,7 @@ unsafe fn pieces(st: *mut State, mut out: *mut u32, cut: &mut Option<(u32, u32)>
 /// # Safety
 /// As `append`.
 #[inline]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn appends(st: *mut State, q: *mut u8, cuts: &mut Vec<[u32; 256]>, m: u32, n: usize, alphabet: &[u8]) {
     let few = (*st).count == 32;
     let run = move |from, n| if few { append::<32>(st, q, from, n) } else { append::<64>(st, q, from, n) };
@@ -811,7 +813,7 @@ unsafe fn appends(st: *mut State, q: *mut u8, cuts: &mut Vec<[u32; 256]>, m: u32
 ///
 /// # Safety
 /// `dense` is at most `BATCH + 1`: they end inside `PAST`.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn end_pairs(st: *mut State, dense: usize) {
     const { assert!(TURN <= 32) };
     let p = addr_of_mut!((*st).pairs).cast::<u16>().add(PRE + dense);
@@ -832,7 +834,7 @@ unsafe fn reached(st: *const State, m: u32) -> u32 {
 ///
 /// # Safety
 /// The CPU has the features.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn count(s: &[u8]) -> usize {
     let (one, zero) = (_mm256_set1_epi8(1), _mm256_setzero_si256());
@@ -931,7 +933,7 @@ fn opaque(mut x: *const u8) -> *const u8 {
 /// # Safety
 /// `s` is readable for `32 * words + OVER` bytes; `words <= WORDS`. (Then there are at most `BATCH` pairs, and a store of 16
 /// bytes for the last of them ends within `PAST`.)
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn structure(st: *mut State, mut s: *const u8, words: usize, eob: usize) -> Option<usize> {
     macro_rules! lanes {
@@ -1057,7 +1059,7 @@ unsafe fn index(st: *const State, at: usize) -> usize {
 ///
 /// # Safety
 /// `st` is a block's state between two batches.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline]
 unsafe fn save(st: *mut State) {
     let s = &mut *st;
@@ -1117,7 +1119,7 @@ fn release(s: &mut State, id: usize) {
 ///   inside it. It moves only by a width that fits, the carry being the test, or by `grow`. The cursor that a rank
 ///   of no slot reads is at the same place of the buffer's first chunk, which no byte owns.
 #[cfg(not(any(miri, feature = "portable")))]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn append<const SLOTS: usize>(st: *mut State, q: *mut u8, from: usize, n: usize) {
     const { assert!(SLOTS == 32 || SLOTS == 64) };
@@ -1479,7 +1481,7 @@ unsafe fn append<const SLOTS: usize>(st: *mut State, q: *mut u8, from: usize, n:
 /// # Safety
 /// The same.
 #[cfg(any(miri, feature = "portable"))]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn append<const SLOTS: usize>(st: *mut State, q: *mut u8, from: usize, n: usize) {
     let mut v = _mm256_load_si256(addr_of!((*st).v).cast());
     for i in PRE + from..PRE + n {
@@ -1535,7 +1537,7 @@ unsafe fn widen(st: *mut State, bytes: usize) {
 ///
 /// # Safety
 /// `k < SLOTS <= r < 256`
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline]
 unsafe fn enter<const SLOTS: usize>(st: *mut State, k: usize, r: usize) {
     let t = addr_of_mut!((*st).tail).cast::<u8>().add(SLOTS - 32);
@@ -1575,7 +1577,7 @@ unsafe fn enter<const SLOTS: usize>(st: *mut State, k: usize, r: usize) {
 /// `k` is a slot in use, and its chunk the last of its byte's; `w <= 16`. `q` as for `append`.
 #[cold]
 #[inline(never)]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 unsafe fn grow(st: *mut State, q: *mut u8, k: usize, w: u32, v: &__m256i) -> u32 {
     let s = &mut *st;
     let c = s.slots[k];
@@ -1614,7 +1616,7 @@ unsafe fn grow(st: *mut State, q: *mut u8, k: usize, w: u32, v: &__m256i) -> u32
 /// with their places, and ends with `LAST`: it is read one entry ahead. So each index is of a literal of the batch, `PRE` at least, and its
 /// cursor and the one before it are ones that `append` logged, or the entry that `begin` made, at place 1 or later of a chunk.
 #[cfg(not(any(miri, feature = "portable")))]
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn strips(st: *mut State, s: *const u8, q: *const u8, mut out: *mut u32) -> Option<*mut u32> {
     let mut e = addr_of!((*st).some).cast::<(u32, u32)>();
@@ -1627,6 +1629,8 @@ unsafe fn strips(st: *mut State, s: *const u8, q: *const u8, mut out: *mut u32) 
     let mut rows = (*st).rows + u64::from((*st).lead);
     let mut last = (*st).last;
     let k: u32;
+    // (These are 14 general registers, all that a build with frame pointers has: one more operand and it, and Cargo's `dev` profile, do not
+    // compile.)
     asm!(
         ".p2align 5",
         "2:",
@@ -1778,7 +1782,7 @@ unsafe fn lift(mut r: *mut u32, end: *mut u32, m: u32, mut rows: u64) {
 ///
 /// # Safety
 /// `pairs` holds the batch's `n` and 32 more, of width 0.
-#[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
+#[target_feature(enable = "avx,avx2,bmi1,bmi2,lzcnt,popcnt")]
 #[inline(never)]
 unsafe fn crossing(st: *const State, n: usize, left: u32) -> Option<(usize, u32)> {
     let pairs = addr_of!((*st).pairs).cast::<u16>().add(PRE);

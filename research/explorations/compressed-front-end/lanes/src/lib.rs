@@ -66,7 +66,8 @@ impl<B: Build> Decoder<B> {
                 o.head = unsafe { head::read(d, bit, level, (&mut room.list[..]).try_into().unwrap(), (&mut room.trees[..]).try_into().unwrap(), &mut self.build) };
                 if let Some(h) = &o.head {
                     mark(6);
-                    live.push(Lane::new(d, h, room, std::mem::take(&mut o.bytes), std::mem::take(&mut o.pos256)));
+                    // SAFETY: `able`; `h` and `room` are as `read` has just made them of `d`
+                    live.push(unsafe { Lane::new(d, h, room, std::mem::take(&mut o.bytes), std::mem::take(&mut o.pos256)) });
                     tags.push((job, slot, bit));
                     free.pop();
                 } else {
@@ -79,7 +80,8 @@ impl<B: Build> Decoder<B> {
                 return;
             }
             mark(6);
-            run(&mut live);
+            // SAFETY: made above, and nobody but `run` has touched them since
+            unsafe { run(&mut live) };
             mark(1);
             for k in (0..live.len()).rev() {
                 let Some(end) = live[k].end else { continue };

@@ -56,7 +56,7 @@ pub const fn far(d: u32, at: u32) -> u32 {
 pub const STUCK: u32 = far(1, LEAVE);
 
 /// The byte order of a builder that is not `STRAIGHT`, and back: bytes 1 to 3 of every root entry in reverse
-#[target_feature(enable = "avx2")]
+#[target_feature(enable = "avx,avx2")]
 pub fn turn(root: &mut [u32; 1 << ROOT]) {
     use std::arch::x86_64::*;
     let order = _mm256_broadcastsi128_si256(_mm_setr_epi8(0, 3, 2, 1, 4, 7, 6, 5, 8, 11, 10, 9, 12, 15, 14, 13));
