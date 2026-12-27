@@ -1,5 +1,5 @@
 {
- "at": "2026-12-27T05:17:09+00:00",
+ "at": "2026-12-27T06:15:57+00:00",
  "blocked": [
   {
    "fix": "a read failed; the next pass retries (check the Run signal workflow if it persists)",
@@ -10,7 +10,7 @@
    "since": null
   }
  ],
- "default_head": "1198fe74be68915710a8beb714be65cc87ccd72b",
+ "default_head": "5a24fe531bb37be480538893213e86e7c01f750b",
  "rows": [
   {
    "gate": "",
@@ -131,6 +131,12 @@
    "outcome": "done",
    "pin": "6db96b4c9d5563afbda9fbd52dfe5383ae18abf9",
    "recipe": "bench-inmem-lent-gap-i9"
+  },
+  {
+   "gate": "",
+   "outcome": "done",
+   "pin": "19b5a774306e823a957ea0e317d2560bd475319c",
+   "recipe": "bench-direct-lifecycle-i9"
   }
  ],
  "version": 1
