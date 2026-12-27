@@ -1,0 +1,242 @@
+diff --git a/Cargo.toml b/Cargo.toml
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -329,7 +329,7 @@ overflow-checks = true
+ 
+ # examples/ab.rs's arms built by bench/alternatives only (its build.rs sets the cfg)
+ [lints.rust]
+-unexpected_cfgs = { check-cfg = ["cfg(mibz2_alternatives)"], level = "warn" }
++unexpected_cfgs = { check-cfg = ["cfg(join_census)", "cfg(mibz2_alternatives)"], level = "warn" }
+ 
+ # The block census needs its recorder
+ [[example]]
+diff --git a/src/lib.rs b/src/lib.rs
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -109,6 +109,11 @@ pub mod crc;
+ #[doc(hidden)]
+ pub mod dose;
+ mod huff;
++// the direct placement's front end for full blocks: its own lookup loop, and the dense literal front
++mod joined;
++#[cfg(join_census)]
++#[doc(hidden)]
++pub use joined::census as join_census;
+ // (research only: the phase attribution's per-thread counters, with `phase-counters`)
+ // (research only: the lazy kernel's induction, recorded, with `induction-trace`)
+ #[cfg(feature = "induction-trace")]
+diff --git a/src/placed/contiguous.rs b/src/placed/contiguous.rs
+--- a/src/placed/contiguous.rs
++++ b/src/placed/contiguous.rs
+@@ -10,8 +10,11 @@
+ 
+ use super::{header_level, read48, PAGE, WINDOW_PER_WORKER};
+ use crate::bits::Bits;
+-use crate::block::{self, CompactItem, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC};
++use crate::block::{
++    self, CompactItem, CompactSymbols, Item, ScanScratch, SymBuf, BLOCK_MAGIC, END_MAGIC, MAX_SYMS,
++};
+ use crate::bwt::{InverseBwt, OpenCells};
++use crate::joined::{self, tally, Front, Job};
+ use crate::pooled::{find_blocks, last_probe};
+ use crate::rle::{self, Run};
+ use crate::{crc, mtf, runs, Error, Kernels, Scratch};
+@@ -96,7 +99,10 @@ struct Plan {
+ #[derive(Default)]
+ struct Decoder {
+     scratch: Scratch<OpenCells>,
+-    scan: ScanScratch,
++    /// The tables of the lane, or those of the shipped reader: of the one that had the last block. A worker never has both, which
++    /// would be a tenth more than all it needs for a small file
++    joined: Option<Box<Front>>,
++    scan: Option<ScanScratch>,
+     syms: SymBuf,
+     /// what `front-ranks` writes. Here and not in `Scratch`, whose layout every other route shares.
+     #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+@@ -112,23 +118,62 @@ fn item_window(data: &[u8], bit: u64) -> &[u8] {
+ }
+ 
+ impl Decoder {
+-    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
+-    /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
+-    /// The column path transfers its scratch allocation to the same buffer.
+-    fn plan(
++    /// The block at `bit`, which ends before `until` if it is sound: its symbols, the bit after it, and whether the lane has read them.
++    /// Where it can run it has all blocks but those of all 256 byte values, and tiny ones behind those: such a block is not worth new tables. The shipped
++    /// reader has the others.
++    fn read(
+         &mut self,
+         data: &[u8],
+         bit: u64,
++        until: u64,
+         level: u32,
+-        buf: &mut Buffer,
+         k: Kernels,
+-    ) -> Option<Plan> {
+-        let mut br = Bits::at(item_window(data, bit), bit);
++    ) -> Option<(CompactSymbols, u64, bool)> {
++        let data = item_window(data, bit);
++        if joined::all_bytes(data, bit) {
++            tally!(Wide);
++        } else if self.scan.is_some() && until.saturating_sub(bit) < joined::FULL {
++            tally!(Tiny);
++        } else {
++            if self.joined.is_none() && Front::able(k) {
++                self.scan = None;
++                self.joined = Front::new(k).map(Box::new);
++            }
++            if let Some(front) = &mut self.joined {
++                let job = Job {
++                    data,
++                    bit,
++                    until,
++                    level,
++                };
++                let to = joined::Place {
++                    queues: &mut self.scratch.rle,
++                    #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
++                    ranks: &mut self.ranks,
++                };
++                // What it does not take is malformed, as far as anyone has seen: then the attempt is over. Had it left a sound block, the
++                // decoder behind this pool would still decode it
++                return match front.read(job, mem::take(&mut self.syms), to) {
++                    Ok((b, end)) => Some((b, end, true)),
++                    Err(syms) => {
++                        self.syms = syms;
++                        None
++                    }
++                };
++            }
++        }
++        tally!(Asked);
++        self.joined = None;
++        if self.syms.bytes.capacity() < MAX_SYMS {
++            // (that reader makes room for as many, and a smaller buffer would grow to twice its size)
++            self.syms = SymBuf::default();
++        }
++        let mut br = Bits::at(data, bit);
+         let (CompactItem::Block(b), _) = block::read_item_compact_with_scratch(
+             &mut br,
+             level,
+             mem::take(&mut self.syms),
+-            &mut self.scan,
++            self.scan.get_or_insert_with(ScanScratch::default),
+         )
+         .ok()?
+         else {
+@@ -137,6 +182,24 @@ impl Decoder {
+         if br.overran() {
+             return None;
+         }
++        tally!(Reread);
++        Some((b, br.bit_pos(), false))
++    }
++
++    /// The compact pool's scan and inversion, followed by #2835's RLE1 plan (or directly
++    /// settled into `buf.pre` with its verified CRC when `invert_and_unrle_runs` succeeds).
++    /// The column path transfers its scratch allocation to the same buffer.
++    fn plan(
++        &mut self,
++        data: &[u8],
++        bit: u64,
++        until: u64,
++        level: u32,
++        buf: &mut Buffer,
++        k: Kernels,
++    ) -> Option<Plan> {
++        let (b, end, by_lane) = self.read(data, bit, until, level, k)?;
++        let _ = by_lane; // (unused where there is no rank front)
+         let s = &mut self.scratch;
+         #[cfg(feature = "out-scratch-flat")]
+         if let Some(prog) = buf.program.as_mut() {
+@@ -147,7 +210,11 @@ impl Decoder {
+         let len = if s.inverse.reads_runs() && runs::takes_runs_compact(&b) {
+             #[cfg(all(feature = "front-ranks", target_arch = "x86_64"))]
+             if b.max_len >= 65_536 {
+-                if let Some(n) = runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false) {
++                let rows = match &mut self.joined {
++                    Some(front) if by_lane => front.front(&b, &mut self.ranks, &mut s.rle, k),
++                    _ => runs::ranks::try_front(&b, &mut self.ranks, &mut s.rle, k, false),
++                };
++                if let Some(n) = rows {
+                     if n >= 65_536 {
+                         let program = buf.program.get_or_insert_with(Box::default);
+                         if let Some(len) = s.inverse.try_program_ranks(
+@@ -158,14 +225,18 @@ impl Decoder {
+                             program,
+                             k,
+                         ) {
++                            tally!(Built);
+                             self.syms = b.syms;
+                             return Some(Plan {
+-                                end: br.bit_pos(),
++                                end,
+                                 level,
+                                 len,
+                                 crc: b.crc,
+                             });
+                         }
++                        tally!(NoRanks);
++                    } else {
++                        tally!(FewRows);
+                     }
+                 }
+             }
+@@ -182,7 +253,7 @@ impl Decoder {
+                 {
+                     self.syms = b.syms;
+                     return Some(Plan {
+-                        end: br.bit_pos(),
++                        end,
+                         level,
+                         len,
+                         crc: b.crc,
+@@ -234,7 +305,7 @@ impl Decoder {
+         };
+         self.syms = b.syms;
+         Some(Plan {
+-            end: br.bit_pos(),
++            end,
+             level,
+             len,
+             crc: b.crc,
+@@ -389,7 +460,8 @@ impl<'a> Pool<'a> {
+         while let Some(job) = self.take() {
+             match job {
+                 Work::Plan(i, mut buf) => {
+-                    let plan = decoder.plan(data, bits[i], levels[i], &mut buf, k)?;
++                    let until = bits.get(i + 1).copied().unwrap_or(data.len() as u64 * 8);
++                    let plan = decoder.plan(data, bits[i], until, levels[i], &mut buf, k)?;
+                     let mut st = self.state.lock().unwrap();
+                     st.plans[i] = Some(plan);
+                     st.pending[i] = Some(buf);
+@@ -513,12 +585,17 @@ impl<'a> Decode<'a> {
+                 level
+             })
+             .collect();
++        let k = Kernels::detect();
++        let mut decoders: Vec<_> = (0..workers).map(|_| Decoder::default()).collect();
++        // The calling thread is there before the others: with tables from the start, it ends the attempt on a malformed first block before
++        // they have made anything
++        decoders[0].joined = Front::new(k).map(Box::new);
+         Some(Decode {
+             data,
+             bits,
+             levels,
+-            decoders: (0..workers).map(|_| Decoder::default()).collect(),
+-            k: Kernels::detect(),
++            decoders,
++            k,
+         })
+     }
+ 
+@@ -1012,6 +1089,9 @@ mod pooled_contiguous_tests {
+     }
+ }
+ 
++#[cfg(all(test, not(miri)))]
++mod pool_tests;
++
+ pub(crate) mod budget;
+ #[doc(hidden)]
+ pub use budget::decode_direct_within;
