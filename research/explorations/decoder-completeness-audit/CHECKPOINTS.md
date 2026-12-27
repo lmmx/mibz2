@@ -603,3 +603,70 @@ published single-symbol root lookup for every table built by a successful
 still pads with zeros. Require v ≤ 8 × input length before claiming
 physical consumption. Neither exact failure precedence nor the Rust lookup
 layout follows from this law.
+
+### Same whole decoder, different range errors
+
+[RangeCheck.lean](RangeCheck.lean) checks the split between parsing the
+Huffman item and evaluating the block. Move each failed decoded block
+to a top-level item error of the same kind. This still gives a lawful
+`BlockOracle`. `Audit.Ranges.same` proves by induction that this change
+preserves **every** sequential prefix and located terminal error, for
+arbitrary input bytes and arbitrary oracles. It also preserves the whole
+decoder, which only observes this pair.
+
+For a desired end q strictly between the item start and its EOB,
+`distinguish` gives RangeOvershoot on the original failed block and the
+block error on the changed oracle. `separation` exhibits two concrete
+oracles agreeing on every sequential observation yet disagreeing on
+a range. Conversely, `consecutive` proves the successful multi-block
+range law when actual item calls supply a contiguous chain at one level.
+This extends the published single-span theorem without assuming a list
+of lengths alone identifies block positions.
+
+These 26-byte inputs contain a whole Huffman block at [32,208) and no
+footer. The [Rust probe](ranges.rs) also uses the complete 36-byte
+fixtures with consistent footers and the shorter 25-byte prefixes.
+The two literals are checked against [cases.py](cases.py) in the replay.
+
+| Item | Hex through EOB | Rust range [32,33) | Joined Lean range [32,33) | Rust through 208 |
+|---|---|---|---|---|
+| bad-orig | `425a683131415926535981b02d8b000000840020002000210102` | RangeOvershoot | BadOrigPtr | BadOrigPtr |
+| bad-block | `425a68313141592653598cf30b52000000040020002000210102` | RangeOvershoot | RangeOvershoot | BlockCrc |
+
+The short request covers one bit, the smallest positive requested width.
+Even one Huffman EOB with the minimal header takes at least 205 bits
+including BZh, hence at least 26 bytes. Both 25-byte prefixes cause
+Truncated in Rust. Rust also overshoots at requested end 207. The output
+canary stays unchanged. Each error is at block 0, bit 32. The published
+range code omits the index. `Audit.Ranges.primary` checks that the raw
+frontend has an end position in the first case. My joined oracle calls
+`decodeBlockToBwtInput` before presenting that position and therefore
+loses it on BadOrigPtr. This is a gap in using the join for ranges, with
+no implication of a bug in the Rust whole decoder.
+
+On both complete fixtures Rust `scan` produces [32,208) and then EOF.
+A stored fold is sufficient for that check. On bad-footer, it produces
+the same span followed by StreamCrc. Yet `decode_blocks` on [32,209)
+appends A and returns the footer's zero, end 288 and stream_end true.
+This demonstrates the obligation on a caller combining range results.
+
+### Small Huffman table enumeration
+
+[tables.py](tables.py) covers every length triple in {1,2,3}³ for the
+selected table of a one-byte alphabet. The second table always has
+lengths [2,2,2]. For each triple, append four arbitrary bits and pad
+to a byte without a footer. This gives 432 distinct inputs. Separately
+compute canonical codes by summing occupied intervals. For each of RUNA
+and RUNB followed by EOB, emit a complete stream if both codes fit.
+This adds 44 inputs. Three of these 476 are also in the original corpus.
+
+[All observations](tables.tsv) match between the joined Lean reference
+and Rust. The probe compares complete status and delivered prefix before
+grouping. All 44 complete streams also match both libbz2 calls. Four use
+overfull tables, two delivering A and two AA. In 27 of the short tails
+the reader delivers A before Truncated. In 106 of them Rust and Lean
+report BadHuffmanCode while libbz2 returns −7 (unexpected EOF). One
+26-byte example is `425a683131415926535981b02d8b000000040020002000210103`.
+After RUNA the unassigned prefix 11 cannot complete any code of [2,2,2].
+Appending three zero bytes changes libbz2's response to −4 (data error).
+This is a further reason to specify the malformed-input policy.

@@ -22,7 +22,9 @@ still need an independent grammar and error policy, actual worker results,
 correct output plans and refinement to the shipped code.
 [Eight observations](comparison.tsv) out of 1,577 differed from Rust, all
 on error kind after truncation. All 45 named fixtures and every
-delivered prefix agreed. [Audit.Real.accepts](RealCheck.lean) proves a
+delivered prefix agreed. A separate [476-case table enumeration](CHECKPOINTS.md#small-huffman-table-enumeration)
+found full agreement between the joined oracle and Rust.
+[Audit.Real.accepts](RealCheck.lean) proves a
 nonvacuous sufficient condition for accepting a real one-block stream even
 though no pool can meet the original all-level condition.
 
@@ -102,7 +104,7 @@ links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
 them. The axiom check passed for all 148 baseline and audit declarations
-and 135 more in the published replay. Printed
+and 142 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
 Primitives/Catalogue.lean. [Receipt checking](CHECKPOINTS.md) uses two additional
@@ -322,6 +324,14 @@ relevant even when all buffers are unbounded.
   stream produce TrailingData. A complete second header with no block
   gives Truncated at bit 320. The bad-block fixture reports BlockCrc
   from length 26 even without its footer.
+* **Scan and range errors.** A scanner can return a complete span and
+  finish cleanly on a bad primary or checked-block mismatch. On the
+  [26-byte prefix](CHECKPOINTS.md#same-whole-decoder-different-range-errors)
+  with an invalid primary, Rust reports RangeOvershoot at end bit 33,
+  then BadOrigPtr if asked through 208. The joined oracle reports
+  BadOrigPtr for both requests. [Audit.Ranges.separation](RangeCheck.lean)
+  shows that even equality of *all* sequential observations would leave
+  range behaviour undetermined.
 * **Speculation.** In the 152-byte nested fixture, bits [950,1126) are a
   real, separately CRC-valid one-byte block inside the outer Huffman payload.
   decode_blocks returns A there. Whole decoding emits 27 bytes starting

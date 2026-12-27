@@ -21,7 +21,8 @@ out=${CARGO_TARGET_DIR:-target}/debug
 out=$(realpath "$out")
 rustc --edition=2021 --extern mibz2="$out/libmibz2.rlib" "$here/ranges.rs" -o "$dir/ranges"
 PYTHONPATH="$here" python3 -B - "$dir/ranges" "$out/audit-probe" <<'PY'
-import subprocess, sys
+from pathlib import Path
+import re, subprocess, sys
 from cases import block, stream, fixtures, first_stream, lib, rust
 from model import bwt, unrle
 for raw, expected in [(b'A'*5+b'\0', b'A'*69+b'\0'), (b'A'*4+b'B'*4+b'\0', b'A'*70+b'B'*3+b'\0')]:
@@ -30,6 +31,12 @@ for raw, expected in [(b'A'*5+b'\0', b'A'*69+b'\0'), (b'A'*4+b'B'*4+b'\0', b'A'*
     assert first_stream(data) == lib(data) == rust(sys.argv[2],"serial",data) == rust(sys.argv[2],"parallel",data) == expected == unrle(raw)
     print("overlapping quartet", raw.hex(), bwt(raw).hex(), o, len(expected))
 rows = dict(fixtures())
+samples = Path(sys.modules["cases"].__file__).with_name("RangeCheck.lean").read_text()
+for name, term in [("bad-orig","badOrigin"),("bad-block","badCrc"),("bad-footer",None)]:
+    if term:
+        literal = samples.split(f"def {term} : List UInt8 := [")[1].split("]")[0]
+        assert rows[name][:26] == bytes(map(int, re.findall(r"\d+",literal)))
+    subprocess.run([sys.argv[1],name],input=rows[name],check=True)
 for name in ["empty-input","late","second","short","footer","level-1","level-2"]:
     data = b"" if name == "empty-input" else rows["late-bad" if name in ("late","second") else "single"]
     subprocess.run([sys.argv[1],name],input=data,check=True)
@@ -73,7 +80,7 @@ compile_checkpoint "$frontend" FrontEnd/{Errors,Bitstream,MtfRle2,Huffman,BlockF
 compile_checkpoint "$routes" Routes/{Fallback,Segmented,OpenSubset,OpenEmitters,Dispatch} Routes
 compile_checkpoint "$interval" Settlement/{Spiral,SwarQuartet,IntervalRle,PageSettlement} Settlement
 checks=(CrcCheck CellsCheck ParallelCheck FrontCheck IntervalCheck RouteCheck SpiralCheck
-        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck)
+        CursorCheck OracleCheck ReachCheck RealCheck StageCheck NestedCheck CodeCheck RangeCheck)
 for f in "${checks[@]}"; do
     lean -DwarningAsError=true -R "$here" -o "$dir/$f.olean" "$here/$f.lean"
 done
@@ -85,3 +92,5 @@ cd research/lean-bwt
 python3 -B "$here/compare.py" "$dir/observe" > "$dir/comparison.tsv"
 diff -u "$here/comparison.tsv" "$dir/comparison.tsv"
 python3 -B "$here/compact.py" "$out/audit-routes" "$out/audit-probe" --lean
+python3 -B "$here/tables.py" "$dir/observe" > "$dir/tables.tsv"
+diff -u "$here/tables.tsv" "$dir/tables.tsv"

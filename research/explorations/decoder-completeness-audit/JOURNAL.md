@@ -46,3 +46,6 @@
 - 11:40 · Observed the integration lease aa7586bd, with no published integrated branch yet. The six research heads were unchanged.
 - 11:41–11:42 · The shortest overfull-table example is 36 bytes. Rust, libbz2 and Lean accept AA with a selected Kraft sum of 5/4. The full 0fa2f34d replay passed, including all three compact nested streams.
 - 11:44–11:45 · Audit.Codes.decode_iff and tables checked on arbitrary bounded lengths, with a separate EOF requirement. The two inventories resolved 148 and 135 names. Only propext, Classical.choice and Quot.sound occurred.
+- 11:46 · Twelfth checkpoint verified on origin at d1d66de9f0ee3b365a90705c2dc04514d7d5679b.
+- 11:48–11:51 · Rust reports RangeOvershoot at requested end 33 on the 26-byte bad-orig prefix. The joined Lean range reports BadOrigPtr. Audit.Ranges.separation proves identical whole-stream semantics can give distinct range errors. Audit.Ranges.consecutive supplies the positive chain law. All 142 names in the new supplemental inventory passed.
+- 11:53–11:55 · The d1d66de9 replay passed. Checked 476 further table cases. All agreed between Rust and Lean. In 27 cases the prefix was A before Truncated. In 106 cases BadHuffmanCode corresponded to libbz2 unexpected EOF.

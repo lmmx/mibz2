@@ -9,7 +9,7 @@ nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
 discharge of the node. [published.tsv](published.tsv) does the same for
-135 more declarations in the six reference families and the independent
+142 more declarations in the six reference families and the independent
 interface checks. Paths beginning with LeanBwt/ there use the corresponding
 [pinned source tree](CHECKPOINTS.md#published-reference-modules).
 Bare filenames refer to this directory.
@@ -75,10 +75,15 @@ SERIAL    R         <- CHAIN, INVERSE, parser and error refinement
 PARALLEL  M/R       <- SPEC, PLACE, ordered streaming route, clean retry
 WHOLE     M/R       <- SERIAL, PARALLEL, totality and error priority
 ROUNDTRIP M         <- WHOLE, IMAGE, inverse front-end and RLE encoder laws
+
+SCAN      M/R       <- FRAME, HUFF, stored checksum fold
+RANGE     M/R       <- FRAME, HUFF, BLOCK, supplied level and bit range
+READER    M/R       <- CHAIN, ordered outcomes, source and read semantics
 ```
 
-FULL provides the functional oracle. PREFIX is an independently verified
-alternative, not a prerequisite for every route. The Anneal side edge is
+The final three rows describe additional public observations. A proof of WHOLE
+alone would leave these unresolved. FULL provides the functional oracle.
+PREFIX gives an independently verified alternative for applicable routes. The Anneal side edge is
 `entry relation + trial success → mirror loop → WEIGHTED` (or PREFIX with
 stronger hypotheses). It does not furnish ARENA, the CUT premises, or the production loop.
 
@@ -294,6 +299,24 @@ and whole.rs. Progress needs explicit worker and resource assumptions.
 A sequential reference plus these simulations implies WHOLE. ROUNDTRIP
 also needs encoder-side correctness and supported policy assumptions.
 
+**SCAN, RANGE, READER.** Prove that src/read.rs:767 returns every parsed
+span with the right stream number, level, global block index, bit interval
+and stored CRC. Prove the final iterator step checks structure and the fold
+of those stored values. This can succeed with bad primaries or block CRCs.
+A proof using only already verified blocks silently excludes those cases.
+
+For src/lib.rs:1509 show the range check follows header and Huffman parsing
+but precedes MTF, inversion and block verification. State exactly which
+prefix is appended, which metadata survive success, and how relative
+block numbers and error priority are calculated. A footer read stops the
+range and returns its stored CRC, even when the footer ends outside the
+requested range. Matching a scan to successful range calls additionally
+requires exhaustive scanning, consistent levels, per-block verification,
+stream segmentation and ordered assembly. For the sequential and parallel
+readers, establish the maximal committed prefix, pending errors, EOF and
+the effect of the caller's buffer sizes. A theorem about an already supplied
+list of worker outcomes leaves their origin and publication open.
+
 ## Evidence added after the baseline
 
 The [backend checkpoint and independent checks](CHECKPOINTS.md#backend-published-at-1021)
@@ -319,7 +342,9 @@ takes one path through these snapshots without equating all their definitions.
 | COLUMN → INVERSE → RLE → BLOCK | Audit.Join.finish_eq, Audit.Items.routed, BackEnd.finishBlockInPlaceTiled_eq, crcUpdateSliced_eq_bitwise, Audit.Backend.consume and stream | Recover the right body, bounds, cursor, error payload and stored checksum. |
 | CHASE → RLE → BLOCK | Settlement.scanLongWordFlags_interior_iff, countOnlyEdit_eq_unrleRef, SettleState.complete_sound and Audit.Pages.chunks | Establish guards, chunk spelling, retry reconstruction and page safety conditions. |
 | CHAIN → SPEC | Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix instantiated by Audit.Join.oracle and recovery. Audit.Chain.accepts with a reachable-level condition. Audit.Nested.candidate and crossed separate even a verified local item from a chain position | Resolve precedence, establish the actual candidate to worker relation or retry. BackEnd.decodeStreams still takes a separate body parser. |
-| SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat, runEpochs_eq_concat, drainReady_any_perm_eq_seq, drainReader_to_completion_eq | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
+| HUFF → SCAN, RANGE | Parallel.decodeBlocksRange_single_span and [Audit.Ranges.consecutive](RangeCheck.lean) on matching contiguous successful items. Audit.Ranges.separation rules out inferring this API from every sequential whole-stream observation | Construct actual scanner spans and keep EOB positions through primary failure. Prove mutable prefix and range metadata. |
+| CHAIN → READER | Parallel.bzreader_parallel_in_memory_eq_sequential, drainReady_any_perm_eq_seq and drainReader_to_completion_eq | Connect the underlying source, indexed outcomes and actual read schedule to the premises. |
+| SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat and runEpochs_eq_concat | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
 
 The new composed model has the following shorter, **checked** path.
 
