@@ -1,0 +1,14 @@
+id = "explore--lean-bzip2-parallel-streams"
+holder = "antigravity"
+instance = "71911ca97608a8be"
+session = "dcad45316192"
+claimed_at = "2026-12-27T09:44:53+00:00"
+expires = "2026-12-27T13:44:53+00:00"
+owned_paths = ["research/explorations/lean-bzip2-parallel-streams/"]
+mechanisms = ["lean-speculative-block-recovery", "lean-deferred-exact-placement", "lean-ordered-output-multistream"]
+programmes = ["explore"]
+question = "Formalize in Lean 4 (LeanBwt/Parallel/) the concrete executable reference and correctness theorems for mibz2's parallel stream layer matching shipped src/parallel.rs, src/magic_avx2.rs, src/placed.rs, src/placed/contiguous.rs, src/pooled.rs, src/pooled/par_fused.rs, src/whole.rs, src/stream.rs, and src/read.rs: concatenated multi-stream framing, combined stream CRC, and explicit ErrorKind malformed-input semantics; 48-bit speculative block/EOS magic scanning across bit alignments 0..7 with false-positive immunity and sequential gap recovery; two-phase deferred exact-length placement with prefix-sum slice disjointness and arbitrary worker-order confluence; out-of-order reorder delivery with deterministic first-error-wins semantics; end-to-end equivalence across all shipped entry points plus a stage/entry-point audit and theorem-vs-assumption coverage matrix. Zero src/ edits, zero cost modelling, standard Lean axioms only."
+draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "explore--lean-bzip2-frontend"]
+checkpoint = "research/lean-bzip2-parallel-streams"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
