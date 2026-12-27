@@ -4,8 +4,8 @@
 pool of threads that each decode whole blocks. Five research branches changed how that pool starts,
 hands over blocks and wakes its threads. This investigation reconciles them into one change to
 `src/pooled/par_fused.rs`, and registers two i9 runs: a diagnostic of an old 13.58 ms discrepancy
-between those two entry points, and a screen of the change. **Neither run is queued; each needs
-Louis's approval first.** `decode_parallel` has its own lifecycle work (#4113) and is not touched.
+between those two entry points, and a screen of the change. **Louis approved one attempt of
+the diagnostic on 27 December 2026, once its CI and review clear. The screen is not approved.** `decode_parallel` has its own lifecycle work (#4113) and is not touched.
 
 ## The change
 
@@ -109,7 +109,7 @@ over all sixteen combinations of four factors:
 | state | the process's second decode (warm) | its first (fresh) |
 | CPUs | all | one a core |
 
-#3789's source and master run at both corners. The two historical harnesses run as they were, and
+#3789's source and master (d870a2a5, before #4111) run at both corners. The two historical harnesses run as they were, and
 History's runs twice: after the same 100 ms spin as the other arms, and after 2 s of sleep, since its
 own runs started from a settled machine. `score.py gap` splits today's gap into the source, each
 factor's Shapley share, the harnesses and the idle start, and these add up exactly. Whatever part of
