@@ -61,3 +61,24 @@ smaller buffers are not a nicety: they pay for the lane's state.
 
 Tree `e19d8b0dd094...` (`digests.json`), frozen before its prices, its exactness run and its sweeps. The rules above apply to it as they stand, with one lane's forecast of 582 and 939 k saved within 4 k. What it does otherwise than the tree that this was written for (tiny blocks by the shipped reader) is worth 2 to 6 k a full block on Wikidata by
 an old figure that is good to a few thousand only; a result above 586 k is therefore not a failure of the forecast, and one below 578 k is.
+
+## Verdict: one lane is stopped by the memory rule too (27 December, 07:35 UTC)
+
+An independent reader of the frozen candidate made valid files that break the 5%, seen again here to the byte with the supplied programs, at one worker and without scatter:
+
+| file | what it is | shipped | one lane | |
+|---|---|---:|---:|---:|
+| `claim-padded-9` | 115 kB, one block of one byte that declares 18,002 selectors and pads its code lengths; `bzip2 -t` accepts it | 1,619 kB | 1,886 kB | **+16.5%** |
+| `claim-tiny+small-1` | 11 kB, a block of one byte that declares 18,002 selectors, then a small full one | 1,455 kB | 1,578 kB | **+8.5%** |
+| `claim-tiny+small-9` | the same at level 9 | 2,362 kB | 2,486 kB | +5.2% |
+
+Several such streams with 2 to 10 workers: medians +20 to +61%, most of it from more workers being busy at the time; +17% with as many busy in both. A damaged file: +20%.
+**What plain `bzip2` writes held**: +3.0% is still the most that anybody has found there.
+
+The rule above says: any file above +5% stops one lane, *and there is no further repair of its memory*. So there is none. The candidate stays as frozen; what still runs on it is finished for the record and for whoever may decide otherwise.
+
+**Why the repair could not hold.** It bounds a worker's state by what a header *claims* (selectors, bits up to the next candidate) and hopes that small symbol buffers pay for the rest. A header can claim everything and hold nothing. "The most there is", above, was true of the files thought of and is wrong.
+
+**What would hold, not built and not priced.** A worker has the tables of two readers at once, 118 kB of the shipped one's and 122 kB of the lane's; and the list of runs is 144 kB more.
+(1) One reader's tables at a time: a worker that turns from one to the other gives the first back. (2) The list of runs at the end of the symbols' own buffer: a run's record is 8 bytes and is read before the 50 symbols or more that it stands for are written, so the list, set flush with the end, is never overtaken.
+(3) The buffer grown only after a header has been read through once. By reading, a worker then holds some 10 kB more than a shipped one on any input whatever. It would be a new candidate with its own forecast, and whether to have one is not for this page.
