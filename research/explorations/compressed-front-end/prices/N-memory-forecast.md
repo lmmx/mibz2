@@ -119,3 +119,25 @@ Built as frozen (15 claim tests pass on both arms). x4 at ten workers makes 430 
 **The last test.** 61 runs a file at ten workers, shipped twice. The files: base64-100, and the two kinds that hold the most symbols just behind the places where E goes up by one, where the bound is weakest by its own formula: base64 and nz with 42, 92 and 142 blocks (E = 2, 3, 4).
 A median above +5% on any of the seven stops two lanes, whatever the range. Nothing is measured again after that, and nothing in the rule is changed for it.
 Expected: +4 to +5%, and I do not know on which side base64-100 falls.
+
+## Verdict: two lanes are stopped by the memory rule (27 December, 05:07 UTC)
+
+Ten workers, 61 runs a file, medians against shipped; the second set of shipped runs is within 0.6% of the first everywhere.
+
+| file | shipped, MB | two lanes | one lane |
+|---|---:|---:|---:|
+| base64, 42 blocks | 140.1 | +3.9% | +1.4% |
+| 92 | 196.3 | +4.4% | +1.3% |
+| 100 | 208.3 | +4.9% | +1.2% |
+| 142 | 249.5 | +4.9% | +0.8% |
+| random bytes but one value, 42 | 122.0 | +4.2% | +2.0% |
+| 92 | 175.7 | **+5.7%** | +1.4% |
+| 142 | 229.0 | **+5.3%** | +0.8% |
+
+Two of the seven are above +5%. As written before the test: two lanes stop, nothing is measured again, there is no fourth design.
+
+What can be said for whoever decides about the rule, and changes nothing in the verdict: the excess is 0.3 and 0.7 points, on bytes made at random without one value; without the budget it was up to 14%. On Wikidata two lanes hold 6.9% *less* than shipped at ten workers, on h06 0.8% less, on
+the other corpora at most 3.3% more (text, 4 workers), on 82 files at one worker at most 4.4% more, which is one lane's own.
+
+**What goes on is one lane with the list that grows**, against its own two lines: memory (to be measured on the whole list at 4 and 10 workers by 15 runs), and 585 k saved a block where 600 were asked, which it does not meet and which is not moved.
+Two lanes are kept as an arm that is exact and stopped, checked like the other so that a waiver would find it ready.

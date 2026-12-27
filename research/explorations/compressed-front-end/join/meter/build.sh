@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # build.sh ARM SOURCE: the arm with marks (meter_run, meter_plain) and without (meter_plain, meter_bytes), into WORK/bin/ARM.
-# Default release profile, default features, no flags. A source's digest names what was built: another source under the same name is refused.
+# Default release profile, default features, no flags but METER_FLAGS: `--cfg join_pairs` for arms with two lanes, which pair blocks
+# only in files with room for it, and the meter's slices of a file are small ones. A source's digest names what was built: another source under the same name is refused.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 . "$here/env.sh"
@@ -12,6 +13,7 @@ if [[ -e $results/$arm/source.txt ]]; then
 fi
 [[ -e $work/bin/$arm/built && $(cat "$work/bin/$arm/built") == "$digest" ]] && exit 0
 unset RUSTFLAGS
+[[ -z ${METER_FLAGS:-} ]] || export RUSTFLAGS=$METER_FLAGS
 stages=$here/stages/$arm.tsv
 [[ -e $stages ]] || stages=
 python3 -B "$here/mark.py" "$src" "$work/marked/$arm" $stages > "$work/bin/$arm/marks.txt"
@@ -31,6 +33,7 @@ cp "$work/build/$arm-plain/release/examples/meter_plain" "$work/bin/$arm/plain"
 cp "$work/build/$arm-plain/release/examples/meter_bytes" "$work/bin/$arm/bytes"
 {
     echo "source $digest"
+    [[ -z ${METER_FLAGS:-} ]] || echo "flags $METER_FLAGS"
     rustc --version
     echo "marks (stage, file, function, how many):"
     cat "$work/bin/$arm/marks.txt"
