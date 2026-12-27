@@ -328,6 +328,99 @@ impl<S: Source> Scanner<S> {
     }
 }
 
+/// The exact chain without the Huffman work: a caller that already
+/// holds a block's decoded bytes steps over it with `accept`, and anything else (a block it
+/// does not hold, damage, the input's end) is `next_compact`'s, so errors stay production's.
+#[cfg(feature = "par-fused")]
+impl<S: Source> Scanner<S> {
+    /// The blocks before the next: its index
+    pub(crate) fn index(&self) -> u64 {
+        self.blocks
+    }
+
+    /// The next bit
+    pub(crate) fn at(&self) -> u64 {
+        self.bit
+    }
+
+    pub(crate) fn source(&mut self) -> &mut S {
+        &mut self.src
+    }
+
+    /// The next block's first bit and its stream's level, with any stream end and header
+    /// before it read and checked. `None` where a block does not start here: `next_compact`
+    /// then gives the end or the error.
+    pub(crate) fn at_block(&mut self) -> Result<Option<(u64, u32)>, Error> {
+        loop {
+            let (at, level) = match self.state {
+                State::Done => return Ok(None),
+                State::Header { .. } => {
+                    let at = self.bit;
+                    let (data, _) = self.src.view(at / 8, 4).map_err(|kind| Error {
+                        kind,
+                        block: None,
+                        bit: Some(at),
+                    })?;
+                    let [b'B', b'Z', b'h', l @ b'1'..=b'9', ..] = data else {
+                        return Ok(None);
+                    };
+                    self.state = State::Stream {
+                        level: (l - b'0') as u32,
+                        combined: 0,
+                    };
+                    self.bit += 32;
+                    continue;
+                }
+                State::Stream { level, .. } => (self.bit, level),
+            };
+            let index = self.blocks;
+            let err = |kind| Error {
+                kind,
+                block: Some(index),
+                bit: Some(at),
+            };
+            // (an end is 80 bits, so 11 bytes at any bit offset)
+            let (data, _) = self.src.view(at / 8, 11).map_err(err)?;
+            let mut br = Bits::at(data, at % 8);
+            let magic = (br.bits(24) as u64) << 24 | br.bits(24) as u64;
+            if br.overran() {
+                return Ok(None);
+            }
+            if magic == block::BLOCK_MAGIC {
+                return Ok(Some((at, level)));
+            }
+            let State::Stream { combined, .. } = self.state else {
+                return Ok(None);
+            };
+            if magic != block::END_MAGIC {
+                return Ok(None);
+            }
+            let stored = (br.bits(16) << 16) | br.bits(16);
+            if br.overran() || stored != combined {
+                return Ok(None);
+            }
+            self.bit = (at + 80).div_ceil(8) * 8;
+            self.src.release(self.bit / 8);
+            self.state = State::Header { first: false };
+            self.streams += 1;
+        }
+    }
+
+    /// Step over the block `at_block` named, decoded elsewhere: it ends at bit `end` and its
+    /// bytes were checked against `crc`
+    pub(crate) fn accept(&mut self, end: u64, crc: u32) {
+        if let State::Stream { level, combined } = self.state {
+            self.state = State::Stream {
+                level,
+                combined: combined.rotate_left(1) ^ crc,
+            };
+            self.bit = end;
+            self.blocks += 1;
+            self.src.release(end / 8);
+        }
+    }
+}
+
 #[allow(clippy::large_enum_variant)]
 pub(crate) enum CompactEvent {
     Block {

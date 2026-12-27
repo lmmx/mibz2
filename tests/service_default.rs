@@ -40,7 +40,7 @@ fn supported() -> bool {
 enum Entry {
     /// `StreamDecoder::new(threads, slots, detect)`, fed from another thread
     New { slots: usize },
-    /// `BzReader::parallel(.., threads)`
+    /// the stream decoder's reader, with the window `BzReader::parallel` gives it
     Parallel,
     /// `BzReader::parallel_with(.., threads, slots, detect)`
     ParallelWith { slots: usize },
@@ -68,7 +68,7 @@ fn entry(e: Entry, z: &[u8], threads: usize) -> (Vec<u8>, Result<(), Error>) {
             let src = std::io::Cursor::new(z.to_vec());
             let mut r = match e {
                 Entry::ParallelWith { slots } => BzReader::parallel_with(src, threads, slots, k),
-                _ => BzReader::parallel(src, threads),
+                _ => BzReader::parallel_with(src, threads, 4 * threads, k),
             };
             assert!(r.parallel_decoder().is_some());
             let mut out = Vec::new();
