@@ -15,9 +15,23 @@ fn main() {
                 },
             )
         }
+        Some("place") => {
+            let cap: usize = std::env::args().nth(2).unwrap().parse().unwrap();
+            let mut dst = vec![0xcc; cap];
+            let n = mibz2::placed::contiguous::try_decode_into(&data, &mut dst, 2);
+            println!("{n:?} {dst:02x?}");
+            return;
+        }
+        Some("budget") => {
+            let cap: usize = std::env::args().nth(2).unwrap().parse().unwrap();
+            mibz2::placed::contiguous::decode_direct_within(&data, 2, 1, cap).map(|(out, retry)| {
+                eprintln!("retry={retry}");
+                out
+            })
+        }
         Some("serial") => mibz2::decode(&data),
         Some("parallel") => mibz2::decode_parallel(&data, 2),
-        _ => panic!("expected serial or parallel"),
+        _ => panic!("expected serial, parallel, range, place or budget"),
     };
     match result {
         Ok(bytes) => io::stdout().write_all(&bytes).unwrap(),

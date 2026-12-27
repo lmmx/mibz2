@@ -78,6 +78,119 @@ theorem ranked (row : R → S) (next : R → R) (edge : R → List B)
       rw [show i+1 = i-d+1+d by omega, Function.iterate_add_apply _ (i-d+1) d, perm_symm_iterate_iterate]
 
 end
+
+open AnnealBridge
+local instance : LinearOrder UInt8 := LinearOrder.lift' UInt8.toNat (by intro a b h; exact UInt8.toNat_inj.mp h)
+
+/-- The mirror's *actual* residual width must suffice. A target alone cannot
+    supply an origin. This version assumes that the origin itself survives. -/
+theorem mirror_read {L : Fin n → UInt8} (s : WordIETMirror.WordIET)
+    (target : ℕ) (o : Fin n)
+    (pos : ∀ u ∈ s.side0, 1 ≤ u)
+    (rep : (toWordIET s).Represents (lf L) L)
+    (words : ∀ a ∈ s.side0, 0 < (s.word a).length)
+    (kept : o.val < (toWordIET (s.elimToWidth target)).totalWidth) :
+    tourReadout (toWordIET (s.elimToWidth target)) o.val 0 n =
+      List.ofFn (invertBWT L o) := by
+  rw [toWordIET_elimToWidth s target ((toWordIET_wellFormed_iff s).mp rep.wf) pos] at kept ⊢
+  obtain ⟨hr, hw⟩ := elimToWidth_represents target rep words
+  have hlen := hr.wordAt_eq o kept
+  have hn : 0 < ((elimToWidth target (toWordIET s) rep.wf).1.wordAt o.val).length := by
+    rw [hlen, returnWord_length]
+    exact firstReturnTime_pos _ _ _ _
+  rw [tourReadout_eq_walk hr hw kept hn (rfl : (lf L)^[0] o = o)]
+  exact congrArg List.ofFn (funext fun j => (invertBWT_eq_walk L o j).symm)
+
+def one (label width : ℕ) : WordIETMirror.WordIET :=
+  ⟨[label], [label], fun _ => width, fun _ => [65]⟩
+
+/-- WellFormed by itself does not exclude the sentinel. -/
+theorem sentinel : (one 0 1).WellFormed ∧ ((one 0 1).elimToWidth 0).totalWidth = 1 := by
+  constructor
+  · simp [one, WordIETMirror.WordIET.WellFormed, listNoDup_iff_nodup]
+  · rfl
+
+/-- One self-closing interval removes both rows at once. -/
+theorem overshoot : ((one 1 2).elimToWidth 1).totalWidth = 0 := by rfl
+
+/-- Epoch reconstruction from the *per-byte* snapshot counts. -/
+theorem epoch (rank localIndex : ℕ) (cuts : ℕ → ℕ)
+    (law : ∀ e, localIndex < cuts e ↔ rank < e * 65536)
+    (e : ℕ) (lo : cuts e ≤ localIndex) (hi : localIndex < cuts (e+1)) :
+    e * 65536 + rank % 65536 = rank := by
+  have a := (law (e+1)).mp hi
+  have b := mt (law e).mpr (Nat.not_lt.mpr lo)
+  omega
+
+/-- A block's absolute position is measured in already expanded bytes. -/
+theorem placement {B : Type} (pre post : List (List B)) (block : List B)
+    (i : ℕ) (h : i < block.length) :
+    ((pre ++ block :: post).flatten)[pre.flatten.length + i]? = some block[i] := by
+  rw [List.flatten_append, List.getElem?_append_right (by omega), Nat.add_sub_cancel_left,
+    List.flatten_cons, List.getElem?_append_left h, List.getElem?_eq_getElem h]
+
 end Audit
 #print axioms Audit.any_sort
 #print axioms Audit.ranked
+#print axioms Audit.mirror_read
+#print axioms Audit.sentinel
+#print axioms Audit.overshoot
+#print axioms Audit.epoch
+#print axioms Audit.placement
+
+namespace Audit
+variable {B I : Type} [DecidableEq I]
+
+/-- A nonempty path in the original exchange. Every internal vertex is
+    outside [0,q). Words accumulate in reverse edge order, preserving each
+    edge's internal order. The endpoint is required inside by the caller. -/
+inductive Excursion (f : ℕ → ℕ) (w : ℕ → List B) (q : ℕ) :
+    ℕ → ℕ → List B → Prop
+  | one (x : ℕ) : Excursion f w q x (f x) (w x)
+  | join {x y z : ℕ} {a b : List B} : Excursion f w q x y a → q ≤ y →
+      Excursion f w q y z b → Excursion f w q x z (b ++ a)
+
+private theorem carry (f : ℕ → ℕ) (w : ℕ → List B) (q target : ℕ)
+    (s : WordIET B I) (wf : s.WellFormed)
+    (hq : q ≤ (elimToWidth target s wf).1.totalWidth)
+    (inv : ∀ i < s.totalWidth, Excursion f w q i (s.eval i) (s.wordAt i)) :
+    q ≤ s.totalWidth ∧
+      ∀ i < q, Excursion f w q i ((elimToWidth target s wf).1.eval i)
+        ((elimToWidth target s wf).1.wordAt i) := by
+  induction h : s.totalWidth using Nat.strong_induction_on generalizing s with
+  | _ m ih =>
+    subst h
+    unfold elimToWidth at hq ⊢
+    by_cases stop : s.totalWidth ≤ target
+    · simp only [stop, ↓reduceDIte] at hq ⊢
+      exact ⟨hq, fun i hi => inv i (hi.trans_le hq)⟩
+    simp only [stop, ↓reduceDIte] at hq ⊢
+    have ht : s.top ≠ [] := by
+      intro e
+      simp [WordIET.totalWidth, e] at stop
+    have hb : s.bot ≠ [] := fun e =>
+      ht (List.eq_nil_of_length_eq_zero (by rw [wf.2.2.1.length_eq, e]; rfl))
+    have dec := (WordIET.step_totalWidth wf ht hb).2
+    have le : q ≤ s.step.totalWidth := by
+      have hle := elimToWidth_spec target s.step (WordIET.step_wellFormed wf)
+      exact hq.trans (Nat.le.intro hle.2.2.1)
+    refine ⟨le.trans dec.le, (ih _ dec s.step (WordIET.step_wellFormed wf) hq ?_ rfl).2⟩
+    intro i hi
+    have lt := hi.trans dec
+    obtain ⟨short, long⟩ := WordIET.step_eval_wordAt wf hi
+    rcases lt_or_ge (s.eval i) s.step.totalWidth with a|a
+    · rw [(short a).1, (short a).2]
+      exact inv i lt
+    · rw [(long a).2.1, (long a).2.2]
+      exact .join (inv i lt) (le.trans a) (inv _ (WordIET.eval_lt wf lt))
+
+/-- Weighted loop law, including empty terminal words. No exact-cut claim. -/
+theorem weighted (s : WordIET B I) (wf : s.WellFormed) (target : ℕ) :
+    let t := (elimToWidth target s wf).1
+    ∀ i < t.totalWidth, t.eval i < t.totalWidth ∧
+      Excursion s.eval s.wordAt t.totalWidth i (t.eval i) (t.wordAt i) := by
+  intro t i hi
+  exact ⟨WordIET.eval_lt (elimToWidth_spec target s wf).1 hi,
+    (carry s.eval s.wordAt t.totalWidth target s wf le_rfl (fun j _ => .one j)).2 i hi⟩
+end Audit
+#print axioms Audit.weighted
