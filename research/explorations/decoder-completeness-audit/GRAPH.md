@@ -4,7 +4,7 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 187 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 200 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
@@ -53,7 +53,7 @@ BASE      K         <- LF
 STEP      K         <- well-formed IET
 PREFIX    K         <- BASE, STEP, represented surviving origin or orbit hit
 FULL      K         <- BASE, STEP, tracked origin until closure
-IMAGE     K/A       <- FULL, sorted rotations, genuine origin
+IMAGE     K/A       <- FULL, stable LF order, sorted rotations
 SPLIT     D+A/R     <- COLUMN, LF                                      stage 3
 QUEUE     A/R       <- SPLIT
 ARENA     A/R       <- SPLIT, LF
@@ -137,6 +137,48 @@ for arbitrary columns. BWT.bwtLast_iterate_psi_origPtr and invertBWT_bwt
 give the encoder-image theorem. Audit.any_sort removes the encoder tie-order
 assumption using Tuple.unique_monotone and rotation_bwtPerm_iterate_lf.
 FrontRigidity.bwt_pair_injective is not surjectivity.
+
+### Cyclic image
+
+For a nonempty column L let Wᵢ be its n-byte forward walk from row i.
+The following three statements are equivalent for **any fixed** row o.
+
+1. L is the last column of the cyclic transform of some text.
+2. The last column obtained by transforming Wₒ is L.
+3. Every Wᵢ is a cyclic rotation of Wₒ.
+
+[Image.lean](Image.lean) proves `at_row` by re-indexing the sorted
+rotations with the chosen row as origin. This proves `criterion` (1 ↔ 2)
+and `one_necklace` (1 → 3). The theorem `fixes` identifies *all* LF
+return times at any genuine row with the text's cyclic periods. LF
+preserves the order of tied rows. A period therefore makes that iterate
+increasing on the finite row order, hence the identity. In particular
+LFⁿ is the identity. This does not require n distinct rotations.
+
+[Cycles.lean](Cycles.lean) proves the converse (3 → 1). Even for a
+malformed column the list of Wᵢ is lexicographically ordered. While the
+initial symbols agree, stability preserves the row order at each forward
+step. Under (3), W at the next row agrees with the one-place shift on the
+first n−1 symbols. The common letter counts force agreement at the final
+symbol too. Counting all pairs of starting row and displacement in two
+orders gives equality of the multisets of walks and rotations, **with**
+multiplicities. For fixed displacement each row occurs once because Ψ is
+a permutation. For fixed row every rotation occurs with its usual
+multiplicity by (3). Sorting forces pointwise equality, and the last
+letters recover L. See `ordered`, `successor`, `of_common` and `all_rows`.
+
+The [six-row separator](Image.lean) has Ψ = [3,5,1,4,0,2], equal
+periods and the correct letter multiset in *every* walk. The two cycles
+spell different rotation classes. [images.py](images.py) exhausts nⁿ
+columns at each n from 1 through 5, covering every ordered alphabet by
+order-preserving relabelling, then 3⁶ at six rows and all binary columns
+from 6 through 10. It checks the criteria against the explicit set of
+last columns. CBCABA is the unique ternary separator at width six. The
+first binary ones are BBABAABAAA and BBBABBABAA at width ten. These
+minimum claims are finite enumerations, independent of the Lean proof
+that the six-row example separates.
+
+### Admission and inversion
 
 **SPLIT, QUEUE.** For maximal runs of width ≤16 keep all rows. In a wider
 one keep only o if present. Neither short fragment is reclassified by length.

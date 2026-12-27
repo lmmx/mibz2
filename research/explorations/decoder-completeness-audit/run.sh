@@ -25,10 +25,12 @@ if [[ ${1:-} != --published ]]; then
 fi
 python3 -B "$here/routes.py" "$out/audit-routes" "$out/audit-probe" | tee "$scratch/routes.tsv"
 diff -u "$here/routes.tsv" "$scratch/routes.tsv"
+python3 -B "$here/images.py" "$out/audit-routes" "$out/audit-probe" > "$scratch/images.tsv"
+diff -u "$here/images.tsv" "$scratch/images.tsv"
 cd research/lean-bwt
 lake build LeanBwt
 export LEAN_PATH="$scratch:$(lake env printenv LEAN_PATH)"
-for f in Interfaces Cut Open Admission Slots Scatter GapLabel PieceOrder Labelled LabelWF Ends; do
+for f in Interfaces Image Cycles Cut Open Admission Slots Scatter GapLabel PieceOrder Labelled LabelWF Ends; do
     lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 probe=../composition-probes/decoder-algebra
@@ -39,7 +41,7 @@ for f in SettlementBridge Marked; do
     lean -DwarningAsError=true -R "$here" -o "$scratch/$f.olean" "$here/$f.lean" | tee -a "$scratch/proofs"
 done
 python3 -B "$here/ledger.py" "$here/declarations.tsv" "$root" \
-    LeanBwt PaidPairs Open Admission GapLabel Marked
+    LeanBwt PaidPairs Open Admission GapLabel Marked Cycles
 if [[ ${1:-} == --published ]]; then
     cd "$root"
     "$here/backend.sh" --published "$scratch"

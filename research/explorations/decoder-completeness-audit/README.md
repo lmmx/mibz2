@@ -112,7 +112,7 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. The axiom check passed for all 187 baseline and audit declarations
+them. The axiom check passed for all 200 baseline and audit declarations
 and 161 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in
@@ -179,6 +179,17 @@ They do not assert that Rust makes the corresponding mistake.
   BA at origin 1 also needs its offset if only row 0 survives. Starting
   there at offset zero rotates BA to AB. The spelling page's universal
   statement needs the start hypotheses of tourReadout_eq_walk.
+* **Identical periods and counts still fail.** `CBCABA` has two
+  three-cycles. Every six-byte walk uses each letter twice. The first
+  two rows give ABCABC and ACBACB. Re-encoding gives CCAABB and BBCCAA
+  respectively. Neither is CBCABA. [Image.lean](Image.lean) checks the
+  permutation, periods, multiplicities and impossibility of a preimage.
+  [Cycles.lean](Cycles.lean) proves the [exact criterion](GRAPH.md#cyclic-image).
+  [images.py](images.py) excludes every shorter column up to increasing
+  renaming. At binary width ten the first such example is BBABAABAAA.
+  All [26 origin tests](images.tsv) on these three columns agree in Rust
+  and libbz2. Normal Open declined, forced Open succeeded. These are
+  decodable streams outside the cyclic encoder image.
 * **Elimination.** A single width-two self-closing interval with target one
   leaves zero, not one. A width-one label-zero mirror state is WellFormed
   but stalls at target zero. Audit.overshoot and Audit.sentinel check these.
