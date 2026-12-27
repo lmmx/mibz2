@@ -103,3 +103,19 @@ Forecast: memory on every file of this page's list, the sweeps' and the late one
 Model of one worker: as the repaired trees', to 4 k a block.
 
 **If a median is above +5% on any of them, clear of the scatter, two lanes are stopped by the memory rule and there is no fourth design in this campaign.** The result is then written for one lane as it is, 585 k against the line of 600.
+
+## The budget as built: what the runs say, and the last test, written before it is run (27 December, 04:52 UTC)
+
+Built as frozen (15 claim tests pass on both arms). x4 at ten workers makes 430 to 448 of its pairs (median 438 of 454), Wikidata 40 to 48 (median 44 over 15 runs, where 43 were asked and 104 to 106 are made without a bound), h06 13 to 17.
+
+- One worker, 82 files: all under the line, the most +4.4% (one lane's own).
+- Corpora at 4 and 10 workers: from -6.9% (Wikidata, 10) to +3.3% (text, 4).
+- Late ones: at most +4.2% (was +6.7%).
+- The sweeps by medians of 5: four above +5% (fours9-128 at 4 workers +6.6%; at 10 workers nz-150 +6.9%, nz-100 +5.6%, q-150 +5.6%). **By medians of 15 beside a second set of shipped runs, as this page asks: +4.7%, +4.6%, +4.1%, +4.6%.** Medians of 5 are off by up to 2.3 points here.
+- **Base64 text, 100 blocks, 10 workers: +5.5% by 15 runs** (213.2 to 226.2 MB against 205.7 to 214.5, second set to 216.6). Above the line and not clear of the scatter: *not settled* by the rule above.
+
+(`join/results/memory-sweeps/budget-rule.txt`, `budget-rule-15-runs.txt`)
+
+**The last test.** 61 runs a file at ten workers, shipped twice. The files: base64-100, and the two kinds that hold the most symbols just behind the places where E goes up by one, where the bound is weakest by its own formula: base64 and nz with 42, 92 and 142 blocks (E = 2, 3, 4).
+A median above +5% on any of the seven stops two lanes, whatever the range. Nothing is measured again after that, and nothing in the rule is changed for it.
+Expected: +4 to +5%, and I do not know on which side base64-100 falls.
