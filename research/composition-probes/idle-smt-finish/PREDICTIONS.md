@@ -299,13 +299,14 @@ run after it: the bundle has no `counts.jsonl`, and **no arm was timed or verifi
 warning when git cannot read them. It asks git in the tree it was built in. `run.sh` makes each staged tree a repository of
 its own, so that `git apply` stays inside it, and that repository held no objects. So the file had 55,847,524 bytes and not
 55,563,809. The other seven files matched. The failure repeats with the same wrong bytes in any clone, whether or not the
-clone has the commit. `validate` never made the files, and so neither it nor two reviews could see this.
+clone has the commit. `validate` never made the files, and so neither it nor two reviews could see this. It still does not, because CI's tracer
+cannot tell what `ab gen` reads from git; it now checks the read that failed.
 
 | before | now |
 |---|---|
 | a staged tree's repository was empty | it borrows the clone's objects |
 | only the base was fetched, if its commit was missing | the base and v0.5.22 are both read first and fetched if they cannot be, and the run stops there if that fails |
-| `validate` did not make the generated files | it makes all five and checks their registered digests; CI's list of what the recipe may read names six more paths, which its tracer cannot tell apart |
+| nothing checked that a staged tree can read v0.5.22 | every mode does, before it builds, and `run.sh GRID inputs` makes the five files and checks their registered digests |
 | a staged tree was reused unless the base, a patch or a probe changed | or unless `run.sh` did |
 
 The patches, probes, base, arms, cells, rounds, forecasts and rule are unchanged, and nothing measured could have informed a change.

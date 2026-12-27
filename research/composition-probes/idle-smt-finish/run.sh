@@ -4,6 +4,8 @@
 #   run.sh lifecycle            bench-direct-lifecycle-i9: ten workers, a 2 x 2 (about 55 minutes)
 #   run.sh smt                  bench-idle-smt-finish-i9: twenty threads on ten cores (about 25 minutes)
 #   run.sh GRID validate        builds, scorer and protocol tests; no timing is read
+#   run.sh GRID inputs          makes the five generated files as a run does and checks their digests; not part of
+#                               `validate`, because CI's tracer cannot tell what `ab gen` reads from git
 #   run.sh sources              prints the digest of every arm's src/, as registered in sources.sha256
 set -euo pipefail
 
@@ -29,7 +31,7 @@ case $grid in
   lifecycle) arms="base life t16 life_t16" ;;
   smt) arms="smt" ;;
   sources) arms="base life t16 life_t16 smt" ;;
-  *) echo "usage: run.sh lifecycle|smt [validate], or run.sh sources"; exit 2 ;;
+  *) echo "usage: run.sh lifecycle|smt [validate|inputs], or run.sh sources"; exit 2 ;;
 esac
 
 probe_of() { [ "$1" = smt ] && echo smt_finish || echo direct_lifecycle; } # ARM
@@ -40,7 +42,7 @@ for t in python3 cargo tar git objdump; do
   command -v "$t" > /dev/null || { echo "$t is not installed"; exit 1; }
 done
 # A commit counts as here only if its files can be read. Only a clone that is shallow already gets a shallow fetch.
-have() { git archive "$1" src tests examples README.md > /dev/null 2>&1; }
+have() { git -C "${2:-.}" archive "$1" src tests examples README.md > /dev/null 2>&1; } # COMMIT [TREE]
 need() {
   local depth=()
   have "$1" && return 0
@@ -84,7 +86,26 @@ for a in $arms; do
   stage "$a"
   grep -qxF "$(digest "$(dir "$a")")  $a" "$here/sources.sha256" ||
     { echo "src/ of $a is not the registered tree"; exit 1; }
+  have "$TEXT" "$(dir "$a")" || { echo "the staged tree of $a cannot read v0.5.22, so \`ab gen\` could not"; exit 1; }
 done
+
+tools() { # the base's own generators, into $B
+  B=$W/tools-$stamp
+  cargo build -q --locked --release --manifest-path "$(dir "${arms%% *}")/Cargo.toml" --target-dir "$B" \
+    --example ab --example windows --example cut
+}
+generated() { # DIR: the five made files, refused unless they are the registered ones
+  "$B/release/examples/ab" gen "$1" 16
+  (cd "$1" && grep -E ' (text|random|records|runs|pattern)[.]bz2$' "$here/corpora.sha256" | sha256sum -c)
+}
+if [ "$mode" = inputs ]; then
+  tools
+  rm -rf "$W/made"
+  mkdir "$W/made"
+  generated "$W/made"
+  rm -rf "$W/made"
+  exit 0
+fi
 
 exe() { echo "$W/build-$1-$2-$stamp/release/examples/$(probe_of "$1")"; } # ARM LAYOUT
 build() {
@@ -116,29 +137,14 @@ machine_code() { # the lifecycle arms change no kernel; the smt arms are one bin
   done
 }
 
-tools() { # the base's own generators, into $B
-  B=$W/tools-$stamp
-  cargo build -q --locked --release --manifest-path "$(dir "${arms%% *}")/Cargo.toml" --target-dir "$B" \
-    --example ab --example windows --example cut
-}
-generated() { # DIR: the five made files, refused unless they are the registered ones
-  "$B/release/examples/ab" gen "$1" 16
-  (cd "$1" && grep -E ' (text|random|records|runs|pattern)[.]bz2$' "$here/corpora.sha256" | sha256sum -c)
-}
-
 if [ "$mode" = validate ]; then
-  tools
-  rm -rf "$W/made"
-  mkdir "$W/made"
-  generated "$W/made"
-  rm -rf "$W/made"
   python3 -B -I "$here/score.py" --selftest
   machine_code
   python3 -B -I "$here/test_run.py" "$grid" "$W/bins-$grid.json" research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2
   echo "validate $grid: sources, builds, machine code, runner and scorer valid"
   exit 0
 fi
-[ "$mode" = run ] || { echo "usage: run.sh lifecycle|smt [validate]"; exit 2; }
+[ "$mode" = run ] || { echo "usage: run.sh lifecycle|smt [validate|inputs]"; exit 2; }
 
 [ -z "$(git status --porcelain --untracked-files=no)" ] || { echo "the checkout has local changes"; exit 1; }
 avail=$(awk '/MemAvailable/ {print $2}' /proc/meminfo)

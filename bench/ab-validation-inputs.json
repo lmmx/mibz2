@@ -29,27 +29,15 @@
   },
   "bench-direct-lifecycle-i9": {
    "paths": [
-    "bench/release-chain.toml",
-    "bench/release-decode-parallel",
-    "bench/release-decode-parallel-x4",
-    "bench/release-in-memory",
-    "bench/release-scaling",
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
-    "research/composition-probes/idle-smt-finish",
-    "research/cost-map/results/stage-pages-data.json"
+    "research/composition-probes/idle-smt-finish"
    ],
    "builds": true
   },
   "bench-idle-smt-finish-i9": {
    "paths": [
-    "bench/release-chain.toml",
-    "bench/release-decode-parallel",
-    "bench/release-decode-parallel-x4",
-    "bench/release-in-memory",
-    "bench/release-scaling",
     "research/composition-probes/a6b-aos6fp-ship-i9/corpora",
-    "research/composition-probes/idle-smt-finish",
-    "research/cost-map/results/stage-pages-data.json"
+    "research/composition-probes/idle-smt-finish"
    ],
    "builds": true
   },
