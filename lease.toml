@@ -11,4 +11,4 @@ question = "Formalize in Lean 4 (LeanBwt/FrontEnd/) the concrete executable bzip
 draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
 checkpoint = "research/lean-bzip2-frontend"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
-released = false
+released = true
