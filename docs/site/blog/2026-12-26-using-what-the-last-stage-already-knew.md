@@ -205,7 +205,7 @@ The first change is in only one of mibz2's ways of decoding. The streaming reade
 brings the same saving there has been tested and merged for a later release. It is not in 0.5.38, and nothing in this post measures it.
 
 *Update (27 December 2026).* That version is in [mibz2 0.5.39](https://github.com/lmmx/mibz2/releases/tag/v0.5.39). On the same workstation with one CPU a core, the
-streaming reader takes 0.935, 0.951 and 0.949 of 0.5.38's time on one Wikidata copy at one, two and four threads. From eight threads its
+streaming reader takes 0.935, 0.951 and 0.949 of 0.5.38's time on one Wikidata copy at one, two and four threads. At eight and ten threads its
 time is unchanged, because the one thread that reads the codes sets the pace.
 
 All three were found with the same question, asked at each boundary between stages: what did the last one know when it

@@ -10,11 +10,11 @@ All four RELEASING §5 runs ended with exit 0 on the i9-10900K at queue pin bb2c
 
 **Whole-output Wikidata x4, released tags** (`api_s`, twelve rounds, every CPU allowed): 10 threads **0.976 [0.959, 0.993]**, medians 124.5 against 126.2 ms, 6.74 GB/s; 20 threads 0.992 [0.964, 1.021]. One copy: **0.979 [0.969, 0.989]** at 10 and 0.995 [0.974, 1.017] at 20. #4111's own run had 0.992 [0.988, 0.995] on x4, inside this wider interval, so 2.4% is not evidence of more than that change gave there.
 
-**Release scaling** (`BzReader::parallel`) and **whole-output `decode_parallel`**, Wikidata x1, ten rounds each, one CPU a core up to 10 threads:
+**Release scaling** (`BzReader::parallel`) and **whole-output `decode_parallel`**, Wikidata x1, ten rounds each, one CPU a core up to 10 threads. Peak memory is the same paired geometric mean:
 
 | threads | reader, wall | reader, CPU | reader, peak memory | `decode_parallel`, the call (`api_s`) |
 |--:|---|---|--:|---|
-| 1 | **0.935 [0.930, 0.940]** | 0.935 [0.930, 0.941] | 1.06 | 1.021 [0.998, 1.045] |
+| 1 | **0.935 [0.930, 0.940]** | 0.935 [0.930, 0.941] | 1.05 | 1.021 [0.998, 1.045] |
 | 2 | **0.951 [0.941, 0.961]** | 0.938 [0.931, 0.945] | 1.04 | **0.960 [0.931, 0.989]** |
 | 4 | **0.949 [0.920, 0.979]** | 0.940 [0.934, 0.946] | 1.07 | **0.949 [0.923, 0.975]** |
 | 8 | 0.998 [0.985, 1.011] | 0.947 [0.937, 0.957] | 1.06 | 0.996 [0.977, 1.015] |
@@ -27,10 +27,10 @@ All four RELEASING §5 runs ended with exit 0 on the i9-10900K at queue pin bb2c
 - **Clock modes** (`clock_modes.py analyze`, reader): at 16 and 20 threads each release has one and two slow samples; same-mode pairs give 1.031 [1.001, 1.062] and 1.029 [0.998, 1.060] of 0.5.38's time, so the reader may be slightly slower there. At 1 thread the tool puts every 0.5.38 sample in one mode and every 0.5.39 sample in the other, which is the 6.5% step itself: CPU time falls by as much.
 - The reader's steps at 1, 2 and 4 threads clear the §5b bar, so the attribution ledger gains one row, naming #4027.
 
-**In-memory reader:** x4 lent at 10 pinned threads runs at 7.89 GB/s, against 7.76 in 0.5.38's record, from separate runs. "Which API should I use?" now quotes 0.5.39's leads over the streaming reader on one copy: 44%, 9% and 10% at 1, 2 and 4 threads (38%, 8% and 10% before).
+**In-memory reader:** on x4 at 10 pinned threads its two variants moved in opposite directions from 0.5.38's record. Lent runs at 7.89 GB/s against 7.76. **The plain variant (`read`) is about 5% lower, 6.84 against 7.21 GB/s,** while the streaming reader held at 6.03 in both runs; its saving over that reader, paired within each run, falls from 16.3% [15.3, 17.4] to 12.1% [11.3, 12.9]. The two releases' figures come from separate runs and no paired comparison of them exists for this reader, so this is a possible regression, neither shown nor ruled out. "Which API should I use?" now quotes 0.5.39's leads over the streaming reader on one copy: 44%, 9% and 10% at 1, 2 and 4 threads (38%, 8% and 10% before).
 
 **Pages:** the Pass 1 and move-to-front pages and the 26 December post say that the readers have the new front since 0.5.39. The CHANGELOG gains one line with the released-tag figures.
 
-Open: the live History page check after the site rebuild, and the claim close.
+Open: the plain in-memory reader on x4 at 10 threads, above; the live History page check after the site rebuild, and the claim close.
 
 incidents: none
