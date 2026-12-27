@@ -13,6 +13,7 @@ validate-bench-direct-lifecycle-i9:
 
 # The high-thread-count question: 8 or 10 finishers on the idle second CPUs, pinned and not, against
 # decode_parallel at 20 threads, with affinity and contention controls. Never a ten-worker result. expect=35m.
+# Not queued: on 27 December the owner chose the ten-worker test only, because this one's forecast lies below its own bar.
 #   just submit bench-idle-smt-finish-i9
 bench-idle-smt-finish-i9:
     bash research/composition-probes/idle-smt-finish/run.sh smt

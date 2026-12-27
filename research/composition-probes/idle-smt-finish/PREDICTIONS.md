@@ -3,6 +3,7 @@
 Written on 26 December 2026, before any i9 measurement of any arm. Revised twice the same evening, still before any: once
 #4104's run had returned, and once five more branches on the second question had been read.
 [What changed](#what-changed-and-when) is at the end. Neither run is queued. Each gets one attempt after independent review and Louis's go-ahead.
+On 27 December Louis approved run 1 only, to follow H81's merge, a fresh registration on it and a fresh review. Run 2's forecast lies below its own bar and it stays unqueued.
 
 | recipe | question | expected |
 |---|---|--:|

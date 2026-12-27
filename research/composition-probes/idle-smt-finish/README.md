@@ -61,7 +61,7 @@ left for the decoders. And the comment on `attempt_with` describes the old order
 ## Running them
 
     just submit bench-direct-lifecycle-i9
-    just submit bench-idle-smt-finish-i9
+    just submit bench-idle-smt-finish-i9   # not approved: the owner chose the ten-worker test only, 27 December
 
 One attempt each, only after an independent review of the exact head and Louis's go-ahead.
 `validate-bench-…` builds every arm and tests the runner and the scorer, without reading a time.
