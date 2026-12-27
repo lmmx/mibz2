@@ -1,0 +1,14 @@
+id = "explore--decoder-completeness-audit"
+holder = "codex"
+instance = "7c416badf432d3bb"
+session = "876e4f8bf725"
+claimed_at = "2026-12-27T09:42:33+00:00"
+expires = "2026-12-27T13:42:33+00:00"
+owned_paths = ["research/explorations/decoder-completeness-audit/"]
+mechanisms = ["decoder-interface-separators"]
+programmes = ["explore"]
+question = "Which theorem interfaces separate the shipped eight-stage routes from a bitstream correctness proof? Independent mathematical audit and executable separating fixtures, no production changes."
+draws_on = ["research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
+checkpoint = "research/decoder-completeness-audit"
+base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
+released = false
