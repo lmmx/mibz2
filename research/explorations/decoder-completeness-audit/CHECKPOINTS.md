@@ -181,3 +181,177 @@ LEAN
 lean "$dir/probe.lean"
 )
 ```
+
+## Published reference modules
+
+The following are independent snapshots, with paths relative to
+`research/lean-bwt/LeanBwt`. Rebuild by immutable object ID. These commands
+do not check out the reference branches. GNU cp is used for temporary links.
+The second command includes the whole baseline replay.
+
+```sh
+git fetch --no-tags origin \
+  5ce36cdb1ccc39c189e7a67f42c7017cbae58cb3 \
+  64f260b81a161444820f1802925fd99bb52ee293 \
+  41cb75bd7d8f63d2d8b937ee30c6f0a884a27f7c \
+  3b112f47b49053dbc5f8f5ce4bb8f034e5c7f2e0 \
+  3b48363b95d29ebe8f919c649c2fbd8a594a7aff \
+  2799b783390d6c1f68a1dd2d522e93f289b82487 \
+  e52952eb1e1797b7f48c4639b8db3431db8af052
+research/explorations/decoder-completeness-audit/run.sh --published
+```
+
+[The replay](published.sh) uses the first backend SHA for Error and Rle1,
+the second for Crc32, then checks those bodies against the third and imports
+the additional modules. It builds the other tranches from their individual
+commits into a fresh tree. This checks that the cited definitions coexist.
+It does not use the changed umbrella import lists, run other agents' scripts
+or imply a merged reference decoder. It also exercises the [range API](ranges.rs).
+
+### Parallel placement and recovery
+
+[d528ad82](https://github.com/lmmx/mibz2/tree/d528ad82a3840d7a1bf54d73beffef7035e1ac0d/research/lean-bwt/LeanBwt/Parallel)
+and [e52952eb](https://github.com/lmmx/mibz2/tree/e52952eb1e1797b7f48c4639b8db3431db8af052/research/explorations/lean-bzip2-parallel-placement)
+differ only by the write-up. [ParallelCheck.lean](ParallelCheck.lean) imports the latter.
+
+* **A quantifier matters.** SpeculativeRecovery.lean:503–507 defines
+  `SpecPool.IsCompleteFor` for *every* successful parse at every bit and
+  every level, not just the level reached by a real header. There is only
+  one `results bit`, and its record includes level. `Audit.Parallel.level_unique`
+  proves two successful levels there must be equal. On the published
+  `concatFpStream`, the toy oracle succeeds at bit 32 at levels 1 and 2.
+  `accepted_but_never_complete` proves both that the published pool accepts
+  and that **no** pool satisfies that premise. On a real one-byte block
+  Rust decode_blocks returns 41 and end 208 at both levels. This limits
+  `complete_pool_accepts_without_fallback`. It leaves the soundness of
+  `walkChain_accepted_eq_seq`, `walkChain_fellBack_prefix` and
+  `streamFallback_eq_seqDecodePrefix` intact. Those are useful results
+  even with missing or extra candidates. Coverage of every magic by
+  `blockMagicsParallel_eq_reference` does not imply applicable results.
+* **Placement.** Placement.lean:266–309 observes end bit, level and
+  checksum, without using `BlockPlan.len`. On the same correctly decoded
+  one-byte toy block, `blind_length` checks lengths one and zero both
+  pass. Rust valid also leaves length to plan, Pool::take and finish.
+  `deferred_placement_any_order_eq_concat` and `runEpochs_eq_concat`
+  prove useful list writes and growth results. The direct theorem in
+  EndToEnd.lean:102–125 takes truthful per-item results, gate success,
+  the permutation of exact prefix writes, capacity and the output relation
+  as hypotheses for every accepted attempt. It still needs the connection
+  from plans to the actual write trace. The page theorem sums lengths and
+  proves page-local bounds. `page_alias` gives two identical (0,0,1)
+  pieces for two bytes, one unit page. Reuse requires a consumer watermark.
+* **Oracle and schedule.** `BlockOracle` only requires progress, bounds
+  and matching magic. The abstract sequential and parallel functions can
+  agree using a toy checksum or even an oracle that rejects every item.
+  EndToEnd.lean:132 reduces supplied indexed outcomes in any completion
+  order to `seqOutcomes` of those outcomes. No oracle occurs there.
+  `drainReady_any_perm_eq_seq` and `drainReader_to_completion_eq` give
+  ordering and read conservation. Still prove outcome generation, progress,
+  and that the actual reader reaches the completion hypothesis. The route
+  theorem in lines 36–58 uses ordinary `elimToPrefix` on `ofColumn`.
+* **Ranges.** The header of OrderedOutput.lean advertises
+  `scan_decode_blocks_eq_seqDecode`. There is no such declaration.
+  At 1153 `decodeBlocksRange_single_span` assumes a successful oracle
+  parse and exactly matching span. No scan partition is constructed.
+  Errors in lines 1126–1149 drop the relative block index. On empty data
+  at [0,1), Lean gives Truncated with no block, Rust Some(0) at bit 0.
+  With late-bad at [32,384) Rust gives Some(1) at bit 208, leaving 41
+  after an initial cc. Starting at bit 208 gives Some(0) and just cc.
+  With end bit 207 for the good first block Rust reports RangeOvershoot.
+  Asking for [208,209) at its footer gives a successful stream-end record
+  with end 288. The Lean result also omits this end and footer metadata.
+
+### Cells, lanes and cooperative inversion
+
+[2799b783](https://github.com/lmmx/mibz2/tree/2799b783390d6c1f68a1dd2d522e93f289b82487/research/lean-bwt/LeanBwt/CellsLanes)
+proves general doubling and cycle assembly, even for a final partial lap.
+[Audit.stitched](CellsCheck.lean) composes
+`repeatDoubling_cycleSegWords_eq_walkWords` with this audit's `band` and
+`open_read`. It derives the retained permutation and nonempty words from
+the auxiliary equations and scatter. For **any** anchor set containing
+the retained mark, the ideal stitched and repeated result is the n-byte
+walk. This also handles columns outside the BWT image.
+
+* OpenLanes.lean:917 takes correct per-anchor segment contents as `hseg`.
+  It builds the order of segments on the cycle mathematically. Its
+  application still requires the log, link traversal, permutation and tail
+  construction. At 989 `openLanesPipeline_bwt` uses an original prefix
+  and requires the original primary below its width. At the shipped
+  256-retained-row threshold, take B^16 A C^16 … P^16 Q^14 0^17
+  (final character ASCII zero), primary 271. `Audit.lane_mark` computes
+  n=272, m=256, mark=255. This is minimal for m≥256 with *any* skipped
+  row at threshold 16, since suppressing a maximal run removes at least
+  16. [routes.py](routes.py) verifies all 272 distinct rotations, exact
+  last column and primary, full output via libbz2, Rust and both direct
+  Open variants, end bit 701. The trace identifies Open, without a claim
+  about a specific internal lane path.
+* CellsSlp.lean:493 commutes one step with a WordIET, assuming even
+  inactive nodes are well formed. `lazyStep_eq_eagerStep` materialises
+  a state. `runCopyQueue_eq_target` needs ready bytes, matching sources
+  in schedule order and coverage. At CoopAndDispatch.lean:436 the
+  telescoping bucket result also needs the actual local scatter equation
+  `hwrites`. The cooperative cycle theorem is substantial. The dispatcher
+  at 728 still assumes `EngineFastPaths.Sound` for every fast success.
+  `Audit.wrong_success` shows how a one-byte wrong success bypasses fallback.
+
+### Frontend, routes and backend
+
+The frontend [3b112f47](https://github.com/lmmx/mibz2/tree/3b112f47b49053dbc5f8f5ce4bb8f034e5c7f2e0/research/lean-bwt/LeanBwt/FrontEnd),
+routes [3b48363b](https://github.com/lmmx/mibz2/tree/3b48363b95d29ebe8f919c649c2fbd8a594a7aff/research/lean-bwt/LeanBwt/Routes)
+and backend [41cb75bd](https://github.com/lmmx/mibz2/tree/41cb75bd7d8f63d2d8b937ee30c6f0a884a27f7c/research/lean-bwt/LeanBwt/BackEnd)
+all built without modification. The last includes the earlier CRC
+[64f260b8](https://github.com/lmmx/mibz2/blob/64f260b81a161444820f1802925fd99bb52ee293/research/lean-bwt/LeanBwt/BackEnd/Crc32.lean).
+
+**Successful block.** [FrontCheck.lean](FrontCheck.lean) imports all three.
+`decodeBlockToBwtInput_spec` is real evidence starting at compressed
+**item bits**. It proves a strictly ordered 1–256 byte alphabet, a valid
+primary, column bound, exact cap-127 expansion and counts, maximality
+modulo splits and an upper cursor bound. Its BWT round trip additionally
+assumes the output is exactly the BWT pair for a supplied text. The
+front and back error types are different. The frontend returns an
+absolute end, the backend wants consumed bits. The two UInt8 linear
+order instances in Routes and BackEnd agree by `Audit.Items.orders`.
+`Audit.Items.routed` proves every abstract shipped route on a frontend
+success followed by the backend finish gives exactly `decodeBlockFull`.
+This includes fallback, nonimage columns, RLE failure and CRC mismatch.
+
+**Model boundaries.** Routes/Dispatch.lean:294–327 packages a proof of
+`SoundCandidate` with each `VerifiedAttempt`. The pass-one example uses
+`canonicalWiredGraph`, with first return and words built into its definition.
+`all_shipped_routes_eq_refCheckedInvert` at 396 is a theorem about such
+values. It does not derive a proof for an arbitrary successful Rust
+attempt. `runOpenEmitter_sound` requires a representing graph and emitter
+validity. BackEnd/Stream.lean:336 still takes a body parser. Its
+`decodeBlockRange_append` composes supplied positioned blocks, without
+deriving those positions. `decodeBlockFull_encodeBlock` allows the
+pre-BWT length up to maxBlockLen + 10, a primary check margin. An
+accepted frontend column must satisfy the stricter maxBlockLen.
+
+**Observable differences in malformed cases.** These are separations
+between definitions, with no claim that a checked Lean proposition is false.
+
+| Small input | Observed difference | Cause |
+|---|---|---|
+| First 15 bytes of random-flag, `425a683131415926535981b02d8b80` | Rust and FrontEnd give Randomised. BackEnd gives Truncated for *every* body parser. | Bit 112 is available. Rust block.rs:572–576 checks it immediately. BackEnd/Stream.lean:249–262 matches the 24-bit primary too before testing it. This is the first byte containing that flag. |
+| First 20 bytes of the one-H stream, `425a6831314159265359a379dd84000000040000` | Rust gives Truncated. FrontEnd gives NoSymbols. | The group bitmap ends at 153. The selected group ends at 169, beyond bit 160. Missing bits read as zero. On NoSymbols, BlockFrontEnd.lean:389–392 reports 153 and loses the overrun. Twenty is the first byte count covering 153. |
+| Header parser called with first=false at exact EOF | FrontEnd reports TrailingData. BackEnd returns a normal stop. | Check for EOF before invoking the former, as the parallel model does. This helper difference is not a disagreement of two whole decoders. |
+
+For the first two rows the Rust block/bit is (0,32). Direct libbz2
+returns −7 on both. `Audit.Items.F.lost_overrun` and
+`Audit.Items.truncated_flag` check the actual model results.
+The `overran` and cursor proofs for the bit reader by themselves cannot
+determine which errors mask one another in the composed parser.
+
+**CRC.** Crc32.lean proves list-update equivalence with the bit recurrence,
+including `crcUpdateSliced_eq_bitwise`, `clmulUpdate_eq_bitwise`, and
+`combineCrcs_append`. These are mathematical algorithm equalities.
+[CrcCheck.lean](CrcCheck.lean) proves the byte and list update agree with
+the older Decoder, then `Audit.Backend.consume` and `stream` compose
+RLE and checksum results. The five-byte equality from the baseline also
+holds for the new CRC. `distant_swap` proves a distinct limitation.
+Swapping the two ends of **any** 33-block checksum list preserves the
+combined value, because the rotations differ by 32. With A, 31 copies
+of C, B as separate one-byte blocks, both orders give 7a8ecfc3.
+With 30 copies the footers are ffffffff and 741d4a4a. Rust, Python and
+direct libbz2 agree on full bytes for all four streams. Stream order
+has to be proved through the block chain and placement.

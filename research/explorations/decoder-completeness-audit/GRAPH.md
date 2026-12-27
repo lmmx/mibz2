@@ -277,8 +277,24 @@ add a BZh level lemma to FRAME, byte-level scalar, plan and list-buffer
 equivalence to RLE and a left inverse for one RLE encoder to ROUNDTRIP.
 Audit.Backend.agree connects this RLE definition to the sibling model.
 Audit.Backend.exact_requests supplies the missing exact sum condition for
-PLACE in the abstract chunk model. The checkpoint has no full grammar,
-schedule, physical destination or Rust refinement.
+PLACE in the abstract chunk model. This first checkpoint has no full
+grammar, schedule, physical destination or Rust refinement.
+
+The later [reference snapshots](CHECKPOINTS.md#published-reference-modules)
+change the mathematical status of several rows. Use the following
+overlay in addition to the baseline ledger.
+
+| Edge | Additional checked evidence | Remaining implication |
+|---|---|---|
+| BITS → HUFF → COLUMN | FrontEnd.decodeBlockToBwtInput_spec, decodeRootLut1_eq_decodeSlow, packMultiEntry_eq_decodeSlowMany, decodeCoalescedRun_eq_decodeGroupsRef, symBuf_pushNonEob_toSyms | Entire accepted table domain, exact cursor and precedence on error, fast reader to parser and Rust. The bitmap error is a counterexample to exact agreement. |
+| BANDS → CHASE | CellsLanes.repeatDoubling_cycleSegWords_eq_walkWords and Audit.stitched on arbitrary retained ranks | Realise the graph and the anchor segments. |
+| OPEN, OTHER → INVERSE | Routes.walkPlain_eq_refCheckedInvert, walkBack_eq_walkPlain, runOpenEmitter_sound, all_shipped_routes_eq_refCheckedInvert, CellsLanes.cooperative_eq_walk and cellsStep_commutes_wordIET | Establish VerifiedAttempt or EngineFastPaths.Sound for all actual successes. |
+| COLUMN → INVERSE → RLE → BLOCK | Audit.Items.routed, BackEnd.finishBlockInPlaceTiled_eq, crcUpdateSliced_eq_bitwise, Audit.Backend.consume and stream | Recover the right body, bounds, cursor, error payload and stored checksum. |
+| CHAIN → SPEC | BackEnd.decodeStreams with parser parameter, Parallel.blockMagicsParallel_eq_reference, walkChainAux_sound and streamFallback_eq_seqDecodePrefix | Instantiate a compatible oracle, resolve flag precedence, prove chain-local completeness or rely on retry. |
+| SPEC → PLACE → PARALLEL | Parallel.contiguousValid_sound, deferred_placement_any_order_eq_concat, runEpochs_eq_concat, drainReady_any_perm_eq_seq, drainReader_to_completion_eq | Prove actual accepted plans have exact lengths and writes. Produce the indexed outcomes and prove progress. |
+
+None of these later theorems claims a simulation of deployed Rust in
+its type. They cannot be aggregated just by matching similar names.
 
 ## A second checked path, outside the stage pages
 

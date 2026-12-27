@@ -55,4 +55,7 @@ for f in Error Rle1; do
     git show "$pin:research/lean-bwt/$m.lean" >"$dir/$m.lean"
     lean -DwarningAsError=true -R "$dir" -o "$dir/$m.olean" "$dir/$m.lean"
 done
-lean -DwarningAsError=true "$here/BackendCheck.lean"
+lean -DwarningAsError=true -R "$here" -o "$dir/BackendCheck.olean" "$here/BackendCheck.lean"
+if [[ ${1:-} == --published ]]; then
+    "$here/published.sh" "$dir" "$2"
+fi

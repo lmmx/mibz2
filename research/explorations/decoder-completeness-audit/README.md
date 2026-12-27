@@ -34,8 +34,12 @@ The first [concurrent backend checkpoint](CHECKPOINTS.md#backend-published-at-10
 strengthens RLE1. The [independent checks](BackendCheck.lean) confirm
 agreement with the older model and prove exactly when an entire schedule
 of requested chunk lengths can be filled. Its encoder round trip allows
-a different run split from bzip2 1.0.8. Replay with backend.sh after the
-pinned fetch in CHECKPOINTS.md.
+a different run split from bzip2 1.0.8. The later [checkpoint audit](CHECKPOINTS.md#published-reference-modules)
+gives credit for real parsing, inversion, backend and placement theorems.
+It also checks two different malformed-input disagreements, a completeness
+condition impossible on the authors’ own passing witness, and a genuine
+column whose original primary cannot index the retained graph. Follow
+the pinned fetch instructions there and run `run.sh --published`.
 
 ## Reproduce
 
@@ -102,7 +106,7 @@ The next two columns use each kernel's trace flag, set on Open success.
 They describe these direct calls only. For example, BA would miss the
 symbol gate, and forcing Open directly still returns AB. On all 642 small
 pairs normal Open declined, its fallback succeeded and forced Open succeeded.
-Both variants reached Open for mark-17, reverse-35, straddle and skip.
+Both variants reached Open for mark-17, reverse-35, lanes-272, straddle and skip.
 EOB as symbol 50 or 51 gave end bit 306 or 309 respectively.
 
 [Prefix checks](prefixes.py) compare all 269 byte prefixes of seven

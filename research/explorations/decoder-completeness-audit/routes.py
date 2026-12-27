@@ -4,8 +4,8 @@ from itertools import product
 import subprocess
 import sys
 
-from cases import block, crc, grammar_cases, lib, psi, rust, stream, walk
-from model import retained, unrle
+from cases import block, crc, first_stream, grammar_cases, lib, psi, rust, stream, walk
+from model import bwt, retained, unrle
 
 
 def trace(probe, L, o, selectors=None):
@@ -65,6 +65,16 @@ def check(probe, api):
         if plain is not None:
             assert lib(data) == plain == rust(api, "serial", data)
         print(name, *row, sep="\t")
+    # Smallest n with a skipped row and at least 256 survivors at limit 16.
+    L = b"B" * 16 + b"A" + b"".join(bytes([c]) * 16 for c in range(67, 81)) + b"Q" * 14 + b"0" * 17
+    raw = walk(L, 271)
+    assert len(L) == 272 and retained(L, 271) == [*range(255), 271]
+    rotations = sorted(raw[j:] + raw[:j] for j in range(len(raw)))
+    assert bwt(raw) == L and len(set(rotations)) == 272 and rotations.index(raw) == 271
+    data, plain, row = trace(probe, L, 271)
+    assert row[5] == "true" and first_stream(data) == lib(data) == plain == raw
+    assert rust(api, "serial", data) == rust(api, "parallel", data) == raw
+    print("lanes-272", *row, sep="\t")
     grammar = dict(grammar_cases())
     for name, L, end in [
         ("delta-loop", b"A", 212),

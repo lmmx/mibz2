@@ -61,3 +61,7 @@ if seen != names or len(set(names)) != len(names):
     raise SystemExit(f"Check ledger output and names: {set(names) ^ set(seen)}")
 print(f"Checked {len(names)} declarations and their axiom dependencies")
 PYTHON
+if [[ ${1:-} == --published ]]; then
+    cd "$root"
+    "$here/backend.sh" --published "$scratch"
+fi
