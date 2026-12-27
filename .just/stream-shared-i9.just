@@ -1,5 +1,5 @@
-# BzReader::parallel with the whole-block pool on shared cores only, and the stream decoder started before
-# the verdict (investigation decoder-composition--stream-source-pool), against its merge base on the
+# BzReader::parallel with the whole-block pool on shared cores only, and text given back after
+# 4 KiB (investigation decoder-composition--stream-source-pool), against its merge base on the
 # release-scaling contract, then the inputs and counts that contract lacks (expect=110m).
 #   just submit bench-stream-shared-i9
 bench-stream-shared-i9:

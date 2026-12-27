@@ -313,10 +313,13 @@ impl Shared {
             if buf.len() < len + chunk {
                 buf.resize(len + chunk, 0);
             }
+            // (until the verdict, the head alone: an input given back is read again from here, so more
+            // would delay it by the time to read and copy it)
+            let ask = if told { chunk } else { chunk.min(predict::HEAD) };
             let n = match catch_unwind(AssertUnwindSafe(|| {
                 // (nothing after a whole chunk may be a pause, as within one: ask again)
-                match crate::read::read_full(&mut r, &mut buf[len..len + chunk]) {
-                    Ok(0) if filled => crate::read::read_full(&mut r, &mut buf[len..len + chunk]),
+                match crate::read::read_full(&mut r, &mut buf[len..len + ask]) {
+                    Ok(0) if filled => crate::read::read_full(&mut r, &mut buf[len..len + ask]),
                     n => n,
                 }
             })) {
@@ -329,7 +332,7 @@ impl Shared {
             len += n;
             // (a source that gives nothing once may give more, and what it gave is not kept waiting)
             let last = n == 0;
-            filled = n == chunk;
+            filled = n == ask;
             if !told {
                 if len < predict::HEAD && !last {
                     continue;
@@ -343,6 +346,9 @@ impl Shared {
                     drop(st);
                     self.caller_cv.notify_all();
                     return;
+                }
+                if !last {
+                    continue;
                 }
             }
             let passing = self.lock().passing;
@@ -791,12 +797,11 @@ impl StreamPool {
 
     /// The stream decoder's own reader, built as `BzReader::parallel_with` builds it, if the first
     /// header read says it is to have the whole input. So such an input is decoded by the threads, and
-    /// through the buffers, that it was without the pool, once the feeder's first chunk is read.
+    /// through the buffers, that it was without the pool, once the head of the input is read.
     fn whole(&mut self) -> Option<Par> {
         let threads = self.shared.hand_over?;
-        // (started before the verdict: its threads take about as long to start as the first chunk
-        // to read, which a short input given back would otherwise wait for twice over. An input
-        // that suits the pool drops it unused)
+        // (started before the verdict, so that an input given back does not wait for its threads. An
+        // input that suits the pool drops it unused)
         let slots = SLOTS_PER_THREAD * threads.max(1);
         let dec = StreamDecoder::new(threads, slots, self.k);
         let mut st = self.shared.lock();

@@ -1,15 +1,28 @@
-# The whole-block pool on shared cores only, with today's decoder started before the verdict
+# The whole-block pool on shared cores only, with text given back after 4 KiB
 
 27 December 2026. `bench-stream-placement-i9` returned `PARTIAL all` with the contract `VALID FAIL` (`frontier/deltas/2026-12-25-stream-placement-readback.md`). On shared cores every count passed. The contract failed on one text file of 16 MB, 4.6% slower at 8 and 10 threads,
 a fixed cost of about 0.9 ms. That verdict stands. Louis asked on 27 December for the loss to be repaired and a new reviewed test registered, and for no repeated attempts to chase a pass.
 
 ## What is new
 
-1. **Today's decoder starts first.** Text is given back to the stream decoder once the first header is read. In the last build that decoder's threads were only started then. Now `StreamPool::whole` starts them before it waits for the verdict. An input that suits the pool drops them unused.
+1. **Text goes back after 4 KiB.** Whether the pool suits an input is judged from its first 4 KiB, but the feeder read 1 MiB before judging. Text then waited for that read, and its bytes were copied twice. The feeder now reads the 4 KiB alone, judges, and only then reads on.
+   Today's decoder is also started before the verdict instead of after it. An input that suits the pool drops it unused.
 2. **Shared cores only.** One CPU a core, where 8 threads failed, keeps the stream decoder, as the last registration's outcome requires. That is release scaling's placement up to 10 threads, so **no gain there is expected at 1 to 10 threads**.
 3. **A pause after a whole chunk is not the end.** `Par::new` asks once more when a source gives nothing just after a 4 MiB chunk was filled, as the pool's feeder does. Giving text back had moved where such a pause ended the input early. This applies to every parallel reader.
 
-**What the repair rests on.** On a 4-CPU VM, one text file at 10 threads, 1,200 paired rounds, trimmed means: the last build +0.68 ms [+0.37, +1.01] over today's reader, this mechanism +0.05 [-0.28, +0.39], and -0.52 [-0.81, -0.22] between them. A VM result, not an i9 one.
+**What the repair rests on.** Stamps inside the process, on a 4-CPU VM, the contract's text file at 10 threads, 250 runs of each, medians: when today's decoder is handed its first input after the reader is made.
+
+| build | first input |
+|---|---|
+| today's reader | 2.56 ms |
+| the last i9 build | 3.46 ms (+0.90, as on the i9) |
+| its decoder started early, 1 MiB read as before | 3.34 ms (+0.78) |
+| 4 KiB read, decoder started late | 2.88 ms (+0.32) |
+| **4 KiB read, decoder started early (this build)** | **2.65 ms (+0.09)** |
+
+On Wikidata x1 (90 runs) all four take 102.3 to 102.7 ms in whole, against 114.2 for today's reader, but the early start delays the first block there from about 2.4 to 6.7 ms; today's reader gives it at 3.9.
+
+**A correction.** The last readback said the late start of the threads was the cost, and the first read was not. That is wrong: it is mostly the first read. It rested on whole decodes timed on this VM, where one command timed against itself has since read 0.60 ms apart [0.16, 1.08] over 645 pairs, so those timings cannot tell such builds apart. No end-to-end timing of this build on text is claimed here; that is what the run is for.
 
 **The base has moved.** Master now has #4027, whose front writes the ranks, so ratios are not comparable with earlier runs' and no gain is added to another's.
 
@@ -34,7 +47,7 @@ The builds and every input come first, and a wrong input or an uncounted event s
 
 **Reported, not judged:** CPU, peak RSS, the share of thread time with the core's other thread halted, and any decode 20 ms and 15% over its cell's median.
 
-**Not covered.** Machines of 8 cores or more other than the i9 take the pool on shared cores without having been measured. The cost of the unused threads is inside the primaries' figures, not timed apart.
+**Not covered.** Machines of 8 cores or more other than the i9 take the pool on shared cores without having been measured. The unused threads' cost is inside the primaries' figures, not timed apart, and the time to the first block is not measured.
 
 **Predictions.** x1 0.80 at 8, 10 and 20, 0.81 at 12, 0.77 at 16 (each give or take 0.06); x4 0.76 to 0.83; distinct 0.77 to 0.84. `text-x1` 1.01 at every count (0.98 to 1.03); `text-x8` 1.01 (0.98 to 1.03). `mixed` 0.92 to 0.99.
 The contract: x1 level at 1 to 10; 0.93 at 12, 0.88 at 16, 0.91 at 20 (each give or take 0.05); text 1.00 to 1.03 at 12, 16 and 20.
