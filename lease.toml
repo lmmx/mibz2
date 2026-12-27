@@ -11,4 +11,4 @@ question = "Formalize in Lean 4 (LeanBwt/CellsLanes/) the concrete executable se
 draws_on = ["research/lean-bwt/LeanBwt/BWT.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/FirstReturn.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/IET.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Elimination.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "research/lean-bwt/LeanBwt/Inversion.lean@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/cells.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/cells_lazy.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/open/lanes.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae", "src/coop.rs@b1ae85b5fc506e857441ca9871f6a59bf9b482ae"]
 checkpoint = "research/lean-bzip2-cells-lanes-coop"
 base = "b1ae85b5fc506e857441ca9871f6a59bf9b482ae"
-released = false
+released = true
