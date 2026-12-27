@@ -58,6 +58,8 @@ factor of two. One batch would not settle the last (+-0.9 to 1.3%). About 12 s a
 4. If both pass, `j` is taken only if it is faster than `j1` by rule 1. Otherwise `j1`.
 5. If `j` against stock is 0.947 or more, less than half of the modelled saving arrived. The verdict stands as it is, but the model then ranks no further front end until the gap is explained.
 
+**Rule 2 may well decide it.** On `text` at ten workers the memory held by the process was 7% above shipped for `j` and 1% for `j1` (medians of five runs on another machine; the peak of live bytes: 2.5% above and 0.2% below). The limit stays where it is.
+
 One attempt. A PASS opens a production pull request, which has the normal gates and its own unsafe review. It merges nothing.
 
 ## Not covered

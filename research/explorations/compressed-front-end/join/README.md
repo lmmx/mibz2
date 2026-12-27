@@ -84,6 +84,8 @@ KB a block; that is inside the front's price below and was not priced apart.
 
 ## Results
 
+**This section is of the first frozen candidate, before the repair**, except where it says otherwise; for the trees as they are now see "The independent check".
+
 Run on a shared virtual machine that is not the target, on trees `4c1f45b8…` (J) and `64c70275…` (J1). The final trees, `49d86c4a…` and
 `1cf773be…` in `patches/digests.json`, have one statement more, against a warning where the feature `front-ranks` is off. It makes no code: the
 release programs of both pairs of trees have the same machine code, byte for byte, and differ in line numbers.
@@ -106,7 +108,7 @@ are then sound, and it fails if they do not decode. (An earlier script there, `w
 stopped at 280 s; run again without that limit it passed. Integration tests (`--tests`): the 27 programs give 93 passed, 0 failed, 2 ignored on J and on stock.
 `cargo test --test '*'` was not used: one test there needs a feature that is off.
 
-**Own tests**: 21, all pass. `tests/faults.py` plants 14 faults: 13 fail the test that is meant for them and
+**Own tests**: 24 since the check, all pass. `tests/faults.py` plants 21 faults: 20 fail the test that is meant for them and
 one (the rest of a claim dropped) makes the pool wait for ever, as it should. A
 fault that no test sees: a block that a lane has read is read again by the shipped reader. Output stays right and work is lost; only the counts show it.
 
@@ -126,7 +128,7 @@ that stays inside a buffer.
 With ten workers Wikidata has 106 pairs and 21 alone (it varies from run to run). What the constructor reads was the same as the shipped front's for every block that the
 dense front took, 100 made blocks and 155 blocks of 300 damaged files among them.
 
-**Memory**, most bytes allocated at once beside the input, five runs each (one worker: one run), stock against J:
+**Memory before the repair**, most bytes allocated at once beside the input, five runs each (one worker: one run), stock against J:
 
 | file | 1 worker | 4 workers | 10 workers |
 |---|---|---|---|
@@ -171,3 +173,115 @@ The forecast for 73+75 was 1,400 (1,370 to 1,490). For h06 it was a mean of 1,29
   was at hand: the way without lanes was compiled with the feature `front-ranks` off and with `--cfg miri`, not for Windows, macOS or ARM.
 - Assembly bodies were read against their invariants, run against closed pages and under the memory checker, not proved.
 - The memory rule: see "The independent check".
+
+## The independent check
+
+Four parts attacked the first frozen candidate (`e9e3449fb32b…`; its patches are kept in `patches/rc1`): unsafe code, malformed input, prices, and the other branch's changes on top. No wrong output, wrong error, memory fault, hang
+or deadlock was found. Everything below was seen again on the frozen trees, or in their source where it says "by reading", before it was mended. **The figures here are counts and model prices. None is a time.**
+
+| tree | digest | |
+|---|---|---|
+| `j` | `d2d9c1122e59…` | two lanes; `patches/j.patch` |
+| `j1` | `a7224439067d…` | one lane; `patches/j1.patch` |
+| `jb`, `jl` | `a00b00d48272…`, `475e7ab314f2…` | `j` on b2v9, `j` on LB64 |
+
+### Found and mended
+
+| finding | seen again | mended | test that fails without it |
+|---|---|---|---|
+| Two versions of the crate in one program do not build with `lto = "fat"`; one version from two sources does not link with any | 4 of 6 programs fail on the frozen tree, none on stock | names and labels of the loops come from a static of the build | `tests/two_copies.py` |
+| Does not build on Rust 1.80, where shipped does | 16 errors | `avx` named beside `avx2` (17 lines, in the sources before this repair began); with and without it 1.99 gives the same machine code | `tests/oldest.sh`, both profiles |
+| A claim passes over whatever lies between two full blocks: 30 large blocks for one worker while the others wait, in a model of the order 1.9 times shipped and more | 30 in each claim on a file made for it | a claim ends at the first block that is neither full nor the free tiny one: three blocks at most. Wikidata loses one pair of 117 | `a_claim_ends_at_a_block_for_others`, `a_file_with_blocks_for_others_between_the_pairs`; `tests/order.py --check` |
+| Tiny blocks that hold much go uncounted: 47% more memory on a file made for it | yes, 304 MB for 207 | past 256 KiB a worker held by those that wait, every block counts | `the_window_counts_…`, `tiny_blocks_that_wait_count_by_what_they_hold`; `tests/memory.py` |
+| A tiny block could keep the room of the largest | 0.9 MB for a block of 23 bytes | its bytes go into a buffer of their size | the same test |
+| The shipped reader had a symbol buffer of its own beside the lanes' two | by the allocator's own list | one pool of buffers | `a_pair_whose_blocks_go_different_ways` counts them |
+| Assembly reads a pair `(u32, u32)` in an order that Rust does not promise | by reading | an assertion at compile time | itself |
+| `Lane::new` and `run` were safe in name only | by reading | `unsafe fn`, with what a caller owes | - |
+| The made files proved less than they said: the deepest table and the tightest refills never reached a lane | 0 of 5 such blocks read by one | forms with 255 byte values; blocks about row 65,536 and of 65,535 to 65,537 rows that the dense front takes; the census is printed and each made block must have gone its way; public lines are counted apart | `tests/made_files.py --census` |
+| `tests/order.py` had old costs and two kinds of block | yes | the metered costs, four kinds, and the buffers that are out | - |
+| Wrong here: "at most 0.5%" more memory on made files; 240,792 bytes a room; that nothing is lost at level 1 | yes | corrected above | - |
+
+The model of all interleavings of the pool (up to 6 blocks, 1 to 3 workers, every kind of block, any failure) was run again on the new `claim.rs`, with tiny blocks counted and not counted at every step where one waits: 365 million states, no deadlock, no gap, no lost buffer.
+
+### Memory: the frozen rule still fires
+
+The rule: stop and report if J's peak is more than 5% above shipped **on any input**. `tests/memory.py`, seven runs (one at one worker), medians of the most bytes at once beside the input, against shipped. J before the repair in brackets.
+
+| file | J, 1 worker | 4 | 10 | J1, 1 worker | 4 | 10 |
+|---|---:|---:|---:|---:|---:|---:|
+| base64 text | **+6.2%** (6.2) | **+11.0%** (9.7) | **+10.9%** (10.1) | +0.7% | +0.3% | +3.1% |
+| random bytes but one value | **+8.7%** (11.1) | **+13.8%** (15.0) | **+8.1%** (9.0) | +3.2% | +3.1% | +2.0% |
+| the same, every second block with all 256 | +2.9% (10.1) | +4.1% (14.6) | +4.7% (7.3) | +2.9% | +3.8% | +5.0% |
+| made: tiny blocks of 900,000 rows | **+7.3%** (7.3) | **+5.1%** (38.2) | +2.3% (46.9) | -0.8% | -1.9% | -2.4% |
+| made: the same behind blocks of 60 letters | +3.7% (3.7) | -5.6% (18.2) | -6.5% (25.9) | -0.7% | -1.4% | -3.6% |
+| made: 44 small full blocks and 44 tiny ones behind a slow one | +3.7% (3.7) | **+17.3%** (17.2) | **+24.6%** (20.0) | -4.6% | -9.7% | -14.2% |
+| Wikidata | +0.3% | -2.3% | -4.3% | -0.2% | -0.7% | -1.5% |
+| Wikidata four times | +0.1% | -0.5% | -1.8% | -0.1% | -0.3% | -0.5% |
+| h06 | 0.0% | +0.2% | -0.1% | -0.3% | -1.5% | -1.5% |
+| text | +2.8% | +4.0% | +2.5% | -0.4% | +0.2% | -0.2% |
+| `cargo` | +1.8% | -0.8% | -2.0% | +0.3% | -1.4% | -2.6% |
+| `librustc_driver` | +1.5% | -0.5% | +0.5% | +0.1% | -1.1% | +1.3% |
+| records, random | 0.0% | +0.1%, +0.7% | 0.0%, -0.7% | 0.0% | -0.8%, 0.0% | -0.1%, +0.1% |
+
+- **J is above 5% on text that hardly compresses, and on made files. J1 is not, on any file here** (5.0% once, as a median; single runs of both lie further apart).
+- What the bytes are, on base64 text: the second block's symbols (0.7 MB a worker), the second room of tables (0.2 MB), and one finished block more a worker that waits. All three belong to reading two blocks at once. The third symbol buffer was the only one that cost nothing to give up.
+- On the last made file nothing holds much: 13 to 46 MB in all. Twice as many blocks wait there, because tiny ones do not count.
+- **A way to meet the rule on ordinary files, tried and not built in**: never pair a block of 4 million bits or more. Medians of three runs were then +0.7, +1.5 and -0.5% on base64 and +3.2, +0.3 and +1.9% on random bytes but one value. No block of the corpora but `random` is so long (the
+  longest for a lane has 1.6 million), so it changes none of their prices. Where it applies it gives up the second lane, some 1,300 k model cycles a block of `random`. That is past the 5 k allowed for this repair, so it is a decision and not a repair.
+- Text at ten workers, memory held by the process (five runs, medians): 143.5 MB shipped, 154.1 J, 145.1 J1. **The proposed run counts a peak above 1.05 as a loss.** One worker on Wikidata four times, without the output: 7.9 MB shipped, 8.6 J (11.2 before), 7.4 J1.
+
+### Price of the repair
+
+Model, thousands of cycles a full block, the pair before as warm-up. The instructions are the same to the last hundred in every pair.
+
+| | shipped | J frozen | J repaired | | | shipped | J1 frozen | J1 repaired |
+|---|---:|---:|---:|---|---|---:|---:|---:|
+| Wikidata 11+12 | 3,672.9 | 3,037.1 | 3,038.2 | | Wikidata 11+12 | 3,672.9 | 3,163.2 | 3,162.8 |
+| 65+67 | 3,863.2 | 3,170.3 | 3,169.9 | | 65+67 | 3,863.2 | 3,315.1 | 3,317.4 |
+| 97+99 | 3,949.5 | 3,223.2 | 3,222.8 | | 221+223 | 3,656.5 | 3,147.8 | 3,146.3 |
+| 221+223 | 3,656.5 | 3,016.0 | 3,015.2 | | h06 18+19 | 6,674.0 | 5,689.3 | 5,700.4 |
+| 371+373 | 3,767.2 | 3,127.4 | 3,129.7 | | | | | |
+| h06 18+19 | 6,674.0 | 5,431.6 | 5,433.8 | | | | | |
+| 67+68 | 6,502.1 | 5,284.6 | 5,284.4 | | | | | |
+| 110+111 | 6,588.8 | 5,342.0 | 5,342.1 | | | | | |
+
+The frozen J run twice differs by 1.1. J1's 11 on h06 are a few mispredicts more in every stage with not one instruction changed: how the code lies. The tiny blocks are not in the model's pairs. Counted instead, over Wikidata's
+last quarter with its tiny blocks: 485.7 million instructions before and 485.4 now, the weighted count `U` 196.2 and 196.0 million (J1: 199.6 both times). So the repair costs nothing that either meter sees.
+
+### Prices, checked and worked out again from `results/`
+
+| said | now |
+|---|---|
+| LB64 and the join do not disturb each other | the frozen test fails by a hair on Wikidata: -10.01 of 10, its constructor alone -11.7 (h06 -11.6). With three pairs of warm-up it is +12.6 and +5.0: the third set of the constructor's buffers was still growing in the measured pair. Seen again here on two pairs: LB64's constructor on the join 899 and 791 with one pair, 883 and 772 with three; without the join 889 and 771, 884 and 775. b2v9: +3.5, holds |
+| LB64 on top loses 32 on h06 and gains 7 to 10 on Wikidata | warmed: loses 6, gains 20 |
+| (missing) the sample without blocks priced earlier | J 653, J1 519 (7 pairs left); 676 and 538 (4 pairs) |
+| (missing) J1 against the line of 600 | 584: under it, see `i9/README.md` |
+| (missing) ten workers and one third level | about twice as many full blocks wait to be written: 32 for 16 on Wikidata four times (`tests/order.py`). Lines read from memory a full block of Wikidata, ten real threads and 20 MiB (Cachegrind, one run each here): 3,589 shipped, 4,586 J before the repair, 5,102 now, 3,868 J1 now; the check had 3,595, 5,513 and 3,266 (medians of 3). It is in no price above, and may take most of what the second lane earns: `i9/README.md` |
+| the i9 plan has one warm-up too | that is a whole call before the rounds, not a pair of blocks; it stays |
+
+### What was run on the trees above
+
+All against the shipped tree built the same way. Nothing differs in any row.
+
+| what | `j` | `j1` | `jb` | `jl` |
+|---|---|---|---|---|
+| unit tests of `joined` and `claim`, with the overflow checks | 24 pass | 24 | 24 | 24 |
+| planted faults (`tests/faults.py`) | 21 of 21 seen | - | - | - |
+| whole files at 1, 2, 3, 4 and 10 workers: the corpora, mixed levels, small ones, Wikidata twice and four times, those of the memory table | 640 cases | 640 | 640 | 640 |
+| damaged files | 3,000 | 3,000 | 3,000 | 3,000 |
+| made blocks (25 of 35 sound) in 211 files | 1,688 lines; by the direct route 568 with bytes and no fallback, 276 errors | the same | the same | the same |
+| two copies in one program, three kinds of link-time optimisation | 6 of 6 build and decode | 6 of 6 | - | - |
+| Rust 1.80, library, dev and release | builds | builds | builds | **does not: LB64's own code** |
+| dev with and without frame pointers; release with them; by size with thin and by speed with fat optimisation; with assertions | 6 builds | 6 | 2 | 2 |
+
+The whole files, damaged files and made blocks ran on programs built before the last change, which touched one comment and one test: rebuilt from the trees above, the machine code of all four is the same.
+
+LB64 alone on the shipped tree fails on 1.80 with the same 41 errors, all in files of its own (`sq_moment.rs`, `settled.rs`, `settled/fold.rs`, `settled/group.rs`): `target_feature` on functions that are not `unsafe`. That is for its own branch.
+
+### Not done, and why
+
+- **Notes that need no change**: the exact bounds of the lanes (each now has a test aimed at it, `../lanes/README.md`); the two registers fewer in builds with frame pointers (said beside `strips`, and such builds are among the checks); a header full of steps that lead nowhere is read twice (228 million instructions for
+  93 on 1 MiB of them; it grows with the input and stops where shipped stops).
+- **Small leftovers**: five names of assembler variables in the symbol table, the lanes in plain `.text`, no unwind note for the one inner call of `append`. Nothing can panic there.
+- **Blocks with all 256 values** still go the shipped way, so the lanes' code for symbol 256 runs in tests only.
+- **Not checked**: other processors, Windows, macOS, ARM; the crate's whole test suite on these trees; the made files' memory at more than ten workers; anything by a clock.

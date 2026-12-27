@@ -484,7 +484,7 @@ READ = '''impl Decoder {
         i.map_or_else(SymBuf::default, |i| self.syms.swap_remove(i))
     }
 
-    /// A small block's bytes into a buffer of about their size. The literal front puts every block into the worker's own room, which is for the largest,
+    /// A small block's bytes into a buffer of about their size. A block of few runs is written in the worker's own room, which is for the largest there may be,
     /// and that room then changes places with the buffer: here it goes back
     fn fit(&mut self, buf: &mut Buffer) {
         let own = &mut self.scratch.ll;

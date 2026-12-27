@@ -267,7 +267,8 @@ fn tiny_blocks_that_wait_count_by_what_they_hold() {
     }
     let mut rng = Rng(12);
     let full = [noise(&mut rng, 80_000, 200), noise(&mut rng, 80_000, 200)];
-    for (tiny, much) in [(noise(&mut rng, 23, 5), false), (b"aaaabbbb".repeat(80_000), true)] {
+    // (a block without runs goes by its column, which is written in the worker's own room for the largest block)
+    for (tiny, much) in [((40..63).collect(), false), (b"aaaabbbb".repeat(80_000), true)] {
         let raw = [&full[0][..], &tiny, &full[1]].concat();
         let enc: Vec<u8> = [&full[0], &tiny, &full[1]].iter().flat_map(|p| bzip2(p, "-9")).collect();
         let bits = block_magics(&enc, 2);

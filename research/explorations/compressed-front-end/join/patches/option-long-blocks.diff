@@ -1,0 +1,61 @@
+diff -ru /home/user/mibz2/target/verify-repair/try-j/src/placed/contiguous/claim.rs /home/user/mibz2/target/verify-repair/opt-j/src/placed/contiguous/claim.rs
+--- /home/user/mibz2/target/verify-repair/try-j/src/placed/contiguous/claim.rs	2026-12-27 02:56:46.055989607 +0000
++++ /home/user/mibz2/target/verify-repair/opt-j/src/placed/contiguous/claim.rs	2026-12-27 02:34:07.863823319 +0000
+@@ -11,7 +11,7 @@
+ const FULL: u64 = 1 << 16;
+ 
+ /// What planned `small` blocks may hold, in bytes a worker, while they wait and are not counted for the window. On Wikidata and h06
+-/// they held under 2,000 in every run that was counted, with one worker to ten. A block of a few hundred bits can hold three million.
++/// they never hold 2,000, with one worker or ten. A block of a few hundred bits can hold three million.
+ pub(super) const FREE: usize = 256 << 10;
+ 
+ /// Blocks `first..=last`. Two lanes read `first` and `last` if they differ.
+@@ -29,6 +29,7 @@
+     before: Vec<u32>,
+     /// whether a lane reads it, full or not
+     lane: Vec<bool>,
++    huge: Vec<bool>,
+ }
+ 
+ impl Claims {
+@@ -48,6 +49,7 @@
+             left,
+             before: Vec::with_capacity(bits.len() + 1),
+             lane,
++            huge: (0..bits.len()).map(|i| bits.get(i + 1).unwrap_or(&eof).saturating_sub(bits[i]) >= 4_000_000).collect(),
+         };
+         // Where a writer flushes there is a tiny block after most full ones, and four candidates a worker are then no more than a
+         // pair a worker: whoever is done first would wait until the first in the queue is planned. So a tiny block behind a full one
+@@ -108,15 +110,15 @@
+             last: next,
+         };
+         let left = self.left[next] as usize;
+-        if LANES < 2 || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
++        if LANES < 2 || self.huge[next] || !self.full(next) || left < 2 || (workers > 1 && left <= 2 * workers) {
+             return alone;
+         }
+         let mut near = (next + 1..self.left.len() - 1).take_while(|&i| {
+             self.ahead(front, i, held) < window && (self.full(i) || self.small(i))
+         });
+         match near.find(|&i| self.full(i)) {
+-            Some(last) => Claim { first: next, last },
+-            None => alone,
++            Some(last) if !self.huge[last] => Claim { first: next, last },
++            _ => alone,
+         }
+     }
+ }
+diff -ru /home/user/mibz2/target/verify-repair/try-j/src/placed/contiguous/claim_tests.rs /home/user/mibz2/target/verify-repair/opt-j/src/placed/contiguous/claim_tests.rs
+--- /home/user/mibz2/target/verify-repair/try-j/src/placed/contiguous/claim_tests.rs	2026-12-27 02:56:46.054159954 +0000
++++ /home/user/mibz2/target/verify-repair/opt-j/src/placed/contiguous/claim_tests.rs	2026-12-27 02:34:07.844491594 +0000
+@@ -295,9 +295,8 @@
+     }
+     let mut rng = Rng(12);
+     let full = [noise(&mut rng, 80_000, 200), noise(&mut rng, 80_000, 200)];
+-    // (a block without runs goes by its column, which is written in the worker's own room for the largest block)
+     for (tiny, much) in [
+-        ((40..63).collect(), false),
++        (noise(&mut rng, 23, 5), false),
+         (b"aaaabbbb".repeat(80_000), true),
+     ] {
+         let raw = [&full[0][..], &tiny, &full[1]].concat();

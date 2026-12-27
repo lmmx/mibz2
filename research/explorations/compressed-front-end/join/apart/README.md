@@ -4,7 +4,7 @@ The change of `../../prices/A-apart.md`, as a patch on the frozen joined tree. I
 from memory than with the join. **But it reads 1,122 lines a block more than the shipped decoder on x4, where the frozen rule stops at 700. The rule has fired and
 the work ended there.** The frozen candidate stays as it is. Nothing here was timed; no figure is a physical result.
 
-    apart.patch, digest.json    against the tree e9e3449fb32b… (arm `j` of ../patches/digests.json); the result is 8035e471a2fe…
+    apart.patch, digest.json    against the tree e9e3449fb32b… (arm `j` of ../patches/rc1/digests.json, the first frozen candidate); the result is 8035e471a2fe…
     make.py TO                  that tree from the base and the two patches, digests checked
     tests/model.sh TREE         all interleavings of few workers and blocks, with TREE's own claiming rule
     build.sh, ten.sh, ten.py    ten workers and one last level (waits.py puts in the count of waiting plans)
