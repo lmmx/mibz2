@@ -1,0 +1,68 @@
+     Running unittests src/lib.rs
+test open::b5::scratch_search ... ignored
+test open::mux::regions_live_before_their_last_read ... ignored, white-box: the poison hooks are in the stock construction, which the out-scratch-flat path does not run
+test open::spirals::spiral_columns_contract_exactly ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_arbitrary_columns ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test open::spirals::spirals_on_every_small_column ... ignored, white-box: the stock construction's spiral contraction, not on the out-scratch-flat path (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)
+test parallel::plan_tests::wikidata_x4_programs_accepted ... ignored, needs the Wikidata x4 corpus (MIBZ2_X4_CORPUS)
+test run_fed::tests::census_real_blocks ... ignored
+test result: ok. 376 passed; 0 failed; 7 ignored; 0 measured; 0 filtered out
+     Running tests/admission.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells.rs
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cells_default.rs
+test public_defaults_pinned_corpus_parity ... ignored, requires seven hash-verified corpus files; untimed pre-benchmark check
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/cooperative.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/corpus.rs
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/cpu_identity.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/decode.rs
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/dose.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_construction_lanes.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/ideal_oracles.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/in_place.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/induction_trace.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernel_routes.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/kernels.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_admission.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/lazy_workers.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_checkpoints.rs
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/mtf_kernels.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/phase.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/phase_off.rs
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/pinned_trim_dispatch.rs
+test pinned_trim_dispatch ... ignored, the pinned trim workstation recipe supplies the affinity and requested thread count
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out
+     Running tests/pipelined.rs
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/read_api.rs
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/reader_panic.rs
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/recalibrate_arms.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service.rs
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+     Running tests/service_default.rs
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+   Doc-tests mibz2
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+exit 0
