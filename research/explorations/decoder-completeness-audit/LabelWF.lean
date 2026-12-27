@@ -164,5 +164,21 @@ theorem wf (xs : List ℕ) (k o : ℕ) : (build (parts xs k o)).WellFormed := by
   intro u hu
   exact (List.mem_append.mp (top.mem_iff.mp hu)).elim (fun h => (gapAt u h).2) (pos u)
 
+/-- Active nodes exclude the zero sentinel of a one-based representation. -/
+theorem census (xs : List ℕ) (k o : ℕ) :
+    (build (parts xs k o)).top.length = (count k o xs).nodes := by
+  let ps := parts xs k o
+  have gaps (s : Bool) (qs : List Piece) :
+      (initials (axis s qs)).length = gapCount (order true s 0 0 qs) := by
+    have a := congrArg (fun l => (l.filter terminal).length) (forget (order true s 0 0 qs) 0)
+    rw [List.filter_map,List.length_map] at a
+    exact a
+  have splitLen := (decomposition false ps).length_eq
+  rw [List.length_append,gaps] at splitLen
+  change (initials (axis true (image ps)) ++ axis false ps).length = _
+  rw [List.length_append,gaps,splitLen]
+  simp only [strips,List.length_map,Counts.nodes,count,ps,parts]
+  omega
+
 end Audit.Labelled
 #print axioms Audit.Labelled.wf

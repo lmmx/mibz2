@@ -47,6 +47,12 @@ RankGaps split and core elimination. The order and graph operations here
 are mathematical functions. The differential tests execute the equal
 Plain oracle and compare the Rust paths separately.
 
+Two further interfaces are checked. [Audit.Mirror.sealed](Mirror.lean)
+matches the one-based Anneal mirror to labelled Open at every retained
+slot, including its word bytes. [Audit.Image.criterion](Image.lean)
+characterises which columns can actually arise from a cyclic transform.
+`CBCABA` has two equal-length, equally balanced cycles and no preimage.
+
 The remaining mathematical work includes the actual itinerary rules,
 bit grammar, error priority and speculative plan invariants. Establishing
 how each Rust path implements those equations is separate. No shipped
@@ -112,7 +118,7 @@ The last Cargo command ran 46 targeted library tests. The script builds the libr
 links a separate [probe](probe.rs), runs the fixtures and exhaustive model,
 builds LeanBwt, and checks the independent Lean files with temporary oleans.
 It also recompiles the required sibling decoder-algebra files without editing
-them. The axiom check passed for all 200 baseline and audit declarations
+them. The axiom check passed for all 209 baseline and audit declarations
 and 161 more in the published replay. Printed
 proof dependencies were subsets of propext, Classical.choice
 and Quot.sound. The library has an unrelated unused simp argument warning in

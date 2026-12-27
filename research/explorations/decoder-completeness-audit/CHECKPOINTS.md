@@ -55,6 +55,17 @@ without replaying MIR verification.
   No equivalence to the shipped dispatch, batched loop, sealing or retry
   follows from byte equality of the Lean mirror.
 
+[Mirror.lean](Mirror.lean) now supplies the one-based mathematical state
+for the actual RankGaps split with occurrence labels. `Audit.Mirror.initial`
+discharges the well-formedness, active-label bound and total-width clauses
+of ArenaRepresentsWordIET, taking nodes = count.nodes + 1 and left = n.
+`Audit.Mirror.sealed` identifies the mathematically eliminated state at
+width m with [Marked.sealedMap](Marked.lean) on every retained slot,
+including its word bytes. This is an extensional result. It leaves open
+the representation of both orders in links, the actual tape and word
+fields, the other entry hypotheses and the success flag. These proofs
+use the baseline mirror, independently of the receipt.
+
 ## Concurrent reference work
 
 I used origin refs and read-only blob inspection. A hold describes intended

@@ -61,3 +61,5 @@
 - 12:22–12:23 · Verified 338aba886890a59b40b7ef02ad200225d5997170 on origin. Started a detached rebuild with Rust 1.99.1 and no prebuilt LeanBwt modules.
 - 12:25–12:26 · Audit.Image.fixes identifies the LF return times of genuine columns. Lean checks CBCABA has equal orbit lengths and counts yet is outside the image. Rust and libbz2 accepted all six origins of the 39-byte fixture.
 - 12:28–12:29 · Audit.Image.all_rows and criterion passed. Exhaustion gives shortest balanced separators at six rows (general) and ten (binary). All 26 origin witnesses matched through both Rust APIs, libbz2 and direct forced Open. The baseline ledger passed with 200 names.
+- 12:29–12:32 · Verified c8cc69cb950f90057af2330cee4804f55d8ba8a3 on origin. The run with all 200 baseline declarations and the 26 new origin checks passed on 1.99.1.
+- 12:33–12:35 · The detached replay of 338aba886 passed both ledgers (187 and 161), the full comparisons and both receipt bindings. Audit.Mirror.initial and sealed checked on the expanded baseline. The mirror gives the same word bytes and destination at each retained slot. All 209 baseline names passed.

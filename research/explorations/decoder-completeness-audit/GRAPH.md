@@ -4,7 +4,7 @@ The baseline is b1ae85b5. Paths below omit `research/lean-bwt/LeanBwt/` or
 `src/`. See [Interfaces.lean](Interfaces.lean) for the additional checked laws
 and [SettlementBridge.lean](SettlementBridge.lean). See [CHECKPOINTS.md](CHECKPOINTS.md) for independent work after that baseline.
 
-[declarations.tsv](declarations.tsv) maps 200 fully qualified Lean names to
+[declarations.tsv](declarations.tsv) maps 209 fully qualified Lean names to
 nodes and source locations. The replay verifies the lines, resolves
 each declaration and checks its transitive axiom
 dependencies. A row is evidence for the scoped claim below, never a blanket
@@ -60,6 +60,7 @@ ARENA     A/R       <- SPLIT, LF
 WEIGHTED  A         <- STEP
 CUT       A         <- ARENA (both boundaries), STEP                   stage 4
 BANDS     A/R       <- ARENA, CUT, WEIGHTED
+MIRROR    K+A/R     <- ARENA, CUT, WEIGHTED, BANDS                   Anneal side edge
 WIRE      A/R       <- BANDS, QUEUE                                    stage 5
 RANKWALK  A         <- wire and word equations on retained rows
 CHASE     A+M/R     <- WIRE, RANKWALK, retained mark                   stage 6
@@ -83,9 +84,10 @@ READER    A+M/R     <- CHAIN, ordered outcomes, source and read semantics
 
 The final three rows describe additional public observations. A proof of WHOLE
 alone would leave these unresolved. FULL provides the functional oracle.
-PREFIX gives an independently verified alternative for applicable routes. The Anneal side edge is
-`entry relation + trial success → mirror loop → WEIGHTED` (or PREFIX with
-stronger hypotheses). It does not furnish ARENA, the CUT premises, or the production loop.
+PREFIX gives an independently verified alternative for applicable routes.
+MIRROR is a side result. It connects the mathematical trial loop to the
+same destinations and words. Using the Rust trial postcondition still
+requires its full entry relation and successful return.
 
 ## Proof obligations and evidence
 
@@ -287,6 +289,19 @@ in open/endpoint.rs, including dictionary entries, long words and any batched
 steps. An alternate two-step cut must separately prove its admission premises
 (TwoStepSelection.twoStepLitElim_valid, RankGapIntervals.intervalCut_valid).
 No independence result for arbitrary subsets follows from these lemmas.
+
+**MIRROR.** [Mirror.lean](Mirror.lean) renumbers every active label
+by its one-based position on the top list. `restore` and `row` preserve
+the location, destination and associated bytes. `Labelled.census` and
+`Mirror.initial` supply the pure width and index bounds for n units left
+and one reserved node. `loop` applies the existing Anneal transport.
+For each slot, apply `band` twice and cancel the common final letter
+from both word equations. `sealed` thus identifies the entire mirror
+cut with the labelled cut, pointwise on m slots. This works even for
+empty terminal words. Words on the right are mapped by UInt8.ofNat.
+LF is computed before this map, so use byte-valued columns for a byte
+interpretation. [The rest of the entry relation](CHECKPOINTS.md#anneal)
+and correspondence to a running implementation remain separate.
 
 **BANDS, WIRE, RANKWALK.** At k seal destination ρ(y), append L[x] to
 the excursion, and scatter to edge slot ρ(y) with successor Q[k]. Show every
