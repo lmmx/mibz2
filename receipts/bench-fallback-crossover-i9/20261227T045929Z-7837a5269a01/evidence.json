@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-fallback-crossover-i9/20261227T045929Z-7837a5269a01",
+ "bundle": "fallback-crossover/run-20261227T045934Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "2431570ebe6ff8f00f34a9facf90c293ce65e61a",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "fallback-crossover/run-20261227T045934Z",
+ "schema": 1,
+ "sha256": "0c27e60581790096a62b915b7b94a9474035c8d02d90c001c7253b982c64e7ac",
+ "size": 230738
+}
