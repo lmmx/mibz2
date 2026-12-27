@@ -16,6 +16,10 @@ plain = []
 # 4 KiB between the arrays that the kernel stores to, for `seams`
 guards = []
 
+[[bin]]
+name = "seams"
+required-features = ["guards"]
+
 [profile.release]
 opt-level = 3
 codegen-units = 1

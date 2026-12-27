@@ -1,0 +1,113 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--joined-front-i9",
+  "investigation_budget_seconds": 2700,
+  "roles": {
+    "baseline": "29ce1ebc829a26a770188988df7dc0b1af9ec30c",
+    "candidate": "29ce1ebc829a26a770188988df7dc0b1af9ec30c"
+  },
+  "question": "On the i9-10900K, does the joined front end (lean Huffman lanes, a fast table builder and a dense literal front) shorten one fresh public decode_parallel of Wikidata x4 at ten unrestricted workers, and does reading two blocks at once (j) shorten it further than one (j1)?",
+  "decision_rule": "One attempt, no repeats. Scored by i9/score.py on api_s: per round log(new/old), geometric mean, 95% t interval over the twelve six-round cycles, in each code layout and pooled. An arm is faster if its x4 mean is below 1 in both layouts and the pooled interval lies below 1. A faster arm PASSES if no guard loses: Wikidata x1 or h06 loses if the pooled interval lies above 1, any other input if it does and the mean is above 1.015, and memory if peak RSS is above 1.05. A faster arm with a loss is LOSS, for Louis to decide; every other arm is STOP. If both pass, j is taken only if it is faster than j1 by the same test, else j1. If j's pooled mean against stock is 0.947 or more, less than half of the modelled saving arrived, and the model ranks no further front end until that is explained.",
+  "note": "All arms are ordinary default release builds of one commit plus one patch, each in the default layout (D) and with 32-byte branch alignment (J; it does not reach the hand-written loops). A PASS only opens a production PR with its own unsafe review. research/explorations/compressed-front-end/join/i9/README.md.",
+  "compiler": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "jcc32": "-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=fused+jcc+jmp",
+  "prediction": {
+    "basis": "Priced traces of whole blocks (prices/J-result.md), fitted from the sample to the file, 0.0185 ms a thousand cycles a block, three quarters of each difference carried to api_s, against 125.77 ms. Ratios of x4 api_s, D and J. A model, not a measurement.",
+    "j/stock": [
+      0.921,
+      0.921
+    ],
+    "j1/stock": [
+      0.937,
+      0.937
+    ],
+    "j/j1": [
+      0.983,
+      0.983
+    ],
+    "range j/stock, half to all of it carried": [
+      0.947,
+      0.895
+    ],
+    "h06 j/stock": [
+      0.918,
+      0.918
+    ]
+  },
+  "sources": {
+    "research/explorations/compressed-front-end/join/patches/j.patch": "2290eaa22e59fb3426238fa14a05c69367bba476a1a4cd717ddf6c527808e273",
+    "research/explorations/compressed-front-end/join/patches/j1.patch": "f86c9e3ede6b84198ae7f54b4bf09347d524934922a38c30b188d5140c1ba479",
+    "research/explorations/compressed-front-end/join/patches/digests.json": "a747f14b0c9bb32587671c90a0fac74669d83a1e166efa2dbd3baed02590b476",
+    "research/explorations/compressed-front-end/join/i9/arms.py": "15e022bdce07516a5cff7e325da6aa1bb4df5308ce55b256e08d926abab6888e",
+    "research/explorations/compressed-front-end/join/i9/score.py": "b7a98cfb8cabc900edfde6d457981faf193ccb91c2509594c616d906f5291aa4",
+    "research/explorations/compressed-front-end/join/i9/validate.py": "75d066773ce3ef9efcb77c4f71795aedf5d229885ac45732c8f769d45b7c07de"
+  },
+  "batches": 2,
+  "rounds_per_batch": 36,
+  "warmups": 1,
+  "batch_seconds": 1500,
+  "budget_seconds": 2700,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "stock-D@research/explorations/compressed-front-end/join/i9/child.sh",
+      "j1-D@research/explorations/compressed-front-end/join/i9/child.sh",
+      "j-D@research/explorations/compressed-front-end/join/i9/child.sh",
+      "stock-J@research/explorations/compressed-front-end/join/i9/child.sh",
+      "j1-J@research/explorations/compressed-front-end/join/i9/child.sh",
+      "j-J@research/explorations/compressed-front-end/join/i9/child.sh"
+    ],
+    "threads": [
+      10
+    ],
+    "files": {
+      "research/explorations/compressed-front-end/join/i9/wikidata-x4.made": "1fce9bf5b094435174a024f6462a5675839411c4aceb783efbc023b0f1c8bcec",
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/explorations/compressed-front-end/join/i9/wikidata-h06.made": "b80ecbf511d09ac120ef977f2797f8b7f918a45a27e66a186d4287b32c16df1b",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/pattern.bz2": "bc2b45e48ffe998c4bd21a1a1aa653e27a96f7db55fafe26a8296d14da4acfd3",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/composition-probes/middle-workers-open/onebyte.bz2": "fe83f12dd7b68f263d44f27080c7c21168eaca3ef9c5f54a73a061b262068bb8"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    },
+    "builds": {
+      "research/explorations/compressed-front-end/join/i9/child.sh": "f96bb8bcc3685dd26148da960e594468f5b8cf6c99f5e3601c972a571dc62985"
+    }
+  }
+}

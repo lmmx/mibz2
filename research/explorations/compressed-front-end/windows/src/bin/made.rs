@@ -2,6 +2,7 @@
 //! The kernel against the shipped front on blocks made here, for what files hold rarely. Every alphabet of 1 to 256 bytes comes up in 288
 //! cases, the sizes where the kernel changes more often. Ranks crowd at the places where the kernel's arithmetic turns and at the last positions;
 //! runs go up to 21 run symbols and past them; blocks open with a long run, end inside a window, a batch or a run, and pass their bound.
+//! Before them a few fixed blocks with symbol 256's places out of order.
 use cfe_windows::{Pair, Rnd};
 use mibz2::cfe::block;
 
@@ -11,6 +12,14 @@ fn main() {
     let mut r = Rnd(a.get(1).map_or(0x9e37_79b9_7f4a_7c15, |x| x.parse::<u64>().unwrap().wrapping_mul(0x9e37_79b9_7f4a_7c15) | 1));
     let mut p = Pair::default();
     let (mut classes, mut long, mut many, mut deepest, mut none, mut symbols) = ([0u64; 2], 0u64, 0u64, 0u64, 0u64, 0u64);
+    // Symbol 256's places in their order, and two of them changed over: no Huffman stage writes that, and the shipped front does not take it.
+    // Neighbours, far apart, in two chunks of symbols
+    for (i, k) in [(0, 1), (3, 40), (30, 33), (1000, 1001), (0, 2047), (2047, 2048), (100, 3000)] {
+        let v: Vec<u8> = (0..4096).map(|q| if q == i || q == k { 255 } else { 2 + (q % 250) as u8 }).collect();
+        let seq = std::array::from_fn(|x| x as u8);
+        assert!(p.compare(&block(v.clone(), vec![i, k], seq, 257, 900_000), &|| format!("case of symbol 256 at {i} and {k}")));
+        p.compare(&block(v, vec![k, i], seq, 257, 900_000), &|| format!("case of symbol 256 at {i} and {k}, changed over"));
+    }
     for case in 0..cases {
         let bytes = if case % 9 == 8 { [256, 193, 256, 192, 255, 241][case / 9 % 6] } else { (case - case / 9) % 256 + 1 };
         let mut seq: [u8; 256] = std::array::from_fn(|x| x as u8);

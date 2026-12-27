@@ -27,8 +27,8 @@ const _: () = assert!(FROM_M % 256 == 0 && FROM_M / 4096 == (FROM_M + 256 + W + 
 const _: () = {
     use std::mem::offset_of;
     assert!(offset_of!(State, m) % 32 == 0 && offset_of!(State, ws) % 32 == 0 && offset_of!(State, q) % 32 == 0 && offset_of!(State, far) % 32 == 0);
-    assert!(offset_of!(State, fresh) % 32 == 0 && offset_of!(State, lit) % 32 == 0 && offset_of!(Batch, w) % 32 == 0 && offset_of!(Batch, t) % 32 == 0 && offset_of!(Batch, v) % 32 == 0);
-    assert!(offset_of!(Batch, off) % 32 == 0 && offset_of!(Batch, s) == 0 && offset_of!(State, places16) % 32 == 0);
+    assert!(offset_of!(State, x) == 0 && offset_of!(State, fresh) % 32 == 0 && offset_of!(State, places16) % 32 == 0 && offset_of!(State, lit) % 32 == 0);
+    assert!(offset_of!(Batch, s) == 0 && offset_of!(Batch, w) % 32 == 0 && offset_of!(Batch, t) % 32 == 0 && offset_of!(Batch, v) % 32 == 0 && offset_of!(Batch, off) % 32 == 0);
 };
 /// The most rows a record holds
 const CAP: u32 = 127;
@@ -111,17 +111,23 @@ struct State {
     batch: [Batch; 2],
 }
 
-/// Four times the alphabet's places; the entries that `pack` reads; where the next records go; the literal to stop at; the next run
-/// over 127 rows that has no records yet; for each window, where the rows of the next batch are that its loop traces, and the moves
+/// What a window's turn keeps in memory
 #[repr(C, align(64))]
 struct Turn {
+    /// four times the list's places; four times the marks' address
     la4: usize,
     m4: usize,
+    /// the list's places and a window's new ones
     read: usize,
+    /// where the next records go
     out: *mut u16,
+    /// the literal to stop at
     end: usize,
+    /// the next run over 127 rows that has no records yet
     long: *const (u32, u32),
+    /// for each window, where the rows of the next batch are that its loop traces, and the moves
     pairs: [[*mut u8; 2]; LANES],
+    /// one more than the second byte of the marks' address
     base: [u8; 32],
 }
 // SAFETY: the pointers are written before they are read in every call of `front`, which has the `Front` for itself: between calls they are
@@ -143,25 +149,25 @@ macro_rules! offsets {
 const FROM_M: usize = std::mem::offset_of!(State, m);
 const TURN: usize = std::mem::offset_of!(State, turn) - FROM_M;
 offsets! {
-    apart = 0, 0: std::mem::offset_of!(Batch, w) - std::mem::offset_of!(Batch, s);
-    w = 0, 0: std::mem::offset_of!(Batch, w);
-    t = 0, 0: std::mem::offset_of!(Batch, t);
-    off = 0, 0: std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v);
-    far = 0, 0: std::mem::offset_of!(State, far) - std::mem::offset_of!(State, lit);
-    places = 0, 0: std::mem::offset_of!(State, places) - std::mem::offset_of!(State, lit);
-    widths = 0, 0: std::mem::offset_of!(State, ws) - FROM_M;
-    fresh = 0, 0: std::mem::offset_of!(State, fresh) - FROM_M;
-    places16 = 0, 0: std::mem::offset_of!(State, places16) - FROM_M;
-    la4 = 0, 0: TURN + std::mem::offset_of!(Turn, la4);
-    m4 = 0, 0: TURN + std::mem::offset_of!(Turn, m4);
-    read = 0, 0: TURN + std::mem::offset_of!(Turn, read);
-    out = 0, 0: TURN + std::mem::offset_of!(Turn, out);
-    end = 0, 0: TURN + std::mem::offset_of!(Turn, end);
-    long = 0, 0: TURN + std::mem::offset_of!(Turn, long);
-    pairs = 0, 0: TURN + std::mem::offset_of!(Turn, pairs);
-    base = 0, 0: TURN + std::mem::offset_of!(Turn, base);
-    live = 0, 0: std::mem::offset_of!(Tables, live);
-    bytes = 0, 0: std::mem::offset_of!(Tables, bytes);
+    apart = 4160, 8256: std::mem::offset_of!(Batch, w) - std::mem::offset_of!(Batch, s);
+    w = 4160, 8256: std::mem::offset_of!(Batch, w);
+    t = 8320, 16512: std::mem::offset_of!(Batch, t);
+    off = 2048, 6144: std::mem::offset_of!(Batch, off) - std::mem::offset_of!(Batch, v);
+    far = 288, 4384: std::mem::offset_of!(State, far) - std::mem::offset_of!(State, lit);
+    places = 544, 8736: std::mem::offset_of!(State, places) - std::mem::offset_of!(State, lit);
+    widths = 352, 4448: std::mem::offset_of!(State, ws) - FROM_M;
+    fresh = 608, 8800: std::mem::offset_of!(State, fresh) - FROM_M;
+    places16 = 672, 12960: std::mem::offset_of!(State, places16) - FROM_M;
+    la4 = 832, 17216: TURN + std::mem::offset_of!(Turn, la4);
+    m4 = 840, 17224: TURN + std::mem::offset_of!(Turn, m4);
+    read = 848, 17232: TURN + std::mem::offset_of!(Turn, read);
+    out = 856, 17240: TURN + std::mem::offset_of!(Turn, out);
+    end = 864, 17248: TURN + std::mem::offset_of!(Turn, end);
+    long = 872, 17256: TURN + std::mem::offset_of!(Turn, long);
+    pairs = 880, 17264: TURN + std::mem::offset_of!(Turn, pairs);
+    base = 1392, 17776: TURN + std::mem::offset_of!(Turn, base);
+    live = 6144, 6144: std::mem::offset_of!(Tables, live);
+    bytes = 7168, 7168: std::mem::offset_of!(Tables, bytes);
 }
 
 pub struct Front {
@@ -502,7 +508,8 @@ impl Work {
     ///
     /// # Safety
     /// `s` is readable for `32 * turns + OVER` bytes, `turns` is even and at most `CHUNK / 32`, and the batch has fewer than `BATCH`
-    /// literals. (So a store of 8 ends inside the batch's arrays, which have room for a chunk more and 64.)
+    /// literals. (So a store of 8 ends inside the batch's arrays, which have room for a chunk more and 64. The first pass reads to
+    /// `32 * turns + 129` and leaves 128 bytes and four masks more than there are symbols, for which `q` and `lit` have room.)
     #[inline]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn structure(&mut self, b: *mut Batch, s: *const u8, turns: usize) -> Option<()> {
@@ -802,7 +809,7 @@ const fn spread() -> [[u8; 32]; 4] {
 
 /// Byte `c` of row `k` of sixteen to byte `k` of row `c`, in each half. Four rounds, each trading a bit of the row's number for one of the
 /// byte's: two of unpacks by fours of rows, then one that trades four bytes and one that trades eight, which are mostly shifts and blends
-/// since one port has all the shuffles. Row `c` is then in `$r[at(c)]`.
+/// since one port has all the shuffles. Row `c` is then in `$r[row_of(c)]`.
 macro_rules! turned {
     ($r:ident) => {
         for q in 0..4 {
@@ -828,7 +835,7 @@ macro_rules! turned {
     };
 }
 /// (the row's number with its bits in another order)
-const fn at(c: usize) -> usize {
+const fn row_of(c: usize) -> usize {
     (c >> 1 & 1) << 3 | (c & 1) << 2 | (c >> 2 & 1) << 1 | c >> 3
 }
 
@@ -846,7 +853,7 @@ unsafe fn rows_in<const TWO: bool>(b: *mut Batch) {
         });
         turned!(r);
         for k in 0..16 {
-            _mm256_store_si256(t.add(32 * (16 * c + k)).cast(), _mm256_add_epi8(bias, r[at(k)]));
+            _mm256_store_si256(t.add(32 * (16 * c + k)).cast(), _mm256_add_epi8(bias, r[row_of(k)]));
         }
     }
 }
@@ -866,8 +873,8 @@ unsafe fn rows_out<const TWO: bool>(b: *mut Batch, la: usize) {
         turned!(r);
         for k in 0..16 {
             let p = z.add(W * k + 16 * c);
-            _mm_store_si128(p.cast(), _mm256_castsi256_si128(r[at(k)]));
-            _mm_store_si128(p.add(16 * W).cast(), _mm256_extracti128_si256::<1>(r[at(k)]));
+            _mm_store_si128(p.cast(), _mm256_castsi256_si128(r[row_of(k)]));
+            _mm_store_si128(p.add(16 * W).cast(), _mm256_extracti128_si256::<1>(r[row_of(k)]));
         }
     }
 }
@@ -998,7 +1005,7 @@ macro_rules! woven {
         concat!(
             "vmovdqa ymm15, ymmword ptr [{moves} + 32*", $u, "]\n",
             eight!(2, $c, $w0, $w1, $i, row2!("0", "ymm8"), row2!("1", "ymm9"), row2!("2", "ymm10"), row2!("3", "ymm11"), row2!("4", "ymm12"),
-                row2!("5", "ymm13"), row2!("6", "ymmword ptr [{rows} + 32*6 + ", at!(off), "]"), row2!("7", "ymmword ptr [{rows} + 32*7 + ", at!(off), "]")),
+                row2!("5", "ymm13"), row2!("6", concat!("ymmword ptr [{rows} + 32*6 + ", at!(off), "]")), row2!("7", concat!("ymmword ptr [{rows} + 32*7 + ", at!(off), "]"))),
         )
     };
 }
@@ -1122,7 +1129,9 @@ macro_rules! half {
         )
     };
 }
-/// The first of the 32s of entries that has a dead one, from the window's places: those before it stay where they are
+/// The entry from which the list has to be closed up, from the window's places: a whole number of 64s from the start, none of them with a dead
+/// entry. (Whole 64s, since the end of the pack's loop is not foreseen as it is: 32s would skip more and miss more, 128s the reverse; both
+/// were dearer.)
 macro_rules! first_dead {
     (1) => {
         concat!(
@@ -1242,7 +1251,7 @@ macro_rules! turns {
             spread!("2"),
             spread!("3"),
             widen!($n),
-            // (the pack may write over the first eight of the new entries)
+            // (the pack goes to the same copy and may write over the first eight of the new entries)
             concat!("mov {y}, qword ptr [{m} + ", at!(la4), "]"),
             "vmovdqu ymm5, ymmword ptr [{x} + {y}]",
             // -- the window before's records, a window late: their stores may miss the cache, and what comes next has few stores
@@ -1254,7 +1263,7 @@ macro_rules! turns {
             "sub {ws}, -128",
             concat!("mov qword ptr [{m} + ", at!(out), "], {ws}"),
             "3:",
-            // -- the entries whose places do not hold the stamp, in order, to the front
+            // -- the entries whose places do not hold the stamp, in order, close up
             "vmovd xmm0, {stamp:e}",
             "vpbroadcastb ymm0, xmm0",
             "vmovdqa ymm2, ymmword ptr [rip + {bits}]",
@@ -1319,14 +1328,15 @@ macro_rules! pair {
 
 /// Windows from literal `i` on, to the batch's `end` or to one after a window with a run over 127 rows; the next literal is returned.
 /// A window's literals: each one's entry read at its place, its rows added, the place marked dead, the entry written anew after
-/// the list. Then the window before's records, and the list packed into its other copy. `WOVEN`: and between the literals the moves
-/// of eight of the next batch's, undone for eight of its rows.
+/// the list. Then the window before's records, the list closed up where it is, and the new entries' bytes kept for the next turn. `WOVEN`:
+/// and between the literals steps of the next batch's trace.
 ///
 /// # Safety
-/// `i` and `turn.end` are multiples of 64, `i` under `end`, `end` at most `BATCH`; with `WOVEN` at most `64 * PAIRS`, and the pairs
-/// point to 256 bytes each. `la` is at most 256, and 192 without `TWO`. Every place at `code` is under 256 + `W`: then what is read
-/// and written at places is inside a copy of the list and the marks. The pack writes eight entries where at most those read before
-/// it have gone, so none past `la + W` rounded up to 32. `turn.out` has room for 64 records a window, `turn.long` points to a list that
+/// `i` and `turn.end` are multiples of 64, `i` under `end`, `end` at most `BATCH`; with `WOVEN` `turn.pairs` point into another batch's
+/// `v` and `t`, to 256 bytes each, or 512 with `INSIDE`. `la` is a multiple of 32, at most 256, and 192 without `TWO`. Every place that is read
+/// is under 256 + `W`, whatever the ranks: one class's are a byte, and two classes' have the ninth bit only with a low byte under 64. So what is
+/// read and written at places is inside the list and the marks. The pack reads `la + W` entries, a multiple of 32, and writes eight where
+/// at most those it has read have gone, so none past those. `turn.out` has room for 64 records a window, `turn.long` points to a list that
 /// ends with a literal past all. `stamp` is under 256 for every window, and no mark holds one of theirs.
 #[inline]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]

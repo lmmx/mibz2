@@ -20,6 +20,9 @@ before this result: `J-reconciliation.md`. Meter: `join/meter`.
 | **all** | **4,071.0** | **3,334.6** | **736.5** | **6,466.8** | **5,252.9** | **1,213.9** |
 | frozen forecast | | | 738 (660-755) | | | 1,205 (1,050-1,300) |
 
+One lane, nothing paired (J1): **584.1** saved on Wikidata (479 to 908) and **941.1** on h06. So the second lane and the pairing earn 152 and 273, all of it in the Huffman stage (476.4 to 319.9); they cost 1.1 more second-level misses a block (thousands) and
+nothing later that the meter can see. J1's Huffman stage is 476 where `J-join.md` guessed "430 and not 292" for its loop: that was the loop alone, this is the stage with headers and tables.
+
 All 32 pairs are cheaper: 604 to 1,155 a block on Wikidata, 966 to 1,267 on h06.
 
 | frozen rule | figure | |
